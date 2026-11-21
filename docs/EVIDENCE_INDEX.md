@@ -1,3 +1,18 @@
+## WAVE_ID = AXO_SESSION1_MODEL1_TEXT_CAPABILITY_PERFORMANCE
+
+- `RUN_ID` = model1-text-capability-performance
+- `REPORT` = docs/evaluation/geometry/runs/model1-text-capability-performance/FINAL_MASTER_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/model1-text-capability-performance
+- `START_BASE` = 08b40cc3c
+- `CODE_COMMIT` = b12db5396 (branch `feat/model1-text-capability-performance`; 7 owned Model 1 modules + `test_model1_session1_recovery.py`; 0 shared-contract diffs; 0 Session 2 diffs; frozen `EVALUATION_CANDIDATE.json` `7bd85b6e...` untouched; Session 1 127-file tree `b14b7a1f...`, `model1_semantic_fingerprint` `f4b41f69...`)
+- `CLASSIFICATION` = MODEL1_ROOT_CAUSE_AUDIT + VIETNAMESE_NLU_RECOVERY + GROUNDING_SOUNDNESS + 4_ARM_ROUTING_ABLATION + PERFORMANCE_ENGINEERING + LINUX_RUNTIME_HARDENING + INTERNAL_GENERALIZATION_CHECK
+- `PRODUCT_CHANGE` = YES (Session 1 owned Model 1 modules only: compositional_clause_analysis.py, slm_verified_normalizer.py, local_geometry_parser.py, local_slm_extractor.py, local_slm_runtime.py, adaptive_input_router.py, hybrid_offline.py; default HYBRID_ROUTE_MODE = live & CACHE_VERSION = 158 preserved)
+- `MODEL_REQUEST_COUNT` = 0 cloud (ALLOW_LIVE_AI = 0); local unmodified Qwen3-0.6B-AxoV9-Q4_K_M (`73f1484b...`) + `llama.cpp b12470` only (`RETAIN_AXOV9_NO_FINETUNE_NEEDED`)
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = MODEL1_FAILURE_ROOT_CAUSE_REPORT.md; VIETNAMESE_NLU_RECOVERY_REPORT.json; GROUNDING_AND_SOURCE_ALIGNMENT_AUDIT.json; PARSER_SLM_ROUTING_ABLATION.json; MODEL1_PERFORMANCE_PROFILE.json; RUNTIME_RELIABILITY_REPORT.md; NEW_CANDIDATE_IDENTITY.json; REGRESSION_AND_ACCEPTANCE_REPORT.json; SHARED_CONTRACT_CHANGE_PROPOSAL.md; inputs/generalization_internal_manifest.json; run.json
+- `LIMITATIONS` = Holdout-7 (E2E 46/58->57/58, Isolated SLM 25/58->56/58, 0 wrong, 22/22 neg) is an exposed regression set only; fresh 30-case generalization (E2E 20/20, Isolated SLM 17/20, 10/10 neg, 0/1,499 overlaps) is INTERNAL_IMPLEMENTER_AUTHORED; PROSPECTIVE_ACCEPTANCE = NOT_MEASURED; EXTERNAL_INDEPENDENCE = NOT_MEASURED; LOCAL_TEXT_MODEL1_VERIFIED = false; PHYSICAL_LINUX_EXECUTION = NOT_MEASURED; PHYSICAL_LOW_END_HARDWARE = NOT_MEASURED; shared-contract fixes (P1 shared cache lock, P2 live Gemini L4/L5, P3 C10 cube-from-diagonal Kernel) deferred via proposal
+
 ## WAVE_ID = AXO_HYBRID_FINAL_DIRECT_MERGE_TWO_SESSION_BOOTSTRAP
 
 - `RUN_ID` = final-direct-merge-two-session-bootstrap

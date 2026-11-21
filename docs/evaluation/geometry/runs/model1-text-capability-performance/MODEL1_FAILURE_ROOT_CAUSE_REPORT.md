@@ -1,0 +1,57 @@
+# MODEL1_FAILURE_ROOT_CAUSE_REPORT — Holdout-7 & Live Gemini L4/L5 Stage-Level Failure Attribution
+
+**Run ID:** `model1-text-capability-performance`  
+**Baseline Audited:** `main` `08b40cc3cff9c2a66adec60dfa0b5b3808f82a62` (Candidate 158, `CACHE_VERSION = 158`, `Qwen3-0.6B-AxoV9-Q4_K_M` SHA-256 `73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35`, `llama.cpp b12470`)  
+**Evidence Scope:** All `33` baseline isolated-SLM Holdout-7 failures (`25/58 = 43.10%` verified), including all `12` end-to-end Holdout-7 failures (`46/58 = 79.31%` verified: `G01, G03, G11, C01–C08, C10`), plus the `/20` live Gemini `L4`/`L5` paired diagnosis.  
+**Data Governance:** Holdout-7 is an **exposed diagnostic & regression set** — NEVER used to claim blind acceptance PASS.
+
+---
+
+## 1. Executive Root-Cause Verdict
+
+The `/19` Holdout-7 failure (`E2E 46/58 = 79.31%`, `SLM fallback 3/15 = 20.00%`, `Isolated SLM 25/58 = 43.10%`) was **NOT** caused by a fundamental lack of Vietnamese geometry reasoning capacity in `Qwen3-0.6B-AxoV9-Q4_K_M`, nor by an overly strict `Source Gate`.
+
+Stage-level live tracing of all 33 Holdout-7 failures + 7 controlled single-variable hypothesis tests proved that **32 of 33 failures** originated in **deterministic pre-SLM / decoding / lowering layers inside Model 1**, while **1 of 33 (`C10`)** is a genuine downstream Exact Kernel/Planner deduction gap (cube-from-space-diagonal):
+
+| Root-Cause Layer (12-Layer Taxonomy) | Failure Mechanism | Baseline Cases Affected (out of 33 Isolated-SLM Failures) | E2E Baseline Failures Included | Discriminating Hypothesis Proof |
+|---|---|---|---|---|
+| **L3. Normalizer + L2. Parser Splitter** | **BUG-1:** `VN09_CAPITALIZE_SPLIT_GOALS` inserted `Tính ` before capitalized goal nouns (`"Tính Khoảng cách..."`), causing `split_into_Sentences` to emit an orphan clause `(1, "Tính")` | `9` (`E04, E05, E07, E09, E10, E11, E12, E16, C05`) | `C05` | Controlled test `E09_fix_cap` & `E10_clean`: lowercasing goal noun flipped `AxoV9` `ok=False -> ok=True` (`100%` exact JSON) with identical weights |
+| **L5/L6. Clause Splitting -> SLM Input Density** | **BUG-2:** `_DENSE_BASE_PERP_RE` only split on `\s+và\s+` and missed comma-separated `..., SA ⊥ ...` / `..., SA vuông góc ...`, cramming 4–5 predicates into clause `0`, causing `AxoV9` to conservatively emit `u: ambig` | `14` (`T01, T02, T08, T10, T13, T15, E01, E05, E07, E12, G15, C01, C04`, overlap with BUG-1) | `C01, C04` | Controlled tests `T01_split`, `T08_split`, `T10_split`, `G15_split`: splitting dense clause `0` flipped all 4 `ok=False -> ok=True` (`100%` exact JSON) on unmodified `AxoV9` |
+| **L5. SLM Decoding Grammar (GBNF)** | **BUG-3:** In `v9` math-goal mode, `root_unres` still allowed non-empty `rellist` + `goallist` alongside `unresreq` (unlike `/11`'s `SIM_ONLY_UNRESOLVED_WITHOUT_FACTS = True`), allowing greedy decoding to emit valid facts + trap into premature `u: missing/ambig` | `5` (`T08, T10, T14, G10, C05`) | `C05` | Trace showed `AxoV9` emitted all 3 exact premises on `T08`/`T10` before emitting `g:[], u:[{c:0,k:"missing"}]` |
+| **L7/L8. Grounding & Lowering Bugs** | **BUG-4:** (a) `T16` lowered regular pyramid `đường cao` as lateral edge `segment_length(SA, q)` instead of `height`; (b) `G09` lacked right-prism `AA'` anchor for `"cạnh bên"`; (c) `G11` lacked `seg PQ` entity for `"khoảng cách giữa hai điểm P và Q"`; (d) `G13` split `"Hãy xác định và tính góc"` into 2 goals; (e) `C04` diacritic-free SLM output mismatched `norm_text != canonical_payload['problem_text']` (`REPLAY_SOURCE_IDENTITY_MISMATCH`); (f) `C10` cube-expansion soundness bug blindly bound diagonal length `3√3` as cube side `3√3` | `6` (`T16, G09, G11, G13, C04, C10`) | `G11, C04, C10` | Direct trace & lowering unit tests confirmed each deterministic bug independent of model weights |
+| **L3. Vietnamese NLU Phrasing Coverage (Normalizer `v3`)** | **BUG-5:** General colloquial/teacher Vietnamese phrasing gaps: `"Bạn ơi,"`, `"Em có bài:"`, `"Thầy cho bài này:"`, `"Trong không gian,"`, polite tails (`giúp mình`, `nhé`, `nha`, `ạ`), `"vuông góc đôi một"`, `"Cho biết SEG ="`, `"đáy chữ nhật"`, 3-vertex `"đáy ABC vuông tại B"`, `"đáy (ABC)"`, anaphora `"thể tích của nó"` / `"xem hình 3D của nó"`, non-conditional `"thì ... bằng bao nhiêu?"`, modal question-first `"Em/Mình cần tính ..., biết ..."`, embedded `"Vẽ giúp mình ... cạnh k."`, and controlled 1-1 diacritic-free projection (`VN00`) | `11` (`G01, G03, G11, C01–C08`) | `G01, G03, G11, C01–C08` | Controlled test `G03_clean`: stripping `"Trong không gian,"` & normalizing phrasing flipped `G03` `ok=False -> ok=True` immediately |
+| **L9. Source Gate (Strict, Untouched)** | `T11` (`SA ⊥ (ABC), tam giác ABC vuông tại B... Tính diện tích tam giác ABC`) in isolated SLM lowering produces a valid premise quote layout that Source Gate's closed grammar expects in canonical order (already passes via Local Parser deterministically) | `1` (`T11` in isolated SLM only; passes E2E) | `0` | Source Gate was **NOT** loosened; E2E already serves `T11` deterministically |
+| **L10. Downstream Planner / Exact Kernel** | **GAP-K1 (`C10`):** Cube defined solely by space diagonal `AC' = 3√3`. After fixing BUG-4(f) so Model 1 no longer fabricates `side = 3√3`, the faithful payload (`cube` + `segment_length(AC', 3√3)`) passes Source Gate cleanly, and Exact Kernel refuses `MISSING_DIMENSION` (`UNPROVED_DUE_TO_CAPABILITY_GAP`, `unconsumed_coupling_constraint_ids=['p3', 'p4']`) | `1` (`C10`) | `C10` | Verified directly on faithful `TypedFactNext /2` payload -> Source Gate PASS -> Exact Kernel `MISSING_DIMENSION`; escalated in `SHARED_CONTRACT_CHANGE_PROPOSAL.md` Proposal 3 |
+| **L12. Shared Gemini Transport (Not Model 1)** | **GAP-T1 (`L4`/`L5` from `/20`):** Live Gemini `2.5-flash` fails identically on `main` and Model 1 branch inside `TransportExtractor.extract` (`_normalize_transport_payload` raises `INVALID_TYPED_FACT_NEXT` before observer captures wire dict) | `2` (`L4, L5` in `/20` smoke) | N/A (live cloud route) | `/20` paired live diagnosis proved byte-identical request & AST-identical transport code; escalated in `SHARED_CONTRACT_CHANGE_PROPOSAL.md` Proposal 2 |
+
+---
+
+## 2. Evaluation of Competing Hypotheses (Section 5 Protocol)
+
+| Hypothesis | Verdict | Discriminating Evidence |
+|---|---|---|
+| **H1: `AxoV9` cannot generalize from canonical to colloquial/multi-clause phrasing (needs retraining)** | **REFUTED** | Fixing deterministic clause splitting, `VN09` orphan-clause bug, GBNF `root_unres` symmetry, and lowering bugs raised isolated `AxoV9` (`allow_parser_reconcile=False`) from **`25/58 (43.10%)` -> `55–56/58 (~95%)`** on Holdout-7 and **`17/20 (85.0%)`** on fresh disjoint generalization cases with **zero weight changes** (`RETAIN_AXOV9_NO_FINETUNE_NEEDED`). |
+| **H2: Output GBNF grammar is too rigid and blocks valid expressions** | **PARTIALLY CONFIRMED (Inverse Trap)** | The issue was NOT over-rigidity blocking valid facts, but *under-constrained* `root_unres` in math-goal mode allowing partial facts (`rellist`) to terminate into greedy `u: missing/ambig` instead of completing `goallistreq` — the exact same bug fixed in `/11` for `sim_only` via `SIM_ONLY_UNRESOLVED_WITHOUT_FACTS = True`. |
+| **H3: Normalizer preserves meaning but breaks source quotes / spans** | **CONFIRMED (2 Bugs Found & Fixed)** | (a) `VN09_CAPITALIZE_SPLIT_GOALS` broke sentence splitting via uppercase noun (`"Tính Khoảng cách"` -> orphan `"Tính"`); (b) diacritic-free SLM output rewrote `canonical_payload["problem_text"] = norm_raw` while returning `norm_text = working_text`, causing `REPLAY_SOURCE_IDENTITY_MISMATCH` (`C04`). Both fixed with composable `char_orig_map` span alignment. |
+| **H4: Source Gate rejects legitimate normalized semantics** | **REFUTED (Gate is Sound)** | Zero Source Gate rules were loosened. The 12 baseline quote-binding refusals were caused by wrong target binding in lowering (`T16` `SA` vs `height`, `G09` missing `AA'`), unstripped conversational noise (`G03`, `C01–C07`), or explicit shorthand `"đáy (ABC)"` vs `"mặt phẳng (ABC)"` (`C08`). |
+| **H5: Model 1 recognizes entities/relations but lowers them into wrong Typed Facts** | **CONFIRMED** | Directly observed in `T16` (height lowered as lateral edge `SA`), `C10` (diagonal `3√3` blindly expanded as cube side `3√3` — soundness hazard fixed!), `G11` (missing `seg PQ`), and `G13` (`xác định và tính` split into 2 goals). |
+| **H6: Some failures are downstream geometry deduction gaps, not NLU** | **CONFIRMED (`C10`)** | `C10` (cube volume from space diagonal `AC' = 3√3`) passes Source Gate cleanly once faithfully lowered, and stops at Exact Kernel `MISSING_DIMENSION` (`UNPROVED_DUE_TO_CAPABILITY_GAP`). |
+
+---
+
+## 3. Case-by-Case Attribution of the 12 End-to-End Holdout-7 Baseline Failures
+
+| Case ID | Phrase Family | Baseline E2E Failure | First Failing Layer | General Root Cause Fixed in Session 1 |
+|---|---|---|---|---|
+| `G01` | `teacher_wording` | `SLM_UNRESOLVED` | Normalizer `v3` + Parser | `"vuông góc đôi một"` + `"Cho biết AB = ..."` -> general `VN12_PAIRWISE_PERP_CANON`, parser rule 3a, `VN05_CHO_BIET_PREMISE` |
+| `G03` | `teacher_wording` | `SLM_UNRESOLVED` / quote reject | Normalizer `v3` | `"Trong không gian,"` opener + `"đáy chữ nhật"` + `"đáy (ABC)"` -> `VN02_COLLOQUIAL_OPENER` (Oxyz-guarded) & `VN06_COLLOQUIAL_DAY_SHAPE` |
+| `G11` | `teacher_wording` | `AMBIGUOUS_FACT` | Normalizer `v3` + Lowerer | `"khoảng cách giữa hai điểm P và Q"` -> `VN10_POINT_TO_POINT_DISTANCE` + `build_compact_clause_context` `seg PQ` synthesis |
+| `C01` | `learner_colloquial` | `SLM_UNRESOLVED` | Normalizer `v3` + Clause Split | Colloquial opener (`"Bạn ơi,"`) + polite tail (`"giúp mình"`) + anaphora (`"thể tích của nó"`) + dense comma split |
+| `C02` | `learner_colloquial` | `SLM_UNRESOLVED` | Normalizer `v3` | Colloquial `"đáy ABC vuông tại B"` (3-vertex guarded) + bare volume goal / polite tail |
+| `C03` | `learner_colloquial` | `SLM_UNRESOLVED` | Normalizer `v3` | Embedded simulation request `"Vẽ giúp mình hình lập phương ... cạnh k."` -> `VN16_EMBEDDED_SIM_WITH_PREMISES` |
+| `C04` | `learner_colloquial` | `SLM_UNRESOLVED` / `REPLAY_SOURCE_IDENTITY_MISMATCH` | Normalizer `v3` + SLM Span Map | Diacritic-free Vietnamese geometry -> `VN00_DIACRITIC_FREE_PROJECTION` + ASCII `_declared_solids` + `norm_text == canonical_payload["problem_text"]` |
+| `C05` | `learner_colloquial` | `SLM_UNRESOLVED` | Normalizer `v3` + GBNF | `VN09` capitalization bug + non-conditional `"thì ... bằng bao nhiêu?"` (strictly blocked on conditionals/negations) + GBNF `root_unres` |
+| `C06` | `learner_colloquial` | `SLM_UNRESOLVED` | Normalizer `v3` | Colloquial opener + anaphora `"xem hình 3D của nó"` (unique-solid guarded) |
+| `C07` | `learner_colloquial` | `SLM_UNRESOLVED` | Normalizer `v3` | Colloquial opener + polite particle tail + bare `"Tính thể tích"` on unique solid |
+| `C08` | `learner_colloquial` | `SLM_UNRESOLVED` -> `NOT_ASKED_IN_SOURCE` | Normalizer `v3` | Modal question-first `"Em cần tính ..., biết hình chóp ..."` (`VN10_QUESTION_FIRST_GENERAL` dot-safe fix) + `"đáy (ABC)"` -> `"mặt phẳng (ABC)"` (`VN07_EXPLICIT_DAY_PAREN_PLANE`) |
+| `C10` | `learner_colloquial` | `SLM_UNRESOLVED` -> **Downstream `MISSING_DIMENSION`** | **Exact Kernel / Planner (Downstream)** | Fixed cube-expansion soundness bug (never fabricate side=`3√3`); faithful payload passes Source Gate and fails closed at Exact Kernel (`SHARED_CONTRACT_CHANGE_PROPOSAL.md` Proposal 3) |

@@ -1,5 +1,17 @@
 # CODE_INDEX.md — Chỉ mục module + BỘ NHỚ KIẾN TRÚC
 
+## Model 1 text capability, semantic grounding & performance engineering (AXO SESSION 1, 2026-11-22)
+
+- **Vietnamese NLU recovery, composable span alignment & lowering soundness (Session 1 owned):**
+  - `backend/app/ai/compositional_clause_analysis.py` (extended unambiguous ASCII geometry phrases, guarded `"xác định và tính góc"` non-splitting)
+  - `backend/app/ai/slm_verified_normalizer.py` (`VN09` capitalized split-goal fix, `char_orig_map` + `original_span_for_canonical`, `VN00_DIACRITIC_FREE_PROJECTION`, ASCII `_declared_solids`, colloquial openers/tails, unique-solid anaphora, `"đáy chữ nhật"`, 3-vertex `"đáy ABC vuông tại B"`, `"đáy (ABC)"`, `"vuông góc đôi một"`, `"Cho biết SEG ="`, non-conditional `"thì ... bằng bao nhiêu?"`, modal question-first, embedded simulation `VN16`)
+  - `backend/app/ai/local_geometry_parser.py` (`split_into_Sentences` orphan-`"Tính"` fix, rule 3a `"vuông góc đôi một"`)
+  - `backend/app/ai/local_slm_extractor.py` (`extended_split=True` dense comma predicate split, `v9` math-goal GBNF `root_unres` empty-fact separation, cube-diagonal soundness guard, regular pyramid `đường cao`->`height`, right-prism `cạnh bên` anchor `AA'`, 2-point distance `seg PQ`, cache-before-parse short-circuit, composable span alignment & `norm_text == canonical_payload["problem_text"]`, deadline propagation)
+- **Linux runtime pin, checksum backup provisioning, deadlines & semantic cache fingerprint:**
+  - `backend/app/ai/local_slm_runtime.py` (`LLAMA_CPP_LINUX_X64_RUNTIME_SPEC` `b12470` `ubuntu-x64` SHA-256 `84a3de67…`, `_safe_extract_tar_gz`, `_parse_proc_status_memory`, `LOCAL_SLM_SERVER_BIN`/`LOCAL_SLM_MODEL_PATH`/`LOCAL_SLM_MODEL_BACKUP_DIR`/`LOCAL_SLM_MODEL_MIRROR_URLS`, PID+TID atomic temp files & logs, `log_path` bugfix, `health_check()`, deadline-aware semaphore `504 LOCAL_SLM_TIMEOUT`, `compute_model1_semantic_fingerprint()`)
+  - `backend/app/ai/adaptive_input_router.py` & `backend/app/ai/hybrid_offline.py` (`LOCAL_ROUTE_DEADLINE_S` end-to-end deadline, `model1_semantic_fingerprint` in all local cache identities & readiness diagnostics)
+- **Session 1 test suite & run deliverables:** `backend/tests/geometry/test_model1_session1_recovery.py`, `docs/evaluation/geometry/runs/model1-text-capability-performance/` (`FINAL_MASTER_REPORT.md`, `MODEL1_FAILURE_ROOT_CAUSE_REPORT.md`, `VIETNAMESE_NLU_RECOVERY_REPORT.json`, `GROUNDING_AND_SOURCE_ALIGNMENT_AUDIT.json`, `PARSER_SLM_ROUTING_ABLATION.json`, `MODEL1_PERFORMANCE_PROFILE.json`, `RUNTIME_RELIABILITY_REPORT.md`, `NEW_CANDIDATE_IDENTITY.json`, `REGRESSION_AND_ACCEPTANCE_REPORT.json`, `SHARED_CONTRACT_CHANGE_PROPOSAL.md`, `inputs/generalization_internal_manifest.json`, `run.json`).
+
 ## Authoritative measurement, Holdout-7 prospective acceptance & pre-merge closure (AXO HYBRID /19, 2026-11-21)
 
 - **Windows clean-checkout LF pin (no product or frozen-harness modification):** `.gitattributes` (pins `docs/evaluation/geometry/runs/axo-hybrid-compositional-geometry-language-grounded-simulation/V12_ACCEPTANCE_MANIFEST.json` `text eol=lf` so detached checkouts preserve the byte-locked `/12` manifest while keeping CRLF fixtures intact; checked by `backend/tests/geometry/test_shared_live_harness.py`).
