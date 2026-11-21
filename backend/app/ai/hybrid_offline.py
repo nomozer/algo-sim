@@ -497,6 +497,7 @@ class LocalFirstHybridRun:
 def prepare_local_first_hybrid(problem_text: str, *, model: str | None = None) -> LocalFirstHybridRun:
     from app.ai.adaptive_input_router import ADAPTIVE_INPUT_ROUTER_VERSION
     from app.ai.local_geometry_parser import LOCAL_GEOMETRY_PARSER_VERSION
+    from app.ai.local_slm_runtime import compute_model1_semantic_fingerprint
 
     resolved_model = (model or '').strip() or 'gemini-2.5-flash'
     policy = hybrid_offline_policy({'HYBRID_ROUTE_D_PREVIEW': '1'})
@@ -505,6 +506,7 @@ def prepare_local_first_hybrid(problem_text: str, *, model: str | None = None) -
         'route': 'HYBRID_V4_LOCAL_FIRST',
         'router_version': ADAPTIVE_INPUT_ROUTER_VERSION,
         'parser_version': LOCAL_GEOMETRY_PARSER_VERSION,
+        'model1_semantic_fingerprint': compute_model1_semantic_fingerprint(),
         'model': resolved_model,
         'extraction_surface': ext_fp,
         'surface': dict(policy.preview_surface),
@@ -528,18 +530,20 @@ class LocalSlmHybridRun:
     def run(
         self,
         *,
-        timeout_seconds: float = 30.0,
+        timeout_seconds: float | None = None,
         allow_download: bool = False,
     ) -> HybridOfflineResult:
         from app.ai.adaptive_input_router import route_text_input_local_slm
+        from app.ai.local_slm_runtime import resolve_default_local_route_deadline_s
 
+        eff_timeout = _finite_pos(timeout_seconds, resolve_default_local_route_deadline_s())
         outcome = route_text_input_local_slm(
             self.problem_text,
             model_key=self.model_key,
             strategy=self.strategy,
             allow_download=allow_download,
             policy=self.policy,
-            timeout_seconds=_finite_pos(timeout_seconds, 30.0),
+            timeout_seconds=eff_timeout,
         )
         return HybridOfflineResult(outcome.response, outcome.receipt)
 
@@ -558,7 +562,12 @@ def prepare_local_slm_hybrid(
         SLM_GROUNDING_VALIDATOR_VERSION,
         resolve_local_slm_strategy,
     )
-    from app.ai.local_slm_runtime import LOCAL_SLM_CACHE_NAMESPACE, LOCAL_SLM_RUNTIME_VERSION, resolve_local_slm_model_spec
+    from app.ai.local_slm_runtime import (
+        LOCAL_SLM_CACHE_NAMESPACE,
+        LOCAL_SLM_RUNTIME_VERSION,
+        compute_model1_semantic_fingerprint,
+        resolve_local_slm_model_spec,
+    )
 
     spec = resolve_local_slm_model_spec(model_key)
     eff_strategy = resolve_local_slm_strategy(strategy)
@@ -569,6 +578,7 @@ def prepare_local_slm_hybrid(
         'route': LOCAL_SLM_CACHE_NAMESPACE if is_v6 else 'HYBRID_V5_LOCAL_SLM',
         'router_version': ADAPTIVE_INPUT_ROUTER_VERSION,
         'parser_version': LOCAL_GEOMETRY_PARSER_VERSION,
+        'model1_semantic_fingerprint': compute_model1_semantic_fingerprint(),
         'runtime_version': LOCAL_SLM_RUNTIME_VERSION,
         'extractor_version': LOCAL_SLM_EXTRACTOR_VERSION,
         'schema_version': SLM_COMPACT_SCHEMA_VERSION if is_v6 else eff_strategy,
@@ -599,12 +609,14 @@ class LocalSlmV9HybridRun:
     def run(
         self,
         *,
-        timeout_seconds: float = 30.0,
+        timeout_seconds: float | None = None,
         allow_download: bool = False,
     ) -> HybridOfflineResult:
         from app.ai.adaptive_input_router import route_text_input_local_slm
         from app.ai.local_slm_extractor import V9_CLOSURE_MODE
+        from app.ai.local_slm_runtime import resolve_default_local_route_deadline_s
 
+        eff_timeout = _finite_pos(timeout_seconds, resolve_default_local_route_deadline_s())
         outcome = route_text_input_local_slm(
             self.problem_text,
             model_key=self.model_key,
@@ -613,7 +625,7 @@ class LocalSlmV9HybridRun:
             normalizer_version='v3',
             allow_download=allow_download,
             policy=self.policy,
-            timeout_seconds=_finite_pos(timeout_seconds, 30.0),
+            timeout_seconds=eff_timeout,
         )
         return HybridOfflineResult(outcome.response, outcome.receipt)
 
@@ -637,6 +649,7 @@ def prepare_local_slm_v9_hybrid(
     from app.ai.local_slm_runtime import (
         LOCAL_SLM_CACHE_V9_NAMESPACE,
         LOCAL_SLM_RUNTIME_V9_VERSION,
+        compute_model1_semantic_fingerprint,
         resolve_local_slm_model_spec,
     )
     from app.ai.slm_verified_normalizer import SLM_VERIFIED_NORMALIZER_V3_VERSION
@@ -651,6 +664,7 @@ def prepare_local_slm_v9_hybrid(
         'mode_tag': mode_tag,
         'router_version': ADAPTIVE_INPUT_ROUTER_VERSION,
         'parser_version': LOCAL_GEOMETRY_PARSER_VERSION,
+        'model1_semantic_fingerprint': compute_model1_semantic_fingerprint(),
         'normalizer_version': SLM_VERIFIED_NORMALIZER_V3_VERSION,
         'closure_mode': V9_CLOSURE_MODE,
         'runtime_version': LOCAL_SLM_RUNTIME_V9_VERSION,
@@ -735,9 +749,18 @@ def local_slm_ready_status(env: Mapping[str, str], mode: str) -> dict[str, Any]:
     pref = str(env.get('LOCAL_SLM_MODEL') or ('v9-active' if mode != 'local-slm' else 'finetuned')).strip() or 'v9-active'
     model_key: str | None = None
     ready = False
+    runtime_platform = 'unknown'
+    m1_fp = ''
     try:
-        from app.ai.local_slm_runtime import ensure_local_slm_provisioned, resolve_local_slm_model_spec
+        from app.ai.local_slm_runtime import (
+            compute_model1_semantic_fingerprint,
+            ensure_local_slm_provisioned,
+            resolve_llama_cpp_runtime_spec,
+            resolve_local_slm_model_spec,
+        )
 
+        m1_fp = compute_model1_semantic_fingerprint()
+        runtime_platform = resolve_llama_cpp_runtime_spec().platform_key
         spec = resolve_local_slm_model_spec(pref)
         model_key = spec.model_key
         ensure_local_slm_provisioned(model_key=spec.model_key, allow_download=False)
@@ -761,6 +784,8 @@ def local_slm_ready_status(env: Mapping[str, str], mode: str) -> dict[str, Any]:
         'localSlmReady': ready,
         'localSlmModel': model_key,
         'extractionBackend': backend,
+        'runtimePlatform': runtime_platform,
+        'model1SemanticFingerprint': m1_fp,
     }
 
 
@@ -882,6 +907,8 @@ def hybrid_route_identity(mode: str, env: Mapping[str, str]) -> dict[str, Any]:
         'local_only': local_stat['localOnlyMode'],
         'local_slm_model_key': local_stat['localSlmModel'],
         'local_slm_provisioned': local_stat['localSlmReady'],
+        'local_slm_platform': local_stat['runtimePlatform'],
+        'model1_semantic_fingerprint': local_stat['model1SemanticFingerprint'],
         'extraction_mode': extraction_mode,
         'local_parser_version': LOCAL_GEOMETRY_PARSER_VERSION,
         'adaptive_router_version': ADAPTIVE_INPUT_ROUTER_VERSION,
