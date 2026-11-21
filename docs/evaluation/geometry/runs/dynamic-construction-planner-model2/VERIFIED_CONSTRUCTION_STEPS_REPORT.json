@@ -1,0 +1,1106 @@
+{
+  "exposed_v1_summary": {
+    "all_multiplan_invariant": true,
+    "all_solved_l0_l4_verified": true,
+    "all_solved_presentation_valid": true,
+    "latency_max_ms": 373.514,
+    "latency_p50_ms": 20.173,
+    "latency_p95_ms": 164.372,
+    "multiplan_cases_found": 15,
+    "negative_passed": 7,
+    "negative_total": 7,
+    "passed": 40,
+    "positive_passed": 33,
+    "positive_total": 33,
+    "status_counts": {
+      "CONTRADICTORY_CONSTRAINTS": 4,
+      "GOAL_VERIFIED": 33,
+      "MISSING_PRECONDITION": 2,
+      "UNSUPPORTED_OPERATOR": 1
+    },
+    "suite": "exposed_v1_benchmark_mode_v1",
+    "total": 40
+  },
+  "exposed_v2_summary": {
+    "all_multiplan_invariant": true,
+    "all_solved_l0_l4_verified": true,
+    "all_solved_presentation_valid": true,
+    "latency_max_ms": 1809.266,
+    "latency_p50_ms": 24.84,
+    "latency_p95_ms": 477.168,
+    "multiplan_cases_found": 15,
+    "negative_passed": 15,
+    "negative_total": 16,
+    "passed": 59,
+    "positive_passed": 44,
+    "positive_total": 44,
+    "status_counts": {
+      "CONTRADICTORY_CONSTRAINTS": 3,
+      "DEGENERATE_CONSTRUCTION": 4,
+      "GOAL_VERIFIED": 44,
+      "MISSING_PRECONDITION": 5,
+      "UNSUPPORTED_OPERATOR": 4
+    },
+    "suite": "exposed_v2_holdout",
+    "total": 60
+  },
+  "prospective_s2_rows": [
+    {
+      "actual_answers": {
+        "q1": "7a"
+      },
+      "actual_status": "GOAL_VERIFIED",
+      "aux_count": 0,
+      "case_id": "S2_01_cuboid236_diag_ACp",
+      "category": "distance",
+      "elapsed_ms": 16.507,
+      "expected_oracles": {
+        "q1": "7a"
+      },
+      "expected_status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "failure_detail": null,
+      "l0_l4_verified": true,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 1,
+      "presentation_valid": true,
+      "proof_graph_sha256": "55ee746ad2f5d64f3c212eed3fc36b3cc47be886b457b9563f79e3d5fa3dc976",
+      "steps_count": 3
+    },
+    {
+      "actual_answers": {
+        "q1": "3a√14/7"
+      },
+      "actual_status": "GOAL_VERIFIED",
+      "aux_count": 3,
+      "case_id": "S2_02_cuboid236_dist_A_ApBD",
+      "category": "distance",
+      "elapsed_ms": 24.561,
+      "expected_oracles": {
+        "q1": "3a√14/7"
+      },
+      "expected_status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "failure_detail": null,
+      "l0_l4_verified": true,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 1,
+      "presentation_valid": true,
+      "proof_graph_sha256": "dc4f44019e4a854c23d79c948f37ee6a9424f887c3cb5170c8ba1af8dd4f5a75",
+      "steps_count": 4
+    },
+    {
+      "actual_answers": {
+        "q1": "2a√10"
+      },
+      "actual_status": "GOAL_VERIFIED",
+      "aux_count": 2,
+      "case_id": "S2_03_cuboid236_dist_B_ApDp",
+      "category": "distance",
+      "elapsed_ms": 528.361,
+      "expected_oracles": {
+        "q1": "2a√10"
+      },
+      "expected_status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "failure_detail": null,
+      "l0_l4_verified": true,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 1,
+      "presentation_valid": true,
+      "proof_graph_sha256": "98f288f2ec4cb9a8394faf5f823f06c9fa8a93de1f781adcc61444b50c33ef6c",
+      "steps_count": 3
+    },
+    {
+      "actual_answers": {
+        "q1": "12a√17/17"
+      },
+      "actual_status": "GOAL_VERIFIED",
+      "aux_count": 3,
+      "case_id": "S2_04_righttri34_12_dist_A_SBC",
+      "category": "distance",
+      "elapsed_ms": 104.924,
+      "expected_oracles": {
+        "q1": "12a√17/17"
+      },
+      "expected_status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "failure_detail": null,
+      "l0_l4_verified": true,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 2,
+      "presentation_valid": true,
+      "proof_graph_sha256": "71491f7a89c0bde780ba514f389268b7fcc8f73ca8c05a7e2071f0a79edbd5a6",
+      "steps_count": 3
+    },
+    {
+      "actual_answers": {
+        "q1": "4a√5/5"
+      },
+      "actual_status": "GOAL_VERIFIED",
+      "aux_count": 3,
+      "case_id": "S2_05_rightsq24_line_plane_AB_SCD",
+      "category": "distance",
+      "elapsed_ms": 159.631,
+      "expected_oracles": {
+        "q1": "4a√5/5"
+      },
+      "expected_status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "failure_detail": null,
+      "l0_l4_verified": true,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 3,
+      "presentation_valid": true,
+      "proof_graph_sha256": "1f38997e7ad470edf79af1fe778aba2235de25977735f712a0ec02038d493704",
+      "steps_count": 4
+    },
+    {
+      "actual_answers": {
+        "q1": "2a"
+      },
+      "actual_status": "GOAL_VERIFIED",
+      "aux_count": 3,
+      "case_id": "S2_06_regsq44_dist_O_SC",
+      "category": "distance",
+      "elapsed_ms": 474.776,
+      "expected_oracles": {
+        "q1": "2a"
+      },
+      "expected_status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "failure_detail": null,
+      "l0_l4_verified": true,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 1,
+      "presentation_valid": true,
+      "proof_graph_sha256": "a1e013225a3d5657dced81ba4ab1a83408e96cf8af39db949b2e21991e9f4cfd",
+      "steps_count": 3
+    },
+    {
+      "actual_answers": {
+        "q1": "3a√14/7"
+      },
+      "actual_status": "GOAL_VERIFIED",
+      "aux_count": 4,
+      "case_id": "S2_07_cuboid236_skew_ApB_BpC",
+      "category": "skew_multiplan",
+      "elapsed_ms": 94.144,
+      "expected_oracles": {
+        "q1": "3a√14/7"
+      },
+      "expected_status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "failure_detail": null,
+      "l0_l4_verified": true,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 3,
+      "presentation_valid": true,
+      "proof_graph_sha256": "3b678038c0383ad1fc7c6f4388cd9ab41a45c2e493eb6d1a2c9fc87909a41a12",
+      "steps_count": 5
+    },
+    {
+      "actual_answers": {
+        "q1": "a√2"
+      },
+      "actual_status": "GOAL_VERIFIED",
+      "aux_count": 3,
+      "case_id": "S2_08_rightsq24_skew_SA_BD",
+      "category": "skew_multiplan",
+      "elapsed_ms": 83.847,
+      "expected_oracles": {
+        "q1": "a√2"
+      },
+      "expected_status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "failure_detail": null,
+      "l0_l4_verified": true,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 3,
+      "presentation_valid": true,
+      "proof_graph_sha256": "bfaacd1be2649fd7a96b8f5d02c77ba92f15bb7df020a30528398bc67516a1e9",
+      "steps_count": 4
+    },
+    {
+      "actual_answers": {
+        "q1": "a√3"
+      },
+      "actual_status": "GOAL_VERIFIED",
+      "aux_count": 3,
+      "case_id": "S2_09_prism_eqtri23_skew_AAp_BC",
+      "category": "skew_multiplan",
+      "elapsed_ms": 86.757,
+      "expected_oracles": {
+        "q1": "a√3"
+      },
+      "expected_status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "failure_detail": null,
+      "l0_l4_verified": true,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 3,
+      "presentation_valid": true,
+      "proof_graph_sha256": "1e6b4034951daeb24870941447d4635edd8044aba23042030731cf6f15a0622a",
+      "steps_count": 3
+    },
+    {
+      "actual_answers": {
+        "q1": "3a"
+      },
+      "actual_status": "GOAL_VERIFIED",
+      "aux_count": 0,
+      "case_id": "S2_10_righttri34_12_skew_BC_SA",
+      "category": "skew_multiplan",
+      "elapsed_ms": 86.156,
+      "expected_oracles": {
+        "q1": "3a"
+      },
+      "expected_status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "failure_detail": null,
+      "l0_l4_verified": true,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 3,
+      "presentation_valid": true,
+      "proof_graph_sha256": "d4b1fa8f5394c852f6e31db0b33e6f3ad59466503a7d1b8b69fe4209878670b5",
+      "steps_count": 3
+    },
+    {
+      "actual_answers": {
+        "q1": "a√2"
+      },
+      "actual_status": "GOAL_VERIFIED",
+      "aux_count": 4,
+      "case_id": "S2_11_regtri22_skew_SA_BC",
+      "category": "skew_multiplan",
+      "elapsed_ms": 80.99,
+      "expected_oracles": {
+        "q1": "a√2"
+      },
+      "expected_status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "failure_detail": null,
+      "l0_l4_verified": true,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 3,
+      "presentation_valid": true,
+      "proof_graph_sha256": "0c2ba0570c89eef3a0c8c279b5950d47b54b0f83d71d38c1bf43d2b71a65b0e2",
+      "steps_count": 3
+    },
+    {
+      "actual_answers": {
+        "q1": "cos²=13/49"
+      },
+      "actual_status": "GOAL_VERIFIED",
+      "aux_count": 1,
+      "case_id": "S2_12_cuboid236_angle_ACp_ABCD",
+      "category": "angle",
+      "elapsed_ms": 1815.082,
+      "expected_oracles": {
+        "q1": "cos²=13/49"
+      },
+      "expected_status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "failure_detail": null,
+      "l0_l4_verified": true,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 1,
+      "presentation_valid": true,
+      "proof_graph_sha256": "f0290e8da9071e3bcebc0eccd52abe3dde7e6b3c15ec242f6f6de060fcf55127",
+      "steps_count": 5
+    },
+    {
+      "actual_answers": {
+        "q1": "cos²=153/169"
+      },
+      "actual_status": "GOAL_VERIFIED",
+      "aux_count": 0,
+      "case_id": "S2_13_righttri34_12_angle_SC_SAB",
+      "category": "angle",
+      "elapsed_ms": 68.589,
+      "expected_oracles": {
+        "q1": "cos²=153/169"
+      },
+      "expected_status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "failure_detail": null,
+      "l0_l4_verified": true,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 1,
+      "presentation_valid": true,
+      "proof_graph_sha256": "e4e423c4bf5919d451b20d82530e9a3bb45eaa158ba0a0d9a087c5805b6f50cd",
+      "steps_count": 3
+    },
+    {
+      "actual_answers": {
+        "q1": "45°"
+      },
+      "actual_status": "GOAL_VERIFIED",
+      "aux_count": 3,
+      "case_id": "S2_14_regsq44_angle_SA_ABCD",
+      "category": "angle",
+      "elapsed_ms": 34.34,
+      "expected_oracles": {
+        "q1": "45°"
+      },
+      "expected_status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "failure_detail": null,
+      "l0_l4_verified": true,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 1,
+      "presentation_valid": true,
+      "proof_graph_sha256": "ae7cec68ec932b88bffd581de6aa3b8246f47ceaea092696ecb302a0a7cde073",
+      "steps_count": 5
+    },
+    {
+      "actual_answers": {
+        "q1": "cos²=1/5"
+      },
+      "actual_status": "GOAL_VERIFIED",
+      "aux_count": 0,
+      "case_id": "S2_15_rightsq24_angle_SB_CD",
+      "category": "angle",
+      "elapsed_ms": 34.188,
+      "expected_oracles": {
+        "q1": "cos²=1/5"
+      },
+      "expected_status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "failure_detail": null,
+      "l0_l4_verified": true,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 1,
+      "presentation_valid": true,
+      "proof_graph_sha256": "44b9a9747dd0e0350aace04c4005bf41654f871f981d3bc1beb12849d12938ad",
+      "steps_count": 3
+    },
+    {
+      "actual_answers": {
+        "q1": "cos²=1/17"
+      },
+      "actual_status": "GOAL_VERIFIED",
+      "aux_count": 0,
+      "case_id": "S2_16_righttri34_12_dihedral_SBC_ABC",
+      "category": "angle",
+      "elapsed_ms": 104.395,
+      "expected_oracles": {
+        "q1": "cos²=1/17"
+      },
+      "expected_status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "failure_detail": null,
+      "l0_l4_verified": true,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 1,
+      "presentation_valid": true,
+      "proof_graph_sha256": "bbef71f84be5fc316af2919fb0dc5606f7fdc5af72b7c04e3cc0b18bbc39ecc3",
+      "steps_count": 3
+    },
+    {
+      "actual_answers": {
+        "q1": "60°"
+      },
+      "actual_status": "GOAL_VERIFIED",
+      "aux_count": 3,
+      "case_id": "S2_17_prism_eqtri23_dihedral_ApBC_ABC",
+      "category": "angle",
+      "elapsed_ms": 103.391,
+      "expected_oracles": {
+        "q1": "60°"
+      },
+      "expected_status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "failure_detail": null,
+      "l0_l4_verified": true,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 2,
+      "presentation_valid": true,
+      "proof_graph_sha256": "1f4e209c69325e12c0b1ff5e11b86524031d7269ea4010fe600c38d20e62fbcd",
+      "steps_count": 4
+    },
+    {
+      "actual_answers": {
+        "q1": "6a²√13"
+      },
+      "actual_status": "GOAL_VERIFIED",
+      "aux_count": 0,
+      "case_id": "S2_18_cuboid236_section_ACCp",
+      "category": "section_area",
+      "elapsed_ms": 31.521,
+      "expected_oracles": {
+        "q1": "6a²√13"
+      },
+      "expected_status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "failure_detail": null,
+      "l0_l4_verified": true,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 1,
+      "presentation_valid": true,
+      "proof_graph_sha256": "d11884e86db9055179540eb722e2807587607aa7dcc5a9d379ee9eec6b2358d6",
+      "steps_count": 4
+    },
+    {
+      "actual_answers": {
+        "q1": "a²"
+      },
+      "actual_status": "GOAL_VERIFIED",
+      "aux_count": 0,
+      "case_id": "S2_19_rightsq24_parallel_sec_M",
+      "category": "section_area",
+      "elapsed_ms": 35.474,
+      "expected_oracles": {
+        "q1": "a²"
+      },
+      "expected_status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "failure_detail": null,
+      "l0_l4_verified": true,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 1,
+      "presentation_valid": true,
+      "proof_graph_sha256": "aa3f30726c17a96eb13b29b205da7794f4f754f5ca75fc5ba62bbfd3aa1a052e",
+      "steps_count": 5
+    },
+    {
+      "actual_answers": {
+        "q1": "2a²√5"
+      },
+      "actual_status": "GOAL_VERIFIED",
+      "aux_count": 0,
+      "case_id": "S2_20_rightsq24_poly_area_SBC",
+      "category": "section_area",
+      "elapsed_ms": 19.383,
+      "expected_oracles": {
+        "q1": "2a²√5"
+      },
+      "expected_status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "failure_detail": null,
+      "l0_l4_verified": true,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 1,
+      "presentation_valid": true,
+      "proof_graph_sha256": "9fe95fbb6dc60d436275cd97ac23cb49d665f26a7da290de41b9669c9cee6087",
+      "steps_count": 2
+    },
+    {
+      "actual_answers": {
+        "q1": "2a²√3"
+      },
+      "actual_status": "GOAL_VERIFIED",
+      "aux_count": 0,
+      "case_id": "S2_21_prism_eqtri23_poly_area_ApBC",
+      "category": "section_area",
+      "elapsed_ms": 24.001,
+      "expected_oracles": {
+        "q1": "2a²√3"
+      },
+      "expected_status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "failure_detail": null,
+      "l0_l4_verified": true,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 1,
+      "presentation_valid": true,
+      "proof_graph_sha256": "8a72d5e5408a80774853c7a935dd7e4a587e233bcf3d38f6e3d8d0ed3f514c62",
+      "steps_count": 4
+    },
+    {
+      "actual_answers": {
+        "q1": "36a³"
+      },
+      "actual_status": "GOAL_VERIFIED",
+      "aux_count": 0,
+      "case_id": "S2_22_cuboid236_prism_volume",
+      "category": "volume",
+      "elapsed_ms": 2024.07,
+      "expected_oracles": {
+        "q1": "36a³"
+      },
+      "expected_status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "failure_detail": null,
+      "l0_l4_verified": true,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 1,
+      "presentation_valid": true,
+      "proof_graph_sha256": "4af8c8bfd1e9e82a0ee2972086cf13a63a152e737d5ea408828d0dbd3a8fecd8",
+      "steps_count": 3
+    },
+    {
+      "actual_answers": {
+        "q1": "3a³√3"
+      },
+      "actual_status": "GOAL_VERIFIED",
+      "aux_count": 0,
+      "case_id": "S2_23_prism_eqtri23_volume",
+      "category": "volume",
+      "elapsed_ms": 130.503,
+      "expected_oracles": {
+        "q1": "3a³√3"
+      },
+      "expected_status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "failure_detail": null,
+      "l0_l4_verified": true,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 1,
+      "presentation_valid": true,
+      "proof_graph_sha256": "3e59ca68d4d2a0cf710c77c8221e95dc07cfafd32677c3e7e426f2da80ad8271",
+      "steps_count": 3
+    },
+    {
+      "actual_answers": {
+        "q1": "24a³"
+      },
+      "actual_status": "GOAL_VERIFIED",
+      "aux_count": 0,
+      "case_id": "S2_24_righttri34_12_pyramid_vol",
+      "category": "volume",
+      "elapsed_ms": 15.752,
+      "expected_oracles": {
+        "q1": "24a³"
+      },
+      "expected_status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "failure_detail": null,
+      "l0_l4_verified": true,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 1,
+      "presentation_valid": true,
+      "proof_graph_sha256": "6470f01c97cfdebd21502b02a23554891b8e61193614d23fbed951ff48d4131d",
+      "steps_count": 2
+    },
+    {
+      "actual_answers": {
+        "q1": "2a³√2/3"
+      },
+      "actual_status": "GOAL_VERIFIED",
+      "aux_count": 2,
+      "case_id": "S2_25_regtri22_tetra_vol",
+      "category": "volume",
+      "elapsed_ms": 1476.504,
+      "expected_oracles": {
+        "q1": "2a³√2/3"
+      },
+      "expected_status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "failure_detail": null,
+      "l0_l4_verified": true,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 1,
+      "presentation_valid": true,
+      "proof_graph_sha256": "8a4661ba2c9bb5cecb8110579bab36034eb5d8972338ea22eb068fd487a87b4e",
+      "steps_count": 3
+    },
+    {
+      "actual_answers": {
+        "q1": "4a/3"
+      },
+      "actual_status": "GOAL_VERIFIED",
+      "aux_count": 3,
+      "case_id": "S2_26_rightsq24_centroid_dist_plane",
+      "category": "derived_alias",
+      "elapsed_ms": 25.005,
+      "expected_oracles": {
+        "q1": "4a/3"
+      },
+      "expected_status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "failure_detail": null,
+      "l0_l4_verified": true,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 1,
+      "presentation_valid": true,
+      "proof_graph_sha256": "a1114e5800bb6b48b59e03c63333ca707959e8b67ac85274fd7b09757c2af037",
+      "steps_count": 4
+    },
+    {
+      "actual_answers": {
+        "q1": "4a√2"
+      },
+      "actual_status": "GOAL_VERIFIED",
+      "aux_count": 0,
+      "case_id": "S2_27_rightsq24_point_reflection_SE",
+      "category": "derived_alias",
+      "elapsed_ms": 16.671,
+      "expected_oracles": {
+        "q1": "4a√2"
+      },
+      "expected_status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "failure_detail": null,
+      "l0_l4_verified": true,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 1,
+      "presentation_valid": true,
+      "proof_graph_sha256": "29127176e2c23f9bfcc0fbc9c9c13045e084b3fac5fed0537409a1085ef6684b",
+      "steps_count": 4
+    },
+    {
+      "actual_answers": {
+        "q1": "2a√6"
+      },
+      "actual_status": "GOAL_VERIFIED",
+      "aux_count": 0,
+      "case_id": "S2_28_rightsq24_translate_vector_TB",
+      "category": "derived_alias",
+      "elapsed_ms": 16.412,
+      "expected_oracles": {
+        "q1": "2a√6"
+      },
+      "expected_status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "failure_detail": null,
+      "l0_l4_verified": true,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 1,
+      "presentation_valid": true,
+      "proof_graph_sha256": "b55feaccfcac66a1a363cf6f266b1579f4ee8428c95b47fe636062d889ab594b",
+      "steps_count": 4
+    },
+    {
+      "actual_answers": {
+        "q1": "0"
+      },
+      "actual_status": "GOAL_VERIFIED",
+      "aux_count": 0,
+      "case_id": "S2_29_rightsq24_coincident_O1_O2_zero",
+      "category": "derived_alias",
+      "elapsed_ms": 15.972,
+      "expected_oracles": {
+        "q1": "0"
+      },
+      "expected_status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "failure_detail": null,
+      "l0_l4_verified": true,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 1,
+      "presentation_valid": true,
+      "proof_graph_sha256": "f6dcc4ab1d69681a599b47081738620adc79f02c90750a9b6af6aa9ecc45bd97",
+      "steps_count": 3
+    },
+    {
+      "actual_answers": {
+        "q1": "3a√2/2"
+      },
+      "actual_status": "GOAL_VERIFIED",
+      "aux_count": 3,
+      "case_id": "S2_30_regsq44_divide_1_4_dist",
+      "category": "derived_alias",
+      "elapsed_ms": 25.419,
+      "expected_oracles": {
+        "q1": "3a√2/2"
+      },
+      "expected_status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "failure_detail": null,
+      "l0_l4_verified": true,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 1,
+      "presentation_valid": true,
+      "proof_graph_sha256": "348d644966f2a0a4fada1f4240bd8f26ae5681b7a119d9cafbbcc41284dbd2e0",
+      "steps_count": 4
+    },
+    {
+      "actual_answers": {
+        "q1": "7a",
+        "q2": "36a³"
+      },
+      "actual_status": "GOAL_VERIFIED",
+      "aux_count": 0,
+      "case_id": "S2_31_cuboid236_multigoal_vol_diag",
+      "category": "multi_goal",
+      "elapsed_ms": 1740.557,
+      "expected_oracles": {
+        "q1": "7a",
+        "q2": "36a³"
+      },
+      "expected_status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "failure_detail": null,
+      "l0_l4_verified": true,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 1,
+      "presentation_valid": true,
+      "proof_graph_sha256": "bfb90bae6d1797a5c0f531b3279cb9316a1a966091cfd60b47f7b9e435f4d8a1",
+      "steps_count": 5
+    },
+    {
+      "actual_answers": {
+        "q1": "12a√17/17",
+        "q2": "cos²=1/17"
+      },
+      "actual_status": "GOAL_VERIFIED",
+      "aux_count": 3,
+      "case_id": "S2_32_righttri34_12_multigoal_dist_dihedral",
+      "category": "multi_goal",
+      "elapsed_ms": 957.828,
+      "expected_oracles": {
+        "q1": "12a√17/17",
+        "q2": "cos²=1/17"
+      },
+      "expected_status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "failure_detail": null,
+      "l0_l4_verified": true,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 2,
+      "presentation_valid": true,
+      "proof_graph_sha256": "401f6030c7a18dd4349132d78171a2fc8b7b5e526cd101e57852dea5084b401d",
+      "steps_count": 5
+    },
+    {
+      "actual_answers": {
+        "q1": "16a³/3",
+        "q2": "cos²=1/5"
+      },
+      "actual_status": "GOAL_VERIFIED",
+      "aux_count": 0,
+      "case_id": "S2_33_rightsq24_multigoal_vol_angle",
+      "category": "multi_goal",
+      "elapsed_ms": 44.715,
+      "expected_oracles": {
+        "q1": "16a³/3",
+        "q2": "cos²=1/5"
+      },
+      "expected_status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "failure_detail": null,
+      "l0_l4_verified": true,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 1,
+      "presentation_valid": true,
+      "proof_graph_sha256": "5d8ed8e7187709a2bf83e9ae1a746f5fb382c0f470a6d972aa52a27d4f54c5e3",
+      "steps_count": 4
+    },
+    {
+      "actual_answers": {
+        "q1": "3a³√3",
+        "q2": "a√13"
+      },
+      "actual_status": "GOAL_VERIFIED",
+      "aux_count": 0,
+      "case_id": "S2_34_prism_eqtri23_multigoal_vol_diag",
+      "category": "multi_goal",
+      "elapsed_ms": 223.18,
+      "expected_oracles": {
+        "q1": "3a³√3",
+        "q2": "a√13"
+      },
+      "expected_status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "failure_detail": null,
+      "l0_l4_verified": true,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 1,
+      "presentation_valid": true,
+      "proof_graph_sha256": "6a582392dc5b629ada234c5452f0580001ee496a9823c0dfd6ce123760905086",
+      "steps_count": 5
+    },
+    {
+      "actual_answers": null,
+      "actual_status": "MISSING_PRECONDITION",
+      "aux_count": 0,
+      "case_id": "S2_N01_missing_prism_height",
+      "category": "neg_missing",
+      "elapsed_ms": 17.076,
+      "expected_oracles": null,
+      "expected_status": "MISSING_PRECONDITION",
+      "failure_code": "MISSING_PRECONDITION",
+      "failure_detail": "MISSING_DIMENSION: chưa có dữ kiện xác định chiều cao",
+      "l0_l4_verified": false,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 0,
+      "presentation_valid": false,
+      "proof_graph_sha256": null,
+      "steps_count": 0
+    },
+    {
+      "actual_answers": null,
+      "actual_status": "MISSING_PRECONDITION",
+      "aux_count": 0,
+      "case_id": "S2_N02_missing_pyr_base_edge",
+      "category": "neg_missing",
+      "elapsed_ms": 1.524,
+      "expected_oracles": null,
+      "expected_status": "MISSING_PRECONDITION",
+      "failure_code": "MISSING_PRECONDITION",
+      "failure_detail": "SOURCE_OBJECT_MISMATCH: p1: vai trò điểm và toán hạng dựng không khớp nguồn",
+      "l0_l4_verified": false,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 0,
+      "presentation_valid": false,
+      "proof_graph_sha256": null,
+      "steps_count": 0
+    },
+    {
+      "actual_answers": null,
+      "actual_status": "MISSING_PRECONDITION",
+      "aux_count": 0,
+      "case_id": "S2_N03_missing_undeclared_target",
+      "category": "neg_missing",
+      "elapsed_ms": 10.762,
+      "expected_oracles": null,
+      "expected_status": "MISSING_PRECONDITION",
+      "failure_code": "MISSING_PRECONDITION",
+      "failure_detail": "Goal operand 'b'='W_UNKNOWN' is missing from known points and pending constructions.",
+      "l0_l4_verified": false,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 0,
+      "presentation_valid": false,
+      "proof_graph_sha256": null,
+      "steps_count": 0
+    },
+    {
+      "actual_answers": null,
+      "actual_status": "MISSING_PRECONDITION",
+      "aux_count": 0,
+      "case_id": "S2_N04_missing_prism_tri_edge",
+      "category": "neg_missing",
+      "elapsed_ms": 17.576,
+      "expected_oracles": null,
+      "expected_status": "MISSING_PRECONDITION",
+      "failure_code": "MISSING_PRECONDITION",
+      "failure_detail": "MISSING_DIMENSION: đa giác đều đáy chưa có độ dài cạnh",
+      "l0_l4_verified": false,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 0,
+      "presentation_valid": false,
+      "proof_graph_sha256": null,
+      "steps_count": 0
+    },
+    {
+      "actual_answers": null,
+      "actual_status": "DEGENERATE_CONSTRUCTION",
+      "aux_count": 0,
+      "case_id": "S2_N05_degenerate_coincident_O1_O2_seg",
+      "category": "neg_degenerate",
+      "elapsed_ms": 12.873,
+      "expected_oracles": null,
+      "expected_status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_COINCIDENT_POINTS",
+      "failure_detail": "Points 'a' and 'b' coincide at pt(1/2,1/2,0).",
+      "l0_l4_verified": false,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 0,
+      "presentation_valid": false,
+      "proof_graph_sha256": null,
+      "steps_count": 0
+    },
+    {
+      "actual_answers": null,
+      "actual_status": "DEGENERATE_CONSTRUCTION",
+      "aux_count": 0,
+      "case_id": "S2_N06_degenerate_collinear_plane_centroid",
+      "category": "neg_degenerate",
+      "elapsed_ms": 12.104,
+      "expected_oracles": null,
+      "expected_status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_COLLINEAR_POINTS",
+      "failure_detail": "Points A, B, C are collinear or coincide.",
+      "l0_l4_verified": false,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 0,
+      "presentation_valid": false,
+      "proof_graph_sha256": null,
+      "steps_count": 0
+    },
+    {
+      "actual_answers": null,
+      "actual_status": "DEGENERATE_CONSTRUCTION",
+      "aux_count": 0,
+      "case_id": "S2_N07_degenerate_parallel_lines_AD_BC",
+      "category": "neg_degenerate",
+      "elapsed_ms": 12.329,
+      "expected_oracles": null,
+      "expected_status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_PARALLEL_NO_INTERSECTION",
+      "failure_detail": "PARALLEL_NO_INTERSECTION: hai đường thẳng SONG SONG",
+      "l0_l4_verified": false,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 0,
+      "presentation_valid": false,
+      "proof_graph_sha256": null,
+      "steps_count": 0
+    },
+    {
+      "actual_answers": null,
+      "actual_status": "DEGENERATE_CONSTRUCTION",
+      "aux_count": 0,
+      "case_id": "S2_N08_degenerate_parallel_line_plane_CpDp_ABCD",
+      "category": "neg_degenerate",
+      "elapsed_ms": 12.246,
+      "expected_oracles": null,
+      "expected_status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_PARALLEL_NO_INTERSECTION",
+      "failure_detail": "PARALLEL_NO_INTERSECTION: đường thẳng SONG SONG với mặt phẳng — không có giao điểm",
+      "l0_l4_verified": false,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 0,
+      "presentation_valid": false,
+      "proof_graph_sha256": null,
+      "steps_count": 0
+    },
+    {
+      "actual_answers": null,
+      "actual_status": "CONTRADICTORY_CONSTRAINTS",
+      "aux_count": 0,
+      "case_id": "S2_N09_contradictory_reg_sq_4_1",
+      "category": "neg_contradictory",
+      "elapsed_ms": 3.112,
+      "expected_oracles": null,
+      "expected_status": "CONTRADICTORY_CONSTRAINTS",
+      "failure_code": "CONTRADICTORY_CONSTRAINTS",
+      "failure_detail": "INCONSISTENT_FACTS: SA không dài hơn khoảng cách từ chân O tới A",
+      "l0_l4_verified": false,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 0,
+      "presentation_valid": false,
+      "proof_graph_sha256": null,
+      "steps_count": 0
+    },
+    {
+      "actual_answers": null,
+      "actual_status": "CONTRADICTORY_CONSTRAINTS",
+      "aux_count": 0,
+      "case_id": "S2_N10_contradictory_tri_ineq_1_1_4",
+      "category": "neg_contradictory",
+      "elapsed_ms": 0.071,
+      "expected_oracles": null,
+      "expected_status": "CONTRADICTORY_CONSTRAINTS",
+      "failure_code": "CONTRADICTORY_CONSTRAINTS",
+      "failure_detail": "Triangle (A,B,C) violates triangle inequality: lengths (1, 1, 4).",
+      "l0_l4_verified": false,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 0,
+      "presentation_valid": false,
+      "proof_graph_sha256": null,
+      "steps_count": 0
+    },
+    {
+      "actual_answers": null,
+      "actual_status": "CONTRADICTORY_CONSTRAINTS",
+      "aux_count": 0,
+      "case_id": "S2_N11_contradictory_zero_edge_236",
+      "category": "neg_contradictory",
+      "elapsed_ms": 0.057,
+      "expected_oracles": null,
+      "expected_status": "CONTRADICTORY_CONSTRAINTS",
+      "failure_code": "NON_POSITIVE_DIMENSION",
+      "failure_detail": "Premise p4 specifies non-positive length '0'.",
+      "l0_l4_verified": false,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 0,
+      "presentation_valid": false,
+      "proof_graph_sha256": null,
+      "steps_count": 0
+    },
+    {
+      "actual_answers": null,
+      "actual_status": "UNSUPPORTED_OPERATOR",
+      "aux_count": 0,
+      "case_id": "S2_N12_unsupported_circum_sphere",
+      "category": "neg_unsupported",
+      "elapsed_ms": 9.335,
+      "expected_oracles": null,
+      "expected_status": "UNSUPPORTED_OPERATOR",
+      "failure_code": "UNSUPPORTED_OPERATOR",
+      "failure_detail": "Goal kind 'circumscribed_sphere_radius' requires primitive outside operator inventory.",
+      "l0_l4_verified": false,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 0,
+      "presentation_valid": false,
+      "proof_graph_sha256": null,
+      "steps_count": 0
+    },
+    {
+      "actual_answers": null,
+      "actual_status": "UNSUPPORTED_OPERATOR",
+      "aux_count": 0,
+      "case_id": "S2_N13_unsupported_inscribed_sphere",
+      "category": "neg_unsupported",
+      "elapsed_ms": 7.617,
+      "expected_oracles": null,
+      "expected_status": "UNSUPPORTED_OPERATOR",
+      "failure_code": "UNSUPPORTED_OPERATOR",
+      "failure_detail": "Goal kind 'inscribed_sphere_radius' requires primitive outside operator inventory.",
+      "l0_l4_verified": false,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 0,
+      "presentation_valid": false,
+      "proof_graph_sha256": null,
+      "steps_count": 0
+    },
+    {
+      "actual_answers": null,
+      "actual_status": "UNSUPPORTED_OPERATOR",
+      "aux_count": 0,
+      "case_id": "S2_N14_unsupported_curved_cone",
+      "category": "neg_unsupported",
+      "elapsed_ms": 8.173,
+      "expected_oracles": null,
+      "expected_status": "UNSUPPORTED_OPERATOR",
+      "failure_code": "UNSUPPORTED_OPERATOR",
+      "failure_detail": "Goal kind 'unsupported_goal' requires primitive outside operator inventory.",
+      "l0_l4_verified": false,
+      "multiplan_valid": true,
+      "passed": true,
+      "plans_count": 0,
+      "presentation_valid": false,
+      "proof_graph_sha256": null,
+      "steps_count": 0
+    }
+  ],
+  "schema_version": "verified-construction-steps-report/1"
+}

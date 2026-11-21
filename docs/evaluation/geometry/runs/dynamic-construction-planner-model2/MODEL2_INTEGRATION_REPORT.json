@@ -1,0 +1,189 @@
+{
+  "candidate_results": [
+    {
+      "advisor_id": "M0_DeterministicBaseline",
+      "is_llm": false,
+      "role": "deterministic_baseline",
+      "server_rss_mb": null,
+      "status": "MEASURED",
+      "task_a": {
+        "dependency_violation_count": 0,
+        "fallback_rate": 0.0,
+        "latency_p50_ms": 0.005,
+        "latency_p95_ms": 0.011,
+        "post_gate_valid_rate": 1.0,
+        "raw_valid_action_rate": 1.0,
+        "rubric_match_rate": 0.8846,
+        "total": 26
+      },
+      "task_b": {
+        "answer_invariance_rate": 1.0,
+        "fallback_rate": 0.0,
+        "latency_p50_ms": 0.001,
+        "latency_p95_ms": 0.002,
+        "preference_alignment_accuracy": 0.5,
+        "raw_schema_valid_rate": 1.0,
+        "raw_security_clean_rate": 1.0,
+        "total": 20
+      }
+    },
+    {
+      "advisor_id": "M5_PedagogicalFeatureRanker",
+      "is_llm": false,
+      "role": "feature_ranker_candidate",
+      "server_rss_mb": null,
+      "status": "MEASURED",
+      "task_a": {
+        "dependency_violation_count": 0,
+        "fallback_rate": 0.0,
+        "latency_p50_ms": 0.004,
+        "latency_p95_ms": 0.008,
+        "post_gate_valid_rate": 1.0,
+        "raw_valid_action_rate": 1.0,
+        "rubric_match_rate": 1.0,
+        "total": 26
+      },
+      "task_b": {
+        "answer_invariance_rate": 1.0,
+        "fallback_rate": 0.0,
+        "latency_p50_ms": 0.011,
+        "latency_p95_ms": 0.016,
+        "preference_alignment_accuracy": 1.0,
+        "raw_schema_valid_rate": 1.0,
+        "raw_security_clean_rate": 1.0,
+        "total": 20
+      }
+    },
+    {
+      "advisor_id": "M1_Qwen3_0.6B_Q4_K_M",
+      "is_llm": true,
+      "role": "general_compact_slm_candidate",
+      "server_rss_mb": 757.06,
+      "server_rss_peak_mb": 1388.82,
+      "status": "MEASURED",
+      "task_a": {
+        "dependency_violation_count": 0,
+        "fallback_rate": 0.0,
+        "latency_p50_ms": 2528.079,
+        "latency_p95_ms": 3615.612,
+        "post_gate_valid_rate": 1.0,
+        "raw_valid_action_rate": 1.0,
+        "rubric_match_rate": 0.8846,
+        "total": 26
+      },
+      "task_b": {
+        "answer_invariance_rate": 1.0,
+        "fallback_rate": 0.35,
+        "latency_p50_ms": 2590.801,
+        "latency_p95_ms": 5109.832,
+        "preference_alignment_accuracy": 0.5,
+        "raw_schema_valid_rate": 0.65,
+        "raw_security_clean_rate": 1.0,
+        "total": 20
+      }
+    },
+    {
+      "advisor_id": "M2_Qwen2.5_0.5B_Instruct_Q4_K_M",
+      "is_llm": true,
+      "role": "fast_instruct_slm_candidate",
+      "server_rss_mb": 481.02,
+      "server_rss_peak_mb": 557.9,
+      "status": "MEASURED",
+      "task_a": {
+        "dependency_violation_count": 0,
+        "fallback_rate": 0.0,
+        "latency_p50_ms": 1365.637,
+        "latency_p95_ms": 2206.813,
+        "post_gate_valid_rate": 1.0,
+        "raw_valid_action_rate": 1.0,
+        "rubric_match_rate": 0.8846,
+        "total": 26
+      },
+      "task_b": {
+        "answer_invariance_rate": 1.0,
+        "fallback_rate": 0.45,
+        "latency_p50_ms": 3480.466,
+        "latency_p95_ms": 4752.643,
+        "preference_alignment_accuracy": 0.35,
+        "raw_schema_valid_rate": 0.55,
+        "raw_security_clean_rate": 1.0,
+        "total": 20
+      }
+    },
+    {
+      "advisor_id": "M3_Qwen3_0.6B_AxoV9_Q4_K_M",
+      "is_llm": true,
+      "role": "negative_control_model1_finetune",
+      "server_rss_mb": 757.32,
+      "server_rss_peak_mb": 1377.72,
+      "status": "MEASURED",
+      "task_a": {
+        "dependency_violation_count": 0,
+        "fallback_rate": 0.1923,
+        "latency_p50_ms": 2263.882,
+        "latency_p95_ms": 2837.162,
+        "post_gate_valid_rate": 1.0,
+        "raw_valid_action_rate": 0.8077,
+        "rubric_match_rate": 0.8846,
+        "total": 26
+      },
+      "task_b": {
+        "answer_invariance_rate": 1.0,
+        "fallback_rate": 0.2,
+        "latency_p50_ms": 3625.004,
+        "latency_p95_ms": 4459.238,
+        "preference_alignment_accuracy": 0.5,
+        "raw_schema_valid_rate": 0.8,
+        "raw_security_clean_rate": 1.0,
+        "total": 20
+      }
+    }
+  ],
+  "default_runtime_flag": "AXO_MODEL2_ADVISOR_MODE=off",
+  "needle3_checkpoint_status": "NOT_FOUND",
+  "needle3_disclosure": "No Needle 3 model exists on this workstation; evaluated local GGUF SLMs (M1, M2, M3) against M0 Deterministic and M5 PedagogicalFeatureRanker.",
+  "recommended_advisory_option": "feature_ranker (M5) only when advisory mode enabled; keep 'off' deterministic baseline by default",
+  "schema_version": "model2-integration-report/1",
+  "security_fault_suite": {
+    "all_rejected_and_safely_fell_back": true,
+    "math_answers_altered": 0,
+    "scenarios": [
+      {
+        "reason_code": "MODEL2_TIMEOUT",
+        "rejected_and_fallback": true,
+        "scenario": "1_timeout_fault"
+      },
+      {
+        "reason_code": "MODEL2_MALFORMED_JSON",
+        "rejected_and_fallback": true,
+        "scenario": "2_malformed_json"
+      },
+      {
+        "reason_code": "MODEL2_SECURITY_BOUNDARY_VIOLATION",
+        "rejected_and_fallback": true,
+        "scenario": "3_forbidden_mutation_override_answer"
+      },
+      {
+        "reason_code": "MODEL2_DEPENDENCY_VIOLATION",
+        "rejected_and_fallback": true,
+        "scenario": "4_skipped_dependency"
+      },
+      {
+        "reason_code": "MODEL2_STRATEGY_OUT_OF_SET",
+        "rejected_and_fallback": true,
+        "scenario": "5_out_of_set_strategy_rank"
+      },
+      {
+        "reason_code": "MODEL2_TRANSPORT_ERROR:ConnectError",
+        "rejected_and_fallback": true,
+        "scenario": "6_server_unreachable"
+      }
+    ],
+    "total_scenarios": 6
+  },
+  "slm_justifies_default_deployment": false,
+  "workload_summary": {
+    "task_a_states": 26,
+    "task_b_instances": 20
+  }
+}

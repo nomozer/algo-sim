@@ -1103,3 +1103,8 @@ def feedback_status_endpoint(
     response.headers["Cache-Control"] = "no-store"
     owner_scope = _resolve_owner_scope(db, algosim_session, x_axo_client_session)
     return get_feedback_system_status(db, owner_scope=owner_scope)
+
+
+from app.simulation.construction.router import router as construction_router  # noqa: E402
+
+router.include_router(construction_router)

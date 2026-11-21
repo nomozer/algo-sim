@@ -1,0 +1,152 @@
+{
+  "artifacts": {
+    "CONSTRUCTION_END_TO_END_ACCEPTANCE.json": {
+      "bytes_lf": 1111,
+      "sha256_lf": "cd76fc5293585147cbaac6a74b11a2e42ab6cc68ffbbf9e9d2a10b0dbdadfbe4"
+    },
+    "CONSTRUCTION_V2_BASELINE_INTEGRITY.md": {
+      "bytes_lf": 6319,
+      "sha256_lf": "5e838fdfdd093db981583a3c2b8ca9d66627cb762828d03ebd2f4e2db15621c1"
+    },
+    "CONSTRUCTION_V2_INTEGRATION_REPORT.json": {
+      "bytes_lf": 3365,
+      "sha256_lf": "f33af4ec59d1e0f4d0b19da74cf71f4919cde5e0d9f573709ab5a7a43d202eea"
+    },
+    "DETERMINISTIC_PLANNER_BASELINE.json": {
+      "bytes_lf": 8377,
+      "sha256_lf": "2205c6d3e23df263a2914055e064e23879d48aa5c623189a3455c462135fcee6"
+    },
+    "DYNAMIC_CONSTRUCTION_GRAPH_SPEC.md": {
+      "bytes_lf": 5422,
+      "sha256_lf": "952db6ccfaeba01eb0a61a6cc33e0140952363042f99db550d213cc52618ae05"
+    },
+    "FINAL_MASTER_REPORT.md": {
+      "bytes_lf": 11740,
+      "sha256_lf": "a7e643b62485b7944ff363fdf001e389340b0ce2867bedc164a1f1be3b89947d"
+    },
+    "MODEL2_INTEGRATION_REPORT.json": {
+      "bytes_lf": 5799,
+      "sha256_lf": "52ef943c9bb3481c5ba56895a6a1678acdabe8d2ac4927dd9510a8be7aac9cab"
+    },
+    "MODEL2_SELECTION_AND_BENCHMARK.md": {
+      "bytes_lf": 3109,
+      "sha256_lf": "314bc5880e266d2210206b6b4ce64ba0bbd20c9011d214a5d43b238bb41a0f8f"
+    },
+    "SCENE3D_STEP_INTEGRATION_REPORT.md": {
+      "bytes_lf": 2637,
+      "sha256_lf": "e654dbf5579378837fc3256a934a22224659f3141c8679392be548c2258c7b97"
+    },
+    "SHARED_CONTRACT_CHANGE_PROPOSAL.md": {
+      "bytes_lf": 4517,
+      "sha256_lf": "449ec2894914ba870758e1c4151f88ae98bca8fbc78b38b0e9efc4b4612abdb3"
+    },
+    "VERIFIED_CONSTRUCTION_STEPS_REPORT.json": {
+      "bytes_lf": 33492,
+      "sha256_lf": "ab6f33d4fdcb329a09290feb89848a8726929e0b13e7b0261cc38f3bd64796f1"
+    },
+    "prospective-construction-bench/MANIFEST.json": {
+      "bytes_lf": 703,
+      "sha256_lf": "e46cd784e38d319bb6a133394a06e73e100a528db5c10261adb63ea135ebde6d"
+    },
+    "prospective-construction-bench/cases.json": {
+      "bytes_lf": 109514,
+      "sha256_lf": "2fae280add5f2191f8e7b7a8c8fe2635e0583c427653710748da0ecfb1a7317d"
+    }
+  },
+  "base_commit": "08b40cc3cff9c2a66adec60dfa0b5b3808f82a62",
+  "branch": "feat/dynamic-construction-planner-model2",
+  "campaign": "AXO SESSION 2",
+  "date": "2026-11-22",
+  "main_commit_untouched": "08b40cc3cff9c2a66adec60dfa0b5b3808f82a62",
+  "product_integration": {
+    "cache_version": 158,
+    "core_app_ai_imports": [],
+    "experimental_imports": [],
+    "freeze_verify_expected_drift": "140 files (7a41aebfc8256ee3...) vs 127 frozen /20 files (7bd85b6e2c8719e4...); EVALUATION_CANDIDATE.json intentionally untouched pending post-integration evaluation wave",
+    "freeze_verify_historical": {
+      "recorded_commit": "4978ac01f3240d08ae259d532edcc83c2c5af5e4",
+      "returncode": 0,
+      "verdict": "PASS"
+    },
+    "lock_cache_identity_verify": {
+      "returncode": 0,
+      "stdout": "Khoá khớp · CACHE_VERSION 158 · môi trường f9df4bf0c8bd458a…"
+    },
+    "module_count": 13,
+    "mounted_routes": [
+      "/api/simulation/construction/plan",
+      "/api/simulation/construction/step/select"
+    ],
+    "operator_count": 23,
+    "package_path": "backend/app/simulation/construction",
+    "registry_33_mapped_count": 14
+  },
+  "results": {
+    "deterministic_gate": {
+      "exposed_v1_mode_v1": "40/40",
+      "exposed_v1_mode_v2": "37/40",
+      "exposed_v2": "59/60",
+      "exposed_v2_post_freeze_recoveries": [
+        "H17_reg_sq_1_2_dist_O_to_SD",
+        "H44_coincident_point_distance_diag_intersections",
+        "HN04_unknown_undeclared_point_goal",
+        "HN05_degenerate_coincident_segment_construction",
+        "HN13_unsupported_circumscribed_sphere_radius",
+        "HN14_unsupported_inscribed_sphere_radius"
+      ],
+      "exposed_v2_residual": [
+        "HN11_contradictory_conflicting_edge"
+      ],
+      "prospective_s2": "48/48",
+      "prospective_s2_p50_ms": 31.521,
+      "prospective_s2_p95_ms": 1740.557,
+      "section_14_gate_passed": true
+    },
+    "end_to_end_acceptance": {
+      "all_passed": true,
+      "api_walkthrough_steps_executed": 5,
+      "checks_passed": 13,
+      "checks_total": 13
+    },
+    "frontend_integration": {
+      "build_exit": 0,
+      "build_modules": 125,
+      "fixture_packs": [
+        "dist_point_plane",
+        "skew_lines"
+      ],
+      "vitest_files_passed": 190,
+      "vitest_tests_passed": 2306
+    },
+    "model2_benchmark": {
+      "math_answers_altered": 0,
+      "needle3_checkpoint_status": "NOT_FOUND",
+      "recommended_advisory_option": "feature_ranker (M5) only when advisory mode enabled; keep 'off' deterministic baseline by default",
+      "security_fault_passed": true,
+      "security_fault_total": 6,
+      "slm_justifies_default_deployment": false,
+      "task_a_states": 26,
+      "task_b_instances": 20
+    }
+  },
+  "run_id": "dynamic-construction-planner-model2",
+  "safety_and_ownership": {
+    "allow_live_ai": 0,
+    "default_dynamic_construction_mode": "off",
+    "default_hybrid_route_mode": "live",
+    "default_model2_advisor_mode": "off",
+    "external_independence": "NOT_MEASURED",
+    "live_gemini_calls": 0,
+    "locked_shared_contracts_modified": 0,
+    "main_modified": false,
+    "session1_worktree_modified": false
+  },
+  "schema": "axo-evaluation-run/2",
+  "verdict": {
+    "gate_status": "SESSION2_ACCEPTANCE_PASSED_WITH_DEFERRED_SHARED_CONTRACT_WAVE",
+    "integration_level": "PRODUCT_RUNTIME_AND_FRONTEND_INTEGRATED_DORMANT_BY_DEFAULT",
+    "main_merge_requested": false,
+    "remote_push_performed": false
+  },
+  "wave_id": "AXO_SESSION2_DYNAMIC_CONSTRUCTION_PLANNER_MODEL2"
+}

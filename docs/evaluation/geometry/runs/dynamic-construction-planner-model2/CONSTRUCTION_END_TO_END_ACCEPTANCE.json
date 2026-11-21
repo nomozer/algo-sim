@@ -1,0 +1,35 @@
+{
+  "all_passed": true,
+  "api_walkthrough_steps_executed": 5,
+  "checks": {
+    "api_plan_multiplan_valid": true,
+    "api_plan_no_store_header": true,
+    "api_plan_status_200": true,
+    "api_security_gate_422": true,
+    "api_source_gate_refuses_forged_quote": true,
+    "api_walkthrough_completed_all_steps": true,
+    "default_dynamic_mode_off": true,
+    "default_model2_advisor_off": true,
+    "frontend_fixtures_valid": true,
+    "mode_experimental_failure_safe_fallback": true,
+    "mode_experimental_multiplan_served": true,
+    "mode_off_served_by_legacy": true,
+    "mode_shadow_matches_answer": true
+  },
+  "schema_version": "construction-end-to-end-acceptance/1",
+  "shadow_receipt_sample": {
+    "answers_match": true,
+    "dynamic_answer": "2a√5/5",
+    "dynamic_code": null,
+    "dynamic_l0_l4_verified": true,
+    "dynamic_ms": 228.371,
+    "dynamic_plans_count": 2,
+    "dynamic_status": "GOAL_VERIFIED",
+    "legacy_answer": "2a√5/5",
+    "legacy_code": null,
+    "legacy_ms": 36.946,
+    "legacy_status": "SERVED",
+    "source_gate_status": "VERIFIED",
+    "user_impact": "NONE"
+  }
+}

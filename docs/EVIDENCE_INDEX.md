@@ -1,3 +1,18 @@
+## WAVE_ID = AXO_SESSION2_DYNAMIC_CONSTRUCTION_PLANNER_MODEL2
+
+- `RUN_ID` = dynamic-construction-planner-model2
+- `REPORT` = docs/evaluation/geometry/runs/dynamic-construction-planner-model2/FINAL_MASTER_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/dynamic-construction-planner-model2
+- `START_BASE` = 08b40cc3c
+- `CODE_COMMIT` = feat/dynamic-construction-planner-model2 (backend/app/simulation/construction/ 13 Docker-safe modules mounted via step_edit_router.py; Scene3DExplorer + SimulationWorkspace multi-plan switcher; 0 edits to locked shared contracts, EVALUATION_CANDIDATE.json, cache_identity.lock.json, CACHE_VERSION 158)
+- `CLASSIFICATION` = PRODUCT_RUNTIME_INTEGRATION + DETERMINISTIC_PLANNER_GATE + SCENE3D_MULTIPLAN_FRONTEND + MODEL2_CPU_BENCHMARK + E2E_ACCEPTANCE (all dormant defaults off)
+- `PRODUCT_CHANGE` = YES (backend/app/simulation/construction/, step_edit_router.py, frontend/src/ components; 0 shared-contract mutations)
+- `MODEL_REQUEST_COUNT` = 0 cloud; local CPU llama.cpp b12470 (Qwen3-0.6B-Q4_K_M, Qwen2.5-0.5B-Instruct-Q4_K_M, Qwen3-0.6B-AxoV9-Q4_K_M) in Model 2 benchmark (26 Task A + 20 Task B + 6 fault checks)
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = run.json; FINAL_MASTER_REPORT.md; CONSTRUCTION_V2_BASELINE_INTEGRITY.md; DYNAMIC_CONSTRUCTION_GRAPH_SPEC.md; CONSTRUCTION_V2_INTEGRATION_REPORT.json; SCENE3D_STEP_INTEGRATION_REPORT.md; DETERMINISTIC_PLANNER_BASELINE.json; VERIFIED_CONSTRUCTION_STEPS_REPORT.json; MODEL2_INTEGRATION_REPORT.json; MODEL2_SELECTION_AND_BENCHMARK.md; CONSTRUCTION_END_TO_END_ACCEPTANCE.json; SHARED_CONTRACT_CHANGE_PROPOSAL.md; prospective-construction-bench/cases.json; prospective-construction-bench/MANIFEST.json
+- `LIMITATIONS` = AXO_DYNAMIC_CONSTRUCTION_MODE and AXO_MODEL2_ADVISOR_MODE remain off by default; coordinated wiring into adapter4_route.py and 9/23 Registry /33 operators deferred to SHARED_CONTRACT_CHANGE_PROPOSAL.md; Needle 3 checkpoint NOT_FOUND on workstation; freeze --verify and /2 test_cat14 report expected 140 vs 127 pre-refreeze drift (--verify-historical PASS); /2 HN11 residual stops at Source Gate SOURCE_PREMISE_UNREAD; Session 1 eval_holdout7_4arms.py ran concurrently on host CPU during M1-M3 measurements; EXTERNAL_INDEPENDENCE NOT_MEASURED
+
 ## WAVE_ID = AXO_HYBRID_FINAL_DIRECT_MERGE_TWO_SESSION_BOOTSTRAP
 
 - `RUN_ID` = final-direct-merge-two-session-bootstrap

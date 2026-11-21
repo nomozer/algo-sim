@@ -1,0 +1,507 @@
+# -*- coding: utf-8 -*-
+"""Scene3D compatibility adapter (`construction-scene3d-bridge/1`) and presentation step auditor."""
+from __future__ import annotations
+
+from typing import Any
+
+from app.simulation.geometry import exact as E
+from app.simulation.geometry import section as S
+from app.simulation.geometry_functions import certificates, construction_continuity
+
+from . import PRESENTATION_VALIDATOR_VERSION, SCENE3D_BRIDGE_VERSION
+from .graph import ConstructionProofGraph, PresentationStepGraph
+from .objects import ConstructionObject, vec3_to_rational_list
+from .state import InitialGeometryFrame
+from .verifier import VerificationReport, verify_full_proof_and_scene
+
+_INTERNAL_LEAK_TOKENS = ("VERIFIED", "UNVERIFIED", "node_id", "schema_version", "n_step_", "n_goal_", "op.")
+
+
+def _scene_object_from_construction_obj(
+    obj: ConstructionObject,
+    proof_graph: ConstructionProofGraph,
+    points_rat_map: dict[str, list[Any]],
+) -> dict[str, Any]:
+    nid = obj.supporting_node_id
+    node = proof_graph.node_map().get(nid) if nid else None
+    is_given = obj.origin == "GIVEN_OBJECT"
+    deps = list(node.input_object_ids) if node is not None else []
+    producer = None if is_given else (node.producing_operation_id if node else "dynamic_planner")
+    base: dict[str, Any] = {
+        "id": obj.object_id,
+        "label": obj.label,
+        "notation": obj.object_id if obj.object_kind == "point3" else obj.label,
+        "reference": obj.object_id,
+        "role": (node.scene3d_render_hints.get("learner_text") if node else None) or obj.label,
+        "display_label": obj.label,
+        "type": obj.object_kind if obj.object_kind != "relation" else "quantity",
+        "origin": "given" if is_given else "derived",
+        "producer": producer,
+        "depends": [d for d in deps if d in proof_graph.objects and d != obj.object_id],
+        "dependency_edges": [{"source_id": d, "relation": "construction"} for d in deps if d in proof_graph.objects and d != obj.object_id],
+        "display_group": ["given"] if is_given else (["auxiliary"] if obj.origin == "AUXILIARY_CONSTRUCTION" else ["construction"]),
+        "visual_transform": {"translate": [0, 0, 0], "scale": 1},
+        "source": {
+            "provenance": obj.origin,
+            "proof_node_id": nid,
+            "producing_operation_id": producer,
+        },
+        "computational_depends": [d for d in deps if d in proof_graph.objects and d != obj.object_id],
+        "visible_prerequisites": [d for d in deps if d in proof_graph.objects and d != obj.object_id],
+    }
+
+    val = obj.exact_value
+    if obj.object_kind == "point3" and isinstance(val, E.Vec3):
+        base["render"] = "point_marker"
+        base["xyz"] = vec3_to_rational_list(val)
+    elif obj.object_kind == "segment3" and isinstance(val, E.Segment3):
+        base["render"] = "segment"
+        base["point_a"] = vec3_to_rational_list(val.point_a)
+        base["point_b"] = vec3_to_rational_list(val.point_b)
+        base["endpoints"] = [base["point_a"], base["point_b"]]
+        ep_ids: list[str] = []
+        for target_pt in (base["point_a"], base["point_b"]):
+            for oid, coords in sorted(points_rat_map.items()):
+                if [str(x) for x in coords] == target_pt:
+                    ep_ids.append(oid)
+                    if oid not in base["depends"]:
+                        base["depends"].append(oid)
+                    break
+        if len(ep_ids) == 2 and ep_ids[0] != ep_ids[1]:
+            base["endpoint_ids"] = ep_ids
+    elif obj.object_kind == "line3" and isinstance(val, E.Line3):
+        base["render"] = "line"
+        base["point"] = vec3_to_rational_list(val.point)
+        base["direction"] = vec3_to_rational_list(val.direction)
+    elif obj.object_kind == "plane3" and isinstance(val, E.Plane3):
+        base["render"] = "surface"
+        base["point"] = vec3_to_rational_list(val.point)
+        base["normal"] = vec3_to_rational_list(val.normal)
+    elif obj.object_kind == "solid" and isinstance(val, S.Polyhedron):
+        base["render"] = "mesh"
+        v_ids = list(obj.metadata.get("vertex_ids") or ())
+        base["vertices"] = [vec3_to_rational_list(v) for v in val.vertices]
+        base["vertex_ids"] = v_ids or [oid for oid, o in sorted(proof_graph.objects.items()) if o.object_kind == "point3" and o.origin == "GIVEN_OBJECT"][:len(val.vertices)]
+        base["faces"] = [list(f) for f in val.faces]
+        base["depends"] = [vid for vid in base["vertex_ids"] if vid in points_rat_map]
+        base["shape_class"] = "PYRAMID_LIKE" if len(val.vertices) <= 5 else "PRISM_LIKE"
+        base["formation_requirements"] = ["CONSTRUCT_BASE", "CONSTRUCT_LATERAL_BOUNDARY", "CLOSE_SOLID"]
+    elif obj.object_kind == "section" and isinstance(val, S.Section):
+        base["render"] = "polygon"
+        base["polygon"] = [vec3_to_rational_list(v) for v in val.polygon]
+        base["closed"] = True
+        base["steps"] = []
+        base["vertex_sources"] = []
+        base["shape_class"] = "SECTION_POLYGON"
+        base["formation_requirements"] = ["CUT_SOLID", "CLOSE_SECTION"]
+        if "solid_main" in proof_graph.objects and "solid_main" not in base["depends"]:
+            base["depends"].append("solid_main")
+    elif obj.object_kind == "quantity":
+        base["render"] = "readout"
+        ex = val if isinstance(val, dict) else {"text": str(val), "coef": str(val), "dim": 0, "unit": ""}
+        base["value"] = str(ex.get("text") or ex.get("coef") or "")
+        base["exact"] = dict(ex)
+    else:
+        base["render"] = "non_visual"
+    return base
+
+
+def compile_proof_graph_to_scene3d(
+    frame: InitialGeometryFrame,
+    proof_graph: ConstructionProofGraph,
+    presentation_graph: PresentationStepGraph,
+) -> dict[str, Any]:
+    """Compile verified proof & presentation graphs into Scene3D format and run L4 enrichment."""
+    from fractions import Fraction
+
+    points_rat_map: dict[str, list[Fraction]] = {
+        pid: [pt.x, pt.y, pt.z]
+        for pid, pt in frame.points.items()
+    }
+    for oid, o in proof_graph.objects.items():
+        if o.object_kind == "point3" and isinstance(o.exact_value, E.Vec3):
+            points_rat_map[oid] = [o.exact_value.x, o.exact_value.y, o.exact_value.z]
+
+    scene_objs: list[dict[str, Any]] = []
+    included_ids: set[str] = set()
+    for pid, pt in sorted(frame.points.items()):
+        if pid in proof_graph.objects and proof_graph.objects[pid].origin == "GIVEN_OBJECT":
+            scene_objs.append(_scene_object_from_construction_obj(proof_graph.objects[pid], proof_graph, points_rat_map))
+            included_ids.add(pid)
+        elif pid not in proof_graph.objects:
+            frame_pt_obj = ConstructionObject(
+                object_id=pid,
+                object_kind="point3",
+                origin="GIVEN_OBJECT",
+                canonical_geom_key="",
+                label=f"Điểm {pid}",
+                exact_value=pt,
+                source_fact_refs=frame.source_fact_refs.get("solid", ("s1",)),
+                supporting_node_id=None,
+            )
+            scene_objs.append(_scene_object_from_construction_obj(frame_pt_obj, proof_graph, points_rat_map))
+            included_ids.add(pid)
+
+    if frame.polyhedron is not None and "solid_main" not in included_ids:
+        if "solid_main" in proof_graph.objects and proof_graph.objects["solid_main"].origin == "GIVEN_OBJECT":
+            scene_objs.append(_scene_object_from_construction_obj(proof_graph.objects["solid_main"], proof_graph, points_rat_map))
+            included_ids.add("solid_main")
+        elif "solid_main" not in proof_graph.objects:
+            frame_solid_obj = ConstructionObject(
+                object_id="solid_main",
+                object_kind="solid",
+                origin="GIVEN_OBJECT",
+                canonical_geom_key="",
+                label="Khối đa diện",
+                exact_value=frame.polyhedron,
+                source_fact_refs=frame.source_fact_refs.get("solid", ("s1",)),
+                supporting_node_id=None,
+                metadata={"vertex_ids": sorted(frame.points.keys())},
+            )
+            scene_objs.append(_scene_object_from_construction_obj(frame_solid_obj, proof_graph, points_rat_map))
+            included_ids.add("solid_main")
+
+    for oid, obj in sorted(proof_graph.objects.items()):
+        if oid not in included_ids and obj.origin == "GIVEN_OBJECT" and obj.object_kind in ("point3", "solid", "segment3"):
+            scene_objs.append(_scene_object_from_construction_obj(obj, proof_graph, points_rat_map))
+            included_ids.add(oid)
+    for node in proof_graph.nodes:
+        for oid in node.output_objects:
+            if oid in proof_graph.objects and oid not in included_ids and proof_graph.objects[oid].object_kind != "relation":
+                scene_objs.append(_scene_object_from_construction_obj(proof_graph.objects[oid], proof_graph, points_rat_map))
+                included_ids.add(oid)
+    for oid, obj in sorted(proof_graph.objects.items()):
+        if oid not in included_ids and obj.object_kind != "relation":
+            scene_objs.append(_scene_object_from_construction_obj(obj, proof_graph, points_rat_map))
+            included_ids.add(oid)
+
+    obj_map = {o["id"]: o for o in scene_objs}
+    for oid, o in obj_map.items():
+        if o.get("type") == "segment3" and o.get("producer") in ("op.project_point_to_plane",) and len(o.get("endpoint_ids") or ()) == 2:
+            pa_id, pb_id = o["endpoint_ids"]
+            src_node = proof_graph.node_map().get(o["source"].get("proof_node_id") or "")
+            pl_id = (src_node.geometry_context.get("inputs") or {}).get("plane") if src_node else None
+            if pl_id and pl_id in proof_graph.objects and isinstance(proof_graph.objects[pl_id].exact_value, E.Plane3):
+                pl_obj = proof_graph.objects[pl_id].exact_value
+                in_pl_ids = [
+                    pid for pid, pval in sorted(points_rat_map.items())
+                    if pl_obj.signed_eval(E.Vec3(*pval)) == 0
+                ]
+                foot_id = pb_id if pl_obj.signed_eval(E.Vec3(*points_rat_map[pb_id])) == 0 else pa_id
+                from_id = pa_id if foot_id == pb_id else pb_id
+                if len(in_pl_ids) >= 3:
+                    try:
+                        cert = certificates.certify_line_plane_perpendicularity(
+                            from_id=from_id,
+                            foot_id=foot_id,
+                            plane_id=pl_id,
+                            plane_vertex_ids=in_pl_ids[:3],
+                            points_by_id=points_rat_map,
+                            chart_metric=frame.chart_metric,
+                            provenance_status="PROVEN",
+                            rule="dynamic_planner_orthogonal_projection",
+                        )
+                        o["perpendicular_witness"] = cert
+                    except certificates.CertificateError:
+                        pass
+
+    events: list[dict[str, Any]] = []
+    formation_steps: list[dict[str, Any]] = []
+    cumulative_visible: list[str] = []
+    seen_created: set[str] = set()
+
+    given_init_ids = [
+        o["id"]
+        for o in scene_objs
+        if o["origin"] == "given" and o["type"] in ("point3", "solid", "segment3")
+    ]
+    extra_given_ids = [
+        o["id"]
+        for o in scene_objs
+        if o["origin"] == "given" and o["id"] not in given_init_ids and o["type"] in ("line3", "plane3")
+    ]
+    all_init_ids = [*given_init_ids, *extra_given_ids]
+    events.append(
+        {
+            "step_index": 0,
+            "action": "INIT",
+            "object": "solid_main" if "solid_main" in all_init_ids else (all_init_ids[0] if all_init_ids else None),
+            "objects": all_init_ids,
+            "depends": [],
+            "explanation": "Khởi tạo các điểm, cạnh và khối ban đầu từ giả thiết đã kiểm chứng.",
+            "semantic_kind": "GEOMETRY_CONSTRUCTION",
+            "learner_text": "Khởi tạo hình ban đầu từ giả thiết của đề bài.",
+        }
+    )
+    cumulative_visible.extend(all_init_ids)
+    seen_created.update(all_init_ids)
+
+    formation_steps.append(
+        {
+            "step_index": 0,
+            "step_id": "pstep_0",
+            "coordinate_frame_id": construction_continuity.CANONICAL_COORDINATE_FRAME_ID,
+            "visible_ids": list(cumulative_visible),
+            "readout_ids": [],
+            "focus_ids": [oid for oid in given_init_ids if obj_map[oid]["type"] in ("point3", "solid")][:6],
+            "depends_on": [],
+            "visible_prerequisites": [],
+            "preconditions": ["frame:canonical_chart_v1", "source_gate:verified"],
+            "created_ids": list(all_init_ids),
+            "reused_ids": [],
+            "highlighted_ids": [],
+            "retired_ids": [],
+            "verification_refs": ["source_gate:verified", "spd_metric:verified"],
+            "semantic_kind": "GEOMETRY_CONSTRUCTION",
+            "learner_text": "Khởi tạo hình ban đầu từ giả thiết của đề bài.",
+        }
+    )
+
+    pstep_idx = 0
+    for pstep in presentation_graph.steps:
+        if pstep.action_type == "INIT_GIVEN":
+            continue
+        pstep_idx += 1
+        new_vis_objs = [oid for oid in pstep.object_ids if oid in obj_map and oid not in seen_created and obj_map[oid]["type"] != "quantity"]
+        new_read_objs = [oid for oid in pstep.object_ids if oid in obj_map and obj_map[oid]["type"] == "quantity"]
+        for oid in [*new_vis_objs, *new_read_objs]:
+            for dep in obj_map[oid].get("depends") or ():
+                if dep in obj_map and dep not in seen_created and obj_map[dep]["type"] != "quantity":
+                    new_vis_objs.insert(0, dep)
+                    seen_created.add(dep)
+            seen_created.add(oid)
+
+        for oid in new_vis_objs:
+            if oid not in cumulative_visible:
+                cumulative_visible.append(oid)
+
+        if pstep.action_type == "MEASURE_GOAL" or new_read_objs:
+            skind = "FINAL_RESULT"
+            ev_act = "READOUT"
+            ev_obj = new_read_objs[0] if new_read_objs else None
+        else:
+            skind = "GEOMETRY_CONSTRUCTION"
+            ev_act = "CREATE" if new_vis_objs else "HIGHLIGHT"
+            ev_obj = new_vis_objs[0] if new_vis_objs else (pstep.object_ids[0] if pstep.object_ids else None)
+
+        ev_deps = sorted({dep for oid in [*new_vis_objs, *new_read_objs] for dep in (obj_map[oid].get("depends") or ())})
+        events.append(
+            {
+                "step_index": pstep_idx,
+                "action": ev_act,
+                "object": ev_obj,
+                "objects": [*new_vis_objs, *new_read_objs] if new_vis_objs or new_read_objs else list(pstep.visual_emphasis),
+                "depends": ev_deps,
+                "explanation": pstep.learner_text,
+                "semantic_kind": skind,
+                "learner_text": pstep.learner_text,
+            }
+        )
+        prior_set = set(cumulative_visible) - set(new_vis_objs)
+        reused = [d for d in ev_deps if d in prior_set]
+        formation_steps.append(
+            {
+                "step_index": pstep_idx,
+                "step_id": pstep.step_id,
+                "coordinate_frame_id": construction_continuity.CANONICAL_COORDINATE_FRAME_ID,
+                "visible_ids": list(cumulative_visible),
+                "readout_ids": list(new_read_objs),
+                "focus_ids": list(new_vis_objs or new_read_objs or pstep.visual_emphasis),
+                "depends_on": list(reused),
+                "visible_prerequisites": list(reused),
+                "preconditions": list((pstep.explanation_evidence.get("preconditions") or [])),
+                "created_ids": [*new_vis_objs, *new_read_objs],
+                "reused_ids": list(reused),
+                "highlighted_ids": [eid for eid in pstep.visual_emphasis if eid in prior_set],
+                "retired_ids": [],
+                "verification_refs": [f"proof_node:{ref}" for ref in pstep.construction_graph_refs],
+                "semantic_kind": skind,
+                "learner_text": pstep.learner_text,
+            }
+        )
+
+    scene3d: dict[str, Any] = {
+        "bridge_version": SCENE3D_BRIDGE_VERSION,
+        "objects": scene_objs,
+        "events": events,
+        "formation": {"steps": formation_steps},
+        "free_objects": [],
+        "unused_auxiliary_ids": [],
+        "diagnostics": {
+            "source_proof_graph_id": proof_graph.graph_id,
+            "source_presentation_graph_id": presentation_graph.graph_id,
+            "dynamic_planner_used": True,
+        },
+        "chart_metric": [list(r) for r in frame.chart_metric_strs],
+        "length_unit": frame.length_unit,
+    }
+    construction_continuity.enrich_construction_continuity(scene3d)
+    return scene3d
+
+
+def validate_presentation_step_graph(
+    proof_graph: ConstructionProofGraph,
+    pres_graph: PresentationStepGraph,
+) -> dict[str, Any]:
+    """Audit all student-facing pedagogical & epistemic invariants."""
+    issues: list[str] = []
+    if pres_graph.source_proof_graph_id != proof_graph.graph_id:
+        issues.append("source_proof_graph_id mismatch")
+
+    node_map = proof_graph.node_map()
+    verified_objs = {oid for oid, obj in proof_graph.objects.items() if obj.supporting_node_id in node_map and node_map[obj.supporting_node_id].verification_status == "VERIFIED"}
+    for n in proof_graph.nodes:
+        if n.verification_status == "VERIFIED":
+            verified_objs.update(n.output_objects)
+
+    seen_step_ids: set[str] = set()
+    for expected_idx, step in enumerate(pres_graph.steps):
+        if step.step_index != expected_idx:
+            issues.append(f"non-sequential step_index at {step.step_id}: {step.step_index} != {expected_idx}")
+        if step.step_id in seen_step_ids:
+            issues.append(f"duplicate step_id {step.step_id}")
+
+        for oid in step.object_ids:
+            if oid not in verified_objs:
+                issues.append(f"{step.step_id} introduces object {oid!r} absent from verified ProofGraph")
+
+        if not step.construction_graph_refs:
+            issues.append(f"{step.step_id} lacks construction_graph_refs evidence")
+        for ref in step.construction_graph_refs:
+            if ref not in node_map:
+                issues.append(f"{step.step_id} references missing proof node {ref!r}")
+            elif node_map[ref].verification_status != "VERIFIED":
+                issues.append(f"{step.step_id} references non-VERIFIED node {ref!r}")
+
+        for req in step.prerequisite_steps:
+            if req not in seen_step_ids:
+                issues.append(f"{step.step_id} depends on unseen/future step {req!r}")
+
+        if step.action_type == "MEASURE_GOAL":
+            if not any(node_map[r].node_type == "GOAL" for r in step.construction_graph_refs if r in node_map):
+                issues.append(f"{step.step_id} is MEASURE_GOAL without backing GOAL node")
+
+        if step.action_type != "INIT_GIVEN" and "node_verification" not in step.explanation_evidence:
+            issues.append(f"{step.step_id} missing node_verification provenance in explanation_evidence")
+
+        for bad_tok in _INTERNAL_LEAK_TOKENS:
+            if bad_tok in step.learner_text:
+                issues.append(f"{step.step_id} learner_text leaks internal token {bad_tok!r}: {step.learner_text!r}")
+
+        seen_step_ids.add(step.step_id)
+
+    return {
+        "validator_version": PRESENTATION_VALIDATOR_VERSION,
+        "valid": len(issues) == 0,
+        "issue_count": len(issues),
+        "issues": issues,
+        "step_count": len(pres_graph.steps),
+    }
+
+
+def validate_multiplan_switching(
+    frame: InitialGeometryFrame,
+    plans: tuple[Any, ...],
+) -> dict[str, Any]:
+    """Compile and audit all multi-plan Scene3D switch invariants."""
+    if not plans:
+        return {"valid": False, "issues": ["empty plans list"], "plan_bundles": []}
+
+    bundles: list[dict[str, Any]] = []
+    issues: list[str] = []
+    answers: set[str] = set()
+    given_sets: list[frozenset[str]] = []
+
+    for idx, plan in enumerate(plans):
+        pres_check = validate_presentation_step_graph(plan.proof_graph, plan.presentation_graph)
+        if not pres_check["valid"]:
+            issues.extend(f"plan_{idx + 1}: {x}" for x in pres_check["issues"])
+        scene = compile_proof_graph_to_scene3d(frame, plan.proof_graph, plan.presentation_graph)
+        rep: VerificationReport = verify_full_proof_and_scene(
+            plan.proof_graph, frame.chart_metric, scene3d=scene, strict_node_replay=True
+        )
+        if not rep.passed:
+            issues.append(f"plan_{idx + 1} failed L0-L4 Scene3D verification: {rep.failure_code}")
+
+        answers.add(str(plan.answer))
+        given_core_ids = frozenset(
+            o["id"] for o in scene["objects"] if o.get("origin") == "given" and o.get("type") in ("point3", "solid")
+        )
+        missing_frame_pts = set(frame.points.keys()) - given_core_ids
+        if missing_frame_pts:
+            issues.append(f"plan_{idx + 1} dropped given frame points: {sorted(missing_frame_pts)}")
+        given_sets.append(given_core_ids)
+
+        scene_ids = {o["id"] for o in scene["objects"]}
+        for step in scene["formation"]["steps"]:
+            for vis in step.get("visible_ids", []):
+                if vis not in scene_ids:
+                    issues.append(f"plan_{idx + 1} step {step['step_id']} references missing object {vis!r}")
+            for hi in step.get("highlighted_ids", []):
+                if hi not in scene_ids:
+                    issues.append(f"plan_{idx + 1} step {step['step_id']} highlights non-existent {hi!r}")
+        if scene.get("chart_metric") != [list(r) for r in frame.chart_metric_strs]:
+            issues.append(f"plan_{idx + 1} altered chart_metric")
+
+        bundles.append(
+            {
+                "plan_rank": plan.rank,
+                "answer": plan.answer,
+                "source_proof_graph_id": scene["diagnostics"]["source_proof_graph_id"],
+                "scene_object_ids": sorted(scene_ids),
+                "step_count": len(scene["formation"]["steps"]),
+                "auxiliary_object_ids": sorted(
+                    o["id"] for o in scene["objects"] if "auxiliary" in (o.get("display_group") or [])
+                ),
+                "l0_l4_passed": rep.passed,
+                "presentation_valid": pres_check["valid"],
+            }
+        )
+
+    if len(answers) != 1:
+        issues.append(f"Alternative plans produced conflicting mathematical answers: {sorted(answers)}")
+    if len(set(given_sets)) != 1:
+        issues.append("Given object set changed when switching plans")
+    pg_ids = [b["source_proof_graph_id"] for b in bundles]
+    if len(pg_ids) != len(set(pg_ids)):
+        issues.append("Duplicate source_proof_graph_id across alternative plan bundles")
+
+    return {
+        "valid": len(issues) == 0,
+        "issue_count": len(issues),
+        "issues": issues,
+        "plans_count": len(bundles),
+        "unique_answer": next(iter(answers)) if len(answers) == 1 else None,
+        "plan_bundles": bundles,
+    }
+
+
+def compile_multiplan_scene3d_bundle(
+    frame: InitialGeometryFrame,
+    plans: tuple[Any, ...],
+) -> dict[str, Any]:
+    """Build multi-plan Scene3D response payload ready for `Scene3DExplorer.tsx` consumption."""
+    plan_payloads = []
+    for p in plans:
+        sc = compile_proof_graph_to_scene3d(frame, p.proof_graph, p.presentation_graph)
+        aux_count = len([o for o in p.proof_graph.objects.values() if o.origin == "AUXILIARY_CONSTRUCTION"])
+        plan_payloads.append(
+            {
+                "rank": p.rank,
+                "label": f"Cách {p.rank}",
+                "answer": p.answer,
+                "answers": dict(getattr(p, "answers", {"q1": p.answer})),
+                "auxiliary_count": aux_count,
+                "step_count": len(p.presentation_graph.steps),
+                "proof_graph_id": p.proof_graph.graph_id,
+                "presentation_step_graph": p.presentation_graph.to_dict(),
+                "scene3d": sc,
+            }
+        )
+    validation = validate_multiplan_switching(frame, plans)
+    return {
+        "active_plan_index": 0,
+        "plans_count": len(plan_payloads),
+        "plans": plan_payloads,
+        "multiplan_validation": validation,
+    }
