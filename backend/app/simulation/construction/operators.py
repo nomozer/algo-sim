@@ -80,6 +80,9 @@ class OperatorSpec:
     registry_backing: str  # EXISTS_IN_REGISTRY_33 | KERNEL_PRIMITIVE_MISSING_CONTRACT | PROTOTYPE_DEDUCTIVE_COMPOSITION
     executor: Callable[..., dict[str, Any]] = field(repr=False, compare=False)
     registry_function_id: str | None = None
+    verification_authority_kind: str = "REGISTRY_33_DIRECT"  # REGISTRY_33_DIRECT | EXACT_KERNEL_PRIMITIVE | DEDUCTIVE_THEOREM_CERTIFICATE
+    unification_decision: str = "MAPPED_DIRECT"  # MAPPED_DIRECT | WRAP_COMPATIBLE_PRIMITIVE | WRAP_DEDUCTIVE_THEOREM_CONTRACT | DEFER_PROPOSE_REGISTRY_ADDITION
+    exact_kernel_backing: str = ""
 
     def to_metadata_dict(self) -> dict[str, Any]:
         return {
@@ -97,6 +100,9 @@ class OperatorSpec:
             "visualization_semantics": _json_safe(self.visualization_semantics),
             "registry_backing": self.registry_backing,
             "registry_function_id": self.registry_function_id,
+            "verification_authority_kind": self.verification_authority_kind,
+            "unification_decision": self.unification_decision,
+            "exact_kernel_backing": self.exact_kernel_backing,
         }
 
 
@@ -807,6 +813,9 @@ OPERATOR_SPECS: dict[str, OperatorSpec] = {
         visualization_semantics={"action_hint": "CONSTRUCT_DERIVED", "marker": "midpoint"},
         registry_backing="EXISTS_IN_REGISTRY_33",
         registry_function_id="midpoint",
+        verification_authority_kind="REGISTRY_33_DIRECT",
+        unification_decision="MAPPED_DIRECT",
+        exact_kernel_backing="kernel.midpoint",
         executor=_exec_midpoint_segment,
     ),
     "op.divide_segment_ratio": OperatorSpec(
@@ -823,6 +832,9 @@ OPERATOR_SPECS: dict[str, OperatorSpec] = {
         visualization_semantics={"action_hint": "CONSTRUCT_DERIVED", "marker": "ratio_point"},
         registry_backing="EXISTS_IN_REGISTRY_33",
         registry_function_id="divide_segment",
+        verification_authority_kind="REGISTRY_33_DIRECT",
+        unification_decision="MAPPED_DIRECT",
+        exact_kernel_backing="kernel.divide_segment",
         executor=_exec_divide_segment_ratio,
     ),
     "op.triangle_centroid": OperatorSpec(
@@ -839,6 +851,9 @@ OPERATOR_SPECS: dict[str, OperatorSpec] = {
         visualization_semantics={"action_hint": "CONSTRUCT_DERIVED", "marker": "centroid"},
         registry_backing="EXISTS_IN_REGISTRY_33",
         registry_function_id="centroid",
+        verification_authority_kind="REGISTRY_33_DIRECT",
+        unification_decision="MAPPED_DIRECT",
+        exact_kernel_backing="exact.Vec3_barycentric_centroid",
         executor=_exec_triangle_centroid,
     ),
     "op.point_reflection": OperatorSpec(
@@ -855,6 +870,9 @@ OPERATOR_SPECS: dict[str, OperatorSpec] = {
         visualization_semantics={"action_hint": "CONSTRUCT_AUXILIARY", "marker": "reflection"},
         registry_backing="EXISTS_IN_REGISTRY_33",
         registry_function_id="point_reflection",
+        verification_authority_kind="REGISTRY_33_DIRECT",
+        unification_decision="MAPPED_DIRECT",
+        exact_kernel_backing="kernel.translate(center, center - point)",
         executor=_exec_point_reflection,
     ),
     "op.translate_point_by_vector": OperatorSpec(
@@ -871,6 +889,9 @@ OPERATOR_SPECS: dict[str, OperatorSpec] = {
         visualization_semantics={"action_hint": "CONSTRUCT_AUXILIARY", "marker": "translated_point"},
         registry_backing="EXISTS_IN_REGISTRY_33",
         registry_function_id="translate_point",
+        verification_authority_kind="REGISTRY_33_DIRECT",
+        unification_decision="MAPPED_DIRECT",
+        exact_kernel_backing="kernel.translate",
         executor=_exec_translate_point_by_vector,
     ),
     "op.connect_segment": OperatorSpec(
@@ -887,6 +908,9 @@ OPERATOR_SPECS: dict[str, OperatorSpec] = {
         visualization_semantics={"action_hint": "CONSTRUCT_AUXILIARY", "render": "segment"},
         registry_backing="PROTOTYPE_DEDUCTIVE_COMPOSITION",
         registry_function_id=None,
+        verification_authority_kind="EXACT_KERNEL_PRIMITIVE",
+        unification_decision="WRAP_COMPATIBLE_PRIMITIVE",
+        exact_kernel_backing="exact.Segment3.between",
         executor=_exec_connect_segment,
     ),
     "op.line_through_points": OperatorSpec(
@@ -903,6 +927,9 @@ OPERATOR_SPECS: dict[str, OperatorSpec] = {
         visualization_semantics={"action_hint": "CONSTRUCT_DERIVED", "render": "line"},
         registry_backing="PROTOTYPE_DEDUCTIVE_COMPOSITION",
         registry_function_id=None,
+        verification_authority_kind="EXACT_KERNEL_PRIMITIVE",
+        unification_decision="WRAP_COMPATIBLE_PRIMITIVE",
+        exact_kernel_backing="exact.Line3.through",
         executor=_exec_line_through_points,
     ),
     "op.line_parallel_through_point": OperatorSpec(
@@ -919,6 +946,9 @@ OPERATOR_SPECS: dict[str, OperatorSpec] = {
         visualization_semantics={"action_hint": "CONSTRUCT_AUXILIARY", "render": "line"},
         registry_backing="KERNEL_PRIMITIVE_MISSING_CONTRACT",
         registry_function_id=None,
+        verification_authority_kind="EXACT_KERNEL_PRIMITIVE",
+        unification_decision="DEFER_PROPOSE_REGISTRY_ADDITION",
+        exact_kernel_backing="kernel.line_through_point_parallel_to",
         executor=_exec_line_parallel_through_point,
     ),
     "op.plane_through_three_points": OperatorSpec(
@@ -935,6 +965,9 @@ OPERATOR_SPECS: dict[str, OperatorSpec] = {
         visualization_semantics={"action_hint": "CONSTRUCT_DERIVED", "render": "surface"},
         registry_backing="PROTOTYPE_DEDUCTIVE_COMPOSITION",
         registry_function_id=None,
+        verification_authority_kind="EXACT_KERNEL_PRIMITIVE",
+        unification_decision="WRAP_COMPATIBLE_PRIMITIVE",
+        exact_kernel_backing="exact.Plane3.through",
         executor=_exec_plane_through_three_points,
     ),
     "op.plane_through_point_parallel_plane": OperatorSpec(
@@ -951,6 +984,9 @@ OPERATOR_SPECS: dict[str, OperatorSpec] = {
         visualization_semantics={"action_hint": "CONSTRUCT_AUXILIARY", "render": "surface"},
         registry_backing="KERNEL_PRIMITIVE_MISSING_CONTRACT",
         registry_function_id=None,
+        verification_authority_kind="EXACT_KERNEL_PRIMITIVE",
+        unification_decision="DEFER_PROPOSE_REGISTRY_ADDITION",
+        exact_kernel_backing="kernel.plane_through_point_parallel_to",
         executor=_exec_plane_through_point_parallel_plane,
     ),
     "op.plane_through_line_parallel_line": OperatorSpec(
@@ -967,6 +1003,9 @@ OPERATOR_SPECS: dict[str, OperatorSpec] = {
         visualization_semantics={"action_hint": "CONSTRUCT_AUXILIARY", "render": "surface"},
         registry_backing="PROTOTYPE_DEDUCTIVE_COMPOSITION",
         registry_function_id=None,
+        verification_authority_kind="DEDUCTIVE_THEOREM_CERTIFICATE",
+        unification_decision="DEFER_PROPOSE_REGISTRY_ADDITION",
+        exact_kernel_backing="exact.Plane3 + measure.skew_lines + measure.parallel_line_plane",
         executor=_exec_plane_through_line_parallel_line,
     ),
     "op.plane_through_point_perp_line": OperatorSpec(
@@ -983,6 +1022,9 @@ OPERATOR_SPECS: dict[str, OperatorSpec] = {
         visualization_semantics={"action_hint": "CONSTRUCT_AUXILIARY", "render": "surface"},
         registry_backing="KERNEL_PRIMITIVE_MISSING_CONTRACT",
         registry_function_id=None,
+        verification_authority_kind="EXACT_KERNEL_PRIMITIVE",
+        unification_decision="DEFER_PROPOSE_REGISTRY_ADDITION",
+        exact_kernel_backing="kernel.plane_through_point_perpendicular_to",
         executor=_exec_plane_through_point_perp_line,
     ),
     "op.project_point_to_line": OperatorSpec(
@@ -999,6 +1041,9 @@ OPERATOR_SPECS: dict[str, OperatorSpec] = {
         visualization_semantics={"action_hint": "CONSTRUCT_AUXILIARY", "marker": "perp_foot"},
         registry_backing="EXISTS_IN_REGISTRY_33",
         registry_function_id="orthogonal_projection_line",
+        verification_authority_kind="REGISTRY_33_DIRECT",
+        unification_decision="MAPPED_DIRECT",
+        exact_kernel_backing="kernel.project_point_onto_line",
         executor=_exec_project_point_to_line,
     ),
     "op.project_point_to_plane": OperatorSpec(
@@ -1015,6 +1060,9 @@ OPERATOR_SPECS: dict[str, OperatorSpec] = {
         visualization_semantics={"action_hint": "CONSTRUCT_AUXILIARY", "marker": "altitude_foot"},
         registry_backing="EXISTS_IN_REGISTRY_33",
         registry_function_id="orthogonal_projection",
+        verification_authority_kind="REGISTRY_33_DIRECT",
+        unification_decision="MAPPED_DIRECT",
+        exact_kernel_backing="kernel.project_point_onto_plane",
         executor=_exec_project_point_to_plane,
     ),
     "op.common_perpendicular_skew_lines": OperatorSpec(
@@ -1031,6 +1079,9 @@ OPERATOR_SPECS: dict[str, OperatorSpec] = {
         visualization_semantics={"action_hint": "CONSTRUCT_AUXILIARY", "marker": "common_perp"},
         registry_backing="KERNEL_PRIMITIVE_MISSING_CONTRACT",
         registry_function_id=None,
+        verification_authority_kind="EXACT_KERNEL_PRIMITIVE",
+        unification_decision="DEFER_PROPOSE_REGISTRY_ADDITION",
+        exact_kernel_backing="kernel.common_perpendicular_feet",
         executor=_exec_common_perpendicular_skew_lines,
     ),
     "op.intersect_coplanar_lines": OperatorSpec(
@@ -1047,6 +1098,9 @@ OPERATOR_SPECS: dict[str, OperatorSpec] = {
         visualization_semantics={"action_hint": "CONSTRUCT_DERIVED", "marker": "intersection"},
         registry_backing="EXISTS_IN_REGISTRY_33",
         registry_function_id="intersect_line_line",
+        verification_authority_kind="REGISTRY_33_DIRECT",
+        unification_decision="MAPPED_DIRECT",
+        exact_kernel_backing="kernel.intersect_line_line",
         executor=_exec_intersect_coplanar_lines,
     ),
     "op.intersect_line_plane": OperatorSpec(
@@ -1063,6 +1117,9 @@ OPERATOR_SPECS: dict[str, OperatorSpec] = {
         visualization_semantics={"action_hint": "CONSTRUCT_DERIVED", "marker": "intersection"},
         registry_backing="EXISTS_IN_REGISTRY_33",
         registry_function_id="intersect_line_plane",
+        verification_authority_kind="REGISTRY_33_DIRECT",
+        unification_decision="MAPPED_DIRECT",
+        exact_kernel_backing="kernel.intersect_line_plane",
         executor=_exec_intersect_line_plane,
     ),
     "op.intersect_planes": OperatorSpec(
@@ -1079,6 +1136,9 @@ OPERATOR_SPECS: dict[str, OperatorSpec] = {
         visualization_semantics={"action_hint": "CONSTRUCT_DERIVED", "render": "line"},
         registry_backing="EXISTS_IN_REGISTRY_33",
         registry_function_id="intersection_line",
+        verification_authority_kind="REGISTRY_33_DIRECT",
+        unification_decision="MAPPED_DIRECT",
+        exact_kernel_backing="kernel.intersect_plane_plane",
         executor=_exec_intersect_planes,
     ),
     "op.polyhedron_plane_section": OperatorSpec(
@@ -1095,6 +1155,9 @@ OPERATOR_SPECS: dict[str, OperatorSpec] = {
         visualization_semantics={"action_hint": "CONSTRUCT_DERIVED", "render": "polygon"},
         registry_backing="EXISTS_IN_REGISTRY_33",
         registry_function_id="section",
+        verification_authority_kind="REGISTRY_33_DIRECT",
+        unification_decision="MAPPED_DIRECT",
+        exact_kernel_backing="section.cross_section",
         executor=_exec_polyhedron_plane_section,
     ),
     "op.deduce_line_perp_plane_two_lines": OperatorSpec(
@@ -1111,6 +1174,9 @@ OPERATOR_SPECS: dict[str, OperatorSpec] = {
         visualization_semantics={"action_hint": "ESTABLISH_RELATION", "theorem": "perp_two_lines"},
         registry_backing="EXISTS_IN_REGISTRY_33",
         registry_function_id="perpendicular_line_plane",
+        verification_authority_kind="REGISTRY_33_DIRECT",
+        unification_decision="MAPPED_DIRECT",
+        exact_kernel_backing="certificates.certify_deductive_line_plane_perpendicularity",
         executor=_exec_deduce_line_perp_plane_two_lines,
     ),
     "op.construct_dihedral_linear_angle": OperatorSpec(
@@ -1127,6 +1193,9 @@ OPERATOR_SPECS: dict[str, OperatorSpec] = {
         visualization_semantics={"action_hint": "CONSTRUCT_AUXILIARY", "marker": "dihedral_angle"},
         registry_backing="EXISTS_IN_REGISTRY_33",
         registry_function_id="dihedral_angle",
+        verification_authority_kind="REGISTRY_33_DIRECT",
+        unification_decision="MAPPED_DIRECT",
+        exact_kernel_backing="kernel.plane_through_point_perpendicular_to + kernel.intersect_plane_plane",
         executor=_exec_construct_dihedral_linear_angle,
     ),
     "op.deduce_parallel_line_plane_transfer": OperatorSpec(
@@ -1143,6 +1212,9 @@ OPERATOR_SPECS: dict[str, OperatorSpec] = {
         visualization_semantics={"action_hint": "ESTABLISH_RELATION", "theorem": "parallel_distance_transfer"},
         registry_backing="PROTOTYPE_DEDUCTIVE_COMPOSITION",
         registry_function_id=None,
+        verification_authority_kind="DEDUCTIVE_THEOREM_CERTIFICATE",
+        unification_decision="WRAP_DEDUCTIVE_THEOREM_CONTRACT",
+        exact_kernel_backing="measure.parallel_line_plane + Plane3.signed_eval",
         executor=_exec_deduce_parallel_line_plane_transfer,
     ),
     "op.deduce_planar_perp_from_perp_plane": OperatorSpec(
@@ -1159,6 +1231,9 @@ OPERATOR_SPECS: dict[str, OperatorSpec] = {
         visualization_semantics={"action_hint": "ESTABLISH_RELATION", "theorem": "line_perp_plane_implies_perp_line"},
         registry_backing="EXISTS_IN_REGISTRY_33",
         registry_function_id="perpendicular_lines",
+        verification_authority_kind="REGISTRY_33_DIRECT",
+        unification_decision="MAPPED_DIRECT",
+        exact_kernel_backing="verifier.verify_line_perp_plane_gram + verifier.verify_lines_perpendicular",
         executor=_exec_deduce_planar_perp_from_perp_plane,
     ),
 }
@@ -1642,6 +1717,38 @@ def _format_angle_answer(cos_sq: Fraction, mode: str = "cos_or_deg") -> str:
     if mode == "cos":
         return f"cos={R.display(MS.sqrt_rational(cos_sq))}"
     return f"cos²={_fmt_frac(cos_sq)}"
+
+
+def verify_operator_contract_compliance() -> dict[str, Any]:
+    """Verify every construction operator has either a live Registry /33 ID or a verified Exact Kernel contract."""
+    from app.simulation.geometry_functions import registry
+
+    missing_registry_ids: list[str] = []
+    invalid_contracts: list[str] = []
+    counts_by_decision: dict[str, int] = {}
+    counts_by_authority: dict[str, int] = {}
+
+    for oid, spec in sorted(OPERATOR_SPECS.items()):
+        counts_by_decision[spec.unification_decision] = counts_by_decision.get(spec.unification_decision, 0) + 1
+        counts_by_authority[spec.verification_authority_kind] = counts_by_authority.get(spec.verification_authority_kind, 0) + 1
+        if spec.registry_function_id is not None and spec.registry_function_id not in registry.REGISTRY:
+            missing_registry_ids.append(f"{oid}->{spec.registry_function_id}")
+        if spec.unification_decision == "MAPPED_DIRECT" and not spec.registry_function_id:
+            invalid_contracts.append(f"{oid}: MAPPED_DIRECT missing registry_function_id")
+        if not spec.exact_kernel_backing or not spec.exact_verifier or not spec.preconditions or not spec.degeneracy_checks:
+            invalid_contracts.append(f"{oid}: incomplete verification/precondition contract metadata")
+
+    return {
+        "schema_version": "operator-contract-compliance/1",
+        "operator_count": len(OPERATOR_SPECS),
+        "registry_33_count": len(registry.REGISTRY),
+        "mapped_direct_count": sum(1 for s in OPERATOR_SPECS.values() if s.registry_function_id is not None),
+        "counts_by_decision": counts_by_decision,
+        "counts_by_authority": counts_by_authority,
+        "missing_registry_ids": missing_registry_ids,
+        "invalid_contracts": invalid_contracts,
+        "compliant": not missing_registry_ids and not invalid_contracts,
+    }
 
 
 def export_operator_inventory() -> list[dict[str, Any]]:

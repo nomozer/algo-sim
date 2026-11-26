@@ -46,6 +46,20 @@ export function ConstructionPlanSwitcher({
             aria-pressed={active}
             className={`geo3d-menu-nut${active ? " is-active" : ""}`}
             onClick={() => onSelectPlan(idx)}
+            onKeyDown={(e) => {
+              let nextIdx: number | null = null;
+              if (e.key === "ArrowRight") nextIdx = (idx + 1) % plans.length;
+              else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + plans.length) % plans.length;
+              else if (e.key === "Home") nextIdx = 0;
+              else if (e.key === "End") nextIdx = plans.length - 1;
+              if (nextIdx === null) return;
+              e.preventDefault();
+              onSelectPlan(nextIdx);
+              const nextBtn = e.currentTarget.parentElement?.querySelector<HTMLButtonElement>(
+                `[data-testid="plan-option-${nextIdx}"]`,
+              );
+              nextBtn?.focus();
+            }}
             style={{
               padding: compact ? "3px 8px" : "4px 10px",
               fontSize: "12px",

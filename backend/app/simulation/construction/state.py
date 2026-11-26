@@ -175,10 +175,29 @@ def _check_explicit_edge_contradictions(
     points: dict[str, E.Point3],
     chart_metric: M.Metric,
 ) -> tuple[str, str] | None:
-    """Verify no given triangle-inequality / non-positive length contradictions slip past solid layout."""
+    """Verify no given triangle-inequality / equal-length / non-positive contradictions slip past layout."""
     length_by_pair: dict[tuple[str, str], Fraction] = {}
+    uf_parent: dict[tuple[str, str], tuple[str, str]] = {}
+
+    def _pair(u: Any, v: Any) -> tuple[str, str]:
+        a, b = str(u), str(v)
+        return (a, b) if a <= b else (b, a)
+
+    def _find(x: tuple[str, str]) -> tuple[str, str]:
+        uf_parent.setdefault(x, x)
+        while uf_parent[x] != x:
+            uf_parent[x] = uf_parent[uf_parent[x]]
+            x = uf_parent[x]
+        return x
+
+    def _union(a: tuple[str, str], b: tuple[str, str]) -> None:
+        ra, rb = _find(a), _find(b)
+        if ra != rb:
+            uf_parent[rb] = ra
+
     for p in premises:
-        if p.get("kind") == "length" and p.get("measure") in ("segment", None, "height"):
+        kind = p.get("kind")
+        if kind == "length" and p.get("measure") in ("segment", None, "height"):
             pts = p.get("points") or []
             val_s = str(p.get("value") or "").strip()
             if val_s in ("a", "1"):
@@ -191,16 +210,44 @@ def _check_explicit_edge_contradictions(
             if num_val <= 0:
                 return ("NON_POSITIVE_DIMENSION", f"Premise {p.get('id')} specifies non-positive length {val_s!r}.")
             if len(pts) == 2:
-                pair = tuple(sorted((str(pts[0]), str(pts[1]))))
+                pair = _pair(pts[0], pts[1])
                 if pair in length_by_pair and length_by_pair[pair] != num_val:
                     return ("CONTRADICTORY_CONSTRAINTS", f"Conflicting lengths on {pair}: {length_by_pair[pair]} vs {num_val}.")
                 length_by_pair[pair] = num_val
+        elif kind == "equal_lengths":
+            pa = p.get("points_a") or []
+            pb = p.get("points_b") or []
+            if len(pa) == 2 and len(pb) == 2:
+                _union(_pair(pa[0], pa[1]), _pair(pb[0], pb[1]))
+        elif kind == "polygon_shape":
+            pts = p.get("points") or []
+            shape = str(p.get("shape") or "").strip().lower()
+            if len(pts) >= 3 and shape in ("equilateral", "square", "rhombus", "regular"):
+                edges_poly = [_pair(pts[i], pts[(i + 1) % len(pts)]) for i in range(len(pts))]
+                for ep in edges_poly[1:]:
+                    _union(edges_poly[0], ep)
+            elif len(pts) == 4 and shape == "rectangle":
+                _union(_pair(pts[0], pts[1]), _pair(pts[2], pts[3]))
+                _union(_pair(pts[1], pts[2]), _pair(pts[3], pts[0]))
+
+    class_lengths: dict[tuple[str, str], tuple[tuple[str, str], Fraction]] = {}
+    for pair, val in sorted(length_by_pair.items()):
+        root = _find(pair)
+        prev = class_lengths.get(root)
+        if prev is not None and prev[1] != val:
+            return (
+                "CONTRADICTORY_CONSTRAINTS",
+                f"Equal-length pairs {prev[0]} and {pair} have conflicting lengths ({prev[1]} vs {val}).",
+            )
+        if prev is None:
+            class_lengths[root] = (pair, val)
+
     verts = sorted({x for pair in length_by_pair for x in pair})
     for i in range(len(verts)):
         for j in range(i + 1, len(verts)):
             for k in range(j + 1, len(verts)):
                 a, b, c = verts[i], verts[j], verts[k]
-                p1, p2, p3 = tuple(sorted((a, b))), tuple(sorted((b, c))), tuple(sorted((a, c)))
+                p1, p2, p3 = _pair(a, b), _pair(b, c), _pair(a, c)
                 if p1 in length_by_pair and p2 in length_by_pair and p3 in length_by_pair:
                     l1, l2, l3 = length_by_pair[p1], length_by_pair[p2], length_by_pair[p3]
                     if l1 + l2 <= l3 or l1 + l3 <= l2 or l2 + l3 <= l1:

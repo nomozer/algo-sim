@@ -262,3 +262,32 @@ def select_verified_construction_step(req: ConstructionStepSelectRequest) -> JSO
         context={"pedagogical_preference": req.pedagogical_preference},
     )
     return _no_store({"accepted": True, "reason_code": "ACCEPTED", "action": action}, status_code=200)
+
+
+from pydantic import ConfigDict as _DynamicConfigDict
+
+
+class DynamicAnalyzeTextRequest(BaseModel):
+    model_config = _DynamicConfigDict(extra="forbid")
+
+    problem_text: str = Field(..., min_length=1, max_length=4000)
+    case_id: str | None = Field(default=None, max_length=120)
+    max_plans: int = Field(default=3, ge=1, le=6)
+    advisor_mode: str = Field(default="off", max_length=32)
+    pedagogical_preference: str = Field(default="synthetic_pedagogical", max_length=64)
+
+
+@router.post("/analyze-text")
+def analyze_text_construction(req: DynamicAnalyzeTextRequest) -> JSONResponse:
+    """End-to-end Vietnamese problem -> Source Gate -> Dynamic Planner v2 -> Multi-plan Scene3D."""
+    from app.simulation.construction.integration import analyze_text_with_dynamic_construction
+
+    payload = analyze_text_with_dynamic_construction(
+        problem_text=req.problem_text,
+        case_id=req.case_id,
+        max_plans=req.max_plans,
+        advisor_mode=req.advisor_mode,
+        pedagogical_preference=req.pedagogical_preference,
+    )
+    status_code = 200 if payload.get("status") == "SERVED" else 422
+    return _no_store(payload, status_code=status_code)

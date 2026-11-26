@@ -21,34 +21,52 @@ During Session 2 (`feat/dynamic-construction-planner-model2`), all shared contra
 - `backend/cache_identity.lock.json`
 - `backend/experimental/construction_planner/**` and frozen `/1` & `/2` run artifacts
 
-Instead of mutating locked shared routes or cache policy prematurely, Session 2 isolated all new runtime modules under `backend/app/simulation/construction/` and mounted dedicated additive endpoints under Session 2-owned `backend/app/simulation/step_edit_router.py` (`/api/simulation/construction/plan` and `/api/simulation/construction/step/select`).
+Instead of mutating locked shared routes or cache policy prematurely, Session 2 isolated all new runtime modules under `backend/app/simulation/construction/` and mounted dedicated additive endpoints under Session 2-owned `backend/app/simulation/step_edit_router.py` (`POST /api/simulation/construction/plan`, `POST /api/simulation/construction/step/select`, and `POST /api/simulation/construction/analyze-text`).
 
 ---
 
 ## 2. Proposed Changes for a Coordinated Post-Merge Integration Wave
 
-When Session 1 (`Model 1`) and Session 2 (`Dynamic Construction Planner + Model 2`) are reviewed and integrated together in a dedicated coordinated contract wave:
+### Proposal A — Wire `AXO_DYNAMIC_CONSTRUCTION_MODE` & `alternative_plans` into `backend/app/ai/adapter4_route.py`
 
-### Proposal A — Wire `AXO_DYNAMIC_CONSTRUCTION_MODE` & `alternative_plans` into `adapter4_route.py`
-1. Invoke `app.simulation.construction.integration.run_with_dynamic_construction_mode` behind `AXO_DYNAMIC_CONSTRUCTION_MODE = "off" | "shadow" | "experimental"` inside `adapter4_route.build_adapter4_response` (maintaining `"off"` as initial default until soak-tested).
-2. Expose optional `alternative_plans` in the envelope JSON payload so `SimulationWorkspace.tsx` renders `<ConstructionPlanSwitcher>` directly on `/api/analyze` responses whenever `>= 2` verified plans exist.
-3. Bump `CACHE_VERSION` cleanly and re-lock `backend/cache_identity.lock.json` alongside any envelope schema change.
+When coordinated integration is authorized, apply the following minimal, flag-gated patch to `backend/app/ai/adapter4_route.py` (keeps `AXO_DYNAMIC_CONSTRUCTION_MODE="off"` by default and requires bumping `CACHE_VERSION` + re-locking `backend/cache_identity.lock.json`):
 
-### Proposal B — Promote 9 `KERNEL_PRIMITIVE_MISSING_CONTRACT` / `PROTOTYPE_DEDUCTIVE_COMPOSITION` Operators into `/33` `registry.py`
-`14 / 23` operators in `app.simulation.construction.operators.OPERATOR_SPECS` already map cleanly to `/33` `registry.REGISTRY` function IDs (`midpoint`, `divide_segment`, `centroid`, `point_reflection`, `translate_point`, `orthogonal_projection_line`, `orthogonal_projection`, `intersect_line_line`, `intersect_line_plane`, `intersection_line`, `section`, `perpendicular_line_plane`, `dihedral_angle`, `perpendicular_lines`).  
-The remaining `9 / 23` operators currently backed cleanly by `app.simulation.geometry.{exact, kernel, measure}` have `registry_function_id = None`:
-- `op.connect_segment`
-- `op.line_through_points`
-- `op.line_parallel_through_point`
-- `op.plane_through_three_points`
-- `op.plane_through_point_parallel_plane`
-- `op.plane_through_line_parallel_line`
-- `op.plane_through_point_perp_line`
-- `op.common_perpendicular_skew_lines`
-- `op.deduce_parallel_line_plane_transfer`
+```diff
+--- a/backend/app/ai/adapter4_route.py
++++ b/backend/app/ai/adapter4_route.py
+@@ -424,6 +424,18 @@ def build_adapter4_response(result: KetQuaTuyen, problem_text: str) -> dict[str,
+         texts += [s.get("learner_text", "") for s in scene["formation"]["steps"]]
+         if any(_noi_chung_minh(t) for t in texts):
+             raise PreviewInvalid("PREVIEW_PROOF_TEXT_INVALID")
++        from app.simulation.construction.integration import (
++            resolve_dynamic_construction_mode,
++            run_with_dynamic_construction_mode,
++        )
++        dyn_mode = resolve_dynamic_construction_mode()
++        if dyn_mode != "off" and getattr(result, "ai", None):
++            dyn_out = run_with_dynamic_construction_mode(
++                case_id="adapter4_integrated",
++                problem_text=problem_text,
++                raw_facts_payload=result.ai,
++                mode=dyn_mode,
++            )
++            if dyn_out.get("multiplan_bundle") and dyn_out.get("served_by") == "DYNAMIC_CONSTRUCTION_PLANNER_V2":
++                envelope["alternative_plans"] = dyn_out["multiplan_bundle"]["plans"]
+         route.update(planner=planner, source_provenance=provenance, construction_trace=deepcopy(result.trace))
+         return {"schema_version": ROUTE_D_SIMULATION_V4_SCHEMA_VERSION, "envelope": envelope, "route_d": route}
+```
 
-Adding typed contracts for these 9 operators to `registry.py` / `planner.py` / `engine.py` in a coordinated wave will unify `/33` Registry coverage across both static and dynamic planning.
+### Proposal B — Promote 9 Operators into `/33` `registry.py` (Per `REGISTRY_23_OPERATOR_CONTRACT_AUDIT.json`)
+
+Full audit in `REGISTRY_23_OPERATOR_CONTRACT_AUDIT.json` verifies `23` construction operators against `64` functions in `Registry /33` (`verify_operator_contract_compliance()["compliant"] == True`):
+- **`14` `MAPPED_DIRECT`** (`REGISTRY_33_DIRECT`)
+- **`3` `WRAP_COMPATIBLE_PRIMITIVE`** (`op.connect_segment`, `op.line_through_points`, `op.plane_through_three_points`)
+- **`1` `WRAP_DEDUCTIVE_THEOREM_CONTRACT`** (`op.deduce_parallel_line_plane_transfer`)
+- **`5` `DEFER_PROPOSE_REGISTRY_ADDITION`** (`op.line_parallel_through_point`, `op.plane_through_point_parallel_plane`, `op.plane_through_line_parallel_line`, `op.plane_through_point_perp_line`, `op.common_perpendicular_skew_lines`)
+
+Each unmapped operator specifies its `registry_gap_reason`, `exact_kernel_backing`, `proposed_registry_function_id`, `proposed_registry_signature`, precondition/degeneracy checks, and promotion criteria for coordinated review.
 
 ### Proposal C — Re-Freeze `EVALUATION_CANDIDATE.json` After Coordinated Integration
-- **Current behavior (expected):** Because Session 2 adds `13` product files under `backend/app/simulation/construction/` (`MEASURED_SYSTEM_PATHS`), `freeze_evaluation_candidate.py --verify-historical --json` returns **`PASS`** (recorded `/20` candidate at commit `4978ac01f` with `127` files intact), while `freeze_evaluation_candidate.py --verify` detects the added product files (`140` vs `127`).
+
+- **Current behavior (expected):** Because Session 2 adds product files under `backend/app/simulation/construction/` (`MEASURED_SYSTEM_PATHS`), `freeze_evaluation_candidate.py --verify-historical --json` returns **`PASS`** (recorded `/20` candidate at commit `4978ac01f` with `127` files intact), while `freeze_evaluation_candidate.py --verify` flags expected drift (`BLOCKED_BY_EXPECTED_FREEZE_DRIFT`).
 - Per `docs/architecture/FREEZE_VERIFICATION_CONTRACT.md`, `EVALUATION_CANDIDATE.json` MUST NOT be rewritten during feature development; re-freezing belongs exclusively to the post-integration evaluation wave.

@@ -1,0 +1,14 @@
+{
+  "benchmark_class": "INTERNAL_PROSPECTIVE",
+  "cases_file": "cases.json",
+  "cases_sha256": "d233f5cf7dcb6b57e12687153abf05a1d859633943697b2bf4ae0c961cb6b241",
+  "counts": {
+    "task_a_step_selection": 30,
+    "task_b_plan_ranking": 24,
+    "task_c_abstention_security": 12,
+    "task_d_e2e_delta": 12,
+    "total": 78
+  },
+  "schema_version": "prospective-model2-bench-manifest/1",
+  "seed": 20261122
+}

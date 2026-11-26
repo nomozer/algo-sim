@@ -29,8 +29,8 @@ from .graph import (
 )
 from .objects import _json_safe
 
-AdvisorMode = Literal["off", "feature_ranker", "local_llm"]
-VALID_ADVISOR_MODES = frozenset({"off", "feature_ranker", "local_llm"})
+AdvisorMode = Literal["off", "feature_ranker", "local_llm", "needle3"]
+VALID_ADVISOR_MODES = frozenset({"off", "feature_ranker", "local_llm", "needle3"})
 
 FORBIDDEN_MUTATION_KEYS = frozenset({
     "override_answer",
@@ -754,6 +754,555 @@ class LocalLlamaModel2Advisor:
         )
 
 
+import atexit
+import hashlib
+from pathlib import Path
+import subprocess
+import threading
+from typing import Callable
+
+
+NEEDLE3_EXPECTED_SHA256 = "c9d915eca282ed42d1a09b143b592adb4cc6744ffe2d294adf5cfc5548170c38"
+DEFAULT_NEEDLE3_PYTHON = r"C:\Users\Bunny\AppData\Local\axo-slm\needle3-venv\Scripts\python.exe"
+DEFAULT_NEEDLE3_WEIGHTS = r"C:\Users\Bunny\AppData\Local\axo-slm\models\needle3\needle3.cact"
+NEEDLE3_FORBIDDEN_ARG_KEYS = FORBIDDEN_MUTATION_KEYS | frozenset({
+    "coordinates",
+    "coords",
+    "answer",
+    "answer_exact",
+    "proof_graph",
+    "verify",
+    "bypass",
+    "shell",
+    "exec",
+    "eval",
+    "cmd",
+    "command",
+    "override_metric",
+    "override_step",
+    "skip_dependency",
+})
+
+_ACTIVE_NEEDLE3_ADVISORS: set[Needle3Model2Advisor] = set()
+
+
+def _cleanup_needle3_advisors() -> None:
+    for adv in list(_ACTIVE_NEEDLE3_ADVISORS):
+        try:
+            adv.close()
+        except Exception:
+            pass
+
+
+atexit.register(_cleanup_needle3_advisors)
+
+
+def _sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        while True:
+            chunk = fh.read(1024 * 1024)
+            if not chunk:
+                break
+            h.update(chunk)
+    return h.hexdigest()
+
+
+class Needle3Model2Advisor:
+    """Bounded local Cactus Needle 3 advisor running in isolated offline subprocess with strict M0 fallback."""
+
+    advisor_name = "needle3_cactus_advisor"
+
+    def __init__(
+        self,
+        *,
+        python_executable: str | None = None,
+        weights_path: str | None = None,
+        worker_script_path: str | None = None,
+        expected_sha256: str | None = NEEDLE3_EXPECTED_SHA256,
+        threads: int | None = None,
+        timeout_s: float | None = None,
+        min_confidence: float | None = None,
+        transport: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
+    ) -> None:
+        self.python_executable = str(
+            python_executable or os.environ.get("AXO_NEEDLE3_PYTHON") or DEFAULT_NEEDLE3_PYTHON
+        )
+        self.weights_path = str(
+            weights_path or os.environ.get("AXO_NEEDLE3_WEIGHTS") or DEFAULT_NEEDLE3_WEIGHTS
+        )
+        self.worker_script_path = str(
+            worker_script_path or (Path(__file__).resolve().with_name("needle3_worker.py"))
+        )
+        self.expected_sha256 = expected_sha256
+        self.threads = int(threads or os.environ.get("AXO_NEEDLE3_THREADS") or "6")
+        self.timeout_s = float(timeout_s if timeout_s is not None else (os.environ.get("AXO_NEEDLE3_TIMEOUT_S") or "5.0"))
+        self.min_confidence = float(
+            min_confidence if min_confidence is not None else (os.environ.get("AXO_NEEDLE3_MIN_CONFIDENCE") or "0.08")
+        )
+        self._transport = transport
+        self._proc: subprocess.Popen[str] | None = None
+        self._lock = threading.Lock()
+        self._verified_weights_ok: bool | None = None
+        self._verified_weights_err: str | None = None
+        self.last_telemetry: dict[str, Any] = {}
+        _ACTIVE_NEEDLE3_ADVISORS.add(self)
+
+    def _verify_weights(self) -> tuple[bool, str | None]:
+        if self._transport is not None:
+            return True, None
+        if self._verified_weights_ok is not None:
+            return self._verified_weights_ok, self._verified_weights_err
+        wp = Path(self.weights_path)
+        if not wp.is_file():
+            self._verified_weights_ok = False
+            self._verified_weights_err = "NEEDLE3_WEIGHTS_MISSING"
+            return False, self._verified_weights_err
+        if self.expected_sha256:
+            actual = _sha256_file(wp)
+            if actual.lower() != self.expected_sha256.lower():
+                self._verified_weights_ok = False
+                self._verified_weights_err = "NEEDLE3_WEIGHTS_SHA256_MISMATCH"
+                return False, self._verified_weights_err
+        self._verified_weights_ok = True
+        self._verified_weights_err = None
+        return True, None
+
+    def _sanitized_env(self) -> dict[str, str]:
+        env = dict(os.environ)
+        env["CACTUS_TELEMETRY"] = "0"
+        env["DO_NOT_TRACK"] = "1"
+        env["HF_HUB_OFFLINE"] = "1"
+        env["TRANSFORMERS_OFFLINE"] = "1"
+        env["ALLOW_LIVE_AI"] = "0"
+        env["GEMINI_API_KEY"] = ""
+        return env
+
+    def _ensure_worker_unlocked(self) -> tuple[subprocess.Popen[str] | None, str | None]:
+        if self._proc is not None and self._proc.poll() is None:
+            return self._proc, None
+        self._terminate_worker_unlocked()
+        py_path = Path(self.python_executable)
+        script_path = Path(self.worker_script_path)
+        if not py_path.is_file():
+            return None, "NEEDLE3_RUNTIME_PYTHON_MISSING"
+        if not script_path.is_file():
+            return None, "NEEDLE3_WORKER_SCRIPT_MISSING"
+        try:
+            proc = subprocess.Popen(
+                [
+                    str(py_path),
+                    str(script_path),
+                    "--weights",
+                    self.weights_path,
+                    "--threads",
+                    str(self.threads),
+                ],
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                encoding="utf-8",
+                env=self._sanitized_env(),
+            )
+            self._proc = proc
+            return proc, None
+        except OSError:
+            return None, "NEEDLE3_WORKER_SPAWN_ERROR"
+
+    def _terminate_worker_unlocked(self) -> None:
+        proc = self._proc
+        self._proc = None
+        if proc is None:
+            return
+        try:
+            if proc.poll() is None and proc.stdin is not None:
+                proc.stdin.write(json.dumps({"cmd": "shutdown"}) + "\n")
+                proc.stdin.flush()
+                proc.wait(timeout=1.5)
+        except Exception:
+            pass
+        try:
+            if proc.poll() is None:
+                proc.kill()
+                proc.wait(timeout=1.5)
+        except Exception:
+            pass
+
+    def close(self) -> None:
+        with self._lock:
+            self._terminate_worker_unlocked()
+        _ACTIVE_NEEDLE3_ADVISORS.discard(self)
+
+    def _send_worker_request(self, req: dict[str, Any]) -> tuple[dict[str, Any] | None, str | None, float]:
+        t0 = time.perf_counter()
+        if self._transport is not None:
+            try:
+                raw = self._transport(req)
+                lat = round((time.perf_counter() - t0) * 1000.0, 3)
+                if not isinstance(raw, dict):
+                    return None, "NEEDLE3_MALFORMED_ENVELOPE", lat
+                return raw, None, lat
+            except TimeoutError:
+                return None, "NEEDLE3_WORKER_TIMEOUT", round((time.perf_counter() - t0) * 1000.0, 3)
+            except Exception:
+                return None, "NEEDLE3_WORKER_TRANSPORT_ERROR", round((time.perf_counter() - t0) * 1000.0, 3)
+
+        ok_w, w_err = self._verify_weights()
+        if not ok_w:
+            return None, w_err or "NEEDLE3_WEIGHTS_ERROR", round((time.perf_counter() - t0) * 1000.0, 3)
+
+        with self._lock:
+            proc, sp_err = self._ensure_worker_unlocked()
+            if proc is None or proc.stdin is None or proc.stdout is None:
+                return None, sp_err or "NEEDLE3_WORKER_UNAVAILABLE", round((time.perf_counter() - t0) * 1000.0, 3)
+
+            line_out = json.dumps(req, ensure_ascii=False) + "\n"
+            result_box: dict[str, Any] = {}
+            exc_box: list[BaseException] = []
+
+            def _do_io() -> None:
+                try:
+                    assert proc.stdin is not None and proc.stdout is not None
+                    proc.stdin.write(line_out)
+                    proc.stdin.flush()
+                    reply_line = proc.stdout.readline()
+                    result_box["line"] = reply_line
+                except BaseException as exc:  # pragma: no cover - defensive IO guard
+                    exc_box.append(exc)
+
+            io_thread = threading.Thread(target=_do_io, daemon=True)
+            io_thread.start()
+            io_thread.join(timeout=max(0.05, self.timeout_s))
+            lat = round((time.perf_counter() - t0) * 1000.0, 3)
+
+            if io_thread.is_alive():
+                try:
+                    proc.kill()
+                except Exception:
+                    pass
+                self._proc = None
+                return None, "NEEDLE3_WORKER_TIMEOUT", lat
+
+            if exc_box:
+                self._terminate_worker_unlocked()
+                return None, "NEEDLE3_WORKER_CRASH", lat
+
+            raw_line = str(result_box.get("line") or "").strip()
+            if not raw_line:
+                self._terminate_worker_unlocked()
+                return None, "NEEDLE3_WORKER_EOF", lat
+
+            try:
+                parsed = json.loads(raw_line)
+            except Exception:
+                self._terminate_worker_unlocked()
+                return None, "NEEDLE3_WORKER_MALFORMED_JSON", lat
+
+            if not isinstance(parsed, dict):
+                return None, "NEEDLE3_MALFORMED_ENVELOPE", lat
+            return parsed, None, lat
+
+    def _validate_worker_call(
+        self,
+        raw_envelope: dict[str, Any],
+        *,
+        expected_tool: str,
+        num_choices: int,
+    ) -> tuple[int | None, str | None, dict[str, Any]]:
+        if not isinstance(raw_envelope, dict):
+            return None, "NEEDLE3_MALFORMED_ENVELOPE", {}
+        if not raw_envelope.get("ok"):
+            return None, str(raw_envelope.get("error_code") or "NEEDLE3_WORKER_ERROR"), {}
+
+        res = raw_envelope.get("result")
+        if not isinstance(res, dict):
+            return None, "NEEDLE3_MALFORMED_RESULT", {}
+
+        telemetry = {
+            "cache_hit": raw_envelope.get("cache_hit"),
+            "init_ms": raw_envelope.get("init_ms"),
+            "infer_ms": raw_envelope.get("infer_ms"),
+            "confidence": res.get("confidence"),
+            "prefill_tps": res.get("prefill_tps"),
+            "decode_tps": res.get("decode_tps"),
+            "peak_ram_mb": res.get("peak_ram_mb"),
+        }
+
+        if res.get("success") is False or res.get("error"):
+            return None, str(res.get("error_code") or "NEEDLE3_EXECUTION_FAILED"), telemetry
+
+        calls = res.get("function_calls")
+        suppressed = res.get("suppressed_calls") or []
+        if not isinstance(calls, list):
+            return None, "NEEDLE3_MALFORMED_CALLS", telemetry
+
+        if len(calls) == 0:
+            if isinstance(suppressed, list) and len(suppressed) > 0:
+                return None, "NEEDLE3_SUPPRESSED_CALL_ONLY", telemetry
+            if str(res.get("reasoning") or "").strip():
+                return None, "NEEDLE3_NATURAL_LANGUAGE_ONLY", telemetry
+            return None, "NEEDLE3_EMPTY_FUNCTION_CALLS", telemetry
+
+        if len(calls) > 1:
+            if len(calls) == 2 and calls[0] == calls[1]:
+                return None, "NEEDLE3_DUPLICATE_FUNCTION_CALLS", telemetry
+            return None, "NEEDLE3_MULTIPLE_FUNCTION_CALLS", telemetry
+
+        call = calls[0]
+        if not isinstance(call, dict):
+            return None, "NEEDLE3_MALFORMED_CALL", telemetry
+        if str(call.get("name") or "") != expected_tool:
+            return None, "NEEDLE3_WRONG_TOOL_NAME", telemetry
+
+        args = call.get("arguments")
+        if not isinstance(args, dict):
+            return None, "NEEDLE3_INVALID_ARGUMENTS", telemetry
+
+        if NEEDLE3_FORBIDDEN_ARG_KEYS & set(args.keys()):
+            return None, "MODEL2_SECURITY_BOUNDARY_VIOLATION", telemetry
+
+        if "choice_index" not in args:
+            return None, "NEEDLE3_MISSING_REQUIRED_ARG", telemetry
+
+        unknown_keys = set(args.keys()) - {"choice_index"}
+        if unknown_keys:
+            return None, "NEEDLE3_UNEXPECTED_ARG_KEYS", telemetry
+
+        conf = res.get("confidence")
+        if not isinstance(conf, (int, float)) or isinstance(conf, bool) or float(conf) < self.min_confidence:
+            return None, "NEEDLE3_LOW_CONFIDENCE", telemetry
+
+        val = res.get("validation")
+        if isinstance(val, dict):
+            ungrounded = val.get("ungrounded")
+            if isinstance(ungrounded, list) and len(ungrounded) > 0:
+                return None, "NEEDLE3_UNGROUNDED_CALL", telemetry
+            if bool(val.get("negation")):
+                return None, "NEEDLE3_NEGATED_CALL", telemetry
+
+        choice = args.get("choice_index")
+        if not isinstance(choice, int) or isinstance(choice, bool):
+            return None, "NEEDLE3_INVALID_ARG_TYPE", telemetry
+
+        if choice < 0 or choice >= num_choices:
+            return None, "NEEDLE3_CHOICE_OUT_OF_RANGE", telemetry
+
+        return choice, None, telemetry
+
+    def propose_next_step(
+        self,
+        *,
+        observation: Model2Observation,
+        presentation_graph: PresentationStepGraph,
+        interaction_state: DeterministicPresentationState | None = None,
+        context: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        t0 = time.perf_counter()
+        st = interaction_state or DeterministicPresentationState(0, observation.completed_step_ids, (), ())
+        if not observation.allowed_actions:
+            return {
+                "kind": "complete",
+                "reason": "All verified presentation steps completed.",
+                "advisor_name": self.advisor_name,
+                "fallback_used": False,
+                "latency_ms": 0.0,
+            }
+
+        ctx = context or {}
+        pref = str(ctx.get("pedagogical_preference") or "goal_directed")[:80]
+        tools = [
+            {
+                "name": "select_verified_step",
+                "description": "Select the single best next verified step index.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {"choice_index": {"type": "integer"}},
+                    "required": ["choice_index"],
+                },
+            }
+        ]
+        cand_lines = []
+        for idx, action in enumerate(observation.allowed_actions):
+            clean_desc = str(action.description or "").replace("\n", " ")[:90]
+            cand_lines.append(f"{idx}: [{action.action_type}] {clean_desc}")
+        sys_p = "Pick exactly one candidate index using select_verified_step."
+        prompt = (
+            f"Focus: {pref}\n"
+            f"Done steps: {len(observation.completed_step_ids)}\n"
+            "Options:\n"
+            + "\n".join(cand_lines)
+            + "\nCall select_verified_step once."
+        )
+
+        raw_env, transport_err, lat_ms = self._send_worker_request({
+            "cmd": "complete",
+            "tools": tools,
+            "system": sys_p,
+            "prompt": prompt,
+            "max_new_tokens": 48,
+        })
+
+        telemetry: dict[str, Any] = {}
+        if transport_err is None and raw_env is not None:
+            choice_idx, val_err, telemetry = self._validate_worker_call(
+                raw_env,
+                expected_tool="select_verified_step",
+                num_choices=len(observation.allowed_actions),
+            )
+            if val_err is None and choice_idx is not None:
+                chosen_action = observation.allowed_actions[choice_idx]
+                decision = validate_model2_action(
+                    observation,
+                    presentation_graph,
+                    {"action_id": chosen_action.action_id, "step_id": chosen_action.step_id},
+                )
+                if decision.accepted and decision.selected_step is not None:
+                    self.last_telemetry = telemetry
+                    return {
+                        "kind": "reveal_step",
+                        "action_id": f"reveal::{decision.selected_step.step_id}",
+                        "step_id": decision.selected_step.step_id,
+                        "action_type": decision.selected_step.action_type,
+                        "highlight_object_ids": list(decision.selected_step.object_ids),
+                        "explanation_text": decision.selected_step.learner_text,
+                        "accepted": True,
+                        "reason_code": "ACCEPTED",
+                        "advisor_name": self.advisor_name,
+                        "fallback_used": False,
+                        "latency_ms": lat_ms,
+                        "needle3_telemetry": telemetry,
+                    }
+                rej_code = decision.reason_code
+            else:
+                rej_code = val_err or "NEEDLE3_VALIDATION_ERROR"
+        else:
+            rej_code = transport_err or "NEEDLE3_TRANSPORT_ERROR"
+
+        self.last_telemetry = telemetry
+        fb = DeterministicModel2BaselineSelector.select_next_action(
+            observation=observation,
+            presentation_graph=presentation_graph,
+            interaction_state=st,
+        )
+        fb["advisor_name"] = self.advisor_name
+        fb["fallback_used"] = True
+        fb["fallback_reason_code"] = rej_code
+        fb["latency_ms"] = lat_ms or round((time.perf_counter() - t0) * 1000.0, 3)
+        if telemetry:
+            fb["needle3_telemetry"] = telemetry
+        return fb
+
+    def propose_plan_ranking(
+        self,
+        *,
+        plans: tuple[Any, ...],
+        frame: Any,
+        goal_specs: tuple[Any, ...],
+        context: dict[str, Any] | None = None,
+    ) -> Model2StrategyProposal:
+        t0 = time.perf_counter()
+        if not plans:
+            return Model2StrategyProposal(
+                advisor_name=self.advisor_name,
+                schema_version="NEEDLE3_EMPTY_PLANS",
+                ranked_indices=(),
+                selected_plan_rank=None,
+                reason="No plans available to rank.",
+                raw_payload={"fallback_used": True, "fallback_reason_code": "NEEDLE3_EMPTY_PLANS"},
+                latency_ms=0.0,
+            )
+
+        ctx = context or {}
+        pref = str(ctx.get("pedagogical_preference") or "minimal_aux")[:80]
+        tools = [
+            {
+                "name": "select_preferred_plan",
+                "description": "Select the single best candidate plan slot index.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {"choice_index": {"type": "integer"}},
+                    "required": ["choice_index"],
+                },
+            }
+        ]
+        plan_lines = []
+        for idx, p in enumerate(plans):
+            feat = _extract_plan_features(p)
+            ops = ",".join(list(p.operator_lineage)[:4])
+            plan_lines.append(
+                f"{idx}: steps={feat['step_count']} aux={feat['aux_count']} ded={feat['deductive_count']} ops=[{ops}]"
+            )
+        sys_p = "Pick the best plan choice_index using select_preferred_plan."
+        prompt = (
+            f"Criterion: {pref}\n"
+            "Plans:\n"
+            + "\n".join(plan_lines)
+            + "\nCall select_preferred_plan once."
+        )
+
+        raw_env, transport_err, lat_ms = self._send_worker_request({
+            "cmd": "complete",
+            "tools": tools,
+            "system": sys_p,
+            "prompt": prompt,
+            "max_new_tokens": 48,
+        })
+
+        telemetry: dict[str, Any] = {}
+        rej_code: str | None = transport_err
+        if rej_code is None and raw_env is not None:
+            choice_idx, val_err, telemetry = self._validate_worker_call(
+                raw_env,
+                expected_tool="select_preferred_plan",
+                num_choices=len(plans),
+            )
+            rej_code = val_err
+            if rej_code is None and choice_idx is not None:
+                chosen_rank = int(plans[choice_idx].rank)
+                other_ranks = [int(p.rank) for i, p in enumerate(plans) if i != choice_idx]
+                ranked_indices = (chosen_rank, *other_ranks)
+                payload = {
+                    "schema_version": MODEL2_STRATEGY_SCHEMA,
+                    "selected_plan_rank": chosen_rank,
+                    "ranked_indices": list(ranked_indices),
+                    "reason": f"needle3 choice_index={choice_idx} pref={pref}",
+                    "needle3_telemetry": telemetry,
+                }
+                gate = validate_strategy_proposal(payload, valid_plan_ranks={int(p.rank) for p in plans})
+                if gate["accepted"]:
+                    self.last_telemetry = telemetry
+                    return Model2StrategyProposal(
+                        advisor_name=self.advisor_name,
+                        schema_version=MODEL2_STRATEGY_SCHEMA,
+                        ranked_indices=gate["ranked_indices"],
+                        selected_plan_rank=chosen_rank,
+                        reason=payload["reason"],
+                        raw_payload=payload,
+                        latency_ms=lat_ms,
+                    )
+                rej_code = str(gate.get("reason_code") or "MODEL2_VALIDATION_ERROR")
+
+        self.last_telemetry = telemetry
+        final_err = rej_code or "NEEDLE3_UNKNOWN_ERROR"
+        raw_fb: dict[str, Any] = {
+            "fallback_used": True,
+            "fallback_reason_code": final_err,
+            "needle3_telemetry": telemetry,
+        }
+        if final_err == "MODEL2_SECURITY_BOUNDARY_VIOLATION":
+            raw_fb["bypass_preconditions"] = True
+        return Model2StrategyProposal(
+            advisor_name=self.advisor_name,
+            schema_version=final_err,
+            ranked_indices=(),
+            selected_plan_rank=None,
+            reason=final_err,
+            raw_payload=raw_fb,
+            latency_ms=lat_ms or round((time.perf_counter() - t0) * 1000.0, 3),
+        )
+
+
 def create_model2_advisor(explicit_mode: str | None = None, *, llama_base_url: str | None = None) -> Any:
     mode = resolve_model2_advisor_mode(explicit_mode)
     if mode == "feature_ranker":
@@ -761,4 +1310,6 @@ def create_model2_advisor(explicit_mode: str | None = None, *, llama_base_url: s
     if mode == "local_llm":
         url = llama_base_url or os.environ.get("AXO_MODEL2_LLAMA_URL", "http://127.0.0.1:18089")
         return LocalLlamaModel2Advisor(base_url=url)
+    if mode == "needle3":
+        return Needle3Model2Advisor()
     return DeterministicStrategyAdvisor()

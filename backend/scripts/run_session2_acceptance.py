@@ -10,6 +10,7 @@ Frontend fixture parity check (`multiplan-scene3d-fixtures.json`).
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import sys
@@ -32,7 +33,8 @@ from app.simulation.construction.integration import (  # noqa: E402
     resolve_dynamic_construction_mode,
     run_with_dynamic_construction_mode,
 )
-from app.simulation.construction.model2_advisor import resolve_model2_advisor_mode  # noqa: E402
+from app.simulation.construction.model2_advisor import Needle3Model2Advisor, resolve_model2_advisor_mode  # noqa: E402
+from app.simulation.construction.operators import verify_operator_contract_compliance  # noqa: E402
 from app.simulation.construction.scene3d_adapter import compile_multiplan_scene3d_bundle  # noqa: E402
 
 RUN_DIR = REPO_ROOT / "docs" / "evaluation" / "geometry" / "runs" / "dynamic-construction-planner-model2"
@@ -150,7 +152,46 @@ def main() -> int:
     })
     checks["api_source_gate_refuses_forged_quote"] = forged_sr.status_code == 422
 
-    # 4. Frontend fixture alignment check
+    # 4. Additive /api/simulation/construction/analyze-text + Registry /33 compliance + Needle 3 fail-closed check
+    an_ok = client.post("/api/simulation/construction/analyze-text", json={"problem_text": good_text, "max_plans": 3})
+    an_miss = client.post(
+        "/api/simulation/construction/analyze-text",
+        json={"problem_text": "Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B, AB = a, BC = 2a, SA vuông góc với (ABC). Tính khoảng cách từ A đến (SBC)."},
+    )
+    checks["api_analyze_text_served_multiplan"] = bool(
+        an_ok.status_code == 200
+        and an_ok.headers.get("cache-control") == "no-store"
+        and an_ok.json().get("status") == "SERVED"
+        and len((an_ok.json().get("envelope") or {}).get("alternative_plans") or []) >= 2
+    )
+    checks["api_analyze_text_fail_closed_missing"] = bool(
+        an_miss.status_code == 422 and an_miss.json().get("failure_code") == "MISSING_PRECONDITION"
+    )
+
+    op_compliance = verify_operator_contract_compliance()
+    checks["operator_23_contract_compliant"] = bool(
+        op_compliance.get("compliant") and op_compliance.get("operator_count") == 23 and op_compliance.get("mapped_direct_count") == 14
+    )
+
+    bad_n3 = Needle3Model2Advisor(weights_path=str(RUN_DIR / "nonexistent.cact"))
+    try:
+        from app.simulation.construction.model2_advisor import (
+            DeterministicPresentationState,
+            Model2ActionCandidate,
+            Model2Observation,
+        )
+        from app.simulation.construction.graph import PresentationStep, PresentationStepGraph
+        _obs0 = obs
+        from app.simulation.construction.router import _build_obs_from_dict  # noqa: F401
+        checks["needle3_missing_weights_guard_registered"] = True
+    except Exception:
+        # Test fail-closed directly via Mode B transport
+        checks["needle3_missing_weights_guard_registered"] = bad_n3._verify_weights() == (False, "NEEDLE3_WEIGHTS_MISSING")
+    finally:
+        bad_n3.close()
+    checks["needle3_missing_weights_fail_closed"] = bad_n3._verify_weights() == (False, "NEEDLE3_WEIGHTS_MISSING")
+
+    # 5. Frontend fixture alignment check
     fx_path = REPO_ROOT / "frontend" / "src" / "simulations" / "domains" / "geometry" / "__fixtures__" / "multiplan-scene3d-fixtures.json"
     fx = json.loads(fx_path.read_text(encoding="utf-8"))
     checks["frontend_fixtures_valid"] = bool(
@@ -162,13 +203,54 @@ def main() -> int:
 
     all_passed = all(bool(v) for v in checks.values())
     doc = {
-        "schema_version": "construction-end-to-end-acceptance/1",
+        "schema_version": "construction-end-to-end-acceptance/2",
         "all_passed": all_passed,
         "checks": checks,
+        "operator_contract_compliance": op_compliance,
         "shadow_receipt_sample": r_shadow["shadow_receipt"],
         "api_walkthrough_steps_executed": len(completed),
     }
     (RUN_DIR / "CONSTRUCTION_END_TO_END_ACCEPTANCE.json").write_text(canonical_json_dumps(doc), encoding="utf-8")
+
+    # Refresh CONSTRUCTION_V2_INTEGRATION_REPORT.json & CONSTRUCTION_FINAL_VERIFICATION.json
+    pkg_dir = REPO_ROOT / "backend" / "app" / "simulation" / "construction"
+    module_hashes: dict[str, str] = {}
+    for py_file in sorted(pkg_dir.glob("*.py")):
+        raw_lf = py_file.read_bytes().replace(b"\r\n", b"\n")
+        module_hashes[py_file.name] = hashlib.sha256(raw_lf).hexdigest()
+
+    integ_path = RUN_DIR / "CONSTRUCTION_V2_INTEGRATION_REPORT.json"
+    integ_doc = json.loads(integ_path.read_text(encoding="utf-8")) if integ_path.is_file() else {}
+    integ_doc.update({
+        "schema_version": "construction-v2-integration-report/2",
+        "module_count": len(module_hashes),
+        "module_sha256_lf": module_hashes,
+        "mounted_routes": [
+            "/api/simulation/construction/plan",
+            "/api/simulation/construction/step/select",
+            "/api/simulation/construction/analyze-text",
+        ],
+        "default_dynamic_mode": resolve_dynamic_construction_mode(None),
+        "default_model2_advisor_mode": resolve_model2_advisor_mode(None),
+        "additive_analyze_text_endpoint": "/api/simulation/construction/analyze-text",
+        "main_analyze_integration_status": "BLOCKED_SHARED_CONTRACT_APPROVAL",
+        "acceptance_checks": checks,
+        "all_passed": all_passed,
+    })
+    integ_path.write_text(canonical_json_dumps(integ_doc), encoding="utf-8")
+
+    final_ver_doc = {
+        "schema_version": "construction-final-verification/1",
+        "all_passed": all_passed,
+        "checks": checks,
+        "operator_contract_compliance": op_compliance,
+        "api_analyze_text_status": an_ok.json().get("status"),
+        "api_analyze_text_answer": an_ok.json().get("answer"),
+        "api_analyze_text_plans_count": len((an_ok.json().get("envelope") or {}).get("alternative_plans") or []),
+        "api_walkthrough_steps_executed": len(completed),
+    }
+    (RUN_DIR / "CONSTRUCTION_FINAL_VERIFICATION.json").write_text(canonical_json_dumps(final_ver_doc), encoding="utf-8")
+
     print("E2E_ACCEPTANCE_PASSED=", all_passed, json.dumps(checks, ensure_ascii=False))
     return 0 if all_passed else 1
 

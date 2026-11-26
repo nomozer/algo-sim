@@ -201,3 +201,204 @@ def run_with_dynamic_construction_mode(
         "shadow_receipt": shadow_receipt,
         "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 3),
     }
+
+
+def analyze_text_with_dynamic_construction(
+    *,
+    problem_text: str,
+    case_id: str | None = None,
+    max_plans: int = 3,
+    advisor_mode: str | None = None,
+    pedagogical_preference: str = "synthetic_pedagogical",
+) -> dict[str, Any]:
+    """Local Vietnamese geometry problem -> Source Gate -> Dynamic Planner v2 -> Scene3D envelope."""
+    from app.ai import adapter4_route
+    from app.ai.local_geometry_parser import parse_geometry_problem_locally
+    from app.simulation.construction.model2_advisor import (
+        build_model2_observation,
+        resolve_model2_advisor_mode,
+    )
+
+    t0 = time.perf_counter()
+    clean_text = str(problem_text or "").strip()
+    cid = str(case_id or f"dyn_{sha256(clean_text.encode('utf-8')).hexdigest()[:12]}")
+    if not clean_text:
+        return {
+            "schema_version": "dynamic-construction-analyze-text/1",
+            "status": "REFUSED",
+            "stage": "INPUT_VALIDATION",
+            "failure_code": "EMPTY_PROBLEM_TEXT",
+            "failure_detail": "Problem statement cannot be empty.",
+            "envelope": None,
+            "route_d": None,
+            "multiplan_bundle": None,
+            "elapsed_ms": 0.0,
+        }
+
+    parsed = parse_geometry_problem_locally(clean_text)
+    if parsed.status != "LOCAL_PARSE_COMPLETE" or not isinstance(parsed.payload, dict):
+        return {
+            "schema_version": "dynamic-construction-analyze-text/1",
+            "status": "REFUSED",
+            "stage": "LOCAL_PARSE",
+            "parse_status": parsed.status,
+            "failure_code": parsed.reason_code or "PARSE_REJECTED",
+            "failure_detail": parsed.fallback_reason or f"Local geometry parser refused input ({parsed.status}).",
+            "envelope": None,
+            "route_d": None,
+            "multiplan_bundle": None,
+            "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 3),
+        }
+
+    bridge_res = bridge_verified_facts_to_construction_input(
+        case_id=cid,
+        problem_text=clean_text,
+        raw_facts_payload=parsed.payload,
+    )
+    if not bridge_res.accepted or bridge_res.frame is None or not bridge_res.goal_specs:
+        return {
+            "schema_version": "dynamic-construction-analyze-text/1",
+            "status": "REFUSED",
+            "stage": "SOURCE_GATE",
+            "source_gate_status": bridge_res.source_gate_status,
+            "failure_code": bridge_res.source_gate_code or "SOURCE_GATE_REFUSED",
+            "failure_detail": bridge_res.source_gate_reason or "Rejected by Source Gate before dynamic planning.",
+            "envelope": None,
+            "route_d": None,
+            "multiplan_bundle": None,
+            "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 3),
+        }
+
+    adv_mode = resolve_model2_advisor_mode(advisor_mode)
+    advisor = create_model2_advisor(adv_mode) if adv_mode != "off" else None
+    try:
+        planner_inst = DynamicConstructionPlanner(mode="v2")
+        res = planner_inst.plan(
+            frame=bridge_res.frame,
+            goal_specs=bridge_res.goal_specs,
+            budget=SearchBudget(max_plans=max(1, min(6, int(max_plans)))),
+            advisor=advisor,
+            advisory_context={"pedagogical_preference": pedagogical_preference},
+        )
+    finally:
+        if advisor is not None and hasattr(advisor, "close"):
+            try:
+                advisor.close()
+            except Exception:
+                pass
+
+    if res.status != "GOAL_VERIFIED" or res.best_plan is None:
+        return {
+            "schema_version": "dynamic-construction-analyze-text/1",
+            "status": "REFUSED",
+            "stage": "DYNAMIC_PLANNER",
+            "planner_status": res.status,
+            "failure_code": res.failure_code or res.status,
+            "failure_detail": res.failure_detail,
+            "envelope": None,
+            "route_d": None,
+            "multiplan_bundle": None,
+            "telemetry": res.telemetry,
+            "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 3),
+        }
+
+    best = res.best_plan
+    scene3d = compile_proof_graph_to_scene3d(bridge_res.frame, best.proof_graph, best.presentation_graph)
+    l0_l4 = verify_full_proof_and_scene(
+        best.proof_graph,
+        bridge_res.frame.chart_metric,
+        scene3d=scene3d,
+        strict_node_replay=True,
+    )
+    if not l0_l4.passed:
+        return {
+            "schema_version": "dynamic-construction-analyze-text/1",
+            "status": "REFUSED",
+            "stage": "VERIFICATION",
+            "planner_status": "VERIFICATION_FAILED",
+            "failure_code": l0_l4.failure_code,
+            "failure_detail": l0_l4.failure_detail,
+            "envelope": None,
+            "route_d": None,
+            "multiplan_bundle": None,
+            "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 3),
+        }
+
+    bundle = compile_multiplan_scene3d_bundle(bridge_res.frame, res.plans)
+    if not bundle["multiplan_validation"]["valid"]:
+        return {
+            "schema_version": "dynamic-construction-analyze-text/1",
+            "status": "REFUSED",
+            "stage": "SCENE3D_BUNDLE",
+            "planner_status": "SCENE3D_MULTIPLAN_INVALID",
+            "failure_code": "SCENE3D_CONTINUITY_FAILED",
+            "failure_detail": "; ".join(bundle["multiplan_validation"]["issues"]),
+            "envelope": None,
+            "route_d": None,
+            "multiplan_bundle": None,
+            "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 3),
+        }
+
+    obs = build_model2_observation(
+        proof_graph=best.proof_graph,
+        presentation_graph=best.presentation_graph,
+        completed_step_ids=(),
+        requested_goal=bridge_res.goal_specs[0].to_dict(),
+    )
+
+    # Pair with read-only Adapter /4 envelope when supported so compiled frontend consumers can load seamlessly
+    kq_a4 = adapter4_route.run_typed_fact_next_v2_route(parsed.payload)
+    if not kq_a4.ai.get("source_sha256"):
+        kq_a4.ai["source_sha256"] = sha256(clean_text.encode("utf-8")).hexdigest()
+        kq_a4.route_d = deepcopy(adapter4_route._phong_bi(kq_a4))
+    resp_a4 = adapter4_route.build_adapter4_response(kq_a4, clean_text)
+
+    if isinstance(resp_a4.get("envelope"), dict) and resp_a4["envelope"].get("status") == "ok":
+        envelope_out = deepcopy(resp_a4["envelope"])
+        envelope_out["alternative_plans"] = bundle["plans"]
+        envelope_out["dynamic_construction"] = {
+            "answer": best.answer,
+            "answers": dict(best.answers),
+            "plans_count": bundle["plans_count"],
+            "proof_graph_id": best.proof_graph.graph_id,
+        }
+        schema_ver = resp_a4.get("schema_version") or "hybrid-route-d-simulation/4"
+        route_d_out = resp_a4.get("route_d")
+    else:
+        schema_ver = "dynamic-construction-analyze-text/1"
+        route_d_out = None
+        envelope_out = {
+            "status": "ok",
+            "simulation_id": "generic.semantic_program",
+            "domain": "geometry",
+            "visual_mode": "3d",
+            "title": cid,
+            "description": clean_text,
+            "scene3d": scene3d,
+            "alternative_plans": bundle["plans"],
+            "dynamic_construction": {
+                "answer": best.answer,
+                "answers": dict(best.answers),
+                "plans_count": bundle["plans_count"],
+                "proof_graph_id": best.proof_graph.graph_id,
+            },
+        }
+
+    return {
+        "schema_version": schema_ver,
+        "status": "SERVED",
+        "planner_status": res.status,
+        "advisor_mode": adv_mode,
+        "answer": best.answer,
+        "answers": dict(best.answers),
+        "answer_exact": best.answer_exact,
+        "verification_report": l0_l4.to_dict(),
+        "proof_graph": best.proof_graph.to_dict(),
+        "presentation_graph": best.presentation_graph.to_dict(),
+        "multiplan_bundle": bundle,
+        "initial_observation": obs.to_dict(),
+        "envelope": envelope_out,
+        "route_d": route_d_out,
+        "telemetry": res.telemetry,
+        "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 3),
+    }

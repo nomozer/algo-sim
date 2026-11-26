@@ -3,9 +3,9 @@
     "all_multiplan_invariant": true,
     "all_solved_l0_l4_verified": true,
     "all_solved_presentation_valid": true,
-    "latency_max_ms": 373.514,
-    "latency_p50_ms": 20.173,
-    "latency_p95_ms": 164.372,
+    "latency_max_ms": 528.629,
+    "latency_p50_ms": 26.601,
+    "latency_p95_ms": 200.361,
     "multiplan_cases_found": 15,
     "negative_passed": 7,
     "negative_total": 7,
@@ -25,20 +25,20 @@
     "all_multiplan_invariant": true,
     "all_solved_l0_l4_verified": true,
     "all_solved_presentation_valid": true,
-    "latency_max_ms": 1809.266,
-    "latency_p50_ms": 24.84,
-    "latency_p95_ms": 477.168,
+    "latency_max_ms": 2064.166,
+    "latency_p50_ms": 40.512,
+    "latency_p95_ms": 869.91,
     "multiplan_cases_found": 15,
-    "negative_passed": 15,
+    "negative_passed": 16,
     "negative_total": 16,
-    "passed": 59,
+    "passed": 60,
     "positive_passed": 44,
     "positive_total": 44,
     "status_counts": {
-      "CONTRADICTORY_CONSTRAINTS": 3,
+      "CONTRADICTORY_CONSTRAINTS": 4,
       "DEGENERATE_CONSTRUCTION": 4,
       "GOAL_VERIFIED": 44,
-      "MISSING_PRECONDITION": 5,
+      "MISSING_PRECONDITION": 4,
       "UNSUPPORTED_OPERATOR": 4
     },
     "suite": "exposed_v2_holdout",
@@ -53,7 +53,7 @@
       "aux_count": 0,
       "case_id": "S2_01_cuboid236_diag_ACp",
       "category": "distance",
-      "elapsed_ms": 16.507,
+      "elapsed_ms": 48.222,
       "expected_oracles": {
         "q1": "7a"
       },
@@ -76,7 +76,7 @@
       "aux_count": 3,
       "case_id": "S2_02_cuboid236_dist_A_ApBD",
       "category": "distance",
-      "elapsed_ms": 24.561,
+      "elapsed_ms": 38.753,
       "expected_oracles": {
         "q1": "3a√14/7"
       },
@@ -99,7 +99,7 @@
       "aux_count": 2,
       "case_id": "S2_03_cuboid236_dist_B_ApDp",
       "category": "distance",
-      "elapsed_ms": 528.361,
+      "elapsed_ms": 805.049,
       "expected_oracles": {
         "q1": "2a√10"
       },
@@ -122,7 +122,7 @@
       "aux_count": 3,
       "case_id": "S2_04_righttri34_12_dist_A_SBC",
       "category": "distance",
-      "elapsed_ms": 104.924,
+      "elapsed_ms": 160.256,
       "expected_oracles": {
         "q1": "12a√17/17"
       },
@@ -145,7 +145,7 @@
       "aux_count": 3,
       "case_id": "S2_05_rightsq24_line_plane_AB_SCD",
       "category": "distance",
-      "elapsed_ms": 159.631,
+      "elapsed_ms": 199.211,
       "expected_oracles": {
         "q1": "4a√5/5"
       },
@@ -168,7 +168,7 @@
       "aux_count": 3,
       "case_id": "S2_06_regsq44_dist_O_SC",
       "category": "distance",
-      "elapsed_ms": 474.776,
+      "elapsed_ms": 696.331,
       "expected_oracles": {
         "q1": "2a"
       },
@@ -191,7 +191,7 @@
       "aux_count": 4,
       "case_id": "S2_07_cuboid236_skew_ApB_BpC",
       "category": "skew_multiplan",
-      "elapsed_ms": 94.144,
+      "elapsed_ms": 157.391,
       "expected_oracles": {
         "q1": "3a√14/7"
       },
@@ -214,7 +214,7 @@
       "aux_count": 3,
       "case_id": "S2_08_rightsq24_skew_SA_BD",
       "category": "skew_multiplan",
-      "elapsed_ms": 83.847,
+      "elapsed_ms": 134.831,
       "expected_oracles": {
         "q1": "a√2"
       },
@@ -237,7 +237,7 @@
       "aux_count": 3,
       "case_id": "S2_09_prism_eqtri23_skew_AAp_BC",
       "category": "skew_multiplan",
-      "elapsed_ms": 86.757,
+      "elapsed_ms": 146.518,
       "expected_oracles": {
         "q1": "a√3"
       },
@@ -260,7 +260,7 @@
       "aux_count": 0,
       "case_id": "S2_10_righttri34_12_skew_BC_SA",
       "category": "skew_multiplan",
-      "elapsed_ms": 86.156,
+      "elapsed_ms": 102.454,
       "expected_oracles": {
         "q1": "3a"
       },
@@ -283,7 +283,7 @@
       "aux_count": 4,
       "case_id": "S2_11_regtri22_skew_SA_BC",
       "category": "skew_multiplan",
-      "elapsed_ms": 80.99,
+      "elapsed_ms": 146.176,
       "expected_oracles": {
         "q1": "a√2"
       },
@@ -306,7 +306,7 @@
       "aux_count": 1,
       "case_id": "S2_12_cuboid236_angle_ACp_ABCD",
       "category": "angle",
-      "elapsed_ms": 1815.082,
+      "elapsed_ms": 2017.621,
       "expected_oracles": {
         "q1": "cos²=13/49"
       },
@@ -329,7 +329,7 @@
       "aux_count": 0,
       "case_id": "S2_13_righttri34_12_angle_SC_SAB",
       "category": "angle",
-      "elapsed_ms": 68.589,
+      "elapsed_ms": 104.698,
       "expected_oracles": {
         "q1": "cos²=153/169"
       },
@@ -352,7 +352,7 @@
       "aux_count": 3,
       "case_id": "S2_14_regsq44_angle_SA_ABCD",
       "category": "angle",
-      "elapsed_ms": 34.34,
+      "elapsed_ms": 60.791,
       "expected_oracles": {
         "q1": "45°"
       },
@@ -375,7 +375,7 @@
       "aux_count": 0,
       "case_id": "S2_15_rightsq24_angle_SB_CD",
       "category": "angle",
-      "elapsed_ms": 34.188,
+      "elapsed_ms": 48.588,
       "expected_oracles": {
         "q1": "cos²=1/5"
       },
@@ -398,7 +398,7 @@
       "aux_count": 0,
       "case_id": "S2_16_righttri34_12_dihedral_SBC_ABC",
       "category": "angle",
-      "elapsed_ms": 104.395,
+      "elapsed_ms": 167.536,
       "expected_oracles": {
         "q1": "cos²=1/17"
       },
@@ -421,7 +421,7 @@
       "aux_count": 3,
       "case_id": "S2_17_prism_eqtri23_dihedral_ApBC_ABC",
       "category": "angle",
-      "elapsed_ms": 103.391,
+      "elapsed_ms": 137.43,
       "expected_oracles": {
         "q1": "60°"
       },
@@ -444,7 +444,7 @@
       "aux_count": 0,
       "case_id": "S2_18_cuboid236_section_ACCp",
       "category": "section_area",
-      "elapsed_ms": 31.521,
+      "elapsed_ms": 51.29,
       "expected_oracles": {
         "q1": "6a²√13"
       },
@@ -467,7 +467,7 @@
       "aux_count": 0,
       "case_id": "S2_19_rightsq24_parallel_sec_M",
       "category": "section_area",
-      "elapsed_ms": 35.474,
+      "elapsed_ms": 50.033,
       "expected_oracles": {
         "q1": "a²"
       },
@@ -490,7 +490,7 @@
       "aux_count": 0,
       "case_id": "S2_20_rightsq24_poly_area_SBC",
       "category": "section_area",
-      "elapsed_ms": 19.383,
+      "elapsed_ms": 23.765,
       "expected_oracles": {
         "q1": "2a²√5"
       },
@@ -513,7 +513,7 @@
       "aux_count": 0,
       "case_id": "S2_21_prism_eqtri23_poly_area_ApBC",
       "category": "section_area",
-      "elapsed_ms": 24.001,
+      "elapsed_ms": 29.483,
       "expected_oracles": {
         "q1": "2a²√3"
       },
@@ -536,7 +536,7 @@
       "aux_count": 0,
       "case_id": "S2_22_cuboid236_prism_volume",
       "category": "volume",
-      "elapsed_ms": 2024.07,
+      "elapsed_ms": 2026.411,
       "expected_oracles": {
         "q1": "36a³"
       },
@@ -559,7 +559,7 @@
       "aux_count": 0,
       "case_id": "S2_23_prism_eqtri23_volume",
       "category": "volume",
-      "elapsed_ms": 130.503,
+      "elapsed_ms": 236.243,
       "expected_oracles": {
         "q1": "3a³√3"
       },
@@ -582,7 +582,7 @@
       "aux_count": 0,
       "case_id": "S2_24_righttri34_12_pyramid_vol",
       "category": "volume",
-      "elapsed_ms": 15.752,
+      "elapsed_ms": 24.537,
       "expected_oracles": {
         "q1": "24a³"
       },
@@ -605,7 +605,7 @@
       "aux_count": 2,
       "case_id": "S2_25_regtri22_tetra_vol",
       "category": "volume",
-      "elapsed_ms": 1476.504,
+      "elapsed_ms": 2026.696,
       "expected_oracles": {
         "q1": "2a³√2/3"
       },
@@ -628,7 +628,7 @@
       "aux_count": 3,
       "case_id": "S2_26_rightsq24_centroid_dist_plane",
       "category": "derived_alias",
-      "elapsed_ms": 25.005,
+      "elapsed_ms": 41.278,
       "expected_oracles": {
         "q1": "4a/3"
       },
@@ -651,7 +651,7 @@
       "aux_count": 0,
       "case_id": "S2_27_rightsq24_point_reflection_SE",
       "category": "derived_alias",
-      "elapsed_ms": 16.671,
+      "elapsed_ms": 37.356,
       "expected_oracles": {
         "q1": "4a√2"
       },
@@ -674,7 +674,7 @@
       "aux_count": 0,
       "case_id": "S2_28_rightsq24_translate_vector_TB",
       "category": "derived_alias",
-      "elapsed_ms": 16.412,
+      "elapsed_ms": 24.314,
       "expected_oracles": {
         "q1": "2a√6"
       },
@@ -697,7 +697,7 @@
       "aux_count": 0,
       "case_id": "S2_29_rightsq24_coincident_O1_O2_zero",
       "category": "derived_alias",
-      "elapsed_ms": 15.972,
+      "elapsed_ms": 18.504,
       "expected_oracles": {
         "q1": "0"
       },
@@ -720,7 +720,7 @@
       "aux_count": 3,
       "case_id": "S2_30_regsq44_divide_1_4_dist",
       "category": "derived_alias",
-      "elapsed_ms": 25.419,
+      "elapsed_ms": 40.074,
       "expected_oracles": {
         "q1": "3a√2/2"
       },
@@ -744,7 +744,7 @@
       "aux_count": 0,
       "case_id": "S2_31_cuboid236_multigoal_vol_diag",
       "category": "multi_goal",
-      "elapsed_ms": 1740.557,
+      "elapsed_ms": 2023.588,
       "expected_oracles": {
         "q1": "7a",
         "q2": "36a³"
@@ -769,7 +769,7 @@
       "aux_count": 3,
       "case_id": "S2_32_righttri34_12_multigoal_dist_dihedral",
       "category": "multi_goal",
-      "elapsed_ms": 957.828,
+      "elapsed_ms": 1367.451,
       "expected_oracles": {
         "q1": "12a√17/17",
         "q2": "cos²=1/17"
@@ -794,7 +794,7 @@
       "aux_count": 0,
       "case_id": "S2_33_rightsq24_multigoal_vol_angle",
       "category": "multi_goal",
-      "elapsed_ms": 44.715,
+      "elapsed_ms": 58.931,
       "expected_oracles": {
         "q1": "16a³/3",
         "q2": "cos²=1/5"
@@ -819,7 +819,7 @@
       "aux_count": 0,
       "case_id": "S2_34_prism_eqtri23_multigoal_vol_diag",
       "category": "multi_goal",
-      "elapsed_ms": 223.18,
+      "elapsed_ms": 353.581,
       "expected_oracles": {
         "q1": "3a³√3",
         "q2": "a√13"
@@ -841,7 +841,7 @@
       "aux_count": 0,
       "case_id": "S2_N01_missing_prism_height",
       "category": "neg_missing",
-      "elapsed_ms": 17.076,
+      "elapsed_ms": 18.504,
       "expected_oracles": null,
       "expected_status": "MISSING_PRECONDITION",
       "failure_code": "MISSING_PRECONDITION",
@@ -860,7 +860,7 @@
       "aux_count": 0,
       "case_id": "S2_N02_missing_pyr_base_edge",
       "category": "neg_missing",
-      "elapsed_ms": 1.524,
+      "elapsed_ms": 1.566,
       "expected_oracles": null,
       "expected_status": "MISSING_PRECONDITION",
       "failure_code": "MISSING_PRECONDITION",
@@ -879,7 +879,7 @@
       "aux_count": 0,
       "case_id": "S2_N03_missing_undeclared_target",
       "category": "neg_missing",
-      "elapsed_ms": 10.762,
+      "elapsed_ms": 18.823,
       "expected_oracles": null,
       "expected_status": "MISSING_PRECONDITION",
       "failure_code": "MISSING_PRECONDITION",
@@ -898,7 +898,7 @@
       "aux_count": 0,
       "case_id": "S2_N04_missing_prism_tri_edge",
       "category": "neg_missing",
-      "elapsed_ms": 17.576,
+      "elapsed_ms": 23.238,
       "expected_oracles": null,
       "expected_status": "MISSING_PRECONDITION",
       "failure_code": "MISSING_PRECONDITION",
@@ -917,7 +917,7 @@
       "aux_count": 0,
       "case_id": "S2_N05_degenerate_coincident_O1_O2_seg",
       "category": "neg_degenerate",
-      "elapsed_ms": 12.873,
+      "elapsed_ms": 25.981,
       "expected_oracles": null,
       "expected_status": "DEGENERATE_CONSTRUCTION",
       "failure_code": "DEGENERATE_COINCIDENT_POINTS",
@@ -936,7 +936,7 @@
       "aux_count": 0,
       "case_id": "S2_N06_degenerate_collinear_plane_centroid",
       "category": "neg_degenerate",
-      "elapsed_ms": 12.104,
+      "elapsed_ms": 13.038,
       "expected_oracles": null,
       "expected_status": "DEGENERATE_CONSTRUCTION",
       "failure_code": "DEGENERATE_COLLINEAR_POINTS",
@@ -955,7 +955,7 @@
       "aux_count": 0,
       "case_id": "S2_N07_degenerate_parallel_lines_AD_BC",
       "category": "neg_degenerate",
-      "elapsed_ms": 12.329,
+      "elapsed_ms": 12.08,
       "expected_oracles": null,
       "expected_status": "DEGENERATE_CONSTRUCTION",
       "failure_code": "DEGENERATE_PARALLEL_NO_INTERSECTION",
@@ -974,7 +974,7 @@
       "aux_count": 0,
       "case_id": "S2_N08_degenerate_parallel_line_plane_CpDp_ABCD",
       "category": "neg_degenerate",
-      "elapsed_ms": 12.246,
+      "elapsed_ms": 26.071,
       "expected_oracles": null,
       "expected_status": "DEGENERATE_CONSTRUCTION",
       "failure_code": "DEGENERATE_PARALLEL_NO_INTERSECTION",
@@ -993,7 +993,7 @@
       "aux_count": 0,
       "case_id": "S2_N09_contradictory_reg_sq_4_1",
       "category": "neg_contradictory",
-      "elapsed_ms": 3.112,
+      "elapsed_ms": 5.491,
       "expected_oracles": null,
       "expected_status": "CONTRADICTORY_CONSTRAINTS",
       "failure_code": "CONTRADICTORY_CONSTRAINTS",
@@ -1012,7 +1012,7 @@
       "aux_count": 0,
       "case_id": "S2_N10_contradictory_tri_ineq_1_1_4",
       "category": "neg_contradictory",
-      "elapsed_ms": 0.071,
+      "elapsed_ms": 0.454,
       "expected_oracles": null,
       "expected_status": "CONTRADICTORY_CONSTRAINTS",
       "failure_code": "CONTRADICTORY_CONSTRAINTS",
@@ -1031,7 +1031,7 @@
       "aux_count": 0,
       "case_id": "S2_N11_contradictory_zero_edge_236",
       "category": "neg_contradictory",
-      "elapsed_ms": 0.057,
+      "elapsed_ms": 0.354,
       "expected_oracles": null,
       "expected_status": "CONTRADICTORY_CONSTRAINTS",
       "failure_code": "NON_POSITIVE_DIMENSION",
@@ -1050,7 +1050,7 @@
       "aux_count": 0,
       "case_id": "S2_N12_unsupported_circum_sphere",
       "category": "neg_unsupported",
-      "elapsed_ms": 9.335,
+      "elapsed_ms": 17.644,
       "expected_oracles": null,
       "expected_status": "UNSUPPORTED_OPERATOR",
       "failure_code": "UNSUPPORTED_OPERATOR",
@@ -1069,7 +1069,7 @@
       "aux_count": 0,
       "case_id": "S2_N13_unsupported_inscribed_sphere",
       "category": "neg_unsupported",
-      "elapsed_ms": 7.617,
+      "elapsed_ms": 8.962,
       "expected_oracles": null,
       "expected_status": "UNSUPPORTED_OPERATOR",
       "failure_code": "UNSUPPORTED_OPERATOR",
@@ -1088,7 +1088,7 @@
       "aux_count": 0,
       "case_id": "S2_N14_unsupported_curved_cone",
       "category": "neg_unsupported",
-      "elapsed_ms": 8.173,
+      "elapsed_ms": 11.684,
       "expected_oracles": null,
       "expected_status": "UNSUPPORTED_OPERATOR",
       "failure_code": "UNSUPPORTED_OPERATOR",

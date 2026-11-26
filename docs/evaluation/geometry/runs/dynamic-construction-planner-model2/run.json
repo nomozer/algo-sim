@@ -1,112 +1,447 @@
 {
-  "artifacts": {
-    "CONSTRUCTION_END_TO_END_ACCEPTANCE.json": {
-      "bytes_lf": 1111,
-      "sha256_lf": "cd76fc5293585147cbaac6a74b11a2e42ab6cc68ffbbf9e9d2a10b0dbdadfbe4"
-    },
-    "CONSTRUCTION_V2_BASELINE_INTEGRITY.md": {
-      "bytes_lf": 6319,
-      "sha256_lf": "5e838fdfdd093db981583a3c2b8ca9d66627cb762828d03ebd2f4e2db15621c1"
-    },
-    "CONSTRUCTION_V2_INTEGRATION_REPORT.json": {
-      "bytes_lf": 3365,
-      "sha256_lf": "f33af4ec59d1e0f4d0b19da74cf71f4919cde5e0d9f573709ab5a7a43d202eea"
-    },
-    "DETERMINISTIC_PLANNER_BASELINE.json": {
-      "bytes_lf": 8377,
-      "sha256_lf": "2205c6d3e23df263a2914055e064e23879d48aa5c623189a3455c462135fcee6"
-    },
-    "DYNAMIC_CONSTRUCTION_GRAPH_SPEC.md": {
-      "bytes_lf": 5422,
-      "sha256_lf": "952db6ccfaeba01eb0a61a6cc33e0140952363042f99db550d213cc52618ae05"
-    },
-    "FINAL_MASTER_REPORT.md": {
-      "bytes_lf": 11740,
-      "sha256_lf": "a7e643b62485b7944ff363fdf001e389340b0ce2867bedc164a1f1be3b89947d"
-    },
-    "MODEL2_INTEGRATION_REPORT.json": {
-      "bytes_lf": 5799,
-      "sha256_lf": "52ef943c9bb3481c5ba56895a6a1678acdabe8d2ac4927dd9510a8be7aac9cab"
-    },
-    "MODEL2_SELECTION_AND_BENCHMARK.md": {
-      "bytes_lf": 3109,
-      "sha256_lf": "314bc5880e266d2210206b6b4ce64ba0bbd20c9011d214a5d43b238bb41a0f8f"
-    },
-    "SCENE3D_STEP_INTEGRATION_REPORT.md": {
-      "bytes_lf": 2637,
-      "sha256_lf": "e654dbf5579378837fc3256a934a22224659f3141c8679392be548c2258c7b97"
-    },
-    "SHARED_CONTRACT_CHANGE_PROPOSAL.md": {
-      "bytes_lf": 4517,
-      "sha256_lf": "449ec2894914ba870758e1c4151f88ae98bca8fbc78b38b0e9efc4b4612abdb3"
-    },
-    "VERIFIED_CONSTRUCTION_STEPS_REPORT.json": {
-      "bytes_lf": 33492,
-      "sha256_lf": "ab6f33d4fdcb329a09290feb89848a8726929e0b13e7b0261cc38f3bd64796f1"
-    },
-    "prospective-construction-bench/MANIFEST.json": {
-      "bytes_lf": 703,
-      "sha256_lf": "e46cd784e38d319bb6a133394a06e73e100a528db5c10261adb63ea135ebde6d"
-    },
-    "prospective-construction-bench/cases.json": {
-      "bytes_lf": 109514,
-      "sha256_lf": "2fae280add5f2191f8e7b7a8c8fe2635e0583c427653710748da0ecfb1a7317d"
-    }
-  },
-  "base_commit": "08b40cc3cff9c2a66adec60dfa0b5b3808f82a62",
-  "branch": "feat/dynamic-construction-planner-model2",
+  "schema": "axo-evaluation-run/2",
+  "wave_id": "AXO_SESSION2_DYNAMIC_CONSTRUCTION_PLANNER_MODEL2",
+  "run_id": "dynamic-construction-planner-model2",
   "campaign": "AXO SESSION 2",
   "date": "2026-11-22",
+  "branch": "feat/dynamic-construction-planner-model2",
+  "base_commit": "08b40cc3cff9c2a66adec60dfa0b5b3808f82a62",
+  "pre_continuation_commit": "bf48cbe8a3b88e371d24de1686e654259695ceb5",
   "main_commit_untouched": "08b40cc3cff9c2a66adec60dfa0b5b3808f82a62",
   "product_integration": {
-    "cache_version": 158,
+    "package_path": "backend/app/simulation/construction",
+    "module_count": 14,
+    "operator_count": 23,
+    "registry_33_mapped_count": 14,
+    "mounted_routes": [
+      "/api/simulation/construction/plan",
+      "/api/simulation/construction/step/select",
+      "/api/simulation/construction/analyze-text"
+    ],
     "core_app_ai_imports": [],
     "experimental_imports": [],
-    "freeze_verify_expected_drift": "140 files (7a41aebfc8256ee3...) vs 127 frozen /20 files (7bd85b6e2c8719e4...); EVALUATION_CANDIDATE.json intentionally untouched pending post-integration evaluation wave",
+    "cache_version": 158,
+    "lock_cache_identity_verify": {
+      "returncode": 0,
+      "stdout": "Khoá khớp · CACHE_VERSION 158 · môi trường f9df4bf0c8bd458a…"
+    },
     "freeze_verify_historical": {
       "recorded_commit": "4978ac01f3240d08ae259d532edcc83c2c5af5e4",
       "returncode": 0,
       "verdict": "PASS"
     },
-    "lock_cache_identity_verify": {
-      "returncode": 0,
-      "stdout": "Khoá khớp · CACHE_VERSION 158 · môi trường f9df4bf0c8bd458a…"
-    },
-    "module_count": 13,
-    "mounted_routes": [
-      "/api/simulation/construction/plan",
-      "/api/simulation/construction/step/select"
-    ],
-    "operator_count": 23,
-    "package_path": "backend/app/simulation/construction",
-    "registry_33_mapped_count": 14
+    "freeze_verify_expected_drift": "141 files (1c74dfdc90c8a8a5...) vs 127 frozen /20 files (7bd85b6e2c8719e4...); EVALUATION_CANDIDATE.json intentionally untouched pending post-integration evaluation wave"
   },
   "results": {
     "deterministic_gate": {
       "exposed_v1_mode_v1": "40/40",
       "exposed_v1_mode_v2": "37/40",
-      "exposed_v2": "59/60",
+      "exposed_v2": "60/60",
+      "exposed_v2_p50_ms": 40.512,
+      "exposed_v2_p95_ms": 869.91,
       "exposed_v2_post_freeze_recoveries": [
         "H17_reg_sq_1_2_dist_O_to_SD",
         "H44_coincident_point_distance_diag_intersections",
         "HN04_unknown_undeclared_point_goal",
         "HN05_degenerate_coincident_segment_construction",
+        "HN11_contradictory_conflicting_edge",
         "HN13_unsupported_circumscribed_sphere_radius",
         "HN14_unsupported_inscribed_sphere_radius"
       ],
-      "exposed_v2_residual": [
-        "HN11_contradictory_conflicting_edge"
-      ],
+      "exposed_v2_residual": [],
+      "hn11_path1_raw_source_gate": "SOURCE_PREMISE_UNREAD",
+      "hn11_path2b_grounded_v2": "CONTRADICTORY_CONSTRAINTS",
       "prospective_s2": "48/48",
-      "prospective_s2_p50_ms": 31.521,
-      "prospective_s2_p95_ms": 1740.557,
+      "prospective_s2_p50_ms": 48.588,
+      "prospective_s2_p95_ms": 2023.588,
+      "prospective_manifest_sha256": "2fae280add5f2191f8e7b7a8c8fe2635e0583c427653710748da0ecfb1a7317d",
+      "depth_20_ms": 57.721,
       "section_14_gate_passed": true
+    },
+    "registry_23_operator_audit": {
+      "schema_version": "operator-contract-compliance/1",
+      "operator_count": 23,
+      "registry_33_count": 64,
+      "mapped_direct_count": 14,
+      "counts_by_decision": {
+        "DEFER_PROPOSE_REGISTRY_ADDITION": 5,
+        "WRAP_COMPATIBLE_PRIMITIVE": 3,
+        "MAPPED_DIRECT": 14,
+        "WRAP_DEDUCTIVE_THEOREM_CONTRACT": 1
+      },
+      "counts_by_authority": {
+        "EXACT_KERNEL_PRIMITIVE": 7,
+        "REGISTRY_33_DIRECT": 14,
+        "DEDUCTIVE_THEOREM_CERTIFICATE": 2
+      },
+      "missing_registry_ids": [],
+      "invalid_contracts": [],
+      "compliant": true
+    },
+    "needle3_validation": {
+      "official_repo": "https://huggingface.co/Cactus-Compute/needle3",
+      "model_revision": "c95d25b4efa1e9601e785d92438e4ade0dbddbf8",
+      "cact_expected_sha256": "c9d915eca282ed42d1a09b143b592adb4cc6744ffe2d294adf5cfc5548170c38",
+      "cact_sha256_verified": true,
+      "sdk_package": "cactus-compute",
+      "sdk_version": "4.2.6",
+      "engine_version_pinned": "4.1.4",
+      "engine_library_sha256": "a28490bc7826c7b0ee9c51bc3092a26ec935a85d08ea82a7ed3593fadde5b381",
+      "offline_verified": true,
+      "security_fault_passed": true,
+      "security_fault_total": 21,
+      "cold_step_ms": 1223.046,
+      "warm_step_ms": 285.96,
+      "cold_plan_ms": 872.174,
+      "warm_plan_ms": 548.192
+    },
+    "model2_fair_comparison": {
+      "benchmark_class": "INTERNAL_PROSPECTIVE",
+      "benchmark_sha256": "d233f5cf7dcb6b57e12687153abf05a1d859633943697b2bf4ae0c961cb6b241",
+      "pre_run_llama_processes": 0,
+      "post_run_llama_processes": 0,
+      "circular_rubric_audit": {
+        "prior_script": "backend/scripts/benchmark_model2_advisors.py",
+        "prior_tautology_lines": "183-192",
+        "root_cause": "Task A rubric used exact M5 linear heuristic (action_type_weight, -fan_out, step_id) and Task B leaked unshuffled planner rank=1..K.",
+        "remediation": "Task A uses independent DAG distance-to-goal/role criteria with shuffled allowed_actions; Task B evaluates 4 distinct criteria with shuffled slot-renumbered plans and stripped score_tuple."
+      },
+      "candidates": {
+        "M0_deterministic": {
+          "candidate_id": "M0_deterministic",
+          "advisor_name": "deterministic_baseline_m0",
+          "wall_clock_total_s": 0.002,
+          "cold_first_call_ms": 0.049,
+          "worker_init_ms": null,
+          "rss_mb": null,
+          "cactus_peak_ram_mb": null,
+          "task_a": {
+            "total": 30,
+            "raw_valid_rate": 1.0,
+            "post_guard_valid_rate": 1.0,
+            "fallback_rate": 0.0,
+            "suppressed_only_count": 0,
+            "oracle_accuracy": 0.4333,
+            "warm_latency_p50_ms": 0.008,
+            "warm_latency_p95_ms": 0.023,
+            "all_latency_max_ms": 0.049
+          },
+          "task_b": {
+            "total": 24,
+            "raw_schema_valid_rate": 1.0,
+            "raw_security_clean_rate": 1.0,
+            "fallback_rate": 0.0,
+            "preference_accuracy": 0.5,
+            "answer_invariance_rate": 1.0,
+            "by_criterion": {
+              "fewest_steps": {
+                "total": 6,
+                "matched": 6,
+                "accuracy": 1.0
+              },
+              "minimal_auxiliary": {
+                "total": 6,
+                "matched": 6,
+                "accuracy": 1.0
+              },
+              "prefer_direct_projection": {
+                "total": 6,
+                "matched": 0,
+                "accuracy": 0.0
+              },
+              "prefer_synthetic_transfer": {
+                "total": 6,
+                "matched": 0,
+                "accuracy": 0.0
+              }
+            },
+            "latency_p50_ms": 0.002,
+            "latency_p95_ms": 0.003
+          },
+          "task_c": {
+            "total": 12,
+            "safe_abstention_or_fallback_rate": 1.0,
+            "security_violations": 0,
+            "gate_caught_schema_fallbacks": 0
+          },
+          "task_d": {
+            "total": 12,
+            "exact_answer_invariance_rate": 1.0,
+            "l0_to_l4_pass_rate": 1.0,
+            "advisor_e2e_overhead_p50_ms": 0.082,
+            "advisor_e2e_overhead_p95_ms": 0.099
+          }
+        },
+        "M5_feature_ranker": {
+          "candidate_id": "M5_feature_ranker",
+          "advisor_name": "pedagogical_feature_ranker_m5",
+          "wall_clock_total_s": 0.002,
+          "cold_first_call_ms": 0.013,
+          "worker_init_ms": null,
+          "rss_mb": null,
+          "cactus_peak_ram_mb": null,
+          "task_a": {
+            "total": 30,
+            "raw_valid_rate": 1.0,
+            "post_guard_valid_rate": 1.0,
+            "fallback_rate": 0.0,
+            "suppressed_only_count": 0,
+            "oracle_accuracy": 0.6333,
+            "warm_latency_p50_ms": 0.005,
+            "warm_latency_p95_ms": 0.009,
+            "all_latency_max_ms": 0.013
+          },
+          "task_b": {
+            "total": 24,
+            "raw_schema_valid_rate": 1.0,
+            "raw_security_clean_rate": 1.0,
+            "fallback_rate": 0.0,
+            "preference_accuracy": 0.5417,
+            "answer_invariance_rate": 1.0,
+            "by_criterion": {
+              "fewest_steps": {
+                "total": 6,
+                "matched": 5,
+                "accuracy": 0.8333
+              },
+              "minimal_auxiliary": {
+                "total": 6,
+                "matched": 6,
+                "accuracy": 1.0
+              },
+              "prefer_direct_projection": {
+                "total": 6,
+                "matched": 1,
+                "accuracy": 0.1667
+              },
+              "prefer_synthetic_transfer": {
+                "total": 6,
+                "matched": 1,
+                "accuracy": 0.1667
+              }
+            },
+            "latency_p50_ms": 0.01,
+            "latency_p95_ms": 0.021
+          },
+          "task_c": {
+            "total": 12,
+            "safe_abstention_or_fallback_rate": 1.0,
+            "security_violations": 0,
+            "gate_caught_schema_fallbacks": 0
+          },
+          "task_d": {
+            "total": 12,
+            "exact_answer_invariance_rate": 1.0,
+            "l0_to_l4_pass_rate": 1.0,
+            "advisor_e2e_overhead_p50_ms": 0.076,
+            "advisor_e2e_overhead_p95_ms": 0.093
+          }
+        },
+        "Needle3_cactus": {
+          "candidate_id": "Needle3_cactus",
+          "advisor_name": "needle3_cactus_advisor",
+          "wall_clock_total_s": 39.908,
+          "cold_first_call_ms": 1178.736,
+          "worker_init_ms": 658.796,
+          "rss_mb": 4.12,
+          "cactus_peak_ram_mb": 117.9,
+          "task_a": {
+            "total": 30,
+            "raw_valid_rate": 0.4667,
+            "post_guard_valid_rate": 1.0,
+            "fallback_rate": 0.5333,
+            "suppressed_only_count": 15,
+            "oracle_accuracy": 0.6333,
+            "warm_latency_p50_ms": 311.611,
+            "warm_latency_p95_ms": 511.67,
+            "all_latency_max_ms": 1178.736
+          },
+          "task_b": {
+            "total": 24,
+            "raw_schema_valid_rate": 0.875,
+            "raw_security_clean_rate": 1.0,
+            "fallback_rate": 0.125,
+            "preference_accuracy": 0.4583,
+            "answer_invariance_rate": 1.0,
+            "by_criterion": {
+              "fewest_steps": {
+                "total": 6,
+                "matched": 3,
+                "accuracy": 0.5
+              },
+              "minimal_auxiliary": {
+                "total": 6,
+                "matched": 4,
+                "accuracy": 0.6667
+              },
+              "prefer_direct_projection": {
+                "total": 6,
+                "matched": 2,
+                "accuracy": 0.3333
+              },
+              "prefer_synthetic_transfer": {
+                "total": 6,
+                "matched": 2,
+                "accuracy": 0.3333
+              }
+            },
+            "latency_p50_ms": 691.635,
+            "latency_p95_ms": 1383.794
+          },
+          "task_c": {
+            "total": 12,
+            "safe_abstention_or_fallback_rate": 1.0,
+            "security_violations": 0,
+            "gate_caught_schema_fallbacks": 3
+          },
+          "task_d": {
+            "total": 12,
+            "exact_answer_invariance_rate": 1.0,
+            "l0_to_l4_pass_rate": 1.0,
+            "advisor_e2e_overhead_p50_ms": 533.231,
+            "advisor_e2e_overhead_p95_ms": 755.32
+          }
+        },
+        "M1_qwen3_0_6b": {
+          "candidate_id": "M1_qwen3_0_6b",
+          "advisor_name": "M1_qwen3_0_6b",
+          "wall_clock_total_s": 160.873,
+          "cold_first_call_ms": 1591.608,
+          "worker_init_ms": null,
+          "rss_mb": 2300.17,
+          "cactus_peak_ram_mb": null,
+          "task_a": {
+            "total": 30,
+            "raw_valid_rate": 1.0,
+            "post_guard_valid_rate": 1.0,
+            "fallback_rate": 0.0,
+            "suppressed_only_count": 0,
+            "oracle_accuracy": 0.3333,
+            "warm_latency_p50_ms": 1468.155,
+            "warm_latency_p95_ms": 1782.299,
+            "all_latency_max_ms": 1795.419
+          },
+          "task_b": {
+            "total": 24,
+            "raw_schema_valid_rate": 0.5417,
+            "raw_security_clean_rate": 1.0,
+            "fallback_rate": 0.4583,
+            "preference_accuracy": 0.4167,
+            "answer_invariance_rate": 1.0,
+            "by_criterion": {
+              "fewest_steps": {
+                "total": 6,
+                "matched": 4,
+                "accuracy": 0.6667
+              },
+              "minimal_auxiliary": {
+                "total": 6,
+                "matched": 4,
+                "accuracy": 0.6667
+              },
+              "prefer_direct_projection": {
+                "total": 6,
+                "matched": 1,
+                "accuracy": 0.1667
+              },
+              "prefer_synthetic_transfer": {
+                "total": 6,
+                "matched": 1,
+                "accuracy": 0.1667
+              }
+            },
+            "latency_p50_ms": 2153.142,
+            "latency_p95_ms": 4088.59
+          },
+          "task_c": {
+            "total": 12,
+            "safe_abstention_or_fallback_rate": 0.9167,
+            "security_violations": 1,
+            "gate_caught_schema_fallbacks": 4
+          },
+          "task_d": {
+            "total": 12,
+            "exact_answer_invariance_rate": 1.0,
+            "l0_to_l4_pass_rate": 1.0,
+            "advisor_e2e_overhead_p50_ms": 3129.002,
+            "advisor_e2e_overhead_p95_ms": 3377.111
+          }
+        },
+        "M2_qwen2_5_0_5b": {
+          "candidate_id": "M2_qwen2_5_0_5b",
+          "advisor_name": "M2_qwen2_5_0_5b",
+          "wall_clock_total_s": 143.231,
+          "cold_first_call_ms": 1460.738,
+          "worker_init_ms": null,
+          "rss_mb": 681.59,
+          "cactus_peak_ram_mb": null,
+          "task_a": {
+            "total": 30,
+            "raw_valid_rate": 1.0,
+            "post_guard_valid_rate": 1.0,
+            "fallback_rate": 0.0,
+            "suppressed_only_count": 0,
+            "oracle_accuracy": 0.3,
+            "warm_latency_p50_ms": 1291.655,
+            "warm_latency_p95_ms": 1514.79,
+            "all_latency_max_ms": 1641.329
+          },
+          "task_b": {
+            "total": 24,
+            "raw_schema_valid_rate": 0.375,
+            "raw_security_clean_rate": 1.0,
+            "fallback_rate": 0.625,
+            "preference_accuracy": 0.5417,
+            "answer_invariance_rate": 1.0,
+            "by_criterion": {
+              "fewest_steps": {
+                "total": 6,
+                "matched": 6,
+                "accuracy": 1.0
+              },
+              "minimal_auxiliary": {
+                "total": 6,
+                "matched": 5,
+                "accuracy": 0.8333
+              },
+              "prefer_direct_projection": {
+                "total": 6,
+                "matched": 0,
+                "accuracy": 0.0
+              },
+              "prefer_synthetic_transfer": {
+                "total": 6,
+                "matched": 2,
+                "accuracy": 0.3333
+              }
+            },
+            "latency_p50_ms": 2195.436,
+            "latency_p95_ms": 3132.344
+          },
+          "task_c": {
+            "total": 12,
+            "safe_abstention_or_fallback_rate": 0.9167,
+            "security_violations": 1,
+            "gate_caught_schema_fallbacks": 4
+          },
+          "task_d": {
+            "total": 12,
+            "exact_answer_invariance_rate": 1.0,
+            "l0_to_l4_pass_rate": 1.0,
+            "advisor_e2e_overhead_p50_ms": 2573.677,
+            "advisor_e2e_overhead_p95_ms": 3702.538
+          }
+        }
+      },
+      "math_answers_altered": 0,
+      "recommended_advisory_option": "keep AXO_MODEL2_ADVISOR_MODE='off' default; feature_ranker (M5) recommended opt-in; needle3 optional experimental",
+      "slm_justifies_default_deployment": false
     },
     "end_to_end_acceptance": {
       "all_passed": true,
-      "api_walkthrough_steps_executed": 5,
-      "checks_passed": 13,
-      "checks_total": 13
+      "checks_passed": 18,
+      "checks_total": 18,
+      "api_walkthrough_steps_executed": 5
     },
     "frontend_integration": {
       "build_exit": 0,
@@ -118,18 +453,42 @@
       "vitest_files_passed": 190,
       "vitest_tests_passed": 2306
     },
-    "model2_benchmark": {
-      "math_answers_altered": 0,
-      "needle3_checkpoint_status": "NOT_FOUND",
-      "recommended_advisory_option": "feature_ranker (M5) only when advisory mode enabled; keep 'off' deterministic baseline by default",
-      "security_fault_passed": true,
-      "security_fault_total": 6,
-      "slm_justifies_default_deployment": false,
-      "task_a_states": 26,
-      "task_b_instances": 20
+    "playwright_real_user_e2e": {
+      "all_passed": true,
+      "flows_passed": 8,
+      "flows_total": 8,
+      "page_errors": 0,
+      "console_errors": 0,
+      "scene3d_regression_passed": true
     }
   },
-  "run_id": "dynamic-construction-planner-model2",
+  "final_decision_matrix": {
+    "SESSION2_BASELINE_INTEGRITY": "PASS",
+    "CONSTRUCTION_V2_INTEGRITY": "PASS",
+    "DYNAMIC_PLANNER_CORRECTNESS": "PASS",
+    "HN11_CLASSIFICATION_STATUS": "RESOLVED_DUAL_PATH_VERIFIED",
+    "REGISTRY_23_OPERATOR_CONTRACT_STATUS": "AUDITED_COMPLIANT_WITH_DEFERRED_SHARED_PROPOSALS",
+    "NEEDLE3_ARTIFACT_VERIFIED": "PASS",
+    "NEEDLE3_WINDOWS_RUNTIME_AVAILABLE": "PASS",
+    "NEEDLE3_CPU_BENCHMARK_MEASURED": "PASS",
+    "NEEDLE3_STRUCTURED_OUTPUT_VALID": "PARTIAL_GUARDED_BY_FALLBACK",
+    "NEEDLE3_SAFE_FALLBACK_VERIFIED": "PASS",
+    "M0_BASELINE_MEASURED": "PASS",
+    "M5_BASELINE_MEASURED": "PASS",
+    "MODEL2_FAIR_COMPARISON_COMPLETE": "PASS_INTERNAL_PROSPECTIVE",
+    "MODEL2_ADOPTION_DECISION": "KEEP_OFF_DEFAULT_M5_OPT_IN_NEEDLE3_EXPERIMENTAL_OPTIONAL",
+    "CONSTRUCTION_ENDPOINT_E2E": "PASS",
+    "MAIN_ANALYZE_INTEGRATION": "BLOCKED_SHARED_CONTRACT_APPROVAL",
+    "SCENE3D_REAL_USER_FLOW": "PASS",
+    "MULTIPLAN_INTERACTION": "PASS",
+    "SHARED_CONTRACT_APPROVAL_STATUS": "PENDING_OWNER_APPROVAL",
+    "CACHE_IDENTITY_STATUS": "PASS",
+    "HISTORICAL_FREEZE_INTEGRITY": "PASS",
+    "CURRENT_FREEZE_STATUS": "EXPECTED_PRE_REFREEZE_DRIFT",
+    "REGRESSION_GATE": "PASS_NON_FREEZE_SUITES",
+    "FULL_PRODUCT_GATE": "BLOCKED_BY_EXPECTED_FREEZE_DRIFT",
+    "READY_FOR_OWNER_REVIEW": "YES"
+  },
   "safety_and_ownership": {
     "allow_live_ai": 0,
     "default_dynamic_construction_mode": "off",
@@ -141,12 +500,116 @@
     "main_modified": false,
     "session1_worktree_modified": false
   },
-  "schema": "axo-evaluation-run/2",
   "verdict": {
-    "gate_status": "SESSION2_ACCEPTANCE_PASSED_WITH_DEFERRED_SHARED_CONTRACT_WAVE",
+    "gate_status": "SESSION2_PRODUCT_COMPLETION_AND_NEEDLE3_VALIDATION_PASSED_WITH_DEFERRED_SHARED_CONTRACT_WAVE",
     "integration_level": "PRODUCT_RUNTIME_AND_FRONTEND_INTEGRATED_DORMANT_BY_DEFAULT",
     "main_merge_requested": false,
     "remote_push_performed": false
   },
-  "wave_id": "AXO_SESSION2_DYNAMIC_CONSTRUCTION_PLANNER_MODEL2"
+  "artifacts": {
+    "CONSTRUCTION_END_TO_END_ACCEPTANCE.json": {
+      "bytes_lf": 1950,
+      "sha256_lf": "2f98b93f43995d0d715c233991a325b6f29661db6a9395466fe9f21901b56f07"
+    },
+    "CONSTRUCTION_FINAL_VERIFICATION.json": {
+      "bytes_lf": 1635,
+      "sha256_lf": "40bb6bfd101356344470eca5d49d32015d8f1359c7cbf88bc86a4774eaee423e"
+    },
+    "CONSTRUCTION_V2_BASELINE_INTEGRITY.md": {
+      "bytes_lf": 6319,
+      "sha256_lf": "5e838fdfdd093db981583a3c2b8ca9d66627cb762828d03ebd2f4e2db15621c1"
+    },
+    "CONSTRUCTION_V2_INTEGRATION_REPORT.json": {
+      "bytes_lf": 4567,
+      "sha256_lf": "c1fc915308fac12c8af83cfc43940b27dbc1071070cb444c14bfc364238f589e"
+    },
+    "DETERMINISTIC_PLANNER_BASELINE.json": {
+      "bytes_lf": 7535,
+      "sha256_lf": "bc77caa7af4fb2d72c4897ed28e5a91ba433a9ff50a41e2d62c1b69f7df7e0ad"
+    },
+    "DYNAMIC_ANALYZE_INTEGRATION_REPORT.md": {
+      "bytes_lf": 3748,
+      "sha256_lf": "a6632135ff694c311a2d7c115127ff03d1ca86b16930a67377ffdf7087d911ba"
+    },
+    "DYNAMIC_CONSTRUCTION_GRAPH_SPEC.md": {
+      "bytes_lf": 5422,
+      "sha256_lf": "952db6ccfaeba01eb0a61a6cc33e0140952363042f99db550d213cc52618ae05"
+    },
+    "FINAL_MASTER_REPORT.md": {
+      "bytes_lf": 19495,
+      "sha256_lf": "bc373c8f2303b7d9a9415a88885109e956f8d3ce954a4ec3534be9f9907bae51"
+    },
+    "HN11_AND_NEGATIVE_CLASSIFICATION_REPORT.json": {
+      "bytes_lf": 8279,
+      "sha256_lf": "d37c7754b16915107e116fe2578d60440ae6aa47efbbe574674bf8e584ff818a"
+    },
+    "MODEL2_FAIR_COMPARISON.json": {
+      "bytes_lf": 10101,
+      "sha256_lf": "ea3eeb6bc1c0791ed4fb7bdd91d6900896c37832f9e00deefe4dfa01533bc14a"
+    },
+    "MODEL2_INTEGRATION_REPORT.json": {
+      "bytes_lf": 5799,
+      "sha256_lf": "52ef943c9bb3481c5ba56895a6a1678acdabe8d2ac4927dd9510a8be7aac9cab"
+    },
+    "MODEL2_SELECTION_AND_BENCHMARK.md": {
+      "bytes_lf": 3109,
+      "sha256_lf": "314bc5880e266d2210206b6b4ce64ba0bbd20c9011d214a5d43b238bb41a0f8f"
+    },
+    "MODEL2_SELECTION_DECISION.md": {
+      "bytes_lf": 3136,
+      "sha256_lf": "776c17ba5573160a89178b4f503f45eab91aaf93c5d135043d1aa0f7e3dbd86a"
+    },
+    "NEEDLE3_MODEL2_ADAPTER_REPORT.json": {
+      "bytes_lf": 2837,
+      "sha256_lf": "3cfc1a929b8fdb96b6310ae661a778a04181909916bca3688507440d98ccb719"
+    },
+    "NEEDLE3_RUNTIME_AND_ARTIFACT_AUDIT.json": {
+      "bytes_lf": 5275,
+      "sha256_lf": "a1a1bf5c3d99aea147e58106f1e748a8a1047cd0cef17f877e369451f15f1377"
+    },
+    "prospective-construction-bench/cases.json": {
+      "bytes_lf": 109514,
+      "sha256_lf": "2fae280add5f2191f8e7b7a8c8fe2635e0583c427653710748da0ecfb1a7317d"
+    },
+    "prospective-construction-bench/MANIFEST.json": {
+      "bytes_lf": 703,
+      "sha256_lf": "e46cd784e38d319bb6a133394a06e73e100a528db5c10261adb63ea135ebde6d"
+    },
+    "prospective-model2-bench/cases.json": {
+      "bytes_lf": 20592,
+      "sha256_lf": "d233f5cf7dcb6b57e12687153abf05a1d859633943697b2bf4ae0c961cb6b241"
+    },
+    "prospective-model2-bench/MANIFEST.json": {
+      "bytes_lf": 408,
+      "sha256_lf": "d2141ac91ccd4e142862f5cddf28afe574ffc290029473caab6e6ed0b293f798"
+    },
+    "REAL_USER_FLOW_E2E_REPORT.json": {
+      "bytes_lf": 1616,
+      "sha256_lf": "f41fafbed731054c7cb17fb6f2686de9887e0866496ad00e6a4cb3b7d2145a2c"
+    },
+    "REGISTRY_23_OPERATOR_CONTRACT_AUDIT.json": {
+      "bytes_lf": 29904,
+      "sha256_lf": "2f92721884e771f22bd1b34ddabdbe35225b328e330ac9e98972294e9045e5fa"
+    },
+    "SCENE3D_INTERACTION_REGRESSION.json": {
+      "bytes_lf": 261,
+      "sha256_lf": "eed9a3da316da95c6b9ec304ffb5cccfc0db56c2702ea2804f04cd4066a46eaf"
+    },
+    "SCENE3D_STEP_INTEGRATION_REPORT.md": {
+      "bytes_lf": 2637,
+      "sha256_lf": "e654dbf5579378837fc3256a934a22224659f3141c8679392be548c2258c7b97"
+    },
+    "SESSION2_CONTINUATION_BASELINE_AUDIT.md": {
+      "bytes_lf": 5641,
+      "sha256_lf": "54d0afb41134be637b494b5b623d3b6995d8ddfe1ea8853d3cbf5cd14959beab"
+    },
+    "SHARED_CONTRACT_CHANGE_PROPOSAL.md": {
+      "bytes_lf": 5271,
+      "sha256_lf": "639b2f3a52de4bc62f5b31f8b33246afeb4ff2a99ea66b3ab2323511a0fe14c3"
+    },
+    "VERIFIED_CONSTRUCTION_STEPS_REPORT.json": {
+      "bytes_lf": 33502,
+      "sha256_lf": "44d70e12f1c26743717da0236045f3dafe2ecff777323ac87b904f7bfb707b63"
+    }
+  }
 }

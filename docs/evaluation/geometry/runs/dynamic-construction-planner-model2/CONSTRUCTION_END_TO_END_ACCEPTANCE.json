@@ -2,6 +2,8 @@
   "all_passed": true,
   "api_walkthrough_steps_executed": 5,
   "checks": {
+    "api_analyze_text_fail_closed_missing": true,
+    "api_analyze_text_served_multiplan": true,
     "api_plan_multiplan_valid": true,
     "api_plan_no_store_header": true,
     "api_plan_status_200": true,
@@ -14,20 +16,43 @@
     "mode_experimental_failure_safe_fallback": true,
     "mode_experimental_multiplan_served": true,
     "mode_off_served_by_legacy": true,
-    "mode_shadow_matches_answer": true
+    "mode_shadow_matches_answer": true,
+    "needle3_missing_weights_fail_closed": true,
+    "needle3_missing_weights_guard_registered": true,
+    "operator_23_contract_compliant": true
   },
-  "schema_version": "construction-end-to-end-acceptance/1",
+  "operator_contract_compliance": {
+    "compliant": true,
+    "counts_by_authority": {
+      "DEDUCTIVE_THEOREM_CERTIFICATE": 2,
+      "EXACT_KERNEL_PRIMITIVE": 7,
+      "REGISTRY_33_DIRECT": 14
+    },
+    "counts_by_decision": {
+      "DEFER_PROPOSE_REGISTRY_ADDITION": 5,
+      "MAPPED_DIRECT": 14,
+      "WRAP_COMPATIBLE_PRIMITIVE": 3,
+      "WRAP_DEDUCTIVE_THEOREM_CONTRACT": 1
+    },
+    "invalid_contracts": [],
+    "mapped_direct_count": 14,
+    "missing_registry_ids": [],
+    "operator_count": 23,
+    "registry_33_count": 64,
+    "schema_version": "operator-contract-compliance/1"
+  },
+  "schema_version": "construction-end-to-end-acceptance/2",
   "shadow_receipt_sample": {
     "answers_match": true,
     "dynamic_answer": "2a√5/5",
     "dynamic_code": null,
     "dynamic_l0_l4_verified": true,
-    "dynamic_ms": 228.371,
+    "dynamic_ms": 171.317,
     "dynamic_plans_count": 2,
     "dynamic_status": "GOAL_VERIFIED",
     "legacy_answer": "2a√5/5",
     "legacy_code": null,
-    "legacy_ms": 36.946,
+    "legacy_ms": 28.6,
     "legacy_status": "SERVED",
     "source_gate_status": "VERIFIED",
     "user_impact": "NONE"

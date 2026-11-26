@@ -380,6 +380,7 @@ export function AxoWorkspaceV62({
     [alternativePlans],
   );
   const [activePlanIndex, setActivePlanIndex] = useState(0);
+  const pendingPlanStepResetRef = useRef(false);
   useEffect(() => {
     setActivePlanIndex(0);
   }, [propSceneKhung, alternativePlans]);
@@ -869,6 +870,14 @@ export function AxoWorkspaceV62({
       return { ...prevState, current_step: anchored, selected_id: nextSelected };
     });
   };
+
+  useEffect(() => {
+    if (!pendingPlanStepResetRef.current) return;
+    pendingPlanStepResetRef.current = false;
+    const firstAnchor = dsBuoc[0]?.anchor ?? anchorOfGeometryStep(day, 0);
+    setTt((prevState) => ({ ...prevState, current_step: firstAnchor, selected_id: null }));
+    setDangPhat(false);
+  }, [activePlanIndex, dsBuoc, day]);
 
   useEffect(() => {
     if (!dangPhat) return undefined;
@@ -2901,10 +2910,10 @@ export function AxoWorkspaceV62({
                     plans={validPlans}
                     activePlanIndex={activePlanIndex}
                     onSelectPlan={(idx) => {
+                      pendingPlanStepResetRef.current = true;
                       setActivePlanIndex(idx);
                       setDangPhat(false);
                       setExpandedEvidenceStep(null);
-                      setStep(0);
                     }}
                     compact
                   />

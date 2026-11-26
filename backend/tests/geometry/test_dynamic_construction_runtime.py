@@ -468,3 +468,63 @@ def test_model2_security_gates_and_fastapi_endpoints():
         },
     })
     assert forged_resp.status_code == 422
+
+
+def test_analyze_text_dynamic_construction_endpoint(monkeypatch):
+    from app.simulation.construction.model2_advisor import resolve_model2_advisor_mode
+
+    monkeypatch.setenv("ALLOW_LIVE_AI", "0")
+    monkeypatch.setenv("GEMINI_API_KEY", "")
+    assert resolve_dynamic_construction_mode(None) == "off"
+    assert resolve_model2_advisor_mode(None) == "off"
+
+    client = TestClient(app)
+
+    # 1. Valid multi-plan Vietnamese text -> 200 SERVED with Scene3D + alternative_plans
+    ok_resp = client.post("/api/simulation/construction/analyze-text", json={
+        "problem_text": (
+            "Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B, AB = a, BC = 2a, "
+            "SA vuông góc với (ABC), SA = 2a. Tính khoảng cách từ A đến (SBC)."
+        ),
+        "max_plans": 3,
+    })
+    assert ok_resp.status_code == 200
+    assert ok_resp.headers.get("cache-control") == "no-store"
+    ok_body = ok_resp.json()
+    assert ok_body["status"] == "SERVED"
+    assert ok_body["answer"] == "2a√5/5"
+    assert ok_body["multiplan_bundle"]["plans_count"] >= 2
+    assert ok_body["envelope"]["simulation_id"] == "generic.semantic_program"
+    assert len(ok_body["envelope"]["alternative_plans"]) >= 2
+
+    # 2. Missing dimension -> 422 fail-closed REFUSED
+    miss_resp = client.post("/api/simulation/construction/analyze-text", json={
+        "problem_text": (
+            "Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B, AB = a, BC = 2a, "
+            "SA vuông góc với (ABC). Tính khoảng cách từ A đến (SBC)."
+        ),
+    })
+    assert miss_resp.status_code == 422
+    miss_body = miss_resp.json()
+    assert miss_body["status"] == "REFUSED"
+    assert miss_body["failure_code"] == "MISSING_PRECONDITION"
+    assert miss_body["envelope"] is None
+
+    # 3. Contradictory premise -> 422 fail-closed REFUSED
+    contra_resp = client.post("/api/simulation/construction/analyze-text", json={
+        "problem_text": (
+            "Cho hình chóp S.ABC có đáy ABC là tam giác vuông cân tại B, AB = a, BC = 3a, "
+            "SA vuông góc với (ABC), SA = a. Tính thể tích khối chóp S.ABC."
+        ),
+    })
+    assert contra_resp.status_code == 422
+    contra_body = contra_resp.json()
+    assert contra_body["status"] == "REFUSED"
+    assert contra_body["failure_code"] == "CONTRADICTORY_CONSTRAINTS"
+
+    # 4. Unsupported curved solid -> 422 fail-closed REFUSED
+    curved_resp = client.post("/api/simulation/construction/analyze-text", json={
+        "problem_text": "Cho hình nón có bán kính đáy r = a và chiều cao h = 2a. Tính thể tích khối nón.",
+    })
+    assert curved_resp.status_code == 422
+    assert curved_resp.json()["status"] == "REFUSED"
