@@ -304,12 +304,44 @@ def policy_guide_from_env() -> tuple["PolicyGuide | None", str | None]:
         return None, "INVALID_POLICY_BETA"
 
 
+OPTIMIZED_SEARCH_FLAGS = {"resource_guard": "structural", "reuse_operator_results": True, "skip_duplicate_plan_verification": True}
+
+
+def _apply_search_engine_env(plan_kwargs: dict[str, Any]) -> str:
+    """`AXO_CONSTRUCTION_SEARCH_ENGINE=optimized` (opt-in; default `legacy`) turns on the output-identical engine
+    candidates + structural resource guard for this request's budget."""
+    engine = (os.getenv("AXO_CONSTRUCTION_SEARCH_ENGINE") or "legacy").strip().lower()
+    if engine != "optimized":
+        return "legacy"
+    from dataclasses import replace
+
+    from .planner import SearchBudget
+
+    plan_kwargs["budget"] = replace(plan_kwargs.get("budget") or SearchBudget(), **OPTIMIZED_SEARCH_FLAGS)
+    return "optimized"
+
+
 def plan_for_advisor_mode(planner: Any, advisor_mode: str, **plan_kwargs: Any) -> Any:
-    """Single entry used by the construction routes: `trained_policy` ⇒ guided search + M0 fallback."""
+    """Single entry used by the construction routes: `trained_policy` ⇒ guided search + M0 fallback.
+
+    Optional controller env (trained_policy only): `AXO_MODEL2_POLICY_FIRST_PLAN_ONLY=1`,
+    `AXO_MODEL2_POLICY_STALL_EXPANSIONS=<n>`, `AXO_MODEL2_POLICY_RESTART=0` (no full M0 restart)."""
+    engine = _apply_search_engine_env(plan_kwargs)
     if advisor_mode != "trained_policy":
-        return planner.plan(**plan_kwargs)
+        res = planner.plan(**plan_kwargs)
+        if engine != "legacy":
+            res.telemetry["search_engine"] = engine
+        return res
     guide, reason = policy_guide_from_env()
-    res = plan_with_policy_fallback(planner, policy_guide=guide, **plan_kwargs)
+    if guide is not None:
+        guide.first_plan_only = os.getenv("AXO_MODEL2_POLICY_FIRST_PLAN_ONLY", "0") == "1"
+        stall = os.getenv("AXO_MODEL2_POLICY_STALL_EXPANSIONS")
+        guide.stall_expansions = int(stall) if stall and stall.isdigit() else None
+    if os.getenv("AXO_MODEL2_POLICY_RESTART", "1") == "0" and guide is not None:
+        res = planner.plan(policy_guide=guide, **plan_kwargs)
+    else:
+        res = plan_with_policy_fallback(planner, policy_guide=guide, **plan_kwargs)
+    res.telemetry["search_engine"] = engine
     res.telemetry["model2_policy"] = {
         "mode": "trained_policy",
         "loaded": guide is not None,
@@ -337,6 +369,16 @@ class PolicyGuide:
     failures: int = 0
     disabled_reason: str | None = None
     total_ms: float = 0.0
+    # Search-controller options (default = V2 behaviour: guide the whole search).
+    first_plan_only: bool = False  # after the first verified plan, alternatives are searched in M0 order
+    stall_expansions: int | None = None  # no verified plan after N expansions ⇒ continue the SAME search in M0 order
+
+    def switch_reason(self, expanded_states: int, solutions: int) -> str | None:
+        if self.first_plan_only and solutions >= 1:
+            return "SWITCH_TO_M0_AFTER_FIRST_PLAN"
+        if self.stall_expansions is not None and solutions == 0 and expanded_states >= self.stall_expansions:
+            return "SWITCH_TO_M0_ON_STALL"
+        return None
 
     def offsets(self, feats: list[list[float]]) -> list[float] | None:
         if self.disabled_reason is not None or not feats:
@@ -370,6 +412,8 @@ class PolicyGuide:
             "guide_version": POLICY_GUIDE_VERSION,
             "model_id": getattr(self.policy, "model_id", type(self.policy).__name__),
             "beta": self.beta,
+            "first_plan_only": self.first_plan_only,
+            "stall_expansions": self.stall_expansions,
             "calls": self.calls,
             "failures": self.failures,
             "fallback_reason": self.disabled_reason,
@@ -380,13 +424,20 @@ class PolicyGuide:
 BUDGET_EXHAUSTION_STATUSES = frozenset({"NO_PLAN_FOUND_WITHIN_BUDGET", "SEARCH_RESOURCE_LIMIT", "SEARCH_TIMEOUT"})
 
 
-def plan_with_policy_fallback(planner: Any, *, policy_guide: Any | None, **plan_kwargs: Any) -> Any:
+def plan_with_policy_fallback(planner: Any, *, policy_guide: Any | None, share_deadline: bool = False, **plan_kwargs: Any) -> Any:
     """Policy-guided search, then the deterministic M0 search if guidance exhausted the budget.
 
     A wrong priority can only cost budget (states are never added/dropped by the policy), so re-running
     M0 restores baseline completeness. Refusals decided before search (missing/contradictory/unsupported)
     are not re-run. The returned telemetry records `policy_fallback`.
+
+    `share_deadline=True` (candidate F1): both phases share ONE request clock of `budget.max_wall_clock_ms`
+    — the fallback does not get a fresh wall clock. Expansion/operator budgets are per phase.
     """
+    if share_deadline and "deadline" not in plan_kwargs:
+        budget = plan_kwargs.get("budget")
+        wall = budget.max_wall_clock_ms if budget is not None else 2000.0
+        plan_kwargs["deadline"] = time.perf_counter() + wall / 1000.0
     res = planner.plan(policy_guide=policy_guide, **plan_kwargs)
     if policy_guide is None or res.status not in BUDGET_EXHAUSTION_STATUSES:
         return res

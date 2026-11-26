@@ -1,0 +1,178 @@
+{
+ "measurement_class": "INTERNAL_PROSPECTIVE",
+ "external_ai_calls": 0,
+ "allow_live_ai": "0",
+ "scripts": [
+  "backend/scripts/construction_search_benchmark.py",
+  "backend/scripts/construction_policy_pipeline.py"
+ ],
+ "data_root": "%LOCALAPPDATA%/axo-slm/model2-policy (outside git)",
+ "candidates": {
+  "resource_guard": "structural",
+  "reuse_operator_results": true,
+  "skip_duplicate_plan_verification": true
+ },
+ "equivalence_508_train_dev_test_exposed": {
+  "problems": 508,
+  "first_plan_identical": 508,
+  "full_search_identical": 508,
+  "operator_cache_hits_full": 21067,
+  "operator_cache_misses_full": 2474,
+  "duplicate_plan_verifications_skipped_full": 1656,
+  "structural_max_frontier_seen": 342,
+  "structural_max_objects_seen": 59,
+  "structural_max_coordinate_bits_seen": 11,
+  "legacy_max_peak_traced_kib": 4918.16
+ },
+ "equivalence_test2": {
+  "problems": 120,
+  "first_plan_identical": 120,
+  "full_search_identical": 120,
+  "operator_cache_hits_full": 6715,
+  "operator_cache_misses_full": 680,
+  "duplicate_plan_verifications_skipped_full": 282,
+  "structural_max_frontier_seen": 361,
+  "structural_max_objects_seen": 72,
+  "structural_max_coordinate_bits_seen": 16,
+  "legacy_max_peak_traced_kib": 7936.98
+ },
+ "non_identical_problems": [],
+ "exposed_oracle_suites": {
+  "M0_legacy": {
+   "exposed_v1_benchmark_mode_v1": {
+    "passed": 40,
+    "total": 40,
+    "failed": [],
+    "p50_ms": 24.428,
+    "p95_ms": 180.657
+   },
+   "exposed_v1_benchmark_mode_v2": {
+    "passed": 37,
+    "total": 40,
+    "failed": [
+     "D02_degenerate_coincident_points",
+     "D03_degenerate_collinear_plane",
+     "D04_degenerate_parallel_no_intersection"
+    ],
+    "p50_ms": 50.461,
+    "p95_ms": 362.878
+   },
+   "exposed_v2_holdout": {
+    "passed": 60,
+    "total": 60,
+    "failed": [],
+    "p50_ms": 36.843,
+    "p95_ms": 843.58
+   },
+   "prospective_s2_benchmark": {
+    "passed": 48,
+    "total": 48,
+    "failed": [],
+    "p50_ms": 49.396,
+    "p95_ms": 2023.626
+   }
+  },
+  "M0_optimized": {
+   "exposed_v1_benchmark_mode_v1": {
+    "passed": 40,
+    "total": 40,
+    "failed": [],
+    "p50_ms": 15.455,
+    "p95_ms": 50.732
+   },
+   "exposed_v1_benchmark_mode_v2": {
+    "passed": 37,
+    "total": 40,
+    "failed": [
+     "D02_degenerate_coincident_points",
+     "D03_degenerate_collinear_plane",
+     "D04_degenerate_parallel_no_intersection"
+    ],
+    "p50_ms": 21.115,
+    "p95_ms": 57.079
+   },
+   "exposed_v2_holdout": {
+    "passed": 60,
+    "total": 60,
+    "failed": [],
+    "p50_ms": 16.999,
+    "p95_ms": 102.446
+   },
+   "prospective_s2_benchmark": {
+    "passed": 48,
+    "total": 48,
+    "failed": [],
+    "p50_ms": 23.019,
+    "p95_ms": 272.589
+   }
+  },
+  "V2_Cstar_optimized": {
+   "exposed_v1_benchmark_mode_v1": {
+    "passed": 40,
+    "total": 40,
+    "failed": [],
+    "p50_ms": 18.48,
+    "p95_ms": 43.844
+   },
+   "exposed_v1_benchmark_mode_v2": {
+    "passed": 37,
+    "total": 40,
+    "failed": [
+     "D02_degenerate_coincident_points",
+     "D03_degenerate_collinear_plane",
+     "D04_degenerate_parallel_no_intersection"
+    ],
+    "p50_ms": 22.334,
+    "p95_ms": 50.079
+   },
+   "exposed_v2_holdout": {
+    "passed": 60,
+    "total": 60,
+    "failed": [],
+    "p50_ms": 21.121,
+    "p95_ms": 123.064
+   },
+   "prospective_s2_benchmark": {
+    "passed": 48,
+    "total": 48,
+    "failed": [],
+    "p50_ms": 21.86,
+    "p95_ms": 257.431
+   }
+  },
+  "V3_Cstar_optimized": {
+   "exposed_v1_benchmark_mode_v1": {
+    "passed": 40,
+    "total": 40,
+    "failed": [],
+    "p50_ms": 17.402,
+    "p95_ms": 44.374
+   },
+   "exposed_v1_benchmark_mode_v2": {
+    "passed": 37,
+    "total": 40,
+    "failed": [
+     "D02_degenerate_coincident_points",
+     "D03_degenerate_collinear_plane",
+     "D04_degenerate_parallel_no_intersection"
+    ],
+    "p50_ms": 21.92,
+    "p95_ms": 58.526
+   },
+   "exposed_v2_holdout": {
+    "passed": 60,
+    "total": 60,
+    "failed": [],
+    "p50_ms": 21.734,
+    "p95_ms": 112.646
+   },
+   "prospective_s2_benchmark": {
+    "passed": 48,
+    "total": 48,
+    "failed": [],
+    "p50_ms": 21.057,
+    "p95_ms": 252.41
+   }
+  }
+ }
+}

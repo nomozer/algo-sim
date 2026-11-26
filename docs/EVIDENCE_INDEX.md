@@ -1,3 +1,18 @@
+## WAVE_ID = AXO_SESSION2_SEARCH_ENGINE_OPTIMIZATION_MODEL2_V3
+
+- `RUN_ID` = search-engine-optimization-model2-v3
+- `REPORT` = docs/evaluation/geometry/runs/search-engine-optimization-model2-v3/FINAL_MASTER_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/search-engine-optimization-model2-v3
+- `START_BASE` = 570992990
+- `CODE_COMMIT` = feat/dynamic-construction-planner-model2 (planner.py opt-in SearchBudget engine flags + structural guard + deadline + controller re-key; policy.py controller, shared deadline, AXO_CONSTRUCTION_SEARCH_ENGINE env; backend/scripts/construction_search_benchmark.py; pipeline dev2/test2 families + sample; 0 shared-contract, CACHE_VERSION, EVALUATION_CANDIDATE.json or cache_identity.lock.json edits)
+- `CLASSIFICATION` = SEARCH_ENGINE_OPTIMIZATION + RESOURCE_GUARD_CANDIDATE + ERROR_DRIVEN_RETRAINING_V3 + INTERNAL_PROSPECTIVE_PAIRED_BENCHMARK + SCENE3D_CHROMIUM_E2E (defaults unchanged)
+- `PRODUCT_CHANGE` = YES (backend/app/simulation/construction/ only; dormant unless opt-in env/budget flags)
+- `MODEL_REQUEST_COUNT` = 0
+- `CORRECTS` = NONE (adds to trainable-construction-policy; the 120-problem test of that run is reclassified as exposed regression)
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = MODEL2_V3_PREREGISTRATION.md; RESOURCE_GUARD_AND_SEARCH_STATE_AUDIT.md; PLANNER_PERFORMANCE_ROOT_CAUSE_REPORT.json; SEARCH_ENGINE_OPTIMIZATION_REPORT.json; SEARCH_CONTROLLER_FALLBACK_AND_MULTIPLAN_REPORT.json; MODEL2_V3_FAILURE_ATTRIBUTION.json; MODEL2_V3_CORRECTIVE_DATASET_MANIFEST.json; MODEL2_VERSION_REGISTRY.json; OPTIMIZED_PLANNER_PAIRED_BENCHMARK.json; MODEL2_END_TO_END_PERFORMANCE_REPORT.json; RESOURCE_AND_CONCURRENCY_REGRESSION.json; SCENE3D_REAL_USER_FLOW_REPORT.json; MODEL2_FINAL_ADOPTION_DECISION.md; SHARED_CONTRACT_CHANGE_PROPOSAL.md; run.json
+- `LIMITATIONS` = INTERNAL_PROSPECTIVE; test2 exposed for latency after a post-open feature-cost fix (both timings reported); structural guard is a structural bound not a hard byte limit; RESOURCE_GUARD_ADOPTION pending owner; V3 vs control gap concentrated in one family; 1 undiagnosed E2E early exit per mode; MAIN_ANALYZE_INTEGRATION blocked; FULL_PRODUCT_GATE blocked by expected freeze drift
+
 ## WAVE_ID = AXO_SESSION2_TRAINABLE_CONSTRUCTION_POLICY_MODEL2
 
 - `RUN_ID` = trainable-construction-policy

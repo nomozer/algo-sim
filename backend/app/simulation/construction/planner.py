@@ -7,6 +7,7 @@ import itertools
 import time
 import tracemalloc
 from dataclasses import dataclass, replace
+from fractions import Fraction
 from typing import Any
 
 from app.simulation.geometry import exact as E
@@ -59,9 +60,19 @@ class SearchBudget:
     max_wall_clock_ms: float = 2000.0
     max_memory_mb: float = 128.0
     max_plans: int = 3
+    # --- opt-in search-engine candidates (defaults = legacy behaviour; see trainable-construction-policy-v3 run) ---
+    # "tracemalloc" (legacy, process-global Python allocation tracing) | "structural" (per-search counters, no global state)
+    resource_guard: str = "tracemalloc"
+    max_frontier_states: int = 600
+    max_state_objects: int = 256
+    max_coordinate_bits: int = 4096
+    # Reuse exact operator results inside ONE search (key = operator id + exact inputs + params; pure functions).
+    reuse_operator_results: bool = False
+    # Do not re-verify a goal state whose plan footprint duplicates an already verified, collected plan (never served).
+    skip_duplicate_plan_verification: bool = False
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        out = {
             "max_depth": self.max_depth,
             "max_expanded_states": self.max_expanded_states,
             "max_graph_nodes": self.max_graph_nodes,
@@ -70,6 +81,27 @@ class SearchBudget:
             "max_memory_mb": self.max_memory_mb,
             "max_plans": self.max_plans,
         }
+        legacy = SearchBudget()
+        for k in ("resource_guard", "max_frontier_states", "max_state_objects", "max_coordinate_bits", "reuse_operator_results", "skip_duplicate_plan_verification"):
+            if getattr(self, k) != getattr(legacy, k):
+                out[k] = getattr(self, k)
+        return out
+
+
+def _max_fraction_bits(value: Any, depth: int = 0) -> int:
+    """Largest numerator/denominator bit length inside an exact value (structural numeric-payload bound)."""
+    if isinstance(value, Fraction):
+        return max(value.numerator.bit_length(), value.denominator.bit_length())
+    if depth > 6:
+        return 0
+    if isinstance(value, (list, tuple)):
+        return max((_max_fraction_bits(v, depth + 1) for v in value), default=0)
+    if isinstance(value, dict):
+        return max((_max_fraction_bits(v, depth + 1) for v in value.values()), default=0)
+    fields = getattr(value, "__dataclass_fields__", None)
+    if fields:
+        return max((_max_fraction_bits(getattr(value, f, None), depth + 1) for f in fields), default=0)
+    return 0
 
 
 @dataclass(frozen=True)
@@ -195,12 +227,39 @@ def _apply_candidate_step(
     learner_hint: str,
     step_seq: int,
     extra_dep_nids: tuple[str, ...] = (),
+    op_cache: dict[Any, Any] | None = None,
 ) -> PlannerSearchState:
-    """Execute one atomic operator, verify L0-L2, update state, aliases, & proof graph DAG."""
+    """Execute one atomic operator, verify L0-L2, update state, aliases, & proof graph DAG.
+
+    `op_cache` (one dict per search) memoises `execute_operator`, a pure function of
+    (operator id, exact inputs, params, chart metric); the metric is fixed for one search.
+    Unhashable inputs are simply executed."""
     spec = OPERATOR_SPECS[operator_id]
     resolved_input_map = {k: state.resolve_alias(oid) for k, oid in input_id_map.items()}
     inputs_exact = {k: state.objects[oid].exact_value for k, oid in resolved_input_map.items()}
-    res = execute_operator(operator_id, inputs_exact, params, frame.chart_metric)
+    key = None
+    if op_cache is not None:
+        try:
+            key = (operator_id, tuple(sorted(inputs_exact.items())), repr(sorted((params or {}).items())))
+            hash(key)
+        except TypeError:
+            key = None
+    if key is not None and key in op_cache:
+        op_cache["__hits__"] = op_cache.get("__hits__", 0) + 1
+        cached = op_cache[key]
+        if isinstance(cached, VerificationError):
+            raise cached
+        res = cached
+    else:
+        try:
+            res = execute_operator(operator_id, inputs_exact, params, frame.chart_metric)
+        except VerificationError as exc:
+            if key is not None:
+                op_cache[key] = exc
+            raise
+        if key is not None:
+            op_cache[key] = res
+            op_cache["__misses__"] = op_cache.get("__misses__", 0) + 1
 
     new_objects = dict(state.objects)
     new_key_to_ids: dict[str, list[str]] = {k: list(v) for k, v in state.key_to_ids.items()}
@@ -1076,6 +1135,15 @@ def _generate_candidates(
     return candidates
 
 
+def _plan_footprint(pg: ConstructionProofGraph) -> str:
+    """Substantive plan identity used to deduplicate collected plans: operator multiset + derived geometry keys."""
+    ops_used = tuple(sorted(n.producing_operation_id or "" for n in pg.nodes if n.node_type in ("CONSTRUCTION", "DERIVED_RELATION")))
+    geom_footprint = tuple(
+        sorted(o.canonical_geom_key for o in pg.objects.values() if o.origin in ("AUXILIARY_CONSTRUCTION", "DERIVED_OBJECT") and o.object_kind != "quantity")
+    )
+    return f"{ops_used}::{geom_footprint}"
+
+
 def _compute_heuristic(state: PlannerSearchState, goal_specs: tuple[GoalSpec, ...]) -> float:
     """Structural admissible-style goal distance estimate (ZERO numerical oracles)."""
     h = float(len(state.pending))
@@ -1171,16 +1239,25 @@ class DynamicConstructionPlanner:
         advisory_context: dict[str, Any] | None = None,
         policy_guide: Any | None = None,
         experience: Any | None = None,
+        deadline: float | None = None,
     ) -> DynamicPlannerResult:
         """Search and verify one or more construction plans. Takes NO oracle argument.
 
         `policy_guide` (Model 2, `policy.PolicyGuide`) only offsets child priorities; it cannot add,
         drop or mutate states. `experience` (`policy.ExperienceLog`) records decisions for offline training.
+        `deadline` (absolute `time.perf_counter()` seconds) is a request-level clock shared by the caller
+        (e.g. guided search + deterministic fallback); the per-search wall clock still applies.
         """
         cfg = budget or SearchBudget()
         goals: tuple[GoalSpec, ...] = goal_specs if goal_specs is not None else ((goal_spec,) if goal_spec is not None else ())
         t_start = time.perf_counter()
-        tracemalloc.start()
+        structural_guard = cfg.resource_guard == "structural"
+        if not structural_guard:
+            tracemalloc.start()
+        guard_stats: dict[str, Any] = {"max_frontier_seen": 0, "max_objects_seen": 0, "max_coordinate_bits_seen": 0, "violation": None}
+        op_cache: dict[Any, Any] | None = {} if cfg.reuse_operator_results else None
+        dup_verify_skipped = 0
+        guidance_rekeyed = False
         expanded_states = 0
         generated_states = 0
         pruned_states = 0
@@ -1189,7 +1266,9 @@ class DynamicConstructionPlanner:
         visited_sigs: dict[str, int] = {}
         advisory_telemetry: dict[str, Any] = {"advisor_used": False, "fallback_used": False}
 
-        def _stop_mem() -> float:
+        def _stop_mem() -> float | None:
+            if structural_guard:
+                return None
             try:
                 _, peak = tracemalloc.get_traced_memory()
                 tracemalloc.stop()
@@ -1215,6 +1294,9 @@ class DynamicConstructionPlanner:
                 "rejection_reasons": rejection_reasons[:20],
                 "advisory_telemetry": dict(advisory_telemetry),
                 **({"policy_guidance": policy_guide.telemetry()} if policy_guide is not None else {}),
+                **({"resource_guard": "structural", "structural_counters": dict(guard_stats)} if structural_guard else {}),
+                **({"operator_cache": {"hits": op_cache.get("__hits__", 0), "misses": op_cache.get("__misses__", 0)}} if op_cache is not None else {}),
+                **({"duplicate_plan_verifications_skipped": dup_verify_skipped} if cfg.skip_duplicate_plan_verification else {}),
             }
 
         if frame.error_code is not None:
@@ -1273,8 +1355,9 @@ class DynamicConstructionPlanner:
         last_reject_detail: str | None = None
 
         while frontier:
-            elapsed_ms = (time.perf_counter() - t_start) * 1000.0
-            if elapsed_ms >= cfg.max_wall_clock_ms:
+            now = time.perf_counter()
+            elapsed_ms = (now - t_start) * 1000.0
+            if elapsed_ms >= cfg.max_wall_clock_ms or (deadline is not None and now >= deadline):
                 if collected_solutions:
                     break
                 return DynamicPlannerResult(
@@ -1286,8 +1369,15 @@ class DynamicConstructionPlanner:
                     failure_detail=f"Exceeded wall-clock limit {cfg.max_wall_clock_ms} ms after {expanded_states} expanded states.",
                     telemetry=_base_telemetry(timeout_hit=True),
                 )
-            _, cur_peak = tracemalloc.get_traced_memory()
-            if cur_peak / (1024.0 * 1024.0) > cfg.max_memory_mb:
+            if structural_guard:
+                guard_stats["max_frontier_seen"] = max(guard_stats["max_frontier_seen"], len(frontier))
+                if guard_stats["violation"] is None and len(frontier) > cfg.max_frontier_states:
+                    guard_stats["violation"] = f"frontier {len(frontier)} > {cfg.max_frontier_states}"
+                over = guard_stats["violation"] is not None
+            else:
+                _, cur_peak = tracemalloc.get_traced_memory()
+                over = cur_peak / (1024.0 * 1024.0) > cfg.max_memory_mb
+            if over:
                 if collected_solutions:
                     break
                 return DynamicPlannerResult(
@@ -1296,7 +1386,7 @@ class DynamicConstructionPlanner:
                     case_id=frame.case_id,
                     plans=(),
                     failure_code="SEARCH_RESOURCE_LIMIT",
-                    failure_detail=f"Exceeded memory limit {cfg.max_memory_mb} MiB.",
+                    failure_detail=(f"Exceeded structural resource bound: {guard_stats['violation']}." if structural_guard else f"Exceeded memory limit {cfg.max_memory_mb} MiB."),
                     telemetry=_base_telemetry(),
                 )
             if expanded_states >= cfg.max_expanded_states or candidate_ops_evaluated >= cfg.max_candidate_operators:
@@ -1311,6 +1401,17 @@ class DynamicConstructionPlanner:
                     failure_detail=f"Exceeded expansion/operator budget (expanded={expanded_states}, ops={candidate_ops_evaluated}).",
                     telemetry=_base_telemetry(),
                 )
+
+            if policy_guide is not None and not guidance_rekeyed:
+                switch = getattr(policy_guide, "switch_reason", None)
+                why = switch(expanded_states, len(collected_solutions)) if switch is not None else None
+                if why is not None and policy_guide.disabled_reason is None:
+                    policy_guide.disabled_reason = why
+                if policy_guide.disabled_reason is not None:
+                    # Guidance is off from here on: re-key the frontier to plain M0 priorities.
+                    frontier = [(st.cost + _compute_heuristic(st, goals), d, s, sg, st) for _, d, s, sg, st in frontier]
+                    heapq.heapify(frontier)
+                    guidance_rekeyed = True
 
             _, _, _, sig, cur = heapq.heappop(frontier)
             expanded_states += 1
@@ -1346,6 +1447,9 @@ class DynamicConstructionPlanner:
                     goal_evals=eval_tuple,
                     plan_index=p_idx,
                 )
+                if cfg.skip_duplicate_plan_verification and experience is None and _plan_footprint(pg) in seen_solution_sigs:
+                    dup_verify_skipped += 1  # same footprint as a verified, collected plan: never served, never re-verified
+                    continue
                 report = verify_full_proof_and_scene(pg, frame.chart_metric, strict_node_replay=(self.mode == "v2"))
                 if experience is not None:
                     from .graph import graph_sha256
@@ -1361,21 +1465,7 @@ class DynamicConstructionPlanner:
                     )
                 if report.passed:
                     pres = project_to_presentation_graph(pg)
-                    ops_used = tuple(
-                        sorted(
-                            n.producing_operation_id or ""
-                            for n in pg.nodes
-                            if n.node_type in ("CONSTRUCTION", "DERIVED_RELATION")
-                        )
-                    )
-                    geom_footprint = tuple(
-                        sorted(
-                            o.canonical_geom_key
-                            for o in pg.objects.values()
-                            if o.origin in ("AUXILIARY_CONSTRUCTION", "DERIVED_OBJECT") and o.object_kind != "quantity"
-                        )
-                    )
-                    substantive_sig = f"{ops_used}::{geom_footprint}"
+                    substantive_sig = _plan_footprint(pg)
                     if substantive_sig not in seen_solution_sigs:
                         seen_solution_sigs.add(substantive_sig)
                         score_tuple = (
@@ -1413,7 +1503,8 @@ class DynamicConstructionPlanner:
 
             feats: list[list[float]] = []
             offsets: list[float] | None = None
-            if (policy_guide is not None or experience is not None) and cands:
+            guiding = policy_guide is not None and policy_guide.disabled_reason is None
+            if (guiding or experience is not None) and cands:  # no feature work once guidance is off
                 from .policy import candidate_features
 
                 h_cur = _compute_heuristic(cur, goals)
@@ -1444,6 +1535,7 @@ class DynamicConstructionPlanner:
                         learner_hint=cand.get("hint", cand["operator_id"]),
                         step_seq=cand_idx,
                         extra_dep_nids=tuple(cand.get("extra_dep_nids") or ()),
+                        op_cache=op_cache,
                     )
                 except VerificationError as exc:
                     pruned_states += 1
@@ -1455,6 +1547,15 @@ class DynamicConstructionPlanner:
                     continue
 
                 generated_states += 1
+                if structural_guard:
+                    new_vals = [o.exact_value for oid, o in nxt.objects.items() if oid not in cur.objects]
+                    bits = max((_max_fraction_bits(v) for v in new_vals), default=0)
+                    guard_stats["max_coordinate_bits_seen"] = max(guard_stats["max_coordinate_bits_seen"], bits)
+                    guard_stats["max_objects_seen"] = max(guard_stats["max_objects_seen"], len(nxt.objects))
+                    if guard_stats["violation"] is None and bits > cfg.max_coordinate_bits:
+                        guard_stats["violation"] = f"exact coordinate {bits} bits > {cfg.max_coordinate_bits}"
+                    if guard_stats["violation"] is None and len(nxt.objects) > cfg.max_state_objects:
+                        guard_stats["violation"] = f"state objects {len(nxt.objects)} > {cfg.max_state_objects}"
                 nxt_sig = nxt.canonical_state_signature()
                 if nxt_sig in visited_sigs and visited_sigs[nxt_sig] <= nxt.depth:
                     pruned_states += 1
