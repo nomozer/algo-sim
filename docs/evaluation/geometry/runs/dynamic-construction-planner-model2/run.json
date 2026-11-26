@@ -30,7 +30,7 @@
       "returncode": 0,
       "verdict": "PASS"
     },
-    "freeze_verify_expected_drift": "141 files (1c74dfdc90c8a8a5...) vs 127 frozen /20 files (7bd85b6e2c8719e4...); EVALUATION_CANDIDATE.json intentionally untouched pending post-integration evaluation wave"
+    "freeze_verify_expected_drift": "141 files (3704c5adf323327b...) vs 127 frozen /20 files (7bd85b6e2c8719e4...); EVALUATION_CANDIDATE.json intentionally untouched pending post-integration evaluation wave"
   },
   "results": {
     "deterministic_gate": {
@@ -508,8 +508,8 @@
   },
   "artifacts": {
     "CONSTRUCTION_END_TO_END_ACCEPTANCE.json": {
-      "bytes_lf": 1950,
-      "sha256_lf": "2f98b93f43995d0d715c233991a325b6f29661db6a9395466fe9f21901b56f07"
+      "bytes_lf": 1952,
+      "sha256_lf": "ff19c902d4d0b3132df45630d153c628571fbfc12032e5000da2ba3ecff3be6f"
     },
     "CONSTRUCTION_FINAL_VERIFICATION.json": {
       "bytes_lf": 1635,
@@ -520,8 +520,8 @@
       "sha256_lf": "5e838fdfdd093db981583a3c2b8ca9d66627cb762828d03ebd2f4e2db15621c1"
     },
     "CONSTRUCTION_V2_INTEGRATION_REPORT.json": {
-      "bytes_lf": 4567,
-      "sha256_lf": "c1fc915308fac12c8af83cfc43940b27dbc1071070cb444c14bfc364238f589e"
+      "bytes_lf": 4572,
+      "sha256_lf": "e30aa88f154a36ad6fc1cb60d8e987bd80cab1471db59ce0d9bbc72c0c12cfaa"
     },
     "DETERMINISTIC_PLANNER_BASELINE.json": {
       "bytes_lf": 7535,
@@ -536,8 +536,8 @@
       "sha256_lf": "952db6ccfaeba01eb0a61a6cc33e0140952363042f99db550d213cc52618ae05"
     },
     "FINAL_MASTER_REPORT.md": {
-      "bytes_lf": 19495,
-      "sha256_lf": "bc373c8f2303b7d9a9415a88885109e956f8d3ce954a4ec3534be9f9907bae51"
+      "bytes_lf": 20189,
+      "sha256_lf": "f180cb5b8cb3599ec7088b0bf8ee287c474e3f573cd2b93ee387c2195b8f768b"
     },
     "HN11_AND_NEGATIVE_CLASSIFICATION_REPORT.json": {
       "bytes_lf": 8279,

@@ -21,7 +21,7 @@ from . import INTEGRATION_ADAPTER_VERSION
 from .bridge import bridge_verified_facts_to_construction_input
 from .model2_advisor import create_model2_advisor
 from .planner import DynamicConstructionPlanner, SearchBudget
-from .scene3d_adapter import compile_multiplan_scene3d_bundle, compile_proof_graph_to_scene3d
+from .presentation_adapter import compile_multiplan_scene3d_bundle, compile_proof_graph_to_scene3d
 from .verifier import verify_full_proof_and_scene
 
 DynamicMode = Literal["off", "shadow", "experimental"]

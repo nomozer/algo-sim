@@ -51,7 +51,7 @@ from app.simulation.construction.model2_advisor import (
 )
 from app.simulation.construction.operators import OPERATOR_SPECS, GoalSpec
 from app.simulation.construction.planner import DynamicConstructionPlanner, SearchBudget
-from app.simulation.construction.scene3d_adapter import (
+from app.simulation.construction.presentation_adapter import (
     compile_multiplan_scene3d_bundle,
     compile_proof_graph_to_scene3d,
     validate_multiplan_switching,

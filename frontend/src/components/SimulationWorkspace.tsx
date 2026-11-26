@@ -2912,6 +2912,7 @@ export function AxoWorkspaceV62({
                     onSelectPlan={(idx) => {
                       pendingPlanStepResetRef.current = true;
                       setActivePlanIndex(idx);
+                      setTt((prevState) => ({ ...prevState, current_step: 0, selected_id: null }));
                       setDangPhat(false);
                       setExpandedEvidenceStep(null);
                     }}

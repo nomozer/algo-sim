@@ -21,7 +21,7 @@ from .model2_advisor import (
     validate_model2_action,
 )
 from .planner import DynamicConstructionPlanner, SearchBudget
-from .scene3d_adapter import compile_multiplan_scene3d_bundle, compile_proof_graph_to_scene3d
+from .presentation_adapter import compile_multiplan_scene3d_bundle, compile_proof_graph_to_scene3d
 from .verifier import verify_full_proof_and_scene
 
 router = APIRouter(prefix="/construction", tags=["simulation-construction"])

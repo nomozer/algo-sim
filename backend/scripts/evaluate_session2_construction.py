@@ -40,7 +40,7 @@ from app.simulation.construction import DYNAMIC_PLANNER_V2_VERSION, EXACT_VERIFI
 from app.simulation.construction.graph import canonical_json_dumps, graph_sha256  # noqa: E402
 from app.simulation.construction.operators import GoalSpec  # noqa: E402
 from app.simulation.construction.planner import DynamicConstructionPlanner, SearchBudget  # noqa: E402
-from app.simulation.construction.scene3d_adapter import (  # noqa: E402
+from app.simulation.construction.presentation_adapter import (  # noqa: E402
     compile_proof_graph_to_scene3d,
     validate_multiplan_switching,
     validate_presentation_step_graph,

@@ -35,7 +35,7 @@ from app.simulation.construction.integration import (  # noqa: E402
 )
 from app.simulation.construction.model2_advisor import Needle3Model2Advisor, resolve_model2_advisor_mode  # noqa: E402
 from app.simulation.construction.operators import verify_operator_contract_compliance  # noqa: E402
-from app.simulation.construction.scene3d_adapter import compile_multiplan_scene3d_bundle  # noqa: E402
+from app.simulation.construction.presentation_adapter import compile_multiplan_scene3d_bundle  # noqa: E402
 
 RUN_DIR = REPO_ROOT / "docs" / "evaluation" / "geometry" / "runs" / "dynamic-construction-planner-model2"
 
