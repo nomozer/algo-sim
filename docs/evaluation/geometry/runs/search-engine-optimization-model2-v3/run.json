@@ -1,0 +1,128 @@
+{
+ "schema": "axo-run/1",
+ "wave_id": "AXO_SESSION2_SEARCH_ENGINE_OPTIMIZATION_MODEL2_V3",
+ "run_id": "search-engine-optimization-model2-v3",
+ "date": "2026-11-27",
+ "branch": "feat/dynamic-construction-planner-model2",
+ "base_commit": "570992990",
+ "code_commit": "868e02607",
+ "main_commit_untouched": "08b40cc3c",
+ "external_ai_calls": 0,
+ "measurement_class": "INTERNAL_PROSPECTIVE",
+ "frozen_splits_sha256": {
+  "dev2": "70343aac71313ab9e26b6f0dcfc827b61d2ebe122b23acd59a335c05c67dd7e6",
+  "test2": "c3e9a9a92c558960948510b9bbe0635f039247db78762cf407e8a865b8f5e85a"
+ },
+ "regression": {
+  "tests_geometry_full": "13316 passed, 12 failed, 6 skipped, 12 xfailed (pre-commit tree)",
+  "failed_expected_freeze_guards": "11 (measured_system / EVALUATION_CANDIDATE drift; causes inspected)",
+  "test_cat16_working_tree_clean": "PASS after commit 868e02607",
+  "new_search_engine_tests": "26/26",
+  "policy_tests": "19/19",
+  "vitest": "190 files / 2306 tests PASS",
+  "frontend_build": "PASS",
+  "chromium_e2e": {
+   "default_off": "8/8 (2 captured runs)",
+   "optimized_v3_cstar": "8/8 (2 captured runs)",
+   "undiagnosed_early_exits": 2
+  },
+  "docs_gates": "45 passed",
+  "freeze_verify_historical": "PASS (127)",
+  "freeze_verify": "EXPECTED_DRIFT"
+ },
+ "flags_unchanged": {
+  "AXO_DYNAMIC_CONSTRUCTION_MODE": "off",
+  "AXO_MODEL2_ADVISOR_MODE": "off",
+  "HYBRID_ROUTE_MODE": "live",
+  "CACHE_VERSION": 158,
+  "SearchBudget.resource_guard": "tracemalloc",
+  "AXO_CONSTRUCTION_SEARCH_ENGINE": "legacy (unset)"
+ },
+ "cache_version_decision": "NOT_BUMPED — /api/analyze, prompts, extraction and route policy unchanged; new behaviour is opt-in on the no-store construction routes",
+ "verdict": {
+  "SEARCH_ENGINE": "OPTIMIZED_M0_PREFERRED",
+  "RESOURCE_GUARD_ADOPTION": "PENDING_OWNER_APPROVAL",
+  "MODEL2_ADOPTION_DECISION": "MODEL2_NO_INCREMENTAL_PRODUCT_GAIN; V3_EXPERIMENTAL_CANDIDATE",
+  "FULL_PRODUCT_GATE": "BLOCKED_BY_EXPECTED_FREEZE_DRIFT",
+  "MAIN_ANALYZE_INTEGRATION": "BLOCKED_SHARED_CONTRACT_APPROVAL",
+  "READY_FOR_OWNER_REVIEW": "YES"
+ },
+ "artifacts": {
+  "e2e-default-off/REAL_USER_FLOW_E2E_REPORT.json": {
+   "bytes_lf": 1751,
+   "sha256_lf": "226fb3cd2a14c8530d762d655f365d4473a6ff1b32b875fe4beb7ed75a4c84fa"
+  },
+  "e2e-default-off/SCENE3D_INTERACTION_REGRESSION.json": {
+   "bytes_lf": 261,
+   "sha256_lf": "eed9a3da316da95c6b9ec304ffb5cccfc0db56c2702ea2804f04cd4066a46eaf"
+  },
+  "e2e-optimized-v3-cstar/REAL_USER_FLOW_E2E_REPORT.json": {
+   "bytes_lf": 2273,
+   "sha256_lf": "313a3a64d348f6cbe177c58813948f5c97d5beff6be573642bc94b9a7a567afd"
+  },
+  "e2e-optimized-v3-cstar/SCENE3D_INTERACTION_REGRESSION.json": {
+   "bytes_lf": 261,
+   "sha256_lf": "eed9a3da316da95c6b9ec304ffb5cccfc0db56c2702ea2804f04cd4066a46eaf"
+  },
+  "FINAL_MASTER_REPORT.md": {
+   "bytes_lf": 9820,
+   "sha256_lf": "116dd3f8bed37fccc9ec8b1662d04401f8396086cb59addce16f758980901270"
+  },
+  "MODEL2_END_TO_END_PERFORMANCE_REPORT.json": {
+   "bytes_lf": 16317,
+   "sha256_lf": "85067f4935704938bdf63bd3533c57fe34e8a3776334f54df45f8b29355c6717"
+  },
+  "MODEL2_FINAL_ADOPTION_DECISION.md": {
+   "bytes_lf": 3996,
+   "sha256_lf": "5538981f0786244bbb6eceda231950782f361688de444c7cbdbf6070b84cfb8b"
+  },
+  "MODEL2_V3_CORRECTIVE_DATASET_MANIFEST.json": {
+   "bytes_lf": 1448,
+   "sha256_lf": "0e0d81e35ac63e3b7f20eeb3875eea247b68c9634dc87240452c928665b30939"
+  },
+  "MODEL2_V3_FAILURE_ATTRIBUTION.json": {
+   "bytes_lf": 20314,
+   "sha256_lf": "c67ff6f2625ff6d05664405b2e3f44d0ad4d416e4f97da544ce8f9a15eadb830"
+  },
+  "MODEL2_V3_PREREGISTRATION.md": {
+   "bytes_lf": 4706,
+   "sha256_lf": "b3d66836f03c28144989fb0e5c54e5af1672d973e7b0af0273ed0284f9cb994d"
+  },
+  "MODEL2_VERSION_REGISTRY.json": {
+   "bytes_lf": 17547,
+   "sha256_lf": "e21b41a4d23793c8d24b77dd019cf1f1638386c377bf4dec2b615f64958b8643"
+  },
+  "OPTIMIZED_PLANNER_PAIRED_BENCHMARK.json": {
+   "bytes_lf": 15741,
+   "sha256_lf": "a44359bb09cb36bfec2b6dc73499f4df5153618112d7c48b0be2acdc7f7fb3cc"
+  },
+  "PLANNER_PERFORMANCE_ROOT_CAUSE_REPORT.json": {
+   "bytes_lf": 1767,
+   "sha256_lf": "aef5dfeea1fdce4753f9489e871be675911edc552a428c9a99140752d6644dd6"
+  },
+  "RESOURCE_AND_CONCURRENCY_REGRESSION.json": {
+   "bytes_lf": 1892,
+   "sha256_lf": "d41c2cb9186cc1469f9363d95907ae70cf6e996189211c73a345450eeec8e800"
+  },
+  "RESOURCE_GUARD_AND_SEARCH_STATE_AUDIT.md": {
+   "bytes_lf": 6084,
+   "sha256_lf": "3cee0657cb27c689066b83909aa5d5be527d786b15298258a5226b4879ea58da"
+  },
+  "SCENE3D_REAL_USER_FLOW_REPORT.json": {
+   "bytes_lf": 1931,
+   "sha256_lf": "da05c06ca45d41e62b4e89503eefffc1dd30b2a1e4a4e616b7733b85dc36c6f9"
+  },
+  "SEARCH_CONTROLLER_FALLBACK_AND_MULTIPLAN_REPORT.json": {
+   "bytes_lf": 13538,
+   "sha256_lf": "f4a3f4e9c6769ef69823ef04d5d210ce6d3e2f13811c82f71d5ce4cdc66378a9"
+  },
+  "SEARCH_ENGINE_OPTIMIZATION_REPORT.json": {
+   "bytes_lf": 4106,
+   "sha256_lf": "57424b35f121726818aa21151be93db28221e09fe4d0b59d0b1f2c9ec350df79"
+  },
+  "SHARED_CONTRACT_CHANGE_PROPOSAL.md": {
+   "bytes_lf": 2494,
+   "sha256_lf": "db51ba6d2dffdef05fde07d1d5615b02c4838cfa8fd738e6f49a86efe9640528"
+  }
+ }
+}
