@@ -1,3 +1,18 @@
+## WAVE_ID = AXO_SESSION2_TRAINABLE_CONSTRUCTION_POLICY_MODEL2
+
+- `RUN_ID` = trainable-construction-policy
+- `REPORT` = docs/evaluation/geometry/runs/trainable-construction-policy/FINAL_MASTER_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/trainable-construction-policy
+- `START_BASE` = f1ef150bb
+- `CODE_COMMIT` = feat/dynamic-construction-planner-model2 (new backend/app/simulation/construction/policy.py; planner.py optional policy_guide/experience hooks; advisor mode trained_policy on existing /plan and /analyze-text; backend/scripts/construction_policy_pipeline.py; 0 shared-contract, CACHE_VERSION, EVALUATION_CANDIDATE.json or cache_identity.lock.json edits)
+- `CLASSIFICATION` = TRAINED_SEARCH_POLICY + ERROR_DRIVEN_RETRAINING + INTERNAL_PROSPECTIVE_PAIRED_BENCHMARK + SCENE3D_CHROMIUM_E2E (defaults off)
+- `PRODUCT_CHANGE` = YES (backend/app/simulation/construction/ only, dormant unless AXO_MODEL2_ADVISOR_MODE=trained_policy + pinned artifact)
+- `MODEL_REQUEST_COUNT` = 0 (no cloud, no Gemini, no local LLM; pure-Python training of a 70-parameter ranker)
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = run.json; FINAL_MASTER_REPORT.md; PREREGISTRATION.md; MODEL2_TRAINABILITY_AND_ARCHITECTURE_DECISION.md; CONSTRUCTION_EXPERIENCE_SPEC.md; VERIFIED_TRAINING_DATASET_MANIFEST.json; DATASET_LEAKAGE_AND_QUALITY_AUDIT.json; MODEL2_V1_TRAINING_REPORT.json; MODEL2_V1_FAILURE_ANALYSIS.json; VERIFIED_CORRECTION_DATASET_MANIFEST.json; MODEL2_V2_TRAINING_REPORT.json; ERROR_DRIVEN_LEARNING_COMPARISON.json; DYNAMIC_MULTISTEP_PLANNING_BENCHMARK.json; MODEL2_PERFORMANCE_AND_RESOURCE_REPORT.json; MODEL2_SECURITY_AND_FALLBACK_REPORT.json; MODEL2_VERSION_REGISTRY.json; SCENE3D_TRAINABLE_POLICY_E2E_REPORT.json; MODEL2_FINAL_ADOPTION_DECISION.md
+- `LIMITATIONS` = INTERNAL_PROSPECTIVE (agent-built generator/families/labels); datasets + model weights kept outside git under %LOCALAPPDATA%/axo-slm/model2-policy (reproducible); deterministic fallback added after the first test run (raw-policy numbers reported); no end-to-end latency gain; M5/Needle 3 not run inside search (interface mismatch); MAIN_ANALYZE_INTEGRATION=BLOCKED_SHARED_CONTRACT_APPROVAL; FULL_PRODUCT_GATE=BLOCKED_BY_EXPECTED_FREEZE_DRIFT (142 vs 127)
+
 ## WAVE_ID = AXO_SESSION2_DYNAMIC_CONSTRUCTION_PLANNER_MODEL2
 
 - `RUN_ID` = dynamic-construction-planner-model2

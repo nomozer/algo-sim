@@ -29,8 +29,9 @@ from .graph import (
 )
 from .objects import _json_safe
 
-AdvisorMode = Literal["off", "feature_ranker", "local_llm", "needle3"]
-VALID_ADVISOR_MODES = frozenset({"off", "feature_ranker", "local_llm", "needle3"})
+AdvisorMode = Literal["off", "feature_ranker", "local_llm", "needle3", "trained_policy"]
+# `trained_policy` = Model 2 search-time policy (policy.py); it guides expansion, never reranks finished plans.
+VALID_ADVISOR_MODES = frozenset({"off", "feature_ranker", "local_llm", "needle3", "trained_policy"})
 
 FORBIDDEN_MUTATION_KEYS = frozenset({
     "override_answer",

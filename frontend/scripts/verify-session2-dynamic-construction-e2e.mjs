@@ -18,6 +18,8 @@ const DEFAULT_RUN_DIR = join(
   "dynamic-construction-planner-model2",
 );
 const DIST_DIR = join(FRONTEND_DIR, "dist");
+// Optional: run the same flows with the Model 2 trained policy (`trained_policy` + AXO_MODEL2_POLICY_* env). Default "off".
+const E2E_ADVISOR_MODE = process.env.E2E_MODEL2_ADVISOR_MODE || "off";
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -160,7 +162,7 @@ async function main() {
         GEMINI_API_KEY: "",
         HYBRID_ROUTE_MODE: "live",
         AXO_DYNAMIC_CONSTRUCTION_MODE: "off",
-        AXO_MODEL2_ADVISOR_MODE: "off",
+        AXO_MODEL2_ADVISOR_MODE: E2E_ADVISOR_MODE,
       },
       stdio: ["ignore", "pipe", "pipe"],
     },
@@ -223,7 +225,7 @@ async function main() {
       const apiRes = await fetch(`http://127.0.0.1:${apiPort}/api/simulation/construction/analyze-text`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ problem_text: problemText, max_plans: 3 }),
+        body: JSON.stringify({ problem_text: problemText, max_plans: 3, advisor_mode: E2E_ADVISOR_MODE }),
       });
       const textBody = await apiRes.text();
       analyzeTextLiveBody = JSON.parse(textBody);
@@ -440,6 +442,10 @@ async function main() {
       all_passed: true,
       flows_passed: Object.keys(flows).length,
       flows_total: 8,
+      model2_advisor_mode: E2E_ADVISOR_MODE,
+      model2_policy_telemetry: analyzeTextLiveBody?.telemetry?.model2_policy ?? null,
+      model2_policy_fallback: analyzeTextLiveBody?.telemetry?.policy_fallback ?? null,
+      model2_policy_guidance: analyzeTextLiveBody?.telemetry?.policy_guidance ?? null,
       page_errors: pageErrors,
       console_errors: consoleErrors,
       flows,

@@ -101,8 +101,14 @@ def run_with_dynamic_construction_mode(
 
     if not force_experimental_failure and bridge_res.accepted and bridge_res.frame is not None and bridge_res.goal_specs:
         dp = DynamicConstructionPlanner(mode="v2")
-        adv = create_model2_advisor(advisor_mode) if advisor_mode else None
-        res = dp.plan(
+        from .model2_advisor import resolve_model2_advisor_mode
+        from .policy import plan_for_advisor_mode
+
+        run_mode = resolve_model2_advisor_mode(advisor_mode) if advisor_mode else "off"
+        adv = create_model2_advisor(advisor_mode) if advisor_mode and run_mode != "trained_policy" else None
+        res = plan_for_advisor_mode(
+            dp,
+            run_mode,
             frame=bridge_res.frame,
             goal_specs=bridge_res.goal_specs,
             budget=budget or SearchBudget(),
@@ -270,10 +276,14 @@ def analyze_text_with_dynamic_construction(
         }
 
     adv_mode = resolve_model2_advisor_mode(advisor_mode)
-    advisor = create_model2_advisor(adv_mode) if adv_mode != "off" else None
+    advisor = create_model2_advisor(adv_mode) if adv_mode not in ("off", "trained_policy") else None
     try:
+        from .policy import plan_for_advisor_mode
+
         planner_inst = DynamicConstructionPlanner(mode="v2")
-        res = planner_inst.plan(
+        res = plan_for_advisor_mode(
+            planner_inst,
+            adv_mode,
             frame=bridge_res.frame,
             goal_specs=bridge_res.goal_specs,
             budget=SearchBudget(max_plans=max(1, min(6, int(max_plans)))),

@@ -1,0 +1,639 @@
+{
+ "measurement_class": "INTERNAL_PROSPECTIVE",
+ "external_ai_calls": 0,
+ "allow_live_ai": "0",
+ "generator": "backend/scripts/construction_policy_pipeline.py",
+ "data_root": "%LOCALAPPDATA%/axo-slm/model2-policy (outside git)",
+ "model_id": "axo-construction-policy",
+ "model_version": "v2",
+ "parent_model": "v1",
+ "architecture": {
+  "hidden": 0,
+  "type": "linear"
+ },
+ "architecture_hash": "45e41478231d71b2",
+ "parameter_count": 70,
+ "weights_sha256": "368a8f5b83c1f8d30cf4bd38fd5748f2cc435ec1bb428fc56337def3134ab996",
+ "file_sha256": "c1a8c25fe9eab87fb850491716dc5a6a91b2dbc0364cc371dfc230593fef9f85",
+ "file_bytes": 6564,
+ "path": "models/v2.json",
+ "training_dataset_sha256": "a5e0aff4e6a070faaa5cfb5dfb59201ce37ff5ac1d031f699e67fb5340ca544c",
+ "feature_schema": "construction-policy-features/1",
+ "operator_contract": "dd2bb4efebf760a4",
+ "training_config": {
+  "ctg_temp": 0.0,
+  "epochs": 30,
+  "hidden": 0,
+  "l2": 0.0001,
+  "loss": "listwise_softmax_cross_entropy(target=uniform over PREFERRED_VERIFIED)",
+  "lr": 0.003,
+  "optimizer": "Adam(0.9,0.999,1e-8)",
+  "seed": 1,
+  "selection": "min train loss"
+ },
+ "training_report": {
+  "model_path": "%LOCALAPPDATA%/axo-slm/model2-policy\\models\\v2.json",
+  "file_sha256": "c1a8c25fe9eab87fb850491716dc5a6a91b2dbc0364cc371dfc230593fef9f85",
+  "file_bytes": 6564,
+  "weights_sha256": "368a8f5b83c1f8d30cf4bd38fd5748f2cc435ec1bb428fc56337def3134ab996",
+  "parameter_count": 70,
+  "dataset": "train_v2",
+  "dataset_sha256": "a5e0aff4e6a070faaa5cfb5dfb59201ce37ff5ac1d031f699e67fb5340ca544c",
+  "validation_dataset": null,
+  "dropped_groups": {},
+  "grid": [
+   {
+    "hidden": 0,
+    "lr": 0.003,
+    "parameter_count": 70,
+    "train_seconds": 2.05,
+    "curve": [
+     {
+      "epoch": 1,
+      "train_loss": 0.951154
+     },
+     {
+      "epoch": 2,
+      "train_loss": 0.828571
+     },
+     {
+      "epoch": 3,
+      "train_loss": 0.812737
+     },
+     {
+      "epoch": 4,
+      "train_loss": 0.807085
+     },
+     {
+      "epoch": 5,
+      "train_loss": 0.80374
+     },
+     {
+      "epoch": 6,
+      "train_loss": 0.801855
+     },
+     {
+      "epoch": 7,
+      "train_loss": 0.797953
+     },
+     {
+      "epoch": 8,
+      "train_loss": 0.796493
+     },
+     {
+      "epoch": 9,
+      "train_loss": 0.794048
+     },
+     {
+      "epoch": 10,
+      "train_loss": 0.791956
+     },
+     {
+      "epoch": 11,
+      "train_loss": 0.791917
+     },
+     {
+      "epoch": 12,
+      "train_loss": 0.786449
+     },
+     {
+      "epoch": 13,
+      "train_loss": 0.787567
+     },
+     {
+      "epoch": 14,
+      "train_loss": 0.787327
+     },
+     {
+      "epoch": 15,
+      "train_loss": 0.783521
+     },
+     {
+      "epoch": 16,
+      "train_loss": 0.784105
+     },
+     {
+      "epoch": 17,
+      "train_loss": 0.778768
+     },
+     {
+      "epoch": 18,
+      "train_loss": 0.77933
+     },
+     {
+      "epoch": 19,
+      "train_loss": 0.779557
+     },
+     {
+      "epoch": 20,
+      "train_loss": 0.776392
+     },
+     {
+      "epoch": 21,
+      "train_loss": 0.776027
+     },
+     {
+      "epoch": 22,
+      "train_loss": 0.773392
+     },
+     {
+      "epoch": 23,
+      "train_loss": 0.775377
+     },
+     {
+      "epoch": 24,
+      "train_loss": 0.772506
+     },
+     {
+      "epoch": 25,
+      "train_loss": 0.771618
+     },
+     {
+      "epoch": 26,
+      "train_loss": 0.76983
+     },
+     {
+      "epoch": 27,
+      "train_loss": 0.769924
+     },
+     {
+      "epoch": 28,
+      "train_loss": 0.769461
+     },
+     {
+      "epoch": 29,
+      "train_loss": 0.768649
+     },
+     {
+      "epoch": 30,
+      "train_loss": 0.767054
+     }
+    ],
+    "train_metrics": {
+     "rankable_states": 482,
+     "top1_useful": 413,
+     "top1_useful_rate": 0.8568,
+     "top1_shortest_verified": 413,
+     "top1_shortest_verified_rate": 0.8568,
+     "top2_useful_recall": 0.9772,
+     "states_with_invalid_candidates": 106,
+     "invalid_ranked_first": 0,
+     "listwise_loss": 0.75605
+    },
+    "val_metrics": null,
+    "untrained_val_metrics": null
+   }
+  ],
+  "selected": {
+   "hidden": 0,
+   "lr": 0.003,
+   "epochs": 30,
+   "l2": 0.0001,
+   "seed": 1,
+   "ctg_temp": 0.0,
+   "loss": "listwise_softmax_cross_entropy(target=uniform over PREFERRED_VERIFIED)",
+   "optimizer": "Adam(0.9,0.999,1e-8)",
+   "selection": "min train loss"
+  }
+ },
+ "isolated_metrics": {
+  "dev_v1": {
+   "M0_generation_order": {
+    "rankable_states": 163,
+    "top1_useful": 152,
+    "top1_useful_rate": 0.9325,
+    "top1_shortest_verified": 152,
+    "top1_shortest_verified_rate": 0.9325,
+    "top2_useful_recall": 0.9877,
+    "states_with_invalid_candidates": 11,
+    "invalid_ranked_first": 0,
+    "listwise_loss": 0.96439
+   },
+   "v2": {
+    "rankable_states": 163,
+    "top1_useful": 157,
+    "top1_useful_rate": 0.9632,
+    "top1_shortest_verified": 157,
+    "top1_shortest_verified_rate": 0.9632,
+    "top2_useful_recall": 1.0,
+    "states_with_invalid_candidates": 11,
+    "invalid_ranked_first": 0,
+    "listwise_loss": 1.07216
+   }
+  },
+  "test_labels": {
+   "M0_generation_order": {
+    "rankable_states": 252,
+    "top1_useful": 200,
+    "top1_useful_rate": 0.7937,
+    "top1_shortest_verified": 199,
+    "top1_shortest_verified_rate": 0.7897,
+    "top2_useful_recall": 0.8452,
+    "states_with_invalid_candidates": 22,
+    "invalid_ranked_first": 0,
+    "listwise_loss": 1.24104
+   },
+   "v2": {
+    "rankable_states": 252,
+    "top1_useful": 193,
+    "top1_useful_rate": 0.7659,
+    "top1_shortest_verified": 189,
+    "top1_shortest_verified_rate": 0.75,
+    "top2_useful_recall": 0.9325,
+    "states_with_invalid_candidates": 22,
+    "invalid_ranked_first": 0,
+    "listwise_loss": 1.4469
+   }
+  }
+ },
+ "ablations": [
+  {
+   "model_id": "axo-construction-policy",
+   "model_version": "v2_ctg",
+   "parent_model": "v1",
+   "architecture": {
+    "hidden": 0,
+    "type": "linear"
+   },
+   "architecture_hash": "45e41478231d71b2",
+   "parameter_count": 70,
+   "weights_sha256": "16ff4dc5032af6a7d360b5d8a2ddfe3e2d04c7b0177894accdcad4fc7d786871",
+   "file_sha256": "cbaab9e253dbe8caf19e8ea491dd529c6040231b3231cf2b5365ada73cea1717",
+   "file_bytes": 6603,
+   "path": "models/v2_ctg.json",
+   "training_dataset_sha256": "a5e0aff4e6a070faaa5cfb5dfb59201ce37ff5ac1d031f699e67fb5340ca544c",
+   "feature_schema": "construction-policy-features/1",
+   "operator_contract": "dd2bb4efebf760a4",
+   "training_config": {
+    "ctg_temp": 1.0,
+    "epochs": 30,
+    "hidden": 0,
+    "l2": 0.0001,
+    "loss": "listwise_softmax_cross_entropy(target∝exp(-1.0·(cost_to_go-min)) over PREFERRED_VERIFIED)",
+    "lr": 0.003,
+    "optimizer": "Adam(0.9,0.999,1e-8)",
+    "seed": 1,
+    "selection": "min train loss"
+   },
+   "training_report": {
+    "model_path": "%LOCALAPPDATA%/axo-slm/model2-policy\\models\\v2_ctg.json",
+    "file_sha256": "cbaab9e253dbe8caf19e8ea491dd529c6040231b3231cf2b5365ada73cea1717",
+    "file_bytes": 6603,
+    "weights_sha256": "16ff4dc5032af6a7d360b5d8a2ddfe3e2d04c7b0177894accdcad4fc7d786871",
+    "parameter_count": 70,
+    "dataset": "train_v2",
+    "dataset_sha256": "a5e0aff4e6a070faaa5cfb5dfb59201ce37ff5ac1d031f699e67fb5340ca544c",
+    "validation_dataset": null,
+    "dropped_groups": {},
+    "grid": [
+     {
+      "hidden": 0,
+      "lr": 0.003,
+      "parameter_count": 70,
+      "train_seconds": 2.99,
+      "curve": [
+       {
+        "epoch": 1,
+        "train_loss": 0.853265
+       },
+       {
+        "epoch": 2,
+        "train_loss": 0.696018
+       },
+       {
+        "epoch": 3,
+        "train_loss": 0.672776
+       },
+       {
+        "epoch": 4,
+        "train_loss": 0.664285
+       },
+       {
+        "epoch": 5,
+        "train_loss": 0.659775
+       },
+       {
+        "epoch": 6,
+        "train_loss": 0.658288
+       },
+       {
+        "epoch": 7,
+        "train_loss": 0.653855
+       },
+       {
+        "epoch": 8,
+        "train_loss": 0.652965
+       },
+       {
+        "epoch": 9,
+        "train_loss": 0.651028
+       },
+       {
+        "epoch": 10,
+        "train_loss": 0.64852
+       },
+       {
+        "epoch": 11,
+        "train_loss": 0.649126
+       },
+       {
+        "epoch": 12,
+        "train_loss": 0.644501
+       },
+       {
+        "epoch": 13,
+        "train_loss": 0.645336
+       },
+       {
+        "epoch": 14,
+        "train_loss": 0.643987
+       },
+       {
+        "epoch": 15,
+        "train_loss": 0.63987
+       },
+       {
+        "epoch": 16,
+        "train_loss": 0.640962
+       },
+       {
+        "epoch": 17,
+        "train_loss": 0.636157
+       },
+       {
+        "epoch": 18,
+        "train_loss": 0.634446
+       },
+       {
+        "epoch": 19,
+        "train_loss": 0.636899
+       },
+       {
+        "epoch": 20,
+        "train_loss": 0.634009
+       },
+       {
+        "epoch": 21,
+        "train_loss": 0.63316
+       },
+       {
+        "epoch": 22,
+        "train_loss": 0.630522
+       },
+       {
+        "epoch": 23,
+        "train_loss": 0.632253
+       },
+       {
+        "epoch": 24,
+        "train_loss": 0.629325
+       },
+       {
+        "epoch": 25,
+        "train_loss": 0.629182
+       },
+       {
+        "epoch": 26,
+        "train_loss": 0.626758
+       },
+       {
+        "epoch": 27,
+        "train_loss": 0.626219
+       },
+       {
+        "epoch": 28,
+        "train_loss": 0.626732
+       },
+       {
+        "epoch": 29,
+        "train_loss": 0.625136
+       },
+       {
+        "epoch": 30,
+        "train_loss": 0.623313
+       }
+      ],
+      "train_metrics": {
+       "rankable_states": 482,
+       "top1_useful": 415,
+       "top1_useful_rate": 0.861,
+       "top1_shortest_verified": 415,
+       "top1_shortest_verified_rate": 0.861,
+       "top2_useful_recall": 0.9855,
+       "states_with_invalid_candidates": 106,
+       "invalid_ranked_first": 0,
+       "listwise_loss": 0.77863
+      },
+      "val_metrics": null,
+      "untrained_val_metrics": null
+     }
+    ],
+    "selected": {
+     "hidden": 0,
+     "lr": 0.003,
+     "epochs": 30,
+     "l2": 0.0001,
+     "seed": 1,
+     "ctg_temp": 1.0,
+     "loss": "listwise_softmax_cross_entropy(target∝exp(-1.0·(cost_to_go-min)) over PREFERRED_VERIFIED)",
+     "optimizer": "Adam(0.9,0.999,1e-8)",
+     "selection": "min train loss"
+    }
+   }
+  },
+  {
+   "model_id": "axo-construction-policy",
+   "model_version": "v2_datactl",
+   "parent_model": "v1",
+   "architecture": {
+    "hidden": 0,
+    "type": "linear"
+   },
+   "architecture_hash": "45e41478231d71b2",
+   "parameter_count": 70,
+   "weights_sha256": "49826e3db1ae49c0915da3152c56ae03ef4176e7461b376a348e1238065598df",
+   "file_sha256": "35c181f638415c14121b1bad435f5dac37aeaac2658267927a3dc7501026b44f",
+   "file_bytes": 6585,
+   "path": "models/v2_datactl.json",
+   "training_dataset_sha256": "1a5e135df68c18c26def4a350264c26c7105c07499158280a2ae34c2473a28c3",
+   "feature_schema": "construction-policy-features/1",
+   "operator_contract": "dd2bb4efebf760a4",
+   "training_config": {
+    "ctg_temp": 0.0,
+    "epochs": 30,
+    "hidden": 0,
+    "l2": 0.0001,
+    "loss": "listwise_softmax_cross_entropy(target=uniform over PREFERRED_VERIFIED)",
+    "lr": 0.003,
+    "optimizer": "Adam(0.9,0.999,1e-8)",
+    "seed": 1,
+    "selection": "min train loss"
+   },
+   "training_report": {
+    "model_path": "%LOCALAPPDATA%/axo-slm/model2-policy\\models\\v2_datactl.json",
+    "file_sha256": "35c181f638415c14121b1bad435f5dac37aeaac2658267927a3dc7501026b44f",
+    "file_bytes": 6585,
+    "weights_sha256": "49826e3db1ae49c0915da3152c56ae03ef4176e7461b376a348e1238065598df",
+    "parameter_count": 70,
+    "dataset": "train_v2_datactl",
+    "dataset_sha256": "1a5e135df68c18c26def4a350264c26c7105c07499158280a2ae34c2473a28c3",
+    "validation_dataset": null,
+    "dropped_groups": {},
+    "grid": [
+     {
+      "hidden": 0,
+      "lr": 0.003,
+      "parameter_count": 70,
+      "train_seconds": 2.33,
+      "curve": [
+       {
+        "epoch": 1,
+        "train_loss": 1.001901
+       },
+       {
+        "epoch": 2,
+        "train_loss": 0.90668
+       },
+       {
+        "epoch": 3,
+        "train_loss": 0.891661
+       },
+       {
+        "epoch": 4,
+        "train_loss": 0.884342
+       },
+       {
+        "epoch": 5,
+        "train_loss": 0.882952
+       },
+       {
+        "epoch": 6,
+        "train_loss": 0.882547
+       },
+       {
+        "epoch": 7,
+        "train_loss": 0.880934
+       },
+       {
+        "epoch": 8,
+        "train_loss": 0.879194
+       },
+       {
+        "epoch": 9,
+        "train_loss": 0.876711
+       },
+       {
+        "epoch": 10,
+        "train_loss": 0.872959
+       },
+       {
+        "epoch": 11,
+        "train_loss": 0.879292
+       },
+       {
+        "epoch": 12,
+        "train_loss": 0.875337
+       },
+       {
+        "epoch": 13,
+        "train_loss": 0.874253
+       },
+       {
+        "epoch": 14,
+        "train_loss": 0.874466
+       },
+       {
+        "epoch": 15,
+        "train_loss": 0.87394
+       },
+       {
+        "epoch": 16,
+        "train_loss": 0.87748
+       },
+       {
+        "epoch": 17,
+        "train_loss": 0.872301
+       },
+       {
+        "epoch": 18,
+        "train_loss": 0.874095
+       },
+       {
+        "epoch": 19,
+        "train_loss": 0.873509
+       },
+       {
+        "epoch": 20,
+        "train_loss": 0.873212
+       },
+       {
+        "epoch": 21,
+        "train_loss": 0.872211
+       },
+       {
+        "epoch": 22,
+        "train_loss": 0.873662
+       },
+       {
+        "epoch": 23,
+        "train_loss": 0.875341
+       },
+       {
+        "epoch": 24,
+        "train_loss": 0.871788
+       },
+       {
+        "epoch": 25,
+        "train_loss": 0.873853
+       },
+       {
+        "epoch": 26,
+        "train_loss": 0.869863
+       },
+       {
+        "epoch": 27,
+        "train_loss": 0.873195
+       },
+       {
+        "epoch": 28,
+        "train_loss": 0.874142
+       },
+       {
+        "epoch": 29,
+        "train_loss": 0.871843
+       },
+       {
+        "epoch": 30,
+        "train_loss": 0.870366
+       }
+      ],
+      "train_metrics": {
+       "rankable_states": 491,
+       "top1_useful": 455,
+       "top1_useful_rate": 0.9267,
+       "top1_shortest_verified": 447,
+       "top1_shortest_verified_rate": 0.9104,
+       "top2_useful_recall": 0.9857,
+       "states_with_invalid_candidates": 89,
+       "invalid_ranked_first": 0,
+       "listwise_loss": 0.87494
+      },
+      "val_metrics": null,
+      "untrained_val_metrics": null
+     }
+    ],
+    "selected": {
+     "hidden": 0,
+     "lr": 0.003,
+     "epochs": 30,
+     "l2": 0.0001,
+     "seed": 1,
+     "ctg_temp": 0.0,
+     "loss": "listwise_softmax_cross_entropy(target=uniform over PREFERRED_VERIFIED)",
+     "optimizer": "Adam(0.9,0.999,1e-8)",
+     "selection": "min train loss"
+    }
+   }
+  }
+ ]
+}

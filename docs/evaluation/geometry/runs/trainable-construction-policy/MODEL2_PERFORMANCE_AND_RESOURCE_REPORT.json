@@ -1,0 +1,36 @@
+{
+ "schema_version": "model2-performance-resource-report/1",
+ "host": "Windows 11 x64, 12 logical CPUs, CPython 3.12 (backend/.venv), single process, no other python/llama processes; GPU unused",
+ "receipts": ["perf_run2.json", "perf_run3.json"],
+ "command": "construction_policy_pipeline.py perf --split test --model models/v2.json (beta 0.5), 120 frozen test problems per arm",
+ "model": {
+  "id": "axo-construction-policy@v2",
+  "architecture": "linear ranker",
+  "parameter_count": 70,
+  "artifact_bytes": "see MODEL2_VERSION_REGISTRY.json (≈6.6 KB JSON)",
+  "artifact_load_ms": 0.944,
+  "inference_dependency": "stdlib only",
+  "training_time_s": {"v1_selected": 1.53, "v2": 2.05, "full_v1_grid_including_mlp": 34.1}
+ },
+ "per_decision_policy_inference_ms": {"run2": {"first_plan": 0.3088, "product_default": 0.3475}, "earlier_identical_run": {"first_plan": 0.1904, "product_default": 0.3304}, "target": "< 10 ms", "status": "PASS"},
+ "end_to_end_latency_ms": {
+  "first_plan__m0": {"run2": {"p50": 26.64, "p95": 92.57, "total_s": 6.766}, "run3": {"p50": 30.21, "p95": 116.17, "total_s": 7.605}},
+  "first_plan__v2": {"run2": {"p50": 35.03, "p95": 100.12, "total_s": 11.035}, "run3": {"p50": 28.38, "p95": 82.21, "total_s": 8.953}},
+  "product_default_budget__m0": {"run2": {"p50": 57.29, "p95": 1739.95, "total_s": 24.583}, "run3": {"p50": 90.3, "p95": 2010.51, "total_s": 30.784}},
+  "product_default_budget__v2": {"run2": {"p50": 62.45, "p95": 2007.06, "total_s": 29.633}, "run3": {"p50": 79.74, "p95": 2015.84, "total_s": 32.454}}
+ },
+ "latency_conclusion": "p50/p95 differences between M0 and V2 are within run-to-run variance (wall-clock-capped multi-plan search, see below). V2 total time is consistently higher, because the deterministic fallback re-runs M0 on the 5 problems where the guided search exhausts its budget (4 of them are also unsolved by M0). No end-to-end latency benefit is established.",
+ "cost_breakdown_first_plan_cprofile_120_test_problems": {
+  "note": "cumulative seconds under cProfile (profiler overhead included), before → after the per-expansion feature memo",
+  "m0": {"plan_total": 18.487, "execute_operator": 5.4, "verify_full_proof_and_scene": 4.335, "evaluate_goal_if_witnessed": 2.145, "_generate_candidates": 1.985, "canonical_state_signature": 0.609},
+  "v2_before_memo": {"plan_total": 18.255, "candidate_features": 1.947, "of_which_goal_operand_tests": 1.671, "policy_score": 0.111, "execute_operator": 4.035, "verify_full_proof_and_scene": 4.375},
+  "v2_after_memo": {"plan_total": 14.63, "execute_operator": 3.428, "verify_full_proof_and_scene": 3.815},
+  "experience_logging": "off in product (attached only by the offline pipeline)"
+ },
+ "p95_investigation_session2": {
+  "finding": "The planner's own tracemalloc memory guard (pre-existing, planner.py) dominates search time: with tracemalloc stubbed out as a diagnostic, M0 first-plan p50 drops 26.6→7.4 ms (run2) / 30.2→4.9 ms (run3), total 6.8→2.0 s / 7.6→1.3 s. Under the default max_wall_clock_ms=2000, a slower machine or extra load makes more multi-plan searches hit the clock, which explains p95 moving between ~477 ms and ~870 ms across Session 2 runs without any code regression.",
+  "status": "DIAGNOSED_NOT_CHANGED — replacing the tracemalloc guard changes the planner's resource-limit semantics and is outside this task; it is proposed as follow-up."
+ },
+ "peak_rss_mb": {"process_after_app_import": 59.2, "after_all_runs": 68.5, "model_contribution": "negligible (70 floats)"},
+ "gates": {"MODEL2_PERFORMANCE_GATE": "PASS_PER_DECISION__NO_END_TO_END_GAIN", "MODEL2_RESOURCE_BUDGET_GATE": "PASS"}
+}

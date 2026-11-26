@@ -21,6 +21,7 @@ from .model2_advisor import (
     validate_model2_action,
 )
 from .planner import DynamicConstructionPlanner, SearchBudget
+from .policy import plan_for_advisor_mode
 from .presentation_adapter import compile_multiplan_scene3d_bundle, compile_proof_graph_to_scene3d
 from .verifier import verify_full_proof_and_scene
 
@@ -77,9 +78,11 @@ def plan_verified_construction(req: DynamicConstructionPlanRequest) -> JSONRespo
         )
 
     adv_mode = resolve_model2_advisor_mode(req.advisor_mode)
-    advisor = create_model2_advisor(adv_mode) if adv_mode != "off" else None
+    advisor = create_model2_advisor(adv_mode) if adv_mode not in ("off", "trained_policy") else None
     planner_inst = DynamicConstructionPlanner(mode="v2")
-    res = planner_inst.plan(
+    res = plan_for_advisor_mode(
+        planner_inst,
+        adv_mode,
         frame=bridge_res.frame,
         goal_specs=bridge_res.goal_specs,
         budget=SearchBudget(max_plans=req.max_plans),

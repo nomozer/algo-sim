@@ -1169,8 +1169,14 @@ class DynamicConstructionPlanner:
         budget: SearchBudget | None = None,
         advisor: Any | None = None,
         advisory_context: dict[str, Any] | None = None,
+        policy_guide: Any | None = None,
+        experience: Any | None = None,
     ) -> DynamicPlannerResult:
-        """Search and verify one or more construction plans. Takes NO oracle argument."""
+        """Search and verify one or more construction plans. Takes NO oracle argument.
+
+        `policy_guide` (Model 2, `policy.PolicyGuide`) only offsets child priorities; it cannot add,
+        drop or mutate states. `experience` (`policy.ExperienceLog`) records decisions for offline training.
+        """
         cfg = budget or SearchBudget()
         goals: tuple[GoalSpec, ...] = goal_specs if goal_specs is not None else ((goal_spec,) if goal_spec is not None else ())
         t_start = time.perf_counter()
@@ -1208,6 +1214,7 @@ class DynamicConstructionPlanner:
                 "timeout_hit": timeout_hit,
                 "rejection_reasons": rejection_reasons[:20],
                 "advisory_telemetry": dict(advisory_telemetry),
+                **({"policy_guidance": policy_guide.telemetry()} if policy_guide is not None else {}),
             }
 
         if frame.error_code is not None:
@@ -1261,6 +1268,7 @@ class DynamicConstructionPlanner:
 
         collected_solutions: list[tuple[tuple[Any, ...], ConstructionProofGraph, PresentationStepGraph, VerificationReport, tuple[dict[str, Any], ...], tuple[str, ...]]] = []
         seen_solution_sigs: set[str] = set()
+        path_nll: dict[str, float] = {init_state.canonical_state_signature(): 0.0}
         last_reject_code: str | None = None
         last_reject_detail: str | None = None
 
@@ -1339,6 +1347,18 @@ class DynamicConstructionPlanner:
                     plan_index=p_idx,
                 )
                 report = verify_full_proof_and_scene(pg, frame.chart_metric, strict_node_replay=(self.mode == "v2"))
+                if experience is not None:
+                    from .graph import graph_sha256
+
+                    experience.record_solution(
+                        sig,
+                        verified=report.passed,
+                        failure_code=report.failure_code,
+                        graph_sha256=graph_sha256(pg) if report.passed else None,
+                        answers={f"q{gi + 1}": str(ge["answer"]) for gi, ge in enumerate(eval_tuple)} if report.passed else None,
+                        depth=cur.depth,
+                        aux=cur.aux_count,
+                    )
                 if report.passed:
                     pres = project_to_presentation_graph(pg)
                     ops_used = tuple(
@@ -1386,9 +1406,26 @@ class DynamicConstructionPlanner:
                     ck = f"{cand['operator_id']}:{sorted(cand['inputs'].items())}:{cand.get('pending_id')}"
                     if ck not in seen_cand_keys:
                         seen_cand_keys.add(ck)
+                        cand["goal_kind"] = ag.goal_kind
                         cands.append(cand)
                 if cur.pending and cands:
                     break
+
+            feats: list[list[float]] = []
+            offsets: list[float] | None = None
+            if (policy_guide is not None or experience is not None) and cands:
+                from .policy import candidate_features
+
+                h_cur = _compute_heuristic(cur, goals)
+                memo: dict[Any, Any] = {}
+                feats = [
+                    candidate_features(cur, frame.chart_metric, goals, unmet_goals, c, n_siblings=len(cands), state_heuristic=h_cur, memo=memo)
+                    for c in cands
+                ]
+                if policy_guide is not None:
+                    offsets = policy_guide.offsets(feats)
+            outcomes: list[dict[str, Any]] = [{"outcome": "NOT_EVALUATED"} for _ in cands]
+            parent_nll = path_nll.get(sig, 0.0)
 
             for cand_idx, cand in enumerate(cands):
                 if candidate_ops_evaluated >= cfg.max_candidate_operators:
@@ -1414,16 +1451,25 @@ class DynamicConstructionPlanner:
                     last_reject_detail = exc.detail
                     if exc.code not in rejection_reasons:
                         rejection_reasons.append(f"{exc.code}: {exc.detail[:120]}")
+                    outcomes[cand_idx] = {"outcome": "INVALID", "code": exc.code}
                     continue
 
                 generated_states += 1
                 nxt_sig = nxt.canonical_state_signature()
                 if nxt_sig in visited_sigs and visited_sigs[nxt_sig] <= nxt.depth:
                     pruned_states += 1
+                    outcomes[cand_idx] = {"outcome": "DUPLICATE", "child_sig": nxt_sig}
                     continue
                 visited_sigs[nxt_sig] = nxt.depth
+                outcomes[cand_idx] = {"outcome": "CHILD", "child_sig": nxt_sig}
                 prio = nxt.cost + _compute_heuristic(nxt, goals)
+                if offsets is not None:
+                    path_nll[nxt_sig] = parent_nll + offsets[cand_idx]
+                    prio += path_nll[nxt_sig]
                 heapq.heappush(frontier, (prio, nxt.depth, next(seq_counter), nxt_sig, nxt))
+
+            if experience is not None and cands:
+                experience.record_expansion(sig, cur.depth, cands, feats, outcomes)
 
         if collected_solutions:
             collected_solutions.sort(key=lambda item: item[0])
