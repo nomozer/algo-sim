@@ -1,0 +1,165 @@
+{
+ "schema": "axo-run/1",
+ "wave_id": "AXO_SESSION2_TRAINABLE_CONSTRUCTION_POLICY_MODEL2",
+ "run_id": "trainable-construction-policy",
+ "date": "2026-11-26",
+ "branch": "feat/dynamic-construction-planner-model2",
+ "base_commit": "f1ef150bbcb8c523faa8c3a12792115b4b8878d3",
+ "code_commit": "db2ee9a69",
+ "main_commit_untouched": "08b40cc3c",
+ "external_ai_calls": 0,
+ "measurement_class": "INTERNAL_PROSPECTIVE",
+ "models": {
+  "v1": {
+   "file_sha256": "f4885ed2ef1e8857ad26e24c35fb1ba673d6baa2ed762f89a28e8f6e73b27446",
+   "weights_sha256": "236b53af71e01bbad291019a3766d9b592193ddf838063484748aa43b6e28283",
+   "parameter_count": 70,
+   "file_bytes": 6587
+  },
+  "v2": {
+   "file_sha256": "c1a8c25fe9eab87fb850491716dc5a6a91b2dbc0364cc371dfc230593fef9f85",
+   "weights_sha256": "368a8f5b83c1f8d30cf4bd38fd5748f2cc435ec1bb428fc56337def3134ab996",
+   "parameter_count": 70,
+   "file_bytes": 6564
+  },
+  "v2_ctg": {
+   "file_sha256": "cbaab9e253dbe8caf19e8ea491dd529c6040231b3231cf2b5365ada73cea1717",
+   "weights_sha256": "16ff4dc5032af6a7d360b5d8a2ddfe3e2d04c7b0177894accdcad4fc7d786871",
+   "parameter_count": 70,
+   "file_bytes": 6603
+  },
+  "v2_datactl": {
+   "file_sha256": "35c181f638415c14121b1bad435f5dac37aeaac2658267927a3dc7501026b44f",
+   "weights_sha256": "49826e3db1ae49c0915da3152c56ae03ef4176e7461b376a348e1238065598df",
+   "parameter_count": 70,
+   "file_bytes": 6585
+  },
+  "v2_negated": {
+   "file_sha256": "b167ddc7866874a213ee460f2c8e6e633b1991dc0d49f5df0176cbe8ebcb222f",
+   "weights_sha256": "5bb02be899a80cc4598aebfbe122c25d8cd2f9a63e7862dddfe2a158125262ed",
+   "parameter_count": 70,
+   "file_bytes": 6440
+  }
+ },
+ "regression": {
+  "tests_geometry_full": "13290 passed, 12 failed, 6 skipped, 12 xfailed (pre-commit working tree)",
+  "failed_expected_freeze_guards": 11,
+  "failed_working_tree_cleanliness_test_cat16": "PASS after commit db2ee9a69 (re-run with test_construction_policy.py: 20 passed)",
+  "construction_policy_tests": "19/19",
+  "docs_gates": "test_docs_information_architecture.py + test_current_state_identity.py 45 passed",
+  "frontend_build": "tsc -b && vite build PASS",
+  "chromium_e2e": {
+   "advisor_off": "8/8",
+   "trained_policy": "8/8"
+  },
+  "freeze_verify_historical": "PASS (127, 7bd85b6e…)",
+  "freeze_verify": "EXPECTED_DRIFT (142 vs 127, f6bbdb21…)"
+ },
+ "flags_unchanged": {
+  "AXO_DYNAMIC_CONSTRUCTION_MODE": "off",
+  "AXO_MODEL2_ADVISOR_MODE": "off",
+  "HYBRID_ROUTE_MODE": "live",
+  "CACHE_VERSION": 158
+ },
+ "cache_version_decision": "NOT_BUMPED — /api/analyze, prompts, extraction surface and route policy are unchanged; trained_policy only reorders search on the no-store construction routes",
+ "verdict": {
+  "MODEL2_ADOPTION_DECISION": "KEEP_DETERMINISTIC_DEFAULT__V2_OPT_IN_EXPERIMENTAL",
+  "FULL_PRODUCT_GATE": "BLOCKED_BY_EXPECTED_FREEZE_DRIFT",
+  "MAIN_ANALYZE_INTEGRATION": "BLOCKED_SHARED_CONTRACT_APPROVAL",
+  "READY_FOR_OWNER_REVIEW": "YES"
+ },
+ "artifacts": {
+  "CONSTRUCTION_EXPERIENCE_SPEC.md": {
+   "bytes_lf": 4094,
+   "sha256_lf": "c08b8b0c4a603ab1f4a6fe70f3fb9060f5471b53629d31996c96dbfe85ed681d"
+  },
+  "DATASET_LEAKAGE_AND_QUALITY_AUDIT.json": {
+   "bytes_lf": 3555,
+   "sha256_lf": "34d81248bcd0fb666029d6b3209706a552f489af497e3d874efb9440d00cbaae"
+  },
+  "DYNAMIC_MULTISTEP_PLANNING_BENCHMARK.json": {
+   "bytes_lf": 20017,
+   "sha256_lf": "f2ebe657a1439d824e93961971b855067dbb26010e0bbf33cd618a68585d31db"
+  },
+  "e2e-advisor-off/REAL_USER_FLOW_E2E_REPORT.json": {
+   "bytes_lf": 1751,
+   "sha256_lf": "226fb3cd2a14c8530d762d655f365d4473a6ff1b32b875fe4beb7ed75a4c84fa"
+  },
+  "e2e-advisor-off/SCENE3D_INTERACTION_REGRESSION.json": {
+   "bytes_lf": 261,
+   "sha256_lf": "eed9a3da316da95c6b9ec304ffb5cccfc0db56c2702ea2804f04cd4066a46eaf"
+  },
+  "e2e-trained-policy/REAL_USER_FLOW_E2E_REPORT.json": {
+   "bytes_lf": 2183,
+   "sha256_lf": "708ec761d9537a27f04ce13d305da3e27218f40d9113145f20e1222b7799aaf9"
+  },
+  "e2e-trained-policy/SCENE3D_INTERACTION_REGRESSION.json": {
+   "bytes_lf": 261,
+   "sha256_lf": "eed9a3da316da95c6b9ec304ffb5cccfc0db56c2702ea2804f04cd4066a46eaf"
+  },
+  "ERROR_DRIVEN_LEARNING_COMPARISON.json": {
+   "bytes_lf": 20242,
+   "sha256_lf": "0be683e89bbdd3349f6f9a3f00a8c12c3e3f79f4b415b1eb6a6efc0b4ccf06e5"
+  },
+  "FINAL_MASTER_REPORT.md": {
+   "bytes_lf": 10050,
+   "sha256_lf": "b5d2505fece7fc407bc8a50392c205bfca40029e6cc581df48a8171751593999"
+  },
+  "MODEL2_FINAL_ADOPTION_DECISION.md": {
+   "bytes_lf": 3728,
+   "sha256_lf": "b6ff730892717f5d0091708df0c6cb98daef70c9bfcb0e5a750913176750078c"
+  },
+  "MODEL2_PERFORMANCE_AND_RESOURCE_REPORT.json": {
+   "bytes_lf": 3630,
+   "sha256_lf": "d56a1c5745c04904643931c717d4d77110db7be41e68c446f104e55c06ac775d"
+  },
+  "MODEL2_SECURITY_AND_FALLBACK_REPORT.json": {
+   "bytes_lf": 5288,
+   "sha256_lf": "39d750c6717595e0f380f908f2dbc5b4e3ddd7e11fc0a5eeebdf916d35112a06"
+  },
+  "MODEL2_TRAINABILITY_AND_ARCHITECTURE_DECISION.md": {
+   "bytes_lf": 4885,
+   "sha256_lf": "4067c3d43fcc6ed1aec6456bee939da08bdaeaddc12a0b6de438efad6340a180"
+  },
+  "MODEL2_V1_FAILURE_ANALYSIS.json": {
+   "bytes_lf": 15075,
+   "sha256_lf": "856fa7783aa9b562313c51092fdb13791f138c13c6a7af3c955df71ac10945fa"
+  },
+  "MODEL2_V1_TRAINING_REPORT.json": {
+   "bytes_lf": 14345,
+   "sha256_lf": "1673a9bedd976a64507f8eaeaca2e7eb1988bc4cc036c8c6f54ab4d09882d4b8"
+  },
+  "MODEL2_V2_TRAINING_REPORT.json": {
+   "bytes_lf": 14683,
+   "sha256_lf": "e9b42377741f2f56ce60cd5dccd21f6cdf54470469df2b561dba9123e9415e24"
+  },
+  "MODEL2_VERSION_REGISTRY.json": {
+   "bytes_lf": 29492,
+   "sha256_lf": "78c13c794582fa4d0691bd3c88de908cd6d8c68a3be27240c7221cbdfe4a190b"
+  },
+  "perf_run2.json": {
+   "bytes_lf": 1449,
+   "sha256_lf": "a1936138f0d34a861206ac3b76847fbcbf22d03aa523641c8210827372be30ed"
+  },
+  "perf_run3.json": {
+   "bytes_lf": 1449,
+   "sha256_lf": "61fb225fab2c5e68de25a6b1805b88dd8449770e90c425a4ed89fd1f591f1cbe"
+  },
+  "PREREGISTRATION.md": {
+   "bytes_lf": 4521,
+   "sha256_lf": "167e0bddc5a413cd32afadfe452bd938ca194eca401c5628a160cd339e1bc8d1"
+  },
+  "SCENE3D_TRAINABLE_POLICY_E2E_REPORT.json": {
+   "bytes_lf": 1897,
+   "sha256_lf": "90afc344a61da07ef2de3b76687b11fd54ecbfdae84f6c798bf51f447b742b3a"
+  },
+  "VERIFIED_CORRECTION_DATASET_MANIFEST.json": {
+   "bytes_lf": 991,
+   "sha256_lf": "d6fa471327268c769e49cc83716a8076ba12d296fd595f3ce1c38f2dbfabad9f"
+  },
+  "VERIFIED_TRAINING_DATASET_MANIFEST.json": {
+   "bytes_lf": 7049,
+   "sha256_lf": "d7e4f0585bb31202fb30d63098ce3dca3ef100ed5e78f228a0dbef2d83929db3"
+  }
+ }
+}
