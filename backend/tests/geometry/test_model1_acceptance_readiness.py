@@ -141,7 +141,7 @@ def test_bug_a2_tetrahedron_and_cube_never_fabricate_side_from_non_edge_metric()
     out2 = run_hybrid_offline(t_opp, ReplayExtractor({t_opp: pay2}), policy=pol)
     assert (out2.response.get("route_d") or {}).get("status") == "REFUSED"
 
-    # Case 3: Cube stating height/midsegment/opposite-edge -> NEVER fabricate side
+    # Case 3: Cube diagonal NEVER fabricates `regular_polygon.side`; P3 derives edge cleanly from topology -> V=27
     t_cube = "Cho hình lập phương ABCD.A'B'C'D' có đường chéo AC' = 3√3. Tính thể tích khối lập phương ABCD.A'B'C'D'."
     ctx3 = build_compact_clause_context(t_cube)
     fake3 = {"s": [0, "cube", 0, 1], "r": [{"c": 0, "p": "len", "a": "AC'", "q": "3√3"}], "g": [{"c": 1, "t": "vol", "tgt": 0}], "u": []}
@@ -149,7 +149,18 @@ def test_bug_a2_tetrahedron_and_cube_never_fabricate_side_from_non_edge_metric()
     assert pay3 is not None
     assert not any(p.get("kind") == "regular_polygon" and p.get("args", {}).get("side") for p in pay3["premises"])
     out3 = run_hybrid_offline(t_cube, ReplayExtractor({t_cube: pay3}), policy=pol)
-    assert (out3.response.get("route_d") or {}).get("status") == "REFUSED"
+    assert (out3.response.get("route_d") or {}).get("status") == "SERVED"
+    assert (out3.response.get("route_d") or {}).get("answers", {}).get("q1") == "27"
+
+    # Case 3b: Cube with empty/non-edge circumradius premise NEVER fabricates side or serves
+    t_cube_rad = "Cho hình lập phương ABCD.A'B'C'D' có bán kính mặt cầu ngoại tiếp bằng 3. Tính thể tích khối lập phương ABCD.A'B'C'D'."
+    ctx3b = build_compact_clause_context(t_cube_rad)
+    fake3b = {"s": [0, "cube", 0, 1], "r": [], "g": [{"c": 1, "t": "vol", "tgt": 0}], "u": []}
+    pay3b, _ = validate_and_lower_compact_clause(ctx=ctx3b, raw_slm_json=fake3b, closure_mode="v9", allow_parser_reconcile=False)
+    assert pay3b is not None
+    assert not any(p.get("kind") == "regular_polygon" and p.get("args", {}).get("side") for p in pay3b["premises"])
+    out3b = run_hybrid_offline(t_cube_rad, ReplayExtractor({t_cube_rad: pay3b}), policy=pol)
+    assert (out3b.response.get("route_d") or {}).get("status") == "REFUSED"
 
 
 # ── P1: 10-Dimension Minimal Counterfactual Pairs & Adversarial Safety ──────────────────────────────
@@ -172,11 +183,13 @@ def test_p1_minimal_counterfactual_pairs_all_dimensions(monkeypatch):
     reg_h = _run_text("Cho hình chóp tứ giác đều S.ABCD có đáy ABCD là hình vuông cạnh 4, đường cao bằng 6. Tính thể tích khối chóp S.ABCD.", monkeypatch)
     assert reg_h.status == "SERVED" and reg_h.response["route_d"]["answers"]["q1"] == "32"
 
-    # 4. Cube `cạnh` vs `đường chéo` -> faithful exact 27 vs fail-closed refusal (zero fabricated side)
+    # 4. Cube `cạnh = 3` (V=27) vs `đường chéo AC' = 3` (V=3√3) vs `AC' = 3√3` (V=27) -> strictly distinct by topology
     cube_edge = _run_text("Cho hình lập phương ABCD.A'B'C'D' có cạnh bằng 3. Tính thể tích khối lập phương ABCD.A'B'C'D'.", monkeypatch)
-    cube_diag = _run_text("Cho hình lập phương ABCD.A'B'C'D' có đường chéo AC' = 3√3. Tính thể tích khối lập phương ABCD.A'B'C'D'.", monkeypatch)
+    cube_diag_same = _run_text("Cho hình lập phương ABCD.A'B'C'D' có đường chéo AC' = 3. Tính thể tích khối lập phương ABCD.A'B'C'D'.", monkeypatch)
+    cube_diag_3sqrt3 = _run_text("Cho hình lập phương ABCD.A'B'C'D' có đường chéo AC' = 3√3. Tính thể tích khối lập phương ABCD.A'B'C'D'.", monkeypatch)
     assert cube_edge.status == "SERVED" and cube_edge.response["route_d"]["answers"]["q1"] == "27"
-    assert cube_diag.status != "SERVED"
+    assert cube_diag_same.status == "SERVED" and cube_diag_same.response["route_d"]["answers"]["q1"] == "3√3"
+    assert cube_diag_3sqrt3.status == "SERVED" and cube_diag_3sqrt3.response["route_d"]["answers"]["q1"] == "27"
 
     # 5. Tampered quote fails Source Gate while verbatim quote serves
     tampered_payload = dict(complete.local_parse_result.payload)  # type: ignore[union-attr]
