@@ -1,0 +1,77 @@
+{
+  "classification": "CURRENT_PENDING_TEMPLATE_METADATA_REFRESH_NOT_HUMAN_APPROVAL",
+  "tool": "backend/scripts/refresh_pending_templates.py",
+  "reason": "Re-freeze after the construction import-isolation fix; CACHE_VERSION 159 unchanged",
+  "runtime_identity_measured_system": "c7adfc72903136c3adf35da96923321e7f971ec6504ab41b11c5db57f267c2fe",
+  "rows": [
+    {
+      "study": "K-1",
+      "template": "D:/Documents/projects/algo-sim/.superpowers/worktrees/simulation-intent-slm-recovery/docs/evaluation/geometry/runs/hybrid-master-backend-replacement/k1-owner-approval.template.json",
+      "before": {
+        "measured_system": "95a1e8cfc2da54d971efc369cfe647cb219ed70516121ef4428d221dd5453623",
+        "runner_sha256": "10bc64bb4b5533c6b1136611e5d55ee3de98260e69057df6ca3641ed1f16645c",
+        "paired_harness_sha256": "73a8270a0556ba09db711b38e8c4bad81f2b95cdbee1bd632f43e0f6153d7df6",
+        "scorer_sha256": "8c330bd493f9d401f579b6383f1a1df2bc9172eee2530cf187be2024801b5a2d",
+        "measured_system_tree_hash": "95a1e8cfc2da54d971efc369cfe647cb219ed70516121ef4428d221dd5453623"
+      },
+      "after": {
+        "measured_system": "c7adfc72903136c3adf35da96923321e7f971ec6504ab41b11c5db57f267c2fe",
+        "runner_sha256": "10bc64bb4b5533c6b1136611e5d55ee3de98260e69057df6ca3641ed1f16645c",
+        "paired_harness_sha256": "73a8270a0556ba09db711b38e8c4bad81f2b95cdbee1bd632f43e0f6153d7df6",
+        "scorer_sha256": "8c330bd493f9d401f579b6383f1a1df2bc9172eee2530cf187be2024801b5a2d",
+        "measured_system_tree_hash": "c7adfc72903136c3adf35da96923321e7f971ec6504ab41b11c5db57f267c2fe"
+      },
+      "original_saved_as": "logs/prior-k1-owner-approval.template.json",
+      "original_sha256": "1f2e963b07977a7ce1b9ec0ed99e9c9d9f35a00044d47a6cf953e581d14ebb0c",
+      "new_sha256": "7985f37574ee31d28856ea4551e8fca9f8b0848603a60e61d41ec3482084d57f",
+      "owner_decision": "PENDING_OWNER_DECISION",
+      "paid_project_confirmed": false
+    },
+    {
+      "study": "S-2",
+      "template": "D:/Documents/projects/algo-sim/.superpowers/worktrees/simulation-intent-slm-recovery/docs/evaluation/geometry/runs/hybrid-master-backend-replacement/s2-owner-approval.template.json",
+      "before": {
+        "measured_system": "95a1e8cfc2da54d971efc369cfe647cb219ed70516121ef4428d221dd5453623",
+        "runner_sha256": "10bc64bb4b5533c6b1136611e5d55ee3de98260e69057df6ca3641ed1f16645c",
+        "paired_harness_sha256": "73a8270a0556ba09db711b38e8c4bad81f2b95cdbee1bd632f43e0f6153d7df6",
+        "scorer_sha256": "8c330bd493f9d401f579b6383f1a1df2bc9172eee2530cf187be2024801b5a2d",
+        "measured_system_tree_hash": "95a1e8cfc2da54d971efc369cfe647cb219ed70516121ef4428d221dd5453623"
+      },
+      "after": {
+        "measured_system": "c7adfc72903136c3adf35da96923321e7f971ec6504ab41b11c5db57f267c2fe",
+        "runner_sha256": "10bc64bb4b5533c6b1136611e5d55ee3de98260e69057df6ca3641ed1f16645c",
+        "paired_harness_sha256": "73a8270a0556ba09db711b38e8c4bad81f2b95cdbee1bd632f43e0f6153d7df6",
+        "scorer_sha256": "8c330bd493f9d401f579b6383f1a1df2bc9172eee2530cf187be2024801b5a2d",
+        "measured_system_tree_hash": "c7adfc72903136c3adf35da96923321e7f971ec6504ab41b11c5db57f267c2fe"
+      },
+      "original_saved_as": "logs/prior-s2-owner-approval.template.json",
+      "original_sha256": "528cc74256e4acb79ac98e7b14e1a7a628dbffb38ca88c17743d529fa99ba148",
+      "new_sha256": "559be0cc76313de3f92f778a0b39253661db5a52a93a4175e1a911d1204bfdc1",
+      "owner_decision": "PENDING_OWNER_DECISION",
+      "paid_project_confirmed": false
+    },
+    {
+      "study": "R-1",
+      "template": "D:/Documents/projects/algo-sim/.superpowers/worktrees/simulation-intent-slm-recovery/docs/evaluation/geometry/runs/hybrid-master-backend-replacement/r1-owner-approval.template.json",
+      "before": {
+        "measured_system": "95a1e8cfc2da54d971efc369cfe647cb219ed70516121ef4428d221dd5453623",
+        "runner_sha256": "10bc64bb4b5533c6b1136611e5d55ee3de98260e69057df6ca3641ed1f16645c",
+        "paired_harness_sha256": "73a8270a0556ba09db711b38e8c4bad81f2b95cdbee1bd632f43e0f6153d7df6",
+        "scorer_sha256": "8c330bd493f9d401f579b6383f1a1df2bc9172eee2530cf187be2024801b5a2d",
+        "measured_system_tree_hash": "95a1e8cfc2da54d971efc369cfe647cb219ed70516121ef4428d221dd5453623"
+      },
+      "after": {
+        "measured_system": "c7adfc72903136c3adf35da96923321e7f971ec6504ab41b11c5db57f267c2fe",
+        "runner_sha256": "10bc64bb4b5533c6b1136611e5d55ee3de98260e69057df6ca3641ed1f16645c",
+        "paired_harness_sha256": "73a8270a0556ba09db711b38e8c4bad81f2b95cdbee1bd632f43e0f6153d7df6",
+        "scorer_sha256": "8c330bd493f9d401f579b6383f1a1df2bc9172eee2530cf187be2024801b5a2d",
+        "measured_system_tree_hash": "c7adfc72903136c3adf35da96923321e7f971ec6504ab41b11c5db57f267c2fe"
+      },
+      "original_saved_as": "logs/prior-r1-owner-approval.template.json",
+      "original_sha256": "2a47bdc27807a43096834586859c7fd73ae4320010be952fb48b3a6317616d2a",
+      "new_sha256": "f9b37d5672b6f5ea540479380219851b028bb0aa1ab1e93a53c905335ef91aca",
+      "owner_decision": "PENDING_OWNER_DECISION",
+      "paid_project_confirmed": false
+    }
+  ]
+}
