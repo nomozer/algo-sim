@@ -706,6 +706,14 @@ def lap_ke_hoach(raw: Any, problem_text: str = "") -> KeHoach:
                     raise TuChoi("FACT_INCOMPLETE", f"{kh.fact}: lập phương cần đáy 4 đỉnh", (kh.fact,))
                 deu[frozenset(kh.day)] = phat(kh.fact + "_day", "regular_polygon", {"vertices": kh.day}, kh.quotes,
                                               "lăng trụ đều / lập phương ⇒ đáy đa giác đều")
+                if kh.loai == "cube" and len(kh.tren) == 4:
+                    phat(
+                        kh.fact + "_canh_ben_bang_day",
+                        "equal_length",
+                        {"segment_a": [kh.day[0], kh.tren[0]], "segment_b": [kh.day[0], kh.day[1]]},
+                        kh.quotes,
+                        "lập phương ⇒ cạnh bên bằng cạnh đáy",
+                    )
             elif kh.loai == "cuboid":
                 phat(kh.fact + "_day", "rectangle", {"vertices": kh.day}, kh.quotes, "hình hộp chữ nhật ⇒ đáy hình chữ nhật")
     for sf in k.curved_solids.values():
