@@ -234,12 +234,14 @@ async function main() {
     assert(!overflow, "Unexpected horizontal overflow on workspace home");
     flows.flow_1_clean_dist_boot = { passed: pageErrors.length === 0 && !overflow, page_errors: pageErrors.length };
 
-    // "Usable Scene3D" = the learner can act: canvas laid out, step toolbar at "Bước 1/N", the Next control enabled.
+    // "Usable Scene3D" = the learner can act: canvas laid out, step toolbar at "Bước 1/N", and the Next control enabled
+    // when there IS a next step (N > 1; a 1-step plan correctly disables it — run final-runtime-closure batch 1).
     const waitUsable = (timeout) => page.waitForFunction(() => {
       const bar = document.querySelector('[aria-label="Điều khiển bước dựng"]');
       const next = document.querySelector('button[aria-label="Bước sau"]');
       const canvas = document.querySelector(".geo3d-canvas canvas");
-      return Boolean(bar && /Bước 1\/\d+/.test(bar.textContent || "") && next && !next.disabled
+      const m = /Bước 1\/(\d+)/.exec((bar && bar.textContent) || "");
+      return Boolean(m && next && (Number(m[1]) === 1 || !next.disabled)
         && canvas && canvas.getBoundingClientRect().width > 0);
     }, null, { timeout });
 
