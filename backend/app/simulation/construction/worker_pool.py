@@ -53,12 +53,12 @@ def _init_worker() -> None:
         del os.environ[k]
     os.environ["ALLOW_LIVE_AI"] = "0"
     _exit_with_parent()
-    # Import what a job needs NOW, so a pre-spawned worker's first job does not pay ~2–3 s of imports (lifecycle run):
-    # the routes' implementations (router → integration, bridge, planner, Scene3D) and the Hybrid route + local parser
-    # that `analyze-text` calls. Never `app.main`, the database or a model runtime. Static imports: the product code has
-    # no dynamic-loading mechanism (test_structured_geometry_relations::test_Y).
-    from app.ai import adapter4_route, local_geometry_parser, slm_verified_normalizer  # noqa: F401
-    from . import router  # noqa: F401
+    # Import what a job needs NOW, so a pre-spawned worker's first job does not pay ~2–3 s of imports (lifecycle run).
+    # Static imports (no dynamic loading in product code); the `app.ai` part lives in integration.py, the package's only
+    # module allowed to import `app.ai`.
+    from . import integration, router  # noqa: F401
+
+    integration.preload_worker_modules()
 
 
 def _exit_with_parent() -> None:

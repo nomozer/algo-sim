@@ -80,6 +80,12 @@ def _agreement(authority: Any, goals: list[dict[str, Any]], plan_answers: list[d
     return worst or {"verdict": UNKNOWN, "reason": "NO_PLANS", "per_goal": []}
 
 
+def preload_worker_modules() -> None:
+    """Construction worker start (`worker_pool._init_worker`): the Hybrid route and local parser that `analyze-text`
+    calls, imported before the first job. Never `app.main`, the database or a model runtime."""
+    from app.ai import adapter4_route, local_geometry_parser, slm_verified_normalizer  # noqa: F401
+
+
 def _hook_work(raw_facts_payload: Any, problem_text: str, case_id: str, max_plans: int) -> dict[str, Any]:
     """The CPU part of the `/api/analyze` hook — bridge (Source Gate) → planner → L0–L4 → Scene3D bundle — run in a
     construction worker (or inline). Returns plain data; the API process compares answers and decides."""
