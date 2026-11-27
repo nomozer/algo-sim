@@ -18,8 +18,10 @@ inside opt-in ``HYBRID_ROUTE_MODE=local-slm`` (`/6` & `/7` ``compact_clause``). 
 from __future__ import annotations
 
 from dataclasses import dataclass
+import difflib
 import re
 from typing import Any
+import unicodedata
 
 from app.ai.local_geometry_parser import normalize_problem_text
 
@@ -294,7 +296,12 @@ def _clause_id_for_orig_pos(norm0: str, orig_pos: int) -> int:
     return len(re.findall(r"[.?!;\n]+", prefix))
 
 
-def _update_pos_map(pos_map: list[int], edits: list[tuple[int, int, str]]) -> list[int]:
+def _update_pos_map(
+    pos_map: list[int],
+    edits: list[tuple[int, int, str]],
+    *,
+    source_text: str | None = None,
+) -> list[int]:
     """Map current string character positions monotonically back to `norm0` positions."""
     if not edits:
         return pos_map
@@ -302,17 +309,84 @@ def _update_pos_map(pos_map: list[int], edits: list[tuple[int, int, str]]) -> li
     last = 0
     for s0, s1, repl in edits:
         new_map.extend(pos_map[last:s0])
-        orig_s0 = pos_map[s0]
-        orig_s1 = pos_map[s1]
-        k = len(repl)
-        if k > 0:
-            new_map.append(orig_s0)
-            for j in range(1, k):
-                interp = orig_s0 + round((orig_s1 - orig_s0) * j / k)
-                new_map.append(interp)
+        if source_text is not None and len(repl) > 0:
+            sub_orig = source_text[s0:s1]
+            if sub_orig == repl:
+                new_map.extend(pos_map[s0:s1])
+            else:
+                for tag, a1, a2, b1, b2 in difflib.SequenceMatcher(None, sub_orig, repl, autojunk=False).get_opcodes():
+                    if tag == "equal":
+                        new_map.extend(pos_map[s0 + a1 + t] for t in range(a2 - a1))
+                    elif tag in ("replace", "insert"):
+                        o0 = pos_map[s0 + a1]
+                        o1 = pos_map[s0 + a2]
+                        k = b2 - b1
+                        for j in range(k):
+                            new_map.append(o0 if j == 0 else o0 + round((o1 - o0) * j / k))
+        else:
+            orig_s0 = pos_map[s0]
+            orig_s1 = pos_map[s1]
+            k = len(repl)
+            if k > 0:
+                new_map.append(orig_s0)
+                for j in range(1, k):
+                    interp = orig_s0 + round((orig_s1 - orig_s0) * j / k)
+                    new_map.append(interp)
         last = s1
     new_map.extend(pos_map[last:])
     return new_map
+
+
+def _build_norm0_to_raw_map(raw_text: str, norm0: str) -> list[int]:
+    """Map every boundary `0..len(norm0)` in `norm0` monotonically back to `raw_text` offsets."""
+    raw_len = len(raw_text)
+    norm_len = len(norm0)
+    if raw_text == norm0:
+        return list(range(raw_len + 1))
+    if norm_len == 0:
+        return [0]
+
+    # Track combining-mark clusters through NFC + 1-to-1 symbol mapping
+    nfc_chars: list[str] = []
+    nfc_to_raw: list[int] = []
+    i = 0
+    while i < raw_len:
+        j = i + 1
+        while j < raw_len and unicodedata.combining(raw_text[j]) != 0:
+            j += 1
+        nfc_chunk = unicodedata.normalize("NFC", raw_text[i:j]).replace("\u2032", "'").replace("⟂", "⊥")
+        k_len = len(nfc_chunk)
+        for k_idx, ch in enumerate(nfc_chunk):
+            nfc_chars.append(ch)
+            nfc_to_raw.append(i if k_idx == 0 else i + round((j - i) * k_idx / k_len))
+        i = j
+    nfc_to_raw.append(raw_len)
+    s1 = "".join(nfc_chars)
+    if s1 == norm0:
+        return nfc_to_raw
+
+    opcodes = difflib.SequenceMatcher(None, s1, norm0, autojunk=False).get_opcodes()
+    norm0_to_raw: list[int] = []
+    for tag, i1, i2, j1, j2 in opcodes:
+        if tag == "equal":
+            norm0_to_raw.extend(nfc_to_raw[i1 + k] for k in range(j2 - j1))
+        elif tag in ("replace", "insert"):
+            m = j2 - j1
+            r0 = nfc_to_raw[i1]
+            r1 = nfc_to_raw[i2]
+            for k in range(m):
+                norm0_to_raw.append(r0 if k == 0 else r0 + round((r1 - r0) * k / m))
+
+    end_offset = nfc_to_raw[opcodes[-1][1]] if (opcodes and opcodes[-1][0] == "delete") else nfc_to_raw[len(s1)]
+    norm0_to_raw.append(end_offset)
+
+    # Enforce monotonic bounds within [0, raw_len]
+    prev = 0
+    for idx, val in enumerate(norm0_to_raw):
+        clamped = max(prev, min(raw_len, int(val)))
+        norm0_to_raw[idx] = clamped
+        prev = clamped
+    return norm0_to_raw
 
 
 def _sentence_bounds(text: str, s0: int, s1: int) -> tuple[int, int]:
@@ -469,7 +543,7 @@ def _apply_safe_sub(
         return cur, pos_map
     out_parts.append(cur[last:])
     new_cur = "".join(out_parts)
-    new_map = _update_pos_map(pos_map, edits)
+    new_map = _update_pos_map(pos_map, edits, source_text=cur)
     return new_cur, new_map
 
 
@@ -1701,6 +1775,7 @@ def normalize_for_slm_grounding(
     )
 
     norm0 = normalize_problem_text(raw_text or "")
+    norm0_to_raw = _build_norm0_to_raw_map(raw_text or "", norm0)
     steps: list[VerifiedNormalizationStep] = []
     ambiguity_flags: list[dict[str, Any]] = []
 
@@ -1725,6 +1800,7 @@ def normalize_for_slm_grounding(
             typo_detected=True,
             ambiguity_flags=tuple(ambiguity_flags),
             steps=(),
+            char_orig_map=tuple(norm0_to_raw),
         )
 
     cur = norm0
@@ -2374,7 +2450,7 @@ def normalize_for_slm_grounding(
         typo_detected=False,
         ambiguity_flags=(),
         steps=tuple(steps),
-        char_orig_map=tuple(pos_map),
+        char_orig_map=tuple(norm0_to_raw[min(max(0, p), len(norm0))] for p in pos_map),
     )
 
 

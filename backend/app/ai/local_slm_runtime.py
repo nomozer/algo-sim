@@ -57,6 +57,7 @@ _THINK_BLOCK_RE = re.compile(r"<think>.*?</think>\s*", re.DOTALL)
 _SHA256_STAT_CACHE: dict[str, tuple[int, int, str]] = {}
 _SHA256_CACHE_LOCK = threading.Lock()
 _MODEL1_FP_CACHE: dict[str, str] | None = None
+_MODEL1_FP_STAT_SIG: tuple[str, tuple[tuple[str, int, int], ...]] | None = None
 _MODEL1_FP_LOCK = threading.Lock()
 _MODEL1_SEMANTIC_MODULE_FILES: tuple[str, ...] = (
     "local_geometry_parser.py",
@@ -67,18 +68,35 @@ _MODEL1_SEMANTIC_MODULE_FILES: tuple[str, ...] = (
 )
 
 
+def _model1_fp_stat_signature(ai_dir: Path) -> tuple[str, tuple[tuple[str, int, int], ...]]:
+    entries: list[tuple[str, int, int]] = []
+    for fname in _MODEL1_SEMANTIC_MODULE_FILES:
+        fpath = ai_dir / fname
+        try:
+            st = fpath.stat()
+            entries.append((fname, int(st.st_mtime_ns), int(st.st_size)))
+        except OSError:
+            entries.append((fname, -1, -1))
+    return (str(ai_dir), tuple(entries))
+
+
 def model1_semantic_fingerprint_components(*, force_recompute: bool = False) -> dict[str, str]:
     """Checkout-path-independent, CRLF-normalized SHA-256 per semantic Model 1 module.
 
-    Detects parser/normalizer/extractor/router semantic logic changes even when coarse
-    version labels (`LOCAL_GEOMETRY_PARSER_VERSION`, `CACHE_VERSION`) have not been bumped.
+    NOTE ON STAT-SIGNATURE MEMOIZATION:
+    When `force_recompute=False` (per-request hot path), results are memoized in-process by
+    `(filename, st_mtime_ns, st_size)`. That stat tuple is NOT cryptographically equivalent to
+    full content hashing if a file is mutated in-place with identical byte length AND preserved
+    `st_mtime_ns` (e.g., `os.utime` / timestamp-preserving extract). Authoritative identity and
+    freeze/lock callers MUST pass `force_recompute=True` so actual file bytes are always hashed.
     """
-    global _MODEL1_FP_CACHE
+    global _MODEL1_FP_CACHE, _MODEL1_FP_STAT_SIG
+    ai_dir = Path(__file__).resolve().parent
+    stat_sig = _model1_fp_stat_signature(ai_dir)
     if not force_recompute:
         with _MODEL1_FP_LOCK:
-            if _MODEL1_FP_CACHE is not None:
+            if _MODEL1_FP_CACHE is not None and _MODEL1_FP_STAT_SIG == stat_sig:
                 return dict(_MODEL1_FP_CACHE)
-    ai_dir = Path(__file__).resolve().parent
     comps: dict[str, str] = {}
     for fname in _MODEL1_SEMANTIC_MODULE_FILES:
         fpath = ai_dir / fname
@@ -89,6 +107,7 @@ def model1_semantic_fingerprint_components(*, force_recompute: bool = False) -> 
             comps[fname] = "missing"
     with _MODEL1_FP_LOCK:
         _MODEL1_FP_CACHE = dict(comps)
+        _MODEL1_FP_STAT_SIG = stat_sig
     return comps
 
 
@@ -1014,6 +1033,10 @@ class LocalSlmInferenceResult:
     cached_prompt_tokens: int | None = None
     json_decode_ms: float = 0.0
     cache_prompt_enabled: bool = True
+    model_path: str | None = None
+    model_size_bytes: int | None = None
+    server_pid: int | None = None
+    server_log_path: str | None = None
 
 
 class LocalSlmRuntime:
@@ -1062,8 +1085,52 @@ class LocalSlmRuntime:
         self._active_threads: int | None = None
         self._provisioned: ProvisionedLocalSlm | None = None
         self._last_load_ms: float = 0.0
+        self._last_log_path: Path | None = None
         self._crash_recovery_count: int = 0
         self._timeout_recovery_count: int = 0
+
+    def _build_loaded_model_identity_locked(
+        self,
+        *,
+        alive: bool,
+        pid: int | None,
+        force_rehash: bool = False,
+    ) -> dict[str, Any] | None:
+        prov = self._provisioned
+        if prov is None:
+            return None
+        model_path = prov.model_path
+        actual_size: int | None = None
+        actual_sha: str | None = None
+        if model_path.is_file():
+            try:
+                actual_size = int(model_path.stat().st_size)
+                actual_sha = _compute_sha256(model_path, force_rehash=force_rehash)
+            except OSError:
+                actual_size = None
+                actual_sha = None
+        return {
+            "model_key": prov.model_spec.model_key,
+            "filename": prov.model_spec.filename,
+            "model_path": str(model_path),
+            "model_size_bytes": actual_size,
+            "expected_size_bytes": prov.model_spec.size_bytes,
+            "expected_sha256": prov.model_spec.sha256,
+            "actual_disk_sha256": actual_sha,
+            "sha256_matches_spec": bool(actual_sha == prov.model_spec.sha256),
+            "runtime_release_tag": prov.runtime_spec.release_tag,
+            "server_executable": str(prov.server_executable),
+            "last_log_path": str(self._last_log_path) if self._last_log_path is not None else None,
+            "server_alive": alive,
+            "server_pid": pid,
+        }
+
+    def loaded_model_identity(self, *, force_rehash: bool = False) -> dict[str, Any] | None:
+        """Return verified metadata for the last provisioned/loaded GGUF model (even after shutdown)."""
+        with self._proc_lock:
+            alive = self._proc is not None and self._proc.poll() is None
+            pid = self._proc.pid if alive and self._proc is not None else None
+            return self._build_loaded_model_identity_locked(alive=alive, pid=pid, force_rehash=force_rehash)
 
     def status(self) -> dict[str, Any]:
         with self._queue_lock:
@@ -1073,6 +1140,7 @@ class LocalSlmRuntime:
             pid = self._proc.pid if alive and self._proc is not None else None
             server_mem = get_process_memory_info(pid) if pid else None
             py_mem = get_process_memory_info(None)
+            loaded_identity = self._build_loaded_model_identity_locked(alive=alive, pid=pid, force_rehash=False)
             try:
                 plat_key = resolve_llama_cpp_runtime_spec().platform_key
             except LocalSlmRuntimeError:
@@ -1087,6 +1155,7 @@ class LocalSlmRuntime:
                 "active_model_key": self._active_model_key if alive else None,
                 "active_ctx_size": self._active_ctx_size if alive else None,
                 "active_threads": self._active_threads if alive else None,
+                "loaded_model_identity": loaded_identity,
                 "batch_size": self.batch_size,
                 "ubatch_size": self.ubatch_size,
                 "parallel_slots": self.parallel_slots,
@@ -1247,6 +1316,7 @@ class LocalSlmRuntime:
                 "MODEL_RUNTIME_UNAVAILABLE",
                 "Local model runtime log directory is not writable.",
             ) from exc
+        self._last_log_path = log_path
         cmd = [
             str(provisioned.server_executable),
             "-m",
@@ -1624,11 +1694,20 @@ class LocalSlmRuntime:
             else None
         )
 
+        actual_model_size = int(provisioned.model_path.stat().st_size)
+        actual_model_sha = _compute_sha256(provisioned.model_path, force_rehash=False)
+        if actual_model_sha != provisioned.model_spec.sha256:
+            raise LocalSlmRuntimeError(
+                "MODEL_CHECKSUM_MISMATCH",
+                f"Active model {provisioned.model_path} SHA-256 mismatch: {actual_model_sha} != {provisioned.model_spec.sha256}.",
+                status_code=503,
+            )
+
         return LocalSlmInferenceResult(
             raw_content=cleaned,
             parsed_json=parsed_json,
             model_key=provisioned.model_spec.model_key,
-            model_sha256=provisioned.model_spec.sha256,
+            model_sha256=actual_model_sha,
             runtime_version=LOCAL_SLM_RUNTIME_VERSION,
             server_load_time_ms=load_ms,
             inference_time_ms=infer_ms,
@@ -1649,6 +1728,10 @@ class LocalSlmRuntime:
             cached_prompt_tokens=int(timings["cache_n"]) if timings.get("cache_n") is not None else None,
             json_decode_ms=json_decode_ms,
             cache_prompt_enabled=bool(cache_prompt),
+            model_path=str(provisioned.model_path),
+            model_size_bytes=actual_model_size,
+            server_pid=server_pid,
+            server_log_path=str(self._last_log_path) if self._last_log_path is not None else None,
         )
 
 

@@ -130,6 +130,10 @@ _NEGATED_PREDICATE_RE = re.compile(
     r"|\bkhông\s+phải\s+(?:hình\s+vuông|hình\s+chữ\s+nhật|tam\s+giác\s+đều|tam\s+giác\s+vuông|lăng\s+trụ\s+đứng|chóp\s+đều)\b",
     re.IGNORECASE | re.UNICODE,
 )
+_NON_EDGE_SOLID_METRIC_RE = re.compile(
+    r"đường\s+cao|chiều\s+cao|đường\s+chéo|diện\s+tích|thể\s+tích|khoảng\s+cách|bán\s+kính|trung\s+đoạn|cạnh\s+đối",
+    re.IGNORECASE | re.UNICODE,
+)
 
 _PURE_QUESTION_RE = re.compile(
     r"^\s*(?:hãy\s+)?(?:tính|tìm|xác\s+định|hỏi|cho\s+biết|yêu\s+cầu\s+tính)\b",
@@ -3264,7 +3268,7 @@ def _expand_compact_relation(
                 and solid_info is not None
                 and "lập phương" in clow
                 and "cạnh" in clow
-                and not re.search(r"đường\s+chéo|diện\s+tích|thể\s+tích|khoảng\s+cách|bán\s+kính", clow)
+                and not _NON_EDGE_SOLID_METRIC_RE.search(clow)
                 and qty_entry.canon_expr in ctext
                 and set(seg).issubset(set(_parse_solid_vertices("prism", solid_info["notation"])))
             )
@@ -3772,17 +3776,24 @@ def validate_and_lower_compact_clause(
         base = _solid_base_vertices(solid_info)
         premises.append({"kind": "regular_pyramid", "args": {"apex": apex, "base": base}, "quote": solid_quote, "solid_id": "s1"})
         accepted_ops.append({"kind": "regular_pyramid", "clause_id": solid_raw[0]})
-        if use_v7 and "tứ diện đều" in cs_low and "cạnh" in cs_low:
+        if use_v7 and "tứ diện đều" in cs_low and not _NEGATED_PREDICATE_RE.search(cs_low):
             c_q_tet = [q for q in ctx.quantities if solid_raw[0] in q.clause_ids and q.implied_unit == ""]
-            if len(c_q_tet) == 1 and not _NEGATED_PREDICATE_RE.search(cs_low):
+            has_non_edge_tet_metric = bool(_NON_EDGE_SOLID_METRIC_RE.search(cs_low))
+            is_explicit_tet_edge = bool(
+                len(c_q_tet) == 1
+                and "cạnh" in cs_low
+                and not has_non_edge_tet_metric
+                and not re.search(r"\bcạnh\s+bằng\s+nhau\b", cs_low)
+            )
+            if is_explicit_tet_edge:
                 side_val = c_q_tet[0].canon_expr
                 premises.append({"kind": "regular_polygon", "args": {"vertices": base, "side": side_val}, "quote": ctext_s, "solid_id": "s1"})
                 premises.append({"kind": "segment_length", "args": {"segment": [apex, base[0]], "value": side_val}, "quote": ctext_s, "solid_id": "s1"})
                 accepted_ops.append({"kind": "tetrahedron_expansion", "clause_id": solid_raw[0]})
-        elif use_v7 and "tứ diện đều" in cs_low and not [q for q in ctx.quantities if solid_raw[0] in q.clause_ids] and not _NEGATED_PREDICATE_RE.search(cs_low):
-            premises.append({"kind": "regular_polygon", "args": {"vertices": base}, "quote": solid_quote, "solid_id": "s1"})
-            premises.append({"kind": "equal_length", "args": {"segment_a": [apex, base[0]], "segment_b": [base[0], base[1]]}, "quote": solid_quote, "solid_id": "s1"})
-            accepted_ops.append({"kind": "tetrahedron_unitless_expansion", "clause_id": solid_raw[0]})
+            else:
+                premises.append({"kind": "regular_polygon", "args": {"vertices": base}, "quote": solid_quote, "solid_id": "s1"})
+                premises.append({"kind": "equal_length", "args": {"segment_a": [apex, base[0]], "segment_b": [base[0], base[1]]}, "quote": solid_quote, "solid_id": "s1"})
+                accepted_ops.append({"kind": "tetrahedron_unitless_expansion", "clause_id": solid_raw[0]})
     elif solid_info["solid_type"] == "prism" and re.search(
         r"lăng\s+trụ\s+(?:tam\s+giác\s+|tứ\s+giác\s+)?đều|lăng\s+trụ\s+đứng|lập\s+phương|hộp\s+chữ\s+nhật",
         cs_low,
@@ -3799,9 +3810,7 @@ def validate_and_lower_compact_clause(
             # Find side length quantity in solid clause ONLY when the clause actually specifies a cube edge ("cạnh"),
             # NEVER when the sole quantity belongs to a space/face diagonal ("đường chéo"), area, volume, or radius!
             c_q = [q for q in ctx.quantities if solid_raw[0] in q.clause_ids and q.implied_unit == ""]
-            has_non_edge_cube_metric = bool(
-                re.search(r"đường\s+chéo|diện\s+tích|thể\s+tích|khoảng\s+cách|bán\s+kính", cs_low)
-            )
+            has_non_edge_cube_metric = bool(_NON_EDGE_SOLID_METRIC_RE.search(cs_low))
             if len(c_q) == 1 and "cạnh" in cs_low and not has_non_edge_cube_metric and not _NEGATED_PREDICATE_RE.search(cs_low):
                 side_val = c_q[0].canon_expr
                 premises.append({"kind": "regular_polygon", "args": {"vertices": b_verts, "side": side_val}, "quote": ctext_s, "solid_id": "s1"})
@@ -4607,6 +4616,10 @@ def run_local_slm_extraction(
                     cached_prompt_tokens=last_inf.cached_prompt_tokens,
                     json_decode_ms=last_inf.json_decode_ms,
                     cache_prompt_enabled=bool(cache_prompt),
+                    model_path=last_inf.model_path,
+                    model_size_bytes=last_inf.model_size_bytes,
+                    server_pid=last_inf.server_pid,
+                    server_log_path=last_inf.server_log_path,
                 )
                 raw_merged = merged
 
