@@ -10,6 +10,7 @@ launcher, the API interpreter and every spawned worker), so the measurement does
     python scripts/construction_worker_benchmark.py load --arms inline:2 process:1 process:2 process:4 \
         --clients 1 2 4 8 16 --reps 5 --write <file>
     python scripts/construction_worker_benchmark.py ipc --write <file>        # in-process: inline vs worker, same inputs
+    python scripts/construction_worker_benchmark.py lifecycle --write <file>  # warm start, worker kills, graceful stop
 
 Memory: Windows reads PeakWorkingSetSize / WorkingSetSize per process; Linux reads VmHWM / RSS and, when present,
 PSS (`smaps_rollup`) and the cgroup's `memory.peak`. A sum of per-process PEAKS is an upper bound (peaks at different
@@ -91,6 +92,10 @@ def _mem(pid: int) -> dict[str, Any] | None:
         if not h:
             return None
         try:
+            code = wintypes.DWORD()
+            # an exited process stays openable while anyone (e.g. our own Popen) holds a handle: not alive
+            if not k32.GetExitCodeProcess(h, ctypes.byref(code)) or code.value != 259:  # STILL_ACTIVE
+                return None
             c = PMC()
             c.cb = ctypes.sizeof(PMC)
             k32.K32GetProcessMemoryInfo.argtypes = [wintypes.HANDLE, ctypes.POINTER(PMC), wintypes.DWORD]
@@ -330,6 +335,143 @@ def cmd_ipc(args: argparse.Namespace) -> None:
                             "worker_cold_start_ms": round(cold_ms, 1), "ipc_overhead_ms": _stats(ipc), "rows": rows})
 
 
+# --------------------------------------------------------------------------------------------------------- lifecycle
+def _kill(pid: int) -> None:
+    subprocess.run(["taskkill", "/F", "/PID", str(pid)] if os.name == "nt" else ["kill", "-9", str(pid)], capture_output=True)
+
+
+def _cmd(p: int) -> str:
+    try:
+        return (Path(f"/proc/{p}/cmdline").read_bytes().replace(b"\0", b" ").decode() if os.name != "nt" else
+                subprocess.run(["powershell", "-NoProfile", "-Command", f"(Get-CimInstance Win32_Process -Filter 'ProcessId={p}').CommandLine"],
+                               capture_output=True, text=True).stdout.strip())
+    except OSError:
+        return ""
+
+
+def _role(p: int) -> str:
+    c = _cmd(p)
+    return "worker" if "spawn_main" in c else "uvicorn" if "uvicorn" in c else (c[:60] or "gone")
+
+
+def _workers(root: int) -> list[int]:
+    """Spawned pool workers in the server tree (their command line names multiprocessing's spawn entry point)."""
+    return [p for p in _tree(root) if "spawn_main" in (c := _cmd(p)) and "resource_tracker" not in c]
+
+
+def _api_interpreter(root: int) -> int:
+    """The interpreter running uvicorn: the deepest uvicorn process of the tree (a venv launcher may sit above it)."""
+    return [p for p in _tree(root) if _role(p) == "uvicorn"][-1]
+
+
+def cmd_lifecycle(args: argparse.Namespace) -> None:
+    """Real server, process mode, K=2: warm start, idle worker crash, crash during a job, graceful stop, survivors."""
+    import httpx
+
+    text = _texts()[0]
+    port = _free_port()
+    env = {**os.environ, "AXO_CONSTRUCTION_ROUTES": "open", "AXO_CONSTRUCTION_EXECUTION": "process",
+           "AXO_CONSTRUCTION_MAX_ACTIVE_SEARCHES": "2", "ALLOW_LIVE_AI": "0", "GEMINI_API_KEY": "", "PYTHONIOENCODING": "utf-8"}
+    flags = subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0
+    t0 = time.perf_counter()
+    srv = subprocess.Popen([sys.executable, "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", str(port), "--log-level", "warning"],
+                           cwd=str(BACKEND), env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=flags,
+                           start_new_session=os.name != "nt")
+    base, url = f"http://127.0.0.1:{port}", f"http://127.0.0.1:{port}/api/simulation/construction/analyze-text"
+    rec: dict[str, Any] = {"schema": "construction-worker-lifecycle/1", "platform": sys.platform, "steps": []}
+
+    def step(name: str, **kv: Any) -> None:
+        rec["steps"].append({"step": name, **kv})
+        print(json.dumps(rec["steps"][-1]), flush=True)
+
+    def post() -> tuple[int, Any, float]:
+        a = time.perf_counter()
+        r = httpx.post(url, json={"problem_text": text}, timeout=60)
+        return r.status_code, (r.json() or {}).get("reason_code") if r.status_code >= 500 else (r.json() or {}).get("answer"), round((time.perf_counter() - a) * 1000.0, 1)
+
+    try:
+        for _ in range(480):
+            try:
+                if httpx.get(f"{base}/api/health", timeout=1).status_code == 200:
+                    break
+            except httpx.HTTPError:
+                time.sleep(0.25)
+        w0 = _workers(srv.pid)
+        step("warm_start", boot_to_health_s=round(time.perf_counter() - t0, 2), workers=len(w0), tree=len(_tree(srv.pid)))
+        s, a, ms = post()
+        step("first_request", status=s, answer=a, ms=ms)
+        _kill(w0[0])
+        time.sleep(1.0)
+        s, a, ms = post()
+        step("after_idle_worker_killed", status=s, answer=a, ms=ms, workers=len(_workers(srv.pid)))
+        res: list[tuple[int, Any, float]] = []
+        th = [threading.Thread(target=lambda: res.append(post())) for _ in range(2)]
+        [t.start() for t in th]
+        time.sleep(0.08)
+        busy = _workers(srv.pid)
+        if busy:
+            _kill(busy[0])
+        [t.join() for t in th]
+        step("worker_killed_during_jobs", results=[{"status": r[0], "reason_or_answer": r[1], "ms": r[2]} for r in res])
+        a = time.perf_counter()
+        s, ans, ms = post()
+        step("recovery_request", status=s, answer=ans, ms=ms, workers=len(_workers(srv.pid)))
+        h = httpx.get(f"{base}/api/health", timeout=5)
+        step("health_after_faults", status=h.status_code)
+    finally:
+        pids = _tree(srv.pid)
+        roles = {p: _role(p) for p in pids}
+        t1 = time.perf_counter()
+        if os.name == "nt":
+            import signal
+
+            srv.send_signal(signal.CTRL_BREAK_EVENT)
+        else:
+            srv.terminate()
+        try:
+            srv.wait(timeout=30)
+            exited = True
+        except subprocess.TimeoutExpired:
+            exited = False
+        alive: dict[str, list[str]] = {}
+        for at in (1.5, 5.0, 15.0):
+            time.sleep(max(0.0, at - (time.perf_counter() - t1)))
+            alive[str(at)] = [f"{p}:{roles[p]}" for p in pids if _mem(p) is not None]
+        step("graceful_stop", signal="CTRL_BREAK_EVENT" if os.name == "nt" else "SIGTERM", launcher_exited=exited,
+             tree_before=[f"{p}:{r}" for p, r in roles.items()], alive_after_s=alive)
+        for p in pids:
+            if _mem(p) is not None:
+                _kill(p)
+
+    # Hard death of the API interpreter itself (OOM kill, crash): do its workers exit or stay orphaned?
+    port = _free_port()
+    srv = subprocess.Popen([sys.executable, "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", str(port), "--log-level", "warning"],
+                           cwd=str(BACKEND), env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=flags,
+                           start_new_session=os.name != "nt")
+    pids = []
+    try:
+        for _ in range(480):
+            try:
+                if httpx.get(f"http://127.0.0.1:{port}/api/health", timeout=1).status_code == 200:
+                    break
+            except httpx.HTTPError:
+                time.sleep(0.25)
+        pids = _tree(srv.pid)
+        workers, api = _workers(srv.pid), _api_interpreter(srv.pid)
+        t2 = time.perf_counter()
+        _kill(api)
+        alive = {}
+        for at in (1.0, 5.0, 15.0):
+            time.sleep(max(0.0, at - (time.perf_counter() - t2)))
+            alive[str(at)] = [w for w in workers if _mem(w) is not None]
+        step("api_interpreter_hard_killed", workers=workers, workers_alive_after_s=alive)
+    finally:
+        for p in pids + [srv.pid]:
+            if _mem(p) is not None:
+                _kill(p)
+    CPH._write(args.write, rec)
+
+
 def _strip_ms(x: Any) -> Any:
     if isinstance(x, dict):
         return {k: _strip_ms(v) for k, v in x.items() if not k.endswith("_ms")}
@@ -350,8 +492,10 @@ def main() -> int:
     ip = sub.add_parser("ipc")
     ip.add_argument("--limit", type=int, default=40)
     ip.add_argument("--write")
+    lc = sub.add_parser("lifecycle")
+    lc.add_argument("--write")
     args = ap.parse_args()
-    {"load": cmd_load, "ipc": cmd_ipc}[args.cmd](args)
+    {"load": cmd_load, "ipc": cmd_ipc, "lifecycle": cmd_lifecycle}[args.cmd](args)
     return 0
 
 

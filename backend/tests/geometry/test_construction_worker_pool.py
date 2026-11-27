@@ -283,3 +283,56 @@ def test_routes_return_the_same_body_from_a_worker_and_map_a_dead_worker_to_503(
 def _sleep_route(*_a):
     time.sleep(0.6)
     return b"{}", 200
+
+
+_ORPHAN_PARENT = r'''
+import os, sys, time
+sys.path.insert(0, sys.argv[1])
+from app.simulation.construction.worker_pool import WorkerPool, _ping
+if __name__ == "__main__":
+    p = WorkerPool(2)
+    p.warm()
+    print(",".join(str(x) for x in p.pids()), flush=True)
+    time.sleep(0.5)
+    os._exit(9)  # the API process dies without shutting its pool down
+'''
+
+
+def test_workers_exit_when_their_parent_dies_without_shutdown(tmp_path):
+    import subprocess
+
+    from app.simulation.construction import worker_pool as W
+
+    script = tmp_path / "parent.py"
+    script.write_text(_ORPHAN_PARENT, encoding="utf-8")
+    backend = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    out = subprocess.run([sys.executable, str(script), backend], capture_output=True, text=True, timeout=120)
+    pids = [int(x) for x in out.stdout.strip().split(",") if x]
+    assert len(pids) == 2, out.stderr[-2000:]
+    deadline = time.time() + 15
+    while time.time() < deadline and any(_alive(p) for p in pids):
+        time.sleep(0.2)
+    assert not any(_alive(p) for p in pids), "orphaned construction workers"
+    assert W._exit_with_parent  # the guard under test
+
+
+def _alive(pid: int) -> bool:
+    if os.name != "nt":
+        try:
+            os.kill(pid, 0)
+            return True
+        except OSError:
+            return False
+    import ctypes
+    from ctypes import wintypes
+
+    k32 = ctypes.windll.kernel32
+    k32.OpenProcess.restype = wintypes.HANDLE
+    h = k32.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+    if not h:
+        return False
+    try:
+        code = wintypes.DWORD()
+        return bool(k32.GetExitCodeProcess(h, ctypes.byref(code))) and code.value == 259
+    finally:
+        k32.CloseHandle(h)

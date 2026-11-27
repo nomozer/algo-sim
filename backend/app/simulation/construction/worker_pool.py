@@ -52,6 +52,33 @@ def _init_worker() -> None:
     for k in [k for k in os.environ if _SECRET.search(k)]:
         del os.environ[k]
     os.environ["ALLOW_LIVE_AI"] = "0"
+    _exit_with_parent()
+    # Import what a job needs NOW, so a pre-spawned worker's first job does not pay ~2–3 s of imports (lifecycle run).
+    import importlib
+
+    for m in _PRELOAD:
+        importlib.import_module(m)
+
+
+#: The job modules: the hook's search (integration) and the routes' implementations (router → bridge, planner, Scene3D),
+#: plus the Hybrid route and local parser that `analyze-text` calls. Never `app.main`, the database or a model runtime.
+_PRELOAD = ("app.simulation.construction.router", "app.ai.adapter4_route", "app.ai.local_geometry_parser", "app.ai.slm_verified_normalizer")
+
+
+def _exit_with_parent() -> None:
+    """A worker exits when the API process dies without shutting the pool down (crash, OOM kill): otherwise it stays an
+    orphan — measured on Windows, workers alive 15 s after the API interpreter was killed (lifecycle run)."""
+    import multiprocessing.connection
+
+    parent = multiprocessing.parent_process()
+    if parent is None:
+        return
+
+    def watch() -> None:
+        multiprocessing.connection.wait([parent.sentinel])
+        os._exit(0)
+
+    threading.Thread(target=watch, name="exit-with-parent", daemon=True).start()
 
 
 def _env_snapshot() -> dict[str, str]:
