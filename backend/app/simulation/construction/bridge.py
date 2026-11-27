@@ -35,11 +35,11 @@ def bridge_verified_facts_to_construction_input(
     *,
     case_id: str,
     problem_text: str,
-    raw_facts_payload: dict[str, Any],
+    raw_facts_payload: Any,
     point_distance_semantics: bool = False,
 ) -> VerifiedBridgeOutcome:
     """Translate verified `typed-facts/2` or `typed-fact-next/2` without bypassing `Source Gate`."""
-    schema = raw_facts_payload.get("schema") or raw_facts_payload.get("schema_version")
+    schema = (raw_facts_payload.get("schema") or raw_facts_payload.get("schema_version")) if isinstance(raw_facts_payload, dict) else getattr(raw_facts_payload, "schema_version", None)
     try:
         if schema == "typed-fact-next/2":
             tf2 = bridge_v2(raw_facts_payload)
@@ -176,7 +176,7 @@ def bridge_verified_facts_to_construction_input(
         solid_spec=solid_spec,
         chart_premises=chart_premises,
         pending_constructions=pending,
-        length_unit="a",
+        length_unit=str((raw_facts_payload.get("length_unit") if isinstance(raw_facts_payload, dict) else getattr(raw_facts_payload, "length_unit", None)) or "1"),
     )
     return VerifiedBridgeOutcome(
         VERIFIED_INPUT_BRIDGE_VERSION,

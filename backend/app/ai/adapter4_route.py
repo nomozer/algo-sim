@@ -62,7 +62,7 @@ def run_typed_fact_next_v2_route(raw: Any) -> KetQuaTuyen:
             clar["spans"] = quote_spans(source, clar["quote"])   # offsets in the RAW source (a model input is stripped)
         if r.status == "SERVED" and (sgc := _source_goal_completion(r, source)):
             r.details = {**(r.details or {}), "source_goal_completion": sgc}
-        if r.status == "SERVED" and isinstance(raw, dict):
+        if r.status == "SERVED" and (isinstance(raw, dict) or getattr(raw, "schema_version", None) == "typed-fact-next/2"):
             # Optional dynamic construction steps (AXO_DYNAMIC_CONSTRUCTION_MODE=experimental; default off ⇒ no-op) on the
             # SAME verified facts; attached only when every plan's answers equal this result's. Hybrid stays the authority.
             from app.simulation.construction.integration import verified_construction_for_served_result

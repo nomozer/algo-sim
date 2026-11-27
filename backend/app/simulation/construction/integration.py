@@ -46,13 +46,27 @@ def dynamic_cache_policy_suffix() -> str:
 
 
 def answers_agree(authority: dict[str, Any] | None, dynamic: dict[str, Any] | None) -> bool:
-    """Hybrid (Registry/engine) is the answer authority. The planner's answers are usable only if EVERY goal it
-    answered has the same canonical exact text there (whitespace-insensitive). Different exact values never format
-    to the same text, so a format difference can only refuse, never accept a wrong answer."""
+    """Hybrid (Registry/engine) is the answer authority. Checks canonical string equality first, then exact
+    squared-rational equality (`engine.binh_phuong`) for non-angle magnitudes (e.g. `15√34/34` == `15*sqrt(34)/34`)."""
     if not authority or not dynamic:
         return False
+    from app.simulation.geometry_functions.engine import binh_phuong
+
     norm = lambda v: "".join(str(v).split())  # noqa: E731
-    return all(k in authority and norm(authority[k]) == norm(v) for k, v in dynamic.items())
+    for k, v in dynamic.items():
+        if k not in authority:
+            return False
+        a_s, d_s = norm(authority[k]), norm(v)
+        if a_s == d_s:
+            continue
+        if "°" in a_s or "°" in d_s or a_s.startswith("-") or d_s.startswith("-"):
+            return False
+        try:
+            if binh_phuong(a_s) != binh_phuong(d_s):
+                return False
+        except Exception:
+            return False
+    return True
 
 
 def verified_construction_for_served_result(
@@ -297,6 +311,8 @@ def analyze_text_with_dynamic_construction(
     max_plans: int = 3,
     advisor_mode: str | None = None,
     pedagogical_preference: str = "synthetic_pedagogical",
+    allow_model1_fallback: bool = False,
+    slm_runtime: Any = None,
 ) -> dict[str, Any]:
     """Local Vietnamese geometry problem -> Source Gate -> Dynamic Planner v2 -> Scene3D envelope."""
     from app.ai import adapter4_route
@@ -322,14 +338,53 @@ def analyze_text_with_dynamic_construction(
             "elapsed_ms": 0.0,
         }
 
-    parsed = parse_geometry_problem_locally(clean_text)
-    if parsed.status != "LOCAL_PARSE_COMPLETE" or not isinstance(parsed.payload, dict):
+    from app.ai.slm_verified_normalizer import normalize_for_slm_grounding
+
+    v3_norm = normalize_for_slm_grounding(clean_text, normalizer_version="v3")
+    parse_text = v3_norm.canonical_text if (not v3_norm.typo_detected and v3_norm.changed) else clean_text
+    parsed = parse_geometry_problem_locally(parse_text)
+    raw_facts_payload: dict[str, Any] | None = (
+        parsed.payload if parsed.status == "LOCAL_PARSE_COMPLETE" and isinstance(parsed.payload, dict) else None
+    )
+    bridge_problem_text = parse_text if raw_facts_payload is not None else clean_text
+    extraction_source = "LOCAL_DETERMINISTIC_PARSER"
+
+    if raw_facts_payload is None and allow_model1_fallback and not v3_norm.typo_detected:
+        from app.ai.local_slm_extractor import run_local_slm_extraction
+
+        slm_res = run_local_slm_extraction(
+            parse_text,
+            model_key="v9",
+            closure_mode="v9",
+            normalizer_version="v3",
+            runtime=slm_runtime,
+            allow_download=False,
+        )
+        if slm_res.ok and isinstance(slm_res.canonical_payload, dict):
+            raw_facts_payload = slm_res.canonical_payload
+            bridge_problem_text = str(raw_facts_payload.get("problem_text") or clean_text)
+            extraction_source = "LOCAL_SLM_GROUNDED"
+        else:
+            return {
+                "schema_version": "dynamic-construction-analyze-text/1",
+                "status": "REFUSED",
+                "stage": "MODEL1_SLM_FALLBACK",
+                "parse_status": parsed.status,
+                "failure_code": slm_res.reason_code or parsed.reason_code or "SLM_EXTRACTION_REFUSED",
+                "failure_detail": slm_res.detail or "Model 1 local extraction refused input.",
+                "envelope": None,
+                "route_d": None,
+                "multiplan_bundle": None,
+                "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 3),
+            }
+
+    if raw_facts_payload is None:
         return {
             "schema_version": "dynamic-construction-analyze-text/1",
             "status": "REFUSED",
             "stage": "LOCAL_PARSE",
             "parse_status": parsed.status,
-            "failure_code": parsed.reason_code or "PARSE_REJECTED",
+            "failure_code": ("TYPO_OR_AMBIGUOUS_INPUT" if v3_norm.typo_detected else None) or parsed.reason_code or "PARSE_REJECTED",
             "failure_detail": parsed.fallback_reason or f"Local geometry parser refused input ({parsed.status}).",
             "envelope": None,
             "route_d": None,
@@ -339,8 +394,8 @@ def analyze_text_with_dynamic_construction(
 
     bridge_res = bridge_verified_facts_to_construction_input(
         case_id=cid,
-        problem_text=clean_text,
-        raw_facts_payload=parsed.payload,
+        problem_text=bridge_problem_text,
+        raw_facts_payload=raw_facts_payload,
     )
     if not bridge_res.accepted or bridge_res.frame is None or not bridge_res.goal_specs:
         return {
