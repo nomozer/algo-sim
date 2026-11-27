@@ -1417,7 +1417,13 @@ class _Dung:
             if cube_eq_ids is not None:
                 break
         if cube_eq_ids is None:
-            return None
+            from .registry import _LAP_PHUONG, chuan_hoa
+
+            p_call = next((c for c in self.calls if c.id == k.call), None)
+            if p_call is not None and any(_LAP_PHUONG.search(chuan_hoa(q)) for q in p_call.quotes):
+                cube_eq_ids = {k.call}
+            else:
+                return None
 
         # Collect every implied `s²` candidate `(s2_val, call_ids, rule_id, cert_name)` across the 8 cube vertices
         candidates: list[tuple[Fraction, set[str], str, str]] = []
@@ -1489,15 +1495,16 @@ class _Dung:
             if r_id in ("CUBE_SPACE_DIAGONAL_TO_EDGE", "CUBE_FACE_DIAGONAL_TO_EDGE"):
                 chosen_rule, chosen_cert = r_id, cert_name
 
-        if chosen_rule != "EXPLICIT_SIDE":
-            self._ghi_dan_xuat(
-                chosen_rule,
-                f"{vong[0]}{vong[1]}",
-                LENGTH,
-                s2_val,
-                tuple(sorted(merged_ids)),
-                chosen_cert,
-            )
+        if chosen_rule == "EXPLICIT_SIDE":
+            return s2_val, {reg_call.id}
+        self._ghi_dan_xuat(
+            chosen_rule,
+            f"{vong[0]}{vong[1]}",
+            LENGTH,
+            s2_val,
+            tuple(sorted(merged_ids)),
+            chosen_cert,
+        )
         return s2_val, merged_ids
 
     def bo_cuc_day(self) -> None:
