@@ -27,7 +27,6 @@ No directory is whitelisted; the scanner keeps running on everything else.
 
 ```powershell
 $f = 'D:\Documents\projects\algo-sim\.superpowers\worktrees\simulation-intent-slm-recovery\docs\evaluation\geometry\runs\publication-safety-remediation\publication_exceptions.json'
-uns\publication-safety-remediation\publication_exceptions.json'
 $ok = @{
   'docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-2/stderr.log|6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41' = 'c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2'
   'docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-3/stderr.log|6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41' = 'c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2'
