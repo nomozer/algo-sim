@@ -99,7 +99,10 @@ function startStaticAndProxyGateway(distDir, apiPort) {
             port: apiPort,
             path: req.url,
             method: req.method,
-            headers: { ...req.headers, host: `127.0.0.1:${apiPort}` },
+            // Keep the browser's Host, as a real reverse proxy (and the vite dev proxy) does: the backend's CSRF guard
+            // (main 2f2adc56c/473cb68de) accepts a mutating request whose Origin matches the request's own Host.
+            // Rewriting Host to the backend port made every POST a 403 (run final-main-sync-release-candidate).
+            headers: { ...req.headers },
           },
           (proxyRes) => {
             res.writeHead(proxyRes.statusCode || 502, proxyRes.headers);
