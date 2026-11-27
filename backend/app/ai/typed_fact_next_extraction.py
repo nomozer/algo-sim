@@ -5,6 +5,7 @@ from copy import deepcopy
 from dataclasses import dataclass
 import hashlib
 import json
+import os
 import re
 from typing import Any, Callable, Mapping, Protocol
 
@@ -986,7 +987,10 @@ class TransportExtractor:
             raise _TuChoiAI("HYBRID_DEADLINE_EXCEEDED", "transport timed out") from None
         except Exception:
             raise _TuChoiAI("PROVIDER_ERROR", "transport failed") from None
-        return _normalize_transport_payload(parse_response(body, {}))
+        parsed_wire = parse_response(body, {})
+        if os.getenv('AXO_CAPTURE_WIRE_DIAGNOSTICS') == '1':
+            self.last_wire_diagnostic = summarize_wire_payload_shape(parsed_wire)
+        return _normalize_transport_payload(parsed_wire)
 
 
 def _occurrences(source_text: str, quote: str) -> tuple[tuple[int, int], ...]:
@@ -1034,9 +1038,14 @@ def extract_typed_fact_next_v2(problem_text: str, extractor: Extractor) -> Extra
 
     Semantic completeness and geometry verification belong to the existing /4 route's Registry gate.
     """
-    diagnostics = {"validation": "NOT_VALIDATED", "semantic_gate": "NOT_EXECUTED"}
+    diagnostics: dict[str, Any] = {"validation": "NOT_VALIDATED", "semantic_gate": "NOT_EXECUTED"}
+    capture_diag = os.getenv("AXO_CAPTURE_WIRE_DIAGNOSTICS") == "1"
+    raw: Any = None
     try:
         raw = extractor.extract(problem_text)
+        if capture_diag:
+            pre_diag = getattr(extractor, "last_wire_diagnostic", None) or summarize_wire_payload_shape(raw)
+            diagnostics["wire_diagnostic"] = pre_diag
         if raw is None:
             return ExtractionResult(None, "NO_RECORDED_EXTRACTION", diagnostics)
         if not isinstance(raw, dict) or raw.get("schema_version") != TYPED_FACT_NEXT_V2_SCHEMA_VERSION:
@@ -1050,8 +1059,55 @@ def extract_typed_fact_next_v2(problem_text: str, extractor: Extractor) -> Extra
         payload = parse_typed_fact_next_v2(raw).model_copy(update={"problem_text": problem_text})
         _check_premise_roles(payload, problem_text)
     except (TypedFactNextValidationError, _TuChoiAI) as exc:
+        if capture_diag and 'wire_diagnostic' not in diagnostics:
+            pre_diag = getattr(extractor, 'last_wire_diagnostic', None) or (summarize_wire_payload_shape(raw) if raw is not None else None)
+            if pre_diag is not None:
+                diagnostics['wire_diagnostic'] = pre_diag
         return ExtractionResult(None, exc.code, diagnostics)
     except Exception:
         return ExtractionResult(None, "EXTRACTOR_INTERNAL_ERROR", diagnostics)
     diagnostics["validation"] = "SCHEMA_AND_SOURCE_IDENTITY/QUOTE_VALID"
     return ExtractionResult(payload, None, diagnostics, references)
+
+
+# ── Proposal P2: Sanitized Pre-Normalize Wire Structure Diagnostics (`ALLOW_LIVE_AI=0` safe) ─────────────────────────
+_SENSITIVE_WIRE_KEYS = frozenset({"api_key", "apikey", "x-goog-api-key", "authorization", "token", "secret", "password"})
+
+
+def summarize_wire_payload_shape(raw_wire: Any, *, max_depth: int = 5) -> dict[str, Any]:
+    """Build a secret-free structural summary of parsed wire JSON BEFORE `_normalize_wire_payload`.
+
+    Captures key names, container lengths, enum/kind tags, and quote byte-lengths (never raw user prose or credentials)
+    so L4/L5 transport/schema failures can be diagnosed from fixtures or an approved bounded capture without relaxing
+    `parse_typed_fact_next_v2` or `Source Gate`.
+    """
+    def _walk(val: Any, depth: int) -> Any:
+        if depth <= 0:
+            return f"<{type(val).__name__}>"
+        if val is None or isinstance(val, bool):
+            return val
+        if isinstance(val, (int, float)):
+            return type(val).__name__
+        if isinstance(val, str):
+            return f"str(len={len(val)})"
+        if isinstance(val, list):
+            return {"type": "list", "len": len(val), "sample": [_walk(x, depth - 1) for x in val[:4]]}
+        if isinstance(val, dict):
+            out_d: dict[str, Any] = {}
+            for k, v in list(val.items())[:24]:
+                ks = str(k)
+                if ks.lower() in _SENSITIVE_WIRE_KEYS:
+                    out_d[ks] = "<REDACTED>"
+                elif ks in ("kind", "schema_version", "solid_type", "plane_kind", "goal_type", "nlu_class", "style_role"):
+                    out_d[ks] = v if isinstance(v, str) and len(v) <= 64 else f"str(len={len(str(v))})"
+                else:
+                    out_d[ks] = _walk(v, depth - 1)
+            return out_d
+        return f"<{type(val).__name__}>"
+
+    return {
+        "diagnostic_schema": "typed-fact-next-wire-diagnostic/1",
+        "live_capture_status": "BLOCKED_LIVE_CAPTURE_APPROVAL" if os.getenv("ALLOW_LIVE_AI") == "0" else "LIVE_CAPTURE_ELIGIBLE",
+        "root_type": type(raw_wire).__name__,
+        "shape": _walk(raw_wire, max_depth),
+    }
