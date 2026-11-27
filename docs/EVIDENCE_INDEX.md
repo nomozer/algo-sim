@@ -1,3 +1,33 @@
+## WAVE_ID = AXO_MODEL1_EVIDENCE_INTEGRITY_REGRESSION_RECOVERY
+
+- `RUN_ID` = model1-evidence-integrity-regression-recovery
+- `REPORT` = docs/evaluation/geometry/runs/model1-evidence-integrity-regression-recovery/FINAL_TECHNICAL_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/model1-evidence-integrity-regression-recovery
+- `START_BASE` = 08b40cc3c
+- `CODE_COMMIT` = uncommitted working tree on top of `a4fd6fb02` (branch `feat/model1-text-capability-performance`; `working_tree_clean = false`, `measured_system_tree_hash = 378be3b7…`, 127 files, `model1_semantic_fingerprint = 9074c5ba…`; Session 2 `f1ef150bb` `0` overlap; `EVALUATION_CANDIDATE.json` untouched [`BLOCKED_PENDING_COORDINATED_FREEZE`])
+- `CLASSIFICATION` = MODEL_IDENTITY_FORENSIC_AUDIT + BENCHMARK_REVALIDATION + FRONTEND_T3_TIMEOUT_RECOVERY + INDEPENDENT_ACCEPTANCE_READINESS + SESSION2_COORDINATION
+- `PRODUCT_CHANGE` = YES (Session 1 owned: `local_slm_runtime.py` `loaded_model_identity()` + stat-sig FP cache, `local_slm_extractor.py` metadata propagation; plus targeted timeouts on 4 `.test.tsx` files; `HYBRID_ROUTE_MODE = live` & `CACHE_VERSION = 158` preserved)
+- `MODEL_REQUEST_COUNT` = 0 cloud (`ALLOW_LIVE_AI = 0`); local unmodified `Qwen3-0.6B-AxoV9-Q4_K_M` (`73f1484b…`) + `llama.cpp b12470`
+- `CORRECTS` = AXO_MODEL1_INDEPENDENT_ACCEPTANCE_READINESS (`PERFORMANCE_AND_LOW_END_REPORT.json` metadata defect where `measurement_environment.model_sha256` recorded `ac2d9771…` via `model_key=None` after runtime shutdown while actual inference ran on `AxoV9` `73f1484b…`; historical file preserved untouched and superseded by verified `BENCHMARK_REVALIDATION.json`)
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = FINAL_TECHNICAL_REPORT.md; MODEL_IDENTITY_FORENSIC_AUDIT.json; BENCHMARK_REVALIDATION.json; FULL_T3_ROOT_CAUSE_REPORT.md; FULL_REGRESSION_RECEIPTS.json; LOW_END_RUNTIME_VALIDATION.json; INDEPENDENT_ACCEPTANCE_READINESS.json; SHARED_CONTRACT_COORDINATION.md; CANDIDATE_FINAL_READINESS.json; run.json (19-suite pytest 633/633 PASS; Full Vitest #1/#2 & inside Full T3 189/189 files / 2,302/2,302 PASS; Fresh Full T3 = FULL_T3_NOT_PASSED: 15,237 backend PASS / 12 freeze + 1 clean-tree, Build/Demo/Crash PASS; --verify-historical, lock_cache_identity, check_publication_safety PASS)
+- `LIMITATIONS` = `FULL_T3 = FULL_T3_NOT_PASSED` (`BLOCKED_PENDING_COORDINATED_FREEZE`); `INDEPENDENT_PROSPECTIVE_BLIND = BLOCKED_MISSING_INDEPENDENT_DATASET` (`PENDING_THRESHOLD_APPROVAL`); `LOCAL_TEXT_MODEL1_VERIFIED = false`; `FULL_GEMINI_ROLE_REPLACEMENT_VERIFIED = false`; `PHYSICAL_LOW_END_NOT_MEASURED`; `PHYSICAL_LINUX_NOT_MEASURED`; `BLOCKED_LIVE_CAPTURE_APPROVAL`; `PRODUCTION_REPLACEMENT_READINESS = NO-GO`
+
+## WAVE_ID = AXO_MODEL1_INDEPENDENT_ACCEPTANCE_READINESS
+
+- `RUN_ID` = model1-independent-acceptance
+- `REPORT` = docs/evaluation/geometry/runs/model1-independent-acceptance/FINAL_ACCEPTANCE_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/model1-independent-acceptance
+- `START_BASE` = 08b40cc3c
+- `CODE_COMMIT` = uncommitted working tree on top of `a4fd6fb02` (branch `feat/model1-text-capability-performance`; `working_tree_clean = false`, `dirty_file_count = 10`, `measured_system_tree_hash = e20beb16...`, 127 files, `model1_semantic_fingerprint = b3d993b9...`; 0 shared-contract diffs, 0 Session 2 diffs, frozen `EVALUATION_CANDIDATE.json` untouched [`PENDING_COORDINATED_FREEZE`])
+- `CLASSIFICATION` = INDEPENDENT_ACCEPTANCE_READINESS + BUG_A1_A2_FIXES + P1_GROUNDING_COUNTERFACTUALS + P2_EXPANDED_PERF_RELIABILITY + P3_SHARED_CONTRACT_READINESS + SESSION2_CROSS_CHECK
+- `PRODUCT_CHANGE` = YES (Session 1 owned Model 1 modules only: `slm_verified_normalizer.py` BUG-A1 `char_orig_map`, `local_slm_extractor.py` BUG-A2 non-edge solid metric guard; default `HYBRID_ROUTE_MODE = live` & `CACHE_VERSION = 158` preserved)
+- `MODEL_REQUEST_COUNT` = 0 cloud (`ALLOW_LIVE_AI = 0`); local unmodified `Qwen3-0.6B-AxoV9-Q4_K_M` (`73f1484b...`) + `llama.cpp b12470`
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = AXO_MODEL1_EVIDENCE_INTEGRITY_REGRESSION_RECOVERY
+- `VERIFICATION` = INDEPENDENT_BENCHMARK_MANIFEST.json; FOUR_ARM_ACCEPTANCE_RESULTS.json; GROUNDING_SAFETY_AUDIT.json; PERFORMANCE_AND_LOW_END_REPORT.json; SHARED_CONTRACT_INTEGRATION_PLAN.md; FULL_REGRESSION_RECEIPTS.json; CANDIDATE_READINESS.json; FINAL_ACCEPTANCE_REPORT.md; run.json (14-suite pytest 603/603 PASS; Full T3 EXPECTED_FAILURE: 15,236 backend PASS / 13 expected freeze+dirty guards, build/demo/crash PASS, Vitest 4 timed-out files 36/36 isolated PASS; historical freeze & cache lock & publication safety PASS)
+- `LIMITATIONS` = `INDEPENDENT_PROSPECTIVE_BLIND = BLOCKED_MISSING_INDEPENDENT_DATASET` (`PENDING_THRESHOLD_APPROVAL`); `PROSPECTIVE_ACCEPTANCE = NOT_MEASURED`; `EXTERNAL_INDEPENDENCE = NOT_MEASURED`; `LOCAL_TEXT_MODEL1_VERIFIED = false`; `FULL_GEMINI_ROLE_REPLACEMENT_VERIFIED = false`; `PHYSICAL_LOW_END_4_8_GIB = PHYSICAL_LOW_END_NOT_MEASURED`; `PHYSICAL_LINUX_CONTAINER = PHYSICAL_LINUX_NOT_MEASURED` (`WSL2_POSIX_HELPER_VERIFIED_NOT_FULL_LLAMA_CONTAINER`); `PROPOSAL2_LIVE_CAPTURE = BLOCKED_LIVE_CAPTURE_APPROVAL`; `FROZEN_CANDIDATE = PENDING_COORDINATED_FREEZE`; `overall_production_default_verdict = NO-GO`
+
 ## WAVE_ID = AXO_SESSION1_MODEL1_TEXT_CAPABILITY_PERFORMANCE
 
 - `RUN_ID` = model1-text-capability-performance

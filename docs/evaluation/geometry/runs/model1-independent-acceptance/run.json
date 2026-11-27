@@ -1,0 +1,40 @@
+{
+  "schema": "axo-evaluation-run/1",
+  "run_id": "model1-independent-acceptance",
+  "wave_id": "AXO_MODEL1_INDEPENDENT_ACCEPTANCE_READINESS",
+  "date": "2026-11-22",
+  "branch": "feat/model1-text-capability-performance",
+  "base_commit": "08b40cc3cff9c2a66adec60dfa0b5b3808f82a62",
+  "head_commit_sha": "a4fd6fb026539c973b150c2b7fb7437593074493",
+  "working_tree_clean": false,
+  "dirty_file_count": 10,
+  "measured_system_tree_hash": "e20beb16269b1eb97a9fd332e844e3acde8c2002dba5da6f73c4fb23ddf96ec0",
+  "measured_system_file_count": 127,
+  "model1_semantic_fingerprint": "b3d993b90cb0479ddd183701bf9e38d9e890cc8137a8665432f7cddb695ebf70",
+  "allow_live_ai": 0,
+  "external_ai_calls": 0,
+  "verdict": "NO-GO",
+  "flags": {
+    "LOCAL_TEXT_MODEL1_VERIFIED": false,
+    "FULL_GEMINI_ROLE_REPLACEMENT_VERIFIED": false,
+    "PROSPECTIVE_ACCEPTANCE": "NOT_MEASURED",
+    "EXTERNAL_INDEPENDENCE": "NOT_MEASURED",
+    "PHYSICAL_LOW_END_4_8_GIB": "PHYSICAL_LOW_END_NOT_MEASURED",
+    "PHYSICAL_LINUX_CONTAINER": "PHYSICAL_LINUX_NOT_MEASURED",
+    "WSL2_POSIX_HELPER": "WSL2_POSIX_HELPER_VERIFIED_NOT_FULL_LLAMA_CONTAINER",
+    "PROPOSAL2_LIVE_CAPTURE": "BLOCKED_LIVE_CAPTURE_APPROVAL",
+    "FROZEN_CANDIDATE_STATUS": "PENDING_COORDINATED_FREEZE",
+    "SHARED_CONTRACTS_MODIFIED": false
+  },
+  "artifacts": [
+    "INDEPENDENT_BENCHMARK_MANIFEST.json",
+    "FOUR_ARM_ACCEPTANCE_RESULTS.json",
+    "GROUNDING_SAFETY_AUDIT.json",
+    "PERFORMANCE_AND_LOW_END_REPORT.json",
+    "SHARED_CONTRACT_INTEGRATION_PLAN.md",
+    "FULL_REGRESSION_RECEIPTS.json",
+    "CANDIDATE_READINESS.json",
+    "FINAL_ACCEPTANCE_REPORT.md",
+    "run.json"
+  ]
+}

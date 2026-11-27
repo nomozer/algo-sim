@@ -1,0 +1,50 @@
+{
+  "schema": "axo-model1-candidate-final-readiness/1",
+  "run_id": "model1-evidence-integrity-regression-recovery",
+  "generated_at_utc": "2026-11-27T01:20:00Z",
+  "candidate_identity": {
+    "branch": "feat/model1-text-capability-performance",
+    "head_commit_sha": "a4fd6fb026539c973b150c2b7fb7437593074493",
+    "measured_system_tree_hash": "378be3b7766eb656f4d9ca64cf17724ded1e71d2799f6b9a0668dc27cbcd604f",
+    "model1_semantic_fingerprint": "9074c5babeb6206cfbd7dc642eacf33b5680a00e70614c4acc85be4ccd3517cf",
+    "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+    "model_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+    "cache_version": "158",
+    "hybrid_route_mode": "live"
+  },
+  "decisions_separated": {
+    "ENGINEERING_READINESS": {
+      "status": "READY_WITHIN_VERIFIED_SCOPE",
+      "evidence": [
+        "P0 runtime/harness model identity metadata bug fixed and guarded by failing-closed regression tests (68/68 P0/P1 pytests, 633/633 domain pytests).",
+        "P1 Frontend Vitest recovered to 189/189 files & 2,302/2,302 tests PASS across 2 standalone full runs AND inside Fresh Full T3.",
+        "Zero functional backend regressions (15,237 passed), Typecheck/Build PASS, Demo 5/5+1/1 PASS, Crash Surface 6/6 PASS.",
+        "Verified AxoV9 performance & resource profile re-measured cleanly with llama-server logs & SHA-256 bound."
+      ]
+    },
+    "INTEGRATION_READINESS": {
+      "status": "READY_FOR_OWNER_AUTHORIZED_INTEGRATION_PENDING_COORDINATED_FREEZE",
+      "evidence": [
+        "0 shared-contract edits and 0 file overlaps with Session 2 (f1ef150bb).",
+        "Proposals P1/P2/P3 staged safely behind shared-contract locks.",
+        "Full T3 stays FULL_T3_NOT_PASSED due strictly to 12 BLOCKED_PENDING_COORDINATED_FREEZE guards + 1 test_cat16 uncommitted-worktree guard."
+      ]
+    },
+    "PRODUCTION_REPLACEMENT_READINESS": {
+      "status": "NO-GO",
+      "mandatory_flags": {
+        "LOCAL_TEXT_MODEL1_VERIFIED": false,
+        "FULL_GEMINI_ROLE_REPLACEMENT_VERIFIED": false,
+        "HYBRID_ROUTE_MODE": "live"
+      },
+      "hard_blockers": [
+        "BLOCKED_MISSING_INDEPENDENT_DATASET (N=120-160 teacher/auditor blind corpus + independent oracle)",
+        "PENDING_THRESHOLD_APPROVAL + no paired Gemini-vs-AxoV9 evaluation run yet",
+        "BLOCKED_PENDING_COORDINATED_FREEZE (Full T3 stays FULL_T3_NOT_PASSED while uncommitted & un-frozen)",
+        "PHYSICAL_LOW_END_NOT_MEASURED (4 GiB / 8 GiB Windows hardware)",
+        "PHYSICAL_LINUX_NOT_MEASURED (physical/containerized Linux llama-server; Docker daemon unavailable)",
+        "BLOCKED_LIVE_CAPTURE_APPROVAL (Gemini L4/L5 Proposal P2 + paired comparison)"
+      ]
+    }
+  }
+}

@@ -1,5 +1,26 @@
 # CODE_INDEX.md — Chỉ mục module + BỘ NHỚ KIẾN TRÚC
 
+## Model 1 evidence integrity, regression recovery & acceptance readiness (2026-11-27)
+
+- **P0 runtime & harness model identity verification (Session 1 owned):**
+  - `backend/app/ai/local_slm_runtime.py` (`LocalSlmRuntime.loaded_model_identity`, `status()["loaded_model_identity"]`, `model_path`/`model_size_bytes`/`server_pid`/`server_log_path` on `LocalSlmInferenceResult`, stat-signature cache on `model1_semantic_fingerprint_components`)
+  - `backend/app/ai/local_slm_extractor.py` (propagates `model_path`/`model_size_bytes`/`server_pid`/`server_log_path` in per-clause aggregation)
+  - `backend/scripts/run_model1_independent_acceptance.py` (`verify_runtime_model_identity` failing closed with `MODEL_IDENTITY_MISMATCH`)
+  - `backend/tests/geometry/test_model1_acceptance_readiness.py` (`test_p0_runtime_loaded_model_identity_and_mismatch_fail_closed`)
+- **P1 targeted Frontend Vitest timeout fixes (zero Session 2 / production UI changes):**
+  - `frontend/src/components/axo-runtime-recovery.test.tsx`, `frontend/src/simulations/domains/geometry/axo-continuous-construction-invariants.test.tsx`, `frontend/src/simulations/domains/geometry/axo-cross-family-scene3d-acceptance.test.tsx`, `frontend/src/simulations/domains/geometry/step-continuity-and-scene-invariants.test.tsx`
+- **Campaign deliverables (`10` files):** `docs/evaluation/geometry/runs/model1-evidence-integrity-regression-recovery/` (`FINAL_TECHNICAL_REPORT.md`, `MODEL_IDENTITY_FORENSIC_AUDIT.json`, `BENCHMARK_REVALIDATION.json`, `FULL_T3_ROOT_CAUSE_REPORT.md`, `FULL_REGRESSION_RECEIPTS.json`, `LOW_END_RUNTIME_VALIDATION.json`, `INDEPENDENT_ACCEPTANCE_READINESS.json`, `SHARED_CONTRACT_COORDINATION.md`, `CANDIDATE_FINAL_READINESS.json`, `run.json`)
+
+## Model 1 independent acceptance & integration readiness (2026-11-22)
+
+- **BUG-A1 & BUG-A2 grounding fixes (Session 1 owned):**
+  - `backend/app/ai/slm_verified_normalizer.py` (`_build_norm0_to_raw_map` NFC-cluster + `difflib.SequenceMatcher` mapping, sub-slice `_update_pos_map` exact span composition for `char_orig_map`)
+  - `backend/app/ai/local_slm_extractor.py` (`_NON_EDGE_SOLID_METRIC_RE`, unedged regular tetrahedron & cube non-edge metric guard preventing `side` fabrication)
+- **Independent acceptance harness, readiness tests & deliverables:**
+  - `backend/scripts/run_model1_independent_acceptance.py` (`validate-intake`, `audit-independence`, `freeze-benchmark`, `evaluate-four-arms`, `self-check`)
+  - `backend/tests/geometry/test_model1_acceptance_readiness.py` (`BUG-A1`, `BUG-A2`, 10-dim counterfactuals, P0 intake/clone/freeze, P2 reliability, P3 shared-contract readiness)
+  - `docs/evaluation/geometry/runs/model1-independent-acceptance/` (`INDEPENDENT_BENCHMARK_MANIFEST.json`, `FOUR_ARM_ACCEPTANCE_RESULTS.json`, `GROUNDING_SAFETY_AUDIT.json`, `PERFORMANCE_AND_LOW_END_REPORT.json`, `SHARED_CONTRACT_INTEGRATION_PLAN.md`, `FULL_REGRESSION_RECEIPTS.json`, `CANDIDATE_READINESS.json`, `FINAL_ACCEPTANCE_REPORT.md`, `run.json`)
+
 ## Model 1 text capability, semantic grounding & performance engineering (AXO SESSION 1, 2026-11-22)
 
 - **Vietnamese NLU recovery, composable span alignment & lowering soundness (Session 1 owned):**
