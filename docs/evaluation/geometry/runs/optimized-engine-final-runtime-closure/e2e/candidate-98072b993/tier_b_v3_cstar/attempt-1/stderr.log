@@ -1,0 +1,6 @@
+SESSION2_PLAYWRIGHT_E2E_FAIL: page.waitForFunction: Timeout 10000ms exceeded.
+    at waitUsable (D:\Documents\projects\algo-sim\.superpowers\worktrees\dynamic-construction-planner-model2\frontend\scripts\verify-session2-dynamic-construction-e2e.mjs:239:42)
+    at main (D:\Documents\projects\algo-sim\.superpowers\worktrees\dynamic-construction-planner-model2\frontend\scripts\verify-session2-dynamic-construction-e2e.mjs:333:11) {
+  log: [],
+  name: 'TimeoutError'
+}

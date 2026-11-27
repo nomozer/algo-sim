@@ -1,0 +1,18 @@
+{
+  "schema_version": "real-user-flow-e2e-failure/1",
+  "started_at": "2026-11-27T06:35:16.911Z",
+  "failed_at": "2026-11-27T06:35:35.137Z",
+  "model2_advisor_mode": "off",
+  "backend_boot_ms": 2959,
+  "backend_boot_timeout_ms": 90000,
+  "backend_exit_code": null,
+  "flows_passed_before_failure": [
+    "flow_1_clean_dist_boot"
+  ],
+  "error": "page.waitForFunction: Timeout 10000ms exceeded.\n    at waitUsable (D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\dynamic-construction-planner-model2\\frontend\\scripts\\verify-session2-dynamic-construction-e2e.mjs:239:42)\n    at main (D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\dynamic-construction-planner-model2\\frontend\\scripts\\verify-session2-dynamic-construction-e2e.mjs:333:11)",
+  "page_errors": [],
+  "console_errors": [],
+  "backend_stderr_tail": "INFO:     Started server process [21780]\r\nINFO:     Waiting for application startup.\r\nINFO:     Application startup complete.\r\nINFO:     Uvicorn running on http://127.0.0.1:56234 (Press CTRL+C to quit)\r\n",
+  "backend_stdout_tail": "INFO:     127.0.0.1:56248 - \"GET /openapi.json HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:51148 - \"GET /api/auth/me HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:51148 - \"POST /api/auth/register HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:51148 - \"GET /api/auth/me HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:51148 - \"GET /api/history HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:51148 - \"GET /api/health HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:51148 - \"GET /api/health HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:64928 - \"POST /api/simulation/construction/analyze-text HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:51148 - \"POST /api/history HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:64930 - \"GET /api/auth/me HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:64931 - \"GET /api/simulation/sessions/se-08f7f698-history-afc9b14883d560b723457dca577083c2f-28ed9148/state HTTP/1.1\" 200 OK\r\n",
+  "screenshot": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\dynamic-construction-planner-model2\\docs\\evaluation\\geometry\\runs\\optimized-engine-final-runtime-closure\\e2e\\candidate-98072b993\\tier_b_default\\attempt-4\\E2E_FAILURE_SCREENSHOT.png"
+}

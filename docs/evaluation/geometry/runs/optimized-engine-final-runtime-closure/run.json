@@ -1,0 +1,58 @@
+{
+ "schema": "axo-run/1",
+ "wave_id": "AXO_SESSION2_FINAL_RUNTIME_CLOSURE",
+ "run_id": "optimized-engine-final-runtime-closure",
+ "date": "2026-11-27",
+ "branch": "feat/dynamic-construction-planner-model2",
+ "base_commit": "fe49da315",
+ "product_commits": ["e2852fd04", "d6f473e31", "e53cd6ebd"],
+ "harness_only_commits": ["98072b993", "089553a55", "0c9cae89e", "0a734c8e0", "7f2291fc7"],
+ "full_t3_subject": "7f2291fc7",
+ "main_commit_untouched": "08b40cc3c",
+ "session1_branch_read_at": "c05c1c886",
+ "external_ai_calls": 0,
+ "allow_live_ai": "0",
+ "measurement_class": "INTERNAL_PROSPECTIVE",
+ "external_independence": "NOT_MEASURED",
+ "owner_decisions": "SHARED_CONTRACT_APPROVAL_RECEIPT.json (route flag off by default; 503 route / skip hook; adapter4_route.py + main.py edits) + isolated test venv after the shared venv broke (FINAL_MASTER_REPORT.md)",
+ "shared_files_changed": ["backend/app/ai/adapter4_route.py", "backend/app/main.py"],
+ "not_changed": ["CACHE_VERSION (158)", "cache_identity.lock.json", "EVALUATION_CANDIDATE.json", "registry.py", "shared backend/.venv", "Session 1 worktree", "main"],
+ "defaults_after_run": {
+  "AXO_DYNAMIC_CONSTRUCTION_MODE": "off",
+  "AXO_CONSTRUCTION_ROUTES": "off",
+  "AXO_CONSTRUCTION_MAX_ACTIVE_SEARCHES": 2,
+  "AXO_CONSTRUCTION_SEARCH_ENGINE": "unset => optimized (R1+O2)",
+  "AXO_MODEL2_ADVISOR_MODE": "off",
+  "HYBRID_ROUTE_MODE": "live",
+  "CACHE_VERSION": 158
+ },
+ "frozen_splits_sha256_lf": {"accept4": "066fcfda86a7ae6827401a88399856344ab99dc04e963202b8c329dfe1ae6ad4"},
+ "test_environment": {
+  "until_13_36": "shared backend/.venv (Pillow 12.3.0): candidate measurements, E2E batch 1",
+  "after": "isolated venv (owner decision), package list receipts/test_environment_freeze.txt (55 packages, Pillow 12.3.0); first copy in %TEMP%/axo_s2_closure_venv deleted externally at 14:26:25; rebuilt in the session scratchpad for the valid Full T3",
+  "python": "3.12.10 (Windows)"
+ },
+ "results": {
+  "full_t3_7f2291fc7": "FULL_PRODUCT_GATE_FAIL: pytest 15378 passed / 12 failed (the same 12 freeze guards as the base), vitest 2306/2306, build, demo, crash PASS — receipts/full_t3_7f2291fc7.log",
+  "full_t3_invalid_attempt": "receipts/full_t3_7f2291fc7_INVALID_isolated_venv_deleted_mid_run.log",
+  "freeze_verify_historical": "PASS",
+  "node_harness_tests": "153/156; 1 ENVIRONMENT (attachment-resize needs a dev server; pre-existing on main)",
+  "e2e": "85 attempts / 7 preregistered batches; final 15/15 (Tier B 10 on e53cd6ebd, Tier C-offline 5x5 cases on 7f2291fc7)",
+  "accept4": "Tier A 118/120, R0 identity 120/120, negatives 360/360 refused, Tier C 38/38 attached EQUIVALENT, WRONG_SERVED 0",
+  "comparator": "accept4 66/66 EQUIVALENT, 0 contradictions, 0/116 false equivalence; accept3 59/59, 0/96",
+  "admission_capacity": "K=2 per process; receipts/admission_capacity_benchmark_e2852fd04.json"
+ },
+ "deviations": [
+  "accept3 shaped the comparator (point-line rule) => exposed; accept4 is the prospective set",
+  "d6f473e31 and e53cd6ebd (presentation and cache identity only) after accept4 was opened => accept4 exposed regression for them; identical summary on d6f473e31",
+  "E2E batches 1-2 and 6 failed on harness assumptions written in this run (diagnosed from screenshots); batch 2 also lost 9 attempts to the shared venv damage",
+  "admission benchmark server memory read the venv launcher PID => NOT_MEASURED",
+  "pre-commit receipts kept under receipts/pre-commit/"
+ ],
+ "commands": [
+  "backend: python scripts/construction_production_hardening.py {prospective|comparator-acceptance} --split accept4|accept3; admission-bench; tier-c-corpus --corpus <file>",
+  "backend: python scripts/construction_policy_pipeline.py generate --seed 20261129 --per-family 8 --splits accept4",
+  "frontend: E2E_PYTHON=<venv python> [E2E_TIER_C_CORPUS=<corpus>] node scripts/verify-session2-dynamic-construction-e2e.mjs --out-dir <attempt>",
+  "frontend (clean detached checkout): ALGO_SIM_PYTHON=<venv python> node scripts/full-gate.mjs --python <venv python>; node --test \"scripts/*.node-test.mjs\""
+ ]
+}

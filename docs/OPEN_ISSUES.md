@@ -1,5 +1,7 @@
 # OPEN_ISSUES.md — Danh mục các vấn đề kỹ thuật đang mở
 
+**LOCAL 2026-11-27 — Session 2 final runtime closure: admission control, route gating, exact answer agreement (AXO SESSION 2, branch `feat/dynamic-construction-planner-model2`, product `e53cd6ebd`, T3 subject `7f2291fc7`):** Owner chốt trong phiên: route `/api/simulation/construction/*` sau cờ `AXO_CONSTRUCTION_ROUTES` (mặc định `off` ⇒ 404 trước khi đọc body; `authenticated` dùng `get_caller`; `open` cho test), giới hạn body/độ sâu/số fact, client không nâng được advisor Model 2 (trước đây gọi được Needle 3/local LLM trên route công khai); admission dùng chung theo tiến trình (`construction/admission.py`, K=2, không hàng đợi; route 503 `CONSTRUCTION_CAPACITY_EXHAUSTED`, hook `/api/analyze` bỏ qua và vẫn phục vụ Hybrid). So khớp đáp số CHÍNH XÁC ba trạng thái (`construction/answer_equivalence.py`: định danh mục tiêu, giá trị chính xác, cos² chỉ trên [0°,90°]) thay so chuỗi: accept3 gắn plan 34→37/37, accept4 mới (đăng ký trước) 38/38, 0/212 tương đương sai. Sửa: hook trước đây KHÔNG chạy trên `/api/analyze` thật (payload là model, không phải dict); không cache phản hồi bỏ plan vì lý do tạm thời; tia góc nhị diện làm Scene3D tự từ chối; hậu tố cache `:dyn:` phủ cả Scene3D bridge `/2`. E2E cuối 15/15 (Tier C-offline thật qua `/api/analyze`: usable p50 364 ms). Full T3: chỉ 12 guard đóng băng ⇒ `BLOCKED_BY_EXPECTED_FREEZE_DRIFT`. Còn mở: GIL convoy làm chậm route nhẹ khi có tải dựng hình (chặn bật production), Linux `NOT_MEASURED`. venv dùng chung bị tiến trình ngoài làm hỏng — đo bằng venv riêng. Báo cáo: [`docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/FINAL_MASTER_REPORT.md`](evaluation/geometry/runs/optimized-engine-final-runtime-closure/FINAL_MASTER_REPORT.md).
+
 **LOCAL 2026-11-27 — Optimized engine adoption, production hardening & `/api/analyze` dynamic construction (AXO SESSION 2, branch `feat/dynamic-construction-planner-model2`, `5b8a43564` + `176c70cda`):** Owner chốt trong phiên: engine mặc định của tuyến dựng hình = R1 (guard cấu trúc) + O2 (tái dùng kết quả toán tử) — y hệt R0 120/120 trên test2/dev2/accept3, full-bundle 0.165× legacy; O1 chỉ opt-in (không tương đương quỹ đạo: điểm phân kỳ tự nhiên ở `dev2_F12_cube_026`); rollback `legacy-r1`. Sửa lỗi sản phẩm: import gói construction từng `setdefault ALLOW_LIVE_AI=0` lúc khởi động app ⇒ `/api/analyze` live thành 503. R1 nay chặn cả trạng thái đầu + metric Gram (đầu vào client); R0 mù 1/3/15 lượt ở N=2/4/8. Móc `/api/analyze` (`adapter4_route.py` + hậu tố cache `main.py`) đã áp, cờ `AXO_DYNAMIC_CONSTRUCTION_MODE` vẫn `off` ⇒ envelope y hệt, `CACHE_VERSION` 158 không đổi; khi bật chỉ gắn plan có đáp số trùng Hybrid. Tên đối tượng cho học sinh từ hình học (`graph.learner_display_names`) — hết lộ `dt_target_2`. 5 toán tử Registry hoãn = wrapper Kernel đã kiểm. accept3 (120 bài mới, đăng ký trước): 0 phục vụ sai, 360/360 phản ví dụ bị từ chối; E2E 10/10 trên `176c70cda`. Full T3: chỉ 12 guard đóng băng đỏ (y hệt base) ⇒ `BLOCKED_BY_EXPECTED_FREEZE_DRIFT`. Chưa có admission control cho route dựng hình. Báo cáo: [`docs/evaluation/geometry/runs/optimized-engine-production-hardening/FINAL_MASTER_REPORT.md`](evaluation/geometry/runs/optimized-engine-production-hardening/FINAL_MASTER_REPORT.md).
 
 **LOCAL 2026-11-27 — Search-engine optimization, structural resource guard & Model 2 V3 (AXO SESSION 2, branch `feat/dynamic-construction-planner-model2`):** engine tối ưu opt-in (`SearchBudget(resource_guard="structural", reuse_operator_results, skip_duplicate_plan_verification)`, env `AXO_CONSTRUCTION_SEARCH_ENGINE=optimized`) cho output y hệt legacy trên 628/628 bài và nhanh ~8× trọn gói (test2 full total 37.3→5.0 s; p95 /2 844→102 ms); guard `tracemalloc` cũ tốn 4–6× và MÙ khi chạy đồng thời (7/12) — vẫn là mặc định, thay thế `PENDING_OWNER_APPROVAL`. Bộ điều khiển C* (guidance tới plan đầu, chuyển M0 khi chững 20, không restart) xoá lãng phí fallback (đa plan ≈ M0). V3 (train_v2 ∪ 117 correction dev2) trên test2 mới 120 bài/3 họ chưa thấy: plan đầu 668 vs M0 850, V2 750, đối chứng ≈740; 0 lệch đáp án; nhưng latency p50 1.27× ⇒ `MODEL2_NO_INCREMENTAL_PRODUCT_GAIN`, V3 thử nghiệm. Mặc định không đổi. Báo cáo: [`docs/evaluation/geometry/runs/search-engine-optimization-model2-v3/FINAL_MASTER_REPORT.md`](evaluation/geometry/runs/search-engine-optimization-model2-v3/FINAL_MASTER_REPORT.md).
@@ -2023,7 +2025,7 @@
 - **description:** `/api/simulation/construction/{plan,analyze-text}` are mounted unauthenticated and are not gated by `AXO_DYNAMIC_CONSTRUCTION_MODE`. They run CPU-bound searches of up to 2 s in the shared AnyIO threadpool (40 tokens, single uvicorn process, no container CPU/memory limit). Under the GIL, throughput stays flat at about 20 req/s and latency grows with concurrency: R1+O2 p95 is 355 ms at N=1 and 1828 ms at N=8.
 - **evidence:** run `optimized-engine-production-hardening`, `receipts/concurrency_test2.json`.
 - **impact:** past about 8 concurrent heavy requests, searches start hitting the 2 s clock. They fail closed (refusal, never a wrong answer). Many such requests can also starve the threadpool used by `/api/analyze`.
-- **status:** OPEN — proposal: one bounded semaphore around the search (`policy.plan_for_advisor_mode`, e.g. 4 slots, wait ≤ the request clock) answering 503 `INFRASTRUCTURE_FAILURE` when full, and auth/flag gating of the opt-in routes. Not implemented: needs an owner decision on the capacity semantics.
+- **status:** RESOLVED 2026-11-27 (run `optimized-engine-final-runtime-closure`, owner decision): shared per-process admission controller (`construction/admission.py`, K=2, 503 `CONSTRUCTION_CAPACITY_EXHAUSTED` on routes, skip in the `/api/analyze` hook) and `AXO_CONSTRUCTION_ROUTES` off (404, default) / authenticated / open, bounded body/depth/facts, no client advisor escalation. Residual light-route latency under load: `ISSUE-OPS-CONSTRUCTION-GIL-CONVOY-LIGHT-ROUTES`.
 - **owner_class:** BACKEND / DEPLOYMENT
 - **default_switch_blocker:** YES (before exposing the construction routes or enabling the `/api/analyze` hook in production)
 
@@ -2039,7 +2041,7 @@
 - **description:** `integration.answers_agree` (Hybrid is the answer authority for the `/api/analyze` hook) compares canonical answer text. Value-equal answers in different representations, e.g. planner `90°` vs Hybrid `cos²=0`, are treated as disagreement, so no plans are attached.
 - **evidence:** `INDEPENDENT_GEOMETRY_ACCEPTANCE.json` correction layer: 3/37 text-path problems, all verified value-equal by hand.
 - **impact:** fail-closed, so nothing wrong is served, but plans are lost for those problems. The planner and Hybrid also show the angle in different forms.
-- **status:** OPEN — proposal: compare exact values (angle ↔ cos² via the kernel's exact angle data), or render one representation.
+- **status:** RESOLVED 2026-11-27: exact semantic comparator `construction/answer_equivalence.py` (goal identity, exact monomials, cos² on [0°,90°]); accept3 attachments 34/37 → 37/37, accept4 38/38; 0 false equivalences on 212 probes.
 - **owner_class:** BACKEND / UX
 - **default_switch_blocker:** NO
 
@@ -2066,3 +2068,24 @@
 - **status:** OPEN
 - **owner_class:** BACKEND
 - **default_switch_blocker:** NO
+
+### ISSUE-OPS-CONSTRUCTION-GIL-CONVOY-LIGHT-ROUTES
+- **description:** Construction searches are CPU-bound Python threads in the API process. Admission bounds them (K = 2 per process), but light routes still slow down because threads blocked on IO/DB wait to reacquire the GIL (GIL convoy):
+  - `/api/health` p50 ~20–26 ms when idle; p95 1.5–2.3 s during construction bursts at K = 2;
+  - `/api/auth/me` p95 up to 1.3 s.
+  - Every request is still answered; nothing is starved or refused.
+- **evidence:** run `optimized-engine-final-runtime-closure`, `receipts/admission_capacity_benchmark_e2852fd04.json` (Windows, 1 uvicorn process).
+- **impact:** unreachable with the defaults (`AXO_CONSTRUCTION_ROUTES=off`, `AXO_DYNAMIC_CONSTRUCTION_MODE=off`). It must be fixed or bounded before either is enabled in production.
+- **status:** OPEN. Proposal: run searches in a small process pool (worker isolation; it also allows a hard timeout), or a dedicated worker. This needs an owner decision, since it adds memory per worker. Measure on the Linux image.
+- **owner_class:** OPS / BACKEND
+- **default_switch_blocker:** YES (enabling construction routes or the analyze hook in production)
+
+### ISSUE-OPS-SHARED-BACKEND-VENV-DAMAGED
+- **description:** At ~13:36 on 2026-11-27 the shared `D:/Documents/projects/algo-sim/backend/.venv` lost most of Pillow: `PIL` kept 22 of 211 files, then `pillow-13.0.0.dist-info` replaced 12.3.0. An external agent (Antigravity language server) was working on the main repo (ACL checks on `PIL/_imaging.pyd`, clean-venv builds). Every worktree's backend failed to import `app.main`.
+- **evidence:** `optimized-engine-final-runtime-closure/e2e/candidate-98072b993` (9 INFRASTRUCTURE failures); `receipts/test_environment_freeze.txt` (the isolated venv used instead).
+- **impact:** all backend tests, E2E and T3 that use the shared venv are invalid until it is repaired. Session 2 used an isolated venv (owner decision) and did not modify the shared one.
+- **second incident:** at 14:26:25 the isolated venv `%TEMP%/axo_s2_closure_venv` was itself deleted (`pyvenv.cfg`, `Lib/` gone) while a Full T3 was running. This session did not delete it. That T3 is recorded as INVALID (`receipts/full_t3_7f2291fc7_INVALID_isolated_venv_deleted_mid_run.log`). The venv was rebuilt in the session scratchpad from the recorded package list and the T3 re-run. Temp is not a safe place for long-lived test environments while other agents clean it.
+- **status:** OPEN. Repair the shared venv only after the agents using it coordinate (pin Pillow to the reviewed version).
+- **owner_class:** OPS
+- **default_switch_blocker:** NO
+

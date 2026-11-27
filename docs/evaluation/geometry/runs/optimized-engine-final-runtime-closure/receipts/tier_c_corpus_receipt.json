@@ -1,0 +1,50 @@
+{
+ "corpus": "tier-c replay corpus (local parser payloads; no provider)",
+ "rows": [
+  {
+   "text": "Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B, AB = a, BC = 2a, SA vuông góc với (ABC), SA = 2a. Tính khoảng cách từ A đến (SBC).",
+   "hybrid": "SERVED",
+   "answers": {
+    "q1": "2a√5/5"
+   },
+   "plans_attached": 2,
+   "agreement": "EQUIVALENT"
+  },
+  {
+   "text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc với (ABCD), SA = 4a. Tính khoảng cách giữa SA và BD.",
+   "hybrid": "SERVED",
+   "answers": {
+    "q1": "a√2"
+   },
+   "plans_attached": 3,
+   "agreement": "EQUIVALENT"
+  },
+  {
+   "text": "Cho lăng trụ đứng FPUB.F'P'U'B', đáy FPUB là hình vuông, FP = 2a, FF' = 5a. Tính góc giữa hai mặt phẳng (FB'U') và (BB'F).",
+   "hybrid": "SERVED",
+   "answers": {
+    "q1": "cos²=0"
+   },
+   "plans_attached": 1,
+   "agreement": "EQUIVALENT"
+  },
+  {
+   "text": "Cho hình chóp S.BJRP, đáy BJRP là hình vuông, BJ = 4a, SB vuông góc (BJRP), SB = 4a. Tính góc giữa hai mặt phẳng (SPB) và (RSJ).",
+   "hybrid": "SERVED",
+   "answers": {
+    "q1": "cos²=1/2"
+   },
+   "plans_attached": 2,
+   "agreement": "EQUIVALENT"
+  },
+  {
+   "text": "Cho hình chóp S.LUC, đáy LUC vuông tại U, LU = a, UC = 4a, SL vuông góc (LUC), SL = a. Tính góc giữa hai mặt phẳng (SLU) và (ULC).",
+   "hybrid": "SERVED",
+   "answers": {
+    "q1": "cos²=0"
+   },
+   "plans_attached": 1,
+   "agreement": "EQUIVALENT"
+  }
+ ]
+}
