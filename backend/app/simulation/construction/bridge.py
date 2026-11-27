@@ -50,6 +50,23 @@ def bridge_verified_facts_to_construction_input(
         return VerifiedBridgeOutcome(VERIFIED_INPUT_BRIDGE_VERSION, False, "REFUSED", code, str(exc), None, None, ())
 
     facts = list(tf2.get("facts") or ())
+    if schema == "typed-fact-next/2":
+        raw_lu = (
+            raw_facts_payload.get("length_unit")
+            if isinstance(raw_facts_payload, dict)
+            else getattr(raw_facts_payload, "length_unit", None)
+        )
+        eff_lu = "1" if raw_lu in (None, "", "1") else str(raw_lu)
+        frame_lu = goal_lu = eff_lu
+    else:
+        explicit_lu = raw_facts_payload.get("length_unit") if isinstance(raw_facts_payload, dict) else None
+        if explicit_lu is not None:
+            eff_lu = "1" if str(explicit_lu) in ("", "1") else str(explicit_lu)
+            frame_lu = goal_lu = eff_lu
+        else:
+            has_a = any("a" in str(f.get("value") or "") for f in facts if isinstance(f, dict) and f.get("kind") == "length")
+            frame_lu = goal_lu = "a" if has_a else "1"
+
     try:
         kh = planner.lap_ke_hoach({"schema": "typed-facts/2", "facts": facts}, problem_text)
     except Exception as exc:
@@ -118,12 +135,12 @@ def bridge_verified_facts_to_construction_input(
                         description=str((f.get("quotes") or [""])[0]),
                     )
                 )
-                goal_specs.append(GoalSpec("section_area", {"plane": "pl_sec"}, "a"))
+                goal_specs.append(GoalSpec("section_area", {"plane": "pl_sec"}, goal_lu))
             else:
-                goal_specs.append(_fact_to_goal(f, solid_spec, point_distance_semantics=point_distance_semantics))
+                goal_specs.append(_fact_to_goal(f, solid_spec, point_distance_semantics=point_distance_semantics, length_unit=goal_lu))
             continue
         if kind == "unsupported" and role == "question":
-            goal_specs.append(GoalSpec("unsupported_goal", {"reason": str(f.get("reason") or "Unsupported question")}, "a"))
+            goal_specs.append(GoalSpec("unsupported_goal", {"reason": str(f.get("reason") or "Unsupported question")}, goal_lu))
             continue
         if kind in ("polygon_shape", "right_angle", "equal_lengths", "length", "perpendicular", "altitude", "vertex_angle", "line_plane_angle", "dihedral_angle"):
             chart_premises.append(f)
@@ -176,7 +193,7 @@ def bridge_verified_facts_to_construction_input(
         solid_spec=solid_spec,
         chart_premises=chart_premises,
         pending_constructions=pending,
-        length_unit=str((raw_facts_payload.get("length_unit") if isinstance(raw_facts_payload, dict) else getattr(raw_facts_payload, "length_unit", None)) or "1"),
+        length_unit=frame_lu,
     )
     return VerifiedBridgeOutcome(
         VERIFIED_INPUT_BRIDGE_VERSION,
@@ -204,48 +221,54 @@ def _split_vertex_str(s: str) -> list[str]:
     return out
 
 
-def _fact_to_goal(f: dict[str, Any], solid_spec: dict[str, Any], *, point_distance_semantics: bool = False) -> GoalSpec:
+def _fact_to_goal(
+    f: dict[str, Any],
+    solid_spec: dict[str, Any],
+    *,
+    point_distance_semantics: bool = False,
+    length_unit: str = "a",
+) -> GoalSpec:
     qty = f.get("quantity")
     if qty == "length":
         pts = list(f.get("points") or ())
         if point_distance_semantics:
-            return GoalSpec("point_distance", {"a": pts[0], "b": pts[1]}, "a")
-        return GoalSpec("segment_length", {"a": pts[0], "b": pts[1]}, "a")
+            return GoalSpec("point_distance", {"a": pts[0], "b": pts[1]}, length_unit)
+        return GoalSpec("segment_length", {"a": pts[0], "b": pts[1]}, length_unit)
     if qty == "distance":
         pa = list(f.get("points_a") or ())
         pb = list(f.get("points_b") or ())
         if len(pa) == 1 and len(pb) >= 3:
-            return GoalSpec("distance_point_plane", {"point": pa[0], "plane": pb[:3]}, "a")
+            return GoalSpec("distance_point_plane", {"point": pa[0], "plane": pb[:3]}, length_unit)
         if len(pa) == 1 and len(pb) == 2:
-            return GoalSpec("distance_point_line", {"point": pa[0], "line": pb[:2]}, "a")
+            return GoalSpec("distance_point_line", {"point": pa[0], "line": pb[:2]}, length_unit)
         if len(pa) == 2 and len(pb) >= 3:
-            return GoalSpec("distance_line_plane", {"line": pa[:2], "plane": pb[:3]}, "a")
+            return GoalSpec("distance_line_plane", {"line": pa[:2], "plane": pb[:3]}, length_unit)
         if len(pa) == 2 and len(pb) == 2:
-            return GoalSpec("distance_skew_lines", {"line1": pa[:2], "line2": pb[:2]}, "a")
+            return GoalSpec("distance_skew_lines", {"line1": pa[:2], "line2": pb[:2]}, length_unit)
     if qty == "angle":
         pa = list(f.get("points_a") or ())
         pb = list(f.get("points_b") or ())
         if len(pa) == 2 and len(pb) >= 3:
-            return GoalSpec("angle_line_plane", {"line": pa[:2], "plane": pb[:3]}, "a")
+            return GoalSpec("angle_line_plane", {"line": pa[:2], "plane": pb[:3]}, length_unit)
         if len(pa) == 2 and len(pb) == 2:
-            return GoalSpec("angle_lines", {"line1": pa[:2], "line2": pb[:2]}, "a")
+            return GoalSpec("angle_lines", {"line1": pa[:2], "line2": pb[:2]}, length_unit)
         if len(pa) >= 3 and len(pb) >= 3:
-            return GoalSpec("angle_plane_plane", {"plane1": pa[:3], "plane2": pb[:3]}, "a")
+            return GoalSpec("angle_plane_plane", {"plane1": pa[:3], "plane2": pb[:3]}, length_unit)
     if qty == "area":
         if f.get("points"):
             pts = list(f["points"])
             if f.get("solid") or any(w in " ".join(f.get("quotes") or ()).lower() for w in ("thiết diện", "cắt")):
-                return GoalSpec("section_area", {"plane": pts[:3]}, "a")
-            return GoalSpec("polygon_area", {"points": pts}, "a")
+                return GoalSpec("section_area", {"plane": pts[:3]}, length_unit)
+            return GoalSpec("polygon_area", {"points": pts}, length_unit)
         if f.get("plane_relation") == "parallel" and f.get("point") and f.get("points_b"):
             base_pl = f"day_{''.join(solid_spec.get('base_vertices') or f['points_b'])}"
-            return GoalSpec("section_area", {"plane": base_pl}, "a")
+            return GoalSpec("section_area", {"plane": base_pl}, length_unit)
     if qty == "volume":
         apex = solid_spec.get("apex")
         base = solid_spec.get("base_vertices") or ()
         top = solid_spec.get("top_vertices") or ()
         if apex and len(base) >= 3:
-            return GoalSpec("solid_volume", {"apex": apex, "base": list(base)}, "a")
+            return GoalSpec("solid_volume", {"apex": apex, "base": list(base)}, length_unit)
         if len(base) >= 3 and len(top) == len(base):
-            return GoalSpec("solid_volume", {"base": list(base), "top_vertices": list(top)}, "a")
-    return GoalSpec("unsupported_goal", {"reason": f"Unsupported question fact {qty!r}"}, "a")
+            return GoalSpec("solid_volume", {"base": list(base), "top_vertices": list(top)}, length_unit)
+    return GoalSpec("unsupported_goal", {"reason": f"Unsupported question fact {qty!r}"}, length_unit)

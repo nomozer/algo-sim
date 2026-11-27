@@ -276,7 +276,7 @@ def format_exact_unit_answer(
     else:
         exact_obj = exact_scalar
     coef_str = R.display(exact_obj)
-    if dim == 0 or not unit:
+    if dim == 0 or not unit or unit == "1":
         text = coef_str
     elif coef_str == "0":
         text = "0"
