@@ -269,7 +269,10 @@ async function main() {
         const body = await resp.json();
         await page.locator(".geo3d-canvas canvas").waitFor({ state: "visible", timeout: 15_000 });
         const tCanvas = Date.now();
-        await page.locator('[data-testid="construction-plan-switcher"]').waitFor({ state: "visible", timeout: 10_000 });
+        // ConstructionPlanSwitcher renders only for >= 2 plans (a 1-plan bundle has nothing to switch — batch 6 screenshot)
+        if (((body.envelope || {}).alternative_plans || []).length >= 2) {
+          await page.locator('[data-testid="construction-plan-switcher"]').waitFor({ state: "visible", timeout: 10_000 });
+        }
         const tSwitcher = Date.now();
         await waitUsable(10_000);
         const tUsable = Date.now();
