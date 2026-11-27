@@ -1,3 +1,18 @@
+## WAVE_ID = AXO_CONSTRUCTION_WORKER_ISOLATION_INTEGRATED_CANDIDATE
+
+- `RUN_ID` = construction-worker-isolation
+- `REPORT` = docs/evaluation/geometry/runs/construction-worker-isolation/FINAL_INTEGRATION_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/construction-worker-isolation
+- `START_BASE` = bdade3b20 (WT3, Candidate 159)
+- `CODE_COMMIT` = 1a7d0d408 (merge Session 2 00fd025e8 + comparator /2 + analyze_text payload) · 09647c0d7 (worker pool) · 17db75025 (parent-death exit, preload) · 052be5618 (static imports) · e7fe3f0e1 (import isolation); freezes 59d30d681, 3a8bcf21f, 6cf9a0802 (final: 145 files, tree c7adfc72903136c3…); Full T3 PASS on 531a6cf60
+- `CLASSIFICATION` = SESSION2_DELTA_INTEGRATION + CONSTRUCTION_WORKER_ISOLATION + WINDOWS_AND_LINUX_CONTAINER_BENCHMARK + LIFECYCLE_FAULT_ACCEPTANCE + BROWSER_TIER_B_C_OFFLINE + INTEGRATED_REFREEZE + FULL_T3
+- `PRODUCT_CHANGE` = YES (backend/app/simulation/construction/, backend/app/main.py lifespan; CACHE_VERSION 159 and cache_identity.lock.json unchanged, lock verified)
+- `MODEL_REQUEST_COUNT` = 0
+- `CORRECTS` = optimized-engine-final-runtime-closure/COORDINATED_INTEGRATION_HANDOFF.md §3 ("0 code conflicts": true against Session 1 only; against WT3 3 code conflicts) · own receipt light_route_benchmark_09647c0d7.json `after_terminate_survivors` (liveness check counted exited processes still held by our handle; replaced by an exit-code check)
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = WORKER_ACCEPTANCE_PREREGISTRATION.md (committed before the final benchmark); LIGHT_ROUTE_LATENCY_BENCHMARK.json; LINUX_WORKER_RUNTIME_ACCEPTANCE.json; WORKER_LIFECYCLE_AND_FAULT_ACCEPTANCE.json; CONSTRUCTION_IPC_EXACTNESS_REPORT.json; REAL_ANALYZE_BROWSER_ACCEPTANCE.json; INTEGRATED_FULL_T3_REPORT.json; receipts/*; e2e/*; run.json
+- `LIMITATIONS` = INTERNAL_PROSPECTIVE only (accept3/accept4 opened earlier; EXTERNAL_INDEPENDENCE NOT_MEASURED); Tier C-live NOT_MEASURED; Linux = WSL2 container on the dev host (client inside the same cgroup), not the VPS; Model 1 resident memory not re-measured; no hard kill of running jobs; push blocked by 220 historical traceback lines (owner waiver); main advanced 5 commits not integrated
+
 ## WAVE_ID = AXO_SESSION2_FINAL_RUNTIME_CLOSURE
 
 - `RUN_ID` = optimized-engine-final-runtime-closure
@@ -9,7 +24,7 @@
 - `PRODUCT_CHANGE` = YES (backend/app/simulation/construction/, backend/app/ai/adapter4_route.py, backend/app/main.py; CACHE_VERSION 158 and cache_identity.lock.json unchanged)
 - `MODEL_REQUEST_COUNT` = 0
 - `CORRECTS` = optimized-engine-production-hardening: its /api/analyze hook required a dict payload, but the product path passes a validated TypedFactNextPayloadV2 model, so the hook never ran on the real /api/analyze ("INTEGRATED_FLAG_OFF" held only for direct dict calls); its dyn cache suffix did not cover the Scene3D bridge, so a Scene3D change reused stale rows.
-- `CORRECTED_BY` = NONE
+- `CORRECTED_BY` = construction-worker-isolation (COORDINATED_INTEGRATION_HANDOFF.md §3 "0 code conflicts" held against Session 1 only; against WT3: 3 code conflicts, SHARED_CONTRACT_RECONCILIATION.md)
 - `VERIFICATION` = SHARED_CONTRACT_APPROVAL_RECEIPT.json; PROSPECTIVE_ACCEPTANCE_PREREGISTRATION.md; EXACT_ANSWER_COMPARATOR_SPEC.md; E2E_RELIABILITY_AND_FAILURE_ANALYSIS.md; COORDINATED_INTEGRATION_HANDOFF.md; receipts/*; e2e/*; run.json
 - `LIMITATIONS` = INTERNAL_PROSPECTIVE (agent-generated accept4; EXTERNAL_INDEPENDENCE NOT_MEASURED); shared Exact Kernel; Windows only (Linux NOT_MEASURED); light routes degraded under construction load (GIL convoy); benchmark server memory NOT_MEASURED; Tier C timings mix cache hits/misses; Tier C-live NOT_MEASURED; FULL_PRODUCT_GATE blocked by expected freeze drift; shared venv damaged by an external process (isolated venv used; one T3 attempt invalid and recorded)
 
