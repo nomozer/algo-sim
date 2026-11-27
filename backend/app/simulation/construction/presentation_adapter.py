@@ -72,6 +72,19 @@ def _scene_object_from_construction_obj(
     }
 
     val = obj.exact_value
+    # Scene3D contract (`scene3d-semantic-policy.isIntersectionLineOrSegment`): a derived line with ≥ 2 plane `depends` IS a
+    # plane–plane intersection and must lie in both. A dihedral linear-angle ray is computed FROM both planes but lies in
+    # ONE: keep in `depends` only the planes that contain it (exact incidence); `computational_depends` keeps every input.
+    if not is_given and isinstance(val, (E.Line3, E.Segment3)):
+        plane_deps = [d for d in base["depends"] if isinstance(proof_graph.objects[d].exact_value, E.Plane3)]
+        if len(plane_deps) >= 2:
+            on = (lambda pl: pl.signed_eval(val.point) == 0 and pl.signed_eval(val.point + val.direction) == 0) if isinstance(val, E.Line3) \
+                else (lambda pl: pl.signed_eval(val.point_a) == 0 and pl.signed_eval(val.point_b) == 0)
+            drop = {d for d in plane_deps if not on(proof_graph.objects[d].exact_value)}
+            if drop:
+                base["depends"] = [d for d in base["depends"] if d not in drop]
+                base["dependency_edges"] = [e for e in base["dependency_edges"] if e["source_id"] not in drop]
+                base["visible_prerequisites"] = [d for d in base["visible_prerequisites"] if d not in drop]
     if obj.object_kind == "point3" and isinstance(val, E.Vec3):
         base["render"] = "point_marker"
         base["xyz"] = vec3_to_rational_list(val)
