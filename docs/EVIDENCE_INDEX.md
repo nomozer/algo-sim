@@ -1,3 +1,18 @@
+## WAVE_ID = AXO_SESSION2_OPTIMIZED_ENGINE_PRODUCTION_HARDENING
+
+- `RUN_ID` = optimized-engine-production-hardening
+- `REPORT` = docs/evaluation/geometry/runs/optimized-engine-production-hardening/FINAL_MASTER_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/optimized-engine-production-hardening
+- `START_BASE` = b20465195
+- `CODE_COMMIT` = 5b8a43564 (engine default R1+O2, R1 initial-state/metric bound, ALLOW_LIVE_AI import side effect removed, owner-approved /api/analyze hook in adapter4_route.py + main.py cache-policy suffix, answers_agree) · 176c70cda (graph.learner_display_names, E2E harness fixes)
+- `CLASSIFICATION` = ENGINE_ADOPTION + RESOURCE_GUARD_HARDENING + OPTIMIZATION_ABLATION + O1_COUNTEREXAMPLE + ANALYZE_INTEGRATION_FLAG_OFF + INTERNAL_PROSPECTIVE_ACCEPTANCE + SCENE3D_CHROMIUM_E2E + FULL_T3
+- `PRODUCT_CHANGE` = YES (backend/app/simulation/construction/, backend/app/ai/adapter4_route.py, backend/app/main.py; CACHE_VERSION 158 and cache_identity.lock.json unchanged)
+- `MODEL_REQUEST_COUNT` = 0
+- `CORRECTS` = search-engine-optimization-model2-v3: (1) "output-identical on 628/628" covered train+dev+test+exposed+test2, not dev2 (dev2 now 120/120); (2) "11 freeze guards" — 12 fail on a clean checkout of b20465195. Own receipt `receipts/prospective_accept3.json` field WRONG_SERVED=3 corrected to 0 in INDEPENDENT_GEOMETRY_ACCEPTANCE.json (3 value-equal text disagreements, never served).
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = SHARED_CONTRACT_APPROVAL_RECEIPT.json; PROSPECTIVE_ACCEPTANCE_PREREGISTRATION.md; INDEPENDENT_GEOMETRY_ACCEPTANCE.json; E2E_RELIABILITY_AND_FAILURE_ANALYSIS.md; ANALYZE_INTEGRATION_SHARED_PATCH.diff; receipts/*; e2e/*; run.json
+- `LIMITATIONS` = INTERNAL_PROSPECTIVE (agent-generated accept3; EXTERNAL_INDEPENDENCE NOT_MEASURED); cross-solver check shares the Exact Kernel; R1 is a structural bound not a byte limit; no admission control; cooperative deadline only; Windows timings, no SLA; browser time-to-usable and live Tier C not measured; FULL_PRODUCT_GATE blocked by expected freeze drift; previous E2E early exits UNDIAGNOSED
+
 ## WAVE_ID = AXO_SESSION2_SEARCH_ENGINE_OPTIMIZATION_MODEL2_V3
 
 - `RUN_ID` = search-engine-optimization-model2-v3
@@ -9,7 +24,7 @@
 - `PRODUCT_CHANGE` = YES (backend/app/simulation/construction/ only; dormant unless opt-in env/budget flags)
 - `MODEL_REQUEST_COUNT` = 0
 - `CORRECTS` = NONE (adds to trainable-construction-policy; the 120-problem test of that run is reclassified as exposed regression)
-- `CORRECTED_BY` = NONE
+- `CORRECTED_BY` = optimized-engine-production-hardening (equivalence scope excluded dev2; freeze-guard count 12 not 11)
 - `VERIFICATION` = MODEL2_V3_PREREGISTRATION.md; RESOURCE_GUARD_AND_SEARCH_STATE_AUDIT.md; PLANNER_PERFORMANCE_ROOT_CAUSE_REPORT.json; SEARCH_ENGINE_OPTIMIZATION_REPORT.json; SEARCH_CONTROLLER_FALLBACK_AND_MULTIPLAN_REPORT.json; MODEL2_V3_FAILURE_ATTRIBUTION.json; MODEL2_V3_CORRECTIVE_DATASET_MANIFEST.json; MODEL2_VERSION_REGISTRY.json; OPTIMIZED_PLANNER_PAIRED_BENCHMARK.json; MODEL2_END_TO_END_PERFORMANCE_REPORT.json; RESOURCE_AND_CONCURRENCY_REGRESSION.json; SCENE3D_REAL_USER_FLOW_REPORT.json; MODEL2_FINAL_ADOPTION_DECISION.md; SHARED_CONTRACT_CHANGE_PROPOSAL.md; run.json
 - `LIMITATIONS` = INTERNAL_PROSPECTIVE; test2 exposed for latency after a post-open feature-cost fix (both timings reported); structural guard is a structural bound not a hard byte limit; RESOURCE_GUARD_ADOPTION pending owner; V3 vs control gap concentrated in one family; 1 undiagnosed E2E early exit per mode; MAIN_ANALYZE_INTEGRATION blocked; FULL_PRODUCT_GATE blocked by expected freeze drift
 

@@ -1,5 +1,7 @@
 # OPEN_ISSUES.md — Danh mục các vấn đề kỹ thuật đang mở
 
+**LOCAL 2026-11-27 — Optimized engine adoption, production hardening & `/api/analyze` dynamic construction (AXO SESSION 2, branch `feat/dynamic-construction-planner-model2`, `5b8a43564` + `176c70cda`):** Owner chốt trong phiên: engine mặc định của tuyến dựng hình = R1 (guard cấu trúc) + O2 (tái dùng kết quả toán tử) — y hệt R0 120/120 trên test2/dev2/accept3, full-bundle 0.165× legacy; O1 chỉ opt-in (không tương đương quỹ đạo: điểm phân kỳ tự nhiên ở `dev2_F12_cube_026`); rollback `legacy-r1`. Sửa lỗi sản phẩm: import gói construction từng `setdefault ALLOW_LIVE_AI=0` lúc khởi động app ⇒ `/api/analyze` live thành 503. R1 nay chặn cả trạng thái đầu + metric Gram (đầu vào client); R0 mù 1/3/15 lượt ở N=2/4/8. Móc `/api/analyze` (`adapter4_route.py` + hậu tố cache `main.py`) đã áp, cờ `AXO_DYNAMIC_CONSTRUCTION_MODE` vẫn `off` ⇒ envelope y hệt, `CACHE_VERSION` 158 không đổi; khi bật chỉ gắn plan có đáp số trùng Hybrid. Tên đối tượng cho học sinh từ hình học (`graph.learner_display_names`) — hết lộ `dt_target_2`. 5 toán tử Registry hoãn = wrapper Kernel đã kiểm. accept3 (120 bài mới, đăng ký trước): 0 phục vụ sai, 360/360 phản ví dụ bị từ chối; E2E 10/10 trên `176c70cda`. Full T3: chỉ 12 guard đóng băng đỏ (y hệt base) ⇒ `BLOCKED_BY_EXPECTED_FREEZE_DRIFT`. Chưa có admission control cho route dựng hình. Báo cáo: [`docs/evaluation/geometry/runs/optimized-engine-production-hardening/FINAL_MASTER_REPORT.md`](evaluation/geometry/runs/optimized-engine-production-hardening/FINAL_MASTER_REPORT.md).
+
 **LOCAL 2026-11-27 — Search-engine optimization, structural resource guard & Model 2 V3 (AXO SESSION 2, branch `feat/dynamic-construction-planner-model2`):** engine tối ưu opt-in (`SearchBudget(resource_guard="structural", reuse_operator_results, skip_duplicate_plan_verification)`, env `AXO_CONSTRUCTION_SEARCH_ENGINE=optimized`) cho output y hệt legacy trên 628/628 bài và nhanh ~8× trọn gói (test2 full total 37.3→5.0 s; p95 /2 844→102 ms); guard `tracemalloc` cũ tốn 4–6× và MÙ khi chạy đồng thời (7/12) — vẫn là mặc định, thay thế `PENDING_OWNER_APPROVAL`. Bộ điều khiển C* (guidance tới plan đầu, chuyển M0 khi chững 20, không restart) xoá lãng phí fallback (đa plan ≈ M0). V3 (train_v2 ∪ 117 correction dev2) trên test2 mới 120 bài/3 họ chưa thấy: plan đầu 668 vs M0 850, V2 750, đối chứng ≈740; 0 lệch đáp án; nhưng latency p50 1.27× ⇒ `MODEL2_NO_INCREMENTAL_PRODUCT_GAIN`, V3 thử nghiệm. Mặc định không đổi. Báo cáo: [`docs/evaluation/geometry/runs/search-engine-optimization-model2-v3/FINAL_MASTER_REPORT.md`](evaluation/geometry/runs/search-engine-optimization-model2-v3/FINAL_MASTER_REPORT.md).
 
 **LOCAL 2026-11-26 — Trainable Model 2 construction policy (AXO SESSION 2, branch `feat/dynamic-construction-planner-model2`):** Model 2 là chính sách xếp hạng ứng viên trong tìm kiếm best-first (`backend/app/simulation/construction/policy.py`, linear 70 tham số, suy luận stdlib, artifact ghim SHA-256) — chỉ đổi ưu tiên, không thêm/bớt trạng thái; mọi bước vẫn qua kernel chính xác + L0–L4; cạn ngân sách ⇒ chạy lại M0. V1 (4 họ đáy tứ giác) ≈ M0 trên test; V2 = train ∪ 154 correction đã kiểm chứng từ lỗi V1 trên dev: test 120 bài (3 họ tam giác chưa thấy) số mở rộng tới plan đầu 298 vs M0 339 (14/101/0, CI95 [−0.635, −0.148]), ngân sách chặt tốt hơn ở 6/6 mức, 0 lệch đáp án, bộ lộ /1 40/40 · 37/40 · /2 60/60 · S2 48/48 không đổi; đối chứng dữ liệu ≈ V1. Không có lợi ích độ trễ end-to-end; `tracemalloc` của planner chiếm ~4–6× thời gian M0 (chẩn đoán, chưa sửa). Needle 3 fine-tune `UNSUPPORTED_OR_NOT_VERIFIED`. Mặc định giữ `AXO_MODEL2_ADVISOR_MODE="off"`; V2 là opt-in `trained_policy`. `INTERNAL_PROSPECTIVE`; `FULL_PRODUCT_GATE = BLOCKED_BY_EXPECTED_FREEZE_DRIFT` (142 vs 127). Báo cáo: [`docs/evaluation/geometry/runs/trainable-construction-policy/FINAL_MASTER_REPORT.md`](evaluation/geometry/runs/trainable-construction-policy/FINAL_MASTER_REPORT.md).
@@ -2015,4 +2017,52 @@
 - **impact:** misleading wording; the refusal itself is correct (fail-closed).
 - **status:** OPEN
 - **owner_class:** UX / BACKEND
+- **default_switch_blocker:** NO
+
+### ISSUE-OPS-CONSTRUCTION-ROUTES-NO-ADMISSION-CONTROL
+- **description:** `/api/simulation/construction/{plan,analyze-text}` are mounted unauthenticated and are not gated by `AXO_DYNAMIC_CONSTRUCTION_MODE`. They run CPU-bound searches of up to 2 s in the shared AnyIO threadpool (40 tokens, single uvicorn process, no container CPU/memory limit). Under the GIL, throughput stays flat at about 20 req/s and latency grows with concurrency: R1+O2 p95 is 355 ms at N=1 and 1828 ms at N=8.
+- **evidence:** run `optimized-engine-production-hardening`, `receipts/concurrency_test2.json`.
+- **impact:** past about 8 concurrent heavy requests, searches start hitting the 2 s clock. They fail closed (refusal, never a wrong answer). Many such requests can also starve the threadpool used by `/api/analyze`.
+- **status:** OPEN — proposal: one bounded semaphore around the search (`policy.plan_for_advisor_mode`, e.g. 4 slots, wait ≤ the request clock) answering 503 `INFRASTRUCTURE_FAILURE` when full, and auth/flag gating of the opt-in routes. Not implemented: needs an owner decision on the capacity semantics.
+- **owner_class:** BACKEND / DEPLOYMENT
+- **default_switch_blocker:** YES (before exposing the construction routes or enabling the `/api/analyze` hook in production)
+
+### ISSUE-ARCH-CONSTRUCTION-DEADLINE-COOPERATIVE-ONLY
+- **description:** The construction search clock (`max_wall_clock_ms`, request `deadline=`) is checked once per state expansion. One expansion is never interrupted (candidates, operator execution, goal-state L0–L4 replay). Scene3D compile, final L0–L4 and bundle validation run after the search, outside the clock. There is no hard execution timeout or cancellation.
+- **evidence:** `receipts/deadline_test2.json`: overshoot p50 0.5–2.8 ms, max 28.6 ms on the 20 heaviest test2 problems; post-search route work p50 8.5, p95 26.9, max 37.7 ms over 112 served problems.
+- **impact:** measured overshoot is small, but no hard 2000 ms bound may be claimed.
+- **status:** OPEN — a hard bound needs worker/process isolation; not justified by current measurements.
+- **owner_class:** BACKEND
+- **default_switch_blocker:** NO
+
+### ISSUE-ARCH-CONSTRUCTION-ANSWER-AGREEMENT-TEXT-LEVEL
+- **description:** `integration.answers_agree` (Hybrid is the answer authority for the `/api/analyze` hook) compares canonical answer text. Value-equal answers in different representations, e.g. planner `90°` vs Hybrid `cos²=0`, are treated as disagreement, so no plans are attached.
+- **evidence:** `INDEPENDENT_GEOMETRY_ACCEPTANCE.json` correction layer: 3/37 text-path problems, all verified value-equal by hand.
+- **impact:** fail-closed, so nothing wrong is served, but plans are lost for those problems. The planner and Hybrid also show the angle in different forms.
+- **status:** OPEN — proposal: compare exact values (angle ↔ cos² via the kernel's exact angle data), or render one representation.
+- **owner_class:** BACKEND / UX
+- **default_switch_blocker:** NO
+
+### ISSUE-EVAL-E2E-SESSION2-EARLY-EXIT-UNDIAGNOSED
+- **description:** In run `search-engine-optimization-model2-v3`, the first E2E attempt of each mode exited without a report, and no output was captured.
+- **evidence:** `E2E_RELIABILITY_AND_FAILURE_ANALYSIS.md`. Not reproduced in 20 attempts. Three harness defects that could produce it were fixed: an undrained stdout pipe, no failure receipt, and a 25 s boot deadline. Measured boot is 2.4–2.7 s, so the boot hypothesis is not supported.
+- **impact:** low-rate intermittency cannot be excluded from 20 attempts.
+- **status:** OPEN (UNDIAGNOSED) — failure receipts now exist, so the next occurrence will be diagnosable.
+- **owner_class:** TEST_HARNESS
+- **default_switch_blocker:** NO
+
+### ISSUE-OPS-CONSTRUCTION-LEGACY-R0-ROLLBACK-CONCURRENCY
+- **description:** `AXO_CONSTRUCTION_SEARCH_ENGINE=legacy` (R0, process-global `tracemalloc`) is still selectable. Under concurrency its memory guard is blind (1/3/15 searches at N=2/4/8), and it stops tracing that someone else started.
+- **evidence:** `receipts/concurrency_test2.json`; `test_legacy_guard_concurrency_defect_is_documented`.
+- **impact:** it is safe only as a single-request debugging engine. The concurrency-safe rollback is `legacy-r1`.
+- **status:** OPEN — keep it documented as debug-only, or remove it after coordinated integration.
+- **owner_class:** BACKEND
+- **default_switch_blocker:** NO
+
+### ISSUE-EVAL-CONSTRUCTION-R1-RSS-DELTA-UNATTRIBUTED
+- **description:** Per-search peak Python allocation is equal across engines (max ≈ 7.8 MB, p95 ≈ 4.1–4.4 MB). Process peak working set is higher with R1+O2 (82–97 MB) than with R0 (67–70 MB) in the concurrency cells.
+- **evidence:** `receipts/memory_per_search_test2.json`, `receipts/concurrency_test2.json`.
+- **impact:** small and bounded in what was measured. It is not explained (allocator arenas and faster churn are hypotheses), so R1 must not be described as using less memory.
+- **status:** OPEN
+- **owner_class:** BACKEND
 - **default_switch_blocker:** NO

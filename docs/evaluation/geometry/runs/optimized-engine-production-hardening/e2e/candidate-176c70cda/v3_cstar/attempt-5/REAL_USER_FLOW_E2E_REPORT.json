@@ -1,0 +1,84 @@
+{
+  "schema_version": "real-user-flow-e2e-report/1",
+  "all_passed": true,
+  "flows_passed": 8,
+  "flows_total": 8,
+  "model2_advisor_mode": "trained_policy",
+  "backend_boot_ms": 2696,
+  "started_at": "2026-11-27T02:58:48.812Z",
+  "model2_policy_telemetry": {
+    "mode": "trained_policy",
+    "loaded": true,
+    "load_failure": null,
+    "model_id": "axo-construction-policy@v3_s1",
+    "artifact_sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa"
+  },
+  "model2_policy_fallback": null,
+  "model2_policy_guidance": {
+    "guide_version": "policy-guided-best-first/1",
+    "model_id": "axo-construction-policy@v3_s1",
+    "beta": 0.5,
+    "first_plan_only": true,
+    "stall_expansions": 20,
+    "calls": 2,
+    "failures": 0,
+    "fallback_reason": "SWITCH_TO_M0_AFTER_FIRST_PLAN",
+    "policy_ms_total": 0.058
+  },
+  "page_errors": [],
+  "console_errors": [],
+  "flows": {
+    "flow_1_clean_dist_boot": {
+      "passed": true,
+      "page_errors": 0
+    },
+    "flow_2_analyze_text_multiplan_render": {
+      "passed": true,
+      "answer": "a√2",
+      "plans_count": 3,
+      "initial_toolbar_step": "Bước 2/2"
+    },
+    "flow_3_step_progression_and_playback": {
+      "passed": true,
+      "steps_walked_forward": 2,
+      "seen_steps": [
+        "Bước 1/3",
+        "Bước 2/3",
+        "Bước 3/3"
+      ],
+      "after_prev_step": "Bước 2/3",
+      "play_pause_toggled": true
+    },
+    "flow_4_plan_switching_click_and_keyboard": {
+      "passed": true,
+      "step_before_switch": "Bước 2/3",
+      "step_reset_after_switch": "Bước 1/2",
+      "keyboard_arrow_navigation_ok": true,
+      "invariant_answer": "a√2"
+    },
+    "flow_5_scene3d_camera_interaction": {
+      "passed": true,
+      "canvas_box": {
+        "x": 271,
+        "y": 38,
+        "width": 735,
+        "height": 862
+      }
+    },
+    "flow_6_live_step_select_and_security": {
+      "passed": true,
+      "valid_step": "pstep_0",
+      "blocked_reason": "MODEL2_SECURITY_BOUNDARY_VIOLATION"
+    },
+    "flow_7_fail_closed_refusals": {
+      "passed": true,
+      "missing_code": "MISSING_PRECONDITION",
+      "contradictory_code": "CONTRADICTORY_CONSTRAINTS"
+    },
+    "flow_8_default_api_analyze_non_regression": {
+      "passed": true,
+      "status": 503,
+      "reason_code": "LIVE_AI_DISABLED"
+    }
+  }
+}
