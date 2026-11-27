@@ -30,7 +30,7 @@
 - `SCENE3D_CONTINUITY_VERIFIED`: **`PASS`**
 - `SESSION2_INTEGRATION_READINESS`: **`PASS`**
 
-*(Trạng thái Full T3 Authoritative: đang cập nhật biên nhận chính thức ngay sau bước đóng cây sạch — xem `FULL_T3_REGRESSION_RECEIPTS.json`.)*
+**Authoritative Full T3 Gate (`ALLOW_LIVE_AI=0` trên cây sạch Candidate 159 `acfac1b1f`):** **`FULL_PRODUCT_GATE_PASS`** (`1674.7s`: Backend pytest **`15,381 passed, 8 skipped, 9 deselected, 12 xfailed, 0 failed`**; Frontend Vitest **`190/190` files / `2,306/2,306` tests `PASS`**; Build `tsc -b && vite build` `PASS`; Demo replay `5/5 + 1/1` `PASS`; Crash surface `6/6` `PASS`). *(Lưu ý an toàn xuất bản lịch sử: `0` vi phạm trong các commit Session 1 / P1–P4 / Candidate 159; `check_publication_safety --range 08b40cc3c..HEAD` báo `20` dòng `PY_TRACEBACK` nằm trong tệp log lịch sử Session 2 `optimized-engine-production-hardening/receipts/full_t3_176c70cda.log` chờ Chủ sở hữu quyết định trước khi push.)*
 
 ---
 
@@ -61,7 +61,7 @@
 12. **Candidate mới đã được freeze hợp lệ chưa?**  
     **Rồi (`CANDIDATE_FREEZE_READINESS = PASS`).** `EVALUATION_CANDIDATE.json` đóng băng ở trạng thái cây sạch (`cay_lam_viec_sach = true`, `142` file, `1991bcc08b9b8d99…`, `freeze_evaluation_candidate.py --verify` & `--verify-historical` đều `PASS`, `3` template C21 đang `PENDING` được cập nhật sạch, `0` file niêm phong bị sửa).
 13. **Full T3 đã PASS thực sự chưa?**  
-    Đang cập nhật ngay kết quả thực thi chính thức trên cây sạch Candidate 159 tại `FULL_T3_REGRESSION_RECEIPTS.json`. *(Chưa gắn `FULL_T3_PASS` cho đến khi toàn bộ cổng `full-gate.mjs` + safety/governance trên cây sạch đều trả mã `0`.)*
+    **ĐÃ PASS THỰC SỰ (`FULL_PRODUCT_GATE_PASS`, `exit 0`, `1674.7s` trên cây sạch Candidate 159 `acfac1b1f`, `ALLOW_LIVE_AI=0`):** `15,381 passed, 0 failed` pytest backend · `190/190` files (`2,306/2,306`) Vitest frontend · `tsc -b && vite build` `PASS` · Demo replay `5/5 + 1/1` · Crash surface `6/6` · `--verify` & `--verify-historical` & `lock_cache_identity --verify` `PASS` (`FULL_T3_REGRESSION_RECEIPTS.json`). *(Ghi nhận thêm `20` dòng `PY_TRACEBACK` trong log lịch sử Session 2 `optimized-engine-production-hardening/receipts/full_t3_176c70cda.log` trên dải `08b40cc3c..HEAD` cần Chủ sở hữu xử lý/miễn trừ trước khi push.)*
 14. **Độ trễ và RAM của kiến trúc tích hợp là bao nhiêu?**  
     Dual-resident working set **`1,020.34 MiB`** (`peak = 1,020.79 MiB`: Python `114.66` + `llama-server` `901.59` + `Needle 3` `4.09`). Tích hợp đầy đủ `first_scene p50 = 3,537.598 ms`, E2E `p50 = 5,384.043 ms`; parser tất định thuần `27.96 ms`; burst `c=7` từ chối an toàn `3×503 LOCAL_SLM_BUSY`, `0×504`, `c=4 max = 29,993.043 ms < 30s` (`INTEGRATED_PERFORMANCE_PROFILE.json`).
 15. **Có đủ bằng chứng trên thiết bị yếu chưa?**  

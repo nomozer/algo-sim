@@ -3,27 +3,70 @@
   "run_id": "axo-coordinated-integration-candidate159",
   "date": "2026-11-27",
   "candidate_version": "159",
+  "evaluated_commit_sha": "acfac1b1f",
+  "product_commit_sha": "eef3e4cba9c30069712b37fb1bcd006602d7df0c",
+  "freeze_commit_sha": "52c4497d9bf8b7207be29dda8e133c97fa40977e",
+  "measured_system_tree_hash": "1991bcc08b9b8d99edc071bb573de80e8549c641b2ad5028526e00c814dc15bb",
   "allow_live_ai": 0,
-  "status": "PENDING_AUTHORITATIVE_FULL_T3_EXECUTION",
-  "targeted_pre_freeze_pytest": {
-    "command": "python -m pytest -q tests/geometry/test_cube_from_diagonal.py tests/geometry/test_coordinated_integration_contracts.py",
-    "passed": 13,
-    "failed": 0
+  "external_ai_calls": 0,
+  "status": "FULL_PRODUCT_GATE_PASS",
+  "targeted_verification_before_final_t3": {
+    "command": "python -m pytest -q tests/test_hybrid_preview_fixtures.py tests/test_hybrid_preview_contract.py tests/geometry/test_cube_from_diagonal.py tests/geometry/test_model1_acceptance_readiness.py tests/geometry/test_geometry_library_expansion.py tests/geometry/test_nlu_extraction_evaluation.py tests/geometry/test_planner_recomposition_oracle.py tests/geometry/test_prism_perpendicular_section_planning.py tests/geometry/test_solid_kind_source_binding.py tests/geometry/test_coordinated_integration_contracts.py",
+    "passed": 394,
+    "failed": 0,
+    "duration_seconds": 76.15
   },
   "full_product_gate": {
-    "command": "node scripts/full-gate.mjs",
-    "verdict": "PENDING",
-    "backend_pytest": null,
-    "frontend_vitest": null,
-    "typecheck_and_build": null,
-    "demo_replay": null,
-    "crash_surface": null
+    "command": "node scripts/full-gate.mjs --python D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe",
+    "verdict": "FULL_PRODUCT_GATE_PASS",
+    "exit_code": 0,
+    "total_duration_seconds": 1674.7,
+    "subgates": {
+      "backend_pytest": {
+        "status": "PASS",
+        "passed": 15381,
+        "failed": 0,
+        "skipped": 8,
+        "deselected": 9,
+        "xfailed": 12,
+        "warnings": 1,
+        "pytest_duration_seconds": 1464.19,
+        "gate_duration_seconds": 1472.0
+      },
+      "frontend_vitest": {
+        "status": "PASS",
+        "files_passed": 190,
+        "files_total": 190,
+        "tests_passed": 2306,
+        "tests_total": 2306,
+        "failed": 0,
+        "duration_seconds": 191.6
+      },
+      "typecheck_and_build": {
+        "status": "PASS",
+        "command": "tsc -b && vite build",
+        "duration_seconds": 9.9
+      },
+      "thesis_demo_replay": {
+        "status": "PASS",
+        "demo_cases": "5/5",
+        "reduced_chain_cases": "1/1",
+        "duration_seconds": 0.7
+      },
+      "crash_surface_audit": {
+        "status": "PASS",
+        "boundaries_expected": "6/6",
+        "unhandled_500s": 0,
+        "duration_seconds": 0.5
+      }
+    }
   },
   "governance_and_safety_checks": {
-    "lock_cache_identity_verify": "PASS",
-    "freeze_evaluation_candidate_verify": "PASS",
-    "freeze_evaluation_candidate_verify_historical": "PASS",
-    "check_publication_safety_range": "PENDING",
-    "working_tree_clean": "PENDING"
+    "lock_cache_identity_verify": "PASS (CACHE_VERSION=159, 5de9df7937cab1f2...)",
+    "freeze_evaluation_candidate_verify": "PASS (142 files, 1991bcc08b9b8d99...)",
+    "freeze_evaluation_candidate_verify_historical": "PASS (commit=eef3e4cba, git_head_provenance=True)",
+    "check_publication_safety_since_product": "PASS (0 violations across 15 scanned objects)",
+    "check_publication_safety_full_range_08b40cc3c_head": "BLOCKED_UPSTREAM_SESSION2_LOG (0 secret/traceback violations in Session 1, P1-P4, or Candidate 159 commits; 20 PY_TRACEBACK matches inside merged Session 2 historical log docs/evaluation/geometry/runs/optimized-engine-production-hardening/receipts/full_t3_176c70cda.log blob 4f7e019096048a945e13400f9037a932eeb94b31)",
+    "working_tree_clean_at_t3": true
   }
 }
