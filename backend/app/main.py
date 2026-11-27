@@ -12,6 +12,7 @@ import hashlib
 import json
 import logging
 import math
+from contextlib import asynccontextmanager
 import os
 import hmac
 import ipaddress
@@ -77,7 +78,22 @@ from app.accounts.router import (
 from app.ai.telemetry import begin_request_usage
 from app.persistence.classroom_models import User as AccountUser
 
-app = FastAPI(title="AlgoSim backend", version="0.3.0")
+@asynccontextmanager
+async def _lifespan(_app: FastAPI):
+    # Construction worker pool (run construction-worker-isolation): pre-spawned only when a construction path is on
+    # (routes ≠ off or the /api/analyze hook = experimental); always reaped at shutdown. Defaults ⇒ no process.
+    from starlette.concurrency import run_in_threadpool
+
+    from app.simulation.construction import worker_pool
+
+    await run_in_threadpool(worker_pool.warm_if_enabled)
+    try:
+        yield
+    finally:
+        await run_in_threadpool(worker_pool.shutdown)
+
+
+app = FastAPI(title="AlgoSim backend", version="0.3.0", lifespan=_lifespan)
 _telemetry_log = logging.getLogger("algosim.telemetry")
 
 # Dev dùng vite proxy nên CORS không bắt buộc; mở sẵn cho trường hợp gọi thẳng

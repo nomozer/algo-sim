@@ -6,7 +6,8 @@ product UI does not call them. `AXO_CONSTRUCTION_ROUTES`:
   `off` (default, also any unknown value) ⇒ 404 before the body is read · `authenticated` ⇒ a logged-in account
   (`accounts.router.get_caller`; guests 401) · `open` ⇒ anyone (tests / E2E only).
 Every route reads its body under `MAX_BODY_BYTES`, validates it, and starts a search only under ONE slot of the shared
-`admission` controller (full ⇒ 503 `CONSTRUCTION_CAPACITY_EXHAUSTED`, nothing runs). A client may lower but never raise
+`admission` controller (full ⇒ 503 `CONSTRUCTION_CAPACITY_EXHAUSTED`, nothing runs); the search then runs in a construction
+worker process (`worker_pool`; `AXO_CONSTRUCTION_EXECUTION=inline` keeps it in the threadpool). A client may lower but never raise
 the Model 2 advisor (`model2_advisor.effective_advisor_mode`). `AXO_DYNAMIC_CONSTRUCTION_MODE` is a DIFFERENT flag: it
 only controls the `/api/analyze` attachment.
 """
@@ -17,7 +18,7 @@ import os
 from typing import Any
 
 from fastapi import APIRouter, Cookie, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field, ValidationError
 
 from . import admission
@@ -324,14 +325,22 @@ def _analyze_text_impl(req: DynamicAnalyzeTextRequest) -> JSONResponse:
 _CAPACITY_MSG = "Hệ thống dựng hình đang bận xử lý các bài khác. Em hãy thử lại sau ít giây."
 
 
+_TIMEOUT_MSG = "Dựng hình cho bài này mất quá nhiều thời gian. Em hãy thử gửi lại sau ít giây."
+_WORKER_MSG = "Bộ dựng hình tạm thời gặp sự cố và đang khởi động lại. Em hãy thử lại sau ít giây."
+
+
 def _capacity_exhausted() -> JSONResponse:
+    return _infra_error(503, admission.CapacityExhausted.code, _CAPACITY_MSG)
+
+
+def _infra_error(status: int, reason_code: str, msg: str) -> JSONResponse:
     """Same shape as `main._hybrid_infra_error`: an infrastructure condition, never a mathematical refusal."""
     return JSONResponse(
-        status_code=503,
+        status_code=status,
         headers={"Cache-Control": "no-store", "Retry-After": "1"},
         content={
-            "error": _CAPACITY_MSG,
-            "reason_code": admission.CapacityExhausted.code,
+            "error": msg,
+            "reason_code": reason_code,
             "failure_kind": "INFRASTRUCTURE_FAILURE",
             "failure_dimension": "INFRASTRUCTURE_AVAILABILITY",
             "taxonomy_class": "INFRASTRUCTURE_UNAVAILABLE",
@@ -392,25 +401,41 @@ async def _admit_request(request: Request, algosim_session: str | None, model: t
         return _no_store({"accepted": False, "reason_code": "INVALID_PAYLOAD", "detail": exc.errors(include_url=False, include_input=False)}, status_code=422)
 
 
-async def _run_admitted(fn: Any) -> JSONResponse:
+_ROUTE_IMPLS = {"plan": "_plan_impl", "analyze-text": "_analyze_text_impl", "select": "_select_impl"}
+
+
+def _route_work(kind: str, req: BaseModel) -> tuple[bytes, int]:
+    """One route's unchanged implementation, in a construction worker (or inline): its JSON body + status code."""
+    resp = globals()[_ROUTE_IMPLS[kind]](req)
+    return bytes(resp.body), resp.status_code
+
+
+async def _run_admitted(kind: str, req: BaseModel) -> Response:
+    from concurrent.futures.process import BrokenProcessPool
+
     try:
-        return await admission.controller().run_in_threadpool(fn)
+        body, status = await admission.controller().execute_async(_route_work, kind, req)
     except admission.CapacityExhausted:
         return _capacity_exhausted()
+    except admission.DeadlineExceeded:
+        return _infra_error(504, admission.DeadlineExceeded.code, _TIMEOUT_MSG)
+    except BrokenProcessPool:  # a worker died; the next job gets a fresh executor
+        return _infra_error(503, "CONSTRUCTION_WORKER_FAILURE", _WORKER_MSG)
+    return Response(content=body, status_code=status, media_type="application/json", headers={"Cache-Control": "no-store"})
 
 
 @router.post("/plan")
 async def plan_verified_construction(request: Request, algosim_session: str | None = Cookie(default=None)) -> JSONResponse:
     """Run Source Gate -> Dynamic Construction Planner -> L0–L4 -> Multi-plan Scene3D bundle (one admission slot)."""
     req = await _admit_request(request, algosim_session, DynamicConstructionPlanRequest)
-    return req if isinstance(req, JSONResponse) else await _run_admitted(lambda: _plan_impl(req))
+    return req if isinstance(req, JSONResponse) else await _run_admitted("plan", req)
 
 
 @router.post("/analyze-text")
 async def analyze_text_construction(request: Request, algosim_session: str | None = Cookie(default=None)) -> JSONResponse:
     """End-to-end Vietnamese problem -> Source Gate -> Dynamic Planner v2 -> Multi-plan Scene3D (one admission slot)."""
     req = await _admit_request(request, algosim_session, DynamicAnalyzeTextRequest)
-    return req if isinstance(req, JSONResponse) else await _run_admitted(lambda: _analyze_text_impl(req))
+    return req if isinstance(req, JSONResponse) else await _run_admitted("analyze-text", req)
 
 
 @router.post("/step/select")
@@ -423,5 +448,5 @@ async def select_verified_construction_step(request: Request, algosim_session: s
     if isinstance(req, JSONResponse):
         return req
     if req.proposed_action is None and effective_advisor_mode(req.advisor_mode) not in CLIENT_SELECTABLE_ADVISOR_MODES:
-        return await _run_admitted(lambda: _select_impl(req))
+        return await _run_admitted("select", req)
     return await run_in_threadpool(_select_impl, req)

@@ -26,6 +26,9 @@ def gate(monkeypatch):
 
 @pytest.fixture
 def planner_calls(monkeypatch):
+    # counts calls by patching the route implementations IN THIS PROCESS ⇒ inline execution (the process pool is
+    # covered by test_construction_worker_pool.py)
+    monkeypatch.setenv("AXO_CONSTRUCTION_EXECUTION", "inline")
     calls = []
     real = R._plan_impl, R._analyze_text_impl
 
@@ -118,6 +121,7 @@ def test_full_capacity_is_503_without_running_the_planner_and_light_routes_still
 
 def test_a_failing_search_returns_its_slot(monkeypatch, gate):
     monkeypatch.setenv("AXO_CONSTRUCTION_ROUTES", "open")
+    monkeypatch.setenv("AXO_CONSTRUCTION_EXECUTION", "inline")  # in-process fault injection
 
     def boom(req):
         raise RuntimeError("kernel exception")

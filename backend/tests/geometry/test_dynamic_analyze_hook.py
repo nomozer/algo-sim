@@ -75,6 +75,7 @@ def test_hook_never_raises_and_a_fault_is_transient(served, monkeypatch, fresh_g
     def boom(*a, **k):
         raise RuntimeError("planner fault")
 
+    monkeypatch.setenv("AXO_CONSTRUCTION_EXECUTION", "inline")  # in-process fault injection (worker faults: test_construction_worker_pool.py)
     monkeypatch.setattr(I, "compile_multiplan_scene3d_bundle", boom)
     out = hook(raw, kq)
     assert out == {"status": "SKIPPED", "reason_code": "DYNAMIC_CONSTRUCTION_FAULT", "transient": True, "detail": "RuntimeError"}

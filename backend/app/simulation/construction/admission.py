@@ -9,9 +9,14 @@ planner itself never takes a slot, so a search is admitted exactly once whicheve
 - No queue: `try_acquire` never blocks. Full ⇒ the caller refuses (route: 503) or skips (hook: Hybrid served as is).
 - A slot reflects work that is really running: it is released when the work function returns or raises, inside the
   worker thread — not when the HTTP request is cancelled (the CPU keeps running; see `run_in_threadpool`).
+- `execute` / `execute_async` (run construction-worker-isolation): the same slot, but the work runs in the bounded
+  process pool (`worker_pool`, default) or inline (`AXO_CONSTRUCTION_EXECUTION=inline`). In a worker the slot is
+  released by the job's completion callback: when the worker really finished, never because the caller stopped
+  waiting (`DeadlineExceeded`) or the request was cancelled.
 """
 from __future__ import annotations
 
+import asyncio
 import os
 import threading
 from collections.abc import Callable
@@ -20,6 +25,9 @@ from typing import Any, TypeVar
 ADMISSION_VERSION = "construction-admission/1"
 DEFAULT_CAPACITY = 2  # run optimized-engine-final-runtime-closure: chosen from receipts/admission_capacity_benchmark.json
 _MAX_CAPACITY = 64
+#: How long a caller waits for a worker job (scheduling + IPC + search + L0–L4 + bundle + return). Run
+#: construction-worker-isolation, PREREGISTRATION §6.
+DEFAULT_DEADLINE_MS = 10000.0
 T = TypeVar("T")
 
 
@@ -29,7 +37,9 @@ _STATE = threading.local()
 def in_admitted_search() -> bool:
     """True inside work that already holds a slot (e.g. `analyze-text` borrowing the Adapter /4 envelope): a nested
     entry point must not take a second slot or start a second search for the same request."""
-    return bool(getattr(_STATE, "depth", 0))
+    from .worker_pool import IN_WORKER
+
+    return IN_WORKER or bool(getattr(_STATE, "depth", 0))
 
 
 def _enter() -> None:
@@ -44,6 +54,20 @@ class CapacityExhausted(Exception):
     """No free construction-search slot in this process (infrastructure condition, never a mathematical refusal)."""
 
     code = "CONSTRUCTION_CAPACITY_EXHAUSTED"
+
+
+class DeadlineExceeded(Exception):
+    """The caller's wait ran out. The job may still run in its worker; its slot stays taken until it really ends."""
+
+    code = "SEARCH_TIMEOUT"
+
+
+def configured_deadline_s() -> float:
+    try:
+        ms = float(os.getenv("AXO_CONSTRUCTION_DEADLINE_MS", ""))
+    except ValueError:
+        ms = DEFAULT_DEADLINE_MS
+    return (ms if 50 <= ms <= 300_000 else DEFAULT_DEADLINE_MS) / 1000.0
 
 
 def configured_capacity() -> int:
@@ -133,6 +157,46 @@ class AdmissionController:
         finally:
             if not started.is_set():
                 slot.release()
+
+
+    def _submit(self, fn: Callable[..., T], args: tuple[Any, ...]) -> Any:
+        from . import worker_pool
+
+        slot = self.try_acquire()
+        if slot is None:
+            raise CapacityExhausted()
+        try:
+            fut = worker_pool.pool().submit(fn, *args)
+        except BaseException:
+            slot.release()
+            raise
+        fut.add_done_callback(lambda _f: slot.release())  # finished in the worker, or cancelled before it started
+        return fut
+
+    def execute(self, fn: Callable[..., T], *args: Any) -> T:
+        """Sync callers (the `/api/analyze` hook): `fn(*args)` under one slot, in a worker process (default) or in this
+        thread (`inline`). Process: waits at most the deadline, then raises `DeadlineExceeded`."""
+        from .worker_pool import execution_mode
+
+        if execution_mode() == "inline":
+            return self.run(lambda: fn(*args))
+        fut = self._submit(fn, args)
+        try:
+            return fut.result(timeout=configured_deadline_s())
+        except TimeoutError:
+            raise DeadlineExceeded() from None
+
+    async def execute_async(self, fn: Callable[..., T], *args: Any) -> T:
+        """Async routes: refuse in the event loop when full; await the worker without holding a thread."""
+        from .worker_pool import execution_mode
+
+        if execution_mode() == "inline":
+            return await self.run_in_threadpool(lambda: fn(*args))
+        fut = self._submit(fn, args)
+        try:
+            return await asyncio.wait_for(asyncio.wrap_future(fut), configured_deadline_s())
+        except TimeoutError:
+            raise DeadlineExceeded() from None
 
 
 _CONTROLLER: AdmissionController | None = None
