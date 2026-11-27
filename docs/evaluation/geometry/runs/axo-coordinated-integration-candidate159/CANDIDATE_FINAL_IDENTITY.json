@@ -1,0 +1,82 @@
+{
+  "schema": "axo-candidate-final-identity/1",
+  "run_id": "axo-coordinated-integration-candidate159",
+  "wave_id": "AXO_COORDINATED_INTEGRATION_CANDIDATE159",
+  "date": "2026-11-27",
+  "branch": "feat/axo-coordinated-hybrid-integration",
+  "baseline_main_sha": "08b40cc3cff9c2a66adec60dfa0b5b3808f82a62",
+  "merged_branches": {
+    "session1_model1_branch": "feat/model1-text-capability-performance",
+    "session1_tip_sha": "c05c1c8862c3e5941ed2c61efb3d15ae0b897a7f",
+    "session1_merge_sha": "f8c0f9d7522b3d65bd82a41cd6008e6cfb34bc4c",
+    "session2_construction_branch": "feat/dynamic-construction-planner-model2",
+    "session2_audited_head_sha": "fe49da3158c10c1c2cfc727726ddbfa4f8d54034",
+    "session2_merge_sha": "d62438bc81948d740700fb4352f09c2db3c0fc43"
+  },
+  "shared_contract_commits": {
+    "P1_runtime_identity": "af9ab7be486699a6a99b8145a552b52678731f75",
+    "P2_wire_diagnostics": "c03c0086da0d4c8051266de9b0a04c037157c365",
+    "P3_cube_from_diagonal": "cbb6c6840c43e655c56ecd05e0eb5a687ed9a676",
+    "P4_dynamic_analyze_hook": "83249b9d40000b762fa1a5923b404242a74c04a9",
+    "P4_unitless_fix": "fbe46ecadc03e954a8adbd4ea9a9ea7045ea96bc"
+  },
+  "candidate_identity": {
+    "cache_version": "159",
+    "product_commit_sha": "319481efaf418e790ab562399101b6f669334a73",
+    "lock_commit_sha": "5e4041a2b3f50183faa39acdb38503e16a5a99f9",
+    "freeze_commit_sha": "9c719c9332fd649e3f6ae70dba6010035c8ed56c",
+    "measured_system_file_count": 142,
+    "measured_system_tree_hash": "cddfaf0016ea1d57d0e7104105fd410b546117b626d5ebc77404b9b0b90142b3",
+    "semantic_environment_hash": "5de9df7937cab1f2e0c217f29d7d19bfdef2bc0ccf9274c27928637f34564b0c",
+    "model1_semantic_fingerprint": "9074c5babeb6206cfbd7dc642eacf33b5680a00e70614c4acc85be4ccd3517cf"
+  },
+  "local_models": {
+    "model1": {
+      "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+      "path_name": "Qwen3-0.6B-AxoV9-Q4_K_M.gguf",
+      "sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "size_bytes": 396704736,
+      "runtime": "llama.cpp b12470"
+    },
+    "model2_needle3": {
+      "path_name": "needle3.cact",
+      "sha256": "c9d915eca282ed42d1a09b143b592adb4cc6744ffe2d294adf5cfc5548170c38",
+      "size_bytes": 35335380,
+      "runtime": "cactus-compute 4.2.6 (libcactus.dll 4.1.4)"
+    },
+    "model2_policy_v3": {
+      "version": "axo-construction-policy@v3_s1",
+      "path_name": "v3_s1.json",
+      "sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa",
+      "size_bytes": 6572,
+      "runtime": "Python stdlib linear policy ranker (70 params)"
+    }
+  },
+  "production_defaults_preserved": {
+    "HYBRID_ROUTE_MODE": "live",
+    "AXO_DYNAMIC_CONSTRUCTION_MODE": "off",
+    "AXO_MODEL2_ADVISOR_MODE": "off",
+    "LOCAL_TEXT_MODEL1_VERIFIED": false,
+    "FULL_GEMINI_ROLE_REPLACEMENT_VERIFIED": false
+  },
+  "session2_verdicts": {
+    "DYNAMIC_PLANNER_VERIFIED": "PASS",
+    "NOVEL_CONSTRUCTION_VERIFIED": "PASS",
+    "CONSTRUCTION_PROOF_INTEGRITY": "PASS",
+    "PEDAGOGICAL_STEP_GENERATION_VERIFIED": "PASS",
+    "MODEL2_REAL_INFERENCE_VERIFIED": "PASS",
+    "MODEL2_MARGINAL_GAIN_VERIFIED": "FAIL",
+    "SCENE3D_CONTINUITY_VERIFIED": "PASS",
+    "SESSION2_INTEGRATION_READINESS": "PASS"
+  },
+  "readiness_decisions": {
+    "MODEL1_ENGINEERING_READINESS": "PASS",
+    "SESSION2_ENGINEERING_READINESS": "PASS",
+    "DYNAMIC_CONSTRUCTION_READINESS": "EXPERIMENTAL",
+    "MODEL2_ADOPTION_READINESS": "EXPERIMENTAL",
+    "COORDINATED_INTEGRATION_READINESS": "PASS",
+    "CANDIDATE_FREEZE_READINESS": "PASS",
+    "MAIN_MERGE_READINESS": "BLOCKED",
+    "PRODUCTION_REPLACEMENT_READINESS": "FAIL"
+  }
+}

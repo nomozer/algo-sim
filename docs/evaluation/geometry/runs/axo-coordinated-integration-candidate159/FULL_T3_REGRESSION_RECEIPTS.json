@@ -1,0 +1,29 @@
+{
+  "schema": "axo-full-t3-regression-receipts/1",
+  "run_id": "axo-coordinated-integration-candidate159",
+  "date": "2026-11-27",
+  "candidate_version": "159",
+  "allow_live_ai": 0,
+  "status": "PENDING_AUTHORITATIVE_FULL_T3_EXECUTION",
+  "targeted_pre_freeze_pytest": {
+    "command": "python -m pytest -q tests/geometry/test_cube_from_diagonal.py tests/geometry/test_coordinated_integration_contracts.py",
+    "passed": 13,
+    "failed": 0
+  },
+  "full_product_gate": {
+    "command": "node scripts/full-gate.mjs",
+    "verdict": "PENDING",
+    "backend_pytest": null,
+    "frontend_vitest": null,
+    "typecheck_and_build": null,
+    "demo_replay": null,
+    "crash_surface": null
+  },
+  "governance_and_safety_checks": {
+    "lock_cache_identity_verify": "PASS",
+    "freeze_evaluation_candidate_verify": "PASS",
+    "freeze_evaluation_candidate_verify_historical": "PASS",
+    "check_publication_safety_range": "PENDING",
+    "working_tree_clean": "PENDING"
+  }
+}

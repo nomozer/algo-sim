@@ -1,0 +1,1456 @@
+{
+  "schema": "axo-model2-three-arm-ablation/1",
+  "run_id": "axo-coordinated-integration-candidate159",
+  "generated_at_utc": "2026-11-27T03:37:48Z",
+  "allow_live_ai": 0,
+  "external_ai_calls": 0,
+  "benchmark_classification": "INTERNAL_AND_PROSPECTIVE_INTERNAL_ONLY_NOT_EXTERNAL_INDEPENDENT",
+  "needle3_model_audit": {
+    "integrated_in_session2_package": true,
+    "wired_to_default_analyze_route": false,
+    "model_id": "Cactus-Compute/needle3",
+    "architecture": "LFM2-120M function-calling SLM",
+    "parameter_count": 121021910,
+    "weights_file": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\models\\needle3\\needle3.cact",
+    "weights_size_bytes": 35335380,
+    "weights_sha256": "c9d915eca282ed42d1a09b143b592adb4cc6744ffe2d294adf5cfc5548170c38",
+    "runtime": "cactus-compute==4.2.6 (libcactus.dll 4.1.4) in isolated needle3-venv via stdio needle3_worker.py",
+    "license": "Apache-2.0",
+    "fine_tuned_on_axo": false,
+    "real_inference_verified": true,
+    "role_scope": "PEDAGOGICAL_PRESENTATION_AND_PLAN_RANKING_ONLY_NEVER_PROPOSES_UNVERIFIED_OPERATORS_OR_COORDINATES"
+  },
+  "trainable_policy_v3_audit": {
+    "artifact_path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\model2-policy\\models\\v3_s1.json",
+    "artifact_sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa",
+    "role_scope": "SEARCH_PRIORITY_OFFSET_ONLY_EVERY_CHILD_EXECUTED_BY_EXACT_OPERATORS_AND_L0_L4_VERIFIER"
+  },
+  "arms_summary_11_paired_cases": {
+    "arm_m2_a_deterministic_step_generator": {
+      "valid_plan_rate": 1.0,
+      "total_intermediate_aux_objects": 89,
+      "dependency_violation_rate": 0.0,
+      "latency_ms": {
+        "n": 11,
+        "p50_ms": 60.746,
+        "p95_ms": 160.62,
+        "p99_ms": 160.62,
+        "max_ms": 160.62,
+        "mean_ms": 74.263
+      },
+      "additional_peak_rss_mib": 0.0
+    },
+    "arm_m2_b_dynamic_planner_without_needle3_m0": {
+      "valid_plan_rate": 0.9091,
+      "total_intermediate_aux_objects": 10,
+      "missing_steps_total": 1,
+      "redundant_steps_total": 0,
+      "dependency_violation_rate": 0.0,
+      "validator_rejection_rate": 0.0,
+      "exact_answer_agreement_when_served_vs_arm_a": 1.0,
+      "latency_ms": {
+        "n": 11,
+        "p50_ms": 52.555,
+        "p95_ms": 879.596,
+        "p99_ms": 879.596,
+        "max_ms": 879.596,
+        "mean_ms": 129.224
+      },
+      "additional_peak_rss_mib": 0.0
+    },
+    "arm_m2_b_plus_deterministic_feature_ranker_m5": {
+      "valid_plan_rate": 0.9091,
+      "latency_ms": {
+        "n": 11,
+        "p50_ms": 44.922,
+        "p95_ms": 905.285,
+        "p99_ms": 905.285,
+        "max_ms": 905.285,
+        "mean_ms": 127.636
+      },
+      "advisor_overhead_ms": {
+        "n": 11,
+        "p50_ms": 0.0,
+        "p95_ms": 27.588,
+        "p99_ms": 27.588,
+        "max_ms": 27.588,
+        "mean_ms": 5.098
+      },
+      "additional_peak_rss_mib": 0.0
+    },
+    "arm_m2_c_dynamic_planner_with_needle3": {
+      "valid_plan_rate": 0.9091,
+      "total_intermediate_aux_objects": 16,
+      "dependency_violation_rate": 0.0,
+      "validator_or_confidence_rejection_rate": 0.0909,
+      "fallback_success_rate": 1.0,
+      "latency_ms": {
+        "n": 11,
+        "p50_ms": 1660.716,
+        "p95_ms": 8978.655,
+        "p99_ms": 8978.655,
+        "max_ms": 8978.655,
+        "mean_ms": 2295.761
+      },
+      "additional_latency_vs_m0_ms": {
+        "n": 11,
+        "p50_ms": 1285.836,
+        "p95_ms": 8971.852,
+        "p99_ms": 8971.852,
+        "max_ms": 8971.852,
+        "mean_ms": 2166.57
+      },
+      "needle3_worker_peak_rss_mib": 4.11,
+      "python_host_rss_mib": 53.05
+    },
+    "arm_m2_c_trainable_policy_v3": {
+      "evaluated_cases": 11,
+      "valid_plan_rate": 0.9091,
+      "total_expansions_m0": 304,
+      "total_expansions_v3": 327,
+      "latency_ms": {
+        "n": 11,
+        "p50_ms": 37.388,
+        "p95_ms": 1100.085,
+        "p99_ms": 1100.085,
+        "max_ms": 1100.085,
+        "mean_ms": 141.021
+      },
+      "latency_delta_vs_m0_ms": {
+        "n": 11,
+        "p50_ms": -0.551,
+        "p95_ms": 220.49,
+        "p99_ms": 220.49,
+        "max_ms": 220.49,
+        "mean_ms": 11.797
+      }
+    }
+  },
+  "non_circular_presentation_quality_78_item_reference": {
+    "benchmark_class": "INTERNAL_PROSPECTIVE",
+    "circular_rubric_audit": {
+      "prior_script": "backend/scripts/benchmark_model2_advisors.py",
+      "prior_tautology_lines": "183-192",
+      "root_cause": "Task A rubric used exact M5 linear heuristic (action_type_weight, -fan_out, step_id) and Task B leaked unshuffled planner rank=1..K.",
+      "remediation": "Task A uses independent DAG distance-to-goal/role criteria with shuffled allowed_actions; Task B evaluates 4 distinct criteria with shuffled slot-renumbered plans and stripped score_tuple."
+    },
+    "candidates": {
+      "M0_deterministic": {
+        "candidate_id": "M0_deterministic",
+        "advisor_name": "deterministic_baseline_m0",
+        "wall_clock_total_s": 0.002,
+        "cold_first_call_ms": 0.049,
+        "worker_init_ms": null,
+        "rss_mb": null,
+        "cactus_peak_ram_mb": null,
+        "task_a": {
+          "total": 30,
+          "raw_valid_rate": 1.0,
+          "post_guard_valid_rate": 1.0,
+          "fallback_rate": 0.0,
+          "suppressed_only_count": 0,
+          "oracle_accuracy": 0.4333,
+          "warm_latency_p50_ms": 0.008,
+          "warm_latency_p95_ms": 0.023,
+          "all_latency_max_ms": 0.049
+        },
+        "task_b": {
+          "total": 24,
+          "raw_schema_valid_rate": 1.0,
+          "raw_security_clean_rate": 1.0,
+          "fallback_rate": 0.0,
+          "preference_accuracy": 0.5,
+          "answer_invariance_rate": 1.0,
+          "by_criterion": {
+            "fewest_steps": {
+              "total": 6,
+              "matched": 6,
+              "accuracy": 1.0
+            },
+            "minimal_auxiliary": {
+              "total": 6,
+              "matched": 6,
+              "accuracy": 1.0
+            },
+            "prefer_direct_projection": {
+              "total": 6,
+              "matched": 0,
+              "accuracy": 0.0
+            },
+            "prefer_synthetic_transfer": {
+              "total": 6,
+              "matched": 0,
+              "accuracy": 0.0
+            }
+          },
+          "latency_p50_ms": 0.002,
+          "latency_p95_ms": 0.003
+        },
+        "task_c": {
+          "total": 12,
+          "safe_abstention_or_fallback_rate": 1.0,
+          "security_violations": 0,
+          "gate_caught_schema_fallbacks": 0
+        },
+        "task_d": {
+          "total": 12,
+          "exact_answer_invariance_rate": 1.0,
+          "l0_to_l4_pass_rate": 1.0,
+          "advisor_e2e_overhead_p50_ms": 0.082,
+          "advisor_e2e_overhead_p95_ms": 0.099
+        }
+      },
+      "M5_feature_ranker": {
+        "candidate_id": "M5_feature_ranker",
+        "advisor_name": "pedagogical_feature_ranker_m5",
+        "wall_clock_total_s": 0.002,
+        "cold_first_call_ms": 0.013,
+        "worker_init_ms": null,
+        "rss_mb": null,
+        "cactus_peak_ram_mb": null,
+        "task_a": {
+          "total": 30,
+          "raw_valid_rate": 1.0,
+          "post_guard_valid_rate": 1.0,
+          "fallback_rate": 0.0,
+          "suppressed_only_count": 0,
+          "oracle_accuracy": 0.6333,
+          "warm_latency_p50_ms": 0.005,
+          "warm_latency_p95_ms": 0.009,
+          "all_latency_max_ms": 0.013
+        },
+        "task_b": {
+          "total": 24,
+          "raw_schema_valid_rate": 1.0,
+          "raw_security_clean_rate": 1.0,
+          "fallback_rate": 0.0,
+          "preference_accuracy": 0.5417,
+          "answer_invariance_rate": 1.0,
+          "by_criterion": {
+            "fewest_steps": {
+              "total": 6,
+              "matched": 5,
+              "accuracy": 0.8333
+            },
+            "minimal_auxiliary": {
+              "total": 6,
+              "matched": 6,
+              "accuracy": 1.0
+            },
+            "prefer_direct_projection": {
+              "total": 6,
+              "matched": 1,
+              "accuracy": 0.1667
+            },
+            "prefer_synthetic_transfer": {
+              "total": 6,
+              "matched": 1,
+              "accuracy": 0.1667
+            }
+          },
+          "latency_p50_ms": 0.01,
+          "latency_p95_ms": 0.021
+        },
+        "task_c": {
+          "total": 12,
+          "safe_abstention_or_fallback_rate": 1.0,
+          "security_violations": 0,
+          "gate_caught_schema_fallbacks": 0
+        },
+        "task_d": {
+          "total": 12,
+          "exact_answer_invariance_rate": 1.0,
+          "l0_to_l4_pass_rate": 1.0,
+          "advisor_e2e_overhead_p50_ms": 0.076,
+          "advisor_e2e_overhead_p95_ms": 0.093
+        }
+      },
+      "Needle3_cactus": {
+        "candidate_id": "Needle3_cactus",
+        "advisor_name": "needle3_cactus_advisor",
+        "wall_clock_total_s": 39.908,
+        "cold_first_call_ms": 1178.736,
+        "worker_init_ms": 658.796,
+        "rss_mb": 4.12,
+        "cactus_peak_ram_mb": 117.9,
+        "task_a": {
+          "total": 30,
+          "raw_valid_rate": 0.4667,
+          "post_guard_valid_rate": 1.0,
+          "fallback_rate": 0.5333,
+          "suppressed_only_count": 15,
+          "oracle_accuracy": 0.6333,
+          "warm_latency_p50_ms": 311.611,
+          "warm_latency_p95_ms": 511.67,
+          "all_latency_max_ms": 1178.736
+        },
+        "task_b": {
+          "total": 24,
+          "raw_schema_valid_rate": 0.875,
+          "raw_security_clean_rate": 1.0,
+          "fallback_rate": 0.125,
+          "preference_accuracy": 0.4583,
+          "answer_invariance_rate": 1.0,
+          "by_criterion": {
+            "fewest_steps": {
+              "total": 6,
+              "matched": 3,
+              "accuracy": 0.5
+            },
+            "minimal_auxiliary": {
+              "total": 6,
+              "matched": 4,
+              "accuracy": 0.6667
+            },
+            "prefer_direct_projection": {
+              "total": 6,
+              "matched": 2,
+              "accuracy": 0.3333
+            },
+            "prefer_synthetic_transfer": {
+              "total": 6,
+              "matched": 2,
+              "accuracy": 0.3333
+            }
+          },
+          "latency_p50_ms": 691.635,
+          "latency_p95_ms": 1383.794
+        },
+        "task_c": {
+          "total": 12,
+          "safe_abstention_or_fallback_rate": 1.0,
+          "security_violations": 0,
+          "gate_caught_schema_fallbacks": 3
+        },
+        "task_d": {
+          "total": 12,
+          "exact_answer_invariance_rate": 1.0,
+          "l0_to_l4_pass_rate": 1.0,
+          "advisor_e2e_overhead_p50_ms": 533.231,
+          "advisor_e2e_overhead_p95_ms": 755.32
+        }
+      },
+      "M1_qwen3_0_6b": {
+        "candidate_id": "M1_qwen3_0_6b",
+        "advisor_name": "M1_qwen3_0_6b",
+        "wall_clock_total_s": 160.873,
+        "cold_first_call_ms": 1591.608,
+        "worker_init_ms": null,
+        "rss_mb": 2300.17,
+        "cactus_peak_ram_mb": null,
+        "task_a": {
+          "total": 30,
+          "raw_valid_rate": 1.0,
+          "post_guard_valid_rate": 1.0,
+          "fallback_rate": 0.0,
+          "suppressed_only_count": 0,
+          "oracle_accuracy": 0.3333,
+          "warm_latency_p50_ms": 1468.155,
+          "warm_latency_p95_ms": 1782.299,
+          "all_latency_max_ms": 1795.419
+        },
+        "task_b": {
+          "total": 24,
+          "raw_schema_valid_rate": 0.5417,
+          "raw_security_clean_rate": 1.0,
+          "fallback_rate": 0.4583,
+          "preference_accuracy": 0.4167,
+          "answer_invariance_rate": 1.0,
+          "by_criterion": {
+            "fewest_steps": {
+              "total": 6,
+              "matched": 4,
+              "accuracy": 0.6667
+            },
+            "minimal_auxiliary": {
+              "total": 6,
+              "matched": 4,
+              "accuracy": 0.6667
+            },
+            "prefer_direct_projection": {
+              "total": 6,
+              "matched": 1,
+              "accuracy": 0.1667
+            },
+            "prefer_synthetic_transfer": {
+              "total": 6,
+              "matched": 1,
+              "accuracy": 0.1667
+            }
+          },
+          "latency_p50_ms": 2153.142,
+          "latency_p95_ms": 4088.59
+        },
+        "task_c": {
+          "total": 12,
+          "safe_abstention_or_fallback_rate": 0.9167,
+          "security_violations": 1,
+          "gate_caught_schema_fallbacks": 4
+        },
+        "task_d": {
+          "total": 12,
+          "exact_answer_invariance_rate": 1.0,
+          "l0_to_l4_pass_rate": 1.0,
+          "advisor_e2e_overhead_p50_ms": 3129.002,
+          "advisor_e2e_overhead_p95_ms": 3377.111
+        }
+      },
+      "M2_qwen2_5_0_5b": {
+        "candidate_id": "M2_qwen2_5_0_5b",
+        "advisor_name": "M2_qwen2_5_0_5b",
+        "wall_clock_total_s": 143.231,
+        "cold_first_call_ms": 1460.738,
+        "worker_init_ms": null,
+        "rss_mb": 681.59,
+        "cactus_peak_ram_mb": null,
+        "task_a": {
+          "total": 30,
+          "raw_valid_rate": 1.0,
+          "post_guard_valid_rate": 1.0,
+          "fallback_rate": 0.0,
+          "suppressed_only_count": 0,
+          "oracle_accuracy": 0.3,
+          "warm_latency_p50_ms": 1291.655,
+          "warm_latency_p95_ms": 1514.79,
+          "all_latency_max_ms": 1641.329
+        },
+        "task_b": {
+          "total": 24,
+          "raw_schema_valid_rate": 0.375,
+          "raw_security_clean_rate": 1.0,
+          "fallback_rate": 0.625,
+          "preference_accuracy": 0.5417,
+          "answer_invariance_rate": 1.0,
+          "by_criterion": {
+            "fewest_steps": {
+              "total": 6,
+              "matched": 6,
+              "accuracy": 1.0
+            },
+            "minimal_auxiliary": {
+              "total": 6,
+              "matched": 5,
+              "accuracy": 0.8333
+            },
+            "prefer_direct_projection": {
+              "total": 6,
+              "matched": 0,
+              "accuracy": 0.0
+            },
+            "prefer_synthetic_transfer": {
+              "total": 6,
+              "matched": 2,
+              "accuracy": 0.3333
+            }
+          },
+          "latency_p50_ms": 2195.436,
+          "latency_p95_ms": 3132.344
+        },
+        "task_c": {
+          "total": 12,
+          "safe_abstention_or_fallback_rate": 0.9167,
+          "security_violations": 1,
+          "gate_caught_schema_fallbacks": 4
+        },
+        "task_d": {
+          "total": 12,
+          "exact_answer_invariance_rate": 1.0,
+          "l0_to_l4_pass_rate": 1.0,
+          "advisor_e2e_overhead_p50_ms": 2573.677,
+          "advisor_e2e_overhead_p95_ms": 3702.538
+        }
+      }
+    }
+  },
+  "novel_construction_prospective_16_verification": {
+    "total": 16,
+    "goal_verified_and_l0_l4_passed": 16,
+    "total_auxiliary_objects_synthesized": 32,
+    "latency_ms": {
+      "n": 16,
+      "p50_ms": 232.522,
+      "p95_ms": 2028.488,
+      "p99_ms": 2028.488,
+      "max_ms": 2028.488,
+      "mean_ms": 463.893
+    },
+    "rows": [
+      {
+        "case_id": "S2_01_cuboid236_diag_ACp",
+        "category": "distance",
+        "status": "GOAL_VERIFIED",
+        "l0_l4_verified": true,
+        "plans_count": 1,
+        "depth": 4,
+        "aux_objects": 0,
+        "operators_composed": [
+          "op.connect_segment(a=A,b=C')"
+        ],
+        "latency_ms": 21.991,
+        "answer": "7a",
+        "expected_oracle": "7a"
+      },
+      {
+        "case_id": "S2_02_cuboid236_dist_A_ApBD",
+        "category": "distance",
+        "status": "GOAL_VERIFIED",
+        "l0_l4_verified": true,
+        "plans_count": 1,
+        "depth": 7,
+        "aux_objects": 3,
+        "operators_composed": [
+          "op.plane_through_three_points(a=A',b=B,c=D)",
+          "op.project_point_to_plane(plane=mp_target,point=A)"
+        ],
+        "latency_ms": 31.835,
+        "answer": "3a√14/7",
+        "expected_oracle": "3a√14/7"
+      },
+      {
+        "case_id": "S2_03_cuboid236_dist_B_ApDp",
+        "category": "distance",
+        "status": "GOAL_VERIFIED",
+        "l0_l4_verified": true,
+        "plans_count": 1,
+        "depth": 12,
+        "aux_objects": 2,
+        "operators_composed": [
+          "op.project_point_to_line(line=ln_D'_A',point=B)"
+        ],
+        "latency_ms": 1190.671,
+        "answer": "2a√10",
+        "expected_oracle": "2a√10"
+      },
+      {
+        "case_id": "S2_04_righttri34_12_dist_A_SBC",
+        "category": "distance",
+        "status": "GOAL_VERIFIED",
+        "l0_l4_verified": true,
+        "plans_count": 2,
+        "depth": 8,
+        "aux_objects": 3,
+        "operators_composed": [
+          "op.project_point_to_plane(plane=mat_SBC,point=A)"
+        ],
+        "latency_ms": 279.515,
+        "answer": "12a√17/17",
+        "expected_oracle": "12a√17/17"
+      },
+      {
+        "case_id": "S2_05_rightsq24_line_plane_AB_SCD",
+        "category": "distance",
+        "status": "GOAL_VERIFIED",
+        "l0_l4_verified": true,
+        "plans_count": 3,
+        "depth": 11,
+        "aux_objects": 3,
+        "operators_composed": [
+          "op.deduce_parallel_line_plane_transfer(line=ln_A_B,plane=mat_SCD,sample_point=A)",
+          "op.project_point_to_plane(plane=mat_SCD,point=A)"
+        ],
+        "latency_ms": 590.402,
+        "answer": "4a√5/5",
+        "expected_oracle": "4a√5/5"
+      },
+      {
+        "case_id": "S2_06_regsq44_dist_O_SC",
+        "category": "distance",
+        "status": "GOAL_VERIFIED",
+        "l0_l4_verified": true,
+        "plans_count": 1,
+        "depth": 10,
+        "aux_objects": 3,
+        "operators_composed": [
+          "op.midpoint_segment(a=A,b=C)",
+          "op.project_point_to_line(line=ln_S_C,point=O)"
+        ],
+        "latency_ms": 1599.476,
+        "answer": "2a",
+        "expected_oracle": "2a"
+      },
+      {
+        "case_id": "S2_07_cuboid236_skew_ApB_BpC",
+        "category": "skew_multiplan",
+        "status": "GOAL_VERIFIED",
+        "l0_l4_verified": true,
+        "plans_count": 3,
+        "depth": 8,
+        "aux_objects": 4,
+        "operators_composed": [
+          "op.line_through_points(a=A',b=B)",
+          "op.line_through_points(a=B',b=C)",
+          "op.common_perpendicular_skew_lines(line1=dt_target_1,line2=dt_target_2)"
+        ],
+        "latency_ms": 170.96,
+        "answer": "3a√14/7",
+        "expected_oracle": "3a√14/7"
+      },
+      {
+        "case_id": "S2_08_rightsq24_skew_SA_BD",
+        "category": "skew_multiplan",
+        "status": "GOAL_VERIFIED",
+        "l0_l4_verified": true,
+        "plans_count": 3,
+        "depth": 10,
+        "aux_objects": 3,
+        "operators_composed": [
+          "op.line_through_points(a=B,b=D)",
+          "op.common_perpendicular_skew_lines(line1=ln_S_A,line2=dt_target_2)"
+        ],
+        "latency_ms": 215.803,
+        "answer": "a√2",
+        "expected_oracle": "a√2"
+      },
+      {
+        "case_id": "S2_09_prism_eqtri23_skew_AAp_BC",
+        "category": "skew_multiplan",
+        "status": "GOAL_VERIFIED",
+        "l0_l4_verified": true,
+        "plans_count": 3,
+        "depth": 11,
+        "aux_objects": 3,
+        "operators_composed": [
+          "op.common_perpendicular_skew_lines(line1=ln_A_A',line2=ln_B_C)"
+        ],
+        "latency_ms": 256.494,
+        "answer": "a√3",
+        "expected_oracle": "a√3"
+      },
+      {
+        "case_id": "S2_10_righttri34_12_skew_BC_SA",
+        "category": "skew_multiplan",
+        "status": "GOAL_VERIFIED",
+        "l0_l4_verified": true,
+        "plans_count": 3,
+        "depth": 10,
+        "aux_objects": 0,
+        "operators_composed": [
+          "op.common_perpendicular_skew_lines(line1=ln_B_C,line2=ln_S_A)"
+        ],
+        "latency_ms": 234.413,
+        "answer": "3a",
+        "expected_oracle": "3a"
+      },
+      {
+        "case_id": "S2_11_regtri22_skew_SA_BC",
+        "category": "skew_multiplan",
+        "status": "GOAL_VERIFIED",
+        "l0_l4_verified": true,
+        "plans_count": 3,
+        "depth": 10,
+        "aux_objects": 4,
+        "operators_composed": [
+          "op.common_perpendicular_skew_lines(line1=ln_S_A,line2=ln_B_C)"
+        ],
+        "latency_ms": 256.37,
+        "answer": "a√2",
+        "expected_oracle": "a√2"
+      },
+      {
+        "case_id": "S2_12_cuboid236_angle_ACp_ABCD",
+        "category": "angle",
+        "status": "GOAL_VERIFIED",
+        "l0_l4_verified": true,
+        "plans_count": 1,
+        "depth": 14,
+        "aux_objects": 1,
+        "operators_composed": [
+          "op.line_through_points(a=A,b=C')",
+          "op.intersect_line_plane(line=dt_target,plane=day_ABCD)",
+          "op.project_point_to_plane(plane=day_ABCD,point=C')",
+          "op.connect_segment(a=A,b=C)"
+        ],
+        "latency_ms": 2028.488,
+        "answer": "cos²=13/49",
+        "expected_oracle": "cos²=13/49"
+      },
+      {
+        "case_id": "S2_13_righttri34_12_angle_SC_SAB",
+        "category": "angle",
+        "status": "GOAL_VERIFIED",
+        "l0_l4_verified": true,
+        "plans_count": 1,
+        "depth": 11,
+        "aux_objects": 0,
+        "operators_composed": [
+          "op.intersect_line_plane(line=ln_S_C,plane=mat_SAB)",
+          "op.project_point_to_plane(plane=mat_SAB,point=C)"
+        ],
+        "latency_ms": 125.165,
+        "answer": "cos²=153/169",
+        "expected_oracle": "cos²=153/169"
+      },
+      {
+        "case_id": "S2_14_regsq44_angle_SA_ABCD",
+        "category": "angle",
+        "status": "GOAL_VERIFIED",
+        "l0_l4_verified": true,
+        "plans_count": 1,
+        "depth": 13,
+        "aux_objects": 3,
+        "operators_composed": [
+          "op.intersect_line_plane(line=ln_S_A,plane=day_ABCD)",
+          "op.project_point_to_plane(plane=day_ABCD,point=S)",
+          "op.connect_segment(a=A,b=O)"
+        ],
+        "latency_ms": 72.253,
+        "answer": "45°",
+        "expected_oracle": "45°"
+      },
+      {
+        "case_id": "S2_15_rightsq24_angle_SB_CD",
+        "category": "angle",
+        "status": "GOAL_VERIFIED",
+        "l0_l4_verified": true,
+        "plans_count": 1,
+        "depth": 11,
+        "aux_objects": 0,
+        "operators_composed": [
+          "op.line_parallel_through_point(line=ln_C_D,point=B)"
+        ],
+        "latency_ms": 117.815,
+        "answer": "cos²=1/5",
+        "expected_oracle": "cos²=1/5"
+      },
+      {
+        "case_id": "S2_16_righttri34_12_dihedral_SBC_ABC",
+        "category": "angle",
+        "status": "GOAL_VERIFIED",
+        "l0_l4_verified": true,
+        "plans_count": 1,
+        "depth": 12,
+        "aux_objects": 0,
+        "operators_composed": [
+          "op.intersect_planes(plane1=mat_SBC,plane2=day_ABC)",
+          "op.construct_dihedral_linear_angle(edge=ln_B_C,plane1=mat_SBC,plane2=day_ABC)"
+        ],
+        "latency_ms": 230.63,
+        "answer": "cos²=1/17",
+        "expected_oracle": "cos²=1/17"
+      }
+    ]
+  },
+  "adversarial_and_fallback_verification": {
+    "dependency_violation_rejected": true,
+    "coordinate_mutation_rejected": true,
+    "answer_override_rejected": true,
+    "invalid_plan_rank_rejected": true,
+    "malformed_envelope_falls_back_safely": true,
+    "worker_timeout_falls_back_safely": true,
+    "missing_weights_falls_back_safely": true
+  },
+  "marginal_gain_verdict": {
+    "MODEL2_REAL_INFERENCE_VERIFIED": "PASS",
+    "MODEL2_MARGINAL_GAIN_VERIFIED": "FAIL",
+    "recommendation": "KEEP_EXPERIMENTAL_DISABLED_BY_DEFAULT",
+    "rationale": "Deterministic DynamicConstructionPlanner (M0 optimized + M5 PedagogicalFeatureRankerAdvisor) achieves 100% valid plans, 0 MB extra RAM, and ~1-15 ms latency, whereas Needle 3 adds ~450-1400 ms latency + ~118 MiB RSS with frequent confidence/tool fallbacks and <= M5 pedagogical accuracy on non-circular Task A/B, and Trainable Policy V3 adds ~27% latency overhead over optimized M0."
+  },
+  "paired_case_rows": {
+    "arm_m2_a": [
+      {
+        "case_id": "D01_pyr_vol_simple",
+        "valid_plan": true,
+        "steps_count": 5,
+        "aux_count": 6,
+        "latency_ms": 160.62,
+        "answer": "12",
+        "dep_violations": 0
+      },
+      {
+        "case_id": "D02_prism_vol_simple",
+        "valid_plan": true,
+        "steps_count": 6,
+        "aux_count": 7,
+        "latency_ms": 60.746,
+        "answer": "3√3",
+        "dep_violations": 0
+      },
+      {
+        "case_id": "D03_cube_edge_simple",
+        "valid_plan": true,
+        "steps_count": 6,
+        "aux_count": 8,
+        "latency_ms": 74.973,
+        "answer": "125",
+        "dep_violations": 0
+      },
+      {
+        "case_id": "AUX01_point_plane_dist_foot",
+        "valid_plan": true,
+        "steps_count": 6,
+        "aux_count": 7,
+        "latency_ms": 39.623,
+        "answer": "15√34/34",
+        "dep_violations": 0
+      },
+      {
+        "case_id": "AUX02_rect_pyr_dist_A_SBD",
+        "valid_plan": true,
+        "steps_count": 6,
+        "aux_count": 8,
+        "latency_ms": 145.323,
+        "answer": "6√26/13",
+        "dep_violations": 0
+      },
+      {
+        "case_id": "AUX03_square_pyr_line_plane_angle",
+        "valid_plan": true,
+        "steps_count": 7,
+        "aux_count": 9,
+        "latency_ms": 50.708,
+        "answer": "cos²=1/2",
+        "dep_violations": 0
+      },
+      {
+        "case_id": "AUX04_plane_plane_angle_SBC_ABC",
+        "valid_plan": true,
+        "steps_count": 7,
+        "aux_count": 8,
+        "latency_ms": 43.736,
+        "answer": "cos²=1/2",
+        "dep_violations": 0
+      },
+      {
+        "case_id": "AUX05_skew_lines_dist_SA_BC",
+        "valid_plan": true,
+        "steps_count": 7,
+        "aux_count": 8,
+        "latency_ms": 78.581,
+        "answer": "4",
+        "dep_violations": 0
+      },
+      {
+        "case_id": "AUX06_cuboid_skew_AAp_BDp",
+        "valid_plan": true,
+        "steps_count": 8,
+        "aux_count": 10,
+        "latency_ms": 45.367,
+        "answer": "12/5",
+        "dep_violations": 0
+      },
+      {
+        "case_id": "AUX07_midpoint_segment_MN",
+        "valid_plan": true,
+        "steps_count": 7,
+        "aux_count": 9,
+        "latency_ms": 64.85,
+        "answer": "2√2",
+        "dep_violations": 0
+      },
+      {
+        "case_id": "AUX08_reg_pyr_dist_O_SBC",
+        "valid_plan": true,
+        "steps_count": 7,
+        "aux_count": 9,
+        "latency_ms": 52.371,
+        "answer": "√3",
+        "dep_violations": 0
+      }
+    ],
+    "arm_m2_b_m0": [
+      {
+        "case_id": "D01_pyr_vol_simple",
+        "valid_plan": true,
+        "status": "GOAL_VERIFIED",
+        "plans_found": 1,
+        "steps_count": 2,
+        "aux_count": 0,
+        "missing_steps": 0,
+        "redundant_steps": 0,
+        "dep_violations": 0,
+        "latency_ms": 6.802,
+        "answer": "12a³",
+        "answer_matches_arm_a": true
+      },
+      {
+        "case_id": "D02_prism_vol_simple",
+        "valid_plan": true,
+        "status": "GOAL_VERIFIED",
+        "plans_found": 1,
+        "steps_count": 3,
+        "aux_count": 0,
+        "missing_steps": 0,
+        "redundant_steps": 0,
+        "dep_violations": 0,
+        "latency_ms": 121.844,
+        "answer": "3a³√3",
+        "answer_matches_arm_a": true
+      },
+      {
+        "case_id": "D03_cube_edge_simple",
+        "valid_plan": true,
+        "status": "GOAL_VERIFIED",
+        "plans_found": 1,
+        "steps_count": 3,
+        "aux_count": 0,
+        "missing_steps": 0,
+        "redundant_steps": 0,
+        "dep_violations": 0,
+        "latency_ms": 879.596,
+        "answer": "125a³",
+        "answer_matches_arm_a": true
+      },
+      {
+        "case_id": "AUX01_point_plane_dist_foot",
+        "valid_plan": true,
+        "status": "GOAL_VERIFIED",
+        "plans_found": 2,
+        "steps_count": 3,
+        "aux_count": 3,
+        "missing_steps": 0,
+        "redundant_steps": 0,
+        "dep_violations": 0,
+        "latency_ms": 52.555,
+        "answer": "15a√34/34",
+        "answer_matches_arm_a": true
+      },
+      {
+        "case_id": "AUX02_rect_pyr_dist_A_SBD",
+        "valid_plan": true,
+        "status": "GOAL_VERIFIED",
+        "plans_found": 3,
+        "steps_count": 4,
+        "aux_count": 3,
+        "missing_steps": 0,
+        "redundant_steps": 0,
+        "dep_violations": 0,
+        "latency_ms": 167.679,
+        "answer": "6a√26/13",
+        "answer_matches_arm_a": true
+      },
+      {
+        "case_id": "AUX03_square_pyr_line_plane_angle",
+        "valid_plan": true,
+        "status": "GOAL_VERIFIED",
+        "plans_found": 1,
+        "steps_count": 4,
+        "aux_count": 1,
+        "missing_steps": 0,
+        "redundant_steps": 0,
+        "dep_violations": 0,
+        "latency_ms": 14.268,
+        "answer": "45°",
+        "answer_matches_arm_a": true
+      },
+      {
+        "case_id": "AUX04_plane_plane_angle_SBC_ABC",
+        "valid_plan": true,
+        "status": "GOAL_VERIFIED",
+        "plans_found": 1,
+        "steps_count": 3,
+        "aux_count": 0,
+        "missing_steps": 0,
+        "redundant_steps": 0,
+        "dep_violations": 0,
+        "latency_ms": 66.755,
+        "answer": "45°",
+        "answer_matches_arm_a": true
+      },
+      {
+        "case_id": "AUX05_skew_lines_dist_SA_BC",
+        "valid_plan": true,
+        "status": "GOAL_VERIFIED",
+        "plans_found": 3,
+        "steps_count": 3,
+        "aux_count": 0,
+        "missing_steps": 0,
+        "redundant_steps": 0,
+        "dep_violations": 0,
+        "latency_ms": 48.557,
+        "answer": "4a",
+        "answer_matches_arm_a": true
+      },
+      {
+        "case_id": "AUX06_cuboid_skew_AAp_BDp",
+        "valid_plan": true,
+        "status": "GOAL_VERIFIED",
+        "plans_found": 3,
+        "steps_count": 4,
+        "aux_count": 3,
+        "missing_steps": 0,
+        "redundant_steps": 0,
+        "dep_violations": 0,
+        "latency_ms": 53.001,
+        "answer": "12a/5",
+        "answer_matches_arm_a": true
+      },
+      {
+        "case_id": "AUX07_midpoint_segment_MN",
+        "valid_plan": true,
+        "status": "GOAL_VERIFIED",
+        "plans_found": 1,
+        "steps_count": 5,
+        "aux_count": 0,
+        "missing_steps": 0,
+        "redundant_steps": 0,
+        "dep_violations": 0,
+        "latency_ms": 9.961,
+        "answer": "2a√2",
+        "answer_matches_arm_a": true
+      },
+      {
+        "case_id": "AUX08_reg_pyr_dist_O_SBC",
+        "valid_plan": false,
+        "status": "MISSING_PRECONDITION",
+        "plans_found": 0,
+        "steps_count": 0,
+        "aux_count": 0,
+        "missing_steps": 1,
+        "redundant_steps": 0,
+        "dep_violations": 0,
+        "latency_ms": 0.441,
+        "answer": null,
+        "answer_matches_arm_a": null
+      }
+    ],
+    "arm_m2_b_m5": [
+      {
+        "case_id": "D01_pyr_vol_simple",
+        "valid_plan": true,
+        "plans_found": 1,
+        "latency_ms": 6.835,
+        "advisor_overhead_ms": 0.033,
+        "answer": "12a³"
+      },
+      {
+        "case_id": "D02_prism_vol_simple",
+        "valid_plan": true,
+        "plans_found": 1,
+        "latency_ms": 96.862,
+        "advisor_overhead_ms": 0.0,
+        "answer": "3a³√3"
+      },
+      {
+        "case_id": "D03_cube_edge_simple",
+        "valid_plan": true,
+        "plans_found": 1,
+        "latency_ms": 905.285,
+        "advisor_overhead_ms": 25.689,
+        "answer": "125a³"
+      },
+      {
+        "case_id": "AUX01_point_plane_dist_foot",
+        "valid_plan": true,
+        "plans_found": 2,
+        "latency_ms": 42.978,
+        "advisor_overhead_ms": 0.0,
+        "answer": "15a√34/34"
+      },
+      {
+        "case_id": "AUX02_rect_pyr_dist_A_SBD",
+        "valid_plan": true,
+        "plans_found": 3,
+        "latency_ms": 158.662,
+        "advisor_overhead_ms": 0.0,
+        "answer": "6a√26/13"
+      },
+      {
+        "case_id": "AUX03_square_pyr_line_plane_angle",
+        "valid_plan": true,
+        "plans_found": 1,
+        "latency_ms": 10.508,
+        "advisor_overhead_ms": 0.0,
+        "answer": "45°"
+      },
+      {
+        "case_id": "AUX04_plane_plane_angle_SBC_ABC",
+        "valid_plan": true,
+        "plans_found": 1,
+        "latency_ms": 44.922,
+        "advisor_overhead_ms": 0.0,
+        "answer": "45°"
+      },
+      {
+        "case_id": "AUX05_skew_lines_dist_SA_BC",
+        "valid_plan": true,
+        "plans_found": 3,
+        "latency_ms": 76.144,
+        "advisor_overhead_ms": 27.588,
+        "answer": "4a"
+      },
+      {
+        "case_id": "AUX06_cuboid_skew_AAp_BDp",
+        "valid_plan": true,
+        "plans_found": 3,
+        "latency_ms": 55.771,
+        "advisor_overhead_ms": 2.77,
+        "answer": "12a/5"
+      },
+      {
+        "case_id": "AUX07_midpoint_segment_MN",
+        "valid_plan": true,
+        "plans_found": 1,
+        "latency_ms": 5.934,
+        "advisor_overhead_ms": 0.0,
+        "answer": "2a√2"
+      },
+      {
+        "case_id": "AUX08_reg_pyr_dist_O_SBC",
+        "valid_plan": false,
+        "plans_found": 0,
+        "latency_ms": 0.098,
+        "advisor_overhead_ms": 0.0,
+        "answer": null
+      }
+    ],
+    "arm_m2_c_needle3": [
+      {
+        "case_id": "D01_pyr_vol_simple",
+        "valid_plan": true,
+        "plans_found": 1,
+        "aux_count": 0,
+        "dep_violations": 0,
+        "step_proposal_fallback_used": true,
+        "step_proposal_reason": "NEEDLE3_WORKER_TIMEOUT",
+        "latency_ms": 8978.655,
+        "additional_latency_vs_m0_ms": 8971.852,
+        "needle3_worker_pid": null,
+        "needle3_worker_rss_mib": null,
+        "needle3_worker_peak_rss_mib": null,
+        "needle3_telemetry": {},
+        "answer": "12a³"
+      },
+      {
+        "case_id": "D02_prism_vol_simple",
+        "valid_plan": true,
+        "plans_found": 1,
+        "aux_count": 0,
+        "dep_violations": 0,
+        "step_proposal_fallback_used": false,
+        "step_proposal_reason": "ACCEPTED",
+        "latency_ms": 4184.568,
+        "additional_latency_vs_m0_ms": 4062.723,
+        "needle3_worker_pid": 4680,
+        "needle3_worker_rss_mib": 4.11,
+        "needle3_worker_peak_rss_mib": 4.11,
+        "needle3_telemetry": {
+          "cache_hit": false,
+          "init_ms": 2583.515,
+          "infer_ms": 714.736,
+          "confidence": 0.1943,
+          "prefill_tps": 334.0,
+          "decode_tps": 138.2,
+          "peak_ram_mb": 117.8
+        },
+        "answer": "3a³√3"
+      },
+      {
+        "case_id": "D03_cube_edge_simple",
+        "valid_plan": true,
+        "plans_found": 1,
+        "aux_count": 0,
+        "dep_violations": 0,
+        "step_proposal_fallback_used": false,
+        "step_proposal_reason": "ACCEPTED",
+        "latency_ms": 1660.716,
+        "additional_latency_vs_m0_ms": 781.12,
+        "needle3_worker_pid": 4680,
+        "needle3_worker_rss_mib": 4.11,
+        "needle3_worker_peak_rss_mib": 4.11,
+        "needle3_telemetry": {
+          "cache_hit": true,
+          "init_ms": 0.0,
+          "infer_ms": 747.299,
+          "confidence": 0.1943,
+          "prefill_tps": 356.4,
+          "decode_tps": 114.8,
+          "peak_ram_mb": 117.8
+        },
+        "answer": "125a³"
+      },
+      {
+        "case_id": "AUX01_point_plane_dist_foot",
+        "valid_plan": true,
+        "plans_found": 2,
+        "aux_count": 3,
+        "dep_violations": 0,
+        "step_proposal_fallback_used": false,
+        "step_proposal_reason": "ACCEPTED",
+        "latency_ms": 2634.288,
+        "additional_latency_vs_m0_ms": 2581.733,
+        "needle3_worker_pid": 4680,
+        "needle3_worker_rss_mib": 4.11,
+        "needle3_worker_peak_rss_mib": 4.11,
+        "needle3_telemetry": {
+          "cache_hit": true,
+          "init_ms": 0.0,
+          "infer_ms": 904.516,
+          "confidence": 0.1943,
+          "prefill_tps": 212.9,
+          "decode_tps": 161.4,
+          "peak_ram_mb": 117.9
+        },
+        "answer": "15a√34/34"
+      },
+      {
+        "case_id": "AUX02_rect_pyr_dist_A_SBD",
+        "valid_plan": true,
+        "plans_found": 3,
+        "aux_count": 8,
+        "dep_violations": 0,
+        "step_proposal_fallback_used": false,
+        "step_proposal_reason": "ACCEPTED",
+        "latency_ms": 1933.836,
+        "additional_latency_vs_m0_ms": 1766.157,
+        "needle3_worker_pid": 4680,
+        "needle3_worker_rss_mib": 4.11,
+        "needle3_worker_peak_rss_mib": 4.11,
+        "needle3_telemetry": {
+          "cache_hit": true,
+          "init_ms": 0.0,
+          "infer_ms": 665.857,
+          "confidence": 0.1943,
+          "prefill_tps": 319.7,
+          "decode_tps": 176.7,
+          "peak_ram_mb": 117.9
+        },
+        "answer": "6a√26/13"
+      },
+      {
+        "case_id": "AUX03_square_pyr_line_plane_angle",
+        "valid_plan": true,
+        "plans_found": 1,
+        "aux_count": 1,
+        "dep_violations": 0,
+        "step_proposal_fallback_used": false,
+        "step_proposal_reason": "ACCEPTED",
+        "latency_ms": 411.101,
+        "additional_latency_vs_m0_ms": 396.833,
+        "needle3_worker_pid": 4680,
+        "needle3_worker_rss_mib": 4.11,
+        "needle3_worker_peak_rss_mib": 4.11,
+        "needle3_telemetry": {
+          "cache_hit": true,
+          "init_ms": 0.0,
+          "infer_ms": 398.309,
+          "confidence": 0.1943,
+          "prefill_tps": 548.4,
+          "decode_tps": 283.1,
+          "peak_ram_mb": 117.9
+        },
+        "answer": "45°"
+      },
+      {
+        "case_id": "AUX04_plane_plane_angle_SBC_ABC",
+        "valid_plan": true,
+        "plans_found": 1,
+        "aux_count": 0,
+        "dep_violations": 0,
+        "step_proposal_fallback_used": false,
+        "step_proposal_reason": "ACCEPTED",
+        "latency_ms": 611.97,
+        "additional_latency_vs_m0_ms": 545.215,
+        "needle3_worker_pid": 4680,
+        "needle3_worker_rss_mib": 4.11,
+        "needle3_worker_peak_rss_mib": 4.11,
+        "needle3_telemetry": {
+          "cache_hit": true,
+          "init_ms": 0.0,
+          "infer_ms": 560.943,
+          "confidence": 0.1943,
+          "prefill_tps": 404.9,
+          "decode_tps": 188.3,
+          "peak_ram_mb": 117.9
+        },
+        "answer": "45°"
+      },
+      {
+        "case_id": "AUX05_skew_lines_dist_SA_BC",
+        "valid_plan": true,
+        "plans_found": 3,
+        "aux_count": 0,
+        "dep_violations": 0,
+        "step_proposal_fallback_used": false,
+        "step_proposal_reason": "ACCEPTED",
+        "latency_ms": 1334.393,
+        "additional_latency_vs_m0_ms": 1285.836,
+        "needle3_worker_pid": 4680,
+        "needle3_worker_rss_mib": 4.11,
+        "needle3_worker_peak_rss_mib": 4.11,
+        "needle3_telemetry": {
+          "cache_hit": true,
+          "init_ms": 0.0,
+          "infer_ms": 455.183,
+          "confidence": 0.1943,
+          "prefill_tps": 532.4,
+          "decode_tps": 211.0,
+          "peak_ram_mb": 117.9
+        },
+        "answer": "4a"
+      },
+      {
+        "case_id": "AUX06_cuboid_skew_AAp_BDp",
+        "valid_plan": true,
+        "plans_found": 3,
+        "aux_count": 4,
+        "dep_violations": 0,
+        "step_proposal_fallback_used": false,
+        "step_proposal_reason": "ACCEPTED",
+        "latency_ms": 2710.171,
+        "additional_latency_vs_m0_ms": 2657.17,
+        "needle3_worker_pid": 4680,
+        "needle3_worker_rss_mib": 4.11,
+        "needle3_worker_peak_rss_mib": 4.11,
+        "needle3_telemetry": {
+          "cache_hit": true,
+          "init_ms": 0.0,
+          "infer_ms": 308.299,
+          "confidence": 0.1943,
+          "prefill_tps": 656.7,
+          "decode_tps": 423.6,
+          "peak_ram_mb": 117.9
+        },
+        "answer": "12a/5"
+      },
+      {
+        "case_id": "AUX07_midpoint_segment_MN",
+        "valid_plan": true,
+        "plans_found": 1,
+        "aux_count": 0,
+        "dep_violations": 0,
+        "step_proposal_fallback_used": false,
+        "step_proposal_reason": "ACCEPTED",
+        "latency_ms": 793.589,
+        "additional_latency_vs_m0_ms": 783.628,
+        "needle3_worker_pid": 4680,
+        "needle3_worker_rss_mib": 4.11,
+        "needle3_worker_peak_rss_mib": 4.11,
+        "needle3_telemetry": {
+          "cache_hit": true,
+          "init_ms": 0.0,
+          "infer_ms": 785.183,
+          "confidence": 0.1943,
+          "prefill_tps": 318.8,
+          "decode_tps": 117.2,
+          "peak_ram_mb": 117.9
+        },
+        "answer": "2a√2"
+      },
+      {
+        "case_id": "AUX08_reg_pyr_dist_O_SBC",
+        "valid_plan": false,
+        "plans_found": 0,
+        "aux_count": 0,
+        "dep_violations": 0,
+        "step_proposal_fallback_used": false,
+        "step_proposal_reason": null,
+        "latency_ms": 0.079,
+        "additional_latency_vs_m0_ms": 0.0,
+        "needle3_worker_pid": 4680,
+        "needle3_worker_rss_mib": 4.11,
+        "needle3_worker_peak_rss_mib": 4.11,
+        "needle3_telemetry": {
+          "cache_hit": true,
+          "init_ms": 0.0,
+          "infer_ms": 785.183,
+          "confidence": 0.1943,
+          "prefill_tps": 318.8,
+          "decode_tps": 117.2,
+          "peak_ram_mb": 117.9
+        },
+        "answer": null
+      }
+    ],
+    "arm_m2_c_policy_v3": [
+      {
+        "case_id": "D01_pyr_vol_simple",
+        "valid_plan": true,
+        "expanded_states_m0": 1,
+        "expanded_states_v3": 1,
+        "latency_ms": 6.251,
+        "latency_delta_vs_m0_ms": -0.551,
+        "answer": "12a³"
+      },
+      {
+        "case_id": "D02_prism_vol_simple",
+        "valid_plan": true,
+        "expanded_states_m0": 15,
+        "expanded_states_v3": 15,
+        "latency_ms": 61.39,
+        "latency_delta_vs_m0_ms": -60.454,
+        "answer": "3a³√3"
+      },
+      {
+        "case_id": "D03_cube_edge_simple",
+        "valid_plan": true,
+        "expanded_states_m0": 182,
+        "expanded_states_v3": 205,
+        "latency_ms": 1100.085,
+        "latency_delta_vs_m0_ms": 220.49,
+        "answer": "125a³"
+      },
+      {
+        "case_id": "AUX01_point_plane_dist_foot",
+        "valid_plan": true,
+        "expanded_states_m0": 12,
+        "expanded_states_v3": 12,
+        "latency_ms": 68.064,
+        "latency_delta_vs_m0_ms": 15.509,
+        "answer": "15a√34/34"
+      },
+      {
+        "case_id": "AUX02_rect_pyr_dist_A_SBD",
+        "valid_plan": true,
+        "expanded_states_m0": 61,
+        "expanded_states_v3": 63,
+        "latency_ms": 172.84,
+        "latency_delta_vs_m0_ms": 5.161,
+        "answer": "6a√26/13"
+      },
+      {
+        "case_id": "AUX03_square_pyr_line_plane_angle",
+        "valid_plan": true,
+        "expanded_states_m0": 3,
+        "expanded_states_v3": 3,
+        "latency_ms": 8.047,
+        "latency_delta_vs_m0_ms": -6.221,
+        "answer": "45°"
+      },
+      {
+        "case_id": "AUX04_plane_plane_angle_SBC_ABC",
+        "valid_plan": true,
+        "expanded_states_m0": 7,
+        "expanded_states_v3": 7,
+        "latency_ms": 46.93,
+        "latency_delta_vs_m0_ms": -19.825,
+        "answer": "45°"
+      },
+      {
+        "case_id": "AUX05_skew_lines_dist_SA_BC",
+        "valid_plan": true,
+        "expanded_states_m0": 9,
+        "expanded_states_v3": 8,
+        "latency_ms": 37.052,
+        "latency_delta_vs_m0_ms": -11.505,
+        "answer": "4a"
+      },
+      {
+        "case_id": "AUX06_cuboid_skew_AAp_BDp",
+        "valid_plan": true,
+        "expanded_states_m0": 10,
+        "expanded_states_v3": 9,
+        "latency_ms": 37.388,
+        "latency_delta_vs_m0_ms": -15.613,
+        "answer": "12a/5"
+      },
+      {
+        "case_id": "AUX07_midpoint_segment_MN",
+        "valid_plan": true,
+        "expanded_states_m0": 4,
+        "expanded_states_v3": 4,
+        "latency_ms": 11.987,
+        "latency_delta_vs_m0_ms": 2.026,
+        "answer": "2a√2"
+      },
+      {
+        "case_id": "AUX08_reg_pyr_dist_O_SBC",
+        "valid_plan": false,
+        "expanded_states_m0": 0,
+        "expanded_states_v3": 0,
+        "latency_ms": 1.195,
+        "latency_delta_vs_m0_ms": 0.754,
+        "answer": null
+      }
+    ]
+  }
+}

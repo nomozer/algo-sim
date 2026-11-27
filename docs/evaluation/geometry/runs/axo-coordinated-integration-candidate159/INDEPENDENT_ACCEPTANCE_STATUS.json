@@ -1,0 +1,32 @@
+{
+  "schema": "axo-independent-acceptance-status/1",
+  "run_id": "axo-coordinated-integration-candidate159",
+  "date": "2026-11-27",
+  "candidate_version": "159",
+  "allow_live_ai": 0,
+  "external_ai_calls": 0,
+  "statuses": {
+    "INDEPENDENT_PROSPECTIVE_BLIND": "BLOCKED_MISSING_INDEPENDENT_DATASET",
+    "PROSPECTIVE_ACCEPTANCE": "NOT_MEASURED",
+    "EXTERNAL_INDEPENDENCE": "NOT_MEASURED",
+    "THRESHOLD_APPROVAL": "PENDING_THRESHOLD_APPROVAL",
+    "GEMINI_PAIRED_COMPARISON": "BLOCKED_LIVE_COMPARISON_APPROVAL",
+    "GEMINI_L4_L5_LIVE_CAPTURE": "BLOCKED_LIVE_CAPTURE_APPROVAL",
+    "PHYSICAL_LOW_END_4_8_GIB": "PHYSICAL_LOW_END_NOT_MEASURED",
+    "PHYSICAL_LINUX_CONTAINER": "PHYSICAL_LINUX_NOT_MEASURED",
+    "MULTIMODAL_OCR_VISION_REPLACEMENT": "NOT_MEASURED",
+    "LOCAL_TEXT_MODEL1_VERIFIED": false,
+    "FULL_GEMINI_ROLE_REPLACEMENT_VERIFIED": false
+  },
+  "production_flags_preserved": {
+    "HYBRID_ROUTE_MODE": "live",
+    "AXO_DYNAMIC_CONSTRUCTION_MODE": "off",
+    "AXO_MODEL2_ADVISOR_MODE": "off"
+  },
+  "owner_prerequisites_for_next_phase": [
+    "Provide external blind prospective evaluation corpus (`N=120-160`) and approve Go/No-Go acceptance thresholds",
+    "Approve bounded live Gemini comparison budget (`ALLOW_LIVE_AI=1`) and bounded L4/L5 sanitized capture (`<= 2` calls)",
+    "Execute physical low-end (`4-8 GiB` RAM) and Linux container (`llama.cpp b12470` Ubuntu x64) hardware soak validation",
+    "Review Candidate 159 `Full T3` pass + reports and explicitly authorize branch merge into `main`"
+  ]
+}
