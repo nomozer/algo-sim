@@ -200,8 +200,9 @@ def test_inv_20_candidate_and_cache_verify_only():
     assert payload["verdict"] == "PASS"
     assert payload["actual_historical_tree_hash"] == payload["expected_tree_hash"]
     # 109 = candidate 132 (600f5105d); 127 = candidate 158 (35a17644a / product 2bb0211a1); 142 = candidate 159
-    # (integrated Model 1 + Session 2 construction + Shared Contracts P1-P4). A changed count means a new candidate was frozen.
-    assert payload["actual_historical_so_file"] == payload["expected_so_file"] == 142
+    # (integrated Model 1 + Session 2 construction + Shared Contracts P1-P4); 145 = the CACHE 159 re-freeze with the Session 2
+    # runtime closure + construction worker pool (run construction-worker-isolation). A changed count means a new freeze.
+    assert payload["actual_historical_so_file"] == payload["expected_so_file"] == 145
     assert payload["provenance_matches_head"] is True
 
     # Đảm bảo EVALUATION_CANDIDATE.json không bị thay đổi trong working tree (chỉ verify-only)
