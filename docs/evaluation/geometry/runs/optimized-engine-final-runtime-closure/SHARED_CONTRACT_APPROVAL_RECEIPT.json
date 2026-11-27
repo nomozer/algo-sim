@@ -1,0 +1,27 @@
+{
+ "schema_version": "session-owner-decision-receipt/1",
+ "run": "optimized-engine-final-runtime-closure",
+ "recorded_by": "agent (Claude Code), transcribing the owner's answers in this session's structured question dialog",
+ "note": "Transcript of decisions, not an APPROVED_BY_USER marker (only a human writes that field). Authorizes exactly the scopes below, for this task only.",
+ "date": "2026-11-27",
+ "base_commit": "fe49da315",
+ "decisions": [
+  {
+   "topic": "Access policy of /api/simulation/construction/{plan,analyze-text,step/select} (audit: the product UI never calls them; they were public, unauthenticated, not flag-gated, and a client could pick advisor_mode=needle3/local_llm)",
+   "answer": "Cờ riêng, mặc định tắt (Recommended)",
+   "applied_as": "AXO_CONSTRUCTION_ROUTES = off (default; also unknown values) ⇒ 404 before the body is read | authenticated ⇒ accounts.router.get_caller, guests 401 | open ⇒ tests/E2E. model2_advisor.effective_advisor_mode: a client may lower the advisor (off, feature_ranker) but never raise it. Rollback: AXO_CONSTRUCTION_ROUTES=open."
+  },
+  {
+   "topic": "Overload policy of the shared per-process admission controller (no queue, non-blocking)",
+   "answer": "503 route / skip hook (Recommended)",
+   "applied_as": "Routes: 503 + Retry-After: 1 + Cache-Control: no-store + main._hybrid_infra_error body shape, reason_code CONSTRUCTION_CAPACITY_EXHAUSTED, planner not run. /api/analyze hook: skip, Hybrid served unchanged (no 503). No per-user 429 added (the usage ledger already meters /api/analyze)."
+  },
+  {
+   "topic": "Two minimal shared-file edits (Session 1 has not edited either file)",
+   "answer": "Áp cả hai (Recommended)",
+   "applied_as": "adapter4_route.py: the hook receives the whole KetQuaTuyen (authority=r) and a transient skip marks envelope.dynamic_construction={'status':'DEFERRED'}; main.py: _dynamic_construction_deferred ⇒ such a response is not written to the Route D cache. Flag off: response and policy '158:route-d' unchanged; CACHE_VERSION not bumped."
+  }
+ ],
+ "in_scope_of_the_approved_hook_edit": "adapter4_route.py passes the raw payload object to the hook (no isinstance(dict) filter): on the product path it is a validated TypedFactNextPayloadV2 model, so the previous wave's hook never ran on /api/analyze; construction/bridge.py (Session 2-owned) now accepts the model.",
+ "not_authorized": ["merge", "push", "pull request", "re-freeze", "CACHE_VERSION bump", "registry.py change", "enabling AXO_DYNAMIC_CONSTRUCTION_MODE or AXO_CONSTRUCTION_ROUTES in production", "deployment or Docker/host configuration changes", "live AI calls"]
+}

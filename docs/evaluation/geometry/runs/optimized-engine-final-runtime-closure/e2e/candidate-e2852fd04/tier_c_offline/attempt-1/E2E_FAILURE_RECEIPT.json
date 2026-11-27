@@ -1,0 +1,18 @@
+{
+  "schema_version": "real-user-flow-e2e-failure/1",
+  "started_at": "2026-11-27T06:31:49.214Z",
+  "failed_at": "2026-11-27T06:32:08.312Z",
+  "model2_advisor_mode": "off",
+  "backend_boot_ms": 3544,
+  "backend_boot_timeout_ms": 90000,
+  "backend_exit_code": null,
+  "flows_passed_before_failure": [
+    "flow_1_clean_dist_boot"
+  ],
+  "error": "page.waitForFunction: Timeout 10000ms exceeded.\n    at waitUsable (D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\dynamic-construction-planner-model2\\frontend\\scripts\\verify-session2-dynamic-construction-e2e.mjs:238:42)\n    at main (D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\dynamic-construction-planner-model2\\frontend\\scripts\\verify-session2-dynamic-construction-e2e.mjs:266:15)",
+  "page_errors": [],
+  "console_errors": [],
+  "backend_stderr_tail": "INFO:     Started server process [18524]\r\nINFO:     Waiting for application startup.\r\nINFO:     Application startup complete.\r\nINFO:     Uvicorn running on http://127.0.0.1:54101 (Press CTRL+C to quit)\r\n",
+  "backend_stdout_tail": "INFO:     127.0.0.1:54117 - \"GET /openapi.json HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:54059 - \"GET /api/auth/me HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:54059 - \"POST /api/auth/register HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:54059 - \"GET /api/auth/me HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:54059 - \"GET /api/history HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:54062 - \"GET /api/auth/me HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:54062 - \"GET /api/history HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:54059 - \"GET /api/health HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:54061 - \"GET /api/health HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:54062 - \"GET /api/health HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:54061 - \"POST /api/analyze HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:54062 - \"GET /api/auth/me HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:54061 - \"POST /api/history HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:54061 - \"GET /api/simulation/sessions/se-02f5ae8f-history-a202d8fdf3f32575d74b2c02e977bae3a-08d6bd11/state HTTP/1.1\" 200 OK\r\n",
+  "screenshot": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\dynamic-construction-planner-model2\\docs\\evaluation\\geometry\\runs\\optimized-engine-final-runtime-closure\\e2e\\candidate-e2852fd04\\tier_c_offline\\attempt-1\\E2E_FAILURE_SCREENSHOT.png"
+}

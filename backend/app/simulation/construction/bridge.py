@@ -39,7 +39,12 @@ def bridge_verified_facts_to_construction_input(
     point_distance_semantics: bool = False,
 ) -> VerifiedBridgeOutcome:
     """Translate verified `typed-facts/2` or `typed-fact-next/2` without bypassing `Source Gate`."""
-    schema = (raw_facts_payload.get("schema") or raw_facts_payload.get("schema_version")) if isinstance(raw_facts_payload, dict) else getattr(raw_facts_payload, "schema_version", None)
+    # `/api/analyze` hands the validated `TypedFactNextPayloadV2` MODEL (tests and the opt-in routes a dict); `bridge_v2`
+    # takes either. Dumping the model is lossy (defaults added; it no longer round-trips through `bridge_v2`).
+    if isinstance(raw_facts_payload, dict):
+        schema = raw_facts_payload.get("schema") or raw_facts_payload.get("schema_version")
+    else:
+        schema = getattr(raw_facts_payload, "schema_version", None)
     try:
         if schema == "typed-fact-next/2":
             tf2 = bridge_v2(raw_facts_payload)

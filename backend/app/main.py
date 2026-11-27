@@ -1372,6 +1372,13 @@ def _served_route_d(row: SimulationCache | None) -> dict | None:
     return body if isinstance(body, dict) and (body.get("route_d") or {}).get("status") == "SERVED" else None
 
 
+def _dynamic_construction_deferred(response: Any) -> bool:
+    """Experimental dynamic construction skipped for a TRANSIENT reason (capacity / timeout / fault): the Hybrid answer
+    is served, but caching it would pin "no plans" on every later request for the same problem."""
+    env = response.get("envelope") if isinstance(response, dict) else None
+    return isinstance(env, dict) and (env.get("dynamic_construction") or {}).get("status") == "DEFERRED"
+
+
 def _store_route_d(session, key: str, text: str, response: dict) -> None:
     stale = session.query(SimulationCache).filter_by(key=key).first()
     if stale is not None:
@@ -1580,7 +1587,7 @@ async def _analyze_hybrid_route(
         response = result.response
         if obs is not None:
             obs.ket_thuc(response.get("envelope") if isinstance(response, dict) else None)
-        if plan.cache_key is not None and response["route_d"]["status"] == "SERVED":
+        if plan.cache_key is not None and response["route_d"]["status"] == "SERVED" and not _dynamic_construction_deferred(response):
             state = "miss"
             with SessionLocal() as session:
                 try:

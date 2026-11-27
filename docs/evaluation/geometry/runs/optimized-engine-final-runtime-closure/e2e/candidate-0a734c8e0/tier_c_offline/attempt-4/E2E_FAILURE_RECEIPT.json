@@ -1,0 +1,18 @@
+{
+  "schema_version": "real-user-flow-e2e-failure/1",
+  "started_at": "2026-11-27T06:54:02.621Z",
+  "failed_at": "2026-11-27T06:54:28.851Z",
+  "model2_advisor_mode": "off",
+  "backend_boot_ms": 2728,
+  "backend_boot_timeout_ms": 90000,
+  "backend_exit_code": null,
+  "flows_passed_before_failure": [
+    "flow_1_clean_dist_boot"
+  ],
+  "error": "locator.waitFor: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.geo3d-canvas canvas') to be visible\u001b[22m\n\n    at main (D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\dynamic-construction-planner-model2\\frontend\\scripts\\verify-session2-dynamic-construction-e2e.mjs:270:52)",
+  "page_errors": [],
+  "console_errors": [],
+  "backend_stderr_tail": "INFO:     Started server process [21712]\r\nINFO:     Waiting for application startup.\r\nINFO:     Application startup complete.\r\nINFO:     Uvicorn running on http://127.0.0.1:61342 (Press CTRL+C to quit)\r\n",
+  "backend_stdout_tail": "INFO:     127.0.0.1:59275 - \"GET /openapi.json HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:62629 - \"GET /api/auth/me HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:62629 - \"POST /api/auth/register HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:62629 - \"GET /api/auth/me HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:62629 - \"GET /api/history HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:62629 - \"GET /api/health HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:62630 - \"GET /api/health HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:62629 - \"POST /api/analyze HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:62630 - \"GET /api/auth/me HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:62629 - \"POST /api/history HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:62629 - \"GET /api/simulation/sessions/se-83fd3567-history-aa9c6f81507cf3aaa3f6c5008fab28873-2bb83c97/state HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:62629 - \"GET /api/health HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:62630 - \"GET /api/health HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:62629 - \"POST /api/analyze HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:62630 - \"GET /api/auth/me HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:62629 - \"POST /api/history HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:62629 - \"GET /api/simulation/sessions/se-83fd3567-history-ab42c585a6ace7384b0f9e860dcac0bc2-b359a0f1/state HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:62629 - \"GET /api/health HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:62630 - \"GET /api/health HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:62629 - \"POST /api/analyze HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:62630 - \"GET /api/auth/me HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:62629 - \"POST /api/history HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:62629 - \"GET /api/simulation/sessions/se-83fd3567-history-a4dd1147f6329bb89e12e675a31ccb173-91e663ab/state HTTP/1.1\" 200 OK\r\n",
+  "screenshot": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\dynamic-construction-planner-model2\\docs\\evaluation\\geometry\\runs\\optimized-engine-final-runtime-closure\\e2e\\candidate-0a734c8e0\\tier_c_offline\\attempt-4\\E2E_FAILURE_SCREENSHOT.png"
+}

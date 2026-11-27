@@ -115,10 +115,14 @@ class RankedPlan:
     answer_exact: dict[str, Any]
     operator_lineage: tuple[str, ...]
     answers: dict[str, str] = None  # type: ignore[assignment]
+    #: Exact answer of EVERY goal (`answer_exact` is the first goal only), keyed like `answers` — read by the comparator.
+    answers_exact: dict[str, dict[str, Any]] = None  # type: ignore[assignment]
 
     def __post_init__(self) -> None:
         if self.answers is None:
             object.__setattr__(self, "answers", {"q1": self.answer})
+        if self.answers_exact is None:
+            object.__setattr__(self, "answers_exact", {"q1": dict(self.answer_exact)})
 
     def to_summary_dict(self) -> dict[str, Any]:
         aux_ids = [oid for oid, o in self.proof_graph.objects.items() if o.origin == "AUXILIARY_CONSTRUCTION"]
@@ -1591,6 +1595,7 @@ class DynamicConstructionPlanner:
                     answer=str(item[4][0]["answer"]),
                     answers={f"q{gi + 1}": str(ge["answer"]) for gi, ge in enumerate(item[4])},
                     answer_exact=dict(item[4][0]["answer_exact"]),
+                    answers_exact={f"q{gi + 1}": dict(ge["answer_exact"]) for gi, ge in enumerate(item[4])},
                     operator_lineage=item[5],
                 )
                 for idx, item in enumerate(collected_solutions)

@@ -20,6 +20,10 @@ const DEFAULT_RUN_DIR = join(
 const DIST_DIR = join(FRONTEND_DIR, "dist");
 // Optional: run the same flows with the Model 2 trained policy (`trained_policy` + AXO_MODEL2_POLICY_* env). Default "off".
 const E2E_ADVISOR_MODE = process.env.E2E_MODEL2_ADVISOR_MODE || "off";
+// Optional Tier C-offline mode: a staging-replay corpus ({schema, outputs: {text: TypedFactNext payload}}). The backend then
+// runs HYBRID_ROUTE_MODE=staging-replay + AXO_DYNAMIC_CONSTRUCTION_MODE=experimental and the UI's REAL /api/analyze is used
+// (no interception): Hybrid answers, the dynamic hook attaches verified plans. Only the Tier C flow runs in this mode.
+const TIER_C_CORPUS = process.env.E2E_TIER_C_CORPUS || "";
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -41,6 +45,8 @@ function parseOutDirArg(argv) {
 }
 
 function resolvePythonBin() {
+  // Explicit interpreter (e.g. an isolated test venv when the shared one is unusable) — run final-runtime-closure.
+  if (process.env.E2E_PYTHON) return process.env.E2E_PYTHON;
   const winVenv = join(REPO_ROOT, "backend", ".venv", "Scripts", "python.exe");
   if (existsSync(winVenv)) return winVenv;
   const worktreeParentVenv = resolve(REPO_ROOT, "..", "..", "..", "backend", ".venv", "Scripts", "python.exe");
@@ -163,9 +169,12 @@ async function main() {
         ...process.env,
         ALLOW_LIVE_AI: "0",
         GEMINI_API_KEY: "",
-        HYBRID_ROUTE_MODE: "live",
-        AXO_DYNAMIC_CONSTRUCTION_MODE: "off",
+        HYBRID_ROUTE_MODE: TIER_C_CORPUS ? "staging-replay" : "live",
+        ...(TIER_C_CORPUS ? { HYBRID_REPLAY_CORPUS: resolve(TIER_C_CORPUS) } : {}),
+        AXO_DYNAMIC_CONSTRUCTION_MODE: TIER_C_CORPUS ? "experimental" : "off",
         AXO_MODEL2_ADVISOR_MODE: E2E_ADVISOR_MODE,
+        // the experimental construction routes are off (404) by default; this test backend opens them
+        AXO_CONSTRUCTION_ROUTES: "open",
       },
       stdio: ["ignore", "pipe", "pipe"],
     },
@@ -227,18 +236,91 @@ async function main() {
     assert(!overflow, "Unexpected horizontal overflow on workspace home");
     flows.flow_1_clean_dist_boot = { passed: pageErrors.length === 0 && !overflow, page_errors: pageErrors.length };
 
+    // "Usable Scene3D" = the learner can act: canvas laid out, the step toolbar showing "Bước k/N" (the workspace may open
+    // on the LAST step, the finished figure — run final-runtime-closure batch 2 screenshot "Bước 2/2"), and, when there
+    // is more than one step, a step-navigation control enabled (a 1-step plan correctly disables both — batch 1).
+    const waitUsable = (timeout) => page.waitForFunction(() => {
+      const bar = document.querySelector('[aria-label="Điều khiển bước dựng"]');
+      const next = document.querySelector('button[aria-label="Bước sau"]');
+      const prev = document.querySelector('button[aria-label="Bước trước"]');
+      const canvas = document.querySelector(".geo3d-canvas canvas");
+      const m = /Bước (\d+)\/(\d+)/.exec((bar && bar.textContent) || "");
+      return Boolean(m && next && prev && (Number(m[2]) === 1 || !next.disabled || !prev.disabled)
+        && canvas && canvas.getBoundingClientRect().width > 0);
+    }, null, { timeout });
+
+    if (TIER_C_CORPUS) {
+      // Tier C-offline: the REAL /api/analyze (staging-replay extraction → Hybrid → dynamic hook), no interception.
+      const texts = Object.keys(JSON.parse(readFileSync(resolve(TIER_C_CORPUS), "utf8")).outputs);
+      const cases = [];
+      const leakRe = /\b[A-Za-z][A-Za-z0-9]*_[A-Za-z0-9_]+\b/g;
+      for (const [idx, text] of texts.entries()) {
+        // A reload restores the last problem's workspace (batch 3 screenshot): start each problem like a learner does.
+        if (idx > 0) await page.getByText("Bài toán mới", { exact: true }).first().click();
+        await page.locator(".composer-text").waitFor({ state: "visible", timeout: 10_000 });
+        await page.locator(".composer-text").fill(text);
+        const send = page.locator('#btn-composer-send[data-composer-state="ready"]');
+        await send.waitFor({ state: "visible", timeout: 5_000 });
+        const t0 = Date.now();
+        const respP = page.waitForResponse((r) => r.url().endsWith("/api/analyze") && r.request().method() === "POST", { timeout: 30_000 });
+        await send.click();
+        const resp = await respP;
+        const tResp = Date.now();
+        const body = await resp.json();
+        await page.locator(".geo3d-canvas canvas").waitFor({ state: "visible", timeout: 15_000 });
+        const tCanvas = Date.now();
+        // ConstructionPlanSwitcher renders only for >= 2 plans (a 1-plan bundle has nothing to switch — batch 6 screenshot)
+        if (((body.envelope || {}).alternative_plans || []).length >= 2) {
+          await page.locator('[data-testid="construction-plan-switcher"]').waitFor({ state: "visible", timeout: 10_000 });
+        }
+        const tSwitcher = Date.now();
+        await waitUsable(10_000);
+        const tUsable = Date.now();
+        const env = body.envelope || {};
+        const leaks = [...new Set(((await page.locator("body").innerText()) || "").match(leakRe) || [])];
+        const rec = {
+          text_chars: text.length,
+          http_status: resp.status(),
+          route_d_status: (body.route_d || {}).status,
+          answers: (body.route_d || {}).answers,
+          plans_attached: (env.alternative_plans || []).length,
+          answer_agreement: (env.dynamic_construction || {}).answer_agreement ?? null,
+          machine_id_leaks: leaks,
+          ms: { submit_to_response: tResp - t0, submit_to_canvas: tCanvas - t0, submit_to_plan_switcher: tSwitcher - t0, submit_to_usable: tUsable - t0 },
+        };
+        assert(resp.status() === 200 && rec.route_d_status === "SERVED", `Tier C: Hybrid must serve (${resp.status()})`);
+        assert(rec.plans_attached >= 1 && rec.answer_agreement === "EQUIVALENT", `Tier C: verified plans must be attached: ${JSON.stringify(rec)}`);
+        assert(leaks.length === 0, `Tier C: machine ids visible: ${leaks.join(", ")}`);
+        cases.push(rec);
+      }
+      writeFileSync(join(outDir, "TIER_C_BROWSER_REPORT.json"), JSON.stringify({
+        schema_version: "tier-c-offline-browser/1",
+        tier: "C-offline (real /api/analyze, staging-replay extraction from local-parser payloads, dynamic hook experimental)",
+        started_at: startedAt,
+        backend_boot_ms: bootMs,
+        page_errors: pageErrors,
+        console_errors: consoleErrors,
+        cases,
+      }, null, 2) + "\n", "utf8");
+      console.log("SESSION2_TIER_C_BROWSER_PASS", cases.length, "cases");
+      return;
+    }
+
     // Flow 2: Real composer submission bridged directly to live /api/simulation/construction/analyze-text
     const problemText =
       "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, " +
       "SA vuông góc với (ABCD), SA = 4a. Tính khoảng cách giữa SA và BD.";
     let analyzeTextLiveBody = null;
+    const tb = { submit: 0, request: 0, backend: 0 };
     await page.route("**/api/analyze", async (route) => {
+      tb.request = Date.now();
       const apiRes = await fetch(`http://127.0.0.1:${apiPort}/api/simulation/construction/analyze-text`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ problem_text: problemText, max_plans: 3, advisor_mode: E2E_ADVISOR_MODE }),
       });
       const textBody = await apiRes.text();
+      tb.backend = Date.now();
       analyzeTextLiveBody = JSON.parse(textBody);
       await route.fulfill({
         status: apiRes.status,
@@ -251,11 +333,14 @@ async function main() {
     await page.locator(".composer-text").fill(problemText);
     const sendBtn = page.locator('#btn-composer-send[data-composer-state="ready"]');
     await sendBtn.waitFor({ state: "visible", timeout: 5_000 });
+    tb.submit = Date.now();
     await sendBtn.click();
     const toolbar = page.locator('[aria-label="Điều khiển bước dựng"]');
     await page.locator(".geo3d-canvas canvas").waitFor({ state: "visible", timeout: 15_000 });
     await page.locator('[data-testid="construction-plan-switcher"]').waitFor({ state: "visible", timeout: 10_000 });
     await toolbar.waitFor({ state: "visible", timeout: 10_000 });
+    await waitUsable(10_000);
+    const tUsableB = Date.now();
     await page.unroute("**/api/analyze");
 
     assert(analyzeTextLiveBody && analyzeTextLiveBody.status === "SERVED", "Live analyze-text must serve");
@@ -270,6 +355,7 @@ async function main() {
       answer: analyzeTextLiveBody.answer,
       plans_count: analyzeTextLiveBody.multiplan_bundle.plans_count,
       initial_toolbar_step: step0Text,
+      time_to_usable_ms: { tier: "B (construction endpoint -> browser)", submit_to_request: tb.request - tb.submit, backend_analyze_text: tb.backend - tb.request, submit_to_usable: tUsableB - tb.submit },
     };
 
     // Flow 3: Switch to multi-step plan (plan-option-1), walk steps Backward/Forward & toggle Play/Pause

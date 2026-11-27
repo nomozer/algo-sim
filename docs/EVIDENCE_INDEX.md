@@ -1,3 +1,18 @@
+## WAVE_ID = AXO_SESSION2_FINAL_RUNTIME_CLOSURE
+
+- `RUN_ID` = optimized-engine-final-runtime-closure
+- `REPORT` = docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/FINAL_MASTER_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure
+- `START_BASE` = fe49da315
+- `CODE_COMMIT` = e2852fd04 (admission controller, AXO_CONSTRUCTION_ROUTES gating + input limits + advisor clamp, exact answer comparator, transient-skip no-cache, real-path hook model payload) · d6f473e31 (Scene3D line depends only on containing planes) · e53cd6ebd (dyn cache suffix covers Scene3D bridge /2 + presentation schema) · harness-only 98072b993, 089553a55, 0c9cae89e, 0a734c8e0, 7f2291fc7
+- `CLASSIFICATION` = ADMISSION_CONTROL + ROUTE_GATING + EXACT_ANSWER_COMPARATOR + TRANSIENT_CACHE + ANALYZE_REAL_PATH_FIX + INTERNAL_PROSPECTIVE_ACCEPTANCE (accept4) + BROWSER_TIER_B_AND_C_OFFLINE + FULL_T3
+- `PRODUCT_CHANGE` = YES (backend/app/simulation/construction/, backend/app/ai/adapter4_route.py, backend/app/main.py; CACHE_VERSION 158 and cache_identity.lock.json unchanged)
+- `MODEL_REQUEST_COUNT` = 0
+- `CORRECTS` = optimized-engine-production-hardening: its /api/analyze hook required a dict payload, but the product path passes a validated TypedFactNextPayloadV2 model, so the hook never ran on the real /api/analyze ("INTEGRATED_FLAG_OFF" held only for direct dict calls); its dyn cache suffix did not cover the Scene3D bridge, so a Scene3D change reused stale rows.
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = SHARED_CONTRACT_APPROVAL_RECEIPT.json; PROSPECTIVE_ACCEPTANCE_PREREGISTRATION.md; EXACT_ANSWER_COMPARATOR_SPEC.md; E2E_RELIABILITY_AND_FAILURE_ANALYSIS.md; COORDINATED_INTEGRATION_HANDOFF.md; receipts/*; e2e/*; run.json
+- `LIMITATIONS` = INTERNAL_PROSPECTIVE (agent-generated accept4; EXTERNAL_INDEPENDENCE NOT_MEASURED); shared Exact Kernel; Windows only (Linux NOT_MEASURED); light routes degraded under construction load (GIL convoy); benchmark server memory NOT_MEASURED; Tier C timings mix cache hits/misses; Tier C-live NOT_MEASURED; FULL_PRODUCT_GATE blocked by expected freeze drift; shared venv damaged by an external process (isolated venv used; one T3 attempt invalid and recorded)
+
 ## WAVE_ID = AXO_COORDINATED_INTEGRATION_CANDIDATE159
 
 - `RUN_ID` = axo-coordinated-integration-candidate159
@@ -24,7 +39,7 @@
 - `PRODUCT_CHANGE` = YES (backend/app/simulation/construction/, backend/app/ai/adapter4_route.py, backend/app/main.py; CACHE_VERSION 158 and cache_identity.lock.json unchanged)
 - `MODEL_REQUEST_COUNT` = 0
 - `CORRECTS` = search-engine-optimization-model2-v3: (1) "output-identical on 628/628" covered train+dev+test+exposed+test2, not dev2 (dev2 now 120/120); (2) "11 freeze guards" — 12 fail on a clean checkout of b20465195. Own receipt `receipts/prospective_accept3.json` field WRONG_SERVED=3 corrected to 0 in INDEPENDENT_GEOMETRY_ACCEPTANCE.json (3 value-equal text disagreements, never served).
-- `CORRECTED_BY` = NONE
+- `CORRECTED_BY` = optimized-engine-final-runtime-closure (hook never ran on the real /api/analyze path: model payload; dyn cache suffix missed the Scene3D bridge)
 - `VERIFICATION` = SHARED_CONTRACT_APPROVAL_RECEIPT.json; PROSPECTIVE_ACCEPTANCE_PREREGISTRATION.md; INDEPENDENT_GEOMETRY_ACCEPTANCE.json; E2E_RELIABILITY_AND_FAILURE_ANALYSIS.md; ANALYZE_INTEGRATION_SHARED_PATCH.diff; receipts/*; e2e/*; run.json
 - `LIMITATIONS` = INTERNAL_PROSPECTIVE (agent-generated accept3; EXTERNAL_INDEPENDENCE NOT_MEASURED); cross-solver check shares the Exact Kernel; R1 is a structural bound not a byte limit; no admission control; cooperative deadline only; Windows timings, no SLA; browser time-to-usable and live Tier C not measured; FULL_PRODUCT_GATE blocked by expected freeze drift; previous E2E early exits UNDIAGNOSED
 

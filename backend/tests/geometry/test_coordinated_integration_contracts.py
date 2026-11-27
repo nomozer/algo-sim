@@ -17,7 +17,7 @@ from app.ai.local_geometry_parser import parse_geometry_problem_locally
 from app.ai.local_slm_runtime import compute_model1_semantic_fingerprint
 from app.ai.typed_fact_next_extraction import TransportExtractor, extract_typed_fact_next_v2
 from app.runtime_identity import semantic_environment_fingerprint, semantic_environment_hash
-from app.simulation.construction.integration import answers_agree
+from app.simulation.construction.answer_equivalence import _compare_values
 
 
 def test_p1_runtime_identity_binds_force_recompute_fp_and_dynamic_surface(monkeypatch):
@@ -95,8 +95,10 @@ def test_p2_wire_diagnostics_hook_captures_secret_free_shape_offline(monkeypatch
 
 
 def test_p4_hybrid_offline_typed_fact_next_v2_attaches_plans_and_radical_agreement(monkeypatch):
-    assert answers_agree({"q1": "15√34/34"}, {"q1": "15*sqrt(34)/34"}) is True
-    assert answers_agree({"q1": "15√34/34"}, {"q1": "14*sqrt(34)/34"}) is False
+    # `answers_agree` was superseded by the exact comparator at the Session 2 delta merge; same radical contract.
+    hy = {"coef": "15√34/34", "dim": 1, "unit": None}
+    assert _compare_values("length", hy, {"coef": "15*sqrt(34)/34", "dim": 1, "unit": None})[0] == "EQUIVALENT"
+    assert _compare_values("length", hy, {"coef": "14*sqrt(34)/34", "dim": 1, "unit": None})[0] == "NOT_EQUIVALENT"
 
     text = "Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B, AB = 3, BC = 4, SA vuông góc với mặt phẳng (ABC) và SA = 5. Tính khoảng cách từ A đến mặt phẳng (SBC)."
     lp = parse_geometry_problem_locally(text)

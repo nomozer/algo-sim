@@ -1,0 +1,202 @@
+# -*- coding: utf-8 -*-
+"""Exact semantic answer comparator (`exact-answer-equivalence/2`): Hybrid (the answer authority) vs the dynamic planner.
+
+Three states, per goal and overall: EQUIVALENT (proved), NOT_EQUIVALENT (proved different), UNKNOWN (cannot decide).
+Only EQUIVALENT lets construction plans be attached; the other two keep attachment fail-closed. Nothing here changes an
+answer, a fact or a verification result — it only reads the two solvers' exact outputs.
+
+- Goals are matched by IDENTITY (goal kind + canonical operands), never by position (`q1`, `q2`): Hybrid's `ask_*` call
+  vs the planner's `GoalSpec`. The goal sets must be equal; a missing, extra, duplicate or unmapped goal is UNKNOWN.
+- Values are compared EXACTLY through the repository's dimensional exact-quantity algebra (`geometry.expression`:
+  the parser the Source Gate uses — no `eval`, no floats). `coeff·Πsym^e` with equal sign, equal `coeff²` and equal
+  symbols is the same value. Anything outside that exact domain (sums of radicals, π, oversized input) is UNKNOWN.
+- Angles: Hybrid's `ask_angle_*` answer is `cos²θ` (engine.py: `cos²={coef}`); the planner gives `cos_sq` or, on one
+  path, a degree text. cos² determines θ only where θ ∈ [0°, 90°] — the undirected angle between two lines, a line and
+  a plane, or two planes (the kernel's `cos_sq_between_*` measures). cos²60° = cos²120°: any other angle goal (e.g. a
+  dihedral angle in [0°, 180°]) is UNKNOWN, and an out-of-domain value (120° for these goals) is malformed ⇒ UNKNOWN.
+"""
+from __future__ import annotations
+
+import re
+from fractions import Fraction
+from typing import Any
+
+COMPARATOR_VERSION = "exact-answer-equivalence/2"  # /2: unitless "1" ≡ None (numeric problems)
+EQUIVALENT, NOT_EQUIVALENT, UNKNOWN = "EQUIVALENT", "NOT_EQUIVALENT", "UNKNOWN"
+
+#: Hybrid `ask_*` function → planner goal family. Unmapped asks are UNKNOWN (never guessed).
+ASK_TO_FAMILY = {
+    "ask_distance_point_plane": "distance_point_plane",
+    "ask_distance_line_plane": "distance_line_plane",
+    "ask_distance_lines": "distance_skew_lines",
+    "ask_angle_line_plane": "angle_line_plane",
+    "ask_angle_lines": "angle_lines",
+    "ask_angle_plane_plane": "angle_plane_plane",
+    "ask_length": "length",
+    "ask_area": "polygon_area",
+    "ask_section_area": "section_area",
+    "ask_volume": "solid_volume",
+}
+PLANNER_TO_FAMILY = {"segment_length": "length", "point_distance": "length"}
+#: Goals whose angle is undirected and lies in [0°, 90°] by definition, so cos² is injective on their domain.
+ANGLE_0_90_FAMILIES = frozenset({"angle_lines", "angle_line_plane", "angle_plane_plane"})
+_SPECIAL_DEGREES = {0: Fraction(1), 30: Fraction(3, 4), 45: Fraction(1, 2), 60: Fraction(1, 4), 90: Fraction(0)}
+_LABEL = re.compile(r"^[A-Z][0-9]*'?$")
+_MAX_EXPR_CHARS = 64
+
+
+def _label(v: Any) -> str | None:
+    if not isinstance(v, str):
+        return None
+    s = v.strip().replace("′", "'")
+    return s if _LABEL.match(s) else None
+
+
+def _canon_operand(v: Any) -> tuple[str, Any]:
+    if (lb := _label(v)) is not None:
+        return ("point", lb)
+    if isinstance(v, (list, tuple)) and v and all(_label(x) is not None for x in v):
+        labels = frozenset(_label(x) for x in v)
+        if len(labels) == len(v) and len(labels) >= 2:
+            return ("line" if len(labels) == 2 else "plane", tuple(sorted(labels)))
+    return ("raw", repr(v))  # unmatchable on purpose: no guessing about non-label operands
+
+
+def _identity(family: str, operands: Any) -> tuple[str, tuple[Any, ...]] | None:
+    if not isinstance(operands, dict):
+        return None
+    canon = [_canon_operand(v) for v in operands.values()]
+    if family == "length":  # Hybrid `segment: [A, B]` vs planner `a: A, b: B`: the identity is the endpoint pair
+        ends = [lb for kind, val in canon for lb in ((val,) if kind == "point" else val if kind == "line" else ())]
+        if len(ends) != 2 or len(set(ends)) != 2 or any(kind not in ("point", "line") for kind, _ in canon):
+            return family, tuple(sorted(canon))
+        return family, (("segment", tuple(sorted(ends))),)
+    return family, tuple(sorted(canon))
+
+
+def _exact(text: Any) -> Any:
+    """Exact monomial `(sign, coeff², symbols)` or None when outside the exact domain / malformed / oversized."""
+    from app.simulation.geometry.expression import ExpressionError, evaluate_quantity, parse_quantity_expr
+
+    if not isinstance(text, str) or not text.strip() or len(text) > _MAX_EXPR_CHARS:
+        return None
+    try:
+        ev = evaluate_quantity(parse_quantity_expr(text.strip(), allow_signed=True, allow_unit=False))
+        return ev.sign, ev.coeff_sq, ev.symbols
+    except (ExpressionError, ValueError, ArithmeticError, TypeError):
+        return None
+
+
+def _rational_in_unit_interval(text: Any) -> Fraction | None:
+    v = _exact(text)
+    if v is None or v[2]:
+        return None
+    sign, sq, _ = v
+    if sign < 0:
+        return None
+    # cos² must itself be rational here: its square root's square is the value; recover it exactly when it is a square
+    num, den = sq.numerator, sq.denominator
+    rn, rd = _isqrt_exact(num), _isqrt_exact(den)
+    if rn is None or rd is None:
+        return None
+    val = Fraction(rn, rd)
+    return val if 0 <= val <= 1 else None
+
+
+def _isqrt_exact(n: int) -> int | None:
+    from math import isqrt
+
+    r = isqrt(n)
+    return r if r * r == n else None
+
+
+def _planner_cos2(exact: dict[str, Any]) -> Fraction | None:
+    if "cos_sq" in exact:
+        return _rational_in_unit_interval(exact.get("cos_sq"))
+    m = re.fullmatch(r"\s*(\d{1,3})\s*°\s*", str(exact.get("text") or ""))
+    return _SPECIAL_DEGREES.get(int(m.group(1))) if m else None  # non-special or > 90° ⇒ None ⇒ UNKNOWN
+
+
+def _unit(u: Any) -> Any:
+    """`None`, `""` and `"1"` all mean "no symbolic unit" (Hybrid writes `None`, the bridge writes `"1"` for numeric
+    problems since the P4 `length_unit` fix)."""
+    return None if u in (None, "", "1") else u
+
+
+def _compare_values(family: str, hybrid: Any, planner: Any) -> tuple[str, str]:
+    if not isinstance(hybrid, dict) or not isinstance(planner, dict):
+        return UNKNOWN, "MALFORMED_EXACT_PAYLOAD"
+    if family in ANGLE_0_90_FAMILIES:
+        if hybrid.get("dim") not in (0, None) or planner.get("dim") not in (0, None):
+            return UNKNOWN, "ANGLE_WITH_DIMENSION"
+        h, p = _rational_in_unit_interval(hybrid.get("coef")), _planner_cos2(planner)
+        if h is None or p is None:
+            return UNKNOWN, "ANGLE_OUTSIDE_EXACT_0_90_DOMAIN"
+        return (EQUIVALENT, "EQUAL_COS2_ON_0_90") if h == p else (NOT_EQUIVALENT, "DIFFERENT_COS2_ON_0_90")
+    if family.startswith("angle") or family.startswith("dihedral"):
+        return UNKNOWN, "ANGLE_DOMAIN_NOT_REGISTERED"
+    if not isinstance(hybrid.get("dim"), int) or not isinstance(planner.get("dim"), int):
+        return UNKNOWN, "MALFORMED_DIMENSION"
+    hu, pu = _unit(hybrid.get("unit")), _unit(planner.get("unit"))
+    # A pure number carries no dimension in Hybrid (`dim 0`); the matched goal family already fixes the quantity kind,
+    # so for two unitless values only the coefficient decides. With a symbolic unit, dimension and unit must agree.
+    if hu != pu or (hu is not None and hybrid["dim"] != planner["dim"]):
+        return UNKNOWN, "DIMENSION_OR_UNIT_MISMATCH"
+    h, p = _exact(hybrid.get("coef")), _exact(planner.get("coef"))
+    if h is None or p is None:
+        return UNKNOWN, "OUTSIDE_EXACT_MONOMIAL_DOMAIN"
+    return (EQUIVALENT, "EXACT_EQUAL") if h == p else (NOT_EQUIVALENT, "EXACT_DIFFERENT")
+
+
+def compare_answers(*, hybrid_calls: Any, hybrid_exact: Any, planner_goals: Any) -> dict[str, Any]:
+    """`hybrid_calls`: Hybrid's calls (only `ask_*` are goals); `hybrid_exact`: `KetQuaTuyen.answer_exact`;
+    `planner_goals`: `[{"goal_kind", "operands", "exact"}]` for EVERY planner goal. Returns verdict + per-goal detail."""
+    out: dict[str, Any] = {"version": COMPARATOR_VERSION, "verdict": UNKNOWN, "per_goal": [], "reason": None}
+    if not isinstance(hybrid_calls, list) or not isinstance(hybrid_exact, dict) or not isinstance(planner_goals, list):
+        out["reason"] = "MALFORMED_INPUT"
+        return out
+    # Hybrid states d(X, line) as `ask_length([X, F])` with F = `orthogonal_projection_line(point=X, line=…, image=F)`,
+    # a foot IT constructed and verified: that exact pair (same X, two-label line) is the point–line distance goal.
+    feet = {}
+    for c in hybrid_calls:
+        a = c.get("args") if isinstance(c, dict) and c.get("fn") == "orthogonal_projection_line" else None
+        if isinstance(a, dict) and _label(a.get("image")) and _label(a.get("point")) and _canon_operand(a.get("line"))[0] == "line":
+            feet[_label(a["image"])] = (_label(a["point"]), a["line"])
+    hyb: dict[Any, tuple[str, Any]] = {}
+    for c in hybrid_calls:
+        if not isinstance(c, dict) or not str(c.get("fn", "")).startswith("ask_"):
+            continue
+        fam = ASK_TO_FAMILY.get(str(c["fn"]))
+        ident = _identity(fam, c.get("args")) if fam else None
+        seg = (c.get("args") or {}).get("segment") if c["fn"] == "ask_length" and isinstance(c.get("args"), dict) else None
+        if isinstance(seg, list) and len(seg) == 2:
+            ends = [_label(x) for x in seg]
+            for x, f in ((ends[0], ends[1]), (ends[1], ends[0])):
+                if f in feet and feet[f][0] == x:
+                    ident = _identity("distance_point_line", {"point": x, "line": feet[f][1]})
+        if ident is None:
+            out["reason"] = f"UNMAPPED_HYBRID_GOAL:{c.get('fn')}"
+            return out
+        if ident in hyb:
+            out["reason"] = "DUPLICATE_HYBRID_GOAL"
+            return out
+        hyb[ident] = (str(c.get("id")), hybrid_exact.get(str(c.get("id"))))
+    seen: set[Any] = set()
+    verdicts = []
+    for g in planner_goals:
+        kind = g.get("goal_kind") if isinstance(g, dict) else None
+        ident = _identity(PLANNER_TO_FAMILY.get(kind, kind), g.get("operands")) if isinstance(kind, str) else None
+        if ident is None or ident in seen or ident not in hyb:
+            out["reason"] = "PLANNER_GOAL_NOT_MATCHED" if ident not in seen else "DUPLICATE_PLANNER_GOAL"
+            return out
+        seen.add(ident)
+        qid, h_exact = hyb[ident]
+        v, why = _compare_values(ident[0], h_exact, g.get("exact"))
+        out["per_goal"].append({"hybrid_goal": qid, "family": ident[0], "verdict": v, "reason": why})
+        verdicts.append(v)
+    if seen != set(hyb) or not verdicts:
+        out["reason"] = "GOAL_SETS_DIFFER"
+        return out
+    out["verdict"] = NOT_EQUIVALENT if NOT_EQUIVALENT in verdicts else UNKNOWN if UNKNOWN in verdicts else EQUIVALENT
+    out["reason"] = next((p["reason"] for p in out["per_goal"] if p["verdict"] == out["verdict"]), None)
+    return out

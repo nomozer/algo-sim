@@ -18,6 +18,8 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
+from fractions import Fraction
 import random
 import statistics
 import subprocess
@@ -341,7 +343,10 @@ def cmd_prospective(args: argparse.Namespace) -> None:
                 os.environ.pop("AXO_DYNAMIC_CONSTRUCTION_MODE", None)
             env = (resp or {}).get("envelope") or {}
             dc = env.get("dynamic_construction")
-            rec.update({"hybrid_status": kq.status, "hybrid_code": kq.code, "hybrid_answers": dict(kq.answers), "attached": dc is not None, "attached_answers_match_route": (I.answers_agree(dict(kq.answers), dc["answers"]) if dc else None), "tier_a_vs_hybrid_agree": (I.answers_agree(dict(kq.answers), tier_a[-1]["answers"]) if kq.status == "SERVED" and tier_a[-1]["answers"] else None)})
+            attached = dc is not None and dc.get("status") != "DEFERRED"
+            # exact agreement is decided by the hook's comparator (only EQUIVALENT attaches); cross-solver values are
+            # measured separately by `comparator-acceptance` (exact + numeric cross-check), not by text here
+            rec.update({"hybrid_status": kq.status, "hybrid_code": kq.code, "hybrid_answers": dict(kq.answers), "attached": attached, "deferred": dc is not None and dc.get("status") == "DEFERRED", "attached_answers_match_route": ((dc or {}).get("answer_agreement") == "EQUIVALENT") if attached else None})
         tier_c.append(rec)
 
     def count(rows: list[dict[str, Any]], key: str) -> dict[str, int]:
@@ -351,17 +356,14 @@ def cmd_prospective(args: argparse.Namespace) -> None:
         return out
 
     served_neg = [n for n in negs if n["served"]]
-    disagree = [c for c in tier_c if c.get("tier_a_vs_hybrid_agree") is False]
     bad_attach = [c for c in tier_c if c.get("attached_answers_match_route") is False]
     summ = {
         "tier_a": {"problems": len(tier_a), "status": count(tier_a, "status"), "l0_l4_all_served": all(r["l0_l4_all"] for r in tier_a if r["status"] == "GOAL_VERIFIED"), "identical_to_R0_fixed": sum(r["identical_to_R0_fixed"] for r in tier_a), "r0_served_lost_by_product": [r["problem_id"] for r in tier_a if r["r0_product_status"] == "GOAL_VERIFIED" and r["status"] != "GOAL_VERIFIED"], "engine": count(tier_a, "engine")},
         "negatives": {"total": len(negs), "by_mutation_status": {k: count([n for n in negs if n["mutation"] == k], "status") for k in ("contradiction", "missing", "degenerate")}, "served": [n["problem_id"] for n in served_neg]},
-        "tier_c_offline": {"eligible": sum(1 for c in tier_c if c["eligible"]), "parse_status": count([c for c in tier_c if c["eligible"]], "parse_status"), "hybrid_status": count([c for c in tier_c if "hybrid_status" in c], "hybrid_status"), "attached": sum(1 for c in tier_c if c.get("attached")), "attach_answer_mismatch": [c["problem_id"] for c in bad_attach], "planner_vs_hybrid_disagreements": [c["problem_id"] for c in disagree], "planner_vs_hybrid_compared": sum(1 for c in tier_c if c.get("tier_a_vs_hybrid_agree") is not None)},
+        "tier_c_offline": {"eligible": sum(1 for c in tier_c if c["eligible"]), "parse_status": count([c for c in tier_c if c["eligible"]], "parse_status"), "hybrid_status": count([c for c in tier_c if "hybrid_status" in c], "hybrid_status"), "attached": sum(1 for c in tier_c if c.get("attached")), "attach_answer_mismatch": [c["problem_id"] for c in bad_attach], "deferred": sum(1 for c in tier_c if c.get("deferred"))},
     }
-    # A text disagreement is NOT a wrong serve: the hook refuses to attach (fail closed) and Hybrid's answer is served.
-    # Each one must still be checked by hand for value equality (e.g. "90°" vs "cos²=0"); see the run report.
+    # A skip (UNKNOWN / NOT_EQUIVALENT / transient) is NOT a wrong serve: Hybrid's answer is served without plans.
     summ["WRONG_SERVED"] = len(served_neg) + len(bad_attach)
-    summ["ATTACH_REFUSED_ON_TEXT_DISAGREEMENT"] = len(disagree)
     _write(args.write, {"split": args.split, "measurement_class": "INTERNAL_PROSPECTIVE", "external_independence": "NOT_MEASURED", "summary": summ, "tier_a": tier_a, "negatives": negs, "tier_c_offline": tier_c})
 
 
@@ -427,6 +429,265 @@ def cmd_api_latency(args: argparse.Namespace) -> None:
             cells[c].append(ms)
     summ = {c: {m: round(statistics.median(f(r) for r in reps), 2) for m, f in (("p50", lambda r: _pct(r, 50)), ("p95", lambda r: _pct(r, 95)), ("max", max))} for c, reps in cells.items()}
     _write(args.write, {"split": args.split, "texts": len(texts), "reps": args.reps, "host": {"platform": sys.platform, "cpu_count": os.cpu_count()}, "scope": {"C": "backend construction API, in-process ASGI (no network, no browser)", "D": "/api/analyze adapter path only; provider/extraction time excluded (offline)"}, "http_status_counts_C": codes, "summary_ms_median_of_reps": summ, "hook_overhead_ms_p50": round(summ["D_adapter_experimental"]["p50"] - summ["D_adapter_off"]["p50"], 2)})
+
+
+# -------------------------------------------------------------------------------------------------- comparator-accept
+def _float_of(text: Any) -> float | None:
+    """Independent numeric cross-check (NOT the proof): float value of an exact display string."""
+    from app.simulation.construction import answer_equivalence as AE
+
+    v = AE._exact(text) if isinstance(text, str) else None
+    if v is None:
+        return None
+    sign, sq, syms = v
+    return None if syms else sign * float(sq) ** 0.5
+
+
+def cmd_comparator_acceptance(args: argparse.Namespace) -> None:
+    from app.ai import adapter4_route
+    from app.ai.local_geometry_parser import parse_geometry_problem_locally
+    from app.simulation.construction import answer_equivalence as AE
+    from app.simulation.construction.bridge import bridge_verified_facts_to_construction_input
+
+    os.environ.pop("AXO_CONSTRUCTION_SEARCH_ENGINE", None)
+    rows, probes = [], {"total": 0, "false_equivalence": 0, "by_kind": {}}
+    dp = DynamicConstructionPlanner(mode="v2")
+    t_cmp: list[float] = []
+    for p in CP.load_problems(Path(args.out), args.split):
+        gs = p["goal_specs"]
+        q = _GOAL_TEXT.get(gs[0]["goal_kind"]) if len(gs) == 1 and not p.get("pending") else None
+        qt = q(gs[0]["operands"]) if q else None
+        if not qt:
+            continue
+        text = f"{p['problem_text']} {qt}"
+        parsed = parse_geometry_problem_locally(text)
+        if parsed.status != "LOCAL_PARSE_COMPLETE":
+            continue
+        kq = adapter4_route.run_typed_fact_next_v2_route(parsed.payload)
+        if kq.status != "SERVED":
+            continue
+        b = bridge_verified_facts_to_construction_input(case_id=p["problem_id"], problem_text=text, raw_facts_payload=parsed.payload)
+        r = dp.plan(frame=b.frame, goal_specs=b.goal_specs, budget=SearchBudget(**ARMS["R1_O2"]))
+        if r.status != "GOAL_VERIFIED":
+            rows.append({"problem_id": p["problem_id"], "planner": r.status})
+            continue
+        calls = [c for c in kq.calls if isinstance(c, dict)]
+        for i, plan in enumerate(r.plans):
+            goals = [{"goal_kind": g.goal_kind, "operands": dict(g.operands), "exact": plan.answers_exact.get(f"q{j + 1}")} for j, g in enumerate(b.goal_specs)]
+            t0 = time.perf_counter()
+            res = AE.compare_answers(hybrid_calls=calls, hybrid_exact=dict(kq.answer_exact), planner_goals=goals)
+            t_cmp.append((time.perf_counter() - t0) * 1000.0)
+            # independent numeric cross-check of the verdict (floats cross-check, they never decide)
+            fam = res["per_goal"][0]["family"] if res["per_goal"] else None
+            h = dict(kq.answer_exact).get(res["per_goal"][0]["hybrid_goal"]) if res["per_goal"] else None
+            pe = goals[0]["exact"] or {}
+            if fam in AE.ANGLE_0_90_FAMILIES:
+                hf, pf = _float_of((h or {}).get("coef")), (float(AE._planner_cos2(pe)) if AE._planner_cos2(pe) is not None else None)
+            else:
+                hf, pf = _float_of((h or {}).get("coef")), _float_of(pe.get("coef"))
+            numeric_agrees = None if hf is None or pf is None else abs(hf - pf) < 1e-9
+            rows.append({"problem_id": p["problem_id"], "plan": i + 1, "family": fam, "verdict": res["verdict"], "reason": res["reason"], "hybrid": dict(kq.answers), "planner": dict(plan.answers), "numeric_cross_check_agrees": numeric_agrees})
+            if res["verdict"] != AE.EQUIVALENT:
+                continue
+            # false-equivalence probes: value-changing mutations of an equivalent pair must not stay EQUIVALENT
+            muts = []
+            if fam in AE.ANGLE_0_90_FAMILIES:
+                c2 = AE._planner_cos2(pe)
+                muts.append(("cos2_shift", {**pe, "cos_sq": str((c2 + Fraction(1, 7)) % 1)}))
+                m = re.fullmatch(r"\s*(\d+)°\s*", str(pe.get("text") or ""))
+                if m and int(m.group(1)) not in (0, 90):
+                    muts.append(("supplementary_angle", {"text": f"{180 - int(m.group(1))}°", "dim": 0, "unit": ""}))
+            else:
+                ex = AE._exact(pe.get("coef"))
+                if ex is not None and not ex[2]:  # exactly twice the value, in the grammar the comparator parses
+                    n, d = ex[1].numerator, ex[1].denominator
+                    muts.append(("value_x2", {**pe, "coef": f"√{4 * n * d}/{d}"}))
+                muts.append(("dimension_change", {**pe, "dim": (pe.get("dim") or 0) + 1}))
+            for kind, mut in muts:
+                g2 = [dict(goals[0], exact=mut), *goals[1:]]
+                v = AE.compare_answers(hybrid_calls=calls, hybrid_exact=dict(kq.answer_exact), planner_goals=g2)["verdict"]
+                probes["total"] += 1
+                probes["by_kind"].setdefault(kind, {"n": 0, "equivalent": 0})
+                probes["by_kind"][kind]["n"] += 1
+                if v == AE.EQUIVALENT:
+                    probes["false_equivalence"] += 1
+                    probes["by_kind"][kind]["equivalent"] += 1
+    verdicts: dict[str, int] = {}
+    for r_ in rows:
+        if "verdict" in r_:
+            verdicts[r_["verdict"]] = verdicts.get(r_["verdict"], 0) + 1
+    contradictions = [r_ for r_ in rows if (r_.get("verdict") == "EQUIVALENT" and r_.get("numeric_cross_check_agrees") is False) or (r_.get("verdict") == "NOT_EQUIVALENT" and r_.get("numeric_cross_check_agrees") is True)]
+    _write(args.write, {"split": args.split, "comparator": AE.COMPARATOR_VERSION, "pairs": sum(verdicts.values()), "verdicts": verdicts,
+                        "verdict_vs_numeric_cross_check_contradictions": contradictions, "false_equivalence_probes": probes,
+                        "comparator_latency_ms": {"p50": round(_pct(t_cmp, 50), 3), "p95": round(_pct(t_cmp, 95), 3), "max": round(max(t_cmp), 3)} if t_cmp else None,
+                        "rows": rows})
+
+
+# ------------------------------------------------------------------------------------------------------ admission-bench
+def _peak_ws_mb_of(pid: int) -> float | None:
+    if os.name != "nt":
+        try:
+            for line in Path(f"/proc/{pid}/status").read_text().splitlines():
+                if line.startswith("VmHWM:"):
+                    return round(int(line.split()[1]) / 1024.0, 1)
+        except OSError:
+            return None
+        return None
+    import ctypes
+    from ctypes import wintypes
+
+    class PMC(ctypes.Structure):
+        _fields_ = [("cb", wintypes.DWORD), ("PageFaultCount", wintypes.DWORD)] + [(n, ctypes.c_size_t) for n in ("PeakWorkingSetSize", "WorkingSetSize", "QuotaPeakPagedPoolUsage", "QuotaPagedPoolUsage", "QuotaPeakNonPagedPoolUsage", "QuotaNonPagedPoolUsage", "PagefileUsage", "PeakPagefileUsage")]
+
+    k32 = ctypes.windll.kernel32
+    k32.OpenProcess.restype = wintypes.HANDLE
+    h = k32.OpenProcess(0x0400 | 0x0010, False, pid)
+    if not h:
+        return None
+    try:
+        c = PMC()
+        c.cb = ctypes.sizeof(PMC)
+        k32.K32GetProcessMemoryInfo.argtypes = [wintypes.HANDLE, ctypes.POINTER(PMC), wintypes.DWORD]
+        return round(c.PeakWorkingSetSize / 2**20, 1) if k32.K32GetProcessMemoryInfo(h, ctypes.byref(c), c.cb) else None
+    finally:
+        k32.CloseHandle(h)
+
+
+def cmd_admission_bench(args: argparse.Namespace) -> None:
+    """Real uvicorn per capacity K; N concurrent clients POST /analyze-text (accept3 texts) while two light routes are
+    polled (/api/health async; /api/auth/me sync + DB = shares the threadpool). Measures what admission buys."""
+    import socket
+
+    import httpx
+
+    texts = []
+    for p in CP.load_problems(Path(args.out), "accept3"):
+        gs = p["goal_specs"]
+        q = _GOAL_TEXT.get(gs[0]["goal_kind"]) if len(gs) == 1 and not p.get("pending") else None
+        if q and (qt := q(gs[0]["operands"])):
+            texts.append(f"{p['problem_text']} {qt}")
+    cells = []
+    for k in args.capacities:
+        s = socket.socket()
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+        s.close()
+        env = {**os.environ, "AXO_CONSTRUCTION_ROUTES": "open", "AXO_CONSTRUCTION_MAX_ACTIVE_SEARCHES": str(k), "ALLOW_LIVE_AI": "0", "GEMINI_API_KEY": "", "PYTHONIOENCODING": "utf-8"}
+        t_boot = time.perf_counter()
+        srv = subprocess.Popen([sys.executable, "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", str(port), "--log-level", "warning"], cwd=str(CSB.BACKEND), env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        base = f"http://127.0.0.1:{port}"
+        try:
+            for _ in range(240):
+                try:
+                    if httpx.get(f"{base}/api/health", timeout=1).status_code == 200:
+                        break
+                except httpx.HTTPError:
+                    time.sleep(0.25)
+            boot_s = round(time.perf_counter() - t_boot, 2)
+            httpx.post(f"{base}/api/simulation/construction/analyze-text", json={"problem_text": texts[0]}, timeout=30)  # warm-up
+            idle: dict[str, list[float]] = {"health": [], "me": []}
+            with httpx.Client(timeout=30) as c:  # light-route baseline with NO construction load
+                for _ in range(60):
+                    for key, path in (("health", "/api/health"), ("me", "/api/auth/me")):
+                        t0 = time.perf_counter()
+                        c.get(f"{base}{path}")
+                        idle[key].append((time.perf_counter() - t0) * 1000.0)
+            cells.append({"capacity": k, "clients": 0, "idle_light_route_ms": {key: {"p50": round(_pct(v, 50), 1), "p95": round(_pct(v, 95), 1), "max": round(max(v), 1)} for key, v in idle.items()}})
+            print(json.dumps(cells[-1]))
+            for n in args.clients:
+                res, light, lock, stop = [], {"health": [], "me": []}, threading.Lock(), threading.Event()
+
+                def client(i: int) -> None:
+                    with httpx.Client(timeout=30) as c:
+                        for j in range(args.per_client):
+                            t = texts[(i * args.per_client + j) % len(texts)]
+                            t0 = time.perf_counter()
+                            r = c.post(f"{base}/api/simulation/construction/analyze-text", json={"problem_text": t})
+                            with lock:
+                                res.append({"status": r.status_code, "ms": (time.perf_counter() - t0) * 1000.0, "reason": (r.json() or {}).get("reason_code") if r.status_code == 503 else None})
+
+                def poller() -> None:
+                    with httpx.Client(timeout=30) as c:
+                        while not stop.is_set():
+                            for key, path in (("health", "/api/health"), ("me", "/api/auth/me")):
+                                t0 = time.perf_counter()
+                                c.get(f"{base}{path}")
+                                light[key].append((time.perf_counter() - t0) * 1000.0)
+                            time.sleep(0.02)
+
+                pt = threading.Thread(target=poller)
+                pt.start()
+                t_all = time.perf_counter()
+                th = [threading.Thread(target=client, args=(i,)) for i in range(n)]
+                [t.start() for t in th]
+                [t.join() for t in th]
+                wall = time.perf_counter() - t_all
+                stop.set()
+                pt.join()
+                t_rec = time.perf_counter()
+                rec = httpx.post(f"{base}/api/simulation/construction/analyze-text", json={"problem_text": texts[0]}, timeout=30)
+                ok = [r["ms"] for r in res if r["status"] in (200, 422)]
+                rej = [r for r in res if r["status"] == 503]
+                cells.append({
+                    "capacity": k, "clients": n, "requests": len(res), "wall_s": round(wall, 3),
+                    "served_or_refused_200_422": len(ok), "rejected_503": len(rej),
+                    "other_status": sorted({r["status"] for r in res if r["status"] not in (200, 422, 503)}),
+                    "rejected_reason_codes": sorted({r["reason"] for r in rej}),
+                    "accepted_throughput_rps": round(len(ok) / wall, 2),
+                    "accepted_latency_ms": {"p50": round(_pct(ok, 50), 1), "p95": round(_pct(ok, 95), 1), "max": round(max(ok), 1)} if ok else None,
+                    "rejection_latency_ms_p95": round(_pct([r["ms"] for r in rej], 95), 1) if rej else None,
+                    "light_route_ms": {key: {"p50": round(_pct(v, 50), 1), "p95": round(_pct(v, 95), 1), "max": round(max(v), 1), "n": len(v)} for key, v in light.items() if v},
+                    "recovery_first_request": {"status": rec.status_code, "ms": round((time.perf_counter() - t_rec) * 1000.0, 1)},
+                })
+                print(json.dumps(cells[-1]))
+            cells_peak = _peak_ws_mb_of(srv.pid)
+            for c in cells:
+                if c["capacity"] == k:
+                    c["server_peak_working_set_mb_after_all_cells_of_this_k"] = cells_peak
+                    c["server_boot_s"] = boot_s
+        finally:
+            srv.terminate()
+            try:
+                srv.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                srv.kill()
+    _write(args.write, {"host": {"platform": sys.platform, "python": sys.version.split()[0], "cpu_count": os.cpu_count()}, "server": "1 uvicorn process, default AnyIO threadpool (40)", "route": "POST /api/simulation/construction/analyze-text (local parser + product engine R1+O2)", "texts": len(texts), "per_client": args.per_client, "cells": cells})
+
+
+# ------------------------------------------------------------------------------------------------- tier-c replay corpus
+TIER_C_TEXTS = (
+    "Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B, AB = a, BC = 2a, SA vuông góc với (ABC), SA = 2a. Tính khoảng cách từ A đến (SBC).",
+    "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc với (ABCD), SA = 4a. Tính khoảng cách giữa SA và BD.",
+)
+TIER_C_ACCEPT3 = ("accept3_F2_square_prism_006", "accept3_F4_square_pyramid_perp_edge_003", "accept3_F6_right_tri_pyramid_perp_edge_002")
+
+
+def cmd_tier_c_corpus(args: argparse.Namespace) -> None:
+    """Staging-replay corpus for the browser Tier C-offline run: local-parser payloads (no provider) of fixed texts,
+    incl. the 3 accept3 angle problems whose plans the old text comparator refused. Records what Hybrid + hook give."""
+    from app.ai import adapter4_route, hybrid_offline as HO
+    from app.ai.local_geometry_parser import parse_geometry_problem_locally
+
+    probs = {p["problem_id"]: p for p in CP.load_problems(Path(args.out), "accept3")}
+    texts = list(TIER_C_TEXTS)
+    for pid in TIER_C_ACCEPT3:
+        p = probs[pid]
+        gs = p["goal_specs"][0]
+        texts.append(f"{p['problem_text']} {_GOAL_TEXT[gs['goal_kind']](gs['operands'])}")
+    outputs, rows = {}, []
+    os.environ["AXO_DYNAMIC_CONSTRUCTION_MODE"] = "experimental"
+    for t in texts:
+        parsed = parse_geometry_problem_locally(t)
+        if parsed.status != "LOCAL_PARSE_COMPLETE":
+            rows.append({"text": t, "parse": parsed.status})
+            continue
+        kq = adapter4_route.run_typed_fact_next_v2_route(parsed.payload)
+        env = adapter4_route.build_adapter4_response(kq, t)["envelope"] if kq.status == "SERVED" else {}
+        outputs[t] = parsed.payload
+        rows.append({"text": t, "hybrid": kq.status, "answers": dict(kq.answers), "plans_attached": len(env.get("alternative_plans") or []), "agreement": (env.get("dynamic_construction") or {}).get("answer_agreement")})
+    os.environ.pop("AXO_DYNAMIC_CONSTRUCTION_MODE", None)
+    Path(args.corpus).write_text(json.dumps({"schema": HO.LOCAL_REPLAY_SCHEMA, "outputs": outputs}, ensure_ascii=False), encoding="utf-8")
+    _write(args.write, {"corpus": "tier-c replay corpus (local parser payloads; no provider)", "rows": rows})
 
 
 # -------------------------------------------------------------------------------------------------------------- deadline
@@ -500,12 +761,23 @@ def main() -> int:
     al.add_argument("--reps", type=int, default=5)
     al.add_argument("--seed", type=int, default=13)
     al.add_argument("--write")
+    ca = sub.add_parser("comparator-acceptance")
+    ca.add_argument("--split", default="accept3")
+    ca.add_argument("--write")
+    ab = sub.add_parser("admission-bench")
+    ab.add_argument("--capacities", nargs="+", type=int, default=[1, 2, 4])
+    ab.add_argument("--clients", nargs="+", type=int, default=[1, 2, 4, 8, 16])
+    ab.add_argument("--per-client", type=int, default=8)
+    ab.add_argument("--write")
+    tc = sub.add_parser("tier-c-corpus")
+    tc.add_argument("--corpus", required=True)
+    tc.add_argument("--write")
     d = sub.add_parser("deadline")
     d.add_argument("--splits", nargs="+", default=["test2"])
     d.add_argument("--heavy", type=int, default=20)
     d.add_argument("--write")
     args = ap.parse_args()
-    {"census": cmd_census, "ablation": cmd_ablation, "concurrency": cmd_concurrency, "concurrency-all": cmd_concurrency_all, "memory": cmd_memory, "prospective": cmd_prospective, "api-latency": cmd_api_latency, "deadline": cmd_deadline}[args.cmd](args)
+    {"census": cmd_census, "ablation": cmd_ablation, "concurrency": cmd_concurrency, "concurrency-all": cmd_concurrency_all, "memory": cmd_memory, "prospective": cmd_prospective, "api-latency": cmd_api_latency, "admission-bench": cmd_admission_bench, "comparator-acceptance": cmd_comparator_acceptance, "tier-c-corpus": cmd_tier_c_corpus, "deadline": cmd_deadline}[args.cmd](args)
     return 0
 
 
