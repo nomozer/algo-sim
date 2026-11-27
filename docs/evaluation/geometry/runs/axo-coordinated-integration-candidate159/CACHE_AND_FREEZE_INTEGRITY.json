@@ -23,19 +23,20 @@
   },
   "evaluation_candidate": {
     "manifest": "docs/evaluation/semantic-benchmark/EVALUATION_CANDIDATE.json",
-    "freeze_commit_sha": "9c719c9332fd649e3f6ae70dba6010035c8ed56c",
-    "source_commit_sha": "5e4041a2b3f50183faa39acdb38503e16a5a99f9",
-    "product_commit_sha": "319481efaf418e790ab562399101b6f669334a73",
+    "freeze_commit_sha": "52c4497d9bf8b7207be29dda8e133c97fa40977e",
+    "source_commit_sha": "eef3e4cba9c30069712b37fb1bcd006602d7df0c",
+    "product_commit_sha": "eef3e4cba9c30069712b37fb1bcd006602d7df0c",
     "cay_lam_viec_sach": true,
     "measured_system_file_count": 142,
-    "measured_system_tree_hash": "cddfaf0016ea1d57d0e7104105fd410b546117b626d5ebc77404b9b0b90142b3",
+    "measured_system_tree_hash": "1991bcc08b9b8d99edc071bb573de80e8549c641b2ad5028526e00c814dc15bb",
     "verify_status": "PASS",
     "verify_historical_status": "PASS",
     "sealed_status": "DA_NIEM_PHONG",
     "sealed_files_modified": 0
   },
   "c21_pending_template_refresh": {
-    "receipt": "docs/evaluation/geometry/runs/axo-coordinated-integration-candidate159/pending_template_refresh.json",
+    "receipt": "docs/evaluation/geometry/runs/axo-coordinated-integration-candidate159/refreeze-p3-cube/pending_template_refresh.json",
+    "initial_receipt": "docs/evaluation/geometry/runs/axo-coordinated-integration-candidate159/pending_template_refresh.json",
     "refreshed_templates_count": 3,
     "templates": [
       "docs/evaluation/geometry/runs/hybrid-master-backend-replacement/k1-owner-approval.template.json",

@@ -4,7 +4,7 @@
 - `REPORT` = docs/evaluation/geometry/runs/axo-coordinated-integration-candidate159/FINAL_INTEGRATION_REPORT.md
 - `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/axo-coordinated-integration-candidate159
 - `START_BASE` = 08b40cc3cff9c2a66adec60dfa0b5b3808f82a62
-- `CODE_COMMIT` = feat/axo-coordinated-hybrid-integration (merges f8c0f9d75 + d62438bc8; P1 af9ab7be4, P2 c03c0086d, P3 cbb6c6840, P4 83249b9d4 + fbe46ecad; product 319481efaf; lock 5e4041a2b; freeze 9c719c933)
+- `CODE_COMMIT` = feat/axo-coordinated-hybrid-integration (merges f8c0f9d75 + d62438bc8; P1 af9ab7be4, P2 c03c0086d, P3 cbb6c6840 + eef3e4cba, P4 83249b9d4 + fbe46ecad; cache 159 bump 319481efaf; lock 5e4041a2b; product eef3e4cba; freeze 52c4497d9)
 - `CLASSIFICATION` = COORDINATED_INTEGRATION + SHARED_CONTRACT_CLOSURE_P1_P4 + SESSION2_AUDIT + MODEL2_ABLATION + TWO_MODEL_ARCHITECTURE_MATRIX + CANDIDATE_159_FREEZE
 - `PRODUCT_CHANGE` = YES (CACHE_VERSION = 159; 142 files; default HYBRID_ROUTE_MODE=live, AXO_DYNAMIC_CONSTRUCTION_MODE=off, AXO_MODEL2_ADVISOR_MODE=off preserved)
 - `MODEL_REQUEST_COUNT` = 0 live Gemini (`ALLOW_LIVE_AI = 0`); offline local AxoV9 (`73f1484b…`), Cactus Needle 3 (`c9d915ec…`), Policy V3 (`e3a7f42a…`)

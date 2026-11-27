@@ -17,16 +17,17 @@
     "P1_runtime_identity": "af9ab7be486699a6a99b8145a552b52678731f75",
     "P2_wire_diagnostics": "c03c0086da0d4c8051266de9b0a04c037157c365",
     "P3_cube_from_diagonal": "cbb6c6840c43e655c56ecd05e0eb5a687ed9a676",
+    "P3_cube_engine_cleanup": "eef3e4cba9c30069712b37fb1bcd006602d7df0c",
     "P4_dynamic_analyze_hook": "83249b9d40000b762fa1a5923b404242a74c04a9",
     "P4_unitless_fix": "fbe46ecadc03e954a8adbd4ea9a9ea7045ea96bc"
   },
   "candidate_identity": {
     "cache_version": "159",
-    "product_commit_sha": "319481efaf418e790ab562399101b6f669334a73",
+    "product_commit_sha": "eef3e4cba9c30069712b37fb1bcd006602d7df0c",
     "lock_commit_sha": "5e4041a2b3f50183faa39acdb38503e16a5a99f9",
-    "freeze_commit_sha": "9c719c9332fd649e3f6ae70dba6010035c8ed56c",
+    "freeze_commit_sha": "52c4497d9bf8b7207be29dda8e133c97fa40977e",
     "measured_system_file_count": 142,
-    "measured_system_tree_hash": "cddfaf0016ea1d57d0e7104105fd410b546117b626d5ebc77404b9b0b90142b3",
+    "measured_system_tree_hash": "1991bcc08b9b8d99edc071bb573de80e8549c641b2ad5028526e00c814dc15bb",
     "semantic_environment_hash": "5de9df7937cab1f2e0c217f29d7d19bfdef2bc0ccf9274c27928637f34564b0c",
     "model1_semantic_fingerprint": "9074c5babeb6206cfbd7dc642eacf33b5680a00e70614c4acc85be4ccd3517cf"
   },

@@ -1,7 +1,7 @@
 # FINAL INTEGRATION REPORT — AXO COORDINATED INTEGRATION & CANDIDATE 159
 
 **Wave:** `AXO_COORDINATED_INTEGRATION_CANDIDATE159` · **Nhánh:** `feat/axo-coordinated-hybrid-integration` · **Ngày:** `2026-11-27`  
-**Candidate:** `CACHE_VERSION = "159"` · `product_commit_sha = 319481efaf418e790ab562399101b6f669334a73` · `freeze_commit_sha = 9c719c9332fd649e3f6ae70dba6010035c8ed56c` (`142` file, `tree_hash = cddfaf0016ea1d57d0e7104105fd410b546117b626d5ebc77404b9b0b90142b3`)  
+**Candidate:** `CACHE_VERSION = "159"` · `product_commit_sha = eef3e4cba9c30069712b37fb1bcd006602d7df0c` · `freeze_commit_sha = 52c4497d9bf8b7207be29dda8e133c97fa40977e` (`142` file, `tree_hash = 1991bcc08b9b8d99edc071bb573de80e8549c641b2ad5028526e00c814dc15bb`)  
 **Giới hạn ngân sách & an toàn:** `ALLOW_LIVE_AI = 0`, `external_ai_calls = 0`; giữ nguyên mặc định `HYBRID_ROUTE_MODE = "live"`, `AXO_DYNAMIC_CONSTRUCTION_MODE = "off"`, `AXO_MODEL2_ADVISOR_MODE = "off"`.
 
 ---
@@ -59,7 +59,7 @@
 11. **Cache identity và semantic fingerprint có nhất quán không?**  
     **Có.** `P1` (`af9ab7be4`) đưa `compute_model1_semantic_fingerprint(force_recompute=True)` (`9074c5ba…`) và `dynamic_construction_surface` (`c1075aaf…`) vào `runtime_identity.py`; `lock_cache_identity.py --verify` khớp `CACHE_VERSION = "159"` (`5de9df7937cab1f2…`).
 12. **Candidate mới đã được freeze hợp lệ chưa?**  
-    **Rồi (`CANDIDATE_FREEZE_READINESS = PASS`).** `EVALUATION_CANDIDATE.json` đóng băng ở trạng thái cây sạch (`cay_lam_viec_sach = true`, `142` file, `cddfaf0016ea1d57…`, `freeze_evaluation_candidate.py --verify` & `--verify-historical` đều `PASS`, `3` template C21 đang `PENDING` được cập nhật sạch, `0` file niêm phong bị sửa).
+    **Rồi (`CANDIDATE_FREEZE_READINESS = PASS`).** `EVALUATION_CANDIDATE.json` đóng băng ở trạng thái cây sạch (`cay_lam_viec_sach = true`, `142` file, `1991bcc08b9b8d99…`, `freeze_evaluation_candidate.py --verify` & `--verify-historical` đều `PASS`, `3` template C21 đang `PENDING` được cập nhật sạch, `0` file niêm phong bị sửa).
 13. **Full T3 đã PASS thực sự chưa?**  
     Đang cập nhật ngay kết quả thực thi chính thức trên cây sạch Candidate 159 tại `FULL_T3_REGRESSION_RECEIPTS.json`. *(Chưa gắn `FULL_T3_PASS` cho đến khi toàn bộ cổng `full-gate.mjs` + safety/governance trên cây sạch đều trả mã `0`.)*
 14. **Độ trễ và RAM của kiến trúc tích hợp là bao nhiêu?**  

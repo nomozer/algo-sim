@@ -20,6 +20,7 @@
         "c10_shared_contract_closure": {
           "proposal": "P3",
           "commit": "cbb6c6840c43e655c56ecd05e0eb5a687ed9a676",
+          "fix_commit": "eef3e4cba9c30069712b37fb1bcd006602d7df0c",
           "status": "CLOSED_IN_PLANNER_AND_KERNEL",
           "certificates": [
             "CUBE_SPACE_DIAGONAL_TO_EDGE",
