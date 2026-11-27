@@ -19,6 +19,7 @@ import ipaddress
 import time
 from datetime import datetime, timezone
 from typing import Any, Literal
+from urllib.parse import urlsplit
 
 from fastapi import Cookie, FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
@@ -66,6 +67,7 @@ from app.runtime_identity import runtime_identity
 from app.accounts import service as accounts_service
 from app.accounts.policy import Role as AccountRole, entitlement_for
 from app.accounts.router import (
+    _peer_is_trusted_proxy,
     check_analyze_quota_and_maintenance,
     SESSION_REQUIRED,
     finalize_analysis_usage,
@@ -77,6 +79,31 @@ from app.accounts.router import (
 )
 from app.ai.telemetry import begin_request_usage
 from app.persistence.classroom_models import User as AccountUser
+
+_DEFAULT_CORS_ORIGINS = [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "http://localhost:4173",
+    "http://127.0.0.1:4173",
+    "https://hoclieu.tech",
+    "https://www.hoclieu.tech",
+]
+
+
+def _resolve_cors_settings() -> tuple[list[str], bool]:
+    raw = os.getenv("CORS_ALLOW_ORIGINS", "").strip()
+    if not raw:
+        return list(_DEFAULT_CORS_ORIGINS), True
+    origins = [part.strip().rstrip("/") for part in raw.split(",") if part.strip()]
+    if not origins:
+        return list(_DEFAULT_CORS_ORIGINS), True
+    if "*" in origins:
+        return ["*"], False
+    return origins, True
+
+
+_CORS_ORIGINS, _CORS_ALLOW_CREDENTIALS = _resolve_cors_settings()
+
 
 @asynccontextmanager
 async def _lifespan(_app: FastAPI):
@@ -96,13 +123,65 @@ async def _lifespan(_app: FastAPI):
 app = FastAPI(title="AlgoSim backend", version="0.3.0", lifespan=_lifespan)
 _telemetry_log = logging.getLogger("algosim.telemetry")
 
-# Dev dùng vite proxy nên CORS không bắt buộc; mở sẵn cho trường hợp gọi thẳng
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=_CORS_ORIGINS,
+    allow_credentials=_CORS_ALLOW_CREDENTIALS,
+    allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type", "X-AlgoSim-Preview-Token", "X-Attempt-Id"],
 )
+
+
+_CSRF_PROTECTED_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
+
+
+def _csrf_request_allowed(request: Request) -> bool:
+    """Defense-in-depth Origin/Referer/Sec-Fetch-Site check on mutating /api/* routes."""
+    if request.method.upper() not in _CSRF_PROTECTED_METHODS:
+        return True
+    if not request.url.path.startswith("/api/") or request.url.path == "/api/preview/hybrid":
+        return True
+
+    allowed_origins, _ = _resolve_cors_settings()
+    trusted = {o.rstrip("/").lower() for o in allowed_origins if o and o != "*"}
+    host = request.headers.get("host", "").strip().lower()
+    if host:
+        proto = ""
+        if _peer_is_trusted_proxy(request):
+            proto = request.headers.get("x-forwarded-proto", "").split(",", 1)[0].strip().lower()
+        scheme = proto or (request.url.scheme or str(request.scope.get("scheme") or "http")).lower()
+        if scheme in ("http", "https"):
+            trusted.add(f"{scheme}://{host}")
+
+    origin = request.headers.get("origin", "").strip()
+    if origin:
+        norm_origin = origin.rstrip("/").lower()
+        return norm_origin != "null" and norm_origin in trusted
+
+    referer = request.headers.get("referer", "").strip()
+    if referer:
+        parts = urlsplit(referer)
+        if not parts.scheme or not parts.netloc:
+            return False
+        return f"{parts.scheme}://{parts.netloc}".lower() in trusted
+
+    sec_fetch_site = request.headers.get("sec-fetch-site", "").strip().lower()
+    if sec_fetch_site == "cross-site":
+        return False
+    return True
+
+
+@app.middleware("http")
+async def _security_headers_middleware(request: Request, call_next):
+    if not _csrf_request_allowed(request):
+        return JSONResponse(
+            status_code=403,
+            headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"},
+            content={"detail": "Nguồn yêu cầu không hợp lệ (CSRF guard)."},
+        )
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    return response
 
 init_db()
 
@@ -1207,10 +1286,23 @@ def _cache_lookup(session, key: str, policy_version: str | None = None) -> Simul
 def health():
     from app.ai.hybrid_offline import build_local_ai_ux_descriptor, local_slm_ready_status
 
-    with SessionLocal() as session:
-        count = session.query(SimulationCache).count()
-        patterns = session.query(SimulationPattern).count()
-        reuse = read_metrics(session)
+    try:
+        with SessionLocal() as session:
+            count = session.query(SimulationCache).count()
+            patterns = session.query(SimulationPattern).count()
+            reuse = read_metrics(session)
+    except Exception:
+        _telemetry_log.warning("health database check failed", exc_info=True)
+        return JSONResponse(
+            status_code=503,
+            headers={"Cache-Control": "no-store"},
+            content={
+                "ok": False,
+                "dbConnected": False,
+                "db": db_dialect(),
+                "runtime": runtime_identity(),
+            },
+        )
     route_mode = hybrid_route_mode()
     local_stat = local_slm_ready_status(os.environ, route_mode)
     has_key = bool(os.getenv("GEMINI_API_KEY"))
@@ -1221,6 +1313,7 @@ def health():
     )
     payload: dict[str, Any] = {
         "ok": True,
+        "dbConnected": True,
         "hasKey": has_key,
         "cachedProblems": count,
         "patterns": patterns,
