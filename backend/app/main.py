@@ -1007,7 +1007,12 @@ MISSING_KEY_MSG = (
 #       "… vuông góc (với nhau) từng đôi (một)"; texts the SLM served are now served by the parser ⇒ the extraction
 #       route of a cached envelope changes ⇒ MISS
 #       (`tests/geometry/test_parser_routing_integrity.py::test_cache_158_policy_isolates_cache_157_rows`).
-CACHE_VERSION = "158"
+# 159 — 2026-11-27 (axo-coordinated-integration-candidate159): wire `compute_model1_semantic_fingerprint()` into
+#       `runtime_identity` (P1), add sanitized wire diagnostics in `typed_fact_next_extraction.py` (P2), generalize
+#       cube-from-diagonal derivation in Planner/Kernel (P3), and complete `/api/analyze` dynamic construction hook
+#       with unified unit `'1'` handling (P4, dormant default off); row `158:route-d` MISS
+#       (`tests/geometry/test_coordinated_integration_contracts.py`, `tests/geometry/test_cube_from_diagonal.py`).
+CACHE_VERSION = "159"
 
 #: Hai chế độ hợp lệ của kiến trúc chính thức Hybrid `/4` do máy chủ sở hữu:
 #: - `live` (mặc định): trích xuất có cấu trúc qua Gemini (`typed-fact-next/2`) khi cấu hình `GEMINI_API_KEY`.
