@@ -260,6 +260,34 @@ def semantic_environment_fingerprint() -> dict:
     def _bam_json(x) -> str:
         return _bam(json.dumps(x, ensure_ascii=False, sort_keys=True))
 
+    from app.ai.local_slm_runtime import (
+        compute_model1_semantic_fingerprint,
+        resolve_local_slm_model_spec,
+    )
+
+    m1_spec = resolve_local_slm_model_spec(os.getenv("LOCAL_SLM_MODEL") or "v9-active")
+    m1_semantic_fp = compute_model1_semantic_fingerprint(force_recompute=True)
+
+    dyn_surface: dict[str, str] = {"mode": "off", "advisor_mode": "off", "integration_version": "none"}
+    try:
+        from app.simulation.construction.integration import (
+            INTEGRATION_ADAPTER_VERSION,
+            resolve_dynamic_construction_mode,
+        )
+        from app.simulation.construction.model2_advisor import resolve_model2_advisor_mode
+        from app.simulation.construction.policy import operator_contract_hash
+
+        eff_dyn_mode = resolve_dynamic_construction_mode()
+        eff_adv_mode = resolve_model2_advisor_mode() if eff_dyn_mode != "off" else "off"
+        dyn_surface = {
+            "mode": eff_dyn_mode,
+            "advisor_mode": eff_adv_mode,
+            "integration_version": INTEGRATION_ADAPTER_VERSION,
+            "operator_contract_hash": operator_contract_hash(),
+        }
+    except ImportError:
+        pass
+
     hybrid_surface = {
         "registry_version": registry.REGISTRY_VERSION,
         "planner_version": planner.PLANNER_VERSION,
@@ -270,6 +298,9 @@ def semantic_environment_fingerprint() -> dict:
         "local_parser_version": LOCAL_GEOMETRY_PARSER_VERSION,
         "adaptive_router_version": ADAPTIVE_INPUT_ROUTER_VERSION,
         "trig_construction_certificate_version": TRIG_CONSTRUCTION_CERTIFICATE_VERSION,
+        "model1_semantic_fingerprint": m1_semantic_fp,
+        "model1_default_sha256": m1_spec.sha256,
+        "dynamic_construction_surface": dyn_surface,
     }
 
     return {
@@ -280,6 +311,8 @@ def semantic_environment_fingerprint() -> dict:
         "analyze_schema": _bam_json([analyze_schema_for("hinh_hoc")]),
         "capability": stable_capability_hash(),
         "typed_fact_next_surface": typed_fact_next_surface_fingerprint(),
+        "model1_semantic_fingerprint": m1_semantic_fp,
+        "dynamic_construction_surface": _bam_json(dyn_surface),
         "hybrid_route_surface": _bam_json(hybrid_surface),
     }
 

@@ -54,12 +54,27 @@ HYBRID_INFRASTRUCTURE_CODES = frozenset({
 def _surface() -> dict[str, str]:
     from app.simulation.geometry_functions import engine, planner, registry
 
-    return {
+    surf = {
         'registry_version': registry.REGISTRY_VERSION, 'planner_version': planner.PLANNER_VERSION,
         'engine_version': engine.ENGINE_VERSION, 'response_contract': TYPED_FACT_NEXT_V2_SCHEMA_VERSION,
         'adapter_version': ADAPTER_V4_VERSION, 'envelope_version': ROUTE_D_SIMULATION_V4_SCHEMA_VERSION,
         'provider_mode': 'INJECTED_OFFLINE_EXTRACTOR',
     }
+    try:
+        from app.simulation.construction.integration import (
+            INTEGRATION_ADAPTER_VERSION,
+            resolve_dynamic_construction_mode,
+        )
+        from app.simulation.construction.model2_advisor import resolve_model2_advisor_mode
+
+        dyn_mode = resolve_dynamic_construction_mode()
+        if dyn_mode != 'off':
+            surf['dynamic_construction_mode'] = dyn_mode
+            surf['dynamic_construction_version'] = INTEGRATION_ADAPTER_VERSION
+            surf['model2_advisor_mode'] = resolve_model2_advisor_mode()
+    except ImportError:
+        pass
+    return surf
 
 
 def hybrid_offline_policy(env: dict[str, str] | None = None) -> RoutePolicy:
