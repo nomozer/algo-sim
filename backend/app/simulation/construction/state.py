@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import hashlib
-import os
 import re
 from dataclasses import dataclass, field
 from fractions import Fraction
@@ -38,8 +37,6 @@ from .objects import (
 )
 from .operators import GoalSpec
 
-os.environ.setdefault("ALLOW_LIVE_AI", "0")
-os.environ.setdefault("GEMINI_API_KEY", "")
 
 
 @dataclass(frozen=True)

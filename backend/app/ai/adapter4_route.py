@@ -62,6 +62,14 @@ def run_typed_fact_next_v2_route(raw: Any) -> KetQuaTuyen:
             clar["spans"] = quote_spans(source, clar["quote"])   # offsets in the RAW source (a model input is stripped)
         if r.status == "SERVED" and (sgc := _source_goal_completion(r, source)):
             r.details = {**(r.details or {}), "source_goal_completion": sgc}
+        if r.status == "SERVED" and isinstance(raw, dict):
+            # Optional dynamic construction steps (AXO_DYNAMIC_CONSTRUCTION_MODE=experimental; default off ⇒ no-op) on the
+            # SAME verified facts; attached only when every plan's answers equal this result's. Hybrid stays the authority.
+            from app.simulation.construction.integration import verified_construction_for_served_result
+
+            dc = verified_construction_for_served_result(raw_facts_payload=raw, problem_text=source, authority_answers=dict(r.answers))
+            if dc["status"] == "ATTACHED":
+                r.details = {**(r.details or {}), "dynamic_construction": dc}
     r.route_d = deepcopy(_phong_bi(r))
     return r
 
@@ -425,6 +433,9 @@ def build_adapter4_response(result: KetQuaTuyen, problem_text: str) -> dict[str,
         if any(_noi_chung_minh(t) for t in texts):
             raise PreviewInvalid("PREVIEW_PROOF_TEXT_INVALID")
         route.update(planner=planner, source_provenance=provenance, construction_trace=deepcopy(result.trace))
+        if (dc := (result.details or {}).get("dynamic_construction")) is not None:
+            envelope["alternative_plans"] = dc["alternative_plans"]
+            envelope["dynamic_construction"] = dc["dynamic_construction"]
         return {"schema_version": ROUTE_D_SIMULATION_V4_SCHEMA_VERSION, "envelope": envelope, "route_d": route}
     except PreviewInvalid as exc:
         return refuse(str(exc), adapter=True)

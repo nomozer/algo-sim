@@ -1343,6 +1343,13 @@ class DynamicConstructionPlanner:
                 )
 
         init_state = make_initial_search_state(frame)
+        if structural_guard:  # client facts build the initial state AND the Gram metric: bound both before any operator runs
+            bits0 = max([_max_fraction_bits(frame.chart_metric), *(_max_fraction_bits(o.exact_value) for o in init_state.objects.values())])
+            guard_stats["max_objects_seen"], guard_stats["max_coordinate_bits_seen"] = len(init_state.objects), bits0
+            if len(init_state.objects) > cfg.max_state_objects:
+                guard_stats["violation"] = f"initial state objects {len(init_state.objects)} > {cfg.max_state_objects}"
+            elif bits0 > cfg.max_coordinate_bits:
+                guard_stats["violation"] = f"initial exact input {bits0} bits > {cfg.max_coordinate_bits}"
         visited_sigs[init_state.canonical_state_signature()] = 0
         seq_counter = itertools.count(1)
         frontier: list[tuple[float, int, int, str, PlannerSearchState]] = []

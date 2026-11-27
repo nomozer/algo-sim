@@ -61,9 +61,12 @@ function getFreePort() {
   });
 }
 
+// Cold boot (fresh .pyc after code edits, right after a vite build) can exceed 25 s; the measured boot time is recorded.
+const BACKEND_BOOT_TIMEOUT_MS = Number(process.env.E2E_BACKEND_BOOT_TIMEOUT_MS || 90_000);
+
 async function waitForBackend(port, proc, stderrChunks) {
   const url = `http://127.0.0.1:${port}/openapi.json`;
-  const deadline = Date.now() + 25_000;
+  const deadline = Date.now() + BACKEND_BOOT_TIMEOUT_MS;
   while (Date.now() < deadline) {
     if (proc.exitCode !== null) {
       throw new Error(`uvicorn exited prematurely (${proc.exitCode}): ${stderrChunks.join("")}`);
@@ -168,15 +171,23 @@ async function main() {
     },
   );
   backendProc.stderr?.on("data", (d) => stderrChunks.push(d.toString()));
+  // Drain stdout too: an unread pipe fills up and blocks uvicorn's access log, i.e. the server.
+  const stdoutChunks = [];
+  backendProc.stdout?.on("data", (d) => stdoutChunks.push(d.toString()));
 
   let gateway = null;
   let browser = null;
+  let page = null;
   const pageErrors = [];
   const consoleErrors = [];
   const flows = {};
+  const startedAt = new Date().toISOString();
+  let bootMs = null;
 
   try {
+    const bootT0 = Date.now();
     await waitForBackend(apiPort, backendProc, stderrChunks);
+    bootMs = Date.now() - bootT0;
     gateway = await startStaticAndProxyGateway(DIST_DIR, apiPort);
     const baseUrl = `http://127.0.0.1:${gateway.port}`;
 
@@ -185,7 +196,7 @@ async function main() {
       args: ["--use-gl=angle", "--use-angle=swiftshader"],
     });
     const context = await browser.newContext({ viewport: { width: 1366, height: 900 } });
-    const page = await context.newPage();
+    page = await context.newPage();
 
     page.on("pageerror", (err) => pageErrors.push(err.message));
     page.on("console", (msg) => {
@@ -443,6 +454,8 @@ async function main() {
       flows_passed: Object.keys(flows).length,
       flows_total: 8,
       model2_advisor_mode: E2E_ADVISOR_MODE,
+      backend_boot_ms: bootMs,
+      started_at: startedAt,
       model2_policy_telemetry: analyzeTextLiveBody?.telemetry?.model2_policy ?? null,
       model2_policy_fallback: analyzeTextLiveBody?.telemetry?.policy_fallback ?? null,
       model2_policy_guidance: analyzeTextLiveBody?.telemetry?.policy_guidance ?? null,
@@ -452,6 +465,39 @@ async function main() {
     };
     writeFileSync(join(outDir, "REAL_USER_FLOW_E2E_REPORT.json"), JSON.stringify(e2eReport, null, 2) + "\n", "utf8");
     console.log("SESSION2_PLAYWRIGHT_E2E_PASS 8/8 flows:", JSON.stringify(e2eReport.flows));
+  } catch (err) {
+    // A failed attempt leaves a receipt too (never rerun-until-pass with the failure thrown away).
+    let screenshot = null;
+    try {
+      if (page) {
+        screenshot = join(outDir, "E2E_FAILURE_SCREENSHOT.png");
+        await page.screenshot({ path: screenshot, fullPage: true });
+      }
+    } catch {
+      screenshot = null;
+    }
+    const tail = (chunks) => chunks.join("").slice(-6000);
+    writeFileSync(
+      join(outDir, "E2E_FAILURE_RECEIPT.json"),
+      JSON.stringify({
+        schema_version: "real-user-flow-e2e-failure/1",
+        started_at: startedAt,
+        failed_at: new Date().toISOString(),
+        model2_advisor_mode: E2E_ADVISOR_MODE,
+        backend_boot_ms: bootMs,
+        backend_boot_timeout_ms: BACKEND_BOOT_TIMEOUT_MS,
+        backend_exit_code: backendProc.exitCode,
+        flows_passed_before_failure: Object.keys(flows),
+        error: String(err?.stack || err),
+        page_errors: pageErrors,
+        console_errors: consoleErrors,
+        backend_stderr_tail: tail(stderrChunks),
+        backend_stdout_tail: tail(stdoutChunks),
+        screenshot,
+      }, null, 2) + "\n",
+      "utf8",
+    );
+    throw err;
   } finally {
     await browser?.close().catch(() => {});
     gateway?.server?.close();

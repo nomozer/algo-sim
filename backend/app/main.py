@@ -1351,7 +1351,11 @@ def _ngoai_pham_vi(text: str) -> dict | None:
 #: + recorded extraction + Route D surface), a namespace the normalized `LLM_ONLY` key never produces; this tag makes the
 #: isolation two-way: an `LLM_ONLY` lookup wants `CACHE_VERSION[:fp]`, a Route D lookup wants this, so neither reads the
 #: other's row. Bumping `CACHE_VERSION` retires Route D rows too.
-ROUTE_D_CACHE_POLICY = f"{CACHE_VERSION}:route-d"
+#: A process that attaches dynamic construction plans (`AXO_DYNAMIC_CONSTRUCTION_MODE=experimental`, read at startup) caches
+#: envelopes carrying them: its suffix keeps those rows apart. Off (default) ⇒ suffix `""` ⇒ unchanged `"<CACHE_VERSION>:route-d"`.
+from app.simulation.construction.integration import dynamic_cache_policy_suffix as _dynamic_cache_policy_suffix  # noqa: E402
+
+ROUTE_D_CACHE_POLICY = f"{CACHE_VERSION}:route-d" + _dynamic_cache_policy_suffix()
 
 
 def _served_route_d(row: SimulationCache | None) -> dict | None:

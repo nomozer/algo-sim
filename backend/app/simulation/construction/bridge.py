@@ -2,7 +2,6 @@
 """Source-Gate-enforcing bridge from `typed-facts/2` or `TypedFactNext /2` -> `(InitialGeometryFrame, GoalSpec...)`."""
 from __future__ import annotations
 
-import os
 from dataclasses import dataclass
 from typing import Any
 
@@ -17,8 +16,6 @@ from .state import (
     build_initial_frame,
 )
 
-os.environ.setdefault("ALLOW_LIVE_AI", "0")
-os.environ.setdefault("GEMINI_API_KEY", "")
 
 
 @dataclass(frozen=True)

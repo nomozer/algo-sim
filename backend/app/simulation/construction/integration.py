@@ -27,8 +27,87 @@ from .verifier import verify_full_proof_and_scene
 DynamicMode = Literal["off", "shadow", "experimental"]
 VALID_DYNAMIC_MODES = frozenset({"off", "shadow", "experimental"})
 
-os.environ.setdefault("ALLOW_LIVE_AI", "0")
-os.environ.setdefault("GEMINI_API_KEY", "")
+
+
+def dynamic_cache_policy_suffix() -> str:
+    """Suffix of `main.ROUTE_D_CACHE_POLICY`: `""` unless this process serves dynamic plans (`experimental`), so the
+    default policy stays `"<CACHE_VERSION>:route-d"`. Otherwise a short hash of everything that shapes the attached
+    plans (planner, search engine, operator contract), so rows with and without plans — or from another planner —
+    never answer each other."""
+    if resolve_dynamic_construction_mode() != "experimental":
+        return ""
+    from .planner import DYNAMIC_PLANNER_V2_VERSION
+    from .policy import DEFAULT_SEARCH_ENGINE, SEARCH_ENGINES, operator_contract_hash
+
+    engine = (os.getenv("AXO_CONSTRUCTION_SEARCH_ENGINE") or DEFAULT_SEARCH_ENGINE).strip().lower()
+    engine = engine if engine in SEARCH_ENGINES else DEFAULT_SEARCH_ENGINE
+    ident = f"{INTEGRATION_ADAPTER_VERSION}|{DYNAMIC_PLANNER_V2_VERSION}|{engine}|{operator_contract_hash()}"
+    return ":dyn:" + sha256(ident.encode("utf-8")).hexdigest()[:12]
+
+
+def answers_agree(authority: dict[str, Any] | None, dynamic: dict[str, Any] | None) -> bool:
+    """Hybrid (Registry/engine) is the answer authority. The planner's answers are usable only if EVERY goal it
+    answered has the same canonical exact text there (whitespace-insensitive). Different exact values never format
+    to the same text, so a format difference can only refuse, never accept a wrong answer."""
+    if not authority or not dynamic:
+        return False
+    norm = lambda v: "".join(str(v).split())  # noqa: E731
+    return all(k in authority and norm(authority[k]) == norm(v) for k, v in dynamic.items())
+
+
+def verified_construction_for_served_result(
+    *,
+    raw_facts_payload: dict[str, Any],
+    problem_text: str,
+    authority_answers: dict[str, Any],
+    case_id: str = "analyze",
+    max_plans: int = 3,
+    mode: str | None = None,
+) -> dict[str, Any]:
+    """`/api/analyze` hook: dynamic construction steps for a result Hybrid ALREADY served.
+
+    Runs only in `AXO_DYNAMIC_CONSTRUCTION_MODE=experimental`, on the same Source-Gate-verified typed facts (no
+    second extraction, no provider call). Returns `{"status": "ATTACHED", "alternative_plans", "dynamic_construction"}`
+    only when the planner verified L0–L4, the multi-plan bundle is valid AND its answers equal Hybrid's; otherwise
+    `{"status": "SKIPPED", "reason_code"}` and the caller serves Hybrid unchanged. Never raises.
+    """
+    if resolve_dynamic_construction_mode(mode) != "experimental":
+        return {"status": "SKIPPED", "reason_code": "DYNAMIC_CONSTRUCTION_OFF"}
+    t0 = time.perf_counter()
+    try:
+        bridge_res = bridge_verified_facts_to_construction_input(case_id=case_id, problem_text=problem_text, raw_facts_payload=raw_facts_payload)
+        if not bridge_res.accepted or bridge_res.frame is None or not bridge_res.goal_specs:
+            return {"status": "SKIPPED", "reason_code": bridge_res.source_gate_code or "SOURCE_GATE_REFUSED"}
+        from .policy import plan_for_advisor_mode
+
+        res = plan_for_advisor_mode(DynamicConstructionPlanner(mode="v2"), "off", frame=bridge_res.frame, goal_specs=bridge_res.goal_specs, budget=SearchBudget(max_plans=max_plans))
+        if res.status != "GOAL_VERIFIED" or res.best_plan is None:
+            return {"status": "SKIPPED", "reason_code": res.failure_code or res.status}
+        if not all(answers_agree(authority_answers, dict(p.answers)) for p in res.plans):
+            return {"status": "SKIPPED", "reason_code": "SOLVER_ANSWER_DISAGREEMENT"}
+        best = res.best_plan
+        scene3d = compile_proof_graph_to_scene3d(bridge_res.frame, best.proof_graph, best.presentation_graph)
+        rep = verify_full_proof_and_scene(best.proof_graph, bridge_res.frame.chart_metric, scene3d=scene3d, strict_node_replay=True)
+        if not rep.passed:
+            return {"status": "SKIPPED", "reason_code": rep.failure_code or "VERIFICATION_FAILED"}
+        bundle = compile_multiplan_scene3d_bundle(bridge_res.frame, res.plans)
+        if not bundle["multiplan_validation"]["valid"]:
+            return {"status": "SKIPPED", "reason_code": "SCENE3D_CONTINUITY_FAILED"}
+    except Exception as exc:  # noqa: BLE001 — an optional enrichment must never break a served Hybrid response
+        return {"status": "SKIPPED", "reason_code": "DYNAMIC_CONSTRUCTION_FAULT", "detail": f"{type(exc).__name__}"}
+    return {
+        "status": "ATTACHED",
+        "alternative_plans": bundle["plans"],
+        "dynamic_construction": {
+            "answer": best.answer,
+            "answers": dict(best.answers),
+            "plans_count": bundle["plans_count"],
+            "proof_graph_id": best.proof_graph.graph_id,
+            "planner_version": res.planner_version,
+            "search_engine": res.telemetry.get("search_engine", "legacy"),
+            "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 3),
+        },
+    }
 
 
 def resolve_dynamic_construction_mode(explicit_mode: str | None = None) -> DynamicMode:
@@ -164,7 +243,9 @@ def run_with_dynamic_construction_mode(
             "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 3),
         }
 
-    if dyn_status == "GOAL_VERIFIED" and dyn_l0_l4 and dyn_scene is not None and dyn_bundle is not None:
+    # Two verified solvers that disagree mean one is wrong: never serve the planner's answer over the authority's.
+    disagree = shadow_receipt["answers_match"] is False
+    if dyn_status == "GOAL_VERIFIED" and dyn_l0_l4 and dyn_scene is not None and dyn_bundle is not None and not disagree:
         if dyn_bundle["multiplan_validation"]["valid"]:
             return {
                 "adapter_version": INTEGRATION_ADAPTER_VERSION,
@@ -190,7 +271,7 @@ def run_with_dynamic_construction_mode(
             "answer": legacy_ans,
             "scene3d": (resp_legacy.get("envelope") or {}).get("scene3d"),
             "fallback_used": True,
-            "fallback_reason": dyn_code or dyn_status,
+            "fallback_reason": "SOLVER_ANSWER_DISAGREEMENT" if disagree else (dyn_code or dyn_status),
             "shadow_receipt": shadow_receipt,
             "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 3),
         }
@@ -363,7 +444,8 @@ def analyze_text_with_dynamic_construction(
         kq_a4.route_d = deepcopy(adapter4_route._phong_bi(kq_a4))
     resp_a4 = adapter4_route.build_adapter4_response(kq_a4, clean_text)
 
-    if isinstance(resp_a4.get("envelope"), dict) and resp_a4["envelope"].get("status") == "ok":
+    # Pair with the Adapter /4 envelope only when it shows the SAME answers; otherwise serve the planner's own scene.
+    if isinstance(resp_a4.get("envelope"), dict) and resp_a4["envelope"].get("status") == "ok" and answers_agree(kq_a4.answers, dict(best.answers)):
         envelope_out = deepcopy(resp_a4["envelope"])
         envelope_out["alternative_plans"] = bundle["plans"]
         envelope_out["dynamic_construction"] = {

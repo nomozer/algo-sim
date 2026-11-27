@@ -78,7 +78,10 @@ NEW_FAMILIES = {
 FAMILIES.update(NEW_FAMILIES)
 SPLITS["dev2"] = ("F11_right_tri_prism", "F12_cube", "F15_rect_pyramid_perp_second_vertex")
 SPLITS["test2"] = ("F10_rhombus_pyramid_perp_edge", "F13_regular_hex_pyramid", "F14_regular_hex_prism")
-MULTI_GOAL_RATE = {"test": 0.15, "dev2": 0.25, "test2": 0.25}
+# Prospective ACCEPTANCE split (run `optimized-engine-production-hardening`): fresh instances of all 15 families for the
+# deterministic engine. Not a Model 2 split — never used for training, selection or tuning.
+SPLITS["accept3"] = tuple(FAMILIES)
+MULTI_GOAL_RATE = {"test": 0.15, "dev2": 0.25, "test2": 0.25, "accept3": 0.25}
 BASE_POOL = list("ABCDFJLPQRUXYZ")
 APEX_POOL = ["S", "V", "W"]
 

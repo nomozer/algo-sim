@@ -304,21 +304,36 @@ def policy_guide_from_env() -> tuple["PolicyGuide | None", str | None]:
         return None, "INVALID_POLICY_BETA"
 
 
-OPTIMIZED_SEARCH_FLAGS = {"resource_guard": "structural", "reuse_operator_results": True, "skip_duplicate_plan_verification": True}
+# Search engines of the construction routes (`AXO_CONSTRUCTION_SEARCH_ENGINE`). Owner decision 2026-11-27
+# (run `optimized-engine-production-hardening`): the product default is `optimized` = structural guard R1 + per-search
+# operator reuse O2, whose search trajectory equals legacy. O1 (duplicate-plan replay skip) is NOT trajectory-equivalent
+# (a duplicate whose own replay fails is dropped instead of expanded) and stays opt-in.
+SEARCH_ENGINES: dict[str, dict[str, Any]] = {
+    "optimized": {"resource_guard": "structural", "reuse_operator_results": True},
+    "optimized-o1": {"resource_guard": "structural", "reuse_operator_results": True, "skip_duplicate_plan_verification": True},
+    "legacy-r1": {"resource_guard": "structural"},  # rollback without operator reuse, still concurrency-safe
+    "legacy": {},  # R0 tracemalloc: process-global, BLIND under concurrent searches — single-request debugging only
+}
+DEFAULT_SEARCH_ENGINE = "optimized"
+OPTIMIZED_SEARCH_FLAGS = SEARCH_ENGINES["optimized-o1"]  # every engine candidate (equivalence tests / benchmarks)
 
 
 def _apply_search_engine_env(plan_kwargs: dict[str, Any]) -> str:
-    """`AXO_CONSTRUCTION_SEARCH_ENGINE=optimized` (opt-in; default `legacy`) turns on the output-identical engine
-    candidates + structural resource guard for this request's budget."""
-    engine = (os.getenv("AXO_CONSTRUCTION_SEARCH_ENGINE") or "legacy").strip().lower()
-    if engine != "optimized":
-        return "legacy"
+    """Apply `AXO_CONSTRUCTION_SEARCH_ENGINE` (default `optimized`; an unknown value also gets the default) to this
+    request's budget. Only the engine flags change; depth/expansion/wall-clock bounds are the caller's."""
+    engine = (os.getenv("AXO_CONSTRUCTION_SEARCH_ENGINE") or DEFAULT_SEARCH_ENGINE).strip().lower()
+    if engine not in SEARCH_ENGINES:
+        engine = DEFAULT_SEARCH_ENGINE
     from dataclasses import replace
 
     from .planner import SearchBudget
 
-    plan_kwargs["budget"] = replace(plan_kwargs.get("budget") or SearchBudget(), **OPTIMIZED_SEARCH_FLAGS)
-    return "optimized"
+    plan_kwargs["budget"] = replace(plan_kwargs.get("budget") or SearchBudget(), **{**_ENGINE_RESET, **SEARCH_ENGINES[engine]})
+    return engine
+
+
+# Every engine flag back to the SearchBudget default first, so an engine never inherits another's flags from the budget.
+_ENGINE_RESET = {"resource_guard": "tracemalloc", "reuse_operator_results": False, "skip_duplicate_plan_verification": False}
 
 
 def plan_for_advisor_mode(planner: Any, advisor_mode: str, **plan_kwargs: Any) -> Any:
@@ -329,8 +344,7 @@ def plan_for_advisor_mode(planner: Any, advisor_mode: str, **plan_kwargs: Any) -
     engine = _apply_search_engine_env(plan_kwargs)
     if advisor_mode != "trained_policy":
         res = planner.plan(**plan_kwargs)
-        if engine != "legacy":
-            res.telemetry["search_engine"] = engine
+        res.telemetry["search_engine"] = engine
         return res
     guide, reason = policy_guide_from_env()
     if guide is not None:

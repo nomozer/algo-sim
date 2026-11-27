@@ -68,7 +68,7 @@ def test_operator_cache_is_per_search_and_replays_kernel_errors(monkeypatch):
     assert cache["__hits__"] == 2
 
 
-@pytest.mark.parametrize("over, frag", [({"max_frontier_states": 1}, "frontier"), ({"max_state_objects": 5}, "state objects"), ({"max_coordinate_bits": 1}, "exact coordinate")])
+@pytest.mark.parametrize("over, frag", [({"max_frontier_states": 1}, "frontier"), ({"max_state_objects": 5}, "state objects"), ({"max_coordinate_bits": 1}, "initial exact input")])
 def test_structural_bounds_fail_closed_and_next_request_recovers(over, frag):
     fr = _frame()
     dp = DynamicConstructionPlanner(mode="v2")
@@ -76,6 +76,134 @@ def test_structural_bounds_fail_closed_and_next_request_recovers(over, frag):
     assert r.status == "SEARCH_RESOURCE_LIMIT" and frag in r.failure_detail and not r.plans
     ok = dp.plan(frame=fr, goal_specs=(GOALS[1],), budget=SearchBudget(max_wall_clock_ms=1e9, **OPT))
     assert ok.status == "GOAL_VERIFIED"
+
+
+@pytest.mark.parametrize("over, frag", [({"max_state_objects": 3}, "initial state objects"), ({"max_coordinate_bits": 1}, "initial exact input")])
+def test_structural_guard_checks_the_initial_state_before_any_operator(over, frag):
+    """Client-supplied facts build the initial state; R1 must bound it before the first operator runs."""
+    r = DynamicConstructionPlanner(mode="v2").plan(frame=_frame(), goal_specs=(GOALS[0],), budget=SearchBudget(max_wall_clock_ms=1e9, **{**OPT, **over}))
+    assert r.status == "SEARCH_RESOURCE_LIMIT" and frag in r.failure_detail and not r.plans
+    assert r.telemetry["candidate_operators_evaluated"] == 0 and r.telemetry["expanded_states"] == 0
+
+
+def test_structural_guard_refuses_an_oversized_exact_input():
+    from test_construction_policy import PREMS, SOLID, TEXT
+
+    from app.simulation.construction.state import build_initial_frame
+
+    big = "1" + "0" * 1300  # a ~4320-bit length; the Gram metric stores its square (~8637 bits) > 4096
+    prems = [dict(p, value=f"{big}a", quotes=[f"SA = {big}a"]) if p["id"] == "p4" else p for p in PREMS]
+    fr = build_initial_frame(case_id="big", problem_text=TEXT.replace("SA = 4a", f"SA = {big}a"), solid_spec=SOLID, chart_premises=prems, pending_constructions=[], length_unit="a")
+    assert fr.error_code is None, fr.error_detail
+    r = DynamicConstructionPlanner(mode="v2").plan(frame=fr, goal_specs=(GOALS[0],), budget=SearchBudget(max_wall_clock_ms=1e9, **OPT))
+    assert r.status == "SEARCH_RESOURCE_LIMIT" and "initial exact input" in r.failure_detail
+    assert r.telemetry["candidate_operators_evaluated"] == 0
+
+
+def _frame_sa(value: str):
+    from test_construction_policy import PREMS, SOLID, TEXT
+
+    from app.simulation.construction.state import build_initial_frame
+
+    prems = [dict(p, value=value, quotes=[f"SA = {value}"]) if p["id"] == "p4" else p for p in PREMS]
+    return build_initial_frame(case_id=f"sa_{value}", problem_text=TEXT.replace("SA = 4a", f"SA = {value}"), solid_spec=SOLID, chart_premises=prems, pending_constructions=[], length_unit="a")
+
+
+def _walk(v, depth=0):
+    yield v
+    if depth > 8:
+        return
+    if isinstance(v, dict):
+        for x in v.values():
+            yield from _walk(x, depth + 1)
+    elif isinstance(v, (list, tuple, frozenset, set)):
+        for x in v:
+            yield from _walk(x, depth + 1)
+    elif getattr(v, "__dataclass_fields__", None):
+        for f in v.__dataclass_fields__:
+            yield from _walk(getattr(v, f, None), depth + 1)
+
+
+@pytest.mark.parametrize("goal", GOALS, ids=[g.goal_kind for g in GOALS])
+def test_operator_cache_entries_are_never_mutated_and_keys_hold_no_floats(monkeypatch, goal):
+    """O2 audit: a hit returns the object stored at the miss; it must still equal a fresh execution after the search,
+    and keys must be exact (Fraction(1,2) == 0.5 hashes equal, so one float would conflate two inputs)."""
+    import copy
+
+    real, snaps, caches = PL.execute_operator, [], []
+    real_apply = PL._apply_candidate_step
+
+    def spy(op, inputs, params, metric):
+        res = real(op, inputs, params, metric)
+        snaps.append((op, dict(inputs), params, metric, res, copy.deepcopy(res)))
+        return res
+
+    def apply_spy(*a, **k):
+        if k.get("op_cache") is not None and not any(c is k["op_cache"] for c in caches):
+            caches.append(k["op_cache"])
+        return real_apply(*a, **k)
+
+    monkeypatch.setattr(PL, "execute_operator", spy)
+    monkeypatch.setattr(PL, "_apply_candidate_step", apply_spy)
+    r = DynamicConstructionPlanner(mode="v2").plan(frame=_frame(), goal_specs=(goal,), budget=SearchBudget(max_plans=6, max_wall_clock_ms=1e9, **OPT))
+    assert r.status == "GOAL_VERIFIED" and len(caches) == 1 and snaps
+    for op, inputs, params, metric, live, frozen in snaps:
+        assert live == frozen == real(op, inputs, params, metric), op
+    for key in (k for k in caches[0] if isinstance(k, tuple)):
+        assert not any(isinstance(x, float) for x in _walk(key)), key
+
+
+def test_operator_cache_is_isolated_across_concurrent_searches_with_different_metrics():
+    """The key omits the Gram metric (fixed per search). Two metrics on the same affine chart share exact inputs, so a
+    cross-search cache would serve wrong lengths: per-search caches must give each search its own legacy answer."""
+    frames = [_frame_sa(v) for v in ("4a", "3a", "a", "5a")]
+    legacy = [_fp(DynamicConstructionPlanner(mode="v2").plan(frame=f, goal_specs=(GOALS[0],), budget=SearchBudget(max_wall_clock_ms=1e9))) for f in frames]
+    assert len({str(x[3]) for x in legacy}) == len(frames)  # different metrics really give different answers
+    got = {}
+
+    def work(i):
+        got[i] = _fp(DynamicConstructionPlanner(mode="v2").plan(frame=frames[i], goal_specs=(GOALS[0],), budget=SearchBudget(max_wall_clock_ms=1e9, **OPT)))
+
+    for _ in range(3):
+        th = [threading.Thread(target=work, args=(i,)) for i in range(len(frames))]
+        [t.start() for t in th]
+        [t.join() for t in th]
+        assert [got[i] for i in range(len(frames))] == legacy
+
+
+def _fail_duplicate_replays(monkeypatch):
+    """Inject the condition the census found naturally (dev2_F12_cube_026): a goal state whose plan footprint equals an
+    already verified plan, but whose OWN replay fails (its lineage differs; e.g. DUPLICATE_GEOMETRIC_CONSTRUCTION)."""
+    from dataclasses import replace
+
+    real, seen = PL.verify_full_proof_and_scene, set()
+
+    def fake(pg, *a, **k):
+        rep, fp = real(pg, *a, **k), PL._plan_footprint(pg)
+        if rep.passed and fp in seen:
+            return replace(rep, passed=False, failure_code="DUPLICATE_GEOMETRIC_CONSTRUCTION", failure_detail="injected")
+        seen.add(fp) if rep.passed else None
+        return rep
+
+    monkeypatch.setattr(PL, "verify_full_proof_and_scene", fake)
+    return seen
+
+
+def test_duplicate_plan_skip_diverges_from_legacy_when_a_duplicate_replay_fails(monkeypatch):
+    """O1 counterexample: legacy EXPANDS a duplicate-footprint goal state whose replay fails; O1 drops it unreplayed.
+    The trajectories differ, so O1 is not equivalent to legacy by construction — only by (measured) luck."""
+    fr, b = _frame(), dict(max_plans=6, max_wall_clock_ms=1e9)
+    legacy_like = {"resource_guard": "structural", "reuse_operator_results": True}
+    diverged = False
+    for g in GOALS:
+        seen = _fail_duplicate_replays(monkeypatch)
+        a = DynamicConstructionPlanner(mode="v2").plan(frame=fr, goal_specs=(g,), budget=SearchBudget(**b, **legacy_like))
+        seen.clear()
+        o1 = DynamicConstructionPlanner(mode="v2").plan(frame=fr, goal_specs=(g,), budget=SearchBudget(**b, **legacy_like, skip_duplicate_plan_verification=True))
+        seen.clear()
+        diverged |= _fp(a) != _fp(o1)
+        assert all(p.verification_report.passed for p in (*a.plans, *o1.plans))  # both still serve only verified plans
+    assert diverged
 
 
 def test_max_fraction_bits():
@@ -153,13 +281,21 @@ def test_product_env_engine_and_controller(monkeypatch, tmp_path):
 
     fr = _frame()
     dp = DynamicConstructionPlanner(mode="v2")
-    monkeypatch.delenv("AXO_CONSTRUCTION_SEARCH_ENGINE", raising=False)
+    monkeypatch.setenv("AXO_CONSTRUCTION_SEARCH_ENGINE", "legacy")
     r = P.plan_for_advisor_mode(dp, "off", frame=fr, goal_specs=(GOALS[0],), budget=SearchBudget(max_wall_clock_ms=1e9))
-    assert "search_engine" not in r.telemetry and r.telemetry["peak_memory_kib"] is not None
-    monkeypatch.setenv("AXO_CONSTRUCTION_SEARCH_ENGINE", "optimized")
+    assert r.telemetry["search_engine"] == "legacy" and r.telemetry["peak_memory_kib"] is not None
+    monkeypatch.delenv("AXO_CONSTRUCTION_SEARCH_ENGINE", raising=False)  # product default (owner 2026-11-27): R1 + O2
     r2 = P.plan_for_advisor_mode(dp, "off", frame=fr, goal_specs=(GOALS[0],), budget=SearchBudget(max_wall_clock_ms=1e9))
     assert r2.telemetry["search_engine"] == "optimized" and r2.telemetry["resource_guard"] == "structural"
-    assert dict(r2.best_plan.answers) == dict(r.best_plan.answers)
+    assert "operator_cache" in r2.telemetry and "duplicate_plan_verifications_skipped" not in r2.telemetry  # O1 off
+    assert _fp(r2) == _fp(r)
+    # rollback engines: same output; an unknown value falls back to the default, never to the blind R0 guard
+    for name, guard in (("legacy-r1", "structural"), ("optimized-o1", "structural"), ("bogus", "structural")):
+        monkeypatch.setenv("AXO_CONSTRUCTION_SEARCH_ENGINE", name)
+        rx = P.plan_for_advisor_mode(dp, "off", frame=fr, goal_specs=(GOALS[0],), budget=SearchBudget(max_wall_clock_ms=1e9, skip_duplicate_plan_verification=True))
+        assert rx.telemetry["resource_guard"] == guard and _fp(rx) == _fp(r), name
+        assert ("duplicate_plan_verifications_skipped" in rx.telemetry) == (name == "optimized-o1")  # engine flags never leak from the budget
+    monkeypatch.delenv("AXO_CONSTRUCTION_SEARCH_ENGINE", raising=False)
     p = _write(tmp_path, _artifact([0.2] * P.FEATURE_DIM))
     monkeypatch.setenv("AXO_MODEL2_POLICY_PATH", str(p))
     monkeypatch.setenv("AXO_MODEL2_POLICY_SHA256", hashlib.sha256(p.read_bytes()).hexdigest())
