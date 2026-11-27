@@ -138,7 +138,13 @@ def test_cache_policy_isolates_rows_with_dynamic_plans(monkeypatch):
     monkeypatch.delenv("AXO_CONSTRUCTION_SEARCH_ENGINE")
     monkeypatch.setattr(AE, "COMPARATOR_VERSION", "exact-answer-equivalence/999")
     s_cmp = I.dynamic_cache_policy_suffix()
-    assert s_opt.startswith(":dyn:") and len({s_opt, s_r1, s_cmp}) == 3  # engine / comparator change ⇒ new namespace
+    monkeypatch.undo()
+    monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "experimental")
+    import app.simulation.construction as C
+
+    monkeypatch.setattr(C, "SCENE3D_BRIDGE_VERSION", "construction-scene3d-bridge/999")
+    s_scene = I.dynamic_cache_policy_suffix()  # a Scene3D output change must not reuse rows (stale broken scenes)
+    assert s_opt.startswith(":dyn:") and len({s_opt, s_r1, s_cmp, s_scene}) == 4  # engine / comparator / scene ⇒ new namespace
     from tests.cache_policy import assert_route_d_row_misses
 
     monkeypatch.setattr(M, "ROUTE_D_CACHE_POLICY", f"{M.CACHE_VERSION}:route-d{s_opt}")

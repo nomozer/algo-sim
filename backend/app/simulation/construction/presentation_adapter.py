@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Scene3D compatibility adapter (`construction-scene3d-bridge/1`) and presentation step auditor."""
+"""Scene3D compatibility adapter (`construction-scene3d-bridge/2`) and presentation step auditor."""
 from __future__ import annotations
 
 import re

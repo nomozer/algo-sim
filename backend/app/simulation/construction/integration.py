@@ -37,13 +37,17 @@ def dynamic_cache_policy_suffix() -> str:
     plans were skipped for a transient reason is never cached (see `TRANSIENT_SKIP_CODES`)."""
     if resolve_dynamic_construction_mode() != "experimental":
         return ""
+    from . import PRESENTATION_STEP_GRAPH_SCHEMA, SCENE3D_BRIDGE_VERSION, VERIFIED_INPUT_BRIDGE_VERSION
     from .answer_equivalence import COMPARATOR_VERSION
     from .planner import DYNAMIC_PLANNER_V2_VERSION
     from .policy import DEFAULT_SEARCH_ENGINE, SEARCH_ENGINES, operator_contract_hash
 
     engine = (os.getenv("AXO_CONSTRUCTION_SEARCH_ENGINE") or DEFAULT_SEARCH_ENGINE).strip().lower()
     engine = engine if engine in SEARCH_ENGINES else DEFAULT_SEARCH_ENGINE
-    ident = f"{INTEGRATION_ADAPTER_VERSION}|{DYNAMIC_PLANNER_V2_VERSION}|{engine}|{operator_contract_hash()}|{COMPARATOR_VERSION}"
+    # Every version that shapes the CACHED envelope: a Scene3D change without a new suffix served stale broken scenes
+    # (run final-runtime-closure, Tier C browser, rows written before the dihedral-ray fix).
+    ident = "|".join((INTEGRATION_ADAPTER_VERSION, VERIFIED_INPUT_BRIDGE_VERSION, DYNAMIC_PLANNER_V2_VERSION, engine, operator_contract_hash(),
+                      COMPARATOR_VERSION, SCENE3D_BRIDGE_VERSION, PRESENTATION_STEP_GRAPH_SCHEMA))
     return ":dyn:" + sha256(ident.encode("utf-8")).hexdigest()[:12]
 
 
