@@ -682,6 +682,12 @@ class TestIntegratedCandidateLineageAndIsolation:
         / "integrated-security-release"
         / "prior-EVALUATION_CANDIDATE-4978ac01f.json"
     )
+    # The integrated lineage (Session 1 + Session 2 + worker pool, CACHE 159) frozen just before `main` was merged in
+    # (run final-main-sync-release-candidate). The `main` security release must not change its core evaluation paths.
+    INTEGRATED_PRE_MAIN_ARCHIVE = (
+        ROOT / "docs" / "evaluation" / "geometry" / "runs" / "final-main-sync-release-candidate" / "archive"
+        / "wt3-EVALUATION_CANDIDATE-6cf9a0802.json"
+    )
     RUN_LOGS = (
         ROOT
         / "docs"
@@ -724,10 +730,14 @@ class TestIntegratedCandidateLineageAndIsolation:
         assert manifest["commit"] != prior["commit"]
         assert manifest["measured_system"]["tree_hash"] != prior["measured_system"]["tree_hash"]
         assert manifest["cay_lam_viec_sach"] is True
-        assert manifest["cache_version"] == CACHE_VERSION == "158"
+        # 158 = main's security-release candidate (473cb68de); 159 = the integrated candidate after main was merged into
+        # the integration branch (Session 1/2 changed core paths on purpose, owner-approved Candidate 159).
+        assert manifest["cache_version"] == CACHE_VERSION == "159"
 
-        diff = fz.diff_measured_system_vs_commit(prior["commit"])
-        assert diff["core_evaluation_changed"] == []
+        pre_main = json.loads(self.INTEGRATED_PRE_MAIN_ARCHIVE.read_text(encoding="utf-8"))
+        assert pre_main["cache_version"] == "159" and pre_main["commit_ngan"] == "e7fe3f0e1"
+        diff = fz.diff_measured_system_vs_commit(pre_main["commit"])
+        assert diff["core_evaluation_changed"] == []  # merging main touched only non-core files (auth, CORS, db)
 
         res = fz.verify_historical_candidate(CANDIDATE, check_git_provenance=True)
         assert res["verdict"] == "PASS", res
@@ -782,7 +792,7 @@ class TestIntegratedCandidateLineageAndIsolation:
         spec.loader.exec_module(lock_mod)
 
         real_lock = json.loads(lock_mod.KHOA.read_text(encoding="utf-8"))
-        assert real_lock["cache_version"] == CACHE_VERSION == "158"
+        assert real_lock["cache_version"] == CACHE_VERSION == "159"  # 158 before the integrated merge
         tampered = tmp_path / "tampered.lock.json"
         tampered.write_text(
             json.dumps({**real_lock, "semantic_environment_hash": "f" * 64}),
