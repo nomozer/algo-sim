@@ -109,6 +109,13 @@ The candidate is **not "production ready"**. It is a release candidate whose cod
 feature off. Enabling construction or Model 2, replacing Gemini, a VPS run and live or independent evaluation are all
 separate decisions.
 
+## 3b. Remote state at the end of the run
+
+`origin/main` moved from `3cdc68cc3` to `9809ece5c` during the run: `main`'s five local commits were pushed by someone
+else (not by this run). Local `main` stayed at `9809ece5c`, so the candidate still contains exactly the current `main`. The
+release range is now `origin/main (9809ece5c)..HEAD`. The publication scan of that range: 240 hits, all covered by the 12 PENDING
+entries, `verdict=BLOCKED`. `freeze --verify` PASS at `d656f1cf3`; the measured system is unchanged since the Full T3 subject.
+
 ## 4. Owner actions, in order
 
 1. Run the approval command in `SCOPED_PUBLICATION_EXCEPTION_PROPOSAL.md`, commit the exceptions file, and re-run
