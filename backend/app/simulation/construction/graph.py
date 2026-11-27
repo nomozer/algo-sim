@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import heapq
 import json
+import re
 from collections import deque
 from dataclasses import dataclass, field
 from typing import Any, Literal
@@ -412,51 +413,92 @@ def validate_construction_graph(
     )
 
 
-def _friendly_obj_name(oid: str) -> str:
-    if oid.startswith("day_"):
-        return f"đáy ({oid[4:]})"
-    if oid.startswith("mat_"):
-        return f"mặt phẳng ({oid[4:]})"
-    if oid.startswith("pl_par_skew_"):
-        return f"mặt phẳng phụ song song #{oid.rsplit('_', 1)[-1]}"
-    if oid.startswith("pl_"):
-        return f"mặt phẳng ({oid[3:]})"
-    if oid.startswith("mp_"):
-        return f"mặt phẳng {oid[3:]}"
-    if oid.startswith("ln_"):
-        parts = oid[3:].split("_")
-        return f"đường thẳng {''.join(parts)}"
-    if oid.startswith("seg_"):
-        parts = oid[4:].split("_")
-        return f"đoạn {''.join(parts)}"
-    if oid.startswith("dt_"):
-        return f"đường thẳng ({oid[3:]})"
-    if oid.startswith("H_"):
-        return f"chân đường vuông góc {oid}"
-    if oid.startswith("M_"):
-        return f"hình chiếu {oid}"
-    if oid.startswith("K_alt_"):
-        return f"điểm dựng {oid}"
+MACHINE_ID_RE = re.compile(r"\b[A-Za-z][A-Za-z0-9]*_[A-Za-z0-9_]+\b")
+_TEXTBOOK_POINT = re.compile(r"^[A-Z][0-9]*['′]*$")
+_POINT_TOKEN = re.compile(r"[A-Z][0-9]*['′]*")
+_FREE_POINT_LETTERS = "HKIMNEFGOJLPQRTUVXYZW"
+
+
+def learner_display_names(proof_graph: "ConstructionProofGraph") -> dict[str, str]:
+    """THE authority for learner-facing names of objects with machine ids, derived from GEOMETRY (exact incidence on
+    the graph's own points), never from id strings. Used by the presentation text and by the Scene3D adapter.
+
+    point: keep `A`/`A′`; else the id's leading capital if free (`H_A` → `H`), else the next free letter.
+    line/segment: two named points on it, in the order the id mentions them (`ln_S_A` → `SA`); fallback d, d′, …
+    plane: three (or all four) named points on it (`mat_SBC` → `(SBC)`); fallback (P), (Q), …
+    """
+    from fractions import Fraction
+
+    from app.simulation.geometry import exact as E
+
+    objs = proof_graph.objects
+    pts = {oid: o.exact_value for oid, o in sorted(objs.items()) if o.object_kind == "point3" and isinstance(o.exact_value, E.Vec3)}
+    named: dict[str, str] = {}
+    taken = {oid for oid in pts if _TEXTBOOK_POINT.match(oid)}
+    for oid in pts:
+        if _TEXTBOOK_POINT.match(oid):
+            continue
+        lead = oid.split("_")[0]
+        name = lead if _TEXTBOOK_POINT.match(lead) and lead not in taken else next((c for c in _FREE_POINT_LETTERS if c not in taken), "X")
+        taken.add(name)
+        named[oid] = name
+    disp = lambda pid: named.get(pid, pid)  # noqa: E731
+    zero = E.Vec3(Fraction(0), Fraction(0), Fraction(0))
+
+    def ordered(oid: str, on: list[str], k: int) -> list[str]:
+        hint = [t for t in _POINT_TOKEN.findall(oid.split("_", 1)[-1]) if t in on]
+        return list(dict.fromkeys([*hint, *on]))[:k]
+
+    lines, planes = iter(["d", "d′", "d″", "Δ", "Δ′"]), iter(["(P)", "(Q)", "(R)", "(α)", "(β)"])
+    for oid, o in sorted(objs.items()):
+        val = o.exact_value
+        if not MACHINE_ID_RE.search(oid) or oid in named:
+            continue
+        if isinstance(val, E.Line3):
+            two = ordered(oid, [p for p, v in pts.items() if (v - val.point).cross(val.direction) == zero], 2)
+            named[oid] = "".join(disp(p) for p in two) if len(two) == 2 else next(lines, "d")
+        elif isinstance(val, E.Segment3):
+            two = ordered(oid, [p for p, v in pts.items() if v in (val.point_a, val.point_b)], 2)
+            named[oid] = "".join(disp(p) for p in two) if len(two) == 2 else next(lines, "d")
+        elif isinstance(val, E.Plane3):
+            on = [p for p, v in pts.items() if val.signed_eval(v) == 0]
+            some = ordered(oid, on, 4 if len(on) == 4 else 3)
+            named[oid] = f"({''.join(disp(p) for p in some)})" if len(some) >= 3 else next(planes, "(P)")
+        elif o.object_kind == "quantity":
+            named[oid] = "Kết quả"
+    return named
+
+
+def _friendly_obj_name(oid: str, names: dict[str, str] | None = None) -> str:
+    """Kind word from the id family (the id's prefix says WHAT it is), name from geometry (`learner_display_names`)."""
+    n = (names or {}).get(oid)
     if oid == "delta_inter":
         return "giao tuyến Δ"
-    return oid
+    if n is None:
+        return oid if not MACHINE_ID_RE.search(oid) else "đối tượng phụ"
+    for pfx, word in (("day_", "đáy"), ("mat_", "mặt phẳng"), ("pl_par_skew_", "mặt phẳng phụ song song"), ("pl_", "mặt phẳng"),
+                      ("mp_", "mặt phẳng"), ("ln_", "đường thẳng"), ("dt_", "đường thẳng"), ("seg_", "đoạn"),
+                      ("H_", "chân đường vuông góc"), ("M_", "hình chiếu"), ("K_alt_", "điểm dựng")):
+        if oid.startswith(pfx):
+            return f"{word} {n}"
+    return n
 
 
-def _friendly_learner_text(node: ConstructionNode, out_objs: tuple[str, ...]) -> str:
+def _friendly_learner_text(node: ConstructionNode, out_objs: tuple[str, ...], names: dict[str, str] | None = None) -> str:
     raw_hint = node.scene3d_render_hints.get("learner_text")
     if isinstance(raw_hint, str) and raw_hint.strip():
         txt = raw_hint.strip()
-        for raw_id in sorted(set([*node.object_refs, *out_objs]), key=len, reverse=True):
-            if any(raw_id.startswith(pfx) for pfx in ("day_", "mat_", "pl_", "ln_", "seg_", "dt_", "mp_", "pl_par_skew_")):
-                txt = txt.replace(raw_id, _friendly_obj_name(raw_id))
-        if not any(tok in txt for tok in ("op.", "n_step_", "VERIFIED", "schema_version")):
+        for raw_id in sorted(set([*node.object_refs, *out_objs, *(names or {})]), key=len, reverse=True):
+            if MACHINE_ID_RE.fullmatch(raw_id):
+                txt = re.sub(rf"\b{re.escape(raw_id)}\b", _friendly_obj_name(raw_id, names), txt)
+        if not any(tok in txt for tok in ("op.", "n_step_", "VERIFIED", "schema_version")) and not MACHINE_ID_RE.search(txt):
             return txt
-    names = ", ".join(_friendly_obj_name(oid) for oid in out_objs)
+    listed = ", ".join(_friendly_obj_name(oid, names) for oid in out_objs)
     if node.node_type == "GOAL":
-        return f"Đo và xác nhận giá trị mục tiêu ({names})."
+        return f"Đo và xác nhận giá trị mục tiêu ({listed})."
     if node.node_type == "DERIVED_RELATION":
-        return f"Chứng minh quan hệ hình học trên {names}."
-    return f"Dựng {names} và kiểm chứng điều kiện tồn tại."
+        return f"Chứng minh quan hệ hình học trên {listed}."
+    return f"Dựng {listed} và kiểm chứng điều kiện tồn tại."
 
 
 def project_to_presentation_graph(proof_graph: ConstructionProofGraph) -> PresentationStepGraph:
@@ -472,6 +514,7 @@ def project_to_presentation_graph(proof_graph: ConstructionProofGraph) -> Presen
             f"Cannot project unverified ConstructionProofGraph: {report.issues[0]['detail']}",
         )
 
+    display_names = learner_display_names(proof_graph)
     by_id = proof_graph.node_map()
     ordered_nodes = [by_id[nid] for nid in report.topological_node_order]
     verif_evidence_by_target: dict[str, list[dict[str, Any]]] = {}
@@ -545,7 +588,7 @@ def project_to_presentation_graph(proof_graph: ConstructionProofGraph) -> Presen
         else:
             action_type = "CONSTRUCT_DERIVED"
 
-        learner_text = _friendly_learner_text(node, out_objs)
+        learner_text = _friendly_learner_text(node, out_objs, display_names)
         steps.append(
             PresentationStep(
                 step_id=step_id,

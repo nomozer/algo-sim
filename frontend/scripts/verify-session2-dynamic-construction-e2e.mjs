@@ -320,11 +320,32 @@ async function main() {
     await p1Btn.focus();
     await page.keyboard.press("ArrowLeft");
     assert((await page.locator('[data-testid="plan-option-0"]').getAttribute("aria-pressed")) === "true", "ArrowLeft keyboard switch failed");
+    // The reset renders a frame after aria-pressed flips: wait (bounded) instead of reading once. Run
+    // optimized-engine-production-hardening, v3_cstar attempt 4: an immediate read saw "Bước 2/2" while the failure
+    // screenshot taken right after showed "Bước 1/2". The assertion below is unchanged.
+    await page
+      .waitForFunction(() => /Bước 1\//.test(document.querySelector('[aria-label="Điều khiển bước dựng"]')?.textContent || ""), null, { timeout: 3_000 })
+      .catch(() => {});
     const stepAfterKeyboardReset = (((await toolbar.innerText()) || "").match(/Bước \d+\/\d+/) || [""])[0];
     assert(/^Bước 1\//.test(stepAfterKeyboardReset), `Expected step reset to Bước 1 on ArrowLeft switch, got ${stepAfterKeyboardReset}`);
     assert((await page.locator('button[aria-label="Tạm dừng"]').count()) === 0, "Playback must stop on plan switch");
     await page.keyboard.press("ArrowRight");
     assert((await p1Btn.getAttribute("aria-pressed")) === "true", "ArrowRight keyboard switch failed");
+
+    // Learner-visible text never shows machine object ids (dt_target_2, P2_perp, mat_SBC, …) — walk every plan and step.
+    const leakRe = /\b[A-Za-z][A-Za-z0-9]*_[A-Za-z0-9_]+\b/g;
+    const leaks = new Set();
+    for (const planIdx of [0, 1, 2]) {
+      const btn = page.locator(`[data-testid="plan-option-${planIdx}"]`);
+      if ((await btn.count()) === 0) continue;
+      await btn.click();
+      for (let i = 0; i < 15; i += 1) {
+        for (const m of ((await page.locator("body").innerText()) || "").match(leakRe) || []) leaks.add(m);
+        if (!(await nextBtn.isEnabled())) break;
+        await nextBtn.click();
+      }
+    }
+    assert(leaks.size === 0, `Machine ids visible to the learner: ${[...leaks].slice(0, 10).join(", ")}`);
 
     const planAnswers = analyzeTextLiveBody.multiplan_bundle.plans.map((p) => p.answer);
     assert(new Set(planAnswers).size === 1, `Plan answers diverged: ${planAnswers.join(",")}`);

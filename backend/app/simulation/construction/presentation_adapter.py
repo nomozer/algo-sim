@@ -2,6 +2,7 @@
 """Scene3D compatibility adapter (`construction-scene3d-bridge/1`) and presentation step auditor."""
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from app.simulation.geometry import exact as E
@@ -9,12 +10,32 @@ from app.simulation.geometry import section as S
 from app.simulation.geometry_functions import certificates, construction_continuity
 
 from . import PRESENTATION_VALIDATOR_VERSION, SCENE3D_BRIDGE_VERSION
-from .graph import ConstructionProofGraph, PresentationStepGraph
+from .graph import ConstructionProofGraph, PresentationStepGraph, learner_display_names
 from .objects import ConstructionObject, vec3_to_rational_list
 from .state import InitialGeometryFrame
 from .verifier import VerificationReport, verify_full_proof_and_scene
 
 _INTERNAL_LEAK_TOKENS = ("VERIFIED", "UNVERIFIED", "node_id", "schema_version", "n_step_", "n_goal_", "op.")
+
+
+def _apply_learner_names(scene: dict[str, Any], names: dict[str, str]) -> None:
+    """Display fields + learner text get `graph.learner_display_names`; `id`, `reference`, edges and step id lists keep
+    machine ids (entity id ≠ display label)."""
+    if not names:
+        return
+    pat = re.compile(r"\b(" + "|".join(re.escape(k) for k in sorted(names, key=len, reverse=True)) + r")\b")
+    sub = lambda t: pat.sub(lambda m: names[m.group(1)], t) if isinstance(t, str) else t  # noqa: E731
+    for o in scene["objects"]:
+        if o["id"] in names:
+            old = o.get("label")
+            o["label"] = o["display_label"] = o["notation"] = names[o["id"]]
+            if o.get("role") == old:
+                o["role"] = names[o["id"]]
+        o["role"] = sub(o.get("role"))
+    for e in scene["events"]:
+        e["learner_text"], e["explanation"] = sub(e.get("learner_text")), sub(e.get("explanation"))
+    for s in scene["formation"]["steps"]:
+        s["learner_text"] = sub(s.get("learner_text"))
 
 
 def _scene_object_from_construction_obj(
@@ -335,6 +356,7 @@ def compile_proof_graph_to_scene3d(
         "chart_metric": [list(r) for r in frame.chart_metric_strs],
         "length_unit": frame.length_unit,
     }
+    _apply_learner_names(scene3d, learner_display_names(proof_graph))
     construction_continuity.enrich_construction_continuity(scene3d)
     return scene3d
 

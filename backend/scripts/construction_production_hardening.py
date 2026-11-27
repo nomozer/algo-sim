@@ -358,8 +358,75 @@ def cmd_prospective(args: argparse.Namespace) -> None:
         "negatives": {"total": len(negs), "by_mutation_status": {k: count([n for n in negs if n["mutation"] == k], "status") for k in ("contradiction", "missing", "degenerate")}, "served": [n["problem_id"] for n in served_neg]},
         "tier_c_offline": {"eligible": sum(1 for c in tier_c if c["eligible"]), "parse_status": count([c for c in tier_c if c["eligible"]], "parse_status"), "hybrid_status": count([c for c in tier_c if "hybrid_status" in c], "hybrid_status"), "attached": sum(1 for c in tier_c if c.get("attached")), "attach_answer_mismatch": [c["problem_id"] for c in bad_attach], "planner_vs_hybrid_disagreements": [c["problem_id"] for c in disagree], "planner_vs_hybrid_compared": sum(1 for c in tier_c if c.get("tier_a_vs_hybrid_agree") is not None)},
     }
-    summ["WRONG_SERVED"] = len(served_neg) + len(bad_attach) + len(disagree)
+    # A text disagreement is NOT a wrong serve: the hook refuses to attach (fail closed) and Hybrid's answer is served.
+    # Each one must still be checked by hand for value equality (e.g. "90°" vs "cos²=0"); see the run report.
+    summ["WRONG_SERVED"] = len(served_neg) + len(bad_attach)
+    summ["ATTACH_REFUSED_ON_TEXT_DISAGREEMENT"] = len(disagree)
     _write(args.write, {"split": args.split, "measurement_class": "INTERNAL_PROSPECTIVE", "external_independence": "NOT_MEASURED", "summary": summ, "tier_a": tier_a, "negatives": negs, "tier_c_offline": tier_c})
+
+
+# ----------------------------------------------------------------------------------------------------------- api-latency
+def cmd_api_latency(args: argparse.Namespace) -> None:
+    """C: POST /api/simulation/construction/analyze-text through the real app (in-process ASGI, local parser, product
+    engine). D: the /api/analyze adapter path (run_typed_fact_next_v2_route + build_adapter4_response) with the dynamic
+    hook off vs experimental — provider time excluded (offline). Interleaved, warm-up excluded."""
+    from fastapi.testclient import TestClient
+
+    from app.ai import adapter4_route
+    from app.ai.local_geometry_parser import parse_geometry_problem_locally
+    from app.main import app
+
+    os.environ.pop("AXO_CONSTRUCTION_SEARCH_ENGINE", None)
+    texts = []
+    for p in CP.load_problems(Path(args.out), args.split):
+        gs = p["goal_specs"]
+        q = _GOAL_TEXT.get(gs[0]["goal_kind"]) if len(gs) == 1 and not p.get("pending") else None
+        q_text = q(gs[0]["operands"]) if q else None
+        if q_text:
+            t = f"{p['problem_text']} {q_text}"
+            parsed = parse_geometry_problem_locally(t)
+            if parsed.status == "LOCAL_PARSE_COMPLETE":
+                texts.append((t, parsed.payload))
+    client = TestClient(app)
+
+    def api(t: str) -> tuple[float, int]:
+        t0 = time.perf_counter()
+        r = client.post("/api/simulation/construction/analyze-text", json={"problem_text": t})
+        return (time.perf_counter() - t0) * 1000.0, r.status_code
+
+    def adapter(payload: dict[str, Any], t: str, mode: str) -> float:
+        if mode == "off":
+            os.environ.pop("AXO_DYNAMIC_CONSTRUCTION_MODE", None)
+        else:
+            os.environ["AXO_DYNAMIC_CONSTRUCTION_MODE"] = "experimental"
+        t0 = time.perf_counter()
+        kq = adapter4_route.run_typed_fact_next_v2_route(payload)
+        if kq.status == "SERVED":
+            adapter4_route.build_adapter4_response(kq, t)
+        ms = (time.perf_counter() - t0) * 1000.0
+        os.environ.pop("AXO_DYNAMIC_CONSTRUCTION_MODE", None)
+        return ms
+
+    for t, pl in texts[:5]:  # warm-up
+        api(t), adapter(pl, t, "off"), adapter(pl, t, "experimental")
+    rng = random.Random(args.seed)
+    cells: dict[str, list[list[float]]] = {"C_construction_analyze_text_api": [], "D_adapter_off": [], "D_adapter_experimental": []}
+    codes: dict[str, int] = {}
+    for _ in range(args.reps):
+        order = list(cells)
+        rng.shuffle(order)
+        for c in order:
+            ms = []
+            for t, pl in texts:
+                if c.startswith("C_"):
+                    v, code = api(t)
+                    codes[str(code)] = codes.get(str(code), 0) + 1
+                    ms.append(v)
+                else:
+                    ms.append(adapter(pl, t, "off" if c.endswith("off") else "experimental"))
+            cells[c].append(ms)
+    summ = {c: {m: round(statistics.median(f(r) for r in reps), 2) for m, f in (("p50", lambda r: _pct(r, 50)), ("p95", lambda r: _pct(r, 95)), ("max", max))} for c, reps in cells.items()}
+    _write(args.write, {"split": args.split, "texts": len(texts), "reps": args.reps, "host": {"platform": sys.platform, "cpu_count": os.cpu_count()}, "scope": {"C": "backend construction API, in-process ASGI (no network, no browser)", "D": "/api/analyze adapter path only; provider/extraction time excluded (offline)"}, "http_status_counts_C": codes, "summary_ms_median_of_reps": summ, "hook_overhead_ms_p50": round(summ["D_adapter_experimental"]["p50"] - summ["D_adapter_off"]["p50"], 2)})
 
 
 # -------------------------------------------------------------------------------------------------------------- deadline
@@ -428,12 +495,17 @@ def main() -> int:
     ps = sub.add_parser("prospective")
     ps.add_argument("--split", default="accept3")
     ps.add_argument("--write")
+    al = sub.add_parser("api-latency")
+    al.add_argument("--split", default="accept3")
+    al.add_argument("--reps", type=int, default=5)
+    al.add_argument("--seed", type=int, default=13)
+    al.add_argument("--write")
     d = sub.add_parser("deadline")
     d.add_argument("--splits", nargs="+", default=["test2"])
     d.add_argument("--heavy", type=int, default=20)
     d.add_argument("--write")
     args = ap.parse_args()
-    {"census": cmd_census, "ablation": cmd_ablation, "concurrency": cmd_concurrency, "concurrency-all": cmd_concurrency_all, "memory": cmd_memory, "prospective": cmd_prospective, "deadline": cmd_deadline}[args.cmd](args)
+    {"census": cmd_census, "ablation": cmd_ablation, "concurrency": cmd_concurrency, "concurrency-all": cmd_concurrency_all, "memory": cmd_memory, "prospective": cmd_prospective, "api-latency": cmd_api_latency, "deadline": cmd_deadline}[args.cmd](args)
     return 0
 
 
