@@ -95,19 +95,26 @@ def pytest_sessionfinish(session, exitstatus):
 if sys.platform == "win32":
     _orig_socketpair = getattr(socket, "socketpair", None)
     def _windows_fixed_socketpair(family=socket.AF_INET, type=socket.SOCK_STREAM, proto=0):
+        # No SO_REUSEADDR: on Windows it lets bind() share a port another process is already listening on, so
+        # connect() reached that process and accept() waited forever (Full T3 hung 40 min, run final-release-handoff).
+        # Without it a busy port fails bind() and the loop moves on; accept() is bounded as a second guard.
         for port in range(30000, 48000):
             lsock = socket.socket(family, type, proto)
-            lsock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            csock = None
             try:
                 lsock.bind(("127.0.0.1", port))
                 lsock.listen(1)
+                lsock.settimeout(5)
                 csock = socket.socket(family, type, proto)
                 csock.connect(("127.0.0.1", port))
                 ssock, _ = lsock.accept()
+                ssock.settimeout(None)
                 lsock.close()
                 return ssock, csock
-            except OSError:
+            except OSError:  # includes socket.timeout
                 lsock.close()
+                if csock is not None:
+                    csock.close()
                 continue
         if _orig_socketpair:
             return _orig_socketpair(family, type, proto)
