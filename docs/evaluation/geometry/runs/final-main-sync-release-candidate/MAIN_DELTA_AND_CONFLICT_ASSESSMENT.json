@@ -1,0 +1,288 @@
+{
+ "schema": "axo-main-delta-assessment/1",
+ "merge_base": "08b40cc3c",
+ "main_head": "9809ece5c",
+ "origin_main": "3cdc68cc3",
+ "main_commits_after_base": [
+  "9809ece5c docs(governance): document research and product release lifecycle",
+  "a0535e968 test(governance): verify candidate identity and approval isolation",
+  "ebe257fbf feat(governance): register integrated evaluation candidate with preserved historical provenance",
+  "473cb68de fix(security): close verified proxy trust and CSRF gaps",
+  "2f2adc56c fix(security): harden authentication, cookies, CORS and health checks",
+  "3cdc68cc3 chore(deploy): finalize VPS production packaging and documentation",
+  "7daa08b7e chore(deps): address verified frontend and backend vulnerabilities",
+  "2b3d7cea2 fix(test): isolate admin CLI tests from local environment",
+  "3098b7bdb fix(deploy): correct Vercel route pattern and prevent deployment rejection",
+  "dead8cefb fix(e2e): pass blocked registration probe password into page.evaluate",
+  "40989f760 Merge branch 'feat/axo-hero-footer-redesign' into main",
+  "b1bde47c4 refactor(ui): simplify sidebar brand with Axo wordmark",
+  "a39dec779 feat(landing): finalize responsive automatic geometric hero and landing visuals",
+  "8dedd168a fix(deploy): finalize Vercel SPA routing and deployment configuration"
+ ],
+ "main_local_commits_not_on_origin": [
+  "9809ece5c docs(governance): document research and product release lifecycle",
+  "a0535e968 test(governance): verify candidate identity and approval isolation",
+  "ebe257fbf feat(governance): register integrated evaluation candidate with preserved historical provenance",
+  "473cb68de fix(security): close verified proxy trust and CSRF gaps",
+  "2f2adc56c fix(security): harden authentication, cookies, CORS and health checks"
+ ],
+ "files_changed": 156,
+ "by_category": {
+  "authentication": {
+   "count": 2,
+   "files": [
+    "M backend/app/accounts/router.py",
+    "M backend/scripts/manage_admin.py"
+   ]
+  },
+  "backend_security_config": {
+   "count": 2,
+   "files": [
+    "M backend/app/main.py",
+    "M backend/app/persistence/db.py"
+   ]
+  },
+  "backend_tests": {
+   "count": 3,
+   "files": [
+    "M backend/tests/semantic_program/test_evaluation_candidate.py",
+    "M backend/tests/test_auth_api.py",
+    "A backend/tests/test_deployment_security.py"
+   ]
+  },
+  "dependencies": {
+   "count": 2,
+   "files": [
+    "M backend/requirements.txt",
+    "M frontend/package-lock.json"
+   ]
+  },
+  "deployment_packaging": {
+   "count": 3,
+   "files": [
+    "M backend/.env.example",
+    "M backend/Dockerfile",
+    "M docker-compose.yml"
+   ]
+  },
+  "documentation": {
+   "count": 5,
+   "files": [
+    "M docs/CODE_INDEX.md",
+    "M docs/OPERATIONS.md",
+    "M docs/architecture/FREEZE_VERIFICATION_CONTRACT.md",
+    "M docs/architecture/README.md",
+    "A docs/architecture/VERCEL_FRONTEND_DEPLOYMENT_RUNBOOK.md"
+   ]
+  },
+  "frontend": {
+   "count": 7,
+   "files": [
+    "M frontend/src/App.tsx",
+    "M frontend/src/components/AxoErrorExperience.tsx",
+    "M frontend/src/components/LeftSidebar.tsx",
+    "M frontend/src/components/__tests__/header-sidebar-icon-alignment.test.tsx",
+    "A frontend/src/components/__tests__/sidebar-brand-wordmark.test.tsx",
+    "M frontend/src/components/sidebar-scrollbar-refinement.test.tsx",
+    "M frontend/src/styles/global.css"
+   ]
+  },
+  "governance_candidate_identity": {
+   "count": 12,
+   "files": [
+    "M docs/evaluation/geometry/runs/hybrid-master-backend-replacement/k1-owner-approval.template.json",
+    "M docs/evaluation/geometry/runs/hybrid-master-backend-replacement/r1-owner-approval.template.json",
+    "M docs/evaluation/geometry/runs/hybrid-master-backend-replacement/s2-owner-approval.template.json",
+    "A docs/evaluation/geometry/runs/integrated-security-release/RUN.json",
+    "A docs/evaluation/geometry/runs/integrated-security-release/candidate_lineage.json",
+    "A docs/evaluation/geometry/runs/integrated-security-release/docker_dependency_inventory.txt",
+    "A docs/evaluation/geometry/runs/integrated-security-release/logs/prior-k1-owner-approval.template.json",
+    "A docs/evaluation/geometry/runs/integrated-security-release/logs/prior-r1-owner-approval.template.json",
+    "A docs/evaluation/geometry/runs/integrated-security-release/logs/prior-s2-owner-approval.template.json",
+    "A docs/evaluation/geometry/runs/integrated-security-release/pending_template_refresh.json",
+    "A docs/evaluation/geometry/runs/integrated-security-release/prior-EVALUATION_CANDIDATE-4978ac01f.json",
+    "M docs/evaluation/semantic-benchmark/EVALUATION_CANDIDATE.json"
+   ]
+  },
+  "landing_page": {
+   "count": 12,
+   "files": [
+    "D frontend/public/assets/landing/hero-studio/hero-float-orbit.png",
+    "D frontend/public/assets/landing/hero-studio/hero-float-plane.png",
+    "D frontend/public/assets/landing/hero-studio/hero-studio-diorama.png",
+    "D frontend/public/assets/landing/studio-scenes/closing-scene.png",
+    "M frontend/scripts/accept-landing-cutover-and-admin.mjs",
+    "M frontend/src/components/__tests__/landing-footer-layout.test.tsx",
+    "M frontend/src/components/__tests__/landing-hero-visual-lifecycle.test.tsx",
+    "M frontend/src/components/__tests__/landing-minimal-restructure.test.tsx",
+    "M frontend/src/components/landing/LandingFooter.tsx",
+    "M frontend/src/components/landing/LandingHeroV14.tsx",
+    "M frontend/src/components/landing/LandingHowItWorks.tsx",
+    "M frontend/src/components/landing/landing.css"
+   ]
+  },
+  "run_evidence_docs": {
+   "count": 106,
+   "files": [
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/FINAL_ACCEPTANCE_REPORT.md",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/after-visual-metrics.json",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/run.json",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/after/after-closing-cta-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/after/after-deep-link-pyramid-sphere-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/after/after-footer-desktop-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/after/after-footer-mobile-390.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/after/after-full-page-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/after/after-hero-desktop-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/after/after-hero-desktop-1920.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/after/after-hero-desktop-2560.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/after/after-hero-hover-focus-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/after/after-hero-laptop-1024.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/after/after-hero-laptop-1280.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/after/after-hero-laptop-1366.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/after/after-hero-mobile-320.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/after/after-hero-mobile-360.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/after/after-hero-mobile-375.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/after/after-hero-mobile-390.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/after/after-hero-mobile-430.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/after/after-hero-scene-1-dodecahedron-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/after/after-hero-scene-2-cylinder-1366.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/after/after-hero-scene-2-cylinder-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/after/after-hero-scene-2-cylinder-1920.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/after/after-hero-scene-3-dihedral-1366.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/after/after-hero-scene-3-dihedral-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/after/after-hero-scene-3-dihedral-1920.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/after/after-hero-tablet-1024p.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/after/after-hero-tablet-768.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/after/after-hero-tablet-820.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/after/after-how-it-works-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/after/after-sidebar-auth-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/after/after-sidebar-collapsed-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/after/after-sidebar-controls-focus-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/after/after-sidebar-expanded-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/after/after-sidebar-mobile-390.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/after/hero-autoplay-2cycles.webm",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-final-refinement/after-closing-cta-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-final-refinement/after-deep-link-pyramid-sphere-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-final-refinement/after-footer-desktop-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-final-refinement/after-footer-mobile-390.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-final-refinement/after-full-page-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-final-refinement/after-hero-desktop-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-final-refinement/after-hero-desktop-1920.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-final-refinement/after-hero-hover-focus-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-final-refinement/after-hero-laptop-1366.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-final-refinement/after-hero-mobile-320.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-final-refinement/after-hero-mobile-375.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-final-refinement/after-hero-mobile-390.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-final-refinement/after-hero-scene-1-dodecahedron-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-final-refinement/after-hero-scene-2-cylinder-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-final-refinement/after-hero-scene-3-dihedral-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-final-refinement/after-hero-tablet-768.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-final-refinement/after-how-it-works-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-final-refinement/before-sidebar-collapsed-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-final-refinement/before-sidebar-expanded-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-final-refinement/before-sidebar-mobile-390.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-final-refinement/hero-autoplay-cycle.webm",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-refinement/after-closing-cta-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-refinement/after-deep-link-pyramid-sphere-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-refinement/after-footer-desktop-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-refinement/after-footer-hover-top-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-refinement/after-footer-mobile-390.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-refinement/after-full-page-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-refinement/after-hero-desktop-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-refinement/after-hero-desktop-1920.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-refinement/after-hero-hover-focus-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-refinement/after-hero-laptop-1366.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-refinement/after-hero-mobile-320.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-refinement/after-hero-mobile-375.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-refinement/after-hero-mobile-390.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-refinement/after-hero-tab-sphere-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-refinement/after-hero-tablet-768.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-refinement/after-visual-metrics.json",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-showcase/after-closing-cta-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-showcase/after-deep-link-pyramid-sphere-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-showcase/after-footer-desktop-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-showcase/after-footer-hover-top-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-showcase/after-footer-mobile-390.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-showcase/after-full-page-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-showcase/after-hero-desktop-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-showcase/after-hero-desktop-1920.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-showcase/after-hero-hover-focus-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-showcase/after-hero-laptop-1366.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-showcase/after-hero-mobile-320.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-showcase/after-hero-mobile-375.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-showcase/after-hero-mobile-390.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-showcase/after-hero-state-distance-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-showcase/after-hero-state-section-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-showcase/after-hero-state-sphere-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-showcase/after-hero-tab-sphere-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-showcase/after-hero-tablet-768.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-showcase/after-how-it-works-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before-showcase/after-visual-metrics.json",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before/before-closing-cta-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before/before-footer-desktop-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before/before-footer-mobile-390.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before/before-full-page-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before/before-hero-desktop-1440.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before/before-hero-desktop-1920.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before/before-hero-laptop-1366.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before/before-hero-mobile-320.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before/before-hero-mobile-375.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before/before-hero-mobile-390.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/screenshots/before/before-hero-tablet-768.png",
+    "A docs/evaluation/geometry/runs/axo-hero-footer-redesign-vercel-hardening/visual-metrics.json"
+   ]
+  },
+  "vercel_deployment": {
+   "count": 2,
+   "files": [
+    "A frontend/src/vercel-config.test.ts",
+    "A frontend/vercel.json"
+   ]
+  }
+ },
+ "main_worktree_uncommitted": "untracked docs only (docs/evaluation/geometry/runs/post-merge-cleanup-closure/*); not copied into WT3; plus an unreadable backend/.tmp pytest dir (ACL)",
+ "textual_conflicts": [
+  "backend/app/main.py",
+  "docs/CODE_INDEX.md",
+  "docs/evaluation/semantic-benchmark/EVALUATION_CANDIDATE.json",
+  "docs/evaluation/geometry/runs/hybrid-master-backend-replacement/k1-owner-approval.template.json",
+  "docs/evaluation/geometry/runs/hybrid-master-backend-replacement/r1-owner-approval.template.json",
+  "docs/evaluation/geometry/runs/hybrid-master-backend-replacement/s2-owner-approval.template.json"
+ ],
+ "semantic_conflicts": [
+  {
+   "id": "S1",
+   "what": "main registered its own evaluation candidate (CACHE 158, 127 files, 473cb68de) and a governance test pinning CACHE 158 and core paths equal to 4978ac01f",
+   "resolution": "integrated re-freeze (CACHE 159) + the same guards re-anchored to the integrated freeze taken just before the merge (7910681a2); main's manifest and templates archived"
+  },
+  {
+   "id": "S2",
+   "what": "app = FastAPI(...) created on both sides: main adds CORS resolution before it, this branch adds the worker lifespan",
+   "resolution": "both kept (4aad4bd84); CORS middleware uses main's settings, the app gets the lifespan"
+  },
+  {
+   "id": "S3",
+   "what": "requirements: pillow>=13.0.0 and security minimums",
+   "resolution": "test venv rebuilt (Pillow 13.0.0); worker / construction / Scene3D tests re-run"
+  },
+  {
+   "id": "S4",
+   "what": "frontend package-lock changed; the WT3 node_modules junction pointed at the main worktree's node_modules, 20 packages behind its own lock",
+   "resolution": "junction replaced by an isolated `npm ci` for WT3 (main's node_modules untouched: another agent's dev server uses it)"
+  },
+  {
+   "id": "S5",
+   "what": "CSRF / proxy-trust middleware on POST",
+   "resolution": "product correct (test_deployment_security, construction route tests, landing/auth harness pass); two TEST HARNESS gateways rewrote the Host header, so the guard refused their POSTs (403): the Session 2 harness was fixed (1f998ca7b); frontend/scripts/verify-hybrid-product-e2e.mjs has the same rewrite and was not run or changed here (ISSUE-OPS-E2E-GATEWAY-HOST-REWRITE-CSRF)"
+  }
+ ],
+ "cache_runtime_identity": "unchanged: lock_cache_identity --verify matches CACHE 159 / 5de9df79… on the merged tree; core evaluation paths unchanged vs the pre-merge integrated freeze (only accounts/router.py, main.py, persistence/db.py differ)",
+ "post_merge_commits": [
+  "4aad4bd84 merge",
+  "7910681a2 governance guards re-anchored",
+  "b0bb8e8fa re-freeze",
+  "31b3352cb templates rebound",
+  "9034408be publication audit + PENDING exceptions",
+  "1f998ca7b harness Host fix"
+ ]
+}

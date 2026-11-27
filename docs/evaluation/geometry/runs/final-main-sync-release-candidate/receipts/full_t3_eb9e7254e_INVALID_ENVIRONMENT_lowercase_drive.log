@@ -1,0 +1,767 @@
+# Redacted copy: user name -> <user>, Python traceback frame lines -> marker. Raw log sha256 52cb89286a8e0b6b844bd56111e9a416bc594701f2051b4ce30eb49330539c44 kept outside git.
+PYTHON explicit 3.12 D:/tmp/claude-rc-venv/Scripts/python.exe
+T3 FULL PRODUCT GATE
+
+........................................................................ [  0%]
+........................................................................ [  0%]
+........................................................................ [  1%]
+........................................................................ [  1%]
+........................................................................ [  2%]
+........................................................................ [  2%]
+........................................................................ [  3%]
+........................................................................ [  3%]
+........................................................................ [  4%]
+........................................................................ [  4%]
+........................................................................ [  5%]
+...........................................xx........................... [  5%]
+........................................................................ [  6%]
+........................................................................ [  6%]
+........................................................................ [  6%]
+........................................................................ [  7%]
+........................................................................ [  7%]
+........................................................................ [  8%]
+........................................................................ [  8%]
+........................................................................ [  9%]
+........................................................................ [  9%]
+........................................................................ [ 10%]
+........................................................................ [ 10%]
+........................................................................ [ 11%]
+........................................................................ [ 11%]
+........................................................................ [ 12%]
+........................................................................ [ 12%]
+........................................................................ [ 12%]
+........................................................................ [ 13%]
+........................................................................ [ 13%]
+........................................................................ [ 14%]
+........................................................................ [ 14%]
+........................................................................ [ 15%]
+........................................................................ [ 15%]
+........................................................................ [ 16%]
+........................................................................ [ 16%]
+........................................................................ [ 17%]
+.............................xx......................................... [ 17%]
+........................................................................ [ 18%]
+........................................................................ [ 18%]
+........................................................................ [ 19%]
+........................................................................ [ 19%]
+........................................................................ [ 19%]
+........................................................................ [ 20%]
+........................................................................ [ 20%]
+........................................................................ [ 21%]
+........................................................................ [ 21%]
+........................................................................ [ 22%]
+........................................................................ [ 22%]
+........................................................................ [ 23%]
+........................................................................ [ 23%]
+........................................................................ [ 24%]
+..............................xxxx...................................... [ 24%]
+........................................................................ [ 25%]
+........................................................................ [ 25%]
+........................................................................ [ 25%]
+........................................................................ [ 26%]
+........................................x............................... [ 26%]
+........................................................................ [ 27%]
+..............................x......................................... [ 27%]
+........................................................................ [ 28%]
+........................................................................ [ 28%]
+........................................................................ [ 29%]
+........................................................................ [ 29%]
+........................................................................ [ 30%]
+........................................................................ [ 30%]
+........................................................................ [ 31%]
+........................................................................ [ 31%]
+........................................................................ [ 32%]
+........................................................................ [ 32%]
+........................................................................ [ 32%]
+........................................................................ [ 33%]
+........................................................................ [ 33%]
+........................................................................ [ 34%]
+........................................................................ [ 34%]
+........................................................................ [ 35%]
+........................................................................ [ 35%]
+........................................................................ [ 36%]
+........................................................................ [ 36%]
+........................................................................ [ 37%]
+.......x................................................................ [ 37%]
+........................................................................ [ 38%]
+........................................................................ [ 38%]
+........................................................................ [ 38%]
+........................................................................ [ 39%]
+........................................................................ [ 39%]
+........................................................................ [ 40%]
+........................................................................ [ 40%]
+........................................................................ [ 41%]
+........................................................................ [ 41%]
+........................................................................ [ 42%]
+........................................................................ [ 42%]
+........................................................................ [ 43%]
+........................................................................ [ 43%]
+........................................................................ [ 44%]
+........................................................................ [ 44%]
+........................................................................ [ 45%]
+........................................................................ [ 45%]
+........................................................................ [ 45%]
+........................................................................ [ 46%]
+........................................................................ [ 46%]
+........................................................................ [ 47%]
+........................................................................ [ 47%]
+........................................................................ [ 48%]
+........................................................................ [ 48%]
+........................................................................ [ 49%]
+........................................................................ [ 49%]
+........................................................................ [ 50%]
+........................................................................ [ 50%]
+........................................................................ [ 51%]
+........................................................................ [ 51%]
+........................................................................ [ 51%]
+........................................................................ [ 52%]
+........................................................................ [ 52%]
+........................................................................ [ 53%]
+........................................................................ [ 53%]
+........................................................................ [ 54%]
+........................................................................ [ 54%]
+........................................................................ [ 55%]
+........................................................................ [ 55%]
+........................................................................ [ 56%]
+........................................................................ [ 56%]
+........................................................................ [ 57%]
+........................................................................ [ 57%]
+........................................................................ [ 58%]
+........................................................................ [ 58%]
+........................................................................ [ 58%]
+........................................................................ [ 59%]
+........................................................................ [ 59%]
+........................................................................ [ 60%]
+........................................................................ [ 60%]
+........................................................................ [ 61%]
+........................................................................ [ 61%]
+........................................................................ [ 62%]
+........................................................................ [ 62%]
+........................................................................ [ 63%]
+........................................................................ [ 63%]
+........................................................................ [ 64%]
+........................................................................ [ 64%]
+........................................................................ [ 64%]
+........................................................................ [ 65%]
+........................................................................ [ 65%]
+........................................................................ [ 66%]
+..........................................x............................. [ 66%]
+........................................................................ [ 67%]
+........................................................................ [ 67%]
+........................................................................ [ 68%]
+........................................................................ [ 68%]
+........................................................................ [ 69%]
+........................................................................ [ 69%]
+........................................................................ [ 70%]
+........................................................................ [ 70%]
+........................................................................ [ 70%]
+........................................................................ [ 71%]
+........................................................................ [ 71%]
+........................................................................ [ 72%]
+........................................................................ [ 72%]
+........................................................................ [ 73%]
+........................................................................ [ 73%]
+........................................................................ [ 74%]
+........................................................................ [ 74%]
+........................................................................ [ 75%]
+........................................................................ [ 75%]
+........................................................................ [ 76%]
+........................................................................ [ 76%]
+........................................................................ [ 77%]
+........................................................................ [ 77%]
+........................................................................ [ 77%]
+........................................................................ [ 78%]
+........................................................................ [ 78%]
+........................................................................ [ 79%]
+........................................................................ [ 79%]
+........................................................................ [ 80%]
+........................................................................ [ 80%]
+........................................................................ [ 81%]
+........................................................................ [ 81%]
+........................................................................ [ 82%]
+........................................................................ [ 82%]
+........................................................................ [ 83%]
+........................................................................ [ 83%]
+........................................................................ [ 83%]
+........................................................................ [ 84%]
+s.ss....s.ss............................................................ [ 84%]
+........................................................................ [ 85%]
+........................................................................ [ 85%]
+........................................................................ [ 86%]
+........................................................................ [ 86%]
+........................................................................ [ 87%]
+........................................................................ [ 87%]
+........................................................................ [ 88%]
+........................................................................ [ 88%]
+........................................................................ [ 89%]
+........................................................................ [ 89%]
+........................................................................ [ 90%]
+........................................................................ [ 90%]
+........................................................................ [ 90%]
+........................................................................ [ 91%]
+........................................................................ [ 91%]
+........................................................................ [ 92%]
+........................................................................ [ 92%]
+........................................................................ [ 93%]
+........................................................................ [ 93%]
+........................................................................ [ 94%]
+........................................................................ [ 94%]
+........................................................................ [ 95%]
+........................................................................ [ 95%]
+........................................................................ [ 96%]
+........................................................................ [ 96%]
+........................................................................ [ 96%]
+........................................................................ [ 97%]
+........................................................................ [ 97%]
+........................................................................ [ 98%]
+........................................................................ [ 98%]
+........................................................................ [ 99%]
+......................ss................................................ [ 99%]
+.....................................                                    [100%]
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\tmp\claude-rc-venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\tmp\claude-rc-venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+..\..\..\..\..\..\..\tmp\claude-rc-venv\Lib\site-packages\starlette\testclient.py:53
+  D:\tmp\claude-rc-venv\Lib\site-packages\starlette\testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+tests/geometry/test_axo_construction_v2_integrity_and_integration.py::test_cat15_lock_cache_identity_verify
+  D:\tmp\claude-rc-venv\Lib\site-packages\_pytest\threadexception.py:58: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-6 (_readerthread)
+  
+  [traceback frame redacted: publication gate]
+    [traceback frame redacted: publication gate]
+      self.run()
+    [traceback frame redacted: publication gate]
+      self._target(*self._args, **self._kwargs)
+    [traceback frame redacted: publication gate]
+      buffer.append(fh.read())
+                    ^^^^^^^^^
+    [traceback frame redacted: publication gate]
+      return codecs.charmap_decode(input,self.errors,decoding_table)[0]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  UnicodeDecodeError: 'charmap' codec can't decode byte 0x9d in position 48: character maps to <undefined>
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/geometry/test_docs_information_architecture.py::test_inv_20_candidate_and_cache_verify_only
+  D:\tmp\claude-rc-venv\Lib\site-packages\_pytest\threadexception.py:58: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-108 (_readerthread)
+  
+  [traceback frame redacted: publication gate]
+    [traceback frame redacted: publication gate]
+      self.run()
+    [traceback frame redacted: publication gate]
+      self._target(*self._args, **self._kwargs)
+    [traceback frame redacted: publication gate]
+      buffer.append(fh.read())
+                    ^^^^^^^^^
+    [traceback frame redacted: publication gate]
+      return codecs.charmap_decode(input,self.errors,decoding_table)[0]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  UnicodeDecodeError: 'charmap' codec can't decode byte 0x9d in position 48: character maps to <undefined>
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+15497 passed, 8 skipped, 9 deselected, 12 xfailed, 4 warnings in 1295.35s (0:21:35)
+
+  ✔ pytest (toàn bộ backend) — 1300.1s
+
+ RUN  v4.1.12 d:/Documents/projects/algo-sim/.superpowers/worktrees/simulation-intent-slm-recovery/frontend
+
+ ❯ src/simulations/domains/geometry/backend-dynamic-scene3d-contract.test.tsx (0 test)
+ ❯ src/components/__tests__/geometry-toolbar-interactions.test.tsx (0 test)
+ ❯ src/state/workspace-single-instance-navigation.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/axo-cross-family-scene3d-acceptance.test.tsx (0 test)
+ ❯ src/state/__tests__/workspace-tab-close.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/axo-pedagogical-presentation-hardening.test.tsx (0 test)
+ ❯ src/components/__tests__/header-sidebar-icon-alignment.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-hybrid-contract-matrix.test.ts (0 test)
+ ❯ src/components/__tests__/workspace-tabbar-refinement.test.tsx (0 test)
+ ❯ src/components/axo-runtime-recovery.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/simulation-error-recovery.test.tsx (0 test)
+ ❯ src/components/sidebar-scrollbar-refinement.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/axo-reliability-gate.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/step-continuity-and-scene-invariants.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/geometry-relationship-presentation.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/axo-continuous-construction-invariants.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/axo-pedagogical-presentation-policy.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/axo-ui-ux-and-pedagogical-presentation-audit.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-construction-integrity-audit.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-pedagogical-validation.test.tsx (0 test)
+ ❯ src/components/phase-b-views.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-cross-family-audit.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/backend-geometry-contracts.test.ts (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-no-answer-surface.test.tsx (0 test)
+ ❯ src/test-tiers.test.ts (0 test)
+ ❯ src/simulations/domains/geometry/axo-final-pedagogical-geometry-acceptance-gate.test.tsx (0 test)
+ ❯ src/components/hybrid-product-integration.test.tsx (0 test)
+ ❯ src/components/construction-step-editor.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-hybrid-generalization.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-master-semantic-fidelity.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-goal-authority.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/axo-final-pedagogical-regression-gate.test.tsx (0 test)
+ ❯ src/components/hybrid-preview-contract.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/simulation-learning-ux-session2.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/plane-and-section-presentation-policy.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/axo-semantic-construction-hardening.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-structured-scaffolding-audit.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/plane-and-section-invariants.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/axo-sphere-and-cross-family-pedagogical-gate.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/camera-locate-benchmark.test.ts (0 test)
+ ❯ src/components/ux-shell.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/object-relations.test.tsx (0 test)
+ ❯ src/components/attempt-identity.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-continuation-provenance-symbolic.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/plane-extent-and-step-regression.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/v9413-geometry-rendering-integrity.test.tsx (0 test)
+ ❯ src/components/geometry2d/geometry2d-illustration-system.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-standardization.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/visual-closure.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/axo-root-cause-visual-regression.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/construction-step-visibility.test.tsx (0 test)
+ ❯ src/components/navigation-account-and-history.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-semantic-policy.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-geometry-timeline.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-focus-mode.test.tsx (0 test)
+ ❯ src/components/__tests__/v943-ux-lifecycle-sidebar.test.tsx (0 test)
+ ❯ src/components/axo-error-experience.test.tsx (0 test)
+ ❯ src/components/axo-error-navigation-matrix.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/final-quality.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/object-selection-and-tooltip.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-dimension-reliability.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-goal-aware-scaffolding.test.tsx (0 test)
+ ❯ src/components/__tests__/landing-auth-sync.test.tsx (0 test)
+ ❯ src/components/__tests__/sidebar-empty-state.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/product-envelope-rendering.test.tsx (0 test)
+ ❯ src/components/__tests__/LeftSidebar.v9_2.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/scene3d.test.tsx (0 test)
+ ❯ src/state/view-history.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-unified-materials.test.ts (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-section-narration.test.ts (0 test)
+ ❯ src/components/__tests__/sidebar-problem-group-header.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-camera-framing-readability.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-panels.test.tsx (0 test)
+ ❯ src/components/submission-identity.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/fixture-point-identity.test.tsx (0 test)
+ ❯ src/components/__tests__/step-edit-camera-invariance.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/dynamic-construction-scene3d.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/camera-locate.test.ts (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-steps-panel.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-pedagogical-step-refinement.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/rectangular-pyramid-ui-integration.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/prism-ui-integration.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-zup-lifecycle.test.tsx (0 test)
+ ❯ src/styles/class-coverage.test.ts (0 test)
+ ❯ src/simulations/domains/geometry/simulation-coverage-fixes.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-final-frame-quality.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-hidden-lines.test.tsx (0 test)
+ ❯ src/components/adapter4-consumer.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-curved-transitions.test.ts (0 test)
+ ❯ src/simulations/domains/geometry/Scene3DExplorer.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/semantic-dumb-frontend.test.ts (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-camera.test.ts (0 test)
+ ❯ src/components/workspace-layout-and-controls.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-playback.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/unnamed-point-step-title.test.ts (0 test)
+ ❯ src/simulations/domains/geometry/simulation-visual-consistency-session1.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-occlusion-gates.test.ts (0 test)
+ ❯ src/simulations/domains/geometry/adapter3-simulation-demos.test.tsx (0 test)
+ ❯ src/vercel-config.test.ts (0 test)
+ ❯ src/evidence-provenance.test.ts (0 test)
+ ❯ src/components/slice2-composer.test.tsx (0 test)
+ ❯ src/components/slice1-shell.test.tsx (0 test)
+ ❯ src/components/AxoScrollbar.test.tsx (0 test)
+ ❯ src/components/record-scene-identity.test.tsx (0 test)
+ ❯ src/components/problem-statement-source.test.tsx (0 test)
+ ❯ src/components/ui-hygiene.test.ts (0 test)
+ ❯ src/components/hybrid-offline-service.test.tsx (0 test)
+ ❯ src/components/control-layout.test.ts (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-rim-reuse.test.ts (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-page.test.tsx (0 test)
+ ❯ src/components/admin-accounts-pagination.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/geometry-library-expansion.test.ts (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-causal-colors.test.tsx (0 test)
+ ❯ src/components/scene3d-envelope-boundary.test.tsx (0 test)
+ ❯ src/llm/local-runtime-retry.test.ts (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-auxiliary.test.ts (0 test)
+ ❯ src/components/__tests__/landing-auth-navigation.test.tsx (0 test)
+ ❯ src/code-index-sync.test.ts (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-section.test.ts (0 test)
+ ❯ src/styles/tokens.test.ts (0 test)
+ ❯ src/components/__tests__/composer-attachment-send.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-sub-edge.test.ts (0 test)
+ ❯ src/styles/transition-semantics.test.ts (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-step-justification.test.tsx (0 test)
+ ❯ src/components/photo-problem-panel.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/point-placement.test.ts (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-angle-construction.test.ts (0 test)
+ ❯ src/components/photo-fan-stack.test.tsx (0 test)
+ ❯ src/components/__tests__/v92-composer-upload.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-annotations.test.ts (0 test)
+ ❯ src/components/hybrid-route-analyze-contract.test.ts (0 test)
+ ❯ src/components/__tests__/v942-claude-menu-capture.test.tsx (0 test)
+ ❯ src/components/photo-problem-flow.test.ts (0 test)
+ ❯ src/components/__tests__/landing-cta-flow.test.tsx (0 test)
+ ❯ src/components/failure-taxonomy-ui-contract.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-right-angle-witness.test.ts (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-label-formation.test.ts (0 test)
+ ❯ src/components/refusal-contract.test.tsx (0 test)
+ ❯ src/components/transport-policy.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-subentities.test.ts (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-presentation.test.ts (0 test)
+ ❯ src/components/hybrid-continuation-compatibility.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/interaction-state.test.ts (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-learner-formation.test.ts (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-camera-orbit-reliability.test.tsx (0 test)
+ ❯ src/components/illustrative-scene-label.test.tsx (0 test)
+ ❯ src/components/error-boundary.test.tsx (0 test)
+ ❯ src/components/photo-span-review.test.tsx (0 test)
+ ❯ src/components/numeric-goal-not-answered.test.tsx (0 test)
+ ❯ src/branding.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-section-vertex-identity.test.ts (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-causal-selection.test.ts (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-v12-camera-framing.test.ts (0 test)
+ ❯ src/components/learner-error.test.tsx (0 test)
+ ❯ src/components/header-identity.test.ts (0 test)
+ ❯ src/simulations/domains/geometry/exact-number.test.ts (0 test)
+ ❯ src/simulations/domains/geometry/polygon-triangulate.test.ts (0 test)
+ ❯ src/simulations/domains/geometry/pick-target.test.ts (0 test)
+ ❯ src/components/canvas-first-shell.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-chart.test.ts (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-roles.test.ts (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-hover.test.ts (0 test)
+ ❯ src/public-assets-hygiene.test.ts (0 test)
+ ❯ src/components/clarification-refusal.test.ts (0 test)
+ ❯ src/components/__tests__/sidebar-brand-wordmark.test.tsx (0 test)
+ ❯ src/llm/session-required.test.ts (0 test)
+ ❯ src/components/__tests__/landing-minimal-restructure.test.tsx (0 test)
+ ❯ src/llm/extract-image.test.ts (0 test)
+ ❯ src/state/workspace-lifecycle.test.ts (0 test)
+ ❯ src/state/history.test.ts (0 test)
+ ❯ src/components/__tests__/landing-hero-visual-lifecycle.test.tsx (0 test)
+ ❯ src/components/__tests__/landing-header-navigation.test.tsx (0 test)
+ ❯ src/components/__tests__/attachment-fidelity.test.tsx (0 test)
+ ❯ src/components/__tests__/landing-mobile-drawer.test.tsx (0 test)
+ ❯ src/state/store.test.ts (0 test)
+ ❯ src/components/__tests__/landing-footer-layout.test.tsx (0 test)
+ ❯ src/components/__tests__/sidebar-toggle-icon.test.tsx (0 test)
+ ❯ src/simulations/no-verdict.test.ts (0 test)
+ ❯ src/llm/input.test.ts (0 test)
+ ❯ src/styles/scrollbar-ownership.test.ts (0 test)
+ ❯ src/components/__tests__/v944-screen-capture.test.ts (0 test)
+ ❯ src/simulations/domains/semantic/semantic.test.ts (0 test)
+ ❯ src/simulations/registry.test.ts (0 test)
+ ❯ src/components/__tests__/landing-design-system.test.tsx (0 test)
+ ❯ src/components/__tests__/v945-preview.test.ts (0 test)
+ ❯ src/llm/offline-guard.test.ts (0 test)
+ ❯ src/rules-hygiene.test.ts (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-frame-scheduling.test.ts (0 test)
+ ❯ src/components/local-ai-keyless-ux.test.tsx (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-sphere-tangent-narration.test.ts (0 test)
+ ❯ src/simulations/domains/geometry/scene3d-camera-near-limit.test.ts (0 test)
+ ❯ src/components/analyze-error-message.test.ts (0 test)
+
+⎯⎯⎯⎯⎯ Failed Suites 192 ⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/branding.test.tsx [ src/branding.test.tsx ]
+ FAIL  src/code-index-sync.test.ts [ src/code-index-sync.test.ts ]
+ FAIL  src/evidence-provenance.test.ts [ src/evidence-provenance.test.ts ]
+ FAIL  src/public-assets-hygiene.test.ts [ src/public-assets-hygiene.test.ts ]
+ FAIL  src/rules-hygiene.test.ts [ src/rules-hygiene.test.ts ]
+ FAIL  src/test-tiers.test.ts [ src/test-tiers.test.ts ]
+ FAIL  src/vercel-config.test.ts [ src/vercel-config.test.ts ]
+ FAIL  src/components/adapter4-consumer.test.tsx [ src/components/adapter4-consumer.test.tsx ]
+ FAIL  src/components/admin-accounts-pagination.test.tsx [ src/components/admin-accounts-pagination.test.tsx ]
+ FAIL  src/components/analyze-error-message.test.ts [ src/components/analyze-error-message.test.ts ]
+ FAIL  src/components/attempt-identity.test.tsx [ src/components/attempt-identity.test.tsx ]
+ FAIL  src/components/axo-error-experience.test.tsx [ src/components/axo-error-experience.test.tsx ]
+ FAIL  src/components/axo-error-navigation-matrix.test.tsx [ src/components/axo-error-navigation-matrix.test.tsx ]
+ FAIL  src/components/axo-runtime-recovery.test.tsx [ src/components/axo-runtime-recovery.test.tsx ]
+ FAIL  src/components/AxoScrollbar.test.tsx [ src/components/AxoScrollbar.test.tsx ]
+ FAIL  src/components/canvas-first-shell.test.tsx [ src/components/canvas-first-shell.test.tsx ]
+ FAIL  src/components/clarification-refusal.test.ts [ src/components/clarification-refusal.test.ts ]
+ FAIL  src/components/construction-step-editor.test.tsx [ src/components/construction-step-editor.test.tsx ]
+ FAIL  src/components/control-layout.test.ts [ src/components/control-layout.test.ts ]
+ FAIL  src/components/error-boundary.test.tsx [ src/components/error-boundary.test.tsx ]
+ FAIL  src/components/failure-taxonomy-ui-contract.test.tsx [ src/components/failure-taxonomy-ui-contract.test.tsx ]
+ FAIL  src/components/header-identity.test.ts [ src/components/header-identity.test.ts ]
+ FAIL  src/components/hybrid-continuation-compatibility.test.tsx [ src/components/hybrid-continuation-compatibility.test.tsx ]
+ FAIL  src/components/hybrid-offline-service.test.tsx [ src/components/hybrid-offline-service.test.tsx ]
+ FAIL  src/components/hybrid-preview-contract.test.tsx [ src/components/hybrid-preview-contract.test.tsx ]
+ FAIL  src/components/hybrid-product-integration.test.tsx [ src/components/hybrid-product-integration.test.tsx ]
+ FAIL  src/components/hybrid-route-analyze-contract.test.ts [ src/components/hybrid-route-analyze-contract.test.ts ]
+ FAIL  src/components/illustrative-scene-label.test.tsx [ src/components/illustrative-scene-label.test.tsx ]
+ FAIL  src/components/learner-error.test.tsx [ src/components/learner-error.test.tsx ]
+ FAIL  src/components/local-ai-keyless-ux.test.tsx [ src/components/local-ai-keyless-ux.test.tsx ]
+ FAIL  src/components/navigation-account-and-history.test.tsx [ src/components/navigation-account-and-history.test.tsx ]
+ FAIL  src/components/numeric-goal-not-answered.test.tsx [ src/components/numeric-goal-not-answered.test.tsx ]
+ FAIL  src/components/phase-b-views.test.tsx [ src/components/phase-b-views.test.tsx ]
+ FAIL  src/components/photo-fan-stack.test.tsx [ src/components/photo-fan-stack.test.tsx ]
+ FAIL  src/components/photo-problem-flow.test.ts [ src/components/photo-problem-flow.test.ts ]
+ FAIL  src/components/photo-problem-panel.test.tsx [ src/components/photo-problem-panel.test.tsx ]
+ FAIL  src/components/photo-span-review.test.tsx [ src/components/photo-span-review.test.tsx ]
+ FAIL  src/components/problem-statement-source.test.tsx [ src/components/problem-statement-source.test.tsx ]
+ FAIL  src/components/record-scene-identity.test.tsx [ src/components/record-scene-identity.test.tsx ]
+ FAIL  src/components/refusal-contract.test.tsx [ src/components/refusal-contract.test.tsx ]
+ FAIL  src/components/scene3d-envelope-boundary.test.tsx [ src/components/scene3d-envelope-boundary.test.tsx ]
+ FAIL  src/components/sidebar-scrollbar-refinement.test.tsx [ src/components/sidebar-scrollbar-refinement.test.tsx ]
+ FAIL  src/components/slice1-shell.test.tsx [ src/components/slice1-shell.test.tsx ]
+ FAIL  src/components/slice2-composer.test.tsx [ src/components/slice2-composer.test.tsx ]
+ FAIL  src/components/submission-identity.test.tsx [ src/components/submission-identity.test.tsx ]
+ FAIL  src/components/transport-policy.test.tsx [ src/components/transport-policy.test.tsx ]
+ FAIL  src/components/ui-hygiene.test.ts [ src/components/ui-hygiene.test.ts ]
+ FAIL  src/components/ux-shell.test.tsx [ src/components/ux-shell.test.tsx ]
+ FAIL  src/components/workspace-layout-and-controls.test.tsx [ src/components/workspace-layout-and-controls.test.tsx ]
+ FAIL  src/state/history.test.ts [ src/state/history.test.ts ]
+ FAIL  src/state/store.test.ts [ src/state/store.test.ts ]
+ FAIL  src/state/view-history.test.tsx [ src/state/view-history.test.tsx ]
+ FAIL  src/state/workspace-lifecycle.test.ts [ src/state/workspace-lifecycle.test.ts ]
+ FAIL  src/state/workspace-single-instance-navigation.test.tsx [ src/state/workspace-single-instance-navigation.test.tsx ]
+ FAIL  src/llm/extract-image.test.ts [ src/llm/extract-image.test.ts ]
+ FAIL  src/llm/input.test.ts [ src/llm/input.test.ts ]
+ FAIL  src/llm/local-runtime-retry.test.ts [ src/llm/local-runtime-retry.test.ts ]
+ FAIL  src/llm/offline-guard.test.ts [ src/llm/offline-guard.test.ts ]
+ FAIL  src/llm/session-required.test.ts [ src/llm/session-required.test.ts ]
+ FAIL  src/styles/class-coverage.test.ts [ src/styles/class-coverage.test.ts ]
+ FAIL  src/styles/scrollbar-ownership.test.ts [ src/styles/scrollbar-ownership.test.ts ]
+ FAIL  src/styles/tokens.test.ts [ src/styles/tokens.test.ts ]
+ FAIL  src/styles/transition-semantics.test.ts [ src/styles/transition-semantics.test.ts ]
+ FAIL  src/simulations/no-verdict.test.ts [ src/simulations/no-verdict.test.ts ]
+ FAIL  src/simulations/registry.test.ts [ src/simulations/registry.test.ts ]
+ FAIL  src/components/geometry2d/geometry2d-illustration-system.test.tsx [ src/components/geometry2d/geometry2d-illustration-system.test.tsx ]
+ FAIL  src/state/__tests__/workspace-tab-close.test.tsx [ src/state/__tests__/workspace-tab-close.test.tsx ]
+ FAIL  src/components/__tests__/attachment-fidelity.test.tsx [ src/components/__tests__/attachment-fidelity.test.tsx ]
+ FAIL  src/components/__tests__/composer-attachment-send.test.tsx [ src/components/__tests__/composer-attachment-send.test.tsx ]
+ FAIL  src/components/__tests__/geometry-toolbar-interactions.test.tsx [ src/components/__tests__/geometry-toolbar-interactions.test.tsx ]
+ FAIL  src/components/__tests__/header-sidebar-icon-alignment.test.tsx [ src/components/__tests__/header-sidebar-icon-alignment.test.tsx ]
+ FAIL  src/components/__tests__/landing-auth-navigation.test.tsx [ src/components/__tests__/landing-auth-navigation.test.tsx ]
+ FAIL  src/components/__tests__/landing-auth-sync.test.tsx [ src/components/__tests__/landing-auth-sync.test.tsx ]
+ FAIL  src/components/__tests__/landing-cta-flow.test.tsx [ src/components/__tests__/landing-cta-flow.test.tsx ]
+ FAIL  src/components/__tests__/landing-design-system.test.tsx [ src/components/__tests__/landing-design-system.test.tsx ]
+ FAIL  src/components/__tests__/landing-footer-layout.test.tsx [ src/components/__tests__/landing-footer-layout.test.tsx ]
+ FAIL  src/components/__tests__/landing-header-navigation.test.tsx [ src/components/__tests__/landing-header-navigation.test.tsx ]
+ FAIL  src/components/__tests__/landing-hero-visual-lifecycle.test.tsx [ src/components/__tests__/landing-hero-visual-lifecycle.test.tsx ]
+ FAIL  src/components/__tests__/landing-minimal-restructure.test.tsx [ src/components/__tests__/landing-minimal-restructure.test.tsx ]
+ FAIL  src/components/__tests__/landing-mobile-drawer.test.tsx [ src/components/__tests__/landing-mobile-drawer.test.tsx ]
+ FAIL  src/components/__tests__/LeftSidebar.v9_2.test.tsx [ src/components/__tests__/LeftSidebar.v9_2.test.tsx ]
+ FAIL  src/components/__tests__/sidebar-brand-wordmark.test.tsx [ src/components/__tests__/sidebar-brand-wordmark.test.tsx ]
+ FAIL  src/components/__tests__/sidebar-empty-state.test.tsx [ src/components/__tests__/sidebar-empty-state.test.tsx ]
+ FAIL  src/components/__tests__/sidebar-problem-group-header.test.tsx [ src/components/__tests__/sidebar-problem-group-header.test.tsx ]
+ FAIL  src/components/__tests__/sidebar-toggle-icon.test.tsx [ src/components/__tests__/sidebar-toggle-icon.test.tsx ]
+ FAIL  src/components/__tests__/step-edit-camera-invariance.test.tsx [ src/components/__tests__/step-edit-camera-invariance.test.tsx ]
+ FAIL  src/components/__tests__/v92-composer-upload.test.tsx [ src/components/__tests__/v92-composer-upload.test.tsx ]
+ FAIL  src/components/__tests__/v942-claude-menu-capture.test.tsx [ src/components/__tests__/v942-claude-menu-capture.test.tsx ]
+ FAIL  src/components/__tests__/v943-ux-lifecycle-sidebar.test.tsx [ src/components/__tests__/v943-ux-lifecycle-sidebar.test.tsx ]
+ FAIL  src/components/__tests__/v944-screen-capture.test.ts [ src/components/__tests__/v944-screen-capture.test.ts ]
+ FAIL  src/components/__tests__/v945-preview.test.ts [ src/components/__tests__/v945-preview.test.ts ]
+ FAIL  src/components/__tests__/workspace-tabbar-refinement.test.tsx [ src/components/__tests__/workspace-tabbar-refinement.test.tsx ]
+ FAIL  src/simulations/domains/semantic/semantic.test.ts [ src/simulations/domains/semantic/semantic.test.ts ]
+ FAIL  src/simulations/domains/geometry/adapter3-simulation-demos.test.tsx [ src/simulations/domains/geometry/adapter3-simulation-demos.test.tsx ]
+ FAIL  src/simulations/domains/geometry/axo-continuous-construction-invariants.test.tsx [ src/simulations/domains/geometry/axo-continuous-construction-invariants.test.tsx ]
+ FAIL  src/simulations/domains/geometry/axo-cross-family-scene3d-acceptance.test.tsx [ src/simulations/domains/geometry/axo-cross-family-scene3d-acceptance.test.tsx ]
+ FAIL  src/simulations/domains/geometry/axo-final-pedagogical-geometry-acceptance-gate.test.tsx [ src/simulations/domains/geometry/axo-final-pedagogical-geometry-acceptance-gate.test.tsx ]
+ FAIL  src/simulations/domains/geometry/axo-final-pedagogical-regression-gate.test.tsx [ src/simulations/domains/geometry/axo-final-pedagogical-regression-gate.test.tsx ]
+ FAIL  src/simulations/domains/geometry/axo-pedagogical-presentation-hardening.test.tsx [ src/simulations/domains/geometry/axo-pedagogical-presentation-hardening.test.tsx ]
+ FAIL  src/simulations/domains/geometry/axo-pedagogical-presentation-policy.test.tsx [ src/simulations/domains/geometry/axo-pedagogical-presentation-policy.test.tsx ]
+ FAIL  src/simulations/domains/geometry/axo-reliability-gate.test.tsx [ src/simulations/domains/geometry/axo-reliability-gate.test.tsx ]
+ FAIL  src/simulations/domains/geometry/axo-root-cause-visual-regression.test.tsx [ src/simulations/domains/geometry/axo-root-cause-visual-regression.test.tsx ]
+ FAIL  src/simulations/domains/geometry/axo-semantic-construction-hardening.test.tsx [ src/simulations/domains/geometry/axo-semantic-construction-hardening.test.tsx ]
+ FAIL  src/simulations/domains/geometry/axo-sphere-and-cross-family-pedagogical-gate.test.tsx [ src/simulations/domains/geometry/axo-sphere-and-cross-family-pedagogical-gate.test.tsx ]
+ FAIL  src/simulations/domains/geometry/axo-ui-ux-and-pedagogical-presentation-audit.test.tsx [ src/simulations/domains/geometry/axo-ui-ux-and-pedagogical-presentation-audit.test.tsx ]
+ FAIL  src/simulations/domains/geometry/backend-dynamic-scene3d-contract.test.tsx [ src/simulations/domains/geometry/backend-dynamic-scene3d-contract.test.tsx ]
+ FAIL  src/simulations/domains/geometry/backend-geometry-contracts.test.ts [ src/simulations/domains/geometry/backend-geometry-contracts.test.ts ]
+ FAIL  src/simulations/domains/geometry/camera-locate-benchmark.test.ts [ src/simulations/domains/geometry/camera-locate-benchmark.test.ts ]
+ FAIL  src/simulations/domains/geometry/camera-locate.test.ts [ src/simulations/domains/geometry/camera-locate.test.ts ]
+ FAIL  src/simulations/domains/geometry/construction-step-visibility.test.tsx [ src/simulations/domains/geometry/construction-step-visibility.test.tsx ]
+ FAIL  src/simulations/domains/geometry/dynamic-construction-scene3d.test.tsx [ src/simulations/domains/geometry/dynamic-construction-scene3d.test.tsx ]
+ FAIL  src/simulations/domains/geometry/exact-number.test.ts [ src/simulations/domains/geometry/exact-number.test.ts ]
+ FAIL  src/simulations/domains/geometry/final-quality.test.tsx [ src/simulations/domains/geometry/final-quality.test.tsx ]
+ FAIL  src/simulations/domains/geometry/fixture-point-identity.test.tsx [ src/simulations/domains/geometry/fixture-point-identity.test.tsx ]
+ FAIL  src/simulations/domains/geometry/geometry-library-expansion.test.ts [ src/simulations/domains/geometry/geometry-library-expansion.test.ts ]
+ FAIL  src/simulations/domains/geometry/geometry-relationship-presentation.test.tsx [ src/simulations/domains/geometry/geometry-relationship-presentation.test.tsx ]
+ FAIL  src/simulations/domains/geometry/interaction-state.test.ts [ src/simulations/domains/geometry/interaction-state.test.ts ]
+ FAIL  src/simulations/domains/geometry/object-relations.test.tsx [ src/simulations/domains/geometry/object-relations.test.tsx ]
+ FAIL  src/simulations/domains/geometry/object-selection-and-tooltip.test.tsx [ src/simulations/domains/geometry/object-selection-and-tooltip.test.tsx ]
+ FAIL  src/simulations/domains/geometry/pick-target.test.ts [ src/simulations/domains/geometry/pick-target.test.ts ]
+ FAIL  src/simulations/domains/geometry/plane-and-section-invariants.test.tsx [ src/simulations/domains/geometry/plane-and-section-invariants.test.tsx ]
+ FAIL  src/simulations/domains/geometry/plane-and-section-presentation-policy.test.tsx [ src/simulations/domains/geometry/plane-and-section-presentation-policy.test.tsx ]
+ FAIL  src/simulations/domains/geometry/plane-extent-and-step-regression.test.tsx [ src/simulations/domains/geometry/plane-extent-and-step-regression.test.tsx ]
+ FAIL  src/simulations/domains/geometry/point-placement.test.ts [ src/simulations/domains/geometry/point-placement.test.ts ]
+ FAIL  src/simulations/domains/geometry/polygon-triangulate.test.ts [ src/simulations/domains/geometry/polygon-triangulate.test.ts ]
+ FAIL  src/simulations/domains/geometry/prism-ui-integration.test.tsx [ src/simulations/domains/geometry/prism-ui-integration.test.tsx ]
+ FAIL  src/simulations/domains/geometry/product-envelope-rendering.test.tsx [ src/simulations/domains/geometry/product-envelope-rendering.test.tsx ]
+ FAIL  src/simulations/domains/geometry/rectangular-pyramid-ui-integration.test.tsx [ src/simulations/domains/geometry/rectangular-pyramid-ui-integration.test.tsx ]
+ FAIL  src/simulations/domains/geometry/scene3d-angle-construction.test.ts [ src/simulations/domains/geometry/scene3d-angle-construction.test.ts ]
+ FAIL  src/simulations/domains/geometry/scene3d-annotations.test.ts [ src/simulations/domains/geometry/scene3d-annotations.test.ts ]
+ FAIL  src/simulations/domains/geometry/scene3d-auxiliary.test.ts [ src/simulations/domains/geometry/scene3d-auxiliary.test.ts ]
+ FAIL  src/simulations/domains/geometry/scene3d-camera-framing-readability.test.tsx [ src/simulations/domains/geometry/scene3d-camera-framing-readability.test.tsx ]
+ FAIL  src/simulations/domains/geometry/scene3d-camera-near-limit.test.ts [ src/simulations/domains/geometry/scene3d-camera-near-limit.test.ts ]
+ FAIL  src/simulations/domains/geometry/scene3d-camera-orbit-reliability.test.tsx [ src/simulations/domains/geometry/scene3d-camera-orbit-reliability.test.tsx ]
+ FAIL  src/simulations/domains/geometry/scene3d-camera.test.ts [ src/simulations/domains/geometry/scene3d-camera.test.ts ]
+ FAIL  src/simulations/domains/geometry/scene3d-causal-colors.test.tsx [ src/simulations/domains/geometry/scene3d-causal-colors.test.tsx ]
+ FAIL  src/simulations/domains/geometry/scene3d-causal-selection.test.ts [ src/simulations/domains/geometry/scene3d-causal-selection.test.ts ]
+ FAIL  src/simulations/domains/geometry/scene3d-chart.test.ts [ src/simulations/domains/geometry/scene3d-chart.test.ts ]
+ FAIL  src/simulations/domains/geometry/scene3d-construction-integrity-audit.test.tsx [ src/simulations/domains/geometry/scene3d-construction-integrity-audit.test.tsx ]
+ FAIL  src/simulations/domains/geometry/scene3d-continuation-provenance-symbolic.test.tsx [ src/simulations/domains/geometry/scene3d-continuation-provenance-symbolic.test.tsx ]
+ FAIL  src/simulations/domains/geometry/scene3d-cross-family-audit.test.tsx [ src/simulations/domains/geometry/scene3d-cross-family-audit.test.tsx ]
+ FAIL  src/simulations/domains/geometry/scene3d-curved-transitions.test.ts [ src/simulations/domains/geometry/scene3d-curved-transitions.test.ts ]
+ FAIL  src/simulations/domains/geometry/scene3d-dimension-reliability.test.tsx [ src/simulations/domains/geometry/scene3d-dimension-reliability.test.tsx ]
+ FAIL  src/simulations/domains/geometry/scene3d-final-frame-quality.test.tsx [ src/simulations/domains/geometry/scene3d-final-frame-quality.test.tsx ]
+ FAIL  src/simulations/domains/geometry/scene3d-focus-mode.test.tsx [ src/simulations/domains/geometry/scene3d-focus-mode.test.tsx ]
+ FAIL  src/simulations/domains/geometry/scene3d-frame-scheduling.test.ts [ src/simulations/domains/geometry/scene3d-frame-scheduling.test.ts ]
+ FAIL  src/simulations/domains/geometry/scene3d-geometry-timeline.test.tsx [ src/simulations/domains/geometry/scene3d-geometry-timeline.test.tsx ]
+ FAIL  src/simulations/domains/geometry/scene3d-goal-authority.test.tsx [ src/simulations/domains/geometry/scene3d-goal-authority.test.tsx ]
+ FAIL  src/simulations/domains/geometry/scene3d-goal-aware-scaffolding.test.tsx [ src/simulations/domains/geometry/scene3d-goal-aware-scaffolding.test.tsx ]
+ FAIL  src/simulations/domains/geometry/scene3d-hidden-lines.test.tsx [ src/simulations/domains/geometry/scene3d-hidden-lines.test.tsx ]
+ FAIL  src/simulations/domains/geometry/scene3d-hover.test.ts [ src/simulations/domains/geometry/scene3d-hover.test.ts ]
+ FAIL  src/simulations/domains/geometry/scene3d-hybrid-contract-matrix.test.ts [ src/simulations/domains/geometry/scene3d-hybrid-contract-matrix.test.ts ]
+ FAIL  src/simulations/domains/geometry/scene3d-hybrid-generalization.test.tsx [ src/simulations/domains/geometry/scene3d-hybrid-generalization.test.tsx ]
+ FAIL  src/simulations/domains/geometry/scene3d-label-formation.test.ts [ src/simulations/domains/geometry/scene3d-label-formation.test.ts ]
+ FAIL  src/simulations/domains/geometry/scene3d-learner-formation.test.ts [ src/simulations/domains/geometry/scene3d-learner-formation.test.ts ]
+ FAIL  src/simulations/domains/geometry/scene3d-master-semantic-fidelity.test.tsx [ src/simulations/domains/geometry/scene3d-master-semantic-fidelity.test.tsx ]
+ FAIL  src/simulations/domains/geometry/scene3d-no-answer-surface.test.tsx [ src/simulations/domains/geometry/scene3d-no-answer-surface.test.tsx ]
+ FAIL  src/simulations/domains/geometry/scene3d-occlusion-gates.test.ts [ src/simulations/domains/geometry/scene3d-occlusion-gates.test.ts ]
+ FAIL  src/simulations/domains/geometry/scene3d-page.test.tsx [ src/simulations/domains/geometry/scene3d-page.test.tsx ]
+ FAIL  src/simulations/domains/geometry/scene3d-panels.test.tsx [ src/simulations/domains/geometry/scene3d-panels.test.tsx ]
+ FAIL  src/simulations/domains/geometry/scene3d-pedagogical-step-refinement.test.tsx [ src/simulations/domains/geometry/scene3d-pedagogical-step-refinement.test.tsx ]
+ FAIL  src/simulations/domains/geometry/scene3d-pedagogical-validation.test.tsx [ src/simulations/domains/geometry/scene3d-pedagogical-validation.test.tsx ]
+ FAIL  src/simulations/domains/geometry/scene3d-playback.test.tsx [ src/simulations/domains/geometry/scene3d-playback.test.tsx ]
+ FAIL  src/simulations/domains/geometry/scene3d-presentation.test.ts [ src/simulations/domains/geometry/scene3d-presentation.test.ts ]
+ FAIL  src/simulations/domains/geometry/scene3d-right-angle-witness.test.ts [ src/simulations/domains/geometry/scene3d-right-angle-witness.test.ts ]
+ FAIL  src/simulations/domains/geometry/scene3d-rim-reuse.test.ts [ src/simulations/domains/geometry/scene3d-rim-reuse.test.ts ]
+ FAIL  src/simulations/domains/geometry/scene3d-roles.test.ts [ src/simulations/domains/geometry/scene3d-roles.test.ts ]
+ FAIL  src/simulations/domains/geometry/scene3d-section-narration.test.ts [ src/simulations/domains/geometry/scene3d-section-narration.test.ts ]
+ FAIL  src/simulations/domains/geometry/scene3d-section-vertex-identity.test.ts [ src/simulations/domains/geometry/scene3d-section-vertex-identity.test.ts ]
+ FAIL  src/simulations/domains/geometry/scene3d-section.test.ts [ src/simulations/domains/geometry/scene3d-section.test.ts ]
+ FAIL  src/simulations/domains/geometry/scene3d-semantic-policy.test.tsx [ src/simulations/domains/geometry/scene3d-semantic-policy.test.tsx ]
+ FAIL  src/simulations/domains/geometry/scene3d-sphere-tangent-narration.test.ts [ src/simulations/domains/geometry/scene3d-sphere-tangent-narration.test.ts ]
+ FAIL  src/simulations/domains/geometry/scene3d-standardization.test.tsx [ src/simulations/domains/geometry/scene3d-standardization.test.tsx ]
+ FAIL  src/simulations/domains/geometry/scene3d-step-justification.test.tsx [ src/simulations/domains/geometry/scene3d-step-justification.test.tsx ]
+ FAIL  src/simulations/domains/geometry/scene3d-steps-panel.test.tsx [ src/simulations/domains/geometry/scene3d-steps-panel.test.tsx ]
+ FAIL  src/simulations/domains/geometry/scene3d-structured-scaffolding-audit.test.tsx [ src/simulations/domains/geometry/scene3d-structured-scaffolding-audit.test.tsx ]
+ FAIL  src/simulations/domains/geometry/scene3d-sub-edge.test.ts [ src/simulations/domains/geometry/scene3d-sub-edge.test.ts ]
+ FAIL  src/simulations/domains/geometry/scene3d-subentities.test.ts [ src/simulations/domains/geometry/scene3d-subentities.test.ts ]
+ FAIL  src/simulations/domains/geometry/scene3d-unified-materials.test.ts [ src/simulations/domains/geometry/scene3d-unified-materials.test.ts ]
+ FAIL  src/simulations/domains/geometry/scene3d-v12-camera-framing.test.ts [ src/simulations/domains/geometry/scene3d-v12-camera-framing.test.ts ]
+ FAIL  src/simulations/domains/geometry/scene3d-zup-lifecycle.test.tsx [ src/simulations/domains/geometry/scene3d-zup-lifecycle.test.tsx ]
+ FAIL  src/simulations/domains/geometry/scene3d.test.tsx [ src/simulations/domains/geometry/scene3d.test.tsx ]
+ FAIL  src/simulations/domains/geometry/Scene3DExplorer.test.tsx [ src/simulations/domains/geometry/Scene3DExplorer.test.tsx ]
+ FAIL  src/simulations/domains/geometry/semantic-dumb-frontend.test.ts [ src/simulations/domains/geometry/semantic-dumb-frontend.test.ts ]
+ FAIL  src/simulations/domains/geometry/simulation-coverage-fixes.test.tsx [ src/simulations/domains/geometry/simulation-coverage-fixes.test.tsx ]
+ FAIL  src/simulations/domains/geometry/simulation-error-recovery.test.tsx [ src/simulations/domains/geometry/simulation-error-recovery.test.tsx ]
+ FAIL  src/simulations/domains/geometry/simulation-learning-ux-session2.test.tsx [ src/simulations/domains/geometry/simulation-learning-ux-session2.test.tsx ]
+ FAIL  src/simulations/domains/geometry/simulation-visual-consistency-session1.test.tsx [ src/simulations/domains/geometry/simulation-visual-consistency-session1.test.tsx ]
+ FAIL  src/simulations/domains/geometry/step-continuity-and-scene-invariants.test.tsx [ src/simulations/domains/geometry/step-continuity-and-scene-invariants.test.tsx ]
+ FAIL  src/simulations/domains/geometry/unnamed-point-step-title.test.ts [ src/simulations/domains/geometry/unnamed-point-step-title.test.ts ]
+ FAIL  src/simulations/domains/geometry/v9413-geometry-rendering-integrity.test.tsx [ src/simulations/domains/geometry/v9413-geometry-rendering-integrity.test.tsx ]
+ FAIL  src/simulations/domains/geometry/visual-closure.test.tsx [ src/simulations/domains/geometry/visual-closure.test.tsx ]
+Error: Vitest failed to find the runner. One of the following is possible:
+- "vitest" is imported directly without running "vitest" command
+- "vitest" is imported inside "globalSetup" (to fix this, use "setupFiles" instead, because "globalSetup" runs in a different context)
+- "vitest" is imported inside Vite / Vitest config file
+- Otherwise, it might be a Vitest bug. Please report it to https://github.com/vitest-dev/vitest/issues
+
+ ❯ src/test-setup.ts:13:1
+     11| export const BLOCK_MESSAGE = "Network call blocked during offline vite…
+     12|
+     13| beforeEach(() => {
+       | ^
+     14|   globalThis.fetch = (async (input: RequestInfo | URL) => {
+     15|     throw new Error(`${BLOCK_MESSAGE} (${String(input)})`);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/192]⎯
+
+
+ Test Files  192 failed (192)
+      Tests  no tests
+   Start at  21:34:36
+   Duration  24.96s (transform 75ms, setup 0ms, import 0ms, tests 0ms, environment 15ms)
+
+
+  ✘ vitest (toàn bộ frontend) — 27.2s  (exit 1)
+
+> algo-sim-frontend@0.1.0 build
+> tsc -b && vite build
+
+[36mvite v6.4.6 [32mbuilding for production...[36m[39m
+transforming...
+[32m✓[39m 125 modules transformed.
+rendering chunks...
+computing gzip size...
+[2mdist/[22m[32mindex.html                           [39m[1m[2m    1.11 kB[22m[1m[22m[2m │ gzip:   0.53 kB[22m
+[2mdist/[22m[32massets/pdf.worker.min-CIqJB0yW.mjs   [39m[1m[2m1,271.92 kB[22m[1m[22m
+[2mdist/[22m[35massets/index-CIkMycCD.css            [39m[1m[2m  409.10 kB[22m[1m[22m[2m │ gzip:  64.27 kB[22m
+[2mdist/[22m[36massets/pdf-AVAxhmeW.js               [39m[1m[33m  501.34 kB[39m[22m[2m │ gzip: 150.11 kB[22m
+[2mdist/[22m[36massets/vendor-three-DZzGZQF_.js      [39m[1m[33m  568.24 kB[39m[22m[2m │ gzip: 143.15 kB[22m
+[2mdist/[22m[36massets/index-BpsD5t2a.js             [39m[1m[33m1,097.89 kB[39m[22m[2m │ gzip: 316.61 kB[22m
+[2mdist/[22m[36massets/geometry-samples-DJZVi0c4.js  [39m[1m[33m1,399.94 kB[39m[22m[2m │ gzip: 263.90 kB[22m
+[33m
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[32m✓ built in 5.24s[39m
+
+  ✔ typecheck + build production — 6.3s
+✔ n1_thoi_dinh_thu_tu                [PASS   ] dừng=—  bước=6  cảnh=8
+    dựng đỉnh thứ tư từ vectơ · đo tới đường · đáp số vô tỉ √3
+    loại: line3,point3,quantity,vector3 · producer 5/8 · depends 5/8 · sự kiện 6
+✔ n2_lang_tru_xien_hai_vecto         [PASS   ] dừng=—  bước=7  cảnh=10
+    lăng trụ XIÊN · hai vectơ dẫn xuất · trung điểm · 3√3
+    loại: line3,point3,quantity,vector3 · producer 6/10 · depends 6/10 · sự kiện 7
+✔ t3_hop_tinh_tien_day_chuyen        [PASS   ] dừng=—  bước=10  cảnh=13
+    dây chuyền tịnh tiến 4 đỉnh · chuỗi sâu · 3√89/5
+    loại: line3,point3,quantity,vector3 · producer 9/13 · depends 9/13 · sự kiện 10
+✔ t4_mat_xich_trong_chuoi_sau        [PASS   ] dừng=—  bước=9  cảnh=12
+    hình chiếu trong chuỗi phụ thuộc · 2√2
+    loại: line3,plane3,point3,quantity,vector3 · producer 8/12 · depends 8/12 · sự kiện 9
+✔ n4_giao_duong_mat_roi_do           [REFUSAL] dừng=GROUNDING  bước=None  cảnh=None
+    CỔNG TỪ CHỐI: trích dẫn dữ kiện không có trong hợp đồng
+    INPUT_NOT_GROUNDED A: source_fact_id 'A(0; 0; 0)' không có trong RequestContract; B: source_fact_id 'B(2; 0; 0)' không có trong RequestContract; C: source_fact_id 'C(2; 2; 0)' không có trong RequestContract
+
+── chạy RÚT GỌN (artifact không lưu hợp đồng ⇒ bỏ grounding) ──
+✔ v2_04_thiet_dien_goc_va_the_tich   bước=12 cảnh=13  THIẾT DIỆN · góc · thể tích
+    loại: plane3,point3,quantity,section,solid
+
+  DEMO_CASES               5
+  DEMO_REPLAY_PASS         5/5
+  REDUCED_CHAIN_CASES      1/1
+
+  ✔ tập demo khoá luận — 0.6s
+✔ toạ độ ký hiệu tới kernel            mong=STATIC             thực=STATIC
+    #0 IR_NOT_EXACT_RATIONAL: 'A[0]' — cần số hữu tỉ chính xác, vd 3 hoặc -1/2 hoặc "4/3", có {'kind': 'var', 'name': 'a'} —
+✔ toán hạng SAI KIỂU tới kernel        mong=SCHEMA             thực=SCHEMA
+    `angle_cos.of` sai kiểu: 'd' khai 'line3'. Đường thẳng không có chiều nên không cho được dấu — dựng vectơ bằng `vector_f
+✔ ràng buộc LẦN ĐẦU không khai         mong=OK_SAU_CHUAN_HOA   thực=OK_SAU_CHUAN_HOA
+    chạy được, 3 bước
+✔ ràng buộc lần đầu TRONG NHÁNH        mong=STATIC             thực=STATIC
+    #2 CONDITIONAL_UNINITIALIZED_TARGET: 'M' — cần khai trong memory_declarations, hoặc dựng ngoài nhánh, có ràng buộc lần đ
+✔ toạ độ THÔ ở một ô TÊN               mong=SCHEMA             thực=SCHEMA
+    Lỗi cú pháp schema SemanticProgramSpec: 1 validation error for SemanticProgramSpec
+statements.0.construct_point.expr.tra
+✔ rửa năng lực qua biểu thức lồng      mong=SCHEMA             thực=SCHEMA
+    Lỗi cú pháp schema SemanticProgramSpec: 1 validation error for SemanticProgramSpec
+statements.0.construct_point.expr.tra
+
+  BIÊN ĐÚNG KỲ VỌNG      6/6
+  NÉM RA NGOÀI (=500)    0
+
+  ✔ bề mặt sập của demo — 0.4s
+
+── TỔNG KẾT ──
+  ✔ pytest (toàn bộ backend)           1300.1s   (engine tất định, validator, cổng phạm vi, lớp học)
+  ✘ vitest (toàn bộ frontend)          27.2s   (module, renderer, guard kiến trúc, manifest)
+  ✔ typecheck + build production       6.3s   (cổng kiểu duy nhất của repo)
+  ✔ tập demo khoá luận                 0.6s   (chuỗi dựng tất định chạy hết, thiết diện/thể tích ra hình)
+  ✔ bề mặt sập của demo                0.4s   (sáu biên từ chối ĐÚNG KIỂU, không ném 500)
+
+Tổng: 1334.6s
+
+FULL_PRODUCT_GATE_FAIL — không cổng con nào được bỏ qua.
+full-gate exit 1

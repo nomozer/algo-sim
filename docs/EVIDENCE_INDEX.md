@@ -1,3 +1,18 @@
+## WAVE_ID = AXO_FINAL_MAIN_SYNC_RELEASE_CANDIDATE
+
+- `RUN_ID` = final-main-sync-release-candidate
+- `REPORT` = docs/evaluation/geometry/runs/final-main-sync-release-candidate/FINAL_RELEASE_CANDIDATE_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/final-main-sync-release-candidate
+- `START_BASE` = 7528dddca (integration branch) + main 9809ece5c
+- `CODE_COMMIT` = 4aad4bd84 (merge main: CORS + worker lifespan in main.py) · 7910681a2 (governance guards re-anchored to CACHE 159) · 1f998ca7b (Session 2 E2E harness keeps Host); freeze b0bb8e8fa (145 files, tree 39950c4f6a357ced…); Full T3 PASS on eb9e7254e
+- `CLASSIFICATION` = MAIN_SYNCHRONIZATION + PUBLICATION_AUDIT + RELEASE_CANDIDATE_ACCEPTANCE + WORKER_CONFIRMATION (Windows + Linux container) + BROWSER (Tier B, Tier C-offline, landing/auth/admin) + INTEGRATED_REFREEZE + FULL_T3
+- `PRODUCT_CHANGE` = YES (merge of main's security / landing / deploy work; CACHE_VERSION 159 and the lock unchanged, lock verified)
+- `MODEL_REQUEST_COUNT` = 0
+- `CORRECTS` = integrated-security-release (main): its governance test pinned CACHE 158 and core paths equal to 4978ac01f, true for main alone; on the integrated tree the guards are re-anchored (CACHE 159, core unchanged vs the pre-merge integrated freeze) · construction-worker-isolation: ISSUE-OPS-MAIN-ADVANCED-AFTER-08B40CC3C resolved on the branch
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = FINAL_FULL_T3_REPORT.json; WORKER_RUNTIME_CONFIRMATION_REPORT.json; FINAL_BROWSER_ACCEPTANCE_REPORT.json; FINAL_SECURITY_ACCEPTANCE_REPORT.json; HISTORICAL_LOG_PUBLICATION_SECURITY_AUDIT.json; FINAL_CACHE_IDENTITY_REPORT.json; receipts/*; e2e/*; landing/*; run.json
+- `LIMITATIONS` = publication BLOCKED until the owner approves 12 scoped entries; VPS / real Vercel NOT_MEASURED; Tier C-live and external independence NOT_MEASURED; Linux = dev-host WSL2 container; verify-hybrid-product-e2e.mjs still rewrites Host
+
 ## WAVE_ID = AXO_CONSTRUCTION_WORKER_ISOLATION_INTEGRATED_CANDIDATE
 
 - `RUN_ID` = construction-worker-isolation
@@ -9,7 +24,7 @@
 - `PRODUCT_CHANGE` = YES (backend/app/simulation/construction/, backend/app/main.py lifespan; CACHE_VERSION 159 and cache_identity.lock.json unchanged, lock verified)
 - `MODEL_REQUEST_COUNT` = 0
 - `CORRECTS` = optimized-engine-final-runtime-closure/COORDINATED_INTEGRATION_HANDOFF.md §3 ("0 code conflicts": true against Session 1 only; against WT3 3 code conflicts) · own receipt light_route_benchmark_09647c0d7.json `after_terminate_survivors` (liveness check counted exited processes still held by our handle; replaced by an exit-code check)
-- `CORRECTED_BY` = NONE
+- `CORRECTED_BY` = final-main-sync-release-candidate (main merged; the integrated candidate of this run was re-frozen as b0bb8e8fa after the merge)
 - `VERIFICATION` = WORKER_ACCEPTANCE_PREREGISTRATION.md (committed before the final benchmark); LIGHT_ROUTE_LATENCY_BENCHMARK.json; LINUX_WORKER_RUNTIME_ACCEPTANCE.json; WORKER_LIFECYCLE_AND_FAULT_ACCEPTANCE.json; CONSTRUCTION_IPC_EXACTNESS_REPORT.json; REAL_ANALYZE_BROWSER_ACCEPTANCE.json; INTEGRATED_FULL_T3_REPORT.json; receipts/*; e2e/*; run.json
 - `LIMITATIONS` = INTERNAL_PROSPECTIVE only (accept3/accept4 opened earlier; EXTERNAL_INDEPENDENCE NOT_MEASURED); Tier C-live NOT_MEASURED; Linux = WSL2 container on the dev host (client inside the same cgroup), not the VPS; Model 1 resident memory not re-measured; no hard kill of running jobs; push blocked by 220 historical traceback lines (owner waiver); main advanced 5 commits not integrated
 

@@ -1,0 +1,63 @@
+{
+ "schema": "axo-final-security-acceptance/1",
+ "subject": "eb9e7254e",
+ "release_blocking_vulnerabilities": 0,
+ "checks": {
+  "authentication_authorization": {
+   "evidence": "test_deployment_security.py + test_auth_api.py (in Full T3 PASS); landing/auth harness: public admin registration 403, student -> admin API 403, logout -> /api/history 401, admin RBAC pass",
+   "status": "PASS"
+  },
+  "csrf_origin_guard": {
+   "evidence": "main 473cb68de; real browser flows pass when the proxy keeps Host; harness-only Host rewrite found and fixed for the Session 2 harness",
+   "status": "PASS"
+  },
+  "cookies": {
+   "evidence": "Set-Cookie on login over http: HttpOnly; SameSite=lax; Path=/; no Secure (COOKIE_SECURE / ALGOSIM_PUBLIC_APP_URL https turn it on in production)",
+   "status": "PASS"
+  },
+  "cors": {
+   "evidence": "CORS_ALLOW_ORIGINS unset => localhost dev origins + hoclieu.tech; '*' disables credentials",
+   "status": "PASS"
+  },
+  "expensive_public_routes": {
+   "evidence": "AXO_CONSTRUCTION_ROUTES off by default: plan / analyze-text / step/select return 404 on a real server with the defaults; body/JSON depth/facts limits and advisor clamp unchanged (test_construction_route_security.py)",
+   "status": "PASS"
+  },
+  "client_model_selection": {
+   "evidence": "effective_advisor_mode: a client can lower but never raise the Model 2 advisor; Needle 3 / local LLM only when server-enabled",
+   "status": "PASS"
+  },
+  "worker_isolation_secrets": {
+   "evidence": "workers drop KEY/SECRET/TOKEN/PASSWORD/DATABASE_URL variables and set ALLOW_LIVE_AI=0 (test_construction_worker_pool.py)",
+   "status": "PASS"
+  },
+  "error_messages_internal_ids": {
+   "evidence": "infra errors use the shared shape with Vietnamese messages; E2E machine-id leak sweep 0",
+   "status": "PASS"
+  },
+  "dependencies": {
+   "evidence": "npm audit --omit=dev: 0 vulnerabilities (receipts/npm_audit_prod.json); pip-audit -r backend/requirements.txt: 0 known vulnerabilities in 33 resolved packages (receipts/pip_audit_requirements.json; resolves latest versions, not the test venv pins)",
+   "status": "PASS"
+  },
+  "deployment_packaging": {
+   "evidence": "Dockerfile runs as non-root user `app`, HEALTHCHECK on /api/health, uvicorn PID 1 (SIGTERM reaches the lifespan); image built and run under cgroup limits",
+   "status": "PASS"
+  },
+  "env_example": {
+   "evidence": "not read by the agent (permission rule); publication gate reports no SECRET_ASSIGNMENT hit on it",
+   "status": "PASS_BY_GATE"
+  },
+  "publication": {
+   "evidence": "range origin/main..HEAD: 240 PY_TRACEBACK hits in 12 historical Session 2 logs, audited (no secret / PII); 12 PENDING scoped entries; verdict BLOCKED until the owner approves",
+   "status": "BLOCKED_PENDING_OWNER"
+  }
+ },
+ "existing_non_blocking": [
+  "ISSUE-OPS-E2E-GATEWAY-HOST-REWRITE-CSRF (test harness only)",
+  "ISSUE-OPS-CONSTRUCTION-WORKER-LIMITS (no hard kill; crash fails co-running jobs)"
+ ],
+ "requires_owner_decision": [
+  "publication exceptions for 12 historical logs",
+  "production cookie/CORS env on the VPS"
+ ]
+}

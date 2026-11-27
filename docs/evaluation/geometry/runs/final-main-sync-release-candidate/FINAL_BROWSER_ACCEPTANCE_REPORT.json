@@ -1,0 +1,182 @@
+{
+ "schema": "axo-final-browser-acceptance/1",
+ "subject_commit": "eb9e7254e (dist built from it); harness fix 1f998ca7b",
+ "batch1": {
+  "attempts": [
+   {
+    "tier": "B",
+    "attempt": 1,
+    "exit": 1
+   },
+   {
+    "tier": "B",
+    "attempt": 2,
+    "exit": 1
+   },
+   {
+    "tier": "B",
+    "attempt": 3,
+    "exit": 1
+   },
+   {
+    "tier": "C-offline",
+    "cache": "DB of uncached attempt-2",
+    "attempt": 1,
+    "exit": "STOPPED_BY_OPERATOR (batch aborted after the CSRF diagnosis)"
+   },
+   {
+    "tier": "C-offline",
+    "cache": "fresh DB",
+    "attempt": 1,
+    "exit": 1
+   },
+   {
+    "tier": "C-offline",
+    "cache": "fresh DB",
+    "attempt": 2,
+    "exit": 1
+   }
+  ],
+  "verdict": "INVALID_HARNESS: the harness gateway rewrote Host, so main's CSRF guard refused every POST (403); not a product defect",
+  "folder": "e2e/batch1_harness_csrf_403"
+ },
+ "batch2": {
+  "tier_b": [
+   {
+    "attempt": "attempt-1",
+    "flows": "8/8",
+    "all_passed": true,
+    "submit_to_usable_ms": 1413,
+    "backend_ms": 838,
+    "page_errors": 0
+   },
+   {
+    "attempt": "attempt-2",
+    "flows": "8/8",
+    "all_passed": true,
+    "submit_to_usable_ms": 1155,
+    "backend_ms": 791,
+    "page_errors": 0
+   },
+   {
+    "attempt": "attempt-3",
+    "flows": "8/8",
+    "all_passed": true,
+    "submit_to_usable_ms": 1428,
+    "backend_ms": 925,
+    "page_errors": 0
+   }
+  ],
+  "tier_c_offline": {
+   "tier_c_offline_uncached": {
+    "attempts": [
+     "attempt-1",
+     "attempt-2"
+    ],
+    "cases": 10,
+    "errors": 0,
+    "all_equivalent": true,
+    "machine_id_leaks": 0,
+    "plans_attached": [
+     1,
+     2,
+     3
+    ],
+    "submit_to_http_ms": {
+     "p50": 295.0,
+     "p95": 411.2
+    },
+    "http_to_usable_ms_p50": 248.0,
+    "submit_to_usable_ms": {
+     "p50": 501.5,
+     "p95": 819.8,
+     "max": 890
+    }
+   },
+   "tier_c_offline_cached": {
+    "attempts": [
+     "attempt-1"
+    ],
+    "cases": 5,
+    "errors": 0,
+    "all_equivalent": true,
+    "machine_id_leaks": 0,
+    "plans_attached": [
+     1,
+     2,
+     3
+    ],
+    "submit_to_http_ms": {
+     "p50": 185.0,
+     "p95": 203.4
+    },
+    "http_to_usable_ms_p50": 275.0,
+    "submit_to_usable_ms": {
+     "p50": 446.0,
+     "p95": 531.2,
+     "max": 549
+    }
+   }
+  },
+  "attempts_passed": 6,
+  "attempts_total": 6
+ },
+ "tier_b_covers": "construction endpoint -> worker pool -> Chromium; one / several plans; next, previous, play/pause; plan switch by click and keyboard; step reset; camera; dihedral case; no machine ids",
+ "tier_c_covers": "Vietnamese text -> real POST /api/analyze (staging replay of local-parser payloads, no provider) -> Hybrid -> hook in experimental mode -> worker -> exact comparator -> Scene3D; cache miss (fresh DB) and cache hit",
+ "landing_auth_admin": {
+  "harness": "frontend/scripts/accept-landing-cutover-and-admin.mjs via a gateway serving dist/ with vercel.json's rewrite and the backend on an isolated SQLite DB",
+  "result": {
+   "cutover": true,
+   "authRegression": true,
+   "adminAuthAndRbac": true
+  },
+  "responsive_7_viewports_pass": true,
+  "console_errors": 0,
+  "page_errors": 0,
+  "server_5xx": 0,
+  "auth_details": {
+   "loginLabel": "Email hoặc tên đăng nhập",
+   "forgotHasFakeForm": false,
+   "publicAdminRegStatus": 403,
+   "studentLoginPath": "/app",
+   "studentReloadOk": true,
+   "studentOnLanding": {
+    "hasAvatar": false,
+    "hasName": false,
+    "cta": "Vào ứng dụng"
+   },
+   "studentAdminApiStatus": 403,
+   "postLogout": {
+    "pathname": "/app",
+    "hasGuestBtn": true,
+    "leakedName": false,
+    "historyStatus": 401
+   },
+   "backAfterLogoutSafe": {
+    "hasUserBtn": false,
+    "leakedName": false
+   }
+  },
+  "earlier_attempts": {
+   "attempt1": "my gateway rewrote Host (same CSRF cause)",
+   "attempt2": "no test student account existed (the harness logs in, it does not register)",
+   "attempt3": "the test student was registered through Git Bash curl with a mis-encoded Vietnamese name, so the name check after reload failed (session itself kept)"
+  }
+ },
+ "routing": [
+  "/ 200 text/html; charset=utf-8",
+  "/about 200 text/html; charset=utf-8",
+  "/app 200 text/html; charset=utf-8",
+  "/login 200 text/html; charset=utf-8",
+  "/admin 200 text/html; charset=utf-8",
+  "/gioi-thieu 200 text/html; charset=utf-8",
+  "/about?preview=landing-v14 200 text/html; charset=utf-8",
+  "/app/geometry/some-deep-link 200 text/html; charset=utf-8",
+  "/assets/does-not-exist.js 404 text/plain",
+  "/favicon.svg 200 image/svg+xml",
+  "/api/health 200 application/json"
+ ],
+ "flag_off": "experimental mode is a test-environment setting; with the defaults the construction routes 404 and no worker exists (receipts/flag_off_probe_eb9e7254e.txt)",
+ "worker_overload_and_recovery": "covered by WORKER_RUNTIME_CONFIRMATION_REPORT.json (HTTP) and test_dynamic_analyze_hook.py (DEFERRED, no cache, recovery, cache hit through real /api/analyze); not driven from the browser",
+ "tier_c_live": "NOT_MEASURED (ALLOW_LIVE_AI=0)"
+}

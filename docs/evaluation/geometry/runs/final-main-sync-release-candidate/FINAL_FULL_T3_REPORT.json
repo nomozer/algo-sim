@@ -1,0 +1,38 @@
+{
+ "schema": "axo-final-full-t3/1",
+ "subject": "eb9e7254e",
+ "freeze_on_subject": "b0bb8e8fa (145 files, tree 39950c4f6a357ced…)",
+ "attempts": [
+  {
+   "log": "receipts/full_t3_eb9e7254e_INVALID_ENVIRONMENT_lowercase_drive.log",
+   "verdict": "INVALID_ENVIRONMENT",
+   "pytest": "15497 passed, 0 failed, 8 skipped, 9 deselected, 12 xfailed",
+   "vitest": "192/192 files failed: 'Vitest failed to find the runner'",
+   "cause": "started from a lower-case drive path (d:\\); with a real node_modules inside the worktree, vitest 4.1.12 resolves itself twice; from D:\\ the same files pass"
+  },
+  {
+   "log": "receipts/full_t3_eb9e7254e.log",
+   "verdict": "FULL_PRODUCT_GATE_PASS",
+   "pytest": "15497 passed, 0 failed, 8 skipped, 9 deselected, 12 xfailed, 0 xpassed, 4 warnings (1334.5 s)",
+   "vitest": "192/192 files, 2313/2313 tests",
+   "build": "PASS",
+   "demo_replay": "5/5",
+   "crash_surface": "6/6"
+  }
+ ],
+ "accounting": {
+  "deselected_9": "pytest.ini addopts `-m \"not postgres and not external_evidence\"`: the 9 `postgres` tests (opt-in, need Docker + psycopg2)",
+  "skipped_8": "missing optional runtimes or not-yet-generated fixtures/artifacts (local SLM GGUF, Needle 3, probe fixtures, holdout files), all `pytest.skip`/`skipif` with reasons",
+  "xfailed_12": "`xfail(strict=True)` documenting known deviations (e.g. ISSUE-ARCH-ENGINE-CENTRE-LABEL-EXHAUSTION, certified-scale ordering, generalized goal entry); strict, so an unexpected pass would fail",
+  "warnings_4": "2 starlette/httpx deprecations; 2 PytestUnhandledThreadExceptionWarning in test_cat15_lock_cache_identity_verify and test_inv_20 (subprocess reader thread decodes Vietnamese stdout as cp1252; tests pass)",
+  "same_counts_as": "Candidate 159 / construction-worker-isolation runs (8 skipped, 9 deselected, 12 xfailed)"
+ },
+ "vitest_delta": "2306 -> 2313 tests: the 7 new tests come from main (landing / sidebar / Vercel)",
+ "interpreter": "D:/tmp/claude-rc-venv (Python 3.12.10, receipts/test_environment_freeze.txt; Pillow 13.0.0 as main requires)",
+ "node_modules": "isolated `npm ci` in the worktree (0 lock mismatches)",
+ "outside_t3": {
+  "node_harness": "node --test scripts/*.node-test.mjs with a dev server on :3001: 156 tests, 154 pass, 0 fail, 2 skipped (receipts/node_harness_eb9e7254e.log); attachment-resize passes => the earlier failure was the missing dev server",
+  "governance_slice_before_t3": "368/368 (security, auth, governance, construction, worker, docs, cache, C21)"
+ },
+ "after_subject": "later commits on the branch are docs/harness only (measured system unchanged, freeze --verify PASS)"
+}
