@@ -254,8 +254,10 @@ async function main() {
       const texts = Object.keys(JSON.parse(readFileSync(resolve(TIER_C_CORPUS), "utf8")).outputs);
       const cases = [];
       const leakRe = /\b[A-Za-z][A-Za-z0-9]*_[A-Za-z0-9_]+\b/g;
-      for (const text of texts) {
-        await page.goto(baseUrl, { waitUntil: "networkidle" });
+      for (const [idx, text] of texts.entries()) {
+        // A reload restores the last problem's workspace (batch 3 screenshot): start each problem like a learner does.
+        if (idx > 0) await page.getByText("Bài toán mới", { exact: true }).first().click();
+        await page.locator(".composer-text").waitFor({ state: "visible", timeout: 10_000 });
         await page.locator(".composer-text").fill(text);
         const send = page.locator('#btn-composer-send[data-composer-state="ready"]');
         await send.waitFor({ state: "visible", timeout: 5_000 });
