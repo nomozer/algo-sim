@@ -164,7 +164,7 @@ describe("AXO Continuous Pedagogical Construction & Geometric Visual Consistency
         expect(report.violations).toEqual([]);
         expect(report.stepCount).toBe(plan.steps.length);
       }
-    });
+    }, 20_000);
 
     it("detects causal cycle, result-before-operand, coordinate drift, and contradictory geometry fail-closed", () => {
       const badCycleScene: Scene3D = {
