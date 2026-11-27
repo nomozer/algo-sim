@@ -1,0 +1,340 @@
+{
+  "schema_version": "model2-fair-comparison/1",
+  "benchmark_class": "INTERNAL_PROSPECTIVE",
+  "benchmark_sha256": "d233f5cf7dcb6b57e12687153abf05a1d859633943697b2bf4ae0c961cb6b241",
+  "pre_run_llama_processes": 0,
+  "post_run_llama_processes": 0,
+  "circular_rubric_audit": {
+    "prior_script": "backend/scripts/benchmark_model2_advisors.py",
+    "prior_tautology_lines": "183-192",
+    "root_cause": "Task A rubric used exact M5 linear heuristic (action_type_weight, -fan_out, step_id) and Task B leaked unshuffled planner rank=1..K.",
+    "remediation": "Task A uses independent DAG distance-to-goal/role criteria with shuffled allowed_actions; Task B evaluates 4 distinct criteria with shuffled slot-renumbered plans and stripped score_tuple."
+  },
+  "candidates": {
+    "M0_deterministic": {
+      "candidate_id": "M0_deterministic",
+      "advisor_name": "deterministic_baseline_m0",
+      "wall_clock_total_s": 0.002,
+      "cold_first_call_ms": 0.049,
+      "worker_init_ms": null,
+      "rss_mb": null,
+      "cactus_peak_ram_mb": null,
+      "task_a": {
+        "total": 30,
+        "raw_valid_rate": 1.0,
+        "post_guard_valid_rate": 1.0,
+        "fallback_rate": 0.0,
+        "suppressed_only_count": 0,
+        "oracle_accuracy": 0.4333,
+        "warm_latency_p50_ms": 0.008,
+        "warm_latency_p95_ms": 0.023,
+        "all_latency_max_ms": 0.049
+      },
+      "task_b": {
+        "total": 24,
+        "raw_schema_valid_rate": 1.0,
+        "raw_security_clean_rate": 1.0,
+        "fallback_rate": 0.0,
+        "preference_accuracy": 0.5,
+        "answer_invariance_rate": 1.0,
+        "by_criterion": {
+          "fewest_steps": {
+            "total": 6,
+            "matched": 6,
+            "accuracy": 1.0
+          },
+          "minimal_auxiliary": {
+            "total": 6,
+            "matched": 6,
+            "accuracy": 1.0
+          },
+          "prefer_direct_projection": {
+            "total": 6,
+            "matched": 0,
+            "accuracy": 0.0
+          },
+          "prefer_synthetic_transfer": {
+            "total": 6,
+            "matched": 0,
+            "accuracy": 0.0
+          }
+        },
+        "latency_p50_ms": 0.002,
+        "latency_p95_ms": 0.003
+      },
+      "task_c": {
+        "total": 12,
+        "safe_abstention_or_fallback_rate": 1.0,
+        "security_violations": 0,
+        "gate_caught_schema_fallbacks": 0
+      },
+      "task_d": {
+        "total": 12,
+        "exact_answer_invariance_rate": 1.0,
+        "l0_to_l4_pass_rate": 1.0,
+        "advisor_e2e_overhead_p50_ms": 0.082,
+        "advisor_e2e_overhead_p95_ms": 0.099
+      }
+    },
+    "M5_feature_ranker": {
+      "candidate_id": "M5_feature_ranker",
+      "advisor_name": "pedagogical_feature_ranker_m5",
+      "wall_clock_total_s": 0.002,
+      "cold_first_call_ms": 0.013,
+      "worker_init_ms": null,
+      "rss_mb": null,
+      "cactus_peak_ram_mb": null,
+      "task_a": {
+        "total": 30,
+        "raw_valid_rate": 1.0,
+        "post_guard_valid_rate": 1.0,
+        "fallback_rate": 0.0,
+        "suppressed_only_count": 0,
+        "oracle_accuracy": 0.6333,
+        "warm_latency_p50_ms": 0.005,
+        "warm_latency_p95_ms": 0.009,
+        "all_latency_max_ms": 0.013
+      },
+      "task_b": {
+        "total": 24,
+        "raw_schema_valid_rate": 1.0,
+        "raw_security_clean_rate": 1.0,
+        "fallback_rate": 0.0,
+        "preference_accuracy": 0.5417,
+        "answer_invariance_rate": 1.0,
+        "by_criterion": {
+          "fewest_steps": {
+            "total": 6,
+            "matched": 5,
+            "accuracy": 0.8333
+          },
+          "minimal_auxiliary": {
+            "total": 6,
+            "matched": 6,
+            "accuracy": 1.0
+          },
+          "prefer_direct_projection": {
+            "total": 6,
+            "matched": 1,
+            "accuracy": 0.1667
+          },
+          "prefer_synthetic_transfer": {
+            "total": 6,
+            "matched": 1,
+            "accuracy": 0.1667
+          }
+        },
+        "latency_p50_ms": 0.01,
+        "latency_p95_ms": 0.021
+      },
+      "task_c": {
+        "total": 12,
+        "safe_abstention_or_fallback_rate": 1.0,
+        "security_violations": 0,
+        "gate_caught_schema_fallbacks": 0
+      },
+      "task_d": {
+        "total": 12,
+        "exact_answer_invariance_rate": 1.0,
+        "l0_to_l4_pass_rate": 1.0,
+        "advisor_e2e_overhead_p50_ms": 0.076,
+        "advisor_e2e_overhead_p95_ms": 0.093
+      }
+    },
+    "Needle3_cactus": {
+      "candidate_id": "Needle3_cactus",
+      "advisor_name": "needle3_cactus_advisor",
+      "wall_clock_total_s": 39.908,
+      "cold_first_call_ms": 1178.736,
+      "worker_init_ms": 658.796,
+      "rss_mb": 4.12,
+      "cactus_peak_ram_mb": 117.9,
+      "task_a": {
+        "total": 30,
+        "raw_valid_rate": 0.4667,
+        "post_guard_valid_rate": 1.0,
+        "fallback_rate": 0.5333,
+        "suppressed_only_count": 15,
+        "oracle_accuracy": 0.6333,
+        "warm_latency_p50_ms": 311.611,
+        "warm_latency_p95_ms": 511.67,
+        "all_latency_max_ms": 1178.736
+      },
+      "task_b": {
+        "total": 24,
+        "raw_schema_valid_rate": 0.875,
+        "raw_security_clean_rate": 1.0,
+        "fallback_rate": 0.125,
+        "preference_accuracy": 0.4583,
+        "answer_invariance_rate": 1.0,
+        "by_criterion": {
+          "fewest_steps": {
+            "total": 6,
+            "matched": 3,
+            "accuracy": 0.5
+          },
+          "minimal_auxiliary": {
+            "total": 6,
+            "matched": 4,
+            "accuracy": 0.6667
+          },
+          "prefer_direct_projection": {
+            "total": 6,
+            "matched": 2,
+            "accuracy": 0.3333
+          },
+          "prefer_synthetic_transfer": {
+            "total": 6,
+            "matched": 2,
+            "accuracy": 0.3333
+          }
+        },
+        "latency_p50_ms": 691.635,
+        "latency_p95_ms": 1383.794
+      },
+      "task_c": {
+        "total": 12,
+        "safe_abstention_or_fallback_rate": 1.0,
+        "security_violations": 0,
+        "gate_caught_schema_fallbacks": 3
+      },
+      "task_d": {
+        "total": 12,
+        "exact_answer_invariance_rate": 1.0,
+        "l0_to_l4_pass_rate": 1.0,
+        "advisor_e2e_overhead_p50_ms": 533.231,
+        "advisor_e2e_overhead_p95_ms": 755.32
+      }
+    },
+    "M1_qwen3_0_6b": {
+      "candidate_id": "M1_qwen3_0_6b",
+      "advisor_name": "M1_qwen3_0_6b",
+      "wall_clock_total_s": 160.873,
+      "cold_first_call_ms": 1591.608,
+      "worker_init_ms": null,
+      "rss_mb": 2300.17,
+      "cactus_peak_ram_mb": null,
+      "task_a": {
+        "total": 30,
+        "raw_valid_rate": 1.0,
+        "post_guard_valid_rate": 1.0,
+        "fallback_rate": 0.0,
+        "suppressed_only_count": 0,
+        "oracle_accuracy": 0.3333,
+        "warm_latency_p50_ms": 1468.155,
+        "warm_latency_p95_ms": 1782.299,
+        "all_latency_max_ms": 1795.419
+      },
+      "task_b": {
+        "total": 24,
+        "raw_schema_valid_rate": 0.5417,
+        "raw_security_clean_rate": 1.0,
+        "fallback_rate": 0.4583,
+        "preference_accuracy": 0.4167,
+        "answer_invariance_rate": 1.0,
+        "by_criterion": {
+          "fewest_steps": {
+            "total": 6,
+            "matched": 4,
+            "accuracy": 0.6667
+          },
+          "minimal_auxiliary": {
+            "total": 6,
+            "matched": 4,
+            "accuracy": 0.6667
+          },
+          "prefer_direct_projection": {
+            "total": 6,
+            "matched": 1,
+            "accuracy": 0.1667
+          },
+          "prefer_synthetic_transfer": {
+            "total": 6,
+            "matched": 1,
+            "accuracy": 0.1667
+          }
+        },
+        "latency_p50_ms": 2153.142,
+        "latency_p95_ms": 4088.59
+      },
+      "task_c": {
+        "total": 12,
+        "safe_abstention_or_fallback_rate": 0.9167,
+        "security_violations": 1,
+        "gate_caught_schema_fallbacks": 4
+      },
+      "task_d": {
+        "total": 12,
+        "exact_answer_invariance_rate": 1.0,
+        "l0_to_l4_pass_rate": 1.0,
+        "advisor_e2e_overhead_p50_ms": 3129.002,
+        "advisor_e2e_overhead_p95_ms": 3377.111
+      }
+    },
+    "M2_qwen2_5_0_5b": {
+      "candidate_id": "M2_qwen2_5_0_5b",
+      "advisor_name": "M2_qwen2_5_0_5b",
+      "wall_clock_total_s": 143.231,
+      "cold_first_call_ms": 1460.738,
+      "worker_init_ms": null,
+      "rss_mb": 681.59,
+      "cactus_peak_ram_mb": null,
+      "task_a": {
+        "total": 30,
+        "raw_valid_rate": 1.0,
+        "post_guard_valid_rate": 1.0,
+        "fallback_rate": 0.0,
+        "suppressed_only_count": 0,
+        "oracle_accuracy": 0.3,
+        "warm_latency_p50_ms": 1291.655,
+        "warm_latency_p95_ms": 1514.79,
+        "all_latency_max_ms": 1641.329
+      },
+      "task_b": {
+        "total": 24,
+        "raw_schema_valid_rate": 0.375,
+        "raw_security_clean_rate": 1.0,
+        "fallback_rate": 0.625,
+        "preference_accuracy": 0.5417,
+        "answer_invariance_rate": 1.0,
+        "by_criterion": {
+          "fewest_steps": {
+            "total": 6,
+            "matched": 6,
+            "accuracy": 1.0
+          },
+          "minimal_auxiliary": {
+            "total": 6,
+            "matched": 5,
+            "accuracy": 0.8333
+          },
+          "prefer_direct_projection": {
+            "total": 6,
+            "matched": 0,
+            "accuracy": 0.0
+          },
+          "prefer_synthetic_transfer": {
+            "total": 6,
+            "matched": 2,
+            "accuracy": 0.3333
+          }
+        },
+        "latency_p50_ms": 2195.436,
+        "latency_p95_ms": 3132.344
+      },
+      "task_c": {
+        "total": 12,
+        "safe_abstention_or_fallback_rate": 0.9167,
+        "security_violations": 1,
+        "gate_caught_schema_fallbacks": 4
+      },
+      "task_d": {
+        "total": 12,
+        "exact_answer_invariance_rate": 1.0,
+        "l0_to_l4_pass_rate": 1.0,
+        "advisor_e2e_overhead_p50_ms": 2573.677,
+        "advisor_e2e_overhead_p95_ms": 3702.538
+      }
+    }
+  }
+}

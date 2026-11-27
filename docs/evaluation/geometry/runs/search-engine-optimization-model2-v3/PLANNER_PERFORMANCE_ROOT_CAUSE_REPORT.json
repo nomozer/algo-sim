@@ -1,0 +1,50 @@
+{
+ "measurement_class": "INTERNAL_PROSPECTIVE",
+ "external_ai_calls": 0,
+ "allow_live_ai": "0",
+ "scripts": [
+  "backend/scripts/construction_search_benchmark.py",
+  "backend/scripts/construction_policy_pipeline.py"
+ ],
+ "data_root": "%LOCALAPPDATA%/axo-slm/model2-policy (outside git)",
+ "profile_full_multiplan_test_split": {
+  "note": "cumulative seconds under cProfile; profiler overhead included; tracemalloc cost is invisible to cProfile (C-level hook) and is measured by timing instead",
+  "legacy_engine_tracemalloc_stubbed": {
+   "problems": 120,
+   "served_plans": 164,
+   "solution_replays_L0_L4": 634,
+   "cumulative_s": {
+    "plan": 15.385,
+    "execute_operator": 7.416,
+    "_apply_candidate_step": 6.857,
+    "verify_full_proof_and_scene": 3.763,
+    "_generate_candidates": 2.074,
+    "evaluate_goal_if_witnessed": 1.802,
+    "canonical_state_signature": 0.423,
+    "materialize_proof_graph_from_state": 0.193,
+    "project_to_presentation_graph": 0.135,
+    "_compute_heuristic": 0.076
+   }
+  },
+  "optimized_engine": {
+   "problems": 120,
+   "served_plans": 164,
+   "solution_replays_L0_L4": 303,
+   "cumulative_s": {
+    "plan": 7.448,
+    "_generate_candidates": 2.101,
+    "evaluate_goal_if_witnessed": 1.585,
+    "_apply_candidate_step": 1.335,
+    "verify_full_proof_and_scene": 1.296,
+    "execute_operator": 1.032,
+    "canonical_state_signature": 0.387,
+    "materialize_proof_graph_from_state": 0.183,
+    "_max_fraction_bits": 0.161,
+    "_compute_heuristic": 0.075,
+    "project_to_presentation_graph": 0.05
+   }
+  }
+ },
+ "tracemalloc_cost": "see MODEL2_END_TO_END_PERFORMANCE_REPORT.json (M0_legacy vs M0_optimized) and ../trainable-construction-policy/perf_run*.json diagnostic",
+ "legacy_peak_traced_kib_max_508_problems": 4918.16
+}

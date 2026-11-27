@@ -1,0 +1,9 @@
+SESSION2_PLAYWRIGHT_E2E_FAIL: AssertionError [ERR_ASSERTION]: Expected step reset to Bước 1 on ArrowLeft switch, got Bước 2/2
+    at main (file:///D:/Documents/projects/algo-sim/.superpowers/worktrees/dynamic-construction-planner-model2/frontend/scripts/verify-session2-dynamic-construction-e2e.mjs:324:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}

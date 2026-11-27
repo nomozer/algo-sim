@@ -1,0 +1,34 @@
+{
+ "split": "accept3",
+ "texts": 37,
+ "reps": 5,
+ "host": {
+  "platform": "win32",
+  "cpu_count": 12
+ },
+ "scope": {
+  "C": "backend construction API, in-process ASGI (no network, no browser)",
+  "D": "/api/analyze adapter path only; provider/extraction time excluded (offline)"
+ },
+ "http_status_counts_C": {
+  "200": 185
+ },
+ "summary_ms_median_of_reps": {
+  "C_construction_analyze_text_api": {
+   "p50": 85.68,
+   "p95": 261.82,
+   "max": 428.6
+  },
+  "D_adapter_off": {
+   "p50": 23.44,
+   "p95": 29.42,
+   "max": 50.83
+  },
+  "D_adapter_experimental": {
+   "p50": 74.53,
+   "p95": 234.7,
+   "max": 392.24
+  }
+ },
+ "hook_overhead_ms_p50": 51.09
+}

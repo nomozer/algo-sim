@@ -1,0 +1,865 @@
+{
+ "measurement_class": "INTERNAL_PROSPECTIVE",
+ "external_ai_calls": 0,
+ "allow_live_ai": "0",
+ "scripts": [
+  "backend/scripts/construction_search_benchmark.py",
+  "backend/scripts/construction_policy_pipeline.py"
+ ],
+ "data_root": "%LOCALAPPDATA%/axo-slm/model2-policy (outside git)",
+ "model": "axo-construction-policy@v2",
+ "split": "dev2",
+ "sources": [
+  "dev2__m0",
+  "dev2__v2"
+ ],
+ "correction_dataset": "corrections_v2",
+ "correction_dataset_sha256": "863a51142b687b4024f8d841b927520a773733a32f81d09ec4d2fb179d0a4939",
+ "verified_corrective_states": 117,
+ "problems_with_failure_signal_but_NO_VERIFIED_CORRECTION": 0,
+ "taxonomy": {
+  "B_VALID_BUT_UNHELPFUL_RANKED_FIRST": 96,
+  "B_VERIFIED_DETOUR_RANKED_FIRST": 17,
+  "D_BUDGET_EXHAUSTED_UNPROVEN": 4,
+  "A_INVALID_ACTION_RANKED_FIRST": 4
+ },
+ "signal_counts": {},
+ "per_problem": [
+  {
+   "problem_id": "dev2_F11_right_tri_prism_000",
+   "class": "ELIGIBLE",
+   "misranked_states": 5,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev2_F11_right_tri_prism_001",
+   "class": "ELIGIBLE",
+   "misranked_states": 2,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev2_F11_right_tri_prism_002",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F11_right_tri_prism_003",
+   "class": "ELIGIBLE",
+   "misranked_states": 4,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev2_F11_right_tri_prism_004",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F11_right_tri_prism_005",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F11_right_tri_prism_006",
+   "class": "ELIGIBLE",
+   "misranked_states": 1,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev2_F11_right_tri_prism_007",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F11_right_tri_prism_008",
+   "class": "ELIGIBLE",
+   "misranked_states": 1,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev2_F11_right_tri_prism_009",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F11_right_tri_prism_010",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F11_right_tri_prism_011",
+   "class": "ELIGIBLE",
+   "misranked_states": 16,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev2_F11_right_tri_prism_012",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F11_right_tri_prism_013",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F11_right_tri_prism_014",
+   "class": "ELIGIBLE",
+   "misranked_states": 2,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev2_F11_right_tri_prism_015",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F11_right_tri_prism_016",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F11_right_tri_prism_017",
+   "class": "ELIGIBLE",
+   "misranked_states": 2,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev2_F11_right_tri_prism_018",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F11_right_tri_prism_019",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F11_right_tri_prism_020",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F11_right_tri_prism_021",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F11_right_tri_prism_022",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F11_right_tri_prism_023",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F11_right_tri_prism_024",
+   "class": "ELIGIBLE",
+   "misranked_states": 2,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev2_F11_right_tri_prism_025",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F11_right_tri_prism_026",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F11_right_tri_prism_027",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F11_right_tri_prism_028",
+   "class": "ELIGIBLE",
+   "misranked_states": 1,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev2_F11_right_tri_prism_029",
+   "class": "ELIGIBLE",
+   "misranked_states": 10,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev2_F11_right_tri_prism_030",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F11_right_tri_prism_031",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F11_right_tri_prism_032",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F11_right_tri_prism_033",
+   "class": "ELIGIBLE",
+   "misranked_states": 2,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev2_F11_right_tri_prism_034",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F11_right_tri_prism_035",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F11_right_tri_prism_036",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F11_right_tri_prism_037",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F11_right_tri_prism_038",
+   "class": "D_BUDGET_EXHAUSTED_UNPROVEN",
+   "attributable_to_model2": false,
+   "signals": []
+  },
+  {
+   "problem_id": "dev2_F11_right_tri_prism_039",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F12_cube_000",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F12_cube_001",
+   "class": "ELIGIBLE",
+   "misranked_states": 6,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev2_F12_cube_002",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F12_cube_003",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F12_cube_004",
+   "class": "ELIGIBLE",
+   "misranked_states": 3,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev2_F12_cube_005",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F12_cube_006",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F12_cube_007",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F12_cube_008",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F12_cube_009",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F12_cube_010",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F12_cube_011",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F12_cube_012",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F12_cube_013",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F12_cube_014",
+   "class": "ELIGIBLE",
+   "misranked_states": 2,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev2_F12_cube_015",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F12_cube_016",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F12_cube_017",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F12_cube_018",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F12_cube_019",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F12_cube_020",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F12_cube_021",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F12_cube_022",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F12_cube_023",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F12_cube_024",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F12_cube_025",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F12_cube_026",
+   "class": "ELIGIBLE",
+   "misranked_states": 1,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev2_F12_cube_027",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F12_cube_028",
+   "class": "ELIGIBLE",
+   "misranked_states": 5,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev2_F12_cube_029",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F12_cube_030",
+   "class": "ELIGIBLE",
+   "misranked_states": 2,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev2_F12_cube_031",
+   "class": "D_BUDGET_EXHAUSTED_UNPROVEN",
+   "attributable_to_model2": false,
+   "signals": []
+  },
+  {
+   "problem_id": "dev2_F12_cube_032",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F12_cube_033",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F12_cube_034",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F12_cube_035",
+   "class": "ELIGIBLE",
+   "misranked_states": 6,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev2_F12_cube_036",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F12_cube_037",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F12_cube_038",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F12_cube_039",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F15_rect_pyramid_perp_second_vertex_000",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F15_rect_pyramid_perp_second_vertex_001",
+   "class": "ELIGIBLE",
+   "misranked_states": 2,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev2_F15_rect_pyramid_perp_second_vertex_002",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F15_rect_pyramid_perp_second_vertex_003",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F15_rect_pyramid_perp_second_vertex_004",
+   "class": "ELIGIBLE",
+   "misranked_states": 2,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev2_F15_rect_pyramid_perp_second_vertex_005",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F15_rect_pyramid_perp_second_vertex_006",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F15_rect_pyramid_perp_second_vertex_007",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F15_rect_pyramid_perp_second_vertex_008",
+   "class": "ELIGIBLE",
+   "misranked_states": 2,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev2_F15_rect_pyramid_perp_second_vertex_009",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F15_rect_pyramid_perp_second_vertex_010",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F15_rect_pyramid_perp_second_vertex_011",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F15_rect_pyramid_perp_second_vertex_012",
+   "class": "ELIGIBLE",
+   "misranked_states": 6,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev2_F15_rect_pyramid_perp_second_vertex_013",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F15_rect_pyramid_perp_second_vertex_014",
+   "class": "ELIGIBLE",
+   "misranked_states": 3,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev2_F15_rect_pyramid_perp_second_vertex_015",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F15_rect_pyramid_perp_second_vertex_016",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F15_rect_pyramid_perp_second_vertex_017",
+   "class": "ELIGIBLE",
+   "misranked_states": 22,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev2_F15_rect_pyramid_perp_second_vertex_018",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F15_rect_pyramid_perp_second_vertex_019",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F15_rect_pyramid_perp_second_vertex_020",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F15_rect_pyramid_perp_second_vertex_021",
+   "class": "ELIGIBLE",
+   "misranked_states": 2,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev2_F15_rect_pyramid_perp_second_vertex_022",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F15_rect_pyramid_perp_second_vertex_023",
+   "class": "ELIGIBLE",
+   "misranked_states": 1,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev2_F15_rect_pyramid_perp_second_vertex_024",
+   "class": "ELIGIBLE",
+   "misranked_states": 1,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev2_F15_rect_pyramid_perp_second_vertex_025",
+   "class": "D_BUDGET_EXHAUSTED_UNPROVEN",
+   "attributable_to_model2": false,
+   "signals": []
+  },
+  {
+   "problem_id": "dev2_F15_rect_pyramid_perp_second_vertex_026",
+   "class": "ELIGIBLE",
+   "misranked_states": 1,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev2_F15_rect_pyramid_perp_second_vertex_027",
+   "class": "ELIGIBLE",
+   "misranked_states": 2,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev2_F15_rect_pyramid_perp_second_vertex_028",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F15_rect_pyramid_perp_second_vertex_029",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F15_rect_pyramid_perp_second_vertex_030",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F15_rect_pyramid_perp_second_vertex_031",
+   "class": "D_BUDGET_EXHAUSTED_UNPROVEN",
+   "attributable_to_model2": false,
+   "signals": []
+  },
+  {
+   "problem_id": "dev2_F15_rect_pyramid_perp_second_vertex_032",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F15_rect_pyramid_perp_second_vertex_033",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F15_rect_pyramid_perp_second_vertex_034",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F15_rect_pyramid_perp_second_vertex_035",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F15_rect_pyramid_perp_second_vertex_036",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F15_rect_pyramid_perp_second_vertex_037",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F15_rect_pyramid_perp_second_vertex_038",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev2_F15_rect_pyramid_perp_second_vertex_039",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  }
+ ]
+}

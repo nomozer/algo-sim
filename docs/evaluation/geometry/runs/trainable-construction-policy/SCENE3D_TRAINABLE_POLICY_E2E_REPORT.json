@@ -1,0 +1,24 @@
+{
+ "schema_version": "scene3d-trainable-policy-e2e/1",
+ "script": "frontend/scripts/verify-session2-dynamic-construction-e2e.mjs (Session 2 flows; new optional env E2E_MODEL2_ADVISOR_MODE, default off)",
+ "backend": "live uvicorn app.main:app, ALLOW_LIVE_AI=0, HYBRID_ROUTE_MODE=live, AXO_DYNAMIC_CONSTRUCTION_MODE=off",
+ "frontend": "fresh npm run build (tsc -b && vite build) dist served to Chromium (Playwright)",
+ "runs": {
+  "advisor_off": {"dir": "e2e-advisor-off/", "flows": "8/8 PASS", "page_errors": 0, "console_errors": 0},
+  "trained_policy": {
+   "dir": "e2e-trained-policy/",
+   "flows": "8/8 PASS",
+   "page_errors": 0,
+   "console_errors": 0,
+   "policy_loaded": true,
+   "model_id": "axo-construction-policy@v2",
+   "artifact_sha256_pinned": "c1a8c25fe9eab87fb850491716dc5a6a91b2dbc0364cc371dfc230593fef9f85",
+   "policy_calls": 5,
+   "policy_failures": 0,
+   "deterministic_fallback": false
+  }
+ },
+ "observed": "Both modes serve a√2 with 3 verified plans for d(SA, BD). Step progression, play/pause, plan switching (click + keyboard) with step reset, camera orbit/zoom/reset, /step/select security 422, fail-closed MISSING_PRECONDITION / CONTRADICTORY_CONSTRAINTS and /api/analyze → 503 LIVE_AI_DISABLED all pass. On this problem, V2 reached the same three verified plans as M0, so the displayed steps are identical. Every displayed step comes from the verified construction graph of the policy-guided search; no step text is pre-written.",
+ "wrong_action_correction_in_ui": "Rejected actions never reach Scene3D: invalid candidates raise in execute_operator and never become states, so only plans that pass L0–L4 are compiled. Systematic wrong guidance (v2_negated) is measured offline: same answers and L0–L4 on all 120 test problems (DYNAMIC_MULTISTEP_PLANNING_BENCHMARK.json).",
+ "gates": {"SCENE3D_DYNAMIC_STEPS_GATE": "PASS", "CONSTRUCTION_ENDPOINT_E2E": "PASS"}
+}

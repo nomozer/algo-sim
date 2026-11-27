@@ -1,0 +1,237 @@
+{
+ "measurement_class": "INTERNAL_PROSPECTIVE",
+ "external_ai_calls": 0,
+ "allow_live_ai": "0",
+ "generator": "backend/scripts/construction_policy_pipeline.py",
+ "data_root": "%LOCALAPPDATA%/axo-slm/model2-policy (outside git)",
+ "schema_version": "verified-training-dataset-manifest/1",
+ "problems_manifest": {
+  "schema_version": "construction-policy-problem/1",
+  "seed": 20261126,
+  "splits": {
+   "train": {
+    "families": [
+     "F1_cuboid",
+     "F2_square_prism",
+     "F4_square_pyramid_perp_edge",
+     "F5_rect_pyramid_perp_edge"
+    ],
+    "problems": 160,
+    "structural_fingerprints": 115,
+    "sha256": "ad72b049b950bc65342c10c0c91a71aa63031a2b06bd343f7f872afc2d27d0a6"
+   },
+   "dev": {
+    "families": [
+     "F6_right_tri_pyramid_perp_edge",
+     "F8_regular_square_pyramid"
+    ],
+    "problems": 80,
+    "structural_fingerprints": 44,
+    "sha256": "abea3e4b0edb2acfd2c92b3c59d425b12b4a968707894dfebae55239bf29cbe9"
+   },
+   "test": {
+    "families": [
+     "F3_regular_tri_prism",
+     "F7_equilateral_pyramid_perp_edge",
+     "F9_regular_tri_pyramid"
+    ],
+    "problems": 120,
+    "structural_fingerprints": 88,
+    "sha256": "8ebfd428c1ea2e2a32d4a876c1ace6600e747bd9ec8bd6f76191f371a3f85253"
+   }
+  }
+ },
+ "label_budget": {
+  "max_depth": 8,
+  "max_expanded_states": 120,
+  "max_graph_nodes": 96,
+  "max_candidate_operators": 900,
+  "max_wall_clock_ms": 1000000000.0,
+  "max_memory_mb": 512.0,
+  "max_plans": 6
+ },
+ "label_rule": "PREFERRED_VERIFIED iff child is an ancestor of an L0–L4 kernel-verified solution state in the (union) bounded search tree; cost_to_go = bounded-search distance, not a proven optimum",
+ "datasets": {
+  "train_v1": {
+   "sha256": "729b7c41d7bdcc05bd70013569340d6b710620a2b1d482c4254d7fe0de54b1dd",
+   "independent_problems": 133,
+   "structural_fingerprints": 98,
+   "families": [
+    "F1_cuboid",
+    "F2_square_prism",
+    "F4_square_pyramid_perp_edge",
+    "F5_rect_pyramid_perp_edge"
+   ],
+   "states": 1859,
+   "rankable_states": 328,
+   "candidate_actions": 6849,
+   "label_counts": {
+    "PREFERRED_VERIFIED": 1386,
+    "VALID_LOWER_VALUE": 4864,
+    "REJECTED_INVALID": 599
+   },
+   "invalid_codes": {
+    "DEGENERATE_COLLINEAR_POINTS": 339,
+    "UNVERIFIED_CONSTRUCTION": 201,
+    "IMPOSSIBLE_PERPENDICULARITY": 59
+   },
+   "operator_distribution": {
+    "op.line_through_points": 426,
+    "op.intersect_line_plane": 11,
+    "op.project_point_to_plane": 1459,
+    "op.project_point_to_line": 2537,
+    "op.deduce_line_perp_plane_two_lines": 1941,
+    "op.plane_through_three_points": 113,
+    "op.intersect_planes": 16,
+    "op.construct_dihedral_linear_angle": 42,
+    "op.connect_segment": 100,
+    "op.intersect_coplanar_lines": 1,
+    "op.common_perpendicular_skew_lines": 36,
+    "op.plane_through_line_parallel_line": 36,
+    "op.midpoint_segment": 13,
+    "op.line_parallel_through_point": 56,
+    "op.polyhedron_plane_section": 14,
+    "op.deduce_parallel_line_plane_transfer": 2,
+    "op.deduce_planar_perp_from_perp_plane": 46
+   },
+   "goal_kind_distribution": {
+    "angle_line_plane": 521,
+    "solid_volume": 348,
+    "angle_plane_plane": 77,
+    "segment_length": 8,
+    "angle_lines": 42,
+    "distance_skew_lines": 40,
+    "distance_point_plane": 504,
+    "polygon_area": 24,
+    "section_area": 18,
+    "distance_point_line": 182,
+    "distance_line_plane": 95
+   },
+   "taxonomy_problem_counts": {
+    "ELIGIBLE": 157,
+    "D_BUDGET_EXHAUSTED_UNPROVEN": 3
+   }
+  },
+  "dev_v1": {
+   "sha256": "dfe664a1fd1274228453efb4b6efda07aea4f79ee4e19893552e897d0cc46d1a",
+   "independent_problems": 61,
+   "structural_fingerprints": 35,
+   "families": [
+    "F6_right_tri_pyramid_perp_edge",
+    "F8_regular_square_pyramid"
+   ],
+   "states": 845,
+   "rankable_states": 163,
+   "candidate_actions": 3090,
+   "label_counts": {
+    "PREFERRED_VERIFIED": 807,
+    "VALID_LOWER_VALUE": 1842,
+    "REJECTED_INVALID": 441
+   },
+   "invalid_codes": {
+    "UNVERIFIED_CONSTRUCTION": 1,
+    "IMPOSSIBLE_PERPENDICULARITY": 16,
+    "DEGENERATE_COLLINEAR_POINTS": 212,
+    "DEGENERATE_COINCIDENT_POINTS": 212
+   },
+   "operator_distribution": {
+    "op.midpoint_segment": 7,
+    "op.project_point_to_plane": 656,
+    "op.project_point_to_line": 567,
+    "op.deduce_line_perp_plane_two_lines": 95,
+    "op.intersect_planes": 10,
+    "op.construct_dihedral_linear_angle": 32,
+    "op.polyhedron_plane_section": 7,
+    "op.line_through_points": 920,
+    "op.intersect_line_plane": 5,
+    "op.connect_segment": 47,
+    "op.common_perpendicular_skew_lines": 32,
+    "op.plane_through_line_parallel_line": 32,
+    "op.line_parallel_through_point": 26,
+    "op.deduce_planar_perp_from_perp_plane": 30,
+    "op.plane_through_three_points": 622,
+    "op.deduce_parallel_line_plane_transfer": 2
+   },
+   "goal_kind_distribution": {
+    "distance_point_plane": 212,
+    "angle_plane_plane": 45,
+    "distance_point_line": 77,
+    "section_area": 7,
+    "angle_line_plane": 257,
+    "distance_skew_lines": 34,
+    "angle_lines": 13,
+    "polygon_area": 2,
+    "solid_volume": 174,
+    "segment_length": 1,
+    "distance_line_plane": 23
+   },
+   "taxonomy_problem_counts": {
+    "ELIGIBLE": 79,
+    "D_BUDGET_EXHAUSTED_UNPROVEN": 1
+   }
+  },
+  "test_labels": {
+   "sha256": "67bedca0b573838ad15d48f5c64a0ed05ca0bd4c76f97bc98295fa8b94c81d9d",
+   "independent_problems": 101,
+   "structural_fingerprints": 75,
+   "families": [
+    "F3_regular_tri_prism",
+    "F7_equilateral_pyramid_perp_edge",
+    "F9_regular_tri_pyramid"
+   ],
+   "states": 1305,
+   "rankable_states": 252,
+   "candidate_actions": 5312,
+   "label_counts": {
+    "PREFERRED_VERIFIED": 1110,
+    "VALID_LOWER_VALUE": 4010,
+    "REJECTED_INVALID": 192
+   },
+   "invalid_codes": {
+    "IMPOSSIBLE_PERPENDICULARITY": 191,
+    "UNVERIFIED_CONSTRUCTION": 1
+   },
+   "operator_distribution": {
+    "op.midpoint_segment": 9,
+    "op.project_point_to_plane": 986,
+    "op.plane_through_three_points": 737,
+    "op.intersect_line_plane": 2,
+    "op.connect_segment": 14,
+    "op.line_through_points": 974,
+    "op.project_point_to_line": 1313,
+    "op.common_perpendicular_skew_lines": 213,
+    "op.plane_through_line_parallel_line": 281,
+    "op.intersect_planes": 32,
+    "op.construct_dihedral_linear_angle": 78,
+    "op.polyhedron_plane_section": 77,
+    "op.deduce_line_perp_plane_two_lines": 423,
+    "op.line_parallel_through_point": 136,
+    "op.deduce_planar_perp_from_perp_plane": 37
+   },
+   "goal_kind_distribution": {
+    "distance_point_plane": 322,
+    "angle_line_plane": 13,
+    "distance_point_line": 104,
+    "distance_skew_lines": 166,
+    "angle_plane_plane": 110,
+    "polygon_area": 120,
+    "section_area": 51,
+    "segment_length": 4,
+    "solid_volume": 356,
+    "angle_lines": 59
+   },
+   "taxonomy_problem_counts": {
+    "ELIGIBLE": 115,
+    "D_BUDGET_EXHAUSTED_UNPROVEN": 5
+   }
+  }
+ },
+ "merged": {
+  "train_v2": {
+   "sha256": "a5e0aff4e6a070faaa5cfb5dfb59201ce37ff5ac1d031f699e67fb5340ca544c"
+  },
+  "train_v2_datactl": {
+   "sha256": "1a5e135df68c18c26def4a350264c26c7105c07499158280a2ae34c2473a28c3"
+  }
+ }
+}

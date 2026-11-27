@@ -1,0 +1,496 @@
+# -*- coding: utf-8 -*-
+"""Controlled feature-flagged integration adapter (`dynamic-construction-integration-adapter/1`).
+
+Implements `AXO_DYNAMIC_CONSTRUCTION_MODE` with 3 isolated modes:
+- `"off"` (default): runs ONLY verified product pipeline `function_route.run_fact_route` + `adapter4_route.build_adapter4_response`
+- `"shadow"`: serves verified product pipeline, runs Dynamic Construction Planner offline on Source-Gate-verified input,
+  and emits `ShadowComparisonReceipt` without affecting user output or performing any external AI call
+- `"experimental"`: uses Dynamic Construction Planner ONLY when Source Gate accepts, L0–L4 passes, Scene3D passes
+  `validate_construction_continuity`, and execution completes within timeout; otherwise fails closed or safely falls
+  back ONLY to verified product output when the legacy path itself passes Source Gate + Kernel verification.
+"""
+from __future__ import annotations
+
+import os
+import time
+from copy import deepcopy
+from hashlib import sha256
+from typing import Any, Literal
+
+from . import INTEGRATION_ADAPTER_VERSION
+from .bridge import bridge_verified_facts_to_construction_input
+from .model2_advisor import create_model2_advisor
+from .planner import DynamicConstructionPlanner, SearchBudget
+from .presentation_adapter import compile_multiplan_scene3d_bundle, compile_proof_graph_to_scene3d
+from .verifier import verify_full_proof_and_scene
+
+DynamicMode = Literal["off", "shadow", "experimental"]
+VALID_DYNAMIC_MODES = frozenset({"off", "shadow", "experimental"})
+
+
+
+def dynamic_cache_policy_suffix() -> str:
+    """Suffix of `main.ROUTE_D_CACHE_POLICY`: `""` unless this process serves dynamic plans (`experimental`), so the
+    default policy stays `"<CACHE_VERSION>:route-d"`. Otherwise a short hash of everything that shapes the attached
+    plans (planner, search engine, operator contract), so rows with and without plans — or from another planner —
+    never answer each other."""
+    if resolve_dynamic_construction_mode() != "experimental":
+        return ""
+    from .planner import DYNAMIC_PLANNER_V2_VERSION
+    from .policy import DEFAULT_SEARCH_ENGINE, SEARCH_ENGINES, operator_contract_hash
+
+    engine = (os.getenv("AXO_CONSTRUCTION_SEARCH_ENGINE") or DEFAULT_SEARCH_ENGINE).strip().lower()
+    engine = engine if engine in SEARCH_ENGINES else DEFAULT_SEARCH_ENGINE
+    ident = f"{INTEGRATION_ADAPTER_VERSION}|{DYNAMIC_PLANNER_V2_VERSION}|{engine}|{operator_contract_hash()}"
+    return ":dyn:" + sha256(ident.encode("utf-8")).hexdigest()[:12]
+
+
+def answers_agree(authority: dict[str, Any] | None, dynamic: dict[str, Any] | None) -> bool:
+    """Hybrid (Registry/engine) is the answer authority. The planner's answers are usable only if EVERY goal it
+    answered has the same canonical exact text there (whitespace-insensitive). Different exact values never format
+    to the same text, so a format difference can only refuse, never accept a wrong answer."""
+    if not authority or not dynamic:
+        return False
+    norm = lambda v: "".join(str(v).split())  # noqa: E731
+    return all(k in authority and norm(authority[k]) == norm(v) for k, v in dynamic.items())
+
+
+def verified_construction_for_served_result(
+    *,
+    raw_facts_payload: dict[str, Any],
+    problem_text: str,
+    authority_answers: dict[str, Any],
+    case_id: str = "analyze",
+    max_plans: int = 3,
+    mode: str | None = None,
+) -> dict[str, Any]:
+    """`/api/analyze` hook: dynamic construction steps for a result Hybrid ALREADY served.
+
+    Runs only in `AXO_DYNAMIC_CONSTRUCTION_MODE=experimental`, on the same Source-Gate-verified typed facts (no
+    second extraction, no provider call). Returns `{"status": "ATTACHED", "alternative_plans", "dynamic_construction"}`
+    only when the planner verified L0–L4, the multi-plan bundle is valid AND its answers equal Hybrid's; otherwise
+    `{"status": "SKIPPED", "reason_code"}` and the caller serves Hybrid unchanged. Never raises.
+    """
+    if resolve_dynamic_construction_mode(mode) != "experimental":
+        return {"status": "SKIPPED", "reason_code": "DYNAMIC_CONSTRUCTION_OFF"}
+    t0 = time.perf_counter()
+    try:
+        bridge_res = bridge_verified_facts_to_construction_input(case_id=case_id, problem_text=problem_text, raw_facts_payload=raw_facts_payload)
+        if not bridge_res.accepted or bridge_res.frame is None or not bridge_res.goal_specs:
+            return {"status": "SKIPPED", "reason_code": bridge_res.source_gate_code or "SOURCE_GATE_REFUSED"}
+        from .policy import plan_for_advisor_mode
+
+        res = plan_for_advisor_mode(DynamicConstructionPlanner(mode="v2"), "off", frame=bridge_res.frame, goal_specs=bridge_res.goal_specs, budget=SearchBudget(max_plans=max_plans))
+        if res.status != "GOAL_VERIFIED" or res.best_plan is None:
+            return {"status": "SKIPPED", "reason_code": res.failure_code or res.status}
+        if not all(answers_agree(authority_answers, dict(p.answers)) for p in res.plans):
+            return {"status": "SKIPPED", "reason_code": "SOLVER_ANSWER_DISAGREEMENT"}
+        best = res.best_plan
+        scene3d = compile_proof_graph_to_scene3d(bridge_res.frame, best.proof_graph, best.presentation_graph)
+        rep = verify_full_proof_and_scene(best.proof_graph, bridge_res.frame.chart_metric, scene3d=scene3d, strict_node_replay=True)
+        if not rep.passed:
+            return {"status": "SKIPPED", "reason_code": rep.failure_code or "VERIFICATION_FAILED"}
+        bundle = compile_multiplan_scene3d_bundle(bridge_res.frame, res.plans)
+        if not bundle["multiplan_validation"]["valid"]:
+            return {"status": "SKIPPED", "reason_code": "SCENE3D_CONTINUITY_FAILED"}
+    except Exception as exc:  # noqa: BLE001 — an optional enrichment must never break a served Hybrid response
+        return {"status": "SKIPPED", "reason_code": "DYNAMIC_CONSTRUCTION_FAULT", "detail": f"{type(exc).__name__}"}
+    return {
+        "status": "ATTACHED",
+        "alternative_plans": bundle["plans"],
+        "dynamic_construction": {
+            "answer": best.answer,
+            "answers": dict(best.answers),
+            "plans_count": bundle["plans_count"],
+            "proof_graph_id": best.proof_graph.graph_id,
+            "planner_version": res.planner_version,
+            "search_engine": res.telemetry.get("search_engine", "legacy"),
+            "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 3),
+        },
+    }
+
+
+def resolve_dynamic_construction_mode(explicit_mode: str | None = None) -> DynamicMode:
+    raw = (explicit_mode if explicit_mode is not None else os.environ.get("AXO_DYNAMIC_CONSTRUCTION_MODE", "off")).strip().lower()
+    if raw not in VALID_DYNAMIC_MODES:
+        return "off"
+    return raw  # type: ignore[return-value]
+
+
+def run_with_dynamic_construction_mode(
+    *,
+    case_id: str,
+    problem_text: str,
+    raw_facts_payload: dict[str, Any],
+    mode: str | None = None,
+    budget: SearchBudget | None = None,
+    advisor_mode: str | None = None,
+    pedagogical_preference: str = "minimal_aux",
+    force_experimental_failure: bool = False,
+) -> dict[str, Any]:
+    """Execute controlled integration mode without modifying `adapter4_route.py` or `HYBRID_ROUTE_MODE`."""
+    from app.ai import adapter4_route, function_route
+
+    active_mode = resolve_dynamic_construction_mode(mode)
+    t0 = time.perf_counter()
+
+    t_legacy0 = time.perf_counter()
+    kq_legacy = function_route.run_fact_route(problem_text, raw_facts_payload)
+    if problem_text and not kq_legacy.ai.get("source_sha256"):
+        kq_legacy.ai["source_sha256"] = sha256(problem_text.encode("utf-8")).hexdigest()
+        kq_legacy.route_d = deepcopy(adapter4_route._phong_bi(kq_legacy))
+    resp_legacy = adapter4_route.build_adapter4_response(kq_legacy, problem_text)
+    legacy_ms = round((time.perf_counter() - t_legacy0) * 1000.0, 3)
+
+    legacy_status = kq_legacy.status
+    legacy_ans = str((kq_legacy.answers or {}).get("q1") or "") or None
+    legacy_served_verified = (
+        legacy_status == "SERVED"
+        and resp_legacy.get("route_d", {}).get("status") == "SERVED"
+        and kq_legacy.kernel_check is True
+    )
+
+    if active_mode == "off":
+        return {
+            "adapter_version": INTEGRATION_ADAPTER_VERSION,
+            "mode": "off",
+            "served_by": "LEGACY_PRODUCT_PIPELINE",
+            "status": legacy_status,
+            "code": kq_legacy.code,
+            "answer": legacy_ans,
+            "scene3d": (resp_legacy.get("envelope") or {}).get("scene3d"),
+            "fallback_used": False,
+            "shadow_receipt": None,
+            "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 3),
+        }
+
+    t_dyn0 = time.perf_counter()
+    bridge_res = bridge_verified_facts_to_construction_input(
+        case_id=case_id,
+        problem_text=problem_text,
+        raw_facts_payload=raw_facts_payload,
+    )
+    dyn_status = "REFUSED"
+    dyn_code = bridge_res.source_gate_code
+    dyn_ans: str | None = None
+    dyn_l0_l4 = False
+    dyn_bundle: dict[str, Any] | None = None
+    dyn_scene: dict[str, Any] | None = None
+    dyn_plans_count = 0
+
+    if not force_experimental_failure and bridge_res.accepted and bridge_res.frame is not None and bridge_res.goal_specs:
+        dp = DynamicConstructionPlanner(mode="v2")
+        from .model2_advisor import resolve_model2_advisor_mode
+        from .policy import plan_for_advisor_mode
+
+        run_mode = resolve_model2_advisor_mode(advisor_mode) if advisor_mode else "off"
+        adv = create_model2_advisor(advisor_mode) if advisor_mode and run_mode != "trained_policy" else None
+        res = plan_for_advisor_mode(
+            dp,
+            run_mode,
+            frame=bridge_res.frame,
+            goal_specs=bridge_res.goal_specs,
+            budget=budget or SearchBudget(),
+            advisor=adv,
+            advisory_context={"pedagogical_preference": pedagogical_preference},
+        )
+        dyn_status = res.status
+        dyn_code = res.failure_code
+        dyn_plans_count = len(res.plans)
+        if res.status == "GOAL_VERIFIED" and res.best_plan is not None:
+            bp = res.best_plan
+            dyn_scene = compile_proof_graph_to_scene3d(bridge_res.frame, bp.proof_graph, bp.presentation_graph)
+            full_rep = verify_full_proof_and_scene(bp.proof_graph, bridge_res.frame.chart_metric, scene3d=dyn_scene, strict_node_replay=True)
+            dyn_l0_l4 = full_rep.passed
+            if dyn_l0_l4:
+                dyn_ans = bp.answer
+                dyn_bundle = compile_multiplan_scene3d_bundle(bridge_res.frame, res.plans)
+            else:
+                dyn_status = "VERIFICATION_FAILED"
+                dyn_code = full_rep.failure_code
+    elif force_experimental_failure:
+        dyn_status = "SEARCH_TIMEOUT"
+        dyn_code = "FORCED_TIMEOUT_FAULT_INJECTION"
+
+    dyn_ms = round((time.perf_counter() - t_dyn0) * 1000.0, 3)
+    shadow_receipt = {
+        "source_gate_status": bridge_res.source_gate_status,
+        "legacy_status": legacy_status,
+        "legacy_code": kq_legacy.code,
+        "legacy_answer": legacy_ans,
+        "legacy_ms": legacy_ms,
+        "dynamic_status": dyn_status,
+        "dynamic_code": dyn_code,
+        "dynamic_answer": dyn_ans,
+        "dynamic_l0_l4_verified": dyn_l0_l4,
+        "dynamic_plans_count": dyn_plans_count,
+        "dynamic_ms": dyn_ms,
+        "answers_match": (legacy_ans == dyn_ans) if (legacy_ans and dyn_ans) else None,
+        "user_impact": "NONE",
+    }
+
+    if active_mode == "shadow":
+        return {
+            "adapter_version": INTEGRATION_ADAPTER_VERSION,
+            "mode": "shadow",
+            "served_by": "LEGACY_PRODUCT_PIPELINE",
+            "status": legacy_status,
+            "code": kq_legacy.code,
+            "answer": legacy_ans,
+            "scene3d": (resp_legacy.get("envelope") or {}).get("scene3d"),
+            "fallback_used": False,
+            "shadow_receipt": shadow_receipt,
+            "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 3),
+        }
+
+    # Two verified solvers that disagree mean one is wrong: never serve the planner's answer over the authority's.
+    disagree = shadow_receipt["answers_match"] is False
+    if dyn_status == "GOAL_VERIFIED" and dyn_l0_l4 and dyn_scene is not None and dyn_bundle is not None and not disagree:
+        if dyn_bundle["multiplan_validation"]["valid"]:
+            return {
+                "adapter_version": INTEGRATION_ADAPTER_VERSION,
+                "mode": "experimental",
+                "served_by": "DYNAMIC_CONSTRUCTION_PLANNER_V2",
+                "status": "SERVED",
+                "code": None,
+                "answer": dyn_ans,
+                "scene3d": dyn_scene,
+                "multiplan_bundle": dyn_bundle,
+                "fallback_used": False,
+                "shadow_receipt": shadow_receipt,
+                "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 3),
+            }
+
+    if legacy_served_verified and bridge_res.source_gate_status == "VERIFIED":
+        return {
+            "adapter_version": INTEGRATION_ADAPTER_VERSION,
+            "mode": "experimental",
+            "served_by": "SAFE_VERIFIED_LEGACY_FALLBACK",
+            "status": legacy_status,
+            "code": kq_legacy.code,
+            "answer": legacy_ans,
+            "scene3d": (resp_legacy.get("envelope") or {}).get("scene3d"),
+            "fallback_used": True,
+            "fallback_reason": "SOLVER_ANSWER_DISAGREEMENT" if disagree else (dyn_code or dyn_status),
+            "shadow_receipt": shadow_receipt,
+            "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 3),
+        }
+
+    return {
+        "adapter_version": INTEGRATION_ADAPTER_VERSION,
+        "mode": "experimental",
+        "served_by": "FAIL_CLOSED_REFUSED",
+        "status": "REFUSED",
+        "code": dyn_code or kq_legacy.code or "REFUSED",
+        "answer": None,
+        "scene3d": None,
+        "fallback_used": False,
+        "shadow_receipt": shadow_receipt,
+        "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 3),
+    }
+
+
+def analyze_text_with_dynamic_construction(
+    *,
+    problem_text: str,
+    case_id: str | None = None,
+    max_plans: int = 3,
+    advisor_mode: str | None = None,
+    pedagogical_preference: str = "synthetic_pedagogical",
+) -> dict[str, Any]:
+    """Local Vietnamese geometry problem -> Source Gate -> Dynamic Planner v2 -> Scene3D envelope."""
+    from app.ai import adapter4_route
+    from app.ai.local_geometry_parser import parse_geometry_problem_locally
+    from app.simulation.construction.model2_advisor import (
+        build_model2_observation,
+        resolve_model2_advisor_mode,
+    )
+
+    t0 = time.perf_counter()
+    clean_text = str(problem_text or "").strip()
+    cid = str(case_id or f"dyn_{sha256(clean_text.encode('utf-8')).hexdigest()[:12]}")
+    if not clean_text:
+        return {
+            "schema_version": "dynamic-construction-analyze-text/1",
+            "status": "REFUSED",
+            "stage": "INPUT_VALIDATION",
+            "failure_code": "EMPTY_PROBLEM_TEXT",
+            "failure_detail": "Problem statement cannot be empty.",
+            "envelope": None,
+            "route_d": None,
+            "multiplan_bundle": None,
+            "elapsed_ms": 0.0,
+        }
+
+    parsed = parse_geometry_problem_locally(clean_text)
+    if parsed.status != "LOCAL_PARSE_COMPLETE" or not isinstance(parsed.payload, dict):
+        return {
+            "schema_version": "dynamic-construction-analyze-text/1",
+            "status": "REFUSED",
+            "stage": "LOCAL_PARSE",
+            "parse_status": parsed.status,
+            "failure_code": parsed.reason_code or "PARSE_REJECTED",
+            "failure_detail": parsed.fallback_reason or f"Local geometry parser refused input ({parsed.status}).",
+            "envelope": None,
+            "route_d": None,
+            "multiplan_bundle": None,
+            "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 3),
+        }
+
+    bridge_res = bridge_verified_facts_to_construction_input(
+        case_id=cid,
+        problem_text=clean_text,
+        raw_facts_payload=parsed.payload,
+    )
+    if not bridge_res.accepted or bridge_res.frame is None or not bridge_res.goal_specs:
+        return {
+            "schema_version": "dynamic-construction-analyze-text/1",
+            "status": "REFUSED",
+            "stage": "SOURCE_GATE",
+            "source_gate_status": bridge_res.source_gate_status,
+            "failure_code": bridge_res.source_gate_code or "SOURCE_GATE_REFUSED",
+            "failure_detail": bridge_res.source_gate_reason or "Rejected by Source Gate before dynamic planning.",
+            "envelope": None,
+            "route_d": None,
+            "multiplan_bundle": None,
+            "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 3),
+        }
+
+    adv_mode = resolve_model2_advisor_mode(advisor_mode)
+    advisor = create_model2_advisor(adv_mode) if adv_mode not in ("off", "trained_policy") else None
+    try:
+        from .policy import plan_for_advisor_mode
+
+        planner_inst = DynamicConstructionPlanner(mode="v2")
+        res = plan_for_advisor_mode(
+            planner_inst,
+            adv_mode,
+            frame=bridge_res.frame,
+            goal_specs=bridge_res.goal_specs,
+            budget=SearchBudget(max_plans=max(1, min(6, int(max_plans)))),
+            advisor=advisor,
+            advisory_context={"pedagogical_preference": pedagogical_preference},
+        )
+    finally:
+        if advisor is not None and hasattr(advisor, "close"):
+            try:
+                advisor.close()
+            except Exception:
+                pass
+
+    if res.status != "GOAL_VERIFIED" or res.best_plan is None:
+        return {
+            "schema_version": "dynamic-construction-analyze-text/1",
+            "status": "REFUSED",
+            "stage": "DYNAMIC_PLANNER",
+            "planner_status": res.status,
+            "failure_code": res.failure_code or res.status,
+            "failure_detail": res.failure_detail,
+            "envelope": None,
+            "route_d": None,
+            "multiplan_bundle": None,
+            "telemetry": res.telemetry,
+            "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 3),
+        }
+
+    best = res.best_plan
+    scene3d = compile_proof_graph_to_scene3d(bridge_res.frame, best.proof_graph, best.presentation_graph)
+    l0_l4 = verify_full_proof_and_scene(
+        best.proof_graph,
+        bridge_res.frame.chart_metric,
+        scene3d=scene3d,
+        strict_node_replay=True,
+    )
+    if not l0_l4.passed:
+        return {
+            "schema_version": "dynamic-construction-analyze-text/1",
+            "status": "REFUSED",
+            "stage": "VERIFICATION",
+            "planner_status": "VERIFICATION_FAILED",
+            "failure_code": l0_l4.failure_code,
+            "failure_detail": l0_l4.failure_detail,
+            "envelope": None,
+            "route_d": None,
+            "multiplan_bundle": None,
+            "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 3),
+        }
+
+    bundle = compile_multiplan_scene3d_bundle(bridge_res.frame, res.plans)
+    if not bundle["multiplan_validation"]["valid"]:
+        return {
+            "schema_version": "dynamic-construction-analyze-text/1",
+            "status": "REFUSED",
+            "stage": "SCENE3D_BUNDLE",
+            "planner_status": "SCENE3D_MULTIPLAN_INVALID",
+            "failure_code": "SCENE3D_CONTINUITY_FAILED",
+            "failure_detail": "; ".join(bundle["multiplan_validation"]["issues"]),
+            "envelope": None,
+            "route_d": None,
+            "multiplan_bundle": None,
+            "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 3),
+        }
+
+    obs = build_model2_observation(
+        proof_graph=best.proof_graph,
+        presentation_graph=best.presentation_graph,
+        completed_step_ids=(),
+        requested_goal=bridge_res.goal_specs[0].to_dict(),
+    )
+
+    # Pair with read-only Adapter /4 envelope when supported so compiled frontend consumers can load seamlessly
+    kq_a4 = adapter4_route.run_typed_fact_next_v2_route(parsed.payload)
+    if not kq_a4.ai.get("source_sha256"):
+        kq_a4.ai["source_sha256"] = sha256(clean_text.encode("utf-8")).hexdigest()
+        kq_a4.route_d = deepcopy(adapter4_route._phong_bi(kq_a4))
+    resp_a4 = adapter4_route.build_adapter4_response(kq_a4, clean_text)
+
+    # Pair with the Adapter /4 envelope only when it shows the SAME answers; otherwise serve the planner's own scene.
+    if isinstance(resp_a4.get("envelope"), dict) and resp_a4["envelope"].get("status") == "ok" and answers_agree(kq_a4.answers, dict(best.answers)):
+        envelope_out = deepcopy(resp_a4["envelope"])
+        envelope_out["alternative_plans"] = bundle["plans"]
+        envelope_out["dynamic_construction"] = {
+            "answer": best.answer,
+            "answers": dict(best.answers),
+            "plans_count": bundle["plans_count"],
+            "proof_graph_id": best.proof_graph.graph_id,
+        }
+        schema_ver = resp_a4.get("schema_version") or "hybrid-route-d-simulation/4"
+        route_d_out = resp_a4.get("route_d")
+    else:
+        schema_ver = "dynamic-construction-analyze-text/1"
+        route_d_out = None
+        envelope_out = {
+            "status": "ok",
+            "simulation_id": "generic.semantic_program",
+            "domain": "geometry",
+            "visual_mode": "3d",
+            "title": cid,
+            "description": clean_text,
+            "scene3d": scene3d,
+            "alternative_plans": bundle["plans"],
+            "dynamic_construction": {
+                "answer": best.answer,
+                "answers": dict(best.answers),
+                "plans_count": bundle["plans_count"],
+                "proof_graph_id": best.proof_graph.graph_id,
+            },
+        }
+
+    return {
+        "schema_version": schema_ver,
+        "status": "SERVED",
+        "planner_status": res.status,
+        "advisor_mode": adv_mode,
+        "answer": best.answer,
+        "answers": dict(best.answers),
+        "answer_exact": best.answer_exact,
+        "verification_report": l0_l4.to_dict(),
+        "proof_graph": best.proof_graph.to_dict(),
+        "presentation_graph": best.presentation_graph.to_dict(),
+        "multiplan_bundle": bundle,
+        "initial_observation": obs.to_dict(),
+        "envelope": envelope_out,
+        "route_d": route_d_out,
+        "telemetry": res.telemetry,
+        "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 3),
+    }

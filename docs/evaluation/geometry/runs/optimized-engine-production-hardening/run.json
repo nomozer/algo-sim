@@ -1,0 +1,52 @@
+{
+ "schema": "axo-run/1",
+ "wave_id": "AXO_SESSION2_OPTIMIZED_ENGINE_PRODUCTION_HARDENING",
+ "run_id": "optimized-engine-production-hardening",
+ "date": "2026-11-27",
+ "branch": "feat/dynamic-construction-planner-model2",
+ "base_commit": "b20465195",
+ "code_commits": {"prospective_candidate": "5b8a43564", "final_code_candidate_t3_subject": "176c70cda"},
+ "main_commit_untouched": "08b40cc3c",
+ "external_ai_calls": 0,
+ "allow_live_ai": "0",
+ "measurement_class": "INTERNAL_PROSPECTIVE",
+ "external_independence": "NOT_MEASURED",
+ "owner_decisions": "SHARED_CONTRACT_APPROVAL_RECEIPT.json (transcript of the session question dialog; not an APPROVED_BY_USER marker)",
+ "shared_files_changed_with_owner_decision": ["backend/app/ai/adapter4_route.py", "backend/app/main.py"],
+ "not_changed": ["registry.py", "CACHE_VERSION (158)", "cache_identity.lock.json", "EVALUATION_CANDIDATE.json", "Session 1 worktree", "main"],
+ "frozen_splits_sha256_lf": {"accept3": "0839509b643bab816a829a3588a76a6b4b414e3ca1bec34e3dd666b034b27c71"},
+ "defaults_after_run": {
+  "AXO_DYNAMIC_CONSTRUCTION_MODE": "off",
+  "AXO_MODEL2_ADVISOR_MODE": "off",
+  "HYBRID_ROUTE_MODE": "live",
+  "CACHE_VERSION": 158,
+  "AXO_CONSTRUCTION_SEARCH_ENGINE": "unset => optimized (R1 structural guard + O2 operator reuse); O1 opt-in via optimized-o1",
+  "SearchBudget_library_defaults": "unchanged (resource_guard='tracemalloc'); the product routes apply the engine"
+ },
+ "regression": {
+  "full_t3_176c70cda": "FULL_PRODUCT_GATE_FAIL: pytest 15305 passed / 12 failed (the 12 freeze guards that also fail on clean b20465195), vitest 190 files 2306 PASS, build PASS, demo PASS, crash surface PASS — receipts/full_t3_176c70cda.log",
+  "freeze_verify_historical": "PASS",
+  "freeze_verify": "EXPECTED_DRIFT (no re-freeze by owner decision)",
+  "node_harness_tests": "153/156 pass; 1 ENVIRONMENT fail (attachment-resize needs a dev server on :3001; pre-existing on main 9220fc635)",
+  "chromium_e2e": {"candidate_5b8a43564": "9/10 (1 harness read-before-render, screenshot evidence)", "candidate_176c70cda": "10/10 incl. machine-id leak assertion", "previous_run_early_exits": "UNDIAGNOSED"}
+ },
+ "receipts": [
+  "receipts/o1_census.json", "receipts/equivalence_dev2_pre_fix.json", "receipts/ablation_test2.json",
+  "receipts/concurrency_test2.json", "receipts/concurrency_test2_INVALID_r1_cells_traced.json", "receipts/memory_per_search_test2.json",
+  "receipts/deadline_test2.json", "receipts/prospective_accept3.json", "receipts/prospective_accept3_regression_176c70cda.json",
+  "receipts/api_latency_accept3_176c70cda.json", "receipts/full_t3_176c70cda.log", "e2e/candidate-5b8a43564/", "e2e/candidate-176c70cda/"
+ ],
+ "deviations": [
+  "first concurrency run traced R1 cells (tracing cost polluted latency); kept as *_INVALID_*, re-run untraced",
+  "pytest run overlapped the invalid concurrency run once (its numbers were discarded anyway)",
+  "prospective script WRONG_SERVED definition fixed after opening accept3 (measurement code; receipt corrected by a new layer)",
+  "product display-name fix (176c70cda) after opening accept3: accept3 is exposed regression for 176c70cda"
+ ],
+ "commands": [
+  "backend: python scripts/construction_production_hardening.py {census|ablation|concurrency-all|memory|deadline|prospective --split accept3|api-latency}",
+  "backend: python scripts/construction_search_benchmark.py equivalence --splits dev2",
+  "backend: python scripts/construction_policy_pipeline.py generate --seed 20261128 --per-family 8 --splits accept3",
+  "frontend: npm run build; node scripts/verify-session2-dynamic-construction-e2e.mjs --out-dir <attempt dir> (5 attempts x 2 modes per candidate)",
+  "frontend (clean detached checkout): node scripts/full-gate.mjs; node --test \"scripts/*.node-test.mjs\""
+ ]
+}

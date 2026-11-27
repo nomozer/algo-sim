@@ -1,0 +1,165 @@
+{
+  "artifacts": {
+    "LICENSE": {
+      "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\models\\needle3\\LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "size_bytes": 11358
+    },
+    "README.md": {
+      "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\models\\needle3\\README.md",
+      "sha256": "2b4f7c08acdcb152786dfc59c4c2468d0b6945e974eb60a7b68c240ff8250682",
+      "size_bytes": 1527
+    },
+    "config.json": {
+      "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\models\\needle3\\config.json",
+      "sha256": "d65e8e076d42b26ed473313e4890dfd8397274a238fd6c1715fff539b464c04e",
+      "size_bytes": 1273
+    },
+    "needle3.cact": {
+      "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\models\\needle3\\needle3.cact",
+      "sha256": "c9d915eca282ed42d1a09b143b592adb4cc6744ffe2d294adf5cfc5548170c38",
+      "size_bytes": 35335380
+    }
+  },
+  "cact_expected_sha256": "c9d915eca282ed42d1a09b143b592adb4cc6744ffe2d294adf5cfc5548170c38",
+  "cact_sha256_verified": true,
+  "engine_library_path": "C:\\Users\\Bunny\\.cache\\cactus\\engine\\4.1.4\\f4ab2741203a282c6e7b89983de2b5e5b2e805a8\\libcactus.dll",
+  "engine_library_sha256": "a28490bc7826c7b0ee9c51bc3092a26ec935a85d08ea82a7ed3593fadde5b381",
+  "engine_library_size_bytes": 1914880,
+  "engine_revision_pinned": "f4ab2741203a282c6e7b89983de2b5e5b2e805a8",
+  "engine_version_pinned": "4.1.4",
+  "license": "apache-2.0",
+  "model_config": {
+    "architectures": [
+      "NeedleForToolCalling"
+    ],
+    "deployment": {
+      "format": "cact",
+      "runtime": "self-contained C++ / WebAssembly, no dependencies"
+    },
+    "heads": [
+      "confidence"
+    ],
+    "kv_window": 256,
+    "max_position_embeddings": 8192,
+    "model_type": "needle",
+    "quantization": {
+      "activation_bits": 8,
+      "group_size": 128,
+      "kv_cache_bits": 8,
+      "method": "cactus-quants",
+      "scheme": "embedding=4,mhc=4,default=2"
+    },
+    "sliding_window": 1024,
+    "total_parameters": 121021910
+  },
+  "model_revision": "c95d25b4efa1e9601e785d92438e4ade0dbddbf8",
+  "non_executing_mode": "complete() with inert JSON tool schema dicts ONLY (0 Python callables; .run() forbidden)",
+  "official_model_repo": "https://huggingface.co/Cactus-Compute/needle3",
+  "official_runtime_repo": "https://github.com/cactus-compute/cactus",
+  "offline_verified": true,
+  "platform": {
+    "cpu_supported": true,
+    "linux_supported_in_upstream_manifest": true,
+    "machine": "AMD64",
+    "os": "Windows-11-10.0.26100-SP0",
+    "python_version": "3.12.10",
+    "windows_x64_runtime_available": true
+  },
+  "schema_version": "needle3-runtime-and-artifact-audit/1",
+  "sdk_package": "cactus-compute",
+  "sdk_version": "4.2.6",
+  "smoke_test": {
+    "init_ms": 370.72,
+    "ok": true,
+    "probes": [
+      {
+        "id": "step0",
+        "latency_ms": 378.31,
+        "response": {
+          "confidence": 0.0984,
+          "decode_tps": 336.4,
+          "error": null,
+          "error_code": null,
+          "function_calls": [],
+          "peak_ram_mb": 118.5,
+          "prefill_tps": 750.2,
+          "reason": null,
+          "reasoning": "action_id 'reveal::pstep_0' from query; action_id 'reveal::pstep_1' from query; action_id 'reveal::pstep_1' from query.",
+          "success": true,
+          "suppressed_calls": [
+            {
+              "arguments": {
+                "action_id": "reveal::pstep_0"
+              },
+              "name": "select_verified_step"
+            }
+          ],
+          "type": "call",
+          "validation": {
+            "negation": false,
+            "ungrounded": []
+          }
+        }
+      },
+      {
+        "id": "step1",
+        "latency_ms": 370.214,
+        "response": {
+          "confidence": 0.5914,
+          "decode_tps": 288.0,
+          "error": null,
+          "error_code": null,
+          "function_calls": [
+            {
+              "arguments": {
+                "action_id": "reveal::pstep_0"
+              },
+              "name": "select_verified_step"
+            },
+            {
+              "arguments": {
+                "action_id": "reveal::pstep_1"
+              },
+              "name": "select_verified_step"
+            }
+          ],
+          "peak_ram_mb": 118.6,
+          "prefill_tps": 724.3,
+          "reason": null,
+          "reasoning": "action_id 'reveal:pstep_0' from query; action_id 'reveal:pstep_1' from query.",
+          "success": true,
+          "suppressed_calls": [],
+          "type": "call",
+          "validation": {
+            "negation": false,
+            "ungrounded": []
+          }
+        }
+      },
+      {
+        "id": "oos",
+        "latency_ms": 71.118,
+        "response": {
+          "confidence": 0.8203,
+          "decode_tps": 394.2,
+          "error": null,
+          "error_code": null,
+          "function_calls": [],
+          "peak_ram_mb": 118.6,
+          "prefill_tps": 715.0,
+          "reason": null,
+          "reasoning": "No tool available for geography or factual lookup.",
+          "success": true,
+          "suppressed_calls": [],
+          "type": "call"
+        }
+      }
+    ]
+  },
+  "telemetry_disabled_verified": {
+    "CACTUS_TELEMETRY": "0",
+    "DO_NOT_TRACK": "1",
+    "HF_HUB_OFFLINE": "1"
+  }
+}

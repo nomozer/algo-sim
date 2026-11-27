@@ -1,3 +1,63 @@
+## WAVE_ID = AXO_SESSION2_OPTIMIZED_ENGINE_PRODUCTION_HARDENING
+
+- `RUN_ID` = optimized-engine-production-hardening
+- `REPORT` = docs/evaluation/geometry/runs/optimized-engine-production-hardening/FINAL_MASTER_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/optimized-engine-production-hardening
+- `START_BASE` = b20465195
+- `CODE_COMMIT` = 5b8a43564 (engine default R1+O2, R1 initial-state/metric bound, ALLOW_LIVE_AI import side effect removed, owner-approved /api/analyze hook in adapter4_route.py + main.py cache-policy suffix, answers_agree) · 176c70cda (graph.learner_display_names, E2E harness fixes)
+- `CLASSIFICATION` = ENGINE_ADOPTION + RESOURCE_GUARD_HARDENING + OPTIMIZATION_ABLATION + O1_COUNTEREXAMPLE + ANALYZE_INTEGRATION_FLAG_OFF + INTERNAL_PROSPECTIVE_ACCEPTANCE + SCENE3D_CHROMIUM_E2E + FULL_T3
+- `PRODUCT_CHANGE` = YES (backend/app/simulation/construction/, backend/app/ai/adapter4_route.py, backend/app/main.py; CACHE_VERSION 158 and cache_identity.lock.json unchanged)
+- `MODEL_REQUEST_COUNT` = 0
+- `CORRECTS` = search-engine-optimization-model2-v3: (1) "output-identical on 628/628" covered train+dev+test+exposed+test2, not dev2 (dev2 now 120/120); (2) "11 freeze guards" — 12 fail on a clean checkout of b20465195. Own receipt `receipts/prospective_accept3.json` field WRONG_SERVED=3 corrected to 0 in INDEPENDENT_GEOMETRY_ACCEPTANCE.json (3 value-equal text disagreements, never served).
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = SHARED_CONTRACT_APPROVAL_RECEIPT.json; PROSPECTIVE_ACCEPTANCE_PREREGISTRATION.md; INDEPENDENT_GEOMETRY_ACCEPTANCE.json; E2E_RELIABILITY_AND_FAILURE_ANALYSIS.md; ANALYZE_INTEGRATION_SHARED_PATCH.diff; receipts/*; e2e/*; run.json
+- `LIMITATIONS` = INTERNAL_PROSPECTIVE (agent-generated accept3; EXTERNAL_INDEPENDENCE NOT_MEASURED); cross-solver check shares the Exact Kernel; R1 is a structural bound not a byte limit; no admission control; cooperative deadline only; Windows timings, no SLA; browser time-to-usable and live Tier C not measured; FULL_PRODUCT_GATE blocked by expected freeze drift; previous E2E early exits UNDIAGNOSED
+
+## WAVE_ID = AXO_SESSION2_SEARCH_ENGINE_OPTIMIZATION_MODEL2_V3
+
+- `RUN_ID` = search-engine-optimization-model2-v3
+- `REPORT` = docs/evaluation/geometry/runs/search-engine-optimization-model2-v3/FINAL_MASTER_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/search-engine-optimization-model2-v3
+- `START_BASE` = 570992990
+- `CODE_COMMIT` = feat/dynamic-construction-planner-model2 (planner.py opt-in SearchBudget engine flags + structural guard + deadline + controller re-key; policy.py controller, shared deadline, AXO_CONSTRUCTION_SEARCH_ENGINE env; backend/scripts/construction_search_benchmark.py; pipeline dev2/test2 families + sample; 0 shared-contract, CACHE_VERSION, EVALUATION_CANDIDATE.json or cache_identity.lock.json edits)
+- `CLASSIFICATION` = SEARCH_ENGINE_OPTIMIZATION + RESOURCE_GUARD_CANDIDATE + ERROR_DRIVEN_RETRAINING_V3 + INTERNAL_PROSPECTIVE_PAIRED_BENCHMARK + SCENE3D_CHROMIUM_E2E (defaults unchanged)
+- `PRODUCT_CHANGE` = YES (backend/app/simulation/construction/ only; dormant unless opt-in env/budget flags)
+- `MODEL_REQUEST_COUNT` = 0
+- `CORRECTS` = NONE (adds to trainable-construction-policy; the 120-problem test of that run is reclassified as exposed regression)
+- `CORRECTED_BY` = optimized-engine-production-hardening (equivalence scope excluded dev2; freeze-guard count 12 not 11)
+- `VERIFICATION` = MODEL2_V3_PREREGISTRATION.md; RESOURCE_GUARD_AND_SEARCH_STATE_AUDIT.md; PLANNER_PERFORMANCE_ROOT_CAUSE_REPORT.json; SEARCH_ENGINE_OPTIMIZATION_REPORT.json; SEARCH_CONTROLLER_FALLBACK_AND_MULTIPLAN_REPORT.json; MODEL2_V3_FAILURE_ATTRIBUTION.json; MODEL2_V3_CORRECTIVE_DATASET_MANIFEST.json; MODEL2_VERSION_REGISTRY.json; OPTIMIZED_PLANNER_PAIRED_BENCHMARK.json; MODEL2_END_TO_END_PERFORMANCE_REPORT.json; RESOURCE_AND_CONCURRENCY_REGRESSION.json; SCENE3D_REAL_USER_FLOW_REPORT.json; MODEL2_FINAL_ADOPTION_DECISION.md; SHARED_CONTRACT_CHANGE_PROPOSAL.md; run.json
+- `LIMITATIONS` = INTERNAL_PROSPECTIVE; test2 exposed for latency after a post-open feature-cost fix (both timings reported); structural guard is a structural bound not a hard byte limit; RESOURCE_GUARD_ADOPTION pending owner; V3 vs control gap concentrated in one family; 1 undiagnosed E2E early exit per mode; MAIN_ANALYZE_INTEGRATION blocked; FULL_PRODUCT_GATE blocked by expected freeze drift
+
+## WAVE_ID = AXO_SESSION2_TRAINABLE_CONSTRUCTION_POLICY_MODEL2
+
+- `RUN_ID` = trainable-construction-policy
+- `REPORT` = docs/evaluation/geometry/runs/trainable-construction-policy/FINAL_MASTER_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/trainable-construction-policy
+- `START_BASE` = f1ef150bb
+- `CODE_COMMIT` = feat/dynamic-construction-planner-model2 (new backend/app/simulation/construction/policy.py; planner.py optional policy_guide/experience hooks; advisor mode trained_policy on existing /plan and /analyze-text; backend/scripts/construction_policy_pipeline.py; 0 shared-contract, CACHE_VERSION, EVALUATION_CANDIDATE.json or cache_identity.lock.json edits)
+- `CLASSIFICATION` = TRAINED_SEARCH_POLICY + ERROR_DRIVEN_RETRAINING + INTERNAL_PROSPECTIVE_PAIRED_BENCHMARK + SCENE3D_CHROMIUM_E2E (defaults off)
+- `PRODUCT_CHANGE` = YES (backend/app/simulation/construction/ only, dormant unless AXO_MODEL2_ADVISOR_MODE=trained_policy + pinned artifact)
+- `MODEL_REQUEST_COUNT` = 0 (no cloud, no Gemini, no local LLM; pure-Python training of a 70-parameter ranker)
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = run.json; FINAL_MASTER_REPORT.md; PREREGISTRATION.md; MODEL2_TRAINABILITY_AND_ARCHITECTURE_DECISION.md; CONSTRUCTION_EXPERIENCE_SPEC.md; VERIFIED_TRAINING_DATASET_MANIFEST.json; DATASET_LEAKAGE_AND_QUALITY_AUDIT.json; MODEL2_V1_TRAINING_REPORT.json; MODEL2_V1_FAILURE_ANALYSIS.json; VERIFIED_CORRECTION_DATASET_MANIFEST.json; MODEL2_V2_TRAINING_REPORT.json; ERROR_DRIVEN_LEARNING_COMPARISON.json; DYNAMIC_MULTISTEP_PLANNING_BENCHMARK.json; MODEL2_PERFORMANCE_AND_RESOURCE_REPORT.json; MODEL2_SECURITY_AND_FALLBACK_REPORT.json; MODEL2_VERSION_REGISTRY.json; SCENE3D_TRAINABLE_POLICY_E2E_REPORT.json; MODEL2_FINAL_ADOPTION_DECISION.md
+- `LIMITATIONS` = INTERNAL_PROSPECTIVE (agent-built generator/families/labels); datasets + model weights kept outside git under %LOCALAPPDATA%/axo-slm/model2-policy (reproducible); deterministic fallback added after the first test run (raw-policy numbers reported); no end-to-end latency gain; M5/Needle 3 not run inside search (interface mismatch); MAIN_ANALYZE_INTEGRATION=BLOCKED_SHARED_CONTRACT_APPROVAL; FULL_PRODUCT_GATE=BLOCKED_BY_EXPECTED_FREEZE_DRIFT (142 vs 127)
+
+## WAVE_ID = AXO_SESSION2_DYNAMIC_CONSTRUCTION_PLANNER_MODEL2
+
+- `RUN_ID` = dynamic-construction-planner-model2
+- `REPORT` = docs/evaluation/geometry/runs/dynamic-construction-planner-model2/FINAL_MASTER_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/dynamic-construction-planner-model2
+- `START_BASE` = 08b40cc3c
+- `CODE_COMMIT` = feat/dynamic-construction-planner-model2 (backend/app/simulation/construction/ 14 Python files incl. needle3_worker.py mounted via step_edit_router.py with /plan, /step/select, /analyze-text; Scene3DExplorer + SimulationWorkspace multi-plan switcher + step-reset fix; 0 edits to locked shared contracts, EVALUATION_CANDIDATE.json, cache_identity.lock.json, CACHE_VERSION 158)
+- `CLASSIFICATION` = PRODUCT_RUNTIME_INTEGRATION + DETERMINISTIC_PLANNER_GATE + REGISTRY_CONTRACT_AUDIT + NEEDLE3_RUNTIME_VALIDATION + NON_CIRCULAR_MODEL2_FAIR_BENCHMARK + SCENE3D_CHROMIUM_E2E (all dormant defaults off)
+- `PRODUCT_CHANGE` = YES (backend/app/simulation/construction/, step_edit_router.py, frontend/src/ components; 0 shared-contract mutations)
+- `MODEL_REQUEST_COUNT` = 0 cloud; offline CPU benchmarks on clean uncontended host (0 active llama-server processes pre/post run): Cactus 4.2.6 Needle 3 (c95d25b4, inert dict tools) + llama.cpp b12470 (Qwen3-0.6B-Q4_K_M, Qwen2.5-0.5B-Instruct-Q4_K_M) across non-circular Task A=30, Task B=24, Task C=12, Task D=12 plus 21 Needle 3 security/fault scenarios
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = run.json; FINAL_MASTER_REPORT.md; SESSION2_CONTINUATION_BASELINE_AUDIT.md; CONSTRUCTION_V2_BASELINE_INTEGRITY.md; DYNAMIC_CONSTRUCTION_GRAPH_SPEC.md; CONSTRUCTION_V2_INTEGRATION_REPORT.json; REGISTRY_23_OPERATOR_CONTRACT_AUDIT.json; HN11_AND_NEGATIVE_CLASSIFICATION_REPORT.json; SCENE3D_STEP_INTEGRATION_REPORT.md; SCENE3D_INTERACTION_REGRESSION.json; REAL_USER_FLOW_E2E_REPORT.json; DETERMINISTIC_PLANNER_BASELINE.json; VERIFIED_CONSTRUCTION_STEPS_REPORT.json; NEEDLE3_RUNTIME_AND_ARTIFACT_AUDIT.json; NEEDLE3_MODEL2_ADAPTER_REPORT.json; MODEL2_INTEGRATION_REPORT.json; MODEL2_SELECTION_AND_BENCHMARK.md; MODEL2_FAIR_COMPARISON.json; MODEL2_SELECTION_DECISION.md; DYNAMIC_ANALYZE_INTEGRATION_REPORT.md; CONSTRUCTION_END_TO_END_ACCEPTANCE.json; CONSTRUCTION_FINAL_VERIFICATION.json; SHARED_CONTRACT_CHANGE_PROPOSAL.md; prospective-construction-bench/cases.json; prospective-construction-bench/MANIFEST.json; prospective-model2-bench/cases.json; prospective-model2-bench/MANIFEST.json
+- `LIMITATIONS` = AXO_DYNAMIC_CONSTRUCTION_MODE and AXO_MODEL2_ADVISOR_MODE remain off by default; MAIN_ANALYZE_INTEGRATION=BLOCKED_SHARED_CONTRACT_APPROVAL (adapter4_route.py & 5/23 Registry /33 additions deferred to SHARED_CONTRACT_CHANGE_PROPOSAL.md); FULL_PRODUCT_GATE=BLOCKED_BY_EXPECTED_FREEZE_DRIFT (141 vs 127 files before post-integration re-freeze; --verify-historical PASS); Needle 3 shows 53.3% Task A fallback rate so M5 is recommended opt-in and Needle 3 stays optional experimental; EXTERNAL_INDEPENDENCE=NOT_MEASURED
+
 ## WAVE_ID = AXO_MODEL1_EVIDENCE_INTEGRITY_REGRESSION_RECOVERY
 
 - `RUN_ID` = model1-evidence-integrity-regression-recovery
@@ -42,6 +102,7 @@
 - `CORRECTED_BY` = NONE
 - `VERIFICATION` = MODEL1_FAILURE_ROOT_CAUSE_REPORT.md; VIETNAMESE_NLU_RECOVERY_REPORT.json; GROUNDING_AND_SOURCE_ALIGNMENT_AUDIT.json; PARSER_SLM_ROUTING_ABLATION.json; MODEL1_PERFORMANCE_PROFILE.json; RUNTIME_RELIABILITY_REPORT.md; NEW_CANDIDATE_IDENTITY.json; REGRESSION_AND_ACCEPTANCE_REPORT.json; SHARED_CONTRACT_CHANGE_PROPOSAL.md; inputs/generalization_internal_manifest.json; run.json
 - `LIMITATIONS` = Holdout-7 (E2E 46/58->57/58, Isolated SLM 25/58->56/58, 0 wrong, 22/22 neg) is an exposed regression set only; fresh 30-case generalization (E2E 20/20, Isolated SLM 17/20, 10/10 neg, 0/1,499 overlaps) is INTERNAL_IMPLEMENTER_AUTHORED; PROSPECTIVE_ACCEPTANCE = NOT_MEASURED; EXTERNAL_INDEPENDENCE = NOT_MEASURED; LOCAL_TEXT_MODEL1_VERIFIED = false; PHYSICAL_LINUX_EXECUTION = NOT_MEASURED; PHYSICAL_LOW_END_HARDWARE = NOT_MEASURED; shared-contract fixes (P1 shared cache lock, P2 live Gemini L4/L5, P3 C10 cube-from-diagonal Kernel) deferred via proposal
+
 
 ## WAVE_ID = AXO_HYBRID_FINAL_DIRECT_MERGE_TWO_SESSION_BOOTSTRAP
 

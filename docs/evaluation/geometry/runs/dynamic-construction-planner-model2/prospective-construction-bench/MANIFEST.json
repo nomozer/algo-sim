@@ -1,0 +1,24 @@
+{
+  "benchmark_class": "Class B — Independent Prospective Construction Suite (Model 2 Off)",
+  "cases_file": "prospective-construction-bench/cases.json",
+  "cases_sha256": "2fae280add5f2191f8e7b7a8c8fe2635e0583c427653710748da0ecfb1a7317d",
+  "category_counts": {
+    "angle": 6,
+    "derived_alias": 5,
+    "distance": 6,
+    "multi_goal": 4,
+    "neg_contradictory": 3,
+    "neg_degenerate": 4,
+    "neg_missing": 4,
+    "neg_unsupported": 3,
+    "section_area": 4,
+    "skew_multiplan": 5,
+    "volume": 4
+  },
+  "negative_cases": 14,
+  "overlap_vs_prior_texts": [],
+  "overlap_vs_v1_ids": [],
+  "positive_cases": 34,
+  "schema_version": "prospective-construction-manifest/1",
+  "total_cases": 48
+}

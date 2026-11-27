@@ -1,0 +1,58 @@
+{
+ "splits": [
+  "test2"
+ ],
+ "heaviest_problems": 20,
+ "engine": "R1_O1_O2",
+ "semantics": "COOPERATIVE: the clock is checked once per state expansion; one expansion (candidate generation + operator execution + a goal-state L0–L4 replay) is never interrupted",
+ "overshoot_by_wall_clock_ms": {
+  "10.0": {
+   "overshoot_ms_p50": 1.77,
+   "overshoot_ms_max": 6.09,
+   "statuses": {
+    "GOAL_VERIFIED": 3,
+    "SEARCH_TIMEOUT": 17
+   }
+  },
+  "25.0": {
+   "overshoot_ms_p50": 2.75,
+   "overshoot_ms_max": 7.47,
+   "statuses": {
+    "SEARCH_TIMEOUT": 6,
+    "GOAL_VERIFIED": 14
+   }
+  },
+  "50.0": {
+   "overshoot_ms_p50": 2.01,
+   "overshoot_ms_max": 4.86,
+   "statuses": {
+    "SEARCH_TIMEOUT": 5,
+    "GOAL_VERIFIED": 15
+   }
+  },
+  "100.0": {
+   "overshoot_ms_p50": 1.55,
+   "overshoot_ms_max": 5.68,
+   "statuses": {
+    "SEARCH_TIMEOUT": 5,
+    "GOAL_VERIFIED": 15
+   }
+  },
+  "200.0": {
+   "overshoot_ms_p50": 0.51,
+   "overshoot_ms_max": 28.62,
+   "statuses": {
+    "SEARCH_TIMEOUT": 1,
+    "VERIFICATION_FAILED": 1,
+    "GOAL_VERIFIED": 17,
+    "NO_PLAN_FOUND_WITHIN_BUDGET": 1
+   }
+  }
+ },
+ "post_search_route_work_ms_outside_planner_clock": {
+  "served": 112,
+  "p50": 8.5,
+  "p95": 26.9,
+  "max": 37.74
+ }
+}

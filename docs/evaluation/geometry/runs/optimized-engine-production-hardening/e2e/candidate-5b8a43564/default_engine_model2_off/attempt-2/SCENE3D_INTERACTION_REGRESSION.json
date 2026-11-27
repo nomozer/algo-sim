@@ -1,0 +1,11 @@
+{
+  "schema_version": "scene3d-interaction-regression/1",
+  "canvas_width": 735,
+  "canvas_height": 862,
+  "orbit_drag_changed_pixels": true,
+  "wheel_zoom_ok": true,
+  "reset_button_clicked": true,
+  "page_errors": 0,
+  "console_errors": 0,
+  "passed": true
+}

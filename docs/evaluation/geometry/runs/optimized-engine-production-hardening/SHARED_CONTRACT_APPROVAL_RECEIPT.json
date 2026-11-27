@@ -1,0 +1,33 @@
+{
+ "schema_version": "session-owner-decision-receipt/1",
+ "run": "optimized-engine-production-hardening",
+ "recorded_by": "agent (Claude Code), transcribing the owner's answers given in this session's structured question dialog",
+ "note": "This is a transcript of decisions, not an APPROVED_BY_USER marker (AGENTS.md: only a human writes that field). It authorizes exactly the scopes below, for this task only.",
+ "date": "2026-11-27",
+ "base_commit": "b20465195",
+ "decisions": [
+  {
+   "topic": "Default search engine inside the Session 2 Dynamic Construction runtime (not /api/analyze enablement, not production)",
+   "evidence_shown": "ablation test2 full bundle, product clock, median of 5: R0 40.4 s, R1 9.0 s, R1+O2 6.7 s, R1+O1+O2 4.6 s; all arms output-identical to R0 120/120; R1 replaces the 128 MiB tracemalloc peak (blind under concurrency) with structural bounds, not a hard byte limit; O1 trajectory divergence found naturally in 1/748 problems (dev2_F12_cube_026), no output change observed",
+   "answer": "R1+O2, O1 tắt (Recommended)",
+   "applied_as": "policy.DEFAULT_SEARCH_ENGINE = 'optimized' = {resource_guard: structural, reuse_operator_results: True}; O1 opt-in via AXO_CONSTRUCTION_SEARCH_ENGINE=optimized-o1; rollback engines legacy-r1 and legacy (R0, concurrency-blind)"
+  },
+  {
+   "topic": "/api/analyze integration: minimal patch to shared adapter4_route.py + main.py",
+   "evidence_shown": "ANALYZE_INTEGRATION_SHARED_PATCH.diff; Session 1 branch feat/model1-text-capability-performance has not edited either file; default off ⇒ envelope byte-identical and ROUTE_D_CACHE_POLICY '158:route-d'",
+   "answer": "Áp dụng, cờ vẫn off (Recommended)",
+   "applied_as": "adapter4_route.run_typed_fact_next_v2_route + build_adapter4_response hook; main.ROUTE_D_CACHE_POLICY suffix (empty unless AXO_DYNAMIC_CONSTRUCTION_MODE=experimental). AXO_DYNAMIC_CONSTRUCTION_MODE default stays 'off'. Enabling it for production remains a separate decision."
+  },
+  {
+   "topic": "5 deferred Registry operators",
+   "answer": "Giữ wrapper Kernel (Recommended)",
+   "applied_as": "registry.py untouched; REGISTRY_DEFERRED_OPERATOR_STATUS = RESOLVED_AS_VERIFIED_KERNEL_WRAPPERS"
+  },
+  {
+   "topic": "Freeze and Full T3",
+   "answer": "Không re-freeze, chạy T3 (Recommended)",
+   "applied_as": "EVALUATION_CANDIDATE.json not rewritten; Full T3 run and the exact failing set reported"
+  }
+ ],
+ "not_authorized": ["merge", "push", "pull request", "re-freeze", "CACHE_VERSION bump", "registry.py change", "enabling AXO_DYNAMIC_CONSTRUCTION_MODE by default", "production deployment", "live AI calls"]
+}
