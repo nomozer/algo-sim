@@ -45,6 +45,8 @@ function parseOutDirArg(argv) {
 }
 
 function resolvePythonBin() {
+  // Explicit interpreter (e.g. an isolated test venv when the shared one is unusable) — run final-runtime-closure.
+  if (process.env.E2E_PYTHON) return process.env.E2E_PYTHON;
   const winVenv = join(REPO_ROOT, "backend", ".venv", "Scripts", "python.exe");
   if (existsSync(winVenv)) return winVenv;
   const worktreeParentVenv = resolve(REPO_ROOT, "..", "..", "..", "backend", ".venv", "Scripts", "python.exe");
