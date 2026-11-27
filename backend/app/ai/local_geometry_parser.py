@@ -458,7 +458,7 @@ def split_into_Sentences(text: str) -> list[tuple[int, int, str]]:
         text,
     ):
         before_tail = text[: m_split.start()].rstrip().lower()
-        if re.search(r"(?:^|\b(?:và|rồi|thì|nên|hãy|em|của|là|tức|về|với|theo|hoặc|biết|rằng))$", before_tail):
+        if re.search(r"(?:^|\b(?:và|rồi|thì|nên|hãy|em|của|là|tức|về|với|theo|hoặc|biết|rằng|tính|tìm|xác\s+định|dựng|vẽ))$", before_tail):
             continue
         after = text[m_split.end() :]
         if re.match(
@@ -2556,7 +2556,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
     #     (run `model1-integration-readiness`: it was kept out of the parser only to keep a benchmark's SLM stratum).
     for m_pair_perp in re.finditer(
         rf"(?P<full>(?P<e1>{_PTS2})\s*,\s*(?P<e2>{_PTS2})\s*,\s*(?P<e3>{_PTS2})\s+(?:đôi\s+một\s+vuông\s+góc(?:\s+với\s+nhau)?"
-        rf"|vuông\s+góc\s+(?:với\s+nhau\s+)?từng\s+đôi(?:\s+một)?))",
+        rf"|vuông\s+góc\s+(?:với\s+nhau\s+)?(?:từng\s+đôi(?:\s+một)?|đôi\s+một)))",
         ctext_norm,
         re.IGNORECASE | re.UNICODE,
     ):

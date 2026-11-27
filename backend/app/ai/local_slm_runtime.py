@@ -18,8 +18,10 @@ from pathlib import Path
 import re
 import shutil
 import socket
+import stat
 import subprocess
 import sys
+import tarfile
 import threading
 import time
 from typing import Any
@@ -43,13 +45,76 @@ COMPARATOR_LOCAL_SLM_MODEL_KEY = "qwen2.5-0.5b-instruct-q4_k_m"
 DEFAULT_LOCAL_SLM_CTX_SIZE = 2048
 DEFAULT_LOCAL_SLM_MAX_TOKENS = 512
 DEFAULT_LOCAL_SLM_THREADS = 6
+DEFAULT_LOCAL_SLM_BATCH_SIZE = 512
+DEFAULT_LOCAL_SLM_UBATCH_SIZE = 512
+DEFAULT_LOCAL_SLM_PARALLEL_SLOTS = 1
 DEFAULT_LOCAL_SLM_REQUEST_TIMEOUT_S = 45.0
 DEFAULT_LOCAL_SLM_STARTUP_TIMEOUT_S = 45.0
 DEFAULT_LOCAL_SLM_MAX_QUEUE = 4
+DEFAULT_LOCAL_ROUTE_DEADLINE_S = 30.0
 
 _THINK_BLOCK_RE = re.compile(r"<think>.*?</think>\s*", re.DOTALL)
 _SHA256_STAT_CACHE: dict[str, tuple[int, int, str]] = {}
 _SHA256_CACHE_LOCK = threading.Lock()
+_MODEL1_FP_CACHE: dict[str, str] | None = None
+_MODEL1_FP_STAT_SIG: tuple[str, tuple[tuple[str, int, int], ...]] | None = None
+_MODEL1_FP_LOCK = threading.Lock()
+_MODEL1_SEMANTIC_MODULE_FILES: tuple[str, ...] = (
+    "local_geometry_parser.py",
+    "slm_verified_normalizer.py",
+    "local_slm_extractor.py",
+    "compositional_clause_analysis.py",
+    "adaptive_input_router.py",
+)
+
+
+def _model1_fp_stat_signature(ai_dir: Path) -> tuple[str, tuple[tuple[str, int, int], ...]]:
+    entries: list[tuple[str, int, int]] = []
+    for fname in _MODEL1_SEMANTIC_MODULE_FILES:
+        fpath = ai_dir / fname
+        try:
+            st = fpath.stat()
+            entries.append((fname, int(st.st_mtime_ns), int(st.st_size)))
+        except OSError:
+            entries.append((fname, -1, -1))
+    return (str(ai_dir), tuple(entries))
+
+
+def model1_semantic_fingerprint_components(*, force_recompute: bool = False) -> dict[str, str]:
+    """Checkout-path-independent, CRLF-normalized SHA-256 per semantic Model 1 module.
+
+    NOTE ON STAT-SIGNATURE MEMOIZATION:
+    When `force_recompute=False` (per-request hot path), results are memoized in-process by
+    `(filename, st_mtime_ns, st_size)`. That stat tuple is NOT cryptographically equivalent to
+    full content hashing if a file is mutated in-place with identical byte length AND preserved
+    `st_mtime_ns` (e.g., `os.utime` / timestamp-preserving extract). Authoritative identity and
+    freeze/lock callers MUST pass `force_recompute=True` so actual file bytes are always hashed.
+    """
+    global _MODEL1_FP_CACHE, _MODEL1_FP_STAT_SIG
+    ai_dir = Path(__file__).resolve().parent
+    stat_sig = _model1_fp_stat_signature(ai_dir)
+    if not force_recompute:
+        with _MODEL1_FP_LOCK:
+            if _MODEL1_FP_CACHE is not None and _MODEL1_FP_STAT_SIG == stat_sig:
+                return dict(_MODEL1_FP_CACHE)
+    comps: dict[str, str] = {}
+    for fname in _MODEL1_SEMANTIC_MODULE_FILES:
+        fpath = ai_dir / fname
+        if fpath.is_file():
+            raw = fpath.read_text(encoding="utf-8").replace("\r\n", "\n")
+            comps[fname] = hashlib.sha256(raw.encode("utf-8")).hexdigest()
+        else:
+            comps[fname] = "missing"
+    with _MODEL1_FP_LOCK:
+        _MODEL1_FP_CACHE = dict(comps)
+        _MODEL1_FP_STAT_SIG = stat_sig
+    return comps
+
+
+def compute_model1_semantic_fingerprint(*, force_recompute: bool = False) -> str:
+    """Single 64-char SHA-256 digest of all Model 1 semantic modules."""
+    comps = model1_semantic_fingerprint_components(force_recompute=force_recompute)
+    return hashlib.sha256(json.dumps(comps, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
 @dataclass(frozen=True)
@@ -61,6 +126,8 @@ class LlamaCppRuntimeSpec:
     sha256: str
     license: str
     server_binary_name: str = "llama-server.exe"
+    platform_key: str = "win-cpu-x64"
+    archive_format: str = "zip"
 
 
 @dataclass(frozen=True)
@@ -87,7 +154,40 @@ LLAMA_CPP_RUNTIME_SPEC = LlamaCppRuntimeSpec(
     size_bytes=25272394,
     sha256="fc83371644b501647c253ca1e42277795eca7ed15851a218b20294275b45d67f",
     license="MIT",
+    server_binary_name="llama-server.exe",
+    platform_key="win-cpu-x64",
+    archive_format="zip",
 )
+
+LLAMA_CPP_LINUX_X64_RUNTIME_SPEC = LlamaCppRuntimeSpec(
+    release_tag="b12470",
+    asset_name="llama-b12470-bin-ubuntu-x64.tar.gz",
+    url="https://github.com/ggml-org/llama.cpp/releases/download/b12470/llama-b12470-bin-ubuntu-x64.tar.gz",
+    size_bytes=23536192,
+    sha256="84a3de67737ca598ebda239d475d21518e794db9dcf327f418b18487bd8b0261",
+    license="MIT",
+    server_binary_name="llama-server",
+    platform_key="ubuntu-x64",
+    archive_format="tar.gz",
+)
+
+LLAMA_CPP_RUNTIME_SPECS_BY_PLATFORM: dict[str, LlamaCppRuntimeSpec] = {
+    "win-cpu-x64": LLAMA_CPP_RUNTIME_SPEC,
+    "ubuntu-x64": LLAMA_CPP_LINUX_X64_RUNTIME_SPEC,
+}
+
+
+def resolve_llama_cpp_runtime_spec(platform_name: str | None = None) -> LlamaCppRuntimeSpec:
+    """Resolve the pinned llama.cpp runtime spec for the host or requested platform."""
+    plat = str(platform_name or sys.platform).strip().lower()
+    if plat.startswith("win") or plat in ("nt", "win-cpu-x64"):
+        return LLAMA_CPP_RUNTIME_SPEC
+    if plat.startswith("linux") or plat in ("ubuntu-x64", "linux-x64", "posix"):
+        return LLAMA_CPP_LINUX_X64_RUNTIME_SPEC
+    raise LocalSlmRuntimeError(
+        "MODEL_RUNTIME_UNAVAILABLE",
+        f"Unsupported platform '{plat}' for pinned llama.cpp runtime (supported: win32, linux).",
+    )
 
 LOCAL_SLM_MODELS: dict[str, LocalSlmModelSpec] = {
     "qwen3-0.6b-q4_k_m": LocalSlmModelSpec(
@@ -196,7 +296,7 @@ def write_active_local_slm_model_key(
     root = resolve_local_slm_cache_dir(cache_dir)
     root.mkdir(parents=True, exist_ok=True)
     target = root / ACTIVE_MODEL_STATE_FILENAME
-    tmp = root / f".{ACTIVE_MODEL_STATE_FILENAME}.{os.getpid()}.tmp"
+    tmp = root / f".{ACTIVE_MODEL_STATE_FILENAME}.{os.getpid()}.{threading.get_ident()}.tmp"
     payload = {
         "schema": "axo-local-slm-active-model/1",
         "model_key": spec.model_key,
@@ -243,13 +343,74 @@ def resolve_local_slm_cache_dir(cache_dir: str | Path | None = None) -> Path:
     return (Path.home() / ".cache" / "axo-slm").resolve()
 
 
+def _env_pos_float(var_name: str, default: float) -> float:
+    raw = str(os.getenv(var_name) or "").strip()
+    if not raw:
+        return default
+    try:
+        val = float(raw)
+        if val > 0 and val == val and val < 1e9:
+            return val
+    except ValueError:
+        pass
+    return default
+
+
+def _env_pos_int(var_name: str, default: int, *, min_val: int = 1, max_val: int = 4096) -> int:
+    raw = str(os.getenv(var_name) or "").strip()
+    if raw.isdigit():
+        val = int(raw)
+        if min_val <= val <= max_val:
+            return val
+    return default
+
+
 def resolve_default_threads(threads: int | None = None) -> int:
     if threads is not None and threads > 0:
         return int(threads)
-    env_val = str(os.getenv("LOCAL_SLM_THREADS") or "").strip()
-    if env_val.isdigit() and int(env_val) > 0:
-        return int(env_val)
-    return DEFAULT_LOCAL_SLM_THREADS
+    return _env_pos_int("LOCAL_SLM_THREADS", DEFAULT_LOCAL_SLM_THREADS, min_val=1, max_val=128)
+
+
+def resolve_default_request_timeout_s(timeout_s: float | None = None) -> float:
+    if timeout_s is not None and timeout_s > 0:
+        return float(timeout_s)
+    return _env_pos_float("LOCAL_SLM_REQUEST_TIMEOUT_S", DEFAULT_LOCAL_SLM_REQUEST_TIMEOUT_S)
+
+
+def resolve_default_startup_timeout_s(timeout_s: float | None = None) -> float:
+    if timeout_s is not None and timeout_s > 0:
+        return float(timeout_s)
+    return _env_pos_float("LOCAL_SLM_STARTUP_TIMEOUT_S", DEFAULT_LOCAL_SLM_STARTUP_TIMEOUT_S)
+
+
+def resolve_default_max_queue(max_queue: int | None = None) -> int:
+    if max_queue is not None and max_queue > 0:
+        return int(max_queue)
+    return _env_pos_int("LOCAL_SLM_MAX_QUEUE", DEFAULT_LOCAL_SLM_MAX_QUEUE, min_val=1, max_val=64)
+
+
+def resolve_default_batch_size(batch_size: int | None = None) -> int:
+    if batch_size is not None and batch_size > 0:
+        return int(batch_size)
+    return _env_pos_int("LOCAL_SLM_BATCH_SIZE", DEFAULT_LOCAL_SLM_BATCH_SIZE, min_val=32, max_val=4096)
+
+
+def resolve_default_ubatch_size(ubatch_size: int | None = None) -> int:
+    if ubatch_size is not None and ubatch_size > 0:
+        return int(ubatch_size)
+    return _env_pos_int("LOCAL_SLM_UBATCH_SIZE", DEFAULT_LOCAL_SLM_UBATCH_SIZE, min_val=32, max_val=4096)
+
+
+def resolve_default_parallel_slots(parallel_slots: int | None = None) -> int:
+    if parallel_slots is not None and parallel_slots > 0:
+        return int(parallel_slots)
+    return _env_pos_int("LOCAL_SLM_PARALLEL_SLOTS", DEFAULT_LOCAL_SLM_PARALLEL_SLOTS, min_val=1, max_val=8)
+
+
+def resolve_default_local_route_deadline_s(deadline_s: float | None = None) -> float:
+    if deadline_s is not None and deadline_s > 0:
+        return float(deadline_s)
+    return _env_pos_float("LOCAL_ROUTE_DEADLINE_S", DEFAULT_LOCAL_ROUTE_DEADLINE_S)
 
 
 def _compute_sha256(path: Path, *, force_rehash: bool = False) -> str:
@@ -282,7 +443,7 @@ def _download_verified_file(
     timeout_s: float = 600.0,
 ) -> dict[str, Any]:
     dest_path.parent.mkdir(parents=True, exist_ok=True)
-    part_path = dest_path.with_name(f"{dest_path.name}.part.{os.getpid()}")
+    part_path = dest_path.with_name(f"{dest_path.name}.part.{os.getpid()}.{threading.get_ident()}")
     hasher = hashlib.sha256()
     total_bytes = 0
     started = time.perf_counter()
@@ -341,8 +502,59 @@ def _find_server_executable(root_dir: Path, binary_name: str) -> Path | None:
     return None
 
 
+def _finalize_extracted_runtime(tmp_dir: Path, runtime_dir: Path, runtime_spec: LlamaCppRuntimeSpec, archive_name: str) -> Path:
+    server_exe = _find_server_executable(tmp_dir, runtime_spec.server_binary_name)
+    if server_exe is None:
+        raise LocalSlmRuntimeError(
+            "MODEL_RUNTIME_UNAVAILABLE",
+            f"{runtime_spec.server_binary_name} not found inside {archive_name}.",
+        )
+    if os.name != "nt":
+        try:
+            mode = server_exe.stat().st_mode
+            server_exe.chmod(mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+        except OSError:
+            pass
+    manifest = {
+        "release_tag": runtime_spec.release_tag,
+        "platform_key": runtime_spec.platform_key,
+        "asset_name": runtime_spec.asset_name,
+        "size_bytes": runtime_spec.size_bytes,
+        "sha256": runtime_spec.sha256,
+        "license": runtime_spec.license,
+        "server_rel_path": str(server_exe.relative_to(tmp_dir)),
+    }
+    (tmp_dir / ".provision_manifest.json").write_text(
+        json.dumps(manifest, indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    runtime_dir.parent.mkdir(parents=True, exist_ok=True)
+    # Multi-worker idempotent swap: if another worker already finished installing the verified dir, reuse it
+    if runtime_dir.exists():
+        existing_ok = _verify_runtime_dir(runtime_dir, runtime_spec)
+        if existing_ok is not None:
+            shutil.rmtree(tmp_dir, ignore_errors=True)
+            return existing_ok
+        shutil.rmtree(runtime_dir, ignore_errors=True)
+    try:
+        os.replace(tmp_dir, runtime_dir)
+    except OSError:
+        existing_ok = _verify_runtime_dir(runtime_dir, runtime_spec)
+        if existing_ok is not None:
+            shutil.rmtree(tmp_dir, ignore_errors=True)
+            return existing_ok
+        raise
+    final_exe = _find_server_executable(runtime_dir, runtime_spec.server_binary_name)
+    if final_exe is None:
+        raise LocalSlmRuntimeError(
+            "MODEL_RUNTIME_UNAVAILABLE",
+            f"Server binary disappeared after extracting into {runtime_dir}.",
+        )
+    return final_exe
+
+
 def _safe_extract_zip(zip_path: Path, runtime_dir: Path, runtime_spec: LlamaCppRuntimeSpec) -> Path:
-    tmp_dir = runtime_dir.with_name(f"{runtime_dir.name}.extract.{os.getpid()}")
+    tmp_dir = runtime_dir.with_name(f"{runtime_dir.name}.extract.{os.getpid()}.{threading.get_ident()}")
     if tmp_dir.exists():
         shutil.rmtree(tmp_dir, ignore_errors=True)
     tmp_dir.mkdir(parents=True, exist_ok=True)
@@ -357,37 +569,72 @@ def _safe_extract_zip(zip_path: Path, runtime_dir: Path, runtime_spec: LlamaCppR
                         f"Unsafe zip member path in {zip_path.name}: {member.filename}",
                     )
             zf.extractall(tmp_dir)
-        server_exe = _find_server_executable(tmp_dir, runtime_spec.server_binary_name)
-        if server_exe is None:
-            raise LocalSlmRuntimeError(
-                "MODEL_RUNTIME_UNAVAILABLE",
-                f"{runtime_spec.server_binary_name} not found inside {zip_path.name}.",
-            )
-        manifest = {
-            "release_tag": runtime_spec.release_tag,
-            "asset_name": runtime_spec.asset_name,
-            "size_bytes": runtime_spec.size_bytes,
-            "sha256": runtime_spec.sha256,
-            "license": runtime_spec.license,
-            "server_rel_path": str(server_exe.relative_to(tmp_dir)),
-        }
-        (tmp_dir / ".provision_manifest.json").write_text(
-            json.dumps(manifest, indent=2, ensure_ascii=False),
-            encoding="utf-8",
-        )
-        if runtime_dir.exists():
-            shutil.rmtree(runtime_dir)
-        os.replace(tmp_dir, runtime_dir)
+        return _finalize_extracted_runtime(tmp_dir, runtime_dir, runtime_spec, zip_path.name)
     except Exception:
         shutil.rmtree(tmp_dir, ignore_errors=True)
         raise
-    final_exe = _find_server_executable(runtime_dir, runtime_spec.server_binary_name)
-    if final_exe is None:
-        raise LocalSlmRuntimeError(
-            "MODEL_RUNTIME_UNAVAILABLE",
-            f"Server binary disappeared after extracting into {runtime_dir}.",
-        )
-    return final_exe
+
+
+def _safe_extract_tar_gz(tar_path: Path, runtime_dir: Path, runtime_spec: LlamaCppRuntimeSpec) -> Path:
+    """Safely extract a Linux `.tar.gz` llama.cpp archive, rejecting path traversal and external symlinks."""
+    tmp_dir = runtime_dir.with_name(f"{runtime_dir.name}.extract.{os.getpid()}.{threading.get_ident()}")
+    if tmp_dir.exists():
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+    tmp_dir.mkdir(parents=True, exist_ok=True)
+    tmp_resolved = tmp_dir.resolve()
+    try:
+        with tarfile.open(tar_path, "r:gz") as tf:
+            members = tf.getmembers()
+            for member in members:
+                if member.name.startswith("/") or member.name.startswith("\\"):
+                    raise LocalSlmRuntimeError(
+                        "MODEL_RUNTIME_UNAVAILABLE",
+                        f"Unsafe absolute tar member path in {tar_path.name}: {member.name}",
+                    )
+                member_path = (tmp_dir / member.name).resolve()
+                if tmp_resolved not in member_path.parents and member_path != tmp_resolved:
+                    raise LocalSlmRuntimeError(
+                        "MODEL_RUNTIME_UNAVAILABLE",
+                        f"Unsafe tar member path in {tar_path.name}: {member.name}",
+                    )
+                if member.issym() or member.islnk():
+                    link_target = (member_path.parent / member.linkname).resolve()
+                    if tmp_resolved not in link_target.parents and link_target != tmp_resolved:
+                        raise LocalSlmRuntimeError(
+                            "MODEL_RUNTIME_UNAVAILABLE",
+                            f"Unsafe tar link target in {tar_path.name}: {member.name} -> {member.linkname}",
+                        )
+            for member in members:
+                if member.isdir():
+                    (tmp_dir / member.name).mkdir(parents=True, exist_ok=True)
+                elif member.isfile():
+                    dest = tmp_dir / member.name
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    src_fh = tf.extractfile(member)
+                    if src_fh is not None:
+                        with src_fh, dest.open("wb") as out_fh:
+                            shutil.copyfileobj(src_fh, out_fh)
+                        if os.name != "nt" and member.mode:
+                            try:
+                                dest.chmod(member.mode & 0o777)
+                            except OSError:
+                                pass
+                elif member.issym() and os.name != "nt":
+                    dest = tmp_dir / member.name
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    if dest.exists() or dest.is_symlink():
+                        dest.unlink()
+                    os.symlink(member.linkname, dest)
+        return _finalize_extracted_runtime(tmp_dir, runtime_dir, runtime_spec, tar_path.name)
+    except Exception:
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+        raise
+
+
+def _safe_extract_runtime_archive(archive_path: Path, runtime_dir: Path, runtime_spec: LlamaCppRuntimeSpec) -> Path:
+    if runtime_spec.archive_format == "tar.gz" or archive_path.name.endswith(".tar.gz"):
+        return _safe_extract_tar_gz(archive_path, runtime_dir, runtime_spec)
+    return _safe_extract_zip(archive_path, runtime_dir, runtime_spec)
 
 
 def _verify_runtime_dir(runtime_dir: Path, runtime_spec: LlamaCppRuntimeSpec) -> Path | None:
@@ -436,77 +683,179 @@ class ProvisionedLocalSlm:
         }
 
 
+def _verify_model_file(path: Path, model_spec: LocalSlmModelSpec, *, force_rehash: bool = False) -> None:
+    if not path.is_file():
+        raise LocalSlmRuntimeError(
+            "MODEL_RUNTIME_UNAVAILABLE",
+            f"Local SLM model {model_spec.model_key} is not provisioned at {path}.",
+        )
+    model_stat = path.stat()
+    if model_stat.st_size != model_spec.size_bytes:
+        raise LocalSlmRuntimeError(
+            "MODEL_CHECKSUM_MISMATCH",
+            f"Model file {path} size mismatch ({model_stat.st_size} != {model_spec.size_bytes}).",
+        )
+    actual_sha = _compute_sha256(path, force_rehash=force_rehash)
+    if actual_sha != model_spec.sha256:
+        raise LocalSlmRuntimeError(
+            "MODEL_CHECKSUM_MISMATCH",
+            f"Model file {path} SHA-256 mismatch ({actual_sha} != {model_spec.sha256}).",
+        )
+
+
+def _try_restore_model_from_backup(
+    model_path: Path,
+    model_spec: LocalSlmModelSpec,
+    *,
+    force_rehash: bool = False,
+) -> bool:
+    """Restore a pinned GGUF from LOCAL_SLM_MODEL_BACKUP_DIR with strict size+SHA-256 verification and atomic install."""
+    raw_dirs = str(os.getenv("LOCAL_SLM_MODEL_BACKUP_DIR") or "").strip()
+    if not raw_dirs:
+        return False
+    for raw_dir in raw_dirs.split(os.pathsep):
+        d_str = raw_dir.strip()
+        if not d_str:
+            continue
+        base_dir = Path(d_str).expanduser()
+        candidates = (
+            base_dir / model_spec.model_key / model_spec.filename,
+            base_dir / model_spec.filename,
+        )
+        for cand in candidates:
+            if not cand.is_file():
+                continue
+            try:
+                _verify_model_file(cand, model_spec, force_rehash=force_rehash)
+            except LocalSlmRuntimeError:
+                continue
+            model_path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = model_path.with_name(f"{model_path.name}.{os.getpid()}.{threading.get_ident()}.bak.part")
+            try:
+                shutil.copy2(cand, tmp)
+                _verify_model_file(tmp, model_spec, force_rehash=True)
+                os.replace(tmp, model_path)
+                return True
+            finally:
+                if tmp.exists():
+                    try:
+                        tmp.unlink()
+                    except OSError:
+                        pass
+    return False
+
+
+def _resolve_model_download_urls(model_spec: LocalSlmModelSpec) -> list[str]:
+    urls: list[str] = []
+    if model_spec.url:
+        urls.append(model_spec.url)
+    raw_mirrors = str(os.getenv("LOCAL_SLM_MODEL_MIRROR_URLS") or "").strip()
+    if raw_mirrors:
+        for part in re.split(r"[,;\s]+", raw_mirrors):
+            u = part.strip()
+            if u and u not in urls:
+                if "{filename}" in u:
+                    u = u.format(filename=model_spec.filename, model_key=model_spec.model_key)
+                elif not u.endswith(".gguf"):
+                    u = u.rstrip("/") + "/" + model_spec.filename
+                urls.append(u)
+    return urls
+
+
 def ensure_local_slm_provisioned(
     *,
     model_key: str | None = None,
     cache_dir: str | Path | None = None,
     allow_download: bool = False,
     force_rehash: bool = False,
+    platform_name: str | None = None,
 ) -> ProvisionedLocalSlm:
-    """Verify or download the pinned llama.cpp runtime binary and GGUF model."""
+    """Verify or download the pinned llama.cpp runtime binary (Windows/Linux) and GGUF model."""
     model_spec = resolve_local_slm_model_spec(model_key)
+    runtime_spec = resolve_llama_cpp_runtime_spec(platform_name)
     root_dir = resolve_local_slm_cache_dir(cache_dir)
-    runtime_dir = root_dir / "runtime" / f"llama.cpp-{LLAMA_CPP_RUNTIME_SPEC.release_tag}-win-cpu-x64"
-    zip_path = root_dir / "archives" / LLAMA_CPP_RUNTIME_SPEC.asset_name
-    model_path = root_dir / "models" / model_spec.model_key / model_spec.filename
 
+    override_server_bin = str(os.getenv("LOCAL_SLM_SERVER_BIN") or "").strip()
     downloaded_runtime = False
-    server_exe = _verify_runtime_dir(runtime_dir, LLAMA_CPP_RUNTIME_SPEC)
-    if server_exe is None:
-        if zip_path.is_file():
-            zip_stat = zip_path.stat()
-            if zip_stat.st_size == LLAMA_CPP_RUNTIME_SPEC.size_bytes and (
-                _compute_sha256(zip_path, force_rehash=force_rehash) == LLAMA_CPP_RUNTIME_SPEC.sha256
-            ):
-                server_exe = _safe_extract_zip(zip_path, runtime_dir, LLAMA_CPP_RUNTIME_SPEC)
-        if server_exe is None:
-            if not allow_download:
-                raise LocalSlmRuntimeError(
-                    "MODEL_RUNTIME_UNAVAILABLE",
-                    f"Local SLM runtime {LLAMA_CPP_RUNTIME_SPEC.release_tag} is not provisioned in {runtime_dir}.",
-                )
-            _download_verified_file(
-                url=LLAMA_CPP_RUNTIME_SPEC.url,
-                dest_path=zip_path,
-                expected_size=LLAMA_CPP_RUNTIME_SPEC.size_bytes,
-                expected_sha256=LLAMA_CPP_RUNTIME_SPEC.sha256,
-            )
-            server_exe = _safe_extract_zip(zip_path, runtime_dir, LLAMA_CPP_RUNTIME_SPEC)
-            downloaded_runtime = True
-
-    downloaded_model = False
-    if model_path.is_file():
-        model_stat = model_path.stat()
-        if model_stat.st_size != model_spec.size_bytes:
-            if not allow_download:
-                raise LocalSlmRuntimeError(
-                    "MODEL_CHECKSUM_MISMATCH",
-                    f"Model file {model_path} size mismatch ({model_stat.st_size} != {model_spec.size_bytes}).",
-                )
-            model_path.unlink()
-        else:
-            actual_sha = _compute_sha256(model_path, force_rehash=force_rehash)
-            if actual_sha != model_spec.sha256:
-                if not allow_download:
-                    raise LocalSlmRuntimeError(
-                        "MODEL_CHECKSUM_MISMATCH",
-                        f"Model file {model_path} SHA-256 mismatch ({actual_sha} != {model_spec.sha256}).",
-                    )
-                model_path.unlink()
-
-    if not model_path.is_file():
-        if not allow_download or not model_spec.url:
+    if override_server_bin:
+        server_exe = Path(override_server_bin).expanduser().resolve()
+        if not server_exe.is_file():
             raise LocalSlmRuntimeError(
                 "MODEL_RUNTIME_UNAVAILABLE",
-                f"Local SLM model {model_spec.model_key} is not provisioned at {model_path}.",
+                f"Configured LOCAL_SLM_SERVER_BIN does not exist: {server_exe}",
             )
-        _download_verified_file(
-            url=model_spec.url,
-            dest_path=model_path,
-            expected_size=model_spec.size_bytes,
-            expected_sha256=model_spec.sha256,
-        )
-        downloaded_model = True
+        if os.name != "nt" and not os.access(server_exe, os.X_OK):
+            raise LocalSlmRuntimeError(
+                "MODEL_RUNTIME_UNAVAILABLE",
+                f"Configured LOCAL_SLM_SERVER_BIN is not executable: {server_exe}",
+            )
+        runtime_dir = server_exe.parent
+    else:
+        runtime_dir = root_dir / "runtime" / f"llama.cpp-{runtime_spec.release_tag}-{runtime_spec.platform_key}"
+        archive_path = root_dir / "archives" / runtime_spec.asset_name
+        server_exe = _verify_runtime_dir(runtime_dir, runtime_spec)
+        if server_exe is None:
+            if archive_path.is_file():
+                arch_stat = archive_path.stat()
+                if arch_stat.st_size == runtime_spec.size_bytes and (
+                    _compute_sha256(archive_path, force_rehash=force_rehash) == runtime_spec.sha256
+                ):
+                    server_exe = _safe_extract_runtime_archive(archive_path, runtime_dir, runtime_spec)
+            if server_exe is None:
+                if not allow_download:
+                    raise LocalSlmRuntimeError(
+                        "MODEL_RUNTIME_UNAVAILABLE",
+                        f"Local SLM runtime {runtime_spec.release_tag} ({runtime_spec.platform_key}) is not provisioned in {runtime_dir}.",
+                    )
+                _download_verified_file(
+                    url=runtime_spec.url,
+                    dest_path=archive_path,
+                    expected_size=runtime_spec.size_bytes,
+                    expected_sha256=runtime_spec.sha256,
+                )
+                server_exe = _safe_extract_runtime_archive(archive_path, runtime_dir, runtime_spec)
+                downloaded_runtime = True
+
+    downloaded_model = False
+    override_model_path = str(os.getenv("LOCAL_SLM_MODEL_PATH") or "").strip()
+    if override_model_path:
+        model_path = Path(override_model_path).expanduser().resolve()
+        _verify_model_file(model_path, model_spec, force_rehash=force_rehash)
+    else:
+        model_path = root_dir / "models" / model_spec.model_key / model_spec.filename
+        if model_path.is_file():
+            try:
+                _verify_model_file(model_path, model_spec, force_rehash=force_rehash)
+            except LocalSlmRuntimeError:
+                if not allow_download:
+                    raise
+                model_path.unlink()
+
+        if not model_path.is_file():
+            restored = _try_restore_model_from_backup(model_path, model_spec, force_rehash=force_rehash)
+            if not restored:
+                dl_urls = _resolve_model_download_urls(model_spec)
+                if not allow_download or not dl_urls:
+                    raise LocalSlmRuntimeError(
+                        "MODEL_RUNTIME_UNAVAILABLE",
+                        f"Local SLM model {model_spec.model_key} is not provisioned at {model_path}.",
+                    )
+                last_exc: Exception | None = None
+                for dl_url in dl_urls:
+                    try:
+                        _download_verified_file(
+                            url=dl_url,
+                            dest_path=model_path,
+                            expected_size=model_spec.size_bytes,
+                            expected_sha256=model_spec.sha256,
+                        )
+                        downloaded_model = True
+                        last_exc = None
+                        break
+                    except LocalSlmRuntimeError as exc:
+                        last_exc = exc
+                if last_exc is not None:
+                    raise last_exc
 
     return ProvisionedLocalSlm(
         cache_dir=root_dir,
@@ -514,7 +863,7 @@ def ensure_local_slm_provisioned(
         server_executable=server_exe,
         model_path=model_path,
         model_spec=model_spec,
-        runtime_spec=LLAMA_CPP_RUNTIME_SPEC,
+        runtime_spec=runtime_spec,
         downloaded_runtime=downloaded_runtime,
         downloaded_model=downloaded_model,
     )
@@ -556,9 +905,44 @@ if os.name == "nt":
     _PROCESS_VM_READ = 0x0010
 
 
+def _parse_proc_status_memory(status_text: str, pid: int) -> dict[str, float | int] | None:
+    """Parse Linux `/proc/<pid>/status` memory fields (`VmRSS`, `VmHWM`, `RssAnon`/`VmData`) into standard metrics."""
+    vals_kib: dict[str, int] = {}
+    for line in status_text.splitlines():
+        if ":" not in line:
+            continue
+        key, rest = line.split(":", 1)
+        key = key.strip()
+        if key in ("VmRSS", "VmHWM", "RssAnon", "VmData"):
+            m = re.search(r"(\d+)\s*kB", rest, re.IGNORECASE)
+            if m:
+                vals_kib[key] = int(m.group(1))
+    if "VmRSS" not in vals_kib:
+        return None
+    ws = vals_kib["VmRSS"] * 1024
+    peak_ws = vals_kib.get("VmHWM", vals_kib["VmRSS"]) * 1024
+    priv = vals_kib.get("RssAnon", vals_kib.get("VmData", vals_kib["VmRSS"])) * 1024
+    return {
+        "pid": int(pid),
+        "working_set_bytes": ws,
+        "peak_working_set_bytes": peak_ws,
+        "private_bytes": priv,
+        "working_set_mib": round(ws / (1024 * 1024), 2),
+        "peak_working_set_mib": round(peak_ws / (1024 * 1024), 2),
+        "private_mib": round(priv / (1024 * 1024), 2),
+    }
+
+
 def get_process_memory_info(pid: int | None = None) -> dict[str, float | int] | None:
-    """Measure RSS (WorkingSetSize) and PrivateUsage via Win32 GetProcessMemoryInfo."""
+    """Measure RSS (WorkingSetSize/VmRSS) and PrivateUsage on Windows (Win32) and Linux (`/proc/<pid>/status`)."""
+    eff_pid = int(pid or os.getpid())
     if os.name != "nt":
+        proc_status = Path(f"/proc/{eff_pid}/status")
+        try:
+            if proc_status.is_file():
+                return _parse_proc_status_memory(proc_status.read_text(encoding="utf-8", errors="replace"), eff_pid)
+        except OSError:
+            return None
         return None
     handle = None
     close_handle = False
@@ -566,7 +950,7 @@ def get_process_memory_info(pid: int | None = None) -> dict[str, float | int] | 
         if pid is None or pid == os.getpid():
             handle = _KERNEL32.GetCurrentProcess()
         else:
-            handle = _KERNEL32.OpenProcess(_PROCESS_QUERY_LIMITED_INFORMATION | _PROCESS_VM_READ, False, int(pid))
+            handle = _KERNEL32.OpenProcess(_PROCESS_QUERY_LIMITED_INFORMATION | _PROCESS_VM_READ, False, eff_pid)
             if not handle:
                 return None
             close_handle = True
@@ -579,7 +963,7 @@ def get_process_memory_info(pid: int | None = None) -> dict[str, float | int] | 
         peak_ws = int(counters.PeakWorkingSetSize)
         priv = int(counters.PrivateUsage)
         return {
-            "pid": int(pid or os.getpid()),
+            "pid": eff_pid,
             "working_set_bytes": ws,
             "peak_working_set_bytes": peak_ws,
             "private_bytes": priv,
@@ -649,6 +1033,10 @@ class LocalSlmInferenceResult:
     cached_prompt_tokens: int | None = None
     json_decode_ms: float = 0.0
     cache_prompt_enabled: bool = True
+    model_path: str | None = None
+    model_size_bytes: int | None = None
+    server_pid: int | None = None
+    server_log_path: str | None = None
 
 
 class LocalSlmRuntime:
@@ -662,9 +1050,12 @@ class LocalSlmRuntime:
         ctx_size: int = DEFAULT_LOCAL_SLM_CTX_SIZE,
         max_tokens: int = DEFAULT_LOCAL_SLM_MAX_TOKENS,
         threads: int | None = None,
-        request_timeout_s: float = DEFAULT_LOCAL_SLM_REQUEST_TIMEOUT_S,
-        startup_timeout_s: float = DEFAULT_LOCAL_SLM_STARTUP_TIMEOUT_S,
-        max_queue: int = DEFAULT_LOCAL_SLM_MAX_QUEUE,
+        request_timeout_s: float | None = None,
+        startup_timeout_s: float | None = None,
+        max_queue: int | None = None,
+        batch_size: int | None = None,
+        ubatch_size: int | None = None,
+        parallel_slots: int | None = None,
     ) -> None:
         self.cache_dir = resolve_local_slm_cache_dir(cache_dir)
         if allow_download is None:
@@ -673,13 +1064,16 @@ class LocalSlmRuntime:
         self.ctx_size = int(ctx_size)
         self.max_tokens = int(max_tokens)
         self.threads = resolve_default_threads(threads)
-        self.request_timeout_s = float(request_timeout_s)
-        self.startup_timeout_s = float(startup_timeout_s)
-        self.max_queue = max(1, int(max_queue))
+        self.request_timeout_s = resolve_default_request_timeout_s(request_timeout_s)
+        self.startup_timeout_s = resolve_default_startup_timeout_s(startup_timeout_s)
+        self.max_queue = resolve_default_max_queue(max_queue)
+        self.batch_size = resolve_default_batch_size(batch_size)
+        self.ubatch_size = resolve_default_ubatch_size(ubatch_size)
+        self.parallel_slots = resolve_default_parallel_slots(parallel_slots)
 
         self._queue_lock = threading.Lock()
         self._pending_count = 0
-        self._infer_semaphore = threading.Semaphore(1)
+        self._infer_semaphore = threading.Semaphore(self.parallel_slots)
         self._proc_lock = threading.Lock()
         self._proc: subprocess.Popen[bytes] | None = None
         self._http_conn: http.client.HTTPConnection | None = None
@@ -691,17 +1085,69 @@ class LocalSlmRuntime:
         self._active_threads: int | None = None
         self._provisioned: ProvisionedLocalSlm | None = None
         self._last_load_ms: float = 0.0
+        self._last_log_path: Path | None = None
         self._crash_recovery_count: int = 0
         self._timeout_recovery_count: int = 0
 
+    def _build_loaded_model_identity_locked(
+        self,
+        *,
+        alive: bool,
+        pid: int | None,
+        force_rehash: bool = False,
+    ) -> dict[str, Any] | None:
+        prov = self._provisioned
+        if prov is None:
+            return None
+        model_path = prov.model_path
+        actual_size: int | None = None
+        actual_sha: str | None = None
+        if model_path.is_file():
+            try:
+                actual_size = int(model_path.stat().st_size)
+                actual_sha = _compute_sha256(model_path, force_rehash=force_rehash)
+            except OSError:
+                actual_size = None
+                actual_sha = None
+        return {
+            "model_key": prov.model_spec.model_key,
+            "filename": prov.model_spec.filename,
+            "model_path": str(model_path),
+            "model_size_bytes": actual_size,
+            "expected_size_bytes": prov.model_spec.size_bytes,
+            "expected_sha256": prov.model_spec.sha256,
+            "actual_disk_sha256": actual_sha,
+            "sha256_matches_spec": bool(actual_sha == prov.model_spec.sha256),
+            "runtime_release_tag": prov.runtime_spec.release_tag,
+            "server_executable": str(prov.server_executable),
+            "last_log_path": str(self._last_log_path) if self._last_log_path is not None else None,
+            "server_alive": alive,
+            "server_pid": pid,
+        }
+
+    def loaded_model_identity(self, *, force_rehash: bool = False) -> dict[str, Any] | None:
+        """Return verified metadata for the last provisioned/loaded GGUF model (even after shutdown)."""
+        with self._proc_lock:
+            alive = self._proc is not None and self._proc.poll() is None
+            pid = self._proc.pid if alive and self._proc is not None else None
+            return self._build_loaded_model_identity_locked(alive=alive, pid=pid, force_rehash=force_rehash)
+
     def status(self) -> dict[str, Any]:
+        with self._queue_lock:
+            queue_depth = self._pending_count
         with self._proc_lock:
             alive = self._proc is not None and self._proc.poll() is None
             pid = self._proc.pid if alive and self._proc is not None else None
             server_mem = get_process_memory_info(pid) if pid else None
             py_mem = get_process_memory_info(None)
+            loaded_identity = self._build_loaded_model_identity_locked(alive=alive, pid=pid, force_rehash=False)
+            try:
+                plat_key = resolve_llama_cpp_runtime_spec().platform_key
+            except LocalSlmRuntimeError:
+                plat_key = str(sys.platform)
             return {
                 "runtime_version": LOCAL_SLM_RUNTIME_VERSION,
+                "platform_key": plat_key,
                 "cache_dir": str(self.cache_dir),
                 "server_alive": alive,
                 "server_pid": pid,
@@ -709,12 +1155,59 @@ class LocalSlmRuntime:
                 "active_model_key": self._active_model_key if alive else None,
                 "active_ctx_size": self._active_ctx_size if alive else None,
                 "active_threads": self._active_threads if alive else None,
+                "loaded_model_identity": loaded_identity,
+                "batch_size": self.batch_size,
+                "ubatch_size": self.ubatch_size,
+                "parallel_slots": self.parallel_slots,
+                "queue_depth": queue_depth,
+                "max_queue": self.max_queue,
                 "last_load_ms": self._last_load_ms,
                 "crash_recovery_count": self._crash_recovery_count,
                 "timeout_recovery_count": self._timeout_recovery_count,
+                "model1_semantic_fingerprint": compute_model1_semantic_fingerprint(),
                 "python_memory": py_mem,
                 "server_memory": server_mem,
             }
+
+    def health_check(self, timeout_s: float = 1.0) -> dict[str, Any]:
+        """Probe live llama-server `/health` endpoint without spawning a process."""
+        with self._proc_lock:
+            alive = self._proc is not None and self._proc.poll() is None
+            port = self._port if alive else None
+            model_key = self._active_model_key if alive else None
+        if not alive or port is None:
+            return {"ready": False, "state": "idle", "port": None, "active_model_key": None}
+        conn: http.client.HTTPConnection | None = None
+        t0 = time.perf_counter()
+        try:
+            conn = http.client.HTTPConnection("127.0.0.1", port, timeout=max(0.1, float(timeout_s)))
+            conn.request("GET", "/health")
+            resp = conn.getresponse()
+            resp.read()
+            ok = resp.status == 200
+            return {
+                "ready": ok,
+                "state": "healthy" if ok else f"http_{resp.status}",
+                "http_status": int(resp.status),
+                "port": port,
+                "active_model_key": model_key,
+                "probe_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+            }
+        except Exception as exc:
+            return {
+                "ready": False,
+                "state": "unreachable",
+                "error": str(exc),
+                "port": port,
+                "active_model_key": model_key,
+                "probe_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+            }
+        finally:
+            if conn is not None:
+                try:
+                    conn.close()
+                except Exception:
+                    pass
 
     def _close_log_file_locked(self) -> None:
         if self._log_file is not None:
@@ -814,14 +1307,16 @@ class LocalSlmRuntime:
 
         port = _pick_ephemeral_port()
         log_dir = self.cache_dir / "logs"
+        log_path = log_dir / f"llama-server-{spec.model_key}-{os.getpid()}.log"
         try:
             log_dir.mkdir(parents=True, exist_ok=True)
-            log_fh = (log_dir / f"llama-server-{spec.model_key}.log").open("wb")
+            log_fh = log_path.open("wb")
         except OSError as exc:
             raise LocalSlmRuntimeError(
                 "MODEL_RUNTIME_UNAVAILABLE",
                 "Local model runtime log directory is not writable.",
             ) from exc
+        self._last_log_path = log_path
         cmd = [
             str(provisioned.server_executable),
             "-m",
@@ -835,11 +1330,11 @@ class LocalSlmRuntime:
             "-t",
             str(threads),
             "-b",
-            "512",
+            str(self.batch_size),
             "-ub",
-            "512",
+            str(self.ubatch_size),
             "-np",
-            "1",
+            str(self.parallel_slots),
             "--jinja",
             "--no-webui",
         ]
@@ -861,7 +1356,7 @@ class LocalSlmRuntime:
             log_fh.close()
             raise LocalSlmRuntimeError(
                 "MODEL_RUNTIME_UNAVAILABLE",
-                f"Failed to spawn llama-server.exe: {exc}",
+                f"Failed to spawn {provisioned.server_executable.name}: {exc}",
             ) from exc
 
         self._proc = proc
@@ -928,6 +1423,7 @@ class LocalSlmRuntime:
         max_tokens: int | None = None,
         threads: int | None = None,
         timeout_s: float | None = None,
+        deadline_monotonic: float | None = None,
         temperature: float = 0.0,
         seed: int = 42,
         repeat_penalty: float | None = None,
@@ -939,6 +1435,15 @@ class LocalSlmRuntime:
         eff_timeout = float(timeout_s or self.request_timeout_s)
         eff_allow_dl = self.allow_download if allow_download is None else bool(allow_download)
 
+        if deadline_monotonic is not None:
+            rem_initial = deadline_monotonic - time.perf_counter()
+            if rem_initial <= 0.05:
+                raise LocalSlmRuntimeError(
+                    "LOCAL_SLM_TIMEOUT",
+                    "Local SLM request deadline already exhausted before enqueue.",
+                    status_code=504,
+                )
+
         with self._queue_lock:
             if self._pending_count >= self.max_queue:
                 raise LocalSlmRuntimeError(
@@ -949,32 +1454,73 @@ class LocalSlmRuntime:
             self._pending_count += 1
 
         wait_t0 = time.perf_counter()
+        acquired = False
         try:
-            with self._infer_semaphore:
-                queue_wait_ms = round((time.perf_counter() - wait_t0) * 1000.0, 3)
-                return self._run_single_inference(
-                    messages=messages,
-                    json_schema=json_schema,
-                    schema_name=schema_name,
-                    grammar=grammar,
-                    cache_prompt=bool(cache_prompt),
-                    model_key=model_key,
-                    ctx_size=eff_ctx,
-                    max_tokens=eff_max_tokens,
-                    threads=eff_threads,
-                    timeout_s=eff_timeout,
-                    temperature=temperature,
-                    seed=seed,
-                    repeat_penalty=repeat_penalty,
-                    allow_download=eff_allow_dl,
-                    queue_wait_ms=queue_wait_ms,
+            acq_timeout = eff_timeout
+            if deadline_monotonic is not None:
+                rem_before_acq = deadline_monotonic - time.perf_counter()
+                if rem_before_acq <= 0.05:
+                    raise LocalSlmRuntimeError(
+                        "LOCAL_SLM_TIMEOUT",
+                        "Local SLM request deadline exhausted while waiting for inference slot.",
+                        status_code=504,
+                    )
+                acq_timeout = min(eff_timeout, rem_before_acq)
+            acquired = self._infer_semaphore.acquire(timeout=acq_timeout)
+            if not acquired:
+                raise LocalSlmRuntimeError(
+                    "LOCAL_SLM_TIMEOUT",
+                    f"Local SLM queue wait exceeded timeout ({acq_timeout:.2f}s).",
+                    status_code=504,
                 )
+            queue_wait_ms = round((time.perf_counter() - wait_t0) * 1000.0, 3)
+            eff_req_timeout = eff_timeout
+            if deadline_monotonic is not None:
+                rem_after_acq = deadline_monotonic - time.perf_counter()
+                if rem_after_acq <= 0.05:
+                    raise LocalSlmRuntimeError(
+                        "LOCAL_SLM_TIMEOUT",
+                        f"Local SLM request deadline exhausted after queue wait ({queue_wait_ms:.1f} ms).",
+                        status_code=504,
+                    )
+                eff_req_timeout = min(eff_timeout, rem_after_acq)
+            return self._run_single_inference(
+                messages=messages,
+                json_schema=json_schema,
+                schema_name=schema_name,
+                grammar=grammar,
+                cache_prompt=bool(cache_prompt),
+                model_key=model_key,
+                ctx_size=eff_ctx,
+                max_tokens=eff_max_tokens,
+                threads=eff_threads,
+                timeout_s=eff_req_timeout,
+                temperature=temperature,
+                seed=seed,
+                repeat_penalty=repeat_penalty,
+                allow_download=eff_allow_dl,
+                queue_wait_ms=queue_wait_ms,
+            )
         finally:
+            if acquired:
+                self._infer_semaphore.release()
             with self._queue_lock:
                 self._pending_count = max(0, self._pending_count - 1)
 
     def _post_completion_keepalive(self, port: int, raw_payload: bytes, timeout_s: float) -> tuple[int, bytes]:
-        """POST to llama-server reusing a keep-alive loopback socket; reconnect once on stale socket."""
+        """POST to llama-server reusing a keep-alive loopback socket (single-slot) or fresh socket (multi-slot)."""
+        if self.parallel_slots > 1:
+            headers = {"Content-Type": "application/json", "Connection": "close"}
+            conn = http.client.HTTPConnection("127.0.0.1", port, timeout=timeout_s)
+            try:
+                conn.request("POST", "/v1/chat/completions", body=raw_payload, headers=headers)
+                resp = conn.getresponse()
+                return int(resp.status), resp.read()
+            finally:
+                try:
+                    conn.close()
+                except Exception:
+                    pass
         headers = {"Content-Type": "application/json", "Connection": "keep-alive"}
         for attempt in range(2):
             conn = self._http_conn if (self._http_conn is not None and self._http_port == port) else None
@@ -1148,11 +1694,20 @@ class LocalSlmRuntime:
             else None
         )
 
+        actual_model_size = int(provisioned.model_path.stat().st_size)
+        actual_model_sha = _compute_sha256(provisioned.model_path, force_rehash=False)
+        if actual_model_sha != provisioned.model_spec.sha256:
+            raise LocalSlmRuntimeError(
+                "MODEL_CHECKSUM_MISMATCH",
+                f"Active model {provisioned.model_path} SHA-256 mismatch: {actual_model_sha} != {provisioned.model_spec.sha256}.",
+                status_code=503,
+            )
+
         return LocalSlmInferenceResult(
             raw_content=cleaned,
             parsed_json=parsed_json,
             model_key=provisioned.model_spec.model_key,
-            model_sha256=provisioned.model_spec.sha256,
+            model_sha256=actual_model_sha,
             runtime_version=LOCAL_SLM_RUNTIME_VERSION,
             server_load_time_ms=load_ms,
             inference_time_ms=infer_ms,
@@ -1173,6 +1728,10 @@ class LocalSlmRuntime:
             cached_prompt_tokens=int(timings["cache_n"]) if timings.get("cache_n") is not None else None,
             json_decode_ms=json_decode_ms,
             cache_prompt_enabled=bool(cache_prompt),
+            model_path=str(provisioned.model_path),
+            model_size_bytes=actual_model_size,
+            server_pid=server_pid,
+            server_log_path=str(self._last_log_path) if self._last_log_path is not None else None,
         )
 
 
@@ -1189,9 +1748,15 @@ def build_local_slm_cache_identity(
     parser_version: str,
     capability_identity: dict[str, Any] | str,
     namespace: str = LOCAL_SLM_CACHE_NAMESPACE,
+    model1_semantic_fingerprint: str | None = None,
 ) -> tuple[str, dict[str, Any]]:
-    """Compute a deterministic cache identity binding all 9 required SLM/grounding fields."""
+    """Compute a deterministic cache identity binding all SLM/grounding fields and Model 1 semantic fingerprint."""
     input_sha256 = hashlib.sha256(exact_input_text.encode("utf-8")).hexdigest()
+    eff_m1_fp = (
+        str(model1_semantic_fingerprint)
+        if model1_semantic_fingerprint is not None
+        else compute_model1_semantic_fingerprint()
+    )
     metadata: dict[str, Any] = {
         "namespace": str(namespace),
         "exact_input_sha256": input_sha256,
@@ -1204,6 +1769,7 @@ def build_local_slm_cache_identity(
         "grounding_policy_version": str(grounding_policy_version),
         "parser_version": str(parser_version),
         "capability_identity": capability_identity,
+        "model1_semantic_fingerprint": eff_m1_fp,
     }
     digest = hashlib.sha256(json.dumps(metadata, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
     return digest, metadata
@@ -1272,15 +1838,21 @@ atexit.register(shutdown_global_local_slm_runtimes)
 __all__ = [
     "ACTIVE_MODEL_STATE_FILENAME",
     "COMPARATOR_LOCAL_SLM_MODEL_KEY",
+    "DEFAULT_LOCAL_ROUTE_DEADLINE_S",
+    "DEFAULT_LOCAL_SLM_BATCH_SIZE",
     "DEFAULT_LOCAL_SLM_CTX_SIZE",
     "DEFAULT_LOCAL_SLM_MAX_QUEUE",
     "DEFAULT_LOCAL_SLM_MAX_TOKENS",
     "DEFAULT_LOCAL_SLM_MODEL_KEY",
+    "DEFAULT_LOCAL_SLM_PARALLEL_SLOTS",
     "DEFAULT_LOCAL_SLM_REQUEST_TIMEOUT_S",
     "DEFAULT_LOCAL_SLM_STARTUP_TIMEOUT_S",
     "DEFAULT_LOCAL_SLM_THREADS",
+    "DEFAULT_LOCAL_SLM_UBATCH_SIZE",
     "FINETUNED_LOCAL_SLM_MODEL_KEY",
+    "LLAMA_CPP_LINUX_X64_RUNTIME_SPEC",
     "LLAMA_CPP_RUNTIME_SPEC",
+    "LLAMA_CPP_RUNTIME_SPECS_BY_PLATFORM",
     "LOCAL_SLM_CACHE_NAMESPACE",
     "LOCAL_SLM_CACHE_V9_NAMESPACE",
     "LOCAL_SLM_MODELS",
@@ -1295,12 +1867,22 @@ __all__ = [
     "ProvisionedLocalSlm",
     "V9_LOCAL_SLM_MODEL_KEY",
     "build_local_slm_cache_identity",
+    "compute_model1_semantic_fingerprint",
     "ensure_local_slm_provisioned",
     "get_process_memory_info",
     "get_shared_local_slm_extraction_cache",
     "get_shared_local_slm_runtime",
+    "model1_semantic_fingerprint_components",
     "read_active_local_slm_model_key",
+    "resolve_default_batch_size",
+    "resolve_default_local_route_deadline_s",
+    "resolve_default_max_queue",
+    "resolve_default_parallel_slots",
+    "resolve_default_request_timeout_s",
+    "resolve_default_startup_timeout_s",
     "resolve_default_threads",
+    "resolve_default_ubatch_size",
+    "resolve_llama_cpp_runtime_spec",
     "resolve_local_slm_cache_dir",
     "resolve_local_slm_model_spec",
     "shutdown_global_local_slm_runtimes",

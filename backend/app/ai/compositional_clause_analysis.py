@@ -258,6 +258,13 @@ _DIACRITIC_PHRASE_MAP: tuple[tuple[str, str], ...] = (
     ("hinh chu nhat", "hình chữ nhật"),
     ("hinh thoi", "hình thoi"),
     ("hinh binh hanh", "hình bình hành"),
+    ("vuong can tai", "vuông cân tại"),
+    ("vuong can", "vuông cân"),
+    ("vuong tai", "vuông tại"),
+    ("can tai", "cân tại"),
+    ("deu canh", "đều cạnh"),
+    ("goc vuong", "góc vuông"),
+    ("day vuong", "đáy vuông"),
     ("vuong goc", "vuông góc"),
     ("song song", "song song"),
     ("doi mot", "đôi một"),
@@ -285,6 +292,10 @@ _DIACRITIC_PHRASE_MAP: tuple[tuple[str, str], ...] = (
     ("bieu dien", "biểu diễn"),
     ("hien thi", "hiển thị"),
     ("khong can tinh", "không cần tính"),
+    ("khong can", "không cần"),
+    ("can tinh", "cần tính"),
+    ("can tim", "cần tìm"),
+    ("can ve", "cần vẽ"),
     ("khong vuong goc", "không vuông góc"),
     ("khong song song", "không song song"),
     ("khong ve", "không vẽ"),
@@ -294,11 +305,17 @@ _DIACRITIC_PHRASE_MAP: tuple[tuple[str, str], ...] = (
     ("tinh dien tich", "tính diện tích"),
     ("dien tich", "diện tích"),
     ("tinh khoang cach", "tính khoảng cách"),
+    ("khoang cach giua", "khoảng cách giữa"),
     ("khoang cach", "khoảng cách"),
+    ("hai diem", "hai điểm"),
     ("tinh do dai", "tính độ dài"),
     ("do dai", "độ dài"),
     ("tinh goc", "tính góc"),
     ("giua", "giữa"),
+    ("bao nhieu", "bao nhiêu"),
+    ("bang may", "bằng mấy"),
+    ("cua no", "của nó"),
+    ("giup minh", "giúp mình"),
     ("khoi chop", "khối chóp"),
     ("khoi lang tru", "khối lăng trụ"),
     ("khoi lap phuong", "khối lập phương"),
@@ -350,6 +367,10 @@ _DIACRITIC_TOKEN_MAP: dict[str, str] = {
     "them": "thêm",
     "xem": "xem",
     "em": "em",
+    "minh": "mình",
+    "ban": "bạn",
+    "nhe": "nhé",
+    "nha": "nha",
     "nay": "này",
     "cau": "câu",
     "bai": "bài",
@@ -747,7 +768,14 @@ def analyze_compositional_geometry(problem_text: str) -> CompositionalAnalysisRe
             continue
 
         # 5. Split trailing measurement goal inside sentence ("Vẽ hình ... và tính thể tích ...")
+        # Guard: never split compound single-metric goal verbs ("Hãy xác định và tính góc...")
         m_goal = _TRAILING_GOAL_SPLIT_RE.search(seg)
+        if m_goal and re.match(
+            r"^\s*(?:(?:em|mình|tôi|tớ|bạn)\s+)?(?:hãy\s+)?(?:xác\s+định|tìm)\s*$",
+            seg[: m_goal.start()],
+            re.IGNORECASE | re.UNICODE,
+        ):
+            m_goal = None
         goal_a = cur_a + m_goal.end() if m_goal else -1
         goal_b = cur_b if m_goal else -1
         body_a = cur_a

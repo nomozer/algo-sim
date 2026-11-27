@@ -1,0 +1,53 @@
+{
+  "schema": "axo-evaluation-run/2",
+  "run_id": "model1-evidence-integrity-regression-recovery",
+  "wave_id": "AXO_MODEL1_EVIDENCE_INTEGRITY_REGRESSION_RECOVERY",
+  "date": "2026-11-27",
+  "branch": "feat/model1-text-capability-performance",
+  "head_commit_sha": "a4fd6fb026539c973b150c2b7fb7437593074493",
+  "baseline_main_sha": "08b40cc3cff9c2a66adec60dfa0b5b3808f82a62",
+  "session2_re_audited_head": "f1ef150bbcb8c523faa8c3a12792115b4b8878d3",
+  "working_tree_clean": false,
+  "measured_system_tree_hash": "378be3b7766eb656f4d9ca64cf17724ded1e71d2799f6b9a0668dc27cbcd604f",
+  "measured_system_file_count": 127,
+  "model1_semantic_fingerprint": "9074c5babeb6206cfbd7dc642eacf33b5680a00e70614c4acc85be4ccd3517cf",
+  "cache_version": "158",
+  "hybrid_route_mode": "live",
+  "allow_live_ai": 0,
+  "external_ai_calls": 0,
+  "model_identity": {
+    "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+    "filename": "Qwen3-0.6B-AxoV9-Q4_K_M.gguf",
+    "model_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+    "model_size_bytes": 396704736,
+    "runtime": "llama.cpp b12470"
+  },
+  "gates": {
+    "MODEL_IDENTITY_VERIFICATION": "VERIFIED_AFTER_CODE_FIX_AND_REVALIDATION",
+    "FRONTEND_VITEST_RECOVERY": "PASS (189/189 files, 2302/2302 tests across Run B, Run C, and Fresh Full T3)",
+    "FULL_T3": "FULL_T3_NOT_PASSED (0 functional failures; 12 BLOCKED_PENDING_COORDINATED_FREEZE + 1 test_cat16 uncommitted worktree)",
+    "GROUNDING_AND_SOURCE_GATE": "PASS (633/633 domain pytests, 0 wrong-served, 0 shared contract edits)",
+    "INDEPENDENT_PROSPECTIVE_BLIND": "BLOCKED_MISSING_INDEPENDENT_DATASET",
+    "THRESHOLDS": "PENDING_THRESHOLD_APPROVAL",
+    "PHYSICAL_LOW_END": "PHYSICAL_LOW_END_NOT_MEASURED",
+    "PHYSICAL_LINUX": "PHYSICAL_LINUX_NOT_MEASURED",
+    "LIVE_GEMINI_CAPTURE": "BLOCKED_LIVE_CAPTURE_APPROVAL",
+    "LOCAL_TEXT_MODEL1_VERIFIED": false,
+    "FULL_GEMINI_ROLE_REPLACEMENT_VERIFIED": false,
+    "ENGINEERING_READINESS": "READY_WITHIN_VERIFIED_SCOPE",
+    "INTEGRATION_READINESS": "READY_FOR_OWNER_AUTHORIZED_INTEGRATION_PENDING_COORDINATED_FREEZE",
+    "PRODUCTION_REPLACEMENT_READINESS": "NO-GO"
+  },
+  "deliverables": [
+    "FINAL_TECHNICAL_REPORT.md",
+    "MODEL_IDENTITY_FORENSIC_AUDIT.json",
+    "BENCHMARK_REVALIDATION.json",
+    "FULL_T3_ROOT_CAUSE_REPORT.md",
+    "FULL_REGRESSION_RECEIPTS.json",
+    "LOW_END_RUNTIME_VALIDATION.json",
+    "INDEPENDENT_ACCEPTANCE_READINESS.json",
+    "SHARED_CONTRACT_COORDINATION.md",
+    "CANDIDATE_FINAL_READINESS.json",
+    "run.json"
+  ]
+}

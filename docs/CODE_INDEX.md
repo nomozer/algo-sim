@@ -1,5 +1,38 @@
 # CODE_INDEX.md — Chỉ mục module + BỘ NHỚ KIẾN TRÚC
 
+## Model 1 evidence integrity, regression recovery & acceptance readiness (2026-11-27)
+
+- **P0 runtime & harness model identity verification (Session 1 owned):**
+  - `backend/app/ai/local_slm_runtime.py` (`LocalSlmRuntime.loaded_model_identity`, `status()["loaded_model_identity"]`, `model_path`/`model_size_bytes`/`server_pid`/`server_log_path` on `LocalSlmInferenceResult`, stat-signature cache on `model1_semantic_fingerprint_components`)
+  - `backend/app/ai/local_slm_extractor.py` (propagates `model_path`/`model_size_bytes`/`server_pid`/`server_log_path` in per-clause aggregation)
+  - `backend/scripts/run_model1_independent_acceptance.py` (`verify_runtime_model_identity` failing closed with `MODEL_IDENTITY_MISMATCH`)
+  - `backend/tests/geometry/test_model1_acceptance_readiness.py` (`test_p0_runtime_loaded_model_identity_and_mismatch_fail_closed`)
+- **P1 targeted Frontend Vitest timeout fixes (zero Session 2 / production UI changes):**
+  - `frontend/src/components/axo-runtime-recovery.test.tsx`, `frontend/src/simulations/domains/geometry/axo-continuous-construction-invariants.test.tsx`, `frontend/src/simulations/domains/geometry/axo-cross-family-scene3d-acceptance.test.tsx`, `frontend/src/simulations/domains/geometry/step-continuity-and-scene-invariants.test.tsx`
+- **Campaign deliverables (`10` files):** `docs/evaluation/geometry/runs/model1-evidence-integrity-regression-recovery/` (`FINAL_TECHNICAL_REPORT.md`, `MODEL_IDENTITY_FORENSIC_AUDIT.json`, `BENCHMARK_REVALIDATION.json`, `FULL_T3_ROOT_CAUSE_REPORT.md`, `FULL_REGRESSION_RECEIPTS.json`, `LOW_END_RUNTIME_VALIDATION.json`, `INDEPENDENT_ACCEPTANCE_READINESS.json`, `SHARED_CONTRACT_COORDINATION.md`, `CANDIDATE_FINAL_READINESS.json`, `run.json`)
+
+## Model 1 independent acceptance & integration readiness (2026-11-22)
+
+- **BUG-A1 & BUG-A2 grounding fixes (Session 1 owned):**
+  - `backend/app/ai/slm_verified_normalizer.py` (`_build_norm0_to_raw_map` NFC-cluster + `difflib.SequenceMatcher` mapping, sub-slice `_update_pos_map` exact span composition for `char_orig_map`)
+  - `backend/app/ai/local_slm_extractor.py` (`_NON_EDGE_SOLID_METRIC_RE`, unedged regular tetrahedron & cube non-edge metric guard preventing `side` fabrication)
+- **Independent acceptance harness, readiness tests & deliverables:**
+  - `backend/scripts/run_model1_independent_acceptance.py` (`validate-intake`, `audit-independence`, `freeze-benchmark`, `evaluate-four-arms`, `self-check`)
+  - `backend/tests/geometry/test_model1_acceptance_readiness.py` (`BUG-A1`, `BUG-A2`, 10-dim counterfactuals, P0 intake/clone/freeze, P2 reliability, P3 shared-contract readiness)
+  - `docs/evaluation/geometry/runs/model1-independent-acceptance/` (`INDEPENDENT_BENCHMARK_MANIFEST.json`, `FOUR_ARM_ACCEPTANCE_RESULTS.json`, `GROUNDING_SAFETY_AUDIT.json`, `PERFORMANCE_AND_LOW_END_REPORT.json`, `SHARED_CONTRACT_INTEGRATION_PLAN.md`, `FULL_REGRESSION_RECEIPTS.json`, `CANDIDATE_READINESS.json`, `FINAL_ACCEPTANCE_REPORT.md`, `run.json`)
+
+## Model 1 text capability, semantic grounding & performance engineering (AXO SESSION 1, 2026-11-22)
+
+- **Vietnamese NLU recovery, composable span alignment & lowering soundness (Session 1 owned):**
+  - `backend/app/ai/compositional_clause_analysis.py` (extended unambiguous ASCII geometry phrases, guarded `"xác định và tính góc"` non-splitting)
+  - `backend/app/ai/slm_verified_normalizer.py` (`VN09` capitalized split-goal fix, `char_orig_map` + `original_span_for_canonical`, `VN00_DIACRITIC_FREE_PROJECTION`, ASCII `_declared_solids`, colloquial openers/tails, unique-solid anaphora, `"đáy chữ nhật"`, 3-vertex `"đáy ABC vuông tại B"`, `"đáy (ABC)"`, `"vuông góc đôi một"`, `"Cho biết SEG ="`, non-conditional `"thì ... bằng bao nhiêu?"`, modal question-first, embedded simulation `VN16`)
+  - `backend/app/ai/local_geometry_parser.py` (`split_into_Sentences` orphan-`"Tính"` fix, rule 3a `"vuông góc đôi một"`)
+  - `backend/app/ai/local_slm_extractor.py` (`extended_split=True` dense comma predicate split, `v9` math-goal GBNF `root_unres` empty-fact separation, cube-diagonal soundness guard, regular pyramid `đường cao`->`height`, right-prism `cạnh bên` anchor `AA'`, 2-point distance `seg PQ`, cache-before-parse short-circuit, composable span alignment & `norm_text == canonical_payload["problem_text"]`, deadline propagation)
+- **Linux runtime pin, checksum backup provisioning, deadlines & semantic cache fingerprint:**
+  - `backend/app/ai/local_slm_runtime.py` (`LLAMA_CPP_LINUX_X64_RUNTIME_SPEC` `b12470` `ubuntu-x64` SHA-256 `84a3de67…`, `_safe_extract_tar_gz`, `_parse_proc_status_memory`, `LOCAL_SLM_SERVER_BIN`/`LOCAL_SLM_MODEL_PATH`/`LOCAL_SLM_MODEL_BACKUP_DIR`/`LOCAL_SLM_MODEL_MIRROR_URLS`, PID+TID atomic temp files & logs, `log_path` bugfix, `health_check()`, deadline-aware semaphore `504 LOCAL_SLM_TIMEOUT`, `compute_model1_semantic_fingerprint()`)
+  - `backend/app/ai/adaptive_input_router.py` & `backend/app/ai/hybrid_offline.py` (`LOCAL_ROUTE_DEADLINE_S` end-to-end deadline, `model1_semantic_fingerprint` in all local cache identities & readiness diagnostics)
+- **Session 1 test suite & run deliverables:** `backend/tests/geometry/test_model1_session1_recovery.py`, `docs/evaluation/geometry/runs/model1-text-capability-performance/` (`FINAL_MASTER_REPORT.md`, `MODEL1_FAILURE_ROOT_CAUSE_REPORT.md`, `VIETNAMESE_NLU_RECOVERY_REPORT.json`, `GROUNDING_AND_SOURCE_ALIGNMENT_AUDIT.json`, `PARSER_SLM_ROUTING_ABLATION.json`, `MODEL1_PERFORMANCE_PROFILE.json`, `RUNTIME_RELIABILITY_REPORT.md`, `NEW_CANDIDATE_IDENTITY.json`, `REGRESSION_AND_ACCEPTANCE_REPORT.json`, `SHARED_CONTRACT_CHANGE_PROPOSAL.md`, `inputs/generalization_internal_manifest.json`, `run.json`).
+
 ## Authoritative measurement, Holdout-7 prospective acceptance & pre-merge closure (AXO HYBRID /19, 2026-11-21)
 
 - **Windows clean-checkout LF pin (no product or frozen-harness modification):** `.gitattributes` (pins `docs/evaluation/geometry/runs/axo-hybrid-compositional-geometry-language-grounded-simulation/V12_ACCEPTANCE_MANIFEST.json` `text eol=lf` so detached checkouts preserve the byte-locked `/12` manifest while keeping CRLF fixtures intact; checked by `backend/tests/geometry/test_shared_live_harness.py`).

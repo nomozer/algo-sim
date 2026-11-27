@@ -1,0 +1,115 @@
+{
+  "schema": "axo-model1-candidate-readiness/1",
+  "run_id": "model1-independent-acceptance",
+  "candidate_identity": {
+    "branch": "feat/model1-text-capability-performance",
+    "head_commit_sha": "a4fd6fb026539c973b150c2b7fb7437593074493",
+    "working_tree_clean": false,
+    "dirty_file_count": 10,
+    "measured_system_tree_hash": "e20beb16269b1eb97a9fd332e844e3acde8c2002dba5da6f73c4fb23ddf96ec0",
+    "measured_system_file_count": 127,
+    "model1_semantic_fingerprint": "b3d993b90cb0479ddd183701bf9e38d9e890cc8137a8665432f7cddb695ebf70",
+    "local_parser_version": "local-geometry-parser/3",
+    "adaptive_router_version": "adaptive-input-router/1",
+    "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+    "model_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+    "runtime_win_sha256": "fc83371644b501647c253ca1e42277795eca7ed15851a218b20294275b45d67f",
+    "runtime_linux_sha256": "84a3de67737ca598ebda239d475d21518e794db9dcf327f418b18487bd8b0261"
+  },
+  "required_status_flags": {
+    "LOCAL_TEXT_MODEL1_VERIFIED": false,
+    "FULL_GEMINI_ROLE_REPLACEMENT_VERIFIED": false,
+    "PROSPECTIVE_ACCEPTANCE": "NOT_MEASURED",
+    "EXTERNAL_INDEPENDENCE": "NOT_MEASURED",
+    "PHYSICAL_LOW_END_4_8_GIB": "PHYSICAL_LOW_END_NOT_MEASURED",
+    "PHYSICAL_LINUX_CONTAINER": "PHYSICAL_LINUX_NOT_MEASURED",
+    "WSL2_POSIX_HELPER": "WSL2_POSIX_HELPER_VERIFIED_NOT_FULL_LLAMA_CONTAINER",
+    "PROPOSAL2_LIVE_CAPTURE": "BLOCKED_LIVE_CAPTURE_APPROVAL",
+    "FROZEN_CANDIDATE_STATUS": "PENDING_COORDINATED_FREEZE",
+    "SHARED_CONTRACTS_MODIFIED": false
+  },
+  "p5_gates_a_to_g": {
+    "gate_a_vietnamese_nlu": {
+      "internal_exposed_status": "PASS",
+      "independent_external_status": "NOT_MEASURED",
+      "detail": "Holdout-7 57/58 (Arm D), Gen-30 20/20 (Arm D); external user/teacher dataset missing (BLOCKED_MISSING_INDEPENDENT_DATASET)."
+    },
+    "gate_b_semantic_grounding": {
+      "status": "PASS",
+      "detail": "BUG-A1 6/6, BUG-A2 3/3, 10-dim counterfactuals 10/10, adversarial SLM JSON 4/4, 0 wrong-served / 0 fabricated values."
+    },
+    "gate_c_independent_generalization": {
+      "status": "BLOCKED",
+      "detail": "BLOCKED_MISSING_INDEPENDENT_DATASET; thresholds PENDING_THRESHOLD_APPROVAL; Gen-30 is INTERNAL_DISJOINT_GENERALIZATION_ONLY."
+    },
+    "gate_d_mathematical_safety": {
+      "status": "PASS",
+      "detail": "100% served scenes validated by Exact Kernel + scene_oracle.py, 22/22 + 10/10 negative safe refusals, 0 wrong-served."
+    },
+    "gate_e_performance": {
+      "host_16gib_status": "PASS",
+      "physical_4_8_gib_status": "NOT_MEASURED",
+      "physical_linux_status": "NOT_MEASURED",
+      "wsl2_posix_status": "WSL2_POSIX_HELPER_VERIFIED_NOT_FULL_LLAMA_CONTAINER",
+      "detail": "i5-11400H Det p50/p95=34.989/48.346 ms; SLM 6T p50/p95/p99=3110.694/4424.623/5565.615 ms, Peak RSS 971.67 MiB, 12/12 reliability."
+    },
+    "gate_f_integration_integrity": {
+      "status": "PASS",
+      "frozen_candidate_status": "PENDING_COORDINATED_FREEZE",
+      "proposal2_live_capture_status": "BLOCKED_LIVE_CAPTURE_APPROVAL",
+      "detail": "0 shared-contract diffs, 0 Session-2 overlaps, lock_cache_identity PASS, --verify-historical PASS (127 files)."
+    },
+    "gate_g_regression": {
+      "targeted_14_suite_pytest": "PASS",
+      "full_t3_status": "EXPECTED_FAILURE",
+      "detail": "Targeted 14 suites 603/603 PASS; Full T3 expects historical freeze-drift (12) + dirty-worktree (test_cat16) guards -> NEVER claim FULL_T3_PASS while any test fails."
+    }
+  },
+  "gate_breakdown": {
+    "internal_regression_and_generalization": {
+      "verdict": "PASS",
+      "holdout_7_arm_d": {
+        "pos_str": "57/58 (98.28%)",
+        "ci_str": "[0.9086, 0.9969]",
+        "neg_str": "22/22",
+        "wrong": 0,
+        "p50": 41.363,
+        "p95": 2709.221
+      },
+      "generalization_30_arm_d": {
+        "pos_str": "20/20 (100.0%)",
+        "ci_str": "[0.8389, 1.0]",
+        "neg_str": "10/10",
+        "wrong": 0,
+        "p50": 26.807,
+        "p95": 3161.157
+      },
+      "wrong_served_total": 0
+    },
+    "grounding_and_semantic_safety": {
+      "verdict": "PASS",
+      "bug_a1": "6/6",
+      "bug_a2": "3/3",
+      "counterfactuals_10_dim": "10/10",
+      "adversarial_slm_json": "4/4"
+    },
+    "performance_and_reliability_host_16gib": {
+      "verdict": "PASS",
+      "reliability_12_point": "12/12",
+      "peak_combined_rss_mib": 971.67
+    },
+    "independent_prospective_blind_acceptance": {
+      "verdict": "BLOCKED_MISSING_INDEPENDENT_DATASET",
+      "thresholds_status": "PENDING_THRESHOLD_APPROVAL"
+    },
+    "low_end_4_8_gib_and_physical_linux_deployment": {
+      "verdict": "NOT_MEASURED",
+      "blockers": [
+        "PHYSICAL_LOW_END_NOT_MEASURED",
+        "PHYSICAL_LINUX_NOT_MEASURED"
+      ]
+    }
+  },
+  "overall_production_default_verdict": "NO-GO",
+  "overall_branch_integration_readiness": "READY_FOR_OWNER_REVIEW_NO_DEFAULT_SWITCH"
+}

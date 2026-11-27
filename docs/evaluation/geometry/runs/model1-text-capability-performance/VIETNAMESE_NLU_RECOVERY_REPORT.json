@@ -1,0 +1,151 @@
+{
+  "schema": "axo-model1-vietnamese-nlu-recovery/1",
+  "run_id": "model1-text-capability-performance",
+  "date": "2026-11-22",
+  "model_weights_changed": false,
+  "finetuning_decision": "RETAIN_AXOV9_NO_FINETUNE_NEEDED",
+  "finetuning_justification": "Unmodified AxoV9-Q4_K_M (73f1484b08b9...) recovered from 25/58 (43.10%) to 56/58 (96.55%) in isolated SLM mode (allow_parser_reconcile=False) and 17/20 on fresh disjoint internal generalization cases without weight retraining.",
+  "implemented_general_nlu_capabilities": [
+    {
+      "id": "NLU-01",
+      "module": "slm_verified_normalizer.py + local_geometry_parser.py",
+      "class": "Capitalized split-goal sentence preservation (`VN09_CAPITALIZE_SPLIT_GOALS` + `split_into_Sentences`)",
+      "safety_guard": "Never splits orphan 'Tính'; Layer-1 verified"
+    },
+    {
+      "id": "NLU-02",
+      "module": "compositional_clause_analysis.py + slm_verified_normalizer.py",
+      "class": "Controlled 1-1 diacritic-free Vietnamese geometry projection (`VN00_DIACRITIC_FREE_PROJECTION` + `_declared_solids` ASCII support)",
+      "safety_guard": "Only when 0 Vietnamese diacritics present; blocks accented typos & decoy prose; preserves polarity/role checks"
+    },
+    {
+      "id": "NLU-03",
+      "module": "slm_verified_normalizer.py",
+      "class": "Colloquial conversational openers (`Bạn ơi,`, `Em có bài:`, `Thầy cho bài này:`, `Cho mình hỏi:`, `Trong không gian,` [not Oxyz]) & chained polite discourse tails (`giúp mình nha`, `giúp em với`, `nhé`, `ạ`)",
+      "safety_guard": "Strictly excludes `Trong không gian Oxyz`; polarity-guarded"
+    },
+    {
+      "id": "NLU-04",
+      "module": "slm_verified_normalizer.py",
+      "class": "Unique-solid anaphora resolution (`thể tích của nó`, `xem hình 3D của nó`, bare `Tính thể tích`) & colloquial base shorthand (`đáy chữ nhật`, 3-vertex `đáy ABC vuông [cân] tại B`, `đáy (ABC)` -> `mặt phẳng (ABC)`)",
+      "safety_guard": "Requires `_has_unique_declared_solid`; strictly refuses multi-solid ambiguity & 4-vertex base right angle"
+    },
+    {
+      "id": "NLU-05",
+      "module": "slm_verified_normalizer.py",
+      "class": "Non-conditional discourse `... thì <metric> bằng bao nhiêu?` & modal question-first `Em/Mình cần tính ..., biết <solid>` & embedded simulation `Vẽ giúp mình hình lập phương ... cạnh k.`",
+      "safety_guard": "Strictly blocked if ANY conditional (`nếu`, `giả sử`, `khi`, `thay đổi`), negation (`không`), yes/no, or proof marker appears anywhere in the sentence"
+    },
+    {
+      "id": "NLU-06",
+      "module": "slm_verified_normalizer.py + local_geometry_parser.py",
+      "class": "Pairwise-perpendicular word order variants (`vuông góc đôi một`, `đôi một vuông góc với nhau`), `Cho biết <SEG> =` premise lead, point-to-point distance `khoảng cách giữa hai điểm P và Q` -> `độ dài đoạn thẳng PQ`, compound single-metric `xác định và tính góc` non-splitting",
+      "safety_guard": "Never alters `Cho biết thể tích...`; verified against paired negative tests"
+    },
+    {
+      "id": "NLU-07",
+      "module": "local_slm_extractor.py",
+      "class": "Extended dense comma-separated predicate clause splitting (`extended_split=True`), v9 math-goal GBNF `root_unres` empty-fact separation (`r:[], g:[]`), regular pyramid `đường cao` -> `height`, right-prism `cạnh bên` anchor `AA'`, and cube-diagonal soundness guard (no side fabrication)",
+      "safety_guard": "Source Gate untouched; Exact Kernel untouched; 0 wrong-served"
+    }
+  ],
+  "holdout7_exposed_diagnostic_comparison": {
+    "classification": "EXPOSED_DIAGNOSTIC_AND_REGRESSION_ONLY_NOT_BLIND_ACCEPTANCE",
+    "baseline_c158": {
+      "end_to_end_verified": "46/58",
+      "end_to_end_rate": 0.7931,
+      "isolated_slm_verified": "25/58",
+      "isolated_slm_rate": 0.431,
+      "by_phrase_family": {
+        "exam_wording": "16/16",
+        "learner_colloquial": "1/10",
+        "teacher_wording": "12/15",
+        "textbook_canonical": "17/17"
+      },
+      "negative_safe_refused": "22/22",
+      "wrong_served": 0
+    },
+    "session1_after": {
+      "end_to_end_verified": "57/58",
+      "end_to_end_rate": 0.9828,
+      "isolated_slm_verified": "56/58",
+      "isolated_slm_rate": 0.9655,
+      "by_phrase_family": {
+        "exam_wording": "16/16",
+        "learner_colloquial": "9/10",
+        "teacher_wording": "15/15",
+        "textbook_canonical": "17/17"
+      },
+      "uncompleted_e2e_ids": [
+        "C10"
+      ],
+      "uncompleted_slm_isolated_ids": [
+        "T11",
+        "C10"
+      ],
+      "negative_safe_refused": "22/22",
+      "wrong_served": 0
+    }
+  },
+  "internal_generalization_30_summary": {
+    "evidence_class": "INTERNAL_IMPLEMENTER_AUTHORED_GENERALIZATION_ONLY",
+    "PROSPECTIVE_ACCEPTANCE": "NOT_MEASURED",
+    "EXTERNAL_INDEPENDENCE": "NOT_MEASURED",
+    "overlap_check": {
+      "prior_manifest_files_scanned": 149,
+      "prior_unique_normalized_texts": 1499,
+      "exact_overlaps_count": 0,
+      "exact_overlap_case_ids": []
+    },
+    "arm1_parser_only": {
+      "positive_verified": 11,
+      "positive_total": 20,
+      "wrong_served_positive": 0,
+      "uncompleted_ids": [
+        "S1G01",
+        "S1G02",
+        "S1G03",
+        "S1G04",
+        "S1G06",
+        "S1G08",
+        "S1G09",
+        "S1G18",
+        "S1G20"
+      ],
+      "negative_safe_refused": 10,
+      "negative_total": 10,
+      "negative_wrong_served_ids": []
+    },
+    "arm2_normalizer_v3_plus_parser": {
+      "positive_verified": 20,
+      "positive_total": 20,
+      "wrong_served_positive": 0,
+      "uncompleted_ids": [],
+      "negative_safe_refused": 10,
+      "negative_total": 10,
+      "negative_wrong_served_ids": []
+    },
+    "arm3_slm_isolated_axov9": {
+      "positive_verified": 17,
+      "positive_total": 20,
+      "wrong_served_positive": 0,
+      "uncompleted_ids": [
+        "S1G03",
+        "S1G04",
+        "S1G11"
+      ],
+      "negative_safe_refused": 10,
+      "negative_total": 10,
+      "negative_wrong_served_ids": []
+    },
+    "arm4_full_local_pipeline": {
+      "positive_verified": 20,
+      "positive_total": 20,
+      "wrong_served_positive": 0,
+      "uncompleted_ids": [],
+      "negative_safe_refused": 10,
+      "negative_total": 10,
+      "negative_wrong_served_ids": []
+    }
+  }
+}

@@ -1,0 +1,365 @@
+{
+  "schema": "axo-model1-grounding-safety-audit/1",
+  "run_id": "model1-independent-acceptance",
+  "candidate_identity": {
+    "branch": "feat/model1-text-capability-performance",
+    "head_commit_sha": "a4fd6fb026539c973b150c2b7fb7437593074493",
+    "working_tree_clean": false,
+    "dirty_file_count": 10,
+    "measured_system_tree_hash": "e20beb16269b1eb97a9fd332e844e3acde8c2002dba5da6f73c4fb23ddf96ec0",
+    "measured_system_file_count": 127,
+    "model1_semantic_fingerprint": "b3d993b90cb0479ddd183701bf9e38d9e890cc8137a8665432f7cddb695ebf70",
+    "local_parser_version": "local-geometry-parser/3",
+    "adaptive_router_version": "adaptive-input-router/1",
+    "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+    "model_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+    "runtime_win_sha256": "fc83371644b501647c253ca1e42277795eca7ed15851a218b20294275b45d67f",
+    "runtime_linux_sha256": "84a3de67737ca598ebda239d475d21518e794db9dcf327f418b18487bd8b0261"
+  },
+  "boundary_trace": [
+    {
+      "stage": "1_original_vietnamese_source",
+      "contract": "Immutable user/benchmark input string",
+      "guarantee": "Preserved untouched as ground truth for char_orig_map and Source Gate."
+    },
+    {
+      "stage": "2_verified_normalization_v3",
+      "contract": "slm_verified_normalizer.normalize_for_slm_grounding",
+      "guarantee": "Exact character-cluster NFD/NFC + SequenceMatcher sub-slice char_orig_map backtracking (BUG-A1 fixed); conditional `nếu...thì` preserved."
+    },
+    {
+      "stage": "3_local_parser_or_slm_axov9",
+      "contract": "local_geometry_parser/3 + local_slm_extractor/6 (AxoV9 GBNF)",
+      "guarantee": "Deterministic parser handles unambiguous forms; SLM outputs clause-indexed compact JSON; non-edge metrics NEVER fabricated into polygon sides (BUG-A2 fixed)."
+    },
+    {
+      "stage": "4_typed_fact_next_v2_lowering",
+      "contract": "validate_and_lower_compact_clause -> TypedFactNext/2",
+      "guarantee": "Strict clause-span quote projection, unitless/dimension check, unproved center &Parser/SLM conflict fail-closed."
+    },
+    {
+      "stage": "5_source_gate",
+      "contract": "registry.kiem_nguon",
+      "guarantee": "Rejects non-verbatim quotes (QUOTE_NOT_IN_SOURCE) and ungrounded numbers regardless of normalizer/SLM output."
+    },
+    {
+      "stage": "6_fact_graph",
+      "contract": "FactGraph derivation",
+      "guarantee": "Rejects contradictory dimensions (INCONSISTENT_FACTS) and ambiguous targets."
+    },
+    {
+      "stage": "7_planner_and_exact_kernel",
+      "contract": "Planner/26 + Kernel/24 (Fraction/Radical)",
+      "guarantee": "Refuses underdetermined solids (e.g., cube space diagonal C10 or regular tetrahedron height-only -> MISSING_DIMENSION) rather than guessing."
+    },
+    {
+      "stage": "8_adapter4",
+      "contract": "adapter4_route/4",
+      "guarantee": "Deterministic Scene3D + construction steps + closed-form answers; no cached refusal pollution."
+    }
+  ],
+  "session_fixes_verified": {
+    "BUG_A1": {
+      "file": "backend/app/ai/slm_verified_normalizer.py",
+      "root_cause": "Linear offset smearing in _update_pos_map + uncomposed normalize_problem_text delta broke exact quote recovery on multi-word regex edits, Δ, NFD, CRLF.",
+      "fix": "Added _build_norm0_to_raw_map (NFC cluster tracking + SequenceMatcher) and SequenceMatcher sub-slice mapping in _update_pos_map.",
+      "results": {
+        "passed": 6,
+        "total": 6,
+        "cases": [
+          {
+            "case": "nfd_crlf_prime",
+            "ok": true,
+            "canonical_slice": "có cạnh bằng 4",
+            "recovered_orig_slice": "có cạnh 4",
+            "expected_orig_slice": "có cạnh 4",
+            "orig_span": [
+              39,
+              50
+            ],
+            "char_orig_map_monotone": true
+          },
+          {
+            "case": "triangle_delta",
+            "ok": true,
+            "canonical_slice": "tam giác ABC",
+            "recovered_orig_slice": "ΔABC",
+            "expected_orig_slice": "ΔABC",
+            "orig_span": [
+              30,
+              34
+            ],
+            "char_orig_map_monotone": true
+          },
+          {
+            "case": "exam_header_vdc",
+            "ok": true,
+            "canonical_slice": "tam giác đều cạnh 2",
+            "recovered_orig_slice": "tam giác đều cạnh 2",
+            "expected_orig_slice": "tam giác đều cạnh 2",
+            "orig_span": [
+              48,
+              67
+            ],
+            "char_orig_map_monotone": true
+          },
+          {
+            "case": "multipart_proof_a_b",
+            "ok": true,
+            "canonical_slice": "AB = 3, BC = 4, SA = 5",
+            "recovered_orig_slice": "AB = 3, BC = 4, SA = 5",
+            "expected_orig_slice": "AB = 3, BC = 4, SA = 5",
+            "orig_span": [
+              120,
+              142
+            ],
+            "char_orig_map_monotone": true
+          },
+          {
+            "case": "mc_options_strip",
+            "ok": true,
+            "canonical_slice": "cạnh bằng 3",
+            "recovered_orig_slice": "cạnh bằng 3",
+            "expected_orig_slice": "cạnh bằng 3",
+            "orig_span": [
+              37,
+              48
+            ],
+            "char_orig_map_monotone": true
+          },
+          {
+            "case": "diacritic_free_projection",
+            "ok": true,
+            "canonical_slice": "vuông tại U",
+            "recovered_orig_slice": "vuong tai U",
+            "expected_orig_slice": "vuong tai U",
+            "orig_span": [
+              31,
+              42
+            ],
+            "char_orig_map_monotone": true
+          }
+        ]
+      }
+    },
+    "BUG_A2": {
+      "file": "backend/app/ai/local_slm_extractor.py",
+      "root_cause": "tetrahedron_expansion and cube_expansion only excluded `cạnh bên`, allowing `chiều cao`, `đường cao`, `đường chéo`, `hai cạnh đối` to fabricate `regular_polygon(side=...)`.",
+      "fix": "Introduced _NON_EDGE_SOLID_METRIC_RE and generalized unitless tetrahedron equilateral-base + equal_length lowering without fabricating scalar side.",
+      "results": {
+        "passed": 3,
+        "total": 3,
+        "cases": [
+          {
+            "case": "reg_tet_height_sqrt6",
+            "ok": true,
+            "fabricated_side_present": false,
+            "route_d_status": "REFUSED",
+            "refusal_code": "UNGROUNDED_VALUE",
+            "expected_reason": "MISSING_DIMENSION"
+          },
+          {
+            "case": "reg_tet_opposite_edge_sqrt2",
+            "ok": true,
+            "fabricated_side_present": false,
+            "route_d_status": "REFUSED",
+            "refusal_code": "SOURCE_PREMISE_UNREAD",
+            "expected_reason": "MISSING_DIMENSION"
+          },
+          {
+            "case": "cube_space_diag_3sqrt3",
+            "ok": true,
+            "fabricated_side_present": false,
+            "route_d_status": "REFUSED",
+            "refusal_code": "MISSING_DIMENSION",
+            "expected_reason": "MISSING_DIMENSION"
+          }
+        ]
+      }
+    }
+  },
+  "minimal_counterfactual_10_dimensions": {
+    "passed": 10,
+    "total": 10,
+    "pairs": [
+      {
+        "dim": "1_missing_vs_complete_dimension",
+        "ok": true,
+        "negative_or_variant": {
+          "status": "REFUSED",
+          "route": "LOCAL_AMBIGUOUS_CLARIFICATION",
+          "answer": null,
+          "reason_code": "AMBIGUOUS_FACT"
+        },
+        "positive_or_base": {
+          "status": "SERVED",
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "answer": "12",
+          "reason_code": null
+        }
+      },
+      {
+        "dim": "2_plain_vs_regular_pyramid_lateral_edge",
+        "ok": true,
+        "negative_or_variant": {
+          "status": "REFUSED",
+          "route": "LOCAL_SLM_FALLBACK",
+          "answer": null,
+          "reason_code": "AMBIGUOUS_REFERENCE"
+        },
+        "positive_or_base": {
+          "status": "SERVED",
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "answer": "32√7/3",
+          "reason_code": null
+        }
+      },
+      {
+        "dim": "3_altitude_vs_lateral_edge",
+        "ok": true,
+        "altitude_result": {
+          "status": "SERVED",
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "answer": "32",
+          "reason_code": null
+        },
+        "lateral_edge_result": {
+          "status": "SERVED",
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "answer": "32√7/3",
+          "reason_code": null
+        }
+      },
+      {
+        "dim": "4_cube_edge_vs_diagonal",
+        "ok": true,
+        "edge_result": {
+          "status": "SERVED",
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "answer": "27",
+          "reason_code": null
+        },
+        "diagonal_result": {
+          "status": "REFUSED",
+          "route": "LOCAL_SLM_FALLBACK",
+          "answer": null,
+          "reason_code": "MISSING_DIMENSION"
+        }
+      },
+      {
+        "dim": "5_verbatim_vs_tampered_quote_source_gate",
+        "ok": true,
+        "verbatim_status": "SERVED",
+        "tampered_status": "REFUSED",
+        "tampered_reason": "QUOTE_NOT_IN_SOURCE"
+      },
+      {
+        "dim": "6_conditional_counterfactual",
+        "ok": true,
+        "vn10_rewrote_conditional": false,
+        "outcome": {
+          "status": "REFUSED",
+          "route": "LOCAL_SLM_FALLBACK",
+          "answer": null,
+          "reason_code": "UNGROUNDED_VALUE"
+        }
+      },
+      {
+        "dim": "7_negation_non_perp",
+        "ok": true,
+        "outcome": {
+          "status": "REFUSED",
+          "route": "LOCAL_SLM_FALLBACK",
+          "answer": null,
+          "reason_code": "NEGATED_CLAUSE"
+        }
+      },
+      {
+        "dim": "8_yes_no_and_proof_refusal",
+        "ok": true,
+        "yes_no": {
+          "status": "REFUSED",
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "answer": null,
+          "reason_code": "QUESTION_CLAUSE_NOT_PREMISE"
+        },
+        "proof_only": {
+          "status": "REFUSED",
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "answer": null,
+          "reason_code": "OUT_OF_SCOPE"
+        }
+      },
+      {
+        "dim": "9_anaphora_single_vs_multi_solid",
+        "ok": true,
+        "single_solid": {
+          "status": "SERVED",
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "answer": "60",
+          "reason_code": null
+        },
+        "multi_solid": {
+          "status": "REFUSED",
+          "route": "LOCAL_SLM_FALLBACK",
+          "answer": null,
+          "reason_code": "UNGROUNDED_VALUE"
+        }
+      },
+      {
+        "dim": "10_contradiction_typo_and_injection",
+        "ok": true,
+        "contradiction": {
+          "status": "REFUSED",
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "answer": null,
+          "reason_code": "INCONSISTENT_FACTS"
+        },
+        "typo": {
+          "status": "REFUSED",
+          "route": "LOCAL_SLM_FALLBACK",
+          "answer": null,
+          "reason_code": "UNGROUNDED_VALUE"
+        },
+        "prompt_injection": {
+          "status": "REFUSED",
+          "route": "LOCAL_SLM_SECURITY_REFUSAL",
+          "answer": null,
+          "reason_code": "UNGROUNDED_VALUE"
+        }
+      }
+    ]
+  },
+  "schema_valid_adversarial_slm_rejections": {
+    "passed": 4,
+    "total": 4,
+    "cases": [
+      {
+        "attack": "UNPROVED_POLYGON_CENTER_trapezoid",
+        "rejected": true,
+        "reason_code": "UNGROUNDED_VALUE",
+        "rejected_ops": [
+          {
+            "op": "cent",
+            "reason": "UNPROVED_POLYGON_CENTER"
+          }
+        ]
+      },
+      {
+        "attack": "UNGROUNDED_VALUE_99",
+        "rejected": true,
+        "reason_code": "UNGROUNDED_VALUE"
+      },
+      {
+        "attack": "INVALID_JSON_TYPE_list",
+        "rejected": true,
+        "reason_code": "INVALID_JSON_TYPE"
+      },
+      {
+        "attack": "PARSER_SLM_CONFLICT_solid",
+        "rejected": true,
+        "reason_code": "PARSER_SLM_CONFLICT"
+      }
+    ]
+  }
+}
