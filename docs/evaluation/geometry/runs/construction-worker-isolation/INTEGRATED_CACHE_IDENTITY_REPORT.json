@@ -1,0 +1,23 @@
+{
+ "schema": "axo-integrated-cache-identity/1",
+ "CACHE_VERSION": "159 (unchanged; owner decision: keep 159, re-freeze)",
+ "lock_verify": "lock_cache_identity.py --verify: 'Khoá khớp · CACHE_VERSION 159 · môi trường 5de9df7937cab1f2…' (= Candidate 159's semantic_environment_hash)",
+ "why_unchanged": [
+  "runtime identity binds INTEGRATION_ADAPTER_VERSION ('dynamic-construction-integration-adapter/1') and the operator contract hash: both unchanged by the Session 2 delta and the worker pool",
+  "default ROUTE_D_CACHE_POLICY = '159:route-d' (dyn suffix empty while the hook is off)",
+  "Model 1 fingerprint (P1) unchanged: no Session 1 code touched"
+ ],
+ "experimental_namespace": {
+  "suffix_now": ":dyn:a1cf5cc9d008",
+  "covers": "adapter, input bridge, planner /2, engine, operator contract, comparator exact-answer-equivalence/2, Scene3D bridge /2, presentation schema",
+  "effect": "differs from a Candidate 159 experimental process's suffix (comparator /1 absent, Scene3D /1) => its rows (incl. the dihedral-ray defect) are never served"
+ },
+ "worker_mode_identity": "not part of the identity: inline and process outputs identical (IPC report); deadline / admission outcomes are transient and never cached",
+ "transient_outcomes_not_cached": [
+  "CONSTRUCTION_CAPACITY_EXHAUSTED",
+  "SEARCH_TIMEOUT",
+  "DYNAMIC_CONSTRUCTION_FAULT",
+  "CONSTRUCTION_WORKER_FAILURE",
+  "CONSTRUCTION_WORKER_INVALID_OUTPUT"
+ ]
+}

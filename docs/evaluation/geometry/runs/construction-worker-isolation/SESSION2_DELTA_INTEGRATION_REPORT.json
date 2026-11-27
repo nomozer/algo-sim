@@ -1,0 +1,50 @@
+{
+ "schema": "axo-session2-delta-integration/1",
+ "wt3_before": "bdade3b20",
+ "session2_head": "00fd025e8",
+ "already_in_wt3": "Session 2 up to fe49da315 (merge d62438bc8)",
+ "missing_delta": {
+  "product": [
+   "e2852fd04",
+   "d6f473e31",
+   "e53cd6ebd"
+  ],
+  "harness": [
+   "98072b993",
+   "089553a55",
+   "0c9cae89e",
+   "0a734c8e0",
+   "7f2291fc7"
+  ],
+  "evidence": [
+   "00fd025e8"
+  ]
+ },
+ "method": "one merge commit (no cherry-pick, no duplicated history)",
+ "merge_commit": "1a7d0d408",
+ "merge_tree_measured": {
+  "code_conflicts": [
+   "backend/app/ai/adapter4_route.py",
+   "backend/app/simulation/construction/bridge.py",
+   "backend/app/simulation/construction/integration.py"
+  ],
+  "doc_conflicts": [
+   "docs/AI_CONTEXT_BUNDLE.md",
+   "docs/CURRENT_STATE.md",
+   "docs/EVIDENCE_INDEX.md",
+   "docs/OPEN_ISSUES.md"
+  ],
+  "auto_merged": [
+   "backend/app/main.py",
+   "docs/CODE_INDEX.md"
+  ]
+ },
+ "earlier_assessment_corrected": "COORDINATED_INTEGRATION_HANDOFF.md said 0 code conflicts: true against Session 1, false against WT3 (its P4 edited the same lines)",
+ "real_path_hook_check": "run_typed_fact_next_v2_route passes the validated TypedFactNextPayloadV2 model (guard: dict or schema_version 'typed-fact-next/2'); test_coordinated_integration_contracts P4 + test_analyze_hook_attaches_the_same_plans_in_both_modes",
+ "semantic_fixes_in_merge": [
+  "comparator /2: unitless '1' == None (numeric problems attached again)",
+  "analyze_text pairs Adapter /4 with the payload the planner used"
+ ],
+ "validation_after_merge": "construction + P1-P4 slice (138 files): 5616 passed; the 10 failures = freeze guards + 'UU' merge-in-progress state (expected drift), receipts in run.json",
+ "details": "SHARED_CONTRACT_RECONCILIATION.md"
+}

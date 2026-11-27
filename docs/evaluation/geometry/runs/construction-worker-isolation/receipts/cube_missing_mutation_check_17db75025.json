@@ -1,0 +1,263 @@
+{
+ "schema": "cube-missing-mutation-check/1",
+ "rows": [
+  {
+   "problem_id": "accept4_F12_cube_000~missing",
+   "removed": "FR = 2a",
+   "remaining_lengths": [
+    "FF' = 2a"
+   ],
+   "full": [
+    "GOAL_VERIFIED",
+    "a√2"
+   ],
+   "missing": [
+    "GOAL_VERIFIED",
+    "a√2"
+   ],
+   "same_answer": true
+  },
+  {
+   "problem_id": "accept4_F12_cube_001~missing",
+   "removed": "FR = 2a",
+   "remaining_lengths": [
+    "FF' = 2a"
+   ],
+   "full": [
+    "GOAL_VERIFIED",
+    "4a²"
+   ],
+   "missing": [
+    "GOAL_VERIFIED",
+    "4a²"
+   ],
+   "same_answer": true
+  },
+  {
+   "problem_id": "accept4_F12_cube_002~missing",
+   "removed": "FR = 2a",
+   "remaining_lengths": [
+    "FF' = 2a"
+   ],
+   "full": [
+    "GOAL_VERIFIED",
+    "2a²√2"
+   ],
+   "missing": [
+    "GOAL_VERIFIED",
+    "2a²√2"
+   ],
+   "same_answer": true
+  },
+  {
+   "problem_id": "accept4_F12_cube_003~missing",
+   "removed": "LX = 2a",
+   "remaining_lengths": [
+    "LL' = 2a"
+   ],
+   "full": [
+    "GOAL_VERIFIED",
+    "60°"
+   ],
+   "missing": [
+    "GOAL_VERIFIED",
+    "60°"
+   ],
+   "same_answer": true
+  },
+  {
+   "problem_id": "accept4_F12_cube_004~missing",
+   "removed": "LX = 2a",
+   "remaining_lengths": [
+    "LL' = 2a"
+   ],
+   "full": [
+    "GOAL_VERIFIED",
+    "2a²"
+   ],
+   "missing": [
+    "GOAL_VERIFIED",
+    "2a²"
+   ],
+   "same_answer": true
+  },
+  {
+   "problem_id": "accept4_F12_cube_005~missing",
+   "removed": "LX = 2a",
+   "remaining_lengths": [
+    "LL' = 2a"
+   ],
+   "full": [
+    "GOAL_VERIFIED",
+    "60°"
+   ],
+   "missing": [
+    "GOAL_VERIFIED",
+    "60°"
+   ],
+   "same_answer": true
+  },
+  {
+   "problem_id": "accept4_F12_cube_006~missing",
+   "removed": "JR = 2a",
+   "remaining_lengths": [
+    "JJ' = 2a"
+   ],
+   "full": [
+    "GOAL_VERIFIED",
+    "a√2/2"
+   ],
+   "missing": [
+    "GOAL_VERIFIED",
+    "a√2/2"
+   ],
+   "same_answer": true
+  },
+  {
+   "problem_id": "accept4_F12_cube_007~missing",
+   "removed": "JR = 2a",
+   "remaining_lengths": [
+    "JJ' = 2a"
+   ],
+   "full": [
+    "GOAL_VERIFIED",
+    "45°"
+   ],
+   "missing": [
+    "GOAL_VERIFIED",
+    "45°"
+   ],
+   "same_answer": true
+  },
+  {
+   "problem_id": "accept3_F12_cube_000~missing",
+   "removed": "RA = 3a",
+   "remaining_lengths": [
+    "RR' = 3a"
+   ],
+   "full": [
+    "GOAL_VERIFIED",
+    "27a³"
+   ],
+   "missing": [
+    "GOAL_VERIFIED",
+    "27a³"
+   ],
+   "same_answer": true
+  },
+  {
+   "problem_id": "accept3_F12_cube_001~missing",
+   "removed": "RA = 3a",
+   "remaining_lengths": [
+    "RR' = 3a"
+   ],
+   "full": [
+    "GOAL_VERIFIED",
+    "3a"
+   ],
+   "missing": [
+    "GOAL_VERIFIED",
+    "3a"
+   ],
+   "same_answer": true
+  },
+  {
+   "problem_id": "accept3_F12_cube_002~missing",
+   "removed": "RA = 3a",
+   "remaining_lengths": [
+    "RR' = 3a"
+   ],
+   "full": [
+    "GOAL_VERIFIED",
+    "45°"
+   ],
+   "missing": [
+    "GOAL_VERIFIED",
+    "45°"
+   ],
+   "same_answer": true
+  },
+  {
+   "problem_id": "accept3_F12_cube_003~missing",
+   "removed": "FX = 4a",
+   "remaining_lengths": [
+    "FF' = 4a"
+   ],
+   "full": [
+    "GOAL_VERIFIED",
+    "4a"
+   ],
+   "missing": [
+    "GOAL_VERIFIED",
+    "4a"
+   ],
+   "same_answer": true
+  },
+  {
+   "problem_id": "accept3_F12_cube_004~missing",
+   "removed": "FX = 4a",
+   "remaining_lengths": [
+    "FF' = 4a"
+   ],
+   "full": [
+    "GOAL_VERIFIED",
+    "4a"
+   ],
+   "missing": [
+    "GOAL_VERIFIED",
+    "4a"
+   ],
+   "same_answer": true
+  },
+  {
+   "problem_id": "accept3_F12_cube_005~missing",
+   "removed": "FX = 4a",
+   "remaining_lengths": [
+    "FF' = 4a"
+   ],
+   "full": [
+    "GOAL_VERIFIED",
+    "45°"
+   ],
+   "missing": [
+    "GOAL_VERIFIED",
+    "45°"
+   ],
+   "same_answer": true
+  },
+  {
+   "problem_id": "accept3_F12_cube_006~missing",
+   "removed": "UL = a",
+   "remaining_lengths": [
+    "UU' = a"
+   ],
+   "full": [
+    "GOAL_VERIFIED",
+    "a²/2"
+   ],
+   "missing": [
+    "GOAL_VERIFIED",
+    "a²/2"
+   ],
+   "same_answer": true
+  },
+  {
+   "problem_id": "accept3_F12_cube_007~missing",
+   "removed": "UL = a",
+   "remaining_lengths": [
+    "UU' = a"
+   ],
+   "full": [
+    "GOAL_VERIFIED",
+    "a²/2"
+   ],
+   "missing": [
+    "GOAL_VERIFIED",
+    "a²/2"
+   ],
+   "same_answer": true
+  }
+ ],
+ "served": 16,
+ "served_with_same_answer_as_full": 16
+}

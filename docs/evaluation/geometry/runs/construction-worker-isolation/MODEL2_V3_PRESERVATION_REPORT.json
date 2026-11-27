@@ -1,0 +1,267 @@
+{
+ "schema": "axo-model2-v3-preservation/1",
+ "model": "axo-construction-policy@v3_s1",
+ "parameters": 70,
+ "status": "V3_EXPERIMENTAL_CANDIDATE",
+ "product_decision": "MODEL2_NO_INCREMENTAL_PRODUCT_GAIN (unchanged)",
+ "default": "AXO_MODEL2_ADVISOR_MODE=off",
+ "artifact_integrity": {
+  "checked": 13,
+  "match": 13,
+  "rows": [
+   {
+    "version": "v1",
+    "path": "models/v1.json",
+    "expected_file_sha256": "f4885ed2ef1e8857ad26e24c35fb1ba673d6baa2ed762f89a28e8f6e73b27446",
+    "actual_file_sha256": "f4885ed2ef1e8857ad26e24c35fb1ba673d6baa2ed762f89a28e8f6e73b27446",
+    "match": true,
+    "parameter_count": 70,
+    "status": "SUPERSEDED"
+   },
+   {
+    "version": "v2",
+    "path": "models/v2.json",
+    "expected_file_sha256": "c1a8c25fe9eab87fb850491716dc5a6a91b2dbc0364cc371dfc230593fef9f85",
+    "actual_file_sha256": "c1a8c25fe9eab87fb850491716dc5a6a91b2dbc0364cc371dfc230593fef9f85",
+    "match": true,
+    "parameter_count": 70,
+    "status": "RETAINED_REFERENCE"
+   },
+   {
+    "version": "v2_ctg",
+    "path": "models/v2_ctg.json",
+    "expected_file_sha256": "cbaab9e253dbe8caf19e8ea491dd529c6040231b3231cf2b5365ada73cea1717",
+    "actual_file_sha256": "cbaab9e253dbe8caf19e8ea491dd529c6040231b3231cf2b5365ada73cea1717",
+    "match": true,
+    "parameter_count": 70,
+    "status": "ABLATION"
+   },
+   {
+    "version": "v2_datactl",
+    "path": "models/v2_datactl.json",
+    "expected_file_sha256": "35c181f638415c14121b1bad435f5dac37aeaac2658267927a3dc7501026b44f",
+    "actual_file_sha256": "35c181f638415c14121b1bad435f5dac37aeaac2658267927a3dc7501026b44f",
+    "match": true,
+    "parameter_count": 70,
+    "status": "ABLATION"
+   },
+   {
+    "version": "v2_negated",
+    "path": "models/v2_negated.json",
+    "expected_file_sha256": "b167ddc7866874a213ee460f2c8e6e633b1991dc0d49f5df0176cbe8ebcb222f",
+    "actual_file_sha256": "b167ddc7866874a213ee460f2c8e6e633b1991dc0d49f5df0176cbe8ebcb222f",
+    "match": true,
+    "parameter_count": 70,
+    "status": "TEST_FIXTURE"
+   },
+   {
+    "version": "v3_s1",
+    "path": "models/v3_s1.json",
+    "expected_file_sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa",
+    "actual_file_sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa",
+    "match": true,
+    "parameter_count": 70,
+    "status": "V3_EXPERIMENTAL_CANDIDATE"
+   },
+   {
+    "version": "v3_s2",
+    "path": "models/v3_s2.json",
+    "expected_file_sha256": "78b93009f12184d4e2585cd3860b1666b6766531db0c1b77d4c558779b1d131e",
+    "actual_file_sha256": "78b93009f12184d4e2585cd3860b1666b6766531db0c1b77d4c558779b1d131e",
+    "match": true,
+    "parameter_count": 70,
+    "status": "SEED_STABILITY_ONLY"
+   },
+   {
+    "version": "v3_s3",
+    "path": "models/v3_s3.json",
+    "expected_file_sha256": "7021dadc707511a2d9dc1b1508e3984d7c489fb017187ad9882e458a9ba9c352",
+    "actual_file_sha256": "7021dadc707511a2d9dc1b1508e3984d7c489fb017187ad9882e458a9ba9c352",
+    "match": true,
+    "parameter_count": 70,
+    "status": "SEED_STABILITY_ONLY"
+   },
+   {
+    "version": "v3ctl_s1",
+    "path": "models/v3ctl_s1.json",
+    "expected_file_sha256": "2f1b89358b499cfbda3b624940ac2c637fa709773acf3902842fa80b3eb8631b",
+    "actual_file_sha256": "2f1b89358b499cfbda3b624940ac2c637fa709773acf3902842fa80b3eb8631b",
+    "match": true,
+    "parameter_count": 70,
+    "status": "CONTROL"
+   },
+   {
+    "version": "v3ctl_s2",
+    "path": "models/v3ctl_s2.json",
+    "expected_file_sha256": "dafc9cf8ba87203204ca47a46beaa691bd37837328758a6cbe37f93308ffa8df",
+    "actual_file_sha256": "dafc9cf8ba87203204ca47a46beaa691bd37837328758a6cbe37f93308ffa8df",
+    "match": true,
+    "parameter_count": 70,
+    "status": "CONTROL"
+   },
+   {
+    "version": "v3ctl_s3",
+    "path": "models/v3ctl_s3.json",
+    "expected_file_sha256": "44b2aa456f6427115a867e3d6d74b027b002956a0aa38ed252c719d6d4ed97e1",
+    "actual_file_sha256": "44b2aa456f6427115a867e3d6d74b027b002956a0aa38ed252c719d6d4ed97e1",
+    "match": true,
+    "parameter_count": 70,
+    "status": "CONTROL"
+   },
+   {
+    "version": "v3_ctg",
+    "path": "models/v3_ctg.json",
+    "expected_file_sha256": "091c726589f34a73ec5c2caf59e9f9f5388806d381f4d9b2920805a689d16121",
+    "actual_file_sha256": "091c726589f34a73ec5c2caf59e9f9f5388806d381f4d9b2920805a689d16121",
+    "match": true,
+    "parameter_count": 70,
+    "status": "SECONDARY_ABLATION_NOT_A_CANDIDATE"
+   },
+   {
+    "version": "g1",
+    "path": "models/g_handcrafted.json",
+    "expected_file_sha256": "691cb25b33986d9d59c5f259e97d635435cb2386503c77f2e9a5c03cfd47f001",
+    "actual_file_sha256": "691cb25b33986d9d59c5f259e97d635435cb2386503c77f2e9a5c03cfd47f001",
+    "match": true,
+    "parameter_count": 70,
+    "status": null
+   }
+  ]
+ },
+ "runtime_compatibility": {
+  "smoke": "POST /plan advisor trained_policy, SHA-pinned, inline vs worker",
+  "rows": [
+   {
+    "text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc v",
+    "inline": {
+     "status": 200,
+     "answer": "a√2",
+     "policy": {
+      "advisory_telemetry": {
+       "advisor_used": false,
+       "fallback_used": false
+      },
+      "policy_guidance": {
+       "guide_version": "policy-guided-best-first/1",
+       "model_id": "axo-construction-policy@v3_s1",
+       "beta": 0.5,
+       "first_plan_only": false,
+       "stall_expansions": null,
+       "calls": 4,
+       "failures": 0,
+       "fallback_reason": null,
+       "policy_ms_total": 0.39
+      },
+      "search_engine": "optimized",
+      "model2_policy": {
+       "mode": "trained_policy",
+       "loaded": true,
+       "load_failure": null,
+       "model_id": "axo-construction-policy@v3_s1",
+       "artifact_sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa"
+      }
+     }
+    },
+    "process": {
+     "status": 200,
+     "answer": "a√2",
+     "policy": {
+      "advisory_telemetry": {
+       "advisor_used": false,
+       "fallback_used": false
+      },
+      "policy_guidance": {
+       "guide_version": "policy-guided-best-first/1",
+       "model_id": "axo-construction-policy@v3_s1",
+       "beta": 0.5,
+       "first_plan_only": false,
+       "stall_expansions": null,
+       "calls": 4,
+       "failures": 0,
+       "fallback_reason": null,
+       "policy_ms_total": 0.563
+      },
+      "search_engine": "optimized",
+      "model2_policy": {
+       "mode": "trained_policy",
+       "loaded": true,
+       "load_failure": null,
+       "model_id": "axo-construction-policy@v3_s1",
+       "artifact_sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa"
+      }
+     }
+    },
+    "identical_bodies_without_timings": true
+   },
+   {
+    "text": "Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B, AB = a, BC = 2",
+    "inline": {
+     "status": 200,
+     "answer": "2a√5/5",
+     "policy": {
+      "advisory_telemetry": {
+       "advisor_used": false,
+       "fallback_used": false
+      },
+      "policy_guidance": {
+       "guide_version": "policy-guided-best-first/1",
+       "model_id": "axo-construction-policy@v3_s1",
+       "beta": 0.5,
+       "first_plan_only": false,
+       "stall_expansions": null,
+       "calls": 4,
+       "failures": 0,
+       "fallback_reason": null,
+       "policy_ms_total": 0.377
+      },
+      "search_engine": "optimized",
+      "model2_policy": {
+       "mode": "trained_policy",
+       "loaded": true,
+       "load_failure": null,
+       "model_id": "axo-construction-policy@v3_s1",
+       "artifact_sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa"
+      }
+     }
+    },
+    "process": {
+     "status": 200,
+     "answer": "2a√5/5",
+     "policy": {
+      "advisory_telemetry": {
+       "advisor_used": false,
+       "fallback_used": false
+      },
+      "policy_guidance": {
+       "guide_version": "policy-guided-best-first/1",
+       "model_id": "axo-construction-policy@v3_s1",
+       "beta": 0.5,
+       "first_plan_only": false,
+       "stall_expansions": null,
+       "calls": 4,
+       "failures": 0,
+       "fallback_reason": null,
+       "policy_ms_total": 0.33
+      },
+      "search_engine": "optimized",
+      "model2_policy": {
+       "mode": "trained_policy",
+       "loaded": true,
+       "load_failure": null,
+       "model_id": "axo-construction-policy@v3_s1",
+       "artifact_sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa"
+      }
+     }
+    },
+    "identical_bodies_without_timings": true
+   }
+  ]
+ },
+ "not_done": [
+  "no V4 training",
+  "no Needle 3 fine-tune",
+  "no training in a serving worker",
+  "no real student data collected"
+ ],
+ "continual_learning_pipeline": "unchanged code (construction_policy_pipeline.py: experience -> attribution -> verified corrections -> versioned dataset -> offline training -> evaluation -> promotion review); not run in this task"
+}

@@ -1,0 +1,182 @@
+{
+ "schema": "axo-worker-lifecycle/1",
+ "subject_commit": "17db75025",
+ "windows_real_server": [
+  {
+   "step": "warm_start",
+   "boot_to_health_s": 11.14,
+   "workers": 2,
+   "tree": 4
+  },
+  {
+   "step": "first_request",
+   "status": 200,
+   "answer": "3a",
+   "ms": 2414.1
+  },
+  {
+   "step": "after_idle_worker_killed",
+   "status": 200,
+   "answer": "3a",
+   "ms": 3741.7,
+   "workers": 1
+  },
+  {
+   "step": "worker_killed_during_jobs",
+   "results": [
+    {
+     "status": 200,
+     "reason_or_answer": "3a",
+     "ms": 1586.9
+    },
+    {
+     "status": 200,
+     "reason_or_answer": "3a",
+     "ms": 2444.3
+    }
+   ]
+  },
+  {
+   "step": "recovery_request",
+   "status": 200,
+   "answer": "3a",
+   "ms": 3692.3,
+   "workers": 1
+  },
+  {
+   "step": "health_after_faults",
+   "status": 200
+  },
+  {
+   "step": "graceful_stop",
+   "signal": "CTRL_BREAK_EVENT",
+   "launcher_exited": true,
+   "tree_before": [
+    "9560:uvicorn",
+    "5080:uvicorn",
+    "16264:worker"
+   ],
+   "alive_after_s": {
+    "1.5": [],
+    "5.0": [],
+    "15.0": []
+   }
+  },
+  {
+   "step": "api_interpreter_hard_killed",
+   "workers": [
+    17356,
+    2768
+   ],
+   "workers_alive_after_s": {
+    "1.0": [],
+    "5.0": [],
+    "15.0": []
+   }
+  }
+ ],
+ "linux_container": [
+  {
+   "step": "warm_start",
+   "boot_to_health_s": 4.82,
+   "workers": 2,
+   "tree": 4
+  },
+  {
+   "step": "first_request",
+   "status": 200,
+   "answer": "3a",
+   "ms": 1202.3
+  },
+  {
+   "step": "after_idle_worker_killed",
+   "status": 200,
+   "answer": "3a",
+   "ms": 2415.1,
+   "workers": 1
+  },
+  {
+   "step": "worker_killed_during_jobs",
+   "results": [
+    {
+     "status": 200,
+     "reason_or_answer": "3a",
+     "ms": 493.7
+    },
+    {
+     "status": 503,
+     "reason_or_answer": "CONSTRUCTION_WORKER_FAILURE",
+     "ms": 494.8
+    }
+   ]
+  },
+  {
+   "step": "recovery_request",
+   "status": 200,
+   "answer": "3a",
+   "ms": 2497.5,
+   "workers": 1
+  },
+  {
+   "step": "health_after_faults",
+   "status": 200
+  },
+  {
+   "step": "graceful_stop",
+   "signal": "SIGTERM",
+   "launcher_exited": true,
+   "tree_before": [
+    "7:uvicorn",
+    "30:worker",
+    "9:/usr/local/bin/python -c from multiprocessing.resource_track"
+   ],
+   "alive_after_s": {
+    "1.5": [],
+    "5.0": [],
+    "15.0": []
+   }
+  },
+  {
+   "step": "api_interpreter_hard_killed",
+   "workers": [
+    40,
+    37
+   ],
+   "workers_alive_after_s": {
+    "1.0": [],
+    "5.0": [],
+    "15.0": []
+   }
+  }
+ ],
+ "pytest": {
+  "file": "backend/tests/geometry/test_construction_worker_pool.py",
+  "covers": [
+   "IPC exactness (dict + model payloads)",
+   "hook same plans inline/process",
+   "capacity refused before submit",
+   "deadline: caller returns, slot held until the job ends",
+   "cancelled request keeps a running job's slot",
+   "hook: capacity / invalid output / worker death / deadline are transient skips",
+   "crashed worker replaced, slot released",
+   "no secrets in workers, env mirrored per job, nested search refused in a worker",
+   "no app.main / DB / model runtime imported in a worker",
+   "off never starts a worker",
+   "shutdown reaps every worker",
+   "routes: same body inline/process, dead worker 503, deadline 504",
+   "workers exit when their parent dies without shutdown"
+  ]
+ },
+ "defects_found_and_fixed_in_this_run": [
+  "slot never released after a worker crash: the broken executor was shut down inside a future callback on its own manager thread (lock contention) - fixed in 09647c0d7 before commit (red test first)",
+  "orphaned workers after the API interpreter was hard-killed (alive 15 s later) - fixed in 17db75025 (parent sentinel watch)",
+  "first job of a pre-spawned worker paid ~3 s of imports - fixed in 17db75025 (initializer preloads job modules)"
+ ],
+ "known_limits": [
+  "a worker death fails every job then running in the same executor (ProcessPoolExecutor property); each is reported 503 / DEFERRED, none is served",
+  "no hard kill of a running job: the deadline is the planner's cooperative clock + the caller's wait timeout",
+  "a replacement worker after a crash starts cold (recovery request ~2.5-3.7 s on Windows)",
+  "the Windows harness's terminate() of the venv launcher is not a shutdown signal; graceful stop is measured with CTRL_BREAK_EVENT / SIGTERM"
+ ],
+ "measurement_defect_corrected": "light_route_benchmark_09647c0d7.json `after_terminate_survivors` used an OpenProcess liveness check that counts exited processes still held by our own handle; replaced by an exit-code check in 17db75025 (confirmation run: 0 survivors in both arms)"
+}

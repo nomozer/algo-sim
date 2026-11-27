@@ -1,0 +1,211 @@
+{
+ "schema": "axo-real-analyze-browser/1",
+ "subject_commit": "17db75025",
+ "dist": "npm run build on 17db75025 (frontend unchanged by this run)",
+ "batch": "preregistered: Tier B x5, Tier C-offline x3 on a fresh SQLite DB each (every case a cache miss), x2 reusing attempt-3's DB (cache hits); every attempt kept",
+ "attempts": [
+  {
+   "tier": "B",
+   "attempt": 1,
+   "exit": 0
+  },
+  {
+   "tier": "B",
+   "attempt": 2,
+   "exit": 0
+  },
+  {
+   "tier": "B",
+   "attempt": 3,
+   "exit": 0
+  },
+  {
+   "tier": "B",
+   "attempt": 4,
+   "exit": 0
+  },
+  {
+   "tier": "B",
+   "attempt": 5,
+   "exit": 0
+  },
+  {
+   "tier": "C-offline",
+   "cache": "DB of uncached attempt-3",
+   "attempt": 1,
+   "exit": 0
+  },
+  {
+   "tier": "C-offline",
+   "cache": "DB of uncached attempt-3",
+   "attempt": 2,
+   "exit": 0
+  },
+  {
+   "tier": "C-offline",
+   "cache": "fresh DB",
+   "attempt": 1,
+   "exit": 0
+  },
+  {
+   "tier": "C-offline",
+   "cache": "fresh DB",
+   "attempt": 2,
+   "exit": 0
+  },
+  {
+   "tier": "C-offline",
+   "cache": "fresh DB",
+   "attempt": 3,
+   "exit": 0
+  }
+ ],
+ "attempts_passed": 10,
+ "attempts_total": 10,
+ "tier_b": {
+  "what": "construction endpoint -> real backend (worker pool) -> Chromium -> Scene3D; one plan, several plans, next/previous, play/pause, plan switch by click and keyboard, step reset, camera, continuity, no machine ids",
+  "attempts": [
+   {
+    "attempt": "attempt-1",
+    "all_passed": true,
+    "flows": "8/8",
+    "submit_to_usable_ms": 3321,
+    "backend_analyze_text_ms": 2279,
+    "page_errors": 0
+   },
+   {
+    "attempt": "attempt-2",
+    "all_passed": true,
+    "flows": "8/8",
+    "submit_to_usable_ms": 3057,
+    "backend_analyze_text_ms": 1823,
+    "page_errors": 0
+   },
+   {
+    "attempt": "attempt-3",
+    "all_passed": true,
+    "flows": "8/8",
+    "submit_to_usable_ms": 2112,
+    "backend_analyze_text_ms": 1425,
+    "page_errors": 0
+   },
+   {
+    "attempt": "attempt-4",
+    "all_passed": true,
+    "flows": "8/8",
+    "submit_to_usable_ms": 1825,
+    "backend_analyze_text_ms": 1270,
+    "page_errors": 0
+   },
+   {
+    "attempt": "attempt-5",
+    "all_passed": true,
+    "flows": "8/8",
+    "submit_to_usable_ms": 2116,
+    "backend_analyze_text_ms": 1447,
+    "page_errors": 0
+   }
+  ],
+  "submit_to_usable_ms": {
+   "p50": 2116.0,
+   "max": 3321
+  }
+ },
+ "tier_c_offline": {
+  "what": "Vietnamese text -> real POST /api/analyze (staging-replay of local-parser payloads, no provider) -> Hybrid -> hook -> worker pool -> exact comparator -> Scene3D",
+  "tier_c_offline_uncached": {
+   "attempts": [
+    {
+     "attempt": "attempt-1",
+     "backend_boot_ms": 6177,
+     "cases": 5,
+     "all_equivalent": true,
+     "leaks": 0
+    },
+    {
+     "attempt": "attempt-2",
+     "backend_boot_ms": 5960,
+     "cases": 5,
+     "all_equivalent": true,
+     "leaks": 0
+    },
+    {
+     "attempt": "attempt-3",
+     "backend_boot_ms": 6147,
+     "cases": 5,
+     "all_equivalent": true,
+     "leaks": 0
+    }
+   ],
+   "cases": 15,
+   "page_or_console_errors": 0,
+   "all_http_200": true,
+   "all_served": true,
+   "all_equivalent": true,
+   "plans_attached": [
+    1,
+    2,
+    3
+   ],
+   "machine_id_leaks": 0,
+   "submit_to_response_ms": {
+    "p50": 497.0,
+    "p95": 1084.1,
+    "max": 1138
+   },
+   "submit_to_usable_ms": {
+    "p50": 886.0,
+    "p95": 1596.1,
+    "max": 1622
+   }
+  },
+  "tier_c_offline_cached": {
+   "attempts": [
+    {
+     "attempt": "attempt-1",
+     "backend_boot_ms": 9784,
+     "cases": 5,
+     "all_equivalent": true,
+     "leaks": 0
+    },
+    {
+     "attempt": "attempt-2",
+     "backend_boot_ms": 8611,
+     "cases": 5,
+     "all_equivalent": true,
+     "leaks": 0
+    }
+   ],
+   "cases": 10,
+   "page_or_console_errors": 0,
+   "all_http_200": true,
+   "all_served": true,
+   "all_equivalent": true,
+   "plans_attached": [
+    1,
+    2,
+    3
+   ],
+   "machine_id_leaks": 0,
+   "submit_to_response_ms": {
+    "p50": 300.0,
+    "p95": 1172.6,
+    "max": 1457
+   },
+   "submit_to_usable_ms": {
+    "p50": 917.0,
+    "p95": 1679.2,
+    "max": 1906
+   }
+  }
+ },
+ "tier_c_live": "NOT_MEASURED (ALLOW_LIVE_AI=0, no owner budget)",
+ "timing_classes": {
+  "cold_start": "first case of each fresh-DB attempt (workers pre-spawned by the lifespan)",
+  "warm_uncached": "tier_c_offline_uncached",
+  "warm_cached": "tier_c_offline_cached",
+  "provider_excluded": "all (staging replay)",
+  "provider_included": "NOT_MEASURED"
+ },
+ "usable_definition": "canvas rendered with the served scene, plan switcher shown when >=2 plans, step toolbar 'Bước k/N' live"
+}

@@ -291,7 +291,7 @@ def cmd_load(args: argparse.Namespace) -> None:
             # Windows `terminate` is a hard kill of the launcher: report survivors instead of assuming none
             arm["after_terminate_survivors"] = [p for p in pids_before if _mem(p) is not None]
             for p in arm["after_terminate_survivors"]:
-                subprocess.run(["taskkill", "/F", "/PID", str(p)] if os.name == "nt" else ["kill", "-9", str(p)], capture_output=True)
+                _kill(p)
         arms.append(arm)
     CPH._write(args.write, {"schema": "construction-worker-benchmark/1",
                             "host": {"platform": sys.platform, "python": sys.version.split()[0], "cpu_count": os.cpu_count(), "in_container": Path("/.dockerenv").exists()},
@@ -337,7 +337,15 @@ def cmd_ipc(args: argparse.Namespace) -> None:
 
 # --------------------------------------------------------------------------------------------------------- lifecycle
 def _kill(pid: int) -> None:
-    subprocess.run(["taskkill", "/F", "/PID", str(pid)] if os.name == "nt" else ["kill", "-9", str(pid)], capture_output=True)
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/F", "/PID", str(pid)], capture_output=True)
+        return
+    import signal
+
+    try:
+        os.kill(pid, signal.SIGKILL)  # the slim product image has no `kill` binary
+    except OSError:
+        pass
 
 
 def _cmd(p: int) -> str:
