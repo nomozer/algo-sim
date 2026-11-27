@@ -32,82 +32,114 @@ VALID_DYNAMIC_MODES = frozenset({"off", "shadow", "experimental"})
 def dynamic_cache_policy_suffix() -> str:
     """Suffix of `main.ROUTE_D_CACHE_POLICY`: `""` unless this process serves dynamic plans (`experimental`), so the
     default policy stays `"<CACHE_VERSION>:route-d"`. Otherwise a short hash of everything that shapes the attached
-    plans (planner, search engine, operator contract), so rows with and without plans — or from another planner —
-    never answer each other."""
+    plans (adapter, planner, search engine, operator contract, answer comparator), so rows with and without plans — or
+    from another planner / comparator — never answer each other. Admission capacity is NOT identity: a response whose
+    plans were skipped for a transient reason is never cached (see `TRANSIENT_SKIP_CODES`)."""
     if resolve_dynamic_construction_mode() != "experimental":
         return ""
+    from .answer_equivalence import COMPARATOR_VERSION
     from .planner import DYNAMIC_PLANNER_V2_VERSION
     from .policy import DEFAULT_SEARCH_ENGINE, SEARCH_ENGINES, operator_contract_hash
 
     engine = (os.getenv("AXO_CONSTRUCTION_SEARCH_ENGINE") or DEFAULT_SEARCH_ENGINE).strip().lower()
     engine = engine if engine in SEARCH_ENGINES else DEFAULT_SEARCH_ENGINE
-    ident = f"{INTEGRATION_ADAPTER_VERSION}|{DYNAMIC_PLANNER_V2_VERSION}|{engine}|{operator_contract_hash()}"
+    ident = f"{INTEGRATION_ADAPTER_VERSION}|{DYNAMIC_PLANNER_V2_VERSION}|{engine}|{operator_contract_hash()}|{COMPARATOR_VERSION}"
     return ":dyn:" + sha256(ident.encode("utf-8")).hexdigest()[:12]
 
 
-def answers_agree(authority: dict[str, Any] | None, dynamic: dict[str, Any] | None) -> bool:
-    """Hybrid (Registry/engine) is the answer authority. The planner's answers are usable only if EVERY goal it
-    answered has the same canonical exact text there (whitespace-insensitive). Different exact values never format
-    to the same text, so a format difference can only refuse, never accept a wrong answer."""
-    if not authority or not dynamic:
-        return False
-    norm = lambda v: "".join(str(v).split())  # noqa: E731
-    return all(k in authority and norm(authority[k]) == norm(v) for k, v in dynamic.items())
+#: Skips that say nothing about the problem — a retry may attach plans. `/api/analyze` must not cache such a response
+#: (`main._dynamic_construction_deferred`); stable skips (Source Gate, unsupported goal, proven mismatch, no plan within
+#: the deterministic R1 budget) may be cached like any served result.
+TRANSIENT_SKIP_CODES = frozenset({"CONSTRUCTION_CAPACITY_EXHAUSTED", "SEARCH_TIMEOUT", "DYNAMIC_CONSTRUCTION_FAULT"})
+
+
+def plans_agree_with_authority(authority: Any, goal_specs: Any, plans: Any) -> dict[str, Any]:
+    """Exact semantic agreement of EVERY plan with Hybrid (the answer authority): `answer_equivalence.compare_answers`
+    per plan; the worst verdict wins (NOT_EQUIVALENT > UNKNOWN > EQUIVALENT). Only EQUIVALENT allows attachment."""
+    from .answer_equivalence import EQUIVALENT, NOT_EQUIVALENT, UNKNOWN, compare_answers
+
+    calls = [dict(c) for c in (getattr(authority, "calls", None) or []) if isinstance(c, dict)]
+    exact = dict(getattr(authority, "answer_exact", None) or {})
+    worst: dict[str, Any] | None = None
+    for p in plans or ():
+        goals = [{"goal_kind": g.goal_kind, "operands": dict(g.operands), "exact": (p.answers_exact or {}).get(f"q{i + 1}")} for i, g in enumerate(goal_specs)]
+        r = compare_answers(hybrid_calls=calls, hybrid_exact=exact, planner_goals=goals)
+        rank = {EQUIVALENT: 0, UNKNOWN: 1, NOT_EQUIVALENT: 2}[r["verdict"]]
+        if worst is None or rank > {EQUIVALENT: 0, UNKNOWN: 1, NOT_EQUIVALENT: 2}[worst["verdict"]]:
+            worst = r
+    return worst or {"verdict": UNKNOWN, "reason": "NO_PLANS", "per_goal": []}
 
 
 def verified_construction_for_served_result(
     *,
     raw_facts_payload: dict[str, Any],
     problem_text: str,
-    authority_answers: dict[str, Any],
+    authority: Any,
     case_id: str = "analyze",
     max_plans: int = 3,
     mode: str | None = None,
 ) -> dict[str, Any]:
-    """`/api/analyze` hook: dynamic construction steps for a result Hybrid ALREADY served.
+    """`/api/analyze` hook: dynamic construction steps for a result Hybrid ALREADY served (`authority`: its
+    `KetQuaTuyen` — answers, exact answers, `ask_*` calls; never modified).
 
-    Runs only in `AXO_DYNAMIC_CONSTRUCTION_MODE=experimental`, on the same Source-Gate-verified typed facts (no
-    second extraction, no provider call). Returns `{"status": "ATTACHED", "alternative_plans", "dynamic_construction"}`
-    only when the planner verified L0–L4, the multi-plan bundle is valid AND its answers equal Hybrid's; otherwise
-    `{"status": "SKIPPED", "reason_code"}` and the caller serves Hybrid unchanged. Never raises.
+    Runs only in `AXO_DYNAMIC_CONSTRUCTION_MODE=experimental` (off ⇒ no slot, no planner, no Model 2), on the same
+    Source-Gate-verified typed facts (no second extraction, no provider call), under ONE admission slot taken without
+    waiting. Returns `{"status": "ATTACHED", ...}` only when the search is verified, every plan is EXACTLY equivalent to
+    Hybrid's answers, final L0–L4 with Scene3D passes and the bundle is valid. Otherwise `{"status": "SKIPPED",
+    "reason_code", "transient"}` and the caller serves Hybrid unchanged. Never raises.
     """
+    from . import admission
+
     if resolve_dynamic_construction_mode(mode) != "experimental":
-        return {"status": "SKIPPED", "reason_code": "DYNAMIC_CONSTRUCTION_OFF"}
+        return {"status": "SKIPPED", "reason_code": "DYNAMIC_CONSTRUCTION_OFF", "transient": False}
+    if admission.in_admitted_search():  # e.g. analyze-text borrowing this route's envelope: it already searched
+        return {"status": "SKIPPED", "reason_code": "NESTED_CONSTRUCTION_CALL", "transient": False}
     t0 = time.perf_counter()
-    try:
+
+    def skipped(code: str, **extra: Any) -> dict[str, Any]:
+        return {"status": "SKIPPED", "reason_code": code, "transient": code in TRANSIENT_SKIP_CODES, **extra}
+
+    def search() -> dict[str, Any]:
         bridge_res = bridge_verified_facts_to_construction_input(case_id=case_id, problem_text=problem_text, raw_facts_payload=raw_facts_payload)
         if not bridge_res.accepted or bridge_res.frame is None or not bridge_res.goal_specs:
-            return {"status": "SKIPPED", "reason_code": bridge_res.source_gate_code or "SOURCE_GATE_REFUSED"}
+            return skipped(bridge_res.source_gate_code or "SOURCE_GATE_REFUSED")
         from .policy import plan_for_advisor_mode
 
         res = plan_for_advisor_mode(DynamicConstructionPlanner(mode="v2"), "off", frame=bridge_res.frame, goal_specs=bridge_res.goal_specs, budget=SearchBudget(max_plans=max_plans))
         if res.status != "GOAL_VERIFIED" or res.best_plan is None:
-            return {"status": "SKIPPED", "reason_code": res.failure_code or res.status}
-        if not all(answers_agree(authority_answers, dict(p.answers)) for p in res.plans):
-            return {"status": "SKIPPED", "reason_code": "SOLVER_ANSWER_DISAGREEMENT"}
+            return skipped(res.failure_code or res.status)
+        agreement = plans_agree_with_authority(authority, bridge_res.goal_specs, res.plans)
+        if agreement["verdict"] != "EQUIVALENT":
+            return skipped(f"ANSWER_{agreement['verdict']}", comparator_reason=agreement.get("reason"))
         best = res.best_plan
         scene3d = compile_proof_graph_to_scene3d(bridge_res.frame, best.proof_graph, best.presentation_graph)
         rep = verify_full_proof_and_scene(best.proof_graph, bridge_res.frame.chart_metric, scene3d=scene3d, strict_node_replay=True)
         if not rep.passed:
-            return {"status": "SKIPPED", "reason_code": rep.failure_code or "VERIFICATION_FAILED"}
+            return skipped(rep.failure_code or "VERIFICATION_FAILED")
         bundle = compile_multiplan_scene3d_bundle(bridge_res.frame, res.plans)
         if not bundle["multiplan_validation"]["valid"]:
-            return {"status": "SKIPPED", "reason_code": "SCENE3D_CONTINUITY_FAILED"}
+            return skipped("SCENE3D_CONTINUITY_FAILED")
+        return {
+            "status": "ATTACHED",
+            "alternative_plans": bundle["plans"],
+            "dynamic_construction": {
+                "answer": best.answer,
+                "answers": dict(best.answers),
+                "plans_count": bundle["plans_count"],
+                "proof_graph_id": best.proof_graph.graph_id,
+                "planner_version": res.planner_version,
+                "search_engine": res.telemetry.get("search_engine", "legacy"),
+                "answer_agreement": agreement["verdict"],
+                "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 3),
+            },
+        }
+
+    try:
+        return admission.controller().run(search)
+    except admission.CapacityExhausted:
+        return skipped("CONSTRUCTION_CAPACITY_EXHAUSTED")
     except Exception as exc:  # noqa: BLE001 — an optional enrichment must never break a served Hybrid response
-        return {"status": "SKIPPED", "reason_code": "DYNAMIC_CONSTRUCTION_FAULT", "detail": f"{type(exc).__name__}"}
-    return {
-        "status": "ATTACHED",
-        "alternative_plans": bundle["plans"],
-        "dynamic_construction": {
-            "answer": best.answer,
-            "answers": dict(best.answers),
-            "plans_count": bundle["plans_count"],
-            "proof_graph_id": best.proof_graph.graph_id,
-            "planner_version": res.planner_version,
-            "search_engine": res.telemetry.get("search_engine", "legacy"),
-            "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 3),
-        },
-    }
+        return skipped("DYNAMIC_CONSTRUCTION_FAULT", detail=type(exc).__name__)
 
 
 def resolve_dynamic_construction_mode(explicit_mode: str | None = None) -> DynamicMode:
@@ -178,22 +210,31 @@ def run_with_dynamic_construction_mode(
     dyn_scene: dict[str, Any] | None = None
     dyn_plans_count = 0
 
-    if not force_experimental_failure and bridge_res.accepted and bridge_res.frame is not None and bridge_res.goal_specs:
+    res: Any = None
+    ran = not force_experimental_failure and bridge_res.accepted and bridge_res.frame is not None and bool(bridge_res.goal_specs)
+    if ran:
         dp = DynamicConstructionPlanner(mode="v2")
-        from .model2_advisor import resolve_model2_advisor_mode
+        from . import admission
+        from .model2_advisor import effective_advisor_mode
         from .policy import plan_for_advisor_mode
 
-        run_mode = resolve_model2_advisor_mode(advisor_mode) if advisor_mode else "off"
-        adv = create_model2_advisor(advisor_mode) if advisor_mode and run_mode != "trained_policy" else None
-        res = plan_for_advisor_mode(
-            dp,
-            run_mode,
-            frame=bridge_res.frame,
-            goal_specs=bridge_res.goal_specs,
-            budget=budget or SearchBudget(),
-            advisor=adv,
-            advisory_context={"pedagogical_preference": pedagogical_preference},
-        )
+        run_mode = effective_advisor_mode(advisor_mode) if advisor_mode else "off"
+        adv = create_model2_advisor(run_mode) if advisor_mode and run_mode != "trained_policy" else None
+        try:
+            res = admission.controller().run(lambda: plan_for_advisor_mode(
+                dp,
+                run_mode,
+                frame=bridge_res.frame,
+                goal_specs=bridge_res.goal_specs,
+                budget=budget or SearchBudget(),
+                advisor=adv,
+                advisory_context={"pedagogical_preference": pedagogical_preference},
+            ))
+        except admission.CapacityExhausted:
+            res = None
+    if ran and res is None:
+        dyn_status, dyn_code = "REFUSED", "CONSTRUCTION_CAPACITY_EXHAUSTED"
+    elif ran:
         dyn_status = res.status
         dyn_code = res.failure_code
         dyn_plans_count = len(res.plans)
@@ -225,7 +266,8 @@ def run_with_dynamic_construction_mode(
         "dynamic_l0_l4_verified": dyn_l0_l4,
         "dynamic_plans_count": dyn_plans_count,
         "dynamic_ms": dyn_ms,
-        "answers_match": (legacy_ans == dyn_ans) if (legacy_ans and dyn_ans) else None,
+        # exact semantic agreement; UNKNOWN counts as "not matching" (fail closed), None when one side has no answer
+        "answers_match": (plans_agree_with_authority(kq_legacy, bridge_res.goal_specs, res.plans)["verdict"] == "EQUIVALENT") if (legacy_ans and dyn_ans and res is not None) else None,
         "user_impact": "NONE",
     }
 
@@ -303,7 +345,7 @@ def analyze_text_with_dynamic_construction(
     from app.ai.local_geometry_parser import parse_geometry_problem_locally
     from app.simulation.construction.model2_advisor import (
         build_model2_observation,
-        resolve_model2_advisor_mode,
+        effective_advisor_mode,
     )
 
     t0 = time.perf_counter()
@@ -356,7 +398,7 @@ def analyze_text_with_dynamic_construction(
             "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 3),
         }
 
-    adv_mode = resolve_model2_advisor_mode(advisor_mode)
+    adv_mode = effective_advisor_mode(advisor_mode)
     advisor = create_model2_advisor(adv_mode) if adv_mode not in ("off", "trained_policy") else None
     try:
         from .policy import plan_for_advisor_mode
@@ -445,7 +487,8 @@ def analyze_text_with_dynamic_construction(
     resp_a4 = adapter4_route.build_adapter4_response(kq_a4, clean_text)
 
     # Pair with the Adapter /4 envelope only when it shows the SAME answers; otherwise serve the planner's own scene.
-    if isinstance(resp_a4.get("envelope"), dict) and resp_a4["envelope"].get("status") == "ok" and answers_agree(kq_a4.answers, dict(best.answers)):
+    if (isinstance(resp_a4.get("envelope"), dict) and resp_a4["envelope"].get("status") == "ok"
+            and plans_agree_with_authority(kq_a4, bridge_res.goal_specs, res.plans)["verdict"] == "EQUIVALENT"):
         envelope_out = deepcopy(resp_a4["envelope"])
         envelope_out["alternative_plans"] = bundle["plans"]
         envelope_out["dynamic_construction"] = {

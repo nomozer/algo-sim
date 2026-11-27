@@ -1,23 +1,37 @@
 # -*- coding: utf-8 -*-
-"""FastAPI router for verified Dynamic Construction Planner & Model 2 bounded step selection."""
+"""FastAPI router for verified Dynamic Construction Planner & Model 2 bounded step selection.
+
+Access (owner decision, run `optimized-engine-final-runtime-closure`): these routes are experimental/test surfaces — the
+product UI does not call them. `AXO_CONSTRUCTION_ROUTES`:
+  `off` (default, also any unknown value) ⇒ 404 before the body is read · `authenticated` ⇒ a logged-in account
+  (`accounts.router.get_caller`; guests 401) · `open` ⇒ anyone (tests / E2E only).
+Every route reads its body under `MAX_BODY_BYTES`, validates it, and starts a search only under ONE slot of the shared
+`admission` controller (full ⇒ 503 `CONSTRUCTION_CAPACITY_EXHAUSTED`, nothing runs). A client may lower but never raise
+the Model 2 advisor (`model2_advisor.effective_advisor_mode`). `AXO_DYNAMIC_CONSTRUCTION_MODE` is a DIFFERENT flag: it
+only controls the `/api/analyze` attachment.
+"""
 from __future__ import annotations
 
+import json
+import os
 from typing import Any
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Cookie, Request
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 
+from . import admission
 from .bridge import bridge_verified_facts_to_construction_input
 from .graph import PresentationStep, PresentationStepGraph
 from .model2_advisor import (
+    CLIENT_SELECTABLE_ADVISOR_MODES,
     DeterministicModel2BaselineSelector,
     DeterministicPresentationState,
     Model2ActionCandidate,
     Model2Observation,
     build_model2_observation,
     create_model2_advisor,
-    resolve_model2_advisor_mode,
+    effective_advisor_mode,
     validate_model2_action,
 )
 from .planner import DynamicConstructionPlanner, SearchBudget
@@ -28,9 +42,20 @@ from .verifier import verify_full_proof_and_scene
 router = APIRouter(prefix="/construction", tags=["simulation-construction"])
 
 
+ROUTES_MODES = frozenset({"off", "authenticated", "open"})
+MAX_BODY_BYTES = 64 * 1024
+MAX_JSON_DEPTH = 24
+MAX_FACTS = 64
+
+
+def routes_mode() -> str:
+    raw = (os.getenv("AXO_CONSTRUCTION_ROUTES") or "off").strip().lower()
+    return raw if raw in ROUTES_MODES else "off"
+
+
 class DynamicConstructionPlanRequest(BaseModel):
     case_id: str = Field(default="api_request", min_length=1, max_length=128)
-    problem_text: str = Field(min_length=1)
+    problem_text: str = Field(min_length=1, max_length=4000)
     raw_facts_payload: dict[str, Any]
     point_distance_semantics: bool = False
     max_plans: int = Field(default=3, ge=1, le=5)
@@ -55,8 +80,7 @@ def _no_store(payload: dict[str, Any], *, status_code: int = 200) -> JSONRespons
     return JSONResponse(content=payload, status_code=status_code, headers={"Cache-Control": "no-store"})
 
 
-@router.post("/plan")
-def plan_verified_construction(req: DynamicConstructionPlanRequest) -> JSONResponse:
+def _plan_impl(req: DynamicConstructionPlanRequest) -> JSONResponse:
     """Run Source Gate -> Dynamic Construction Planner -> L0–L4 -> Multi-plan Scene3D bundle."""
     bridge_res = bridge_verified_facts_to_construction_input(
         case_id=req.case_id,
@@ -77,7 +101,7 @@ def plan_verified_construction(req: DynamicConstructionPlanRequest) -> JSONRespo
             status_code=422,
         )
 
-    adv_mode = resolve_model2_advisor_mode(req.advisor_mode)
+    adv_mode = effective_advisor_mode(req.advisor_mode)
     advisor = create_model2_advisor(adv_mode) if adv_mode not in ("off", "trained_policy") else None
     planner_inst = DynamicConstructionPlanner(mode="v2")
     res = plan_for_advisor_mode(
@@ -209,8 +233,7 @@ def _deserialize_observation(raw: dict[str, Any]) -> Model2Observation:
     )
 
 
-@router.post("/step/select")
-def select_verified_construction_step(req: ConstructionStepSelectRequest) -> JSONResponse:
+def _select_impl(req: ConstructionStepSelectRequest) -> JSONResponse:
     """Validate an explicit Model 2 action proposal or run bounded advisor selection."""
     try:
         obs = _deserialize_observation(req.observation)
@@ -257,7 +280,7 @@ def select_verified_construction_step(req: ConstructionStepSelectRequest) -> JSO
         )
         return _no_store({"accepted": True, "reason_code": "ACCEPTED", "action": action}, status_code=200)
 
-    advisor = create_model2_advisor(req.advisor_mode)
+    advisor = create_model2_advisor(effective_advisor_mode(req.advisor_mode))
     action = advisor.propose_next_step(
         observation=obs,
         presentation_graph=pres,
@@ -280,8 +303,7 @@ class DynamicAnalyzeTextRequest(BaseModel):
     pedagogical_preference: str = Field(default="synthetic_pedagogical", max_length=64)
 
 
-@router.post("/analyze-text")
-def analyze_text_construction(req: DynamicAnalyzeTextRequest) -> JSONResponse:
+def _analyze_text_impl(req: DynamicAnalyzeTextRequest) -> JSONResponse:
     """End-to-end Vietnamese problem -> Source Gate -> Dynamic Planner v2 -> Multi-plan Scene3D."""
     from app.simulation.construction.integration import analyze_text_with_dynamic_construction
 
@@ -294,3 +316,112 @@ def analyze_text_construction(req: DynamicAnalyzeTextRequest) -> JSONResponse:
     )
     status_code = 200 if payload.get("status") == "SERVED" else 422
     return _no_store(payload, status_code=status_code)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Public endpoints: gate → (auth) → bounded body → validation → admission slot → work in the threadpool.
+# ---------------------------------------------------------------------------------------------------------------------
+_CAPACITY_MSG = "Hệ thống dựng hình đang bận xử lý các bài khác. Em hãy thử lại sau ít giây."
+
+
+def _capacity_exhausted() -> JSONResponse:
+    """Same shape as `main._hybrid_infra_error`: an infrastructure condition, never a mathematical refusal."""
+    return JSONResponse(
+        status_code=503,
+        headers={"Cache-Control": "no-store", "Retry-After": "1"},
+        content={
+            "error": _CAPACITY_MSG,
+            "reason_code": admission.CapacityExhausted.code,
+            "failure_kind": "INFRASTRUCTURE_FAILURE",
+            "failure_dimension": "INFRASTRUCTURE_AVAILABILITY",
+            "taxonomy_class": "INFRASTRUCTURE_UNAVAILABLE",
+        },
+    )
+
+
+def _logged_in(algosim_session: str | None) -> bool:
+    """`accounts.router.get_caller` itself (same session/suspension rules), driven outside FastAPI's DI."""
+    from app.accounts.router import get_caller
+
+    gen = get_caller(algosim_session)
+    try:
+        return next(gen).user is not None
+    finally:
+        gen.close()
+
+
+def _depth(v: Any, d: int = 0) -> int:
+    if d > MAX_JSON_DEPTH:
+        return d
+    if isinstance(v, dict):
+        return max((_depth(x, d + 1) for x in v.values()), default=d + 1)
+    if isinstance(v, list):
+        return max((_depth(x, d + 1) for x in v), default=d + 1)
+    return d
+
+
+async def _admit_request(request: Request, algosim_session: str | None, model: type[BaseModel]) -> BaseModel | JSONResponse:
+    """Everything that must happen BEFORE any expensive work, cheapest first."""
+    from starlette.concurrency import run_in_threadpool
+
+    mode = routes_mode()
+    if mode == "off":
+        return JSONResponse(status_code=404, content={"detail": "Not Found"}, headers={"Cache-Control": "no-store"})
+    if mode == "authenticated" and not await run_in_threadpool(_logged_in, algosim_session):
+        return _no_store({"error": "Em cần đăng nhập để dùng chức năng này.", "reason_code": "AUTHENTICATION_REQUIRED"}, status_code=401)
+    declared = request.headers.get("content-length")
+    if declared is not None and (not declared.isdigit() or int(declared) > MAX_BODY_BYTES):
+        return _no_store({"error": "Yêu cầu quá lớn.", "reason_code": "REQUEST_TOO_LARGE"}, status_code=413)
+    body = bytearray()
+    async for chunk in request.stream():
+        body += chunk
+        if len(body) > MAX_BODY_BYTES:
+            return _no_store({"error": "Yêu cầu quá lớn.", "reason_code": "REQUEST_TOO_LARGE"}, status_code=413)
+    try:
+        data = json.loads(bytes(body) or b"null")
+    except (ValueError, UnicodeDecodeError):
+        return _no_store({"accepted": False, "reason_code": "INVALID_PAYLOAD", "detail": "body is not JSON"}, status_code=422)
+    if not isinstance(data, dict) or _depth(data) > MAX_JSON_DEPTH:
+        return _no_store({"accepted": False, "reason_code": "INVALID_PAYLOAD", "detail": "body must be a JSON object of bounded depth"}, status_code=422)
+    facts = (data.get("raw_facts_payload") or {}).get("facts") if isinstance(data.get("raw_facts_payload"), dict) else None
+    if isinstance(facts, list) and len(facts) > MAX_FACTS:
+        return _no_store({"accepted": False, "reason_code": "INVALID_PAYLOAD", "detail": f"at most {MAX_FACTS} facts"}, status_code=422)
+    try:
+        return model.model_validate(data)
+    except ValidationError as exc:
+        return _no_store({"accepted": False, "reason_code": "INVALID_PAYLOAD", "detail": exc.errors(include_url=False, include_input=False)}, status_code=422)
+
+
+async def _run_admitted(fn: Any) -> JSONResponse:
+    try:
+        return await admission.controller().run_in_threadpool(fn)
+    except admission.CapacityExhausted:
+        return _capacity_exhausted()
+
+
+@router.post("/plan")
+async def plan_verified_construction(request: Request, algosim_session: str | None = Cookie(default=None)) -> JSONResponse:
+    """Run Source Gate -> Dynamic Construction Planner -> L0–L4 -> Multi-plan Scene3D bundle (one admission slot)."""
+    req = await _admit_request(request, algosim_session, DynamicConstructionPlanRequest)
+    return req if isinstance(req, JSONResponse) else await _run_admitted(lambda: _plan_impl(req))
+
+
+@router.post("/analyze-text")
+async def analyze_text_construction(request: Request, algosim_session: str | None = Cookie(default=None)) -> JSONResponse:
+    """End-to-end Vietnamese problem -> Source Gate -> Dynamic Planner v2 -> Multi-plan Scene3D (one admission slot)."""
+    req = await _admit_request(request, algosim_session, DynamicAnalyzeTextRequest)
+    return req if isinstance(req, JSONResponse) else await _run_admitted(lambda: _analyze_text_impl(req))
+
+
+@router.post("/step/select")
+async def select_verified_construction_step(request: Request, algosim_session: str | None = Cookie(default=None)) -> JSONResponse:
+    """Validate an explicit Model 2 action proposal or run bounded advisor selection. No planner search: a slot is
+    taken only when the effective advisor is model-backed (`needle3` / `local_llm`, server-enabled only)."""
+    from starlette.concurrency import run_in_threadpool
+
+    req = await _admit_request(request, algosim_session, ConstructionStepSelectRequest)
+    if isinstance(req, JSONResponse):
+        return req
+    if req.proposed_action is None and effective_advisor_mode(req.advisor_mode) not in CLIENT_SELECTABLE_ADVISOR_MODES:
+        return await _run_admitted(lambda: _select_impl(req))
+    return await run_in_threadpool(_select_impl, req)

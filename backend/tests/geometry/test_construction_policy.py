@@ -317,6 +317,7 @@ def test_training_updates_weights_and_is_deterministic():
 
 
 def test_trained_policy_mode_on_plan_endpoint(monkeypatch, tmp_path):
+    monkeypatch.setenv("AXO_CONSTRUCTION_ROUTES", "open")  # experimental routes are off (404) by default
     import hashlib
 
     from app.main import app
@@ -342,6 +343,10 @@ def test_trained_policy_mode_on_plan_endpoint(monkeypatch, tmp_path):
     client = TestClient(app)
     p = _write(tmp_path, _artifact([0.3 * ((i % 5) - 2) for i in range(P.FEATURE_DIM)]))
     monkeypatch.setenv("AXO_MODEL2_POLICY_PATH", str(p))
+    monkeypatch.delenv("AXO_MODEL2_ADVISOR_MODE", raising=False)  # a client cannot switch on a model the server did not
+    off = client.post("/api/simulation/construction/plan", json={**payload, "advisor_mode": "trained_policy"}).json()
+    assert "model2_policy" not in json.dumps(off) and off["status"] == "SERVED"
+    monkeypatch.setenv("AXO_MODEL2_ADVISOR_MODE", "trained_policy")  # server-enabled ⇒ the request may use it
     for pin, loaded in ((hashlib.sha256(p.read_bytes()).hexdigest(), True), ("0" * 64, False)):
         monkeypatch.setenv("AXO_MODEL2_POLICY_SHA256", pin)
         r = client.post("/api/simulation/construction/plan", json={**payload, "advisor_mode": "trained_policy"})

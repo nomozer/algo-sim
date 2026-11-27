@@ -51,6 +51,21 @@ def resolve_model2_advisor_mode(explicit_mode: str | None = None) -> AdvisorMode
     return raw  # type: ignore[return-value]
 
 
+#: Deterministic, in-process advisors a client may always pick: no model, no subprocess, no network.
+CLIENT_SELECTABLE_ADVISOR_MODES = frozenset({"off", "feature_ranker"})
+
+
+def effective_advisor_mode(requested: str | None) -> AdvisorMode:
+    """The advisor a REQUEST actually gets. A client may lower it (`off`, `feature_ranker`) but never raise it: a
+    model-backed mode (`local_llm` → backend HTTP, `needle3` → model subprocess, `trained_policy` → artifact load) runs
+    only when it is the server's own `AXO_MODEL2_ADVISOR_MODE`. Anything else falls back to the server mode."""
+    server = resolve_model2_advisor_mode(None)
+    if requested is None:
+        return server
+    req = resolve_model2_advisor_mode(requested)
+    return req if req in CLIENT_SELECTABLE_ADVISOR_MODES or req == server else server
+
+
 @dataclass(frozen=True)
 class Model2ActionCandidate:
     action_id: str
