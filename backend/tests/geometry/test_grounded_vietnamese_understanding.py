@@ -199,7 +199,14 @@ def http(monkeypatch):
     ("Cho hình chóp S.ABC có SA vuông góc với đáy, tam giác ABC đều cạnh a, chu vi tam giác SAB bằng 5. "
      "Tính thể tích khối chóp S.ABC.", "UNRECOGNIZED_RELATION", "chu vi tam giác SAB bằng 5", True),       # premise unread
 ])
-def test_a_local_partial_parse_tells_the_learner_which_part_was_not_read(http, text, root, excerpt, rewrite):
+def test_a_local_partial_parse_tells_the_learner_which_part_was_not_read(monkeypatch, http, text, root, excerpt, rewrite):
+    # Pins parser-only fallback-blocked diagnostic UX when the local SLM is unavailable.
+    from app.ai.local_slm_runtime import LocalSlmRuntimeError
+
+    def _raise_unavailable(*_args, **_kwargs):
+        raise LocalSlmRuntimeError("MODEL_RUNTIME_UNAVAILABLE", "local model unavailable in this test")
+
+    monkeypatch.setattr("app.ai.adaptive_input_router.route_text_input_local_slm", _raise_unavailable)
     r = http(text)
     body = r.json()
     # still the same infrastructure outcome: the fallback is blocked, nothing is cached, no math refusal is invented

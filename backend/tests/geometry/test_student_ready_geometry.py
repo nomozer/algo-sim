@@ -76,6 +76,13 @@ def _assert_served_local_and_api(
     monkeypatch.setenv("GEMINI_API_KEY", "")
     monkeypatch.setenv("HYBRID_LOCAL_FIRST", "1")
     monkeypatch.setenv("HYBRID_ROUTE_MODE", "live")
+    # Pins parser-only refusal when local SLM is unavailable and live AI is disabled; real-AxoV9 outcome is in LOCAL_FIRST_ROUTING_ACCEPTANCE.json.
+    from app.ai.local_slm_runtime import LocalSlmRuntimeError
+
+    def _raise_unavailable(*_args, **_kwargs):
+        raise LocalSlmRuntimeError("MODEL_RUNTIME_UNAVAILABLE", "local model unavailable in this test")
+
+    monkeypatch.setattr("app.ai.adaptive_input_router.route_text_input_local_slm", _raise_unavailable)
     with TestClient(M.app) as raw_client:
         client = sign_in(raw_client)
         res = client.post("/api/analyze", json={"input": {"type": "text", "content": problem_text}})
@@ -352,6 +359,13 @@ def test_step3_vmmu_refusals_preserved(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "")
     monkeypatch.setenv("HYBRID_LOCAL_FIRST", "1")
     monkeypatch.setenv("HYBRID_ROUTE_MODE", "live")
+    # Pins parser-only refusal when local SLM is unavailable and live AI is disabled; real-AxoV9 outcome is in LOCAL_FIRST_ROUTING_ACCEPTANCE.json.
+    from app.ai.local_slm_runtime import LocalSlmRuntimeError
+
+    def _raise_unavailable(*_args, **_kwargs):
+        raise LocalSlmRuntimeError("MODEL_RUNTIME_UNAVAILABLE", "local model unavailable in this test")
+
+    monkeypatch.setattr("app.ai.adaptive_input_router.route_text_input_local_slm", _raise_unavailable)
     with TestClient(M.app) as raw_client:
         client = sign_in(raw_client)
         r491 = client.post("/api/analyze", json={"input": {"type": "text", "content": rmap["vmmu_r491"]}})

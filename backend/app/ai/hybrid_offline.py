@@ -486,25 +486,140 @@ class LocalFirstHybridRun:
         per_attempt_timeout_s: float = 60.0,
         deadline_seconds: float | None = None,
     ) -> HybridOfflineResult:
-        from app.ai.adaptive_input_router import route_text_input
+        from app.ai.adaptive_input_router import (
+            _MISSING_DATA_REFUSAL_CODES,
+            route_text_input,
+            route_text_input_local_slm,
+        )
+        from app.ai.hybrid_preview import _NHOM
+        from app.ai.local_slm_extractor import V9_CLOSURE_MODE
+        from app.ai.local_slm_runtime import LocalSlmRuntimeError, resolve_default_local_route_deadline_s
 
         eff_per = _finite_pos(per_attempt_timeout_s, 60.0)
         eff_deadline = _finite_pos(deadline_seconds, eff_per * 3.0)
-        fallback_ext: Extractor | None = None
+        t_start = perf_counter()
+
+        local_model_key = os.getenv('LOCAL_SLM_MODEL') or 'v9-active'
+        local_timeout = min(eff_deadline, resolve_default_local_route_deadline_s())
+        local_outcome = None
+        local_exc: LocalSlmRuntimeError | None = None
+        try:
+            local_outcome = route_text_input_local_slm(
+                self.problem_text,
+                model_key=local_model_key,
+                closure_mode=V9_CLOSURE_MODE,
+                normalizer_version='v4',
+                allow_download=False,
+                policy=self.policy,
+                timeout_seconds=local_timeout,
+            )
+        except LocalSlmRuntimeError as exc:
+            local_exc = exc
+
+        is_local_unavailable = local_exc is not None or local_outcome is None
+        is_terminal = False
+        if local_outcome is not None and not is_local_unavailable:
+            resp = dict(local_outcome.response or {})
+            rec = dict(local_outcome.receipt or {})
+            route_d = dict(resp.get('route_d') or {})
+            envelope = dict(resp.get('envelope') or {})
+            refusal = dict(route_d.get('refusal') or {})
+            rd_status = str(route_d.get('status') or '')
+            extraction_mode = str(route_d.get('extraction_mode') or '')
+            fail_cat = str(envelope.get('failure_category') or refusal.get('failure_category') or '')
+            reason_code = str(
+                refusal.get('reason_code')
+                or refusal.get('code')
+                or rec.get('code')
+                or envelope.get('reason_code')
+                or ''
+            )
+            chosen_route = str((local_outcome.telemetry.chosen_route if local_outcome.telemetry else '') or '')
+            failure_kind = str(rec.get('failure_kind') or envelope.get('failure_kind') or '')
+            local_group = next((name for name, _cat, codes, _msg in _NHOM if reason_code in codes), None)
+
+            if extraction_mode == 'LOCAL_SLM_INFRA_ERROR' or failure_kind == 'TECHNICAL_FAILURE':
+                is_local_unavailable = True
+            else:
+                is_served = rd_status == 'SERVED'
+                is_security_refusal = extraction_mode == 'LOCAL_SLM_SECURITY_REFUSED'
+                is_out_of_scope = (
+                    reason_code == 'GATE_OUT_OF_SCOPE'
+                    or fail_cat == 'out_of_scope'
+                    or chosen_route == 'LOCAL_OUT_OF_SCOPE_GATE'
+                )
+                is_missing_data = (
+                    fail_cat == 'insufficient_specification'
+                    or (
+                        fail_cat != 'capability_gap'
+                        and (local_group == 'MISSING_DATA' or reason_code in _MISSING_DATA_REFUSAL_CODES)
+                    )
+                )
+                is_invalid_data = (
+                    local_group == 'INVALID_DATA'
+                    or (
+                        fail_cat == 'geometry_generation_failed'
+                        and local_group not in ('EXTRACTION_FAILED', 'INTEGRITY')
+                        and failure_kind not in ('TECHNICAL_FAILURE', 'INFRASTRUCTURE_FAILURE')
+                        and not reason_code.startswith(('LOCAL_SLM_', 'MODEL_'))
+                    )
+                )
+                extraction_succeeded = extraction_mode not in (
+                    'LOCAL_SLM_GROUNDING_REJECTED',
+                    'LOCAL_V3_ORIGINAL_SOURCE_REJECTED',
+                )
+                is_terminal = (
+                    is_served
+                    or is_security_refusal
+                    or is_out_of_scope
+                    or (extraction_succeeded and (is_missing_data or is_invalid_data))
+                )
+
+        if is_terminal and local_outcome is not None:
+            return HybridOfflineResult(local_outcome.response, local_outcome.receipt)
+
+        rem_deadline = max(0.05, eff_deadline - (perf_counter() - t_start))
         if allow_live_ai and api_key:
             transport = _live_provider_transport(
-                api_key, model=self.model, timeout_seconds=eff_per, deadline_seconds=eff_deadline
+                api_key, model=self.model, timeout_seconds=eff_per, deadline_seconds=rem_deadline
             )
-            fallback_ext = TransportExtractor(transport)
+            outcome = route_text_input(
+                self.problem_text,
+                fallback_extractor=TransportExtractor(transport),
+                allow_live_ai=True,
+                fallback_unavailable_code=None,
+                input_kind='text',
+                model=self.model,
+                policy=self.policy,
+                timeout_seconds=rem_deadline,
+            )
+            return HybridOfflineResult(outcome.response, outcome.receipt)
+
+        if allow_live_ai and not api_key:
+            outcome = route_text_input(
+                self.problem_text,
+                fallback_extractor=None,
+                allow_live_ai=True,
+                fallback_unavailable_code='MISSING_API_KEY',
+                input_kind='text',
+                model=self.model,
+                policy=self.policy,
+                timeout_seconds=rem_deadline,
+            )
+            return HybridOfflineResult(outcome.response, outcome.receipt)
+
+        if not is_local_unavailable and local_outcome is not None:
+            return HybridOfflineResult(local_outcome.response, local_outcome.receipt)
+
         outcome = route_text_input(
             self.problem_text,
-            fallback_extractor=fallback_ext,
-            allow_live_ai=allow_live_ai,
-            fallback_unavailable_code=("MISSING_API_KEY" if allow_live_ai and not api_key else None),
+            fallback_extractor=None,
+            allow_live_ai=False,
+            fallback_unavailable_code=None,
             input_kind='text',
             model=self.model,
             policy=self.policy,
-            timeout_seconds=eff_deadline,
+            timeout_seconds=rem_deadline,
         )
         return HybridOfflineResult(outcome.response, outcome.receipt)
 
@@ -512,9 +627,23 @@ class LocalFirstHybridRun:
 def prepare_local_first_hybrid(problem_text: str, *, model: str | None = None) -> LocalFirstHybridRun:
     from app.ai.adaptive_input_router import ADAPTIVE_INPUT_ROUTER_VERSION
     from app.ai.local_geometry_parser import LOCAL_GEOMETRY_PARSER_VERSION
-    from app.ai.local_slm_runtime import compute_model1_semantic_fingerprint
+    from app.ai.local_slm_extractor import (
+        LOCAL_SLM_EXTRACTOR_V9_VERSION,
+        SLM_COMPACT_SCHEMA_VERSION,
+        SLM_GROUNDING_VALIDATOR_V9_VERSION,
+        V9_CLOSURE_MODE,
+        resolve_local_slm_strategy,
+    )
+    from app.ai.local_slm_runtime import (
+        LOCAL_SLM_RUNTIME_V9_VERSION,
+        compute_model1_semantic_fingerprint,
+        resolve_local_slm_model_spec,
+    )
+    from app.ai.slm_verified_normalizer import SLM_VERIFIED_NORMALIZER_V4_VERSION
 
     resolved_model = (model or '').strip() or 'gemini-2.5-flash'
+    spec = resolve_local_slm_model_spec(os.getenv('LOCAL_SLM_MODEL') or 'v9-active')
+    eff_strategy = resolve_local_slm_strategy(None)
     policy = hybrid_offline_policy({'HYBRID_ROUTE_D_PREVIEW': '1'})
     ext_fp = _tfn_extraction.typed_fact_next_surface_fingerprint()
     identity = {
@@ -522,6 +651,15 @@ def prepare_local_first_hybrid(problem_text: str, *, model: str | None = None) -
         'router_version': ADAPTIVE_INPUT_ROUTER_VERSION,
         'parser_version': LOCAL_GEOMETRY_PARSER_VERSION,
         'model1_semantic_fingerprint': compute_model1_semantic_fingerprint(),
+        'normalizer_version': SLM_VERIFIED_NORMALIZER_V4_VERSION,
+        'closure_mode': V9_CLOSURE_MODE,
+        'runtime_version': LOCAL_SLM_RUNTIME_V9_VERSION,
+        'extractor_version': LOCAL_SLM_EXTRACTOR_V9_VERSION,
+        'schema_version': SLM_COMPACT_SCHEMA_VERSION,
+        'validator_version': SLM_GROUNDING_VALIDATOR_V9_VERSION,
+        'model_key': spec.model_key,
+        'model_sha256': spec.sha256,
+        'strategy': eff_strategy,
         'model': resolved_model,
         'extraction_surface': ext_fp,
         'surface': dict(policy.preview_surface),
