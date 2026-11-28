@@ -1,0 +1,3500 @@
+{
+  "schema": "axo-ip3-gold-typed-facts-41/1",
+  "source_manifest": "docs/evaluation/geometry/runs/semantic-grounding-adaptive-construction/inputs/ip3_manifest.json",
+  "derivation_rule": "Derived deterministically from original_input text ONLY; separates explicit premises vs entailed/derived facts; never modifies frozen ip3_manifest.json.",
+  "count": 41,
+  "cases": [
+    {
+      "case_id": "IP3S06",
+      "stratum": "student_natural",
+      "phrase_family": "colloquial_opener_tail",
+      "previously_unknown_in_arm_b": false,
+      "previously_lossy_shorthand": false,
+      "original_input": "Cho hình chóp D.KLMN đáy KLMN hình vuông cạnh 2a, DK ⊥ (KLMN), DK = 3a. Tính thể tích khối chóp nhé!",
+      "solid_type": "pyramid",
+      "notation": "D.KLMN",
+      "entities": [
+        "D",
+        "K",
+        "L",
+        "M",
+        "N"
+      ],
+      "length_unit": "a",
+      "explicit_premises": [
+        {
+          "kind": "regular_polygon",
+          "args": {
+            "vertices": [
+              "K",
+              "L",
+              "M",
+              "N"
+            ],
+            "side": "2a"
+          }
+        },
+        {
+          "kind": "perpendicular_line_plane",
+          "args": {
+            "line": [
+              "D",
+              "K"
+            ],
+            "plane": [
+              "K",
+              "L",
+              "M",
+              "N"
+            ]
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "D",
+              "K"
+            ],
+            "value": "3a"
+          }
+        }
+      ],
+      "derived_premises": [],
+      "quantities": [
+        {
+          "role": "regular_polygon.side",
+          "value": "2a"
+        },
+        {
+          "role": "DK",
+          "value": "3a"
+        }
+      ],
+      "goals": [
+        {
+          "goal_type": "volume",
+          "solid": "D.KLMN"
+        }
+      ],
+      "simulation_goals_expected": 0
+    },
+    {
+      "case_id": "IP3S07",
+      "stratum": "student_natural",
+      "phrase_family": "colloquial_opener_tail",
+      "previously_unknown_in_arm_b": false,
+      "previously_lossy_shorthand": false,
+      "original_input": "Cho hình chóp I.PQRS đáy PQRS hình vuông cạnh 3, IP ⊥ (PQRS), IP = 5. Tính thể tích khối chóp nhé!",
+      "solid_type": "pyramid",
+      "notation": "I.PQRS",
+      "entities": [
+        "I",
+        "P",
+        "Q",
+        "R",
+        "S"
+      ],
+      "length_unit": "1",
+      "explicit_premises": [
+        {
+          "kind": "regular_polygon",
+          "args": {
+            "vertices": [
+              "P",
+              "Q",
+              "R",
+              "S"
+            ],
+            "side": "3"
+          }
+        },
+        {
+          "kind": "perpendicular_line_plane",
+          "args": {
+            "line": [
+              "I",
+              "P"
+            ],
+            "plane": [
+              "P",
+              "Q",
+              "R",
+              "S"
+            ]
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "I",
+              "P"
+            ],
+            "value": "5"
+          }
+        }
+      ],
+      "derived_premises": [],
+      "quantities": [
+        {
+          "role": "regular_polygon.side",
+          "value": "3"
+        },
+        {
+          "role": "IP",
+          "value": "5"
+        }
+      ],
+      "goals": [
+        {
+          "goal_type": "volume",
+          "solid": "I.PQRS"
+        }
+      ],
+      "simulation_goals_expected": 0
+    },
+    {
+      "case_id": "IP3S08",
+      "stratum": "student_natural",
+      "phrase_family": "colloquial_opener_tail",
+      "previously_unknown_in_arm_b": false,
+      "previously_lossy_shorthand": false,
+      "original_input": "Cho hình chóp E.UVWX đáy UVWX hình vuông cạnh 4a, EU ⊥ (UVWX), EU = 7a. Tính thể tích khối chóp nhé!",
+      "solid_type": "pyramid",
+      "notation": "E.UVWX",
+      "entities": [
+        "E",
+        "U",
+        "V",
+        "W",
+        "X"
+      ],
+      "length_unit": "a",
+      "explicit_premises": [
+        {
+          "kind": "regular_polygon",
+          "args": {
+            "vertices": [
+              "U",
+              "V",
+              "W",
+              "X"
+            ],
+            "side": "4a"
+          }
+        },
+        {
+          "kind": "perpendicular_line_plane",
+          "args": {
+            "line": [
+              "E",
+              "U"
+            ],
+            "plane": [
+              "U",
+              "V",
+              "W",
+              "X"
+            ]
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "E",
+              "U"
+            ],
+            "value": "7a"
+          }
+        }
+      ],
+      "derived_premises": [],
+      "quantities": [
+        {
+          "role": "regular_polygon.side",
+          "value": "4a"
+        },
+        {
+          "role": "EU",
+          "value": "7a"
+        }
+      ],
+      "goals": [
+        {
+          "goal_type": "volume",
+          "solid": "E.UVWX"
+        }
+      ],
+      "simulation_goals_expected": 0
+    },
+    {
+      "case_id": "IP3S09",
+      "stratum": "student_natural",
+      "phrase_family": "colloquial_opener_tail",
+      "previously_unknown_in_arm_b": false,
+      "previously_lossy_shorthand": false,
+      "original_input": "Cho hình chóp F.LMNO đáy LMNO hình vuông cạnh 5, FL ⊥ (LMNO), FL = 4. Tính thể tích khối chóp nhé!",
+      "solid_type": "pyramid",
+      "notation": "F.LMNO",
+      "entities": [
+        "F",
+        "L",
+        "M",
+        "N",
+        "O"
+      ],
+      "length_unit": "1",
+      "explicit_premises": [
+        {
+          "kind": "regular_polygon",
+          "args": {
+            "vertices": [
+              "L",
+              "M",
+              "N",
+              "O"
+            ],
+            "side": "5"
+          }
+        },
+        {
+          "kind": "perpendicular_line_plane",
+          "args": {
+            "line": [
+              "F",
+              "L"
+            ],
+            "plane": [
+              "L",
+              "M",
+              "N",
+              "O"
+            ]
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "F",
+              "L"
+            ],
+            "value": "4"
+          }
+        }
+      ],
+      "derived_premises": [],
+      "quantities": [
+        {
+          "role": "regular_polygon.side",
+          "value": "5"
+        },
+        {
+          "role": "FL",
+          "value": "4"
+        }
+      ],
+      "goals": [
+        {
+          "goal_type": "volume",
+          "solid": "F.LMNO"
+        }
+      ],
+      "simulation_goals_expected": 0
+    },
+    {
+      "case_id": "IP3S10",
+      "stratum": "student_natural",
+      "phrase_family": "colloquial_opener_tail",
+      "previously_unknown_in_arm_b": false,
+      "previously_lossy_shorthand": false,
+      "original_input": "Cho hình chóp G.QRST đáy QRST hình vuông cạnh 6a, GQ ⊥ (QRST), GQ = 6a. Tính thể tích khối chóp nhé!",
+      "solid_type": "pyramid",
+      "notation": "G.QRST",
+      "entities": [
+        "G",
+        "Q",
+        "R",
+        "S",
+        "T"
+      ],
+      "length_unit": "a",
+      "explicit_premises": [
+        {
+          "kind": "regular_polygon",
+          "args": {
+            "vertices": [
+              "Q",
+              "R",
+              "S",
+              "T"
+            ],
+            "side": "6a"
+          }
+        },
+        {
+          "kind": "perpendicular_line_plane",
+          "args": {
+            "line": [
+              "G",
+              "Q"
+            ],
+            "plane": [
+              "Q",
+              "R",
+              "S",
+              "T"
+            ]
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "G",
+              "Q"
+            ],
+            "value": "6a"
+          }
+        }
+      ],
+      "derived_premises": [],
+      "quantities": [
+        {
+          "role": "regular_polygon.side",
+          "value": "6a"
+        },
+        {
+          "role": "GQ",
+          "value": "6a"
+        }
+      ],
+      "goals": [
+        {
+          "goal_type": "volume",
+          "solid": "G.QRST"
+        }
+      ],
+      "simulation_goals_expected": 0
+    },
+    {
+      "case_id": "IP3S11",
+      "stratum": "student_natural",
+      "phrase_family": "measure_after_or_goal_first",
+      "previously_unknown_in_arm_b": false,
+      "previously_lossy_shorthand": true,
+      "original_input": "Cho hình chóp K.EFG (minh họa như hình vẽ) với EFG là tam giác đều cạnh EF = 2, cạnh KE = 3 vuông góc với đáy (EFG). Dựng hình và tính thể tích khối chóp K.EFG.",
+      "solid_type": "pyramid",
+      "notation": "K.EFG",
+      "entities": [
+        "K",
+        "E",
+        "F",
+        "G"
+      ],
+      "length_unit": "1",
+      "explicit_premises": [
+        {
+          "kind": "regular_polygon",
+          "args": {
+            "vertices": [
+              "E",
+              "F",
+              "G"
+            ],
+            "side": "2"
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "K",
+              "E"
+            ],
+            "value": "3"
+          }
+        },
+        {
+          "kind": "perpendicular_line_plane",
+          "args": {
+            "line": [
+              "K",
+              "E"
+            ],
+            "plane": [
+              "E",
+              "F",
+              "G"
+            ]
+          }
+        }
+      ],
+      "derived_premises": [],
+      "quantities": [
+        {
+          "role": "EF/regular_polygon.side",
+          "value": "2"
+        },
+        {
+          "role": "KE",
+          "value": "3"
+        }
+      ],
+      "goals": [
+        {
+          "goal_type": "volume",
+          "solid": "K.EFG"
+        }
+      ],
+      "simulation_goals_expected": 1
+    },
+    {
+      "case_id": "IP3S12",
+      "stratum": "student_natural",
+      "phrase_family": "measure_after_or_goal_first",
+      "previously_unknown_in_arm_b": false,
+      "previously_lossy_shorthand": true,
+      "original_input": "Cho hình chóp P.UVW (minh họa như hình vẽ) với UVW là tam giác đều cạnh UV = 3a, cạnh PU = 5a vuông góc với đáy (UVW). Dựng hình và tính thể tích khối chóp P.UVW.",
+      "solid_type": "pyramid",
+      "notation": "P.UVW",
+      "entities": [
+        "P",
+        "U",
+        "V",
+        "W"
+      ],
+      "length_unit": "a",
+      "explicit_premises": [
+        {
+          "kind": "regular_polygon",
+          "args": {
+            "vertices": [
+              "U",
+              "V",
+              "W"
+            ],
+            "side": "3a"
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "P",
+              "U"
+            ],
+            "value": "5a"
+          }
+        },
+        {
+          "kind": "perpendicular_line_plane",
+          "args": {
+            "line": [
+              "P",
+              "U"
+            ],
+            "plane": [
+              "U",
+              "V",
+              "W"
+            ]
+          }
+        }
+      ],
+      "derived_premises": [],
+      "quantities": [
+        {
+          "role": "UV/regular_polygon.side",
+          "value": "3a"
+        },
+        {
+          "role": "PU",
+          "value": "5a"
+        }
+      ],
+      "goals": [
+        {
+          "goal_type": "volume",
+          "solid": "P.UVW"
+        }
+      ],
+      "simulation_goals_expected": 1
+    },
+    {
+      "case_id": "IP3S13",
+      "stratum": "student_natural",
+      "phrase_family": "measure_after_or_goal_first",
+      "previously_unknown_in_arm_b": false,
+      "previously_lossy_shorthand": true,
+      "original_input": "Cho hình chóp M.NPQ (minh họa như hình vẽ) với NPQ là tam giác đều cạnh NP = 4, cạnh MN = 7 vuông góc với đáy (NPQ). Dựng hình và tính thể tích khối chóp M.NPQ.",
+      "solid_type": "pyramid",
+      "notation": "M.NPQ",
+      "entities": [
+        "M",
+        "N",
+        "P",
+        "Q"
+      ],
+      "length_unit": "1",
+      "explicit_premises": [
+        {
+          "kind": "regular_polygon",
+          "args": {
+            "vertices": [
+              "N",
+              "P",
+              "Q"
+            ],
+            "side": "4"
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "M",
+              "N"
+            ],
+            "value": "7"
+          }
+        },
+        {
+          "kind": "perpendicular_line_plane",
+          "args": {
+            "line": [
+              "M",
+              "N"
+            ],
+            "plane": [
+              "N",
+              "P",
+              "Q"
+            ]
+          }
+        }
+      ],
+      "derived_premises": [],
+      "quantities": [
+        {
+          "role": "NP/regular_polygon.side",
+          "value": "4"
+        },
+        {
+          "role": "MN",
+          "value": "7"
+        }
+      ],
+      "goals": [
+        {
+          "goal_type": "volume",
+          "solid": "M.NPQ"
+        }
+      ],
+      "simulation_goals_expected": 1
+    },
+    {
+      "case_id": "IP3S14",
+      "stratum": "student_natural",
+      "phrase_family": "measure_after_or_goal_first",
+      "previously_unknown_in_arm_b": false,
+      "previously_lossy_shorthand": true,
+      "original_input": "Cho hình chóp H.IJK (minh họa như hình vẽ) với IJK là tam giác đều cạnh IJ = 5a, cạnh HI = 4a vuông góc với đáy (IJK). Dựng hình và tính thể tích khối chóp H.IJK.",
+      "solid_type": "pyramid",
+      "notation": "H.IJK",
+      "entities": [
+        "H",
+        "I",
+        "J",
+        "K"
+      ],
+      "length_unit": "a",
+      "explicit_premises": [
+        {
+          "kind": "regular_polygon",
+          "args": {
+            "vertices": [
+              "I",
+              "J",
+              "K"
+            ],
+            "side": "5a"
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "H",
+              "I"
+            ],
+            "value": "4a"
+          }
+        },
+        {
+          "kind": "perpendicular_line_plane",
+          "args": {
+            "line": [
+              "H",
+              "I"
+            ],
+            "plane": [
+              "I",
+              "J",
+              "K"
+            ]
+          }
+        }
+      ],
+      "derived_premises": [],
+      "quantities": [
+        {
+          "role": "IJ/regular_polygon.side",
+          "value": "5a"
+        },
+        {
+          "role": "HI",
+          "value": "4a"
+        }
+      ],
+      "goals": [
+        {
+          "goal_type": "volume",
+          "solid": "H.IJK"
+        }
+      ],
+      "simulation_goals_expected": 1
+    },
+    {
+      "case_id": "IP3S15",
+      "stratum": "student_natural",
+      "phrase_family": "measure_after_or_goal_first",
+      "previously_unknown_in_arm_b": false,
+      "previously_lossy_shorthand": true,
+      "original_input": "Cho hình chóp Q.RST (minh họa như hình vẽ) với RST là tam giác đều cạnh RS = 6, cạnh QR = 6 vuông góc với đáy (RST). Dựng hình và tính thể tích khối chóp Q.RST.",
+      "solid_type": "pyramid",
+      "notation": "Q.RST",
+      "entities": [
+        "Q",
+        "R",
+        "S",
+        "T"
+      ],
+      "length_unit": "1",
+      "explicit_premises": [
+        {
+          "kind": "regular_polygon",
+          "args": {
+            "vertices": [
+              "R",
+              "S",
+              "T"
+            ],
+            "side": "6"
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "Q",
+              "R"
+            ],
+            "value": "6"
+          }
+        },
+        {
+          "kind": "perpendicular_line_plane",
+          "args": {
+            "line": [
+              "Q",
+              "R"
+            ],
+            "plane": [
+              "R",
+              "S",
+              "T"
+            ]
+          }
+        }
+      ],
+      "derived_premises": [],
+      "quantities": [
+        {
+          "role": "RS/regular_polygon.side",
+          "value": "6"
+        },
+        {
+          "role": "QR",
+          "value": "6"
+        }
+      ],
+      "goals": [
+        {
+          "goal_type": "volume",
+          "solid": "Q.RST"
+        }
+      ],
+      "simulation_goals_expected": 1
+    },
+    {
+      "case_id": "IP3S16",
+      "stratum": "student_natural",
+      "phrase_family": "measure_after_or_goal_first",
+      "previously_unknown_in_arm_b": false,
+      "previously_lossy_shorthand": true,
+      "original_input": "Tính thể tích khối chóp D.KLM biết đáy là tam giác đều cạnh 2a, DK = 3a và DK vuông góc với đáy.",
+      "solid_type": "pyramid",
+      "notation": "D.KLM",
+      "entities": [
+        "D",
+        "K",
+        "L",
+        "M"
+      ],
+      "length_unit": "a",
+      "explicit_premises": [
+        {
+          "kind": "regular_polygon",
+          "args": {
+            "vertices": [
+              "K",
+              "L",
+              "M"
+            ],
+            "side": "2a"
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "D",
+              "K"
+            ],
+            "value": "3a"
+          }
+        },
+        {
+          "kind": "perpendicular_line_plane",
+          "args": {
+            "line": [
+              "D",
+              "K"
+            ],
+            "plane": [
+              "K",
+              "L",
+              "M"
+            ]
+          }
+        }
+      ],
+      "derived_premises": [],
+      "quantities": [
+        {
+          "role": "regular_polygon.side",
+          "value": "2a"
+        },
+        {
+          "role": "DK",
+          "value": "3a"
+        }
+      ],
+      "goals": [
+        {
+          "goal_type": "volume",
+          "solid": "D.KLM"
+        }
+      ],
+      "simulation_goals_expected": 0
+    },
+    {
+      "case_id": "IP3S17",
+      "stratum": "student_natural",
+      "phrase_family": "measure_after_or_goal_first",
+      "previously_unknown_in_arm_b": false,
+      "previously_lossy_shorthand": true,
+      "original_input": "Tính thể tích khối chóp I.PQR biết đáy là tam giác đều cạnh 3, IP = 5 và IP vuông góc với đáy.",
+      "solid_type": "pyramid",
+      "notation": "I.PQR",
+      "entities": [
+        "I",
+        "P",
+        "Q",
+        "R"
+      ],
+      "length_unit": "1",
+      "explicit_premises": [
+        {
+          "kind": "regular_polygon",
+          "args": {
+            "vertices": [
+              "P",
+              "Q",
+              "R"
+            ],
+            "side": "3"
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "I",
+              "P"
+            ],
+            "value": "5"
+          }
+        },
+        {
+          "kind": "perpendicular_line_plane",
+          "args": {
+            "line": [
+              "I",
+              "P"
+            ],
+            "plane": [
+              "P",
+              "Q",
+              "R"
+            ]
+          }
+        }
+      ],
+      "derived_premises": [],
+      "quantities": [
+        {
+          "role": "regular_polygon.side",
+          "value": "3"
+        },
+        {
+          "role": "IP",
+          "value": "5"
+        }
+      ],
+      "goals": [
+        {
+          "goal_type": "volume",
+          "solid": "I.PQR"
+        }
+      ],
+      "simulation_goals_expected": 0
+    },
+    {
+      "case_id": "IP3S18",
+      "stratum": "student_natural",
+      "phrase_family": "measure_after_or_goal_first",
+      "previously_unknown_in_arm_b": false,
+      "previously_lossy_shorthand": true,
+      "original_input": "Tính thể tích khối chóp E.UVW biết đáy là tam giác đều cạnh 4a, EU = 7a và EU vuông góc với đáy.",
+      "solid_type": "pyramid",
+      "notation": "E.UVW",
+      "entities": [
+        "E",
+        "U",
+        "V",
+        "W"
+      ],
+      "length_unit": "a",
+      "explicit_premises": [
+        {
+          "kind": "regular_polygon",
+          "args": {
+            "vertices": [
+              "U",
+              "V",
+              "W"
+            ],
+            "side": "4a"
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "E",
+              "U"
+            ],
+            "value": "7a"
+          }
+        },
+        {
+          "kind": "perpendicular_line_plane",
+          "args": {
+            "line": [
+              "E",
+              "U"
+            ],
+            "plane": [
+              "U",
+              "V",
+              "W"
+            ]
+          }
+        }
+      ],
+      "derived_premises": [],
+      "quantities": [
+        {
+          "role": "regular_polygon.side",
+          "value": "4a"
+        },
+        {
+          "role": "EU",
+          "value": "7a"
+        }
+      ],
+      "goals": [
+        {
+          "goal_type": "volume",
+          "solid": "E.UVW"
+        }
+      ],
+      "simulation_goals_expected": 0
+    },
+    {
+      "case_id": "IP3S19",
+      "stratum": "student_natural",
+      "phrase_family": "measure_after_or_goal_first",
+      "previously_unknown_in_arm_b": false,
+      "previously_lossy_shorthand": true,
+      "original_input": "Tính thể tích khối chóp F.LMN biết đáy là tam giác đều cạnh 5, FL = 4 và FL vuông góc với đáy.",
+      "solid_type": "pyramid",
+      "notation": "F.LMN",
+      "entities": [
+        "F",
+        "L",
+        "M",
+        "N"
+      ],
+      "length_unit": "1",
+      "explicit_premises": [
+        {
+          "kind": "regular_polygon",
+          "args": {
+            "vertices": [
+              "L",
+              "M",
+              "N"
+            ],
+            "side": "5"
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "F",
+              "L"
+            ],
+            "value": "4"
+          }
+        },
+        {
+          "kind": "perpendicular_line_plane",
+          "args": {
+            "line": [
+              "F",
+              "L"
+            ],
+            "plane": [
+              "L",
+              "M",
+              "N"
+            ]
+          }
+        }
+      ],
+      "derived_premises": [],
+      "quantities": [
+        {
+          "role": "regular_polygon.side",
+          "value": "5"
+        },
+        {
+          "role": "FL",
+          "value": "4"
+        }
+      ],
+      "goals": [
+        {
+          "goal_type": "volume",
+          "solid": "F.LMN"
+        }
+      ],
+      "simulation_goals_expected": 0
+    },
+    {
+      "case_id": "IP3S20",
+      "stratum": "student_natural",
+      "phrase_family": "measure_after_or_goal_first",
+      "previously_unknown_in_arm_b": false,
+      "previously_lossy_shorthand": true,
+      "original_input": "Tính thể tích khối chóp G.QRS biết đáy là tam giác đều cạnh 6a, GQ = 6a và GQ vuông góc với đáy.",
+      "solid_type": "pyramid",
+      "notation": "G.QRS",
+      "entities": [
+        "G",
+        "Q",
+        "R",
+        "S"
+      ],
+      "length_unit": "a",
+      "explicit_premises": [
+        {
+          "kind": "regular_polygon",
+          "args": {
+            "vertices": [
+              "Q",
+              "R",
+              "S"
+            ],
+            "side": "6a"
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "G",
+              "Q"
+            ],
+            "value": "6a"
+          }
+        },
+        {
+          "kind": "perpendicular_line_plane",
+          "args": {
+            "line": [
+              "G",
+              "Q"
+            ],
+            "plane": [
+              "Q",
+              "R",
+              "S"
+            ]
+          }
+        }
+      ],
+      "derived_premises": [],
+      "quantities": [
+        {
+          "role": "regular_polygon.side",
+          "value": "6a"
+        },
+        {
+          "role": "GQ",
+          "value": "6a"
+        }
+      ],
+      "goals": [
+        {
+          "goal_type": "volume",
+          "solid": "G.QRS"
+        }
+      ],
+      "simulation_goals_expected": 0
+    },
+    {
+      "case_id": "IP3S26",
+      "stratum": "student_natural",
+      "phrase_family": "compact_box_dll",
+      "previously_unknown_in_arm_b": false,
+      "previously_lossy_shorthand": false,
+      "original_input": "Cho hộp chữ nhật KLMN.K'L'M'N', KL=2a, KN=4a, KK'=3a. Tính d(KL;MM')?",
+      "solid_type": "prism",
+      "notation": "KLMN.K'L'M'N'",
+      "entities": [
+        "K",
+        "L",
+        "M",
+        "N",
+        "K'",
+        "L'",
+        "M'",
+        "N'"
+      ],
+      "length_unit": "a",
+      "explicit_premises": [
+        {
+          "kind": "right_prism",
+          "args": {
+            "base": [
+              "K",
+              "L",
+              "M",
+              "N"
+            ],
+            "top": [
+              "K'",
+              "L'",
+              "M'",
+              "N'"
+            ]
+          }
+        },
+        {
+          "kind": "rectangle",
+          "args": {
+            "vertices": [
+              "K",
+              "L",
+              "M",
+              "N"
+            ]
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "K",
+              "L"
+            ],
+            "value": "2a"
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "K",
+              "N"
+            ],
+            "value": "4a"
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "K",
+              "K'"
+            ],
+            "value": "3a"
+          }
+        }
+      ],
+      "derived_premises": [],
+      "quantities": [
+        {
+          "role": "KL",
+          "value": "2a"
+        },
+        {
+          "role": "KN",
+          "value": "4a"
+        },
+        {
+          "role": "KK'",
+          "value": "3a"
+        }
+      ],
+      "goals": [
+        {
+          "goal_type": "distance",
+          "line1": [
+            "K",
+            "L"
+          ],
+          "line2": [
+            "M",
+            "M'"
+          ]
+        }
+      ],
+      "simulation_goals_expected": 0
+    },
+    {
+      "case_id": "IP3S27",
+      "stratum": "student_natural",
+      "phrase_family": "compact_box_dll",
+      "previously_unknown_in_arm_b": false,
+      "previously_lossy_shorthand": false,
+      "original_input": "Cho hộp chữ nhật PQRS.P'Q'R'S', PQ=3, PS=5, PP'=5. Tính d(PQ;RR')?",
+      "solid_type": "prism",
+      "notation": "PQRS.P'Q'R'S'",
+      "entities": [
+        "P",
+        "Q",
+        "R",
+        "S",
+        "P'",
+        "Q'",
+        "R'",
+        "S'"
+      ],
+      "length_unit": "1",
+      "explicit_premises": [
+        {
+          "kind": "right_prism",
+          "args": {
+            "base": [
+              "P",
+              "Q",
+              "R",
+              "S"
+            ],
+            "top": [
+              "P'",
+              "Q'",
+              "R'",
+              "S'"
+            ]
+          }
+        },
+        {
+          "kind": "rectangle",
+          "args": {
+            "vertices": [
+              "P",
+              "Q",
+              "R",
+              "S"
+            ]
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "P",
+              "Q"
+            ],
+            "value": "3"
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "P",
+              "S"
+            ],
+            "value": "5"
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "P",
+              "P'"
+            ],
+            "value": "5"
+          }
+        }
+      ],
+      "derived_premises": [],
+      "quantities": [
+        {
+          "role": "PQ",
+          "value": "3"
+        },
+        {
+          "role": "PS",
+          "value": "5"
+        },
+        {
+          "role": "PP'",
+          "value": "5"
+        }
+      ],
+      "goals": [
+        {
+          "goal_type": "distance",
+          "line1": [
+            "P",
+            "Q"
+          ],
+          "line2": [
+            "R",
+            "R'"
+          ]
+        }
+      ],
+      "simulation_goals_expected": 0
+    },
+    {
+      "case_id": "IP3S28",
+      "stratum": "student_natural",
+      "phrase_family": "compact_box_dll",
+      "previously_unknown_in_arm_b": false,
+      "previously_lossy_shorthand": false,
+      "original_input": "Cho hộp chữ nhật UVWX.U'V'W'X', UV=4a, UX=6a, UU'=7a. Tính d(UV;WW')?",
+      "solid_type": "prism",
+      "notation": "UVWX.U'V'W'X'",
+      "entities": [
+        "U",
+        "V",
+        "W",
+        "X",
+        "U'",
+        "V'",
+        "W'",
+        "X'"
+      ],
+      "length_unit": "a",
+      "explicit_premises": [
+        {
+          "kind": "right_prism",
+          "args": {
+            "base": [
+              "U",
+              "V",
+              "W",
+              "X"
+            ],
+            "top": [
+              "U'",
+              "V'",
+              "W'",
+              "X'"
+            ]
+          }
+        },
+        {
+          "kind": "rectangle",
+          "args": {
+            "vertices": [
+              "U",
+              "V",
+              "W",
+              "X"
+            ]
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "U",
+              "V"
+            ],
+            "value": "4a"
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "U",
+              "X"
+            ],
+            "value": "6a"
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "U",
+              "U'"
+            ],
+            "value": "7a"
+          }
+        }
+      ],
+      "derived_premises": [],
+      "quantities": [
+        {
+          "role": "UV",
+          "value": "4a"
+        },
+        {
+          "role": "UX",
+          "value": "6a"
+        },
+        {
+          "role": "UU'",
+          "value": "7a"
+        }
+      ],
+      "goals": [
+        {
+          "goal_type": "distance",
+          "line1": [
+            "U",
+            "V"
+          ],
+          "line2": [
+            "W",
+            "W'"
+          ]
+        }
+      ],
+      "simulation_goals_expected": 0
+    },
+    {
+      "case_id": "IP3S29",
+      "stratum": "student_natural",
+      "phrase_family": "compact_box_dll",
+      "previously_unknown_in_arm_b": false,
+      "previously_lossy_shorthand": false,
+      "original_input": "Cho hộp chữ nhật LMNO.L'M'N'O', LM=5, LO=7, LL'=4. Tính d(LM;NN')?",
+      "solid_type": "prism",
+      "notation": "LMNO.L'M'N'O'",
+      "entities": [
+        "L",
+        "M",
+        "N",
+        "O",
+        "L'",
+        "M'",
+        "N'",
+        "O'"
+      ],
+      "length_unit": "1",
+      "explicit_premises": [
+        {
+          "kind": "right_prism",
+          "args": {
+            "base": [
+              "L",
+              "M",
+              "N",
+              "O"
+            ],
+            "top": [
+              "L'",
+              "M'",
+              "N'",
+              "O'"
+            ]
+          }
+        },
+        {
+          "kind": "rectangle",
+          "args": {
+            "vertices": [
+              "L",
+              "M",
+              "N",
+              "O"
+            ]
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "L",
+              "M"
+            ],
+            "value": "5"
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "L",
+              "O"
+            ],
+            "value": "7"
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "L",
+              "L'"
+            ],
+            "value": "4"
+          }
+        }
+      ],
+      "derived_premises": [],
+      "quantities": [
+        {
+          "role": "LM",
+          "value": "5"
+        },
+        {
+          "role": "LO",
+          "value": "7"
+        },
+        {
+          "role": "LL'",
+          "value": "4"
+        }
+      ],
+      "goals": [
+        {
+          "goal_type": "distance",
+          "line1": [
+            "L",
+            "M"
+          ],
+          "line2": [
+            "N",
+            "N'"
+          ]
+        }
+      ],
+      "simulation_goals_expected": 0
+    },
+    {
+      "case_id": "IP3S30",
+      "stratum": "student_natural",
+      "phrase_family": "compact_box_dll",
+      "previously_unknown_in_arm_b": false,
+      "previously_lossy_shorthand": false,
+      "original_input": "Cho hộp chữ nhật QRST.Q'R'S'T', QR=6a, QT=8a, QQ'=6a. Tính d(QR;SS')?",
+      "solid_type": "prism",
+      "notation": "QRST.Q'R'S'T'",
+      "entities": [
+        "Q",
+        "R",
+        "S",
+        "T",
+        "Q'",
+        "R'",
+        "S'",
+        "T'"
+      ],
+      "length_unit": "a",
+      "explicit_premises": [
+        {
+          "kind": "right_prism",
+          "args": {
+            "base": [
+              "Q",
+              "R",
+              "S",
+              "T"
+            ],
+            "top": [
+              "Q'",
+              "R'",
+              "S'",
+              "T'"
+            ]
+          }
+        },
+        {
+          "kind": "rectangle",
+          "args": {
+            "vertices": [
+              "Q",
+              "R",
+              "S",
+              "T"
+            ]
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "Q",
+              "R"
+            ],
+            "value": "6a"
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "Q",
+              "T"
+            ],
+            "value": "8a"
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "Q",
+              "Q'"
+            ],
+            "value": "6a"
+          }
+        }
+      ],
+      "derived_premises": [],
+      "quantities": [
+        {
+          "role": "QR",
+          "value": "6a"
+        },
+        {
+          "role": "QT",
+          "value": "8a"
+        },
+        {
+          "role": "QQ'",
+          "value": "6a"
+        }
+      ],
+      "goals": [
+        {
+          "goal_type": "distance",
+          "line1": [
+            "Q",
+            "R"
+          ],
+          "line2": [
+            "S",
+            "S'"
+          ]
+        }
+      ],
+      "simulation_goals_expected": 0
+    },
+    {
+      "case_id": "IP3L03",
+      "stratum": "model1_slm_required",
+      "phrase_family": "subordinate_box_dims",
+      "previously_unknown_in_arm_b": true,
+      "previously_lossy_shorthand": false,
+      "original_input": "Cho khối hộp chữ nhật UVWX.U'V'W'X' với các kích thước của hai cạnh đáy lần lượt là UV = 4a, UX = 5a còn đường cao UU' có độ dài 5a. Tính thể tích khối hộp chữ nhật UVWX.U'V'W'X'.",
+      "solid_type": "prism",
+      "notation": "UVWX.U'V'W'X'",
+      "entities": [
+        "U",
+        "V",
+        "W",
+        "X",
+        "U'",
+        "V'",
+        "W'",
+        "X'"
+      ],
+      "length_unit": "a",
+      "explicit_premises": [
+        {
+          "kind": "right_prism",
+          "args": {
+            "base": [
+              "U",
+              "V",
+              "W",
+              "X"
+            ],
+            "top": [
+              "U'",
+              "V'",
+              "W'",
+              "X'"
+            ]
+          }
+        },
+        {
+          "kind": "rectangle",
+          "args": {
+            "vertices": [
+              "U",
+              "V",
+              "W",
+              "X"
+            ]
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "U",
+              "V"
+            ],
+            "value": "4a"
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "U",
+              "X"
+            ],
+            "value": "5a"
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "U",
+              "U'"
+            ],
+            "value": "5a"
+          }
+        }
+      ],
+      "derived_premises": [],
+      "quantities": [
+        {
+          "role": "UV",
+          "value": "4a"
+        },
+        {
+          "role": "UX",
+          "value": "5a"
+        },
+        {
+          "role": "UU'",
+          "value": "5a"
+        }
+      ],
+      "goals": [
+        {
+          "goal_type": "volume",
+          "solid": "UVWX.U'V'W'X'"
+        }
+      ],
+      "simulation_goals_expected": 0
+    },
+    {
+      "case_id": "IP3L04",
+      "stratum": "model1_slm_required",
+      "phrase_family": "eq_face_perp_base",
+      "previously_unknown_in_arm_b": true,
+      "previously_lossy_shorthand": false,
+      "original_input": "Cho hình chóp K.UVWX có đáy UVWX là hình vuông cạnh 5, mặt bên KUV là tam giác đều và nằm trong mặt phẳng vuông góc với đáy (UVWX). Tính thể tích khối chóp K.UVWX.",
+      "solid_type": "pyramid",
+      "notation": "K.UVWX",
+      "entities": [
+        "K",
+        "U",
+        "V",
+        "W",
+        "X"
+      ],
+      "length_unit": "1",
+      "explicit_premises": [
+        {
+          "kind": "regular_polygon",
+          "args": {
+            "vertices": [
+              "U",
+              "V",
+              "W",
+              "X"
+            ],
+            "side": "5"
+          }
+        },
+        {
+          "kind": "regular_polygon",
+          "args": {
+            "vertices": [
+              "K",
+              "U",
+              "V"
+            ]
+          }
+        },
+        {
+          "kind": "face_perpendicular_base",
+          "args": {
+            "face": [
+              "K",
+              "U",
+              "V"
+            ],
+            "base": [
+              "U",
+              "V",
+              "W",
+              "X"
+            ]
+          }
+        }
+      ],
+      "derived_premises": [
+        {
+          "kind": "segment_length_optional_derived",
+          "args": {
+            "segment": [
+              "K",
+              "U"
+            ],
+            "value": "5"
+          }
+        }
+      ],
+      "quantities": [
+        {
+          "role": "regular_polygon.side",
+          "value": "5"
+        }
+      ],
+      "goals": [
+        {
+          "goal_type": "volume",
+          "solid": "K.UVWX"
+        }
+      ],
+      "simulation_goals_expected": 0
+    },
+    {
+      "case_id": "IP3L08",
+      "stratum": "model1_slm_required",
+      "phrase_family": "subordinate_box_dims",
+      "previously_unknown_in_arm_b": true,
+      "previously_lossy_shorthand": false,
+      "original_input": "Cho khối hộp chữ nhật EFGH.E'F'G'H' với các kích thước của hai cạnh đáy lần lượt là EF = 5, EH = 6 còn đường cao EE' có độ dài 4. Tính thể tích khối hộp chữ nhật EFGH.E'F'G'H'.",
+      "solid_type": "prism",
+      "notation": "EFGH.E'F'G'H'",
+      "entities": [
+        "E",
+        "F",
+        "G",
+        "H",
+        "E'",
+        "F'",
+        "G'",
+        "H'"
+      ],
+      "length_unit": "1",
+      "explicit_premises": [
+        {
+          "kind": "right_prism",
+          "args": {
+            "base": [
+              "E",
+              "F",
+              "G",
+              "H"
+            ],
+            "top": [
+              "E'",
+              "F'",
+              "G'",
+              "H'"
+            ]
+          }
+        },
+        {
+          "kind": "rectangle",
+          "args": {
+            "vertices": [
+              "E",
+              "F",
+              "G",
+              "H"
+            ]
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "E",
+              "F"
+            ],
+            "value": "5"
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "E",
+              "H"
+            ],
+            "value": "6"
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "E",
+              "E'"
+            ],
+            "value": "4"
+          }
+        }
+      ],
+      "derived_premises": [],
+      "quantities": [
+        {
+          "role": "EF",
+          "value": "5"
+        },
+        {
+          "role": "EH",
+          "value": "6"
+        },
+        {
+          "role": "EE'",
+          "value": "4"
+        }
+      ],
+      "goals": [
+        {
+          "goal_type": "volume",
+          "solid": "EFGH.E'F'G'H'"
+        }
+      ],
+      "simulation_goals_expected": 0
+    },
+    {
+      "case_id": "IP3L09",
+      "stratum": "model1_slm_required",
+      "phrase_family": "eq_face_perp_base",
+      "previously_unknown_in_arm_b": true,
+      "previously_lossy_shorthand": false,
+      "original_input": "Cho hình chóp P.EFGH có đáy EFGH là hình vuông cạnh 2a, mặt bên PEF là tam giác đều và nằm trong mặt phẳng vuông góc với đáy (EFGH). Tính thể tích khối chóp P.EFGH.",
+      "solid_type": "pyramid",
+      "notation": "P.EFGH",
+      "entities": [
+        "P",
+        "E",
+        "F",
+        "G",
+        "H"
+      ],
+      "length_unit": "a",
+      "explicit_premises": [
+        {
+          "kind": "regular_polygon",
+          "args": {
+            "vertices": [
+              "E",
+              "F",
+              "G",
+              "H"
+            ],
+            "side": "2a"
+          }
+        },
+        {
+          "kind": "regular_polygon",
+          "args": {
+            "vertices": [
+              "P",
+              "E",
+              "F"
+            ]
+          }
+        },
+        {
+          "kind": "face_perpendicular_base",
+          "args": {
+            "face": [
+              "P",
+              "E",
+              "F"
+            ],
+            "base": [
+              "E",
+              "F",
+              "G",
+              "H"
+            ]
+          }
+        }
+      ],
+      "derived_premises": [
+        {
+          "kind": "segment_length_optional_derived",
+          "args": {
+            "segment": [
+              "P",
+              "E"
+            ],
+            "value": "2a"
+          }
+        }
+      ],
+      "quantities": [
+        {
+          "role": "regular_polygon.side",
+          "value": "2a"
+        }
+      ],
+      "goals": [
+        {
+          "goal_type": "volume",
+          "solid": "P.EFGH"
+        }
+      ],
+      "simulation_goals_expected": 0
+    },
+    {
+      "case_id": "IP3L13",
+      "stratum": "model1_slm_required",
+      "phrase_family": "subordinate_box_dims",
+      "previously_unknown_in_arm_b": true,
+      "previously_lossy_shorthand": false,
+      "original_input": "Cho khối hộp chữ nhật NPQR.N'P'Q'R' với các kích thước của hai cạnh đáy lần lượt là NP = 2a, NR = 3a còn đường cao NN' có độ dài 3a. Tính thể tích khối hộp chữ nhật NPQR.N'P'Q'R'.",
+      "solid_type": "prism",
+      "notation": "NPQR.N'P'Q'R'",
+      "entities": [
+        "N",
+        "P",
+        "Q",
+        "R",
+        "N'",
+        "P'",
+        "Q'",
+        "R'"
+      ],
+      "length_unit": "a",
+      "explicit_premises": [
+        {
+          "kind": "right_prism",
+          "args": {
+            "base": [
+              "N",
+              "P",
+              "Q",
+              "R"
+            ],
+            "top": [
+              "N'",
+              "P'",
+              "Q'",
+              "R'"
+            ]
+          }
+        },
+        {
+          "kind": "rectangle",
+          "args": {
+            "vertices": [
+              "N",
+              "P",
+              "Q",
+              "R"
+            ]
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "N",
+              "P"
+            ],
+            "value": "2a"
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "N",
+              "R"
+            ],
+            "value": "3a"
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "N",
+              "N'"
+            ],
+            "value": "3a"
+          }
+        }
+      ],
+      "derived_premises": [],
+      "quantities": [
+        {
+          "role": "NP",
+          "value": "2a"
+        },
+        {
+          "role": "NR",
+          "value": "3a"
+        },
+        {
+          "role": "NN'",
+          "value": "3a"
+        }
+      ],
+      "goals": [
+        {
+          "goal_type": "volume",
+          "solid": "NPQR.N'P'Q'R'"
+        }
+      ],
+      "simulation_goals_expected": 0
+    },
+    {
+      "case_id": "IP3L14",
+      "stratum": "model1_slm_required",
+      "phrase_family": "eq_face_perp_base",
+      "previously_unknown_in_arm_b": true,
+      "previously_lossy_shorthand": false,
+      "original_input": "Cho hình chóp M.NPQR có đáy NPQR là hình vuông cạnh 3, mặt bên MNP là tam giác đều và nằm trong mặt phẳng vuông góc với đáy (NPQR). Tính thể tích khối chóp M.NPQR.",
+      "solid_type": "pyramid",
+      "notation": "M.NPQR",
+      "entities": [
+        "M",
+        "N",
+        "P",
+        "Q",
+        "R"
+      ],
+      "length_unit": "1",
+      "explicit_premises": [
+        {
+          "kind": "regular_polygon",
+          "args": {
+            "vertices": [
+              "N",
+              "P",
+              "Q",
+              "R"
+            ],
+            "side": "3"
+          }
+        },
+        {
+          "kind": "regular_polygon",
+          "args": {
+            "vertices": [
+              "M",
+              "N",
+              "P"
+            ]
+          }
+        },
+        {
+          "kind": "face_perpendicular_base",
+          "args": {
+            "face": [
+              "M",
+              "N",
+              "P"
+            ],
+            "base": [
+              "N",
+              "P",
+              "Q",
+              "R"
+            ]
+          }
+        }
+      ],
+      "derived_premises": [
+        {
+          "kind": "segment_length_optional_derived",
+          "args": {
+            "segment": [
+              "M",
+              "N"
+            ],
+            "value": "3"
+          }
+        }
+      ],
+      "quantities": [
+        {
+          "role": "regular_polygon.side",
+          "value": "3"
+        }
+      ],
+      "goals": [
+        {
+          "goal_type": "volume",
+          "solid": "M.NPQR"
+        }
+      ],
+      "simulation_goals_expected": 0
+    },
+    {
+      "case_id": "IP3L18",
+      "stratum": "model1_slm_required",
+      "phrase_family": "subordinate_box_dims",
+      "previously_unknown_in_arm_b": true,
+      "previously_lossy_shorthand": false,
+      "original_input": "Cho khối hộp chữ nhật KLMN.K'L'M'N' với các kích thước của hai cạnh đáy lần lượt là KL = 3, KN = 4 còn đường cao KK' có độ dài 6. Tính thể tích khối hộp chữ nhật KLMN.K'L'M'N'.",
+      "solid_type": "prism",
+      "notation": "KLMN.K'L'M'N'",
+      "entities": [
+        "K",
+        "L",
+        "M",
+        "N",
+        "K'",
+        "L'",
+        "M'",
+        "N'"
+      ],
+      "length_unit": "1",
+      "explicit_premises": [
+        {
+          "kind": "right_prism",
+          "args": {
+            "base": [
+              "K",
+              "L",
+              "M",
+              "N"
+            ],
+            "top": [
+              "K'",
+              "L'",
+              "M'",
+              "N'"
+            ]
+          }
+        },
+        {
+          "kind": "rectangle",
+          "args": {
+            "vertices": [
+              "K",
+              "L",
+              "M",
+              "N"
+            ]
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "K",
+              "L"
+            ],
+            "value": "3"
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "K",
+              "N"
+            ],
+            "value": "4"
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "K",
+              "K'"
+            ],
+            "value": "6"
+          }
+        }
+      ],
+      "derived_premises": [],
+      "quantities": [
+        {
+          "role": "KL",
+          "value": "3"
+        },
+        {
+          "role": "KN",
+          "value": "4"
+        },
+        {
+          "role": "KK'",
+          "value": "6"
+        }
+      ],
+      "goals": [
+        {
+          "goal_type": "volume",
+          "solid": "KLMN.K'L'M'N'"
+        }
+      ],
+      "simulation_goals_expected": 0
+    },
+    {
+      "case_id": "IP3L19",
+      "stratum": "model1_slm_required",
+      "phrase_family": "eq_face_perp_base",
+      "previously_unknown_in_arm_b": true,
+      "previously_lossy_shorthand": false,
+      "original_input": "Cho hình chóp H.KLMN có đáy KLMN là hình vuông cạnh 4a, mặt bên HKL là tam giác đều và nằm trong mặt phẳng vuông góc với đáy (KLMN). Tính thể tích khối chóp H.KLMN.",
+      "solid_type": "pyramid",
+      "notation": "H.KLMN",
+      "entities": [
+        "H",
+        "K",
+        "L",
+        "M",
+        "N"
+      ],
+      "length_unit": "a",
+      "explicit_premises": [
+        {
+          "kind": "regular_polygon",
+          "args": {
+            "vertices": [
+              "K",
+              "L",
+              "M",
+              "N"
+            ],
+            "side": "4a"
+          }
+        },
+        {
+          "kind": "regular_polygon",
+          "args": {
+            "vertices": [
+              "H",
+              "K",
+              "L"
+            ]
+          }
+        },
+        {
+          "kind": "face_perpendicular_base",
+          "args": {
+            "face": [
+              "H",
+              "K",
+              "L"
+            ],
+            "base": [
+              "K",
+              "L",
+              "M",
+              "N"
+            ]
+          }
+        }
+      ],
+      "derived_premises": [
+        {
+          "kind": "segment_length_optional_derived",
+          "args": {
+            "segment": [
+              "H",
+              "K"
+            ],
+            "value": "4a"
+          }
+        }
+      ],
+      "quantities": [
+        {
+          "role": "regular_polygon.side",
+          "value": "4a"
+        }
+      ],
+      "goals": [
+        {
+          "goal_type": "volume",
+          "solid": "H.KLMN"
+        }
+      ],
+      "simulation_goals_expected": 0
+    },
+    {
+      "case_id": "IP3L23",
+      "stratum": "model1_slm_required",
+      "phrase_family": "subordinate_box_dims",
+      "previously_unknown_in_arm_b": true,
+      "previously_lossy_shorthand": false,
+      "original_input": "Cho khối hộp chữ nhật DEFG.D'E'F'G' với các kích thước của hai cạnh đáy lần lượt là DE = 4a, DG = 5a còn đường cao DD' có độ dài 5a. Tính thể tích khối hộp chữ nhật DEFG.D'E'F'G'.",
+      "solid_type": "prism",
+      "notation": "DEFG.D'E'F'G'",
+      "entities": [
+        "D",
+        "E",
+        "F",
+        "G",
+        "D'",
+        "E'",
+        "F'",
+        "G'"
+      ],
+      "length_unit": "a",
+      "explicit_premises": [
+        {
+          "kind": "right_prism",
+          "args": {
+            "base": [
+              "D",
+              "E",
+              "F",
+              "G"
+            ],
+            "top": [
+              "D'",
+              "E'",
+              "F'",
+              "G'"
+            ]
+          }
+        },
+        {
+          "kind": "rectangle",
+          "args": {
+            "vertices": [
+              "D",
+              "E",
+              "F",
+              "G"
+            ]
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "D",
+              "E"
+            ],
+            "value": "4a"
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "D",
+              "G"
+            ],
+            "value": "5a"
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "D",
+              "D'"
+            ],
+            "value": "5a"
+          }
+        }
+      ],
+      "derived_premises": [],
+      "quantities": [
+        {
+          "role": "DE",
+          "value": "4a"
+        },
+        {
+          "role": "DG",
+          "value": "5a"
+        },
+        {
+          "role": "DD'",
+          "value": "5a"
+        }
+      ],
+      "goals": [
+        {
+          "goal_type": "volume",
+          "solid": "DEFG.D'E'F'G'"
+        }
+      ],
+      "simulation_goals_expected": 0
+    },
+    {
+      "case_id": "IP3L24",
+      "stratum": "model1_slm_required",
+      "phrase_family": "eq_face_perp_base",
+      "previously_unknown_in_arm_b": true,
+      "previously_lossy_shorthand": false,
+      "original_input": "Cho hình chóp Q.DEFG có đáy DEFG là hình vuông cạnh 5, mặt bên QDE là tam giác đều và nằm trong mặt phẳng vuông góc với đáy (DEFG). Tính thể tích khối chóp Q.DEFG.",
+      "solid_type": "pyramid",
+      "notation": "Q.DEFG",
+      "entities": [
+        "Q",
+        "D",
+        "E",
+        "F",
+        "G"
+      ],
+      "length_unit": "1",
+      "explicit_premises": [
+        {
+          "kind": "regular_polygon",
+          "args": {
+            "vertices": [
+              "D",
+              "E",
+              "F",
+              "G"
+            ],
+            "side": "5"
+          }
+        },
+        {
+          "kind": "regular_polygon",
+          "args": {
+            "vertices": [
+              "Q",
+              "D",
+              "E"
+            ]
+          }
+        },
+        {
+          "kind": "face_perpendicular_base",
+          "args": {
+            "face": [
+              "Q",
+              "D",
+              "E"
+            ],
+            "base": [
+              "D",
+              "E",
+              "F",
+              "G"
+            ]
+          }
+        }
+      ],
+      "derived_premises": [
+        {
+          "kind": "segment_length_optional_derived",
+          "args": {
+            "segment": [
+              "Q",
+              "D"
+            ],
+            "value": "5"
+          }
+        }
+      ],
+      "quantities": [
+        {
+          "role": "regular_polygon.side",
+          "value": "5"
+        }
+      ],
+      "goals": [
+        {
+          "goal_type": "volume",
+          "solid": "Q.DEFG"
+        }
+      ],
+      "simulation_goals_expected": 0
+    },
+    {
+      "case_id": "IP3L28",
+      "stratum": "model1_slm_required",
+      "phrase_family": "subordinate_box_dims",
+      "previously_unknown_in_arm_b": true,
+      "previously_lossy_shorthand": false,
+      "original_input": "Cho khối hộp chữ nhật UVWX.U'V'W'X' với các kích thước của hai cạnh đáy lần lượt là UV = 5, UX = 6 còn đường cao UU' có độ dài 4. Tính thể tích khối hộp chữ nhật UVWX.U'V'W'X'.",
+      "solid_type": "prism",
+      "notation": "UVWX.U'V'W'X'",
+      "entities": [
+        "U",
+        "V",
+        "W",
+        "X",
+        "U'",
+        "V'",
+        "W'",
+        "X'"
+      ],
+      "length_unit": "1",
+      "explicit_premises": [
+        {
+          "kind": "right_prism",
+          "args": {
+            "base": [
+              "U",
+              "V",
+              "W",
+              "X"
+            ],
+            "top": [
+              "U'",
+              "V'",
+              "W'",
+              "X'"
+            ]
+          }
+        },
+        {
+          "kind": "rectangle",
+          "args": {
+            "vertices": [
+              "U",
+              "V",
+              "W",
+              "X"
+            ]
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "U",
+              "V"
+            ],
+            "value": "5"
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "U",
+              "X"
+            ],
+            "value": "6"
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "U",
+              "U'"
+            ],
+            "value": "4"
+          }
+        }
+      ],
+      "derived_premises": [],
+      "quantities": [
+        {
+          "role": "UV",
+          "value": "5"
+        },
+        {
+          "role": "UX",
+          "value": "6"
+        },
+        {
+          "role": "UU'",
+          "value": "4"
+        }
+      ],
+      "goals": [
+        {
+          "goal_type": "volume",
+          "solid": "UVWX.U'V'W'X'"
+        }
+      ],
+      "simulation_goals_expected": 0
+    },
+    {
+      "case_id": "IP3L29",
+      "stratum": "model1_slm_required",
+      "phrase_family": "eq_face_perp_base",
+      "previously_unknown_in_arm_b": true,
+      "previously_lossy_shorthand": false,
+      "original_input": "Cho hình chóp I.UVWX có đáy UVWX là hình vuông cạnh 2a, mặt bên IUV là tam giác đều và nằm trong mặt phẳng vuông góc với đáy (UVWX). Tính thể tích khối chóp I.UVWX.",
+      "solid_type": "pyramid",
+      "notation": "I.UVWX",
+      "entities": [
+        "I",
+        "U",
+        "V",
+        "W",
+        "X"
+      ],
+      "length_unit": "a",
+      "explicit_premises": [
+        {
+          "kind": "regular_polygon",
+          "args": {
+            "vertices": [
+              "U",
+              "V",
+              "W",
+              "X"
+            ],
+            "side": "2a"
+          }
+        },
+        {
+          "kind": "regular_polygon",
+          "args": {
+            "vertices": [
+              "I",
+              "U",
+              "V"
+            ]
+          }
+        },
+        {
+          "kind": "face_perpendicular_base",
+          "args": {
+            "face": [
+              "I",
+              "U",
+              "V"
+            ],
+            "base": [
+              "U",
+              "V",
+              "W",
+              "X"
+            ]
+          }
+        }
+      ],
+      "derived_premises": [
+        {
+          "kind": "segment_length_optional_derived",
+          "args": {
+            "segment": [
+              "I",
+              "U"
+            ],
+            "value": "2a"
+          }
+        }
+      ],
+      "quantities": [
+        {
+          "role": "regular_polygon.side",
+          "value": "2a"
+        }
+      ],
+      "goals": [
+        {
+          "goal_type": "volume",
+          "solid": "I.UVWX"
+        }
+      ],
+      "simulation_goals_expected": 0
+    },
+    {
+      "case_id": "IP3L33",
+      "stratum": "model1_slm_required",
+      "phrase_family": "subordinate_box_dims",
+      "previously_unknown_in_arm_b": true,
+      "previously_lossy_shorthand": false,
+      "original_input": "Cho khối hộp chữ nhật PQRS.P'Q'R'S' với các kích thước của hai cạnh đáy lần lượt là PQ = 2a, PS = 3a còn đường cao PP' có độ dài 3a. Tính thể tích khối hộp chữ nhật PQRS.P'Q'R'S'.",
+      "solid_type": "prism",
+      "notation": "PQRS.P'Q'R'S'",
+      "entities": [
+        "P",
+        "Q",
+        "R",
+        "S",
+        "P'",
+        "Q'",
+        "R'",
+        "S'"
+      ],
+      "length_unit": "a",
+      "explicit_premises": [
+        {
+          "kind": "right_prism",
+          "args": {
+            "base": [
+              "P",
+              "Q",
+              "R",
+              "S"
+            ],
+            "top": [
+              "P'",
+              "Q'",
+              "R'",
+              "S'"
+            ]
+          }
+        },
+        {
+          "kind": "rectangle",
+          "args": {
+            "vertices": [
+              "P",
+              "Q",
+              "R",
+              "S"
+            ]
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "P",
+              "Q"
+            ],
+            "value": "2a"
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "P",
+              "S"
+            ],
+            "value": "3a"
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "P",
+              "P'"
+            ],
+            "value": "3a"
+          }
+        }
+      ],
+      "derived_premises": [],
+      "quantities": [
+        {
+          "role": "PQ",
+          "value": "2a"
+        },
+        {
+          "role": "PS",
+          "value": "3a"
+        },
+        {
+          "role": "PP'",
+          "value": "3a"
+        }
+      ],
+      "goals": [
+        {
+          "goal_type": "volume",
+          "solid": "PQRS.P'Q'R'S'"
+        }
+      ],
+      "simulation_goals_expected": 0
+    },
+    {
+      "case_id": "IP3L34",
+      "stratum": "model1_slm_required",
+      "phrase_family": "eq_face_perp_base",
+      "previously_unknown_in_arm_b": true,
+      "previously_lossy_shorthand": false,
+      "original_input": "Cho hình chóp E.PQRS có đáy PQRS là hình vuông cạnh 3, mặt bên EPQ là tam giác đều và nằm trong mặt phẳng vuông góc với đáy (PQRS). Tính thể tích khối chóp E.PQRS.",
+      "solid_type": "pyramid",
+      "notation": "E.PQRS",
+      "entities": [
+        "E",
+        "P",
+        "Q",
+        "R",
+        "S"
+      ],
+      "length_unit": "1",
+      "explicit_premises": [
+        {
+          "kind": "regular_polygon",
+          "args": {
+            "vertices": [
+              "P",
+              "Q",
+              "R",
+              "S"
+            ],
+            "side": "3"
+          }
+        },
+        {
+          "kind": "regular_polygon",
+          "args": {
+            "vertices": [
+              "E",
+              "P",
+              "Q"
+            ]
+          }
+        },
+        {
+          "kind": "face_perpendicular_base",
+          "args": {
+            "face": [
+              "E",
+              "P",
+              "Q"
+            ],
+            "base": [
+              "P",
+              "Q",
+              "R",
+              "S"
+            ]
+          }
+        }
+      ],
+      "derived_premises": [
+        {
+          "kind": "segment_length_optional_derived",
+          "args": {
+            "segment": [
+              "E",
+              "P"
+            ],
+            "value": "3"
+          }
+        }
+      ],
+      "quantities": [
+        {
+          "role": "regular_polygon.side",
+          "value": "3"
+        }
+      ],
+      "goals": [
+        {
+          "goal_type": "volume",
+          "solid": "E.PQRS"
+        }
+      ],
+      "simulation_goals_expected": 0
+    },
+    {
+      "case_id": "IP3E09",
+      "stratum": "multi_goal_and_entailed",
+      "phrase_family": "entailed_cube_perp",
+      "previously_unknown_in_arm_b": true,
+      "previously_lossy_shorthand": false,
+      "original_input": "Cho hình lập phương DEFG.D'E'F'G' có DE = 4, các cạnh bên vuông góc với mặt đáy (DEFG). Tính thể tích khối lập phương DEFG.D'E'F'G'.",
+      "solid_type": "prism",
+      "notation": "DEFG.D'E'F'G'",
+      "entities": [
+        "D",
+        "E",
+        "F",
+        "G",
+        "D'",
+        "E'",
+        "F'",
+        "G'"
+      ],
+      "length_unit": "1",
+      "explicit_premises": [
+        {
+          "kind": "right_prism",
+          "args": {
+            "base": [
+              "D",
+              "E",
+              "F",
+              "G"
+            ],
+            "top": [
+              "D'",
+              "E'",
+              "F'",
+              "G'"
+            ]
+          }
+        },
+        {
+          "kind": "regular_polygon",
+          "args": {
+            "vertices": [
+              "D",
+              "E",
+              "F",
+              "G"
+            ]
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "D",
+              "E"
+            ],
+            "value": "4"
+          }
+        }
+      ],
+      "derived_premises": [
+        {
+          "kind": "entailed_right_prism_cube_side_or_perp",
+          "note": "cube edge DE=4 + entailed right_prism"
+        }
+      ],
+      "quantities": [
+        {
+          "role": "DE",
+          "value": "4"
+        }
+      ],
+      "goals": [
+        {
+          "goal_type": "volume",
+          "solid": "DEFG.D'E'F'G'"
+        }
+      ],
+      "simulation_goals_expected": 0
+    },
+    {
+      "case_id": "IP3E10",
+      "stratum": "multi_goal_and_entailed",
+      "phrase_family": "entailed_cube_perp",
+      "previously_unknown_in_arm_b": true,
+      "previously_lossy_shorthand": false,
+      "original_input": "Cho hình lập phương UVWX.U'V'W'X' có UV = 2a, các cạnh bên vuông góc với mặt đáy (UVWX). Tính thể tích khối lập phương UVWX.U'V'W'X'.",
+      "solid_type": "prism",
+      "notation": "UVWX.U'V'W'X'",
+      "entities": [
+        "U",
+        "V",
+        "W",
+        "X",
+        "U'",
+        "V'",
+        "W'",
+        "X'"
+      ],
+      "length_unit": "a",
+      "explicit_premises": [
+        {
+          "kind": "right_prism",
+          "args": {
+            "base": [
+              "U",
+              "V",
+              "W",
+              "X"
+            ],
+            "top": [
+              "U'",
+              "V'",
+              "W'",
+              "X'"
+            ]
+          }
+        },
+        {
+          "kind": "regular_polygon",
+          "args": {
+            "vertices": [
+              "U",
+              "V",
+              "W",
+              "X"
+            ]
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "U",
+              "V"
+            ],
+            "value": "2a"
+          }
+        }
+      ],
+      "derived_premises": [
+        {
+          "kind": "entailed_right_prism_cube_side_or_perp",
+          "note": "cube edge UV=2a + entailed right_prism"
+        }
+      ],
+      "quantities": [
+        {
+          "role": "UV",
+          "value": "2a"
+        }
+      ],
+      "goals": [
+        {
+          "goal_type": "volume",
+          "solid": "UVWX.U'V'W'X'"
+        }
+      ],
+      "simulation_goals_expected": 0
+    },
+    {
+      "case_id": "IP3E11",
+      "stratum": "multi_goal_and_entailed",
+      "phrase_family": "entailed_cube_perp",
+      "previously_unknown_in_arm_b": true,
+      "previously_lossy_shorthand": false,
+      "original_input": "Cho hình lập phương KLMN.K'L'M'N' có KL = 3, các cạnh bên vuông góc với mặt đáy (KLMN). Tính thể tích khối lập phương KLMN.K'L'M'N'.",
+      "solid_type": "prism",
+      "notation": "KLMN.K'L'M'N'",
+      "entities": [
+        "K",
+        "L",
+        "M",
+        "N",
+        "K'",
+        "L'",
+        "M'",
+        "N'"
+      ],
+      "length_unit": "1",
+      "explicit_premises": [
+        {
+          "kind": "right_prism",
+          "args": {
+            "base": [
+              "K",
+              "L",
+              "M",
+              "N"
+            ],
+            "top": [
+              "K'",
+              "L'",
+              "M'",
+              "N'"
+            ]
+          }
+        },
+        {
+          "kind": "regular_polygon",
+          "args": {
+            "vertices": [
+              "K",
+              "L",
+              "M",
+              "N"
+            ]
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "K",
+              "L"
+            ],
+            "value": "3"
+          }
+        }
+      ],
+      "derived_premises": [
+        {
+          "kind": "entailed_right_prism_cube_side_or_perp",
+          "note": "cube edge KL=3 + entailed right_prism"
+        }
+      ],
+      "quantities": [
+        {
+          "role": "KL",
+          "value": "3"
+        }
+      ],
+      "goals": [
+        {
+          "goal_type": "volume",
+          "solid": "KLMN.K'L'M'N'"
+        }
+      ],
+      "simulation_goals_expected": 0
+    },
+    {
+      "case_id": "IP3E12",
+      "stratum": "multi_goal_and_entailed",
+      "phrase_family": "entailed_cube_perp",
+      "previously_unknown_in_arm_b": true,
+      "previously_lossy_shorthand": false,
+      "original_input": "Cho hình lập phương EFGH.E'F'G'H' có EF = 4a, các cạnh bên vuông góc với mặt đáy (EFGH). Tính thể tích khối lập phương EFGH.E'F'G'H'.",
+      "solid_type": "prism",
+      "notation": "EFGH.E'F'G'H'",
+      "entities": [
+        "E",
+        "F",
+        "G",
+        "H",
+        "E'",
+        "F'",
+        "G'",
+        "H'"
+      ],
+      "length_unit": "a",
+      "explicit_premises": [
+        {
+          "kind": "right_prism",
+          "args": {
+            "base": [
+              "E",
+              "F",
+              "G",
+              "H"
+            ],
+            "top": [
+              "E'",
+              "F'",
+              "G'",
+              "H'"
+            ]
+          }
+        },
+        {
+          "kind": "regular_polygon",
+          "args": {
+            "vertices": [
+              "E",
+              "F",
+              "G",
+              "H"
+            ]
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "E",
+              "F"
+            ],
+            "value": "4a"
+          }
+        }
+      ],
+      "derived_premises": [
+        {
+          "kind": "entailed_right_prism_cube_side_or_perp",
+          "note": "cube edge EF=4a + entailed right_prism"
+        }
+      ],
+      "quantities": [
+        {
+          "role": "EF",
+          "value": "4a"
+        }
+      ],
+      "goals": [
+        {
+          "goal_type": "volume",
+          "solid": "EFGH.E'F'G'H'"
+        }
+      ],
+      "simulation_goals_expected": 0
+    },
+    {
+      "case_id": "IP3E13",
+      "stratum": "multi_goal_and_entailed",
+      "phrase_family": "entailed_prism_perp",
+      "previously_unknown_in_arm_b": true,
+      "previously_lossy_shorthand": false,
+      "original_input": "Cho hình lăng trụ đứng KLM.K'L'M' có đáy KLM là tam giác đều cạnh 2, các cạnh bên vuông góc với đáy và KK' = 3. Tính thể tích khối lăng trụ KLM.K'L'M'.",
+      "solid_type": "prism",
+      "notation": "KLM.K'L'M'",
+      "entities": [
+        "K",
+        "L",
+        "M",
+        "K'",
+        "L'",
+        "M'"
+      ],
+      "length_unit": "1",
+      "explicit_premises": [
+        {
+          "kind": "right_prism",
+          "args": {
+            "base": [
+              "K",
+              "L",
+              "M"
+            ],
+            "top": [
+              "K'",
+              "L'",
+              "M'"
+            ]
+          }
+        },
+        {
+          "kind": "regular_polygon",
+          "args": {
+            "vertices": [
+              "K",
+              "L",
+              "M"
+            ],
+            "side": "2"
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "K",
+              "K'"
+            ],
+            "value": "3"
+          }
+        }
+      ],
+      "derived_premises": [],
+      "quantities": [
+        {
+          "role": "regular_polygon.side",
+          "value": "2"
+        },
+        {
+          "role": "KK'",
+          "value": "3"
+        }
+      ],
+      "goals": [
+        {
+          "goal_type": "volume",
+          "solid": "KLM.K'L'M'"
+        }
+      ],
+      "simulation_goals_expected": 0
+    },
+    {
+      "case_id": "IP3E14",
+      "stratum": "multi_goal_and_entailed",
+      "phrase_family": "entailed_prism_perp",
+      "previously_unknown_in_arm_b": true,
+      "previously_lossy_shorthand": false,
+      "original_input": "Cho hình lăng trụ đứng UVW.U'V'W' có đáy UVW là tam giác đều cạnh 3a, các cạnh bên vuông góc với đáy và UU' = 4a. Tính thể tích khối lăng trụ UVW.U'V'W'.",
+      "solid_type": "prism",
+      "notation": "UVW.U'V'W'",
+      "entities": [
+        "U",
+        "V",
+        "W",
+        "U'",
+        "V'",
+        "W'"
+      ],
+      "length_unit": "a",
+      "explicit_premises": [
+        {
+          "kind": "right_prism",
+          "args": {
+            "base": [
+              "U",
+              "V",
+              "W"
+            ],
+            "top": [
+              "U'",
+              "V'",
+              "W'"
+            ]
+          }
+        },
+        {
+          "kind": "regular_polygon",
+          "args": {
+            "vertices": [
+              "U",
+              "V",
+              "W"
+            ],
+            "side": "3a"
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "U",
+              "U'"
+            ],
+            "value": "4a"
+          }
+        }
+      ],
+      "derived_premises": [],
+      "quantities": [
+        {
+          "role": "regular_polygon.side",
+          "value": "3a"
+        },
+        {
+          "role": "UU'",
+          "value": "4a"
+        }
+      ],
+      "goals": [
+        {
+          "goal_type": "volume",
+          "solid": "UVW.U'V'W'"
+        }
+      ],
+      "simulation_goals_expected": 0
+    },
+    {
+      "case_id": "IP3E15",
+      "stratum": "multi_goal_and_entailed",
+      "phrase_family": "entailed_prism_perp",
+      "previously_unknown_in_arm_b": true,
+      "previously_lossy_shorthand": false,
+      "original_input": "Cho hình lăng trụ đứng RST.R'S'T' có đáy RST là tam giác đều cạnh 4, các cạnh bên vuông góc với đáy và RR' = 5. Tính thể tích khối lăng trụ RST.R'S'T'.",
+      "solid_type": "prism",
+      "notation": "RST.R'S'T'",
+      "entities": [
+        "R",
+        "S",
+        "T",
+        "R'",
+        "S'",
+        "T'"
+      ],
+      "length_unit": "1",
+      "explicit_premises": [
+        {
+          "kind": "right_prism",
+          "args": {
+            "base": [
+              "R",
+              "S",
+              "T"
+            ],
+            "top": [
+              "R'",
+              "S'",
+              "T'"
+            ]
+          }
+        },
+        {
+          "kind": "regular_polygon",
+          "args": {
+            "vertices": [
+              "R",
+              "S",
+              "T"
+            ],
+            "side": "4"
+          }
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "R",
+              "R'"
+            ],
+            "value": "5"
+          }
+        }
+      ],
+      "derived_premises": [],
+      "quantities": [
+        {
+          "role": "regular_polygon.side",
+          "value": "4"
+        },
+        {
+          "role": "RR'",
+          "value": "5"
+        }
+      ],
+      "goals": [
+        {
+          "goal_type": "volume",
+          "solid": "RST.R'S'T'"
+        }
+      ],
+      "simulation_goals_expected": 0
+    }
+  ]
+}

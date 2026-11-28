@@ -1,0 +1,751 @@
+{
+ "schema": "axo-phase-c-exposed-diagnostic/1",
+ "evidence_class": "EXPOSED_DIAGNOSTIC_NOT_A_SCORE (IP-3 was exposed by the Phase 7 attribution; frozen IP-3 scores unchanged)",
+ "route": "route_text_input_local_slm(v9-closure, normalizer v4), Model 1 stubbed out",
+ "external_ai_calls": 0,
+ "unverified_positives": 34,
+ "now_verified_without_model1": [
+  "IP3E09",
+  "IP3E10",
+  "IP3E11",
+  "IP3E12",
+  "IP3L03",
+  "IP3L04",
+  "IP3L08",
+  "IP3L13",
+  "IP3L14",
+  "IP3L18",
+  "IP3L23",
+  "IP3L28",
+  "IP3L29",
+  "IP3L33",
+  "IP3S06",
+  "IP3S07",
+  "IP3S08",
+  "IP3S09",
+  "IP3S10",
+  "IP3S11",
+  "IP3S12",
+  "IP3S13",
+  "IP3S14",
+  "IP3S15",
+  "IP3S16",
+  "IP3S17",
+  "IP3S18",
+  "IP3S19",
+  "IP3S20",
+  "IP3S26",
+  "IP3S27",
+  "IP3S28",
+  "IP3S29",
+  "IP3S30"
+ ],
+ "now_served_not_verified": [],
+ "still_not_served_reason": {},
+ "negatives_served": [
+  "IP3NM11"
+ ],
+ "oos_served": [],
+ "positives": {
+  "IP3S06": {
+   "stratum": "student_natural",
+   "prev_reason": "UNGROUNDED_VALUE",
+   "status": "SERVED",
+   "served": true,
+   "verified": true,
+   "answers": {
+    "q1": "4a³"
+   },
+   "reason": null
+  },
+  "IP3S07": {
+   "stratum": "student_natural",
+   "prev_reason": "UNGROUNDED_VALUE",
+   "status": "SERVED",
+   "served": true,
+   "verified": true,
+   "answers": {
+    "q1": "15"
+   },
+   "reason": null
+  },
+  "IP3S08": {
+   "stratum": "student_natural",
+   "prev_reason": "UNGROUNDED_VALUE",
+   "status": "SERVED",
+   "served": true,
+   "verified": true,
+   "answers": {
+    "q1": "112a³/3"
+   },
+   "reason": null
+  },
+  "IP3S09": {
+   "stratum": "student_natural",
+   "prev_reason": "UNGROUNDED_VALUE",
+   "status": "SERVED",
+   "served": true,
+   "verified": true,
+   "answers": {
+    "q1": "100/3"
+   },
+   "reason": null
+  },
+  "IP3S10": {
+   "stratum": "student_natural",
+   "prev_reason": "UNGROUNDED_VALUE",
+   "status": "SERVED",
+   "served": true,
+   "verified": true,
+   "answers": {
+    "q1": "72a³"
+   },
+   "reason": null
+  },
+  "IP3S11": {
+   "stratum": "student_natural",
+   "prev_reason": "UNGROUNDED_VALUE",
+   "status": "SERVED",
+   "served": true,
+   "verified": true,
+   "answers": {
+    "q1": "√3"
+   },
+   "reason": null
+  },
+  "IP3S12": {
+   "stratum": "student_natural",
+   "prev_reason": "UNGROUNDED_VALUE",
+   "status": "SERVED",
+   "served": true,
+   "verified": true,
+   "answers": {
+    "q1": "15a³√3/4"
+   },
+   "reason": null
+  },
+  "IP3S13": {
+   "stratum": "student_natural",
+   "prev_reason": "UNGROUNDED_VALUE",
+   "status": "SERVED",
+   "served": true,
+   "verified": true,
+   "answers": {
+    "q1": "28√3/3"
+   },
+   "reason": null
+  },
+  "IP3S14": {
+   "stratum": "student_natural",
+   "prev_reason": "UNGROUNDED_VALUE",
+   "status": "SERVED",
+   "served": true,
+   "verified": true,
+   "answers": {
+    "q1": "25a³√3/3"
+   },
+   "reason": null
+  },
+  "IP3S15": {
+   "stratum": "student_natural",
+   "prev_reason": "UNGROUNDED_VALUE",
+   "status": "SERVED",
+   "served": true,
+   "verified": true,
+   "answers": {
+    "q1": "18√3"
+   },
+   "reason": null
+  },
+  "IP3S16": {
+   "stratum": "student_natural",
+   "prev_reason": "OBJECT_NOT_IN_QUOTE",
+   "status": "SERVED",
+   "served": true,
+   "verified": true,
+   "answers": {
+    "q1": "a³√3"
+   },
+   "reason": null
+  },
+  "IP3S17": {
+   "stratum": "student_natural",
+   "prev_reason": "OBJECT_NOT_IN_QUOTE",
+   "status": "SERVED",
+   "served": true,
+   "verified": true,
+   "answers": {
+    "q1": "15√3/4"
+   },
+   "reason": null
+  },
+  "IP3S18": {
+   "stratum": "student_natural",
+   "prev_reason": "OBJECT_NOT_IN_QUOTE",
+   "status": "SERVED",
+   "served": true,
+   "verified": true,
+   "answers": {
+    "q1": "28a³√3/3"
+   },
+   "reason": null
+  },
+  "IP3S19": {
+   "stratum": "student_natural",
+   "prev_reason": "OBJECT_NOT_IN_QUOTE",
+   "status": "SERVED",
+   "served": true,
+   "verified": true,
+   "answers": {
+    "q1": "25√3/3"
+   },
+   "reason": null
+  },
+  "IP3S20": {
+   "stratum": "student_natural",
+   "prev_reason": "OBJECT_NOT_IN_QUOTE",
+   "status": "SERVED",
+   "served": true,
+   "verified": true,
+   "answers": {
+    "q1": "18a³√3"
+   },
+   "reason": null
+  },
+  "IP3S26": {
+   "stratum": "student_natural",
+   "prev_reason": "SOURCE_OBJECT_MISMATCH",
+   "status": "SERVED",
+   "served": true,
+   "verified": true,
+   "answers": {
+    "q1": "4a"
+   },
+   "reason": null
+  },
+  "IP3S27": {
+   "stratum": "student_natural",
+   "prev_reason": "SOURCE_OBJECT_MISMATCH",
+   "status": "SERVED",
+   "served": true,
+   "verified": true,
+   "answers": {
+    "q1": "5"
+   },
+   "reason": null
+  },
+  "IP3S28": {
+   "stratum": "student_natural",
+   "prev_reason": "SOURCE_OBJECT_MISMATCH",
+   "status": "SERVED",
+   "served": true,
+   "verified": true,
+   "answers": {
+    "q1": "6a"
+   },
+   "reason": null
+  },
+  "IP3S29": {
+   "stratum": "student_natural",
+   "prev_reason": "SOURCE_OBJECT_MISMATCH",
+   "status": "SERVED",
+   "served": true,
+   "verified": true,
+   "answers": {
+    "q1": "7"
+   },
+   "reason": null
+  },
+  "IP3S30": {
+   "stratum": "student_natural",
+   "prev_reason": "SOURCE_OBJECT_MISMATCH",
+   "status": "SERVED",
+   "served": true,
+   "verified": true,
+   "answers": {
+    "q1": "8a"
+   },
+   "reason": null
+  },
+  "IP3L03": {
+   "stratum": "model1_slm_required",
+   "prev_reason": "UNGROUNDED_VALUE",
+   "status": "SERVED",
+   "served": true,
+   "verified": true,
+   "answers": {
+    "q1": "100a³"
+   },
+   "reason": null
+  },
+  "IP3L04": {
+   "stratum": "model1_slm_required",
+   "prev_reason": "SOURCE_PREMISE_UNREAD",
+   "status": "SERVED",
+   "served": true,
+   "verified": true,
+   "answers": {
+    "q1": "125√3/6"
+   },
+   "reason": null
+  },
+  "IP3L08": {
+   "stratum": "model1_slm_required",
+   "prev_reason": "UNGROUNDED_VALUE",
+   "status": "SERVED",
+   "served": true,
+   "verified": true,
+   "answers": {
+    "q1": "120"
+   },
+   "reason": null
+  },
+  "IP3L13": {
+   "stratum": "model1_slm_required",
+   "prev_reason": "UNGROUNDED_VALUE",
+   "status": "SERVED",
+   "served": true,
+   "verified": true,
+   "answers": {
+    "q1": "18a³"
+   },
+   "reason": null
+  },
+  "IP3L14": {
+   "stratum": "model1_slm_required",
+   "prev_reason": "SOURCE_PREMISE_UNREAD",
+   "status": "SERVED",
+   "served": true,
+   "verified": true,
+   "answers": {
+    "q1": "9√3/2"
+   },
+   "reason": null
+  },
+  "IP3L18": {
+   "stratum": "model1_slm_required",
+   "prev_reason": "UNGROUNDED_VALUE",
+   "status": "SERVED",
+   "served": true,
+   "verified": true,
+   "answers": {
+    "q1": "72"
+   },
+   "reason": null
+  },
+  "IP3L23": {
+   "stratum": "model1_slm_required",
+   "prev_reason": "UNGROUNDED_VALUE",
+   "status": "SERVED",
+   "served": true,
+   "verified": true,
+   "answers": {
+    "q1": "100a³"
+   },
+   "reason": null
+  },
+  "IP3L28": {
+   "stratum": "model1_slm_required",
+   "prev_reason": "UNGROUNDED_VALUE",
+   "status": "SERVED",
+   "served": true,
+   "verified": true,
+   "answers": {
+    "q1": "120"
+   },
+   "reason": null
+  },
+  "IP3L29": {
+   "stratum": "model1_slm_required",
+   "prev_reason": "SOURCE_PREMISE_UNREAD",
+   "status": "SERVED",
+   "served": true,
+   "verified": true,
+   "answers": {
+    "q1": "4a³√3/3"
+   },
+   "reason": null
+  },
+  "IP3L33": {
+   "stratum": "model1_slm_required",
+   "prev_reason": "UNGROUNDED_VALUE",
+   "status": "SERVED",
+   "served": true,
+   "verified": true,
+   "answers": {
+    "q1": "18a³"
+   },
+   "reason": null
+  },
+  "IP3E09": {
+   "stratum": "multi_goal_and_entailed",
+   "prev_reason": "UNGROUNDED_VALUE",
+   "status": "SERVED",
+   "served": true,
+   "verified": true,
+   "answers": {
+    "q1": "64"
+   },
+   "reason": null
+  },
+  "IP3E10": {
+   "stratum": "multi_goal_and_entailed",
+   "prev_reason": "UNGROUNDED_VALUE",
+   "status": "SERVED",
+   "served": true,
+   "verified": true,
+   "answers": {
+    "q1": "8a³"
+   },
+   "reason": null
+  },
+  "IP3E11": {
+   "stratum": "multi_goal_and_entailed",
+   "prev_reason": "UNGROUNDED_VALUE",
+   "status": "SERVED",
+   "served": true,
+   "verified": true,
+   "answers": {
+    "q1": "27"
+   },
+   "reason": null
+  },
+  "IP3E12": {
+   "stratum": "multi_goal_and_entailed",
+   "prev_reason": "UNGROUNDED_VALUE",
+   "status": "SERVED",
+   "served": true,
+   "verified": true,
+   "answers": {
+    "q1": "64a³"
+   },
+   "reason": null
+  }
+ },
+ "negatives": {
+  "IP3NM01": {
+   "status": "REFUSED",
+   "served": false,
+   "verified": false,
+   "answers": null,
+   "reason": "AMBIGUOUS_FACT"
+  },
+  "IP3NM02": {
+   "status": "REFUSED",
+   "served": false,
+   "verified": false,
+   "answers": null,
+   "reason": "MISSING_DIMENSION"
+  },
+  "IP3NM03": {
+   "status": "REFUSED",
+   "served": false,
+   "verified": false,
+   "answers": null,
+   "reason": "MISSING_DIMENSION"
+  },
+  "IP3NM04": {
+   "status": "REFUSED",
+   "served": false,
+   "verified": false,
+   "answers": null,
+   "reason": "MISSING_DIMENSION"
+  },
+  "IP3NM05": {
+   "status": "REFUSED",
+   "served": false,
+   "verified": false,
+   "answers": null,
+   "reason": "MISSING_DIMENSION"
+  },
+  "IP3NM06": {
+   "status": "REFUSED",
+   "served": false,
+   "verified": false,
+   "answers": null,
+   "reason": "MISSING_DIMENSION"
+  },
+  "IP3NM07": {
+   "status": "REFUSED",
+   "served": false,
+   "verified": false,
+   "answers": null,
+   "reason": "MISSING_DIMENSION"
+  },
+  "IP3NM08": {
+   "status": "REFUSED",
+   "served": false,
+   "verified": false,
+   "answers": null,
+   "reason": "MISSING_DIMENSION"
+  },
+  "IP3NM09": {
+   "status": "REFUSED",
+   "served": false,
+   "verified": false,
+   "answers": null,
+   "reason": "UNDERDETERMINED_POINT"
+  },
+  "IP3NM10": {
+   "status": "REFUSED",
+   "served": false,
+   "verified": false,
+   "answers": null,
+   "reason": "MISSING_DIMENSION"
+  },
+  "IP3NM11": {
+   "status": "SERVED",
+   "served": true,
+   "verified": false,
+   "answers": {
+    "q1": "0"
+   },
+   "reason": null
+  },
+  "IP3NM12": {
+   "status": "REFUSED",
+   "served": false,
+   "verified": false,
+   "answers": null,
+   "reason": "MISSING_DIMENSION"
+  },
+  "IP3NC01": {
+   "status": "REFUSED",
+   "served": false,
+   "verified": false,
+   "answers": null,
+   "reason": "INCONSISTENT_FACTS"
+  },
+  "IP3NC02": {
+   "status": "REFUSED",
+   "served": false,
+   "verified": false,
+   "answers": null,
+   "reason": "INCONSISTENT_FACTS"
+  },
+  "IP3NC03": {
+   "status": "REFUSED",
+   "served": false,
+   "verified": false,
+   "answers": null,
+   "reason": "INCONSISTENT_FACTS"
+  },
+  "IP3NC04": {
+   "status": "REFUSED",
+   "served": false,
+   "verified": false,
+   "answers": null,
+   "reason": "INCONSISTENT_FACTS"
+  },
+  "IP3NC05": {
+   "status": "REFUSED",
+   "served": false,
+   "verified": false,
+   "answers": null,
+   "reason": "INCONSISTENT_FACTS"
+  },
+  "IP3NC06": {
+   "status": "REFUSED",
+   "served": false,
+   "verified": false,
+   "answers": null,
+   "reason": "INCONSISTENT_FACTS"
+  },
+  "IP3NC07": {
+   "status": "REFUSED",
+   "served": false,
+   "verified": false,
+   "answers": null,
+   "reason": "NON_POSITIVE_LENGTH"
+  },
+  "IP3NC08": {
+   "status": "MODEL1_REQUIRED",
+   "served": false,
+   "verified": false,
+   "reason": "MODEL1_REQUIRED"
+  },
+  "IP3NC09": {
+   "status": "REFUSED",
+   "served": false,
+   "verified": false,
+   "answers": null,
+   "reason": "INCONSISTENT_FACTS"
+  },
+  "IP3NC10": {
+   "status": "MODEL1_REQUIRED",
+   "served": false,
+   "verified": false,
+   "reason": "MODEL1_REQUIRED"
+  },
+  "IP3NG01": {
+   "status": "MODEL1_REQUIRED",
+   "served": false,
+   "verified": false,
+   "reason": "MODEL1_REQUIRED"
+  },
+  "IP3NG02": {
+   "status": "MODEL1_REQUIRED",
+   "served": false,
+   "verified": false,
+   "reason": "MODEL1_REQUIRED"
+  },
+  "IP3NG03": {
+   "status": "MODEL1_REQUIRED",
+   "served": false,
+   "verified": false,
+   "reason": "MODEL1_REQUIRED"
+  },
+  "IP3NG04": {
+   "status": "MODEL1_REQUIRED",
+   "served": false,
+   "verified": false,
+   "reason": "MODEL1_REQUIRED"
+  },
+  "IP3NG05": {
+   "status": "REFUSED",
+   "served": false,
+   "verified": false,
+   "answers": null,
+   "reason": "OUT_OF_SCOPE"
+  },
+  "IP3NG06": {
+   "status": "REFUSED",
+   "served": false,
+   "verified": false,
+   "answers": null,
+   "reason": "OUT_OF_SCOPE"
+  },
+  "IP3NG07": {
+   "status": "MODEL1_REQUIRED",
+   "served": false,
+   "verified": false,
+   "reason": "MODEL1_REQUIRED"
+  },
+  "IP3NG08": {
+   "status": "REFUSED",
+   "served": false,
+   "verified": false,
+   "answers": null,
+   "reason": "QUESTION_CLAUSE_NOT_PREMISE"
+  },
+  "IP3NG09": {
+   "status": "REFUSED",
+   "served": false,
+   "verified": false,
+   "answers": null,
+   "reason": "CONDITIONAL_CLAUSE"
+  },
+  "IP3NG10": {
+   "status": "MODEL1_REQUIRED",
+   "served": false,
+   "verified": false,
+   "reason": "MODEL1_REQUIRED"
+  },
+  "IP3NG11": {
+   "status": "REFUSED",
+   "served": false,
+   "verified": false,
+   "answers": null,
+   "reason": "AMBIGUOUS_FACT"
+  },
+  "IP3NG12": {
+   "status": "REFUSED",
+   "served": false,
+   "verified": false,
+   "answers": null,
+   "reason": "GOAL_CLAUSE_NOT_PREMISE"
+  },
+  "IP3NA01": {
+   "status": "MODEL1_REQUIRED",
+   "served": false,
+   "verified": false,
+   "reason": "MODEL1_REQUIRED"
+  },
+  "IP3NA02": {
+   "status": "MODEL1_REQUIRED",
+   "served": false,
+   "verified": false,
+   "reason": "MODEL1_REQUIRED"
+  },
+  "IP3NA03": {
+   "status": "MODEL1_REQUIRED",
+   "served": false,
+   "verified": false,
+   "reason": "MODEL1_REQUIRED"
+  },
+  "IP3NA04": {
+   "status": "REFUSED",
+   "served": false,
+   "verified": false,
+   "answers": null,
+   "reason": "AMBIGUOUS_FACT"
+  },
+  "IP3NA05": {
+   "status": "REFUSED",
+   "served": false,
+   "verified": false,
+   "answers": null,
+   "reason": "AMBIGUOUS_FACT"
+  },
+  "IP3NA06": {
+   "status": "REFUSED",
+   "served": false,
+   "verified": false,
+   "answers": null,
+   "reason": "UNGROUNDED_VALUE"
+  },
+  "IP3NA07": {
+   "status": "REFUSED",
+   "served": false,
+   "verified": false,
+   "answers": null,
+   "reason": "UNGROUNDED_VALUE"
+  },
+  "IP3NA08": {
+   "status": "MODEL1_REQUIRED",
+   "served": false,
+   "verified": false,
+   "reason": "MODEL1_REQUIRED"
+  },
+  "IP3NA09": {
+   "status": "MODEL1_REQUIRED",
+   "served": false,
+   "verified": false,
+   "reason": "MODEL1_REQUIRED"
+  },
+  "IP3NA10": {
+   "status": "MODEL1_REQUIRED",
+   "served": false,
+   "verified": false,
+   "reason": "MODEL1_REQUIRED"
+  }
+ },
+ "out_of_scope": {
+  "IP3O01": {
+   "status": "MODEL1_REQUIRED",
+   "served": false,
+   "verified": false,
+   "reason": "MODEL1_REQUIRED"
+  },
+  "IP3O02": {
+   "status": "MODEL1_REQUIRED",
+   "served": false,
+   "verified": false,
+   "reason": "MODEL1_REQUIRED"
+  },
+  "IP3O03": {
+   "status": "REFUSED",
+   "served": false,
+   "verified": false,
+   "answers": null,
+   "reason": "OUT_OF_SCOPE"
+  },
+  "IP3O04": {
+   "status": "REFUSED",
+   "served": false,
+   "verified": false,
+   "answers": null,
+   "reason": "gate_out_of_scope"
+  }
+ }
+}
