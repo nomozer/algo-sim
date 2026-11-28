@@ -1,0 +1,155 @@
+{
+  "schema": "axo-default-adoption-decision-matrix/1",
+  "run_id": "production-runtime-default-cutover",
+  "branch": "feat/axo-coordinated-hybrid-integration",
+  "current_source_defaults_untouched": {
+    "HYBRID_ROUTE_MODE": "live",
+    "AXO_DYNAMIC_CONSTRUCTION_MODE": "off",
+    "AXO_MODEL2_ADVISOR_MODE": "off",
+    "AXO_CONSTRUCTION_ROUTES": "off",
+    "CACHE_VERSION": "161"
+  },
+  "independent_decisions": {
+    "decision_a_hybrid_route_mode_local_first": {
+      "candidate_setting": "HYBRID_ROUTE_MODE=local-first (with --cpus=4, LOCAL_SLM_THREADS=4)",
+      "verdict": "READY_CONDITIONALLY_PENDING_OWNER_CHOICE",
+      "evidence": {
+        "linux_p4_t4": "PASS across 3x188 reps: warm Model 1 p95=7518.2ms (post-E p95=4791.06ms <= 10s), cold <=14.81s (<=20s), parser p95=144.96ms (<=500ms), 140/140 IP-3 positives verified post-Phase-C (0 wrong-served adjudicated), SIGKILL recovery PASS, mem 1116-1239 MiB, 0 HTTP 5xx under 4x5 concurrency (43.0s), 0 netguard hits.",
+        "windows_http": "PASS: parser p95=154.61ms, Model 1 warm p95=4120.43ms, Playwright 16/16 E2E PASS.",
+        "provider_fallback_live": "NOT_MEASURED (ALLOW_LIVE_AI=0; bounded request preregistered in LOCAL_FIRST_FALLBACK_PREREGISTRATION.md)."
+      },
+      "remaining_risk": [
+        "Real live Gemini fallback latency/reduction under ALLOW_LIVE_AI=1 is NOT_MEASURED until owner grants bounded authorization (<=1000 calls / US$25) or explicitly declines.",
+        "Requires >= 4 vCPU container sizing; 2 vCPU (p2-t2) failed Model 1 warm p95 (10566.8ms > 10s) and 4/20 concurrent HTTP 503."
+      ],
+      "rollback": "Set env HYBRID_ROUTE_MODE=live (or git revert cutover default commit) — note HYBRID_ROUTE_MODE=off returns 503 INVALID_HYBRID_ROUTE_MODE and never falls back to deleted LLM_ONLY."
+    },
+    "decision_b_dynamic_construction_experimental_m0": {
+      "candidate_setting": "AXO_DYNAMIC_CONSTRUCTION_MODE=experimental, AXO_MODEL2_ADVISOR_MODE=off (Optimized M0), AXO_CONSTRUCTION_SEARCH_ENGINE=optimized, AXO_CONSTRUCTION_EXECUTION=process, AXO_CONSTRUCTION_ROUTES=off",
+      "verdict": "READY_WITH_LATENCY_TRADEOFF",
+      "evidence": {
+        "coverage_and_correctness": "133/133 eligible IP-3 positives attached (100% EQUIVALENT, 7 ratio-goal cases cleanly skipped per ELIGIBILITY_RULE_V1) across 3 Linux P4 reps; parser, Model 1, and staging-replay routes verified independent; multi-plan, multi-goal, and L0-L4 verified.",
+        "fault_isolation": "Admission overload -> DEFERRED & uncached -> retry attached; deadline timeout -> DEFERRED & uncached; worker PID kill -> BrokenProcessPool auto-recovery; AXO_CONSTRUCTION_ROUTES=off -> 404; mem 1231.6 MiB <= 2 GiB.",
+        "latency_tradeoff": "Parser+DC HTTP p95 is 667.97 ms (Windows) and 522.82 ms (Linux P4) vs 154.61 ms (Windows) and 144.96 ms (Linux P4) with DC=off, due to synchronous SearchBudget(max_plans=3) continuing search on single-plan cuboids."
+      },
+      "remaining_risk": [
+        "Latency delta (+463ms Windows / +378ms Linux p95 vs DC=off) pushes parser HTTP tail just above 500ms (~523ms Linux, ~668ms Windows) whenever DC runs synchronously with max_plans=3.",
+        "Live Gemini extraction route behind DC is NOT_MEASURED under ALLOW_LIVE_AI=0."
+      ],
+      "rollback": "Set AXO_DYNAMIC_CONSTRUCTION_MODE=off (instant no-op; keeps Hybrid answers unchanged)."
+    },
+    "decision_c_model2_advisor_mode_trained_policy": {
+      "candidate_setting": "AXO_MODEL2_ADVISOR_MODE=trained_policy (v3_s1, O1+O2_k8+O3)",
+      "verdict": "BLOCKED",
+      "evidence": {
+        "selection_d1_d2": "D1 dev2 (120) and D2 product (222): all V2_k* arms achieved 0 mismatches, 0 lost, 100% L0-L4 and cut D2 policy_calls (200 -> 31 at k=8), but ALL failed D2_PRODUCT_NON_INFERIORITY (V2_k8 p50_ratio=1.1794 > 1.05, p95_ratio=1.1782 > 1.05).",
+        "confirmatory_test4": "One-shot test4 (SHA-256 acdb3d53..., N=119 across 89 clusters): 119/119 solved, 0 mismatches, 1 m0_restart, but full-bundle p50_ratio=1.0326-1.1363 and p95_ratio=1.0103-1.0749 (FAIL superiority); D2 re-measure V2_k8 p50_ratio=1.1373, p95_ratio=1.0874.",
+        "p2_and_linux_l": "Over heavy 20-problem HTTP mix, 62 real V2_k8 calls executed identically on Windows and Linux (0 mismatches, dyn p95 ratio 1.0101 / 0.9272), confirming execution integrity but not overriding D2 non-inferiority failure."
+      },
+      "remaining_risk": [
+        "M0 already solves 213/222 D2 problems (p50=4.284-4.447ms), so controller wrapper + guidance bookkeeping degrades product median latency (~12-18%)."
+      ],
+      "rollback": "Keep AXO_MODEL2_ADVISOR_MODE=off in source defaults and runtime env."
+    },
+    "decision_d_full_local_only_gemini_replacement": {
+      "candidate_setting": "HYBRID_ROUTE_MODE=local-only replacing Gemini completely",
+      "verdict": "FAIL_REJECTED",
+      "evidence": {
+        "frozen_baseline_g3": "Frozen IP-3 local-only correct_served = 106/140 (0.757 < 0.95 gate); 34 exposed diagnostic cases recovered in Phase C post-fix on WT3.",
+        "external_independence": "EXTERNAL_INDEPENDENCE = NOT_MEASURED; Vision/photo extraction explicitly remains Gemini-dependent."
+      },
+      "remaining_risk": [
+        "No external blind corpus generalization proof (INDEPENDENT_CORPUS_PROTOCOL.md not yet collected externally) and zero offline vision capability."
+      ],
+      "rollback": "Do not enable local-only as product default."
+    }
+  },
+  "cache_governance_audit": {
+    "current_cache_version": "161",
+    "proposed_cache_version": "162",
+    "owner_authorization_required": true,
+    "verification_tool": "backend/scripts/lock_cache_identity.py --verify",
+    "observed_lock_diff_at_161": {
+      "status": "MISMATCH (exit 1)",
+      "lock_hash_161": "ca5005d5cfe24521...",
+      "current_hash_161": "66f29aefc42d7ee1...",
+      "changed_components": [
+        "model1_semantic_fingerprint: b7c7cedb8ebd5612... -> 303852162f03cae3... (Phase C _apply_v4_p13_surface_closure & parser right-prism entailment deferral)",
+        "hybrid_route_surface: c71d2a87fba93a44... -> d60197ba607eb792... (adapter4/grounding surface updates)"
+      ]
+    },
+    "invalidation_scope": "bumping CACHE_VERSION 161 -> 162 invalidates prior route-d cached rows cleanly upon owner approval so Phase C grounding fixes apply without stale cache serving."
+  },
+  "production_implications": {
+    "recommended_linux_container": "--cpus=4 --memory=4g with LOCAL_SLM_THREADS=4 (peak memory <= 1239 MiB, M1 warm p95=4.79-7.52s <= 10s; 2 vCPU fails latency and mixed concurrency)",
+    "construction_routes_security": "AXO_CONSTRUCTION_ROUTES stays off (404)"
+  },
+  "decision_matrix_status_fields": {
+    "REPOSITORY_OWNERSHIP": {"status": "PASS", "evidence": "WT3 feat/axo-coordinated-hybrid-integration isolated from main and sibling worktrees"},
+    "BASELINE_161_INTEGRITY": {"status": "PASS", "evidence": "Ancestors 05afc3d5d / 6301273d8 preserved; lock diff explicitly surfaced"},
+    "HISTORICAL_EVIDENCE_PRESERVED": {"status": "PASS", "evidence": "semantic-grounding-adaptive-construction frozen artifacts and V1-V4 datasets untouched"},
+    "MODEL1_LINUX_RUNTIME": {"status": "PASS", "evidence": "wt3-p13-backend:model1 with llama-b12470-ubuntu-x64 SHA-256 84a3de67...0261"},
+    "MODEL1_LINUX_ACTUAL_INFERENCE": {"status": "PASS", "evidence": "LINUX_MODEL1_RUNTIME_ACCEPTANCE.json & INTEGRATED_WINDOWS_LINUX_ACCEPTANCE.json (57 P4 inferences/rep; real OABC inside Phase N container)"},
+    "MODEL1_ARTIFACT_INTEGRITY": {"status": "PASS", "evidence": "GGUF Qwen3-0.6B-AxoV9-Q4_K_M SHA-256 verified at startup; missing/unavailable returns HTTP 503 LIVE_AI_DISABLED"},
+    "MODEL1_SEMANTIC_GROUNDING": {"status": "PASS_EXPOSED", "evidence": "SEMANTIC_GROUNDING_CLOSURE_REPORT.md: Phase C tests 70 passed, 1 strict xfail; 41/41 SLM IP-3 cases SERVED post-fix"},
+    "MODEL1_FACT_RECALL": {"status": "PASS_PARTIAL_PURE_SLM_32_OF_41", "evidence": "results/ip3_complete_fact_attribution.json: pure AxoV9+Grounding Entity P/R=1.0, Rel P/R=0.9929/0.9456, Complete payload=32/41 (78.05%), 0 UNKNOWN facts"},
+    "MODEL1_CORRECT_SERVED_RATE": {"status": "PASS_EXPOSED_IP3_140_OF_140_FROZEN_106_OF_140", "evidence": "Frozen baseline=106/140; post-Phase-C diagnostic=140/140 on IP-3 (P4 + Windows)"},
+    "MODEL1_STUDENT_NATURAL_COVERAGE": {"status": "PASS_EXPOSED_40_OF_40", "evidence": "40/40 exposed student-natural IP3 cases served post-Phase-C; unexposed external corpus NOT_MEASURED"},
+    "MODEL1_WRONG_SERVED": {"status": "PASS_0_ADJUDICATED", "evidence": "0 wrong-served positives; IP3NM11 label error adjudicated + height-invariance-certificate/2 verified (0b8005371)"},
+    "MODEL1_HTTP_LATENCY": {"status": "PASS_4VCPU", "evidence": "Linux P4 warm p95=4791.06ms post-E (7518.2ms baseline), cold <=14.81s; Windows warm p95=4120.43ms; Linux P2 2vCPU FAIL (10566.8ms)"},
+    "PARSER_HTTP_LATENCY": {"status": "PASS_DC_OFF", "evidence": "DC=off warm miss p95=154.61ms Windows, 144.96ms Linux P4 (159.37ms P2) vs 633-806ms pre-Phase-E"},
+    "MODEL1_MIXED_LOAD": {"status": "PASS_4VCPU_FAIL_2VCPU", "evidence": "Linux P4 4x5 concurrency: 43.0s, 0 5xx, 0 mismatch; P2 2vCPU: 4/20 503 queueing failures"},
+    "DETERMINACY_CERTIFICATE": {"status": "PASS", "evidence": "0b8005371 DETERMINACY_INVARIANCE_CERTIFICATE_REPORT.md + exact Fraction/Radical verifier"},
+    "INVARIANCE_CERTIFICATE": {"status": "PASS", "evidence": "height-invariance-certificate/2 implemented and verified for IP3NM11-class free-height queries (0b8005371)"},
+    "REPRESENTATIVE_GEOMETRY_SAFETY": {"status": "PASS", "evidence": "70/71 grounding & Source Gate tests + 43/43 adjudicated IP-3 negatives refused + OOS 4/4 refused"},
+    "GEMINI_LIVE_AUTHORIZATION": {"status": "NOT_MEASURED", "evidence": "LOCAL_FIRST_FALLBACK_PREREGISTRATION.md submitted; owner live budget NOT_GRANTED"},
+    "GEMINI_LIVE_COMPARISON": {"status": "NOT_MEASURED", "evidence": "ALLOW_LIVE_AI=0 throughout all offline phases"},
+    "LOCAL_FIRST_FALLBACK": {"status": "PARTIAL_OFFLINE_ONLY", "evidence": "p4-no-model1 verified fallback behavior & 503 LIVE_AI_DISABLED when ALLOW_LIVE_AI=0; real Gemini fallback NOT_MEASURED"},
+    "LOCAL_FIRST_PROVIDER_REDUCTION": {"status": "NOT_MEASURED_LIVE", "evidence": "100% local on offline IP-3/phase-N checks (0 netguard hits); live Gemini reduction vs live baseline NOT_MEASURED"},
+    "LOCAL_FIRST_TOTAL_LATENCY": {"status": "PARTIAL_LOCAL_PASS_LIVE_NOT_MEASURED", "evidence": "Local P4 latencies PASS; live-fallback latency tail NOT_MEASURED"},
+    "LOCAL_FIRST_DEFAULT_READINESS": {"status": "READY_CONDITIONALLY", "evidence": "Technical offline gates PASS on 4 vCPU; live Gemini fallback check pending owner decision"},
+    "LOCAL_FIRST_DEFAULT_ACTIVE": {"status": "OFF_UNTOUCHED", "evidence": "backend/app/main.py HYBRID_ROUTE_MODE default stays 'live' pending owner checkpoint"},
+    "LOCAL_ONLY_ZERO_PROVIDER_CALLS": {"status": "PASS", "evidence": "0 netguard hits & netguard positive control verified in LINUX_MODEL1_RUNTIME_ACCEPTANCE.json"},
+    "LOCAL_ONLY_G3": {"status": "FAIL", "evidence": "Frozen G3=0.757 < 0.95; post-Phase-C 140/140 is exposed diagnostic only, not blind holdout"},
+    "EXTERNAL_INDEPENDENCE": {"status": "NOT_MEASURED", "evidence": "No externally authored blind corpus executed in this offline run"},
+    "FULL_TEXT_GEMINI_REPLACEMENT": {"status": "FAIL_REJECTED", "evidence": "Decision D rejected (G3=0.757 frozen baseline, external independence NOT_MEASURED, Vision Gemini-dependent)"},
+    "DYNAMIC_CONSTRUCTION_ELIGIBLE_COVERAGE": {"status": "PASS_133_OF_133", "evidence": "DYNAMIC_CONSTRUCTION_DEFAULT_ACCEPTANCE.json: 133/133 eligible IP-3 attached EQUIVALENT across 3 Linux P4 reps; 7 ratio-goal cases excluded per rule"},
+    "DYNAMIC_CONSTRUCTION_LIVE_ROUTE": {"status": "NOT_MEASURED", "evidence": "Parser, Model 1, and staging-replay routes PASS; live Gemini route NOT_MEASURED under ALLOW_LIVE_AI=0"},
+    "DYNAMIC_CONSTRUCTION_LINUX_RUNTIME": {"status": "PASS", "evidence": "Linux P4 process pool attached 133/133 EQUIVALENT, p95=522.82ms, mem=1231.6 MiB"},
+    "DYNAMIC_CONSTRUCTION_DEFAULT_READINESS": {"status": "READY_WITH_LATENCY_TRADEOFF", "evidence": "All isolation/correctness/recovery gates PASS; +378ms Linux / +463ms Windows p95 latency delta vs DC=off disclosed"},
+    "DYNAMIC_CONSTRUCTION_DEFAULT_ACTIVE": {"status": "OFF_UNTOUCHED", "evidence": "AXO_DYNAMIC_CONSTRUCTION_MODE default stays 'off' pending owner checkpoint"},
+    "MODEL2_ACTUAL_PRODUCT_EXECUTION": {"status": "PASS", "evidence": "62 real V2_k8 policy calls executed on Windows P2 & 62 on Linux L (92/rep in P4 C161), 0 load failures"},
+    "MODEL2_ARTIFACT_PROVISIONING": {"status": "PASS", "evidence": "v3_s1 SHA-256 verified in backend/app/simulation/construction/policy_artifacts/ and inside Linux image"},
+    "MODEL2_FEATURE_OVERHEAD": {"status": "MEASURED_BLOCKER", "evidence": "O1+O2_k8+O3 cut D2 policy_calls 200->31, yet wrapper+fallback overhead yields D2 p50_ratio=1.1373-1.1794 > 1.05"},
+    "MODEL2_TRUE_M0_FAST_PATH": {"status": "IMPLEMENTED_PASS", "evidence": "MODEL2_CONTROLLER_OPTIMIZATION_SPEC.md O2 warmup_m0_expansions in {2,4,8}"},
+    "MODEL2_SHARED_SEARCH_CONTINUATION": {"status": "IMPLEMENTED_PASS", "evidence": "O3 shared_op_cache across policy & M0 fallback (7a3243510; memo_hits 4911->5524 on dev2)"},
+    "MODEL2_RESTART_REDUCTION": {"status": "MEASURED_D2_0_TEST4_1", "evidence": "0 m0_restarts on D2 across all arms; 3 on dev2; 1 on test4 (unsafe to remove restart=1)"},
+    "MODEL2_FIRST_PLAN_LATENCY": {"status": "FAIL_SUPERIORITY", "evidence": "test4 first-plan: M0 p50=4.854/p95=13.922ms vs V2_k8 p50=5.207 (1.0727)/p95=15.047 (1.0808)"},
+    "MODEL2_MULTI_PLAN_LATENCY": {"status": "MEASURED_D2_SLOW", "evidence": "D2 multi-plan P3T17/P3W07/P3W08/P3G11 execute 31 policy calls/pass in V2_k8; D2 p95_ratio=1.0874-1.1782"},
+    "MODEL2_FULL_BUNDLE_LATENCY": {"status": "FAIL_NON_INFERIORITY", "evidence": "test4 full-bundle V2_k8 p50_ratio=1.0620, p95_ratio=1.0749; D2 full-bundle p50_ratio=1.1373, p95_ratio=1.0874"},
+    "MODEL2_CONFIRMATORY_EVALUATION": {"status": "PASS_PROTOCOL_FAIL_GATE", "evidence": "MODEL2_CONFIRMATORY_EVALUATION.json: selection committed cf220cd82 before one-shot test4 confirm"},
+    "MODEL2_PRODUCT_GAIN": {"status": "FAIL", "evidence": "No non-inferiority or speedup over M0 on D2 or test4"},
+    "MODEL2_CORRECTNESS": {"status": "PASS", "evidence": "0 answer mismatches, 0 lost solutions, 0 fewer plans, 100% L0-L4 across dev2, D2, test4, P2, Linux L"},
+    "MODEL2_FALLBACK": {"status": "PASS", "evidence": "Missing/corrupt SHA-256 falls back cleanly to M0 (CHECKSUM_MISMATCH / MISSING_MODEL_ARTIFACT, 0 500s) on Windows & Linux"},
+    "MODEL2_DEFAULT_READINESS": {"status": "BLOCKED", "evidence": "Decision C BLOCKED due to D2 non-inferiority failure"},
+    "MODEL2_DEFAULT_ACTIVE": {"status": "OFF_UNTOUCHED", "evidence": "AXO_MODEL2_ADVISOR_MODE stays 'off'"},
+    "SCIENTIFIC_PROTOCOL_INTEGRITY": {"status": "PASS", "evidence": "Selection committed before test4 opened once; linear-interpolation quantiles; platforms never pooled"},
+    "CORRECTIVE_LEARNING_ATTRIBUTION": {"status": "PASS_SEPARATED", "evidence": "MODEL2_CONFIRMATORY_EVALUATION.json separates V3->V4 dev, test4 holdout, controller overhead, and v3_s1 product P2/L"},
+    "RESEARCH_REPRODUCIBILITY": {"status": "PARTIAL_PENDING_FREEZE", "evidence": "Reproducible scripts committed; final RESEARCH_REPRODUCIBILITY_REPORT.md waits on post-decision Candidate 162 freeze & Full T3"},
+    "LINUX_2CPU_ACCEPTANCE": {"status": "FAIL", "evidence": "LINUX_MODEL1_RUNTIME_ACCEPTANCE.json p2-t2: Model 1 warm p95=10566.8ms (>10s) & 4/20 mixed 503"},
+    "LINUX_4CPU_ACCEPTANCE": {"status": "PASS", "evidence": "LINUX_MODEL1_RUNTIME_ACCEPTANCE.json p4-t4 + HTTP_PERFORMANCE_OPTIMIZATION.json + INTEGRATED_WINDOWS_LINUX_ACCEPTANCE.json"},
+    "AGGREGATE_MEMORY": {"status": "PASS", "evidence": "Linux P4 peak RSS/cgroup 1116.3-1238.8 MiB <= 2048 MiB"},
+    "MIXED_CONCURRENCY": {"status": "PASS_4VCPU", "evidence": "Linux P4 4x5=20 concurrency PASS (0 5xx) + Windows Phase N Part B mixed 4-thread PASS (0 5xx, 0 mismatch)"},
+    "BROWSER_E2E": {"status": "PASS", "evidence": "results/browser_e2e.json: 16/16 Playwright Chromium flows PASS, 0 page errors"},
+    "ADMIN_IMAGE_EXTRACTION": {"status": "KNOWN_DEFECT_BLOCKED_ON_MAIN", "evidence": "test_image_extract_role_gate.py: 3 passed, 1 strict xfail; ADMIN_IMAGE_EXTRACTION_PROPOSAL.md left for accounts owner"},
+    "AUTH_USAGE_LEDGER": {"status": "PASS", "evidence": "Phase N Part A cfg4: guest 401 session_required -> REFUSED refunded -> 1 SERVED charged -> 402 guest_trial_exhausted"},
+    "CACHE_IDENTITY": {"status": "MISMATCH_REQUIRES_162_ON_APPROVAL", "evidence": "lock_cache_identity.py --verify shows expected semantic diff from Phase C normalizer closure; requires owner authorization for 161->162"},
+    "HISTORICAL_FREEZE_INTEGRITY": {"status": "PASS", "evidence": "semantic-grounding-adaptive-construction & Candidate 161 archives untouched"},
+    "PUBLICATION_SAFETY": {"status": "PASS_TAKEOVER_BLOCKED_HISTORICAL", "evidence": "results/publication_safety_precheck.json: 4154fbff1..HEAD PASS (0 violations); HEAD 0 unexcepted (336 PENDING_OWNER_DECISION); 1 pre-takeover blob 32ee88c2 in 05afc3d5d..HEAD"},
+    "FULL_PRODUCT_GATE": {"status": "NOT_MEASURED_POST_TAKEOVER", "evidence": "Bounded until owner default checkpoint per prompt §L; prior T3 was Candidate 161 (6301273d8)"},
+    "OWNER_DEFAULT_AUTHORIZATION": {"status": "PENDING_OWNER_DECISION", "evidence": "Consolidated checkpoint ready for owner choice on defaults, CACHE_VERSION=162, Final Full T3, and bounded live Gemini"},
+    "FINAL_CANDIDATE_ACCEPTANCE": {"status": "PENDING_OWNER_DECISION", "evidence": "Awaits owner checkpoint, CACHE_VERSION=162 freeze in clean worktree, and Final Full T3"},
+    "MAIN_MERGE_READINESS": {"status": "BLOCKED", "evidence": "Pending owner default authorization, Candidate 162 freeze/T3, and 12 historical + 1 pre-takeover publication decisions"},
+    "PRODUCTION_DEPLOYMENT_STATUS": {"status": "NOT_AUTHORIZED_AND_NOT_VERIFIED", "evidence": "Out of scope; deployment requires owner-approved cutover & production verification"}
+  }
+}
