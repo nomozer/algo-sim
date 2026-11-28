@@ -216,7 +216,17 @@ def compare_answers(*, hybrid_calls: Any, hybrid_exact: Any, planner_goals: Any)
     verdicts = []
     for g in planner_goals:
         kind = g.get("goal_kind") if isinstance(g, dict) else None
-        ident = _identity(PLANNER_TO_FAMILY.get(kind, kind), g.get("operands")) if isinstance(kind, str) else None
+        ops = g.get("operands") if isinstance(g, dict) else None
+        ident = _identity(PLANNER_TO_FAMILY.get(kind, kind), ops) if isinstance(kind, str) else None
+        if ident is not None and ident not in hyb and kind in ("segment_length", "point_distance") and isinstance(ops, dict):
+            pa, pb = _label(ops.get("a")), _label(ops.get("b"))
+            if pa and pb:
+                for x, f in ((pa, pb), (pb, pa)):
+                    if f in feet and feet[f][0] == x:
+                        alt = _identity("distance_point_line", {"point": x, "line": feet[f][1]})
+                        if alt in hyb:
+                            ident = alt
+                            break
         if ident is None or ident in seen or ident not in hyb:
             out["reason"] = "PLANNER_GOAL_NOT_MATCHED" if ident not in seen else "DUPLICATE_PLANNER_GOAL"
             return out

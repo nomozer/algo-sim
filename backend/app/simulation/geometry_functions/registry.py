@@ -8438,10 +8438,13 @@ def _tat_ca_canh_bang_nhau(c: LoiGoi, calls: tuple[LoiGoi, ...]) -> bool:
 _TU_DIEN_VUONG_TAI = re.compile(
     rf"(?i:tứ\s+diện)\s+\(?((?:{_DIEM}){{4}})\)?(?![\w'.])\s+(?i:vuông\s+(?:tại|ở))\s+(?:(?i:đỉnh)\s+)?({_DIEM})(?![\w'])"
 )
+_TU_DIEN_VUONG_TRUOC = re.compile(
+    rf"(?i:tứ\s+diện\s+vuông)\s+\(?((?:{_DIEM}){{4}})\)?(?![\w'.])"
+)
 
 
 def _tu_dien_vuong_tai_khop(c: LoiGoi) -> bool:
-    """Bind `perpendicular_lines(line1, line2)` to `tứ diện OABC vuông tại O` when line1 & line2 meet at O inside {O,A,B,C}."""
+    """Bind `perpendicular_lines(line1, line2)` to `tứ diện OABC vuông tại O` or `tứ diện vuông OABC`."""
     if c.fn != "perpendicular_lines":
         return False
     common = set(c.args.line1) & set(c.args.line2)
@@ -8454,6 +8457,10 @@ def _tu_dien_vuong_tai_khop(c: LoiGoi) -> bool:
             tet = re.findall(_DIEM, m[1])
             v = m[2]
             if len(set(tet)) == 4 and v == v_want and both <= set(tet):
+                return True
+        for m in _TU_DIEN_VUONG_TRUOC.finditer(q):
+            tet = re.findall(_DIEM, m[1])
+            if len(set(tet)) == 4 and tet[0] == v_want and both <= set(tet):
                 return True
     return False
 

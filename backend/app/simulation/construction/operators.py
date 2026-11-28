@@ -200,6 +200,90 @@ def _exec_triangle_centroid(
     }
 
 
+def _exec_triangle_circumcenter(
+    inputs: dict[str, Any],
+    params: dict[str, Any],
+    chart_metric: M.Metric | None,
+) -> dict[str, Any]:
+    a: E.Point3 = inputs["a"]
+    b: E.Point3 = inputs["b"]
+    c: E.Point3 = inputs["c"]
+    verify_non_collinear(a, b, c)
+    pl = E.Plane3.through(a, b, c)
+    u = b - a
+    v = c - a
+    with M.using(chart_metric):
+        g11 = M.dot(u, u)
+        g12 = M.dot(u, v)
+        g22 = M.dot(v, v)
+        delta = g11 * g22 - g12 * g12
+        if delta <= 0:
+            raise VerificationError("DEGENERATE_COLLINEAR_POINTS", "L1", "Triangle is degenerate in chart metric.")
+        alpha = (g22 * (g11 - g12)) / (2 * delta)
+        beta = (g11 * (g22 - g12)) / (2 * delta)
+        o = a + u.scale(alpha) + v.scale(beta)
+        verify_point_on_plane(o, pl, chart_metric)
+        r2_a = MS.distance_sq(o, a)
+        r2_b = MS.distance_sq(o, b)
+        r2_c = MS.distance_sq(o, c)
+    if r2_a <= 0 or r2_a != r2_b or r2_a != r2_c:
+        raise VerificationError("UNVERIFIED_CONSTRUCTION", "L2", "Circumcenter failed exact equidistant invariant.")
+    ok, ak, bk, ck = canonical_point_key(o), canonical_point_key(a), canonical_point_key(b), canonical_point_key(c)
+    return {
+        "outputs": {"point": o},
+        "canonical_keys": {"point": ok},
+        "derived_constraints": ["triangle_circumcenter"],
+        "relations": [
+            ("point_on_plane", (ok, canonical_plane_key(pl)), False),
+            ("triangle_circumcenter_witness", (ok, *sorted((ak, bk, ck))), False),
+        ],
+        "verification_evidence": {"signed_eval": "0", "equidistant_r_sq": _fmt_frac(r2_a)},
+        "exact_computation_ref": "metric.gram_circumcenter",
+    }
+
+
+def _exec_triangle_orthocenter(
+    inputs: dict[str, Any],
+    params: dict[str, Any],
+    chart_metric: M.Metric | None,
+) -> dict[str, Any]:
+    a: E.Point3 = inputs["a"]
+    b: E.Point3 = inputs["b"]
+    c: E.Point3 = inputs["c"]
+    verify_non_collinear(a, b, c)
+    pl = E.Plane3.through(a, b, c)
+    u = b - a
+    v = c - a
+    with M.using(chart_metric):
+        g11 = M.dot(u, u)
+        g12 = M.dot(u, v)
+        g22 = M.dot(v, v)
+        delta = g11 * g22 - g12 * g12
+        if delta <= 0:
+            raise VerificationError("DEGENERATE_COLLINEAR_POINTS", "L1", "Triangle is degenerate in chart metric.")
+        alpha = (g12 * (g22 - g12)) / delta
+        beta = (g12 * (g11 - g12)) / delta
+        h = a + u.scale(alpha) + v.scale(beta)
+        verify_point_on_plane(h, pl, chart_metric)
+        d1 = M.dot(h - a, c - b)
+        d2 = M.dot(h - b, c - a)
+        d3 = M.dot(h - c, b - a)
+    if d1 != 0 or d2 != 0 or d3 != 0:
+        raise VerificationError("UNVERIFIED_CONSTRUCTION", "L2", "Orthocenter failed exact altitude orthogonality check.")
+    hk, ak, bk, ck = canonical_point_key(h), canonical_point_key(a), canonical_point_key(b), canonical_point_key(c)
+    return {
+        "outputs": {"point": h},
+        "canonical_keys": {"point": hk},
+        "derived_constraints": ["triangle_orthocenter"],
+        "relations": [
+            ("point_on_plane", (hk, canonical_plane_key(pl)), False),
+            ("triangle_orthocenter_witness", (hk, *sorted((ak, bk, ck))), False),
+        ],
+        "verification_evidence": {"signed_eval": "0", "altitude_dots_zero": True},
+        "exact_computation_ref": "metric.gram_orthocenter",
+    }
+
+
 def _exec_point_reflection(
     inputs: dict[str, Any],
     params: dict[str, Any],
@@ -855,6 +939,44 @@ OPERATOR_SPECS: dict[str, OperatorSpec] = {
         unification_decision="MAPPED_DIRECT",
         exact_kernel_backing="exact.Vec3_barycentric_centroid",
         executor=_exec_triangle_centroid,
+    ),
+    "op.triangle_circumcenter": OperatorSpec(
+        operator_id="op.triangle_circumcenter",
+        category="point",
+        input_types=("point3", "point3", "point3"),
+        preconditions=("non_collinear(a, b, c)", "spd_metric"),
+        applicable_object_types=("point3",),
+        output_types=("point3",),
+        derived_relationships=("point_on_plane", "triangle_circumcenter_witness"),
+        exact_verifier="distance_sq(O,a)==distance_sq(O,b)==distance_sq(O,c)>0 in Gram metric + signed_eval==0",
+        degeneracy_checks=("DEGENERATE_COLLINEAR_POINTS",),
+        estimated_cost=1.2,
+        visualization_semantics={"action_hint": "CONSTRUCT_AUXILIARY", "marker": "circumcenter"},
+        registry_backing="PROTOTYPE_DEDUCTIVE_COMPOSITION",
+        registry_function_id=None,
+        verification_authority_kind="EXACT_KERNEL_PRIMITIVE",
+        unification_decision="WRAP_DEDUCTIVE_THEOREM_CONTRACT",
+        exact_kernel_backing="metric.gram_circumcenter",
+        executor=_exec_triangle_circumcenter,
+    ),
+    "op.triangle_orthocenter": OperatorSpec(
+        operator_id="op.triangle_orthocenter",
+        category="point",
+        input_types=("point3", "point3", "point3"),
+        preconditions=("non_collinear(a, b, c)", "spd_metric"),
+        applicable_object_types=("point3",),
+        output_types=("point3",),
+        derived_relationships=("point_on_plane", "triangle_orthocenter_witness"),
+        exact_verifier="dot(H-a,c-b)==0 and dot(H-b,c-a)==0 in Gram metric + signed_eval==0",
+        degeneracy_checks=("DEGENERATE_COLLINEAR_POINTS",),
+        estimated_cost=1.2,
+        visualization_semantics={"action_hint": "CONSTRUCT_AUXILIARY", "marker": "orthocenter"},
+        registry_backing="PROTOTYPE_DEDUCTIVE_COMPOSITION",
+        registry_function_id=None,
+        verification_authority_kind="EXACT_KERNEL_PRIMITIVE",
+        unification_decision="WRAP_DEDUCTIVE_THEOREM_CONTRACT",
+        exact_kernel_backing="metric.gram_orthocenter",
+        executor=_exec_triangle_orthocenter,
     ),
     "op.point_reflection": OperatorSpec(
         operator_id="op.point_reflection",

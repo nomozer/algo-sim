@@ -1654,9 +1654,9 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
                 builder._primary_notation = not_str
                 mapped_fact = True
 
-    # 1d. Tetrahedron: "Cho (hình|khối) tứ diện (đều )?OABC" or the apex-dotted "tứ diện O.ABC" (/13)
+    # 1d. Tetrahedron: "Cho (hình|khối) tứ diện (đều|vuông)? OABC" or the apex-dotted "tứ diện O.ABC" (/13)
     m_tet = re.search(
-        rf"(?P<lead>{_SOLID_LEAD}\s+)?(?P<core>(?:(?:hình|khối)\s+)?tứ\s+diện(?:\s+(?P<reg>đều))?\s+(?P<pts>{_PT}\.{_PTS3}|{_PTS4}))(?![\w'.])",
+        rf"(?P<lead>{_SOLID_LEAD}\s+)?(?P<core>(?:(?:hình|khối)\s+)?tứ\s+diện(?:\s+(?P<reg>đều)|(?P<vuong>\s+vuông))?\s+(?P<pts>{_PT}\.{_PTS3}|{_PTS4}))(?![\w'.])",
         ctext_norm,
         re.IGNORECASE | re.UNICODE,
     )
@@ -1676,7 +1676,12 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         builder._primary_solid_id = sid
         builder._primary_solid_type = "pyramid"
         builder._primary_notation = not_str
-        if m_tet.group("reg"):
+        if m_tet.group("vuong"):
+            for la, lb in (([pts[0], pts[1]], [pts[0], pts[2]]), ([pts[0], pts[1]], [pts[0], pts[3]]), ([pts[0], pts[2]], [pts[0], pts[3]])):
+                builder.premises.append(
+                    {"kind": "perpendicular_lines", "args": {"line1": la, "line2": lb}, "quote": q_solid, "solid_id": sid}
+                )
+        elif m_tet.group("reg"):
             m_side = re.search(
                 rf"cạnh\s+(?:bằng\s+|là\s+|=\s*)?(?P<val>{_VAL}){_OPT_LEN_UNIT_TAIL}",
                 ctext_norm,

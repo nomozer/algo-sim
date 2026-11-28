@@ -434,7 +434,10 @@ def _generate_candidates(
                 resolved_map[slot] = oid
         if ok:
             cat = OPERATOR_SPECS[pend.operator_id].category
-            out_slot = {"section": "section", "plane": "plane", "line": "line", "segment": "segment"}.get(cat, "point")
+            if pend.operator_id in ("op.project_point_to_line", "op.project_point_to_plane"):
+                out_slot = "foot"
+            else:
+                out_slot = {"section": "section", "plane": "plane", "line": "line", "segment": "segment"}.get(cat, "point")
             candidates.append(
                 {
                     "operator_id": pend.operator_id,

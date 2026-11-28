@@ -45,6 +45,8 @@ WITNESS_RELATIONS: tuple[str, ...] = (
     "perp_point_plane_witness",
     "planes_intersection_line",
     "section_of_solid_plane",
+    "triangle_circumcenter_witness",
+    "triangle_orthocenter_witness",
 )
 
 

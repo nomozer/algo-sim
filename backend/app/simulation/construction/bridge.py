@@ -120,12 +120,83 @@ def bridge_verified_facts_to_construction_input(
     pending: list[PendingConstruction] = []
     goal_specs: list[GoalSpec] = []
     seq = 0
+    ask_calls = [c for c in kh.calls if isinstance(c, dict) and str(c.get("fn", "")).startswith("ask_")]
+    q_idx = 0
+    solid_verts = set()
+    if solid_spec.get("apex"):
+        solid_verts.add(str(solid_spec["apex"]))
+    solid_verts.update(str(v) for v in (solid_spec.get("base_vertices") or ()))
+    solid_verts.update(str(v) for v in (solid_spec.get("top_vertices") or ()))
+
+    def _fresh_lbl(preferred: str | None = None) -> str:
+        nonlocal seq
+        if preferred and preferred not in solid_verts and not any(p.output_label == preferred for p in pending):
+            return preferred
+        for cand_prefix in ("P", "Q", "R", "K"):
+            cand = f"{cand_prefix}{seq + 1}"
+            if cand not in solid_verts and not any(p.output_label == cand for p in pending):
+                return cand
+        seq += 1
+        return f"X{seq}"
+
+    def _emit_described_term(term: Any, preferred_lbl: str | None = None) -> str | None:
+        nonlocal seq
+        if isinstance(term, str):
+            return term
+        if not isinstance(term, dict) or not term.get("point_kind"):
+            return None
+        pk = term["point_kind"]
+        pts = list(term.get("points") or ())
+        pt_tree = term.get("point_tree")
+        seq += 1
+        lbl = _fresh_lbl(preferred_lbl)
+        if pk == "orthocenter" and len(pts) >= 3:
+            pending.append(PendingConstruction(f"pend_{seq}", "op.triangle_orthocenter", lbl, {"a": pts[0], "b": pts[1], "c": pts[2]}, description=f"Dựng trực tâm {lbl} của tam giác {''.join(pts[:3])}"))
+            return lbl
+        if pk == "circumcenter" and len(pts) >= 3:
+            pending.append(PendingConstruction(f"pend_{seq}", "op.triangle_circumcenter", lbl, {"a": pts[0], "b": pts[1], "c": pts[2]}, description=f"Dựng tâm đường tròn ngoại tiếp {lbl} của tam giác {''.join(pts[:3])}"))
+            return lbl
+        if pk == "midpoint" and len(pts) >= 2:
+            pending.append(PendingConstruction(f"pend_{seq}", "op.midpoint_segment", lbl, {"a": pts[0], "b": pts[1]}, description=f"Dựng trung điểm {lbl} của {pts[0]}{pts[1]}"))
+            return lbl
+        if pk == "centroid" and len(pts) >= 3:
+            pending.append(PendingConstruction(f"pend_{seq}", "op.triangle_centroid", lbl, {"a": pts[0], "b": pts[1], "c": pts[2]}, description=f"Dựng trọng tâm {lbl} của tam giác {''.join(pts[:3])}"))
+            return lbl
+        if pk in ("orthogonal_projection", "orthogonal_projection_line"):
+            src_ref = term.get("point")
+            if src_ref is None and isinstance(pt_tree, dict) and pt_tree.get("point_kind"):
+                src_ref = _emit_described_term(pt_tree)
+            if not src_ref:
+                return None
+            if pk == "orthogonal_projection_line" and len(pts) >= 2:
+                ln_id = f"ln_{pts[0]}_{pts[1]}_d{seq}"
+                pending.append(PendingConstruction(f"pend_{seq}_ln", "op.line_through_points", ln_id, {"a": pts[0], "b": pts[1]}))
+                pending.append(PendingConstruction(f"pend_{seq}", "op.project_point_to_line", lbl, {"point": src_ref, "line": ln_id}, description=f"Dựng hình chiếu {lbl} của {src_ref} lên {pts[0]}{pts[1]}"))
+                return lbl
+            if pk == "orthogonal_projection" and len(pts) >= 3:
+                pl_id = f"pl_{''.join(pts[:3])}_d{seq}"
+                pending.append(PendingConstruction(f"pend_{seq}_pl", "op.plane_through_three_points", pl_id, {"a": pts[0], "b": pts[1], "c": pts[2]}))
+                pending.append(PendingConstruction(f"pend_{seq}", "op.project_point_to_plane", lbl, {"point": src_ref, "plane": pl_id}, description=f"Dựng hình chiếu {lbl} của {src_ref} lên ({''.join(pts[:3])})"))
+                return lbl
+        if pk == "intersect_line_line" and isinstance(pt_tree, dict) and isinstance(pt_tree.get("arg_items"), list) and len(pt_tree["arg_items"]) == 4:
+            resolved_pts = [_emit_described_term(x) for x in pt_tree["arg_items"]]
+            if all(resolved_pts):
+                la_id = f"ln_{resolved_pts[0]}_{resolved_pts[1]}_d{seq}"
+                lb_id = f"ln_{resolved_pts[2]}_{resolved_pts[3]}_d{seq}"
+                pending.append(PendingConstruction(f"pend_{seq}_la", "op.line_through_points", la_id, {"a": resolved_pts[0], "b": resolved_pts[1]}))
+                pending.append(PendingConstruction(f"pend_{seq}_lb", "op.line_through_points", lb_id, {"a": resolved_pts[2], "b": resolved_pts[3]}))
+                pending.append(PendingConstruction(f"pend_{seq}", "op.intersect_coplanar_lines", lbl, {"line1": la_id, "line2": lb_id}, description=f"Dựng giao điểm {lbl}"))
+                return lbl
+        return None
+
     for f in facts:
         kind = f.get("kind")
         role = f.get("role", "premise")
         if kind == "solid":
             continue
         if role == "question" and kind == "question":
+            matched_ask = ask_calls[q_idx] if q_idx < len(ask_calls) else None
+            q_idx += 1
             if f.get("quantity") == "area" and f.get("plane_relation") == "parallel" and f.get("point") and f.get("points_b"):
                 seq += 1
                 ref_pts = list(f.get("points_b") or ())
@@ -141,14 +212,88 @@ def bridge_verified_facts_to_construction_input(
                     )
                 )
                 goal_specs.append(GoalSpec("section_area", {"plane": "pl_sec"}, goal_lu))
-            else:
+            elif f.get("point_kind"):
+                pref_pt = (matched_ask or {}).get("args", {}).get("point") if isinstance(matched_ask, dict) else None
+                desc_lbl = _emit_described_term({"point_kind": f["point_kind"], "points": f.get("points") or (), "point_tree": f.get("point_tree")}, preferred_lbl=pref_pt)
+                if desc_lbl:
+                    qty = f.get("quantity")
+                    pb = list(f.get("points_b") or ())
+                    ask_pl = (matched_ask or {}).get("args", {}).get("plane") if isinstance(matched_ask, dict) else None
+                    if isinstance(ask_pl, list) and len(ask_pl) >= 3 and set(ask_pl) <= set(pb):
+                        pb = list(ask_pl)
+                    if qty == "distance" and len(pb) >= 3:
+                        goal_specs.append(GoalSpec("distance_point_plane", {"point": desc_lbl, "plane": pb}, goal_lu))
+                    elif qty == "distance" and len(pb) == 2:
+                        goal_specs.append(GoalSpec("distance_point_line", {"point": desc_lbl, "line": pb}, goal_lu))
+                    elif qty == "length" and len(pb) == 1:
+                        goal_specs.append(GoalSpec("segment_length", {"a": desc_lbl, "b": pb[0]}, goal_lu))
+                    elif qty == "area" and len(pb) >= 2:
+                        goal_specs.append(GoalSpec("polygon_area", {"points": [desc_lbl, *pb]}, goal_lu))
+                    else:
+                        goal_specs.append(_fact_to_goal(f, solid_spec, point_distance_semantics=point_distance_semantics, length_unit=goal_lu))
+                else:
+                    goal_specs.append(_fact_to_goal(f, solid_spec, point_distance_semantics=point_distance_semantics, length_unit=goal_lu))
+            elif isinstance(f.get("goal_trees"), dict):
+                gt = f["goal_trees"]
+                mode = gt.get("mode")
+                pref_pt = (matched_ask or {}).get("args", {}).get("point") if isinstance(matched_ask, dict) else None
+                if mode == "distance_point_plane":
+                    pt_lbl = _emit_described_term(gt.get("point"), preferred_lbl=pref_pt)
+                    pl_pts = list(gt.get("plane") or ())
+                    ask_pl = (matched_ask or {}).get("args", {}).get("plane") if isinstance(matched_ask, dict) else None
+                    if isinstance(ask_pl, list) and len(ask_pl) >= 3 and set(ask_pl) <= set(pl_pts):
+                        pl_pts = list(ask_pl)
+                    if pt_lbl and len(pl_pts) >= 3:
+                        goal_specs.append(GoalSpec("distance_point_plane", {"point": pt_lbl, "plane": pl_pts}, goal_lu))
+                        continue
+                elif mode == "distance_point_line":
+                    pt_lbl = _emit_described_term(gt.get("point"), preferred_lbl=pref_pt)
+                    ln_pts = [_emit_described_term(x) for x in (gt.get("line") or ())]
+                    if pt_lbl and len(ln_pts) == 2 and all(ln_pts):
+                        goal_specs.append(GoalSpec("distance_point_line", {"point": pt_lbl, "line": ln_pts}, goal_lu))
+                        continue
+                elif mode == "length" and len(gt.get("points") or ()) == 2:
+                    ab = [_emit_described_term(x) for x in gt["points"]]
+                    if all(ab):
+                        goal_specs.append(GoalSpec("segment_length", {"a": ab[0], "b": ab[1]}, goal_lu))
+                        continue
+                elif mode == "area" and len(gt.get("polygon") or ()) >= 3:
+                    poly = [_emit_described_term(x) for x in gt["polygon"]]
+                    if all(poly):
+                        goal_specs.append(GoalSpec("polygon_area", {"points": poly}, goal_lu))
+                        continue
                 goal_specs.append(_fact_to_goal(f, solid_spec, point_distance_semantics=point_distance_semantics, length_unit=goal_lu))
+            else:
+                gs = _fact_to_goal(f, solid_spec, point_distance_semantics=point_distance_semantics, length_unit=goal_lu)
+                if isinstance(matched_ask, dict):
+                    ask_pl = (matched_ask.get("args") or {}).get("plane")
+                    if gs.goal_kind == "distance_point_plane" and isinstance(ask_pl, list) and len(ask_pl) >= 3 and set(ask_pl) <= set(gs.operands.get("plane") or ()):
+                        gs = GoalSpec("distance_point_plane", {"point": gs.operands["point"], "plane": list(ask_pl)}, gs.length_unit)
+                goal_specs.append(gs)
             continue
         if kind == "unsupported" and role == "question":
             goal_specs.append(GoalSpec("unsupported_goal", {"reason": str(f.get("reason") or "Unsupported question")}, goal_lu))
             continue
-        if kind in ("polygon_shape", "right_angle", "equal_lengths", "length", "perpendicular", "altitude", "vertex_angle", "line_plane_angle", "dihedral_angle"):
+        if kind in ("polygon_shape", "right_angle", "equal_lengths", "length", "perpendicular", "altitude", "vertex_angle", "line_plane_angle", "dihedral_angle", "face_perpendicular_base", "plane_plane_angle", "line_line_angle", "height", "polygon_area", "solid_volume", "perpendicular_lines", "parallel"):
             chart_premises.append(f)
+        elif kind == "projection" and not f.get("curved_part"):
+            src = f.get("point")
+            img = f.get("at")
+            pts = list(f.get("points") or ())
+            base_set = set(solid_spec.get("base_vertices") or ())
+            apex_set = {solid_spec.get("apex"), *(solid_spec.get("top_vertices") or ())}
+            if src and img and pts and src in apex_set and base_set and set(pts) == base_set:
+                chart_premises.append(f)
+            elif src and img and len(pts) == 2:
+                seq += 1
+                ln_id = f"ln_{pts[0]}_{pts[1]}"
+                pending.append(PendingConstruction(f"pend_{seq}_ln", "op.line_through_points", ln_id, {"a": pts[0], "b": pts[1]}))
+                pending.append(PendingConstruction(f"pend_{seq}", "op.project_point_to_line", str(img), {"point": str(src), "line": ln_id}, description=str((f.get("quotes") or [""])[0])))
+            elif src and img and len(pts) >= 3:
+                seq += 1
+                pl_id = f"pl_{''.join(pts[:3])}"
+                pending.append(PendingConstruction(f"pend_{seq}_pl", "op.plane_through_three_points", pl_id, {"a": pts[0], "b": pts[1], "c": pts[2]}))
+                pending.append(PendingConstruction(f"pend_{seq}", "op.project_point_to_plane", str(img), {"point": str(src), "plane": pl_id}, description=str((f.get("quotes") or [""])[0])))
         elif kind == "point_def":
             pk = f.get("point_kind")
             lbl = str(f.get("point") or "")
