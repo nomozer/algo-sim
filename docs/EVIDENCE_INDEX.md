@@ -1,3 +1,18 @@
+## WAVE_ID = AXO_SEMANTIC_GROUNDING_ADAPTIVE_CONSTRUCTION
+
+- `RUN_ID` = semantic-grounding-adaptive-construction
+- `REPORT` = docs/evaluation/geometry/runs/semantic-grounding-adaptive-construction/FINAL_MASTER_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/semantic-grounding-adaptive-construction
+- `START_BASE` = 45d7c674f (WT3)
+- `CODE_COMMIT` = db0e1f0cf (grounding + normalizer v4) · 0301067d6 (local-first full chain) · 12d78a2ac (CMR refusal) · f37ea99cf (construction coverage) · cf9b57bc4 (Model 2 V3-opt + controller) · ecc5abd0c (Model 2 on the hook, shipped checkpoint) · 8a54d2d64 (CACHE_VERSION 161 + lock) · a49cf6f5d (governance re-anchor); freeze 74413dee9 (149 files, a7f21dbe7746404b…)
+- `CLASSIFICATION` = INTERNAL_PROSPECTIVE_PREREGISTERED (IP-3, test3) + EXPLORATORY (Model 2 G controller: undeclared deviation from the preregistration) + POST_HOC_DIAGNOSTIC (model2_controller_diagnostics) + TIER_D_REAL_HTTP (final candidate config) + INTEGRATED_REFREEZE + FULL_T3
+- `PRODUCT_CHANGE` = YES (grounding v4, local-first routing, CMR refusal, construction coverage, Model 2 hook fix; CACHE_VERSION 160 → 161, owner decision; source defaults unchanged: live, construction off, Model 2 off)
+- `MODEL_REQUEST_COUNT` = 0 external (local AxoV9 and local Model 2 only)
+- `CORRECTS` = semantic-grounding-adaptive-construction/INTEGRATED_RUNTIME_ACCEPTANCE.json (Phase 10): Model 2 never ran on /api/analyze (hook hard-coded "off") ⇒ the Docker "Model 2" profile was M0 and `model2_fault_fallback_ok` was vacuous; its `netguard_blocked_external_calls` read `ALGOSIM_NETGUARD_LOG`, a log the netguard never writes (it reads `AXO_NETGUARD_LOG`). local-first-cutover-acceptance/tools/http_acceptance.py and every IP-3 arm built with it: `multi_plan` read `plan_count` (the hook writes `plans_count`) ⇒ always 0. MODEL2_COMPARATIVE_EVALUATION.json: G_adaptive_cstar is k=0 (no M0 warm-up), not the preregistered k ∈ {2,4,8}; the product-set speed-up was measured at max_plans=1, while the hook plans 3 and is slower than M0 there.
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = SCIENTIFIC_EXPERIMENT_PREREGISTRATION.md; results/*.json; results/model2_controller_diagnostics.json; results/final_candidate_*.json; FULL_T3_REPORT.json; PUBLICATION_SAFETY.json
+- `LIMITATIONS` = corpora agent-authored (EXTERNAL_INDEPENDENCE NOT_MEASURED); no live Gemini; Linux Model 1 NOT_MEASURED; dynamic construction not measured behind the live route; publication BLOCKED by 12 historical entries pending owner approval
+
 ## WAVE_ID = AXO_LOCAL_FIRST_CUTOVER_ACCEPTANCE
 
 - `RUN_ID` = local-first-cutover-acceptance
