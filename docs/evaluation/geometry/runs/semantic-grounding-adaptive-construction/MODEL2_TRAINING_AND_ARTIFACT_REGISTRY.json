@@ -1,0 +1,962 @@
+{
+  "schema_version": "model2-phase9-training-registry/1",
+  "timestamp_utc": "2026-11-28T07:13:56Z",
+  "allow_live_ai": "0",
+  "external_ai_calls": 0,
+  "operator_contract": "dd2bb4efebf760a4",
+  "feature_schema": "construction-policy-features/1",
+  "feature_dim": 69,
+  "test3_split_freeze": {
+    "seed": 20261128,
+    "multi_goal_rate": 0.25,
+    "families": [
+      "F16_rhombus_prism_right",
+      "F17_right_trapezoid_pyramid_perp_edge",
+      "F18_right_trapezoid_prism_right"
+    ],
+    "problems": 120,
+    "structural_fingerprints": 103,
+    "sha256": "07eb911b4ace7aa8b1eac52ac9636a965fa449cefda4f7c635a1f709c0634329"
+  },
+  "dataset_summary": {
+    "train_v1_states": 1859,
+    "dev_v1_states": 845,
+    "dev2_labels_states": 1134,
+    "corr_iter1_states": 48,
+    "corr_iter2_states": 80,
+    "stratified_control_states": 128,
+    "full9_corr_states": 3966,
+    "full9_distinct_families": 9,
+    "candidate_c_threshold_met": true
+  },
+  "selected_on_dev2": {
+    "best_linear_A": "v3_s1",
+    "best_mlp16_B": "v4_mlp16_s1",
+    "best_policy_value_C": "v4_pv16_s3",
+    "selected_controller_G": {
+      "ver": "v3_s1",
+      "warmup_k": 0,
+      "first_plan_only": true,
+      "solved": 117,
+      "p50_ms": 4.7513,
+      "p95_ms": 10.5489,
+      "mean_ms": 8.2288,
+      "mean_exp": 4.025
+    },
+    "dev2_exposure_disclosure": "dev2 (F11, F12, F15) supplied Iter-2 corrective samples and served as the model/k selection split; all primary generalization claims are measured exclusively on frozen unseen test3 (F16, F17, F18)."
+  },
+  "models": {
+    "v4_iter0_lin": {
+      "model_id": "axo-construction-policy",
+      "model_version": "v4_iter0_lin",
+      "parent_model": null,
+      "architecture": {
+        "type": "linear",
+        "hidden": 0
+      },
+      "parameter_count": 70,
+      "weights_sha256": "aabf221606f80a2194f96919fdf03d23baf75511891919fc3c45a82d5db4a15b",
+      "file_sha256": "30cbe9bd9942437689b97e956f0ab42d9331c7962cc22dc2da87ce587b57be24",
+      "file_bytes": 6454,
+      "path": "models/v4_iter0_lin.json",
+      "training_dataset_sha256": "40e485376e18da6155ec4830fe17aed6d527b3e7fc0d4bb69f7f70c9c9b52f9e",
+      "feature_schema": "construction-policy-features/1",
+      "operator_contract": "dd2bb4efebf760a4",
+      "training_config": {
+        "kind": "policy_only",
+        "hidden": 0,
+        "lr": 0.003,
+        "epochs": 30,
+        "l2": 0.0001,
+        "seed": 1,
+        "ctg_temp": 0.5
+      },
+      "trainer_runtime_max_abs_diff": 5.329070518200751e-15
+    },
+    "v4_iter1_lin": {
+      "model_id": "axo-construction-policy",
+      "model_version": "v4_iter1_lin",
+      "parent_model": "v4_iter0_lin",
+      "architecture": {
+        "type": "linear",
+        "hidden": 0
+      },
+      "parameter_count": 70,
+      "weights_sha256": "a2f05551c8fdeb90643e5f0fe9a4fbfc005769d944ef5a1cf87c07cc1b06f283",
+      "file_sha256": "c5e3bfb22f905ce017769a180f2d4e514bf21f95f308f878a6037256f14ee103",
+      "file_bytes": 6447,
+      "path": "models/v4_iter1_lin.json",
+      "training_dataset_sha256": "4332cd76590d0efdbd8d067acf531546da2ba0a67c538440e7defedbea48d1dc",
+      "feature_schema": "construction-policy-features/1",
+      "operator_contract": "dd2bb4efebf760a4",
+      "training_config": {
+        "kind": "policy_only",
+        "hidden": 0,
+        "lr": 0.003,
+        "epochs": 30,
+        "l2": 0.0001,
+        "seed": 1,
+        "ctg_temp": 0.5
+      },
+      "trainer_runtime_max_abs_diff": 1.2434497875801753e-14
+    },
+    "v4_iter2_lin": {
+      "model_id": "axo-construction-policy",
+      "model_version": "v4_iter2_lin",
+      "parent_model": "v4_iter1_lin",
+      "architecture": {
+        "type": "linear",
+        "hidden": 0
+      },
+      "parameter_count": 70,
+      "weights_sha256": "f2b7440f6029d57d3ed90c6c6aff39c23fa02b9570cefa01dd4442baf1bf4ab1",
+      "file_sha256": "cbd79c6da3cb62cccb823515d157da03853597096708e2f0fd37095eda9c5fac",
+      "file_bytes": 6467,
+      "path": "models/v4_iter2_lin.json",
+      "training_dataset_sha256": "744b93f9950fc38dad705556931ea48193b99dcb191cc9bd77097f65fbe2f0b8",
+      "feature_schema": "construction-policy-features/1",
+      "operator_contract": "dd2bb4efebf760a4",
+      "training_config": {
+        "kind": "policy_only",
+        "hidden": 0,
+        "lr": 0.003,
+        "epochs": 30,
+        "l2": 0.0001,
+        "seed": 1,
+        "ctg_temp": 0.5
+      },
+      "trainer_runtime_max_abs_diff": 7.105427357601002e-15
+    },
+    "v4_ctl_lin": {
+      "model_id": "axo-construction-policy",
+      "model_version": "v4_ctl_lin",
+      "parent_model": "v4_iter0_lin",
+      "architecture": {
+        "type": "linear",
+        "hidden": 0
+      },
+      "parameter_count": 70,
+      "weights_sha256": "6240e757edc6503724a9d64b752e99b36266730a58e4b20ea6f852429a07709c",
+      "file_sha256": "7dccccd1d7d1c3fa10a4633014583013e79346d1fa80294406e5cca4773c6d87",
+      "file_bytes": 6458,
+      "path": "models/v4_ctl_lin.json",
+      "training_dataset_sha256": "744b93f9950fc38dad705556931ea48193b99dcb191cc9bd77097f65fbe2f0b8",
+      "feature_schema": "construction-policy-features/1",
+      "operator_contract": "dd2bb4efebf760a4",
+      "training_config": {
+        "kind": "policy_only",
+        "hidden": 0,
+        "lr": 0.003,
+        "epochs": 30,
+        "l2": 0.0001,
+        "seed": 1,
+        "ctg_temp": 0.5
+      },
+      "trainer_runtime_max_abs_diff": 2.1316282072803006e-14
+    },
+    "v4_ctl_mlp16": {
+      "model_id": "axo-construction-policy",
+      "model_version": "v4_ctl_mlp16",
+      "parent_model": null,
+      "architecture": {
+        "type": "mlp_tanh",
+        "hidden": 16
+      },
+      "parameter_count": 1137,
+      "weights_sha256": "649c414f40d8dc5fb314e8f59fe8efae91911d746e6cac513802135174e88628",
+      "file_sha256": "eb740554f89cafdbf44f7cc49dfb3ba81e9234ae7d826914ee27f367d9c10c59",
+      "file_bytes": 28826,
+      "path": "models/v4_ctl_mlp16.json",
+      "training_dataset_sha256": "744b93f9950fc38dad705556931ea48193b99dcb191cc9bd77097f65fbe2f0b8",
+      "feature_schema": "construction-policy-features/1",
+      "operator_contract": "dd2bb4efebf760a4",
+      "training_config": {
+        "kind": "policy_only",
+        "hidden": 16,
+        "lr": 0.003,
+        "epochs": 30,
+        "l2": 0.0001,
+        "seed": 1,
+        "ctg_temp": 0.5
+      },
+      "trainer_runtime_max_abs_diff": 3.1086244689504383e-15
+    },
+    "v4_lin_s1": {
+      "model_id": "axo-construction-policy",
+      "model_version": "v4_lin_s1",
+      "parent_model": "v4_iter2_lin",
+      "architecture": {
+        "type": "linear",
+        "hidden": 0
+      },
+      "parameter_count": 70,
+      "weights_sha256": "c92fc526c7d62d0b08fd2f490694b204d7d441073b3ab3ca346ddcd90d456759",
+      "file_sha256": "f50c2a3b16ffb3ec2e08c7fcab228cc0e80d3c0edfec0d0d5708a078247959b6",
+      "file_bytes": 6559,
+      "path": "models/v4_lin_s1.json",
+      "training_dataset_sha256": "e41bb15d9efcd5aac9e9b586b6014ca03b39a953d7684e9c4db92e0b2df6a1ae",
+      "feature_schema": "construction-policy-features/1",
+      "operator_contract": "dd2bb4efebf760a4",
+      "training_config": {
+        "kind": "policy_only",
+        "hidden": 0,
+        "lr": 0.003,
+        "epochs": 30,
+        "l2": 0.0001,
+        "seed": 1,
+        "ctg_temp": 0.5
+      },
+      "trainer_runtime_max_abs_diff": 1.0658141036401503e-14
+    },
+    "v4_lin_s2": {
+      "model_id": "axo-construction-policy",
+      "model_version": "v4_lin_s2",
+      "parent_model": "v4_iter2_lin",
+      "architecture": {
+        "type": "linear",
+        "hidden": 0
+      },
+      "parameter_count": 70,
+      "weights_sha256": "5ac8654f579a41400164a4a43eaea563597a2ed30e01ee95943cc2a2d739d4e8",
+      "file_sha256": "c4468206df88fcf870de7909476ad1cbd2021b36f555e185ea33112e0ab757c3",
+      "file_bytes": 6558,
+      "path": "models/v4_lin_s2.json",
+      "training_dataset_sha256": "e41bb15d9efcd5aac9e9b586b6014ca03b39a953d7684e9c4db92e0b2df6a1ae",
+      "feature_schema": "construction-policy-features/1",
+      "operator_contract": "dd2bb4efebf760a4",
+      "training_config": {
+        "kind": "policy_only",
+        "hidden": 0,
+        "lr": 0.003,
+        "epochs": 30,
+        "l2": 0.0001,
+        "seed": 2,
+        "ctg_temp": 0.5
+      },
+      "trainer_runtime_max_abs_diff": 1.0658141036401503e-14
+    },
+    "v4_lin_s3": {
+      "model_id": "axo-construction-policy",
+      "model_version": "v4_lin_s3",
+      "parent_model": "v4_iter2_lin",
+      "architecture": {
+        "type": "linear",
+        "hidden": 0
+      },
+      "parameter_count": 70,
+      "weights_sha256": "d6c287c081dabae14ad73020ff5408d8244f333f8b2b4a5efaa83f2dc521e48b",
+      "file_sha256": "24e01998aa59466669aa3514eb1e10f8bcb0192e102f2a6e51dfb30214172fd3",
+      "file_bytes": 6559,
+      "path": "models/v4_lin_s3.json",
+      "training_dataset_sha256": "e41bb15d9efcd5aac9e9b586b6014ca03b39a953d7684e9c4db92e0b2df6a1ae",
+      "feature_schema": "construction-policy-features/1",
+      "operator_contract": "dd2bb4efebf760a4",
+      "training_config": {
+        "kind": "policy_only",
+        "hidden": 0,
+        "lr": 0.003,
+        "epochs": 30,
+        "l2": 0.0001,
+        "seed": 3,
+        "ctg_temp": 0.5
+      },
+      "trainer_runtime_max_abs_diff": 1.7763568394002505e-14
+    },
+    "v4_mlp16_s1": {
+      "model_id": "axo-construction-policy",
+      "model_version": "v4_mlp16_s1",
+      "parent_model": null,
+      "architecture": {
+        "type": "mlp_tanh",
+        "hidden": 16
+      },
+      "parameter_count": 1137,
+      "weights_sha256": "2b7e784441c88b1105221b88d57bedbcc54cc0025fcb4fd7ead4f7245431fbfe",
+      "file_sha256": "dcedf67a488ae17901908956e60c201648aa1689d02918492011390da3f03a1b",
+      "file_bytes": 28604,
+      "path": "models/v4_mlp16_s1.json",
+      "training_dataset_sha256": "e41bb15d9efcd5aac9e9b586b6014ca03b39a953d7684e9c4db92e0b2df6a1ae",
+      "feature_schema": "construction-policy-features/1",
+      "operator_contract": "dd2bb4efebf760a4",
+      "training_config": {
+        "kind": "policy_only",
+        "hidden": 16,
+        "lr": 0.003,
+        "epochs": 30,
+        "l2": 0.0001,
+        "seed": 1,
+        "ctg_temp": 0.5
+      },
+      "trainer_runtime_max_abs_diff": 5.329070518200751e-15
+    },
+    "v4_mlp16_s2": {
+      "model_id": "axo-construction-policy",
+      "model_version": "v4_mlp16_s2",
+      "parent_model": null,
+      "architecture": {
+        "type": "mlp_tanh",
+        "hidden": 16
+      },
+      "parameter_count": 1137,
+      "weights_sha256": "7358abb8506e489fa1bd2243c6e64191f188cf7b4fe9be70c87bc79ce92faa4a",
+      "file_sha256": "4be48a7d9fdf81adff963f8d994e6b36ad05044d5315761a5fdb4f0d4e43e472",
+      "file_bytes": 28542,
+      "path": "models/v4_mlp16_s2.json",
+      "training_dataset_sha256": "e41bb15d9efcd5aac9e9b586b6014ca03b39a953d7684e9c4db92e0b2df6a1ae",
+      "feature_schema": "construction-policy-features/1",
+      "operator_contract": "dd2bb4efebf760a4",
+      "training_config": {
+        "kind": "policy_only",
+        "hidden": 16,
+        "lr": 0.003,
+        "epochs": 30,
+        "l2": 0.0001,
+        "seed": 2,
+        "ctg_temp": 0.5
+      },
+      "trainer_runtime_max_abs_diff": 1.7763568394002505e-15
+    },
+    "v4_mlp16_s3": {
+      "model_id": "axo-construction-policy",
+      "model_version": "v4_mlp16_s3",
+      "parent_model": null,
+      "architecture": {
+        "type": "mlp_tanh",
+        "hidden": 16
+      },
+      "parameter_count": 1137,
+      "weights_sha256": "acd85b633f6c819b9089e8e228e652f769f88f08244dd8a78fc43a52be15d6df",
+      "file_sha256": "606a70807a42625770b669950725c3ebead7c6bd8c2e06cc1e9cc7181cb8dfce",
+      "file_bytes": 28619,
+      "path": "models/v4_mlp16_s3.json",
+      "training_dataset_sha256": "e41bb15d9efcd5aac9e9b586b6014ca03b39a953d7684e9c4db92e0b2df6a1ae",
+      "feature_schema": "construction-policy-features/1",
+      "operator_contract": "dd2bb4efebf760a4",
+      "training_config": {
+        "kind": "policy_only",
+        "hidden": 16,
+        "lr": 0.003,
+        "epochs": 30,
+        "l2": 0.0001,
+        "seed": 3,
+        "ctg_temp": 0.5
+      },
+      "trainer_runtime_max_abs_diff": 6.217248937900877e-15
+    },
+    "v4_pv16_s1": {
+      "model_id": "axo-construction-policy",
+      "model_version": "v4_pv16_s1",
+      "parent_model": null,
+      "architecture": {
+        "type": "mlp_tanh",
+        "hidden": 16
+      },
+      "parameter_count": 1154,
+      "weights_sha256": "c4927f61362b53b80f44a1f1b38aad1e2c5c4b6ffc72049086c731c78a40be91",
+      "file_sha256": "52de6197a66939180a52bc8202aac22da0663b663170587c79cb82ea714fec58",
+      "file_bytes": 30904,
+      "path": "models/v4_pv16_s1.json",
+      "training_dataset_sha256": "e41bb15d9efcd5aac9e9b586b6014ca03b39a953d7684e9c4db92e0b2df6a1ae",
+      "feature_schema": "construction-policy-features/1",
+      "operator_contract": "dd2bb4efebf760a4",
+      "training_config": {
+        "kind": "policy_plus_value",
+        "hidden": 16,
+        "lr": 0.003,
+        "epochs": 30,
+        "l2": 0.0001,
+        "seed": 1,
+        "ctg_temp": 0.5,
+        "curve": [
+          {
+            "epoch": 1,
+            "train_loss": 0.782054,
+            "value_mse": 0.006629
+          },
+          {
+            "epoch": 2,
+            "train_loss": 0.636112,
+            "value_mse": 0.004071
+          },
+          {
+            "epoch": 3,
+            "train_loss": 0.584817,
+            "value_mse": 0.003608
+          },
+          {
+            "epoch": 4,
+            "train_loss": 0.550572,
+            "value_mse": 0.003926
+          },
+          {
+            "epoch": 5,
+            "train_loss": 0.521531,
+            "value_mse": 0.004429
+          },
+          {
+            "epoch": 6,
+            "train_loss": 0.504442,
+            "value_mse": 0.004205
+          },
+          {
+            "epoch": 7,
+            "train_loss": 0.489541,
+            "value_mse": 0.004141
+          },
+          {
+            "epoch": 8,
+            "train_loss": 0.475063,
+            "value_mse": 0.004453
+          },
+          {
+            "epoch": 9,
+            "train_loss": 0.468907,
+            "value_mse": 0.004198
+          },
+          {
+            "epoch": 10,
+            "train_loss": 0.467033,
+            "value_mse": 0.004031
+          },
+          {
+            "epoch": 11,
+            "train_loss": 0.457271,
+            "value_mse": 0.00415
+          },
+          {
+            "epoch": 12,
+            "train_loss": 0.451086,
+            "value_mse": 0.004443
+          },
+          {
+            "epoch": 13,
+            "train_loss": 0.445735,
+            "value_mse": 0.004538
+          },
+          {
+            "epoch": 14,
+            "train_loss": 0.444941,
+            "value_mse": 0.004192
+          },
+          {
+            "epoch": 15,
+            "train_loss": 0.448182,
+            "value_mse": 0.004161
+          },
+          {
+            "epoch": 16,
+            "train_loss": 0.43841,
+            "value_mse": 0.004338
+          },
+          {
+            "epoch": 17,
+            "train_loss": 0.439061,
+            "value_mse": 0.004477
+          },
+          {
+            "epoch": 18,
+            "train_loss": 0.43654,
+            "value_mse": 0.004213
+          },
+          {
+            "epoch": 19,
+            "train_loss": 0.434274,
+            "value_mse": 0.00456
+          },
+          {
+            "epoch": 20,
+            "train_loss": 0.427521,
+            "value_mse": 0.004731
+          },
+          {
+            "epoch": 21,
+            "train_loss": 0.430824,
+            "value_mse": 0.004452
+          },
+          {
+            "epoch": 22,
+            "train_loss": 0.425764,
+            "value_mse": 0.004459
+          },
+          {
+            "epoch": 23,
+            "train_loss": 0.425526,
+            "value_mse": 0.004569
+          },
+          {
+            "epoch": 24,
+            "train_loss": 0.425433,
+            "value_mse": 0.004433
+          },
+          {
+            "epoch": 25,
+            "train_loss": 0.426262,
+            "value_mse": 0.004518
+          },
+          {
+            "epoch": 26,
+            "train_loss": 0.420033,
+            "value_mse": 0.004047
+          },
+          {
+            "epoch": 27,
+            "train_loss": 0.423243,
+            "value_mse": 0.004333
+          },
+          {
+            "epoch": 28,
+            "train_loss": 0.424238,
+            "value_mse": 0.004093
+          },
+          {
+            "epoch": 29,
+            "train_loss": 0.421825,
+            "value_mse": 0.004445
+          },
+          {
+            "epoch": 30,
+            "train_loss": 0.416281,
+            "value_mse": 0.004162
+          }
+        ],
+        "auxiliary_value_head": {
+          "wv": [
+            0.06496942242686297,
+            0.017181472492451312,
+            0.009177577642354003,
+            -0.010278683385280655,
+            0.014104499970563636,
+            0.008721387878295883,
+            0.006225114764201575,
+            -0.007940636957172311,
+            0.0016838785418612724,
+            -0.015872161845392575,
+            0.021709022430132053,
+            0.010617543027629265,
+            -0.008835011704025382,
+            0.05010901217095288,
+            -0.032561626607238874,
+            0.0056655974461921116
+          ],
+          "bv": 0.11003768645270613,
+          "alpha_v": 0.25
+        }
+      },
+      "trainer_runtime_max_abs_diff": 1.554312234475219e-14
+    },
+    "v4_pv16_s2": {
+      "model_id": "axo-construction-policy",
+      "model_version": "v4_pv16_s2",
+      "parent_model": null,
+      "architecture": {
+        "type": "mlp_tanh",
+        "hidden": 16
+      },
+      "parameter_count": 1154,
+      "weights_sha256": "dbab0b95d034f2451682ad52cf3595d2ea14d4ba13717ef1adc18e71bee5a7ff",
+      "file_sha256": "6fed6becd014cf2ecb51bb858bce5dfb73acc0d159bd69951e4e32ade09df3b4",
+      "file_bytes": 30855,
+      "path": "models/v4_pv16_s2.json",
+      "training_dataset_sha256": "e41bb15d9efcd5aac9e9b586b6014ca03b39a953d7684e9c4db92e0b2df6a1ae",
+      "feature_schema": "construction-policy-features/1",
+      "operator_contract": "dd2bb4efebf760a4",
+      "training_config": {
+        "kind": "policy_plus_value",
+        "hidden": 16,
+        "lr": 0.003,
+        "epochs": 30,
+        "l2": 0.0001,
+        "seed": 2,
+        "ctg_temp": 0.5,
+        "curve": [
+          {
+            "epoch": 1,
+            "train_loss": 0.797978,
+            "value_mse": 0.00648
+          },
+          {
+            "epoch": 2,
+            "train_loss": 0.652205,
+            "value_mse": 0.004051
+          },
+          {
+            "epoch": 3,
+            "train_loss": 0.584413,
+            "value_mse": 0.003905
+          },
+          {
+            "epoch": 4,
+            "train_loss": 0.540453,
+            "value_mse": 0.004204
+          },
+          {
+            "epoch": 5,
+            "train_loss": 0.515866,
+            "value_mse": 0.004199
+          },
+          {
+            "epoch": 6,
+            "train_loss": 0.495399,
+            "value_mse": 0.004018
+          },
+          {
+            "epoch": 7,
+            "train_loss": 0.480736,
+            "value_mse": 0.003963
+          },
+          {
+            "epoch": 8,
+            "train_loss": 0.470951,
+            "value_mse": 0.00393
+          },
+          {
+            "epoch": 9,
+            "train_loss": 0.469377,
+            "value_mse": 0.003991
+          },
+          {
+            "epoch": 10,
+            "train_loss": 0.46355,
+            "value_mse": 0.003858
+          },
+          {
+            "epoch": 11,
+            "train_loss": 0.454721,
+            "value_mse": 0.003992
+          },
+          {
+            "epoch": 12,
+            "train_loss": 0.44962,
+            "value_mse": 0.003847
+          },
+          {
+            "epoch": 13,
+            "train_loss": 0.440426,
+            "value_mse": 0.004109
+          },
+          {
+            "epoch": 14,
+            "train_loss": 0.44739,
+            "value_mse": 0.004026
+          },
+          {
+            "epoch": 15,
+            "train_loss": 0.441598,
+            "value_mse": 0.004149
+          },
+          {
+            "epoch": 16,
+            "train_loss": 0.438231,
+            "value_mse": 0.004141
+          },
+          {
+            "epoch": 17,
+            "train_loss": 0.434182,
+            "value_mse": 0.004166
+          },
+          {
+            "epoch": 18,
+            "train_loss": 0.432545,
+            "value_mse": 0.004062
+          },
+          {
+            "epoch": 19,
+            "train_loss": 0.43483,
+            "value_mse": 0.004196
+          },
+          {
+            "epoch": 20,
+            "train_loss": 0.431819,
+            "value_mse": 0.004218
+          },
+          {
+            "epoch": 21,
+            "train_loss": 0.430271,
+            "value_mse": 0.004191
+          },
+          {
+            "epoch": 22,
+            "train_loss": 0.427245,
+            "value_mse": 0.004263
+          },
+          {
+            "epoch": 23,
+            "train_loss": 0.428534,
+            "value_mse": 0.004262
+          },
+          {
+            "epoch": 24,
+            "train_loss": 0.423963,
+            "value_mse": 0.004392
+          },
+          {
+            "epoch": 25,
+            "train_loss": 0.426412,
+            "value_mse": 0.004112
+          },
+          {
+            "epoch": 26,
+            "train_loss": 0.42623,
+            "value_mse": 0.004471
+          },
+          {
+            "epoch": 27,
+            "train_loss": 0.423848,
+            "value_mse": 0.004158
+          },
+          {
+            "epoch": 28,
+            "train_loss": 0.420152,
+            "value_mse": 0.00417
+          },
+          {
+            "epoch": 29,
+            "train_loss": 0.414764,
+            "value_mse": 0.004181
+          },
+          {
+            "epoch": 30,
+            "train_loss": 0.421391,
+            "value_mse": 0.004381
+          }
+        ],
+        "auxiliary_value_head": {
+          "wv": [
+            -0.004084303491611578,
+            -0.01614883442271429,
+            0.01292912041037705,
+            -0.0222226528127685,
+            0.00042636022863684533,
+            0.05001022291245454,
+            0.034691716751122044,
+            -0.010320789001899732,
+            -0.009379990417331983,
+            -0.02136781484759053,
+            0.003738391241591894,
+            -0.009727908070731204,
+            -0.03712774440736482,
+            -0.016971155692845834,
+            -0.018514287211078444,
+            0.03691936277594399
+          ],
+          "bv": 0.08588454908307051,
+          "alpha_v": 0.25
+        }
+      },
+      "trainer_runtime_max_abs_diff": 3.9968028886505635e-15
+    },
+    "v4_pv16_s3": {
+      "model_id": "axo-construction-policy",
+      "model_version": "v4_pv16_s3",
+      "parent_model": null,
+      "architecture": {
+        "type": "mlp_tanh",
+        "hidden": 16
+      },
+      "parameter_count": 1154,
+      "weights_sha256": "de313f6edbf0b33a98b5a6a4601413368def04ec42761ecc390ec8cd2a3e2508",
+      "file_sha256": "48303a9d4ea6a469b16ef7ae6c3f6eafdff428ecf1a70f1f86a6b5729c9cbf3b",
+      "file_bytes": 30930,
+      "path": "models/v4_pv16_s3.json",
+      "training_dataset_sha256": "e41bb15d9efcd5aac9e9b586b6014ca03b39a953d7684e9c4db92e0b2df6a1ae",
+      "feature_schema": "construction-policy-features/1",
+      "operator_contract": "dd2bb4efebf760a4",
+      "training_config": {
+        "kind": "policy_plus_value",
+        "hidden": 16,
+        "lr": 0.003,
+        "epochs": 30,
+        "l2": 0.0001,
+        "seed": 3,
+        "ctg_temp": 0.5,
+        "curve": [
+          {
+            "epoch": 1,
+            "train_loss": 0.778846,
+            "value_mse": 0.006018
+          },
+          {
+            "epoch": 2,
+            "train_loss": 0.639034,
+            "value_mse": 0.004266
+          },
+          {
+            "epoch": 3,
+            "train_loss": 0.576571,
+            "value_mse": 0.004381
+          },
+          {
+            "epoch": 4,
+            "train_loss": 0.541015,
+            "value_mse": 0.004423
+          },
+          {
+            "epoch": 5,
+            "train_loss": 0.5115,
+            "value_mse": 0.004513
+          },
+          {
+            "epoch": 6,
+            "train_loss": 0.493398,
+            "value_mse": 0.00442
+          },
+          {
+            "epoch": 7,
+            "train_loss": 0.480217,
+            "value_mse": 0.004291
+          },
+          {
+            "epoch": 8,
+            "train_loss": 0.46955,
+            "value_mse": 0.004563
+          },
+          {
+            "epoch": 9,
+            "train_loss": 0.458647,
+            "value_mse": 0.004499
+          },
+          {
+            "epoch": 10,
+            "train_loss": 0.455256,
+            "value_mse": 0.004524
+          },
+          {
+            "epoch": 11,
+            "train_loss": 0.450252,
+            "value_mse": 0.004269
+          },
+          {
+            "epoch": 12,
+            "train_loss": 0.44469,
+            "value_mse": 0.004774
+          },
+          {
+            "epoch": 13,
+            "train_loss": 0.44044,
+            "value_mse": 0.004595
+          },
+          {
+            "epoch": 14,
+            "train_loss": 0.438524,
+            "value_mse": 0.004278
+          },
+          {
+            "epoch": 15,
+            "train_loss": 0.436718,
+            "value_mse": 0.004524
+          },
+          {
+            "epoch": 16,
+            "train_loss": 0.429964,
+            "value_mse": 0.004656
+          },
+          {
+            "epoch": 17,
+            "train_loss": 0.431129,
+            "value_mse": 0.004585
+          },
+          {
+            "epoch": 18,
+            "train_loss": 0.43104,
+            "value_mse": 0.004451
+          },
+          {
+            "epoch": 19,
+            "train_loss": 0.429657,
+            "value_mse": 0.004559
+          },
+          {
+            "epoch": 20,
+            "train_loss": 0.426136,
+            "value_mse": 0.004616
+          },
+          {
+            "epoch": 21,
+            "train_loss": 0.426862,
+            "value_mse": 0.004533
+          },
+          {
+            "epoch": 22,
+            "train_loss": 0.424492,
+            "value_mse": 0.004605
+          },
+          {
+            "epoch": 23,
+            "train_loss": 0.424372,
+            "value_mse": 0.00463
+          },
+          {
+            "epoch": 24,
+            "train_loss": 0.418864,
+            "value_mse": 0.004458
+          },
+          {
+            "epoch": 25,
+            "train_loss": 0.422609,
+            "value_mse": 0.004827
+          },
+          {
+            "epoch": 26,
+            "train_loss": 0.421689,
+            "value_mse": 0.004525
+          },
+          {
+            "epoch": 27,
+            "train_loss": 0.419559,
+            "value_mse": 0.004743
+          },
+          {
+            "epoch": 28,
+            "train_loss": 0.417036,
+            "value_mse": 0.004825
+          },
+          {
+            "epoch": 29,
+            "train_loss": 0.419968,
+            "value_mse": 0.004628
+          },
+          {
+            "epoch": 30,
+            "train_loss": 0.417109,
+            "value_mse": 0.004605
+          }
+        ],
+        "auxiliary_value_head": {
+          "wv": [
+            0.009347369924917512,
+            0.0405322719161916,
+            0.0019235137707042358,
+            0.024559827333895685,
+            0.010691945772461433,
+            -0.012759389103012355,
+            -0.035549727769932295,
+            -0.007958134581167828,
+            0.008175910163067016,
+            -0.028688362820752537,
+            0.0036359346100233512,
+            0.002013366592575612,
+            -0.003350675893966314,
+            -0.01336614354118424,
+            0.026929068630643444,
+            0.021318777739647726
+          ],
+          "bv": 0.06335662734407056,
+          "alpha_v": 0.25
+        }
+      },
+      "trainer_runtime_max_abs_diff": 1.7763568394002505e-15
+    },
+    "v3_s1_ref": {
+      "model_id": "axo-construction-policy",
+      "model_version": "v3_s1",
+      "file_sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa",
+      "path": "models/v3_s1.json",
+      "architecture": {
+        "hidden": 0,
+        "type": "linear"
+      },
+      "parameter_count": 70,
+      "operator_contract": "dd2bb4efebf760a4"
+    }
+  }
+}
