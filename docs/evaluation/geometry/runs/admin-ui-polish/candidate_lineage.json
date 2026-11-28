@@ -1,16 +1,16 @@
 {
   "schema_version": "integrated-candidate-lineage/1",
-  "created_at_utc": "2026-11-28T15:03:56Z",
-  "creation_reason": "Phase B integrated release candidate for admin-ui-polish (source commit 6d44c62ca): Admin notification persistence, bulk account operations, imported account activation, sole-admin and lock/unlock security hardening, and frontend polish/motion outside geometry/AI evaluation core (core_evaluation_changed == []).",
+  "created_at_utc": "2026-11-28T15:41:29Z",
+  "creation_reason": "Phase C integrated release candidate refresh for admin-ui-polish (source commit 61c37cb00): P1 account lifecycle lock/unlock separation in backend/app/accounts/router.py separating imported pending_activation from active mustChangePassword accounts and blocking direct activation-gate bypass (core_evaluation_changed == [], CACHE_VERSION 158 unchanged).",
   "parent_integrated_candidate": {
-    "commit": "9385d496597e309aa355ac60342115c6c6dc3491",
-    "governance_commit": "daf84640a821b7b951c4c8c2e4a976b40f6b267b",
-    "product_commit_sha": "9385d496597e309aa355ac60342115c6c6dc3491",
-    "measured_system_tree_hash": "e332983ec2e7858c50499b8eee58f17646f5be207dae029c08800abdbf66dcf8",
+    "commit": "6d44c62ca9c76b17c3cbdcf965790a7b01ca71fd",
+    "governance_commit": "4d4a7e2a80d4a92472bc6903206604e10bbb48f2",
+    "product_commit_sha": "6d44c62ca9c76b17c3cbdcf965790a7b01ca71fd",
+    "measured_system_tree_hash": "6184f7a70fa91692d1602ed81f439ad64862c08ab7da11c4ba55e3dd9e4f27d5",
     "so_file": 130,
     "cache_version": "158",
-    "archive_path": "docs/evaluation/geometry/runs/admin-ui-polish/prior-EVALUATION_CANDIDATE-9385d4965.json",
-    "archive_sha256": "178bbc817b11e6c2bd9c6b1c21e15a2dc886c5f94f4d096880083f9a033adc98"
+    "archive_path": "docs/evaluation/geometry/runs/admin-ui-polish/prior-EVALUATION_CANDIDATE-6d44c62ca.json",
+    "archive_sha256": "bc176eec5e89b0c08e221e358225a016a1c034b1601e15558db2c63523f6a7cf"
   },
   "historical_benchmark_anchors": [
     {
@@ -60,15 +60,24 @@
       "archive_path": "docs/evaluation/geometry/runs/admin-ui-polish/prior-EVALUATION_CANDIDATE-9385d4965.json",
       "archive_sha256": "178bbc817b11e6c2bd9c6b1c21e15a2dc886c5f94f4d096880083f9a033adc98",
       "role": "prior_admin_ui_functional_closure_candidate"
+    },
+    {
+      "commit": "6d44c62ca9c76b17c3cbdcf965790a7b01ca71fd",
+      "manifest_commit": "4d4a7e2a80d4a92472bc6903206604e10bbb48f2",
+      "product_commit_sha": "6d44c62ca9c76b17c3cbdcf965790a7b01ca71fd",
+      "measured_system_tree_hash": "6184f7a70fa91692d1602ed81f439ad64862c08ab7da11c4ba55e3dd9e4f27d5",
+      "archive_path": "docs/evaluation/geometry/runs/admin-ui-polish/prior-EVALUATION_CANDIDATE-6d44c62ca.json",
+      "archive_sha256": "bc176eec5e89b0c08e221e358225a016a1c034b1601e15558db2c63523f6a7cf",
+      "role": "prior_phase_b_admin_ui_polish_candidate"
     }
   ],
   "integrated_candidate": {
     "manifest_path": "docs/evaluation/semantic-benchmark/EVALUATION_CANDIDATE.json",
-    "manifest_sha256": "bc176eec5e89b0c08e221e358225a016a1c034b1601e15558db2c63523f6a7cf",
-    "source_commit": "6d44c62ca9c76b17c3cbdcf965790a7b01ca71fd",
-    "product_commit_sha": "6d44c62ca9c76b17c3cbdcf965790a7b01ca71fd",
+    "manifest_sha256": "46261b5a9d75f4211d7fea697d6b7ae17a828265f7a297eede530f8e591d9bd1",
+    "source_commit": "61c37cb00b79a6ea9dac851bffdcf8edd0dc15e2",
+    "product_commit_sha": "61c37cb00b79a6ea9dac851bffdcf8edd0dc15e2",
     "product_commit_rule": "product-paths-excluding-test-only/1",
-    "measured_system_tree_hash": "6184f7a70fa91692d1602ed81f439ad64862c08ab7da11c4ba55e3dd9e4f27d5",
+    "measured_system_tree_hash": "56828c704f11c5e779cf26114b9131410963d32f9bb2d0f6d35d27b1137e0165",
     "so_file": 130,
     "cay_lam_viec_sach": true,
     "cache_version": "158",
@@ -78,15 +87,11 @@
   "measured_system_diff_vs_parent": {
     "core_evaluation_changed": [],
     "changed_files": [
-      "backend/app/accounts/email_templates.py",
-      "backend/app/accounts/mailer.py",
-      "backend/app/accounts/router.py",
-      "backend/app/accounts/tokens.py",
-      "backend/app/persistence/classroom_models.py"
+      "backend/app/accounts/router.py"
     ],
     "added_files": [],
     "removed_files": [],
-    "classification": "admin_notifications_bulk_actions_activation_and_security_hardening_outside_geometry_core"
+    "classification": "account_lifecycle_lock_unlock_separation_outside_geometry_core"
   },
   "model_artifact_identity": {
     "configured_gemini_model": "gemini-2.5-flash",
@@ -102,7 +107,8 @@
       "docs/evaluation/geometry/runs/hybrid-master-backend-replacement/r1-owner-approval.template.json"
     ],
     "paid_project_confirmed": false,
-    "refresh_receipt_path": "docs/evaluation/geometry/runs/admin-ui-polish/pending_template_refresh.json"
+    "prior_refresh_receipt_path": "docs/evaluation/geometry/runs/admin-ui-polish/pending_template_refresh.json",
+    "refresh_receipt_path": "docs/evaluation/geometry/runs/admin-ui-polish/phase_c_candidate_refresh/pending_template_refresh.json"
   },
   "evaluation_status": "OFFLINE_REVALIDATED_ONLY",
   "benchmark_inheritance_policy": {
@@ -110,6 +116,6 @@
     "historical_scores_copied_to_new_candidate": false,
     "full_gemini_equivalence_claimed": false,
     "slm_full_replacement_claimed": false,
-    "statement": "Historical benchmark results and receipts remain bound strictly to 4978ac01f3240d08ae259d532edcc83c2c5af5e4. The integrated candidate at source commit 6d44c62ca preserves unchanged geometry/AI core (core_evaluation_changed == []) and CACHE_VERSION 158; live evaluation remains PENDING Owner authorization and Local SLM is NOT claimed to have fully replaced Gemini."
+    "statement": "Historical benchmark results and receipts remain bound strictly to 4978ac01f3240d08ae259d532edcc83c2c5af5e4. The integrated candidate at source commit 61c37cb00 preserves unchanged geometry/AI core (core_evaluation_changed == []) and CACHE_VERSION 158; live evaluation remains PENDING Owner authorization and Local SLM is NOT claimed to have fully replaced Gemini."
   }
 }
