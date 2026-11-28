@@ -683,8 +683,9 @@ class TestIntegratedCandidateLineageAndIsolation:
         / "prior-EVALUATION_CANDIDATE-4978ac01f.json"
     )
     # The integrated lineage (Session 1 + Session 2 + worker pool, CACHE 159) frozen just before `main` 7a9dc97bc was
-    # merged in (run local-first-cutover-acceptance). Since then the core evaluation paths changed ONLY by this run's
-    # owner-approved local-first fixes (CACHE 160); main's authentication release must not touch them.
+    # merged in (run local-first-cutover-acceptance). Since then the core evaluation paths changed ONLY by that run's
+    # owner-approved local-first fixes (CACHE 160) and by run semantic-grounding-adaptive-construction (CACHE 161, owner
+    # decision Phase 12); main's authentication release must not touch them.
     INTEGRATED_PRE_MAIN_ARCHIVE = (
         ROOT / "docs" / "evaluation" / "geometry" / "runs" / "local-first-cutover-acceptance" / "archive"
         / "wt3-EVALUATION_CANDIDATE-119e30dc1.json"
@@ -694,6 +695,24 @@ class TestIntegratedCandidateLineageAndIsolation:
         "backend/app/simulation/construction/__init__.py",
         "backend/app/simulation/construction/graph.py",
         "backend/app/simulation/construction/presentation_adapter.py",
+        "backend/app/simulation/semantic_program/domain_profile.py",
+    ]
+    # Run semantic-grounding-adaptive-construction (Phases 3, 5, 8, 9 + the Phase 12 Model 2 hook fix): the diff of the
+    # CACHE 161 freeze vs the CACHE 160 freeze 38cf91953 (archived in that run).
+    SEMANTIC_GROUNDING_CORE_CHANGES = [
+        "backend/app/ai/adaptive_input_router.py",
+        "backend/app/ai/hybrid_offline.py",
+        "backend/app/ai/local_geometry_parser.py",
+        "backend/app/ai/local_slm_extractor.py",
+        "backend/app/ai/slm_verified_normalizer.py",
+        "backend/app/simulation/construction/answer_equivalence.py",
+        "backend/app/simulation/construction/bridge.py",
+        "backend/app/simulation/construction/integration.py",
+        "backend/app/simulation/construction/operators.py",
+        "backend/app/simulation/construction/planner.py",
+        "backend/app/simulation/construction/policy.py",
+        "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-v3_s1.json",
+        "backend/app/simulation/geometry_functions/registry.py",
         "backend/app/simulation/semantic_program/domain_profile.py",
     ]
     RUN_LOGS = (
@@ -740,14 +759,15 @@ class TestIntegratedCandidateLineageAndIsolation:
         assert manifest["cay_lam_viec_sach"] is True
         # 158 = main's security-release candidate (473cb68de); 159 = the integrated candidate after main was merged into
         # the integration branch (Session 1/2 changed core paths on purpose); 160 = the local-first fixes (owner decision,
-        # run local-first-cutover-acceptance) after main 7a9dc97bc was merged in.
-        assert manifest["cache_version"] == CACHE_VERSION == "160"
+        # run local-first-cutover-acceptance) after main 7a9dc97bc was merged in; 161 = semantic grounding v4, local-first
+        # full chain and Model 2 on the hook (run semantic-grounding-adaptive-construction, owner decision Phase 12).
+        assert manifest["cache_version"] == CACHE_VERSION == "161"
 
         pre_main = json.loads(self.INTEGRATED_PRE_MAIN_ARCHIVE.read_text(encoding="utf-8"))
         assert pre_main["cache_version"] == "159" and pre_main["commit_ngan"] == "82f065dcd"
         diff = fz.diff_measured_system_vs_commit(pre_main["commit"])
-        # exactly the owner-approved local-first files: the merge of main added only non-core files (accounts, db)
-        assert diff["core_evaluation_changed"] == self.LOCAL_FIRST_CORE_CHANGES
+        # exactly the owner-approved files of the two runs: the merge of main added only non-core files (accounts, db)
+        assert diff["core_evaluation_changed"] == sorted(set(self.LOCAL_FIRST_CORE_CHANGES) | set(self.SEMANTIC_GROUNDING_CORE_CHANGES))
 
         res = fz.verify_historical_candidate(CANDIDATE, check_git_provenance=True)
         assert res["verdict"] == "PASS", res
@@ -802,7 +822,7 @@ class TestIntegratedCandidateLineageAndIsolation:
         spec.loader.exec_module(lock_mod)
 
         real_lock = json.loads(lock_mod.KHOA.read_text(encoding="utf-8"))
-        assert real_lock["cache_version"] == CACHE_VERSION == "160"  # 158 before the integrated merge, 159 before local-first
+        assert real_lock["cache_version"] == CACHE_VERSION == "161"  # 158 before the integrated merge, 159 before local-first, 160 before semantic grounding v4
         tampered = tmp_path / "tampered.lock.json"
         tampered.write_text(
             json.dumps({**real_lock, "semantic_environment_hash": "f" * 64}),

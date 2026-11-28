@@ -203,9 +203,10 @@ def test_inv_20_candidate_and_cache_verify_only():
     # (integrated Model 1 + Session 2 construction + Shared Contracts P1-P4); 145 = the CACHE 159 re-freeze with the Session 2
     # runtime closure + construction worker pool (run construction-worker-isolation). main's own lineage: 130 = candidate
     # cab9d4ab5 (+email_templates, mailer, tokens in authentication-account-recovery). 148 = 145 + those 3, the CACHE 160
-    # re-freeze after merging main 7a9dc97bc (run local-first-cutover-acceptance). The pin follows the manifest on HEAD;
-    # a changed count means a new freeze.
-    assert payload["actual_historical_so_file"] == payload["expected_so_file"] == 148
+    # re-freeze after merging main 7a9dc97bc (run local-first-cutover-acceptance). 149 = 148 + the shipped Model 2 checkpoint
+    # `construction/policy_artifacts/axo-construction-policy-v3_s1.json`, the CACHE 161 re-freeze (run
+    # semantic-grounding-adaptive-construction). The pin follows the manifest on HEAD; a changed count means a new freeze.
+    assert payload["actual_historical_so_file"] == payload["expected_so_file"] == 149
     assert payload["provenance_matches_head"] is True
 
     # Đảm bảo EVALUATION_CANDIDATE.json không bị thay đổi trong working tree (chỉ verify-only)
