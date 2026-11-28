@@ -88,14 +88,24 @@ SPLITS["test3"] = ("F16_rhombus_prism_right", "F17_right_trapezoid_pyramid_perp_
 SPLITS["accept3"] = tuple(f for f in FAMILIES if f not in SPLITS["test3"])
 # Run `optimized-engine-final-runtime-closure`: accept3 shaped the answer comparator ⇒ exposed; accept4 is the fresh set.
 SPLITS["accept4"] = tuple(f for f in FAMILIES if f not in SPLITS["test3"])
-MULTI_GOAL_RATE = {"test": 0.15, "dev2": 0.25, "test2": 0.25, "test3": 0.25, "accept3": 0.25, "accept4": 0.25}
+# Run `production-runtime-default-cutover` (MODEL2_CONFIRMATORY_PREREGISTRATION.md): fresh confirmatory holdout test4.
+# Added after accept3/accept4 so those split definitions stay exactly as frozen.
+TEST4_FAMILIES = {
+    "F19_rhombus_pyramid_perp_second_vertex": ("pyramid", "rhombus", "perp_b1"),
+    "F20_right_trapezoid_pyramid_perp_second_vertex": ("pyramid", "right_trapezoid", "perp_b1"),
+    "F21_square_pyramid_perp_second_vertex": ("pyramid", "square", "perp_b1"),
+}
+NEW_FAMILIES.update(TEST4_FAMILIES)
+FAMILIES.update(TEST4_FAMILIES)
+SPLITS["test4"] = tuple(TEST4_FAMILIES)
+MULTI_GOAL_RATE = {"test": 0.15, "dev2": 0.25, "test2": 0.25, "test3": 0.25, "accept3": 0.25, "accept4": 0.25, "test4": 0.25}
 BASE_POOL = list("ABCDFJLPQRUXYZ")
 APEX_POOL = ["S", "V", "W"]
 
 
 def _build_new_family(family: str, rng: random.Random) -> dict[str, Any]:
     kind, shape, lateral = NEW_FAMILIES[family]
-    n = {"rhombus": 4, "right_triangle": 3, "cube": 4, "regular_hexagon": 6, "rectangle": 4, "right_trapezoid": 4}[shape]
+    n = {"rhombus": 4, "right_triangle": 3, "cube": 4, "regular_hexagon": 6, "rectangle": 4, "right_trapezoid": 4, "square": 4}[shape]
     base = rng.sample(BASE_POOL, n)
     roles: dict[str, str] = {b: f"base{i}" for i, b in enumerate(base)}
     prems: list[dict[str, Any]] = []
@@ -166,14 +176,15 @@ def _build_new_family(family: str, rng: random.Random) -> dict[str, Any]:
                 prems.append(length("p_e2", base[0], base[3], s2, f"{base[0]}{base[3]} = {_len(s2)}"))
                 prems.append(length("p_e3", base[3], base[2], s3, f"{base[3]}{base[2]} = {_len(s3)}"))
             else:
-                label = {"rhombus": "hình thoi", "rectangle": "hình chữ nhật"}[shape]
+                label = {"rhombus": "hình thoi", "rectangle": "hình chữ nhật", "square": "hình vuông"}[shape]
                 prems.append({"id": "p_shape", "role": "premise", "kind": "polygon_shape", "shape": shape, "points": base, "quotes": [q(f"đáy {B} là {label}")]})
                 if shape == "rhombus":
                     prems.append(length("p_d1", base[0], base[2], 2 * s1, f"{base[0]}{base[2]} = {_len(2 * s1)}"))
                     prems.append(length("p_d2", base[1], base[3], 2 * s2, f"{base[1]}{base[3]} = {_len(2 * s2)}"))
                 else:
                     prems.append(length("p_e1", base[0], base[1], s1, f"{base[0]}{base[1]} = {_len(s1)}"))
-                    prems.append(length("p_e2", base[0], base[3], s2, f"{base[0]}{base[3]} = {_len(s2)}"))
+                    if shape == "rectangle":
+                        prems.append(length("p_e2", base[0], base[3], s2, f"{base[0]}{base[3]} = {_len(s2)}"))
             prems.append({"id": "p_perp", "role": "premise", "kind": "perpendicular", "points_a": [apex, foot], "points_b": list(base), "quotes": [q(f"{apex}{foot} vuông góc ({B})")]})
             prems.append(length("p_h", apex, foot, h, f"{apex}{foot} = {_len(h)}"))
         volume_goal = {"apex": apex, "base": base}
