@@ -123,6 +123,118 @@ def _input_is_goal_operand(state: Any, goal: GoalSpec, oid: str, pts: dict[str, 
     return False
 
 
+_OP_IDX: dict[str, int] = {o: i for i, o in enumerate(OPERATOR_IDS)}
+_CAT_IDX: dict[str, int] = {c: i for i, c in enumerate(OP_CATEGORIES)}
+_GK_IDX: dict[str, int] = {g: i for i, g in enumerate(GOAL_KINDS)}
+_BASE_PREFIX_LEN = len(OPERATOR_IDS) + len(OP_CATEGORIES) + len(GOAL_KINDS)
+
+
+def _count_op_uses(lineage: tuple[str, ...]) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for step in lineage:
+        op_name = step.split("(", 1)[0]
+        counts[op_name] = counts.get(op_name, 0) + 1
+    return counts
+
+
+def candidate_features_batch(
+    state: Any,
+    chart_metric: M.Metric,
+    goals: tuple[GoalSpec, ...],
+    unmet_goals: list[GoalSpec],
+    cands: list[dict[str, Any]],
+    *,
+    state_heuristic: float,
+) -> list[list[float]]:
+    """Optimized V3-opt batched feature extraction over siblings; bit-identical to `[candidate_features(...)]`."""
+    if not cands:
+        return []
+    pts = {oid: o.exact_value for oid, o in state.objects.items() if o.object_kind == "point3"}
+    last_nid = state.nodes[-1].node_id if state.nodes else None
+    rel_kinds = {r[0] for r in state.relations}
+    rel_tail = [1.0 if r in rel_kinds else 0.0 for r in WITNESS_RELATIONS]
+    op_counts = _count_op_uses(state.lineage)
+    depth_f = min(state.depth, 20) / 10.0
+    aux_f = min(state.aux_count, 10) / 5.0
+    pend_f = min(len(state.pending), 5) / 5.0
+    unmet_f = float(len(unmet_goals))
+    goals_f = float(len(goals))
+    heur_f = min(state_heuristic, 6.0) / 3.0
+    log_sib_f = math.log1p(len(cands))
+    goal_first = goals[0] if goals else None
+    goal_by_kind: dict[Any, GoalSpec | None] = {}
+    objs = state.objects
+    last_node_map = state.last_node_by_object
+    goal_memo: dict[tuple[Any, str], bool] = {}
+
+    out: list[list[float]] = []
+    for cand in cands:
+        op = cand["operator_id"]
+        spec = OPERATOR_SPECS.get(op)
+        goal_kind = cand.get("goal_kind")
+        if goal_kind not in goal_by_kind:
+            goal_by_kind[goal_kind] = next((g for g in goals if g.goal_kind == goal_kind), goal_first)
+        gen_goal = goal_by_kind[goal_kind]
+
+        inputs = [state.resolve_alias(v) for v in cand["inputs"].values() if isinstance(v, str)]
+        n_in = len(inputs)
+        n_goal = 0
+        n_aux = 0
+        n_der = 0
+        n_last = 0
+        for oid in inputs:
+            key = (goal_kind, oid)
+            is_g = goal_memo.get(key)
+            if is_g is None:
+                is_g = gen_goal is not None and _input_is_goal_operand(state, gen_goal, oid, pts, chart_metric)
+                goal_memo[key] = is_g
+            if is_g:
+                n_goal += 1
+            obj = objs.get(oid)
+            if obj is not None:
+                orig = obj.origin
+                if orig == "AUXILIARY_CONSTRUCTION":
+                    n_aux += 1
+                elif orig == "DERIVED_OBJECT":
+                    n_der += 1
+            if last_nid is not None and last_node_map.get(oid) == last_nid:
+                n_last += 1
+
+        op_uses = op_counts.get(op, 0)
+        vec = [0.0] * _BASE_PREFIX_LEN
+        oi = _OP_IDX.get(op)
+        if oi is not None:
+            vec[oi] = 1.0
+        if spec is not None:
+            ci = _CAT_IDX.get(spec.category)
+            if ci is not None:
+                vec[len(OPERATOR_IDS) + ci] = 1.0
+        gi = _GK_IDX.get(goal_kind) if isinstance(goal_kind, str) else None
+        if gi is not None:
+            vec[len(OPERATOR_IDS) + len(OP_CATEGORIES) + gi] = 1.0
+        vec.extend((
+            1.0 if cand.get("origin") == "AUXILIARY_CONSTRUCTION" else 0.0,
+            1.0 if cand.get("pending_id") else 0.0,
+            n_in / 4.0,
+            n_goal / 4.0,
+            (n_goal / n_in) if n_in else 0.0,
+            n_aux / 4.0,
+            n_der / 4.0,
+            n_last / 4.0,
+            min(op_uses, 4) / 4.0,
+            depth_f,
+            aux_f,
+            pend_f,
+            unmet_f,
+            goals_f,
+            heur_f,
+            log_sib_f,
+        ))
+        vec.extend(rel_tail)
+        out.append(vec)
+    return out
+
+
 def candidate_features(
     state: Any,
     chart_metric: M.Metric,
@@ -228,20 +340,63 @@ class ConstructionPolicy:
 
     artifact: dict[str, Any]
     file_sha256: str
+    _fast_hidden: int = field(init=False, repr=False, default=0)
+    _lin_w: list[float] = field(init=False, repr=False, default_factory=list)
+    _lin_b: float = field(init=False, repr=False, default=0.0)
+    _W1_s: list[list[float]] = field(init=False, repr=False, default_factory=list)
+    _b1_s: list[float] = field(init=False, repr=False, default_factory=list)
+    _w2: list[float] = field(init=False, repr=False, default_factory=list)
+    _b2: float = field(init=False, repr=False, default=0.0)
+
+    def __post_init__(self) -> None:
+        arch = self.artifact["architecture"]
+        w = self.artifact["weights"]
+        norm = self.artifact["normalization"]
+        mean, std = norm["mean"], norm["std"]
+        inv_std = [1.0 / s for s in std]
+        self._fast_hidden = int(arch["hidden"])
+        if self._fast_hidden == 0:
+            self._lin_w = [wi * inv_s for wi, inv_s in zip(w["w"], inv_std)]
+            self._lin_b = float(w["b"]) - sum(wi * m * inv_s for wi, m, inv_s in zip(w["w"], mean, inv_std))
+        else:
+            self._W1_s = [[wi * inv_s for wi, inv_s in zip(row, inv_std)] for row in w["W1"]]
+            self._b1_s = [
+                float(bj) - sum(wi * m * inv_s for wi, m, inv_s in zip(row, mean, inv_std))
+                for row, bj in zip(w["W1"], w["b1"])
+            ]
+            self._w2 = list(w["w2"])
+            self._b2 = float(w["b2"])
 
     @property
     def model_id(self) -> str:
         return f"{self.artifact['model_id']}@{self.artifact['model_version']}"
 
     def score(self, feats: list[list[float]]) -> list[float]:
-        arch, w, norm = self.artifact["architecture"], self.artifact["weights"], self.artifact["normalization"]
-        mean, std = norm["mean"], norm["std"]
-        out = []
+        out: list[float] = []
+        tanh = math.tanh
+        if self._fast_hidden == 0:
+            lw, lb = self._lin_w, self._lin_b
+            for f in feats:
+                if len(f) != FEATURE_DIM:
+                    raise PolicyLoadError("INCOMPATIBLE_FEATURE_SCHEMA", f"feature dim {len(f)} != {FEATURE_DIM}")
+                s = lb
+                for wi, vi in zip(lw, f):
+                    if vi:
+                        s += wi * vi
+                out.append(s)
+            return out
+        w1_s, b1_s, w2, b2 = self._W1_s, self._b1_s, self._w2, self._b2
         for f in feats:
             if len(f) != FEATURE_DIM:
                 raise PolicyLoadError("INCOMPATIBLE_FEATURE_SCHEMA", f"feature dim {len(f)} != {FEATURE_DIM}")
-            x = [(v - m) / s for v, m, s in zip(f, mean, std)]
-            out.append(mlp_forward(arch, w, x))
+            s = b2
+            for row, bj, w2j in zip(w1_s, b1_s, w2):
+                z = bj
+                for wi, vi in zip(row, f):
+                    if vi:
+                        z += wi * vi
+                s += w2j * tanh(z)
+            out.append(s)
         return out
 
 
@@ -351,6 +506,8 @@ def plan_for_advisor_mode(planner: Any, advisor_mode: str, **plan_kwargs: Any) -
         guide.first_plan_only = os.getenv("AXO_MODEL2_POLICY_FIRST_PLAN_ONLY", "0") == "1"
         stall = os.getenv("AXO_MODEL2_POLICY_STALL_EXPANSIONS")
         guide.stall_expansions = int(stall) if stall and stall.isdigit() else None
+        warm = os.getenv("AXO_MODEL2_POLICY_WARMUP_EXPANSIONS")
+        guide.warmup_m0_expansions = int(warm) if warm and warm.isdigit() else 0
     if os.getenv("AXO_MODEL2_POLICY_RESTART", "1") == "0" and guide is not None:
         res = planner.plan(policy_guide=guide, **plan_kwargs)
     else:
@@ -386,6 +543,7 @@ class PolicyGuide:
     # Search-controller options (default = V2 behaviour: guide the whole search).
     first_plan_only: bool = False  # after the first verified plan, alternatives are searched in M0 order
     stall_expansions: int | None = None  # no verified plan after N expansions ⇒ continue the SAME search in M0 order
+    warmup_m0_expansions: int = 0  # M0-first k-escalation: 0 policy overhead on first k expansions; guides >= k+1 if unsolved
 
     def switch_reason(self, expanded_states: int, solutions: int) -> str | None:
         if self.first_plan_only and solutions >= 1:
@@ -428,6 +586,7 @@ class PolicyGuide:
             "beta": self.beta,
             "first_plan_only": self.first_plan_only,
             "stall_expansions": self.stall_expansions,
+            "warmup_m0_expansions": self.warmup_m0_expansions,
             "calls": self.calls,
             "failures": self.failures,
             "fallback_reason": self.disabled_reason,

@@ -74,23 +74,28 @@ NEW_FAMILIES = {
     "F13_regular_hex_pyramid": ("pyramid", "regular_hexagon", "regular"),
     "F14_regular_hex_prism": ("prism", "regular_hexagon", "regular"),
     "F15_rect_pyramid_perp_second_vertex": ("pyramid", "rectangle", "perp_b1"),
+    # Phase 9 unseen test3 families (preregistered 2026-11-28): rhombus prism & right-trapezoid pyramid/prism
+    "F16_rhombus_prism_right": ("prism", "rhombus", "right"),
+    "F17_right_trapezoid_pyramid_perp_edge": ("pyramid", "right_trapezoid", "perp"),
+    "F18_right_trapezoid_prism_right": ("prism", "right_trapezoid", "right"),
 }
 FAMILIES.update(NEW_FAMILIES)
 SPLITS["dev2"] = ("F11_right_tri_prism", "F12_cube", "F15_rect_pyramid_perp_second_vertex")
 SPLITS["test2"] = ("F10_rhombus_pyramid_perp_edge", "F13_regular_hex_pyramid", "F14_regular_hex_prism")
-# Prospective ACCEPTANCE split (run `optimized-engine-production-hardening`): fresh instances of all 15 families for the
+SPLITS["test3"] = ("F16_rhombus_prism_right", "F17_right_trapezoid_pyramid_perp_edge", "F18_right_trapezoid_prism_right")
+# Prospective ACCEPTANCE split (run `optimized-engine-production-hardening`): fresh instances of all families for the
 # deterministic engine. Not a Model 2 split — never used for training, selection or tuning.
-SPLITS["accept3"] = tuple(FAMILIES)
+SPLITS["accept3"] = tuple(f for f in FAMILIES if f not in SPLITS["test3"])
 # Run `optimized-engine-final-runtime-closure`: accept3 shaped the answer comparator ⇒ exposed; accept4 is the fresh set.
-SPLITS["accept4"] = tuple(FAMILIES)
-MULTI_GOAL_RATE = {"test": 0.15, "dev2": 0.25, "test2": 0.25, "accept3": 0.25, "accept4": 0.25}
+SPLITS["accept4"] = tuple(f for f in FAMILIES if f not in SPLITS["test3"])
+MULTI_GOAL_RATE = {"test": 0.15, "dev2": 0.25, "test2": 0.25, "test3": 0.25, "accept3": 0.25, "accept4": 0.25}
 BASE_POOL = list("ABCDFJLPQRUXYZ")
 APEX_POOL = ["S", "V", "W"]
 
 
 def _build_new_family(family: str, rng: random.Random) -> dict[str, Any]:
     kind, shape, lateral = NEW_FAMILIES[family]
-    n = {"rhombus": 4, "right_triangle": 3, "cube": 4, "regular_hexagon": 6, "rectangle": 4}[shape]
+    n = {"rhombus": 4, "right_triangle": 3, "cube": 4, "regular_hexagon": 6, "rectangle": 4, "right_trapezoid": 4}[shape]
     base = rng.sample(BASE_POOL, n)
     roles: dict[str, str] = {b: f"base{i}" for i, b in enumerate(base)}
     prems: list[dict[str, Any]] = []
@@ -107,6 +112,7 @@ def _build_new_family(family: str, rng: random.Random) -> dict[str, Any]:
     s1, s2, h = rng.randint(1, 4), rng.randint(1, 4), rng.randint(1, 5)
     if s1 == s2:
         s2 = s1 + 1
+    s3 = s1 + rng.randint(1, 3)
     if kind == "prism":
         top = [b + "'" for b in base]
         roles.update({t: f"top{i}" for i, t in enumerate(top)})
@@ -121,6 +127,20 @@ def _build_new_family(family: str, rng: random.Random) -> dict[str, Any]:
             prems.append({"id": "p_ra", "role": "premise", "kind": "right_angle", "at": base[1], "points": [base[0], base[2]], "quotes": [q(f"đáy {B} vuông tại {base[1]}")]})
             prems.append(length("p_e1", base[0], base[1], s1, f"{base[0]}{base[1]} = {_len(s1)}"))
             prems.append(length("p_e2", base[1], base[2], s2, f"{base[1]}{base[2]} = {_len(s2)}"))
+            prems.append(length("p_h", base[0], top[0], h, f"{base[0]}{top[0]} = {_len(h)}"))
+        elif shape == "rhombus":
+            solid = {"solid_name": name, "solid_type": "prism", "right": True, "base_vertices": base, "top_vertices": top, "quote": q(f"Cho lăng trụ đứng {name}")}
+            prems.append({"id": "p_shape", "role": "premise", "kind": "polygon_shape", "shape": "rhombus", "points": base, "quotes": [q(f"đáy {B} là hình thoi")]})
+            prems.append(length("p_d1", base[0], base[2], 2 * s1, f"{base[0]}{base[2]} = {_len(2 * s1)}"))
+            prems.append(length("p_d2", base[1], base[3], 2 * s2, f"{base[1]}{base[3]} = {_len(2 * s2)}"))
+            prems.append(length("p_h", base[0], top[0], h, f"{base[0]}{top[0]} = {_len(h)}"))
+        elif shape == "right_trapezoid":
+            solid = {"solid_name": name, "solid_type": "prism", "right": True, "base_vertices": base, "top_vertices": top, "quote": q(f"Cho lăng trụ đứng {name}")}
+            prems.append({"id": "p_ra1", "role": "premise", "kind": "right_angle", "at": base[0], "points": [base[1], base[3]], "quotes": [q(f"đáy {B} vuông tại {base[0]}")]})
+            prems.append({"id": "p_ra2", "role": "premise", "kind": "right_angle", "at": base[3], "points": [base[0], base[2]], "quotes": [q(f"đáy {B} vuông tại {base[3]}")]})
+            prems.append(length("p_e1", base[0], base[1], s1, f"{base[0]}{base[1]} = {_len(s1)}"))
+            prems.append(length("p_e2", base[0], base[3], s2, f"{base[0]}{base[3]} = {_len(s2)}"))
+            prems.append(length("p_e3", base[3], base[2], s3, f"{base[3]}{base[2]} = {_len(s3)}"))
             prems.append(length("p_h", base[0], top[0], h, f"{base[0]}{top[0]} = {_len(h)}"))
         else:  # regular hexagonal prism
             solid = {"solid_name": name, "solid_type": "prism", "right": True, "regular": True, "base_vertices": base, "top_vertices": top, "quote": q(f"Cho lăng trụ lục giác đều {name}")}
@@ -139,14 +159,21 @@ def _build_new_family(family: str, rng: random.Random) -> dict[str, Any]:
         else:
             foot = base[1] if lateral == "perp_b1" else base[0]
             solid = {"solid_name": name, "solid_type": "pyramid", "apex": apex, "base_vertices": base, "quote": q(f"Cho hình chóp {name}")}
-            label = {"rhombus": "hình thoi", "rectangle": "hình chữ nhật"}[shape]
-            prems.append({"id": "p_shape", "role": "premise", "kind": "polygon_shape", "shape": shape, "points": base, "quotes": [q(f"đáy {B} là {label}")]})
-            if shape == "rhombus":
-                prems.append(length("p_d1", base[0], base[2], 2 * s1, f"{base[0]}{base[2]} = {_len(2 * s1)}"))
-                prems.append(length("p_d2", base[1], base[3], 2 * s2, f"{base[1]}{base[3]} = {_len(2 * s2)}"))
-            else:
+            if shape == "right_trapezoid":
+                prems.append({"id": "p_ra1", "role": "premise", "kind": "right_angle", "at": base[0], "points": [base[1], base[3]], "quotes": [q(f"đáy {B} vuông tại {base[0]}")]})
+                prems.append({"id": "p_ra2", "role": "premise", "kind": "right_angle", "at": base[3], "points": [base[0], base[2]], "quotes": [q(f"đáy {B} vuông tại {base[3]}")]})
                 prems.append(length("p_e1", base[0], base[1], s1, f"{base[0]}{base[1]} = {_len(s1)}"))
                 prems.append(length("p_e2", base[0], base[3], s2, f"{base[0]}{base[3]} = {_len(s2)}"))
+                prems.append(length("p_e3", base[3], base[2], s3, f"{base[3]}{base[2]} = {_len(s3)}"))
+            else:
+                label = {"rhombus": "hình thoi", "rectangle": "hình chữ nhật"}[shape]
+                prems.append({"id": "p_shape", "role": "premise", "kind": "polygon_shape", "shape": shape, "points": base, "quotes": [q(f"đáy {B} là {label}")]})
+                if shape == "rhombus":
+                    prems.append(length("p_d1", base[0], base[2], 2 * s1, f"{base[0]}{base[2]} = {_len(2 * s1)}"))
+                    prems.append(length("p_d2", base[1], base[3], 2 * s2, f"{base[1]}{base[3]} = {_len(2 * s2)}"))
+                else:
+                    prems.append(length("p_e1", base[0], base[1], s1, f"{base[0]}{base[1]} = {_len(s1)}"))
+                    prems.append(length("p_e2", base[0], base[3], s2, f"{base[0]}{base[3]} = {_len(s2)}"))
             prems.append({"id": "p_perp", "role": "premise", "kind": "perpendicular", "points_a": [apex, foot], "points_b": list(base), "quotes": [q(f"{apex}{foot} vuông góc ({B})")]})
             prems.append(length("p_h", apex, foot, h, f"{apex}{foot} = {_len(h)}"))
         volume_goal = {"apex": apex, "base": base}

@@ -1522,17 +1522,18 @@ class DynamicConstructionPlanner:
 
             feats: list[list[float]] = []
             offsets: list[float] | None = None
-            guiding = policy_guide is not None and policy_guide.disabled_reason is None
+            warmup_k = int(getattr(policy_guide, "warmup_m0_expansions", 0) or 0) if policy_guide is not None else 0
+            guiding = (
+                policy_guide is not None
+                and policy_guide.disabled_reason is None
+                and expanded_states > warmup_k
+            )
             if (guiding or experience is not None) and cands:  # no feature work once guidance is off
-                from .policy import candidate_features
+                from .policy import candidate_features_batch
 
                 h_cur = _compute_heuristic(cur, goals)
-                memo: dict[Any, Any] = {}
-                feats = [
-                    candidate_features(cur, frame.chart_metric, goals, unmet_goals, c, n_siblings=len(cands), state_heuristic=h_cur, memo=memo)
-                    for c in cands
-                ]
-                if policy_guide is not None:
+                feats = candidate_features_batch(cur, frame.chart_metric, goals, unmet_goals, cands, state_heuristic=h_cur)
+                if guiding:
                     offsets = policy_guide.offsets(feats)
             outcomes: list[dict[str, Any]] = [{"outcome": "NOT_EVALUATED"} for _ in cands]
             parent_nll = path_nll.get(sig, 0.0)

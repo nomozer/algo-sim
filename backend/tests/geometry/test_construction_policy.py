@@ -354,3 +354,44 @@ def test_trained_policy_mode_on_plan_endpoint(monkeypatch, tmp_path):
         body = r.json()
         assert body["status"] == "SERVED" and body["answer"] == "2a√5/5"
         assert "model2_policy" in json.dumps(body) and (f'"loaded": {str(loaded).lower()}' in json.dumps(body))
+
+
+def test_v3_opt_batched_features_scaled_inference_and_adaptive_warmup(tmp_path):
+    from app.simulation.construction.planner import _collect_typed_views, _compute_heuristic, _generate_candidates
+    from app.simulation.construction.state import PlannerSearchState
+
+    fr = _frame()
+    objs = {}
+    rels = set(r if not r[2] else (r[0], tuple(sorted(r[1]))) for r in fr.given_relations)
+    # Use ExperienceLog from search vs candidate_features_batch on real expanded states
+    log = P.ExperienceLog()
+    dp = DynamicConstructionPlanner(mode="v2")
+    dp.plan(frame=fr, goal_specs=(GOALS[0],), budget=SearchBudget(max_plans=1, max_wall_clock_ms=1e9), experience=log)
+    assert log.expansions
+
+    # Verify V3-opt fast scaled score matches exact mlp_forward within 1e-12 for both hidden=0 and hidden=16
+    for hidden in (0, 16):
+        groups = [{"provenance": "deterministic_verified_search", **g} for g in PIPE.label_problem([{"expansions": log.expansions, "solutions": log.solutions, "status": "GOAL_VERIFIED"}])["groups"]]
+        art, _ = PIPE.train_model(groups, hidden=hidden, lr=0.01, epochs=3, l2=1e-4, seed=1)
+        art = PIPE.finalize_artifact(art, model_id="test-opt", version=f"h{hidden}", parent=None, dataset_sha="0" * 64, config={})
+        pol = P.load_policy_artifact(_write(tmp_path, art, f"h{hidden}.json"))
+        feats = [c["features"] for ex in log.expansions for c in ex["candidates"]]
+        fast = pol.score(feats)
+        slow = [P.mlp_forward(art["architecture"], art["weights"], [(v - m) / s for v, m, s in zip(f, art["normalization"]["mean"], art["normalization"]["std"])]) for f in feats]
+        max_diff = max(abs(a - b) for a, b in zip(fast, slow))
+        assert max_diff < 1e-12, (hidden, max_diff)
+
+    # Verify Adaptive M0-first warmup_m0_expansions incurs 0 policy calls when solved within k expansions,
+    # and still switches cleanly when unsolved after k expansions.
+    lin_art = _artifact([0.2 * ((i % 3) - 1) for i in range(P.FEATURE_DIM)])
+    lin_pol = P.load_policy_artifact(_write(tmp_path, lin_art, "lin.json"))
+    g_warm = P.PolicyGuide(policy=lin_pol, beta=0.5, warmup_m0_expansions=10)
+    res_warm = dp.plan(frame=fr, goal_specs=(GOALS[0],), budget=SearchBudget(max_plans=1, max_wall_clock_ms=1e9), policy_guide=g_warm)
+    assert res_warm.status == "GOAL_VERIFIED"
+    assert g_warm.calls == 0
+
+    g_esc = P.PolicyGuide(policy=lin_pol, beta=0.5, warmup_m0_expansions=1)
+    res_esc = dp.plan(frame=fr, goal_specs=(GOALS[0],), budget=SearchBudget(max_plans=1, max_wall_clock_ms=1e9), policy_guide=g_esc)
+    assert res_esc.status == "GOAL_VERIFIED"
+    assert g_esc.telemetry()["warmup_m0_expansions"] == 1
+
