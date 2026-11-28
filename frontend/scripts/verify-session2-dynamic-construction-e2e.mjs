@@ -24,6 +24,10 @@ const E2E_ADVISOR_MODE = process.env.E2E_MODEL2_ADVISOR_MODE || "off";
 // runs HYBRID_ROUTE_MODE=staging-replay + AXO_DYNAMIC_CONSTRUCTION_MODE=experimental and the UI's REAL /api/analyze is used
 // (no interception): Hybrid answers, the dynamic hook attaches verified plans. Only the Tier C flow runs in this mode.
 const TIER_C_CORPUS = process.env.E2E_TIER_C_CORPUS || "";
+// Optional Tier D/E mode (run local-first-cutover-acceptance): a JSON array of raw Vietnamese texts. The backend runs
+// HYBRID_ROUTE_MODE=local-only-scoped (deterministic parser, verified normalizer, the REAL local Model 1 when needed,
+// no Gemini key) + AXO_DYNAMIC_CONSTRUCTION_MODE=experimental; the UI's real /api/analyze is used, no interception.
+const TIER_D_TEXTS = process.env.E2E_TIER_D_TEXTS || "";
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -172,9 +176,9 @@ async function main() {
         ...process.env,
         ALLOW_LIVE_AI: "0",
         GEMINI_API_KEY: "",
-        HYBRID_ROUTE_MODE: TIER_C_CORPUS ? "staging-replay" : "live",
-        ...(TIER_C_CORPUS ? { HYBRID_REPLAY_CORPUS: resolve(TIER_C_CORPUS) } : {}),
-        AXO_DYNAMIC_CONSTRUCTION_MODE: TIER_C_CORPUS ? "experimental" : "off",
+        HYBRID_ROUTE_MODE: TIER_D_TEXTS ? "local-only-scoped" : TIER_C_CORPUS ? "staging-replay" : "live",
+        ...(TIER_C_CORPUS && !TIER_D_TEXTS ? { HYBRID_REPLAY_CORPUS: resolve(TIER_C_CORPUS) } : {}),
+        AXO_DYNAMIC_CONSTRUCTION_MODE: TIER_C_CORPUS || TIER_D_TEXTS ? "experimental" : "off",
         AXO_MODEL2_ADVISOR_MODE: E2E_ADVISOR_MODE,
         // the experimental construction routes are off (404) by default; this test backend opens them
         AXO_CONSTRUCTION_ROUTES: "open",
@@ -252,9 +256,12 @@ async function main() {
         && canvas && canvas.getBoundingClientRect().width > 0);
     }, null, { timeout });
 
-    if (TIER_C_CORPUS) {
+    if (TIER_C_CORPUS || TIER_D_TEXTS) {
       // Tier C-offline: the REAL /api/analyze (staging-replay extraction → Hybrid → dynamic hook), no interception.
-      const texts = Object.keys(JSON.parse(readFileSync(resolve(TIER_C_CORPUS), "utf8")).outputs);
+      // Tier D/E: the same flow with local-only extraction (parser / verified normalizer / real Model 1).
+      const texts = TIER_D_TEXTS
+        ? JSON.parse(readFileSync(resolve(TIER_D_TEXTS), "utf8"))
+        : Object.keys(JSON.parse(readFileSync(resolve(TIER_C_CORPUS), "utf8")).outputs);
       const cases = [];
       const leakRe = /\b[A-Za-z][A-Za-z0-9]*_[A-Za-z0-9_]+\b/g;
       for (const [idx, text] of texts.entries()) {
@@ -265,7 +272,8 @@ async function main() {
         const send = page.locator('#btn-composer-send[data-composer-state="ready"]');
         await send.waitFor({ state: "visible", timeout: 5_000 });
         const t0 = Date.now();
-        const respP = page.waitForResponse((r) => r.url().endsWith("/api/analyze") && r.request().method() === "POST", { timeout: 30_000 });
+        const respP = page.waitForResponse((r) => r.url().endsWith("/api/analyze") && r.request().method() === "POST",
+          { timeout: TIER_D_TEXTS ? 120_000 : 30_000 });  // a Model-1-required problem takes 7-17 s on CPU
         await send.click();
         const resp = await respP;
         const tResp = Date.now();
@@ -292,13 +300,25 @@ async function main() {
           ms: { submit_to_response: tResp - t0, submit_to_canvas: tCanvas - t0, submit_to_plan_switcher: tSwitcher - t0, submit_to_usable: tUsable - t0 },
         };
         assert(resp.status() === 200 && rec.route_d_status === "SERVED", `Tier C: Hybrid must serve (${resp.status()})`);
-        assert(rec.plans_attached >= 1 && rec.answer_agreement === "EQUIVALENT", `Tier C: verified plans must be attached: ${JSON.stringify(rec)}`);
-        assert(leaks.length === 0, `Tier C: machine ids visible: ${leaks.join(", ")}`);
+        if (TIER_D_TEXTS) {
+          // Construction may legitimately skip a goal; what may never happen is a plan without exact agreement.
+          assert(rec.plans_attached === 0 || rec.answer_agreement === "EQUIVALENT", `Tier E: attached plans must agree exactly: ${JSON.stringify(rec)}`);
+        } else {
+          assert(rec.plans_attached >= 1 && rec.answer_agreement === "EQUIVALENT", `Tier C: verified plans must be attached: ${JSON.stringify(rec)}`);
+        }
+        if (leaks.length) {
+          const bodyText = (await page.locator("body").innerText()) || "";
+          const at = bodyText.indexOf(leaks[0]);
+          rec.leak_context = `case ${idx}: ` + bodyText.slice(Math.max(0, at - 400), at + 200).replace(/\s+/g, " ");
+        }
+        assert(leaks.length === 0, `Tier C: machine ids visible: ${leaks.join(", ")} :: ${rec.leak_context || ""}`);
         cases.push(rec);
       }
-      writeFileSync(join(outDir, "TIER_C_BROWSER_REPORT.json"), JSON.stringify({
-        schema_version: "tier-c-offline-browser/1",
-        tier: "C-offline (real /api/analyze, staging-replay extraction from local-parser payloads, dynamic hook experimental)",
+      writeFileSync(join(outDir, TIER_D_TEXTS ? "TIER_E_LOCAL_FIRST_BROWSER_REPORT.json" : "TIER_C_BROWSER_REPORT.json"), JSON.stringify({
+        schema_version: TIER_D_TEXTS ? "tier-e-local-first-browser/1" : "tier-c-offline-browser/1",
+        tier: TIER_D_TEXTS
+          ? "E (real /api/analyze, HYBRID_ROUTE_MODE=local-only-scoped: parser / verified normalizer / real local Model 1, no Gemini key, dynamic hook experimental)"
+          : "C-offline (real /api/analyze, staging-replay extraction from local-parser payloads, dynamic hook experimental)",
         started_at: startedAt,
         backend_boot_ms: bootMs,
         page_errors: pageErrors,

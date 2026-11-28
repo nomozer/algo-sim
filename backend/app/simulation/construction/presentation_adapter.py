@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Scene3D compatibility adapter (`construction-scene3d-bridge/2`) and presentation step auditor."""
+"""Scene3D compatibility adapter (`construction-scene3d-bridge/3`) and presentation step auditor."""
 from __future__ import annotations
 
 import re
@@ -23,7 +23,9 @@ def _apply_learner_names(scene: dict[str, Any], names: dict[str, str]) -> None:
     machine ids (entity id ≠ display label)."""
     if not names:
         return
-    pat = re.compile(r"\b(" + "|".join(re.escape(k) for k in sorted(names, key=len, reverse=True)) + r")\b")
+    # Prime-aware boundaries: `\b` cannot close after the prime of a vertex id ("ln_A_A' và BD"), so `\b…\b` left every
+    # line through a primed vertex as a raw machine id in learner text (run local-first-cutover-acceptance, Tier E).
+    pat = re.compile(r"(?<![\w'′])(" + "|".join(re.escape(k) for k in sorted(names, key=len, reverse=True)) + r")(?![\w'′])")
     sub = lambda t: pat.sub(lambda m: names[m.group(1)], t) if isinstance(t, str) else t  # noqa: E731
     for o in scene["objects"]:
         if o["id"] in names:

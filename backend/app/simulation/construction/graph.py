@@ -489,8 +489,8 @@ def _friendly_learner_text(node: ConstructionNode, out_objs: tuple[str, ...], na
     if isinstance(raw_hint, str) and raw_hint.strip():
         txt = raw_hint.strip()
         for raw_id in sorted(set([*node.object_refs, *out_objs, *(names or {})]), key=len, reverse=True):
-            if MACHINE_ID_RE.fullmatch(raw_id):
-                txt = re.sub(rf"\b{re.escape(raw_id)}\b", _friendly_obj_name(raw_id, names), txt)
+            if MACHINE_ID_RE.fullmatch(raw_id.rstrip("'′")):  # ids through a primed vertex end in a prime ("ln_A_A'")
+                txt = re.sub(rf"(?<![\w'′]){re.escape(raw_id)}(?![\w'′])", _friendly_obj_name(raw_id, names), txt)
         if not any(tok in txt for tok in ("op.", "n_step_", "VERIFIED", "schema_version")) and not MACHINE_ID_RE.search(txt):
             return txt
     listed = ", ".join(_friendly_obj_name(oid, names) for oid in out_objs)
