@@ -69,7 +69,8 @@ _YES_NO_RE = re.compile(
     re.IGNORECASE | re.UNICODE,
 )
 _PROOF_GOAL_RE = re.compile(
-    r"\b(?:chứng\s+minh(?:\s+rằng)?|chứng\s+tỏ(?:\s+rằng)?|cmr|chỉ\s+ra(?:\s+rằng)?|"
+    r"(?:^\s*(?:(?:câu|bài)\s+\d+\s*[:.)]\s*|[a-d][.)]\s*)?cm\s*:\s*\S)|"
+    r"\b(?:chứng\s+minh(?:\s+rằng)?|chứng\s+tỏ(?:\s+rằng)?|cmr|c\s*/\s*m(?:\s+rằng)?|chỉ\s+ra(?:\s+rằng)?|"
     r"giải\s+thích|kiểm\s+chứng|vì\s+sao|tại\s+sao)\b",
     re.IGNORECASE | re.UNICODE,
 )

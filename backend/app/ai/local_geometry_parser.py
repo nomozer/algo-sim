@@ -369,7 +369,7 @@ _COMPUTABLE_LATER_SUBQ_RE = re.compile(
 
 _PURE_PROOF_OR_INTERSECTION_SUBQ_LINE_RE = re.compile(
     r"(?m)^[ \t]*[a-c][.)]\s+(?!(?:[^\n]*\b(?i:gọi|biết|sao\s+cho|giả\s+sử|lấy|cho)\b|[^\n]*=))"
-    r"(?i:chứng\s+m[iì]nh\b|tìm\s+giao\s+tuyến\s+của\s+hai\s+mặt\s+phẳng\b)[^\n.?!]*[.?!]?[ \t]*\n?"
+    r"(?i:chứng\s+m[iì]nh\b|chứng\s+tỏ\b|cmr\b|c\s*/\s*m\b|tìm\s+giao\s+tuyến\s+của\s+hai\s+mặt\s+phẳng\b)[^\n.?!]*[.?!]?[ \t]*\n?"
 )
 
 
@@ -501,7 +501,8 @@ def split_into_clauses(text: str) -> list[ClauseSpan]:
 # ── Stage 4 & 5: Grammar / Rule-Based Semantic Parser -> Typed Semantic AST ──────────────────────────────────────────
 
 _QUESTION_STARTER_RE = re.compile(
-    r"(?:^|\b)(?:tính|tìm|xác\s+định|hỏi|hãy\s+cho\s+biết|cho\s+(?:em|mình|tôi|tớ|bạn)\s+biết|dựng|vẽ|mô\s+phỏng|cho\s+mình\s+xem|chứng\s+minh|bao\s+nhiêu|mấy)\b|\?|(?<!\w)(?:bằng|là)\s*:?\s*$",
+    r"^\s*(?:(?:câu|bài)\s+\d+\s*[:.)]\s*|[a-d][.)]\s*|(?:và|rồi|từ\s+đó|suy\s+ra)\s+)?(?:(?:cmr|c\s*/\s*m)\b|cm\s*:)|"
+    r"(?:^|\b)(?:tính|tìm|xác\s+định|hỏi|hãy\s+cho\s+biết|cho\s+(?:em|mình|tôi|tớ|bạn)\s+biết|dựng|vẽ|mô\s+phỏng|cho\s+mình\s+xem|chứng\s+minh|chứng\s+tỏ|bao\s+nhiêu|mấy)\b|\?|(?<!\w)(?:bằng|là)\s*:?\s*$",
     re.IGNORECASE | re.UNICODE,
 )
 
@@ -1250,7 +1251,9 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         r"|Hỏi\s+sau\s+bao\s+nhiêu\s+phút.*"
         r"|Tìm\s+tập\s+hợp\s+các\s+điểm.*"
         r"|Dựng\s+ảnh\s+của\s+.*qua\s+phép\s+tịnh\s+tiến.*"
-        r"|Chứng\s+minh(?:\s+rằng)?.*)",
+        r"|Chứng\s+minh(?:\s+rằng)?.*"
+        r"|Chứng\s+tỏ(?:\s+rằng)?.*"
+        r"|^\s*(?:(?:câu|bài)\s+\d+\s*[:.)]\s*|[a-d][.)]\s*|(?:và|rồi|từ\s+đó|suy\s+ra)\s+)?(?:(?:cmr|c\s*/\s*m)(?:\s+rằng)?(?=\s+\S)|cm\s*:\s*\S).*)",
         ctext_norm,
         re.IGNORECASE | re.UNICODE,
     )

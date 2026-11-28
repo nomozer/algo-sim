@@ -144,3 +144,17 @@ Every one of the `34` unverified positives passed AxoV9 entity/goal extraction (
 
 - **Proposal (`NOT` applied during Phase 7, keeping `IP-3` score integrity intact):** Zero Model 1 GGUF retraining is justified because `AxoV9` extracted `41/41` entities and goals on invoked positives; a future grounded-normalizer/Source-Gate update should target measure-after-name with figure-note parentheses (`IP3S06..15`), goal-first solid resolution (`IP3S16..20`), cuboid box premise linking with `còn đường cao` (`IP3L03..33`), and `P3M10`-style cube lateral-edge entailment (`IP3E09..12`). After any such update, `IP-3` becomes `EXPOSED` and must be re-tested on a new sealed intake batch per [`INDEPENDENT_CORPUS_PROTOCOL.md`](INDEPENDENT_CORPUS_PROTOCOL.md).
 
+
+### 3.8 Step 7.4 Post-Fix Defect Closure (`POST_FIX_EXPOSED` — `IP3NG06`)
+
+*(Frozen `IP-3` arm scores in §3.1–§3.3 remain **unchanged** — `Arm B/C` positive served `106/140`, negative safety raw `42/44` / adjudicated `42/43`. Only post-fix regression unit checks and isolated `POST_FIX_EXPOSED` verification on `IP3NG06` were executed.)*
+
+- **Root Cause (`local_geometry_parser.py` & `slm_verified_normalizer.py`):** In `local_geometry_parser.py`, `m_unsup` inside `_parse_clause_into_ast` emitted `unresolved=[{"kind": "unsupported", ...}]` only for `Chứng minh (rằng)` and missed abbreviated proof-goal openers (`CMR`, `c/m`, `CM:`, `Chứng tỏ`), allowing `"CMR khoảng cách từ I đến (HJK) bằng √2."` to fall through to `CLAUSE_BENIGN_DISCOURSE` while `sg1: construct_object` satisfied goal presence, producing a 0-math-goal `SERVED` (`answers={}`). `_PROOF_GOAL_RE` in `slm_verified_normalizer.py` also lacked `c/m` and `CM:`.
+- **Single-Authority Fix:**
+  - Extended `m_unsup` (`local_geometry_parser.py`) to match `Chứng tỏ (rằng)` and clause-initial abbreviated proof verbs (`cmr`, `c/m`, `cm:`), preserving non-initial/bare segment labels such as `CM` (`"Tính độ dài CM."`) and triangle labels (`"tam giác CMR"`).
+  - Extended `_QUESTION_STARTER_RE` and `_PURE_PROOF_OR_INTERSECTION_SUBQ_LINE_RE` (`local_geometry_parser.py`), plus `_PROOF_GOAL_RE` (`slm_verified_normalizer.py`), without altering any public refusal code or adding parallel parsers.
+- **Red-First New Tests (`backend/tests/geometry/test_semantic_grounding_safety.py`):**
+  - Added `test_abbreviated_proof_goals_refused` (4 new non-`IP-3` problems using `CMR`, `cmr`, `c/m`, `CM:`) and `test_cm_segment_and_standard_controls_served` (2 positive controls including `"Tính độ dài CM."`). Verified `4 failed, 2 passed` before the fix; `6 passed` after the fix.
+- **Suite & `POST_FIX_EXPOSED` Verification:**
+  - Ran `tests/geometry/test_semantic_grounding_safety.py`, `tests/geometry/test_local_first_full_chain_routing.py`, `tests/test_cache_*_invalidation.py`, `tests/geometry/test_student_ready_geometry.py`, and `tests/geometry/test_grounded_vietnamese_understanding.py`: **`114 passed, 1 xfailed (P3M10), 1 failed`** (sole failure: expected `test_route_d_cache_policy_tracks_cache_version_140_and_lockfile` pending Phase 12 refreeze).
+  - Isolated `IP3NG06` `POST_FIX_EXPOSED` check (`route_text_input_local_slm`, `model_key="v9-active"`, `closure_mode="v9-closure"`, `normalizer_version="v4"`): `status="REFUSED"`, `chosen_route="LOCAL_DETERMINISTIC_HYBRID"`, `reason_code="OUT_OF_SCOPE"`, `answers=None`.

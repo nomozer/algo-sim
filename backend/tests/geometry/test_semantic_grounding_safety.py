@@ -362,3 +362,36 @@ def test_metamorphic_relabeling_and_rescaling(text: str, expected_status: str):
     else:
         res = _eval_v4_gate(text)
     assert res["status"] == expected_status, res
+
+
+# ---------------------------------------------------------------------------
+# 9. Step 7.4: Abbreviated proof-goal (CMR / c/m / CM:) refusal + CM segment control
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4, SA ⊥ (ABCD), SA = 4. CMR khoảng cách từ A đến (SBC) bằng 2√2.",
+        "Cho hình lập phương ABCD.A'B'C'D' cạnh 3. cmr BD ⊥ (ACC'A').",
+        "Cho hình chóp S.ABC có đáy ABC là tam giác đều cạnh 2, SA ⊥ (ABC), SA = 2. c/m góc giữa SB và (ABC) bằng 45°.",
+        "Cho hình lăng trụ đứng ABC.A'B'C' có đáy ABC vuông tại A, AB = 3, AC = 4, AA' = 5. CM: BC' = 5√2.",
+    ],
+)
+def test_abbreviated_proof_goals_refused(text: str):
+    res = _eval_v4_gate(text)
+    assert res["status"] == "REFUSED", res
+    assert res["refusal_code"] == "OUT_OF_SCOPE", res
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2, SA ⊥ (ABCD), SA = 2, M là trung điểm SB. Tính độ dài CM.",
+        "Cho hình chóp S.ABC có SA ⊥ (ABC), tam giác ABC vuông tại B, AB = 2, BC = 2, SA = 3. Tính độ dài SC.",
+    ],
+)
+def test_cm_segment_and_standard_controls_served(text: str):
+    res = _eval_v4_gate(text)
+    assert res["status"] == "SERVED", res
+
