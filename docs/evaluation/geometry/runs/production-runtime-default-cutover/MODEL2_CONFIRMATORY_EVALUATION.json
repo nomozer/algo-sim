@@ -1,0 +1,91 @@
+{
+  "schema": "axo-model2-confirmatory-evaluation/1",
+  "preregistration": "docs/evaluation/geometry/runs/production-runtime-default-cutover/MODEL2_CONFIRMATORY_PREREGISTRATION.md",
+  "optimization_spec": "docs/evaluation/geometry/runs/production-runtime-default-cutover/MODEL2_CONTROLLER_OPTIMIZATION_SPEC.md",
+  "evidence_class": "CONFIRMATORY_HOLDOUT (test4 opened ONCE after committed selection) + product set re-measure + Windows/Linux HTTP P2/L",
+  "external_ai_calls": 0,
+  "test4_sha256": "acdb3d53a5ee0728e51b8bd0df246af8ac63a2cf58df6d229019de36397db1a6",
+  "policy_artifact": {
+    "path": "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-v3_s1.json",
+    "sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa",
+    "note": "Selected baseline weights are v3_s1, NOT V4 corrective weights; V1-V4 weights and datasets are preserved untouched with zero V5 training."
+  },
+  "selection_phase_recap": {
+    "eligible": [],
+    "selected": null,
+    "verdict": "NONE_ELIGIBLE_MODEL2_DEFAULT_BLOCKED"
+  },
+  "confirmatory_in_process": {
+    "source": "results/model2_confirmatory.json",
+    "test4_full_bundle_max_plans_3": {
+      "clusters": 89,
+      "bootstrap_resamples": 10000,
+      "M0": {"solved": 119, "plans_total": 162, "p50_ms": 8.209, "p95_ms": 70.103, "policy_calls_total": 0, "m0_restarts": 0},
+      "C161": {"solved": 119, "plans_total": 162, "p50_ms": 9.328, "p95_ms": 70.822, "policy_calls_total": 210, "m0_restarts": 1, "answer_mismatch": 0, "lost": 0, "gained": 0, "items_with_fewer_plans": 0, "p50_ratio": 1.1363, "p50_ratio_ci95": [1.0415, 1.3241], "p95_ratio": 1.0103, "p95_ratio_ci95": [0.9887, 1.2021]},
+      "V2_k2": {"solved": 119, "plans_total": 162, "p50_ms": 8.507, "p95_ms": 71.839, "policy_calls_total": 102, "m0_restarts": 1, "answer_mismatch": 0, "lost": 0, "gained": 0, "items_with_fewer_plans": 0, "p50_ratio": 1.0363, "p50_ratio_ci95": [0.9983, 1.1820], "p95_ratio": 1.0248, "p95_ratio_ci95": [0.9638, 1.0675]},
+      "V2_k4": {"solved": 119, "plans_total": 162, "p50_ms": 8.477, "p95_ms": 71.801, "policy_calls_total": 70, "m0_restarts": 1, "answer_mismatch": 0, "lost": 0, "gained": 0, "items_with_fewer_plans": 0, "p50_ratio": 1.0326, "p50_ratio_ci95": [1.0196, 1.2032], "p95_ratio": 1.0242, "p95_ratio_ci95": [0.9980, 1.1327]},
+      "V2_k8": {"solved": 119, "plans_total": 162, "p50_ms": 8.718, "p95_ms": 75.353, "policy_calls_total": 44, "m0_restarts": 1, "answer_mismatch": 0, "lost": 0, "gained": 0, "items_with_fewer_plans": 0, "p50_ratio": 1.0620, "p50_ratio_ci95": [1.0110, 1.1981], "p95_ratio": 1.0749, "p95_ratio_ci95": [0.9786, 1.2083]}
+    },
+    "test4_first_plan_secondary": {
+      "M0": {"solved": 119, "plans_total": 119, "p50_ms": 4.854, "p95_ms": 13.922},
+      "C161": {"solved": 119, "plans_total": 119, "p50_ms": 5.509, "p95_ms": 12.250, "p50_ratio": 1.1349, "p95_ratio": 0.8799, "p95_ratio_ci95": [0.5619, 1.1788]},
+      "V2_k2": {"solved": 119, "plans_total": 119, "p50_ms": 5.072, "p95_ms": 13.852, "p50_ratio": 1.0449, "p95_ratio": 0.9950},
+      "V2_k4": {"solved": 119, "plans_total": 119, "p50_ms": 5.165, "p95_ms": 13.782, "p50_ratio": 1.0641, "p95_ratio": 0.9899},
+      "V2_k8": {"solved": 119, "plans_total": 119, "p50_ms": 5.207, "p95_ms": 15.047, "p50_ratio": 1.0727, "p95_ratio": 1.0808}
+    },
+    "D2_product_full_bundle_recheck": {
+      "clusters": 222,
+      "M0": {"solved": 213, "plans_total": 264, "p50_ms": 4.284, "p95_ms": 345.572, "policy_calls_total": 0},
+      "C161": {"solved": 213, "plans_total": 264, "p50_ms": 4.941, "p95_ms": 367.292, "policy_calls_total": 200, "p50_ratio": 1.1534, "p50_ratio_ci95": [1.1088, 1.2982], "p95_ratio": 1.0629, "p95_ratio_ci95": [0.9896, 1.1528]},
+      "V2_k2": {"solved": 213, "plans_total": 264, "p50_ms": 4.799, "p95_ms": 346.747, "policy_calls_total": 72, "p50_ratio": 1.1202, "p50_ratio_ci95": [1.0666, 1.2065], "p95_ratio": 1.0034, "p95_ratio_ci95": [0.9518, 1.0867]},
+      "V2_k4": {"solved": 213, "plans_total": 264, "p50_ms": 4.826, "p95_ms": 372.138, "policy_calls_total": 55, "p50_ratio": 1.1265, "p50_ratio_ci95": [1.0537, 1.2659], "p95_ratio": 1.0769, "p95_ratio_ci95": [0.8636, 1.1269]},
+      "V2_k8": {"solved": 213, "plans_total": 264, "p50_ms": 4.872, "p95_ms": 375.764, "policy_calls_total": 31, "p50_ratio": 1.1373, "p50_ratio_ci95": [1.0913, 1.2697], "p95_ratio": 1.0874, "p95_ratio_ci95": [0.9730, 1.2053]}
+    }
+  },
+  "product_http_p2_and_linux_l": {
+    "source_p2_linux_l": "results/model2_p2_linux_l.json",
+    "cases": "20 parser-positive problems (4 D2 >8-expansion problems P3T17/P3W07/P3W08/P3G11 + 16 IP-3 parser problems) x 2 miss reps = 40 requests per arm per OS",
+    "windows_p2": {
+      "M0": {"requests": 40, "served_ok": 40, "attached_ok": 40, "equivalent_ok": 40, "http_p50_ms": 135.117, "http_p95_ms": 414.193, "dyn_elapsed_p50_ms": 28.713, "dyn_elapsed_p95_ms": 326.050, "netguard_entries": 0},
+      "V2_k8": {"requests": 40, "served_ok": 40, "attached_ok": 40, "equivalent_ok": 40, "model2_loaded_count": 40, "model2_calls_total": 62, "searches_with_policy_calls": 8, "m0_restarts": 0, "load_failures": [], "http_p50_ms": 114.906, "http_p95_ms": 422.053, "dyn_elapsed_p50_ms": 26.184, "dyn_elapsed_p95_ms": 329.339, "netguard_entries": 0},
+      "p50_http_ratio": 0.8504,
+      "p95_http_ratio": 1.0190,
+      "p50_dyn_ratio": 0.9119,
+      "p95_dyn_ratio": 1.0101,
+      "answer_mismatch_count": 0
+    },
+    "linux_l_4vcpu": {
+      "container_image": "wt3-p13-backend:model1",
+      "cpus": 4,
+      "network": "none",
+      "M0": {"requests": 40, "served_ok": 40, "attached_ok": 40, "equivalent_ok": 40, "http_p50_ms": 116.985, "http_p95_ms": 409.814, "dyn_elapsed_p50_ms": 26.075, "dyn_elapsed_p95_ms": 333.807, "netguard_entries": 0},
+      "V2_k8": {"requests": 40, "served_ok": 40, "attached_ok": 40, "equivalent_ok": 40, "model2_loaded_count": 40, "model2_calls_total": 62, "searches_with_policy_calls": 8, "m0_restarts": 0, "load_failures": [], "http_p50_ms": 116.616, "http_p95_ms": 402.113, "dyn_elapsed_p50_ms": 25.824, "dyn_elapsed_p95_ms": 309.501, "netguard_entries": 0},
+      "p50_http_ratio": 0.9968,
+      "p95_http_ratio": 0.9812,
+      "p50_dyn_ratio": 0.9904,
+      "p95_dyn_ratio": 0.9272,
+      "answer_mismatch_count": 0
+    },
+    "cross_platform_windows_vs_linux_answer_mismatches": 0,
+    "ip3_linux_companion_post_e": {
+      "m0_source": "results/linux/p4-t4-post-e-m0.json",
+      "m2_c161_source": "results/linux/p4-t4-post-e-m2.json",
+      "note": "On 140 IP-3 positives with DC=experimental M0 vs C161 (warmup=0): 133/133 attached in both; M0 parser+DC HTTP p95=[517.9, 519.6, 522.8] ms; C161 parser+DC HTTP p95=[518.6, 498.0, 637.4] ms with 92 policy calls per rep."
+    }
+  },
+  "gate_verdict": {
+    "safety_invariants": "PASS (0 answer mismatches, 0 lost solutions, 0 fewer plans, 100% L0-L4 across test4, D2, P2, Linux L)",
+    "P1_runtime_artifact": "PASS (verified SHA-256 loading on Windows and Linux worker processes, 0 load failures)",
+    "R1_non_inferiority_d2": "FAIL (all learned arms C161/V2_k2/V2_k4/V2_k8 show D2 p50_ratio 1.1202-1.1534 > 1.05 due to controller wrapper + fallback overhead over 4.284 ms M0 median)",
+    "R1_superiority_test4": "FAIL (neither p50 nor p95 95% CI upper bound < 1.0 on test4; M0 already solves 119/119 in p50=8.209 ms, p95=70.103 ms)",
+    "P2_and_linux_L": "PASS_EXECUTION_EQUIVALENCE (62 real V2_k8 calls executed on Windows & Linux HTTP, 0 mismatches, 0 netguard entries; does not override D2 non-inferiority failure)",
+    "decision_c_verdict": "BLOCKED",
+    "source_default_action": "Keep AXO_MODEL2_ADVISOR_MODE=off"
+  },
+  "corrective_learning_attribution_4_claims": {
+    "claim_1_v3_to_v4_corrective_training_on_dev": "HISTORICAL_DEV_RESULT: V3->V4 corrective learning artifacts and dev comparisons remain archived and intact in the candidate-161 evidence chain.",
+    "claim_2_learned_policy_on_structural_holdout_test4": "MEASURED_HERE (one-shot test4, F19-F21, N=119 across 89 clusters): C161 and V2_k* solve 119/119 with 0 mismatches/0 lost/1 m0_restart, but show no end-to-end speed superiority over deterministic M0 (full-bundle p50_ratio 1.0326-1.1363, p95_ratio 1.0103-1.0749).",
+    "claim_3_controller_execution_overhead_on_d2": "MEASURED_HERE (D2 N=222): O1/O2/O3 cut policy_calls_total from 200 (C161) to 31 (V2_k8) and removed m0_restarts on D2, yet plan_for_advisor_mode -> policy_guide_from_env -> plan_with_policy_fallback wrapper overhead still causes D2 p50_ratio=1.1202-1.1534 over M0 (4.284 ms).",
+    "claim_4_final_product_latency": "DISTINGUISHED: Product P2 / Linux L with V2_k8 shows near-parity on the 20-problem heavy HTTP mix (dyn_elapsed p95 ratio 1.0101 Windows / 0.9272 Linux), whereas selected weights are v3_s1 (not V4 corrective weights) and full D2 fails non-inferiority; therefore zero corrective-learning product speedup is claimed and Model 2 default remains BLOCKED."
+  }
+}
