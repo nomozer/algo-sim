@@ -56,6 +56,8 @@ SUPPORTED_GOAL_KINDS = frozenset({
     "angle_plane_plane",
     "polygon_area",
     "section_area",
+    "construct_section",
+    "construct_intersection_line",
     "solid_volume",
     "construct_point",
     "unsupported_goal",
@@ -470,6 +472,45 @@ def _exec_plane_through_point_parallel_plane(
         ],
         "verification_evidence": {"parallel_planes": True, "anchor_signed_eval": "0"},
         "exact_computation_ref": "kernel.plane_through_point_parallel_to",
+    }
+
+
+def _exec_plane_through_point_parallel_two_lines(
+    inputs: dict[str, Any],
+    params: dict[str, Any],
+    chart_metric: M.Metric | None,
+) -> dict[str, Any]:
+    pt: E.Point3 = inputs["point"]
+    l1: E.Line3 = inputs["line1"]
+    l2: E.Line3 = inputs["line2"]
+    n = l1.direction.cross(l2.direction)
+    if n.is_zero():
+        raise VerificationError(
+            "NON_UNIQUE_AUXILIARY",
+            "L1",
+            "Two lines are parallel or coincident; plane through point parallel to both is not unique.",
+        )
+    pl = E.Plane3(pt, n)
+    ev_pt = verify_point_on_plane(pt, pl, chart_metric)
+    if pl.normal.dot(l1.direction) != 0 or pl.normal.dot(l2.direction) != 0:
+        raise VerificationError("UNVERIFIED_CONSTRUCTION", "L2", "Plane normal is not orthogonal to both line directions.")
+    pk = canonical_point_key(pt)
+    plk = canonical_plane_key(pl)
+    rels: list[tuple[str, tuple[str, ...], bool]] = [("point_on_plane", (pk, plk), False)]
+    for ln in (l1, l2):
+        lk = canonical_line_key(ln)
+        rel_name = "line_in_plane" if pl.signed_eval(ln.point) == 0 else "parallel_line_plane"
+        rels.append((rel_name, (lk, plk), False))
+    return {
+        "outputs": {"plane": pl},
+        "canonical_keys": {"plane": plk},
+        "derived_constraints": [
+            f"point_on_plane({pk}, {plk})",
+            f"plane_parallel_dirs({canonical_line_key(l1)}, {canonical_line_key(l2)})",
+        ],
+        "relations": rels,
+        "verification_evidence": {**ev_pt, "dot_l1": "0", "dot_l2": "0"},
+        "exact_computation_ref": "exact.Plane3(point_parallel_two_lines)",
     }
 
 
@@ -1110,6 +1151,25 @@ OPERATOR_SPECS: dict[str, OperatorSpec] = {
         unification_decision="DEFER_PROPOSE_REGISTRY_ADDITION",
         exact_kernel_backing="kernel.plane_through_point_parallel_to",
         executor=_exec_plane_through_point_parallel_plane,
+    ),
+    "op.plane_through_point_parallel_two_lines": OperatorSpec(
+        operator_id="op.plane_through_point_parallel_two_lines",
+        category="plane",
+        input_types=("point3", "line3", "line3"),
+        preconditions=("not parallel(line1, line2)",),
+        applicable_object_types=("point3", "line3"),
+        output_types=("plane3",),
+        derived_relationships=("point_on_plane", "parallel_line_plane", "line_in_plane"),
+        exact_verifier="signed_eval(point)==0 and dot(normal, l1.dir)==0 and dot(normal, l2.dir)==0",
+        degeneracy_checks=("NON_UNIQUE_AUXILIARY",),
+        estimated_cost=1.5,
+        visualization_semantics={"action_hint": "CONSTRUCT_AUXILIARY", "render": "surface"},
+        registry_backing="KERNEL_PRIMITIVE_MISSING_CONTRACT",
+        registry_function_id=None,
+        verification_authority_kind="EXACT_KERNEL_PRIMITIVE",
+        unification_decision="DEFER_PROPOSE_REGISTRY_ADDITION",
+        exact_kernel_backing="exact.Plane3(point_parallel_two_lines)",
+        executor=_exec_plane_through_point_parallel_two_lines,
     ),
     "op.plane_through_line_parallel_line": OperatorSpec(
         operator_id="op.plane_through_line_parallel_line",
@@ -1779,6 +1839,50 @@ def evaluate_goal_if_witnessed(
                     area_ex = MS.area_section(sec)
                     ans = format_exact_unit_answer(area_ex, unit=unit, dim=2)
                     return {"witness_verified": True, "witness_keys": [plk, canonical_polygon_key(sec.polygon, "sec")], "answer": ans["text"], "answer_exact": ans}
+            return None
+
+        if gk == "construct_section":
+            pl = _resolve_plane(ops.get("plane"))
+            if not pl:
+                return None
+            plk = canonical_plane_key(pl)
+            for sid, sec in sections_by_id.items():
+                if len(sec.polygon) >= 3 and all(pl.signed_eval(v) == 0 for v in sec.polygon):
+                    area_ex = MS.area_section(sec)
+                    area_ans = format_exact_unit_answer(area_ex, unit=unit, dim=2)
+                    ans_txt = f"section:{len(sec.polygon)}_vertices"
+                    return {
+                        "witness_verified": True,
+                        "witness_keys": [plk, canonical_polygon_key(sec.polygon, "sec")],
+                        "answer": ans_txt,
+                        "answer_exact": {
+                            "text": ans_txt,
+                            "kind": "section",
+                            "vertex_count": len(sec.polygon),
+                            "area": area_ans,
+                        },
+                    }
+            return None
+
+        if gk == "construct_intersection_line":
+            p1 = _resolve_plane(ops.get("plane1"))
+            p2 = _resolve_plane(ops.get("plane2"))
+            if not p1 or not p2:
+                return None
+            pk1, pk2 = canonical_plane_key(p1), canonical_plane_key(p2)
+            if pk1 == pk2:
+                return None
+            pair_k = tuple(sorted((pk1, pk2)))
+            for rel in relations:
+                if rel[0] == "planes_intersection_line" and tuple(sorted((rel[1][0], rel[1][1]))) == pair_k:
+                    ek = rel[1][2]
+                    ans_txt = f"intersection_line:{ek}"
+                    return {
+                        "witness_verified": True,
+                        "witness_keys": [pk1, pk2, ek],
+                        "answer": ans_txt,
+                        "answer_exact": {"text": ans_txt, "kind": "intersection_line", "line_key": ek},
+                    }
             return None
 
         if gk == "solid_volume":

@@ -547,7 +547,7 @@ def _generate_candidates(
                         }
                     )
 
-    if gk == "section_area" and target_pl_id and "solid_main" in state.objects and not state.pending:
+    if gk in ("section_area", "construct_section") and target_pl_id and "solid_main" in state.objects and not state.pending:
         pl_k = state.objects[target_pl_id].canonical_geom_key
         if not any(r[0] == "section_of_solid_plane" and r[1][0] == pl_k for r in state.relations):
             candidates.append(
@@ -559,6 +559,23 @@ def _generate_candidates(
                     "pending_id": None,
                     "origin": "DERIVED_OBJECT",
                     "hint": f"Xác định thiết diện của khối bởi {target_pl_id}",
+                }
+            )
+
+    if gk == "construct_intersection_line" and target_pl1_id and target_pl2_id and not state.pending:
+        pk1 = state.objects[target_pl1_id].canonical_geom_key
+        pk2 = state.objects[target_pl2_id].canonical_geom_key
+        pair_k = tuple(sorted((pk1, pk2)))
+        if pk1 != pk2 and not any(r[0] == "planes_intersection_line" and tuple(sorted((r[1][0], r[1][1]))) == pair_k for r in state.relations):
+            candidates.append(
+                {
+                    "operator_id": "op.intersect_planes",
+                    "inputs": {"plane1": target_pl1_id, "plane2": target_pl2_id},
+                    "params": {},
+                    "overrides": {"line": "ln_inter_goal" if "ln_inter_goal" not in state.objects else None},
+                    "pending_id": None,
+                    "origin": "DERIVED_OBJECT",
+                    "hint": f"Xác định giao tuyến của {target_pl1_id} và {target_pl2_id}",
                 }
             )
 
@@ -1173,8 +1190,11 @@ def _compute_heuristic(state: PlannerSearchState, goal_specs: tuple[GoalSpec, ..
         elif gk == "angle_plane_plane":
             if not any(r[0] == "dihedral_linear_angle_witness" for r in state.relations):
                 h += 0.7 if any(r[0] == "planes_intersection_line" for r in state.relations) else 1.5
-        elif gk == "section_area":
+        elif gk in ("section_area", "construct_section"):
             if not any(r[0] == "section_of_solid_plane" for r in state.relations):
+                h += 1.0
+        elif gk == "construct_intersection_line":
+            if not any(r[0] == "planes_intersection_line" for r in state.relations):
                 h += 1.0
     return h
 
@@ -1183,7 +1203,8 @@ def _goal_missing_operand_reason(frame: InitialGeometryFrame, goal_specs: tuple[
     """Detect explicitly missing/undeclared point or plane references in GoalSpec."""
     known_pts = set(frame.points.keys()) | {p.output_label for p in frame.pending_constructions if p.output_label}
     known_other = set(frame.lines.keys()) | set(frame.planes.keys()) | set(frame.segments.keys())
-    known_all = known_pts | known_other
+    pending_planes = {p.output_label for p in frame.pending_constructions if p.output_label and p.operator_id.startswith("op.plane_")}
+    known_all = known_pts | known_other | pending_planes
 
     def _check_pt(ref: Any, label: str) -> str | None:
         if isinstance(ref, str) and ref not in known_pts:
@@ -1202,6 +1223,23 @@ def _goal_missing_operand_reason(frame: InitialGeometryFrame, goal_specs: tuple[
             tgt = ops.get("target_object_id")
             if isinstance(tgt, str) and tgt not in known_pts:
                 return f"Target point {tgt!r} is missing."
+        elif gk in ("section_area", "construct_section"):
+            ref = ops.get("plane")
+            if isinstance(ref, list):
+                for x in ref:
+                    if isinstance(x, str) and x not in known_pts:
+                        return f"Operand {x!r} in 'plane' is missing."
+            elif isinstance(ref, str) and ref not in known_all:
+                return f"Operand 'plane'={ref!r} is missing."
+        elif gk == "construct_intersection_line":
+            for pk in ("plane1", "plane2"):
+                ref = ops.get(pk)
+                if isinstance(ref, list):
+                    for x in ref:
+                        if isinstance(x, str) and x not in known_pts:
+                            return f"Operand {x!r} in {pk!r} is missing."
+                elif isinstance(ref, str) and ref not in known_all:
+                    return f"Operand {pk!r}={ref!r} is missing."
         elif gk in ("distance_point_plane", "distance_point_line"):
             err = _check_pt(ops.get("point"), "point")
             if err:

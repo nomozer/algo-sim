@@ -212,6 +212,52 @@ def compare_answers(*, hybrid_calls: Any, hybrid_exact: Any, planner_goals: Any)
             out["reason"] = "DUPLICATE_HYBRID_GOAL"
             return out
         hyb[ident] = (str(c.get("id")), hybrid_exact.get(str(c.get("id"))))
+    if not hyb and planner_goals and all(
+        isinstance(g, dict) and g.get("goal_kind") in ("construct_section", "construct_intersection_line")
+        for g in planner_goals
+    ):
+        hyb_secs = [c for c in hybrid_calls if isinstance(c, dict) and c.get("fn") == "section"]
+        hyb_ils = [c for c in hybrid_calls if isinstance(c, dict) and c.get("fn") == "intersection_line"]
+        used_secs: set[int] = set()
+        used_ils: set[int] = set()
+        for g in planner_goals:
+            gk = g["goal_kind"]
+            ex = g.get("exact")
+            ops = g.get("operands") if isinstance(g.get("operands"), dict) else {}
+            if not isinstance(ex, dict) or ex.get("kind") != ("section" if gk == "construct_section" else "intersection_line"):
+                out["reason"] = "SIMULATION_ONLY_WITNESS_MISSING"
+                return out
+            if gk == "construct_section":
+                if int(ex.get("vertex_count") or 0) < 3:
+                    out["reason"] = "SIMULATION_ONLY_SECTION_DEGENERATE"
+                    return out
+                idx = next((i for i in range(len(hyb_secs)) if i not in used_secs), None)
+                if idx is None:
+                    out["reason"] = "GOAL_SETS_DIFFER"
+                    return out
+                used_secs.add(idx)
+                out["per_goal"].append({"hybrid_goal": str(hyb_secs[idx].get("id")), "family": gk, "verdict": EQUIVALENT, "reason": "SIMULATION_ONLY_WITNESS_MATCHED"})
+            else:
+                if not ex.get("line_key"):
+                    out["reason"] = "SIMULATION_ONLY_INTERSECTION_MISSING"
+                    return out
+                p_pair = tuple(sorted((_canon_operand(ops.get("plane1")), _canon_operand(ops.get("plane2")))))
+                idx = next(
+                    (
+                        i for i, hc in enumerate(hyb_ils)
+                        if i not in used_ils
+                        and tuple(sorted((_canon_operand((hc.get("args") or {}).get("plane1")), _canon_operand((hc.get("args") or {}).get("plane2"))))) == p_pair
+                    ),
+                    None,
+                )
+                if idx is None:
+                    out["reason"] = "GOAL_SETS_DIFFER"
+                    return out
+                used_ils.add(idx)
+                out["per_goal"].append({"hybrid_goal": str(hyb_ils[idx].get("id")), "family": gk, "verdict": EQUIVALENT, "reason": "SIMULATION_ONLY_WITNESS_MATCHED"})
+        out["verdict"] = EQUIVALENT
+        out["reason"] = "SIMULATION_ONLY_WITNESS_MATCHED"
+        return out
     seen: set[Any] = set()
     verdicts = []
     for g in planner_goals:
