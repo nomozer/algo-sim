@@ -1,0 +1,70 @@
+{
+  "schema_version": "model2-training-governance-receipt/1",
+  "captured_at_utc": "2026-11-28T17:30:00Z",
+  "phase": "Phase C.1 — Model 2 / Construction Step Editor Governance Audit",
+  "subsystem_distinction": {
+    "production_step_editor": {
+      "modules": [
+        "backend/app/simulation/step_edit_router.py",
+        "backend/app/ai/step_edit_route.py",
+        "backend/app/simulation/geometry_functions/step_editor.py",
+        "backend/app/simulation/geometry_functions/feedback_dataset.py"
+      ],
+      "mechanism": "Deterministic Vietnamese step parser + dependency DAG + Exact Kernel (Fraction/Radical/Gram) partial topological rebuild + 7-invariant continuity checker + curated feedback store.",
+      "llm_calls": 0,
+      "quota_charged": false,
+      "auto_training_in_runtime": false
+    },
+    "experimental_dynamic_construction_planner": {
+      "modules": [
+        "backend/experimental/construction_planner/model2_interface.py",
+        "backend/experimental/construction_planner/integration_adapter.py"
+      ],
+      "feature_flag": "AXO_DYNAMIC_CONSTRUCTION_MODE",
+      "default_value": "off",
+      "mounted_on_production_routes": false,
+      "verified_off_by_test": "backend/tests/test_model2_access_control.py::test_pure_policy_function_and_dynamic_construction_flag_default_off"
+    }
+  },
+  "data_lifecycle_and_roles": {
+    "initial_record_status_on_verified_edit": {
+      "user_acceptance_status": "GEOMETRY_VERIFIED",
+      "dataset_eligibility": "INELIGIBLE"
+    },
+    "initial_record_status_on_failed_edit": {
+      "user_acceptance_status": "REJECTED_BY_GEOMETRY",
+      "dataset_eligibility": "INELIGIBLE",
+      "promotion_blocked_http_422": true
+    },
+    "teacher_permissions": {
+      "edit_and_verify_steps": true,
+      "confirm_own_contribution_user_approved_ineligible": true,
+      "reject_own_contribution": true,
+      "promote_to_training_eligible": false,
+      "promote_attempt_http_status": 403,
+      "access_other_teacher_records": false
+    },
+    "admin_permissions": {
+      "edit_and_verify_steps": true,
+      "moderate_cross_contributor_feedback": true,
+      "promote_verified_sample_to_training_eligible": true,
+      "explicit_promote_flag_default": false
+    },
+    "student_guest_pending_locked_permissions": {
+      "edit_or_contribute_data": false,
+      "read_or_approve_feedback": false,
+      "http_status": "401 (guest/expired) | 403 (student/pending_teacher/suspended/pending_activation/unknown)"
+    }
+  },
+  "dataset_hygiene_and_privacy": {
+    "model_status": "MODEL_NOT_TRAINED",
+    "model_trained": false,
+    "live_fine_tuning_triggered": false,
+    "deduplication_enabled": true,
+    "contradiction_quarantine_enabled": true,
+    "group_leakage_free_split_by_problem_group_key": true,
+    "provenance_stored_in_db": "opaque owner_scope='user:{id}' + revision_id + session_id + timestamps",
+    "pii_in_exported_dataset": "ZERO (no email, no display_name, no raw token; verified by test_model2_access_control.py)"
+  },
+  "verdict": "GOVERNANCE_BOUNDARY_ENFORCED_MODEL_NOT_TRAINED"
+}

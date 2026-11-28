@@ -1,10 +1,10 @@
 {
-  "schema_version": "release-compatibility-receipt/2",
-  "captured_at_utc": "2026-11-28T15:45:00Z",
-  "phase": "Phase C — P5 (§10)",
+  "schema_version": "release-compatibility-receipt/3",
+  "captured_at_utc": "2026-11-28T17:30:00Z",
+  "phase": "Phase C.1 — Model 2 Access Control & Production Readiness",
   "frontend_production_deployment": {
     "url": "https://hoclieu.tech",
-    "spa_routes_status": "HTTP 200 (/, /login, /register, /forgot, /activate, /admin)",
+    "spa_routes_status": "HTTP 200",
     "api_health_status": "HTTP 404 (X-Vercel-Error: NOT_FOUND)",
     "deployment_status": "BACKEND_DEPLOYMENT_PENDING",
     "vercel_settings_modified": false
@@ -12,26 +12,26 @@
   "backend_contract_compatibility": {
     "alembic_head": "c7e3a1f9d2b4",
     "single_head_verified": true,
-    "new_endpoints_requiring_matching_backend_deploy": [
-      "PATCH /api/admin/notifications/{event_key}",
-      "POST /api/admin/notifications/mark-all-read",
-      "POST /api/admin/users/bulk",
-      "POST /api/admin/users/bulk-activation",
-      "POST /api/admin/users/{user_id}/send-activation",
-      "POST /api/auth/activate"
+    "phase_c1_migration_required": false,
+    "new_or_hardened_contracts_requiring_matching_backend": [
+      "GET /api/auth/me -> entitlement.canEditConstructionSteps (boolean, server-derived)",
+      "POST /api/simulation/steps/edit -> fail-closed RBAC (401/403; eligible Teacher/Admin only)",
+      "POST /api/simulation/steps/cancel -> fail-closed RBAC (401/403)",
+      "GET /api/simulation/sessions/{session_id}/state -> fail-closed RBAC (401/403)",
+      "POST /api/simulation/feedback/{feedback_id}/approve -> fail-closed RBAC + Admin-only promote_to_training (default false)",
+      "GET /api/simulation/feedback/status -> fail-closed RBAC (401/403)",
+      "PATCH /api/admin/notifications/{event_key}, POST /api/admin/notifications/mark-all-read, POST /api/admin/users/bulk, POST /api/admin/users/bulk-activation, POST /api/admin/users/{user_id}/send-activation, POST /api/auth/activate"
     ],
-    "p1_lifecycle_fix_backward_compatible": true,
-    "p1_migration_required": false,
-    "degradation_risk_if_frontend_pushed_before_backend": "If Vercel auto-deploys frontend from origin/main while no matching backend serves /api/* on hoclieu.tech, authenticated Admin/Auth features cannot reach the new endpoints (HTTP 404). Public static landing/routes render cleanly, but release coordination with backend deployment is required."
+    "backward_compatibility_note": "If frontend deploys before Phase C.1 backend, older /api/auth/me omits entitlement.canEditConstructionSteps and frontend selector fails closed (hides pencil icons until upgraded backend is deployed); however, deployed production backend is currently missing entirely on hoclieu.tech (/api/* -> 404). Backend + DB migration MUST deploy before pushing frontend to origin/main."
   },
   "origin_main_push_decision": {
     "pushed": false,
-    "status": "HOLD_PENDING_OWNER_APPROVAL_AND_COMPATIBILITY",
+    "status": "HOLD_PENDING_OWNER_APPROVAL_AND_BACKEND_DEPLOYMENT",
     "blockers": [
-      "V16 Owner Visual Acceptance is PENDING_OWNER_APPROVAL",
+      "V16 Owner Visual & Functional Acceptance is PENDING_OWNER_APPROVAL",
       "Production backend deployment is BACKEND_DEPLOYMENT_PENDING on hoclieu.tech (/api/* -> 404)",
       "check_publication_safety.py --head has 96 pre-existing origin/main exceptions (PENDING_OWNER_DECISION); --range origin/main..HEAD is 0 violations PASS",
-      "Explicit Owner authorization required before git push origin main"
+      "Owner decisions pending in OWNER_DECISIONS_PENDING.md (Email Verification Policy, Pending Teacher lock/unlock policy, real DB activation, live research evaluation, origin/main push)"
     ]
   },
   "verdict": "HOLD_PUSH_BACKEND_DEPLOYMENT_PENDING"

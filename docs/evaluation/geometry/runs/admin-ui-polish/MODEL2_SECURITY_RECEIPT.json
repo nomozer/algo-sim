@@ -1,0 +1,65 @@
+{
+  "schema_version": "model2-security-receipt/1",
+  "captured_at_utc": "2026-11-28T17:30:00Z",
+  "phase": "Phase C.1 — Model 2 / Construction Step Editor Access Control",
+  "implementation_commits": {
+    "rbac_and_governance_fix": "bdae69438",
+    "security_and_regression_tests": "468b81575",
+    "candidate_reconciliation": "c3a8961f5"
+  },
+  "root_causes_closed": [
+    {
+      "id": "RC-AUTHZ-BACKEND-01",
+      "severity": "CRITICAL",
+      "location": "backend/app/simulation/step_edit_router.py",
+      "before": "All 5 endpoints under /api/simulation/* used _resolve_owner_scope falling back to client-controlled X-Axo-Client-Session or client:anonymous-default with zero authentication, zero role verification, and zero account-status checks; FeedbackApproveRequest.promote_to_training defaulted to True.",
+      "after": "Replaced with fail-closed _require_step_editor_actor enforcing DB-backed AuthSession + User + UserAccountMeta status check on all 5 endpoints (401 guest/expired, 403 student/pending_teacher/suspended/pending_activation/unknown role), re-verified inside _get_session_lock on POST /steps/edit, owner_scope strictly derived as user:{id}, promote_to_training defaults to False and requires role == 'admin'."
+    },
+    {
+      "id": "RC-AUTHZ-POLICY-02",
+      "severity": "HIGH",
+      "location": "backend/app/accounts/policy.py & backend/app/accounts/router.py",
+      "before": "No server-derived entitlement flag existed for construction step editing; Caller.role silently defaulted unrecognized DB role strings to Role.TEACHER.",
+      "after": "Added pure fail-closed can_edit_construction_steps(role, account_status=...) allowing ONLY exact 'admin'/'teacher' with non-blocked status; _me_payload evaluates raw caller.user.role (bypassing Caller.role fallback) and emits entitlement.canEditConstructionSteps."
+    },
+    {
+      "id": "RC-AUTHZ-FRONTEND-03",
+      "severity": "HIGH",
+      "location": "frontend/src/state/auth.ts & frontend/src/components/SimulationWorkspace.tsx",
+      "before": "SimulationWorkspace rendered <StepEditPencilButton> unconditionally for guests, students, auth-loading state, and revoked accounts, and called fetchStepEditSessionState unconditionally on mount.",
+      "after": "Added fail-closed selector canEditConstructionSteps(state); SimulationWorkspace hides <StepEditPencilButton> and <InlineConstructionStepEditor> completely when !canEditSteps (zero flash during auth loading), skips step-edit session fetch/cache restoration for denied users (zero 401/403 console noise), cancels in-flight edits and clears editing state immediately on logout or role revocation, and auto-refreshes auth store on HTTP 401/403."
+    }
+  ],
+  "tdd_verification": {
+    "red_phase_observed": {
+      "backend": "pytest tests/test_model2_access_control.py -> 6 failed (locked teacher received 200 OK on POST /steps/edit; missing entitlement key & policy helper)",
+      "frontend": "vitest src/components/model2-access-control.test.tsx -> 5 failed (demoted student rendered step-edit-pencil-btn)"
+    },
+    "green_phase_verified": {
+      "backend_security_suite": "tests/test_model2_access_control.py -> 6 passed (0 failed)",
+      "backend_step_editor_and_auth_suites": "11 step-editor/RBAC suites (108 non-postgres + PG16 tests) + 55 auth/lifecycle tests -> 100% PASS",
+      "frontend_security_and_editor_suites": "model2-access-control.test.tsx (5/5) + construction-step-editor.test.tsx (26/26) -> 31 passed (0 failed)"
+    }
+  },
+  "security_controls_verified": {
+    "direct_api_bypass_blocked": true,
+    "idor_cross_owner_session_and_feedback_blocked": true,
+    "mass_assignment_client_role_and_owner_scope_ignored": true,
+    "x_axo_client_session_header_spoofing_ignored": true,
+    "stale_or_expired_session_rejected_401": true,
+    "live_role_revocation_mid_edit_enforced_403_and_ui_closed": true,
+    "live_logout_mid_edit_aborted_and_ui_closed": true,
+    "zero_db_mutation_and_zero_quota_charge_on_401_403": true,
+    "cache_control_no_store_on_all_step_edit_responses": true,
+    "design_freeze_zero_css_changes": true
+  },
+  "playwright_live_pg16_verification": {
+    "receipt_path": "docs/evaluation/geometry/runs/admin-ui-polish/model2_playwright_acceptance.json",
+    "viewports_passed": "9/9 (18/18 role-viewport checks)",
+    "screenshots_captured": 13,
+    "pencil_geometry_preserved_for_authorized": "24px x 24px at top 6px right 6px",
+    "background_auth_noise_for_denied_roles": 0,
+    "overall_status": "PASS"
+  },
+  "verdict": "MODEL2_ACCESS_CONTROL_VERIFIED"
+}

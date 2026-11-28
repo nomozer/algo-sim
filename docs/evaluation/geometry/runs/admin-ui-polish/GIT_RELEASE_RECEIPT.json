@@ -1,7 +1,7 @@
 {
-  "schema_version": "git-release-receipt/1",
-  "captured_at_utc": "2026-11-28T16:06:00Z",
-  "phase": "Phase C — P5 (§10 & §22)",
+  "schema_version": "git-release-receipt/2",
+  "captured_at_utc": "2026-11-28T17:32:00Z",
+  "phase": "Phase C.1 — Model 2 Access Control & Final Release Closure",
   "branch": "main",
   "origin_main_sha": "d482ae988c6fdbdb359c4328dba5210a663a228e",
   "local_commits_before_final_docs_commit": [
@@ -58,6 +58,42 @@
       "sha": "f3167645df99464f2648c9f4f77bfd92a7c34f3a",
       "phase": "Phase C",
       "subject": "test(postgres): update expected table count for admin_notification_states migration"
+    },
+    {
+      "order": 10,
+      "sha": "2b4865ee9",
+      "phase": "Phase C",
+      "subject": "docs(evidence): record Phase C local activation verification and controlled release status"
+    },
+    {
+      "order": 11,
+      "sha": "4b44f07ba8266484d222401777674f1a15e631d3",
+      "phase": "Phase C",
+      "subject": "docs(evidence): update Phase C regression, provenance, and compatibility receipts"
+    },
+    {
+      "order": 12,
+      "sha": "bdae69438",
+      "phase": "Phase C.1",
+      "subject": "fix(authz): restrict construction step editing to teachers and administrators"
+    },
+    {
+      "order": 13,
+      "sha": "468b81575d3a61623d22d45eb8430271ce0d8e8f",
+      "phase": "Phase C.1",
+      "subject": "test(security): verify construction editor access and role revocation"
+    },
+    {
+      "order": 14,
+      "sha": "c3a8961f5988a55106b9863cfc6773f1af23272e",
+      "phase": "Phase C.1",
+      "subject": "chore(research): reconcile integrated candidate access-control changes"
+    },
+    {
+      "order": 15,
+      "sha": "b913dd0af19ff27c1450277b431904beed02fdbe",
+      "phase": "Phase C.1",
+      "subject": "test(governance): allow audited step-editor RBAC router in candidate diff"
     }
   ],
   "history_rewritten": false,
@@ -70,56 +106,13 @@
     },
     "full_head_check": {
       "command": "python backend/scripts/check_publication_safety.py --head",
-      "scanned_blobs": 34202,
       "total_violations": 96,
       "pending_owner_decision_exceptions": 96,
       "unexcepted_violations": 0,
       "all_17_files_already_public_on_origin_main": true,
       "exceptions_file_modified": false,
       "owner_decision_written_by_agent": false,
-      "classification_summary": {
-        "synthetic_test_credentials_or_regex_fixtures": {
-          "count": 1,
-          "rule": "BEARER_TOKEN",
-          "files": [
-            {
-              "path": "docs/evaluation/geometry/photo-problem-to-scene/docker-backend-dev-auto-refresh/SECRET_SCAN.json",
-              "findings": 1,
-              "first_commit": "e6ca857c7f9c1853795e2a1555fcb8e7febc5ef4",
-              "already_public_on_origin_main": true,
-              "verified_content": "Secret-scan report documenting 4 synthetic redaction test patterns from test_dev_backend_launcher.py with SECRET_LEAKS=0."
-            }
-          ]
-        },
-        "historical_evaluation_test_logs_raw_tracebacks": {
-          "count": 95,
-          "rule": "PY_TRACEBACK",
-          "file_count": 16,
-          "files": [
-            {"path": "docs/evaluation/geometry/runs/classroom-band-fit/diagnostics/attempts/a1_9284202d/fixtures_9284202d.log", "findings": 17, "already_public_on_origin_main": true},
-            {"path": "docs/evaluation/geometry/runs/cuboid-final-review/results/logs/PRE_FREEZE_FULL_BACKEND_fac2769e.log", "findings": 5, "already_public_on_origin_main": true},
-            {"path": "docs/evaluation/geometry/runs/exact-dimensions/diagnostics/attempt2/evidence_fe83c46e.log", "findings": 6, "already_public_on_origin_main": true},
-            {"path": "docs/evaluation/geometry/runs/regular-square-pyramid-w01/diagnostics/logs/PRE_FREEZE_FULL_BACKEND_ad7172ab.log", "findings": 5, "already_public_on_origin_main": true},
-            {"path": "docs/evaluation/geometry/runs/regular-square-pyramid-w01/diagnostics/logs/PRE_FREEZE_FULL_BACKEND_de5b2331.log", "findings": 5, "already_public_on_origin_main": true},
-            {"path": "docs/evaluation/geometry/runs/regular-square-pyramid-w03/diagnostics/attempts/attempt1_47941832/EVIDENCE_BUILDER_47941832.log", "findings": 6, "already_public_on_origin_main": true},
-            {"path": "docs/evaluation/geometry/runs/regular-square-pyramid-w03/diagnostics/attempts/attempt1_47941832/OCCLUSION_47941832.log", "findings": 6, "already_public_on_origin_main": true},
-            {"path": "docs/evaluation/geometry/runs/regular-triangular-pyramid-w01/diagnostics/attempts/attempt2_1bb11018/EVIDENCE_BUILDER_1bb11018.log", "findings": 5, "already_public_on_origin_main": true},
-            {"path": "docs/evaluation/geometry/runs/shared-ask-grammar-safety/evidence-reconciliation-55c657b8/green-55c657b8/suite6-full-geometry-regression-55c657b8.txt", "findings": 5, "already_public_on_origin_main": true},
-            {"path": "docs/evaluation/geometry/runs/shared-ask-grammar-safety/verification/suite6-full-geometry-regression.txt", "findings": 5, "already_public_on_origin_main": true},
-            {"path": "docs/evaluation/geometry/runs/w15-assumption-closure/diagnostics/logs/PONYTAIL_FULL_SUITE.log", "findings": 5, "already_public_on_origin_main": true},
-            {"path": "docs/evaluation/geometry/runs/w16-premerge-closure/diagnostics/logs/PRE_FREEZE_FULL_BACKEND_cd3a0efa_FULL_OUTPUT.log", "findings": 5, "already_public_on_origin_main": true},
-            {"path": "docs/evaluation/geometry/runs/w17-operation-annotations/diagnostics/logs/PRE_FREEZE_FULL_BACKEND_d3817d5f.log", "findings": 5, "already_public_on_origin_main": true},
-            {"path": "docs/evaluation/geometry/runs/w17-operation-annotations/diagnostics/logs/PRE_FREEZE_FULL_BACKEND_fadfd10e.log", "findings": 5, "already_public_on_origin_main": true},
-            {"path": "docs/evaluation/geometry/runs/w18-binding-focus/diagnostics/logs/PRE_FREEZE_FULL_BACKEND_7a06ee47.log", "findings": 5, "already_public_on_origin_main": true},
-            {"path": "docs/evaluation/geometry/runs/w20-cleanup-premerge/results/logs/PRE_FREEZE_FULL_BACKEND_8b6a1a3a.log", "findings": 5, "already_public_on_origin_main": true}
-          ]
-        },
-        "potential_real_credentials": 0,
-        "pii": 0,
-        "real_tokens_or_api_keys": 0,
-        "false_positives_outside_above": 0,
-        "unresolved": 0
-      },
+      "real_secrets_or_pii": 0,
       "verdict": "BLOCKED_BY_96_PREEXISTING_ORIGIN_MAIN_PENDING_OWNER_DECISIONS"
     }
   },

@@ -41,7 +41,13 @@ Luồng xử lý một yêu cầu `POST /api/analyze` (và các endpoint nền t
 | **S14** | `scene3d_serialization` | Scene3D Assembly & JSON Response Serialization | `backend/app/ai/adapter4_route.py`, Starlette `JSONResponse` | Tạo `scene3d` (`objects`, `events`, `formation`, `chart_metric`), encode UTF-8 JSON (~20–70 KB) |
 | **S15** | `cache_store_ledger_telemetry` | Cache Write, Usage Ledger Finalize & Async Telemetry | `backend/app/main.py`, `backend/app/accounts/router.py` | Ghi `simulation_cache` (miss), `finalize_analysis_usage`, background `record_analyze_telemetry` |
 
-> **Ghi chú mở rộng cho tầng tài khoản/quản trị:** Song song với 15 công đoạn `/api/analyze`, baseline cũng ghi nhận thêm 3 endpoint vận hành nhạy cảm về SQL/concurrency: `GET /api/admin/overview` (bảo đảm O(1) query, không N+1), `POST /api/admin/users/bulk` (khóa hàng `FOR UPDATE` trên PostgreSQL), và `GET/POST /api/history`.
+> **Ghi chú mở rộng cho tầng tài khoản/quản trị & các nhánh Model 1 / Model 2 / Dynamic Construction:**
+> - **Tầng tài khoản/quản trị:** Song song với 15 công đoạn `/api/analyze`, baseline cũng ghi nhận 3 endpoint vận hành nhạy cảm về SQL/concurrency: `GET /api/admin/overview` (bảo đảm O(1) query, không N+1), `POST /api/admin/users/bulk` (khóa hàng `FOR UPDATE` trên PostgreSQL), và `GET/POST /api/history`.
+> - **Model 1 inference (`local_slm_runtime.py`):** Đo tách biệt thời gian suy luận Local SLM (`qwen3-0.6b-axo-v9-q4_k_m`, thời gian nạp model cold vs inference warm, token/s) khỏi `local_geometry_parser` (`S07`) và khỏi độ trễ mạng Gemini (`S08`).
+> - **Dynamic Construction Planner (`backend/experimental/construction_planner`, mặc định `AXO_DYNAMIC_CONSTRUCTION_MODE=off`):** Chỉ đo trong harness thử nghiệm tách biệt khi bật cờ cục bộ; không bật mặc định trên production và không gộp số đo vào đường `Hybrid /4` chính thức.
+> - **Model 2 / Construction Step Editor (`step_edit_router.py`, `step_editor.py`):** Đo tách biệt (a) độ trễ đường xác định hiện tại (RBAC lookup + Vietnamese step parser + dependency DAG + Exact Kernel partial topological rebuild + 7-invariant continuity check + PostgreSQL commit) và (b) dự trù điểm đo suy luận Model 2 khi có artifact đã huấn luyện (hiện đang ở `MODEL_STATUS = MODEL_NOT_TRAINED`).
+> - **Phân rã thời gian Frontend Render vs Backend Compute:** Trong kịch bản end-to-end Playwright/Telemetry, ghi riêng **Backend TTFB / Total Compute (ms)**, **JSON Transfer/Parse (ms)**, và **Frontend Three.js Scene Build + First-Frame Paint (ms)** để tránh nhầm nghẽn WebGL client thành nghẽn Backend.
+> - **Tỷ lệ kết quả (`Outcome Rates`):** Ghi nhận đầy đủ phân bổ `SERVED` / `REFUSED` (theo nhóm `MISSING_DATA`, `CONTRADICTORY_DATA`, `OUT_OF_SCOPE`, `CLARIFICATION`) / `ERROR` (`INFRASTRUCTURE_FAILURE` 5xx) cùng độ trễ riêng của từng nhóm.
 
 ---
 

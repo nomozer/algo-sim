@@ -1,0 +1,539 @@
+{
+  "schema_version": "model2-playwright-acceptance/1",
+  "generated_at_utc": "2026-11-28T16:51:55.655Z",
+  "frontend_url": "http://localhost:3000",
+  "backend_url": "http://127.0.0.1:8000",
+  "sample_url": "http://localhost:3000/simulation/chop-mat-cau-ngoai-tiep",
+  "screenshots": {
+    "01_admin_workspace_editor": "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/model2_access/01_workspace_admin_pencil_and_editor_1440x900.png",
+    "02_teacher_workspace_persisted": "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/model2_access/02_workspace_teacher_pencil_and_editor_1440x900.png",
+    "03_workspace_student_no_pencil_1440x900": "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/model2_access/03_workspace_student_no_pencil_1440x900.png",
+    "04_workspace_guest_no_pencil_1440x900": "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/model2_access/04_workspace_guest_no_pencil_1440x900.png",
+    "05_workspace_pending_teacher_no_pencil_1440x900": "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/model2_access/05_workspace_pending_teacher_no_pencil_1440x900.png",
+    "06_revoked_teacher_workspace": "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/model2_access/06_workspace_revoked_teacher_no_pencil_1440x900.png",
+    "07_mobile_teacher_390x844": "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/model2_access/07_mobile_teacher_390x844.png",
+    "08_mobile_student_390x844": "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/model2_access/08_mobile_student_390x844.png",
+    "09_landing_hero_preservation": "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/model2_access/09_landing_hero_preservation_1440x900.png",
+    "10_landing_footer_preservation": "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/model2_access/10_landing_footer_preservation_1440x900.png",
+    "11_auth_login_preservation": "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/model2_access/11_auth_login_preservation_1440x900.png",
+    "12_workspace_preservation": "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/model2_access/12_workspace_preservation_1280x720.png",
+    "13_admin_panel_preservation": "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/model2_access/13_admin_panel_preservation_1440x900.png"
+  },
+  "role_matrix": {
+    "admin": {
+      "role": "admin",
+      "status": "active",
+      "canEditConstructionSteps": true,
+      "overflowX": 0,
+      "stepCount": 17,
+      "pencilCount": 17,
+      "textareaCount": 0,
+      "pencilMetrics": {
+        "width": "24px",
+        "height": "24px",
+        "top": "6px",
+        "right": "6px",
+        "rectWidth": 24,
+        "rectHeight": 24
+      },
+      "inlineEditorOpened": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "unexpectedAuthNoise": []
+    },
+    "teacher": {
+      "role": "teacher",
+      "status": "verified",
+      "canEditConstructionSteps": true,
+      "overflowX": 0,
+      "stepCount": 17,
+      "pencilCount": 17,
+      "textareaCount": 0,
+      "pencilMetrics": {
+        "width": "24px",
+        "height": "24px",
+        "top": "6px",
+        "right": "6px",
+        "rectWidth": 24,
+        "rectHeight": 24
+      },
+      "editHttpStatus": 200,
+      "feedbackStatusDefault": "GEOMETRY_VERIFIED",
+      "datasetEligibilityDefault": "INELIGIBLE",
+      "persistedAfterReload": true,
+      "teacherPromoteBlockedStatus": 403,
+      "teacherConfirmStatus": 200,
+      "adminPromoteStatus": 200,
+      "adminPromotedEligibility": "ELIGIBLE",
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ],
+      "pageErrors": []
+    },
+    "student": {
+      "overflowX": 0,
+      "stepCount": 17,
+      "pencilCount": 0,
+      "textareaCount": 0,
+      "pencilMetrics": null,
+      "backgroundAuthNoiseCount": 0,
+      "canEditConstructionSteps": false,
+      "editStatus": 403,
+      "cancelStatus": 403,
+      "stateStatus": 403,
+      "feedbackStatus": 403,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ],
+      "pageErrors": []
+    },
+    "guest": {
+      "overflowX": 0,
+      "stepCount": 17,
+      "pencilCount": 0,
+      "textareaCount": 0,
+      "pencilMetrics": null,
+      "backgroundAuthNoiseCount": 0,
+      "canEditConstructionSteps": false,
+      "editStatus": 401,
+      "cancelStatus": 401,
+      "stateStatus": 401,
+      "feedbackStatus": 401,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "pageErrors": []
+    },
+    "pending_teacher": {
+      "overflowX": 0,
+      "stepCount": 17,
+      "pencilCount": 0,
+      "textareaCount": 0,
+      "pencilMetrics": null,
+      "backgroundAuthNoiseCount": 0,
+      "canEditConstructionSteps": false,
+      "editStatus": 403,
+      "cancelStatus": 403,
+      "stateStatus": 403,
+      "feedbackStatus": 403,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ],
+      "pageErrors": []
+    },
+    "locked_account": {
+      "overflowX": 0,
+      "stepCount": 17,
+      "pencilCount": 0,
+      "textareaCount": 0,
+      "pencilMetrics": null,
+      "backgroundAuthNoiseCount": 0,
+      "canEditConstructionSteps": false,
+      "editStatus": 403,
+      "cancelStatus": 403,
+      "stateStatus": 403,
+      "feedbackStatus": 403,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ],
+      "pageErrors": []
+    },
+    "pending_activation": {
+      "overflowX": 0,
+      "stepCount": 17,
+      "pencilCount": 0,
+      "textareaCount": 0,
+      "pencilMetrics": null,
+      "backgroundAuthNoiseCount": 0,
+      "canEditConstructionSteps": false,
+      "editStatus": 403,
+      "cancelStatus": 403,
+      "stateStatus": 403,
+      "feedbackStatus": 403,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ],
+      "pageErrors": []
+    }
+  },
+  "live_flows": {
+    "role_revocation_mid_edit": {
+      "pencilCountBefore": 17,
+      "submitAfterDemotionStatus": 403,
+      "pencilCountAfter": 0,
+      "textareaCountAfter": 0,
+      "stepCountPreserved": 17,
+      "pageErrors": []
+    },
+    "logout_mid_edit": {
+      "logoutHttpStatus": 200,
+      "pencilCountAfter": 0,
+      "textareaCountAfter": 0,
+      "stepCountPreserved": 0
+    },
+    "07_mobile_teacher_390x844": {
+      "overflowX": 0,
+      "stepCount": 17,
+      "pencilCount": 17,
+      "textareaCount": 0,
+      "pencilMetrics": {
+        "width": "24px",
+        "height": "24px",
+        "top": "6px",
+        "right": "6px",
+        "rectWidth": 24,
+        "rectHeight": 24
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "08_mobile_student_390x844": {
+      "overflowX": 0,
+      "stepCount": 17,
+      "pencilCount": 0,
+      "textareaCount": 0,
+      "pencilMetrics": null,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "landing_preservation": {
+      "overflowX": 0,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "auth_preservation": {
+      "overflowX": 0,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "workspace_preservation": {
+      "overflowX": 0,
+      "stepCount": 17,
+      "pencilCount": 17,
+      "textareaCount": 0,
+      "pencilMetrics": {
+        "width": "24px",
+        "height": "24px",
+        "top": "6px",
+        "right": "6px",
+        "rectWidth": 24,
+        "rectHeight": 24
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "admin_preservation": {
+      "overflowX": 0,
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  },
+  "viewport_sweep": [
+    {
+      "viewport": "1920x1080",
+      "role": "teacher",
+      "passed": true,
+      "overflowX": 0,
+      "stepCount": 17,
+      "pencilCount": 17,
+      "pencilMetrics": {
+        "width": "24px",
+        "height": "24px",
+        "top": "6px",
+        "right": "6px",
+        "rectWidth": 24,
+        "rectHeight": 24
+      },
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "unexpectedAuthNoiseCount": 0
+    },
+    {
+      "viewport": "1920x1080",
+      "role": "student",
+      "passed": true,
+      "overflowX": 0,
+      "stepCount": 17,
+      "pencilCount": 0,
+      "pencilMetrics": null,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "unexpectedAuthNoiseCount": 0
+    },
+    {
+      "viewport": "1440x900",
+      "role": "teacher",
+      "passed": true,
+      "overflowX": 0,
+      "stepCount": 17,
+      "pencilCount": 17,
+      "pencilMetrics": {
+        "width": "24px",
+        "height": "24px",
+        "top": "6px",
+        "right": "6px",
+        "rectWidth": 24,
+        "rectHeight": 24
+      },
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "unexpectedAuthNoiseCount": 0
+    },
+    {
+      "viewport": "1440x900",
+      "role": "student",
+      "passed": true,
+      "overflowX": 0,
+      "stepCount": 17,
+      "pencilCount": 0,
+      "pencilMetrics": null,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "unexpectedAuthNoiseCount": 0
+    },
+    {
+      "viewport": "1366x768",
+      "role": "teacher",
+      "passed": true,
+      "overflowX": 0,
+      "stepCount": 17,
+      "pencilCount": 17,
+      "pencilMetrics": {
+        "width": "24px",
+        "height": "24px",
+        "top": "6px",
+        "right": "6px",
+        "rectWidth": 24,
+        "rectHeight": 24
+      },
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "unexpectedAuthNoiseCount": 0
+    },
+    {
+      "viewport": "1366x768",
+      "role": "student",
+      "passed": true,
+      "overflowX": 0,
+      "stepCount": 17,
+      "pencilCount": 0,
+      "pencilMetrics": null,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "unexpectedAuthNoiseCount": 0
+    },
+    {
+      "viewport": "1280x720",
+      "role": "teacher",
+      "passed": true,
+      "overflowX": 0,
+      "stepCount": 17,
+      "pencilCount": 17,
+      "pencilMetrics": {
+        "width": "24px",
+        "height": "24px",
+        "top": "6px",
+        "right": "6px",
+        "rectWidth": 24,
+        "rectHeight": 24
+      },
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "unexpectedAuthNoiseCount": 0
+    },
+    {
+      "viewport": "1280x720",
+      "role": "student",
+      "passed": true,
+      "overflowX": 0,
+      "stepCount": 17,
+      "pencilCount": 0,
+      "pencilMetrics": null,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "unexpectedAuthNoiseCount": 0
+    },
+    {
+      "viewport": "1024x768",
+      "role": "teacher",
+      "passed": true,
+      "overflowX": 0,
+      "stepCount": 17,
+      "pencilCount": 17,
+      "pencilMetrics": {
+        "width": "24px",
+        "height": "24px",
+        "top": "6px",
+        "right": "6px",
+        "rectWidth": 24,
+        "rectHeight": 24
+      },
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "unexpectedAuthNoiseCount": 0
+    },
+    {
+      "viewport": "1024x768",
+      "role": "student",
+      "passed": true,
+      "overflowX": 0,
+      "stepCount": 17,
+      "pencilCount": 0,
+      "pencilMetrics": null,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "unexpectedAuthNoiseCount": 0
+    },
+    {
+      "viewport": "768x1024",
+      "role": "teacher",
+      "passed": true,
+      "overflowX": 0,
+      "stepCount": 17,
+      "pencilCount": 17,
+      "pencilMetrics": {
+        "width": "24px",
+        "height": "24px",
+        "top": "6px",
+        "right": "6px",
+        "rectWidth": 24,
+        "rectHeight": 24
+      },
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "unexpectedAuthNoiseCount": 0
+    },
+    {
+      "viewport": "768x1024",
+      "role": "student",
+      "passed": true,
+      "overflowX": 0,
+      "stepCount": 17,
+      "pencilCount": 0,
+      "pencilMetrics": null,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "unexpectedAuthNoiseCount": 0
+    },
+    {
+      "viewport": "390x844",
+      "role": "teacher",
+      "passed": true,
+      "overflowX": 0,
+      "stepCount": 17,
+      "pencilCount": 17,
+      "pencilMetrics": {
+        "width": "24px",
+        "height": "24px",
+        "top": "6px",
+        "right": "6px",
+        "rectWidth": 24,
+        "rectHeight": 24
+      },
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "unexpectedAuthNoiseCount": 0
+    },
+    {
+      "viewport": "390x844",
+      "role": "student",
+      "passed": true,
+      "overflowX": 0,
+      "stepCount": 17,
+      "pencilCount": 0,
+      "pencilMetrics": null,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "unexpectedAuthNoiseCount": 0
+    },
+    {
+      "viewport": "360x800",
+      "role": "teacher",
+      "passed": true,
+      "overflowX": 0,
+      "stepCount": 17,
+      "pencilCount": 17,
+      "pencilMetrics": {
+        "width": "24px",
+        "height": "24px",
+        "top": "6px",
+        "right": "6px",
+        "rectWidth": 24,
+        "rectHeight": 24
+      },
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "unexpectedAuthNoiseCount": 0
+    },
+    {
+      "viewport": "360x800",
+      "role": "student",
+      "passed": true,
+      "overflowX": 0,
+      "stepCount": 17,
+      "pencilCount": 0,
+      "pencilMetrics": null,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "unexpectedAuthNoiseCount": 0
+    },
+    {
+      "viewport": "320x700",
+      "role": "teacher",
+      "passed": true,
+      "overflowX": 0,
+      "stepCount": 17,
+      "pencilCount": 17,
+      "pencilMetrics": {
+        "width": "24px",
+        "height": "24px",
+        "top": "6px",
+        "right": "6px",
+        "rectWidth": 24,
+        "rectHeight": 24
+      },
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "unexpectedAuthNoiseCount": 0
+    },
+    {
+      "viewport": "320x700",
+      "role": "student",
+      "passed": true,
+      "overflowX": 0,
+      "stepCount": 17,
+      "pencilCount": 0,
+      "pencilMetrics": null,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "unexpectedAuthNoiseCount": 0
+    }
+  ],
+  "summary": {
+    "screenshots_captured": 13,
+    "viewports_tested": 9,
+    "viewport_role_checks_passed": 18,
+    "viewport_role_checks_total": 18,
+    "all_viewport_checks_passed": true,
+    "all_denied_roles_blocked_ui_and_api": true,
+    "live_revocation_verified": true,
+    "live_logout_mid_edit_verified": true,
+    "model2_governance_boundary_verified": true,
+    "overall_status": "PASS"
+  }
+}

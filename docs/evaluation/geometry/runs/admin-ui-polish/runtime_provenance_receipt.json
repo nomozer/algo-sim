@@ -1,22 +1,21 @@
 {
-  "schema_version": "runtime-provenance-receipt/2",
-  "captured_at_utc": "2026-11-28T15:41:31Z",
+  "schema_version": "runtime-provenance-receipt/3",
+  "captured_at_utc": "2026-11-28T17:30:00Z",
+  "phase": "Phase C.1 — Model 2 Access Control & Final Release Closure",
   "environment_scope": "ISOLATED_LOCAL_PREVIEW_NOT_OWNER_PRODUCTION_DB",
   "docker_engine_version": "29.9.2",
   "container_name": "polish-backend",
   "database_container": "polish-pg",
   "database_name": "admin_polish_db",
   "owner_real_containers_status": {
-    "algo-sim-db-1": "exited (untouched — zero writes, zero migrations)",
-    "algo-sim-backend-1": "exited (untouched)"
+    "algo-sim-db-1": "Exited (0) — untouched (zero writes, zero migrations)",
+    "algo-sim-backend-1": "Exited (0) — untouched"
   },
   "image_tag": "algo-sim-backend:polish-preview",
-  "image_id": "sha256:fcd6e284d70fe9149fe2d7b060a34c88074d0e959c804e87e78ebcd3cf47abed",
-  "git_sha": "61c37cb00b79a6ea9dac851bffdcf8edd0dc15e2",
-  "build_time": "2026-11-28T15:41:16Z",
-  "requirements_sha256": "8565b6bfbe8ae553a64c32183dcf7b74e1a3c974ebaac32c6c91425ceb9cafa6",
-  "image_inputs_sha256": "221a8973a9dd1115e632d94cab1627d5e0cddf1a33e1453f207e1bf68e73f0ea",
-  "backend_app_and_alembic_sha256": "1cf91131767ca2db52fc10b1b89549a0c70de98b83be98f96d75bf7ecf7e14a2",
+  "image_id": "sha256:6320dd3e52e4db9520aab371ef86b1a8b28a46073dc7d01dffe27721ac8d05ad",
+  "git_sha": "468b81575d3a61623d22d45eb8430271ce0d8e8f",
+  "governance_commit_sha": "c3a8961f5988a55106b9863cfc6773f1af23272e",
+  "build_time": "2026-11-28T16:50:00Z",
   "alembic_revision": "c7e3a1f9d2b4",
   "cache_version": "158",
   "stable_capability_hash": "f1518bb80fe7434208427019ec20c8d8991d886ac5cd3c3ff54732633e2b5f50",
@@ -28,6 +27,7 @@
     "db": "postgresql",
     "ALLOW_LIVE_AI": "0",
     "EMAIL_ENABLED": "false",
+    "AXO_DYNAMIC_CONSTRUCTION_MODE": "off (default)",
     "ALGOSIM_PUBLIC_APP_URL": "http://localhost:3000",
     "COOKIE_SECURE": "0"
   },
@@ -37,11 +37,17 @@
   "backend_preview_url": "http://127.0.0.1:8000/api/health",
   "route_checks": {
     "GET http://127.0.0.1:8000/api/health": 200,
-    "PATCH http://127.0.0.1:8000/api/admin/notifications/teacher_req:1:1": 422,
-    "POST http://127.0.0.1:8000/api/admin/notifications/mark-all-read": 401,
-    "POST http://127.0.0.1:8000/api/admin/users/1/send-activation": 401,
-    "POST http://127.0.0.1:8000/api/admin/users/bulk": 422,
-    "POST http://127.0.0.1:8000/api/auth/activate": 422
+    "GET http://127.0.0.1:8000/api/simulation/feedback/status (guest)": 401,
+    "POST http://127.0.0.1:8000/api/simulation/steps/edit (guest)": 401,
+    "POST http://127.0.0.1:8000/api/simulation/steps/edit (student/pending_teacher/locked/pending_activation)": 403,
+    "POST http://127.0.0.1:8000/api/simulation/steps/edit (teacher/admin)": 200,
+    "POST http://127.0.0.1:8000/api/simulation/feedback/{id}/approve promote_to_training=true (teacher)": 403,
+    "POST http://127.0.0.1:8000/api/simulation/feedback/{id}/approve promote_to_training=true (admin)": 200
+  },
+  "post_playwright_db_hygiene": {
+    "users_count": 15,
+    "step_edit_sessions_residual": 0,
+    "step_edit_feedback_residual": 0
   },
   "verdict": "ISOLATED_PREVIEW_VERIFIED_REAL_LOCAL_ACTIVATION_PENDING_OWNER_APPROVAL"
 }
