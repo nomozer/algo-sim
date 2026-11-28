@@ -1,0 +1,167 @@
+{
+  "schema": "axo-model1-independence-audit/1",
+  "manifest_path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\simulation-intent-slm-recovery\\docs\\evaluation\\geometry\\runs\\local-first-cutover-acceptance\\inputs\\prospective_manifest.json",
+  "manifest_sha256": "eec5666d63474a996810c2ef264d15ab9fc882bec43593d96df6695f7cce22ed",
+  "prior_manifest_files_scanned": 8564,
+  "prior_unique_entries": 6813,
+  "total_cases_audited": 160,
+  "exact_normalized_overlaps": {
+    "count": 4,
+    "case_ids": [
+      "P3T07",
+      "P3T13",
+      "N3C02",
+      "N3O03"
+    ]
+  },
+  "diacritic_free_overlaps": {
+    "count": 4,
+    "case_ids": [
+      "P3T07",
+      "P3T13",
+      "N3C02",
+      "N3O03"
+    ]
+  },
+  "structural_skeleton_clones": {
+    "count": 13,
+    "matches": [
+      {
+        "case_id": "P3T01",
+        "skeleton": "cho hinh chop p<num>.p<num>p<num>p<num>p<num> co day p<num>p<num>p<num>p<num> la hinh vuong canh <num>, p<num>p<num> vuo",
+        "matched_prior_sample": "Cho hình chop S.ABCD có đáy ABCD là hình vuông cạnh 2, SA vuông góc với mặt phẳng (ABCD) và SA = 2. "
+      },
+      {
+        "case_id": "P3T06",
+        "skeleton": "cho hinh chop tu giac deu p<num>.p<num>p<num>p<num>p<num> co canh day bang <num> va chieu cao bang <num>. tinh the tich ",
+        "matched_prior_sample": "Cho hình chóp tứ giác đều S.ABCD có cạnh đáy bằng 2 và chiều cao bằng 0. Tính thể tích khối chóp S.A"
+      },
+      {
+        "case_id": "P3T07",
+        "skeleton": "cho hinh chop tam giac deu p<num>.p<num>p<num>p<num> co canh day bang <num> va canh ben bang <num>. tinh the tich khoi c",
+        "matched_prior_sample": "Cho hình chóp tam giác đều S.ABC có cạnh đáy bằng 2 và cạnh bên bằng 3. Tính thể tích khối chóp S.AB"
+      },
+      {
+        "case_id": "P3T08",
+        "skeleton": "cho tu dien p<num>p<num>p<num>p<num> co p<num>p<num>, p<num>p<num>, p<num>p<num> doi mot vuong goc, p<num>p<num> = <num>",
+        "matched_prior_sample": "Cho tứ diện EKFG có EK, EF, EG đôi một vuông góc, EK = 3, EF = 4, EG = 5. Tính thể tích khối tứ diện"
+      },
+      {
+        "case_id": "P3T11",
+        "skeleton": "cho hinh chop p<num>.p<num>p<num>p<num>p<num> co day la hinh vuong canh <num>, p<num>p<num> ⊥ (p<num>p<num>p<num>p<num>)",
+        "matched_prior_sample": "Cho hình chóp T.MNPQ có đáy là hình vuông cạnh 2, TM ⊥ (MNPQ), TM = 1. Tính khoảng cách từ M đến mặt"
+      },
+      {
+        "case_id": "P3T13",
+        "skeleton": "cho tu dien deu p<num>p<num>p<num>p<num> co canh bang <num>. tinh the tich khoi tu dien p<num>p<num>p<num>p<num>.",
+        "matched_prior_sample": "Cho tứ diện đều ABCD có cạnh bằng 6. Tính thể tích khối tứ diện ABCD."
+      },
+      {
+        "case_id": "P3I02",
+        "skeleton": "cho hinh lap phuong p<num>p<num>p<num>p<num>.p<num>p<num>p<num>p<num> canh <num>. goi p<num> la trung diem cua p<num>p<n",
+        "matched_prior_sample": "Cho hình lập phương MNPQ.M'N'P'Q' cạnh 4. Gọi I là trung điểm của NN'. Tính độ dài đoạn Q'I."
+      },
+      {
+        "case_id": "P3I15",
+        "skeleton": "cho hinh lap phuong p<num>p<num>p<num>p<num>.p<num>p<num>p<num>p<num> canh <num>. goi p<num> la trung diem cua p<num>p<n",
+        "matched_prior_sample": "Cho hình lập phương MNPQ.M'N'P'Q' cạnh 4. Gọi I là trung điểm của NN'. Tính độ dài đoạn Q'I."
+      },
+      {
+        "case_id": "P3D01",
+        "skeleton": "cho hinh chop p<num>.p<num>p<num>p<num>p<num> co day p<num>p<num>p<num>p<num> la hinh vuong canh <num>, p<num>p<num> vuo",
+        "matched_prior_sample": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 3, SA vuông góc với mặt phẳng đáy và SA = 4. Tín"
+      },
+      {
+        "case_id": "P3X01",
+        "skeleton": "cho hinh chop p<num>.p<num>p<num>p<num> co day p<num>p<num>p<num> la tam giac vuong tai p<num>, p<num>p<num> = <num>, p<",
+        "matched_prior_sample": "Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B, AB = 3, BC = 4, SA vuông góc với mặt phẳng ("
+      },
+      {
+        "case_id": "P3X02",
+        "skeleton": "cho hinh chop p<num>.p<num>p<num>p<num>p<num> co day p<num>p<num>p<num>p<num> la hinh vuong canh <num>, p<num>p<num> vuo",
+        "matched_prior_sample": "Cho hình chop S.ABCD có đáy ABCD là hình vuông cạnh 2, SA vuông góc với mặt phẳng (ABCD) và SA = 2. "
+      },
+      {
+        "case_id": "N3C02",
+        "skeleton": "cho hinh lap phuong p<num>p<num>p<num>p<num>.p<num>p<num>p<num>p<num> co p<num>p<num> = <num> va p<num>p<num> = <num>. t",
+        "matched_prior_sample": "Cho hình lập phương ABCD.A'B'C'D' có AB = 2 và AA' = 3. Tính thể tích khối lập phương."
+      },
+      {
+        "case_id": "N3O03",
+        "skeleton": "viet chuong trinh python in ra cac so nguyen to nho hon <num>.",
+        "matched_prior_sample": "Viết chương trình Python in ra các số nguyên tố nhỏ hơn 100."
+      }
+    ]
+  },
+  "high_4gram_similarity_ge_0_65": {
+    "count": 13,
+    "matches": [
+      {
+        "case_id": "P3T01",
+        "jaccard_4gram": 0.7241,
+        "prior_sample": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 3, SA vuông góc với mặt phẳn"
+      },
+      {
+        "case_id": "P3T02",
+        "jaccard_4gram": 0.6562,
+        "prior_sample": "Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B, AB = 3, BC = 4, SA vuông"
+      },
+      {
+        "case_id": "P3T05",
+        "jaccard_4gram": 0.7727,
+        "prior_sample": "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 2, AD = 3, AA' = 6. Tính độ dài đoạn"
+      },
+      {
+        "case_id": "P3T07",
+        "jaccard_4gram": 1.0,
+        "prior_sample": "Cho hình chóp tam giác đều S.ABC có cạnh đáy bằng 3 và cạnh bên bằng 2√3. Tính t"
+      },
+      {
+        "case_id": "P3T13",
+        "jaccard_4gram": 1.0,
+        "prior_sample": "Cho tứ diện đều ABCD có cạnh bằng 6. Tính thể tích khối tứ diện ABCD."
+      },
+      {
+        "case_id": "P3T14",
+        "jaccard_4gram": 0.7037,
+        "prior_sample": "Cho lang tru dung ABC.A'B'C' co day la tam giac vuong tai A, AB = 3, AC = 4, AA'"
+      },
+      {
+        "case_id": "P3G04",
+        "jaccard_4gram": 0.6538,
+        "prior_sample": "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 2, AD = 3, AA' = 4. Tính thể tích kh"
+      },
+      {
+        "case_id": "P3D05",
+        "jaccard_4gram": 0.7222,
+        "prior_sample": "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 1, AD = 2, AA' = 2"
+      },
+      {
+        "case_id": "P3D06",
+        "jaccard_4gram": 0.7037,
+        "prior_sample": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh a, SA vuông góc với đáy và S"
+      },
+      {
+        "case_id": "P3D11",
+        "jaccard_4gram": 0.7,
+        "prior_sample": "Cho tứ diện đều ABCD cạnh 3. Tính thể tích khối tứ diện."
+      },
+      {
+        "case_id": "P3X08",
+        "jaccard_4gram": 0.8065,
+        "prior_sample": "Cho hình chóp S.ABCDEF có đáy ABCDEF là lục giác đều cạnh 2, SA vuông góc với mặ"
+      },
+      {
+        "case_id": "N3C02",
+        "jaccard_4gram": 1.0,
+        "prior_sample": "Cho hình lập phương ABCD.A'B'C'D' có AB = 2 và AA' = 3. Tính thể tích khối lập p"
+      },
+      {
+        "case_id": "N3O03",
+        "jaccard_4gram": 1.0,
+        "prior_sample": "Viết chương trình Python in ra các số nguyên tố nhỏ hơn 100."
+      }
+    ]
+  },
+  "max_4gram_jaccard": 1.0
+}
