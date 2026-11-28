@@ -118,6 +118,11 @@ async def _lifespan(_app: FastAPI):
         yield
     finally:
         await run_in_threadpool(worker_pool.shutdown)
+        # Model 1 (llama-server child): here, not only in `atexit` — uvicorn re-raises SIGTERM/SIGINT after a graceful
+        # shutdown, the process dies by signal and atexit never runs, which orphaned llama-server on every stop.
+        from app.ai.local_slm_runtime import shutdown_global_local_slm_runtimes
+
+        await run_in_threadpool(shutdown_global_local_slm_runtimes)
 
 
 app = FastAPI(title="AlgoSim backend", version="0.3.0", lifespan=_lifespan)
