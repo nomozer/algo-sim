@@ -278,11 +278,9 @@ def test_group_c2_entailed_redundant_clauses_and_contradictions():
     assert (ho_diag.response.get("route_d") or {}).get("status") == "REFUSED"
 
 
-@pytest.mark.xfail(
-    reason="Residual P3M10: when cube has explicit 'cạnh AB = 2' plus entailed lateral-edge perp clause, SLM lowering emits synthetic lateral edge AA'=2 quoting the whole sentence which Source Gate refuses as UNGROUNDED_VALUE.",
-    strict=True,
-)
 def test_p3m10_cube_edge_plus_entailed_perp_residual():
+    """Was a strict xfail (residual P3M10). Closed in run production-runtime-default-cutover (Phase C): the parser leaves
+    the entailed right-prism clause to the Source Gate, so the deterministic route serves it before any SLM lowering."""
     p3m10 = "Cho hình lập phương ABCD.A'B'C'D' có cạnh AB = 2, các cạnh bên vuông góc với đáy. Tính thể tích khối lập phương."
     p3m10_raw = {"s": [0, "cube", "ABCD.A'B'C'D'", 1], "r": [{"c": 0, "p": "len", "a": "AB", "q": "2"}], "g": [{"c": 1, "t": "vol", "tgt": "ABCD.A'B'C'D'"}], "u": []}
     assert _eval_v4_gate(p3m10, p3m10_raw)["status"] == "SERVED"

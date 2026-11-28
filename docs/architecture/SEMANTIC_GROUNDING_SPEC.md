@@ -64,11 +64,23 @@ All new rules use `_apply_safe_sub(..., skip_if_cond_or_neg=True)` with Layer-1 
 - Applies **only** when `builder._undotted_tetrahedron` is true (`tứ diện ABCD` with no dot in source), the solid is a non-regular 4-vertex pyramid, and **exactly one** distinct vertex `apex` is identified by a `perpendicular_line_plane` premise `(line={X, Y}, plane=3 other vertices, |line ∩ plane| = 1, line ∪ plane = solid_pts)`.
 - Updates `sol["notation"] = f"{apex}.{''.join(base_pts)}"`, `builder._primary_notation`, and `builder._base_vertices`. Dotted tetrahedra or conflicting perpendiculars remain unchanged (and fail closed if conflicting/underdetermined).
 
+## 3. Phase C Surface Closure & Right-Prism Entailment (Run `production-runtime-default-cutover`)
+
+1. **`_apply_v4_p13_surface_closure` (`use_v4`-only in [`slm_verified_normalizer.py`](../../backend/app/ai/slm_verified_normalizer.py)):**
+   - `VN19_BARE_CUBOID_NOUN`: inserts missing `"hình "` before `"hộp chữ nhật <4pts>.<4pts>"` when not conditional/negated.
+   - `VN19_COMPACT_DISTANCE`: expands `d(AB;CD)` / `d(P;(ABC))` / `d(P;AB)` into `"khoảng cách giữa ..."` / `"khoảng cách từ ... đến ..."` keeping exact operands.
+   - `VN19_BASE_LABEL_SHAPE_COPULA`, `VN19_UNNAMED_BASE_IS_SHAPE`, `VN19_VOI_BASE_IS_SHAPE`: binds `"đáy <BASE> <shape>"`, `"đáy là <shape>"`, and `"<solid> (...) với <BASE> là <shape>"` strictly using the unique declared solid's own base label `<BASE>` (never an unrelated vertex tuple).
+   - `VN19_EDGE_LENGTH_AND_PERP`: splits `"cạnh SA = <v> vuông góc với (ABC)"` into `"SA = <v> và SA vuông góc với (ABC)"`.
+   - `VN19_BASE_EDGE_DIMENSIONS` & `VN19_RIGHT_PRISM_HEIGHT_EDGE`: canonicalizes `"với các kích thước của hai cạnh đáy lần lượt là e1 = v1, e2 = v2"` (only when `e1 != e2` are boundary edges of `<BASE>`) and `"còn đường cao AA' có độ dài v3"` (only on declared right prisms where `AA'` is a lateral edge connecting corresponding base/top vertices).
+   - `VN05_NAM_TRONG_FACE_PERP` (`use_v4`): emits `"nằm trong mặt phẳng vuông góc với (<BASE>)"` instead of the `v2`/`v3` form `"và vuông góc với đáy <BASE>"` so the deterministic parser reads the face-plane perpendicular directly.
+2. **Entailed right-prism clauses (`_declared_right_prism` & `_entailed_by_declared_right_prism` in [`local_geometry_parser.py`](../../backend/app/ai/local_geometry_parser.py)):**
+   - When the single declared solid is a right prism/cuboid/cube/regular prism declaration, number-free entailed clauses matching `registry._C_ENTAIL` (`các cạnh bên vuông góc với đáy/(<BASE>)`, `các mặt bên là hình chữ nhật`, `các mặt là hình vuông`) are no longer rejected as `UNREAD_SUBCLAUSE` / `UNBACKED_PERPENDICULAR` by the parser; `registry._khoi_keo_theo_entail` in Source Gate remains the sole mathematical authority (re-checking solid type, named plane, and cube invariants fail-closed). This also closed the documented `P3M10` residual (`test_p3m10_cube_edge_plus_entailed_perp_residual` now passes without `xfail`).
+
 ---
 
-## 3. Open Follow-Ups & Known Residuals
+## 4. Open Follow-Ups & Known Residuals
 
 1. **`P4N13` deterministic parser gap:** Deterministic parser still cannot read `"chiều cao 4"` following `"cạnh đáy bằng 6"` without explicit `=`/copula (`UNPARSED_FACT_CANDIDATE`), so `"Mọi người ơi giúp em: chóp tứ giác đều S.ABCD cạnh đáy 6, chiều cao 4, tính thể tích"` escalates to Model 1 (`AxoV9`), which extracts and serves it cleanly (`V = 48`).
-2. **`P3M10` residual:** `"Cho hình lập phương ABCD.A'B'C'D' có cạnh AB = 2, các cạnh bên vuông góc với đáy. Tính thể tích khối lập phương."` passes deterministic entailment when parsed deterministically, or fails Source Gate `UNGROUNDED_VALUE` on SLM lowering because Model 1 emits `len: AB=2` while SLM lowering also materializes lateral edge `segment_length(AA', 2)` quoting the whole sentence (which mentions `AB`, not `AA'`). Documented as a strict `xfail` in `backend/tests/geometry/test_semantic_grounding_safety.py` and tracked as residual (`37/38` served, `1/38` safely refused).
-3. **`construction/integration.py` version pin:** `backend/app/simulation/construction/integration.py:421,437` remains pinned on `normalizer_version="v3"` while `AXO_DYNAMIC_CONSTRUCTION_MODE` defaults to `"off"`; revisit when enabling dynamic construction integration in Phases 8 / 10.
-4. **Deferred `CACHE_VERSION` bump:** Product cache/freeze locks remain at `CACHE_VERSION = 160` pending Phase 11 Owner Decision and Phase 12 freeze.
+2. **Pre-existing apex-`V` parser quirk:** Solids named `V.<BASE>` hit `QUESTION_CONTEXT_UNSUPPORTED` in the local parser (`test_apex_label_v_is_a_known_refusal`, strict `xfail`) — fail-closed, never wrong-served.
+3. **`construction/integration.py` version pin:** `backend/app/simulation/construction/integration.py:421,437` remains pinned on `normalizer_version="v3"` while `AXO_DYNAMIC_CONSTRUCTION_MODE` defaults to `"off"`; checked under Phase G Dynamic Construction validation.
+4. **Deferred `CACHE_VERSION` bump:** Product cache/freeze locks remain at `CACHE_VERSION = 161` pending Owner Decision Checkpoint (bump to `162` required because `v4` normalizer/parser changes outputs on matching inputs).

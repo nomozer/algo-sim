@@ -2000,6 +2000,151 @@ def _apply_v3_short_forms(
     return cur, pos_map
 
 
+def _apply_v4_p13_surface_closure(
+    cur: str,
+    *,
+    norm0: str,
+    pos_map: list[int],
+    steps: list[VerifiedNormalizationStep],
+) -> tuple[str, list[int]]:
+    """v4-only surface closure (run `production-runtime-default-cutover`, Phase C). Every rewrite is a paraphrase into a
+    form the deterministic parser already reads; facts are never added: the base label must be the unique declared
+    solid's own base, compact distances keep their two operands, and conditional / negated sentences are skipped."""
+    # "hộp chữ nhật ABCD.A'B'C'D'" without "hình/khối" (the parser declares only "hình|khối hộp chữ nhật").
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN19_BARE_CUBOID_NOUN",
+        pattern=re.compile(r"(?<![\w])(?<!hình )(?<!khối )(?<!Hình )(?<!Khối )hộp\s+chữ\s+nhật\s+(?=(?:[A-Z][0-9]*'*){4}\.(?:[A-Z][0-9]*'*){4}(?![\w']))", re.UNICODE),
+        repl="hình hộp chữ nhật ",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="SOLID_NOTATION",
+        evidence="bare_cuboid_noun_to_hinh_hop_chu_nhat",
+    )
+    # Compact distance goals: d(XY; ZT) segment–segment, d(P; (XYZ)) point–plane, d(P; XY) point–line.
+    pt = r"[A-Z][0-9]*'*"
+    seg = rf"(?:{pt}){{2}}"
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN19_COMPACT_DISTANCE",
+        pattern=re.compile(rf"(?<![\w'])d\s*\(\s*({seg})\s*[;,]\s*({seg})\s*\)", re.UNICODE),
+        repl=r"khoảng cách giữa \1 và \2",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="GOAL_MARKER",
+        evidence="compact_distance_two_lines",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN19_COMPACT_DISTANCE",
+        pattern=re.compile(rf"(?<![\w'])d\s*\(\s*({pt})\s*[;,]\s*\(\s*((?:{pt}){{3,6}})\s*\)\s*\)", re.UNICODE),
+        repl=r"khoảng cách từ \1 đến (\2)",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="GOAL_MARKER",
+        evidence="compact_distance_point_plane",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN19_COMPACT_DISTANCE",
+        pattern=re.compile(rf"(?<![\w'])d\s*\(\s*({pt})\s*[;,]\s*({seg})\s*\)", re.UNICODE),
+        repl=r"khoảng cách từ \1 đến đường thẳng \2",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="GOAL_MARKER",
+        evidence="compact_distance_point_line",
+    )
+    desc = _unique_solid_descriptor(cur)
+    if desc is None or "." not in desc[1]:
+        return cur, pos_map
+    kind, name = desc
+    left, right = name.split(".", 1)
+    base = left if re.search(r"lăng\s+trụ|hộp|lập\s+phương", kind, re.IGNORECASE) else right
+    if not re.fullmatch(rf"(?:{pt}){{3,6}}", base):
+        return cur, pos_map
+    shape = r"(?:hình\s+(?:vuông|chữ\s+nhật|thoi|bình\s+hành|thang)|tam\s+giác)\b"
+    # "đáy ABCD hình vuông" → "đáy ABCD là hình vuông" (only the solid's own base label).
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN19_BASE_LABEL_SHAPE_COPULA",
+        pattern=re.compile(rf"\bđáy\s+{re.escape(base)}\s+(?={shape})", re.UNICODE),
+        repl=f"đáy {base} là ",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="SOLID_BASE",
+        evidence="insert_copula_between_unique_base_label_and_shape",
+    )
+    # "biết đáy là tam giác đều …" → "biết đáy ABC là tam giác đều …" (unique solid ⇒ its base).
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN19_UNNAMED_BASE_IS_SHAPE",
+        pattern=re.compile(rf"\bđáy\s+là\s+(?={shape})", re.UNICODE),
+        repl=f"đáy {base} là ",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="SOLID_BASE",
+        evidence="bind_unique_solid_base_label_to_unnamed_base_shape",
+    )
+    # "<solid> (minh họa …) với ABC là tam giác đều" → "<solid> có đáy ABC là tam giác đều" (ABC = the solid's base).
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN19_VOI_BASE_IS_SHAPE",
+        pattern=re.compile(rf"(?<={re.escape(name)})(\s*\([^()]*\))?\s+với\s+{re.escape(base)}\s+là\s+(?={shape})", re.UNICODE),
+        repl=lambda m: f"{m.group(1) or ''} có đáy {base} là ",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="SOLID_BASE",
+        evidence="voi_base_label_is_shape_to_co_day",
+    )
+    # "cạnh SA = 3 vuông góc với (mặt phẳng) (ABC)" → "SA = 3 và SA vuông góc với (ABC)".
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN19_EDGE_LENGTH_AND_PERP",
+        pattern=re.compile(rf"\bcạnh\s+(?P<s>{_SEG})\s*=\s*(?P<v>{_VAL})\s+vuông\s+góc\s+với\s+(?:mặt\s+phẳng\s+|mặt\s+|đáy\s+)?\((?P<pl>(?:{pt}){{3,6}})\)", re.UNICODE),
+        repl=lambda m: f"{m['s']} = {m['v']} và {m['s']} vuông góc với ({m['pl']})",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="LOCAL_CLAUSE",
+        evidence="split_edge_length_and_perpendicular",
+    )
+    labels = re.findall(pt, base)
+    base_edges = {frozenset((labels[i], labels[(i + 1) % len(labels)])) for i in range(len(labels))}
+
+    def _is_base_edge(s: str) -> bool:
+        return frozenset(re.findall(pt, s)) in base_edges
+
+    # "với các kích thước của hai cạnh đáy lần lượt là AB = x, AD = y" → "có AB = x, AD = y" (both must be base edges).
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN19_BASE_EDGE_DIMENSIONS",
+        pattern=re.compile(rf"\bvới\s+các\s+kích\s+thước\s+(?:của\s+)?(?:hai\s+)?cạnh\s+đáy\s+(?:lần\s+lượt\s+)?là\s+"
+                           rf"(?P<s1>{_SEG})\s*=\s*(?P<v1>{_VAL})\s*(?:,|\s+và)\s*(?P<s2>{_SEG})\s*=\s*(?P<v2>{_VAL})", re.UNICODE),
+        repl=lambda m: (f"có {m['s1']} = {m['v1']}, {m['s2']} = {m['v2']}"
+                        if _is_base_edge(m["s1"]) and _is_base_edge(m["s2"]) and m["s1"] != m["s2"] else m.group(0)),
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="LOCAL_ENTITY_LIST",
+        evidence="named_base_edge_dimensions",
+    )
+    # "còn đường cao AA' có độ dài z" → ", AA' = z" only on a RIGHT prism whose lateral edge AA' is its height.
+    if re.search(r"lăng\s+trụ\s+(?:đứng|đều)|hộp\s+chữ\s+nhật|lập\s+phương", cur, re.IGNORECASE) and "." in name:
+        def _lateral(s: str) -> bool:
+            a, b = (re.findall(pt, s) + ["", ""])[:2]
+            return (a in labels and b == a + "'") or (b in labels and a == b + "'")
+
+        cur, pos_map = _apply_safe_sub(
+            cur, norm0=norm0, pos_map=pos_map,
+            rule_id="VN19_RIGHT_PRISM_HEIGHT_EDGE",
+            pattern=re.compile(rf"\s*,?\s+còn\s+đường\s+cao\s+(?P<s>{_SEG})\s+(?:có\s+độ\s+dài|dài|bằng)\s+(?P<v>{_VAL})", re.UNICODE),
+            repl=lambda m: f", {m['s']} = {m['v']}" if _lateral(m["s"]) else m.group(0),
+            steps=steps,
+            skip_if_cond_or_neg=True,
+            scope="LOCAL_ENTITY",
+            evidence="right_prism_height_is_lateral_edge",
+        )
+    return cur, pos_map
+
+
 def normalize_for_slm_grounding(
     raw_text: str,
     *,
@@ -2492,7 +2637,10 @@ def normalize_for_slm_grounding(
                 r"([Mm]ặt\s+bên\s+[A-Z0-9']+)\s+(?:là\s+tam\s+giác\s+)?đều\s+và\s+nằm\s+trong\s+mặt\s+phẳng\s+vuông\s+góc\s+với\s+(?:mặt(?:\s+phẳng)?\s+)?đáy\s+\(?([A-Z0-9']{3,})\)?",
                 re.UNICODE,
             ),
-            repl=r"\1 là tam giác đều và vuông góc với đáy \2",
+            # v4 (run production-runtime-default-cutover): the v2/v3 target "… và vuông góc với đáy X" is a form the
+            # deterministic parser cannot read; v4 keeps the parser-readable "nằm trong mặt phẳng vuông góc với (X)".
+            repl=(r"\1 là tam giác đều và nằm trong mặt phẳng vuông góc với (\2)" if use_v4
+                  else r"\1 là tam giác đều và vuông góc với đáy \2"),
             steps=steps,
             skip_if_cond_or_neg=True,
             skip_if_sentence_neg=True,
@@ -2696,6 +2844,7 @@ def normalize_for_slm_grounding(
         cur, pos_map = _apply_v3_short_forms(cur, norm0=norm0, pos_map=pos_map, steps=steps)
         cur, pos_map = _apply_v3_post_closure(cur, norm0=norm0, pos_map=pos_map, steps=steps)
         if use_v4:
+            cur, pos_map = _apply_v4_p13_surface_closure(cur, norm0=norm0, pos_map=pos_map, steps=steps)
             desc_v4 = _unique_solid_descriptor(cur)
             if desc_v4 is not None:
                 sk_v4, sn_v4 = desc_v4

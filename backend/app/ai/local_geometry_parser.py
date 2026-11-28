@@ -1023,9 +1023,37 @@ def _unread_subclauses(builder: "_AstBuilder", a: int, b: int, pre4: tuple[int, 
         part = _FIG_REF_SUFFIX_RE.sub("", raw[x:y])
         if not _SUBCLAUSE_CONTENT_RE.search(part) or _SUBCLAUSE_SHOW_RE.fullmatch(part.strip()):
             continue
+        if _entailed_by_declared_right_prism(builder, part):
+            continue
         if not any(s < y and x < e for s, e in spans):
             lost.append((x, y))
     return lost
+
+
+#: Number-free clauses a RIGHT prism already entails ("các cạnh bên vuông góc với đáy", "các mặt bên là hình chữ nhật",
+#: "các mặt là hình vuông"; mirror of `registry._C_ENTAIL`). The parser only stops calling them unread when the single
+#: declared solid is a right-prism declaration; the Source Gate stays the authority (`_khoi_keo_theo_entail` re-checks the
+#: bound solid, the named plane and the cube cue, and refuses the premise as unread otherwise). Run
+#: `production-runtime-default-cutover` (IP3E09–E12 / P3M10 class).
+_ENTAILED_REDUNDANT_CLAUSE_RE = re.compile(
+    rf"(?:(?:với|có|biết|và)\s+)?(?:tất\s+cả\s+)?(?:các\s+)?(?:"
+    rf"mặt\s+bên(?:\s+đều)?\s+là(?:\s+(?:các|những))?\s+hình\s+chữ\s+nhật"
+    rf"|cạnh\s+bên(?:\s+đều)?\s+vuông\s+góc\s+với\s+(?:(?:mặt\s+phẳng|mặt|mp)\s+)?(?:đáy|\({_PTS3_6}\))"
+    rf"|mặt(?:\s+đều)?\s+là(?:\s+(?:các|những))?\s+hình\s+vuông)",
+    re.IGNORECASE | re.UNICODE,
+)
+_RIGHT_PRISM_DECLARATION_RE = re.compile(r"lập\s+phương|hộp\s+chữ\s+nhật|lăng\s+trụ\s+(?:đứng|(?:tam|tứ|lục)\s+giác\s+đều)",
+                                         re.IGNORECASE | re.UNICODE)
+
+
+def _declared_right_prism(builder: "_AstBuilder") -> bool:
+    solids = [s for s in builder.solids if isinstance(s, dict)]
+    return (len(solids) == 1 and solids[0].get("solid_type") == "prism"
+            and bool(_RIGHT_PRISM_DECLARATION_RE.search(str(solids[0].get("quote") or ""))))
+
+
+def _entailed_by_declared_right_prism(builder: "_AstBuilder", text: str) -> bool:
+    return _declared_right_prism(builder) and bool(_ENTAILED_REDUNDANT_CLAUSE_RE.fullmatch(text.strip(" \t,;.")))
 
 
 #: A value written in a premise: a number/decimal-list, a radical, or a symbolic/parenthesized math expression right after "bằng" / "=" / "cạnh" / "là".
@@ -5235,6 +5263,8 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
 
         # 2b) Any `⊥` or `vuông góc` (outside `hình chiếu vuông góc`) must be backed by a perpendicularity premise/section/described_point
         ctext_no_hcvg = re.sub(r"\bhình\s+chiếu\s+vuông\s+góc\b", " ", ctext_norm, flags=re.IGNORECASE)
+        if _declared_right_prism(builder):  # an entailed lateral-edge clause is left to the Source Gate (see above)
+            ctext_no_hcvg = _ENTAILED_REDUNDANT_CLAUSE_RE.sub(" ", ctext_no_hcvg)
         if "⊥" in ctext_no_hcvg or re.search(r"\bvuông\s+góc\b", ctext_no_hcvg, re.IGNORECASE):
             has_perp_item = (
                 any(
@@ -5382,6 +5412,9 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         elif _QUESTION_STARTER_RE.search(ctext_norm):
             clause.notes.append("NO_GOAL_RULE_MATCHED")
             clause.classification = CLAUSE_UNPARSED_GOAL_CANDIDATE
+        elif _entailed_by_declared_right_prism(builder, ctext_norm):
+            clause.notes.append("ENTAILED_BY_DECLARED_RIGHT_PRISM_SOURCE_GATE_DECIDES")
+            clause.classification = CLAUSE_BENIGN_DISCOURSE
         elif _FACT_INDICATOR_RE.search(ctext_norm):
             clause.notes.append("NO_FACT_RULE_MATCHED")
             clause.classification = CLAUSE_UNPARSED_FACT_CANDIDATE
