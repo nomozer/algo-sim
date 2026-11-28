@@ -201,7 +201,9 @@ def test_inv_20_candidate_and_cache_verify_only():
     assert payload["actual_historical_tree_hash"] == payload["expected_tree_hash"]
     # 109 = candidate 132 (600f5105d); 127 = candidate 158 (35a17644a / product 2bb0211a1); 142 = candidate 159
     # (integrated Model 1 + Session 2 construction + Shared Contracts P1-P4); 145 = the CACHE 159 re-freeze with the Session 2
-    # runtime closure + construction worker pool (run construction-worker-isolation). A changed count means a new freeze.
+    # runtime closure + construction worker pool (run construction-worker-isolation). main's own lineage: 130 = candidate
+    # cab9d4ab5 (+email_templates, mailer, tokens in authentication-account-recovery). The pin follows the manifest on HEAD;
+    # a changed count means a new freeze.
     assert payload["actual_historical_so_file"] == payload["expected_so_file"] == 145
     assert payload["provenance_matches_head"] is True
 
