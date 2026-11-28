@@ -1,0 +1,25 @@
+{
+ "schema": "axo-lfca-contamination/1",
+ "source": "receipts/postfix_independence_audit.json",
+ "rule": "exact or diacritic-free overlap, structural skeleton clone, or 4-gram Jaccard >= 0.65 against all prior manifest files (including the first set of this run)",
+ "case_ids": [
+  "N4C02",
+  "N4M02",
+  "N4O02",
+  "P4D02",
+  "P4I02",
+  "P4I09",
+  "P4T01",
+  "P4T03",
+  "P4T05",
+  "P4T06",
+  "P4T07",
+  "P4W06",
+  "P4X01",
+  "P4X02",
+  "P4X03",
+  "P4X04",
+  "P4X06",
+  "P4X09"
+ ]
+}

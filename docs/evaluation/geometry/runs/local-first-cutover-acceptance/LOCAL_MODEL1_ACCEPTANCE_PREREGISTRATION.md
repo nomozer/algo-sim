@@ -71,6 +71,20 @@ under that label, never as prospective acceptance.
 Non-inferiority against Gemini: `NOT_MEASURED` (no authorized live run). 0 observed errors on n cases is reported
 with its Wilson upper bound, not as "never wrong".
 
+## 5b. Addendum — post-fix confirmation set (locked before its first run)
+
+After the first set was run and fixed (normalizer v3 short forms + scope-gate whitespace/bare cube, see
+`LOCAL_MODEL1_IMPROVEMENT_REPORT.md`), the first set is `EXPOSED_REGRESSION` for every number measured after the fix.
+A second set was written **after** the fixes and **before** any run of the fixed candidate:
+
+- `inputs/postfix_confirmation_manifest.json`, SHA-256 `2635609758f64e3674e5d2a098412ff5307523bc2eaf73056e5dd2589d5ed946`,
+  same builder (`build_prospective_corpus.py … p4`), 80 positives + 24 negatives, new labels / numbers / wordings,
+  several phrasings deliberately outside the new rules.
+- Contamination vs 8,570 prior manifests including the first set: 18 flagged
+  (`receipts/postfix_contaminated_case_ids.json`). **Primary = clean subset: 65 positives + 21 negatives.**
+- Same scoring and gates G1–G9; it is run once on the fixed candidate (code identity recorded in the result file).
+- Same author as the fixes ⇒ it tests that the fixes are not memorised wording; it does **not** test independence.
+
 ## 6. Change control
 
 - Model 1 retraining in this task: **0 iterations** (no new weights; `RETAIN_AXOV9` unless the evidence shows a
