@@ -19,7 +19,10 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError, OperationalError, ProgrammingError
 from sqlalchemy.orm import Session
 
+from app.accounts import policy as accounts_policy
+from app.accounts import router as accounts_router
 from app.accounts import service as accounts_service
+from app.persistence.classroom_models import User
 from app.persistence.db import SessionLocal, _now, sqlite_owns_schema
 from app.persistence.step_edit_models import (
     StepEditRevisionRecord,
@@ -176,20 +179,47 @@ def _scene_objects_digest(scene: dict[str, Any] | None) -> str:
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
 
 
-def _resolve_owner_scope(
+def _require_step_editor_actor(
     db: Session,
     session_cookie: str | None,
-    x_axo_client_session: str | None,
-) -> str:
-    if session_cookie:
-        auth = accounts_service.load_session(db, session_cookie)
-        if auth is not None and auth.user_id is not None:
-            return f"user:{auth.user_id}"
-    raw_client = (x_axo_client_session or "").strip()
-    if raw_client:
-        digest = hashlib.sha256(raw_client.encode("utf-8")).hexdigest()[:32]
-        return f"client:{digest}"
-    return "client:anonymous-default"
+) -> tuple[User, str]:
+    """Xác thực & phân quyền bắt buộc phía máy chủ cho toàn bộ API chỉnh sửa bước dựng / Model 2.
+
+    Tuyệt đối không tin vai trò hoặc `X-Axo-Client-Session` từ client:
+    - Chưa đăng nhập / phiên hết hạn => HTTP 401
+    - Tài khoản bị khóa / chờ kích hoạt / Học sinh / chờ duyệt GV / vai trò lạ => HTTP 403
+    - Chỉ Admin hợp lệ hoặc Giáo viên đủ điều kiện => `(user, f"user:{user.id}")`.
+    """
+    auth = accounts_service.load_session(db, session_cookie)
+    if auth is None or auth.user_id is None:
+        raise HTTPException(
+            status_code=401,
+            detail="Bạn cần đăng nhập bằng tài khoản Giáo viên hoặc Quản trị viên để chỉnh sửa bước dựng hình.",
+        )
+    user = db.get(User, auth.user_id)
+    if user is None:
+        raise HTTPException(
+            status_code=401,
+            detail="Phiên đăng nhập không hợp lệ hoặc đã hết hạn.",
+        )
+    meta_row = accounts_router._get_user_meta_row(db, user.id)
+    meta_status = meta_row.status if meta_row is not None else None
+    if meta_status == "suspended":
+        raise HTTPException(
+            status_code=403,
+            detail="Tài khoản này đang bị tạm khóa bởi Quản trị viên.",
+        )
+    if meta_status == "pending_activation":
+        raise HTTPException(
+            status_code=403,
+            detail="Tài khoản đang chờ kích hoạt và chưa thể chỉnh sửa bước dựng hình.",
+        )
+    if not accounts_policy.can_edit_construction_steps(user.role, account_status=meta_status):
+        raise HTTPException(
+            status_code=403,
+            detail="Chỉ Giáo viên đã được cấp quyền và Quản trị viên mới có quyền chỉnh sửa bước dựng hình.",
+        )
+    return user, f"user:{user.id}"
 
 
 class StepEditRequest(BaseModel):
@@ -216,7 +246,7 @@ class StepEditCancelRequest(BaseModel):
 
 class FeedbackApproveRequest(BaseModel):
     approved: bool = True
-    promote_to_training: bool = True
+    promote_to_training: bool = False
     reviewer_note: str | None = Field(default=None, max_length=500)
 
 
@@ -806,10 +836,12 @@ def edit_construction_step(
     mw_err = _assert_single_worker_runtime()
     if mw_err is not None:
         return mw_err
-    owner_scope = _resolve_owner_scope(db, algosim_session, x_axo_client_session)
+    _, owner_scope = _require_step_editor_actor(db, algosim_session)
     # Close any implicit read snapshot from cookie lookup before waiting on the per-session lock.
     db.rollback()
     with _get_session_lock(owner_scope, req.session_id):
+        # Re-verify session and role/status inside lock to prevent mid-request revocation races.
+        _require_step_editor_actor(db, algosim_session)
         if _is_request_cancelled(owner_scope, req.session_id, req.client_request_id):
             return _cancelled_or_superseded_response("EDIT_CANCELLED", "Đã hủy lượt chỉnh sửa đang chạy.")
         try:
@@ -861,7 +893,7 @@ def cancel_construction_step_edit(
     if mw_err is not None:
         return mw_err
     response.headers["Cache-Control"] = "no-store"
-    owner_scope = _resolve_owner_scope(db, algosim_session, x_axo_client_session)
+    _, owner_scope = _require_step_editor_actor(db, algosim_session)
     db.rollback()
     canc_key = (owner_scope, req.session_id, req.client_request_id)
     with _SESSION_LOCKS_GUARD:
@@ -969,7 +1001,7 @@ def get_step_edit_session_state(
     if mw_err is not None:
         return mw_err
     response.headers["Cache-Control"] = "no-store"
-    owner_scope = _resolve_owner_scope(db, algosim_session, x_axo_client_session)
+    _, owner_scope = _require_step_editor_actor(db, algosim_session)
 
     session_row = db.execute(
         select(StepEditSessionRecord).where(
@@ -1074,14 +1106,20 @@ def approve_feedback_endpoint(
 ):
     """Record explicit human approval/rejection for a verified step edit."""
     response.headers["Cache-Control"] = "no-store"
-    owner_scope = _resolve_owner_scope(db, algosim_session, x_axo_client_session)
+    actor, owner_scope = _require_step_editor_actor(db, algosim_session)
+    if req.approved and req.promote_to_training and actor.role != "admin":
+        raise HTTPException(
+            status_code=403,
+            detail="Chỉ Quản trị viên mới có quyền duyệt mẫu dữ liệu vào tập huấn luyện chính thức.",
+        )
+    effective_scope = None if actor.role == "admin" else owner_scope
     try:
         res = approve_step_feedback(
             db,
             feedback_id,
             approved=req.approved,
             reviewer_note=req.reviewer_note,
-            owner_scope=owner_scope,
+            owner_scope=effective_scope,
             promote_to_training=req.promote_to_training,
         )
         db.commit()
@@ -1101,5 +1139,6 @@ def feedback_status_endpoint(
 ):
     """Report feedback readiness and honest local model status (MODEL_NOT_TRAINED)."""
     response.headers["Cache-Control"] = "no-store"
-    owner_scope = _resolve_owner_scope(db, algosim_session, x_axo_client_session)
-    return get_feedback_system_status(db, owner_scope=owner_scope)
+    actor, owner_scope = _require_step_editor_actor(db, algosim_session)
+    effective_scope = None if actor.role == "admin" else owner_scope
+    return get_feedback_system_status(db, owner_scope=effective_scope)

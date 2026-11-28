@@ -982,12 +982,20 @@ def record_analyze_telemetry(
 
 
 def _me_payload(caller: Caller, auth: AuthSession) -> dict:
-    ent = entitlement_for(caller.role, guest_trials_used=auth.guest_trials_used)
+    meta_row = _get_user_meta_row(caller.db, caller.user.id) if caller.user is not None else None
+    raw_role = caller.user.role if caller.user is not None else None
+    account_status = meta_row.status if meta_row is not None else None
+    ent = entitlement_for(
+        raw_role,
+        guest_trials_used=auth.guest_trials_used,
+        account_status=account_status,
+    )
     return {
-        "user": _user_public(caller.user, caller.db) if caller.user else None,
+        "user": _user_public(caller.user, caller.db, meta_row=meta_row) if caller.user else None,
         "entitlement": {
             "canRunSimulation": ent.can_run_simulation,
             "canPersistHistory": ent.can_persist_history,
+            "canEditConstructionSteps": ent.can_edit_construction_steps,
             "trialsLeft": ent.trials_left,
         },
     }

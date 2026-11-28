@@ -54,6 +54,8 @@ export type VerificationStatus =
 export interface Entitlement {
   canRunSimulation: boolean;
   canPersistHistory: boolean;
+  /** Quyền chỉnh sửa bước dựng hình & đóng góp dữ liệu Model 2 (do máy chủ quyết định). */
+  canEditConstructionSteps?: boolean;
   /** `null` = đã đăng nhập, không còn giới hạn lượt thử. */
   trialsLeft: number | null;
 }
@@ -62,6 +64,7 @@ export interface Entitlement {
 const UNKNOWN: Entitlement = {
   canRunSimulation: true,
   canPersistHistory: false,
+  canEditConstructionSteps: false,
   trialsLeft: null,
 };
 
@@ -392,3 +395,25 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
 /** Đang đăng nhập hay không — dùng ở chỗ chỉ cần một boolean. */
 export const isAuthenticated = (s: AuthState): boolean => s.user !== null;
+
+const EDIT_DENIED_STATUSES = new Set([
+  "suspended",
+  "pending_activation",
+  "pending_teacher",
+]);
+
+/**
+ * Quyền hiển thị biểu tượng bút & chỉnh sửa bước dựng hình (Model 2) — fail-closed.
+ * - Khi auth chưa resolve (`!s.resolved`) => `false` (không nháy nút).
+ * - Khi máy chủ từ chối tường minh (`entitlement.canEditConstructionSteps === false`) => `false`.
+ * - Chỉ Admin hợp lệ và Giáo viên đủ điều kiện hoạt động mới trả `true`.
+ */
+export function canEditConstructionSteps(
+  s: Pick<AuthState, "resolved" | "user" | "entitlement">,
+): boolean {
+  if (!s.resolved || !s.user) return false;
+  if (s.entitlement?.canEditConstructionSteps === false) return false;
+  const status = typeof s.user.status === "string" ? s.user.status.trim().toLowerCase() : "";
+  if (EDIT_DENIED_STATUSES.has(status)) return false;
+  return s.user.role === "admin" || s.user.role === "teacher";
+}

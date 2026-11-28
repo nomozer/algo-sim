@@ -67,6 +67,33 @@ def resolve_signup_role(requested: str | None, *, teacher_code: str | None,
     return Role.TEACHER
 
 
+_EDIT_DENIED_STATUSES = frozenset({"suspended", "pending_activation", "pending_teacher"})
+_TEACHER_ELIGIBLE_STATUSES = frozenset({None, "", "verified", "active"})
+
+
+def can_edit_construction_steps(
+    role: str | Role | None,
+    *,
+    account_status: str | None = None,
+) -> bool:
+    """Chính sách phân quyền chỉnh sửa bước dựng hình (Model 2) — fail-closed.
+
+    Chỉ Admin hợp lệ và Giáo viên đã được cấp quyền, đủ điều kiện hoạt động mới được phép.
+    Học sinh, khách, tài khoản chờ duyệt/chờ kích hoạt/bị khóa và vai trò lạ luôn bị từ chối.
+    """
+    if role is None:
+        return False
+    role_val = role.value if isinstance(role, Role) else (role.strip().lower() if isinstance(role, str) else "")
+    norm_status = account_status.strip().lower() if isinstance(account_status, str) else account_status
+    if norm_status in _EDIT_DENIED_STATUSES:
+        return False
+    if role_val == "admin":
+        return True
+    if role_val == Role.TEACHER.value:
+        return norm_status in _TEACHER_ELIGIBLE_STATUSES
+    return False
+
+
 @dataclass(frozen=True)
 class Entitlement:
     """Được làm gì — dẫn xuất từ danh tính, không lưu trong client."""
@@ -75,14 +102,20 @@ class Entitlement:
     can_persist_history: bool
     #: Còn bao nhiêu lượt thử (chỉ có nghĩa với khách). `None` = không giới hạn.
     trials_left: int | None
+    can_edit_construction_steps: bool = False
 
 
-def entitlement_for(role: Role | None, *, guest_trials_used: int = 0) -> Entitlement:
+def entitlement_for(
+    role: str | Role | None,
+    *,
+    guest_trials_used: int = 0,
+    account_status: str | None = None,
+) -> Entitlement:
     """Quyền của một danh tính. `role is None` = khách chưa đăng nhập.
 
     Khách được chạy MỘT mô phỏng thật — cùng pipeline production, không phải
     renderer giả — vì không ai đánh giá được sản phẩm qua ảnh chụp màn hình.
-    Nhưng khách KHÔNG có lịch sử bền.
+    Nhưng khách KHÔNG có lịch sử bền và KHÔNG được chỉnh sửa bước dựng hình.
     """
     if role is None:
         left = max(0, GUEST_TRIAL_LIMIT - guest_trials_used)
@@ -90,9 +123,14 @@ def entitlement_for(role: Role | None, *, guest_trials_used: int = 0) -> Entitle
             can_run_simulation=left > 0,
             can_persist_history=False,
             trials_left=left,
+            can_edit_construction_steps=False,
         )
     return Entitlement(
         can_run_simulation=True,
         can_persist_history=True,
         trials_left=None,
+        can_edit_construction_steps=can_edit_construction_steps(
+            role,
+            account_status=account_status,
+        ),
     )

@@ -37,7 +37,7 @@ import { WorkspaceTabBar } from "./WorkspaceTabBar";
 import { TEN_TRANG } from "./TopNav";
 import { SimulationInspector } from "./SimulationInspector";
 import { AxoScrollbar } from "./AxoScrollbar";
-import { useAuthStore } from "../state/auth";
+import { canEditConstructionSteps, useAuthStore } from "../state/auth";
 import {
   InlineConstructionStepEditor,
   StepEditPencilButton,
@@ -274,6 +274,7 @@ export function AxoWorkspaceV62({
   const activeHistoryId = useAppStore((s) => s.activeHistoryId);
   const activeSampleId = useAppStore((s) => s.activeSampleId);
   const authUser = useAuthStore((s) => s.user);
+  const canEditSteps = useAuthStore(canEditConstructionSteps);
 
   const problemSnapshotKey = useMemo(() => {
     if (activeSampleId) return `sample:${activeSampleId}`;
@@ -297,6 +298,7 @@ export function AxoWorkspaceV62({
     scene: Scene3D;
     overrides: Record<string, string>;
   } | null>(() => {
+    if (!canEditSteps) return null;
     const cached = loadCachedStepEditState(activeEditSessionId);
     if (cached?.committedScene) {
       return {
@@ -314,7 +316,7 @@ export function AxoWorkspaceV62({
   const editRequestSeqRef = useRef(0);
   const editMutationEpochRef = useRef(0);
   const committedVersionRef = useRef<number>(
-    editedSceneState?.sessionId === activeEditSessionId
+    canEditSteps && editedSceneState?.sessionId === activeEditSessionId
       ? (loadCachedStepEditState(activeEditSessionId)?.versionNumber ?? 0)
       : 0,
   );
@@ -331,6 +333,14 @@ export function AxoWorkspaceV62({
     setEditingStepIndex(null);
     setStepEditRunning(false);
     setStepEditError(null);
+    if (!canEditSteps) {
+      cancelInFlightStepEdit(activeEditSessionId);
+      committedVersionRef.current = 0;
+      setEditedSceneState(null);
+      return () => {
+        cancelled = true;
+      };
+    }
     const cached = loadCachedStepEditState(activeEditSessionId);
     committedVersionRef.current = cached?.committedScene ? (cached.versionNumber ?? 0) : 0;
     if (cached?.committedScene) {
@@ -366,7 +376,7 @@ export function AxoWorkspaceV62({
       cancelled = true;
       cancelInFlightStepEdit(activeEditSessionId);
     };
-  }, [activeEditSessionId]);
+  }, [activeEditSessionId, canEditSteps]);
 
   const hasActiveEditedScene = Boolean(
     editedSceneState && editedSceneState.sessionId === activeEditSessionId,
@@ -2892,7 +2902,7 @@ export function AxoWorkspaceV62({
                   >
                     {dsBuoc.map((b) => {
                       const active = b.index === buocHinh;
-                      const isEditingThisStep = editingStepIndex === b.index;
+                      const isEditingThisStep = canEditSteps && editingStepIndex === b.index;
                       const { primaryTargetId, tieuDeBuoc, stepNarration } = resolveStepDisplayMeta(b);
                       const moTa = stepNarration.conciseRationale;
                       const chungCuChiTiet = active ? stepNarration.detailedEvidence : [];
@@ -2939,6 +2949,7 @@ export function AxoWorkspaceV62({
                         });
                       };
                       const handleRunStepEdit = async (draft: string, supersede = false) => {
+                        if (!canEditSteps) return;
                         if (stepEditRunning && !supersede) return;
                         const reqSeq = ++editRequestSeqRef.current;
                         editMutationEpochRef.current += 1;
@@ -2997,6 +3008,11 @@ export function AxoWorkspaceV62({
                           }
                         } else if (res.local_abort && (res.error_code === "EDIT_CANCELLED" || res.error_code === "EDIT_SUPERSEDED")) {
                           setStepEditRunning(false);
+                        } else if (res.error_code === "HTTP_401" || res.error_code === "HTTP_403") {
+                          setEditingStepIndex(null);
+                          setStepEditRunning(false);
+                          setStepEditError(null);
+                          void useAuthStore.getState().refresh();
                         } else {
                           setStepEditError(res.learner_error);
                           setStepEditRunning(false);
@@ -3087,10 +3103,11 @@ export function AxoWorkspaceV62({
                               </>
                             )}
                           </div>
-                          {!isEditingThisStep && !unavailableOverride && invalidSceneReason === null && (
+                          {canEditSteps && !isEditingThisStep && !unavailableOverride && invalidSceneReason === null && (
                             <StepEditPencilButton
                               stepNumber={b.index + 1}
                               onStartEdit={() => {
+                                if (!canEditSteps) return;
                                 if (stepEditRunning) {
                                   cancelInFlightStepEdit(activeEditSessionId);
                                   editRequestSeqRef.current += 1;
