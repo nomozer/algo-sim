@@ -515,6 +515,7 @@ def plan_for_advisor_mode(planner: Any, advisor_mode: str, **plan_kwargs: Any) -
         guide.stall_expansions = int(stall) if stall and stall.isdigit() else None
         warm = os.getenv("AXO_MODEL2_POLICY_WARMUP_EXPANSIONS")
         guide.warmup_m0_expansions = int(warm) if warm and warm.isdigit() else 0
+        guide.share_operator_results = os.getenv("AXO_MODEL2_POLICY_SHARE_OPERATOR_RESULTS", "0") == "1"
     if os.getenv("AXO_MODEL2_POLICY_RESTART", "1") == "0" and guide is not None:
         res = planner.plan(policy_guide=guide, **plan_kwargs)
     else:
@@ -541,7 +542,8 @@ def trained_policy_cache_identity() -> str:
     if resolve_model2_advisor_mode(None) != "trained_policy":
         return ""
     keys = ("AXO_MODEL2_POLICY_SHA256", "AXO_MODEL2_POLICY_BETA", "AXO_MODEL2_POLICY_FIRST_PLAN_ONLY",
-            "AXO_MODEL2_POLICY_STALL_EXPANSIONS", "AXO_MODEL2_POLICY_WARMUP_EXPANSIONS", "AXO_MODEL2_POLICY_RESTART")
+            "AXO_MODEL2_POLICY_STALL_EXPANSIONS", "AXO_MODEL2_POLICY_WARMUP_EXPANSIONS", "AXO_MODEL2_POLICY_RESTART",
+            "AXO_MODEL2_POLICY_SHARE_OPERATOR_RESULTS")
     return "trained_policy|" + POLICY_GUIDE_VERSION + "|" + "|".join(f"{k}={os.getenv(k, '')}" for k in keys)
 
 
@@ -566,6 +568,7 @@ class PolicyGuide:
     first_plan_only: bool = False  # after the first verified plan, alternatives are searched in M0 order
     stall_expansions: int | None = None  # no verified plan after N expansions ⇒ continue the SAME search in M0 order
     warmup_m0_expansions: int = 0  # M0-first k-escalation: 0 policy overhead on first k expansions; guides >= k+1 if unsolved
+    share_operator_results: bool = False  # the M0 re-run after an exhausted guided search reuses its operator memo
 
     def switch_reason(self, expanded_states: int, solutions: int) -> str | None:
         if self.first_plan_only and solutions >= 1:
@@ -633,10 +636,13 @@ def plan_with_policy_fallback(planner: Any, *, policy_guide: Any | None, share_d
         budget = plan_kwargs.get("budget")
         wall = budget.max_wall_clock_ms if budget is not None else 2000.0
         plan_kwargs["deadline"] = time.perf_counter() + wall / 1000.0
-    res = planner.plan(policy_guide=policy_guide, **plan_kwargs)
+    # Shared operator memo (opt-in): the re-run below expands EXACTLY the M0 trajectory, it only skips re-executing the
+    # operators the guided phase already ran on this frame (pure function of operator + exact inputs + params + metric).
+    shared = {"shared_op_cache": {}} if getattr(policy_guide, "share_operator_results", False) else {}
+    res = planner.plan(policy_guide=policy_guide, **shared, **plan_kwargs)
     if policy_guide is None or res.status not in BUDGET_EXHAUSTION_STATUSES:
         return res
-    det = planner.plan(policy_guide=None, **plan_kwargs)
+    det = planner.plan(policy_guide=None, **shared, **plan_kwargs)
     det.telemetry["policy_fallback"] = {"reason": "GUIDED_SEARCH_EXHAUSTED_BUDGET", "guided_status": res.status, "guided_expanded_states": res.telemetry.get("expanded_states"), **({"guide": policy_guide.telemetry()} if hasattr(policy_guide, "telemetry") else {})}
     return det
 

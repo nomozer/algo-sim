@@ -395,3 +395,29 @@ def test_v3_opt_batched_features_scaled_inference_and_adaptive_warmup(tmp_path):
     assert res_esc.status == "GOAL_VERIFIED"
     assert g_esc.telemetry()["warmup_m0_expansions"] == 1
 
+
+
+def test_m0_rerun_with_shared_operator_memo_is_the_same_search_only_cheaper():
+    """Controller V2 (run production-runtime-default-cutover): an exhausted guided search re-runs M0 with the guided
+    phase's operator memo. Same frame => same metric => the memo is a pure cache: the re-run's status, answers, plans and
+    expanded states must equal the unshared re-run, and it must actually reuse operator results."""
+    fr = _frame()
+    dp = DynamicConstructionPlanner(mode="v2")
+    anti = _Scored(lambda i, f: -100.0 * f[P.FEATURE_NAMES.index("inputs_goal_operand")] + 7.0 * i)
+    compared = 0
+    for goal in GOALS:
+        m0 = dp.plan(frame=fr, goal_specs=(goal,), budget=SearchBudget(max_wall_clock_ms=1e9, reuse_operator_results=True))
+        tight = SearchBudget(max_wall_clock_ms=1e9, reuse_operator_results=True,
+                             max_expanded_states=max(1, m0.telemetry["expanded_states"] - 1))
+        out = {}
+        for share in (False, True):
+            guide = P.PolicyGuide(policy=anti, beta=50.0, max_call_ms=1e9, share_operator_results=share)
+            res = P.plan_with_policy_fallback(dp, policy_guide=guide, frame=fr, goal_specs=(goal,), budget=tight)
+            out[share] = ("policy_fallback" in res.telemetry, _summary(res), len(res.plans),
+                          res.telemetry["expanded_states"], res.telemetry.get("operator_cache"))
+        if not out[False][0]:
+            continue  # the guided phase did not exhaust: no re-run to compare on this goal
+        compared += 1
+        assert out[True][:4] == out[False][:4]
+        assert out[True][4]["hits"] > out[False][4]["hits"]  # the re-run reused the guided phase's operator results
+    assert compared >= 1

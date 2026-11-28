@@ -1252,6 +1252,7 @@ class DynamicConstructionPlanner:
         policy_guide: Any | None = None,
         experience: Any | None = None,
         deadline: float | None = None,
+        shared_op_cache: dict[Any, Any] | None = None,
     ) -> DynamicPlannerResult:
         """Search and verify one or more construction plans. Takes NO oracle argument.
 
@@ -1259,6 +1260,9 @@ class DynamicConstructionPlanner:
         drop or mutate states. `experience` (`policy.ExperienceLog`) records decisions for offline training.
         `deadline` (absolute `time.perf_counter()` seconds) is a request-level clock shared by the caller
         (e.g. guided search + deterministic fallback); the per-search wall clock still applies.
+        `shared_op_cache` (only with `reuse_operator_results`): the operator memo of an earlier search on the SAME frame
+        (its key is operator + exact inputs + params, the chart metric is the frame's), so a re-run follows exactly its
+        own trajectory and only skips recomputing operators already executed.
         """
         cfg = budget or SearchBudget()
         goals: tuple[GoalSpec, ...] = goal_specs if goal_specs is not None else ((goal_spec,) if goal_spec is not None else ())
@@ -1267,7 +1271,9 @@ class DynamicConstructionPlanner:
         if not structural_guard:
             tracemalloc.start()
         guard_stats: dict[str, Any] = {"max_frontier_seen": 0, "max_objects_seen": 0, "max_coordinate_bits_seen": 0, "violation": None}
-        op_cache: dict[Any, Any] | None = {} if cfg.reuse_operator_results else None
+        op_cache: dict[Any, Any] | None = None
+        if cfg.reuse_operator_results:
+            op_cache = shared_op_cache if shared_op_cache is not None else {}
         dup_verify_skipped = 0
         guidance_rekeyed = False
         expanded_states = 0
