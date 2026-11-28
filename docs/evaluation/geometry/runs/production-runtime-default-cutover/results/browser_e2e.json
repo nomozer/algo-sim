@@ -1,0 +1,88 @@
+{
+  "schema_version": "phase10-playwright-16flows/1",
+  "web_port": 61993,
+  "api_port": 61994,
+  "flows_passed": 16,
+  "flows_total": 16,
+  "page_errors_count": 0,
+  "console_errors_before_503_flow": 0,
+  "flows": {
+    "flow_01_boot_and_session": {
+      "passed": true
+    },
+    "flow_02_parser_served_and_answer": {
+      "passed": true,
+      "answer": {
+        "q1": "a√2"
+      }
+    },
+    "flow_03_scene3d_canvas_rendered": {
+      "passed": true,
+      "width": 735,
+      "height": 862
+    },
+    "flow_04_construction_step_controls": {
+      "passed": true,
+      "toolbar": "Bước 2/2"
+    },
+    "flow_05_multiplan_switcher": {
+      "passed": true,
+      "plans": 3
+    },
+    "flow_06_multigoal_cube_served": {
+      "passed": true,
+      "answers": {
+        "q2": "3√3",
+        "q1": "27"
+      }
+    },
+    "flow_07_model1_slm_served": {
+      "passed": true,
+      "mode": "LOCAL_SLM_GROUNDED",
+      "answers": {
+        "q1": "9/2"
+      }
+    },
+    "flow_08_cache_hit_replay": {
+      "passed": true,
+      "cache_header": "hit"
+    },
+    "flow_09_edited_problem_recompute": {
+      "passed": true,
+      "answers": {
+        "q1": "12"
+      }
+    },
+    "flow_10_missing_dimension_refusal": {
+      "passed": true,
+      "reason": "MISSING_DIMENSION",
+      "cat": "insufficient_specification"
+    },
+    "flow_11_contradictory_refusal": {
+      "passed": true,
+      "reason": "INCONSISTENT_FACTS"
+    },
+    "flow_12_cmr_proof_refusal": {
+      "passed": true,
+      "reason": "OUT_OF_SCOPE"
+    },
+    "flow_13_conditional_guard_refusal": {
+      "passed": true,
+      "reason": "SOURCE_OBJECT_MISMATCH"
+    },
+    "flow_14_out_of_scope_refusal": {
+      "passed": true,
+      "error_code": "gate_out_of_scope",
+      "failure_category": "out_of_scope"
+    },
+    "flow_15_empty_input_guard": {
+      "passed": true,
+      "ready_count": 0
+    },
+    "flow_16_503_infrastructure_banner": {
+      "passed": true,
+      "status": 503,
+      "reason_code": "LIVE_AI_DISABLED"
+    }
+  }
+}

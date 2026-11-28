@@ -10,10 +10,11 @@ models="${AXO_MODEL1_DIR:-$LOCALAPPDATA/axo-slm/models/qwen3-0.6b-axo-v9-q4_k_m}
 mkdir -p "$run/results/linux"
 name="wt3-p13-$label"
 docker rm -f "$name" >/dev/null 2>&1 || true
+admin_pw=$(od -An -tx1 -N12 /dev/urandom | tr -d " \n")
 MSYS_NO_PATHCONV=1 docker run --name "$name" --network none --cpus="$cpus" --memory=4g \
   --env-file "$envfile" -e LOCAL_SLM_THREADS="$threads" \
   -e PYTHONPATH=/netguard:/app -e AXO_NETGUARD_LOG=/tmp/netguard.jsonl -e DATABASE_URL=sqlite:////tmp/axo.db \
-  -e ADMIN_USERNAME=admin -e ADMIN_EMAIL=linux-acceptance@example.invalid -e ADMIN_PASSWORD="Linux-Accept-$label-2026" \
+  -e ADMIN_USERNAME=admin -e ADMIN_EMAIL=linux-acceptance@example.invalid -e ADMIN_PASSWORD=$admin_pw \
   -v "$models":/models:ro -v "$wt/backend/scripts":/app/scripts:ro -v "$here":/harness:ro \
   -v "$wt/docs/evaluation/geometry/runs/semantic-grounding-adaptive-construction/tools/netguard":/netguard:ro \
   -v "$wt/docs/evaluation/geometry/harness/live-acceptance":/oracle:ro \

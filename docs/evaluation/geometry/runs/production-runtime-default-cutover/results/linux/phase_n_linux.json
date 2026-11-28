@@ -1,0 +1,47 @@
+{
+  "platform": "linux",
+  "main_v2_k8_plus_model1": {
+    "parser_fast_path": {
+      "passed": true,
+      "ms": 1065.5,
+      "plans": 2
+    },
+    "model2_real_execution": {
+      "passed": true,
+      "p3w07_calls": 12,
+      "p3g11_calls": 13,
+      "p3w07_ms": 405.71,
+      "p3g11_ms": 402.41
+    },
+    "model1_real_llama_server_inference": {
+      "passed": true,
+      "slm_invoked": true,
+      "slm_cache_hit": false,
+      "ms": 14860.91
+    },
+    "cache_hit_and_negatives": {
+      "passed": true
+    },
+    "netguard_entries": 0,
+    "answers": {
+      "parser": {
+        "q1": "2a√5/5"
+      },
+      "p3w07": {
+        "q1": "cos²=3/4"
+      },
+      "slm_oabc": {
+        "q1": "9/2"
+      }
+    }
+  },
+  "corrupt_model2_fallback": {
+    "passed": true,
+    "load_failure": "CHECKSUM_MISMATCH",
+    "netguard_entries": 0
+  },
+  "cleanup": {
+    "llama_pids_after_main": [],
+    "llama_pids_after_corrupt": []
+  }
+}
