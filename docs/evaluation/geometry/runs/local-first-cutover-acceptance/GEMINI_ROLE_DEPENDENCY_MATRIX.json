@@ -1,0 +1,45 @@
+{
+ "schema": "axo-gemini-role-dependency-matrix/1",
+ "candidate": "feat/axo-coordinated-hybrid-integration @ 55045940f (CACHE 159)",
+ "method": "Every network endpoint to a provider in backend/app was located (grep `generativelanguage`: exactly two, `ai/gemini.py:189` call_gemini and `ai/function_calling.py:240` live_transport), then every caller was traced to an HTTP route. Roles from the task checklist that have no provider call site are classified from the code that implements them, not from module names.",
+ "provider_endpoints": [
+  {"site": "backend/app/ai/function_calling.py:240 live_transport", "reached_from": ["ai/hybrid_offline.py::_live_provider_transport -> LiveHybridRun (HYBRID_ROUTE_MODE=live, default)", "LocalFirstHybridRun fallback (HYBRID_ROUTE_MODE=local-first or HYBRID_LOCAL_FIRST=1)", "LocalShadowHybridRun (local-shadow)"]},
+  {"site": "backend/app/ai/gemini.py:189 call_gemini", "reached_from": ["ingestion/image_extraction.py::_goi_provider <- POST /api/image/extract", "ingestion/unified_input.py vision path <- POST /api/input/prepare (images / scanned pages)", "ingestion/input.py image branch (unreachable from /api/analyze: image input refused 400 IMAGE_DIRECT_UNSUPPORTED before ingestion)"]}
+ ],
+ "roles": [
+  {"role": "Vietnamese text understanding / geometric fact extraction / entity extraction / goal recognition (one call: TypedFactNext typed-fact-next/2)",
+   "gemini_entry_point": "POST /api/analyze -> _analyze_hybrid_route -> prepare_live_hybrid -> TransportExtractor(live_transport)",
+   "local_replacement": "local-only-scoped / offline-lab: route_text_input_local_slm = deterministic parser -> verified normalizer v3 -> parser -> AxoV9 (Qwen3-0.6B Q4_K_M, grammar-constrained compact schema) -> grounding validator -> same Source Gate / Hybrid",
+   "classification": "LOCAL_REPLACEMENT_PARTIAL",
+   "evidence": ["results/tier_d_http_dyn_off.json (this run, Tier D)", "results/four_arm_inprocess.json (this run)", "../model1-independent-acceptance/FINAL_ACCEPTANCE_REPORT.md (exposed + internal only)"],
+   "remaining_gap": "Scoped to the SUPPORTED polyhedral families and to the measured internal prospective corpus; EXTERNAL_INDEPENDENCE NOT_MEASURED; no Gemini non-inferiority comparison (no authorized live run). Not the default: HYBRID_ROUTE_MODE defaults to `live`."},
+  {"role": "Input classification (in-scope / out-of-scope gate)",
+   "gemini_entry_point": "none — `_ngoai_pham_vi` (main.py) and the local parser's GATE_OUT_OF_SCOPE run before any provider on every mode",
+   "local_replacement": "deterministic", "classification": "DETERMINISTIC_REPLACEMENT", "evidence": ["main.py::_analyze_hybrid_route", "adaptive_input_router.py::route_text_input Case 1"], "remaining_gap": "none in scope"},
+  {"role": "Text normalization", "gemini_entry_point": "none", "local_replacement": "slm_verified_normalizer v3 (layer-1 verified rules, original-source safety re-check)",
+   "classification": "DETERMINISTIC_REPLACEMENT", "evidence": ["adaptive_input_router.py::_verify_canonical_against_original_source"], "remaining_gap": "only applied on the local-only modes; the mode named `local-first` does not run it (see CURRENT_RUNTIME_ARCHITECTURE_AUDIT.md §3)"},
+  {"role": "Ambiguity resolution / clarification", "gemini_entry_point": "none — the LLM never resolves ambiguity; bridge_v2 emits AMBIGUOUS_FACT + a clarification record",
+   "local_replacement": "deterministic clarification records (`_build_missing_data_clarification`)", "classification": "DETERMINISTIC_REPLACEMENT", "evidence": ["typed_fact_next_bridge.py::bridge_v2", "adaptive_input_router.py"], "remaining_gap": "none"},
+  {"role": "Function selection", "gemini_entry_point": "ai/function_calling.py (AI chooses a function) — research branch, not on any product route",
+   "local_replacement": "planner.py (deterministic FactGraph -> closed REGISTRY)", "classification": "DEAD_OR_UNUSED_CODE", "evidence": ["no route imports function_calling except hybrid_offline for its transport"], "remaining_gap": "none on the product path"},
+  {"role": "Scene generation / construction steps", "gemini_entry_point": "none", "local_replacement": "engine.py + adapter4_route + construction planner (R1+O2) — exact kernel",
+   "classification": "DETERMINISTIC_REPLACEMENT", "evidence": ["adapter4_route.py::route_v4", "simulation/construction/integration.py"], "remaining_gap": "none"},
+  {"role": "Explanation generation", "gemini_entry_point": "none — explanations are deterministic templates on certificates", "local_replacement": "deterministic", "classification": "DETERMINISTIC_REPLACEMENT", "evidence": ["/api/explain removed (404); learner reasons from hybrid_preview.classify_refusal"], "remaining_gap": "none"},
+  {"role": "Follow-up conversation", "gemini_entry_point": "none (route removed)", "local_replacement": "n/a", "classification": "OUT_OF_SCOPE", "evidence": ["no follow-up/chat route in main.py or routers"], "remaining_gap": "none"},
+  {"role": "Step editing", "gemini_entry_point": "none — /api/steps/edit, /api/steps/cancel report llm_calls: 0", "local_replacement": "deterministic step editor", "classification": "DETERMINISTIC_REPLACEMENT", "evidence": ["simulation/step_edit_router.py"], "remaining_gap": "none"},
+  {"role": "Error recovery / unsupported-input handling", "gemini_entry_point": "none — refusals are enum codes from backend/app", "local_replacement": "deterministic", "classification": "DETERMINISTIC_REPLACEMENT", "evidence": ["hybrid_preview.classify_refusal", "_enrich_hybrid_refusal"], "remaining_gap": "none"},
+  {"role": "Image / scanned-page transcription (multimodal)",
+   "gemini_entry_point": "POST /api/image/extract, POST /api/input/prepare (vision) -> gemini.call_gemini",
+   "local_replacement": "local OCR route (Tesseract via LOCAL_OCR_*), student confirmation; LOCAL_OCR_PRODUCTION_STATUS = LOCAL_OCR_DIAGNOSTIC_ONLY. Under local-only modes cloud vision is refused (LOCAL_ONLY_CLOUD_VISION_DISABLED).",
+   "classification": "PROVIDER_STILL_REQUIRED",
+   "evidence": ["main.py::image_extract", "ingestion/unified_input.py::_require_vision_key", "adaptive_input_router.py LOCAL_OCR_PRODUCTION_STATUS"],
+   "remaining_gap": "No verified local replacement for photo transcription (OCR development out of scope for this task). Text-layer PDF / DOCX are deterministic (0 AI)."},
+  {"role": "Document text extraction (PDF text layer, DOCX + OMML)", "gemini_entry_point": "none", "local_replacement": "document_reader (deterministic)", "classification": "DETERMINISTIC_REPLACEMENT", "evidence": ["main.py::input_prepare docstring", "ingestion/document_reader.py"], "remaining_gap": "none"},
+  {"role": "Admin model display / usage metadata", "gemini_entry_point": "none — accounts/router.py only reads GEMINI_MODEL / presence of GEMINI_API_KEY for display", "local_replacement": "n/a", "classification": "OUT_OF_SCOPE", "evidence": ["accounts/router.py:780, :1589"], "remaining_gap": "admin overview reports `aiConfigured` from the key only — misleading under local-only (cosmetic)"}
+ ],
+ "verdict": {
+  "GEMINI_ROLE_INVENTORY": "COMPLETE (2 provider endpoints, 2 product roles that call them: text fact extraction and image/scan vision)",
+  "GEMINI_TEXT_ROLE_REPLACEMENT": "see FINAL_MASTER_REPORT.md (scoped, measured on this run)",
+  "GEMINI_FULL_IN_SCOPE_ROLE_REPLACEMENT": "NOT_VERIFIED — image/scan transcription has no verified local replacement"
+ }
+}

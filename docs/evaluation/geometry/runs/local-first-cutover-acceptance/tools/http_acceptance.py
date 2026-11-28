@@ -319,8 +319,13 @@ def main() -> int:
 
     netlog = [json.loads(x) for x in be.netlog.read_text(encoding="utf-8").splitlines()] if be.netlog.exists() else []
 
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+    Path(a.out + ".rows.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for rows in passes for r in rows), encoding="utf-8")
+
     def summarize(rows):
-        pos = [r for r in rows if r["kind"] == "positive"]; neg = [r for r in rows if r["kind"] == "negative"]
+        oos = [r for r in rows if r["kind"] == "oos"]
+        rows = [r for r in rows if r["kind"] != "oos"]
+        pos =[r for r in rows if r["kind"] == "positive"]; neg = [r for r in rows if r["kind"] == "negative"]
         slm = [r for r in pos if r.get("slm_invoked")]; det = [r for r in pos if not r.get("slm_invoked")]
         dcs = [r["dynamic_construction"] for r in pos if r.get("verified") and r.get("dynamic_construction")]
         return {
@@ -341,6 +346,8 @@ def main() -> int:
                            for s in sorted({r["stratum"] for r in pos})},
             "unverified_positive_ids": [r["case_id"] for r in pos if not r["verified"]],
             "false_accept_ids": [r["case_id"] for r in rows if r["false_accept"]],
+            "out_of_scope_reported_only": [{"case_id": r["case_id"], "served": r["served"], "reason_code": r.get("reason_code"),
+                                            "numeric": (r.get("numeric") or {}).get("status")} for r in oos],
             "dynamic_construction_on_verified": {
                 "verified_with_field": len(dcs),
                 "attached": sum(1 for d in dcs if d["status"] == "ATTACHED"),
