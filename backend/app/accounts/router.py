@@ -26,10 +26,10 @@ import threading
 import time
 from collections import deque
 from datetime import datetime, timedelta, timezone
-from typing import Any
+from typing import Any, Literal
 from urllib.parse import urlencode
 
-from fastapi import APIRouter, BackgroundTasks, Cookie, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, BackgroundTasks, Cookie, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel, Field
 import logging
 import uuid
@@ -41,6 +41,7 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from ..persistence.classroom_models import (
     AdminAnalysisTelemetry,
     AdminAuditLogEntry,
+    AdminNotificationState,
     AnalysisUsageLedger,
     AdminSystemSetting,
     AuthSession,
@@ -287,6 +288,7 @@ def _ensure_admin_tables(db) -> None:
                 UserAccountMeta.__table__,
                 AdminSystemSetting.__table__,
                 AdminAuditLogEntry.__table__,
+                AdminNotificationState.__table__,
                 AdminAnalysisTelemetry.__table__,
                 AnalysisUsageLedger.__table__,
                 AuthToken.__table__,
@@ -450,7 +452,7 @@ def get_caller(algosim_session: str | None = Cookie(default=None)):
         user = db.get(User, auth.user_id) if (auth and auth.user_id) else None
         if user is not None:
             meta_row = _get_user_meta_row(db, user.id)
-            if meta_row is not None and meta_row.status == "suspended":
+            if meta_row is not None and meta_row.status in ("suspended", "pending_activation"):
                 user = None
         yield Caller(db, auth, user)
         db.commit()
@@ -529,10 +531,26 @@ def _ensure_user_meta_row(db, user_id: int) -> UserAccountMeta:
     return row
 
 
-def _user_daily_limit(user: User, db=None, settings: dict[str, Any] | None = None) -> int:
-    meta_row = _get_user_meta_row(db, user.id) if db is not None else None
-    if meta_row is not None and isinstance(meta_row.custom_daily_limit, int) and meta_row.custom_daily_limit > 0:
-        return meta_row.custom_daily_limit
+_UNSET: Any = object()
+
+
+def _user_daily_limit(
+    user: User,
+    db=None,
+    settings: dict[str, Any] | None = None,
+    meta_row: Any = _UNSET,
+) -> int:
+    resolved_meta = (
+        meta_row
+        if meta_row is not _UNSET
+        else (_get_user_meta_row(db, user.id) if db is not None else None)
+    )
+    if (
+        resolved_meta is not None
+        and isinstance(resolved_meta.custom_daily_limit, int)
+        and resolved_meta.custom_daily_limit > 0
+    ):
+        return resolved_meta.custom_daily_limit
     if user.role == "admin":
         return 500
     eff_settings = settings if settings is not None else _load_system_settings(db)
@@ -541,25 +559,59 @@ def _user_daily_limit(user: User, db=None, settings: dict[str, Any] | None = Non
     return int(eff_settings.get("studentDailyLimit", 15))
 
 
-def _user_public(user: User, db=None) -> dict:
+def _user_public(
+    user: User,
+    db=None,
+    *,
+    settings: dict[str, Any] | None = None,
+    meta_row: Any = _UNSET,
+    email_verified: Any = _UNSET,
+) -> dict:
     """Hình chiếu CÔNG KHAI của tài khoản. `password_hash` không có mặt ở đây,
     và `test_auth_api.py` khoá điều đó bằng cách quét toàn bộ response."""
-    settings = _load_system_settings(db)
-    meta_row = _get_user_meta_row(db, user.id) if db is not None else None
+    resolved_settings = settings if settings is not None else _load_system_settings(db)
+    resolved_meta = (
+        meta_row
+        if meta_row is not _UNSET
+        else (_get_user_meta_row(db, user.id) if db is not None else None)
+    )
     today_str = _utc_today_str()
-    is_same_day = bool(meta_row is not None and meta_row.usage_date == today_str)
-    used_today = int(meta_row.used_today) if (meta_row is not None and is_same_day) else 0
-    bonus_today = int(meta_row.bonus_quota_today) if (meta_row is not None and is_same_day) else 0
-    daily_limit = _user_daily_limit(user, db, settings)
+    is_same_day = bool(resolved_meta is not None and resolved_meta.usage_date == today_str)
+    used_today = int(resolved_meta.used_today) if (resolved_meta is not None and is_same_day) else 0
+    bonus_today = (
+        int(resolved_meta.bonus_quota_today)
+        if (resolved_meta is not None and is_same_day)
+        else 0
+    )
+    daily_limit = _user_daily_limit(user, db, resolved_settings, meta_row=resolved_meta)
     default_status = (
         "pending_activation"
         if user.must_change_password
         else ("verified" if user.role == "teacher" else "active")
     )
     resolved_status = (
-        meta_row.status
-        if (meta_row is not None and meta_row.status)
+        resolved_meta.status
+        if (resolved_meta is not None and resolved_meta.status)
         else default_status
+    )
+    is_verified = (
+        bool(email_verified)
+        if email_verified is not _UNSET
+        else (tokens.is_email_verified(db, user) if db is not None else False)
+    )
+    raw_invite_status = (
+        resolved_meta.activation_invite_status if resolved_meta is not None else None
+    )
+    if raw_invite_status == "activated":
+        invite_status = "activated"
+    elif resolved_status == "pending_activation":
+        invite_status = raw_invite_status or "not_sent"
+    else:
+        invite_status = raw_invite_status
+    invite_sent_at = (
+        resolved_meta.activation_invite_sent_at.isoformat()
+        if (resolved_meta is not None and resolved_meta.activation_invite_sent_at is not None)
+        else None
     )
     return {
         "id": user.id,
@@ -568,25 +620,33 @@ def _user_public(user: User, db=None) -> dict:
         "displayName": user.display_name,
         "role": user.role,
         "mustChangePassword": bool(user.must_change_password),
-        "school": meta_row.school if meta_row is not None else "",
-        "grade": meta_row.grade if meta_row is not None else "",
-        "className": meta_row.class_name if meta_row is not None else "",
-        "workplace": meta_row.workplace if meta_row is not None else "",
+        "school": resolved_meta.school if resolved_meta is not None else "",
+        "grade": resolved_meta.grade if resolved_meta is not None else "",
+        "className": resolved_meta.class_name if resolved_meta is not None else "",
+        "workplace": resolved_meta.workplace if resolved_meta is not None else "",
         "subject": (
-            meta_row.subject
-            if (meta_row is not None and meta_row.subject)
+            resolved_meta.subject
+            if (resolved_meta is not None and resolved_meta.subject)
             else "Toán Hình học không gian"
         ),
-        "adminNote": meta_row.admin_note if meta_row is not None else "",
+        "adminNote": resolved_meta.admin_note if resolved_meta is not None else "",
         "status": resolved_status,
         "usedToday": used_today,
         "dailyLimit": daily_limit,
-        "tokenCap": meta_row.token_cap if meta_row is not None else None,
+        "customDailyLimit": resolved_meta.custom_daily_limit if resolved_meta is not None else None,
+        "hasCustomDailyLimit": bool(
+            resolved_meta is not None
+            and isinstance(resolved_meta.custom_daily_limit, int)
+            and resolved_meta.custom_daily_limit > 0
+        ),
+        "tokenCap": resolved_meta.token_cap if resolved_meta is not None else None,
         "bonusQuotaToday": bonus_today,
         "passwordResetRequestedAt": (
-            meta_row.password_reset_requested_at if meta_row is not None else None
+            resolved_meta.password_reset_requested_at if resolved_meta is not None else None
         ),
-        "emailVerified": tokens.is_email_verified(db, user) if db is not None else False,
+        "activationInviteStatus": invite_status,
+        "activationInviteSentAt": invite_sent_at,
+        "emailVerified": is_verified,
         "createdAt": user.created_at.isoformat() if user.created_at else None,
     }
 
@@ -610,6 +670,14 @@ def check_analyze_quota_and_maintenance(
                 {
                     "error": "Tài khoản này đang bị tạm khóa bởi Quản trị viên.",
                     "reason_code": "account_suspended",
+                },
+            )
+        if meta_row is not None and meta_row.status == "pending_activation":
+            return (
+                403,
+                {
+                    "error": "Tài khoản đang chờ kích hoạt. Vui lòng hoàn tất kích hoạt qua liên kết trong email.",
+                    "reason_code": "account_pending_activation",
                 },
             )
     if settings.get("maintenanceMode") and (user is None or user.role != "admin"):
@@ -1008,7 +1076,13 @@ def register(
 
 
 @router.post("/auth/login")
-def login(body: LoginBody, request: Request, response: Response, caller: Caller = Depends(get_caller)):
+def login(
+    body: LoginBody,
+    request: Request,
+    response: Response,
+    background_tasks: BackgroundTasks,
+    caller: Caller = Depends(get_caller),
+):
     login_identifier = (body.identifier or body.email or body.username or "").strip()
     _consume_auth_rate_limit("login", request, login_identifier)
     user = service.authenticate(
@@ -1023,16 +1097,64 @@ def login(body: LoginBody, request: Request, response: Response, caller: Caller 
     meta_row = _get_user_meta_row(caller.db, user.id)
     if meta_row is not None and meta_row.status == "suspended":
         raise HTTPException(403, "Tài khoản này đang bị tạm khóa bởi Quản trị viên.")
+    if meta_row is not None and meta_row.status == "pending_activation":
+        raise HTTPException(
+            403,
+            "Tài khoản đang chờ kích hoạt. Vui lòng mở liên kết kích hoạt trong email hoặc liên hệ Quản trị viên.",
+        )
     settings = _load_system_settings(caller.db)
     if settings.get("maintenanceMode") and user.role != "admin":
         raise HTTPException(
             503,
             "Hệ thống đang trong chế độ bảo trì. Vui lòng quay lại sau.",
         )
+    email_available = mailer.email_available()
+    if user.role == "admin":
+        is_verified = True
+        ver_status = "not_applicable"
+    else:
+        _ensure_admin_tables(caller.db)
+        is_verified = tokens.is_email_verified(caller.db, user)
+        if is_verified:
+            ver_status = "verified"
+        elif not email_available:
+            ver_status = "unavailable"
+        else:
+            now = tokens.utcnow()
+            has_active_verify_token = (
+                caller.db.execute(
+                    select(AuthToken.id)
+                    .where(
+                        AuthToken.user_id == user.id,
+                        AuthToken.purpose == tokens.PURPOSE_EMAIL_VERIFICATION,
+                        AuthToken.consumed_at.is_(None),
+                        AuthToken.revoked_at.is_(None),
+                        AuthToken.expires_at > now,
+                    )
+                    .limit(1)
+                ).scalar_one_or_none()
+                is not None
+            )
+            if (
+                has_active_verify_token
+                or _email_cooldown_remaining(
+                    caller.db, user.id, tokens.PURPOSE_EMAIL_VERIFICATION
+                )
+                > 0
+            ):
+                ver_status = "pending"
+            else:
+                ver_status = _queue_verification_email(caller.db, user, background_tasks)
     auth = _ensure_session(caller.db, caller.auth, response, request=request)
     service.attach_user(caller.db, auth, user)
     caller.user = user
-    return _me_payload(caller, auth)
+    payload = _me_payload(caller, auth)
+    payload["verification"] = {
+        "status": ver_status,
+        "emailVerified": is_verified,
+        "emailAvailable": email_available,
+    }
+    return payload
 
 
 @router.post("/auth/logout")
@@ -1349,8 +1471,19 @@ class AdminUpdateUserBody(BaseModel):
     adminNote: str | None = None
     customDailyLimit: int | None = None
     dailyLimit: int | None = None
+    resetCustomDailyLimit: bool = False
     tokenCap: int | None = None
     bonusQuotaToday: int | None = None
+
+
+MAX_ADMIN_BULK_BATCH = 50
+
+
+class AdminBulkUsersBody(BaseModel):
+    action: Literal["lock", "unlock", "delete", "set_quota"]
+    userIds: list[int]
+    dailyLimit: int | None = Field(default=None, ge=1, le=500)
+    resetToDefault: bool = False
 
 
 class AdminSystemSettingsBody(BaseModel):
@@ -1505,7 +1638,7 @@ def forgot_password(
         user is not None
         # Admin không khôi phục qua kênh công khai — chỉ qua `scripts/manage_admin.py` trên máy chủ.
         and user.role != "admin"
-        and not (meta_row is not None and meta_row.status == "suspended")
+        and not (meta_row is not None and meta_row.status in ("suspended", "pending_activation"))
         and _email_cooldown_remaining(caller.db, user.id, tokens.PURPOSE_PASSWORD_RESET) == 0
     )
     link = None
@@ -1555,7 +1688,7 @@ def reset_password(
             or target_user is None
             or target_user.role == "admin"
             or rec.email != target_user.email
-            or (meta_row is not None and meta_row.status == "suspended")
+            or (meta_row is not None and meta_row.status in ("suspended", "pending_activation"))
         ):
             raise HTTPException(400, _INVALID_RESET_TOKEN)
 
@@ -1589,6 +1722,258 @@ def reset_password(
 
 class VerifyEmailBody(BaseModel):
     token: str = Field(min_length=1, max_length=256)
+
+
+class ActivateAccountBody(BaseModel):
+    token: str = Field(min_length=1, max_length=256)
+    newPassword: str
+
+
+_INVALID_ACTIVATION_TOKEN = (
+    "Liên kết kích hoạt tài khoản không hợp lệ, đã được sử dụng hoặc đã hết hạn."
+)
+
+
+@router.post("/auth/activate")
+def activate_account(
+    body: ActivateAccountBody, request: Request, caller: Caller = Depends(get_caller)
+):
+    """Kích hoạt tài khoản chờ kích hoạt (tạo từ Admin/Import) bằng token trong thư + đặt mật khẩu lần đầu.
+
+    Chỉ nhận POST để trình quét liên kết (GET) không thể vô tình tiêu thụ token.
+    Kiểm chính sách mật khẩu TRƯỚC khi tiêu thụ token để mật khẩu yếu không làm cháy liên kết hợp lệ.
+    """
+    _consume_auth_rate_limit("activate_account", request)
+    try:
+        check_password_policy(body.newPassword)
+    except WeakPasswordError as exc:
+        raise HTTPException(400, str(exc)) from exc
+
+    _ensure_admin_tables(caller.db)
+    rec = tokens.consume_token(caller.db, body.token, purpose=tokens.PURPOSE_ACCOUNT_ACTIVATION)
+    target_user = caller.db.get(User, int(rec.user_id)) if rec is not None else None
+    meta_row = _get_user_meta_row(caller.db, target_user.id) if target_user is not None else None
+    if (
+        rec is None
+        or target_user is None
+        or target_user.role == "admin"
+        or rec.email != target_user.email
+        or meta_row is None
+        or meta_row.status != "pending_activation"
+    ):
+        raise HTTPException(400, _INVALID_ACTIVATION_TOKEN)
+
+    service.set_password(caller.db, target_user, body.newPassword)
+    target_user.must_change_password = False
+    meta_row.status = "verified" if target_user.role == "teacher" else "active"
+    meta_row.activation_invite_status = "activated"
+    meta_row.updated_at = datetime.now(timezone.utc)
+    tokens.mark_email_verified(caller.db, target_user, method="activation_token")
+    tokens.revoke_user_tokens(caller.db, target_user.id, purpose=tokens.PURPOSE_ACCOUNT_ACTIVATION)
+    tokens.revoke_user_tokens(caller.db, target_user.id, purpose=tokens.PURPOSE_PASSWORD_RESET)
+    _revoke_user_sessions(caller.db, target_user.id)
+    caller.db.flush()
+    _security_log.info("account_activated user_id=%s", target_user.id)
+    return {"ok": True, "activated": True, "emailVerified": True}
+
+
+class AdminNotificationActionBody(BaseModel):
+    action: Literal["mark_read", "mark_unread", "dismiss"]
+
+
+class AdminNotificationMarkAllBody(BaseModel):
+    eventKeys: list[str] | None = None
+
+
+class AdminBulkActivationBody(BaseModel):
+    userIds: list[int]
+
+
+def _teacher_request_event_key(user_id: int, meta_row: UserAccountMeta | None) -> str:
+    epoch = max(1, int(getattr(meta_row, "teacher_request_epoch", 0) or 0))
+    return f"teacher_req:{int(user_id)}:{epoch}"
+
+
+def _next_teacher_request_epoch(db, user_id: int, meta_row: UserAccountMeta | None) -> int:
+    """Sinh epoch mới lớn hơn cả epoch lưu trên UserAccountMeta lẫn mọi event_key lịch sử
+    trong admin_notification_states (chống đụng khóa với dữ liệu pending_teacher trước migration có epoch=0)."""
+    cur = max(0, int(getattr(meta_row, "teacher_request_epoch", 0) or 0))
+    prefix = f"teacher_req:{int(user_id)}:"
+    seen_keys = (
+        db.execute(
+            select(AdminNotificationState.event_key).where(
+                AdminNotificationState.event_key.like(f"{prefix}%")
+            )
+        )
+        .scalars()
+        .all()
+    )
+    max_seen = 0
+    for ek in seen_keys:
+        tail = str(ek)[len(prefix):]
+        if tail.isdigit():
+            max_seen = max(max_seen, int(tail))
+    return max(cur, max_seen) + 1
+
+
+def _active_pending_teacher_events(
+    db,
+    *,
+    users: list[User] | None = None,
+    meta_by_uid: dict[int, UserAccountMeta] | None = None,
+) -> list[tuple[User, UserAccountMeta, str]]:
+    all_users = (
+        users
+        if users is not None
+        else db.execute(select(User).order_by(User.created_at.desc())).scalars().all()
+    )
+    resolved_meta = (
+        meta_by_uid
+        if meta_by_uid is not None
+        else {
+            m.user_id: m
+            for m in db.execute(select(UserAccountMeta)).scalars().all()
+        }
+    )
+    events: list[tuple[User, UserAccountMeta, str]] = []
+    for u in all_users:
+        meta = resolved_meta.get(u.id)
+        if meta is not None and meta.status == "pending_teacher":
+            events.append((u, meta, _teacher_request_event_key(u.id, meta)))
+    return events
+
+
+def _build_admin_notifications(
+    db,
+    admin_user_id: int,
+    *,
+    users: list[User] | None = None,
+    meta_by_uid: dict[int, UserAccountMeta] | None = None,
+) -> dict[str, Any]:
+    _ensure_admin_tables(db)
+    active_events = _active_pending_teacher_events(db, users=users, meta_by_uid=meta_by_uid)
+    active_keys = [ek for _, _, ek in active_events]
+    states_by_key: dict[str, AdminNotificationState] = {}
+    if active_keys:
+        rows = (
+            db.execute(
+                select(AdminNotificationState).where(
+                    AdminNotificationState.admin_user_id == admin_user_id,
+                    AdminNotificationState.event_key.in_(active_keys),
+                )
+            )
+            .scalars()
+            .all()
+        )
+        states_by_key = {r.event_key: r for r in rows}
+
+    items: list[dict[str, Any]] = []
+    unread_count = 0
+    for u, meta, event_key in active_events:
+        st = states_by_key.get(event_key)
+        if st is not None and st.dismissed_at is not None:
+            continue
+        is_read = bool(st is not None and st.read_at is not None)
+        if not is_read:
+            unread_count += 1
+        school_val = (meta.school or meta.workplace or "").strip()
+        items.append(
+            {
+                "eventKey": event_key,
+                "type": "teacher_request",
+                "userId": u.id,
+                "userName": u.display_name,
+                "userEmail": u.email,
+                "school": school_val,
+                "createdAt": u.created_at.isoformat() if u.created_at else None,
+                "isRead": is_read,
+                "readAt": st.read_at.isoformat() if (st is not None and st.read_at is not None) else None,
+            }
+        )
+    return {
+        "items": items,
+        "unreadCount": unread_count,
+        "visibleCount": len(items),
+        "totalPendingCount": len(active_events),
+    }
+
+
+def _upsert_admin_notification_state(
+    db, admin_user_id: int, event_key: str, action: Literal["mark_read", "mark_unread", "dismiss"]
+) -> AdminNotificationState:
+    now = tokens.utcnow()
+    row = db.execute(
+        select(AdminNotificationState).where(
+            AdminNotificationState.admin_user_id == admin_user_id,
+            AdminNotificationState.event_key == event_key,
+        )
+    ).scalar_one_or_none()
+    if row is None:
+        try:
+            with db.begin_nested():
+                candidate = AdminNotificationState(
+                    admin_user_id=admin_user_id,
+                    event_key=event_key,
+                    read_at=now if action in ("mark_read", "dismiss") else None,
+                    dismissed_at=now if action == "dismiss" else None,
+                    updated_at=now,
+                )
+                db.add(candidate)
+                db.flush()
+                return candidate
+        except IntegrityError:
+            row = db.execute(
+                select(AdminNotificationState).where(
+                    AdminNotificationState.admin_user_id == admin_user_id,
+                    AdminNotificationState.event_key == event_key,
+                )
+            ).scalar_one()
+    if action == "mark_read":
+        if row.read_at is None:
+            row.read_at = now
+    elif action == "mark_unread":
+        row.read_at = None
+    elif action == "dismiss":
+        if row.dismissed_at is None:
+            row.dismissed_at = now
+        if row.read_at is None:
+            row.read_at = now
+    row.updated_at = now
+    db.flush()
+    return row
+
+
+def _send_activation_invite_for_user(db, target: User, meta_row: UserAccountMeta) -> dict[str, Any]:
+    wait_s = _email_cooldown_remaining(db, target.id, tokens.PURPOSE_ACCOUNT_ACTIVATION)
+    if wait_s > 0:
+        return {"status": "throttled", "retryAfterSeconds": wait_s, "reason": "COOLDOWN_ACTIVE"}
+    link_probe = _app_link("/activate", token="probe")
+    if not mailer.email_available() or link_probe is None:
+        return {"status": "unavailable", "reason": "EMAIL_UNAVAILABLE"}
+    raw = tokens.issue_token(db, user=target, purpose=tokens.PURPOSE_ACCOUNT_ACTIVATION)
+    link = _app_link("/activate", token=raw)
+    if link is None:
+        tokens.revoke_user_tokens(db, target.id, purpose=tokens.PURPOSE_ACCOUNT_ACTIVATION)
+        return {"status": "unavailable", "reason": "PUBLIC_APP_URL_INVALID"}
+    ttl_hours = max(1, int(tokens.token_ttl(tokens.PURPOSE_ACCOUNT_ACTIVATION).total_seconds() // 3600))
+    res = mailer.send_email(
+        email_templates.account_activation_email(
+            to=target.email,
+            display_name=target.display_name,
+            link=link,
+            ttl_hours=ttl_hours,
+        )
+    )
+    if res.status == "accepted":
+        meta_row.activation_invite_status = "accepted"
+        meta_row.activation_invite_sent_at = tokens.utcnow()
+        db.flush()
+        return {"status": "accepted", "providerId": res.provider_id, "reason": None}
+    tokens.revoke_user_tokens(db, target.id, purpose=tokens.PURPOSE_ACCOUNT_ACTIVATION)
+    if res.status == "failed":
+        meta_row.activation_invite_status = "failed"
+        db.flush()
+    return {"status": res.status, "providerId": None, "reason": res.reason}
 
 
 @router.post("/auth/verify-email")
@@ -1631,10 +2016,17 @@ def resend_verification_email(
 
 @router.get("/admin/overview")
 def admin_overview(caller: Caller = Depends(get_caller)):
-    caller.require_admin()
+    admin_user = caller.require_admin()
     _ensure_admin_tables(caller.db)
     settings = _load_system_settings(caller.db)
     users = caller.db.execute(select(User).order_by(User.created_at.desc())).scalars().all()
+    meta_by_uid = {
+        m.user_id: m for m in caller.db.execute(select(UserAccountMeta)).scalars().all()
+    }
+    verified_by_uid = {
+        ev.user_id: ev.email
+        for ev in caller.db.execute(select(EmailVerification)).scalars().all()
+    }
     history_rows = caller.db.execute(select(LearningHistoryEntry)).scalars().all()
     cache_rows = caller.db.execute(select(SimulationCache)).scalars().all()
     telemetry_rows = (
@@ -1645,7 +2037,19 @@ def admin_overview(caller: Caller = Depends(get_caller)):
         .all()
     )
 
-    user_list = [_user_public(u, caller.db) for u in users]
+    user_list = [
+        _user_public(
+            u,
+            caller.db,
+            settings=settings,
+            meta_row=meta_by_uid.get(u.id),
+            email_verified=(verified_by_uid.get(u.id) == u.email),
+        )
+        for u in users
+    ]
+    notifications_payload = _build_admin_notifications(
+        caller.db, admin_user.id, users=users, meta_by_uid=meta_by_uid
+    )
     active_count = sum(1 for u in user_list if u.get("status") in ("active", "verified"))
     suspended_count = sum(1 for u in user_list if u.get("status") == "suspended")
     pending_teacher_count = sum(1 for u in user_list if u.get("status") == "pending_teacher")
@@ -1660,6 +2064,58 @@ def admin_overview(caller: Caller = Depends(get_caller)):
     ai_configured = bool(os.getenv("GEMINI_API_KEY", "").strip())
     allow_live_ai = os.getenv("ALLOW_LIVE_AI", "1").strip() != "0"
     configured_model_id = _configured_gemini_model_id()
+    route_mode_env = os.getenv("HYBRID_ROUTE_MODE", "live").strip().lower() or "live"
+    local_slm_ready: bool | None = None
+    runtime_diagnostics: dict[str, Any] = {
+        "hybridRouteMode": route_mode_env,
+        "extractionMode": None,
+        "extractionBackend": None,
+        "localOnlyMode": False,
+        "localParserVersion": None,
+        "localParserAvailable": False,
+        "localSlmModel": None,
+        "localSlmProvisioned": False,
+        "localSlmLoaded": False,
+        "engineVersion": None,
+        "plannerVersion": None,
+        "registryVersion": None,
+        "externalAiProvider": "gemini",
+        "externalAiModel": configured_model_id,
+        "externalAiConfigured": ai_configured,
+        "allowLiveAi": allow_live_ai,
+    }
+    try:
+        from ..ai.hybrid_offline import hybrid_route_identity, local_slm_ready_status
+        from ..ai import local_slm_runtime as _slm_rt
+
+        local_stat = local_slm_ready_status(os.environ, route_mode_env)
+        hybrid_id = hybrid_route_identity(route_mode_env, os.environ)
+        existing_rt = getattr(_slm_rt, "_GLOBAL_RUNTIME", None)
+        local_slm_loaded = bool(
+            existing_rt is not None and existing_rt.status().get("server_alive")
+        )
+        local_only_mode = bool(hybrid_id.get("local_only"))
+        local_slm_ready = bool(local_stat.get("localSlmReady"))
+        runtime_diagnostics = {
+            "hybridRouteMode": str(hybrid_id.get("mode") or route_mode_env),
+            "extractionMode": hybrid_id.get("extraction_mode"),
+            "extractionBackend": local_stat.get("extractionBackend"),
+            "localOnlyMode": local_only_mode,
+            "localParserVersion": hybrid_id.get("local_parser_version"),
+            "localParserAvailable": bool(hybrid_id.get("local_parser_version")),
+            "localSlmModel": hybrid_id.get("local_slm_model_key"),
+            "localSlmProvisioned": bool(hybrid_id.get("local_slm_provisioned")),
+            "localSlmLoaded": local_slm_loaded,
+            "engineVersion": hybrid_id.get("engine_version"),
+            "plannerVersion": hybrid_id.get("planner_version"),
+            "registryVersion": hybrid_id.get("registry_version"),
+            "externalAiProvider": None if local_only_mode else "gemini",
+            "externalAiModel": None if local_only_mode else str(hybrid_id.get("gemini_model") or configured_model_id),
+            "externalAiConfigured": ai_configured,
+            "allowLiveAi": allow_live_ai,
+        }
+    except Exception:
+        local_slm_ready = None
     raw_email_readiness = mailer.readiness()
     email_readiness = {
         "provider": raw_email_readiness.get("provider"),
@@ -1797,9 +2253,18 @@ def admin_overview(caller: Caller = Depends(get_caller)):
             "estimatedCostVnd": None,
             "aiServiceConfigured": ai_configured,
             "allowLiveAi": allow_live_ai,
+            "localSlmReady": local_slm_ready,
+            "runtimeDiagnostics": runtime_diagnostics,
             "dbConnected": True,
             "databaseDialect": db_dialect(),
             "emailReadiness": email_readiness,
+            "quotaEnforcement": {
+                "dailyRequestsEnforced": True,
+                "dailyTokensEnforced": False,
+                "rpmLimitEnforced": False,
+                "monthlyBudgetEnforced": False,
+                "autoCutoffEnforced": False,
+            },
             "cachedProblems": len(cache_rows),
             "dailyBreakdown": daily_breakdown,
             "roleQuotaSummary": {
@@ -1822,6 +2287,74 @@ def admin_overview(caller: Caller = Depends(get_caller)):
         },
         "settings": settings,
         "auditLogs": _list_audit_logs(caller.db),
+        "notifications": notifications_payload,
+    }
+
+
+@router.patch("/admin/notifications/{event_key}")
+def admin_update_notification_state(
+    event_key: str,
+    body: AdminNotificationActionBody,
+    caller: Caller = Depends(get_caller),
+):
+    admin_user = caller.require_admin()
+    _ensure_admin_tables(caller.db)
+    clean_key = (event_key or "").strip()
+    active_events = _active_pending_teacher_events(caller.db)
+    active_keys = {ek for _, _, ek in active_events}
+    if not clean_key or clean_key not in active_keys:
+        raise HTTPException(
+            404,
+            "Thông báo không tồn tại hoặc yêu cầu liên quan đã được xử lý.",
+        )
+    row = _upsert_admin_notification_state(caller.db, admin_user.id, clean_key, body.action)
+    return {
+        "ok": True,
+        "eventKey": clean_key,
+        "isRead": row.read_at is not None,
+        "isDismissed": row.dismissed_at is not None,
+        "notifications": _build_admin_notifications(caller.db, admin_user.id),
+    }
+
+
+@router.post("/admin/notifications/mark-all-read")
+def admin_mark_all_notifications_read(
+    caller: Caller = Depends(get_caller),
+    body: AdminNotificationMarkAllBody | None = None,
+):
+    admin_user = caller.require_admin()
+    _ensure_admin_tables(caller.db)
+    active_events = _active_pending_teacher_events(caller.db)
+    active_keys = [ek for _, _, ek in active_events]
+    if body is not None and body.eventKeys is not None:
+        requested = {str(k).strip() for k in body.eventKeys if str(k).strip()}
+        target_keys = [ek for ek in active_keys if ek in requested]
+    else:
+        target_keys = active_keys
+    marked_count = 0
+    if target_keys:
+        existing_rows = {
+            r.event_key: r
+            for r in caller.db.execute(
+                select(AdminNotificationState).where(
+                    AdminNotificationState.admin_user_id == admin_user.id,
+                    AdminNotificationState.event_key.in_(target_keys),
+                )
+            )
+            .scalars()
+            .all()
+        }
+        for ek in target_keys:
+            cur = existing_rows.get(ek)
+            if cur is not None and cur.dismissed_at is not None:
+                continue
+            if cur is None or cur.read_at is None:
+                marked_count += 1
+            _upsert_admin_notification_state(caller.db, admin_user.id, ek, "mark_read")
+    return {
+        "ok": True,
+        "markedCount": marked_count,
+        "notifications": _build_admin_notifications(caller.db, admin_user.id),
     }
 
 
@@ -1873,6 +2406,8 @@ def admin_create_user(body: AdminCreateUserBody, caller: Caller = Depends(get_ca
         meta_row.status = "verified"
     else:
         meta_row.status = "active"
+    if meta_row.status == "pending_teacher":
+        meta_row.teacher_request_epoch = max(1, int(getattr(meta_row, "teacher_request_epoch", 0) or 0))
     eff_limit = body.customDailyLimit if body.customDailyLimit is not None else body.dailyLimit
     if eff_limit is not None and eff_limit > 0:
         meta_row.custom_daily_limit = eff_limit
@@ -1927,7 +2462,11 @@ def admin_update_user(
         resolved_status = (
             "suspended"
             if body.isSuspended
-            else ("verified" if u.role == "teacher" else "active")
+            else (
+                "pending_activation"
+                if u.must_change_password
+                else ("verified" if u.role == "teacher" else "active")
+            )
         )
     if resolved_status is None and role_changed:
         current_status = meta_row.status
@@ -1939,11 +2478,23 @@ def admin_update_user(
         resolved_status = "suspended"
 
     if resolved_status in ("active", "suspended", "pending_activation", "pending_teacher", "verified"):
-        if resolved_status == "suspended" and (u.id == admin_user.id or u.role == "admin"):
-            raise HTTPException(400, "Không thể khóa tài khoản Quản trị viên.")
+        if resolved_status in ("suspended", "pending_activation", "pending_teacher") and (
+            u.id == admin_user.id or u.role == "admin"
+        ):
+            raise HTTPException(
+                400,
+                "Không thể khóa hoặc chuyển sang trạng thái chờ trên tài khoản Quản trị viên.",
+            )
+        prev_status = meta_row.status
         meta_row.status = resolved_status
+        if prev_status == "pending_teacher" and resolved_status != "pending_teacher":
+            meta_row.teacher_request_epoch = max(
+                1, int(getattr(meta_row, "teacher_request_epoch", 0) or 0)
+            )
+        elif resolved_status == "pending_teacher" and prev_status != "pending_teacher":
+            meta_row.teacher_request_epoch = _next_teacher_request_epoch(caller.db, u.id, meta_row)
         changes.append(f"trạng thái → {resolved_status}")
-        if resolved_status == "suspended":
+        if resolved_status in ("suspended", "pending_activation"):
             _revoke_user_sessions(caller.db, u.id)
 
     if body.mustChangePassword is not None:
@@ -1970,8 +2521,14 @@ def admin_update_user(
     if body.adminNote is not None:
         meta_row.admin_note = body.adminNote.strip()[:240]
 
+    explicit_reset_limit = bool(body.resetCustomDailyLimit) or (
+        "customDailyLimit" in body.model_fields_set and body.customDailyLimit is None
+    )
     eff_limit = body.customDailyLimit if body.customDailyLimit is not None else body.dailyLimit
-    if eff_limit is not None and eff_limit > 0:
+    if explicit_reset_limit:
+        meta_row.custom_daily_limit = None
+        changes.append("hạn mức ngày → mặc định vai trò")
+    elif eff_limit is not None and eff_limit > 0:
         meta_row.custom_daily_limit = eff_limit
         changes.append(f"hạn mức ngày → {eff_limit} lượt")
     if body.tokenCap is not None and body.tokenCap >= 1000:
@@ -1999,6 +2556,21 @@ def admin_update_user(
     return {"user": _user_public(u, caller.db)}
 
 
+def _delete_user_records(db, u: User) -> tuple[str, str]:
+    """Xóa sạch dữ liệu gắn với một tài khoản (cùng chính sách cho xóa đơn và xóa hàng loạt)."""
+    target_email = u.email
+    target_name = u.display_name
+    uid = u.id
+    _ensure_admin_tables(db)
+    _revoke_user_sessions(db, uid)
+    tokens.delete_user_auth_records(db, uid)
+    db.execute(delete(AdminNotificationState).where(AdminNotificationState.admin_user_id == uid))
+    db.execute(delete(UserAccountMeta).where(UserAccountMeta.user_id == uid))
+    db.execute(delete(LearningHistoryEntry).where(LearningHistoryEntry.user_id == uid))
+    db.delete(u)
+    return target_email, target_name
+
+
 @router.delete("/admin/users/{user_id}")
 def admin_delete_user(user_id: int, caller: Caller = Depends(get_caller)):
     admin_user = caller.require_admin()
@@ -2007,16 +2579,16 @@ def admin_delete_user(user_id: int, caller: Caller = Depends(get_caller)):
         raise HTTPException(404, "Không tìm thấy người dùng.")
     if u.id == admin_user.id or u.role == "admin":
         raise HTTPException(400, "Không thể xóa tài khoản Quản trị viên.")
-    target_email = u.email
-    target_name = u.display_name
-    _ensure_admin_tables(caller.db)
-    _revoke_user_sessions(caller.db, user_id)
-    tokens.delete_user_auth_records(caller.db, user_id)
-    caller.db.execute(delete(UserAccountMeta).where(UserAccountMeta.user_id == user_id))
-    caller.db.execute(delete(LearningHistoryEntry).where(LearningHistoryEntry.user_id == user_id))
-    caller.db.delete(u)
+    try:
+        target_email, target_name = _delete_user_records(caller.db, u)
+        caller.db.flush()
+    except IntegrityError as exc:
+        caller.db.rollback()
+        raise HTTPException(
+            409,
+            "Không thể xóa tài khoản vì vẫn còn dữ liệu lớp học hoặc thực hành liên kết trong cơ sở dữ liệu.",
+        ) from exc
     _USER_EXTRA_META.pop(user_id, None)
-    caller.db.flush()
     _record_audit_log(
         caller.db,
         actor=admin_user.email,
@@ -2026,6 +2598,372 @@ def admin_delete_user(user_id: int, caller: Caller = Depends(get_caller)):
         severity="danger",
     )
     return {"ok": True}
+
+
+@router.post("/admin/users/bulk")
+def admin_bulk_users(body: AdminBulkUsersBody, caller: Caller = Depends(get_caller)):
+    """Thực thi thao tác hàng loạt có kiểm tra trước toàn bộ đối tượng trong cùng một transaction."""
+    admin_user = caller.require_admin()
+    _ensure_admin_tables(caller.db)
+
+    if not body.userIds:
+        raise HTTPException(400, "Vui lòng chọn ít nhất một tài khoản để thực hiện thao tác.")
+
+    unique_ids: list[int] = []
+    seen: set[int] = set()
+    for raw_id in body.userIds:
+        if not isinstance(raw_id, int) or isinstance(raw_id, bool) or raw_id <= 0:
+            raise HTTPException(400, "Danh sách mã tài khoản chứa giá trị không hợp lệ.")
+        if raw_id not in seen:
+            seen.add(raw_id)
+            unique_ids.append(raw_id)
+
+    if len(unique_ids) > MAX_ADMIN_BULK_BATCH:
+        raise HTTPException(
+            400,
+            f"Mỗi lần thao tác hàng loạt tối đa {MAX_ADMIN_BULK_BATCH} tài khoản (đã gửi {len(unique_ids)}).",
+        )
+
+    if body.action == "set_quota" and not body.resetToDefault and body.dailyLimit is None:
+        raise HTTPException(400, "Vui lòng cung cấp hạn mức ngày hợp lệ (1–500 lượt/ngày) hoặc chọn đặt về mặc định.")
+
+    user_stmt = select(User).where(User.id.in_(unique_ids)).order_by(User.id)
+    if caller.db.bind is not None and caller.db.bind.dialect.name != "sqlite":
+        user_stmt = user_stmt.with_for_update()
+    rows = caller.db.execute(user_stmt).scalars().all()
+    user_map = {u.id: u for u in rows}
+
+    missing_ids = [uid for uid in unique_ids if uid not in user_map]
+    if missing_ids:
+        raise HTTPException(
+            404,
+            "Một hoặc nhiều tài khoản đã chọn không còn tồn tại. Vui lòng tải lại danh sách trước khi thao tác.",
+        )
+
+    protected_ids = [
+        uid
+        for uid in unique_ids
+        if user_map[uid].id == admin_user.id or user_map[uid].role == "admin"
+    ]
+    if protected_ids:
+        raise HTTPException(
+            400,
+            "Không thể áp dụng thao tác hàng loạt lên tài khoản Quản trị viên duy nhất.",
+        )
+
+    ordered_users = [user_map[uid] for uid in unique_ids]
+    eligible: list[User] = []
+    skipped_ids: list[int] = []
+
+    if body.action in ("lock", "unlock"):
+        for u in ordered_users:
+            meta_row = _get_user_meta_row(caller.db, u.id)
+            is_suspended = bool(meta_row is not None and meta_row.status == "suspended")
+            if body.action == "lock":
+                if is_suspended:
+                    skipped_ids.append(u.id)
+                else:
+                    eligible.append(u)
+            else:
+                if not is_suspended:
+                    skipped_ids.append(u.id)
+                else:
+                    eligible.append(u)
+        if not eligible:
+            raise HTTPException(
+                400,
+                "Tất cả tài khoản đã chọn đều đã ở trạng thái khóa."
+                if body.action == "lock"
+                else "Không có tài khoản nào đang bị khóa trong danh sách đã chọn.",
+            )
+    else:
+        eligible = ordered_users
+
+    now_dt = datetime.now(timezone.utc)
+    processed_ids: list[int] = []
+    processed_emails: list[str] = []
+
+    try:
+        for u in eligible:
+            processed_ids.append(u.id)
+            processed_emails.append(u.email)
+            if body.action == "lock":
+                meta_row = _ensure_user_meta_row(caller.db, u.id)
+                meta_row.status = "suspended"
+                meta_row.updated_at = now_dt
+                _revoke_user_sessions(caller.db, u.id)
+            elif body.action == "unlock":
+                meta_row = _ensure_user_meta_row(caller.db, u.id)
+                meta_row.status = (
+                    "pending_activation"
+                    if u.must_change_password
+                    else ("verified" if u.role == "teacher" else "active")
+                )
+                meta_row.updated_at = now_dt
+            elif body.action == "set_quota":
+                meta_row = _ensure_user_meta_row(caller.db, u.id)
+                meta_row.custom_daily_limit = None if body.resetToDefault else int(body.dailyLimit)
+                meta_row.updated_at = now_dt
+            elif body.action == "delete":
+                _delete_user_records(caller.db, u)
+        caller.db.flush()
+    except IntegrityError as exc:
+        caller.db.rollback()
+        raise HTTPException(
+            409,
+            "Không thể hoàn tất thao tác hàng loạt vì có tài khoản còn dữ liệu liên kết trong cơ sở dữ liệu. Không tài khoản nào bị thay đổi.",
+        ) from exc
+
+    if body.action == "delete":
+        for uid in processed_ids:
+            _USER_EXTRA_META.pop(uid, None)
+
+    preview_emails = ", ".join(processed_emails[:5])
+    if len(processed_emails) > 5:
+        preview_emails += f" và {len(processed_emails) - 5} tài khoản khác"
+    skip_note = f" (bỏ qua {len(skipped_ids)} tài khoản không đổi trạng thái)" if skipped_ids else ""
+
+    if body.action == "lock":
+        audit_action = "Khóa hàng loạt"
+        audit_sev = "warning"
+        audit_detail = f"Đã khóa tạm thời {len(processed_ids)} tài khoản: {preview_emails}{skip_note}."
+        msg = f"Đã khóa tạm thời {len(processed_ids)} tài khoản{skip_note}."
+    elif body.action == "unlock":
+        audit_action = "Mở khóa hàng loạt"
+        audit_sev = "info"
+        audit_detail = f"Đã mở khóa {len(processed_ids)} tài khoản: {preview_emails}{skip_note}."
+        msg = f"Đã mở khóa {len(processed_ids)} tài khoản{skip_note}."
+    elif body.action == "set_quota":
+        audit_action = "Điều chỉnh hạn mức hàng loạt"
+        audit_sev = "info"
+        if body.resetToDefault:
+            audit_detail = f"Đặt lại hạn mức mặc định theo vai trò cho {len(processed_ids)} tài khoản: {preview_emails}."
+            msg = f"Đã đặt lại hạn mức mặc định theo vai trò cho {len(processed_ids)} tài khoản."
+        else:
+            audit_detail = f"Đặt hạn mức {body.dailyLimit} lượt/ngày cho {len(processed_ids)} tài khoản: {preview_emails}."
+            msg = f"Đã cập nhật hạn mức {body.dailyLimit} lượt/ngày cho {len(processed_ids)} tài khoản."
+    else:
+        audit_action = "Xóa hàng loạt"
+        audit_sev = "danger"
+        audit_detail = f"Đã xóa vĩnh viễn {len(processed_ids)} tài khoản: {preview_emails}."
+        msg = f"Đã xóa {len(processed_ids)} tài khoản."
+
+    _record_audit_log(
+        caller.db,
+        actor=admin_user.email,
+        action=audit_action,
+        target=f"{len(processed_ids)} tài khoản",
+        detail=audit_detail,
+        severity=audit_sev,
+    )
+    return {
+        "ok": True,
+        "action": body.action,
+        "requestedCount": len(unique_ids),
+        "processedCount": len(processed_ids),
+        "skippedCount": len(skipped_ids),
+        "processedIds": processed_ids,
+        "skippedIds": skipped_ids,
+        "message": msg,
+    }
+
+
+@router.post("/admin/users/bulk-activation")
+def admin_bulk_send_activation(
+    body: AdminBulkActivationBody, caller: Caller = Depends(get_caller)
+):
+    """Gửi lời mời kích hoạt cho danh sách tài khoản chờ kích hoạt được chọn (tối đa 50)."""
+    admin_user = caller.require_admin()
+    _ensure_admin_tables(caller.db)
+    if not body.userIds:
+        raise HTTPException(400, "Vui lòng chọn ít nhất một tài khoản để gửi lời mời kích hoạt.")
+
+    unique_ids: list[int] = []
+    seen: set[int] = set()
+    for raw_id in body.userIds:
+        if not isinstance(raw_id, int) or isinstance(raw_id, bool) or raw_id <= 0:
+            raise HTTPException(400, "Danh sách mã tài khoản chứa giá trị không hợp lệ.")
+        if raw_id not in seen:
+            seen.add(raw_id)
+            unique_ids.append(raw_id)
+
+    if len(unique_ids) > MAX_ADMIN_BULK_BATCH:
+        raise HTTPException(
+            400,
+            f"Mỗi lần gửi lời mời kích hoạt tối đa {MAX_ADMIN_BULK_BATCH} tài khoản (đã gửi {len(unique_ids)}).",
+        )
+
+    rows = (
+        caller.db.execute(select(User).where(User.id.in_(unique_ids)).order_by(User.id))
+        .scalars()
+        .all()
+    )
+    user_map = {u.id: u for u in rows}
+    missing_ids = [uid for uid in unique_ids if uid not in user_map]
+    if missing_ids:
+        raise HTTPException(
+            404,
+            "Một hoặc nhiều tài khoản đã chọn không còn tồn tại. Vui lòng tải lại danh sách trước khi thao tác.",
+        )
+
+    if any(user_map[uid].id == admin_user.id or user_map[uid].role == "admin" for uid in unique_ids):
+        raise HTTPException(
+            403,
+            "Không thể đưa tài khoản Quản trị viên duy nhất vào thao tác gửi lời mời kích hoạt.",
+        )
+
+    if not mailer.email_available():
+        raise HTTPException(
+            503,
+            "Kênh gửi email hiện chưa được bật hoặc chưa cấu hình hợp lệ trên máy chủ.",
+        )
+
+    meta_by_uid = {
+        m.user_id: m
+        for m in caller.db.execute(
+            select(UserAccountMeta).where(UserAccountMeta.user_id.in_(unique_ids))
+        )
+        .scalars()
+        .all()
+    }
+    eligible: list[tuple[User, UserAccountMeta]] = []
+    skipped_ids: list[int] = []
+    for uid in unique_ids:
+        u = user_map[uid]
+        m = meta_by_uid.get(uid)
+        if m is not None and m.status == "pending_activation":
+            eligible.append((u, m))
+        else:
+            skipped_ids.append(uid)
+
+    if not eligible:
+        raise HTTPException(
+            409,
+            "Không có tài khoản nào ở trạng thái chờ kích hoạt trong lựa chọn.",
+        )
+
+    accepted_count = 0
+    failed_count = 0
+    throttled_count = 0
+    unavailable_count = 0
+    results: list[dict[str, Any]] = []
+    for u, m in eligible:
+        out = _send_activation_invite_for_user(caller.db, u, m)
+        st = out["status"]
+        if st == "accepted":
+            accepted_count += 1
+        elif st == "throttled":
+            throttled_count += 1
+        elif st == "unavailable":
+            unavailable_count += 1
+        else:
+            failed_count += 1
+        results.append(
+            {
+                "userId": u.id,
+                "email": u.email,
+                "status": st,
+                "reason": out.get("reason"),
+            }
+        )
+
+    parts = [f"nhà cung cấp email đã chấp nhận gửi {accepted_count}/{len(eligible)}"]
+    if failed_count > 0:
+        parts.append(f"gửi thất bại {failed_count}")
+    if throttled_count > 0:
+        parts.append(f"đang chờ cooldown {throttled_count}")
+    if unavailable_count > 0:
+        parts.append(f"kênh email không khả dụng {unavailable_count}")
+    if skipped_ids:
+        parts.append(f"bỏ qua {len(skipped_ids)} tài khoản không chờ kích hoạt")
+    summary_msg = "Kết quả gửi lời mời kích hoạt: " + ", ".join(parts) + "."
+    _record_audit_log(
+        caller.db,
+        actor=admin_user.email,
+        action="Gửi lời mời kích hoạt hàng loạt",
+        target=f"{len(eligible)} tài khoản",
+        detail=summary_msg,
+        severity="warning" if (failed_count > 0 or unavailable_count > 0) else "info",
+    )
+    return {
+        "ok": accepted_count > 0 and failed_count == 0 and unavailable_count == 0,
+        "requestedCount": len(unique_ids),
+        "eligibleCount": len(eligible),
+        "acceptedCount": accepted_count,
+        "failedCount": failed_count,
+        "throttledCount": throttled_count,
+        "unavailableCount": unavailable_count,
+        "skippedCount": len(skipped_ids),
+        "skippedIds": skipped_ids,
+        "results": results,
+        "message": summary_msg,
+    }
+
+
+@router.post("/admin/users/{user_id}/send-activation")
+def admin_send_user_activation(user_id: int, caller: Caller = Depends(get_caller)):
+    """Gửi (hoặc gửi lại) lời mời kích hoạt cho một tài khoản `pending_activation`."""
+    admin_user = caller.require_admin()
+    _ensure_admin_tables(caller.db)
+    target = caller.db.get(User, user_id)
+    if target is None:
+        raise HTTPException(404, "Không tìm thấy người dùng.")
+    if target.id == admin_user.id or target.role == "admin":
+        raise HTTPException(403, "Không thể gửi lời mời kích hoạt cho tài khoản Quản trị viên.")
+    meta_row = _ensure_user_meta_row(caller.db, target.id)
+    if meta_row.status == "suspended":
+        raise HTTPException(409, "Tài khoản đang bị khóa, không thể gửi lời mời kích hoạt.")
+    if meta_row.status != "pending_activation":
+        raise HTTPException(409, "Tài khoản đã được kích hoạt hoặc không ở trạng thái chờ kích hoạt.")
+    if not mailer.email_available():
+        raise HTTPException(
+            503,
+            "Kênh gửi email hiện chưa được bật hoặc chưa cấu hình hợp lệ trên máy chủ.",
+        )
+
+    out = _send_activation_invite_for_user(caller.db, target, meta_row)
+    st = out["status"]
+    if st == "accepted":
+        _record_audit_log(
+            caller.db,
+            actor=admin_user.email,
+            action="Gửi lời mời kích hoạt",
+            target=target.email,
+            detail="Nhà cung cấp email đã chấp nhận yêu cầu gửi liên kết kích hoạt tài khoản.",
+            severity="info",
+        )
+        return {
+            "ok": True,
+            "status": "accepted",
+            "userId": target.id,
+            "user": _user_public(target, caller.db),
+            "message": f"Nhà cung cấp email đã chấp nhận gửi lời mời kích hoạt tới {target.email}.",
+        }
+    if st == "throttled":
+        wait_s = int(out.get("retryAfterSeconds") or 60)
+        raise HTTPException(
+            429,
+            "Vừa gửi lời mời kích hoạt cho tài khoản này. Vui lòng đợi một lát rồi thử lại.",
+            headers={"Retry-After": str(wait_s)},
+        )
+    if st == "unavailable":
+        raise HTTPException(
+            503,
+            "Kênh gửi email hiện không khả dụng trên máy chủ.",
+        )
+    _record_audit_log(
+        caller.db,
+        actor=admin_user.email,
+        action="Gửi lời mời kích hoạt thất bại",
+        target=target.email,
+        detail=f"Nhà cung cấp email từ chối hoặc lỗi vận chuyển ({out.get('reason') or 'FAILED'}).",
+        severity="warning",
+    )
+    caller.db.commit()
+    raise HTTPException(
+        502,
+        "Nhà cung cấp email không chấp nhận yêu cầu gửi lời mời kích hoạt lúc này.",
+    )
 
 
 def _parse_budget_vnd(raw_str: str | None, fallback: int) -> int:
@@ -2084,14 +3022,26 @@ def admin_update_settings(
     else:
         monthly_budget = int(current_settings.get("monthlyBudgetVnd", 3000000))
 
+    auto_cutoff_provided = (
+        body.autoCutoffEnabled is not None or "autoCutoffEnabled" in nested
+    )
     auto_cutoff = _pick_bool("autoCutoffEnabled", True)
     budget_cap_mode = (
         body.budgetCapMode
         or nested.get("budgetCapMode")
         or (
-            "chặn yêu cầu mới & thông báo Quản trị viên"
-            if auto_cutoff
-            else "chỉ cảnh báo Quản trị viên"
+            (
+                "chặn yêu cầu mới & thông báo Quản trị viên"
+                if auto_cutoff
+                else "chỉ cảnh báo Quản trị viên"
+            )
+            if auto_cutoff_provided
+            else str(
+                current_settings.get(
+                    "budgetCapMode",
+                    "chặn yêu cầu mới & thông báo Quản trị viên",
+                )
+            )
         )
     )
     teacher_verify_mode = (
@@ -2104,7 +3054,11 @@ def admin_update_settings(
     vnd_budget_display = (
         raw_budget_str.strip()
         if isinstance(raw_budget_str, str)
-        else (f"{monthly_budget:,}".replace(",", ".") if monthly_budget > 0 else "")
+        else (
+            str(current_settings.get("vndBudgetRaw", ""))
+            if body.monthlyBudgetVnd is None and "monthlyBudgetVnd" not in nested
+            else (f"{monthly_budget:,}".replace(",", ".") if monthly_budget > 0 else "")
+        )
     )
 
     now_iso = datetime.now(timezone.utc).isoformat()
@@ -2128,24 +3082,60 @@ def admin_update_settings(
             "updatedAt": now_iso,
         },
     )
+    budget_touched = (
+        body.monthlyBudgetVnd is not None
+        or "monthlyBudgetVnd" in nested
+        or raw_budget_str is not None
+    )
+    audit_detail = (
+        f"Hạn mức mặc định: Học sinh {student_daily} lượt/ngày, Giáo viên {teacher_daily} lượt/ngày"
+        + (f", Ngân sách dự kiến tháng={monthly_budget:,} VND." if budget_touched else ".")
+    )
     _record_audit_log(
         caller.db,
         actor=admin_user.email,
         action="Cập nhật cài đặt hệ thống",
         target="Cấu hình toàn hệ thống",
-        detail=(
-            f"Hạn mức HS={student_daily}/ngày, GV={teacher_daily}/ngày, "
-            f"Ngân sách dự kiến tháng={monthly_budget:,} VND."
-        ),
+        detail=audit_detail,
         severity="info",
     )
     return {"ok": True, "settings": saved_settings}
 
 
 @router.get("/admin/export/users")
-def admin_export_users_csv(caller: Caller = Depends(get_caller)):
+def admin_export_users_csv(
+    ids: str | None = Query(default=None),
+    caller: Caller = Depends(get_caller),
+):
     admin_user = caller.require_admin()
-    users = caller.db.execute(select(User).order_by(User.created_at.desc())).scalars().all()
+    selected_ids: list[int] | None = None
+    if ids is not None and ids.strip():
+        parts = [p.strip() for p in ids.split(",") if p.strip()]
+        parsed: list[int] = []
+        seen_ids: set[int] = set()
+        for part in parts:
+            if not part.isdigit() or int(part) <= 0:
+                raise HTTPException(400, "Tham số danh sách mã tài khoản xuất CSV không hợp lệ.")
+            val = int(part)
+            if val not in seen_ids:
+                seen_ids.add(val)
+                parsed.append(val)
+        if not parsed:
+            raise HTTPException(400, "Danh sách mã tài khoản xuất CSV đang trống.")
+        if len(parsed) > MAX_ADMIN_BULK_BATCH * 2:
+            raise HTTPException(400, f"Tối đa xuất chọn lọc {MAX_ADMIN_BULK_BATCH * 2} tài khoản mỗi lần.")
+        selected_ids = parsed
+
+    if selected_ids is not None:
+        users = (
+            caller.db.execute(
+                select(User).where(User.id.in_(selected_ids)).order_by(User.created_at.desc())
+            )
+            .scalars()
+            .all()
+        )
+    else:
+        users = caller.db.execute(select(User).order_by(User.created_at.desc())).scalars().all()
     buf = io.StringIO()
     writer = csv.writer(buf)
     writer.writerow(
@@ -2185,18 +3175,23 @@ def admin_export_users_csv(caller: Caller = Depends(get_caller)):
     _record_audit_log(
         caller.db,
         actor=admin_user.email,
-        action="Xuất danh sách tài khoản",
+        action="Xuất danh sách tài khoản đã chọn" if selected_ids is not None else "Xuất danh sách tài khoản",
         target=f"{len(users)} tài khoản",
-        detail="Xuất tệp CSV danh sách tài khoản người dùng (đã ẩn trường nhạy cảm).",
+        detail=(
+            "Xuất tệp CSV danh sách tài khoản đã chọn (đã ẩn trường nhạy cảm)."
+            if selected_ids is not None
+            else "Xuất tệp CSV danh sách tài khoản người dùng (đã ẩn trường nhạy cảm)."
+        ),
         severity="info",
     )
     date_tag = datetime.now(timezone.utc).strftime("%Y%m%d")
     csv_bytes = buf.getvalue().encode("utf-8-sig")
+    file_prefix = "axo-tai-khoan-da-chon" if selected_ids is not None else "axo-danh-sach-tai-khoan"
     return Response(
         content=csv_bytes,
         media_type="text/csv; charset=utf-8",
         headers={
-            "Content-Disposition": f'attachment; filename="axo-danh-sach-tai-khoan-{date_tag}.csv"',
+            "Content-Disposition": f'attachment; filename="{file_prefix}-{date_tag}.csv"',
             "Cache-Control": "no-store",
         },
     )

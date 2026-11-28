@@ -18,12 +18,14 @@ from ..persistence.classroom_models import AuthToken, EmailVerification, User
 
 PURPOSE_EMAIL_VERIFICATION = "email_verification"
 PURPOSE_PASSWORD_RESET = "password_reset"
-_PURPOSES = frozenset({PURPOSE_EMAIL_VERIFICATION, PURPOSE_PASSWORD_RESET})
+PURPOSE_ACCOUNT_ACTIVATION = "account_activation"
+_PURPOSES = frozenset({PURPOSE_EMAIL_VERIFICATION, PURPOSE_PASSWORD_RESET, PURPOSE_ACCOUNT_ACTIVATION})
 
 #: Giới hạn hợp lệ của TTL (phút) đọc từ môi trường; ngoài khoảng thì kẹp lại, sai cú pháp thì dùng mặc định.
 _TTL_BOUNDS = {
     PURPOSE_EMAIL_VERIFICATION: ("EMAIL_VERIFICATION_TOKEN_TTL_MINUTES", 1440, 15, 10080),
     PURPOSE_PASSWORD_RESET: ("PASSWORD_RESET_TOKEN_TTL_MINUTES", 15, 5, 60),
+    PURPOSE_ACCOUNT_ACTIVATION: ("ACCOUNT_ACTIVATION_TOKEN_TTL_MINUTES", 4320, 30, 10080),
 }
 #: Token đã dùng/thu hồi/hết hạn được dọn sau khoảng này (giữ ngắn hạn để điều tra sự cố).
 _RETENTION = timedelta(days=7)

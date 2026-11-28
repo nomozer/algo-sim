@@ -11,12 +11,12 @@ import logging
 import re
 import secrets
 import threading
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from urllib.parse import parse_qs, urlsplit
 
 import httpx
 import pytest
-from sqlalchemy import create_engine, select
+from sqlalchemy import create_engine, select, update
 from sqlalchemy.orm import sessionmaker
 
 from app.accounts import email_templates, mailer, service, tokens
@@ -533,7 +533,60 @@ class TestXacMinhEmail:
         r = register(c, email="hs@example.test", name="HS")
         assert r.status_code == 200 and r.json()["verification"] == {"status": "unavailable"}
         assert c.post("/api/auth/verify-email/resend").json() == {"ok": False, "status": "unavailable"}
-        assert login(new_client(api), email="hs@example.test", password=TEST_PASSWORD).status_code == 200
+        login_res = login(new_client(api), email="hs@example.test", password=TEST_PASSWORD)
+        assert login_res.status_code == 200
+        assert login_res.json()["verification"]["status"] == "unavailable"
+
+    def test_dang_nhap_tai_khoan_da_xac_minh_va_admin_khong_gui_them_thu(self, api, outbox):
+        make_admin()
+        c = new_client(api)
+        register(c, email="hs@example.test", name="HS")
+        assert len(outbox.of("verify_email")) == 1
+        raw = param(outbox.of("verify_email")[0], "token")
+        assert c.post("/api/auth/verify-email", json={"token": raw}).status_code == 200
+
+        # Đăng nhập lại tài khoản đã xác minh -> status="verified", KHÔNG gửi thêm email xác minh
+        r_ver = login(new_client(api), email="hs@example.test", password=TEST_PASSWORD)
+        assert r_ver.status_code == 200
+        assert r_ver.json()["verification"] == {
+            "status": "verified",
+            "emailVerified": True,
+            "emailAvailable": True,
+        }
+        assert len(outbox.of("verify_email")) == 1
+
+        # Đăng nhập Admin -> status="not_applicable", KHÔNG gửi email xác minh
+        r_admin = login(new_client(api), email="quantri@example.test", password=TEST_PASSWORD)
+        assert r_admin.status_code == 200
+        assert r_admin.json()["verification"]["status"] == "not_applicable"
+        assert len(outbox.of("verify_email")) == 1
+
+    def test_dang_nhap_chua_xac_minh_khong_spam_khi_con_token_nhung_gui_lai_khi_het_han(self, api, outbox):
+        c = new_client(api)
+        register(c, email="hs@example.test", name="HS")
+        assert len(outbox.of("verify_email")) == 1
+
+        # Đăng nhập ngay khi token xác minh vẫn còn hiệu lực -> status="pending", KHÔNG spam thêm thư
+        r_pending = login(new_client(api), email="hs@example.test", password=TEST_PASSWORD)
+        assert r_pending.status_code == 200
+        assert r_pending.json()["verification"]["status"] == "pending"
+        assert r_pending.json()["verification"]["emailVerified"] is False
+        assert len(outbox.of("verify_email")) == 1
+
+        # Giả lập token cũ đã hết hạn và qua thời gian chờ -> đăng nhập lại sẽ xếp lịch gửi 1 thư mới
+        with accounts_router.SessionLocal() as db:
+            past = datetime.now(timezone.utc) - timedelta(hours=48)
+            db.execute(
+                update(AuthToken)
+                .where(AuthToken.purpose == tokens.PURPOSE_EMAIL_VERIFICATION)
+                .values(created_at=past, expires_at=past + timedelta(hours=24))
+            )
+            db.commit()
+
+        r_requeued = login(new_client(api), email="hs@example.test", password=TEST_PASSWORD)
+        assert r_requeued.status_code == 200
+        assert r_requeued.json()["verification"]["status"] == "queued"
+        assert len(outbox.of("verify_email")) == 2
 
 
 class TestXoaTaiKhoan:

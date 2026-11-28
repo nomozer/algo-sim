@@ -12,9 +12,9 @@ engine tất định vẫn là nơi duy nhất biết học sinh trả lời đ�
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timezone
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import Boolean, DateTime, ForeignKey, Index, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .db import Base, _now
@@ -123,7 +123,38 @@ class UserAccountMeta(Base):
     password_reset_requested_at: Mapped[str | None] = mapped_column(
         String(64), nullable=True
     )
+    teacher_request_epoch: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default="0"
+    )
+    activation_invite_status: Mapped[str | None] = mapped_column(
+        String(32), nullable=True
+    )
+    activation_invite_sent_at: Mapped[datetime | None] = mapped_column(
+        DateTime, nullable=True
+    )
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=_now)
+
+
+class AdminNotificationState(Base):
+    """Trạng thái đọc/ẩn bền vững của Chuông thông báo Quản trị viên (`admin_user_id`, `event_key`).
+
+    Chỉ lưu trạng thái thông báo của từng Quản trị viên; tách biệt hoàn toàn với dữ liệu tài khoản và hồ sơ chờ duyệt.
+    """
+
+    __tablename__ = "admin_notification_states"
+    __table_args__ = (
+        Index("ix_admin_notif_states_admin_dismissed", "admin_user_id", "dismissed_at"),
+    )
+
+    admin_user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    event_key: Mapped[str] = mapped_column(String(120), primary_key=True)
+    read_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    dismissed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime, default=lambda: datetime.now(timezone.utc).replace(tzinfo=None)
+    )
 
 
 class AdminSystemSetting(Base):

@@ -38,7 +38,7 @@ class OutgoingEmail:
     subject: str
     html: str
     text: str
-    #: `verify_email` | `password_reset` | `password_changed` | `smoke_test` — chỉ để ghi nhật ký/kiểm thử.
+    #: `verify_email` | `password_reset` | `account_activation` | `password_changed` | `smoke_test` — chỉ để ghi nhật ký/kiểm thử.
     category: str
     idempotency_key: str | None = None
 

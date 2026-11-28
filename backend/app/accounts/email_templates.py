@@ -103,6 +103,32 @@ def password_reset_email(*, to: str, link: str, ttl_minutes: int) -> OutgoingEma
     )
 
 
+def account_activation_email(*, to: str, display_name: str, link: str, ttl_hours: int) -> OutgoingEmail:
+    ttl = _ttl_label(max(60, int(ttl_hours) * 60))
+    greeting = f"Chào {display_name.strip()}," if display_name.strip() else "Chào bạn,"
+    paragraphs = [
+        greeting,
+        "Quản trị viên hệ thống đã khởi tạo tài khoản Axo gắn với địa chỉ email này.",
+        "Vui lòng mở liên kết bên dưới để xác minh quyền sở hữu email và thiết lập mật khẩu đăng nhập lần đầu.",
+        f"Liên kết có hiệu lực trong {ttl} và chỉ dùng được một lần. Thư không chứa mật khẩu tạm thời.",
+    ]
+    footer = "Nếu bạn không mong đợi tài khoản này, hãy bỏ qua thư; tài khoản sẽ không được kích hoạt."
+    subject = "Kích hoạt tài khoản Axo của bạn"
+    text = "\n\n".join([*paragraphs, f"Kích hoạt tài khoản: {link}", footer])
+    return OutgoingEmail(
+        to=to,
+        subject=subject,
+        html=_layout(
+            heading="Kích hoạt tài khoản",
+            paragraphs=paragraphs,
+            button=("Kích hoạt tài khoản", link),
+            footer=footer,
+        ),
+        text=text,
+        category="account_activation",
+    )
+
+
 def password_changed_email(*, to: str, login_url: str) -> OutgoingEmail:
     paragraphs = [
         "Mật khẩu tài khoản gắn với địa chỉ email này vừa được thay đổi thành công.",
