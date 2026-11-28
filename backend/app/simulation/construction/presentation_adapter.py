@@ -132,6 +132,20 @@ def _scene_object_from_construction_obj(
         base["formation_requirements"] = ["CUT_SOLID", "CLOSE_SECTION"]
         if "solid_main" in proof_graph.objects and "solid_main" not in base["depends"]:
             base["depends"].append("solid_main")
+    elif obj.object_kind == "sphere3" and hasattr(val, "center") and hasattr(val, "radius_sq"):
+        base["type"] = "curved_solid"
+        base["render"] = "curved_solid"
+        base["curved_kind"] = "ball"
+        base["curved_part"] = "ball"
+        base["anchor"] = vec3_to_rational_list(val.center)
+        base["apex_or_top"] = None
+        base["rim_point"] = vec3_to_rational_list(val.rim_point)
+        base["radius_sq"] = f"{val.radius_sq.numerator}" if val.radius_sq.denominator == 1 else f"{val.radius_sq.numerator}/{val.radius_sq.denominator}"
+        base["height_sq"] = "0"
+        base["occludes_edges"] = False
+        base["formation_requirements"] = ["CLOSE_SOLID"]
+        if "solid_main" in proof_graph.objects and "solid_main" not in base["depends"]:
+            base["depends"].append("solid_main")
     elif obj.object_kind == "quantity":
         base["render"] = "readout"
         ex = val if isinstance(val, dict) else {"text": str(val), "coef": str(val), "dim": 0, "unit": ""}

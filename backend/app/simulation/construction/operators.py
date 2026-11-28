@@ -22,6 +22,7 @@ from app.simulation.geometry import section as S
 
 from . import CONSTRUCTION_OPERATOR_SCHEMA
 from .objects import (
+    SphereWitness,
     _fmt_frac,
     _json_safe,
     canonical_line_key,
@@ -29,6 +30,7 @@ from .objects import (
     canonical_point_key,
     canonical_polygon_key,
     canonical_segment_key,
+    canonical_sphere_key,
 )
 from .verifier import (
     VerificationError,
@@ -60,6 +62,9 @@ SUPPORTED_GOAL_KINDS = frozenset({
     "construct_section",
     "construct_intersection_line",
     "solid_volume",
+    "circumscribed_sphere_radius",
+    "circumscribed_sphere_surface_area",
+    "circumscribed_sphere_volume",
     "construct_point",
     "unsupported_goal",
 })
@@ -695,6 +700,89 @@ def _exec_project_line_to_plane(
     }
 
 
+def _exec_line_perp_plane_through_point(
+    inputs: dict[str, Any],
+    params: dict[str, Any],
+    chart_metric: M.Metric | None,
+) -> dict[str, Any]:
+    pt: E.Point3 = inputs["point"]
+    pl: E.Plane3 = inputs["plane"]
+    with M.using(chart_metric):
+        axis_dir = M.normal_vector(pl.normal)
+        if axis_dir.is_zero():
+            raise VerificationError("DEGENERATE_UNDEFINED_PLANE", "L1", "Plane normal is zero.")
+        axis = E.Line3(pt, axis_dir)
+        ev_pt = verify_point_on_line(pt, axis, chart_metric)
+        ev_orth = verify_line_perp_plane_gram(axis.direction, pl, chart_metric)
+    pk = canonical_point_key(pt)
+    plk = canonical_plane_key(pl)
+    lk = canonical_line_key(axis)
+    return {
+        "outputs": {"line": axis},
+        "canonical_keys": {"line": lk},
+        "derived_constraints": [f"point_on_line({pk}, {lk})", f"perp_line_plane({lk}, {plk})"],
+        "relations": [
+            ("point_on_line", (pk, lk), False),
+            ("perp_line_plane", (lk, plk), False),
+        ],
+        "verification_evidence": {**ev_pt, **ev_orth},
+        "exact_computation_ref": "metric.normal_vector",
+    }
+
+
+def _exec_circumscribed_sphere_polyhedron(
+    inputs: dict[str, Any],
+    params: dict[str, Any],
+    chart_metric: M.Metric | None,
+) -> dict[str, Any]:
+    poly: S.Polyhedron = inputs["solid"]
+    axis: E.Line3 = inputs["axis"]
+    edge_a: E.Point3 = inputs["edge_a"]
+    edge_b: E.Point3 = inputs["edge_b"]
+    verify_points_distinct(edge_a, edge_b, "edge_a", "edge_b")
+    with M.using(chart_metric):
+        mid = K.midpoint(edge_a, edge_b)
+        eln = E.Line3.through(edge_a, edge_b)
+        bis_pl = K.plane_through_point_perpendicular_to(mid, eln)
+        try:
+            center = K.intersect_line_plane(axis, bis_pl)
+        except E.GeometryError as exc:
+            raise VerificationError(
+                "NO_CIRCUMSCRIBED_SPHERE",
+                "L1",
+                f"Axis does not intersect perpendicular bisector plane of edge: {exc}",
+            ) from exc
+        if not poly.vertices:
+            raise VerificationError("DEGENERATE_COINCIDENT_POINTS", "L1", "Polyhedron has no vertices.")
+        r_sq = MS.distance_sq(center, poly.vertices[0])
+        if r_sq <= 0:
+            raise VerificationError("NON_POSITIVE_DIMENSION", "L2", "Circumscribed sphere radius squared must be positive.")
+        for idx, v in enumerate(poly.vertices):
+            d_sq = MS.distance_sq(center, v)
+            if d_sq != r_sq:
+                raise VerificationError(
+                    "NO_CIRCUMSCRIBED_SPHERE",
+                    "L2",
+                    f"Vertex[{idx}] distance_sq={d_sq} disagrees with r_sq={r_sq}; polyhedron is not inscribable in a sphere.",
+                )
+    sw = SphereWitness(center=center, radius_sq=r_sq, rim_point=poly.vertices[0], vertex_count=len(poly.vertices))
+    ck = canonical_point_key(center)
+    bk = canonical_plane_key(bis_pl)
+    sk = canonical_sphere_key(center, r_sq)
+    return {
+        "outputs": {"center": center, "bisector_plane": bis_pl, "sphere": sw},
+        "canonical_keys": {"center": ck, "bisector_plane": bk, "sphere": sk},
+        "derived_constraints": [f"circumscribed_sphere({ck}, r_sq={_fmt_frac(r_sq)})"],
+        "relations": [("circumscribed_sphere_witness", (ck, sk), False)],
+        "verification_evidence": {
+            "vertex_count": len(poly.vertices),
+            "r_sq": _fmt_frac(r_sq),
+            "all_vertices_equidistant": True,
+        },
+        "exact_computation_ref": "kernel.intersect_line_plane(axis, edge_bisector)",
+    }
+
+
 def _exec_common_perpendicular_skew_lines(
     inputs: dict[str, Any],
     params: dict[str, Any],
@@ -1305,6 +1393,44 @@ OPERATOR_SPECS: dict[str, OperatorSpec] = {
         exact_kernel_backing="kernel.project_point_onto_plane(line_endpoints)",
         executor=_exec_project_line_to_plane,
     ),
+    "op.line_perp_plane_through_point": OperatorSpec(
+        operator_id="op.line_perp_plane_through_point",
+        category="line",
+        input_types=("point3", "plane3"),
+        preconditions=("non_zero_plane_normal(plane)", "spd_metric"),
+        applicable_object_types=("point3", "plane3"),
+        output_types=("line3",),
+        derived_relationships=("point_on_line", "perp_line_plane"),
+        exact_verifier="axis passes through point and covector(axis.dir) collinear with plane.normal",
+        degeneracy_checks=("DEGENERATE_UNDEFINED_PLANE", "IMPOSSIBLE_PERPENDICULARITY"),
+        estimated_cost=1.2,
+        visualization_semantics={"action_hint": "CONSTRUCT_AUXILIARY", "render": "line"},
+        registry_backing="KERNEL_PRIMITIVE_MISSING_CONTRACT",
+        registry_function_id=None,
+        verification_authority_kind="EXACT_KERNEL_PRIMITIVE",
+        unification_decision="DEFER_PROPOSE_REGISTRY_ADDITION",
+        exact_kernel_backing="metric.normal_vector",
+        executor=_exec_line_perp_plane_through_point,
+    ),
+    "op.circumscribed_sphere_polyhedron": OperatorSpec(
+        operator_id="op.circumscribed_sphere_polyhedron",
+        category="sphere",
+        input_types=("solid", "line3", "point3", "point3"),
+        preconditions=("edge_a != edge_b", "axis intersects edge bisector plane", "all vertices equidistant from center"),
+        applicable_object_types=("solid", "line3", "point3"),
+        output_types=("point3", "plane3", "sphere3"),
+        derived_relationships=("circumscribed_sphere_witness",),
+        exact_verifier="distance_sq(center, v) == r_sq > 0 for every polyhedron vertex",
+        degeneracy_checks=("DEGENERATE_COINCIDENT_POINTS", "NON_POSITIVE_DIMENSION", "NO_CIRCUMSCRIBED_SPHERE"),
+        estimated_cost=2.2,
+        visualization_semantics={"action_hint": "CONSTRUCT_DERIVED", "render": "curved_solid", "curved_kind": "ball"},
+        registry_backing="KERNEL_PRIMITIVE_MISSING_CONTRACT",
+        registry_function_id=None,
+        verification_authority_kind="DEDUCTIVE_THEOREM_CERTIFICATE",
+        unification_decision="DEFER_PROPOSE_REGISTRY_ADDITION",
+        exact_kernel_backing="kernel.intersect_line_plane(axis, edge_bisector)",
+        executor=_exec_circumscribed_sphere_polyhedron,
+    ),
     "op.common_perpendicular_skew_lines": OperatorSpec(
         operator_id="op.common_perpendicular_skew_lines",
         category="segment",
@@ -1520,6 +1646,7 @@ def evaluate_goal_if_witnessed(
     key_to_ids: dict[str, list[str]],
     chart_metric: M.Metric | None,
     solids_by_id: dict[str, S.Polyhedron] | None = None,
+    spheres_by_id: dict[str, SphereWitness] | None = None,
     label_aliases: dict[str, str] | None = None,
 ) -> dict[str, Any] | None:
     """Return L3 exact verification dict ONLY when the full geometric witness exists in state; else `None`."""
@@ -2030,6 +2157,31 @@ def evaluate_goal_if_witnessed(
                         vol_ex = MS.sqrt_rational(vol_sq)
                         ans = format_exact_unit_answer(vol_ex, unit=unit, dim=3)
                         return {"witness_verified": True, "witness_keys": [tk, plk, feet[0]], "answer": ans["text"], "answer_exact": ans}
+
+        if gk in ("circumscribed_sphere_radius", "circumscribed_sphere_surface_area", "circumscribed_sphere_volume"):
+            sph_map = spheres_by_id or {}
+            sol_map = solids_by_id or {}
+            poly_main = sol_map.get("solid_main") or next(iter(sol_map.values()), None)
+            if poly_main is None:
+                return None
+            for _sid, sw in sorted(sph_map.items()):
+                ck = canonical_point_key(sw.center)
+                sk = canonical_sphere_key(sw.center, sw.radius_sq)
+                if ("circumscribed_sphere_witness", (ck, sk)) not in relations:
+                    continue
+                if any(MS.distance_sq(sw.center, v) != sw.radius_sq for v in poly_main.vertices):
+                    continue
+                if gk == "circumscribed_sphere_radius":
+                    val_ex = MS.sqrt_rational(sw.radius_sq)
+                    ans = format_exact_unit_answer(val_ex, unit=unit, dim=1)
+                elif gk == "circumscribed_sphere_surface_area":
+                    val_ex = R.times_rational(R.radical(1, 1, 1), Fraction(4) * sw.radius_sq)
+                    ans = format_exact_unit_answer(val_ex, unit=unit, dim=2)
+                else:
+                    val_ex = R.multiply(R.times_rational(R.radical(1, 1, 1), Fraction(4, 3) * sw.radius_sq), MS.sqrt_rational(sw.radius_sq))
+                    ans = format_exact_unit_answer(val_ex, unit=unit, dim=3)
+                return {"witness_verified": True, "witness_keys": [ck, sk], "answer": ans["text"], "answer_exact": ans}
+            return None
 
     return None
 

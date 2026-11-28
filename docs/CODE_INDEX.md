@@ -1,5 +1,13 @@
 # CODE_INDEX.md — Chỉ mục module + BỘ NHỚ KIẾN TRÚC
 
+## Geometry Capability Expansion & Dynamic Construction Session 2 (2026-11-29)
+
+| Hạng mục / Vai trò | Đường dẫn |
+|---|---|
+| Toán tử dựng hình động mở rộng (`op.triangle_circumcenter`, `op.triangle_orthocenter`, `op.plane_through_point_parallel_two_lines`, `op.project_line_to_plane`, `op.line_perp_plane_through_point`, `op.circumscribed_sphere_polyhedron`), `SphereWitness` (`sphere3`), mục tiêu `construct_section`/`construct_intersection_line`/`distance_planes`/`circumscribed_sphere_*`, cầu nối `bridge.py` (`point_kind`/`goal_trees`/`projection`), trình lập kế hoạch ngược `planner.py`, kiểm chứng L0–L4 `verifier.py` & biên dịch `Scene3D` `curved_solid` `ball` `presentation_adapter.py` | `backend/app/simulation/construction/{objects.py,operators.py,policy.py,bridge.py,planner.py,verifier.py,presentation_adapter.py,answer_equivalence.py}` |
+| Hiểu đề tiếng Việt & Source Gate (`tứ diện vuông`, góc nhị diện `[P, XY, Q]`, trực tiếp `bán kính / diện tích / thể tích mặt cầu ngoại tiếp` không cần `Gọi (S)...`, `_host_cum` `vuông`) | `backend/app/ai/local_geometry_parser.py`, `backend/app/simulation/geometry_functions/registry.py` |
+| Bộ kiểm thử hồi quy Slice 1–4, tương thích Model 2 (`v3_s1`), Scene3D động & đo lường nghiệm thu offline | `backend/tests/geometry/{test_slice1_polyhedral_and_triangle_centers.py,test_slice2_section_and_intersection_dynamic.py,test_slice3_projection_parallel_planes_dihedral.py,test_slice4_circumscribed_sphere_dynamic.py,test_session2_model2_compatibility.py}`, `frontend/src/simulations/domains/geometry/scene3d-session2-dynamic-expansion.test.tsx`, `docs/evaluation/geometry/runs/geometry-capability-expansion/` |
+
 ## Semantic Grounding, Normalizer `v4` & Local-First Recovery (2026-11-28)
 
 | Hạng mục / Vai trò | Đường dẫn |

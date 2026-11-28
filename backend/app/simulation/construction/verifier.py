@@ -26,6 +26,7 @@ from .graph import (
 )
 from .objects import (
     ConstructionObject,
+    SphereWitness,
     _fmt_frac,
     _json_safe,
     canonical_line_key,
@@ -33,6 +34,7 @@ from .objects import (
     canonical_point_key,
     canonical_polygon_key,
     canonical_segment_key,
+    canonical_sphere_key,
 )
 
 DEGENERATE_CODES = frozenset({
@@ -318,6 +320,8 @@ def _recompute_canonical_key(obj: ConstructionObject) -> str:
         return canonical_polygon_key(val.polygon, kind="sec")
     if k == "polygon3" and isinstance(val, (tuple, list)):
         return canonical_polygon_key(tuple(val), kind="poly")
+    if k == "sphere3" and isinstance(val, SphereWitness):
+        return canonical_sphere_key(val.center, val.radius_sq)
     return obj.canonical_geom_key
 
 
@@ -378,6 +382,8 @@ def _same_exact_value(a: Any, b: Any) -> bool:
         return canonical_plane_key(a) == canonical_plane_key(b)
     if isinstance(a, S.Section) and isinstance(b, S.Section):
         return canonical_polygon_key(a.polygon, kind="sec") == canonical_polygon_key(b.polygon, kind="sec")
+    if isinstance(a, SphereWitness) and isinstance(b, SphereWitness):
+        return canonical_sphere_key(a.center, a.radius_sq) == canonical_sphere_key(b.center, b.radius_sq)
     return a == b
 
 
@@ -636,6 +642,7 @@ def verify_full_proof_and_scene(
                     segs_c = {oid: obj.exact_value for oid, obj in closure_objs.items() if obj.object_kind == "segment3"}
                     secs_c = {oid: obj.exact_value for oid, obj in closure_objs.items() if obj.object_kind == "section"}
                     solids_c = {oid: obj.exact_value for oid, obj in closure_objs.items() if obj.object_kind == "solid"}
+                    spheres_c = {oid: obj.exact_value for oid, obj in closure_objs.items() if obj.object_kind == "sphere3"}
                     key_to_ids_c: dict[str, list[str]] = {}
                     for oid, obj in sorted(closure_objs.items()):
                         key_to_ids_c.setdefault(obj.canonical_geom_key, []).append(oid)
@@ -652,6 +659,7 @@ def verify_full_proof_and_scene(
                         segments_by_id=segs_c,
                         sections_by_id=secs_c,
                         solids_by_id=solids_c,
+                        spheres_by_id=spheres_c,
                         relations=closure_rels,
                         key_to_ids=key_to_ids_c,
                         chart_metric=chart_metric,

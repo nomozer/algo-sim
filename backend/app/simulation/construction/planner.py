@@ -295,6 +295,7 @@ def _apply_candidate_step(
 
     kind_map = {
         "point": "point3",
+        "center": "point3",
         "foot": "point3",
         "foot1": "point3",
         "foot2": "point3",
@@ -304,7 +305,9 @@ def _apply_candidate_step(
         "ray2": "line3",
         "plane": "plane3",
         "perp_plane": "plane3",
+        "bisector_plane": "plane3",
         "section": "section",
+        "sphere": "sphere3",
     }
 
     for slot, val in out_exact.items():
@@ -320,7 +323,7 @@ def _apply_candidate_step(
             continue
 
         if not base_lbl:
-            prefix = {"point3": "AuxP", "segment3": "aux_seg", "line3": "aux_ln", "plane3": "aux_pl", "section": "sec"}.get(okind, "aux")
+            prefix = {"point3": "AuxP", "segment3": "aux_seg", "line3": "aux_ln", "plane3": "aux_pl", "section": "sec", "sphere3": "sph"}.get(okind, "aux")
             idx_num = 1
             while f"{prefix}_{idx_num}" in new_objects:
                 idx_num += 1
@@ -437,7 +440,7 @@ def _generate_candidates(
             if pend.operator_id in ("op.project_point_to_line", "op.project_point_to_plane"):
                 out_slot = "foot"
             else:
-                out_slot = {"section": "section", "plane": "plane", "line": "line", "segment": "segment"}.get(cat, "point")
+                out_slot = {"section": "section", "plane": "plane", "line": "line", "segment": "segment", "sphere": "sphere"}.get(cat, "point")
             candidates.append(
                 {
                     "operator_id": pend.operator_id,
@@ -509,7 +512,7 @@ def _generate_candidates(
     target_ln1_id = _ensure_point_pair_line(ops.get("line1"), "dt_target_1") if "line1" in ops else None
     target_ln2_id = _ensure_point_pair_line(ops.get("line2"), "dt_target_2") if "line2" in ops else None
 
-    if gk == "solid_volume" and "base" in ops:
+    if gk in ("solid_volume", "circumscribed_sphere_radius", "circumscribed_sphere_surface_area", "circumscribed_sphere_volume") and "base" in ops:
         target_pl_id = _ensure_point_list_plane(ops["base"], "mp_base")
 
     if gk in ("segment_length", "point_distance"):
@@ -645,6 +648,80 @@ def _generate_candidates(
                         "hint": f"Chọn {pid} ∈ {target_pl2_id}, hạ {pid}H ⟂ {target_pl1_id}",
                     }
                 )
+    elif gk in ("circumscribed_sphere_radius", "circumscribed_sphere_surface_area", "circumscribed_sphere_volume") and target_pl_id and "solid_main" in state.objects and not state.pending:
+        if not any(r[0] == "circumscribed_sphere_witness" for r in state.relations):
+            base_tri = [_al(x) for x in (ops.get("base") or ())[:3]]
+            if len(base_tri) == 3 and all(isinstance(x, str) and x in pts for x in base_tri):
+                tri_keys = tuple(sorted(canonical_point_key(pts[x]) for x in base_tri))
+                circum_ids = [
+                    (state.key_to_ids.get(r[1][0]) or [None])[0]
+                    for r in state.relations
+                    if r[0] == "triangle_circumcenter_witness" and tuple(sorted(r[1][1:])) == tri_keys
+                ]
+                o_id = next((oid for oid in circum_ids if oid and oid in pts), None)
+                if o_id is None:
+                    candidates.append(
+                        {
+                            "operator_id": "op.triangle_circumcenter",
+                            "inputs": {"a": base_tri[0], "b": base_tri[1], "c": base_tri[2]},
+                            "params": {},
+                            "overrides": {"point": "O_base" if "O_base" not in pts else None},
+                            "pending_id": None,
+                            "origin": "AUXILIARY_CONSTRUCTION",
+                            "hint": f"Xác định tâm đường tròn ngoại tiếp tam giác đáy {''.join(base_tri)}",
+                        }
+                    )
+                else:
+                    ok = canonical_point_key(pts[o_id])
+                    tpl_k = state.objects[target_pl_id].canonical_geom_key
+                    ax_id = next(
+                        (
+                            lid for lid, lval in sorted(lns.items())
+                            if ("point_on_line", (ok, state.objects[lid].canonical_geom_key)) in state.relations
+                            and ("perp_line_plane", (state.objects[lid].canonical_geom_key, tpl_k)) in state.relations
+                        ),
+                        None,
+                    )
+                    if ax_id is None:
+                        candidates.append(
+                            {
+                                "operator_id": "op.line_perp_plane_through_point",
+                                "inputs": {"point": o_id, "plane": target_pl_id},
+                                "params": {},
+                                "overrides": {"line": "ax_circ" if "ax_circ" not in lns else None},
+                                "pending_id": None,
+                                "origin": "AUXILIARY_CONSTRUCTION",
+                                "hint": f"Dựng trục Δ của đáy qua tâm ngoại tiếp {o_id} vuông góc với mặt đáy",
+                            }
+                        )
+                    else:
+                        ax_ln = lns[ax_id]
+                        b_pl = pls[target_pl_id]
+                        top_ids = [pid for pid, pv in sorted(pts.items()) if pid in frame.points and b_pl.signed_eval(pv) != 0]
+                        bot_ids = [pid for pid, pv in sorted(pts.items()) if pid in frame.points and b_pl.signed_eval(pv) == 0]
+                        edge_pairs: list[tuple[str, str]] = []
+                        with M.using(frame.chart_metric):
+                            for tid in top_ids:
+                                for bid in bot_ids:
+                                    if M.dot(pts[tid] - pts[bid], ax_ln.direction) != 0:
+                                        edge_pairs.append((tid, bid))
+                                        break
+                        for tid, bid in edge_pairs[:3]:
+                            candidates.append(
+                                {
+                                    "operator_id": "op.circumscribed_sphere_polyhedron",
+                                    "inputs": {"solid": "solid_main", "axis": ax_id, "edge_a": tid, "edge_b": bid},
+                                    "params": {},
+                                    "overrides": {
+                                        "center": "I_sph" if "I_sph" not in pts else None,
+                                        "bisector_plane": f"bis_{tid}_{bid}",
+                                        "sphere": "sph_out",
+                                    },
+                                    "pending_id": None,
+                                    "origin": "DERIVED_OBJECT",
+                                    "hint": f"Giao trục Δ với mặt trung trực cạnh {tid}{bid} để xác định tâm cầu ngoại tiếp",
+                                }
+                            )
     elif gk == "angle_line_plane" and target_ln_id and target_pl_id:
         lnk = state.objects[target_ln_id].canonical_geom_key
         plk = state.objects[target_pl_id].canonical_geom_key
@@ -1229,6 +1306,14 @@ def _compute_heuristic(state: PlannerSearchState, goal_specs: tuple[GoalSpec, ..
         elif gk == "construct_intersection_line":
             if not any(r[0] == "planes_intersection_line" for r in state.relations):
                 h += 1.0
+        elif gk in ("circumscribed_sphere_radius", "circumscribed_sphere_surface_area", "circumscribed_sphere_volume"):
+            if not any(r[0] == "circumscribed_sphere_witness" for r in state.relations):
+                if not any(r[0] == "triangle_circumcenter_witness" for r in state.relations):
+                    h += 2.0
+                elif not any(r[0] == "perp_line_plane" for r in state.relations):
+                    h += 1.2
+                else:
+                    h += 0.6
     return h
 
 
@@ -1304,6 +1389,14 @@ def _goal_missing_operand_reason(frame: InitialGeometryFrame, goal_specs: tuple[
                         return err
             else:
                 return "solid_volume goal requires either apex or top_vertices."
+        elif gk in ("circumscribed_sphere_radius", "circumscribed_sphere_surface_area", "circumscribed_sphere_volume"):
+            base = ops.get("base") or ()
+            if len(base) < 3:
+                return f"{gk} goal requires at least 3 base vertices."
+            for x in base:
+                err = _check_pt(x, "base")
+                if err:
+                    return err
     return None
 
 
@@ -1518,6 +1611,7 @@ class DynamicConstructionPlanner:
             pts, lns, pls, segs, secs, sols = _collect_typed_views(cur)
             goal_evals: list[dict[str, Any] | None] = []
             unmet_goals: list[GoalSpec] = []
+            spheres_ = {oid: o.exact_value for oid, o in cur.objects.items() if o.object_kind == "sphere3"}
             for gs in goals:
                 ev = evaluate_goal_if_witnessed(
                     gs,
@@ -1527,6 +1621,7 @@ class DynamicConstructionPlanner:
                     segments_by_id=segs,
                     sections_by_id=secs,
                     solids_by_id=sols,
+                    spheres_by_id=spheres_,
                     relations=set(cur.relations),
                     key_to_ids={k: list(v) for k, v in cur.key_to_ids.items()},
                     chart_metric=frame.chart_metric,

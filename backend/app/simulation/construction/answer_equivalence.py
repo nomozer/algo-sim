@@ -37,6 +37,9 @@ ASK_TO_FAMILY = {
     "ask_area": "polygon_area",
     "ask_section_area": "section_area",
     "ask_volume": "solid_volume",
+    "ask_radius": "circumscribed_sphere_radius",
+    "ask_surface_area": "circumscribed_sphere_surface_area",
+    "ask_curved_volume": "circumscribed_sphere_volume",
 }
 PLANNER_TO_FAMILY = {"segment_length": "length", "point_distance": "length"}
 #: Goals whose angle is undirected and lies in [0°, 90°] by definition, so cos² is injective on their domain.
@@ -97,6 +100,13 @@ def _identity(family: str, operands: Any) -> tuple[str, tuple[Any, ...]] | None:
         sv = _canon_solid_volume(operands)
         if sv is not None:
             return sv
+    if family.startswith("circumscribed_sphere_"):
+        s_raw = operands.get("solid")
+        if isinstance(s_raw, str) and s_raw.strip():
+            toks = tuple(sorted(re.findall(r"[A-Z][0-9]*'?", s_raw.strip().replace("′", "'"))))
+            if len(toks) >= 4:
+                return (family, (("solid", toks),))
+        return None
     canon = [_canon_operand(v) for v in operands.values()]
     if family == "length":  # Hybrid `segment: [A, B]` vs planner `a: A, b: B`: the identity is the endpoint pair
         ends = [lb for kind, val in canon for lb in ((val,) if kind == "point" else val if kind == "line" else ())]
@@ -174,7 +184,20 @@ def _compare_values(family: str, hybrid: Any, planner: Any) -> tuple[str, str]:
     # so for two unitless values only the coefficient decides. With a symbolic unit, dimension and unit must agree.
     if hu != pu or (hu is not None and hybrid["dim"] != planner["dim"]):
         return UNKNOWN, "DIMENSION_OR_UNIT_MISMATCH"
-    h, p = _exact(hybrid.get("coef")), _exact(planner.get("coef"))
+    if family in ("circumscribed_sphere_surface_area", "circumscribed_sphere_volume"):
+        hc_raw = str(hybrid.get("coef") or "").strip()
+        pc_raw = str(planner.get("coef") or "").strip()
+        if hc_raw.count("π") != 1 or pc_raw.count("π") != 1:
+            return UNKNOWN, "OUTSIDE_EXACT_MONOMIAL_DOMAIN"
+        hc_no_pi = hc_raw.replace("π", "", 1).strip() or "1"
+        pc_no_pi = pc_raw.replace("π", "", 1).strip() or "1"
+        if hc_no_pi.startswith("/"):
+            hc_no_pi = "1" + hc_no_pi
+        if pc_no_pi.startswith("/"):
+            pc_no_pi = "1" + pc_no_pi
+        h, p = _exact(hc_no_pi), _exact(pc_no_pi)
+    else:
+        h, p = _exact(hybrid.get("coef")), _exact(planner.get("coef"))
     if h is None or p is None:
         return UNKNOWN, "OUTSIDE_EXACT_MONOMIAL_DOMAIN"
     return (EQUIVALENT, "EXACT_EQUAL") if h == p else (NOT_EQUIVALENT, "EXACT_DIFFERENT")
@@ -190,16 +213,26 @@ def compare_answers(*, hybrid_calls: Any, hybrid_exact: Any, planner_goals: Any)
     # Hybrid states d(X, line) as `ask_length([X, F])` with F = `orthogonal_projection_line(point=X, line=…, image=F)`,
     # a foot IT constructed and verified: that exact pair (same X, two-label line) is the point–line distance goal.
     feet = {}
+    sphere_hosts = {}
     for c in hybrid_calls:
         a = c.get("args") if isinstance(c, dict) and c.get("fn") == "orthogonal_projection_line" else None
         if isinstance(a, dict) and _label(a.get("image")) and _label(a.get("point")) and _canon_operand(a.get("line"))[0] == "line":
             feet[_label(a["image"])] = (_label(a["point"]), a["line"])
+        if isinstance(c, dict) and c.get("fn") == "curved_solid" and isinstance(c.get("args"), dict):
+            ca = c["args"]
+            if ca.get("solid") and ca.get("circumscribes"):
+                sphere_hosts[str(ca["solid"])] = str(ca["circumscribes"])
     hyb: dict[Any, tuple[str, Any]] = {}
     for c in hybrid_calls:
         if not isinstance(c, dict) or not str(c.get("fn", "")).startswith("ask_"):
             continue
         fam = ASK_TO_FAMILY.get(str(c["fn"]))
-        ident = _identity(fam, c.get("args")) if fam else None
+        c_args = c.get("args")
+        if fam and fam.startswith("circumscribed_sphere_") and isinstance(c_args, dict):
+            sol_tok = c_args.get("solid")
+            host_tok = sphere_hosts.get(str(sol_tok)) if sol_tok is not None else None
+            c_args = {"solid": host_tok} if host_tok else c_args
+        ident = _identity(fam, c_args) if fam else None
         seg = (c.get("args") or {}).get("segment") if c["fn"] == "ask_length" and isinstance(c.get("args"), dict) else None
         if isinstance(seg, list) and len(seg) == 2:
             ends = [_label(x) for x in seg]

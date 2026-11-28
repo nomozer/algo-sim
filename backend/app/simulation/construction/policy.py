@@ -33,8 +33,9 @@ POLICY_GUIDE_VERSION = "policy-guided-best-first/1"
 
 OPERATOR_IDS: tuple[str, ...] = tuple(sorted(OPERATOR_SPECS))
 GOAL_KINDS: tuple[str, ...] = tuple(sorted(SUPPORTED_GOAL_KINDS))
-OP_CATEGORIES: tuple[str, ...] = ("line", "plane", "point", "relation", "section", "segment")
+OP_CATEGORIES: tuple[str, ...] = ("line", "plane", "point", "relation", "section", "segment", "sphere")
 WITNESS_RELATIONS: tuple[str, ...] = (
+    "circumscribed_sphere_witness",
     "common_perpendicular_witness",
     "dihedral_linear_angle_witness",
     "distance_transfer_line_to_point",

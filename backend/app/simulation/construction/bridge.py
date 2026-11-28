@@ -92,9 +92,17 @@ def bridge_verified_facts_to_construction_input(
         code = str(getattr(exc, "code", None) or "SOURCE_GATE_ERROR")
         return VerifiedBridgeOutcome(VERIFIED_INPUT_BRIDGE_VERSION, False, "REFUSED", code, str(exc), None, None, (), tuple(kh.calls))
 
-    solid_fact = next((f for f in facts if f.get("kind") == "solid" and f.get("role", "premise") == "premise"), None)
+    solid_fact = next((f for f in facts if f.get("kind") == "solid" and f.get("role", "premise") == "premise" and f.get("solid_type") != "sphere"), None)
     if solid_fact is None:
         return VerifiedBridgeOutcome(VERIFIED_INPUT_BRIDGE_VERSION, False, "REFUSED", "UNSUPPORTED_GOAL", "No base solid premise.", None, None, (), tuple(kh.calls))
+    has_circumscribed_sphere = any(
+        isinstance(c, dict)
+        and c.get("fn") == "curved_solid"
+        and isinstance(c.get("args"), dict)
+        and c["args"].get("kind") == "sphere"
+        and c["args"].get("circumscribes")
+        for c in kh.calls
+    )
 
     stype = str(solid_fact.get("solid_type") or "pyramid")
     raw_solid = str(solid_fact.get("solid") or "")
@@ -115,6 +123,11 @@ def bridge_verified_facts_to_construction_input(
         else:
             solid_spec["base_vertices"] = _split_vertex_str(top_part)
             solid_spec["top_vertices"] = _split_vertex_str(bot_part)
+    elif stype in ("pyramid", "tetrahedron"):
+        vtoks = _split_vertex_str(raw_solid)
+        if len(vtoks) == 4:
+            solid_spec["apex"] = vtoks[0]
+            solid_spec["base_vertices"] = vtoks[1:]
 
     chart_premises: list[dict[str, Any]] = []
     pending: list[PendingConstruction] = []
@@ -282,6 +295,15 @@ def bridge_verified_facts_to_construction_input(
                         continue
                 goal_specs.append(_fact_to_goal(f, solid_spec, point_distance_semantics=point_distance_semantics, length_unit=goal_lu))
             else:
+                ask_fn = matched_ask.get("fn") if isinstance(matched_ask, dict) else None
+                if has_circumscribed_sphere and ask_fn in ("ask_radius", "ask_surface_area", "ask_curved_volume") and len(solid_spec.get("base_vertices") or ()) >= 3:
+                    gk_sph_map = {
+                        "ask_radius": "circumscribed_sphere_radius",
+                        "ask_surface_area": "circumscribed_sphere_surface_area",
+                        "ask_curved_volume": "circumscribed_sphere_volume",
+                    }
+                    goal_specs.append(GoalSpec(gk_sph_map[ask_fn], {"solid": solid_spec["solid_name"], "base": list(solid_spec["base_vertices"])}, goal_lu))
+                    continue
                 gs = _fact_to_goal(f, solid_spec, point_distance_semantics=point_distance_semantics, length_unit=goal_lu)
                 if isinstance(matched_ask, dict):
                     ask_pl = (matched_ask.get("args") or {}).get("plane")
