@@ -1,0 +1,13 @@
+{
+ "schema": "axo-phase12-publication-safety/1",
+ "tool": "backend/scripts/check_publication_safety.py (reads git objects, prints metadata only)",
+ "checked_at_head": "12559edfd",
+ "origin_main": "d482ae988",
+ "checks": {
+  "this_run_range_45d7c674f..HEAD": {"verdict": "PASS", "scanned_blobs": 122, "commit_messages": 21, "violations": 0},
+  "branch_range_origin/main..HEAD": {"verdict": "BLOCKED", "violations": 240, "distinct_blobs": 12, "all_pending_owner_decision": true, "note": "the 12 historical entries (Session 2 / construction logs) already known; none introduced by this run"},
+  "head_tree": {"verdict": "BLOCKED", "violations": 336, "distinct_blobs": 29, "all_pending_owner_decision": true, "note": "includes historical logs already present on main"}
+ },
+ "self_approval": "NONE — APPROVED_BY_USER is written only by the owner (final-release-handoff/approve-publication-exceptions.ps1)",
+ "push_ready": false
+}
