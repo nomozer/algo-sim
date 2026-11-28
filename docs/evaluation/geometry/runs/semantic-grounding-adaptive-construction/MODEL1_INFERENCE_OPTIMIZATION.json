@@ -1,0 +1,1667 @@
+{
+  "schema": "axo-model1-inference-optimization/1",
+  "head_commit": "ea85c1ff6bbef27843c0ff50d3a3a929ba058f9d",
+  "selection_sha256": "6752e003b92de7e3f50e1d575cba6856ed7ef13a19a09ce5cca4d3c9442ab646",
+  "selection_counts": {
+    "pool": 376,
+    "deduped": 376,
+    "scope_gated": 9,
+    "parser_only_pool": 367,
+    "model1_required": 90,
+    "selected": 80
+  },
+  "final_config": {
+    "threads": 6,
+    "max_tokens": 256,
+    "cache_prompt": true,
+    "strategy": "compact_clause",
+    "same_as_o0_defaults": true
+  },
+  "o1_o5_ablations": {
+    "O0_baseline": {
+      "label": "O0_baseline",
+      "config": {
+        "threads": 6,
+        "max_tokens": 256,
+        "cache_prompt": true,
+        "strategy": "compact_clause",
+        "ctx_size": 2048,
+        "batch_size": 512
+      },
+      "cold_boot": {
+        "case_id": "v7h_p2_08",
+        "server_load_time_ms": 951.54,
+        "first_inference_ms": 5549.41,
+        "cold_boot_sum_ms": 6500.95,
+        "cold_first_e2e_ms": 7398.6,
+        "cached_prompt_tokens": 0,
+        "tree_ram_mib": 1005.72
+      },
+      "warm_summary": {
+        "count": 80,
+        "e2e_ms": {
+          "count": 80,
+          "min_ms": 914.41,
+          "p50_ms": 3555.68,
+          "p95_ms": 5907.975,
+          "max_ms": 7843.84,
+          "mean_ms": 3554.62
+        },
+        "inference_ms": {
+          "count": 80,
+          "min_ms": 900.45,
+          "p50_ms": 3436.915,
+          "p95_ms": 5776.428,
+          "max_ms": 7762.22,
+          "mean_ms": 3485.936
+        },
+        "prompt_eval_ms": {
+          "count": 80,
+          "min_ms": 36.18,
+          "p50_ms": 346.33,
+          "p95_ms": 483.361,
+          "max_ms": 621.96,
+          "mean_ms": 343.713
+        },
+        "token_gen_ms": {
+          "count": 80,
+          "min_ms": 649.7,
+          "p50_ms": 3111.175,
+          "p95_ms": 5316.93,
+          "max_ms": 7273.92,
+          "mean_ms": 3138.842
+        },
+        "json_decode_ms": {
+          "count": 80,
+          "min_ms": 0.03,
+          "p50_ms": 0.047,
+          "p95_ms": 0.076,
+          "max_ms": 0.102,
+          "mean_ms": 0.049
+        },
+        "total_slm_calls": 80,
+        "total_extract_calls": 80,
+        "grammar_retries": 0,
+        "prompt_tokens_mean": 1012.17,
+        "completion_tokens_mean": 94.31,
+        "completion_tokens_max": 160.0,
+        "cached_prompt_tokens_mean": 899.14,
+        "cached_prompt_tokens_min": 896.0,
+        "cached_prompt_tokens_max": 1018.0,
+        "peak_tree_ram_mib": 1033.11,
+        "leftover_servers": 0
+      },
+      "o1_micro_timings": {
+        "compute_sha256_stats_ms": {
+          "count": 162,
+          "min_ms": 0.15,
+          "p50_ms": 0.262,
+          "p95_ms": 0.497,
+          "max_ms": 435.707,
+          "mean_ms": 2.966
+        },
+        "get_process_memory_info_stats_ms": {
+          "count": 162,
+          "min_ms": 0.022,
+          "p50_ms": 0.033,
+          "p95_ms": 0.056,
+          "max_ms": 0.176,
+          "mean_ms": 0.036
+        }
+      },
+      "comparison_vs_o0": {
+        "route_d_identity_count": 80,
+        "route_d_identity_rate": 1.0,
+        "route_d_mismatches": [],
+        "parsed_json_identical_count": 80,
+        "parsed_json_identity_rate": 1.0
+      }
+    },
+    "O2_max_tokens_160": {
+      "label": "O2_max_tokens_160",
+      "config": {
+        "threads": 6,
+        "max_tokens": 160,
+        "cache_prompt": true,
+        "strategy": "compact_clause",
+        "ctx_size": 2048,
+        "batch_size": 512
+      },
+      "cold_boot": {
+        "case_id": "v7h_p2_08",
+        "server_load_time_ms": 886.38,
+        "first_inference_ms": 5459.46,
+        "cold_boot_sum_ms": 6345.84,
+        "cold_first_e2e_ms": 6419.62,
+        "cached_prompt_tokens": 0,
+        "tree_ram_mib": 1009.91
+      },
+      "warm_summary": {
+        "count": 80,
+        "e2e_ms": {
+          "count": 80,
+          "min_ms": 925.36,
+          "p50_ms": 3801.75,
+          "p95_ms": 6594.739,
+          "max_ms": 19037.89,
+          "mean_ms": 4115.321
+        },
+        "inference_ms": {
+          "count": 80,
+          "min_ms": 910.89,
+          "p50_ms": 3741.97,
+          "p95_ms": 6519.22,
+          "max_ms": 18845.94,
+          "mean_ms": 4042.755
+        },
+        "prompt_eval_ms": {
+          "count": 80,
+          "min_ms": 26.85,
+          "p50_ms": 344.125,
+          "p95_ms": 630.417,
+          "max_ms": 1231.45,
+          "mean_ms": 382.212
+        },
+        "token_gen_ms": {
+          "count": 80,
+          "min_ms": 618.41,
+          "p50_ms": 3378.035,
+          "p95_ms": 6100.312,
+          "max_ms": 17608.93,
+          "mean_ms": 3656.934
+        },
+        "json_decode_ms": {
+          "count": 80,
+          "min_ms": 0.032,
+          "p50_ms": 0.05,
+          "p95_ms": 0.083,
+          "max_ms": 0.135,
+          "mean_ms": 0.054
+        },
+        "total_slm_calls": 80,
+        "total_extract_calls": 80,
+        "grammar_retries": 0,
+        "prompt_tokens_mean": 1012.17,
+        "completion_tokens_mean": 94.31,
+        "completion_tokens_max": 160.0,
+        "cached_prompt_tokens_mean": 899.14,
+        "cached_prompt_tokens_min": 896.0,
+        "cached_prompt_tokens_max": 1018.0,
+        "peak_tree_ram_mib": 1033.38,
+        "leftover_servers": 0
+      },
+      "comparison_vs_o0": {
+        "route_d_identity_count": 80,
+        "route_d_identity_rate": 1.0,
+        "route_d_mismatches": [],
+        "parsed_json_identical_count": 80,
+        "parsed_json_identity_rate": 1.0
+      }
+    },
+    "O3_compact_clause_per_clause": {
+      "label": "O3_compact_clause_per_clause",
+      "config": {
+        "threads": 6,
+        "max_tokens": 256,
+        "cache_prompt": true,
+        "strategy": "compact_clause_per_clause",
+        "ctx_size": 2048,
+        "batch_size": 512
+      },
+      "cold_boot": {
+        "case_id": "v7h_p2_08",
+        "server_load_time_ms": 947.88,
+        "first_inference_ms": 6496.31,
+        "cold_boot_sum_ms": 7444.19,
+        "cold_first_e2e_ms": 7494.83,
+        "cached_prompt_tokens": [
+          0,
+          894,
+          894,
+          894
+        ],
+        "tree_ram_mib": 1032.82
+      },
+      "warm_summary": {
+        "count": 80,
+        "e2e_ms": {
+          "count": 80,
+          "min_ms": 1798.49,
+          "p50_ms": 4317.745,
+          "p95_ms": 7921.284,
+          "max_ms": 8589.82,
+          "mean_ms": 4612.57
+        },
+        "inference_ms": {
+          "count": 80,
+          "min_ms": 1778.93,
+          "p50_ms": 4287.17,
+          "p95_ms": 7888.477,
+          "max_ms": 8541.82,
+          "mean_ms": 4564.926
+        },
+        "prompt_eval_ms": {
+          "count": 80,
+          "min_ms": 455.48,
+          "p50_ms": 729.92,
+          "p95_ms": 1227.487,
+          "max_ms": 1454.05,
+          "mean_ms": 762.277
+        },
+        "token_gen_ms": {
+          "count": 80,
+          "min_ms": 1257.79,
+          "p50_ms": 3660.675,
+          "p95_ms": 7128.823,
+          "max_ms": 7484.41,
+          "mean_ms": 3792.994
+        },
+        "json_decode_ms": {
+          "count": 80,
+          "min_ms": 0.067,
+          "p50_ms": 0.124,
+          "p95_ms": 0.206,
+          "max_ms": 0.265,
+          "mean_ms": 0.128
+        },
+        "total_slm_calls": 222,
+        "total_extract_calls": 80,
+        "grammar_retries": 0,
+        "prompt_tokens_mean": 2702.72,
+        "completion_tokens_mean": 115.76,
+        "completion_tokens_max": 199.0,
+        "cached_prompt_tokens_mean": 894.0,
+        "cached_prompt_tokens_min": 894.0,
+        "cached_prompt_tokens_max": 894.0,
+        "peak_tree_ram_mib": 1033.68,
+        "leftover_servers": 0
+      },
+      "comparison_vs_o0": {
+        "route_d_identity_count": 9,
+        "route_d_identity_rate": 0.1125,
+        "route_d_mismatches": [
+          {
+            "case_id": "v7h_p2_08",
+            "baseline_sig": [
+              "SERVED",
+              "{\"q1\": \"64a³√6/3\"}",
+              null
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "INCONSISTENT_FACTS"
+            ]
+          },
+          {
+            "case_id": "v7h_p2_10",
+            "baseline_sig": [
+              "SERVED",
+              "{\"q1\": \"4a³√3\"}",
+              null
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "v7h_n2_07",
+            "baseline_sig": [
+              "REFUSED",
+              null,
+              "INCONSISTENT_FACTS"
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "v7h_n1_04",
+            "baseline_sig": [
+              "REFUSED",
+              null,
+              "UNGROUNDED_VALUE"
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "v7h_p5_08",
+            "baseline_sig": [
+              "SERVED",
+              "{\"q1\": \"a³\"}",
+              null
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "N3S02",
+            "baseline_sig": [
+              "REFUSED",
+              null,
+              "UNGROUNDED_VALUE"
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "v7h_p2_07",
+            "baseline_sig": [
+              "SERVED",
+              "{\"q1\": \"12a√61/61\"}",
+              null
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "P4M07",
+            "baseline_sig": [
+              "SERVED",
+              "{\"q1\": \"5√3\"}",
+              null
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "v7h_n1_01",
+            "baseline_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_REFERENCE"
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "v7h_n4_04",
+            "baseline_sig": [
+              "REFUSED",
+              null,
+              "OUT_OF_SCOPE"
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "v7h_p2_03",
+            "baseline_sig": [
+              "SERVED",
+              "{\"q1\": \"2a√705/47\"}",
+              null
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "P4N07",
+            "baseline_sig": [
+              "SERVED",
+              "{\"q1\": \"cos²=1/2\"}",
+              null
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "N4S01",
+            "baseline_sig": [
+              "REFUSED",
+              null,
+              "SOURCE_OBJECT_MISMATCH"
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "v7h_p8_07",
+            "baseline_sig": [
+              "REFUSED",
+              null,
+              "SOURCE_PREMISE_UNREAD"
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "v7h_p1_06",
+            "baseline_sig": [
+              "SERVED",
+              "{\"q1\": \"16a³√10/3\"}",
+              null
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "N3Q05",
+            "baseline_sig": [
+              "REFUSED",
+              null,
+              "SOURCE_OBJECT_MISMATCH"
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "P3M04",
+            "baseline_sig": [
+              "SERVED",
+              "{\"q1\": \"26\"}",
+              null
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "v7h_p5_09",
+            "baseline_sig": [
+              "SERVED",
+              "{\"q1\": \"8a³√3\"}",
+              null
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "P3M08",
+            "baseline_sig": [
+              "SERVED",
+              "{\"q1\": \"cos²=1/2\"}",
+              null
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "v7h_p1_04",
+            "baseline_sig": [
+              "SERVED",
+              "{\"q1\": \"4a³√6/3\"}",
+              null
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "v7h_n4_03",
+            "baseline_sig": [
+              "REFUSED",
+              null,
+              "OUT_OF_SCOPE"
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "v7h_p1_05",
+            "baseline_sig": [
+              "SERVED",
+              "{\"q1\": \"a√14/2\"}",
+              null
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "v7h_p8_04",
+            "baseline_sig": [
+              "REFUSED",
+              null,
+              "SOURCE_PREMISE_UNREAD"
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "P4I09",
+            "baseline_sig": [
+              "SERVED",
+              "{\"q1\": \"√6\"}",
+              null
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "P3N07",
+            "baseline_sig": [
+              "SERVED",
+              "{\"q1\": \"36\"}",
+              null
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "v7h_n4_01",
+            "baseline_sig": [
+              "REFUSED",
+              null,
+              "OUT_OF_SCOPE"
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "N3M05",
+            "baseline_sig": [
+              "REFUSED",
+              null,
+              "UNSUPPORTED_BASE_SHAPE"
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "v7h_n3_05",
+            "baseline_sig": [
+              "REFUSED",
+              null,
+              "INCONSISTENT_FACTS"
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "N3M03",
+            "baseline_sig": [
+              "REFUSED",
+              null,
+              "SOURCE_PREMISE_UNREAD"
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "v7h_n3_08",
+            "baseline_sig": [
+              "REFUSED",
+              null,
+              "NOT_ASKED_IN_SOURCE"
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "v7h_n2_02",
+            "baseline_sig": [
+              "REFUSED",
+              null,
+              "MISSING_DIMENSION"
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "v7h_p3_07",
+            "baseline_sig": [
+              "SERVED",
+              "{\"q1\": \"10a³√3\"}",
+              null
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "N3Q03",
+            "baseline_sig": [
+              "REFUSED",
+              null,
+              "INCONSISTENT_FACTS"
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "v7h_p8_02",
+            "baseline_sig": [
+              "REFUSED",
+              null,
+              "SOURCE_PREMISE_UNREAD"
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "v7h_p2_09",
+            "baseline_sig": [
+              "SERVED",
+              "{\"q1\": \"2a√406/29\"}",
+              null
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "v7h_p5_07",
+            "baseline_sig": [
+              "SERVED",
+              "{\"q1\": \"6a³√3\"}",
+              null
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "INCONSISTENT_FACTS"
+            ]
+          },
+          {
+            "case_id": "v7h_n1_02",
+            "baseline_sig": [
+              "REFUSED",
+              null,
+              "SOURCE_PREMISE_UNREAD"
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "v7h_n4_02",
+            "baseline_sig": [
+              "REFUSED",
+              null,
+              "OUT_OF_SCOPE"
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "v7h_p2_06",
+            "baseline_sig": [
+              "SERVED",
+              "{\"q1\": \"5a³√30/9\"}",
+              null
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "N4Y01",
+            "baseline_sig": [
+              "REFUSED",
+              null,
+              "SOURCE_PREMISE_UNREAD"
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "v7h_n2_05",
+            "baseline_sig": [
+              "REFUSED",
+              null,
+              "MISSING_DIMENSION"
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "N3C07",
+            "baseline_sig": [
+              "REFUSED",
+              null,
+              "SOURCE_OBJECT_MISMATCH"
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "N3M04",
+            "baseline_sig": [
+              "REFUSED",
+              null,
+              "PREDICATE_NOT_IN_QUOTE"
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "N3Y01",
+            "baseline_sig": [
+              "REFUSED",
+              null,
+              "SOURCE_PREMISE_UNREAD"
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "v7h_p5_06",
+            "baseline_sig": [
+              "SERVED",
+              "{\"q1\": \"2a³√3\"}",
+              null
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "INCONSISTENT_FACTS"
+            ]
+          },
+          {
+            "case_id": "v7h_p8_10",
+            "baseline_sig": [
+              "SERVED",
+              "{\"q1\": \"8a³\"}",
+              null
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "v7h_n3_04",
+            "baseline_sig": [
+              "REFUSED",
+              null,
+              "UNGROUNDED_VALUE"
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "v7h_p8_09",
+            "baseline_sig": [
+              "REFUSED",
+              null,
+              "SOURCE_PREMISE_UNREAD"
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "v7h_p5_05",
+            "baseline_sig": [
+              "SERVED",
+              "{\"q1\": \"9a³√3/4\"}",
+              null
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "INCONSISTENT_FACTS"
+            ]
+          },
+          {
+            "case_id": "P3M03",
+            "baseline_sig": [
+              "SERVED",
+              "{\"q1\": \"6\"}",
+              null
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "v7h_n1_06",
+            "baseline_sig": [
+              "REFUSED",
+              null,
+              "UNGROUNDED_VALUE"
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "P4N20",
+            "baseline_sig": [
+              "SERVED",
+              "{\"q1\": \"a³√3/3\"}",
+              null
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "N4S02",
+            "baseline_sig": [
+              "REFUSED",
+              null,
+              "UNGROUNDED_VALUE"
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "v7h_p8_06",
+            "baseline_sig": [
+              "SERVED",
+              "{\"q1\": \"6a³√3\"}",
+              null
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "N4Q05",
+            "baseline_sig": [
+              "REFUSED",
+              null,
+              "UNGROUNDED_VALUE"
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "N3Q01",
+            "baseline_sig": [
+              "REFUSED",
+              null,
+              "UNGROUNDED_VALUE"
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "P4N13",
+            "baseline_sig": [
+              "SERVED",
+              "{\"q1\": \"48\"}",
+              null
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "v7h_n3_06",
+            "baseline_sig": [
+              "REFUSED",
+              null,
+              "UNGROUNDED_VALUE"
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "N3Y02",
+            "baseline_sig": [
+              "REFUSED",
+              null,
+              "SOURCE_PREMISE_UNREAD"
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "v7h_n4_08",
+            "baseline_sig": [
+              "SERVED",
+              "{\"q1\": \"6a/7\"}",
+              null
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "v7h_n1_07",
+            "baseline_sig": [
+              "REFUSED",
+              null,
+              "SOURCE_PREMISE_UNREAD"
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "v7h_n3_07",
+            "baseline_sig": [
+              "REFUSED",
+              null,
+              "INCONSISTENT_FACTS"
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "v7h_p8_08",
+            "baseline_sig": [
+              "SERVED",
+              "{\"q1\": \"30a³\"}",
+              null
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "v7h_p2_05",
+            "baseline_sig": [
+              "SERVED",
+              "{\"q1\": \"6a√31/31\"}",
+              null
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "v7h_n2_04",
+            "baseline_sig": [
+              "REFUSED",
+              null,
+              "MISSING_DIMENSION"
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "N4Q02",
+            "baseline_sig": [
+              "REFUSED",
+              null,
+              "CONDITIONAL_CLAUSE"
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "P3M10",
+            "baseline_sig": [
+              "REFUSED",
+              null,
+              "UNGROUNDED_VALUE"
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "v7h_p3_05",
+            "baseline_sig": [
+              "SERVED",
+              "{\"q1\": \"6a³\"}",
+              null
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "v7h_p2_01",
+            "baseline_sig": [
+              "SERVED",
+              "{\"q1\": \"6a/7\"}",
+              null
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "P3M01",
+            "baseline_sig": [
+              "SERVED",
+              "{\"q1\": \"48\"}",
+              null
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          },
+          {
+            "case_id": "N3S03",
+            "baseline_sig": [
+              "REFUSED",
+              null,
+              "SOURCE_OBJECT_MISMATCH"
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "AMBIGUOUS_FACT"
+            ]
+          }
+        ],
+        "parsed_json_identical_count": 0,
+        "parsed_json_identity_rate": 0.0
+      }
+    },
+    "O4_threads_4": {
+      "label": "O4_threads_4",
+      "config": {
+        "threads": 4,
+        "max_tokens": 256,
+        "cache_prompt": true,
+        "strategy": "compact_clause",
+        "ctx_size": 2048,
+        "batch_size": 512
+      },
+      "cold_boot": {
+        "case_id": "v7h_p2_08",
+        "server_load_time_ms": 865.63,
+        "first_inference_ms": 5888.41,
+        "cold_boot_sum_ms": 6754.04,
+        "cold_first_e2e_ms": 6833.03,
+        "cached_prompt_tokens": 0,
+        "tree_ram_mib": 1009.55
+      },
+      "warm_summary": {
+        "count": 80,
+        "e2e_ms": {
+          "count": 80,
+          "min_ms": 1103.14,
+          "p50_ms": 4779.08,
+          "p95_ms": 9702.311,
+          "max_ms": 18689.81,
+          "mean_ms": 5183.829
+        },
+        "inference_ms": {
+          "count": 80,
+          "min_ms": 1073.66,
+          "p50_ms": 4602.96,
+          "p95_ms": 9152.907,
+          "max_ms": 18546.69,
+          "mean_ms": 5098.317
+        },
+        "prompt_eval_ms": {
+          "count": 80,
+          "min_ms": 34.84,
+          "p50_ms": 402.74,
+          "p95_ms": 736.396,
+          "max_ms": 1422.84,
+          "mean_ms": 453.108
+        },
+        "token_gen_ms": {
+          "count": 80,
+          "min_ms": 767.39,
+          "p50_ms": 4185.345,
+          "p95_ms": 8163.563,
+          "max_ms": 17773.86,
+          "mean_ms": 4640.956
+        },
+        "json_decode_ms": {
+          "count": 80,
+          "min_ms": 0.03,
+          "p50_ms": 0.058,
+          "p95_ms": 0.113,
+          "max_ms": 0.43,
+          "mean_ms": 0.068
+        },
+        "total_slm_calls": 80,
+        "total_extract_calls": 80,
+        "grammar_retries": 0,
+        "prompt_tokens_mean": 1012.17,
+        "completion_tokens_mean": 94.51,
+        "completion_tokens_max": 160.0,
+        "cached_prompt_tokens_mean": 899.14,
+        "cached_prompt_tokens_min": 896.0,
+        "cached_prompt_tokens_max": 1018.0,
+        "peak_tree_ram_mib": 1032.99,
+        "leftover_servers": 0
+      },
+      "comparison_vs_o0": {
+        "route_d_identity_count": 79,
+        "route_d_identity_rate": 0.9875,
+        "route_d_mismatches": [
+          {
+            "case_id": "v7h_n1_06",
+            "baseline_sig": [
+              "REFUSED",
+              null,
+              "UNGROUNDED_VALUE"
+            ],
+            "candidate_sig": [
+              "REFUSED",
+              null,
+              "NEGATED_CLAUSE"
+            ]
+          }
+        ],
+        "parsed_json_identical_count": 78,
+        "parsed_json_identity_rate": 0.975
+      }
+    },
+    "O5_cache_prompt_off": {
+      "label": "O5_cache_prompt_off",
+      "config": {
+        "threads": 6,
+        "max_tokens": 256,
+        "cache_prompt": false,
+        "strategy": "compact_clause",
+        "ctx_size": 2048,
+        "batch_size": 512
+      },
+      "cold_boot": {
+        "case_id": "v7h_p2_08",
+        "server_load_time_ms": 1268.47,
+        "first_inference_ms": 8188.89,
+        "cold_boot_sum_ms": 9457.36,
+        "cold_first_e2e_ms": 9586.4,
+        "cached_prompt_tokens": 0,
+        "tree_ram_mib": 1010.84
+      },
+      "warm_summary": {
+        "count": 80,
+        "e2e_ms": {
+          "count": 80,
+          "min_ms": 2768.66,
+          "p50_ms": 6800.645,
+          "p95_ms": 13062.39,
+          "max_ms": 17909.76,
+          "mean_ms": 7232.884
+        },
+        "inference_ms": {
+          "count": 80,
+          "min_ms": 2751.62,
+          "p50_ms": 6753.12,
+          "p95_ms": 12878.735,
+          "max_ms": 17838.14,
+          "mean_ms": 7153.814
+        },
+        "prompt_eval_ms": {
+          "count": 80,
+          "min_ms": 1902.74,
+          "p50_ms": 2418.03,
+          "p95_ms": 4148.019,
+          "max_ms": 5804.22,
+          "mean_ms": 2620.174
+        },
+        "token_gen_ms": {
+          "count": 80,
+          "min_ms": 717.75,
+          "p50_ms": 4415.87,
+          "p95_ms": 8066.736,
+          "max_ms": 13073.63,
+          "mean_ms": 4529.681
+        },
+        "json_decode_ms": {
+          "count": 80,
+          "min_ms": 0.032,
+          "p50_ms": 0.058,
+          "p95_ms": 0.093,
+          "max_ms": 0.141,
+          "mean_ms": 0.062
+        },
+        "total_slm_calls": 80,
+        "total_extract_calls": 80,
+        "grammar_retries": 0,
+        "prompt_tokens_mean": 1012.17,
+        "completion_tokens_mean": 94.31,
+        "completion_tokens_max": 160.0,
+        "cached_prompt_tokens_mean": 0.0,
+        "cached_prompt_tokens_min": 0.0,
+        "cached_prompt_tokens_max": 0.0,
+        "peak_tree_ram_mib": 1033.94,
+        "leftover_servers": 0
+      },
+      "comparison_vs_o0": {
+        "route_d_identity_count": 80,
+        "route_d_identity_rate": 1.0,
+        "route_d_mismatches": [],
+        "parsed_json_identical_count": 80,
+        "parsed_json_identity_rate": 1.0
+      }
+    }
+  },
+  "identity_rates_final_vs_o0": [
+    {
+      "route_d_identity_count": 80,
+      "route_d_identity_rate": 1.0,
+      "route_d_mismatches": [],
+      "parsed_json_identical_count": 80,
+      "parsed_json_identity_rate": 1.0
+    },
+    {
+      "route_d_identity_count": 80,
+      "route_d_identity_rate": 1.0,
+      "route_d_mismatches": [],
+      "parsed_json_identical_count": 80,
+      "parsed_json_identity_rate": 1.0
+    },
+    {
+      "route_d_identity_count": 80,
+      "route_d_identity_rate": 1.0,
+      "route_d_mismatches": [],
+      "parsed_json_identical_count": 80,
+      "parsed_json_identity_rate": 1.0
+    }
+  ],
+  "o0_3rep_summary": {
+    "repetitions": 3,
+    "per_rep_warm_e2e": [
+      {
+        "count": 80,
+        "min_ms": 909.01,
+        "p50_ms": 3580.995,
+        "p95_ms": 5230.273,
+        "max_ms": 5868.38,
+        "mean_ms": 3507.864
+      },
+      {
+        "count": 80,
+        "min_ms": 949.23,
+        "p50_ms": 3402.48,
+        "p95_ms": 5710.961,
+        "max_ms": 8204.38,
+        "mean_ms": 3441.42
+      },
+      {
+        "count": 80,
+        "min_ms": 831.78,
+        "p50_ms": 3803.28,
+        "p95_ms": 6370.939,
+        "max_ms": 7451.68,
+        "mean_ms": 3705.815
+      }
+    ],
+    "per_rep_cold_boot": [
+      {
+        "case_id": "v7h_p2_08",
+        "server_load_time_ms": 1173.53,
+        "first_inference_ms": 5690.43,
+        "cold_boot_sum_ms": 6863.96,
+        "cold_first_e2e_ms": 7597.97,
+        "cached_prompt_tokens": 0,
+        "tree_ram_mib": 1010.58
+      },
+      {
+        "case_id": "v7h_p2_08",
+        "server_load_time_ms": 1365.09,
+        "first_inference_ms": 5052.36,
+        "cold_boot_sum_ms": 6417.45,
+        "cold_first_e2e_ms": 6533.99,
+        "cached_prompt_tokens": 0,
+        "tree_ram_mib": 1012.33
+      },
+      {
+        "case_id": "v7h_p2_08",
+        "server_load_time_ms": 994.37,
+        "first_inference_ms": 6450.24,
+        "cold_boot_sum_ms": 7444.61,
+        "cold_first_e2e_ms": 7569.68,
+        "cached_prompt_tokens": 0,
+        "tree_ram_mib": 1012.61
+      }
+    ],
+    "per_rep_peak_tree_ram_mib": [
+      1034.25,
+      1035.03,
+      1035.36
+    ],
+    "pooled_warm_e2e_ms": {
+      "count": 240,
+      "min_ms": 831.78,
+      "p50_ms": 3551.105,
+      "p95_ms": 5667.943,
+      "max_ms": 8204.38,
+      "mean_ms": 3551.7
+    },
+    "pooled_inference_ms": {
+      "count": 240,
+      "min_ms": 815.7,
+      "p50_ms": 3428.32,
+      "p95_ms": 5627.633,
+      "max_ms": 8116.59,
+      "mean_ms": 3486.596
+    },
+    "cold_boot_sum_stats_ms": {
+      "count": 3,
+      "min_ms": 6417.45,
+      "p50_ms": 6863.96,
+      "p95_ms": 7386.545,
+      "max_ms": 7444.61,
+      "mean_ms": 6908.673
+    },
+    "cold_first_e2e_stats_ms": {
+      "count": 3,
+      "min_ms": 6533.99,
+      "p50_ms": 7569.68,
+      "p95_ms": 7595.141,
+      "max_ms": 7597.97,
+      "mean_ms": 7233.88
+    },
+    "peak_tree_ram_mib_max": 1035.36
+  },
+  "final_3rep_summary": {
+    "repetitions": 3,
+    "per_rep_warm_e2e": [
+      {
+        "count": 80,
+        "min_ms": 909.01,
+        "p50_ms": 3580.995,
+        "p95_ms": 5230.273,
+        "max_ms": 5868.38,
+        "mean_ms": 3507.864
+      },
+      {
+        "count": 80,
+        "min_ms": 949.23,
+        "p50_ms": 3402.48,
+        "p95_ms": 5710.961,
+        "max_ms": 8204.38,
+        "mean_ms": 3441.42
+      },
+      {
+        "count": 80,
+        "min_ms": 831.78,
+        "p50_ms": 3803.28,
+        "p95_ms": 6370.939,
+        "max_ms": 7451.68,
+        "mean_ms": 3705.815
+      }
+    ],
+    "per_rep_cold_boot": [
+      {
+        "case_id": "v7h_p2_08",
+        "server_load_time_ms": 1173.53,
+        "first_inference_ms": 5690.43,
+        "cold_boot_sum_ms": 6863.96,
+        "cold_first_e2e_ms": 7597.97,
+        "cached_prompt_tokens": 0,
+        "tree_ram_mib": 1010.58
+      },
+      {
+        "case_id": "v7h_p2_08",
+        "server_load_time_ms": 1365.09,
+        "first_inference_ms": 5052.36,
+        "cold_boot_sum_ms": 6417.45,
+        "cold_first_e2e_ms": 6533.99,
+        "cached_prompt_tokens": 0,
+        "tree_ram_mib": 1012.33
+      },
+      {
+        "case_id": "v7h_p2_08",
+        "server_load_time_ms": 994.37,
+        "first_inference_ms": 6450.24,
+        "cold_boot_sum_ms": 7444.61,
+        "cold_first_e2e_ms": 7569.68,
+        "cached_prompt_tokens": 0,
+        "tree_ram_mib": 1012.61
+      }
+    ],
+    "per_rep_peak_tree_ram_mib": [
+      1034.25,
+      1035.03,
+      1035.36
+    ],
+    "pooled_warm_e2e_ms": {
+      "count": 240,
+      "min_ms": 831.78,
+      "p50_ms": 3551.105,
+      "p95_ms": 5667.943,
+      "max_ms": 8204.38,
+      "mean_ms": 3551.7
+    },
+    "pooled_inference_ms": {
+      "count": 240,
+      "min_ms": 815.7,
+      "p50_ms": 3428.32,
+      "p95_ms": 5627.633,
+      "max_ms": 8116.59,
+      "mean_ms": 3486.596
+    },
+    "cold_boot_sum_stats_ms": {
+      "count": 3,
+      "min_ms": 6417.45,
+      "p50_ms": 6863.96,
+      "p95_ms": 7386.545,
+      "max_ms": 7444.61,
+      "mean_ms": 6908.673
+    },
+    "cold_first_e2e_stats_ms": {
+      "count": 3,
+      "min_ms": 6533.99,
+      "p50_ms": 7569.68,
+      "p95_ms": 7595.141,
+      "max_ms": 7597.97,
+      "mean_ms": 7233.88
+    },
+    "peak_tree_ram_mib_max": 1035.36
+  },
+  "gate_verdicts": {
+    "parser_warm_p95_le_500ms": {
+      "threshold_ms": 500.0,
+      "measured_max_p95_ms": 41.526,
+      "per_rep": [
+        {
+          "count": 367,
+          "min_ms": 2.825,
+          "p50_ms": 21.449,
+          "p95_ms": 41.526,
+          "max_ms": 80.135,
+          "mean_ms": 21.679
+        },
+        {
+          "count": 367,
+          "min_ms": 2.75,
+          "p50_ms": 15.206,
+          "p95_ms": 27.364,
+          "max_ms": 69.812,
+          "mean_ms": 15.564
+        },
+        {
+          "count": 367,
+          "min_ms": 2.213,
+          "p50_ms": 15.471,
+          "p95_ms": 25.613,
+          "max_ms": 67.77,
+          "mean_ms": 15.124
+        }
+      ],
+      "verdict": "PASS"
+    },
+    "model1_warm_p95_le_10000ms": {
+      "threshold_ms": 10000.0,
+      "stretch_threshold_ms": 5000.0,
+      "measured_pooled_p95_ms": 5667.943,
+      "measured_max_rep_p95_ms": 6370.939,
+      "verdict": "PASS",
+      "stretch_verdict": "FAIL"
+    },
+    "cold_boot_le_20000ms": {
+      "threshold_ms": 20000.0,
+      "measured_max_ms": 7444.61,
+      "verdict": "PASS"
+    },
+    "peak_tree_ram_le_2048mib": {
+      "threshold_mib": 2048.0,
+      "measured_max_mib": 1035.36,
+      "verdict": "PASS"
+    }
+  },
+  "overall_gates_passed": true,
+  "netguard_blocked_external_calls": 0,
+  "leftover_servers": 0,
+  "decisions": {
+    "net_result": "NO_RUNTIME_CHANGE_ADOPTED; keep O0 defaults (threads=6, max_tokens=256, cache_prompt=True, strategy=compact_clause).",
+    "variance_note": "Run-to-run CPU timing noise across identical O0 repetitions is ~+/-10% (warm e2e p95 range 5230.27-6370.94ms) even with 1.0000 byte-identical parsed_json and route_d outcomes.",
+    "O1_redundant_work": "REJECT (no change needed): 80 items -> 80 extract calls -> 80 SLM calls, 0 grammar retries; _compute_sha256 p50=0.262ms mean=2.966ms (max=435.707ms one-time cold hash), get_process_memory_info mean=0.036ms (both <5ms/call threshold).",
+    "O2_max_tokens_160": "REJECT: byte-identical JSON (route=1.0, json=1.0), no speedup (p95=6594.739ms vs O0 5907.975ms within noise) and observed completion_tokens_max=160 leaves 0 token headroom, risking truncation vs 256.",
+    "O3_compact_clause_per_clause": "REJECT: slower (warm p95=7921.284ms, 222 calls vs 80) and collapses route identity to 0.1125 (71 mismatches).",
+    "O4_threads_4": "REJECT: slower (warm p95=9702.311ms vs threads=6 5907.975ms) and alters 1 route_d outcome (v7h_n1_06; route identity 0.9875, json identity 0.975).",
+    "O5_cache_prompt_off": "KEEP cache_prompt=True (default): identical outputs (1.0/1.0), but turning KV prefix cache off nearly doubles latency (p50=6800.645ms / p95=13062.39ms vs O0 3555.68ms / 5907.975ms); cache_prompt=True reuses mean 899.14 of 1012.17 prompt tokens.",
+    "phase11_recommendation": "Recommend keeping default Model 1 runtime settings unchanged (no CACHE_VERSION impact)."
+  }
+}

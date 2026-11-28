@@ -357,7 +357,7 @@ def _run_config_pass(
     rt.ubatch_size = int(batch_size)
 
     orig_chat = lsr.LocalSlmRuntime.chat_completion_json
-    orig_extract = lse.extract_with_local_slm
+    orig_extract = lse.run_local_slm_extraction
     orig_compute_sha = lsr._compute_sha256
     orig_proc_mem = lsr.get_process_memory_info
 
@@ -411,7 +411,7 @@ def _run_config_pass(
     if capture_o1_micro:
         lsr._compute_sha256 = spy_compute_sha  # type: ignore[assignment]
         lsr.get_process_memory_info = spy_proc_mem  # type: ignore[assignment]
-    lse.extract_with_local_slm = spy_extract  # type: ignore[assignment]
+    lse.run_local_slm_extraction = spy_extract  # type: ignore[assignment]
     lsr.LocalSlmRuntime.chat_completion_json = spy_chat  # type: ignore[method-assign]
 
     cold_boot_record: dict[str, Any] = {}
@@ -499,7 +499,7 @@ def _run_config_pass(
         if capture_o1_micro:
             lsr._compute_sha256 = orig_compute_sha  # type: ignore[assignment]
             lsr.get_process_memory_info = orig_proc_mem  # type: ignore[assignment]
-        lse.extract_with_local_slm = orig_extract  # type: ignore[assignment]
+        lse.run_local_slm_extraction = orig_extract  # type: ignore[assignment]
         lsr.LocalSlmRuntime.chat_completion_json = orig_chat  # type: ignore[method-assign]
         lsr.shutdown_global_local_slm_runtimes()
 
