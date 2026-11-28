@@ -1,0 +1,1131 @@
+{
+  "schema": "axo-linux-runtime-acceptance/report/1",
+  "run_id": "production-runtime-default-cutover",
+  "evidence_scope": "DOCKER_LINUX_ACCEPTANCE_ONLY — proves real Model 1 + Model 2 inference on ubuntu-x64 under Docker cgroups (`--network none`); NOT VPS production acceptance or live Gemini fallback acceptance.",
+  "preregistration": "docs/evaluation/geometry/runs/production-runtime-default-cutover/LINUX_RUNTIME_PREREGISTRATION.md",
+  "quantile_method": "linear_interpolation_between_closest_ranks",
+  "tested_product_commit": "3f180f731fa0e42f14d8d71f25045a3225a2c0a8",
+  "images_and_artifacts": {
+    "docker_image": "wt3-p13-backend:model1",
+    "llama_cpp_archive": "llama-b12470-bin-ubuntu-x64.tar.gz",
+    "llama_cpp_archive_sha256": "84a3de67737ca598ebda239d475d21518e794db9dcf327f418b18487bd8b0261",
+    "llama_server_ubuntu_x64_sha256": "a984a251af767cb5ac401717f28db5110a5d11857d77110c666cac355007f37c",
+    "gguf_model_file": "Qwen3-0.6B-AxoV9-Q4_K_M.gguf",
+    "gguf_model_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+    "model2_policy_artifact": "app/simulation/construction/policy_artifacts/axo-construction-policy-v3_s1.json",
+    "model2_policy_sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa",
+    "shutdown_lifecycle_fix_verified": "backend/tests/test_model1_shutdown_lifecycle.py (19 passed, commit 92f02feca)"
+  },
+  "thread_selection": {
+    "rule": "identical served behavior up to temp=0 nondeterminism -> lower pooled warm Model 1 p95; tie < 5% -> vCPU-matched arm",
+    "P2_2vcpu": {
+      "selected": "p2-t2",
+      "threads": 2,
+      "p2_t2_warm_p95_ms": 10566.8,
+      "p2_t6_warm_p95_ms": 17903.6,
+      "finding": "threads=6 on 2 vCPU suffers severe CPU oversubscription (~1.7x slower p95)."
+    },
+    "P4_4vcpu": {
+      "selected": "p4-t4",
+      "threads": 4,
+      "p4_t4_warm_p95_ms": 7518.2,
+      "p4_t6_warm_p95_ms": 7681.3,
+      "delta_pct": 2.17,
+      "finding": "p4-t4 is both strictly faster pooled p95 (7518.2 vs 7681.3 ms) and within 5% tie-break -> vCPU-matched 4 threads selected."
+    }
+  },
+  "profiles_never_pooled": {
+    "P2_2vcpu": {
+      "selected_arm": "p2-t2",
+      "arms": {
+        "p2-t2": {
+          "label": "p2-t2",
+          "artifact_path": "docs/evaluation/geometry/runs/production-runtime-default-cutover/results/linux/p2-t2.json",
+          "threads": 2,
+          "cgroup_cpu_max": "200000 100000",
+          "cgroup_memory_max": "4294967296",
+          "health": {
+            "routeMode": "local-first",
+            "localSlmReady": true,
+            "localSlmModel": "qwen3-0.6b-axo-v9-q4_k_m"
+          },
+          "platform": "ubuntu-x64",
+          "boot_ms": [
+            6545,
+            15039,
+            7472
+          ],
+          "pooled_model1_warm_miss_ms": {
+            "n": 168,
+            "p50": 5839.1,
+            "p95": 10566.8,
+            "max": 18110.3,
+            "mean": 6296.9
+          },
+          "pooled_parser_positive_miss_ms": {
+            "n": 297,
+            "p50": 174.4,
+            "p95": 697.8,
+            "max": 2262.0,
+            "mean": 267.0
+          },
+          "cold_model1_ms": {
+            "values": [
+              17181.9,
+              17653.4,
+              21299.2
+            ],
+            "n": 3,
+            "p50": 17653.4,
+            "p95": 20934.6,
+            "max": 21299.2,
+            "mean": 18711.5
+          },
+          "per_rep": [
+            {
+              "rep": 1,
+              "cold_model1_ms": 17181.9,
+              "positives_verified": 106,
+              "positives": 140,
+              "wrong_served_raw": 1,
+              "wrong_served_ids": [
+                "IP3NM11"
+              ],
+              "negatives_refused": 43,
+              "negatives": 44,
+              "model1_inferences": 57,
+              "slm_extraction_cache_hits": 0,
+              "attached": 99,
+              "attached_equivalent": 99,
+              "model2_loaded_on_attached": 99,
+              "model2_calls_executed": 70,
+              "searches_with_policy_calls": 54,
+              "lat_parser_positive_miss_ms": {
+                "n": 99,
+                "p50": 188.2,
+                "p95": 685.4,
+                "max": 1263.1,
+                "mean": 275.0
+              },
+              "lat_model1_warm_miss_ms": {
+                "n": 56,
+                "p50": 6785.9,
+                "p95": 13700.8,
+                "max": 18110.3,
+                "mean": 7668.0
+              }
+            },
+            {
+              "rep": 2,
+              "cold_model1_ms": 17653.4,
+              "positives_verified": 107,
+              "positives": 140,
+              "wrong_served_raw": 1,
+              "wrong_served_ids": [
+                "IP3NM11"
+              ],
+              "negatives_refused": 43,
+              "negatives": 44,
+              "model1_inferences": 57,
+              "slm_extraction_cache_hits": 0,
+              "attached": 100,
+              "attached_equivalent": 100,
+              "model2_loaded_on_attached": 100,
+              "model2_calls_executed": 71,
+              "searches_with_policy_calls": 55,
+              "lat_parser_positive_miss_ms": {
+                "n": 99,
+                "p50": 193.5,
+                "p95": 847.6,
+                "max": 2262.0,
+                "mean": 289.6
+              },
+              "lat_model1_warm_miss_ms": {
+                "n": 56,
+                "p50": 6282.4,
+                "p95": 8801.1,
+                "max": 10062.0,
+                "mean": 6367.0
+              }
+            },
+            {
+              "rep": 3,
+              "cold_model1_ms": 21299.2,
+              "positives_verified": 106,
+              "positives": 140,
+              "wrong_served_raw": 1,
+              "wrong_served_ids": [
+                "IP3NM11"
+              ],
+              "negatives_refused": 43,
+              "negatives": 44,
+              "model1_inferences": 57,
+              "slm_extraction_cache_hits": 0,
+              "attached": 99,
+              "attached_equivalent": 99,
+              "model2_loaded_on_attached": 99,
+              "model2_calls_executed": 70,
+              "searches_with_policy_calls": 54,
+              "lat_parser_positive_miss_ms": {
+                "n": 99,
+                "p50": 141.1,
+                "p95": 680.2,
+                "max": 885.2,
+                "mean": 236.4
+              },
+              "lat_model1_warm_miss_ms": {
+                "n": 56,
+                "p50": 4955.1,
+                "p95": 6390.0,
+                "max": 8683.4,
+                "mean": 4855.8
+              }
+            }
+          ],
+          "memory": {
+            "cgroup_memory_peak_mib": 1237.7,
+            "sampled_current_max_mib": 1232.7,
+            "max_llama_processes": 1
+          },
+          "netguard_entries": 0,
+          "llama_left_after_shutdown": 0,
+          "cache_hit_pass": {
+            "cache_hist": {
+              "None": 3,
+              "hit": 107,
+              "none": 78
+            },
+            "route_hits_counted_as_model1": 0,
+            "route_hits_with_replayed_slm_telemetry": 7,
+            "model2_calls_executed_on_hits": 0
+          },
+          "concurrency_4_clients": {
+            "clients": 4,
+            "requests": 20,
+            "wall_s": 64.0,
+            "http_5xx": 4,
+            "outcome_mismatch_vs_rep1": 2,
+            "model1_inferences": 4,
+            "attached": 11,
+            "lat_model1_ms": {
+              "n": 4,
+              "p50": 21293.7,
+              "p95": 31660.6,
+              "max": 33014.3,
+              "mean": 22481.4
+            },
+            "lat_parser_ms": {
+              "n": 16,
+              "p50": 300.6,
+              "p95": 32356.3,
+              "max": 36622.2,
+              "mean": 8491.8
+            }
+          },
+          "fault_llama_kill_recovery": {
+            "killed_pids": [
+              481
+            ],
+            "before_case": {
+              "case_id": "IP3E09",
+              "http": 200,
+              "reason_code": "UNGROUNDED_VALUE",
+              "model1_inference": true
+            },
+            "after_cases": [
+              {
+                "case_id": "IP3E10",
+                "http": 200,
+                "reason_code": "UNGROUNDED_VALUE",
+                "model1_inference": true
+              },
+              {
+                "case_id": "IP3E11",
+                "http": 200,
+                "reason_code": "UNGROUNDED_VALUE",
+                "model1_inference": true
+              }
+            ],
+            "llama_running_after": 1,
+            "recovered_actual_inference": true
+          }
+        },
+        "p2-t6": {
+          "label": "p2-t6",
+          "artifact_path": "docs/evaluation/geometry/runs/production-runtime-default-cutover/results/linux/p2-t6.json",
+          "threads": 6,
+          "cgroup_cpu_max": "200000 100000",
+          "cgroup_memory_max": "4294967296",
+          "health": {
+            "routeMode": "local-first",
+            "localSlmReady": true,
+            "localSlmModel": "qwen3-0.6b-axo-v9-q4_k_m"
+          },
+          "platform": "ubuntu-x64",
+          "boot_ms": [
+            6864,
+            5810,
+            8066
+          ],
+          "pooled_model1_warm_miss_ms": {
+            "n": 168,
+            "p50": 11797.8,
+            "p95": 17903.6,
+            "max": 29924.7,
+            "mean": 12350.4
+          },
+          "pooled_parser_positive_miss_ms": {
+            "n": 297,
+            "p50": 181.5,
+            "p95": 796.9,
+            "max": 1977.2,
+            "mean": 289.5
+          },
+          "cold_model1_ms": {
+            "values": [
+              24523.7,
+              26672.5,
+              32864.4
+            ],
+            "n": 3,
+            "p50": 26672.5,
+            "p95": 32245.2,
+            "max": 32864.4,
+            "mean": 28020.2
+          },
+          "per_rep": [
+            {
+              "rep": 1,
+              "cold_model1_ms": 24523.7,
+              "positives_verified": 107,
+              "positives": 140,
+              "wrong_served_raw": 1,
+              "wrong_served_ids": [
+                "IP3NM11"
+              ],
+              "negatives_refused": 43,
+              "negatives": 44,
+              "model1_inferences": 57,
+              "slm_extraction_cache_hits": 0,
+              "attached": 100,
+              "attached_equivalent": 100,
+              "model2_loaded_on_attached": 100,
+              "model2_calls_executed": 71,
+              "searches_with_policy_calls": 55,
+              "lat_parser_positive_miss_ms": {
+                "n": 99,
+                "p50": 172.9,
+                "p95": 689.4,
+                "max": 857.4,
+                "mean": 259.9
+              },
+              "lat_model1_warm_miss_ms": {
+                "n": 56,
+                "p50": 12159.2,
+                "p95": 16792.5,
+                "max": 29924.7,
+                "mean": 12237.1
+              }
+            },
+            {
+              "rep": 2,
+              "cold_model1_ms": 26672.5,
+              "positives_verified": 106,
+              "positives": 140,
+              "wrong_served_raw": 1,
+              "wrong_served_ids": [
+                "IP3NM11"
+              ],
+              "negatives_refused": 43,
+              "negatives": 44,
+              "model1_inferences": 57,
+              "slm_extraction_cache_hits": 0,
+              "attached": 99,
+              "attached_equivalent": 99,
+              "model2_loaded_on_attached": 99,
+              "model2_calls_executed": 70,
+              "searches_with_policy_calls": 54,
+              "lat_parser_positive_miss_ms": {
+                "n": 99,
+                "p50": 207.9,
+                "p95": 1100.5,
+                "max": 1977.2,
+                "mean": 338.1
+              },
+              "lat_model1_warm_miss_ms": {
+                "n": 56,
+                "p50": 12241.8,
+                "p95": 20388.0,
+                "max": 23787.5,
+                "mean": 13247.1
+              }
+            },
+            {
+              "rep": 3,
+              "cold_model1_ms": 32864.4,
+              "positives_verified": 106,
+              "positives": 140,
+              "wrong_served_raw": 1,
+              "wrong_served_ids": [
+                "IP3NM11"
+              ],
+              "negatives_refused": 43,
+              "negatives": 44,
+              "model1_inferences": 57,
+              "slm_extraction_cache_hits": 0,
+              "attached": 99,
+              "attached_equivalent": 99,
+              "model2_loaded_on_attached": 99,
+              "model2_calls_executed": 70,
+              "searches_with_policy_calls": 54,
+              "lat_parser_positive_miss_ms": {
+                "n": 99,
+                "p50": 164.0,
+                "p95": 740.3,
+                "max": 1295.9,
+                "mean": 270.6
+              },
+              "lat_model1_warm_miss_ms": {
+                "n": 56,
+                "p50": 11360.0,
+                "p95": 16550.7,
+                "max": 19430.5,
+                "mean": 11567.0
+              }
+            }
+          ],
+          "memory": {
+            "cgroup_memory_peak_mib": 1237.9,
+            "sampled_current_max_mib": 1237.8,
+            "max_llama_processes": 1
+          },
+          "netguard_entries": 0,
+          "llama_left_after_shutdown": 0,
+          "cache_hit_pass": {
+            "cache_hist": {
+              "None": 3,
+              "hit": 107,
+              "none": 78
+            },
+            "route_hits_counted_as_model1": 0,
+            "route_hits_with_replayed_slm_telemetry": 7,
+            "model2_calls_executed_on_hits": 0
+          },
+          "concurrency_4_clients": {
+            "clients": 4,
+            "requests": 20,
+            "wall_s": 63.4,
+            "http_5xx": 6,
+            "outcome_mismatch_vs_rep1": 3,
+            "model1_inferences": 2,
+            "attached": 10,
+            "lat_model1_ms": {
+              "n": 2,
+              "p50": 24707.3,
+              "p95": 27947.1,
+              "max": 28307.1,
+              "mean": 24707.3
+            },
+            "lat_parser_ms": {
+              "n": 18,
+              "p50": 879.3,
+              "p95": 30888.8,
+              "max": 31818.6,
+              "mean": 10558.9
+            }
+          },
+          "fault_llama_kill_recovery": {
+            "killed_pids": [
+              769
+            ],
+            "before_case": {
+              "case_id": "IP3E09",
+              "http": 200,
+              "reason_code": "UNGROUNDED_VALUE",
+              "model1_inference": true
+            },
+            "after_cases": [
+              {
+                "case_id": "IP3E10",
+                "http": 200,
+                "reason_code": "UNGROUNDED_VALUE",
+                "model1_inference": true
+              },
+              {
+                "case_id": "IP3E11",
+                "http": 200,
+                "reason_code": "UNGROUNDED_VALUE",
+                "model1_inference": true
+              }
+            ],
+            "llama_running_after": 1,
+            "recovered_actual_inference": true
+          }
+        }
+      }
+    },
+    "P4_4vcpu": {
+      "selected_arm": "p4-t4",
+      "arms": {
+        "p4-t4": {
+          "label": "p4-t4",
+          "artifact_path": "docs/evaluation/geometry/runs/production-runtime-default-cutover/results/linux/p4-t4.json",
+          "threads": 4,
+          "cgroup_cpu_max": "400000 100000",
+          "cgroup_memory_max": "4294967296",
+          "health": {
+            "routeMode": "local-first",
+            "localSlmReady": true,
+            "localSlmModel": "qwen3-0.6b-axo-v9-q4_k_m"
+          },
+          "platform": "ubuntu-x64",
+          "boot_ms": [
+            8029,
+            6510,
+            6786
+          ],
+          "pooled_model1_warm_miss_ms": {
+            "n": 168,
+            "p50": 4663.0,
+            "p95": 7518.2,
+            "max": 8526.0,
+            "mean": 4756.8
+          },
+          "pooled_parser_positive_miss_ms": {
+            "n": 297,
+            "p50": 182.0,
+            "p95": 805.9,
+            "max": 1214.2,
+            "mean": 280.2
+          },
+          "cold_model1_ms": {
+            "values": [
+              13584.2,
+              14812.2,
+              14370.9
+            ],
+            "n": 3,
+            "p50": 14370.9,
+            "p95": 14768.1,
+            "max": 14812.2,
+            "mean": 14255.8
+          },
+          "per_rep": [
+            {
+              "rep": 1,
+              "cold_model1_ms": 13584.2,
+              "positives_verified": 107,
+              "positives": 140,
+              "wrong_served_raw": 1,
+              "wrong_served_ids": [
+                "IP3NM11"
+              ],
+              "negatives_refused": 43,
+              "negatives": 44,
+              "model1_inferences": 57,
+              "slm_extraction_cache_hits": 0,
+              "attached": 100,
+              "attached_equivalent": 100,
+              "model2_loaded_on_attached": 100,
+              "model2_calls_executed": 71,
+              "searches_with_policy_calls": 55,
+              "lat_parser_positive_miss_ms": {
+                "n": 99,
+                "p50": 188.6,
+                "p95": 681.5,
+                "max": 815.5,
+                "mean": 262.9
+              },
+              "lat_model1_warm_miss_ms": {
+                "n": 56,
+                "p50": 4973.9,
+                "p95": 7224.0,
+                "max": 8103.8,
+                "mean": 4836.6
+              }
+            },
+            {
+              "rep": 2,
+              "cold_model1_ms": 14812.2,
+              "positives_verified": 106,
+              "positives": 140,
+              "wrong_served_raw": 1,
+              "wrong_served_ids": [
+                "IP3NM11"
+              ],
+              "negatives_refused": 43,
+              "negatives": 44,
+              "model1_inferences": 57,
+              "slm_extraction_cache_hits": 0,
+              "attached": 99,
+              "attached_equivalent": 99,
+              "model2_loaded_on_attached": 99,
+              "model2_calls_executed": 70,
+              "searches_with_policy_calls": 54,
+              "lat_parser_positive_miss_ms": {
+                "n": 99,
+                "p50": 171.4,
+                "p95": 802.3,
+                "max": 1214.2,
+                "mean": 269.3
+              },
+              "lat_model1_warm_miss_ms": {
+                "n": 56,
+                "p50": 4365.2,
+                "p95": 6844.8,
+                "max": 7563.8,
+                "mean": 4451.9
+              }
+            },
+            {
+              "rep": 3,
+              "cold_model1_ms": 14370.9,
+              "positives_verified": 106,
+              "positives": 140,
+              "wrong_served_raw": 1,
+              "wrong_served_ids": [
+                "IP3NM11"
+              ],
+              "negatives_refused": 43,
+              "negatives": 44,
+              "model1_inferences": 57,
+              "slm_extraction_cache_hits": 0,
+              "attached": 99,
+              "attached_equivalent": 99,
+              "model2_loaded_on_attached": 99,
+              "model2_calls_executed": 70,
+              "searches_with_policy_calls": 54,
+              "lat_parser_positive_miss_ms": {
+                "n": 99,
+                "p50": 192.1,
+                "p95": 847.5,
+                "max": 1089.5,
+                "mean": 308.3
+              },
+              "lat_model1_warm_miss_ms": {
+                "n": 56,
+                "p50": 4785.9,
+                "p95": 7754.9,
+                "max": 8526.0,
+                "mean": 4981.8
+              }
+            }
+          ],
+          "memory": {
+            "cgroup_memory_peak_mib": 1238.8,
+            "sampled_current_max_mib": 1231.4,
+            "max_llama_processes": 1
+          },
+          "netguard_entries": 0,
+          "llama_left_after_shutdown": 0,
+          "cache_hit_pass": {
+            "cache_hist": {
+              "None": 3,
+              "hit": 107,
+              "none": 78
+            },
+            "route_hits_counted_as_model1": 0,
+            "route_hits_with_replayed_slm_telemetry": 7,
+            "model2_calls_executed_on_hits": 0
+          },
+          "concurrency_4_clients": {
+            "clients": 4,
+            "requests": 20,
+            "wall_s": 43.0,
+            "http_5xx": 0,
+            "outcome_mismatch_vs_rep1": 0,
+            "model1_inferences": 8,
+            "attached": 13,
+            "lat_model1_ms": {
+              "n": 8,
+              "p50": 16438.5,
+              "p95": 24534.9,
+              "max": 26032.8,
+              "mean": 17144.0
+            },
+            "lat_parser_ms": {
+              "n": 12,
+              "p50": 241.9,
+              "p95": 3683.2,
+              "max": 3707.6,
+              "mean": 1076.8
+            }
+          },
+          "fault_llama_kill_recovery": {
+            "killed_pids": [
+              382
+            ],
+            "before_case": {
+              "case_id": "IP3E09",
+              "http": 200,
+              "reason_code": "UNGROUNDED_VALUE",
+              "model1_inference": true
+            },
+            "after_cases": [
+              {
+                "case_id": "IP3E10",
+                "http": 200,
+                "reason_code": "UNGROUNDED_VALUE",
+                "model1_inference": true
+              },
+              {
+                "case_id": "IP3E11",
+                "http": 200,
+                "reason_code": "UNGROUNDED_VALUE",
+                "model1_inference": true
+              }
+            ],
+            "llama_running_after": 1,
+            "recovered_actual_inference": true
+          }
+        },
+        "p4-t6": {
+          "label": "p4-t6",
+          "artifact_path": "docs/evaluation/geometry/runs/production-runtime-default-cutover/results/linux/p4-t6.json",
+          "threads": 6,
+          "cgroup_cpu_max": "400000 100000",
+          "cgroup_memory_max": "4294967296",
+          "health": {
+            "routeMode": "local-first",
+            "localSlmReady": true,
+            "localSlmModel": "qwen3-0.6b-axo-v9-q4_k_m"
+          },
+          "platform": "ubuntu-x64",
+          "boot_ms": [
+            6406,
+            5715,
+            6603
+          ],
+          "pooled_model1_warm_miss_ms": {
+            "n": 168,
+            "p50": 4762.1,
+            "p95": 7681.3,
+            "max": 12107.5,
+            "mean": 4961.3
+          },
+          "pooled_parser_positive_miss_ms": {
+            "n": 297,
+            "p50": 157.0,
+            "p95": 681.9,
+            "max": 1094.3,
+            "mean": 244.8
+          },
+          "cold_model1_ms": {
+            "values": [
+              14015.4,
+              13054.5,
+              15435.1
+            ],
+            "n": 3,
+            "p50": 14015.4,
+            "p95": 15293.1,
+            "max": 15435.1,
+            "mean": 14168.3
+          },
+          "per_rep": [
+            {
+              "rep": 1,
+              "cold_model1_ms": 14015.4,
+              "positives_verified": 107,
+              "positives": 140,
+              "wrong_served_raw": 1,
+              "wrong_served_ids": [
+                "IP3NM11"
+              ],
+              "negatives_refused": 43,
+              "negatives": 44,
+              "model1_inferences": 57,
+              "slm_extraction_cache_hits": 0,
+              "attached": 100,
+              "attached_equivalent": 100,
+              "model2_loaded_on_attached": 100,
+              "model2_calls_executed": 71,
+              "searches_with_policy_calls": 55,
+              "lat_parser_positive_miss_ms": {
+                "n": 99,
+                "p50": 151.9,
+                "p95": 641.3,
+                "max": 811.0,
+                "mean": 222.7
+              },
+              "lat_model1_warm_miss_ms": {
+                "n": 56,
+                "p50": 4621.4,
+                "p95": 5653.3,
+                "max": 6798.5,
+                "mean": 4504.2
+              }
+            },
+            {
+              "rep": 2,
+              "cold_model1_ms": 13054.5,
+              "positives_verified": 106,
+              "positives": 140,
+              "wrong_served_raw": 1,
+              "wrong_served_ids": [
+                "IP3NM11"
+              ],
+              "negatives_refused": 43,
+              "negatives": 44,
+              "model1_inferences": 57,
+              "slm_extraction_cache_hits": 0,
+              "attached": 99,
+              "attached_equivalent": 99,
+              "model2_loaded_on_attached": 99,
+              "model2_calls_executed": 70,
+              "searches_with_policy_calls": 54,
+              "lat_parser_positive_miss_ms": {
+                "n": 99,
+                "p50": 158.2,
+                "p95": 685.4,
+                "max": 1094.3,
+                "mean": 252.0
+              },
+              "lat_model1_warm_miss_ms": {
+                "n": 56,
+                "p50": 4849.1,
+                "p95": 9262.8,
+                "max": 12107.5,
+                "mean": 5281.1
+              }
+            },
+            {
+              "rep": 3,
+              "cold_model1_ms": 15435.1,
+              "positives_verified": 106,
+              "positives": 140,
+              "wrong_served_raw": 1,
+              "wrong_served_ids": [
+                "IP3NM11"
+              ],
+              "negatives_refused": 43,
+              "negatives": 44,
+              "model1_inferences": 57,
+              "slm_extraction_cache_hits": 0,
+              "attached": 99,
+              "attached_equivalent": 99,
+              "model2_loaded_on_attached": 99,
+              "model2_calls_executed": 70,
+              "searches_with_policy_calls": 54,
+              "lat_parser_positive_miss_ms": {
+                "n": 99,
+                "p50": 159.6,
+                "p95": 677.6,
+                "max": 1066.8,
+                "mean": 259.8
+              },
+              "lat_model1_warm_miss_ms": {
+                "n": 56,
+                "p50": 4836.5,
+                "p95": 7673.9,
+                "max": 9274.7,
+                "mean": 5098.5
+              }
+            }
+          ],
+          "memory": {
+            "cgroup_memory_peak_mib": 1239.5,
+            "sampled_current_max_mib": 1237.9,
+            "max_llama_processes": 1
+          },
+          "netguard_entries": 0,
+          "llama_left_after_shutdown": 0,
+          "cache_hit_pass": {
+            "cache_hist": {
+              "None": 3,
+              "hit": 107,
+              "none": 78
+            },
+            "route_hits_counted_as_model1": 0,
+            "route_hits_with_replayed_slm_telemetry": 7,
+            "model2_calls_executed_on_hits": 0
+          },
+          "concurrency_4_clients": {
+            "clients": 4,
+            "requests": 20,
+            "wall_s": 48.4,
+            "http_5xx": 0,
+            "outcome_mismatch_vs_rep1": 0,
+            "model1_inferences": 8,
+            "attached": 13,
+            "lat_model1_ms": {
+              "n": 8,
+              "p50": 18132.2,
+              "p95": 26708.4,
+              "max": 28674.6,
+              "mean": 19495.2
+            },
+            "lat_parser_ms": {
+              "n": 12,
+              "p50": 424.5,
+              "p95": 2594.3,
+              "max": 2624.7,
+              "mean": 921.4
+            }
+          },
+          "fault_llama_kill_recovery": {
+            "killed_pids": [
+              399
+            ],
+            "before_case": {
+              "case_id": "IP3E09",
+              "http": 200,
+              "reason_code": "UNGROUNDED_VALUE",
+              "model1_inference": true
+            },
+            "after_cases": [
+              {
+                "case_id": "IP3E10",
+                "http": 200,
+                "reason_code": "UNGROUNDED_VALUE",
+                "model1_inference": true
+              },
+              {
+                "case_id": "IP3E11",
+                "http": 200,
+                "reason_code": "UNGROUNDED_VALUE",
+                "model1_inference": true
+              }
+            ],
+            "llama_running_after": 1,
+            "recovered_actual_inference": true
+          }
+        }
+      }
+    }
+  },
+  "extra_fault_and_positive_controls_P4": {
+    "model1_unavailable_container": {
+      "artifact_path": "docs/evaluation/geometry/runs/production-runtime-default-cutover/results/linux/p4-no-model1.json",
+      "health": {
+        "routeMode": "local-first",
+        "localSlmReady": false,
+        "localSlmModel": "qwen3-0.6b-axo-v9-q4_k_m"
+      },
+      "summary": {
+        "n": 6,
+        "positives_verified": 2,
+        "positives": 4,
+        "wrong_served": 0,
+        "negatives_refused": 2,
+        "negatives": 2,
+        "model1_inferences": 0,
+        "slm_extraction_cache_hits": 0,
+        "attached": 2,
+        "attached_equivalent": 2,
+        "model2_loaded_on_attached": 2,
+        "multi_plan": 0,
+        "model2_calls_executed": 0,
+        "searches_with_policy_calls": 0,
+        "cache_hist": {
+          "None": 3,
+          "miss": 2,
+          "none": 1
+        },
+        "lat_parser_positive_miss_ms": {
+          "n": 4,
+          "p50": 119.6,
+          "p95": 177.2,
+          "max": 179.3,
+          "mean": 119.2
+        },
+        "lat_model1_warm_miss_ms": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null,
+          "mean": null
+        },
+        "lat_all_ms": {
+          "n": 6,
+          "p50": 132.1,
+          "p95": 590.1,
+          "max": 727.0,
+          "mean": 217.1
+        },
+        "wrong_served_ids": []
+      },
+      "rows": [
+        {
+          "case_id": "IP3NG01",
+          "http": 503,
+          "served": false,
+          "reason_code": "LIVE_AI_DISABLED",
+          "cache": null
+        },
+        {
+          "case_id": "IP3L09",
+          "http": 503,
+          "served": false,
+          "reason_code": "LIVE_AI_DISABLED",
+          "cache": null
+        },
+        {
+          "case_id": "IP3T01",
+          "http": 200,
+          "served": true,
+          "reason_code": null,
+          "cache": "miss"
+        },
+        {
+          "case_id": "IP3S01",
+          "http": 200,
+          "served": true,
+          "reason_code": null,
+          "cache": "miss"
+        },
+        {
+          "case_id": "IP3L19",
+          "http": 503,
+          "served": false,
+          "reason_code": "LIVE_AI_DISABLED",
+          "cache": null
+        },
+        {
+          "case_id": "IP3NM01",
+          "http": 200,
+          "served": false,
+          "reason_code": "AMBIGUOUS_FACT",
+          "cache": "none"
+        }
+      ],
+      "passed": true
+    },
+    "model2_corrupt_artifact_container": {
+      "artifact_path": "docs/evaluation/geometry/runs/production-runtime-default-cutover/results/linux/p4-corrupt-model2.json",
+      "health": {
+        "routeMode": "local-first",
+        "localSlmReady": true,
+        "localSlmModel": "qwen3-0.6b-axo-v9-q4_k_m"
+      },
+      "summary": {
+        "n": 3,
+        "positives_verified": 3,
+        "positives": 3,
+        "wrong_served": 0,
+        "negatives_refused": 0,
+        "negatives": 0,
+        "model1_inferences": 1,
+        "slm_extraction_cache_hits": 0,
+        "attached": 3,
+        "attached_equivalent": 3,
+        "model2_loaded_on_attached": 0,
+        "multi_plan": 1,
+        "model2_calls_executed": 0,
+        "searches_with_policy_calls": 0,
+        "cache_hist": {
+          "miss": 3
+        },
+        "lat_parser_positive_miss_ms": {
+          "n": 2,
+          "p50": 527.1,
+          "p95": 837.7,
+          "max": 872.2,
+          "mean": 527.1
+        },
+        "lat_model1_warm_miss_ms": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null,
+          "mean": null
+        },
+        "lat_all_ms": {
+          "n": 3,
+          "p50": 872.2,
+          "p95": 9366.5,
+          "max": 10310.3,
+          "mean": 3788.2
+        },
+        "wrong_served_ids": []
+      },
+      "rows": [
+        {
+          "case_id": "IP3T01",
+          "http": 200,
+          "served": true,
+          "attached": true,
+          "agreement": "EQUIVALENT",
+          "model2_loaded": false,
+          "model2_load_failure": "CHECKSUM_MISMATCH"
+        },
+        {
+          "case_id": "IP3S01",
+          "http": 200,
+          "served": true,
+          "attached": true,
+          "agreement": "EQUIVALENT",
+          "model2_loaded": false,
+          "model2_load_failure": "CHECKSUM_MISMATCH"
+        },
+        {
+          "case_id": "IP3L09",
+          "http": 200,
+          "served": true,
+          "attached": true,
+          "agreement": "EQUIVALENT",
+          "model2_loaded": false,
+          "model2_load_failure": "CHECKSUM_MISMATCH"
+        }
+      ],
+      "passed": true
+    },
+    "netguard_positive_control": {
+      "artifact_path": "docs/evaluation/geometry/runs/production-runtime-default-cutover/results/linux/netguard_positive_control.json",
+      "blocked": true,
+      "exc": "NetguardBlocked: netguard: name resolution of '93.184.216.34' blocked",
+      "entries": 1,
+      "sample": {
+        "t": 1795869331.4133253,
+        "pid": 1,
+        "kind": "getaddrinfo",
+        "target": "93.184.216.34"
+      },
+      "passed": true
+    }
+  },
+  "gate_verdicts_baseline_c161": {
+    "P4_model1_warm_p95_le_10s": {
+      "status": "PASS",
+      "measured_ms": 7518.2,
+      "gate_ms": 10000.0
+    },
+    "P4_model1_cold_le_20s": {
+      "status": "PASS",
+      "measured_max_ms": 14812.2,
+      "gate_ms": 20000.0
+    },
+    "P2_model1_latency_gates": {
+      "status": "FAIL",
+      "measured_warm_p95_ms": 10566.8,
+      "measured_cold_max_ms": 21299.2,
+      "note": "2 vCPU fails 10s/20s latency & 4-client concurrency; minimum tested passing Linux profile is P4 (4 vCPU, LOCAL_SLM_THREADS=4)."
+    },
+    "aggregate_cgroup_memory_le_2gib": {
+      "status": "PASS",
+      "p2_peak_mib": 1237.7,
+      "p4_peak_mib": 1238.8,
+      "gate_mib": 2048.0
+    },
+    "P4_baseline_parser_http_p95_le_500ms": {
+      "status": "FAIL_PRE_PHASE_E",
+      "measured_ms": 805.9,
+      "gate_ms": 500.0,
+      "note": "Driven by Python re._MAXCACHE=512 thrashing on diacritic-free inputs; addressed and re-measured in Phase E."
+    },
+    "adjudicated_wrong_served_zero": {
+      "status": "PASS",
+      "raw_wrong_served_ids": [
+        "IP3NM11"
+      ],
+      "adjudicated_wrong_served": 0,
+      "note": "IP3NM11 label error carries verified height-invariance-certificate/2 (Phase D). IP3L14 fluctuates 106/107 across reps at temp=0."
+    },
+    "netguard_and_process_cleanup": {
+      "status": "PASS",
+      "netguard_entries": 0,
+      "llama_left_after_shutdown": 0,
+      "actual_model1_and_model2_executed": true
+    }
+  }
+}

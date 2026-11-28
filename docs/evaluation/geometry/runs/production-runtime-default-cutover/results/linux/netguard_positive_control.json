@@ -1,0 +1,1 @@
+{"blocked": true, "exc": "NetguardBlocked: netguard: name resolution of '93.184.216.34' blocked", "entries": 1, "sample": {"t": 1795869331.4133253, "pid": 1, "kind": "getaddrinfo", "target": "93.184.216.34"}}
