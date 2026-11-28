@@ -533,6 +533,30 @@ def _ensure_user_meta_row(db, user_id: int) -> UserAccountMeta:
 
 _UNSET: Any = object()
 
+#: Tập giá trị `activation_invite_status` cho biết tài khoản là tài khoản nhập/chờ kích hoạt
+#: chưa hoàn tất kích hoạt lần đầu (tách biệt hoàn toàn với tài khoản hoạt động có `must_change_password=True`).
+_PENDING_ACTIVATION_INVITE_STATES = frozenset({"not_sent", "accepted", "failed"})
+
+
+def _unlock_restored_status(user: User, meta_row: UserAccountMeta | None) -> str:
+    """Khôi phục đúng trạng thái vòng đời khi mở khóa: chỉ trả về `pending_activation` cho tài khoản
+    chưa kích hoạt lần đầu, không bao giờ suy ra từ `must_change_password`."""
+    if (
+        meta_row is not None
+        and meta_row.activation_invite_status in _PENDING_ACTIVATION_INVITE_STATES
+    ):
+        return "pending_activation"
+    return "verified" if user.role == "teacher" else "active"
+
+
+def _preserve_pending_activation_before_lock(meta_row: UserAccountMeta, prev_status: str | None) -> None:
+    """Bảo toàn dấu hiệu `pending_activation` cho cả bản ghi cũ có `activation_invite_status=NULL` trước khi khóa."""
+    if (
+        prev_status == "pending_activation"
+        and meta_row.activation_invite_status not in _PENDING_ACTIVATION_INVITE_STATES
+    ):
+        meta_row.activation_invite_status = "not_sent"
+
 
 def _user_daily_limit(
     user: User,
@@ -584,11 +608,7 @@ def _user_public(
         else 0
     )
     daily_limit = _user_daily_limit(user, db, resolved_settings, meta_row=resolved_meta)
-    default_status = (
-        "pending_activation"
-        if user.must_change_password
-        else ("verified" if user.role == "teacher" else "active")
-    )
+    default_status = _unlock_restored_status(user, resolved_meta)
     resolved_status = (
         resolved_meta.status
         if (resolved_meta is not None and resolved_meta.status)
@@ -2406,6 +2426,8 @@ def admin_create_user(body: AdminCreateUserBody, caller: Caller = Depends(get_ca
         meta_row.status = "verified"
     else:
         meta_row.status = "active"
+    if meta_row.status == "pending_activation" and not meta_row.activation_invite_status:
+        meta_row.activation_invite_status = "not_sent"
     if meta_row.status == "pending_teacher":
         meta_row.teacher_request_epoch = max(1, int(getattr(meta_row, "teacher_request_epoch", 0) or 0))
     eff_limit = body.customDailyLimit if body.customDailyLimit is not None else body.dailyLimit
@@ -2460,13 +2482,7 @@ def admin_update_user(
     resolved_status = body.status
     if resolved_status is None and body.isSuspended is not None:
         resolved_status = (
-            "suspended"
-            if body.isSuspended
-            else (
-                "pending_activation"
-                if u.must_change_password
-                else ("verified" if u.role == "teacher" else "active")
-            )
+            "suspended" if body.isSuspended else _unlock_restored_status(u, meta_row)
         )
     if resolved_status is None and role_changed:
         current_status = meta_row.status
@@ -2486,6 +2502,19 @@ def admin_update_user(
                 "Không thể khóa hoặc chuyển sang trạng thái chờ trên tài khoản Quản trị viên.",
             )
         prev_status = meta_row.status
+        is_unactivated_import = prev_status == "pending_activation" or (
+            prev_status == "suspended"
+            and meta_row.activation_invite_status in _PENDING_ACTIVATION_INVITE_STATES
+        )
+        if is_unactivated_import and resolved_status in ("active", "verified"):
+            raise HTTPException(
+                409,
+                "Tài khoản đang chờ kích hoạt qua email; không thể chuyển trực tiếp sang trạng thái hoạt động trước khi người dùng hoàn tất kích hoạt.",
+            )
+        if resolved_status == "suspended":
+            _preserve_pending_activation_before_lock(meta_row, prev_status)
+        elif resolved_status == "pending_activation" and not meta_row.activation_invite_status:
+            meta_row.activation_invite_status = "not_sent"
         meta_row.status = resolved_status
         if prev_status == "pending_teacher" and resolved_status != "pending_teacher":
             meta_row.teacher_request_epoch = max(
@@ -2689,16 +2718,13 @@ def admin_bulk_users(body: AdminBulkUsersBody, caller: Caller = Depends(get_call
             processed_emails.append(u.email)
             if body.action == "lock":
                 meta_row = _ensure_user_meta_row(caller.db, u.id)
+                _preserve_pending_activation_before_lock(meta_row, meta_row.status)
                 meta_row.status = "suspended"
                 meta_row.updated_at = now_dt
                 _revoke_user_sessions(caller.db, u.id)
             elif body.action == "unlock":
                 meta_row = _ensure_user_meta_row(caller.db, u.id)
-                meta_row.status = (
-                    "pending_activation"
-                    if u.must_change_password
-                    else ("verified" if u.role == "teacher" else "active")
-                )
+                meta_row.status = _unlock_restored_status(u, meta_row)
                 meta_row.updated_at = now_dt
             elif body.action == "set_quota":
                 meta_row = _ensure_user_meta_row(caller.db, u.id)
