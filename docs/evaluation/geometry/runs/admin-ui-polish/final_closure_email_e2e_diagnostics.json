@@ -1,0 +1,26 @@
+{
+  "capturedAtIso": "2026-11-28T12:33:00.313Z",
+  "flows": {
+    "importedAccountActivation": {
+      "emailContainsNoPasswordWord": true,
+      "queryStrippedFromUrl": true,
+      "zeroGetActivationRequests": true,
+      "activatedLoginEmailVerified": true,
+      "activatedMustChangePasswordFalse": true,
+      "pass": true
+    },
+    "forgotPassword": {
+      "autoTransitionToStep2": true,
+      "resetTokenStripped": true,
+      "loginAfterResetSucceeded": true,
+      "pass": true
+    },
+    "registrationAndVerify": {
+      "tokenStripped": true,
+      "emailVerifiedTrue": true,
+      "pass": true
+    }
+  },
+  "pageErrors": [],
+  "overallPass": true
+}

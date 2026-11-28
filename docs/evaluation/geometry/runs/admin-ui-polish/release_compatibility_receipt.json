@@ -1,0 +1,69 @@
+{
+  "schema_version": "release-compatibility-receipt/1",
+  "verified_at_utc": "2026-11-28T14:26:00Z",
+  "task_slug": "admin-ui-polish",
+  "production_frontend": {
+    "url": "https://hoclieu.tech",
+    "hosting": "Vercel",
+    "config_file": "frontend/vercel.json",
+    "production_branch": "main",
+    "auto_deploy_on_main_push": true,
+    "live_spa_route_checks": {
+      "/": { "http_status": 200, "content_type": "text/html; charset=utf-8" },
+      "/login": { "http_status": 200, "content_type": "text/html; charset=utf-8" },
+      "/activate": { "http_status": 200, "content_type": "text/html; charset=utf-8" },
+      "/admin": { "http_status": 200, "content_type": "text/html; charset=utf-8" }
+    }
+  },
+  "production_backend": {
+    "status": "BACKEND_DEPLOYMENT_PENDING",
+    "live_api_checks_on_hoclieu_tech": {
+      "/api/health": { "http_status": 404, "x_vercel_error": "NOT_FOUND" },
+      "/api/auth/recovery-status": { "http_status": 404, "x_vercel_error": "NOT_FOUND" },
+      "/api/admin/overview": { "http_status": 404, "x_vercel_error": "NOT_FOUND" }
+    },
+    "note": "Vercel serves static frontend SPA only; no live production backend or reverse-proxy /api/* origin is attached yet. Localhost preview (127.0.0.1:8000 / polish-backend) is NOT production."
+  },
+  "new_or_changed_backend_contracts_required_by_frontend": {
+    "alembic_head_required": "c7e3a1f9d2b4",
+    "new_endpoints": [
+      "POST /api/auth/activate",
+      "PATCH /api/admin/notifications/{event_key}",
+      "POST /api/admin/notifications/mark-all-read",
+      "POST /api/admin/users/bulk",
+      "POST /api/admin/users/bulk-activation",
+      "POST /api/admin/users/{user_id}/send-activation"
+    ],
+    "extended_endpoints": [
+      "GET /api/admin/overview (notifications, runtimeDiagnostics, localSlmReady, quotaEnforcement, activationInviteStatus/SentAt, customDailyLimit/hasCustomDailyLimit)",
+      "POST /api/auth/login (verification object, pending_activation 403 block)",
+      "PATCH /api/admin/users/{user_id} (resetCustomDailyLimit, sole-admin pending_* guard, unlock preserves pending_activation)",
+      "GET /api/admin/export/users?ids=..."
+    ],
+    "graceful_frontend_degradation_without_backend": {
+      "landing_and_offline_library_3d": true,
+      "auth_and_admin_actions_require_matching_backend_c7e3a1f9d2b4": true
+    }
+  },
+  "release_gates": {
+    "v16_owner_visual_acceptance": "PENDING_OWNER_APPROVAL",
+    "production_backend_deployed": false,
+    "local_database_migrated_to_c7e3a1f9d2b4": false,
+    "real_email_runtime_verified": false,
+    "legacy_email_verification_policy": "LEGACY_EMAIL_VERIFICATION_POLICY_PENDING_OWNER_DECISION"
+  },
+  "push_decision": {
+    "local_main_commits_allowed": true,
+    "origin_main_push_executed": false,
+    "status": "GIT_LOCAL_COMMITTED_PUSH_BLOCKED_DEPLOYMENT_COMPATIBILITY",
+    "reasons": [
+      "V16 remains PENDING_OWNER_APPROVAL (Owner has not yet confirmed final visual acceptance after Phase A/B).",
+      "Pushing origin/main triggers Vercel automatic production deployment while production backend remains BACKEND_DEPLOYMENT_PENDING (all /api/* on hoclieu.tech return HTTP 404 NOT_FOUND) and local real PostgreSQL DB has not yet been migrated to c7e3a1f9d2b4."
+    ],
+    "required_ordering_when_owner_approves": [
+      "1. Owner approves V16 after reviewing localhost:3000 + settled preserve_admin_accounts_1440.png + auth_route_transitions.webm.",
+      "2. For local runtime: execute Phase C Local Runtime Activation Runbook (backup real PG -> migrate to c7e3a1f9d2b4 -> verify Admin & Resend).",
+      "3. For public production: either explicitly approve static-SPA-only Vercel push while BACKEND_DEPLOYMENT_PENDING, or deploy VPS backend at c7e3a1f9d2b4 first before pushing origin/main."
+    ]
+  }
+}

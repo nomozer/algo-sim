@@ -1,0 +1,86 @@
+{
+  "schema_version": "git-integration-receipt/1",
+  "recorded_at_utc": "2026-11-28T15:07:30Z",
+  "task_slug": "admin-ui-polish",
+  "repository": "d:/Documents/projects/algo-sim",
+  "branch": "main",
+  "baseline_head_before_phase_b": "d482ae988c6fdbdb359c4328dba5210a663a228e",
+  "origin_main_sha": "d482ae988c6fdbdb359c4328dba5210a663a228e",
+  "remote_ahead_behind_before_commits": "0/0",
+  "history_rewritten": false,
+  "new_branch_or_worktree_created": false,
+  "other_sessions_untouched": {
+    "untracked_excluded_dir": "docs/evaluation/geometry/runs/post-merge-cleanup-closure/",
+    "concurrent_worktrees_untouched": [
+      ".superpowers/worktrees/dynamic-construction-planner-model2",
+      ".superpowers/worktrees/local-first-geometry-understanding",
+      ".superpowers/worktrees/model1-text-capability-performance",
+      ".superpowers/worktrees/simulation-intent-slm-recovery"
+    ],
+    "excluded_oversized_local_artifacts": [
+      "docs/evaluation/geometry/runs/admin-ui-polish/hero_auth_motion/auth_route_transitions_trace.zip (6.56 MB)",
+      "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/{before,after,before_round2,after_round2,before_stabilization,after_stabilization,before_ds,after_ds,before_closure,after_closure,before_refinement,after_refinement,before_alignment,final_closure} (superseded intermediate round captures)"
+    ]
+  },
+  "commits": [
+    {
+      "order": 1,
+      "sha": "2414e6c8b2cf49e86dcde16e53405c8d6d986e42",
+      "short_sha": "2414e6c8b",
+      "message": "feat(backend): finalize admin notifications, bulk operations, and account activation",
+      "file_count": 14,
+      "diff_check_exit": 0,
+      "secret_scan_hits": 0
+    },
+    {
+      "order": 2,
+      "sha": "d769094d95c1cc442c1d03bf5d1a54a818de673a",
+      "short_sha": "d769094d9",
+      "message": "feat(landing): add asymmetric hero and footer geometry and shared motion tokens",
+      "file_count": 8,
+      "diff_check_exit": 0,
+      "secret_scan_hits": 0
+    },
+    {
+      "order": 3,
+      "sha": "99983ff1c5563321460be64e91f6377a37ba5fd6",
+      "short_sha": "99983ff1c",
+      "message": "feat(auth): finalize account activation, email verification, icon-only shell, and motion",
+      "file_count": 8,
+      "diff_check_exit": 0,
+      "secret_scan_hits": 0
+    },
+    {
+      "order": 4,
+      "sha": "6d44c62ca9c76b17c3cbdcf965790a7b01ca71fd",
+      "short_sha": "6d44c62ca",
+      "message": "fix(ui): stabilize admin interactions, shared modal/toast system, and responsive layouts",
+      "file_count": 10,
+      "diff_check_exit": 0,
+      "secret_scan_hits": 0
+    },
+    {
+      "order": 5,
+      "sha": "4d4a7e2a80d4a92472bc6903206604e10bbb48f2",
+      "short_sha": "4d4a7e2a8",
+      "message": "chore(research): register integrated evaluation candidate for admin-ui-polish",
+      "file_count": 10,
+      "diff_check_exit": 0,
+      "secret_scan_hits": 0
+    },
+    {
+      "order": 6,
+      "role": "SELF",
+      "message": "docs(evidence): record Phase B release readiness report, receipts, and Phase C runbook",
+      "note": "Evidence commit containing this receipt; does not self-reference its own SHA."
+    }
+  ],
+  "push_status": {
+    "pushed_to_origin_main": false,
+    "verdict": "GIT_LOCAL_COMMITTED_PUSH_BLOCKED_DEPLOYMENT_COMPATIBILITY",
+    "blockers": [
+      "V16 = PENDING_OWNER_APPROVAL",
+      "BACKEND_DEPLOYMENT_PENDING (https://hoclieu.tech returns HTTP 404 NOT_FOUND on /api/*; pushing main triggers Vercel production auto-deploy of frontend expecting c7e3a1f9d2b4 endpoints)"
+    ]
+  }
+}

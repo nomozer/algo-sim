@@ -1,0 +1,98 @@
+{
+  "database": "migration_rehearsal_c7",
+  "target_revision": "c7e3a1f9d2b4",
+  "parent_revision": "b6d2f0a8c4e1",
+  "clean_db_upgrade_head_check": "No new upgrade operations detected.",
+  "preflight_b6_to_c7": {
+    "allowed": true,
+    "reason_code": "SAFE_NO_DESTRUCTIVE_OPERATIONS"
+  },
+  "upgrade_c7_verified": {
+    "alembic_version": "c7e3a1f9d2b4",
+    "data_preserved_sha256_match": true,
+    "notif_fk_cascade": true,
+    "notif_index": "ix_admin_notif_states_admin_dismissed",
+    "new_meta_columns": [
+      "activation_invite_sent_at",
+      "activation_invite_status",
+      "teacher_request_epoch"
+    ]
+  },
+  "downgrade_reupgrade_verified": {
+    "downgrade_revision": "b6d2f0a8c4e1",
+    "reupgrade_revision": "c7e3a1f9d2b4",
+    "data_preserved_sha256_match": true
+  },
+  "pg16_concurrency_verified": {
+    "parallel_notif_upsert_threads": 4,
+    "notif_upsert_errors": 0,
+    "parallel_activation_consume_threads": 4,
+    "activation_consume_winners": 1
+  },
+  "phaseBFullChainRehearsal": {
+    "rehearsalScope": "isolated_polish_pg_disposable_dbs",
+    "ownerRealDbTouched": false,
+    "alembicChain": {
+      "heads": [
+        "c7e3a1f9d2b4 (head)"
+      ],
+      "singleHead": true,
+      "revisionCount": 10,
+      "history": [
+        "b6d2f0a8c4e1 -> c7e3a1f9d2b4 (head), admin notifications and activation meta",
+        "f8a2c41d9e05 -> b6d2f0a8c4e1, auth tokens and email verifications",
+        "9c4d8e2b7a10 -> f8a2c41d9e05, retain legacy classroom tables on classroom feature retirement",
+        "e437149641fa -> 9c4d8e2b7a10, add step edit tables",
+        "d5f9b82c3a14 -> e437149641fa, analysis usage ledger",
+        "c4e8a91b2f03 -> d5f9b82c3a14, admin persistence and telemetry tables",
+        "a1c7e4b90d52 -> c4e8a91b2f03, learning history entries per user",
+        "f32f9b107b77 -> a1c7e4b90d52, live classroom session + semantic focus",
+        "72095b7dd318 -> f32f9b107b77, m18 accounts and classroom",
+        "<base> -> 72095b7dd318, initial schema (simulation_cache, simulation_patterns, reuse_metrics)"
+      ]
+    },
+    "cleanFullChain": {
+      "preflightStartupExit": 0,
+      "preflightStartupOut": "{\n  \"dialect\": \"postgresql\",\n  \"direction\": \"upgrade\",\n  \"target_rev\": \"head\",\n  \"startup_mode\": true,\n  \"db_revisions\": [],\n  \"script_heads\": [\n    \"c7e3a1f9d2b4\"\n  ],\n  \"user_tables_count\": 0,\n  \"destructive_operations\": [],\n  \"retained_legacy_tables_present\": [],\n  \"planned_revisions\": [\n    \"72095b7dd318\",\n    \"f32f9b107b77\",\n    \"a1c7e4b90d52\",\n    \"c4e8a91b2f03\",\n    \"d5f9b82c3a14\",\n    \"e43",
+      "finalRevision": "c7e3a1f9d2b4",
+      "alembicCheck": "No new upgrade operations detected.",
+      "pass": true
+    },
+    "partialMigrationRehearsal": {
+      "preflightBlockedPartialExit": 23,
+      "preflightBlockedPartialOut": "{\n  \"dialect\": \"postgresql\",\n  \"direction\": \"upgrade\",\n  \"target_rev\": \"head\",\n  \"startup_mode\": true,\n  \"db_revisions\": [\n    \"a1c7e4b90d52\"\n  ],\n  \"script_heads\": [\n    \"c7e3a1f9d2b4\"\n  ],\n  \"user_tables_count\": 16,\n  \"destructive_operations\": [],\n  \"retained_legacy_tables_present\": [\n    \"assignments\",\n    \"class_memberships\",\n    \"classroom_sessions\",\n    \"classrooms\",\n    \"practice_sessions\"\n  ],\n  \"planned_revisions\": [\n    \"c4e8a91b2f03\",\n",
+      "parityVerifiedStampExit": 0,
+      "preflightAfterReconcileExit": 0,
+      "finalRevision": "c7e3a1f9d2b4",
+      "alembicCheck": "No new upgrade operations detected.",
+      "fkCascadeVerified": true,
+      "fkDetail": "admin_notification_states_admin_user_id_fkey:c",
+      "indexes": [
+        "admin_notification_states_pkey",
+        "ix_admin_notif_states_admin_dismissed"
+      ],
+      "activationMetaColumns": [
+        "activation_invite_sent_at",
+        "activation_invite_status",
+        "teacher_request_epoch"
+      ],
+      "pass": true
+    },
+    "safeBackupRestoreRehearsal": {
+      "method": "in_container_pg_dump_Fc_plus_docker_cp_plus_sha256_plus_clean_db_pg_restore",
+      "powershellBinaryPipeUsed": false,
+      "dumpBytes": 80360,
+      "containerSha256": "209bcd322f929bd262d6163c9df83d32c5d9683d7521054e6862a4fe1951291a",
+      "hostSha256": "209bcd322f929bd262d6163c9df83d32c5d9683d7521054e6862a4fe1951291a",
+      "reuploadSha256": "209bcd322f929bd262d6163c9df83d32c5d9683d7521054e6862a4fe1951291a",
+      "sha256AllMatch": true,
+      "dataFingerprintBefore": "c4b041d8bad0566ad10a3810e9edb560ec7bfcd3b3f76206f2a24f2f4d85d5d4",
+      "dataFingerprintAfter": "c4b041d8bad0566ad10a3810e9edb560ec7bfcd3b3f76206f2a24f2f4d85d5d4",
+      "dataPreservedExact": true,
+      "restoredRevision": "c7e3a1f9d2b4",
+      "alembicCheckRestored": "No new upgrade operations detected.",
+      "pass": true
+    },
+    "overallPass": true
+  }
+}

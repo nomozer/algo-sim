@@ -1,0 +1,536 @@
+{
+  "capturedAtIso": "2026-11-28T13:55:49.214Z",
+  "consoleErrors": [],
+  "pageErrors": [],
+  "prodPerf": {
+    "login1440": {
+      "cold": {
+        "cls": 0,
+        "lcpMs": 640,
+        "shifts": [
+          {
+            "t": 685,
+            "v": 0
+          }
+        ]
+      },
+      "afterNav": {
+        "cls": 0,
+        "shifts": [
+          {
+            "t": 685,
+            "v": 0
+          }
+        ]
+      },
+      "requestCount": 13,
+      "transferBytes": 143745
+    },
+    "register1440": {
+      "cold": {
+        "cls": 0,
+        "lcpMs": 592,
+        "shifts": [
+          {
+            "t": 623,
+            "v": 0
+          }
+        ]
+      },
+      "afterNav": {
+        "cls": 0,
+        "shifts": [
+          {
+            "t": 623,
+            "v": 0
+          }
+        ]
+      },
+      "requestCount": 12,
+      "transferBytes": 143713
+    },
+    "login390": {
+      "cold": {
+        "cls": 0.0001,
+        "lcpMs": 704,
+        "shifts": [
+          {
+            "t": 744,
+            "v": 0.0001
+          }
+        ]
+      },
+      "afterNav": {
+        "cls": 0.0001,
+        "shifts": [
+          {
+            "t": 744,
+            "v": 0.0001
+          }
+        ]
+      },
+      "requestCount": 12,
+      "transferBytes": 143713
+    },
+    "landing1440": {
+      "cold": {
+        "cls": 0.0009,
+        "lcpMs": 372,
+        "shifts": [
+          {
+            "t": 645,
+            "v": 0.0009
+          }
+        ]
+      },
+      "afterNav": {
+        "cls": 0.0009,
+        "shifts": [
+          {
+            "t": 645,
+            "v": 0.0009
+          }
+        ]
+      },
+      "requestCount": 16,
+      "transferBytes": 893525
+    }
+  },
+  "hero": {
+    "1920x1080": {
+      "heroHeight": 633.4,
+      "gridHeight": 560,
+      "showcaseW": 424,
+      "visibleAccentCount": 3,
+      "pyramid": {
+        "left": 890.5,
+        "top": 111.9,
+        "right": 976.5,
+        "bottom": 194.5,
+        "width": 86,
+        "height": 82.6,
+        "opacity": "0.78"
+      },
+      "smallCube": {
+        "left": 927.9,
+        "top": 576.6,
+        "right": 981.9,
+        "bottom": 633.9,
+        "width": 54,
+        "height": 57.3,
+        "opacity": "0.72"
+      },
+      "sphere": {
+        "left": 1496.6,
+        "top": 283.9,
+        "right": 1598.6,
+        "bottom": 385.9,
+        "width": 102,
+        "height": 102,
+        "opacity": "0.78"
+      },
+      "overlapsAnyContent": false,
+      "allInsideHero": true,
+      "pointerNone": true,
+      "ariaHidden": true,
+      "docOverflowPx": 0
+    },
+    "1440x900": {
+      "heroHeight": 601.2,
+      "gridHeight": 540,
+      "showcaseW": 424,
+      "visibleAccentCount": 3,
+      "pyramid": {
+        "left": 650.5,
+        "top": 107.6,
+        "right": 736.5,
+        "bottom": 190.2,
+        "width": 86,
+        "height": 82.6,
+        "opacity": "0.78"
+      },
+      "smallCube": {
+        "left": 687.9,
+        "top": 552.3,
+        "right": 741.9,
+        "bottom": 609.6,
+        "width": 54,
+        "height": 57.3,
+        "opacity": "0.72"
+      },
+      "sphere": {
+        "left": 1256.6,
+        "top": 279.6,
+        "right": 1358.6,
+        "bottom": 381.6,
+        "width": 102,
+        "height": 102,
+        "opacity": "0.78"
+      },
+      "overlapsAnyContent": false,
+      "allInsideHero": true,
+      "pointerNone": true,
+      "ariaHidden": true,
+      "docOverflowPx": 0
+    },
+    "1366x768": {
+      "heroHeight": 592.2,
+      "gridHeight": 540,
+      "showcaseW": 424,
+      "visibleAccentCount": 3,
+      "pyramid": {
+        "left": 613.5,
+        "top": 104.4,
+        "right": 699.5,
+        "bottom": 187,
+        "width": 86,
+        "height": 82.6,
+        "opacity": "0.78"
+      },
+      "smallCube": {
+        "left": 650.9,
+        "top": 549.2,
+        "right": 704.9,
+        "bottom": 606.4,
+        "width": 54,
+        "height": 57.3,
+        "opacity": "0.72"
+      },
+      "sphere": {
+        "left": 1219.6,
+        "top": 276.4,
+        "right": 1321.6,
+        "bottom": 378.4,
+        "width": 102,
+        "height": 102,
+        "opacity": "0.78"
+      },
+      "overlapsAnyContent": false,
+      "allInsideHero": true,
+      "pointerNone": true,
+      "ariaHidden": true,
+      "docOverflowPx": 0
+    },
+    "1280x720": {
+      "heroHeight": 578.9,
+      "gridHeight": 530,
+      "showcaseW": 424,
+      "visibleAccentCount": 3,
+      "pyramid": {
+        "left": 576,
+        "top": 101.3,
+        "right": 652,
+        "bottom": 174.3,
+        "width": 76,
+        "height": 73,
+        "opacity": "0.78"
+      },
+      "smallCube": {
+        "left": 617,
+        "top": 546.4,
+        "right": 665,
+        "bottom": 597.3,
+        "width": 48,
+        "height": 50.9,
+        "opacity": "0.72"
+      },
+      "sphere": {
+        "left": 1162.4,
+        "top": 273.3,
+        "right": 1254.4,
+        "bottom": 365.3,
+        "width": 92,
+        "height": 92,
+        "opacity": "0.78"
+      },
+      "overlapsAnyContent": false,
+      "allInsideHero": true,
+      "pointerNone": true,
+      "ariaHidden": true,
+      "docOverflowPx": 0
+    },
+    "1024x768": {
+      "heroHeight": 542.2,
+      "gridHeight": 490,
+      "showcaseW": 389.1,
+      "visibleAccentCount": 2,
+      "pyramid": {
+        "left": 454.6,
+        "top": 98.4,
+        "right": 518.6,
+        "bottom": 159.9,
+        "width": 64,
+        "height": 61.5,
+        "opacity": "0.78"
+      },
+      "smallCube": null,
+      "sphere": {
+        "left": 945.7,
+        "top": 274.4,
+        "right": 1011.7,
+        "bottom": 340.4,
+        "width": 66,
+        "height": 66,
+        "opacity": "0.78"
+      },
+      "overlapsAnyContent": false,
+      "allInsideHero": true,
+      "pointerNone": true,
+      "ariaHidden": true,
+      "docOverflowPx": 0
+    },
+    "768x1024": {
+      "heroHeight": 703.2,
+      "gridHeight": 645.2,
+      "showcaseW": 380,
+      "visibleAccentCount": 0,
+      "pyramid": null,
+      "smallCube": null,
+      "sphere": null,
+      "overlapsAnyContent": false,
+      "allInsideHero": true,
+      "pointerNone": true,
+      "ariaHidden": true,
+      "docOverflowPx": 0
+    },
+    "390x844": {
+      "heroHeight": 568.8,
+      "gridHeight": 532.8,
+      "showcaseW": 300,
+      "visibleAccentCount": 0,
+      "pyramid": null,
+      "smallCube": null,
+      "sphere": null,
+      "overlapsAnyContent": false,
+      "allInsideHero": true,
+      "pointerNone": true,
+      "ariaHidden": true,
+      "docOverflowPx": 0
+    },
+    "360x800": {
+      "heroHeight": 587.4,
+      "gridHeight": 551.4,
+      "showcaseW": 300,
+      "visibleAccentCount": 0,
+      "pyramid": null,
+      "smallCube": null,
+      "sphere": null,
+      "overlapsAnyContent": false,
+      "allInsideHero": true,
+      "pointerNone": true,
+      "ariaHidden": true,
+      "docOverflowPx": 0
+    },
+    "320x700": {
+      "heroHeight": 562.5,
+      "gridHeight": 530.5,
+      "showcaseW": 248,
+      "visibleAccentCount": 0,
+      "pyramid": null,
+      "smallCube": null,
+      "sphere": null,
+      "overlapsAnyContent": false,
+      "allInsideHero": true,
+      "pointerNone": true,
+      "ariaHidden": true,
+      "docOverflowPx": 0
+    }
+  },
+  "heroZoom": {
+    "1440_zoom125_1152x720": {
+      "heroHeight": 538.9,
+      "gridHeight": 490,
+      "showcaseW": 404,
+      "visibleAccentCount": 2,
+      "pyramid": {
+        "left": 511.5,
+        "top": 97.3,
+        "right": 575.5,
+        "bottom": 158.7,
+        "width": 64,
+        "height": 61.5,
+        "opacity": "0.78"
+      },
+      "smallCube": null,
+      "sphere": {
+        "left": 1072.2,
+        "top": 273.3,
+        "right": 1138.2,
+        "bottom": 339.3,
+        "width": 66,
+        "height": 66,
+        "opacity": "0.78"
+      },
+      "overlapsAnyContent": false,
+      "allInsideHero": true,
+      "pointerNone": true,
+      "ariaHidden": true,
+      "docOverflowPx": 0
+    },
+    "1440_zoom150_960x600": {
+      "heroHeight": 444,
+      "gridHeight": 400,
+      "showcaseW": 364.8,
+      "visibleAccentCount": 0,
+      "pyramid": null,
+      "smallCube": null,
+      "sphere": null,
+      "overlapsAnyContent": false,
+      "allInsideHero": true,
+      "pointerNone": true,
+      "ariaHidden": true,
+      "docOverflowPx": 0
+    },
+    "1366_zoom125_1093x614": {
+      "heroHeight": 458,
+      "gridHeight": 414,
+      "showcaseW": 404,
+      "visibleAccentCount": 0,
+      "pyramid": null,
+      "smallCube": null,
+      "sphere": null,
+      "overlapsAnyContent": false,
+      "allInsideHero": true,
+      "pointerNone": true,
+      "ariaHidden": true,
+      "docOverflowPx": 0
+    },
+    "1366_zoom150_911x512": {
+      "heroHeight": 711.3,
+      "gridHeight": 653.3,
+      "showcaseW": 380,
+      "visibleAccentCount": 0,
+      "pyramid": null,
+      "smallCube": null,
+      "sphere": null,
+      "overlapsAnyContent": false,
+      "allInsideHero": true,
+      "pointerNone": true,
+      "ariaHidden": true,
+      "docOverflowPx": 0
+    }
+  },
+  "heroCarousel": {
+    "slide0": "dodecahedron",
+    "slide1": "cylinder-section",
+    "slide2": "dihedral-planes",
+    "slide1Overlaps": false,
+    "slide2Overlaps": false,
+    "pausedAfterManual": "true",
+    "pausedAfterResume": "false",
+    "pausedAfterPause": "true",
+    "pass": true
+  },
+  "linkMotionParity": {
+    "footerResting": {
+      "color": "rgb(49, 48, 46)",
+      "textDecorationLine": "none",
+      "transition": "color 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.12s cubic-bezier(0.22, 1, 0.36, 1)",
+      "afterHeight": "1.5px",
+      "afterBg": "rgb(0, 117, 222)",
+      "afterTransform": "matrix(0, 0, 0, 1, 0, 0)",
+      "afterTransformOrigin": "0px 0.75px",
+      "afterTransition": "transform 0.2s cubic-bezier(0.22, 1, 0.36, 1)"
+    },
+    "footerHovered": {
+      "color": "rgb(0, 91, 171)",
+      "textDecorationLine": "none",
+      "transition": "color 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.12s cubic-bezier(0.22, 1, 0.36, 1)",
+      "afterHeight": "1.5px",
+      "afterBg": "rgb(0, 117, 222)",
+      "afterTransform": "matrix(1, 0, 0, 1, 0, 0)",
+      "afterTransformOrigin": "0px 0.75px",
+      "afterTransition": "transform 0.2s cubic-bezier(0.22, 1, 0.36, 1)"
+    },
+    "authForgotResting": {
+      "color": "rgb(0, 91, 171)",
+      "textDecorationLine": "none",
+      "transition": "color 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.12s cubic-bezier(0.22, 1, 0.36, 1)",
+      "afterHeight": "1.5px",
+      "afterBg": "rgb(0, 117, 222)",
+      "afterTransform": "matrix(0, 0, 0, 1, 0, 0)",
+      "afterTransformOrigin": "0px 0.75px",
+      "afterTransition": "transform 0.2s cubic-bezier(0.22, 1, 0.36, 1)"
+    },
+    "authForgotHovered": {
+      "color": "rgb(0, 117, 222)",
+      "textDecorationLine": "none",
+      "transition": "color 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.12s cubic-bezier(0.22, 1, 0.36, 1)",
+      "afterHeight": "1.5px",
+      "afterBg": "rgb(0, 117, 222)",
+      "afterTransform": "matrix(1, 0, 0, 1, 0, 0)",
+      "afterTransformOrigin": "0px 0.75px",
+      "afterTransition": "transform 0.2s cubic-bezier(0.22, 1, 0.36, 1)"
+    },
+    "authRegisterFocused": {
+      "color": "rgb(0, 91, 171)",
+      "textDecorationLine": "none",
+      "transition": "color 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.12s cubic-bezier(0.22, 1, 0.36, 1)",
+      "afterHeight": "1.5px",
+      "afterBg": "rgb(0, 117, 222)",
+      "afterTransform": "matrix(1, 0, 0, 1, 0, 0)",
+      "afterTransformOrigin": "0px 0.75px",
+      "afterTransition": "transform 0.2s cubic-bezier(0.22, 1, 0.36, 1)"
+    }
+  },
+  "routeTransitions": {
+    "cardAnimParams": {
+      "animationName": "axoAuthCardEnter",
+      "animationDuration": "0.2s",
+      "animationTimingFunction": "cubic-bezier(0.22, 1, 0.36, 1)"
+    },
+    "sameScreenCheck": {
+      "sameCardDomNode": true,
+      "animStartsDuringTypingAndValidation": 0,
+      "inputValuePreserved": true,
+      "pwValuePreserved": true
+    },
+    "apiCallsDuringTyping": 0,
+    "regMountedFresh": {
+      "shellLogoStillSingle": true,
+      "cardHasEnterClass": true,
+      "variant": "register"
+    },
+    "afterGoBackView": true,
+    "afterGoForwardView": true,
+    "directRoutesOk": {
+      "/reset": true,
+      "/verify-email": true,
+      "/activate": true,
+      "reloadActivate": true
+    },
+    "videoArtifact": "hero_auth_motion/auth_route_transitions.webm",
+    "traceArtifact": "hero_auth_motion/auth_route_transitions_trace.zip"
+  },
+  "reducedMotion": {
+    "cardAnimationName": "none",
+    "linkTransitionDuration": "1e-05s",
+    "linkAfterTransitionDuration": "1e-05s"
+  },
+  "preservation": {
+    "adminUnreadBg": "rgb(255, 255, 255)",
+    "adminUnreadDotW": 7,
+    "accountSettingsLinkUnmodified": true
+  },
+  "contracts": {
+    "heroEnhancement": {
+      "pass": true
+    },
+    "authLinkParity": {
+      "pass": true
+    },
+    "authRouteTransition": {
+      "pass": true
+    },
+    "reducedMotion": {
+      "pass": true
+    },
+    "authClsPreserved": {
+      "pass": true
+    },
+    "designPreservation": {
+      "pass": true
+    }
+  },
+  "overallPass": true
+}

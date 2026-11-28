@@ -1,0 +1,153 @@
+{
+  "schema_version": "final-regression-receipt/1",
+  "recorded_at_utc": "2026-11-28T15:07:30Z",
+  "task_slug": "admin-ui-polish",
+  "product_commit_sha": "6d44c62ca9c76b17c3cbdcf965790a7b01ca71fd",
+  "governance_commit_sha": "4d4a7e2a80d4a92472bc6903206604e10bbb48f2",
+  "frontend": {
+    "freshly_executed_in_phase_b": true,
+    "typecheck": { "command": "npx tsc -b", "exit_code": 0, "errors": 0 },
+    "production_build": {
+      "command": "npm run build",
+      "exit_code": 0,
+      "duration_seconds": 5.04,
+      "chunks": {
+        "index_js_kb": 485.21,
+        "index_js_gzip_kb": 142.66,
+        "index_css_kb": 62.8,
+        "index_css_gzip_kb": 10.91,
+        "load_app_styles_css_kb": 392.37,
+        "load_app_styles_css_gzip_kb": 62.3,
+        "auth_page_view_js_kb": 39.01,
+        "admin_workspace_view_js_kb": 172.64,
+        "vendor_three_js_kb": 568.24,
+        "geometry_samples_public_js_kb": 543.42,
+        "simulation_workspace_js_kb": 868.51
+      }
+    },
+    "vitest": {
+      "command": "npx vitest run --testTimeout=15000",
+      "exit_code": 0,
+      "files_passed": 196,
+      "files_total": 196,
+      "tests_passed": 2335,
+      "tests_failed": 0,
+      "duration_seconds": 105.37
+    },
+    "dependency_security_audit": {
+      "command": "npm audit --omit=dev --json",
+      "exit_code": 0,
+      "prod_dependencies": 12,
+      "vulnerabilities_total": 0
+    },
+    "bundle_isolation_verified": true
+  },
+  "backend": {
+    "freshly_executed_in_phase_b": true,
+    "no_double_counting_note": "Targeted Auth/Admin/Migration rerun (109 passed) and post-freeze governance rerun (214 passed) are subsets of Partition 1 and Partition 2; grand_total counts unique non-overlapping test cases across Partition 1 + Partition 2 + Opt-in PostgreSQL integration.",
+    "targeted_auth_admin_migration_security": {
+      "files": [
+        "tests/test_admin_notifications_and_activation.py",
+        "tests/test_admin_bulk_actions.py",
+        "tests/test_auth_account_recovery.py",
+        "tests/test_auth_api.py",
+        "tests/test_v28_admin_account.py",
+        "tests/test_database_safety_closure.py",
+        "tests/test_migration_drift.py"
+      ],
+      "passed": 109,
+      "failed": 0,
+      "deselected": 1,
+      "duration_seconds": 98.85
+    },
+    "partition_2_non_geometry": {
+      "command": "pytest -q tests/ --ignore=tests/geometry",
+      "initial_pass_before_schema_pin_and_freeze": 2032,
+      "reverified_after_schema_pin_fix": {
+        "files": [
+          "tests/test_pre_merge_release_acceptance.py",
+          "tests/test_pre_merge_risk_closure.py"
+        ],
+        "passed": 12,
+        "failed": 0,
+        "deselected": 2
+      },
+      "reverified_after_candidate_freeze": {
+        "file": "tests/semantic_program/test_evaluation_candidate.py",
+        "included_in_214_governance_pass": true
+      },
+      "unique_passed": 2035,
+      "failed": 0,
+      "skipped": 2,
+      "deselected": 7
+    },
+    "partition_1_geometry": {
+      "command": "pytest -q tests/geometry/",
+      "initial_pass_before_schema_pin_and_freeze": 13237,
+      "reverified_after_schema_pin_fix": {
+        "file": "tests/geometry/test_step_editor_integration_closure.py",
+        "passed": 9,
+        "failed": 0,
+        "deselected": 2
+      },
+      "reverified_after_candidate_freeze": {
+        "files": [
+          "tests/geometry/test_axo_construction_v2_integrity_and_integration.py",
+          "tests/geometry/test_live_campaign_c26.py",
+          "tests/geometry/test_s2_student_language_pilot_runner.py",
+          "tests/geometry/test_docs_information_architecture.py"
+        ],
+        "combined_with_test_evaluation_candidate_passed": 214,
+        "failed": 0,
+        "duration_seconds": 154.22
+      },
+      "unique_passed": 13248,
+      "failed": 0,
+      "skipped": 6,
+      "deselected": 3,
+      "xfailed": 12
+    },
+    "postgres_opt_in_integration": {
+      "command": "pytest -q -m postgres tests/test_postgres_integration.py",
+      "passed": 2,
+      "failed": 0,
+      "duration_seconds": 18.6
+    },
+    "unique_grand_total": {
+      "passed": 15285,
+      "failed": 0,
+      "skipped": 8,
+      "xfailed": 12
+    }
+  },
+  "playwright_and_visual_acceptance": {
+    "phase_b_acceptance_receipt": "docs/evaluation/geometry/runs/admin-ui-polish/phase_b_playwright_acceptance.json",
+    "phase_b_overall_pass": true,
+    "phase_b_console_errors": 0,
+    "phase_b_page_errors": 0,
+    "phase_b_viewports_zero_overflow": 9,
+    "inherited_phase_a_motion_and_cls_receipt": "docs/evaluation/geometry/runs/admin-ui-polish/hero_auth_after_diagnostics.json",
+    "inherited_phase_a_overall_pass": true,
+    "inherited_phase_a_prod_cls": {
+      "login_1440_cold": 0.0,
+      "login_1440_after_nav": 0.0,
+      "register_1440_cold": 0.0,
+      "login_390_cold": 0.0001,
+      "landing_1440_cold": 0.0009
+    }
+  },
+  "postgresql_migration_and_concurrency": {
+    "phase_b_full_chain_rehearsal_receipt": "docs/evaluation/geometry/runs/admin-ui-polish/pg_migration_rehearsal_receipt.json",
+    "phase_b_full_chain_overall_pass": true,
+    "inherited_pg16_bulk_integrity_receipt": "docs/evaluation/geometry/runs/admin-ui-polish/pg_bulk_transaction_receipts_c7.json",
+    "inherited_pg16_bulk_integrity_pass": "5/5"
+  },
+  "freeze_governance": {
+    "lock_cache_identity_verify": "PASS",
+    "cache_version": "158",
+    "freeze_verify": "PASS",
+    "freeze_verify_historical_current": "PASS",
+    "freeze_verify_historical_prior_9385d4965": "PASS",
+    "core_evaluation_changed": []
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "capturedAtIso": "2026-11-28T14:30:41.705Z",
+  "checks": {
+    "landingSmoke": {
+      "heroAccents": 3,
+      "footerFlanks": 3,
+      "overflowX": 0,
+      "heroNoThree": true,
+      "pass": true
+    },
+    "adminSidebarActiveState": {
+      "tabs": {
+        "overview": {
+          "activeCount": 1,
+          "activeTab": "overview",
+          "ariaCurrentCount": 1,
+          "ariaCurrentTab": "overview",
+          "blueBgCount": 1,
+          "blueBgTab": "overview",
+          "pass": true
+        },
+        "accounts": {
+          "activeCount": 1,
+          "activeTab": "accounts",
+          "ariaCurrentCount": 1,
+          "ariaCurrentTab": "accounts",
+          "blueBgCount": 1,
+          "blueBgTab": "accounts",
+          "pass": true
+        },
+        "analytics": {
+          "activeCount": 1,
+          "activeTab": "analytics",
+          "ariaCurrentCount": 1,
+          "ariaCurrentTab": "analytics",
+          "blueBgCount": 1,
+          "blueBgTab": "analytics",
+          "pass": true
+        },
+        "audit": {
+          "activeCount": 1,
+          "activeTab": "audit",
+          "ariaCurrentCount": 1,
+          "ariaCurrentTab": "audit",
+          "blueBgCount": 1,
+          "blueBgTab": "audit",
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "notificationPersistenceF5": {
+      "initialUnread": 2,
+      "afterMarkUnread": 1,
+      "afterReloadUnread": 1,
+      "restoredUnread": 2,
+      "pass": true
+    },
+    "adminInteractions": {
+      "filterOpenOk": true,
+      "selectableRows": 10,
+      "multiCheckedCount": 2,
+      "detailOpen": true,
+      "nestedQuotaOpens": true,
+      "importWizardOpens": true,
+      "sysSettingsOpens": true,
+      "pass": true
+    }
+  },
+  "viewports": {
+    "1920x1080": {
+      "adminOverflowX": 0,
+      "pass": true
+    },
+    "1440x900": {
+      "adminOverflowX": 0,
+      "pass": true
+    },
+    "1366x768": {
+      "adminOverflowX": 0,
+      "pass": true
+    },
+    "1280x720": {
+      "adminOverflowX": 0,
+      "pass": true
+    },
+    "1024x768": {
+      "adminOverflowX": 0,
+      "pass": true
+    },
+    "768x1024": {
+      "adminOverflowX": 0,
+      "pass": true
+    },
+    "390x844": {
+      "adminOverflowX": 0,
+      "pass": true
+    },
+    "360x800": {
+      "adminOverflowX": 0,
+      "pass": true
+    },
+    "320x700": {
+      "adminOverflowX": 0,
+      "pass": true
+    }
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "overallPass": true
+}

@@ -1,0 +1,19 @@
+{
+  "container_name": "polish-backend",
+  "image_tag": "algo-sim-backend:polish-preview",
+  "image_id": "sha256:edb1cf2b4e9bcacc8eef65a427964d38b2a643adde98da3e04610148a16a244d",
+  "git_sha": "d482ae988c6fdbdb359c4328dba5210a663a228e-dirty",
+  "build_time": "2026-11-28T12:25:16Z",
+  "requirements_sha256": "8565b6bfbe8ae553a64c32183dcf7b74e1a3c974ebaac32c6c91425ceb9cafa6",
+  "image_inputs_sha256": "d6a78e9c3a6e6bf60748b2577dc3d47534fd78fc05bf54d68715f6372d4a6cae",
+  "backend_app_and_alembic_sha256": "24fdd7ec025007c128c2f50bb554418d4c937059e80d44b017e1b5ff7de3b747",
+  "alembic_revision": "c7e3a1f9d2b4",
+  "health_ok": true,
+  "health_db": "postgresql",
+  "route_checks": {
+    "PATCH http://127.0.0.1:8000/api/admin/notifications/teacher_req:1:1": 422,
+    "POST http://127.0.0.1:8000/api/admin/notifications/mark-all-read": 401,
+    "POST http://127.0.0.1:8000/api/admin/users/1/send-activation": 401,
+    "POST http://127.0.0.1:8000/api/auth/activate": 422
+  }
+}

@@ -1,0 +1,744 @@
+{
+  "capturedAtIso": "2026-11-28T13:25:31.774Z",
+  "consoleErrors": [],
+  "pageErrors": [],
+  "prodPerf": {
+    "login1440": {
+      "cls": 0,
+      "shifts": [
+        {
+          "startTimeMs": 819.2,
+          "value": 0,
+          "sources": [
+            {
+              "node": "SPAN",
+              "prev": {
+                "x": 633,
+                "y": 628,
+                "w": 113,
+                "h": 20
+              },
+              "curr": {
+                "x": 628,
+                "y": 628,
+                "w": 120,
+                "h": 20
+              }
+            },
+            {
+              "node": "BUTTON#btn-login-to-forgot",
+              "prev": {
+                "x": 797,
+                "y": 456,
+                "w": 104,
+                "h": 21
+              },
+              "curr": {
+                "x": 793,
+                "y": 457,
+                "w": 108,
+                "h": 20
+              }
+            }
+          ]
+        }
+      ],
+      "lcpMs": 480,
+      "requestCount": 12,
+      "transferBytes": 143713
+    },
+    "register1440": {
+      "cls": 0,
+      "shifts": [
+        {
+          "startTimeMs": 697.7,
+          "value": 0,
+          "sources": [
+            {
+              "node": "SPAN",
+              "prev": {
+                "x": 631,
+                "y": 710,
+                "w": 100,
+                "h": 20
+              },
+              "curr": {
+                "x": 627,
+                "y": 710,
+                "w": 105,
+                "h": 20
+              }
+            },
+            {
+              "node": "SPAN#hint-reg-pw",
+              "prev": {
+                "x": 806,
+                "y": 457,
+                "w": 97,
+                "h": 20
+              },
+              "curr": {
+                "x": 802,
+                "y": 458,
+                "w": 101,
+                "h": 20
+              }
+            }
+          ]
+        }
+      ],
+      "lcpMs": 404,
+      "requestCount": 12,
+      "transferBytes": 143713
+    },
+    "login390": {
+      "cls": 0.0001,
+      "shifts": [
+        {
+          "startTimeMs": 571.1,
+          "value": 0.0001,
+          "sources": [
+            {
+              "node": "SPAN",
+              "prev": {
+                "x": 109,
+                "y": 589,
+                "w": 112,
+                "h": 20
+              },
+              "curr": {
+                "x": 105,
+                "y": 589,
+                "w": 119,
+                "h": 20
+              }
+            },
+            {
+              "node": "BUTTON#btn-login-to-forgot",
+              "prev": {
+                "x": 252,
+                "y": 422,
+                "w": 103,
+                "h": 21
+              },
+              "curr": {
+                "x": 249,
+                "y": 422,
+                "w": 106,
+                "h": 21
+              }
+            }
+          ]
+        }
+      ],
+      "lcpMs": 372,
+      "requestCount": 12,
+      "transferBytes": 143713
+    },
+    "landing1440": {
+      "cls": 0.0021,
+      "shifts": [
+        {
+          "startTimeMs": 643.7,
+          "value": 0.0011,
+          "sources": [
+            {
+              "node": "#node",
+              "prev": {
+                "x": 100,
+                "y": 200,
+                "w": 510,
+                "h": 60
+              },
+              "curr": {
+                "x": 100,
+                "y": 204,
+                "w": 510,
+                "h": 60
+              }
+            },
+            {
+              "node": "#node",
+              "prev": {
+                "x": 100,
+                "y": 254,
+                "w": 510,
+                "h": 60
+              },
+              "curr": {
+                "x": 100,
+                "y": 258,
+                "w": 510,
+                "h": 60
+              }
+            },
+            {
+              "node": "DIV",
+              "prev": {
+                "x": 805,
+                "y": 852,
+                "w": 432,
+                "h": 48
+              },
+              "curr": {
+                "x": 805,
+                "y": 831,
+                "w": 402,
+                "h": 69
+              }
+            }
+          ]
+        },
+        {
+          "startTimeMs": 837,
+          "value": 0.001,
+          "sources": [
+            {
+              "node": "DIV",
+              "prev": {
+                "x": 805,
+                "y": 831,
+                "w": 402,
+                "h": 69
+              },
+              "curr": {
+                "x": 805,
+                "y": 868,
+                "w": 506,
+                "h": 32
+              }
+            },
+            {
+              "node": "NAV#landing-nav",
+              "prev": {
+                "x": 561,
+                "y": 15,
+                "w": 317,
+                "h": 40
+              },
+              "curr": {
+                "x": 557,
+                "y": 15,
+                "w": 326,
+                "h": 40
+              }
+            },
+            {
+              "node": "DIV",
+              "prev": {
+                "x": 1151,
+                "y": 15,
+                "w": 189,
+                "h": 40
+              },
+              "curr": {
+                "x": 1147,
+                "y": 15,
+                "w": 193,
+                "h": 40
+              }
+            }
+          ]
+        }
+      ],
+      "lcpMs": 392,
+      "requestCount": 16,
+      "transferBytes": 893525
+    }
+  },
+  "footer": {
+    "1920x1080": {
+      "footerHeight": 611.92,
+      "visibleFlankCount": 3,
+      "pyramid": {
+        "left": 426.8,
+        "top": 541.8,
+        "right": 542.8,
+        "bottom": 653.2,
+        "width": 116,
+        "height": 111.4,
+        "opacity": "0.88"
+      },
+      "smallCube": {
+        "left": 575.6,
+        "top": 861.7,
+        "right": 641.6,
+        "bottom": 931.7,
+        "width": 66,
+        "height": 70,
+        "opacity": "0.82"
+      },
+      "sphere": {
+        "left": 1338.6,
+        "top": 663.8,
+        "right": 1474.6,
+        "bottom": 799.8,
+        "width": 136,
+        "height": 136,
+        "opacity": "0.88"
+      },
+      "mainCubeW": 168,
+      "overlapsAnyContent": false,
+      "allInsideScene": true,
+      "footerLogoW": 28,
+      "footerLogoName": "Axo",
+      "headerLogoName": "Axo",
+      "docOverflowPx": 0
+    },
+    "1440x900": {
+      "footerHeight": 611.92,
+      "visibleFlankCount": 3,
+      "pyramid": {
+        "left": 186.8,
+        "top": 362.5,
+        "right": 302.8,
+        "bottom": 473.9,
+        "width": 116,
+        "height": 111.4,
+        "opacity": "0.88"
+      },
+      "smallCube": {
+        "left": 335.6,
+        "top": 682.4,
+        "right": 401.6,
+        "bottom": 752.4,
+        "width": 66,
+        "height": 70,
+        "opacity": "0.82"
+      },
+      "sphere": {
+        "left": 1098.6,
+        "top": 484.5,
+        "right": 1234.6,
+        "bottom": 620.5,
+        "width": 136,
+        "height": 136,
+        "opacity": "0.88"
+      },
+      "mainCubeW": 168,
+      "overlapsAnyContent": false,
+      "allInsideScene": true,
+      "footerLogoW": 28,
+      "footerLogoName": "Axo",
+      "headerLogoName": "Axo",
+      "docOverflowPx": 0
+    },
+    "1366x768": {
+      "footerHeight": 611.92,
+      "visibleFlankCount": 3,
+      "pyramid": {
+        "left": 118.8,
+        "top": 232.2,
+        "right": 226.8,
+        "bottom": 336,
+        "width": 108,
+        "height": 103.7,
+        "opacity": "0.88"
+      },
+      "smallCube": {
+        "left": 242.8,
+        "top": 556.4,
+        "right": 304.8,
+        "bottom": 622.1,
+        "width": 62,
+        "height": 65.8,
+        "opacity": "0.82"
+      },
+      "sphere": {
+        "left": 1115,
+        "top": 356.2,
+        "right": 1241,
+        "bottom": 482.2,
+        "width": 126,
+        "height": 126,
+        "opacity": "0.88"
+      },
+      "mainCubeW": 168,
+      "overlapsAnyContent": false,
+      "allInsideScene": true,
+      "footerLogoW": 28,
+      "footerLogoName": "Axo",
+      "headerLogoName": "Axo",
+      "docOverflowPx": 0
+    },
+    "1366x620": {
+      "footerHeight": 611.92,
+      "visibleFlankCount": 3,
+      "pyramid": {
+        "left": 118.8,
+        "top": 84,
+        "right": 226.8,
+        "bottom": 187.8,
+        "width": 108,
+        "height": 103.7,
+        "opacity": "0.88"
+      },
+      "smallCube": {
+        "left": 242.8,
+        "top": 408.2,
+        "right": 304.8,
+        "bottom": 473.9,
+        "width": 62,
+        "height": 65.8,
+        "opacity": "0.82"
+      },
+      "sphere": {
+        "left": 1115,
+        "top": 208,
+        "right": 1241,
+        "bottom": 334,
+        "width": 126,
+        "height": 126,
+        "opacity": "0.88"
+      },
+      "mainCubeW": 168,
+      "overlapsAnyContent": false,
+      "allInsideScene": true,
+      "footerLogoW": 28,
+      "footerLogoName": "Axo",
+      "headerLogoName": "Axo",
+      "docOverflowPx": 0
+    },
+    "1024x768": {
+      "footerHeight": 625.13,
+      "visibleFlankCount": 2,
+      "pyramid": {
+        "left": 69.2,
+        "top": 211.7,
+        "right": 165.2,
+        "bottom": 303.9,
+        "width": 96,
+        "height": 92.2,
+        "opacity": "0.88"
+      },
+      "smallCube": null,
+      "sphere": {
+        "left": 840.8,
+        "top": 331.7,
+        "right": 954.8,
+        "bottom": 445.7,
+        "width": 114,
+        "height": 114,
+        "opacity": "0.88"
+      },
+      "mainCubeW": 168,
+      "overlapsAnyContent": false,
+      "allInsideScene": true,
+      "footerLogoW": 28,
+      "footerLogoName": "Axo",
+      "headerLogoName": "Axo",
+      "docOverflowPx": 0
+    },
+    "768x1024": {
+      "footerHeight": 503.73,
+      "visibleFlankCount": 0,
+      "pyramid": null,
+      "smallCube": null,
+      "sphere": null,
+      "mainCubeW": 140,
+      "overlapsAnyContent": false,
+      "allInsideScene": true,
+      "footerLogoW": 28,
+      "footerLogoName": "Axo",
+      "headerLogoName": "Axo",
+      "docOverflowPx": 0
+    },
+    "390x844": {
+      "footerHeight": 576.34,
+      "visibleFlankCount": 0,
+      "pyramid": null,
+      "smallCube": null,
+      "sphere": null,
+      "mainCubeW": 124,
+      "overlapsAnyContent": false,
+      "allInsideScene": true,
+      "footerLogoW": 28,
+      "footerLogoName": "Axo",
+      "headerLogoName": "Axo",
+      "docOverflowPx": 0
+    },
+    "360x800": {
+      "footerHeight": 620.53,
+      "visibleFlankCount": 0,
+      "pyramid": null,
+      "smallCube": null,
+      "sphere": null,
+      "mainCubeW": 124,
+      "overlapsAnyContent": false,
+      "allInsideScene": true,
+      "footerLogoW": 28,
+      "footerLogoName": "Axo",
+      "headerLogoName": "Axo",
+      "docOverflowPx": 0
+    },
+    "320x700": {
+      "footerHeight": 614.59,
+      "visibleFlankCount": 0,
+      "pyramid": null,
+      "smallCube": null,
+      "sphere": null,
+      "mainCubeW": 124,
+      "overlapsAnyContent": false,
+      "allInsideScene": true,
+      "footerLogoW": 28,
+      "footerLogoName": "Axo",
+      "headerLogoName": "Axo",
+      "docOverflowPx": 0
+    }
+  },
+  "auth": {
+    "login1440": {
+      "wordmarkSpanCount": 0,
+      "brandText": "",
+      "ariaLabel": "Axo – Về trang chủ",
+      "btnW": 44,
+      "btnH": 44,
+      "logoBoxW": 36,
+      "logoBoxH": 36,
+      "visibleArtworkW": 35.6,
+      "visibleArtworkH": 29.8,
+      "variant": "login",
+      "variantMatches": true,
+      "svgViewBox": "56 6 248 248",
+      "viewBoxMatches": true,
+      "bgVisible": true,
+      "overlapsCard": false,
+      "pointerNone": true,
+      "ariaHidden": true,
+      "docOverflowPx": 0
+    },
+    "register1440": {
+      "wordmarkSpanCount": 0,
+      "brandText": "",
+      "ariaLabel": "Axo – Về trang chủ",
+      "btnW": 44,
+      "btnH": 44,
+      "logoBoxW": 36,
+      "logoBoxH": 36,
+      "visibleArtworkW": 35.6,
+      "visibleArtworkH": 29.8,
+      "variant": "register",
+      "variantMatches": true,
+      "svgViewBox": "10 46 172 170",
+      "viewBoxMatches": true,
+      "bgVisible": true,
+      "overlapsCard": false,
+      "pointerNone": true,
+      "ariaHidden": true,
+      "docOverflowPx": 0
+    },
+    "register390": {
+      "wordmarkSpanCount": 0,
+      "brandText": "",
+      "ariaLabel": "Axo – Về trang chủ",
+      "btnW": 44,
+      "btnH": 44,
+      "logoBoxW": 32,
+      "logoBoxH": 32,
+      "visibleArtworkW": 31.6,
+      "visibleArtworkH": 26.5,
+      "variant": "register",
+      "variantMatches": true,
+      "svgViewBox": "10 46 172 170",
+      "viewBoxMatches": true,
+      "bgVisible": false,
+      "overlapsCard": false,
+      "pointerNone": true,
+      "ariaHidden": true,
+      "docOverflowPx": 0
+    },
+    "forgot1440": {
+      "wordmarkSpanCount": 0,
+      "brandText": "",
+      "ariaLabel": "Axo – Về trang chủ",
+      "btnW": 44,
+      "btnH": 44,
+      "logoBoxW": 36,
+      "logoBoxH": 36,
+      "visibleArtworkW": 35.6,
+      "visibleArtworkH": 29.8,
+      "variant": "recovery",
+      "variantMatches": true,
+      "svgViewBox": "20 20 160 160",
+      "viewBoxMatches": true,
+      "bgVisible": true,
+      "overlapsCard": false,
+      "pointerNone": true,
+      "ariaHidden": true,
+      "docOverflowPx": 0
+    },
+    "reset1440": {
+      "wordmarkSpanCount": 0,
+      "brandText": "",
+      "ariaLabel": "Axo – Về trang chủ",
+      "btnW": 44,
+      "btnH": 44,
+      "logoBoxW": 36,
+      "logoBoxH": 36,
+      "visibleArtworkW": 35.6,
+      "visibleArtworkH": 29.8,
+      "variant": "recovery",
+      "variantMatches": true,
+      "svgViewBox": "20 20 160 160",
+      "viewBoxMatches": true,
+      "bgVisible": true,
+      "overlapsCard": false,
+      "pointerNone": true,
+      "ariaHidden": true,
+      "docOverflowPx": 0
+    },
+    "verify1440": {
+      "wordmarkSpanCount": 0,
+      "brandText": "",
+      "ariaLabel": "Axo – Về trang chủ",
+      "btnW": 44,
+      "btnH": 44,
+      "logoBoxW": 36,
+      "logoBoxH": 36,
+      "visibleArtworkW": 35.6,
+      "visibleArtworkH": 29.8,
+      "variant": "verify",
+      "variantMatches": true,
+      "svgViewBox": "24 22 152 146",
+      "viewBoxMatches": true,
+      "bgVisible": true,
+      "overlapsCard": false,
+      "pointerNone": true,
+      "ariaHidden": true,
+      "docOverflowPx": 0
+    },
+    "activate1440": {
+      "wordmarkSpanCount": 0,
+      "brandText": "",
+      "ariaLabel": "Axo – Về trang chủ",
+      "btnW": 44,
+      "btnH": 44,
+      "logoBoxW": 36,
+      "logoBoxH": 36,
+      "visibleArtworkW": 35.6,
+      "visibleArtworkH": 29.8,
+      "variant": "verify",
+      "variantMatches": true,
+      "svgViewBox": "24 22 152 146",
+      "viewBoxMatches": true,
+      "bgVisible": true,
+      "overlapsCard": false,
+      "pointerNone": true,
+      "ariaHidden": true,
+      "docOverflowPx": 0
+    },
+    "login1024": {
+      "wordmarkSpanCount": 0,
+      "brandText": "",
+      "ariaLabel": "Axo – Về trang chủ",
+      "btnW": 44,
+      "btnH": 44,
+      "logoBoxW": 36,
+      "logoBoxH": 36,
+      "visibleArtworkW": 35.6,
+      "visibleArtworkH": 29.8,
+      "variant": "login",
+      "variantMatches": true,
+      "svgViewBox": "56 6 248 248",
+      "viewBoxMatches": true,
+      "bgVisible": true,
+      "overlapsCard": false,
+      "pointerNone": true,
+      "ariaHidden": true,
+      "docOverflowPx": 0
+    },
+    "login1366Low": {
+      "wordmarkSpanCount": 0,
+      "brandText": "",
+      "ariaLabel": "Axo – Về trang chủ",
+      "btnW": 44,
+      "btnH": 44,
+      "logoBoxW": 36,
+      "logoBoxH": 36,
+      "visibleArtworkW": 35.6,
+      "visibleArtworkH": 29.8,
+      "variant": "login",
+      "variantMatches": true,
+      "svgViewBox": "56 6 248 248",
+      "viewBoxMatches": true,
+      "bgVisible": true,
+      "overlapsCard": false,
+      "pointerNone": true,
+      "ariaHidden": true,
+      "docOverflowPx": 0
+    },
+    "login360": {
+      "wordmarkSpanCount": 0,
+      "brandText": "",
+      "ariaLabel": "Axo – Về trang chủ",
+      "btnW": 44,
+      "btnH": 44,
+      "logoBoxW": 32,
+      "logoBoxH": 32,
+      "visibleArtworkW": 31.6,
+      "visibleArtworkH": 26.5,
+      "variant": "login",
+      "variantMatches": true,
+      "svgViewBox": "56 6 248 248",
+      "viewBoxMatches": true,
+      "bgVisible": false,
+      "overlapsCard": false,
+      "pointerNone": true,
+      "ariaHidden": true,
+      "docOverflowPx": 0
+    },
+    "login320": {
+      "wordmarkSpanCount": 0,
+      "brandText": "",
+      "ariaLabel": "Axo – Về trang chủ",
+      "btnW": 44,
+      "btnH": 44,
+      "logoBoxW": 32,
+      "logoBoxH": 32,
+      "visibleArtworkW": 31.6,
+      "visibleArtworkH": 26.5,
+      "variant": "login",
+      "variantMatches": true,
+      "svgViewBox": "56 6 248 248",
+      "viewBoxMatches": true,
+      "bgVisible": false,
+      "overlapsCard": false,
+      "pointerNone": true,
+      "ariaHidden": true,
+      "docOverflowPx": 0
+    },
+    "brandNavigatesHome": true,
+    "brandNavigatesHomePath": "/about"
+  },
+  "preservation": {
+    "admin": {
+      "unreadRowBg": "rgb(255, 255, 255)",
+      "dotW": 7,
+      "adminHasAxoBrand": true,
+      "docOverflowPx": 0
+    },
+    "workspace": {
+      "sidebarVisible": true,
+      "hasLogoSvg": true,
+      "docOverflowPx": 0
+    }
+  },
+  "contracts": {
+    "authIconOnly": {
+      "pass": true
+    },
+    "authIllustrations": {
+      "pass": true
+    },
+    "footerAsymmetry": {
+      "pass": true
+    },
+    "authProdCls": {
+      "pass": true
+    },
+    "adminAndWorkspacePreserved": {
+      "pass": true
+    }
+  },
+  "overallPass": true
+}

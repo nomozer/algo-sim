@@ -1,0 +1,127 @@
+{
+  "executedAtUtc": "2026-11-28T11:36:59.534816+00:00",
+  "databaseDialect": "postgresql",
+  "pgVersion": "PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit",
+  "fkInventoryReferencingUsersId": [
+    {
+      "table": "admin_notification_states",
+      "column": "admin_user_id",
+      "deleteRule": "CASCADE",
+      "constraint": "admin_notification_states_admin_user_id_fkey"
+    },
+    {
+      "table": "assignments",
+      "column": "created_by",
+      "deleteRule": "NO ACTION",
+      "constraint": "assignments_created_by_fkey"
+    },
+    {
+      "table": "auth_sessions",
+      "column": "user_id",
+      "deleteRule": "NO ACTION",
+      "constraint": "auth_sessions_user_id_fkey"
+    },
+    {
+      "table": "auth_tokens",
+      "column": "user_id",
+      "deleteRule": "NO ACTION",
+      "constraint": "auth_tokens_user_id_fkey"
+    },
+    {
+      "table": "class_memberships",
+      "column": "student_id",
+      "deleteRule": "NO ACTION",
+      "constraint": "class_memberships_student_id_fkey"
+    },
+    {
+      "table": "classroom_sessions",
+      "column": "teacher_id",
+      "deleteRule": "NO ACTION",
+      "constraint": "classroom_sessions_teacher_id_fkey"
+    },
+    {
+      "table": "classrooms",
+      "column": "teacher_id",
+      "deleteRule": "NO ACTION",
+      "constraint": "classrooms_teacher_id_fkey"
+    },
+    {
+      "table": "email_verifications",
+      "column": "user_id",
+      "deleteRule": "NO ACTION",
+      "constraint": "email_verifications_user_id_fkey"
+    },
+    {
+      "table": "learning_history_entries",
+      "column": "user_id",
+      "deleteRule": "NO ACTION",
+      "constraint": "learning_history_entries_user_id_fkey"
+    },
+    {
+      "table": "practice_sessions",
+      "column": "student_id",
+      "deleteRule": "NO ACTION",
+      "constraint": "practice_sessions_student_id_fkey"
+    },
+    {
+      "table": "user_account_meta",
+      "column": "user_id",
+      "deleteRule": "NO ACTION",
+      "constraint": "user_account_meta_user_id_fkey"
+    }
+  ],
+  "tests": {
+    "quotaOverrideAndHiddenSettings": {
+      "pass": true,
+      "hiddenFieldsPreservedOnPartialSave": true,
+      "defaultUserInheritedNewLimit": 20,
+      "explicitOverrideKeptPreviousValue": 15,
+      "afterResetToDefaultLimit": 20
+    },
+    "protectedAdminAndMissingGuards": {
+      "pass": true,
+      "adminInBatchStatus": 400,
+      "missingIdInBatchStatus": 404
+    },
+    "realPg16MidTransactionFkRollback": {
+      "pass": true,
+      "httpStatus": 409,
+      "firstUserPreservedAfterRollback": true,
+      "secondUserPreservedAfterRollback": true,
+      "auditCountUnchanged": true
+    },
+    "bulkDeleteAndChildCleanup": {
+      "pass": true,
+      "beforeTargets": [
+        {
+          "id": 111,
+          "email": "pg.rb1@synthetic.test",
+          "displayName": "PG Rollback Clean Student"
+        },
+        {
+          "id": 112,
+          "email": "pg.rb2@synthetic.test",
+          "displayName": "PG Rollback Teacher With Classroom"
+        }
+      ],
+      "processedIds": [
+        111,
+        112
+      ],
+      "processedCount": 2,
+      "orphanChildRows": 0
+    },
+    "concurrentOverlappingBulkDelete": {
+      "pass": true,
+      "statuses": [
+        200,
+        404
+      ],
+      "serializedNoDoubleDelete": true,
+      "zeroServer500": true
+    }
+  },
+  "initialUserCount": 15,
+  "finalUserCount": 15,
+  "seedPreserved": true
+}
