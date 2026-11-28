@@ -1,0 +1,29 @@
+{
+  "schema_version": "database-backup-verification-receipt/1",
+  "captured_at_utc": "2026-11-28T15:45:00Z",
+  "phase": "Phase C — P6/P7 (§11–§12)",
+  "status": "PENDING_OWNER_APPROVAL",
+  "owner_real_db_touched": false,
+  "target_container": {
+    "name": "algo-sim-db-1",
+    "image": "postgres:16-alpine",
+    "volume": "algo-sim_pgdata",
+    "container_state": "exited (untouched during Phase C)"
+  },
+  "backup_executed": false,
+  "restore_drill_executed": false,
+  "reason_not_executed": "Phase C governance strictly prohibits starting, mutating, dumping, or migrating Owner's real PostgreSQL database (algo-sim-db-1 / algo-sim_pgdata) without explicit Owner go-ahead for P7–P8.",
+  "isolated_rehearsal_evidence_reference": {
+    "note": "Rehearsal evidence ONLY — NOT a substitute for real DB backup.",
+    "artifact": "docs/evaluation/geometry/runs/admin-ui-polish/pg_migration_rehearsal_receipt.json",
+    "isolated_preview_db": "polish-pg (admin_polish_db, Alembic head c7e3a1f9d2b4)"
+  },
+  "required_owner_commands_after_approval": [
+    "docker compose up -d db",
+    "mkdir -p D:/backups/algosim-pre-c7e3a1f9d2b4 (outside repo)",
+    "docker compose exec -T db pg_dump -U algosim -d algosim -Fc > D:/backups/algosim-pre-c7e3a1f9d2b4/algosim_pre_migration.dump",
+    "Get-FileHash D:/backups/algosim-pre-c7e3a1f9d2b4/algosim_pre_migration.dump -Algorithm SHA256",
+    "Restore drill into throwaway Postgres 16 container and verify row counts before running alembic upgrade head"
+  ],
+  "verdict": "PENDING_OWNER_APPROVAL"
+}

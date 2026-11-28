@@ -1,0 +1,33 @@
+{
+  "schema_version": "real-email-smoke-receipt/1",
+  "captured_at_utc": "2026-11-28T15:45:00Z",
+  "phase": "Phase C — P11 (§16)",
+  "status": "PENDING_OWNER_APPROVAL",
+  "real_emails_sent": 0,
+  "read_only_config_check": {
+    "command": "python backend/scripts/email_smoke_test.py --check",
+    "exit_code": 0,
+    "provider": "resend",
+    "enabled": true,
+    "available": true,
+    "issues": [],
+    "senderDomain": "mail.hoclieu.tech",
+    "publicAppUrl": "http://localhost:3000",
+    "resendApiKeyPresent": true
+  },
+  "mock_transport_e2e_verification": {
+    "status": "PASS",
+    "covered_flows": [
+      "verify_email (register, resend cooldown, single-use, purpose isolation)",
+      "password_reset (neutral response, link + manual token, weak password before burn, expiry, session revocation)",
+      "password_changed notification",
+      "account_activation (single & bulk invite, provider failure revocation, single-use, emailVerified=true)"
+    ]
+  },
+  "owner_gate_requirements": [
+    "Owner must explicitly approve sending 1 real test email and specify the Owner-controlled recipient address.",
+    "Run: `python backend/scripts/email_smoke_test.py --send --to <owner_email>`.",
+    "If RESEND_API_KEY is Sending-access-only (least privilege), verify Delivered/Bounced status directly on Resend Dashboard (Emails tab); never upgrade key to Full access."
+  ],
+  "verdict": "PENDING_OWNER_APPROVAL"
+}

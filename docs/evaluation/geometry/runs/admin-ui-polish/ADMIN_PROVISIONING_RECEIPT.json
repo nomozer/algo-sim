@@ -1,0 +1,26 @@
+{
+  "schema_version": "admin-provisioning-receipt/1",
+  "captured_at_utc": "2026-11-28T15:45:00Z",
+  "phase": "Phase C — P10 (§15)",
+  "status": "PENDING_OWNER_APPROVAL",
+  "owner_real_db_modified": false,
+  "dotenv_modified": false,
+  "read_only_env_audit": {
+    "dotenv_exists": true,
+    "ADMIN_USERNAME": "admin",
+    "ADMIN_PASSWORD_present": true,
+    "ADMIN_EMAIL_present": false,
+    "DATABASE_URL_in_dotenv": false,
+    "note": "DATABASE_URL is injected by docker-compose.yml inside the backend container. Because ADMIN_EMAIL is not set in backend/.env, Owner should first run `docker compose exec backend python scripts/manage_admin.py --check` to inspect whether an existing admin row already holds the intended email before approving `--apply`."
+  },
+  "isolated_preview_admin_state": {
+    "container": "polish-backend + polish-pg (admin_polish_db)",
+    "sole_admin_verified": true,
+    "admin_login_by_username_and_email": "VERIFIED (unit + live preview)"
+  },
+  "required_owner_commands_after_approval": [
+    "docker compose exec backend python scripts/manage_admin.py --check",
+    "docker compose exec backend python scripts/manage_admin.py --apply (or --apply --create-if-missing ONLY if DB has 0 admins and Owner confirms ADMIN_EMAIL)"
+  ],
+  "verdict": "PENDING_OWNER_APPROVAL"
+}

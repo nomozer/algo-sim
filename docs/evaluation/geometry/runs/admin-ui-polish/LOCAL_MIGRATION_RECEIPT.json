@@ -1,0 +1,23 @@
+{
+  "schema_version": "local-migration-receipt/1",
+  "captured_at_utc": "2026-11-28T15:45:00Z",
+  "phase": "Phase C — P8 (§13)",
+  "status": "PENDING_OWNER_APPROVAL",
+  "owner_real_db_migrated": false,
+  "target_alembic_head": "c7e3a1f9d2b4",
+  "alembic_single_head_verified": true,
+  "alembic_heads_output": "c7e3a1f9d2b4 (head)",
+  "new_migration_added_in_phase_c": false,
+  "isolated_rehearsal_and_ci_verification": {
+    "note": "Verified ONLY on isolated PostgreSQL 16 databases (polish-pg + pytest -m postgres throwaway container); real algo-sim-db-1 remains untouched.",
+    "polish_pg_current_revision": "c7e3a1f9d2b4",
+    "phase_a_rehearsal_artifact": "docs/evaluation/geometry/runs/admin-ui-polish/pg_migration_rehearsal_receipt.json",
+    "legacy_retention_check": "23 tables verified (18 active including admin_notification_states + 5 untouched legacy classroom tables)"
+  },
+  "preflight_notes_for_owner": [
+    "Verify current alembic_version on algo-sim-db-1 BEFORE running alembic upgrade head (do NOT blindly alembic stamp).",
+    "Complete verified pg_dump + restore drill (P7) outside the repository BEFORE upgrading algo-sim-db-1.",
+    "Run `docker compose exec backend python alembic/migration_preflight.py --startup` then `alembic upgrade head` and `alembic check`."
+  ],
+  "verdict": "PENDING_OWNER_APPROVAL"
+}

@@ -1,0 +1,108 @@
+{
+  "schema_version": "account-lifecycle-regression-receipt/1",
+  "captured_at_utc": "2026-11-28T15:45:00Z",
+  "task_slug": "admin-ui-polish",
+  "phase": "Phase C — P1 (§6)",
+  "fix_commit_sha": "61c37cb00b79a6ea9dac851bffdcf8edd0dc15e2",
+  "modified_files": [
+    "backend/app/accounts/router.py",
+    "backend/tests/test_account_lifecycle_regression.py"
+  ],
+  "root_cause": "Phase B unlock logic in admin_update_user and admin_bulk_users checked User.must_change_password to decide whether to restore 'pending_activation', conflating two distinct lifecycle concepts: (A) imported unactivated accounts vs (B) active/activated accounts forced to change password.",
+  "solution": "Zero-migration domain separation reusing existing UserAccountMeta.activation_invite_status: helper _unlock_restored_status(user, meta_row) restores 'pending_activation' ONLY when activation_invite_status is in {'not_sent', 'accepted', 'failed'}; admin_create_user persists 'not_sent' for pending_activation; _preserve_pending_activation_before_lock backfills 'not_sent' for legacy NULL rows before writing 'suspended'; direct PATCH status='active'|'verified' on unactivated imports is refused with HTTP 409.",
+  "tdd_evidence": {
+    "red_run_before_fix": {
+      "command": "pytest -q tests/test_account_lifecycle_regression.py",
+      "result": "6 failed, 9 passed",
+      "failed_cases": [
+        "test_case2_active_account_with_must_change_password_lock_unlock[single]",
+        "test_case2_active_account_with_must_change_password_lock_unlock[bulk]",
+        "test_case3_imported_pending_activation_not_sent_lock_unlock[single]",
+        "test_case3_imported_pending_activation_not_sent_lock_unlock[bulk]",
+        "test_case5_imported_activated_and_later_must_change_pw_lock_unlock[single]",
+        "test_case5_imported_activated_and_later_must_change_pw_lock_unlock[bulk]"
+      ]
+    },
+    "green_run_after_fix": {
+      "command": "pytest -q tests/test_account_lifecycle_regression.py",
+      "result": "19 passed in 12.31s",
+      "targeted_auth_admin_regression": {
+        "suites": [
+          "tests/test_account_lifecycle_regression.py",
+          "tests/test_admin_notifications_and_activation.py",
+          "tests/test_admin_bulk_actions.py",
+          "tests/test_auth_account_recovery.py",
+          "tests/test_auth_api.py",
+          "tests/test_v28_admin_account.py"
+        ],
+        "result": "113 passed in 51.86s (plus 4 expanded P1/P3 cases -> 19/19 in test_account_lifecycle_regression.py)"
+      }
+    },
+    "live_postgres_preview_verification": {
+      "container": "polish-backend (61c37cb00) + polish-pg (PostgreSQL 16, admin_polish_db)",
+      "case2_single_lock_unlock": "PASS (status='active', mustChangePassword=true)",
+      "case2_bulk_lock_unlock": "PASS (status='active', mustChangePassword=true)",
+      "case9_direct_patch_bypass_refusal": "PASS (HTTP 409 Conflict)"
+    }
+  },
+  "lifecycle_matrix_9_cases": [
+    {
+      "case": "1",
+      "scenario": "Active student -> lock -> unlock (single & bulk)",
+      "expected": "status='active', mustChangePassword=false, session revoked on lock, login blocked 403 while locked, login 200 after unlock",
+      "result": "PASS"
+    },
+    {
+      "case": "2",
+      "scenario": "Active student with mustChangePassword=True -> lock -> unlock (single & bulk)",
+      "expected": "status='active' (NEVER pending_activation), mustChangePassword=true preserved, login 200 after unlock",
+      "result": "PASS"
+    },
+    {
+      "case": "3",
+      "scenario": "Imported pending_activation (not_sent + legacy NULL backfill) -> lock -> unlock (single & bulk)",
+      "expected": "status='pending_activation', activation_invite_status='not_sent', mustChangePassword=true",
+      "result": "PASS"
+    },
+    {
+      "case": "4",
+      "scenario": "Imported pending_activation (invited/accepted) -> lock -> unlock (single & bulk)",
+      "expected": "cannot activate while locked (400); unlock restores status='pending_activation' & activation_invite_status='accepted'",
+      "result": "PASS"
+    },
+    {
+      "case": "5",
+      "scenario": "Imported -> activated -> lock -> unlock, AND activated -> mustChangePassword=True -> lock -> unlock (single & bulk)",
+      "expected": "stays status='active' & activation_invite_status='activated' with mustChangePassword preserved accurately",
+      "result": "PASS"
+    },
+    {
+      "case": "6",
+      "scenario": "pending_teacher -> lock -> unlock (single & bulk)",
+      "expected": "NEVER auto-promotes to teacher (role stays 'student'); restores 'active' without schema change",
+      "result": "PASS_WITH_SCHEMA_OPTION_NOTED",
+      "schema_assessment": "Existing schema has no dedicated pre_suspension_status column; teacher_request_epoch >= 1 for both pending_teacher and previously rejected/resolved teacher requests, so overloading it would be unsafe. Per §6, no unilateral Alembic migration was added (single head c7e3a1f9d2b4 preserved). If Owner requires lock->unlock on a pending_teacher to return specifically to 'pending_teacher' instead of 'active', the exact additive option is a single nullable column user_account_meta.pre_suspension_status VARCHAR(32) NULL in a future Owner-approved migration."
+    },
+    {
+      "case": "7",
+      "scenario": "Verified teacher -> lock -> unlock (single & bulk)",
+      "expected": "role='teacher', status='verified'",
+      "result": "PASS"
+    },
+    {
+      "case": "8",
+      "scenario": "Sole Admin protected against lock, status change, mustChangePassword, demote, delete, bulk lock/unlock/delete, activation invite",
+      "expected": "all refused 400/403; admin overview remains 200",
+      "result": "PASS"
+    },
+    {
+      "case": "9",
+      "scenario": "Direct PATCH status='active'|'verified' attempting to bypass pending_activation (either pending_activation or locked unactivated import)",
+      "expected": "refused HTTP 409 Conflict; activation gate unbypassable except via POST /api/auth/activate",
+      "result": "PASS"
+    }
+  ],
+  "migration_required": false,
+  "alembic_head_unchanged": "c7e3a1f9d2b4",
+  "verdict": "PASS"
+}
