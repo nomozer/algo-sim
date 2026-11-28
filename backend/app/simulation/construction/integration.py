@@ -418,7 +418,7 @@ def analyze_text_with_dynamic_construction(
 
     from app.ai.slm_verified_normalizer import normalize_for_slm_grounding
 
-    v3_norm = normalize_for_slm_grounding(clean_text, normalizer_version="v3")
+    v3_norm = normalize_for_slm_grounding(clean_text, normalizer_version="v4")
     parse_text = v3_norm.canonical_text if (not v3_norm.typo_detected and v3_norm.changed) else clean_text
     parsed = parse_geometry_problem_locally(parse_text)
     raw_facts_payload: dict[str, Any] | None = (
@@ -428,13 +428,13 @@ def analyze_text_with_dynamic_construction(
     extraction_source = "LOCAL_DETERMINISTIC_PARSER"
 
     if raw_facts_payload is None and allow_model1_fallback and not v3_norm.typo_detected:
-        from app.ai.local_slm_extractor import run_local_slm_extraction
+        from app.ai.local_slm_extractor import V9_CLOSURE_MODE, run_local_slm_extraction
 
         slm_res = run_local_slm_extraction(
             parse_text,
-            model_key="v9",
-            closure_mode="v9",
-            normalizer_version="v3",
+            model_key="v9-active",
+            closure_mode=V9_CLOSURE_MODE,
+            normalizer_version="v4",
             runtime=slm_runtime,
             allow_download=False,
         )

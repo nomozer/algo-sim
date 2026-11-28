@@ -21,7 +21,7 @@ import re
 from fractions import Fraction
 from typing import Any
 
-COMPARATOR_VERSION = "exact-answer-equivalence/2"  # /2: unitless "1" ≡ None (numeric problems)
+COMPARATOR_VERSION = "exact-answer-equivalence/3"  # /3: canonical solid_volume & multi-vertex base plane matching
 EQUIVALENT, NOT_EQUIVALENT, UNKNOWN = "EQUIVALENT", "NOT_EQUIVALENT", "UNKNOWN"
 
 #: Hybrid `ask_*` function → planner goal family. Unmapped asks are UNKNOWN (never guessed).
@@ -62,9 +62,40 @@ def _canon_operand(v: Any) -> tuple[str, Any]:
     return ("raw", repr(v))  # unmatchable on purpose: no guessing about non-label operands
 
 
+def _canon_solid_volume(operands: dict[str, Any]) -> tuple[str, Any] | None:
+    if isinstance(operands.get("solid"), str) and "." in operands["solid"]:
+        left, right = operands["solid"].strip().replace("′", "'").split(".", 1)
+        pa = re.findall(r"[A-Z][0-9]*'?", left)
+        pb = re.findall(r"[A-Z][0-9]*'?", right)
+        if not pa or not pb or len(set(pa)) != len(pa) or len(set(pb)) != len(pb) or (set(pa) & set(pb)):
+            return None
+        if (len(pa) == 1 and len(pb) >= 3) or (len(pa) >= 3 and len(pa) == len(pb)):
+            return ("solid_volume", tuple(sorted((tuple(sorted(pa)), tuple(sorted(pb))))))
+        return None
+    base_raw = operands.get("base")
+    if not isinstance(base_raw, (list, tuple)) or len(base_raw) < 3:
+        return None
+    base = [_label(x) for x in base_raw]
+    if any(x is None for x in base) or len(set(base)) != len(base):
+        return None
+    apex = _label(operands.get("apex"))
+    if apex is not None and apex not in base:
+        return ("solid_volume", tuple(sorted(((apex,), tuple(sorted(base))))))  # type: ignore[arg-type]
+    top_raw = operands.get("top_vertices")
+    if isinstance(top_raw, (list, tuple)) and len(top_raw) == len(base):
+        top = [_label(x) for x in top_raw]
+        if all(x is not None for x in top) and len(set(top)) == len(top) and not (set(base) & set(top)):
+            return ("solid_volume", tuple(sorted((tuple(sorted(base)), tuple(sorted(top))))))  # type: ignore[arg-type]
+    return None
+
+
 def _identity(family: str, operands: Any) -> tuple[str, tuple[Any, ...]] | None:
     if not isinstance(operands, dict):
         return None
+    if family == "solid_volume":
+        sv = _canon_solid_volume(operands)
+        if sv is not None:
+            return sv
     canon = [_canon_operand(v) for v in operands.values()]
     if family == "length":  # Hybrid `segment: [A, B]` vs planner `a: A, b: B`: the identity is the endpoint pair
         ends = [lb for kind, val in canon for lb in ((val,) if kind == "point" else val if kind == "line" else ())]

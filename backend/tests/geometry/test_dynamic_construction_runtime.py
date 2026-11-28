@@ -530,3 +530,37 @@ def test_analyze_text_dynamic_construction_endpoint(monkeypatch):
     })
     assert curved_resp.status_code == 422
     assert curved_resp.json()["status"] == "REFUSED"
+
+
+def test_phase8_bridge_span_merging_four_vertex_plane_and_existing_meet_angle():
+    """Verify overlapping premise quotes, 4-vertex base planes, and existing midpoint intersection in angle_line_plane."""
+    from app.ai import function_route
+    from app.ai.local_geometry_parser import parse_geometry_problem_locally
+    from app.simulation.construction.integration import verified_construction_for_served_result
+    from app.simulation.geometry_functions.typed_fact_next_bridge import bridge_v2
+
+    # 1. Overlapping premise quotes (regular pyramid + height) preserves O2 premise-only invariance
+    t_reg = "Cho hình chóp tứ giác đều S.ABCD có cạnh đáy bằng 6 và chiều cao bằng 4. Tính thể tích khối chóp S.ABCD."
+    t_reg_alt_goal = "Cho hình chóp tứ giác đều S.ABCD có cạnh đáy bằng 6 và chiều cao bằng 4. Tính góc giữa SC và (ABCD)."
+    p1 = parse_geometry_problem_locally(t_reg)
+    p2 = parse_geometry_problem_locally(t_reg_alt_goal)
+    br1 = bridge_verified_facts_to_construction_input(case_id="reg1", problem_text=t_reg, raw_facts_payload=p1.payload)
+    br2 = bridge_verified_facts_to_construction_input(case_id="reg2", problem_text=t_reg_alt_goal, raw_facts_payload=p2.payload)
+    assert br1.accepted and br2.accepted and br1.frame is not None and br2.frame is not None
+    assert br1.frame.points == br2.frame.points
+    assert br1.frame.chart_metric_strs == br2.frame.chart_metric_strs
+
+    # 2. Existing midpoint M lying on line SM and plane (ABCD) does not trigger DUPLICATE_GEOMETRIC_CONSTRUCTION
+    t_mid = "Cho hình chóp S.ABCD có đáy là hình chữ nhật, AB = 2, AD = 4, SA ⊥ (ABCD), SA = 3. Gọi M là trung điểm AD. Tính góc giữa SM và mặt phẳng (ABCD)."
+    pm = parse_geometry_problem_locally(t_mid)
+    kq = function_route.run_fact_route(t_mid, bridge_v2(pm.payload))
+    assert kq.status == "SERVED"
+    dc = verified_construction_for_served_result(
+        raw_facts_payload=pm.parsed_contract or pm.payload,
+        problem_text=t_mid,
+        authority=kq,
+        case_id="p8_existing_meet",
+        mode="experimental",
+    )
+    assert dc["status"] == "ATTACHED", dc
+

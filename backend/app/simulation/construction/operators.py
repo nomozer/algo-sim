@@ -1542,6 +1542,14 @@ def evaluate_goal_if_witnessed(
                     return None
                 return {"witness_verified": True, "witness_keys": [lnk, plk], "answer": deg_s, "answer_exact": {"text": deg_s, "dim": 0, "unit": ""}}
             meets = [rel[1][2] for rel in relations if rel[0] == "line_plane_intersection_witness" and rel[1][0] == lnk and rel[1][1] == plk]
+            if not meets:
+                meets = [
+                    canonical_point_key(mpt)
+                    for _mid, mpt in sorted(points_by_id.items())
+                    if pl.signed_eval(mpt) == 0
+                    and ("point_on_line", (canonical_point_key(mpt), lnk)) in relations
+                    and MS.distance_sq_point_line(mpt, ln) == 0
+                ]
             feet = [rel[1] for rel in relations if rel[0] == "perp_point_plane_witness" and rel[1][1] == plk]
             if not meets or not feet:
                 return None

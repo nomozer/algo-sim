@@ -189,8 +189,8 @@ def bridge_verified_facts_to_construction_input(
     if not goal_specs:
         return VerifiedBridgeOutcome(VERIFIED_INPUT_BRIDGE_VERSION, False, "REFUSED", "MISSING_GOAL", "No supported question fact found.", None, None, (), tuple(kh.calls))
 
-    premise_quotes = [solid_spec["quote"], *(str((cp.get("quotes") or [""])[0]) for cp in chart_premises)]
-    premise_only_text = ". ".join(dict.fromkeys(q for q in premise_quotes if q)).rstrip(". ") + "."
+    premise_quotes = [solid_spec["quote"], *(q for cp in chart_premises for q in (cp.get("quotes") or ()) if q)]
+    premise_only_text = _merge_premise_spans(problem_text, premise_quotes)
 
     frame = build_initial_frame(
         case_id=case_id,
@@ -211,6 +211,39 @@ def bridge_verified_facts_to_construction_input(
         tuple(goal_specs),
         tuple(kh.calls),
     )
+
+
+def _merge_premise_spans(problem_text: str, quotes: list[str]) -> str:
+    """Merge overlapping or connector-adjacent verbatim premise spans cleanly without leaking goals."""
+    spans: list[tuple[int, int]] = []
+    unmatched: list[str] = []
+    seen_unmatched: set[str] = set()
+    for q in quotes:
+        if not q:
+            continue
+        idx = problem_text.find(q)
+        if idx >= 0:
+            spans.append((idx, idx + len(q)))
+        elif q not in seen_unmatched:
+            seen_unmatched.add(q)
+            unmatched.append(q)
+    if not spans:
+        return ". ".join(unmatched).rstrip(". ") + "." if unmatched else "."
+    spans.sort()
+    merged: list[list[int]] = [list(spans[0])]
+    for a, b in spans[1:]:
+        prev_b = merged[-1][1]
+        gap = problem_text[prev_b:a]
+        if a <= prev_b or (
+            len(gap) <= 6
+            and not any(ch in gap for ch in ".?!")
+            and gap.strip(" ,;") in ("", "và", "có", "với")
+        ):
+            merged[-1][1] = max(prev_b, b)
+        else:
+            merged.append([a, b])
+    parts = [problem_text[a:b].strip(" ,;.") for a, b in merged if problem_text[a:b].strip(" ,;.")]
+    return ". ".join([*parts, *unmatched]).rstrip(". ") + "."
 
 
 def _split_vertex_str(s: str) -> list[str]:
@@ -243,27 +276,27 @@ def _fact_to_goal(
         pa = list(f.get("points_a") or ())
         pb = list(f.get("points_b") or ())
         if len(pa) == 1 and len(pb) >= 3:
-            return GoalSpec("distance_point_plane", {"point": pa[0], "plane": pb[:3]}, length_unit)
+            return GoalSpec("distance_point_plane", {"point": pa[0], "plane": pb}, length_unit)
         if len(pa) == 1 and len(pb) == 2:
             return GoalSpec("distance_point_line", {"point": pa[0], "line": pb[:2]}, length_unit)
         if len(pa) == 2 and len(pb) >= 3:
-            return GoalSpec("distance_line_plane", {"line": pa[:2], "plane": pb[:3]}, length_unit)
+            return GoalSpec("distance_line_plane", {"line": pa[:2], "plane": pb}, length_unit)
         if len(pa) == 2 and len(pb) == 2:
             return GoalSpec("distance_skew_lines", {"line1": pa[:2], "line2": pb[:2]}, length_unit)
     if qty == "angle":
         pa = list(f.get("points_a") or ())
         pb = list(f.get("points_b") or ())
         if len(pa) == 2 and len(pb) >= 3:
-            return GoalSpec("angle_line_plane", {"line": pa[:2], "plane": pb[:3]}, length_unit)
+            return GoalSpec("angle_line_plane", {"line": pa[:2], "plane": pb}, length_unit)
         if len(pa) == 2 and len(pb) == 2:
             return GoalSpec("angle_lines", {"line1": pa[:2], "line2": pb[:2]}, length_unit)
         if len(pa) >= 3 and len(pb) >= 3:
-            return GoalSpec("angle_plane_plane", {"plane1": pa[:3], "plane2": pb[:3]}, length_unit)
+            return GoalSpec("angle_plane_plane", {"plane1": pa, "plane2": pb}, length_unit)
     if qty == "area":
         if f.get("points"):
             pts = list(f["points"])
             if f.get("solid") or any(w in " ".join(f.get("quotes") or ()).lower() for w in ("thiết diện", "cắt")):
-                return GoalSpec("section_area", {"plane": pts[:3]}, length_unit)
+                return GoalSpec("section_area", {"plane": pts}, length_unit)
             return GoalSpec("polygon_area", {"points": pts}, length_unit)
         if f.get("plane_relation") == "parallel" and f.get("point") and f.get("points_b"):
             base_pl = f"day_{''.join(solid_spec.get('base_vertices') or f['points_b'])}"

@@ -166,3 +166,23 @@ def test_metamorphic_rewrites(rewrite, want):
     hyb = [H("q1", "ask_length", {"segment": ["A", "C'"]}, base, 1, "a")]
     pl = [P("segment_length", {"a": "C′", "b": "A"}, {"text": "", "coef": rewrite(base), "dim": 1, "unit": "a"})]  # ′ vs ' and order
     assert cmp(hyb, pl)["verdict"] == want
+
+
+def test_solid_volume_canonical_matching_and_fail_closed_mismatch():
+    hyb_pyr = [H("q1", "ask_volume", {"solid": "S.ABCD"}, "12", 0, None)]
+    pl_pyr = [P("solid_volume", {"apex": "S", "base": ["A", "B", "C", "D"]}, {"text": "12", "coef": "12", "dim": 3, "unit": "1"})]
+    assert cmp(hyb_pyr, pl_pyr)["verdict"] == EQ
+
+    hyb_pri = [H("q1", "ask_volume", {"solid": "ABC.A'B'C'"}, "24√3", 0, None)]
+    pl_pri = [P("solid_volume", {"base": ["A", "B", "C"], "top_vertices": ["A'", "B'", "C'"]}, {"text": "24√3", "coef": "24√3", "dim": 3, "unit": "1"})]
+    assert cmp(hyb_pri, pl_pri)["verdict"] == EQ
+
+    # Different solid vertex count / base must remain UNKNOWN
+    bad = cmp([H("q1", "ask_volume", {"solid": "S.ABC"}, "12", 0, None)], pl_pyr)
+    assert bad["verdict"] == UNK
+
+    # 4-vertex base plane equality
+    hyb_ang = [H("q1", "ask_angle_line_plane", {"line": ["S", "C"], "plane": ["A", "B", "C", "D"]}, "1/2")]
+    pl_ang = [P("angle_line_plane", {"line": ["S", "C"], "plane": ["A", "B", "C", "D"]}, {"text": "45°", "cos_sq": "1/2", "dim": 0, "unit": ""})]
+    assert cmp(hyb_ang, pl_ang)["verdict"] == EQ
+

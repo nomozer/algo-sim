@@ -629,6 +629,14 @@ def _generate_candidates(
         else:
             meets = [r[1][2] for r in state.relations if r[0] == "line_plane_intersection_witness" and r[1][0] == lnk and r[1][1] == plk]
             if not meets:
+                meets = [
+                    canonical_point_key(pval)
+                    for _pid, pval in sorted(pts.items())
+                    if pls[target_pl_id].signed_eval(pval) == 0
+                    and ("point_on_line", (canonical_point_key(pval), lnk)) in state.relations
+                    and MS.distance_sq_point_line(pval, lns[target_ln_id]) == 0
+                ]
+            if not meets:
                 candidates.append(
                     {
                         "operator_id": "op.intersect_line_plane",
