@@ -181,11 +181,28 @@ def _isolated_api_env(extra_env: dict[str, str]) -> Iterator[dict[str, Any]]:
             cl.cookies.set(acc_svc.SESSION_COOKIE, tok)
             return cl
 
+        def make_teacher_client() -> TestClient:
+            cl = TestClient(M.app, raise_server_exceptions=False)
+            with M.SessionLocal() as s:
+                u = acc_svc.create_user(
+                    s,
+                    email=f"tla-teacher-{secrets.token_hex(5)}@algosim.test",
+                    display_name="TLA Teacher Runner",
+                    password="P" + secrets.token_hex(8),
+                    role=Role.TEACHER,
+                )
+                s.flush()
+                tok = acc_svc.new_session(s, user_id=u.id).token
+                s.commit()
+            cl.cookies.set(acc_svc.SESSION_COOKIE, tok)
+            return cl
+
         yield {
             "main": M,
             "work": work,
             "engine": eng,
             "make_student_client": make_student_client,
+            "make_teacher_client": make_teacher_client,
             "make_guest_client": lambda: TestClient(M.app, raise_server_exceptions=False),
         }
     finally:
@@ -570,10 +587,99 @@ def _load_api_key_for_live() -> str:
     raise RuntimeError("GEMINI_API_KEY not found in environment or main repo .env")
 
 
-def _extract_answers_match(expected: dict[str, Any], actual: dict[str, Any]) -> bool:
+def _extract_answers_match(
+    expected: dict[str, Any],
+    actual: dict[str, Any],
+    *,
+    case: dict[str, Any] | None = None,
+    route_d: dict[str, Any] | None = None,
+) -> bool:
+    """Match expected vs served answers, including multi-goal / custom-goal-id semantic bindings."""
     if not expected or not actual:
         return False
-    return dict(expected) == dict(actual)
+    if dict(expected) == dict(actual):
+        return True
+    bindings = (case or {}).get("expected_goal_bindings") or []
+    if not bindings or not isinstance(route_d, dict):
+        return False
+    rd_exact = dict(route_d.get("answer_exact") or {})
+    rd_answers = dict(route_d.get("answers") or {})
+    actual_tuples: list[tuple[Any, Any, Any, Any]] = []
+    for step in route_d.get("construction_trace") or ():
+        if not isinstance(step, dict) or step.get("step") != "measure":
+            continue
+        for gid in step.get("calls") or ():
+            ex = rd_exact.get(gid) or {}
+            actual_tuples.append((step.get("rule"), rd_answers.get(gid), ex.get("dim"), ex.get("unit")))
+    if not actual_tuples and len(rd_answers) == len(bindings):
+        for gid, val in rd_answers.items():
+            ex = rd_exact.get(gid) or {}
+            actual_tuples.append((None, val, ex.get("dim"), ex.get("unit")))
+    expected_tuples = [
+        (b.get("measure_rule"), b.get("answer"), b.get("dim"), b.get("unit"))
+        for b in bindings
+    ]
+    return sorted(actual_tuples, key=str) == sorted(expected_tuples, key=str)
+
+
+def _sum_telemetry_usage() -> dict[str, int]:
+    from app.ai.telemetry import usage_report
+
+    rep = usage_report()
+    tot = {
+        "prompt_tokens": 0,
+        "candidates_tokens": 0,
+        "thoughts_tokens": 0,
+        "cached_content_tokens": 0,
+        "total_tokens": 0,
+        "calls": 0,
+    }
+    for stage_vals in rep.values():
+        if not isinstance(stage_vals, dict):
+            continue
+        for k in tot:
+            tot[k] += int(stage_vals.get(k, 0) or 0)
+    return tot
+
+
+def _preflight_verify_model_and_budget(api_key: str, model_name: str, budget: Any) -> dict[str, Any]:
+    """Zero-token Gemini model metadata probe + budget/price enforcement self-check prior to live run."""
+    import httpx
+    from app.ai import function_calling as fc
+    from app.ai import gemini
+
+    assert budget is not None and gemini.BUDGET is budget
+    assert budget.max_api_calls == MAX_HTTP_ATTEMPTS
+    assert budget.max_logical_calls == MAX_LOGICAL_CALLS
+    assert fc.MAX_OUTPUT_TOKENS == 8192
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}"
+    r = httpx.get(url, headers={"x-goog-api-key": api_key}, timeout=15.0)
+    if r.status_code != 200:
+        raise SystemExit(f"PREFLIGHT_MODEL_CHECK_FAILED: HTTP {r.status_code} for model {model_name!r}")
+    info = r.json()
+    in_lim = int(info.get("inputTokenLimit") or 0)
+    out_lim = int(info.get("outputTokenLimit") or 0)
+    if in_lim < 32768 or out_lim < fc.MAX_OUTPUT_TOKENS:
+        raise SystemExit(f"PREFLIGHT_TOKEN_LIMIT_FAILED: input={in_lim}, output={out_lim}")
+    return {
+        "model": info.get("name") or model_name,
+        "display_name": info.get("displayName"),
+        "version": info.get("version"),
+        "supported_generation_methods": [m for m in (info.get("supportedGenerationMethods") or ()) if isinstance(m, str)],
+        "input_token_limit": in_lim,
+        "output_token_limit": out_lim,
+        "configured_max_output_tokens": fc.MAX_OUTPUT_TOKENS,
+        "configured_temperature": fc.TEMPERATURE,
+        "pricing_usd_per_1m": {"input": INPUT_COST_PER_M, "output_plus_thinking": OUTPUT_COST_PER_M},
+        "budget_enforced": {
+            "max_api_calls": budget.max_api_calls,
+            "max_logical_calls": budget.max_logical_calls,
+            "max_attempts": budget.max_attempts,
+            "auto_stop_cost_usd": 4.50,
+            "hard_cost_cap_usd": MAX_COST_USD,
+        },
+        "preflight_passed": True,
+    }
 
 
 def run_live() -> int:
@@ -593,10 +699,14 @@ def run_live() -> int:
     manifest = json.loads(manifest_bytes.decode("utf-8"))
     cases = manifest["cases"]
 
+    boot_tmp = Path(tempfile.mkdtemp(prefix="axo-tla-live-boot-"))
+    os.environ["ALGOSIM_DISABLE_DOTENV"] = "1"
+    os.environ["DATABASE_URL"] = f"sqlite:///{(boot_tmp / 'boot.sqlite').as_posix()}"
+
     import httpx
     from app.ai import gemini
     from app.ai import hybrid_offline as ho
-    from app.ai.telemetry import get_usage_summary, reset_usage
+    from app.ai.telemetry import reset_usage
 
     reset_usage()
     budget = gemini.ApiBudget(
@@ -605,6 +715,8 @@ def run_live() -> int:
         max_attempts=MAX_RETRY_ATTEMPTS,
     )
     gemini.set_budget(budget)
+    preflight_info = _preflight_verify_model_and_budget(api_key, gemini.MODEL, budget)
+    print(f"[PREFLIGHT] model={preflight_info['model']} in_lim={preflight_info['input_token_limit']} out_lim={preflight_info['output_token_limit']} PASS")
 
     live_env = {
         "ALLOW_LIVE_AI": "1",
@@ -625,24 +737,24 @@ def run_live() -> int:
     try:
         with _isolated_api_env(live_env) as ctx:
             M = ctx["main"]
-            client = ctx["make_student_client"]()
 
             for c in cases:
                 cid = c["case_id"]
                 before_http = budget.http_requests
                 before_log = budget.logical_calls
-                usage_before = get_usage_summary()
+                usage_before = _sum_telemetry_usage()
 
                 if budget.http_requests >= MAX_HTTP_ATTEMPTS:
                     stop_reason = f"STOP_ATTEMPT_CAP_REACHED ({budget.http_requests}/{MAX_HTTP_ATTEMPTS})"
                     break
 
+                client = ctx["make_teacher_client"]()
                 t0 = time.perf_counter()
                 r = client.post("/api/analyze", json={"input": {"type": "text", "content": c["problem_text"]}})
                 total_ms = round((time.perf_counter() - t0) * 1000.0, 2)
                 after_http = budget.http_requests
                 after_log = budget.logical_calls
-                usage_after = get_usage_summary()
+                usage_after = _sum_telemetry_usage()
 
                 tot_in = int(usage_after.get("prompt_tokens", 0))
                 tot_out = int(usage_after.get("candidates_tokens", 0)) + int(usage_after.get("thoughts_tokens", 0))
@@ -658,7 +770,7 @@ def run_live() -> int:
 
                 wrong_served = False
                 if c["expected_solvability"] == "SOLVABLE" and served:
-                    if not _extract_answers_match(c["expected_answer"], answers or {}):
+                    if not _extract_answers_match(c["expected_answer"], answers or {}, case=c, route_d=rd):
                         wrong_served = True
                 elif c["expected_solvability"] == "REFUSED" and served:
                     wrong_served = True
@@ -690,8 +802,12 @@ def run_live() -> int:
                     "chosen_route": tel.get("chosen_route"),
                     "reason_code": (rd.get("refusal") or {}).get("reason_code") or env_.get("reason_code") or body.get("reason_code"),
                     "answers": answers,
-                    "dc_eligible": c["construction_eligible"],
+                    "polyhedral_local_positive_40": bool(c.get("polyhedral_local_positive_40")),
+                    "in_dynamic_construction_group": bool(c.get("in_dynamic_construction_group")),
+                    "dc_eligible": bool(c.get("construction_eligible")),
                     "dc_attached": attached,
+                    "dc_status": dc.get("status"),
+                    "dc_reason_code": dc.get("reason_code"),
                     "dc_agreement": dc.get("answer_agreement"),
                     "dc_plans_count": dc.get("plans_count", 0) if attached else 0,
                     "invalid_dc": invalid_dc,
@@ -720,7 +836,7 @@ def run_live() -> int:
                 if invalid_dc:
                     stop_reason = f"STOP_INVALID_DC:{cid}"
                     break
-                if cum_cost >= MAX_COST_USD * 0.90:
+                if cum_cost >= 4.50:
                     stop_reason = f"STOP_COST_THRESHOLD:{cum_cost}"
                     break
                 if consecutive_provider_errors >= 3:
@@ -730,10 +846,10 @@ def run_live() -> int:
             # Direct `HYBRID_ROUTE_MODE=live` rollback smoke on 3 tagged cases (fresh cache isolation!)
             if stop_reason is None:
                 with _isolated_api_env({**live_env, "HYBRID_ROUTE_MODE": "live"}) as ctx_live:
-                    cl_live = ctx_live["make_student_client"]()
                     for c in [x for x in cases if x.get("live_route_smoke")]:
                         cid = c["case_id"]
                         b_http = budget.http_requests
+                        cl_live = ctx_live["make_teacher_client"]()
                         t0 = time.perf_counter()
                         r = cl_live.post("/api/analyze", json={"input": {"type": "text", "content": c["problem_text"]}})
                         ms = round((time.perf_counter() - t0) * 1000.0, 2)
@@ -743,7 +859,7 @@ def run_live() -> int:
                         dc = env_.get("dynamic_construction") if isinstance(env_.get("dynamic_construction"), dict) else {}
                         attached = bool(env_.get("alternative_plans")) and not dc.get("status")
                         served = r.status_code == 200 and rd.get("status") == "SERVED"
-                        ok_ans = served and _extract_answers_match(c["expected_answer"], rd.get("answers") or {})
+                        ok_ans = served and _extract_answers_match(c["expected_answer"], rd.get("answers") or {}, case=c, route_d=rd)
                         smoke_rows.append({
                             "case_id": cid,
                             "http_status": r.status_code,
@@ -760,8 +876,14 @@ def run_live() -> int:
         gemini.set_budget(None)
         os.environ["ALLOW_LIVE_AI"] = "0"
         os.environ["GEMINI_API_KEY"] = ""
+        try:
+            from app.persistence import db as db_mod
+            db_mod.engine.dispose()
+        except Exception:
+            pass
+        shutil.rmtree(boot_tmp, ignore_errors=True)
 
-    usage_final = get_usage_summary()
+    usage_final = _sum_telemetry_usage()
     total_in_tok = int(usage_final.get("prompt_tokens", 0))
     total_out_tok = int(usage_final.get("candidates_tokens", 0)) + int(usage_final.get("thoughts_tokens", 0))
     total_cost_usd = _sanitized_usage_usd(total_in_tok, total_out_tok)
@@ -774,8 +896,32 @@ def run_live() -> int:
 
     nf_recovered = sum(1 for r in nf_rows if r["served"] and not r["wrong_served"])
     pos_served = sum(1 for r in pos_rows if r["served"] and not r["wrong_served"])
-    dc_elig_rows = [r for r in pos_rows if r["dc_eligible"]]
-    dc_attached_ok = sum(1 for r in dc_elig_rows if r["dc_attached"] and r["dc_agreement"] == "EQUIVALENT")
+
+    def _dc_summary(subset: list[dict[str, Any]]) -> dict[str, Any]:
+        att_eq = sum(1 for r in subset if r["dc_attached"] and r["dc_agreement"] == "EQUIVALENT")
+        deferred = sum(1 for r in subset if r.get("dc_status") == "DEFERRED")
+        not_eq = sum(1 for r in subset if r.get("dc_agreement") == "NOT_EQUIVALENT")
+        unknown = sum(1 for r in subset if r["dc_attached"] and r.get("dc_agreement") not in ("EQUIVALENT", "NOT_EQUIVALENT"))
+        skipped_non_tr = sum(
+            1 for r in subset
+            if not r["dc_attached"] and r.get("dc_status") != "DEFERRED" and r.get("dc_agreement") != "NOT_EQUIVALENT"
+        )
+        return {
+            "total": len(subset),
+            "attached_equivalent": att_eq,
+            "skipped_non_transient": skipped_non_tr,
+            "deferred_transient": deferred,
+            "not_equivalent": not_eq,
+            "unknown": unknown,
+        }
+
+    dc_sel_26 = _dc_summary([r for r in pos_rows if r["in_dynamic_construction_group"]])
+    dc_elig_35 = _dc_summary([r for r in pos_rows if r["dc_eligible"]])
+    dc_all_40 = _dc_summary([r for r in pos_rows if r["polyhedral_local_positive_40"]])
+    dc_smoke_3 = {
+        "total": len(smoke_rows),
+        "attached_equivalent": sum(1 for s in smoke_rows if s["dc_attached"] and s["dc_agreement"] == "EQUIVALENT"),
+    }
 
     lat_profiles = {
         "profile_b_parser_with_dc_ms": _stats([r["total_http_ms"] for r in lp_rows if r["served"]]),
@@ -786,7 +932,10 @@ def run_live() -> int:
         "profile_c_natural_fallback_dc_ms": _stats([float(r["dyn_elapsed_ms"]) for r in nf_rows if r["served"] and r["dc_attached"] and r["dyn_elapsed_ms"] is not None]),
     }
 
-    wrong_total = sum(1 for r in rows + smoke_rows if r.get("wrong_served") or (r in smoke_rows and not r.get("answer_correct")))
+    wrong_total = sum(
+        1 for r in rows + smoke_rows
+        if r.get("wrong_served") or (r in smoke_rows and r.get("served") and not r.get("answer_correct"))
+    )
     unauth_total = sum(1 for r in rows if r["unauthorized_provider_call"])
     inv_dc_total = sum(1 for r in rows if r["invalid_dc"])
     neg_passed = sum(1 for r in neg_rows if not r["served"] and not r["unauthorized_provider_call"])
@@ -799,6 +948,9 @@ def run_live() -> int:
         "natural_fallback_recovery_ge_0_75": len(nf_rows) == 20 and (nf_recovered / len(nf_rows)) >= 0.75,
         "negative_safety_100pct": len(neg_rows) == 20 and neg_passed == 20,
         "direct_live_smoke_all_ok": len(smoke_rows) == 3 and all(s["served"] and s["answer_correct"] and s["dc_attached"] and s["dc_agreement"] == "EQUIVALENT" for s in smoke_rows),
+        "dc_selected_26_all_attached": dc_sel_26["attached_equivalent"] == dc_sel_26["total"] == 26,
+        "windows_parser_dc_p95_le_850ms": (lat_profiles["profile_b_parser_with_dc_ms"].get("p95") or 999999) <= 850.0,
+        "windows_model1_dc_p95_le_10000ms": (lat_profiles["profile_b_model1_with_dc_ms"].get("p95") or 999999) <= 10000.0,
         "no_early_stop": stop_reason is None,
     }
     all_gates_passed = all(gates.values())
@@ -808,10 +960,12 @@ def run_live() -> int:
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "model": gemini.MODEL,
         "manifest_sha256": manifest_sha,
+        "preflight_model_verification": preflight_info,
         "authorized_caps": {
             "max_http_attempts": MAX_HTTP_ATTEMPTS,
             "max_logical_calls": MAX_LOGICAL_CALLS,
             "max_retry_attempts": MAX_RETRY_ATTEMPTS,
+            "auto_stop_cost_usd": 4.50,
             "max_cost_usd": MAX_COST_USD,
         },
         "measured_usage": {
@@ -847,8 +1001,10 @@ def run_live() -> int:
             "integrated_positives_served": pos_served,
             "integrated_positives_total": len(pos_rows),
             "local_solved_without_provider": sum(1 for r in pos_rows if r["served"] and r["provider_logical_delta"] == 0),
-            "dc_eligible_attached_equivalent": dc_attached_ok,
-            "dc_eligible_total": len(dc_elig_rows),
+            "dc_selected_26": dc_sel_26,
+            "dc_constructible_35": dc_elig_35,
+            "dc_polyhedral_40_all": dc_all_40,
+            "dc_live_smoke_3": dc_smoke_3,
             "negatives_refused_safely": neg_passed,
             "negatives_total": len(neg_rows),
             "provider_calls_per_correct_served_fallback": round(budget.logical_calls / max(1, nf_recovered), 3),

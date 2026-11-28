@@ -337,7 +337,8 @@ def test_source_gate_bridge_and_controlled_integration_modes():
     assert not refused.accepted and refused.source_gate_status == "REFUSED"
 
     # Controlled modes
-    assert resolve_dynamic_construction_mode(None) == "off"
+    assert resolve_dynamic_construction_mode(None) == "experimental"
+    assert resolve_dynamic_construction_mode("off") == "off"
     res_off = run_with_dynamic_construction_mode(case_id="m_off", problem_text=good_text, raw_facts_payload=good_payload, mode="off")
     assert res_off["served_by"] == "LEGACY_PRODUCT_PIPELINE"
 
@@ -477,7 +478,8 @@ def test_analyze_text_dynamic_construction_endpoint(monkeypatch):
 
     monkeypatch.setenv("ALLOW_LIVE_AI", "0")
     monkeypatch.setenv("GEMINI_API_KEY", "")
-    assert resolve_dynamic_construction_mode(None) == "off"
+    assert resolve_dynamic_construction_mode(None) == "experimental"
+    assert resolve_dynamic_construction_mode("off") == "off"
     assert resolve_model2_advisor_mode(None) == "off"
 
     client = TestClient(app)

@@ -38,6 +38,8 @@ def hook(raw, kq, mode="experimental"):
 def test_hook_is_inert_unless_experimental_and_takes_no_slot(served, monkeypatch, fresh_gate):
     raw, kq = served
     monkeypatch.delenv("AXO_DYNAMIC_CONSTRUCTION_MODE", raising=False)
+    assert I.resolve_dynamic_construction_mode() == "experimental"
+    monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "off")
     assert I.verified_construction_for_served_result(raw_facts_payload=raw, problem_text=TEXT, authority=kq) == {"status": "SKIPPED", "reason_code": "DYNAMIC_CONSTRUCTION_OFF", "transient": False}
     for m in ("off", "shadow", "bogus"):
         assert hook(raw, kq, m)["status"] == "SKIPPED"
@@ -104,7 +106,7 @@ def _route(payload):
 
 def test_analyze_route_is_unchanged_when_off_and_enriched_when_experimental(served, monkeypatch, fresh_gate):
     raw, _ = served
-    monkeypatch.delenv("AXO_DYNAMIC_CONSTRUCTION_MODE", raising=False)
+    monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "off")
     kq_off, off = _route(raw)
     monkeypatch.setattr(I, "verified_construction_for_served_result", lambda **k: {"status": "SKIPPED", "reason_code": "PATCH_ABSENT", "transient": False})
     _, baseline = _route(raw)  # the hook can never attach: what the route served before the patch
@@ -112,7 +114,7 @@ def test_analyze_route_is_unchanged_when_off_and_enriched_when_experimental(serv
     monkeypatch.setattr(ADM, "_CONTROLLER", fresh_gate)
     assert off == baseline and "alternative_plans" not in off["envelope"] and "dynamic_construction" not in off["envelope"]
 
-    monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "experimental")
+    monkeypatch.delenv("AXO_DYNAMIC_CONSTRUCTION_MODE", raising=False)  # source default is experimental
     _, on = _route(raw)
     env = on["envelope"]
     assert env["alternative_plans"] and env["dynamic_construction"]["answers"]["q1"] == on["route_d"]["answers"]["q1"]
@@ -130,10 +132,11 @@ def test_cache_policy_isolates_rows_with_dynamic_plans(monkeypatch):
     from app import main as M
     from app.simulation.construction import answer_equivalence as AE
 
+    monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "off")
+    assert M._effective_route_d_cache_policy() == f"{M.CACHE_VERSION}:route-d" and I.dynamic_cache_policy_suffix() == ""
     monkeypatch.delenv("AXO_DYNAMIC_CONSTRUCTION_MODE", raising=False)
-    assert M.ROUTE_D_CACHE_POLICY == f"{M.CACHE_VERSION}:route-d" and I.dynamic_cache_policy_suffix() == ""
-    monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "experimental")
     s_opt = I.dynamic_cache_policy_suffix()
+    assert M.ROUTE_D_CACHE_POLICY == f"{M.CACHE_VERSION}:route-d{s_opt}"
     monkeypatch.setenv("AXO_CONSTRUCTION_SEARCH_ENGINE", "legacy-r1")
     s_r1 = I.dynamic_cache_policy_suffix()
     monkeypatch.delenv("AXO_CONSTRUCTION_SEARCH_ENGINE")

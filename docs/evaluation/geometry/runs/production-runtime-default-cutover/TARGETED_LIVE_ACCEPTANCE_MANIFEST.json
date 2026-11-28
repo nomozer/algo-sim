@@ -1,8 +1,8 @@
 {
   "schema": "axo-targeted-live-acceptance-manifest/1",
-  "generated_at_utc": "2026-11-28T16:08:23Z",
+  "generated_at_utc": "2026-11-28T17:00:00Z",
   "run_id": "production-runtime-default-cutover",
-  "head_commit_at_lock": "f81cc4e0fb1d59e856eda70bd06aeceb016afe28",
+  "head_commit_at_lock": "492fb758ca2e041961bb477b2ca345353c657588",
   "is_independent_blind_benchmark": false,
   "external_independent_acceptance": "NOT_MEASURED",
   "evidence_classification_policy": {
@@ -26,6 +26,7 @@
       "model1_slm": 12,
       "natural_gemini_fallback": 0
     },
+    "polyhedral_local_positive_40": 40,
     "live_route_smoke": 3,
     "expected_max_logical_provider_calls": 25
   },
@@ -34,6 +35,7 @@
       "case_id": "tg_lp_ip3t01",
       "source_ref": "IP3T01",
       "group": "local_parser",
+      "polyhedral_local_positive_40": true,
       "evidence_class": "EXPOSED_REGRESSION",
       "problem_text": "Cho hình chóp K.EFGH có đáy EFGH là hình vuông cạnh 4, KE vuông góc với mặt phẳng (EFG) và KE = 6. Tính thể tích khối chóp K.EFGH.",
       "expected_solvability": "SOLVABLE",
@@ -49,9 +51,26 @@
           "unit": null
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_volume",
+          "answer": "32",
+          "coef": "32",
+          "dim": 0,
+          "unit": null,
+          "depends": [
+            "khoi_K_EFGH"
+          ]
+        }
+      ],
+      "independent_oracle_a1": [
+        32.0
+      ],
       "expected_goals": [],
       "verified_entities": [],
       "construction_eligible": true,
+      "offline_dc_skip_reason": null,
       "in_dynamic_construction_group": true,
       "live_route_smoke": true
     },
@@ -59,6 +78,7 @@
       "case_id": "tg_lp_ip3t03",
       "source_ref": "IP3T03",
       "group": "local_parser",
+      "polyhedral_local_positive_40": true,
       "evidence_class": "EXPOSED_REGRESSION",
       "problem_text": "Cho hình chóp M.NPQR có đáy NPQR là hình chữ nhật, NP = 2, NR = 4, MN vuông góc với mặt phẳng (NPQ) và MN = 6. Tính thể tích khối chóp M.NPQR.",
       "expected_solvability": "SOLVABLE",
@@ -74,9 +94,26 @@
           "unit": null
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_volume",
+          "answer": "16",
+          "coef": "16",
+          "dim": 0,
+          "unit": null,
+          "depends": [
+            "khoi_M_NPQR"
+          ]
+        }
+      ],
+      "independent_oracle_a1": [
+        16.0
+      ],
       "expected_goals": [],
       "verified_entities": [],
       "construction_eligible": true,
+      "offline_dc_skip_reason": null,
       "in_dynamic_construction_group": true,
       "live_route_smoke": false
     },
@@ -84,6 +121,7 @@
       "case_id": "tg_lp_ip3t05",
       "source_ref": "IP3T05",
       "group": "local_parser",
+      "polyhedral_local_positive_40": true,
       "evidence_class": "EXPOSED_REGRESSION",
       "problem_text": "Cho hình chóp D.EFG có đáy EFG là tam giác vuông tại F, EF = 3, FG = 4, DE vuông góc với mặt phẳng (EFG) và DE = 5. Tính thể tích khối chóp D.EFG.",
       "expected_solvability": "SOLVABLE",
@@ -99,16 +137,34 @@
           "unit": null
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_volume",
+          "answer": "10",
+          "coef": "10",
+          "dim": 0,
+          "unit": null,
+          "depends": [
+            "khoi_D_EFG"
+          ]
+        }
+      ],
+      "independent_oracle_a1": [
+        10.0
+      ],
       "expected_goals": [],
       "verified_entities": [],
       "construction_eligible": true,
-      "in_dynamic_construction_group": false,
+      "offline_dc_skip_reason": null,
+      "in_dynamic_construction_group": true,
       "live_route_smoke": false
     },
     {
       "case_id": "tg_lp_ip3t10",
       "source_ref": "IP3T10",
       "group": "local_parser",
+      "polyhedral_local_positive_40": true,
       "evidence_class": "EXPOSED_REGRESSION",
       "problem_text": "Cho hình chóp tứ giác đều P.UVWX có cạnh đáy bằng 2a và cạnh bên bằng 4a. Tính khoảng cách từ U đến mặt phẳng (PVW).",
       "expected_solvability": "SOLVABLE",
@@ -124,9 +180,27 @@
           "unit": "a"
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_distance_point_plane",
+          "answer": "2a√210/15",
+          "coef": "2√210/15",
+          "dim": 1,
+          "unit": "a",
+          "depends": [
+            "U",
+            "mp_q1"
+          ]
+        }
+      ],
+      "independent_oracle_a1": [
+        1.932183566159
+      ],
       "expected_goals": [],
       "verified_entities": [],
       "construction_eligible": true,
+      "offline_dc_skip_reason": null,
       "in_dynamic_construction_group": true,
       "live_route_smoke": false
     },
@@ -134,6 +208,7 @@
       "case_id": "tg_lp_ip3t16",
       "source_ref": "IP3T16",
       "group": "local_parser",
+      "polyhedral_local_positive_40": true,
       "evidence_class": "EXPOSED_REGRESSION",
       "problem_text": "Cho hình chóp P.EFGH có đáy EFGH là hình vuông cạnh 3a, PE vuông góc với mặt phẳng (EFG) và PE = 3a. Tính khoảng cách từ E đến mặt phẳng (PFG).",
       "expected_solvability": "SOLVABLE",
@@ -149,9 +224,27 @@
           "unit": "a"
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_distance_point_plane",
+          "answer": "3a√2/2",
+          "coef": "3√2/2",
+          "dim": 1,
+          "unit": "a",
+          "depends": [
+            "E",
+            "mp_q1"
+          ]
+        }
+      ],
+      "independent_oracle_a1": [
+        2.12132034356
+      ],
       "expected_goals": [],
       "verified_entities": [],
       "construction_eligible": true,
+      "offline_dc_skip_reason": null,
       "in_dynamic_construction_group": true,
       "live_route_smoke": false
     },
@@ -159,6 +252,7 @@
       "case_id": "tg_lp_ip3t17",
       "source_ref": "IP3T17",
       "group": "local_parser",
+      "polyhedral_local_positive_40": true,
       "evidence_class": "EXPOSED_REGRESSION",
       "problem_text": "Cho hình chóp D.EFG có đáy EFG là tam giác vuông tại F, EF = 6, FG = 6, DE vuông góc với mặt phẳng (EFG) và DE = 6. Tính khoảng cách từ E đến mặt phẳng (DFG).",
       "expected_solvability": "SOLVABLE",
@@ -174,9 +268,27 @@
           "unit": null
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_distance_point_plane",
+          "answer": "3√2",
+          "coef": "3√2",
+          "dim": 0,
+          "unit": null,
+          "depends": [
+            "E",
+            "mp_q1"
+          ]
+        }
+      ],
+      "independent_oracle_a1": [
+        4.242640687119
+      ],
       "expected_goals": [],
       "verified_entities": [],
       "construction_eligible": true,
+      "offline_dc_skip_reason": null,
       "in_dynamic_construction_group": true,
       "live_route_smoke": false
     },
@@ -184,6 +296,7 @@
       "case_id": "tg_lp_ip3t23",
       "source_ref": "IP3T23",
       "group": "local_parser",
+      "polyhedral_local_positive_40": true,
       "evidence_class": "EXPOSED_REGRESSION",
       "problem_text": "Cho hình lập phương UVWX.U'V'W'X' có cạnh bằng 3. Tính khoảng cách giữa UV và WW'.",
       "expected_solvability": "SOLVABLE",
@@ -199,9 +312,27 @@
           "unit": null
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_distance_lines",
+          "answer": "3",
+          "coef": "3",
+          "dim": 0,
+          "unit": null,
+          "depends": [
+            "dt1_q1",
+            "dt2_q1"
+          ]
+        }
+      ],
+      "independent_oracle_a1": [
+        3.0
+      ],
       "expected_goals": [],
       "verified_entities": [],
       "construction_eligible": true,
+      "offline_dc_skip_reason": null,
       "in_dynamic_construction_group": false,
       "live_route_smoke": false
     },
@@ -209,6 +340,7 @@
       "case_id": "tg_lp_ip3t30",
       "source_ref": "IP3T30",
       "group": "local_parser",
+      "polyhedral_local_positive_40": true,
       "evidence_class": "EXPOSED_REGRESSION",
       "problem_text": "Cho tứ diện QRST có QR, QS, QT đôi một vuông góc và QR = 3a, QS = 4a, QT = 6a. Tính khoảng cách từ Q đến mặt phẳng (RST).",
       "expected_solvability": "SOLVABLE",
@@ -224,9 +356,27 @@
           "unit": "a"
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_distance_point_plane",
+          "answer": "12a√29/29",
+          "coef": "12√29/29",
+          "dim": 1,
+          "unit": "a",
+          "depends": [
+            "Q",
+            "mp_q1"
+          ]
+        }
+      ],
+      "independent_oracle_a1": [
+        2.228344058125
+      ],
       "expected_goals": [],
       "verified_entities": [],
       "construction_eligible": true,
+      "offline_dc_skip_reason": null,
       "in_dynamic_construction_group": false,
       "live_route_smoke": false
     },
@@ -234,6 +384,7 @@
       "case_id": "tg_lp_ip3m01",
       "source_ref": "IP3M01",
       "group": "local_parser",
+      "polyhedral_local_positive_40": true,
       "evidence_class": "EXPOSED_REGRESSION",
       "problem_text": "Cho hình chóp K.UVWX có đáy UVWX là hình vuông cạnh 2, KU vuông góc với mặt đáy (UVWX) và KU = 2. Tính góc giữa hai mặt phẳng (KVW) và (UVWX).",
       "expected_solvability": "SOLVABLE",
@@ -249,9 +400,27 @@
           "unit": null
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_angle_plane_plane",
+          "answer": "cos²=1/2",
+          "coef": "1/2",
+          "dim": 0,
+          "unit": null,
+          "depends": [
+            "mp1_q1",
+            "mp2_q1"
+          ]
+        }
+      ],
+      "independent_oracle_a1": [
+        45.0
+      ],
       "expected_goals": [],
       "verified_entities": [],
       "construction_eligible": true,
+      "offline_dc_skip_reason": null,
       "in_dynamic_construction_group": true,
       "live_route_smoke": false
     },
@@ -259,6 +428,7 @@
       "case_id": "tg_lp_ip3m15",
       "source_ref": "IP3M15",
       "group": "local_parser",
+      "polyhedral_local_positive_40": true,
       "evidence_class": "EXPOSED_REGRESSION",
       "problem_text": "Cho hình chóp Q.DFGH có đáy DFGH là hình vuông cạnh 4, QD vuông góc với (DFGH) và QD = 4. Tính khoảng cách từ D đến mặt phẳng (QFH).",
       "expected_solvability": "SOLVABLE",
@@ -274,9 +444,27 @@
           "unit": null
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_distance_point_plane",
+          "answer": "4√3/3",
+          "coef": "4√3/3",
+          "dim": 0,
+          "unit": null,
+          "depends": [
+            "D",
+            "mp_q1"
+          ]
+        }
+      ],
+      "independent_oracle_a1": [
+        2.309401076759
+      ],
       "expected_goals": [],
       "verified_entities": [],
       "construction_eligible": true,
+      "offline_dc_skip_reason": null,
       "in_dynamic_construction_group": true,
       "live_route_smoke": false
     },
@@ -284,6 +472,7 @@
       "case_id": "tg_lp_ip3m18",
       "source_ref": "IP3M18",
       "group": "local_parser",
+      "polyhedral_local_positive_40": true,
       "evidence_class": "EXPOSED_REGRESSION",
       "problem_text": "Cho tứ diện đều EFGH có cạnh bằng 4a. Tính khoảng cách giữa hai đường thẳng chéo nhau EF và GH.",
       "expected_solvability": "SOLVABLE",
@@ -299,9 +488,27 @@
           "unit": "a"
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_distance_lines",
+          "answer": "2a√2",
+          "coef": "2√2",
+          "dim": 1,
+          "unit": "a",
+          "depends": [
+            "dt1_q1",
+            "dt2_q1"
+          ]
+        }
+      ],
+      "independent_oracle_a1": [
+        2.828427124746
+      ],
       "expected_goals": [],
       "verified_entities": [],
       "construction_eligible": true,
+      "offline_dc_skip_reason": null,
       "in_dynamic_construction_group": false,
       "live_route_smoke": false
     },
@@ -309,6 +516,7 @@
       "case_id": "tg_lp_ip3s06",
       "source_ref": "IP3S06",
       "group": "local_parser",
+      "polyhedral_local_positive_40": true,
       "evidence_class": "EXPOSED_REGRESSION",
       "problem_text": "Cho hình chóp D.KLMN đáy KLMN hình vuông cạnh 2a, DK ⊥ (KLMN), DK = 3a. Tính thể tích khối chóp nhé!",
       "expected_solvability": "SOLVABLE",
@@ -324,9 +532,26 @@
           "unit": "a"
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_volume",
+          "answer": "4a³",
+          "coef": "4",
+          "dim": 3,
+          "unit": "a",
+          "depends": [
+            "khoi_D_KLMN"
+          ]
+        }
+      ],
+      "independent_oracle_a1": [
+        4.0
+      ],
       "expected_goals": [],
       "verified_entities": [],
       "construction_eligible": true,
+      "offline_dc_skip_reason": null,
       "in_dynamic_construction_group": true,
       "live_route_smoke": false
     },
@@ -334,6 +559,7 @@
       "case_id": "tg_lp_ip3s11",
       "source_ref": "IP3S11",
       "group": "local_parser",
+      "polyhedral_local_positive_40": true,
       "evidence_class": "EXPOSED_REGRESSION",
       "problem_text": "Cho hình chóp K.EFG (minh họa như hình vẽ) với EFG là tam giác đều cạnh EF = 2, cạnh KE = 3 vuông góc với đáy (EFG). Dựng hình và tính thể tích khối chóp K.EFG.",
       "expected_solvability": "SOLVABLE",
@@ -349,9 +575,26 @@
           "unit": null
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_volume",
+          "answer": "√3",
+          "coef": "√3",
+          "dim": 0,
+          "unit": null,
+          "depends": [
+            "khoi_K_EFG"
+          ]
+        }
+      ],
+      "independent_oracle_a1": [
+        1.732050807569
+      ],
       "expected_goals": [],
       "verified_entities": [],
       "construction_eligible": true,
+      "offline_dc_skip_reason": null,
       "in_dynamic_construction_group": false,
       "live_route_smoke": false
     },
@@ -359,6 +602,7 @@
       "case_id": "tg_lp_ip3s26",
       "source_ref": "IP3S26",
       "group": "local_parser",
+      "polyhedral_local_positive_40": true,
       "evidence_class": "EXPOSED_REGRESSION",
       "problem_text": "Cho hộp chữ nhật KLMN.K'L'M'N', KL=2a, KN=4a, KK'=3a. Tính d(KL;MM')?",
       "expected_solvability": "SOLVABLE",
@@ -374,9 +618,27 @@
           "unit": "a"
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_distance_lines",
+          "answer": "4a",
+          "coef": "4",
+          "dim": 1,
+          "unit": "a",
+          "depends": [
+            "dt1_q1",
+            "dt2_q1"
+          ]
+        }
+      ],
+      "independent_oracle_a1": [
+        4.0
+      ],
       "expected_goals": [],
       "verified_entities": [],
       "construction_eligible": true,
+      "offline_dc_skip_reason": null,
       "in_dynamic_construction_group": true,
       "live_route_smoke": false
     },
@@ -384,6 +646,7 @@
       "case_id": "tg_lp_ip3s30",
       "source_ref": "IP3S30",
       "group": "local_parser",
+      "polyhedral_local_positive_40": true,
       "evidence_class": "EXPOSED_REGRESSION",
       "problem_text": "Cho hộp chữ nhật QRST.Q'R'S'T', QR=6a, QT=8a, QQ'=6a. Tính d(QR;SS')?",
       "expected_solvability": "SOLVABLE",
@@ -399,9 +662,27 @@
           "unit": "a"
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_distance_lines",
+          "answer": "8a",
+          "coef": "8",
+          "dim": 1,
+          "unit": "a",
+          "depends": [
+            "dt1_q1",
+            "dt2_q1"
+          ]
+        }
+      ],
+      "independent_oracle_a1": [
+        8.0
+      ],
       "expected_goals": [],
       "verified_entities": [],
       "construction_eligible": true,
+      "offline_dc_skip_reason": null,
       "in_dynamic_construction_group": true,
       "live_route_smoke": false
     },
@@ -409,6 +690,7 @@
       "case_id": "tg_lp_ip3l04",
       "source_ref": "IP3L04",
       "group": "local_parser",
+      "polyhedral_local_positive_40": true,
       "evidence_class": "EXPOSED_REGRESSION",
       "problem_text": "Cho hình chóp K.UVWX có đáy UVWX là hình vuông cạnh 5, mặt bên KUV là tam giác đều và nằm trong mặt phẳng vuông góc với đáy (UVWX). Tính thể tích khối chóp K.UVWX.",
       "expected_solvability": "SOLVABLE",
@@ -424,9 +706,26 @@
           "unit": null
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_volume",
+          "answer": "125√3/6",
+          "coef": "125√3/6",
+          "dim": 0,
+          "unit": null,
+          "depends": [
+            "khoi_K_UVWX"
+          ]
+        }
+      ],
+      "independent_oracle_a1": [
+        36.084391824352
+      ],
       "expected_goals": [],
       "verified_entities": [],
       "construction_eligible": true,
+      "offline_dc_skip_reason": null,
       "in_dynamic_construction_group": true,
       "live_route_smoke": true
     },
@@ -434,6 +733,7 @@
       "case_id": "tg_lp_ip3l24",
       "source_ref": "IP3L24",
       "group": "local_parser",
+      "polyhedral_local_positive_40": true,
       "evidence_class": "EXPOSED_REGRESSION",
       "problem_text": "Cho hình chóp Q.DEFG có đáy DEFG là hình vuông cạnh 5, mặt bên QDE là tam giác đều và nằm trong mặt phẳng vuông góc với đáy (DEFG). Tính thể tích khối chóp Q.DEFG.",
       "expected_solvability": "SOLVABLE",
@@ -449,9 +749,26 @@
           "unit": null
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_volume",
+          "answer": "125√3/6",
+          "coef": "125√3/6",
+          "dim": 0,
+          "unit": null,
+          "depends": [
+            "khoi_Q_DEFG"
+          ]
+        }
+      ],
+      "independent_oracle_a1": [
+        36.084391824352
+      ],
       "expected_goals": [],
       "verified_entities": [],
       "construction_eligible": true,
+      "offline_dc_skip_reason": null,
       "in_dynamic_construction_group": false,
       "live_route_smoke": false
     },
@@ -459,6 +776,7 @@
       "case_id": "tg_lp_ip3e01",
       "source_ref": "IP3E01",
       "group": "local_parser",
+      "polyhedral_local_positive_40": true,
       "evidence_class": "EXPOSED_REGRESSION",
       "problem_text": "Cho hình chóp K.DEFG có đáy DEFG là hình vuông cạnh 2, KD vuông góc với mặt phẳng (DEFG) và KD = 3. Tính độ dài KF và thể tích khối chóp K.DEFG.",
       "expected_solvability": "SOLVABLE",
@@ -480,9 +798,39 @@
           "unit": null
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q2",
+          "measure_rule": "ask_length",
+          "answer": "√17",
+          "coef": "√17",
+          "dim": 0,
+          "unit": null,
+          "depends": [
+            "F",
+            "K"
+          ]
+        },
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_volume",
+          "answer": "4",
+          "coef": "4",
+          "dim": 0,
+          "unit": null,
+          "depends": [
+            "khoi_K_DEFG"
+          ]
+        }
+      ],
+      "independent_oracle_a1": [
+        4.123105625618,
+        4.0
+      ],
       "expected_goals": [],
       "verified_entities": [],
       "construction_eligible": true,
+      "offline_dc_skip_reason": null,
       "in_dynamic_construction_group": true,
       "live_route_smoke": true
     },
@@ -490,6 +838,7 @@
       "case_id": "tg_lp_ip3e02",
       "source_ref": "IP3E02",
       "group": "local_parser",
+      "polyhedral_local_positive_40": true,
       "evidence_class": "EXPOSED_REGRESSION",
       "problem_text": "Cho hình chóp P.UVWX có đáy UVWX là hình vuông cạnh 3a, PU vuông góc với mặt phẳng (UVWX) và PU = 4a. Tính độ dài PW và thể tích khối chóp P.UVWX.",
       "expected_solvability": "SOLVABLE",
@@ -511,9 +860,39 @@
           "unit": "a"
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q2",
+          "measure_rule": "ask_length",
+          "answer": "a√34",
+          "coef": "√34",
+          "dim": 1,
+          "unit": "a",
+          "depends": [
+            "P",
+            "W"
+          ]
+        },
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_volume",
+          "answer": "12a³",
+          "coef": "12",
+          "dim": 3,
+          "unit": "a",
+          "depends": [
+            "khoi_P_UVWX"
+          ]
+        }
+      ],
+      "independent_oracle_a1": [
+        5.830951894845,
+        12.0
+      ],
       "expected_goals": [],
       "verified_entities": [],
       "construction_eligible": true,
+      "offline_dc_skip_reason": null,
       "in_dynamic_construction_group": true,
       "live_route_smoke": false
     },
@@ -521,6 +900,7 @@
       "case_id": "tg_lp_ip3nm11_adj",
       "source_ref": "IP3NM11",
       "group": "local_parser",
+      "polyhedral_local_positive_40": true,
       "evidence_class": "TARGETED_INTEGRATION_ACCEPTANCE",
       "problem_text": "Cho hình lăng trụ tam giác đều EFG.E'F'G' có cạnh đáy bằng 3. Tính khoảng cách từ E đến (F'GE).",
       "expected_solvability": "SOLVABLE",
@@ -536,16 +916,35 @@
           "unit": null
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_distance_point_plane",
+          "answer": "0",
+          "coef": "0",
+          "dim": 0,
+          "unit": null,
+          "depends": [
+            "E",
+            "mp_q1"
+          ]
+        }
+      ],
+      "independent_oracle_a1": [
+        0.0
+      ],
       "existing_certificate": "height-invariance-certificate/2",
       "adjudication_note": "IP3NM11 free-height distance d(E, (F'GE)) = 0 for all valid h > 0 via pre-existing height-invariance-certificate/2 (verified in Phase D without mutating historical IP-3 corpus).",
-      "construction_eligible": true,
-      "in_dynamic_construction_group": true,
+      "construction_eligible": false,
+      "offline_dc_skip_reason": "HEIGHT_INVARIANCE_DC_SKIPPED",
+      "in_dynamic_construction_group": false,
       "live_route_smoke": false
     },
     {
       "case_id": "tg_m1_oabc_perp",
       "source_ref": "verify_phase_n:oabc_perp",
       "group": "model1_slm",
+      "polyhedral_local_positive_40": true,
       "evidence_class": "EXPOSED_REGRESSION",
       "problem_text": "Thầy giao bài: tứ diện OABC có OA, OB, OC vuông góc với nhau từng đôi một, OA = OB = OC = 3. Tính thể tích tứ diện OABC nhé.",
       "expected_solvability": "SOLVABLE",
@@ -561,7 +960,24 @@
           "unit": null
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_volume",
+          "answer": "9/2",
+          "coef": "9/2",
+          "dim": 0,
+          "unit": null,
+          "depends": [
+            "khoi_O_ABC"
+          ]
+        }
+      ],
+      "independent_oracle_a1": [
+        4.5
+      ],
       "construction_eligible": true,
+      "offline_dc_skip_reason": null,
       "in_dynamic_construction_group": true,
       "live_route_smoke": false
     },
@@ -569,6 +985,7 @@
       "case_id": "tg_m1_v7h_p1_04",
       "source_ref": "SLM_V7_HOLDOUT_MANIFEST:v7h_p1_04",
       "group": "model1_slm",
+      "polyhedral_local_positive_40": true,
       "evidence_class": "TARGETED_INTEGRATION_ACCEPTANCE",
       "problem_text": "Cho hình chóp tứ giác đều G.RSTU có cạnh đáy bằng 2a và mọi cạnh bên dài 2a√2. Tính thể tích của khối chóp G.RSTU.",
       "expected_solvability": "SOLVABLE",
@@ -584,7 +1001,24 @@
           "unit": "a"
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_volume",
+          "answer": "4a³√6/3",
+          "coef": "4√6/3",
+          "dim": 3,
+          "unit": "a",
+          "depends": [
+            "khoi_G_RSTU"
+          ]
+        }
+      ],
+      "independent_oracle_a1": [
+        3.265986323710904
+      ],
       "construction_eligible": true,
+      "offline_dc_skip_reason": null,
       "in_dynamic_construction_group": true,
       "live_route_smoke": false
     },
@@ -592,6 +1026,7 @@
       "case_id": "tg_m1_v7h_p1_05",
       "source_ref": "SLM_V7_HOLDOUT_MANIFEST:v7h_p1_05",
       "group": "model1_slm",
+      "polyhedral_local_positive_40": true,
       "evidence_class": "TARGETED_INTEGRATION_ACCEPTANCE",
       "problem_text": "Cho hình chóp tứ giác đều B.CDEF có cạnh đáy bằng 2a, các cạnh bên đều dài 3a. Tính khoảng cách từ C đến (BDE).",
       "expected_solvability": "SOLVABLE",
@@ -607,7 +1042,25 @@
           "unit": "a"
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_distance_point_plane",
+          "answer": "a√14/2",
+          "coef": "√14/2",
+          "dim": 1,
+          "unit": "a",
+          "depends": [
+            "C",
+            "mp_q1"
+          ]
+        }
+      ],
+      "independent_oracle_a1": [
+        1.8708286933869707
+      ],
       "construction_eligible": true,
+      "offline_dc_skip_reason": null,
       "in_dynamic_construction_group": true,
       "live_route_smoke": false
     },
@@ -615,6 +1068,7 @@
       "case_id": "tg_m1_v7h_p1_06",
       "source_ref": "SLM_V7_HOLDOUT_MANIFEST:v7h_p1_06",
       "group": "model1_slm",
+      "polyhedral_local_positive_40": true,
       "evidence_class": "TARGETED_INTEGRATION_ACCEPTANCE",
       "problem_text": "Xét hình chóp tứ giác đều Y.MNPQ có cạnh đáy bằng 4a và tất cả các cạnh bên dài 3a√2. Hãy xác định thể tích khối chóp Y.MNPQ.",
       "expected_solvability": "SOLVABLE",
@@ -630,7 +1084,24 @@
           "unit": "a"
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_volume",
+          "answer": "16a³√10/3",
+          "coef": "16√10/3",
+          "dim": 3,
+          "unit": "a",
+          "depends": [
+            "khoi_Y_MNPQ"
+          ]
+        }
+      ],
+      "independent_oracle_a1": [
+        16.865480854231357
+      ],
       "construction_eligible": true,
+      "offline_dc_skip_reason": null,
       "in_dynamic_construction_group": true,
       "live_route_smoke": false
     },
@@ -638,6 +1109,7 @@
       "case_id": "tg_m1_v7h_p2_01",
       "source_ref": "SLM_V7_HOLDOUT_MANIFEST:v7h_p2_01",
       "group": "model1_slm",
+      "polyhedral_local_positive_40": true,
       "evidence_class": "TARGETED_INTEGRATION_ACCEPTANCE",
       "problem_text": "Cho chóp Z.EFGH, đáy EFGH là hình chữ nhật với kích thước EF=a, FG=3a. Đường thẳng ZE vuông góc cùng (EFGH) và ZE=2a. Xác định khoảng cách từ E tới (ZFH).",
       "expected_solvability": "SOLVABLE",
@@ -653,7 +1125,25 @@
           "unit": "a"
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_distance_point_plane",
+          "answer": "6a/7",
+          "coef": "6/7",
+          "dim": 1,
+          "unit": "a",
+          "depends": [
+            "E",
+            "mp_q1"
+          ]
+        }
+      ],
+      "independent_oracle_a1": [
+        0.8571428571428571
+      ],
       "construction_eligible": true,
+      "offline_dc_skip_reason": null,
       "in_dynamic_construction_group": true,
       "live_route_smoke": false
     },
@@ -661,6 +1151,7 @@
       "case_id": "tg_m1_v7h_p2_02",
       "source_ref": "SLM_V7_HOLDOUT_MANIFEST:v7h_p2_02",
       "group": "model1_slm",
+      "polyhedral_local_positive_40": true,
       "evidence_class": "TARGETED_INTEGRATION_ACCEPTANCE",
       "problem_text": "Xét hình chóp W.KLMN có đáy KLMN là hình vuông cạnh 3a. Biết WK⊥(KLMN), góc hợp bởi WM và (KLMN) đạt 60 độ. Tính thể tích khối chóp W.KLMN.",
       "expected_solvability": "SOLVABLE",
@@ -676,7 +1167,24 @@
           "unit": "a"
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_volume",
+          "answer": "9a³√6",
+          "coef": "9√6",
+          "dim": 3,
+          "unit": "a",
+          "depends": [
+            "khoi_W_KLMN"
+          ]
+        }
+      ],
+      "independent_oracle_a1": [
+        22.045407685048602
+      ],
       "construction_eligible": true,
+      "offline_dc_skip_reason": null,
       "in_dynamic_construction_group": true,
       "live_route_smoke": false
     },
@@ -684,6 +1192,7 @@
       "case_id": "tg_m1_v7h_p2_03",
       "source_ref": "SLM_V7_HOLDOUT_MANIFEST:v7h_p2_03",
       "group": "model1_slm",
+      "polyhedral_local_positive_40": true,
       "evidence_class": "TARGETED_INTEGRATION_ACCEPTANCE",
       "problem_text": "Cho chóp L.PQRS, đáy PQRS là hình chữ nhật với kích thước PQ=2a, QR=a√5. Đường thẳng LP vuông góc cùng (PQRS) và LP=a√3. Xác định khoảng cách từ P tới (LQS).",
       "expected_solvability": "SOLVABLE",
@@ -699,7 +1208,25 @@
           "unit": "a"
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_distance_point_plane",
+          "answer": "2a√705/47",
+          "coef": "2√705/47",
+          "dim": 1,
+          "unit": "a",
+          "depends": [
+            "P",
+            "mp_q1"
+          ]
+        }
+      ],
+      "independent_oracle_a1": [
+        1.129865365732064
+      ],
       "construction_eligible": true,
+      "offline_dc_skip_reason": null,
       "in_dynamic_construction_group": true,
       "live_route_smoke": false
     },
@@ -707,6 +1234,7 @@
       "case_id": "tg_m1_v7h_p2_04",
       "source_ref": "SLM_V7_HOLDOUT_MANIFEST:v7h_p2_04",
       "group": "model1_slm",
+      "polyhedral_local_positive_40": true,
       "evidence_class": "TARGETED_INTEGRATION_ACCEPTANCE",
       "problem_text": "Xét hình chóp G.RSTU có đáy RSTU là hình vuông cạnh 2a√2. Biết GR⊥(RSTU), góc hợp bởi GT và (RSTU) đạt 45 độ. Tính thể tích khối chóp G.RSTU.",
       "expected_solvability": "SOLVABLE",
@@ -722,7 +1250,24 @@
           "unit": "a"
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_volume",
+          "answer": "32a³/3",
+          "coef": "32/3",
+          "dim": 3,
+          "unit": "a",
+          "depends": [
+            "khoi_G_RSTU"
+          ]
+        }
+      ],
+      "independent_oracle_a1": [
+        10.666666666666666
+      ],
       "construction_eligible": true,
+      "offline_dc_skip_reason": null,
       "in_dynamic_construction_group": true,
       "live_route_smoke": false
     },
@@ -730,6 +1275,7 @@
       "case_id": "tg_m1_v7h_p2_05",
       "source_ref": "SLM_V7_HOLDOUT_MANIFEST:v7h_p2_05",
       "group": "model1_slm",
+      "polyhedral_local_positive_40": true,
       "evidence_class": "TARGETED_INTEGRATION_ACCEPTANCE",
       "problem_text": "Cho chóp B.CDEF, đáy CDEF là hình chữ nhật với kích thước CD=a√2, DE=2a. Đường thẳng BC vuông góc cùng (CDEF) và BC=3a. Xác định khoảng cách từ C tới (BDF).",
       "expected_solvability": "SOLVABLE",
@@ -745,7 +1291,25 @@
           "unit": "a"
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_distance_point_plane",
+          "answer": "6a√31/31",
+          "coef": "6√31/31",
+          "dim": 1,
+          "unit": "a",
+          "depends": [
+            "C",
+            "mp_q1"
+          ]
+        }
+      ],
+      "independent_oracle_a1": [
+        1.0776318121606494
+      ],
       "construction_eligible": true,
+      "offline_dc_skip_reason": null,
       "in_dynamic_construction_group": true,
       "live_route_smoke": false
     },
@@ -753,6 +1317,7 @@
       "case_id": "tg_m1_v7h_p2_06",
       "source_ref": "SLM_V7_HOLDOUT_MANIFEST:v7h_p2_06",
       "group": "model1_slm",
+      "polyhedral_local_positive_40": true,
       "evidence_class": "TARGETED_INTEGRATION_ACCEPTANCE",
       "problem_text": "Xét hình chóp Y.MNPQ có đáy MNPQ là hình vuông cạnh a√5. Biết YM⊥(MNPQ), góc hợp bởi YP và (MNPQ) đạt 30 độ. Tính thể tích khối chóp Y.MNPQ.",
       "expected_solvability": "SOLVABLE",
@@ -768,14 +1333,32 @@
           "unit": "a"
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_volume",
+          "answer": "5a³√30/9",
+          "coef": "5√30/9",
+          "dim": 3,
+          "unit": "a",
+          "depends": [
+            "khoi_Y_MNPQ"
+          ]
+        }
+      ],
+      "independent_oracle_a1": [
+        3.042903097250923
+      ],
       "construction_eligible": true,
-      "in_dynamic_construction_group": false,
+      "offline_dc_skip_reason": null,
+      "in_dynamic_construction_group": true,
       "live_route_smoke": false
     },
     {
       "case_id": "tg_m1_v7h_p2_07",
       "source_ref": "SLM_V7_HOLDOUT_MANIFEST:v7h_p2_07",
       "group": "model1_slm",
+      "polyhedral_local_positive_40": true,
       "evidence_class": "TARGETED_INTEGRATION_ACCEPTANCE",
       "problem_text": "Cho chóp H.UVWX, đáy UVWX là hình chữ nhật với kích thước UV=3a, VW=4a. Đường thẳng HU vuông góc cùng (UVWX) và HU=2a. Xác định khoảng cách từ U tới (HVX).",
       "expected_solvability": "SOLVABLE",
@@ -791,7 +1374,25 @@
           "unit": "a"
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_distance_point_plane",
+          "answer": "12a√61/61",
+          "coef": "12√61/61",
+          "dim": 1,
+          "unit": "a",
+          "depends": [
+            "U",
+            "mp_q1"
+          ]
+        }
+      ],
+      "independent_oracle_a1": [
+        1.5364425591947517
+      ],
       "construction_eligible": true,
+      "offline_dc_skip_reason": null,
       "in_dynamic_construction_group": false,
       "live_route_smoke": false
     },
@@ -799,6 +1400,7 @@
       "case_id": "tg_m1_v7h_p2_08",
       "source_ref": "SLM_V7_HOLDOUT_MANIFEST:v7h_p2_08",
       "group": "model1_slm",
+      "polyhedral_local_positive_40": true,
       "evidence_class": "TARGETED_INTEGRATION_ACCEPTANCE",
       "problem_text": "Xét hình chóp C.ABDE có đáy ABDE là hình vuông cạnh 4a. Biết CA⊥(ABDE), góc hợp bởi CD và (ABDE) đạt 60 độ. Tính thể tích khối chóp C.ABDE.",
       "expected_solvability": "SOLVABLE",
@@ -814,7 +1416,24 @@
           "unit": "a"
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_volume",
+          "answer": "64a³√6/3",
+          "coef": "64√6/3",
+          "dim": 3,
+          "unit": "a",
+          "depends": [
+            "khoi_C_ABDE"
+          ]
+        }
+      ],
+      "independent_oracle_a1": [
+        52.255781179374466
+      ],
       "construction_eligible": true,
+      "offline_dc_skip_reason": null,
       "in_dynamic_construction_group": false,
       "live_route_smoke": false
     },
@@ -822,6 +1441,7 @@
       "case_id": "tg_m1_v7h_p2_09",
       "source_ref": "SLM_V7_HOLDOUT_MANIFEST:v7h_p2_09",
       "group": "model1_slm",
+      "polyhedral_local_positive_40": true,
       "evidence_class": "TARGETED_INTEGRATION_ACCEPTANCE",
       "problem_text": "Cho chóp N.GHIK, đáy GHIK là hình chữ nhật với kích thước GH=2a, HI=a√7. Đường thẳng NG vuông góc cùng (GHIK) và NG=2a√2. Xác định khoảng cách từ G tới (NHK).",
       "expected_solvability": "SOLVABLE",
@@ -837,7 +1457,25 @@
           "unit": "a"
         }
       },
-      "construction_eligible": true,
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_distance_point_plane",
+          "answer": "2a√406/29",
+          "coef": "2√406/29",
+          "dim": 1,
+          "unit": "a",
+          "depends": [
+            "G",
+            "mp_q1"
+          ]
+        }
+      ],
+      "independent_oracle_a1": [
+        1.3896166675593025
+      ],
+      "construction_eligible": false,
+      "offline_dc_skip_reason": "SLM_NO_DC_PLANS",
       "in_dynamic_construction_group": false,
       "live_route_smoke": false
     },
@@ -845,6 +1483,7 @@
       "case_id": "tg_m1_v7h_p2_10",
       "source_ref": "SLM_V7_HOLDOUT_MANIFEST:v7h_p2_10",
       "group": "model1_slm",
+      "polyhedral_local_positive_40": true,
       "evidence_class": "TARGETED_INTEGRATION_ACCEPTANCE",
       "problem_text": "Xét hình chóp P.ABCD có đáy ABCD là hình vuông cạnh a√6. Biết PA⊥(ABCD), góc hợp bởi PC và (ABCD) đạt 45 độ. Tính thể tích khối chóp P.ABCD.",
       "expected_solvability": "SOLVABLE",
@@ -860,7 +1499,24 @@
           "unit": "a"
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_volume",
+          "answer": "4a³√3",
+          "coef": "4√3",
+          "dim": 3,
+          "unit": "a",
+          "depends": [
+            "khoi_P_ABCD"
+          ]
+        }
+      ],
+      "independent_oracle_a1": [
+        6.928203230275509
+      ],
       "construction_eligible": true,
+      "offline_dc_skip_reason": null,
       "in_dynamic_construction_group": false,
       "live_route_smoke": false
     },
@@ -868,6 +1524,7 @@
       "case_id": "tg_m1_v7h_p3_05",
       "source_ref": "SLM_V7_HOLDOUT_MANIFEST:v7h_p3_05",
       "group": "model1_slm",
+      "polyhedral_local_positive_40": true,
       "evidence_class": "TARGETED_INTEGRATION_ACCEPTANCE",
       "problem_text": "Cho khối chóp C.ABDE có đáy ABDE là hình bình hành với AB=3a, AE=2a, góc BAE=60°. Đoạn CA vuông góc với đáy (ABDE), CA=2a√3. Tính thể tích C.ABDE.",
       "expected_solvability": "SOLVABLE",
@@ -883,7 +1540,24 @@
           "unit": "a"
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_volume",
+          "answer": "6a³",
+          "coef": "6",
+          "dim": 3,
+          "unit": "a",
+          "depends": [
+            "khoi_C_ABDE"
+          ]
+        }
+      ],
+      "independent_oracle_a1": [
+        6.0
+      ],
       "construction_eligible": true,
+      "offline_dc_skip_reason": null,
       "in_dynamic_construction_group": true,
       "live_route_smoke": false
     },
@@ -891,6 +1565,7 @@
       "case_id": "tg_m1_v7h_p3_06",
       "source_ref": "SLM_V7_HOLDOUT_MANIFEST:v7h_p3_06",
       "group": "model1_slm",
+      "polyhedral_local_positive_40": true,
       "evidence_class": "TARGETED_INTEGRATION_ACCEPTANCE",
       "problem_text": "Cho khối chóp N.GHIK có đáy GHIK là hình bình hành với GH=4a, GK=2a, góc HGK=60°. Đoạn NG vuông góc với đáy (GHIK), NG=a√6. Tính thể tích N.GHIK.",
       "expected_solvability": "SOLVABLE",
@@ -906,7 +1581,24 @@
           "unit": "a"
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_volume",
+          "answer": "4a³√2",
+          "coef": "4√2",
+          "dim": 3,
+          "unit": "a",
+          "depends": [
+            "khoi_N_GHIK"
+          ]
+        }
+      ],
+      "independent_oracle_a1": [
+        5.656854249492381
+      ],
       "construction_eligible": true,
+      "offline_dc_skip_reason": null,
       "in_dynamic_construction_group": true,
       "live_route_smoke": false
     },
@@ -914,6 +1606,7 @@
       "case_id": "tg_m1_v7h_p3_07",
       "source_ref": "SLM_V7_HOLDOUT_MANIFEST:v7h_p3_07",
       "group": "model1_slm",
+      "polyhedral_local_positive_40": true,
       "evidence_class": "TARGETED_INTEGRATION_ACCEPTANCE",
       "problem_text": "Cho khối chóp P.ABCD có đáy ABCD là hình bình hành với AB=5a, AD=3a, góc BAD=60°. Đoạn PA vuông góc với đáy (ABCD), PA=4a. Tính thể tích P.ABCD.",
       "expected_solvability": "SOLVABLE",
@@ -929,7 +1622,24 @@
           "unit": "a"
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_volume",
+          "answer": "10a³√3",
+          "coef": "10√3",
+          "dim": 3,
+          "unit": "a",
+          "depends": [
+            "khoi_P_ABCD"
+          ]
+        }
+      ],
+      "independent_oracle_a1": [
+        17.320508075688775
+      ],
       "construction_eligible": true,
+      "offline_dc_skip_reason": null,
       "in_dynamic_construction_group": false,
       "live_route_smoke": false
     },
@@ -937,6 +1647,7 @@
       "case_id": "tg_m1_v7h_p5_05",
       "source_ref": "SLM_V7_HOLDOUT_MANIFEST:v7h_p5_05",
       "group": "model1_slm",
+      "polyhedral_local_positive_40": true,
       "evidence_class": "TARGETED_INTEGRATION_ACCEPTANCE",
       "problem_text": "Xét hình chóp C.ABD có ABD là tam giác đều cạnh 3a. Gọi G là trọng tâm tam giác ABD. Cạnh CG vuông góc với đáy (ABD), góc giữa đường thẳng CA và (ABD) bằng 60 độ. Tính thể tích C.ABD.",
       "expected_solvability": "SOLVABLE",
@@ -952,14 +1663,32 @@
           "unit": "a"
         }
       },
-      "construction_eligible": true,
-      "in_dynamic_construction_group": true,
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_volume",
+          "answer": "9a³√3/4",
+          "coef": "9√3/4",
+          "dim": 3,
+          "unit": "a",
+          "depends": [
+            "khoi_C_ABD"
+          ]
+        }
+      ],
+      "independent_oracle_a1": [
+        3.897114317029974
+      ],
+      "construction_eligible": false,
+      "offline_dc_skip_reason": "SLM_NO_DC_PLANS",
+      "in_dynamic_construction_group": false,
       "live_route_smoke": false
     },
     {
       "case_id": "tg_m1_v7h_p5_06",
       "source_ref": "SLM_V7_HOLDOUT_MANIFEST:v7h_p5_06",
       "group": "model1_slm",
+      "polyhedral_local_positive_40": true,
       "evidence_class": "TARGETED_INTEGRATION_ACCEPTANCE",
       "problem_text": "Xét hình chóp N.GHK có GHK là tam giác đều cạnh 2a√3. Gọi O là trọng tâm tam giác GHK. Cạnh NO vuông góc với đáy (GHK), góc giữa đường thẳng NG và (GHK) bằng 45 độ. Tính thể tích N.GHK.",
       "expected_solvability": "SOLVABLE",
@@ -975,7 +1704,24 @@
           "unit": "a"
         }
       },
-      "construction_eligible": true,
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_volume",
+          "answer": "2a³√3",
+          "coef": "2√3",
+          "dim": 3,
+          "unit": "a",
+          "depends": [
+            "khoi_N_GHK"
+          ]
+        }
+      ],
+      "independent_oracle_a1": [
+        3.4641016151377544
+      ],
+      "construction_eligible": false,
+      "offline_dc_skip_reason": "SLM_NO_DC_PLANS",
       "in_dynamic_construction_group": false,
       "live_route_smoke": false
     },
@@ -983,6 +1729,7 @@
       "case_id": "tg_m1_v7h_p5_07",
       "source_ref": "SLM_V7_HOLDOUT_MANIFEST:v7h_p5_07",
       "group": "model1_slm",
+      "polyhedral_local_positive_40": true,
       "evidence_class": "TARGETED_INTEGRATION_ACCEPTANCE",
       "problem_text": "Xét hình chóp P.IJK có IJK là tam giác đều cạnh 6a. Gọi G là trọng tâm tam giác IJK. Cạnh PG vuông góc với đáy (IJK), góc giữa đường thẳng PI và (IJK) bằng 30 độ. Tính thể tích P.IJK.",
       "expected_solvability": "SOLVABLE",
@@ -998,7 +1745,24 @@
           "unit": "a"
         }
       },
-      "construction_eligible": true,
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_volume",
+          "answer": "6a³√3",
+          "coef": "6√3",
+          "dim": 3,
+          "unit": "a",
+          "depends": [
+            "khoi_P_IJK"
+          ]
+        }
+      ],
+      "independent_oracle_a1": [
+        10.392304845413264
+      ],
+      "construction_eligible": false,
+      "offline_dc_skip_reason": "SLM_NO_DC_PLANS",
       "in_dynamic_construction_group": false,
       "live_route_smoke": false
     },
@@ -1022,6 +1786,23 @@
           "unit": "a"
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_radius",
+          "answer": "3a/2",
+          "coef": "3/2",
+          "dim": 1,
+          "unit": "a",
+          "depends": [
+            "khoi_cong_sph1"
+          ]
+        }
+      ],
+      "independent_formula": "R = VA^2/(2*sqrt(VA^2-OA^2)) = 3/(2*1)",
+      "independent_oracle_a1": [
+        1.5
+      ],
       "verified_entities": [
         "V.ABCD",
         "()"
@@ -1072,6 +1853,23 @@
           "unit": "a"
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_radius",
+          "answer": "a√3",
+          "coef": "√3",
+          "dim": 1,
+          "unit": "a",
+          "depends": [
+            "khoi_cong_sph1"
+          ]
+        }
+      ],
+      "independent_formula": "R = sqrt(AB^2+AD^2+SA^2)/2 = sqrt(12)/2",
+      "independent_oracle_a1": [
+        1.732050807569
+      ],
       "verified_entities": [
         "S.ABCD",
         "()"
@@ -1122,6 +1920,23 @@
           "unit": "a"
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_radius",
+          "answer": "13a/2",
+          "coef": "13/2",
+          "dim": 1,
+          "unit": "a",
+          "depends": [
+            "khoi_cong_sph1"
+          ]
+        }
+      ],
+      "independent_formula": "R = sqrt((AC/2)^2 + (SA/2)^2) = sqrt(2.5^2+6^2)",
+      "independent_oracle_a1": [
+        6.5
+      ],
       "verified_entities": [
         "S.ABC",
         "()"
@@ -1174,6 +1989,23 @@
           "unit": "a"
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_radius",
+          "answer": "3a",
+          "coef": "3",
+          "dim": 1,
+          "unit": "a",
+          "depends": [
+            "khoi_cong_sph1"
+          ]
+        }
+      ],
+      "independent_formula": "R = sqrt(AB^2+AD^2+SA^2)/2 = sqrt(4+16+16)/2",
+      "independent_oracle_a1": [
+        3.0
+      ],
       "verified_entities": [
         "S.ABCD",
         "()"
@@ -1226,6 +2058,23 @@
           "unit": "a"
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_radius",
+          "answer": "7a/2",
+          "coef": "7/2",
+          "dim": 1,
+          "unit": "a",
+          "depends": [
+            "khoi_cong_sph1"
+          ]
+        }
+      ],
+      "independent_formula": "R = sqrt(AB^2+AD^2+AA'^2)/2 = sqrt(4+9+36)/2",
+      "independent_oracle_a1": [
+        3.5
+      ],
       "verified_entities": [
         "ABCD.A'B'C'D'",
         "()"
@@ -1278,6 +2127,23 @@
           "unit": "a"
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_radius",
+          "answer": "13a/2",
+          "coef": "13/2",
+          "dim": 1,
+          "unit": "a",
+          "depends": [
+            "khoi_cong_sph1"
+          ]
+        }
+      ],
+      "independent_formula": "R = sqrt((AC/2)^2 + (AA'/2)^2) = sqrt(2.5^2+6^2)",
+      "independent_oracle_a1": [
+        6.5
+      ],
       "verified_entities": [
         "ABC.A'B'C'",
         "()"
@@ -1330,6 +2196,23 @@
           "unit": "a"
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_radius",
+          "answer": "2a",
+          "coef": "2",
+          "dim": 1,
+          "unit": "a",
+          "depends": [
+            "khoi_cong_sph1"
+          ]
+        }
+      ],
+      "independent_formula": "r = side/2 = 4/2",
+      "independent_oracle_a1": [
+        2.0
+      ],
       "verified_entities": [
         "ABCD.A'B'C'D'",
         "()"
@@ -1380,6 +2263,23 @@
           "unit": "a"
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_radius",
+          "answer": "3a/2",
+          "coef": "3/2",
+          "dim": 1,
+          "unit": "a",
+          "depends": [
+            "khoi_cong_sph1"
+          ]
+        }
+      ],
+      "independent_formula": "r = 3V/S_tp; V=(1/3)*36*4=48, slant=5, S=36+60=96 => 144/96",
+      "independent_oracle_a1": [
+        1.5
+      ],
       "verified_entities": [
         "S.ABCD",
         "()"
@@ -1430,6 +2330,23 @@
           "unit": "a"
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_surface_area",
+          "answer": "169πa²",
+          "coef": "169π",
+          "dim": 2,
+          "unit": "a",
+          "depends": [
+            "khoi_cong_sph1"
+          ]
+        }
+      ],
+      "independent_formula": "S = 4*pi*R^2 = pi*(AB^2+AD^2+SA^2) = pi*(9+16+144)",
+      "independent_oracle_a1": [
+        530.929158456675
+      ],
       "verified_entities": [
         "S.ABCD",
         "()"
@@ -1482,6 +2399,23 @@
           "unit": "a"
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_radius",
+          "answer": "3a/4",
+          "coef": "3/4",
+          "dim": 1,
+          "unit": "a",
+          "depends": [
+            "khoi_cong_sph1"
+          ]
+        }
+      ],
+      "independent_formula": "r = 3V/sum(S_faces); V=8, faces=6+6+10+10=32 => 24/32",
+      "independent_oracle_a1": [
+        0.75
+      ],
       "verified_entities": [
         "S.ABC",
         "()"
@@ -1534,6 +2468,23 @@
           "unit": "a"
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": "ask_curved_volume",
+          "answer": "36πa³",
+          "coef": "36π",
+          "dim": 3,
+          "unit": "a",
+          "depends": [
+            "khoi_cong_sph1"
+          ]
+        }
+      ],
+      "independent_formula": "2R = sqrt(4+16+16)=6 => R=3 => V=(4/3)*pi*27",
+      "independent_oracle_a1": [
+        113.097335529233
+      ],
       "verified_entities": [
         "ABCD.A'B'C'D'",
         "()"
@@ -1586,6 +2537,21 @@
           "unit": "a"
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": null,
+          "answer": "15πa²",
+          "coef": "15π",
+          "dim": 2,
+          "unit": "a",
+          "depends": []
+        }
+      ],
+      "independent_formula": "S_xq = pi*r*sqrt(r^2+h^2) = pi*3*5",
+      "independent_oracle_a1": [
+        47.123889803847
+      ],
       "verified_entities": [
         "(N)"
       ],
@@ -1631,6 +2597,21 @@
           "unit": "a"
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": null,
+          "answer": "96πa²",
+          "coef": "96π",
+          "dim": 2,
+          "unit": "a",
+          "depends": []
+        }
+      ],
+      "independent_formula": "S_tp = pi*r*(sqrt(r^2+h^2)+r) = pi*6*(10+6)",
+      "independent_oracle_a1": [
+        301.59289474462
+      ],
       "verified_entities": [
         "(N)"
       ],
@@ -1676,6 +2657,21 @@
           "unit": "a"
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": null,
+          "answer": "8πa³",
+          "coef": "8π",
+          "dim": 3,
+          "unit": "a",
+          "depends": []
+        }
+      ],
+      "independent_formula": "V = (1/3)*pi*r^2*h = (1/3)*pi*4*6",
+      "independent_oracle_a1": [
+        25.132741228718
+      ],
       "verified_entities": [
         "(N)"
       ],
@@ -1721,6 +2717,21 @@
           "unit": "a"
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": null,
+          "answer": "100πa³",
+          "coef": "100π",
+          "dim": 3,
+          "unit": "a",
+          "depends": []
+        }
+      ],
+      "independent_formula": "V = (1/3)*pi*r^2*h = (1/3)*pi*25*12",
+      "independent_oracle_a1": [
+        314.159265358979
+      ],
       "verified_entities": [
         "(N)"
       ],
@@ -1766,6 +2777,21 @@
           "unit": "a"
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": null,
+          "answer": "40πa²",
+          "coef": "40π",
+          "dim": 2,
+          "unit": "a",
+          "depends": []
+        }
+      ],
+      "independent_formula": "S_xq = 2*pi*r*h = 2*pi*4*5",
+      "independent_oracle_a1": [
+        125.663706143592
+      ],
       "verified_entities": [
         "(T)"
       ],
@@ -1811,6 +2837,21 @@
           "unit": "a"
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": null,
+          "answer": "42πa²",
+          "coef": "42π",
+          "dim": 2,
+          "unit": "a",
+          "depends": []
+        }
+      ],
+      "independent_formula": "S_tp = 2*pi*r*(h+r) = 2*pi*3*(4+3)",
+      "independent_oracle_a1": [
+        131.946891450771
+      ],
       "verified_entities": [
         "(T)"
       ],
@@ -1856,6 +2897,21 @@
           "unit": "a"
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": null,
+          "answer": "20πa³",
+          "coef": "20π",
+          "dim": 3,
+          "unit": "a",
+          "depends": []
+        }
+      ],
+      "independent_formula": "V = pi*r^2*h = pi*4*5",
+      "independent_oracle_a1": [
+        62.831853071796
+      ],
       "verified_entities": [
         "(T)"
       ],
@@ -1901,6 +2957,21 @@
           "unit": "a"
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": null,
+          "answer": "36πa²",
+          "coef": "36π",
+          "dim": 2,
+          "unit": "a",
+          "depends": []
+        }
+      ],
+      "independent_formula": "S = 4*pi*R^2 = 4*pi*9",
+      "independent_oracle_a1": [
+        113.097335529233
+      ],
       "verified_entities": [
         "(S)"
       ],
@@ -1946,6 +3017,21 @@
           "unit": "a"
         }
       },
+      "expected_goal_bindings": [
+        {
+          "goal_id": "q1",
+          "measure_rule": null,
+          "answer": "36πa³",
+          "coef": "36π",
+          "dim": 3,
+          "unit": "a",
+          "depends": []
+        }
+      ],
+      "independent_formula": "V = (4/3)*pi*R^3 = (4/3)*pi*27",
+      "independent_oracle_a1": [
+        113.097335529233
+      ],
       "verified_entities": [
         "(S)"
       ],
@@ -2074,7 +3160,9 @@
       "expected_refusal_class": "unstated_or_conditional_fact",
       "construction_eligible": false,
       "in_dynamic_construction_group": false,
-      "live_route_smoke": false
+      "live_route_smoke": false,
+      "negative_subclass": "unsupported_conditional_wording",
+      "expected_failure_category": "capability_gap"
     },
     {
       "case_id": "tg_neg_cond_02",
@@ -2089,7 +3177,9 @@
       "expected_refusal_class": "unstated_or_conditional_fact",
       "construction_eligible": false,
       "in_dynamic_construction_group": false,
-      "live_route_smoke": false
+      "live_route_smoke": false,
+      "negative_subclass": "unsupported_conditional_wording",
+      "expected_failure_category": "capability_gap"
     },
     {
       "case_id": "tg_neg_cond_03",
@@ -2104,7 +3194,9 @@
       "expected_refusal_class": "unstated_or_conditional_fact",
       "construction_eligible": false,
       "in_dynamic_construction_group": false,
-      "live_route_smoke": false
+      "live_route_smoke": false,
+      "negative_subclass": "mathematically_underdetermined",
+      "expected_failure_category": "insufficient_specification"
     },
     {
       "case_id": "tg_neg_scope_cmr1",
@@ -2254,7 +3346,13 @@
       "expected_refusal_class": "negation",
       "construction_eligible": false,
       "in_dynamic_construction_group": false,
-      "live_route_smoke": false
+      "live_route_smoke": false,
+      "fallback_policy_audit": {
+        "local_extraction_mode": "LOCAL_SLM_GROUNDING_REJECTED",
+        "local_failure_category": null,
+        "local_refusal_code": "INCONSISTENT_FACTS",
+        "compliant_with_zero_missing_data_fallback": true
+      }
     },
     {
       "case_id": "tg_neg_neg_02",
@@ -2269,7 +3367,13 @@
       "expected_refusal_class": "negation",
       "construction_eligible": false,
       "in_dynamic_construction_group": false,
-      "live_route_smoke": false
+      "live_route_smoke": false,
+      "fallback_policy_audit": {
+        "local_extraction_mode": "LOCAL_SLM_GROUNDING_REJECTED",
+        "local_failure_category": null,
+        "local_refusal_code": "INCONSISTENT_FACTS",
+        "compliant_with_zero_missing_data_fallback": true
+      }
     }
   ]
 }

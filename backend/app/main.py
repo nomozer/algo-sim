@@ -1120,7 +1120,11 @@ MISSING_KEY_MSG = (
 #       Gate generalization, CMR proof-goal refusal on the parser path, scope gate, local-first runs the full local chain
 #       before any provider fallback, construction coverage, Model 2 `trained_policy` reaches the `/api/analyze` hook;
 #       row `160:route-d` MISS (`tests/test_cache_semantic_grounding_v4_invalidation.py`).
-CACHE_VERSION = "161"
+# 162 — 2026-11-29 (production-runtime-default-cutover, owner Stage 2 independent cutover): Phase C grounding closure
+#       + Phase E `_cached_regex` parser parity + `AXO_DYNAMIC_CONSTRUCTION_MODE="experimental"` Optimized M0 process-worker
+#       source default cutover (`HYBRID_ROUTE_MODE="live"` retained pending `typed-fact-next/2` curved/sphere fix);
+#       rows `161:route-d` / `161:route-d:dyn:*` MISS (`tests/test_cache_candidate_162_invalidation.py`).
+CACHE_VERSION = "162"
 
 #: Hai chế độ hợp lệ của kiến trúc chính thức Hybrid `/4` do máy chủ sở hữu:
 #: - `live` (mặc định): trích xuất có cấu trúc qua Gemini (`typed-fact-next/2`) khi cấu hình `GEMINI_API_KEY`.
@@ -1274,7 +1278,7 @@ def _policy_identity(route_policy: RoutePolicy) -> str:
     Chế độ xem trước nội bộ (`hybrid_preview_enabled=True`) tuyệt đối không được dùng cache sản phẩm."""
     if route_policy.hybrid_preview_enabled:
         raise ValueError("Route D preview must never use the product cache")
-    return ROUTE_D_CACHE_POLICY
+    return _effective_route_d_cache_policy()
 
 
 def _cache_lookup(session, key: str, policy_version: str | None = None) -> SimulationCache | None:
@@ -1482,7 +1486,15 @@ def _ngoai_pham_vi(text: str) -> dict | None:
 #: envelopes carrying them: its suffix keeps those rows apart. Off (default) ⇒ suffix `""` ⇒ unchanged `"<CACHE_VERSION>:route-d"`.
 from app.simulation.construction.integration import dynamic_cache_policy_suffix as _dynamic_cache_policy_suffix  # noqa: E402
 
-ROUTE_D_CACHE_POLICY = f"{CACHE_VERSION}:route-d" + _dynamic_cache_policy_suffix()
+_DEFAULT_ROUTE_D_CACHE_POLICY = f"{CACHE_VERSION}:route-d" + _dynamic_cache_policy_suffix()
+ROUTE_D_CACHE_POLICY = _DEFAULT_ROUTE_D_CACHE_POLICY
+
+
+def _effective_route_d_cache_policy() -> str:
+    """Resolve current Route D cache policy, honoring `ROUTE_D_CACHE_POLICY` overrides while separating runtime `off`/`experimental`/`trained_policy` env modes."""
+    if ROUTE_D_CACHE_POLICY != _DEFAULT_ROUTE_D_CACHE_POLICY:
+        return ROUTE_D_CACHE_POLICY
+    return f"{CACHE_VERSION}:route-d" + _dynamic_cache_policy_suffix()
 
 
 def _served_route_d(row: SimulationCache | None) -> dict | None:
@@ -1508,7 +1520,7 @@ def _store_route_d(session, key: str, text: str, response: dict) -> None:
         session.flush()        # same INSERT-before-DELETE trap as the LLM_ONLY write (see `analyze`)
     session.add(SimulationCache(key=key, problem_text=text, simulation_id=str(response["envelope"].get("simulation_id", "")),
                                 envelope_json=json.dumps(response, ensure_ascii=False), dsl_version=DSL_VERSION,
-                                policy_version=ROUTE_D_CACHE_POLICY))
+                                policy_version=_effective_route_d_cache_policy()))
     session.commit()
 
 
@@ -1640,7 +1652,7 @@ async def _analyze_hybrid_route(
     response, state = None, "none"
     if plan.cache_key is not None:
         with SessionLocal() as session:
-            row = _cache_lookup(session, plan.cache_key, ROUTE_D_CACHE_POLICY)
+            row = _cache_lookup(session, plan.cache_key, _effective_route_d_cache_policy())
             response = _served_route_d(row)
             if response is not None:
                 row.hit_count += 1

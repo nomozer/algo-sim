@@ -1,0 +1,51 @@
+{
+  "schema": "axo-live-provider-budget-receipt/1",
+  "generated_at_utc": "2026-11-28T17:10:38Z",
+  "model": "gemini-2.5-flash",
+  "manifest_sha256": "50aaba64b6bd3e6104cff0948182f6b1ee0ffd028ba903dae91e2da3e62f3aa0",
+  "preflight_model_verification": {
+    "model": "models/gemini-2.5-flash",
+    "display_name": "Gemini 2.5 Flash",
+    "version": "001",
+    "supported_generation_methods": [
+      "generateContent",
+      "countTokens",
+      "createCachedContent",
+      "batchGenerateContent"
+    ],
+    "input_token_limit": 1048576,
+    "output_token_limit": 65536,
+    "configured_max_output_tokens": 8192,
+    "configured_temperature": 0.0,
+    "pricing_usd_per_1m": {
+      "input": 0.3,
+      "output_plus_thinking": 2.5
+    },
+    "budget_enforced": {
+      "max_api_calls": 100,
+      "max_logical_calls": 45,
+      "max_attempts": 4,
+      "auto_stop_cost_usd": 4.5,
+      "hard_cost_cap_usd": 5.0
+    },
+    "preflight_passed": true
+  },
+  "authorized_caps": {
+    "max_http_attempts": 100,
+    "max_logical_calls": 45,
+    "max_retry_attempts": 4,
+    "auto_stop_cost_usd": 4.5,
+    "max_cost_usd": 5.0
+  },
+  "measured_usage": {
+    "actual_logical_calls": 25,
+    "actual_http_attempts": 25,
+    "retry_requests": 0,
+    "transient_hits": 0,
+    "prompt_tokens": 66798,
+    "output_plus_thoughts_tokens": 44763,
+    "measured_cost_usd": 0.131947,
+    "within_budget": true
+  },
+  "stop_reason": null
+}

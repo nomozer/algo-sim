@@ -2,12 +2,12 @@
 """Controlled feature-flagged integration adapter (`dynamic-construction-integration-adapter/1`).
 
 Implements `AXO_DYNAMIC_CONSTRUCTION_MODE` with 3 isolated modes:
-- `"off"` (default): runs ONLY verified product pipeline `function_route.run_fact_route` + `adapter4_route.build_adapter4_response`
+- `"experimental"` (default after Candidate 162 cutover): uses Dynamic Construction Planner ONLY when Source Gate
+  accepts, L0–L4 passes, Scene3D passes `validate_construction_continuity`, and execution completes within timeout;
+  otherwise fails closed or skips/falls back to verified Hybrid output (Hybrid stays answer authority).
+- `"off"` (instant rollback): runs ONLY verified product pipeline `function_route.run_fact_route` + `adapter4_route.build_adapter4_response`
 - `"shadow"`: serves verified product pipeline, runs Dynamic Construction Planner offline on Source-Gate-verified input,
   and emits `ShadowComparisonReceipt` without affecting user output or performing any external AI call
-- `"experimental"`: uses Dynamic Construction Planner ONLY when Source Gate accepts, L0–L4 passes, Scene3D passes
-  `validate_construction_continuity`, and execution completes within timeout; otherwise fails closed or safely falls
-  back ONLY to verified product output when the legacy path itself passes Source Gate + Kernel verification.
 """
 from __future__ import annotations
 
@@ -201,7 +201,7 @@ def verified_construction_for_served_result(
 
 
 def resolve_dynamic_construction_mode(explicit_mode: str | None = None) -> DynamicMode:
-    raw = (explicit_mode if explicit_mode is not None else os.environ.get("AXO_DYNAMIC_CONSTRUCTION_MODE", "off")).strip().lower()
+    raw = (explicit_mode if explicit_mode is not None else os.environ.get("AXO_DYNAMIC_CONSTRUCTION_MODE", "experimental")).strip().lower()
     if raw not in VALID_DYNAMIC_MODES:
         return "off"
     return raw  # type: ignore[return-value]

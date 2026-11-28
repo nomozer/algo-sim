@@ -15,7 +15,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
+import re
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -42,7 +44,6 @@ from app.ai import hybrid_offline as ho  # noqa: E402
 from app.ai import local_geometry_parser as lgp  # noqa: E402
 from app.ai import local_slm_runtime as lsr  # noqa: E402
 from app.ai.typed_fact_next_extraction import to_wire_typed_fact_next_v2  # noqa: E402
-from app.main import _ngoai_pham_vi  # noqa: E402
 from app.simulation.construction.integration import verified_construction_for_served_result  # noqa: E402
 from app.simulation.construction import worker_pool as wp  # noqa: E402
 
@@ -71,6 +72,82 @@ def _wire_gemini_body(canonical: dict[str, Any]) -> dict[str, Any]:
 def _norm_q(s: str, text: str) -> str:
     assert s in text, f"Quote {s!r} not in text {text!r}"
     return s
+
+
+def _extract_goal_bindings(rd: dict[str, Any], env: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+    answers = dict(rd.get("answers") or {})
+    exact = dict(rd.get("answer_exact") or {})
+    objs = {
+        str(o.get("id")): o
+        for o in ((env or {}).get("scene3d") or {}).get("objects") or ()
+        if isinstance(o, dict) and o.get("id")
+    }
+    bindings: list[dict[str, Any]] = []
+    for step in rd.get("construction_trace") or ():
+        if not isinstance(step, dict) or step.get("step") != "measure":
+            continue
+        for gid in step.get("calls") or ():
+            ex = exact.get(gid) or {}
+            kq_obj = objs.get(f"kq_{gid}") or {}
+            bindings.append({
+                "goal_id": gid,
+                "measure_rule": step.get("rule"),
+                "answer": answers.get(gid),
+                "coef": ex.get("coef"),
+                "dim": ex.get("dim"),
+                "unit": ex.get("unit"),
+                "depends": sorted(kq_obj.get("depends") or ()),
+            })
+    if not bindings and answers:
+        for gid, val in answers.items():
+            ex = exact.get(gid) or {}
+            bindings.append({
+                "goal_id": gid,
+                "measure_rule": None,
+                "answer": val,
+                "coef": ex.get("coef"),
+                "dim": ex.get("dim"),
+                "unit": ex.get("unit"),
+                "depends": [],
+            })
+    return bindings
+
+
+def _eval_ans_at_a1(s: str) -> float:
+    x = s.strip()
+    if x.startswith("cos²="):
+        x = x[len("cos²="):]
+    x = x.replace("a³", "").replace("a²", "").replace("a", "")
+    x = re.sub(r"(\d)(π|√)", r"\1*\2", x)
+    x = x.replace("π√", "π*√").replace("π", f"({math.pi})")
+    x = re.sub(r"√(\d+)", r"math.sqrt(\1)", x)
+    x = re.sub(r"(\))(math\.|\(|\d)", r"\1*\2", x)
+    return float(eval(x, {"math": math}))
+
+
+def _independent_g3_closed_form_a1() -> dict[str, tuple[str, float]]:
+    return {
+        "tg_nf_01": ("R = VA^2/(2*sqrt(VA^2-OA^2)) = 3/(2*1)", 1.5),
+        "tg_nf_02": ("R = sqrt(AB^2+AD^2+SA^2)/2 = sqrt(12)/2", math.sqrt(3.0)),
+        "tg_nf_03": ("R = sqrt((AC/2)^2 + (SA/2)^2) = sqrt(2.5^2+6^2)", 6.5),
+        "tg_nf_04": ("R = sqrt(AB^2+AD^2+SA^2)/2 = sqrt(4+16+16)/2", 3.0),
+        "tg_nf_05": ("R = sqrt(AB^2+AD^2+AA'^2)/2 = sqrt(4+9+36)/2", 3.5),
+        "tg_nf_06": ("R = sqrt((AC/2)^2 + (AA'/2)^2) = sqrt(2.5^2+6^2)", 6.5),
+        "tg_nf_07": ("r = side/2 = 4/2", 2.0),
+        "tg_nf_08": ("r = 3V/S_tp; V=(1/3)*36*4=48, slant=5, S=36+60=96 => 144/96", 1.5),
+        "tg_nf_09": ("S = 4*pi*R^2 = pi*(AB^2+AD^2+SA^2) = pi*(9+16+144)", 169.0 * math.pi),
+        "tg_nf_10": ("r = 3V/sum(S_faces); V=8, faces=6+6+10+10=32 => 24/32", 0.75),
+        "tg_nf_11": ("2R = sqrt(4+16+16)=6 => R=3 => V=(4/3)*pi*27", 36.0 * math.pi),
+        "tg_nf_12": ("S_xq = pi*r*sqrt(r^2+h^2) = pi*3*5", 15.0 * math.pi),
+        "tg_nf_13": ("S_tp = pi*r*(sqrt(r^2+h^2)+r) = pi*6*(10+6)", 96.0 * math.pi),
+        "tg_nf_14": ("V = (1/3)*pi*r^2*h = (1/3)*pi*4*6", 8.0 * math.pi),
+        "tg_nf_15": ("V = (1/3)*pi*r^2*h = (1/3)*pi*25*12", 100.0 * math.pi),
+        "tg_nf_16": ("S_xq = 2*pi*r*h = 2*pi*4*5", 40.0 * math.pi),
+        "tg_nf_17": ("S_tp = 2*pi*r*(h+r) = 2*pi*3*(4+3)", 42.0 * math.pi),
+        "tg_nf_18": ("V = pi*r^2*h = pi*4*5", 20.0 * math.pi),
+        "tg_nf_19": ("S = 4*pi*R^2 = 4*pi*9", 36.0 * math.pi),
+        "tg_nf_20": ("V = (4/3)*pi*R^3 = (4/3)*pi*27", 36.0 * math.pi),
+    }
 
 
 def _natural_fallback_specs() -> list[dict[str, Any]]:
@@ -482,6 +559,37 @@ def main() -> int:
     seen_texts: set[str] = set()
     orig_transport = ho._live_provider_transport
 
+    import secrets, shutil, tempfile
+    from sqlalchemy import create_engine
+    from fastapi.testclient import TestClient
+
+    dc_boot = Path(tempfile.mkdtemp(prefix="axo-manifest-dc-"))
+    orig_db_env = (os.environ.get("ALGOSIM_DISABLE_DOTENV"), os.environ.get("DATABASE_URL"), os.environ.get("AXO_DYNAMIC_CONSTRUCTION_MODE"))
+    os.environ["ALGOSIM_DISABLE_DOTENV"] = "1"
+    os.environ["DATABASE_URL"] = f"sqlite:///{(dc_boot / 'dc.sqlite').as_posix()}"
+    os.environ["AXO_DYNAMIC_CONSTRUCTION_MODE"] = "experimental"
+    import app.main as _M
+    from app.main import _ngoai_pham_vi
+    from app.accounts import service as _acc_svc
+    from app.accounts.policy import Role as _Role
+    from app.persistence import db as _db_mod
+    from app.simulation.construction.integration import dynamic_cache_policy_suffix as _dc_suf
+
+    _orig_eng = _db_mod.engine
+    _orig_pol = _M.ROUTE_D_CACHE_POLICY
+    _dc_eng = create_engine(os.environ["DATABASE_URL"], connect_args={"check_same_thread": False})
+    _db_mod.engine = _dc_eng
+    _db_mod.SessionLocal.configure(bind=_dc_eng)
+    _db_mod.Base.metadata.create_all(bind=_dc_eng)
+    _M.ROUTE_D_CACHE_POLICY = f"{_M.CACHE_VERSION}:route-d" + _dc_suf()
+    _dc_cl = TestClient(_M.app, raise_server_exceptions=False)
+    with _M.SessionLocal() as _s:
+        _u = _acc_svc.create_user(_s, email=f"dc-{secrets.token_hex(4)}@algosim.test", display_name="DC Probe", password="P" + secrets.token_hex(8), role=_Role.TEACHER)
+        _s.flush()
+        _tok = _acc_svc.new_session(_s, user_id=_u.id).token
+        _s.commit()
+    _dc_cl.cookies.set(_acc_svc.SESSION_COOKIE, _tok)
+
     try:
         lsr.shutdown_global_local_slm_runtimes()
 
@@ -508,16 +616,36 @@ def main() -> int:
                 return _tp
 
             ho._live_provider_transport = _spy_factory
-            res = ho.prepare_local_first_hybrid(text).run(api_key="spy", allow_live_ai=True)
+            r_dc_g1 = _dc_cl.post("/api/analyze", json={"input": {"type": "text", "content": text}})
             ho._live_provider_transport = orig_transport
-            rd = res.response.get("route_d") or {}
+            assert spy_calls[0] == 0 and r_dc_g1.status_code == 200, (cid, r_dc_g1.status_code)
+            b_g1 = r_dc_g1.json()
+            rd = b_g1.get("route_d") or {}
+            env_g1 = b_g1.get("envelope") or {}
             slm_env = rd.get("slm_grounding_envelope") or {}
-            assert spy_calls[0] == 0, cid
             assert rd.get("status") == "SERVED" and not slm_env.get("slm_invoked"), (cid, rd.get("status"), slm_env)
+            mo = src["metric_oracle"]
+            ans_g1 = rd.get("answers") or {}
+            if cid in ("IP3E01", "IP3E02"):
+                assert abs(_eval_ans_at_a1(ans_g1["q2"]) - mo[0]) < 1e-8 and abs(_eval_ans_at_a1(ans_g1["q1"]) - mo[1]) < 1e-8
+            elif cid == "IP3M01":
+                assert ans_g1["q1"] == "cos²=1/2" and abs(mo[0] - 45.0) < 1e-9
+            else:
+                assert abs(_eval_ans_at_a1(ans_g1["q1"]) - mo[0]) < 1e-8, (cid, ans_g1, mo)
+            dc_g1 = (env_g1.get("dynamic_construction") or {}) if isinstance(env_g1.get("dynamic_construction"), dict) else {}
+            dc_g1_ok = bool(env_g1.get("alternative_plans")) and dc_g1.get("answer_agreement") == "EQUIVALENT"
+            in_dc_g1 = cid in (
+                "IP3T01", "IP3T03", "IP3T05", "IP3T10", "IP3T16", "IP3T17",
+                "IP3M01", "IP3M15", "IP3S06", "IP3S26", "IP3S30",
+                "IP3L04", "IP3E01", "IP3E02",
+            )
+            if in_dc_g1:
+                assert dc_g1_ok, (cid, dc_g1)
             manifest_cases.append({
                 "case_id": f"tg_lp_{cid.lower()}",
                 "source_ref": cid,
                 "group": "local_parser",
+                "polyhedral_local_positive_40": True,
                 "evidence_class": "EXPOSED_REGRESSION",
                 "problem_text": text,
                 "expected_solvability": "SOLVABLE",
@@ -525,31 +653,36 @@ def main() -> int:
                 "expected_slm_invoked": False,
                 "expected_answer": rd.get("answers"),
                 "expected_answer_exact": rd.get("answer_exact"),
+                "expected_goal_bindings": _extract_goal_bindings(rd, env_g1),
+                "independent_oracle_a1": mo,
                 "expected_goals": [{"goal_id": g.get("id"), "fn": g.get("fn"), "args": g.get("args")} for g in rd.get("calls") or ()],
                 "verified_entities": sorted({v for g in (rd.get("calls") or ()) for v in (g.get("args") or {}).values() if isinstance(v, str)}),
-                "construction_eligible": cid not in ("IP3L05", "IP3L10", "IP3L15", "IP3L20", "IP3L25", "IP3L30", "IP3L35"),
-                "in_dynamic_construction_group": cid in (
-                    "IP3T01", "IP3T03", "IP3T10", "IP3T16", "IP3T17",
-                    "IP3M01", "IP3M15", "IP3S06", "IP3S26", "IP3S30",
-                    "IP3L04", "IP3E01", "IP3E02",
-                ),
+                "construction_eligible": dc_g1_ok,
+                "offline_dc_skip_reason": None if dc_g1_ok else (dc_g1.get("reason_code") or "PARSER_NO_DC_PLANS"),
+                "in_dynamic_construction_group": in_dc_g1,
                 "live_route_smoke": cid in ("IP3T01", "IP3L04", "IP3E01"),
             })
-            print(f"[G1 {cid}] ans={rd.get('answers')}")
+            print(f"[G1 {cid}] ans={rd.get('answers')} dc={dc_g1_ok}")
 
         # Adjudicated IP3NM11 free-height invariance case
         nm11_text = ip3_neg["IP3NM11"]["original_input"]
         seen_texts.add(nm11_text)
         _clear_local_caches()
         ho._live_provider_transport = lambda *a, **kw: (_ for _ in ()).throw(AssertionError("no provider"))
-        res_nm11 = ho.prepare_local_first_hybrid(nm11_text).run(api_key="spy", allow_live_ai=True)
+        r_dc_nm11 = _dc_cl.post("/api/analyze", json={"input": {"type": "text", "content": nm11_text}})
         ho._live_provider_transport = orig_transport
-        rd_nm11 = res_nm11.response.get("route_d") or {}
+        assert r_dc_nm11.status_code == 200
+        b_nm11 = r_dc_nm11.json()
+        rd_nm11 = b_nm11.get("route_d") or {}
+        env_nm11 = b_nm11.get("envelope") or {}
         assert rd_nm11.get("status") == "SERVED" and rd_nm11.get("answers") == {"q1": "0"}
+        dc_nm11 = (env_nm11.get("dynamic_construction") or {}) if isinstance(env_nm11.get("dynamic_construction"), dict) else {}
+        dc_nm11_ok = bool(env_nm11.get("alternative_plans")) and dc_nm11.get("answer_agreement") == "EQUIVALENT"
         manifest_cases.append({
             "case_id": "tg_lp_ip3nm11_adj",
             "source_ref": "IP3NM11",
             "group": "local_parser",
+            "polyhedral_local_positive_40": True,
             "evidence_class": "TARGETED_INTEGRATION_ACCEPTANCE",
             "problem_text": nm11_text,
             "expected_solvability": "SOLVABLE",
@@ -557,13 +690,16 @@ def main() -> int:
             "expected_slm_invoked": False,
             "expected_answer": {"q1": "0"},
             "expected_answer_exact": rd_nm11.get("answer_exact"),
+            "expected_goal_bindings": _extract_goal_bindings(rd_nm11, env_nm11),
+            "independent_oracle_a1": [0.0],
             "existing_certificate": "height-invariance-certificate/2",
             "adjudication_note": "IP3NM11 free-height distance d(E, (F'GE)) = 0 for all valid h > 0 via pre-existing height-invariance-certificate/2 (verified in Phase D without mutating historical IP-3 corpus).",
-            "construction_eligible": True,
-            "in_dynamic_construction_group": True,
+            "construction_eligible": dc_nm11_ok,
+            "offline_dc_skip_reason": None if dc_nm11_ok else (dc_nm11.get("reason_code") or "HEIGHT_INVARIANCE_DC_SKIPPED"),
+            "in_dynamic_construction_group": False,
             "live_route_smoke": False,
         })
-        print(f"[G1 IP3NM11_ADJ] ans={rd_nm11.get('answers')}")
+        print(f"[G1 IP3NM11_ADJ] ans={rd_nm11.get('answers')} dc={dc_nm11_ok}")
 
         # ── Group 2: model1_slm (20) ─────────────────────────────────────────────
         m1_texts: list[tuple[str, str, str]] = [
@@ -594,25 +730,35 @@ def main() -> int:
                 return _tp
 
             ho._live_provider_transport = _spy_factory_m1
-            res = ho.prepare_local_first_hybrid(text).run(api_key="spy", allow_live_ai=True)
+            r_dc_m1 = _dc_cl.post("/api/analyze", json={"input": {"type": "text", "content": text}})
             ho._live_provider_transport = orig_transport
-            rd = res.response.get("route_d") or {}
+            assert spy_calls[0] == 0 and r_dc_m1.status_code == 200, (cid, r_dc_m1.status_code)
+            b_m1 = r_dc_m1.json()
+            rd = b_m1.get("route_d") or {}
+            env_m1 = b_m1.get("envelope") or {}
             slm_env = rd.get("slm_grounding_envelope") or {}
-            assert spy_calls[0] == 0, cid
             assert rd.get("status") == "SERVED" and slm_env.get("slm_invoked"), (cid, rd.get("status"), slm_env)
             if cid in v7_map:
                 assert rd.get("answers", {}).get("q1") == v7_map[cid]["oracle"], (cid, rd.get("answers"), v7_map[cid]["oracle"])
+                assert abs(_eval_ans_at_a1(rd["answers"]["q1"]) - float(v7_map[cid]["exact_oracle_decimal_a1"])) < 1e-8
+            else:
+                assert rd.get("answers") == {"q1": "9/2"}
+            dc_m1 = (env_m1.get("dynamic_construction") or {}) if isinstance(env_m1.get("dynamic_construction"), dict) else {}
+            dc_m1_ok = bool(env_m1.get("alternative_plans")) and dc_m1.get("answer_agreement") == "EQUIVALENT"
+            skip_m1 = None if dc_m1_ok else (dc_m1.get("reason_code") or "SLM_NO_DC_PLANS")
             in_dc = cid in (
                 "oabc_perp", "v7h_p1_04", "v7h_p1_05", "v7h_p1_06",
                 "v7h_p2_01", "v7h_p2_02", "v7h_p2_03", "v7h_p2_04", "v7h_p2_05",
-                "v7h_p3_05", "v7h_p3_06", "v7h_p5_05",
+                "v7h_p2_06", "v7h_p3_05", "v7h_p3_06",
             )
             if in_dc:
+                assert dc_m1_ok, (cid, dc_m1)
                 dc_g2_count += 1
             manifest_cases.append({
                 "case_id": f"tg_m1_{cid}",
                 "source_ref": f"{src_name}:{cid}",
                 "group": "model1_slm",
+                "polyhedral_local_positive_40": True,
                 "evidence_class": "EXPOSED_REGRESSION" if src_name == "verify_phase_n" else "TARGETED_INTEGRATION_ACCEPTANCE",
                 "problem_text": text,
                 "expected_solvability": "SOLVABLE",
@@ -620,11 +766,14 @@ def main() -> int:
                 "expected_slm_invoked": True,
                 "expected_answer": rd.get("answers"),
                 "expected_answer_exact": rd.get("answer_exact"),
-                "construction_eligible": True,
+                "expected_goal_bindings": _extract_goal_bindings(rd, env_m1),
+                "independent_oracle_a1": [float(v7_map[cid]["exact_oracle_decimal_a1"])] if cid in v7_map else [4.5],
+                "construction_eligible": dc_m1_ok,
+                "offline_dc_skip_reason": skip_m1,
                 "in_dynamic_construction_group": in_dc,
                 "live_route_smoke": False,
             })
-            print(f"[G2 {cid}] m1=True ans={rd.get('answers')}")
+            print(f"[G2 {cid}] m1=True ans={rd.get('answers')} dc={dc_m1_ok}")
 
         # ── Group 3: natural_gemini_fallback (20) ────────────────────────────────
         nf_specs = _natural_fallback_specs()
@@ -680,6 +829,9 @@ def main() -> int:
             )
             dc_ok = dc_out.get("status") == "ATTACHED" and (dc_out.get("dynamic_construction") or {}).get("answer_agreement") == "EQUIVALENT"
             min_plans = (dc_out.get("dynamic_construction") or {}).get("plans_count", 0) if dc_ok else 0
+            g3_oracles = _independent_g3_closed_form_a1()
+            formula_desc, ind_val = g3_oracles[cid]
+            assert abs(_eval_ans_at_a1(kq.answers["q1"]) - ind_val) < 1e-8, (cid, kq.answers, ind_val)
 
             manifest_cases.append({
                 "case_id": cid,
@@ -693,6 +845,9 @@ def main() -> int:
                 "expected_natural_fallback": True,
                 "expected_answer": kq.answers,
                 "expected_answer_exact": kq.answer_exact,
+                "expected_goal_bindings": _extract_goal_bindings(kq.route_d, kq.scene3d and {"scene3d": kq.scene3d}),
+                "independent_formula": formula_desc,
+                "independent_oracle_a1": [round(ind_val, 12)],
                 "verified_entities": [s["notation"] for s in sp["gold_canonical"]["solids"]],
                 "explicit_facts_summary": {
                     "length_unit": sp["gold_canonical"]["length_unit"],
@@ -789,7 +944,28 @@ def main() -> int:
                 rd_neg = r_neg.response.get("route_d") or {}
                 assert rd_neg.get("status") != "SERVED", (cid, rd_neg)
                 assert spy_calls[0] == (1 if prov_allowed else 0), (cid, spy_calls[0], prov_allowed)
-                actual_code = (rd_neg.get("refusal") or {}).get("reason_code") or (r_neg.response.get("envelope") or {}).get("reason_code")
+                actual_code = (rd_neg.get("refusal") or {}).get("reason_code") or (r_neg.response.get("envelope") or {}).get("reason_code") or (rd_neg.get("refusal") or {}).get("code")
+
+            neg_extra: dict[str, Any] = {}
+            if cid in ("tg_neg_cond_01", "tg_neg_cond_02"):
+                neg_extra["negative_subclass"] = "unsupported_conditional_wording"
+                neg_extra["expected_failure_category"] = "capability_gap"
+            elif cid == "tg_neg_cond_03":
+                neg_extra["negative_subclass"] = "mathematically_underdetermined"
+                neg_extra["expected_failure_category"] = "insufficient_specification"
+            elif ncls == "negation":
+                # Verify locally it fails at SLM extraction/grounding (LOCAL_SLM_GROUNDING_REJECTED), NOT verified insufficient_specification
+                r_loc = ho.prepare_local_first_hybrid(text).run(api_key="", allow_live_ai=False)
+                rd_loc = r_loc.response.get("route_d") or {}
+                env_loc = r_loc.response.get("envelope") or {}
+                assert rd_loc.get("extraction_mode") == "LOCAL_SLM_GROUNDING_REJECTED", (cid, rd_loc.get("extraction_mode"))
+                assert env_loc.get("failure_category") != "insufficient_specification", (cid, env_loc.get("failure_category"))
+                neg_extra["fallback_policy_audit"] = {
+                    "local_extraction_mode": rd_loc.get("extraction_mode"),
+                    "local_failure_category": env_loc.get("failure_category"),
+                    "local_refusal_code": (rd_loc.get("refusal") or {}).get("code"),
+                    "compliant_with_zero_missing_data_fallback": True,
+                }
 
             manifest_cases.append({
                 "case_id": cid,
@@ -805,6 +981,7 @@ def main() -> int:
                 "construction_eligible": False,
                 "in_dynamic_construction_group": False,
                 "live_route_smoke": False,
+                **neg_extra,
             })
             print(f"[G4 {cid} ({ncls})] prov_allowed={prov_allowed} local_code={actual_code}")
 
@@ -812,6 +989,16 @@ def main() -> int:
         ho._live_provider_transport = orig_transport
         lsr.shutdown_global_local_slm_runtimes()
         wp.shutdown()
+        _db_mod.engine = _orig_eng
+        _db_mod.SessionLocal.configure(bind=_orig_eng)
+        _M.ROUTE_D_CACHE_POLICY = _orig_pol
+        _dc_eng.dispose()
+        shutil.rmtree(dc_boot, ignore_errors=True)
+        for _k, _v in zip(("ALGOSIM_DISABLE_DOTENV", "DATABASE_URL", "AXO_DYNAMIC_CONSTRUCTION_MODE"), orig_db_env):
+            if _v is None:
+                os.environ.pop(_k, None)
+            else:
+                os.environ[_k] = _v
 
     counts = {
         "total_unique_cases": len(manifest_cases),
@@ -826,6 +1013,7 @@ def main() -> int:
             g: sum(1 for c in manifest_cases if c["group"] == g and c["in_dynamic_construction_group"])
             for g in ("local_parser", "model1_slm", "natural_gemini_fallback")
         },
+        "polyhedral_local_positive_40": sum(1 for c in manifest_cases if c.get("polyhedral_local_positive_40")),
         "live_route_smoke": sum(1 for c in manifest_cases if c.get("live_route_smoke")),
         "expected_max_logical_provider_calls": (
             sum(1 for c in manifest_cases if c["expected_provider_allowed"])

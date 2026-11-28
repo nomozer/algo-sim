@@ -715,6 +715,10 @@ class TestIntegratedCandidateLineageAndIsolation:
         "backend/app/simulation/geometry_functions/registry.py",
         "backend/app/simulation/semantic_program/domain_profile.py",
     ]
+    PRODUCTION_RUNTIME_CUTOVER_CORE_CHANGES = [
+        "backend/app/ai/_cached_regex.py",
+        "backend/app/ai/compositional_clause_analysis.py",
+    ]
     RUN_LOGS = (
         ROOT
         / "docs"
@@ -760,14 +764,19 @@ class TestIntegratedCandidateLineageAndIsolation:
         # 158 = main's security-release candidate (473cb68de); 159 = the integrated candidate after main was merged into
         # the integration branch (Session 1/2 changed core paths on purpose); 160 = the local-first fixes (owner decision,
         # run local-first-cutover-acceptance) after main 7a9dc97bc was merged in; 161 = semantic grounding v4, local-first
-        # full chain and Model 2 on the hook (run semantic-grounding-adaptive-construction, owner decision Phase 12).
-        assert manifest["cache_version"] == CACHE_VERSION == "161"
+        # full chain and Model 2 on the hook (run semantic-grounding-adaptive-construction, owner decision Phase 12);
+        # 162 = Stage 2 independent component cutover (DC experimental M0 default, Phase E cached regex parity).
+        assert manifest["cache_version"] == CACHE_VERSION == "162"
 
         pre_main = json.loads(self.INTEGRATED_PRE_MAIN_ARCHIVE.read_text(encoding="utf-8"))
         assert pre_main["cache_version"] == "159" and pre_main["commit_ngan"] == "82f065dcd"
         diff = fz.diff_measured_system_vs_commit(pre_main["commit"])
-        # exactly the owner-approved files of the two runs: the merge of main added only non-core files (accounts, db)
-        assert diff["core_evaluation_changed"] == sorted(set(self.LOCAL_FIRST_CORE_CHANGES) | set(self.SEMANTIC_GROUNDING_CORE_CHANGES))
+        # exactly the owner-approved files of the integrated runs: the merge of main added only non-core files (accounts, db)
+        assert diff["core_evaluation_changed"] == sorted(
+            set(self.LOCAL_FIRST_CORE_CHANGES)
+            | set(self.SEMANTIC_GROUNDING_CORE_CHANGES)
+            | set(self.PRODUCTION_RUNTIME_CUTOVER_CORE_CHANGES)
+        )
 
         res = fz.verify_historical_candidate(CANDIDATE, check_git_provenance=True)
         assert res["verdict"] == "PASS", res
@@ -822,7 +831,7 @@ class TestIntegratedCandidateLineageAndIsolation:
         spec.loader.exec_module(lock_mod)
 
         real_lock = json.loads(lock_mod.KHOA.read_text(encoding="utf-8"))
-        assert real_lock["cache_version"] == CACHE_VERSION == "161"  # 158 before the integrated merge, 159 before local-first, 160 before semantic grounding v4
+        assert real_lock["cache_version"] == CACHE_VERSION == "162"  # 158 pre-merge, 159 integrated, 160 local-first, 161 grounding v4, 162 Stage 2 DC cutover
         tampered = tmp_path / "tampered.lock.json"
         tampered.write_text(
             json.dumps({**real_lock, "semantic_environment_hash": "f" * 64}),
