@@ -5044,6 +5044,36 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         clause.classification = CLAUSE_MAPPED_GOAL
         return
 
+    # - Bracketed dihedral angle goal: "Tính (số đo) góc nhị diện [S, BC, A]"
+    for m_ang_dh in re.finditer(
+        rf"(?P<full>(?:(?:Tính|Tìm|Xác\s+định)\s+)?(?:số\s+đo\s+(?:của\s+)?)?góc\s+nhị\s+diện\s+\[\s*(?P<pa>{_PT})\s*,\s*(?P<edge>{_PTS2})\s*,\s*(?P<pb>{_PT})\s*\])",
+        ctext_norm,
+        re.IGNORECASE | re.UNICODE,
+    ):
+        if any(a <= m_ang_dh.start("full") < b for a, b in angle_spans):
+            continue
+        if re.match(rf"^\s*(?:=|bằng|là)\s*{_VAL}", ctext_norm[m_ang_dh.end("full"):], re.IGNORECASE | re.UNICODE):
+            continue
+        pa_dh = m_ang_dh.group("pa").strip()
+        edge_dh = _split_pts(m_ang_dh.group("edge"))
+        pb_dh = m_ang_dh.group("pb").strip()
+        if len(edge_dh) == 2 and len({pa_dh, *edge_dh}) == 3 and len({pb_dh, *edge_dh}) == 3:
+            q_dh = _clean_quote(raw, ca + m_ang_dh.start("full"), ca + m_ang_dh.end("full"))
+            req_deg_dh = bool(re.search(r"\b(?:theo|bằng|tính\s+bằng)\s+(?:đơn\s+vị(?:\s+góc)?\s+)?độ\b", m_ang_dh.group("full"), re.IGNORECASE))
+            angle_spans.append((m_ang_dh.start("full"), m_ang_dh.end("full")))
+            builder.math_goals.append(
+                {
+                    "goal_id": f"q{len(builder.math_goals) + 1}",
+                    "kind": "measurement",
+                    "goal_type": "angle",
+                    "target": {"plane1": [pa_dh, *edge_dh], "plane2": [pb_dh, *edge_dh]},
+                    "solid_id": builder._primary_solid_id,
+                    "quote": q_dh,
+                    **({"requested_unit": "deg"} if req_deg_dh else {}),
+                }
+            )
+            mapped_goal = True
+
     # - Angle between line(s) (named or with described endpoints via A3/NC-D2_E1) and plane(s):
     for m_ang in re.finditer(
         rf"(?P<full>(?:(?:Tính|Tìm|Xác\s+định)\s+)?(?:số\s+đo\s+(?:của\s+)?)?góc\s+(?:giữa|tạo\s+bởi|hợp\s+bởi)\s+(?:hai\s+(?:đường\s+thẳng|mặt\s+phẳng)\s+)?(?P<body>.+?)){_NEXT_GOAL_LOOKAHEAD}",

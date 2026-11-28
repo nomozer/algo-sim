@@ -541,6 +541,8 @@ def _fact_to_goal(
             return GoalSpec("distance_line_plane", {"line": pa[:2], "plane": pb}, length_unit)
         if len(pa) == 2 and len(pb) == 2:
             return GoalSpec("distance_skew_lines", {"line1": pa[:2], "line2": pb[:2]}, length_unit)
+        if len(pa) >= 3 and len(pb) >= 3:
+            return GoalSpec("distance_planes", {"plane1": pa, "plane2": pb}, length_unit)
     if qty == "angle":
         pa = list(f.get("points_a") or ())
         pb = list(f.get("points_b") or ())

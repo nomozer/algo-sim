@@ -48,6 +48,7 @@ SUPPORTED_GOAL_KINDS = frozenset({
     "distance_point_plane",
     "distance_point_line",
     "distance_line_plane",
+    "distance_planes",
     "distance_skew_lines",
     "point_distance",
     "segment_length",
@@ -656,6 +657,44 @@ def _exec_project_point_to_plane(
     }
 
 
+def _exec_project_line_to_plane(
+    inputs: dict[str, Any],
+    params: dict[str, Any],
+    chart_metric: M.Metric | None,
+) -> dict[str, Any]:
+    ln: E.Line3 = inputs["line"]
+    pl: E.Plane3 = inputs["plane"]
+    with M.using(chart_metric):
+        if MS.sin_sq_line_plane(ln, pl) == 1:
+            raise VerificationError(
+                "DEGENERATE_PERPENDICULAR_LINE_PROJECTION",
+                "L1",
+                "Line is perpendicular to plane; orthogonal projection collapses to a point.",
+            )
+        p1 = _call_kernel_checked(K.project_point_onto_plane, ln.point, pl)
+        p2 = _call_kernel_checked(K.project_point_onto_plane, ln.point + ln.direction, pl)
+        ev1 = verify_point_on_plane(p1, pl, chart_metric)
+        ev2 = verify_point_on_plane(p2, pl, chart_metric)
+        proj_ln = E.Line3.through(p1, p2)
+    lnk = canonical_line_key(ln)
+    plk = canonical_plane_key(pl)
+    proj_k = canonical_line_key(proj_ln)
+    return {
+        "outputs": {"line": proj_ln},
+        "canonical_keys": {"line": proj_k},
+        "derived_constraints": [
+            f"line_in_plane({proj_k}, {plk})",
+            f"line_plane_projection_witness({lnk}, {plk}, {proj_k})",
+        ],
+        "relations": [
+            ("line_in_plane", (proj_k, plk), False),
+            ("line_plane_projection_witness", (lnk, plk, proj_k), False),
+        ],
+        "verification_evidence": {"p1_on_plane": ev1, "p2_on_plane": ev2},
+        "exact_computation_ref": "kernel.project_point_onto_plane(line_endpoints)",
+    }
+
+
 def _exec_common_perpendicular_skew_lines(
     inputs: dict[str, Any],
     params: dict[str, Any],
@@ -1247,6 +1286,25 @@ OPERATOR_SPECS: dict[str, OperatorSpec] = {
         exact_kernel_backing="kernel.project_point_onto_plane",
         executor=_exec_project_point_to_plane,
     ),
+    "op.project_line_to_plane": OperatorSpec(
+        operator_id="op.project_line_to_plane",
+        category="line",
+        input_types=("line3", "plane3"),
+        preconditions=("sin_sq_line_plane(line, plane) != 1", "spd_metric"),
+        applicable_object_types=("line3", "plane3"),
+        output_types=("line3",),
+        derived_relationships=("line_in_plane", "line_plane_projection_witness"),
+        exact_verifier="endpoints projected to plane satisfy signed_eval==0 and projections distinct",
+        degeneracy_checks=("DEGENERATE_PERPENDICULAR_LINE_PROJECTION",),
+        estimated_cost=1.9,
+        visualization_semantics={"action_hint": "CONSTRUCT_AUXILIARY", "render": "line"},
+        registry_backing="KERNEL_PRIMITIVE_MISSING_CONTRACT",
+        registry_function_id=None,
+        verification_authority_kind="EXACT_KERNEL_PRIMITIVE",
+        unification_decision="DEFER_PROPOSE_REGISTRY_ADDITION",
+        exact_kernel_backing="kernel.project_point_onto_plane(line_endpoints)",
+        executor=_exec_project_line_to_plane,
+    ),
     "op.common_perpendicular_skew_lines": OperatorSpec(
         operator_id="op.common_perpendicular_skew_lines",
         category="segment",
@@ -1610,6 +1668,44 @@ def evaluate_goal_if_witnessed(
                 "answer": ans["text"],
                 "answer_exact": ans,
             }
+
+        if gk == "distance_planes":
+            p1 = _resolve_plane(ops.get("plane1"))
+            p2 = _resolve_plane(ops.get("plane2"))
+            if not p1 or not p2 or not MS.parallel_planes(p1, p2):
+                return None
+            pk1, pk2 = canonical_plane_key(p1), canonical_plane_key(p2)
+            if pk1 == pk2:
+                return None
+            for rel in relations:
+                if rel[0] != "perp_point_plane_witness":
+                    continue
+                src_pk, tgt_plk, foot_pk = rel[1]
+                if tgt_plk == pk2:
+                    src_host, tgt_pl = p1, p2
+                elif tgt_plk == pk1:
+                    src_host, tgt_pl = p2, p1
+                else:
+                    continue
+                src_id = (key_to_ids.get(src_pk) or [None])[0]
+                foot_id = (key_to_ids.get(foot_pk) or [None])[0]
+                if not src_id or not foot_id or src_id not in points_by_id or foot_id not in points_by_id:
+                    continue
+                src_pt, foot_pt = points_by_id[src_id], points_by_id[foot_id]
+                if src_host.signed_eval(src_pt) != 0:
+                    continue
+                d2 = MS.distance_sq(src_pt, foot_pt)
+                d2_ref = MS.distance_sq_point_plane(src_pt, tgt_pl)
+                if d2 > 0 and d2 == d2_ref:
+                    ans = format_exact_unit_answer(MS.sqrt_rational(d2), unit=unit, dim=1)
+                    return {
+                        "witness_verified": True,
+                        "witness_keys": [pk1, pk2, src_pk, foot_pk],
+                        "witness_object_ids": [foot_id],
+                        "answer": ans["text"],
+                        "answer_exact": ans,
+                    }
+            return None
 
         if gk == "distance_point_line":
             p = _resolve_point(ops.get("point"))

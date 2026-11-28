@@ -5983,7 +5983,13 @@ _CUM_HOI = {
         (_cum(r"(?:số đo\s+(?:của\s+)?)?góc\s+(?:giữa|tạo bởi|hợp bởi)\s+(?:một\s+)?cạnh\s+bên\s+(?:và|với)\s+(?:mặt phẳng\s+|mặt\s+)?đáy(?![\w'])"),
          lambda m, a, k: _canh_ben_cua_khoi(a, k))],
     "ask_angle_plane_plane": [
-        (_cum(rf"(?:số đo\s+(?:của\s+)?)?góc\s+(?:giữa|tạo bởi|hợp bởi)\s+(?:hai\s+mặt phẳng\s+)?{_mat_cum('a')}\s+(?:và|với)\s+{_mat_cum('b')}"), _hai_mat)],
+        (_cum(rf"(?:số đo\s+(?:của\s+)?)?góc\s+(?:giữa|tạo bởi|hợp bởi)\s+(?:hai\s+mặt phẳng\s+)?{_mat_cum('a')}\s+(?:và|với)\s+{_mat_cum('b')}"), _hai_mat),
+        (_cum(rf"(?:số đo\s+(?:của\s+)?)?góc\s+nhị\s+diện\s+\[\s*(?P<pa>{_P1})\s*,\s*(?P<e1>{_P1})(?P<e2>{_P1})\s*,\s*(?P<pb>{_P1})\s*\]"),
+         lambda m, a, k: (
+             (_cung_mat(frozenset((m["pa"], m["e1"], m["e2"])), a.plane1) and _cung_mat(frozenset((m["pb"], m["e1"], m["e2"])), a.plane2))
+             or (_cung_mat(frozenset((m["pa"], m["e1"], m["e2"])), a.plane2) and _cung_mat(frozenset((m["pb"], m["e1"], m["e2"])), a.plane1))
+         )),
+    ],
     # two named lines: each operand exactly two labels (`_doan_cum`), never a plane group — disjoint from the two above
     "ask_angle_lines": [
         (_cum(rf"(?:số đo\s+(?:của\s+)?)?góc\s+(?:giữa|tạo bởi|hợp bởi)\s+(?:hai\s+đường thẳng\s+)?{_doan_cum('a')}"

@@ -28,6 +28,7 @@ EQUIVALENT, NOT_EQUIVALENT, UNKNOWN = "EQUIVALENT", "NOT_EQUIVALENT", "UNKNOWN"
 ASK_TO_FAMILY = {
     "ask_distance_point_plane": "distance_point_plane",
     "ask_distance_line_plane": "distance_line_plane",
+    "ask_distance_planes": "distance_planes",
     "ask_distance_lines": "distance_skew_lines",
     "ask_angle_line_plane": "angle_line_plane",
     "ask_angle_lines": "angle_lines",

@@ -39,6 +39,7 @@ WITNESS_RELATIONS: tuple[str, ...] = (
     "dihedral_linear_angle_witness",
     "distance_transfer_line_to_point",
     "line_plane_intersection_witness",
+    "line_plane_projection_witness",
     "parallel_line_plane",
     "perp_line_plane",
     "perp_point_line_witness",

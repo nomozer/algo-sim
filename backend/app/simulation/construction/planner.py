@@ -612,6 +612,39 @@ def _generate_candidates(
         else:
             pt_target_id = (state.key_to_ids.get(transfers[0]) or [None])[0]
             pl_target_id = target_pl_id
+    elif gk == "distance_planes" and target_pl1_id and target_pl2_id:
+        p1, p2 = pls[target_pl1_id], pls[target_pl2_id]
+        pk1 = state.objects[target_pl1_id].canonical_geom_key
+        pk2 = state.objects[target_pl2_id].canonical_geom_key
+        with M.using(frame.chart_metric):
+            is_par = pk1 != pk2 and MS.parallel_planes(p1, p2)
+        if is_par:
+            p1_pts = [pid for pid, pval in sorted(pts.items()) if p1.signed_eval(pval) == 0][:3]
+            p2_pts = [pid for pid, pval in sorted(pts.items()) if p2.signed_eval(pval) == 0][:2]
+            for pid in p1_pts:
+                candidates.append(
+                    {
+                        "operator_id": "op.project_point_to_plane",
+                        "inputs": {"point": pid, "plane": target_pl2_id},
+                        "params": {},
+                        "overrides": {"foot": f"H_{pid}", "segment": f"seg_{pid}_H", "line": f"ln_{pid}_H"},
+                        "pending_id": None,
+                        "origin": "AUXILIARY_CONSTRUCTION",
+                        "hint": f"Chọn {pid} ∈ {target_pl1_id}, hạ {pid}H ⟂ {target_pl2_id}",
+                    }
+                )
+            for pid in p2_pts:
+                candidates.append(
+                    {
+                        "operator_id": "op.project_point_to_plane",
+                        "inputs": {"point": pid, "plane": target_pl1_id},
+                        "params": {},
+                        "overrides": {"foot": f"H_{pid}", "segment": f"seg_{pid}_H", "line": f"ln_{pid}_H"},
+                        "pending_id": None,
+                        "origin": "AUXILIARY_CONSTRUCTION",
+                        "hint": f"Chọn {pid} ∈ {target_pl2_id}, hạ {pid}H ⟂ {target_pl1_id}",
+                    }
+                )
     elif gk == "angle_line_plane" and target_ln_id and target_pl_id:
         lnk = state.objects[target_ln_id].canonical_geom_key
         plk = state.objects[target_pl_id].canonical_geom_key
@@ -1181,7 +1214,7 @@ def _compute_heuristic(state: PlannerSearchState, goal_specs: tuple[GoalSpec, ..
     h = float(len(state.pending))
     for goal_spec in goal_specs:
         gk = goal_spec.goal_kind
-        if gk in ("distance_point_plane", "distance_line_plane", "solid_volume"):
+        if gk in ("distance_point_plane", "distance_line_plane", "distance_planes", "solid_volume"):
             if not any(r[0] == "perp_point_plane_witness" for r in state.relations):
                 h += 1.5 if not any(r[0] == "perp_point_line_witness" for r in state.relations) else 0.9
         elif gk == "distance_skew_lines":
@@ -1231,7 +1264,7 @@ def _goal_missing_operand_reason(frame: InitialGeometryFrame, goal_specs: tuple[
                         return f"Operand {x!r} in 'plane' is missing."
             elif isinstance(ref, str) and ref not in known_all:
                 return f"Operand 'plane'={ref!r} is missing."
-        elif gk == "construct_intersection_line":
+        elif gk in ("construct_intersection_line", "distance_planes"):
             for pk in ("plane1", "plane2"):
                 ref = ops.get(pk)
                 if isinstance(ref, list):
