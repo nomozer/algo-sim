@@ -1,0 +1,140 @@
+{
+ "schema": "axo-phase12-candidate-route-probes/1",
+ "external_ai_calls_allowed": 0,
+ "source_default_live": {
+  "route_mode": "live",
+  "route_d_cache_policy": "161:route-d",
+  "image_extract_guest": {
+   "status": 401,
+   "route_d_status": null,
+   "reason_code": "session_required",
+   "failure_category": null,
+   "dynamic_attached": false
+  },
+  "ledger_guest": [
+   {
+    "status": 401,
+    "route_d_status": null,
+    "reason_code": "session_required",
+    "failure_category": null,
+    "dynamic_attached": false
+   },
+   {
+    "status": 503,
+    "route_d_status": null,
+    "reason_code": "LIVE_AI_DISABLED",
+    "failure_category": null,
+    "dynamic_attached": false
+   },
+   {
+    "status": 503,
+    "route_d_status": null,
+    "reason_code": "LIVE_AI_DISABLED",
+    "failure_category": null,
+    "dynamic_attached": false
+   },
+   {
+    "status": 503,
+    "route_d_status": null,
+    "reason_code": "LIVE_AI_DISABLED",
+    "failure_category": null,
+    "dynamic_attached": false
+   }
+  ],
+  "student_register": 200,
+  "image_extract_student": {
+   "status": 503,
+   "route_d_status": null,
+   "reason_code": "LIVE_AI_DISABLED",
+   "failure_category": null,
+   "dynamic_attached": false
+  },
+  "student_analyze_served": {
+   "status": 503,
+   "route_d_status": null,
+   "reason_code": "LIVE_AI_DISABLED",
+   "failure_category": null,
+   "dynamic_attached": false
+  },
+  "admin_login": 200,
+  "admin_overview": 200,
+  "admin_image_extract": {
+   "status": 500,
+   "route_d_status": null,
+   "reason_code": null,
+   "failure_category": null,
+   "dynamic_attached": false
+  },
+  "admin_bootstrap_exit": 0,
+  "admin_check_exit": 0,
+  "netguard_blocked_attempts": 0
+ },
+ "candidate": {
+  "route_mode": "local-first",
+  "route_d_cache_policy": "161:route-d:dyn:10af0a072e5a",
+  "image_extract_guest": {
+   "status": 401,
+   "route_d_status": null,
+   "reason_code": "session_required",
+   "failure_category": null,
+   "dynamic_attached": false
+  },
+  "ledger_guest": [
+   {
+    "status": 401,
+    "route_d_status": null,
+    "reason_code": "session_required",
+    "failure_category": null,
+    "dynamic_attached": false
+   },
+   {
+    "status": 200,
+    "route_d_status": "REFUSED",
+    "reason_code": "MISSING_DIMENSION",
+    "failure_category": null,
+    "dynamic_attached": false
+   },
+   {
+    "status": 200,
+    "route_d_status": "SERVED",
+    "reason_code": null,
+    "failure_category": null,
+    "dynamic_attached": true
+   },
+   {
+    "status": 402,
+    "route_d_status": null,
+    "reason_code": "guest_trial_exhausted",
+    "failure_category": null,
+    "dynamic_attached": false
+   }
+  ],
+  "student_register": 200,
+  "image_extract_student": {
+   "status": 503,
+   "route_d_status": null,
+   "reason_code": "LIVE_AI_DISABLED",
+   "failure_category": null,
+   "dynamic_attached": false
+  },
+  "student_analyze_served": {
+   "status": 200,
+   "route_d_status": "SERVED",
+   "reason_code": null,
+   "failure_category": null,
+   "dynamic_attached": true
+  },
+  "admin_login": 200,
+  "admin_overview": 200,
+  "admin_image_extract": {
+   "status": 500,
+   "route_d_status": null,
+   "reason_code": null,
+   "failure_category": null,
+   "dynamic_attached": false
+  },
+  "admin_bootstrap_exit": 0,
+  "admin_check_exit": 0,
+  "netguard_blocked_attempts": 0
+ }
+}
