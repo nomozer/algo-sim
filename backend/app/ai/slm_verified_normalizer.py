@@ -83,8 +83,15 @@ _SAFE_TYPOGRAPHY_RULES: frozenset[str] = frozenset({
     "VN01_PUNCT_SPACE",
     "VN01_DEG_WORD",
     "VN06_CLEAN_DOUBLE_PUNCT",
+    "VN01_COLLAPSE_SPACES",
+    "VN01_SPACE_AFTER_SEPARATOR",
 })
 _SINGLE_SOLID_BINDING_RULES: frozenset[str] = frozenset({
+    "VN18_DAY_BARE_SQUARE",
+    "VN18_DAY_BARE_EQUILATERAL",
+    "VN18_DAY_SHAPE_LABEL_AFTER",
+    "VN18_PERP_SYMBOL_BARE_BASE",
+    "VN18_BARE_VOLUME_IN_GOAL_LIST",
     "VN04_NHAN_IMPLICIT_BASE",
     "VN06_IMPLICIT_BASE_LABEL_SHAPE",
     "VN06_COLLOQUIAL_DAY_SHAPE",
@@ -597,7 +604,7 @@ _SEG_LIST = rf"{_SEG}(?:\s*,\s*{_SEG})*(?:\s*,?\s*và\s+{_SEG})"
 _VAL_LIST = rf"{_VAL}(?:\s*,\s*{_VAL})*(?:\s*,?\s*và\s+{_VAL})"
 _PERP_PAIRWISE = r"(?:đôi\s+một\s+vuông\s+góc(?:\s+với\s+nhau)?|vuông\s+góc\s+(?:với\s+nhau\s+)?từng\s+đôi(?:\s+một)?)"
 _PERP_TARGET = r"(?:(?:mặt\s+phẳng\s+)?\([A-Z][0-9]*'?(?:[A-Z][0-9]*'?){2,3}\)|mặt\s+phẳng\s+đáy|(?:mặt\s+)?đáy)"
-_SOLID_PHRASE = (r"(?:(?:khối|hình)\s+)?(?:tứ\s+diện|chóp|lăng\s+trụ(?:\s+đứng)?)(?:\s+(?:tam\s+giác|tứ\s+giác))?"
+_SOLID_PHRASE = (r"(?:(?:khối|hình)\s+)?(?:tứ\s+diện|chóp|lăng\s+trụ(?:\s+đứng)?|hộp(?:\s+chữ\s+nhật)?|lập\s+phương)(?:\s+(?:tam\s+giác|tứ\s+giác))?"
                  r"\s+[A-Z][0-9]*'?(?:\.?[A-Z][0-9]*'?)+")
 
 
@@ -836,6 +843,10 @@ def _apply_v15_composition(
         if _YES_NO_RE.search(m.group(0)) or re.search(r"\bthay\s+đổi\b|\bbất\s+kì\b|\bbất\s+kỳ\b", m.group(0)):
             return m.group(0)
         req, obj, prep, solid, lead, prem = m["req"], m["obj"].strip(), m["prep"], m["solid"], m["lead"], m["prem"].strip()
+        if re.fullmatch(_SEG, obj):  # a bare segment asked first ("tính SB biết …") asks for its length
+            obj, prep = f"độ dài {obj}", "bare_segment"
+        if re.match(r"(?i:chóp|hộp|lập\s+phương)\b", solid):  # the declaration needs its noun ("Cho hình chóp S.ABCD")
+            solid = f"hình {solid}"
         asked = f"{obj} {solid}" if not prep else obj
         req_c = req[0].upper() + req[1:]
         return f"Cho {solid} {lead} {prem}. {req_c} {asked}."
@@ -843,8 +854,9 @@ def _apply_v15_composition(
     cur, pos_map = _apply_safe_sub(
         cur, norm0=norm0, pos_map=pos_map, rule_id="VN17_QUESTION_FIRST_WITH_PREMISES",
         pattern=re.compile(
-            rf"(?:^|(?<=[.!?]\s))(?P<req>(?:(?:em\s+)?hãy\s+)?(?:tính|tìm|xác\s+định|cho\s+biết))\s+"
-            rf"(?P<obj>(?:thể\s+tích|diện\s+tích|độ\s+dài|khoảng\s+cách)[^.!?]*?)\s*,?\s*(?:(?P<prep>của|trong)\s+)?"
+            rf"(?:^|(?<=[.!?]\s))(?:(?:giúp|giùm)\s+(?:em|mình|tôi|tớ)\s+|(?:em|mình|tôi|tớ)\s+(?:cần|muốn)\s+)?"
+            rf"(?P<req>(?:(?:em\s+)?hãy\s+)?(?:tính|tìm|xác\s+định|cho\s+biết))(?:\s+(?:giùm|giúp|hộ)(?:\s+(?:em|mình|tôi|tớ))?)?\s+"
+            rf"(?P<obj>(?:thể\s+tích|diện\s+tích|độ\s+dài|khoảng\s+cách)[^.!?]*?|{_SEG}(?=\s+(?:biết|với)\b))\s*,?\s*(?:(?P<prep>của|trong)\s+|biết\s+(?={_SOLID_PHRASE}\s+có\b))?"
             rf"(?P<solid>{_SOLID_PHRASE})\s*,?\s+(?P<lead>có|biết(?:\s+rằng)?|với)\s+(?P<prem>[^.!?]+?)\s*[.!]?\s*$",
             re.IGNORECASE | re.UNICODE | re.MULTILINE),
         repl=_repl_question_first, steps=steps, skip_if_cond_or_neg=True, scope="SENTENCE_ORDER",
@@ -868,7 +880,11 @@ def _apply_v3_pre_closure(
             r"^\s*(?:Trong\s+không\s+gian(?!\s+(?:tọa\s+độ|Oxyz))\s*,\s*"
             r"|(?:Mình|Em|Tôi|Tớ)\s+có\s+bài(?:\s+(?:toán|tập|này))?\s*[:,-]\s*"
             r"|(?:Thầy|Cô)\s+cho\s+bài(?:\s+này)?\s*[:,-]\s*"
-            r"|(?:Bạn|Anh|Chị|Thầy|Cô|Axo)\s+ơi\s*[,:!-]\s*"
+            r"|(?:Bạn|Anh|Chị|Thầy|Cô|Axo|Mọi\s+người)\s+ơi(?:\s*[,:!-])?\s*"
+            r"|(?:Ai|Bạn\s+nào|Mọi\s+người)\s+(?:giải|giúp)[^:.?!]{0,30}:\s*"
+            r"|Bài\s+này[^:.?!]{0,30}:\s*"
+            r"|Đề(?:\s+bài)?\s*:\s*"
+            r"|(?:Giúp|Giùm)\s+(?:mình|em|tôi|tớ)(?:\s+với)?\s*:\s*"
             r"|Cho\s+(?:mình|em|tôi|tớ)\s+hỏi\s*[:,-]\s*)",
             re.IGNORECASE | re.UNICODE,
         ),
@@ -878,6 +894,29 @@ def _apply_v3_pre_closure(
         skip_if_cond_or_neg=True,
         scope="CONVERSATIONAL_OPENER",
         evidence="strip_non_mathematical_colloquial_opener",
+    )
+
+    def _repl_declaration(m: re.Match[str]) -> str:
+        noun = re.sub(r"\s+", " ", m.group("noun"))
+        kind = m.group("kind") or ("" if noun in ("lăng trụ", "tứ diện") else "hình")
+        return f"Cho {kind + ' ' if kind else ''}{noun}"
+
+    # run local-first-cutover-acceptance: a solid declared without "Cho" ("lập phương ABCD.A'B'C'D' cạnh 6 …",
+    # "Cho em hỏi lăng trụ đứng …") is the same declaration; only the sentence-initial solid noun is touched.
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN02_DECLARATION_WITHOUT_CHO",
+        pattern=re.compile(
+            r"^\s*(?:Cho\s+(?:mình|em|tôi|tớ)\s+hỏi\s+|Có\s+(?:cái|một)\s+)?(?:(?P<kind>hình|khối)\s+)?(?P<noun>chóp|lăng\s+trụ|hộp|lập\s+phương|tứ\s+diện)"
+            r"(?=\s+(?:đứng\s+|đều\s+|chữ\s+nhật\s+|tam\s+giác\s+|tứ\s+giác\s+)*[A-Z])",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=_repl_declaration,
+        steps=steps,
+        count=1,
+        skip_if_cond_or_neg=True,
+        scope="SOLID_OPENER",
+        evidence="solid_declaration_without_cho",
     )
     cur, pos_map = _apply_safe_sub(
         cur, norm0=norm0, pos_map=pos_map,
@@ -1473,7 +1512,7 @@ def _apply_v3_post_closure(
             cur, norm0=norm0, pos_map=pos_map,
             rule_id="VN10_COLLOQUIAL_BARE_VOL_GOAL",
             pattern=re.compile(
-                r"(?:(?<=^)|(?<=[.!?]\s))(?:(?:Tính|Tìm|Xác\s+định)\s+)?[Tt]hể\s+tích(?:\s+(?:bằng|là)\s+(?:mấy|bao\s+nhiêu))?\s*[.?]?\s*$",
+                r"(?:(?<=^)|(?<=[.!?]\s))(?:(?i:tính|tìm|xác\s+định|hỏi)\s+)?[Tt]hể\s+tích(?:\s+(?:bằng|là)\s+(?:mấy|bao\s+nhiêu))?\s*[.?]?\s*$",
                 re.UNICODE,
             ),
             repl=f"Tính thể tích khối {skind} {snot}.",
@@ -1755,6 +1794,109 @@ def _apply_v3_post_closure(
     return cur, pos_map
 
 
+_SOLID_NOUN_AHEAD = r"(?=(?:hình\s+|khối\s+)?(?:chóp|lăng\s+trụ|hộp|lập\s+phương|tứ\s+diện)\b)"
+
+
+def _apply_v3_spacing(cur: str, *, norm0: str, pos_map: list[int], steps: list[VerifiedNormalizationStep],
+                      collapse_only: bool = False) -> tuple[str, list[int]]:
+    """Run local-first-cutover-acceptance: whitespace typos that hid known phrases ("Cho  hình  hộp", "B,AB=3", "OC=3.Tính").
+    Pure typography: no word, number or label changes; a decimal comma (digit,digit) and dotted solids (S.ABCD) are kept."""
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map, rule_id="VN01_COLLAPSE_SPACES",
+        pattern=re.compile(r"[ \t ]{2,}"), repl=" ", steps=steps, scope="TYPOGRAPHY",
+        evidence="collapse_repeated_spaces")
+    if collapse_only:
+        return cur, pos_map
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map, rule_id="VN01_SPACE_AFTER_SEPARATOR",
+        pattern=re.compile(r"[,;](?=[A-Za-zÀ-ỹĐđ])|(?<=[0-9)'])\.(?=[A-ZÀ-ỸĐ][a-zà-ỹđ])", re.UNICODE),
+        repl=lambda m: m.group(0) + " ", steps=steps, scope="TYPOGRAPHY",
+        evidence="space_after_clause_separator")
+    return cur, pos_map
+
+
+def _apply_v3_short_forms(
+    cur: str,
+    *,
+    norm0: str,
+    pos_map: list[int],
+    steps: list[VerifiedNormalizationStep],
+) -> tuple[str, list[int]]:
+    """Run local-first-cutover-acceptance: elliptical classroom forms rewritten to the full form the parser and the
+    Source Gate already read. Every rewrite keeps the same objects, numbers and relation; none adds a fact."""
+    unique_solid = _has_unique_declared_solid(cur)
+    base_lbl = _implicit_solid_base_in_sentence(cur, use_v2=True) if unique_solid else None
+    base_n = len(re.findall(r"[A-Z][0-9]*'*", base_lbl)) if base_lbl else 0
+
+    def sub(rule_id: str, pattern: str, repl: Any, scope: str, evidence: str, flags: int = re.UNICODE) -> None:
+        nonlocal cur, pos_map
+        cur, pos_map = _apply_safe_sub(cur, norm0=norm0, pos_map=pos_map, rule_id=rule_id,
+                                       pattern=re.compile(pattern, flags), repl=repl, steps=steps,
+                                       skip_if_cond_or_neg=True, scope=scope, evidence=evidence)
+
+    if base_lbl:
+        b = re.escape(base_lbl)
+        if base_n == 4:   # "đáy vuông" of a quadrilateral base can only be the square ("đáy vuông góc/tại" excluded)
+            sub("VN18_DAY_BARE_SQUARE", rf"\bđáy(?:\s+{b})?\s+vuông\b(?!\s+(?:góc|tại|cân))",
+                f"đáy {base_lbl} là hình vuông", "SOLID_BASE", "elliptical_square_base_of_quadrilateral")
+        if base_n == 3:
+            sub("VN18_DAY_BARE_EQUILATERAL", rf"\bđáy(?:\s+{b})?\s+đều\b",
+                f"đáy {base_lbl} là tam giác đều", "SOLID_BASE", "elliptical_equilateral_base_of_triangle")
+
+        def _repl_shape_after(m: re.Match[str]) -> str:
+            shape = re.sub(r"\s+", " ", m.group(1))
+            tail = "," if m.group(2) and shape == "chữ nhật" else ""
+            return f"đáy {base_lbl} là hình {shape}{tail}"
+
+        sub("VN18_DAY_SHAPE_LABEL_AFTER", rf"\bđáy\s+(?:là\s+)?hình\s+(vuông|chữ\s+nhật)\s+{b}(?![\w'])(\s+(?:có|với)(?=\s))?",
+            _repl_shape_after, "SOLID_BASE", "base_label_after_shape_noun")
+        sub("VN18_PERP_SYMBOL_BARE_BASE", r"⊥\s*(?:mặt\s+)?đáy\b(?!\s*\(?[A-Z])", f"⊥ ({base_lbl})", "SOLID_BASE",
+            "resolve_unique_base_after_perp_symbol")
+    desc = _unique_solid_descriptor(cur)
+    if desc is not None:
+        sub("VN18_BARE_VOLUME_IN_GOAL_LIST", r"\b([Tt]ính)\s+thể\s+tích(?=\s+(?:và|theo\s+a)\b)",
+            lambda m: f"Tính thể tích khối {desc[0]} {desc[1]}", "GOAL_MARKER", "bind_unique_solid_to_bare_volume_goal")
+    sub("VN18_PERP_WITHOUT_VOI", r"\bvuông\s+góc\s+(?=(?:mặt\s+phẳng\s+)?\(\s*(?:[A-Z][0-9]*'?){3,6}\s*\))", "vuông góc với ",
+        "LOCAL_ENTITY", "missing_preposition_before_plane")
+    sub("VN18_PLANE_NOUN", r"\bmặt\s+(?=\(\s*(?:[A-Z][0-9]*'?){3,6}\s*\))", "mặt phẳng ", "LOCAL_ENTITY",
+        "mat_before_parenthesized_plane_is_the_plane")
+    sub("VN18_EXCLAMATION_END", r"\s*!+\s*$", ".", "TYPOGRAPHY", "sentence_final_exclamation")
+    sub("VN18_SQUARE_EDGE_FORM", rf"(là\s+hình\s+vuông)\s+(?:có\s+)?cạnh\s+(?:bằng\s+)?({_VAL})", r"\1 cạnh \2",
+        "SOLID_BASE", "square_edge_surface_form")
+    sub("VN18_REGULAR_TETRA_EDGE", rf"\b(tứ\s+diện\s+đều\s+(?:[A-Z][0-9]*'?){{4}})\s+(?:có\s+)?cạnh\s+(?:bằng\s+)?({_VAL})",
+        r"\1 có cạnh bằng \2", "LOCAL_ENTITY", "regular_tetrahedron_edge_surface_form")
+    sub("VN18_PAREN_EDGE", rf"((?:[A-Z][0-9]*'*){{3,6}}\.(?:[A-Z][0-9]*'*){{3,6}}|(?:[A-Z][0-9]*'?){{4}})\s*\(\s*cạnh(?:\s+bằng)?\s+({_VAL})\s*\)",
+        r"\1 có cạnh bằng \2", "LOCAL_ENTITY", "parenthesized_edge_to_copula")
+    sub("VN18_EDGE_VALUE_COPULA", rf"\b(cạnh\s+(?:đáy|bên))\s+({_VAL})", r"\1 bằng \2", "LOCAL_ENTITY",
+        "missing_copula_before_edge_value")
+    sub("VN18_GOAL_VERTEX_WORD", r"\btừ\s+đỉnh\s+([A-Z][0-9]*'?)\s+(đến|tới)\b", r"từ \1 \2", "GOAL_MARKER",
+        "drop_vertex_noun_before_point_label")
+    sub("VN18_PRISM_TRIANGLE_WORD", r"\b(lăng\s+trụ(?:\s+đứng)?)\s+tam\s+giác\s+(?=(?:[A-Z][0-9]*'?){3}\.)", r"\1 ",
+        "SOLID_OPENER", "triangle_word_redundant_with_three_vertex_label")
+    sub("VN18_GOAL_LEAD_WANT", r"(?:^|(?<=[.!?]\s)|(?P<comma>,\s*))(?:(?:mình|em|tôi|tớ)\s+)?(?:muốn|cần)\s+(?:tính|biết)\s+"
+        r"(?=(?:thể\s+tích|diện\s+tích|độ\s+dài|khoảng\s+cách|góc)\b)",
+        lambda m: ". Tính " if m.group("comma") else "Tính ", "GOAL_MARKER",
+        "wish_lead_is_the_request", re.IGNORECASE | re.UNICODE)
+    sub("VN18_HOI_BANG_BAO_NHIEU", r"(?:^|(?<=[.!?]\s))Hỏi\s*:\s*((?:góc|khoảng\s+cách|độ\s+dài|thể\s+tích)\b[^.?!=]*?)\s+"
+        r"(?:bằng|là)\s+bao\s+nhiêu(?:\s+độ)?\s*\?", r"Tính \1.", "GOAL_MARKER", "hoi_question_to_request")
+    sub("VN18_TINH_LA_BAO_NHIEU", r"\b(Tính\s+(?:góc|khoảng\s+cách|độ\s+dài|thể\s+tích)\b[^.?!=]*?)\s+(?:là|bằng)\s+bao\s+nhiêu"
+        r"(?:\s+độ)?\s*\?", r"\1.", "GOAL_MARKER", "redundant_question_tail_after_request")
+
+    def _repl_seg_goals(m: re.Match[str]) -> str:
+        segs = re.findall(_SEG, m.group("lst"))
+        items = [f"độ dài {s}" for s in segs]
+        if m.group("more"):
+            return "Tính " + ", ".join(items) + " và "
+        return "Tính " + (", ".join(items[:-1]) + " và " + items[-1] if len(items) > 1 else items[0])
+
+    sub("VN18_BARE_SEGMENT_GOAL_LIST",
+        rf"\bTính\s+(?:độ\s+dài\s+)?(?:(?:các|hai|ba)\s+(?:cạnh|đoạn(?:\s+thẳng)?)\s+)?"
+        rf"(?P<lst>{_SEG}(?:\s*,\s*{_SEG})*(?:\s*,?\s*và\s+{_SEG})?)"
+        rf"(?:(?=\s*(?:[.?!]|$))|(?P<more>\s*,?\s+và\s+)(?=(?:góc|thể\s+tích|khoảng\s+cách|diện\s+tích)\b))",
+        _repl_seg_goals, "GOAL_MARKER", "bare_segment_goal_is_its_length")
+    return cur, pos_map
+
+
 def normalize_for_slm_grounding(
     raw_text: str,
     *,
@@ -1836,6 +1978,7 @@ def normalize_for_slm_grounding(
                 )
                 cur = proj_text
                 pos_map = [*mapped_df.char_orig_start, len(norm0)]
+        cur, pos_map = _apply_v3_spacing(cur, norm0=norm0, pos_map=pos_map, steps=steps, collapse_only=True)
         cur, pos_map = _apply_v3_pre_closure(cur, norm0=norm0, pos_map=pos_map, steps=steps)
 
     # VN01: Whitespace inside parens / around punctuation / explicit degree word
@@ -1866,6 +2009,8 @@ def normalize_for_slm_grounding(
         scope="TYPOGRAPHY",
         evidence="normalize_punctuation_spacing",
     )
+    if use_v3:
+        cur, pos_map = _apply_v3_spacing(cur, norm0=norm0, pos_map=pos_map, steps=steps)
     cur, pos_map = _apply_safe_sub(
         cur, norm0=norm0, pos_map=pos_map,
         rule_id="VN01_DEG_WORD",
@@ -2440,6 +2585,7 @@ def normalize_for_slm_grounding(
     )
 
     if use_v3:
+        cur, pos_map = _apply_v3_short_forms(cur, norm0=norm0, pos_map=pos_map, steps=steps)
         cur, pos_map = _apply_v3_post_closure(cur, norm0=norm0, pos_map=pos_map, steps=steps)
 
     return VerifiedNormalizationResult(
