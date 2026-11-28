@@ -8,6 +8,7 @@ solely from the Vietnamese problem text, never from model outputs).
 """
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import sys
@@ -15,6 +16,14 @@ import time
 from collections import Counter
 from pathlib import Path
 from typing import Any
+
+_PRE_PARSER = argparse.ArgumentParser(add_help=False)
+_PRE_PARSER.add_argument("--label", default="")
+_PRE_PARSER.add_argument("--normalizer", default="")
+_CLI_ARGS, _ = _PRE_PARSER.parse_known_args(sys.argv[1:])
+_RUN_LABEL = str(_CLI_ARGS.label or "").strip().replace("/", "_").replace("\\", "_")
+_RUN_SUFFIX = f"_{_RUN_LABEL}" if _RUN_LABEL else ""
+_NORM_VERSION = str(_CLI_ARGS.normalizer or ("v4" if _RUN_LABEL else "v3")).strip()
 
 os.environ["ALLOW_LIVE_AI"] = "0"
 os.environ["GEMINI_API_KEY"] = ""
@@ -28,7 +37,7 @@ RUN_DIR = REPO_ROOT / "docs" / "evaluation" / "geometry" / "runs" / "semantic-gr
 PRIOR_DIR = REPO_ROOT / "docs" / "evaluation" / "geometry" / "runs" / "local-first-cutover-acceptance"
 
 NETGUARD_DIR = PRIOR_DIR / "tools" / "netguard"
-NETGUARD_LOG = RUN_DIR / "results" / "reproduction_netguard.jsonl"
+NETGUARD_LOG = RUN_DIR / "results" / f"reproduction_netguard{_RUN_SUFFIX}.jsonl"
 (RUN_DIR / "results").mkdir(parents=True, exist_ok=True)
 if NETGUARD_LOG.exists():
     NETGUARD_LOG.unlink()
@@ -527,7 +536,7 @@ def main() -> int:
             captured_hybrid_payloads.clear()
             lsr.get_shared_local_slm_extraction_cache()._entries.clear() if hasattr(lsr.get_shared_local_slm_extraction_cache(), "_entries") else None
 
-            norm_res = svn.normalize_for_slm_grounding(text, normalizer_version="v3")
+            norm_res = svn.normalize_for_slm_grounding(text, normalizer_version=_NORM_VERSION)
             parsed_raw = lgp.parse_geometry_problem_locally(text)
             parsed_norm = lgp.parse_geometry_problem_locally(norm_res.canonical_text)
             scope_res = _ngoai_pham_vi(text)
@@ -656,7 +665,7 @@ def main() -> int:
         },
         "cases": results_out,
     }
-    out_json = RUN_DIR / "results" / "failure_reproduction.json"
+    out_json = RUN_DIR / "results" / f"failure_reproduction{_RUN_SUFFIX}.json"
     out_json.write_text(json.dumps(payload_out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print("WROTE", out_json, "netguard_hits=", len(netguard_hits))
     print("SUMMARY:", json.dumps(payload_out["summary"], ensure_ascii=False))

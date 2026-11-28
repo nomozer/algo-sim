@@ -626,6 +626,7 @@ class _AstBuilder:
         self._primary_solid_id: str = "s1"
         self._primary_solid_type: str | None = None
         self._primary_notation: str | None = None
+        self._undotted_tetrahedron: bool = False
         self._section_by_plane_name: dict[str, str] = {}
         self._last_section_id: str | None = None
         self._sphere_by_notation: dict[str, str] = {}
@@ -1629,6 +1630,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
     )
     if m_tet and not builder.solids:
         pts = _split_pts(m_tet.group("pts").replace(".", ""))
+        builder._undotted_tetrahedron = "." not in m_tet.group("pts")
         not_str = f"{pts[0]}.{''.join(pts[1:])}"
         builder._base_vertices = pts[1:]
         q_solid = _clean_quote(raw, ca + m_tet.start(), ca + m_tet.end())
@@ -5500,6 +5502,7 @@ def _parse_geometry_problem_locally_uncached(problem_text: str, t0: float) -> Lo
             cl_orig.notes = list(adj_cl.notes)
         else:
             _parse_clause_into_ast(builder, cl_orig)
+    _resolve_tetrahedron_apex_from_perpendicular(builder)
     _resolve_late_regular_polygon_dimension(builder)
 
     if comp.mapped.diacritic_projected:
@@ -5742,6 +5745,42 @@ def _clause_order(clauses: list[ClauseSpan]) -> list[int]:
         order.append(i)
         order += deferred.pop(i, [])
     return order
+
+
+def _resolve_tetrahedron_apex_from_perpendicular(builder: "_AstBuilder") -> None:
+    """When an undotted tetrahedron (`tứ diện ABCD`) has a unique `XY ⊥ (plane of the other 3)` premise, assign its apex (`Y.ABC`)."""
+    if not getattr(builder, "_undotted_tetrahedron", False) or len(builder.solids) != 1:
+        return
+    sol = builder.solids[0]
+    if sol.get("solid_type") != "pyramid":
+        return
+    if any(p.get("kind") == "regular_pyramid" and p.get("solid_id") == sol.get("solid_id") for p in builder.premises):
+        return
+    sol_pts = _split_pts(str(sol.get("notation") or "").replace(".", ""))
+    if len(sol_pts) != 4 or len(set(sol_pts)) != 4:
+        return
+    sol_set = set(sol_pts)
+    candidates: dict[str, list[str]] = {}
+    for p in builder.premises:
+        if p.get("kind") != "perpendicular_line_plane":
+            continue
+        args = p.get("args") or {}
+        line = list(args.get("line") or ())
+        plane = list(args.get("plane") or ())
+        line_set = set(line)
+        plane_set = set(plane)
+        if len(line) != 2 or len(line_set) != 2 or len(plane) != 3 or len(plane_set) != 3:
+            continue
+        if len(line_set & plane_set) == 1 and (line_set | plane_set) == sol_set:
+            apex = next(iter(line_set - plane_set))
+            candidates[apex] = plane
+    if len(candidates) != 1:
+        return
+    apex, base_pts = next(iter(candidates.items()))
+    new_not = f"{apex}.{''.join(base_pts)}"
+    sol["notation"] = new_not
+    builder._primary_notation = new_not
+    builder._base_vertices = list(base_pts)
 
 
 def _resolve_late_regular_polygon_dimension(builder: "_AstBuilder") -> None:

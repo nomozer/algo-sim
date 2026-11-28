@@ -1674,6 +1674,11 @@ def is_local_parse_semantically_complete(local_res: LocalParseResult) -> bool:
     )
 
 
+_NORMALIZER_RECOVERABLE_GATE_CODES: frozenset[str] = frozenset({
+    "CONDITIONAL_CLAUSE",
+})
+
+
 def _should_escalate_to_compact_slm(
     det: AdaptiveRouteOutcome,
     norm_text: str,
@@ -1822,9 +1827,9 @@ def route_text_input_local_slm(
     spec = resolve_local_slm_model_spec(model_key)
     eff_strategy = resolve_local_slm_strategy(strategy)
     eff_policy = policy or hybrid_offline_policy({"HYBRID_ROUTE_D_PREVIEW": "1"})
-    is_v9_closure = str(closure_mode or "").strip().lower() == V9_CLOSURE_MODE or str(normalizer_version or "").strip().lower() in ("v3", "3", "slm-verified-normalizer/3")
+    is_v9_closure = str(closure_mode or "").strip().lower() == V9_CLOSURE_MODE or str(normalizer_version or "").strip().lower() in ("v3", "3", "slm-verified-normalizer/3", "v4", "4", "slm-verified-normalizer/4")
     eff_closure_arg = V9_CLOSURE_MODE if (is_v9_closure and not closure_mode) else closure_mode
-    eff_norm_arg = "v3" if (is_v9_closure and not normalizer_version) else normalizer_version
+    eff_norm_arg = "v4" if (is_v9_closure and not normalizer_version) else normalizer_version
     eff_deadline_s = resolve_default_local_route_deadline_s(timeout_seconds)
 
     t0 = time.perf_counter()
@@ -1876,7 +1881,7 @@ def route_text_input_local_slm(
 
     v3_norm = None
     if is_v9_closure and use_verified_normalizer is not False:
-        v3_norm = normalize_for_slm_grounding(problem_text or "", normalizer_version=str(eff_norm_arg or "v3"))
+        v3_norm = normalize_for_slm_grounding(problem_text or "", normalizer_version=str(eff_norm_arg or "v4"))
         if v3_norm.typo_detected:
             tel_typo = AdaptiveRouteTelemetry(
                 router_version=ADAPTIVE_INPUT_ROUTER_VERSION,
@@ -1931,10 +1936,18 @@ def route_text_input_local_slm(
         timeout_seconds=max(0.05, deadline_at - time.perf_counter()),
     )
     cleaned_input = normalize_problem_text(strip_trailing_multiple_choice_options(problem_text))
+    det_refusal_code = str((((det.response or {}).get("route_d") or {}).get("refusal") or {}).get("code") or "")
+    recoverable_via_v4 = bool(
+        is_v9_closure
+        and v3_norm is not None
+        and v3_norm.changed
+        and det.status == "REFUSED"
+        and det_refusal_code in _NORMALIZER_RECOVERABLE_GATE_CODES
+    )
     if eff_strategy in ("minimal_ops", "direct_wire"):
-        if det.telemetry.chosen_route != "FAIL_CLOSED_LIVE_AI_DISABLED":
+        if det.telemetry.chosen_route != "FAIL_CLOSED_LIVE_AI_DISABLED" and not recoverable_via_v4:
             return det
-    elif not _should_escalate_to_compact_slm(det, cleaned_input):
+    elif not _should_escalate_to_compact_slm(det, cleaned_input) and not recoverable_via_v4:
         return det
 
     if is_v9_closure and v3_norm is not None and v3_norm.changed and v3_norm.canonical_text != cleaned_input:

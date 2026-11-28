@@ -290,8 +290,9 @@ _MANH_DANH_TU_KHOI = (
 # A bare mathematical solid noun requires its full apex/base notation (pyramid S.ABCD) or prism notation
 # (run local-first-cutover-acceptance: "lập phương ABCD.A'B'C'D' cạnh 6" without "hình"/"khối").
 _NAMED_PYRAMID = re.compile(
-    r"(?<![\w'])(?i:ch[oó]p)\s+[A-Z]\d*'?\.(?:[A-Z]\d*'?){3,6}(?![\w'.])"
+    r"(?<![\w'])(?i:ch[oó]p)(?:\s+(?i:(?:tam|t[uứ]|ng[uũ]|l[uụ]c)\s+gi[aá]c))?(?:\s+(?i:[đd][eề]u))?\s+[A-Z]\d*'?\.(?:[A-Z]\d*'?){3,6}(?![\w'.])"
     r"|(?<![\w'])(?i:l[aậ]p\s+ph[uư][oơ]ng)\s+(?:[A-Z]\d*'?){4}\.(?:[A-Z]\d*'?){4}(?![\w'.])"
+    r"|(?<![\w'])(?i:h[oộ]p\s+ch[uữ]\s+nh[aậ]t)\s+(?:[A-Z]\d*'?){3,6}\.(?:[A-Z]\d*'?){3,6}(?![\w'.])"
 )
 
 

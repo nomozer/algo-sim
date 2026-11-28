@@ -637,7 +637,7 @@ class LocalSlmV9HybridRun:
             model_key=self.model_key,
             strategy=self.strategy,
             closure_mode=V9_CLOSURE_MODE,
-            normalizer_version='v3',
+            normalizer_version='v4',
             allow_download=allow_download,
             policy=self.policy,
             timeout_seconds=eff_timeout,
@@ -667,7 +667,7 @@ def prepare_local_slm_v9_hybrid(
         compute_model1_semantic_fingerprint,
         resolve_local_slm_model_spec,
     )
-    from app.ai.slm_verified_normalizer import SLM_VERIFIED_NORMALIZER_V3_VERSION
+    from app.ai.slm_verified_normalizer import SLM_VERIFIED_NORMALIZER_V4_VERSION
 
     req_model = model_key or os.getenv('LOCAL_SLM_MODEL') or 'v9-active'
     spec = resolve_local_slm_model_spec(req_model)
@@ -680,7 +680,7 @@ def prepare_local_slm_v9_hybrid(
         'router_version': ADAPTIVE_INPUT_ROUTER_VERSION,
         'parser_version': LOCAL_GEOMETRY_PARSER_VERSION,
         'model1_semantic_fingerprint': compute_model1_semantic_fingerprint(),
-        'normalizer_version': SLM_VERIFIED_NORMALIZER_V3_VERSION,
+        'normalizer_version': SLM_VERIFIED_NORMALIZER_V4_VERSION,
         'closure_mode': V9_CLOSURE_MODE,
         'runtime_version': LOCAL_SLM_RUNTIME_V9_VERSION,
         'extractor_version': LOCAL_SLM_EXTRACTOR_V9_VERSION,

@@ -1965,6 +1965,52 @@ _C_MAT = re.compile(rf"(?:{_MAT_NHAN}\s+(?:và\s+)?(?:nằm\s+trong\s+mặt\s+ph
 _C_HAI_MAT = re.compile(rf"(?:(?:có|với|biết)\s+)?hai\s+mặt\s+(?:phẳng|bên)\s+\({_L1}{_L1}{_NHAN}\)\s*(?:,|và)\s*(?:mặt\s+phẳng\s+)?\({_L1}{_L1}{_NHAN}\)"
                         rf"\s+(?:cùng|đều)\s+vuông\s+góc\s+với\s+{_MAT_DICH}(?:\s*\({_NHAN}\))?"
                         rf"(?=\s*(?:{_THAM_KHAO_HINH}\s*)?(?:[,;.!?]|và\s|$))", re.IGNORECASE)
+_C_ENTAIL = re.compile(
+    rf"(?:(?:với|có|biết)\s+)?(?P<ent>"
+    rf"(?:tất\s+cả\s+)?(?:các\s+)?mặt\s+bên(?:\s+đều)?\s+là(?:\s+(?:các|những))?\s+hình\s+chữ\s+nhật"
+    rf"|(?:tất\s+cả\s+)?(?:các\s+)?cạnh\s+bên(?:\s+đều)?\s+vuông\s+góc\s+với\s+(?:(?:mặt\s+phẳng|mặt|mp)\s+)?(?:đáy|\((?P<eb>{_NHAN})\))"
+    rf"|(?:tất\s+cả\s+)?(?:các\s+)?mặt(?:\s+đều)?\s+là(?:\s+(?:các|những))?\s+hình\s+vuông"
+    rf")(?![\w'])(?=\s*(?:{_THAM_KHAO_HINH}\s*)?(?:[,;.!?]|và\s|$))",
+    re.IGNORECASE,
+)
+
+
+def _khoi_keo_theo_entail(m: re.Match, khoi: LoiGoi | None, calls: tuple[LoiGoi, ...]) -> bool:
+    """True iff the sentence's bound solid (`khoi`) entails the number-free redundant clause `m`."""
+    if khoi is None or khoi.fn != "prism" or not getattr(khoi.args, "right", False):
+        return False
+    ent = re.sub(r"\s+", " ", m["ent"].lower())
+    if "mặt bên" in ent and "chữ nhật" in ent:
+        return True
+    if "cạnh bên" in ent and "vuông góc" in ent:
+        eb = m.groupdict().get("eb")
+        if eb is None:
+            return True
+        eb_pts = set(re.findall(r"[A-Z][0-9]*'?", eb))
+        return eb_pts in (set(khoi.args.base), set(getattr(khoi.args, "top", ()) or ()))
+    if "hình vuông" in ent:
+        base_set = set(khoi.args.base)
+        if len(base_set) != 4:
+            return False
+        base_sq = next(
+            (d for d in calls if d.fn == "regular_polygon" and set(d.args.vertices) == base_set),
+            None,
+        )
+        if base_sq is None:
+            return False
+        if any(_LAP_PHUONG.search(q) for q in khoi.quotes):
+            return True
+        lat_edges = {frozenset(p) for p in zip(khoi.args.base, getattr(khoi.args, "top", ()) or ())}
+        if base_sq.args.side is not None:
+            side_val = doc_so(base_sq.args.side)
+            return any(
+                d.fn == "segment_length"
+                and frozenset(d.args.segment) in lat_edges
+                and d.args.value is not None
+                and doc_so(d.args.value) == side_val
+                for d in calls
+            )
+    return False
 #: Run `compositional-semantics-simulation-goals`: a NAMED plane defined by number-free incidence / ∥ / ⊥ relations
 #: ("mặt phẳng (P) đi qua M và song song với mặt đáy", "(α) chứa AB và vuông góc với (SCD)"). It names no height, side or
 #: segment value; the section call that uses the plane is verified by its own quote. Read here only so the OTHER clauses of
@@ -2140,7 +2186,7 @@ def _phan_tich_cau(s: str) -> list[tuple[str, re.Match | None]] | None:
         for kind, rx in (("khoi", _C_KHOI), ("khoi", _C_KHOI_HOI), ("day", _C_DAY), ("dagiac", _C_DAGIAC), ("dcao", _C_DCAO), ("mpdn", _C_MPDN), ("tyso", _TY_SO), ("diem", _C_DIEM),
                          ("vuong", _C_HAI_MAT),
                          ("chieu", _C_CHIEU), ("mat", _C_MAT), ("vuong", _C_VUONG), ("song", _C_SONG),
-                         ("tiso_doan", _C_TISO_DOAN), ("dientich", _C_DIENTICH), ("thetich", _C_THETICH), ("goc", _C_GOC), ("doan", _C_DOAN), ("vai", _C_VAI)):
+                         ("tiso_doan", _C_TISO_DOAN), ("dientich", _C_DIENTICH), ("thetich", _C_THETICH), ("goc", _C_GOC), ("doan", _C_DOAN), ("vai", _C_VAI), ("entail", _C_ENTAIL)):
             if m := rx.match(s, p):
                 out.append((kind, m))
                 p = m.end()
@@ -2195,6 +2241,15 @@ def _lien_ket_cau(de: str, a: int, b: int, calls: tuple[LoiGoi, ...]) -> dict[in
         # bằng 5, H là chân của nó trên cạnh AB", "…cạnh 3, nhưng đó là cạnh của tam giác khác"): a sentence with any
         # opaque clause binds nothing. No exemption list — point definitions are closed grammar clauses (`_C_DIEM`).
         if cau is not None and not any(kind == "mo" for kind, _m in cau) and _so_dinh_cau_khop(cau, khoi_goi):
+            khoi_sent = khoi_goi[0] if len(khoi_goi) == 1 else None
+            for kind_e, m_e in cau:
+                if kind_e == "khoi":
+                    khop_e = [k for k in khoi_goi if _khop_ky_hieu_khoi(k, m_e["k"])]
+                    khoi_sent = khop_e[0] if len(khop_e) == 1 else None
+                    break
+            if any(kind_e == "entail" and not _khoi_keo_theo_entail(m_e, khoi_sent, calls) for kind_e, m_e in cau):
+                p = y + 1 if y > p else b
+                continue
             khoi, moi = (khoi_goi[0] if len(khoi_goi) == 1 else None), False
             # review round 5: a face / triangle / altitude / projection clause changes the subject — a role anywhere in the
             # sentence ("mặt bên SAB là tam giác cân và có chiều cao bằng 5") may be ITS role, and its shape premise is
@@ -2439,6 +2494,10 @@ def _lien_ket_khop(c: LoiGoi, bd: tuple, calls: tuple[LoiGoi, ...]) -> bool:
         if c.fn == "segment_length":
             return poly in deu and any(frozenset(c.args.segment) in _canh_cua(d.args.vertices) for d in calls
                                        if d.fn in ("regular_polygon", "rhombus") and frozenset(d.args.vertices) == poly)
+    if bd[0] == "seg":
+        seg_pts = bd[1]
+        if c.fn == "regular_polygon" and frozenset(seg_pts) in _canh_cua(c.args.vertices):
+            return True
     return False
 
 
@@ -4967,6 +5026,21 @@ def _kiem_vung_tien_de(calls: tuple[LoiGoi, ...], de: str, het: int, read_quotes
             dv = re.findall(r"[A-Z][0-9]*'?", m_day_k["dv"]) if m_day_k["dv"] else _chu_cua_day(de, a0 + m_day_k.start())
             if dv and set(dv) <= dung and _vai_tro_doi_tuong_khop("đáy", list(dv), calls):
                 ten |= set(range(a0 + m_day_k.start(), a0 + m_day_k.end()))
+        if any(_C_ENTAIL.finditer(de[a0:b])):
+            khoi_goi_ent = [k for k in calls if k.fn in _KHOI_FN]
+            khoi_sent_ent = khoi_goi_ent[0] if len(khoi_goi_ent) == 1 else None
+            for m_k_ent in _C_KHOI.finditer(de[a0:b]):
+                khop_k_ent = [k for k in khoi_goi_ent if _khop_ky_hieu_khoi(k, m_k_ent["k"])]
+                if len(khop_k_ent) == 1:
+                    khoi_sent_ent = khop_k_ent[0]
+                    break
+            for m_ent in _C_ENTAIL.finditer(de[a0:b]):
+                if (
+                    _vai_tro_tai(de, a0 + m_ent.start()) is None
+                    and not _phu_dinh(de, a0 + m_ent.start(), m_ent.group())
+                    and _khoi_keo_theo_entail(m_ent, khoi_sent_ent, calls)
+                ):
+                    ten |= set(range(a0 + m_ent.start(), a0 + m_ent.end()))
         if m_tail := re.search(
             rf"(?:\s*[,;:\-–]\s*(?:và\s+)?|\s+và\s+){_CUM_KHONG_CAN_TINH.pattern}\s*[.!?]*\s*$",
             de[a0:b],
@@ -8580,11 +8654,39 @@ def _tam_da_giac_dung_nguon(
                             diags = {frozenset((v[i], v[i + half])) for i in range(half)}
                             if frozenset(c.args.segment) in diags:
                                 return True
+                    # Opposite face of a declared prism whose opposite face has a polygon prover
+                    for k in calls:
+                        if k.fn != "prism" or len(k.args.base) != len(k.args.top) or len(k.args.base) < 4:
+                            continue
+                        b_pts, t_pts = list(k.args.base), list(k.args.top)
+                        if poly_set == frozenset(t_pts):
+                            v_map, opp_set = dict(zip(b_pts, t_pts)), frozenset(b_pts)
+                        elif poly_set == frozenset(b_pts):
+                            v_map, opp_set = dict(zip(t_pts, b_pts)), frozenset(t_pts)
+                        else:
+                            continue
+                        for d in calls:
+                            if d.fn in ("regular_polygon", "rectangle", "rhombus", "parallelogram") and frozenset(d.args.vertices) == opp_set:
+                                v = [v_map[x] for x in d.args.vertices if x in v_map]
+                                if len(v) == len(poly):
+                                    half = len(v) // 2
+                                    diags = {frozenset((v[i], v[i + half])) for i in range(half)}
+                                    if frozenset(c.args.segment) in diags:
+                                        return True
                 elif c.fn == "centroid":
                     if len(poly) != 3 or frozenset(c.args.polygon) != poly_set:
                         continue
                     if any(d.fn == "regular_polygon" and frozenset(d.args.vertices) == poly_set for d in calls):
                         return True
+                    for k in calls:
+                        if k.fn != "prism" or len(k.args.base) != 3 or len(k.args.top) != 3:
+                            continue
+                        opp_set = (
+                            frozenset(k.args.base) if poly_set == frozenset(k.args.top)
+                            else (frozenset(k.args.top) if poly_set == frozenset(k.args.base) else None)
+                        )
+                        if opp_set is not None and any(d.fn == "regular_polygon" and frozenset(d.args.vertices) == opp_set for d in calls):
+                            return True
     return False
 
 

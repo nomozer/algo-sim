@@ -61,6 +61,7 @@ from app.ai.local_slm_runtime import (
 from app.ai.slm_verified_normalizer import (
     SLM_VERIFIED_NORMALIZER_V1_VERSION,
     SLM_VERIFIED_NORMALIZER_V3_VERSION,
+    SLM_VERIFIED_NORMALIZER_V4_VERSION,
     SLM_VERIFIED_NORMALIZER_VERSION,
     VerifiedNormalizationResult,
     _CONDITIONAL_MARKER_RE,
@@ -3130,6 +3131,46 @@ def _expand_compact_relation(
                 None,
             )
             if prover is None:
+                for prism_p in all_prems:
+                    if prism_p.get("kind") not in ("prism", "right_prism"):
+                        continue
+                    p_args = prism_p.get("args") or {}
+                    b_pts = list(p_args.get("base") or ())
+                    t_pts = list(p_args.get("top") or ())
+                    if len(b_pts) < 3 or len(b_pts) != len(t_pts):
+                        continue
+                    v_map: dict[str, str] | None = None
+                    opp_set: set[str] = set()
+                    if poly_set == set(t_pts):
+                        v_map = dict(zip(b_pts, t_pts))
+                        opp_set = set(b_pts)
+                    elif poly_set == set(b_pts):
+                        v_map = dict(zip(t_pts, b_pts))
+                        opp_set = set(t_pts)
+                    if v_map is None:
+                        continue
+                    opp_prover = next(
+                        (
+                            p
+                            for p in all_prems
+                            if p.get("kind") in ("regular_polygon", "rectangle", "rhombus", "parallelogram")
+                            and set(p.get("args", {}).get("vertices") or ()) == opp_set
+                        ),
+                        None,
+                    )
+                    if opp_prover is not None:
+                        mapped_v = [
+                            v_map[x]
+                            for x in (opp_prover.get("args", {}).get("vertices") or ())
+                            if x in v_map
+                        ]
+                        if len(mapped_v) == len(opp_set):
+                            prover = {
+                                "kind": opp_prover.get("kind"),
+                                "args": {"vertices": mapped_v},
+                            }
+                            break
+            if prover is None:
                 return [], "UNPROVED_POLYGON_CENTER"
             v = list(prover.get("args", {}).get("vertices") or ())
             if prover.get("kind") == "regular_polygon" and len(v) == 3:
@@ -4204,6 +4245,8 @@ def _compact_grounding_policy_version(
         norm_id = SLM_VERIFIED_NORMALIZER_V1_VERSION
     elif normalizer_version == "v3":
         norm_id = SLM_VERIFIED_NORMALIZER_V3_VERSION
+    elif normalizer_version == "v4":
+        norm_id = SLM_VERIFIED_NORMALIZER_V4_VERSION
     else:
         norm_id = SLM_VERIFIED_NORMALIZER_VERSION
     val_ver = SLM_GROUNDING_VALIDATOR_V9_VERSION if closure_mode == V9_CLOSURE_MODE else SLM_GROUNDING_VALIDATOR_VERSION
@@ -4247,7 +4290,7 @@ def run_local_slm_extraction(
         eff_grammar_mode = "gbnf"
     eff_env_ver = SLM_GROUNDING_ENVELOPE_V9_VERSION if is_v9_mode else SLM_GROUNDING_ENVELOPE_VERSION
     eff_val_ver = SLM_GROUNDING_VALIDATOR_V9_VERSION if is_v9_mode else SLM_GROUNDING_VALIDATOR_VERSION
-    eff_norm_ver = str(normalizer_version or ("v3" if is_v9_mode else ("v1" if eff_closure == "v6" else "v2"))).strip().lower()
+    eff_norm_ver = str(normalizer_version or ("v4" if is_v9_mode else ("v1" if eff_closure == "v6" else "v2"))).strip().lower()
     eff_use_norm = (
         (eff_strategy in ("compact_clause", "compact_clause_per_clause"))
         if use_verified_normalizer is None

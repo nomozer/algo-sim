@@ -42,3 +42,37 @@ Reproduced by [`backend/scripts/reproduce_local_text_failures.py`](../../../../.
 | `P4I09` | postfix | yes | `SLM_GROUNDING_VALIDATOR` | `UNGROUNDED_VALUE` | Grounding validation error | Validator rejected `cent(O, A'B'C'D')` (`UNPROVED_POLYGON_CENTER`) because top face of cube wasn't treated as a verified square |
 | `P4D10` | postfix | yes | `SOURCE_GATE` | `AMBIGUOUS_VALUE_QUOTE` | Quantity binding error | Parenthesized base spec `"(đáy ABC là tam giác đều cạnh 4) có AA' = 2"` triggered ambiguous value quote |
 | `P4X06` | postfix | no | `DETERMINISTIC_PARSER` | `MISSING_DIMENSION` | Entity binding error | `"Cho tứ diện ABCD có AD vuông góc với (ABC)..."` assigned arbitrary base `A.BCD` ignoring `AD ⊥ (ABC)` |
+
+---
+
+## 2. Phase 3 — Single-Authority Grounding & Normalizer `v4` Verification
+
+Following implementation of Rules `A`–`E` and `SLM_VERIFIED_NORMALIZER_V4_VERSION = "slm-verified-normalizer/4"` (documented in [`docs/architecture/SEMANTIC_GROUNDING_SPEC.md`](../../../../architecture/SEMANTIC_GROUNDING_SPEC.md)):
+
+### 2.1 Test & Invariance Checks
+- **Explicit `v2` / `v3` Byte-Identity Check (scratch audit against `6d518e211`):** `2,301` inputs (`4,602` runs across `v2` and `v3`) → **`0` canonical text or rule-sequence mismatches**.
+- **New Grounding Safety Suite (`backend/tests/geometry/test_semantic_grounding_safety.py`):** **`13 passed, 1 xfailed`** (`strict=True` on documented `P3M10` residual), covering positive cases, decoys, conditional/negated wishes, contradictions, diagonal-to-side refusal, non-face `cent` refusal, conflicting tetrahedron perpendiculars, and vertex/numeric metamorphic relabelings.
+- **Targeted Geometry Regression + Readiness Suite:** `pytest tests/geometry -k "source_gate or normalizer or local_first or domain or slm or residual or parser or grounding" tests/geometry/test_model1_acceptance_readiness.py -q` → **`1,504 passed, 6 skipped, 2 xfailed`**, `0` unrelated regressions (run before final addition of `diag_payload` negative test in `test_semantic_grounding_safety.py`, after which `test_semantic_grounding_safety.py` passed `13 passed, 1 xfailed` with zero code changes).
+
+### 2.2 Labeled `EXPOSED_REGRESSION` Rerun (`--label after-grounding-fix`)
+Executed with [`backend/scripts/reproduce_local_text_failures.py`](../../../../../backend/scripts/reproduce_local_text_failures.py) `--label after-grounding-fix` into `results/failure_reproduction_after-grounding-fix.json` (Phase 2 files untouched):
+- **Overall Exposed Cohort (`N = 38`):** **`37/38` `SERVED`** (`11/11` post-fix closures = **`100%`**, `26/27` first-set = **`96.3%`**), **`1/38` `REFUSED`** (`P3M10`, safely refused at Source Gate `UNGROUNDED_VALUE`).
+- **Safety & Hygiene:** `0` wrong-served, `netguard_blocked_external_calls = 0`, `0` leftover `llama-server.exe` processes.
+- **Separate Model 1 (AxoV9) Score on SLM-invoked cases (`6` invoked):** `6/6` lowered (`6/6` entity exact, `6/6` goal exact, `1.0` mean fact recall).
+
+| Case ID | Before (`45d7c674f`) | After Phase 3 | Route / Mode After | Terminal Status / Code |
+|---|---|---|---|---|
+| `P3N10` | `REFUSED` (`OBJECT_NOT_IN_QUOTE`) | `SERVED` | `LOCAL_PARSER_AFTER_V3_NORMALIZER` | `SERVED` |
+| `P3M03` | `REFUSED` (`UNGROUNDED_VALUE`) | `SERVED` | `LOCAL_SLM_GROUNDED` | `SERVED` |
+| `P3M10` | `REFUSED` (`UNGROUNDED_VALUE`) | `REFUSED` | `LOCAL_SLM_GROUNDED` | `REFUSED` (`UNGROUNDED_VALUE`, residual) |
+| `P4M07` | `REFUSED` (`UNGROUNDED_VALUE`) | `SERVED` | `LOCAL_SLM_GROUNDED` | `SERVED` |
+| `P4N03` | `REFUSED` (`NOT_ASKED_IN_SOURCE`) | `SERVED` | `LOCAL_PARSER_AFTER_V3_NORMALIZER` | `SERVED` |
+| `P4N06` | `REFUSED` (`UNGROUNDED_VALUE`) | `SERVED` | `LOCAL_PARSER_AFTER_V3_NORMALIZER` | `SERVED` |
+| `P4N08` | `REFUSED` (`UNGROUNDED_VALUE`) | `SERVED` | `LOCAL_PARSER_AFTER_V3_NORMALIZER` | `SERVED` |
+| `P4N11` | `REFUSED` (`CONDITIONAL_CLAUSE`) | `SERVED` | `LOCAL_PARSER_AFTER_V3_NORMALIZER` | `SERVED` |
+| `P4N12` | `REFUSED` (`gate_out_of_scope`) | `SERVED` | `LOCAL_PARSER_AFTER_V3_NORMALIZER` | `SERVED` |
+| `P4N13` | `REFUSED` (`gate_out_of_scope`) | `SERVED` | `LOCAL_SLM_GROUNDED` | `SERVED` |
+| `P4N18` | `REFUSED` (`CONDITIONAL_CLAUSE`) | `SERVED` | `LOCAL_PARSER_AFTER_V3_NORMALIZER` | `SERVED` |
+| `P4I09` | `REFUSED` (`UNPROVED_POLYGON_CENTER`) | `SERVED` | `LOCAL_SLM_GROUNDED` | `SERVED` |
+| `P4D10` | `REFUSED` (`AMBIGUOUS_VALUE_QUOTE`) | `SERVED` | `LOCAL_PARSER_AFTER_V3_NORMALIZER` | `SERVED` |
+| `P4X06` | `REFUSED` (`MISSING_DIMENSION`) | `SERVED` | `LOCAL_DETERMINISTIC_PARSER` | `SERVED` |
