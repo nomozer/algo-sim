@@ -682,12 +682,20 @@ class TestIntegratedCandidateLineageAndIsolation:
         / "integrated-security-release"
         / "prior-EVALUATION_CANDIDATE-4978ac01f.json"
     )
-    # The integrated lineage (Session 1 + Session 2 + worker pool, CACHE 159) frozen just before `main` was merged in
-    # (run final-main-sync-release-candidate). The `main` security release must not change its core evaluation paths.
+    # The integrated lineage (Session 1 + Session 2 + worker pool, CACHE 159) frozen just before `main` 7a9dc97bc was
+    # merged in (run local-first-cutover-acceptance). Since then the core evaluation paths changed ONLY by this run's
+    # owner-approved local-first fixes (CACHE 160); main's authentication release must not touch them.
     INTEGRATED_PRE_MAIN_ARCHIVE = (
-        ROOT / "docs" / "evaluation" / "geometry" / "runs" / "final-main-sync-release-candidate" / "archive"
-        / "wt3-EVALUATION_CANDIDATE-6cf9a0802.json"
+        ROOT / "docs" / "evaluation" / "geometry" / "runs" / "local-first-cutover-acceptance" / "archive"
+        / "wt3-EVALUATION_CANDIDATE-119e30dc1.json"
     )
+    LOCAL_FIRST_CORE_CHANGES = [
+        "backend/app/ai/slm_verified_normalizer.py",
+        "backend/app/simulation/construction/__init__.py",
+        "backend/app/simulation/construction/graph.py",
+        "backend/app/simulation/construction/presentation_adapter.py",
+        "backend/app/simulation/semantic_program/domain_profile.py",
+    ]
     RUN_LOGS = (
         ROOT
         / "docs"
@@ -731,13 +739,15 @@ class TestIntegratedCandidateLineageAndIsolation:
         assert manifest["measured_system"]["tree_hash"] != prior["measured_system"]["tree_hash"]
         assert manifest["cay_lam_viec_sach"] is True
         # 158 = main's security-release candidate (473cb68de); 159 = the integrated candidate after main was merged into
-        # the integration branch (Session 1/2 changed core paths on purpose, owner-approved Candidate 159).
-        assert manifest["cache_version"] == CACHE_VERSION == "159"
+        # the integration branch (Session 1/2 changed core paths on purpose); 160 = the local-first fixes (owner decision,
+        # run local-first-cutover-acceptance) after main 7a9dc97bc was merged in.
+        assert manifest["cache_version"] == CACHE_VERSION == "160"
 
         pre_main = json.loads(self.INTEGRATED_PRE_MAIN_ARCHIVE.read_text(encoding="utf-8"))
-        assert pre_main["cache_version"] == "159" and pre_main["commit_ngan"] == "e7fe3f0e1"
+        assert pre_main["cache_version"] == "159" and pre_main["commit_ngan"] == "82f065dcd"
         diff = fz.diff_measured_system_vs_commit(pre_main["commit"])
-        assert diff["core_evaluation_changed"] == []  # merging main touched only non-core files (auth, CORS, db)
+        # exactly the owner-approved local-first files: the merge of main added only non-core files (accounts, db)
+        assert diff["core_evaluation_changed"] == self.LOCAL_FIRST_CORE_CHANGES
 
         res = fz.verify_historical_candidate(CANDIDATE, check_git_provenance=True)
         assert res["verdict"] == "PASS", res
@@ -792,7 +802,7 @@ class TestIntegratedCandidateLineageAndIsolation:
         spec.loader.exec_module(lock_mod)
 
         real_lock = json.loads(lock_mod.KHOA.read_text(encoding="utf-8"))
-        assert real_lock["cache_version"] == CACHE_VERSION == "159"  # 158 before the integrated merge
+        assert real_lock["cache_version"] == CACHE_VERSION == "160"  # 158 before the integrated merge, 159 before local-first
         tampered = tmp_path / "tampered.lock.json"
         tampered.write_text(
             json.dumps({**real_lock, "semantic_environment_hash": "f" * 64}),
