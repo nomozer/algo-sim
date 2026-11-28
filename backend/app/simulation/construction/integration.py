@@ -40,14 +40,17 @@ def dynamic_cache_policy_suffix() -> str:
     from . import PRESENTATION_STEP_GRAPH_SCHEMA, SCENE3D_BRIDGE_VERSION, VERIFIED_INPUT_BRIDGE_VERSION
     from .answer_equivalence import COMPARATOR_VERSION
     from .planner import DYNAMIC_PLANNER_V2_VERSION
-    from .policy import DEFAULT_SEARCH_ENGINE, SEARCH_ENGINES, operator_contract_hash
+    from .policy import DEFAULT_SEARCH_ENGINE, SEARCH_ENGINES, operator_contract_hash, trained_policy_cache_identity
 
     engine = (os.getenv("AXO_CONSTRUCTION_SEARCH_ENGINE") or DEFAULT_SEARCH_ENGINE).strip().lower()
     engine = engine if engine in SEARCH_ENGINES else DEFAULT_SEARCH_ENGINE
     # Every version that shapes the CACHED envelope: a Scene3D change without a new suffix served stale broken scenes
-    # (run final-runtime-closure, Tier C browser, rows written before the dihedral-ray fix).
-    ident = "|".join((INTEGRATION_ADAPTER_VERSION, VERIFIED_INPUT_BRIDGE_VERSION, DYNAMIC_PLANNER_V2_VERSION, engine, operator_contract_hash(),
-                      COMPARATOR_VERSION, SCENE3D_BRIDGE_VERSION, PRESENTATION_STEP_GRAPH_SCHEMA))
+    # (run final-runtime-closure, Tier C browser, rows written before the dihedral-ray fix). Model 2 (`trained_policy`)
+    # can change which alternative plans are found: its pin + controller join the identity (`""` when off ⇒ unchanged).
+    parts = (INTEGRATION_ADAPTER_VERSION, VERIFIED_INPUT_BRIDGE_VERSION, DYNAMIC_PLANNER_V2_VERSION, engine, operator_contract_hash(),
+             COMPARATOR_VERSION, SCENE3D_BRIDGE_VERSION, PRESENTATION_STEP_GRAPH_SCHEMA)
+    m2 = trained_policy_cache_identity()
+    ident = "|".join(parts + ((m2,) if m2 else ()))
     return ":dyn:" + sha256(ident.encode("utf-8")).hexdigest()[:12]
 
 
@@ -93,9 +96,13 @@ def _hook_work(raw_facts_payload: Any, problem_text: str, case_id: str, max_plan
     bridge_res = bridge_verified_facts_to_construction_input(case_id=case_id, problem_text=problem_text, raw_facts_payload=raw_facts_payload)
     if not bridge_res.accepted or bridge_res.frame is None or not bridge_res.goal_specs:
         return {"status": "SKIPPED", "reason_code": bridge_res.source_gate_code or "SOURCE_GATE_REFUSED"}
+    from .model2_advisor import resolve_model2_advisor_mode
     from .policy import plan_for_advisor_mode
 
-    res = plan_for_advisor_mode(DynamicConstructionPlanner(mode="v2"), "off", frame=bridge_res.frame, goal_specs=bridge_res.goal_specs, budget=SearchBudget(max_plans=max_plans))
+    # The server's own Model 2 mode (a request cannot raise it). Only `trained_policy` changes the search order; the
+    # Exact Kernel, L0–L4 and the comparator below decide what is attached, Hybrid stays the answer authority.
+    res = plan_for_advisor_mode(DynamicConstructionPlanner(mode="v2"), resolve_model2_advisor_mode(None), frame=bridge_res.frame, goal_specs=bridge_res.goal_specs, budget=SearchBudget(max_plans=max_plans))
+    m2 = res.telemetry.get("model2_policy")
     if res.status != "GOAL_VERIFIED" or res.best_plan is None:
         return {"status": "SKIPPED", "reason_code": res.failure_code or res.status}
     best = res.best_plan
@@ -119,6 +126,7 @@ def _hook_work(raw_facts_payload: Any, problem_text: str, case_id: str, max_plan
             "planner_version": res.planner_version,
             "search_engine": res.telemetry.get("search_engine", "legacy"),
             "work_ms": round((time.perf_counter() - t0) * 1000.0, 3),
+            **({"model2_policy": m2} if m2 else {}),  # absent when Model 2 is off ⇒ default response unchanged
         },
     }
 

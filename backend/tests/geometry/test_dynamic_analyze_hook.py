@@ -204,3 +204,72 @@ def test_overloaded_analyze_is_not_cached_and_the_next_request_gets_plans(served
         with SessionLocal() as s:
             s.query(SimulationCache).filter_by(key=key).delete()
             s.commit()
+
+
+# --- Model 2 on the hook (owner Phase 12: `G_adaptive_cstar` = v3_s1, k=0, first-plan-only, M0 fallback) ---------------
+# Before Phase 12 `_hook_work` hard-coded advisor "off": `AXO_MODEL2_ADVISOR_MODE=trained_policy` never ran on /api/analyze.
+M2_ARTIFACT = "app/simulation/construction/policy_artifacts/axo-construction-policy-v3_s1.json"  # relative to backend/
+M2_SHA256 = "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa"  # MODEL2_VERSION_REGISTRY.json (v3_s1)
+
+
+def _m2_env(monkeypatch, *, path=M2_ARTIFACT, sha=M2_SHA256, execution="inline"):
+    monkeypatch.setenv("AXO_CONSTRUCTION_EXECUTION", execution)
+    monkeypatch.setenv("AXO_MODEL2_ADVISOR_MODE", "trained_policy")
+    monkeypatch.setenv("AXO_MODEL2_POLICY_PATH", path)
+    monkeypatch.setenv("AXO_MODEL2_POLICY_SHA256", sha)
+    monkeypatch.setenv("AXO_MODEL2_POLICY_FIRST_PLAN_ONLY", "1")
+    monkeypatch.setenv("AXO_MODEL2_POLICY_STALL_EXPANSIONS", "24")
+    monkeypatch.setenv("AXO_MODEL2_POLICY_WARMUP_EXPANSIONS", "0")
+
+
+def test_shipped_model2_artifact_is_pinned_and_resolves_from_any_cwd(monkeypatch, tmp_path):
+    from app.simulation.construction.policy import policy_guide_from_env
+
+    _m2_env(monkeypatch)
+    monkeypatch.chdir(tmp_path)  # a fresh environment: no LOCALAPPDATA, no absolute Windows path, another cwd
+    guide, reason = policy_guide_from_env()
+    assert reason is None and guide.policy.file_sha256 == M2_SHA256 and guide.policy.artifact["model_version"] == "v3_s1"
+
+
+@pytest.mark.parametrize("execution", ["inline", "process"])
+def test_hook_runs_the_server_trained_policy_and_reports_its_calls(served, monkeypatch, fresh_gate, execution):
+    raw, kq = served
+    monkeypatch.setenv("AXO_CONSTRUCTION_EXECUTION", "inline")
+    off = hook(raw, kq)
+    assert off["status"] == "ATTACHED" and "model2_policy" not in off["dynamic_construction"]  # default: response unchanged
+    _m2_env(monkeypatch, execution=execution)
+    out = hook(raw, kq)
+    assert out["status"] == "ATTACHED", out
+    m2 = out["dynamic_construction"]["model2_policy"]
+    assert m2["loaded"] is True and m2["artifact_sha256"] == M2_SHA256 and m2["policy_calls"] > 0, m2
+    assert out["dynamic_construction"]["answer_agreement"] == "EQUIVALENT"
+    assert out["dynamic_construction"]["answers"] == off["dynamic_construction"]["answers"]  # Hybrid stays the authority
+
+
+@pytest.mark.parametrize(("path", "sha", "code"), [
+    ("app/simulation/construction/policy_artifacts/missing.json", M2_SHA256, "MISSING_MODEL_ARTIFACT"),
+    (M2_ARTIFACT, "0" * 64, "CHECKSUM_MISMATCH"),
+])
+def test_hook_with_a_missing_or_corrupt_artifact_falls_back_to_m0(served, monkeypatch, fresh_gate, path, sha, code):
+    raw, kq = served
+    monkeypatch.setenv("AXO_CONSTRUCTION_EXECUTION", "inline")
+    off = hook(raw, kq)
+    _m2_env(monkeypatch, path=path, sha=sha)
+    out = hook(raw, kq)
+    m2 = out["dynamic_construction"]["model2_policy"]
+    assert out["status"] == "ATTACHED" and m2["loaded"] is False and m2["load_failure"] == code and m2["policy_calls"] == 0
+    assert out["alternative_plans"] == off["alternative_plans"]  # exactly the deterministic M0 plans
+
+
+def test_cache_policy_separates_trained_policy_rows(monkeypatch):
+    monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "experimental")
+    monkeypatch.delenv("AXO_MODEL2_ADVISOR_MODE", raising=False)
+    s_off = I.dynamic_cache_policy_suffix()
+    _m2_env(monkeypatch)
+    s_m2 = I.dynamic_cache_policy_suffix()
+    monkeypatch.setenv("AXO_MODEL2_POLICY_SHA256", "f" * 64)
+    s_pin = I.dynamic_cache_policy_suffix()
+    monkeypatch.setenv("AXO_MODEL2_POLICY_SHA256", M2_SHA256)
+    monkeypatch.setenv("AXO_MODEL2_POLICY_FIRST_PLAN_ONLY", "0")
+    s_ctl = I.dynamic_cache_policy_suffix()
+    assert len({s_off, s_m2, s_pin, s_ctl}) == 4  # Model 2 shapes the attached plans ⇒ its identity is cache identity

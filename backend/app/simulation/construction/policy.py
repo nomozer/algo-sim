@@ -442,12 +442,19 @@ def load_policy_artifact(path: str | os.PathLike[str], *, expected_sha256: str |
     return ConstructionPolicy(artifact=art, file_sha256=file_sha)
 
 
+#: A relative `AXO_MODEL2_POLICY_PATH` is read from `backend/` (where `policy_artifacts/` ships with the code), never from
+#: the process cwd, so a fresh checkout or the Docker image (`/app`) loads the same pinned bytes.
+_BACKEND_DIR = Path(__file__).resolve().parents[3]
+
+
 def policy_guide_from_env() -> tuple["PolicyGuide | None", str | None]:
     """`AXO_MODEL2_POLICY_PATH` + mandatory `AXO_MODEL2_POLICY_SHA256` pin (+ optional `AXO_MODEL2_POLICY_BETA`).
     Any fault ⇒ (None, reason): the caller runs the deterministic planner."""
     path, pin = os.getenv("AXO_MODEL2_POLICY_PATH"), os.getenv("AXO_MODEL2_POLICY_SHA256")
     if not path or not pin:
         return None, "MODEL_ARTIFACT_NOT_CONFIGURED"
+    if not Path(path).is_absolute():
+        path = str(_BACKEND_DIR / path)
     try:
         beta = float(os.getenv("AXO_MODEL2_POLICY_BETA", "0.5"))
         if not math.isfinite(beta) or beta < 0:
@@ -519,8 +526,23 @@ def plan_for_advisor_mode(planner: Any, advisor_mode: str, **plan_kwargs: Any) -
         "load_failure": reason,
         "model_id": guide.policy.model_id if guide is not None else None,
         "artifact_sha256": guide.policy.file_sha256 if guide is not None else None,
+        "policy_calls": guide.calls if guide is not None else 0,
+        "switch_or_fallback": guide.disabled_reason if guide is not None else None,
+        "m0_restart": "policy_fallback" in res.telemetry,
     }
     return res
+
+
+def trained_policy_cache_identity() -> str:
+    """Everything of `trained_policy` that shapes the plans a search returns (artifact pin + controller env), or `""`
+    when the server mode is not `trained_policy`. Part of the dynamic-construction cache namespace."""
+    from .model2_advisor import resolve_model2_advisor_mode
+
+    if resolve_model2_advisor_mode(None) != "trained_policy":
+        return ""
+    keys = ("AXO_MODEL2_POLICY_SHA256", "AXO_MODEL2_POLICY_BETA", "AXO_MODEL2_POLICY_FIRST_PLAN_ONLY",
+            "AXO_MODEL2_POLICY_STALL_EXPANSIONS", "AXO_MODEL2_POLICY_WARMUP_EXPANSIONS", "AXO_MODEL2_POLICY_RESTART")
+    return "trained_policy|" + POLICY_GUIDE_VERSION + "|" + "|".join(f"{k}={os.getenv(k, '')}" for k in keys)
 
 
 # ---------------------------------------------------------------------------------------------

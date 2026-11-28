@@ -1,3 +1,5 @@
 # Preserve exact LF bytes of frozen /12 manifest on Windows core.autocrlf=true checkouts
 # so frozen aggregate.py::_sha() reproduces f2fabd0b... without modifying frozen harness or Candidate 158.
 docs/evaluation/geometry/runs/axo-hybrid-compositional-geometry-language-grounded-simulation/V12_ACCEPTANCE_MANIFEST.json text eol=lf
+# Model 2 checkpoints are SHA-256 pinned (AXO_MODEL2_POLICY_SHA256): keep their exact bytes on autocrlf checkouts.
+backend/app/simulation/construction/policy_artifacts/*.json -text
