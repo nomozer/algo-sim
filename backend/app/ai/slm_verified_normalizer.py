@@ -19,10 +19,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import difflib
-import re
 from typing import Any
 import unicodedata
 
+from app.ai._cached_regex import cached_re as re
 from app.ai.local_geometry_parser import normalize_problem_text
 
 SLM_VERIFIED_NORMALIZER_V1_VERSION = "slm-verified-normalizer/1"

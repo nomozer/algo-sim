@@ -27,10 +27,11 @@ from collections import OrderedDict
 import copy
 from dataclasses import dataclass, field
 from fractions import Fraction
-import re
 import time
 from typing import Any
 import unicodedata
+
+from ._cached_regex import cached_re as re
 
 from ..simulation.geometry.expression import (
     AREA,
