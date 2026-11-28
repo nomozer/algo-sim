@@ -1,0 +1,71 @@
+{
+ "schema": "axo-lfca-acceptance-summary/1",
+ "run_id": "local-first-cutover-acceptance",
+ "date": "2026-11-28",
+ "host": "Intel i5-11400H 6C/12T, 16 GiB, Windows 11 (no Docker daemon)",
+ "external_ai_calls_in_this_run": 0,
+ "candidate": {
+  "branch": "feat/axo-coordinated-hybrid-integration",
+  "product_commits": {"normalizer_and_scope_gate": "7a2aa8411", "construction_prime_id_names": "dc7e22b82", "merge_main_7a9dc97bc": "7134b2915", "cache_160": "62aaf265d"},
+  "freeze": {"commit": "38cf91953", "frozen_at": "4b8b69b2b", "files": 148, "tree_hash_prefix": "a1c91b584fbedcbf", "cache_version": "160"},
+  "model1": {"key": "qwen3-0.6b-axo-v9-q4_k_m", "family": "Qwen3", "parameters_b": 0.6, "quantization": "Q4_K_M", "bytes": 396704736, "sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35", "runtime": "llama.cpp b12470 win-cpu-x64 (zip sha256 fc83371644b5…, llama-server.exe sha256 d59a9c5eea74…)", "retrained_in_this_run": false},
+  "model2": {"v3_s1": "V3_EXPERIMENTAL_CANDIDATE", "artifacts_matching_registry": "13/13", "parameters": 70}
+ },
+ "zero_provider": {
+  "description": "HYBRID_ROUTE_MODE=local-only-scoped, no GEMINI_API_KEY, ALLOW_LIVE_AI=0, netguard in API + worker processes, TCP sampler over the whole process tree incl. llama-server",
+  "positive_control": "live mode + fake key: netguard recorded 1 blocked getaddrinfo generativelanguage.googleapis.com per request, 0 packets left, HTTP 502 PROVIDER_ERROR (infrastructure)",
+  "runs": {
+   "tier_d_first_set_baseline": {"netguard": 0, "non_loopback_tcp": 0, "reported_provider_calls": 0},
+   "tier_d_postfix_confirmation": {"netguard": 0, "non_loopback_tcp": 0, "reported_provider_calls": 0},
+   "tier_d_first_set_construction_off": {"netguard": 0, "non_loopback_tcp": 0},
+   "tier_d_first_set_construction_on": {"netguard": 0, "non_loopback_tcp": 0},
+   "mixed_load_4_clients": {"netguard": 0, "non_loopback_tcp": 0}
+  },
+  "EXTERNAL_PROVIDER_CALLS": 0,
+  "not_covered": "image / scan transcription (cloud vision refused under local-only; no verified local OCR)"
+ },
+ "tier_d_http": {
+  "first_set_baseline_55045940f": {"evidence": "INTERNAL_PROSPECTIVE_PREREGISTERED", "positive_verified": "93/120", "clean": "76/101", "wrong_served": 0, "negatives_refused": "40/40", "model1_invoked_verified": "31/6", "attempts": 2, "identical_attempts": true, "file": "results/tier_d_http_dyn_off.json"},
+  "postfix_confirmation_7a2aa8411": {"evidence": "INTERNAL_PROSPECTIVE_PREREGISTERED (authored after the fix, before its first run)", "positive_verified": "69/80", "wilson95": [0.770, 0.921], "clean": "56/65", "clean_wilson95": [0.757, 0.925], "wrong_served": 0, "negatives_refused": "24/24", "model1_invoked_verified": "8/2", "file": "results/postfix_tier_d_http_dyn_off.json"},
+  "first_set_after_fix_dc7e22b82": {"evidence": "EXPOSED_REGRESSION", "positive_verified": "117/120", "wrong_served": 0, "negatives_refused": "40/40", "file": "results/exposed_tier_d_http_dyn_off.json"}
+ },
+ "construction": {
+  "file_on": "results/exposed_tier_d_http_dyn_experimental.json",
+  "answers_identical_on_vs_off": "160/160",
+  "served_with_plans": "35/117",
+  "agreement": {"EQUIVALENT": 35, "NOT_EQUIVALENT": 0, "UNKNOWN": 0, "DEFERRED": 0},
+  "elapsed_ms": {"p50": 52.8, "p95": 430.1, "max": 583.7},
+  "parser_served_latency_p50_ms": {"off": 176.8, "on": 213.5},
+  "peak_tree_working_set_mib": {"off": 1045.8, "on": 1194.9},
+  "search_engine": "optimized (R1 structural guard + O2 operator reuse, O1 off)",
+  "model2_advisor": "off"
+ },
+ "latency_ms": {
+  "parser_only_warm_miss": {"first_set": {"p50": 162.4, "p95": 286.5}, "postfix": {"p50": 199.7, "p95": 432.1}},
+  "model1_required_warm_miss": {"first_set": {"p50": 5692.0, "p95": 10645.8, "max": 14540.0}, "postfix": {"p50": 9650.8, "p95": 16666.3, "max": 17407.0, "n": 8}},
+  "cached_pass2_p95": {"first_set": 79.2, "postfix": 177.8},
+  "first_model1_request_after_boot": {"first_set": 7871.0, "postfix": 15290.8},
+  "backend_boot_ms": [3911, 4556],
+  "model1_share_of_request": "~97 % (typed_fact_ai_ms); Hybrid <= 51 ms"
+ },
+ "mixed_load_4_clients_120s": {
+  "file": "results/mixed_load_4clients.json",
+  "requests": 95, "http_200": 95, "served": 87, "served_per_min": 37.5,
+  "model1_ms": {"p50": 4444.2, "p95": 26171.4}, "parser_ms": {"p50": 245.6, "p95": 540.9},
+  "health_p95_ms": {"idle": 38.5, "under_load": 74.2}, "auth_me_p95_ms_under_load": 51.8,
+  "peak_tree_working_set_mib": 1177.3,
+  "note": "Model 1 inference is serialized by the runtime's inference slot; light routes stay responsive because inference runs in the native llama-server process"
+ },
+ "browser": {
+  "tier_e": {"file": "e2e/attempt-3/TIER_E_LOCAL_FIRST_BROWSER_REPORT.json", "cases": "8/8", "model1_cases": 2, "plans_attached_cases": 7, "agreement": "all EQUIVALENT", "machine_id_leaks": 0, "page_errors": 0, "console_errors": 0, "submit_to_usable_ms": {"parser": [505, 807], "model1": [6577, 9548]}},
+  "tier_e_failed_attempts": ["e2e/attempt-1 and attempt-2: machine id ln_A_A' visible in a construction step (fixed in dc7e22b82)"],
+  "interaction_flows": {"file": "e2e/interaction-flows/REAL_USER_FLOW_E2E_REPORT.json", "flows": "8/8", "covers": "clean dist boot, multi-plan render, step next/previous, play/pause, plan switch by click and keyboard"}
+ },
+ "not_measured": {
+  "EXTERNAL_INDEPENDENCE": "no teacher / external corpus supplied",
+  "GEMINI_COMPARISON": "no owner authorization for live provider calls",
+  "LINUX_RUNTIME": "Docker daemon not running on the host",
+  "CPU_LIMITS_2_4": "needs a cgroup-limited container (Docker)",
+  "DYNAMIC_CONSTRUCTION_BEHIND_LIVE_ROUTE": "live route not run"
+ }
+}

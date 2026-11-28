@@ -1,3 +1,18 @@
+## WAVE_ID = AXO_LOCAL_FIRST_CUTOVER_ACCEPTANCE
+
+- `RUN_ID` = local-first-cutover-acceptance
+- `REPORT` = docs/evaluation/geometry/runs/local-first-cutover-acceptance/FINAL_MASTER_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/local-first-cutover-acceptance
+- `START_BASE` = 55045940f (WT3) + main 7a9dc97bc
+- `CODE_COMMIT` = 7a2aa8411 (normalizer v3 short forms + scope gate) · dc7e22b82 (construction learner names for primed ids, bridge /3) · 7134b2915 (merge main 7a9dc97bc) · 62aaf265d (CACHE_VERSION 160 + lock) · 2dfb421a9 (governance re-anchor); freeze 38cf91953 (148 files, a1c91b584fbedcbf…)
+- `CLASSIFICATION` = RUNTIME_ARCHITECTURE_AUDIT + GEMINI_ROLE_INVENTORY + INTERNAL_PROSPECTIVE_PREREGISTERED (two sets) + TIER_D_REAL_HTTP_LOCAL_ONLY + CONSTRUCTION_ON_OFF + BROWSER (Tier E + interaction flows) + MIXED_LOAD + MAIN_SYNCHRONIZATION + INTEGRATED_REFREEZE + FULL_T3
+- `PRODUCT_CHANGE` = YES (normalizer v3, scope gate, construction learner names; CACHE_VERSION 159 → 160, owner decision; defaults unchanged: live, construction off, Model 2 off)
+- `MODEL_REQUEST_COUNT` = 0 external (local AxoV9 only)
+- `CORRECTS` = final-main-sync-release-candidate / construction-worker-isolation: the lineage guard's "core unchanged since the pre-main freeze" is re-anchored to 82f065dcd and now names the five owner-approved core files exactly; the Tier C-offline browser evidence (staging-replay) was never Model 1 evidence — this run adds the real-Model-1 Tier E
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = LOCAL_MODEL1_ACCEPTANCE_PREREGISTRATION.md; results/*.json; e2e/attempt-3/TIER_E_LOCAL_FIRST_BROWSER_REPORT.json; e2e/interaction-flows/REAL_USER_FLOW_E2E_REPORT.json; results/mixed_load_4clients.json; ACCEPTANCE_SUMMARY.json; INTEGRATED_FULL_T3_REPORT.json
+- `LIMITATIONS` = both corpora agent-authored (EXTERNAL_INDEPENDENCE NOT_MEASURED); no Gemini comparison; Linux / CPU limits NOT_MEASURED; construction not measured behind the live route; publication still BLOCKED by 12 historical entries pending owner approval
+
 ## WAVE_ID = AXO_FINAL_MAIN_SYNC_RELEASE_CANDIDATE
 
 - `RUN_ID` = final-main-sync-release-candidate
