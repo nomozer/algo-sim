@@ -1,0 +1,21 @@
+{
+  "schema": "axo-holdout-lock/1",
+  "split": "test4",
+  "generated_at_local": "2026-11-28T18:20:54+07:00",
+  "preregistration_commit": "fb88bcf00",
+  "generator": "backend/scripts/construction_policy_pipeline.py generate --splits test4 --seed 20261129 --per-family 40",
+  "families": [
+    "F19_rhombus_pyramid_perp_second_vertex",
+    "F20_right_trapezoid_pyramid_perp_second_vertex",
+    "F21_square_pyramid_perp_second_vertex"
+  ],
+  "problems": 120,
+  "structural_fingerprints": 89,
+  "manifest_blob_sha256_lf": "7b9a7032472e67a931614a42b92b42a278fc24ab7aba7a57b1fe2c17c4b0549b",
+  "file_sha256_as_written": "acdb3d53a5ee0728e51b8bd0df246af8ac63a2cf58df6d229019de36397db1a6",
+  "file_bytes": 290896,
+  "source_copy": "%LOCALAPPDATA%/axo-slm/model2-policy/problems/test4.json",
+  "evaluated_before_lock": false,
+  "external_independence": "NOT_MEASURED",
+  "note": "Not opened for any arm before this lock commit. test3 manifest sha256 unchanged (07eb911b...0634329)."
+}

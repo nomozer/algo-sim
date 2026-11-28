@@ -6,3 +6,5 @@ backend/app/simulation/construction/policy_artifacts/*.json -text
 # Shell tools run inside Linux containers: CRLF would break them.
 docs/evaluation/geometry/runs/production-runtime-default-cutover/tools/*.sh text eol=lf
 backend/Dockerfile.model1 text eol=lf
+# Frozen holdout inputs are byte-pinned (SHA-256 recorded in TEST4_LOCK.json): never normalize line endings.
+docs/evaluation/geometry/runs/production-runtime-default-cutover/inputs/*.json -text
