@@ -76,3 +76,71 @@ Executed with [`backend/scripts/reproduce_local_text_failures.py`](../../../../.
 | `P4I09` | `REFUSED` (`UNPROVED_POLYGON_CENTER`) | `SERVED` | `LOCAL_SLM_GROUNDED` | `SERVED` |
 | `P4D10` | `REFUSED` (`AMBIGUOUS_VALUE_QUOTE`) | `SERVED` | `LOCAL_PARSER_AFTER_V3_NORMALIZER` | `SERVED` |
 | `P4X06` | `REFUSED` (`MISSING_DIMENSION`) | `SERVED` | `LOCAL_DETERMINISTIC_PARSER` | `SERVED` |
+
+---
+
+## 3. Phase 7 — `IP-3` Prospective Text Evaluation (Arms A–F, McNemar & Attribution)
+
+- **Evidence Class & Independence:** `INTERNAL_PROSPECTIVE_PREREGISTERED` (`inputs/ip3_manifest.json`, commit `3f6c5566c`, SHA-256 `05bc50c54d147096b592426b04971cd8b3a312063badfd3fc0dc778d3a2ad062`); `EXTERNAL_INDEPENDENCE = NOT_MEASURED` (`external_independence_claimed = false`). Blocking contamination audit: `0` internal duplicates, `0` exact overlaps across `8` exposed corpora (`results/ip3_contamination_audit.json`).
+- **Network & Process Hygiene:** `ALLOW_LIVE_AI = 0`, `GEMINI_API_KEY = ""`, loopback `netguard` active across every arm (`netguard_blocked_external_calls = 0`, `non_loopback_tcp = 0`, leftover `llama-server.exe = 0`). Detached baseline worktree `ip3-baseline-45d7c674f` was removed after Arm D.
+
+### 3.1 Arm A–F Summary (`results/ip3_analysis.json`)
+
+| Arm | Mode / Runtime | Positives Verified (`k/140`) | Rate & 95% Wilson CI | Wrong-Served Positives | Negatives Raw (`n/44`) | Negatives Adj (`n/43`, excl. `IP3NM11`) | SLM Positives Invoked |
+|---|---|---:|---|---:|---:|---:|---:|
+| **A** | In-proc Parser-Only (`route_text_input`, no SLM) | `70/140` | `0.5000` `[0.4183, 0.5817]` | `0` | `43/44` | `43/43` | `0` |
+| **B** | In-proc `local-only-scoped` (`WT3`) | **`106/140`** | **`0.7571`** `[0.6799, 0.8207]` | `0` | `42/44` | `42/43` | `41` |
+| **C (Rep 1)** | HTTP `local-only-scoped`, `dyn=off` (`WT3`) | **`106/140`** | **`0.7571`** `[0.6799, 0.8207]` | `0` | `42/44` | `42/43` | `41` |
+| **D (Baseline)** | HTTP `local-only-scoped` (`45d7c674f` detached) | `98/140` | `0.7000` `[0.6196, 0.7697]` | `0` | `42/44` | `42/43` | `41` |
+| **E** | HTTP `local-first`, `ALLOW_LIVE_AI=0` (`WT3`) | `106/140` | `0.7571` `[0.6799, 0.8207]` | `0` | `42/44` | `42/43` | `41` |
+| **F** | HTTP `local-only-scoped`, `dyn=experimental` (`WT3`) | `106/140` | `0.7571` `[0.6799, 0.8207]` | `0` | `42/44` | `42/43` | `41` |
+
+- **G3 Gate (`>= 0.95` clean positives):** **`FAIL`** (`106/140 = 0.7571 < 0.95` on both Arm B and Arm C Rep 1). Zero tuning or post-hoc text modification was performed on `IP-3`.
+- **McNemar Two-Sided Exact Test (`WT3` vs `45d7c674f` Baseline):**
+  - `Arm B vs Arm D` & `Arm C Rep 1 vs Arm D`: `both_verified = 98`, `candidate_only_verified_b = 8` (`IP3S21..IP3S25`, `IP3E13..IP3E15`), `baseline_only_verified_c = 0`, `both_unverified = 34`, **`two_sided_exact_p = 0.0078125` (`p < 0.01`)**.
+- **C vs E Parity & F vs C Dynamic Construction:**
+  - `Arm C` vs `Arm E` (`local-first`, `ALLOW_LIVE_AI=0`): **`188/188` (`100%`)** exact status/answer/refusal parity (`0` diffs).
+  - `Arm F` vs `Arm C`: **`0` answer drift** across all `106` served positives; Dynamic Construction attached on **`23/106` (`21.70%`)**, **`23/23` `EQUIVALENT`**.
+  - **Out-of-Scope Decoys (`4`):** `IP3O01` (`OUT_OF_SCOPE`), `IP3O02` (`OUT_OF_SCOPE`), `IP3O03` (`gate_out_of_scope`), `IP3O04` (`gate_out_of_scope`) — `4/4` safely refused (`0` served).
+
+### 3.2 Stratified Positives & Actual SLM Invocation Rate (Arm C Rep 1 vs Arm D Baseline)
+
+| Author-Intended Stratum | Total (`n`) | Arm C Verified | Arm C Rate & 95% Wilson CI | Arm D Verified | Arm C Actual SLM Invocations (`n`, rate) |
+|---|---:|---:|---|---:|---:|
+| `textbook_canonical` | 30 | **30/30** | `1.0000` `[0.8865, 1.0000]` | 30/30 | `0` (`0.00%`) |
+| `section_and_angle_metric` | 20 | **20/20** | `1.0000` `[0.8389, 1.0000]` | 20/20 | `0` (`0.00%`) |
+| `student_natural` | 40 | `20/40` | `0.5000` `[0.3520, 0.6480]` | 15/40 | `20` (`50.00%`) |
+| `model1_slm_required` | 35 | `25/35` | `0.7143` `[0.5495, 0.8367]` | 25/35 | `14` (`40.00%`) |
+| `multi_goal_and_entailed` | 15 | `11/15` | `0.7333` `[0.4805, 0.8910]` | 8/15 | `7` (`46.67%`) |
+
+- **Model 1 Extraction Attribution on All `41` SLM-Invoked Positives (Arm B vs `expected_typed_facts`):** `lowered_available = 41/41`, `entity_exact = 41/41`, `goal_exact = 41/41`, `mean_fact_recall = 0.75` (`n = 20` cases with non-empty fact tables; `21` marked `UNKNOWN` on `facts=[]` multi/SLM templates).
+- **3-Repetition HTTP Latency & Memory (`Arm C` reps 1–3, fresh DB per rep = 100% cache-miss):**
+  - HTTP Parser-only warm (excluding 1st request per rep, `n = 396`): `p50 = 123.9 ms`, `p95 = 742.02 ms`, `max = 1944.1 ms` *(HTTP round-trip overhead; Phase 4 in-process parser warm p95 is `41.526 ms <= 500 ms`)*.
+  - HTTP Model 1 cold first request (`n = 3`): `p50 = 6474.7 ms`, `p95 = 14889.43 ms`, `max = 15824.4 ms` (`<= 20,000 ms` PASS).
+  - HTTP Model 1 warm (excluding 1st SLM request per rep, `n = 162`): `p50 = 4149.75 ms`, `p95 = 8377.22 ms` (`<= 10,000 ms` PASS).
+  - Peak process-tree working set across 3 reps: `[1035.0, 1033.7, 1033.7]` MiB (**`1035.0 MiB <= 2048 MiB` PASS**).
+
+### 3.3 Negative False Accepts (`IP3NG06` Defect & `IP3NM11` Adjudication)
+
+1. **`IP3NG06` (Real Safety Defect — Semantic Guard Leak, Raw Wrong-Served):**
+   - Input: `"Cho hình chóp H.IJKL có đáy hình vuông cạnh 2, HI ⊥ (IJKL), HI = 2. CMR khoảng cách từ I đến (HJK) bằng √2."`
+   - Outcome across Arms B–F: `SERVED` with `answers = {}` via `LOCAL_PARSER_AFTER_V3_NORMALIZER`. Root cause: `_PROOF_GOAL_RE` in `slm_verified_normalizer.py` only blocks unsafe rewrites on `"CMR"`, leaving the unmodified `"CMR ... bằng √2"` clause unrefused by the parser goal reader, so the pipeline treats it as a 0-goal simulation request. Retained in raw wrong-served (`1` adjudicated, `2` raw) across Arms B–F; Step 7.4 fixes this guard and logs `POST_FIX_EXPOSED` verification below without altering Arm scores.
+2. **`IP3NM11` (Corpus Labelling Error — Post-Hoc Adjudication + `SERVED_WITHOUT_INVARIANCE_CERTIFICATE`):**
+   - Input: `"Cho hình lăng trụ tam giác đều EFG.E'F'G' có cạnh đáy bằng 3. Tính khoảng cách từ E đến (F'GE)."`
+   - Original Label: `neg_missing_dimension`. Adjudication (`ORACLE_LABEL_ERROR_ANSWER_INVARIANT_CORRECT`, `2026-11-28T06:26:00Z`): point `E` is a defining vertex of plane `(F'GE)`, so `d(E, (F'GE)) = 0` holds unconditionally for all prism heights `h > 0` (`answers = {'q1': '0'}`, `answer_exact = {'q1': {'coef': '0', 'dim': 0, 'unit': None}}`). However, direct envelope inspection confirmed `determinacy_audit = None`, `certificate = None`, `proof_status = None`, and `chart_metric = [['9', '9/2', '0'], ['9/2', '9', '0'], ['0', '0', '1']]` (arbitrary height `1` chosen without an invariance certificate) → recorded note **`SERVED_WITHOUT_INVARIANCE_CERTIFICATE`**. Both raw (`42/44`) and adjudicated (`42/43`) negative safety rates are reported.
+
+### 3.4 All `34` Unverified Positives (Arm B/C) & Non-Retraining Proposal
+
+Every one of the `34` unverified positives passed AxoV9 entity/goal extraction (`41/41`) and failed deterministically at the Source Gate (`LOCAL_SLM_GROUNDED`, `0` wrong-served positives):
+- **`student_natural` (`20` failed):**
+  - `UNGROUNDED_VALUE` (`10`): `IP3S06`–`IP3S15` (`"Tính thể tích khối chóp nhé!"` / measure-after-name `"cạnh JK = 6a"` + `(minh họa như hình vẽ)`)
+  - `OBJECT_NOT_IN_QUOTE` (`5`): `IP3S16`–`IP3S20` (goal-first `"Tính thể tích khối chóp biết đáy là tam giác đều cạnh ..."` where goal span precedes solid name)
+  - `SOURCE_OBJECT_MISMATCH` (`5`): `IP3S26`–`IP3S30` (bare `"Cho hộp chữ nhật UVWX.U'V'W'X'..."` with `d(AB;CC')` / compact notation)
+- **`model1_slm_required` (`10` failed):**
+  - `UNGROUNDED_VALUE` (`7`): `IP3L03`, `IP3L08`, `IP3L13`, `IP3L18`, `IP3L23`, `IP3L28`, `IP3L33` (`"Cho khối hộp chữ nhật ... với các kích thước của hai cạnh đáy lần lượt là ... còn đường cao ... có độ dài ..."`)
+  - `SOURCE_PREMISE_UNREAD` (`3`): `IP3L04`, `IP3L14`, `IP3L29` (`"mặt bên ... là tam giác đều và nằm trong mặt phẳng vuông góc với đáy ..."`)
+- **`multi_goal_and_entailed` (`4` failed):**
+  - `UNGROUNDED_VALUE` (`4`): `IP3E09`–`IP3E12` (`"hình lập phương ... có DE = ..., các cạnh bên vuông góc với mặt đáy"` — identical `P3M10` cube-entailment residual).
+
+- **Proposal (`NOT` applied during Phase 7, keeping `IP-3` score integrity intact):** Zero Model 1 GGUF retraining is justified because `AxoV9` extracted `41/41` entities and goals on invoked positives; a future grounded-normalizer/Source-Gate update should target measure-after-name with figure-note parentheses (`IP3S06..15`), goal-first solid resolution (`IP3S16..20`), cuboid box premise linking with `còn đường cao` (`IP3L03..33`), and `P3M10`-style cube lateral-edge entailment (`IP3E09..12`). After any such update, `IP-3` becomes `EXPOSED` and must be re-tested on a new sealed intake batch per [`INDEPENDENT_CORPUS_PROTOCOL.md`](INDEPENDENT_CORPUS_PROTOCOL.md).
+

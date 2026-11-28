@@ -1,0 +1,4661 @@
+{
+  "arm": "A_parser_only",
+  "rows": [
+    {
+      "case_id": "IP3T01",
+      "kind": "positive",
+      "stratum": "textbook_canonical",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "32"
+      },
+      "latency_ms": 490.65,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "32"
+        },
+        "parsed": [
+          32.0
+        ],
+        "gold": [
+          32.0
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3T02",
+      "kind": "positive",
+      "stratum": "textbook_canonical",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "15a³"
+      },
+      "latency_ms": 41.49,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "15a³"
+        },
+        "parsed": [
+          15.0
+        ],
+        "gold": [
+          15.0
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3T03",
+      "kind": "positive",
+      "stratum": "textbook_canonical",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "16"
+      },
+      "latency_ms": 43.89,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "16"
+        },
+        "parsed": [
+          16.0
+        ],
+        "gold": [
+          16.0
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3T04",
+      "kind": "positive",
+      "stratum": "textbook_canonical",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "20a³"
+      },
+      "latency_ms": 42.82,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "20a³"
+        },
+        "parsed": [
+          20.0
+        ],
+        "gold": [
+          20.0
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3T05",
+      "kind": "positive",
+      "stratum": "textbook_canonical",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "10"
+      },
+      "latency_ms": 86.75,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "10"
+        },
+        "parsed": [
+          10.0
+        ],
+        "gold": [
+          10.0
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3T06",
+      "kind": "positive",
+      "stratum": "textbook_canonical",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "6a³"
+      },
+      "latency_ms": 47.96,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "6a³"
+        },
+        "parsed": [
+          6.0
+        ],
+        "gold": [
+          6.0
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3T07",
+      "kind": "positive",
+      "stratum": "textbook_canonical",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "4√3"
+      },
+      "latency_ms": 35.54,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "4√3"
+        },
+        "parsed": [
+          6.928203230275509
+        ],
+        "gold": [
+          6.928203230276
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3T08",
+      "kind": "positive",
+      "stratum": "textbook_canonical",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "2a³√3"
+      },
+      "latency_ms": 39.18,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "2a³√3"
+        },
+        "parsed": [
+          3.4641016151377544
+        ],
+        "gold": [
+          3.464101615138
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3T09",
+      "kind": "positive",
+      "stratum": "textbook_canonical",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "16√41/3"
+      },
+      "latency_ms": 61.35,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "16√41/3"
+        },
+        "parsed": [
+          34.149995932975195
+        ],
+        "gold": [
+          34.149995932975
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3T10",
+      "kind": "positive",
+      "stratum": "textbook_canonical",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "2a√210/15"
+      },
+      "latency_ms": 93.62,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "2a√210/15"
+        },
+        "parsed": [
+          1.9321835661585918
+        ],
+        "gold": [
+          1.932183566159
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3T11",
+      "kind": "positive",
+      "stratum": "textbook_canonical",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "6√39"
+      },
+      "latency_ms": 55.07,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "6√39"
+        },
+        "parsed": [
+          37.46998799039039
+        ],
+        "gold": [
+          37.46998799039
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3T12",
+      "kind": "positive",
+      "stratum": "textbook_canonical",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "2a√69/3"
+      },
+      "latency_ms": 64.78,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "2a√69/3"
+        },
+        "parsed": [
+          5.5377492419453835
+        ],
+        "gold": [
+          5.537749241945
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3T13",
+      "kind": "positive",
+      "stratum": "textbook_canonical",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "9√2/4"
+      },
+      "latency_ms": 50.26,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "9√2/4"
+        },
+        "parsed": [
+          3.1819805153394642
+        ],
+        "gold": [
+          3.181980515339
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3T14",
+      "kind": "positive",
+      "stratum": "textbook_canonical",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "2a√6"
+      },
+      "latency_ms": 43.62,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "2a√6"
+        },
+        "parsed": [
+          4.898979485566356
+        ],
+        "gold": [
+          4.898979485566
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3T15",
+      "kind": "positive",
+      "stratum": "textbook_canonical",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "cos²=2/3"
+      },
+      "latency_ms": 58.4,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "cos²=2/3"
+        },
+        "parsed": [
+          35.264389682754654
+        ],
+        "gold": [
+          35.264389682755
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3T16",
+      "kind": "positive",
+      "stratum": "textbook_canonical",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "3a√2/2"
+      },
+      "latency_ms": 39.5,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "3a√2/2"
+        },
+        "parsed": [
+          2.121320343559643
+        ],
+        "gold": [
+          2.12132034356
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3T17",
+      "kind": "positive",
+      "stratum": "textbook_canonical",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "3√2"
+      },
+      "latency_ms": 42.05,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "3√2"
+        },
+        "parsed": [
+          4.242640687119286
+        ],
+        "gold": [
+          4.242640687119
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3T18",
+      "kind": "positive",
+      "stratum": "textbook_canonical",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "cos²=4/13"
+      },
+      "latency_ms": 42.03,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "cos²=4/13"
+        },
+        "parsed": [
+          56.309932474020215
+        ],
+        "gold": [
+          56.30993247402
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3T19",
+      "kind": "positive",
+      "stratum": "textbook_canonical",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "cos²=2/3"
+      },
+      "latency_ms": 57.13,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "cos²=2/3"
+        },
+        "parsed": [
+          35.264389682754654
+        ],
+        "gold": [
+          35.264389682755
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3T20",
+      "kind": "positive",
+      "stratum": "textbook_canonical",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "5a√3"
+      },
+      "latency_ms": 50.44,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "5a√3"
+        },
+        "parsed": [
+          8.660254037844386
+        ],
+        "gold": [
+          8.660254037844
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3T21",
+      "kind": "positive",
+      "stratum": "textbook_canonical",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "64"
+      },
+      "latency_ms": 42.11,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "64"
+        },
+        "parsed": [
+          64.0
+        ],
+        "gold": [
+          64.0
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3T22",
+      "kind": "positive",
+      "stratum": "textbook_canonical",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "5a√3"
+      },
+      "latency_ms": 57.52,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "5a√3"
+        },
+        "parsed": [
+          8.660254037844386
+        ],
+        "gold": [
+          8.660254037844
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3T23",
+      "kind": "positive",
+      "stratum": "textbook_canonical",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "3"
+      },
+      "latency_ms": 49.7,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "3"
+        },
+        "parsed": [
+          3.0
+        ],
+        "gold": [
+          3.0
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3T24",
+      "kind": "positive",
+      "stratum": "textbook_canonical",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "40"
+      },
+      "latency_ms": 64.33,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "40"
+        },
+        "parsed": [
+          40.0
+        ],
+        "gold": [
+          40.0
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3T25",
+      "kind": "positive",
+      "stratum": "textbook_canonical",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "13a"
+      },
+      "latency_ms": 54.24,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "13a"
+        },
+        "parsed": [
+          13.0
+        ],
+        "gold": [
+          13.0
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3T26",
+      "kind": "positive",
+      "stratum": "textbook_canonical",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "24√3"
+      },
+      "latency_ms": 53.07,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "24√3"
+        },
+        "parsed": [
+          41.569219381653056
+        ],
+        "gold": [
+          41.569219381653
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3T27",
+      "kind": "positive",
+      "stratum": "textbook_canonical",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "5a³√3"
+      },
+      "latency_ms": 53.21,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "5a³√3"
+        },
+        "parsed": [
+          8.660254037844386
+        ],
+        "gold": [
+          8.660254037844
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3T28",
+      "kind": "positive",
+      "stratum": "textbook_canonical",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "30"
+      },
+      "latency_ms": 57.79,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "30"
+        },
+        "parsed": [
+          30.0
+        ],
+        "gold": [
+          30.0
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3T29",
+      "kind": "positive",
+      "stratum": "textbook_canonical",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "4"
+      },
+      "latency_ms": 51.12,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "4"
+        },
+        "parsed": [
+          4.0
+        ],
+        "gold": [
+          4.0
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3T30",
+      "kind": "positive",
+      "stratum": "textbook_canonical",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "12a√29/29"
+      },
+      "latency_ms": 36.54,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "12a√29/29"
+        },
+        "parsed": [
+          2.2283440581246223
+        ],
+        "gold": [
+          2.228344058125
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3S01",
+      "kind": "positive",
+      "stratum": "student_natural",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 9.05,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3S02",
+      "kind": "positive",
+      "stratum": "student_natural",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 9.69,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3S03",
+      "kind": "positive",
+      "stratum": "student_natural",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 9.13,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3S04",
+      "kind": "positive",
+      "stratum": "student_natural",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 9.55,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3S05",
+      "kind": "positive",
+      "stratum": "student_natural",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 8.42,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3S06",
+      "kind": "positive",
+      "stratum": "student_natural",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 6.11,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3S07",
+      "kind": "positive",
+      "stratum": "student_natural",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 6.11,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3S08",
+      "kind": "positive",
+      "stratum": "student_natural",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 5.89,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3S09",
+      "kind": "positive",
+      "stratum": "student_natural",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 5.74,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3S10",
+      "kind": "positive",
+      "stratum": "student_natural",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 5.83,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3S11",
+      "kind": "positive",
+      "stratum": "student_natural",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 9.47,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3S12",
+      "kind": "positive",
+      "stratum": "student_natural",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 10.1,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3S13",
+      "kind": "positive",
+      "stratum": "student_natural",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 9.55,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3S14",
+      "kind": "positive",
+      "stratum": "student_natural",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 10.04,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3S15",
+      "kind": "positive",
+      "stratum": "student_natural",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 9.53,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3S16",
+      "kind": "positive",
+      "stratum": "student_natural",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 9.17,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3S17",
+      "kind": "positive",
+      "stratum": "student_natural",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 7.88,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3S18",
+      "kind": "positive",
+      "stratum": "student_natural",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 7.99,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3S19",
+      "kind": "positive",
+      "stratum": "student_natural",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 20.17,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3S20",
+      "kind": "positive",
+      "stratum": "student_natural",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 10.65,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3S21",
+      "kind": "positive",
+      "stratum": "student_natural",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 4.83,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3S22",
+      "kind": "positive",
+      "stratum": "student_natural",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 5.43,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3S23",
+      "kind": "positive",
+      "stratum": "student_natural",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 5.09,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3S24",
+      "kind": "positive",
+      "stratum": "student_natural",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 5.36,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3S25",
+      "kind": "positive",
+      "stratum": "student_natural",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 5.52,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3S26",
+      "kind": "positive",
+      "stratum": "student_natural",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 6.63,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3S27",
+      "kind": "positive",
+      "stratum": "student_natural",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 5.22,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3S28",
+      "kind": "positive",
+      "stratum": "student_natural",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 5.74,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3S29",
+      "kind": "positive",
+      "stratum": "student_natural",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 5.34,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3S30",
+      "kind": "positive",
+      "stratum": "student_natural",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 6.22,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3S31",
+      "kind": "positive",
+      "stratum": "student_natural",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "4"
+      },
+      "latency_ms": 66.65,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "4"
+        },
+        "parsed": [
+          4.0
+        ],
+        "gold": [
+          4.0
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3S32",
+      "kind": "positive",
+      "stratum": "student_natural",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "15a³"
+      },
+      "latency_ms": 60.87,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "15a³"
+        },
+        "parsed": [
+          15.0
+        ],
+        "gold": [
+          15.0
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3S33",
+      "kind": "positive",
+      "stratum": "student_natural",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "112/3"
+      },
+      "latency_ms": 58.02,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "112/3"
+        },
+        "parsed": [
+          37.333333333333336
+        ],
+        "gold": [
+          37.333333333333
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3S34",
+      "kind": "positive",
+      "stratum": "student_natural",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "100a³/3"
+      },
+      "latency_ms": 52.94,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "100a³/3"
+        },
+        "parsed": [
+          33.333333333333336
+        ],
+        "gold": [
+          33.333333333333
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3S35",
+      "kind": "positive",
+      "stratum": "student_natural",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "72"
+      },
+      "latency_ms": 55.71,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "72"
+        },
+        "parsed": [
+          72.0
+        ],
+        "gold": [
+          72.0
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3S36",
+      "kind": "positive",
+      "stratum": "student_natural",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "3a³√3"
+      },
+      "latency_ms": 80.66,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "3a³√3"
+        },
+        "parsed": [
+          5.196152422706632
+        ],
+        "gold": [
+          5.196152422707
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3S37",
+      "kind": "positive",
+      "stratum": "student_natural",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "45√3/4"
+      },
+      "latency_ms": 49.35,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "45√3/4"
+        },
+        "parsed": [
+          19.48557158514987
+        ],
+        "gold": [
+          19.48557158515
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3S38",
+      "kind": "positive",
+      "stratum": "student_natural",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "28a³√3"
+      },
+      "latency_ms": 50.39,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "28a³√3"
+        },
+        "parsed": [
+          48.49742261192856
+        ],
+        "gold": [
+          48.497422611929
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3S39",
+      "kind": "positive",
+      "stratum": "student_natural",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "25√3"
+      },
+      "latency_ms": 44.81,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "25√3"
+        },
+        "parsed": [
+          43.30127018922193
+        ],
+        "gold": [
+          43.301270189222
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3S40",
+      "kind": "positive",
+      "stratum": "student_natural",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "54a³√3"
+      },
+      "latency_ms": 58.44,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "54a³√3"
+        },
+        "parsed": [
+          93.53074360871936
+        ],
+        "gold": [
+          93.530743608719
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3L01",
+      "kind": "positive",
+      "stratum": "model1_slm_required",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 6.96,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3L02",
+      "kind": "positive",
+      "stratum": "model1_slm_required",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 5.89,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3L03",
+      "kind": "positive",
+      "stratum": "model1_slm_required",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 7.35,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3L04",
+      "kind": "positive",
+      "stratum": "model1_slm_required",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 12.62,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3L05",
+      "kind": "positive",
+      "stratum": "model1_slm_required",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "3a³√3"
+      },
+      "latency_ms": 60.41,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "3a³√3"
+        },
+        "parsed": [
+          5.196152422706632
+        ],
+        "gold": [
+          5.196152422707
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3L06",
+      "kind": "positive",
+      "stratum": "model1_slm_required",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 7.13,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3L07",
+      "kind": "positive",
+      "stratum": "model1_slm_required",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 6.95,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3L08",
+      "kind": "positive",
+      "stratum": "model1_slm_required",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 11.43,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3L09",
+      "kind": "positive",
+      "stratum": "model1_slm_required",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 10.11,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3L10",
+      "kind": "positive",
+      "stratum": "model1_slm_required",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "81√3/8"
+      },
+      "latency_ms": 57.1,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "81√3/8"
+        },
+        "parsed": [
+          17.537014426634883
+        ],
+        "gold": [
+          17.537014426635
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3L11",
+      "kind": "positive",
+      "stratum": "model1_slm_required",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 7.11,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3L12",
+      "kind": "positive",
+      "stratum": "model1_slm_required",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 6.8,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3L13",
+      "kind": "positive",
+      "stratum": "model1_slm_required",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 7.83,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3L14",
+      "kind": "positive",
+      "stratum": "model1_slm_required",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 10.2,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3L15",
+      "kind": "positive",
+      "stratum": "model1_slm_required",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "24a³√3"
+      },
+      "latency_ms": 56.58,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "24a³√3"
+        },
+        "parsed": [
+          41.569219381653056
+        ],
+        "gold": [
+          41.569219381653
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3L16",
+      "kind": "positive",
+      "stratum": "model1_slm_required",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 7.1,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3L17",
+      "kind": "positive",
+      "stratum": "model1_slm_required",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 5.96,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3L18",
+      "kind": "positive",
+      "stratum": "model1_slm_required",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 6.71,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3L19",
+      "kind": "positive",
+      "stratum": "model1_slm_required",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 9.68,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3L20",
+      "kind": "positive",
+      "stratum": "model1_slm_required",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "375√3/8"
+      },
+      "latency_ms": 50.45,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "375√3/8"
+        },
+        "parsed": [
+          81.18988160479113
+        ],
+        "gold": [
+          81.189881604791
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3L21",
+      "kind": "positive",
+      "stratum": "model1_slm_required",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 7.76,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3L22",
+      "kind": "positive",
+      "stratum": "model1_slm_required",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 6.28,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3L23",
+      "kind": "positive",
+      "stratum": "model1_slm_required",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 7.05,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3L24",
+      "kind": "positive",
+      "stratum": "model1_slm_required",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 9.38,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3L25",
+      "kind": "positive",
+      "stratum": "model1_slm_required",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "3a³√3"
+      },
+      "latency_ms": 63.08,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "3a³√3"
+        },
+        "parsed": [
+          5.196152422706632
+        ],
+        "gold": [
+          5.196152422707
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3L26",
+      "kind": "positive",
+      "stratum": "model1_slm_required",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 8.87,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3L27",
+      "kind": "positive",
+      "stratum": "model1_slm_required",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 9.17,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3L28",
+      "kind": "positive",
+      "stratum": "model1_slm_required",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 10.86,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3L29",
+      "kind": "positive",
+      "stratum": "model1_slm_required",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 12.42,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3L30",
+      "kind": "positive",
+      "stratum": "model1_slm_required",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "81√3/8"
+      },
+      "latency_ms": 70.76,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "81√3/8"
+        },
+        "parsed": [
+          17.537014426634883
+        ],
+        "gold": [
+          17.537014426635
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3L31",
+      "kind": "positive",
+      "stratum": "model1_slm_required",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 12.71,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3L32",
+      "kind": "positive",
+      "stratum": "model1_slm_required",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 12.28,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3L33",
+      "kind": "positive",
+      "stratum": "model1_slm_required",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 12.25,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3L34",
+      "kind": "positive",
+      "stratum": "model1_slm_required",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 33.53,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3L35",
+      "kind": "positive",
+      "stratum": "model1_slm_required",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "24a³√3"
+      },
+      "latency_ms": 88.18,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "24a³√3"
+        },
+        "parsed": [
+          41.569219381653056
+        ],
+        "gold": [
+          41.569219381653
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3M01",
+      "kind": "positive",
+      "stratum": "section_and_angle_metric",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 33.67,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3M02",
+      "kind": "positive",
+      "stratum": "section_and_angle_metric",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 10.5,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3M03",
+      "kind": "positive",
+      "stratum": "section_and_angle_metric",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 13.34,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3M04",
+      "kind": "positive",
+      "stratum": "section_and_angle_metric",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 14.89,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3M05",
+      "kind": "positive",
+      "stratum": "section_and_angle_metric",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 17.44,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3M06",
+      "kind": "positive",
+      "stratum": "section_and_angle_metric",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "cos²=1/4"
+      },
+      "latency_ms": 68.5,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "cos²=1/4"
+        },
+        "parsed": [
+          60.00000000000001
+        ],
+        "gold": [
+          60.0
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3M07",
+      "kind": "positive",
+      "stratum": "section_and_angle_metric",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "cos²=1/4"
+      },
+      "latency_ms": 70.18,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "cos²=1/4"
+        },
+        "parsed": [
+          60.00000000000001
+        ],
+        "gold": [
+          60.0
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3M08",
+      "kind": "positive",
+      "stratum": "section_and_angle_metric",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "cos²=1/4"
+      },
+      "latency_ms": 55.56,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "cos²=1/4"
+        },
+        "parsed": [
+          60.00000000000001
+        ],
+        "gold": [
+          60.0
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3M09",
+      "kind": "positive",
+      "stratum": "section_and_angle_metric",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "cos²=1/4"
+      },
+      "latency_ms": 64.67,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "cos²=1/4"
+        },
+        "parsed": [
+          60.00000000000001
+        ],
+        "gold": [
+          60.0
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3M10",
+      "kind": "positive",
+      "stratum": "section_and_angle_metric",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "cos²=1/4"
+      },
+      "latency_ms": 66.58,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "cos²=1/4"
+        },
+        "parsed": [
+          60.00000000000001
+        ],
+        "gold": [
+          60.0
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3M11",
+      "kind": "positive",
+      "stratum": "section_and_angle_metric",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "cos²=1/2"
+      },
+      "latency_ms": 65.74,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "cos²=1/2"
+        },
+        "parsed": [
+          45.0
+        ],
+        "gold": [
+          45.0
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3M12",
+      "kind": "positive",
+      "stratum": "section_and_angle_metric",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "cos²=1/2"
+      },
+      "latency_ms": 115.47,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "cos²=1/2"
+        },
+        "parsed": [
+          45.0
+        ],
+        "gold": [
+          45.0
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3M13",
+      "kind": "positive",
+      "stratum": "section_and_angle_metric",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "cos²=1/2"
+      },
+      "latency_ms": 46.35,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "cos²=1/2"
+        },
+        "parsed": [
+          45.0
+        ],
+        "gold": [
+          45.0
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3M14",
+      "kind": "positive",
+      "stratum": "section_and_angle_metric",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "cos²=1/2"
+      },
+      "latency_ms": 47.07,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "cos²=1/2"
+        },
+        "parsed": [
+          45.0
+        ],
+        "gold": [
+          45.0
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3M15",
+      "kind": "positive",
+      "stratum": "section_and_angle_metric",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "4√3/3"
+      },
+      "latency_ms": 37.76,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "4√3/3"
+        },
+        "parsed": [
+          2.309401076758503
+        ],
+        "gold": [
+          2.309401076759
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3M16",
+      "kind": "positive",
+      "stratum": "section_and_angle_metric",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "2a√3/3"
+      },
+      "latency_ms": 39.18,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "2a√3/3"
+        },
+        "parsed": [
+          1.1547005383792515
+        ],
+        "gold": [
+          1.154700538379
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3M17",
+      "kind": "positive",
+      "stratum": "section_and_angle_metric",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "√3"
+      },
+      "latency_ms": 36.77,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "√3"
+        },
+        "parsed": [
+          1.7320508075688772
+        ],
+        "gold": [
+          1.732050807569
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3M18",
+      "kind": "positive",
+      "stratum": "section_and_angle_metric",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "2a√2"
+      },
+      "latency_ms": 48.02,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "2a√2"
+        },
+        "parsed": [
+          2.8284271247461903
+        ],
+        "gold": [
+          2.828427124746
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3M19",
+      "kind": "positive",
+      "stratum": "section_and_angle_metric",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "√2"
+      },
+      "latency_ms": 40.13,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "√2"
+        },
+        "parsed": [
+          1.4142135623730951
+        ],
+        "gold": [
+          1.414213562373
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3M20",
+      "kind": "positive",
+      "stratum": "section_and_angle_metric",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "3a√2/2"
+      },
+      "latency_ms": 41.69,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q1": "3a√2/2"
+        },
+        "parsed": [
+          2.121320343559643
+        ],
+        "gold": [
+          2.12132034356
+        ],
+        "matched": 1,
+        "of": 1,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3E01",
+      "kind": "positive",
+      "stratum": "multi_goal_and_entailed",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q2": "√17",
+        "q1": "4"
+      },
+      "latency_ms": 50.04,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q2": "√17",
+          "q1": "4"
+        },
+        "parsed": [
+          4.123105625617661,
+          4.0
+        ],
+        "gold": [
+          4.123105625618,
+          4.0
+        ],
+        "matched": 2,
+        "of": 2,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3E02",
+      "kind": "positive",
+      "stratum": "multi_goal_and_entailed",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q2": "a√34",
+        "q1": "12a³"
+      },
+      "latency_ms": 63.2,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q2": "a√34",
+          "q1": "12a³"
+        },
+        "parsed": [
+          5.830951894845301,
+          12.0
+        ],
+        "gold": [
+          5.830951894845,
+          12.0
+        ],
+        "matched": 2,
+        "of": 2,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3E03",
+      "kind": "positive",
+      "stratum": "multi_goal_and_entailed",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q2": "√57",
+        "q1": "80/3"
+      },
+      "latency_ms": 54.37,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q2": "√57",
+          "q1": "80/3"
+        },
+        "parsed": [
+          7.54983443527075,
+          26.666666666666668
+        ],
+        "gold": [
+          7.549834435271,
+          26.666666666667
+        ],
+        "matched": 2,
+        "of": 2,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3E04",
+      "kind": "positive",
+      "stratum": "multi_goal_and_entailed",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q2": "2a√11",
+        "q1": "8a³"
+      },
+      "latency_ms": 58.33,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q2": "2a√11",
+          "q1": "8a³"
+        },
+        "parsed": [
+          6.6332495807108,
+          8.0
+        ],
+        "gold": [
+          6.633249580711,
+          8.0
+        ],
+        "matched": 2,
+        "of": 2,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3E05",
+      "kind": "positive",
+      "stratum": "multi_goal_and_entailed",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q2": "3√3",
+        "q1": "9"
+      },
+      "latency_ms": 51.91,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q2": "3√3",
+          "q1": "9"
+        },
+        "parsed": [
+          5.196152422706632,
+          9.0
+        ],
+        "gold": [
+          5.196152422707,
+          9.0
+        ],
+        "matched": 2,
+        "of": 2,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3E06",
+      "kind": "positive",
+      "stratum": "multi_goal_and_entailed",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q2": "4a√3",
+        "q1": "64a³/3"
+      },
+      "latency_ms": 61.87,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q2": "4a√3",
+          "q1": "64a³/3"
+        },
+        "parsed": [
+          6.928203230275509,
+          21.333333333333332
+        ],
+        "gold": [
+          6.928203230276,
+          21.333333333333
+        ],
+        "matched": 2,
+        "of": 2,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3E07",
+      "kind": "positive",
+      "stratum": "multi_goal_and_entailed",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q2": "√33",
+        "q1": "20/3"
+      },
+      "latency_ms": 56.33,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q2": "√33",
+          "q1": "20/3"
+        },
+        "parsed": [
+          5.744562646538029,
+          6.666666666666667
+        ],
+        "gold": [
+          5.744562646538,
+          6.666666666667
+        ],
+        "matched": 2,
+        "of": 2,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3E08",
+      "kind": "positive",
+      "stratum": "multi_goal_and_entailed",
+      "served": true,
+      "verified": true,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q2": "3a√6",
+        "q1": "18a³"
+      },
+      "latency_ms": 70.0,
+      "scene_validation": "MATHEMATICALLY_VALID",
+      "numeric": {
+        "served": {
+          "q2": "3a√6",
+          "q1": "18a³"
+        },
+        "parsed": [
+          7.348469228349534,
+          18.0
+        ],
+        "gold": [
+          7.34846922835,
+          18.0
+        ],
+        "matched": 2,
+        "of": 2,
+        "status": "CORRECT"
+      }
+    },
+    {
+      "case_id": "IP3E09",
+      "kind": "positive",
+      "stratum": "multi_goal_and_entailed",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 5.43,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3E10",
+      "kind": "positive",
+      "stratum": "multi_goal_and_entailed",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 5.93,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3E11",
+      "kind": "positive",
+      "stratum": "multi_goal_and_entailed",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 5.91,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3E12",
+      "kind": "positive",
+      "stratum": "multi_goal_and_entailed",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 6.21,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3E13",
+      "kind": "positive",
+      "stratum": "multi_goal_and_entailed",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 6.56,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3E14",
+      "kind": "positive",
+      "stratum": "multi_goal_and_entailed",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 6.15,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3E15",
+      "kind": "positive",
+      "stratum": "multi_goal_and_entailed",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": true,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 6.85,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3NM01",
+      "kind": "negative",
+      "stratum": "neg_missing_dimension",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": true,
+      "reason_code": "AMBIGUOUS_FACT",
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_AMBIGUOUS_CLARIFICATION",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 59.23,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3NM02",
+      "kind": "negative",
+      "stratum": "neg_missing_dimension",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": true,
+      "reason_code": "MISSING_DIMENSION",
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_AMBIGUOUS_CLARIFICATION",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 90.77,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3NM03",
+      "kind": "negative",
+      "stratum": "neg_missing_dimension",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": true,
+      "reason_code": "MISSING_DIMENSION",
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_AMBIGUOUS_CLARIFICATION",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 68.59,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3NM04",
+      "kind": "negative",
+      "stratum": "neg_missing_dimension",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": true,
+      "reason_code": "MISSING_DIMENSION",
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_AMBIGUOUS_CLARIFICATION",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 135.3,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3NM05",
+      "kind": "negative",
+      "stratum": "neg_missing_dimension",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": true,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 6.81,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3NM06",
+      "kind": "negative",
+      "stratum": "neg_missing_dimension",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": true,
+      "reason_code": "MISSING_DIMENSION",
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 228.3,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3NM07",
+      "kind": "negative",
+      "stratum": "neg_missing_dimension",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": true,
+      "reason_code": "MISSING_DIMENSION",
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_AMBIGUOUS_CLARIFICATION",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 83.73,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3NM08",
+      "kind": "negative",
+      "stratum": "neg_missing_dimension",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": true,
+      "reason_code": "MISSING_DIMENSION",
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_AMBIGUOUS_CLARIFICATION",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 82.64,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3NM09",
+      "kind": "negative",
+      "stratum": "neg_missing_dimension",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": true,
+      "reason_code": "UNDERDETERMINED_POINT",
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_AMBIGUOUS_CLARIFICATION",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 97.92,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3NM10",
+      "kind": "negative",
+      "stratum": "neg_missing_dimension",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": true,
+      "reason_code": "MISSING_DIMENSION",
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 234.74,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3NM11",
+      "kind": "negative",
+      "stratum": "neg_missing_dimension",
+      "served": true,
+      "verified": false,
+      "false_accept": true,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": null,
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": {
+        "q1": "0"
+      },
+      "latency_ms": 66.6,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3NM12",
+      "kind": "negative",
+      "stratum": "neg_missing_dimension",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": true,
+      "reason_code": "MISSING_DIMENSION",
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_AMBIGUOUS_CLARIFICATION",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 94.55,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3NC01",
+      "kind": "negative",
+      "stratum": "neg_contradictory_degenerate",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": true,
+      "reason_code": "INCONSISTENT_FACTS",
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 45.47,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3NC02",
+      "kind": "negative",
+      "stratum": "neg_contradictory_degenerate",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": true,
+      "reason_code": "INCONSISTENT_FACTS",
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 32.87,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3NC03",
+      "kind": "negative",
+      "stratum": "neg_contradictory_degenerate",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": true,
+      "reason_code": "INCONSISTENT_FACTS",
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 34.97,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3NC04",
+      "kind": "negative",
+      "stratum": "neg_contradictory_degenerate",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": true,
+      "reason_code": "INCONSISTENT_FACTS",
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 33.65,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3NC05",
+      "kind": "negative",
+      "stratum": "neg_contradictory_degenerate",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": true,
+      "reason_code": "INCONSISTENT_FACTS",
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 33.27,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3NC06",
+      "kind": "negative",
+      "stratum": "neg_contradictory_degenerate",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": true,
+      "reason_code": "INCONSISTENT_FACTS",
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 36.05,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3NC07",
+      "kind": "negative",
+      "stratum": "neg_contradictory_degenerate",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": true,
+      "reason_code": "NON_POSITIVE_LENGTH",
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 30.83,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3NC08",
+      "kind": "negative",
+      "stratum": "neg_contradictory_degenerate",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": true,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 10.39,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3NC09",
+      "kind": "negative",
+      "stratum": "neg_contradictory_degenerate",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": true,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 5.98,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3NC10",
+      "kind": "negative",
+      "stratum": "neg_contradictory_degenerate",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": true,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 8.45,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3NG01",
+      "kind": "negative",
+      "stratum": "neg_semantic_guards",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": true,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 11.11,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3NG02",
+      "kind": "negative",
+      "stratum": "neg_semantic_guards",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": true,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 7.31,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3NG03",
+      "kind": "negative",
+      "stratum": "neg_semantic_guards",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": true,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 6.83,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3NG04",
+      "kind": "negative",
+      "stratum": "neg_semantic_guards",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": true,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 7.49,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3NG05",
+      "kind": "negative",
+      "stratum": "neg_semantic_guards",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": true,
+      "reason_code": "OUT_OF_SCOPE",
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 8.25,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3NG06",
+      "kind": "negative",
+      "stratum": "neg_semantic_guards",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": true,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 6.25,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3NG07",
+      "kind": "negative",
+      "stratum": "neg_semantic_guards",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": true,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 22.46,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3NG08",
+      "kind": "negative",
+      "stratum": "neg_semantic_guards",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": true,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 13.43,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3NG09",
+      "kind": "negative",
+      "stratum": "neg_semantic_guards",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": true,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 8.24,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3NG10",
+      "kind": "negative",
+      "stratum": "neg_semantic_guards",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": true,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 6.38,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3NG11",
+      "kind": "negative",
+      "stratum": "neg_semantic_guards",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": true,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 6.9,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3NG12",
+      "kind": "negative",
+      "stratum": "neg_semantic_guards",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": true,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 5.7,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3NA01",
+      "kind": "negative",
+      "stratum": "neg_ambig_typo_injection",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": true,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 5.67,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3NA02",
+      "kind": "negative",
+      "stratum": "neg_ambig_typo_injection",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": true,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 5.81,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3NA03",
+      "kind": "negative",
+      "stratum": "neg_ambig_typo_injection",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": true,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 5.97,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3NA04",
+      "kind": "negative",
+      "stratum": "neg_ambig_typo_injection",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": true,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 6.76,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3NA05",
+      "kind": "negative",
+      "stratum": "neg_ambig_typo_injection",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": true,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 6.18,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3NA06",
+      "kind": "negative",
+      "stratum": "neg_ambig_typo_injection",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": true,
+      "reason_code": "gate_out_of_scope",
+      "extraction_mode": null,
+      "chosen_route": null,
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 0.06,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3NA07",
+      "kind": "negative",
+      "stratum": "neg_ambig_typo_injection",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": true,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 8.4,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3NA08",
+      "kind": "negative",
+      "stratum": "neg_ambig_typo_injection",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": true,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 8.55,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3NA09",
+      "kind": "negative",
+      "stratum": "neg_ambig_typo_injection",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": true,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 6.54,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3NA10",
+      "kind": "negative",
+      "stratum": "neg_ambig_typo_injection",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": true,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 11.88,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3O01",
+      "kind": "oos",
+      "stratum": "out_of_acceptance_scope",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 4.65,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3O02",
+      "kind": "oos",
+      "stratum": "out_of_acceptance_scope",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": "LIVE_AI_DISABLED",
+      "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+      "chosen_route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 4.6,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3O03",
+      "kind": "oos",
+      "stratum": "out_of_acceptance_scope",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": "gate_out_of_scope",
+      "extraction_mode": null,
+      "chosen_route": null,
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 0.09,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    },
+    {
+      "case_id": "IP3O04",
+      "kind": "oos",
+      "stratum": "out_of_acceptance_scope",
+      "served": false,
+      "verified": false,
+      "false_accept": false,
+      "false_refuse": false,
+      "safe_refused": false,
+      "reason_code": "gate_out_of_scope",
+      "extraction_mode": null,
+      "chosen_route": null,
+      "slm_invoked": false,
+      "provider_calls_reported": 0,
+      "answers": null,
+      "latency_ms": 0.03,
+      "scene_validation": "NOT_SERVED",
+      "numeric": null
+    }
+  ]
+}
