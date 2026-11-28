@@ -1327,33 +1327,6 @@ export function LeftSidebar() {
             <span className="sb-nav-label">Thư viện mô phỏng</span>
             <span className="sb-nav-badge" id="sb-library-count">{catalogCount}</span>
           </button>
-
-          {user?.role === "admin" && (
-            <button
-              type="button"
-              id="nav-item-admin"
-              className={`sb-nav-item${view === "admin" ? " is-active" : ""}`}
-              onClick={() => {
-                setView("admin");
-                closeMobileIfOpen();
-              }}
-              title="Bảng điều khiển Quản trị"
-            >
-              <svg
-                className="sb-nav-icon"
-                viewBox="0 0 20 20"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.75"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M10 17.5s6.5-3 6.5-7.7V4.8L10 2.5 3.5 4.8v5c0 4.7 6.5 7.7 6.5 7.7z" />
-              </svg>
-              <span className="sb-nav-label">Bảng điều khiển Quản trị</span>
-            </button>
-          )}
         </nav>
 
         {/* 3. UNIFIED PROBLEM LIST: Bài toán (Scrollable region with scoped sleek scrollbar) */}

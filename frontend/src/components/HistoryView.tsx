@@ -202,11 +202,13 @@ export function HistoryView({
             </button>
           </div>
           <div className="axo-modal-body" id="history-delete-item-modal-desc">
-            Bạn có chắc chắn muốn xóa bài toán{" "}
-            <strong className="history-delete-target-title">
-              {pendingDeleteItem?.title ?? ""}
-            </strong>{" "}
-            khỏi lịch sử học tập?
+            <p>
+              Bạn có chắc chắn muốn xóa bài toán{" "}
+              <strong className="history-delete-target-title">
+                {pendingDeleteItem?.title ?? ""}
+              </strong>{" "}
+              khỏi lịch sử học tập?
+            </p>
           </div>
           <div className="axo-modal-footer">
             <button
@@ -259,7 +261,7 @@ export function HistoryView({
             </button>
           </div>
           <div className="axo-modal-body" id="history-clear-modal-desc">
-            Bạn có chắc chắn muốn xóa toàn bộ lịch sử học tập?
+            <p>Bạn có chắc chắn muốn xóa toàn bộ lịch sử học tập?</p>
           </div>
           <div className="axo-modal-footer">
             <button

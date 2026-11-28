@@ -1,8 +1,66 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+
+const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 import { useAuthStore } from "../state/auth";
 import { useAppStore } from "../state/store";
+import { useToastStore, type ToastTone } from "./TopNav";
 import { IconAxoLogo, IconAxoSidebarLogo, IconCheck } from "./icons";
 import { AxoScrollbar } from "./AxoScrollbar";
+
+export interface FloatingMenuRect {
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
+  width?: number;
+  height?: number;
+}
+
+export function computeFloatingMenuPosition(
+  triggerRect: Pick<FloatingMenuRect, "top" | "bottom" | "left" | "right">,
+  menuSize: { width: number; height: number },
+  viewport: { width: number; height: number },
+  options: { gap?: number; margin?: number; headerClearance?: number } = {},
+): { left: number; top: number; flippedUp: boolean; maxHeight: number } {
+  const gap = options.gap ?? 6;
+  const margin = options.margin ?? 12;
+  const headerClearance = options.headerClearance ?? 56;
+  const safeTop = Math.max(margin, headerClearance + 4);
+  const measuredW = Math.max(180, menuSize.width || 274);
+  const effectiveW = Math.min(measuredW, Math.max(180, viewport.width - margin * 2));
+  const left = Math.max(
+    margin,
+    Math.min(viewport.width - effectiveW - margin, triggerRect.right - effectiveW),
+  );
+  const spaceBelow = viewport.height - margin - (triggerRect.bottom + gap);
+  const spaceAbove = triggerRect.top - gap - safeTop;
+  const measuredH = Math.max(48, menuSize.height || 220);
+  const openUp = measuredH > spaceBelow && spaceAbove > spaceBelow;
+  if (openUp) {
+    const avail = Math.max(120, spaceAbove);
+    const effectiveH = Math.min(measuredH, avail);
+    const top = Math.max(safeTop, triggerRect.top - effectiveH - gap);
+    return {
+      left: Math.round(left),
+      top: Math.round(top),
+      flippedUp: true,
+      maxHeight: Math.round(avail),
+    };
+  }
+  const avail = Math.max(120, spaceBelow);
+  const effectiveH = Math.min(measuredH, avail);
+  const top = Math.max(
+    safeTop,
+    Math.min(viewport.height - margin - effectiveH, triggerRect.bottom + gap),
+  );
+  return {
+    left: Math.round(left),
+    top: Math.round(top),
+    flippedUp: false,
+    maxHeight: Math.round(avail),
+  };
+}
 
 /* ── AdminWorkspaceView (#view-admin — HTML V2.7 P1–P6) ──────────────────── */
 
@@ -30,21 +88,40 @@ type AdminConfirmActionType =
   | "lock"
   | "unlock"
   | "delete_account"
-  | "reset_password";
+  | "reset_password"
+  | "send_activation";
+
+export function formatActivationInviteLabel(
+  status?: AdminUserItem["activationInviteStatus"],
+): string {
+  switch (status) {
+    case "queued":
+      return "Yêu cầu gửi đã được tiếp nhận";
+    case "accepted":
+      return "Nhà cung cấp đã chấp nhận gửi";
+    case "failed":
+      return "Gửi thất bại";
+    case "activated":
+      return "Đã kích hoạt";
+    default:
+      return "Chưa gửi";
+  }
+}
 
 export function getConfirmModalSpec(type: AdminConfirmActionType, targetUser: AdminUserItem): {
   title: string;
   desc: string;
   confirmLabel: string;
   toneClass: string;
+  policyNote?: string;
 } {
   const who = `${targetUser.name} (${targetUser.email})`;
   switch (type) {
     case "grant_teacher":
       return {
-        title: "Cấp quyền Giáo viên?",
-        desc: `Tài khoản ${who} sẽ được nâng cấp lên vai trò Giáo viên (trạng thái Đã xác minh) và áp dụng hạn mức Giáo viên mặc định.`,
-        confirmLabel: "Cấp quyền Giáo viên",
+        title: "Cấp quyền giáo viên?",
+        desc: `Tài khoản ${who} sẽ được nâng cấp lên vai trò Giáo viên (Đã xác minh) và áp dụng hạn mức Giáo viên mặc định.`,
+        confirmLabel: "Cấp quyền giáo viên",
         toneClass: "btn-auth-primary",
       };
     case "revert_student":
@@ -56,7 +133,7 @@ export function getConfirmModalSpec(type: AdminConfirmActionType, targetUser: Ad
       };
     case "lock":
       return {
-        title: "Khóa tạm thời tài khoản?",
+        title: "Khóa tài khoản?",
         desc: `Tài khoản ${who} sẽ bị khóa tạm thời và toàn bộ phiên đăng nhập hiện tại sẽ bị thu hồi cho đến khi mở khóa lại.`,
         confirmLabel: "Khóa tài khoản",
         toneClass: "btn-confirm-danger",
@@ -70,18 +147,33 @@ export function getConfirmModalSpec(type: AdminConfirmActionType, targetUser: Ad
       };
     case "delete_account":
       return {
-        title: "Xóa vĩnh viễn tài khoản?",
-        desc: `Tài khoản ${who} cùng dữ liệu phiên và lịch sử học tập liên quan sẽ bị xóa vĩnh viễn và không thể khôi phục.`,
-        confirmLabel: "Xóa vĩnh viễn",
+        title: "Xóa tài khoản?",
+        desc: "",
+        confirmLabel: "Xóa tài khoản",
         toneClass: "btn-confirm-danger",
+        policyNote:
+          "Thao tác này xóa vĩnh viễn tài khoản và dữ liệu sử dụng liên quan, không thể khôi phục. Nếu tài khoản đang gắn với lớp học, hệ thống sẽ chặn xóa để bảo vệ dữ liệu lớp.",
       };
     case "reset_password":
       return {
         title: "Yêu cầu đặt lại mật khẩu?",
-        desc: `Tài khoản ${who} sẽ được đánh dấu bắt buộc đổi mật khẩu ở lần đăng nhập kế tiếp.`,
-        confirmLabel: "Gửi yêu cầu đổi mật khẩu",
+        desc: `Tài khoản ${who} sẽ bị yêu cầu đổi mật khẩu ở lần đăng nhập kế tiếp. Thao tác này không tự gửi email đặt lại mật khẩu.`,
+        confirmLabel: "Ghi nhận yêu cầu",
         toneClass: "btn-confirm-danger",
       };
+    case "send_activation": {
+      const isResend =
+        targetUser.activationInviteStatus === "accepted" ||
+        targetUser.activationInviteStatus === "failed";
+      return {
+        title: isResend ? "Gửi lại lời mời kích hoạt?" : "Gửi lời mời kích hoạt?",
+        desc: `Hệ thống sẽ phát hành liên kết kích hoạt dùng một lần (không chứa mật khẩu) tới email ${targetUser.email}.`,
+        confirmLabel: isResend ? "Gửi lại lời mời" : "Gửi lời mời kích hoạt",
+        toneClass: "btn-auth-primary",
+        policyNote:
+          "Liên kết cho phép người nhận tự xác minh email và đặt mật khẩu đăng nhập lần đầu. Liên kết cũ chưa dùng (nếu có) sẽ tự động hết hiệu lực.",
+      };
+    }
   }
 }
 
@@ -93,15 +185,138 @@ export interface AdminUserItem {
   emailVerified?: boolean;
   role: "student" | "teacher" | "admin";
   status: "active" | "verified" | "pending_teacher" | "pending_activation" | "locked";
+  activationInviteStatus?: "not_sent" | "queued" | "accepted" | "failed" | "activated" | null;
+  activationInviteSentAt?: string | null;
   school: string;
   adminNote?: string;
   passwordResetRequestedAt?: string;
   joinedAt: string;
   joinedTs: number;
   dailyLimit: number;
+  customDailyLimit?: number | null;
   tokenCap: number;
   usedToday: number;
   tokensToday: string;
+}
+
+export interface AdminNotificationItem {
+  eventKey: string;
+  type: "teacher_request";
+  userId: number | string;
+  userName: string;
+  userEmail: string;
+  school: string;
+  createdAt?: string | null;
+  isRead: boolean;
+  readAt?: string | null;
+}
+
+export interface AdminNotificationsPayload {
+  items: AdminNotificationItem[];
+  unreadCount: number;
+  visibleCount: number;
+  totalPendingCount: number;
+}
+
+export type AdminBulkActionType = "lock" | "unlock" | "delete_account" | "send_activation";
+
+export function resolveAdminDotsActionScope(
+  targetUser: AdminUserItem,
+  selectedUsers: AdminUserItem[],
+): {
+  isBulkContext: boolean;
+  bulkTargets: AdminUserItem[];
+  eligibleLock: AdminUserItem[];
+  eligibleUnlock: AdminUserItem[];
+  eligibleDelete: AdminUserItem[];
+  eligibleQuota: AdminUserItem[];
+  eligibleActivation: AdminUserItem[];
+} {
+  const targetIsSelected = selectedUsers.some((u) => String(u.id) === String(targetUser.id));
+  const isBulkContext = selectedUsers.length > 1 && targetIsSelected;
+  const rawTargets = isBulkContext ? selectedUsers : [targetUser];
+  const bulkTargets = rawTargets.filter((u) => u.role !== "admin");
+  return {
+    isBulkContext,
+    bulkTargets,
+    eligibleLock: bulkTargets.filter((u) => u.status !== "locked"),
+    eligibleUnlock: bulkTargets.filter((u) => u.status === "locked"),
+    eligibleDelete: bulkTargets,
+    eligibleQuota: bulkTargets,
+    eligibleActivation: bulkTargets.filter((u) => u.status === "pending_activation"),
+  };
+}
+
+export function getBulkConfirmModalSpec(
+  type: AdminBulkActionType,
+  eligibleTargets: AdminUserItem[],
+  skippedCount: number,
+): {
+  title: string;
+  desc: string;
+  confirmLabel: string;
+  toneClass: string;
+  skippedNote: string | null;
+  policyNote: string;
+  roleSummary: string;
+} {
+  const count = eligibleTargets.length;
+  const students = eligibleTargets.filter((u) => u.role === "student").length;
+  const teachers = eligibleTargets.filter((u) => u.role === "teacher").length;
+  const roleParts: string[] = [];
+  if (students > 0) roleParts.push(`Học sinh: ${students}`);
+  if (teachers > 0) roleParts.push(`Giáo viên: ${teachers}`);
+  const roleSummary = roleParts.join(" · ");
+
+  if (type === "lock") {
+    return {
+      title: `Khóa ${count} tài khoản?`,
+      desc: `Bạn đang chuẩn bị khóa tạm thời ${count} tài khoản đã chọn. Toàn bộ phiên đăng nhập đang mở của các tài khoản này sẽ bị thu hồi ngay.`,
+      confirmLabel: `Khóa ${count} tài khoản`,
+      toneClass: "btn-confirm-danger",
+      skippedNote:
+        skippedCount > 0 ? `${skippedCount} tài khoản đã khóa sẽ không bị thay đổi.` : null,
+      policyNote: "Tài khoản bị khóa không thể đăng nhập hoặc gửi yêu cầu phân tích cho đến khi được mở khóa lại.",
+      roleSummary,
+    };
+  }
+  if (type === "unlock") {
+    return {
+      title: `Mở khóa ${count} tài khoản?`,
+      desc: `Bạn đang chuẩn bị mở khóa ${count} tài khoản đang bị tạm khóa để người dùng có thể đăng nhập lại bình thường.`,
+      confirmLabel: `Mở khóa ${count} tài khoản`,
+      toneClass: "btn-auth-primary",
+      skippedNote:
+        skippedCount > 0 ? `${skippedCount} tài khoản chưa bị khóa sẽ không bị thay đổi.` : null,
+      policyNote: "Các tài khoản sau khi mở khóa sẽ trở về trạng thái hoạt động tương ứng với vai trò hiện tại.",
+      roleSummary,
+    };
+  }
+  if (type === "send_activation") {
+    return {
+      title: `Gửi lời mời kích hoạt cho ${count} tài khoản?`,
+      desc: `Hệ thống sẽ phát hành liên kết kích hoạt dùng một lần (không gửi mật khẩu) tới email của ${count} tài khoản đang chờ kích hoạt.`,
+      confirmLabel: `Gửi ${count} lời mời`,
+      toneClass: "btn-auth-primary",
+      skippedNote:
+        skippedCount > 0
+          ? `${skippedCount} tài khoản đã kích hoạt hoặc đang bị khóa sẽ được bỏ qua.`
+          : null,
+      policyNote:
+        "Chỉ các tài khoản ở trạng thái Chờ kích hoạt mới nhận được liên kết; hệ thống sẽ báo cáo trung thực số lượt được nhà cung cấp email chấp nhận hoặc thất bại.",
+      roleSummary,
+    };
+  }
+  return {
+    title: `Xóa ${count} tài khoản?`,
+    desc: "",
+    confirmLabel: `Xóa ${count} tài khoản`,
+    toneClass: "btn-confirm-danger",
+    skippedNote: null,
+    policyNote:
+      `Thao tác này xóa vĩnh viễn ${count} tài khoản và dữ liệu sử dụng liên quan, không thể khôi phục. Nếu có tài khoản đang gắn với lớp học, toàn bộ thao tác sẽ bị chặn để bảo vệ dữ liệu lớp.`,
+    roleSummary,
+  };
 }
 
 interface AdminAuditLogItem {
@@ -136,6 +351,25 @@ export interface AdminEmailReadinessInfo {
   issues?: string[];
 }
 
+export interface AdminRuntimeDiagnosticsInfo {
+  hybridRouteMode?: string | null;
+  extractionMode?: string | null;
+  extractionBackend?: string | null;
+  localOnlyMode?: boolean;
+  localParserVersion?: string | null;
+  localParserAvailable?: boolean;
+  localSlmModel?: string | null;
+  localSlmProvisioned?: boolean;
+  localSlmLoaded?: boolean;
+  engineVersion?: string | null;
+  plannerVersion?: string | null;
+  registryVersion?: string | null;
+  externalAiProvider?: string | null;
+  externalAiModel?: string | null;
+  externalAiConfigured?: boolean;
+  allowLiveAi?: boolean;
+}
+
 export interface AdminOverviewStatsFixture {
   configuredModelId?: string | null;
   totalAnalyses?: number;
@@ -164,9 +398,18 @@ export interface AdminOverviewStatsFixture {
   totalTokens7d?: number | null;
   aiServiceConfigured?: boolean | null;
   allowLiveAi?: boolean | null;
+  localSlmReady?: boolean | null;
+  runtimeDiagnostics?: AdminRuntimeDiagnosticsInfo | null;
   dbConnected?: boolean | null;
   databaseDialect?: string | null;
   emailReadiness?: AdminEmailReadinessInfo | null;
+  quotaEnforcement?: {
+    dailyRequestsEnforced: boolean;
+    dailyTokensEnforced: boolean;
+    rpmLimitEnforced: boolean;
+    monthlyBudgetEnforced: boolean;
+    autoCutoffEnforced: boolean;
+  } | null;
   cachedProblems?: number;
   dailyBreakdown?: Array<{
     dateIso: string;
@@ -188,6 +431,7 @@ export interface AdminOverviewStatsFixture {
     teacher: { count: number; usedToday: number; dailyLimitDefault: number };
     admin: { count: number; usedToday: number; dailyLimitDefault: number };
   } | null;
+  notifications?: AdminNotificationsPayload;
 }
 
 export interface AdminDailyTelemetryItem {
@@ -442,6 +686,8 @@ export function AdminAccountsPaginationBar({
   pageSize,
   currentPage,
   pageSizeOpen,
+  selectedCount = 0,
+  onClearSelection,
   onTogglePageSize,
   onSelectPageSize,
   onPageChange,
@@ -450,6 +696,8 @@ export function AdminAccountsPaginationBar({
   pageSize: number;
   currentPage: number;
   pageSizeOpen: boolean;
+  selectedCount?: number;
+  onClearSelection?: () => void;
   onTogglePageSize: (e: React.MouseEvent<HTMLButtonElement>) => void;
   onSelectPageSize: (size: number) => void;
   onPageChange: (page: number) => void;
@@ -474,6 +722,24 @@ export function AdminAccountsPaginationBar({
             </strong>{" "}
             trên <strong>{totalItems}</strong> tài khoản
           </>
+        )}
+        {selectedCount > 0 && (
+          <span className="admin-selection-inline-meta" id="admin-selection-count-badge" role="status" aria-live="polite">
+            <span className="admin-selection-inline-sep" aria-hidden="true">·</span>
+            <span>
+              Đã chọn <strong>{selectedCount}</strong> tài khoản
+            </span>
+            {onClearSelection && (
+              <button
+                type="button"
+                className="btn-admin-selection-clear"
+                id="btn-clear-account-selection"
+                onClick={onClearSelection}
+              >
+                Bỏ chọn
+              </button>
+            )}
+          </span>
         )}
       </div>
       <div className="admin-pagination-controls">
@@ -594,6 +860,11 @@ export function AdminWorkspaceView({
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
 
   const [notifOpen, setNotifOpen] = useState(false);
+  const [serverNotifications, setServerNotifications] = useState<AdminNotificationsPayload | null>(
+    () => initialOverviewFixture?.notifications ?? null,
+  );
+  const [notifItemMenuKey, setNotifItemMenuKey] = useState<string | null>(null);
+  const [notifBusyKey, setNotifBusyKey] = useState<string | null>(null);
   const [accMenuOpen, setAccMenuOpen] = useState(false);
   const [addAccMenuOpen, setAddAccMenuOpen] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
@@ -655,9 +926,18 @@ export function AdminWorkspaceView({
     totalTokens7d: number | null;
     aiServiceConfigured: boolean | null;
     allowLiveAi: boolean | null;
+    localSlmReady: boolean | null;
+    runtimeDiagnostics: AdminRuntimeDiagnosticsInfo | null;
     dbConnected: boolean | null;
     databaseDialect: string | null;
     emailReadiness: AdminEmailReadinessInfo | null;
+    quotaEnforcement: {
+      dailyRequestsEnforced: boolean;
+      dailyTokensEnforced: boolean;
+      rpmLimitEnforced: boolean;
+      monthlyBudgetEnforced: boolean;
+      autoCutoffEnforced: boolean;
+    } | null;
     cachedProblems: number;
     dailyBreakdown: Array<{
       dateIso: string;
@@ -707,9 +987,12 @@ export function AdminWorkspaceView({
     totalTokens7d: null,
     aiServiceConfigured: null,
     allowLiveAi: null,
+    localSlmReady: null,
+    runtimeDiagnostics: null,
     dbConnected: null,
     databaseDialect: null,
     emailReadiness: null,
+    quotaEnforcement: null,
     cachedProblems: 0,
     dailyBreakdown: [],
     roleQuotaSummary: null,
@@ -730,24 +1013,112 @@ export function AdminWorkspaceView({
   });
 
   const [quotaDraft, setQuotaDraft] = useState(quotaConfig);
-  const [autoCutoffMenuOpen, setAutoCutoffMenuOpen] = useState(false);
   const [sysDiscardConfirmOpen, setSysDiscardConfirmOpen] = useState(false);
 
   const [dotsMenu, setDotsMenu] = useState<{
     userId: number | string;
+    triggerEl: HTMLButtonElement | null;
+  } | null>(null);
+  const [dotsMenuPos, setDotsMenuPos] = useState<{
     left: number;
     top: number;
     flippedUp: boolean;
+    maxHeight: number;
   } | null>(null);
+  const dotsMenuRef = useRef<HTMLDivElement | null>(null);
+  const adminMainRef = useRef<HTMLDivElement | null>(null);
+  const [mainScrolled, setMainScrolled] = useState(false);
 
   const [detailUser, setDetailUser] = useState<AdminUserItem | null>(null);
-  const [quotaModalUser, setQuotaModalUser] = useState<AdminUserItem | null>(null);
-  const [quotaInputVal, setQuotaInputVal] = useState("5");
+  const [detailMobileMenuOpen, setDetailMobileMenuOpen] = useState(false);
+  const detailTriggerRef = useRef<HTMLElement | null>(null);
+  const confirmTriggerRef = useRef<HTMLElement | null>(null);
+  const quotaTriggerRef = useRef<HTMLElement | null>(null);
+  const [selectedAccountIds, setSelectedAccountIds] = useState<string[]>([]);
+  const selectAllCheckboxRef = useRef<HTMLInputElement | null>(null);
+  const [quotaModalTargets, setQuotaModalTargets] = useState<AdminUserItem[] | null>(null);
+  const [quotaInputVal, setQuotaInputVal] = useState("15");
+  const [quotaInputErr, setQuotaInputErr] = useState("");
+  const [confirmExpandTargets, setConfirmExpandTargets] = useState(false);
 
-  const [confirmAction, setConfirmAction] = useState<{
-    type: "grant_teacher" | "revert_student" | "lock" | "unlock" | "delete_account" | "reset_password";
-    user: AdminUserItem;
-  } | null>(null);
+  const openQuotaModal = useCallback(
+    (targets: AdminUserItem[], triggerEl?: HTMLElement | null) => {
+      if (targets.length === 0) return;
+      quotaTriggerRef.current =
+        triggerEl ?? (typeof document !== "undefined" ? (document.activeElement as HTMLElement | null) : null);
+      const first = targets[0];
+      const roleDef =
+        first.role === "admin"
+          ? 500
+          : first.role === "teacher"
+            ? quotaConfig.teacherDailyRequests
+            : quotaConfig.studentDailyRequests;
+      const initialVal = String(first.dailyLimit || roleDef);
+      setQuotaInputErr("");
+      setQuotaModalTargets(targets);
+      setQuotaInputVal(initialVal);
+    },
+    [quotaConfig.studentDailyRequests, quotaConfig.teacherDailyRequests],
+  );
+
+  const closeQuotaModal = useCallback(() => {
+    setQuotaModalTargets(null);
+    setQuotaInputErr("");
+    const trigger = quotaTriggerRef.current;
+    quotaTriggerRef.current = null;
+    if (trigger && document.contains(trigger)) {
+      requestAnimationFrame(() => trigger.focus());
+    }
+  }, []);
+
+  const [confirmAction, setConfirmAction] = useState<
+    | {
+        mode: "single";
+        type: AdminConfirmActionType;
+        user: AdminUserItem;
+      }
+    | {
+        mode: "bulk";
+        type: AdminBulkActionType;
+        targets: AdminUserItem[];
+        skippedCount: number;
+      }
+    | null
+  >(null);
+
+  const openConfirmModal = useCallback(
+    (
+      next:
+        | {
+            mode: "single";
+            type: AdminConfirmActionType;
+            user: AdminUserItem;
+          }
+        | {
+            mode: "bulk";
+            type: AdminBulkActionType;
+            targets: AdminUserItem[];
+            skippedCount: number;
+          },
+      triggerEl?: HTMLElement | null,
+    ) => {
+      confirmTriggerRef.current =
+        triggerEl ?? (typeof document !== "undefined" ? (document.activeElement as HTMLElement | null) : null);
+      setConfirmExpandTargets(false);
+      setConfirmAction(next);
+    },
+    [],
+  );
+
+  const closeConfirmModal = useCallback(() => {
+    setConfirmAction(null);
+    setConfirmExpandTargets(false);
+    const trigger = confirmTriggerRef.current;
+    confirmTriggerRef.current = null;
+    if (trigger && document.contains(trigger)) {
+      requestAnimationFrame(() => trigger.focus());
+    }
+  }, []);
 
   const [createUserOpen, setCreateUserOpen] = useState(false);
   const [newUserName, setNewUserName] = useState("");
@@ -774,7 +1145,11 @@ export function AdminWorkspaceView({
     createdCount: number;
     errorCount: number;
     operatedAt: string;
+    createdUserIds: number[];
+    inviteSummary?: string | null;
+    inviteTone?: "default" | "success" | "warn" | "danger";
   } | null>(null);
+  const [bulkInviteSending, setBulkInviteSending] = useState(false);
 
   const [sysSettingsOpen, setSysSettingsOpen] = useState(false);
   const [sysSettingsTab, setSysSettingsTab] = useState<"quotas" | "service">("quotas");
@@ -787,26 +1162,16 @@ export function AdminWorkspaceView({
   const [bulkSubmitting, setBulkSubmitting] = useState(false);
   const [sysSaving, setSysSaving] = useState(false);
   const [numDrafts, setNumDrafts] = useState<Partial<Record<
-    | "studentDailyRequests"
-    | "teacherDailyRequests"
-    | "studentDailyTokens"
-    | "teacherDailyTokens"
-    | "studentRatePerMin"
-    | "teacherRatePerMin",
+    "studentDailyRequests" | "teacherDailyRequests",
     string
   >>>({});
-  const [actionToast, setActionToast] = useState("");
-  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const showToastMsg = useCallback((msg: string) => {
-    setActionToast(msg);
-    if (toastTimerRef.current) {
-      clearTimeout(toastTimerRef.current);
-    }
-    toastTimerRef.current = setTimeout(() => {
-      setActionToast("");
-      toastTimerRef.current = null;
-    }, 4500);
+  const showToastMsg = useCallback((msg: string, tone: ToastTone = "info") => {
+    useToastStore.getState().showToast({
+      tone,
+      title: msg,
+      durationMs: tone === "error" ? 6500 : 4500,
+    });
   }, []);
 
   const fetchAdminUsers = useCallback(async () => {
@@ -850,7 +1215,10 @@ export function AdminWorkspaceView({
           workplace?: string;
           adminNote?: string;
           passwordResetRequestedAt?: string;
+          activationInviteStatus?: "not_sent" | "queued" | "accepted" | "failed" | "activated" | null;
+          activationInviteSentAt?: string | null;
           dailyLimit?: number;
+          customDailyLimit?: number | null;
           tokenCap?: number;
           usedToday?: number;
           tokensToday?: string;
@@ -884,9 +1252,18 @@ export function AdminWorkspaceView({
           totalTokens7d?: number | null;
           aiServiceConfigured?: boolean;
           allowLiveAi?: boolean;
+          localSlmReady?: boolean | null;
+          runtimeDiagnostics?: AdminRuntimeDiagnosticsInfo | null;
           dbConnected?: boolean;
           databaseDialect?: string | null;
           emailReadiness?: AdminEmailReadinessInfo | null;
+          quotaEnforcement?: {
+            dailyRequestsEnforced: boolean;
+            dailyTokensEnforced: boolean;
+            rpmLimitEnforced: boolean;
+            monthlyBudgetEnforced: boolean;
+            autoCutoffEnforced: boolean;
+          } | null;
           cachedProblems?: number;
           dailyBreakdown?: Array<{
             dateIso: string;
@@ -910,6 +1287,7 @@ export function AdminWorkspaceView({
           } | null;
         };
         settings?: Record<string, unknown>;
+        notifications?: AdminNotificationsPayload;
         auditLogs?: Array<{
           id: string;
           time?: string;
@@ -955,6 +1333,11 @@ export function AdminWorkspaceView({
           aiServiceConfigured:
             typeof st.aiServiceConfigured === "boolean" ? st.aiServiceConfigured : null,
           allowLiveAi: typeof st.allowLiveAi === "boolean" ? st.allowLiveAi : null,
+          localSlmReady: typeof st.localSlmReady === "boolean" ? st.localSlmReady : null,
+          runtimeDiagnostics:
+            st.runtimeDiagnostics && typeof st.runtimeDiagnostics === "object"
+              ? st.runtimeDiagnostics
+              : null,
           dbConnected: typeof st.dbConnected === "boolean" ? st.dbConnected : null,
           databaseDialect:
             typeof st.databaseDialect === "string" && st.databaseDialect.trim()
@@ -963,6 +1346,10 @@ export function AdminWorkspaceView({
           emailReadiness:
             st.emailReadiness && typeof st.emailReadiness === "object"
               ? st.emailReadiness
+              : null,
+          quotaEnforcement:
+            st.quotaEnforcement && typeof st.quotaEnforcement === "object"
+              ? st.quotaEnforcement
               : null,
           cachedProblems: Number(st.cachedProblems) || 0,
           dailyBreakdown: Array.isArray(st.dailyBreakdown) ? st.dailyBreakdown : [],
@@ -1058,18 +1445,33 @@ export function AdminWorkspaceView({
               emailVerified: typeof u.emailVerified === "boolean" ? u.emailVerified : undefined,
               role: u.role,
               status: resolvedStatus,
+              activationInviteStatus:
+                u.activationInviteStatus ?? (resolvedStatus === "pending_activation" ? "not_sent" : null),
+              activationInviteSentAt: u.activationInviteSentAt ?? null,
               school: (u.school || u.workplace || "").trim() || "Chưa cập nhật đơn vị",
               adminNote: u.adminNote || "",
               passwordResetRequestedAt: u.passwordResetRequestedAt || undefined,
               joinedAt: joinedStr,
               joinedTs: Number.isNaN(dt.getTime()) ? Date.now() : dt.getTime(),
               dailyLimit: dLimit,
+              customDailyLimit:
+                typeof u.customDailyLimit === "number" && u.customDailyLimit > 0
+                  ? u.customDailyLimit
+                  : null,
               tokenCap: tCap,
               usedToday: Number(u.usedToday) || 0,
               tokensToday: u.tokensToday || "Chưa đo token",
             };
           }),
         );
+      }
+      if (body.notifications && Array.isArray(body.notifications.items)) {
+        setServerNotifications({
+          items: body.notifications.items,
+          unreadCount: Number(body.notifications.unreadCount) || 0,
+          visibleCount: Number(body.notifications.visibleCount) || body.notifications.items.length,
+          totalPendingCount: Number(body.notifications.totalPendingCount) || 0,
+        });
       }
       setOverviewError(null);
       setOverviewLoaded(true);
@@ -1092,35 +1494,175 @@ export function AdminWorkspaceView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [adminTab]);
 
+  const closeDotsMenu = useCallback((restoreFocus = false) => {
+    setDotsMenu((prev) => {
+      if (restoreFocus && prev?.triggerEl && document.contains(prev.triggerEl)) {
+        const el = prev.triggerEl;
+        requestAnimationFrame(() => el.focus());
+      }
+      return null;
+    });
+    setDotsMenuPos(null);
+  }, []);
+
+  const closeAllPopovers = useCallback(
+    (except?: "dots" | "notif" | "acc" | "add" | "filter" | "pageSize" | "detailMobile") => {
+      if (except !== "dots") {
+        setDotsMenu(null);
+        setDotsMenuPos(null);
+      }
+      if (except !== "notif") {
+        setNotifOpen(false);
+        setNotifItemMenuKey(null);
+      }
+      if (except !== "acc") setAccMenuOpen(false);
+      if (except !== "add") setAddAccMenuOpen(false);
+      if (except !== "filter") setFilterOpen(false);
+      if (except !== "pageSize") setPageSizeOpen(false);
+      if (except !== "detailMobile") setDetailMobileMenuOpen(false);
+    },
+    [],
+  );
+
+  const hasAnyModalOpen = Boolean(
+    detailUser ||
+      confirmAction ||
+      (quotaModalTargets && quotaModalTargets.length > 0) ||
+      createUserOpen ||
+      bulkImportOpen ||
+      sysSettingsOpen,
+  );
+
+  useEffect(() => {
+    if (typeof document === "undefined" || !hasAnyModalOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [hasAnyModalOpen]);
+
+  const closeDetailModal = useCallback(() => {
+    setDetailMobileMenuOpen(false);
+    setDetailUser(null);
+    const trigger = detailTriggerRef.current;
+    detailTriggerRef.current = null;
+    if (trigger && document.contains(trigger)) {
+      requestAnimationFrame(() => trigger.focus());
+    }
+  }, []);
+
+  const openDetailModal = useCallback((u: AdminUserItem, triggerEl?: HTMLElement | null) => {
+    closeAllPopovers();
+    detailTriggerRef.current = triggerEl ?? null;
+    setDetailUser(u);
+  }, [closeAllPopovers]);
+
   useEffect(() => {
     setDetailUser((prev) => {
       if (!prev) return null;
-      return users.find((u) => String(u.id) === String(prev.id)) ?? prev;
+      return users.find((u) => String(u.id) === String(prev.id)) ?? null;
     });
   }, [users]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setDotsMenu(null);
-        setNotifOpen(false);
-        setAccMenuOpen(false);
-        setAddAccMenuOpen(false);
-        setFilterOpen(false);
-        setPageSizeOpen(false);
-        setAutoCutoffMenuOpen(false);
-        setDetailUser(null);
-        setQuotaModalUser(null);
-        setConfirmAction(null);
-        setCreateUserOpen(false);
-        setBulkImportOpen(false);
-        setSysSettingsOpen(false);
+      if (e.key !== "Escape") return;
+      if (notifItemMenuKey) {
+        const key = notifItemMenuKey;
+        setNotifItemMenuKey(null);
+        requestAnimationFrame(() =>
+          document.querySelector<HTMLElement>(`[data-notif-more-key="${CSS.escape(key)}"]`)?.focus(),
+        );
+        return;
+      }
+      if (detailMobileMenuOpen) {
+        setDetailMobileMenuOpen(false);
+        requestAnimationFrame(() => document.getElementById("btn-detail-mobile-actions")?.focus());
+        return;
+      }
+      if (confirmAction) {
+        if (!isMutating) closeConfirmModal();
+        return;
+      }
+      if (quotaModalTargets && quotaModalTargets.length > 0) {
+        if (!quotaSaving) closeQuotaModal();
+        return;
+      }
+      if (sysDiscardConfirmOpen) {
         setSysDiscardConfirmOpen(false);
+        return;
+      }
+      if (detailUser) {
+        closeDetailModal();
+        return;
+      }
+      if (createUserOpen) {
+        if (!createSubmitting) setCreateUserOpen(false);
+        return;
+      }
+      if (bulkImportOpen) {
+        if (!bulkSubmitting) setBulkImportOpen(false);
+        return;
+      }
+      if (sysSettingsOpen) {
+        if (!sysSaving) attemptCloseSysSettings();
+        return;
+      }
+      const wasDotsOpen = Boolean(dotsMenu);
+      const restoreNotif = notifOpen;
+      const restoreAcc = accMenuOpen;
+      const restoreFilter = filterOpen;
+      const restoreAdd = addAccMenuOpen;
+      const restorePageSize = pageSizeOpen;
+      if (wasDotsOpen) {
+        closeDotsMenu(true);
+      }
+      setNotifOpen(false);
+      setAccMenuOpen(false);
+      setAddAccMenuOpen(false);
+      setFilterOpen(false);
+      setPageSizeOpen(false);
+      if (restoreNotif) {
+        requestAnimationFrame(() => document.getElementById("btn-admin-notif-bell")?.focus());
+      } else if (restoreAcc) {
+        requestAnimationFrame(() => document.getElementById("btn-admin-account-menu")?.focus());
+      } else if (restoreFilter) {
+        requestAnimationFrame(() => document.getElementById("btn-admin-accounts-filter")?.focus());
+      } else if (restoreAdd) {
+        requestAnimationFrame(() => document.getElementById("btn-admin-add-account-menu")?.focus());
+      } else if (restorePageSize) {
+        requestAnimationFrame(() => document.getElementById("admin-page-size-select")?.focus());
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [
+    notifItemMenuKey,
+    dotsMenu,
+    closeDotsMenu,
+    notifOpen,
+    accMenuOpen,
+    filterOpen,
+    addAccMenuOpen,
+    pageSizeOpen,
+    detailUser,
+    detailMobileMenuOpen,
+    confirmAction,
+    closeConfirmModal,
+    quotaModalTargets,
+    closeQuotaModal,
+    sysDiscardConfirmOpen,
+    sysSettingsOpen,
+    createUserOpen,
+    bulkImportOpen,
+    closeDetailModal,
+    isMutating,
+    quotaSaving,
+    createSubmitting,
+    bulkSubmitting,
+    sysSaving,
+  ]);
 
   const totalUsersCount = users.length;
   const studentCount = users.filter((u) => u.role === "student").length;
@@ -1130,6 +1672,109 @@ export function AdminWorkspaceView({
   const pendingTeachers = users.filter((u) => u.status === "pending_teacher");
   const pendingActivationCount = users.filter((u) => u.status === "pending_activation").length;
   const lockedCount = users.filter((u) => u.status === "locked").length;
+
+  const effectiveNotifications: AdminNotificationsPayload = useMemo(() => {
+    if (serverNotifications) {
+      return serverNotifications;
+    }
+    const items: AdminNotificationItem[] = pendingTeachers.map((pt) => ({
+      eventKey: `teacher_req:${pt.id}:1`,
+      type: "teacher_request",
+      userId: pt.id,
+      userName: pt.name,
+      userEmail: pt.email,
+      school: pt.school && pt.school !== "Chưa cập nhật đơn vị" ? pt.school : "",
+      createdAt: null,
+      isRead: false,
+      readAt: null,
+    }));
+    return {
+      items,
+      unreadCount: items.length,
+      visibleCount: items.length,
+      totalPendingCount: items.length,
+    };
+  }, [serverNotifications, pendingTeachers]);
+
+  const handleNotificationAction = async (
+    eventKey: string,
+    action: "mark_read" | "mark_unread" | "dismiss",
+    opts?: { silentSuccess?: boolean },
+  ) => {
+    if (notifBusyKey) return;
+    setNotifBusyKey(eventKey);
+    try {
+      const r = await fetch(`/api/admin/notifications/${encodeURIComponent(eventKey)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ action }),
+      });
+      if (!r.ok) {
+        const msg = await extractAdminServerError(
+          r,
+          "Không thể cập nhật trạng thái thông báo lúc này.",
+        );
+        showToastMsg(msg, "error");
+        return;
+      }
+      const body = (await r.json().catch(() => ({}))) as {
+        notifications?: AdminNotificationsPayload;
+      };
+      if (body.notifications) {
+        setServerNotifications(body.notifications);
+      } else {
+        await fetchAdminUsers();
+      }
+      setNotifItemMenuKey(null);
+      if (!opts?.silentSuccess && action === "dismiss") {
+        showToastMsg("Đã ẩn thông báo khỏi danh sách (hồ sơ chờ duyệt vẫn giữ nguyên).", "info");
+      }
+    } catch {
+      showToastMsg("Không kết nối được máy chủ để cập nhật thông báo.", "error");
+    } finally {
+      setNotifBusyKey(null);
+    }
+  };
+
+  const handleMarkAllNotificationsRead = async () => {
+    if (notifBusyKey) return;
+    const keys = effectiveNotifications.items
+      .filter((item) => !item.isRead)
+      .map((item) => item.eventKey);
+    if (keys.length === 0) return;
+    setNotifBusyKey("__all__");
+    try {
+      const r = await fetch("/api/admin/notifications/mark-all-read", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ eventKeys: keys }),
+      });
+      if (!r.ok) {
+        const msg = await extractAdminServerError(
+          r,
+          "Không thể đánh dấu tất cả thông báo đã đọc.",
+        );
+        showToastMsg(msg, "error");
+        return;
+      }
+      const body = (await r.json().catch(() => ({}))) as {
+        notifications?: AdminNotificationsPayload;
+      };
+      if (body.notifications) {
+        setServerNotifications(body.notifications);
+      } else {
+        await fetchAdminUsers();
+      }
+      setNotifItemMenuKey(null);
+      showToastMsg("Đã đánh dấu tất cả thông báo hiện có là đã đọc.", "info");
+    } catch {
+      showToastMsg("Không kết nối được máy chủ để cập nhật thông báo.", "error");
+    } finally {
+      setNotifBusyKey(null);
+    }
+  };
 
   const ROLE_SORT_RANK: Record<string, number> = {
     student: 1,
@@ -1253,6 +1898,190 @@ export function AdminWorkspaceView({
   } = computeAdminPagination(filteredUsers.length, pageSize, currentPage);
   const pageItems = filteredUsers.slice(startIndex, startIndex + pageSize);
 
+  const pageEligibleUsers = useMemo(
+    () => pageItems.filter((u) => u.role !== "admin"),
+    [pageItems],
+  );
+  const pageEligibleIdSet = useMemo(
+    () => new Set(pageEligibleUsers.map((u) => String(u.id))),
+    [pageEligibleUsers],
+  );
+  const selectedIdSet = useMemo(() => new Set(selectedAccountIds), [selectedAccountIds]);
+  const selectedUsers = useMemo(
+    () => pageEligibleUsers.filter((u) => selectedIdSet.has(String(u.id))),
+    [pageEligibleUsers, selectedIdSet],
+  );
+  const allPageEligibleSelected =
+    pageEligibleUsers.length > 0 && selectedUsers.length === pageEligibleUsers.length;
+  const somePageEligibleSelected =
+    selectedUsers.length > 0 && selectedUsers.length < pageEligibleUsers.length;
+
+  useEffect(() => {
+    if (selectAllCheckboxRef.current) {
+      selectAllCheckboxRef.current.indeterminate = somePageEligibleSelected;
+    }
+  }, [somePageEligibleSelected]);
+
+  // Clear selection and close row/table popovers whenever filter, search, pagination, pageSize, sort, or tab changes
+  useEffect(() => {
+    setSelectedAccountIds([]);
+    setDotsMenu(null);
+    setDotsMenuPos(null);
+    setPageSizeOpen(false);
+    setAddAccMenuOpen(false);
+  }, [searchQuery, roleFilter, statusFilter, currentPage, pageSize, adminTab]);
+
+  useEffect(() => {
+    setDotsMenu(null);
+    setDotsMenuPos(null);
+  }, [sortState]);
+
+  // Close row menu automatically if any modal opens or if active target is no longer rendered on current page
+  useEffect(() => {
+    if (
+      detailUser ||
+      confirmAction ||
+      (quotaModalTargets && quotaModalTargets.length > 0) ||
+      sysSettingsOpen ||
+      createUserOpen ||
+      bulkImportOpen
+    ) {
+      setDotsMenu(null);
+      setDotsMenuPos(null);
+    }
+  }, [detailUser, confirmAction, quotaModalTargets, sysSettingsOpen, createUserOpen, bulkImportOpen]);
+
+  const dotsTargetUser = dotsMenu
+    ? pageItems.find((u) => String(u.id) === String(dotsMenu.userId)) ?? null
+    : null;
+
+  useEffect(() => {
+    if (dotsMenu && !dotsTargetUser) {
+      setDotsMenu(null);
+      setDotsMenuPos(null);
+    }
+  }, [dotsMenu, dotsTargetUser]);
+
+  // Live anchor measurement, scroll/resize sync, and outside-click dismissal for #admin-floating-dots-menu
+  useIsomorphicLayoutEffect(() => {
+    if (!dotsMenu || !dotsTargetUser || typeof window === "undefined") {
+      setDotsMenuPos(null);
+      return;
+    }
+
+    const resolveTrigger = (): HTMLButtonElement | null => {
+      if (dotsMenu.triggerEl && document.contains(dotsMenu.triggerEl)) {
+        return dotsMenu.triggerEl;
+      }
+      return document.querySelector<HTMLButtonElement>(
+        `#admin-accounts-table [data-admin-menu-btn-id="${CSS.escape(String(dotsMenu.userId))}"]`,
+      );
+    };
+
+    const syncPosition = () => {
+      const trigger = resolveTrigger();
+      const menuEl = dotsMenuRef.current;
+      if (!trigger || !menuEl) {
+        setDotsMenu(null);
+        setDotsMenuPos(null);
+        return;
+      }
+      const tr = trigger.getBoundingClientRect();
+      const hdrRect = document.getElementById("admin-header")?.getBoundingClientRect();
+      const headerBottom = hdrRect ? hdrRect.bottom : 56;
+      // Close if trigger scrolled behind the sticky Header or completely out of viewport
+      if (
+        tr.width === 0 ||
+        tr.height === 0 ||
+        tr.bottom <= headerBottom + 2 ||
+        tr.top >= window.innerHeight - 2
+      ) {
+        setDotsMenu(null);
+        setDotsMenuPos(null);
+        return;
+      }
+      const mr = menuEl.getBoundingClientRect();
+      const measuredSize = {
+        width: mr.width || menuEl.offsetWidth || 274,
+        height: mr.height || menuEl.scrollHeight || 220,
+      };
+      const next = computeFloatingMenuPosition(
+        tr,
+        measuredSize,
+        { width: window.innerWidth, height: window.innerHeight },
+        { gap: 6, margin: 12, headerClearance: headerBottom },
+      );
+      setDotsMenuPos((prev) =>
+        prev &&
+        prev.left === next.left &&
+        prev.top === next.top &&
+        prev.flippedUp === next.flippedUp &&
+        prev.maxHeight === next.maxHeight
+          ? prev
+          : next,
+      );
+    };
+
+    syncPosition();
+
+    let rafId = 0;
+    const scheduleSync = () => {
+      if (rafId !== 0) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        syncPosition();
+      });
+    };
+
+    const onOutsidePointerDown = (ev: MouseEvent) => {
+      const target = ev.target as Node | null;
+      if (!target) return;
+      if (dotsMenuRef.current?.contains(target)) return;
+      const trigger = resolveTrigger();
+      if (trigger?.contains(target)) return;
+      // Clicking another row trigger is handled directly by its own onClick (atomic switch A -> B)
+      if ((target as HTMLElement).closest?.("[data-admin-menu-btn-id]")) return;
+      setDotsMenu(null);
+      setDotsMenuPos(null);
+    };
+
+    window.addEventListener("scroll", scheduleSync, true);
+    window.addEventListener("resize", scheduleSync, { passive: true });
+    document.addEventListener("mousedown", onOutsidePointerDown, true);
+    return () => {
+      if (rafId !== 0) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", scheduleSync, true);
+      window.removeEventListener("resize", scheduleSync);
+      document.removeEventListener("mousedown", onOutsidePointerDown, true);
+    };
+  }, [dotsMenu, dotsTargetUser, selectedUsers.length]);
+
+  // Reconcile selection on users refresh (drop deleted, protected, or off-page IDs)
+  useEffect(() => {
+    setSelectedAccountIds((prev) => {
+      if (prev.length === 0) return prev;
+      const next = prev.filter((id) => pageEligibleIdSet.has(id));
+      return next.length === prev.length ? prev : next;
+    });
+  }, [pageEligibleIdSet]);
+
+  const toggleSelectAccount = (accountId: number | string) => {
+    const key = String(accountId);
+    if (!pageEligibleIdSet.has(key)) return;
+    setSelectedAccountIds((prev) =>
+      prev.includes(key) ? prev.filter((id) => id !== key) : [...prev, key],
+    );
+  };
+
+  const toggleSelectAllPage = () => {
+    if (pageEligibleUsers.length === 0) return;
+    if (allPageEligibleSelected) {
+      setSelectedAccountIds([]);
+    } else {
+      setSelectedAccountIds(pageEligibleUsers.map((u) => String(u.id)));
+    }
+  };
+
   useEffect(() => {
     if (currentPage !== safePage) {
       setCurrentPage(safePage);
@@ -1324,19 +2153,15 @@ export function AdminWorkspaceView({
 
   const handleOpenDotsMenu = (u: AdminUserItem, e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
-    const rect = e.currentTarget.getBoundingClientRect();
-    const menuWidth = 274;
-    const menuHeight = 226;
-    const left = Math.max(12, Math.min(window.innerWidth - menuWidth - 12, rect.right - menuWidth));
-    let top = rect.bottom + 6;
-    let flippedUp = false;
-    if (top + menuHeight > window.innerHeight - 16 && rect.top - menuHeight - 6 >= 12) {
-      top = rect.top - menuHeight - 6;
-      flippedUp = true;
-    }
-    setDotsMenu((prev) =>
-      prev && prev.userId === u.id ? null : { userId: u.id, left: Math.round(left), top: Math.round(top), flippedUp },
-    );
+    const triggerEl = e.currentTarget;
+    closeAllPopovers("dots");
+    setDotsMenu((prev) => {
+      if (prev && String(prev.userId) === String(u.id)) {
+        setDotsMenuPos(null);
+        return null;
+      }
+      return { userId: u.id, triggerEl };
+    });
   };
 
   const extractServerError = extractAdminServerError;
@@ -1349,7 +2174,7 @@ export function AdminWorkspaceView({
           r,
           `Không thể xuất dữ liệu lúc này (HTTP ${r.status}).`,
         );
-        showToastMsg(msg);
+        showToastMsg(msg, "error");
         return;
       }
       const disp = r.headers.get("content-disposition") || "";
@@ -1365,18 +2190,132 @@ export function AdminWorkspaceView({
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
       await fetchAdminUsers();
-      showToastMsg(`Đã tải xuống tệp ${filename}.`);
+      showToastMsg(`Đã bắt đầu tải xuống tệp ${filename}.`, "info");
     } catch {
-      showToastMsg("Không kết nối được máy chủ để xuất tệp CSV.");
+      showToastMsg("Không kết nối được máy chủ để xuất tệp CSV.", "error");
     }
   };
 
   const handleExecuteConfirm = async () => {
     if (!confirmAction || isMutating) return;
-    const { type, user: targetUser } = confirmAction;
     setIsMutating(true);
     try {
-      if (type === "grant_teacher" || type === "revert_student") {
+      if (confirmAction.mode === "bulk") {
+        const snapshot = confirmAction;
+        const userIds = snapshot.targets
+          .map((u) => Number(u.id))
+          .filter((id) => Number.isInteger(id) && id > 0);
+        if (userIds.length === 0) {
+          closeConfirmModal();
+          showToastMsg("Không có tài khoản hợp lệ để thực hiện thao tác.", "warning");
+          return;
+        }
+        if (snapshot.type === "send_activation") {
+          const r = await fetch("/api/admin/users/bulk-activation", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({ userIds }),
+          });
+          if (!r.ok) {
+            const errMsg = await extractServerError(
+              r,
+              "Không thể gửi lời mời kích hoạt lúc này.",
+            );
+            closeConfirmModal();
+            showToastMsg(errMsg, "error");
+            return;
+          }
+          const body = (await r.json().catch(() => ({}))) as {
+            acceptedCount?: number;
+            failedCount?: number;
+            throttledCount?: number;
+            unavailableCount?: number;
+            message?: string;
+          };
+          setSelectedAccountIds([]);
+          await fetchAdminUsers();
+          closeConfirmModal();
+          const acceptedN = Number(body.acceptedCount) || 0;
+          const failedN = Number(body.failedCount) || 0;
+          const throttledN = Number(body.throttledCount) || 0;
+          const unavailableN = Number(body.unavailableCount) || 0;
+          const tone: ToastTone =
+            acceptedN > 0 && failedN === 0 && unavailableN === 0 && throttledN === 0
+              ? "success"
+              : acceptedN === 0 && (failedN > 0 || unavailableN > 0)
+                ? "error"
+                : "warning";
+          showToastMsg(
+            body.message || `Nhà cung cấp email đã chấp nhận gửi lời mời kích hoạt cho ${acceptedN} tài khoản.`,
+            tone,
+          );
+          return;
+        }
+        const apiAction =
+          snapshot.type === "delete_account" ? "delete" : snapshot.type;
+        const r = await fetch("/api/admin/users/bulk", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ action: apiAction, userIds }),
+        });
+        if (!r.ok) {
+          const errMsg = await extractServerError(
+            r,
+            "Không thể thực hiện thao tác hàng loạt lúc này.",
+          );
+          closeConfirmModal();
+          showToastMsg(errMsg, "error");
+          return;
+        }
+        const body = (await r.json().catch(() => ({}))) as {
+          message?: string;
+          processedCount?: number;
+          skippedCount?: number;
+          processedIds?: number[];
+        };
+        if (
+          snapshot.type === "delete_account" &&
+          detailUser &&
+          userIds.includes(Number(detailUser.id))
+        ) {
+          setDetailUser(null);
+        }
+        setSelectedAccountIds([]);
+        await fetchAdminUsers();
+        closeConfirmModal();
+        showToastMsg(
+          body.message ||
+            `Đã xử lý thành công ${body.processedCount ?? userIds.length} tài khoản.`,
+          "success",
+        );
+        return;
+      }
+
+      const { type, user: targetUser } = confirmAction;
+      if (type === "send_activation") {
+        const r = await fetch(`/api/admin/users/${targetUser.id}/send-activation`, {
+          method: "POST",
+          credentials: "include",
+        });
+        if (!r.ok) {
+          const errMsg = await extractServerError(
+            r,
+            "Không thể gửi lời mời kích hoạt lúc này.",
+          );
+          closeConfirmModal();
+          showToastMsg(errMsg, "error");
+          return;
+        }
+        const body = (await r.json().catch(() => ({}))) as { message?: string };
+        await fetchAdminUsers();
+        showToastMsg(
+          body.message ||
+            `Nhà cung cấp email đã chấp nhận gửi lời mời kích hoạt tới ${targetUser.email}.`,
+          "success",
+        );
+      } else if (type === "grant_teacher" || type === "revert_student") {
         const nextRole = type === "grant_teacher" ? "teacher" : "student";
         const nextStatus = nextRole === "teacher" ? "verified" : "active";
         const r = await fetch(`/api/admin/users/${targetUser.id}`, {
@@ -1387,8 +2326,8 @@ export function AdminWorkspaceView({
         });
         if (!r.ok) {
           const errMsg = await extractServerError(r, "Không thể cập nhật vai trò người dùng.");
-          setConfirmAction(null);
-          showToastMsg(errMsg);
+          closeConfirmModal();
+          showToastMsg(errMsg, "error");
           return;
         }
         await fetchAdminUsers();
@@ -1396,6 +2335,7 @@ export function AdminWorkspaceView({
           nextRole === "teacher"
             ? `Đã cấp quyền Giáo viên cho ${targetUser.name} (${targetUser.email}).`
             : `Đã chuyển ${targetUser.name} (${targetUser.email}) về vai trò Học sinh.`,
+          "success",
         );
       } else if (type === "lock" || type === "unlock") {
         const isLock = type === "lock";
@@ -1407,13 +2347,14 @@ export function AdminWorkspaceView({
         });
         if (!r.ok) {
           const errMsg = await extractServerError(r, "Không thể thay đổi trạng thái khóa tài khoản.");
-          setConfirmAction(null);
-          showToastMsg(errMsg);
+          closeConfirmModal();
+          showToastMsg(errMsg, "error");
           return;
         }
         await fetchAdminUsers();
         showToastMsg(
           `${isLock ? "Đã khóa tạm thời" : "Đã mở khóa"} tài khoản ${targetUser.name}.`,
+          "success",
         );
       } else if (type === "delete_account") {
         const r = await fetch(`/api/admin/users/${targetUser.id}`, {
@@ -1422,15 +2363,16 @@ export function AdminWorkspaceView({
         });
         if (!r.ok) {
           const errMsg = await extractServerError(r, "Không thể xóa tài khoản này.");
-          setConfirmAction(null);
-          showToastMsg(errMsg);
+          closeConfirmModal();
+          showToastMsg(errMsg, "error");
           return;
         }
         if (detailUser && String(detailUser.id) === String(targetUser.id)) {
           setDetailUser(null);
         }
+        setSelectedAccountIds((prev) => prev.filter((id) => id !== String(targetUser.id)));
         await fetchAdminUsers();
-        showToastMsg(`Đã xóa tài khoản ${targetUser.name} (${targetUser.email}).`);
+        showToastMsg(`Đã xóa tài khoản ${targetUser.name} (${targetUser.email}).`, "success");
       } else if (type === "reset_password") {
         const r = await fetch(`/api/admin/users/${targetUser.id}`, {
           method: "PATCH",
@@ -1440,17 +2382,20 @@ export function AdminWorkspaceView({
         });
         if (!r.ok) {
           const errMsg = await extractServerError(r, "Không thể ghi nhận yêu cầu đặt lại mật khẩu.");
-          setConfirmAction(null);
-          showToastMsg(errMsg);
+          closeConfirmModal();
+          showToastMsg(errMsg, "error");
           return;
         }
         await fetchAdminUsers();
-        showToastMsg(`Đã ghi nhận yêu cầu đặt lại mật khẩu cho ${targetUser.name}.`);
+        showToastMsg(
+          `Đã ghi nhận yêu cầu bắt buộc đổi mật khẩu cho ${targetUser.name} ở lần đăng nhập kế tiếp.`,
+          "info",
+        );
       }
-      setConfirmAction(null);
+      closeConfirmModal();
     } catch {
-      setConfirmAction(null);
-      showToastMsg("Không kết nối được tới máy chủ để thực hiện thao tác quản trị.");
+      closeConfirmModal();
+      showToastMsg("Không kết nối được tới máy chủ để thực hiện thao tác quản trị.", "error");
     } finally {
       setIsMutating(false);
     }
@@ -1497,7 +2442,7 @@ export function AdminWorkspaceView({
       setNewUserEmail("");
       setNewUserSchool("");
       setNewUserNote("");
-      showToastMsg(`Đã tạo tài khoản ${nm} (${em}) · Trạng thái: Chờ kích hoạt.`);
+      showToastMsg(`Đã tạo tài khoản ${nm} (${em}) · Trạng thái: Chờ kích hoạt.`, "success");
     } catch {
       setCreateUserErr("Không kết nối được máy chủ để tạo tài khoản.");
     } finally {
@@ -1575,16 +2520,16 @@ export function AdminWorkspaceView({
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
+      showToastMsg("Đã bắt đầu tải tệp mẫu axo-mau-nhap-tai-khoan.csv (cấu trúc 3 cột chuẩn).", "info");
     } catch {
-      /* ignore in headless test */
+      showToastMsg("Không thể tạo hoặc tải tệp mẫu CSV trên trình duyệt này.", "error");
     }
-    showToastMsg("Đã tải tệp mẫu axo-mau-nhap-tai-khoan.csv (cấu trúc 3 cột chuẩn).");
   };
 
   const handleDownloadBulkErrorCsv = () => {
     const errRows = bulkRows.filter((r) => !r.isValid);
     if (errRows.length === 0) {
-      showToastMsg("Không có dòng lỗi nào cần tải.");
+      showToastMsg("Không có dòng lỗi nào cần tải.", "info");
       return;
     }
     const header = "Số dòng,Họ và tên,Email,Trường/Đơn vị,Lý do lỗi";
@@ -1603,10 +2548,10 @@ export function AdminWorkspaceView({
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
+      showToastMsg(`Đã bắt đầu tải danh sách ${errRows.length} dòng lỗi (.csv).`, "info");
     } catch {
-      /* ignore in headless test */
+      showToastMsg("Không thể tạo hoặc tải tệp danh sách lỗi CSV trên trình duyệt này.", "error");
     }
-    showToastMsg(`Đã tải danh sách ${errRows.length} dòng lỗi (.csv).`);
   };
 
   const splitBulkCsvLine = (line: string): string[] => {
@@ -1965,13 +2910,7 @@ export function AdminWorkspaceView({
 
   const isSysDraftDirty =
     quotaDraft.studentDailyRequests !== quotaConfig.studentDailyRequests ||
-    quotaDraft.teacherDailyRequests !== quotaConfig.teacherDailyRequests ||
-    quotaDraft.studentDailyTokens !== quotaConfig.studentDailyTokens ||
-    quotaDraft.teacherDailyTokens !== quotaConfig.teacherDailyTokens ||
-    quotaDraft.studentRatePerMin !== quotaConfig.studentRatePerMin ||
-    quotaDraft.teacherRatePerMin !== quotaConfig.teacherRatePerMin ||
-    quotaDraft.vndBudgetRaw !== quotaConfig.vndBudgetRaw ||
-    quotaDraft.autoCutoffEnabled !== quotaConfig.autoCutoffEnabled;
+    quotaDraft.teacherDailyRequests !== quotaConfig.teacherDailyRequests;
 
   const attemptCloseSysSettings = () => {
     if (isSysDraftDirty) {
@@ -1980,10 +2919,7 @@ export function AdminWorkspaceView({
     }
     setSysSettingsOpen(false);
     setSysDiscardConfirmOpen(false);
-    setAutoCutoffMenuOpen(false);
   };
-
-  const dotsTargetUser = dotsMenu ? users.find((u) => u.id === dotsMenu.userId) ?? null : null;
 
   if (!user || user.role !== "admin") {
     return (
@@ -2068,14 +3004,7 @@ export function AdminWorkspaceView({
         <div
           className={`admin-shell${sidebarCollapsed ? " sb-collapsed" : ""}${mobileDrawerOpen ? " sb-mobile-open" : ""}`}
           id="admin-shell"
-          onClick={() => {
-            setDotsMenu(null);
-            setNotifOpen(false);
-            setAccMenuOpen(false);
-            setAddAccMenuOpen(false);
-            setFilterOpen(false);
-            setPageSizeOpen(false);
-          }}
+          onClick={() => closeAllPopovers()}
         >
           <div
             className={`admin-sidebar-backdrop${mobileDrawerOpen ? " open" : ""}`}
@@ -2169,6 +3098,7 @@ export function AdminWorkspaceView({
                   type="button"
                   className={`admin-sb-item${adminTab === "overview" ? " is-active" : ""}`}
                   data-admin-tab="overview"
+                  aria-current={adminTab === "overview" ? "page" : undefined}
                   aria-label="Tổng quan"
                   title="Tổng quan"
                   onClick={() => {
@@ -2190,6 +3120,7 @@ export function AdminWorkspaceView({
                   type="button"
                   className={`admin-sb-item${adminTab === "accounts" ? " is-active" : ""}`}
                   data-admin-tab="accounts"
+                  aria-current={adminTab === "accounts" ? "page" : undefined}
                   aria-label="Tài khoản"
                   title="Tài khoản"
                   onClick={() => {
@@ -2211,6 +3142,7 @@ export function AdminWorkspaceView({
                   type="button"
                   className={`admin-sb-item${adminTab === "analytics" ? " is-active" : ""}`}
                   data-admin-tab="analytics"
+                  aria-current={adminTab === "analytics" ? "page" : undefined}
                   aria-label="Thống kê"
                   title="Thống kê"
                   onClick={() => {
@@ -2231,6 +3163,7 @@ export function AdminWorkspaceView({
                   type="button"
                   className={`admin-sb-item${adminTab === "audit" ? " is-active" : ""}`}
                   data-admin-tab="audit"
+                  aria-current={adminTab === "audit" ? "page" : undefined}
                   aria-label="Nhật ký quản trị"
                   title="Nhật ký quản trị"
                   onClick={() => {
@@ -2252,7 +3185,11 @@ export function AdminWorkspaceView({
           </aside>
 
           <div className="admin-content-col">
-            <header className="admin-header" id="admin-header" aria-label="Thanh tiêu đề Quản trị">
+            <header
+              className={`admin-header${mainScrolled ? " is-scrolled" : ""}`}
+              id="admin-header"
+              aria-label="Thanh tiêu đề Quản trị"
+            >
               <div className="admin-header-left">
                 <button
                   type="button"
@@ -2262,6 +3199,7 @@ export function AdminWorkspaceView({
                   title="Menu điều hướng"
                   onClick={(e) => {
                     e.stopPropagation();
+                    closeAllPopovers();
                     setMobileDrawerOpen(true);
                   }}
                 >
@@ -2279,8 +3217,8 @@ export function AdminWorkspaceView({
                   className={`btn-admin-hdr-icon${notifOpen ? " is-open" : ""}`}
                   id="btn-admin-notif-bell"
                   aria-label={
-                    pendingTeachers.length > 0
-                      ? `Thông báo (${pendingTeachers.length} yêu cầu chờ duyệt)`
+                    effectiveNotifications.unreadCount > 0
+                      ? `Thông báo (${effectiveNotifications.unreadCount} chưa đọc)`
                       : "Thông báo"
                   }
                   aria-haspopup="dialog"
@@ -2288,7 +3226,8 @@ export function AdminWorkspaceView({
                   title="Thông báo"
                   onClick={(e) => {
                     e.stopPropagation();
-                    setAccMenuOpen(false);
+                    closeAllPopovers("notif");
+                    setNotifItemMenuKey(null);
                     setNotifOpen((v) => !v);
                   }}
                 >
@@ -2296,9 +3235,11 @@ export function AdminWorkspaceView({
                     <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
                     <path d="M13.73 21a2 2 0 0 1-3.46 0" />
                   </svg>
-                  {pendingTeachers.length > 0 && (
+                  {effectiveNotifications.unreadCount > 0 && (
                     <span className="admin-notif-badge" id="admin-notif-badge">
-                      {pendingTeachers.length}
+                      {effectiveNotifications.unreadCount > 99
+                        ? "99+"
+                        : effectiveNotifications.unreadCount}
                     </span>
                   )}
                 </button>
@@ -2313,16 +3254,13 @@ export function AdminWorkspaceView({
                   title="Tài khoản Quản trị viên"
                   onClick={(e) => {
                     e.stopPropagation();
-                    setNotifOpen(false);
+                    closeAllPopovers("acc");
                     setAccMenuOpen((v) => !v);
                   }}
                 >
                   <span className="admin-hdr-avatar">
                     {(user?.displayName?.trim().charAt(0) || "A").toUpperCase()}
                   </span>
-                  <svg className="admin-hdr-caret" viewBox="0 0 24 24" aria-hidden="true">
-                    <polyline points="6 9 12 15 18 9" />
-                  </svg>
                 </button>
 
                 <div
@@ -2330,14 +3268,30 @@ export function AdminWorkspaceView({
                   id="admin-notif-popover"
                   role="dialog"
                   aria-label="Thông báo"
-                  onClick={(e) => e.stopPropagation()}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (notifItemMenuKey) setNotifItemMenuKey(null);
+                  }}
                 >
                   <div className="notif-pop-head">
-                    <span className="notif-pop-title">Thông báo</span>
-                    {!overviewError && pendingTeachers.length > 0 && (
-                      <span className="notif-pop-count" id="admin-notif-count">
-                        {pendingTeachers.length} chờ duyệt
-                      </span>
+                    <div className="notif-pop-head-left">
+                      <span className="notif-pop-title">Thông báo</span>
+                      {!overviewError && effectiveNotifications.unreadCount > 0 && (
+                        <span className="notif-pop-count" id="admin-notif-count">
+                          {effectiveNotifications.unreadCount} chưa đọc
+                        </span>
+                      )}
+                    </div>
+                    {!overviewError && effectiveNotifications.unreadCount > 0 && (
+                      <button
+                        type="button"
+                        className="notif-mark-read-btn"
+                        id="btn-admin-notif-mark-all-read"
+                        disabled={Boolean(notifBusyKey)}
+                        onClick={() => void handleMarkAllNotificationsRead()}
+                      >
+                        Đánh dấu tất cả đã đọc
+                      </button>
                     )}
                   </div>
                   {overviewError ? (
@@ -2352,17 +3306,152 @@ export function AdminWorkspaceView({
                         {overviewLoading ? "Đang thử lại..." : "Thử lại"}
                       </button>
                     </div>
-                  ) : pendingTeachers.length === 0 ? (
-                    <div className="notif-empty">Hiện không có yêu cầu chờ duyệt nào.</div>
+                  ) : effectiveNotifications.items.length === 0 ? (
+                    <>
+                      <div className="notif-empty">Hiện không có thông báo mới.</div>
+                      {effectiveNotifications.totalPendingCount > 0 && (
+                        <div className="notif-pop-foot">
+                          <button
+                            type="button"
+                            className="notif-view-all-btn"
+                            id="btn-admin-notif-view-all"
+                            onClick={() => {
+                              setNotifOpen(false);
+                              setNotifItemMenuKey(null);
+                              setAdminTab("accounts");
+                              setSearchQuery("");
+                              setRoleFilter("all");
+                              setStatusFilter("pending_teacher");
+                              setCurrentPage(1);
+                            }}
+                          >
+                            Xem tất cả yêu cầu ({effectiveNotifications.totalPendingCount})
+                          </button>
+                        </div>
+                      )}
+                    </>
                   ) : (
-                    <div className="notif-list">
-                      {pendingTeachers.map((pt) => (
+                    <>
+                      <div className="notif-list">
+                        {effectiveNotifications.items.map((item) => {
+                          const menuOpen = notifItemMenuKey === item.eventKey;
+                          const itemBusy = notifBusyKey === item.eventKey || notifBusyKey === "__all__";
+                          return (
+                            <div
+                              key={item.eventKey}
+                              className={`admin-notif-row${item.isRead ? " is-read" : " is-unread"}`}
+                              data-notif-event-key={item.eventKey}
+                              data-notif-read={item.isRead ? "true" : "false"}
+                            >
+                              <button
+                                type="button"
+                                className={`notif-item${item.isRead ? " is-read" : " is-unread"}`}
+                                onClick={() => {
+                                  if (!item.isRead) {
+                                    void handleNotificationAction(item.eventKey, "mark_read", {
+                                      silentSuccess: true,
+                                    });
+                                  }
+                                  setNotifOpen(false);
+                                  setNotifItemMenuKey(null);
+                                  setAdminTab("accounts");
+                                  setSearchQuery("");
+                                  setRoleFilter("all");
+                                  setStatusFilter("pending_teacher");
+                                  setCurrentPage(1);
+                                }}
+                              >
+                                <span
+                                  className={`notif-unread-dot${item.isRead ? " is-hidden" : ""}`}
+                                  aria-hidden="true"
+                                />
+                                <span className="sr-only">
+                                  {item.isRead ? "Đã đọc: " : "Chưa đọc: "}
+                                </span>
+                                <span className="notif-item-icon" aria-hidden="true">
+                                  <svg viewBox="0 0 24 24">
+                                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                                    <circle cx="9" cy="7" r="4" />
+                                    <polyline points="16 11 18 13 22 9" />
+                                  </svg>
+                                </span>
+                                <span className="notif-item-body">
+                                  <span className="notif-item-title">{item.userName}</span>
+                                  <span className="notif-item-desc">Yêu cầu cấp quyền giáo viên</span>
+                                  <span className="notif-item-sub">
+                                    {item.school || item.userEmail}
+                                  </span>
+                                </span>
+                              </button>
+
+                              <div className="admin-notif-item-actions" onClick={(e) => e.stopPropagation()}>
+                                <button
+                                  type="button"
+                                  className={`notif-item-more-btn${menuOpen ? " is-open" : ""}`}
+                                  data-notif-more-key={item.eventKey}
+                                  aria-label={`Thao tác thông báo của ${item.userName}`}
+                                  aria-haspopup="menu"
+                                  aria-expanded={menuOpen}
+                                  disabled={itemBusy}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setNotifItemMenuKey((prev) =>
+                                      prev === item.eventKey ? null : item.eventKey,
+                                    );
+                                  }}
+                                >
+                                  ⋯
+                                </button>
+                                {menuOpen && (
+                                  <div
+                                    className="admin-notif-item-menu"
+                                    role="menu"
+                                    aria-label="Thao tác thông báo"
+                                  >
+                                    <button
+                                      type="button"
+                                      className="admin-dots-menu-item"
+                                      role="menuitem"
+                                      data-notif-act={item.isRead ? "mark_unread" : "mark_read"}
+                                      disabled={itemBusy}
+                                      onClick={() =>
+                                        void handleNotificationAction(
+                                          item.eventKey,
+                                          item.isRead ? "mark_unread" : "mark_read",
+                                        )
+                                      }
+                                    >
+                                      <span>
+                                        {item.isRead ? "Đánh dấu chưa đọc" : "Đánh dấu đã đọc"}
+                                      </span>
+                                    </button>
+                                    <button
+                                      type="button"
+                                      className="admin-dots-menu-item"
+                                      role="menuitem"
+                                      data-notif-act="dismiss"
+                                      disabled={itemBusy}
+                                      onClick={() =>
+                                        void handleNotificationAction(item.eventKey, "dismiss")
+                                      }
+                                    >
+                                      <span>Ẩn thông báo</span>
+                                    </button>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                      <div className="notif-pop-foot">
                         <button
-                          key={pt.id}
                           type="button"
-                          className="notif-item"
+                          className="notif-view-all-btn"
+                          id="btn-admin-notif-view-all"
                           onClick={() => {
                             setNotifOpen(false);
+                            setNotifItemMenuKey(null);
                             setAdminTab("accounts");
                             setSearchQuery("");
                             setRoleFilter("all");
@@ -2370,15 +3459,10 @@ export function AdminWorkspaceView({
                             setCurrentPage(1);
                           }}
                         >
-                          <span className="notif-item-title">
-                            Yêu cầu cấp quyền Giáo viên: {pt.name}
-                          </span>
-                          <span className="notif-item-sub">
-                            {pt.email} · {pt.school}
-                          </span>
+                          Xem tất cả yêu cầu
                         </button>
-                      ))}
-                    </div>
+                      </div>
+                    </>
                   )}
                 </div>
 
@@ -2393,7 +3477,7 @@ export function AdminWorkspaceView({
                     <div className="admin-acc-name">{user?.displayName || "Quản trị viên"}</div>
                     <div className="admin-acc-email">{user?.email || "Chưa cấu hình email"}</div>
                     <div className="admin-acc-role-badge">
-                      <span className="role-chip admin">Quản trị viên</span>
+                      <span className="admin-acc-role-pill">Quản trị viên</span>
                     </div>
                   </div>
                   <div className="admin-acc-menu-list">
@@ -2485,7 +3569,13 @@ export function AdminWorkspaceView({
               </div>
             </header>
 
-            <div className="admin-main-area" id="admin-main-mount" data-admin-page={adminTab}>
+            <div
+              ref={adminMainRef}
+              className="admin-main-area"
+              id="admin-main-mount"
+              data-admin-page={adminTab}
+              onScroll={(e) => setMainScrolled(e.currentTarget.scrollTop > 4)}
+            >
               {overviewError && (
                 <div className="admin-load-error-banner" id="admin-load-error-banner" role="alert">
                   <div className="admin-load-error-copy">
@@ -2516,41 +3606,59 @@ export function AdminWorkspaceView({
 
                   {(() => {
                     const showLoadErrPlaceholder = Boolean(overviewError && !overviewLoaded);
+                    const rt = overviewStats.runtimeDiagnostics;
                     const dialectLabel =
                       overviewStats.databaseDialect === "postgresql"
                         ? "PostgreSQL"
                         : overviewStats.databaseDialect === "sqlite"
                           ? "SQLite"
                           : overviewStats.databaseDialect || null;
+                    const isLocalOnly = Boolean(rt?.localOnlyMode);
+                    const isReplayMode = rt?.hybridRouteMode === "staging-replay";
+                    const aiConfigured =
+                      rt?.externalAiConfigured ?? overviewStats.aiServiceConfigured;
+                    const liveAllowed = rt?.allowLiveAi ?? overviewStats.allowLiveAi;
                     const sysHealthValue = showLoadErrPlaceholder
                       ? "Mất kết nối"
                       : overviewStats.dbConnected === false
                         ? "Lỗi CSDL"
-                        : overviewStats.aiServiceConfigured === true &&
-                            overviewStats.allowLiveAi !== false
-                          ? "Sẵn sàng"
-                          : overviewStats.aiServiceConfigured === true &&
-                              overviewStats.allowLiveAi === false
-                            ? "AI tạm tắt"
-                            : overviewStats.aiServiceConfigured === false
-                              ? "Chế độ cục bộ"
-                              : "Chưa xác định";
+                        : overviewStats.dbConnected === true && isLocalOnly
+                          ? "Hoạt động (Cục bộ)"
+                          : overviewStats.dbConnected === true && isReplayMode
+                            ? "Chế độ kiểm thử"
+                            : overviewStats.dbConnected === true &&
+                                aiConfigured === true &&
+                                liveAllowed !== false
+                              ? "Hoạt động"
+                              : overviewStats.dbConnected === true && liveAllowed === false
+                                ? "CSDL sẵn sàng"
+                                : overviewStats.dbConnected === true && aiConfigured === false
+                                  ? "CSDL sẵn sàng"
+                                  : "Chưa xác định";
+                    const dbSummary =
+                      overviewStats.dbConnected === true
+                        ? `CSDL: ${dialectLabel ?? "Đã kết nối"}`
+                        : overviewStats.dbConnected === false
+                          ? "CSDL: Mất kết nối"
+                          : "CSDL: Chưa xác định";
+                    const runtimeSummary = isLocalOnly
+                      ? "Xử lý cục bộ (Local-only)"
+                      : isReplayMode
+                        ? "Hybrid · Replay nội bộ"
+                        : liveAllowed === false
+                          ? rt?.localParserAvailable
+                            ? "Local Parser · AI ngoài tạm tắt"
+                            : "AI ngoài: tạm tắt"
+                          : aiConfigured === true
+                            ? "Hybrid · AI ngoài đã cấu hình"
+                            : aiConfigured === false
+                              ? rt?.localParserAvailable
+                                ? "Local Parser · Chưa cấu hình AI ngoài"
+                                : "AI ngoài: chưa cấu hình"
+                              : "Hybrid · Chưa xác định AI ngoài";
                     const sysHealthSub = showLoadErrPlaceholder
                       ? "Không tải được trạng thái máy chủ"
-                      : [
-                          overviewStats.dbConnected === true
-                            ? `CSDL: ${dialectLabel ?? "Đã kết nối"}`
-                            : overviewStats.dbConnected === false
-                              ? "CSDL: Mất kết nối"
-                              : "CSDL: Chưa xác định",
-                          overviewStats.aiServiceConfigured === true
-                            ? overviewStats.allowLiveAi === false
-                              ? "Live AI đang tắt (ALLOW_LIVE_AI=0)"
-                              : "Đã cấu hình khóa AI"
-                            : overviewStats.aiServiceConfigured === false
-                              ? "Chưa cấu hình khóa AI"
-                              : "Dịch vụ AI: Chưa xác định",
-                        ].join(" · ");
+                      : `${dbSummary} · ${runtimeSummary}`;
                     return (
                   <div
                     className={`admin-overview-flow${pendingTeachers.length > 0 ? " has-pending-priority" : ""}`}
@@ -2558,28 +3666,34 @@ export function AdminWorkspaceView({
                   <div className="admin-kpi-grid admin-kpi-grid-4" id="admin-overview-kpi-grid">
                     <div className="admin-kpi-card">
                       <div className="admin-kpi-lbl">
-                        <span>Tổng số tài khoản</span>
+                        <span>Tổng tài khoản</span>
                       </div>
                       <div className="admin-kpi-val">
-                        {showLoadErrPlaceholder ? "—" : `${totalUsersCount} tài khoản`}
+                        {showLoadErrPlaceholder ? "—" : totalUsersCount.toLocaleString("vi-VN")}
                       </div>
                       <div className="admin-kpi-sub">
-                        {showLoadErrPlaceholder
-                          ? "Không có dữ liệu máy chủ"
-                          : `${studentCount} Học sinh · ${teacherVerifiedCount} Giáo viên · ${adminCount} Quản trị${lockedCount > 0 ? ` (${lockedCount} đang khóa)` : ""}`}
+                        {showLoadErrPlaceholder ? (
+                          "Không có dữ liệu máy chủ"
+                        ) : (
+                          <>
+                            <span>
+                              {studentCount} học sinh · {teacherVerifiedCount} giáo viên · {adminCount} quản trị
+                            </span>
+                            {lockedCount > 0 && (
+                              <span className="admin-kpi-sub-note">
+                                Trong đó có {lockedCount} tài khoản bị khóa
+                              </span>
+                            )}
+                          </>
+                        )}
                       </div>
                     </div>
                     <div className="admin-kpi-card">
                       <div className="admin-kpi-lbl">
-                        <span>Yêu cầu cấp quyền Giáo viên</span>
-                        {!showLoadErrPlaceholder && pendingTeachers.length > 0 && (
-                          <span className="role-chip pending">
-                            {pendingTeachers.length} chờ duyệt
-                          </span>
-                        )}
+                        <span>Yêu cầu chờ duyệt</span>
                       </div>
                       <div className="admin-kpi-val">
-                        {showLoadErrPlaceholder ? "—" : `${pendingTeachers.length} hồ sơ`}
+                        {showLoadErrPlaceholder ? "—" : pendingTeachers.length.toLocaleString("vi-VN")}
                       </div>
                       <div className="admin-kpi-sub">
                         {showLoadErrPlaceholder ? (
@@ -2596,10 +3710,10 @@ export function AdminWorkspaceView({
                               setCurrentPage(1);
                             }}
                           >
-                            Xem danh sách chờ duyệt →
+                            Yêu cầu cấp quyền giáo viên →
                           </button>
                         ) : (
-                          "Không có hồ sơ đăng ký Giáo viên tồn đọng"
+                          "Không có yêu cầu cấp quyền giáo viên"
                         )}
                       </div>
                     </div>
@@ -2608,14 +3722,18 @@ export function AdminWorkspaceView({
                         <span>Lượt phân tích hôm nay</span>
                       </div>
                       <div className="admin-kpi-val">
-                        {showLoadErrPlaceholder ? "—" : `${overviewStats.analysesToday} lượt`}
+                        {showLoadErrPlaceholder
+                          ? "—"
+                          : overviewStats.analysesToday.toLocaleString("vi-VN")}
                       </div>
                       <div className="admin-kpi-sub">
                         {showLoadErrPlaceholder
                           ? "Không có dữ liệu máy chủ"
-                          : overviewStats.totalAnalyses > 0
-                            ? `${overviewStats.succeededRequests}/${overviewStats.totalAnalyses} yêu cầu thành công · 7 ngày: ${overviewStats.analyses7d} lượt`
-                            : `0/0 yêu cầu · 7 ngày qua: 0 lượt · ${overviewStats.totalHistoryEntries} phiên lưu`}
+                          : overviewStats.analyses7d > 0
+                            ? `7 ngày: ${overviewStats.analyses7d.toLocaleString("vi-VN")} lượt · ${overviewStats.succeeded7d}/${overviewStats.analyses7d} thành công`
+                            : overviewStats.totalAnalyses > 0
+                              ? `Tổng ghi nhận: ${overviewStats.succeededRequests}/${overviewStats.totalAnalyses} thành công`
+                              : `0/0 yêu cầu · ${overviewStats.totalHistoryEntries} phiên lưu`}
                       </div>
                     </div>
                     <div className="admin-kpi-card">
@@ -2734,7 +3852,11 @@ export function AdminWorkspaceView({
                                       type="button"
                                       className="btn-admin-sm approve"
                                       onClick={() =>
-                                        setConfirmAction({ type: "grant_teacher", user: u })
+                                        setConfirmAction({
+                                          mode: "single",
+                                          type: "grant_teacher",
+                                          user: u,
+                                        })
                                       }
                                     >
                                       Cấp quyền Giáo viên
@@ -2742,7 +3864,7 @@ export function AdminWorkspaceView({
                                     <button
                                       type="button"
                                       className="btn-admin-sm"
-                                      onClick={() => setDetailUser(u)}
+                                      onClick={(e) => openDetailModal(u, e.currentTarget)}
                                     >
                                       Chi tiết
                                     </button>
@@ -2794,6 +3916,7 @@ export function AdminWorkspaceView({
                         aria-controls="admin-add-account-dropdown"
                         onClick={(e) => {
                           e.stopPropagation();
+                          closeAllPopovers("add");
                           setAddAccMenuOpen((v) => !v);
                         }}
                       >
@@ -2914,7 +4037,7 @@ export function AdminWorkspaceView({
                           type="search"
                           id="admin-user-search-input"
                           className="auth-input"
-                          placeholder="Tìm theo tên, email, tên đăng nhập hoặc trường học..."
+                          placeholder="Tìm kiếm tài khoản..."
                           value={searchQuery}
                           onChange={(e) => {
                             setSearchQuery(e.target.value);
@@ -2925,29 +4048,16 @@ export function AdminWorkspaceView({
                       </div>
 
                       <div className="admin-accounts-filter-wrap" id="admin-accounts-filter-wrap">
-                        {activeFilterCount > 0 && (
-                          <button
-                            type="button"
-                            className="btn-admin-filter-clear-inline"
-                            id="btn-admin-filter-clear-inline"
-                            onClick={() => {
-                              setRoleFilter("all");
-                              setStatusFilter("all");
-                              setCurrentPage(1);
-                            }}
-                          >
-                            Đặt lại bộ lọc
-                          </button>
-                        )}
                         <button
                           type="button"
-                          className={`btn-admin-filter-trigger${filterOpen ? " is-open" : ""}${activeFilterCount > 0 ? " is-filtered" : ""}`}
+                          className={`btn-admin-filter-trigger${filterOpen ? " is-open" : ""}${activeFilterCount > 0 ? " has-active-filters" : ""}`}
                           id="btn-admin-accounts-filter"
                           aria-haspopup="dialog"
                           aria-expanded={filterOpen}
                           aria-controls="admin-accounts-filter-popover"
                           onClick={(e) => {
                             e.stopPropagation();
+                            closeAllPopovers("filter");
                             setFilterOpen((v) => !v);
                           }}
                         >
@@ -2956,7 +4066,11 @@ export function AdminWorkspaceView({
                           </svg>
                           <span>Bộ lọc</span>
                           {activeFilterCount > 0 && (
-                            <span className="filter-active-badge" id="admin-filter-active-badge">
+                            <span
+                              className="filter-active-badge show"
+                              id="admin-filter-active-badge"
+                              aria-label={`${activeFilterCount} điều kiện lọc đang áp dụng`}
+                            >
                               {activeFilterCount}
                             </span>
                           )}
@@ -2984,11 +4098,15 @@ export function AdminWorkspaceView({
                                 <button
                                   key={opt.id}
                                   type="button"
-                                  className={`admin-filter-opt-btn${roleFilter === opt.id ? " is-selected" : ""}`}
+                                  className={`admin-filter-opt-btn${roleFilter === opt.id ? " active is-selected" : ""}`}
                                   data-admin-role-filter={opt.id}
                                   aria-pressed={roleFilter === opt.id}
                                   onClick={() => {
-                                    setRoleFilter(opt.id as typeof roleFilter);
+                                    const nextVal =
+                                      opt.id !== "all" && roleFilter === opt.id
+                                        ? "all"
+                                        : (opt.id as typeof roleFilter);
+                                    setRoleFilter(nextVal);
                                     setCurrentPage(1);
                                   }}
                                 >
@@ -3025,11 +4143,15 @@ export function AdminWorkspaceView({
                                 <button
                                   key={opt.id}
                                   type="button"
-                                  className={`admin-filter-opt-btn${statusFilter === opt.id ? " is-selected" : ""}`}
+                                  className={`admin-filter-opt-btn${statusFilter === opt.id ? " active is-selected" : ""}`}
                                   data-admin-status-filter={opt.id}
                                   aria-pressed={statusFilter === opt.id}
                                   onClick={() => {
-                                    setStatusFilter(opt.id as typeof statusFilter);
+                                    const nextVal =
+                                      opt.id !== "all" && statusFilter === opt.id
+                                        ? "all"
+                                        : (opt.id as typeof statusFilter);
+                                    setStatusFilter(nextVal);
                                     setCurrentPage(1);
                                   }}
                                 >
@@ -3071,6 +4193,24 @@ export function AdminWorkspaceView({
                       <table className="admin-table" id="admin-accounts-table">
                         <thead>
                           <tr>
+                            <th className="admin-col-select">
+                              <label
+                                className="admin-chk-hit"
+                                title="Chọn tất cả tài khoản hợp lệ trên trang hiện tại"
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                <input
+                                  ref={selectAllCheckboxRef}
+                                  type="checkbox"
+                                  id="chk-select-all-accounts"
+                                  className="admin-square-checkbox"
+                                  checked={allPageEligibleSelected}
+                                  disabled={pageEligibleUsers.length === 0}
+                                  aria-label="Chọn tất cả tài khoản hợp lệ trên trang hiện tại"
+                                  onChange={toggleSelectAllPage}
+                                />
+                              </label>
+                            </th>
                             {renderSortableTh("Người dùng", "name", "asc", sortState, toggleSort)}
                             <th className="admin-col-desktop-only is-sortable">
                               <button
@@ -3142,7 +4282,7 @@ export function AdminWorkspaceView({
                         <tbody>
                           {pageItems.length === 0 ? (
                             <tr>
-                              <td colSpan={6} className="admin-table-empty">
+                              <td colSpan={7} className="admin-table-empty">
                                 <div className="admin-empty-reset-wrap">
                                   <span>Không tìm thấy tài khoản nào phù hợp với bộ lọc hiện tại.</span>
                                   {(searchQuery.trim() || roleFilter !== "all" || statusFilter !== "all") && (
@@ -3184,8 +4324,39 @@ export function AdminWorkspaceView({
                                   <span className="role-chip student">Hoạt động</span>
                                 );
                               const isMenuOpen = dotsMenu?.userId === u.id;
+                              const isProtectedAdmin = u.role === "admin";
+                              const isRowSelected = !isProtectedAdmin && selectedIdSet.has(String(u.id));
                               return (
-                                <tr key={u.id} data-account-row-id={u.id}>
+                                <tr
+                                  key={u.id}
+                                  data-account-row-id={u.id}
+                                  className={isRowSelected ? "is-row-selected" : undefined}
+                                >
+                                  <td className="admin-col-select">
+                                    <label
+                                      className={`admin-chk-hit${isProtectedAdmin ? " is-disabled" : ""}`}
+                                      title={
+                                        isProtectedAdmin
+                                          ? "Tài khoản Quản trị viên duy nhất được bảo vệ"
+                                          : `Chọn tài khoản ${u.name}`
+                                      }
+                                      onClick={(e) => e.stopPropagation()}
+                                    >
+                                      <input
+                                        type="checkbox"
+                                        className="admin-square-checkbox"
+                                        data-account-checkbox-id={u.id}
+                                        checked={isRowSelected}
+                                        disabled={isProtectedAdmin}
+                                        aria-label={
+                                          isProtectedAdmin
+                                            ? `${u.name} (Quản trị viên được bảo vệ, không thể chọn hàng loạt)`
+                                            : `Chọn tài khoản ${u.name}`
+                                        }
+                                        onChange={() => toggleSelectAccount(u.id)}
+                                      />
+                                    </label>
+                                  </td>
                                   <td>
                                     <div className="admin-user-name-row">
                                       <strong>{u.name}</strong>
@@ -3201,11 +4372,15 @@ export function AdminWorkspaceView({
                                       {u.email} · {u.school}
                                     </div>
                                     <div className="admin-mobile-user-meta">
-                                      <span className={`role-chip ${u.role}`}>{rLabel}</span>
-                                      {statusChip}
-                                      <span className="admin-mobile-usage-pill">
-                                        {u.usedToday}/{u.dailyLimit} lượt
-                                      </span>
+                                      <div className="admin-mobile-chips-row">
+                                        <span className={`role-chip ${u.role}`}>{rLabel}</span>
+                                        {statusChip}
+                                      </div>
+                                      <div className="admin-mobile-usage-row">
+                                        <span className="admin-mobile-usage-pill">
+                                          {u.usedToday}/{u.dailyLimit} lượt
+                                        </span>
+                                      </div>
                                     </div>
                                   </td>
                                   <td className="admin-col-desktop-only">
@@ -3226,7 +4401,7 @@ export function AdminWorkspaceView({
                                         type="button"
                                         className="btn-admin-sm"
                                         data-admin-detail-id={u.id}
-                                        onClick={() => setDetailUser(u)}
+                                        onClick={(e) => openDetailModal(u, e.currentTarget)}
                                       >
                                         Chi tiết
                                       </button>
@@ -3257,8 +4432,11 @@ export function AdminWorkspaceView({
                       pageSize={pageSize}
                       currentPage={safePage}
                       pageSizeOpen={pageSizeOpen}
+                      selectedCount={selectedUsers.length}
+                      onClearSelection={() => setSelectedAccountIds([])}
                       onTogglePageSize={(e) => {
                         e.stopPropagation();
+                        closeAllPopovers("pageSize");
                         setPageSizeOpen((v) => !v);
                       }}
                       onSelectPageSize={(sz) => {
@@ -3747,224 +4925,527 @@ export function AdminWorkspaceView({
         </div>
       </section>
 
-      {/* P2: Floating Three-Dots Context Menu */}
-      <div
-        className={`admin-floating-dots-menu${dotsTargetUser ? " open" : ""}${dotsMenu?.flippedUp ? " flipped-up" : ""}`}
-        id="admin-floating-dots-menu"
-        role="menu"
-        aria-label="Thao tác quản trị tài khoản"
-        style={dotsMenu ? { left: `${dotsMenu.left}px`, top: `${dotsMenu.top}px` } : undefined}
-      >
-        {dotsTargetUser && (
-          <>
-            <div className="admin-dots-menu-head">
-              <div className="admin-dots-menu-name">{dotsTargetUser.name}</div>
-              <div className="admin-dots-menu-email">{dotsTargetUser.email}</div>
-            </div>
-            {dotsTargetUser.role === "student" && (
-              <button
-                type="button"
-                className="admin-dots-menu-item approve-item"
-                role="menuitem"
-                data-dots-act="grant_teacher"
-                onClick={() => {
-                  setDotsMenu(null);
-                  setConfirmAction({ type: "grant_teacher", user: dotsTargetUser });
-                }}
-              >
-                <span className="menu-item-ico" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                    <polyline points="9 12 11 14 15 10" />
-                  </svg>
-                </span>
-                <span>Cấp quyền Giáo viên ({quotaConfig.teacherDailyRequests} lượt/ngày)</span>
-              </button>
-            )}
-            {dotsTargetUser.role === "teacher" && (
-              <button
-                type="button"
-                className="admin-dots-menu-item"
-                role="menuitem"
-                data-dots-act="revert_student"
-                onClick={() => {
-                  setDotsMenu(null);
-                  setConfirmAction({ type: "revert_student", user: dotsTargetUser });
-                }}
-              >
-                <span className="menu-item-ico" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <polyline points="1 4 1 10 7 10" />
-                    <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
-                  </svg>
-                </span>
-                <span>Chuyển về Học sinh ({quotaConfig.studentDailyRequests} lượt/ngày)</span>
-              </button>
-            )}
-            <button
-              type="button"
-              className="admin-dots-menu-item"
-              role="menuitem"
-              data-dots-act="adjust_quota"
-              onClick={() => {
-                setDotsMenu(null);
-                setQuotaModalUser(dotsTargetUser);
-                setQuotaInputVal(String(dotsTargetUser.dailyLimit));
+      {/* P2: Floating Three-Dots Context Menu (Portaled, Live-Anchored, Single & Bulk Target Resolution) */}
+      {dotsTargetUser &&
+        (() => {
+          const scope = resolveAdminDotsActionScope(dotsTargetUser, selectedUsers);
+          const menuNode = (
+            <div
+              ref={dotsMenuRef}
+              className={`admin-floating-dots-menu open${dotsMenuPos?.flippedUp ? " flipped-up" : ""}`}
+              id="admin-floating-dots-menu"
+              role="menu"
+              aria-label="Thao tác quản trị tài khoản"
+              onClick={(e) => e.stopPropagation()}
+              onKeyDown={(e) => {
+                const keys = ["ArrowDown", "ArrowUp", "Home", "End"];
+                if (!keys.includes(e.key)) return;
+                const items = Array.from(
+                  e.currentTarget.querySelectorAll<HTMLButtonElement>(
+                    '[role="menuitem"]:not([disabled]):not([aria-disabled="true"])',
+                  ),
+                );
+                if (items.length === 0) return;
+                e.preventDefault();
+                const idx = items.indexOf(document.activeElement as HTMLButtonElement);
+                if (e.key === "Home") {
+                  items[0].focus();
+                } else if (e.key === "End") {
+                  items[items.length - 1].focus();
+                } else if (e.key === "ArrowDown") {
+                  items[(idx + 1) % items.length].focus();
+                } else if (e.key === "ArrowUp") {
+                  items[(idx - 1 + items.length) % items.length].focus();
+                }
               }}
+              style={
+                dotsMenuPos
+                  ? {
+                      left: `${dotsMenuPos.left}px`,
+                      top: `${dotsMenuPos.top}px`,
+                      maxHeight: `${dotsMenuPos.maxHeight}px`,
+                    }
+                  : { left: "0px", top: "0px", visibility: "hidden" }
+              }
             >
-              <span className="menu-item-ico" aria-hidden="true">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <line x1="4" y1="21" x2="4" y2="14" />
-                  <line x1="4" y1="10" x2="4" y2="3" />
-                  <line x1="12" y1="21" x2="12" y2="12" />
-                  <line x1="12" y1="8" x2="12" y2="3" />
-                  <line x1="20" y1="21" x2="20" y2="16" />
-                  <line x1="20" y1="12" x2="20" y2="3" />
-                  <line x1="1" y1="14" x2="7" y2="14" />
-                  <line x1="9" y1="8" x2="15" y2="8" />
-                  <line x1="17" y1="16" x2="23" y2="16" />
-                </svg>
-              </span>
-              <span>Điều chỉnh hạn mức AI</span>
-            </button>
-            {dotsTargetUser.role !== "admin" && (
-              <button
-                type="button"
-                className="admin-dots-menu-item"
-                role="menuitem"
-                data-dots-act="reset_password"
-                onClick={() => {
-                  setDotsMenu(null);
-                  setConfirmAction({ type: "reset_password", user: dotsTargetUser });
-                }}
-              >
-                <span className="menu-item-ico" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <rect x="3" y="5" width="18" height="14" rx="2" />
-                    <polyline points="3 7 12 13 21 7" />
-                  </svg>
-                </span>
-                <span>Yêu cầu đặt lại mật khẩu</span>
-              </button>
-            )}
-            <div className="admin-dots-menu-sep" role="separator" />
-            {dotsTargetUser.role !== "admin" ? (
-              <>
-                <button
-                  type="button"
-                  className={`admin-dots-menu-item ${dotsTargetUser.status === "locked" ? "approve-item" : "warn-item"}`}
-                  role="menuitem"
-                  data-dots-act={dotsTargetUser.status === "locked" ? "unlock" : "lock"}
-                  onClick={() => {
-                    setDotsMenu(null);
-                    setConfirmAction({
-                      type: dotsTargetUser.status === "locked" ? "unlock" : "lock",
-                      user: dotsTargetUser,
-                    });
-                  }}
-                >
-                  <span className="menu-item-ico" aria-hidden="true">
-                    {dotsTargetUser.status === "locked" ? (
+              {scope.isBulkContext ? (
+                (() => {
+                  const totalSel = scope.bulkTargets.length;
+                  const lockCount = scope.eligibleLock.length;
+                  const unlockCount = scope.eligibleUnlock.length;
+                  const deleteCount = scope.eligibleDelete.length;
+                  const quotaCount = scope.eligibleQuota.length;
+                  const activationCount = scope.eligibleActivation.length;
+                  const lockSkipped = totalSel - lockCount;
+                  const unlockSkipped = totalSel - unlockCount;
+                  const activationSkipped = totalSel - activationCount;
+                  return (
+                    <>
+                      <div className="admin-dots-menu-head is-bulk-head" id="admin-dots-bulk-head">
+                        <div className="admin-dots-menu-name">
+                          Đã chọn {totalSel} tài khoản
+                        </div>
+                        <div className="admin-dots-menu-email">
+                          Mở từ: {dotsTargetUser.name}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        className="admin-dots-menu-item"
+                        role="menuitem"
+                        data-dots-act="view_detail_single"
+                        onClick={() => {
+                          const target = dotsTargetUser;
+                          const triggerEl = dotsMenu?.triggerEl ?? null;
+                          closeDotsMenu();
+                          openDetailModal(target, triggerEl);
+                        }}
+                      >
+                        <span className="menu-item-ico" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                            <circle cx="12" cy="7" r="4" />
+                          </svg>
+                        </span>
+                        <span>Xem chi tiết {dotsTargetUser.name}</span>
+                      </button>
+                      <div className="admin-dots-menu-sep" role="separator" />
+                      <button
+                        type="button"
+                        className="admin-dots-menu-item"
+                        role="menuitem"
+                        data-dots-act="bulk_adjust_quota"
+                        disabled={quotaCount === 0}
+                        onClick={() => {
+                          const frozenTargets = [...scope.eligibleQuota];
+                          closeDotsMenu();
+                          openQuotaModal(frozenTargets);
+                        }}
+                      >
+                        <span className="menu-item-ico" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <line x1="4" y1="21" x2="4" y2="14" />
+                            <line x1="4" y1="10" x2="4" y2="3" />
+                            <line x1="12" y1="21" x2="12" y2="12" />
+                            <line x1="12" y1="8" x2="12" y2="3" />
+                            <line x1="20" y1="21" x2="20" y2="16" />
+                            <line x1="20" y1="12" x2="20" y2="3" />
+                            <line x1="1" y1="14" x2="7" y2="14" />
+                            <line x1="9" y1="8" x2="15" y2="8" />
+                            <line x1="17" y1="16" x2="23" y2="16" />
+                          </svg>
+                        </span>
+                        <span>Điều chỉnh hạn mức {quotaCount} tài khoản</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="admin-dots-menu-item"
+                        role="menuitem"
+                        data-dots-act="bulk_export_csv"
+                        onClick={() => {
+                          const idsParam = scope.bulkTargets.map((u) => Number(u.id)).join(",");
+                          closeDotsMenu();
+                          void handleExportCsv(
+                            `/api/admin/export/users?ids=${encodeURIComponent(idsParam)}`,
+                            "axo-tai-khoan-da-chon.csv",
+                          );
+                        }}
+                      >
+                        <span className="menu-item-ico" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="7 10 12 15 17 10" />
+                            <line x1="12" y1="15" x2="12" y2="3" />
+                          </svg>
+                        </span>
+                        <span>Xuất CSV {totalSel} tài khoản</span>
+                      </button>
+                      {activationCount > 0 && (
+                        <button
+                          type="button"
+                          className="admin-dots-menu-item"
+                          role="menuitem"
+                          data-dots-act="bulk_send_activation"
+                          onClick={() => {
+                            const frozenTargets = [...scope.eligibleActivation];
+                            const triggerEl = dotsMenu?.triggerEl ?? null;
+                            closeDotsMenu();
+                            openConfirmModal(
+                              {
+                                mode: "bulk",
+                                type: "send_activation",
+                                targets: frozenTargets,
+                                skippedCount: activationSkipped,
+                              },
+                              triggerEl,
+                            );
+                          }}
+                        >
+                          <span className="menu-item-ico" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                              <rect x="3" y="5" width="18" height="14" rx="2" />
+                              <polyline points="3 7 12 13 21 7" />
+                            </svg>
+                          </span>
+                          <span>Gửi lời mời kích hoạt ({activationCount} tài khoản)</span>
+                        </button>
+                      )}
+                      <div className="admin-dots-menu-sep" role="separator" />
+                      <button
+                        type="button"
+                        className="admin-dots-menu-item warn-item"
+                        role="menuitem"
+                        data-dots-act="bulk_lock"
+                        disabled={lockCount === 0}
+                        aria-disabled={lockCount === 0}
+                        onClick={() => {
+                          const frozenTargets = [...scope.eligibleLock];
+                          const triggerEl = dotsMenu?.triggerEl ?? null;
+                          closeDotsMenu();
+                          openConfirmModal(
+                            {
+                              mode: "bulk",
+                              type: "lock",
+                              targets: frozenTargets,
+                              skippedCount: lockSkipped,
+                            },
+                            triggerEl,
+                          );
+                        }}
+                      >
+                        <span className="menu-item-ico" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                          </svg>
+                        </span>
+                        <span>
+                          {lockCount > 0 ? `Khóa ${lockCount} tài khoản` : "Khóa tài khoản (đã khóa hết)"}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        className="admin-dots-menu-item approve-item"
+                        role="menuitem"
+                        data-dots-act="bulk_unlock"
+                        disabled={unlockCount === 0}
+                        aria-disabled={unlockCount === 0}
+                        onClick={() => {
+                          const frozenTargets = [...scope.eligibleUnlock];
+                          const triggerEl = dotsMenu?.triggerEl ?? null;
+                          closeDotsMenu();
+                          openConfirmModal(
+                            {
+                              mode: "bulk",
+                              type: "unlock",
+                              targets: frozenTargets,
+                              skippedCount: unlockSkipped,
+                            },
+                            triggerEl,
+                          );
+                        }}
+                      >
+                        <span className="menu-item-ico" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                            <path d="M7 11V7a5 5 0 0 1 9.9-1" />
+                          </svg>
+                        </span>
+                        <span>
+                          {unlockCount > 0
+                            ? `Mở khóa ${unlockCount} tài khoản`
+                            : "Mở khóa tài khoản (không có mục bị khóa)"}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        className="admin-dots-menu-item danger-item"
+                        role="menuitem"
+                        data-dots-act="bulk_delete"
+                        disabled={deleteCount === 0}
+                        onClick={() => {
+                          const frozenTargets = [...scope.eligibleDelete];
+                          const triggerEl = dotsMenu?.triggerEl ?? null;
+                          closeDotsMenu();
+                          openConfirmModal(
+                            {
+                              mode: "bulk",
+                              type: "delete_account",
+                              targets: frozenTargets,
+                              skippedCount: 0,
+                            },
+                            triggerEl,
+                          );
+                        }}
+                      >
+                        <span className="menu-item-ico" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <polyline points="3 6 5 6 21 6" />
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                            <line x1="10" y1="11" x2="10" y2="17" />
+                            <line x1="14" y1="11" x2="14" y2="17" />
+                          </svg>
+                        </span>
+                        <span>Xóa {deleteCount} tài khoản</span>
+                      </button>
+                    </>
+                  );
+                })()
+              ) : (
+                <>
+                  <div className="admin-dots-menu-head">
+                    <div className="admin-dots-menu-name">{dotsTargetUser.name}</div>
+                    <div className="admin-dots-menu-email">{dotsTargetUser.email}</div>
+                  </div>
+                  {dotsTargetUser.role === "student" && (
+                    <button
+                      type="button"
+                      className="admin-dots-menu-item approve-item"
+                      role="menuitem"
+                      data-dots-act="grant_teacher"
+                      onClick={() => {
+                        const target = dotsTargetUser;
+                        closeDotsMenu();
+                        setConfirmAction({
+                          mode: "single",
+                          type: "grant_teacher",
+                          user: target,
+                        });
+                      }}
+                    >
+                      <span className="menu-item-ico" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                          <polyline points="9 12 11 14 15 10" />
+                        </svg>
+                      </span>
+                      <span>Cấp quyền Giáo viên ({quotaConfig.teacherDailyRequests} lượt/ngày)</span>
+                    </button>
+                  )}
+                  {dotsTargetUser.role === "teacher" && (
+                    <button
+                      type="button"
+                      className="admin-dots-menu-item"
+                      role="menuitem"
+                      data-dots-act="revert_student"
+                      onClick={() => {
+                        const target = dotsTargetUser;
+                        closeDotsMenu();
+                        setConfirmAction({
+                          mode: "single",
+                          type: "revert_student",
+                          user: target,
+                        });
+                      }}
+                    >
+                      <span className="menu-item-ico" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <polyline points="1 4 1 10 7 10" />
+                          <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+                        </svg>
+                      </span>
+                      <span>Chuyển về Học sinh ({quotaConfig.studentDailyRequests} lượt/ngày)</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="admin-dots-menu-item"
+                    role="menuitem"
+                    data-dots-act="adjust_quota"
+                    onClick={() => {
+                      const target = dotsTargetUser;
+                      closeDotsMenu();
+                      openQuotaModal([target]);
+                    }}
+                  >
+                    <span className="menu-item-ico" aria-hidden="true">
                       <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                        <path d="M7 11V7a5 5 0 0 1 9.9-1" />
+                        <line x1="4" y1="21" x2="4" y2="14" />
+                        <line x1="4" y1="10" x2="4" y2="3" />
+                        <line x1="12" y1="21" x2="12" y2="12" />
+                        <line x1="12" y1="8" x2="12" y2="3" />
+                        <line x1="20" y1="21" x2="20" y2="16" />
+                        <line x1="20" y1="12" x2="20" y2="3" />
+                        <line x1="1" y1="14" x2="7" y2="14" />
+                        <line x1="9" y1="8" x2="15" y2="8" />
+                        <line x1="17" y1="16" x2="23" y2="16" />
                       </svg>
-                    ) : (
-                      <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                      </svg>
-                    )}
-                  </span>
-                  <span>
-                    {dotsTargetUser.status === "locked"
-                      ? "Mở khóa tài khoản"
-                      : "Khóa tạm thời tài khoản"}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  className="admin-dots-menu-item danger-item"
-                  role="menuitem"
-                  data-dots-act="delete_account"
-                  onClick={() => {
-                    setDotsMenu(null);
-                    setConfirmAction({ type: "delete_account", user: dotsTargetUser });
-                  }}
-                >
-                  <span className="menu-item-ico" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <polyline points="3 6 5 6 21 6" />
-                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                      <line x1="10" y1="11" x2="10" y2="17" />
-                      <line x1="14" y1="11" x2="14" y2="17" />
-                    </svg>
-                  </span>
-                  <span>Xóa tài khoản</span>
-                </button>
-              </>
-            ) : (
-              <button
-                type="button"
-                className="admin-dots-menu-item"
-                role="menuitem"
-                disabled
-                aria-disabled="true"
-              >
-                <span className="menu-item-ico" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                  </svg>
-                </span>
-                <span>Admin đang đăng nhập (Được bảo vệ)</span>
-              </button>
-            )}
-          </>
-        )}
-      </div>
+                    </span>
+                    <span>Điều chỉnh hạn mức</span>
+                  </button>
+                  {dotsTargetUser.status === "pending_activation" && dotsTargetUser.role !== "admin" && (
+                    <button
+                      type="button"
+                      className="admin-dots-menu-item"
+                      role="menuitem"
+                      data-dots-act="send_activation"
+                      onClick={() => {
+                        const target = dotsTargetUser;
+                        const triggerEl = dotsMenu?.triggerEl ?? null;
+                        closeDotsMenu();
+                        openConfirmModal(
+                          {
+                            mode: "single",
+                            type: "send_activation",
+                            user: target,
+                          },
+                          triggerEl,
+                        );
+                      }}
+                    >
+                      <span className="menu-item-ico" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <rect x="3" y="5" width="18" height="14" rx="2" />
+                          <polyline points="3 7 12 13 21 7" />
+                        </svg>
+                      </span>
+                      <span>
+                        {dotsTargetUser.activationInviteStatus === "accepted" ||
+                        dotsTargetUser.activationInviteStatus === "failed"
+                          ? "Gửi lại lời mời kích hoạt"
+                          : "Gửi lời mời kích hoạt"}
+                      </span>
+                    </button>
+                  )}
+                  {dotsTargetUser.role !== "admin" && (
+                    <button
+                      type="button"
+                      className="admin-dots-menu-item"
+                      role="menuitem"
+                      data-dots-act="reset_password"
+                      onClick={() => {
+                        const target = dotsTargetUser;
+                        closeDotsMenu();
+                        openConfirmModal({
+                          mode: "single",
+                          type: "reset_password",
+                          user: target,
+                        });
+                      }}
+                    >
+                      <span className="menu-item-ico" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <rect x="3" y="5" width="18" height="14" rx="2" />
+                          <polyline points="3 7 12 13 21 7" />
+                        </svg>
+                      </span>
+                      <span>Yêu cầu đặt lại mật khẩu</span>
+                    </button>
+                  )}
+                  <div className="admin-dots-menu-sep" role="separator" />
+                  {dotsTargetUser.role !== "admin" ? (
+                    <>
+                      <button
+                        type="button"
+                        className={`admin-dots-menu-item ${dotsTargetUser.status === "locked" ? "approve-item" : "warn-item"}`}
+                        role="menuitem"
+                        data-dots-act={dotsTargetUser.status === "locked" ? "unlock" : "lock"}
+                        onClick={() => {
+                          const target = dotsTargetUser;
+                          closeDotsMenu();
+                          setConfirmAction({
+                            mode: "single",
+                            type: target.status === "locked" ? "unlock" : "lock",
+                            user: target,
+                          });
+                        }}
+                      >
+                        <span className="menu-item-ico" aria-hidden="true">
+                          {dotsTargetUser.status === "locked" ? (
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                              <path d="M7 11V7a5 5 0 0 1 9.9-1" />
+                            </svg>
+                          ) : (
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                            </svg>
+                          )}
+                        </span>
+                        <span>
+                          {dotsTargetUser.status === "locked"
+                            ? "Mở khóa tài khoản"
+                            : "Khóa tài khoản"}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        className="admin-dots-menu-item danger-item"
+                        role="menuitem"
+                        data-dots-act="delete_account"
+                        onClick={() => {
+                          const target = dotsTargetUser;
+                          closeDotsMenu();
+                          setConfirmAction({
+                            mode: "single",
+                            type: "delete_account",
+                            user: target,
+                          });
+                        }}
+                      >
+                        <span className="menu-item-ico" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <polyline points="3 6 5 6 21 6" />
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                            <line x1="10" y1="11" x2="10" y2="17" />
+                            <line x1="14" y1="11" x2="14" y2="17" />
+                          </svg>
+                        </span>
+                        <span>Xóa tài khoản</span>
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      className="admin-dots-menu-item"
+                      role="menuitem"
+                      disabled
+                      aria-disabled="true"
+                    >
+                      <span className="menu-item-ico" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                        </svg>
+                      </span>
+                      <span>Admin đang đăng nhập (Được bảo vệ)</span>
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
+          );
+          return typeof document !== "undefined" ? createPortal(menuNode, document.body) : menuNode;
+        })()}
 
-      {/* Admin Action Toast */}
-      <div
-        className={`admin-action-toast${actionToast ? " visible" : ""}`}
-        id="admin-action-toast"
-        role="status"
-        aria-live="polite"
-      >
-        <span id="admin-action-toast-text">{actionToast}</span>
-        <button
-          type="button"
-          className="admin-action-toast-close"
-          id="btn-close-admin-action-toast"
-          aria-label="Đóng thông báo"
-          onClick={() => setActionToast("")}
-        >
-          ×
-        </button>
-      </div>
-
-      {/* Modal: Chi tiết tài khoản (#admin-user-modal — 3 Sections) */}
+      {/* Modal: Chi tiết tài khoản (#admin-user-modal — Shared Horizontal Layout) */}
       <div
         className={`axo-modal-backdrop${detailUser ? " open" : ""}`}
         id="admin-user-modal"
         role="dialog"
         aria-modal="true"
         aria-hidden={!detailUser}
-        aria-label="Chi tiết tài khoản"
+        aria-labelledby="admin-user-modal-title"
         onClick={(e) => {
-          if (e.target === e.currentTarget) setDetailUser(null);
+          if (e.target === e.currentTarget) {
+            closeDetailModal();
+          } else if (detailMobileMenuOpen) {
+            setDetailMobileMenuOpen(false);
+          }
         }}
       >
-        <div className="axo-modal-dialog">
-          <div className="axo-modal-head">
+        <div className="axo-modal-dialog user-detail-dialog">
+          <div className="axo-modal-head user-detail-modal-head">
             <span className="axo-modal-title" id="admin-user-modal-title">
-              {detailUser ? `Chi tiết tài khoản: ${detailUser.name}` : "Chi tiết tài khoản"}
+              Chi tiết tài khoản
             </span>
             <button
               type="button"
               className="context-close-icon-btn"
               id="btn-close-admin-user-modal"
               aria-label="Đóng chi tiết tài khoản"
-              onClick={() => setDetailUser(null)}
+              title="Đóng (Esc)"
+              onClick={closeDetailModal}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <line x1="18" y1="6" x2="6" y2="18" />
@@ -3972,241 +5453,551 @@ export function AdminWorkspaceView({
               </svg>
             </button>
           </div>
-          <div className="axo-modal-body" id="admin-user-modal-body">
-            {detailUser && (() => {
-              const roleName =
-                detailUser.role === "admin"
-                  ? "Quản trị viên"
-                  : detailUser.role === "teacher"
-                    ? "Giáo viên"
-                    : "Học sinh";
-              const defaultRoleLimit =
-                detailUser.role === "admin"
-                  ? 500
-                  : detailUser.role === "teacher"
-                    ? quotaConfig.teacherDailyRequests
-                    : quotaConfig.studentDailyRequests;
-              return (
-                <>
-                  <section
-                    className="user-detail-section soft-bg"
-                    id="user-detail-sec-info"
-                    aria-label="1. Thông tin tài khoản"
-                  >
-                    <div className="user-detail-sec-head">
-                      <span className="user-detail-sec-title">1. Thông tin tài khoản</span>
-                      <span className={`role-chip ${detailUser.role}`}>{roleName}</span>
-                    </div>
-                    <div className="user-detail-info-grid">
-                      <div className="user-detail-kv">
-                        <span className="user-detail-kv-lbl">Họ tên</span>
-                        <div className="user-detail-kv-val" id="detail-user-name">
+          {detailUser && (() => {
+            const roleName =
+              detailUser.role === "admin"
+                ? "Quản trị viên"
+                : detailUser.role === "teacher"
+                  ? "Giáo viên"
+                  : "Học sinh";
+            const defaultRoleLimit =
+              detailUser.role === "admin"
+                ? 500
+                : detailUser.role === "teacher"
+                  ? quotaConfig.teacherDailyRequests
+                  : quotaConfig.studentDailyRequests;
+            const hasCustomLimit =
+              typeof detailUser.customDailyLimit === "number" &&
+              detailUser.customDailyLimit > 0;
+            const safeUsed = Number.isFinite(detailUser.usedToday) ? Math.max(0, detailUser.usedToday) : 0;
+            const safeLimit = Number.isFinite(detailUser.dailyLimit) ? detailUser.dailyLimit : 0;
+            const hasPositiveLimit = safeLimit > 0;
+            const remaining = hasPositiveLimit ? Math.max(0, safeLimit - safeUsed) : 0;
+            const isOverQuota = hasPositiveLimit && safeUsed > safeLimit;
+            const isExhausted = hasPositiveLimit && safeUsed >= safeLimit;
+            const usagePercent = hasPositiveLimit
+              ? Math.min(100, Math.round((safeUsed / safeLimit) * 100))
+              : safeUsed > 0
+                ? 100
+                : 0;
+            const barTone =
+              detailUser.status === "locked" || !hasPositiveLimit
+                ? "is-muted"
+                : isOverQuota || isExhausted
+                  ? "is-warn"
+                  : "is-normal";
+            const primaryStatusLabel =
+              detailUser.status === "verified"
+                ? { cls: "teacher", text: "Đã xác minh" }
+                : detailUser.status === "pending_teacher"
+                  ? { cls: "pending", text: "Chờ cấp quyền GV" }
+                  : detailUser.status === "pending_activation"
+                    ? { cls: "pending-activation", text: "Chờ kích hoạt" }
+                    : detailUser.status === "locked"
+                      ? { cls: "locked", text: "Đã khóa" }
+                      : { cls: "student", text: "Hoạt động" };
+            const initials = (detailUser.name?.trim().charAt(0) || "U").toUpperCase();
+            return (
+              <>
+                <div className="axo-modal-body user-detail-modal-body" id="admin-user-modal-body">
+                  {/* Identity Header Strip */}
+                  <div className="user-detail-identity" id="user-detail-identity">
+                    <div className="user-detail-identity-left">
+                      <span
+                        className={`user-detail-avatar is-${detailUser.role}`}
+                        aria-hidden="true"
+                      >
+                        {initials}
+                      </span>
+                      <div className="user-detail-identity-meta">
+                        <div className="user-detail-identity-name" id="detail-user-name">
                           {detailUser.name}
                         </div>
-                      </div>
-                      <div className="user-detail-kv">
-                        <span className="user-detail-kv-lbl">Email</span>
-                        <div className="user-detail-kv-val" id="detail-user-email">
+                        <div className="user-detail-identity-email" id="detail-user-email">
                           {detailUser.email}
                         </div>
                       </div>
-                      <div className="user-detail-kv">
-                        <span className="user-detail-kv-lbl">Xác minh email</span>
-                        <div className="user-detail-kv-val" id="detail-user-email-verified">
-                          {detailUser.emailVerified ? (
-                            <span className="role-chip teacher">Đã xác minh</span>
-                          ) : (
-                            <span className="role-chip neutral">Chưa xác minh</span>
-                          )}
-                        </div>
-                      </div>
-                      <div className="user-detail-kv">
-                        <span className="user-detail-kv-lbl">Trường / Đơn vị</span>
-                        <div className="user-detail-kv-val" id="detail-user-school">
-                          {detailUser.school}
-                        </div>
-                      </div>
-                      <div className="user-detail-kv">
-                        <span className="user-detail-kv-lbl">Vai trò</span>
-                        <div className="user-detail-kv-val" id="detail-user-role">
-                          <span className={`role-chip ${detailUser.role}`}>{roleName}</span>
-                        </div>
-                      </div>
-                      <div className="user-detail-kv">
-                        <span className="user-detail-kv-lbl">Ngày đăng ký</span>
-                        <div className="user-detail-kv-val" id="detail-user-joined">
-                          {detailUser.joinedAt}
-                        </div>
-                      </div>
-                      <div className="user-detail-kv">
-                        <span className="user-detail-kv-lbl">Trạng thái hoạt động</span>
-                        <div className="user-detail-kv-val" id="detail-user-status">
-                          {detailUser.status === "verified" ? (
-                            <span className="role-chip teacher">Đã xác minh</span>
-                          ) : detailUser.status === "pending_teacher" ? (
-                            <span className="role-chip pending">Chờ cấp quyền GV</span>
-                          ) : detailUser.status === "pending_activation" ? (
-                            <span className="role-chip pending-activation">Chờ kích hoạt</span>
-                          ) : detailUser.status === "locked" ? (
-                            <span className="role-chip locked">Đã khóa</span>
-                          ) : (
-                            <span className="role-chip student">Hoạt động</span>
-                          )}
-                        </div>
-                      </div>
                     </div>
-                  </section>
-
-                  <section
-                    className="user-detail-section"
-                    id="user-detail-sec-ai"
-                    aria-label="2. Sử dụng AI"
-                  >
-                    <div className="user-detail-sec-head">
-                      <span className="user-detail-sec-title">2. Sử dụng AI</span>
-                      <span className="user-detail-sec-sub">
-                        Mặc định vai trò {roleName}: {defaultRoleLimit} lượt/ngày
+                    <div className="user-detail-identity-status" id="detail-user-status">
+                      <span className={`role-chip ${primaryStatusLabel.cls}`}>
+                        {primaryStatusLabel.text}
                       </span>
                     </div>
-                    <div className="user-detail-info-grid">
-                      <div className="user-detail-kv">
-                        <span className="user-detail-kv-lbl">Hạn mức hiện tại</span>
-                        <div className="user-detail-kv-val" id="detail-ai-daily-limit">
-                          {detailUser.dailyLimit} lượt/ngày
-                        </div>
-                      </div>
-                      <div className="user-detail-kv">
-                        <span className="user-detail-kv-lbl">Lượt đã dùng hôm nay</span>
-                        <div className="user-detail-kv-val" id="detail-ai-used-today">
-                          {detailUser.usedToday} / {detailUser.dailyLimit} lượt
-                        </div>
-                      </div>
-                      <div className="user-detail-kv">
-                        <span className="user-detail-kv-lbl">Token tiêu thụ</span>
-                        <div className="user-detail-kv-val" id="detail-ai-tokens-today">
-                          {detailUser.tokensToday}
-                        </div>
-                      </div>
-                      <div className="user-detail-kv">
-                        <span className="user-detail-kv-lbl">Trạng thái sử dụng</span>
-                        <div className="user-detail-kv-val" id="detail-ai-usage-state">
-                          {detailUser.status === "locked" ? (
-                            <span className="role-chip locked">Tạm dừng (Tài khoản đang khóa)</span>
-                          ) : detailUser.status === "pending_activation" ? (
-                            <span className="role-chip pending-activation">Chờ kích hoạt lần đầu</span>
-                          ) : detailUser.usedToday >= detailUser.dailyLimit ? (
-                            <span className="role-chip pending">Đã dùng hết hạn mức hôm nay</span>
-                          ) : (
-                            <span className="role-chip student">
-                              Đang trong hạn mức (Còn {Math.max(0, detailUser.dailyLimit - detailUser.usedToday)} lượt)
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </section>
+                  </div>
 
+                  {/* Two-Column Main Detail Area */}
+                  <div className="user-detail-columns">
+                    <section
+                      className="user-detail-col-block"
+                      id="user-detail-sec-info"
+                      aria-label="Thông tin tài khoản"
+                    >
+                      <h3 className="user-detail-group-heading">Thông tin tài khoản</h3>
+                      <dl className="user-detail-dl">
+                        <div className="user-detail-dl-row">
+                          <dt>Vai trò</dt>
+                          <dd id="detail-user-role">
+                            <span className={`role-chip ${detailUser.role}`}>{roleName}</span>
+                          </dd>
+                        </div>
+                        <div className="user-detail-dl-row">
+                          <dt>Tên đăng nhập</dt>
+                          <dd id="detail-user-username">
+                            {detailUser.username ? (
+                              <code className="confirm-target-code">{detailUser.username}</code>
+                            ) : (
+                              <span className="user-detail-muted">Đăng nhập bằng email</span>
+                            )}
+                          </dd>
+                        </div>
+                        <div className="user-detail-dl-row">
+                          <dt>Trường / Đơn vị</dt>
+                          <dd id="detail-user-school">{detailUser.school}</dd>
+                        </div>
+                        <div className="user-detail-dl-row">
+                          <dt>Ngày đăng ký</dt>
+                          <dd className="admin-td-tabular" id="detail-user-joined">
+                            {detailUser.joinedAt}
+                          </dd>
+                        </div>
+                        <div className="user-detail-dl-row">
+                          <dt>Xác minh email</dt>
+                          <dd id="detail-user-email-verified">
+                            {typeof detailUser.emailVerified === "boolean" ? (
+                              detailUser.emailVerified ? (
+                                <span className="admin-email-verify-tag is-verified">Đã xác minh</span>
+                              ) : (
+                                <span className="admin-email-verify-tag is-unverified">Chưa xác minh</span>
+                              )
+                            ) : (
+                              <span className="user-detail-muted">Chưa xác định</span>
+                            )}
+                          </dd>
+                        </div>
+                      </dl>
+                    </section>
+
+                    <section
+                      className="user-detail-col-block"
+                      id="user-detail-sec-ai"
+                      aria-label="Hạn mức sử dụng"
+                    >
+                      <h3 className="user-detail-group-heading">Hạn mức sử dụng</h3>
+                      <div className="user-detail-quota-summary">
+                        <div className="user-detail-quota-top">
+                          <strong className="user-detail-quota-primary admin-td-tabular" id="detail-ai-used-today">
+                            {hasPositiveLimit
+                              ? `${safeUsed} / ${safeLimit} lượt hôm nay`
+                              : `${safeUsed} lượt hôm nay (không giới hạn)`}
+                          </strong>
+                          <span className="user-detail-quota-remain" id="detail-ai-usage-state">
+                            {detailUser.status === "locked"
+                              ? "Tạm dừng do tài khoản đang khóa"
+                              : detailUser.status === "pending_activation"
+                                ? "Chờ kích hoạt lần đầu"
+                                : !hasPositiveLimit
+                                  ? "Chưa đặt trần ngày"
+                                  : isOverQuota
+                                    ? `Vượt hạn mức ${safeUsed - safeLimit} lượt`
+                                    : isExhausted
+                                      ? "Đã dùng hết hạn mức hôm nay"
+                                      : `Còn ${remaining} lượt`}
+                          </span>
+                        </div>
+                        <div
+                          className="user-detail-progress-track"
+                          role="progressbar"
+                          aria-valuenow={usagePercent}
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                          aria-label="Mức sử dụng lượt phân tích hôm nay"
+                        >
+                          <div
+                            className={`user-detail-progress-fill ${barTone}`}
+                            style={{ width: `${usagePercent}%` }}
+                          />
+                        </div>
+                      </div>
+
+                      <dl className="user-detail-dl">
+                        <div className="user-detail-dl-row">
+                          <dt>Hạn mức áp dụng</dt>
+                          <dd className="admin-td-tabular" id="detail-ai-daily-limit">
+                            {hasPositiveLimit ? `${safeLimit} lượt/ngày` : "Chưa giới hạn"}
+                            <span className="user-detail-inline-tag">
+                              {hasCustomLimit ? "Hạn mức riêng" : "Mặc định vai trò"}
+                            </span>
+                          </dd>
+                        </div>
+                        <div className="user-detail-dl-row">
+                          <dt>Mặc định vai trò</dt>
+                          <dd className="admin-td-tabular">
+                            {defaultRoleLimit} lượt/ngày ({roleName})
+                          </dd>
+                        </div>
+                        <div className="user-detail-dl-row">
+                          <dt>Token tiêu thụ</dt>
+                          <dd id="detail-ai-tokens-today">
+                            <span className="user-detail-muted">
+                              {detailUser.tokensToday && detailUser.tokensToday !== "0"
+                                ? detailUser.tokensToday
+                                : "Chưa đo token"}
+                            </span>
+                          </dd>
+                        </div>
+                      </dl>
+                    </section>
+                  </div>
+
+                  {/* Administration Information Section */}
                   <section
-                    className="user-detail-section"
+                    className="user-detail-admin-block"
                     id="user-detail-sec-governance"
-                    aria-label="3. Trạng thái quản trị"
+                    aria-label="Thông tin quản trị"
                   >
-                    <div className="user-detail-sec-head">
-                      <span className="user-detail-sec-title">3. Trạng thái quản trị</span>
-                      <span className="user-detail-sec-sub">Thao tác thực hiện tại menu ⋯</span>
-                    </div>
-                    <div className="user-detail-info-grid">
-                      <div className="user-detail-kv">
-                        <span className="user-detail-kv-lbl">Tình trạng xác minh Giáo viên</span>
-                        <div className="user-detail-kv-val" id="detail-gov-teacher-verify">
-                          {detailUser.role === "teacher" ? (
-                            <span className="role-chip teacher">Đã xác minh Giáo viên</span>
-                          ) : detailUser.status === "pending_teacher" ? (
-                            <span className="role-chip pending">Đang chờ duyệt GV</span>
-                          ) : detailUser.role === "admin" ? (
-                            <span className="role-chip admin">Quản trị viên hệ thống</span>
-                          ) : (
-                            <span className="role-chip student">Chưa gửi yêu cầu (Học sinh)</span>
-                          )}
-                        </div>
-                      </div>
-                      <div className="user-detail-kv">
-                        <span className="user-detail-kv-lbl">Trạng thái khóa tài khoản</span>
+                    <h3 className="user-detail-group-heading">Thông tin quản trị</h3>
+                    <div className="user-detail-admin-grid">
+                      <div className="user-detail-admin-cell">
+                        <span className="user-detail-kv-lbl">Trạng thái khóa</span>
                         <div className="user-detail-kv-val" id="detail-gov-lock-state">
-                          {detailUser.status === "locked" ? (
-                            <span className="role-chip locked">Đang khóa tạm thời</span>
-                          ) : (
-                            <span className="role-chip student">Không bị khóa (Bình thường)</span>
-                          )}
+                          {detailUser.status === "locked"
+                            ? "Đang khóa tạm thời"
+                            : "Không bị khóa"}
                         </div>
                       </div>
-                      <div className="user-detail-kv full-span">
-                        <span className="user-detail-kv-lbl">Yêu cầu đặt lại mật khẩu gần nhất</span>
+                      <div className="user-detail-admin-cell">
+                        <span className="user-detail-kv-lbl">Tình trạng duyệt giáo viên</span>
+                        <div className="user-detail-kv-val" id="detail-gov-teacher-verify">
+                          {detailUser.role === "teacher"
+                            ? "Đã xác minh giáo viên"
+                            : detailUser.status === "pending_teacher"
+                              ? "Đang chờ duyệt giáo viên"
+                              : detailUser.role === "admin"
+                                ? "Quản trị viên hệ thống"
+                                : "Không có yêu cầu"}
+                        </div>
+                      </div>
+                      <div className="user-detail-admin-cell">
+                        <span className="user-detail-kv-lbl">Yêu cầu đặt lại mật khẩu</span>
                         <div className="user-detail-kv-val" id="detail-gov-reset-state">
                           {detailUser.passwordResetRequestedAt ? (
                             <span className="detail-reset-requested">
-                              Đã ghi nhận yêu cầu lúc {detailUser.passwordResetRequestedAt}
+                              {detailUser.passwordResetRequestedAt}
                             </span>
                           ) : (
-                            <span className="detail-reset-none">Chưa có yêu cầu đặt lại mật khẩu</span>
+                            <span className="detail-reset-none">Chưa có yêu cầu</span>
                           )}
                         </div>
                       </div>
-                      {detailUser.adminNote && (
-                        <div className="user-detail-kv full-span">
-                          <span className="user-detail-kv-lbl">Ghi chú quản trị</span>
-                          <div className="user-detail-kv-val" id="detail-gov-admin-note">
-                            {detailUser.adminNote}
+                      {(detailUser.status === "pending_activation" ||
+                        (detailUser.activationInviteStatus != null &&
+                          detailUser.activationInviteStatus !== "not_sent")) && (
+                        <div className="user-detail-admin-cell">
+                          <span className="user-detail-kv-lbl">Lời mời kích hoạt</span>
+                          <div className="user-detail-kv-val" id="detail-gov-activation-invite">
+                            <span
+                              className={`admin-email-verify-tag ${
+                                detailUser.activationInviteStatus === "activated"
+                                  ? "is-verified"
+                                  : detailUser.activationInviteStatus === "accepted"
+                                    ? "is-verified"
+                                    : "is-unverified"
+                              }`}
+                            >
+                              {formatActivationInviteLabel(detailUser.activationInviteStatus)}
+                            </span>
                           </div>
                         </div>
                       )}
+                      <div className="user-detail-admin-cell">
+                        <span className="user-detail-kv-lbl">Ghi chú quản trị</span>
+                        <div className="user-detail-kv-val" id="detail-gov-admin-note">
+                          {detailUser.adminNote ? (
+                            detailUser.adminNote
+                          ) : (
+                            <span className="detail-reset-none">Chưa có ghi chú</span>
+                          )}
+                        </div>
+                      </div>
                     </div>
                   </section>
+                </div>
 
-                  <div className="acc-modal-actions-row">
+                {/* Modal Action Footer (Strictly single-account scope: detailUser only — Desktop inline buttons preserved + Mobile compact menu <= 680px) */}
+                <div className="user-detail-modal-foot" id="admin-user-modal-footer">
+                  <div className="user-detail-foot-left">
+                    {detailUser.role !== "admin" ? (
+                      <>
+                        <div className="user-detail-foot-left-desktop">
+                          <button
+                            type="button"
+                            className="btn-admin-sm"
+                            id="btn-detail-adjust-quota"
+                            onClick={(e) => openQuotaModal([detailUser], e.currentTarget)}
+                          >
+                            Điều chỉnh hạn mức
+                          </button>
+                          <button
+                            type="button"
+                            className={`btn-admin-sm ${detailUser.status === "locked" ? "approve" : "warn"}`}
+                            id="btn-detail-toggle-lock"
+                            onClick={(e) =>
+                              openConfirmModal(
+                                {
+                                  mode: "single",
+                                  type: detailUser.status === "locked" ? "unlock" : "lock",
+                                  user: detailUser,
+                                },
+                                e.currentTarget,
+                              )
+                            }
+                          >
+                            {detailUser.status === "locked" ? "Mở khóa tài khoản" : "Khóa tài khoản"}
+                          </button>
+                          {detailUser.status === "pending_activation" ? (
+                            <button
+                              type="button"
+                              className="btn-admin-sm"
+                              id="btn-detail-send-activation"
+                              onClick={(e) =>
+                                openConfirmModal(
+                                  {
+                                    mode: "single",
+                                    type: "send_activation",
+                                    user: detailUser,
+                                  },
+                                  e.currentTarget,
+                                )
+                              }
+                            >
+                              {detailUser.activationInviteStatus === "accepted" ||
+                              detailUser.activationInviteStatus === "failed"
+                                ? "Gửi lại kích hoạt"
+                                : "Gửi lời mời kích hoạt"}
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              className="btn-admin-sm"
+                              id="btn-detail-reset-pw"
+                              onClick={(e) =>
+                                openConfirmModal(
+                                  {
+                                    mode: "single",
+                                    type: "reset_password",
+                                    user: detailUser,
+                                  },
+                                  e.currentTarget,
+                                )
+                              }
+                            >
+                              Đặt lại mật khẩu
+                            </button>
+                          )}
+                        </div>
+
+                        <div
+                          className="user-detail-foot-mobile-menu"
+                          id="user-detail-mobile-actions-wrap"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <button
+                            type="button"
+                            className={`btn-detail-actions-trigger${detailMobileMenuOpen ? " is-open" : ""}`}
+                            id="btn-detail-mobile-actions"
+                            aria-haspopup="menu"
+                            aria-expanded={detailMobileMenuOpen}
+                            aria-controls="user-detail-mobile-popover"
+                            onClick={() => setDetailMobileMenuOpen((v) => !v)}
+                          >
+                            <span>Thao tác</span>
+                            <svg
+                              className="user-detail-mobile-caret"
+                              viewBox="0 0 24 24"
+                              aria-hidden="true"
+                            >
+                              <polyline points="6 9 12 15 18 9" />
+                            </svg>
+                          </button>
+                          {detailMobileMenuOpen && (
+                            <div
+                              className="user-detail-actions-popover open"
+                              id="user-detail-mobile-popover"
+                              role="menu"
+                              aria-label="Thao tác tài khoản"
+                            >
+                              <button
+                                type="button"
+                                className="admin-dots-menu-item"
+                                id="btn-detail-mobile-adjust-quota"
+                                role="menuitem"
+                                onClick={() => {
+                                  const target = detailUser;
+                                  const triggerEl = document.getElementById("btn-detail-mobile-actions");
+                                  setDetailMobileMenuOpen(false);
+                                  openQuotaModal([target], triggerEl);
+                                }}
+                              >
+                                <span>Điều chỉnh hạn mức</span>
+                              </button>
+                              <button
+                                type="button"
+                                className={`admin-dots-menu-item ${detailUser.status === "locked" ? "approve-item" : "warn-item"}`}
+                                id="btn-detail-mobile-toggle-lock"
+                                role="menuitem"
+                                onClick={() => {
+                                  const target = detailUser;
+                                  const triggerEl = document.getElementById("btn-detail-mobile-actions");
+                                  setDetailMobileMenuOpen(false);
+                                  openConfirmModal(
+                                    {
+                                      mode: "single",
+                                      type: target.status === "locked" ? "unlock" : "lock",
+                                      user: target,
+                                    },
+                                    triggerEl,
+                                  );
+                                }}
+                              >
+                                <span>
+                                  {detailUser.status === "locked" ? "Mở khóa tài khoản" : "Khóa tài khoản"}
+                                </span>
+                              </button>
+                              {detailUser.status === "pending_activation" ? (
+                                <button
+                                  type="button"
+                                  className="admin-dots-menu-item"
+                                  id="btn-detail-mobile-send-activation"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    const target = detailUser;
+                                    const triggerEl = document.getElementById("btn-detail-mobile-actions");
+                                    setDetailMobileMenuOpen(false);
+                                    openConfirmModal(
+                                      {
+                                        mode: "single",
+                                        type: "send_activation",
+                                        user: target,
+                                      },
+                                      triggerEl,
+                                    );
+                                  }}
+                                >
+                                  <span>
+                                    {detailUser.activationInviteStatus === "accepted" ||
+                                    detailUser.activationInviteStatus === "failed"
+                                      ? "Gửi lại lời mời kích hoạt"
+                                      : "Gửi lời mời kích hoạt"}
+                                  </span>
+                                </button>
+                              ) : (
+                                <button
+                                  type="button"
+                                  className="admin-dots-menu-item"
+                                  id="btn-detail-mobile-reset-pw"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    const target = detailUser;
+                                    const triggerEl = document.getElementById("btn-detail-mobile-actions");
+                                    setDetailMobileMenuOpen(false);
+                                    openConfirmModal(
+                                      {
+                                        mode: "single",
+                                        type: "reset_password",
+                                        user: target,
+                                      },
+                                      triggerEl,
+                                    );
+                                  }}
+                                >
+                                  <span>Đặt lại mật khẩu</span>
+                                </button>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      </>
+                    ) : (
+                      <span className="user-detail-protected-note">
+                        Quản trị viên duy nhất · Tài khoản được bảo vệ
+                      </span>
+                    )}
+                  </div>
+                  <div className="user-detail-foot-right">
                     <button
                       type="button"
                       className="btn-confirm-cancel"
                       id="btn-modal-close-footer"
-                      onClick={() => setDetailUser(null)}
+                      onClick={closeDetailModal}
                     >
                       Đóng
                     </button>
+                    {detailUser.status === "pending_teacher" && (
+                      <button
+                        type="button"
+                        className="btn-auth-primary"
+                        id="btn-detail-grant-teacher"
+                        onClick={(e) =>
+                          openConfirmModal(
+                            {
+                              mode: "single",
+                              type: "grant_teacher",
+                              user: detailUser,
+                            },
+                            e.currentTarget,
+                          )
+                        }
+                      >
+                        Cấp quyền giáo viên
+                      </button>
+                    )}
                   </div>
-                </>
-              );
-            })()}
-          </div>
+                </div>
+              </>
+            );
+          })()}
         </div>
       </div>
 
-      {/* Modal: Xác nhận thao tác quản trị (#admin-confirm-modal) */}
+      {/* Modal: Xác nhận thao tác quản trị (#admin-confirm-modal — Single & Bulk Snapshot) */}
       <div
         className={`axo-modal-backdrop${confirmAction ? " open" : ""}`}
         id="admin-confirm-modal"
         role="dialog"
         aria-modal="true"
         aria-hidden={!confirmAction}
-        aria-label="Xác nhận thao tác quản trị"
+        aria-labelledby="admin-confirm-modal-title"
         onClick={(e) => {
-          if (e.target === e.currentTarget && !isMutating) setConfirmAction(null);
+          if (e.target === e.currentTarget && !isMutating) {
+            closeConfirmModal();
+          }
         }}
       >
         <div className="axo-modal-dialog">
           {(() => {
-            const spec = confirmAction
-              ? getConfirmModalSpec(confirmAction.type, confirmAction.user)
-              : {
-                  title: "Xác nhận thao tác",
-                  desc: "",
-                  confirmLabel: "Xác nhận",
-                  toneClass: "btn-confirm-danger",
-                };
+            const isBulk = confirmAction?.mode === "bulk";
+            const singleSpec =
+              confirmAction && confirmAction.mode === "single"
+                ? getConfirmModalSpec(confirmAction.type, confirmAction.user)
+                : null;
+            const bulkSpec =
+              confirmAction && confirmAction.mode === "bulk"
+                ? getBulkConfirmModalSpec(
+                    confirmAction.type,
+                    confirmAction.targets,
+                    confirmAction.skippedCount,
+                  )
+                : null;
+            const title = bulkSpec?.title ?? singleSpec?.title ?? "Xác nhận thao tác";
+            const desc = bulkSpec?.desc ?? singleSpec?.desc ?? "";
+            const confirmLabel = bulkSpec?.confirmLabel ?? singleSpec?.confirmLabel ?? "Xác nhận";
+            const toneClass = bulkSpec?.toneClass ?? singleSpec?.toneClass ?? "btn-confirm-danger";
+            const bulkTargets = confirmAction?.mode === "bulk" ? confirmAction.targets : [];
             return (
               <>
                 <div className="axo-modal-head">
                   <span className="axo-modal-title" id="admin-confirm-modal-title">
-                    {spec.title}
+                    {title}
                   </span>
                   <button
                     type="button"
@@ -4214,7 +6005,7 @@ export function AdminWorkspaceView({
                     id="btn-close-admin-confirm-modal"
                     aria-label="Đóng hộp xác nhận"
                     disabled={isMutating}
-                    onClick={() => setConfirmAction(null)}
+                    onClick={closeConfirmModal}
                   >
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                       <line x1="18" y1="6" x2="6" y2="18" />
@@ -4223,27 +6014,88 @@ export function AdminWorkspaceView({
                   </button>
                 </div>
                 <div className="axo-modal-body">
-                  <p id="admin-confirm-modal-desc">{spec.desc}</p>
-                  <div className="acc-modal-actions-row">
-                    <button
-                      type="button"
-                      className="btn-confirm-cancel"
-                      id="btn-admin-confirm-cancel"
-                      disabled={isMutating}
-                      onClick={() => setConfirmAction(null)}
-                    >
-                      Hủy
-                    </button>
-                    <button
-                      type="button"
-                      className={spec.toneClass}
-                      id="btn-admin-confirm-ok"
-                      disabled={isMutating}
-                      onClick={() => void handleExecuteConfirm()}
-                    >
-                      {isMutating ? "Đang xử lý..." : spec.confirmLabel}
-                    </button>
-                  </div>
+                  {desc && <p id="admin-confirm-modal-desc">{desc}</p>}
+                  {(() => {
+                    const isDeleteAction = confirmAction?.type === "delete_account";
+                    const targetItems: AdminUserItem[] =
+                      confirmAction?.mode === "bulk"
+                        ? bulkTargets
+                        : confirmAction?.mode === "single" && isDeleteAction
+                          ? [confirmAction.user]
+                          : [];
+                    const shownItems = confirmExpandTargets
+                      ? targetItems
+                      : targetItems.slice(0, 5);
+                    const policyText =
+                      bulkSpec?.policyNote ?? singleSpec?.policyNote ?? null;
+                    return (
+                      <>
+                        {targetItems.length > 0 && (
+                          <div id="admin-confirm-bulk-summary">
+                            <ul
+                              className="confirm-target-list"
+                              aria-label="Danh sách tài khoản được tác động"
+                            >
+                              {shownItems.map((t) => (
+                                <li key={t.id} className="confirm-target-item">
+                                  <span className="confirm-target-item-name">{t.name}</span>
+                                  <span className="confirm-target-item-email">{t.email}</span>
+                                </li>
+                              ))}
+                            </ul>
+                            {targetItems.length > 5 && (
+                              <button
+                                type="button"
+                                className="btn-confirm-expand-targets"
+                                id="btn-confirm-expand-targets"
+                                onClick={() => setConfirmExpandTargets((v) => !v)}
+                              >
+                                {confirmExpandTargets
+                                  ? "Thu gọn danh sách"
+                                  : `Xem tất cả ${targetItems.length} tài khoản`}
+                              </button>
+                            )}
+                          </div>
+                        )}
+                        {isBulk && bulkSpec?.skippedNote && (
+                          <div
+                            className="confirm-policy-note neutral-tone"
+                            id="admin-confirm-skipped-note"
+                          >
+                            {bulkSpec.skippedNote}
+                          </div>
+                        )}
+                        {policyText && (
+                          <div
+                            className={`confirm-policy-note ${isDeleteAction ? "danger-tone" : "neutral-tone"}`}
+                            id="admin-confirm-policy-note"
+                          >
+                            {policyText}
+                          </div>
+                        )}
+                      </>
+                    );
+                  })()}
+                </div>
+                <div className="axo-modal-footer">
+                  <button
+                    type="button"
+                    className="btn-confirm-cancel"
+                    id="btn-admin-confirm-cancel"
+                    disabled={isMutating}
+                    onClick={closeConfirmModal}
+                  >
+                    Hủy
+                  </button>
+                  <button
+                    type="button"
+                    className={toneClass}
+                    id="btn-admin-confirm-ok"
+                    disabled={isMutating}
+                    onClick={() => void handleExecuteConfirm()}
+                  >
+                    {isMutating ? "Đang xử lý..." : confirmLabel}
+                  </button>
                 </div>
               </>
             );
@@ -4351,26 +6203,27 @@ export function AdminWorkspaceView({
                   {createUserErr}
                 </div>
               )}
-              <div className="acc-modal-actions-row">
-                <button
-                  type="button"
-                  className="btn-confirm-cancel"
-                  id="btn-cancel-create-user"
-                  disabled={createSubmitting}
-                  onClick={() => setCreateUserOpen(false)}
-                >
-                  Hủy
-                </button>
-                <button
-                  type="submit"
-                  className="btn-auth-primary"
-                  id="btn-submit-create-user"
-                  disabled={createSubmitting}
-                >
-                  {createSubmitting ? "Đang tạo..." : "Tạo tài khoản"}
-                </button>
-              </div>
             </form>
+          </div>
+          <div className="axo-modal-footer">
+            <button
+              type="button"
+              className="btn-confirm-cancel"
+              id="btn-cancel-create-user"
+              disabled={createSubmitting}
+              onClick={() => setCreateUserOpen(false)}
+            >
+              Hủy
+            </button>
+            <button
+              type="submit"
+              form="form-admin-create-user"
+              className="btn-auth-primary"
+              id="btn-submit-create-user"
+              disabled={createSubmitting}
+            >
+              {createSubmitting ? "Đang tạo..." : "Tạo tài khoản"}
+            </button>
           </div>
         </div>
       </div>
@@ -4618,12 +6471,21 @@ export function AdminWorkspaceView({
                 return (
                   <div className="bulk-step-panel is-active" id="bulk-step-2">
                     <div className="bulk-selected-file-card">
-                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0, flex: "1 1 200px" }}>
                         <span className="role-chip teacher" id="bulk-step2-file-badge">
                           {bulkFileExt || "CSV"}
                         </span>
-                        <div>
-                          <div id="bulk-step2-file-name" style={{ fontWeight: 700, color: "var(--ink)" }}>
+                        <div style={{ minWidth: 0 }}>
+                          <div
+                            id="bulk-step2-file-name"
+                            style={{
+                              fontWeight: 700,
+                              color: "var(--ink)",
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                              whiteSpace: "nowrap",
+                            }}
+                          >
                             {bulkFileName}
                           </div>
                           <div id="bulk-step2-file-total" style={{ fontSize: 11, color: "var(--ink-muted)" }}>
@@ -4935,7 +6797,6 @@ export function AdminWorkspaceView({
                           type="button"
                           className="btn-auth-primary"
                           id="btn-bulk-step3-next"
-                          style={{ height: 36, padding: "0 16px" }}
                           disabled={validCount === 0}
                           onClick={() => {
                             setBulkStep4Error("");
@@ -5056,6 +6917,7 @@ export function AdminWorkspaceView({
                             setBulkStep4Error("");
                             setBulkSubmitting(true);
                             let createdCount = 0;
+                            const createdIds: number[] = [];
                             let failedOnServer = 0;
                             let unreachableCount = 0;
                             let lastServerErr = "";
@@ -5076,6 +6938,13 @@ export function AdminWorkspaceView({
                                   });
                                   if (res.ok) {
                                     createdCount++;
+                                    const createdBody = (await res.json().catch(() => ({}))) as {
+                                      user?: { id?: number };
+                                    };
+                                    const cid = Number(createdBody?.user?.id);
+                                    if (Number.isInteger(cid) && cid > 0) {
+                                      createdIds.push(cid);
+                                    }
                                   } else {
                                     failedOnServer++;
                                     lastServerErr = await extractServerError(
@@ -5109,15 +6978,20 @@ export function AdminWorkspaceView({
                                 createdCount,
                                 errorCount: totalFailed,
                                 operatedAt: new Date().toLocaleDateString("vi-VN"),
+                                createdUserIds: createdIds,
+                                inviteSummary: null,
+                                inviteTone: "default",
                               });
                               setBulkStep("result");
                               if (failedOnServer > 0 || unreachableCount > 0) {
                                 showToastMsg(
                                   `Đã tạo ${createdCount}/${validRows.length} tài khoản hợp lệ; ${failedOnServer + unreachableCount} dòng gửi lên máy chủ thất bại.`,
+                                  "warning",
                                 );
                               } else {
                                 showToastMsg(
                                   `Đã nhập thành công ${createdCount}/${bulkRows.length} tài khoản Học sinh (Chờ kích hoạt).`,
+                                  "success",
                                 );
                               }
                             } finally {
@@ -5184,8 +7058,19 @@ export function AdminWorkspaceView({
                   <div className="confirm-target-row">
                     <span className="confirm-target-lbl">Trạng thái gửi email:</span>
                     <span className="confirm-target-val">
-                      <span className="role-chip" id="bulk-res-invite-state">
-                        Chưa gửi lời mời kích hoạt
+                      <span
+                        className={`role-chip${
+                          bulkResult.inviteTone === "success"
+                            ? " teacher"
+                            : bulkResult.inviteTone === "warn"
+                              ? " pending"
+                              : bulkResult.inviteTone === "danger"
+                                ? " locked"
+                                : ""
+                        }`}
+                        id="bulk-res-invite-state"
+                      >
+                        {bulkResult.inviteSummary || "Chưa gửi lời mời kích hoạt"}
                       </span>
                     </span>
                   </div>
@@ -5201,6 +7086,91 @@ export function AdminWorkspaceView({
                         onClick={handleDownloadBulkErrorCsv}
                       >
                         Tải danh sách dòng lỗi (.csv)
+                      </button>
+                    )}
+                    {bulkResult.createdUserIds.length > 0 && (
+                      <button
+                        type="button"
+                        className="btn-admin-sm"
+                        id="btn-bulk-result-send-activation"
+                        disabled={bulkInviteSending}
+                        onClick={async () => {
+                          if (bulkInviteSending || !bulkResult || bulkResult.createdUserIds.length === 0) return;
+                          setBulkInviteSending(true);
+                          try {
+                            const r = await fetch("/api/admin/users/bulk-activation", {
+                              method: "POST",
+                              headers: { "Content-Type": "application/json" },
+                              credentials: "include",
+                              body: JSON.stringify({ userIds: bulkResult.createdUserIds.slice(0, 50) }),
+                            });
+                            if (!r.ok) {
+                              const errMsg = await extractServerError(
+                                r,
+                                "Không thể gửi lời mời kích hoạt cho nhóm tài khoản vừa nhập.",
+                              );
+                              setBulkResult((prev) =>
+                                prev
+                                  ? {
+                                      ...prev,
+                                      inviteSummary: r.status === 503 ? "Kênh email chưa sẵn sàng" : "Gửi thất bại",
+                                      inviteTone: "danger",
+                                    }
+                                  : prev,
+                              );
+                              showToastMsg(errMsg, "error");
+                              return;
+                            }
+                            const body = (await r.json().catch(() => ({}))) as {
+                              eligibleCount?: number;
+                              acceptedCount?: number;
+                              failedCount?: number;
+                              throttledCount?: number;
+                              unavailableCount?: number;
+                              message?: string;
+                            };
+                            const acc = Number(body.acceptedCount) || 0;
+                            const fail = Number(body.failedCount) || 0;
+                            const unavail = Number(body.unavailableCount) || 0;
+                            const elig = Number(body.eligibleCount) || bulkResult.createdUserIds.length;
+                            await fetchAdminUsers();
+                            const toneKey: "success" | "warn" | "danger" =
+                              acc > 0 && fail === 0 && unavail === 0
+                                ? "success"
+                                : acc === 0 && (fail > 0 || unavail > 0)
+                                  ? "danger"
+                                  : "warn";
+                            const toastTone: ToastTone = toneKey === "warn" ? "warning" : toneKey === "danger" ? "error" : "success";
+                            setBulkResult((prev) =>
+                              prev
+                                ? {
+                                    ...prev,
+                                    inviteSummary:
+                                      acc > 0
+                                        ? `Nhà cung cấp đã chấp nhận gửi (${acc}/${elig})`
+                                        : "Gửi thất bại",
+                                    inviteTone: toneKey,
+                                  }
+                                : prev,
+                            );
+                            showToastMsg(
+                              body.message ||
+                                `Nhà cung cấp email đã chấp nhận gửi lời mời kích hoạt (${acc}/${elig}).`,
+                              toastTone,
+                            );
+                          } catch {
+                            setBulkResult((prev) =>
+                              prev ? { ...prev, inviteSummary: "Gửi thất bại", inviteTone: "danger" } : prev,
+                            );
+                            showToastMsg("Không kết nối được tới máy chủ để gửi lời mời kích hoạt.", "error");
+                          } finally {
+                            setBulkInviteSending(false);
+                          }
+                        }}
+                      >
+                        {bulkInviteSending
+                          ? "Đang gửi lời mời..."
+                          : `Gửi lời mời kích hoạt (${Math.min(50, bulkResult.createdUserIds.length)} tài khoản)`}
                       </button>
                     )}
                   </div>
@@ -5219,106 +7189,325 @@ export function AdminWorkspaceView({
         </div>
       </div>
 
-      {/* Modal: Điều chỉnh hạn mức AI cá nhân (#admin-quota-modal) */}
+      {/* Modal: Điều chỉnh hạn mức AI (#admin-quota-modal — Single & Bulk Frozen Snapshot) */}
       <div
-        className={`axo-modal-backdrop${quotaModalUser ? " open" : ""}`}
+        className={`axo-modal-backdrop${quotaModalTargets && quotaModalTargets.length > 0 ? " open" : ""}`}
         id="admin-quota-modal"
         role="dialog"
         aria-modal="true"
-        aria-hidden={!quotaModalUser}
+        aria-hidden={!quotaModalTargets || quotaModalTargets.length === 0}
         aria-labelledby="admin-quota-modal-title"
         onClick={(e) => {
-          if (e.target === e.currentTarget) setQuotaModalUser(null);
+          if (e.target === e.currentTarget && !quotaSaving) {
+            closeQuotaModal();
+          }
         }}
       >
         <div className="axo-modal-dialog">
-          <div className="axo-modal-head">
-            <span className="axo-modal-title" id="admin-quota-modal-title">
-              {quotaModalUser
-                ? `Điều chỉnh hạn mức AI: ${quotaModalUser.name}`
-                : "Điều chỉnh hạn mức AI cá nhân"}
-            </span>
-            <button
-              type="button"
-              className="context-close-icon-btn"
-              id="btn-close-admin-quota-modal"
-              aria-label="Đóng điều chỉnh hạn mức AI"
-              onClick={() => setQuotaModalUser(null)}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
-            </button>
-          </div>
-          <div className="axo-modal-body" id="admin-quota-modal-body">
-            {quotaModalUser && (
+          {(() => {
+            const targets = quotaModalTargets ?? [];
+            const isBulkQuota = targets.length > 1;
+            const firstUser = targets[0] ?? null;
+            const uniqueRoles = Array.from(new Set(targets.map((u) => u.role)));
+            const isMixedBulkRoles = isBulkQuota && uniqueRoles.length > 1;
+            const singleRoleName =
+              firstUser?.role === "admin"
+                ? "Quản trị viên"
+                : firstUser?.role === "teacher"
+                  ? "Giáo viên"
+                  : "Học sinh";
+            const singleRoleDefault =
+              firstUser?.role === "admin"
+                ? 500
+                : firstUser?.role === "teacher"
+                  ? quotaConfig.teacherDailyRequests
+                  : quotaConfig.studentDailyRequests;
+            const initials = (firstUser?.name?.trim().charAt(0) || "U").toUpperCase();
+            const inheritHintText = isMixedBulkRoles
+              ? `Học sinh ${quotaConfig.studentDailyRequests} · Giáo viên ${quotaConfig.teacherDailyRequests} lượt/ngày`
+              : `${singleRoleDefault} lượt/ngày (${singleRoleName})`;
+
+            const handleResetQuotaToDefault = async () => {
+              if (quotaSaving || targets.length === 0 || !firstUser) return;
+              setQuotaInputErr("");
+              setQuotaSaving(true);
+              try {
+                if (isBulkQuota) {
+                  const userIds = targets.map((u) => Number(u.id));
+                  const r = await fetch("/api/admin/users/bulk", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    credentials: "include",
+                    body: JSON.stringify({
+                      action: "set_quota",
+                      userIds,
+                      resetToDefault: true,
+                    }),
+                  });
+                  if (!r.ok) {
+                    const errMsg = await extractServerError(
+                      r,
+                      "Không thể khôi phục hạn mức mặc định theo vai trò.",
+                    );
+                    setQuotaInputErr(errMsg);
+                    return;
+                  }
+                  const body = (await r.json().catch(() => ({}))) as { message?: string };
+                  setSelectedAccountIds([]);
+                  await fetchAdminUsers();
+                  closeQuotaModal();
+                  showToastMsg(
+                    body.message ||
+                      `Đã đưa ${targets.length} tài khoản về hạn mức mặc định theo vai trò.`,
+                    "success",
+                  );
+                } else {
+                  const r = await fetch(`/api/admin/users/${firstUser.id}`, {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    credentials: "include",
+                    body: JSON.stringify({
+                      customDailyLimit: null,
+                      resetCustomDailyLimit: true,
+                    }),
+                  });
+                  if (!r.ok) {
+                    const errMsg = await extractServerError(
+                      r,
+                      "Không thể đưa hạn mức về mặc định vai trò.",
+                    );
+                    setQuotaInputErr(errMsg);
+                    return;
+                  }
+                  await fetchAdminUsers();
+                  closeQuotaModal();
+                  showToastMsg(
+                    `Đã đưa tài khoản ${firstUser.name} về hạn mức mặc định theo vai trò.`,
+                    "success",
+                  );
+                }
+              } catch {
+                setQuotaInputErr("Không kết nối được máy chủ để đặt lại hạn mức.");
+              } finally {
+                setQuotaSaving(false);
+              }
+            };
+
+            const handleSaveQuota = async () => {
+              if (quotaSaving || targets.length === 0 || !firstUser) return;
+              setQuotaInputErr("");
+
+              const parsed = Number(quotaInputVal);
+              if (!Number.isFinite(parsed) || !Number.isInteger(parsed) || parsed < 1 || parsed > 500) {
+                setQuotaInputErr("Vui lòng nhập số nguyên hợp lệ từ 1 đến 500 lượt/ngày.");
+                return;
+              }
+              const nextLim = parsed;
+              setQuotaSaving(true);
+              try {
+                if (isBulkQuota) {
+                  const userIds = targets.map((u) => Number(u.id));
+                  const r = await fetch("/api/admin/users/bulk", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    credentials: "include",
+                    body: JSON.stringify({
+                      action: "set_quota",
+                      userIds,
+                      dailyLimit: nextLim,
+                    }),
+                  });
+                  if (!r.ok) {
+                    const errMsg = await extractServerError(
+                      r,
+                      "Không thể cập nhật hạn mức hàng loạt.",
+                    );
+                    setQuotaInputErr(errMsg);
+                    return;
+                  }
+                  const body = (await r.json().catch(() => ({}))) as { message?: string };
+                  setSelectedAccountIds([]);
+                  await fetchAdminUsers();
+                  closeQuotaModal();
+                  showToastMsg(
+                    body.message ||
+                      `Đã cập nhật hạn mức ${nextLim} lượt/ngày cho ${targets.length} tài khoản.`,
+                    "success",
+                  );
+                } else {
+                  const r = await fetch(`/api/admin/users/${firstUser.id}`, {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    credentials: "include",
+                    body: JSON.stringify({ dailyLimit: nextLim }),
+                  });
+                  if (!r.ok) {
+                    const errMsg = await extractServerError(
+                      r,
+                      "Không thể lưu hạn mức cá nhân.",
+                    );
+                    setQuotaInputErr(errMsg);
+                    return;
+                  }
+                  await fetchAdminUsers();
+                  closeQuotaModal();
+                  showToastMsg(
+                    `Đã lưu hạn mức ${nextLim} lượt/ngày cho ${firstUser.name} (${firstUser.email}).`,
+                    "success",
+                  );
+                }
+              } catch {
+                setQuotaInputErr("Không kết nối được máy chủ để lưu hạn mức.");
+              } finally {
+                setQuotaSaving(false);
+              }
+            };
+
+            return (
               <>
-                <div className="confirm-target-card" id="quota-modal-target-card">
-                  <div className="confirm-target-row">
-                    <span className="confirm-target-lbl">Người dùng:</span>
-                    <strong className="confirm-target-val">{quotaModalUser.name}</strong>
-                  </div>
-                  <div className="confirm-target-row">
-                    <span className="confirm-target-lbl">Email &amp; vai trò:</span>
-                    <span className="confirm-target-val">
-                      <code>{quotaModalUser.email}</code> ·{" "}
-                      {quotaModalUser.role === "admin"
-                        ? "Quản trị viên"
-                        : quotaModalUser.role === "teacher"
-                          ? "Giáo viên"
-                          : "Học sinh"}
-                    </span>
-                  </div>
-                  <div className="confirm-target-row">
-                    <span className="confirm-target-lbl">Mặc định vai trò / Đã dùng hôm nay:</span>
-                    <span className="confirm-target-val">
-                      {quotaModalUser.role === "admin"
-                        ? 500
-                        : quotaModalUser.role === "teacher"
-                          ? quotaConfig.teacherDailyRequests
-                          : quotaConfig.studentDailyRequests}{" "}
-                      lượt/ngày · Đã dùng {quotaModalUser.usedToday}/{quotaModalUser.dailyLimit} lượt
-                    </span>
-                  </div>
+                <div className="axo-modal-head">
+                  <span className="axo-modal-title" id="admin-quota-modal-title">
+                    {isBulkQuota
+                      ? `Điều chỉnh hạn mức (${targets.length} tài khoản)`
+                      : "Điều chỉnh hạn mức"}
+                  </span>
+                  <button
+                    type="button"
+                    className="context-close-icon-btn"
+                    id="btn-close-admin-quota-modal"
+                    aria-label="Đóng điều chỉnh hạn mức"
+                    disabled={quotaSaving}
+                    onClick={closeQuotaModal}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <line x1="18" y1="6" x2="6" y2="18" />
+                      <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                  </button>
                 </div>
+                <div className="axo-modal-body" id="admin-quota-modal-body">
+                  {firstUser && (
+                    <>
+                      {isBulkQuota ? (
+                        <div id="quota-modal-target-card">
+                          <ul
+                            className="confirm-target-list"
+                            aria-label="Danh sách tài khoản điều chỉnh hạn mức"
+                          >
+                            {targets.slice(0, 5).map((u) => (
+                              <li key={u.id} className="confirm-target-item">
+                                <span className="confirm-target-item-name">{u.name}</span>
+                                <span className="confirm-target-item-email">
+                                  {u.email} · {u.dailyLimit} lượt/ngày
+                                </span>
+                              </li>
+                            ))}
+                            {targets.length > 5 && (
+                              <li className="confirm-target-item">
+                                <span className="confirm-target-item-email">
+                                  và {targets.length - 5} tài khoản khác
+                                </span>
+                              </li>
+                            )}
+                          </ul>
+                        </div>
+                      ) : (
+                        <>
+                          <div className="quota-identity-row" id="quota-modal-target-card">
+                            <span
+                              className={`quota-identity-avatar is-${firstUser.role}`}
+                              aria-hidden="true"
+                            >
+                              {initials}
+                            </span>
+                            <div className="quota-identity-meta">
+                              <span className="quota-identity-name">{firstUser.name}</span>
+                              <span className="quota-identity-sub">
+                                {firstUser.email} · {singleRoleName}
+                              </span>
+                            </div>
+                          </div>
+                          <div className="quota-metrics-grid">
+                            <div className="quota-metric-cell">
+                              <span className="quota-metric-lbl">Mặc định theo vai trò</span>
+                              <span className="quota-metric-val">
+                                {singleRoleDefault} lượt/ngày
+                              </span>
+                            </div>
+                            <div className="quota-metric-cell">
+                              <span className="quota-metric-lbl">Đã dùng hôm nay</span>
+                              <span className="quota-metric-val">
+                                {firstUser.usedToday} / {firstUser.dailyLimit} lượt
+                              </span>
+                            </div>
+                          </div>
+                        </>
+                      )}
 
-                <div className="quota-modal-input-block">
-                  <label className="auth-label" htmlFor="inp-modal-user-daily-limit">
-                    Hạn mức phân tích AI cá nhân (lượt / ngày)
-                  </label>
-                  <div className="quota-modal-input-row">
-                    <input
-                      type="number"
-                      id="inp-modal-user-daily-limit"
-                      className="quota-num-input"
-                      min={1}
-                      max={500}
-                      value={quotaInputVal}
-                      onChange={(e) => setQuotaInputVal(e.target.value)}
-                    />
-                    <button
-                      type="button"
-                      className="btn-admin-sm"
-                      id="btn-modal-user-bump-10"
-                      onClick={() =>
-                        setQuotaInputVal((prev) =>
-                          String(Math.min(500, (Number(prev) || quotaModalUser.dailyLimit) + 10)),
-                        )
-                      }
-                    >
-                      +10 lượt/ngày
-                    </button>
-                  </div>
+                      <div className="quota-modal-input-block">
+                        <label className="auth-label" htmlFor="inp-modal-user-daily-limit">
+                          Hạn mức riêng (lượt/ngày)
+                        </label>
+                        <div className="quota-modal-input-row">
+                          <input
+                            type="number"
+                            id="inp-modal-user-daily-limit"
+                            className={`quota-num-input${quotaInputErr ? " is-invalid" : ""}`}
+                            min={1}
+                            max={500}
+                            disabled={quotaSaving}
+                            placeholder="Nhập số lượt/ngày"
+                            value={quotaInputVal}
+                            onChange={(e) => {
+                              setQuotaInputVal(e.target.value);
+                              if (quotaInputErr) setQuotaInputErr("");
+                            }}
+                          />
+                          <button
+                            type="button"
+                            className="btn-admin-sm"
+                            id="btn-modal-user-bump-10"
+                            disabled={quotaSaving}
+                            onClick={() => {
+                              setQuotaInputErr("");
+                              setQuotaInputVal((prev) => {
+                                const base = Number(prev);
+                                const safeBase = Number.isFinite(base) && base > 0 ? Math.round(base) : firstUser.dailyLimit || singleRoleDefault;
+                                return String(Math.min(500, safeBase + 10));
+                              });
+                            }}
+                          >
+                            +10 lượt/ngày
+                          </button>
+                          <button
+                            type="button"
+                            className="btn-admin-sm"
+                            id="btn-modal-reset-user-quota"
+                            disabled={quotaSaving}
+                            onClick={() => void handleResetQuotaToDefault()}
+                          >
+                            Dùng mặc định vai trò
+                          </button>
+                        </div>
+                        <p className="quota-helper-text">
+                          Giá trị hợp lệ từ 1 đến 500 lượt. Mặc định: {inheritHintText}.
+                        </p>
+                        {quotaInputErr && (
+                          <div className="field-inline-error visible" role="alert">
+                            {quotaInputErr}
+                          </div>
+                        )}
+                      </div>
+                    </>
+                  )}
                 </div>
-
-                <div className="acc-modal-actions-row">
+                <div className="axo-modal-footer">
                   <button
                     type="button"
                     className="btn-confirm-cancel"
                     id="btn-modal-cancel-user-quota"
                     disabled={quotaSaving}
-                    onClick={() => setQuotaModalUser(null)}
+                    onClick={closeQuotaModal}
                   >
                     Hủy
                   </button>
@@ -5327,44 +7516,18 @@ export function AdminWorkspaceView({
                     className="btn-auth-primary"
                     id="btn-modal-save-user-quota"
                     disabled={quotaSaving}
-                    onClick={async () => {
-                      if (quotaSaving) return;
-                      const parsed = Number(quotaInputVal);
-                      const nextLim = Number.isFinite(parsed) && parsed > 0 ? Math.max(1, Math.min(500, Math.round(parsed))) : 5;
-                      setQuotaSaving(true);
-                      try {
-                        const r = await fetch(`/api/admin/users/${quotaModalUser.id}`, {
-                          method: "PATCH",
-                          headers: { "Content-Type": "application/json" },
-                          credentials: "include",
-                          body: JSON.stringify({ dailyLimit: nextLim }),
-                        });
-                        if (!r.ok) {
-                          const errMsg = await extractServerError(
-                            r,
-                            "Không thể lưu hạn mức AI cá nhân.",
-                          );
-                          showToastMsg(errMsg);
-                          return;
-                        }
-                        await fetchAdminUsers();
-                        setQuotaModalUser(null);
-                        showToastMsg(
-                          `Đã lưu hạn mức AI cá nhân (${nextLim} lượt/ngày) cho ${quotaModalUser.name} (${quotaModalUser.email}).`,
-                        );
-                      } catch {
-                        showToastMsg("Không kết nối được máy chủ để lưu hạn mức AI cá nhân.");
-                      } finally {
-                        setQuotaSaving(false);
-                      }
-                    }}
+                    onClick={() => void handleSaveQuota()}
                   >
-                    {quotaSaving ? "Đang lưu..." : "Lưu hạn mức cá nhân"}
+                    {quotaSaving
+                      ? "Đang lưu..."
+                      : isBulkQuota
+                        ? `Áp dụng cho ${targets.length} tài khoản`
+                        : "Lưu hạn mức"}
                   </button>
                 </div>
               </>
-            )}
-          </div>
+            );
+          })()}
         </div>
       </div>
 
@@ -5380,10 +7543,7 @@ export function AdminWorkspaceView({
           if (e.target === e.currentTarget) attemptCloseSysSettings();
         }}
       >
-        <div
-          className="axo-modal-dialog sys-settings-dialog"
-          onClick={() => setAutoCutoffMenuOpen(false)}
-        >
+        <div className="axo-modal-dialog sys-settings-dialog">
           <div className="axo-modal-head sys-settings-modal-head">
             <div className="sys-settings-head-titles">
               <span className="axo-modal-title" id="admin-system-settings-title">
@@ -5436,7 +7596,7 @@ export function AdminWorkspaceView({
                   <line x1="9" y1="8" x2="15" y2="8" />
                   <line x1="17" y1="16" x2="23" y2="16" />
                 </svg>
-                <span>Hạn mức và chi phí</span>
+                <span>Hạn mức sử dụng</span>
               </button>
               <button
                 type="button"
@@ -5453,19 +7613,19 @@ export function AdminWorkspaceView({
                   <line x1="8" y1="21" x2="16" y2="21" />
                   <line x1="12" y1="17" x2="12" y2="21" />
                 </svg>
-                <span>Dịch vụ AI</span>
+                <span>Trạng thái dịch vụ</span>
               </button>
             </nav>
 
             <div className="sys-settings-modal-content" id="admin-settings-main-mount">
               <div className="admin-page-head-group" id="admin-settings-page-head-group">
                 <h2 className="admin-content-page-title" id="admin-settings-page-title">
-                  {sysSettingsTab === "quotas" ? "Hạn mức và chi phí" : "Dịch vụ AI"}
+                  {sysSettingsTab === "quotas" ? "Hạn mức sử dụng" : "Trạng thái dịch vụ"}
                 </h2>
                 <p className="admin-page-intro" id="admin-settings-page-intro">
                   {sysSettingsTab === "quotas"
-                    ? "So sánh, thiết lập hạn mức phân tích AI mặc định theo vai trò và cấu hình cơ chế bảo vệ ngân sách tháng."
-                    : "Theo dõi trạng thái kết nối dịch vụ phân tích ngữ nghĩa AI và bộ dựng hình học tất định."}
+                    ? "Thiết lập giới hạn số lượt phân tích đề bài mặc định mỗi ngày cho Học sinh và Giáo viên."
+                    : "Trạng thái cấu hình và vận hành hiện tại của kiến trúc Hybrid, mô hình cục bộ và dịch vụ nền (chỉ đọc)."}
                 </p>
               </div>
 
@@ -5479,17 +7639,17 @@ export function AdminWorkspaceView({
                   >
                     <div>
                       <div className="settings-block-title">
-                        Hạn mức sử dụng AI mặc định theo vai trò
+                        Hạn mức mặc định theo vai trò
                       </div>
                       <div className="settings-block-sub">
-                        So sánh và thiết lập giới hạn mặc định trong ngày cho Học sinh và Giáo viên.
+                        Áp dụng trực tiếp khi kiểm tra hạn mức phân tích hằng ngày trên máy chủ.
                       </div>
                     </div>
 
                     <table
                       className="settings-compare-table"
                       id="settings-quota-compare-table"
-                      aria-label="Bảng thiết lập hạn mức theo vai trò"
+                      aria-label="Bảng thiết lập hạn mức sử dụng theo vai trò"
                     >
                       <colgroup>
                         <col className="col-metric" />
@@ -5506,8 +7666,12 @@ export function AdminWorkspaceView({
                       <tbody>
                         <tr>
                           <td>
-                            <div className="settings-metric-name">Số lượt phân tích AI / ngày</div>
-                            <div className="settings-metric-hint">Số đề bài tự do tối đa mỗi ngày</div>
+                            <div className="settings-metric-name">
+                              <span>Số lượt phân tích / ngày</span>
+                            </div>
+                            <div className="settings-metric-hint">
+                              Áp dụng cho tài khoản dùng hạn mức mặc định của vai trò
+                            </div>
                           </td>
                           <td data-role-col="Học sinh">
                             <div className="settings-input-unit-wrap">
@@ -5564,375 +7728,226 @@ export function AdminWorkspaceView({
                             </div>
                           </td>
                         </tr>
-                        <tr>
-                          <td>
-                            <div className="settings-metric-name">Ngân sách token / ngày</div>
-                            <div className="settings-metric-hint">Tổng độ dài dữ kiện xử lý trong ngày</div>
-                          </td>
-                          <td data-role-col="Học sinh">
-                            <div className="settings-input-unit-wrap">
-                              <input
-                                type="number"
-                                id="inp-q-student-tok"
-                                className="quota-num-input"
-                                step={1000}
-                                min={1000}
-                                max={200000}
-                                value={numDrafts.studentDailyTokens ?? String(quotaDraft.studentDailyTokens)}
-                                onChange={(e) => {
-                                  const raw = e.target.value;
-                                  setNumDrafts((prev) => ({ ...prev, studentDailyTokens: raw }));
-                                  const parsed = Number(raw);
-                                  if (raw.trim() !== "" && Number.isFinite(parsed) && parsed >= 1000) {
-                                    setQuotaDraft((prev) => ({
-                                      ...prev,
-                                      studentDailyTokens: Math.max(1000, Math.min(200000, Math.round(parsed))),
-                                    }));
-                                  }
-                                }}
-                                onBlur={() => {
-                                  setNumDrafts((prev) => ({ ...prev, studentDailyTokens: undefined }));
-                                }}
-                              />
-                              <span className="settings-unit-lbl">tokens/ngày</span>
-                            </div>
-                          </td>
-                          <td data-role-col="Giáo viên">
-                            <div className="settings-input-unit-wrap">
-                              <input
-                                type="number"
-                                id="inp-q-teacher-tok"
-                                className="quota-num-input"
-                                step={5000}
-                                min={5000}
-                                max={1000000}
-                                value={numDrafts.teacherDailyTokens ?? String(quotaDraft.teacherDailyTokens)}
-                                onChange={(e) => {
-                                  const raw = e.target.value;
-                                  setNumDrafts((prev) => ({ ...prev, teacherDailyTokens: raw }));
-                                  const parsed = Number(raw);
-                                  if (raw.trim() !== "" && Number.isFinite(parsed) && parsed >= 5000) {
-                                    setQuotaDraft((prev) => ({
-                                      ...prev,
-                                      teacherDailyTokens: Math.max(5000, Math.min(1000000, Math.round(parsed))),
-                                    }));
-                                  }
-                                }}
-                                onBlur={() => {
-                                  setNumDrafts((prev) => ({ ...prev, teacherDailyTokens: undefined }));
-                                }}
-                              />
-                              <span className="settings-unit-lbl">tokens/ngày</span>
-                            </div>
-                          </td>
-                        </tr>
-                        <tr>
-                          <td>
-                            <div className="settings-metric-name">Giới hạn yêu cầu / phút</div>
-                            <div className="settings-metric-hint">Ngăn gửi yêu cầu liên tiếp bất thường</div>
-                          </td>
-                          <td data-role-col="Học sinh">
-                            <div className="settings-input-unit-wrap">
-                              <input
-                                type="number"
-                                id="inp-q-student-rate"
-                                className="quota-num-input"
-                                min={1}
-                                max={30}
-                                value={numDrafts.studentRatePerMin ?? String(quotaDraft.studentRatePerMin)}
-                                onChange={(e) => {
-                                  const raw = e.target.value;
-                                  setNumDrafts((prev) => ({ ...prev, studentRatePerMin: raw }));
-                                  const parsed = Number(raw);
-                                  if (raw.trim() !== "" && Number.isFinite(parsed) && parsed >= 1) {
-                                    setQuotaDraft((prev) => ({
-                                      ...prev,
-                                      studentRatePerMin: Math.max(1, Math.min(30, Math.round(parsed))),
-                                    }));
-                                  }
-                                }}
-                                onBlur={() => {
-                                  setNumDrafts((prev) => ({ ...prev, studentRatePerMin: undefined }));
-                                }}
-                              />
-                              <span className="settings-unit-lbl">yêu cầu/phút</span>
-                            </div>
-                          </td>
-                          <td data-role-col="Giáo viên">
-                            <div className="settings-input-unit-wrap">
-                              <input
-                                type="number"
-                                id="inp-q-teacher-rate"
-                                className="quota-num-input"
-                                min={1}
-                                max={60}
-                                value={numDrafts.teacherRatePerMin ?? String(quotaDraft.teacherRatePerMin)}
-                                onChange={(e) => {
-                                  const raw = e.target.value;
-                                  setNumDrafts((prev) => ({ ...prev, teacherRatePerMin: raw }));
-                                  const parsed = Number(raw);
-                                  if (raw.trim() !== "" && Number.isFinite(parsed) && parsed >= 1) {
-                                    setQuotaDraft((prev) => ({
-                                      ...prev,
-                                      teacherRatePerMin: Math.max(1, Math.min(60, Math.round(parsed))),
-                                    }));
-                                  }
-                                }}
-                                onBlur={() => {
-                                  setNumDrafts((prev) => ({ ...prev, teacherRatePerMin: undefined }));
-                                }}
-                              />
-                              <span className="settings-unit-lbl">yêu cầu/phút</span>
-                            </div>
-                          </td>
-                        </tr>
                       </tbody>
                     </table>
 
-                    <div className="settings-cost-grid" id="settings-cost-grid">
-                      <div className="settings-cost-box" id="settings-cost-box-vnd">
-                        <div className="settings-cost-head">
-                          <label htmlFor="inp-q-budget-vnd">Ngân sách dự kiến tháng (VND)</label>
-                          <span
-                            className={`vnd-status-badge${quotaDraft.vndBudgetRaw.trim() !== quotaConfig.vndBudgetRaw.trim() ? " is-mockup" : ""}`}
-                            id="vnd-budget-status-badge"
-                          >
-                            {quotaDraft.vndBudgetRaw.trim() !== quotaConfig.vndBudgetRaw.trim()
-                              ? "Chưa lưu"
-                              : quotaConfig.vndBudgetRaw.trim()
-                                ? "Ngưỡng dự kiến"
-                                : "Chưa thiết lập"}
-                          </span>
-                        </div>
-                        <div className="vnd-input-group">
-                          <input
-                            type="text"
-                            inputMode="numeric"
-                            id="inp-q-budget-vnd"
-                            className="quota-num-input"
-                            value={quotaDraft.vndBudgetRaw}
-                            onChange={(e) =>
-                              setQuotaDraft((prev) => ({ ...prev, vndBudgetRaw: e.target.value }))
-                            }
-                            placeholder="Nhập ngưỡng ngân sách dự kiến"
-                            aria-label="Ngân sách dự kiến tháng (VND)"
-                          />
-                          <span className="vnd-unit-pill" aria-hidden="true">
-                            VND (₫)
-                          </span>
-                        </div>
-                        <p className="field-hint" id="vnd-budget-hint">
-                          Ngưỡng ngân sách dự kiến phục vụ cấu hình quản trị, không phải chi phí API thực tế đã phát sinh.
-                        </p>
-                      </div>
-
-                      <div className="settings-cost-box" id="settings-cost-box-cutoff">
-                        <div className="settings-cost-head">
-                          <label id="lbl-q-autocutoff" htmlFor="btn-q-autocutoff-trigger">
-                            Hành vi khi chạm giới hạn chi phí
-                          </label>
-                          <span className="vnd-status-badge">Cơ chế bảo vệ</span>
-                        </div>
-                        <div
-                          className={`axo-custom-select${autoCutoffMenuOpen ? " is-open" : ""}`}
-                          id="autocutoff-dropdown-wrap"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <input
-                            type="hidden"
-                            id="sel-q-autocutoff"
-                            value={quotaDraft.autoCutoffEnabled ? "true" : "false"}
-                          />
-                          <button
-                            type="button"
-                            className="axo-custom-select-trigger"
-                            id="btn-q-autocutoff-trigger"
-                            role="combobox"
-                            aria-haspopup="listbox"
-                            aria-expanded={autoCutoffMenuOpen}
-                            aria-labelledby="lbl-q-autocutoff"
-                            aria-controls="menu-q-autocutoff"
-                            onClick={() => setAutoCutoffMenuOpen((v) => !v)}
-                          >
-                            <span className="axo-custom-select-value" id="val-q-autocutoff">
-                              {quotaDraft.autoCutoffEnabled
-                                ? "Tạm dừng phân tích AI"
-                                : "Chỉ gửi cảnh báo"}
-                            </span>
-                            <svg className="axo-custom-select-chevron" viewBox="0 0 24 24" aria-hidden="true">
-                              <polyline points="6 9 12 15 18 9" />
-                            </svg>
-                          </button>
-                          <div
-                            className="axo-custom-select-menu"
-                            id="menu-q-autocutoff"
-                            role="listbox"
-                            tabIndex={-1}
-                            aria-labelledby="lbl-q-autocutoff"
-                          >
-                            <div
-                              className={`axo-custom-select-option${quotaDraft.autoCutoffEnabled ? " is-selected" : ""}`}
-                              id="opt-autocutoff-true"
-                              role="option"
-                              aria-selected={quotaDraft.autoCutoffEnabled}
-                              onClick={() => {
-                                setQuotaDraft((prev) => ({ ...prev, autoCutoffEnabled: true }));
-                                setAutoCutoffMenuOpen(false);
-                              }}
-                            >
-                              <div className="axo-opt-row">
-                                <div className="axo-opt-text">
-                                  <span className="axo-opt-main">Tạm dừng phân tích AI</span>
-                                  <span className="axo-opt-sub">
-                                    Tự động tạm dừng phân tích đề mới khi chạm trần; giữ mở Thư viện 3D
-                                  </span>
-                                </div>
-                                <svg className="axo-opt-check" viewBox="0 0 24 24" aria-hidden="true">
-                                  <polyline points="20 6 9 17 4 12" />
-                                </svg>
-                              </div>
-                            </div>
-                            <div
-                              className={`axo-custom-select-option${!quotaDraft.autoCutoffEnabled ? " is-selected" : ""}`}
-                              id="opt-autocutoff-false"
-                              role="option"
-                              aria-selected={!quotaDraft.autoCutoffEnabled}
-                              onClick={() => {
-                                setQuotaDraft((prev) => ({ ...prev, autoCutoffEnabled: false }));
-                                setAutoCutoffMenuOpen(false);
-                              }}
-                            >
-                              <div className="axo-opt-row">
-                                <div className="axo-opt-text">
-                                  <span className="axo-opt-main">Chỉ gửi cảnh báo</span>
-                                  <span className="axo-opt-sub">
-                                    Chỉ gửi thông báo cảnh báo cho Quản trị viên, không chặn phân tích
-                                  </span>
-                                </div>
-                                <svg className="axo-opt-check" viewBox="0 0 24 24" aria-hidden="true">
-                                  <polyline points="20 6 9 17 4 12" />
-                                </svg>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        <p className="field-hint" id="autocutoff-field-hint">
-                          Khi chạm ngưỡng bảo vệ, 11 mô hình 3D dựng sẵn trong Thư viện và Lịch sử học vẫn mở bình thường.
-                        </p>
-                      </div>
-                    </div>
+                    <p className="settings-quota-note">
+                      Tài khoản đã được cấp hạn mức riêng giữ nguyên giá trị cá nhân cho tới khi đặt lại về mặc định vai trò tại trang <strong>Tài khoản</strong>.
+                    </p>
                   </section>
                 ) : (
-                  <section
-                    className="settings-clean-card"
-                    id="settings-panel-service"
-                    role="tabpanel"
-                    aria-labelledby="tab-btn-sys-service"
-                  >
-                    <div className="service-status-banner">
-                      <div className="service-status-indicator">
-                        <span className="status-dot-live" aria-hidden="true" />
-                        <span>
-                          {overviewStats.aiServiceConfigured === true &&
-                          overviewStats.allowLiveAi !== false
-                            ? "Đã cấu hình dịch vụ AI · Sẵn sàng tiếp nhận yêu cầu"
-                            : overviewStats.aiServiceConfigured === true &&
-                                overviewStats.allowLiveAi === false
-                              ? "Dịch vụ AI trực tuyến đang tạm tắt (ALLOW_LIVE_AI=0)"
-                              : overviewStats.aiServiceConfigured === false
-                                ? "Chưa cấu hình khóa AI · Đang phục vụ Thư viện 3D & bộ nhớ đệm"
-                                : "Chưa xác định trạng thái dịch vụ AI từ máy chủ"}
-                        </span>
-                      </div>
-                      {overviewStats.aiServiceConfigured === true &&
-                      overviewStats.allowLiveAi !== false ? (
-                        <span className="role-chip teacher">Đã cấu hình</span>
-                      ) : overviewStats.aiServiceConfigured === true &&
-                          overviewStats.allowLiveAi === false ? (
-                        <span className="role-chip pending">AI tạm tắt</span>
-                      ) : overviewStats.aiServiceConfigured === false ? (
-                        <span className="role-chip pending">Chế độ giới hạn</span>
-                      ) : (
-                        <span className="role-chip neutral">Chưa xác định</span>
-                      )}
-                    </div>
+                  (() => {
+                    const rt = overviewStats.runtimeDiagnostics;
+                    const hybridMode = rt?.hybridRouteMode ?? null;
+                    const isLocalOnly = Boolean(rt?.localOnlyMode);
+                    const extConfigured =
+                      rt?.externalAiConfigured ?? overviewStats.aiServiceConfigured;
+                    const liveAllowed = rt?.allowLiveAi ?? overviewStats.allowLiveAi;
+                    const extModel = rt?.externalAiModel ?? overviewStats.configuredModelId;
+                    const extProvider = rt?.externalAiProvider ?? "Dịch vụ AI ngoài";
+                    const modeTitle = isLocalOnly
+                      ? "Chỉ cục bộ (Local-only)"
+                      : hybridMode === "staging-replay"
+                        ? "Hybrid · Replay nội bộ"
+                        : hybridMode === "live"
+                          ? liveAllowed === false
+                            ? "Hybrid · Live (AI ngoài đang tắt)"
+                            : "Hybrid · Live"
+                          : hybridMode || "Chưa xác định";
+                    const modeChipCls = isLocalOnly
+                      ? "teacher"
+                      : hybridMode === "live" && liveAllowed !== false
+                        ? "student"
+                        : hybridMode
+                          ? "pending"
+                          : "neutral";
+                    const modeChipLabel = isLocalOnly
+                      ? "Đang chạy cục bộ"
+                      : hybridMode === "staging-replay"
+                        ? "Chế độ kiểm thử"
+                        : hybridMode === "live"
+                          ? liveAllowed === false
+                            ? "Tạm khóa AI ngoài"
+                            : "Hoạt động"
+                          : "Chưa xác định";
 
-                    <div className="service-info-list" aria-label="Thông tin vận hành dịch vụ">
-                      <div className="service-info-row">
-                        <span className="service-info-lbl">Trạng thái kết nối dịch vụ AI</span>
-                        <span className="service-info-val">
-                          {overviewStats.aiServiceConfigured === true
-                            ? overviewStats.allowLiveAi === false
-                              ? "Đã cấu hình GEMINI_API_KEY nhưng ALLOW_LIVE_AI=0 đang tắt gọi trực tuyến"
-                              : "Đã cấu hình GEMINI_API_KEY trên máy chủ"
-                            : overviewStats.aiServiceConfigured === false
-                              ? "Chưa cấu hình GEMINI_API_KEY trên máy chủ · Phục vụ bài mẫu & đề lưu đệm"
-                              : "Chưa xác định từ máy chủ"}
-                        </span>
-                      </div>
-                      <div className="service-info-row">
-                        <span className="service-info-lbl">Model AI đang cấu hình (chỉ đọc)</span>
-                        <span className="service-info-val">
-                          {overviewStats.configuredModelId || "Chưa xác định"}
-                        </span>
-                      </div>
-                      <div className="service-info-row">
-                        <span className="service-info-lbl">Dịch vụ Email giao dịch (Resend)</span>
-                        <span className="service-info-val">
-                          {overviewStats.emailReadiness
-                            ? overviewStats.emailReadiness.available
-                              ? `Sẵn sàng (${(overviewStats.emailReadiness.provider || "resend").toUpperCase()}${overviewStats.emailReadiness.senderDomain ? ` · ${overviewStats.emailReadiness.senderDomain}` : ""})`
-                              : overviewStats.emailReadiness.enabled === false
-                                ? `Đang tắt (EMAIL_ENABLED=false${overviewStats.emailReadiness.senderDomain ? ` · ${overviewStats.emailReadiness.senderDomain}` : ""})`
-                                : `Chưa sẵn sàng (${(overviewStats.emailReadiness.issues || []).join(", ") || "thiếu cấu hình"})`
-                            : "Chưa xác định từ máy chủ"}
-                        </span>
-                      </div>
-                      <div className="service-info-row">
-                        <span className="service-info-lbl">Cơ sở dữ liệu máy chủ</span>
-                        <span className="service-info-val">
-                          {overviewStats.dbConnected === true
-                            ? `Đã kết nối (${overviewStats.databaseDialect === "postgresql" ? "PostgreSQL" : overviewStats.databaseDialect === "sqlite" ? "SQLite" : overviewStats.databaseDialect || "CSDL"})`
-                            : overviewStats.dbConnected === false
-                              ? "Mất kết nối CSDL"
-                              : "Chưa xác định"}
-                        </span>
-                      </div>
-                      <div className="service-info-row">
-                        <span className="service-info-lbl">Trạng thái bộ dựng hình học 3D</span>
-                        <span className="service-info-val">
-                          Hoạt động bình thường · Kiểm chứng dữ kiện tất định (Fail-closed) · {overviewStats.cachedProblems} đề lưu đệm
-                        </span>
-                      </div>
-                      <div className="service-info-row">
-                        <span className="service-info-lbl">Tổng số phiên dựng hình đã lưu</span>
-                        <span className="service-info-val">
-                          {overviewStats.totalHistoryEntries} phiên hợp lệ
-                        </span>
-                      </div>
-                      <div className="service-info-row">
-                        <span className="service-info-lbl">Giới hạn tần suất yêu cầu hiện hành</span>
-                        <span className="service-info-val">
-                          Học sinh: {quotaConfig.studentRatePerMin} yêu cầu/phút · Giáo viên:{" "}
-                          {quotaConfig.teacherRatePerMin} yêu cầu/phút
-                        </span>
-                      </div>
-                      <div className="service-info-row">
-                        <span className="service-info-lbl">Tình trạng bảo vệ dịch vụ</span>
-                        <span className="service-info-val">
-                          {quotaConfig.autoCutoffEnabled
-                            ? "Đang bật · Tự động tạm dừng phân tích AI mới khi chạm ngưỡng chi phí (Giữ mở Thư viện 3D)"
-                            : "Chế độ cảnh báo · Chỉ gửi thông báo cho Quản trị viên khi chạm ngưỡng"}
-                        </span>
-                      </div>
-                      <div className="service-info-row">
-                        <span className="service-info-lbl">Quản lý cấu hình máy chủ</span>
-                        <span className="service-info-val">
-                          Thông tin kết nối AI và Email được quản lý qua biến môi trường máy chủ. Không hiển thị khóa API hay bí mật trên giao diện quản trị.
-                        </span>
-                      </div>
-                    </div>
-                  </section>
+                    const slmLoaded =
+                      typeof rt?.localSlmLoaded === "boolean"
+                        ? rt.localSlmLoaded
+                        : overviewStats.localSlmReady === true;
+                    const slmProvisioned =
+                      typeof rt?.localSlmProvisioned === "boolean"
+                        ? rt.localSlmProvisioned
+                        : overviewStats.localSlmReady === true;
+                    const slmChipCls = slmLoaded
+                      ? "teacher"
+                      : slmProvisioned
+                        ? "student"
+                        : "neutral";
+                    const slmChipLabel = slmLoaded
+                      ? "Đã nạp vào bộ nhớ"
+                      : slmProvisioned
+                        ? "Đã cấu hình (chưa nạp)"
+                        : rt
+                          ? "Chưa cấu hình"
+                          : overviewStats.localSlmReady === false
+                            ? "Chưa nạp mô hình"
+                            : "Chưa xác định";
+
+                    const engineReady = Boolean(rt?.engineVersion);
+                    const extChipCls = isLocalOnly
+                      ? "neutral"
+                      : extConfigured === true && liveAllowed !== false
+                        ? "student"
+                        : liveAllowed === false
+                          ? "pending"
+                          : "neutral";
+                    const extChipLabel = isLocalOnly
+                      ? "Không dùng (Local-only)"
+                      : liveAllowed === false
+                        ? extConfigured === true
+                          ? "Đang tắt (ALLOW_LIVE_AI=0)"
+                          : "Đang tắt · Chưa cấu hình"
+                        : extConfigured === true
+                          ? "Đã cấu hình"
+                          : extConfigured === false
+                            ? "Chưa cấu hình"
+                            : "Chưa xác định";
+
+                    return (
+                      <section
+                        className="settings-clean-card"
+                        id="settings-panel-service"
+                        role="tabpanel"
+                        aria-labelledby="tab-btn-sys-service"
+                      >
+                        <div className="service-info-list" aria-label="Trạng thái từng thành phần hệ thống">
+                          <div className="service-info-row" data-service-row="mode">
+                            <div className="service-info-head">
+                              <span className="service-info-lbl">Chế độ xử lý hiện tại</span>
+                              <span className="service-info-meta">
+                                {modeTitle}
+                                {rt?.extractionBackend ? ` · Backend trích xuất: ${rt.extractionBackend}` : ""}
+                              </span>
+                            </div>
+                            <span className={`role-chip ${modeChipCls}`}>{modeChipLabel}</span>
+                          </div>
+
+                          <div className="service-info-row" data-service-row="local-parser">
+                            <div className="service-info-head">
+                              <span className="service-info-lbl">Bộ phân tích cục bộ (Local Parser)</span>
+                              <span className="service-info-meta">
+                                {rt?.localParserVersion
+                                  ? `Tích hợp cục bộ · ${rt.localParserVersion}`
+                                  : "Phân tích tất định cấu trúc câu đề hình học"}
+                              </span>
+                            </div>
+                            <span className={`role-chip ${rt?.localParserAvailable ? "teacher" : "neutral"}`}>
+                              {rt?.localParserAvailable ? "Có sẵn mô-đun" : "Chưa xác định"}
+                            </span>
+                          </div>
+
+                          <div className="service-info-row" data-service-row="local-slm">
+                            <div className="service-info-head">
+                              <span className="service-info-lbl">Mô hình ngôn ngữ cục bộ (Local SLM)</span>
+                              <span className="service-info-meta">
+                                {slmProvisioned && rt?.localSlmModel
+                                  ? `Mô hình: ${rt.localSlmModel}`
+                                  : "Chưa cài đặt trọng số mô hình cục bộ trên máy chủ"}
+                              </span>
+                            </div>
+                            <span className={`role-chip ${slmChipCls}`}>{slmChipLabel}</span>
+                          </div>
+
+                          <div className="service-info-row" data-service-row="geometry-engine">
+                            <div className="service-info-head">
+                              <span className="service-info-lbl">Bộ xử lý hình học (Geometry Engine)</span>
+                              <span className="service-info-meta">
+                                {engineReady
+                                  ? `Tích hợp cục bộ · ${rt?.engineVersion}${rt?.plannerVersion ? ` · ${rt.plannerVersion}` : ""}${rt?.registryVersion ? ` · ${rt.registryVersion}` : ""}`
+                                  : "Nhân dựng hình chính xác và kiểm định tất định"}
+                              </span>
+                            </div>
+                            <span className={`role-chip ${engineReady ? "teacher" : "neutral"}`}>
+                              {engineReady ? "Có sẵn mô-đun" : "Chưa xác định"}
+                            </span>
+                          </div>
+
+                          <div className="service-info-row" data-service-row="external-ai">
+                            <div className="service-info-head">
+                              <span className="service-info-lbl">Dịch vụ AI bên ngoài</span>
+                              <span className="service-info-meta">
+                                {extProvider}
+                                {extModel ? ` · Model: ${extModel}` : " · Chưa cấu hình tên model"}
+                              </span>
+                            </div>
+                            <span className={`role-chip ${extChipCls}`}>{extChipLabel}</span>
+                          </div>
+
+                          <div className="service-info-row" data-service-row="database">
+                            <div className="service-info-head">
+                              <span className="service-info-lbl">Cơ sở dữ liệu</span>
+                              <span className="service-info-meta">
+                                {overviewStats.databaseDialect === "postgresql"
+                                  ? "PostgreSQL"
+                                  : overviewStats.databaseDialect === "sqlite"
+                                    ? "SQLite"
+                                    : overviewStats.databaseDialect || "Chưa xác định"}
+                              </span>
+                            </div>
+                            <span
+                              className={`role-chip ${
+                                overviewStats.dbConnected === true
+                                  ? "teacher"
+                                  : overviewStats.dbConnected === false
+                                    ? "locked"
+                                    : "neutral"
+                              }`}
+                            >
+                              {overviewStats.dbConnected === true
+                                ? "Đã kết nối"
+                                : overviewStats.dbConnected === false
+                                  ? "Mất kết nối"
+                                  : "Chưa xác định"}
+                            </span>
+                          </div>
+
+                          <div className="service-info-row" data-service-row="email">
+                            <div className="service-info-head">
+                              <span className="service-info-lbl">Email giao dịch (Resend)</span>
+                              <span className="service-info-meta">
+                                {overviewStats.emailReadiness?.senderDomain
+                                  ? `Tên miền gửi: ${overviewStats.emailReadiness.senderDomain}`
+                                  : "Quản lý qua biến môi trường máy chủ"}
+                              </span>
+                            </div>
+                            <span
+                              className={`role-chip ${
+                                overviewStats.emailReadiness?.available
+                                  ? "student"
+                                  : overviewStats.emailReadiness?.enabled === false
+                                    ? "neutral"
+                                    : overviewStats.emailReadiness
+                                      ? "pending"
+                                      : "neutral"
+                              }`}
+                            >
+                              {overviewStats.emailReadiness
+                                ? overviewStats.emailReadiness.available
+                                  ? "Đã cấu hình"
+                                  : overviewStats.emailReadiness.enabled === false
+                                    ? "Đang tắt"
+                                    : "Thiếu cấu hình"
+                                : "Chưa xác định"}
+                            </span>
+                          </div>
+                        </div>
+                        <p className="field-hint">
+                          Trạng thái “Có sẵn mô-đun” và “Đã cấu hình” chỉ phản ánh trạng thái nạp tĩnh và biến môi trường runtime, không gọi kiểm thử trực tiếp dịch vụ ngoài. Khóa API không hiển thị trên giao diện quản trị.
+                        </p>
+                      </section>
+                    );
+                  })()
                 )}
               </div>
             </div>
@@ -5945,7 +7960,7 @@ export function AdminWorkspaceView({
                   Hạn mức riêng của từng cá nhân được quản lý tại trang <strong>Tài khoản</strong>.
                 </>
               ) : (
-                "Thông tin trạng thái vận hành dịch vụ AI (chỉ đọc)."
+                "Trạng thái cấu hình máy chủ ở chế độ chỉ đọc."
               )}
             </span>
             <div className="sys-settings-footer-actions" id="sys-settings-footer-actions">
@@ -5954,7 +7969,10 @@ export function AdminWorkspaceView({
                   type="button"
                   className="btn-admin-sm sys-foot-btn"
                   id="btn-reset-quota-draft"
-                  onClick={() => setQuotaDraft(quotaConfig)}
+                  onClick={() => {
+                    setQuotaDraft(quotaConfig);
+                    setNumDrafts({});
+                  }}
                 >
                   Hoàn tác
                 </button>
@@ -5981,23 +7999,29 @@ export function AdminWorkspaceView({
                         method: "PUT",
                         headers: { "Content-Type": "application/json" },
                         credentials: "include",
-                        body: JSON.stringify({ settings: quotaDraft }),
+                        body: JSON.stringify({
+                          studentDailyLimit: quotaDraft.studentDailyRequests,
+                          teacherDailyLimit: quotaDraft.teacherDailyRequests,
+                        }),
                       });
                       if (!r.ok) {
                         const errMsg = await extractServerError(
                           r,
                           "Không thể lưu cấu hình hạn mức hệ thống.",
                         );
-                        showToastMsg(errMsg);
+                        showToastMsg(errMsg, "error");
                         return;
                       }
                       await fetchAdminUsers();
                       setNumDrafts({});
                       setSysSettingsOpen(false);
                       setSysDiscardConfirmOpen(false);
-                      showToastMsg("Đã lưu cấu hình hạn mức hệ thống.");
+                      showToastMsg("Đã lưu cấu hình hạn mức sử dụng mặc định.", "success");
                     } catch {
-                      showToastMsg("Không kết nối được máy chủ để lưu cấu hình hạn mức hệ thống.");
+                      showToastMsg(
+                        "Không kết nối được máy chủ để lưu cấu hình hạn mức hệ thống.",
+                        "error",
+                      );
                     } finally {
                       setSysSaving(false);
                     }
@@ -6027,7 +8051,7 @@ export function AdminWorkspaceView({
               <div className="sys-settings-discard-actions">
                 <button
                   type="button"
-                  className="btn-admin-sm"
+                  className="btn-confirm-cancel"
                   id="btn-sys-discard-stay"
                   onClick={() => setSysDiscardConfirmOpen(false)}
                 >

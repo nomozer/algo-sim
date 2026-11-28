@@ -24,6 +24,8 @@ import { join } from "node:path";
 
 const SRC = fileURLToPath(new URL("../", import.meta.url));
 const CSS =
+  readFileSync(fileURLToPath(new URL("./shell-base.css", import.meta.url)), "utf-8") +
+  "\n" +
   readFileSync(fileURLToPath(new URL("./global.css", import.meta.url)), "utf-8") +
   "\n" +
   readFileSync(fileURLToPath(new URL("../components/landing/landing.css", import.meta.url)), "utf-8");

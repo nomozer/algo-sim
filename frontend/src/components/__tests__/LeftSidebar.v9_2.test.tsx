@@ -140,7 +140,8 @@ describe("AXO V9.2 — LeftSidebar Guest Account Footer Recovery & Cross-Role Au
     expect(adminHtml).toContain("Quản Trị Hệ Thống");
     expect(adminHtml).toContain("Quản trị viên");
     expect(adminHtml).not.toContain("Học sinh");
-    expect(adminHtml).toContain('id="nav-item-admin"');
+    // Learning Workspace sidebar keeps only Learning items; Admin opens /admin from Avatar popover (#btn-sb-acc-admin)
+    expect(adminHtml).not.toContain('id="nav-item-admin"');
     expect(adminHtml).not.toContain('id="sidebar-group-teacher"');
 
     // 4. Expired session -> transitions back to Guest #sb-guest-account-btn

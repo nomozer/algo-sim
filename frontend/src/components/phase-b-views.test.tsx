@@ -2065,7 +2065,7 @@ describe("Axo V2.7 Phase B — Header Logo, Homepage, Library & History (P3–P8
     expect(teacherV9Html).not.toContain('id="nav-item-assignments"');
     expect(teacherV9Html).not.toContain('id="nav-item-monitor"');
 
-    // 5d. Admin: hiển thị "Quản trị viên", có #nav-item-admin, #btn-sb-acc-admin và nút #btn-admin-back-workspace trong AdminWorkspaceView
+    // 5d. Admin: hiển thị "Quản trị viên", không lặp #nav-item-admin ở sidebar học tập; truy cập /admin qua menu Avatar (#btn-sb-acc-admin / #btn-acc-open-admin) và quay lại qua #btn-admin-back-workspace
     useAuthStore.setState({
       user: {
         id: 203,
@@ -2080,7 +2080,7 @@ describe("Axo V2.7 Phase B — Header Logo, Homepage, Library & History (P3–P8
     const adminHomeV9Html = await renderReadyHtml(<App />);
     expect(adminHomeV9Html).toContain("Quản Trị Hệ Thống");
     expect(adminHomeV9Html).toContain("Quản trị viên");
-    expect(adminHomeV9Html).toContain('id="nav-item-admin"');
+    expect(adminHomeV9Html).not.toContain('id="nav-item-admin"');
     expect(topNavSrc).toContain('id="btn-acc-open-admin"');
     expect(leftSidebarSrc).toContain('id="btn-sb-acc-admin"');
 

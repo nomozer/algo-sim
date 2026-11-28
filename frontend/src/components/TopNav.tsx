@@ -32,7 +32,7 @@ import {
 
 /* ── Toast Store & ToastContainer (Axo V2.7) ─────────────────────────────── */
 
-export type ToastTone = "info" | "error" | "success";
+export type ToastTone = "info" | "error" | "success" | "warning";
 
 export interface ToastItem {
   id: string;
@@ -155,7 +155,7 @@ export const useToastStore = create<ToastState>((set, get) => ({
 }));
 
 function ToastIcon({ tone }: { tone: ToastTone }) {
-  if (tone === "error") return <IconAlert size={16} />;
+  if (tone === "error" || tone === "warning") return <IconAlert size={16} />;
   if (tone === "success") return <IconCheck size={16} />;
   return <IconInfo size={16} />;
 }
@@ -165,11 +165,35 @@ export function ToastContainer() {
   const pauseToast = useToastStore((s) => s.pauseToast);
   const resumeToast = useToastStore((s) => s.resumeToast);
   const dismissToast = useToastStore((s) => s.dismissToast);
+  const stackRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const root = document.documentElement;
+    if (toasts.length === 0) {
+      root.style.setProperty("--axo-active-toast-h", "0px");
+      return;
+    }
+    const syncHeight = () => {
+      const h = stackRef.current
+        ? Math.ceil(stackRef.current.getBoundingClientRect().height)
+        : 0;
+      root.style.setProperty("--axo-active-toast-h", `${h}px`);
+    };
+    syncHeight();
+    const ro =
+      typeof ResizeObserver !== "undefined" ? new ResizeObserver(syncHeight) : null;
+    if (ro && stackRef.current) ro.observe(stackRef.current);
+    return () => {
+      ro?.disconnect();
+      root.style.setProperty("--axo-active-toast-h", "0px");
+    };
+  }, [toasts]);
 
   if (toasts.length === 0) return null;
 
   return (
-    <div className="axo-toast-stack" aria-live="polite" aria-atomic="false">
+    <div ref={stackRef} className="axo-toast-stack" aria-live="polite" aria-atomic="false">
       {toasts.map((t) => (
         <div
           key={t.id}
@@ -177,6 +201,7 @@ export function ToastContainer() {
           data-toast-id={t.id}
           data-toast-tone={t.tone}
           role={t.tone === "error" ? "alert" : "status"}
+          aria-atomic="true"
           onMouseEnter={() => pauseToast(t.id)}
           onMouseLeave={() => resumeToast(t.id)}
           onFocus={() => pauseToast(t.id)}
@@ -358,6 +383,7 @@ export const TEN_TRANG: Partial<Record<AppView, string>> = {
   account: "Tài khoản",
   admin: "Trung tâm quản trị",
   verify: "Xác minh email",
+  activate: "Kích hoạt tài khoản",
 };
 
 export function itemsForRole(_role?: "student" | "teacher" | "admin"): Item[] {

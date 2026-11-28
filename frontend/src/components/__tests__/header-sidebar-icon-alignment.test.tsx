@@ -121,7 +121,6 @@ describe("AXO V9.4.11 — Icon System Consistency & Optical Alignment", () => {
     for (const id of [
       "nav-item-new-problem",
       "nav-item-library",
-      "nav-item-admin",
     ]) {
       const chunk = extractElementChunk(adminSidebarHtml, id, 800);
       expect(chunk, `${id} nav icon viewBox`).toContain('viewBox="0 0 20 20"');
@@ -129,6 +128,7 @@ describe("AXO V9.4.11 — Icon System Consistency & Optical Alignment", () => {
         'stroke-width="1.75"',
       );
     }
+    expect(adminSidebarHtml).not.toContain('id="nav-item-admin"');
 
     syncAuthAndStore(null, true);
     const guestSidebarHtml = renderToString(<LeftSidebar />);

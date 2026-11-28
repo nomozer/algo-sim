@@ -2794,7 +2794,6 @@ export function ProblemInput({
                   type="button"
                   className="btn-auth-primary"
                   id="btn-done-composer-all-files-modal"
-                  style={{ height: 34, padding: "0 16px" }}
                   onClick={() => setAllFilesModalOpen(false)}
                 >
                   Đóng
