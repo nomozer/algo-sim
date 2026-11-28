@@ -446,6 +446,26 @@ def load_policy_artifact(path: str | os.PathLike[str], *, expected_sha256: str |
 #: the process cwd, so a fresh checkout or the Docker image (`/app`) loads the same pinned bytes.
 _BACKEND_DIR = Path(__file__).resolve().parents[3]
 
+#: Verified artifacts by (resolved path, size, mtime_ns, pin). The hook builds a guide per request; re-reading and
+#: re-hashing the same immutable file each time cost ~0.5 ms of every guided request. Any change of the file's size or
+#: mtime (or of the pin) misses the key and re-runs the full `load_policy_artifact` verification; failures are never kept.
+_VERIFIED_POLICIES: dict[tuple[str, int, int, str], "ConstructionPolicy"] = {}
+
+
+def _load_pinned_policy(path: str, pin: str) -> "ConstructionPolicy":
+    p = Path(path)
+    if not p.is_file():
+        return load_policy_artifact(p, expected_sha256=pin)  # raises MISSING_MODEL_ARTIFACT
+    st = p.stat()
+    key = (str(p.resolve()), st.st_size, st.st_mtime_ns, pin)
+    pol = _VERIFIED_POLICIES.get(key)
+    if pol is None:
+        pol = load_policy_artifact(p, expected_sha256=pin)
+        if len(_VERIFIED_POLICIES) >= 8:
+            _VERIFIED_POLICIES.clear()
+        _VERIFIED_POLICIES[key] = pol
+    return pol
+
 
 def policy_guide_from_env() -> tuple["PolicyGuide | None", str | None]:
     """`AXO_MODEL2_POLICY_PATH` + mandatory `AXO_MODEL2_POLICY_SHA256` pin (+ optional `AXO_MODEL2_POLICY_BETA`).
@@ -459,7 +479,7 @@ def policy_guide_from_env() -> tuple["PolicyGuide | None", str | None]:
         beta = float(os.getenv("AXO_MODEL2_POLICY_BETA", "0.5"))
         if not math.isfinite(beta) or beta < 0:
             return None, "INVALID_POLICY_BETA"
-        return PolicyGuide(policy=load_policy_artifact(path, expected_sha256=pin), beta=beta), None
+        return PolicyGuide(policy=_load_pinned_policy(path, pin), beta=beta), None
     except PolicyLoadError as exc:
         return None, exc.code
     except ValueError:

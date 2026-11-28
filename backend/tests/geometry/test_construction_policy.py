@@ -167,6 +167,31 @@ def test_env_loader_fails_closed(monkeypatch, tmp_path):
     assert reason is None and guide.beta == 0.5
 
 
+def test_env_loader_reuses_the_verified_artifact_until_the_file_changes(monkeypatch, tmp_path):
+    """O1 (run production-runtime-default-cutover): the hook builds a guide per request; an unchanged, already verified
+    artifact is not re-read/re-hashed each time, but ANY change of the file (size/mtime) re-runs the full verification."""
+    import hashlib
+    import os
+
+    p = _write(tmp_path, _artifact(), "reuse.json")
+    monkeypatch.setenv("AXO_MODEL2_POLICY_PATH", str(p))
+    monkeypatch.setenv("AXO_MODEL2_POLICY_SHA256", hashlib.sha256(p.read_bytes()).hexdigest())
+    monkeypatch.delenv("AXO_MODEL2_POLICY_BETA", raising=False)
+    loads = []
+    real = P.load_policy_artifact
+    monkeypatch.setattr(P, "load_policy_artifact", lambda *a, **k: loads.append(1) or real(*a, **k))
+    g1, r1 = P.policy_guide_from_env()
+    g2, r2 = P.policy_guide_from_env()
+    assert r1 is None and r2 is None and len(loads) == 1
+    assert g1 is not g2 and g1.policy is g2.policy  # per-request guide state, one immutable verified policy
+    bad = _artifact()
+    bad["weights"]["w"][0] = 9.0  # same JSON shape, tampered weights
+    p.write_text(json.dumps(bad), encoding="utf-8")
+    st = p.stat()
+    os.utime(p, ns=(st.st_atime_ns, st.st_mtime_ns + 1_000_000))
+    assert P.policy_guide_from_env() == (None, "CHECKSUM_MISMATCH") and len(loads) == 2
+
+
 # --- guide runtime faults ---------------------------------------------------------------------------
 
 
