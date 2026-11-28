@@ -1,19 +1,47 @@
 {
+  "schema_version": "runtime-provenance-receipt/2",
+  "captured_at_utc": "2026-11-28T15:41:31Z",
+  "environment_scope": "ISOLATED_LOCAL_PREVIEW_NOT_OWNER_PRODUCTION_DB",
+  "docker_engine_version": "29.9.2",
   "container_name": "polish-backend",
+  "database_container": "polish-pg",
+  "database_name": "admin_polish_db",
+  "owner_real_containers_status": {
+    "algo-sim-db-1": "exited (untouched — zero writes, zero migrations)",
+    "algo-sim-backend-1": "exited (untouched)"
+  },
   "image_tag": "algo-sim-backend:polish-preview",
-  "image_id": "sha256:edb1cf2b4e9bcacc8eef65a427964d38b2a643adde98da3e04610148a16a244d",
-  "git_sha": "d482ae988c6fdbdb359c4328dba5210a663a228e-dirty",
-  "build_time": "2026-11-28T12:25:16Z",
+  "image_id": "sha256:fcd6e284d70fe9149fe2d7b060a34c88074d0e959c804e87e78ebcd3cf47abed",
+  "git_sha": "61c37cb00b79a6ea9dac851bffdcf8edd0dc15e2",
+  "build_time": "2026-11-28T15:41:16Z",
   "requirements_sha256": "8565b6bfbe8ae553a64c32183dcf7b74e1a3c974ebaac32c6c91425ceb9cafa6",
-  "image_inputs_sha256": "d6a78e9c3a6e6bf60748b2577dc3d47534fd78fc05bf54d68715f6372d4a6cae",
-  "backend_app_and_alembic_sha256": "24fdd7ec025007c128c2f50bb554418d4c937059e80d44b017e1b5ff7de3b747",
+  "image_inputs_sha256": "221a8973a9dd1115e632d94cab1627d5e0cddf1a33e1453f207e1bf68e73f0ea",
+  "backend_app_and_alembic_sha256": "1cf91131767ca2db52fc10b1b89549a0c70de98b83be98f96d75bf7ecf7e14a2",
   "alembic_revision": "c7e3a1f9d2b4",
+  "cache_version": "158",
+  "stable_capability_hash": "f1518bb80fe7434208427019ec20c8d8991d886ac5cd3c3ff54732633e2b5f50",
+  "non_secret_runtime_flags": {
+    "routeMode": "live",
+    "aiAvailable": false,
+    "hasKey": false,
+    "dbConnected": true,
+    "db": "postgresql",
+    "ALLOW_LIVE_AI": "0",
+    "EMAIL_ENABLED": "false",
+    "ALGOSIM_PUBLIC_APP_URL": "http://localhost:3000",
+    "COOKIE_SECURE": "0"
+  },
   "health_ok": true,
   "health_db": "postgresql",
+  "frontend_preview_url": "http://localhost:3000/",
+  "backend_preview_url": "http://127.0.0.1:8000/api/health",
   "route_checks": {
+    "GET http://127.0.0.1:8000/api/health": 200,
     "PATCH http://127.0.0.1:8000/api/admin/notifications/teacher_req:1:1": 422,
     "POST http://127.0.0.1:8000/api/admin/notifications/mark-all-read": 401,
     "POST http://127.0.0.1:8000/api/admin/users/1/send-activation": 401,
+    "POST http://127.0.0.1:8000/api/admin/users/bulk": 422,
     "POST http://127.0.0.1:8000/api/auth/activate": 422
-  }
+  },
+  "verdict": "ISOLATED_PREVIEW_VERIFIED_REAL_LOCAL_ACTIVATION_PENDING_OWNER_APPROVAL"
 }

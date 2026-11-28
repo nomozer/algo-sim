@@ -37,7 +37,7 @@ Phase C đã hoàn tất toàn bộ các hạng mục kỹ thuật, sửa lỗi 
   - `requirements_sha256`: `8565b6bfbe8ae553a64c32183dcf7b74e1a3c974ebaac32c6c91425ceb9cafa6`
   - `backend_app_and_alembic_sha256`: `1cf91131767ca2db52fc10b1b89549a0c70de98b83be98f96d75bf7ecf7e14a2`
   - `GET http://127.0.0.1:8000/api/health` → `HTTP 200`, `ok=true`, `db="postgresql"`, `CACHE_VERSION="158"`, `ALLOW_LIVE_AI="0"`, `EMAIL_ENABLED="false"`.
-  - Chi tiết đầy đủ tại [`RUNTIME_PROVENANCE_RECEIPT.json`](file:///d:/Documents/projects/algo-sim/docs/evaluation/geometry/runs/admin-ui-polish/RUNTIME_PROVENANCE_RECEIPT.json).
+  - Chi tiết đầy đủ tại [`runtime_provenance_receipt.json`](file:///d:/Documents/projects/algo-sim/docs/evaluation/geometry/runs/admin-ui-polish/runtime_provenance_receipt.json).
 
 ---
 
@@ -113,7 +113,7 @@ Toàn bộ luồng xác thực được kiểm chứng xanh (`19/19` trong `test
   - **Cam kết tuân thủ:** Không sửa `publication_exceptions.json`, không ghi `APPROVED_BY_USER`.
 - **Tương thích Vercel (`https://hoclieu.tech`):** SPA trả `200`, nhưng `/api/*` trả `404` (`X-Vercel-Error: NOT_FOUND` → `BACKEND_DEPLOYMENT_PENDING`). Đẩy `origin/main` sẽ kích hoạt build frontend mới gọi 6 endpoint Admin/Activation mới trong khi backend production chưa online.
 - **Quyết định Remote Push:** **GIỮ CHƯA PUSH (`HOLD_MAIN_PUSH`)** cho đến khi Owner hoàn tất V16, thống nhất xử lý tương thích deploy backend và cấp phép push tường minh.
-- Biên bản máy: [`GIT_RELEASE_RECEIPT.json`](file:///d:/Documents/projects/algo-sim/docs/evaluation/geometry/runs/admin-ui-polish/GIT_RELEASE_RECEIPT.json) và [`RELEASE_COMPATIBILITY_RECEIPT.json`](file:///d:/Documents/projects/algo-sim/docs/evaluation/geometry/runs/admin-ui-polish/RELEASE_COMPATIBILITY_RECEIPT.json).
+- Biên bản máy: [`GIT_RELEASE_RECEIPT.json`](file:///d:/Documents/projects/algo-sim/docs/evaluation/geometry/runs/admin-ui-polish/GIT_RELEASE_RECEIPT.json) và [`release_compatibility_receipt.json`](file:///d:/Documents/projects/algo-sim/docs/evaluation/geometry/runs/admin-ui-polish/release_compatibility_receipt.json).
 
 ---
 
@@ -204,7 +204,7 @@ Xác minh trực tiếp qua HTTP + Playwright trên `polish-backend` (`61c37cb00
 | Frontend `vitest run` | **196/196 files · 2,335/2,335 tests passed, 0 failed** | 2 test timeout 5000ms khi tranh chấp CPU đều PASS sạch trên CPU rảnh (`step-continuity` `4554ms`). |
 | Frontend `npm audit --omit=dev` | **PASS (`0 vulnerabilities`)** | Không lỗ hổng phụ thuộc production. |
 
-Biên bản máy: [`FINAL_REGRESSION_RECEIPT.json`](file:///d:/Documents/projects/algo-sim/docs/evaluation/geometry/runs/admin-ui-polish/FINAL_REGRESSION_RECEIPT.json).
+Biên bản máy: [`final_regression_receipt.json`](file:///d:/Documents/projects/algo-sim/docs/evaluation/geometry/runs/admin-ui-polish/final_regression_receipt.json).
 
 ---
 
@@ -251,13 +251,13 @@ Biên bản máy: [`FINAL_REGRESSION_RECEIPT.json`](file:///d:/Documents/project
 Toàn bộ được tập trung tại [`docs/evaluation/geometry/runs/admin-ui-polish/`](file:///d:/Documents/projects/algo-sim/docs/evaluation/geometry/runs/admin-ui-polish):
 1. [`LOCAL_RUNTIME_ACTIVATION_REPORT.md`](file:///d:/Documents/projects/algo-sim/docs/evaluation/geometry/runs/admin-ui-polish/LOCAL_RUNTIME_ACTIVATION_REPORT.md) (báo cáo này)
 2. [`ACCOUNT_LIFECYCLE_REGRESSION_RECEIPT.json`](file:///d:/Documents/projects/algo-sim/docs/evaluation/geometry/runs/admin-ui-polish/ACCOUNT_LIFECYCLE_REGRESSION_RECEIPT.json)
-3. [`RUNTIME_PROVENANCE_RECEIPT.json`](file:///d:/Documents/projects/algo-sim/docs/evaluation/geometry/runs/admin-ui-polish/RUNTIME_PROVENANCE_RECEIPT.json)
+3. [`runtime_provenance_receipt.json`](file:///d:/Documents/projects/algo-sim/docs/evaluation/geometry/runs/admin-ui-polish/runtime_provenance_receipt.json)
 4. [`DATABASE_BACKUP_VERIFICATION_RECEIPT.json`](file:///d:/Documents/projects/algo-sim/docs/evaluation/geometry/runs/admin-ui-polish/DATABASE_BACKUP_VERIFICATION_RECEIPT.json)
 5. [`LOCAL_MIGRATION_RECEIPT.json`](file:///d:/Documents/projects/algo-sim/docs/evaluation/geometry/runs/admin-ui-polish/LOCAL_MIGRATION_RECEIPT.json)
 6. [`ADMIN_PROVISIONING_RECEIPT.json`](file:///d:/Documents/projects/algo-sim/docs/evaluation/geometry/runs/admin-ui-polish/ADMIN_PROVISIONING_RECEIPT.json)
 7. [`REAL_EMAIL_SMOKE_RECEIPT.json`](file:///d:/Documents/projects/algo-sim/docs/evaluation/geometry/runs/admin-ui-polish/REAL_EMAIL_SMOKE_RECEIPT.json)
-8. [`RELEASE_COMPATIBILITY_RECEIPT.json`](file:///d:/Documents/projects/algo-sim/docs/evaluation/geometry/runs/admin-ui-polish/RELEASE_COMPATIBILITY_RECEIPT.json)
-9. [`FINAL_REGRESSION_RECEIPT.json`](file:///d:/Documents/projects/algo-sim/docs/evaluation/geometry/runs/admin-ui-polish/FINAL_REGRESSION_RECEIPT.json)
+8. [`release_compatibility_receipt.json`](file:///d:/Documents/projects/algo-sim/docs/evaluation/geometry/runs/admin-ui-polish/release_compatibility_receipt.json)
+9. [`final_regression_receipt.json`](file:///d:/Documents/projects/algo-sim/docs/evaluation/geometry/runs/admin-ui-polish/final_regression_receipt.json)
 10. [`GIT_RELEASE_RECEIPT.json`](file:///d:/Documents/projects/algo-sim/docs/evaluation/geometry/runs/admin-ui-polish/GIT_RELEASE_RECEIPT.json)
 11. [`BACKEND_PERFORMANCE_BASELINE_PLAN.md`](file:///d:/Documents/projects/algo-sim/docs/evaluation/geometry/runs/admin-ui-polish/BACKEND_PERFORMANCE_BASELINE_PLAN.md)
 12. [`candidate_lineage.json`](file:///d:/Documents/projects/algo-sim/docs/evaluation/geometry/runs/admin-ui-polish/candidate_lineage.json) + [`prior-EVALUATION_CANDIDATE-6d44c62ca.json`](file:///d:/Documents/projects/algo-sim/docs/evaluation/geometry/runs/admin-ui-polish/prior-EVALUATION_CANDIDATE-6d44c62ca.json) + [`phase_c_candidate_refresh/pending_template_refresh.json`](file:///d:/Documents/projects/algo-sim/docs/evaluation/geometry/runs/admin-ui-polish/phase_c_candidate_refresh/pending_template_refresh.json)
