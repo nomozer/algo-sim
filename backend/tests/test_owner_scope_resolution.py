@@ -24,6 +24,7 @@ from app.persistence.step_edit_models import (
 )
 from app.simulation import step_edit_router
 from tests.conftest_classroom import api, new_client, register  # noqa: F401
+from tests.step_edit_auth_helper import step_editor_auth_headers
 from tests.test_database_safety_closure import (
     LEGACY_TABLES,
     _seed_populated_classroom_graph,
@@ -175,7 +176,7 @@ def test_step_editor_end_to_end_pipeline_persistence_and_conflicts(tmp_path: Pat
 
     sid_a = f"osr-s11-{uuid.uuid4().hex[:8]}"
     sid_b = f"osr-s2-{uuid.uuid4().hex[:8]}"
-    hdr = {"X-Axo-Client-Session": "osr-e2e-owner"}
+    hdr = step_editor_auth_headers(TestSess, role="teacher", tag="osr-e2e")
 
     async def _run():
         transport = httpx.ASGITransport(app=app)
@@ -476,13 +477,14 @@ def test_option_b_postgres16_20_table_legacy_retention_and_step_edit_isolation(p
     s11 = _load_sample("chop-mat-cau-ngoai-tiep")
     ev11 = next(e for e in s11["events"] if e.get("object") == "mp_tt_AB")
     sid = f"osr-pg-{uuid.uuid4().hex[:8]}"
+    pg_hdr = step_editor_auth_headers(PgSess, existing_email="gv.safe@algosim.edu.vn")
 
     async def _run_pg():
         transport = httpx.ASGITransport(app=app)
         async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as ac:
             r = await ac.post(
                 "/api/simulation/steps/edit",
-                headers={"X-Axo-Client-Session": "osr-pg-owner"},
+                headers=pg_hdr,
                 json={
                     "session_id": sid,
                     "problem_key": "sample:chop-mat-cau-ngoai-tiep",

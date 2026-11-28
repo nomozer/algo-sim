@@ -22,6 +22,7 @@ import {
   submitConstructionStepEdit,
 } from "../state/construction-step-edits";
 import { __resetHistoryForTest } from "../state/history";
+import { useAuthStore } from "../state/auth";
 import { useAppStore } from "../state/store";
 import {
   InlineConstructionStepEditor,
@@ -36,7 +37,45 @@ import { AxoWorkspaceV62, SimulationWorkspace } from "./SimulationWorkspace";
 
 registerAllSimulations();
 
-const syncStoreForSSR = () => Object.assign(useAppStore.getInitialState(), useAppStore.getState());
+const syncStoreForSSR = () => {
+  Object.assign(useAppStore.getInitialState(), useAppStore.getState());
+  Object.assign(useAuthStore.getInitialState(), useAuthStore.getState());
+};
+
+const setAuthorizedTeacherForSSR = (id = 1) => {
+  useAuthStore.setState({
+    resolved: true,
+    user: {
+      id,
+      email: "teacher@example.test",
+      displayName: "Giáo viên test",
+      role: "teacher",
+      mustChangePassword: false,
+      status: "verified",
+    },
+    entitlement: {
+      canRunSimulation: true,
+      canPersistHistory: true,
+      canEditConstructionSteps: true,
+      trialsLeft: null,
+    },
+  });
+  syncStoreForSSR();
+};
+
+const resetAuthForSSR = () => {
+  useAuthStore.setState({
+    resolved: true,
+    user: null,
+    entitlement: {
+      canRunSimulation: true,
+      canPersistHistory: false,
+      canEditConstructionSteps: false,
+      trialsLeft: 1,
+    },
+  });
+  syncStoreForSSR();
+};
 const sample11 = GEOMETRY_SAMPLES.find((s) => s.id === "chop-mat-cau-ngoai-tiep")!;
 const GLOBAL_CSS = readFileSync(new URL("../styles/global.css", import.meta.url), "utf-8");
 const EDITOR_SRC = readFileSync(new URL("./ConstructionStepEditor.tsx", import.meta.url), "utf-8");
@@ -73,15 +112,17 @@ describe("AXO Editable Construction Steps & Reload Persistence", () => {
     installMemoryStorage();
     __resetHistoryForTest();
     useAppStore.getState().reset();
-    syncStoreForSSR();
+    resetAuthForSSR();
   });
 
   afterEach(() => {
+    resetAuthForSSR();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 
-  it("Test 1 (UI Default & Editor Buttons): default dock renders pencil triggers, zero open textareas, zero 'Lưu'/'Huấn luyện' buttons", () => {
+  it("Test 1 (UI Default & Editor Buttons): default dock renders pencil triggers for authorized teacher, zero open textareas, zero 'Lưu'/'Huấn luyện' buttons", () => {
+    setAuthorizedTeacherForSSR(1);
     const env = structuredClone(sample11.envelope) as unknown as SimulationEnvelope;
     useAppStore.getState().loadEnvelope(env, sample11.id);
     syncStoreForSSR();
@@ -332,7 +373,8 @@ describe("AXO Editable Construction Steps & Reload Persistence", () => {
     expect(alphaStep!.visibleIds).toContain("H");
 
     // Verify SimulationWorkspace displays the persisted override on initial render (SSR/reload recovery)
-    const sid = buildStepEditSessionId("sample:chop-mat-cau-ngoai-tiep", "guest");
+    setAuthorizedTeacherForSSR(1);
+    const sid = buildStepEditSessionId("sample:chop-mat-cau-ngoai-tiep", "u1");
     const editedOverride = "Xác định trung điểm H của AB, dựng mặt phẳng (α) đi qua H và vuông góc với AB.";
     saveCachedStepEditState(sid, {
       sessionId: sid,
@@ -1111,9 +1153,10 @@ describe("AXO Step Editor V2.2 — Reliability Hardening & Edge Cases (§5, §7)
   });
 
   it("RC-4: #pa-short-title and #pa-pips-mount reflect overridden step title consistently with #dock-steps-ul", () => {
+    setAuthorizedTeacherForSSR(1);
     const env = structuredClone(sample11.envelope) as unknown as SimulationEnvelope;
     const baseScene = structuredClone((sample11.envelope as unknown as { scene3d: Scene3D }).scene3d);
-    const sid = buildStepEditSessionId(`sample:${sample11.id}`, "guest");
+    const sid = buildStepEditSessionId(`sample:${sample11.id}`, "u1");
     const customTitle = "Xác định H trung điểm AB và mặt phẳng vuông góc";
     saveCachedStepEditState(sid, {
       sessionId: sid,
@@ -1154,7 +1197,7 @@ describe("AXO Step Editor V2.2 — Reliability Hardening & Edge Cases (§5, §7)
     expect(EDITOR_SRC).toContain("onKeyDown=");
 
     // 2. SimulationWorkspace aborts in-flight step edit on session switch / unmount cleanup
-    const cleanupSlice = /return\s*\(\)\s*=>\s*\{([\s\S]{0,160})\};\s*\n\s*\},\s*\[activeEditSessionId\]\)/.exec(WORKSPACE_SRC)?.[1] ?? "";
+    const cleanupSlice = /return\s*\(\)\s*=>\s*\{([\s\S]{0,160})\};\s*\n\s*\},\s*\[activeEditSessionId(?:,\s*canEditSteps)?\]\)/.exec(WORKSPACE_SRC)?.[1] ?? "";
     expect(cleanupSlice).toContain("cancelInFlightStepEdit(activeEditSessionId)");
 
     // 3. Auto-scroll dependency array responds to rebuilds (tong / scene)

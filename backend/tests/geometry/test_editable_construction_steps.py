@@ -46,6 +46,7 @@ from app.simulation.geometry_functions.feedback_dataset import (
     export_step_feedback_dataset,
 )
 from app.ai.step_edit_route import execute_step_edit
+from tests.step_edit_auth_helper import step_editor_auth_headers
 from app.simulation.geometry_functions.step_editor import (
     StepEditRefusal,
     build_construction_dependency_graph,
@@ -264,8 +265,9 @@ def test_http_endpoints_commit_rollback_isolation_quota_and_dataset(advanced_sam
     client = TestClient(app)
     base_scene = copy.deepcopy(advanced_samples_by_id["chop-mat-cau-ngoai-tiep"]["envelope"]["scene3d"])
     session_id = f"test-sid-{uuid.uuid4().hex[:10]}"
-    client_hdr_a = {"X-Axo-Client-Session": f"owner-a-{uuid.uuid4().hex[:8]}"}
-    client_hdr_b = {"X-Axo-Client-Session": f"owner-b-{uuid.uuid4().hex[:8]}"}
+    client_hdr_a = step_editor_auth_headers(role="teacher", tag="owner-a")
+    client_hdr_b = step_editor_auth_headers(role="teacher", tag="owner-b")
+    admin_hdr = step_editor_auth_headers(role="admin", tag="curator-admin")
 
     with SessionLocal() as db:
         ledger_before = db.execute(select(func.count()).select_from(AnalysisUsageLedger)).scalar_one()
@@ -349,10 +351,17 @@ def test_http_endpoints_commit_rollback_isolation_quota_and_dataset(advanced_sam
     )
     assert res_fail_approve.status_code == 422
 
-    # 6. Verified edit CAN be approved to TRAINING_ELIGIBLE
-    res_approve = client.post(
+    # 6. Teacher cannot promote to training directly (403); Admin CAN promote verified edit to TRAINING_ELIGIBLE
+    res_teacher_promote = client.post(
         f"/api/simulation/feedback/{good_feedback_id}/approve",
         headers=client_hdr_a,
+        json={"approved": True, "promote_to_training": True, "reviewer_note": "Teacher attempt"},
+    )
+    assert res_teacher_promote.status_code == 403
+
+    res_approve = client.post(
+        f"/api/simulation/feedback/{good_feedback_id}/approve",
+        headers=admin_hdr,
         json={"approved": True, "promote_to_training": True, "reviewer_note": "Exact verified"},
     )
     assert res_approve.status_code == 200
@@ -592,7 +601,7 @@ def test_v21_prior_step_ids_and_early_middle_final_chain_plus_http_rollback(adva
     # Early, middle, final step edits + multi-edit rollback chain over HTTP
     client = TestClient(app)
     sid = f"v21-chain-{uuid.uuid4().hex[:10]}"
-    hdr = {"X-Axo-Client-Session": f"v21-owner-{uuid.uuid4().hex[:8]}"}
+    hdr = step_editor_auth_headers(role="teacher", tag="v21-owner")
 
     # Step 1 (early polygon): edit day_ABCD
     r_early = client.post(

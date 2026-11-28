@@ -50,7 +50,8 @@ from app.persistence.step_edit_models import (  # noqa: E402
     VerifiedStepFeedbackRecord,
     ensure_step_edit_tables,
 )
-from app.simulation import step_edit_router  # noqa: E402
+from app.simulation import step_edit_router
+from tests.step_edit_auth_helper import step_editor_auth_headers  # noqa: E402
 from app.simulation.geometry import (  # noqa: E402
     Plane3,
     Vec3,
@@ -250,11 +251,13 @@ def test_ic1_ic2_ic3_cancel_race_timeout_idempotency_and_restart(tmp_path, monke
         step_edit_router._LAST_COMMIT_SNAPSHOT.clear()
 
     s1 = _load_sample1_scene()
+    hdrs_owner_1 = step_editor_auth_headers(TestSession, role="teacher", tag="ic-owner-1")
+    hdrs_owner_2 = step_editor_auth_headers(TestSession, role="teacher", tag="ic-owner-2")
 
     async def _run_scenarios():
         transport = httpx.ASGITransport(app=app)
         async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as ac:
-            hdrs = {"X-Axo-Client-Session": "ic-owner-token-1"}
+            hdrs = hdrs_owner_1
 
             # 1. Cancel BEFORE commit
             sid_pre = f"ic-pre-{uuid.uuid4().hex[:8]}"
@@ -411,7 +414,7 @@ def test_ic1_ic2_ic3_cancel_race_timeout_idempotency_and_restart(tmp_path, monke
             sid_other = f"ic-other-{uuid.uuid4().hex[:8]}"
             r_other = await ac.post(
                 "/api/simulation/steps/edit",
-                headers={"X-Axo-Client-Session": "ic-owner-token-2"},
+                headers=hdrs_owner_2,
                 json=_post_edit_payload(
                     sid_other, s1, edited="Lấy điểm M thuộc SA sao cho SM/SA = 1/6",
                     client_request_id="req-other-1", client_seq=1,
@@ -444,7 +447,7 @@ def test_ic1_ic2_ic3_cancel_race_timeout_idempotency_and_restart(tmp_path, monke
             async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as ac:
                 r = await ac.post(
                     "/api/simulation/steps/edit",
-                    headers={"X-Axo-Client-Session": "ic-owner-token-1"},
+                    headers=hdrs_owner_1,
                     json=_post_edit_payload(
                         sid_mid, s1, edited="Lấy điểm M thuộc SA sao cho SM/SA = 1/4",
                         client_request_id="req-mid-1", client_seq=1,
@@ -462,7 +465,7 @@ def test_ic1_ic2_ic3_cancel_race_timeout_idempotency_and_restart(tmp_path, monke
         async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as ac:
             rc = await ac.post(
                 "/api/simulation/steps/cancel",
-                headers={"X-Axo-Client-Session": "ic-owner-token-1"},
+                headers=hdrs_owner_1,
                 json={"session_id": sid_mid, "client_request_id": "req-mid-1", "only_if_uncommitted": True},
             )
             return rc.json()
@@ -506,7 +509,7 @@ def test_ic1_ic2_ic3_cancel_race_timeout_idempotency_and_restart(tmp_path, monke
     async def _post_restart_checks():
         transport = httpx.ASGITransport(app=app)
         async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as ac:
-            hdrs = {"X-Axo-Client-Session": "ic-owner-token-1"}
+            hdrs = hdrs_owner_1
             r_stale2 = await ac.post(
                 "/api/simulation/steps/cancel",
                 headers=hdrs,
@@ -1034,7 +1037,7 @@ def test_mission_f_early_step_multi_hop_cascade_analytical_oracle():
     """
     base_scene = _build_synthetic_square_pyramid_cascade()
     sid = f"cascade-oracle-{uuid.uuid4().hex[:8]}"
-    hdrs = {"X-Axo-Client-Session": "cascade-oracle-tok"}
+    hdrs = step_editor_auth_headers(role="teacher", tag="cascade-oracle")
 
     async def _run():
         transport = httpx.ASGITransport(app=app)
@@ -1134,7 +1137,10 @@ def test_retry_same_client_seq_after_interrupted_db_write_503(tmp_path, monkeypa
 
     s1 = _load_sample1_scene()
     sid = f"retry-503-{uuid.uuid4().hex[:8]}"
-    hdrs = {"X-Axo-Client-Session": "closure-retry-owner"}
+    hdrs = step_editor_auth_headers(BaseSession, role="teacher", tag="closure-retry")
+    from app.persistence.classroom_models import User
+    with BaseSession() as _db:
+        owner_scope = f"user:{_db.query(User).one().id}"
     payload = _post_edit_payload(
         sid,
         s1,
@@ -1146,12 +1152,9 @@ def test_retry_same_client_seq_after_interrupted_db_write_503(tmp_path, monkeypa
     async def _run():
         transport = httpx.ASGITransport(app=app)
         async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as ac:
-            import hashlib
-
             r_err = await ac.post("/api/simulation/steps/edit", headers=hdrs, json=payload)
             assert r_err.status_code == 503
             # Pre-fix bug: _LATEST_CLIENT_SEQ already jumped to 2 before db.commit() failed!
-            owner_scope = f"client:{hashlib.sha256(b'closure-retry-owner').hexdigest()[:32]}"
             assert step_edit_router._LATEST_CLIENT_SEQ.get((owner_scope, sid), 0) < 2
 
             # Retry with the exact same client_seq=2 must commit cleanly (200)
@@ -1185,7 +1188,7 @@ def test_optimistic_concurrency_expected_committed_version_conflict(tmp_path, mo
 
     s1 = _load_sample1_scene()
     sid = f"occ-{uuid.uuid4().hex[:8]}"
-    hdrs = {"X-Axo-Client-Session": "closure-occ-owner"}
+    hdrs = step_editor_auth_headers(TestSession, role="teacher", tag="closure-occ")
 
     async def _run():
         transport = httpx.ASGITransport(app=app)
@@ -1438,7 +1441,7 @@ def test_postgres_real_step_editor_end_to_end_persistence_restart_and_rollback(p
 
     sid1 = f"pg-e2e-s1-{uuid.uuid4().hex[:8]}"
     sid11 = f"pg-e2e-s11-{uuid.uuid4().hex[:8]}"
-    hdrs = {"X-Axo-Client-Session": "pg-e2e-owner"}
+    hdrs = step_editor_auth_headers(PgSession, role="teacher", tag="pg-e2e")
 
     async def _pg_phase1():
         transport = httpx.ASGITransport(app=app)

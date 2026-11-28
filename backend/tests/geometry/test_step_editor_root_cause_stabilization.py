@@ -360,8 +360,10 @@ def test_rc3_failed_initial_edit_does_not_seed_committed_scene_or_lock_hash(adv_
     # Shift vertex S in variant to represent a new problem version under same problem_key with 0 commits
     _find_obj(s11_variant, "S")["xyz"] = ["0", "0", "6"]
 
+    from tests.step_edit_auth_helper import step_editor_auth_headers
+
     sid = f"rc3-{uuid.uuid4().hex[:12]}"
-    headers = {"X-Axo-Client-Session": f"rc3-tok-{uuid.uuid4().hex[:8]}"}
+    headers = step_editor_auth_headers(role="teacher", tag="rc3")
 
     # 1. Invalid initial edit -> 422
     res_fail = client.post(
@@ -543,8 +545,10 @@ def test_golden_case_c_atomicity_and_fail_closed_rollbacks(adv_by_id):
     """Golden Case C: Non-equidistant shift of Sample 11 fails closed with DOWNSTREAM_CIRCUMSCRIBED_SPHERE_BROKEN; DB untouched."""
     client = TestClient(app)
     s11 = copy.deepcopy(adv_by_id["chop-mat-cau-ngoai-tiep"]["envelope"]["scene3d"])
+    from tests.step_edit_auth_helper import step_editor_auth_headers
+
     sid = f"case-c-{uuid.uuid4().hex[:10]}"
-    hdr = {"X-Axo-Client-Session": f"tok-c-{uuid.uuid4().hex[:8]}"}
+    hdr = step_editor_auth_headers(role="teacher", tag="case-c")
 
     res_fail = client.post(
         "/api/simulation/steps/edit",

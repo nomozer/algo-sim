@@ -476,8 +476,10 @@ def test_cross_context_state_recovery_exposes_latest_client_seq_across_restart(t
 
     s1 = _load_sample("chop-thiet-dien-ba-diem")
     ev_m = next(e for e in s1["events"] if e.get("object") == "M")
+    from tests.step_edit_auth_helper import step_editor_auth_headers
+
     sid = f"seq-rec-{uuid.uuid4().hex[:8]}"
-    hdr = {"X-Axo-Client-Session": "seq-recovery-owner"}
+    hdr = step_editor_auth_headers(TestSess, role="teacher", tag="seq-recovery")
 
     async def _run():
         transport = httpx.ASGITransport(app=app)

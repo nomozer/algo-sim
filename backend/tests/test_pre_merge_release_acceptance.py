@@ -427,8 +427,10 @@ def test_gate_e2_out_of_order_client_seq_race_and_draft_preservation(tmp_path: P
 
     s1 = _load_sample("chop-thiet-dien-ba-diem")
     ev_m = next(e for e in s1["events"] if e.get("object") == "M")
+    from tests.step_edit_auth_helper import step_editor_auth_headers
+
     sid = f"ooo-{uuid.uuid4().hex[:8]}"
-    hdr = {"X-Axo-Client-Session": "ooo-owner-1"}
+    hdr = step_editor_auth_headers(TestSess, role="teacher", tag="ooo-owner")
 
     async def _run():
         transport = httpx.ASGITransport(app=app)

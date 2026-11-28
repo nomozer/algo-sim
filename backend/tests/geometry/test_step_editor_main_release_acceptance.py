@@ -367,8 +367,10 @@ def test_section3b_and_3c_invalid_classes_and_race_guards(tmp_path, monkeypatch)
     async def _run():
         transport = httpx.ASGITransport(app=app)
         async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as ac:
-            hdrs_a = {"X-Axo-Client-Session": "ia-owner-alpha"}
-            hdrs_b = {"X-Axo-Client-Session": "ia-owner-beta"}
+            from tests.step_edit_auth_helper import step_editor_auth_headers
+
+            hdrs_a = step_editor_auth_headers(TestSession, role="teacher", tag="ia-alpha")
+            hdrs_b = step_editor_auth_headers(TestSession, role="teacher", tag="ia-beta")
 
             sid_bad = f"ia-bad-{uuid.uuid4().hex[:8]}"
             for idx, (label, bad_text, exp_code) in enumerate(invalid_cases, start=1):

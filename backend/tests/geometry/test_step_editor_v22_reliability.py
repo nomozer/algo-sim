@@ -458,8 +458,10 @@ def test_edge_case_10_server_gate_rejects_incomplete_validation_and_18_recovers_
     """§7 #10 & #18 & BUG-2: API commit gate refuses incomplete validation_result (zero DB mutation) and GET /state recovers valid state."""
     s11 = copy.deepcopy(samples_by_id["chop-mat-cau-ngoai-tiep"]["envelope"]["scene3d"])
     client = TestClient(app)
+    from tests.step_edit_auth_helper import step_editor_auth_headers
+
     sid = f"se-v22-{uuid.uuid4().hex[:12]}"
-    headers = {"X-Axo-Client-Session": f"tok-{uuid.uuid4().hex}"}
+    headers = step_editor_auth_headers(role="teacher", tag="v22")
 
     # 1. Valid commit succeeds -> version_number = 1
     ok_resp = client.post(

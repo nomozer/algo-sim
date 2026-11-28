@@ -353,9 +353,11 @@ def _build_analytical_tetra_scene() -> dict:
 
 def test_fp_group_b_valid_geometric_mutation_with_independent_analytical_oracle():
     """Group B: P thuộc AB, AP/AB = 1/3 -> 1/4 verified against closed-form analytical oracle + HTTP reload."""
+    from tests.step_edit_auth_helper import step_editor_auth_headers
+
     base_scene = _build_analytical_tetra_scene()
     sid = f"group-b-oracle-{uuid.uuid4().hex[:10]}"
-    hdrs = {"X-Axo-Client-Session": "group-b-token-123456"}
+    hdrs = step_editor_auth_headers(role="teacher", tag="group-b")
 
     async def _run():
         transport = httpx.ASGITransport(app=app)
@@ -526,9 +528,11 @@ def test_group_d_invalid_mutations_fail_closed_preserving_committed_state(
     bad_instruction,
     expected_code,
 ):
+    from tests.step_edit_auth_helper import step_editor_auth_headers
+
     s11 = copy.deepcopy(catalog_by_id["chop-mat-cau-ngoai-tiep"]["envelope"]["scene3d"])
     sid = f"group-d-{uuid.uuid4().hex[:8]}"
-    hdrs = {"X-Axo-Client-Session": "group-d-token-12345"}
+    hdrs = step_editor_auth_headers(role="teacher", tag="group-d")
 
     async def _run():
         transport = httpx.ASGITransport(app=app)
@@ -581,6 +585,10 @@ def test_group_d_invalid_mutations_fail_closed_preserving_committed_state(
 
 
 def test_fp6_concurrency_cancel_supersede_db_fault_isolation_and_multiprocess(catalog_by_id, monkeypatch):
+    from sqlalchemy import create_engine as _mp_create_engine
+    from sqlalchemy.orm import sessionmaker as _mp_sessionmaker
+    from tests.step_edit_auth_helper import step_editor_auth_headers
+
     s1 = copy.deepcopy(catalog_by_id["chop-thiet-dien-ba-diem"]["envelope"]["scene3d"])
 
     async def _run_api_matrix():
@@ -588,7 +596,7 @@ def test_fp6_concurrency_cancel_supersede_db_fault_isolation_and_multiprocess(ca
         async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as ac:
             # 1. Stale out-of-order client_seq rejected cleanly without overwriting newer commit
             sid_seq = f"fp6-seq-{uuid.uuid4().hex[:8]}"
-            h_seq = {"X-Axo-Client-Session": "fp6-seq-client-1"}
+            h_seq = step_editor_auth_headers(role="teacher", tag="fp6-seq")
             r_new = await ac.post(
                 "/api/simulation/steps/edit",
                 headers=h_seq,
@@ -629,7 +637,7 @@ def test_fp6_concurrency_cancel_supersede_db_fault_isolation_and_multiprocess(ca
 
             # 2. Pre-commit & post-commit cancel guarantees cancelled edit never persists across F5 reload!
             sid_canc = f"fp6-canc-{uuid.uuid4().hex[:8]}"
-            h_canc = {"X-Axo-Client-Session": "fp6-canc-client-1"}
+            h_canc = step_editor_auth_headers(role="teacher", tag="fp6-canc")
             r_commit_1 = await ac.post(
                 "/api/simulation/steps/edit",
                 headers=h_canc,
@@ -677,7 +685,7 @@ def test_fp6_concurrency_cancel_supersede_db_fault_isolation_and_multiprocess(ca
 
             # 3. Dependent concurrent POSTs on M and P
             sid_dep = f"fp6-dep-{uuid.uuid4().hex[:8]}"
-            h_dep = {"X-Axo-Client-Session": "fp6-dep-client-1"}
+            h_dep = step_editor_auth_headers(role="teacher", tag="fp6-dep")
             r_m, r_p = await asyncio.gather(
                 ac.post(
                     "/api/simulation/steps/edit",
@@ -715,9 +723,9 @@ def test_fp6_concurrency_cancel_supersede_db_fault_isolation_and_multiprocess(ca
             assert _find_obj(st_dep.json()["committed_scene"], "M")["xyz"] == ["0", "0", "9/2"]
             assert _find_obj(st_dep.json()["committed_scene"], "P")["xyz"] == ["4", "4/3", "0"]
 
-            # 4. Two unrelated client sessions never contaminate each other
-            h_u1 = {"X-Axo-Client-Session": f"user-a-{uuid.uuid4().hex[:6]}"}
-            h_u2 = {"X-Axo-Client-Session": f"user-b-{uuid.uuid4().hex[:6]}"}
+            # 4. Two unrelated authenticated teachers never contaminate each other
+            h_u1 = step_editor_auth_headers(role="teacher", tag="fp6-u1")
+            h_u2 = step_editor_auth_headers(role="teacher", tag="fp6-u2")
             shared_sid = f"shared-tab-{uuid.uuid4().hex[:6]}"
             ru1, ru2 = await asyncio.gather(
                 ac.post(
@@ -789,6 +797,15 @@ def test_fp6_concurrency_cancel_supersede_db_fault_isolation_and_multiprocess(ca
         db_file = tmp_dir / "mp_premerge.db"
         scene_file = tmp_dir / "s1.json"
         scene_file.write_text(json.dumps(s1), encoding="utf-8")
+        mp_eng = _mp_create_engine(
+            f"sqlite:///{db_file.as_posix()}",
+            connect_args={"check_same_thread": False},
+        )
+        mp_sess = _mp_sessionmaker(bind=mp_eng, autoflush=False, autocommit=False)
+        step_editor_auth_headers(mp_sess, role="teacher", tag="warm", raw_token="warm-tok-1234")
+        step_editor_auth_headers(mp_sess, role="teacher", tag="shared", raw_token="tok-shared-1234")
+        mp_eng.dispose()
+
         worker_py = tmp_dir / "mp_worker.py"
         worker_py.write_text(
             f"""
@@ -800,12 +817,12 @@ from app.main import app
 s1 = json.loads(pathlib.Path(sys.argv[2]).read_text(encoding="utf-8"))
 sid, tok, ratio, start_at = sys.argv[3], sys.argv[4], sys.argv[5], float(sys.argv[6])
 c = TestClient(app)
-c.get(f"/api/simulation/sessions/{{sid}}/state", headers={{"X-Axo-Client-Session": tok}})
+c.get(f"/api/simulation/sessions/{{sid}}/state", headers={{"Cookie": f"algosim_session={{tok}}"}})
 while time.time() < start_at:
     time.sleep(0.002)
 r = c.post(
     "/api/simulation/steps/edit",
-    headers={{"X-Axo-Client-Session": tok}},
+    headers={{"Cookie": f"algosim_session={{tok}}"}},
     json={{
         "session_id": sid,
         "problem_key": "chop-thiet-dien-ba-diem",

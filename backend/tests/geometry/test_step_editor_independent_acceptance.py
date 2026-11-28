@@ -30,7 +30,8 @@ DATA_DIR = REPO_DIR / "frontend" / "src" / "data"
 if str(BACKEND_DIR / "scripts") not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR / "scripts"))
 
-from app.ai.step_edit_route import execute_step_edit  # noqa: E402
+from app.ai.step_edit_route import execute_step_edit
+from tests.step_edit_auth_helper import step_editor_auth_headers  # noqa: E402
 from app.main import app  # noqa: E402
 from app.persistence.step_edit_models import ensure_step_edit_tables  # noqa: E402
 from app.simulation.geometry import (  # noqa: E402
@@ -414,20 +415,20 @@ def test_ind6_concurrent_session_edit_serialization(catalog_by_id, monkeypatch):
 
     s1 = copy.deepcopy(catalog_by_id["chop-thiet-dien-ba-diem"]["envelope"]["scene3d"])
     sid = f"ind6-{uuid.uuid4().hex[:10]}"
-    hdrs = {"X-Axo-Client-Session": f"ind6-client-{uuid.uuid4().hex[:8]}"}
+    hdrs = step_editor_auth_headers(role="teacher", tag="ind6")
 
-    orig_resolve = step_edit_router._resolve_owner_scope
+    orig_require = step_edit_router._require_step_editor_actor
     barrier = threading.Barrier(2, timeout=2.0)
 
-    def _synced_resolve(db, session_cookie, x_axo_client_session):
-        scope = orig_resolve(db, session_cookie, x_axo_client_session)
+    def _synced_require(db, session_cookie):
+        actor = orig_require(db, session_cookie)
         try:
             barrier.wait()
         except threading.BrokenBarrierError:
             pass
-        return scope
+        return actor
 
-    monkeypatch.setattr(step_edit_router, "_resolve_owner_scope", _synced_resolve)
+    monkeypatch.setattr(step_edit_router, "_require_step_editor_actor", _synced_require)
 
     # Single-thread barrier release via anyio threads inside AsyncClient + ASGITransport
     async def _run():
@@ -692,7 +693,7 @@ def test_group_b_negative_boundaries_and_concurrent_api(catalog_by_id):
 
     # 8. Concurrent API requests on same session produce deterministic state without corruption (IND-6)
     sid = f"ind-conc-{uuid.uuid4().hex[:10]}"
-    hdrs = {"X-Axo-Client-Session": f"ind-client-{uuid.uuid4().hex[:8]}"}
+    hdrs = step_editor_auth_headers(role="teacher", tag="ind-group-b")
 
     async def _run_concurrent_edits():
         async with httpx.AsyncClient(
