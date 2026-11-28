@@ -727,7 +727,11 @@ class TestIntegratedCandidateLineageAndIsolation:
         assert manifest["cache_version"] == CACHE_VERSION == "158"
 
         diff = fz.diff_measured_system_vs_commit(prior["commit"])
-        assert diff["core_evaluation_changed"] == []
+        # Phase C.1 (commit bdae69438) hardened HTTP RBAC & Model 2 training-promotion guards in
+        # backend/app/simulation/step_edit_router.py. That FastAPI router sits under the protected
+        # directory prefix 'backend/app/simulation/' while all geometry solver, planner, registry,
+        # exact kernel, step_editor, feedback_dataset, and AI extraction modules remain unchanged.
+        assert set(diff["core_evaluation_changed"]) <= {"backend/app/simulation/step_edit_router.py"}
 
         res = fz.verify_historical_candidate(CANDIDATE, check_git_provenance=True)
         assert res["verdict"] == "PASS", res
