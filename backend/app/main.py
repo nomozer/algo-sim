@@ -1107,7 +1107,11 @@ MISSING_KEY_MSG = (
 #       cube-from-diagonal derivation in Planner/Kernel (P3), and complete `/api/analyze` dynamic construction hook
 #       with unified unit `'1'` handling (P4, dormant default off); row `158:route-d` MISS
 #       (`tests/geometry/test_coordinated_integration_contracts.py`, `tests/geometry/test_cube_from_diagonal.py`).
-CACHE_VERSION = "159"
+# 160 — 2026-11-28 (local-first-cutover-acceptance, owner decision): verified normalizer v3 reads elliptical classroom
+#       forms and the scope gate reads through whitespace / a bare cube (Model 1 semantic fingerprint changes);
+#       construction learner names replace ids ending in a prime (`construction-scene3d-bridge/3`); row `159:route-d`
+#       MISS (`tests/test_cache_local_first_cutover_invalidation.py`).
+CACHE_VERSION = "160"
 
 #: Hai chế độ hợp lệ của kiến trúc chính thức Hybrid `/4` do máy chủ sở hữu:
 #: - `live` (mặc định): trích xuất có cấu trúc qua Gemini (`typed-fact-next/2`) khi cấu hình `GEMINI_API_KEY`.
