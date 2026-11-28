@@ -1111,7 +1111,11 @@ MISSING_KEY_MSG = (
 #       forms and the scope gate reads through whitespace / a bare cube (Model 1 semantic fingerprint changes);
 #       construction learner names replace ids ending in a prime (`construction-scene3d-bridge/3`); row `159:route-d`
 #       MISS (`tests/test_cache_local_first_cutover_invalidation.py`).
-CACHE_VERSION = "160"
+# 161 — 2026-11-28 (semantic-grounding-adaptive-construction, owner decision Phase 12): verified normalizer v4 + Source
+#       Gate generalization, CMR proof-goal refusal on the parser path, scope gate, local-first runs the full local chain
+#       before any provider fallback, construction coverage, Model 2 `trained_policy` reaches the `/api/analyze` hook;
+#       row `160:route-d` MISS (`tests/test_cache_semantic_grounding_v4_invalidation.py`).
+CACHE_VERSION = "161"
 
 #: Hai chế độ hợp lệ của kiến trúc chính thức Hybrid `/4` do máy chủ sở hữu:
 #: - `live` (mặc định): trích xuất có cấu trúc qua Gemini (`typed-fact-next/2`) khi cấu hình `GEMINI_API_KEY`.
