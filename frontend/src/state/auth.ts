@@ -40,9 +40,11 @@ export interface AuthUser {
   emailVerified?: boolean;
 }
 
-/** Trạng thái thư xác minh do máy chủ trả sau đăng ký / gửi lại (không phải "người nhận đã nhận"). */
+/** Trạng thái thư xác minh do máy chủ trả sau đăng ký / đăng nhập / gửi lại (không phải "người nhận đã nhận"). */
 export type VerificationStatus =
   | "queued"
+  | "pending"
+  | "verified"
   | "unavailable"
   | "not_applicable"
   | "already_verified"
@@ -117,7 +119,16 @@ interface AuthState {
     email?: string,
   ) => Promise<{ ok: boolean; updated?: boolean; error?: string }>;
   verifyEmail: (token: string) => Promise<{ ok: boolean; error?: string }>;
-  resendVerification: () => Promise<{ ok: boolean; status?: VerificationStatus; error?: string }>;
+  activateAccount: (
+    token: string,
+    newPassword: string,
+  ) => Promise<{ ok: boolean; activated?: boolean; error?: string }>;
+  resendVerification: () => Promise<{
+    ok: boolean;
+    status?: VerificationStatus;
+    retryAfterSeconds?: number;
+    error?: string;
+  }>;
   openAuthGate: (mode: "login" | "register") => void;
   closeAuthGate: () => void;
   clearError: () => void;
@@ -182,12 +193,15 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       return false;
     }
     const body = await res.json();
+    const verStatus = body?.verification?.status;
     set({
       user: body.user,
       entitlement: body.entitlement,
       busy: false,
       authGate: null,
       resolved: true,
+      lastVerificationStatus:
+        typeof verStatus === "string" ? (verStatus as VerificationStatus) : null,
     });
     return true;
   },
@@ -221,7 +235,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   logout: async () => {
     await fetch("/api/auth/logout", { ...OPTS, method: "POST" }).catch(() => null);
-    set({ user: null, entitlement: UNKNOWN, authGate: null });
+    set({ user: null, entitlement: UNKNOWN, authGate: null, lastVerificationStatus: null });
     await get().refresh();
   },
 
@@ -336,10 +350,35 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     return { ok: true };
   },
 
+  activateAccount: async (token, newPassword) => {
+    set({ busy: true, error: null });
+    const res = await fetch("/api/auth/activate", {
+      ...OPTS,
+      method: "POST",
+      body: JSON.stringify({ token, newPassword }),
+    }).catch(() => null);
+    if (!res || !res.ok) {
+      const err = res ? await errorOf(res) : "Không kết nối được máy chủ.";
+      set({ busy: false, error: err });
+      return { ok: false, error: err };
+    }
+    const body = await res.json().catch(() => ({}));
+    set({ busy: false, error: null });
+    return { ok: true, activated: Boolean(body?.activated ?? true) };
+  },
+
   resendVerification: async () => {
     const res = await fetch("/api/auth/verify-email/resend", { ...OPTS, method: "POST" }).catch(() => null);
     if (!res) return { ok: false, error: "Không kết nối được máy chủ." };
-    if (res.status === 429) return { ok: false, status: "throttled", error: await errorOf(res) };
+    if (res.status === 429) {
+      const retryRaw = Number.parseInt(res.headers.get("Retry-After") || "", 10);
+      return {
+        ok: false,
+        status: "throttled",
+        retryAfterSeconds: Number.isFinite(retryRaw) && retryRaw > 0 ? retryRaw : undefined,
+        error: await errorOf(res),
+      };
+    }
     if (!res.ok) return { ok: false, error: await errorOf(res) };
     const body = await res.json().catch(() => ({}));
     const status = typeof body?.status === "string" ? (body.status as VerificationStatus) : undefined;

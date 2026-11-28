@@ -39,6 +39,7 @@ const STATIC_PATH_TO_VIEW: Readonly<Record<string, Exclude<AppView, "not_found">
   "/forgot-password": "forgot",
   "/reset": "reset",
   "/verify-email": "verify",
+  "/activate": "activate",
   "/admin": "admin",
   "/account": "account",
 };
@@ -68,6 +69,8 @@ export function canonicalPathForView(
       return "/reset";
     case "verify":
       return "/verify-email";
+    case "activate":
+      return "/activate";
     case "admin":
       return "/admin";
     case "account":

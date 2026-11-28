@@ -3,6 +3,7 @@ import { useAuthStore } from "../state/auth";
 import { useAppStore } from "../state/store";
 import { useToastStore } from "./TopNav";
 import { IconAxoLogo } from "./icons";
+import { AuthGeometryBackdrop, type AuthGeometryVariant } from "./GeometricIllustrations";
 import {
   applyIntendedDestination,
   clearIntendedDestination,
@@ -27,7 +28,7 @@ export function AuthPageView({
   mode,
   initialEmailRecoveryAvailable = null,
 }: {
-  mode: "login" | "register" | "forgot" | "reset" | "verify";
+  mode: "login" | "register" | "forgot" | "reset" | "verify" | "activate";
   initialEmailRecoveryAvailable?: boolean | null;
 }) {
   const goHome = useAppStore((s) => s.goHome);
@@ -43,6 +44,7 @@ export function AuthPageView({
   const fetchRecoveryStatus = useAuthStore((s) => s.fetchRecoveryStatus);
   const resetPassword = useAuthStore((s) => s.resetPassword);
   const verifyEmail = useAuthStore((s) => s.verifyEmail);
+  const activateAccount = useAuthStore((s) => s.activateAccount);
   const resendVerification = useAuthStore((s) => s.resendVerification);
   const clearError = useAuthStore((s) => s.clearError);
   const busy = useAuthStore((s) => s.busy);
@@ -96,22 +98,42 @@ export function AuthPageView({
   });
 
   const [forgotEmail, setForgotEmail] = useState("");
+  const [forgotSubmittedEmail, setForgotSubmittedEmail] = useState("");
   const [forgotEmailErr, setForgotEmailErr] = useState("");
-  const [forgotSent, setForgotSent] = useState(false);
+  const [forgotStep, setForgotStep] = useState<"request" | "sent">("request");
+  const [forgotCooldown, setForgotCooldown] = useState(0);
   const [forgotBanner, setForgotBanner] = useState<{ tone: "warn" | "neutral" | ""; text: string }>({
     tone: "neutral",
     text: "",
   });
 
+  const lastVerificationStatus = useAuthStore((s) => s.lastVerificationStatus);
   const [resetToken, setResetToken] = useState(() => readQueryToken("reset_token"));
+  const [tokenFromLink, setTokenFromLink] = useState(() => Boolean(readQueryToken("reset_token")));
   const [verifyToken] = useState(() => (mode === "verify" ? readQueryToken("token") : ""));
+  const [activateToken] = useState(() => (mode === "activate" ? readQueryToken("token") : ""));
+  const [activatePw, setActivatePw] = useState("");
+  const [activatePwConfirm, setActivatePwConfirm] = useState("");
+  const [showActivatePw, setShowActivatePw] = useState(false);
+  const [showActivatePwConfirm, setShowActivatePwConfirm] = useState(false);
+  const [activateErrors, setActivateErrors] = useState<{ pw?: string; pwConfirm?: string }>({});
+  const [activateDone, setActivateDone] = useState(false);
+  const [activateBanner, setActivateBanner] = useState<{ tone: "warn" | "neutral" | ""; text: string }>({
+    tone: "",
+    text: "",
+  });
   const [verifyState, setVerifyState] = useState<"idle" | "done" | "failed">("idle");
   const [verifyMessage, setVerifyMessage] = useState("");
+  const [verifyCooldown, setVerifyCooldown] = useState(() =>
+    mode === "verify" && !readQueryToken("token") && useAuthStore.getState().lastVerificationStatus === "queued"
+      ? 60
+      : 0,
+  );
   const [resendNote, setResendNote] = useState<{ tone: "warn" | "neutral"; text: string } | null>(null);
 
   // Token trong liên kết thư: gỡ khỏi thanh địa chỉ và lịch sử ngay sau khi đọc, và không gửi Referer từ trang này.
   useEffect(() => {
-    if (mode !== "reset" && mode !== "verify") return;
+    if (mode !== "reset" && mode !== "verify" && mode !== "activate") return;
     if (typeof document === "undefined") return;
     const meta = document.createElement("meta");
     meta.name = "referrer";
@@ -124,7 +146,7 @@ export function AuthPageView({
         window.history.replaceState(
           window.history.state,
           "",
-          mode === "reset" ? "/reset" : "/verify-email",
+          mode === "reset" ? "/reset" : mode === "activate" ? "/activate" : "/verify-email",
         );
       }
     } catch {
@@ -163,14 +185,44 @@ export function AuthPageView({
     setShowRegPwConfirm(false);
     setForgotEmailErr("");
     setForgotBanner({ tone: "neutral", text: "" });
-    setForgotSent(false);
+    setForgotStep("request");
+    setForgotSubmittedEmail("");
+    setForgotCooldown(0);
     setResetErrors({});
     setResetBanner({ tone: "", text: "" });
     setResetPw("");
     setResetPwConfirm("");
     setShowResetPw(false);
     setShowResetPwConfirm(false);
-  }, [mode, clearError]);
+    setActivateErrors({});
+    setActivateBanner({ tone: "", text: "" });
+    setActivatePw("");
+    setActivatePwConfirm("");
+    setShowActivatePw(false);
+    setShowActivatePwConfirm(false);
+    if (mode === "activate" && activateToken && typeof document !== "undefined") {
+      requestAnimationFrame(() => {
+        (document.getElementById("activate-pw-input") as HTMLElement | null)?.focus();
+      });
+    }
+    if (mode === "reset" && tokenFromLink && typeof document !== "undefined") {
+      requestAnimationFrame(() => {
+        (document.getElementById("reset-pw-input") as HTMLElement | null)?.focus();
+      });
+    }
+  }, [mode, clearError, tokenFromLink, activateToken]);
+
+  useEffect(() => {
+    if (forgotCooldown <= 0) return;
+    const t = window.setTimeout(() => setForgotCooldown((c) => Math.max(0, c - 1)), 1000);
+    return () => window.clearTimeout(t);
+  }, [forgotCooldown]);
+
+  useEffect(() => {
+    if (verifyCooldown <= 0) return;
+    const t = window.setTimeout(() => setVerifyCooldown((c) => Math.max(0, c - 1)), 1000);
+    return () => window.clearTimeout(t);
+  }, [verifyCooldown]);
 
   const hasSessionHint =
     typeof window !== "undefined" &&
@@ -229,6 +281,15 @@ export function AuthPageView({
       setShowLoginPw(false);
       if (currentUser.mustChangePassword) {
         setView("reset");
+        return;
+      }
+      const verStatus = useAuthStore.getState().lastVerificationStatus;
+      if (
+        currentUser.role !== "admin" &&
+        !currentUser.emailVerified &&
+        (verStatus === "queued" || verStatus === "pending")
+      ) {
+        setView("verify");
         return;
       }
       const pending = consumeIntendedDestination();
@@ -300,16 +361,16 @@ export function AuthPageView({
       setRegPwConfirm("");
       setShowRegPw(false);
       setShowRegPwConfirm(false);
-      if (useAuthStore.getState().lastVerificationStatus === "queued") {
-        useToastStore.getState().showToast({
-          tone: "success",
-          title: "Đã gửi email xác minh",
-          description: `Mở thư gửi tới ${em} và bấm liên kết để xác minh địa chỉ email.`,
-          durationMs: 8000,
-        });
-      }
       if (currentUser.mustChangePassword) {
         setView("reset");
+        return;
+      }
+      if (
+        currentUser.role !== "admin" &&
+        !currentUser.emailVerified &&
+        useAuthStore.getState().lastVerificationStatus === "queued"
+      ) {
+        setView("verify");
         return;
       }
       const pending = consumeIntendedDestination();
@@ -335,6 +396,34 @@ export function AuthPageView({
     }
   };
 
+  const submitForgotEmail = async (em: string) => {
+    setForgotEmailErr("");
+    const res = await requestPasswordReset(em);
+    if (res.ok) {
+      setAuthResetEmail(em);
+      const smtpReady = Boolean(res.smtpConfigured);
+      if (smtpReady) {
+        setForgotSubmittedEmail(em);
+        setForgotStep("sent");
+        setForgotCooldown(60);
+        setForgotBanner({
+          tone: "neutral",
+          text: res.message || RECOVERY_NEUTRAL_MESSAGE,
+        });
+        requestAnimationFrame(() => focusById("forgot-sent-panel"));
+      } else {
+        setEmailRecoveryAvailable(false);
+        setForgotStep("request");
+        setForgotBanner({ tone: "neutral", text: "" });
+      }
+    } else {
+      setForgotBanner({
+        tone: "warn",
+        text: res.error || res.message || "Không gửi được yêu cầu đặt lại mật khẩu.",
+      });
+    }
+  };
+
   const handleForgotSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (emailRecoveryAvailable !== true || busy) {
@@ -351,27 +440,7 @@ export function AuthPageView({
       focusById("forgot-email-input");
       return;
     }
-    setForgotEmailErr("");
-    const res = await requestPasswordReset(em);
-    if (res.ok) {
-      setAuthResetEmail(em);
-      const smtpReady = Boolean(res.smtpConfigured);
-      setForgotSent(smtpReady);
-      if (smtpReady) {
-        setForgotBanner({
-          tone: "neutral",
-          text: res.message || RECOVERY_NEUTRAL_MESSAGE,
-        });
-      } else {
-        setEmailRecoveryAvailable(false);
-        setForgotBanner({ tone: "neutral", text: "" });
-      }
-    } else {
-      setForgotBanner({
-        tone: "warn",
-        text: res.error || res.message || "Không gửi được yêu cầu đặt lại mật khẩu.",
-      });
-    }
+    await submitForgotEmail(em);
   };
 
   const handleResetSubmit = async (e: React.FormEvent) => {
@@ -430,20 +499,31 @@ export function AuthPageView({
     goHome();
   };
 
+  const authGeoVariant: AuthGeometryVariant =
+    mode === "login"
+      ? "login"
+      : mode === "register"
+        ? "register"
+        : mode === "forgot" || mode === "reset"
+          ? "recovery"
+          : "verify";
+
   const renderTopBar = () => (
-    <div className="auth-top-bar">
-      <button
-        type="button"
-        className="auth-brand-link"
-        data-auth-home="1"
-        aria-label="Về Trang chủ"
-        title="Về Trang chủ"
-        onClick={handleAuthBrandExit}
-      >
-        <IconAxoLogo size={26} />
-        <span>Axo</span>
-      </button>
-    </div>
+    <>
+      <div className="auth-top-bar">
+        <button
+          type="button"
+          className="auth-brand-link is-icon-only"
+          data-auth-home="1"
+          aria-label="Axo – Về trang chủ"
+          title="Axo – Về trang chủ"
+          onClick={handleAuthBrandExit}
+        >
+          <IconAxoLogo size={36} />
+        </button>
+      </div>
+      <AuthGeometryBackdrop variant={authGeoVariant} />
+    </>
   );
 
   if ((mode === "login" || mode === "register") && !authResolved && hasSessionHint) {
@@ -456,7 +536,7 @@ export function AuthPageView({
         <div className="auth-standalone-shell">
           {renderTopBar()}
           <div className="auth-center-stage">
-            <div className="auth-card">
+            <div key={`${mode}-checking`} className="auth-card axo-auth-card-enter">
               <div className="auth-checking-state" id="auth-session-checking" role="status">
                 <span className="auth-checking-spinner" aria-hidden="true" />
                 <span>Đang kiểm tra phiên đăng nhập...</span>
@@ -477,7 +557,7 @@ export function AuthPageView({
         <div className="auth-standalone-shell">
           {renderTopBar()}
           <div className="auth-center-stage">
-            <div className="auth-card">
+            <div key={mode} className="auth-card axo-auth-card-enter">
               <div className="auth-head">
                 <h1 className="auth-title">Đăng nhập</h1>
                 <p className="auth-subtitle">Nhập email hoặc tên đăng nhập và mật khẩu để tiếp tục trên Axo.</p>
@@ -622,7 +702,7 @@ export function AuthPageView({
         <div className="auth-standalone-shell">
           {renderTopBar()}
           <div className="auth-center-stage">
-            <div className="auth-card">
+            <div key={mode} className="auth-card axo-auth-card-enter">
               <div className="auth-head">
                 <h1 className="auth-title">Tạo tài khoản</h1>
                 <p className="auth-subtitle">
@@ -829,6 +909,218 @@ export function AuthPageView({
     );
   }
 
+  if (mode === "activate") {
+    const handleActivateSubmit = async (e: React.FormEvent) => {
+      e.preventDefault();
+      if (busy || !activateToken) return;
+      const errs: { pw?: string; pwConfirm?: string } = {};
+      if (!activatePw) {
+        errs.pw = "Vui lòng nhập mật khẩu mới.";
+      } else if (activatePw.length < 8) {
+        errs.pw = "Mật khẩu cần có tối thiểu 8 ký tự.";
+      }
+      if (!activatePwConfirm) {
+        errs.pwConfirm = "Vui lòng nhập lại mật khẩu.";
+      } else if (activatePw !== activatePwConfirm) {
+        errs.pwConfirm = "Mật khẩu xác nhận không khớp.";
+      }
+      if (errs.pw || errs.pwConfirm) {
+        setActivateErrors(errs);
+        setActivateBanner({ tone: "", text: "" });
+        focusById(errs.pw ? "activate-pw-input" : "activate-pw-confirm-input");
+        return;
+      }
+      setActivateErrors({});
+      const res = await activateAccount(activateToken, activatePw);
+      if (res.ok) {
+        setActivateDone(true);
+        setActivatePw("");
+        setActivatePwConfirm("");
+        setActivateBanner({
+          tone: "",
+          text: "Tài khoản của bạn đã được kích hoạt và xác minh email thành công. Bạn có thể đăng nhập bằng mật khẩu vừa thiết lập.",
+        });
+      } else {
+        setActivateBanner({
+          tone: "warn",
+          text: res.error ?? "Không kích hoạt được tài khoản.",
+        });
+      }
+    };
+
+    const missingActivateToken = !activateToken && !activateDone;
+    return (
+      <section className="axo-page-view active" id="view-activate" aria-label="Kích hoạt tài khoản Axo">
+        <div className="auth-standalone-shell">
+          {renderTopBar()}
+          <div className="auth-center-stage">
+            <div key={mode} className="auth-card axo-auth-card-enter">
+              <div className="auth-head">
+                <h1 className="auth-title">
+                  {activateDone ? "Kích hoạt tài khoản thành công" : "Kích hoạt tài khoản"}
+                </h1>
+                <p className="auth-subtitle">
+                  {activateDone
+                    ? "Email của bạn đã được xác minh và mật khẩu đăng nhập lần đầu đã sẵn sàng."
+                    : "Xác nhận quyền sở hữu email và thiết lập mật khẩu đăng nhập lần đầu cho tài khoản Axo."}
+                </p>
+              </div>
+
+              {activateDone ? (
+                <div className="auth-step-panel" id="activate-done-box">
+                  <div className="auth-feedback-banner neutral visible" id="activate-success-banner" role="status">
+                    <span>
+                      {activateBanner.text ||
+                        "Tài khoản của bạn đã được kích hoạt và xác minh email thành công. Bạn có thể đăng nhập bằng mật khẩu vừa thiết lập."}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn-auth-submit"
+                    id="btn-activate-done-login"
+                    onClick={() => setView("login")}
+                  >
+                    <span>Đăng nhập ngay</span>
+                  </button>
+                </div>
+              ) : missingActivateToken ? (
+                <>
+                  <div className="auth-feedback-banner warn visible" id="activate-error-banner" role="alert">
+                    <AuthInlineAlertIcon />
+                    <span>
+                      Liên kết kích hoạt không đầy đủ hoặc không hợp lệ. Vui lòng mở lại liên kết trong email hoặc liên hệ Quản trị viên.
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn-auth-submit"
+                    id="btn-activate-to-login"
+                    onClick={() => setView("login")}
+                  >
+                    <span>Quay về Đăng nhập</span>
+                  </button>
+                </>
+              ) : (
+                <form className="auth-form" id="form-activate" noValidate onSubmit={(e) => void handleActivateSubmit(e)}>
+                  <div
+                    className={`auth-feedback-banner${activateBanner.tone ? ` ${activateBanner.tone}` : ""}${activateBanner.text ? " visible" : ""}`}
+                    id="activate-feedback-banner"
+                    role={activateBanner.tone === "warn" ? "alert" : "status"}
+                  >
+                    {activateBanner.tone === "warn" && <AuthInlineAlertIcon />}
+                    <span>{activateBanner.text}</span>
+                  </div>
+                  <p className="auth-step-hint" id="activate-link-ready-hint">
+                    Liên kết kích hoạt đã được nạp an toàn. Thiết lập mật khẩu bên dưới để kích hoạt tài khoản và xác minh email.
+                  </p>
+                  <div className="auth-field">
+                    <div className="auth-label-row">
+                      <label className="auth-label" htmlFor="activate-pw-input">
+                        Mật khẩu mới
+                      </label>
+                      <span className="auth-field-meta-hint" id="hint-activate-pw">
+                        Tối thiểu 8 ký tự
+                      </span>
+                    </div>
+                    <div className="auth-input-wrap">
+                      <input
+                        type={showActivatePw ? "text" : "password"}
+                        id="activate-pw-input"
+                        className={`auth-input has-toggle${activateErrors.pw ? " is-invalid" : ""}`}
+                        placeholder="Tạo mật khẩu đăng nhập"
+                        value={activatePw}
+                        onChange={(e) => {
+                          setActivatePw(e.target.value);
+                          if (activateErrors.pw) setActivateErrors((p) => ({ ...p, pw: undefined }));
+                        }}
+                        aria-invalid={Boolean(activateErrors.pw)}
+                        aria-describedby={activateErrors.pw ? "hint-activate-pw err-activate-pw" : "hint-activate-pw"}
+                        autoComplete="new-password"
+                      />
+                      <PwToggleButton
+                        id="btn-toggle-activate-pw"
+                        targetId="activate-pw-input"
+                        shown={showActivatePw}
+                        onToggle={() => setShowActivatePw((v) => !v)}
+                      />
+                    </div>
+                    <div
+                      className={`field-inline-error${activateErrors.pw ? " visible" : ""}`}
+                      id="err-activate-pw"
+                      role="alert"
+                    >
+                      {activateErrors.pw && <AuthInlineAlertIcon />}
+                      <span>{activateErrors.pw}</span>
+                    </div>
+                  </div>
+                  <div className="auth-field">
+                    <label className="auth-label" htmlFor="activate-pw-confirm-input">
+                      Xác nhận mật khẩu
+                    </label>
+                    <div className="auth-input-wrap">
+                      <input
+                        type={showActivatePwConfirm ? "text" : "password"}
+                        id="activate-pw-confirm-input"
+                        className={`auth-input has-toggle${activateErrors.pwConfirm ? " is-invalid" : ""}`}
+                        placeholder="Nhập lại mật khẩu"
+                        value={activatePwConfirm}
+                        onChange={(e) => {
+                          setActivatePwConfirm(e.target.value);
+                          if (activateErrors.pwConfirm) setActivateErrors((p) => ({ ...p, pwConfirm: undefined }));
+                        }}
+                        aria-invalid={Boolean(activateErrors.pwConfirm)}
+                        aria-describedby={activateErrors.pwConfirm ? "err-activate-pw-confirm" : undefined}
+                        autoComplete="new-password"
+                      />
+                      <PwToggleButton
+                        id="btn-toggle-activate-pw-confirm"
+                        targetId="activate-pw-confirm-input"
+                        shown={showActivatePwConfirm}
+                        onToggle={() => setShowActivatePwConfirm((v) => !v)}
+                      />
+                    </div>
+                    <div
+                      className={`field-inline-error${activateErrors.pwConfirm ? " visible" : ""}`}
+                      id="err-activate-pw-confirm"
+                      role="alert"
+                    >
+                      {activateErrors.pwConfirm && <AuthInlineAlertIcon />}
+                      <span>{activateErrors.pwConfirm}</span>
+                    </div>
+                  </div>
+                  <button
+                    type="submit"
+                    className={`btn-auth-submit${busy ? " is-loading" : ""}`}
+                    id="btn-activate-submit"
+                    disabled={busy}
+                    aria-busy={busy}
+                  >
+                    {busy && <span className="auth-btn-spinner" aria-hidden="true" />}
+                    <span>{busy ? "Đang kích hoạt..." : "Kích hoạt tài khoản"}</span>
+                  </button>
+                </form>
+              )}
+
+              {!activateDone && !missingActivateToken && (
+                <div className="auth-footer-Switch">
+                  <button
+                    type="button"
+                    className="btn-text-link"
+                    id="btn-activate-to-login"
+                    onClick={() => setView("login")}
+                  >
+                    ← Quay về Đăng nhập
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+          <div className="auth-bottom-spacer" />
+        </div>
+      </section>
+    );
+  }
+
   if (mode === "verify") {
     const handleVerify = async () => {
       if (busy || !verifyToken) return;
@@ -842,12 +1134,17 @@ export function AuthPageView({
       }
     };
     const handleResend = async () => {
+      if (busy || verifyCooldown > 0) return;
       const res = await resendVerification();
       if (res.status === "queued") {
+        setVerifyCooldown(60);
         setResendNote({ tone: "neutral", text: "Đã gửi lại email xác minh. Vui lòng kiểm tra hộp thư." });
       } else if (res.status === "already_verified") {
         setVerifyState("done");
         setResendNote(null);
+      } else if (res.status === "throttled") {
+        setVerifyCooldown(res.retryAfterSeconds ?? 60);
+        setResendNote({ tone: "warn", text: res.error ?? "Bạn vừa yêu cầu gửi thư xác minh. Vui lòng đợi một chút rồi thử lại." });
       } else if (res.status === "unavailable") {
         setResendNote({ tone: "warn", text: "Hệ thống hiện chưa gửi được email. Vui lòng thử lại sau." });
       } else {
@@ -861,24 +1158,37 @@ export function AuthPageView({
       } else if (current.role === "admin") {
         setView("admin");
       } else {
-        useAppStore.getState().setGuestEnteredApp(true);
-        goHome();
+        const pending = consumeIntendedDestination();
+        if (pending) {
+          applyIntendedDestination(pending, current);
+        } else {
+          useAppStore.getState().setGuestEnteredApp(true);
+          goHome();
+          restoreSavedDraftIfEmpty();
+        }
       }
     };
-    const missingToken = !verifyToken && verifyState === "idle";
     const canResend = Boolean(user && user.role !== "admin" && !user.emailVerified);
+    const isCheckInboxMode = !verifyToken && verifyState === "idle" && canResend;
+    const missingToken = !verifyToken && verifyState === "idle" && !canResend;
     return (
       <section className="axo-page-view active" id="view-verify" aria-label="Xác minh email Axo">
         <div className="auth-standalone-shell">
           {renderTopBar()}
           <div className="auth-center-stage">
-            <div className="auth-card">
+            <div key={mode} className="auth-card axo-auth-card-enter">
               <div className="auth-head">
-                <h1 className="auth-title">Xác minh email</h1>
+                <h1 className="auth-title">
+                  {isCheckInboxMode ? "Kiểm tra email của bạn" : "Xác minh email"}
+                </h1>
                 <p className="auth-subtitle">
                   {verifyState === "done"
                     ? "Địa chỉ email của bạn đã được xác minh."
-                    : "Xác nhận rằng bạn sở hữu địa chỉ email của tài khoản Axo."}
+                    : isCheckInboxMode
+                      ? lastVerificationStatus === "pending"
+                        ? "Tài khoản của bạn chưa xác minh email. Vui lòng mở liên kết xác minh đã gửi tới hộp thư bên dưới."
+                        : "Chúng tôi đã gửi liên kết xác minh tới địa chỉ email bên dưới."
+                      : "Xác nhận rằng bạn sở hữu địa chỉ email của tài khoản Axo."}
                 </p>
               </div>
 
@@ -891,6 +1201,50 @@ export function AuthPageView({
                     <span>{user ? "Tiếp tục vào Axo" : "Đăng nhập"}</span>
                   </button>
                 </>
+              )}
+
+              {isCheckInboxMode && user && (
+                <div className="auth-step-panel" id="verify-check-inbox-box" tabIndex={-1}>
+                  <div className="auth-step-email-pill" id="verify-target-email">
+                    {user.email}
+                  </div>
+                  <p className="auth-step-hint">
+                    Mở hộp thư (gồm cả mục Thư rác) và bấm vào liên kết xác minh để hoàn tất. Liên kết có hiệu lực trong 24 giờ.
+                  </p>
+                  {resendNote && (
+                    <div
+                      className={`auth-feedback-banner ${resendNote.tone} visible`}
+                      id="verify-resend-note"
+                      role={resendNote.tone === "warn" ? "alert" : "status"}
+                    >
+                      {resendNote.tone === "warn" && <AuthInlineAlertIcon />}
+                      <span>{resendNote.text}</span>
+                    </div>
+                  )}
+                  <div className="auth-step-actions">
+                    <button
+                      type="button"
+                      className="btn-auth-submit"
+                      id="btn-verify-resend"
+                      disabled={busy || verifyCooldown > 0}
+                      onClick={() => void handleResend()}
+                    >
+                      <span>
+                        {verifyCooldown > 0
+                          ? `Gửi lại email xác minh (${verifyCooldown}s)`
+                          : "Gửi lại email xác minh"}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-auth-secondary"
+                      id="btn-verify-continue"
+                      onClick={continueAfterVerify}
+                    >
+                      <span>Tiếp tục vào Axo</span>
+                    </button>
+                  </div>
+                </div>
               )}
 
               {(verifyState === "failed" || missingToken) && (
@@ -913,8 +1267,18 @@ export function AuthPageView({
                     </div>
                   )}
                   {canResend ? (
-                    <button type="button" className="btn-auth-submit" id="btn-verify-resend" onClick={() => void handleResend()}>
-                      <span>Gửi lại email xác minh</span>
+                    <button
+                      type="button"
+                      className="btn-auth-submit"
+                      id="btn-verify-resend"
+                      disabled={busy || verifyCooldown > 0}
+                      onClick={() => void handleResend()}
+                    >
+                      <span>
+                        {verifyCooldown > 0
+                          ? `Gửi lại email xác minh (${verifyCooldown}s)`
+                          : "Gửi lại email xác minh"}
+                      </span>
                     </button>
                   ) : (
                     <button type="button" className="btn-auth-submit" id="btn-verify-continue" onClick={continueAfterVerify}>
@@ -924,7 +1288,7 @@ export function AuthPageView({
                 </>
               )}
 
-              {verifyState === "idle" && !missingToken && (
+              {verifyState === "idle" && !missingToken && !isCheckInboxMode && (
                 <button
                   type="button"
                   className={`btn-auth-submit${busy ? " is-loading" : ""}`}
@@ -948,20 +1312,25 @@ export function AuthPageView({
   if (mode === "forgot") {
     const recoveryChecking = emailRecoveryAvailable === null;
     const recoveryDisabled = emailRecoveryAvailable === false;
+    const isForgotSentStep = emailRecoveryAvailable === true && forgotStep === "sent";
     return (
       <section className="axo-page-view active" id="view-forgot" aria-label="Quên mật khẩu Axo">
         <div className="auth-standalone-shell">
           {renderTopBar()}
           <div className="auth-center-stage">
-            <div className="auth-card">
+            <div key={mode} className="auth-card axo-auth-card-enter">
               <div className="auth-head">
-                <h1 className="auth-title">Quên mật khẩu?</h1>
+                <h1 className="auth-title">
+                  {isForgotSentStep ? "Kiểm tra email của bạn" : "Quên mật khẩu?"}
+                </h1>
                 <p className="auth-subtitle">
                   {recoveryChecking
                     ? "Đang kiểm tra trạng thái khôi phục mật khẩu của hệ thống."
                     : recoveryDisabled
                       ? "Khôi phục mật khẩu qua email hiện chưa khả dụng trên hệ thống này."
-                      : "Nhập địa chỉ email của bạn để nhận hướng dẫn đặt lại mật khẩu."}
+                      : isForgotSentStep
+                        ? "Yêu cầu khôi phục mật khẩu đã được tiếp nhận cho địa chỉ bên dưới."
+                        : "Nhập địa chỉ email của bạn để nhận hướng dẫn đặt lại mật khẩu."}
                 </p>
               </div>
 
@@ -1013,7 +1382,7 @@ export function AuthPageView({
                 </>
               )}
 
-              {emailRecoveryAvailable === true && (
+              {emailRecoveryAvailable === true && !isForgotSentStep && (
                 <>
                   {forgotBanner.text && (
                     <div
@@ -1071,9 +1440,88 @@ export function AuthPageView({
                       aria-busy={busy}
                     >
                       {busy && <span className="auth-btn-spinner" aria-hidden="true" />}
-                      <span>{busy ? "Đang gửi..." : forgotSent ? "Gửi lại hướng dẫn" : "Gửi hướng dẫn"}</span>
+                      <span>{busy ? "Đang gửi..." : "Gửi hướng dẫn"}</span>
                     </button>
                   </form>
+
+                  <div className="auth-footer-Switch">
+                    <button
+                      type="button"
+                      className="btn-text-link"
+                      id="btn-forgot-to-login"
+                      onClick={() => setView("login")}
+                    >
+                      ← Quay về Đăng nhập
+                    </button>
+                    <span aria-hidden="true"> · </span>
+                    <button
+                      type="button"
+                      className="btn-text-link"
+                      id="btn-forgot-have-token"
+                      onClick={() => setView("reset")}
+                    >
+                      Nhập mã khôi phục →
+                    </button>
+                  </div>
+                </>
+              )}
+
+              {isForgotSentStep && (
+                <>
+                  <div className="auth-step-panel" id="forgot-sent-panel" tabIndex={-1}>
+                    {forgotSubmittedEmail && (
+                      <div className="auth-step-email-pill" id="forgot-sent-email">
+                        {forgotSubmittedEmail}
+                      </div>
+                    )}
+                    <div
+                      className={`auth-feedback-banner ${forgotBanner.tone || "neutral"} visible`}
+                      id="forgot-feedback-banner"
+                      role={forgotBanner.tone === "warn" ? "alert" : "status"}
+                    >
+                      {forgotBanner.tone === "warn" && <AuthInlineAlertIcon />}
+                      <span>{forgotBanner.text || RECOVERY_NEUTRAL_MESSAGE}</span>
+                    </div>
+                    <p className="auth-step-hint">
+                      Mở hộp thư (gồm cả mục Thư rác) và bấm vào liên kết đặt lại mật khẩu. Liên kết có hiệu lực trong 15 phút.
+                    </p>
+                    <div className="auth-step-actions">
+                      <button
+                        type="button"
+                        className={`btn-auth-submit${busy ? " is-loading" : ""}`}
+                        id="btn-forgot-resend"
+                        disabled={busy || forgotCooldown > 0}
+                        aria-busy={busy}
+                        onClick={() => {
+                          if (!busy && forgotCooldown <= 0 && forgotSubmittedEmail) {
+                            void submitForgotEmail(forgotSubmittedEmail);
+                          }
+                        }}
+                      >
+                        {busy && <span className="auth-btn-spinner" aria-hidden="true" />}
+                        <span>
+                          {busy
+                            ? "Đang gửi..."
+                            : forgotCooldown > 0
+                              ? `Gửi lại hướng dẫn (${forgotCooldown}s)`
+                              : "Gửi lại hướng dẫn"}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-auth-secondary"
+                        id="btn-forgot-change-email"
+                        disabled={busy}
+                        onClick={() => {
+                          setForgotStep("request");
+                          setForgotBanner({ tone: "neutral", text: "" });
+                          requestAnimationFrame(() => focusById("forgot-email-input"));
+                        }}
+                      >
+                        <span>Đổi địa chỉ email</span>
+                      </button>
+                    </div>
+                  </div>
 
                   <div className="auth-footer-Switch">
                     <button
@@ -1109,165 +1557,224 @@ export function AuthPageView({
       <div className="auth-standalone-shell">
         {renderTopBar()}
         <div className="auth-center-stage">
-          <div className="auth-card">
+          <div key={mode} className="auth-card axo-auth-card-enter">
             <div className="auth-head">
-              <h1 className="auth-title">Đặt lại mật khẩu</h1>
-              <p className="auth-subtitle">Nhập mật khẩu mới cho tài khoản Axo của bạn.</p>
+              <h1 className="auth-title">
+                {resetDone ? "Đặt lại mật khẩu thành công" : "Đặt lại mật khẩu"}
+              </h1>
+              <p className="auth-subtitle">
+                {resetDone
+                  ? "Mật khẩu mới của bạn đã được cập nhật an toàn."
+                  : user?.mustChangePassword
+                    ? "Quản trị viên đã yêu cầu đặt lại mật khẩu cho tài khoản này. Vui lòng tạo mật khẩu mới để tiếp tục."
+                    : "Nhập mật khẩu mới cho tài khoản Axo của bạn."}
+              </p>
             </div>
 
-            <form className="auth-form" id="reset-valid-box" noValidate onSubmit={(e) => void handleResetSubmit(e)}>
-              <div
-                className={`auth-feedback-banner${resetBanner.tone ? ` ${resetBanner.tone}` : ""}${resetBanner.text || resetDone ? " visible" : ""}`}
-                id="reset-success-banner"
-                role={resetBanner.tone === "warn" ? "alert" : "status"}
-              >
-                {resetBanner.tone === "warn" && <AuthInlineAlertIcon />}
-                <span>
-                  {resetBanner.text ||
-                    "Mật khẩu của bạn đã được đặt lại thành công. Bạn có thể đăng nhập bằng mật khẩu mới."}
-                </span>
+            {resetDone ? (
+              <div className="auth-step-panel" id="reset-done-box">
+                <div
+                  className="auth-feedback-banner neutral visible"
+                  id="reset-success-banner"
+                  role="status"
+                >
+                  <span>
+                    {resetBanner.text ||
+                      "Mật khẩu của bạn đã được đặt lại thành công. Bạn có thể đăng nhập bằng mật khẩu mới."}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  className="btn-auth-submit"
+                  id="btn-reset-done-login"
+                  onClick={() => {
+                    if (user && !user.mustChangePassword) {
+                      if (user.role === "admin") setView("admin");
+                      else goHome();
+                    } else {
+                      setView("login");
+                    }
+                  }}
+                >
+                  <span>{user ? "Tiếp tục vào Axo" : "Đăng nhập ngay"}</span>
+                </button>
               </div>
-              {resetBanner.tone === "warn" && !user?.mustChangePassword && (
+            ) : (
+              <form className="auth-form" id="reset-valid-box" noValidate onSubmit={(e) => void handleResetSubmit(e)}>
+                <div
+                  className={`auth-feedback-banner${resetBanner.tone ? ` ${resetBanner.tone}` : ""}${resetBanner.text ? " visible" : ""}`}
+                  id="reset-success-banner"
+                  role={resetBanner.tone === "warn" ? "alert" : "status"}
+                >
+                  {resetBanner.tone === "warn" && <AuthInlineAlertIcon />}
+                  <span>{resetBanner.text}</span>
+                </div>
+                {resetBanner.tone === "warn" && !user?.mustChangePassword && (
+                  <div className="auth-step-actions">
+                    <button
+                      type="button"
+                      className="btn-text-link"
+                      id="btn-reset-request-new-link"
+                      onClick={() => setView("forgot")}
+                    >
+                      Yêu cầu liên kết đặt lại mới →
+                    </button>
+                    {tokenFromLink && (
+                      <button
+                        type="button"
+                        className="btn-text-link"
+                        id="btn-reset-enter-manual-token"
+                        onClick={() => {
+                          setTokenFromLink(false);
+                          setResetToken("");
+                          requestAnimationFrame(() => focusById("reset-token-input"));
+                        }}
+                      >
+                        Hoặc nhập mã khôi phục thủ công
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                {!user?.mustChangePassword && tokenFromLink && (
+                  <p className="auth-step-hint" id="reset-link-ready-hint">
+                    Liên kết khôi phục đã được nạp an toàn. Nhập mật khẩu mới bên dưới để hoàn tất.
+                  </p>
+                )}
+
+                {!user?.mustChangePassword && !tokenFromLink && (
+                  <div className="auth-field">
+                    <label className="auth-label" htmlFor="reset-token-input">
+                      Mã khôi phục
+                    </label>
+                    <input
+                      type="text"
+                      id="reset-token-input"
+                      className={`auth-input${resetErrors.token ? " is-invalid" : ""}`}
+                      placeholder="Nhập mã khôi phục gồm chữ và số"
+                      value={resetToken}
+                      onChange={(e) => {
+                        setResetToken(e.target.value);
+                        if (resetErrors.token) setResetErrors((p) => ({ ...p, token: undefined }));
+                      }}
+                      aria-invalid={Boolean(resetErrors.token)}
+                      aria-describedby={resetErrors.token ? "err-reset-token" : undefined}
+                      autoComplete="one-time-code"
+                    />
+                    <div
+                      className={`field-inline-error${resetErrors.token ? " visible" : ""}`}
+                      id="err-reset-token"
+                      role="alert"
+                    >
+                      {resetErrors.token && <AuthInlineAlertIcon />}
+                      <span>{resetErrors.token}</span>
+                    </div>
+                  </div>
+                )}
+
+                <div className="auth-field">
+                  <div className="auth-label-row">
+                    <label className="auth-label" htmlFor="reset-pw-input">
+                      Mật khẩu mới
+                    </label>
+                    <span className="auth-field-meta-hint" id="hint-reset-pw">
+                      Tối thiểu 8 ký tự
+                    </span>
+                  </div>
+                  <div className="auth-input-wrap">
+                    <input
+                      type={showResetPw ? "text" : "password"}
+                      id="reset-pw-input"
+                      className={`auth-input has-toggle${resetErrors.pw ? " is-invalid" : ""}`}
+                      placeholder="Tạo mật khẩu mới"
+                      value={resetPw}
+                      onChange={(e) => {
+                        setResetPw(e.target.value);
+                        if (resetErrors.pw) setResetErrors((p) => ({ ...p, pw: undefined }));
+                      }}
+                      aria-invalid={Boolean(resetErrors.pw)}
+                      aria-describedby={resetErrors.pw ? "hint-reset-pw err-reset-pw" : "hint-reset-pw"}
+                      autoComplete="new-password"
+                    />
+                    <PwToggleButton
+                      id="btn-toggle-reset-pw"
+                      targetId="reset-pw-input"
+                      shown={showResetPw}
+                      onToggle={() => setShowResetPw((v) => !v)}
+                    />
+                  </div>
+                  <div
+                    className={`field-inline-error${resetErrors.pw ? " visible" : ""}`}
+                    id="err-reset-pw"
+                    role="alert"
+                  >
+                    {resetErrors.pw && <AuthInlineAlertIcon />}
+                    <span>{resetErrors.pw}</span>
+                  </div>
+                </div>
+
+                <div className="auth-field">
+                  <label className="auth-label" htmlFor="reset-pw-confirm-input">
+                    Xác nhận mật khẩu
+                  </label>
+                  <div className="auth-input-wrap">
+                    <input
+                      type={showResetPwConfirm ? "text" : "password"}
+                      id="reset-pw-confirm-input"
+                      className={`auth-input has-toggle${resetErrors.pwConfirm ? " is-invalid" : ""}`}
+                      placeholder="Nhập lại mật khẩu"
+                      value={resetPwConfirm}
+                      onChange={(e) => {
+                        setResetPwConfirm(e.target.value);
+                        if (resetErrors.pwConfirm)
+                          setResetErrors((p) => ({ ...p, pwConfirm: undefined }));
+                      }}
+                      aria-invalid={Boolean(resetErrors.pwConfirm)}
+                      aria-describedby={resetErrors.pwConfirm ? "err-reset-pw-confirm" : undefined}
+                      autoComplete="new-password"
+                    />
+                    <PwToggleButton
+                      id="btn-toggle-reset-pw-confirm"
+                      targetId="reset-pw-confirm-input"
+                      shown={showResetPwConfirm}
+                      onToggle={() => setShowResetPwConfirm((v) => !v)}
+                    />
+                  </div>
+                  <div
+                    className={`field-inline-error${resetErrors.pwConfirm ? " visible" : ""}`}
+                    id="err-reset-pw-confirm"
+                    role="alert"
+                  >
+                    {resetErrors.pwConfirm && <AuthInlineAlertIcon />}
+                    <span>{resetErrors.pwConfirm}</span>
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  className={`btn-auth-submit${busy ? " is-loading" : ""}`}
+                  id="btn-reset-submit"
+                  disabled={busy}
+                  aria-busy={busy}
+                >
+                  {busy && <span className="auth-btn-spinner" aria-hidden="true" />}
+                  <span>{busy ? "Đang cập nhật..." : "Đặt lại mật khẩu"}</span>
+                </button>
+              </form>
+            )}
+
+            {!resetDone && (
+              <div className="auth-footer-Switch">
                 <button
                   type="button"
                   className="btn-text-link"
-                  id="btn-reset-request-new-link"
-                  onClick={() => setView("forgot")}
+                  id="btn-reset-to-login"
+                  onClick={() => setView("login")}
                 >
-                  Yêu cầu liên kết đặt lại mới →
+                  ← Quay về Đăng nhập
                 </button>
-              )}
-
-              {!user?.mustChangePassword && (
-                <div className="auth-field">
-                  <label className="auth-label" htmlFor="reset-token-input">
-                    Mã khôi phục
-                  </label>
-                  <input
-                    type="text"
-                    id="reset-token-input"
-                    className={`auth-input${resetErrors.token ? " is-invalid" : ""}`}
-                    placeholder="Nhập mã khôi phục gồm chữ và số"
-                    value={resetToken}
-                    onChange={(e) => {
-                      setResetToken(e.target.value);
-                      if (resetErrors.token) setResetErrors((p) => ({ ...p, token: undefined }));
-                    }}
-                    aria-invalid={Boolean(resetErrors.token)}
-                    aria-describedby={resetErrors.token ? "err-reset-token" : undefined}
-                    autoComplete="one-time-code"
-                  />
-                  <div
-                    className={`field-inline-error${resetErrors.token ? " visible" : ""}`}
-                    id="err-reset-token"
-                    role="alert"
-                  >
-                    {resetErrors.token && <AuthInlineAlertIcon />}
-                    <span>{resetErrors.token}</span>
-                  </div>
-                </div>
-              )}
-
-              <div className="auth-field">
-                <div className="auth-label-row">
-                  <label className="auth-label" htmlFor="reset-pw-input">
-                    Mật khẩu mới
-                  </label>
-                  <span className="auth-field-meta-hint" id="hint-reset-pw">
-                    Tối thiểu 8 ký tự
-                  </span>
-                </div>
-                <div className="auth-input-wrap">
-                  <input
-                    type={showResetPw ? "text" : "password"}
-                    id="reset-pw-input"
-                    className={`auth-input has-toggle${resetErrors.pw ? " is-invalid" : ""}`}
-                    placeholder="Tạo mật khẩu mới"
-                    value={resetPw}
-                    onChange={(e) => {
-                      setResetPw(e.target.value);
-                      if (resetErrors.pw) setResetErrors((p) => ({ ...p, pw: undefined }));
-                    }}
-                    aria-invalid={Boolean(resetErrors.pw)}
-                    aria-describedby={resetErrors.pw ? "hint-reset-pw err-reset-pw" : "hint-reset-pw"}
-                    autoComplete="new-password"
-                  />
-                  <PwToggleButton
-                    id="btn-toggle-reset-pw"
-                    targetId="reset-pw-input"
-                    shown={showResetPw}
-                    onToggle={() => setShowResetPw((v) => !v)}
-                  />
-                </div>
-                <div
-                  className={`field-inline-error${resetErrors.pw ? " visible" : ""}`}
-                  id="err-reset-pw"
-                  role="alert"
-                >
-                  {resetErrors.pw && <AuthInlineAlertIcon />}
-                  <span>{resetErrors.pw}</span>
-                </div>
               </div>
-
-              <div className="auth-field">
-                <label className="auth-label" htmlFor="reset-pw-confirm-input">
-                  Xác nhận mật khẩu
-                </label>
-                <div className="auth-input-wrap">
-                  <input
-                    type={showResetPwConfirm ? "text" : "password"}
-                    id="reset-pw-confirm-input"
-                    className={`auth-input has-toggle${resetErrors.pwConfirm ? " is-invalid" : ""}`}
-                    placeholder="Nhập lại mật khẩu"
-                    value={resetPwConfirm}
-                    onChange={(e) => {
-                      setResetPwConfirm(e.target.value);
-                      if (resetErrors.pwConfirm)
-                        setResetErrors((p) => ({ ...p, pwConfirm: undefined }));
-                    }}
-                    aria-invalid={Boolean(resetErrors.pwConfirm)}
-                    aria-describedby={resetErrors.pwConfirm ? "err-reset-pw-confirm" : undefined}
-                    autoComplete="new-password"
-                  />
-                  <PwToggleButton
-                    id="btn-toggle-reset-pw-confirm"
-                    targetId="reset-pw-confirm-input"
-                    shown={showResetPwConfirm}
-                    onToggle={() => setShowResetPwConfirm((v) => !v)}
-                  />
-                </div>
-                <div
-                  className={`field-inline-error${resetErrors.pwConfirm ? " visible" : ""}`}
-                  id="err-reset-pw-confirm"
-                  role="alert"
-                >
-                  {resetErrors.pwConfirm && <AuthInlineAlertIcon />}
-                  <span>{resetErrors.pwConfirm}</span>
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                className={`btn-auth-submit${busy ? " is-loading" : ""}`}
-                id="btn-reset-submit"
-                disabled={busy}
-                aria-busy={busy}
-              >
-                {busy && <span className="auth-btn-spinner" aria-hidden="true" />}
-                <span>{busy ? "Đang cập nhật..." : "Đặt lại mật khẩu"}</span>
-              </button>
-            </form>
-
-            <div className="auth-footer-Switch">
-              <button
-                type="button"
-                className="btn-text-link"
-                id="btn-reset-to-login"
-                onClick={() => setView("login")}
-              >
-                ← Quay về Đăng nhập
-              </button>
-            </div>
+            )}
           </div>
         </div>
         <div className="auth-bottom-spacer" />

@@ -2,6 +2,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import {
   AxoErrorExperience,
   canonicalPathForView,
+  resolveLocationRoute,
 } from "./components/AxoErrorExperience";
 import { ErrorBoundary, ErrorFallback } from "./components/ErrorBoundary";
 import { IconPanel } from "./components/icons";
@@ -611,6 +612,7 @@ export default function App() {
     if (isPopStateSyncRef.current) return;
     if (view === "not_found" || routeFailure !== null) return;
     if (view === "reset" && new URLSearchParams(window.location.search).has("reset_token")) return;
+    if ((view === "activate" || view === "verify") && new URLSearchParams(window.location.search).has("token")) return;
     if (view === "admin" && window.location.hash === "#admin") return;
     const isDraftActive =
       view === "workspace" &&
@@ -680,15 +682,41 @@ export default function App() {
     routeFailure === null;
   const isDraftWorkspaceTab =
     inWorkspace && activeTabId === "tab-draft-new" && workspaceTabs.some((t) => t.id === "tab-draft-new");
-  const isAuthPage =
-    view === "login" || view === "register" || view === "forgot" || view === "reset" || view === "verify";
-  const isAdminPage = view === "admin";
   const browserPathname =
     typeof window !== "undefined" ? window.location.pathname || "/" : "";
   const normalizedBrowserPath =
     browserPathname.length > 1 && browserPathname.endsWith("/")
       ? browserPathname.replace(/\/+$/, "")
       : browserPathname;
+  const initialPreHydrationRoute =
+    !hasHydratedLocationRef.current &&
+    !hasInAppNavigation &&
+    view === "home" &&
+    typeof window !== "undefined"
+      ? resolveLocationRoute(
+          window.location.pathname || "/",
+          window.location.hash || "",
+          window.location.search || "",
+        )
+      : null;
+  const initialPreHydrationAuthView =
+    initialPreHydrationRoute?.kind === "view" &&
+    (initialPreHydrationRoute.view === "login" ||
+      initialPreHydrationRoute.view === "register" ||
+      initialPreHydrationRoute.view === "forgot" ||
+      initialPreHydrationRoute.view === "reset" ||
+      initialPreHydrationRoute.view === "verify" ||
+      initialPreHydrationRoute.view === "activate")
+      ? initialPreHydrationRoute.view
+      : null;
+  const effectiveAuthView =
+    view === "login" || view === "register" || view === "forgot" || view === "reset" || view === "verify" || view === "activate"
+      ? view
+      : initialPreHydrationAuthView;
+  const isAuthPage = effectiveAuthView !== null;
+  const isAdminPage =
+    view === "admin" ||
+    (initialPreHydrationRoute?.kind === "view" && initialPreHydrationRoute.view === "admin");
   const isExplicitAppPath =
     normalizedBrowserPath === "/app" || normalizedBrowserPath === "/home";
   const isLandingPathname =
@@ -844,7 +872,7 @@ export default function App() {
         onOpenLibrary={() => openLibrary()}
       />
     )
-    : isAuthPage ? <LazyAuthPageView mode={view} />
+    : effectiveAuthView !== null ? <LazyAuthPageView mode={effectiveAuthView} />
     : isAdminPage ? <LazyAdminWorkspaceView />
     : isLandingPage ? <LandingView />
     : view === "history" ? <LazyHomeView />
