@@ -77,8 +77,12 @@ describe("AXO Landing — Hero Baseline, Unified Studio 3D Assets & Routing Life
     expect(heroSlice).toContain('id="btn-landing-hero-about"');
     expect(heroSlice).toContain("Tìm hiểu về Axo");
 
-    // Automatic geometric SVG showcase
+    // Automatic geometric SVG showcase + static asymmetric geometric accents
     expect(heroSlice).toContain('id="landing-hero-sculpture"');
+    expect(heroSlice).toContain('class="axo-v14-hero-accents"');
+    expect(heroSlice).toContain('class="axo-v14-hero-accent is-pyramid"');
+    expect(heroSlice).toContain('class="axo-v14-hero-accent is-small-cube"');
+    expect(heroSlice).toContain('class="axo-v14-hero-accent is-sphere"');
     expect(heroSlice).toContain('data-hero-mode="automatic-geometric-showcase"');
     expect(heroSlice).toContain('id="hero-scene-dodecahedron"');
     expect(heroSlice).toContain('id="hero-scene-cylinder-section"');

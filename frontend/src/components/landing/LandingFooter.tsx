@@ -6,6 +6,11 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { IconAxoLogo } from "../icons";
+import {
+  GeoSmallCubeSvg,
+  GeoSphereMeridianSvg,
+  GeoSquarePyramidSvg,
+} from "../GeometricIllustrations";
 import { useAuthStore } from "../../state/auth";
 import {
   enterAxoWorkspace,
@@ -115,6 +120,18 @@ export function LandingFooter() {
           onPointerLeave={resetParallax}
           onPointerCancel={resetParallax}
         >
+          <div className="axo-v14-closing-flanks" aria-hidden="true">
+            <span className="axo-v14-flank-obj is-pyramid">
+              <GeoSquarePyramidSvg className="axo-v14-flank-svg" />
+            </span>
+            <span className="axo-v14-flank-obj is-small-cube">
+              <GeoSmallCubeSvg className="axo-v14-flank-svg" />
+            </span>
+            <span className="axo-v14-flank-obj is-sphere">
+              <GeoSphereMeridianSvg className="axo-v14-flank-svg" />
+            </span>
+          </div>
+
           <div ref={sceneStageRef} className="axo-v14-closing-visual" aria-hidden="true">
             <div ref={sceneMediaRef} className="axo-v14-closing-media">
               {/* Orthographic axonometric cube (azimuth 32 deg, elevation 24 deg)

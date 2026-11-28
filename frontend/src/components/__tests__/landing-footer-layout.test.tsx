@@ -30,6 +30,11 @@ describe("Landing Footer — Two-Tier Closing Scene (3D Visual + Pastel CTA) & 3
     expect(html).toContain("Bắt đầu dựng hình");
     expect(html).toContain('class="axo-v14-closing-svg"');
     expect(html).toContain('class="axo-closing-hex-visible"');
+    expect(html).toContain('class="axo-v14-closing-flanks"');
+    expect(html).toContain('class="axo-v14-flank-obj is-pyramid"');
+    expect(html).toContain('class="axo-v14-flank-obj is-small-cube"');
+    expect(html).toContain('class="axo-v14-flank-obj is-sphere"');
+    expect(html).not.toContain('is-left-bottom');
     expect(html).not.toContain("closing-scene.png");
 
     expect(html).toContain('class="axo-v14-footer-bar"');

@@ -9,6 +9,11 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { useAuthStore } from "../../state/auth";
+import {
+  GeoSmallCubeSvg,
+  GeoSphereMeridianSvg,
+  GeoSquarePyramidSvg,
+} from "../GeometricIllustrations";
 import { enterAxoWorkspace, prefetchWorkspaceShell } from "./landing-geometry-data";
 
 export const HERO_SCENE_DWELL_MS = 6000;
@@ -383,6 +388,18 @@ export function LandingHeroV14() {
       aria-labelledby="axo-v14-hero-heading"
     >
       <div className="axo-v14-hero-grid">
+        <div className="axo-v14-hero-accents" aria-hidden="true">
+          <span className="axo-v14-hero-accent is-pyramid">
+            <GeoSquarePyramidSvg className="axo-v14-flank-svg" />
+          </span>
+          <span className="axo-v14-hero-accent is-small-cube">
+            <GeoSmallCubeSvg className="axo-v14-flank-svg" />
+          </span>
+          <span className="axo-v14-hero-accent is-sphere">
+            <GeoSphereMeridianSvg className="axo-v14-flank-svg" />
+          </span>
+        </div>
+
         <div className="axo-v14-hero-copy">
           <h1 id="axo-v14-hero-heading" className="axo-v14-hero-title">
             <span className="axo-v14-hero-title-line">Hình học không gian,</span>

@@ -105,6 +105,16 @@
   --sp-xl: 28px;
   --sp-xxl: 32px;
 
+  /* Shared Control & Modal Geometry Tokens */
+  --axo-btn-sm-h: 30px;
+  --axo-btn-md-h: 36px;
+  --axo-btn-lg-h: 44px;
+  --axo-btn-mobile-h: 40px;
+  --axo-input-md-h: 38px;
+  --axo-modal-pad-x: 20px;
+  --axo-modal-pad-y: 18px;
+  --axo-modal-gap: 14px;
+
   /* AXO V9.4.11 — Normalized Icon & Optical Alignment Tokens */
   --axo-icon-header-hit: 32px;
   --axo-icon-mobile-hit: 34px;
@@ -140,4 +150,10 @@
     rgba(0, 0, 0, 0.04) 0 4px 18px;
   --shadow-elevated: rgba(0, 0, 0, 0.03) 0 2px 6px, rgba(0, 0, 0, 0.04) 0 8px 24px,
     rgba(0, 0, 0, 0.05) 0 23px 52px;
+
+  /* Shared Motion Tokens (Landing Footer & Authentication Interaction Parity) */
+  --axo-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --axo-motion-t-press: 120ms;
+  --axo-motion-t-hover: 200ms;
+  --axo-motion-t-route: 200ms;
 }
