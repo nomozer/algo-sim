@@ -1,0 +1,37 @@
+{
+  "schema_version": "session2-isolation-final-audit/1",
+  "generated_at": "2026-11-30T16:49:31.806684+00:00",
+  "wt2_branch": "feat/geometry-capability-expansion",
+  "wt2_head": "7f83e52ae9951d5249121ff845d92099f87c76a4",
+  "historical_baseline": "115c057c4a274efb0d0bf9b4a14bf26981133091",
+  "historical_baseline_preserved_as_ancestor": true,
+  "wt2_committed_product_and_test_files_since_baseline": [
+    "backend/app/simulation/construction/graph.py",
+    "backend/app/simulation/construction/planner.py",
+    "backend/app/simulation/construction/presentation_adapter.py",
+    "backend/app/simulation/construction/verifier.py",
+    "backend/tests/geometry/test_session2_quality_closure.py",
+    "frontend/src/components/ConstructionPlanSwitcher.tsx",
+    "frontend/src/components/WorkspaceTabBar.tsx",
+    "frontend/src/simulations/domains/geometry/construction-plan-bundle.ts",
+    "frontend/src/simulations/domains/geometry/scene3d-model.ts",
+    "frontend/src/simulations/domains/geometry/scene3d-semantic-policy.ts",
+    "frontend/src/simulations/domains/geometry/scene3d-session2-presentation-authority.test.tsx",
+    "frontend/src/styles/global.css"
+  ],
+  "wt3_branch": "feat/axo-coordinated-hybrid-integration",
+  "wt3_head": "0ce3514a38f1c36048e791fca03ba141345f115d",
+  "overlap_between_wt2_and_wt3": [],
+  "forbidden_shared_files_untouched": true,
+  "policy_artifacts_untouched": true,
+  "main_branch_head": "5b1ebeddbe470f559aa2108dceb63f7cd1da27d2",
+  "contract_checks": {
+    "feature_dim": 86,
+    "operator_contract_hash": "a6dd514b48a50638",
+    "advisor_production_mode": "off",
+    "allow_live_ai": "0"
+  },
+  "external_model2_artifacts_dir": "D:\\tmp\\axo-session2-model2-research",
+  "read_only_baseline_audit_dir": "D:\\tmp\\axo-session2-step-quality-audit",
+  "verdict": "SESSION2_OWNERSHIP_SAFE"
+}

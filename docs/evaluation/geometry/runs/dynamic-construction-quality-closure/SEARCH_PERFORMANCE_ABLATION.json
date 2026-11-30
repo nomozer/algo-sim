@@ -1,0 +1,456 @@
+{
+  "schema_version": "session2-search-performance-ablation/1",
+  "identical_budget": {
+    "max_plans": 3,
+    "m0_engine": {},
+    "s2_engine": {
+      "resource_guard": "structural",
+      "reuse_operator_results": true,
+      "skip_duplicate_plan_verification": true,
+      "prune_redundant_root_actions": true
+    }
+  },
+  "arms": {
+    "M0_deterministic": {
+      "search_engine": "legacy",
+      "all_solvable": {
+        "cases": 114,
+        "solved": 114,
+        "answer_match": 114,
+        "wall_ms": {
+          "count": 114,
+          "total": 28730.812,
+          "mean": 252.025,
+          "median": 139.906,
+          "p95": 1450.065
+        },
+        "expanded_states": {
+          "count": 114,
+          "total": 1827.0,
+          "mean": 16.026,
+          "median": 7.0,
+          "p95": 93.0
+        },
+        "auxiliary_count": {
+          "count": 114,
+          "total": 203.0,
+          "mean": 1.781,
+          "median": 1.0,
+          "p95": 5.0
+        },
+        "policy_inference_ms": {
+          "count": 114,
+          "total": 0.0,
+          "mean": 0.0,
+          "median": 0.0,
+          "p95": 0.0
+        },
+        "fallback_events": 0
+      },
+      "held_out_test_groups": {
+        "cases": 6,
+        "solved": 6,
+        "wall_ms": {
+          "count": 6,
+          "total": 1606.67,
+          "mean": 267.778,
+          "median": 185.198,
+          "p95": 558.758
+        },
+        "expanded_states": {
+          "count": 6,
+          "total": 100.0,
+          "mean": 16.667,
+          "median": 10.5,
+          "p95": 41.25
+        },
+        "auxiliary_count": {
+          "count": 6,
+          "total": 13.0,
+          "mean": 2.167,
+          "median": 3.0,
+          "p95": 3.75
+        }
+      }
+    },
+    "optimized_s2_no_advisor": {
+      "search_engine": "optimized-s2",
+      "all_solvable": {
+        "cases": 114,
+        "solved": 114,
+        "answer_match": 114,
+        "wall_ms": {
+          "count": 114,
+          "total": 4061.34,
+          "mean": 35.626,
+          "median": 22.122,
+          "p95": 64.193
+        },
+        "expanded_states": {
+          "count": 114,
+          "total": 1684.0,
+          "mean": 14.772,
+          "median": 7.0,
+          "p95": 29.1
+        },
+        "auxiliary_count": {
+          "count": 114,
+          "total": 203.0,
+          "mean": 1.781,
+          "median": 1.0,
+          "p95": 5.0
+        },
+        "policy_inference_ms": {
+          "count": 114,
+          "total": 0.0,
+          "mean": 0.0,
+          "median": 0.0,
+          "p95": 0.0
+        },
+        "fallback_events": 0
+      },
+      "held_out_test_groups": {
+        "cases": 6,
+        "solved": 6,
+        "wall_ms": {
+          "count": 6,
+          "total": 241.841,
+          "mean": 40.307,
+          "median": 23.942,
+          "p95": 99.562
+        },
+        "expanded_states": {
+          "count": 6,
+          "total": 100.0,
+          "mean": 16.667,
+          "median": 10.5,
+          "p95": 41.25
+        },
+        "auxiliary_count": {
+          "count": 6,
+          "total": 13.0,
+          "mean": 2.167,
+          "median": 3.0,
+          "p95": 3.75
+        }
+      }
+    },
+    "M5_minimal_aux": {
+      "search_engine": "optimized-s2",
+      "all_solvable": {
+        "cases": 114,
+        "solved": 114,
+        "answer_match": 114,
+        "wall_ms": {
+          "count": 114,
+          "total": 4122.139,
+          "mean": 36.159,
+          "median": 21.421,
+          "p95": 76.822
+        },
+        "expanded_states": {
+          "count": 114,
+          "total": 1684.0,
+          "mean": 14.772,
+          "median": 7.0,
+          "p95": 29.1
+        },
+        "auxiliary_count": {
+          "count": 114,
+          "total": 203.0,
+          "mean": 1.781,
+          "median": 1.0,
+          "p95": 5.0
+        },
+        "policy_inference_ms": {
+          "count": 114,
+          "total": 0.0,
+          "mean": 0.0,
+          "median": 0.0,
+          "p95": 0.0
+        },
+        "fallback_events": 0
+      },
+      "held_out_test_groups": {
+        "cases": 6,
+        "solved": 6,
+        "wall_ms": {
+          "count": 6,
+          "total": 201.577,
+          "mean": 33.596,
+          "median": 25.494,
+          "p95": 66.058
+        },
+        "expanded_states": {
+          "count": 6,
+          "total": 100.0,
+          "mean": 16.667,
+          "median": 10.5,
+          "p95": 41.25
+        },
+        "auxiliary_count": {
+          "count": 6,
+          "total": 13.0,
+          "mean": 2.167,
+          "median": 3.0,
+          "p95": 3.75
+        }
+      }
+    },
+    "M5_synthetic_pedagogical_hist_ctrl": {
+      "search_engine": "optimized-s2",
+      "all_solvable": {
+        "cases": 114,
+        "solved": 114,
+        "answer_match": 114,
+        "wall_ms": {
+          "count": 114,
+          "total": 4091.179,
+          "mean": 35.888,
+          "median": 20.94,
+          "p95": 87.201
+        },
+        "expanded_states": {
+          "count": 114,
+          "total": 1684.0,
+          "mean": 14.772,
+          "median": 7.0,
+          "p95": 29.1
+        },
+        "auxiliary_count": {
+          "count": 114,
+          "total": 203.0,
+          "mean": 1.781,
+          "median": 1.0,
+          "p95": 5.0
+        },
+        "policy_inference_ms": {
+          "count": 114,
+          "total": 0.0,
+          "mean": 0.0,
+          "median": 0.0,
+          "p95": 0.0
+        },
+        "fallback_events": 0
+      },
+      "held_out_test_groups": {
+        "cases": 6,
+        "solved": 6,
+        "wall_ms": {
+          "count": 6,
+          "total": 219.773,
+          "mean": 36.629,
+          "median": 24.06,
+          "p95": 79.574
+        },
+        "expanded_states": {
+          "count": 6,
+          "total": 100.0,
+          "mean": 16.667,
+          "median": 10.5,
+          "p95": 41.25
+        },
+        "auxiliary_count": {
+          "count": 6,
+          "total": 13.0,
+          "mean": 2.167,
+          "median": 3.0,
+          "p95": 3.75
+        }
+      }
+    },
+    "Model2_Linear_86_1": {
+      "search_engine": "optimized-s2",
+      "all_solvable": {
+        "cases": 114,
+        "solved": 114,
+        "answer_match": 114,
+        "wall_ms": {
+          "count": 114,
+          "total": 3025.203,
+          "mean": 26.537,
+          "median": 16.125,
+          "p95": 53.043
+        },
+        "expanded_states": {
+          "count": 114,
+          "total": 1727.0,
+          "mean": 15.149,
+          "median": 7.0,
+          "p95": 23.35
+        },
+        "auxiliary_count": {
+          "count": 114,
+          "total": 203.0,
+          "mean": 1.781,
+          "median": 1.0,
+          "p95": 5.0
+        },
+        "policy_inference_ms": {
+          "count": 114,
+          "total": 50.481,
+          "mean": 0.443,
+          "median": 0.147,
+          "p95": 0.783
+        },
+        "fallback_events": 0
+      },
+      "held_out_test_groups": {
+        "cases": 6,
+        "solved": 6,
+        "wall_ms": {
+          "count": 6,
+          "total": 130.317,
+          "mean": 21.719,
+          "median": 20.611,
+          "p95": 34.095
+        },
+        "expanded_states": {
+          "count": 6,
+          "total": 70.0,
+          "mean": 11.667,
+          "median": 10.0,
+          "p95": 20.25
+        },
+        "auxiliary_count": {
+          "count": 6,
+          "total": 13.0,
+          "mean": 2.167,
+          "median": 3.0,
+          "p95": 3.75
+        }
+      }
+    },
+    "Model2_TinyMLP_86_32_1": {
+      "search_engine": "optimized-s2",
+      "all_solvable": {
+        "cases": 114,
+        "solved": 114,
+        "answer_match": 114,
+        "wall_ms": {
+          "count": 114,
+          "total": 4034.874,
+          "mean": 35.394,
+          "median": 17.612,
+          "p95": 73.465
+        },
+        "expanded_states": {
+          "count": 114,
+          "total": 1641.0,
+          "mean": 14.395,
+          "median": 7.0,
+          "p95": 23.35
+        },
+        "auxiliary_count": {
+          "count": 114,
+          "total": 203.0,
+          "mean": 1.781,
+          "median": 1.0,
+          "p95": 5.0
+        },
+        "policy_inference_ms": {
+          "count": 114,
+          "total": 597.377,
+          "mean": 5.24,
+          "median": 1.572,
+          "p95": 8.933
+        },
+        "fallback_events": 0
+      },
+      "held_out_test_groups": {
+        "cases": 6,
+        "solved": 6,
+        "wall_ms": {
+          "count": 6,
+          "total": 160.471,
+          "mean": 26.745,
+          "median": 19.564,
+          "p95": 45.839
+        },
+        "expanded_states": {
+          "count": 6,
+          "total": 64.0,
+          "mean": 10.667,
+          "median": 10.0,
+          "p95": 15.75
+        },
+        "auxiliary_count": {
+          "count": 6,
+          "total": 13.0,
+          "mean": 2.167,
+          "median": 3.0,
+          "p95": 3.75
+        }
+      }
+    },
+    "Model2_TinyMLP_86_64_32_1": {
+      "search_engine": "optimized-s2",
+      "all_solvable": {
+        "cases": 114,
+        "solved": 114,
+        "answer_match": 114,
+        "wall_ms": {
+          "count": 114,
+          "total": 6529.765,
+          "mean": 57.279,
+          "median": 29.716,
+          "p95": 86.147
+        },
+        "expanded_states": {
+          "count": 114,
+          "total": 1701.0,
+          "mean": 14.921,
+          "median": 7.0,
+          "p95": 23.35
+        },
+        "auxiliary_count": {
+          "count": 114,
+          "total": 203.0,
+          "mean": 1.781,
+          "median": 1.0,
+          "p95": 5.0
+        },
+        "policy_inference_ms": {
+          "count": 114,
+          "total": 1960.96,
+          "mean": 17.201,
+          "median": 5.406,
+          "p95": 24.359
+        },
+        "fallback_events": 0
+      },
+      "held_out_test_groups": {
+        "cases": 6,
+        "solved": 6,
+        "wall_ms": {
+          "count": 6,
+          "total": 249.831,
+          "mean": 41.638,
+          "median": 34.245,
+          "p95": 77.415
+        },
+        "expanded_states": {
+          "count": 6,
+          "total": 64.0,
+          "mean": 10.667,
+          "median": 10.0,
+          "p95": 15.75
+        },
+        "auxiliary_count": {
+          "count": 6,
+          "total": 13.0,
+          "mean": 2.167,
+          "median": 3.0,
+          "p95": 3.75
+        }
+      }
+    }
+  },
+  "m0_vs_optimized_s2": {
+    "m0_mean_wall_ms": 252.025,
+    "s2_mean_wall_ms": 35.626,
+    "m0_mean_expanded": 16.026,
+    "s2_mean_expanded": 14.772,
+    "speedup_ratio": 7.07
+  }
+}
