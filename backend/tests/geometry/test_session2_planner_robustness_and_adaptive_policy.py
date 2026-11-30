@@ -319,3 +319,143 @@ def test_dynamic_construction_preservation_ten_perturbations() -> None:
     assert r_par_reuse.status == "GOAL_VERIFIED" and r_par_reuse.plans
     assert len([s for s in r_par_reuse.plans[0].operator_lineage if "op.line_parallel_through_point" in s]) == 1
     assert verify_full_proof_and_scene(r_par_reuse.plans[0].proof_graph, f_skew_with_pending_par.chart_metric, strict_node_replay=True).passed
+
+
+
+# ---------------------------------------------------------------------------
+# Phase G & H: Sparse Fast Linear Scoring Parity & Adaptive Gate Authority
+# ---------------------------------------------------------------------------
+
+
+def _make_synthetic_linear_policy() -> P.ConstructionPolicy:
+    d = P.FEATURE_DIM
+    weights = [round(((i * 7) % 19 - 9) * 0.13, 4) for i in range(d)]
+    mean = [round(((i * 3) % 11) * 0.05, 4) for i in range(d)]
+    std = [round(0.25 + ((i * 5) % 9) * 0.1, 4) for i in range(d)]
+    art = {
+        "schema_version": P.POLICY_ARTIFACT_SCHEMA,
+        "feature_schema": P.POLICY_FEATURE_SCHEMA,
+        "feature_names": list(P.FEATURE_NAMES),
+        "operator_contract": P.operator_contract_hash(),
+        "architecture": {"type": "linear", "hidden": 0},
+        "normalization": {"mean": mean, "std": std},
+        "weights": {"w": weights, "b": 0.17},
+        "model_id": "test-linear",
+        "model_version": "1",
+    }
+    art["weights_sha256"] = P.weights_payload_sha256(art)
+    P.validate_policy_artifact(art)
+    return P.ConstructionPolicy(artifact=art, file_sha256="0" * 64)
+
+
+def test_fast_linear_scoring_exact_numerical_and_ranking_parity() -> None:
+    from app.simulation.construction.planner import _compute_heuristic, _generate_candidates  # noqa: PLC0415
+
+    pol = _make_synthetic_linear_policy()
+    prompts = [
+        ("Cho hình lập phương ABCD.A'B'C'D' cạnh a. Tính khoảng cách giữa hai đường thẳng AA' và BD.", "PAR-SKEW"),
+        ("Cho lăng trụ đứng ABCD.A'B'C'D' có đáy ABCD là hình vuông cạnh a, AA' = 2a. Tính góc giữa hai mặt phẳng (A'BD) và (ABCD).", "PAR-DIH"),
+        ("Cho hình chóp S.ABCD có đáy ABCD là hình chữ nhật, AB = a, AD = 2a, SA vuông góc với đáy, SA = 3a. Tính bán kính mặt cầu ngoại tiếp hình chóp S.ABCD.", "PAR-CS"),
+    ]
+    op_cache: dict[object, bool] = {}
+    max_diff = 0.0
+    for txt, cid in prompts:
+        br, _ = _solve_text(txt, cid, max_plans=1)
+        st = make_initial_search_state(br.frame)
+        cands = _generate_candidates(st, br.frame, br.goal_specs[0], mode="v2")
+        assert cands
+        h_val = _compute_heuristic(st, br.goal_specs)
+        dense_feats = P.candidate_features_batch(st, br.frame.chart_metric, br.goal_specs, list(br.goal_specs), cands, state_heuristic=h_val)
+        dense_scores = pol.score(dense_feats)
+        fast_scores = pol.score_candidates_fast(
+            st,
+            br.frame.chart_metric,
+            br.goal_specs,
+            list(br.goal_specs),
+            cands,
+            state_heuristic=h_val,
+            goal_op_cache=op_cache,
+        )
+        assert len(fast_scores) == len(dense_scores)
+        for ds, fs in zip(dense_scores, fast_scores):
+            max_diff = max(max_diff, abs(ds - fs))
+        order_dense = sorted(range(len(cands)), key=lambda i: (-dense_scores[i], i))
+        order_fast = sorted(range(len(cands)), key=lambda i: (-fast_scores[i], i))
+        assert order_dense == order_fast
+    # Also verify oblique Gram metric frame parity
+    f_ob = _make_equilateral_tetra_frame(metric_dot=Fraction(1, 2), cid="PAR-OBL")
+    gs_ob = (GoalSpec("polygon_area", {"points": ["A", "B", "C"]}, "a"),)
+    st_ob = make_initial_search_state(f_ob)
+    cands_ob = _generate_candidates(st_ob, f_ob, gs_ob[0], mode="v2")
+    if cands_ob:
+        h_ob = _compute_heuristic(st_ob, gs_ob)
+        d_s = pol.score(P.candidate_features_batch(st_ob, f_ob.chart_metric, gs_ob, list(gs_ob), cands_ob, state_heuristic=h_ob))
+        f_s = pol.score_candidates_fast(st_ob, f_ob.chart_metric, gs_ob, list(gs_ob), cands_ob, state_heuristic=h_ob, goal_op_cache=op_cache)
+        for ds, fs in zip(d_s, f_s):
+            max_diff = max(max_diff, abs(ds - fs))
+    assert max_diff < 1e-11
+
+
+def test_skip_single_candidate_and_fast_linear_trajectory_parity() -> None:
+    pol = _make_synthetic_linear_policy()
+    planner = DynamicConstructionPlanner(mode="v2")
+    budget = SearchBudget(max_plans=2, **P.OPTIMIZED_S2_SEARCH_FLAGS)
+    cases = [
+        ("Cho hình lập phương ABCD.A'B'C'D' cạnh a. Tính khoảng cách giữa hai đường thẳng AA' và BD.", "TRAJ-SKEW"),
+        ("Cho lăng trụ đứng ABCD.A'B'C'D' có đáy ABCD là hình vuông cạnh a, AA' = 2a. Tính góc giữa hai mặt phẳng (A'BD) và (ABCD).", "TRAJ-DIH"),
+        ("Cho hình chóp S.ABCD có đáy ABCD là hình chữ nhật, AB = a, AD = 2a, SA vuông góc với đáy, SA = 3a. Tính bán kính mặt cầu ngoại tiếp hình chóp S.ABCD.", "TRAJ-CS"),
+        ("Cho hình lập phương ABCD.A'B'C'D' cạnh 2a. Gọi M, N, P lần lượt là trung điểm của các cạnh AB, AD, AA'. Tính diện tích thiết diện của hình lập phương cắt bởi mặt phẳng (MNP).", "TRAJ-SEC"),
+    ]
+    total_dense_calls = 0
+    total_fast_calls = 0
+    total_skipped = 0
+    for txt, cid in cases:
+        parsed = parse_geometry_problem_locally(txt)
+        br = bridge_verified_facts_to_construction_input(case_id=cid, problem_text=txt, raw_facts_payload=parsed.payload)
+        g_dense = P.PolicyGuide(policy=pol, beta=0.5, max_call_ms=1e9)
+        g_fast = P.PolicyGuide(policy=pol, beta=0.5, max_call_ms=1e9, fast_linear_scoring=True, skip_single_candidate=True)
+        r_d = planner.plan(frame=br.frame, goal_specs=br.goal_specs, budget=budget, policy_guide=g_dense)
+        r_f = planner.plan(frame=br.frame, goal_specs=br.goal_specs, budget=budget, policy_guide=g_fast)
+        assert r_d.status == r_f.status == "GOAL_VERIFIED"
+        assert r_d.best_plan.answer == r_f.best_plan.answer
+        assert r_d.best_plan.operator_lineage == r_f.best_plan.operator_lineage
+        assert r_d.telemetry["expanded_states"] == r_f.telemetry["expanded_states"]
+        total_dense_calls += g_dense.calls
+        total_fast_calls += g_fast.calls
+        total_skipped += g_fast.skipped_calls
+    assert total_fast_calls + total_skipped == total_dense_calls
+
+
+def test_adaptive_post_filter_gates_and_authority_bounds() -> None:
+    pol = _make_synthetic_linear_policy()
+    planner = DynamicConstructionPlanner(mode="v2")
+    budget = SearchBudget(max_plans=3, **P.OPTIMIZED_S2_SEARCH_FLAGS)
+    txt = "Cho hình lập phương ABCD.A'B'C'D' cạnh a. Tính khoảng cách giữa hai đường thẳng AA' và BD."
+    parsed = parse_geometry_problem_locally(txt)
+    br = bridge_verified_facts_to_construction_input(case_id="GATE-SKEW", problem_text=txt, raw_facts_payload=parsed.payload)
+    r_m0 = planner.plan(frame=br.frame, goal_specs=br.goal_specs, budget=budget)
+
+    for guide_kw in (
+        {"fast_linear_scoring": True, "adaptive_post_filter": True, "min_candidates": 2},
+        {"fast_linear_scoring": True, "adaptive_post_filter": True, "min_candidates": 2, "m0_ambiguity_margin": 0.25},
+        {"fast_linear_scoring": True, "adaptive_post_filter": True, "progress_min_expansions": 2, "warmup_m0_expansions": 1, "aux_only_gate": True},
+    ):
+        g = P.PolicyGuide(policy=pol, beta=0.5, max_call_ms=1e9, **guide_kw)
+        r_g = planner.plan(frame=br.frame, goal_specs=br.goal_specs, budget=budget, policy_guide=g)
+        assert r_g.status == "GOAL_VERIFIED" and r_g.plans
+        assert r_g.best_plan.answer == r_m0.best_plan.answer
+        assert g.skipped_calls >= 0
+        tel = g.telemetry()
+        assert "skipped_calls" in tel and "skip_reasons" in tel and "gate_ms_total" in tel
+
+    # Fail-closed fallback on fault inside post-filter scoring
+    class _NanPolicy:
+        model_id = "nan-policy"
+        def score(self, feats):
+            return [float("nan")] * len(feats)
+
+    g_nan = P.PolicyGuide(policy=_NanPolicy(), beta=0.5, max_call_ms=1e9, adaptive_post_filter=True)
+    r_fb = P.plan_with_policy_fallback(planner, policy_guide=g_nan, share_deadline=True, frame=br.frame, goal_specs=br.goal_specs, budget=budget)
+    assert r_fb.status == "GOAL_VERIFIED"
+    assert r_fb.best_plan.answer == r_m0.best_plan.answer
+    assert g_nan.disabled_reason in (None, "NON_FINITE_SCORES")

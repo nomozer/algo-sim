@@ -130,7 +130,10 @@ def _input_is_goal_operand(state: Any, goal: GoalSpec, oid: str, pts: dict[str, 
 _OP_IDX: dict[str, int] = {o: i for i, o in enumerate(OPERATOR_IDS)}
 _CAT_IDX: dict[str, int] = {c: i for i, c in enumerate(OP_CATEGORIES)}
 _GK_IDX: dict[str, int] = {g: i for i, g in enumerate(GOAL_KINDS)}
+_REL_IDX: dict[str, int] = {r: i for i, r in enumerate(WITNESS_RELATIONS)}
 _BASE_PREFIX_LEN = len(OPERATOR_IDS) + len(OP_CATEGORIES) + len(GOAL_KINDS)
+_STATE_SCALAR_IDX = _BASE_PREFIX_LEN + 9
+_REL_BASE_IDX = _STATE_SCALAR_IDX + 7
 
 
 def _count_op_uses(lineage: tuple[str, ...]) -> dict[str, int]:
@@ -141,6 +144,71 @@ def _count_op_uses(lineage: tuple[str, ...]) -> dict[str, int]:
     return counts
 
 
+def _prepare_goal_operand_matcher(
+    state: Any,
+    goal: GoalSpec | None,
+    pts: dict[str, Any],
+    chart_metric: M.Metric,
+    goal_op_cache: dict[Any, Any] | None = None,
+) -> tuple[frozenset[str], tuple[tuple[str, tuple[Any, ...]], ...]]:
+    """Precompute resolved goal point IDs and point tuples once per (state, goal)."""
+    if goal is None:
+        return frozenset(), ()
+    refs = frozenset(state.resolve_alias(r) for r in _goal_point_refs(goal))
+    clauses: list[tuple[str, tuple[Any, ...]]] = []
+    ops = goal.operands
+    for key in ("line", "line1", "line2", "plane", "plane1", "plane2", "base"):
+        ref = ops.get(key)
+        if not isinstance(ref, (list, tuple)):
+            continue
+        gpts = [pts.get(state.resolve_alias(x)) for x in ref if isinstance(x, str)]
+        if not gpts or any(p is None for p in gpts):
+            continue
+        if len(gpts) >= 3:
+            clauses.append(("plane3", tuple(gpts)))
+        elif len(gpts) == 2:
+            clauses.append(("line3", tuple(gpts)))
+    return refs, tuple(clauses)
+
+
+def _match_goal_operand(
+    obj: Any,
+    oid: str,
+    prepared: tuple[frozenset[str], tuple[tuple[str, tuple[Any, ...]], ...]],
+    chart_metric: M.Metric,
+    goal_op_cache: dict[Any, bool] | None = None,
+) -> bool:
+    refs, clauses = prepared
+    if oid in refs:
+        return True
+    if obj is None or not clauses:
+        return False
+    okind = obj.object_kind
+    if okind not in ("plane3", "line3"):
+        return False
+    ckey = (okind, obj.canonical_geom_key, clauses) if goal_op_cache is not None else None
+    if goal_op_cache is not None and ckey in goal_op_cache:
+        return goal_op_cache[ckey]
+    matched = False
+    try:
+        with M.using(chart_metric):
+            if okind == "plane3":
+                for ckind, gpts in clauses:
+                    if ckind == "plane3" and all(obj.exact_value.signed_eval(p) == 0 for p in gpts):
+                        matched = True
+                        break
+            else:
+                for ckind, gpts in clauses:
+                    if ckind == "line3" and all(MS.distance_sq_point_line(p, obj.exact_value) == 0 for p in gpts):
+                        matched = True
+                        break
+    except Exception:
+        matched = False
+    if goal_op_cache is not None and len(goal_op_cache) < 4096:
+        goal_op_cache[ckey] = matched
+    return matched
+
+
 def candidate_features_batch(
     state: Any,
     chart_metric: M.Metric,
@@ -149,8 +217,10 @@ def candidate_features_batch(
     cands: list[dict[str, Any]],
     *,
     state_heuristic: float,
+    goal_op_cache: dict[Any, bool] | None = None,
+    n_siblings: int | None = None,
 ) -> list[list[float]]:
-    """Optimized V3-opt batched feature extraction over siblings; bit-identical to `[candidate_features(...)]`."""
+    """Optimized batched feature extraction over siblings; bit-identical to `[candidate_features(...)]`."""
     if not cands:
         return []
     pts = {oid: o.exact_value for oid, o in state.objects.items() if o.object_kind == "point3"}
@@ -164,23 +234,26 @@ def candidate_features_batch(
     unmet_f = float(len(unmet_goals))
     goals_f = float(len(goals))
     heur_f = min(state_heuristic, 6.0) / 3.0
-    log_sib_f = math.log1p(len(cands))
+    log_sib_f = math.log1p(len(cands) if n_siblings is None else n_siblings)
     goal_first = goals[0] if goals else None
-    goal_by_kind: dict[Any, GoalSpec | None] = {}
+    goal_prepared: dict[Any, tuple[frozenset[str], tuple[tuple[str, tuple[Any, ...]], ...]]] = {}
     objs = state.objects
     last_node_map = state.last_node_by_object
-    goal_memo: dict[tuple[Any, str], bool] = {}
+    resolve_alias = state.resolve_alias
+    state_goal_memo: dict[tuple[Any, str], bool] = {}
 
     out: list[list[float]] = []
     for cand in cands:
         op = cand["operator_id"]
         spec = OPERATOR_SPECS.get(op)
         goal_kind = cand.get("goal_kind")
-        if goal_kind not in goal_by_kind:
-            goal_by_kind[goal_kind] = next((g for g in goals if g.goal_kind == goal_kind), goal_first)
-        gen_goal = goal_by_kind[goal_kind]
+        prep = goal_prepared.get(goal_kind)
+        if prep is None:
+            gen_goal = next((g for g in goals if g.goal_kind == goal_kind), goal_first)
+            prep = _prepare_goal_operand_matcher(state, gen_goal, pts, chart_metric, goal_op_cache)
+            goal_prepared[goal_kind] = prep
 
-        inputs = [state.resolve_alias(v) for v in cand["inputs"].values() if isinstance(v, str)]
+        inputs = [resolve_alias(v) for v in cand["inputs"].values() if isinstance(v, str)]
         n_in = len(inputs)
         n_goal = 0
         n_aux = 0
@@ -188,13 +261,13 @@ def candidate_features_batch(
         n_last = 0
         for oid in inputs:
             key = (goal_kind, oid)
-            is_g = goal_memo.get(key)
+            is_g = state_goal_memo.get(key)
+            obj = objs.get(oid)
             if is_g is None:
-                is_g = gen_goal is not None and _input_is_goal_operand(state, gen_goal, oid, pts, chart_metric)
-                goal_memo[key] = is_g
+                is_g = _match_goal_operand(obj, oid, prep, chart_metric, goal_op_cache)
+                state_goal_memo[key] = is_g
             if is_g:
                 n_goal += 1
-            obj = objs.get(oid)
             if obj is not None:
                 orig = obj.origin
                 if orig == "AUXILIARY_CONSTRUCTION":
@@ -403,6 +476,146 @@ class ConstructionPolicy:
             out.append(s)
         return out
 
+    def score_candidates_fast(
+        self,
+        state: Any,
+        chart_metric: M.Metric,
+        goals: tuple[GoalSpec, ...],
+        unmet_goals: list[GoalSpec],
+        cands: list[dict[str, Any]],
+        *,
+        state_heuristic: float,
+        goal_op_cache: dict[Any, bool] | None = None,
+        n_siblings: int | None = None,
+    ) -> list[float]:
+        """Sparse linear scoring directly from state/candidate attributes (zero 86-dim list allocation)."""
+        if not cands:
+            return []
+        if self._fast_hidden != 0:
+            feats = candidate_features_batch(
+                state,
+                chart_metric,
+                goals,
+                unmet_goals,
+                cands,
+                state_heuristic=state_heuristic,
+                goal_op_cache=goal_op_cache,
+                n_siblings=n_siblings,
+            )
+            return self.score(feats)
+
+        lw = self._lin_w
+        if len(lw) != FEATURE_DIM:
+            raise PolicyLoadError("INCOMPATIBLE_FEATURE_SCHEMA", f"weight dim {len(lw)} != {FEATURE_DIM}")
+
+        s_idx = _STATE_SCALAR_IDX
+        sib_n = len(cands) if n_siblings is None else n_siblings
+        state_base = (
+            self._lin_b
+            + lw[s_idx] * (min(state.depth, 20) / 10.0)
+            + lw[s_idx + 1] * (min(state.aux_count, 10) / 5.0)
+            + lw[s_idx + 2] * (min(len(state.pending), 5) / 5.0)
+            + lw[s_idx + 3] * float(len(unmet_goals))
+            + lw[s_idx + 4] * float(len(goals))
+            + lw[s_idx + 5] * (min(state_heuristic, 6.0) / 3.0)
+            + lw[s_idx + 6] * math.log1p(sib_n)
+        )
+        rel_base_idx = _REL_BASE_IDX
+        for rk in {r[0] for r in state.relations}:
+            ri = _REL_IDX.get(rk)
+            if ri is not None:
+                state_base += lw[rel_base_idx + ri]
+
+        pts = {oid: o.exact_value for oid, o in state.objects.items() if o.object_kind == "point3"}
+        last_nid = state.nodes[-1].node_id if state.nodes else None
+        op_counts = _count_op_uses(state.lineage)
+        goal_first = goals[0] if goals else None
+        goal_prepared: dict[Any, tuple[frozenset[str], tuple[tuple[str, tuple[Any, ...]], ...]]] = {}
+        objs = state.objects
+        last_node_map = state.last_node_by_object
+        resolve_alias = state.resolve_alias
+        state_goal_memo: dict[tuple[Any, str], bool] = {}
+
+        c_idx = _BASE_PREFIX_LEN
+        cat_off = len(OPERATOR_IDS)
+        gk_off = cat_off + len(OP_CATEGORIES)
+        w_aux_orig = lw[c_idx]
+        w_pend = lw[c_idx + 1]
+        w_nin = lw[c_idx + 2]
+        w_ngoal = lw[c_idx + 3]
+        w_gfrac = lw[c_idx + 4]
+        w_naux = lw[c_idx + 5]
+        w_nder = lw[c_idx + 6]
+        w_nlast = lw[c_idx + 7]
+        w_opuse = lw[c_idx + 8]
+
+        out: list[float] = []
+        for cand in cands:
+            op = cand["operator_id"]
+            spec = OPERATOR_SPECS.get(op)
+            goal_kind = cand.get("goal_kind")
+            prep = goal_prepared.get(goal_kind)
+            if prep is None:
+                gen_goal = next((g for g in goals if g.goal_kind == goal_kind), goal_first)
+                prep = _prepare_goal_operand_matcher(state, gen_goal, pts, chart_metric, goal_op_cache)
+                goal_prepared[goal_kind] = prep
+
+            s = state_base
+            oi = _OP_IDX.get(op)
+            if oi is not None:
+                s += lw[oi]
+            if spec is not None:
+                ci = _CAT_IDX.get(spec.category)
+                if ci is not None:
+                    s += lw[cat_off + ci]
+            gi = _GK_IDX.get(goal_kind) if isinstance(goal_kind, str) else None
+            if gi is not None:
+                s += lw[gk_off + gi]
+            if cand.get("origin") == "AUXILIARY_CONSTRUCTION":
+                s += w_aux_orig
+            if cand.get("pending_id"):
+                s += w_pend
+
+            inputs = [resolve_alias(v) for v in cand["inputs"].values() if isinstance(v, str)]
+            n_in = len(inputs)
+            if n_in:
+                n_goal = 0
+                n_aux = 0
+                n_der = 0
+                n_last = 0
+                for oid in inputs:
+                    key = (goal_kind, oid)
+                    is_g = state_goal_memo.get(key)
+                    obj = objs.get(oid)
+                    if is_g is None:
+                        is_g = _match_goal_operand(obj, oid, prep, chart_metric, goal_op_cache)
+                        state_goal_memo[key] = is_g
+                    if is_g:
+                        n_goal += 1
+                    if obj is not None:
+                        orig = obj.origin
+                        if orig == "AUXILIARY_CONSTRUCTION":
+                            n_aux += 1
+                        elif orig == "DERIVED_OBJECT":
+                            n_der += 1
+                    if last_nid is not None and last_node_map.get(oid) == last_nid:
+                        n_last += 1
+                s += w_nin * (n_in / 4.0)
+                if n_goal:
+                    s += w_ngoal * (n_goal / 4.0) + w_gfrac * (n_goal / n_in)
+                if n_aux:
+                    s += w_naux * (n_aux / 4.0)
+                if n_der:
+                    s += w_nder * (n_der / 4.0)
+                if n_last:
+                    s += w_nlast * (n_last / 4.0)
+
+            op_uses = op_counts.get(op, 0)
+            if op_uses:
+                s += w_opuse * (min(op_uses, 4) / 4.0)
+            out.append(s)
+        return out
+
 
 def validate_policy_artifact(art: dict[str, Any]) -> None:
     if not isinstance(art, dict) or art.get("schema_version") != POLICY_ARTIFACT_SCHEMA:
@@ -605,6 +818,25 @@ class PolicyGuide:
     stall_expansions: int | None = None  # no verified plan after N expansions ⇒ continue the SAME search in M0 order
     warmup_m0_expansions: int = 0  # M0-first k-escalation: 0 policy overhead on first k expansions; guides >= k+1 if unsolved
     share_operator_results: bool = False  # the M0 re-run after an exhausted guided search reuses its operator memo
+    # Phase G/H opt-in fast-scoring & adaptive gate controls (all False / 0 by default -> unchanged baseline)
+    fast_linear_scoring: bool = False
+    skip_single_candidate: bool = False
+    adaptive_post_filter: bool = False
+    min_candidates: int = 1
+    m0_ambiguity_margin: float | None = None
+    progress_min_expansions: int = 0
+    aux_only_gate: bool = False
+    # Runtime breakdown accumulators
+    skipped_calls: int = 0
+    skip_reasons: dict[str, int] = field(default_factory=dict)
+    gate_ms_total: float = 0.0
+    feature_ms_total: float = 0.0
+    inference_ms_total: float = 0.0
+
+    def record_skip(self, reason: str, gate_ms: float = 0.0) -> None:
+        self.skipped_calls += 1
+        self.skip_reasons[reason] = self.skip_reasons.get(reason, 0) + 1
+        self.gate_ms_total += gate_ms
 
     def switch_reason(self, expanded_states: int, solutions: int) -> str | None:
         if self.first_plan_only and solutions >= 1:
@@ -613,20 +845,85 @@ class PolicyGuide:
             return "SWITCH_TO_M0_ON_STALL"
         return None
 
+    def _scores_to_offsets(self, scores: Any, expected_len: int) -> list[float]:
+        if not isinstance(scores, list) or len(scores) != expected_len:
+            raise PolicyLoadError("UNKNOWN_ACTION_IDS", "score vector does not align with candidate set")
+        if not all(isinstance(s, (int, float)) and math.isfinite(s) for s in scores):
+            raise PolicyLoadError("NON_FINITE_SCORES", "NaN/Inf policy score")
+        mx = max(scores)
+        z = sum(math.exp(s - mx) for s in scores)
+        return [self.beta * (math.log(z) - (s - mx)) for s in scores]
+
     def offsets(self, feats: list[list[float]]) -> list[float] | None:
         if self.disabled_reason is not None or not feats:
             return None
         t0 = time.perf_counter()
         try:
             scores = self.policy.score(feats)
-            if not isinstance(scores, list) or len(scores) != len(feats):
-                raise PolicyLoadError("UNKNOWN_ACTION_IDS", "score vector does not align with candidate set")
-            if not all(isinstance(s, (int, float)) and math.isfinite(s) for s in scores):
-                raise PolicyLoadError("NON_FINITE_SCORES", "NaN/Inf policy score")
-            mx = max(scores)
-            z = sum(math.exp(s - mx) for s in scores)
-            out = [self.beta * (math.log(z) - (s - mx)) for s in scores]
+            out = self._scores_to_offsets(scores, len(feats))
         except Exception as exc:  # any fault: deterministic fallback for the rest of this search
+            self.failures += 1
+            if self.failures >= self.max_failures:
+                self.disabled_reason = getattr(exc, "code", None) or "POLICY_RUNTIME_FAULT"
+            return None
+        finally:
+            ms = (time.perf_counter() - t0) * 1000.0
+            self.total_ms += ms
+            self.inference_ms_total += ms
+            self.calls += 1
+        if ms > self.max_call_ms:
+            self.disabled_reason = "POLICY_TIMEOUT"
+            return None
+        return out
+
+    def offsets_for_candidates(
+        self,
+        state: Any,
+        chart_metric: M.Metric,
+        goals: tuple[GoalSpec, ...],
+        unmet_goals: list[GoalSpec],
+        cands: list[dict[str, Any]],
+        *,
+        state_heuristic: float,
+        goal_op_cache: dict[Any, bool] | None = None,
+        n_siblings: int | None = None,
+    ) -> list[float] | None:
+        if self.disabled_reason is not None or not cands:
+            return None
+        t0 = time.perf_counter()
+        try:
+            fast_fn = getattr(self.policy, "score_candidates_fast", None)
+            if self.fast_linear_scoring and getattr(self.policy, "_fast_hidden", 1) == 0 and fast_fn is not None:
+                ti = time.perf_counter()
+                scores = fast_fn(
+                    state,
+                    chart_metric,
+                    goals,
+                    unmet_goals,
+                    cands,
+                    state_heuristic=state_heuristic,
+                    goal_op_cache=goal_op_cache,
+                    n_siblings=n_siblings,
+                )
+                self.inference_ms_total += (time.perf_counter() - ti) * 1000.0
+            else:
+                tf = time.perf_counter()
+                feats = candidate_features_batch(
+                    state,
+                    chart_metric,
+                    goals,
+                    unmet_goals,
+                    cands,
+                    state_heuristic=state_heuristic,
+                    goal_op_cache=goal_op_cache,
+                    n_siblings=n_siblings,
+                )
+                self.feature_ms_total += (time.perf_counter() - tf) * 1000.0
+                ti = time.perf_counter()
+                scores = self.policy.score(feats)
+                self.inference_ms_total += (time.perf_counter() - ti) * 1000.0
+            out = self._scores_to_offsets(scores, len(cands))
+        except Exception as exc:  # fail closed to deterministic M0
             self.failures += 1
             if self.failures >= self.max_failures:
                 self.disabled_reason = getattr(exc, "code", None) or "POLICY_RUNTIME_FAULT"
@@ -648,10 +945,22 @@ class PolicyGuide:
             "first_plan_only": self.first_plan_only,
             "stall_expansions": self.stall_expansions,
             "warmup_m0_expansions": self.warmup_m0_expansions,
+            "fast_linear_scoring": self.fast_linear_scoring,
+            "skip_single_candidate": self.skip_single_candidate,
+            "adaptive_post_filter": self.adaptive_post_filter,
+            "min_candidates": self.min_candidates,
+            "m0_ambiguity_margin": self.m0_ambiguity_margin,
+            "progress_min_expansions": self.progress_min_expansions,
+            "aux_only_gate": self.aux_only_gate,
             "calls": self.calls,
+            "skipped_calls": self.skipped_calls,
+            "skip_reasons": dict(self.skip_reasons),
             "failures": self.failures,
             "fallback_reason": self.disabled_reason,
             "policy_ms_total": round(self.total_ms, 3),
+            "gate_ms_total": round(self.gate_ms_total, 3),
+            "feature_ms_total": round(self.feature_ms_total, 3),
+            "inference_ms_total": round(self.inference_ms_total, 3),
         }
 
 

@@ -2078,6 +2078,7 @@ class DynamicConstructionPlanner:
         seen_solution_sigs: set[str] = set()
         root_projection_keys: set[tuple[str, str, tuple[tuple[str, str], ...]]] = set()
         path_nll: dict[str, float] = {init_state.canonical_state_signature(): 0.0}
+        goal_op_cache: dict[Any, bool] = {}
         last_reject_code: str | None = None
         last_reject_detail: str | None = None
 
@@ -2305,15 +2306,45 @@ class DynamicConstructionPlanner:
                 and policy_guide.disabled_reason is None
                 and expanded_states > warmup_k
             )
-            if (guiding or experience is not None) and cands:  # no feature work once guidance is off
-                from .policy import candidate_features_batch
+            post_filter_mode = guiding and experience is None and bool(getattr(policy_guide, "adaptive_post_filter", False))
+            if (guiding or experience is not None) and cands and not post_filter_mode:  # no feature work once guidance is off
+                if experience is not None:
+                    from .policy import candidate_features_batch
 
-                h_cur = _compute_heuristic(cur, goals)
-                feats = candidate_features_batch(cur, frame.chart_metric, goals, unmet_goals, cands, state_heuristic=h_cur)
-                if guiding:
+                    h_cur = _compute_heuristic(cur, goals)
+                    feats = candidate_features_batch(
+                        cur,
+                        frame.chart_metric,
+                        goals,
+                        unmet_goals,
+                        cands,
+                        state_heuristic=h_cur,
+                        goal_op_cache=goal_op_cache,
+                    )
+                    if guiding:
+                        offsets = policy_guide.offsets(feats)
+                elif getattr(policy_guide, "skip_single_candidate", False) and len(cands) < 2:
+                    policy_guide.record_skip("single_candidate", 0.0)
+                elif getattr(policy_guide, "fast_linear_scoring", False):
+                    h_cur = _compute_heuristic(cur, goals)
+                    offsets = policy_guide.offsets_for_candidates(
+                        cur,
+                        frame.chart_metric,
+                        goals,
+                        unmet_goals,
+                        cands,
+                        state_heuristic=h_cur,
+                        goal_op_cache=goal_op_cache,
+                    )
+                else:
+                    from .policy import candidate_features_batch
+
+                    h_cur = _compute_heuristic(cur, goals)
+                    feats = candidate_features_batch(cur, frame.chart_metric, goals, unmet_goals, cands, state_heuristic=h_cur)
                     offsets = policy_guide.offsets(feats)
             outcomes: list[dict[str, Any]] = [{"outcome": "NOT_EVALUATED"} for _ in cands]
             parent_nll = path_nll.get(sig, 0.0)
+            post_children: list[tuple[dict[str, Any], PlannerSearchState, str, float]] = []
 
             for cand_idx, cand in enumerate(cands):
                 if candidate_ops_evaluated >= cfg.max_candidate_operators:
@@ -2379,10 +2410,59 @@ class DynamicConstructionPlanner:
                 branching_sum += 1
                 outcomes[cand_idx] = {"outcome": "CHILD", "child_sig": nxt_sig}
                 prio = nxt.cost + _compute_heuristic(nxt, goals)
-                if offsets is not None:
-                    path_nll[nxt_sig] = parent_nll + offsets[cand_idx]
-                    prio += path_nll[nxt_sig]
-                heapq.heappush(frontier, (prio, nxt.depth, next(seq_counter), nxt_sig, nxt))
+                if post_filter_mode:
+                    post_children.append((cand, nxt, nxt_sig, prio))
+                else:
+                    if offsets is not None:
+                        path_nll[nxt_sig] = parent_nll + offsets[cand_idx]
+                        prio += path_nll[nxt_sig]
+                    elif guiding and parent_nll:
+                        path_nll[nxt_sig] = parent_nll
+                        prio += parent_nll
+                    heapq.heappush(frontier, (prio, nxt.depth, next(seq_counter), nxt_sig, nxt))
+
+            if post_filter_mode and post_children:
+                t_gate0 = time.perf_counter()
+                min_cands = max(2, int(getattr(policy_guide, "min_candidates", 1) or 1))
+                prog_min = int(getattr(policy_guide, "progress_min_expansions", 0) or 0)
+                aux_gate = bool(getattr(policy_guide, "aux_only_gate", False))
+                margin = getattr(policy_guide, "m0_ambiguity_margin", None)
+                skip_reason: str | None = None
+                if len(post_children) < min_cands:
+                    skip_reason = "below_min_valid_children"
+                elif expanded_states < prog_min:
+                    skip_reason = "progress_min_expansions"
+                elif aux_gate and not any(item[0].get("origin") == "AUXILIARY_CONSTRUCTION" for item in post_children):
+                    skip_reason = "no_aux_candidates"
+                elif margin is not None:
+                    sorted_p = sorted(item[3] for item in post_children)
+                    if (sorted_p[1] - sorted_p[0]) > float(margin):
+                        skip_reason = "m0_clear_winner"
+                gate_ms = (time.perf_counter() - t_gate0) * 1000.0
+                post_offsets: list[float] | None = None
+                if skip_reason is not None:
+                    policy_guide.record_skip(skip_reason, gate_ms)
+                else:
+                    policy_guide.gate_ms_total += gate_ms
+                    post_offsets = policy_guide.offsets_for_candidates(
+                        cur,
+                        frame.chart_metric,
+                        goals,
+                        unmet_goals,
+                        [item[0] for item in post_children],
+                        state_heuristic=_compute_heuristic(cur, goals),
+                        goal_op_cache=goal_op_cache,
+                        n_siblings=len(post_children),
+                    )
+                for p_i, (_, nxt_p, nsig_p, base_p) in enumerate(post_children):
+                    prio_p = base_p
+                    if post_offsets is not None:
+                        path_nll[nsig_p] = parent_nll + post_offsets[p_i]
+                        prio_p += path_nll[nsig_p]
+                    elif parent_nll:
+                        path_nll[nsig_p] = parent_nll
+                        prio_p += parent_nll
+                    heapq.heappush(frontier, (prio_p, nxt_p.depth, next(seq_counter), nsig_p, nxt_p))
 
             if experience is not None and cands:
                 experience.record_expansion(sig, cur.depth, cands, feats, outcomes)
