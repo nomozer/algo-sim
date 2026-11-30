@@ -13,6 +13,7 @@ from typing import Any
 from app.simulation.geometry import exact as E
 from app.simulation.geometry import measure as MS
 from app.simulation.geometry import metric as M
+from app.simulation.geometry import radical as R
 
 from . import DYNAMIC_PLANNER_V2_VERSION, DYNAMIC_PLANNER_VERSION
 from .graph import (
@@ -1863,7 +1864,14 @@ def _goal_invalid_precondition(
                         area_val = MS.area_polygon([pts[pid] for pid in resolved_ids])
                     except E.GeometryError:
                         area_val = Fraction(0)
-                if area_val <= 0:
+                if not R.is_exact_number(area_val):
+                    return (
+                        "UNSUPPORTED_CAPABILITY",
+                        "EXACT_SIGN_INDETERMINATE",
+                        f"Polygon area value of type {type(area_val).__name__} is outside the exact sign domain.",
+                        {"classification": "INDETERMINATE_AREA_SIGN", "goal_kind": gk},
+                    )
+                if R.sign(area_val) <= 0:
                     return (
                         deg_status,
                         "DEGENERATE_COLLINEAR_POINTS",

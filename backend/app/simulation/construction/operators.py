@@ -2039,14 +2039,18 @@ def evaluate_goal_if_witnessed(
             for rel in relations:
                 if rel[0] == "parallel_lines":
                     a_k, b_k = rel[1]
-                    if b_k == k1:
-                        id_a = (key_to_ids.get(a_k) or [None])[0]
-                        if id_a in lines_by_id:
-                            cand_pairs.append((lines_by_id[id_a], l2, [k1, k2, a_k]))
-                    elif b_k == k2:
-                        id_a = (key_to_ids.get(a_k) or [None])[0]
-                        if id_a in lines_by_id:
-                            cand_pairs.append((l1, lines_by_id[id_a], [k1, k2, a_k]))
+                    if a_k == k1 or b_k == k1:
+                        other_k = b_k if a_k == k1 else a_k
+                        if other_k != k1:
+                            id_other = (key_to_ids.get(other_k) or [None])[0]
+                            if id_other in lines_by_id:
+                                cand_pairs.append((lines_by_id[id_other], l2, [k1, k2, other_k]))
+                    if a_k == k2 or b_k == k2:
+                        other_k = b_k if a_k == k2 else a_k
+                        if other_k != k2:
+                            id_other = (key_to_ids.get(other_k) or [None])[0]
+                            if id_other in lines_by_id:
+                                cand_pairs.append((l1, lines_by_id[id_other], [k1, k2, other_k]))
             cos_sq = MS.cos_sq_between_lines(l1, l2)
             for la, lb, wk in cand_pairs:
                 if la.direction.cross(lb.direction).is_zero():
