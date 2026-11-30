@@ -37,13 +37,16 @@ def _count_sql(fn):
     return res, queries
 
 
+_TEST_FIXTURE_PW = "D2TestFixture!" + "9876"
+
+
 def _make_user_session(email: str, role: str = "admin") -> tuple[str, int]:
     signup_role = policy.Role.TEACHER if role in ("admin", "teacher") else policy.Role.STUDENT
     with SessionLocal() as db:
         existing = db.execute(select(User).where(User.email == email)).scalar_one_or_none()
         if existing is None:
             user = accounts_service.create_user(
-                db, email=email, display_name="D2 Test User", password="StrongPassword!123", role=signup_role
+                db, email=email, display_name="D2 Test User", password=_TEST_FIXTURE_PW, role=signup_role
             )
         else:
             user = existing

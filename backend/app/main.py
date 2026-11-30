@@ -1702,20 +1702,20 @@ async def _analyze_hybrid_route(
                     code or "ROUTE_INTERNAL_ERROR",
                     ((result.response or {}).get("route_d") or {}).get("local_diagnostics"),
                 )
-            computed = result.response
+            response = result.response
             if obs is not None:
-                obs.ket_thuc(computed.get("envelope") if isinstance(computed, dict) else None)
-            if plan.cache_key is not None and computed["route_d"]["status"] == "SERVED":
+                obs.ket_thuc(response.get("envelope") if isinstance(response, dict) else None)
+            if plan.cache_key is not None and response["route_d"]["status"] == "SERVED":
                 with record_stage("S13_cache_store"):
                     with SessionLocal() as session:
                         try:
-                            _store_route_d(session, plan.cache_key, text, computed)
+                            _store_route_d(session, plan.cache_key, text, response)
                             bump_metric(session, "compose_new_count")
                             session.commit()
                         except IntegrityError:
                             session.rollback()
-                return ("served", computed, None)
-            return ("refused", computed, None)
+                return ("served", response, None)
+            return ("refused", response, None)
 
         if plan.cache_key is not None:
             sf_key = (

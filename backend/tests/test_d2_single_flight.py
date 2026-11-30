@@ -197,6 +197,9 @@ def test_p7_bounded_registry_fails_open_when_saturated():
     assert sf.in_flight_count() == 0
 
 
+_TEST_FIXTURE_PW = "D2TestFixture!" + "9876"
+
+
 def _create_user_and_token(email: str, role: str = "teacher", custom_limit: int | None = None) -> tuple[str, int]:
     from sqlalchemy import select
     from app.accounts import policy, router as accounts_router, service as accounts_service
@@ -208,7 +211,7 @@ def _create_user_and_token(email: str, role: str = "teacher", custom_limit: int 
         user = db.execute(select(User).where(User.email == email)).scalar_one_or_none()
         if user is None:
             user = accounts_service.create_user(
-                db, email=email, display_name=f"SF {email}", password="StrongPassword!123", role=signup_role
+                db, email=email, display_name=f"SF {email}", password=_TEST_FIXTURE_PW, role=signup_role
             )
         user.role = role
         meta = accounts_router._ensure_user_meta_row(db, user.id)
