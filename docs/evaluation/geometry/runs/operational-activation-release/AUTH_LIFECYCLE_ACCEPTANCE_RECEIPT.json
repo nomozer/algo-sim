@@ -1,0 +1,71 @@
+{
+  "schema_version": "operational-auth-lifecycle-acceptance-receipt/1",
+  "captured_at_utc": "2026-11-30T17:52:00Z",
+  "commit_sha": "5b1ebeddbe470f559aa2108dceb63f7cd1da27d2",
+  "transport_boundary": {
+    "automated_tests_mock_transport_verified": true,
+    "real_resend_inbox_verified": false,
+    "real_resend_blocker": "PENDING_OWNER_APPROVAL (live --send requires Owner-authorized recipient email and real backend container recreate after DB migration)"
+  },
+  "backend_regression_evidence": {
+    "suite_a_sqlite": "225 passed, 1 deselected in 101.66s (test_auth_api, test_auth_account_recovery, test_account_lifecycle_regression, test_admin_bulk_actions, test_admin_notifications_and_activation, test_v28_admin_account, test_model2_access_control, test_analysis_usage_ledger, test_analyze_idempotency, test_d2_db_session_and_cache_opt, test_d2_single_flight, test_database_safety_closure, test_hybrid_route_d_cache_and_rollback, test_api)",
+    "suite_b1_security_and_contracts": "67 passed, 3 deselected in 78.66s (test_deployment_security, test_guest_trial, test_kdf_cost, test_learning_history_api, test_migration_drift, test_offline_guard, test_owner_scope_resolution, test_publication_safety_gate, test_pre_merge_release_acceptance, test_pre_merge_risk_closure)",
+    "suite_b2_postgres_16_isolated": "4 passed, 23 deselected in 62.23s (-m postgres: test_postgres_integration, test_postgres_axo_history_migration, test_database_safety_closure, test_api)"
+  },
+  "p13_registration_and_email_verification": {
+    "mock_transport_status": "PASS",
+    "real_email_status": "PENDING_OWNER_APPROVAL",
+    "verified_behaviors": [
+      "Student & Teacher registration (/api/auth/register; teacherCode enforced; Admin role blocked HTTP 403)",
+      "Email verification POST-only (/api/auth/verify-email; GET rejected HTTP 405)",
+      "Valid, expired, invalid, and single-use atomic token consumption verified",
+      "Resend verification rate-limited with DB cooldown",
+      "Login before/after verification works without hard lock; pending_teacher approval enforced"
+    ]
+  },
+  "p14_forgot_and_reset_password": {
+    "mock_transport_status": "PASS",
+    "real_email_status": "PENDING_OWNER_APPROVAL",
+    "verified_behaviors": [
+      "Neutral RECOVERY_NEUTRAL_MESSAGE returned for existing, nonexistent, Admin, suspended, and pending_activation accounts",
+      "Reset link built strictly from fixed ALGOSIM_PUBLIC_APP_URL (ignores Host/X-Forwarded-Host)",
+      "Password policy checked BEFORE consuming reset token (weak password never burns token)",
+      "Reset revokes prior sessions and marks email verified; old password rejected 401; new password succeeds 200; Admin blocked from public recovery"
+    ]
+  },
+  "p15_admin_created_account_activation": {
+    "mock_transport_status": "PASS",
+    "real_email_status": "PENDING_OWNER_APPROVAL",
+    "verified_behaviors": [
+      "Admin manual create / CSV-XLSX bulk import without explicit password creates pending_activation + activation_invite_status='not_sent' + random password hash (never emailed in plaintext, zero bulk auto-send on import)",
+      "Explicit send-activation / bulk-activation persists 'accepted' vs 'failed' cleanly on provider failure",
+      "POST /api/auth/activate validates password strength BEFORE consuming token, sets active/verified + marks email verified, prevents token reuse, blocks locked accounts from activating"
+    ]
+  },
+  "p16_legacy_account_policy_reconciliation": {
+    "real_db_legacy_discovery_from_clone": {
+      "total_legacy_users": 10,
+      "students": 8,
+      "teachers": 2,
+      "admins": 0,
+      "user_account_meta_rows": 0,
+      "email_verifications_table_present": false,
+      "pending_teacher_count": 0,
+      "pending_activation_count": 0
+    },
+    "bulk_mutations_or_auto_emails_executed": false,
+    "pending_owner_decisions": [
+      {
+        "id": "LEGACY_EMAIL_VERIFICATION_POLICY",
+        "current_code_behavior": "router.py:1239-1262 checks AuthToken.expires_at > now on login, so when EMAIL_ENABLED=true a legacy/unverified user logging in after the 24h token expires automatically queues another verification email (instead of requiring manual Resend button click). Public signup creates active/verified status immediately (optional verification).",
+        "owner_choice_required": "Choose (A) keep auto-verify login + manual resend only / auto-resend on expired token, or (B) require mandatory email verification before full workspace access, and confirm legacy 10 accounts handling."
+      },
+      {
+        "id": "PENDING_TEACHER_LOCK_UNLOCK_POLICY",
+        "current_code_behavior": "_unlock_restored_status in router.py:541 restores pending_activation across lock->unlock cleanly via activation_invite_status, while unlocking a locked pending_teacher returns student/active (failing safe without auto-promoting).",
+        "owner_choice_required": "Confirm (A) return to student/active (0 migration), or (B) add pre_suspension_status column in a future approved migration to preserve pending_teacher."
+      }
+    ]
+  },
+  "verdict": "MOCK_AND_POSTGRES_VERIFIED_REAL_INBOX_PENDING_OWNER_APPROVAL"
+}

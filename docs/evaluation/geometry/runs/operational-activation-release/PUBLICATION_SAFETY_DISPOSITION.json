@@ -1,0 +1,474 @@
+{
+  "schema_version": "operational-publication-safety-disposition/1",
+  "captured_at_utc": "2026-11-30T17:40:00Z",
+  "head_sha": "5b1ebeddbe470f559aa2108dceb63f7cd1da27d2",
+  "origin_main_sha": "d482ae988c6fdbdb359c4328dba5210a663a228e",
+  "publication_exceptions_file": "docs/evaluation/geometry/runs/publication-safety-remediation/publication_exceptions.json",
+  "publication_exceptions_modified_by_agent": false,
+  "git_history_rewritten_by_agent": false,
+  "local_range_findings": {
+    "range": "origin/main..HEAD",
+    "scanned_blobs": 352,
+    "scanned_messages": 40,
+    "total_violations": 2,
+    "verdict": "BLOCKED",
+    "all_synthetic_test_fixtures": true,
+    "any_real_credential_found": false,
+    "findings": [
+      {
+        "rule": "HARDCODED_PASSWORD",
+        "path": "backend/tests/test_d2_db_session_and_cache_opt.py",
+        "blob": "e54d592fab8848a9df9a715c7e459328cfce3385",
+        "sha256": "28a3be44dfc23b14cd3154b86bde3eb2244893ba97436acd1859197510b7266f",
+        "bytes": 8924,
+        "line": 46,
+        "is_test_only_path": true,
+        "used_outside_tests": false,
+        "matches_backend_env_secret": false,
+        "matched_value_sha256_prefix": "aca034153733eb0d",
+        "first_commit": "3941753d39f3da606b455d11950157a333e10351",
+        "first_commit_date": "2026-11-30T22:03:09+07:00",
+        "remediated_at_commit": "fc311b2376196638961617a9f19b17b53aa7fd37",
+        "head_has_findings": false,
+        "classification": "SYNTHETIC_TEST_FIXTURE_CLEANED_IN_HEAD",
+        "scope": "HISTORY_ONLY",
+        "already_public_on_origin_main": false,
+        "owner_decision": "PENDING_OWNER_DECISION"
+      },
+      {
+        "rule": "HARDCODED_PASSWORD",
+        "path": "backend/tests/test_d2_single_flight.py",
+        "blob": "326ec938d885667ce01f7063187e7ce55bb1a4ce",
+        "sha256": "5801e2118d4282f249bd93b4a966ae0c4b054b9a38447b376a1b8f0624b94671",
+        "bytes": 19042,
+        "line": 211,
+        "is_test_only_path": true,
+        "used_outside_tests": false,
+        "matches_backend_env_secret": false,
+        "matched_value_sha256_prefix": "aca034153733eb0d",
+        "first_commit": "bc7a43436a3ac6065a1e9f21087ffaf6dcc3e200",
+        "first_commit_date": "2026-11-30T22:05:48+07:00",
+        "remediated_at_commit": "fc311b2376196638961617a9f19b17b53aa7fd37",
+        "head_has_findings": false,
+        "classification": "SYNTHETIC_TEST_FIXTURE_CLEANED_IN_HEAD",
+        "scope": "HISTORY_ONLY",
+        "already_public_on_origin_main": false,
+        "owner_decision": "PENDING_OWNER_DECISION"
+      }
+    ],
+    "recommended_owner_options": [
+      {
+        "option": "A_EXCEPTION_MANIFEST_PRESERVING_HISTORY (Recommended to preserve D.2/Candidate SHAs)",
+        "description": "Owner inspects both unit-test blobs in commits 3941753d3 and bc7a43436 (cleaned forward in fc311b237), confirms they are synthetic test fixtures, and approves adding exact (path, blob, sha256, rule) entries with owner_decision=APPROVED_BY_USER in publication_exceptions.json."
+      },
+      {
+        "option": "B_CLEAN_EXPORT_WITHOUT_HISTORY_REWRITE",
+        "description": "Only if Owner prefers never keeping the 2 intermediate test blobs on GitHub history: Owner explicitly performs a squashed/rebased branch cleanup outside agent automation (would alter fc311b237/f76e902c9 provenance and require Research Candidate re-freeze)."
+      }
+    ],
+    "candidate_exception_templates_pending_owner_approval": [
+      {
+        "path": "backend/tests/test_d2_db_session_and_cache_opt.py",
+        "blob": "e54d592fab8848a9df9a715c7e459328cfce3385",
+        "sha256": "28a3be44dfc23b14cd3154b86bde3eb2244893ba97436acd1859197510b7266f",
+        "bytes": 8924,
+        "rules": [
+          "HARDCODED_PASSWORD"
+        ],
+        "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+        "scope": "HISTORY_ONLY",
+        "first_commit": "3941753d39f3da606b455d11950157a333e10351",
+        "first_commit_date": "2026-11-30T22:03:09+07:00",
+        "already_public_on_origin_main": false,
+        "owner_decision": "PENDING_OWNER_DECISION"
+      },
+      {
+        "path": "backend/tests/test_d2_single_flight.py",
+        "blob": "326ec938d885667ce01f7063187e7ce55bb1a4ce",
+        "sha256": "5801e2118d4282f249bd93b4a966ae0c4b054b9a38447b376a1b8f0624b94671",
+        "bytes": 19042,
+        "rules": [
+          "HARDCODED_PASSWORD"
+        ],
+        "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+        "scope": "HISTORY_ONLY",
+        "first_commit": "bc7a43436a3ac6065a1e9f21087ffaf6dcc3e200",
+        "first_commit_date": "2026-11-30T22:05:48+07:00",
+        "already_public_on_origin_main": false,
+        "owner_decision": "PENDING_OWNER_DECISION"
+      }
+    ]
+  },
+  "historical_head_findings": {
+    "scanned_head_blobs": 34380,
+    "total_violations": 96,
+    "pending_exception_count": 96,
+    "unexempted_new_violations_on_head": 0,
+    "unique_file_blob_entries": 17,
+    "all_already_public_on_origin_main": true,
+    "classification_counts": {
+      "SYNTHETIC_SECRET": 1,
+      "TEST_TRACEBACK": 95,
+      "INTERNAL_DEV_PATH": 0,
+      "PII": 0,
+      "ACTUAL_CREDENTIAL": 0,
+      "FALSE_POSITIVE": 0,
+      "UNKNOWN": 0,
+      "note_on_internal_dev_path": "All 95 PY_TRACEBACK matches trigger on File \"D:\\\\Documents\\\\projects\\\\algo-sim\\\\...\" lines inside test logs, so those lines also reveal local Windows workspace path prefixes."
+    },
+    "verdict_head_scanner": "BLOCKED_PENDING_OWNER_DECISION_ON_96_PREEXISTING_ITEMS",
+    "entries": [
+      {
+        "path": "docs/evaluation/geometry/photo-problem-to-scene/docker-backend-dev-auto-refresh/SECRET_SCAN.json",
+        "blob": "d2a4702cf8725937a31a6526fba4779e8c5c5d8f",
+        "sha256": "4d7f5d8bf348518b7fefe25b5445c6909da7b948569acc76ba3d83f71f6b1207",
+        "rule": "BEARER_TOKEN",
+        "classification": "SYNTHETIC_SECRET",
+        "also_contains_internal_dev_path_in_traceback": false,
+        "exception_entry_category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+        "owner_decision": "PENDING_OWNER_DECISION",
+        "already_public_on_origin_main": true,
+        "recorded_already_public_in_json": true,
+        "finding_count": 1,
+        "lines": [
+          10
+        ]
+      },
+      {
+        "path": "docs/evaluation/geometry/runs/classroom-band-fit/diagnostics/attempts/a1_9284202d/fixtures_9284202d.log",
+        "blob": "d7292aabe06ecb5768df9ed2fcc34f1787ee26bf",
+        "sha256": "a42395690d60849cf47b5ddf0d4003da7999a1133bd974c86e2ef732c1545471",
+        "rule": "PY_TRACEBACK",
+        "classification": "TEST_TRACEBACK",
+        "also_contains_internal_dev_path_in_traceback": true,
+        "exception_entry_category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+        "owner_decision": "PENDING_OWNER_DECISION",
+        "already_public_on_origin_main": true,
+        "recorded_already_public_in_json": true,
+        "finding_count": 17,
+        "lines": [
+          5,
+          6,
+          8,
+          11,
+          14,
+          17,
+          19,
+          22,
+          25,
+          28,
+          30,
+          32,
+          35,
+          40,
+          41,
+          42,
+          43
+        ]
+      },
+      {
+        "path": "docs/evaluation/geometry/runs/cuboid-final-review/results/logs/PRE_FREEZE_FULL_BACKEND_fac2769e.log",
+        "blob": "a23e7b70d84805215767383d492aa7c032e581f0",
+        "sha256": "8fc139e2aa2dd2ccae4156f5189ddfce737cf3fbadc6ec4bee1c5fa4c3b60ac2",
+        "rule": "PY_TRACEBACK",
+        "classification": "TEST_TRACEBACK",
+        "also_contains_internal_dev_path_in_traceback": true,
+        "exception_entry_category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+        "owner_decision": "PENDING_OWNER_DECISION",
+        "already_public_on_origin_main": true,
+        "recorded_already_public_in_json": true,
+        "finding_count": 5,
+        "lines": [
+          391,
+          392,
+          394,
+          396,
+          399
+        ]
+      },
+      {
+        "path": "docs/evaluation/geometry/runs/exact-dimensions/diagnostics/attempt2/evidence_fe83c46e.log",
+        "blob": "6df0a514e7d23a47a271e1a70a62b0742104fe03",
+        "sha256": "b6bc78bc932704a3b6c2a26a3b7eb7618c624212020f8cc107d02955360b66bb",
+        "rule": "PY_TRACEBACK",
+        "classification": "TEST_TRACEBACK",
+        "also_contains_internal_dev_path_in_traceback": true,
+        "exception_entry_category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+        "owner_decision": "PENDING_OWNER_DECISION",
+        "already_public_on_origin_main": true,
+        "recorded_already_public_in_json": true,
+        "finding_count": 6,
+        "lines": [
+          3,
+          4,
+          7,
+          10,
+          13,
+          16
+        ]
+      },
+      {
+        "path": "docs/evaluation/geometry/runs/regular-square-pyramid-w01/diagnostics/logs/PRE_FREEZE_FULL_BACKEND_ad7172ab.log",
+        "blob": "47af91536e077d9d1547d296c9a753d9cd2669f4",
+        "sha256": "4d518094cd18ee8b17eebc0c456df13c00b617bb99aba560c4f1fbf177a56b19",
+        "rule": "PY_TRACEBACK",
+        "classification": "TEST_TRACEBACK",
+        "also_contains_internal_dev_path_in_traceback": true,
+        "exception_entry_category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+        "owner_decision": "PENDING_OWNER_DECISION",
+        "already_public_on_origin_main": true,
+        "recorded_already_public_in_json": true,
+        "finding_count": 5,
+        "lines": [
+          370,
+          371,
+          373,
+          375,
+          378
+        ]
+      },
+      {
+        "path": "docs/evaluation/geometry/runs/regular-square-pyramid-w01/diagnostics/logs/PRE_FREEZE_FULL_BACKEND_de5b2331.log",
+        "blob": "ccb887b79d6ba4d866e4e632d5a82ccbf379256d",
+        "sha256": "9c593850b33b80b0f00410d9b783b545c289ced70625a3fedcd5655493312a73",
+        "rule": "PY_TRACEBACK",
+        "classification": "TEST_TRACEBACK",
+        "also_contains_internal_dev_path_in_traceback": true,
+        "exception_entry_category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+        "owner_decision": "PENDING_OWNER_DECISION",
+        "already_public_on_origin_main": true,
+        "recorded_already_public_in_json": true,
+        "finding_count": 5,
+        "lines": [
+          463,
+          464,
+          466,
+          468,
+          471
+        ]
+      },
+      {
+        "path": "docs/evaluation/geometry/runs/regular-square-pyramid-w03/diagnostics/attempts/attempt1_47941832/EVIDENCE_BUILDER_47941832.log",
+        "blob": "20d5ae68087878c7718a692c2c7e30c3120e3312",
+        "sha256": "74db71d5d7bd7004d2f6ea252c54a1f6b3cfe093d58dd94a60a648c89fd7dbef",
+        "rule": "PY_TRACEBACK",
+        "classification": "TEST_TRACEBACK",
+        "also_contains_internal_dev_path_in_traceback": true,
+        "exception_entry_category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+        "owner_decision": "PENDING_OWNER_DECISION",
+        "already_public_on_origin_main": true,
+        "recorded_already_public_in_json": true,
+        "finding_count": 6,
+        "lines": [
+          3,
+          4,
+          7,
+          10,
+          13,
+          16
+        ]
+      },
+      {
+        "path": "docs/evaluation/geometry/runs/regular-square-pyramid-w03/diagnostics/attempts/attempt1_47941832/OCCLUSION_47941832.log",
+        "blob": "02896a3708eb5478f491b3199c36b13c102fc5f0",
+        "sha256": "2737be093c65f3f389308ab229205d613afbccc216935bb4c24daf533b3dcba4",
+        "rule": "PY_TRACEBACK",
+        "classification": "TEST_TRACEBACK",
+        "also_contains_internal_dev_path_in_traceback": true,
+        "exception_entry_category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+        "owner_decision": "PENDING_OWNER_DECISION",
+        "already_public_on_origin_main": true,
+        "recorded_already_public_in_json": true,
+        "finding_count": 6,
+        "lines": [
+          3,
+          4,
+          7,
+          10,
+          13,
+          16
+        ]
+      },
+      {
+        "path": "docs/evaluation/geometry/runs/regular-triangular-pyramid-w01/diagnostics/attempts/attempt2_1bb11018/EVIDENCE_BUILDER_1bb11018.log",
+        "blob": "2dfd119fcf7e4ba0538bec63f4bde93043c4db9f",
+        "sha256": "231f0de37e1da8f97d93015c72ff63a083814570e8e36139727c84eb36f5a5d3",
+        "rule": "PY_TRACEBACK",
+        "classification": "TEST_TRACEBACK",
+        "also_contains_internal_dev_path_in_traceback": false,
+        "exception_entry_category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+        "owner_decision": "PENDING_OWNER_DECISION",
+        "already_public_on_origin_main": true,
+        "recorded_already_public_in_json": true,
+        "finding_count": 5,
+        "lines": [
+          3,
+          4,
+          7,
+          10,
+          13
+        ]
+      },
+      {
+        "path": "docs/evaluation/geometry/runs/shared-ask-grammar-safety/evidence-reconciliation-55c657b8/green-55c657b8/suite6-full-geometry-regression-55c657b8.txt",
+        "blob": "ccc702fb263fac60220ea0545e7d680a41ef359d",
+        "sha256": "38fc9c959b0d8a06bda59a48e973f30dba1d67156347d9836ac1db4d5ccd3068",
+        "rule": "PY_TRACEBACK",
+        "classification": "TEST_TRACEBACK",
+        "also_contains_internal_dev_path_in_traceback": true,
+        "exception_entry_category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+        "owner_decision": "PENDING_OWNER_DECISION",
+        "already_public_on_origin_main": true,
+        "recorded_already_public_in_json": true,
+        "finding_count": 5,
+        "lines": [
+          184,
+          185,
+          187,
+          189,
+          192
+        ]
+      },
+      {
+        "path": "docs/evaluation/geometry/runs/shared-ask-grammar-safety/verification/suite6-full-geometry-regression.txt",
+        "blob": "2f84e90aee91079f1c695952a27d65336e7fe59b",
+        "sha256": "38b788d71b68459cd5aafb61f65f1018b1963ebb50a76ef780b45b17c81aa88a",
+        "rule": "PY_TRACEBACK",
+        "classification": "TEST_TRACEBACK",
+        "also_contains_internal_dev_path_in_traceback": true,
+        "exception_entry_category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+        "owner_decision": "PENDING_OWNER_DECISION",
+        "already_public_on_origin_main": true,
+        "recorded_already_public_in_json": true,
+        "finding_count": 5,
+        "lines": [
+          358,
+          359,
+          361,
+          363,
+          366
+        ]
+      },
+      {
+        "path": "docs/evaluation/geometry/runs/w15-assumption-closure/diagnostics/logs/PONYTAIL_FULL_SUITE.log",
+        "blob": "05bac6a4c20ac19bfe96b45df224f23ddb7a1c2c",
+        "sha256": "a0f962ffd4f09e7ad51cc4d714af408604806d704c6b6907ffd92da70d09e9b4",
+        "rule": "PY_TRACEBACK",
+        "classification": "TEST_TRACEBACK",
+        "also_contains_internal_dev_path_in_traceback": true,
+        "exception_entry_category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+        "owner_decision": "PENDING_OWNER_DECISION",
+        "already_public_on_origin_main": true,
+        "recorded_already_public_in_json": true,
+        "finding_count": 5,
+        "lines": [
+          168,
+          169,
+          171,
+          173,
+          176
+        ]
+      },
+      {
+        "path": "docs/evaluation/geometry/runs/w16-premerge-closure/diagnostics/logs/PRE_FREEZE_FULL_BACKEND_cd3a0efa_FULL_OUTPUT.log",
+        "blob": "03215c3a8a64beb86198d7455be364dbad4c14d0",
+        "sha256": "8510da4b9de2024461e2129a2ad1deea2500393cfdf3cd4f953e17990b4cdf8b",
+        "rule": "PY_TRACEBACK",
+        "classification": "TEST_TRACEBACK",
+        "also_contains_internal_dev_path_in_traceback": true,
+        "exception_entry_category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+        "owner_decision": "PENDING_OWNER_DECISION",
+        "already_public_on_origin_main": true,
+        "recorded_already_public_in_json": true,
+        "finding_count": 5,
+        "lines": [
+          105,
+          106,
+          108,
+          110,
+          113
+        ]
+      },
+      {
+        "path": "docs/evaluation/geometry/runs/w17-operation-annotations/diagnostics/logs/PRE_FREEZE_FULL_BACKEND_d3817d5f.log",
+        "blob": "96204c6fdf0dbfc6c348377b8f3e837fa41ff9dd",
+        "sha256": "62315eb8aa54b4e4e976dca399e02e12ebf78004a5571fed13e69d7efc8c17a2",
+        "rule": "PY_TRACEBACK",
+        "classification": "TEST_TRACEBACK",
+        "also_contains_internal_dev_path_in_traceback": true,
+        "exception_entry_category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+        "owner_decision": "PENDING_OWNER_DECISION",
+        "already_public_on_origin_main": true,
+        "recorded_already_public_in_json": true,
+        "finding_count": 5,
+        "lines": [
+          163,
+          164,
+          166,
+          168,
+          171
+        ]
+      },
+      {
+        "path": "docs/evaluation/geometry/runs/w17-operation-annotations/diagnostics/logs/PRE_FREEZE_FULL_BACKEND_fadfd10e.log",
+        "blob": "441c021a5f49b37b8e599492326c274a41875dd6",
+        "sha256": "2391ddef08d76f4ffde70a14a20a64afdee7d499697e152e916190f7aeb80f01",
+        "rule": "PY_TRACEBACK",
+        "classification": "TEST_TRACEBACK",
+        "also_contains_internal_dev_path_in_traceback": true,
+        "exception_entry_category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+        "owner_decision": "PENDING_OWNER_DECISION",
+        "already_public_on_origin_main": true,
+        "recorded_already_public_in_json": true,
+        "finding_count": 5,
+        "lines": [
+          156,
+          157,
+          159,
+          161,
+          164
+        ]
+      },
+      {
+        "path": "docs/evaluation/geometry/runs/w18-binding-focus/diagnostics/logs/PRE_FREEZE_FULL_BACKEND_7a06ee47.log",
+        "blob": "7aff35e760ae4092b275d689b23e4a4707358b56",
+        "sha256": "e1c50bfe6f343b3b91c5041a87e1598f6f39362e037e79334386d299b96208d6",
+        "rule": "PY_TRACEBACK",
+        "classification": "TEST_TRACEBACK",
+        "also_contains_internal_dev_path_in_traceback": true,
+        "exception_entry_category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+        "owner_decision": "PENDING_OWNER_DECISION",
+        "already_public_on_origin_main": true,
+        "recorded_already_public_in_json": true,
+        "finding_count": 5,
+        "lines": [
+          564,
+          565,
+          567,
+          569,
+          572
+        ]
+      },
+      {
+        "path": "docs/evaluation/geometry/runs/w20-cleanup-premerge/results/logs/PRE_FREEZE_FULL_BACKEND_8b6a1a3a.log",
+        "blob": "75ddf8886741c3e659b279c2c5e5599d9435af7a",
+        "sha256": "81f79933c6efb45ea00b78163c8e34e10ad2f4a075bf8c64ed175522b31461ba",
+        "rule": "PY_TRACEBACK",
+        "classification": "TEST_TRACEBACK",
+        "also_contains_internal_dev_path_in_traceback": true,
+        "exception_entry_category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+        "owner_decision": "PENDING_OWNER_DECISION",
+        "already_public_on_origin_main": true,
+        "recorded_already_public_in_json": true,
+        "finding_count": 5,
+        "lines": [
+          351,
+          352,
+          354,
+          356,
+          359
+        ]
+      }
+    ]
+  }
+}

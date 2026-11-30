@@ -1,0 +1,35 @@
+{
+  "schema_version": "operational-resend-configuration-receipt/1",
+  "captured_at_utc": "2026-11-30T17:47:00Z",
+  "script_check": {
+    "command": "backend/.venv/Scripts/python.exe backend/scripts/email_smoke_test.py --check",
+    "exit_code": 0,
+    "provider": "resend",
+    "enabled": true,
+    "available": true,
+    "issues": [],
+    "senderDomain": "mail.hoclieu.tech",
+    "publicAppUrl": "http://localhost:3000",
+    "resendApiKeyPresent": true
+  },
+  "environment_variables_audit_no_secrets": {
+    "source_dotenv": "backend/.env (key presence & safe metadata only)",
+    "EMAIL_PROVIDER": "resend",
+    "EMAIL_ENABLED": true,
+    "RESEND_API_KEY": "SET (secret redacted)",
+    "EMAIL_FROM": "SET (Axo <noreply@mail.hoclieu.tech>)",
+    "ALGOSIM_PUBLIC_APP_URL": "http://localhost:3000 (fixed origin, ignores Host/X-Forwarded-Host)",
+    "EMAIL_VERIFICATION_TOKEN_TTL_MINUTES": "1440 (bounds: 15..10080 in tokens.py)",
+    "PASSWORD_RESET_TOKEN_TTL_MINUTES": "15 (bounds: 5..60 in tokens.py)",
+    "ACCOUNT_ACTIVATION_TOKEN_TTL_MINUTES": "default 4320 (72h; bounds: 30..10080 in tokens.py)",
+    "EMAIL_MAX_PER_RECIPIENT_PER_HOUR": "default 5 (in mailer.py)",
+    "EMAIL_MAX_PER_HOUR": "default 200 (in mailer.py)",
+    "dotenv_example_contains_secrets": false,
+    "frontend_contains_resend_key": false
+  },
+  "docker_compose_propagation_note": {
+    "real_backend_docker_compose": "docker-compose.yml mounts env_file: ./backend/.env into backend container; requires `docker compose up -d --force-recreate backend` when activating real stack after DB migration.",
+    "preview_polish_backend": "polish-backend runs with EMAIL_ENABLED=false intentionally so local preview does not emit external emails."
+  },
+  "verdict": "PASS"
+}

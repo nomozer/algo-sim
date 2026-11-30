@@ -1,0 +1,30 @@
+{
+  "schema_version": "operational-security-rbac-receipt/1",
+  "captured_at_utc": "2026-11-30T17:52:00Z",
+  "commit_sha": "5b1ebeddbe470f559aa2108dceb63f7cd1da27d2",
+  "roles_verified": {
+    "Guest": "401/403 on /api/admin/* and /api/simulation/steps/*; 0 Step Editor buttons; guest trial enforced atomically via analysis_usage_ledger",
+    "Student": "403 on /api/admin/* and /api/simulation/steps/*; 0 Step Editor buttons; cannot self-promote to Teacher/Admin",
+    "Pending Teacher": "403 on /api/simulation/steps/* & /api/admin/* until Admin approves; 0 Step Editor buttons",
+    "Active Teacher": "200 on own simulation step edit/confirm with exact server-side recomputation; 403 on promote_to_training=True; 403 on cross-owner sessions & /api/admin/*",
+    "Pending Activation": "Blocked 403 on login/forgot-password/simulation/admin until /api/auth/activate completes",
+    "Suspended": "Blocked 403 immediately across get_caller, login, forgot-password, reset-password, activate, and analyze quota; session revocation immediate despite 60s last_seen_at throttle",
+    "Admin": "Single-admin policy enforced across manage_admin.py, register, admin_create_user, admin_update_user, admin_bulk_users; sole authorized actor for /api/admin/* and Model 2 promote_to_training"
+  },
+  "security_controls_verified": {
+    "csrf_origin_guard": "PASS (main.py:_csrf_request_allowed validates Origin/Referer/Sec-Fetch-Site on POST/PUT/PATCH/DELETE /api/*)",
+    "cors_policy": "PASS (explicit origin allowlist in main.py:_resolve_cors_settings; '*' disables allow_credentials)",
+    "token_replay_and_atomicity": "PASS (SHA-256 hashed tokens in auth_tokens; single conditional UPDATE in tokens.consume_token)",
+    "account_enumeration_neutrality": "PASS (uniform 401 on login; uniform RECOVERY_NEUTRAL_MESSAGE on forgot-password)",
+    "rate_limiting": "PASS (_consume_auth_rate_limit on login/register/forgot_password/reset_password/activate_account + per-recipient/global email caps in mailer.py)",
+    "secret_exposure": "PASS (0 API keys, passwords, DB URLs, or raw tokens in logs, frontend bundle, .env.example, or public API responses)",
+    "session_throttle_safety": "PASS (SESSION_LAST_SEEN_THROTTLE=60s preserves immediate revocation/suspension/expiry enforcement in test_d2_db_session_and_cache_opt.py)",
+    "single_flight_tenant_isolation": "PASS (per-user auth/quota/telemetry executed outside SingleFlightGroup in test_d2_single_flight.py)",
+    "model2_step_editor_policy": {
+      "AXO_DYNAMIC_CONSTRUCTION_MODE": "off",
+      "MODEL_STATUS": "MODEL_NOT_TRAINED",
+      "auto_promote_feedback_to_training": false
+    }
+  },
+  "verdict": "PASS"
+}

@@ -1,0 +1,34 @@
+{
+  "schema_version": "operational-research-preservation-receipt/1",
+  "captured_at_utc": "2026-11-30T18:01:00Z",
+  "core_architecture_paths_diff_in_campaign": [],
+  "core_architecture_unchanged": true,
+  "cache_version": "158",
+  "lock_cache_identity_verify": {
+    "exit_code": 0,
+    "summary": "Khoá khớp · CACHE_VERSION 158 · môi trường f9df4bf0c8bd458a…"
+  },
+  "freeze_evaluation_candidate_verify": {
+    "exit_code": 0,
+    "commit": "fc311b2376196638961617a9f19b17b53aa7fd37",
+    "so_file": 133,
+    "tree_hash": "0443e2ad0d85706c419226a4b519959f1bb005b260a7f3700223619276ee9dd9"
+  },
+  "freeze_evaluation_candidate_verify_historical": {
+    "exit_code": 0,
+    "git_head_provenance": true,
+    "historical_scores_transferred": false
+  },
+  "governance_and_docs_ia_pytest": {
+    "command": "pytest tests/semantic_program/test_evaluation_candidate.py tests/geometry/test_docs_information_architecture.py -q",
+    "exit_code": 0,
+    "result": "86 passed in 94.98s"
+  },
+  "protected_boundaries_intact": {
+    "c21_pending_templates_untouched": true,
+    "protected_prefix_policy_modified": false,
+    "cache_version_overwritten_on_parallel_branches": false,
+    "model1_or_model2_retrained": false
+  },
+  "verdict": "PASS"
+}

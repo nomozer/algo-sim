@@ -1,0 +1,79 @@
+{
+  "schema_version": "operational-release-compatibility-receipt/1",
+  "captured_at_utc": "2026-11-30T17:43:00Z",
+  "git_remote_state": {
+    "origin_url": "https://github.com/nomozer/algo-sim.git",
+    "remote_main_sha": "d482ae988c6fdbdb359c4328dba5210a663a228e",
+    "local_main_sha": "5b1ebeddbe470f559aa2108dceb63f7cd1da27d2",
+    "ahead_commits": 40,
+    "behind_commits": 0,
+    "remote_diverged": false,
+    "fast_forward_possible": true,
+    "github_workflows_present": false
+  },
+  "vercel_production_check": {
+    "production_url": "https://hoclieu.tech",
+    "vercel_config_path": "frontend/vercel.json",
+    "root_directory": "frontend",
+    "configured_production_branch_per_runbook": "main",
+    "vercel_settings_modified_by_agent": false,
+    "probed_endpoints": {
+      "/": {
+        "status_code": 200,
+        "content_type": "text/html; charset=utf-8",
+        "live_assets": [
+          "/assets/index-CJn0ttY1.js",
+          "/assets/index-DhTtWo-U.css"
+        ]
+      },
+      "/about": {
+        "status_code": 200,
+        "content_type": "text/html; charset=utf-8"
+      },
+      "/login": {
+        "status_code": 200,
+        "content_type": "text/html; charset=utf-8"
+      },
+      "/api/health": {
+        "status_code": 404,
+        "content_type": "text/plain; charset=utf-8",
+        "x_vercel_error": "NOT_FOUND",
+        "treated_as_healthy": false
+      },
+      "/api/auth/recovery-status": {
+        "status_code": 404,
+        "content_type": "text/plain; charset=utf-8",
+        "x_vercel_error": "NOT_FOUND"
+      },
+      "/assets/nonexistent.js": {
+        "status_code": 404,
+        "content_type": "text/plain; charset=utf-8",
+        "x_vercel_error": "NOT_FOUND"
+      }
+    },
+    "local_dist_assets": [
+      "/assets/index-CIg1VVXA.js",
+      "/assets/index-E1lBfNlD.css"
+    ],
+    "frontend_bundle_behind_local_main": true,
+    "backend_deployment_status": "BACKEND_DEPLOYMENT_PENDING"
+  },
+  "api_cors_and_auth_compatibility": {
+    "frontend_api_base": "relative /api/... with credentials: include (dev proxy -> http://localhost:8000 in frontend/vite.config.ts)",
+    "docker_compose_cors_allow_origins": "http://localhost:3000,http://127.0.0.1:3000,http://localhost:4173,http://127.0.0.1:4173,https://hoclieu.tech,https://www.hoclieu.tech",
+    "cookie_policy_for_production": "Requires same-origin rewrite (/api/:path*, 4.5 MB Vercel proxy limit / 120s timeout) OR same-site subdomain api.hoclieu.tech with COOKIE_SECURE=1 and matching CORS_ALLOW_ORIGINS",
+    "required_backend_revision": "c7e3a1f9d2b4 + local main API/auth/notification/step-edit contracts",
+    "compatible_to_deploy_frontend_to_hoclieu_now": false
+  },
+  "git_sync_vs_vercel_separation_options": [
+    {
+      "option": "A_VERCEL_IGNORED_BUILD_STEP_OR_PAUSE_IN_DASHBOARD",
+      "description": "Owner configures Vercel Dashboard -> Project Settings -> Git -> Ignored Build Step (or temporarily disconnects/pauses automatic production builds on main) before pushing local main so GitHub sync does not redeploy hoclieu.tech ahead of backend availability."
+    },
+    {
+      "option": "B_DEPLOY_BACKEND_FIRST_THEN_PUSH_MAIN",
+      "description": "Deploy compatible backend (Alembic c7e3a1f9d2b4) and wire /api/* or api.hoclieu.tech first, verify https://hoclieu.tech/api/health HTTP 200, then push origin/main."
+    }
+  ],
+  "verdict": "HOLD_BACKEND_DEPLOYMENT_PENDING"
+}

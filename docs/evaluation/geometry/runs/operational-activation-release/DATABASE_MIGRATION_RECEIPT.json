@@ -1,0 +1,58 @@
+{
+  "schema_version": "operational-database-migration-receipt/1",
+  "captured_at_utc": "2026-11-30T17:46:00Z",
+  "target_database_container": "algo-sim-db-1",
+  "target_volume": "algo-sim_pgdata",
+  "current_real_db_revision": "a1c7e4b90d52",
+  "target_alembic_head": "c7e3a1f9d2b4",
+  "new_migrations_created": false,
+  "real_db_migrated": false,
+  "actual_migration_status": "PENDING_OWNER_APPROVAL",
+  "rehearsed_upgrade_path_on_real_data_clone": {
+    "restored_clone_db": "algosim_restored",
+    "initial_preflight_exit_code": 23,
+    "initial_preflight_reason": "PARTIAL_MIGRATION_PRE_EXISTING_OBJECT",
+    "colliding_tables_already_present": [
+      "admin_analysis_telemetry",
+      "admin_audit_logs",
+      "admin_system_settings",
+      "analysis_usage_ledger",
+      "user_account_meta"
+    ],
+    "missing_table_at_a1c7": "learning_history_entries",
+    "direct_upgrade_c4_attempt_blocked_by": "MIGRATION_SAFETY_BLOCKED [SCHEMA_DRIFT_DETECTED] (env.py online preflight protects drifted a1c7 schema)",
+    "verified_exact_reconciliation_steps": [
+      "1. Take fresh binary-safe pg_dump -Fc + SHA-256 backup of live algo-sim-db-1 BEFORE any write.",
+      "2. Apply exact SQLAlchemy-emitted DDL of revision c4e8a91b2f03 (CREATE TABLE learning_history_entries + 2 indexes) inside single BEGIN/COMMIT transaction.",
+      "3. Verify schema parity with e437149641fa and run `python -m alembic stamp --purge e437149641fa`.",
+      "4. Run `python alembic/migration_preflight.py --startup --json` -> verified exit=0, allowed=true, planned_revisions=[9c4d8e2b7a10, f8a2c41d9e05, b6d2f0a8c4e1, c7e3a1f9d2b4].",
+      "5. Run `python -m alembic upgrade head` -> c7e3a1f9d2b4.",
+      "6. Run `python -m alembic check` -> exit=0 ('No new upgrade operations detected.')."
+    ],
+    "post_rehearsal_state": {
+      "alembic_revision": "c7e3a1f9d2b4",
+      "alembic_check_exit": 0,
+      "table_count": 23,
+      "fk_count": 16,
+      "all_preexisting_row_counts_preserved": true,
+      "retained_legacy_classroom_tables_preserved": [
+        "assignments (1)",
+        "class_memberships (2)",
+        "classroom_sessions (0)",
+        "classrooms (1)",
+        "practice_sessions (1)"
+      ],
+      "new_tables_created": [
+        "admin_notification_states",
+        "auth_tokens",
+        "email_verifications",
+        "learning_history_entries",
+        "step_edit_feedback",
+        "step_edit_revisions",
+        "step_edit_sessions"
+      ]
+    },
+    "rehearsal_verdict": "PASS"
+  },
+  "verdict": "PENDING_OWNER_APPROVAL"
+}

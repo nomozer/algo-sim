@@ -1,0 +1,69 @@
+{
+  "schema_version": "operational-database-backup-restore-receipt/1",
+  "captured_at_utc": "2026-11-30T17:46:00Z",
+  "real_database_target_discovery": {
+    "container_name": "algo-sim-db-1",
+    "volume_name": "algo-sim_pgdata",
+    "container_status": "exited (ExitCode 0, FinishedAt 2026-11-28T01:21:58.796046916Z)",
+    "cluster_state_before_and_after": "shut down",
+    "system_identifier": "7662807671990288418",
+    "checkpoint_location_before_and_after": "0/227A060",
+    "real_volume_modified": false,
+    "preview_stack_distinction": "polish-pg (127.0.0.1:47432, admin_polish_db) + polish-backend (127.0.0.1:8000) kept strictly separate from algo-sim-db-1 / algo-sim_pgdata",
+    "discovered_on_ro_clone": {
+      "pg_version": "PostgreSQL 16.16 on x86_64-pc-linux-musl",
+      "database": "algosim",
+      "alembic_current_revision": "a1c7e4b90d52",
+      "alembic_script_head": "c7e3a1f9d2b4",
+      "table_count": 16,
+      "fk_count": 12,
+      "row_counts": {
+        "admin_analysis_telemetry": 2,
+        "admin_audit_logs": 0,
+        "admin_system_settings": 0,
+        "alembic_version": 1,
+        "analysis_usage_ledger": 2,
+        "assignments": 1,
+        "auth_sessions": 1141,
+        "class_memberships": 2,
+        "classroom_sessions": 0,
+        "classrooms": 1,
+        "practice_sessions": 1,
+        "reuse_metrics": 4,
+        "simulation_cache": 4,
+        "simulation_patterns": 9,
+        "user_account_meta": 0,
+        "users": 10
+      },
+      "account_distribution_no_pii": {
+        "total_users": 10,
+        "admin_count": 0,
+        "student_count": 8,
+        "teacher_count": 2,
+        "user_account_meta_rows": 0,
+        "pending_activation_count": 0,
+        "pending_teacher_count": 0,
+        "email_verifications_table_present": false
+      }
+    }
+  },
+  "rehearsal_backup_and_restore_on_ro_clone": {
+    "rehearsal_container": "ops-pg-clone-rehearsal (ephemeral :ro volume clone on 127.0.0.1:47439, removed cleanly)",
+    "method": "in_container_pg_dump_Fc_plus_docker_cp_plus_sha256_plus_pg_restore_clean_db",
+    "powershell_binary_pipe_used": false,
+    "rehearsal_dump_path_outside_repo": "C:\\Users\\Bunny\\algosim_backups\\rehearsal_real_clone_20261201_004332.dump (cleaned up after rehearsal)",
+    "dump_size_bytes": 136255,
+    "container_sha256": "769f07a4e196c6665448dd07ceb06d0c51ffb310fc0ef35c5148f771085190a4",
+    "host_sha256": "769f07a4e196c6665448dd07ceb06d0c51ffb310fc0ef35c5148f771085190a4",
+    "sha256_match": true,
+    "pg_restore_list_toc_entries": 146,
+    "restored_db": "algosim_restored",
+    "restored_table_count": 16,
+    "restored_fk_count": 12,
+    "restored_alembic_revision": "a1c7e4b90d52",
+    "all_row_counts_match_source": true,
+    "rehearsal_verdict": "PASS"
+  },
+  "live_production_local_backup_status": "PENDING_OWNER_APPROVAL",
+  "verdict": "REHEARSAL_PASS_LIVE_PENDING_OWNER_APPROVAL"
+}

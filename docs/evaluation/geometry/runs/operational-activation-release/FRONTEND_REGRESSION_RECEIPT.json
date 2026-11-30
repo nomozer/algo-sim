@@ -1,0 +1,74 @@
+{
+  "schema_version": "operational-frontend-regression-receipt/1",
+  "captured_at_utc": "2026-11-30T18:01:00Z",
+  "commit_sha": "5b1ebeddbe470f559aa2108dceb63f7cd1da27d2",
+  "design_freeze_preserved": true,
+  "frontend_files_modified_in_campaign": 0,
+  "verification_runs": {
+    "tsc_b_and_vite_build": {
+      "command": "npx tsc -b && npm run build",
+      "exit_code": 0,
+      "duration_s": 5.56,
+      "dist_index_html_eager_three": false,
+      "dist_chunks_verified": {
+        "index_js": "486.93 kB (gzip 143.17 kB)",
+        "vendor_three": "568.24 kB (gzip 143.15 kB)",
+        "SimulationWorkspace": "869.45 kB (gzip 266.45 kB)",
+        "AdminWorkspaceView": "172.64 kB (gzip 39.88 kB)",
+        "pdf": "501.34 kB (gzip 150.11 kB)"
+      }
+    },
+    "vitest_full_suite": {
+      "command": "npx vitest run --reporter=dot",
+      "exit_code": 0,
+      "test_files_passed": 199,
+      "test_files_total": 199,
+      "tests_passed": 2352,
+      "tests_total": 2352,
+      "duration_s": 125.84
+    },
+    "npm_audit_omit_dev": {
+      "command": "npm audit --omit=dev --json",
+      "exit_code": 0,
+      "total_vulnerabilities": 0,
+      "prod_dependencies": 12
+    },
+    "playwright_live_chromium_audit": {
+      "target_url": "http://localhost:3000",
+      "guest_non_sim_routes_zero_eager_three_5_of_5": [
+        "/",
+        "/login",
+        "/register",
+        "/forgot",
+        "/activate"
+      ],
+      "simulation_viewports_passed_6_of_6": [
+        "1440x900",
+        "768x1024",
+        "844x390",
+        "390x844",
+        "360x800",
+        "320x700"
+      ],
+      "workspace_viewports_passed_6_of_6": [
+        "/library @ 390x844",
+        "/library @ 320x700",
+        "/library @ 1440x900",
+        "/app @ 390x844",
+        "/app @ 320x700",
+        "/app @ 1440x900"
+      ],
+      "all_12_viewport_checks_passed": true,
+      "max_overflow_px": 0,
+      "max_playback_toolbar_overlap_px": 0,
+      "max_cls": 0,
+      "webgl_resize_remounts": 0,
+      "mobile_duplicate_nav_bars": 0,
+      "active_tab_content_match": true,
+      "unauthenticated_admin_fail_closed": true,
+      "authenticated_admin_relogin_in_run": "NOT_RUN_ISOLATED_PREVIEW_CREDENTIAL_NOT_IN_DOTENV (verified via fresh backend/frontend automated suites and prior Phase C.3 acceptance)"
+    }
+  },
+  "v16_visual_acceptance": "PENDING_OWNER_APPROVAL",
+  "verdict": "PASS_TECHNICAL_REGRESSION_V16_PENDING_OWNER_APPROVAL"
+}

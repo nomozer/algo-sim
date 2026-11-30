@@ -1,0 +1,28 @@
+{
+  "schema_version": "operational-admin-activation-receipt/1",
+  "captured_at_utc": "2026-11-30T17:47:00Z",
+  "real_database_admin_diagnosis": {
+    "source": "backend/scripts/manage_admin.py --check --json against read-only clone of algo-sim_pgdata (pre-migration a1c7e4b90d52 and post-migration rehearsal c7e3a1f9d2b4)",
+    "admin_count": 0,
+    "diagnosis": "ADMIN_NOT_CREATED",
+    "configured_username": "admin",
+    "username_alias_valid": true,
+    "configured_admin_email_in_dotenv": false,
+    "env_admin_password_present": true,
+    "next_step_when_owner_approves": "After real DB migration to c7e3a1f9d2b4 and Owner confirmation of optional ADMIN_EMAIL in backend/.env, run: docker compose exec -T backend python scripts/manage_admin.py --apply --create-if-missing"
+  },
+  "isolated_preview_admin_state": {
+    "container": "polish-backend + polish-pg",
+    "resolved_admin_id": 278,
+    "resolved_role": "admin",
+    "preview_admin_operational": true,
+    "single_admin_policy_verified_in_tests": [
+      "backend/tests/test_v28_admin_account.py",
+      "backend/tests/test_auth_api.py",
+      "backend/tests/test_account_lifecycle_regression.py"
+    ],
+    "dual_login_username_and_email_same_identity_verified": true
+  },
+  "real_admin_provisioned_on_algo_sim_db_1": false,
+  "verdict": "PENDING_OWNER_APPROVAL"
+}

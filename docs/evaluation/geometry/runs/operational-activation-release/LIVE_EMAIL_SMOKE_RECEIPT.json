@@ -1,0 +1,14 @@
+{
+  "schema_version": "operational-live-email-smoke-receipt/1",
+  "captured_at_utc": "2026-11-30T17:47:00Z",
+  "live_emails_sent": 0,
+  "provider_accepted": false,
+  "inbox_delivery_confirmed": false,
+  "authorized_recipient_provided_by_owner": false,
+  "real_backend_container_recreated": false,
+  "readiness_check_status": "PASS (available=true, provider=resend, senderDomain=mail.hoclieu.tech)",
+  "status": "PENDING_OWNER_APPROVAL",
+  "next_step_when_owner_approves": "After migrating algo-sim-db-1 to c7e3a1f9d2b4 and recreating algo-sim-backend-1 with EMAIL_ENABLED=true, Owner specifies an authorized test recipient address <email> and approves running: docker compose exec -T backend python scripts/email_smoke_test.py --send --to <email>, then confirms inbox delivery.",
+  "O15_provider_accepted_gate": "PENDING_OWNER_APPROVAL",
+  "O16_inbox_delivery_confirmed_gate": "PENDING_OWNER_APPROVAL"
+}

@@ -1,0 +1,21 @@
+{
+  "schema_version": "operational-git-synchronization-receipt/1",
+  "captured_at_utc": "2026-11-30T17:43:00Z",
+  "branch": "main",
+  "origin_main_sha": "d482ae988c6fdbdb359c4328dba5210a663a228e",
+  "local_main_sha_before_ops_docs": "5b1ebeddbe470f559aa2108dceb63f7cd1da27d2",
+  "ahead_commits_before_ops_docs": 40,
+  "behind_commits": 0,
+  "origin_main_is_ancestor_of_head": true,
+  "git_history_rewritten": false,
+  "fake_merge_commits_created": false,
+  "pushed_to_origin": false,
+  "github_main_synchronized": false,
+  "blockers_preventing_push": [
+    "O06_PUBLICATION_DISPOSITIONS_PENDING_OWNER_APPROVAL: 2 unpublished historical synthetic test blobs in commits 3941753d3 & bc7a43436 (cleaned on HEAD at fc311b237) + 96 pre-existing PENDING_OWNER_DECISION items in publication_exceptions.json",
+    "O07_V16_VISUAL_ACCEPTANCE_PENDING_OWNER_APPROVAL",
+    "O08_PRODUCTION_BACKEND_DEPLOYMENT_PENDING: https://hoclieu.tech/api/health returns 404 X-Vercel-Error: NOT_FOUND while pushing main triggers Vercel production deploy unless Owner separates deploy in Vercel Dashboard",
+    "OWNER_EXPLICIT_PUSH_AUTHORIZATION_REQUIRED: Owner must authorize git push origin main after resolving publication dispositions and Vercel separation"
+  ],
+  "verdict": "BLOCKED"
+}

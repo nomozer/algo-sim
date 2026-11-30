@@ -1,0 +1,144 @@
+{
+  "schema_version": "operational-existing-feature-audit/1",
+  "captured_at_utc": "2026-11-30T18:01:00Z",
+  "note_on_classification": "Buttons on UI alone are never counted as WORKING. Email-dependent flows work under automated mock transport and isolated preview HTTP contracts, and are marked CONFIGURATION_REQUIRED on the real local stack until Owner authorizes real DB migration (algo-sim-db-1) and live Resend email verification. Production https://hoclieu.tech/api/* returns HTTP 404 (BACKEND_DEPLOYMENT_PENDING).",
+  "authentication": [
+    {
+      "feature": "Login (/login, POST /api/auth/login)",
+      "status": "WORKING",
+      "evidence": "backend/tests/test_auth_api.py, router.py:1194, neutral 401, blocks suspended/pending_activation 403"
+    },
+    {
+      "feature": "Register Student/Teacher (/register, POST /api/auth/register)",
+      "status": "WORKING",
+      "evidence": "backend/tests/test_auth_api.py, frontend auth-account-recovery.test.tsx; blocks role=admin 403, enforces teacherCode"
+    },
+    {
+      "feature": "Logout (POST /api/auth/logout)",
+      "status": "WORKING",
+      "evidence": "backend/tests/test_auth_api.py; clears HttpOnly session cookie & revokes server session"
+    },
+    {
+      "feature": "Verify Email (/verify-email, POST /api/auth/verify-email + /resend)",
+      "status": "CONFIGURATION_REQUIRED",
+      "evidence": "WORKING in mock tests (test_auth_account_recovery.py) & Resend config --check PASS; requires Owner live email smoke test + real stack activation on algo-sim-backend-1; legacy expired-token login policy also PENDING_OWNER_DECISION"
+    },
+    {
+      "feature": "Forgot Password (/forgot, POST /api/auth/forgot-password)",
+      "status": "CONFIGURATION_REQUIRED",
+      "evidence": "WORKING in mock tests (neutral RECOVERY_NEUTRAL_MESSAGE, blocks Admin, cooldown/rate-limit); requires real Resend live confirmation & algo-sim-backend-1 activation"
+    },
+    {
+      "feature": "Reset Password (/reset, POST /api/auth/reset-password)",
+      "status": "CONFIGURATION_REQUIRED",
+      "evidence": "WORKING in mock tests (POST-only, policy check before token burn, session revocation); requires real Resend live confirmation & algo-sim-backend-1 activation"
+    },
+    {
+      "feature": "Activate Account (/activate, POST /api/auth/activate)",
+      "status": "CONFIGURATION_REQUIRED",
+      "evidence": "WORKING in mock/PG tests (test_admin_notifications_and_activation.py, test_account_lifecycle_regression.py); requires algo-sim-db-1 migration to c7e3a1f9d2b4 + Resend activation"
+    },
+    {
+      "feature": "Session expiry & Session revocation",
+      "status": "WORKING",
+      "evidence": "Verified with 60s last_seen_at throttle in test_d2_db_session_and_cache_opt.py (immediate expiry & revocation) on SQLite & PG16"
+    }
+  ],
+  "workspace": [
+    {
+      "feature": "New Problem Composer (/app, POST /api/analyze + local-first/cache/single-flight)",
+      "status": "WORKING",
+      "evidence": "Playwright localhost:3000 12/12 viewport pass + E2E latency tests + 263 core API tests"
+    },
+    {
+      "feature": "Sidebar & Drawer (LeftSidebar.tsx)",
+      "status": "WORKING",
+      "evidence": "Playwright C.3/D.2 verified responsive drawer, gear settings icon, Avatar menu"
+    },
+    {
+      "feature": "Tab Navigation (WorkspaceTabBar.tsx, Back/Forward, Close)",
+      "status": "WORKING",
+      "evidence": "Playwright verified active tab matches /library, /app, /simulation/*; workspace-tab-close.test.tsx PASS"
+    },
+    {
+      "feature": "History (/history, /api/history CRUD)",
+      "status": "WORKING",
+      "evidence": "test_learning_history_api.py + store tests PASS; Note: real DB algo-sim_pgdata lacks learning_history_entries until rehearsed c4e8a91b2f03 + c7e3a1f9d2b4 migration runs"
+    },
+    {
+      "feature": "Library (/library, 22 offline/public catalog samples + SVG 2D thumbnails)",
+      "status": "WORKING",
+      "evidence": "Playwright 390x844, 320x700, 1440x900 PASS with lazy sample chunks"
+    },
+    {
+      "feature": "Account Menu, Profile & Settings Modal (AccountSettingsModal.tsx, PATCH /api/auth/profile, POST /api/auth/password)",
+      "status": "WORKING",
+      "evidence": "test_auth_account_recovery.py + auth-account-recovery.test.tsx PASS"
+    },
+    {
+      "feature": "Draft Recovery (restoreSavedDraftIfEmpty in store.ts/App.tsx)",
+      "status": "WORKING",
+      "evidence": "Vitest store/app tests & ProblemInput draft persistence tests PASS"
+    }
+  ],
+  "simulation": [
+    {
+      "feature": "Open Existing Simulation (/simulation/:slug, WebGL Scene3D)",
+      "status": "WORKING",
+      "evidence": "Playwright 6 viewports PASS, 0 WebGL remounts on resize, CLS 0"
+    },
+    {
+      "feature": "Playback, Previous/Next Step, Fullscreen, Camera Controls, Toolbar, Object Visibility (X-ray)",
+      "status": "WORKING",
+      "evidence": "Playwright C.3 + D.2 verified #playback-pa-capsule & .toolbar-3d-floating non-overlapping across 1440..320px; Vitest 199/199 PASS"
+    },
+    {
+      "feature": "Step Editor by Role (Model 2 RBAC)",
+      "status": "WORKING",
+      "evidence": "test_model2_access_control.py + model2-access-control.test.tsx + construction-step-editor.test.tsx PASS; Guest 0 pencils live"
+    }
+  ],
+  "admin": [
+    {
+      "feature": "Overview (/admin overview, real aggregates without N+1)",
+      "status": "WORKING",
+      "evidence": "test_v28_admin_account.py + test_admin_notifications_and_activation.py PASS; unauth fail-closed verified live"
+    },
+    {
+      "feature": "Account Management & Lock/Unlock/Quota/Reset",
+      "status": "WORKING",
+      "evidence": "test_account_lifecycle_regression.py + test_admin_bulk_actions.py + test_v28_admin_account.py PASS"
+    },
+    {
+      "feature": "Teacher Approval / Rejection",
+      "status": "WORKING",
+      "evidence": "test_admin_notifications_and_activation.py + router.py pending_teacher workflows PASS"
+    },
+    {
+      "feature": "Notification Popover, Unread Count, Mark Read, Mark All Read, Persistence",
+      "status": "WORKING",
+      "evidence": "test_admin_notifications_and_activation.py + admin-functional-refinement.test.tsx PASS; real DB requires c7e3a1f9d2b4 migration (admin_notification_states)"
+    },
+    {
+      "feature": "Analytics & Audit Logs",
+      "status": "WORKING",
+      "evidence": "test_v28_admin_account.py + test_d2_db_session_and_cache_opt.py telemetry tests PASS"
+    },
+    {
+      "feature": "CSV/XLSX Import & CSV Export (with formula-injection escaping)",
+      "status": "WORKING",
+      "evidence": "AdminWorkspaceView.tsx parseBulkCsvText + parseXlsxBufferToCsvText + _csv_safe_cell + test_admin_bulk_actions.py PASS"
+    },
+    {
+      "feature": "System Settings (PUT /api/admin/settings: allowNewRegistrations, maintenanceMode, quotas)",
+      "status": "WORKING",
+      "evidence": "test_v28_admin_account.py + test_api.py PASS"
+    },
+    {
+      "feature": "Production Deployment on https://hoclieu.tech/api/*",
+      "status": "BACKEND_CONTRACT_BLOCKED",
+      "evidence": "Live https://hoclieu.tech/api/health returns HTTP 404 X-Vercel-Error: NOT_FOUND (BACKEND_DEPLOYMENT_PENDING)"
+    }
+  ],
+  "regression_found_count": 0
+}
