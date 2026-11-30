@@ -1,0 +1,192 @@
+{
+  "schema_version": "operational-parallel-session-ownership/1",
+  "captured_at_utc": "2026-11-30T17:38:00Z",
+  "main_repository": {
+    "path": "D:/Documents/projects/algo-sim",
+    "branch": "main",
+    "head_sha": "5b1ebeddbe470f559aa2108dceb63f7cd1da27d2",
+    "origin_main_sha": "d482ae988c6fdbdb359c4328dba5210a663a228e",
+    "ahead_of_origin_main": 40,
+    "behind_origin_main": 0,
+    "merge_head_present": false,
+    "rebase_head_present": false,
+    "cherry_pick_head_present": false,
+    "index_lock_present": false,
+    "active_agent_processes_observed": [
+      "claude (PID 8464)"
+    ]
+  },
+  "parallel_worktrees_read_only_snapshot": [
+    {
+      "worktree_path": "D:/Documents/projects/algo-sim/.superpowers/worktrees/dynamic-construction-planner-model2",
+      "branch": "feat/geometry-capability-expansion",
+      "head_sha": "b1ccecd70 (advanced during inspection from eb020ee9d — actively live)",
+      "owner_session": "Session 2 (Backend / Dynamic Construction Planner / Model 2)",
+      "dirty_entries_count": 1,
+      "changed_files_vs_origin_main": 1279,
+      "cache_version": "161",
+      "owned_surfaces": [
+        "backend/app/simulation/**",
+        "backend/experimental/construction_planner/**",
+        "backend/app/ai/**",
+        "frontend/src/simulations/**",
+        "frontend/src/components/ConstructionPlanSwitcher.tsx",
+        "backend/cache_identity.lock.json",
+        "docs/evaluation/geometry/runs/learnable-construction-policy-experience-learning/"
+      ],
+      "shared_surfaces_touched": [
+        "backend/app/main.py",
+        "frontend/src/components/SimulationWorkspace.tsx",
+        "frontend/src/components/WorkspaceTabBar.tsx",
+        "frontend/src/styles/global.css",
+        "docs/AI_CONTEXT_BUNDLE.md",
+        "docs/CODE_INDEX.md",
+        "docs/CURRENT_STATE.md",
+        "docs/EVIDENCE_INDEX.md",
+        "docs/OPEN_ISSUES.md",
+        "docs/ROADMAP.md"
+      ],
+      "current_session_permission": "READ_ONLY_DO_NOT_MODIFY_DO_NOT_MERGE_DO_NOT_DELETE"
+    },
+    {
+      "worktree_path": "D:/Documents/projects/algo-sim/.superpowers/worktrees/simulation-intent-slm-recovery",
+      "branch": "feat/axo-coordinated-hybrid-integration",
+      "head_sha": "0ce3514a3",
+      "owner_session": "Session 1 (Backend / Local SLM / Model 1 Coordinated Hybrid Integration)",
+      "dirty_entries_count": 34,
+      "changed_files_vs_origin_main": 1201,
+      "cache_version": "163",
+      "owned_surfaces": [
+        "backend/app/ai/**",
+        "backend/app/simulation/**",
+        "frontend/src/simulations/**",
+        "frontend/src/components/ConstructionPlanSwitcher.tsx",
+        "backend/cache_identity.lock.json",
+        "docs/evaluation/geometry/runs/local-first-cutover-completion/",
+        "docs/evaluation/geometry/runs/local-native-default-adoption/"
+      ],
+      "shared_surfaces_touched": [
+        "backend/app/main.py",
+        "frontend/src/components/SimulationWorkspace.tsx",
+        "docs/AI_CONTEXT_BUNDLE.md",
+        "docs/CODE_INDEX.md",
+        "docs/CURRENT_STATE.md",
+        "docs/EVIDENCE_INDEX.md",
+        "docs/OPEN_ISSUES.md"
+      ],
+      "current_session_permission": "READ_ONLY_DO_NOT_MODIFY_DO_NOT_MERGE_DO_NOT_DELETE"
+    },
+    {
+      "worktree_path": "D:/Documents/projects/algo-sim/.superpowers/worktrees/model1-text-capability-performance",
+      "branch": "feat/model1-text-capability-performance",
+      "head_sha": "c05c1c886",
+      "owner_session": "Session 1 Standby / Historical Model 1 Branch",
+      "dirty_entries_count": 0,
+      "changed_files_vs_origin_main": 50,
+      "cache_version": "158",
+      "current_session_permission": "READ_ONLY_DO_NOT_MODIFY_DO_NOT_DELETE"
+    },
+    {
+      "worktree_path": "D:/Documents/projects/algo-sim/.superpowers/worktrees/local-first-geometry-understanding",
+      "branch": "feat/local-first-geometry-understanding",
+      "head_sha": "38c6efbdb",
+      "owner_session": "Historical SLM v9 Worktree",
+      "dirty_entries_count": 0,
+      "changed_files_vs_origin_main": 0,
+      "current_session_permission": "READ_ONLY_DO_NOT_MODIFY_DO_NOT_DELETE"
+    }
+  ],
+  "ownership_matrix": [
+    {
+      "module": "backend/app/accounts/* (router, service, policy, tokens, mailer, email_templates)",
+      "worktree_branch": "main (current session)",
+      "owner_session": "Current Session (Product Ops / Auth / Admin / Release)",
+      "shared_integration_surface": false,
+      "modification_permission": "ALLOWED_FOR_VERIFIED_OPERATIONAL_FIXES_ONLY",
+      "conflict_risk": "LOW (0 files touched in Session 1 or Session 2 worktrees)"
+    },
+    {
+      "module": "backend/scripts/{manage_admin,email_smoke_test,check_publication_safety}.py",
+      "worktree_branch": "main (current session)",
+      "owner_session": "Current Session (Operations & Release)",
+      "shared_integration_surface": false,
+      "modification_permission": "READ_OR_MINIMAL_OPERATIONAL_USE",
+      "conflict_risk": "LOW"
+    },
+    {
+      "module": "frontend/src/components/{AuthPageView,AccountSettingsModal,AdminWorkspaceView,LeftSidebar,TopNav,HistoryView,AxoErrorExperience,AuthGateModal,landing/*}",
+      "worktree_branch": "main (current session)",
+      "owner_session": "Current Session (UI Frozen — Operational Verification Only)",
+      "shared_integration_surface": false,
+      "modification_permission": "DESIGN_FROZEN_VERIFIED_BUG_FIX_ONLY",
+      "conflict_risk": "LOW (Session 1/2 did not modify Auth/Admin/Landing)"
+    },
+    {
+      "module": "frontend/src/components/{SimulationWorkspace.tsx,WorkspaceTabBar.tsx,ConstructionPlanSwitcher.tsx} & frontend/src/styles/global.css",
+      "worktree_branch": "Shared across main, feat/geometry-capability-expansion, feat/axo-coordinated-hybrid-integration",
+      "owner_session": "Shared — actively edited in Session 2 & Session 1",
+      "shared_integration_surface": true,
+      "modification_permission": "DO_NOT_MODIFY_IN_THIS_CAMPAIGN",
+      "conflict_risk": "HIGH"
+    },
+    {
+      "module": "frontend/src/simulations/**",
+      "worktree_branch": "feat/geometry-capability-expansion & feat/axo-coordinated-hybrid-integration",
+      "owner_session": "Session 1 & Session 2",
+      "shared_integration_surface": true,
+      "modification_permission": "DO_NOT_MODIFY_IN_THIS_CAMPAIGN",
+      "conflict_risk": "HIGH"
+    },
+    {
+      "module": "backend/app/ai/**, backend/app/simulation/**, backend/experimental/**",
+      "worktree_branch": "feat/geometry-capability-expansion & feat/axo-coordinated-hybrid-integration",
+      "owner_session": "Session 1 (AI/Model 1) & Session 2 (Construction/Model 2)",
+      "shared_integration_surface": true,
+      "modification_permission": "FORBIDDEN_PROTECTED_BY_P1",
+      "conflict_risk": "CRITICAL"
+    },
+    {
+      "module": "backend/app/main.py & backend/cache_identity.lock.json",
+      "worktree_branch": "Shared across main (CACHE_VERSION=158), Session 2 (161), Session 1 (163)",
+      "owner_session": "Shared — active Backend sessions own Cache Version bumps on merge",
+      "shared_integration_surface": true,
+      "modification_permission": "DO_NOT_MODIFY_IN_THIS_CAMPAIGN",
+      "conflict_risk": "CRITICAL"
+    },
+    {
+      "module": "backend/app/persistence/{db.py,classroom_models.py} & backend/alembic/**",
+      "worktree_branch": "main (head c7e3a1f9d2b4; 0 touched in Session 1/2 worktrees)",
+      "owner_session": "Shared — Alembic head must remain single-head",
+      "shared_integration_surface": true,
+      "modification_permission": "READ_ONLY_REHEARSAL_NO_NEW_MIGRATION",
+      "conflict_risk": "MEDIUM"
+    },
+    {
+      "module": "docs/evaluation/geometry/runs/operational-activation-release/**",
+      "worktree_branch": "main (current session)",
+      "owner_session": "Current Session",
+      "shared_integration_surface": false,
+      "modification_permission": "OWNED_READ_WRITE",
+      "conflict_risk": "NONE"
+    },
+    {
+      "module": "docs/evaluation/geometry/runs/{admin-ui-polish,post-merge-cleanup-closure,learnable-construction-policy-experience-learning,local-first-cutover-completion,local-native-default-adoption}/",
+      "worktree_branch": "Untracked or Session 1/2 owned",
+      "owner_session": "Historical / Session 1 / Session 2",
+      "shared_integration_surface": false,
+      "modification_permission": "DO_NOT_STAGE_DO_NOT_DELETE_DO_NOT_MODIFY",
+      "conflict_risk": "MEDIUM"
+    }
+  ],
+  "isolation_containers": {
+    "owner_real_stack_untouched": [
+      "algo-sim-db-1 (Exited 0, volume algo-sim_pgdata)",
+      "algo-sim-backend-1 (Exited 0)"
+    ],
+    "preview_and_rehearsal_stack": [
+      "polish-pg (postgres:16-alpine, 127.0.0.1:47432)",
+      "polish-backend (algo-sim-backend:polish-preview, 127.0.0.1:8000)",
+      "ops-pg-clone-rehearsal (ephemeral :ro volume clone on 127.0.0.1:47439, torn down after rehearsal)"
+    ]
+  }
+}
