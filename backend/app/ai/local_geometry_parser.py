@@ -215,7 +215,7 @@ _DEG_OR_WRONG_DIM_UNIT_TAIL = (
 def _canon_val(v: str) -> str:
     """Canonicalize textbook `√3a` / `2√3x` into `a√3` / `2x√3` while preserving structured AST forms (`a²`, `(2a)²`, `√(3a)`)."""
     s = v.strip()
-    m = re.fullmatch(r"(?P<k>\d*)√(?P<r>\d+)(?P<sym>(?-i:[a-z]))(?P<d>/\d+)?", s)
+    m = _RX_S001.fullmatch(s)
     if m:
         return f"{m.group('k')}{m.group('sym')}√{m.group('r')}{m.group('d') or ''}"
     return s
@@ -331,7 +331,7 @@ _BARE_SEGMENT_EQUALITY_RE = re.compile(
 
 
 def _split_pts(s: str) -> list[str]:
-    return re.findall(_PT, s.replace("′", "'"))
+    return _RX_S002.findall(s.replace("′", "'"))
 
 
 def _clean_quote(raw_text: str, start: int, end: int) -> str:
@@ -389,31 +389,31 @@ def strip_mc_options_block(text: str) -> str:
     if (nl := s.rfind("\n")) >= 0:
         tail_line = s[nl + 1 :]
         if (
-            re.search(r"(?<![\w'])B\s*[.)]\s*\S.*(?<![\w'])C\s*[.)]\s*\S", tail_line)
+            _RX_S003.search(tail_line)
             and not _MC_FORBID_SENTENCE_RE.search(tail_line)
         ):
             s = s[:nl].rstrip()
-    for m_start in re.finditer(r"(?P<stem_end>(?:(?<!\w)(?i:bằng|là)|[.?:)]|\n)\s*:?)\s+(?=(?<![\w'])[A-D]\s*[.)]\s*\S)", s):
+    for m_start in _RX_S004.finditer(s):
         tail = s[m_start.end("stem_end") :]
         markers = [m.group(0).strip()[0] for m in _MC_OPT_MARKER_RE.finditer(tail)]
         if len(set(markers)) >= 2 and not _MC_FORBID_SENTENCE_RE.search(tail):
             s = s[: m_start.end("stem_end")].strip()
             break
-    s = re.sub(r"\n\s*[A-D]\s*[.]\s*$", "", s).rstrip()
+    s = _RX_S005.sub("", s).rstrip()
     return s
 
 
 def normalize_problem_text(problem_text: str) -> str:
     """Unicode NFC normalization preserving character alignment for standard Vietnamese text, stripping trailing MC options."""
     s = unicodedata.normalize("NFC", problem_text or "").replace("\u2032", "'")
-    s = re.sub(r"(?<=\d)º", "°", s)
+    s = _RX_S006.sub("°", s)
     # /14: "⟂" (U+27C2 PERPENDICULAR, from Word / LaTeX \perp) is the relation every reader here knows as "⊥" (U+22A5);
     # NFC/NFKC map neither to the other. One character for one, so offsets and quotes are kept.
     s = s.replace("⟂", "⊥")
-    s = re.sub(r"(?m)^(\s*(?:Câu|Bài)\s+\d+)\s*\((?:VD|VDC|TH|NB)\)\s*:?\s*", r"\1: ", s, flags=re.IGNORECASE)
-    s = re.sub(r"[Δ∆△]\s*(?=[A-Z]{3}\b)", "tam giác ", s)
-    s = re.sub(r"(?m)^(\s*[a-d])\.(?=\s+[A-ZĐÀ-Ỹ])", r"\1)", s)
-    s = re.sub(r"\b([A-Z][0-9']*)\.([A-Z][0-9']*)(?=\s+(?i:là|thuộc|nằm)\b)", r"\1. \2", s)
+    s = _RX_S007.sub(r"\1: ", s)
+    s = _RX_S008.sub("tam giác ", s)
+    s = _RX_S009.sub(r"\1)", s)
+    s = _RX_S010.sub(r"\1. \2", s)
     if _COMPUTABLE_LATER_SUBQ_RE.search(s):
         s = _PURE_PROOF_OR_INTERSECTION_SUBQ_LINE_RE.sub("", s)
     return strip_mc_options_block(s)
@@ -438,10 +438,7 @@ def split_into_Sentences(text: str) -> list[tuple[int, int, str]]:
             bounds.append(i + 1)
         elif ch == ";":
             # Do not split inside uppercase point/segment lists like "Gọi M; N; P lần lượt là trung điểm của SA; SB; SC"
-            if re.search(r"(?<![a-zà-ỹ])(?:[A-Z][0-9']*)+$", text[:i].rstrip()) and re.match(
-                r"^\s*(?:[A-Z][0-9']*)+(?:\s*(?:[,;.]|\b(?i:và|lần\s+lượt)\b)|\s*$)",
-                text[i + 1 :],
-            ):
+            if _RX_S011.search(text[:i].rstrip()) and _RX_S012.match(text[i + 1 :]):
                 continue
             bounds.append(i + 1)
         elif ch == ".":
@@ -453,18 +450,12 @@ def split_into_Sentences(text: str) -> list[tuple[int, int, str]]:
             if prev_ch.isdigit() and next_ch.isdigit():
                 continue
             bounds.append(i + 1)
-    for m_split in re.finditer(
-        r"(?<=[0-9a-zA-Z'°²³\)])(?<!:)(?<!,)(?<!;)\s+(?=(?-i:(?:Khoảng\s+cách|Thể\s+tích|Diện\s+tích|Số\s+đo|Góc|Tính|Tìm|Xác\s+định)\b))",
-        text,
-    ):
+    for m_split in _RX_S013.finditer(text):
         before_tail = text[: m_split.start()].rstrip().lower()
-        if re.search(r"(?:^|\b(?:và|rồi|thì|nên|hãy|em|của|là|tức|về|với|theo|hoặc|biết|rằng))$", before_tail):
+        if _RX_S014.search(before_tail):
             continue
         after = text[m_split.end() :]
-        if re.match(
-            r"(?:Khoảng\s+cách\s+(?:từ|giữa)|Thể\s+tích\b|Diện\s+tích\b|Số\s+đo\b|Góc\s+(?:giữa|tạo|hợp)|(?:Tính|Tìm|Xác\s+định)\s+(?:thể|diện|khoảng|góc|độ|tỉ|tỷ|thiết))",
-            after,
-        ):
+        if _RX_S015.match(after):
             bounds.append(m_split.end())
     bounds.append(n)
     bounds = sorted(set(bounds))
@@ -477,9 +468,9 @@ def split_into_Sentences(text: str) -> list[tuple[int, int, str]]:
         # Nhãn câu hỏi con ở đầu dòng ("a. Tính …", "b) Chứng minh …") là cấu trúc trình bày, không phải mệnh đề.
         at_line_start = a == 0 or text[:a].rstrip(" \t").endswith("\n")
         if at_line_start and a < b:
-            if re.fullmatch(r"[a-d]", text[a:b]) and re.match(r"\.\s+[A-ZĐÀ-Ỹ]", text[b:]):
+            if _RX_S016.fullmatch(text[a:b]) and _RX_S017.match(text[b:]):
                 continue
-            m_sub = re.match(r"[a-d]\)\s+(?=[A-ZĐÀ-Ỹ])", text[a:b])
+            m_sub = _RX_S018.match(text[a:b])
             if m_sub:
                 a += m_sub.end()
         if a < b:
@@ -668,7 +659,7 @@ class _AstBuilder:
         return f"{prefix}{n}"
 
     def _register_described_point(self, spec: dict[str, Any]) -> str:
-        q_key = re.sub(r"\s+", " ", str(spec.get("quote") or "")).strip().lower()
+        q_key = _RX_S019.sub(" ", str(spec.get("quote") or "")).strip().lower()
         key = (
             spec["kind"],
             tuple(spec.get("segment") or ()),
@@ -690,13 +681,7 @@ class _AstBuilder:
 
     def parse_plane_or_base(self, phrase: str) -> list[str] | None:
         s = phrase.strip()
-        m_pl = re.fullmatch(
-            rf"(?:(?:mặt\s+phẳng|mp|mặt\s+bên|mặt\s+đáy)\s*)?\((?P<pl>{_PTS3_6})\)"
-            rf"|(?:mặt\s+phẳng|mp|mặt\s+bên|mặt\s+đáy)\s+(?P<pl_nb>{_PTS3_6})(?![\w'])"
-            rf"|(?P<pld>(?:mặt\s+phẳng\s+|mặt\s+)?đáy)(?![\w'])",
-            s,
-            re.IGNORECASE | re.UNICODE,
-        )
+        m_pl = _RX_S020.fullmatch(s)
         if not m_pl:
             return None
         if m_pl.group("pl") or m_pl.group("pl_nb"):
@@ -711,19 +696,11 @@ class _AstBuilder:
         lpad = len(phrase) - len(phrase.lstrip())
         s = phrase.strip()
         start = phrase_start_in_raw + lpad
-        m_named = re.fullmatch(
-            rf"(?:(?:đường\s+thẳng|đt|cạnh(?:\s+bên|\s+đáy)?|đoạn(?:\s+thẳng)?)\s+)?(?P<pts>{_PTS2})(?![\w'])",
-            s,
-            re.IGNORECASE | re.UNICODE,
-        )
+        m_named = _RX_S021.fullmatch(s)
         if m_named:
             pts = _split_pts(m_named.group("pts"))
             return pts if len(pts) == 2 and len(set(pts)) == 2 else None
-        m_join = re.fullmatch(
-            r"(?:(?:đường\s+thẳng|đt|đoạn(?:\s+thẳng)?)\s+)?(?:nối|đi\s+qua)\s+(?P<body>.+)",
-            s,
-            re.IGNORECASE | re.UNICODE,
-        )
+        m_join = _RX_S022.fullmatch(s)
         if m_join:
             body = m_join.group("body")
             body_off = start + m_join.start("body")
@@ -743,18 +720,18 @@ class _AstBuilder:
         lpad = len(phrase) - len(phrase.lstrip())
         s = phrase.strip()
         start = phrase_start_in_raw + lpad
-        m_pt = re.fullmatch(rf"(?:điểm\s+)?(?P<p>{_PT})", s, re.IGNORECASE | re.UNICODE)
+        m_pt = _RX_S023.fullmatch(s)
         if m_pt:
             return m_pt.group("p").replace("′", "'")
 
         # Recursive orthogonal projection onto plane or line (try splits right-to-left for nested descriptors)
-        if re.match(r"hình\s+chiếu\b", s, re.IGNORECASE):
-            for m_head in [re.match(r"hình\s+chiếu(?:\s+vuông\s+góc)?\s+của(?:\s+điểm)?\s+", s, re.IGNORECASE | re.UNICODE)]:
+        if _RX_S024.match(s):
+            for m_head in [_RX_S025.match(s)]:
                 if not m_head:
                     continue
                 rest = s[m_head.end() :]
                 rest_off = start + m_head.end()
-                for sp in reversed(list(re.finditer(r"\s+(?:lên|trên)\s+", rest, re.IGNORECASE | re.UNICODE))):
+                for sp in reversed(list(_RX_S026.finditer(rest))):
                     pt_s = rest[: sp.start()]
                     dst_s = rest[sp.end() :]
                     dst_off = rest_off + sp.end()
@@ -779,11 +756,7 @@ class _AstBuilder:
                     self._restore(snap)
 
         # Recursive midpoint of segment between two described/named points
-        m_mid_join = re.fullmatch(
-            r"(?:trung\s+điểm|điểm\s+chính\s+giữa)(?:\s+của)?\s+(?:đoạn\s+thẳng\s+|đoạn\s+|cạnh\s+)?(?:nối|đi\s+qua)\s+(?P<body>.+)",
-            s,
-            re.IGNORECASE | re.UNICODE,
-        )
+        m_mid_join = _RX_S027.fullmatch(s)
         if m_mid_join:
             body = m_mid_join.group("body")
             body_off = start + m_mid_join.start("body")
@@ -797,11 +770,7 @@ class _AstBuilder:
                 self._restore(snap)
 
         # Recursive intersection of line (possibly described) and plane, or two lines (possibly described)
-        m_int_pl = re.fullmatch(
-            rf"giao\s+điểm(?:\s+của)?\s+(?P<line>.+?)\s+(?:và|với)\s+(?:(?:mặt\s+phẳng|mp|mặt\s+bên|mặt\s+đáy)\s*)?\((?P<plane>{_PTS3_6})\)",
-            s,
-            re.IGNORECASE | re.UNICODE,
-        )
+        m_int_pl = _RX_S028.fullmatch(s)
         if m_int_pl:
             snap = self._snapshot()
             ln_refs = self.parse_line_or_described(m_int_pl.group("line"), start + m_int_pl.start("line"), depth + 1)
@@ -813,11 +782,7 @@ class _AstBuilder:
                 )
             self._restore(snap)
 
-        m_int_ll = re.fullmatch(
-            r"giao\s+điểm(?:\s+của)?(?:\s+hai\s+đường\s+thẳng)?\s+(?P<body>.+)",
-            s,
-            re.IGNORECASE | re.UNICODE,
-        )
+        m_int_ll = _RX_S029.fullmatch(s)
         if m_int_ll:
             body = m_int_ll.group("body")
             body_off = start + m_int_ll.start("body")
@@ -931,11 +896,11 @@ def _sim_request_target(m: re.Match[str], solids: list[dict[str, Any]], primary:
     if not solids:
         return None
     if m["lbl"]:
-        want = set(re.findall(_PT, m["lbl"]))
-        hits = [s["solid_id"] for s in solids if set(re.findall(_PT, str(s.get("notation") or ""))) == want]
+        want = set(_RX_S002.findall(m["lbl"]))
+        hits = [s["solid_id"] for s in solids if set(_RX_S002.findall(str(s.get("notation") or ""))) == want]
         return hits[0] if len(hits) == 1 else None
     if m["kn"]:
-        pyr = re.sub(r"\s+", " ", m["kn"].lower()) in _PYRAMID_KIND_WORDS
+        pyr = _RX_S019.sub(" ", m["kn"].lower()) in _PYRAMID_KIND_WORDS
         hits = [s["solid_id"] for s in solids if ("pyramid" in str(s.get("solid_type"))) == pyr]
         return hits[0] if len(hits) == 1 else None
     if m["deix"] and len(solids) > 1:
@@ -963,15 +928,14 @@ def _subclause_spans(raw: str, a: int, b: int) -> list[tuple[int, int]]:
         depth -= ch in ")]}" and depth > 0
         if ch not in ",;" or depth or i + 1 >= b or not raw[i + 1].isspace():
             continue
-        left = re.search(r"(\S+)\s*$", raw[a:i])
-        right = re.match(r"\s*(\S+?)(?=[,;.)]|\s|$)", raw[i + 1:b])
+        left = _RX_S030.search(raw[a:i])
+        right = _RX_S031.match(raw[i + 1:b])
         # a list item is followed by list punctuation or a list word ("M, N lần lượt là", "SA, SB và SC"), never by a
         # predicate of its own ("…, SA, N thuộc cạnh SB" is two clauses)
         part = raw[(cuts[-1] + 1) if cuts else a:i].strip()
         if (left and right and _SUBCLAUSE_LABEL_RE.fullmatch(left.group(1).strip("′"))
                 and _SUBCLAUSE_LABEL_RE.fullmatch(right.group(1).strip("′"))
-                and (re.match(r"(?:\s*(?:[,;.)]|$)|\s+(?:và|lần\s+lượt|là|đôi|cùng|tương\s+ứng)(?!\w))",
-                              raw[i + 1 + right.end():b], re.IGNORECASE)
+                and (_RX_S032.match(raw[i + 1 + right.end():b])
                      or _SUBCLAUSE_SUBJECTS_RE.fullmatch(part))):
             continue
         cuts.append(i)
@@ -1092,10 +1056,7 @@ def _right_angle_vertex(premises: list[dict[str, Any]], tri: list[str]) -> str |
 
 def _detect_length_unit(raw_text: str) -> str:
     # Check if symbolic unit `a` is used in length assignments (e.g. `cạnh a`, `= a`, `= 2a`, `= a√3`, `= √3a`, `chiều cao bằng a`)
-    if re.search(
-        r"(?:\bcạnh(?:\s+đáy|\s+bên)?(?:\s+bằng)?\s+|\b(?:chiều|đường)\s+cao(?:\s+bằng)?\s+|\=\s*)(?:\d*a(?:√\d+)?(?:/\d+)?|\d*√\d+a(?:/\d+)?)\b",
-        raw_text,
-    ):
+    if _RX_S033.search(raw_text):
         return "a"
     return "1"
 
@@ -1211,6 +1172,117 @@ def _emit_proved_polygon_center(
     return False
 
 
+_RE_IU = re.IGNORECASE | re.UNICODE
+
+_SOLID_LEAD = (
+    r"(?:(?:(?:Em|Mình|Bạn|Tớ)\s+)?(?:(?:muốn|cần)\s+xem"
+    r"|(?:(?:Hãy)\s+)?(?:Chỉ\s+cần\s+)?(?:Vẽ|Dựng|Mô\s+phỏng|Minh\s+ho[ạa]|Biểu\s+diễn|Hiển\s+thị|Cho(?:\s+(?:mình|em|tôi|tớ)\s+xem)?))"
+    r"(?:\s+giúp(?:\s+(?:mình|em|tôi|tớ))?|\s+lại)?)"
+)
+_SOLID_KIND_WORDS = r"(?:chóp|lăng\s+trụ|hộp(?:\s+chữ\s+nhật)?|lập\s+phương|tứ\s+diện)(?:\s+(?:đứng|đều|xiên|tam\s+giác|tứ\s+giác|lục\s+giác|chữ\s+nhật))*"
+_SOLID_NOT_ANY = rf"(?:{_PT}\.{_PTS3_6}|{_PTS3_6}\.{_PTS3_6}|{_PTS4})"
+_SOLID_WORDS = r"(?:hình|khối)\s+(?:chóp(?:\s+cụt)?|lăng\s+trụ(?:\s+đứng)?|hộp(?:\s+chữ\s+nhật)?|lập\s+phương|tứ\s+diện)"
+_SOL_SYM = rf"{_PT}\.{_PTS3_6}|{_PTS3_6}\.{_PTS3_6}|{_PTS3_6}"
+_Q_KW_STR = r"(?:diện\s+tích|thể\s+tích|khoảng\s+cách|k/c|độ\s+dài|bán\s+kính|góc\s+(?:giữa|tạo\s+bởi|hợp\s+bởi)|tỉ\s+số|chu\s+vi)"
+
+_RE_REG_PYR_HEIGHT = re.compile(
+    rf"(?:độ\s+dài\s+(?:của\s+)?)?(?:chiều|đường)\s+cao(?:\s+của\s+(?:hình|khối)\s+chóp(?:\s+(?P<solid_not>[A-Z0-9'.]+))?)?\s*(?:bằng\s+|là\s+|=\s*)(?P<h>{_VAL}){_OPT_LEN_UNIT_TAIL}",
+    _RE_IU,
+)
+_RE_PRISM_HEIGHT = re.compile(
+    rf"(?:độ\s+dài\s+(?:của\s+)?)?(?:chiều|đường)\s+cao(?:\s+(?:của\s+)?(?:(?:hình|khối)\s+)?lăng\s+trụ(?:\s+(?P<solid_not>[A-Z0-9'.]+))?)?\s*(?:bằng\s+|là\s+|=\s*)(?P<h>{_VAL}){_OPT_LEN_UNIT_TAIL}",
+    _RE_IU,
+)
+_RE_TRIG_KW_GUARD = re.compile(rf"(?:{_TRIG_KW_RE})", _RE_IU)
+_RE_LPA_PATTERNS = tuple(
+    re.compile(p, _RE_IU)
+    for p in (
+        rf"(?P<full>(?:Biết(?:\s+rằng)?\s+)?(?:số\s+đo\s+)?góc\s+(?:giữa|tạo\s+bởi|hợp\s+bởi)\s+(?:đường\s+thẳng\s+|cạnh\s+bên\s+|cạnh\s+|đoạn(?:\s+thẳng)?\s+)?(?P<ln>{_PTS2})\s+(?:và|với)\s+(?:(?:mặt\s+phẳng\s+|mặt\s+bên\s+|mp\s*)?\((?P<pl>{_PTS3_6})\)|(?:mặt\s+phẳng\s+đáy|mặt\s+đáy|đáy)(?:\s*\((?P<pld>{_PTS3_6})\))?)\s*(?:bằng|là|=)\s*(?P<aval>\d+(?:/\d+)?){_DEG_OR_WRONG_DIM_UNIT_TAIL})",
+        rf"(?P<full>(?:Biết(?:\s+rằng)?\s+)?(?:đường\s+thẳng\s+|cạnh\s+bên\s+|cạnh\s+|đoạn(?:\s+thẳng)?\s+)?(?<![\w'.(])(?P<ln>{_PTS2})\s+(?:tạo|hợp)\s+với\s+(?:(?:mặt\s+phẳng\s+|mặt\s+bên\s+|mp\s*)?\((?P<pl>{_PTS3_6})\)|(?:mặt\s+phẳng\s+đáy|mặt\s+đáy|đáy)(?:\s*\((?P<pld>{_PTS3_6})\))?)\s+(?:một\s+)?góc(?:\s+(?:bằng|là|=))?\s*(?P<aval>\d+(?:/\d+)?){_DEG_OR_WRONG_DIM_UNIT_TAIL})",
+    )
+)
+_RE_PPA_PATTERNS = tuple(
+    re.compile(p, _RE_IU)
+    for p in (
+        rf"(?P<full>(?:Biết(?:\s+rằng)?\s+)?(?:số\s+đo\s+)?góc\s+(?:giữa|tạo\s+bởi|hợp\s+bởi)\s+(?:hai\s+mặt\s+phẳng\s+|mặt\s+phẳng\s+|mặt\s+bên\s+|mp\s*)?\((?P<p1>{_PTS3_6})\)\s+(?:và|với)\s+(?:(?:mặt\s+phẳng\s+|mặt\s+bên\s+|mp\s*)?\((?P<p2>{_PTS3_6})\)|(?:mặt\s+phẳng\s+đáy|mặt\s+đáy|đáy)(?:\s*\((?P<p2d>{_PTS3_6})\))?)\s*(?:bằng|là|=)\s*(?P<aval>\d+(?:/\d+)?){_DEG_OR_WRONG_DIM_UNIT_TAIL})",
+        rf"(?P<full>(?:Biết(?:\s+rằng)?\s+)?(?:mặt\s+bên\s+|mặt\s+phẳng\s+|mp\s*)?\((?P<p1>{_PTS3_6})\)\s+(?:tạo|hợp)\s+với\s+(?:(?:mặt\s+phẳng\s+|mặt\s+bên\s+|mp\s*)?\((?P<p2>{_PTS3_6})\)|(?:mặt\s+phẳng\s+đáy|mặt\s+đáy|đáy)(?:\s*\((?P<p2d>{_PTS3_6})\))?)\s+(?:một\s+)?góc(?:\s+(?:bằng|là|=))?\s*(?P<aval>\d+(?:/\d+)?){_DEG_OR_WRONG_DIM_UNIT_TAIL})",
+    )
+)
+_RE_LLA_PATTERNS = tuple(
+    re.compile(p, _RE_IU)
+    for p in (
+        rf"(?P<full>(?:Biết(?:\s+rằng)?\s+)?(?:số\s+đo\s+)?góc\s+(?:giữa|tạo\s+bởi|hợp\s+bởi)\s+(?:hai\s+đường\s+thẳng\s+|đường\s+thẳng\s+|cạnh\s+)?(?P<l1>{_PTS2})\s+(?:và|với)\s+(?:đường\s+thẳng\s+|cạnh\s+)?(?P<l2>{_PTS2})\s*(?:bằng|là|=)\s*(?P<aval>\d+(?:/\d+)?){_DEG_OR_WRONG_DIM_UNIT_TAIL})",
+        rf"(?P<full>(?:Biết(?:\s+rằng)?\s+)?(?:đường\s+thẳng\s+|cạnh\s+)?(?<![\w'.(])(?P<l1>{_PTS2})\s+(?:tạo|hợp)\s+với\s+(?:đường\s+thẳng\s+|cạnh\s+)?(?P<l2>{_PTS2})(?![\w')])\s+(?:một\s+)?góc(?:\s+(?:bằng|là|=))?\s*(?P<aval>\d+(?:/\d+)?){_DEG_OR_WRONG_DIM_UNIT_TAIL})",
+    )
+)
+_RE_DIH_TRIG_PATTERNS = tuple(
+    re.compile(p, _RE_IU)
+    for p in (
+        rf"(?P<full>(?:Biết(?:\s+rằng)?\s+)?(?P<tf>{_TRIG_KW_RE})\s+(?:của\s+)?(?:số\s+đo\s+)?góc\s+nhị\s+diện\s+\[\s*(?P<pa>{_PT})\s*,\s*(?P<edge>{_PTS2})\s*,\s*(?P<pb>{_PT})\s*\]\s*(?:bằng|là|=)\s*(?P<tval>(?:-\s*)?{_VAL}){_OPT_ANY_UNIT_TAIL})",
+        rf"(?P<full>(?:Biết(?:\s+rằng)?\s+)?(?:số\s+đo\s+)?góc\s+nhị\s+diện\s+\[\s*(?P<pa>{_PT})\s*,\s*(?P<edge>{_PTS2})\s*,\s*(?P<pb>{_PT})\s*\]\s+có\s+(?P<tf>{_TRIG_KW_RE})\s*(?:bằng|là|=)\s*(?P<tval>(?:-\s*)?{_VAL}){_OPT_ANY_UNIT_TAIL})",
+    )
+)
+_RE_LPA_TRIG_PATTERNS = tuple(
+    re.compile(p, _RE_IU)
+    for p in (
+        rf"(?P<full>(?:Biết(?:\s+rằng)?\s+)?(?P<tf>{_TRIG_KW_RE})\s+(?:của\s+)?(?:số\s+đo\s+)?góc\s+(?:giữa|tạo\s+bởi|hợp\s+bởi)\s+(?:đường\s+thẳng\s+|cạnh\s+bên\s+|cạnh\s+|đoạn(?:\s+thẳng)?\s+)?(?P<ln>{_PTS2})\s+(?:và|với)\s+(?:(?:mặt\s+phẳng\s+|mặt\s+bên\s+|mp\s*)?\((?P<pl>{_PTS3_6})\)|(?:mặt\s+phẳng\s+đáy|mặt\s+đáy|đáy)(?:\s*\((?P<pld>{_PTS3_6})\))?)\s*(?:bằng|là|=)\s*(?P<tval>(?:-\s*)?{_VAL}){_OPT_ANY_UNIT_TAIL})",
+        rf"(?P<full>(?:Biết(?:\s+rằng)?\s+)?(?:(?:số\s+đo\s+)?góc\s+(?:giữa|tạo\s+bởi|hợp\s+bởi)\s+(?:đường\s+thẳng\s+|cạnh\s+bên\s+|cạnh\s+|đoạn(?:\s+thẳng)?\s+)?(?P<ln>{_PTS2})\s+(?:và|với)\s+(?:(?:mặt\s+phẳng\s+|mặt\s+bên\s+|mp\s*)?\((?P<pl>{_PTS3_6})\)|(?:mặt\s+phẳng\s+đáy|mặt\s+đáy|đáy)(?:\s*\((?P<pld>{_PTS3_6})\))?)|(?:đường\s+thẳng\s+|cạnh\s+bên\s+|cạnh\s+|đoạn(?:\s+thẳng)?\s+)?(?<![\w'.(])(?P<ln2>{_PTS2})\s+(?:tạo|hợp)\s+với\s+(?:(?:mặt\s+phẳng\s+|mặt\s+bên\s+|mp\s*)?\((?P<pl2>{_PTS3_6})\)|(?:mặt\s+phẳng\s+đáy|mặt\s+đáy|đáy)(?:\s*\((?P<pld2>{_PTS3_6})\))?)\s+(?:một\s+)?góc)\s+có\s+(?P<tf>{_TRIG_KW_RE})\s*(?:bằng|là|=)\s*(?P<tval>(?:-\s*)?{_VAL}){_OPT_ANY_UNIT_TAIL})",
+    )
+)
+_RE_PPA_TRIG_PATTERNS = tuple(
+    re.compile(p, _RE_IU)
+    for p in (
+        rf"(?P<full>(?:Biết(?:\s+rằng)?\s+)?(?P<tf>{_TRIG_KW_RE})\s+(?:của\s+)?(?:số\s+đo\s+)?góc\s+(?:giữa|tạo\s+bởi|hợp\s+bởi)\s+(?:hai\s+mặt\s+phẳng\s+|mặt\s+phẳng\s+|mặt\s+bên\s+|mp\s*)?\((?P<p1>{_PTS3_6})\)\s+(?:và|với)\s+(?:(?:mặt\s+phẳng\s+|mặt\s+bên\s+|mp\s*)?\((?P<p2>{_PTS3_6})\)|(?:mặt\s+phẳng\s+đáy|mặt\s+đáy|đáy)(?:\s*\((?P<p2d>{_PTS3_6})\))?)\s*(?:bằng|là|=)\s*(?P<tval>(?:-\s*)?{_VAL}){_OPT_ANY_UNIT_TAIL})",
+        rf"(?P<full>(?:Biết(?:\s+rằng)?\s+)?(?:(?:số\s+đo\s+)?góc\s+(?:giữa|tạo\s+bởi|hợp\s+bởi)\s+(?:hai\s+mặt\s+phẳng\s+|mặt\s+phẳng\s+|mặt\s+bên\s+|mp\s*)?\((?P<p1>{_PTS3_6})\)\s+(?:và|với)\s+(?:(?:mặt\s+phẳng\s+|mặt\s+bên\s+|mp\s*)?\((?P<p2>{_PTS3_6})\)|(?:mặt\s+phẳng\s+đáy|mặt\s+đáy|đáy)(?:\s*\((?P<p2d>{_PTS3_6})\))?)|(?:mặt\s+bên\s+|mặt\s+phẳng\s+|mp\s*)?\((?P<p1b>{_PTS3_6})\)\s+(?:tạo|hợp)\s+với\s+(?:(?:mặt\s+phẳng\s+|mặt\s+bên\s+|mp\s*)?\((?P<p2b>{_PTS3_6})\)|(?:mặt\s+phẳng\s+đáy|mặt\s+đáy|đáy)(?:\s*\((?P<p2db>{_PTS3_6})\))?)\s+(?:một\s+)?góc)\s+có\s+(?P<tf>{_TRIG_KW_RE})\s*(?:bằng|là|=)\s*(?P<tval>(?:-\s*)?{_VAL}){_OPT_ANY_UNIT_TAIL})",
+    )
+)
+_RE_LLA_TRIG_PATTERNS = tuple(
+    re.compile(p, _RE_IU)
+    for p in (
+        rf"(?P<full>(?:Biết(?:\s+rằng)?\s+)?(?P<tf>{_TRIG_KW_RE})\s+(?:của\s+)?(?:số\s+đo\s+)?góc\s+(?:giữa|tạo\s+bởi|hợp\s+bởi)\s+(?:hai\s+đường\s+thẳng\s+|đường\s+thẳng\s+|cạnh\s+)?(?P<l1>{_PTS2})\s+(?:và|với)\s+(?:đường\s+thẳng\s+|cạnh\s+)?(?P<l2>{_PTS2})\s*(?:bằng|là|=)\s*(?P<tval>(?:-\s*)?{_VAL}){_OPT_ANY_UNIT_TAIL})",
+        rf"(?P<full>(?:Biết(?:\s+rằng)?\s+)?(?:(?:số\s+đo\s+)?góc\s+(?:giữa|tạo\s+bởi|hợp\s+bởi)\s+(?:hai\s+đường\s+thẳng\s+|đường\s+thẳng\s+|cạnh\s+)?(?P<l1>{_PTS2})\s+(?:và|với)\s+(?:đường\s+thẳng\s+|cạnh\s+)?(?P<l2>{_PTS2})|(?:đường\s+thẳng\s+|cạnh\s+)?(?<![\w'.(])(?P<l1b>{_PTS2})\s+(?:tạo|hợp)\s+với\s+(?:đường\s+thẳng\s+|cạnh\s+)?(?P<l2b>{_PTS2})(?![\w')])\s+(?:một\s+)?góc)\s+có\s+(?P<tf>{_TRIG_KW_RE})\s*(?:bằng|là|=)\s*(?P<tval>(?:-\s*)?{_VAL}){_OPT_ANY_UNIT_TAIL})",
+    )
+)
+_RE_VANG_TRIG_PATTERNS = tuple(
+    re.compile(p, _RE_IU)
+    for p in (
+        rf"(?P<full>(?:Biết(?:\s+rằng)?\s+)?(?P<tf>{_TRIG_KW_RE})\s*(?:\(\s*)?(?:(?:của\s+)?(?:góc\s+|[∠^]\s*)(?P<p3>{_PTS3})|(?<![\w'.])(?P<p3b>{_PTS3}))(?![\w'])\s*\)?\s*(?:bằng|là|=)\s*(?P<tval>(?:-\s*)?{_VAL}){_OPT_ANY_UNIT_TAIL})",
+        rf"(?P<full>(?:Biết(?:\s+rằng)?\s+)?(?:góc\s+|[∠^]\s*)(?P<p3>{_PTS3})(?![\w'])\s+có\s+(?P<tf>{_TRIG_KW_RE})\s*(?:bằng|là|=)\s*(?P<tval>(?:-\s*)?{_VAL}){_OPT_ANY_UNIT_TAIL})",
+    )
+)
+_RE_SYM_PATTERNS = tuple(
+    re.compile(p, _RE_IU)
+    for p in (
+        rf"(?P<full>(?:Gọi\s+)?(?P<img>{_PT})\s+là\s+điểm\s+đối\s+xứng\s+(?:với|của)\s+(?:điểm\s+|đỉnh\s+)?(?P<pt>{_PT})\s+qua\s+(?P<ctr>[^.,;]+?))(?=$|[.,;])",
+        rf"(?P<full>[Đđ]iểm\s+đối\s+xứng\s+(?:với|của)\s+(?:điểm\s+|đỉnh\s+)?(?P<pt>{_PT})\s+qua\s+(?P<ctr>[^.,;]+?)\s+(?:là|trùng\s+với)\s+(?:điểm\s+)?(?P<img>{_PT}))(?=$|[.,;])",
+    )
+)
+_RE_EQ_COVERAGE_PATTERNS = tuple(
+    re.compile(p, _RE_IU)
+    for p in (
+        rf"(?:có\s+)?(?:tất\s+cả\s+(?:các\s+)?|mọi\s+)cạnh(?:\s+đều)?\s*=\s*{_VAL}{_OPT_ANY_UNIT_TAIL}",
+        rf"(?:độ\s+dài\s+(?:của\s+)?)?(?:chiều|đường)\s+cao(?:\s+của\s+(?:(?:hình|khối)\s+)?(?:chóp|lăng\s+trụ|hộp(?:\s+chữ\s+nhật)?|lập\s+phương|tứ\s+diện)(?:\s+(?:đứng|đều|xiên|tam\s+giác|tứ\s+giác|lục\s+giác|chữ\s+nhật))*(?:\s+[A-Z0-9'.]+)?)?\s*=\s*{_VAL}",
+        rf"(?:độ\s+dài\s+(?:của\s+)?)?(?:cạnh\s+đáy|cạnh\s+bên)(?:\s+của\s+(?:hình|khối)\s+(?:chóp|lăng\s+trụ|hộp|lập\s+phương|tứ\s+diện)(?:\s+[A-Z0-9'.]+)?)?\s*=\s*{_VAL}",
+        rf"(?:đường|chiều)\s+cao\s+{_PTS2}\s+của\s+(?:tam\s+giác|[Δ∆△])\s*{_PTS3}\s*=\s*{_VAL}",
+        rf"đường\s+cao\s+{_PTS2}\s*=\s*{_VAL}{_OPT_ANY_UNIT_TAIL}",
+        rf"(?<![\w'./]){_PTS2}\s*=\s*{_PTS2}(?:\s*=\s*{_PTS2})?\s*=\s*{_VAL}{_OPT_ANY_UNIT_TAIL}(?![\w'])",
+        rf"(?:Đường\s+sinh\s+)?(?<![\w'./]){_PTS2}\s*=\s*{_VAL}{_OPT_ANY_UNIT_TAIL}(?![\s]*=)(?![\w'])",
+        rf"(?:(?:độ\s+dài|cạnh|đoạn(?:\s+thẳng)?)\s+)?(?<![\w'./]){_PTS2}\s*=\s*(?:{_SCALAR_COEFF}\s*(?:lần\s+|\.\s*|\*\s*)?{_PTS2}|{_PTS2}\s*/\s*\d+)(?![\w'])",
+        rf"(?<![\w'./]){_PTS2}\s*/\s*{_PTS2}\s*=\s*{_VAL}{_OPT_ANY_UNIT_TAIL}(?![\w'])",
+        rf"(?:tỉ|tỷ)\s+số(?:\s+độ\s+dài)?(?:\s+(?:giữa|của))?(?:\s+hai)?(?:\s+(?:cạnh|đoạn(?:\s+thẳng)?))?\s+(?:{_PTS2}\s+(?:và|với)\s+{_PTS2}|(?:cạnh\s+bên|cạnh\s+đáy)\s+(?:và|với)\s+(?:cạnh\s+đáy|cạnh\s+bên))\s*=\s*{_VAL}{_OPT_ANY_UNIT_TAIL}",
+        rf"diện\s+tích(?:\s+của)?\s+(?:(?:hình\s+vuông|hình\s+chữ\s+nhật|tam\s+giác\s+đều|tam\s+giác|tứ\s+giác|mặt\s+bên|mặt\s+đáy|đáy)\s+)?\(?{_PTS3_6}\)?\s*=\s*{_VAL}{_OPT_ANY_UNIT_TAIL}",
+        rf"(?:hình\s+vuông|hình\s+chữ\s+nhật|tam\s+giác\s+đều|tam\s+giác|tứ\s+giác|mặt\s+bên|mặt\s+đáy)\s+\(?{_PTS3_6}\)?\s+có\s+diện\s+tích\s*=\s*{_VAL}{_OPT_ANY_UNIT_TAIL}",
+        rf"diện\s+tích(?:\s+của)?\s+(?:mặt\s+)?đáy\s*=\s*{_VAL}{_OPT_ANY_UNIT_TAIL}",
+        rf"(?<![\w'.])(?-i:S)\s*(?:_|\()\s*\{{?\s*{_PTS3_6}\s*\}}?\s*\)?\s*=\s*{_VAL}{_OPT_ANY_UNIT_TAIL}",
+        rf"thể\s+tích(?:\s+của)?(?:\s+(?:(?:hình|khối)\s+)?(?:chóp|lăng\s+trụ|hộp(?:\s+chữ\s+nhật)?|lập\s+phương|tứ\s+diện)(?:\s+(?:đứng|đều|xiên|tam\s+giác|tứ\s+giác|lục\s+giác|chữ\s+nhật))*(?:\s+[A-Z0-9'.]+)?|\s+[A-Z0-9'.]+)?\s*=\s*{_VAL}{_OPT_ANY_UNIT_TAIL}",
+        rf"(?:(?:hình|khối)\s+)?(?:chóp|lăng\s+trụ|hộp(?:\s+chữ\s+nhật)?|lập\s+phương|tứ\s+diện)(?:\s+(?:đứng|đều|xiên|tam\s+giác|tứ\s+giác|lục\s+giác|chữ\s+nhật))*\s+[A-Z0-9'.]+\s+có\s+thể\s+tích\s*=\s*{_VAL}{_OPT_ANY_UNIT_TAIL}",
+        rf"(?<![\w'.])(?-i:V)\s*(?:_|\()\s*\{{?\s*[A-Z0-9'.]+\s*\}}?\s*\)?\s*=\s*{_VAL}{_OPT_ANY_UNIT_TAIL}",
+        rf",?\s*(?:sao\s+cho|thỏa\s+mãn|với|biết(?:\s+rằng)?|mà)\s+{_PTS2}\s*=\s*\d+\s*/\s*\d+\s*{_PTS2}(?![\w'])",
+    )
+)
+_RE_COMPOUND_GOAL_KW = re.compile(rf"\b{_Q_KW_STR}\b.+?\b(?:và|cùng)\s+(?:tính\s+)?{_Q_KW_STR}\b", _RE_IU)
+
+
 def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
     raw = builder.raw_text
     ca, cb = clause.start, clause.end
@@ -1242,17 +1314,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
     # Wait: if we parse conditional clauses as normal sections/premises, Source Gate (`kiem_nguon`) deterministically
     # refuses with `CONDITIONAL_CLAUSE`! Same for negated clauses (`không song song`, `không vuông góc`) -> `NEGATED_CLAUSE`!
     # Let's check explicit unsupported constructs that need `unresolved: [{"kind": "unsupported", ...}]`:
-    m_unsup = re.search(
-        r"(?P<q>Trong\s+không\s+gian\s+Oxyz"
-        r"|hình\s+chóp\s+cụt(?:\s+đều)?(?:\s+[A-Z0-9'.]+)?"
-        r"|Tìm\s+giá\s+trị\s+(?:lớn\s+nhất|nhỏ\s+nhất).*"
-        r"|Hỏi\s+sau\s+bao\s+nhiêu\s+phút.*"
-        r"|Tìm\s+tập\s+hợp\s+các\s+điểm.*"
-        r"|Dựng\s+ảnh\s+của\s+.*qua\s+phép\s+tịnh\s+tiến.*"
-        r"|Chứng\s+minh(?:\s+rằng)?.*)",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    )
+    m_unsup = _RX_S034.search(ctext_norm)
     if m_unsup:
         q = _clean_quote(raw, ca + m_unsup.start("q"), ca + m_unsup.end("q"))
         builder.unresolved.append(
@@ -1268,11 +1330,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         return
 
     # Check explicit clarification / ambiguous constructs (`S2-C`, `K-E`, `R1-E`, `N4`, `HB41`)
-    m_goc_chieu = re.search(
-        rf"(?P<p>{_PT})\s+là\s+góc\s+chiếu\s+của\s+hình\s+lăng\s+trụ(?:\s+xiên)?",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    )
+    m_goc_chieu = _RX_S035.search(ctext_norm)
     if m_goc_chieu:
         q = _clean_quote(raw, ca + m_goc_chieu.start(), ca + m_goc_chieu.end())
         builder.unresolved.append(
@@ -1288,11 +1346,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         clause.classification = CLAUSE_MAPPED_FACT
         return
 
-    m_proj_missing = re.search(
-        rf"Gọi\s+(?P<h>{_PT})\s+là\s+hình\s+chiếu(?:\s+vuông\s+góc)?\s+của\s+(?P<s>{_PT})\s*$",
-        ctext_norm.strip(),
-        re.IGNORECASE | re.UNICODE,
-    )
+    m_proj_missing = _RX_S036.search(ctext_norm.strip())
     if m_proj_missing:
         q = _clean_quote(raw, ca, cb)
         builder.unresolved.append(
@@ -1308,11 +1362,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         clause.classification = CLAUSE_MAPPED_FACT
         return
 
-    m_bare_sim = re.fullmatch(
-        r"(?P<v>Mô\s+phỏng|Vẽ|Dựng|Biểu\s+diễn|Hiển\s+thị|Cho)\s+(?:hình|khối)\s+(?:lăng\s+trụ|chóp|hộp|tứ\s+diện|lập\s+phương)(?:\s+(?:đó|này|đã\s+cho|trên))?",
-        ctext_norm.strip(),
-        re.IGNORECASE,
-    )
+    m_bare_sim = _RX_S037.fullmatch(ctext_norm.strip())
     if m_bare_sim:
         if builder.solids and m_bare_sim.group("v").lower() != "cho":
             q = _clean_quote(raw, ca, cb)
@@ -1340,11 +1390,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         clause.classification = CLAUSE_MAPPED_GOAL
         return
 
-    m_ambig_desc = re.search(
-        r"(?P<q>trung\s+điểm\s+của\s+một\s+cạnh(?:\s+bên|\s+đáy)?|trực\s+tâm\s+của\s+một\s+tam\s+giác[^.?!]*?đến|hình\s+chiếu\s+vuông\s+góc\s+của\s+[A-Z0-9']+\s+đến\b)",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    )
+    m_ambig_desc = _RX_S038.search(ctext_norm)
     if m_ambig_desc:
         q_raw = m_ambig_desc.group("q")
         if q_raw.lower().endswith("đến"):
@@ -1360,7 +1406,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
                 }
             )
         elif "hình chiếu" in q_raw.lower():
-            m_hc = re.search(r"hình\s+chiếu\s+vuông\s+góc\s+của\s+[A-Z0-9']+", ctext_norm, re.IGNORECASE)
+            m_hc = _RX_S039.search(ctext_norm)
             q = _clean_quote(raw, ca + m_hc.start(), ca + m_hc.end()) if m_hc else _clean_quote(raw, ca, cb)
             builder.unresolved.append(
                 {
@@ -1387,11 +1433,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
 
     # ── 1. Solid declarations ────────────────────────────────────────────────────────────────────────────────────
     # 1a. Shared-base two pyramids: "Hai hình chóp S.ABCD và T.ABCD có mặt chung ABCD"
-    m_two_pyr = re.search(
-        rf"Hai\s+hình\s+chóp\s+(?P<s1>{_PT}\.{_PTS3_6})\s+và\s+(?P<s2>{_PT}\.{_PTS3_6})\s+có\s+mặt\s+chung\s+\(?(?P<face>{_PTS3_6})\)?",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    )
+    m_two_pyr = _RX_S040.search(ctext_norm)
     if m_two_pyr:
         q_full = _clean_quote(raw, ca, cb)
         n1, n2 = m_two_pyr.group("s1"), m_two_pyr.group("s2")
@@ -1452,17 +1494,10 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         mapped_fact = True
 
     is_derived_vol_ratio_goal = bool(builder.derived_sections) and bool(
-        re.search(r"\b(?:tỉ|tỷ)\s+số\s+thể\s+tích\b", ctext_norm, re.IGNORECASE)
+        _RX_S041.search(ctext_norm)
     )
     if not m_two_pyr and not is_derived_vol_ratio_goal:
-        m_two_unshared = re.search(
-            r"(?:\b(?:Hai|2)\s+(?:hình\s+|khối\s+)?(?:tứ\s+diện|chóp|lăng\s+trụ(?:\s+đứng|\s+đều)?)\s+"
-            r"(?P<s1>[A-Z][0-9]*'?(?:\.?[A-Z0-9']+){2,6})\s+và\s+(?:(?:hình\s+|khối\s+)?(?:tứ\s+diện|chóp|lăng\s+trụ(?:\s+đứng|\s+đều)?)\s+)?(?P<s2>[A-Z][0-9]*'?(?:\.?[A-Z0-9']+){2,6})"
-            r"|\b(?:hình\s+|khối\s+)?(?:tứ\s+diện|chóp|lăng\s+trụ(?:\s+đứng|\s+đều)?)\s+"
-            r"(?P<s3>[A-Z][0-9]*'?(?:\.?[A-Z0-9']+){2,6})\s+và\s+(?:hình\s+|khối\s+)?(?:tứ\s+diện|chóp|lăng\s+trụ(?:\s+đứng|\s+đều)?)\s+(?P<s4>[A-Z][0-9]*'?(?:\.?[A-Z0-9']+){2,6}))(?![A-Z0-9'])",
-            ctext_norm,
-            re.IGNORECASE | re.UNICODE,
-        )
+        m_two_unshared = _RX_S042.search(ctext_norm)
         if m_two_unshared:
             q = _clean_quote(raw, ca + m_two_unshared.start(), ca + m_two_unshared.end())
             builder.unresolved.append(
@@ -1478,16 +1513,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
             return
 
     # 1b. Regular pyramid: "(Cho )?(Hình|Khối) chóp (tứ giác|tam giác|lục giác)? đều S.ABCD có cạnh đáy bằng 6..."
-    _SOLID_LEAD = (
-        r"(?:(?:(?:Em|Mình|Bạn|Tớ)\s+)?(?:(?:muốn|cần)\s+xem"
-        r"|(?:(?:Hãy)\s+)?(?:Chỉ\s+cần\s+)?(?:Vẽ|Dựng|Mô\s+phỏng|Minh\s+ho[ạa]|Biểu\s+diễn|Hiển\s+thị|Cho(?:\s+(?:mình|em|tôi|tớ)\s+xem)?))"
-        r"(?:\s+giúp(?:\s+(?:mình|em|tôi|tớ))?|\s+lại)?)"
-    )
-    m_reg_pyr = re.search(
-        rf"(?P<lead>{_SOLID_LEAD}\s+)?(?P<core>(?:hình|khối)\s+chóp(?:\s+(?:tứ\s+giác|tam\s+giác|lục\s+giác))?\s+đều\s+(?P<not>{_PT}\.{_PTS3_6}))",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    )
+    m_reg_pyr = _RX_S043.search(ctext_norm)
     if m_reg_pyr:
         clause_solid_not_span = (m_reg_pyr.start("not"), m_reg_pyr.end("not"))
         not_str = m_reg_pyr.group("not")
@@ -1532,16 +1558,8 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
                 if attr == "base" else
                 {"kind": "segment_length", "args": {"segment": [apex_s, base_pts[0]], "value": _canon_val(val)}, "quote": q_dim, "solid_id": sid}
             )
-        m_all_rp = re.search(
-            rf"(?:có\s+)?(?:tất\s+cả\s+(?:các\s+)?|mọi\s+)cạnh(?:\s+đều)?\s*(?:bằng|=|là)\s*(?P<val>{_VAL}){_OPT_LEN_UNIT_TAIL}",
-            ctext_norm[m_reg_pyr.end("core") :],
-            re.IGNORECASE | re.UNICODE,
-        )
-        m_all_eq_rp = None if m_all_rp else re.search(
-            r"(?:có\s+)?(?:(?:tất\s+cả\s+(?:các\s+)?|mọi\s+|các\s+)cạnh(?:\s+đều)?\s+bằng\s+nhau|(?:các\s+)?cạnh\s+bên(?:\s+đều)?\s+bằng\s+cạnh\s+đáy)(?!\w)",
-            ctext_norm[m_reg_pyr.end("core") :],
-            re.IGNORECASE | re.UNICODE,
-        )
+        m_all_rp = _RX_S044.search(ctext_norm[m_reg_pyr.end("core") :])
+        m_all_eq_rp = None if m_all_rp else _RX_S045.search(ctext_norm[m_reg_pyr.end("core") :])
         if m_all_rp and _is_valid_val(m_all_rp.group("val")):
             all_val = _canon_val(m_all_rp.group("val"))
             q_all = _clean_quote(raw, q_from, ca + m_reg_pyr.end("core") + m_all_rp.end())
@@ -1559,10 +1577,13 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
                     {"kind": "equal_length", "args": {"segment_a": [apex_s, base_pts[0]], "segment_b": [base_pts[0], base_pts[1]]}, "quote": q_all_eq, "solid_id": sid},
                 ]
             )
-        m_h = re.search(
-            rf"(?:độ\s+dài\s+(?:của\s+)?)?(?:chiều|đường)\s+cao(?:\s+của\s+(?:hình|khối)\s+chóp(?:\s+{re.escape(not_str)})?)?\s*(?:bằng\s+|là\s+|=\s*)(?P<h>{_VAL}){_OPT_LEN_UNIT_TAIL}",
-            ctext_norm,
-            re.IGNORECASE | re.UNICODE,
+        m_h = next(
+            (
+                m
+                for m in _RE_REG_PYR_HEIGHT.finditer(ctext_norm)
+                if m.group("solid_not") is None or m.group("solid_not").lower() == not_str.lower()
+            ),
+            None,
         )
         if m_h and _is_valid_val(m_h.group("h")):
             q_h = _clean_quote(raw, ca, cb)
@@ -1578,11 +1599,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
 
     # 1c. A named pyramid with optional "hình" or "khối".
     if not m_reg_pyr and not m_two_pyr:
-        m_pyr = re.search(
-            rf"(?P<lead>{_SOLID_LEAD}\s+)?(?P<core>(?<![\w'])(?:(?:hình|khối)\s+)?ch[oó]p\s+(?P<not>{_PT}\.{_PTS3_6}))(?![\w'.])",
-            ctext_norm,
-            re.IGNORECASE | re.UNICODE,
-        )
+        m_pyr = _RX_S046.search(ctext_norm)
         if m_pyr:
             clause_solid_not_span = (m_pyr.start("not"), m_pyr.end("not"))
             not_str = m_pyr.group("not")
@@ -1622,11 +1639,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
                 mapped_fact = True
 
     # 1d. Tetrahedron: "Cho (hình|khối) tứ diện (đều )?OABC" or the apex-dotted "tứ diện O.ABC" (/13)
-    m_tet = re.search(
-        rf"(?P<lead>{_SOLID_LEAD}\s+)?(?P<core>(?:(?:hình|khối)\s+)?tứ\s+diện(?:\s+(?P<reg>đều))?\s+(?P<pts>{_PT}\.{_PTS3}|{_PTS4}))(?![\w'.])",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    )
+    m_tet = _RX_S047.search(ctext_norm)
     if m_tet and not builder.solids:
         pts = _split_pts(m_tet.group("pts").replace(".", ""))
         not_str = f"{pts[0]}.{''.join(pts[1:])}"
@@ -1643,11 +1656,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         builder._primary_solid_type = "pyramid"
         builder._primary_notation = not_str
         if m_tet.group("reg"):
-            m_side = re.search(
-                rf"cạnh\s+(?:bằng\s+|là\s+|=\s*)?(?P<val>{_VAL}){_OPT_LEN_UNIT_TAIL}",
-                ctext_norm,
-                re.IGNORECASE | re.UNICODE,
-            )
+            m_side = _RX_S048.search(ctext_norm)
             q_full = _clean_quote(raw, ca, cb)
             builder.premises.append(
                 {"kind": "regular_pyramid", "args": {"apex": pts[0], "base": pts[1:]}, "quote": q_full, "solid_id": sid}
@@ -1672,11 +1681,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         mapped_fact = True
 
     # 1e. Cube: "Cho (hình|khối) lập phương ABCD.A'B'C'D' (có cạnh bằng 2)?"
-    m_cube = re.search(
-        rf"(?P<lead>{_SOLID_LEAD}\s+)?(?:hình|khối)\s+lập\s+phương\s+(?P<not>{_PTS4}\.{_PTS4})(?P<tail>\s+(?:có\s+)?cạnh\s+(?:bằng\s+|là\s+|=\s*)?(?P<val>{_VAL}){_OPT_LEN_UNIT_TAIL})?",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    )
+    m_cube = _RX_S049.search(ctext_norm)
     if m_cube and not builder.solids:
         not_str = m_cube.group("not")
         b_str, t_str = not_str.split(".", 1)
@@ -1712,11 +1717,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         mapped_fact = True
 
     # 1e-2. Rectangular box (cuboid): "Cho (hình|khối) hộp chữ nhật ABCD.A'B'C'D'"
-    m_cuboid = re.search(
-        rf"(?P<lead>{_SOLID_LEAD}\s+)?(?:hình|khối)\s+hộp\s+chữ\s+nhật\s+(?P<not>{_PTS4}\.{_PTS4})",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    )
+    m_cuboid = _RX_S050.search(ctext_norm)
     if m_cuboid and not builder.solids:
         # Run `grounded-vietnamese-geometry-understanding`: like the prism branch, the notation span lets an unnamed
         # "có đáy là hình vuông" right after it quote the solid it belongs to ("ABCD.A'B'C'D' có đáy là hình vuông").
@@ -1743,11 +1744,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         mapped_fact = True
 
     # 1f. Prism (right, regular, or oblique): "Cho (hình |khối )?lăng trụ (đứng|đều|xiên)? ABC.A'B'C'"
-    m_prism = re.search(
-        rf"(?P<lead>{_SOLID_LEAD}\s+)?(?:(?:hình|khối)\s+)?lăng\s+trụ(?:\s+(?P<mod>đứng|đều|tam\s+giác\s+đều|tứ\s+giác\s+đều|lục\s+giác\s+đều|xiên))?\s+(?P<not>{_PTS3_6}\.{_PTS3_6}|(?P<nd>(?:[A-Z](?!['′]))+(?:[A-Z]['′])+)(?![\w'′]))",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    )
+    m_prism = _RX_S051.search(ctext_norm)
     if m_prism and m_prism.group("nd"):
         # Run `grounded-vietnamese-geometry-understanding`: the notation written without its dot ("ABCDA'B'C'D'") splits
         # ONLY when the top is the base's letters primed in the same order; anything else is not read as a prism.
@@ -1789,16 +1786,8 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         # The base side's quote always starts at the prism name: only that span says "đều" for the base polygon.
         base_dim = next(((val, dim_quote(0, a_start, end)) for attr, val, a_start, end in dims if attr == "base"), None)
         if "đều" in mod:
-            m_all_pr = re.search(
-                rf"(?:có\s+)?(?:tất\s+cả\s+(?:các\s+)?|mọi\s+)cạnh(?:\s+đều)?\s*(?:bằng|=|là)\s*(?P<val>{_VAL}){_OPT_LEN_UNIT_TAIL}",
-                ctext_norm[m_prism.end() :],
-                re.IGNORECASE | re.UNICODE,
-            )
-            m_pside = None if (base_dim or m_all_pr) else re.search(
-                rf"(?:có\s+)?cạnh(?:\s+đáy)?\s+(?:bằng\s+|=\s*)?(?P<val>{_VAL})",
-                ctext_norm[m_prism.end() :],
-                re.IGNORECASE | re.UNICODE,
-            )
+            m_all_pr = _RX_S044.search(ctext_norm[m_prism.end() :])
+            m_pside = None if (base_dim or m_all_pr) else _RX_S052.search(ctext_norm[m_prism.end() :])
             if base_dim:
                 builder.premises.append(
                     {"kind": "regular_polygon", "args": {"vertices": base_pts, "side": _canon_val(base_dim[0])},
@@ -1823,11 +1812,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
                         "solid_id": sid,
                     }
                 )
-            elif (m_all_eq_pr := re.search(
-                r"(?:có\s+)?(?:(?:tất\s+cả\s+(?:các\s+)?|mọi\s+|các\s+)cạnh(?:\s+đều)?\s+bằng\s+nhau|(?:các\s+)?cạnh\s+bên(?:\s+đều)?\s+bằng\s+cạnh\s+đáy)(?!\w)",
-                ctext_norm[m_prism.end() :],
-                re.IGNORECASE | re.UNICODE,
-            )):
+            elif (m_all_eq_pr := _RX_S045.search(ctext_norm[m_prism.end() :])):
                 q_eq_pr = _clean_quote(raw, ca + m_prism.start(), ca + m_prism.end() + m_all_eq_pr.end())
                 builder.premises.extend(
                     [
@@ -1839,10 +1824,13 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
                 builder.premises.append(
                     {"kind": "regular_polygon", "args": {"vertices": base_pts}, "quote": q_prism, "solid_id": sid}
                 )
-        m_ph = re.search(
-            rf"(?:độ\s+dài\s+(?:của\s+)?)?(?:chiều|đường)\s+cao(?:\s+(?:của\s+)?(?:(?:hình|khối)\s+)?lăng\s+trụ(?:\s+{re.escape(not_str)})?)?\s*(?:bằng\s+|là\s+|=\s*)(?P<h>{_VAL}){_OPT_LEN_UNIT_TAIL}",
-            ctext_norm,
-            re.IGNORECASE | re.UNICODE,
+        m_ph = next(
+            (
+                m
+                for m in _RE_PRISM_HEIGHT.finditer(ctext_norm)
+                if m.group("solid_not") is None or m.group("solid_not").lower() == not_str.lower()
+            ),
+            None,
         )
         if m_ph and _is_valid_val(m_ph.group("h")):
             end_ph = max(m_ph.end(), (m_prism.end() + m_pside.end()) if ("đều" in mod and m_pside) else m_ph.end())
@@ -1861,11 +1849,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         mapped_fact = True
 
     # 1g. Standalone Curved Solids (Sphere, Cylinder, Cone)
-    m_sph_stand = re.search(
-        rf"Cho\s+mặt\s+cầu\s+tâm\s+(?P<c>{_PT})\s*,\s*điểm\s+(?P<r>{_PT})\s+thuộc\s+mặt\s+cầu\s*,\s*bán\s+kính\s+(?:bằng\s+)?(?P<rad>{_VAL})",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    )
+    m_sph_stand = _RX_S053.search(ctext_norm)
     if m_sph_stand:
         q_s = _clean_quote(raw, ca + m_sph_stand.start(), ca + m_sph_stand.end())
         builder.solids.append(
@@ -1886,11 +1870,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         builder._primary_solid_type = "sphere"
         mapped_fact = True
 
-    m_cyl_stand = re.search(
-        rf"Cho\s+hình\s+trụ\s+có\s+tâm\s+hai\s+đáy\s+là\s+(?P<c>{_PT})\s+và\s+(?P<t>{_PT})\s*,\s*điểm\s+(?P<r>{_PT})\s+thuộc\s+đường\s+tròn\s+đáy\s+tâm\s+(?P=c)\s*,\s*bán\s+kính\s+đáy\s+(?:bằng\s+)?(?P<rad>{_VAL})(?:\s+và\s+chiều\s+cao\s+(?:bằng\s+)?(?P<h>{_VAL}))?",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    )
+    m_cyl_stand = _RX_S054.search(ctext_norm)
     if m_cyl_stand:
         q_c = _clean_quote(raw, ca + m_cyl_stand.start(), ca + m_cyl_stand.end())
         not_c = f"{m_cyl_stand.group('c')}.{m_cyl_stand.group('t')}"
@@ -1915,11 +1895,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         builder._primary_notation = not_c
         mapped_fact = True
 
-    m_cone_stand = re.search(
-        rf"Cho\s+hình\s+nón\s+đỉnh\s+(?P<ap>{_PT})\s*,\s*đáy\s+là\s+đường\s+tròn\s+tâm\s+(?P<c>{_PT})\s*,\s*điểm\s+(?P<r>{_PT})\s+thuộc\s+đường\s+tròn\s+đáy\s*,\s*bán\s+kính\s+đáy\s+(?:bằng\s+)?(?P<rad>{_VAL})(?:\s+và\s+chiều\s+cao\s+(?:bằng\s+)?(?P<h>{_VAL}))?",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    )
+    m_cone_stand = _RX_S055.search(ctext_norm)
     if m_cone_stand:
         q_cn = _clean_quote(raw, ca + m_cone_stand.start(), ca + m_cone_stand.end())
         not_cn = f"{m_cone_stand.group('ap')}.{m_cone_stand.group('c')}"
@@ -1945,11 +1921,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         mapped_fact = True
 
     # 1h. Inscribed / Circumscribed Spheres (`Gọi (S) là mặt cầu ...`, `Gọi I là tâm mặt cầu nội tiếp ...`)
-    for m_sph_rel in re.finditer(
-        rf"Gọi\s+\((?P<name>{_PT})\)\s+là\s+mặt\s+cầu(?:\s+có\s+tâm\s+(?P<center>{_PT}))?\s+(?P<rel>ngoại\s+tiếp|nội\s+tiếp)\s+(?:hình\s+chóp|khối\s+chóp|hình\s+lập\s+phương|khối\s+lập\s+phương|hình\s+lăng\s+trụ|lăng\s+trụ)\s+(?P<target>{_PT}\.{_PTS3_6}|{_PTS3_6}\.{_PTS3_6})",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_sph_rel in _RX_S056.finditer(ctext_norm):
         q_sr = _clean_quote(raw, ca, cb)
         sname = f"({m_sph_rel.group('name')})"
         rel_kind = "circumscribes" if "ngoại" in m_sph_rel.group("rel").lower() else "inscribed_in"
@@ -1970,11 +1942,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         builder._sphere_by_notation[sname] = sph_sid
         mapped_fact = True
 
-    for m_sph_ctr in re.finditer(
-        rf"Gọi\s+(?P<center>{_PT})\s+là\s+tâm\s+mặt\s+cầu\s+(?P<rel>ngoại\s+tiếp|nội\s+tiếp)\s+(?:hình\s+chóp|khối\s+chóp|hình\s+lập\s+phương|hình\s+lăng\s+trụ|lăng\s+trụ)\s+(?P<target>{_PT}\.{_PTS3_6}|{_PTS3_6}\.{_PTS3_6})",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_sph_ctr in _RX_S057.finditer(ctext_norm):
         q_sc = _clean_quote(raw, ca, cb)
         cname = m_sph_ctr.group("center")
         rel_kind = "circumscribes" if "ngoại" in m_sph_ctr.group("rel").lower() else "inscribed_in"
@@ -1996,11 +1964,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         mapped_fact = True
 
     # Sphere tangent plane: "Mặt cầu (S) tiếp xúc với mặt phẳng (SBC) tại T"
-    for m_tang in re.finditer(
-        rf"Mặt\s+cầu\s+\((?P<sname>{_PT})\)\s+tiếp\s+xúc\s+với\s+(?:mặt\s+phẳng\s+|mp\s*)?\((?P<plane>{_PTS3_6})\)\s+tại\s+(?P<pt>{_PT})",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_tang in _RX_S058.finditer(ctext_norm):
         q_t = _clean_quote(raw, ca, cb)
         sname = f"({m_tang.group('sname')})"
         sph_sid = builder._sphere_by_notation.get(sname, "sph")
@@ -2019,11 +1983,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
 
     # ── 2. Base & Polygon Shape Premises ─────────────────────────────────────────────────────────────────────────
     # 2a. Square or equilateral triangle base: "đáy (ABCD )?là (hình vuông|tam giác đều|lục giác đều)( ABCD)?( có tâm O)?( cạnh (bằng )?2)?"
-    for m_reg_base in re.finditer(
-        rf"(?P<full>đáy(?:\s+(?P<verts>{_PTS3_6}))?\s+là\s+(?P<shape>hình\s+vuông|tam\s+giác\s+đều|lục\s+giác\s+đều)(?:\s+(?P<verts2>{_PTS3_6})(?![\w']))?(?:\s*(?:,\s*)?(?:có\s+)?tâm(?:\s+đối\s+xứng)?(?:\s+là)?\s+(?P<ctr0>{_PT})(?![\w']))?(?:\s*(?:,\s*)?(?:có\s+)?cạnh\s+(?:bằng\s+)?(?P<side>{_VAL}){_OPT_LEN_UNIT_TAIL})?(?:\s*(?:,\s*)?(?:có\s+)?tâm(?:\s+đối\s+xứng)?(?:\s+là)?\s+(?P<ctr>{_PT})(?![\w']))?)",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_reg_base in _RX_S059.finditer(ctext_norm):
         raw_verts = m_reg_base.group("verts") or m_reg_base.group("verts2")
         verts = _split_pts(raw_verts) if raw_verts else list(builder._base_vertices)
         rb_start = m_reg_base.start("full")
@@ -2031,11 +1991,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
             not raw_verts
             and clause_solid_not_span is not None
             and clause_solid_not_span[1] <= rb_start
-            and re.fullmatch(
-                r"\s*(?:[.,]\s*)?(?:có\s+)?(?:chung\s+)?(?:mặt\s+)?",
-                ctext_norm[clause_solid_not_span[1] : rb_start],
-                re.IGNORECASE,
-            )
+            and _RX_S060.fullmatch(ctext_norm[clause_solid_not_span[1] : rb_start])
         ):
             rb_start = clause_solid_not_span[0]
         q_rb = _clean_quote(raw, ca + rb_start, ca + m_reg_base.end("full"))
@@ -2061,11 +2017,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
             _emit_proved_polygon_center(builder, ctr_rb, verts, q_rb)
         mapped_fact = True
 
-    for m_reg_named in re.finditer(
-        rf"(?P<full>{_BASE_NAMED_LEAD}(?P<verts>{_PTS3_6})\s+là\s+(?:một\s+)?(?P<shape>hình\s+vuông|tam\s+giác\s+đều|lục\s+giác\s+đều)(?![\w'])(?:\s*(?:,\s*)?(?:có\s+)?tâm(?:\s+đối\s+xứng)?(?:\s+là)?\s+(?P<ctr0>{_PT})(?![\w']))?(?:\s*(?:,\s*)?(?:có\s+)?cạnh\s+(?:bằng\s+)?(?P<side>{_VAL}){_OPT_LEN_UNIT_TAIL})?(?:\s*(?:,\s*)?(?:có\s+)?tâm(?:\s+đối\s+xứng)?(?:\s+là)?\s+(?P<ctr>{_PT})(?![\w']))?)",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_reg_named in _RX_S061.finditer(ctext_norm):
         verts_rn = _split_pts(m_reg_named.group("verts"))
         if builder._base_vertices and set(verts_rn) == set(builder._base_vertices):
             q_rn = _clean_quote(raw, ca + m_reg_named.start("verts"), ca + m_reg_named.end("full"))
@@ -2092,11 +2044,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
             if ctr_rn:
                 _emit_proved_polygon_center(builder, ctr_rn, verts_rn, q_rn)
 
-    for m_reg_tri in re.finditer(
-        rf"(?P<full>(?:tam\s+giác|mặt\s+bên)\s+(?P<verts>{_PTS3})\s+(?:là\s+(?:một\s+)?tam\s+giác\s+)?đều(?:\s+cạnh\s+(?:bằng\s+)?(?P<side>{_VAL}){_OPT_LEN_UNIT_TAIL})?)",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_reg_tri in _RX_S062.finditer(ctext_norm):
         verts_tri = _split_pts(m_reg_tri.group("verts"))
         # semantic-to-scene3d: an equilateral LATERAL face of the declared solid ("tam giác SAB đều", "mặt bên SAB là
         # tam giác đều") — three labels of the solid that are not its base; the side comes from the base edge it shares.
@@ -2125,11 +2073,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
                 mapped_fact = True
 
     # 2b. Rectangle base: "đáy (ABCD )?là hình chữ nhật( ABCD)?( tâm O)?" — or the named base "biết / có / với ABCD là hình chữ nhật" (/13)
-    for m_rect in re.finditer(
-        rf"(?P<full>(?:đáy(?:\s+(?P<verts>{_PTS4}))?\s+(?:là\s+(?:một\s+)?)?|{_BASE_NAMED_LEAD}(?P<verts0>{_PTS4})\s+là\s+(?:một\s+)?)hình\s+chữ\s+nhật(?!\w)(?:\s+(?P<verts2>{_PTS4})(?![\w']))?(?:\s*(?:,\s*)?(?:có\s+)?tâm(?:\s+đối\s+xứng)?(?:\s+là)?\s+(?P<ctr>{_PT})(?![\w']))?)",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_rect in _RX_S063.finditer(ctext_norm):
         if m_rect.group("verts0") and set(_split_pts(m_rect.group("verts0"))) != set(builder._base_vertices):
             continue                                     # a named polygon that is not this solid's base: not this rule
         rc_verts_raw = m_rect.group("verts") or m_rect.group("verts0") or m_rect.group("verts2")
@@ -2139,11 +2083,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
             not rc_verts_raw
             and clause_solid_not_span is not None
             and clause_solid_not_span[1] <= rc_start
-            and re.fullmatch(
-                r"\s*(?:[.,]\s*)?(?:có\s+)?(?:chung\s+)?(?:mặt\s+)?",
-                ctext_norm[clause_solid_not_span[1] : rc_start],
-                re.IGNORECASE,
-            )
+            and _RX_S060.fullmatch(ctext_norm[clause_solid_not_span[1] : rc_start])
         ):
             rc_start = clause_solid_not_span[0]
         q_rc = _clean_quote(raw, ca + rc_start, ca + m_rect.end("full"))
@@ -2156,11 +2096,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
 
     # 2c. Right (or right-isosceles) triangle base / named triangle:
     # "(có )?đáy (ABC )?(là tam giác (ABC )?)?vuông (cân )?tại A" or standalone "tam giác ABC vuông (cân )?tại A"
-    for m_rt in re.finditer(
-        rf"(?P<full>(?:(?:(?:có|với)\s+)?đáy(?:\s+(?P<verts>{_PTS3}))?\s+(?:là\s+tam\s+giác\s+(?:(?P<verts2>{_PTS3})\s+)?)?|tam\s+giác\s+(?P<verts3>{_PTS3})\s+)vuông(?:\s+(?P<iso>cân))?\s+(?:tại|ở)\s+(?P<v>{_PT}))(?![\w'])",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_rt in _RX_S064.finditer(ctext_norm):
         explicit_v = m_rt.group("verts") or m_rt.group("verts2") or m_rt.group("verts3")
         verts = _split_pts(explicit_v) if explicit_v else list(builder._base_vertices)
         if len(verts) != 3 or len(set(verts)) != 3:
@@ -2175,11 +2111,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
                 if m_sub:
                     s_off += m_sub.start()
             elif clause_solid_not_span is not None and clause_solid_not_span[1] <= s_off:
-                if re.fullmatch(
-                    r"\s*(?:[.,]\s*)?(?:có\s+)?(?:chung\s+)?(?:mặt\s+)?",
-                    ctext_norm[clause_solid_not_span[1] : s_off],
-                    re.IGNORECASE,
-                ):
+                if _RX_S060.fullmatch(ctext_norm[clause_solid_not_span[1] : s_off]):
                     s_off = clause_solid_not_span[0]
             else:
                 for pfx in ("có ", "với "):
@@ -2207,11 +2139,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
             mapped_fact = True
 
     # 2d. Unnamed vertex angle ambiguity ("có một góc bằng 60°") -> explicit clarification
-    m_ambig_vang = re.search(
-        rf"(?P<full>có\s+một\s+góc\s*(?:bằng|là|=)\s*(?P<aval>\d+(?:/\d+)?)\s*(?:°|độ\b))",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    )
+    m_ambig_vang = _RX_S065.search(ctext_norm)
     if m_ambig_vang:
         q_av = _clean_quote(raw, ca + m_ambig_vang.start("full"), ca + m_ambig_vang.end("full"))
         builder.unresolved.append(
@@ -2227,11 +2155,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         return
 
     # 2e. FAMILY-1 Right trapezoid: "đáy (ABCD )?là hình thang vuông tại A và B"
-    for m_rtrap in re.finditer(
-        rf"(?P<full>đáy(?:\s+(?P<verts>{_PTS4}))?\s+là\s+hình\s+thang\s+vuông\s+(?:tại|ở)\s+(?P<v1>{_PT})\s*(?:và|,\s*)\s*(?P<v2>{_PT}))(?![\w'])",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_rtrap in _RX_S066.finditer(ctext_norm):
         verts = _split_pts(m_rtrap.group("verts")) if m_rtrap.group("verts") else list(builder._base_vertices)
         v1, v2 = m_rtrap.group("v1"), m_rtrap.group("v2")
         if len(verts) == 4 and v1 in verts and v2 in verts and v1 != v2:
@@ -2240,11 +2164,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
                 not m_rtrap.group("verts")
                 and clause_solid_not_span is not None
                 and clause_solid_not_span[1] <= rt_start
-                and re.fullmatch(
-                    r"\s*(?:[.,]\s*)?(?:có\s+)?(?:chung\s+)?(?:mặt\s+)?",
-                    ctext_norm[clause_solid_not_span[1] : rt_start],
-                    re.IGNORECASE,
-                )
+                and _RX_S060.fullmatch(ctext_norm[clause_solid_not_span[1] : rt_start])
             ):
                 rt_start = clause_solid_not_span[0]
             q_rtrap = _clean_quote(raw, ca + rt_start, ca + m_rtrap.end("full"))
@@ -2262,11 +2182,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
             mapped_fact = True
 
     # 2f. FAMILY-1 Isosceles trapezoid & general parallel-base trapezoid
-    for m_trap in re.finditer(
-        rf"(?P<full>đáy(?:\s+(?P<verts>{_PTS4}))?\s+là\s+hình\s+thang(?:\s+(?P<iso>cân))?\s+(?:(?:với|có)\s+hai\s+đáy(?:\s+là)?\s+(?P<ba1>{_PTS2})\s*(?:và|,\s*)\s*(?P<bb1>{_PTS2})|(?:(?:với|có)\s+)?(?P<ba2>{_PTS2})\s*(?:song\s+song(?:\s+với)?|//|∥)\s*(?P<bb2>{_PTS2})))(?![\w'])",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_trap in _RX_S067.finditer(ctext_norm):
         verts = _split_pts(m_trap.group("verts")) if m_trap.group("verts") else list(builder._base_vertices)
         ba = _split_pts(m_trap.group("ba1") or m_trap.group("ba2"))
         bb = _split_pts(m_trap.group("bb1") or m_trap.group("bb2"))
@@ -2276,11 +2192,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
                 not m_trap.group("verts")
                 and clause_solid_not_span is not None
                 and clause_solid_not_span[1] <= tr_start
-                and re.fullmatch(
-                    r"\s*(?:[.,]\s*)?(?:có\s+)?(?:chung\s+)?(?:mặt\s+)?",
-                    ctext_norm[clause_solid_not_span[1] : tr_start],
-                    re.IGNORECASE,
-                )
+                and _RX_S060.fullmatch(ctext_norm[clause_solid_not_span[1] : tr_start])
             ):
                 tr_start = clause_solid_not_span[0]
             q_trap = _clean_quote(raw, ca + tr_start, ca + m_trap.end("full"))
@@ -2295,11 +2207,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
             mapped_fact = True
 
     # 2g. FAMILY-1 Isosceles triangle ("đáy (ABC )?là tam giác cân tại A" / "tam giác ABC cân tại A")
-    for m_iso_tri in re.finditer(
-        rf"(?P<full>(?:(?:có\s+)?đáy(?:\s+(?P<verts>{_PTS3}))?\s+(?:là\s+tam\s+giác\s+(?:(?P<verts2>{_PTS3})\s+)?)?|tam\s+giác\s+(?P<verts3>{_PTS3})\s+)(?<!vuông\s)cân\s+(?:tại|ở)\s+(?P<v>{_PT}))(?![\w'])",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_iso_tri in _RX_S068.finditer(ctext_norm):
         explicit_v = m_iso_tri.group("verts") or m_iso_tri.group("verts2") or m_iso_tri.group("verts3")
         verts = _split_pts(explicit_v) if explicit_v else list(builder._base_vertices)
         v = m_iso_tri.group("v")
@@ -2311,11 +2219,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
                 if m_sub:
                     s_off += m_sub.start()
             elif not explicit_v and clause_solid_not_span is not None and clause_solid_not_span[1] <= s_off:
-                if re.fullmatch(
-                    r"\s*(?:[.,]\s*)?(?:có\s+)?(?:chung\s+)?(?:mặt\s+)?",
-                    ctext_norm[clause_solid_not_span[1] : s_off],
-                    re.IGNORECASE,
-                ):
+                if _RX_S060.fullmatch(ctext_norm[clause_solid_not_span[1] : s_off]):
                     s_off = clause_solid_not_span[0]
             elif ctext_norm[s_off : s_off + 3].lower() == "có " and "là tam giác" in m_iso_tri.group("full").lower():
                 s_off += 3
@@ -2331,11 +2235,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
             mapped_fact = True
 
     # 2h. FAMILY-2 Rhombus & Parallelogram ("đáy (ABCD )?là hình thoi( ABCD)?( tâm O)?( cạnh a)?" / "đáy (ABCD )?là hình bình hành( ABCD)?( tâm O)?")
-    for m_rhom in re.finditer(
-        rf"(?P<full>(?:đáy(?:\s+(?P<verts>{_PTS4})(?![\w']))?|{_BASE_NAMED_LEAD}(?P<verts0>{_PTS4}))\s+là\s+(?:một\s+)?hình\s+thoi(?:\s+(?P<verts2>{_PTS4})(?![\w']))?(?:\s*(?:,\s*)?(?:có\s+)?tâm(?:\s+đối\s+xứng)?(?:\s+là)?\s+(?P<ctr0>{_PT})(?![\w']))?(?:(?:\s*,\s*|\s+)(?:có\s+)?(?:độ\s+dài\s+)?cạnh(?:\s*(?:bằng|=|là))?\s*(?P<side>{_VAL}){_OPT_LEN_UNIT_TAIL})?(?:\s*(?:,\s*)?(?:có\s+)?tâm(?:\s+đối\s+xứng)?(?:\s+là)?\s+(?P<ctr>{_PT})(?![\w']))?)",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_rhom in _RX_S069.finditer(ctext_norm):
         if m_rhom.group("verts0") and set(_split_pts(m_rhom.group("verts0"))) != set(builder._base_vertices):
             continue                                     # /13 named form: only this solid's own base
         rh_verts_raw = m_rhom.group("verts") or m_rhom.group("verts0") or m_rhom.group("verts2")
@@ -2346,11 +2246,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
                 not rh_verts_raw
                 and clause_solid_not_span is not None
                 and clause_solid_not_span[1] <= rh_start
-                and re.fullmatch(
-                    r"\s*(?:[.,]\s*)?(?:có\s+)?(?:chung\s+)?(?:mặt\s+)?",
-                    ctext_norm[clause_solid_not_span[1] : rh_start],
-                    re.IGNORECASE,
-                )
+                and _RX_S060.fullmatch(ctext_norm[clause_solid_not_span[1] : rh_start])
             ):
                 rh_start = clause_solid_not_span[0]
             q_rh = _clean_quote(raw, ca + rh_start, ca + m_rhom.end("full"))
@@ -2365,11 +2261,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
                 _emit_proved_polygon_center(builder, ctr_rh, verts, q_rh)
             mapped_fact = True
 
-    for m_para in re.finditer(
-        rf"(?P<full>đáy(?:\s+(?P<verts>{_PTS4})(?![\w']))?\s+là\s+(?:một\s+)?hình\s+bình\s+hành(?:\s+(?P<verts2>{_PTS4})(?![\w']))?(?:\s*(?:,\s*)?(?:có\s+)?tâm(?:\s+đối\s+xứng)?(?:\s+là)?\s+(?P<ctr>{_PT}))?)(?![\w'])",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_para in _RX_S070.finditer(ctext_norm):
         pa_verts_raw = m_para.group("verts") or m_para.group("verts2")
         verts = _split_pts(pa_verts_raw) if pa_verts_raw else list(builder._base_vertices)
         if len(verts) == 4:
@@ -2378,11 +2270,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
                 not pa_verts_raw
                 and clause_solid_not_span is not None
                 and clause_solid_not_span[1] <= pa_start
-                and re.fullmatch(
-                    r"\s*(?:[.,]\s*)?(?:có\s+)?(?:chung\s+)?(?:mặt\s+)?",
-                    ctext_norm[clause_solid_not_span[1] : pa_start],
-                    re.IGNORECASE,
-                )
+                and _RX_S060.fullmatch(ctext_norm[clause_solid_not_span[1] : pa_start])
             ):
                 pa_start = clause_solid_not_span[0]
             q_pa = _clean_quote(raw, ca + pa_start, ca + m_para.end("full"))
@@ -2395,19 +2283,13 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
 
     # 2i. Named polygon / face area premise: "diện tích của hình vuông ABB'A' bằng 12(cm²)", "diện tích tam giác ABC bằng a²/2", "S_{ABCD} = a²"
     area_spans: list[tuple[int, int]] = []
-    for m_parea in re.finditer(
-        rf"(?P<full>diện\s+tích(?:\s+của)?\s+(?:(?P<shape>hình\s+vuông|hình\s+chữ\s+nhật|tam\s+giác\s+đều|tam\s+giác|tứ\s+giác|mặt\s+bên|mặt\s+đáy|đáy)\s+)?\(?((?P<poly>{_PTS3_6}))\)?\s*(?:bằng|là|=)\s*(?P<val>{_VAL}){_OPT_AREA_UNIT_TAIL}"
-        rf"|(?P<shape2>hình\s+vuông|hình\s+chữ\s+nhật|tam\s+giác\s+đều|tam\s+giác|tứ\s+giác|mặt\s+bên|mặt\s+đáy)\s+\(?(?P<poly2>{_PTS3_6})\)?\s+có\s+diện\s+tích(?:\s+(?:bằng|là|=))?\s*(?P<val2>{_VAL}){_OPT_AREA_UNIT_TAIL}"
-        rf"|(?<![\w'.])(?-i:S)\s*(?:_|\()\s*\{{?\s*(?P<poly3>{_PTS3_6})\s*\}}?\s*\)?\s*(?:=|bằng)\s*(?P<val3>{_VAL}){_OPT_AREA_UNIT_TAIL})",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_parea in _RX_S071.finditer(ctext_norm):
         val_pa = m_parea.group("val") or m_parea.group("val2") or m_parea.group("val3")
         if not _is_valid_val(val_pa):
             continue
         poly_pts = _split_pts(m_parea.group("poly") or m_parea.group("poly2") or m_parea.group("poly3"))
         if len(poly_pts) >= 3:
-            sh_raw = re.sub(r"\s+", " ", ((m_parea.group("shape") or m_parea.group("shape2")) or "").strip().lower())
+            sh_raw = _RX_S019.sub(" ", ((m_parea.group("shape") or m_parea.group("shape2")) or "").strip().lower())
             sh_code = {
                 "hình vuông": "square",
                 "hình chữ nhật": "rectangle",
@@ -2428,11 +2310,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
 
     # Run `grounded-vietnamese-geometry-understanding`: the area of the UNNAMED base of the declared solid ("diện tích đáy
     # bằng a²"); quoted as written — the Source Gate resolves "đáy" to the unique solid's base itself.
-    for m_dt_day in re.finditer(
-        rf"(?P<full>diện\s+tích(?:\s+của)?\s+(?:mặt\s+)?đáy\s*(?:bằng|là|=)\s*(?P<val>{_VAL}){_OPT_AREA_UNIT_TAIL})",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_dt_day in _RX_S072.finditer(ctext_norm):
         if any(a_s <= m_dt_day.start("full") < b_s for a_s, b_s in area_spans):
             continue
         if not _is_valid_val(m_dt_day.group("val")):
@@ -2453,15 +2331,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
             mapped_fact = True
 
     # 2j. Solid volume premise: "Thể tích hình chóp bằng a³/3", "Thể tích khối chóp S.ABCD bằng a³", "V_{S.ABCD} = a³/3"
-    _solid_kind_words = r"(?:chóp|lăng\s+trụ|hộp(?:\s+chữ\s+nhật)?|lập\s+phương|tứ\s+diện)(?:\s+(?:đứng|đều|xiên|tam\s+giác|tứ\s+giác|lục\s+giác|chữ\s+nhật))*"
-    _solid_not_any = rf"(?:{_PT}\.{_PTS3_6}|{_PTS3_6}\.{_PTS3_6}|{_PTS4})"
-    for m_svol in re.finditer(
-        rf"(?P<full>thể\s+tích(?:\s+của)?(?:\s+(?:(?:hình|khối)\s+)?(?P<sk>{_solid_kind_words})(?:\s+(?P<snot>{_solid_not_any})(?![\w'.]))?|\s+(?P<snot0>{_PT}\.{_PTS3_6}|{_PTS3_6}\.{_PTS3_6})(?![\w'.]))?\s*(?:bằng|là|=)\s*(?P<val>{_VAL}){_OPT_VOL_UNIT_TAIL}"
-        rf"|(?:(?:hình|khối)\s+)?(?P<sk2>{_solid_kind_words})\s+(?P<snot2>{_solid_not_any})(?![\w'.])\s+có\s+thể\s+tích(?:\s+(?:bằng|là|=))?\s*(?P<val2>{_VAL}){_OPT_VOL_UNIT_TAIL}"
-        rf"|(?<![\w'.])(?-i:V)\s*(?:_|\()\s*\{{?\s*(?P<snot3>{_PT}\.{_PTS3_6}|{_PTS3_6}\.{_PTS3_6}|{_PTS4})\s*\}}?\s*\)?\s*(?:=|bằng)\s*(?P<val3>{_VAL}){_OPT_VOL_UNIT_TAIL})",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_svol in _RX_S073.finditer(ctext_norm):
         val_sv = m_svol.group("val") or m_svol.group("val2") or m_svol.group("val3")
         if not _is_valid_val(val_sv):
             continue
@@ -2494,11 +2364,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
 
     # 2k. Standalone "Cạnh đáy / Cạnh bên (bằng|là|=) <_VAL>" in a separate premise clause when the unique solid's role edges are equal
     if len(builder.solids) == pre_solids_len and len(builder.solids) == 1:
-        for m_st_edge in re.finditer(
-            rf"(?P<full>(?:(?:Biết(?:\s+rằng)?|Có|Với)\s+)?(?:độ\s+dài\s+(?:của\s+)?)?(?P<attr>cạnh\s+đáy|cạnh\s+bên)(?:\s+của\s+(?:hình|khối)\s+(?:chóp|lăng\s+trụ|hộp|lập\s+phương|tứ\s+diện)(?:\s+{_solid_not_any})?)?\s*(?:(?:đều\s+)?(?:bằng|là)\s+|=\s*)(?P<val>{_VAL}){_OPT_LEN_UNIT_TAIL})",
-            ctext_norm,
-            re.IGNORECASE | re.UNICODE,
-        ):
+        for m_st_edge in _RX_S074.finditer(ctext_norm):
             val_se = m_st_edge.group("val")
             if not _is_valid_val(val_se):
                 continue
@@ -2554,12 +2420,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
     # 3a. Pairwise perpendicular edges from apex: "OA, OB, OC đôi một vuông góc (với nhau)?" and the synonym
     #     "… vuông góc (với nhau) từng đôi (một)" that the v3 normalizer and the SLM prompt canonicalizer already read
     #     (run `model1-integration-readiness`: it was kept out of the parser only to keep a benchmark's SLM stratum).
-    for m_pair_perp in re.finditer(
-        rf"(?P<full>(?P<e1>{_PTS2})\s*,\s*(?P<e2>{_PTS2})\s*,\s*(?P<e3>{_PTS2})\s+(?:đôi\s+một\s+vuông\s+góc(?:\s+với\s+nhau)?"
-        rf"|vuông\s+góc\s+(?:với\s+nhau\s+)?từng\s+đôi(?:\s+một)?))",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_pair_perp in _RX_S075.finditer(ctext_norm):
         q_pp = _clean_quote(raw, ca + m_pair_perp.start("full"), ca + m_pair_perp.end("full"))
         e1 = _split_pts(m_pair_perp.group("e1"))
         e2 = _split_pts(m_pair_perp.group("e2"))
@@ -2576,11 +2437,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         mapped_fact = True
 
     # 3a-bis. Right-corner tetrahedron: "tứ diện OABC vuông tại O"
-    for m_tdv in re.finditer(
-        rf"(?P<full>tứ\s+diện\s+(?P<verts>{_PTS4})\s+vuông\s+(?:tại|ở)\s+(?:đỉnh\s+)?(?P<v>{_PT}))(?![\w'])",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_tdv in _RX_S076.finditer(ctext_norm):
         tet_vs = _split_pts(m_tdv.group("verts"))
         v_td = m_tdv.group("v")
         if len(tet_vs) != 4 or len(set(tet_vs)) != 4 or v_td not in tet_vs:
@@ -2599,11 +2456,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         mapped_fact = True
 
     # 3b. Line perpendicular to plane: "(cạnh bên )?SA (vuông góc (với )?|⊥ )((mặt phẳng )?(ABCD)|mặt phẳng đáy|đáy)"
-    for m_lpp in re.finditer(
-        rf"(?P<full>(?:(?:Biết|Cạnh(?:\s+bên)?)\s+)?(?P<line>{_PTS2})\s*(?:vuông\s+góc(?:\s+với)?|⊥)\s*(?P<target>(?:mặt\s+phẳng\s+|mp\s*)?\((?P<plane>{_PTS3_6})\)|mặt\s+phẳng\s+đáy|mặt\s+đáy|đáy))(?![\w'])",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_lpp in _RX_S077.finditer(ctext_norm):
         line_pts = _split_pts(m_lpp.group("line"))
         plane_pts = (
             _split_pts(m_lpp.group("plane")) if m_lpp.group("plane") else list(builder._base_vertices)
@@ -2617,7 +2470,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
                     break
             # Strip leading "cạnh bên " if not "Biết "/"Cạnh PA"
             s_off = m_lpp.start("full")
-            m_lead_cb = re.match(r"cạnh\s+bên\s+", ctext_norm[s_off : m_lpp.end("full")], re.IGNORECASE)
+            m_lead_cb = _RX_S078.match(ctext_norm[s_off : m_lpp.end("full")])
             if m_lead_cb:
                 s_off += m_lead_cb.end()
             q_lpp = _clean_quote(raw, ca + s_off, ca + m_lpp.end("full"))
@@ -2634,12 +2487,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
     # 3b-bis (/13). Two planes through one lateral edge, both ⊥ the base: "hai mặt phẳng (SAB) và (SAD) cùng vuông góc với
     # (mặt) đáy / (ABCD)" — the textbook way of stating SA ⊥ base. Only when the two planes share EXACTLY two points; the
     # Source Gate binds the call to this phrase (`registry._hai_mat_vuong_day_khop`), never to an invented "SA ⊥ …".
-    for m_2p in re.finditer(
-        rf"(?P<full>hai\s+mặt\s+(?:phẳng|bên)\s+\(\s*(?P<p1>{_PTS3})\s*\)\s*(?:,|và)\s*(?:mặt\s+phẳng\s+)?\(\s*(?P<p2>{_PTS3})\s*\)"
-        rf"\s+(?:cùng|đều)\s+vuông\s+góc\s+(?:với\s+)?(?P<target>(?:mặt\s+phẳng\s+|mp\s*)?\((?P<plane>{_PTS3_6})\)|mặt\s+phẳng\s+đáy(?:\s+\({_PTS3_6}\))?|mặt\s+đáy(?:\s+\({_PTS3_6}\))?|đáy(?:\s+\({_PTS3_6}\))?))(?![\w'])",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_2p in _RX_S079.finditer(ctext_norm):
         p1, p2 = _split_pts(m_2p.group("p1")), _split_pts(m_2p.group("p2"))
         line_pts = [v for v in p1 if v in p2]
         plane_pts = _split_pts(m_2p.group("plane")) if m_2p.group("plane") else list(builder._base_vertices)
@@ -2655,11 +2503,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
             mapped_fact = True
 
     # 3c. Line perpendicular to line: "SA vuông góc với SB" / "SA ⊥ BC"
-    for m_lpl in re.finditer(
-        rf"(?P<full>(?<![\w'.(])(?P<l1>{_PTS2})\s*(?:vuông\s+góc(?:\s+với)?|⊥)\s*(?:đường\s+thẳng\s+|cạnh\s+)?(?P<l2>{_PTS2}))(?![\w')])",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_lpl in _RX_S080.finditer(ctext_norm):
         q_lpl = _clean_quote(raw, ca + m_lpl.start("full"), ca + m_lpl.end("full"))
         builder.premises.append(
             {
@@ -2672,11 +2516,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         mapped_fact = True
 
     # 3d-0. FAMILY-1 Triangle altitude: "(đường cao|chiều cao) AH của tam giác ABC (bằng|=) 4a"
-    for m_tri_alt in re.finditer(
-        rf"(?P<full>(?:đường|chiều)\s+cao\s+(?P<seg>{_PTS2})\s+của\s+(?:tam\s+giác|[Δ∆△])\s*(?P<tri>{_PTS3})\s*(?:=|bằng|là)\s*(?P<val>{_VAL}))(?![\w'])",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_tri_alt in _RX_S081.finditer(ctext_norm):
         seg_pts = _split_pts(m_tri_alt.group("seg"))
         tri_pts = _split_pts(m_tri_alt.group("tri"))
         if len(set(seg_pts)) == 2 and len(set(tri_pts)) == 3:
@@ -2707,11 +2547,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
             mapped_fact = True
 
     # 3d. Altitude shorthand: "đường cao SA = 2"
-    for m_alt in re.finditer(
-        rf"(?P<full>đường\s+cao\s+(?P<seg>{_PTS2})\s*=\s*(?P<val>{_VAL}){_OPT_LEN_UNIT_TAIL})",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_alt in _RX_S082.finditer(ctext_norm):
         if not _is_valid_val(m_alt.group("val")):
             continue
         seg_pts = _split_pts(m_alt.group("seg"))
@@ -2737,11 +2573,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
 
     # 3d-1. Standalone solid height premise: "Độ dài đường cao bằng a√3", "Chiều cao hình chóp bằng 2a"
     if not any(p.get("kind") == "height" for p in builder.premises[pre_premises_len:]) and len(builder.solids) == 1:
-        for m_sh in re.finditer(
-            rf"(?P<full>(?:(?:Biết(?:\s+rằng)?|Có|Với)\s+)?(?:độ\s+dài\s+(?:của\s+)?)?(?:chiều|đường)\s+cao(?:\s+(?:của\s+)?(?:(?:hình|khối)\s+)?(?:chóp|lăng\s+trụ|hộp(?:\s+chữ\s+nhật)?|lập\s+phương|tứ\s+diện)(?:\s+(?:đứng|đều|xiên|tam\s+giác|tứ\s+giác|lục\s+giác|chữ\s+nhật))*(?:\s+(?:{_PT}\.{_PTS3_6}|{_PTS3_6}\.{_PTS3_6}|{_PTS4})(?![\w'.]))?)?\s*(?:bằng|là|=)\s*(?P<val>{_VAL}){_OPT_LEN_UNIT_TAIL})",
-            ctext_norm,
-            re.IGNORECASE | re.UNICODE,
-        ):
+        for m_sh in _RX_S083.finditer(ctext_norm):
             if not _is_valid_val(m_sh.group("val")):
                 continue
             sid_sh = builder.solids[0]["solid_id"]
@@ -2757,11 +2589,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
             mapped_fact = True
 
     # 3e. Exact Angle Premises (`line_plane_angle`, `plane_plane_angle`, `dihedral_angle`, `line_line_angle`, `vertex_angle`)
-    m_ambig_dihedral = re.search(
-        rf"(?P<full>(?:Biết(?:\s+rằng)?\s+)?(?:số\s+đo\s+)?góc\s+nhị\s+diện\s+(?:theo\s+)?cạnh\s+(?P<edge>{_PTS2})\s*(?:bằng|là|=)\s*(?P<aval>\d+(?:/\d+)?)\s*(?:°|độ\b))",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    )
+    m_ambig_dihedral = _RX_S084.search(ctext_norm)
     if m_ambig_dihedral:
         q_ad = _clean_quote(raw, ca + m_ambig_dihedral.start("full"), ca + m_ambig_dihedral.end("full"))
         builder.unresolved.append(
@@ -2776,11 +2604,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         clause.classification = CLAUSE_MAPPED_FACT
         return
 
-    for m_dih in re.finditer(
-        rf"(?P<full>(?:Biết(?:\s+rằng)?\s+)?(?:số\s+đo\s+)?góc\s+nhị\s+diện\s+\[\s*(?P<pa>{_PT})\s*,\s*(?P<edge>{_PTS2})\s*,\s*(?P<pb>{_PT})\s*\]\s*(?:bằng|là|=)\s*(?P<aval>\d+(?:/\d+)?){_DEG_OR_WRONG_DIM_UNIT_TAIL})",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_dih in _RX_S085.finditer(ctext_norm):
         q_dih = _clean_quote(raw, ca + m_dih.start("full"), ca + m_dih.end("full"))
         builder.premises.append(
             {
@@ -2800,16 +2624,12 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         mapped_fact = True
 
     matched_plural_lpa = False
-    for m_pl_lpa in re.finditer(
-        rf"(?P<full>(?:Biết(?:\s+rằng)?\s+)?các\s+cạnh\s+bên(?:\s+(?P<elist>{_PTS2}(?:\s*(?:,\s*|\s+và\s+){_PTS2})+))?\s+cùng\s+(?:tạo|hợp)\s+với\s+(?:(?:mặt\s+phẳng\s+|mp\s*)?\((?P<pl>{_PTS3_6})\)|(?:mặt\s+phẳng\s+đáy|mặt\s+đáy|đáy)(?:\s*\((?P<pld>{_PTS3_6})\))?)\s+(?:một\s+)?góc(?:\s+(?:bằng|là|=))?\s*(?P<aval>\d+(?:/\d+)?){_DEG_OR_WRONG_DIM_UNIT_TAIL})",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_pl_lpa in _RX_S086.finditer(ctext_norm):
         pl_s = m_pl_lpa.group("pl") or m_pl_lpa.group("pld")
         plane_pts = _split_pts(pl_s) if pl_s else list(builder._base_vertices)
         edges_pts: list[list[str]] = []
         if m_pl_lpa.group("elist"):
-            edges_pts = [_split_pts(tok) for tok in re.findall(_PTS2, m_pl_lpa.group("elist"))]
+            edges_pts = [_split_pts(tok) for tok in _RX_S087.findall(m_pl_lpa.group("elist"))]
         elif builder._primary_solid_type == "pyramid" and builder._primary_notation and "." in builder._primary_notation:
             ap = builder._primary_notation.split(".", 1)[0]
             edges_pts = [[ap, bv] for bv in builder._base_vertices]
@@ -2829,11 +2649,8 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
             matched_plural_lpa = True
 
     if not matched_plural_lpa:
-        for lpa_pat in (
-            rf"(?P<full>(?:Biết(?:\s+rằng)?\s+)?(?:số\s+đo\s+)?góc\s+(?:giữa|tạo\s+bởi|hợp\s+bởi)\s+(?:đường\s+thẳng\s+|cạnh\s+bên\s+|cạnh\s+|đoạn(?:\s+thẳng)?\s+)?(?P<ln>{_PTS2})\s+(?:và|với)\s+(?:(?:mặt\s+phẳng\s+|mặt\s+bên\s+|mp\s*)?\((?P<pl>{_PTS3_6})\)|(?:mặt\s+phẳng\s+đáy|mặt\s+đáy|đáy)(?:\s*\((?P<pld>{_PTS3_6})\))?)\s*(?:bằng|là|=)\s*(?P<aval>\d+(?:/\d+)?){_DEG_OR_WRONG_DIM_UNIT_TAIL})",
-            rf"(?P<full>(?:Biết(?:\s+rằng)?\s+)?(?:đường\s+thẳng\s+|cạnh\s+bên\s+|cạnh\s+|đoạn(?:\s+thẳng)?\s+)?(?<![\w'.(])(?P<ln>{_PTS2})\s+(?:tạo|hợp)\s+với\s+(?:(?:mặt\s+phẳng\s+|mặt\s+bên\s+|mp\s*)?\((?P<pl>{_PTS3_6})\)|(?:mặt\s+phẳng\s+đáy|mặt\s+đáy|đáy)(?:\s*\((?P<pld>{_PTS3_6})\))?)\s+(?:một\s+)?góc(?:\s+(?:bằng|là|=))?\s*(?P<aval>\d+(?:/\d+)?){_DEG_OR_WRONG_DIM_UNIT_TAIL})",
-        ):
-            for m_lpa in re.finditer(lpa_pat, ctext_norm, re.IGNORECASE | re.UNICODE):
+        for lpa_re in _RE_LPA_PATTERNS:
+            for m_lpa in lpa_re.finditer(ctext_norm):
                 if any(a <= m_lpa.start("full") < b for a, b in angle_spans):
                     continue
                 pl_s = m_lpa.group("pl") or m_lpa.group("pld")
@@ -2862,11 +2679,8 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
                     angle_spans.append((m_lpa.start("full"), m_lpa.end("full")))
                     mapped_fact = True
 
-    for ppa_pat in (
-        rf"(?P<full>(?:Biết(?:\s+rằng)?\s+)?(?:số\s+đo\s+)?góc\s+(?:giữa|tạo\s+bởi|hợp\s+bởi)\s+(?:hai\s+mặt\s+phẳng\s+|mặt\s+phẳng\s+|mặt\s+bên\s+|mp\s*)?\((?P<p1>{_PTS3_6})\)\s+(?:và|với)\s+(?:(?:mặt\s+phẳng\s+|mặt\s+bên\s+|mp\s*)?\((?P<p2>{_PTS3_6})\)|(?:mặt\s+phẳng\s+đáy|mặt\s+đáy|đáy)(?:\s*\((?P<p2d>{_PTS3_6})\))?)\s*(?:bằng|là|=)\s*(?P<aval>\d+(?:/\d+)?){_DEG_OR_WRONG_DIM_UNIT_TAIL})",
-        rf"(?P<full>(?:Biết(?:\s+rằng)?\s+)?(?:mặt\s+bên\s+|mặt\s+phẳng\s+|mp\s*)?\((?P<p1>{_PTS3_6})\)\s+(?:tạo|hợp)\s+với\s+(?:(?:mặt\s+phẳng\s+|mặt\s+bên\s+|mp\s*)?\((?P<p2>{_PTS3_6})\)|(?:mặt\s+phẳng\s+đáy|mặt\s+đáy|đáy)(?:\s*\((?P<p2d>{_PTS3_6})\))?)\s+(?:một\s+)?góc(?:\s+(?:bằng|là|=))?\s*(?P<aval>\d+(?:/\d+)?){_DEG_OR_WRONG_DIM_UNIT_TAIL})",
-    ):
-        for m_ppa in re.finditer(ppa_pat, ctext_norm, re.IGNORECASE | re.UNICODE):
+    for ppa_re in _RE_PPA_PATTERNS:
+        for m_ppa in ppa_re.finditer(ctext_norm):
             if any(a <= m_ppa.start("full") < b for a, b in angle_spans):
                 continue
             p1_pts = _split_pts(m_ppa.group("p1"))
@@ -2890,11 +2704,8 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
                 angle_spans.append((m_ppa.start("full"), m_ppa.end("full")))
                 mapped_fact = True
 
-    for lla_pat in (
-        rf"(?P<full>(?:Biết(?:\s+rằng)?\s+)?(?:số\s+đo\s+)?góc\s+(?:giữa|tạo\s+bởi|hợp\s+bởi)\s+(?:hai\s+đường\s+thẳng\s+|đường\s+thẳng\s+|cạnh\s+)?(?P<l1>{_PTS2})\s+(?:và|với)\s+(?:đường\s+thẳng\s+|cạnh\s+)?(?P<l2>{_PTS2})\s*(?:bằng|là|=)\s*(?P<aval>\d+(?:/\d+)?){_DEG_OR_WRONG_DIM_UNIT_TAIL})",
-        rf"(?P<full>(?:Biết(?:\s+rằng)?\s+)?(?:đường\s+thẳng\s+|cạnh\s+)?(?<![\w'.(])(?P<l1>{_PTS2})\s+(?:tạo|hợp)\s+với\s+(?:đường\s+thẳng\s+|cạnh\s+)?(?P<l2>{_PTS2})(?![\w')])\s+(?:một\s+)?góc(?:\s+(?:bằng|là|=))?\s*(?P<aval>\d+(?:/\d+)?){_DEG_OR_WRONG_DIM_UNIT_TAIL})",
-    ):
-        for m_lla in re.finditer(lla_pat, ctext_norm, re.IGNORECASE | re.UNICODE):
+    for lla_re in _RE_LLA_PATTERNS:
+        for m_lla in lla_re.finditer(ctext_norm):
             if any(a <= m_lla.start("full") < b for a, b in angle_spans):
                 continue
             q_lla = _clean_quote(raw, ca + m_lla.start("full"), ca + m_lla.end("full"))
@@ -2914,11 +2725,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
             angle_spans.append((m_lla.start("full"), m_lla.end("full")))
             mapped_fact = True
 
-    for m_vang in re.finditer(
-        rf"(?P<full>(?:góc\s+|[∠^]\s*)(?P<p3>{_PTS3})(?![\w'])\s*(?:bằng|là|=)\s*(?P<aval>\d+(?:/\d+)?){_DEG_OR_WRONG_DIM_UNIT_TAIL})",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_vang in _RX_S088.finditer(ctext_norm):
         if any(a <= m_vang.start("full") < b for a, b in angle_spans):
             continue
         pts3 = _split_pts(m_vang.group("p3"))
@@ -2941,11 +2748,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
             mapped_fact = True
 
     # Single-letter hat vertex angle on a triangle base: `Â = 60°`, `Â = 60°`, `\hat{A} = 60°`, `góc A = 60°`
-    for m_vhat in re.finditer(
-        rf"(?P<full>(?:\\hat\s*\{{\s*(?P<vh1>{_PT})\s*\}}|(?<![\w'.])(?P<vh2>(?:[\u00C2\u00CA\u00D4][0-9]*'?|{_PT}(?:\u0302|\s*\^)))|góc\s+(?P<vh3>{_PT}))(?![\w'])\s*(?:bằng|là|=)\s*(?P<aval>\d+(?:/\d+)?){_DEG_OR_WRONG_DIM_UNIT_TAIL})",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_vhat in _RX_S089.finditer(ctext_norm):
         if any(a <= m_vhat.start("full") < b for a, b in angle_spans):
             continue
         raw_vh = m_vhat.group("vh1") or m_vhat.group("vh2") or m_vhat.group("vh3") or ""
@@ -2970,16 +2773,14 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
             mapped_fact = True
 
     # 3e-trig. Exact trigonometric ratio angle premises (`sin`, `cos`/`côsin`/`cosin`, `tan`/`tang`/`tg`, `cot`/`côtang`/`cotang`/`cotg`)
-    for dih_t_pat in (
-        rf"(?P<full>(?:Biết(?:\s+rằng)?\s+)?(?P<tf>{_TRIG_KW_RE})\s+(?:của\s+)?(?:số\s+đo\s+)?góc\s+nhị\s+diện\s+\[\s*(?P<pa>{_PT})\s*,\s*(?P<edge>{_PTS2})\s*,\s*(?P<pb>{_PT})\s*\]\s*(?:bằng|là|=)\s*(?P<tval>(?:-\s*)?{_VAL}){_OPT_ANY_UNIT_TAIL})",
-        rf"(?P<full>(?:Biết(?:\s+rằng)?\s+)?(?:số\s+đo\s+)?góc\s+nhị\s+diện\s+\[\s*(?P<pa>{_PT})\s*,\s*(?P<edge>{_PTS2})\s*,\s*(?P<pb>{_PT})\s*\]\s+có\s+(?P<tf>{_TRIG_KW_RE})\s*(?:bằng|là|=)\s*(?P<tval>(?:-\s*)?{_VAL}){_OPT_ANY_UNIT_TAIL})",
-    ):
-        for m_dt in re.finditer(dih_t_pat, ctext_norm, re.IGNORECASE | re.UNICODE):
+    has_trig_kw = _RE_TRIG_KW_GUARD.search(ctext_norm) is not None
+    for dih_t_re in (_RE_DIH_TRIG_PATTERNS if has_trig_kw else ()):
+        for m_dt in dih_t_re.finditer(ctext_norm):
             if any(a <= m_dt.start("full") < b for a, b in angle_spans):
                 continue
-            if re.search(r"\b(?:tính|tìm|xác\s+định|hỏi)\b", ctext_norm[: m_dt.start("full")].rstrip(), re.IGNORECASE):
+            if _RX_S090.search(ctext_norm[: m_dt.start("full")].rstrip()):
                 continue
-            tv = _canon_val(re.sub(r"\s+", "", m_dt.group("tval")))
+            tv = _canon_val(_RX_S019.sub("", m_dt.group("tval")))
             if not _is_valid_val(tv):
                 continue
             q_dt = _clean_quote(raw, ca + m_dt.start("full"), ca + m_dt.end("full"))
@@ -3000,16 +2801,13 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
             angle_spans.append((m_dt.start("full"), m_dt.end("full")))
             mapped_fact = True
 
-    for lpa_t_pat in (
-        rf"(?P<full>(?:Biết(?:\s+rằng)?\s+)?(?P<tf>{_TRIG_KW_RE})\s+(?:của\s+)?(?:số\s+đo\s+)?góc\s+(?:giữa|tạo\s+bởi|hợp\s+bởi)\s+(?:đường\s+thẳng\s+|cạnh\s+bên\s+|cạnh\s+|đoạn(?:\s+thẳng)?\s+)?(?P<ln>{_PTS2})\s+(?:và|với)\s+(?:(?:mặt\s+phẳng\s+|mặt\s+bên\s+|mp\s*)?\((?P<pl>{_PTS3_6})\)|(?:mặt\s+phẳng\s+đáy|mặt\s+đáy|đáy)(?:\s*\((?P<pld>{_PTS3_6})\))?)\s*(?:bằng|là|=)\s*(?P<tval>(?:-\s*)?{_VAL}){_OPT_ANY_UNIT_TAIL})",
-        rf"(?P<full>(?:Biết(?:\s+rằng)?\s+)?(?:(?:số\s+đo\s+)?góc\s+(?:giữa|tạo\s+bởi|hợp\s+bởi)\s+(?:đường\s+thẳng\s+|cạnh\s+bên\s+|cạnh\s+|đoạn(?:\s+thẳng)?\s+)?(?P<ln>{_PTS2})\s+(?:và|với)\s+(?:(?:mặt\s+phẳng\s+|mặt\s+bên\s+|mp\s*)?\((?P<pl>{_PTS3_6})\)|(?:mặt\s+phẳng\s+đáy|mặt\s+đáy|đáy)(?:\s*\((?P<pld>{_PTS3_6})\))?)|(?:đường\s+thẳng\s+|cạnh\s+bên\s+|cạnh\s+|đoạn(?:\s+thẳng)?\s+)?(?<![\w'.(])(?P<ln2>{_PTS2})\s+(?:tạo|hợp)\s+với\s+(?:(?:mặt\s+phẳng\s+|mặt\s+bên\s+|mp\s*)?\((?P<pl2>{_PTS3_6})\)|(?:mặt\s+phẳng\s+đáy|mặt\s+đáy|đáy)(?:\s*\((?P<pld2>{_PTS3_6})\))?)\s+(?:một\s+)?góc)\s+có\s+(?P<tf>{_TRIG_KW_RE})\s*(?:bằng|là|=)\s*(?P<tval>(?:-\s*)?{_VAL}){_OPT_ANY_UNIT_TAIL})",
-    ):
-        for m_lt in re.finditer(lpa_t_pat, ctext_norm, re.IGNORECASE | re.UNICODE):
+    for lpa_t_re in (_RE_LPA_TRIG_PATTERNS if has_trig_kw else ()):
+        for m_lt in lpa_t_re.finditer(ctext_norm):
             if any(a <= m_lt.start("full") < b for a, b in angle_spans):
                 continue
-            if re.search(r"\b(?:tính|tìm|xác\s+định|hỏi)\b", ctext_norm[: m_lt.start("full")].rstrip(), re.IGNORECASE):
+            if _RX_S090.search(ctext_norm[: m_lt.start("full")].rstrip()):
                 continue
-            tv = _canon_val(re.sub(r"\s+", "", m_lt.group("tval")))
+            tv = _canon_val(_RX_S019.sub("", m_lt.group("tval")))
             if not _is_valid_val(tv):
                 continue
             ln_s = m_lt.groupdict().get("ln") or m_lt.groupdict().get("ln2") or ""
@@ -3044,16 +2842,13 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
                 angle_spans.append((m_lt.start("full"), m_lt.end("full")))
                 mapped_fact = True
 
-    for ppa_t_pat in (
-        rf"(?P<full>(?:Biết(?:\s+rằng)?\s+)?(?P<tf>{_TRIG_KW_RE})\s+(?:của\s+)?(?:số\s+đo\s+)?góc\s+(?:giữa|tạo\s+bởi|hợp\s+bởi)\s+(?:hai\s+mặt\s+phẳng\s+|mặt\s+phẳng\s+|mặt\s+bên\s+|mp\s*)?\((?P<p1>{_PTS3_6})\)\s+(?:và|với)\s+(?:(?:mặt\s+phẳng\s+|mặt\s+bên\s+|mp\s*)?\((?P<p2>{_PTS3_6})\)|(?:mặt\s+phẳng\s+đáy|mặt\s+đáy|đáy)(?:\s*\((?P<p2d>{_PTS3_6})\))?)\s*(?:bằng|là|=)\s*(?P<tval>(?:-\s*)?{_VAL}){_OPT_ANY_UNIT_TAIL})",
-        rf"(?P<full>(?:Biết(?:\s+rằng)?\s+)?(?:(?:số\s+đo\s+)?góc\s+(?:giữa|tạo\s+bởi|hợp\s+bởi)\s+(?:hai\s+mặt\s+phẳng\s+|mặt\s+phẳng\s+|mặt\s+bên\s+|mp\s*)?\((?P<p1>{_PTS3_6})\)\s+(?:và|với)\s+(?:(?:mặt\s+phẳng\s+|mặt\s+bên\s+|mp\s*)?\((?P<p2>{_PTS3_6})\)|(?:mặt\s+phẳng\s+đáy|mặt\s+đáy|đáy)(?:\s*\((?P<p2d>{_PTS3_6})\))?)|(?:mặt\s+bên\s+|mặt\s+phẳng\s+|mp\s*)?\((?P<p1b>{_PTS3_6})\)\s+(?:tạo|hợp)\s+với\s+(?:(?:mặt\s+phẳng\s+|mặt\s+bên\s+|mp\s*)?\((?P<p2b>{_PTS3_6})\)|(?:mặt\s+phẳng\s+đáy|mặt\s+đáy|đáy)(?:\s*\((?P<p2db>{_PTS3_6})\))?)\s+(?:một\s+)?góc)\s+có\s+(?P<tf>{_TRIG_KW_RE})\s*(?:bằng|là|=)\s*(?P<tval>(?:-\s*)?{_VAL}){_OPT_ANY_UNIT_TAIL})",
-    ):
-        for m_pt_a in re.finditer(ppa_t_pat, ctext_norm, re.IGNORECASE | re.UNICODE):
+    for ppa_t_re in (_RE_PPA_TRIG_PATTERNS if has_trig_kw else ()):
+        for m_pt_a in ppa_t_re.finditer(ctext_norm):
             if any(a <= m_pt_a.start("full") < b for a, b in angle_spans):
                 continue
-            if re.search(r"\b(?:tính|tìm|xác\s+định|hỏi)\b", ctext_norm[: m_pt_a.start("full")].rstrip(), re.IGNORECASE):
+            if _RX_S090.search(ctext_norm[: m_pt_a.start("full")].rstrip()):
                 continue
-            tv = _canon_val(re.sub(r"\s+", "", m_pt_a.group("tval")))
+            tv = _canon_val(_RX_S019.sub("", m_pt_a.group("tval")))
             if not _is_valid_val(tv):
                 continue
             p1_s = m_pt_a.groupdict().get("p1") or m_pt_a.groupdict().get("p1b") or ""
@@ -3083,16 +2878,13 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
                 angle_spans.append((m_pt_a.start("full"), m_pt_a.end("full")))
                 mapped_fact = True
 
-    for lla_t_pat in (
-        rf"(?P<full>(?:Biết(?:\s+rằng)?\s+)?(?P<tf>{_TRIG_KW_RE})\s+(?:của\s+)?(?:số\s+đo\s+)?góc\s+(?:giữa|tạo\s+bởi|hợp\s+bởi)\s+(?:hai\s+đường\s+thẳng\s+|đường\s+thẳng\s+|cạnh\s+)?(?P<l1>{_PTS2})\s+(?:và|với)\s+(?:đường\s+thẳng\s+|cạnh\s+)?(?P<l2>{_PTS2})\s*(?:bằng|là|=)\s*(?P<tval>(?:-\s*)?{_VAL}){_OPT_ANY_UNIT_TAIL})",
-        rf"(?P<full>(?:Biết(?:\s+rằng)?\s+)?(?:(?:số\s+đo\s+)?góc\s+(?:giữa|tạo\s+bởi|hợp\s+bởi)\s+(?:hai\s+đường\s+thẳng\s+|đường\s+thẳng\s+|cạnh\s+)?(?P<l1>{_PTS2})\s+(?:và|với)\s+(?:đường\s+thẳng\s+|cạnh\s+)?(?P<l2>{_PTS2})|(?:đường\s+thẳng\s+|cạnh\s+)?(?<![\w'.(])(?P<l1b>{_PTS2})\s+(?:tạo|hợp)\s+với\s+(?:đường\s+thẳng\s+|cạnh\s+)?(?P<l2b>{_PTS2})(?![\w')])\s+(?:một\s+)?góc)\s+có\s+(?P<tf>{_TRIG_KW_RE})\s*(?:bằng|là|=)\s*(?P<tval>(?:-\s*)?{_VAL}){_OPT_ANY_UNIT_TAIL})",
-    ):
-        for m_llt in re.finditer(lla_t_pat, ctext_norm, re.IGNORECASE | re.UNICODE):
+    for lla_t_re in (_RE_LLA_TRIG_PATTERNS if has_trig_kw else ()):
+        for m_llt in lla_t_re.finditer(ctext_norm):
             if any(a <= m_llt.start("full") < b for a, b in angle_spans):
                 continue
-            if re.search(r"\b(?:tính|tìm|xác\s+định|hỏi)\b", ctext_norm[: m_llt.start("full")].rstrip(), re.IGNORECASE):
+            if _RX_S090.search(ctext_norm[: m_llt.start("full")].rstrip()):
                 continue
-            tv = _canon_val(re.sub(r"\s+", "", m_llt.group("tval")))
+            tv = _canon_val(_RX_S019.sub("", m_llt.group("tval")))
             if not _is_valid_val(tv):
                 continue
             l1_s = m_llt.groupdict().get("l1") or m_llt.groupdict().get("l1b") or ""
@@ -3114,16 +2906,13 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
             angle_spans.append((m_llt.start("full"), m_llt.end("full")))
             mapped_fact = True
 
-    for vang_t_pat in (
-        rf"(?P<full>(?:Biết(?:\s+rằng)?\s+)?(?P<tf>{_TRIG_KW_RE})\s*(?:\(\s*)?(?:(?:của\s+)?(?:góc\s+|[∠^]\s*)(?P<p3>{_PTS3})|(?<![\w'.])(?P<p3b>{_PTS3}))(?![\w'])\s*\)?\s*(?:bằng|là|=)\s*(?P<tval>(?:-\s*)?{_VAL}){_OPT_ANY_UNIT_TAIL})",
-        rf"(?P<full>(?:Biết(?:\s+rằng)?\s+)?(?:góc\s+|[∠^]\s*)(?P<p3>{_PTS3})(?![\w'])\s+có\s+(?P<tf>{_TRIG_KW_RE})\s*(?:bằng|là|=)\s*(?P<tval>(?:-\s*)?{_VAL}){_OPT_ANY_UNIT_TAIL})",
-    ):
-        for m_vt in re.finditer(vang_t_pat, ctext_norm, re.IGNORECASE | re.UNICODE):
+    for vang_t_re in (_RE_VANG_TRIG_PATTERNS if has_trig_kw else ()):
+        for m_vt in vang_t_re.finditer(ctext_norm):
             if any(a <= m_vt.start("full") < b for a, b in angle_spans):
                 continue
-            if re.search(r"\b(?:tính|tìm|xác\s+định|hỏi)\b", ctext_norm[: m_vt.start("full")].rstrip(), re.IGNORECASE):
+            if _RX_S090.search(ctext_norm[: m_vt.start("full")].rstrip()):
                 continue
-            tv = _canon_val(re.sub(r"\s+", "", m_vt.group("tval")))
+            tv = _canon_val(_RX_S019.sub("", m_vt.group("tval")))
             if not _is_valid_val(tv):
                 continue
             pts3 = _split_pts(m_vt.groupdict().get("p3") or m_vt.groupdict().get("p3b") or "")
@@ -3145,16 +2934,12 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
                 angle_spans.append((m_vt.start("full"), m_vt.end("full")))
                 mapped_fact = True
 
-    for m_vht in re.finditer(
-        rf"(?P<full>(?:Biết(?:\s+rằng)?\s+)?(?P<tf>{_TRIG_KW_RE})\s*(?:\(\s*)?(?:(?:của\s+)?(?:\\hat\s*\{{\s*(?P<vh1>{_PT})\s*\}}|(?<![\w'.])(?P<vh2>(?:[\u00C2\u00CA\u00D4][0-9]*'?|{_PT}(?:\u0302|\s*\^)))|góc\s+(?P<vh3>{_PT})))(?![\w'])\s*\)?\s*(?:bằng|là|=)\s*(?P<tval>(?:-\s*)?{_VAL}){_OPT_ANY_UNIT_TAIL})",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_vht in (_RX_S091.finditer(ctext_norm) if has_trig_kw else ()):
         if any(a <= m_vht.start("full") < b for a, b in angle_spans):
             continue
-        if re.search(r"\b(?:tính|tìm|xác\s+định|hỏi)\b", ctext_norm[: m_vht.start("full")].rstrip(), re.IGNORECASE):
+        if _RX_S090.search(ctext_norm[: m_vht.start("full")].rstrip()):
             continue
-        tv = _canon_val(re.sub(r"\s+", "", m_vht.group("tval")))
+        tv = _canon_val(_RX_S019.sub("", m_vht.group("tval")))
         if not _is_valid_val(tv):
             continue
         raw_vh = m_vht.group("vh1") or m_vht.group("vh2") or m_vht.group("vh3") or ""
@@ -3180,28 +2965,19 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
 
     # ── 4. Segment Length Assignments & Ratios ───────────────────────────────────────────────────────────────────
     # 4a-0. Segment length ratio (`AD = 2BC`, `AD = 2/3 BC`, `AD = BC/2`) outside `sao cho` / `thỏa mãn`
-    for m_srat in re.finditer(
-        rf"(?P<full>(?:(?:độ\s+dài|cạnh|đoạn(?:\s+thẳng)?)\s+)?(?<![\w'./])(?P<s1>{_PTS2})\s*(?:=|bằng)\s*(?:(?P<rat>{_SCALAR_COEFF})\s*(?:lần\s+|\.\s*|\*\s*)?(?P<s2>{_PTS2})|(?P<s2b>{_PTS2})\s*/\s*(?P<kdiv>\d+)))(?![\w'])",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_srat in _RX_S092.finditer(ctext_norm):
         pref_sr = ctext_norm[: m_srat.start("full")].rstrip()
-        if re.search(r"(?:sao\s+cho|thỏa\s+mãn)$", pref_sr, re.IGNORECASE):
+        if _RX_S093.search(pref_sr):
             continue
         s1_pts = _split_pts(m_srat.group("s1"))
         s2_pts = _split_pts(m_srat.group("s2") or m_srat.group("s2b"))
-        m_pt_div_pref = re.search(
-            rf"(?<![\w'])(?P<pt>{_PT})\s+(?:là\s+(?:một\s+)?điểm\s+)?(?:thuộc|nằm\s+trên|trên)\s+"
-            rf"(?:cạnh\s+|đoạn(?:\s+thẳng)?\s+)?(?P<seg>{_PTS2})\s*,?\s*(?:với|biết(?:\s+rằng)?|mà)$",
-            pref_sr,
-            re.IGNORECASE | re.UNICODE,
-        )
+        m_pt_div_pref = _RX_S094.search(pref_sr)
         if m_pt_div_pref and m_pt_div_pref.group("pt") in (s1_pts + s2_pts):
             continue
         rat_str = (
             f"1/{m_srat.group('kdiv')}"
             if m_srat.group("kdiv")
-            else _canon_val(re.sub(r"\s+", "", m_srat.group("rat")))
+            else _canon_val(_RX_S019.sub("", m_srat.group("rat")))
         )
         if not _is_valid_scalar_val(rat_str):
             continue
@@ -3222,14 +2998,9 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
             mapped_fact = True
 
     # 4a-1. Explicit named segment ratio: "Tỉ số hai cạnh AB và CD bằng 2/3" or "AB / CD = 2/3"
-    for m_nrat in re.finditer(
-        rf"(?P<full>(?:(?:Biết(?:\s+rằng)?|Có|Với)\s+)?(?:(?:tỉ|tỷ)\s+số(?:\s+độ\s+dài)?(?:\s+(?:giữa|của))?(?:\s+hai)?(?:\s+(?:cạnh|đoạn(?:\s+thẳng)?))?\s+(?P<s1>{_PTS2})\s+(?:và|với)\s+(?P<s2>{_PTS2})\s*(?:bằng|là|=)\s*(?P<rat>{_VAL}){_OPT_ANY_UNIT_TAIL}"
-        rf"|(?<![\w'./])(?P<s3>{_PTS2})\s*/\s*(?P<s4>{_PTS2})\s*(?:=|bằng)\s*(?P<rat2>{_VAL}){_OPT_ANY_UNIT_TAIL}))(?![\w'])",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_nrat in _RX_S095.finditer(ctext_norm):
         pref_nr = ctext_norm[: m_nrat.start("full")].rstrip()
-        if re.search(r"\b(?:tính|tìm|xác\s+định|hỏi)\b", pref_nr, re.IGNORECASE):
+        if _RX_S090.search(pref_nr):
             continue
         rat_nr = _canon_val(m_nrat.group("rat") or m_nrat.group("rat2"))
         if not _is_valid_val(rat_nr):
@@ -3249,13 +3020,9 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
             mapped_fact = True
 
     # 4a-2. Role-ordered segment ratio: "Tỉ số giữa cạnh bên và cạnh đáy bằng 2/3"
-    for m_rrat in re.finditer(
-        rf"(?P<full>(?:(?:Biết(?:\s+rằng)?|Có|Với)\s+)?(?:tỉ|tỷ)\s+số(?:\s+độ\s+dài)?(?:\s+(?:giữa|của))?\s+(?P<r1>cạnh\s+bên|cạnh\s+đáy)\s+(?:và|với)\s+(?P<r2>cạnh\s+đáy|cạnh\s+bên)\s*(?:bằng|là|=)\s*(?P<rat>{_VAL}){_OPT_ANY_UNIT_TAIL})",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_rrat in _RX_S096.finditer(ctext_norm):
         pref_rr = ctext_norm[: m_rrat.start("full")].rstrip()
-        if re.search(r"\b(?:tính|tìm|xác\s+định|hỏi)\b", pref_rr, re.IGNORECASE):
+        if _RX_S090.search(pref_rr):
             continue
         rat_rr = _canon_val(m_rrat.group("rat"))
         if not _is_valid_val(rat_rr):
@@ -3313,12 +3080,8 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
             return
 
     # 4a-3. Unordered / unnamed ambiguous segment ratio: "Tỉ số hai cạnh bằng 2/3" -> explicit clarification (`AMBIGUOUS_FACT`)
-    m_ambig_rat = re.search(
-        rf"(?P<full>(?:(?:Biết(?:\s+rằng)?|Có|Với)\s+)?(?:tỉ|tỷ)\s+số(?:\s+độ\s+dài)?(?:\s+(?:giữa|của))?\s+hai\s+(?:cạnh|đoạn(?:\s+thẳng)?)(?:\s+(?:đáy|bên))?\s*(?:bằng|là|=)\s*(?P<rat>{_VAL}))",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    )
-    if m_ambig_rat and not re.search(r"\b(?:tính|tìm|xác\s+định|hỏi)\b", ctext_norm[: m_ambig_rat.start("full")], re.IGNORECASE):
+    m_ambig_rat = _RX_S097.search(ctext_norm)
+    if m_ambig_rat and not _RX_S090.search(ctext_norm[: m_ambig_rat.start("full")]):
         if _is_valid_val(m_ambig_rat.group("rat")):
             q_ar_amb = _clean_quote(raw, ca + m_ambig_rat.start("full"), ca + m_ambig_rat.end("full"))
             builder.unresolved.append(
@@ -3333,11 +3096,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
             clause.classification = CLAUSE_MAPPED_FACT
             return
 
-    for m_chain_eq in re.finditer(
-        rf"(?P<full>(?<![\w'./])(?P<s1>{_PTS2})\s*=\s*(?P<s2>{_PTS2})(?:\s*=\s*(?P<s3>{_PTS2}))?\s*=\s*(?P<val>{_VAL}){_OPT_LEN_UNIT_TAIL})(?![\w'])",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_chain_eq in _RX_S098.finditer(ctext_norm):
         if (
             any(a <= m_chain_eq.start("full") < b for a, b in angle_spans)
             or _ANGLE_OR_RATIO_OPERAND_PREFIX_RE.search(ctext_norm[: m_chain_eq.start("full")])
@@ -3377,11 +3136,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         mapped_fact = True
 
     # Single segment lengths (`AB = 3`, `Đường sinh SA = 3`), skipping those already inside a chain or `đường cao SA = 2`
-    for m_seg_len in re.finditer(
-        rf"(?P<full>(?:Đường\s+sinh\s+)?(?<![\w'./])(?P<seg>{_PTS2})\s*=\s*(?P<val>{_VAL}){_OPT_LEN_UNIT_TAIL})(?![\s]*=)(?![\w'])",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_seg_len in _RX_S099.finditer(ctext_norm):
         if any(a <= m_seg_len.start("full") < b for a, b in angle_spans):
             continue
         # Skip if preceded by `= ` or `/ ` or `đường cao ` or structured angle/ratio operand prefix or followed by a segment token (`SM = 1/3 SA`)
@@ -3390,9 +3145,9 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         if (
             prefix_slice.endswith("=")
             or prefix_slice.endswith("/")
-            or re.search(r"(?:đường\s+cao|chiều\s+cao)$", prefix_slice, re.IGNORECASE)
+            or _RX_S100.search(prefix_slice)
             or _ANGLE_OR_RATIO_OPERAND_PREFIX_RE.search(ctext_norm[: m_seg_len.start("full")])
-            or re.match(rf"^\s*{_PTS2}(?![\w'])", suffix_slice)
+            or _RX_S101.match(suffix_slice)
             or not _is_valid_val(m_seg_len.group("val"))
         ):
             continue
@@ -3412,11 +3167,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
     # ── 5. Explicit Point Constructions (Midpoint, Centroid, Projection, Intersection) ───────────────────────────
     # 5a. Paired or triple midpoints: "Gọi M, N(, P)? lần lượt là trung điểm của SA, SB(, SC)?"
     matched_mp_list = False
-    for m_mp_list in re.finditer(
-        rf"(?P<full>Gọi\s+(?P<p1>{_PT})\s*(?:[,;]\s*|\s+và\s+)(?P<p2>{_PT})(?:\s*(?:[,;]\s*|\s+và\s+)(?P<p3>{_PT}))?\s+lần\s+lượt\s+là\s+trung\s+điểm\s+của(?:\s+các\s+cạnh)?\s+(?P<s1>{_PTS2})\s*(?:[,;]\s*|\s+và\s+)(?P<s2>{_PTS2})(?:\s*(?:[,;]\s*|\s+và\s+)(?P<s3>{_PTS2}))?)",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_mp_list in _RX_S102.finditer(ctext_norm):
         q_mpl = _clean_quote(raw, ca + m_mp_list.start("full"), ca + m_mp_list.end("full"))
         pairs = [(m_mp_list.group("p1"), m_mp_list.group("s1")), (m_mp_list.group("p2"), m_mp_list.group("s2"))]
         if m_mp_list.group("p3") and m_mp_list.group("s3"):
@@ -3435,11 +3186,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
 
     # 5b. Single midpoint: "(Gọi )?M là trung điểm (của )?(cạnh )?SA"
     if not matched_mp_list:
-        for m_mp1 in re.finditer(
-            rf"(?P<full>(?:Gọi\s+)?(?<![\w'])(?P<pt>{_PT})\s+là\s+trung\s+điểm(?:\s+của)?(?:\s+cạnh|\s+đoạn(?:\s+thẳng)?)?\s+(?P<seg>{_PTS2}))(?![\w'])",
-            ctext_norm,
-            re.IGNORECASE | re.UNICODE,
-        ):
+        for m_mp1 in _RX_S103.finditer(ctext_norm):
             if not m_mp1.group("pt")[0].isupper():
                 continue
             q_mp1 = _clean_quote(raw, ca + m_mp1.start("full"), ca + m_mp1.end("full"))
@@ -3454,11 +3201,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
             mapped_fact = True
 
     # 5b-2. Point divides segment: "(Gọi |Điểm )?M (là điểm )?(thuộc|nằm trên) (cạnh )?SA (sao cho|với) SM = 1/3 SA"
-    for m_div in re.finditer(
-        rf"(?P<full>(?:Gọi\s+|Điểm\s+)?(?<![\w'])(?P<pt>{_PT})\s+(?:là\s+(?:một\s+)?điểm\s+)?(?:thuộc|nằm\s+trên|trên)\s+(?:cạnh\s+|đoạn(?:\s+thẳng)?\s+)?(?P<seg>{_PTS2})\s*,?\s*(?:sao\s+cho|thỏa\s+mãn|với|biết(?:\s+rằng)?|mà)\s+(?P<subseg>{_PTS2})\s*=\s*(?P<rat>\d+\s*/\s*\d+)\s*(?P<seg2>{_PTS2}))(?![\w'])",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_div in _RX_S104.finditer(ctext_norm):
         pt_d = m_div.group("pt")
         seg_d = _split_pts(m_div.group("seg"))
         sub_d = _split_pts(m_div.group("subseg"))
@@ -3478,7 +3221,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
                 "args": {
                     "point": pt_d,
                     "segment": [other_d, opp_d],
-                    "ratio": re.sub(r"\s+", "", m_div.group("rat")),
+                    "ratio": _RX_S019.sub("", m_div.group("rat")),
                 },
                 "quote": q_div,
                 "solid_id": builder._primary_solid_id,
@@ -3488,11 +3231,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
 
     # 5b-3. Internal division by a part-to-part ratio: "(Gọi |Điểm )?E (là điểm )?(thuộc|nằm trên) (cạnh )?SC (sao cho|với) SE = 3EC"
     # The two parts must be [end, point] and [point, other end] of the stated segment; t = AP/AB = k/(k + 1).
-    for m_dv2 in re.finditer(
-        rf"(?P<full>(?:Gọi\s+|Điểm\s+)?(?<![\w'])(?P<pt>{_PT})\s+(?:là\s+(?:một\s+)?điểm\s+)?(?:thuộc|nằm\s+trên|trên)\s+(?:cạnh\s+|đoạn(?:\s+thẳng)?\s+)?(?P<seg>{_PTS2})\s*,?\s*(?:sao\s+cho|thỏa\s+mãn|với|biết(?:\s+rằng)?|mà)\s+(?P<p1>{_PTS2})\s*=\s*(?P<k>\d+(?:\s*/\s*\d+)?)\s*(?P<p2>{_PTS2}))(?![\w'/])",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_dv2 in _RX_S105.finditer(ctext_norm):
         pt_v = m_dv2.group("pt")
         seg_v = _split_pts(m_dv2.group("seg"))
         p1_v, p2_v = _split_pts(m_dv2.group("p1")), _split_pts(m_dv2.group("p2"))
@@ -3503,7 +3242,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         if pt_v not in p1_v or pt_v not in p2_v or {a_end, b_end} != set(seg_v):
             continue
         try:
-            k_v = Fraction(re.sub(r"\s+", "", m_dv2.group("k")))
+            k_v = Fraction(_RX_S019.sub("", m_dv2.group("k")))
         except (ValueError, ZeroDivisionError):
             continue
         if k_v <= 0:
@@ -3521,11 +3260,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         mapped_fact = True
 
     # 5c. Centroid: "(Gọi )?G là trọng tâm (của )?tam giác SBC"
-    for m_cen in re.finditer(
-        rf"(?P<full>(?:Gọi\s+)?(?<![\w'])(?P<pt>{_PT})\s+là\s+trọng\s+tâm(?:\s+của)?\s+tam\s+giác\s+(?P<poly>{_PTS3}))(?![\w'])",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_cen in _RX_S106.finditer(ctext_norm):
         if not m_cen.group("pt")[0].isupper():
             continue
         q_cen = _clean_quote(raw, ca + m_cen.start("full"), ca + m_cen.end("full"))
@@ -3540,12 +3275,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         mapped_fact = True
 
     # 5c'. §19 Explicit polygon center: "(Gọi/Đặt )?O là tâm (đối xứng )?(của )?(đáy|hình ...|ABC...)" / "tâm O của ..."
-    for m_pctr in re.finditer(
-        rf"(?P<full>(?:(?P<lead>gọi|đặt|lấy|chọn|với|biết)\s+)?(?<![\w'])(?P<pt>{_PT})\s+là\s+(?<!trọng\s)tâm(?:\s+đối\s+xứng)?(?:\s+của)?\s+(?P<obj>(?:(?:hình\s+vuông|hình\s+chữ\s+nhật|hình\s+thoi|hình\s+bình\s+hành|tam\s+giác(?:\s+đều)?|tứ\s+giác\s+đều|lục\s+giác\s+đều|đa\s+giác\s+đều|mặt\s+đáy|đáy)\s*)?\(?(?P<poly>{_PTS3_6})\)?|(?:mặt\s+)?đáy(?:\s+\(?(?P<poly_d>{_PTS3_6})\)?)?)"
-        rf"|(?<![\w'])tâm(?:\s+đối\s+xứng)?\s+(?P<pt2>{_PT})\s+của\s+(?P<obj2>(?:(?:hình\s+vuông|hình\s+chữ\s+nhật|hình\s+thoi|hình\s+bình\s+hành|tam\s+giác(?:\s+đều)?|tứ\s+giác\s+đều|lục\s+giác\s+đều|đa\s+giác\s+đều|mặt\s+đáy|đáy)\s*)?\(?(?P<poly2>{_PTS3_6})\)?|(?:mặt\s+)?đáy(?:\s+\(?(?P<poly_d2>{_PTS3_6})\)?)?))(?![\w'])",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_pctr in _RX_S107.finditer(ctext_norm):
         pt_c = m_pctr.group("pt") or m_pctr.group("pt2")
         if not pt_c or not pt_c[0].isupper():
             continue
@@ -3554,7 +3284,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
             for p in builder.premises
         ):
             continue
-        if re.search(r"mặt\s+cầu|khối\s+cầu|hình\s+cầu|nội\s+tiếp|ngoại\s+tiếp|đường\s+tròn", ctext_norm, re.IGNORECASE):
+        if _RX_S108.search(ctext_norm):
             continue
         raw_poly = m_pctr.group("poly") or m_pctr.group("poly_d") or m_pctr.group("poly2") or m_pctr.group("poly_d2")
         verts_c = _split_pts(raw_poly) if raw_poly else list(builder._base_vertices)
@@ -3566,11 +3296,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
 
     # 5d. Paired projections onto lines: "Gọi H, K lần lượt là hình chiếu vuông góc của A lên SB, SD"
     matched_pr_list = False
-    for m_pr_list in re.finditer(
-        rf"(?P<full>Gọi\s+(?P<p1>{_PT})\s*[,;]\s*(?P<p2>{_PT})\s+lần\s+lượt\s+là\s+hình\s+chiếu\s+vuông\s+góc\s+của\s+(?P<src>{_PT})\s+(?:lên|trên)\s+(?P<l1>{_PTS2})\s*(?:[,;]\s*|\s+và\s+)(?P<l2>{_PTS2}))(?![\w'])",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_pr_list in _RX_S109.finditer(ctext_norm):
         q_prl = _clean_quote(raw, ca + m_pr_list.start("full"), ca + m_pr_list.end("full"))
         src = m_pr_list.group("src")
         for img, ln in ((m_pr_list.group("p1"), m_pr_list.group("l1")), (m_pr_list.group("p2"), m_pr_list.group("l2"))):
@@ -3587,11 +3313,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
 
     # 5e. Single projection onto line: "(Gọi )?H là hình chiếu vuông góc của A lên SB"
     if not matched_pr_list:
-        for m_pr_ln in re.finditer(
-            rf"(?P<full>(?:Gọi\s+)?(?<![\w'])(?P<img>{_PT})\s+là\s+hình\s+chiếu\s+vuông\s+góc\s+của\s+(?P<src>{_PT})\s+(?:lên|trên)\s+(?:đường\s+thẳng\s+|cạnh\s+)?(?P<line>{_PTS2}))(?![\w')])",
-            ctext_norm,
-            re.IGNORECASE | re.UNICODE,
-        ):
+        for m_pr_ln in _RX_S110.finditer(ctext_norm):
             if not m_pr_ln.group("img")[0].isupper():
                 continue
             q_pr1 = _clean_quote(raw, ca + m_pr_ln.start("full"), ca + m_pr_ln.end("full"))
@@ -3611,12 +3333,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
 
     # 5f. Single projection onto plane:
     # "(Gọi )?H là hình chiếu vuông góc của A' lên mặt phẳng (ABC)" OR "hình chiếu vuông góc của A' lên mặt phẳng (ABC) là H"
-    for m_pr_pl in re.finditer(
-        rf"(?P<full>(?:Gọi\s+)?(?<![\w'])(?P<img>{_PT})\s+là\s+hình\s+chiếu\s+vuông\s+góc\s+của\s+(?P<src>{_PT})\s+(?:lên|trên)\s+(?:mặt\s+phẳng\s+|mp\s*)?\((?P<plane>{_PTS3_6})\)"
-        rf"|hình\s+chiếu\s+vuông\s+góc\s+của\s+(?P<src2>{_PT})\s+(?:lên|trên)\s+(?:mặt\s+phẳng\s+|mp\s*)?\((?P<plane2>{_PTS3_6})\)\s+(?:là|trùng\s+với)\s+(?P<img2>{_PT}))(?![\w'])",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_pr_pl in _RX_S111.finditer(ctext_norm):
         src = m_pr_pl.group("src") or m_pr_pl.group("src2")
         img = m_pr_pl.group("img") or m_pr_pl.group("img2")
         if not img[0].isupper() or not src[0].isupper():
@@ -3637,14 +3354,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
     # "hình chiếu vuông góc của S lên (mặt phẳng) (ABC)/đáy trùng với trọng tâm G của tam giác ABC" (or "trung điểm H
     # của (cạnh) AB"). Two facts, each with its own quote: the descriptor (centroid / midpoint) and the projection.
     # The image must be NAMED in the source — an unnamed "trọng tâm của tam giác ABC" stays unparsed (no invented label).
-    for m_pr_d in re.finditer(
-        rf"(?P<full>hình\s+chiếu\s+(?:vuông\s+góc\s+)?của\s+(?:điểm\s+)?(?P<src>{_PT})\s+(?:lên|trên|xuống)\s+"
-        rf"(?:(?:mặt\s+phẳng\s+|mp\s*)?\((?P<plane>{_PTS3_6})\)|(?:mặt\s+phẳng\s+)?(?P<day>đáy))\s+(?:là|trùng\s+với)\s+"
-        rf"(?P<desc>(?:điểm\s+)?(?P<dk>trọng\s+tâm|trung\s+điểm)\s+(?P<img>{_PT})\s+(?:của\s+)?"
-        rf"(?:tam\s+giác\s+(?P<tri>{_PTS3})|(?:(?:cạnh|đoạn(?:\s+thẳng)?)\s+)?(?P<seg>{_PTS2}))))(?![\w'])",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_pr_d in _RX_S112.finditer(ctext_norm):
         src_d, img_d = m_pr_d.group("src"), m_pr_d.group("img")
         plane_d = _split_pts(m_pr_d.group("plane")) if m_pr_d.group("plane") else list(builder._base_vertices)
         centroid = m_pr_d.group("dk").lower().startswith("trọng")
@@ -3665,19 +3375,13 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         mapped_fact = True
 
     # 5f-bis-u (`D-C` unnamed `@id` projection target): "Hình chiếu vuông góc của B' lên (ABC) trùng với trọng tâm của tam giác ABC"
-    for m_pr_u in re.finditer(
-        rf"(?P<full>hình\s+chiếu\s+(?:vuông\s+góc\s+)?của\s+(?:điểm\s+)?(?P<src>{_PT})\s+(?:lên|trên|xuống)\s+"
-        rf"(?:(?:mặt\s+phẳng\s+|mp\s*)?\((?P<plane>{_PTS3_6})\)|(?:mặt\s+phẳng\s+)?(?P<day>đáy))\s+(?:là|trùng\s+với)\s+"
-        rf"(?P<desc>[^.,;]+?))(?=$|[.,;])",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_pr_u in _RX_S113.finditer(ctext_norm):
         src_u = m_pr_u.group("src")
         plane_u = _split_pts(m_pr_u.group("plane")) if m_pr_u.group("plane") else list(builder._base_vertices)
         desc_u = m_pr_u.group("desc").strip()
         if (not src_u[0].isupper() or len(plane_u) < 3 or src_u in plane_u
-                or re.fullmatch(rf"(?:điểm\s+)?{_PT}", desc_u)
-                or re.match(rf"(?:điểm\s+)?(?:trọng\s+tâm|trung\s+điểm)\s+{_PT}\s+của\b", desc_u, re.IGNORECASE)):
+                or _RX_S114.fullmatch(desc_u)
+                or _RX_S115.match(desc_u)):
             continue
         d_ref = builder.parse_point_or_described(desc_u, ca + m_pr_u.start("desc"))
         if not d_ref or not d_ref.startswith("@"):
@@ -3690,17 +3394,10 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
 
     # 5f-sym (`D-B` + `D-C` point reflection): plural `lần lượt` across midpoints (`vmmu_r277`) & singular general
     plural_sym_spans: list[tuple[int, int]] = []
-    for m_sym_pl in re.finditer(
-        rf"(?P<full>(?:Gọi\s+)?(?P<imgs>{_PT}(?:\s*(?:,|và)\s*{_PT})+)\s+lần\s+lượt\s+là\s+(?:các\s+)?điểm\s+đối\s+xứng\s+"
-        rf"(?:với|của)\s+(?:điểm\s+|đỉnh\s+)?(?P<pt>{_PT})\s+qua\s+trung\s+điểm\s+"
-        rf"(?:(?:hai|ba|bốn|năm|sáu|\d+)\s+)?(?:các\s+)?(?:(?:cạnh|đoạn(?:\s+thẳng)?)\s+)?"
-        rf"(?P<segs>{_PTS2}(?:\s*(?:,|và)\s*{_PTS2})+)(?:\s+của\s+(?:tam\s+giác|tứ\s+giác|hình\s+\w+|đáy)\s+{_PTS3_6})?)(?![\w'])",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_sym_pl in _RX_S116.finditer(ctext_norm):
         imgs = _split_pts(m_sym_pl.group("imgs"))
         pt_s = m_sym_pl.group("pt")
-        segs = [_split_pts(sg) for sg in re.findall(_PTS2, m_sym_pl.group("segs"))]
+        segs = [_split_pts(sg) for sg in _RX_S087.findall(m_sym_pl.group("segs"))]
         if (len(imgs) != len(segs) or len(imgs) < 2 or len(set(imgs)) != len(imgs)
                 or not pt_s[0].isupper() or pt_s in imgs
                 or any(len(s) != 2 or len(set(s)) != 2 for s in segs)):
@@ -3717,17 +3414,14 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
             })
         mapped_fact = True
 
-    for pat_sym in (
-        rf"(?P<full>(?:Gọi\s+)?(?P<img>{_PT})\s+là\s+điểm\s+đối\s+xứng\s+(?:với|của)\s+(?:điểm\s+|đỉnh\s+)?(?P<pt>{_PT})\s+qua\s+(?P<ctr>[^.,;]+?))(?=$|[.,;])",
-        rf"(?P<full>[Đđ]iểm\s+đối\s+xứng\s+(?:với|của)\s+(?:điểm\s+|đỉnh\s+)?(?P<pt>{_PT})\s+qua\s+(?P<ctr>[^.,;]+?)\s+(?:là|trùng\s+với)\s+(?:điểm\s+)?(?P<img>{_PT}))(?=$|[.,;])",
-    ):
-        for m_sym in re.finditer(pat_sym, ctext_norm, re.IGNORECASE | re.UNICODE):
+    for sym_re in _RE_SYM_PATTERNS:
+        for m_sym in sym_re.finditer(ctext_norm):
             if any(a0 <= m_sym.start("full") < b0 for a0, b0 in plural_sym_spans):
                 continue
             img_s, pt_s, ctr_txt = m_sym.group("img"), m_sym.group("pt"), m_sym.group("ctr").strip()
             if not img_s[0].isupper() or not pt_s[0].isupper() or img_s == pt_s:
                 continue
-            m_named_c = re.fullmatch(rf"(?:điểm\s+|đỉnh\s+)?(?P<c>{_PT})", ctr_txt, re.IGNORECASE | re.UNICODE)
+            m_named_c = _RX_S117.fullmatch(ctr_txt)
             if m_named_c and m_named_c.group("c")[0].isupper():
                 ctr_ref = m_named_c.group("c")
             else:
@@ -3747,14 +3441,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
     # phẳng vuông góc với (mặt phẳng) đáy" or "(SAB) ⊥ (ABCD)" / "mặt phẳng (SAB) vuông góc với mặt phẳng đáy". The face
     # is three labels of the primary solid, not the base itself; the base is the solid's base (by name or "đáy").
     dinh_khoi = {x for sd in builder.solids for x in _split_pts(str(sd.get("notation") or "").replace(".", ""))}
-    for m_fp in re.finditer(
-        rf"(?P<full>(?:mặt\s+bên\s+|tam\s+giác\s+)\(?(?P<face>{_PTS3})\)?(?:\s+(?!vuông\b)[^.;]{{0,40}}?)?\s+nằm\s+trong\s+"
-        rf"mặt\s+phẳng\s+vuông\s+góc\s+với\s+(?:(?:mặt\s+phẳng\s+)?(?P<day>đáy)|(?:mặt\s+phẳng\s+)?\((?P<base>{_PTS3_6})\))"
-        rf"|(?:mặt\s+phẳng\s+|mp\s*)?\((?P<face2>{_PTS3})\)\s*(?:⊥|vuông\s+góc\s+với)\s*"
-        rf"(?:(?:mặt\s+phẳng\s+)?(?P<day2>đáy)|(?:mặt\s+phẳng\s+|mp\s*)?\((?P<base2>{_PTS3_6})\)))(?![\w'])",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_fp in _RX_S118.finditer(ctext_norm):
         face_f = _split_pts(m_fp.group("face") or m_fp.group("face2"))
         base_g = m_fp.group("base") or m_fp.group("base2")
         base_f = _split_pts(base_g) if base_g else list(builder._base_vertices)
@@ -3768,13 +3455,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         mapped_fact = True
 
     # 5g. Line-plane intersection point: "(Gọi )?I là giao điểm của AC' và mặt phẳng (A'BD)" or "Mặt phẳng (SAD) và đường thẳng ME cắt nhau tại I"
-    for m_ilp in re.finditer(
-        rf"(?P<full>(?:Gọi\s+)?(?<![\w'])(?P<pt>{_PT})\s+là\s+giao\s+điểm(?:\s+của)?\s+(?:đường\s+thẳng\s+|cạnh\s+|đường\s+chéo\s+)?(?P<line>{_PTS2})\s+(?:và|với)\s+(?:mặt\s+phẳng\s+|mp\s*)?\((?P<plane>{_PTS3_6})\)"
-        rf"|(?:(?:mặt\s+phẳng\s+|mp\s*)?\((?P<pl2>{_PTS3_6})\)\s+(?:và|với)\s+(?:đường\s+thẳng\s+|cạnh\s+)?(?P<ln2>{_PTS2})\s+cắt\s+nhau"
-        rf"|(?:đường\s+thẳng\s+|cạnh\s+)?(?P<ln3>{_PTS2})\s+(?:(?:và|với)\s+(?:mặt\s+phẳng\s+|mp\s*)?\((?P<pl3>{_PTS3_6})\)\s+cắt\s+nhau|cắt\s+(?:mặt\s+phẳng\s+|mp\s*)?\((?P<pl4>{_PTS3_6})\)))\s+(?:tại|ở)\s+(?:(?:điểm|giao\s+điểm)\s+)?(?P<pt2>{_PT}))(?![\w'])",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_ilp in _RX_S119.finditer(ctext_norm):
         pt_i = m_ilp.group("pt") or m_ilp.group("pt2")
         ln_i = m_ilp.group("line") or m_ilp.group("ln2") or m_ilp.group("ln3")
         pl_i = m_ilp.group("plane") or m_ilp.group("pl2") or m_ilp.group("pl3") or m_ilp.group("pl4")
@@ -3796,22 +3477,14 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         mapped_fact = True
 
     # 5g-2. Area symbol definition (`Gọi S1; S2 lần lượt là diện tích tam giác SMI và tứ giác BCEM`)
-    m_area_sym = re.search(
-        rf"(?P<full>(?:Gọi|Kí\s+hiệu|Đặt)\s+(?P<s1>S\d+)\s*[,;]\s*(?P<s2>S\d+)\s+lần\s+lượt\s+là\s+diện\s+tích(?:\s+của)?\s+(?:(?:tam\s+giác|tứ\s+giác|đa\s+giác|hình\s+\w+)\s+)?(?P<p1>{_PTS3_6})\s+và\s+(?:diện\s+tích(?:\s+của)?\s+)?(?:(?:tam\s+giác|tứ\s+giác|đa\s+giác|hình\s+\w+)\s+)?(?P<p2>{_PTS3_6}))(?![\w'])",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    )
+    m_area_sym = _RX_S120.search(ctext_norm)
     if m_area_sym:
         builder._area_symbol_map[m_area_sym.group("s1").upper()] = _split_pts(m_area_sym.group("p1"))
         builder._area_symbol_map[m_area_sym.group("s2").upper()] = _split_pts(m_area_sym.group("p2"))
         mapped_fact = True
 
     # 5h. Line-line intersection point: "(Gọi )?O là giao điểm của AC và BD"
-    for m_ill in re.finditer(
-        rf"(?P<full>(?:Gọi\s+)?(?<![\w'])(?P<pt>{_PT})\s+là\s+giao\s+điểm(?:\s+của)?(?:\s+hai\s+(?:đường\s+thẳng|đường\s+chéo|cạnh))?\s+(?P<l1>{_PTS2})\s+(?:và|với)\s+(?P<l2>{_PTS2}))(?![\w'(])",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_ill in _RX_S121.finditer(ctext_norm):
         pt_o = m_ill.group("pt")
         if not pt_o[0].isupper():
             continue
@@ -3832,11 +3505,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
 
     # ── 6. Cutting Planes & Sections (`derived_sections`) ────────────────────────────────────────────────────────
     # 6a. Ambiguous constrained plane ("vuông góc với một mặt bên")
-    m_sec_ambig = re.search(
-        rf"(?:Gọi\s+)?(?:Mặt\s+phẳng\s+)?\((?P<pname>{_PT}|[α-ω]'?)\)\s+(?:là\s+mặt\s+phẳng\s+)?(?:đi\s+qua|qua|chứa)\s+[^.?!]*?(?P<amb>vuông\s+góc\s+với\s+một\s+mặt\s+bên)",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    )
+    m_sec_ambig = _RX_S122.search(ctext_norm)
     if m_sec_ambig:
         q_sa = _clean_quote(raw, ca, cb)
         builder.unresolved.append(
@@ -3853,11 +3522,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
 
     # 6b. Plane parallel to base at distance on cone/cylinder:
     # "Mặt phẳng (P) song song với đáy và cách đáy một khoảng bằng 1 cắt hình nón theo một đường tròn"
-    m_sec_curved = re.search(
-        rf"Mặt\s+phẳng\s+\((?P<pname>{_PT}|[α-ω]'?)\)\s+song\s+song\s+với\s+đáy\s+và\s+cách\s+đáy\s+một\s+khoảng\s+(?:bằng\s+)?(?P<dist>{_VAL})\s+cắt\s+hình\s+(?:nón|trụ)\s+theo\s+một\s+đường\s+tròn",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    )
+    m_sec_curved = _RX_S123.search(ctext_norm)
     if m_sec_curved:
         q_scv = _clean_quote(raw, ca + m_sec_curved.start(), ca + m_sec_curved.end())
         pname = m_sec_curved.group("pname")
@@ -3881,11 +3546,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         mapped_fact = True
 
     # Curved subsolid division: "Mặt phẳng (P) chia hình nón thành một khối nón nhỏ đỉnh S và một khối nón cụt"
-    m_div_cone = re.search(
-        rf"Mặt\s+phẳng\s+\((?P<pname>{_PT}|[α-ω]'?)\)\s+chia\s+hình\s+nón\s+thành\s+một\s+khối\s+nón\s+nhỏ\s+đỉnh\s+(?P<ap>{_PT})\s+và\s+một\s+khối\s+nón\s+cụt",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    )
+    m_div_cone = _RX_S124.search(ctext_norm)
     if m_div_cone:
         q_dc = _clean_quote(raw, ca + m_div_cone.start(), ca + m_div_cone.end())
         sec_id = builder._section_by_plane_name.get(m_div_cone.group("pname"), builder._last_section_id or "td")
@@ -3902,27 +3563,18 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         mapped_fact = True
 
     # 6c. Section through point (named or described) parallel to plane or perpendicular to line:
-    m_sec_par_or_perp = re.search(
-        rf"(?:(?:Gọi\s+\((?P<p1>{_PT}|[α-ω]'?)\)\s+là\s+mặt\s+phẳng|Mặt\s+phẳng\s+\((?P<p2>{_PT}|[α-ω]'?)\)"
-        # (compositional-semantics-simulation-goals) the bare name opening a "biết …" clause, the definition given after
-        # the question that uses it: "…bởi mặt phẳng (P), biết (P) đi qua M và song song với mặt đáy"
-        rf"|(?:(?<=biết\s)|(?<=biết\srằng\s)|(?<=^))\((?P<p2b>{_PT}|[α-ω]'?)\))\s+(?:đi\s+qua|qua|chứa)\s+(?P<thru>[^,;]+?)|Qua\s+(?P<thru2>{_PT})\s+(?:kẻ|dựng)\s+mặt\s+phẳng\s+\((?P<p3>{_PT}|[α-ω]'?)\))(?:\s*,\s*(?:và\s+)?|\s+và\s+|\s+)(?:(?P<par>song\s+song\s+với\s+(?:(?:mặt\s+phẳng\s+|mp\s*|đáy\s*)?\((?P<pplane>{_PTS3_6})\)|(?P<pday>(?:mặt\s+phẳng\s+|mặt\s+)?đáy)(?![\w])))|(?P<perp>vuông\s+góc\s+với\s+(?:đường\s+thẳng\s+|cạnh\s+)?(?P<pline>{_PTS2})))(?P<cuts>(?:\s*,\s*(?:\([A-Za-z0-9'α-ω]+\)\s+)?|\s+(?:và\s+)?)cắt\s+.+)?",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    )
+    m_sec_par_or_perp = _RX_S125.search(ctext_norm)
     if m_sec_par_or_perp:
         pname = (m_sec_par_or_perp.group("p1") or m_sec_par_or_perp.group("p2") or m_sec_par_or_perp.group("p2b")
                  or m_sec_par_or_perp.group("p3"))
         thru_str = (m_sec_par_or_perp.group("thru") or m_sec_par_or_perp.group("thru2")).strip()
         # Exclude if `thru_str` is comma-separated multiple points (which belongs to constrained plane 6d)
-        if not re.fullmatch(rf"{_PT}\s*(?:,\s*{_PT})+", thru_str) and "," not in thru_str:
+        if not _RX_S126.fullmatch(thru_str) and "," not in thru_str:
             thru_offset = m_sec_par_or_perp.start("thru") if m_sec_par_or_perp.group("thru") else m_sec_par_or_perp.start("thru2")
             # a NAMED point defined in place (semantic-failure-safe-image-segmentation): "trung điểm M của (cạnh) SA",
             # "trọng tâm G của tam giác ABC" — the descriptor becomes its own premise with its own quote and the plane goes
             # through the named label; a label already defined by a midpoint / centroid premise is not redefined here
-            m_rel = re.fullmatch(
-                rf"(?:điểm\s+)?(?P<dk>trung\s+điểm|trọng\s+tâm)\s+(?P<pt>{_PT})\s+của\s+(?:(?:(?:cạnh|đoạn(?:\s+thẳng)?)\s+)?(?P<seg>{_PTS2})|tam\s+giác\s+(?P<tri>{_PTS3}))",
-                thru_str, re.IGNORECASE | re.UNICODE)
+            m_rel = _RX_S127.fullmatch(thru_str)
             defined_here = {str((pr.get("args") or {}).get("point")) for pr in builder.premises if pr.get("kind") in ("midpoint", "centroid")}
             if m_rel and m_rel.group("pt") not in defined_here and (
                     (m_rel.group("dk").lower().startswith("trung") and m_rel.group("seg"))
@@ -3942,21 +3594,17 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
                 stated_cuts: list[dict[str, Any]] = []
                 cuts_str = m_sec_par_or_perp.group("cuts") or ""
                 if cuts_str:
-                    m_cmulti = re.search(
-                        rf"cắt\s+(?:các\s+cạnh\s+)?(?P<edges>{_PTS2}(?:\s*(?:,\s*|\s+và\s+){_PTS2})*)(?:\s+(?:lần\s+lượt\s+)?tại\s+(?P<pts>{_PT}(?:\s*(?:,\s*|\s+và\s+){_PT})*))?",
-                        cuts_str,
-                        re.IGNORECASE | re.UNICODE,
-                    )
-                    if m_cmulti and len(re.findall(rf"{_PTS2}", m_cmulti.group("edges"))) >= 2 and "cắt" not in m_cmulti.group("edges").lower():
+                    m_cmulti = _RX_S128.search(cuts_str)
+                    if m_cmulti and len(_RX_S129.findall(m_cmulti.group("edges"))) >= 2 and "cắt" not in m_cmulti.group("edges").lower():
                         e_list = [
                             _split_pts(e.strip())
-                            for e in re.split(r"\s*(?:,|\bvà\b)\s*", m_cmulti.group("edges"))
+                            for e in _RX_S130.split(m_cmulti.group("edges"))
                             if e.strip()
                         ]
                         p_list = (
                             [
                                 p.strip()
-                                for p in re.split(r"\s*(?:,|\bvà\b)\s*", m_cmulti.group("pts"))
+                                for p in _RX_S130.split(m_cmulti.group("pts"))
                                 if p.strip()
                             ]
                             if m_cmulti.group("pts")
@@ -3971,11 +3619,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
                                 }
                             )
                     else:
-                        for m_c1 in re.finditer(
-                            rf"cắt\s+(?P<e>{_PTS2})(?:\s+tại\s+(?P<x>{_PT}))?",
-                            cuts_str,
-                            re.IGNORECASE | re.UNICODE,
-                        ):
+                        for m_c1 in _RX_S131.finditer(cuts_str):
                             stated_cuts.append(
                                 {"edge": _split_pts(m_c1.group("e")), "point": m_c1.group("x"), "quote": q_sec}
                             )
@@ -4019,19 +3663,15 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
                 mapped_fact = True
 
     # Follow-up cut clause after `;` or in next sentence: e.g. "(α) cắt SA, SB, SC, SD lần lượt tại M, N, P, Q" or "Gọi K là giao điểm của BC với (P)"
-    m_followup_cuts = re.match(
-        rf"^\s*(?:Mặt\s+phẳng\s+)?\((?P<pname>{_PT}|[α-ω]'?)\)\s+cắt\s+(?P<edges>{_PTS2}(?:\s*(?:,\s*|\s+và\s+){_PTS2})*)(?:\s+(?:lần\s+lượt\s+)?tại\s+(?P<pts>{_PT}(?:\s*(?:,\s*|\s+và\s+){_PT})*))?\s*$",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    )
+    m_followup_cuts = _RX_S132.match(ctext_norm)
     if m_followup_cuts and builder.derived_sections:
         sec_obj = builder.derived_sections[-1]
         start_off = sec_obj.get("_start_offset", ca)
         q_fc = _clean_quote(raw, start_off, cb)
         sec_obj["quote"] = q_fc
-        e_list = [_split_pts(e.strip()) for e in re.split(r"\s*(?:,|\bvà\b)\s*", m_followup_cuts.group("edges")) if e.strip()]
+        e_list = [_split_pts(e.strip()) for e in _RX_S130.split(m_followup_cuts.group("edges")) if e.strip()]
         p_list = (
-            [p.strip() for p in re.split(r"\s*(?:,|\bvà\b)\s*", m_followup_cuts.group("pts")) if p.strip()]
+            [p.strip() for p in _RX_S130.split(m_followup_cuts.group("pts")) if p.strip()]
             if m_followup_cuts.group("pts")
             else []
         )
@@ -4043,11 +3683,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
 
     # 6c-2. Plane through point parallel to two lines (`plane_kind="through_point_parallel_lines"`):
     # "Mặt phẳng (P) qua I và song song với hai đường thẳng SA, SC"
-    m_sec_two_lines = re.search(
-        rf"(?:(?:Gọi\s+\((?P<p1>{_PT}|[α-ω]'?)\)\s+là\s+mặt\s+phẳng|Mặt\s+phẳng\s+\((?P<p2>{_PT}|[α-ω]'?)\))\s+(?:đi\s+qua|qua|chứa)\s+(?P<thru>{_PT})|Qua\s+(?P<thru2>{_PT})\s+(?:kẻ|dựng)\s+mặt\s+phẳng\s+\((?P<p3>{_PT}|[α-ω]'?)\))(?:\s*,\s*(?:và\s+)?|\s+và\s+|\s+)song\s+song\s+với\s+(?:hai\s+đường\s+thẳng\s+|hai\s+cạnh\s+|đường\s+thẳng\s+|cạnh\s+)?(?P<l1>{_PTS2})\s*(?:,\s*|\s+và\s+)\s*(?:đường\s+thẳng\s+|cạnh\s+)?(?P<l2>{_PTS2})(?![\w'])",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    )
+    m_sec_two_lines = _RX_S133.search(ctext_norm)
     if m_sec_two_lines:
         pname = m_sec_two_lines.group("p1") or m_sec_two_lines.group("p2") or m_sec_two_lines.group("p3")
         thru_pt = (m_sec_two_lines.group("thru") or m_sec_two_lines.group("thru2")).strip()
@@ -4072,11 +3708,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         mapped_fact = True
 
     # Follow-up intersection of an edge with a named derived plane: "Gọi K là giao điểm của BC với (P)" or "... của (P) và BC"
-    m_named_plane_cut = re.search(
-        rf"(?P<full>(?:(?:Gọi|Cho|Lấy)\s+)?(?<![\w'])(?P<pt>{_PT})\s+là\s+giao\s+điểm(?:\s+của)?\s+(?:(?:(?:đường\s+thẳng|cạnh|đoạn(?:\s+thẳng)?)\s+)?(?P<edge>{_PTS2})\s+(?:và|với)\s+(?:mặt\s+phẳng\s+|mp\s*)?\((?P<pname>{_PT}|[α-ω]'?)\)|(?:mặt\s+phẳng\s+|mp\s*)?\((?P<pname2>{_PT}|[α-ω]'?)\)\s+(?:và|với)\s+(?:(?:đường\s+thẳng|cạnh|đoạn(?:\s+thẳng)?)\s+)?(?P<edge2>{_PTS2})))(?![\w'])",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    )
+    m_named_plane_cut = _RX_S134.search(ctext_norm)
     if m_named_plane_cut and builder.derived_sections:
         pname_c = m_named_plane_cut.group("pname") or m_named_plane_cut.group("pname2")
         edge_c = m_named_plane_cut.group("edge") or m_named_plane_cut.group("edge2")
@@ -4095,11 +3727,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
             mapped_fact = True
 
     # 6d-0 & 6d (independent-geometry-plane-constraints + A4 `@id` in `contains_points`).
-    m_sec_con_hdr = re.search(
-        rf"(?:Gọi\s+\((?P<p1>{_PT}|[α-ω]'?)\)\s+là\s+mặt\s+phẳng|Mặt\s+phẳng\s+\((?P<p2>{_PT}|[α-ω]'?)\))\s+(?P<body>(?:đi\s+qua|qua|chứa)\s+.+?)(?:\s*(?:,?\s*(?:(?:và(?:\s+đồng\s+thời)?|đồng\s+thời)\s+)?(?:(?P<perp>vuông\s+góc\s+với\s+(?:mặt\s+phẳng\s+|mp\s*|mặt\s+(?:đáy|bên)\s*)?\((?P<pplane>{_PTS3_6})\))|(?P<par>song\s+song\s+với\s+(?:đường\s+thẳng\s+|cạnh\s+|đoạn(?:\s+thẳng)?\s+)?(?P<pline>{_PTS2})))))?\s*[.;]?\s*$",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    )
+    m_sec_con_hdr = _RX_S135.search(ctext_norm)
     if m_sec_con_hdr and not m_sec_par_or_perp and not m_sec_two_lines:
         pname = m_sec_con_hdr.group("p1") or m_sec_con_hdr.group("p2")
         body_c = m_sec_con_hdr.group("body").strip()
@@ -4110,10 +3738,10 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
 
         def _parse_contains_items(txt: str, off: int) -> list[str] | None:
             t = txt.strip()
-            t = re.sub(r"^(?:(?:đi\s+)?qua|chứa)\s+(?:(?:hai|ba|các)\s+điểm\s+)?", "", t, flags=re.IGNORECASE)
+            t = _RX_S136.sub("", t)
             off += txt.find(t) if t in txt else 0
             # First check intersecting named lines only when 3 named points result: "hai đường thẳng (cắt nhau) AB và AC"
-            m_two_l = re.fullmatch(rf"hai\s+đường\s+thẳng\s+(?:cắt\s+nhau\s+)?(?P<l1>{_PTS2})\s+và\s+(?P<l2>{_PTS2})", t, re.I)
+            m_two_l = _RX_S137.fullmatch(t)
             if m_two_l and not has_dir:
                 a_pts, b_pts = _split_pts(m_two_l.group("l1")), _split_pts(m_two_l.group("l2"))
                 if len(set(a_pts)) == 2 and len(set(b_pts)) == 2 and len(set(a_pts) & set(b_pts)) == 1:
@@ -4121,11 +3749,11 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
                     return [sh, *(x for x in a_pts if x != sh), *(x for x in b_pts if x != sh)]
                 return None
             # Single named line only when followed by another item (contains "và (đi )?qua / chứa") or concatenated edge in `chứa AB và song song ...`
-            if re.fullmatch(rf"{_PTS2}", t) and has_dir:
+            if _RX_S129.fullmatch(t) and has_dir:
                 pts_2 = _split_pts(t)
                 return pts_2 if len(pts_2) == 2 and len(set(pts_2)) == 2 else None
             # Split across top-level connectors `, `, ` và `, ` và đi qua `, ` và chứa ` cleanly using snapshot
-            parts_raw = [m for m in re.finditer(r"(?:\s*,\s*(?:(?:đi\s+)?qua|chứa)?\s*|\s+và\s+(?:(?:đi\s+)?qua|chứa)?\s*)", t, re.I)]
+            parts_raw = [m for m in _RX_S138.finditer(t)]
             spans_idx = [0]
             out_items: list[str] = []
             # Greedy left-to-right only over unambiguous item delimiters (comma or verb-carrying `và đi qua` / `và chứa` or standalone `,`/`và` where each segment resolves)
@@ -4134,7 +3762,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
             for m_sp in parts_raw:
                 seg = t[prev : m_sp.start()].strip()
                 # Do not split `và`/`với` inside `trung điểm của đoạn nối X với Y` or `giao điểm của AB và CD`
-                if m_sp.group(0).strip().lower() == "và" and re.search(r"(?:giao\s+điểm|nối|cắt\s+nhau)[^,]*$", t[prev : m_sp.start()], re.I):
+                if m_sp.group(0).strip().lower() == "và" and _RX_S139.search(t[prev : m_sp.start()]):
                     continue
                 if seg:
                     l_s = t.find(seg, prev)
@@ -4145,8 +3773,8 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
                 l_s = t.find(last_seg, prev)
                 chunks.append((off + l_s, off + l_s + len(last_seg), last_seg))
             for ch_s, _ch_e, ch_txt in chunks:
-                ch_txt_clean = re.sub(r"^(?:đường\s+thẳng|đoạn(?:\s+thẳng)?|cạnh)\s+", "", ch_txt, flags=re.I)
-                if ch_txt_clean != ch_txt or re.fullmatch(rf"{_PTS2}", ch_txt_clean):
+                ch_txt_clean = _RX_S140.sub("", ch_txt)
+                if ch_txt_clean != ch_txt or _RX_S129.fullmatch(ch_txt_clean):
                     ln_p = _split_pts(ch_txt_clean)
                     if len(ln_p) != 2 or len(set(ln_p)) != 2:
                         return None
@@ -4189,11 +3817,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
 
     # ── 7. Simulation & Math Goals ───────────────────────────────────────────────────────────────────────────────
     # 7a. Ambiguous "Vẽ hình rồi tính." (`S2-C-C05_draw_then_compute`)
-    m_draw_compute_empty = re.search(
-        r"(?P<v>Vẽ\s+hình|Mô\s+phỏng\s+hình)\s+(?P<t>rồi\s+tính)\s*$",
-        ctext_norm.strip(),
-        re.IGNORECASE | re.UNICODE,
-    )
+    m_draw_compute_empty = _RX_S141.search(ctext_norm.strip())
     if m_draw_compute_empty:
         q_v = _clean_quote(raw, ca + m_draw_compute_empty.start("v"), ca + m_draw_compute_empty.end("v"))
         q_t = _clean_quote(raw, ca + m_draw_compute_empty.start("t"), ca + m_draw_compute_empty.end("t"))
@@ -4232,14 +3856,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
     #   "Tính diện tích thiết diện (của …) (cắt|tạo) bởi (mặt phẳng) (MAB)" (the area goal itself is rule 7e's)
     # The engine proves the three points distinct and non-collinear and computes the bounded section; a solid named in
     # the clause must be the declared one. Nothing is assumed about the plane beyond the three points the source names.
-    _SOLID_WORDS = r"(?:hình|khối)\s+(?:chóp(?:\s+cụt)?|lăng\s+trụ(?:\s+đứng)?|hộp(?:\s+chữ\s+nhật)?|lập\s+phương|tứ\s+diện)"
-    m_sec3 = re.search(
-        rf"(?P<full>(?:(?P<area>tính\s+diện\s+tích)|(?:Xác\s+định|Dựng|Tìm|Vẽ))\s+thiết\s+diện(?:\s+của\s+{_SOLID_WORDS}"
-        rf"(?:\s+(?P<sol>{_PT}\.{_PTS3_6}|{_PTS3_6}\.{_PTS3_6}|{_PTS3_6}))?)?\s+(?:cắt\s+|tạo\s+)?bởi\s+"
-        rf"(?:(?:mặt\s+phẳng|mp)\s*(?:\((?P<pl>{_PTS3})\)|(?:đi\s+)?qua\s+(?:(?:ba|3)\s+điểm\s+)?(?P<p1>{_PT})\s*(?:,\s*|\s+và\s+)(?P<p2>{_PT})\s*(?:,\s*|\s+và\s+)(?P<p3>{_PT}))|\((?P<pl_b>{_PTS3})\)))(?![\w'])",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    )
+    m_sec3 = _RX_S142.search(ctext_norm)
     if m_sec3 and builder._primary_solid_id and not builder.derived_sections:
         pl_raw3 = m_sec3.group("pl") or m_sec3.group("pl_b")
         pl = _split_pts(pl_raw3) if pl_raw3 else [m_sec3.group("p1"), m_sec3.group("p2"), m_sec3.group("p3")]
@@ -4264,17 +3881,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
     #   (semantic-failure-safe-image-segmentation) also the question "Thiết diện (của hình chóp …) cắt bởi (P) là hình
     #   gì?" — same request, other word order. "… thiết diện do (P) cắt hình chóp" is NOT read: the Source Gate has no
     #   reading of that order for a derived plane, so the parser leaves it unread rather than produce a fact it refuses.
-    _SOL_SYM = rf"{_PT}\.{_PTS3_6}|{_PTS3_6}\.{_PTS3_6}|{_PTS3_6}"
-    m_sec_named = re.search(
-        rf"(?P<full>(?:Xác\s+định|Dựng|Tìm|Vẽ)\s+thiết\s+diện(?:\s+của\s+{_SOLID_WORDS}"
-        rf"(?:\s+(?P<sol>{_SOL_SYM}))?)?\s+(?:(?:cắt\s+|tạo\s+)?bởi|với)\s+(?:mặt\s+phẳng\s+|mp\s*)?"
-        rf"\((?P<pl>{_PT}|[α-ω]'?)\)"
-        rf"|(?:Xác\s+định|Dựng|Tìm|Vẽ)\s+thiết\s+diện\s+do\s+(?:mặt\s+phẳng\s+|mp\s*)?\((?P<pl_do>{_PT}|[α-ω]'?)\)\s+cắt(?:\s+{_SOLID_WORDS}(?:\s+(?P<sol_do>{_SOL_SYM}))?)?"
-        rf"|Thiết\s+diện(?:\s+của\s+{_SOLID_WORDS}(?:\s+(?P<sol_q>{_SOL_SYM}))?)?\s+(?:(?:cắt\s+|tạo\s+)?bởi|với)\s+"
-        rf"(?:mặt\s+phẳng\s+|mp\s*)?\((?P<pl_q>{_PT}|[α-ω]'?)\)\s+là\s+hình\s+gì)(?![\w'])",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    )
+    m_sec_named = _RX_S143.search(ctext_norm)
     named_pl = m_sec_named and (m_sec_named.group("pl") or m_sec_named.group("pl_q") or m_sec_named.group("pl_do"))
     if m_sec_named and named_pl in builder._section_by_plane_name and not any(
             g.get("kind") == "construct_plane_section" for g in builder.simulation_goals):
@@ -4288,22 +3895,14 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
             mapped_goal = True
 
     # 7c-0c. Unnamed inline derived plane inside a section goal ("Xác định thiết diện của hình chóp cắt bởi mặt phẳng đi qua trung điểm của SA và song song với mặt đáy")
-    m_sec_anon = re.search(
-        rf"(?P<full>(?:Xác\s+định|Dựng|Tìm|Vẽ)\s+thiết\s+diện(?:\s+của\s+{_SOLID_WORDS}(?:\s+(?P<sol>{_SOL_SYM}))?)?\s+(?:(?:cắt\s+|tạo\s+)?bởi|với)\s+(?:mặt\s+phẳng|mp)\s+(?:đi\s+qua|qua|chứa)\s+(?P<thru>.+?)\s+(?:và\s+)?(?:(?P<par>song\s+song\s+với\s+(?:(?:mặt\s+phẳng|mp\s*|đáy\s*)?\((?P<pplane>{_PTS3_6})\)|(?P<pday>(?:mặt\s+phẳng\s+|mặt\s+)?đáy)(?![\w])))|(?P<perp>vuông\s+góc\s+với\s+(?:đường\s+thẳng\s+|cạnh\s+)?(?P<pline>{_PTS2}))))(?![\w'])",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    )
+    m_sec_anon = _RX_S144.search(ctext_norm)
     if m_sec_anon and builder._primary_solid_id and not builder.derived_sections and not m_sec_named:
         sol_a = m_sec_anon.group("sol")
         primary_a = next((sd for sd in builder.solids if sd.get("solid_id") == builder._primary_solid_id), {})
         if sol_a is None or sol_a == primary_a.get("notation"):
             thru_str_a = m_sec_anon.group("thru").strip()
             thru_off_a = ca + m_sec_anon.start("thru")
-            m_rel_a = re.fullmatch(
-                rf"(?:điểm\s+)?(?P<dk>trung\s+điểm|trọng\s+tâm)\s+(?P<pt>{_PT})\s+của\s+(?:(?:(?:cạnh|đoạn(?:\s+thẳng)?)\s+)?(?P<seg>{_PTS2})|tam\s+giác\s+(?P<tri>{_PTS3}))",
-                thru_str_a,
-                re.IGNORECASE | re.UNICODE,
-            )
+            m_rel_a = _RX_S127.fullmatch(thru_str_a)
             thru_ref_a: str | None = None
             if m_rel_a:
                 q_rel_a = _clean_quote(raw, thru_off_a, thru_off_a + len(thru_str_a))
@@ -4345,13 +3944,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
     # labels: "Tìm / Xác định / Dựng giao tuyến (của) (hai mặt phẳng) (SAB) và (mặt phẳng) (SCD)", "Gọi d là giao tuyến
     # của (SAB) và (SCD)". A construction goal (`/2` construct_intersection_line): the line is never assumed known —
     # the engine decides whether the planes meet in one line, are parallel or coincide.
-    for m_il in re.finditer(
-        rf"(?P<full>(?:(?:Tìm|Xác\s+định|Dựng|Vẽ)|Gọi\s+(?P<lname>[a-zΔ]|{_PT})\s+là)\s+giao\s+tuyến\s+(?:của\s+)?"
-        rf"(?:hai\s+mặt\s+phẳng\s+|mặt\s+phẳng\s+|mp\s*)?\((?P<pa>{_PTS3})\)\s+(?:và|với)\s+(?:mặt\s+phẳng\s+|mp\s*)?"
-        rf"\((?P<pb>{_PTS3})\))(?![\w'])",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_il in _RX_S145.finditer(ctext_norm):
         pa, pb = _split_pts(m_il.group("pa")), _split_pts(m_il.group("pb"))
         if len(set(pa)) != 3 or len(set(pb)) != 3 or set(pa) == set(pb) or not builder._primary_solid_id:
             continue
@@ -4362,11 +3955,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         mapped_goal = True
 
     # 7c. Construct plane section + derived sub-pyramid ("Dựng thiết diện của hình chóp S.ABC bởi (α) và khối chóp đỉnh S cắt bởi (α)")
-    m_con_sec_only = re.search(
-        rf"Dựng\s+(?:từng\s+bước\s+hình\s+chóp\s*,\s*|lăng\s+trụ\s*,\s*)?thiết\s+diện(?:\s+của\s+hình\s+(?:chóp|lăng\s+trụ)(?:\s+{_PT}\.{_PTS3_6})?)?(?:\s+(?:cắt\s+)?bởi\s+\((?P<pname>{_PT}|[α-ω]'?)\))?(?:\s*(?:,|\bvà\b)\s*khối\s+chóp\s+(?:(?P<sub_ap>{_PT})\.{_PTS3_6}|đỉnh\s+(?P<ap>{_PT})\s+cắt\s+bởi\s+\((?P<pname2>{_PT}|[α-ω]'?)\)|cắt\s+bởi\s+\((?P<pname3>{_PT}|[α-ω]'?)\)\s+chứa\s+đỉnh\s+(?P<ap2>{_PT})))?",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    )
+    m_con_sec_only = _RX_S146.search(ctext_norm)
     if m_con_sec_only and (m_con_sec_only.group("pname") or m_con_sec_only.group("pname2") or m_con_sec_only.group("pname3")):
         pname = m_con_sec_only.group("pname") or m_con_sec_only.group("pname2") or m_con_sec_only.group("pname3")
         sec_id = builder._section_by_plane_name.get(pname, builder._last_section_id or "sec")
@@ -4391,11 +3980,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
 
     # 7c-2. Volume ratio of cut sub-pyramid to parent pyramid:
     # "Tính tỉ số thể tích của hai khối chóp S.MNPQ và S.ABCD" / "Tính tỉ số thể tích giữa khối chóp đỉnh S cắt bởi (α) và khối chóp S.ABCD"
-    m_vol_ratio = re.search(
-        rf"(?P<full>Tính\s+tỉ\s+số\s+thể\s+tích\s+(?:của\s+hai\s+khối\s+chóp\s+(?P<ap1>{_PT})\.(?P<b1>{_PTS3_6})\s+và\s+(?P<ap2>{_PT})\.(?P<b2>{_PTS3_6})|(?:của|giữa)\s+khối\s+chóp\s+đỉnh\s+(?P<ap3>{_PT})\s+cắt\s+bởi\s+\((?P<pname>{_PT}|[α-ω]'?)\)\s+và\s+(?:khối\s+chóp\s+)?{_PT}\.{_PTS3_6}))",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    )
+    m_vol_ratio = _RX_S147.search(ctext_norm)
     if m_vol_ratio and builder.derived_sections:
         q_vr = _clean_quote(raw, ca + m_vol_ratio.start("full"), ca + m_vol_ratio.end("full"))
         sec_id = builder._last_section_id or "sec"
@@ -4429,11 +4014,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
 
     # 7c-3. Residual volume of pyramid after cutting sub-pyramid:
     # "Tính thể tích phần còn lại của khối chóp S.ABCD sau khi cắt bỏ khối chóp S.MNPQ"
-    m_res_pyr = re.search(
-        rf"(?P<full>Tính\s+thể\s+tích\s+phần\s+còn\s+lại\s+của\s+khối\s+chóp\s+{_PT}\.{_PTS3_6}\s+sau\s+khi\s+cắt\s+bỏ\s+khối\s+chóp\s+(?P<ap>{_PT})\.{_PTS3_6})",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    )
+    m_res_pyr = _RX_S148.search(ctext_norm)
     if m_res_pyr and builder.derived_sections:
         q_rp = _clean_quote(raw, ca + m_res_pyr.start("full"), ca + m_res_pyr.end("full"))
         sec_id = builder._last_section_id or "sec"
@@ -4461,7 +4042,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         mapped_goal = True
 
     # 7d. Residual volume of cone frustum: "Tính thể tích của khối nón cụt" (when derived solid `kn` exists)
-    if re.search(r"tính\s+thể\s+tích(?:\s+của)?\s+khối\s+nón\s+cụt", ctext_norm, re.IGNORECASE) and any(
+    if _RX_S149.search(ctext_norm) and any(
         sg.get("kind") == "construct_derived_solid" for sg in builder.simulation_goals
     ):
         q_rv = _clean_quote(raw, ca, cb)
@@ -4479,14 +4060,8 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
 
     # 7e. Section area goal:
     # "(Xác định thiết diện của ... cắt bởi (P) và )?tính diện tích thiết diện( của ... cắt bởi (mặt phẳng )?(P)| do (P) cắt ...| đó)?"
-    m_sec_area = re.search(
-        rf"(?P<full>(?:Xác\s+định\s+thiết\s+diện.*?và\s+)?(?P<tinh>tính\s+)?diện\s+tích\s+thiết\s+diện(?:\s+(?:(?:của\s+.*?cắt\s+bởi|tạo\s+bởi)\s+(?:mặt\s+phẳng\s+|mp\s*)?\((?P<pname>{_PT}|[α-ω]'?)\)|do\s+(?:mặt\s+phẳng\s+|mp\s*)?\((?P<pname2>{_PT}|[α-ω]'?)\)\s+cắt(?:\s+[^.;?!]*)?)|\s+(?:đó|này|trên))?"
-        rf"|(?P<tinh_do>tính\s+|xác\s+định\s+)?thiết\s+diện\s+do\s+(?:mặt\s+phẳng\s+|mp\s*)?\((?P<pname_do>{_PT}|[α-ω]'?)\)\s+cắt\s+[^.;?!]*?\s+có\s+diện\s+tích(?:\s+bằng\s+bao\s+nhiêu)?)",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    )
-    if m_sec_area and not (m_sec_area.group("tinh") or m_sec_area.group("pname_do")) and not re.fullmatch(
-            r"\s*(?:có\s+)?(?:diện\s+tích\s+)?(?:bằng|là)(?:\s+bao\s+nhiêu)?\s*:?\s*[.?]?\s*", ctext_norm[m_sec_area.end("full"):], re.IGNORECASE):
+    m_sec_area = _RX_S150.search(ctext_norm)
+    if m_sec_area and not (m_sec_area.group("tinh") or m_sec_area.group("pname_do")) and not _RX_S151.fullmatch(ctext_norm[m_sec_area.end("full"):]):
         m_sec_area = None              # without "tính", only the exam stem "Diện tích thiết diện … bằng" asks — never a given
     if m_sec_area:
         pname = m_sec_area.group("pname") or m_sec_area.group("pname2") or m_sec_area.group("pname_do")
@@ -4497,7 +4072,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         )
         # Check if sentence also asks for another quantity (e.g. `và thể tích khối cầu (S)`)
         has_compound_tail = bool(
-            re.search(r"và\s+thể\s+tích\s+khối\s+cầu", ctext_norm[m_sec_area.end("full") :], re.IGNORECASE)
+            _RX_S152.search(ctext_norm[m_sec_area.end("full") :])
         )
         q_sa = (
             _clean_quote(raw, ca, cb)
@@ -4520,11 +4095,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
 
     # 7f. Volume goals:
     # Supports single or compound ("Tính diện tích mặt cầu (S1), diện tích mặt cầu (S2) và thể tích khối lập phương ABCD.A'B'C'D'")
-    for m_sph_area in re.finditer(
-        rf"diện\s+tích\s+mặt\s+cầu\s+(?P<sname>\({_PT}\))",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_sph_area in _RX_S153.finditer(ctext_norm):
         sname = m_sph_area.group("sname")
         sph_sid = builder._sphere_by_notation.get(sname, "sph")
         q_spa = _clean_quote(raw, ca, cb)
@@ -4540,11 +4111,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         )
         mapped_goal = True
 
-    for m_sph_rad in re.finditer(
-        rf"bán\s+kính\s+mặt\s+cầu(?:\s+(?:nội\s+tiếp|ngoại\s+tiếp)\s+(?:hình\s+chóp|khối\s+chóp|hình\s+lăng\s+trụ|hình\s+lập\s+phương)\s+{_PT}\.{_PTS3_6}|\s+(?P<sname>\({_PT}\)))",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_sph_rad in _RX_S154.finditer(ctext_norm):
         sname = m_sph_rad.group("sname")
         if sname and sname in builder._sphere_by_notation:
             sph_sid = builder._sphere_by_notation[sname]
@@ -4568,18 +4135,14 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         mapped_goal = True
 
     for m_vol in (
-        re.finditer(
-            rf"(?P<full>(?:tính\s+)?thể\s+tích(?:\s+V)?(?:\s+của)?\s+(?P<kind>(?:khối\s+chóp|hình\s+chóp)(?!\s+cụt)|khối\s+tứ\s+diện|tứ\s+diện|khối\s+lăng\s+trụ|hình\s+lăng\s+trụ|lăng\s+trụ|khối\s+lập\s+phương|hình\s+lập\s+phương|(?:khối|hình)\s+hộp(?:\s+chữ\s+nhật)?|khối\s+cầu|mặt\s+cầu|khối\s+trụ|hình\s+trụ|khối\s+nón|hình\s+nón)(?:\s+(?P<not>\({_PT}\)|{_PT}\.{_PTS3_6}|{_PTS3_6}\.{_PTS3_6}|{_PTS4})|\s+(?:đã\s+cho|đó|này))?)",
-            ctext_norm,
-            re.IGNORECASE | re.UNICODE,
-        )
+        _RX_S155.finditer(ctext_norm)
         if not (m_vol_ratio or m_res_pyr)
         else ()
     ):
         if not builder.solids and not builder._sphere_by_notation:
             continue
-        if not re.search(r"\b(?:tính|tìm|xác\s+định|hỏi|hãy\s+cho\s+biết|cho\s+(?:em|mình|tôi|tớ|bạn)\s+biết)\b", ctext_norm[: m_vol.end("full")], re.IGNORECASE):
-            if re.match(rf"^\s*(?:=|bằng|là)\s*{_VAL}", ctext_norm[m_vol.end("full") :], re.IGNORECASE | re.UNICODE):
+        if not _RX_S156.search(ctext_norm[: m_vol.end("full")]):
+            if _RX_S157.match(ctext_norm[m_vol.end("full") :]):
                 continue
         not_v = m_vol.group("not")
         k_v = m_vol.group("kind").lower()
@@ -4628,7 +4191,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         else:
             sid_v = builder._primary_solid_id
         # Use full clause quote if multiple goals share the sentence or if noun-phrase question (no leading 'tính'), else exact match quote
-        is_multi_in_clause = bool(re.search(r"\b(?:và|cùng)\b|,.*tính", ctext_norm, re.IGNORECASE)) and not bool(m_sim_lead)
+        is_multi_in_clause = bool(_RX_S158.search(ctext_norm)) and not bool(m_sim_lead)
         is_noun_phrase = not m_vol.group("full").lower().startswith("tính")
         q_v = (
             _clean_quote(raw, ca, cb)
@@ -4648,11 +4211,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         mapped_goal = True
 
     # Curved surface area goals: "Tính diện tích toàn phần của hình trụ", "Tính diện tích xung quanh của hình nón"
-    m_curved_area = re.search(
-        r"(?P<full>Tính\s+diện\s+tích\s+(?P<kind>toàn\s+phần|xung\s+quanh)\s+của\s+hình\s+(?:trụ|nón))",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    )
+    m_curved_area = _RX_S159.search(ctext_norm)
     if m_curved_area and builder._primary_notation:
         q_ca = _clean_quote(raw, ca + m_curved_area.start("full"), ca + m_curved_area.end("full"))
         gtype = "area" if "toàn" in m_curved_area.group("kind").lower() else "lateral_area"
@@ -4668,11 +4227,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         mapped_goal = True
 
     # 7g. Polygon area goal: "Tính diện tích tam giác tạo bởi trung điểm của SC, A và B" or "Tính diện tích tam giác S, C và trung điểm của AB" or "Tính diện tích tam giác ABC"
-    m_tri_desc = re.search(
-        rf"(?P<full>Tính\s+diện\s+tích\s+tam\s+giác\s+tạo\s+bởi\s+(?:(?P<d1>.+?)\s*,\s*(?P<p1>{_PT})\s+và\s+(?P<p2>{_PT})$|(?P<q1>{_PT})\s*,\s*(?P<q2>{_PT})\s+và\s+(?P<d2>.+)$))",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    )
+    m_tri_desc = _RX_S160.search(ctext_norm)
     if m_tri_desc:
         q_td = _clean_quote(raw, ca + m_tri_desc.start("full"), ca + m_tri_desc.end("full"))
         if m_tri_desc.group("d1") and m_tri_desc.group("p1")[0].isupper() and m_tri_desc.group("p2")[0].isupper():
@@ -4696,19 +4251,15 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
             )
             mapped_goal = True
 
-    for m_poly_area in re.finditer(
-        rf"(?P<full>(?:tính\s+)?diện\s+tích(?:\s+của)?\s+(?:tam\s+giác|tứ\s+giác|hình\s+vuông|hình\s+chữ\s+nhật|hình\s+thoi|hình\s+bình\s+hành|hình\s+thang|đa\s+giác)\s+(?P<poly>{_PTS3_6}))(?![\w'])",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
-        if re.search(r"(?:tỉ\s+số|tỷ\s+số|thương(?:\s+số)?)\s*(?:của\s+|giữa\s+)?$", ctext_norm[: m_poly_area.start("full")], re.IGNORECASE):
+    for m_poly_area in _RX_S161.finditer(ctext_norm):
+        if _RX_S162.search(ctext_norm[: m_poly_area.start("full")]):
             continue
         has_ask_verb_pa = m_poly_area.group("full").lower().startswith("tính") or bool(
-            re.search(r"\b(?:tính|tìm|xác\s+định|hỏi|hãy\s+cho\s+biết|cho\s+(?:em|mình|tôi|tớ|bạn)\s+biết)\b", ctext_norm[: m_poly_area.start("full")], re.IGNORECASE)
+            _RX_S156.search(ctext_norm[: m_poly_area.start("full")])
         )
-        if not has_ask_verb_pa or re.match(rf"^\s*(?:=|bằng|là)\s*{_VAL}", ctext_norm[m_poly_area.end("full") :], re.IGNORECASE | re.UNICODE):
+        if not has_ask_verb_pa or _RX_S157.match(ctext_norm[m_poly_area.end("full") :]):
             continue
-        is_multi_pa = bool(re.search(r"\b(?:và|cùng)\b|,.*tính", ctext_norm, re.IGNORECASE)) and not bool(m_sim_lead)
+        is_multi_pa = bool(_RX_S158.search(ctext_norm)) and not bool(m_sim_lead)
         q_pa = (
             _clean_quote(raw, ca, cb)
             if (not m_poly_area.group("full").lower().startswith("tính") or is_multi_pa)
@@ -4729,11 +4280,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
     # 7h. Segment length goals:
     # - "Tính độ dài đoạn thẳng nối <src> với <dst>"
     # - "(Tính )?độ dài (đoạn thẳng )?SC"
-    m_len_join = re.search(
-        rf"(?P<full>Tính\s+độ\s+dài\s+đoạn\s+thẳng\s+nối\s+(?P<a>.+?)\s+với\s+(?P<b>.+?)){_NEXT_GOAL_LOOKAHEAD}",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    )
+    m_len_join = _RX_S163.search(ctext_norm)
     if m_len_join:
         b_clean = _strip_trailing_goal_meta(m_len_join.group("b"))
         ref_a = builder.parse_point_or_described(m_len_join.group("a"), ca + m_len_join.start("a"))
@@ -4754,15 +4301,10 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
 
     # A length goal is a question, never an assignment: "Độ dài KL = 7." states a premise (run
     # `model1-integration-readiness` — read as a goal it made the Source Gate refuse NOT_ASKED_IN_SOURCE).
-    for m_len_seg in re.finditer(
-        rf"(?P<full>(?:tính\s+)?độ\s+dài(?:\s+(?:đoạn(?:\s+thẳng)?|đường\s+chéo|cạnh(?:\s+(?:bên|đáy))?))?\s+(?P<seg>{_PTS2}))(?![\w'])"
-        rf"(?!\s*(?:=|bằng|là)\s*{_VAL})",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_len_seg in _RX_S164.finditer(ctext_norm):
         seg_pts = _split_pts(m_len_seg.group("seg"))
         has_other_goal_in_clause = bool(
-            re.search(r"khoảng\s+cách|bán\s+kính|thể\s+tích|diện\s+tích|góc|tỉ\s+số", ctext_norm, re.IGNORECASE)
+            _RX_S165.search(ctext_norm)
         )
         q_ls = (
             _clean_quote(raw, ca + m_len_seg.start("full"), ca + m_len_seg.end("full"))
@@ -4792,15 +4334,11 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
 
     # 7i. Distance goals (fully composable over recursive point & line descriptors):
     df_spans: list[tuple[int, int]] = []
-    for m_dist_from in re.finditer(
-        rf"(?P<full>(?:(?:tính|tìm|xác\s+định)\s+)?(?:khoảng\s+cách|k/c)\s+từ\s+(?P<body>.+?)){_NEXT_GOAL_LOOKAHEAD}",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_dist_from in _RX_S166.finditer(ctext_norm):
         matched_df: tuple[str, dict[str, Any]] | None = None
         body_df = _strip_trailing_goal_meta(m_dist_from.group("body"))
         body_df_off = ca + m_dist_from.start("body")
-        for sp in reversed(list(re.finditer(r"\s+(?:đến|tới)\s+", body_df, re.IGNORECASE | re.UNICODE))):
+        for sp in reversed(list(_RX_S167.finditer(body_df))):
             src_str = body_df[: sp.start()].strip()
             dst_str = body_df[sp.end() :].strip()
             src_off = body_df_off + (len(body_df[: sp.start()]) - len(body_df[: sp.start()].lstrip()))
@@ -4828,7 +4366,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         if matched_df is not None:
             df_spans.append((m_dist_from.start("full"), m_dist_from.end("full")))
             q_df = _clean_quote(raw, ca + m_dist_from.start("full"), ca + m_dist_from.start("body") + len(body_df))
-            if not re.match(r"(?:tính|tìm|xác\s+định)\b", q_df, re.IGNORECASE):
+            if not _RX_S168.match(q_df):
                 q_df = _clean_quote(raw, ca, cb)
             builder.math_goals.append(
                 {
@@ -4842,17 +4380,13 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
             )
             mapped_goal = True
 
-    for m_dist_between in re.finditer(
-        rf"(?P<full>(?:(?:tính|tìm|xác\s+định)\s+)?(?:khoảng\s+cách|k/c)\s+giữa\s+(?:hai\s+đường\s+thẳng(?:\s+chéo\s+nhau)?\s+|hai\s+mặt\s+phẳng\s+)?(?P<body>.+?)){_NEXT_GOAL_LOOKAHEAD}",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_dist_between in _RX_S169.finditer(ctext_norm):
         if any(a <= m_dist_between.start("full") < b for a, b in df_spans):
             continue
         body_db = _strip_trailing_goal_meta(m_dist_between.group("body"))
         body_db_off = ca + m_dist_between.start("body")
         q_db = _clean_quote(raw, ca + m_dist_between.start("full"), ca + m_dist_between.start("body") + len(body_db))
-        if not re.match(r"(?:tính|tìm|xác\s+định)\b", q_db, re.IGNORECASE):
+        if not _RX_S168.match(q_db):
             q_db = _clean_quote(raw, ca, cb)
         for op1_s, o1, op2_s, o2 in _iter_top_splits(body_db):
             snap_db = builder._snapshot()
@@ -4897,11 +4431,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
             builder._restore(snap_db)
 
     # 7i-1b. Solid height goal: "tính chiều cao của hình chóp / khối chóp / tứ diện / lăng trụ"
-    for m_hgoal in re.finditer(
-        rf"(?:hãy\s+)?(?P<full>(?:tính|tìm|xác\s+định)\s+(?:độ\s+dài\s+)?(?:chiều|đường)\s+cao(?:\s+của\s+(?:(?:hình|khối)\s+)?(?:chóp|tứ\s+diện|lăng\s+trụ)(?:\s+[A-Z0-9'.]+)?)?)(?![\w']){_NEXT_GOAL_LOOKAHEAD}",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_hgoal in _RX_S170.finditer(ctext_norm):
         if builder._primary_solid_type == "pyramid" and "." in builder._primary_notation and len(builder._base_vertices) >= 3:
             apex_h = builder._primary_notation.split(".", 1)[0]
             q_hg = _clean_quote(raw, ca + m_hgoal.start("full"), ca + m_hgoal.end("full"))
@@ -4919,11 +4449,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
 
     # 7i-2. Affine Length Ratio & Polygon Area Ratio goals (`ext04`, `ext05`):
     # - "(Khi đó )?(tính|tìm) tỉ số KC/KB"
-    m_len_ratio = re.search(
-        rf"(?P<full>(?:Khi\s+đó\s+|Từ\s+đó\s+)?(?:(?:tính|tìm|xác\s+định)\s+)?(?:tỉ|tỷ)\s+số(?:\s+độ\s+dài)?\s+(?P<n>{_PTS2})\s*/\s*(?P<d>{_PTS2}))(?![\w'])",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    )
+    m_len_ratio = _RX_S171.search(ctext_norm)
     if m_len_ratio:
         q_lr = _clean_quote(raw, ca + m_len_ratio.start("full"), ca + m_len_ratio.end("full"))
         builder.math_goals.append(
@@ -4939,11 +4465,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         mapped_goal = True
 
     # - "(Tính )?S1/S2" or "Tính tỉ số diện tích tam giác SMI và tứ giác BCEM"
-    m_area_ratio = re.search(
-        rf"(?P<full>(?:Khi\s+đó\s+|Từ\s+đó\s+)?(?:(?:tính|tìm|xác\s+định)\s+)(?:(?:(?P<tiso>(?:tỉ|tỷ)\s+số(?:\s+diện\s+tích)?)\s+)?(?P<sn>S\d+)\s*/\s*(?P<sd>S\d+)|(?:(?:tỉ|tỷ)\s+số(?:\s+diện\s+tích)?(?:\s+(?:của|giữa))?\s+)?S\s*(?:_|\()?\s*(?P<n1>{_PTS3_6})\s*\)?\s*/\s*S\s*(?:_|\()?\s*(?P<d1>{_PTS3_6})\s*\)?|(?:tỉ|tỷ)\s+số\s+diện\s+tích(?:\s+(?:của|giữa))?\s+(?:(?:tam\s+giác|tứ\s+giác|đa\s+giác|hình\s+\w+)\s+)?(?P<n2>{_PTS3_6})\s+(?:và|với|trên|so\s+với)\s+(?:diện\s+tích(?:\s+của)?\s+)?(?:(?:tam\s+giác|tứ\s+giác|đa\s+giác|hình\s+\w+)\s+)?(?P<d2>{_PTS3_6})))(?![\w'])",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    )
+    m_area_ratio = _RX_S172.search(ctext_norm)
     if m_area_ratio:
         poly_n: list[str] | None = None
         poly_d: list[str] | None = None
@@ -4972,11 +4494,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
 
     # 7j. Angle goals:
     # - Missing plane clarification: "Tính góc giữa SB và mặt phẳng." (`N4`, `HB41`, `S2-C-C04`)
-    m_ang_missing = re.search(
-        rf"(?P<full>Tính\s+góc\s+giữa\s+(?:đường\s+thẳng\s+|cạnh\s+)?(?P<ln>{_PTS2})\s+và\s+mặt\s+phẳng)\s*$",
-        ctext_norm.strip(),
-        re.IGNORECASE | re.UNICODE,
-    )
+    m_ang_missing = _RX_S173.search(ctext_norm.strip())
     if m_ang_missing:
         q_am = _clean_quote(raw, ca + m_ang_missing.start("full"), ca + m_ang_missing.end("full"))
         if builder._base_vertices:
@@ -5006,28 +4524,24 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         return
 
     # - Angle between line(s) (named or with described endpoints via A3/NC-D2_E1) and plane(s):
-    for m_ang in re.finditer(
-        rf"(?P<full>(?:(?:Tính|Tìm|Xác\s+định)\s+)?(?:số\s+đo\s+(?:của\s+)?)?góc\s+(?:giữa|tạo\s+bởi|hợp\s+bởi)\s+(?:hai\s+(?:đường\s+thẳng|mặt\s+phẳng)\s+)?(?P<body>.+?)){_NEXT_GOAL_LOOKAHEAD}",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_ang in _RX_S174.finditer(ctext_norm):
         if any(a <= m_ang.start("full") < b for a, b in angle_spans):
             continue
-        if re.search(rf"\b(?:bằng|là)\s*{_VAL}\s*(?:°|độ\b)|\s=\s*{_VAL}", m_ang.group("body"), re.IGNORECASE):
+        if _RX_S175.search(m_ang.group("body")):
             continue
         body_ang = _strip_trailing_goal_meta(m_ang.group("body"))
         body_ang_off = ca + m_ang.start("body")
         ang_end_abs = ca + m_ang.start("body") + len(body_ang)
         req_deg = bool(
-            re.search(r"\bsố\s+đo\b", m_ang.group("full"), re.IGNORECASE)
-            or re.search(r"\b(?:theo|bằng|tính\s+bằng)\s+(?:đơn\s+vị(?:\s+góc)?\s+)?độ\b|\(\s*(?:đơn\s+vị(?:\s+góc)?\s*:?\s*)?độ\s*\)", m_ang.group("body")[len(body_ang):], re.IGNORECASE)
+            _RX_S176.search(m_ang.group("full"))
+            or _RX_S177.search(m_ang.group("body")[len(body_ang):])
         )
         ang_extra: dict[str, Any] = {"requested_unit": "deg"} if req_deg else {}
         day_pts = list(builder._base_vertices) if len(builder._base_vertices) >= 3 else None
 
-        if re.fullmatch(r"(?:một\s+)?cạnh\s+bên\s+(?:và|với)\s+(?:mặt\s+phẳng\s+|mặt\s+)?đáy", body_ang, re.IGNORECASE):
+        if _RX_S178.fullmatch(body_ang):
             q_ang = _clean_quote(raw, ca + m_ang.start("full"), ang_end_abs)
-            if not re.match(r"(?:tính|tìm|xác\s+định|số\s+đo|góc)\b", q_ang, re.IGNORECASE):
+            if not _RX_S179.match(q_ang):
                 q_ang = _clean_quote(raw, ca, cb)
             angle_spans.append((m_ang.start("full"), m_ang.end("full")))
             notation = str(builder._primary_notation or "")
@@ -5072,7 +4586,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
                 builder._restore(snap_a)
             if ang_target is not None:
                 q_ang = _clean_quote(raw, ca + m_ang.start("full"), ang_end_abs)
-                if not re.match(r"(?:tính|tìm|xác\s+định|số\s+đo|góc)\b", q_ang, re.IGNORECASE):
+                if not _RX_S179.match(q_ang):
                     q_ang = _clean_quote(raw, ca, cb)
                 angle_spans.append((m_ang.start("full"), m_ang.end("full")))
                 builder.math_goals.append(
@@ -5103,8 +4617,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
     # makes the triangle right-angled at one vertex V (a line ⊥ plane through V, or a stated right angle at V), the two
     # equal sides can only be the legs at V (the hypotenuse is strictly longest): the definition reads as one equality,
     # quoted by the phrase itself. Without such a right angle the apex is unknown and the phrase stays unread.
-    for m_can in re.finditer(rf"(?P<full>tam\s+giác\s+(?P<v>{_PTS3})\s+cân)(?![\w'])(?!\s+(?:tại|ở))", ctext_norm,
-                             re.IGNORECASE | re.UNICODE):
+    for m_can in _RX_S180.finditer(ctext_norm):
         tri = _split_pts(m_can.group("v"))
         dinh_vuong = _right_angle_vertex(builder.premises, tri)
         if len(set(tri)) != 3 or dinh_vuong is None:
@@ -5120,11 +4633,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         mapped_fact = True
 
     # Equal-leg bare right triangle ("đáy ABC là tam giác vuông, AB = BC = a" or "tam giác ABC vuông, AB = AC = a")
-    for m_bare_rt in re.finditer(
-        rf"(?P<full>(?:đáy(?:\s+(?P<verts>{_PTS3}))?\s+(?:là\s+tam\s+giác\s+(?:(?P<verts2>{_PTS3})\s+)?)?|tam\s+giác\s+(?P<verts3>{_PTS3})\s+)vuông)(?![\w'])(?!\s*(?:tại|ở|cân|cạnh)\b)",
-        ctext_norm,
-        re.IGNORECASE | re.UNICODE,
-    ):
+    for m_bare_rt in _RX_S181.finditer(ctext_norm):
         exp_v = m_bare_rt.group("verts") or m_bare_rt.group("verts2") or m_bare_rt.group("verts3")
         tri = _split_pts(exp_v) if exp_v else list(builder._base_vertices)
         if len(tri) != 3 or len(set(tri)) != 3 or _right_angle_vertex(builder.premises, tri) is not None:
@@ -5142,7 +4651,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
             elif pk_p == "segment_length":
                 es = frozenset(pa_p.get("segment") or ())
                 if es in tri_edges and pa_p.get("value") is not None:
-                    len_by_edge.setdefault(es, set()).add(re.sub(r"\s+", "", str(pa_p["value"])))
+                    len_by_edge.setdefault(es, set()).add(_RX_S019.sub("", str(pa_p["value"])))
         for idx_i, e1 in enumerate(tri_edges):
             for e2 in tri_edges[idx_i + 1 :]:
                 if len_by_edge.get(e1) and len_by_edge.get(e2) and (len_by_edge[e1] & len_by_edge[e2]):
@@ -5174,27 +4683,8 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         # 1) Every `=` in `ctext_norm` must belong to a recognized equality construct
         if "=" in ctext_norm:
             eq_spans: list[tuple[int, int]] = list(angle_spans)
-            for eq_pat in (
-                rf"(?:có\s+)?(?:tất\s+cả\s+(?:các\s+)?|mọi\s+)cạnh(?:\s+đều)?\s*=\s*{_VAL}{_OPT_ANY_UNIT_TAIL}",
-                rf"(?:độ\s+dài\s+(?:của\s+)?)?(?:chiều|đường)\s+cao(?:\s+của\s+(?:(?:hình|khối)\s+)?(?:chóp|lăng\s+trụ|hộp(?:\s+chữ\s+nhật)?|lập\s+phương|tứ\s+diện)(?:\s+(?:đứng|đều|xiên|tam\s+giác|tứ\s+giác|lục\s+giác|chữ\s+nhật))*(?:\s+[A-Z0-9'.]+)?)?\s*=\s*{_VAL}",
-                rf"(?:độ\s+dài\s+(?:của\s+)?)?(?:cạnh\s+đáy|cạnh\s+bên)(?:\s+của\s+(?:hình|khối)\s+(?:chóp|lăng\s+trụ|hộp|lập\s+phương|tứ\s+diện)(?:\s+[A-Z0-9'.]+)?)?\s*=\s*{_VAL}",
-                rf"(?:đường|chiều)\s+cao\s+{_PTS2}\s+của\s+(?:tam\s+giác|[Δ∆△])\s*{_PTS3}\s*=\s*{_VAL}",
-                rf"đường\s+cao\s+{_PTS2}\s*=\s*{_VAL}{_OPT_ANY_UNIT_TAIL}",
-                rf"(?<![\w'./]){_PTS2}\s*=\s*{_PTS2}(?:\s*=\s*{_PTS2})?\s*=\s*{_VAL}{_OPT_ANY_UNIT_TAIL}(?![\w'])",
-                rf"(?:Đường\s+sinh\s+)?(?<![\w'./]){_PTS2}\s*=\s*{_VAL}{_OPT_ANY_UNIT_TAIL}(?![\s]*=)(?![\w'])",
-                rf"(?:(?:độ\s+dài|cạnh|đoạn(?:\s+thẳng)?)\s+)?(?<![\w'./]){_PTS2}\s*=\s*(?:{_SCALAR_COEFF}\s*(?:lần\s+|\.\s*|\*\s*)?{_PTS2}|{_PTS2}\s*/\s*\d+)(?![\w'])",
-                rf"(?<![\w'./]){_PTS2}\s*/\s*{_PTS2}\s*=\s*{_VAL}{_OPT_ANY_UNIT_TAIL}(?![\w'])",
-                rf"(?:tỉ|tỷ)\s+số(?:\s+độ\s+dài)?(?:\s+(?:giữa|của))?(?:\s+hai)?(?:\s+(?:cạnh|đoạn(?:\s+thẳng)?))?\s+(?:{_PTS2}\s+(?:và|với)\s+{_PTS2}|(?:cạnh\s+bên|cạnh\s+đáy)\s+(?:và|với)\s+(?:cạnh\s+đáy|cạnh\s+bên))\s*=\s*{_VAL}{_OPT_ANY_UNIT_TAIL}",
-                rf"diện\s+tích(?:\s+của)?\s+(?:(?:hình\s+vuông|hình\s+chữ\s+nhật|tam\s+giác\s+đều|tam\s+giác|tứ\s+giác|mặt\s+bên|mặt\s+đáy|đáy)\s+)?\(?{_PTS3_6}\)?\s*=\s*{_VAL}{_OPT_ANY_UNIT_TAIL}",
-                rf"(?:hình\s+vuông|hình\s+chữ\s+nhật|tam\s+giác\s+đều|tam\s+giác|tứ\s+giác|mặt\s+bên|mặt\s+đáy)\s+\(?{_PTS3_6}\)?\s+có\s+diện\s+tích\s*=\s*{_VAL}{_OPT_ANY_UNIT_TAIL}",
-                rf"diện\s+tích(?:\s+của)?\s+(?:mặt\s+)?đáy\s*=\s*{_VAL}{_OPT_ANY_UNIT_TAIL}",
-                rf"(?<![\w'.])(?-i:S)\s*(?:_|\()\s*\{{?\s*{_PTS3_6}\s*\}}?\s*\)?\s*=\s*{_VAL}{_OPT_ANY_UNIT_TAIL}",
-                rf"thể\s+tích(?:\s+của)?(?:\s+(?:(?:hình|khối)\s+)?(?:chóp|lăng\s+trụ|hộp(?:\s+chữ\s+nhật)?|lập\s+phương|tứ\s+diện)(?:\s+(?:đứng|đều|xiên|tam\s+giác|tứ\s+giác|lục\s+giác|chữ\s+nhật))*(?:\s+[A-Z0-9'.]+)?|\s+[A-Z0-9'.]+)?\s*=\s*{_VAL}{_OPT_ANY_UNIT_TAIL}",
-                rf"(?:(?:hình|khối)\s+)?(?:chóp|lăng\s+trụ|hộp(?:\s+chữ\s+nhật)?|lập\s+phương|tứ\s+diện)(?:\s+(?:đứng|đều|xiên|tam\s+giác|tứ\s+giác|lục\s+giác|chữ\s+nhật))*\s+[A-Z0-9'.]+\s+có\s+thể\s+tích\s*=\s*{_VAL}{_OPT_ANY_UNIT_TAIL}",
-                rf"(?<![\w'.])(?-i:V)\s*(?:_|\()\s*\{{?\s*[A-Z0-9'.]+\s*\}}?\s*\)?\s*=\s*{_VAL}{_OPT_ANY_UNIT_TAIL}",
-                rf",?\s*(?:sao\s+cho|thỏa\s+mãn|với|biết(?:\s+rằng)?|mà)\s+{_PTS2}\s*=\s*\d+\s*/\s*\d+\s*{_PTS2}(?![\w'])",
-            ):
-                for m_eq in re.finditer(eq_pat, ctext_norm, re.IGNORECASE | re.UNICODE):
+            for eq_re in _RE_EQ_COVERAGE_PATTERNS:
+                for m_eq in eq_re.finditer(ctext_norm):
                     eq_spans.append((m_eq.start(), m_eq.end()))
             # Bare segment equalities count only when the rule above actually built their `equal_length` premises.
             if any(p["kind"] == "equal_length" for p in clause_premises):
@@ -5202,10 +4692,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
                     eq_spans.append((m_eq.start("full"), m_eq.end("full")))
             # Part-to-part ratio ("SE = 3EC") counts only when 5b-3 actually built its `point_divides_segment`.
             if any(p["kind"] == "point_divides_segment" for p in clause_premises):
-                for m_eq in re.finditer(
-                    rf",?\s*(?:sao\s+cho|thỏa\s+mãn|với|biết(?:\s+rằng)?|mà)\s+{_PTS2}\s*=\s*\d+(?:\s*/\s*\d+)?\s*{_PTS2}(?![\w'/])",
-                    ctext_norm, re.IGNORECASE | re.UNICODE,
-                ):
+                for m_eq in _RX_S182.finditer(ctext_norm):
                     eq_spans.append((m_eq.start(), m_eq.end()))
             for eq_idx, ch in enumerate(ctext_norm):
                 if ch == "=" and not any(a <= eq_idx < b for a, b in eq_spans):
@@ -5218,7 +4705,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         # 2) Any `∥` or `song song` must belong to a recognized section or trapezoid parallel construct
         has_trap_parallel = any(p["kind"] in ("trapezoid", "isosceles_trapezoid") for p in clause_premises)
         if ("∥" in ctext_norm and not has_trap_parallel) or (
-            re.search(r"\bsong\s+song\b", ctext_norm, re.IGNORECASE)
+            _RX_S183.search(ctext_norm)
             and not clause_sections
             and not has_trap_parallel
         ):
@@ -5229,8 +4716,8 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
             return
 
         # 2b) Any `⊥` or `vuông góc` (outside `hình chiếu vuông góc`) must be backed by a perpendicularity premise/section/described_point
-        ctext_no_hcvg = re.sub(r"\bhình\s+chiếu\s+vuông\s+góc\b", " ", ctext_norm, flags=re.IGNORECASE)
-        if "⊥" in ctext_no_hcvg or re.search(r"\bvuông\s+góc\b", ctext_no_hcvg, re.IGNORECASE):
+        ctext_no_hcvg = _RX_S184.sub(" ", ctext_norm)
+        if "⊥" in ctext_no_hcvg or _RX_S185.search(ctext_no_hcvg):
             has_perp_item = (
                 any(
                     p["kind"]
@@ -5251,7 +4738,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
                 return
 
         # 3) Every `∠`, standalone `góc` (outside `vuông góc` / `góc chiếu`), or `hợp với` / `tạo với` must lie inside a parsed `angle_spans`
-        for m_ang_tok in re.finditer(r"∠|\bgóc\b|\b(?:hợp|tạo)\s+với\b", ctext_norm, re.IGNORECASE | re.UNICODE):
+        for m_ang_tok in _RX_S186.finditer(ctext_norm):
             s_tok = m_ang_tok.start()
             if ctext_norm[max(0, s_tok - 6) : m_ang_tok.end()].lower().endswith("vuông góc"):
                 continue
@@ -5267,14 +4754,14 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         # 4) Unsupported geometric shape / relation / negation / conditional sub-clause inside the sentence
         prem_kinds = {p["kind"] for p in clause_premises}
         unbacked_base_shape = (
-            (bool(re.search(r"\bhình\s+thoi\b", ctext_norm, re.IGNORECASE)) and "rhombus" not in prem_kinds)
-            or (bool(re.search(r"\bhình\s+bình\s+hành\b", ctext_norm, re.IGNORECASE)) and "parallelogram" not in prem_kinds)
+            (bool(_RX_S187.search(ctext_norm)) and "rhombus" not in prem_kinds)
+            or (bool(_RX_S188.search(ctext_norm)) and "parallelogram" not in prem_kinds)
             or (
-                bool(re.search(r"\bhình\s+thang\b", ctext_norm, re.IGNORECASE))
+                bool(_RX_S189.search(ctext_norm))
                 and not (prem_kinds & {"trapezoid", "isosceles_trapezoid", "right_angle"})
             )
             or (
-                bool(re.search(r"\btam\s+giác\s+cân\b|(?<!vuông\s)\bcân\s+(?:tại|ở)\b", ctext_norm, re.IGNORECASE))
+                bool(_RX_S190.search(ctext_norm))
                 and "equal_length" not in prem_kinds
             )
         )
@@ -5296,7 +4783,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
             return
 
         # 5) Named point introduction `Gọi <P> là ...` where `<P>` was not bound in premises or solids
-        for m_goi_pt in re.finditer(rf"\bGọi\s+(?P<pt>{_PT})\s+là\b", ctext_norm, re.IGNORECASE | re.UNICODE):
+        for m_goi_pt in _RX_S191.finditer(ctext_norm):
             pt_name = m_goi_pt.group("pt")
             if not pt_name[0].isupper():
                 continue
@@ -5323,12 +4810,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
                 return
 
         # 6) Compound goal completeness: if two scalar goal quantities are joined by `và`/`cùng`, must have >= 2 math_goals
-        _q_kw = r"(?:diện\s+tích|thể\s+tích|khoảng\s+cách|k/c|độ\s+dài|bán\s+kính|góc\s+(?:giữa|tạo\s+bởi|hợp\s+bởi)|tỉ\s+số|chu\s+vi)"
-        if mapped_goal and re.search(
-            rf"\b{_q_kw}\b.+?\b(?:và|cùng)\s+(?:tính\s+)?{_q_kw}\b",
-            ctext_norm,
-            re.IGNORECASE | re.UNICODE,
-        ):
+        if mapped_goal and _RE_COMPOUND_GOAL_KW.search(ctext_norm):
             if len(clause_goals) < 2:
                 mapped_goal = False
                 mapped_fact = False
@@ -5850,6 +5332,249 @@ def _resolve_late_regular_polygon_dimension(builder: "_AstBuilder") -> None:
                 continue
         keep.append(u)
     builder.unresolved[:] = keep
+
+
+
+# ── Precompiled Static Regex Table (Phase D.2 P8 — compiled once at import) ────────────────────────────────────────
+_RX_S001 = re.compile(r"(?P<k>\d*)√(?P<r>\d+)(?P<sym>(?-i:[a-z]))(?P<d>/\d+)?")
+_RX_S002 = re.compile(_PT)
+_RX_S003 = re.compile(r"(?<![\w'])B\s*[.)]\s*\S.*(?<![\w'])C\s*[.)]\s*\S")
+_RX_S004 = re.compile(r"(?P<stem_end>(?:(?<!\w)(?i:bằng|là)|[.?:)]|\n)\s*:?)\s+(?=(?<![\w'])[A-D]\s*[.)]\s*\S)")
+_RX_S005 = re.compile(r"\n\s*[A-D]\s*[.]\s*$")
+_RX_S006 = re.compile(r"(?<=\d)º")
+_RX_S007 = re.compile(r"(?m)^(\s*(?:Câu|Bài)\s+\d+)\s*\((?:VD|VDC|TH|NB)\)\s*:?\s*", re.IGNORECASE)
+_RX_S008 = re.compile(r"[Δ∆△]\s*(?=[A-Z]{3}\b)")
+_RX_S009 = re.compile(r"(?m)^(\s*[a-d])\.(?=\s+[A-ZĐÀ-Ỹ])")
+_RX_S010 = re.compile(r"\b([A-Z][0-9']*)\.([A-Z][0-9']*)(?=\s+(?i:là|thuộc|nằm)\b)")
+_RX_S011 = re.compile(r"(?<![a-zà-ỹ])(?:[A-Z][0-9']*)+$")
+_RX_S012 = re.compile(r"^\s*(?:[A-Z][0-9']*)+(?:\s*(?:[,;.]|\b(?i:và|lần\s+lượt)\b)|\s*$)")
+_RX_S013 = re.compile(r"(?<=[0-9a-zA-Z'°²³\)])(?<!:)(?<!,)(?<!;)\s+(?=(?-i:(?:Khoảng\s+cách|Thể\s+tích|Diện\s+tích|Số\s+đo|Góc|Tính|Tìm|Xác\s+định)\b))")
+_RX_S014 = re.compile(r"(?:^|\b(?:và|rồi|thì|nên|hãy|em|của|là|tức|về|với|theo|hoặc|biết|rằng))$")
+_RX_S015 = re.compile(r"(?:Khoảng\s+cách\s+(?:từ|giữa)|Thể\s+tích\b|Diện\s+tích\b|Số\s+đo\b|Góc\s+(?:giữa|tạo|hợp)|(?:Tính|Tìm|Xác\s+định)\s+(?:thể|diện|khoảng|góc|độ|tỉ|tỷ|thiết))")
+_RX_S016 = re.compile(r"[a-d]")
+_RX_S017 = re.compile(r"\.\s+[A-ZĐÀ-Ỹ]")
+_RX_S018 = re.compile(r"[a-d]\)\s+(?=[A-ZĐÀ-Ỹ])")
+_RX_S019 = re.compile(r"\s+")
+_RX_S020 = re.compile(rf"(?:(?:mặt\s+phẳng|mp|mặt\s+bên|mặt\s+đáy)\s*)?\((?P<pl>{_PTS3_6})\)"
+            rf"|(?:mặt\s+phẳng|mp|mặt\s+bên|mặt\s+đáy)\s+(?P<pl_nb>{_PTS3_6})(?![\w'])"
+            rf"|(?P<pld>(?:mặt\s+phẳng\s+|mặt\s+)?đáy)(?![\w'])", _RE_IU)
+_RX_S021 = re.compile(rf"(?:(?:đường\s+thẳng|đt|cạnh(?:\s+bên|\s+đáy)?|đoạn(?:\s+thẳng)?)\s+)?(?P<pts>{_PTS2})(?![\w'])", _RE_IU)
+_RX_S022 = re.compile(r"(?:(?:đường\s+thẳng|đt|đoạn(?:\s+thẳng)?)\s+)?(?:nối|đi\s+qua)\s+(?P<body>.+)", _RE_IU)
+_RX_S023 = re.compile(rf"(?:điểm\s+)?(?P<p>{_PT})", _RE_IU)
+_RX_S024 = re.compile(r"hình\s+chiếu\b", re.IGNORECASE)
+_RX_S025 = re.compile(r"hình\s+chiếu(?:\s+vuông\s+góc)?\s+của(?:\s+điểm)?\s+", _RE_IU)
+_RX_S026 = re.compile(r"\s+(?:lên|trên)\s+", _RE_IU)
+_RX_S027 = re.compile(r"(?:trung\s+điểm|điểm\s+chính\s+giữa)(?:\s+của)?\s+(?:đoạn\s+thẳng\s+|đoạn\s+|cạnh\s+)?(?:nối|đi\s+qua)\s+(?P<body>.+)", _RE_IU)
+_RX_S028 = re.compile(rf"giao\s+điểm(?:\s+của)?\s+(?P<line>.+?)\s+(?:và|với)\s+(?:(?:mặt\s+phẳng|mp|mặt\s+bên|mặt\s+đáy)\s*)?\((?P<plane>{_PTS3_6})\)", _RE_IU)
+_RX_S029 = re.compile(r"giao\s+điểm(?:\s+của)?(?:\s+hai\s+đường\s+thẳng)?\s+(?P<body>.+)", _RE_IU)
+_RX_S030 = re.compile(r"(\S+)\s*$")
+_RX_S031 = re.compile(r"\s*(\S+?)(?=[,;.)]|\s|$)")
+_RX_S032 = re.compile(r"(?:\s*(?:[,;.)]|$)|\s+(?:và|lần\s+lượt|là|đôi|cùng|tương\s+ứng)(?!\w))", re.IGNORECASE)
+_RX_S033 = re.compile(r"(?:\bcạnh(?:\s+đáy|\s+bên)?(?:\s+bằng)?\s+|\b(?:chiều|đường)\s+cao(?:\s+bằng)?\s+|\=\s*)(?:\d*a(?:√\d+)?(?:/\d+)?|\d*√\d+a(?:/\d+)?)\b")
+_RX_S034 = re.compile(r"(?P<q>Trong\s+không\s+gian\s+Oxyz"
+        r"|hình\s+chóp\s+cụt(?:\s+đều)?(?:\s+[A-Z0-9'.]+)?"
+        r"|Tìm\s+giá\s+trị\s+(?:lớn\s+nhất|nhỏ\s+nhất).*"
+        r"|Hỏi\s+sau\s+bao\s+nhiêu\s+phút.*"
+        r"|Tìm\s+tập\s+hợp\s+các\s+điểm.*"
+        r"|Dựng\s+ảnh\s+của\s+.*qua\s+phép\s+tịnh\s+tiến.*"
+        r"|Chứng\s+minh(?:\s+rằng)?.*)", _RE_IU)
+_RX_S035 = re.compile(rf"(?P<p>{_PT})\s+là\s+góc\s+chiếu\s+của\s+hình\s+lăng\s+trụ(?:\s+xiên)?", _RE_IU)
+_RX_S036 = re.compile(rf"Gọi\s+(?P<h>{_PT})\s+là\s+hình\s+chiếu(?:\s+vuông\s+góc)?\s+của\s+(?P<s>{_PT})\s*$", _RE_IU)
+_RX_S037 = re.compile(r"(?P<v>Mô\s+phỏng|Vẽ|Dựng|Biểu\s+diễn|Hiển\s+thị|Cho)\s+(?:hình|khối)\s+(?:lăng\s+trụ|chóp|hộp|tứ\s+diện|lập\s+phương)(?:\s+(?:đó|này|đã\s+cho|trên))?", re.IGNORECASE)
+_RX_S038 = re.compile(r"(?P<q>trung\s+điểm\s+của\s+một\s+cạnh(?:\s+bên|\s+đáy)?|trực\s+tâm\s+của\s+một\s+tam\s+giác[^.?!]*?đến|hình\s+chiếu\s+vuông\s+góc\s+của\s+[A-Z0-9']+\s+đến\b)", _RE_IU)
+_RX_S039 = re.compile(r"hình\s+chiếu\s+vuông\s+góc\s+của\s+[A-Z0-9']+", re.IGNORECASE)
+_RX_S040 = re.compile(rf"Hai\s+hình\s+chóp\s+(?P<s1>{_PT}\.{_PTS3_6})\s+và\s+(?P<s2>{_PT}\.{_PTS3_6})\s+có\s+mặt\s+chung\s+\(?(?P<face>{_PTS3_6})\)?", _RE_IU)
+_RX_S041 = re.compile(r"\b(?:tỉ|tỷ)\s+số\s+thể\s+tích\b", re.IGNORECASE)
+_RX_S042 = re.compile(r"(?:\b(?:Hai|2)\s+(?:hình\s+|khối\s+)?(?:tứ\s+diện|chóp|lăng\s+trụ(?:\s+đứng|\s+đều)?)\s+"
+            r"(?P<s1>[A-Z][0-9]*'?(?:\.?[A-Z0-9']+){2,6})\s+và\s+(?:(?:hình\s+|khối\s+)?(?:tứ\s+diện|chóp|lăng\s+trụ(?:\s+đứng|\s+đều)?)\s+)?(?P<s2>[A-Z][0-9]*'?(?:\.?[A-Z0-9']+){2,6})"
+            r"|\b(?:hình\s+|khối\s+)?(?:tứ\s+diện|chóp|lăng\s+trụ(?:\s+đứng|\s+đều)?)\s+"
+            r"(?P<s3>[A-Z][0-9]*'?(?:\.?[A-Z0-9']+){2,6})\s+và\s+(?:hình\s+|khối\s+)?(?:tứ\s+diện|chóp|lăng\s+trụ(?:\s+đứng|\s+đều)?)\s+(?P<s4>[A-Z][0-9]*'?(?:\.?[A-Z0-9']+){2,6}))(?![A-Z0-9'])", _RE_IU)
+_RX_S043 = re.compile(rf"(?P<lead>{_SOLID_LEAD}\s+)?(?P<core>(?:hình|khối)\s+chóp(?:\s+(?:tứ\s+giác|tam\s+giác|lục\s+giác))?\s+đều\s+(?P<not>{_PT}\.{_PTS3_6}))", _RE_IU)
+_RX_S044 = re.compile(rf"(?:có\s+)?(?:tất\s+cả\s+(?:các\s+)?|mọi\s+)cạnh(?:\s+đều)?\s*(?:bằng|=|là)\s*(?P<val>{_VAL}){_OPT_LEN_UNIT_TAIL}", _RE_IU)
+_RX_S045 = re.compile(r"(?:có\s+)?(?:(?:tất\s+cả\s+(?:các\s+)?|mọi\s+|các\s+)cạnh(?:\s+đều)?\s+bằng\s+nhau|(?:các\s+)?cạnh\s+bên(?:\s+đều)?\s+bằng\s+cạnh\s+đáy)(?!\w)", _RE_IU)
+_RX_S046 = re.compile(rf"(?P<lead>{_SOLID_LEAD}\s+)?(?P<core>(?<![\w'])(?:(?:hình|khối)\s+)?ch[oó]p\s+(?P<not>{_PT}\.{_PTS3_6}))(?![\w'.])", _RE_IU)
+_RX_S047 = re.compile(rf"(?P<lead>{_SOLID_LEAD}\s+)?(?P<core>(?:(?:hình|khối)\s+)?tứ\s+diện(?:\s+(?P<reg>đều))?\s+(?P<pts>{_PT}\.{_PTS3}|{_PTS4}))(?![\w'.])", _RE_IU)
+_RX_S048 = re.compile(rf"cạnh\s+(?:bằng\s+|là\s+|=\s*)?(?P<val>{_VAL}){_OPT_LEN_UNIT_TAIL}", _RE_IU)
+_RX_S049 = re.compile(rf"(?P<lead>{_SOLID_LEAD}\s+)?(?:hình|khối)\s+lập\s+phương\s+(?P<not>{_PTS4}\.{_PTS4})(?P<tail>\s+(?:có\s+)?cạnh\s+(?:bằng\s+|là\s+|=\s*)?(?P<val>{_VAL}){_OPT_LEN_UNIT_TAIL})?", _RE_IU)
+_RX_S050 = re.compile(rf"(?P<lead>{_SOLID_LEAD}\s+)?(?:hình|khối)\s+hộp\s+chữ\s+nhật\s+(?P<not>{_PTS4}\.{_PTS4})", _RE_IU)
+_RX_S051 = re.compile(rf"(?P<lead>{_SOLID_LEAD}\s+)?(?:(?:hình|khối)\s+)?lăng\s+trụ(?:\s+(?P<mod>đứng|đều|tam\s+giác\s+đều|tứ\s+giác\s+đều|lục\s+giác\s+đều|xiên))?\s+(?P<not>{_PTS3_6}\.{_PTS3_6}|(?P<nd>(?:[A-Z](?!['′]))+(?:[A-Z]['′])+)(?![\w'′]))", _RE_IU)
+_RX_S052 = re.compile(rf"(?:có\s+)?cạnh(?:\s+đáy)?\s+(?:bằng\s+|=\s*)?(?P<val>{_VAL})", _RE_IU)
+_RX_S053 = re.compile(rf"Cho\s+mặt\s+cầu\s+tâm\s+(?P<c>{_PT})\s*,\s*điểm\s+(?P<r>{_PT})\s+thuộc\s+mặt\s+cầu\s*,\s*bán\s+kính\s+(?:bằng\s+)?(?P<rad>{_VAL})", _RE_IU)
+_RX_S054 = re.compile(rf"Cho\s+hình\s+trụ\s+có\s+tâm\s+hai\s+đáy\s+là\s+(?P<c>{_PT})\s+và\s+(?P<t>{_PT})\s*,\s*điểm\s+(?P<r>{_PT})\s+thuộc\s+đường\s+tròn\s+đáy\s+tâm\s+(?P=c)\s*,\s*bán\s+kính\s+đáy\s+(?:bằng\s+)?(?P<rad>{_VAL})(?:\s+và\s+chiều\s+cao\s+(?:bằng\s+)?(?P<h>{_VAL}))?", _RE_IU)
+_RX_S055 = re.compile(rf"Cho\s+hình\s+nón\s+đỉnh\s+(?P<ap>{_PT})\s*,\s*đáy\s+là\s+đường\s+tròn\s+tâm\s+(?P<c>{_PT})\s*,\s*điểm\s+(?P<r>{_PT})\s+thuộc\s+đường\s+tròn\s+đáy\s*,\s*bán\s+kính\s+đáy\s+(?:bằng\s+)?(?P<rad>{_VAL})(?:\s+và\s+chiều\s+cao\s+(?:bằng\s+)?(?P<h>{_VAL}))?", _RE_IU)
+_RX_S056 = re.compile(rf"Gọi\s+\((?P<name>{_PT})\)\s+là\s+mặt\s+cầu(?:\s+có\s+tâm\s+(?P<center>{_PT}))?\s+(?P<rel>ngoại\s+tiếp|nội\s+tiếp)\s+(?:hình\s+chóp|khối\s+chóp|hình\s+lập\s+phương|khối\s+lập\s+phương|hình\s+lăng\s+trụ|lăng\s+trụ)\s+(?P<target>{_PT}\.{_PTS3_6}|{_PTS3_6}\.{_PTS3_6})", _RE_IU)
+_RX_S057 = re.compile(rf"Gọi\s+(?P<center>{_PT})\s+là\s+tâm\s+mặt\s+cầu\s+(?P<rel>ngoại\s+tiếp|nội\s+tiếp)\s+(?:hình\s+chóp|khối\s+chóp|hình\s+lập\s+phương|hình\s+lăng\s+trụ|lăng\s+trụ)\s+(?P<target>{_PT}\.{_PTS3_6}|{_PTS3_6}\.{_PTS3_6})", _RE_IU)
+_RX_S058 = re.compile(rf"Mặt\s+cầu\s+\((?P<sname>{_PT})\)\s+tiếp\s+xúc\s+với\s+(?:mặt\s+phẳng\s+|mp\s*)?\((?P<plane>{_PTS3_6})\)\s+tại\s+(?P<pt>{_PT})", _RE_IU)
+_RX_S059 = re.compile(rf"(?P<full>đáy(?:\s+(?P<verts>{_PTS3_6}))?\s+là\s+(?P<shape>hình\s+vuông|tam\s+giác\s+đều|lục\s+giác\s+đều)(?:\s+(?P<verts2>{_PTS3_6})(?![\w']))?(?:\s*(?:,\s*)?(?:có\s+)?tâm(?:\s+đối\s+xứng)?(?:\s+là)?\s+(?P<ctr0>{_PT})(?![\w']))?(?:\s*(?:,\s*)?(?:có\s+)?cạnh\s+(?:bằng\s+)?(?P<side>{_VAL}){_OPT_LEN_UNIT_TAIL})?(?:\s*(?:,\s*)?(?:có\s+)?tâm(?:\s+đối\s+xứng)?(?:\s+là)?\s+(?P<ctr>{_PT})(?![\w']))?)", _RE_IU)
+_RX_S060 = re.compile(r"\s*(?:[.,]\s*)?(?:có\s+)?(?:chung\s+)?(?:mặt\s+)?", re.IGNORECASE)
+_RX_S061 = re.compile(rf"(?P<full>{_BASE_NAMED_LEAD}(?P<verts>{_PTS3_6})\s+là\s+(?:một\s+)?(?P<shape>hình\s+vuông|tam\s+giác\s+đều|lục\s+giác\s+đều)(?![\w'])(?:\s*(?:,\s*)?(?:có\s+)?tâm(?:\s+đối\s+xứng)?(?:\s+là)?\s+(?P<ctr0>{_PT})(?![\w']))?(?:\s*(?:,\s*)?(?:có\s+)?cạnh\s+(?:bằng\s+)?(?P<side>{_VAL}){_OPT_LEN_UNIT_TAIL})?(?:\s*(?:,\s*)?(?:có\s+)?tâm(?:\s+đối\s+xứng)?(?:\s+là)?\s+(?P<ctr>{_PT})(?![\w']))?)", _RE_IU)
+_RX_S062 = re.compile(rf"(?P<full>(?:tam\s+giác|mặt\s+bên)\s+(?P<verts>{_PTS3})\s+(?:là\s+(?:một\s+)?tam\s+giác\s+)?đều(?:\s+cạnh\s+(?:bằng\s+)?(?P<side>{_VAL}){_OPT_LEN_UNIT_TAIL})?)", _RE_IU)
+_RX_S063 = re.compile(rf"(?P<full>(?:đáy(?:\s+(?P<verts>{_PTS4}))?\s+(?:là\s+(?:một\s+)?)?|{_BASE_NAMED_LEAD}(?P<verts0>{_PTS4})\s+là\s+(?:một\s+)?)hình\s+chữ\s+nhật(?!\w)(?:\s+(?P<verts2>{_PTS4})(?![\w']))?(?:\s*(?:,\s*)?(?:có\s+)?tâm(?:\s+đối\s+xứng)?(?:\s+là)?\s+(?P<ctr>{_PT})(?![\w']))?)", _RE_IU)
+_RX_S064 = re.compile(rf"(?P<full>(?:(?:(?:có|với)\s+)?đáy(?:\s+(?P<verts>{_PTS3}))?\s+(?:là\s+tam\s+giác\s+(?:(?P<verts2>{_PTS3})\s+)?)?|tam\s+giác\s+(?P<verts3>{_PTS3})\s+)vuông(?:\s+(?P<iso>cân))?\s+(?:tại|ở)\s+(?P<v>{_PT}))(?![\w'])", _RE_IU)
+_RX_S065 = re.compile(rf"(?P<full>có\s+một\s+góc\s*(?:bằng|là|=)\s*(?P<aval>\d+(?:/\d+)?)\s*(?:°|độ\b))", _RE_IU)
+_RX_S066 = re.compile(rf"(?P<full>đáy(?:\s+(?P<verts>{_PTS4}))?\s+là\s+hình\s+thang\s+vuông\s+(?:tại|ở)\s+(?P<v1>{_PT})\s*(?:và|,\s*)\s*(?P<v2>{_PT}))(?![\w'])", _RE_IU)
+_RX_S067 = re.compile(rf"(?P<full>đáy(?:\s+(?P<verts>{_PTS4}))?\s+là\s+hình\s+thang(?:\s+(?P<iso>cân))?\s+(?:(?:với|có)\s+hai\s+đáy(?:\s+là)?\s+(?P<ba1>{_PTS2})\s*(?:và|,\s*)\s*(?P<bb1>{_PTS2})|(?:(?:với|có)\s+)?(?P<ba2>{_PTS2})\s*(?:song\s+song(?:\s+với)?|//|∥)\s*(?P<bb2>{_PTS2})))(?![\w'])", _RE_IU)
+_RX_S068 = re.compile(rf"(?P<full>(?:(?:có\s+)?đáy(?:\s+(?P<verts>{_PTS3}))?\s+(?:là\s+tam\s+giác\s+(?:(?P<verts2>{_PTS3})\s+)?)?|tam\s+giác\s+(?P<verts3>{_PTS3})\s+)(?<!vuông\s)cân\s+(?:tại|ở)\s+(?P<v>{_PT}))(?![\w'])", _RE_IU)
+_RX_S069 = re.compile(rf"(?P<full>(?:đáy(?:\s+(?P<verts>{_PTS4})(?![\w']))?|{_BASE_NAMED_LEAD}(?P<verts0>{_PTS4}))\s+là\s+(?:một\s+)?hình\s+thoi(?:\s+(?P<verts2>{_PTS4})(?![\w']))?(?:\s*(?:,\s*)?(?:có\s+)?tâm(?:\s+đối\s+xứng)?(?:\s+là)?\s+(?P<ctr0>{_PT})(?![\w']))?(?:(?:\s*,\s*|\s+)(?:có\s+)?(?:độ\s+dài\s+)?cạnh(?:\s*(?:bằng|=|là))?\s*(?P<side>{_VAL}){_OPT_LEN_UNIT_TAIL})?(?:\s*(?:,\s*)?(?:có\s+)?tâm(?:\s+đối\s+xứng)?(?:\s+là)?\s+(?P<ctr>{_PT})(?![\w']))?)", _RE_IU)
+_RX_S070 = re.compile(rf"(?P<full>đáy(?:\s+(?P<verts>{_PTS4})(?![\w']))?\s+là\s+(?:một\s+)?hình\s+bình\s+hành(?:\s+(?P<verts2>{_PTS4})(?![\w']))?(?:\s*(?:,\s*)?(?:có\s+)?tâm(?:\s+đối\s+xứng)?(?:\s+là)?\s+(?P<ctr>{_PT}))?)(?![\w'])", _RE_IU)
+_RX_S071 = re.compile(rf"(?P<full>diện\s+tích(?:\s+của)?\s+(?:(?P<shape>hình\s+vuông|hình\s+chữ\s+nhật|tam\s+giác\s+đều|tam\s+giác|tứ\s+giác|mặt\s+bên|mặt\s+đáy|đáy)\s+)?\(?((?P<poly>{_PTS3_6}))\)?\s*(?:bằng|là|=)\s*(?P<val>{_VAL}){_OPT_AREA_UNIT_TAIL}"
+        rf"|(?P<shape2>hình\s+vuông|hình\s+chữ\s+nhật|tam\s+giác\s+đều|tam\s+giác|tứ\s+giác|mặt\s+bên|mặt\s+đáy)\s+\(?(?P<poly2>{_PTS3_6})\)?\s+có\s+diện\s+tích(?:\s+(?:bằng|là|=))?\s*(?P<val2>{_VAL}){_OPT_AREA_UNIT_TAIL}"
+        rf"|(?<![\w'.])(?-i:S)\s*(?:_|\()\s*\{{?\s*(?P<poly3>{_PTS3_6})\s*\}}?\s*\)?\s*(?:=|bằng)\s*(?P<val3>{_VAL}){_OPT_AREA_UNIT_TAIL})", _RE_IU)
+_RX_S072 = re.compile(rf"(?P<full>diện\s+tích(?:\s+của)?\s+(?:mặt\s+)?đáy\s*(?:bằng|là|=)\s*(?P<val>{_VAL}){_OPT_AREA_UNIT_TAIL})", _RE_IU)
+_RX_S073 = re.compile(rf"(?P<full>thể\s+tích(?:\s+của)?(?:\s+(?:(?:hình|khối)\s+)?(?P<sk>{_SOLID_KIND_WORDS})(?:\s+(?P<snot>{_SOLID_NOT_ANY})(?![\w'.]))?|\s+(?P<snot0>{_PT}\.{_PTS3_6}|{_PTS3_6}\.{_PTS3_6})(?![\w'.]))?\s*(?:bằng|là|=)\s*(?P<val>{_VAL}){_OPT_VOL_UNIT_TAIL}"
+        rf"|(?:(?:hình|khối)\s+)?(?P<sk2>{_SOLID_KIND_WORDS})\s+(?P<snot2>{_SOLID_NOT_ANY})(?![\w'.])\s+có\s+thể\s+tích(?:\s+(?:bằng|là|=))?\s*(?P<val2>{_VAL}){_OPT_VOL_UNIT_TAIL}"
+        rf"|(?<![\w'.])(?-i:V)\s*(?:_|\()\s*\{{?\s*(?P<snot3>{_PT}\.{_PTS3_6}|{_PTS3_6}\.{_PTS3_6}|{_PTS4})\s*\}}?\s*\)?\s*(?:=|bằng)\s*(?P<val3>{_VAL}){_OPT_VOL_UNIT_TAIL})", _RE_IU)
+_RX_S074 = re.compile(rf"(?P<full>(?:(?:Biết(?:\s+rằng)?|Có|Với)\s+)?(?:độ\s+dài\s+(?:của\s+)?)?(?P<attr>cạnh\s+đáy|cạnh\s+bên)(?:\s+của\s+(?:hình|khối)\s+(?:chóp|lăng\s+trụ|hộp|lập\s+phương|tứ\s+diện)(?:\s+{_SOLID_NOT_ANY})?)?\s*(?:(?:đều\s+)?(?:bằng|là)\s+|=\s*)(?P<val>{_VAL}){_OPT_LEN_UNIT_TAIL})", _RE_IU)
+_RX_S075 = re.compile(rf"(?P<full>(?P<e1>{_PTS2})\s*,\s*(?P<e2>{_PTS2})\s*,\s*(?P<e3>{_PTS2})\s+(?:đôi\s+một\s+vuông\s+góc(?:\s+với\s+nhau)?"
+        rf"|vuông\s+góc\s+(?:với\s+nhau\s+)?từng\s+đôi(?:\s+một)?))", _RE_IU)
+_RX_S076 = re.compile(rf"(?P<full>tứ\s+diện\s+(?P<verts>{_PTS4})\s+vuông\s+(?:tại|ở)\s+(?:đỉnh\s+)?(?P<v>{_PT}))(?![\w'])", _RE_IU)
+_RX_S077 = re.compile(rf"(?P<full>(?:(?:Biết|Cạnh(?:\s+bên)?)\s+)?(?P<line>{_PTS2})\s*(?:vuông\s+góc(?:\s+với)?|⊥)\s*(?P<target>(?:mặt\s+phẳng\s+|mp\s*)?\((?P<plane>{_PTS3_6})\)|mặt\s+phẳng\s+đáy|mặt\s+đáy|đáy))(?![\w'])", _RE_IU)
+_RX_S078 = re.compile(r"cạnh\s+bên\s+", re.IGNORECASE)
+_RX_S079 = re.compile(rf"(?P<full>hai\s+mặt\s+(?:phẳng|bên)\s+\(\s*(?P<p1>{_PTS3})\s*\)\s*(?:,|và)\s*(?:mặt\s+phẳng\s+)?\(\s*(?P<p2>{_PTS3})\s*\)"
+        rf"\s+(?:cùng|đều)\s+vuông\s+góc\s+(?:với\s+)?(?P<target>(?:mặt\s+phẳng\s+|mp\s*)?\((?P<plane>{_PTS3_6})\)|mặt\s+phẳng\s+đáy(?:\s+\({_PTS3_6}\))?|mặt\s+đáy(?:\s+\({_PTS3_6}\))?|đáy(?:\s+\({_PTS3_6}\))?))(?![\w'])", _RE_IU)
+_RX_S080 = re.compile(rf"(?P<full>(?<![\w'.(])(?P<l1>{_PTS2})\s*(?:vuông\s+góc(?:\s+với)?|⊥)\s*(?:đường\s+thẳng\s+|cạnh\s+)?(?P<l2>{_PTS2}))(?![\w')])", _RE_IU)
+_RX_S081 = re.compile(rf"(?P<full>(?:đường|chiều)\s+cao\s+(?P<seg>{_PTS2})\s+của\s+(?:tam\s+giác|[Δ∆△])\s*(?P<tri>{_PTS3})\s*(?:=|bằng|là)\s*(?P<val>{_VAL}))(?![\w'])", _RE_IU)
+_RX_S082 = re.compile(rf"(?P<full>đường\s+cao\s+(?P<seg>{_PTS2})\s*=\s*(?P<val>{_VAL}){_OPT_LEN_UNIT_TAIL})", _RE_IU)
+_RX_S083 = re.compile(rf"(?P<full>(?:(?:Biết(?:\s+rằng)?|Có|Với)\s+)?(?:độ\s+dài\s+(?:của\s+)?)?(?:chiều|đường)\s+cao(?:\s+(?:của\s+)?(?:(?:hình|khối)\s+)?(?:chóp|lăng\s+trụ|hộp(?:\s+chữ\s+nhật)?|lập\s+phương|tứ\s+diện)(?:\s+(?:đứng|đều|xiên|tam\s+giác|tứ\s+giác|lục\s+giác|chữ\s+nhật))*(?:\s+(?:{_PT}\.{_PTS3_6}|{_PTS3_6}\.{_PTS3_6}|{_PTS4})(?![\w'.]))?)?\s*(?:bằng|là|=)\s*(?P<val>{_VAL}){_OPT_LEN_UNIT_TAIL})", _RE_IU)
+_RX_S084 = re.compile(rf"(?P<full>(?:Biết(?:\s+rằng)?\s+)?(?:số\s+đo\s+)?góc\s+nhị\s+diện\s+(?:theo\s+)?cạnh\s+(?P<edge>{_PTS2})\s*(?:bằng|là|=)\s*(?P<aval>\d+(?:/\d+)?)\s*(?:°|độ\b))", _RE_IU)
+_RX_S085 = re.compile(rf"(?P<full>(?:Biết(?:\s+rằng)?\s+)?(?:số\s+đo\s+)?góc\s+nhị\s+diện\s+\[\s*(?P<pa>{_PT})\s*,\s*(?P<edge>{_PTS2})\s*,\s*(?P<pb>{_PT})\s*\]\s*(?:bằng|là|=)\s*(?P<aval>\d+(?:/\d+)?){_DEG_OR_WRONG_DIM_UNIT_TAIL})", _RE_IU)
+_RX_S086 = re.compile(rf"(?P<full>(?:Biết(?:\s+rằng)?\s+)?các\s+cạnh\s+bên(?:\s+(?P<elist>{_PTS2}(?:\s*(?:,\s*|\s+và\s+){_PTS2})+))?\s+cùng\s+(?:tạo|hợp)\s+với\s+(?:(?:mặt\s+phẳng\s+|mp\s*)?\((?P<pl>{_PTS3_6})\)|(?:mặt\s+phẳng\s+đáy|mặt\s+đáy|đáy)(?:\s*\((?P<pld>{_PTS3_6})\))?)\s+(?:một\s+)?góc(?:\s+(?:bằng|là|=))?\s*(?P<aval>\d+(?:/\d+)?){_DEG_OR_WRONG_DIM_UNIT_TAIL})", _RE_IU)
+_RX_S087 = re.compile(_PTS2)
+_RX_S088 = re.compile(rf"(?P<full>(?:góc\s+|[∠^]\s*)(?P<p3>{_PTS3})(?![\w'])\s*(?:bằng|là|=)\s*(?P<aval>\d+(?:/\d+)?){_DEG_OR_WRONG_DIM_UNIT_TAIL})", _RE_IU)
+_RX_S089 = re.compile(rf"(?P<full>(?:\\hat\s*\{{\s*(?P<vh1>{_PT})\s*\}}|(?<![\w'.])(?P<vh2>(?:[\u00C2\u00CA\u00D4][0-9]*'?|{_PT}(?:\u0302|\s*\^)))|góc\s+(?P<vh3>{_PT}))(?![\w'])\s*(?:bằng|là|=)\s*(?P<aval>\d+(?:/\d+)?){_DEG_OR_WRONG_DIM_UNIT_TAIL})", _RE_IU)
+_RX_S090 = re.compile(r"\b(?:tính|tìm|xác\s+định|hỏi)\b", re.IGNORECASE)
+_RX_S091 = re.compile(rf"(?P<full>(?:Biết(?:\s+rằng)?\s+)?(?P<tf>{_TRIG_KW_RE})\s*(?:\(\s*)?(?:(?:của\s+)?(?:\\hat\s*\{{\s*(?P<vh1>{_PT})\s*\}}|(?<![\w'.])(?P<vh2>(?:[\u00C2\u00CA\u00D4][0-9]*'?|{_PT}(?:\u0302|\s*\^)))|góc\s+(?P<vh3>{_PT})))(?![\w'])\s*\)?\s*(?:bằng|là|=)\s*(?P<tval>(?:-\s*)?{_VAL}){_OPT_ANY_UNIT_TAIL})", _RE_IU)
+_RX_S092 = re.compile(rf"(?P<full>(?:(?:độ\s+dài|cạnh|đoạn(?:\s+thẳng)?)\s+)?(?<![\w'./])(?P<s1>{_PTS2})\s*(?:=|bằng)\s*(?:(?P<rat>{_SCALAR_COEFF})\s*(?:lần\s+|\.\s*|\*\s*)?(?P<s2>{_PTS2})|(?P<s2b>{_PTS2})\s*/\s*(?P<kdiv>\d+)))(?![\w'])", _RE_IU)
+_RX_S093 = re.compile(r"(?:sao\s+cho|thỏa\s+mãn)$", re.IGNORECASE)
+_RX_S094 = re.compile(rf"(?<![\w'])(?P<pt>{_PT})\s+(?:là\s+(?:một\s+)?điểm\s+)?(?:thuộc|nằm\s+trên|trên)\s+"
+            rf"(?:cạnh\s+|đoạn(?:\s+thẳng)?\s+)?(?P<seg>{_PTS2})\s*,?\s*(?:với|biết(?:\s+rằng)?|mà)$", _RE_IU)
+_RX_S095 = re.compile(rf"(?P<full>(?:(?:Biết(?:\s+rằng)?|Có|Với)\s+)?(?:(?:tỉ|tỷ)\s+số(?:\s+độ\s+dài)?(?:\s+(?:giữa|của))?(?:\s+hai)?(?:\s+(?:cạnh|đoạn(?:\s+thẳng)?))?\s+(?P<s1>{_PTS2})\s+(?:và|với)\s+(?P<s2>{_PTS2})\s*(?:bằng|là|=)\s*(?P<rat>{_VAL}){_OPT_ANY_UNIT_TAIL}"
+        rf"|(?<![\w'./])(?P<s3>{_PTS2})\s*/\s*(?P<s4>{_PTS2})\s*(?:=|bằng)\s*(?P<rat2>{_VAL}){_OPT_ANY_UNIT_TAIL}))(?![\w'])", _RE_IU)
+_RX_S096 = re.compile(rf"(?P<full>(?:(?:Biết(?:\s+rằng)?|Có|Với)\s+)?(?:tỉ|tỷ)\s+số(?:\s+độ\s+dài)?(?:\s+(?:giữa|của))?\s+(?P<r1>cạnh\s+bên|cạnh\s+đáy)\s+(?:và|với)\s+(?P<r2>cạnh\s+đáy|cạnh\s+bên)\s*(?:bằng|là|=)\s*(?P<rat>{_VAL}){_OPT_ANY_UNIT_TAIL})", _RE_IU)
+_RX_S097 = re.compile(rf"(?P<full>(?:(?:Biết(?:\s+rằng)?|Có|Với)\s+)?(?:tỉ|tỷ)\s+số(?:\s+độ\s+dài)?(?:\s+(?:giữa|của))?\s+hai\s+(?:cạnh|đoạn(?:\s+thẳng)?)(?:\s+(?:đáy|bên))?\s*(?:bằng|là|=)\s*(?P<rat>{_VAL}))", _RE_IU)
+_RX_S098 = re.compile(rf"(?P<full>(?<![\w'./])(?P<s1>{_PTS2})\s*=\s*(?P<s2>{_PTS2})(?:\s*=\s*(?P<s3>{_PTS2}))?\s*=\s*(?P<val>{_VAL}){_OPT_LEN_UNIT_TAIL})(?![\w'])", _RE_IU)
+_RX_S099 = re.compile(rf"(?P<full>(?:Đường\s+sinh\s+)?(?<![\w'./])(?P<seg>{_PTS2})\s*=\s*(?P<val>{_VAL}){_OPT_LEN_UNIT_TAIL})(?![\s]*=)(?![\w'])", _RE_IU)
+_RX_S100 = re.compile(r"(?:đường\s+cao|chiều\s+cao)$", re.IGNORECASE)
+_RX_S101 = re.compile(rf"^\s*{_PTS2}(?![\w'])")
+_RX_S102 = re.compile(rf"(?P<full>Gọi\s+(?P<p1>{_PT})\s*(?:[,;]\s*|\s+và\s+)(?P<p2>{_PT})(?:\s*(?:[,;]\s*|\s+và\s+)(?P<p3>{_PT}))?\s+lần\s+lượt\s+là\s+trung\s+điểm\s+của(?:\s+các\s+cạnh)?\s+(?P<s1>{_PTS2})\s*(?:[,;]\s*|\s+và\s+)(?P<s2>{_PTS2})(?:\s*(?:[,;]\s*|\s+và\s+)(?P<s3>{_PTS2}))?)", _RE_IU)
+_RX_S103 = re.compile(rf"(?P<full>(?:Gọi\s+)?(?<![\w'])(?P<pt>{_PT})\s+là\s+trung\s+điểm(?:\s+của)?(?:\s+cạnh|\s+đoạn(?:\s+thẳng)?)?\s+(?P<seg>{_PTS2}))(?![\w'])", _RE_IU)
+_RX_S104 = re.compile(rf"(?P<full>(?:Gọi\s+|Điểm\s+)?(?<![\w'])(?P<pt>{_PT})\s+(?:là\s+(?:một\s+)?điểm\s+)?(?:thuộc|nằm\s+trên|trên)\s+(?:cạnh\s+|đoạn(?:\s+thẳng)?\s+)?(?P<seg>{_PTS2})\s*,?\s*(?:sao\s+cho|thỏa\s+mãn|với|biết(?:\s+rằng)?|mà)\s+(?P<subseg>{_PTS2})\s*=\s*(?P<rat>\d+\s*/\s*\d+)\s*(?P<seg2>{_PTS2}))(?![\w'])", _RE_IU)
+_RX_S105 = re.compile(rf"(?P<full>(?:Gọi\s+|Điểm\s+)?(?<![\w'])(?P<pt>{_PT})\s+(?:là\s+(?:một\s+)?điểm\s+)?(?:thuộc|nằm\s+trên|trên)\s+(?:cạnh\s+|đoạn(?:\s+thẳng)?\s+)?(?P<seg>{_PTS2})\s*,?\s*(?:sao\s+cho|thỏa\s+mãn|với|biết(?:\s+rằng)?|mà)\s+(?P<p1>{_PTS2})\s*=\s*(?P<k>\d+(?:\s*/\s*\d+)?)\s*(?P<p2>{_PTS2}))(?![\w'/])", _RE_IU)
+_RX_S106 = re.compile(rf"(?P<full>(?:Gọi\s+)?(?<![\w'])(?P<pt>{_PT})\s+là\s+trọng\s+tâm(?:\s+của)?\s+tam\s+giác\s+(?P<poly>{_PTS3}))(?![\w'])", _RE_IU)
+_RX_S107 = re.compile(rf"(?P<full>(?:(?P<lead>gọi|đặt|lấy|chọn|với|biết)\s+)?(?<![\w'])(?P<pt>{_PT})\s+là\s+(?<!trọng\s)tâm(?:\s+đối\s+xứng)?(?:\s+của)?\s+(?P<obj>(?:(?:hình\s+vuông|hình\s+chữ\s+nhật|hình\s+thoi|hình\s+bình\s+hành|tam\s+giác(?:\s+đều)?|tứ\s+giác\s+đều|lục\s+giác\s+đều|đa\s+giác\s+đều|mặt\s+đáy|đáy)\s*)?\(?(?P<poly>{_PTS3_6})\)?|(?:mặt\s+)?đáy(?:\s+\(?(?P<poly_d>{_PTS3_6})\)?)?)"
+        rf"|(?<![\w'])tâm(?:\s+đối\s+xứng)?\s+(?P<pt2>{_PT})\s+của\s+(?P<obj2>(?:(?:hình\s+vuông|hình\s+chữ\s+nhật|hình\s+thoi|hình\s+bình\s+hành|tam\s+giác(?:\s+đều)?|tứ\s+giác\s+đều|lục\s+giác\s+đều|đa\s+giác\s+đều|mặt\s+đáy|đáy)\s*)?\(?(?P<poly2>{_PTS3_6})\)?|(?:mặt\s+)?đáy(?:\s+\(?(?P<poly_d2>{_PTS3_6})\)?)?))(?![\w'])", _RE_IU)
+_RX_S108 = re.compile(r"mặt\s+cầu|khối\s+cầu|hình\s+cầu|nội\s+tiếp|ngoại\s+tiếp|đường\s+tròn", re.IGNORECASE)
+_RX_S109 = re.compile(rf"(?P<full>Gọi\s+(?P<p1>{_PT})\s*[,;]\s*(?P<p2>{_PT})\s+lần\s+lượt\s+là\s+hình\s+chiếu\s+vuông\s+góc\s+của\s+(?P<src>{_PT})\s+(?:lên|trên)\s+(?P<l1>{_PTS2})\s*(?:[,;]\s*|\s+và\s+)(?P<l2>{_PTS2}))(?![\w'])", _RE_IU)
+_RX_S110 = re.compile(rf"(?P<full>(?:Gọi\s+)?(?<![\w'])(?P<img>{_PT})\s+là\s+hình\s+chiếu\s+vuông\s+góc\s+của\s+(?P<src>{_PT})\s+(?:lên|trên)\s+(?:đường\s+thẳng\s+|cạnh\s+)?(?P<line>{_PTS2}))(?![\w')])", _RE_IU)
+_RX_S111 = re.compile(rf"(?P<full>(?:Gọi\s+)?(?<![\w'])(?P<img>{_PT})\s+là\s+hình\s+chiếu\s+vuông\s+góc\s+của\s+(?P<src>{_PT})\s+(?:lên|trên)\s+(?:mặt\s+phẳng\s+|mp\s*)?\((?P<plane>{_PTS3_6})\)"
+        rf"|hình\s+chiếu\s+vuông\s+góc\s+của\s+(?P<src2>{_PT})\s+(?:lên|trên)\s+(?:mặt\s+phẳng\s+|mp\s*)?\((?P<plane2>{_PTS3_6})\)\s+(?:là|trùng\s+với)\s+(?P<img2>{_PT}))(?![\w'])", _RE_IU)
+_RX_S112 = re.compile(rf"(?P<full>hình\s+chiếu\s+(?:vuông\s+góc\s+)?của\s+(?:điểm\s+)?(?P<src>{_PT})\s+(?:lên|trên|xuống)\s+"
+        rf"(?:(?:mặt\s+phẳng\s+|mp\s*)?\((?P<plane>{_PTS3_6})\)|(?:mặt\s+phẳng\s+)?(?P<day>đáy))\s+(?:là|trùng\s+với)\s+"
+        rf"(?P<desc>(?:điểm\s+)?(?P<dk>trọng\s+tâm|trung\s+điểm)\s+(?P<img>{_PT})\s+(?:của\s+)?"
+        rf"(?:tam\s+giác\s+(?P<tri>{_PTS3})|(?:(?:cạnh|đoạn(?:\s+thẳng)?)\s+)?(?P<seg>{_PTS2}))))(?![\w'])", _RE_IU)
+_RX_S113 = re.compile(rf"(?P<full>hình\s+chiếu\s+(?:vuông\s+góc\s+)?của\s+(?:điểm\s+)?(?P<src>{_PT})\s+(?:lên|trên|xuống)\s+"
+        rf"(?:(?:mặt\s+phẳng\s+|mp\s*)?\((?P<plane>{_PTS3_6})\)|(?:mặt\s+phẳng\s+)?(?P<day>đáy))\s+(?:là|trùng\s+với)\s+"
+        rf"(?P<desc>[^.,;]+?))(?=$|[.,;])", _RE_IU)
+_RX_S114 = re.compile(rf"(?:điểm\s+)?{_PT}")
+_RX_S115 = re.compile(rf"(?:điểm\s+)?(?:trọng\s+tâm|trung\s+điểm)\s+{_PT}\s+của\b", re.IGNORECASE)
+_RX_S116 = re.compile(rf"(?P<full>(?:Gọi\s+)?(?P<imgs>{_PT}(?:\s*(?:,|và)\s*{_PT})+)\s+lần\s+lượt\s+là\s+(?:các\s+)?điểm\s+đối\s+xứng\s+"
+        rf"(?:với|của)\s+(?:điểm\s+|đỉnh\s+)?(?P<pt>{_PT})\s+qua\s+trung\s+điểm\s+"
+        rf"(?:(?:hai|ba|bốn|năm|sáu|\d+)\s+)?(?:các\s+)?(?:(?:cạnh|đoạn(?:\s+thẳng)?)\s+)?"
+        rf"(?P<segs>{_PTS2}(?:\s*(?:,|và)\s*{_PTS2})+)(?:\s+của\s+(?:tam\s+giác|tứ\s+giác|hình\s+\w+|đáy)\s+{_PTS3_6})?)(?![\w'])", _RE_IU)
+_RX_S117 = re.compile(rf"(?:điểm\s+|đỉnh\s+)?(?P<c>{_PT})", _RE_IU)
+_RX_S118 = re.compile(rf"(?P<full>(?:mặt\s+bên\s+|tam\s+giác\s+)\(?(?P<face>{_PTS3})\)?(?:\s+(?!vuông\b)[^.;]{{0,40}}?)?\s+nằm\s+trong\s+"
+        rf"mặt\s+phẳng\s+vuông\s+góc\s+với\s+(?:(?:mặt\s+phẳng\s+)?(?P<day>đáy)|(?:mặt\s+phẳng\s+)?\((?P<base>{_PTS3_6})\))"
+        rf"|(?:mặt\s+phẳng\s+|mp\s*)?\((?P<face2>{_PTS3})\)\s*(?:⊥|vuông\s+góc\s+với)\s*"
+        rf"(?:(?:mặt\s+phẳng\s+)?(?P<day2>đáy)|(?:mặt\s+phẳng\s+|mp\s*)?\((?P<base2>{_PTS3_6})\)))(?![\w'])", _RE_IU)
+_RX_S119 = re.compile(rf"(?P<full>(?:Gọi\s+)?(?<![\w'])(?P<pt>{_PT})\s+là\s+giao\s+điểm(?:\s+của)?\s+(?:đường\s+thẳng\s+|cạnh\s+|đường\s+chéo\s+)?(?P<line>{_PTS2})\s+(?:và|với)\s+(?:mặt\s+phẳng\s+|mp\s*)?\((?P<plane>{_PTS3_6})\)"
+        rf"|(?:(?:mặt\s+phẳng\s+|mp\s*)?\((?P<pl2>{_PTS3_6})\)\s+(?:và|với)\s+(?:đường\s+thẳng\s+|cạnh\s+)?(?P<ln2>{_PTS2})\s+cắt\s+nhau"
+        rf"|(?:đường\s+thẳng\s+|cạnh\s+)?(?P<ln3>{_PTS2})\s+(?:(?:và|với)\s+(?:mặt\s+phẳng\s+|mp\s*)?\((?P<pl3>{_PTS3_6})\)\s+cắt\s+nhau|cắt\s+(?:mặt\s+phẳng\s+|mp\s*)?\((?P<pl4>{_PTS3_6})\)))\s+(?:tại|ở)\s+(?:(?:điểm|giao\s+điểm)\s+)?(?P<pt2>{_PT}))(?![\w'])", _RE_IU)
+_RX_S120 = re.compile(rf"(?P<full>(?:Gọi|Kí\s+hiệu|Đặt)\s+(?P<s1>S\d+)\s*[,;]\s*(?P<s2>S\d+)\s+lần\s+lượt\s+là\s+diện\s+tích(?:\s+của)?\s+(?:(?:tam\s+giác|tứ\s+giác|đa\s+giác|hình\s+\w+)\s+)?(?P<p1>{_PTS3_6})\s+và\s+(?:diện\s+tích(?:\s+của)?\s+)?(?:(?:tam\s+giác|tứ\s+giác|đa\s+giác|hình\s+\w+)\s+)?(?P<p2>{_PTS3_6}))(?![\w'])", _RE_IU)
+_RX_S121 = re.compile(rf"(?P<full>(?:Gọi\s+)?(?<![\w'])(?P<pt>{_PT})\s+là\s+giao\s+điểm(?:\s+của)?(?:\s+hai\s+(?:đường\s+thẳng|đường\s+chéo|cạnh))?\s+(?P<l1>{_PTS2})\s+(?:và|với)\s+(?P<l2>{_PTS2}))(?![\w'(])", _RE_IU)
+_RX_S122 = re.compile(rf"(?:Gọi\s+)?(?:Mặt\s+phẳng\s+)?\((?P<pname>{_PT}|[α-ω]'?)\)\s+(?:là\s+mặt\s+phẳng\s+)?(?:đi\s+qua|qua|chứa)\s+[^.?!]*?(?P<amb>vuông\s+góc\s+với\s+một\s+mặt\s+bên)", _RE_IU)
+_RX_S123 = re.compile(rf"Mặt\s+phẳng\s+\((?P<pname>{_PT}|[α-ω]'?)\)\s+song\s+song\s+với\s+đáy\s+và\s+cách\s+đáy\s+một\s+khoảng\s+(?:bằng\s+)?(?P<dist>{_VAL})\s+cắt\s+hình\s+(?:nón|trụ)\s+theo\s+một\s+đường\s+tròn", _RE_IU)
+_RX_S124 = re.compile(rf"Mặt\s+phẳng\s+\((?P<pname>{_PT}|[α-ω]'?)\)\s+chia\s+hình\s+nón\s+thành\s+một\s+khối\s+nón\s+nhỏ\s+đỉnh\s+(?P<ap>{_PT})\s+và\s+một\s+khối\s+nón\s+cụt", _RE_IU)
+_RX_S125 = re.compile(rf"(?:(?:Gọi\s+\((?P<p1>{_PT}|[α-ω]'?)\)\s+là\s+mặt\s+phẳng|Mặt\s+phẳng\s+\((?P<p2>{_PT}|[α-ω]'?)\)"
+        # (compositional-semantics-simulation-goals) the bare name opening a "biết …" clause, the definition given after
+        # the question that uses it: "…bởi mặt phẳng (P), biết (P) đi qua M và song song với mặt đáy"
+        rf"|(?:(?<=biết\s)|(?<=biết\srằng\s)|(?<=^))\((?P<p2b>{_PT}|[α-ω]'?)\))\s+(?:đi\s+qua|qua|chứa)\s+(?P<thru>[^,;]+?)|Qua\s+(?P<thru2>{_PT})\s+(?:kẻ|dựng)\s+mặt\s+phẳng\s+\((?P<p3>{_PT}|[α-ω]'?)\))(?:\s*,\s*(?:và\s+)?|\s+và\s+|\s+)(?:(?P<par>song\s+song\s+với\s+(?:(?:mặt\s+phẳng\s+|mp\s*|đáy\s*)?\((?P<pplane>{_PTS3_6})\)|(?P<pday>(?:mặt\s+phẳng\s+|mặt\s+)?đáy)(?![\w])))|(?P<perp>vuông\s+góc\s+với\s+(?:đường\s+thẳng\s+|cạnh\s+)?(?P<pline>{_PTS2})))(?P<cuts>(?:\s*,\s*(?:\([A-Za-z0-9'α-ω]+\)\s+)?|\s+(?:và\s+)?)cắt\s+.+)?", _RE_IU)
+_RX_S126 = re.compile(rf"{_PT}\s*(?:,\s*{_PT})+")
+_RX_S127 = re.compile(rf"(?:điểm\s+)?(?P<dk>trung\s+điểm|trọng\s+tâm)\s+(?P<pt>{_PT})\s+của\s+(?:(?:(?:cạnh|đoạn(?:\s+thẳng)?)\s+)?(?P<seg>{_PTS2})|tam\s+giác\s+(?P<tri>{_PTS3}))", _RE_IU)
+_RX_S128 = re.compile(rf"cắt\s+(?:các\s+cạnh\s+)?(?P<edges>{_PTS2}(?:\s*(?:,\s*|\s+và\s+){_PTS2})*)(?:\s+(?:lần\s+lượt\s+)?tại\s+(?P<pts>{_PT}(?:\s*(?:,\s*|\s+và\s+){_PT})*))?", _RE_IU)
+_RX_S129 = re.compile(rf"{_PTS2}")
+_RX_S130 = re.compile(r"\s*(?:,|\bvà\b)\s*")
+_RX_S131 = re.compile(rf"cắt\s+(?P<e>{_PTS2})(?:\s+tại\s+(?P<x>{_PT}))?", _RE_IU)
+_RX_S132 = re.compile(rf"^\s*(?:Mặt\s+phẳng\s+)?\((?P<pname>{_PT}|[α-ω]'?)\)\s+cắt\s+(?P<edges>{_PTS2}(?:\s*(?:,\s*|\s+và\s+){_PTS2})*)(?:\s+(?:lần\s+lượt\s+)?tại\s+(?P<pts>{_PT}(?:\s*(?:,\s*|\s+và\s+){_PT})*))?\s*$", _RE_IU)
+_RX_S133 = re.compile(rf"(?:(?:Gọi\s+\((?P<p1>{_PT}|[α-ω]'?)\)\s+là\s+mặt\s+phẳng|Mặt\s+phẳng\s+\((?P<p2>{_PT}|[α-ω]'?)\))\s+(?:đi\s+qua|qua|chứa)\s+(?P<thru>{_PT})|Qua\s+(?P<thru2>{_PT})\s+(?:kẻ|dựng)\s+mặt\s+phẳng\s+\((?P<p3>{_PT}|[α-ω]'?)\))(?:\s*,\s*(?:và\s+)?|\s+và\s+|\s+)song\s+song\s+với\s+(?:hai\s+đường\s+thẳng\s+|hai\s+cạnh\s+|đường\s+thẳng\s+|cạnh\s+)?(?P<l1>{_PTS2})\s*(?:,\s*|\s+và\s+)\s*(?:đường\s+thẳng\s+|cạnh\s+)?(?P<l2>{_PTS2})(?![\w'])", _RE_IU)
+_RX_S134 = re.compile(rf"(?P<full>(?:(?:Gọi|Cho|Lấy)\s+)?(?<![\w'])(?P<pt>{_PT})\s+là\s+giao\s+điểm(?:\s+của)?\s+(?:(?:(?:đường\s+thẳng|cạnh|đoạn(?:\s+thẳng)?)\s+)?(?P<edge>{_PTS2})\s+(?:và|với)\s+(?:mặt\s+phẳng\s+|mp\s*)?\((?P<pname>{_PT}|[α-ω]'?)\)|(?:mặt\s+phẳng\s+|mp\s*)?\((?P<pname2>{_PT}|[α-ω]'?)\)\s+(?:và|với)\s+(?:(?:đường\s+thẳng|cạnh|đoạn(?:\s+thẳng)?)\s+)?(?P<edge2>{_PTS2})))(?![\w'])", _RE_IU)
+_RX_S135 = re.compile(rf"(?:Gọi\s+\((?P<p1>{_PT}|[α-ω]'?)\)\s+là\s+mặt\s+phẳng|Mặt\s+phẳng\s+\((?P<p2>{_PT}|[α-ω]'?)\))\s+(?P<body>(?:đi\s+qua|qua|chứa)\s+.+?)(?:\s*(?:,?\s*(?:(?:và(?:\s+đồng\s+thời)?|đồng\s+thời)\s+)?(?:(?P<perp>vuông\s+góc\s+với\s+(?:mặt\s+phẳng\s+|mp\s*|mặt\s+(?:đáy|bên)\s*)?\((?P<pplane>{_PTS3_6})\))|(?P<par>song\s+song\s+với\s+(?:đường\s+thẳng\s+|cạnh\s+|đoạn(?:\s+thẳng)?\s+)?(?P<pline>{_PTS2})))))?\s*[.;]?\s*$", _RE_IU)
+_RX_S136 = re.compile(r"^(?:(?:đi\s+)?qua|chứa)\s+(?:(?:hai|ba|các)\s+điểm\s+)?", re.IGNORECASE)
+_RX_S137 = re.compile(rf"hai\s+đường\s+thẳng\s+(?:cắt\s+nhau\s+)?(?P<l1>{_PTS2})\s+và\s+(?P<l2>{_PTS2})", re.I)
+_RX_S138 = re.compile(r"(?:\s*,\s*(?:(?:đi\s+)?qua|chứa)?\s*|\s+và\s+(?:(?:đi\s+)?qua|chứa)?\s*)", re.I)
+_RX_S139 = re.compile(r"(?:giao\s+điểm|nối|cắt\s+nhau)[^,]*$", re.I)
+_RX_S140 = re.compile(r"^(?:đường\s+thẳng|đoạn(?:\s+thẳng)?|cạnh)\s+", re.I)
+_RX_S141 = re.compile(r"(?P<v>Vẽ\s+hình|Mô\s+phỏng\s+hình)\s+(?P<t>rồi\s+tính)\s*$", _RE_IU)
+_RX_S142 = re.compile(rf"(?P<full>(?:(?P<area>tính\s+diện\s+tích)|(?:Xác\s+định|Dựng|Tìm|Vẽ))\s+thiết\s+diện(?:\s+của\s+{_SOLID_WORDS}"
+        rf"(?:\s+(?P<sol>{_PT}\.{_PTS3_6}|{_PTS3_6}\.{_PTS3_6}|{_PTS3_6}))?)?\s+(?:cắt\s+|tạo\s+)?bởi\s+"
+        rf"(?:(?:mặt\s+phẳng|mp)\s*(?:\((?P<pl>{_PTS3})\)|(?:đi\s+)?qua\s+(?:(?:ba|3)\s+điểm\s+)?(?P<p1>{_PT})\s*(?:,\s*|\s+và\s+)(?P<p2>{_PT})\s*(?:,\s*|\s+và\s+)(?P<p3>{_PT}))|\((?P<pl_b>{_PTS3})\)))(?![\w'])", _RE_IU)
+_RX_S143 = re.compile(rf"(?P<full>(?:Xác\s+định|Dựng|Tìm|Vẽ)\s+thiết\s+diện(?:\s+của\s+{_SOLID_WORDS}"
+        rf"(?:\s+(?P<sol>{_SOL_SYM}))?)?\s+(?:(?:cắt\s+|tạo\s+)?bởi|với)\s+(?:mặt\s+phẳng\s+|mp\s*)?"
+        rf"\((?P<pl>{_PT}|[α-ω]'?)\)"
+        rf"|(?:Xác\s+định|Dựng|Tìm|Vẽ)\s+thiết\s+diện\s+do\s+(?:mặt\s+phẳng\s+|mp\s*)?\((?P<pl_do>{_PT}|[α-ω]'?)\)\s+cắt(?:\s+{_SOLID_WORDS}(?:\s+(?P<sol_do>{_SOL_SYM}))?)?"
+        rf"|Thiết\s+diện(?:\s+của\s+{_SOLID_WORDS}(?:\s+(?P<sol_q>{_SOL_SYM}))?)?\s+(?:(?:cắt\s+|tạo\s+)?bởi|với)\s+"
+        rf"(?:mặt\s+phẳng\s+|mp\s*)?\((?P<pl_q>{_PT}|[α-ω]'?)\)\s+là\s+hình\s+gì)(?![\w'])", _RE_IU)
+_RX_S144 = re.compile(rf"(?P<full>(?:Xác\s+định|Dựng|Tìm|Vẽ)\s+thiết\s+diện(?:\s+của\s+{_SOLID_WORDS}(?:\s+(?P<sol>{_SOL_SYM}))?)?\s+(?:(?:cắt\s+|tạo\s+)?bởi|với)\s+(?:mặt\s+phẳng|mp)\s+(?:đi\s+qua|qua|chứa)\s+(?P<thru>.+?)\s+(?:và\s+)?(?:(?P<par>song\s+song\s+với\s+(?:(?:mặt\s+phẳng|mp\s*|đáy\s*)?\((?P<pplane>{_PTS3_6})\)|(?P<pday>(?:mặt\s+phẳng\s+|mặt\s+)?đáy)(?![\w])))|(?P<perp>vuông\s+góc\s+với\s+(?:đường\s+thẳng\s+|cạnh\s+)?(?P<pline>{_PTS2}))))(?![\w'])", _RE_IU)
+_RX_S145 = re.compile(rf"(?P<full>(?:(?:Tìm|Xác\s+định|Dựng|Vẽ)|Gọi\s+(?P<lname>[a-zΔ]|{_PT})\s+là)\s+giao\s+tuyến\s+(?:của\s+)?"
+        rf"(?:hai\s+mặt\s+phẳng\s+|mặt\s+phẳng\s+|mp\s*)?\((?P<pa>{_PTS3})\)\s+(?:và|với)\s+(?:mặt\s+phẳng\s+|mp\s*)?"
+        rf"\((?P<pb>{_PTS3})\))(?![\w'])", _RE_IU)
+_RX_S146 = re.compile(rf"Dựng\s+(?:từng\s+bước\s+hình\s+chóp\s*,\s*|lăng\s+trụ\s*,\s*)?thiết\s+diện(?:\s+của\s+hình\s+(?:chóp|lăng\s+trụ)(?:\s+{_PT}\.{_PTS3_6})?)?(?:\s+(?:cắt\s+)?bởi\s+\((?P<pname>{_PT}|[α-ω]'?)\))?(?:\s*(?:,|\bvà\b)\s*khối\s+chóp\s+(?:(?P<sub_ap>{_PT})\.{_PTS3_6}|đỉnh\s+(?P<ap>{_PT})\s+cắt\s+bởi\s+\((?P<pname2>{_PT}|[α-ω]'?)\)|cắt\s+bởi\s+\((?P<pname3>{_PT}|[α-ω]'?)\)\s+chứa\s+đỉnh\s+(?P<ap2>{_PT})))?", _RE_IU)
+_RX_S147 = re.compile(rf"(?P<full>Tính\s+tỉ\s+số\s+thể\s+tích\s+(?:của\s+hai\s+khối\s+chóp\s+(?P<ap1>{_PT})\.(?P<b1>{_PTS3_6})\s+và\s+(?P<ap2>{_PT})\.(?P<b2>{_PTS3_6})|(?:của|giữa)\s+khối\s+chóp\s+đỉnh\s+(?P<ap3>{_PT})\s+cắt\s+bởi\s+\((?P<pname>{_PT}|[α-ω]'?)\)\s+và\s+(?:khối\s+chóp\s+)?{_PT}\.{_PTS3_6}))", _RE_IU)
+_RX_S148 = re.compile(rf"(?P<full>Tính\s+thể\s+tích\s+phần\s+còn\s+lại\s+của\s+khối\s+chóp\s+{_PT}\.{_PTS3_6}\s+sau\s+khi\s+cắt\s+bỏ\s+khối\s+chóp\s+(?P<ap>{_PT})\.{_PTS3_6})", _RE_IU)
+_RX_S149 = re.compile(r"tính\s+thể\s+tích(?:\s+của)?\s+khối\s+nón\s+cụt", re.IGNORECASE)
+_RX_S150 = re.compile(rf"(?P<full>(?:Xác\s+định\s+thiết\s+diện.*?và\s+)?(?P<tinh>tính\s+)?diện\s+tích\s+thiết\s+diện(?:\s+(?:(?:của\s+.*?cắt\s+bởi|tạo\s+bởi)\s+(?:mặt\s+phẳng\s+|mp\s*)?\((?P<pname>{_PT}|[α-ω]'?)\)|do\s+(?:mặt\s+phẳng\s+|mp\s*)?\((?P<pname2>{_PT}|[α-ω]'?)\)\s+cắt(?:\s+[^.;?!]*)?)|\s+(?:đó|này|trên))?"
+        rf"|(?P<tinh_do>tính\s+|xác\s+định\s+)?thiết\s+diện\s+do\s+(?:mặt\s+phẳng\s+|mp\s*)?\((?P<pname_do>{_PT}|[α-ω]'?)\)\s+cắt\s+[^.;?!]*?\s+có\s+diện\s+tích(?:\s+bằng\s+bao\s+nhiêu)?)", _RE_IU)
+_RX_S151 = re.compile(r"\s*(?:có\s+)?(?:diện\s+tích\s+)?(?:bằng|là)(?:\s+bao\s+nhiêu)?\s*:?\s*[.?]?\s*", re.IGNORECASE)
+_RX_S152 = re.compile(r"và\s+thể\s+tích\s+khối\s+cầu", re.IGNORECASE)
+_RX_S153 = re.compile(rf"diện\s+tích\s+mặt\s+cầu\s+(?P<sname>\({_PT}\))", _RE_IU)
+_RX_S154 = re.compile(rf"bán\s+kính\s+mặt\s+cầu(?:\s+(?:nội\s+tiếp|ngoại\s+tiếp)\s+(?:hình\s+chóp|khối\s+chóp|hình\s+lăng\s+trụ|hình\s+lập\s+phương)\s+{_PT}\.{_PTS3_6}|\s+(?P<sname>\({_PT}\)))", _RE_IU)
+_RX_S155 = re.compile(rf"(?P<full>(?:tính\s+)?thể\s+tích(?:\s+V)?(?:\s+của)?\s+(?P<kind>(?:khối\s+chóp|hình\s+chóp)(?!\s+cụt)|khối\s+tứ\s+diện|tứ\s+diện|khối\s+lăng\s+trụ|hình\s+lăng\s+trụ|lăng\s+trụ|khối\s+lập\s+phương|hình\s+lập\s+phương|(?:khối|hình)\s+hộp(?:\s+chữ\s+nhật)?|khối\s+cầu|mặt\s+cầu|khối\s+trụ|hình\s+trụ|khối\s+nón|hình\s+nón)(?:\s+(?P<not>\({_PT}\)|{_PT}\.{_PTS3_6}|{_PTS3_6}\.{_PTS3_6}|{_PTS4})|\s+(?:đã\s+cho|đó|này))?)", _RE_IU)
+_RX_S156 = re.compile(r"\b(?:tính|tìm|xác\s+định|hỏi|hãy\s+cho\s+biết|cho\s+(?:em|mình|tôi|tớ|bạn)\s+biết)\b", re.IGNORECASE)
+_RX_S157 = re.compile(rf"^\s*(?:=|bằng|là)\s*{_VAL}", _RE_IU)
+_RX_S158 = re.compile(r"\b(?:và|cùng)\b|,.*tính", re.IGNORECASE)
+_RX_S159 = re.compile(r"(?P<full>Tính\s+diện\s+tích\s+(?P<kind>toàn\s+phần|xung\s+quanh)\s+của\s+hình\s+(?:trụ|nón))", _RE_IU)
+_RX_S160 = re.compile(rf"(?P<full>Tính\s+diện\s+tích\s+tam\s+giác\s+tạo\s+bởi\s+(?:(?P<d1>.+?)\s*,\s*(?P<p1>{_PT})\s+và\s+(?P<p2>{_PT})$|(?P<q1>{_PT})\s*,\s*(?P<q2>{_PT})\s+và\s+(?P<d2>.+)$))", _RE_IU)
+_RX_S161 = re.compile(rf"(?P<full>(?:tính\s+)?diện\s+tích(?:\s+của)?\s+(?:tam\s+giác|tứ\s+giác|hình\s+vuông|hình\s+chữ\s+nhật|hình\s+thoi|hình\s+bình\s+hành|hình\s+thang|đa\s+giác)\s+(?P<poly>{_PTS3_6}))(?![\w'])", _RE_IU)
+_RX_S162 = re.compile(r"(?:tỉ\s+số|tỷ\s+số|thương(?:\s+số)?)\s*(?:của\s+|giữa\s+)?$", re.IGNORECASE)
+_RX_S163 = re.compile(rf"(?P<full>Tính\s+độ\s+dài\s+đoạn\s+thẳng\s+nối\s+(?P<a>.+?)\s+với\s+(?P<b>.+?)){_NEXT_GOAL_LOOKAHEAD}", _RE_IU)
+_RX_S164 = re.compile(rf"(?P<full>(?:tính\s+)?độ\s+dài(?:\s+(?:đoạn(?:\s+thẳng)?|đường\s+chéo|cạnh(?:\s+(?:bên|đáy))?))?\s+(?P<seg>{_PTS2}))(?![\w'])"
+        rf"(?!\s*(?:=|bằng|là)\s*{_VAL})", _RE_IU)
+_RX_S165 = re.compile(r"khoảng\s+cách|bán\s+kính|thể\s+tích|diện\s+tích|góc|tỉ\s+số", re.IGNORECASE)
+_RX_S166 = re.compile(rf"(?P<full>(?:(?:tính|tìm|xác\s+định)\s+)?(?:khoảng\s+cách|k/c)\s+từ\s+(?P<body>.+?)){_NEXT_GOAL_LOOKAHEAD}", _RE_IU)
+_RX_S167 = re.compile(r"\s+(?:đến|tới)\s+", _RE_IU)
+_RX_S168 = re.compile(r"(?:tính|tìm|xác\s+định)\b", re.IGNORECASE)
+_RX_S169 = re.compile(rf"(?P<full>(?:(?:tính|tìm|xác\s+định)\s+)?(?:khoảng\s+cách|k/c)\s+giữa\s+(?:hai\s+đường\s+thẳng(?:\s+chéo\s+nhau)?\s+|hai\s+mặt\s+phẳng\s+)?(?P<body>.+?)){_NEXT_GOAL_LOOKAHEAD}", _RE_IU)
+_RX_S170 = re.compile(rf"(?:hãy\s+)?(?P<full>(?:tính|tìm|xác\s+định)\s+(?:độ\s+dài\s+)?(?:chiều|đường)\s+cao(?:\s+của\s+(?:(?:hình|khối)\s+)?(?:chóp|tứ\s+diện|lăng\s+trụ)(?:\s+[A-Z0-9'.]+)?)?)(?![\w']){_NEXT_GOAL_LOOKAHEAD}", _RE_IU)
+_RX_S171 = re.compile(rf"(?P<full>(?:Khi\s+đó\s+|Từ\s+đó\s+)?(?:(?:tính|tìm|xác\s+định)\s+)?(?:tỉ|tỷ)\s+số(?:\s+độ\s+dài)?\s+(?P<n>{_PTS2})\s*/\s*(?P<d>{_PTS2}))(?![\w'])", _RE_IU)
+_RX_S172 = re.compile(rf"(?P<full>(?:Khi\s+đó\s+|Từ\s+đó\s+)?(?:(?:tính|tìm|xác\s+định)\s+)(?:(?:(?P<tiso>(?:tỉ|tỷ)\s+số(?:\s+diện\s+tích)?)\s+)?(?P<sn>S\d+)\s*/\s*(?P<sd>S\d+)|(?:(?:tỉ|tỷ)\s+số(?:\s+diện\s+tích)?(?:\s+(?:của|giữa))?\s+)?S\s*(?:_|\()?\s*(?P<n1>{_PTS3_6})\s*\)?\s*/\s*S\s*(?:_|\()?\s*(?P<d1>{_PTS3_6})\s*\)?|(?:tỉ|tỷ)\s+số\s+diện\s+tích(?:\s+(?:của|giữa))?\s+(?:(?:tam\s+giác|tứ\s+giác|đa\s+giác|hình\s+\w+)\s+)?(?P<n2>{_PTS3_6})\s+(?:và|với|trên|so\s+với)\s+(?:diện\s+tích(?:\s+của)?\s+)?(?:(?:tam\s+giác|tứ\s+giác|đa\s+giác|hình\s+\w+)\s+)?(?P<d2>{_PTS3_6})))(?![\w'])", _RE_IU)
+_RX_S173 = re.compile(rf"(?P<full>Tính\s+góc\s+giữa\s+(?:đường\s+thẳng\s+|cạnh\s+)?(?P<ln>{_PTS2})\s+và\s+mặt\s+phẳng)\s*$", _RE_IU)
+_RX_S174 = re.compile(rf"(?P<full>(?:(?:Tính|Tìm|Xác\s+định)\s+)?(?:số\s+đo\s+(?:của\s+)?)?góc\s+(?:giữa|tạo\s+bởi|hợp\s+bởi)\s+(?:hai\s+(?:đường\s+thẳng|mặt\s+phẳng)\s+)?(?P<body>.+?)){_NEXT_GOAL_LOOKAHEAD}", _RE_IU)
+_RX_S175 = re.compile(rf"\b(?:bằng|là)\s*{_VAL}\s*(?:°|độ\b)|\s=\s*{_VAL}", re.IGNORECASE)
+_RX_S176 = re.compile(r"\bsố\s+đo\b", re.IGNORECASE)
+_RX_S177 = re.compile(r"\b(?:theo|bằng|tính\s+bằng)\s+(?:đơn\s+vị(?:\s+góc)?\s+)?độ\b|\(\s*(?:đơn\s+vị(?:\s+góc)?\s*:?\s*)?độ\s*\)", re.IGNORECASE)
+_RX_S178 = re.compile(r"(?:một\s+)?cạnh\s+bên\s+(?:và|với)\s+(?:mặt\s+phẳng\s+|mặt\s+)?đáy", re.IGNORECASE)
+_RX_S179 = re.compile(r"(?:tính|tìm|xác\s+định|số\s+đo|góc)\b", re.IGNORECASE)
+_RX_S180 = re.compile(rf"(?P<full>tam\s+giác\s+(?P<v>{_PTS3})\s+cân)(?![\w'])(?!\s+(?:tại|ở))", _RE_IU)
+_RX_S181 = re.compile(rf"(?P<full>(?:đáy(?:\s+(?P<verts>{_PTS3}))?\s+(?:là\s+tam\s+giác\s+(?:(?P<verts2>{_PTS3})\s+)?)?|tam\s+giác\s+(?P<verts3>{_PTS3})\s+)vuông)(?![\w'])(?!\s*(?:tại|ở|cân|cạnh)\b)", _RE_IU)
+_RX_S182 = re.compile(rf",?\s*(?:sao\s+cho|thỏa\s+mãn|với|biết(?:\s+rằng)?|mà)\s+{_PTS2}\s*=\s*\d+(?:\s*/\s*\d+)?\s*{_PTS2}(?![\w'/])", _RE_IU)
+_RX_S183 = re.compile(r"\bsong\s+song\b", re.IGNORECASE)
+_RX_S184 = re.compile(r"\bhình\s+chiếu\s+vuông\s+góc\b", re.IGNORECASE)
+_RX_S185 = re.compile(r"\bvuông\s+góc\b", re.IGNORECASE)
+_RX_S186 = re.compile(r"∠|\bgóc\b|\b(?:hợp|tạo)\s+với\b", _RE_IU)
+_RX_S187 = re.compile(r"\bhình\s+thoi\b", re.IGNORECASE)
+_RX_S188 = re.compile(r"\bhình\s+bình\s+hành\b", re.IGNORECASE)
+_RX_S189 = re.compile(r"\bhình\s+thang\b", re.IGNORECASE)
+_RX_S190 = re.compile(r"\btam\s+giác\s+cân\b|(?<!vuông\s)\bcân\s+(?:tại|ở)\b", re.IGNORECASE)
+_RX_S191 = re.compile(rf"\bGọi\s+(?P<pt>{_PT})\s+là\b", _RE_IU)
 
 
 def parse_geometry_problem_locally(problem_text: str, *, use_cache: bool = True) -> LocalParseResult:
