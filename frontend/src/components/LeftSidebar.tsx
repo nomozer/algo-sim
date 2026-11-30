@@ -8,7 +8,7 @@ import {
   resolveGeometrySolidFamily,
   type GeometrySolidFamily,
 } from "./family-icons";
-import { IconSidebarPanel } from "./icons";
+import { IconSettings, IconSidebarPanel } from "./icons";
 import { clearSavedDraftAttachments } from "./ProblemInput";
 import { useAuthStore } from "../state/auth";
 import { historyStore } from "../state/history";
@@ -1657,10 +1657,7 @@ export function LeftSidebar() {
                       closeMobileIfOpen();
                     }}
                   >
-                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <circle cx="10" cy="10" r="2.75" />
-                      <path d="M10 2.8v1.7M10 15.5v1.7M2.8 10h1.7M15.5 10h1.7M4.9 4.9l1.2 1.2M13.9 13.9l1.2 1.2M15.1 4.9l-1.2 1.2M6.1 13.9l-1.2 1.2" />
-                    </svg>
+                    <IconSettings strokeWidth={2.1} />
                     <span>Cài đặt</span>
                   </button>
                   <div className="sb-account-popover-sep" role="separator" />

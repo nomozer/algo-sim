@@ -71,6 +71,9 @@ const LazySimulationControls = lazyWithRetry(
 const LazySimulationWorkspace = lazyWithRetry(
   () => Promise.all([ensureAppStylesLoaded(), import("./components/SimulationWorkspace")]).then(([, m]) => ({ default: m.SimulationWorkspace })),
 );
+const LazyWorkspaceTabBar = lazyWithRetry(
+  () => Promise.all([ensureAppStylesLoaded(), import("./components/WorkspaceTabBar")]).then(([, m]) => ({ default: m.WorkspaceTabBar })),
+);
 
 function RouteLoadingFallback({ label }: { label: string }) {
   return (
@@ -875,7 +878,14 @@ export default function App() {
     : effectiveAuthView !== null ? <LazyAuthPageView mode={effectiveAuthView} />
     : isAdminPage ? <LazyAdminWorkspaceView />
     : isLandingPage ? <LandingView />
-    : view === "history" ? <LazyHomeView />
+    : view === "history" ? (
+      <>
+        <div className="ws-home-mobile-tabbar">
+          <LazyWorkspaceTabBar fallbackTitle="Bài toán mới" />
+        </div>
+        <LazyHomeView />
+      </>
+    )
     : view === "library" ? <LazyLibraryView />
     : view === "workspace" && loadingSampleId ? <RouteLoadingFallback label="Đang tải mô phỏng hình học 3D..." />
     : view === "account" && user ? (
@@ -904,7 +914,14 @@ export default function App() {
         </div>
       </section>
     )
-    : <LazyHomeView />;
+    : (
+      <>
+        <div className="ws-home-mobile-tabbar">
+          <LazyWorkspaceTabBar fallbackTitle="Bài toán mới" />
+        </div>
+        <LazyHomeView />
+      </>
+    );
 
   const routeLoadingLabel = isAdminPage
     ? "Đang tải trang quản trị..."

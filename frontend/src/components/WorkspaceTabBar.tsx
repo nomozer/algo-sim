@@ -383,6 +383,22 @@ export function WorkspaceTabBar({ fallbackTitle }: WorkspaceTabBarProps) {
         aria-label="Các bài toán đang mở"
         onWheel={handleStripWheel}
       >
+        {projectedTabs.length === 0 && fallbackTitle ? (
+          <div
+            role="tab"
+            tabIndex={0}
+            aria-selected={true}
+            aria-label={fallbackTitle}
+            className="ws-tab-item is-active"
+            data-tab-kind="draft"
+            data-full-title={fallbackTitle}
+          >
+            <span className="ws-tab-icon" aria-hidden="true">
+              <IconFileDoc size={14} />
+            </span>
+            <span className="prob-title-top ws-tab-title">{fallbackTitle}</span>
+          </div>
+        ) : null}
         {projectedTabs.map((ptab, idx) => {
           const isActive =
             ptab.kind === "library"

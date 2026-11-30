@@ -11,9 +11,9 @@
  * góc bo tròn; màu lấy `currentColor` nên tự ăn theo màu chữ của nút chứa nó.
  */
 
-type IconProps = { size?: number; className?: string };
+type IconProps = { size?: number; className?: string; strokeWidth?: number };
 
-function Svg({ size = 16, className, children }: IconProps & { children: React.ReactNode }) {
+function Svg({ size = 16, className, strokeWidth = 2.4, children }: IconProps & { children: React.ReactNode }) {
   return (
     <svg
       className={className ? `icon ${className}` : "icon"}
@@ -22,7 +22,7 @@ function Svg({ size = 16, className, children }: IconProps & { children: React.R
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={2.4}
+      strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
