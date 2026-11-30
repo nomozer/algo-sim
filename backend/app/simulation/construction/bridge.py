@@ -460,7 +460,8 @@ def bridge_verified_facts_to_construction_input(
                     target_pl_for_goal = sec_pl_id
                     last_section_plane_id = sec_pl_id
             if role == "question" and target_pl_for_goal is not None:
-                goal_specs.append(GoalSpec("construct_section", {"plane": target_pl_for_goal}, goal_lu))
+                if not any(isinstance(c, dict) and c.get("fn") == "ask_section_area" for c in ask_calls):
+                    goal_specs.append(GoalSpec("construct_section", {"plane": target_pl_for_goal}, goal_lu))
         elif kind == "intersection_line" and role == "question":
             pa, pb = list(f.get("points_a") or ()), list(f.get("points_b") or ())
             if len(pa) >= 3 and len(pb) >= 3:

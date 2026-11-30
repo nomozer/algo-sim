@@ -107,6 +107,10 @@ def _identity(family: str, operands: Any) -> tuple[str, tuple[Any, ...]] | None:
             if len(toks) >= 4:
                 return (family, (("solid", toks),))
         return None
+    if family == "section_area":
+        pl_c = _canon_operand(operands.get("plane"))
+        if pl_c[0] == "plane":
+            return (family, (pl_c,))
     canon = [_canon_operand(v) for v in operands.values()]
     if family == "length":  # Hybrid `segment: [A, B]` vs planner `a: A, b: B`: the identity is the endpoint pair
         ends = [lb for kind, val in canon for lb in ((val,) if kind == "point" else val if kind == "line" else ())]
