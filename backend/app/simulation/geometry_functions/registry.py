@@ -3692,12 +3692,30 @@ def _cum_hoi(c: LoiGoi, de: str, dau: int, cuoi: int, calls: tuple[LoiGoi, ...])
             for m in mau.finditer(de, dau, cuoi) if buoc(m, c.args, khoi)]
 
 
+_SO_DO_PREFIX_RE = re.compile(r"số\s+đo\b", re.IGNORECASE)
+
+
 def _bo_cum(s: str) -> str:
     """Xoá mọi cụm hỏi (của bất kỳ hàm nào) — phần còn lại là chữ NẰM NGOÀI các đối tượng được liệt kê. Cụm dài xoá trước,
     không chồng lấn: "SC" trần không được cắt vỡ cụm "góc giữa SC và (ABC)"."""
-    cum = sorted(((m.start(), m.end()) for mau in _mau_hoi_tat_ca() for m in mau.finditer(s)
-                  if m.end() > m.start() and not re.match(r"số\s+đo\b", m.group(), re.IGNORECASE)),
-                 key=lambda x: x[0] - x[1])
+    if not s or not s.strip():
+        return s
+    grouped = _mau_hoi_tat_ca_grouped()
+    return _bo_cum_cached(grouped, s)
+
+
+@functools.lru_cache(maxsize=2048)
+def _bo_cum_cached(grouped: tuple[tuple[Any, ...], tuple[tuple[re.Pattern[str], tuple[Any, ...]], ...]], s: str) -> str:
+    cum = sorted(
+        (
+            (m.start(), m.end())
+            for m in _iter_mau_hoi_grouped(grouped, s)
+            if m.end() > m.start() and not _SO_DO_PREFIX_RE.match(m.group())
+        ),
+        key=lambda x: x[0] - x[1],
+    )
+    if not cum:
+        return s
     bo = [False] * len(s)
     for a, b in cum:
         if not any(bo[a:b]):
@@ -6103,19 +6121,76 @@ def _mau_hoi_dong(base_desc: tuple[str, ...], goals: tuple[str, ...]) -> tuple[A
             _GuardedPattern(g_dien_tich, lambda: _CUM_HOI_THIET_DIEN_PHU), *kc_pats, *mt_pats, *anon_extra)
 
 
-def _mau_hoi_tat_ca() -> tuple[Any, ...]:
-    """EVERY object phrase a request can name — the per-function ask grammar, the auxiliary distance phrases and the
-    contract phrases of unnamed points (Registry data). One inventory for request coverage (M1): no wording list."""
+_MAU_HOI_STATE_CACHE: tuple[Any, tuple[Any, ...], tuple[tuple[Any, ...], tuple[tuple[re.Pattern[str], tuple[Any, ...]], ...]]] | None = None
+
+
+def _group_mau_hoi(patterns: tuple[Any, ...]) -> tuple[tuple[Any, ...], tuple[tuple[re.Pattern[str], tuple[Any, ...]], ...]]:
+    """Group `_GuardedPattern` instances sharing the exact same guard regex so each guard scans once."""
+    unguarded: list[Any] = []
+    buckets: dict[tuple[str, int], tuple[re.Pattern[str], list[Any]]] = {}
+    for p in patterns:
+        if isinstance(p, _GuardedPattern):
+            gk = (p._guard.pattern, p._guard.flags)
+            if gk not in buckets:
+                buckets[gk] = (p._guard, [])
+            buckets[gk][1].append(p)
+        else:
+            unguarded.append(p)
+    return (
+        tuple(unguarded),
+        tuple((guard, tuple(items)) for guard, items in buckets.values()),
+    )
+
+
+def _iter_mau_hoi_grouped(
+    grouped: tuple[tuple[Any, ...], tuple[tuple[re.Pattern[str], tuple[Any, ...]], ...]],
+    string: str,
+    pos: int = 0,
+    endpos: int | None = None,
+):
+    unguarded, guarded_groups = grouped
+    args = (string, pos) if endpos is None else (string, pos, endpos)
+    for pat in unguarded:
+        yield from pat.finditer(*args)
+    for guard, items in guarded_groups:
+        if guard.search(*args):
+            for gp in items:
+                yield from gp._compiled().finditer(*args)
+
+
+def _mau_hoi_state() -> tuple[tuple[Any, ...], tuple[tuple[Any, ...], tuple[tuple[re.Pattern[str], tuple[Any, ...]], ...]]]:
+    global _MAU_HOI_STATE_CACHE
+    state_key = (
+        tuple(id(v) for v in REGISTRY.values()),
+        tuple(id(v) for v in POINT_DEFINITIONS.values()),
+    )
+    cached = _MAU_HOI_STATE_CACHE
+    if cached is not None and cached[0] == state_key:
+        return cached[1], cached[2]
     ct = [p for s in REGISTRY.values() for p in planning_contracts(s)]
     pt_defs = tuple(d.contract.phrase for d in POINT_DEFINITIONS.values() if isinstance(d.contract.phrase, str))
     base_desc = tuple(p.phrase for p in ct if p.descriptor and isinstance(p.phrase, str)) + pt_defs
     goals = tuple(g for p in ct if p.goal for g in _cac_cau(p.phrase))
-    return _mau_hoi_dong(base_desc, goals)
+    patterns = _mau_hoi_dong(base_desc, goals)
+    grouped = _group_mau_hoi(patterns)
+    _MAU_HOI_STATE_CACHE = (state_key, patterns, grouped)
+    return patterns, grouped
+
+
+def _mau_hoi_tat_ca_grouped() -> tuple[tuple[Any, ...], tuple[tuple[re.Pattern[str], tuple[Any, ...]], ...]]:
+    return _mau_hoi_state()[1]
+
+
+def _mau_hoi_tat_ca() -> tuple[Any, ...]:
+    """EVERY object phrase a request can name — the per-function ask grammar, the auxiliary distance phrases and the
+    contract phrases of unnamed points (Registry data). One inventory for request coverage (M1): no wording list."""
+    return _mau_hoi_state()[0]
 
 
 def _cum_lon_nhat(de: str, a: int, b: int) -> list[tuple[int, int]]:
     """Object phrases in `de[a:b]` not contained in a longer one ("SC" inside "khoảng cách từ trung điểm của SC đến …")."""
-    cum = {(m.start(), m.end()) for mau in _mau_hoi_tat_ca() for m in mau.finditer(de, a, b) if m.end() > m.start()}
+    grouped = _mau_hoi_tat_ca_grouped()
+    cum = {(m.start(), m.end()) for m in _iter_mau_hoi_grouped(grouped, de, a, b) if m.end() > m.start()}
     return sorted(x for x in cum if not any(y != x and y[0] <= x[0] and x[1] <= y[1] for y in cum))
 
 
