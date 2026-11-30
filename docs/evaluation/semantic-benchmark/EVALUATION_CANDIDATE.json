@@ -1,12 +1,12 @@
 {
   "khai": "Danh tính của hệ tại thời điểm ĐÓNG BĂNG để đánh giá. Không sửa file này vì kết quả SEALED — SEALED chỉ được phép làm thay đổi KẾT LUẬN.",
-  "dong_bang_luc": "2026-11-30T11:13:05+00:00",
-  "commit": "051da8416b6ec5b626b5488168f63bbab5e0f9ca",
-  "commit_ngan": "051da8416",
-  "product_commit_sha": "d4c7ff68f36bfbb0799f2300bb5d92144fd0497c",
+  "dong_bang_luc": "2026-11-30T17:39:26+00:00",
+  "commit": "812f6e739f2b3b6135a04803dddeeb15c25b83cb",
+  "commit_ngan": "812f6e739",
+  "product_commit_sha": "812f6e739f2b3b6135a04803dddeeb15c25b83cb",
   "product_commit_rule": "product-paths-excluding-test-only/1",
   "cay_lam_viec_sach": true,
-  "cache_version": "162",
+  "cache_version": "163",
   "spec_version_ir": "1.0",
   "measured_system": {
     "paths": [
@@ -14,8 +14,8 @@
       "frontend/src/simulations/domains/semantic",
       "frontend/src/simulations/domains/semantic/semantic_program.schema.json"
     ],
-    "so_file": 150,
-    "tree_hash": "3e7b6cd9e08d9fccd09195b37c764166cdbb5038ecc5e3d9b1e4f28be0dc26a7",
+    "so_file": 151,
+    "tree_hash": "8dd70b4785c8608c51e63ae81b56c45bbbff3045033264eadbb34b00ce0979db",
     "khai": "Băm nội dung toàn bộ mã SẢN PHẨM của hệ được đo. Harness (scripts/tests/docs) KHÔNG nằm trong đây, nên bộ đo được phép cứng cáp thêm mà không phải đóng băng lại candidate."
   },
   "taxonomy": {
