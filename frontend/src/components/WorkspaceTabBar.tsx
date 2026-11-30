@@ -84,10 +84,19 @@ export function WorkspaceTabBar({ fallbackTitle }: WorkspaceTabBarProps) {
     fallbackTitle,
   );
 
+  const isComposerView = view === "home" || view === "history";
+  const hasProjectedDraftTab = projectedTabs.some((t) => t.kind === "draft");
+  const showFallbackComposerTab =
+    Boolean(fallbackTitle) &&
+    (projectedTabs.length === 0 || (isComposerView && !hasProjectedDraftTab));
+
   const activeResourceKey =
     view === "library"
       ? projectedTabs.find((t) => t.kind === "library")?.resourceKey ?? LIBRARY_RESOURCE_KEY
-      : projectedTabs.find((t) => t.kind !== "library" && t.id === resolvedActiveTabId)?.resourceKey ?? null;
+      : isComposerView
+        ? projectedTabs.find((t) => t.kind === "draft")?.resourceKey ??
+          (showFallbackComposerTab ? "__composer_fallback__" : null)
+        : projectedTabs.find((t) => t.kind !== "library" && t.id === resolvedActiveTabId)?.resourceKey ?? null;
 
   const canGoBack = true;
   const canGoForward = workspaceNavIndex < workspaceNavStack.length - 1;
@@ -383,27 +392,13 @@ export function WorkspaceTabBar({ fallbackTitle }: WorkspaceTabBarProps) {
         aria-label="Các bài toán đang mở"
         onWheel={handleStripWheel}
       >
-        {projectedTabs.length === 0 && fallbackTitle ? (
-          <div
-            role="tab"
-            tabIndex={0}
-            aria-selected={true}
-            aria-label={fallbackTitle}
-            className="ws-tab-item is-active"
-            data-tab-kind="draft"
-            data-full-title={fallbackTitle}
-          >
-            <span className="ws-tab-icon" aria-hidden="true">
-              <IconFileDoc size={14} />
-            </span>
-            <span className="prob-title-top ws-tab-title">{fallbackTitle}</span>
-          </div>
-        ) : null}
         {projectedTabs.map((ptab, idx) => {
           const isActive =
             ptab.kind === "library"
               ? view === "library"
-              : view === "workspace" && ptab.id === resolvedActiveTabId;
+              : ptab.kind === "draft"
+                ? (view === "workspace" && ptab.id === resolvedActiveTabId) || isComposerView
+                : view === "workspace" && ptab.id === resolvedActiveTabId;
           const isProblemActiveTab =
             view === "workspace" && ptab.kind !== "library" && ptab.id === resolvedActiveTabId;
           const tabFamily =
@@ -489,6 +484,23 @@ export function WorkspaceTabBar({ fallbackTitle }: WorkspaceTabBarProps) {
             </div>
           );
         })}
+        {showFallbackComposerTab && fallbackTitle ? (
+          <div
+            ref={(el) => setTabRef("__composer_fallback__", el)}
+            role="tab"
+            tabIndex={0}
+            aria-selected={true}
+            aria-label={fallbackTitle}
+            className="ws-tab-item is-active is-draft"
+            data-tab-kind="draft"
+            data-full-title={fallbackTitle}
+          >
+            <span className="ws-tab-icon" aria-hidden="true">
+              <IconFileDoc size={14} />
+            </span>
+            <span className="prob-title-top ws-tab-title">{fallbackTitle}</span>
+          </div>
+        ) : null}
       </div>
 
       <button

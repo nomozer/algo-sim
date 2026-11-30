@@ -21,6 +21,7 @@ import {
 } from "../family-icons";
 
 const tokensCss = readFileSync(resolve(__dirname, "../../styles/tokens.css"), "utf8");
+const shellBaseCss = readFileSync(resolve(__dirname, "../../styles/shell-base.css"), "utf8");
 const globalCss = readFileSync(resolve(__dirname, "../../styles/global.css"), "utf8");
 
 function syncStoreForSSR() {
@@ -86,6 +87,59 @@ describe("AXO Pha B — Workspace Tab Bar Readability, Overflow, Icons & Accessi
       const iconHtml = renderToString(<GeometryFamilyIcon family={fam} size={14} />);
       expect(iconHtml).toContain(`data-geometry-icon="${fam}"`);
     }
+  });
+
+  it("keeps an active Composer tab on /app (home/history) even when Library or simulation tabs remain open", () => {
+    const cubeSample = publicCatalog().find((s) => s.id === "lap-phuong-thiet-dien-bat-ky")!;
+    expect(cubeSample).toBeDefined();
+
+    // 1. Open Library (libraryTabOpen = true), then navigate back to /app (view = "home")
+    useAppStore.getState().openLibrary();
+    useAppStore.getState().goHome();
+    syncStoreForSSR();
+
+    const htmlHomeWithLib = renderToString(<WorkspaceTabBar fallbackTitle="Bài toán mới" />);
+    expect(htmlHomeWithLib).toContain(`data-tab-id="${LIBRARY_TAB_ID}"`);
+    expect(htmlHomeWithLib).toContain('data-tab-kind="library"');
+    expect(htmlHomeWithLib).toContain('aria-selected="false"');
+    expect(htmlHomeWithLib).toContain('data-tab-kind="draft"');
+    expect(htmlHomeWithLib).toContain('aria-selected="true"');
+    expect(htmlHomeWithLib).toContain("Bài toán mới");
+
+    // 2. When on /library, Library tab is active and no spurious fallback draft tab is shown
+    useAppStore.getState().openLibrary();
+    syncStoreForSSR();
+    const htmlLibrary = renderToString(<WorkspaceTabBar fallbackTitle="Bài toán mới" />);
+    expect(htmlLibrary).toContain('data-tab-kind="library"');
+    expect(htmlLibrary).not.toContain('data-tab-kind="draft"');
+
+    // 3. Open a simulation + goHome -> preserves simulation & Library tabs AND shows active Composer tab
+    useAppStore.getState().loadEnvelope(cubeSample.envelope, cubeSample.id, cubeSample.title);
+    useAppStore.getState().goHome();
+    syncStoreForSSR();
+    const htmlHomeWithSim = renderToString(<WorkspaceTabBar fallbackTitle="Bài toán mới" />);
+    expect(htmlHomeWithSim).toContain(`data-tab-id="${LIBRARY_TAB_ID}"`);
+    expect(htmlHomeWithSim).toContain(`data-tab-id="tab-sample-${cubeSample.id}"`);
+    expect(htmlHomeWithSim).toContain('data-tab-kind="draft"');
+    expect(htmlHomeWithSim).toContain('aria-selected="true"');
+
+    // 4. When an explicit draft tab already exists and view === "home", do NOT duplicate draft tabs
+    useAppStore.getState().openDraftWorkspaceTab();
+    useAppStore.getState().goHome();
+    syncStoreForSSR();
+    const htmlHomeExistingDraft = renderToString(<WorkspaceTabBar fallbackTitle="Bài toán mới" />);
+    const draftMatches = htmlHomeExistingDraft.match(/data-tab-kind="draft"/g) ?? [];
+    expect(draftMatches).toHaveLength(1);
+    expect(htmlHomeExistingDraft).toContain('aria-selected="true"');
+  });
+
+  it("collapses empty Suspense left-sidebar slot at tablet widths (768px-1024px) to prevent layout shift", () => {
+    expect(shellBaseCss).toMatch(
+      /@media\s*\(\s*min-width:\s*768px\s*\)\s*and\s*\(\s*max-width:\s*1024px\s*\)\s*\{[\s\S]*?\.axo-left-sidebar-slot:empty[\s\S]*?flex:\s*0\s+0\s+0px;/,
+    );
+    expect(globalCss).toMatch(
+      /@media\s*\(\s*min-width:\s*768px\s*\)\s*and\s*\(\s*max-width:\s*1024px\s*\)\s*\{[\s\S]*?\.axo-left-sidebar-slot:empty[\s\S]*?flex:\s*0\s+0\s+0px\s*!important;/,
+    );
   });
 
   describe("Live Chromium Tab Bar Browser Matrix", () => {
