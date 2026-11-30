@@ -1,0 +1,371 @@
+# -*- coding: utf-8 -*-
+"""Session 2 Quality Closure regression tests (Phases B & C; expanded across D/E/F)."""
+from __future__ import annotations
+
+import os
+from fractions import Fraction
+
+import pytest
+
+os.environ["ALLOW_LIVE_AI"] = "0"
+
+from app.ai.local_geometry_parser import LOCAL_PARSE_COMPLETE, parse_geometry_problem_locally  # noqa: E402
+from app.simulation.construction.bridge import bridge_verified_facts_to_construction_input  # noqa: E402
+from app.simulation.construction.graph import detect_duplicate_constructions, validate_construction_graph  # noqa: E402
+from app.simulation.construction.operators import GoalSpec  # noqa: E402
+from app.simulation.construction.planner import (  # noqa: E402
+    DynamicConstructionPlanner,
+    SearchBudget,
+    _compute_heuristic,
+)
+from app.simulation.construction.policy import FEATURE_DIM, OPTIMIZED_S2_SEARCH_FLAGS, operator_contract_hash  # noqa: E402
+from app.simulation.construction.presentation_adapter import compile_proof_graph_to_scene3d  # noqa: E402
+from app.simulation.construction.state import InitialGeometryFrame, PendingConstruction, build_initial_frame, make_initial_search_state  # noqa: E402
+from app.simulation.geometry import exact as E  # noqa: E402
+from app.simulation.geometry import metric as M  # noqa: E402
+from app.simulation.geometry import section as S  # noqa: E402
+
+
+_EYE = M.Metric((
+    (Fraction(1), Fraction(0), Fraction(0)),
+    (Fraction(0), Fraction(1), Fraction(0)),
+    (Fraction(0), Fraction(0), Fraction(1)),
+))
+
+
+def _solve(text: str, cid: str, *, max_plans: int = 2):
+    parsed = parse_geometry_problem_locally(text)
+    assert parsed.status == LOCAL_PARSE_COMPLETE and parsed.payload is not None, (cid, parsed.status, parsed.reason_code)
+    br = bridge_verified_facts_to_construction_input(case_id=cid, problem_text=text, raw_facts_payload=parsed.payload)
+    assert br.accepted and br.frame is not None and br.goal_specs, (cid, br.source_gate_code, br.source_gate_reason)
+    res = DynamicConstructionPlanner(mode="v2").plan(
+        frame=br.frame,
+        goal_specs=br.goal_specs,
+        budget=SearchBudget(max_plans=max_plans, **OPTIMIZED_S2_SEARCH_FLAGS),
+    )
+    return br, res
+
+
+# ---------------------------------------------------------------------------
+# Phase B.1: AUD-D03 & General Object Reuse vs Creation vs Aliasing
+# ---------------------------------------------------------------------------
+def test_aud_d03_midpoint_coincident_with_projection_foot_solved_with_duplicate_guard_on() -> None:
+    text = (
+        "Cho hình chóp S.ABC có đáy ABC là tam giác đều cạnh 2a, "
+        "SA vuông góc với đáy và SA = a√3. Gọi M là trung điểm của BC. "
+        "Tính khoảng cách từ điểm S đến đường thẳng BC."
+    )
+    br, res = _solve(text, "AUD-D03", max_plans=2)
+    assert res.status == "GOAL_VERIFIED" and res.plans, (res.status, res.failure_code, res.failure_detail)
+    p1 = res.plans[0]
+    assert p1.answer == "a√6"
+    assert detect_duplicate_constructions(p1.proof_graph) == ()
+    v_rep = validate_construction_graph(p1.proof_graph, require_verified_goal_closure=True, allow_duplicate_geometry=False)
+    assert v_rep.valid, v_rep.issues
+
+    # M must be created once (by op.midpoint_segment) and REUSED as foot in op.project_point_to_line.
+    creators_of_m = [n for n in p1.proof_graph.nodes if "M" in n.output_objects and n.node_type == "CONSTRUCTION"]
+    assert len(creators_of_m) == 1
+    assert creators_of_m[0].producing_operation_id == "op.midpoint_segment"
+
+    proj_nodes = [n for n in p1.proof_graph.nodes if n.producing_operation_id == "op.project_point_to_line"]
+    assert proj_nodes
+    assert proj_nodes[0].geometry_context.get("reused_outputs", {}).get("foot") == "M"
+    assert "M" not in proj_nodes[0].output_objects
+    assert creators_of_m[0].node_id in proj_nodes[0].dependency_ids
+
+    sc = compile_proof_graph_to_scene3d(br.frame, p1.proof_graph, p1.presentation_graph)
+    assert sc["objects"]
+
+
+def test_circumcenter_coincides_with_given_vertex_or_pending_midpoint_no_duplicate() -> None:
+    # Right trapezoid / rectangle with given center O = mid(AC) -> op.triangle_circumcenter not duplicated, reuses O.
+    text = (
+        "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, "
+        "SA vuông góc với đáy và SA = 2a. Gọi O là tâm của hình vuông ABCD, "
+        "M là trung điểm của SD. Tính bán kính mặt cầu ngoại tiếp hình chóp S.ABCD."
+    )
+    _, res = _solve(text, "AUD-C07", max_plans=2)
+    assert res.status == "GOAL_VERIFIED" and res.plans
+    assert res.plans[0].answer == "a√3"
+    assert "op.triangle_circumcenter" not in "\n".join(res.plans[0].operator_lineage)
+    assert res.plans[0].proof_graph.metadata  # valid closed proof
+    assert detect_duplicate_constructions(res.plans[0].proof_graph) == ()
+
+
+def test_intersection_coincident_with_vertex_no_duplicate() -> None:
+    text = (
+        "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, "
+        "SA vuông góc với đáy và SA = 2a. Gọi M là trung điểm của SA. "
+        "Dựng thiết diện của hình chóp S.ABCD cắt bởi mặt phẳng đi qua M và vuông góc với SA."
+    )
+    _, res = _solve(text, "INTERSECT-AT-M", max_plans=1)
+    assert res.status == "GOAL_VERIFIED" and res.plans
+    assert detect_duplicate_constructions(res.plans[0].proof_graph) == ()
+
+
+def test_sphere_center_coincides_with_pending_midpoint_sc_no_duplicate() -> None:
+    # Vertical SA on right triangle at B: midpoint M of SC lies on circumaxis -> reuses M directly as center without duplicate.
+    text = (
+        "Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B, AB = a, BC = a√3, "
+        "SA vuông góc với đáy và SA = 2a. Tính bán kính mặt cầu ngoại tiếp hình chóp S.ABC."
+    )
+    _, res = _solve(text, "SPH-MID-CTR", max_plans=2)
+    assert res.status == "GOAL_VERIFIED" and res.plans
+    assert res.plans[0].answer == "a√2"
+    assert detect_duplicate_constructions(res.plans[0].proof_graph) == ()
+
+
+def test_label_aliases_distinct_labels_and_distinct_points_never_collide() -> None:
+    # Two pending definitions pointing to same midpoint (P = mid(SA), Q = mid(AS)) -> alias resolved safely, distinct objects keep distinct symbols.
+    a = E.Point3.of(0, 0, 0)
+    b = E.Point3.of(2, 0, 0)
+    c = E.Point3.of(0, 2, 0)
+    s = E.Point3.of(0, 0, 2)
+    poly = S.Polyhedron((s, a, b, c), ((0, 1, 2), (0, 2, 3), (0, 3, 1), (1, 3, 2)))
+    frame = InitialGeometryFrame(
+        case_id="ALIAS-TEST",
+        problem_text="Cho tứ diện S.ABC có P là trung điểm SA, Q là trung điểm AS, M là trung điểm SB. Tính PQ?",
+        length_unit="a",
+        chart_metric=_EYE,
+        chart_metric_strs=(("1", "0", "0"), ("0", "1", "0"), ("0", "0", "1")),
+        points={"S": s, "A": a, "B": b, "C": c},
+        lines={"ln_S_A": E.Line3.through(s, a), "ln_S_B": E.Line3.through(s, b)},
+        segments={"seg_S_A": E.Segment3.between(s, a), "seg_S_B": E.Segment3.between(s, b)},
+        planes={"day_ABC": E.Plane3.through(a, b, c)},
+        polyhedron=poly,
+        given_relations=(),
+        source_fact_refs={"solid": ("s1",)},
+        pending_constructions=(
+            PendingConstruction("p1", "op.midpoint_segment", "P", {"a": "S", "b": "A"}),
+            PendingConstruction("p2", "op.midpoint_segment", "Q", {"a": "A", "b": "S"}),
+            PendingConstruction("p3", "op.midpoint_segment", "M", {"a": "S", "b": "B"}),
+        ),
+    )
+    res = DynamicConstructionPlanner(mode="v2").plan(
+        frame=frame,
+        goal_specs=(GoalSpec("segment_length", {"a": "P", "b": "M"}, "a"),),
+        budget=SearchBudget(max_plans=1, **OPTIMIZED_S2_SEARCH_FLAGS),
+    )
+    assert res.status == "GOAL_VERIFIED" and res.plans
+    pg = res.plans[0].proof_graph
+    assert pg.metadata["label_aliases"].get("Q") == "P"
+    assert pg.objects["P"].exact_value != pg.objects["M"].exact_value
+    assert detect_duplicate_constructions(pg) == ()
+
+
+# ---------------------------------------------------------------------------
+# Phase B.2: EXP-B1b Dihedral Midpoint Reuse (Positive + Non-Qualifying Neg)
+# ---------------------------------------------------------------------------
+def test_exp_b1b_dihedral_midpoint_reuse_positive_and_negative_scalene() -> None:
+    # Positive: Equilateral base ABC, SA ⟂ (ABC), given M midpoint of BC -> SM ⟂ BC and AM ⟂ BC -> vertex=M reused!
+    pos_text = (
+        "Cho hình chóp S.ABC có đáy ABC là tam giác đều cạnh 2a, "
+        "SA vuông góc với đáy và SA = a√3. Gọi M là trung điểm của BC. "
+        "Tính góc giữa mặt phẳng (SBC) và mặt phẳng (ABC)."
+    )
+    _, pos_res = _solve(pos_text, "EXP-B1b-POS", max_plans=2)
+    assert pos_res.status == "GOAL_VERIFIED" and pos_res.plans
+    assert pos_res.plans[0].answer == "45°"
+    dihedral_nodes = [
+        n for n in pos_res.plans[0].proof_graph.nodes
+        if n.producing_operation_id == "op.construct_dihedral_linear_angle"
+    ]
+    assert dihedral_nodes
+    assert dihedral_nodes[0].geometry_context.get("inputs", {}).get("vertex") == "M"
+
+    # Non-qualifying midpoint: right triangle ABC at B (AB = a, BC = 2a) -> M midpoint of AC is NOT perp foot on AC!
+    # For dihedral [(SBC), (ABC)] on BC, orthogonal anchor is B (not any arbitrary midpoint).
+    # For dihedral [(SAC), (ABC)] along AC when M = mid(AC): M does NOT have BM ⟂ AC because AB != BC.
+    neg_text = (
+        "Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B, AB = a, BC = 2a, "
+        "SA vuông góc với đáy và SA = a. Gọi M là trung điểm của AC. "
+        "Tính góc giữa mặt phẳng (SAC) và mặt phẳng (ABC)."
+    )
+    parsed = parse_geometry_problem_locally(neg_text)
+    if parsed.status == LOCAL_PARSE_COMPLETE and parsed.payload is not None:
+        br = bridge_verified_facts_to_construction_input(case_id="EXP-B1b-NEG", problem_text=neg_text, raw_facts_payload=parsed.payload)
+        if br.accepted and br.frame and br.goal_specs:
+            neg_res = DynamicConstructionPlanner(mode="v2").plan(
+                frame=br.frame,
+                goal_specs=br.goal_specs,
+                budget=SearchBudget(max_plans=1, **OPTIMIZED_S2_SEARCH_FLAGS),
+            )
+            if neg_res.plans:
+                for dn in neg_res.plans[0].proof_graph.nodes:
+                    if dn.producing_operation_id == "op.construct_dihedral_linear_angle":
+                        assert dn.geometry_context.get("inputs", {}).get("vertex") != "M"
+
+
+# ---------------------------------------------------------------------------
+# Phase C: Label-Invariant Heuristic, Operator Contract & Circumsphere Priority
+# ---------------------------------------------------------------------------
+def test_operator_contract_and_heuristic_invariant_to_point_naming() -> None:
+    assert FEATURE_DIM == 86
+    assert operator_contract_hash() == "a6dd514b48a50638"
+
+    s, a, b, c = E.Point3.of(0, 0, 2), E.Point3.of(0, 0, 0), E.Point3.of(2, 0, 0), E.Point3.of(0, 2, 0)
+    poly = S.Polyhedron((s, a, b, c), ((0, 1, 2), (0, 2, 3), (0, 3, 1), (1, 3, 2)))
+    gs = (GoalSpec("circumscribed_sphere_radius", {"solid": "solid_main", "base": ["A", "B", "C"]}, "a"),)
+
+    # Frame with midpoint & bisector plane using custom user names (not M_/bis_)
+    ln_sa = E.Line3.through(s, a)
+    m_sa = E.Point3.of(0, 0, 1)
+    bis_sa = E.Plane3.through(m_sa, E.Point3.of(1, 0, 1), E.Point3.of(0, 1, 1))
+    ax_pt = E.Point3.of(1, 1, 0)
+    ax_ln = E.Line3.through(ax_pt, E.Point3.of(1, 1, 1))
+    day = E.Plane3.through(a, b, c)
+
+    def _build_state(mid_name: str, bis_name: str, with_center: bool):
+        pts = {"S": s, "A": a, "B": b, "C": c, mid_name: m_sa}
+        if with_center:
+            pts["Z_center"] = E.Point3.of(1, 1, 1)
+        frame = InitialGeometryFrame(
+            case_id="HEUR",
+            problem_text="test",
+            length_unit="a",
+            chart_metric=_EYE,
+            chart_metric_strs=(("1", "0", "0"), ("0", "1", "0"), ("0", "0", "1")),
+            points=pts,
+            lines={"ln_S_A": ln_sa, "custom_axis": ax_ln},
+            segments={"seg_S_A": E.Segment3.between(s, a)},
+            planes={"day_ABC": day, bis_name: bis_sa},
+            polyhedron=poly,
+            given_relations=(
+                ("triangle_circumcenter_witness", (), False),
+                ("perp_line_plane", (ln_sa.point.x, ), False),  # dummy replaced below
+            )[:1],
+            source_fact_refs={"solid": ("s1",)},
+            pending_constructions=(),
+        )
+        st = make_initial_search_state(frame)
+        from app.simulation.construction.objects import canonical_line_key, canonical_plane_key
+
+        rels = set(st.relations) | {
+            ("triangle_circumcenter_witness", ("pt(1,1,0)", "pt(0,0,0)", "pt(2,0,0)", "pt(0,2,0)")),
+            ("perp_line_plane", (canonical_line_key(ax_ln), canonical_plane_key(day))),
+            ("perp_line_plane", (canonical_line_key(ln_sa), canonical_plane_key(bis_sa))),
+        }
+        import dataclasses
+        return dataclasses.replace(st, relations=frozenset(rels))
+
+    st_std = _build_state("M_S_A", "bis_S_A", False)
+    st_usr = _build_state("UserMid", "CustomBisPlane", False)
+    assert _compute_heuristic(st_std, gs) == pytest.approx(_compute_heuristic(st_usr, gs))
+    assert _compute_heuristic(st_usr, gs) == pytest.approx(0.6)
+
+    st_ctr = _build_state("UserMid", "CustomBisPlane", True)
+    assert _compute_heuristic(st_ctr, gs) == pytest.approx(0.2)
+
+
+def test_circumsphere_edge_ranking_prioritizes_given_midpoint_and_axis_coincidence_over_alphabet() -> None:
+    # Pyramid S.ABCD with vertical SA: D is 4th alphabetically after A,B,C, yet pending M=mid(SD) must elevate SD into top-3 and Plan 1!
+    text = (
+        "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, "
+        "SA vuông góc với đáy và SA = 2a. Gọi M là trung điểm của SD. "
+        "Tính bán kính mặt cầu ngoại tiếp hình chóp S.ABCD."
+    )
+    _, res = _solve(text, "CIRC-PRIORITY-SD", max_plans=2)
+    assert res.status == "GOAL_VERIFIED" and res.plans
+    assert res.plans[0].answer == "a√3"
+    assert any("midpoint=M" in step for step in res.plans[0].operator_lineage)
+
+
+# ---------------------------------------------------------------------------
+# Phase B.3: Isolated Downstream Planner Checks for Upstream Parser Gaps
+# (NOT text-to-product acceptance; documents downstream capability after parser fix)
+# ---------------------------------------------------------------------------
+def test_isolated_planner_downstream_capabilities_beyond_local_parser_gaps() -> None:
+    # 1) AUD-S05: Regular tetrahedron ABCD edge 2a; M=mid(AB), N=mid(AC), P=mid(AD) -> area (MNP) = a^2*sqrt(3)/4
+    sq3 = Fraction(1)
+    # Regular tetrahedron ABCD of edge 2 using Gram metric edge=2 equilateral base and apex D:
+    a, b, c, d = E.Point3.of(0, 0, 0), E.Point3.of(2, 0, 0), E.Point3.of(0, 2, 0), E.Point3.of(0, 0, 2)
+    # Use Gram metric for regular tetrahedron of side 2: g_ii = 4, g_ij = 2 => dist^2 = 4 along every pair!
+    g_reg_tet = M.Metric((
+        (Fraction(1), Fraction(1, 2), Fraction(1, 2)),
+        (Fraction(1, 2), Fraction(1), Fraction(1, 2)),
+        (Fraction(1, 2), Fraction(1, 2), Fraction(1)),
+    ))
+    poly_s05 = S.Polyhedron((d, a, b, c), ((0, 1, 2), (0, 2, 3), (0, 3, 1), (1, 3, 2)))
+    frame_s05 = InitialGeometryFrame(
+        case_id="AUD-S05-ISOLATED-PLANNER",
+        problem_text="[ISOLATED PLANNER TEST] Cho tứ diện đều ABCD cạnh 2a...",
+        length_unit="a",
+        chart_metric=g_reg_tet,
+        chart_metric_strs=(("1", "1/2", "1/2"), ("1/2", "1", "1/2"), ("1/2", "1/2", "1")),
+        points={"A": a, "B": b, "C": c, "D": d},
+        lines={"ln_A_B": E.Line3.through(a, b), "ln_A_C": E.Line3.through(a, c), "ln_A_D": E.Line3.through(a, d)},
+        segments={"seg_A_B": E.Segment3.between(a, b), "seg_A_C": E.Segment3.between(a, c), "seg_A_D": E.Segment3.between(a, d)},
+        planes={"day_ABC": E.Plane3.through(a, b, c)},
+        polyhedron=poly_s05,
+        given_relations=(),
+        source_fact_refs={"solid": ("s1",)},
+        pending_constructions=(
+            PendingConstruction("pm", "op.midpoint_segment", "M", {"a": "A", "b": "B"}),
+            PendingConstruction("pn", "op.midpoint_segment", "N", {"a": "A", "b": "C"}),
+            PendingConstruction("pp", "op.midpoint_segment", "P", {"a": "A", "b": "D"}),
+            PendingConstruction("ppl", "op.plane_through_three_points", "pl_sec_1", {"a": "M", "b": "N", "c": "P"}),
+        ),
+    )
+    res_s05 = DynamicConstructionPlanner(mode="v2").plan(
+        frame=frame_s05,
+        goal_specs=(GoalSpec("section_area", {"plane": "pl_sec_1", "solid": "solid_main"}, "a"),),
+        budget=SearchBudget(max_plans=1, **OPTIMIZED_S2_SEARCH_FLAGS),
+    )
+    assert res_s05.status == "GOAL_VERIFIED" and res_s05.plans
+    assert res_s05.plans[0].answer == "a²√3/4"
+
+    # 2) EXP-C2: SH ⟂ (ABCD) with H midpoint of AB on square pyramid -> d(A, (SBD))
+    s_c2 = E.Point3.of(1, 0, 2)
+    a_c2, b_c2, c_c2, d_c2 = E.Point3.of(0, 0, 0), E.Point3.of(2, 0, 0), E.Point3.of(2, 2, 0), E.Point3.of(0, 2, 0)
+    h_c2 = E.Point3.of(1, 0, 0)
+    poly_c2 = S.Polyhedron((s_c2, a_c2, b_c2, c_c2, d_c2), ((0, 1, 2), (0, 2, 3), (0, 3, 4), (0, 4, 1), (1, 4, 3, 2)))
+    frame_c2 = InitialGeometryFrame(
+        case_id="EXP-C2-ISOLATED-PLANNER",
+        problem_text="[ISOLATED PLANNER TEST] Cho S.ABCD đáy vuông cạnh 2a, SH ⟂ (ABCD) với H trung điểm AB...",
+        length_unit="a",
+        chart_metric=_EYE,
+        chart_metric_strs=(("1", "0", "0"), ("0", "1", "0"), ("0", "0", "1")),
+        points={"S": s_c2, "A": a_c2, "B": b_c2, "C": c_c2, "D": d_c2},
+        lines={"ln_S_B": E.Line3.through(s_c2, b_c2), "ln_B_D": E.Line3.through(b_c2, d_c2), "ln_S_D": E.Line3.through(s_c2, d_c2)},
+        segments={"seg_S_B": E.Segment3.between(s_c2, b_c2), "seg_B_D": E.Segment3.between(b_c2, d_c2), "seg_S_D": E.Segment3.between(s_c2, d_c2)},
+        planes={"day_ABCD": E.Plane3.through(a_c2, b_c2, c_c2), "mat_SBD": E.Plane3.through(s_c2, b_c2, d_c2)},
+        polyhedron=poly_c2,
+        given_relations=(),
+        source_fact_refs={"solid": ("s1",)},
+        pending_constructions=(PendingConstruction("ph", "op.midpoint_segment", "H", {"a": "A", "b": "B"}),),
+    )
+    res_c2 = DynamicConstructionPlanner(mode="v2").plan(
+        frame=frame_c2,
+        goal_specs=(GoalSpec("distance_point_plane", {"point": "A", "plane": ["S", "B", "D"]}, "a"),),
+        budget=SearchBudget(max_plans=1, **OPTIMIZED_S2_SEARCH_FLAGS),
+    )
+    assert res_c2.status == "GOAL_VERIFIED" and res_c2.plans
+    assert res_c2.plans[0].answer == "4a/3"
+
+    # 3) EXP-B4: Orthocenter H of acute triangle ABC given -> distance from H to (SBC)
+    # Right-tetrahedron OABC or S.ABC with SA ⟂ (ABC):
+    a_b4, b_b4, c_b4, s_b4 = E.Point3.of(0, 0, 0), E.Point3.of(1, 0, 0), E.Point3.of(0, 1, 0), E.Point3.of(0, 0, 1)
+    poly_b4 = S.Polyhedron((s_b4, a_b4, b_b4, c_b4), ((0, 1, 2), (0, 2, 3), (0, 3, 1), (1, 3, 2)))
+    frame_b4 = InitialGeometryFrame(
+        case_id="EXP-B4-ISOLATED-PLANNER",
+        problem_text="[ISOLATED PLANNER TEST] Cho S.ABC đáy vuông tại A, H là trực tâm tam giác ABC (trùng A)...",
+        length_unit="a",
+        chart_metric=_EYE,
+        chart_metric_strs=(("1", "0", "0"), ("0", "1", "0"), ("0", "0", "1")),
+        points={"S": s_b4, "A": a_b4, "B": b_b4, "C": c_b4},
+        lines={"ln_S_B": E.Line3.through(s_b4, b_b4), "ln_B_C": E.Line3.through(b_b4, c_b4), "ln_S_C": E.Line3.through(s_b4, c_b4)},
+        segments={"seg_S_B": E.Segment3.between(s_b4, b_b4), "seg_B_C": E.Segment3.between(b_b4, c_b4), "seg_S_C": E.Segment3.between(s_b4, c_b4)},
+        planes={"day_ABC": E.Plane3.through(a_b4, b_b4, c_b4), "mat_SBC": E.Plane3.through(s_b4, b_b4, c_b4)},
+        polyhedron=poly_b4,
+        given_relations=(),
+        source_fact_refs={"solid": ("s1",)},
+        pending_constructions=(PendingConstruction("ph", "op.triangle_orthocenter", "H", {"a": "A", "b": "B", "c": "C"}),),
+    )
+    res_b4 = DynamicConstructionPlanner(mode="v2").plan(
+        frame=frame_b4,
+        goal_specs=(GoalSpec("distance_point_plane", {"point": "H", "plane": ["S", "B", "C"]}, "a"),),
+        budget=SearchBudget(max_plans=1, **OPTIMIZED_S2_SEARCH_FLAGS),
+    )
+    assert res_b4.status == "GOAL_VERIFIED" and res_b4.plans
+    assert res_b4.plans[0].answer == "a√3/3"
