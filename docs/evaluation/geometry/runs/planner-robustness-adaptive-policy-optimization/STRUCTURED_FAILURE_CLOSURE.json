@@ -1,0 +1,2449 @@
+{
+  "schema_version": "session2-structured-failure-closure/1",
+  "generated_at": "2026-11-30T18:57:53.862640+00:00",
+  "research_subject_commit": "4066441fea770e5cdc5b2b2a7ff2082737f0b83a",
+  "before_counts": {
+    "total_structured_problems": 701,
+    "positive_labeled": 677,
+    "negative_safety_probes": 24,
+    "solved_before": 654,
+    "unsolved_before": 23,
+    "exact_arithmetic_crashes_before": 8,
+    "angle_lines_symmetry_failures_before": 3,
+    "generator_invalid_noncyclic_sphere_before": 12
+  },
+  "after_counts": {
+    "valid_positive_after_generator_hygiene": 665,
+    "solved_after": 665,
+    "l4_verified_after": 665,
+    "valid_positive_solved_rate": 1.0,
+    "recovered_planner_failures": 11,
+    "recovered_case_ids": [
+      "S2P_F4_square_pyramid_perp_edge_06_02",
+      "S2P_F7_equilateral_pyramid_perp_edge_04_02",
+      "S2P_F8_regular_square_pyramid_01_03",
+      "S2P_F8_regular_square_pyramid_05_00",
+      "S2P_F9_regular_tri_pyramid_03_03",
+      "S2P_F13_regular_hex_pyramid_04_01",
+      "S2P_F13_regular_hex_pyramid_06_01",
+      "S2P_F19_rhombus_pyramid_perp_second_vertex_04_00",
+      "S2P_F20_right_trapezoid_pyramid_perp_second_vertex_02_02",
+      "S2P_F21_square_pyramid_perp_second_vertex_01_02",
+      "S2P_F21_square_pyramid_perp_second_vertex_04_03"
+    ],
+    "invalid_input_generator_count": 12,
+    "invalid_input_generator_refused_safely": 12,
+    "remaining_unsupported_valid_positive": 0,
+    "negative_probes_refused": 24,
+    "negative_probes_total": 24,
+    "wrong_served": 0,
+    "false_refusals": 0,
+    "implementation_errors": 0,
+    "shared_ownership_blockers_in_structured_corpus": 0
+  },
+  "failure_ledger_23_historical_cases": [
+    {
+      "case_id": "S2P_F4_square_pyramid_perp_edge_06_02",
+      "family": "F4_square_pyramid_perp_edge",
+      "structural_group": "F4_square_pyramid_perp_edge|cfg_3",
+      "split": "final_test_protocol_a",
+      "goal": [
+        {
+          "goal_kind": "angle_lines",
+          "operands": {
+            "line1": [
+              "Q",
+              "R"
+            ],
+            "line2": [
+              "S",
+              "L"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "verified_premises": [
+        {
+          "id": "p_shape",
+          "role": "premise",
+          "kind": "polygon_shape",
+          "shape": "square",
+          "points": [
+            "R",
+            "L",
+            "Y",
+            "Q"
+          ],
+          "quotes": [
+            "đáy RLYQ là hình vuông"
+          ]
+        },
+        {
+          "id": "p_e1",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "R",
+            "L"
+          ],
+          "value": "3a",
+          "quotes": [
+            "RL = 3a"
+          ]
+        },
+        {
+          "id": "p_perp",
+          "role": "premise",
+          "kind": "perpendicular",
+          "points_a": [
+            "S",
+            "R"
+          ],
+          "points_b": [
+            "R",
+            "L",
+            "Y",
+            "Q"
+          ],
+          "quotes": [
+            "SR vuông góc (RLYQ)"
+          ]
+        },
+        {
+          "id": "p_h",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "S",
+            "R"
+          ],
+          "value": "2a",
+          "quotes": [
+            "SR = 2a"
+          ]
+        }
+      ],
+      "expected_answer_or_witness": "90°",
+      "historical_outcome": "NO_PLAN_FOUND_WITHIN_BUDGET",
+      "actual_outcome_after_fix": "GOAL_VERIFIED",
+      "actual_failure_code_after_fix": null,
+      "l4_strict_verified_after_fix": true,
+      "failure_stage": "goal_witness_lookup",
+      "classification": "MISSING_CANDIDATE",
+      "root_cause": "Symmetric parallel_lines lookup in evaluate_goal_witness omitted forward tuple order",
+      "ownership": "Session 2 (construction/planner.py + operators.py)",
+      "proposed_correction": "Made `parallel_lines` lookup symmetric on both (a_k, b_k) positions in `evaluate_goal_witness` (operators.py:2039).",
+      "reproduction_command": "python -B phase_cdef_closure_and_freeze.py --case S2P_F4_square_pyramid_perp_edge_06_02"
+    },
+    {
+      "case_id": "S2P_F7_equilateral_pyramid_perp_edge_04_02",
+      "family": "F7_equilateral_pyramid_perp_edge",
+      "structural_group": "F7_equilateral_pyramid_perp_edge|cfg_2",
+      "split": "train_a",
+      "goal": [
+        {
+          "goal_kind": "polygon_area",
+          "operands": {
+            "points": [
+              "J",
+              "D",
+              "R"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "verified_premises": [
+        {
+          "id": "p_shape",
+          "role": "premise",
+          "kind": "polygon_shape",
+          "shape": "equilateral_triangle",
+          "points": [
+            "J",
+            "D",
+            "R"
+          ],
+          "quotes": [
+            "đáy JDR là tam giác đều"
+          ]
+        },
+        {
+          "id": "p_e1",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "J",
+            "D"
+          ],
+          "value": "3a",
+          "quotes": [
+            "JD = 3a"
+          ]
+        },
+        {
+          "id": "p_perp",
+          "role": "premise",
+          "kind": "perpendicular",
+          "points_a": [
+            "W",
+            "J"
+          ],
+          "points_b": [
+            "J",
+            "D",
+            "R"
+          ],
+          "quotes": [
+            "WJ vuông góc (JDR)"
+          ]
+        },
+        {
+          "id": "p_h",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "W",
+            "J"
+          ],
+          "value": "4a",
+          "quotes": [
+            "WJ = 4a"
+          ]
+        }
+      ],
+      "expected_answer_or_witness": "9a²√3/4",
+      "historical_outcome": "EXCEPTION",
+      "actual_outcome_after_fix": "GOAL_VERIFIED",
+      "actual_failure_code_after_fix": null,
+      "l4_strict_verified_after_fix": true,
+      "failure_stage": "precondition_goal_check",
+      "classification": "EXACT_ARITHMETIC_ERROR",
+      "root_cause": "planner.py:1866 compared Radical area_val <= 0",
+      "ownership": "Session 2 (construction/planner.py + operators.py)",
+      "proposed_correction": "Replaced `area_val <= 0` with `R.sign(area_val) <= 0` after `R.is_exact_number` guard (planner.py:1866).",
+      "reproduction_command": "python -B phase_cdef_closure_and_freeze.py --case S2P_F7_equilateral_pyramid_perp_edge_04_02"
+    },
+    {
+      "case_id": "S2P_F8_regular_square_pyramid_01_03",
+      "family": "F8_regular_square_pyramid",
+      "structural_group": "F8_regular_square_pyramid|cfg_0",
+      "split": "train_a",
+      "goal": [
+        {
+          "goal_kind": "polygon_area",
+          "operands": {
+            "points": [
+              "W",
+              "B",
+              "C"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "verified_premises": [
+        {
+          "id": "p_b",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "F",
+            "C"
+          ],
+          "value": "4a",
+          "quotes": [
+            "cạnh đáy 4a"
+          ]
+        },
+        {
+          "id": "p_l",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "W",
+            "F"
+          ],
+          "value": "4a",
+          "quotes": [
+            "cạnh bên 4a"
+          ]
+        }
+      ],
+      "expected_answer_or_witness": "4a²√3",
+      "historical_outcome": "EXCEPTION",
+      "actual_outcome_after_fix": "GOAL_VERIFIED",
+      "actual_failure_code_after_fix": null,
+      "l4_strict_verified_after_fix": true,
+      "failure_stage": "precondition_goal_check",
+      "classification": "EXACT_ARITHMETIC_ERROR",
+      "root_cause": "planner.py:1866 compared Radical area_val <= 0",
+      "ownership": "Session 2 (construction/planner.py + operators.py)",
+      "proposed_correction": "Replaced `area_val <= 0` with `R.sign(area_val) <= 0` after `R.is_exact_number` guard (planner.py:1866).",
+      "reproduction_command": "python -B phase_cdef_closure_and_freeze.py --case S2P_F8_regular_square_pyramid_01_03"
+    },
+    {
+      "case_id": "S2P_F8_regular_square_pyramid_05_00",
+      "family": "F8_regular_square_pyramid",
+      "structural_group": "F8_regular_square_pyramid|cfg_2",
+      "split": "train_a",
+      "goal": [
+        {
+          "goal_kind": "angle_lines",
+          "operands": {
+            "line1": [
+              "R",
+              "S"
+            ],
+            "line2": [
+              "C",
+              "X"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "verified_premises": [
+        {
+          "id": "p_b",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "F",
+            "X"
+          ],
+          "value": "a",
+          "quotes": [
+            "cạnh đáy a"
+          ]
+        },
+        {
+          "id": "p_l",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "S",
+            "F"
+          ],
+          "value": "2a",
+          "quotes": [
+            "cạnh bên 2a"
+          ]
+        }
+      ],
+      "expected_answer_or_witness": "90°",
+      "historical_outcome": "NO_PLAN_FOUND_WITHIN_BUDGET",
+      "actual_outcome_after_fix": "GOAL_VERIFIED",
+      "actual_failure_code_after_fix": null,
+      "l4_strict_verified_after_fix": true,
+      "failure_stage": "goal_witness_lookup",
+      "classification": "MISSING_CANDIDATE",
+      "root_cause": "Symmetric parallel_lines lookup in evaluate_goal_witness omitted forward tuple order",
+      "ownership": "Session 2 (construction/planner.py + operators.py)",
+      "proposed_correction": "Made `parallel_lines` lookup symmetric on both (a_k, b_k) positions in `evaluate_goal_witness` (operators.py:2039).",
+      "reproduction_command": "python -B phase_cdef_closure_and_freeze.py --case S2P_F8_regular_square_pyramid_05_00"
+    },
+    {
+      "case_id": "S2P_F9_regular_tri_pyramid_03_03",
+      "family": "F9_regular_tri_pyramid",
+      "structural_group": "F9_regular_tri_pyramid|cfg_1",
+      "split": "final_test_protocol_a",
+      "goal": [
+        {
+          "goal_kind": "polygon_area",
+          "operands": {
+            "points": [
+              "S",
+              "F",
+              "L"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "verified_premises": [
+        {
+          "id": "p_b",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "F",
+            "C"
+          ],
+          "value": "2a",
+          "quotes": [
+            "cạnh đáy 2a"
+          ]
+        },
+        {
+          "id": "p_l",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "S",
+            "F"
+          ],
+          "value": "2a",
+          "quotes": [
+            "cạnh bên 2a"
+          ]
+        }
+      ],
+      "expected_answer_or_witness": "a²√3",
+      "historical_outcome": "EXCEPTION",
+      "actual_outcome_after_fix": "GOAL_VERIFIED",
+      "actual_failure_code_after_fix": null,
+      "l4_strict_verified_after_fix": true,
+      "failure_stage": "precondition_goal_check",
+      "classification": "EXACT_ARITHMETIC_ERROR",
+      "root_cause": "planner.py:1866 compared Radical area_val <= 0",
+      "ownership": "Session 2 (construction/planner.py + operators.py)",
+      "proposed_correction": "Replaced `area_val <= 0` with `R.sign(area_val) <= 0` after `R.is_exact_number` guard (planner.py:1866).",
+      "reproduction_command": "python -B phase_cdef_closure_and_freeze.py --case S2P_F9_regular_tri_pyramid_03_03"
+    },
+    {
+      "case_id": "S2P_F10_rhombus_pyramid_perp_edge_05_00",
+      "family": "F10_rhombus_pyramid_perp_edge",
+      "structural_group": "F10_rhombus_pyramid_perp_edge|cfg_2",
+      "split": "final_test_protocol_a",
+      "goal": [
+        {
+          "goal_kind": "circumscribed_sphere_radius",
+          "operands": {
+            "apex": "W",
+            "base": [
+              "P",
+              "X",
+              "L",
+              "Q"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "verified_premises": [
+        {
+          "id": "p_shape",
+          "role": "premise",
+          "kind": "polygon_shape",
+          "shape": "rhombus",
+          "points": [
+            "P",
+            "X",
+            "L",
+            "Q"
+          ],
+          "quotes": [
+            "đáy PXLQ là hình thoi"
+          ]
+        },
+        {
+          "id": "p_d1",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "P",
+            "L"
+          ],
+          "value": "6a",
+          "quotes": [
+            "PL = 6a"
+          ]
+        },
+        {
+          "id": "p_d2",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "X",
+            "Q"
+          ],
+          "value": "4a",
+          "quotes": [
+            "XQ = 4a"
+          ]
+        },
+        {
+          "id": "p_perp",
+          "role": "premise",
+          "kind": "perpendicular",
+          "points_a": [
+            "W",
+            "P"
+          ],
+          "points_b": [
+            "P",
+            "X",
+            "L",
+            "Q"
+          ],
+          "quotes": [
+            "WP vuông góc (PXLQ)"
+          ]
+        },
+        {
+          "id": "p_h",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "W",
+            "P"
+          ],
+          "value": "3a",
+          "quotes": [
+            "WP = 3a"
+          ]
+        }
+      ],
+      "expected_answer_or_witness": "REFUSED:NO_CIRCUMSCRIBED_SPHERE",
+      "historical_outcome": "CONTRADICTORY_CONSTRAINTS",
+      "actual_outcome_after_fix": "CONTRADICTORY_CONSTRAINTS",
+      "actual_failure_code_after_fix": "NO_CIRCUMSCRIBED_SPHERE",
+      "l4_strict_verified_after_fix": false,
+      "failure_stage": "generator_invalid_input",
+      "classification": "INVALID_INPUT_GENERATOR",
+      "root_cause": "Generator sampled circumscribed_sphere_radius for non-cyclic rhombus base",
+      "ownership": "Session 2 (generator label hygiene)",
+      "proposed_correction": "Relabel non-cyclic base circumscribed_sphere_radius generator probes as INVALID/NEGATIVE instead of counting toward planner coverage.",
+      "reproduction_command": "python -B phase_cdef_closure_and_freeze.py --case S2P_F10_rhombus_pyramid_perp_edge_05_00"
+    },
+    {
+      "case_id": "S2P_F10_rhombus_pyramid_perp_edge_06_03",
+      "family": "F10_rhombus_pyramid_perp_edge",
+      "structural_group": "F10_rhombus_pyramid_perp_edge|cfg_3",
+      "split": "final_test_protocol_a",
+      "goal": [
+        {
+          "goal_kind": "circumscribed_sphere_radius",
+          "operands": {
+            "apex": "V",
+            "base": [
+              "R",
+              "P",
+              "B",
+              "C"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "verified_premises": [
+        {
+          "id": "p_shape",
+          "role": "premise",
+          "kind": "polygon_shape",
+          "shape": "rhombus",
+          "points": [
+            "R",
+            "P",
+            "B",
+            "C"
+          ],
+          "quotes": [
+            "đáy RPBC là hình thoi"
+          ]
+        },
+        {
+          "id": "p_d1",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "R",
+            "B"
+          ],
+          "value": "8a",
+          "quotes": [
+            "RB = 8a"
+          ]
+        },
+        {
+          "id": "p_d2",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "P",
+            "C"
+          ],
+          "value": "2a",
+          "quotes": [
+            "PC = 2a"
+          ]
+        },
+        {
+          "id": "p_perp",
+          "role": "premise",
+          "kind": "perpendicular",
+          "points_a": [
+            "V",
+            "R"
+          ],
+          "points_b": [
+            "R",
+            "P",
+            "B",
+            "C"
+          ],
+          "quotes": [
+            "VR vuông góc (RPBC)"
+          ]
+        },
+        {
+          "id": "p_h",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "V",
+            "R"
+          ],
+          "value": "2a",
+          "quotes": [
+            "VR = 2a"
+          ]
+        }
+      ],
+      "expected_answer_or_witness": "REFUSED:NO_CIRCUMSCRIBED_SPHERE",
+      "historical_outcome": "CONTRADICTORY_CONSTRAINTS",
+      "actual_outcome_after_fix": "CONTRADICTORY_CONSTRAINTS",
+      "actual_failure_code_after_fix": "NO_CIRCUMSCRIBED_SPHERE",
+      "l4_strict_verified_after_fix": false,
+      "failure_stage": "generator_invalid_input",
+      "classification": "INVALID_INPUT_GENERATOR",
+      "root_cause": "Generator sampled circumscribed_sphere_radius for non-cyclic rhombus base",
+      "ownership": "Session 2 (generator label hygiene)",
+      "proposed_correction": "Relabel non-cyclic base circumscribed_sphere_radius generator probes as INVALID/NEGATIVE instead of counting toward planner coverage.",
+      "reproduction_command": "python -B phase_cdef_closure_and_freeze.py --case S2P_F10_rhombus_pyramid_perp_edge_06_03"
+    },
+    {
+      "case_id": "S2P_F13_regular_hex_pyramid_04_01",
+      "family": "F13_regular_hex_pyramid",
+      "structural_group": "F13_regular_hex_pyramid|cfg_2",
+      "split": "final_test_protocol_a",
+      "goal": [
+        {
+          "goal_kind": "polygon_area",
+          "operands": {
+            "points": [
+              "U",
+              "F",
+              "P"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "verified_premises": [
+        {
+          "id": "p_b",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "B",
+            "F"
+          ],
+          "value": "4a",
+          "quotes": [
+            "cạnh đáy 4a"
+          ]
+        },
+        {
+          "id": "p_l",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "V",
+            "B"
+          ],
+          "value": "8a",
+          "quotes": [
+            "cạnh bên 8a"
+          ]
+        }
+      ],
+      "expected_answer_or_witness": "8a²√3",
+      "historical_outcome": "EXCEPTION",
+      "actual_outcome_after_fix": "GOAL_VERIFIED",
+      "actual_failure_code_after_fix": null,
+      "l4_strict_verified_after_fix": true,
+      "failure_stage": "precondition_goal_check",
+      "classification": "EXACT_ARITHMETIC_ERROR",
+      "root_cause": "planner.py:1866 compared Radical area_val <= 0",
+      "ownership": "Session 2 (construction/planner.py + operators.py)",
+      "proposed_correction": "Replaced `area_val <= 0` with `R.sign(area_val) <= 0` after `R.is_exact_number` guard (planner.py:1866).",
+      "reproduction_command": "python -B phase_cdef_closure_and_freeze.py --case S2P_F13_regular_hex_pyramid_04_01"
+    },
+    {
+      "case_id": "S2P_F13_regular_hex_pyramid_06_01",
+      "family": "F13_regular_hex_pyramid",
+      "structural_group": "F13_regular_hex_pyramid|cfg_3",
+      "split": "final_test_protocol_a",
+      "goal": [
+        {
+          "goal_kind": "angle_lines",
+          "operands": {
+            "line1": [
+              "Q",
+              "W"
+            ],
+            "line2": [
+              "F",
+              "U"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "verified_premises": [
+        {
+          "id": "p_b",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "L",
+            "F"
+          ],
+          "value": "a",
+          "quotes": [
+            "cạnh đáy a"
+          ]
+        },
+        {
+          "id": "p_l",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "W",
+            "L"
+          ],
+          "value": "2a",
+          "quotes": [
+            "cạnh bên 2a"
+          ]
+        }
+      ],
+      "expected_answer_or_witness": "cos²=3/16",
+      "historical_outcome": "NO_PLAN_FOUND_WITHIN_BUDGET",
+      "actual_outcome_after_fix": "GOAL_VERIFIED",
+      "actual_failure_code_after_fix": null,
+      "l4_strict_verified_after_fix": true,
+      "failure_stage": "goal_witness_lookup",
+      "classification": "MISSING_CANDIDATE",
+      "root_cause": "Symmetric parallel_lines lookup in evaluate_goal_witness omitted forward tuple order",
+      "ownership": "Session 2 (construction/planner.py + operators.py)",
+      "proposed_correction": "Made `parallel_lines` lookup symmetric on both (a_k, b_k) positions in `evaluate_goal_witness` (operators.py:2039).",
+      "reproduction_command": "python -B phase_cdef_closure_and_freeze.py --case S2P_F13_regular_hex_pyramid_06_01"
+    },
+    {
+      "case_id": "S2P_F19_rhombus_pyramid_perp_second_vertex_00_02",
+      "family": "F19_rhombus_pyramid_perp_second_vertex",
+      "structural_group": "F19_rhombus_pyramid_perp_second_vertex|cfg_0",
+      "split": "val_a",
+      "goal": [
+        {
+          "goal_kind": "circumscribed_sphere_radius",
+          "operands": {
+            "apex": "V",
+            "base": [
+              "P",
+              "R",
+              "B",
+              "Z"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "verified_premises": [
+        {
+          "id": "p_shape",
+          "role": "premise",
+          "kind": "polygon_shape",
+          "shape": "rhombus",
+          "points": [
+            "P",
+            "R",
+            "B",
+            "Z"
+          ],
+          "quotes": [
+            "đáy PRBZ là hình thoi"
+          ]
+        },
+        {
+          "id": "p_d1",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "P",
+            "B"
+          ],
+          "value": "4a",
+          "quotes": [
+            "PB = 4a"
+          ]
+        },
+        {
+          "id": "p_d2",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "R",
+            "Z"
+          ],
+          "value": "6a",
+          "quotes": [
+            "RZ = 6a"
+          ]
+        },
+        {
+          "id": "p_perp",
+          "role": "premise",
+          "kind": "perpendicular",
+          "points_a": [
+            "V",
+            "R"
+          ],
+          "points_b": [
+            "P",
+            "R",
+            "B",
+            "Z"
+          ],
+          "quotes": [
+            "VR vuông góc (PRBZ)"
+          ]
+        },
+        {
+          "id": "p_h",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "V",
+            "R"
+          ],
+          "value": "4a",
+          "quotes": [
+            "VR = 4a"
+          ]
+        }
+      ],
+      "expected_answer_or_witness": "REFUSED:NO_CIRCUMSCRIBED_SPHERE",
+      "historical_outcome": "CONTRADICTORY_CONSTRAINTS",
+      "actual_outcome_after_fix": "CONTRADICTORY_CONSTRAINTS",
+      "actual_failure_code_after_fix": "NO_CIRCUMSCRIBED_SPHERE",
+      "l4_strict_verified_after_fix": false,
+      "failure_stage": "generator_invalid_input",
+      "classification": "INVALID_INPUT_GENERATOR",
+      "root_cause": "Generator sampled circumscribed_sphere_radius for non-cyclic rhombus base",
+      "ownership": "Session 2 (generator label hygiene)",
+      "proposed_correction": "Relabel non-cyclic base circumscribed_sphere_radius generator probes as INVALID/NEGATIVE instead of counting toward planner coverage.",
+      "reproduction_command": "python -B phase_cdef_closure_and_freeze.py --case S2P_F19_rhombus_pyramid_perp_second_vertex_00_02"
+    },
+    {
+      "case_id": "S2P_F19_rhombus_pyramid_perp_second_vertex_02_00",
+      "family": "F19_rhombus_pyramid_perp_second_vertex",
+      "structural_group": "F19_rhombus_pyramid_perp_second_vertex|cfg_1",
+      "split": "val_a",
+      "goal": [
+        {
+          "goal_kind": "circumscribed_sphere_radius",
+          "operands": {
+            "apex": "W",
+            "base": [
+              "Q",
+              "A",
+              "D",
+              "J"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "verified_premises": [
+        {
+          "id": "p_shape",
+          "role": "premise",
+          "kind": "polygon_shape",
+          "shape": "rhombus",
+          "points": [
+            "Q",
+            "A",
+            "D",
+            "J"
+          ],
+          "quotes": [
+            "đáy QADJ là hình thoi"
+          ]
+        },
+        {
+          "id": "p_d1",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "Q",
+            "D"
+          ],
+          "value": "8a",
+          "quotes": [
+            "QD = 8a"
+          ]
+        },
+        {
+          "id": "p_d2",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "J"
+          ],
+          "value": "4a",
+          "quotes": [
+            "AJ = 4a"
+          ]
+        },
+        {
+          "id": "p_perp",
+          "role": "premise",
+          "kind": "perpendicular",
+          "points_a": [
+            "W",
+            "A"
+          ],
+          "points_b": [
+            "Q",
+            "A",
+            "D",
+            "J"
+          ],
+          "quotes": [
+            "WA vuông góc (QADJ)"
+          ]
+        },
+        {
+          "id": "p_h",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "W",
+            "A"
+          ],
+          "value": "3a",
+          "quotes": [
+            "WA = 3a"
+          ]
+        }
+      ],
+      "expected_answer_or_witness": "REFUSED:NO_CIRCUMSCRIBED_SPHERE",
+      "historical_outcome": "CONTRADICTORY_CONSTRAINTS",
+      "actual_outcome_after_fix": "CONTRADICTORY_CONSTRAINTS",
+      "actual_failure_code_after_fix": "NO_CIRCUMSCRIBED_SPHERE",
+      "l4_strict_verified_after_fix": false,
+      "failure_stage": "generator_invalid_input",
+      "classification": "INVALID_INPUT_GENERATOR",
+      "root_cause": "Generator sampled circumscribed_sphere_radius for non-cyclic rhombus base",
+      "ownership": "Session 2 (generator label hygiene)",
+      "proposed_correction": "Relabel non-cyclic base circumscribed_sphere_radius generator probes as INVALID/NEGATIVE instead of counting toward planner coverage.",
+      "reproduction_command": "python -B phase_cdef_closure_and_freeze.py --case S2P_F19_rhombus_pyramid_perp_second_vertex_02_00"
+    },
+    {
+      "case_id": "S2P_F19_rhombus_pyramid_perp_second_vertex_04_00",
+      "family": "F19_rhombus_pyramid_perp_second_vertex",
+      "structural_group": "F19_rhombus_pyramid_perp_second_vertex|cfg_2",
+      "split": "val_a",
+      "goal": [
+        {
+          "goal_kind": "polygon_area",
+          "operands": {
+            "points": [
+              "V",
+              "B",
+              "U"
+            ]
+          },
+          "length_unit": "a"
+        },
+        {
+          "goal_kind": "angle_plane_plane",
+          "operands": {
+            "plane1": [
+              "B",
+              "C",
+              "J"
+            ],
+            "plane2": [
+              "J",
+              "U",
+              "V"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "verified_premises": [
+        {
+          "id": "p_shape",
+          "role": "premise",
+          "kind": "polygon_shape",
+          "shape": "rhombus",
+          "points": [
+            "U",
+            "J",
+            "C",
+            "B"
+          ],
+          "quotes": [
+            "đáy UJCB là hình thoi"
+          ]
+        },
+        {
+          "id": "p_d1",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "U",
+            "C"
+          ],
+          "value": "6a",
+          "quotes": [
+            "UC = 6a"
+          ]
+        },
+        {
+          "id": "p_d2",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "J",
+            "B"
+          ],
+          "value": "2a",
+          "quotes": [
+            "JB = 2a"
+          ]
+        },
+        {
+          "id": "p_perp",
+          "role": "premise",
+          "kind": "perpendicular",
+          "points_a": [
+            "V",
+            "J"
+          ],
+          "points_b": [
+            "U",
+            "J",
+            "C",
+            "B"
+          ],
+          "quotes": [
+            "VJ vuông góc (UJCB)"
+          ]
+        },
+        {
+          "id": "p_h",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "V",
+            "J"
+          ],
+          "value": "3a",
+          "quotes": [
+            "VJ = 3a"
+          ]
+        }
+      ],
+      "expected_answer_or_witness": "3a²√14/2",
+      "historical_outcome": "EXCEPTION",
+      "actual_outcome_after_fix": "GOAL_VERIFIED",
+      "actual_failure_code_after_fix": null,
+      "l4_strict_verified_after_fix": true,
+      "failure_stage": "precondition_goal_check",
+      "classification": "EXACT_ARITHMETIC_ERROR",
+      "root_cause": "planner.py:1866 compared Radical area_val <= 0",
+      "ownership": "Session 2 (construction/planner.py + operators.py)",
+      "proposed_correction": "Replaced `area_val <= 0` with `R.sign(area_val) <= 0` after `R.is_exact_number` guard (planner.py:1866).",
+      "reproduction_command": "python -B phase_cdef_closure_and_freeze.py --case S2P_F19_rhombus_pyramid_perp_second_vertex_04_00"
+    },
+    {
+      "case_id": "S2P_F19_rhombus_pyramid_perp_second_vertex_06_00",
+      "family": "F19_rhombus_pyramid_perp_second_vertex",
+      "structural_group": "F19_rhombus_pyramid_perp_second_vertex|cfg_3",
+      "split": "val_a",
+      "goal": [
+        {
+          "goal_kind": "section_area",
+          "operands": {
+            "plane": [
+              "S",
+              "D",
+              "Z"
+            ]
+          },
+          "length_unit": "a"
+        },
+        {
+          "goal_kind": "circumscribed_sphere_radius",
+          "operands": {
+            "apex": "S",
+            "base": [
+              "J",
+              "D",
+              "R",
+              "Z"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "verified_premises": [
+        {
+          "id": "p_shape",
+          "role": "premise",
+          "kind": "polygon_shape",
+          "shape": "rhombus",
+          "points": [
+            "J",
+            "D",
+            "R",
+            "Z"
+          ],
+          "quotes": [
+            "đáy JDRZ là hình thoi"
+          ]
+        },
+        {
+          "id": "p_d1",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "J",
+            "R"
+          ],
+          "value": "8a",
+          "quotes": [
+            "JR = 8a"
+          ]
+        },
+        {
+          "id": "p_d2",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "D",
+            "Z"
+          ],
+          "value": "4a",
+          "quotes": [
+            "DZ = 4a"
+          ]
+        },
+        {
+          "id": "p_perp",
+          "role": "premise",
+          "kind": "perpendicular",
+          "points_a": [
+            "S",
+            "D"
+          ],
+          "points_b": [
+            "J",
+            "D",
+            "R",
+            "Z"
+          ],
+          "quotes": [
+            "SD vuông góc (JDRZ)"
+          ]
+        },
+        {
+          "id": "p_h",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "S",
+            "D"
+          ],
+          "value": "a",
+          "quotes": [
+            "SD = a"
+          ]
+        }
+      ],
+      "expected_answer_or_witness": "REFUSED:NO_CIRCUMSCRIBED_SPHERE",
+      "historical_outcome": "CONTRADICTORY_CONSTRAINTS",
+      "actual_outcome_after_fix": "CONTRADICTORY_CONSTRAINTS",
+      "actual_failure_code_after_fix": "NO_CIRCUMSCRIBED_SPHERE",
+      "l4_strict_verified_after_fix": false,
+      "failure_stage": "generator_invalid_input",
+      "classification": "INVALID_INPUT_GENERATOR",
+      "root_cause": "Generator sampled circumscribed_sphere_radius for non-cyclic rhombus base",
+      "ownership": "Session 2 (generator label hygiene)",
+      "proposed_correction": "Relabel non-cyclic base circumscribed_sphere_radius generator probes as INVALID/NEGATIVE instead of counting toward planner coverage.",
+      "reproduction_command": "python -B phase_cdef_closure_and_freeze.py --case S2P_F19_rhombus_pyramid_perp_second_vertex_06_00"
+    },
+    {
+      "case_id": "S2P_F19_rhombus_pyramid_perp_second_vertex_06_01",
+      "family": "F19_rhombus_pyramid_perp_second_vertex",
+      "structural_group": "F19_rhombus_pyramid_perp_second_vertex|cfg_3",
+      "split": "val_a",
+      "goal": [
+        {
+          "goal_kind": "circumscribed_sphere_radius",
+          "operands": {
+            "apex": "S",
+            "base": [
+              "J",
+              "D",
+              "R",
+              "Z"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "verified_premises": [
+        {
+          "id": "p_shape",
+          "role": "premise",
+          "kind": "polygon_shape",
+          "shape": "rhombus",
+          "points": [
+            "J",
+            "D",
+            "R",
+            "Z"
+          ],
+          "quotes": [
+            "đáy JDRZ là hình thoi"
+          ]
+        },
+        {
+          "id": "p_d1",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "J",
+            "R"
+          ],
+          "value": "8a",
+          "quotes": [
+            "JR = 8a"
+          ]
+        },
+        {
+          "id": "p_d2",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "D",
+            "Z"
+          ],
+          "value": "4a",
+          "quotes": [
+            "DZ = 4a"
+          ]
+        },
+        {
+          "id": "p_perp",
+          "role": "premise",
+          "kind": "perpendicular",
+          "points_a": [
+            "S",
+            "D"
+          ],
+          "points_b": [
+            "J",
+            "D",
+            "R",
+            "Z"
+          ],
+          "quotes": [
+            "SD vuông góc (JDRZ)"
+          ]
+        },
+        {
+          "id": "p_h",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "S",
+            "D"
+          ],
+          "value": "a",
+          "quotes": [
+            "SD = a"
+          ]
+        }
+      ],
+      "expected_answer_or_witness": "REFUSED:NO_CIRCUMSCRIBED_SPHERE",
+      "historical_outcome": "CONTRADICTORY_CONSTRAINTS",
+      "actual_outcome_after_fix": "CONTRADICTORY_CONSTRAINTS",
+      "actual_failure_code_after_fix": "NO_CIRCUMSCRIBED_SPHERE",
+      "l4_strict_verified_after_fix": false,
+      "failure_stage": "generator_invalid_input",
+      "classification": "INVALID_INPUT_GENERATOR",
+      "root_cause": "Generator sampled circumscribed_sphere_radius for non-cyclic rhombus base",
+      "ownership": "Session 2 (generator label hygiene)",
+      "proposed_correction": "Relabel non-cyclic base circumscribed_sphere_radius generator probes as INVALID/NEGATIVE instead of counting toward planner coverage.",
+      "reproduction_command": "python -B phase_cdef_closure_and_freeze.py --case S2P_F19_rhombus_pyramid_perp_second_vertex_06_01"
+    },
+    {
+      "case_id": "S2P_F20_right_trapezoid_pyramid_perp_second_vertex_02_02",
+      "family": "F20_right_trapezoid_pyramid_perp_second_vertex",
+      "structural_group": "F20_right_trapezoid_pyramid_perp_second_vertex|cfg_1",
+      "split": "train_a",
+      "goal": [
+        {
+          "goal_kind": "polygon_area",
+          "operands": {
+            "points": [
+              "R",
+              "V",
+              "Z"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "verified_premises": [
+        {
+          "id": "p_ra1",
+          "role": "premise",
+          "kind": "right_angle",
+          "at": "C",
+          "points": [
+            "J",
+            "Z"
+          ],
+          "quotes": [
+            "đáy CJRZ vuông tại C"
+          ]
+        },
+        {
+          "id": "p_ra2",
+          "role": "premise",
+          "kind": "right_angle",
+          "at": "Z",
+          "points": [
+            "C",
+            "R"
+          ],
+          "quotes": [
+            "đáy CJRZ vuông tại Z"
+          ]
+        },
+        {
+          "id": "p_e1",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "C",
+            "J"
+          ],
+          "value": "4a",
+          "quotes": [
+            "CJ = 4a"
+          ]
+        },
+        {
+          "id": "p_e2",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "C",
+            "Z"
+          ],
+          "value": "2a",
+          "quotes": [
+            "CZ = 2a"
+          ]
+        },
+        {
+          "id": "p_e3",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "Z",
+            "R"
+          ],
+          "value": "6a",
+          "quotes": [
+            "ZR = 6a"
+          ]
+        },
+        {
+          "id": "p_perp",
+          "role": "premise",
+          "kind": "perpendicular",
+          "points_a": [
+            "V",
+            "J"
+          ],
+          "points_b": [
+            "C",
+            "J",
+            "R",
+            "Z"
+          ],
+          "quotes": [
+            "VJ vuông góc (CJRZ)"
+          ]
+        },
+        {
+          "id": "p_h",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "V",
+            "J"
+          ],
+          "value": "2a",
+          "quotes": [
+            "VJ = 2a"
+          ]
+        }
+      ],
+      "expected_answer_or_witness": "6a²√2",
+      "historical_outcome": "EXCEPTION",
+      "actual_outcome_after_fix": "GOAL_VERIFIED",
+      "actual_failure_code_after_fix": null,
+      "l4_strict_verified_after_fix": true,
+      "failure_stage": "precondition_goal_check",
+      "classification": "EXACT_ARITHMETIC_ERROR",
+      "root_cause": "planner.py:1866 compared Radical area_val <= 0",
+      "ownership": "Session 2 (construction/planner.py + operators.py)",
+      "proposed_correction": "Replaced `area_val <= 0` with `R.sign(area_val) <= 0` after `R.is_exact_number` guard (planner.py:1866).",
+      "reproduction_command": "python -B phase_cdef_closure_and_freeze.py --case S2P_F20_right_trapezoid_pyramid_perp_second_vertex_02_02"
+    },
+    {
+      "case_id": "S2P_F20_right_trapezoid_pyramid_perp_second_vertex_02_03",
+      "family": "F20_right_trapezoid_pyramid_perp_second_vertex",
+      "structural_group": "F20_right_trapezoid_pyramid_perp_second_vertex|cfg_1",
+      "split": "train_a",
+      "goal": [
+        {
+          "goal_kind": "circumscribed_sphere_radius",
+          "operands": {
+            "apex": "V",
+            "base": [
+              "C",
+              "J",
+              "R",
+              "Z"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "verified_premises": [
+        {
+          "id": "p_ra1",
+          "role": "premise",
+          "kind": "right_angle",
+          "at": "C",
+          "points": [
+            "J",
+            "Z"
+          ],
+          "quotes": [
+            "đáy CJRZ vuông tại C"
+          ]
+        },
+        {
+          "id": "p_ra2",
+          "role": "premise",
+          "kind": "right_angle",
+          "at": "Z",
+          "points": [
+            "C",
+            "R"
+          ],
+          "quotes": [
+            "đáy CJRZ vuông tại Z"
+          ]
+        },
+        {
+          "id": "p_e1",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "C",
+            "J"
+          ],
+          "value": "4a",
+          "quotes": [
+            "CJ = 4a"
+          ]
+        },
+        {
+          "id": "p_e2",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "C",
+            "Z"
+          ],
+          "value": "2a",
+          "quotes": [
+            "CZ = 2a"
+          ]
+        },
+        {
+          "id": "p_e3",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "Z",
+            "R"
+          ],
+          "value": "6a",
+          "quotes": [
+            "ZR = 6a"
+          ]
+        },
+        {
+          "id": "p_perp",
+          "role": "premise",
+          "kind": "perpendicular",
+          "points_a": [
+            "V",
+            "J"
+          ],
+          "points_b": [
+            "C",
+            "J",
+            "R",
+            "Z"
+          ],
+          "quotes": [
+            "VJ vuông góc (CJRZ)"
+          ]
+        },
+        {
+          "id": "p_h",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "V",
+            "J"
+          ],
+          "value": "2a",
+          "quotes": [
+            "VJ = 2a"
+          ]
+        }
+      ],
+      "expected_answer_or_witness": "REFUSED:NO_CIRCUMSCRIBED_SPHERE",
+      "historical_outcome": "CONTRADICTORY_CONSTRAINTS",
+      "actual_outcome_after_fix": "CONTRADICTORY_CONSTRAINTS",
+      "actual_failure_code_after_fix": "NO_CIRCUMSCRIBED_SPHERE",
+      "l4_strict_verified_after_fix": false,
+      "failure_stage": "generator_invalid_input",
+      "classification": "INVALID_INPUT_GENERATOR",
+      "root_cause": "Generator sampled circumscribed_sphere_radius for non-cyclic right trapezoid base",
+      "ownership": "Session 2 (generator label hygiene)",
+      "proposed_correction": "Relabel non-cyclic base circumscribed_sphere_radius generator probes as INVALID/NEGATIVE instead of counting toward planner coverage.",
+      "reproduction_command": "python -B phase_cdef_closure_and_freeze.py --case S2P_F20_right_trapezoid_pyramid_perp_second_vertex_02_03"
+    },
+    {
+      "case_id": "S2P_F20_right_trapezoid_pyramid_perp_second_vertex_04_03",
+      "family": "F20_right_trapezoid_pyramid_perp_second_vertex",
+      "structural_group": "F20_right_trapezoid_pyramid_perp_second_vertex|cfg_2",
+      "split": "train_a",
+      "goal": [
+        {
+          "goal_kind": "circumscribed_sphere_radius",
+          "operands": {
+            "apex": "W",
+            "base": [
+              "B",
+              "P",
+              "L",
+              "J"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "verified_premises": [
+        {
+          "id": "p_ra1",
+          "role": "premise",
+          "kind": "right_angle",
+          "at": "B",
+          "points": [
+            "P",
+            "J"
+          ],
+          "quotes": [
+            "đáy BPLJ vuông tại B"
+          ]
+        },
+        {
+          "id": "p_ra2",
+          "role": "premise",
+          "kind": "right_angle",
+          "at": "J",
+          "points": [
+            "B",
+            "L"
+          ],
+          "quotes": [
+            "đáy BPLJ vuông tại J"
+          ]
+        },
+        {
+          "id": "p_e1",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "B",
+            "P"
+          ],
+          "value": "3a",
+          "quotes": [
+            "BP = 3a"
+          ]
+        },
+        {
+          "id": "p_e2",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "B",
+            "J"
+          ],
+          "value": "2a",
+          "quotes": [
+            "BJ = 2a"
+          ]
+        },
+        {
+          "id": "p_e3",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "J",
+            "L"
+          ],
+          "value": "4a",
+          "quotes": [
+            "JL = 4a"
+          ]
+        },
+        {
+          "id": "p_perp",
+          "role": "premise",
+          "kind": "perpendicular",
+          "points_a": [
+            "W",
+            "P"
+          ],
+          "points_b": [
+            "B",
+            "P",
+            "L",
+            "J"
+          ],
+          "quotes": [
+            "WP vuông góc (BPLJ)"
+          ]
+        },
+        {
+          "id": "p_h",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "W",
+            "P"
+          ],
+          "value": "4a",
+          "quotes": [
+            "WP = 4a"
+          ]
+        }
+      ],
+      "expected_answer_or_witness": "REFUSED:NO_CIRCUMSCRIBED_SPHERE",
+      "historical_outcome": "CONTRADICTORY_CONSTRAINTS",
+      "actual_outcome_after_fix": "CONTRADICTORY_CONSTRAINTS",
+      "actual_failure_code_after_fix": "NO_CIRCUMSCRIBED_SPHERE",
+      "l4_strict_verified_after_fix": false,
+      "failure_stage": "generator_invalid_input",
+      "classification": "INVALID_INPUT_GENERATOR",
+      "root_cause": "Generator sampled circumscribed_sphere_radius for non-cyclic right trapezoid base",
+      "ownership": "Session 2 (generator label hygiene)",
+      "proposed_correction": "Relabel non-cyclic base circumscribed_sphere_radius generator probes as INVALID/NEGATIVE instead of counting toward planner coverage.",
+      "reproduction_command": "python -B phase_cdef_closure_and_freeze.py --case S2P_F20_right_trapezoid_pyramid_perp_second_vertex_04_03"
+    },
+    {
+      "case_id": "S2P_F20_right_trapezoid_pyramid_perp_second_vertex_06_03",
+      "family": "F20_right_trapezoid_pyramid_perp_second_vertex",
+      "structural_group": "F20_right_trapezoid_pyramid_perp_second_vertex|cfg_3",
+      "split": "train_a",
+      "goal": [
+        {
+          "goal_kind": "circumscribed_sphere_radius",
+          "operands": {
+            "apex": "S",
+            "base": [
+              "P",
+              "B",
+              "C",
+              "D"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "verified_premises": [
+        {
+          "id": "p_ra1",
+          "role": "premise",
+          "kind": "right_angle",
+          "at": "P",
+          "points": [
+            "B",
+            "D"
+          ],
+          "quotes": [
+            "đáy PBCD vuông tại P"
+          ]
+        },
+        {
+          "id": "p_ra2",
+          "role": "premise",
+          "kind": "right_angle",
+          "at": "D",
+          "points": [
+            "P",
+            "C"
+          ],
+          "quotes": [
+            "đáy PBCD vuông tại D"
+          ]
+        },
+        {
+          "id": "p_e1",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "P",
+            "B"
+          ],
+          "value": "3a",
+          "quotes": [
+            "PB = 3a"
+          ]
+        },
+        {
+          "id": "p_e2",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "P",
+            "D"
+          ],
+          "value": "4a",
+          "quotes": [
+            "PD = 4a"
+          ]
+        },
+        {
+          "id": "p_e3",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "D",
+            "C"
+          ],
+          "value": "5a",
+          "quotes": [
+            "DC = 5a"
+          ]
+        },
+        {
+          "id": "p_perp",
+          "role": "premise",
+          "kind": "perpendicular",
+          "points_a": [
+            "S",
+            "B"
+          ],
+          "points_b": [
+            "P",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "SB vuông góc (PBCD)"
+          ]
+        },
+        {
+          "id": "p_h",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "S",
+            "B"
+          ],
+          "value": "3a",
+          "quotes": [
+            "SB = 3a"
+          ]
+        }
+      ],
+      "expected_answer_or_witness": "REFUSED:NO_CIRCUMSCRIBED_SPHERE",
+      "historical_outcome": "CONTRADICTORY_CONSTRAINTS",
+      "actual_outcome_after_fix": "CONTRADICTORY_CONSTRAINTS",
+      "actual_failure_code_after_fix": "NO_CIRCUMSCRIBED_SPHERE",
+      "l4_strict_verified_after_fix": false,
+      "failure_stage": "generator_invalid_input",
+      "classification": "INVALID_INPUT_GENERATOR",
+      "root_cause": "Generator sampled circumscribed_sphere_radius for non-cyclic right trapezoid base",
+      "ownership": "Session 2 (generator label hygiene)",
+      "proposed_correction": "Relabel non-cyclic base circumscribed_sphere_radius generator probes as INVALID/NEGATIVE instead of counting toward planner coverage.",
+      "reproduction_command": "python -B phase_cdef_closure_and_freeze.py --case S2P_F20_right_trapezoid_pyramid_perp_second_vertex_06_03"
+    },
+    {
+      "case_id": "S2P_F21_square_pyramid_perp_second_vertex_01_02",
+      "family": "F21_square_pyramid_perp_second_vertex",
+      "structural_group": "F21_square_pyramid_perp_second_vertex|cfg_0",
+      "split": "val_a",
+      "goal": [
+        {
+          "goal_kind": "polygon_area",
+          "operands": {
+            "points": [
+              "D",
+              "W",
+              "J"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "verified_premises": [
+        {
+          "id": "p_shape",
+          "role": "premise",
+          "kind": "polygon_shape",
+          "shape": "square",
+          "points": [
+            "F",
+            "D",
+            "A",
+            "J"
+          ],
+          "quotes": [
+            "đáy FDAJ là hình vuông"
+          ]
+        },
+        {
+          "id": "p_e1",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "F",
+            "D"
+          ],
+          "value": "a",
+          "quotes": [
+            "FD = a"
+          ]
+        },
+        {
+          "id": "p_perp",
+          "role": "premise",
+          "kind": "perpendicular",
+          "points_a": [
+            "W",
+            "D"
+          ],
+          "points_b": [
+            "F",
+            "D",
+            "A",
+            "J"
+          ],
+          "quotes": [
+            "WD vuông góc (FDAJ)"
+          ]
+        },
+        {
+          "id": "p_h",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "W",
+            "D"
+          ],
+          "value": "a",
+          "quotes": [
+            "WD = a"
+          ]
+        }
+      ],
+      "expected_answer_or_witness": "a²√2/2",
+      "historical_outcome": "EXCEPTION",
+      "actual_outcome_after_fix": "GOAL_VERIFIED",
+      "actual_failure_code_after_fix": null,
+      "l4_strict_verified_after_fix": true,
+      "failure_stage": "precondition_goal_check",
+      "classification": "EXACT_ARITHMETIC_ERROR",
+      "root_cause": "planner.py:1866 compared Radical area_val <= 0",
+      "ownership": "Session 2 (construction/planner.py + operators.py)",
+      "proposed_correction": "Replaced `area_val <= 0` with `R.sign(area_val) <= 0` after `R.is_exact_number` guard (planner.py:1866).",
+      "reproduction_command": "python -B phase_cdef_closure_and_freeze.py --case S2P_F21_square_pyramid_perp_second_vertex_01_02"
+    },
+    {
+      "case_id": "S2P_F21_square_pyramid_perp_second_vertex_04_03",
+      "family": "F21_square_pyramid_perp_second_vertex",
+      "structural_group": "F21_square_pyramid_perp_second_vertex|cfg_2",
+      "split": "val_a",
+      "goal": [
+        {
+          "goal_kind": "polygon_area",
+          "operands": {
+            "points": [
+              "S",
+              "Q",
+              "U"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "verified_premises": [
+        {
+          "id": "p_shape",
+          "role": "premise",
+          "kind": "polygon_shape",
+          "shape": "square",
+          "points": [
+            "C",
+            "Q",
+            "F",
+            "U"
+          ],
+          "quotes": [
+            "đáy CQFU là hình vuông"
+          ]
+        },
+        {
+          "id": "p_e1",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "C",
+            "Q"
+          ],
+          "value": "4a",
+          "quotes": [
+            "CQ = 4a"
+          ]
+        },
+        {
+          "id": "p_perp",
+          "role": "premise",
+          "kind": "perpendicular",
+          "points_a": [
+            "S",
+            "Q"
+          ],
+          "points_b": [
+            "C",
+            "Q",
+            "F",
+            "U"
+          ],
+          "quotes": [
+            "SQ vuông góc (CQFU)"
+          ]
+        },
+        {
+          "id": "p_h",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "S",
+            "Q"
+          ],
+          "value": "a",
+          "quotes": [
+            "SQ = a"
+          ]
+        }
+      ],
+      "expected_answer_or_witness": "2a²√2",
+      "historical_outcome": "EXCEPTION",
+      "actual_outcome_after_fix": "GOAL_VERIFIED",
+      "actual_failure_code_after_fix": null,
+      "l4_strict_verified_after_fix": true,
+      "failure_stage": "precondition_goal_check",
+      "classification": "EXACT_ARITHMETIC_ERROR",
+      "root_cause": "planner.py:1866 compared Radical area_val <= 0",
+      "ownership": "Session 2 (construction/planner.py + operators.py)",
+      "proposed_correction": "Replaced `area_val <= 0` with `R.sign(area_val) <= 0` after `R.is_exact_number` guard (planner.py:1866).",
+      "reproduction_command": "python -B phase_cdef_closure_and_freeze.py --case S2P_F21_square_pyramid_perp_second_vertex_04_03"
+    },
+    {
+      "case_id": "S2P_F17_right_trapezoid_pyramid_perp_edge_02_02",
+      "family": "F17_right_trapezoid_pyramid_perp_edge",
+      "structural_group": "F17_right_trapezoid_pyramid_perp_edge|cfg_0",
+      "split": "final_test_protocol_b",
+      "goal": [
+        {
+          "goal_kind": "circumscribed_sphere_radius",
+          "operands": {
+            "apex": "W",
+            "base": [
+              "F",
+              "C",
+              "Q",
+              "Z"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "verified_premises": [
+        {
+          "id": "p_ra1",
+          "role": "premise",
+          "kind": "right_angle",
+          "at": "F",
+          "points": [
+            "C",
+            "Z"
+          ],
+          "quotes": [
+            "đáy FCQZ vuông tại F"
+          ]
+        },
+        {
+          "id": "p_ra2",
+          "role": "premise",
+          "kind": "right_angle",
+          "at": "Z",
+          "points": [
+            "F",
+            "Q"
+          ],
+          "quotes": [
+            "đáy FCQZ vuông tại Z"
+          ]
+        },
+        {
+          "id": "p_e1",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "F",
+            "C"
+          ],
+          "value": "2a",
+          "quotes": [
+            "FC = 2a"
+          ]
+        },
+        {
+          "id": "p_e2",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "F",
+            "Z"
+          ],
+          "value": "a",
+          "quotes": [
+            "FZ = a"
+          ]
+        },
+        {
+          "id": "p_e3",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "Z",
+            "Q"
+          ],
+          "value": "5a",
+          "quotes": [
+            "ZQ = 5a"
+          ]
+        },
+        {
+          "id": "p_perp",
+          "role": "premise",
+          "kind": "perpendicular",
+          "points_a": [
+            "W",
+            "F"
+          ],
+          "points_b": [
+            "F",
+            "C",
+            "Q",
+            "Z"
+          ],
+          "quotes": [
+            "WF vuông góc (FCQZ)"
+          ]
+        },
+        {
+          "id": "p_h",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "W",
+            "F"
+          ],
+          "value": "a",
+          "quotes": [
+            "WF = a"
+          ]
+        }
+      ],
+      "expected_answer_or_witness": "REFUSED:NO_CIRCUMSCRIBED_SPHERE",
+      "historical_outcome": "CONTRADICTORY_CONSTRAINTS",
+      "actual_outcome_after_fix": "CONTRADICTORY_CONSTRAINTS",
+      "actual_failure_code_after_fix": "NO_CIRCUMSCRIBED_SPHERE",
+      "l4_strict_verified_after_fix": false,
+      "failure_stage": "generator_invalid_input",
+      "classification": "INVALID_INPUT_GENERATOR",
+      "root_cause": "Generator sampled circumscribed_sphere_radius for non-cyclic right trapezoid base",
+      "ownership": "Session 2 (generator label hygiene)",
+      "proposed_correction": "Relabel non-cyclic base circumscribed_sphere_radius generator probes as INVALID/NEGATIVE instead of counting toward planner coverage.",
+      "reproduction_command": "python -B phase_cdef_closure_and_freeze.py --case S2P_F17_right_trapezoid_pyramid_perp_edge_02_02"
+    },
+    {
+      "case_id": "S2P_F17_right_trapezoid_pyramid_perp_edge_07_00",
+      "family": "F17_right_trapezoid_pyramid_perp_edge",
+      "structural_group": "F17_right_trapezoid_pyramid_perp_edge|cfg_2",
+      "split": "final_test_protocol_b",
+      "goal": [
+        {
+          "goal_kind": "circumscribed_sphere_radius",
+          "operands": {
+            "apex": "S",
+            "base": [
+              "R",
+              "D",
+              "Y",
+              "X"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "verified_premises": [
+        {
+          "id": "p_ra1",
+          "role": "premise",
+          "kind": "right_angle",
+          "at": "R",
+          "points": [
+            "D",
+            "X"
+          ],
+          "quotes": [
+            "đáy RDYX vuông tại R"
+          ]
+        },
+        {
+          "id": "p_ra2",
+          "role": "premise",
+          "kind": "right_angle",
+          "at": "X",
+          "points": [
+            "R",
+            "Y"
+          ],
+          "quotes": [
+            "đáy RDYX vuông tại X"
+          ]
+        },
+        {
+          "id": "p_e1",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "R",
+            "D"
+          ],
+          "value": "4a",
+          "quotes": [
+            "RD = 4a"
+          ]
+        },
+        {
+          "id": "p_e2",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "R",
+            "X"
+          ],
+          "value": "2a",
+          "quotes": [
+            "RX = 2a"
+          ]
+        },
+        {
+          "id": "p_e3",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "X",
+            "Y"
+          ],
+          "value": "6a",
+          "quotes": [
+            "XY = 6a"
+          ]
+        },
+        {
+          "id": "p_perp",
+          "role": "premise",
+          "kind": "perpendicular",
+          "points_a": [
+            "S",
+            "R"
+          ],
+          "points_b": [
+            "R",
+            "D",
+            "Y",
+            "X"
+          ],
+          "quotes": [
+            "SR vuông góc (RDYX)"
+          ]
+        },
+        {
+          "id": "p_h",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "S",
+            "R"
+          ],
+          "value": "a",
+          "quotes": [
+            "SR = a"
+          ]
+        }
+      ],
+      "expected_answer_or_witness": "REFUSED:NO_CIRCUMSCRIBED_SPHERE",
+      "historical_outcome": "CONTRADICTORY_CONSTRAINTS",
+      "actual_outcome_after_fix": "CONTRADICTORY_CONSTRAINTS",
+      "actual_failure_code_after_fix": "NO_CIRCUMSCRIBED_SPHERE",
+      "l4_strict_verified_after_fix": false,
+      "failure_stage": "generator_invalid_input",
+      "classification": "INVALID_INPUT_GENERATOR",
+      "root_cause": "Generator sampled circumscribed_sphere_radius for non-cyclic right trapezoid base",
+      "ownership": "Session 2 (generator label hygiene)",
+      "proposed_correction": "Relabel non-cyclic base circumscribed_sphere_radius generator probes as INVALID/NEGATIVE instead of counting toward planner coverage.",
+      "reproduction_command": "python -B phase_cdef_closure_and_freeze.py --case S2P_F17_right_trapezoid_pyramid_perp_edge_07_00"
+    },
+    {
+      "case_id": "S2P_F17_right_trapezoid_pyramid_perp_edge_09_00",
+      "family": "F17_right_trapezoid_pyramid_perp_edge",
+      "structural_group": "F17_right_trapezoid_pyramid_perp_edge|cfg_3",
+      "split": "final_test_protocol_b",
+      "goal": [
+        {
+          "goal_kind": "circumscribed_sphere_radius",
+          "operands": {
+            "apex": "W",
+            "base": [
+              "U",
+              "X",
+              "R",
+              "C"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "verified_premises": [
+        {
+          "id": "p_ra1",
+          "role": "premise",
+          "kind": "right_angle",
+          "at": "U",
+          "points": [
+            "X",
+            "C"
+          ],
+          "quotes": [
+            "đáy UXRC vuông tại U"
+          ]
+        },
+        {
+          "id": "p_ra2",
+          "role": "premise",
+          "kind": "right_angle",
+          "at": "C",
+          "points": [
+            "U",
+            "R"
+          ],
+          "quotes": [
+            "đáy UXRC vuông tại C"
+          ]
+        },
+        {
+          "id": "p_e1",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "U",
+            "X"
+          ],
+          "value": "2a",
+          "quotes": [
+            "UX = 2a"
+          ]
+        },
+        {
+          "id": "p_e2",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "U",
+            "C"
+          ],
+          "value": "4a",
+          "quotes": [
+            "UC = 4a"
+          ]
+        },
+        {
+          "id": "p_e3",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "C",
+            "R"
+          ],
+          "value": "5a",
+          "quotes": [
+            "CR = 5a"
+          ]
+        },
+        {
+          "id": "p_perp",
+          "role": "premise",
+          "kind": "perpendicular",
+          "points_a": [
+            "W",
+            "U"
+          ],
+          "points_b": [
+            "U",
+            "X",
+            "R",
+            "C"
+          ],
+          "quotes": [
+            "WU vuông góc (UXRC)"
+          ]
+        },
+        {
+          "id": "p_h",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "W",
+            "U"
+          ],
+          "value": "5a",
+          "quotes": [
+            "WU = 5a"
+          ]
+        }
+      ],
+      "expected_answer_or_witness": "REFUSED:NO_CIRCUMSCRIBED_SPHERE",
+      "historical_outcome": "CONTRADICTORY_CONSTRAINTS",
+      "actual_outcome_after_fix": "CONTRADICTORY_CONSTRAINTS",
+      "actual_failure_code_after_fix": "NO_CIRCUMSCRIBED_SPHERE",
+      "l4_strict_verified_after_fix": false,
+      "failure_stage": "generator_invalid_input",
+      "classification": "INVALID_INPUT_GENERATOR",
+      "root_cause": "Generator sampled circumscribed_sphere_radius for non-cyclic right trapezoid base",
+      "ownership": "Session 2 (generator label hygiene)",
+      "proposed_correction": "Relabel non-cyclic base circumscribed_sphere_radius generator probes as INVALID/NEGATIVE instead of counting toward planner coverage.",
+      "reproduction_command": "python -B phase_cdef_closure_and_freeze.py --case S2P_F17_right_trapezoid_pyramid_perp_edge_09_00"
+    }
+  ]
+}

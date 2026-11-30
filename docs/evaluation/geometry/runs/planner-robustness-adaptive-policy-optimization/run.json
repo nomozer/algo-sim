@@ -1,0 +1,148 @@
+{
+  "schema_version": "session2-run-manifest/2",
+  "run_slug": "planner-robustness-adaptive-policy-optimization",
+  "generated_at": "2026-11-30T19:35:12.297121+00:00",
+  "branch": "feat/geometry-capability-expansion",
+  "code_commits": {
+    "commit_1_closure": "4066441fea770e5cdc5b2b2a7ff2082737f0b83a",
+    "commit_2_optimization": "092e05d007d6cf8d7724ec8297524be6956b3fa0"
+  },
+  "deliverables_count": 21,
+  "deliverables_expected": [
+    "OWNERSHIP_AND_BASELINE_AUDIT.json",
+    "RESEARCH_EVIDENCE_RECONCILIATION.md",
+    "EXACT_ARITHMETIC_ROBUSTNESS_REPORT.md",
+    "STRUCTURED_FAILURE_CLOSURE.json",
+    "DYNAMIC_GENERATION_PRESERVATION.json",
+    "MODEL2_RESEARCH_SUBJECT.json",
+    "MODEL2_RUNTIME_PROFILING.json",
+    "FRESH_STRUCTURAL_EVALUATION_MANIFEST.json",
+    "CORRECTION_LEARNING_EXPERIMENTS.json",
+    "ADAPTIVE_POLICY_EXPERIMENTS.json",
+    "ADAPTIVE_POLICY_CLOSED_LOOP_EVALUATION.json",
+    "MATCHED_PERFORMANCE_ABLATION.json",
+    "MODEL2_ARTIFACT_MANIFEST.json",
+    "ADVANCED_GEOMETRY_PROTOTYPE_REPORT.md",
+    "PROTOTYPE_INTEGRATION_CONTRACTS.md",
+    "MATHEMATICAL_AND_SCENE3D_REGRESSION.json",
+    "RESEARCH_EVIDENCE_MATRIX.md",
+    "COORDINATED_INTEGRATION_HANDOFF.md",
+    "SESSION_ISOLATION_FINAL_AUDIT.json",
+    "FINAL_MASTER_REPORT.md",
+    "run.json"
+  ],
+  "deliverables_sha256": {
+    "OWNERSHIP_AND_BASELINE_AUDIT.json": {
+      "size_bytes": 3971,
+      "sha256": "1ba10b97e3266e319ab40649e9ddff5f0ca9d96079ce736fa97e10cd55bb5bbb"
+    },
+    "RESEARCH_EVIDENCE_RECONCILIATION.md": {
+      "size_bytes": 6205,
+      "sha256": "5b0a137f0cc8910e9cfaed0251b399f945a6836848e05ff6e3cca7b9d65fe1a4"
+    },
+    "EXACT_ARITHMETIC_ROBUSTNESS_REPORT.md": {
+      "size_bytes": 2437,
+      "sha256": "80c3a33e17f54b86468605651170328fd76718cdac16b60ba6bc37840e5a8b12"
+    },
+    "STRUCTURED_FAILURE_CLOSURE.json": {
+      "size_bytes": 68583,
+      "sha256": "eb0a2a98af6d10338206acbe4159bd24bc7267a77ef9c4bc1cb3cfce1c873647"
+    },
+    "DYNAMIC_GENERATION_PRESERVATION.json": {
+      "size_bytes": 4205,
+      "sha256": "dbab10a5fe050df5bf98b602a8d22541513180c214015bcc9f4fdcde048e5164"
+    },
+    "MODEL2_RESEARCH_SUBJECT.json": {
+      "size_bytes": 5898,
+      "sha256": "ebb07090865f681e0fb29415d241b8bb2d4a02062ad27d68e0e196e2cb4e9d50"
+    },
+    "MODEL2_RUNTIME_PROFILING.json": {
+      "size_bytes": 14645,
+      "sha256": "1604b3fa35ffe8ca272d6b4ce49f0b6f481f5f15590ddcff9f6e295dca5b5df9"
+    },
+    "FRESH_STRUCTURAL_EVALUATION_MANIFEST.json": {
+      "size_bytes": 1825,
+      "sha256": "de0bac6ebe2a041eb37bdd098f0dd1246cf0c00c7affe7e9f409888e3b351b4a"
+    },
+    "CORRECTION_LEARNING_EXPERIMENTS.json": {
+      "size_bytes": 15802,
+      "sha256": "f71d0e4eaa67f2d652a7aa92b7ff44cb37bb5ef46d3c41cd365d5c5d079930d6"
+    },
+    "ADAPTIVE_POLICY_EXPERIMENTS.json": {
+      "size_bytes": 28182,
+      "sha256": "40f5d2c93c450a52e6f4ce4abaee047fb7959247ad7540d941fe312aae4f7a54"
+    },
+    "ADAPTIVE_POLICY_CLOSED_LOOP_EVALUATION.json": {
+      "size_bytes": 40243,
+      "sha256": "8bb7bf0f58465699a84c0169895d6b83bf3ce31b33f6eb851302e2a17f0d0067"
+    },
+    "MATCHED_PERFORMANCE_ABLATION.json": {
+      "size_bytes": 45862,
+      "sha256": "23fb22d3ae6421d9a099499ea5d3a8a29106bafc3659982bb4e8a832a7faeeea"
+    },
+    "MODEL2_ARTIFACT_MANIFEST.json": {
+      "size_bytes": 2046,
+      "sha256": "1f490b8a2b77d59bdd4295b2584be2d78c1c26b9c335b068adaea83d56b4c991"
+    },
+    "ADVANCED_GEOMETRY_PROTOTYPE_REPORT.md": {
+      "size_bytes": 8061,
+      "sha256": "a748d894e1daf2a62973d287f681d3437c866ac9f4fa23699ed3b11c56f194b2"
+    },
+    "PROTOTYPE_INTEGRATION_CONTRACTS.md": {
+      "size_bytes": 13539,
+      "sha256": "0d50384a98b128a45ea3bed3ca6ed7d97ffd599343ffdbdc6db057fd5477b750"
+    },
+    "MATHEMATICAL_AND_SCENE3D_REGRESSION.json": {
+      "size_bytes": 5481,
+      "sha256": "743ac4074e6562500718a8349362573facdcc2d8c5942128bab130ef292fc960"
+    },
+    "RESEARCH_EVIDENCE_MATRIX.md": {
+      "size_bytes": 11898,
+      "sha256": "417e202b00f6353377d6659ef97ca3622f17ff2f8f495a047b0c3056140ff0a3"
+    },
+    "COORDINATED_INTEGRATION_HANDOFF.md": {
+      "size_bytes": 5754,
+      "sha256": "efb7001f56f5172044dfc996f6fb621df2f3a6bebf8b32b89056d0884fcd12b3"
+    },
+    "SESSION_ISOLATION_FINAL_AUDIT.json": {
+      "size_bytes": 2716,
+      "sha256": "2a6cbb4f132d2eb757b0a1827302ec4b0b15a38ffbdc7fc6b870f454bdfeb6e4"
+    },
+    "FINAL_MASTER_REPORT.md": {
+      "size_bytes": 17868,
+      "sha256": "83017462cdc27d82dd4616451e631ddef02450d05b7997e77e572afd072e6d01"
+    }
+  },
+  "archives": {
+    "previous_archive": {
+      "path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\archives\\session2-model2-experience-learning\\session2_model2_experience_learning_bundle.zip",
+      "sha256": "c98958e16c924caa75b152139e8d22874623b1aa49f7add07b3caed9c6da90b5",
+      "unchanged": true
+    },
+    "current_campaign_archive": {
+      "path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\archives\\session2-planner-robustness-adaptive-policy\\session2_planner_robustness_adaptive_policy_bundle.zip",
+      "size_bytes": 1473166,
+      "member_count": 34,
+      "sha256": "ed66e06261409d3d3664cae59da2eafcdd2d85b476d9d2c5122e8632aece39d8",
+      "zip_testzip_bad_member": null,
+      "recoverable": true
+    }
+  },
+  "key_verdicts": {
+    "STRUCTURED_FAILURE_CLOSURE": "CLOSED_11_RECOVERED_12_INVALID_GENERATOR_REFUSED",
+    "DYNAMIC_GENERATION_PRESERVATION": "PRESERVED",
+    "STATIC_TEMPLATE_REGRESSION": "NONE",
+    "DATASET_LEAKAGE_STATUS": "ZERO_LEAKAGE_VERIFIED",
+    "CORRECTION_LEARNING_EFFECTIVENESS": "CORRECTION_LEARNING_NO_REPRODUCIBLE_GAIN",
+    "ADAPTIVE_POLICY_EFFECTIVENESS": "SEARCH_EFFICIENCY_GAIN_ONLY",
+    "MODEL2_CLOSED_LOOP_GAIN": "POSITIVE_SEARCH_EFFICIENCY",
+    "MODEL2_PRODUCTION_ADOPTION": "M0_REMAINS_PREFERRED",
+    "GEOMETRY_PROTOTYPE_READINESS": "RESEARCH_PROTOTYPE_ONLY_29_OF_29_VERIFIED",
+    "MATHEMATICAL_CORRECTNESS": "PASS_184_OF_184_ORACLE_AND_L4",
+    "SCENE3D_REGRESSION": "PASS_ZERO_REGRESSION",
+    "SESSION_ISOLATION": "PASS_ZERO_NEW_OVERLAP",
+    "PRODUCTION_DEPLOYMENT_VERIFIED": "NO",
+    "FULL_T3_STATUS": "NOT_RUN_PENDING_COORDINATED_INTEGRATION",
+    "SESSION2_INTEGRATION_READINESS": "READY_FOR_COORDINATED_INTEGRATION"
+  }
+}
