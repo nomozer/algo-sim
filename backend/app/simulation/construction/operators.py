@@ -670,17 +670,35 @@ def _exec_project_line_to_plane(
     ln: E.Line3 = inputs["line"]
     pl: E.Plane3 = inputs["plane"]
     with M.using(chart_metric):
-        if MS.sin_sq_line_plane(ln, pl) == 1:
+        sin_sq_in = MS.sin_sq_line_plane(ln, pl)
+        if sin_sq_in == 1:
             raise VerificationError(
                 "DEGENERATE_PERPENDICULAR_LINE_PROJECTION",
                 "L1",
                 "Line is perpendicular to plane; orthogonal projection collapses to a point.",
             )
-        p1 = _call_kernel_checked(K.project_point_onto_plane, ln.point, pl)
-        p2 = _call_kernel_checked(K.project_point_onto_plane, ln.point + ln.direction, pl)
+        p_src_1 = ln.point
+        p_src_2 = ln.point + ln.direction
+        p1 = _call_kernel_checked(K.project_point_onto_plane, p_src_1, pl)
+        p2 = _call_kernel_checked(K.project_point_onto_plane, p_src_2, pl)
         ev1 = verify_point_on_plane(p1, pl, chart_metric)
         ev2 = verify_point_on_plane(p2, pl, chart_metric)
+        drop1_perp = M.plane_covector(p1 - p_src_1).cross(pl.normal).is_zero()
+        drop2_perp = M.plane_covector(p2 - p_src_2).cross(pl.normal).is_zero()
+        if not (drop1_perp and drop2_perp):
+            raise VerificationError(
+                "UNVERIFIED_CONSTRUCTION",
+                "L2",
+                "Projection drop directions are not orthogonal to target plane in chart metric.",
+            )
         proj_ln = E.Line3.through(p1, p2)
+        sin_sq_out = MS.sin_sq_line_plane(proj_ln, pl)
+        if sin_sq_out != 0:
+            raise VerificationError(
+                "UNVERIFIED_CONSTRUCTION",
+                "L2",
+                "Projected line fails incidence in target plane.",
+            )
     lnk = canonical_line_key(ln)
     plk = canonical_plane_key(pl)
     proj_k = canonical_line_key(proj_ln)
@@ -695,7 +713,14 @@ def _exec_project_line_to_plane(
             ("line_in_plane", (proj_k, plk), False),
             ("line_plane_projection_witness", (lnk, plk, proj_k), False),
         ],
-        "verification_evidence": {"p1_on_plane": ev1, "p2_on_plane": ev2},
+        "verification_evidence": {
+            "p1_on_plane": ev1,
+            "p2_on_plane": ev2,
+            "projection_direction_perp_plane": True,
+            "proj_line_in_plane": True,
+            "sin_sq_input_line_plane": _fmt_frac(sin_sq_in),
+            "sin_sq_proj_plane": _fmt_frac(sin_sq_out),
+        },
         "exact_computation_ref": "kernel.project_point_onto_plane(line_endpoints)",
     }
 

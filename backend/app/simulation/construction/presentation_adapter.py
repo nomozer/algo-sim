@@ -628,6 +628,62 @@ def validate_multiplan_switching(
     }
 
 
+def _method_theorem_family(proof_graph: ConstructionProofGraph) -> str:
+    ops = {n.producing_operation_id for n in proof_graph.nodes if n.producing_operation_id}
+    if "op.common_perpendicular_skew_lines" in ops:
+        return "skew_common_perpendicular_direct"
+    if "op.plane_through_line_parallel_line" in ops:
+        return "skew_parallel_plane_transfer"
+    if "op.deduce_parallel_line_plane_transfer" in ops:
+        return "parallel_line_plane_transfer"
+    if "op.plane_through_point_parallel_plane" in ops and "op.project_point_to_plane" in ops:
+        return "parallel_plane_height_transfer"
+    if "op.deduce_planar_perp_from_perp_plane" in ops:
+        return "three_perpendiculars_theorem"
+    if "op.deduce_line_perp_plane_two_lines" in ops:
+        return "two_intersecting_lines_perp_plane"
+    if "op.construct_dihedral_linear_angle" in ops and "op.project_point_to_line" in ops:
+        return "dihedral_altitude_and_linear_rays"
+    if "op.construct_dihedral_linear_angle" in ops:
+        return "dihedral_linear_rays_at_edge"
+    if "op.circumscribed_sphere_polyhedron" in ops:
+        return "circumscribed_sphere_axis_bisector"
+    if "op.polyhedron_plane_section" in ops:
+        return "polyhedron_plane_section"
+    if "op.project_line_to_plane" in ops:
+        return "orthogonal_line_projection"
+    if "op.line_parallel_through_point" in ops:
+        return "parallel_line_shift_angle"
+    return "direct_projection_or_formula"
+
+
+def classify_alternative_plan_pair(base_plan: Any, alt_plan: Any) -> str:
+    """Truthfully classify why `alt_plan` differs from `base_plan` (no symmetric inflation)."""
+    from collections import Counter
+
+    fam_0 = _method_theorem_family(base_plan.proof_graph)
+    fam_k = _method_theorem_family(alt_plan.proof_graph)
+    if fam_0 != fam_k:
+        return "different_mathematical_method"
+    ops_0 = [n.producing_operation_id for n in base_plan.proof_graph.nodes if n.producing_operation_id]
+    ops_k = [n.producing_operation_id for n in alt_plan.proof_graph.nodes if n.producing_operation_id]
+    if Counter(ops_0) != Counter(ops_k):
+        return "alternative_operator_chain"
+    aux_0 = sorted(
+        o.canonical_geom_key
+        for o in base_plan.proof_graph.objects.values()
+        if o.origin == "AUXILIARY_CONSTRUCTION"
+    )
+    aux_k = sorted(
+        o.canonical_geom_key
+        for o in alt_plan.proof_graph.objects.values()
+        if o.origin == "AUXILIARY_CONSTRUCTION"
+    )
+    if fam_0 in ("circumscribed_sphere_axis_bisector", "skew_parallel_plane_transfer", "parallel_line_shift_angle") and aux_0 != aux_k:
+        return "symmetric_construction_variant"
+    return "alternative_auxiliary_choice"
+
+
 def _infer_plan_method_label(
     proof_graph: ConstructionProofGraph,
     rank: int,
@@ -665,7 +721,10 @@ def _infer_plan_method_label(
     elif "op.construct_dihedral_linear_angle" in ops:
         nd = op_nodes["op.construct_dihedral_linear_angle"][0]
         vtx = ((nd.geometry_context or {}).get("params") or {}).get("vertex")
-        base_lbl = f"Góc phẳng nhị diện tại {sym(vtx)}" if vtx else "Góc phẳng nhị diện tại giao tuyến"
+        if "op.project_point_to_line" in ops:
+            base_lbl = f"Hạ đường cao tới giao tuyến & dựng góc nhị diện tại {sym(vtx)}" if vtx else "Hạ đường cao tới giao tuyến & dựng góc nhị diện"
+        else:
+            base_lbl = f"Góc phẳng nhị diện tại {sym(vtx)}" if vtx else "Góc phẳng nhị diện tại giao tuyến"
     elif "op.plane_through_point_perp_line" in ops and "angle_plane_plane" in goal_kinds:
         base_lbl = "Mặt phẳng vuông góc giao tuyến"
     elif "op.circumscribed_sphere_polyhedron" in ops:
@@ -681,10 +740,16 @@ def _infer_plan_method_label(
         base_lbl = "Chứng minh vuông góc bằng hai đường cắt nhau"
     elif "op.project_point_to_plane" in ops and "op.project_point_to_line" in ops:
         base_lbl = "Hình chiếu qua mặt phẳng phụ & chứng nhận vuông góc"
+    elif "op.project_line_to_plane" in ops:
+        base_lbl = "Hình chiếu vuông góc đường thẳng lên mặt phẳng"
     elif "op.project_point_to_line" in ops:
         base_lbl = "Hạ đường vuông góc trực tiếp xuống đường"
     elif "op.project_point_to_plane" in ops:
-        base_lbl = "Đường cao & hình chiếu vuông góc xuống mặt"
+        nd = op_nodes["op.project_point_to_plane"][0]
+        ctx_in = (nd.geometry_context or {}).get("inputs") or {}
+        pt = sym(ctx_in.get("point") or "")
+        pl = sym(ctx_in.get("plane") or "")
+        base_lbl = f"Hạ hình chiếu từ {pt} xuống {pl}" if pt and pl else "Đường cao & hình chiếu vuông góc xuống mặt"
     elif "op.intersect_planes" in ops:
         base_lbl = "Xác định giao tuyến hai mặt phẳng"
     else:
@@ -704,10 +769,17 @@ def compile_multiplan_scene3d_bundle(
     """Build multi-plan Scene3D response payload ready for `Scene3DExplorer.tsx` consumption."""
     plan_payloads = []
     seen_method_labels: set[str] = set()
-    for p in plans:
+    base_plan = plans[0] if plans else None
+    for idx, p in enumerate(plans):
         sc = compile_proof_graph_to_scene3d(frame, p.proof_graph, p.presentation_graph)
         mlabel = _infer_plan_method_label(p.proof_graph, p.rank, seen_method_labels)
-        sc.setdefault("diagnostics", {})["method_label"] = mlabel
+        alt_cls = "primary_verified_method" if idx == 0 else classify_alternative_plan_pair(base_plan, p)
+        if idx >= 2 and alt_cls != "different_mathematical_method":
+            if any(classify_alternative_plan_pair(prev, p) == "symmetric_construction_variant" for prev in plans[1:idx]):
+                alt_cls = "symmetric_construction_variant"
+        diag = sc.setdefault("diagnostics", {})
+        diag["method_label"] = mlabel
+        diag["alternative_method_classification"] = alt_cls
         aux_count = len([o for o in p.proof_graph.objects.values() if o.origin == "AUXILIARY_CONSTRUCTION"])
         auth_steps = len((sc.get("formation") or {}).get("steps") or p.presentation_graph.steps)
         plan_payloads.append(
@@ -715,6 +787,7 @@ def compile_multiplan_scene3d_bundle(
                 "rank": p.rank,
                 "label": f"Cách {p.rank}",
                 "method_label": mlabel,
+                "alternative_method_classification": alt_cls,
                 "answer": p.answer,
                 "answers": dict(getattr(p, "answers", {"q1": p.answer})),
                 "auxiliary_count": aux_count,
