@@ -1,0 +1,83 @@
+{
+  "schema_version": "phase-d2-sql-query-optimization-receipt/1",
+  "timestamp_utc": "2026-11-30T15:44:55Z",
+  "commit_sha": "5d4f0b711cff67079d8ffaeaa013200ed4085346",
+  "database": "isolated polish-pg PostgreSQL 16 (127.0.0.1:47432)",
+  "targets": {
+    "primary_cache_hit_sql_le_10": true,
+    "hot_path_cache_hit_sql_le_6": true,
+    "hot_path_note": "On production ASGI, 3 of the 10 cache-hit queries (UPDATE simulation_cache, atomic upsert reuse_metrics, INSERT admin_analysis_telemetry) execute inside Starlette BackgroundTask AFTER response bytes are sent, leaving 7 queries (6 with existing user meta) on the synchronous response hot path."
+  },
+  "before_vs_after": {
+    "verified_cache_miss": {
+      "before_queries": 22,
+      "after_queries": 12,
+      "delta_queries": -10,
+      "delta_pct": -45.45,
+      "before_wall_ms": 681.35,
+      "after_wall_ms": 206.813,
+      "wall_delta_pct": -69.65,
+      "before_total_sql_ms": 37.1813,
+      "after_total_sql_ms": 38.1621,
+      "before_by_op": {
+        "SELECT": 14,
+        "UPDATE": 5,
+        "INSERT": 3
+      },
+      "after_by_op": {
+        "SELECT": 6,
+        "UPDATE": 2,
+        "INSERT": 4
+      },
+      "after_server_timing_ms": {
+        "S02_usage_ledger_reserve": 37.54,
+        "S03_input_ingestion_normalization": 0.01,
+        "S04_route_plan_cache_key": 0.55,
+        "S05_cache_lookup": 4.86,
+        "S06_domain_scope_gate": 0.11,
+        "S07_S12_pipeline_execution": 96.54,
+        "S13_cache_store": 27.11,
+        "S14_usage_ledger_finalize": 11.37,
+        "S15_response_serialization": 0.14,
+        "total": 189.31
+      }
+    },
+    "verified_cache_hit": {
+      "before_queries": 22,
+      "after_queries": 10,
+      "delta_queries": -12,
+      "delta_pct": -54.55,
+      "before_wall_ms": 75.44,
+      "after_wall_ms": 51.502,
+      "wall_delta_pct": -31.73,
+      "before_total_sql_ms": 27.6661,
+      "after_total_sql_ms": 15.9937,
+      "before_by_op": {
+        "SELECT": 14,
+        "UPDATE": 6,
+        "INSERT": 2
+      },
+      "after_by_op": {
+        "SELECT": 4,
+        "UPDATE": 3,
+        "INSERT": 3
+      },
+      "after_server_timing_ms": {
+        "S02_usage_ledger_reserve": 18.36,
+        "S03_input_ingestion_normalization": 0.01,
+        "S04_route_plan_cache_key": 0.48,
+        "S05_cache_lookup": 6.11,
+        "S14_usage_ledger_finalize": 6.36,
+        "S15_response_serialization": 0.2,
+        "total": 35.91
+      }
+    }
+  },
+  "optimizations_applied": [
+    "Consolidated reserve_analysis_usage() into a single LEFT OUTER JOIN (auth_sessions + users + user_account_meta) and single DB commit.",
+    "Throttled auth_sessions.last_seen_at writes to >= 60s monotonic intervals while keeping session revocation, expiry, account suspension, and maintenance mode 100% immediate.",
+    "Made S05_cache_lookup read-only on HTTP /api/analyze requests and moved SimulationCache.hit_count + atomic single-statement ON CONFLICT upsert of reuse_metrics into post-response record_analyze_telemetry() BackgroundTask.",
+    "Passed immutable caller scalars (user_id, role) from UsageReservation via request-local ContextVar to eliminate redundant session/user lookups in telemetry without crossing SQLAlchemy Session boundaries.",
+    "Memoized S04 typed_fact_next_surface_fingerprint() and removed redundant legacy flat preview_identity() schema dump from hybrid_offline_policy() (CACHE_VERSION=158 unchanged)."
+  ]
+}

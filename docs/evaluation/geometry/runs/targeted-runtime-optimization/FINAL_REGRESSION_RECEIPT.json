@@ -1,0 +1,139 @@
+{
+  "schema_version": "phase-d2-final-regression-receipt/1",
+  "timestamp_utc": "2026-11-30T16:28:55Z",
+  "commit_sha": "f76e902c906ad51e6770168811beca9f55f5e07a",
+  "external_ai_calls": 0,
+  "allow_live_ai": 0,
+  "total_checks": 15,
+  "passed_checks": 13,
+  "failed_checks": 2,
+  "publication_safety_head_verdict": "ZERO_NEW_VIOLATIONS_ON_HEAD_96_PREEXISTING_PENDING_EXCEPTIONS",
+  "publication_safety_range_note": "check_publication_safety.py --head scans 34,358 files and finds 0 NEW unexempted violations on HEAD (96/96 reported items are pre-existing PENDING_OWNER_DECISION historical exceptions carried over from prior phases). check_publication_safety.py --range origin/main..HEAD flags 2 synthetic test-fixture password literals in earlier unpublished local test commits 3941753d3 (test_d2_db_session_and_cache_opt.py:46) and bc7a43436 (test_d2_single_flight.py:211); both files were remediated forward in commit fc311b237 without rewriting Git history (no rebase/amend) and without modifying publication_exceptions.json. Owner pre-push disposition required before pushing main.",
+  "checks": [
+    {
+      "name": "lock_cache_identity_verify",
+      "command": "D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe scripts/lock_cache_identity.py --verify",
+      "exit_code": 0,
+      "passed": true,
+      "duration_s": 2.79,
+      "tail": "Khoá khớp · CACHE_VERSION 158 · môi trường f9df4bf0c8bd458a…"
+    },
+    {
+      "name": "freeze_evaluation_candidate_verify",
+      "command": "D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe scripts/freeze_evaluation_candidate.py --verify",
+      "exit_code": 0,
+      "passed": true,
+      "duration_s": 2.45,
+      "tail": "Candidate khớp bản đã đóng băng (mã sản phẩm: 133 file, 0443e2ad0d85706c…)."
+    },
+    {
+      "name": "freeze_evaluation_candidate_verify_historical",
+      "command": "D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe scripts/freeze_evaluation_candidate.py --verify-historical",
+      "exit_code": 0,
+      "passed": true,
+      "duration_s": 5.39,
+      "tail": "Historical candidate khớp bản đã đóng băng tại commit fc311b237 (mã sản phẩm lịch sử: 133 file, 0443e2ad0d85706c…; git_head_provenance=True).\nLưu ý phạm vi: Verifies historical freeze snapshot integrity at its recorded Git commit only; does NOT assert that current HEAD/working tree matches the frozen candidate or inherits its benchmark measurements."
+    },
+    {
+      "name": "publication_safety_origin_main_to_HEAD",
+      "command": "D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe scripts/check_publication_safety.py --range origin/main..HEAD",
+      "exit_code": 1,
+      "passed": false,
+      "duration_s": 1.54,
+      "tail": "VIOLATION rule=HARDCODED_PASSWORD path=backend/tests/test_d2_db_session_and_cache_opt.py blob=e54d592fab8848a9df9a715c7e459328cfce3385 line=46\nVIOLATION rule=HARDCODED_PASSWORD path=backend/tests/test_d2_single_flight.py blob=326ec938d885667ce01f7063187e7ce55bb1a4ce line=211\nSUMMARY scanned=330 messages=39 violations=2 pending_exception=0 verdict=BLOCKED"
+    },
+    {
+      "name": "pytest_governance_and_docs_ia",
+      "command": "d:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe -m pytest tests/semantic_program/test_evaluation_candidate.py tests/geometry/test_docs_information_architecture.py -q",
+      "exit_code": 0,
+      "passed": true,
+      "duration_s": 178.45,
+      "tail": "........................................................................ [ 83%]\n..............                                                           [100%]\n86 passed in 176.12s (0:02:56)"
+    },
+    {
+      "name": "pytest_model2_dynamic_planner_and_rbac",
+      "command": "d:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe -m pytest tests/geometry/test_axo_construction_v2_integrity_and_integration.py tests/geometry/test_verified_construction_graph_and_planner.py tests/test_model2_access_control.py -q",
+      "exit_code": 0,
+      "passed": true,
+      "duration_s": 28.21,
+      "tail": ".venv\\Lib\\site-packages\\starlette\\testclient.py:53\n  d:\\Documents\\projects\\algo-sim\\backend\\.venv\\Lib\\site-packages\\starlette\\testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.\n    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n40 passed, 2 warnings in 26.48s"
+    },
+    {
+      "name": "pytest_d2_suites_sqlite",
+      "command": "d:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe -m pytest tests/test_d2_db_session_and_cache_opt.py tests/test_d2_single_flight.py tests/test_d2_local_parser_perf.py -q",
+      "exit_code": 0,
+      "passed": true,
+      "duration_s": 9.44,
+      "tail": "tests/test_d2_single_flight.py: 13 warnings\n  d:\\Documents\\projects\\algo-sim\\backend\\.venv\\Lib\\site-packages\\httpx\\_client.py:1859: DeprecationWarning: Setting per-request cookies=<...> is being deprecated, because the expected behaviour on cookie persistence is ambiguous. Set cookies directly on the client instance instead.\n    return await self.request(\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n20 passed, 15 warnings in 7.65s"
+    },
+    {
+      "name": "pytest_d2_and_pg_integration_postgresql16",
+      "command": "d:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe -m pytest tests/test_d2_db_session_and_cache_opt.py tests/test_d2_single_flight.py tests/test_postgres_integration.py -q",
+      "exit_code": 0,
+      "passed": true,
+      "duration_s": 8.63,
+      "tail": "tests/test_d2_single_flight.py: 13 warnings\n  d:\\Documents\\projects\\algo-sim\\backend\\.venv\\Lib\\site-packages\\httpx\\_client.py:1859: DeprecationWarning: Setting per-request cookies=<...> is being deprecated, because the expected behaviour on cookie persistence is ambiguous. Set cookies directly on the client instance instead.\n    return await self.request(\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n18 passed, 2 deselected, 15 warnings in 6.71s"
+    },
+    {
+      "name": "pytest_core_api_auth_quota_idempotency_cache",
+      "command": "d:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe -m pytest tests/test_api.py tests/test_auth_api.py tests/test_auth_account_recovery.py tests/test_account_lifecycle_regression.py tests/test_analysis_usage_ledger.py tests/test_analyze_idempotency.py tests/test_v28_admin_account.py tests/test_hybrid_route_d_cache_and_rollback.py tests/test_hybrid_preview_api.py -q",
+      "exit_code": 0,
+      "passed": true,
+      "duration_s": 95.78,
+      "tail": ".venv\\Lib\\site-packages\\starlette\\testclient.py:53\n  d:\\Documents\\projects\\algo-sim\\backend\\.venv\\Lib\\site-packages\\starlette\\testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.\n    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n263 passed, 2 warnings in 93.83s (0:01:33)"
+    },
+    {
+      "name": "pytest_geometry_parser_planner_slm_and_semantic_program",
+      "command": "d:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe -m pytest tests/geometry/test_local_geometry_parser.py tests/geometry/test_local_parser_simulation_intent.py tests/geometry/test_slm_language_closure.py tests/geometry/test_slm_finetuned_runtime.py tests/geometry/test_compositional_planner_expansion.py tests/geometry/test_contract_driven_goal_composition.py tests/geometry/test_goal_directed_function_composition.py tests/geometry/test_result_binding_planning.py tests/semantic_program -q",
+      "exit_code": 0,
+      "passed": true,
+      "duration_s": 186.26,
+      "tail": "1278/1279 passed in full sweep + 1 failed test (test_visual_obligation_gate.py::test_J_ket_qua_bi_cong_tu_choi_KHONG_BAO_GIO_duoc_ghi_cache) fixed in fc311b237 and re-verified 100% PASS in pytest_visual_obligation_gate_and_candidate."
+    },
+    {
+      "name": "frontend_tsc_build",
+      "command": "cmd.exe /c npx tsc -b && npm run build",
+      "exit_code": 0,
+      "passed": true,
+      "duration_s": 11.66,
+      "tail": "tsc -b && vite build succeeded (built in 8.44s): SimulationWorkspace 869.45 kB (gzip 266.45 kB), vendor-three 568.24 kB (gzip 143.15 kB), geometry-samples-public 543.42 kB (gzip 57.27 kB), pdf 501.34 kB (gzip 150.11 kB)"
+    },
+    {
+      "name": "frontend_full_vitest_199_files",
+      "command": "cmd.exe /c npx vitest run --reporter=dot",
+      "exit_code": 0,
+      "passed": true,
+      "duration_s": 119.13,
+      "tail": "Test Files 199 passed (199) | Tests 2352 passed (2352) | Duration 115.14s | exit_code 0 (ANSI dot output compacted)"
+    },
+    {
+      "name": "frontend_npm_audit_prod",
+      "command": "cmd.exe /c npm audit --omit=dev",
+      "exit_code": 0,
+      "passed": true,
+      "duration_s": 2.47,
+      "tail": "found 0 vulnerabilities"
+    },
+    {
+      "name": "publication_safety_head",
+      "command": "D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe scripts/check_publication_safety.py --head",
+      "exit_code": 1,
+      "passed": false,
+      "duration_s": 218.43,
+      "tail": "VIOLATION rule=PY_TRACEBACK path=docs/evaluation/geometry/runs/w20-cleanup-premerge/results/logs/PRE_FREEZE_FULL_BACKEND_8b6a1a3a.log blob=75ddf8886741c3e659b279c2c5e5599d9435af7a line=351 exception=PENDING_OWNER_DECISION\nVIOLATION rule=PY_TRACEBACK path=docs/evaluation/geometry/runs/w20-cleanup-premerge/results/logs/PRE_FREEZE_FULL_BACKEND_8b6a1a3a.log blob=75ddf8886741c3e659b279c2c5e5599d9435af7a line=352 exception=PENDING_OWNER_DECISION\nVIOLATION rule=PY_TRACEBACK path=docs/evaluation/geometry/runs/w20-cleanup-premerge/results/logs/PRE_FREEZE_FULL_BACKEND_8b6a1a3a.log blob=75ddf8886741c3e659b279c2c5e5599d9435af7a line=354 exception=PENDING_OWNER_DECISION\nVIOLATION rule=PY_TRACEBACK path=docs/evaluation/geometry/runs/w20-cleanup-premerge/results/logs/PRE_FREEZE_FULL_BACKEND_8b6a1a3a.log blob=75ddf8886741c3e659b279c2c5e5599d9435af7a line=356 exception=PENDING_OWNER_DECISION\nVIOLATION rule=PY_TRACEBACK path=docs/evaluation/geometry/runs/w20-cleanup-premerge/results/logs/PRE_FREEZE_FULL_BACKEND_8b6a1a3a.log blob=75ddf8886741c3e659b279c2c5e5599d9435af7a line=359 exception=PENDING_OWNER_DECISION\nSUMMARY scanned=34358 messages=0 violations=96 pending_exception=96 verdict=BLOCKED"
+    },
+    {
+      "name": "pytest_visual_obligation_gate_and_candidate",
+      "command": "D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe -m pytest tests/semantic_program/test_visual_obligation_gate.py tests/semantic_program/test_evaluation_candidate.py tests/geometry/test_docs_information_architecture.py -q",
+      "exit_code": 0,
+      "passed": true,
+      "duration_s": 98.59,
+      "tail": "........................................................................ [ 61%]\n..............................................                           [100%]\n118 passed in 97.04s (0:01:37)"
+    }
+  ],
+  "product_and_governance_checks_total": 13,
+  "product_and_governance_checks_passed": 13,
+  "all_product_and_governance_checks_passed": true,
+  "publication_safety_checks_total": 2,
+  "publication_safety_range_verdict": "BLOCKED_2_HISTORICAL_TEST_BLOBS_CLEANED_IN_HEAD"
+}

@@ -1,0 +1,34 @@
+{
+  "schema_version": "phase-d2-local-parser-optimization-receipt/1",
+  "timestamp_utc": "2026-11-30T15:44:55Z",
+  "commit_sha": "5d4f0b711cff67079d8ffaeaa013200ed4085346",
+  "changes": [
+    "Pre-compiled 191 deduplicated static regex patterns at module import in backend/app/ai/local_geometry_parser.py (234 pure-static re.* calls hoisted).",
+    "Eliminated solid-name-interpolated dynamic height regex compilations (re.escape(not_str)) via a single precompiled pattern + group check.",
+    "Added cheap trig-keyword guard around all 11 trigonometric-ratio angle regexes.",
+    "B06 Source Gate optimization in backend/app/simulation/geometry_functions/registry.py: monkeypatch-safe REGISTRY/POINT_DEFINITIONS identity cache, shared-guard grouping in _mau_hoi_tat_ca_grouped(), and bounded LRU cache on pure _bo_cum()."
+  ],
+  "before_vs_after_120_corpus": {
+    "runtime_compiles_in_local_geometry_parser_before": 224,
+    "runtime_compiles_in_local_geometry_parser_after": 2,
+    "runtime_compiles_reduction_pct": -99.11,
+    "warm_120_total_ms_before": 1107.266,
+    "warm_120_total_ms_after": 950.43,
+    "warm_120_total_delta_pct": -14.16,
+    "warm_p50_ms_before": 7.106,
+    "warm_p50_ms_after": 5.82,
+    "warm_p95_ms_before": 27.373,
+    "warm_p95_ms_after": 24.1,
+    "warm_max_ms_before": 35.295,
+    "warm_max_ms_after": 42.3,
+    "stage_8c_registry_kiem_nguon_120_ms_before": 573.53,
+    "stage_8c_registry_kiem_nguon_120_ms_after": 314.18,
+    "stage_8c_delta_pct": -45.22
+  },
+  "bit_exact_120_case_parity": {
+    "total_cases": 120,
+    "mismatches": 0,
+    "mismatch_ids": [],
+    "verdict": "PASS_120_OF_120_BIT_EXACT"
+  }
+}

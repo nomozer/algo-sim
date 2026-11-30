@@ -1,0 +1,533 @@
+{
+  "schema_version": "phase-d2-end-to-end-performance-comparison/1",
+  "timestamp_utc": "2026-11-30T16:01:41.901Z",
+  "before_d1_single_shot_source": "docs/evaluation/geometry/runs/performance-baseline-profiling/END_TO_END_LATENCY_RECEIPT.json",
+  "after_commit": "7ff8de329960cd4eb9414dc87d6c3a478a494c9f",
+  "external_ai_calls": 0,
+  "desktop_1440_with_prefetch_iterations": 30,
+  "desktop_1440_paired_control_iterations": 30,
+  "mobile_390_with_prefetch_iterations": 10,
+  "mobile_390_paired_control_iterations": 10,
+  "comparisons": {
+    "desktop_1440_cache_miss": {
+      "before_d1_single_shot_ms": {
+        "submit_to_request_start": 57.19,
+        "backend_ttfb": 594.099,
+        "http_total": 594.466,
+        "json_parse_server_side_check": 0.707,
+        "response_to_canvas_mount": 739.39,
+        "canvas_mount_to_first_frame": 35.36,
+        "first_frame_to_interactive": 5.52,
+        "total_submit_to_first_frame": 1426.4,
+        "total_submit_to_interactive": 1431.92
+      },
+      "paired_control_without_prefetch": {
+        "iterations": 15,
+        "invariants_passed_count": 15,
+        "overlapped_with_api_count": 0,
+        "zero_eager_three_count": 15,
+        "cache_headers": {
+          "miss": 15
+        },
+        "first_chunk_rel_to_submit_ms": {
+          "n": 15,
+          "min": 45.48,
+          "p50": 70.28,
+          "mean": 80.11,
+          "p95": 121.46,
+          "max": 178.43
+        },
+        "backend_ttfb_ms": {
+          "n": 15,
+          "min": 86.58,
+          "p50": 183.62,
+          "mean": 188.71,
+          "p95": 259.37,
+          "max": 320.83
+        },
+        "response_to_canvas_mount_ms": {
+          "n": 15,
+          "min": 565.46,
+          "p50": 968.25,
+          "mean": 940.65,
+          "p95": 1223.73,
+          "max": 1242.39
+        },
+        "canvas_mount_to_first_frame_ms": {
+          "n": 15,
+          "min": 28.1,
+          "p50": 43.78,
+          "mean": 47.2,
+          "p95": 78.45,
+          "max": 86.4
+        },
+        "total_submit_to_first_frame_ms": {
+          "n": 15,
+          "min": 730.86,
+          "p50": 1232.11,
+          "mean": 1254.96,
+          "p95": 1694.87,
+          "max": 1771.18
+        },
+        "total_submit_to_interactive_ms": {
+          "n": 15,
+          "min": 735.65,
+          "p50": 1249.05,
+          "mean": 1271.86,
+          "p95": 1707.89,
+          "max": 1782.65
+        }
+      },
+      "after_d2_with_prefetch": {
+        "iterations": 15,
+        "invariants_passed_count": 15,
+        "overlapped_with_api_count": 15,
+        "zero_eager_three_count": 15,
+        "cache_headers": {
+          "miss": 15
+        },
+        "first_chunk_rel_to_submit_ms": {
+          "n": 15,
+          "min": 42.19,
+          "p50": 65.24,
+          "mean": 68.98,
+          "p95": 97.2,
+          "max": 100.51
+        },
+        "backend_ttfb_ms": {
+          "n": 15,
+          "min": 109.05,
+          "p50": 197.37,
+          "mean": 190.99,
+          "p95": 255.16,
+          "max": 301.85
+        },
+        "response_to_canvas_mount_ms": {
+          "n": 15,
+          "min": 572.81,
+          "p50": 776.45,
+          "mean": 799.37,
+          "p95": 1012.58,
+          "max": 1036.04
+        },
+        "canvas_mount_to_first_frame_ms": {
+          "n": 15,
+          "min": 31.49,
+          "p50": 43.19,
+          "mean": 44.29,
+          "p95": 53.6,
+          "max": 64.25
+        },
+        "total_submit_to_first_frame_ms": {
+          "n": 15,
+          "min": 774.01,
+          "p50": 1082.82,
+          "mean": 1103.09,
+          "p95": 1355.73,
+          "max": 1371.97
+        },
+        "total_submit_to_interactive_ms": {
+          "n": 15,
+          "min": 786.46,
+          "p50": 1090.17,
+          "mean": 1113.12,
+          "p95": 1366.27,
+          "max": 1380.23
+        }
+      },
+      "vs_paired_control_total_interactive_p50_pct": -12.72,
+      "vs_paired_control_resp_to_canvas_p50_pct": -19.81,
+      "vs_d1_backend_ttfb_p50_pct": -66.78,
+      "vs_d1_total_interactive_p50_pct": -23.87
+    },
+    "desktop_1440_cache_hit": {
+      "before_d1_single_shot_ms": {
+        "submit_to_request_start": 38.38,
+        "backend_ttfb": 62.994,
+        "http_total": 63.189,
+        "json_parse_server_side_check": 0.439,
+        "response_to_canvas_mount": 595.55,
+        "canvas_mount_to_first_frame": 42,
+        "first_frame_to_interactive": 4.35,
+        "total_submit_to_first_frame": 739.12,
+        "total_submit_to_interactive": 743.47
+      },
+      "paired_control_without_prefetch": {
+        "iterations": 15,
+        "invariants_passed_count": 15,
+        "overlapped_with_api_count": 0,
+        "zero_eager_three_count": 15,
+        "cache_headers": {
+          "hit": 15
+        },
+        "first_chunk_rel_to_submit_ms": {
+          "n": 15,
+          "min": 42.89,
+          "p50": 79.03,
+          "mean": 99.13,
+          "p95": 140.69,
+          "max": 361.86
+        },
+        "backend_ttfb_ms": {
+          "n": 15,
+          "min": 51.71,
+          "p50": 91.58,
+          "mean": 156.14,
+          "p95": 396.57,
+          "max": 436.27
+        },
+        "response_to_canvas_mount_ms": {
+          "n": 15,
+          "min": 557.8,
+          "p50": 807.1,
+          "mean": 987.62,
+          "p95": 1395.9,
+          "max": 1587.06
+        },
+        "canvas_mount_to_first_frame_ms": {
+          "n": 15,
+          "min": 24.78,
+          "p50": 45.66,
+          "mean": 55.21,
+          "p95": 114.44,
+          "max": 124.89
+        },
+        "total_submit_to_first_frame_ms": {
+          "n": 15,
+          "min": 740.24,
+          "p50": 978.41,
+          "mean": 1297.09,
+          "p95": 1986.44,
+          "max": 2272.47
+        },
+        "total_submit_to_interactive_ms": {
+          "n": 15,
+          "min": 746.25,
+          "p50": 985.4,
+          "mean": 1314.7,
+          "p95": 2030.16,
+          "max": 2302.97
+        }
+      },
+      "after_d2_with_prefetch": {
+        "iterations": 15,
+        "invariants_passed_count": 15,
+        "overlapped_with_api_count": 15,
+        "zero_eager_three_count": 15,
+        "cache_headers": {
+          "hit": 15
+        },
+        "first_chunk_rel_to_submit_ms": {
+          "n": 15,
+          "min": 41.42,
+          "p50": 68.9,
+          "mean": 96,
+          "p95": 209.05,
+          "max": 231.45
+        },
+        "backend_ttfb_ms": {
+          "n": 15,
+          "min": 57.77,
+          "p50": 99.25,
+          "mean": 242.12,
+          "p95": 509.74,
+          "max": 1286.81
+        },
+        "response_to_canvas_mount_ms": {
+          "n": 15,
+          "min": 536.4,
+          "p50": 874.58,
+          "mean": 940.44,
+          "p95": 1412.28,
+          "max": 1425.24
+        },
+        "canvas_mount_to_first_frame_ms": {
+          "n": 15,
+          "min": 29.47,
+          "p50": 39.97,
+          "mean": 44.25,
+          "p95": 58.61,
+          "max": 64.91
+        },
+        "total_submit_to_first_frame_ms": {
+          "n": 15,
+          "min": 671.42,
+          "p50": 1086.29,
+          "mean": 1315.85,
+          "p95": 2141.28,
+          "max": 2987.96
+        },
+        "total_submit_to_interactive_ms": {
+          "n": 15,
+          "min": 676.41,
+          "p50": 1092.74,
+          "mean": 1330.34,
+          "p95": 2162.73,
+          "max": 3016.75
+        }
+      },
+      "vs_paired_control_total_interactive_p50_pct": 10.89,
+      "vs_paired_control_resp_to_canvas_p50_pct": 8.36,
+      "vs_d1_backend_ttfb_p50_pct": 57.55,
+      "vs_d1_total_interactive_p50_pct": 46.98
+    },
+    "mobile_390_cache_miss": {
+      "before_d1_single_shot_ms": {
+        "submit_to_request_start": 245.11,
+        "backend_ttfb": 85.363,
+        "http_total": 85.885,
+        "json_parse_server_side_check": 0.302,
+        "response_to_canvas_mount": 563.51,
+        "canvas_mount_to_first_frame": 36.98,
+        "first_frame_to_interactive": 4.27,
+        "total_submit_to_first_frame": 931.48,
+        "total_submit_to_interactive": 935.75
+      },
+      "paired_control_without_prefetch": {
+        "iterations": 5,
+        "invariants_passed_count": 5,
+        "overlapped_with_api_count": 0,
+        "zero_eager_three_count": 5,
+        "cache_headers": {
+          "miss": 5
+        },
+        "first_chunk_rel_to_submit_ms": {
+          "n": 5,
+          "min": 279.06,
+          "p50": 302.12,
+          "mean": 311.75,
+          "p95": 358.93,
+          "max": 358.93
+        },
+        "backend_ttfb_ms": {
+          "n": 5,
+          "min": 156.51,
+          "p50": 174.36,
+          "mean": 186.03,
+          "p95": 238.76,
+          "max": 238.76
+        },
+        "response_to_canvas_mount_ms": {
+          "n": 5,
+          "min": 970.23,
+          "p50": 1007.89,
+          "mean": 1065.45,
+          "p95": 1185.92,
+          "max": 1185.92
+        },
+        "canvas_mount_to_first_frame_ms": {
+          "n": 5,
+          "min": 37.63,
+          "p50": 44.26,
+          "mean": 45.59,
+          "p95": 54.31,
+          "max": 54.31
+        },
+        "total_submit_to_first_frame_ms": {
+          "n": 5,
+          "min": 1499.78,
+          "p50": 1541.14,
+          "mean": 1598.5,
+          "p95": 1767.01,
+          "max": 1767.01
+        },
+        "total_submit_to_interactive_ms": {
+          "n": 5,
+          "min": 1509.5,
+          "p50": 1555.12,
+          "mean": 1610.08,
+          "p95": 1780.85,
+          "max": 1780.85
+        }
+      },
+      "after_d2_with_prefetch": {
+        "iterations": 5,
+        "invariants_passed_count": 5,
+        "overlapped_with_api_count": 5,
+        "zero_eager_three_count": 5,
+        "cache_headers": {
+          "miss": 5
+        },
+        "first_chunk_rel_to_submit_ms": {
+          "n": 5,
+          "min": 294.84,
+          "p50": 310.61,
+          "mean": 333.11,
+          "p95": 443.42,
+          "max": 443.42
+        },
+        "backend_ttfb_ms": {
+          "n": 5,
+          "min": 221.79,
+          "p50": 352.18,
+          "mean": 516.97,
+          "p95": 1388.03,
+          "max": 1388.03
+        },
+        "response_to_canvas_mount_ms": {
+          "n": 5,
+          "min": 961.59,
+          "p50": 1044.24,
+          "mean": 1082.27,
+          "p95": 1323.93,
+          "max": 1323.93
+        },
+        "canvas_mount_to_first_frame_ms": {
+          "n": 5,
+          "min": 39.2,
+          "p50": 46.07,
+          "mean": 48.49,
+          "p95": 58.68,
+          "max": 58.68
+        },
+        "total_submit_to_first_frame_ms": {
+          "n": 5,
+          "min": 1533.19,
+          "p50": 1758.14,
+          "mean": 1954.67,
+          "p95": 2772.79,
+          "max": 2772.79
+        },
+        "total_submit_to_interactive_ms": {
+          "n": 5,
+          "min": 1545.32,
+          "p50": 1767.53,
+          "mean": 1969.63,
+          "p95": 2796.35,
+          "max": 2796.35
+        }
+      },
+      "vs_paired_control_total_interactive_p50_pct": 13.66,
+      "vs_paired_control_resp_to_canvas_p50_pct": 3.61
+    },
+    "mobile_390_cache_hit": {
+      "before_d1_single_shot_ms": {
+        "submit_to_request_start": 263.5,
+        "backend_ttfb": 56.776,
+        "http_total": 56.954,
+        "json_parse_server_side_check": 0.231,
+        "response_to_canvas_mount": 575.28,
+        "canvas_mount_to_first_frame": 35.44,
+        "first_frame_to_interactive": 6.75,
+        "total_submit_to_first_frame": 931.17,
+        "total_submit_to_interactive": 937.92
+      },
+      "paired_control_without_prefetch": {
+        "iterations": 5,
+        "invariants_passed_count": 5,
+        "overlapped_with_api_count": 0,
+        "zero_eager_three_count": 5,
+        "cache_headers": {
+          "hit": 5
+        },
+        "first_chunk_rel_to_submit_ms": {
+          "n": 5,
+          "min": 258.37,
+          "p50": 293.9,
+          "mean": 287.01,
+          "p95": 309.73,
+          "max": 309.73
+        },
+        "backend_ttfb_ms": {
+          "n": 5,
+          "min": 87.84,
+          "p50": 94.51,
+          "mean": 96.85,
+          "p95": 113.14,
+          "max": 113.14
+        },
+        "response_to_canvas_mount_ms": {
+          "n": 5,
+          "min": 898.72,
+          "p50": 999.46,
+          "mean": 1018.25,
+          "p95": 1207.19,
+          "max": 1207.19
+        },
+        "canvas_mount_to_first_frame_ms": {
+          "n": 5,
+          "min": 40.88,
+          "p50": 45.45,
+          "mean": 45.91,
+          "p95": 51.39,
+          "max": 51.39
+        },
+        "total_submit_to_first_frame_ms": {
+          "n": 5,
+          "min": 1313.16,
+          "p50": 1443.91,
+          "mean": 1447.53,
+          "p95": 1639.92,
+          "max": 1639.92
+        },
+        "total_submit_to_interactive_ms": {
+          "n": 5,
+          "min": 1320.3,
+          "p50": 1455.67,
+          "mean": 1457.33,
+          "p95": 1652.87,
+          "max": 1652.87
+        }
+      },
+      "after_d2_with_prefetch": {
+        "iterations": 5,
+        "invariants_passed_count": 5,
+        "overlapped_with_api_count": 5,
+        "zero_eager_three_count": 5,
+        "cache_headers": {
+          "hit": 5
+        },
+        "first_chunk_rel_to_submit_ms": {
+          "n": 5,
+          "min": 262.41,
+          "p50": 286.15,
+          "mean": 280.68,
+          "p95": 297.87,
+          "max": 297.87
+        },
+        "backend_ttfb_ms": {
+          "n": 5,
+          "min": 83.93,
+          "p50": 93.43,
+          "mean": 92.54,
+          "p95": 102.6,
+          "max": 102.6
+        },
+        "response_to_canvas_mount_ms": {
+          "n": 5,
+          "min": 947.89,
+          "p50": 959.64,
+          "mean": 977.56,
+          "p95": 1042,
+          "max": 1042
+        },
+        "canvas_mount_to_first_frame_ms": {
+          "n": 5,
+          "min": 35.45,
+          "p50": 44.3,
+          "mean": 43.74,
+          "p95": 52.24,
+          "max": 52.24
+        },
+        "total_submit_to_first_frame_ms": {
+          "n": 5,
+          "min": 1345.49,
+          "p50": 1384.46,
+          "mean": 1393.52,
+          "p95": 1446.88,
+          "max": 1446.88
+        },
+        "total_submit_to_interactive_ms": {
+          "n": 5,
+          "min": 1357.53,
+          "p50": 1394.48,
+          "mean": 1404.2,
+          "p95": 1458.32,
+          "max": 1458.32
+        }
+      },
+      "vs_paired_control_total_interactive_p50_pct": -4.2,
+      "vs_paired_control_resp_to_canvas_p50_pct": -3.98
+    }
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "schema_version": "phase-d2-git-integration-receipt/1",
+  "task_slug": "targeted-runtime-optimization",
+  "generated_at_utc": "2026-11-30T16:36:00Z",
+  "branch": "main",
+  "pushed_to_origin": false,
+  "origin_main_sha": "d482ae988c6fdbdb359c4328dba5210a3b97837f",
+  "phase_d1_baseline_sha": "9e22dcbf2765c1138924cb77f9921a891f0499d0",
+  "verified_product_commit_sha": "fc311b2376196638961617a9f19b17b53aa7fd37",
+  "verified_candidate_commit_sha": "f76e902c906ad51e6770168811beca9f55f5e07a",
+  "history_rewritten": false,
+  "git_add_all_used": false,
+  "staging_method": "explicit_per_file_allowlist_only",
+  "commits_on_local_main_in_phase_d2": [
+    {
+      "sha": "7bafca6cc",
+      "subject": "docs(performance): reconcile D.1 baseline evidence and capture pure BEFORE benchmark",
+      "scope": "P0 baseline reconciliation receipts and corrected BEFORE baseline"
+    },
+    {
+      "sha": "3941753d3",
+      "subject": "perf(db): reduce analyze cache-hit SQL chatter, throttle session last_seen_at, and memoize S04 fingerprint",
+      "scope": "P2-P4 DB/session/cache-hit SQL consolidation, S04 memoization, dialect-safe upsert, unit/PG16 tests"
+    },
+    {
+      "sha": "bc7a43436",
+      "subject": "perf(cache): add bounded single-flight stampede protection for analyze route",
+      "scope": "P6 SingleFlightGroup, _analyze_hybrid_route wiring after auth/quota gates, 14 SQLite+PG16 tests"
+    },
+    {
+      "sha": "84a2675a2",
+      "subject": "perf(parser): precompile static regex patterns and eliminate solid-name dynamic compiles",
+      "scope": "P8 191 precompiled static regexes + trig keyword guard in local_geometry_parser.py + perf tests"
+    },
+    {
+      "sha": "c8a36bdd7",
+      "subject": "perf(source-gate): group shared regex guards and memoize ask-phrase stripping in registry",
+      "scope": "P13/B06 monkeypatch-safe cache, grouped guards, bounded LRU cache in registry.py"
+    },
+    {
+      "sha": "5d4f0b711",
+      "subject": "perf(frontend): prefetch simulation workspace chunks non-blockingly on problem submit",
+      "scope": "P9 shared simulation-prefetch.ts, App.tsx/ProblemInput.tsx integration, Vitest tests, CODE_INDEX.md sync"
+    },
+    {
+      "sha": "7ff8de329",
+      "subject": "perf(frontend): dispatch analyze fetch before non-blocking workspace prefetch",
+      "scope": "P9 fetch-first ordering in ProblemInput.tsx"
+    },
+    {
+      "sha": "d9f5fb67a",
+      "subject": "test(governance): update integrated candidate file count and documented Phase D.2 runtime diff set",
+      "scope": "P18 governance test alignment (132 -> 133 files, 5 documented runtime diff files; CORE_EVALUATION_PROTECTED_PREFIXES untouched)"
+    },
+    {
+      "sha": "ea706e08b",
+      "subject": "chore(governance): register Phase D.2 integrated research candidate (133 files, CACHE_VERSION 158)",
+      "scope": "P18 initial integrated candidate registration and prior archive"
+    },
+    {
+      "sha": "fc311b237",
+      "subject": "fix(cache): preserve response variable name for visual-obligation gate check and clean test fixture literals",
+      "scope": "P19 visual-obligation gate variable alignment in main.py + forward cleanup of 2 synthetic test password literals"
+    },
+    {
+      "sha": "f76e902c9",
+      "subject": "chore(governance): finalize Phase D.2 integrated research candidate (fc311b237, 133 files)",
+      "scope": "P18 final clean Research Candidate registration at fc311b237, 3 refreshed PENDING C21 templates, lineage update"
+    },
+    {
+      "sha": "PENDING_FINAL_DOCS_COMMIT",
+      "subject": "docs(performance): finalize Phase D.2 targeted runtime optimization receipts and master report",
+      "scope": "All Phase D.2 verification JSON receipts, PHASE_D3_SCALABILITY_PLAN.md, TARGETED_RUNTIME_OPTIMIZATION_REPORT.md, and this git integration receipt"
+    }
+  ],
+  "preserved_unmodified_assets": {
+    "parallel_worktrees_untouched": [
+      "D:/Documents/projects/algo-sim/.superpowers/worktrees/dynamic-construction-planner-model2 (a6707d04b)",
+      "D:/Documents/projects/algo-sim/.superpowers/worktrees/local-first-geometry-understanding (38c6efbdb)",
+      "D:/Documents/projects/algo-sim/.superpowers/worktrees/model1-text-capability-performance (c05c1c886)",
+      "D:/Documents/projects/algo-sim/.superpowers/worktrees/simulation-intent-slm-recovery (0ce3514a3)"
+    ],
+    "preexisting_untracked_dirs_untouched": [
+      "docs/evaluation/geometry/runs/admin-ui-polish/",
+      "docs/evaluation/geometry/runs/post-merge-cleanup-closure/"
+    ],
+    "real_containers_untouched": [
+      "algo-sim-db-1 (Exited 0)",
+      "algo-sim-backend-1 (Exited 0)"
+    ],
+    "protected_policy_files_untouched": [
+      "docs/evaluation/security/publication_exceptions.json",
+      "CORE_EVALUATION_PROTECTED_PREFIXES",
+      "backend/.env",
+      "docs/evaluation/geometry/runs/performance-baseline-profiling/*"
+    ]
+  },
+  "owner_gates_preserved": {
+    "v16_acceptance": "PENDING_OWNER_APPROVAL",
+    "local_database_migration": "LOCAL_DATABASE_MIGRATION_PENDING_OWNER_APPROVAL",
+    "c21_paid_evaluation_templates": "PENDING_OWNER_DECISION (paid_project_confirmed: false)",
+    "dynamic_construction_mode": "off",
+    "model2_status": "MODEL_NOT_TRAINED",
+    "allow_live_ai": 0,
+    "cache_version": "158"
+  },
+  "publication_safety_status": {
+    "head_scan": {
+      "command": "scripts/check_publication_safety.py --head",
+      "scanned": 34358,
+      "violations": 96,
+      "pending_exception": 96,
+      "new_unexempted_violations_on_head": 0,
+      "verdict": "ZERO_NEW_VIOLATIONS_ON_HEAD_96_PREEXISTING_PENDING_EXCEPTIONS"
+    },
+    "range_scan": {
+      "command": "scripts/check_publication_safety.py --range origin/main..HEAD",
+      "scanned": 330,
+      "messages": 39,
+      "violations": 2,
+      "pending_exception": 0,
+      "verdict": "BLOCKED",
+      "flagged_historical_test_blobs": [
+        {
+          "commit": "3941753d3",
+          "path": "backend/tests/test_d2_db_session_and_cache_opt.py",
+          "line": 46,
+          "blob": "e54d592fab8848a9df9a715c7e459328cfce3385",
+          "rule": "HARDCODED_PASSWORD",
+          "remediated_in_head_commit": "fc311b237"
+        },
+        {
+          "commit": "bc7a43436",
+          "path": "backend/tests/test_d2_single_flight.py",
+          "line": 211,
+          "blob": "326ec938d885667ce01f7063187e7ce55bb1a4ce",
+          "rule": "HARDCODED_PASSWORD",
+          "remediated_in_head_commit": "fc311b237"
+        }
+      ],
+      "owner_pre_push_disposition_required": true,
+      "note": "Both synthetic unit-test fixture strings were cleaned forward in fc311b237 so HEAD has 0 new violations. History was intentionally NOT rewritten (no rebase/amend) and publication_exceptions.json was NOT modified, per repository safety rules. Owner must approve push disposition (e.g., squash/clean-history export or explicit test-blob exception) before pushing main."
+    }
+  }
+}

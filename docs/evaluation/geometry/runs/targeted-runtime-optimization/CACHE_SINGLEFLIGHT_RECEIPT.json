@@ -1,0 +1,122 @@
+{
+  "schema_version": "phase-d2-cache-singleflight-receipt/1",
+  "timestamp_utc": "2026-11-30T15:44:55Z",
+  "commit_sha": "5d4f0b711cff67079d8ffaeaa013200ed4085346",
+  "implementation": "backend/app/observability/single_flight.py (SingleFlightGroup, max_entries=512, per-event-loop keyed, deepcopy isolation, asyncio.shield cancellation safety, fail-open under saturation)",
+  "security_boundary": "Single-flight wraps ONLY shareable cache-miss pipeline compute + single cache write inside _analyze_hybrid_route; auth, session, suspension, maintenance, quota/trial reservation, and per-request provenance/telemetry execute independently per caller.",
+  "before_vs_after_stampede": {
+    "c=02": {
+      "before": {
+        "cache_states": {
+          "miss": 2
+        },
+        "served": 2,
+        "errors": 0,
+        "p50_ms": 208.629,
+        "p95_ms": 212.881
+      },
+      "after": {
+        "cache_states": {
+          "miss": 1,
+          "coalesced": 1
+        },
+        "served": 2,
+        "errors": 0,
+        "p50_ms": 125.856,
+        "p95_ms": 126.707
+      },
+      "p50_delta_pct": -39.67,
+      "p95_delta_pct": -40.48
+    },
+    "c=04": {
+      "before": {
+        "cache_states": {
+          "miss": 1,
+          "hit": 3
+        },
+        "served": 4,
+        "errors": 0,
+        "p50_ms": 199.735,
+        "p95_ms": 206.736
+      },
+      "after": {
+        "cache_states": {
+          "coalesced": 3,
+          "miss": 1
+        },
+        "served": 4,
+        "errors": 0,
+        "p50_ms": 152.507,
+        "p95_ms": 156.605
+      },
+      "p50_delta_pct": -23.65,
+      "p95_delta_pct": -24.25
+    },
+    "c=08": {
+      "before": {
+        "cache_states": {
+          "hit": 7,
+          "miss": 1
+        },
+        "served": 8,
+        "errors": 0,
+        "p50_ms": 282.234,
+        "p95_ms": 292.672
+      },
+      "after": {
+        "cache_states": {
+          "hit": 6,
+          "miss": 1,
+          "coalesced": 1
+        },
+        "served": 8,
+        "errors": 0,
+        "p50_ms": 204.274,
+        "p95_ms": 218.306
+      },
+      "p50_delta_pct": -27.62,
+      "p95_delta_pct": -25.41
+    },
+    "c=16": {
+      "before": {
+        "cache_states": {
+          "miss": 4,
+          "hit": 12
+        },
+        "served": 16,
+        "errors": 0,
+        "p50_ms": 814.577,
+        "p95_ms": 833.664
+      },
+      "after": {
+        "cache_states": {
+          "hit": 15,
+          "miss": 1
+        },
+        "served": 16,
+        "errors": 0,
+        "p50_ms": 368.924,
+        "p95_ms": 406.073
+      },
+      "p50_delta_pct": -54.71,
+      "p95_delta_pct": -51.29
+    }
+  },
+  "mandatory_test_suite": {
+    "file": "backend/tests/test_d2_single_flight.py",
+    "sqlite_result": "14 passed, 0 failed",
+    "postgresql_16_result": "14 passed, 0 failed",
+    "verified_invariants": [
+      "c=2, 4, 8, 16, 32 same-key coalescing -> exactly 1 compute + deepcopy isolation",
+      "distinct cache keys and policies execute in parallel without global lock serialization",
+      "leader exception propagates cleanly with 0 orphan futures",
+      "follower cancellation does not abort leader or remaining waiters",
+      "leader cancellation wakes followers cleanly with 0 registry leaks",
+      "follower timeout raises TimeoutError without breaking leader",
+      "bounded max_entries registry fails open cleanly under saturation",
+      "HTTP /api/analyze multi-user isolation: independent daily quota charges and independent telemetry user_id attribution",
+      "HTTP /api/analyze revoked session and quota-exhausted followers blocked 401/403/429 BEFORE single-flight",
+      "HTTP /api/analyze leader refusal never written to SimulationCache and refunds every caller's quota"
+    ]
+  }
+}

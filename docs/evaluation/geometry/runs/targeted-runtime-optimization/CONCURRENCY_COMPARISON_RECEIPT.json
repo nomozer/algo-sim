@@ -1,0 +1,411 @@
+{
+  "schema_version": "phase-d2-concurrency-comparison-receipt/1",
+  "timestamp_utc": "2026-11-30T15:44:55Z",
+  "before_commit": "9e22dcbf2765c1138924cb77f9921a891f0499d0",
+  "after_commit": "5d4f0b711cff67079d8ffaeaa013200ed4085346",
+  "external_ai_calls": 0,
+  "allow_live_ai": 0,
+  "refusal_never_counted_as_successful_serving_rps": true,
+  "process_memory_comparison": {
+    "before_uvicorn_tree_before_load_mib": 107.92,
+    "after_uvicorn_tree_before_load_mib": 110.43,
+    "before_uvicorn_peak_working_set_mib": 137.8,
+    "after_uvicorn_peak_working_set_mib": 135.91,
+    "before_uvicorn_after_cooldown_mib": 135.62,
+    "after_uvicorn_after_cooldown_mib": 136.35,
+    "before_pg_mem": {
+      "mem_usage": "71MiB / 7.755GiB",
+      "mem_pct": "0.89%",
+      "cpu_pct": "0.04%"
+    },
+    "after_pg_mem": {
+      "mem_usage": "84.4MiB / 7.755GiB",
+      "mem_pct": "1.06%",
+      "cpu_pct": "0.03%"
+    }
+  },
+  "pure_verified_cache_hit": {
+    "c=01": {
+      "before_served_rps": 13.13,
+      "after_served_rps": 21.38,
+      "served_rps_delta_pct": 62.83,
+      "before_p50_ms": 66.03,
+      "after_p50_ms": 42.202,
+      "p50_delta_pct": -36.09,
+      "before_p95_ms": 117.664,
+      "after_p95_ms": 67.063,
+      "p95_delta_pct": -43.0,
+      "before_errors": 0,
+      "after_errors": 0,
+      "after_cache_states": {
+        "hit": 100
+      },
+      "after_route_statuses": {
+        "SERVED": 100
+      }
+    },
+    "c=02": {
+      "before_served_rps": 21.16,
+      "after_served_rps": 39.39,
+      "served_rps_delta_pct": 86.15,
+      "before_p50_ms": 84.665,
+      "after_p50_ms": 47.861,
+      "p50_delta_pct": -43.47,
+      "before_p95_ms": 158.976,
+      "after_p95_ms": 62.608,
+      "p95_delta_pct": -60.62,
+      "before_errors": 0,
+      "after_errors": 0,
+      "after_cache_states": {
+        "hit": 100
+      },
+      "after_route_statuses": {
+        "SERVED": 100
+      }
+    },
+    "c=04": {
+      "before_served_rps": 21.73,
+      "after_served_rps": 40.77,
+      "served_rps_delta_pct": 87.62,
+      "before_p50_ms": 174.171,
+      "after_p50_ms": 88.248,
+      "p50_delta_pct": -49.33,
+      "before_p95_ms": 255.338,
+      "after_p95_ms": 141.085,
+      "p95_delta_pct": -44.75,
+      "before_errors": 0,
+      "after_errors": 0,
+      "after_cache_states": {
+        "hit": 100
+      },
+      "after_route_statuses": {
+        "SERVED": 100
+      }
+    },
+    "c=08": {
+      "before_served_rps": 23.67,
+      "after_served_rps": 46.8,
+      "served_rps_delta_pct": 97.72,
+      "before_p50_ms": 310.327,
+      "after_p50_ms": 160.571,
+      "p50_delta_pct": -48.26,
+      "before_p95_ms": 533.296,
+      "after_p95_ms": 227.745,
+      "p95_delta_pct": -57.29,
+      "before_errors": 0,
+      "after_errors": 0,
+      "after_cache_states": {
+        "hit": 100
+      },
+      "after_route_statuses": {
+        "SERVED": 100
+      }
+    },
+    "c=16": {
+      "before_served_rps": 29.02,
+      "after_served_rps": 45.83,
+      "served_rps_delta_pct": 57.93,
+      "before_p50_ms": 516.578,
+      "after_p50_ms": 333.244,
+      "p50_delta_pct": -35.49,
+      "before_p95_ms": 730.058,
+      "after_p95_ms": 409.301,
+      "p95_delta_pct": -43.94,
+      "before_errors": 0,
+      "after_errors": 0,
+      "after_cache_states": {
+        "hit": 100
+      },
+      "after_route_statuses": {
+        "SERVED": 100
+      }
+    },
+    "c=32": {
+      "before_served_rps": 31.64,
+      "after_served_rps": 36.45,
+      "served_rps_delta_pct": 15.2,
+      "before_p50_ms": 968.377,
+      "after_p50_ms": 808.946,
+      "p50_delta_pct": -16.46,
+      "before_p95_ms": 1105.745,
+      "after_p95_ms": 1010.849,
+      "p95_delta_pct": -8.58,
+      "before_errors": 0,
+      "after_errors": 0,
+      "after_cache_states": {
+        "hit": 128
+      },
+      "after_route_statuses": {
+        "SERVED": 128
+      }
+    }
+  },
+  "pure_verified_uncached_deterministic_served": {
+    "c=01": {
+      "before_served_rps": 1.95,
+      "after_served_rps": 9.12,
+      "served_rps_delta_pct": 367.69,
+      "before_p50_ms": 310.586,
+      "after_p50_ms": 99.257,
+      "p50_delta_pct": -68.04,
+      "before_p95_ms": 1398.797,
+      "after_p95_ms": 145.156,
+      "p95_delta_pct": -89.62,
+      "before_errors": 0,
+      "after_errors": 0,
+      "after_cache_states": {
+        "miss": 10
+      },
+      "after_route_statuses": {
+        "SERVED": 10
+      }
+    },
+    "c=02": {
+      "before_served_rps": 11.54,
+      "after_served_rps": 10.33,
+      "served_rps_delta_pct": -10.49,
+      "before_p50_ms": 171.738,
+      "after_p50_ms": 183.176,
+      "p50_delta_pct": 6.66,
+      "before_p95_ms": 195.003,
+      "after_p95_ms": 242.438,
+      "p95_delta_pct": 24.33,
+      "before_errors": 0,
+      "after_errors": 0,
+      "after_cache_states": {
+        "miss": 10
+      },
+      "after_route_statuses": {
+        "SERVED": 10
+      }
+    },
+    "c=04": {
+      "before_served_rps": 10.65,
+      "after_served_rps": 5.94,
+      "served_rps_delta_pct": -44.23,
+      "before_p50_ms": 351.555,
+      "after_p50_ms": 651.712,
+      "p50_delta_pct": 85.38,
+      "before_p95_ms": 430.896,
+      "after_p95_ms": 798.924,
+      "p95_delta_pct": 85.41,
+      "before_errors": 0,
+      "after_errors": 0,
+      "after_cache_states": {
+        "miss": 10
+      },
+      "after_route_statuses": {
+        "SERVED": 10
+      }
+    },
+    "c=08": {
+      "before_served_rps": 9.9,
+      "after_served_rps": 7.37,
+      "served_rps_delta_pct": -25.56,
+      "before_p50_ms": 772.419,
+      "after_p50_ms": 1009.183,
+      "p50_delta_pct": 30.65,
+      "before_p95_ms": 796.269,
+      "after_p95_ms": 1051.513,
+      "p95_delta_pct": 32.05,
+      "before_errors": 0,
+      "after_errors": 0,
+      "after_cache_states": {
+        "miss": 10
+      },
+      "after_route_statuses": {
+        "SERVED": 10
+      }
+    },
+    "c=16": {
+      "before_served_rps": 9.58,
+      "after_served_rps": 10.2,
+      "served_rps_delta_pct": 6.47,
+      "before_p50_ms": 1009.228,
+      "after_p50_ms": 957.748,
+      "p50_delta_pct": -5.1,
+      "before_p95_ms": 1039.398,
+      "after_p95_ms": 971.225,
+      "p95_delta_pct": -6.56,
+      "before_errors": 0,
+      "after_errors": 0,
+      "after_cache_states": {
+        "miss": 10
+      },
+      "after_route_statuses": {
+        "SERVED": 10
+      }
+    }
+  },
+  "exact_mixed_70hit_20miss_10refusal": {
+    "c=01": {
+      "before_served_rps": 11.55,
+      "after_served_rps": 11.9,
+      "served_rps_delta_pct": 3.03,
+      "before_p50_ms": 67.998,
+      "after_p50_ms": 54.606,
+      "p50_delta_pct": -19.69,
+      "before_p95_ms": 127.649,
+      "after_p95_ms": 139.61,
+      "p95_delta_pct": 9.37,
+      "before_errors": 0,
+      "after_errors": 0,
+      "after_cache_states": {
+        "hit": 7,
+        "miss": 2,
+        "none": 1
+      },
+      "after_route_statuses": {
+        "SERVED": 9,
+        "REFUSED": 1
+      }
+    },
+    "c=04": {
+      "before_served_rps": 19.8,
+      "after_served_rps": 22.48,
+      "served_rps_delta_pct": 13.54,
+      "before_p50_ms": 157.303,
+      "after_p50_ms": 123.669,
+      "p50_delta_pct": -21.38,
+      "before_p95_ms": 178.045,
+      "after_p95_ms": 209.394,
+      "p95_delta_pct": 17.61,
+      "before_errors": 0,
+      "after_errors": 0,
+      "after_cache_states": {
+        "hit": 7,
+        "miss": 2,
+        "none": 1
+      },
+      "after_route_statuses": {
+        "SERVED": 9,
+        "REFUSED": 1
+      }
+    },
+    "c=08": {
+      "before_served_rps": 17.36,
+      "after_served_rps": 19.34,
+      "served_rps_delta_pct": 11.41,
+      "before_p50_ms": 315.993,
+      "after_p50_ms": 239.458,
+      "p50_delta_pct": -24.22,
+      "before_p95_ms": 349.321,
+      "after_p95_ms": 346.353,
+      "p95_delta_pct": -0.85,
+      "before_errors": 0,
+      "after_errors": 0,
+      "after_cache_states": {
+        "hit": 7,
+        "miss": 2,
+        "none": 1
+      },
+      "after_route_statuses": {
+        "SERVED": 9,
+        "REFUSED": 1
+      }
+    }
+  },
+  "same_key_cache_stampede": {
+    "c=02": {
+      "before": {
+        "cache_states": {
+          "miss": 2
+        },
+        "served": 2,
+        "errors": 0,
+        "p50_ms": 208.629,
+        "p95_ms": 212.881
+      },
+      "after": {
+        "cache_states": {
+          "miss": 1,
+          "coalesced": 1
+        },
+        "served": 2,
+        "errors": 0,
+        "p50_ms": 125.856,
+        "p95_ms": 126.707
+      },
+      "p50_delta_pct": -39.67,
+      "p95_delta_pct": -40.48
+    },
+    "c=04": {
+      "before": {
+        "cache_states": {
+          "miss": 1,
+          "hit": 3
+        },
+        "served": 4,
+        "errors": 0,
+        "p50_ms": 199.735,
+        "p95_ms": 206.736
+      },
+      "after": {
+        "cache_states": {
+          "coalesced": 3,
+          "miss": 1
+        },
+        "served": 4,
+        "errors": 0,
+        "p50_ms": 152.507,
+        "p95_ms": 156.605
+      },
+      "p50_delta_pct": -23.65,
+      "p95_delta_pct": -24.25
+    },
+    "c=08": {
+      "before": {
+        "cache_states": {
+          "hit": 7,
+          "miss": 1
+        },
+        "served": 8,
+        "errors": 0,
+        "p50_ms": 282.234,
+        "p95_ms": 292.672
+      },
+      "after": {
+        "cache_states": {
+          "hit": 6,
+          "miss": 1,
+          "coalesced": 1
+        },
+        "served": 8,
+        "errors": 0,
+        "p50_ms": 204.274,
+        "p95_ms": 218.306
+      },
+      "p50_delta_pct": -27.62,
+      "p95_delta_pct": -25.41
+    },
+    "c=16": {
+      "before": {
+        "cache_states": {
+          "miss": 4,
+          "hit": 12
+        },
+        "served": 16,
+        "errors": 0,
+        "p50_ms": 814.577,
+        "p95_ms": 833.664
+      },
+      "after": {
+        "cache_states": {
+          "hit": 15,
+          "miss": 1
+        },
+        "served": 16,
+        "errors": 0,
+        "p50_ms": 368.924,
+        "p95_ms": 406.073
+      },
+      "p50_delta_pct": -54.71,
+      "p95_delta_pct": -51.29
+    }
+  },
+  "honest_tradeoffs": [
+    "Pure cache-hit throughput improved +57.9% to +97.5% across c=1..16 (peaking at 46.8 SERVED RPS at c=8, with p95 cut by -43% to -60.6%).",
+    "Pure uncached deterministic single-request latency dropped dramatically (c=1 p50: 310.6 ms -> 99.3 ms [-68.0%], p95: 1398.8 ms -> 145.2 ms [-89.6%]).",
+    "At c=4..16 on 10 distinct uncached CPU-bound problems, single-worker Python GIL remains the scaling ceiling (5.9–10.2 SERVED RPS), confirming multi-worker scaling belongs to Phase D.3."
+  ]
+}

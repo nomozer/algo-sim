@@ -1,0 +1,43 @@
+{
+  "schema_version": "phase-d2-gpu-feasibility-receipt/1",
+  "timestamp_utc": "2026-11-30T15:26:29Z",
+  "status": "GPU_ACCELERATION_NOT_EVALUATED_NO_PROVISIONED_GPU_BINARY",
+  "policy_compliance": {
+    "installed_drivers": false,
+    "downloaded_untrusted_binaries": false,
+    "modified_host_gpu_state": false
+  },
+  "host_gpu": {
+    "detected": true,
+    "name": "NVIDIA GeForce GTX 1650",
+    "driver_version": "610.62",
+    "vram_total_mib": 4096,
+    "vram_free_mib": 3530,
+    "vram_used_mib": 406,
+    "compute_capability": "7.5"
+  },
+  "provisioned_runtime": {
+    "cache_dir": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm",
+    "pinned_spec_asset": "llama-b12470-bin-win-cpu-x64.zip",
+    "pinned_spec_sha256": "fc83371644b501647c253ca1e42277795eca7ed15851a218b20294275b45d67f",
+    "installed_runtime_dirs": [
+      "llama.cpp-b12470-win-cpu-x64"
+    ],
+    "has_provisioned_gpu_binary": false,
+    "provisioned_models": []
+  },
+  "vram_fit_analysis": {
+    "active_v9_model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+    "active_v9_model_size_mib": 378.33,
+    "estimated_kv_cache_ctx2048_mib": 64.0,
+    "estimated_llama_runtime_overhead_mib": 260.0,
+    "estimated_total_vram_footprint_mib": 702.33,
+    "vram_free_mib": 3530,
+    "fits_in_vram_with_headroom": true
+  },
+  "phase_d3_requirements_for_gpu_activation": [
+    "Pin official checksum-verified llama.cpp release b12470+ Windows Vulkan (`llama-*-bin-win-vulkan-x64.zip`) or CUDA 12.4 (`llama-*-bin-win-cuda-cu12.4-x64.zip`) binary in LLAMA_CPP_GPU_RUNTIME_SPECS with explicit SHA-256 verification.",
+    "Implement safe runtime probe + automatic fail-closed fallback to CPU binary (`llama-b12470-bin-win-cpu-x64`) when GPU init/OOM/VRAM pressure occurs.",
+    "Run paired GPU vs CPU benchmark on identical prompts measuring cold load, warm prompt_eval_ms, token_gen_ms, tokens/sec, VRAM peak, and 100% JSON/grounding parity before enabling GPU opt-in flag (`LOCAL_SLM_BACKEND=auto|cpu|vulkan|cuda`)."
+  ]
+}

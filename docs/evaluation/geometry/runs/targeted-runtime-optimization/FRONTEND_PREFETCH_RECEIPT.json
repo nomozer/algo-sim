@@ -1,0 +1,306 @@
+{
+  "schema_version": "phase-d2-frontend-prefetch-receipt/1",
+  "timestamp_utc": "2026-11-30T16:01:41.900Z",
+  "commit_sha": "7ff8de329960cd4eb9414dc87d6c3a478a494c9f",
+  "dist_index_html_zero_eager_three": true,
+  "non_simulation_route_purity": [
+    {
+      "route": "landing",
+      "path": "/",
+      "threeOrWorkspaceRequests": [],
+      "zeroEagerThreePassed": true,
+      "docOverflowPx": 0,
+      "pageErrors": []
+    },
+    {
+      "route": "login",
+      "path": "/login",
+      "threeOrWorkspaceRequests": [],
+      "zeroEagerThreePassed": true,
+      "docOverflowPx": 0,
+      "pageErrors": []
+    },
+    {
+      "route": "register",
+      "path": "/register",
+      "threeOrWorkspaceRequests": [],
+      "zeroEagerThreePassed": true,
+      "docOverflowPx": 0,
+      "pageErrors": []
+    },
+    {
+      "route": "forgot",
+      "path": "/forgot",
+      "threeOrWorkspaceRequests": [],
+      "zeroEagerThreePassed": true,
+      "docOverflowPx": 0,
+      "pageErrors": []
+    },
+    {
+      "route": "admin",
+      "path": "/admin",
+      "threeOrWorkspaceRequests": [],
+      "zeroEagerThreePassed": true,
+      "docOverflowPx": 0,
+      "pageErrors": []
+    }
+  ],
+  "all_non_simulation_routes_zero_eager_three": true,
+  "paired_ab_prefetch_evidence": {
+    "methodology": "Alternating paired A/B in identical Chromium build/session: WITH P9 prefetch (fetch-first + concurrent SimulationWorkspace/vendor-three dynamic import) vs WITHOUT prefetch (SimulationWorkspace/vendor-three held until POST /api/analyze resolves).",
+    "desktop_1440_cache_miss": {
+      "iterations_each": 15,
+      "overlapped_with_api_count": 15,
+      "first_chunk_rel_to_submit_p50_ms": 65.24,
+      "without_prefetch_response_to_canvas_p50_ms": 968.25,
+      "with_prefetch_response_to_canvas_p50_ms": 776.45,
+      "response_to_canvas_delta_pct": -19.81,
+      "without_prefetch_total_interactive_p50_ms": 1249.05,
+      "with_prefetch_total_interactive_p50_ms": 1090.17,
+      "total_interactive_delta_pct": -12.72
+    },
+    "desktop_1440_cache_hit": {
+      "iterations_each": 15,
+      "overlapped_with_api_count": 15,
+      "first_chunk_rel_to_submit_p50_ms": 68.9,
+      "without_prefetch_response_to_canvas_p50_ms": 807.1,
+      "with_prefetch_response_to_canvas_p50_ms": 874.58,
+      "response_to_canvas_delta_pct": 8.36,
+      "without_prefetch_total_interactive_p50_ms": 985.4,
+      "with_prefetch_total_interactive_p50_ms": 1092.74,
+      "total_interactive_delta_pct": 10.89
+    },
+    "mobile_390_cache_miss": {
+      "iterations_each": 5,
+      "overlapped_with_api_count": 5,
+      "first_chunk_rel_to_submit_p50_ms": 310.61,
+      "without_prefetch_response_to_canvas_p50_ms": 1007.89,
+      "with_prefetch_response_to_canvas_p50_ms": 1044.24,
+      "response_to_canvas_delta_pct": 3.61,
+      "without_prefetch_total_interactive_p50_ms": 1555.12,
+      "with_prefetch_total_interactive_p50_ms": 1767.53,
+      "total_interactive_delta_pct": 13.66
+    },
+    "mobile_390_cache_hit": {
+      "iterations_each": 5,
+      "overlapped_with_api_count": 5,
+      "first_chunk_rel_to_submit_p50_ms": 286.15,
+      "without_prefetch_response_to_canvas_p50_ms": 999.46,
+      "with_prefetch_response_to_canvas_p50_ms": 959.64,
+      "response_to_canvas_delta_pct": -3.98,
+      "without_prefetch_total_interactive_p50_ms": 1455.67,
+      "with_prefetch_total_interactive_p50_ms": 1394.48,
+      "total_interactive_delta_pct": -4.2
+    }
+  },
+  "p17_design_preservation_12_viewports": {
+    "viewports_tested": 12,
+    "viewports_passed": 12,
+    "per_viewport": [
+      {
+        "viewport": "1920x1080",
+        "landing": {
+          "overflowPx": 0,
+          "cls": 0.0021
+        },
+        "workspace": {
+          "overflowPx": 0,
+          "canvasWidth": 1289,
+          "canvasHeight": 1042,
+          "cls": 0.0001
+        },
+        "pageErrors": [],
+        "passed": true
+      },
+      {
+        "viewport": "1440x900",
+        "landing": {
+          "overflowPx": 0,
+          "cls": 0.0009
+        },
+        "workspace": {
+          "overflowPx": 0,
+          "canvasWidth": 809,
+          "canvasHeight": 862,
+          "cls": 0.0002
+        },
+        "pageErrors": [],
+        "passed": true
+      },
+      {
+        "viewport": "1366x768",
+        "landing": {
+          "overflowPx": 0,
+          "cls": 0.0001
+        },
+        "workspace": {
+          "overflowPx": 0,
+          "canvasWidth": 735,
+          "canvasHeight": 730,
+          "cls": 0.0002
+        },
+        "pageErrors": [],
+        "passed": true
+      },
+      {
+        "viewport": "1280x800",
+        "landing": {
+          "overflowPx": 0,
+          "cls": 0.0002
+        },
+        "workspace": {
+          "overflowPx": 0,
+          "canvasWidth": 673,
+          "canvasHeight": 762,
+          "cls": 0.0002
+        },
+        "pageErrors": [],
+        "passed": true
+      },
+      {
+        "viewport": "1024x768",
+        "landing": {
+          "overflowPx": 0,
+          "cls": 0.0001
+        },
+        "workspace": {
+          "overflowPx": 0,
+          "canvasWidth": 704,
+          "canvasHeight": 730,
+          "cls": 0.0002
+        },
+        "pageErrors": [],
+        "passed": true
+      },
+      {
+        "viewport": "912x1368",
+        "landing": {
+          "overflowPx": 0,
+          "cls": 0.0108
+        },
+        "workspace": {
+          "overflowPx": 0,
+          "canvasWidth": 592,
+          "canvasHeight": 1330,
+          "cls": 0.0001
+        },
+        "pageErrors": [],
+        "passed": true
+      },
+      {
+        "viewport": "820x1180",
+        "landing": {
+          "overflowPx": 0,
+          "cls": 0.0038
+        },
+        "workspace": {
+          "overflowPx": 0,
+          "canvasWidth": 524,
+          "canvasHeight": 1142,
+          "cls": 0.0001
+        },
+        "pageErrors": [],
+        "passed": true
+      },
+      {
+        "viewport": "768x1024",
+        "landing": {
+          "overflowPx": 0,
+          "cls": 0.0034
+        },
+        "workspace": {
+          "overflowPx": 0,
+          "canvasWidth": 472,
+          "canvasHeight": 986,
+          "cls": 0.0002
+        },
+        "pageErrors": [],
+        "passed": true
+      },
+      {
+        "viewport": "540x720",
+        "landing": {
+          "overflowPx": 0,
+          "cls": 0.0151
+        },
+        "workspace": {
+          "overflowPx": 0,
+          "canvasWidth": 540,
+          "canvasHeight": 396,
+          "cls": 0.0719
+        },
+        "pageErrors": [],
+        "passed": true
+      },
+      {
+        "viewport": "430x932",
+        "landing": {
+          "overflowPx": 0,
+          "cls": 0.0001
+        },
+        "workspace": {
+          "overflowPx": 0,
+          "canvasWidth": 430,
+          "canvasHeight": 520,
+          "cls": 0.0642
+        },
+        "pageErrors": [],
+        "passed": true
+      },
+      {
+        "viewport": "390x844",
+        "landing": {
+          "overflowPx": 0,
+          "cls": 0.0001
+        },
+        "workspace": {
+          "overflowPx": 0,
+          "canvasWidth": 390,
+          "canvasHeight": 444,
+          "cls": 0.0656
+        },
+        "pageErrors": [],
+        "passed": true
+      },
+      {
+        "viewport": "360x740",
+        "landing": {
+          "overflowPx": 0,
+          "cls": 0.0184
+        },
+        "workspace": {
+          "overflowPx": 0,
+          "canvasWidth": 360,
+          "canvasHeight": 387,
+          "cls": 0.0901
+        },
+        "pageErrors": [],
+        "passed": true
+      }
+    ],
+    "special_checks": {
+      "zoom_125pct": {
+        "effectiveViewport": "1152x720",
+        "overflowPx": 0,
+        "canvasWidth": 545,
+        "canvasHeight": 682,
+        "passed": true
+      },
+      "zoom_150pct": {
+        "effectiveViewport": "960x600",
+        "overflowPx": 0,
+        "canvasWidth": 640,
+        "canvasHeight": 562,
+        "passed": true
+      },
+      "reduced_motion_and_fullscreen": {
+        "prefersReducedMotion": true,
+        "overflowPx": 0,
+        "fullscreenButtonPresent": false,
+        "passed": true
+      }
+    },
+    "all_passed": true
+  },
+  "verdict": "PASS"
+}

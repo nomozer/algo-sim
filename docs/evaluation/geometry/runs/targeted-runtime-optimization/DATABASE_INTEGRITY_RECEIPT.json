@@ -1,0 +1,118 @@
+{
+  "schema_version": "phase-d2-database-integrity-receipt/1",
+  "timestamp_utc": "2026-11-30T15:44:55Z",
+  "commit_sha": "5d4f0b711cff67079d8ffaeaa013200ed4085346",
+  "alembic_head_unchanged": "c7e3a1f9d2b4",
+  "schema_migration_applied_in_d2": false,
+  "owner_gate_preserved": "LOCAL_DATABASE_MIGRATION_PENDING_OWNER_APPROVAL",
+  "p5_index_evaluation_rolled_back_50k_20k": {
+    "before": {
+      "ledger_prod_scope_attempt": {
+        "node_type": "Index Scan",
+        "exec_ms": 0.038,
+        "plan_ms": 0.424,
+        "shared_hit": 3,
+        "shared_read": 0,
+        "actual_rows": 0,
+        "uses_sort": false,
+        "uses_seq_scan": false
+      },
+      "ledger_cand_scope_date_state": {
+        "node_type": "Aggregate",
+        "exec_ms": 0.509,
+        "plan_ms": 0.527,
+        "shared_hit": 103,
+        "shared_read": 0,
+        "actual_rows": 1,
+        "uses_sort": false,
+        "uses_seq_scan": false
+      },
+      "history_user_order_updated_20k": {
+        "node_type": "Limit",
+        "exec_ms": 8.062,
+        "plan_ms": 0.391,
+        "shared_hit": 709,
+        "shared_read": 0,
+        "actual_rows": 50,
+        "uses_sort": true,
+        "uses_seq_scan": true
+      },
+      "history_user_order_last_viewed_20k": {
+        "node_type": "Limit",
+        "exec_ms": 7.216,
+        "plan_ms": 0.225,
+        "shared_hit": 709,
+        "shared_read": 0,
+        "actual_rows": 50,
+        "uses_sort": true,
+        "uses_seq_scan": true
+      }
+    },
+    "index_sizes_kb": {
+      "usage_scope_date_state": 2448.0,
+      "history_user_updated_desc": 632.0,
+      "history_user_last_viewed_desc": 632.0
+    },
+    "after": {
+      "ledger_prod_scope_attempt": {
+        "node_type": "Index Scan",
+        "exec_ms": 0.056,
+        "plan_ms": 0.358,
+        "shared_hit": 3,
+        "shared_read": 0,
+        "actual_rows": 0,
+        "uses_sort": false,
+        "uses_seq_scan": false
+      },
+      "ledger_cand_scope_date_state": {
+        "node_type": "Aggregate",
+        "exec_ms": 0.14,
+        "plan_ms": 0.092,
+        "shared_hit": 2,
+        "shared_read": 3,
+        "actual_rows": 1,
+        "uses_sort": false,
+        "uses_seq_scan": false
+      },
+      "history_user_order_updated_20k": {
+        "node_type": "Limit",
+        "exec_ms": 0.059,
+        "plan_ms": 0.245,
+        "shared_hit": 2,
+        "shared_read": 2,
+        "actual_rows": 50,
+        "uses_sort": false,
+        "uses_seq_scan": false
+      },
+      "history_user_order_last_viewed_20k": {
+        "node_type": "Limit",
+        "exec_ms": 0.06,
+        "plan_ms": 0.1,
+        "shared_hit": 2,
+        "shared_read": 2,
+        "actual_rows": 50,
+        "uses_sort": false,
+        "uses_seq_scan": false
+      }
+    }
+  },
+  "index_decisions": [
+    {
+      "candidate": "idx_analysis_usage_ledger_scope_date_state ON analysis_usage_ledger(scope, usage_date, state)",
+      "decision": "REJECTED_NO_MIGRATION_NEEDED",
+      "evidence": "Production reserve_analysis_usage() never runs COUNT(*) on (scope, usage_date, state); it queries (scope, attempt_key) which hits unique index uq_analysis_usage_attempt in ~0.066 ms (3 buffer hits, 0 Seq Scan) at 50,000 rows. Adding the candidate index would create 2,448 KB of unnecessary write amplification on every analysis."
+    },
+    {
+      "candidate": "idx_learning_history_user_updated_at ON learning_history_entries(user_id, updated_at DESC)",
+      "decision": "REJECTED_NO_MIGRATION_NEEDED",
+      "evidence": "Production /api/history orders by (last_viewed_at DESC, id DESC), not updated_at DESC, and per-user history is capped at _MAX_HISTORY_PER_USER=30."
+    }
+  ],
+  "data_integrity_and_security_invariants": {
+    "session_revocation_immediate": "VERIFIED_PASS (test_p3_session_last_seen_throttled_within_60s_and_security_immediate)",
+    "account_suspension_and_expiry_immediate": "VERIFIED_PASS (test_p3_account_suspension_and_expiry_enforced_immediately)",
+    "atomic_quota_and_guest_trial_enforcement": "VERIFIED_PASS (38/38 test_analysis_usage_ledger + test_analyze_idempotency + test_d2_db_session_and_cache_opt on SQLite & PG16)",
+    "no_orm_objects_passed_across_sessions": true,
+    "real_db_untouched": "algo-sim-db-1 untouched; all tests ran strictly on isolated polish-pg (47432) or temp SQLite."
+  }
+}
