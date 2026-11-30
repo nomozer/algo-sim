@@ -16,6 +16,7 @@ import os
 import hmac
 import ipaddress
 import time
+from contextvars import ContextVar
 from datetime import datetime, timezone
 from typing import Any, Literal
 from urllib.parse import urlsplit
@@ -32,6 +33,7 @@ from app.persistence.db import (
     SimulationCache,
     SimulationPattern,
     bump_metric,
+    bump_metrics,
     db_dialect,
     init_db,
     read_metrics,
@@ -177,6 +179,9 @@ init_db()
 app.include_router(accounts_router)
 
 
+_analyze_bg_meta: ContextVar[dict[str, Any] | None] = ContextVar("_analyze_bg_meta", default=None)
+
+
 @app.middleware("http")
 async def _analyze_operational_telemetry_middleware(request: Request, call_next):
     if request.method != "POST" or request.url.path != "/api/analyze":
@@ -184,16 +189,21 @@ async def _analyze_operational_telemetry_middleware(request: Request, call_next)
     t0 = time.perf_counter()
     # Tokens of THIS request only (a process-wide before/after delta charged overlapping requests each other's).
     usage_this = begin_request_usage()
-    with profile_scope() as prof:
-        response = await call_next(request)
-        # The outcome is read from the body, so it is buffered (product /4 responses are ≲ 70 KB; measured cost ≈ 1.5 ms/MB,
-        # run axo-hybrid4-final-premerge-hardening). An idempotent replay ran nothing: it is neither a new analysis nor a
-        # new quota unit, so it is not recorded again.
-        with record_stage("S15_response_serialization"):
-            body_bytes = b"".join([chunk async for chunk in response.body_iterator])
-        latency_ms = int((time.perf_counter() - t0) * 1000)
-        usage_after = {stage: dict(vals) for stage, vals in usage_this.items()}
-        server_timing = format_server_timing(prof) if prof is not None else None
+    bg_meta: dict[str, Any] = {}
+    tok_bg = _analyze_bg_meta.set(bg_meta)
+    try:
+        with profile_scope() as prof:
+            response = await call_next(request)
+            # The outcome is read from the body, so it is buffered (product /4 responses are ≲ 70 KB; measured cost ≈ 1.5 ms/MB,
+            # run axo-hybrid4-final-premerge-hardening). An idempotent replay ran nothing: it is neither a new analysis nor a
+            # new quota unit, so it is not recorded again.
+            with record_stage("S15_response_serialization"):
+                body_bytes = b"".join([chunk async for chunk in response.body_iterator])
+            latency_ms = int((time.perf_counter() - t0) * 1000)
+            usage_after = {stage: dict(vals) for stage, vals in usage_this.items()}
+            server_timing = format_server_timing(prof) if prof is not None else None
+    finally:
+        _analyze_bg_meta.reset(tok_bg)
 
     def _record() -> None:
         # Observational telemetry only (the usage ledger that limits access is written in the request itself):
@@ -206,6 +216,9 @@ async def _analyze_operational_telemetry_middleware(request: Request, call_next)
                 latency_ms=latency_ms,
                 usage_before={},
                 usage_after=usage_after,
+                resolved_user_id=bg_meta.get("user_id"),
+                resolved_role=bg_meta.get("role"),
+                cache_hit_key=bg_meta.get("cache_hit_key"),
             )
         except Exception:
             _telemetry_log.warning("analysis telemetry row not recorded", exc_info=True)
@@ -1609,11 +1622,14 @@ async def _analyze_hybrid_route(
                 row = _cache_lookup(session, plan.cache_key, ROUTE_D_CACHE_POLICY)
                 response = _served_route_d(row)
                 if response is not None:
-                    row.hit_count += 1
-                    row.last_used_at = datetime.now(timezone.utc)
-                    bump_metric(session, "exact_cache_hits")
-                    bump_metric(session, "estimated_llm_calls_saved", 1)
-                    session.commit()
+                    bg_meta = _analyze_bg_meta.get()
+                    if bg_meta is not None:
+                        bg_meta["cache_hit_key"] = plan.cache_key
+                    else:
+                        row.hit_count += 1
+                        row.last_used_at = datetime.now(timezone.utc)
+                        bump_metrics(session, {"exact_cache_hits": 1, "estimated_llm_calls_saved": 1})
+                        session.commit()
                     state = "hit"
 
     if response is None:
@@ -1738,6 +1754,10 @@ async def _analyze_counted(body: AnalyzeBody, algosim_session: str | None, attem
         if len(res) == 3:                     # session_required: the issued guest session rides on this refusal
             set_session_cookie(refused, res[2])
         return refused
+    bg_meta = _analyze_bg_meta.get()
+    if bg_meta is not None:
+        bg_meta["user_id"] = res.user_id
+        bg_meta["role"] = res.role
     served = False
     try:
         resp = await _analyze_once(body, algosim_session)

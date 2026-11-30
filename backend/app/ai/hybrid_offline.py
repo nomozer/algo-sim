@@ -68,9 +68,14 @@ def hybrid_offline_policy(env: dict[str, str] | None = None) -> RoutePolicy:
     No new runtime mode is registered. Preview policies are already excluded from the product cache by main.
     This helper grants no HTTP authorization and leaves the default pipeline's flat policy unchanged.
     """
-    base = route_policy_snapshot(env, preview=True)
-    return replace(base, response_contract=TYPED_FACT_NEXT_V2_SCHEMA_VERSION,
-                   preview_surface=tuple(sorted(_surface().items())))
+    resolved_env = os.environ if env is None else env
+    enabled = resolved_env.get('HYBRID_ROUTE_D_PREVIEW') == '1'
+    return RoutePolicy(
+        default_route_mode='HYBRID',
+        hybrid_preview_enabled=enabled,
+        response_contract=TYPED_FACT_NEXT_V2_SCHEMA_VERSION,
+        preview_surface=tuple(sorted(_surface().items())),
+    )
 
 
 @dataclass(frozen=True)

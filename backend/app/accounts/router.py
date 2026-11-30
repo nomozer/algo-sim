@@ -743,12 +743,14 @@ _log = logging.getLogger("algosim.usage")
 
 @dataclass(frozen=True)
 class UsageReservation:
-    """A counted attempt (its ledger row and the counter it holds)."""
+    """A counted attempt (its ledger row, the counter it holds, and immutable caller scalars for telemetry)."""
 
     ledger_id: int | None
     subject: str = ""                 # "user" | "guest"
     subject_id: int = 0
     usage_date: str = ""
+    user_id: int | None = None
+    role: str = "guest"
 
 
 def _upd(db, stmt):
@@ -797,37 +799,101 @@ def reserve_analysis_usage(
     """
     today, now = _utc_today_str(), datetime.now(timezone.utc)
     with SessionLocal() as db:
-        gate = check_analyze_quota_and_maintenance(db, algosim_session, enforce_quota=False)
-        if gate is not None:
-            db.commit()
-            return gate
-        auth = service.load_session(db, algosim_session)
-        if auth is None:              # missing, expired or forged cookie: no provider work, a fresh guest session
+        _ensure_admin_tables(db)
+        settings = _load_system_settings(db)
+        auth = None
+        user = None
+        meta_row = None
+        if algosim_session:
+            joined = db.execute(
+                select(AuthSession, User, UserAccountMeta)
+                .outerjoin(User, User.id == AuthSession.user_id)
+                .outerjoin(UserAccountMeta, UserAccountMeta.user_id == User.id)
+                .where(AuthSession.token == algosim_session)
+            ).first()
+            if joined is not None:
+                auth = service.validate_and_touch_session(db, joined[0], touch=True)
+                if auth is not None:
+                    user = joined[1]
+                    meta_row = joined[2]
+        if auth is None:
+            if settings.get("maintenanceMode"):
+                db.commit()
+                return (
+                    503,
+                    {
+                        "error": "Hệ thống đang trong chế độ bảo trì. Vui lòng thử lại sau.",
+                        "reason_code": "maintenance_mode",
+                    },
+                )
             token = issue_guest_session(db)
             db.commit()
             return (*SESSION_REQUIRED, token)
-        user = db.get(User, auth.user_id) if auth.user_id is not None else None
+        if user is not None and meta_row is not None:
+            if meta_row.status == "suspended":
+                db.commit()
+                return (
+                    403,
+                    {
+                        "error": "Tài khoản này đang bị tạm khóa bởi Quản trị viên.",
+                        "reason_code": "account_suspended",
+                    },
+                )
+            if meta_row.status == "pending_activation":
+                db.commit()
+                return (
+                    403,
+                    {
+                        "error": "Tài khoản đang chờ kích hoạt. Vui lòng hoàn tất kích hoạt qua liên kết trong email.",
+                        "reason_code": "account_pending_activation",
+                    },
+                )
+        if settings.get("maintenanceMode") and (user is None or user.role != "admin"):
+            db.commit()
+            return (
+                503,
+                {
+                    "error": "Hệ thống đang trong chế độ bảo trì. Vui lòng thử lại sau.",
+                    "reason_code": "maintenance_mode",
+                },
+            )
+
+        resolved_uid = user.id if user is not None else None
+        resolved_role = user.role if user is not None else "guest"
         if user is not None:
             subject, subject_id = "user", user.id
-            try:
-                _ensure_user_meta_row(db, user.id)
-            except IntegrityError:    # a concurrent first request created it (unique user_id); nothing else pending
-                db.rollback()
-            limit = None if user.role == "admin" else _user_daily_limit(user, db)
+            if meta_row is None:
+                try:
+                    meta_row = _ensure_user_meta_row(db, user.id)
+                    db.flush()
+                except IntegrityError:
+                    db.rollback()
+                    meta_row = _get_user_meta_row(db, user.id)
+            if user.role == "admin":
+                limit = None
+            else:
+                limit = _user_daily_limit(user, db, settings, meta_row=meta_row)
             refused = (429, {"error": "Bạn đã sử dụng hết hạn mức lượt dựng hình hôm nay. Bạn vẫn có thể mở bài mẫu "
                                       "trong Thư viện hoặc Lịch sử.", "reason_code": "daily_quota_exceeded"})
         else:
             subject, subject_id, limit = "guest", auth.id, policy.GUEST_TRIAL_LIMIT
             refused = (402, {"error": "Em đã dùng hết lượt mô phỏng thử. Đăng nhập để tiếp tục thực hành.",
                              "reason_code": "guest_trial_exhausted"})
-        scope, key = f"{subject}:{subject_id}", attempt_key or f"unkeyed-{uuid.uuid4().hex}"
-        db.commit()
+
+        scope = f"{subject}:{subject_id}"
+        has_client_key = bool(attempt_key)
+        key = attempt_key or f"unkeyed-{uuid.uuid4().hex}"
 
         for _ in range(2):            # the second pass only after losing an insert race on the same attempt
-            row = db.execute(select(AnalysisUsageLedger).where(AnalysisUsageLedger.scope == scope,
-                                                               AnalysisUsageLedger.attempt_key == key)).scalar_one_or_none()
+            row = (
+                db.execute(select(AnalysisUsageLedger).where(AnalysisUsageLedger.scope == scope,
+                                                             AnalysisUsageLedger.attempt_key == key)).scalar_one_or_none()
+                if has_client_key
+                else None
+            )
             if row is not None and row.state in ("reserved", "charged"):
-                return UsageReservation(row.id, subject, subject_id, row.usage_date)
+                db.commit()
+                return UsageReservation(row.id, subject, subject_id, row.usage_date, resolved_uid, resolved_role)
             if not _reserve_counter(db, subject, subject_id, limit, today, now):
                 db.rollback()
                 return refused
@@ -841,11 +907,13 @@ def reserve_analysis_usage(
                                                                 AnalysisUsageLedger.state == "released")
                           .values(state="reserved", usage_date=today, updated_at=now)).rowcount != 1:
                     db.rollback()
+                    has_client_key = True
                     continue
                 db.commit()
-                return UsageReservation(row.id, subject, subject_id, today)
+                return UsageReservation(row.id, subject, subject_id, today, resolved_uid, resolved_role)
             except IntegrityError:
                 db.rollback()         # a concurrent request of the SAME attempt won: reuse its reservation
+                has_client_key = True
         raise RuntimeError("usage reservation did not converge")
 
 
@@ -908,6 +976,9 @@ def record_analyze_telemetry(
     latency_ms: int,
     usage_before: dict[str, dict[str, int]] | None,
     usage_after: dict[str, dict[str, int]] | None,
+    resolved_user_id: int | None = None,
+    resolved_role: str | None = None,
+    cache_hit_key: str | None = None,
 ) -> None:
     """Lưu số liệu vận hành thực tế của `/api/analyze` mà không chạm pipeline nghiên cứu hay lưu prompt."""
     payload: dict[str, Any] = {}
@@ -943,7 +1014,7 @@ def record_analyze_telemetry(
     else:
         outcome = "failed"
 
-    cached = bool(payload.get("cached"))
+    cached = bool(payload.get("cached")) or bool(cache_hit_key)
     before_sum = _sum_usage_snapshot(usage_before)
     after_sum = _sum_usage_snapshot(usage_after)
     calls_delta = max(0, after_sum["calls"] - before_sum["calls"])
@@ -955,14 +1026,30 @@ def record_analyze_telemetry(
 
     with SessionLocal() as db:
         _ensure_admin_tables(db)
-        auth = service.load_session(db, algosim_session)
-        user = db.get(User, auth.user_id) if (auth is not None and auth.user_id is not None) else None
-        role_str = user.role if user is not None else "guest"
+        if resolved_role is not None:
+            uid_out = resolved_user_id
+            role_str = resolved_role
+        else:
+            auth = service.load_session(db, algosim_session, touch=False)
+            user = db.get(User, auth.user_id) if (auth is not None and auth.user_id is not None) else None
+            uid_out = user.id if user is not None else None
+            role_str = user.role if user is not None else "guest"
         now_dt = datetime.now(timezone.utc)
+
+        if cache_hit_key:
+            from ..persistence.db import SimulationCache, bump_metrics
+
+            db.execute(
+                update(SimulationCache)
+                .where(SimulationCache.key == cache_hit_key)
+                .values(hit_count=SimulationCache.hit_count + 1, last_used_at=now_dt)
+                .execution_options(synchronize_session=False)
+            )
+            bump_metrics(db, {"exact_cache_hits": 1, "estimated_llm_calls_saved": 1})
 
         db.add(
             AdminAnalysisTelemetry(
-                user_id=user.id if user is not None else None,
+                user_id=uid_out,
                 role=role_str,
                 outcome=outcome,
                 cached=cached,

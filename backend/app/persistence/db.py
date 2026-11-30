@@ -128,12 +128,48 @@ class ReuseMetric(Base):
     count: Mapped[int] = mapped_column(Integer, default=0)
 
 
+def bump_metrics(session, deltas: dict[str, int]) -> None:
+    """Atomically increment one or more reuse_metrics counters in a single statement."""
+    items = [(str(k), int(v)) for k, v in deltas.items() if int(v) != 0]
+    if not items:
+        return
+    bind = session.get_bind()
+    dialect = bind.dialect.name if bind is not None else ""
+    if dialect == "postgresql":
+        from sqlalchemy.dialects.postgresql import insert as pg_insert
+
+        stmt = pg_insert(ReuseMetric).values([{"name": k, "count": v} for k, v in items])
+        stmt = stmt.on_conflict_do_update(
+            index_elements=[ReuseMetric.name],
+            set_={"count": ReuseMetric.count + stmt.excluded.count},
+        )
+        session.execute(stmt)
+        return
+    if dialect == "sqlite":
+        from sqlalchemy.dialects.sqlite import insert as sq_insert
+
+        stmt = sq_insert(ReuseMetric).values([{"name": k, "count": v} for k, v in items])
+        stmt = stmt.on_conflict_do_update(
+            index_elements=[ReuseMetric.name],
+            set_={"count": ReuseMetric.count + stmt.excluded.count},
+        )
+        session.execute(stmt)
+        return
+    from sqlalchemy import update
+
+    for name, delta in items:
+        res = session.execute(
+            update(ReuseMetric)
+            .where(ReuseMetric.name == name)
+            .values(count=ReuseMetric.count + delta)
+            .execution_options(synchronize_session=False)
+        )
+        if res.rowcount == 0:
+            session.add(ReuseMetric(name=name, count=delta))
+
+
 def bump_metric(session, name: str, delta: int = 1) -> None:
-    row = session.get(ReuseMetric, name)
-    if row is None:
-        session.add(ReuseMetric(name=name, count=delta))
-    else:
-        row.count += delta
+    bump_metrics(session, {name: delta})
 
 
 def read_metrics(session) -> dict[str, int]:

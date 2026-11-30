@@ -960,10 +960,19 @@ def build_typed_fact_next_v2_request(source_text: str) -> dict[str, Any]:
     return request
 
 
+_SURFACE_FP_CACHE: tuple[int, str] | None = None
+
+
 def typed_fact_next_surface_fingerprint() -> str:
     """SHA-256 fingerprint of the exact `typed-fact-next/2` system instruction, schema and generationConfig."""
+    global _SURFACE_FP_CACHE
+    fn_id = id(build_typed_fact_next_v2_request)
+    if _SURFACE_FP_CACHE is not None and _SURFACE_FP_CACHE[0] == fn_id:
+        return _SURFACE_FP_CACHE[1]
     framing = {k: v for k, v in build_typed_fact_next_v2_request("").items() if k != "contents"}
-    return hashlib.sha256(json.dumps(framing, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
+    fp = hashlib.sha256(json.dumps(framing, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
+    _SURFACE_FP_CACHE = (fn_id, fp)
+    return fp
 
 
 class HybridTransportTimeout(TimeoutError):

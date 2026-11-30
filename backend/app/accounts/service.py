@@ -25,6 +25,9 @@ _USERNAME_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
 #: đăng nhập lại giữa hai tiết, đủ ngắn để một máy phòng máy không mở mãi.
 SESSION_TTL = timedelta(days=30)
 SESSION_COOKIE = "algosim_session"
+#: Only persist informational `last_seen_at` writes once per 60s window to avoid hot row locks on auth_sessions.
+#: Expiration (`expires_at`), revocation (`end_session`), and account status remain checked on every request.
+SESSION_LAST_SEEN_THROTTLE = timedelta(seconds=60)
 
 
 def _now() -> datetime:
@@ -52,20 +55,29 @@ def new_session(session, *, user_id: int | None = None) -> AuthSession:
     return row
 
 
-def load_session(session, token: str | None) -> AuthSession | None:
+def validate_and_touch_session(session, row: AuthSession | None, *, touch: bool = True) -> AuthSession | None:
+    """Validate expiry and throttle last_seen_at updates on an already-fetched AuthSession row."""
+    if row is None:
+        return None
+    now = _now()
+    if _aware(row.expires_at) <= now:
+        session.delete(row)
+        return None
+    if touch:
+        prev = _aware(row.last_seen_at) if row.last_seen_at is not None else None
+        if prev is None or (prev < now and (now - prev) >= SESSION_LAST_SEEN_THROTTLE):
+            row.last_seen_at = now
+    return row
+
+
+def load_session(session, token: str | None, *, touch: bool = True) -> AuthSession | None:
     """Tra phiên còn hạn. Hết hạn ⇒ `None` (và dọn luôn dòng chết)."""
     if not token:
         return None
     row = session.execute(
         select(AuthSession).where(AuthSession.token == token)
     ).scalar_one_or_none()
-    if row is None:
-        return None
-    if _aware(row.expires_at) <= _now():
-        session.delete(row)
-        return None
-    row.last_seen_at = _now()
-    return row
+    return validate_and_touch_session(session, row, touch=touch)
 
 
 def attach_user(session, auth: AuthSession, user: User) -> None:
