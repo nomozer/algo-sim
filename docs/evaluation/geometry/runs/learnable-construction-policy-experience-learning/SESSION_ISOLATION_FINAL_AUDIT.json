@@ -1,0 +1,86 @@
+{
+  "schema_version": "session2-isolation-final-audit/1",
+  "generated_at": "2026-11-30T18:19:56.272561+00:00",
+  "SESSION_ISOLATION": "PASS_ZERO_NEW_OVERLAP",
+  "wt2": {
+    "branch": "feat/geometry-capability-expansion",
+    "frozen_code_commit": "b1ccecd70110267b97b54c3dd386a2977572286b",
+    "tree_hash": "c5d0292474d021f8407d02bda92cae4e8da59947",
+    "historical_ancestors_preserved": {
+      "115c057c4a274efb0d0bf9b4a14bf26981133091": true,
+      "7f83e52ae9951d5249121ff845d92099f87c76a4": true,
+      "eb020ee9d187921632b03afbcb55b564f4902f47": true
+    },
+    "changed_since_merge_base_count": 123,
+    "changed_since_115c057c": [
+      "backend/app/simulation/construction/graph.py",
+      "backend/app/simulation/construction/operators.py",
+      "backend/app/simulation/construction/planner.py",
+      "backend/app/simulation/construction/presentation_adapter.py",
+      "backend/app/simulation/construction/verifier.py",
+      "backend/tests/geometry/test_session2_learnable_policy_and_closure.py",
+      "backend/tests/geometry/test_session2_quality_closure.py",
+      "docs/evaluation/geometry/runs/dynamic-construction-quality-closure/BASELINE_AND_OWNERSHIP_AUDIT.json",
+      "docs/evaluation/geometry/runs/dynamic-construction-quality-closure/COMPOSITE_OPERATOR_DECOMPOSITION_REPORT.md",
+      "docs/evaluation/geometry/runs/dynamic-construction-quality-closure/CONSTRUCTION_CORRECTNESS_CLOSURE.json",
+      "docs/evaluation/geometry/runs/dynamic-construction-quality-closure/COORDINATED_INTEGRATION_HANDOFF.md",
+      "docs/evaluation/geometry/runs/dynamic-construction-quality-closure/FINAL_MASTER_REPORT.md",
+      "docs/evaluation/geometry/runs/dynamic-construction-quality-closure/FRONTEND_BROWSER_ACCEPTANCE.json",
+      "docs/evaluation/geometry/runs/dynamic-construction-quality-closure/GEOMETRIC_SYMBOL_CONTRACT.md",
+      "docs/evaluation/geometry/runs/dynamic-construction-quality-closure/GEOMETRY_REGRESSION_ACCEPTANCE.json",
+      "docs/evaluation/geometry/runs/dynamic-construction-quality-closure/GOAL_DIRECTED_PLANNING_IMPROVEMENT.md",
+      "docs/evaluation/geometry/runs/dynamic-construction-quality-closure/MODEL2_ARCHITECTURE_EXPERIMENTS.md",
+      "docs/evaluation/geometry/runs/dynamic-construction-quality-closure/MODEL2_CLOSED_LOOP_EVALUATION.json",
+      "docs/evaluation/geometry/runs/dynamic-construction-quality-closure/MODEL2_DATASET_AND_FEATURE_AUDIT.json",
+      "docs/evaluation/geometry/runs/dynamic-construction-quality-closure/MODEL2_TRAINING_AND_RANKING_RESULTS.json",
+      "docs/evaluation/geometry/runs/dynamic-construction-quality-closure/PEDAGOGICAL_STEP_GENERATION_REPORT.md",
+      "docs/evaluation/geometry/runs/dynamic-construction-quality-closure/PREMISE_REUSE_AND_OBJECT_IDENTITY_REPORT.md",
+      "docs/evaluation/geometry/runs/dynamic-construction-quality-closure/PRESENTATION_STEP_GRAPH_AUTHORITY_REPORT.md",
+      "docs/evaluation/geometry/runs/dynamic-construction-quality-closure/RESEARCH_EVIDENCE_MATRIX.md",
+      "docs/evaluation/geometry/runs/dynamic-construction-quality-closure/SEARCH_PERFORMANCE_ABLATION.json",
+      "docs/evaluation/geometry/runs/dynamic-construction-quality-closure/SESSION_ISOLATION_FINAL_AUDIT.json",
+      "docs/evaluation/geometry/runs/dynamic-construction-quality-closure/STEP_SCENE3D_SYNCHRONIZATION_REPORT.json",
+      "docs/evaluation/geometry/runs/dynamic-construction-quality-closure/run.json",
+      "docs/evaluation/geometry/runs/dynamic-construction-quality-closure/screenshots/case_cs_rect_1920x1080.png",
+      "docs/evaluation/geometry/runs/dynamic-construction-quality-closure/screenshots/case_dihedral_1920x1080.png",
+      "docs/evaluation/geometry/runs/dynamic-construction-quality-closure/screenshots/case_sec_mnp_1920x1080.png",
+      "docs/evaluation/geometry/runs/dynamic-construction-quality-closure/screenshots/desktop_1366x768.png",
+      "docs/evaluation/geometry/runs/dynamic-construction-quality-closure/screenshots/mobile_390x844.png",
+      "docs/evaluation/geometry/runs/dynamic-construction-quality-closure/screenshots/mobile_390x844_new_problem_opened.png",
+      "docs/evaluation/geometry/runs/dynamic-construction-quality-closure/screenshots/tablet_768x1024.png",
+      "docs/evaluation/geometry/runs/dynamic-construction-quality-closure/tools/export_browser_cases.py",
+      "docs/evaluation/geometry/runs/dynamic-construction-quality-closure/tools/playwright_acceptance.mjs",
+      "docs/evaluation/geometry/runs/dynamic-construction-quality-closure/tools/run_post_fix_evaluation.py",
+      "frontend/src/components/ConstructionPlanSwitcher.tsx",
+      "frontend/src/components/WorkspaceTabBar.tsx",
+      "frontend/src/simulations/domains/geometry/construction-plan-bundle.ts",
+      "frontend/src/simulations/domains/geometry/scene3d-model.ts",
+      "frontend/src/simulations/domains/geometry/scene3d-semantic-policy.ts",
+      "frontend/src/simulations/domains/geometry/scene3d-session2-presentation-authority.test.tsx",
+      "frontend/src/styles/global.css"
+    ]
+  },
+  "wt3": {
+    "branch": "feat/axo-coordinated-hybrid-integration",
+    "head_at_final_audit": "7051fab2058c5f2d0459f9af2fd0ee689186f0d2",
+    "dirty_count": 0,
+    "untouched_by_session2": true
+  },
+  "main_branch": {
+    "head_at_final_audit": "18f2b9b41cc32ded4836c788bbe41d5b82abc8e1",
+    "untouched_by_session2": true
+  },
+  "merge_base": "492fb758ca2e041961bb477b2ca345353c657588",
+  "historical_overlap_since_merge_base_locked": [
+    "backend/app/simulation/construction/integration.py",
+    "backend/tests/geometry/test_dynamic_construction_runtime.py",
+    "docs/CODE_INDEX.md"
+  ],
+  "new_overlap_since_115c057c": [],
+  "locked_files_untouched_since_115c057c": true,
+  "policy_artifacts_v3_s1_byte_identical_to_merge_base": true,
+  "external_tmp_directories_preserved_read_only": [
+    "D:\\tmp\\axo-session2-model2-research",
+    "D:\\tmp\\axo-session2-step-quality-audit"
+  ]
+}

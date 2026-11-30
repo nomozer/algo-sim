@@ -1,0 +1,64 @@
+{
+  "schema_version": "session2-model2-artifact-manifest/1",
+  "generated_at": "2026-11-30T17:54:41.019595+00:00",
+  "research_subject_commit": "b1ccecd70110267b97b54c3dd386a2977572286b",
+  "production_advisor_mode": "off",
+  "feature_schema": "construction-policy-features/1",
+  "artifact_schema": "construction-policy-artifact/1",
+  "operator_contract_hash": "a6dd514b48a50638",
+  "legacy_v3_s1_preserved": {
+    "path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\dynamic-construction-planner-model2\\backend\\app\\simulation\\construction\\policy_artifacts\\axo-construction-policy-v3_s1.json",
+    "sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa",
+    "untouched_vs_merge_base": true,
+    "load_error": "INCOMPATIBLE_FEATURE_SCHEMA"
+  },
+  "checkpoints": {
+    "linear_r1": {
+      "path": "D:\\tmp\\axo-session2-model2-experience-learning\\checkpoints\\linear_r1.json",
+      "sha256": "7add5d2bbeb1607ec1163af26e242108a2a1081e6dc78c72bd5c167e09528423",
+      "bytes": 7171,
+      "params": 87,
+      "load_verified": true
+    },
+    "linear_r3_corr": {
+      "path": "D:\\tmp\\axo-session2-model2-experience-learning\\checkpoints\\linear_r3_corr.json",
+      "sha256": "14f5f4dc7ef2c50410cfeb8cb13652e8883ed8a8fcf8095f5e50364b6a7c8d0e",
+      "bytes": 7307,
+      "params": 87,
+      "load_verified": true
+    },
+    "mlp_r1": {
+      "path": "D:\\tmp\\axo-session2-model2-experience-learning\\checkpoints\\mlp_r1.json",
+      "sha256": "0420f9902d0507eeeba19f805d5520acc65bb7f6dde77f681092ab42f60537b2",
+      "bytes": 67150,
+      "params": 2817,
+      "load_verified": true
+    },
+    "mlp_r3_corr": {
+      "path": "D:\\tmp\\axo-session2-model2-experience-learning\\checkpoints\\mlp_r3_corr.json",
+      "sha256": "b4f6dd36a5adf7d6217ce151f3ab3addecba7191a615a6b49f7dbf3e0938128b",
+      "bytes": 67239,
+      "params": 2817,
+      "load_verified": true
+    },
+    "plan_ranker_ltr_synthetic": {
+      "path": "D:\\tmp\\axo-session2-model2-experience-learning\\checkpoints\\plan_ranker_ltr.json",
+      "sha256": "31da1de48716a13cb0c37d587f15eb22d8ee77b5e7baddb702a2bbdbb39e79ed",
+      "bytes": 352,
+      "label_type": "SYNTHETIC_PREFERENCE_LABEL"
+    }
+  },
+  "archives": {
+    "lab_tmp_zip": {
+      "path": "D:\\tmp\\axo-session2-model2-experience-learning\\archive\\session2_model2_experience_learning_bundle.zip",
+      "bytes": 238069,
+      "sha256": "c98958e16c924caa75b152139e8d22874623b1aa49f7add07b3caed9c6da90b5"
+    },
+    "durable_local_zip": {
+      "path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\archives\\session2-model2-experience-learning\\session2_model2_experience_learning_bundle.zip",
+      "bytes": 238069,
+      "sha256": "c98958e16c924caa75b152139e8d22874623b1aa49f7add07b3caed9c6da90b5"
+    },
+    "checksums_match": true
+  }
+}
