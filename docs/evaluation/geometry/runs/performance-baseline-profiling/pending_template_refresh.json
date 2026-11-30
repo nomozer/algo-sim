@@ -1,0 +1,33 @@
+{
+  "schema_version": "pending-template-refresh/1",
+  "refreshed_at_utc": "2026-11-30T14:02:59Z",
+  "source_commit": "0b9f8039ac91c57a327accee9979872f634fc842",
+  "new_measured_system_tree_hash": "c1441331996961cd7e42a523d9a4ec61ebb9af71d0cbfae486e0e62b9d0d1040",
+  "refreshed_templates": [
+    {
+      "template": "docs/evaluation/geometry/runs/hybrid-master-backend-replacement/k1-owner-approval.template.json",
+      "prior_archive": "docs/evaluation/geometry/runs/performance-baseline-profiling/logs/prior-k1-owner-approval.template.json",
+      "prior_measured_system": "9e0e66deed927273a1f3b2277a8b4d2af5abf9c84dacfc30639bc317b7ec718c",
+      "new_measured_system": "c1441331996961cd7e42a523d9a4ec61ebb9af71d0cbfae486e0e62b9d0d1040",
+      "owner_decision": "PENDING_OWNER_DECISION",
+      "paid_project_confirmed": false
+    },
+    {
+      "template": "docs/evaluation/geometry/runs/hybrid-master-backend-replacement/s2-owner-approval.template.json",
+      "prior_archive": "docs/evaluation/geometry/runs/performance-baseline-profiling/logs/prior-s2-owner-approval.template.json",
+      "prior_measured_system": "9e0e66deed927273a1f3b2277a8b4d2af5abf9c84dacfc30639bc317b7ec718c",
+      "new_measured_system": "c1441331996961cd7e42a523d9a4ec61ebb9af71d0cbfae486e0e62b9d0d1040",
+      "owner_decision": "PENDING_OWNER_DECISION",
+      "paid_project_confirmed": false
+    },
+    {
+      "template": "docs/evaluation/geometry/runs/hybrid-master-backend-replacement/r1-owner-approval.template.json",
+      "prior_archive": "docs/evaluation/geometry/runs/performance-baseline-profiling/logs/prior-r1-owner-approval.template.json",
+      "prior_measured_system": "9e0e66deed927273a1f3b2277a8b4d2af5abf9c84dacfc30639bc317b7ec718c",
+      "new_measured_system": "c1441331996961cd7e42a523d9a4ec61ebb9af71d0cbfae486e0e62b9d0d1040",
+      "owner_decision": "PENDING_OWNER_DECISION",
+      "paid_project_confirmed": false
+    }
+  ],
+  "owner_approval_forged_or_auto_approved": false
+}

@@ -1,0 +1,59 @@
+{
+  "schema_version": "integrated-candidate-lineage/1",
+  "created_at_utc": "2026-11-30T14:02:59Z",
+  "creation_reason": "Phase D.1 integrated candidate provenance reconciliation (source commit 0b9f8039a): fixes mobile WorkspaceTabBar active tab consistency, eliminates tablet 768-1024px Suspense CLS (0.3211 -> <=0.0487 cold / <=0.0107 warm), and adds opt-in off-by-default pipeline stage profiler outside CORE_EVALUATION_PROTECTED_PREFIXES (backend/app/observability/pipeline_profiler.py + main.py hooks). Zero changes to geometry solver, planner, registry, exact kernel, AI extraction, semantic domain, or CACHE_VERSION 158.",
+  "parent_integrated_candidate": {
+    "commit": "468b81575d3a61623d22d45eb8430271ce0d8e8f",
+    "product_commit_sha": "bdae69438fa2b6c86ee0871a0b36144dd980814d",
+    "measured_system_tree_hash": "9e0e66deed927273a1f3b2277a8b4d2af5abf9c84dacfc30639bc317b7ec718c",
+    "so_file": 130,
+    "cache_version": "158",
+    "archive_path": "docs/evaluation/geometry/runs/performance-baseline-profiling/prior-EVALUATION_CANDIDATE-468b81575.json",
+    "archive_sha256": "a514fea31de6fbb8276eb7b1c7af46a905e3f4630af41ff95e69f3df01a11128"
+  },
+  "integrated_candidate": {
+    "manifest_path": "docs/evaluation/semantic-benchmark/EVALUATION_CANDIDATE.json",
+    "manifest_sha256": "66ad1b1506572a19d953166c9555c14f3ca061d56b1aed8ff1abcb2a5dfa2c71",
+    "source_commit": "0b9f8039ac91c57a327accee9979872f634fc842",
+    "product_commit_sha": "0b9f8039ac91c57a327accee9979872f634fc842",
+    "product_commit_rule": "product-paths-excluding-test-only/1",
+    "measured_system_tree_hash": "c1441331996961cd7e42a523d9a4ec61ebb9af71d0cbfae486e0e62b9d0d1040",
+    "so_file": 132,
+    "cay_lam_viec_sach": true,
+    "cache_version": "158",
+    "default_runtime_mode": "live",
+    "default_route_policy": "HYBRID"
+  },
+  "measured_system_diff_vs_parent": {
+    "changed": [
+      "backend/app/main.py"
+    ],
+    "added": [
+      "backend/app/observability/__init__.py",
+      "backend/app/observability/pipeline_profiler.py"
+    ],
+    "removed": [],
+    "all_diff": [
+      "backend/app/main.py",
+      "backend/app/observability/__init__.py",
+      "backend/app/observability/pipeline_profiler.py"
+    ],
+    "core_evaluation_changed": []
+  },
+  "measured_system_diff_vs_4978ac01f": {
+    "core_evaluation_changed": [
+      "backend/app/simulation/step_edit_router.py"
+    ],
+    "classification": "zero_new_core_evaluation_changes_in_phase_d1"
+  },
+  "approval_governance": {
+    "status": "PENDING_OWNER_DECISION",
+    "live_evaluation_status": "LIVE_EVALUATION_PENDING_AUTHORIZATION",
+    "historical_scores_reused": false,
+    "c21_pending_templates": [
+      "docs/evaluation/geometry/runs/hybrid-master-backend-replacement/k1-owner-approval.template.json",
+      "docs/evaluation/geometry/runs/hybrid-master-backend-replacement/s2-owner-approval.template.json",
+      "docs/evaluation/geometry/runs/hybrid-master-backend-replacement/r1-owner-approval.template.json"
+    ]
+  }
+}
