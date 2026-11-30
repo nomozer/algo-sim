@@ -52,6 +52,11 @@ from app.ai.route_trace import (
     theo_id,
 )
 from app import idempotency
+from app.observability.pipeline_profiler import (
+    format_server_timing,
+    profile_scope,
+    record_stage,
+)
 from app.ingestion.input import IngestError, ingest_to_text
 from app.ingestion.image import ImageRejected, decode_image_base64, normalize_image
 from app.ingestion.image_extraction import (
@@ -179,13 +184,16 @@ async def _analyze_operational_telemetry_middleware(request: Request, call_next)
     t0 = time.perf_counter()
     # Tokens of THIS request only (a process-wide before/after delta charged overlapping requests each other's).
     usage_this = begin_request_usage()
-    response = await call_next(request)
-    # The outcome is read from the body, so it is buffered (product /4 responses are ≲ 70 KB; measured cost ≈ 1.5 ms/MB,
-    # run axo-hybrid4-final-premerge-hardening). An idempotent replay ran nothing: it is neither a new analysis nor a
-    # new quota unit, so it is not recorded again.
-    body_bytes = b"".join([chunk async for chunk in response.body_iterator])
-    latency_ms = int((time.perf_counter() - t0) * 1000)
-    usage_after = {stage: dict(vals) for stage, vals in usage_this.items()}
+    with profile_scope() as prof:
+        response = await call_next(request)
+        # The outcome is read from the body, so it is buffered (product /4 responses are ≲ 70 KB; measured cost ≈ 1.5 ms/MB,
+        # run axo-hybrid4-final-premerge-hardening). An idempotent replay ran nothing: it is neither a new analysis nor a
+        # new quota unit, so it is not recorded again.
+        with record_stage("S15_response_serialization"):
+            body_bytes = b"".join([chunk async for chunk in response.body_iterator])
+        latency_ms = int((time.perf_counter() - t0) * 1000)
+        usage_after = {stage: dict(vals) for stage, vals in usage_this.items()}
+        server_timing = format_server_timing(prof) if prof is not None else None
 
     def _record() -> None:
         # Observational telemetry only (the usage ledger that limits access is written in the request itself):
@@ -208,6 +216,8 @@ async def _analyze_operational_telemetry_middleware(request: Request, call_next)
     out = Response(content=body_bytes, status_code=response.status_code,
                    background=None if replayed else BackgroundTask(_record))
     out.raw_headers = list(response.raw_headers)
+    if server_timing is not None:
+        out.headers["Server-Timing"] = server_timing
     return out
 
 MISSING_KEY_MSG = (
@@ -1572,43 +1582,46 @@ async def _analyze_hybrid_route(
         resolve_hybrid_gemini_model,
     )
 
-    if mode == "staging-replay":
-        corpus_path = os.getenv("HYBRID_REPLAY_CORPUS", "")
-        plan = await run_in_threadpool(prepare_staging_replay, text, corpus_path)
-        if plan is None:
-            return _hybrid_infra_error("STAGING_CORPUS_UNAVAILABLE")
-    elif mode == "local-slm":
-        plan = await run_in_threadpool(prepare_local_slm_hybrid, text)
-    elif mode in ("offline-lab", "local-only-scoped", "local-only-general"):
-        plan = await run_in_threadpool(lambda: prepare_local_slm_v9_hybrid(text, mode_tag=mode))
-    elif mode == "local-shadow":
-        model_name = resolve_hybrid_gemini_model()
-        plan = await run_in_threadpool(prepare_local_shadow_hybrid, text, model=model_name)
-    elif use_local_first:
-        model_name = resolve_hybrid_gemini_model()
-        plan = await run_in_threadpool(prepare_local_first_hybrid, text, model=model_name)
-    else:
-        model_name = resolve_hybrid_gemini_model()
-        plan = await run_in_threadpool(prepare_live_hybrid, text, model=model_name)
+    with record_stage("S04_route_plan_cache_key"):
+        if mode == "staging-replay":
+            corpus_path = os.getenv("HYBRID_REPLAY_CORPUS", "")
+            plan = await run_in_threadpool(prepare_staging_replay, text, corpus_path)
+            if plan is None:
+                return _hybrid_infra_error("STAGING_CORPUS_UNAVAILABLE")
+        elif mode == "local-slm":
+            plan = await run_in_threadpool(prepare_local_slm_hybrid, text)
+        elif mode in ("offline-lab", "local-only-scoped", "local-only-general"):
+            plan = await run_in_threadpool(lambda: prepare_local_slm_v9_hybrid(text, mode_tag=mode))
+        elif mode == "local-shadow":
+            model_name = resolve_hybrid_gemini_model()
+            plan = await run_in_threadpool(prepare_local_shadow_hybrid, text, model=model_name)
+        elif use_local_first:
+            model_name = resolve_hybrid_gemini_model()
+            plan = await run_in_threadpool(prepare_local_first_hybrid, text, model=model_name)
+        else:
+            model_name = resolve_hybrid_gemini_model()
+            plan = await run_in_threadpool(prepare_live_hybrid, text, model=model_name)
 
     response, state = None, "none"
     if plan.cache_key is not None:
-        with SessionLocal() as session:
-            row = _cache_lookup(session, plan.cache_key, ROUTE_D_CACHE_POLICY)
-            response = _served_route_d(row)
-            if response is not None:
-                row.hit_count += 1
-                row.last_used_at = datetime.now(timezone.utc)
-                bump_metric(session, "exact_cache_hits")
-                bump_metric(session, "estimated_llm_calls_saved", 1)
-                session.commit()
-                state = "hit"
+        with record_stage("S05_cache_lookup"):
+            with SessionLocal() as session:
+                row = _cache_lookup(session, plan.cache_key, ROUTE_D_CACHE_POLICY)
+                response = _served_route_d(row)
+                if response is not None:
+                    row.hit_count += 1
+                    row.last_used_at = datetime.now(timezone.utc)
+                    bump_metric(session, "exact_cache_hits")
+                    bump_metric(session, "estimated_llm_calls_saved", 1)
+                    session.commit()
+                    state = "hit"
 
     if response is None:
         if mode in ("live", "local-shadow") and not use_local_first and not api_key:
             return _hybrid_infra_error("MISSING_API_KEY")
 
-        ngoai = _ngoai_pham_vi(text)
+        with record_stage("S06_domain_scope_gate"):
+            ngoai = _ngoai_pham_vi(text)
         if ngoai is not None:
             ngoai_body = attach_learner_reason(ngoai)
             if is_local_only:
@@ -1618,35 +1631,36 @@ async def _analyze_hybrid_route(
                 }
             return JSONResponse(content=ngoai_body, headers={"Cache-Control": "no-store"})
 
-        if mode == "staging-replay" or is_local_only:
-            result = await run_in_threadpool(lambda: plan.run())
-        else:
-            def _finite_pos_env(env_key: str, default: float) -> float:
-                raw = os.getenv(env_key)
-                if raw is None:
-                    return default
-                try:
-                    val = float(raw)
-                except ValueError:
-                    return default
-                return val if math.isfinite(val) and val > 0 else default
-
-            per_attempt = _finite_pos_env("HYBRID_LIVE_TIMEOUT_SECONDS", 60.0)
-            deadline = _finite_pos_env("HYBRID_LIVE_DEADLINE_SECONDS", per_attempt * 3.0)
-            if use_local_first:
-                allow_live = os.getenv("ALLOW_LIVE_AI") != "0"
-                result = await run_in_threadpool(
-                    lambda: plan.run(
-                        api_key,
-                        allow_live_ai=allow_live,
-                        per_attempt_timeout_s=per_attempt,
-                        deadline_seconds=deadline,
-                    )
-                )
+        with record_stage("S07_S12_pipeline_execution"):
+            if mode == "staging-replay" or is_local_only:
+                result = await run_in_threadpool(lambda: plan.run())
             else:
-                result = await run_in_threadpool(
-                    lambda: plan.run(api_key or "", per_attempt_timeout_s=per_attempt, deadline_seconds=deadline)
-                )
+                def _finite_pos_env(env_key: str, default: float) -> float:
+                    raw = os.getenv(env_key)
+                    if raw is None:
+                        return default
+                    try:
+                        val = float(raw)
+                    except ValueError:
+                        return default
+                    return val if math.isfinite(val) and val > 0 else default
+
+                per_attempt = _finite_pos_env("HYBRID_LIVE_TIMEOUT_SECONDS", 60.0)
+                deadline = _finite_pos_env("HYBRID_LIVE_DEADLINE_SECONDS", per_attempt * 3.0)
+                if use_local_first:
+                    allow_live = os.getenv("ALLOW_LIVE_AI") != "0"
+                    result = await run_in_threadpool(
+                        lambda: plan.run(
+                            api_key,
+                            allow_live_ai=allow_live,
+                            per_attempt_timeout_s=per_attempt,
+                            deadline_seconds=deadline,
+                        )
+                    )
+                else:
+                    result = await run_in_threadpool(
+                        lambda: plan.run(api_key or "", per_attempt_timeout_s=per_attempt, deadline_seconds=deadline)
+                    )
         code = str(result.receipt.get("code") or "")
         fkind = result.receipt.get("failure_kind")
         obs = DiagnosticObserver(text) if bat_telemetry() else None
@@ -1665,13 +1679,14 @@ async def _analyze_hybrid_route(
             obs.ket_thuc(response.get("envelope") if isinstance(response, dict) else None)
         if plan.cache_key is not None and response["route_d"]["status"] == "SERVED":
             state = "miss"
-            with SessionLocal() as session:
-                try:
-                    _store_route_d(session, plan.cache_key, text, response)
-                    bump_metric(session, "compose_new_count")
-                    session.commit()
-                except IntegrityError:
-                    session.rollback()
+            with record_stage("S13_cache_store"):
+                with SessionLocal() as session:
+                    try:
+                        _store_route_d(session, plan.cache_key, text, response)
+                        bump_metric(session, "compose_new_count")
+                        session.commit()
+                    except IntegrityError:
+                        session.rollback()
 
     # The guest trial / daily quota of a SERVED result is charged by the usage ledger (`_analyze_counted`).
     verified_provenance = build_verified_input_provenance(text, source_provenance)
@@ -1713,7 +1728,8 @@ async def _analyze_counted(body: AnalyzeBody, algosim_session: str | None, attem
     from starlette.concurrency import run_in_threadpool
 
     try:
-        res = await run_in_threadpool(reserve_analysis_usage, algosim_session, attempt_key)
+        with record_stage("S02_usage_ledger_reserve"):
+            res = await run_in_threadpool(reserve_analysis_usage, algosim_session, attempt_key)
     except Exception:
         _telemetry_log.exception("usage ledger reservation failed; the analysis was not run")
         return _hybrid_infra_error("USAGE_LEDGER_UNAVAILABLE")
@@ -1728,7 +1744,8 @@ async def _analyze_counted(body: AnalyzeBody, algosim_session: str | None, attem
         served = _served(resp)
         return resp
     finally:
-        await run_in_threadpool(finalize_analysis_usage, res, served)
+        with record_stage("S14_usage_ledger_finalize"):
+            await run_in_threadpool(finalize_analysis_usage, res, served)
 
 
 async def _analyze_once(body: AnalyzeBody, algosim_session: str | None):
@@ -1751,13 +1768,14 @@ async def _analyze_once(body: AnalyzeBody, algosim_session: str | None):
 
     api_key = None if che_do_hybrid in LOCAL_ONLY_HYBRID_MODES else os.getenv("GEMINI_API_KEY")
     try:
-        text = await ingest_to_text(
-            body.input.type,
-            body.input.content,
-            body.input.filename,
-            body.input.mime_type,
-            api_key,
-        )
+        with record_stage("S03_input_ingestion_normalization"):
+            text = await ingest_to_text(
+                body.input.type,
+                body.input.content,
+                body.input.filename,
+                body.input.mime_type,
+                api_key,
+            )
     except IngestError as err:
         if str(err) == "__NEED_KEY__":
             return JSONResponse(status_code=503, content={"error": MISSING_KEY_MSG})
