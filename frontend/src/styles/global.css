@@ -10036,8 +10036,9 @@ body:has(.app-root.la-tap-trung) {
 }
 
 .pa-btn {
-  width: 30px;
-  height: 30px;
+  position: relative;
+  width: 32px;
+  height: 32px;
   border-radius: var(--rounded-full);
   border: none;
   background: transparent;
@@ -10066,8 +10067,8 @@ body:has(.app-root.la-tap-trung) {
 }
 
 .pa-btn svg {
-  width: 14.5px;
-  height: 14.5px;
+  width: 15.5px;
+  height: 15.5px;
   stroke: currentColor;
   stroke-width: 2;
   fill: none;
@@ -10077,8 +10078,8 @@ body:has(.app-root.la-tap-trung) {
 
 .pa-btn.play-btn,
 .pa-btn-play {
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   background: var(--canvas-soft);
   color: var(--ink);
 }
@@ -10538,20 +10539,72 @@ body:has(.app-root.la-tap-trung) {
   background: var(--accent-orange);
 }
 
-/* ── 5b. UNIFIED CONTAINER-RESPONSIVE STAGE CONTROLS (Phase C.2 Single Source of Truth) ── */
-@container stage-3d (max-width: 560px) {
+/* ── 5b. UNIFIED ADAPTIVE CONTAINER-RESPONSIVE STAGE CONTROLS (Phase C.2 / C.3 Single Source of Truth) ── */
+.pa-mode-btn,
+.tb-collapse-btn,
+.tb-expand-btn {
+  position: relative;
+}
+
+/* Tier 2: Medium desktop / compact laptop stage (560–899px -> 38px pill, 30px circular Play) */
+@container stage-3d (max-width: 899px) {
+  .playback-pa-wrap,
+  .toolbar-3d-floating {
+    --axo-stage-ctrl-h: 38px;
+  }
+
+  .pa-btn,
+  .pa-btn.play-btn,
+  .pa-btn-play {
+    width: 30px;
+    height: 30px;
+  }
+
+  .pa-btn svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .pa-mode-btn {
+    width: 28px;
+    height: 30px;
+  }
+
+  .tb-btn {
+    width: 32px;
+    height: 30px;
+  }
+
+  .tb-btn svg {
+    width: 15.5px;
+    height: 15.5px;
+  }
+
+  .tb-collapse-btn {
+    width: 26px;
+    height: 30px;
+  }
+
+  .tb-expand-btn {
+    height: 30px;
+  }
+}
+
+/* Tier 3: Tablet / phone landscape / standard mobile stage (360–559px -> 36px pill, 28px circular Play) */
+@container stage-3d (max-width: 559px) {
   .playback-pa-wrap,
   .toolbar-3d-floating,
   .geo-custom-floating-pop {
+    --axo-stage-ctrl-h: 36px;
     --axo-stage-ctrl-inset: 10px;
   }
 
   .playback-pa-wrap {
-    max-width: calc(100% - 210px);
+    max-width: calc(100% - 196px);
   }
 
   .stage-3d.is-tb-collapsed .playback-pa-wrap {
-    max-width: calc(100% - 122px);
+    max-width: calc(100% - 116px);
   }
 
   .toolbar-3d-floating .tb-drag-grip,
@@ -10560,20 +10613,25 @@ body:has(.app-root.la-tap-trung) {
   }
 
   .playback-pa-capsule {
-    padding: 0 5px 0 3px;
+    padding: 0 4px 0 3px;
     gap: 2px;
   }
 
   .pa-btn,
   .pa-btn.play-btn,
   .pa-btn-play {
-    width: 32px;
-    height: 32px;
+    width: 28px;
+    height: 28px;
+  }
+
+  .pa-btn svg {
+    width: 14.5px;
+    height: 14.5px;
   }
 
   .pa-mode-btn {
-    width: 28px;
-    height: 32px;
+    width: 26px;
+    height: 28px;
   }
 
   .toolbar-3d-Main {
@@ -10582,18 +10640,33 @@ body:has(.app-root.la-tap-trung) {
   }
 
   .tb-btn {
-    width: 31px;
-    height: 32px;
+    width: 30px;
+    height: 28px;
+  }
+
+  .tb-btn svg {
+    width: 15px;
+    height: 15px;
   }
 
   .tb-collapse-btn {
-    width: 26px;
-    height: 32px;
+    width: 25px;
+    height: 28px;
   }
 
   .toolbar-3d-collapsed-pill {
-    padding: 0 7px;
+    padding: 0 6px;
     gap: 0;
+  }
+
+  .tb-expand-btn {
+    height: 28px;
+    font-size: 12px;
+  }
+
+  .tb-expand-btn svg {
+    width: 15px;
+    height: 15px;
   }
 
   .playback-pa-capsule.is-expanded .pa-step-short-title,
@@ -10602,6 +10675,7 @@ body:has(.app-root.la-tap-trung) {
   }
 }
 
+/* Compact mobile & narrowed panel stage (<= 450px): [Playback] [Công cụ] on same row, expanded 3D tools +8px above */
 @container stage-3d (max-width: 450px) {
   .playback-pa-wrap,
   .toolbar-3d-floating {
@@ -10609,7 +10683,7 @@ body:has(.app-root.la-tap-trung) {
   }
 
   .playback-pa-wrap {
-    max-width: calc(100% - 108px);
+    max-width: calc(100% - 104px);
   }
 
   .playback-pa-capsule {
@@ -10621,13 +10695,6 @@ body:has(.app-root.la-tap-trung) {
     gap: 1px;
   }
 
-  .pa-btn,
-  .pa-btn.play-btn,
-  .pa-btn-play {
-    width: 32px;
-    height: 32px;
-  }
-
   .pa-step-info {
     padding: 0 5px;
     gap: 4px;
@@ -10635,11 +10702,6 @@ body:has(.app-root.la-tap-trung) {
 
   .pa-step-counter {
     font-size: 12px;
-  }
-
-  .pa-mode-btn {
-    width: 28px;
-    height: 32px;
   }
 
   .playback-pa-capsule.is-expanded .pa-pips,
@@ -10660,7 +10722,7 @@ body:has(.app-root.la-tap-trung) {
 
   .toolbar-3d-collapsed-pill {
     padding: 0 6px;
-    gap: 0;
+    gap: 2px;
   }
 
   .tb-expand-btn {
@@ -10679,7 +10741,7 @@ body:has(.app-root.la-tap-trung) {
 
   /* Expanded 3D toolbar opens cleanly above the bottom control row without blocking Playback */
   .toolbar-3d-floating:not(.is-collapsed):not(.is-custom-pos) {
-    bottom: calc(var(--axo-stage-ctrl-inset, 8px) + var(--axo-stage-ctrl-h, 40px) + 8px);
+    bottom: calc(var(--axo-stage-ctrl-inset, 8px) + var(--axo-stage-ctrl-h, 36px) + 8px);
     right: var(--axo-stage-ctrl-inset, 8px);
   }
 
@@ -10688,25 +10750,21 @@ body:has(.app-root.la-tap-trung) {
     gap: 2px;
   }
 
-  .tb-btn {
-    width: 32px;
-    height: 32px;
-  }
-
-  .tb-collapse-btn {
-    width: 28px;
-    height: 32px;
-  }
-
   .tb-popover {
     width: min(236px, calc(100cqi - 16px));
     max-height: min(210px, calc(48dvh - 112px));
   }
 }
 
-@container stage-3d (max-width: 355px) {
+/* Tier 4: Ultra-narrow stage (<= 359px -> 34px pill, 26px circular Play, hides visual "Bước " prefix) */
+@container stage-3d (max-width: 359px) {
+  .playback-pa-wrap,
+  .toolbar-3d-floating {
+    --axo-stage-ctrl-h: 34px;
+  }
+
   .playback-pa-wrap {
-    max-width: calc(100% - 108px);
+    max-width: calc(100% - 102px);
   }
 
   .playback-pa-capsule {
@@ -10717,20 +10775,21 @@ body:has(.app-root.la-tap-trung) {
     display: none;
   }
 
-  .pa-btn {
-    width: 28px;
-    height: 32px;
+  .pa-btn,
+  .pa-btn.play-btn,
+  .pa-btn-play {
+    width: 26px;
+    height: 26px;
   }
 
-  .playback-pa-capsule .pa-btn.play-btn,
-  .playback-pa-capsule .pa-btn-play {
-    width: 30px;
-    height: 30px;
+  .pa-btn svg {
+    width: 14px;
+    height: 14px;
   }
 
   .pa-mode-btn {
-    width: 26px;
-    height: 32px;
+    width: 24px;
+    height: 26px;
   }
 
   .pa-step-info {
@@ -10741,15 +10800,36 @@ body:has(.app-root.la-tap-trung) {
     font-size: 11.5px;
   }
 
+  .tb-btn {
+    width: 28px;
+    height: 26px;
+  }
+
+  .tb-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .tb-collapse-btn {
+    width: 24px;
+    height: 26px;
+  }
+
   .toolbar-3d-collapsed-pill {
     padding: 0 5px;
     gap: 2px;
   }
 
   .tb-expand-btn {
+    height: 26px;
     padding: 0 4px;
     gap: 4px;
     font-size: 11.5px;
+  }
+
+  .tb-expand-btn svg {
+    width: 14px;
+    height: 14px;
   }
 
   .preserved-dots {
@@ -10765,7 +10845,7 @@ body:has(.app-root.la-tap-trung) {
   }
 
   .toolbar-3d-floating.is-collapsed {
-    bottom: calc(var(--axo-stage-ctrl-inset, 8px) + var(--axo-stage-ctrl-h, 40px) + 8px);
+    bottom: calc(var(--axo-stage-ctrl-inset, 8px) + var(--axo-stage-ctrl-h, 34px) + 8px);
     right: var(--axo-stage-ctrl-inset, 8px);
   }
 }
@@ -14407,19 +14487,20 @@ body:has(.app-root.la-tap-trung) {
 .admin-header-right {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   position: relative;
 }
 
 .btn-admin-hdr-icon,
 .btn-admin-account-trigger {
   position: relative;
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   padding: 0;
-  border-radius: 10px;
-  border: 1px solid var(--hairline);
-  background: var(--surface);
+  border-radius: 9999px;
+  border: none;
+  background: transparent;
+  box-shadow: none;
   color: var(--ink-secondary);
   font-family: inherit;
   display: inline-flex;
@@ -14428,14 +14509,14 @@ body:has(.app-root.la-tap-trung) {
   cursor: pointer;
   flex-shrink: 0;
   box-sizing: border-box;
-  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  transition: background-color 0.14s ease, color 0.14s ease;
 }
 
 .btn-admin-hdr-icon svg {
-  width: 16px;
-  height: 16px;
+  width: 22px;
+  height: 22px;
   stroke: currentColor;
-  stroke-width: 1.8;
+  stroke-width: 1.85;
   stroke-linecap: round;
   stroke-linejoin: round;
   fill: none;
@@ -14444,14 +14525,17 @@ body:has(.app-root.la-tap-trung) {
 
 .btn-admin-hdr-icon:hover,
 .btn-admin-account-trigger:hover {
-  background: var(--canvas-soft);
-  border-color: var(--axo-hairline-strong);
+  background: rgba(0, 0, 0, 0.045);
   color: var(--ink);
+}
+
+.btn-admin-account-trigger:hover .admin-hdr-avatar {
+  transform: scale(1.04);
 }
 
 .btn-admin-hdr-icon:active,
 .btn-admin-account-trigger:active {
-  background: #efeeeb;
+  background: rgba(0, 0, 0, 0.07);
 }
 
 .btn-admin-hdr-icon:focus:not(:focus-visible),
@@ -14465,48 +14549,57 @@ body:has(.app-root.la-tap-trung) {
   outline-offset: 2px;
 }
 
-.btn-admin-hdr-icon.is-open,
-.btn-admin-account-trigger.is-open {
-  background: #f2f7fd;
-  border-color: rgba(0, 117, 222, 0.38);
+.btn-admin-hdr-icon.is-open {
+  background: rgba(0, 117, 222, 0.09);
   color: var(--primary-active);
+}
+
+.btn-admin-account-trigger.is-open {
+  background: rgba(0, 0, 0, 0.06);
 }
 
 .admin-notif-badge {
   position: absolute;
-  top: -4px;
-  right: -5px;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 4px;
+  top: 5px;
+  right: 5px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4.5px;
   border-radius: 999px;
   background: #c85a32;
   color: var(--on-primary);
-  font-size: 9.5px;
+  font-size: 10px;
   font-weight: 700;
   line-height: 1;
   font-variant-numeric: tabular-nums;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 0 0 1.5px var(--surface);
+  box-shadow: 0 0 0 2px var(--surface);
   border: none;
   pointer-events: none;
 }
 
 .admin-hdr-avatar {
-  width: 26px;
-  height: 26px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   background: #c85a32;
   color: #ffffff;
-  font-size: 11.5px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 650;
   line-height: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  transition: transform 0.14s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-admin-account-trigger:hover .admin-hdr-avatar {
+    transform: none;
+  }
 }
 
 .admin-notif-popover,
@@ -18753,13 +18846,24 @@ body:has(.app-root.la-tap-trung) {
 
   .btn-admin-hdr-icon,
   .btn-admin-account-trigger {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
+  }
+
+  .btn-admin-hdr-icon svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .admin-hdr-avatar {
+    width: 34px;
+    height: 34px;
+    font-size: 13.5px;
   }
 
   .btn-admin-hdr-icon .admin-notif-badge {
-    top: -3px;
-    right: -4px;
+    top: 6px;
+    right: 6px;
   }
 
   #admin-user-modal .axo-modal-dialog,
@@ -21433,34 +21537,22 @@ html::-webkit-scrollbar {
   }
 }
 
-/* Phase C.2 unified touch sizing: scale BOTH Playback and 3D Toolbar capsules symmetrically
-   on coarse touch devices (42px unified capsule height, 36px uniform internal button hit height)
-   while keeping the filled Play button strictly circular (1:1 aspect ratio). */
+/* Phase C.3 zero-bloat touch hit-area expansion: preserves sleek stage-adaptive visual capsule height
+   (40/38/36/34px) and 1:1 circular Play button while expanding vertical tap targets to 44px without
+   overlapping horizontally adjacent controls. */
 @media (pointer: coarse) {
-  .stage-3d {
-    --axo-stage-ctrl-h: 42px;
-  }
-
-  .playback-pa-capsule .pa-btn,
-  .playback-pa-capsule .pa-mode-btn,
-  .toolbar-3d-Main .tb-btn,
-  .toolbar-3d-Main .tb-collapse-btn,
-  .toolbar-3d-collapsed-pill .tb-expand-btn {
-    height: 36px;
-  }
-
-  .playback-pa-capsule .pa-btn.play-btn,
-  .playback-pa-capsule .pa-btn-play {
-    width: 34px;
-    height: 34px;
-  }
-
-  @container stage-3d (max-width: 355px) {
-    .playback-pa-capsule .pa-btn.play-btn,
-    .playback-pa-capsule .pa-btn-play {
-      width: 30px;
-      height: 30px;
-    }
+  .playback-pa-capsule .pa-btn::before,
+  .playback-pa-capsule .pa-mode-btn::before,
+  .toolbar-3d-Main .tb-btn::before,
+  .toolbar-3d-Main .tb-collapse-btn::before,
+  .toolbar-3d-collapsed-pill .tb-expand-btn::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 44px;
   }
 }
 
@@ -21486,6 +21578,11 @@ html::-webkit-scrollbar {
   display: flex;
   flex-direction: column;
   background: var(--canvas, #ffffff);
+}
+
+/* Mobile-only Home WorkspaceTabBar wrapper (hidden on Desktop >= 768px to preserve minimal Home Composer) */
+.ws-home-mobile-tabbar {
+  display: none;
 }
 
 /* On Desktop & Tablet (> 767px), LeftSidebar owns primary navigation, brand & auth footer. */
@@ -23289,12 +23386,24 @@ html::-webkit-scrollbar {
     display: inline-flex;
   }
 
+  .ws-home-mobile-tabbar {
+    display: block;
+    width: 100%;
+    flex-shrink: 0;
+  }
+
+  /* Phase C.3 P4: Deduplicate mobile Workspace header whenever WorkspaceTabBar or Draft workspace is present
+     (Simulation, Library, Draft, Home /app), keeping header.nav-bar strictly for error/fallback routes. */
+  .app-root.has-left-sidebar > .app-main:has([data-ws-tab-bar="true"], .is-draft-tab-workspace) > .nav-bar {
+    display: none;
+  }
+
   .app-root.has-left-sidebar > .app-main > .nav-bar .nav-n1-capsule {
     display: none;
   }
 
   .home-container.is-minimal-home {
-    min-height: calc(100dvh - 64px);
+    min-height: calc(100dvh - 38px);
     padding: 16px 14px 40px;
   }
 }
