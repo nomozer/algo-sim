@@ -32,6 +32,10 @@ import { useAppStore } from "./state/store";
 import { useAuthStore } from "./state/auth";
 import { LIBRARY_TAB_ID } from "./state/workspace-tab-identity";
 import { isChunkLoadError, lazyWithRetry, resetFailedLazyChunks } from "./utils/lazy-with-retry";
+import {
+  loadSimulationControlsModule,
+  loadSimulationWorkspaceModule,
+} from "./utils/simulation-prefetch";
 
 let appStylesPromise: Promise<unknown> | null = null;
 function ensureAppStylesLoaded(): Promise<unknown> {
@@ -66,10 +70,10 @@ const LazyLibraryView = lazyWithRetry(
   () => Promise.all([ensureAppStylesLoaded(), import("./components/LibraryView")]).then(([, m]) => ({ default: m.LibraryView })),
 );
 const LazySimulationControls = lazyWithRetry(
-  () => Promise.all([ensureAppStylesLoaded(), import("./components/SimulationControls")]).then(([, m]) => ({ default: m.SimulationControls })),
+  () => Promise.all([ensureAppStylesLoaded(), loadSimulationControlsModule()]).then(([, m]) => ({ default: m.SimulationControls })),
 );
 const LazySimulationWorkspace = lazyWithRetry(
-  () => Promise.all([ensureAppStylesLoaded(), import("./components/SimulationWorkspace")]).then(([, m]) => ({ default: m.SimulationWorkspace })),
+  () => Promise.all([ensureAppStylesLoaded(), loadSimulationWorkspaceModule()]).then(([, m]) => ({ default: m.SimulationWorkspace })),
 );
 const LazyWorkspaceTabBar = lazyWithRetry(
   () => Promise.all([ensureAppStylesLoaded(), import("./components/WorkspaceTabBar")]).then(([, m]) => ({ default: m.WorkspaceTabBar })),

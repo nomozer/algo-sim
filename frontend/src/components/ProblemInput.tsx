@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
 import { useAppStore } from "../state/store";
 import { displayBrand } from "../branding";
+import { prefetchSimulationWorkspaceChunks } from "../utils/simulation-prefetch";
 import { useAuthStore } from "../state/auth";
 import { historyStore, newAttemptId } from "../state/history";
 import { useToastStore } from "./TopNav";
@@ -751,6 +752,7 @@ export async function runComposerSubmit({
     }
 
     stage = "analyze";
+    prefetchSimulationWorkspaceChunks();
     const httpAttemptId =
       reusableFailedId && prevFailedRecord?.problemStatement !== finalProblemText
         ? newAttemptId()

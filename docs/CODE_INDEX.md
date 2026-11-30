@@ -1,5 +1,14 @@
 # CODE_INDEX.md — Chỉ mục module + BỘ NHỚ KIẾN TRÚC
 
+## Phase D.2 — Targeted Runtime Optimization & Performance Reliability (2026-11-30)
+
+| Hạng mục / Vai trò | Đường dẫn |
+|---|---|
+| Bộ gộp thực thi đơn luồng có giới hạn (`SingleFlightGroup`, tối đa 512 khóa theo `(event_loop, cache_key, policy)`, cô lập `deepcopy` từng caller, huỷ/timeout an toàn, chỉ bọc tính toán dùng chung sau cổng auth/quota) chống cache stampede trên `POST /api/analyze` | `backend/app/observability/single_flight.py` · nối vào `backend/app/main.py` · kiểm: `backend/tests/test_d2_single_flight.py` |
+| Giảm truy vấn SQL cache-hit (`reserve_analysis_usage` 1 lượt `LEFT OUTER JOIN`, throttle `auth_sessions.last_seen_at` 60 giây giữ thu hồi/tạm khoá tức thì, `bump_metrics` upsert nguyên tử, dời bộ đếm hit sang tác vụ nền telemetry), memoize S04 `typed_fact_next_surface_fingerprint` / `hybrid_offline_policy` | `backend/app/accounts/router.py`, `backend/app/accounts/service.py`, `backend/app/persistence/db.py`, `backend/app/ai/typed_fact_next_extraction.py`, `backend/app/ai/hybrid_offline.py` · kiểm: `backend/tests/test_d2_db_session_and_cache_opt.py` |
+| Biên dịch sẵn 191 mẫu regex tĩnh tại module load trong `local_geometry_parser.py` (gỡ compile động theo tên khối, thêm trig guard) và gom guard dùng chung + memoize `_bo_cum` an toàn monkeypatch trong Source Gate `registry.py` | `backend/app/ai/local_geometry_parser.py`, `backend/app/simulation/geometry_functions/registry.py` · kiểm: `backend/tests/test_d2_local_parser_perf.py` |
+| Prefetch chunk mô phỏng 3D bất đồng bộ, luỹ đẳng, không chặn (`loadSimulationWorkspaceModule`, `loadSimulationControlsModule`, `prefetchSimulationWorkspaceChunks`) chỉ kích hoạt khi người dùng bấm gửi đề hợp lệ, dùng chung promise với `LazySimulationWorkspace` / `LazySimulationControls`, giữ 0 Three.js eager trên Landing/Auth/Admin | `frontend/src/utils/simulation-prefetch.ts` · nối vào `frontend/src/App.tsx`, `frontend/src/components/ProblemInput.tsx` · kiểm: `frontend/src/utils/simulation-prefetch.test.ts` |
+
 ## Tài khoản, xác minh email & khôi phục mật khẩu (2026-11-28)
 
 | Hạng mục / Vai trò | Đường dẫn |
