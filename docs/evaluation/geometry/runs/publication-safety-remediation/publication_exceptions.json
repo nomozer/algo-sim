@@ -166,7 +166,9 @@
    "first_commit": "e6ca857c7f9c1853795e2a1555fcb8e7febc5ef4",
    "first_commit_date": "2026-09-16T11:37:13+07:00",
    "already_public_on_origin_main": true,
-   "owner_decision": "PENDING_OWNER_DECISION"
+   "owner_decision": "APPROVED_BY_USER",
+   "verification": "docs/evaluation/geometry/runs/operational-activation-release/PUBLICATION_SAFETY_DISPOSITION.json",
+   "owner_go": "operational-activation-execution Decision 3 (2026-12-01): Owner approved verified historical HEAD exception (already public on origin/main, 0 real credentials, 0 PII)."
   },
   {
    "path": "docs/evaluation/geometry/runs/classroom-band-fit/diagnostics/attempts/a1_9284202d/fixtures_9284202d.log",
@@ -181,7 +183,9 @@
    "first_commit": "6a1801e787753726dab3f043f73896e366d832b4",
    "first_commit_date": "2026-10-09T12:17:42+07:00",
    "already_public_on_origin_main": true,
-   "owner_decision": "PENDING_OWNER_DECISION"
+   "owner_decision": "APPROVED_BY_USER",
+   "verification": "docs/evaluation/geometry/runs/operational-activation-release/PUBLICATION_SAFETY_DISPOSITION.json",
+   "owner_go": "operational-activation-execution Decision 3 (2026-12-01): Owner approved verified historical HEAD exception (already public on origin/main, 0 real credentials, 0 PII)."
   },
   {
    "path": "docs/evaluation/geometry/runs/cuboid-final-review/results/logs/PRE_FREEZE_FULL_BACKEND_fac2769e.log",
@@ -196,7 +200,9 @@
    "first_commit": "a1c53cdbf9cd35667f0e1d918584e880a67daab3",
    "first_commit_date": "2026-10-05T09:28:23+07:00",
    "already_public_on_origin_main": true,
-   "owner_decision": "PENDING_OWNER_DECISION"
+   "owner_decision": "APPROVED_BY_USER",
+   "verification": "docs/evaluation/geometry/runs/operational-activation-release/PUBLICATION_SAFETY_DISPOSITION.json",
+   "owner_go": "operational-activation-execution Decision 3 (2026-12-01): Owner approved verified historical HEAD exception (already public on origin/main, 0 real credentials, 0 PII)."
   },
   {
    "path": "docs/evaluation/geometry/runs/exact-dimensions/diagnostics/attempt2/evidence_fe83c46e.log",
@@ -211,7 +217,9 @@
    "first_commit": "d51db4e20daa1a764659fa7304498008aeea303c",
    "first_commit_date": "2026-10-08T02:23:31+07:00",
    "already_public_on_origin_main": true,
-   "owner_decision": "PENDING_OWNER_DECISION"
+   "owner_decision": "APPROVED_BY_USER",
+   "verification": "docs/evaluation/geometry/runs/operational-activation-release/PUBLICATION_SAFETY_DISPOSITION.json",
+   "owner_go": "operational-activation-execution Decision 3 (2026-12-01): Owner approved verified historical HEAD exception (already public on origin/main, 0 real credentials, 0 PII)."
   },
   {
    "path": "docs/evaluation/geometry/runs/regular-square-pyramid-w01/diagnostics/logs/PRE_FREEZE_FULL_BACKEND_ad7172ab.log",
@@ -226,7 +234,9 @@
    "first_commit": "b5cf450320ae920242660c3c695b18916b06f912",
    "first_commit_date": "2026-10-06T00:29:49+07:00",
    "already_public_on_origin_main": true,
-   "owner_decision": "PENDING_OWNER_DECISION"
+   "owner_decision": "APPROVED_BY_USER",
+   "verification": "docs/evaluation/geometry/runs/operational-activation-release/PUBLICATION_SAFETY_DISPOSITION.json",
+   "owner_go": "operational-activation-execution Decision 3 (2026-12-01): Owner approved verified historical HEAD exception (already public on origin/main, 0 real credentials, 0 PII)."
   },
   {
    "path": "docs/evaluation/geometry/runs/regular-square-pyramid-w01/diagnostics/logs/PRE_FREEZE_FULL_BACKEND_de5b2331.log",
@@ -241,7 +251,9 @@
    "first_commit": "5aaf11eec2b88f15054f454ce4b1706893bb15c1",
    "first_commit_date": "2026-10-05T19:55:05+07:00",
    "already_public_on_origin_main": true,
-   "owner_decision": "PENDING_OWNER_DECISION"
+   "owner_decision": "APPROVED_BY_USER",
+   "verification": "docs/evaluation/geometry/runs/operational-activation-release/PUBLICATION_SAFETY_DISPOSITION.json",
+   "owner_go": "operational-activation-execution Decision 3 (2026-12-01): Owner approved verified historical HEAD exception (already public on origin/main, 0 real credentials, 0 PII)."
   },
   {
    "path": "docs/evaluation/geometry/runs/regular-square-pyramid-w03/diagnostics/attempts/attempt1_47941832/EVIDENCE_BUILDER_47941832.log",
@@ -256,7 +268,9 @@
    "first_commit": "a5d233ce4e635b0228f04af55aa04f3407d4a8d8",
    "first_commit_date": "2026-10-06T10:18:45+07:00",
    "already_public_on_origin_main": true,
-   "owner_decision": "PENDING_OWNER_DECISION"
+   "owner_decision": "APPROVED_BY_USER",
+   "verification": "docs/evaluation/geometry/runs/operational-activation-release/PUBLICATION_SAFETY_DISPOSITION.json",
+   "owner_go": "operational-activation-execution Decision 3 (2026-12-01): Owner approved verified historical HEAD exception (already public on origin/main, 0 real credentials, 0 PII)."
   },
   {
    "path": "docs/evaluation/geometry/runs/regular-square-pyramid-w03/diagnostics/attempts/attempt1_47941832/OCCLUSION_47941832.log",
@@ -271,7 +285,9 @@
    "first_commit": "a5d233ce4e635b0228f04af55aa04f3407d4a8d8",
    "first_commit_date": "2026-10-06T10:18:45+07:00",
    "already_public_on_origin_main": true,
-   "owner_decision": "PENDING_OWNER_DECISION"
+   "owner_decision": "APPROVED_BY_USER",
+   "verification": "docs/evaluation/geometry/runs/operational-activation-release/PUBLICATION_SAFETY_DISPOSITION.json",
+   "owner_go": "operational-activation-execution Decision 3 (2026-12-01): Owner approved verified historical HEAD exception (already public on origin/main, 0 real credentials, 0 PII)."
   },
   {
    "path": "docs/evaluation/geometry/runs/regular-triangular-pyramid-w01/diagnostics/attempts/attempt2_1bb11018/EVIDENCE_BUILDER_1bb11018.log",
@@ -286,7 +302,9 @@
    "first_commit": "c08a1eed9dbd62820a09bb41af3d3b9561dab3ab",
    "first_commit_date": "2026-10-07T20:37:03+07:00",
    "already_public_on_origin_main": true,
-   "owner_decision": "PENDING_OWNER_DECISION"
+   "owner_decision": "APPROVED_BY_USER",
+   "verification": "docs/evaluation/geometry/runs/operational-activation-release/PUBLICATION_SAFETY_DISPOSITION.json",
+   "owner_go": "operational-activation-execution Decision 3 (2026-12-01): Owner approved verified historical HEAD exception (already public on origin/main, 0 real credentials, 0 PII)."
   },
   {
    "path": "docs/evaluation/geometry/runs/shared-ask-grammar-safety/evidence-reconciliation-55c657b8/green-55c657b8/suite6-full-geometry-regression-55c657b8.txt",
@@ -301,7 +319,9 @@
    "first_commit": "ae53195639ffd5b75f2ebc26269a9ed2f6d8916f",
    "first_commit_date": "2026-10-16T02:29:47+07:00",
    "already_public_on_origin_main": true,
-   "owner_decision": "PENDING_OWNER_DECISION"
+   "owner_decision": "APPROVED_BY_USER",
+   "verification": "docs/evaluation/geometry/runs/operational-activation-release/PUBLICATION_SAFETY_DISPOSITION.json",
+   "owner_go": "operational-activation-execution Decision 3 (2026-12-01): Owner approved verified historical HEAD exception (already public on origin/main, 0 real credentials, 0 PII)."
   },
   {
    "path": "docs/evaluation/geometry/runs/shared-ask-grammar-safety/verification/suite6-full-geometry-regression.txt",
@@ -316,7 +336,9 @@
    "first_commit": "34a04eaf7e9cbaf70d5c8741e3fb155fa7fd65e7",
    "first_commit_date": "2026-10-16T00:39:22+07:00",
    "already_public_on_origin_main": true,
-   "owner_decision": "PENDING_OWNER_DECISION"
+   "owner_decision": "APPROVED_BY_USER",
+   "verification": "docs/evaluation/geometry/runs/operational-activation-release/PUBLICATION_SAFETY_DISPOSITION.json",
+   "owner_go": "operational-activation-execution Decision 3 (2026-12-01): Owner approved verified historical HEAD exception (already public on origin/main, 0 real credentials, 0 PII)."
   },
   {
    "path": "docs/evaluation/geometry/runs/w15-assumption-closure/diagnostics/logs/PONYTAIL_FULL_SUITE.log",
@@ -331,7 +353,9 @@
    "first_commit": "5a54bfc6888ce1fd7ab4c4ee705a251973a1473e",
    "first_commit_date": "2026-10-03T12:49:43+07:00",
    "already_public_on_origin_main": true,
-   "owner_decision": "PENDING_OWNER_DECISION"
+   "owner_decision": "APPROVED_BY_USER",
+   "verification": "docs/evaluation/geometry/runs/operational-activation-release/PUBLICATION_SAFETY_DISPOSITION.json",
+   "owner_go": "operational-activation-execution Decision 3 (2026-12-01): Owner approved verified historical HEAD exception (already public on origin/main, 0 real credentials, 0 PII)."
   },
   {
    "path": "docs/evaluation/geometry/runs/w16-premerge-closure/diagnostics/logs/PRE_FREEZE_FULL_BACKEND_cd3a0efa_FULL_OUTPUT.log",
@@ -346,7 +370,9 @@
    "first_commit": "705970dd83f267a17da87e5f18906eee829ad955",
    "first_commit_date": "2026-10-03T19:16:17+07:00",
    "already_public_on_origin_main": true,
-   "owner_decision": "PENDING_OWNER_DECISION"
+   "owner_decision": "APPROVED_BY_USER",
+   "verification": "docs/evaluation/geometry/runs/operational-activation-release/PUBLICATION_SAFETY_DISPOSITION.json",
+   "owner_go": "operational-activation-execution Decision 3 (2026-12-01): Owner approved verified historical HEAD exception (already public on origin/main, 0 real credentials, 0 PII)."
   },
   {
    "path": "docs/evaluation/geometry/runs/w17-operation-annotations/diagnostics/logs/PRE_FREEZE_FULL_BACKEND_d3817d5f.log",
@@ -361,7 +387,9 @@
    "first_commit": "781c14e50327d12aa864426391898f7976442567",
    "first_commit_date": "2026-10-04T10:33:39+07:00",
    "already_public_on_origin_main": true,
-   "owner_decision": "PENDING_OWNER_DECISION"
+   "owner_decision": "APPROVED_BY_USER",
+   "verification": "docs/evaluation/geometry/runs/operational-activation-release/PUBLICATION_SAFETY_DISPOSITION.json",
+   "owner_go": "operational-activation-execution Decision 3 (2026-12-01): Owner approved verified historical HEAD exception (already public on origin/main, 0 real credentials, 0 PII)."
   },
   {
    "path": "docs/evaluation/geometry/runs/w17-operation-annotations/diagnostics/logs/PRE_FREEZE_FULL_BACKEND_fadfd10e.log",
@@ -376,7 +404,9 @@
    "first_commit": "a20b76f1415c486a083cbfdb0af1d66c534f4d2e",
    "first_commit_date": "2026-10-04T10:09:15+07:00",
    "already_public_on_origin_main": true,
-   "owner_decision": "PENDING_OWNER_DECISION"
+   "owner_decision": "APPROVED_BY_USER",
+   "verification": "docs/evaluation/geometry/runs/operational-activation-release/PUBLICATION_SAFETY_DISPOSITION.json",
+   "owner_go": "operational-activation-execution Decision 3 (2026-12-01): Owner approved verified historical HEAD exception (already public on origin/main, 0 real credentials, 0 PII)."
   },
   {
    "path": "docs/evaluation/geometry/runs/w18-binding-focus/diagnostics/logs/PRE_FREEZE_FULL_BACKEND_7a06ee47.log",
@@ -391,7 +421,9 @@
    "first_commit": "8caa8307bbd26e8e2b006d1b45d70b51efccc86f",
    "first_commit_date": "2026-10-04T16:09:35+07:00",
    "already_public_on_origin_main": true,
-   "owner_decision": "PENDING_OWNER_DECISION"
+   "owner_decision": "APPROVED_BY_USER",
+   "verification": "docs/evaluation/geometry/runs/operational-activation-release/PUBLICATION_SAFETY_DISPOSITION.json",
+   "owner_go": "operational-activation-execution Decision 3 (2026-12-01): Owner approved verified historical HEAD exception (already public on origin/main, 0 real credentials, 0 PII)."
   },
   {
    "path": "docs/evaluation/geometry/runs/w20-cleanup-premerge/results/logs/PRE_FREEZE_FULL_BACKEND_8b6a1a3a.log",
@@ -406,7 +438,9 @@
    "first_commit": "c43862daf0460575fe7a066b64acd5e1c3a8d0df",
    "first_commit_date": "2026-10-04T22:52:48+07:00",
    "already_public_on_origin_main": true,
-   "owner_decision": "PENDING_OWNER_DECISION"
+   "owner_decision": "APPROVED_BY_USER",
+   "verification": "docs/evaluation/geometry/runs/operational-activation-release/PUBLICATION_SAFETY_DISPOSITION.json",
+   "owner_go": "operational-activation-execution Decision 3 (2026-12-01): Owner approved verified historical HEAD exception (already public on origin/main, 0 real credentials, 0 PII)."
   },
   {
    "path": "docs/evaluation/geometry/runs/hybrid-v2-w3-f2-ratio-projection-language-grounding/closed-input-contract/source-grammar-adjudication/gate-d-full-backend-pytest.log",
@@ -755,6 +789,46 @@
    },
    "proposal": "docs/evaluation/geometry/runs/model1-final-acceptance-premerge/PUBLICATION_EXCEPTION_PROPOSAL.json",
    "owner_go": "AXO_HYBRID_20 D4 (2026-11-22): the approval value is written by the Owner, not by the agent.",
+   "owner_decision": "APPROVED_BY_USER"
+  },
+  {
+   "path": "backend/tests/test_d2_db_session_and_cache_opt.py",
+   "blob": "e54d592fab8848a9df9a715c7e459328cfce3385",
+   "sha256": "28a3be44dfc23b14cd3154b86bde3eb2244893ba97436acd1859197510b7266f",
+   "bytes": 8924,
+   "rules": [
+    "HARDCODED_PASSWORD"
+   ],
+   "lines": [
+    46
+   ],
+   "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+   "scope": "HISTORY_ONLY",
+   "first_commit": "3941753d39f3da606b455d11950157a333e10351",
+   "first_commit_date": "2026-11-30T22:03:09+07:00",
+   "already_public_on_origin_main": false,
+   "verification": "docs/evaluation/geometry/runs/operational-activation-release/PUBLICATION_SAFETY_DISPOSITION.json",
+   "owner_go": "operational-activation-execution Decision 2 (2026-12-01): Owner approved exact synthetic unit-test fixture blob (cleaned forward in fc311b237, 0 real credentials, unused in runtime).",
+   "owner_decision": "APPROVED_BY_USER"
+  },
+  {
+   "path": "backend/tests/test_d2_single_flight.py",
+   "blob": "326ec938d885667ce01f7063187e7ce55bb1a4ce",
+   "sha256": "5801e2118d4282f249bd93b4a966ae0c4b054b9a38447b376a1b8f0624b94671",
+   "bytes": 19042,
+   "rules": [
+    "HARDCODED_PASSWORD"
+   ],
+   "lines": [
+    211
+   ],
+   "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+   "scope": "HISTORY_ONLY",
+   "first_commit": "bc7a43436a3ac6065a1e9f21087ffaf6dcc3e200",
+   "first_commit_date": "2026-11-30T22:05:48+07:00",
+   "already_public_on_origin_main": false,
+   "verification": "docs/evaluation/geometry/runs/operational-activation-release/PUBLICATION_SAFETY_DISPOSITION.json",
+   "owner_go": "operational-activation-execution Decision 2 (2026-12-01): Owner approved exact synthetic unit-test fixture blob (cleaned forward in fc311b237, 0 real credentials, unused in runtime).",
    "owner_decision": "APPROVED_BY_USER"
   }
  ]
