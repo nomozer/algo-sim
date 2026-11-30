@@ -48,7 +48,7 @@ def _client_for(role: str) -> TestClient:
 @pytest.fixture
 def offline(monkeypatch):
     monkeypatch.setenv("ALLOW_LIVE_AI", "0")  # the emergency stop answers before any provider work
-    monkeypatch.delenv("HYBRID_ROUTE_MODE", raising=False)
+    monkeypatch.setenv("HYBRID_ROUTE_MODE", "live")
 
 
 @pytest.mark.parametrize("role", ["student", "teacher"])

@@ -206,8 +206,9 @@ def test_inv_20_candidate_and_cache_verify_only():
     # re-freeze after merging main 7a9dc97bc (run local-first-cutover-acceptance). 149 = 148 + the shipped Model 2 checkpoint
     # `construction/policy_artifacts/axo-construction-policy-v3_s1.json`, the CACHE 161 re-freeze (run
     # semantic-grounding-adaptive-construction). 150 = 149 + backend/app/ai/_cached_regex.py (Phase E / Candidate 162,
-    # run production-runtime-default-cutover). The pin follows the manifest on HEAD; a changed count means a new freeze.
-    assert payload["actual_historical_so_file"] == payload["expected_so_file"] == 150
+    # run production-runtime-default-cutover). 151 = 150 + backend/app/ai/local_curved_sphere_lowering.py (Candidate 163,
+    # run local-native-default-adoption). The pin follows the manifest on HEAD; a changed count means a new freeze.
+    assert payload["actual_historical_so_file"] == payload["expected_so_file"] == 151
     assert payload["provenance_matches_head"] is True
 
     # Đảm bảo EVALUATION_CANDIDATE.json không bị thay đổi trong working tree (chỉ verify-only)

@@ -166,6 +166,7 @@ def verify_rewrite_step_safety(
     rule_id: str,
     *,
     require_polarity_guard: bool = True,
+    prior_verified_text: str = "",
 ) -> tuple[bool, str, tuple[str, ...]]:
     """Layer-1 rewrite invariant verifier executed prior to accepting any canonical replacement."""
     checks: list[str] = []
@@ -184,12 +185,16 @@ def verify_rewrite_step_safety(
         checks.append("unique_solid_precondition")
 
     # Entity label conservation: replacement cannot hallucinate point/solid labels outside original context
+    # (or entities introduced in this same sentence by an already Layer-1-verified prior rewrite step).
     allowed_labels: set[str] = set()
-    for m_ent in _ENTITY_REF_RE.finditer(original_sentence):
-        tok = m_ent.group(1)
-        if tok not in _VN_NON_GEOM_CAPS:
-            allowed_labels.add(tok)
-            allowed_labels.update(re.findall(r"[A-Z][0-9]*'?", tok))
+    for src_chunk in (original_sentence, prior_verified_text):
+        if not src_chunk:
+            continue
+        for m_ent in _ENTITY_REF_RE.finditer(src_chunk):
+            tok = m_ent.group(1)
+            if tok not in _VN_NON_GEOM_CAPS:
+                allowed_labels.add(tok)
+                allowed_labels.update(re.findall(r"[A-Z][0-9]*'?", tok))
     if rule_id in _SINGLE_SOLID_BINDING_RULES or rule_id in ("VN04_NHAN_IMPLICIT_BASE", "VN13_PYRAMID_HEIGHT_WITH_FOOT", "VN12_EDGES_FROM_VERTEX_PAIRWISE_PERP", "VN09_ANAPHORA_TWO_LINES_GOALS", "VN09_ANAPHORA_TWO_LINES_NAME"):
         for m_ent in _ENTITY_REF_RE.finditer(full_text):
             tok = m_ent.group(1)
@@ -207,8 +212,8 @@ def verify_rewrite_step_safety(
             return False, f"blocked_by_unconserved_entity:{tok}", tuple(checks + ["entity_conservation"])
     checks.append("entity_conservation")
 
-    # Quantity conservation: numbers/radicals in replacement must originate from excerpt
-    ex_nums = set(re.findall(r"(?:\d+(?:[.,/]\d+)?|√\d+)", excerpt))
+    # Quantity conservation: numbers/radicals in replacement must originate from excerpt (or prior verified rewrite)
+    ex_nums = set(re.findall(r"(?:\d+(?:[.,/]\d+)?|√\d+)", f"{excerpt} {prior_verified_text}"))
     rep_nums = set(re.findall(r"(?:\d+(?:[.,/]\d+)?|√\d+)", replacement))
     if not rep_nums.issubset(ex_nums):
         return False, f"blocked_by_unconserved_quantity:{sorted(rep_nums - ex_nums)}", tuple(checks + ["quantity_conservation"])
@@ -494,6 +499,14 @@ def _apply_safe_sub(
         if replacement == excerpt:
             continue
 
+        prior_verified_sent = " ".join(
+            st.normalized_excerpt
+            for st in steps
+            if st.layer1_verified
+            and st.validation_result == "VALIDATED_MEANING_PRESERVING"
+            and st.original_span[0] >= orig_sent_start
+            and st.original_span[1] <= orig_sent_end
+        )
         ok_l1, reason_l1, checks_l1 = verify_rewrite_step_safety(
             orig_sent_slice,
             orig_excerpt,
@@ -501,6 +514,7 @@ def _apply_safe_sub(
             cur,
             rule_id,
             require_polarity_guard=eff_polarity_guard,
+            prior_verified_text=prior_verified_sent,
         )
         if not ok_l1:
             steps.append(
@@ -726,8 +740,12 @@ def _apply_v15_composition(
 
     cur, pos_map = _apply_safe_sub(
         cur, norm0=norm0, pos_map=pos_map, rule_id="VN13_SEG_LENGTH_AND_PERP",
-        pattern=re.compile(rf"(?:cạnh\s+(?:bên\s+)?)?(?P<s>{_SEG})\s+(?:dài|có\s+độ\s+dài)\s+(?:bằng\s+|là\s+)?(?P<v>{_VAL})"
-                           rf"\s+và\s+vuông\s+góc\s+với\s+(?P<t>{_PERP_TARGET})", re.UNICODE),
+        pattern=re.compile(
+            rf"(?:cạnh\s+(?:bên\s+)?)?(?P<s>{_SEG})\s+"
+            + (r"(?:=\s*|(?:dài|có\s+độ\s+dài)\s+(?:bằng\s+|là\s+)?)" if use_v4 else r"(?:dài|có\s+độ\s+dài)\s+(?:bằng\s+|là\s+)?")
+            + rf"(?P<v>{_VAL})\s+và\s+vuông\s+góc\s+với\s+(?P<t>{_PERP_TARGET})",
+            re.UNICODE,
+        ),
         repl=lambda m: _len_perp(m["s"], m["v"], m["t"]), steps=steps, skip_if_cond_or_neg=True,
         scope="LOCAL_ENTITY", evidence="coordinated_predicates_of_one_segment")
     cur, pos_map = _apply_safe_sub(
@@ -803,13 +821,18 @@ def _apply_v15_composition(
         return f"{m['segs']} đôi một vuông góc, {out}" if mid else out
 
     resp = r"(?:lần\s+lượt|tương\s+ứng|theo\s+thứ\s+tự)"
+    resp_verb_pat = (
+        rf"(?:{resp}\s+(?:là\s+|bằng\s+|dài\s+)?|(?:là|bằng)\s+{resp}\s+)"
+        if use_v4
+        else rf"(?:{resp}\s+(?:là\s+|bằng\s+)?|(?:là|bằng)\s+{resp}\s+)"
+    )
     cur, pos_map = _apply_safe_sub(
         cur, norm0=norm0, pos_map=pos_map, rule_id="VN14_RESPECTIVE_VALUES",
         pattern=re.compile(
             rf"(?:(?P<legs>hai\s+cạnh\s+góc\s+vuông)\s+|(?:độ\s+dài|các\s+cạnh|các\s+đoạn(?:\s+thẳng)?|ba\s+cạnh|hai\s+cạnh)\s+)?"
             rf"(?P<segs>{_SEG_LIST}|{_SEG}(?:\s*,\s*{_SEG})+)"
             rf"(?:\s+(?P<mid>{_PERP_PAIRWISE}))?\s*(?:,\s*|\s+và\s+)?(?:\s*có\s+)?"
-            rf"(?:\s*(?:độ\s+dài|dài))?\s*(?:{resp}\s+(?:là\s+|bằng\s+)?|(?:là|bằng)\s+{resp}\s+)"
+            rf"(?:\s*(?:độ\s+dài|dài))?\s*{resp_verb_pat}"
             rf"(?P<vals>{_VAL_LIST}|{_VAL}(?:\s*,\s*{_VAL})+)", re.UNICODE),
         repl=_repl_respective, steps=steps, skip_if_cond_or_neg=True, scope="LOCAL_ENTITY_LIST",
         evidence="ordered_list_value_alignment_with_equal_lengths")
@@ -910,6 +933,19 @@ def _apply_v3_pre_closure(
             skip_if_cond_or_neg=True,
             scope="CONVERSATIONAL_OPENER",
             evidence="strip_polite_help_after_goal_verb",
+        )
+        cur, pos_map = _apply_safe_sub(
+            cur, norm0=norm0, pos_map=pos_map,
+            rule_id="VN02_PEDAGOGICAL_PAREN_NOTE",
+            pattern=re.compile(
+                r"\s*\(\s*(?i:hình\s+vẽ\s+minh\s+họa|như\s+hình\s+vẽ|hình\s+minh\s+họa|minh\s+họa|giả\s+thiết\s+chuẩn\s+bị|tham\s+khảo)[^()A-Z0-9=⊥∥√°/]*\)",
+                re.UNICODE,
+            ),
+            repl="",
+            steps=steps,
+            skip_if_cond_or_neg=True,
+            scope="CONVERSATIONAL_OPENER",
+            evidence="strip_non_mathematical_pedagogical_parenthetical",
         )
     # General conversational/classroom wrappers & trailing polite discourse particles (strictly non-conditional/non-negated)
     cur, pos_map = _apply_safe_sub(
@@ -1121,6 +1157,21 @@ def _apply_v3_pre_closure(
         evidence="decompose_embedded_simulation_declaration_into_premise_and_request",
     )
 
+    if use_v4:
+        cur, pos_map = _apply_safe_sub(
+            cur, norm0=norm0, pos_map=pos_map,
+            rule_id="VN05_CON_ADDITIVE",
+            pattern=re.compile(
+                r",\s*còn\s+(?=(?:(?:ba|các|hai)\s+(?:cạnh|đoạn(?:\s+thẳng)?)|cạnh(?:\s+bên)?|đoạn(?:\s+thẳng)?|[A-Z][0-9']*'?[A-Z][0-9']*'?)\b)",
+                re.UNICODE,
+            ),
+            repl=", ",
+            steps=steps,
+            skip_if_cond_or_neg=True,
+            skip_if_sentence_neg=True,
+            scope="CONTRASTIVE_FACT",
+            evidence="non_conditional_additive_con_clause",
+        )
     cur, pos_map = _apply_v15_composition(cur, norm0=norm0, pos_map=pos_map, steps=steps, use_v4=use_v4)
     cur, pos_map = _apply_safe_sub(
         cur, norm0=norm0, pos_map=pos_map,
@@ -2145,16 +2196,7 @@ def _apply_v4_p13_surface_closure(
     return cur, pos_map
 
 
-def normalize_for_slm_grounding(
-    raw_text: str,
-    *,
-    normalizer_version: str = "v2",
-) -> VerifiedNormalizationResult:
-    """Apply conservative, span-audited Vietnamese geometry surface canonicalization.
-
-    Pass ``normalizer_version="v1"`` for frozen AXO HYBRID /6, ``"v2"`` (default)
-    for AXO HYBRID /7, or ``"v3"`` for AXO HYBRID /9 deterministic language closure.
-    """
+def _resolve_normalizer_flags(normalizer_version: str) -> tuple[bool, bool, bool, str]:
     norm_req = str(normalizer_version or "v2").strip().lower()
     use_v4 = norm_req in ("v4", "4", SLM_VERIFIED_NORMALIZER_V4_VERSION)
     use_v3 = use_v4 or (norm_req in ("v3", "3", SLM_VERIFIED_NORMALIZER_V3_VERSION))
@@ -2168,14 +2210,12 @@ def normalize_for_slm_grounding(
             else (SLM_VERIFIED_NORMALIZER_VERSION if use_v2 else SLM_VERIFIED_NORMALIZER_V1_VERSION)
         )
     )
+    return use_v2, use_v3, use_v4, out_ver
 
-    norm0 = normalize_problem_text(raw_text or "")
-    norm0_to_raw = _build_norm0_to_raw_map(raw_text or "", norm0)
-    steps: list[VerifiedNormalizationStep] = []
-    ambiguity_flags: list[dict[str, Any]] = []
 
-    # 1. Typo detection guard (§6.C2): detect and NEVER auto-rewrite
+def _find_typo_flags(norm0: str, *, use_v2: bool) -> list[dict[str, Any]]:
     checks = _TYPO_CHECKS + (_TYPO_CHECKS_V2_EXTRA if use_v2 else ())
+    ambiguity_flags: list[dict[str, Any]] = []
     for tag, pat in checks:
         for m in pat.finditer(norm0):
             ambiguity_flags.append(
@@ -2186,6 +2226,38 @@ def normalize_for_slm_grounding(
                     "span": [m.start(), m.end()],
                 }
             )
+    return ambiguity_flags
+
+
+def detect_ambiguous_typos(
+    raw_text: str,
+    *,
+    normalizer_version: str = "v4",
+) -> tuple[dict[str, Any], ...]:
+    """Detect non-autocorrectable Vietnamese geometry typos without running full normalization or SequenceMatcher."""
+    use_v2, _use_v3, _use_v4, _out_ver = _resolve_normalizer_flags(normalizer_version)
+    norm0 = normalize_problem_text(raw_text or "")
+    return tuple(_find_typo_flags(norm0, use_v2=use_v2))
+
+
+def normalize_for_slm_grounding(
+    raw_text: str,
+    *,
+    normalizer_version: str = "v2",
+) -> VerifiedNormalizationResult:
+    """Apply conservative, span-audited Vietnamese geometry surface canonicalization.
+
+    Pass ``normalizer_version="v1"`` for frozen AXO HYBRID /6, ``"v2"`` (default)
+    for AXO HYBRID /7, or ``"v3"`` for AXO HYBRID /9 deterministic language closure.
+    """
+    use_v2, use_v3, use_v4, out_ver = _resolve_normalizer_flags(normalizer_version)
+
+    norm0 = normalize_problem_text(raw_text or "")
+    norm0_to_raw = _build_norm0_to_raw_map(raw_text or "", norm0)
+    steps: list[VerifiedNormalizationStep] = []
+
+    # 1. Typo detection guard (§6.C2): detect and NEVER auto-rewrite
+    ambiguity_flags = _find_typo_flags(norm0, use_v2=use_v2)
     if ambiguity_flags:
         return VerifiedNormalizationResult(
             normalizer_version=out_ver,
@@ -2777,7 +2849,7 @@ def normalize_for_slm_grounding(
             cur, norm0=norm0, pos_map=pos_map,
             rule_id="VN05_CHIEU_CAO_PRISM",
             pattern=re.compile(
-                rf"(\s*,\s*|\s+và\s+|\s+với\s+)chiều\s+cao\s+([A-Z][0-9]*'*[A-Z][0-9]*'*)=({_QTY_CHAR})",
+                rf"(\s*,\s*|\s+và\s+|\s+với\s+)chiều\s+cao\s+([A-Z][0-9]*'*[A-Z][0-9]*'*)\s*(?:=|(?:có\s+độ\s+dài\s+)?bằng|là)\s*({_QTY_CHAR})",
                 re.IGNORECASE | re.UNICODE,
             ),
             repl=_repl_prism_height,
@@ -2822,7 +2894,7 @@ def normalize_for_slm_grounding(
         cur, norm0=norm0, pos_map=pos_map,
         rule_id="VN05_HAY_TIM_GOAL",
         pattern=re.compile(
-            r"\b(?:Hãy\s+(?:xác\s+định|tìm|tính|cho\s+biết)|Tìm)\s+(?=thể\s+tích|khoảng\s+cách|góc|diện\s+tích|độ\s+dài|tỉ\s+số)",
+            r"\b(?:(?:Các\s+em|Em|Bạn)\s+hãy\s+(?:xác\s+định|tìm|tính|cho\s+biết)|Hãy\s+(?:xác\s+định|tìm|tính|cho\s+biết)|Tìm)\s+(?=thể\s+tích|khoảng\s+cách|góc|diện\s+tích|độ\s+dài|tỉ\s+số|bán\s+kính)",
             re.IGNORECASE | re.UNICODE,
         ),
         repl="Tính ",
@@ -2839,6 +2911,35 @@ def normalize_for_slm_grounding(
         scope="GOAL_MARKER",
         evidence="compact_goal_noun_phrase",
     )
+    if use_v4:
+        cur, pos_map = _apply_safe_sub(
+            cur, norm0=norm0, pos_map=pos_map,
+            rule_id="VN05_GOAL_CUA_KHOI",
+            pattern=re.compile(
+                r"\bthể\s+tích\s+của\s+(?:khối|hình)\s+(chóp|lăng\s+trụ|hộp|tứ\s+diện|lập\s+phương)"
+                r"(?:\s+(?:đứng|đều|chữ\s+nhật|tam\s+giác(?:\s+đều)?|tứ\s+giác(?:\s+đều)?|lục\s+giác(?:\s+đều)?))*"
+                r"\s+(?=[A-Z][A-Za-z0-9']*\.?[A-Z0-9']+)",
+                re.IGNORECASE | re.UNICODE,
+            ),
+            repl=r"thể tích khối \1 ",
+            steps=steps,
+            skip_if_cond_or_neg=True,
+            scope="GOAL_MARKER",
+            evidence="compact_goal_cua_solid_phrase",
+        )
+        cur, pos_map = _apply_safe_sub(
+            cur, norm0=norm0, pos_map=pos_map,
+            rule_id="VN05_RATIO_QUOTIENT_TO_PRODUCT",
+            pattern=re.compile(
+                r"(?<![A-Za-zÀ-Ỹà-ỹ0-9'/])([A-Z][0-9']*'?[A-Z][0-9']*'?)\s*/\s*([A-Z][0-9']*'?[A-Z][0-9']*'?)\s*(?:=|bằng)\s*(\d+\s*/\s*\d+)(?![A-Za-z0-9'])",
+                re.UNICODE,
+            ),
+            repl=lambda m: f"{m.group(1)} = {''.join(m.group(3).split())} {m.group(2)}",
+            steps=steps,
+            skip_if_cond_or_neg=True,
+            scope="LOCAL_ENTITY",
+            evidence="segment_quotient_ratio_to_scalar_multiple",
+        )
 
     if use_v3:
         cur, pos_map = _apply_v3_short_forms(cur, norm0=norm0, pos_map=pos_map, steps=steps)
@@ -2882,6 +2983,7 @@ __all__ = [
     "SLM_VERIFIED_NORMALIZER_VERSION",
     "VerifiedNormalizationResult",
     "VerifiedNormalizationStep",
+    "detect_ambiguous_typos",
     "normalize_for_slm_grounding",
     "sentence_has_unsafe_polarity_or_role",
     "verify_rewrite_step_safety",

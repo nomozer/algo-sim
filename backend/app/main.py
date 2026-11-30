@@ -1124,10 +1124,15 @@ MISSING_KEY_MSG = (
 #       + Phase E `_cached_regex` parser parity + `AXO_DYNAMIC_CONSTRUCTION_MODE="experimental"` Optimized M0 process-worker
 #       source default cutover (`HYBRID_ROUTE_MODE="live"` retained pending `typed-fact-next/2` curved/sphere fix);
 #       rows `161:route-d` / `161:route-d:dyn:*` MISS (`tests/test_cache_candidate_162_invalidation.py`).
-CACHE_VERSION = "162"
+# 163 — 2026-11-30 (local-native-default-adoption, Candidate 163): switch `HYBRID_ROUTE_MODE` source default from
+#       `live` to `local-only-scoped` (`0` external AI calls, `GEMINI_API_KEY` not required by default; explicit `live`/
+#       `local-first` preserved), `local-curved-sphere-lowering/2`, `slm_verified_normalizer` v4 closure & cgroup threads;
+#       rows `162:route-d` / `162:route-d:dyn:*` MISS (`tests/test_cache_candidate_163_invalidation.py`).
+CACHE_VERSION = "163"
 
-#: Hai chế độ hợp lệ của kiến trúc chính thức Hybrid `/4` do máy chủ sở hữu:
-#: - `live` (mặc định): trích xuất có cấu trúc qua Gemini (`typed-fact-next/2`) khi cấu hình `GEMINI_API_KEY`.
+#: Chế độ định tuyến Hybrid `/4` do máy chủ sở hữu:
+#: - `local-only-scoped` (mặc định sản phẩm): local parser / lowering / normalizer v4 / `AxoV9` (`0` gọi AI ngoài).
+#: - `live` / `local-first` / `local-shadow`: chế độ opt-in có provider ngoài khi cấu hình `ALLOW_LIVE_AI=1` và `GEMINI_API_KEY`.
 #: - `staging-replay`: chạy đường `/4` với kho trích xuất đã ghi (`HYBRID_REPLAY_CORPUS`), đánh dấu mô phỏng tường minh.
 HYBRID_ROUTE_MODES = (
     "live",
@@ -1143,11 +1148,11 @@ LOCAL_ONLY_HYBRID_MODES = ("local-slm", "offline-lab", "local-only-scoped", "loc
 
 
 def hybrid_route_mode() -> str:
-    """Đọc chế độ định tuyến Hybrid `/4`. Trống/chưa đặt ⇒ `live` (mặc định sản phẩm).
+    """Đọc chế độ định tuyến Hybrid `/4`. Trống/chưa đặt ⇒ `local-only-scoped` (mặc định cục bộ).
     Giá trị lạ (kể cả `off` đã ngừng sử dụng) ⇒ `invalid` để fail-closed HTTP 503, không lùi về kiến trúc cũ."""
     raw = os.getenv("HYBRID_ROUTE_MODE")
     if raw is None or not raw.strip():
-        return "live"
+        return "local-only-scoped"
     cleaned = raw.strip()
     return cleaned if cleaned in HYBRID_ROUTE_MODES else "invalid"
 
@@ -1630,24 +1635,29 @@ async def _analyze_hybrid_route(
         resolve_hybrid_gemini_model,
     )
 
-    if mode == "staging-replay":
-        corpus_path = os.getenv("HYBRID_REPLAY_CORPUS", "")
-        plan = await run_in_threadpool(prepare_staging_replay, text, corpus_path)
-        if plan is None:
-            return _hybrid_infra_error("STAGING_CORPUS_UNAVAILABLE")
-    elif mode == "local-slm":
-        plan = await run_in_threadpool(prepare_local_slm_hybrid, text)
-    elif mode in ("offline-lab", "local-only-scoped", "local-only-general"):
-        plan = await run_in_threadpool(lambda: prepare_local_slm_v9_hybrid(text, mode_tag=mode))
-    elif mode == "local-shadow":
-        model_name = resolve_hybrid_gemini_model()
-        plan = await run_in_threadpool(prepare_local_shadow_hybrid, text, model=model_name)
-    elif use_local_first:
-        model_name = resolve_hybrid_gemini_model()
-        plan = await run_in_threadpool(prepare_local_first_hybrid, text, model=model_name)
-    else:
-        model_name = resolve_hybrid_gemini_model()
-        plan = await run_in_threadpool(prepare_live_hybrid, text, model=model_name)
+    from app.ai.local_slm_runtime import LocalSlmRuntimeError
+
+    try:
+        if mode == "staging-replay":
+            corpus_path = os.getenv("HYBRID_REPLAY_CORPUS", "")
+            plan = await run_in_threadpool(prepare_staging_replay, text, corpus_path)
+            if plan is None:
+                return _hybrid_infra_error("STAGING_CORPUS_UNAVAILABLE")
+        elif mode == "local-slm":
+            plan = await run_in_threadpool(prepare_local_slm_hybrid, text)
+        elif mode in ("offline-lab", "local-only-scoped", "local-only-general"):
+            plan = await run_in_threadpool(lambda: prepare_local_slm_v9_hybrid(text, mode_tag=mode))
+        elif mode == "local-shadow":
+            model_name = resolve_hybrid_gemini_model()
+            plan = await run_in_threadpool(prepare_local_shadow_hybrid, text, model=model_name)
+        elif use_local_first:
+            model_name = resolve_hybrid_gemini_model()
+            plan = await run_in_threadpool(prepare_local_first_hybrid, text, model=model_name)
+        else:
+            model_name = resolve_hybrid_gemini_model()
+            plan = await run_in_threadpool(prepare_live_hybrid, text, model=model_name)
+    except LocalSlmRuntimeError as exc:
+        return _hybrid_infra_error(exc.reason_code or "INVALID_LOCAL_SLM_MODEL", local_only=is_local_only)
 
     response, state = None, "none"
     if plan.cache_key is not None:

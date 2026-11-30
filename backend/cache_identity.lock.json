@@ -1,16 +1,16 @@
 {
   "khai": "Cặp (CACHE_VERSION ↔ môi trường sinh ngữ nghĩa). Sinh bởi `scripts/lock_cache_identity.py`; đừng sửa tay. Khoá bởi `tests/test_cache_identity.py`.",
-  "cache_version": "162",
-  "semantic_environment_hash": "f6d4883560d495781c85459a86de11e22f3907c5ce79b8ddb5ed54c6990dd517",
+  "cache_version": "163",
+  "semantic_environment_hash": "a02e4fa780169daed0821141cb08df0f4fecb5cebc58047d0917cc3879fcec20",
   "components": {
     "prompts": "cb272862541ae2dcdeb4ede7535c4b36f14e6abc739321ff32ae60fea592a385",
     "grammar_card": "fb2b54383009021f1e176f027de9f9583d1168d53af8b0f8da79043276d6d748",
     "synthesis_schema": "7c7b180dd48ce2655a04ea879bf098a85e807bb0f625b6a0052fecd2641962f4",
     "analyze_schema": "db5766412e45d974b5966ab7cef3d7d630f94595d8890ad776e3d9d7e1f74f9e",
     "capability": "f1518bb80fe7434208427019ec20c8d8991d886ac5cd3c3ff54732633e2b5f50",
-    "typed_fact_next_surface": "33197a45e0620d94a669047b47907479d1e7f07b1dc76e7c6abd75ada7a6df14",
-    "model1_semantic_fingerprint": "303852162f03cae3cb1dcd9c684675a196f27e97d28ea45910f6cf112bc3dd68",
+    "typed_fact_next_surface": "958f0a2f68a412a4bb1cb5c9c190d295c23ec04e6594d479f84fbb36bb72adc2",
+    "model1_semantic_fingerprint": "26d6d94643907486658636ff870da39d24bde3ab606591ff1945ff66e9eea10c",
     "dynamic_construction_surface": "8f3324bab669d705ec264242c3b97dd76de67dd05f78e386c346b702fb569ce8",
-    "hybrid_route_surface": "12a78cae3695fbb18fc01d5f2d65a8fab476c02dd68d85e833ff2841ab7853bf"
+    "hybrid_route_surface": "28b2881de68d87023dbf444d6400a602034d7cb7ee3623cf340a69a1bc955c29"
   }
 }

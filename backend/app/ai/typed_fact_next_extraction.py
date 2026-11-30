@@ -56,7 +56,9 @@ class ReplayExtractor:
 TYPED_FACT_NEXT_SYSTEM_INSTRUCTION = (
     "Chỉ trích dữ kiện theo lược đồ typed-fact-next/2 (schema_version='typed-fact-next/2'); chép nguyên văn từng ký tự "
     "của problem_text và mọi quote từ đề gốc (kể cả khi đề gõ nhầm chính tả; không diễn đạt lại, không tự sửa chữ, "
-    "không thêm/bớt khoảng trắng). length_unit là 'a' nếu độ dài trong đề chứa tham số a, ngược lại là '1'. "
+    "không thêm/bớt khoảng trắng). length_unit là 'a' nếu độ dài trong đề chứa tham số a, ngược lại là '1'; KỂ CẢ KHI "
+    "length_unit='a', mọi giá trị độ dài/cạnh/bán kính/chiều cao ('value=2a', 'side=2a', 'value=a√3', 'radius=3a', "
+    "'height=4a') PHẢI GIỮ NGUYÊN CHỮ 'a' y như trong quote gốc, TUYỆT ĐỐI KHÔNG bỏ 'a' thành số trần ('2', '3'). "
     "Không tính toán, không chọn phép dựng, không sinh toạ độ hoặc mã. Không biến mệnh đề phủ định, điều kiện "
     "('nếu … thì') hay mệnh đề yêu cầu chứng minh thành premises.\n"
     "Quy ước chuỗi khoá=giá_trị trên wire: các mảng args, operands, target, params, constraints và vertex_bindings là "
@@ -64,10 +66,13 @@ TYPED_FACT_NEXT_SYSTEM_INSTRUCTION = (
     "hoặc 'khoá=P1,P2,...' phân tách bằng dấu phẩy cho danh sách nhãn điểm (ví dụ 'vertices=A,B,C,D', 'line=S,A', "
     "'segment=S,@o1'); bỏ qua các trường tuỳ chọn không dùng (không điền chuỗi rỗng).\n"
     "1. solids: solid_type thuộc {pyramid, prism, cylinder, cone, sphere, cone_frustum}. pyramid ghi notation dạng "
-    "Đỉnh.Đáy (S.ABC, S.ABCD; tứ diện ABCD ghi A.BCD); prism ghi Đáy1.Đáy2 (ABC.A'B'C', ABCD.A'B'C'D'); khối tròn xoay "
-    "không đặt tên ghi notation='()' (tham số center, apex_or_top, rim_point, radius, height, circumscribes, inscribed_in "
-    "ghi vào solids.params dạng 'radius=2', 'circumscribes=s1'; vertex_bindings chỉ dùng khi nhiều khối khác tên đỉnh "
-    "chung dạng 'local=canonical').\n"
+    "Đỉnh.Đáy (S.ABC, S.ABCD; tứ diện ABCD ghi A.BCD); prism ghi Đáy1.Đáy2 (ABC.A'B'C', ABCD.A'B'C'D'); hình nón/trụ/cầu: "
+    "nếu đề CÓ tên như (N), (T), (S), S.O, O.O', O thì BẮT BUỘC chép nguyên văn notation='(N)' / '(T)' / '(S)' / 'S.O', "
+    "CHỈ ghi notation='()' khi đề KHÔNG đặt tên ký hiệu (vd mặt cầu ngoại tiếp/nội tiếp không tên). Tham số "
+    "center, apex_or_top, rim_point, radius, height, circumscribes, inscribed_in ghi vào solids.params dạng "
+    "'radius=3a', 'height=4a', 'circumscribes=s1'; mặt cầu ngoại tiếp/nội tiếp chỉ ghi 'circumscribes=s1' hoặc "
+    "'inscribed_in=s1' trong params (KHÔNG đặt radius/height vào mặt cầu ngoại tiếp/nội tiếp); nón/trụ/cầu độc lập ghi "
+    "quote bao trọn câu khai khối và bán kính/chiều cao; vertex_bindings chỉ dùng khi nhiều khối khác tên đỉnh chung dạng 'local=canonical'.\n"
     "2. premises (gán solid_id của khối chứa giả thiết; mọi quote trong premises PHẢI chứa cả từ khoá vị từ hình học lẫn "
     "tên các đỉnh/khối liên quan): chỉ dùng kind chuẩn và đúng khoá trong args: "
     "regular_pyramid ['apex=S','base=A,B,C,...']; "
@@ -78,9 +83,9 @@ TYPED_FACT_NEXT_SYSTEM_INSTRUCTION = (
     "premise này, KHÔNG tách thành segment_length 'cạnh 2'); "
     "rectangle ['vertices=A,B,C,D'] (chỉ khi đề nêu hình chữ nhật); "
     "right_angle ['vertex=A','rays=B,C'] (vertex là đỉnh góc vuông, rays là 2 điểm trên 2 cạnh góc vuông); "
-    "segment_length ['segment=S,A','value=2'] (dùng cho mọi độ dài cạnh/đoạn có tên 2 mút như SA=2, AA'=5, MM'=5 — không ghi "
+    "segment_length ['segment=S,A','value=2a'] (dùng cho mọi độ dài cạnh/đoạn có tên 2 mút như SA=2a, AA'=5, MM'=5 — không ghi "
     "thành height); "
-    "height ['value=2', tuỳ chọn 'solid=s1'] (chỉ khi đề nêu chữ chiều cao/đường cao bằng số mà không ghi theo đoạn 2 mút); "
+    "height ['value=2a', tuỳ chọn 'solid=s1'] (chỉ khi đề nêu chữ chiều cao/đường cao bằng số mà không ghi theo đoạn 2 mút); "
     "equal_length ['segment_a=S,A','segment_b=S,B']; "
     "perpendicular_line_plane ['line=S,A','plane=A,B,C,...'] (dùng cho 'SA vuông góc (ABCD)'); "
     "perpendicular_lines ['line1=S,A','line2=B,C']; "
@@ -127,8 +132,10 @@ TYPED_FACT_NEXT_SYSTEM_INSTRUCTION = (
     "goal_type thuộc {distance, angle, volume, area, lateral_area, radius}; độ dài đoạn thẳng dùng goal_type='distance' "
     "với target=['segment=S,@o1']; khoảng cách điểm–mặt/đường dùng target=['point=@h1','plane=S,C,D'] hoặc "
     "['point=@h1','line=S,C']; góc dùng target=['line=A,@m1','plane=A,B,C,D'] hoặc ['line1=...','line2=...']; "
-    "thể tích khối dùng target=['solid_id=s1']; diện tích thiết diện dùng target=['section_id=sec1']; diện tích đa giác "
-    "dùng target=['polygon=A,B,@m1'].\n"
+    "thể tích khối dùng target=['solid=s1'] (hoặc ['solid_id=s1']); BÁN KÍNH mặt cầu (radius), DIỆN TÍCH XUNG QUANH "
+    "hình nón/hình trụ (lateral_area), và DIỆN TÍCH mặt cầu / DIỆN TÍCH TOÀN PHẦN hình nón/hình trụ (area) BẮT BUỘC dùng "
+    "target=['solid=<solid_id>'] (TUYỆT ĐỐI KHÔNG ghi ['solid_id=...'] cho radius/lateral_area/area); "
+    "bán kính/diện tích thiết diện dùng target=['section_id=sec1']; diện tích đa giác dùng target=['polygon=A,B,@m1'].\n"
     "6. unresolved: chỉ dùng cho mệnh đề không thể biểu diễn trung thực vào lược đồ mà không đoán — mơ hồ nhiều cách "
     "hiểu (kind='ambiguous'), thiếu toán hạng/tên đỉnh/kích thước bắt buộc (kind='missing_operand'), thuật ngữ lạ "
     "(kind='unrecognized_term'), hoặc khái niệm ngoài lược đồ như toạ độ Oxyz, hình chóp cụt đa diện, cực trị min/max, "
@@ -940,6 +947,122 @@ def _repair_unresolved_clarifications(out: dict[str, Any], text: str) -> None:
     out["math_goals"] = kept_mgs
 
 
+_CURVED_NOTATION_BY_TYPE = {
+    "cone": re.compile(r"(?:hình|khối)\s+nón\s+(?P<not>\([A-Z][0-9]*'*\))"),
+    "cylinder": re.compile(r"(?:hình|khối)\s+trụ\s+(?P<not>\([A-Z][0-9]*'*\))"),
+    "sphere": re.compile(r"(?:mặt|khối)\s+cầu\s+(?P<not>\([A-Z][0-9]*'*\))"),
+}
+_A_LENGTH_TOKEN_RE = re.compile(
+    r"(?<![A-Za-z0-9'])(?:\d+(?:\.\d+)?a(?:\s*√\d+)?(?:/\d+)?|a√\d+(?:/\d+)?|\d*√\d+a(?:/\d+)?)(?![A-Za-z0-9'])"
+)
+
+
+def _strip_a_unit(tok: str) -> str:
+    compact = re.sub(r"\s+", "", tok)
+    if compact.startswith("a√"):
+        return compact[1:]
+    return re.sub(r"a", "", compact)
+
+
+def _restore_symbolic_unit_a(out: dict[str, Any], text: str) -> None:
+    """Restore stripped `'a'` on verbatim length quantities when `length_unit == 'a'` and quote unambiguously proves `<v>a`."""
+    if out.get("length_unit") != "a":
+        return
+
+    def _try_restore(val: Any, quote: str) -> Any:
+        if not isinstance(val, str) or not quote or quote not in text:
+            return val
+        raw = re.sub(r"\s+", "", val.strip())
+        if not raw or "a" in raw or not re.fullmatch(r"(?:\d+(?:\.\d+)?|\d*√\d+)(?:/\d+)?", raw):
+            return val
+        # Refuse repair if bare numeric value itself appears after a quantifier in quote (prevents masking wrong_value).
+        if re.search(rf"(?:=|cạnh|bằng|cao|kính)\s*{re.escape(raw)}(?![0-9a-zA-Z'√/])", quote):
+            return val
+        cands = sorted({
+            re.sub(r"\s+", "", m.group(0))
+            for m in _A_LENGTH_TOKEN_RE.finditer(quote)
+            if _strip_a_unit(m.group(0)) == raw
+        })
+        return cands[0] if len(cands) == 1 else val
+
+    for s in out.get("solids") or ():
+        if not isinstance(s, dict):
+            continue
+        q = str(s.get("quote") or "")
+        for fld in ("radius", "height"):
+            if fld in s:
+                s[fld] = _try_restore(s[fld], q)
+
+    for p in out.get("premises") or ():
+        if not isinstance(p, dict):
+            continue
+        kind = p.get("kind")
+        args = p.get("args")
+        q = str(p.get("quote") or "")
+        if not isinstance(args, dict):
+            continue
+        if kind in ("regular_polygon", "base_is_square", "base_is_equilateral_triangle", "base_is_regular_polygon", "rhombus"):
+            if "side" in args:
+                args["side"] = _try_restore(args["side"], q)
+        elif kind in ("segment_length", "height"):
+            if "value" in args:
+                args["value"] = _try_restore(args["value"], q)
+
+
+def _repair_curved_solid_wire_shapes(out: dict[str, Any], text: str) -> None:
+    """W1 + W2 wire closure: recover named standalone curved notation and whole-solid target={'solid': sid}."""
+    solids = [s for s in out.get("solids") or () if isinstance(s, dict) and isinstance(s.get("solid_id"), str)]
+    by_id = {s["solid_id"]: s for s in solids}
+
+    # W2: standalone cone/cylinder/sphere with missing/unparenthesized notation when quote/text names (N)/(T)/(S)
+    for s in solids:
+        stype = s.get("solid_type")
+        if stype not in _CURVED_NOTATION_BY_TYPE or s.get("circumscribes") or s.get("inscribed_in"):
+            continue
+        cur_not = str(s.get("notation") or "").strip()
+        if cur_not != "()" and not re.fullmatch(r"[A-Z][0-9]*'*", cur_not):
+            continue
+        q = str(s.get("quote") or "")
+        pat = _CURVED_NOTATION_BY_TYPE[stype]
+        found = sorted({m.group("not") for m in pat.finditer(q)}) if q in text else []
+        if not found and sum(1 for o in solids if o.get("solid_type") == stype and not o.get("circumscribes") and not o.get("inscribed_in")) == 1:
+            found = sorted({m.group("not") for m in pat.finditer(text)})
+        if len(found) == 1 and (cur_not == "()" or found[0] == f"({cur_not})"):
+            s["notation"] = found[0]
+
+    # W1: whole-solid curved/sphere measurement goals (`radius`, `lateral_area`, `area`) -> target={'solid': sid}
+    for mg in out.get("math_goals") or ():
+        if not isinstance(mg, dict) or mg.get("kind") != "measurement":
+            continue
+        gtype = mg.get("goal_type")
+        if gtype not in ("radius", "lateral_area", "area"):
+            continue
+        tgt = mg.get("target")
+        if isinstance(tgt, dict) and set(tgt) == {"solid_id"} and isinstance(tgt.get("solid_id"), str):
+            sid = tgt["solid_id"].strip()
+        elif tgt == {} and isinstance(mg.get("solid_id"), str):
+            sid = mg["solid_id"].strip()
+        else:
+            continue
+        solid = by_id.get(sid)
+        if solid is None:
+            continue
+        stype = solid.get("solid_type")
+        mg_q = str(mg.get("quote") or "")
+        low = mg_q.lower()
+        if not mg_q or mg_q not in text or "thiết diện" in low:
+            continue
+        if gtype == "radius" and stype == "sphere" and "bán kính" in low:
+            mg["target"] = {"solid": sid}
+        elif gtype == "lateral_area" and stype in ("cone", "cylinder") and "xung quanh" in low:
+            mg["target"] = {"solid": sid}
+        elif gtype == "area" and "xung quanh" not in low and "đáy" not in low:
+            if stype == "sphere" and ("mặt cầu" in low or "khối cầu" in low):
+                mg["target"] = {"solid": sid}
+            elif stype in ("cone", "cylinder") and "toàn phần" in low:
+                mg["target"] = {"solid": sid}
+
+
 def _repair_observed_wire_shapes(out: dict[str, Any]) -> dict[str, Any]:
     text = out.get("problem_text")
     if not isinstance(text, str):
@@ -949,6 +1072,8 @@ def _repair_observed_wire_shapes(out: dict[str, Any]) -> dict[str, Any]:
     _named_described_points_to_premises(out, single)
     _repair_square_premises(out, text)
     _repair_restated_premises(out, text, single)
+    _repair_curved_solid_wire_shapes(out, text)
+    _restore_symbolic_unit_a(out, text)
     _repair_simulation_goal_target_refs(out)
     _repair_unresolved_clarifications(out, text)
     return out

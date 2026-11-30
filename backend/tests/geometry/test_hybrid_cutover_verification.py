@@ -143,7 +143,8 @@ def test_default_analyze_route_call_graph_and_retired_legacy_absence(monkeypatch
 
     from tests.cache_policy import assert_cache_policy_at_least
     assert_cache_policy_at_least(132)
-    assert M.hybrid_route_mode() == "live"
+    assert M.hybrid_route_mode() == "local-only-scoped"
+    monkeypatch.setenv("HYBRID_ROUTE_MODE", "live")
 
     # Physical retirement & module-closure checks
     assert not (APP_DIR / "ai" / "pipeline.py").exists()
@@ -247,7 +248,7 @@ def test_api_analyze_11_scenarios_cache_isolation_and_fail_closed_modes(monkeypa
     from tests.geometry.test_final_backend_product_completion import _c26_row
 
     monkeypatch.delenv("ALLOW_LIVE_AI", raising=False)
-    monkeypatch.delenv("HYBRID_ROUTE_MODE", raising=False)
+    monkeypatch.setenv("HYBRID_ROUTE_MODE", "live")
     monkeypatch.setenv("GEMINI_API_KEY", "unit-test-offline-stub-key")
 
     # 1. Valid constrained-section pyramid (`K-A01`)

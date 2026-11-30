@@ -4276,6 +4276,7 @@ def run_local_slm_extraction(
     split_dense_clauses: bool | None = None,
     timeout_s: float | None = None,
     deadline_monotonic: float | None = None,
+    precomputed_norm: VerifiedNormalizationResult | None = None,
 ) -> LocalSlmExtractionResult:
     """Run local SLM semantic extraction + deterministic source grounding."""
     norm_raw = normalize_problem_text(problem_text or "")
@@ -4360,7 +4361,14 @@ def run_local_slm_extraction(
     working_text = norm_input
     t_norm0 = time.perf_counter()
     if eff_use_norm:
-        norm_res = normalize_for_slm_grounding(norm_input, normalizer_version=eff_norm_ver)
+        if (
+            precomputed_norm is not None
+            and not comp_analysis.mapped.diacritic_projected
+            and precomputed_norm.canonical_text == norm_input
+        ):
+            norm_res = precomputed_norm
+        else:
+            norm_res = normalize_for_slm_grounding(norm_input, normalizer_version=eff_norm_ver)
         working_text = norm_res.canonical_text
         if norm_res.typo_detected:
             prep_ms = round((time.perf_counter() - t_prep0) * 1000.0, 3)

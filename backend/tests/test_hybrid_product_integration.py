@@ -97,15 +97,15 @@ def staging_env(tmp_path, monkeypatch):
     yield prism, contradict, corpus_path
 
 
-def test_default_hybrid_route_mode_is_live_and_off_or_unknown_is_invalid(monkeypatch):
+def test_default_hybrid_route_mode_is_local_only_scoped_and_off_or_unknown_is_invalid(monkeypatch):
     monkeypatch.delenv("HYBRID_ROUTE_MODE", raising=False)
-    assert main_module.hybrid_route_mode() == "live"
+    assert main_module.hybrid_route_mode() == "local-only-scoped"
     for invalid_mode in ("off", "unexpected-mode"):
         monkeypatch.setenv("HYBRID_ROUTE_MODE", invalid_mode)
         assert main_module.hybrid_route_mode() == "invalid"
     monkeypatch.delenv("HYBRID_ROUTE_MODE", raising=False)
     ident = runtime_identity()
-    assert ident["hybrid_route"]["mode"] == "live"
+    assert ident["hybrid_route"]["mode"] == "local-only-scoped"
     assert ident["hybrid_route"]["enabled"] is True
     assert ident["hybrid_route"]["adapter_version"] == "hybrid-simulation-adapter/4" 
 

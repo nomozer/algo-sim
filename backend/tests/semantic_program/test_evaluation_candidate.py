@@ -719,6 +719,15 @@ class TestIntegratedCandidateLineageAndIsolation:
         "backend/app/ai/_cached_regex.py",
         "backend/app/ai/compositional_clause_analysis.py",
     ]
+    LOCAL_NATIVE_DEFAULT_ADOPTION_CORE_CHANGES = [
+        "backend/app/ai/adaptive_input_router.py",
+        "backend/app/ai/hybrid_offline.py",
+        "backend/app/ai/local_curved_sphere_lowering.py",
+        "backend/app/ai/local_slm_extractor.py",
+        "backend/app/ai/local_slm_runtime.py",
+        "backend/app/ai/slm_verified_normalizer.py",
+        "backend/app/ai/typed_fact_next_extraction.py",
+    ]
     RUN_LOGS = (
         ROOT
         / "docs"
@@ -765,8 +774,9 @@ class TestIntegratedCandidateLineageAndIsolation:
         # the integration branch (Session 1/2 changed core paths on purpose); 160 = the local-first fixes (owner decision,
         # run local-first-cutover-acceptance) after main 7a9dc97bc was merged in; 161 = semantic grounding v4, local-first
         # full chain and Model 2 on the hook (run semantic-grounding-adaptive-construction, owner decision Phase 12);
-        # 162 = Stage 2 independent component cutover (DC experimental M0 default, Phase E cached regex parity).
-        assert manifest["cache_version"] == CACHE_VERSION == "162"
+        # 162 = Stage 2 independent component cutover (DC experimental M0 default, Phase E cached regex parity);
+        # 163 = local-native-default-adoption (`HYBRID_ROUTE_MODE=local-only-scoped`, lowering/2, normalizer v4 closure).
+        assert manifest["cache_version"] == CACHE_VERSION == "163"
 
         pre_main = json.loads(self.INTEGRATED_PRE_MAIN_ARCHIVE.read_text(encoding="utf-8"))
         assert pre_main["cache_version"] == "159" and pre_main["commit_ngan"] == "82f065dcd"
@@ -776,6 +786,7 @@ class TestIntegratedCandidateLineageAndIsolation:
             set(self.LOCAL_FIRST_CORE_CHANGES)
             | set(self.SEMANTIC_GROUNDING_CORE_CHANGES)
             | set(self.PRODUCTION_RUNTIME_CUTOVER_CORE_CHANGES)
+            | set(self.LOCAL_NATIVE_DEFAULT_ADOPTION_CORE_CHANGES)
         )
 
         res = fz.verify_historical_candidate(CANDIDATE, check_git_provenance=True)
@@ -831,7 +842,7 @@ class TestIntegratedCandidateLineageAndIsolation:
         spec.loader.exec_module(lock_mod)
 
         real_lock = json.loads(lock_mod.KHOA.read_text(encoding="utf-8"))
-        assert real_lock["cache_version"] == CACHE_VERSION == "162"  # 158 pre-merge, 159 integrated, 160 local-first, 161 grounding v4, 162 Stage 2 DC cutover
+        assert real_lock["cache_version"] == CACHE_VERSION == "163"  # 158 pre-merge, 159 integrated, 160 local-first, 161 grounding v4, 162 Stage 2 DC cutover, 163 local-native default
         tampered = tmp_path / "tampered.lock.json"
         tampered.write_text(
             json.dumps({**real_lock, "semantic_environment_hash": "f" * 64}),

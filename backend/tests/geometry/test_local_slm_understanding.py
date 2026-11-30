@@ -132,7 +132,7 @@ def test_grounding_validator_rejects_hallucinations_conflicts_and_injections():
 
 def test_default_route_mode_unchanged_and_off_still_fails_closed(monkeypatch, isolated_slm_db):
     monkeypatch.delenv("HYBRID_ROUTE_MODE", raising=False)
-    assert hybrid_route_mode() == "live"
+    assert hybrid_route_mode() == "local-only-scoped"
 
     monkeypatch.setenv("HYBRID_ROUTE_MODE", "off")
     res_off = route_client(app).post(

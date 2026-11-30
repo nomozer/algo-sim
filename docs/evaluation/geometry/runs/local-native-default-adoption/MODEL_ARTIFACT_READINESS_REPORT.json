@@ -1,0 +1,168 @@
+{
+  "schema": "axo-model-artifact-readiness-report/1",
+  "generated_at_utc": "2026-11-30T17:25:30Z",
+  "source_tool": "backend/scripts/manage_model_artifacts.py --verify-backup-restore",
+  "storage_architecture": "file_storage_weights + sidecar_manifests + env_selection (no_gguf_in_git_or_postgres, no_db_migration)",
+  "active_model_authority": {
+    "model1": "env LOCAL_SLM_MODEL or cache/active_model.json (non-auto-activating)",
+    "active_model1_key": "qwen3-0.6b-axo-v9-q4_k_m",
+    "model1_semantic_fingerprint": "26d6d94643907486658636ff870da39d24bde3ab606591ff1945ff66e9eea10c",
+    "model2": "env AXO_MODEL2_ADVISOR_MODE (default='off'; opt-in='trained_policy' with pinned SHA-256)"
+  },
+  "model1_runtime_artifacts": {
+    "qwen3-0.6b-axo-v9-q4_k_m": {
+      "status": "PRESENT",
+      "size_bytes": 396704736,
+      "sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "sha256_match": true,
+      "role": "finetuned",
+      "is_active": true
+    },
+    "qwen3-0.6b-axo-v7-q4_k_m": {
+      "status": "PRESENT",
+      "size_bytes": 396704736,
+      "sha256": "36e784d135627225e0b9c11b097c9a36222ee1e0e3f6f1d6116cc3060ac5e148",
+      "sha256_match": true,
+      "role": "finetuned_rollback_reference",
+      "is_active": false
+    },
+    "qwen3-0.6b-q4_k_m": {
+      "status": "PRESENT",
+      "size_bytes": 396705472,
+      "sha256": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+      "sha256_match": true,
+      "role": "primary_base",
+      "is_active": false
+    },
+    "qwen2.5-0.5b-instruct-q4_k_m": {
+      "status": "PRESENT",
+      "size_bytes": 491400032,
+      "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+      "sha256_match": true,
+      "role": "comparator",
+      "is_active": false
+    }
+  },
+  "runtime_archives_and_binary": {
+    "llama_cpp_release": "b12470",
+    "win_cpu_x64_zip": {
+      "status": "PRESENT",
+      "size_bytes": 25272394,
+      "sha256": "fc83371644b501647c253ca1e42277795eca7ed15851a218b20294275b45d67f"
+    },
+    "ubuntu_x64_tar_gz": {
+      "status": "PRESENT",
+      "size_bytes": 23536192,
+      "sha256": "84a3de67737ca598ebda239d475d21518e794db9dcf327f418b18487bd8b0261"
+    },
+    "windows_llama_server_exe": {
+      "status": "PRESENT",
+      "size_bytes": 9728,
+      "sha256": "d59a9c5eea74381b43317cd3fda2d0bc85632ff641091c73c1ab82527a94e089"
+    }
+  },
+  "model1_training_and_lora_inventory": {
+    "v7_lora_best_safetensors": {
+      "status": "PRESENT",
+      "size_bytes": 40422168,
+      "sha256": "632d4b493e36dd19f9cf1502b76538dec70fe2863518453d4e23ae9d0f7c6d03"
+    },
+    "v7_trainer_state_pt": {
+      "status": "PRESENT",
+      "size_bytes": 81074202,
+      "sha256": "2090ea90507dea64f6b24ffa488f69451183e30d814386921a5d92ca916a92a5"
+    },
+    "v7_f16_gguf": {
+      "status": "PRESENT",
+      "size_bytes": 1198182368,
+      "sha256": "ee3b965b375d9e0fd4a2b643277ae24ccdd49298409abf9317015fdf1a3e9a56"
+    },
+    "v9_lora_best_safetensors": {
+      "status": "PRESENT",
+      "size_bytes": 40422168,
+      "sha256": "6b200e4c867e72cb4129c5cb03ec2e80959a0c62b8bc033a0ba5e6de817518b3"
+    },
+    "v9_f16_gguf": {
+      "status": "PRESENT",
+      "size_bytes": 1198182368,
+      "sha256": "5b807d13cadc005f454495ef46e4d6b4e3368dc31658bea0817afe2964aa47ca"
+    },
+    "v7_train_jsonl": {
+      "status": "PRESENT",
+      "size_bytes": 2260430,
+      "sha256": "5dbdb22f0e9354f3ccc3197fafe65b395d1ab3391a2c77cc5c428034b5ffe42c"
+    },
+    "v7_val_jsonl": {
+      "status": "PRESENT",
+      "size_bytes": 623326,
+      "sha256": "cb2f729b83250e1f007c0f214cb0bf72c677d85aaedd5ea699dc5d2f76050e9c"
+    },
+    "v9_train_jsonl": {
+      "status": "PRESENT",
+      "size_bytes": 2334061,
+      "sha256": "4432a5c7bb470750df84c5d8eaa1cde9212849e1cd0f354af8954aa05a882342"
+    },
+    "v9_val_jsonl": {
+      "status": "PRESENT",
+      "size_bytes": 621494,
+      "sha256": "86e25ae9561ff878fe2a453ed40d4f80f5721e742935c6e7534170710bdc42e8"
+    },
+    "convert_hf_to_gguf_b12470_py": {
+      "status": "PRESENT",
+      "size_bytes": 14871,
+      "sha256": "297502d115010e97b996e20dc9cdcfc90ee293df9b616259e5a646b64f410630"
+    },
+    "missing_training_artifacts": [
+      {
+        "artifact": "base_hf_local_dir",
+        "path_checked": "%LOCALAPPDATA%\\axo-slm\\adapters\\base_hf",
+        "status": "MISSING",
+        "impact": "Inference, backup/restore, and LoRA adapters are intact, but full offline from-scratch Qwen/Qwen3-0.6B LoRA merge requires fetching the base HuggingFace checkpoint externally."
+      },
+      {
+        "artifact": "v9_trainer_state_pt",
+        "path_checked": "%LOCALAPPDATA%\\axo-slm\\adapters\\qwen3-0.6b-axo-v9-lora\\trainer_state.pt",
+        "status": "MISSING",
+        "impact": "Final v9 LoRA best adapter_model.safetensors, F16 GGUF, Q4_K_M GGUF, and datasets_v9 are intact; optimizer resume state for v9 epoch continuation is not stored."
+      }
+    ]
+  },
+  "model2_preservation_v1_to_v4": {
+    "active_advisor_default": "off",
+    "opt_in_mode": "trained_policy",
+    "shipped_policy_v3_s1": {
+      "path": "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-v3_s1.json",
+      "status": "PRESENT",
+      "size_bytes": 6572,
+      "sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa",
+      "model_id": "axo-construction-policy@v3_s1",
+      "sample_scores_verified": [-1.758191, -0.996088]
+    },
+    "research_models_count": 17,
+    "all_v1_to_v4_models_present": true,
+    "all_v1_to_v4_datasets_present": true,
+    "needle3_comparator_present": true,
+    "operator_contract_session1": "dd2bb4efebf760a4 (23 operators / 69 features)"
+  },
+  "backup_restore_and_linux_verification": {
+    "local_backup_restore_drill": "PASS",
+    "originals_modified": false,
+    "temp_dir_cleaned": true,
+    "restored_sha256_verified": {
+      "model1_v9": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "model1_v7": "36e784d135627225e0b9c11b097c9a36222ee1e0e3f6f1d6116cc3060ac5e148",
+      "model2_v3_s1": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa"
+    },
+    "model1_restored_smoke_ok": true,
+    "model1_windows_rollback_drill": {
+      "rolled_back_to": "qwen3-0.6b-axo-v7-q4_k_m",
+      "reactivated": "qwen3-0.6b-axo-v9-q4_k_m"
+    },
+    "linux_docker_provisioning_and_rollback": "PASS (verified in LINUX_RESOURCE_PROFILE_BENCHMARK.json across 2c/2g..4c/8g --network none)"
+  },
+  "external_backup_readiness": {
+    "external_backup_status": "EXTERNAL_BACKUP_NOT_CONFIGURED",
+    "automated_remote_upload_attempted": false,
+    "off_machine_backup_guidance": "Archive models/{qwen3-0.6b-axo-v9-q4_k_m,qwen3-0.6b-axo-v7-q4_k_m,qwen3-0.6b-q4_k_m}, archives/, adapters/qwen3-0.6b-axo-v9-lora, training/datasets_v9, and model2-policy/ with their SHA-256 checksums to owner-provisioned offline object storage; verify restored SHA-256 via backend/scripts/manage_model_artifacts.py --verify-backup-restore before cutover on a new host."
+  }
+}

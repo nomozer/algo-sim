@@ -1,0 +1,137 @@
+{
+  "schema": "axo-local-native-default-adoption-decision-matrix/1",
+  "decided_at_utc": "2026-11-30T17:31:00Z",
+  "run_id": "local-native-default-adoption",
+  "target_source_default_route_mode": "local-only-scoped",
+  "preserved_defaults": {
+    "AXO_DYNAMIC_CONSTRUCTION_MODE": "experimental",
+    "AXO_CONSTRUCTION_SEARCH_ENGINE": "optimized",
+    "AXO_CONSTRUCTION_EXECUTION": "process",
+    "AXO_MODEL2_ADVISOR_MODE": "off",
+    "ALLOW_LIVE_AI_required_for_default": false,
+    "GEMINI_API_KEY_required_for_default": false
+  },
+  "historical_live_acceptance_disposition": {
+    "LEGACY_GEMINI_LIVE_ACCEPTANCE": "SUPERSEDED_BY_LOCAL_NATIVE_CONTRACT",
+    "GEMINI_LIVE_EXECUTED": false,
+    "GEMINI_API_CALLS": 0
+  },
+  "mandatory_gates": [
+    {
+      "gate_id": "01_local_quality_acceptance",
+      "criterion": "Complete understanding & supported positive served rate >= 95% without Gemini oracle",
+      "measured": {
+        "phase_d_110_local_eligible": "105/105 (100.0%)",
+        "phase_e_arm_d_144_pos": "97/100 (97.0%) [primary 72/72 (100.0%), holdout 25/28 (89.29%)]",
+        "post_phase_f_unseen_40_pos": "29/30 (96.67%)"
+      },
+      "status": "PASS",
+      "limitation_note": "Corpus is AUTHOR_CONSTRUCTED_INTERNAL_NON_BLIND; independent H-1 / external teacher validation remains NOT_MEASURED."
+    },
+    {
+      "gate_id": "02_mathematical_correctness",
+      "criterion": "Independent closed-form symbolic/analytic oracle verification & exact kernel certificates",
+      "measured": {
+        "exact_kernel_cert_ok": "97/97",
+        "scene3d_valid": "97/97",
+        "dc_m0_answer_agreement": "100% EQUIVALENT (0 curved hallucinated DC steps)",
+        "wrong_served_across_289_cases": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "gate_id": "03_source_grounding",
+      "criterion": "Source Gate verbatim grounding, rewrite safety, zero fabricated premises",
+      "measured": {
+        "source_gate_bypass_count": 0,
+        "fabricated_premises_count": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "gate_id": "04_safe_refusal",
+      "criterion": "100% fail-closed refusal on missing, contradictory, out-of-scope, capability-gap & injection inputs",
+      "measured": {
+        "phase_d_neg": "20/20 (100.0%)",
+        "phase_e_neg": "44/44 (100.0%)",
+        "unseen_40_neg": "10/10 (100.0%)"
+      },
+      "status": "PASS"
+    },
+    {
+      "gate_id": "05_zero_wrong_served",
+      "criterion": "0 mathematically wrong or ungrounded served answers across all acceptance, Linux, concurrency, and fault suites",
+      "measured": {
+        "wrong_served_total": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "gate_id": "06_zero_external_ai_calls",
+      "criterion": "0 outbound Gemini/VLM/network calls ($0.00 external spend) in local-only-scoped",
+      "measured": {
+        "gemini_api_calls": 0,
+        "vlm_calls_pdf_docx": 0,
+        "hostile_permission_metadata_bypass": 0,
+        "docker_network_isolation": "--network none"
+      },
+      "status": "PASS"
+    },
+    {
+      "gate_id": "07_runtime_reliability",
+      "criterion": "Fault tolerance, offline startup, Linux container stability & classroom concurrency",
+      "measured": {
+        "phase_j_fault_tolerance": "14/14 PASS (0 secret/traceback leaks)",
+        "phase_h_linux_profiles": "4/4 PASS (2c/2g, 2c/4g, 4c/4g, 4c/8g; 0 OOM; 5/5 drills PASS)",
+        "phase_i_concurrency": "0 HTTP 500, 0 cross-student leakage, <=1 llama-server worker, clean c=1 recovery (bounded 503 backpressure starting c=8)"
+      },
+      "status": "PASS"
+    },
+    {
+      "gate_id": "08_regression_preservation",
+      "criterion": "Existing regression tests & Model 1/2 artifacts preserved",
+      "measured": {
+        "phase_f_targeted_pytest": "48 passed",
+        "phase_l_artifact_backup_restore": "PASS (AxoV9/V7 + Model 2 v3_s1 preserved, EXTERNAL_BACKUP_NOT_CONFIGURED)",
+        "full_t3_gate_subject": "Verified on Candidate 163 in Phase O"
+      },
+      "status": "PASS"
+    },
+    {
+      "gate_id": "09_performance_acceptance",
+      "criterion": "Phase G §10.4 initial targets vs Owner Stage 2 Profile B latency targets",
+      "measured": {
+        "windows_pure_parser_p95_ms": 20.86,
+        "windows_non_slm_uncached_p95_ms": 481.01,
+        "windows_axov9_uncached_p95_ms": 6681.49,
+        "linux_4c4g_parser_dc_p95_ms": 474.39,
+        "linux_4c4g_axov9_dc_p95_ms": 4303.96,
+        "peak_combined_rss_windows_mib": 1064.47,
+        "peak_cgroup_mem_linux_4c4g_mib": 1268.11,
+        "subgates": {
+          "parser_p95_le_100_ms": "PASS (20.86 ms)",
+          "warm_non_slm_uncached_p95_le_1000_ms": "PASS (481.01 ms)",
+          "windows_stage2_profile_b_slm_dc_le_10000_ms": "PASS (6681.49 ms)",
+          "linux_4c4g_stage2_profile_b_parser_dc_le_750_ms": "PASS (474.39 ms)",
+          "linux_4c4g_stage2_profile_b_slm_dc_le_11000_ms": "PASS (4303.96 ms, and <= 5000 ms)",
+          "windows_initial_10_4_slm_uncached_p95_le_5000_ms": "FAIL (6681.49 ms; DDR4 0.6B decoding bandwidth bound)"
+        }
+      },
+      "status": "PARTIAL_SLM_TAIL_DDR4_BOUND",
+      "adjudication": "Proceed with source default switch under Owner Stage 2 Profile B (81% of positive corpus avoids SLM at 481.01 ms p95; Linux 4c/4g AxoV9 p95 = 4303.96 ms <= 5000 ms), while keeping FULL_PERFORMANCE_READINESS and LOCAL_NATIVE_PRODUCTION_READY explicitly NO."
+    },
+    {
+      "gate_id": "10_session2_isolation",
+      "criterion": "Zero modification to main branch or Session 2 files (492fb758..115c057c) & sibling polish-* containers",
+      "measured": {
+        "session2_overlap_count": 0,
+        "sibling_containers_up": ["polish-backend", "polish-pg"]
+      },
+      "status": "PASS"
+    }
+  ],
+  "phase_k_decision": "ADOPT_LOCAL_ONLY_SCOPED_AS_SOURCE_DEFAULT",
+  "non_release_disclaimers": [
+    "LOCAL_NATIVE_PRODUCTION_READY = NO (initial 5,000 ms Windows SLM p95 exceeded on DDR4, INDEPENDENT_VALIDATION_STATUS = INTERNAL_NON_BLIND_ONLY, EXTERNAL_BACKUP_NOT_CONFIGURED, PUBLICATION_SAFETY_STATUS = BLOCKED_PENDING_OWNER_DECISION)."
+  ]
+}

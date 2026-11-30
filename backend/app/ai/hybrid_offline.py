@@ -429,13 +429,28 @@ class LiveHybridRun:
         per_attempt_timeout_s: float = 60.0,
         deadline_seconds: float | None = None,
     ) -> HybridOfflineResult:
+        from app.ai.adaptive_input_router import _verify_canonical_against_original_source
+        from app.ai.slm_verified_normalizer import normalize_for_slm_grounding
+
         eff_per = _finite_pos(per_attempt_timeout_s, 60.0)
         eff_deadline = _finite_pos(deadline_seconds, eff_per * 3.0)
+        norm_text = self.problem_text
+        v4_norm = normalize_for_slm_grounding(self.problem_text, normalizer_version='v4')
+        used_v4_prov = None
+        if (
+            v4_norm.changed
+            and any(s.rule_id.startswith('VN05_') for s in v4_norm.steps)
+            and not v4_norm.typo_detected
+            and not v4_norm.ambiguity_flags
+            and _verify_canonical_against_original_source(self.problem_text, v4_norm)[0]
+        ):
+            norm_text = v4_norm.canonical_text
+            used_v4_prov = v4_norm.to_provenance_dict()
         transport = _live_provider_transport(
             api_key, model=self.model, timeout_seconds=eff_per, deadline_seconds=eff_deadline
         )
         res = run_hybrid_offline(
-            self.problem_text,
+            norm_text,
             TransportExtractor(transport),
             policy=self.policy,
             timeout_seconds=eff_deadline,
@@ -444,11 +459,14 @@ class LiveHybridRun:
         route_d = dict(response['route_d'])
         route_d['extraction_mode'] = 'LIVE_GEMINI_STRUCTURED'
         route_d['extraction_model'] = self.model
+        if used_v4_prov is not None:
+            route_d['normalizer_provenance'] = used_v4_prov
         response['route_d'] = route_d
         receipt = {
             **res.receipt,
             'classification': 'LIVE_STRUCTURED_EXTRACTION',
             'provider_performance': 'MEASURED_IN_TELEMETRY',
+            **({'normalizer_provenance': used_v4_prov} if used_v4_prov is not None else {}),
         }
         return HybridOfflineResult(response, receipt)
 
@@ -579,6 +597,23 @@ class LocalFirstHybridRun:
             return HybridOfflineResult(local_outcome.response, local_outcome.receipt)
 
         rem_deadline = max(0.05, eff_deadline - (perf_counter() - t_start))
+        prior_local_attempt: dict[str, Any] | None = None
+        if local_outcome is not None:
+            local_rd = (local_outcome.response or {}).get('route_d') or {}
+            local_ext_mode = str(local_rd.get('extraction_mode') or '')
+            prior_local_attempt = {
+                'local_extraction_mode': local_ext_mode,
+                'slm_invoked': (
+                    local_ext_mode in ('LOCAL_SLM_GROUNDED', 'LOCAL_SLM_GROUNDING_REJECTED', 'LOCAL_SLM_INFRA_ERROR')
+                    or 'slm_grounding_envelope' in local_rd
+                    or (local_outcome.telemetry is not None and local_outcome.telemetry.chosen_route == 'LOCAL_SLM_FALLBACK')
+                ),
+                **(
+                    {'slm_grounding_envelope': deepcopy(local_rd['slm_grounding_envelope'])}
+                    if 'slm_grounding_envelope' in local_rd
+                    else {}
+                ),
+            }
         if allow_live_ai and api_key:
             transport = _live_provider_transport(
                 api_key, model=self.model, timeout_seconds=eff_per, deadline_seconds=rem_deadline
@@ -593,7 +628,14 @@ class LocalFirstHybridRun:
                 policy=self.policy,
                 timeout_seconds=rem_deadline,
             )
-            return HybridOfflineResult(outcome.response, outcome.receipt)
+            resp_fb = dict(outcome.response)
+            rec_fb = dict(outcome.receipt)
+            if prior_local_attempt is not None:
+                rd_fb = dict(resp_fb.get('route_d') or {})
+                rd_fb['prior_local_attempt'] = deepcopy(prior_local_attempt)
+                resp_fb['route_d'] = rd_fb
+                rec_fb['prior_local_attempt'] = deepcopy(prior_local_attempt)
+            return HybridOfflineResult(resp_fb, rec_fb)
 
         if allow_live_ai and not api_key:
             outcome = route_text_input(

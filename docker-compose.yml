@@ -44,8 +44,8 @@ services:
       - "8000:8000"
     environment:
       DATABASE_URL: postgresql+psycopg2://algosim:algosim@db:5432/algosim
-      # Tuyến chính thức Hybrid `/4`: live (mặc định sản phẩm) | staging-replay (phát lại kho kiểm thử).
-      HYBRID_ROUTE_MODE: ${HYBRID_ROUTE_MODE:-live}
+      # Tuyến chính thức Hybrid `/4`: local-only-scoped (mặc định cục bộ, 0 AI ngoài) | live/local-first (opt-in) | staging-replay.
+      HYBRID_ROUTE_MODE: ${HYBRID_ROUTE_MODE:-local-only-scoped}
       HYBRID_REPLAY_CORPUS: ${HYBRID_REPLAY_CORPUS:-}
       # Telemetry chẩn đoán route ngữ nghĩa — THỤ ĐỘNG, mặc định tắt.
       # Đọc ở `GET /api/diagnostics/semantic`. Bật khi cần biết một lượt chết ở

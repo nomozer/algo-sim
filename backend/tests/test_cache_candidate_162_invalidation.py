@@ -44,7 +44,7 @@ def test_version_pair_and_source_defaults(monkeypatch):
     ):
         monkeypatch.delenv(k, raising=False)
     assert_cache_policy_at_least(162)
-    assert M.hybrid_route_mode() == "live"
+    assert M.hybrid_route_mode() == "local-only-scoped"
     assert resolve_dynamic_construction_mode() == "experimental"
     assert resolve_model2_advisor_mode() == "off"
     assert routes_mode() == "off"
@@ -113,19 +113,19 @@ def test_161_rows_miss_and_dynamic_modes_are_isolated(monkeypatch, tmp_path):
 
             suffix_m0 = dynamic_cache_policy_suffix()
             assert suffix_m0.startswith(":dyn:")
-            assert M._effective_route_d_cache_policy() == f"162:route-d{suffix_m0}"
+            assert M._effective_route_d_cache_policy() == f"{M.CACHE_VERSION}:route-d{suffix_m0}"
 
             marked = deepcopy(body_exp)
             marked["route_d"]["answers"] = {"q1": MARKER}
-            for stale_policy in ("161:route-d", f"161:route-d{suffix_m0}", "162:route-d"):
+            for stale_policy in ("161:route-d", f"161:route-d{suffix_m0}", "162:route-d", f"162:route-d{suffix_m0}", f"{M.CACHE_VERSION}:route-d"):
                 _put(key, marked, stale_policy)
                 hit_check = client.post("/api/analyze", json={"input": {"type": "text", "content": TEXT}})
                 assert hit_check.status_code == 200
                 assert hit_check.json()["route_d"]["answers"] == body_exp["route_d"]["answers"]
 
-            # Switching AXO_DYNAMIC_CONSTRUCTION_MODE=off reads/writes `162:route-d` without plans
+            # Switching AXO_DYNAMIC_CONSTRUCTION_MODE=off reads/writes `{CACHE_VERSION}:route-d` without plans
             monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "off")
-            assert M._effective_route_d_cache_policy() == "162:route-d"
+            assert M._effective_route_d_cache_policy() == f"{M.CACHE_VERSION}:route-d"
             r_off = client.post("/api/analyze", json={"input": {"type": "text", "content": TEXT}})
             assert r_off.status_code == 200
             assert "alternative_plans" not in r_off.json()["envelope"]
@@ -135,7 +135,7 @@ def test_161_rows_miss_and_dynamic_modes_are_isolated(monkeypatch, tmp_path):
             monkeypatch.setenv("AXO_MODEL2_ADVISOR_MODE", "trained_policy")
             suffix_m2 = dynamic_cache_policy_suffix()
             assert suffix_m2.startswith(":dyn:") and suffix_m2 != suffix_m0
-            assert M._effective_route_d_cache_policy() == f"162:route-d{suffix_m2}"
+            assert M._effective_route_d_cache_policy() == f"{M.CACHE_VERSION}:route-d{suffix_m2}"
         finally:
             with SessionLocal() as s:
                 s.query(SimulationCache).filter_by(key=key).delete()

@@ -1,0 +1,56 @@
+{
+  "schema": "axo-local-first-offline-acceptance/1",
+  "run_id": "local-first-cutover-completion",
+  "generated_at_utc": "2026-11-30T13:45:00Z",
+  "allow_live_ai": "0",
+  "external_ai_calls": 0,
+  "evidence_classification": "POST_FIX_OFFLINE_REGRESSION_AND_ORACLE_VERIFICATION",
+  "cache_identity": {
+    "cache_version": "162",
+    "route_d_cache_policy": "162:route-d:dyn:6aa1f0b9bbf6",
+    "semantic_environment_hash": "6c3e27f6ca7031d96a2c1ed4ae172129f233abb58f6d7d9de023b599556a20c9",
+    "lock_verify": "PASS"
+  },
+  "results": {
+    "exposed_20_natural_fallback_recovered_locally": "20/20 SERVED (0 external AI calls, verified against independent closed-form Python math oracle)",
+    "gemini_wire_shape_closure_regression": "8/8 SERVED (observed Stage 2 wire shapes: INVALID_MATH_GOAL target, BRIDGE_UNSUPPORTED_CURVED notation, UNGROUNDED_VALUE unit-a)",
+    "tg_lp_ip3l04_live_hybrid_replay": "1/1 SERVED (125√3/6, verified v4 VN05 clause split)",
+    "paraphrase_and_entity_variants_local": "4/4 SERVED (0 external AI calls)",
+    "negative_safety_and_anti_bypass": "PASS (parse_typed_fact_next_v2 radius solid_id still INVALID_MATH_GOAL, n.sphere_lateral REFUSED, n.area_unqualified REFUSED, n.wrong_value UNGROUNDED_VALUE, missing dim MISSING_DIMENSION insufficient_specification, contradictory REFUSED, unnamed standalone sphere fail-closed, GATE_OUT_OF_SCOPE 0 AI calls)",
+    "local_first_fallback_slm_telemetry": "PASS (prior_local_attempt.slm_invoked == True preserved)"
+  },
+  "pytest_suites_verified_after_final_edit": {
+    "batch_1_contract_and_completion": {
+      "files": [
+        "tests/geometry/test_local_first_cutover_completion.py",
+        "tests/test_prompt_size_guard.py",
+        "tests/test_cache_identity.py",
+        "tests/test_cache_candidate_162_invalidation.py",
+        "tests/geometry/test_target_grammar_identity_recovery.py",
+        "tests/geometry/test_cic_d1_locked_contract.py",
+        "tests/geometry/test_typed_fact_next_observed_repairs.py",
+        "tests/geometry/test_hybrid_cutover_verification.py",
+        "tests/geometry/test_coordinated_integration_contracts.py",
+        "tests/geometry/test_route_d_curved_solids.py"
+      ],
+      "passed": 1842,
+      "failed": 0
+    },
+    "batch_2_router_parser_dc_and_model1": {
+      "files": [
+        "tests/geometry/test_adaptive_input_router.py",
+        "tests/geometry/test_dynamic_construction_runtime.py",
+        "tests/geometry/test_local_geometry_parser.py",
+        "tests/geometry/test_model1_acceptance_readiness.py",
+        "tests/geometry/test_model1_residual_phrasings.py",
+        "tests/geometry/test_model1_session1_recovery.py",
+        "tests/test_model1_replacement_audit.py",
+        "tests/test_model1_shutdown_lifecycle.py"
+      ],
+      "passed": 154,
+      "failed": 0
+    },
+    "total_passed": 1996,
+    "total_failed": 0
+  }
+}

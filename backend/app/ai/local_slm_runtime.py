@@ -61,6 +61,7 @@ _MODEL1_FP_STAT_SIG: tuple[str, tuple[tuple[str, int, int], ...]] | None = None
 _MODEL1_FP_LOCK = threading.Lock()
 _MODEL1_SEMANTIC_MODULE_FILES: tuple[str, ...] = (
     "local_geometry_parser.py",
+    "local_curved_sphere_lowering.py",
     "slm_verified_normalizer.py",
     "local_slm_extractor.py",
     "compositional_clause_analysis.py",
@@ -365,10 +366,47 @@ def _env_pos_int(var_name: str, default: int, *, min_val: int = 1, max_val: int 
     return default
 
 
+def _detect_effective_cpu_limit() -> int:
+    """Detect effective integer CPU budget, respecting Linux cgroup v2/v1 CPU quotas."""
+    host_cpus = int(os.cpu_count() or DEFAULT_LOCAL_SLM_THREADS)
+    if os.name == "nt":
+        return max(1, host_cpus)
+    # cgroup v2: /sys/fs/cgroup/cpu.max -> "<quota> <period>" or "max <period>"
+    try:
+        cpu_max = Path("/sys/fs/cgroup/cpu.max")
+        if cpu_max.is_file():
+            parts = cpu_max.read_text(encoding="utf-8").strip().split()
+            if len(parts) == 2 and parts[0] != "max":
+                quota, period = int(parts[0]), int(parts[1])
+                if quota > 0 and period > 0:
+                    cgroup_cpus = max(1, (quota + period - 1) // period)
+                    return max(1, min(host_cpus, cgroup_cpus))
+    except Exception:
+        pass
+    # cgroup v1: cpu.cfs_quota_us / cpu.cfs_period_us
+    try:
+        quota_p = Path("/sys/fs/cgroup/cpu/cpu.cfs_quota_us")
+        period_p = Path("/sys/fs/cgroup/cpu/cpu.cfs_period_us")
+        if quota_p.is_file() and period_p.is_file():
+            quota = int(quota_p.read_text(encoding="utf-8").strip())
+            period = int(period_p.read_text(encoding="utf-8").strip())
+            if quota > 0 and period > 0:
+                cgroup_cpus = max(1, (quota + period - 1) // period)
+                return max(1, min(host_cpus, cgroup_cpus))
+    except Exception:
+        pass
+    return max(1, host_cpus)
+
+
 def resolve_default_threads(threads: int | None = None) -> int:
     if threads is not None and threads > 0:
         return int(threads)
-    return _env_pos_int("LOCAL_SLM_THREADS", DEFAULT_LOCAL_SLM_THREADS, min_val=1, max_val=128)
+    raw = str(os.getenv("LOCAL_SLM_THREADS") or "").strip()
+    if raw.isdigit():
+        val = int(raw)
+        if 1 <= val <= 128:
+            return val
+    return max(1, min(DEFAULT_LOCAL_SLM_THREADS, _detect_effective_cpu_limit()))
 
 
 def resolve_default_request_timeout_s(timeout_s: float | None = None) -> float:
