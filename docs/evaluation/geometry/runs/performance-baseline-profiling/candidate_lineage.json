@@ -14,8 +14,8 @@
   "integrated_candidate": {
     "manifest_path": "docs/evaluation/semantic-benchmark/EVALUATION_CANDIDATE.json",
     "manifest_sha256": "66ad1b1506572a19d953166c9555c14f3ca061d56b1aed8ff1abcb2a5dfa2c71",
-    "source_commit": "0b9f8039ac91c57a327accee9979872f634fc842",
-    "product_commit_sha": "0b9f8039ac91c57a327accee9979872f634fc842",
+    "source_commit": "a08c7e8dbd616fd07260d6604ba92d26017e8eb4",
+    "product_commit_sha": "a08c7e8dbd616fd07260d6604ba92d26017e8eb4",
     "product_commit_rule": "product-paths-excluding-test-only/1",
     "measured_system_tree_hash": "c1441331996961cd7e42a523d9a4ec61ebb9af71d0cbfae486e0e62b9d0d1040",
     "so_file": 132,
