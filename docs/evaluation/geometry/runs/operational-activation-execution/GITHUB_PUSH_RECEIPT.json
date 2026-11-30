@@ -1,0 +1,28 @@
+{
+  "schema_version": "operational-github-push-receipt/1",
+  "captured_at_utc": "2026-11-30T18:53:39Z",
+  "actual_execution": true,
+  "branch": "main",
+  "remote": "origin (https://github.com/nomozer/algo-sim.git)",
+  "push_mode": "normal_fast_forward",
+  "force_push": false,
+  "history_rewritten": false,
+  "parallel_branches_merged": false,
+  "prior_origin_main_sha": "d482ae988c6fdbdb359c4328dba5210a663a228e",
+  "pushed_head_sha": "07c7a705c662e1d4e874e04b54cb4f889fc0c82d",
+  "commits_pushed_in_primary_sync": 43,
+  "post_push_verification": {
+    "local_head": "07c7a705c662e1d4e874e04b54cb4f889fc0c82d",
+    "local_origin_main": "07c7a705c662e1d4e874e04b54cb4f889fc0c82d",
+    "remote_ls_remote_sha": "07c7a705c662e1d4e874e04b54cb4f889fc0c82d",
+    "ahead": 0,
+    "behind": 0
+  },
+  "pre_push_governance": {
+    "lock_cache_identity": "PASS (CACHE_VERSION 158)",
+    "freeze_evaluation_candidate_strict": "PASS (133 files, fc311b237)",
+    "freeze_evaluation_candidate_historical": "PASS (fc311b237)"
+  },
+  "verdict": "GITHUB_MAIN_SYNCHRONIZED",
+  "limitations": "A final documentation-only commit push will update origin/main after local operational evidence is committed."
+}

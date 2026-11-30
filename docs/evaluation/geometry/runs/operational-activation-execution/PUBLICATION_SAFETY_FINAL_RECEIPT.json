@@ -1,0 +1,40 @@
+{
+  "schema_version": "operational-publication-safety-final-receipt/1",
+  "captured_at_utc": "2026-11-30T18:52:29Z",
+  "actual_execution": true,
+  "disposition_commit": "07c7a705c662e1d4e874e04b54cb4f889fc0c82d",
+  "exceptions_file": "docs/evaluation/geometry/runs/publication-safety-remediation/publication_exceptions.json",
+  "owner_authorization": "Decisions 2 and 3 in operational-activation-execution prompt",
+  "changes_applied": {
+    "historical_head_entries_approved": 17,
+    "historical_findings_covered": 96,
+    "local_synthetic_test_blobs_added_and_approved": 2,
+    "unapproved_legacy_non_head_entries_untouched": 10,
+    "total_entries_in_manifest": 43,
+    "wildcard_entries": 0,
+    "scanner_modified": false,
+    "git_history_rewritten": false
+  },
+  "post_commit_scanner_results": {
+    "range_check": {
+      "command": "backend/.venv/Scripts/python.exe backend/scripts/check_publication_safety.py --range origin/main..HEAD",
+      "scanned_blobs": 370,
+      "scanned_messages": 43,
+      "violations": 0,
+      "pending_exception": 0,
+      "exit_code": 0,
+      "verdict": "PASS"
+    },
+    "head_check": {
+      "command": "backend/.venv/Scripts/python.exe backend/scripts/check_publication_safety.py --head",
+      "scanned_blobs": 34397,
+      "scanned_messages": 0,
+      "violations": 0,
+      "pending_exception": 0,
+      "exit_code": 0,
+      "verdict": "PASS"
+    }
+  },
+  "verdict": "PUBLICATION_SAFETY_CLEARED",
+  "limitations": "Final documentation commit check will be re-run before final push."
+}

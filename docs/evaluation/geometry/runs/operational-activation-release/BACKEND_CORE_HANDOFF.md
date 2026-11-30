@@ -55,3 +55,39 @@ Theo [`TARGETED_RUNTIME_OPTIMIZATION_REPORT.md`](../targeted-runtime-optimizatio
 6. **Phối hợp đa worker (distributed coordination):** `SingleFlightGroup` hiện chỉ ở mức tiến trình (`per-(loop, key)`); multi-worker Uvicorn/Gunicorn cần Redis/distributed single-flight, distributed rate-limiting & idempotency trước khi nâng `UVICORN_WORKERS > 1` (cũng như phân tán khoá phiên step-editor đang giữ trong tiến trình).
 7. **Dynamic Planner optimization:** Tối ưu tốc độ Dynamic Construction Planner / Model 2 thuộc phạm vi Session 2.
 8. **Ngân sách hiệu năng Production:** Chưa đạt toàn bộ mục tiêu uncached SLM / multi-worker concurrent miss theo kế hoạch D.3.
+
+---
+
+## 5. Mốc `main` Đã Công Bố Phục Vụ Tích Hợp Hai Session Backend (`operational-activation-execution`)
+
+- **Published `main` SHA trên `origin/main` (mốc đồng bộ sản phẩm & tài liệu D.2):** `07c7a705c662e1d4e874e04b54cb4f889fc0c82d` (`43` commit đã push fast-forward từ `d482ae988`, `0` ahead / `0` behind; các commit báo cáo vận hành tiếp theo chỉ cập nhật tài liệu vận hành/nghiệm thu).
+- **Product Candidate SHA:** `fc311b2376196638961617a9f19b17b53aa7fd37`
+- **Measured System Identity:** `133` files · `tree_hash = 0443e2ad0d85706c…`
+- **Cache Identity trên `main`:** `CACHE_VERSION = 158` (`f9df4bf0c8bd458a…`)
+
+### Danh mục Thành phần Bắt buộc Đối chiếu Khi Tích hợp
+
+1. SQL/session optimization (`db.py`, `_analyze_bg_meta`, read-only `S05_cache_lookup`).
+2. Quota enforcement (`analysis_usage_ledger`, `atomic_consume_or_refuse_quota`).
+3. Idempotency (`POST /api/analyze` `Idempotency-Key`, bảng `idempotency_keys`).
+4. Single-flight (`backend/app/observability/single_flight.py`, `X-Algosim-Cache: coalesced`).
+5. Route fingerprint memoization (`typed_fact_next_surface_fingerprint()`).
+6. Local Parser regex optimization (module-level compiled regexes & `_RE_TRIG_KW_GUARD`).
+7. Source Gate optimization (`_mau_hoi_tat_ca_grouped()`, `@lru_cache` trên `_bo_cum()`, identity guard trên `REGISTRY` / `POINT_DEFINITIONS`).
+8. Visual Obligation Gate (`response["route_d"]["status"] == "SERVED"`).
+9. Scene3D contract (`Scene3D` validation, lazy chunking).
+10. Construction Steps & continuity.
+11. Model 2 Step Editor RBAC (`canEditConstructionSteps`, `AXO_DYNAMIC_CONSTRUCTION_MODE`, `step_edit_*`).
+12. Authentication, Admin & Account Lifecycle (Alembic `c7e3a1f9d2b4`, single Admin, Resend tokens).
+13. Frontend compatibility (SPA relative `/api/...` + `credentials: "include"`, `frontend/vercel.json`, lazy-loading Three.js).
+
+### Quy trình Tích hợp Tuần tự Bắt buộc cho Session 1 & Session 2
+
+1. Đối chiếu trực tiếp với mốc `main` đã công bố trên `origin/main` (`git fetch origin main`).
+2. Kiểm tra xung đột mã nguồn (nhất là `backend/app/main.py`, `registry.py`, `local_geometry_parser.py`, `backend/cache_identity.lock.json`).
+3. Kiểm tra xung đột ngữ nghĩa (không làm hỏng read-only cache lookup, single-flight isolation, hay RBAC step-editor).
+4. Bảo toàn toàn bộ các tối ưu Phase D.2 hợp lệ đã nghiệm thu trên `main`.
+5. Chạy đầy đủ bộ hồi quy liên quan trên phiên bản đã tích hợp.
+6. Thống nhất `CACHE_VERSION` và `cache_identity.lock.json` (**không** ép quay ngược `161`/`163` của nhánh Backend về `158`, và **không** coi số version lớn hơn tự nó là bằng chứng tương thích cache).
+7. Đăng ký Research Candidate mới theo đúng quy trình `freeze_evaluation_candidate.py` khi có thay đổi hệ đo lường.
+8. Tích hợp tuần tự từng nhánh vào `main`, tuyệt đối **không** merge đồng thời hai nhánh hoặc tự ý thao tác thay session kia.

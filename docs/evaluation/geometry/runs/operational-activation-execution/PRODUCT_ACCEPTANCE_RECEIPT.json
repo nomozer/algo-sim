@@ -1,0 +1,40 @@
+{
+  "schema_version": "operational-product-acceptance-receipt/1",
+  "captured_at_utc": "2026-11-30T19:00:24Z",
+  "actual_execution": true,
+  "environment": {
+    "frontend": "http://localhost:3000",
+    "backend": "http://127.0.0.1:8000 (algo-sim-backend-1 -> algo-sim-db-1)",
+    "source_commit": "07c7a705c662e1d4e874e04b54cb4f889fc0c82d"
+  },
+  "guest_checks": {
+    "landing": true,
+    "register_ui": true,
+    "workspace": true,
+    "library": true,
+    "simulation_canvas_playback_toolbar": true,
+    "step_editor_hidden_for_guest": true
+  },
+  "authenticated_real_admin_checks": {
+    "overview_real_db_stats": true,
+    "notifications_popover": true,
+    "accounts_tab_11_real_users": true,
+    "analytics_tab": true,
+    "audit_logs_tab": true,
+    "csv_export_users_200": true,
+    "csv_export_users_lines": 12,
+    "csv_export_audit_logs_200": true,
+    "me_role_admin_and_can_edit_steps": true,
+    "history_view": true,
+    "account_settings_view": true,
+    "simulation_step_editor_buttons_visible": 17,
+    "logout_clears_session": true
+  },
+  "protected_surfaces": {
+    "core_geometry_diff_from_18f2b9b41": 0,
+    "forbidden_live_email_calls": 0,
+    "page_errors": 0,
+    "unexpected_console_errors": 0
+  },
+  "verdict": "REAL_LOCAL_PRODUCT_FEATURES_VERIFIED"
+}

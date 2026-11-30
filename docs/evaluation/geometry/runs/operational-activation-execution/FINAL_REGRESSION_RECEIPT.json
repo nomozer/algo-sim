@@ -1,0 +1,79 @@
+{
+  "schema_version": "operational-final-regression-receipt/1",
+  "captured_at_utc": "2026-11-30T19:06:00Z",
+  "source_commit": "07c7a705c662e1d4e874e04b54cb4f889fc0c82d",
+  "protected_core_diff_lines": 0,
+  "protected_paths_checked": [
+    "backend/app/ai",
+    "backend/app/simulation",
+    "backend/experimental",
+    "backend/app/main.py",
+    "backend/cache_identity.lock.json",
+    "frontend/src/simulations",
+    "frontend/src/styles/global.css"
+  ],
+  "frontend": {
+    "typescript_check": "PASS (npx tsc -b)",
+    "production_build": "PASS (vite build 5.43s -> /assets/index-CIg1VVXA.js, /assets/index-E1lBfNlD.css)",
+    "full_vitest": {
+      "test_files_passed": 199,
+      "test_files_total": 199,
+      "tests_passed": 2352,
+      "tests_total": 2352,
+      "duration_seconds": 118.14
+    },
+    "npm_audit_omit_dev": "0 vulnerabilities",
+    "playwright_p2_404_gate": "PASS (overallPass=true, 0 pageErrors, workspace input preserved, 1 analyze attempt, /admin fail-closed)",
+    "playwright_p4_vercel_prod_hoclieu_tech": "PASS (overallPass=true, live assets match 07c7a705c, 1440/768/390 overflowX=0, 0 eager Three.js on non-sim routes)",
+    "playwright_p10_local_real_runtime": "PASS (overallPass=true, Guest + Real Admin flows on http://localhost:3000 -> 127.0.0.1:8000, 0 forbidden email calls)"
+  },
+  "backend_application": {
+    "isolated_app_suite": {
+      "files": [
+        "backend/tests/test_auth_api.py",
+        "backend/tests/test_auth_account_recovery.py",
+        "backend/tests/test_account_lifecycle_regression.py",
+        "backend/tests/test_admin_bulk_actions.py",
+        "backend/tests/test_admin_notifications_and_activation.py",
+        "backend/tests/test_v28_admin_account.py",
+        "backend/tests/test_model2_access_control.py",
+        "backend/tests/test_analysis_usage_ledger.py",
+        "backend/tests/test_database_safety_closure.py",
+        "backend/tests/test_d2_db_session_and_cache_opt.py",
+        "backend/tests/test_d2_single_flight.py"
+      ],
+      "transport": "isolated SQLite + mock mail transport",
+      "passed": 165,
+      "deselected": 1,
+      "failed": 0,
+      "duration_seconds": 100.21
+    },
+    "real_postgresql_runtime_checks": {
+      "alembic_revision": "c7e3a1f9d2b4",
+      "alembic_check": "PASS (No new upgrade operations detected.)",
+      "live_admin_login_and_overview": "PASS (HTTP 200, 11 real users)"
+    },
+    "heavy_geometry_or_slm_benchmarks_skipped": "Intentionally avoided per P12 because parallel Backend sessions are actively consuming compute resources"
+  },
+  "research_and_cache_governance": {
+    "lock_cache_identity_verify": "PASS (CACHE_VERSION 158, f9df4bf0c8bd458a…)",
+    "freeze_evaluation_candidate_verify": "PASS (133 files, 0443e2ad0d85706c…)",
+    "freeze_evaluation_candidate_historical": "PASS (fc311b237, 133 files, git_head_provenance=True)",
+    "evaluation_candidate_pytest": "44 passed in 88.67s"
+  },
+  "parallel_sessions_verified_intact": {
+    "session_1": {
+      "worktree": ".superpowers/worktrees/simulation-intent-slm-recovery",
+      "branch": "feat/axo-coordinated-hybrid-integration",
+      "observed_head": "e10fa4c5a328dd581c8b43793931124d8914494e",
+      "touched_by_this_campaign": false
+    },
+    "session_2": {
+      "worktree": ".superpowers/worktrees/dynamic-construction-planner-model2",
+      "branch": "feat/geometry-capability-expansion",
+      "observed_head": "1daf45bd5273eea8f66cc4a025e41a5b4dfdbc32",
+      "active_agent_pid": 8464,
+      "touched_by_this_campaign": false
+    }
+  }
+}

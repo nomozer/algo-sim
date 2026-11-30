@@ -1,0 +1,61 @@
+{
+  "schema_version": "operational-owner-authorization-receipt/1",
+  "captured_at_utc": "2026-11-30T19:05:00Z",
+  "campaign": "operational-activation-execution",
+  "source_commit": "07c7a705c662e1d4e874e04b54cb4f889fc0c82d",
+  "decisions": {
+    "decision_1_v16_visual_acceptance": {
+      "status": "PENDING_EXPLICIT_VISUAL_SIGN_OFF",
+      "deployed_to_production_as_is": true,
+      "notes": "Owner authorized Option B production deployment of the current V16 Frontend build to Vercel unchanged, while the Owner Confirmation line `- V16: [Xác nhận duyệt nếu giao diện đã đúng yêu cầu]` kept the bracket placeholder awaiting final Owner visual sign-off."
+    },
+    "decision_2_two_synthetic_test_blobs": {
+      "status": "APPROVED_BY_USER",
+      "commits": [
+        "3941753d39f3da606b455d11950157a333e10351",
+        "bc7a43436a3ac6065a1e9f21087ffaf6dcc3e200"
+      ],
+      "history_preserved": true
+    },
+    "decision_3_historical_findings_96": {
+      "status": "APPROVED_BY_USER",
+      "unique_path_blob_entries": 17,
+      "findings_count": 96,
+      "wildcard_exceptions_used": false,
+      "already_public_on_origin_main": true
+    },
+    "decision_4_github_and_vercel_option_b": {
+      "status": "APPROVED_BY_USER",
+      "option": "B_AUTO_DEPLOY_FRONTEND_PRODUCTION_DEFERRED_BACKEND",
+      "fast_forward_push_only": true,
+      "backend_production_deferred": true
+    },
+    "decision_5_local_postgresql_activation": {
+      "status": "APPROVED_BY_USER",
+      "target": "algo-sim-db-1 / algo-sim_pgdata / algosim",
+      "production_postgresql_out_of_scope": true
+    },
+    "decision_6_local_admin_provisioning": {
+      "status": "APPROVED_BY_USER",
+      "configured_username": "admin",
+      "admin_email_env_input": "NOT_PROVIDED_KEPT_DEFAULT_ALIAS_POLICY",
+      "no_duplicate_admin": true
+    },
+    "decision_7_resend_live_smoke_and_auth_emails": {
+      "policy_approved": true,
+      "max_emails_cap": 4,
+      "authorized_test_recipient_provided": false,
+      "recipient_field_in_prompt": "[ĐIỀN EMAIL]",
+      "execution_status": "PENDING_OWNER_APPROVAL",
+      "live_emails_sent": 0,
+      "safety_action": "Strictly blocked --send and live-mail endpoints against real container until Owner supplies an explicit authorized test email address."
+    },
+    "decision_8_legacy_accounts_and_pending_teacher_policy": {
+      "status": "APPROVED_BY_USER",
+      "existing_users_preserved": 10,
+      "fake_email_verification_prohibited": true,
+      "bulk_email_prohibited": true,
+      "pending_teacher_unlock_policy_unchanged": true
+    }
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "schema_version": "operational-vercel-deployment-receipt/1",
+  "captured_at_utc": "2026-11-30T18:57:08Z",
+  "actual_execution": true,
+  "owner_authorization": "Decision 4 Option B — allow GitHub main push to auto-deploy Frontend to Vercel Production while Backend production waits for VPS",
+  "production_url": "https://hoclieu.tech",
+  "source_commit_deployed": "07c7a705c662e1d4e874e04b54cb4f889fc0c82d",
+  "asset_fingerprint_transition": {
+    "pre_push_script": "/assets/index-CJn0ttY1.js",
+    "pre_push_css": "/assets/index-DhTtWo-U.css",
+    "post_push_live_script": "/assets/index-CIg1VVXA.js",
+    "post_push_live_css": "/assets/index-E1lBfNlD.css",
+    "local_vite_dist_match": true,
+    "detected_live_at_local_time": "2026-12-01T01:56:05+07:00"
+  },
+  "vercel_cli_or_dashboard_access": false,
+  "commit_provenance_method": "Exact content-hashed Vite bundle filename match (/assets/index-CIg1VVXA.js and /assets/index-E1lBfNlD.css) against clean local build of 07c7a705c662e1d4e874e04b54cb4f889fc0c82d",
+  "http_probes": {
+    "spa_routes_200_html": [
+      "/",
+      "/about",
+      "/login",
+      "/register",
+      "/library",
+      "/simulation/pyramid-circumscribed-sphere"
+    ],
+    "security_and_cache_headers": {
+      "cache_control_html": "public, must-revalidate, max-age=0",
+      "x_content_type_options": "nosniff",
+      "x_frame_options": "DENY"
+    },
+    "non_rewritten_404_endpoints": {
+      "/api/health": 404,
+      "/api/auth/recovery-status": 404,
+      "/assets/nonexistent.js": 404
+    }
+  },
+  "live_playwright_verification": {
+    "overall_pass": true,
+    "routes_verified": [
+      "/",
+      "/about",
+      "/login",
+      "/register",
+      "/library",
+      "/app",
+      "/simulation/pyramid-circumscribed-sphere"
+    ],
+    "workspace_404_input_preserved": true,
+    "workspace_404_graceful_error": true,
+    "admin_fail_closed": true,
+    "non_sim_routes_eager_three_js_requests": 0,
+    "simulation_canvas_rendered": true,
+    "responsive_overflow_x_px": {
+      "desktop_1440x900": 0,
+      "tablet_768x1024": 0,
+      "mobile_390x844": 0
+    },
+    "page_errors": 0,
+    "unexpected_console_errors": 0
+  },
+  "backend_production_status": "BACKEND_PRODUCTION_DEFERRED_UNTIL_VPS_AVAILABLE",
+  "unavailable_on_production_until_vps": [
+    "Account login/registration/recovery/activation",
+    "AI & hybrid geometry problem solving (/api/analyze, /api/input/prepare)",
+    "Server-persisted history and Admin workspace data",
+    "Model 2 construction step persistence (/api/simulation/steps/*)"
+  ],
+  "verdicts": [
+    "FRONTEND_PRODUCTION_DEPLOYED",
+    "VERCEL_DEPLOYMENT_VERIFIED",
+    "BACKEND_PRODUCTION_DEFERRED_UNTIL_VPS_AVAILABLE"
+  ]
+}

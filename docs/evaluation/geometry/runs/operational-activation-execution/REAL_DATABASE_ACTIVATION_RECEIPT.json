@@ -1,0 +1,99 @@
+{
+  "schema_version": "operational-real-database-activation-receipt/1",
+  "captured_at_utc": "2026-11-30T18:58:00Z",
+  "actual_execution": true,
+  "owner_authorization": "Decision 5 in operational-activation-execution prompt",
+  "target": {
+    "container": "algo-sim-db-1",
+    "volume": "algo-sim_pgdata",
+    "database": "algosim",
+    "postgres_version": "16.16",
+    "pre_migration_revision": "a1c7e4b90d52",
+    "post_migration_revision": "c7e3a1f9d2b4"
+  },
+  "preview_containers_stopped": [
+    "polish-backend",
+    "polish-pg"
+  ],
+  "fresh_backup": {
+    "format": "pg_dump -Fc (binary-safe inside container + docker compose cp)",
+    "host_path_outside_repo": "C:\\Users\\Bunny\\algosim_backups\\algosim_pre_c7_20261201_015625.dump",
+    "size_bytes": 136255,
+    "toc_entries": 146,
+    "sha256": "4c35e9946673c951d32d8a0abb79558992b1af30092546b30ec0af7d970d2c14",
+    "host_container_hash_match": true
+  },
+  "isolated_restore_verification": {
+    "temp_database": "algosim_restore_verify",
+    "pg_restore_exit_code": 0,
+    "parity": true,
+    "verified_tables": 16,
+    "verified_constraints": {
+      "foreign_keys": 12,
+      "primary_keys": 16,
+      "unique": 4
+    },
+    "verified_row_counts_preserved": true,
+    "temp_database_cleaned_up": true
+  },
+  "migration_execution": {
+    "initial_preflight_exit_code": 23,
+    "initial_preflight_reason": "PARTIAL_MIGRATION_PRE_EXISTING_OBJECT",
+    "step_1_c4e8a91b2f03_ddl_applied_in_tx": [
+      "CREATE TABLE learning_history_entries",
+      "CREATE INDEX ix_learning_history_entries_user_id",
+      "CREATE INDEX ix_learning_history_entries_history_key"
+    ],
+    "step_2_parity_verified_stamp": "e437149641fa (with operator ALGOSIM_STARTUP_MODE=0; online parity check passed)",
+    "step_3_startup_preflight": {
+      "exit_code": 0,
+      "allowed": true,
+      "reason_code": "SAFE_NO_DESTRUCTIVE_OPERATIONS"
+    },
+    "step_4_alembic_upgrade_head": [
+      "9c4d8e2b7a10",
+      "f8a2c41d9e05",
+      "b6d2f0a8c4e1",
+      "c7e3a1f9d2b4"
+    ],
+    "step_5_alembic_check": "exit 0 — No new upgrade operations detected.",
+    "parallel_session_migrations_applied": false
+  },
+  "post_migration_state": {
+    "alembic_version": "c7e3a1f9d2b4",
+    "table_count": 23,
+    "constraints": {
+      "foreign_keys": 16,
+      "primary_keys": 23,
+      "unique": 7
+    },
+    "preserved_legacy_user_count": 10,
+    "preserved_legacy_roles": {
+      "student": 8,
+      "teacher": 2
+    },
+    "preserved_auth_sessions": 1141,
+    "preserved_retained_classroom_tables": {
+      "assignments": 1,
+      "class_memberships": 2,
+      "classroom_sessions": 0,
+      "classrooms": 1,
+      "practice_sessions": 1
+    },
+    "preserved_caches": {
+      "simulation_cache": 4,
+      "simulation_patterns": 9,
+      "reuse_metrics": 4
+    },
+    "new_tables_created": [
+      "admin_notification_states",
+      "auth_tokens",
+      "email_verifications",
+      "learning_history_entries",
+      "step_edit_feedback",
+      "step_edit_revisions",
+      "step_edit_sessions"
+    ]
+  },
+  "verdict": "LOCAL_DATABASE_MIGRATED"
+}

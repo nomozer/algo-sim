@@ -1,0 +1,35 @@
+{
+  "schema_version": "operational-auth-lifecycle-real-runtime-receipt/1",
+  "captured_at_utc": "2026-11-30T19:02:14Z",
+  "source_commit": "07c7a705c662e1d4e874e04b54cb4f889fc0c82d",
+  "real_runtime_verified": {
+    "admin_username_login": true,
+    "wrong_credential_rejection_401": true,
+    "session_cookie_and_me_endpoint": true,
+    "logout_session_clearing": true,
+    "recovery_status_endpoint_available": true,
+    "forbidden_unauthorized_email_endpoints_called": 0
+  },
+  "real_inbox_flows_status": {
+    "registration_verification_live_email": "PENDING_OWNER_APPROVAL (missing authorized test email recipient)",
+    "password_recovery_live_email": "PENDING_OWNER_APPROVAL (missing authorized test email recipient)",
+    "admin_created_account_activation_live_email": "PENDING_OWNER_APPROVAL (missing authorized test email recipient)",
+    "legacy_accounts_policy": "Preserved all 10 existing users untouched with 0 forced email verifications and 0 bulk emails"
+  },
+  "isolated_mock_transport_and_sqlite_verification": {
+    "command": "backend/.venv/Scripts/python.exe -m pytest backend/tests/test_auth_api.py backend/tests/test_auth_account_recovery.py backend/tests/test_account_lifecycle_regression.py backend/tests/test_admin_bulk_actions.py backend/tests/test_admin_notifications_and_activation.py backend/tests/test_v28_admin_account.py backend/tests/test_model2_access_control.py backend/tests/test_analysis_usage_ledger.py backend/tests/test_database_safety_closure.py backend/tests/test_d2_db_session_and_cache_opt.py backend/tests/test_d2_single_flight.py -q",
+    "passed": 165,
+    "deselected": 1,
+    "failed": 0,
+    "duration_seconds": 100.21,
+    "covers": [
+      "Registration & verification link / token single-use",
+      "Forgot & reset password / old credential rejection / session revocation",
+      "Admin-created pending_activation / explicit invitation / password set",
+      "7-role RBAC & Model 2 construction step edit authorization",
+      "Invalid/expired/reused token, weak password, anti-enumeration, cooldown & rate limits",
+      "Legacy accounts & pending_teacher policy preservation"
+    ]
+  },
+  "verdict": "PARTIAL_MOCK_AND_ADMIN_RUNTIME_PASS_LIVE_INBOX_PENDING_RECIPIENT"
+}

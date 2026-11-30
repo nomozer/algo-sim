@@ -1,0 +1,51 @@
+{
+  "schema_version": "operational-real-admin-activation-receipt/1",
+  "captured_at_utc": "2026-11-30T18:59:13Z",
+  "actual_execution": true,
+  "owner_authorization": "Decisions 6 and 8 in operational-activation-execution prompt",
+  "backend_runtime": {
+    "container": "algo-sim-backend-1",
+    "port": "127.0.0.1:8000",
+    "git_sha": "07c7a705c662e1d4e874e04b54cb4f889fc0c82d",
+    "health_http_status": 200,
+    "db_dialect": "postgresql",
+    "db_connected": true,
+    "cache_version": "158",
+    "ai_available": true,
+    "startup_errors": 0
+  },
+  "admin_provisioning": {
+    "pre_check_diagnosis": "ADMIN_NOT_CREATED",
+    "command": "docker compose exec -T backend python scripts/manage_admin.py --apply --create-if-missing --json",
+    "action": "created",
+    "admin_id": 12,
+    "username_alias": "admin",
+    "configured_admin_email_env": null,
+    "assigned_fallback_email": "ad***@axo.edu.vn",
+    "role": "admin",
+    "admin_count": 1,
+    "post_check_diagnosis": "OK",
+    "stored_hash_matches_env": true
+  },
+  "legacy_account_preservation": {
+    "preexisting_users_count": 10,
+    "post_provisioning_total_users": 11,
+    "role_breakdown": {
+      "student": 8,
+      "teacher": 2,
+      "admin": 1
+    },
+    "verified_email_users": 0,
+    "legacy_roles_or_emails_modified": false
+  },
+  "runtime_authentication_verification": {
+    "username_login_http_status": 200,
+    "wrong_credential_rejected_http_status": 401,
+    "overview_api_http_status": 200,
+    "recovery_status_http_status": 200,
+    "email_recovery_available": true,
+    "logout_http_status": 200
+  },
+  "verdict": "LOCAL_ADMIN_OPERATIONAL",
+  "limitations": "Owner left ADMIN_EMAIL unset; dual-login via a custom email address was skipped under fallback alias admin@axo.edu.vn until Owner supplies an email and runs manage_admin.py --apply."
+}
