@@ -21668,6 +21668,20 @@ html::-webkit-scrollbar {
   }
 }
 
+/* Match LeftSidebar tablet default-collapsed state during Suspense fallback so .app-main does not jump 271px (CLS <= 0.1) */
+@media (min-width: 768px) and (max-width: 1024px) {
+  .axo-left-sidebar-slot:empty {
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: 0 !important;
+    flex: 0 0 0px !important;
+  }
+
+  .app-root.has-left-sidebar > .axo-left-sidebar-slot:empty + .app-main .axo-header.ws-axo-header {
+    padding-left: 44px;
+  }
+}
+
 /* Top-left collapsed trigger zone (Notion-style open button & hover preview trigger) */
 .sb-collapsed-trigger-zone {
   display: none;

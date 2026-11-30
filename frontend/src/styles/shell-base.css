@@ -779,6 +779,19 @@ html::-webkit-scrollbar {
   flex-basis: 0;
 }
 
+@media (min-width: 768px) and (max-width: 1024px) {
+  .axo-left-sidebar-slot:empty {
+    width: 0;
+    min-width: 0;
+    max-width: 0;
+    flex: 0 0 0px;
+  }
+
+  .app-root.has-left-sidebar > .axo-left-sidebar-slot:empty + .app-main .axo-header.ws-axo-header {
+    padding-left: 44px;
+  }
+}
+
 @media (max-width: 767px) {
   .axo-left-sidebar-slot {
     width: 0;
