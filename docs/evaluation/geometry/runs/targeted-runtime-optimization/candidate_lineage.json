@@ -27,11 +27,11 @@
   ],
   "integrated_candidate": {
     "manifest_path": "docs/evaluation/semantic-benchmark/EVALUATION_CANDIDATE.json",
-    "manifest_sha256": "0217f04013cc0e36c4400d24995b346357d1c9bc76b9abf8266697b05e2e4c31",
-    "source_commit": "d9f5fb67a85aba001650ade2db54d2472501f42f",
-    "product_commit_sha": "7ff8de329960cd4eb9414dc87d6c3a478a494c9f",
+    "manifest_sha256": "e02bfc2c0680df42c499d192b26d798baac6123965e3f3db4f944d70a0284063",
+    "source_commit": "fc311b2376196638961617a9f19b17b53aa7fd37",
+    "product_commit_sha": "fc311b2376196638961617a9f19b17b53aa7fd37",
     "product_commit_rule": "product-paths-excluding-test-only/1",
-    "measured_system_tree_hash": "104754a07b8062dab33733e059bbbef02b2de9da9ec8d1083c0c620b2dd8fac7",
+    "measured_system_tree_hash": "0443e2ad0d85706c419226a4b519959f1bb005b260a7f3700223619276ee9dd9",
     "so_file": 133,
     "cay_lam_viec_sach": true,
     "cache_version": "158"
@@ -126,5 +126,6 @@
     "lost_served_count": 0
   },
   "pending_c21_templates_refreshed": true,
-  "owner_decision_preserved": "PENDING_OWNER_DECISION"
+  "owner_decision_preserved": "PENDING_OWNER_DECISION",
+  "final_refresh_dir": "docs/evaluation/geometry/runs/targeted-runtime-optimization/candidate_refresh_final"
 }
