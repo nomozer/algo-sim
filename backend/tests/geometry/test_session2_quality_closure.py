@@ -403,6 +403,7 @@ def test_causal_symbols_no_doubled_nouns_no_generic_fallbacks_and_method_labels(
         "Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B, AB = a, BC = a, SA vuông góc với đáy, SA = 2a. Tính khoảng cách từ A đến đường thẳng SB.",
         "Cho lăng trụ đứng ABCD.A'B'C'D' có đáy ABCD là hình vuông cạnh a, AA' = 2a. Tính góc giữa hai mặt phẳng (A'BD) và (ABCD).",
         "Cho hình lập phương ABCD.A'B'C'D' cạnh a. Tính khoảng cách giữa hai đường thẳng AA' và BD.",
+        "Cho hình chóp S.ABCD có đáy ABCD là hình thang vuông tại A và D, AB = 2a, CD = a, AD = a, SA vuông góc với đáy và SA = a. Tìm giao tuyến của (SAB) và (SCD).",
     ]
 
     for idx, text in enumerate(cases):
@@ -434,6 +435,7 @@ def test_causal_symbols_no_doubled_nouns_no_generic_fallbacks_and_method_labels(
             for st in psg_steps:
                 low = st["learner_text"].lower()
                 assert not MACHINE_ID_RE.search(st["learner_text"]), st["learner_text"]
+                assert "ln(" not in st["learner_text"] and "pt(" not in st["learner_text"], st["learner_text"]
                 for bad in doubled:
                     assert bad.lower() not in low, f"Found {bad!r} in case {idx}: {st['learner_text']!r}"
 

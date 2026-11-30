@@ -1004,11 +1004,27 @@ def _friendly_learner_text(
             if qobj and isinstance(qobj.exact_value, dict):
                 ans = qobj.exact_value.get("text")
         goal_kind = str(ctx.get("goal_kind") or "")
+        safe_ans = (
+            ans
+            if isinstance(ans, str)
+            and ans.strip()
+            and not MACHINE_ID_RE.search(ans)
+            and not any(tok in ans for tok in ("ln(", "pt(", "pl(", "sec(", "sph(", "intersection_line:", "construct_section:"))
+            else None
+        )
+        if goal_kind == "construct_intersection_line":
+            return "Xác nhận giao tuyến đã dựng nằm đồng thời trong cả hai mặt phẳng mục tiêu."
+        if goal_kind == "construct_section":
+            return "Xác nhận đa giác thiết diện khép kín đã dựng cắt đúng các mặt của khối đa diện."
         if goal_kind == "angle_plane_plane" and "plane1" in ctx.get("operands", {}):
-            return _normalize_vi_math_prose(f"Tính góc nhị diện cần tìm và kết luận giá trị: {ans}" if ans else "Tính và xác nhận giá trị góc nhị diện mục tiêu.")
+            return _normalize_vi_math_prose(f"Tính góc nhị diện cần tìm và kết luận giá trị: {safe_ans}" if safe_ans else "Tính và xác nhận giá trị góc nhị diện mục tiêu.")
         if goal_kind == "angle_line_plane":
-            return _normalize_vi_math_prose(f"Tính góc giữa đường thẳng và mặt phẳng, kết luận giá trị: {ans}" if ans else "Tính và xác nhận giá trị góc đường-mặt.")
-        return _normalize_vi_math_prose(f"Xác định giá trị đại lượng mục tiêu: {ans}" if ans else f"Đo và xác nhận giá trị mục tiêu ({', '.join(fn(o) for o in out_objs)}).")
+            return _normalize_vi_math_prose(f"Tính góc giữa đường thẳng và mặt phẳng, kết luận giá trị: {safe_ans}" if safe_ans else "Tính và xác nhận giá trị góc đường-mặt.")
+        return _normalize_vi_math_prose(
+            f"Xác định giá trị đại lượng mục tiêu: {safe_ans}"
+            if safe_ans
+            else "Xác nhận hoàn thành mục tiêu hình học của đề bài."
+        )
 
     def _safe_hint() -> str | None:
         raw_hint = node.scene3d_render_hints.get("learner_text")
