@@ -1,0 +1,1552 @@
+{
+  "schema_version": "phase-d2-corrected-performance-benchmark/1",
+  "mode": "before",
+  "captured_at_utc": "2026-11-30T14:48:48.202309+00:00",
+  "source_commit": "9e22dcbf2765c1138924cb77f9921a891f0499d0",
+  "runtime_config": {
+    "hybrid_route_mode": "local-first",
+    "allow_live_ai": 0,
+    "external_ai_calls": 0,
+    "axo_pipeline_profile": 1,
+    "server": "isolated single-worker uvicorn 127.0.0.1:8011",
+    "database": "isolated PostgreSQL 16.16 polish-pg",
+    "workload_purity": "100% semantically verified pools (27 pure SERVED det, verified refusals, exact 70/20/10 mixed)"
+  },
+  "sql_query_audit": {
+    "POST /api/analyze (verified_cache_miss)": {
+      "http_status": 200,
+      "route_status": "SERVED",
+      "cache_header": "miss",
+      "server_timing": {
+        "S02_usage_ledger_reserve": 47.09,
+        "S03_input_ingestion_normalization": 0.01,
+        "S04_route_plan_cache_key": 8.04,
+        "S05_cache_lookup": 4.48,
+        "S06_domain_scope_gate": 0.16,
+        "S07_S12_pipeline_execution": 570.07,
+        "S13_cache_store": 23.08,
+        "S14_usage_ledger_finalize": 6.46,
+        "S15_response_serialization": 0.11,
+        "total": 664.16
+      },
+      "wall_ms": 681.35,
+      "query_count": 22,
+      "total_sql_ms": 37.1813,
+      "by_op": {
+        "SELECT": 14,
+        "UPDATE": 5,
+        "INSERT": 3
+      },
+      "repeated_statements": [
+        {
+          "sql_preview": "SELECT auth_sessions.id, auth_sessions.token, auth_sessions.user_id, auth_sessions.guest_trials_used, auth_sessions.created_at, auth_se",
+          "count": 3
+        },
+        {
+          "sql_preview": "SELECT users.id AS users_id, users.email AS users_email, users.display_name AS users_display_name, users.password_hash AS users_passwor",
+          "count": 3
+        },
+        {
+          "sql_preview": "SELECT user_account_meta.id, user_account_meta.user_id, user_account_meta.status, user_account_meta.school, user_account_meta.grade, us",
+          "count": 2
+        },
+        {
+          "sql_preview": "UPDATE auth_sessions SET last_seen_at=%(last_seen_at)s WHERE auth_sessions.id = %(auth_sessions_id)s",
+          "count": 2
+        },
+        {
+          "sql_preview": "SELECT simulation_cache.id AS simulation_cache_id, simulation_cache.key AS simulation_cache_key, simulation_cache.problem_text AS simul",
+          "count": 2
+        }
+      ]
+    },
+    "POST /api/analyze (verified_cache_hit)": {
+      "http_status": 200,
+      "route_status": "SERVED",
+      "cache_header": "hit",
+      "server_timing": {
+        "S02_usage_ledger_reserve": 29.38,
+        "S03_input_ingestion_normalization": 0.01,
+        "S04_route_plan_cache_key": 4.75,
+        "S05_cache_lookup": 15.63,
+        "S14_usage_ledger_finalize": 7.57,
+        "S15_response_serialization": 0.18,
+        "total": 60.01
+      },
+      "wall_ms": 75.44,
+      "query_count": 22,
+      "total_sql_ms": 27.6661,
+      "by_op": {
+        "SELECT": 14,
+        "UPDATE": 6,
+        "INSERT": 2
+      },
+      "repeated_statements": [
+        {
+          "sql_preview": "SELECT auth_sessions.id, auth_sessions.token, auth_sessions.user_id, auth_sessions.guest_trials_used, auth_sessions.created_at, auth_se",
+          "count": 3
+        },
+        {
+          "sql_preview": "SELECT users.id AS users_id, users.email AS users_email, users.display_name AS users_display_name, users.password_hash AS users_passwor",
+          "count": 3
+        },
+        {
+          "sql_preview": "SELECT user_account_meta.id, user_account_meta.user_id, user_account_meta.status, user_account_meta.school, user_account_meta.grade, us",
+          "count": 2
+        },
+        {
+          "sql_preview": "UPDATE auth_sessions SET last_seen_at=%(last_seen_at)s WHERE auth_sessions.id = %(auth_sessions_id)s",
+          "count": 2
+        },
+        {
+          "sql_preview": "SELECT reuse_metrics.name AS reuse_metrics_name, reuse_metrics.count AS reuse_metrics_count FROM reuse_metrics WHERE reuse_metrics.name",
+          "count": 2
+        }
+      ]
+    },
+    "GET /api/auth/me": {
+      "http_status": 200,
+      "wall_ms": 27.12,
+      "query_count": 7,
+      "total_sql_ms": 10.1167,
+      "by_op": {
+        "SELECT": 6,
+        "UPDATE": 1
+      },
+      "repeated_statements": [
+        {
+          "sql_preview": "SELECT user_account_meta.id, user_account_meta.user_id, user_account_meta.status, user_account_meta.school, user_account_meta.grade, us",
+          "count": 2
+        }
+      ]
+    },
+    "GET /api/history": {
+      "http_status": 200,
+      "wall_ms": 97.323,
+      "query_count": 5,
+      "total_sql_ms": 13.4675,
+      "by_op": {
+        "SELECT": 4,
+        "UPDATE": 1
+      },
+      "repeated_statements": []
+    },
+    "GET /api/admin/overview": {
+      "http_status": 200,
+      "wall_ms": 62.555,
+      "query_count": 13,
+      "total_sql_ms": 25.7727,
+      "by_op": {
+        "SELECT": 12,
+        "UPDATE": 1
+      },
+      "repeated_statements": [
+        {
+          "sql_preview": "SELECT user_account_meta.id, user_account_meta.user_id, user_account_meta.status, user_account_meta.school, user_account_meta.grade, us",
+          "count": 2
+        }
+      ]
+    }
+  },
+  "workloads": {
+    "pure_verified_cache_hit": [
+      {
+        "concurrency": 1,
+        "total_requests": 100,
+        "elapsed_s": 7.618,
+        "total_rps": 13.13,
+        "successful_serving_rps": 13.13,
+        "served_count": 100,
+        "refused_count": 0,
+        "error_count": 0,
+        "timeout_count": 0,
+        "all_latency_ms": {
+          "n": 100,
+          "min": 51.287,
+          "p50": 66.03,
+          "mean": 75.12,
+          "p95": 117.664,
+          "p99": 153.287,
+          "max": 205.703
+        },
+        "served_latency_ms": {
+          "n": 100,
+          "min": 51.287,
+          "p50": 66.03,
+          "mean": 75.12,
+          "p95": 117.664,
+          "p99": 153.287,
+          "max": 205.703
+        },
+        "refused_latency_ms": {
+          "n": 0,
+          "min": 0.0,
+          "p50": 0.0,
+          "mean": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "http_status_counts": {
+          "200": 100
+        },
+        "cache_state_counts": {
+          "hit": 100
+        },
+        "route_status_counts": {
+          "SERVED": 100
+        },
+        "server_timing_p50_ms": {
+          "S02_usage_ledger_reserve": 30.42,
+          "S03_input_ingestion_normalization": 0.0,
+          "S04_route_plan_cache_key": 5.005,
+          "S05_cache_lookup": 14.385,
+          "S14_usage_ledger_finalize": 6.685,
+          "S15_response_serialization": 0.12,
+          "total": 60.53
+        },
+        "server_timing_p95_ms": {
+          "S02_usage_ledger_reserve": 60.76,
+          "S03_input_ingestion_normalization": 0.01,
+          "S04_route_plan_cache_key": 8.56,
+          "S05_cache_lookup": 26.64,
+          "S14_usage_ledger_finalize": 12.09,
+          "S15_response_serialization": 0.3,
+          "total": 110.58
+        },
+        "server_tree_rss_mib": 130.69
+      },
+      {
+        "concurrency": 2,
+        "total_requests": 100,
+        "elapsed_s": 4.727,
+        "total_rps": 21.16,
+        "successful_serving_rps": 21.16,
+        "served_count": 100,
+        "refused_count": 0,
+        "error_count": 0,
+        "timeout_count": 0,
+        "all_latency_ms": {
+          "n": 100,
+          "min": 68.979,
+          "p50": 84.665,
+          "mean": 93.36,
+          "p95": 158.976,
+          "p99": 194.154,
+          "max": 194.295
+        },
+        "served_latency_ms": {
+          "n": 100,
+          "min": 68.979,
+          "p50": 84.665,
+          "mean": 93.36,
+          "p95": 158.976,
+          "p99": 194.154,
+          "max": 194.295
+        },
+        "refused_latency_ms": {
+          "n": 0,
+          "min": 0.0,
+          "p50": 0.0,
+          "mean": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "http_status_counts": {
+          "200": 100
+        },
+        "cache_state_counts": {
+          "hit": 100
+        },
+        "route_status_counts": {
+          "SERVED": 100
+        },
+        "server_timing_p50_ms": {
+          "S02_usage_ledger_reserve": 39.105,
+          "S03_input_ingestion_normalization": 0.0,
+          "S04_route_plan_cache_key": 5.825,
+          "S05_cache_lookup": 13.79,
+          "S14_usage_ledger_finalize": 15.65,
+          "S15_response_serialization": 0.2,
+          "total": 79.005
+        },
+        "server_timing_p95_ms": {
+          "S02_usage_ledger_reserve": 72.3,
+          "S03_input_ingestion_normalization": 0.01,
+          "S04_route_plan_cache_key": 10.45,
+          "S05_cache_lookup": 27.0,
+          "S14_usage_ledger_finalize": 29.81,
+          "S15_response_serialization": 1.13,
+          "total": 149.14
+        },
+        "server_tree_rss_mib": 130.63
+      },
+      {
+        "concurrency": 4,
+        "total_requests": 100,
+        "elapsed_s": 4.601,
+        "total_rps": 21.73,
+        "successful_serving_rps": 21.73,
+        "served_count": 100,
+        "refused_count": 0,
+        "error_count": 0,
+        "timeout_count": 0,
+        "all_latency_ms": {
+          "n": 100,
+          "min": 117.452,
+          "p50": 174.171,
+          "mean": 181.518,
+          "p95": 255.338,
+          "p99": 287.452,
+          "max": 289.279
+        },
+        "served_latency_ms": {
+          "n": 100,
+          "min": 117.452,
+          "p50": 174.171,
+          "mean": 181.518,
+          "p95": 255.338,
+          "p99": 287.452,
+          "max": 289.279
+        },
+        "refused_latency_ms": {
+          "n": 0,
+          "min": 0.0,
+          "p50": 0.0,
+          "mean": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "http_status_counts": {
+          "200": 100
+        },
+        "cache_state_counts": {
+          "hit": 100
+        },
+        "route_status_counts": {
+          "SERVED": 100
+        },
+        "server_timing_p50_ms": {
+          "S02_usage_ledger_reserve": 62.66,
+          "S03_input_ingestion_normalization": 0.0,
+          "S04_route_plan_cache_key": 15.61,
+          "S05_cache_lookup": 16.465,
+          "S14_usage_ledger_finalize": 35.375,
+          "S15_response_serialization": 0.575,
+          "total": 156.055
+        },
+        "server_timing_p95_ms": {
+          "S02_usage_ledger_reserve": 120.4,
+          "S03_input_ingestion_normalization": 0.01,
+          "S04_route_plan_cache_key": 58.74,
+          "S05_cache_lookup": 30.67,
+          "S14_usage_ledger_finalize": 84.62,
+          "S15_response_serialization": 3.69,
+          "total": 243.57
+        },
+        "server_tree_rss_mib": 131.47
+      },
+      {
+        "concurrency": 8,
+        "total_requests": 100,
+        "elapsed_s": 4.224,
+        "total_rps": 23.67,
+        "successful_serving_rps": 23.67,
+        "served_count": 100,
+        "refused_count": 0,
+        "error_count": 0,
+        "timeout_count": 0,
+        "all_latency_ms": {
+          "n": 100,
+          "min": 129.109,
+          "p50": 310.327,
+          "mean": 327.816,
+          "p95": 533.296,
+          "p99": 567.095,
+          "max": 573.482
+        },
+        "served_latency_ms": {
+          "n": 100,
+          "min": 129.109,
+          "p50": 310.327,
+          "mean": 327.816,
+          "p95": 533.296,
+          "p99": 567.095,
+          "max": 573.482
+        },
+        "refused_latency_ms": {
+          "n": 0,
+          "min": 0.0,
+          "p50": 0.0,
+          "mean": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "http_status_counts": {
+          "200": 100
+        },
+        "cache_state_counts": {
+          "hit": 100
+        },
+        "route_status_counts": {
+          "SERVED": 100
+        },
+        "server_timing_p50_ms": {
+          "S02_usage_ledger_reserve": 99.575,
+          "S03_input_ingestion_normalization": 0.0,
+          "S04_route_plan_cache_key": 40.275,
+          "S05_cache_lookup": 15.42,
+          "S14_usage_ledger_finalize": 64.15,
+          "S15_response_serialization": 2.845,
+          "total": 272.505
+        },
+        "server_timing_p95_ms": {
+          "S02_usage_ledger_reserve": 183.82,
+          "S03_input_ingestion_normalization": 0.01,
+          "S04_route_plan_cache_key": 110.98,
+          "S05_cache_lookup": 27.08,
+          "S14_usage_ledger_finalize": 161.38,
+          "S15_response_serialization": 14.13,
+          "total": 490.74
+        },
+        "server_tree_rss_mib": 132.49
+      },
+      {
+        "concurrency": 16,
+        "total_requests": 100,
+        "elapsed_s": 3.445,
+        "total_rps": 29.02,
+        "successful_serving_rps": 29.02,
+        "served_count": 100,
+        "refused_count": 0,
+        "error_count": 0,
+        "timeout_count": 0,
+        "all_latency_ms": {
+          "n": 100,
+          "min": 254.631,
+          "p50": 516.578,
+          "mean": 530.412,
+          "p95": 730.058,
+          "p99": 750.874,
+          "max": 758.32
+        },
+        "served_latency_ms": {
+          "n": 100,
+          "min": 254.631,
+          "p50": 516.578,
+          "mean": 530.412,
+          "p95": 730.058,
+          "p99": 750.874,
+          "max": 758.32
+        },
+        "refused_latency_ms": {
+          "n": 0,
+          "min": 0.0,
+          "p50": 0.0,
+          "mean": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "http_status_counts": {
+          "200": 100
+        },
+        "cache_state_counts": {
+          "hit": 100
+        },
+        "route_status_counts": {
+          "SERVED": 100
+        },
+        "server_timing_p50_ms": {
+          "S02_usage_ledger_reserve": 110.98,
+          "S03_input_ingestion_normalization": 0.0,
+          "S04_route_plan_cache_key": 66.26,
+          "S05_cache_lookup": 13.72,
+          "S14_usage_ledger_finalize": 104.78,
+          "S15_response_serialization": 10.51,
+          "total": 445.365
+        },
+        "server_timing_p95_ms": {
+          "S02_usage_ledger_reserve": 428.64,
+          "S03_input_ingestion_normalization": 0.0,
+          "S04_route_plan_cache_key": 151.82,
+          "S05_cache_lookup": 29.61,
+          "S14_usage_ledger_finalize": 230.82,
+          "S15_response_serialization": 105.04,
+          "total": 670.11
+        },
+        "server_tree_rss_mib": 133.28
+      },
+      {
+        "concurrency": 32,
+        "total_requests": 128,
+        "elapsed_s": 4.045,
+        "total_rps": 31.64,
+        "successful_serving_rps": 31.64,
+        "served_count": 128,
+        "refused_count": 0,
+        "error_count": 0,
+        "timeout_count": 0,
+        "all_latency_ms": {
+          "n": 128,
+          "min": 567.199,
+          "p50": 968.377,
+          "mean": 956.538,
+          "p95": 1105.745,
+          "p99": 1138.809,
+          "max": 1142.575
+        },
+        "served_latency_ms": {
+          "n": 128,
+          "min": 567.199,
+          "p50": 968.377,
+          "mean": 956.538,
+          "p95": 1105.745,
+          "p99": 1138.809,
+          "max": 1142.575
+        },
+        "refused_latency_ms": {
+          "n": 0,
+          "min": 0.0,
+          "p50": 0.0,
+          "mean": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "http_status_counts": {
+          "200": 128
+        },
+        "cache_state_counts": {
+          "hit": 128
+        },
+        "route_status_counts": {
+          "SERVED": 128
+        },
+        "server_timing_p50_ms": {
+          "S02_usage_ledger_reserve": 206.235,
+          "S03_input_ingestion_normalization": 0.0,
+          "S04_route_plan_cache_key": 140.305,
+          "S05_cache_lookup": 12.58,
+          "S14_usage_ledger_finalize": 172.845,
+          "S15_response_serialization": 42.405,
+          "total": 867.98
+        },
+        "server_timing_p95_ms": {
+          "S02_usage_ledger_reserve": 466.94,
+          "S03_input_ingestion_normalization": 0.0,
+          "S04_route_plan_cache_key": 291.65,
+          "S05_cache_lookup": 35.39,
+          "S14_usage_ledger_finalize": 381.86,
+          "S15_response_serialization": 167.94,
+          "total": 982.67
+        },
+        "server_tree_rss_mib": 137.8
+      }
+    ],
+    "pure_verified_uncached_deterministic_served": [
+      {
+        "concurrency": 1,
+        "total_requests": 10,
+        "elapsed_s": 5.122,
+        "total_rps": 1.95,
+        "successful_serving_rps": 1.95,
+        "served_count": 10,
+        "refused_count": 0,
+        "error_count": 0,
+        "timeout_count": 0,
+        "all_latency_ms": {
+          "n": 10,
+          "min": 107.805,
+          "p50": 310.586,
+          "mean": 511.26,
+          "p95": 1398.797,
+          "p99": 1398.797,
+          "max": 1398.797
+        },
+        "served_latency_ms": {
+          "n": 10,
+          "min": 107.805,
+          "p50": 310.586,
+          "mean": 511.26,
+          "p95": 1398.797,
+          "p99": 1398.797,
+          "max": 1398.797
+        },
+        "refused_latency_ms": {
+          "n": 0,
+          "min": 0.0,
+          "p50": 0.0,
+          "mean": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "http_status_counts": {
+          "200": 10
+        },
+        "cache_state_counts": {
+          "miss": 10
+        },
+        "route_status_counts": {
+          "SERVED": 10
+        },
+        "server_timing_p50_ms": {
+          "S02_usage_ledger_reserve": 118.055,
+          "S03_input_ingestion_normalization": 0.005,
+          "S04_route_plan_cache_key": 4.825,
+          "S05_cache_lookup": 4.94,
+          "S06_domain_scope_gate": 0.11,
+          "S07_S12_pipeline_execution": 47.625,
+          "S13_cache_store": 28.045,
+          "S14_usage_ledger_finalize": 8.99,
+          "S15_response_serialization": 0.145,
+          "total": 302.975
+        },
+        "server_timing_p95_ms": {
+          "S02_usage_ledger_reserve": 1289.8,
+          "S03_input_ingestion_normalization": 0.01,
+          "S04_route_plan_cache_key": 9.28,
+          "S05_cache_lookup": 7.9,
+          "S06_domain_scope_gate": 0.16,
+          "S07_S12_pipeline_execution": 61.42,
+          "S13_cache_store": 402.59,
+          "S14_usage_ledger_finalize": 100.9,
+          "S15_response_serialization": 0.27,
+          "total": 1394.14
+        },
+        "server_tree_rss_mib": 133.74,
+        "multi_round_verified_served_total": 40
+      },
+      {
+        "concurrency": 2,
+        "total_requests": 10,
+        "elapsed_s": 0.867,
+        "total_rps": 11.54,
+        "successful_serving_rps": 11.54,
+        "served_count": 10,
+        "refused_count": 0,
+        "error_count": 0,
+        "timeout_count": 0,
+        "all_latency_ms": {
+          "n": 10,
+          "min": 137.083,
+          "p50": 171.738,
+          "mean": 171.194,
+          "p95": 195.003,
+          "p99": 195.003,
+          "max": 195.003
+        },
+        "served_latency_ms": {
+          "n": 10,
+          "min": 137.083,
+          "p50": 171.738,
+          "mean": 171.194,
+          "p95": 195.003,
+          "p99": 195.003,
+          "max": 195.003
+        },
+        "refused_latency_ms": {
+          "n": 0,
+          "min": 0.0,
+          "p50": 0.0,
+          "mean": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "http_status_counts": {
+          "200": 10
+        },
+        "cache_state_counts": {
+          "miss": 10
+        },
+        "route_status_counts": {
+          "SERVED": 10
+        },
+        "server_timing_p50_ms": {
+          "S02_usage_ledger_reserve": 30.79,
+          "S03_input_ingestion_normalization": 0.0,
+          "S04_route_plan_cache_key": 5.605,
+          "S05_cache_lookup": 4.205,
+          "S06_domain_scope_gate": 0.105,
+          "S07_S12_pipeline_execution": 48.935,
+          "S13_cache_store": 16.575,
+          "S14_usage_ledger_finalize": 10.655,
+          "S15_response_serialization": 0.155,
+          "total": 166.285
+        },
+        "server_timing_p95_ms": {
+          "S02_usage_ledger_reserve": 73.1,
+          "S03_input_ingestion_normalization": 0.01,
+          "S04_route_plan_cache_key": 52.01,
+          "S05_cache_lookup": 22.18,
+          "S06_domain_scope_gate": 0.16,
+          "S07_S12_pipeline_execution": 63.61,
+          "S13_cache_store": 20.67,
+          "S14_usage_ledger_finalize": 57.53,
+          "S15_response_serialization": 0.78,
+          "total": 187.49
+        },
+        "server_tree_rss_mib": 134.14,
+        "multi_round_verified_served_total": 40
+      },
+      {
+        "concurrency": 4,
+        "total_requests": 10,
+        "elapsed_s": 0.939,
+        "total_rps": 10.65,
+        "successful_serving_rps": 10.65,
+        "served_count": 10,
+        "refused_count": 0,
+        "error_count": 0,
+        "timeout_count": 0,
+        "all_latency_ms": {
+          "n": 10,
+          "min": 171.826,
+          "p50": 351.555,
+          "mean": 339.955,
+          "p95": 430.896,
+          "p99": 430.896,
+          "max": 430.896
+        },
+        "served_latency_ms": {
+          "n": 10,
+          "min": 171.826,
+          "p50": 351.555,
+          "mean": 339.955,
+          "p95": 430.896,
+          "p99": 430.896,
+          "max": 430.896
+        },
+        "refused_latency_ms": {
+          "n": 0,
+          "min": 0.0,
+          "p50": 0.0,
+          "mean": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "http_status_counts": {
+          "200": 10
+        },
+        "cache_state_counts": {
+          "miss": 10
+        },
+        "route_status_counts": {
+          "SERVED": 10
+        },
+        "server_timing_p50_ms": {
+          "S02_usage_ledger_reserve": 102.465,
+          "S03_input_ingestion_normalization": 0.0,
+          "S04_route_plan_cache_key": 17.93,
+          "S05_cache_lookup": 4.35,
+          "S06_domain_scope_gate": 0.095,
+          "S07_S12_pipeline_execution": 88.405,
+          "S13_cache_store": 17.76,
+          "S14_usage_ledger_finalize": 29.21,
+          "S15_response_serialization": 0.26,
+          "total": 334.455
+        },
+        "server_timing_p95_ms": {
+          "S02_usage_ledger_reserve": 135.35,
+          "S03_input_ingestion_normalization": 0.01,
+          "S04_route_plan_cache_key": 68.6,
+          "S05_cache_lookup": 51.26,
+          "S06_domain_scope_gate": 0.17,
+          "S07_S12_pipeline_execution": 225.43,
+          "S13_cache_store": 38.36,
+          "S14_usage_ledger_finalize": 104.24,
+          "S15_response_serialization": 3.29,
+          "total": 422.35
+        },
+        "server_tree_rss_mib": 135.24,
+        "multi_round_verified_served_total": 40
+      },
+      {
+        "concurrency": 8,
+        "total_requests": 10,
+        "elapsed_s": 1.01,
+        "total_rps": 9.9,
+        "successful_serving_rps": 9.9,
+        "served_count": 10,
+        "refused_count": 0,
+        "error_count": 0,
+        "timeout_count": 0,
+        "all_latency_ms": {
+          "n": 10,
+          "min": 237.492,
+          "p50": 772.419,
+          "mean": 670.992,
+          "p95": 796.269,
+          "p99": 796.269,
+          "max": 796.269
+        },
+        "served_latency_ms": {
+          "n": 10,
+          "min": 237.492,
+          "p50": 772.419,
+          "mean": 670.992,
+          "p95": 796.269,
+          "p99": 796.269,
+          "max": 796.269
+        },
+        "refused_latency_ms": {
+          "n": 0,
+          "min": 0.0,
+          "p50": 0.0,
+          "mean": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "http_status_counts": {
+          "200": 10
+        },
+        "cache_state_counts": {
+          "miss": 10
+        },
+        "route_status_counts": {
+          "SERVED": 10
+        },
+        "server_timing_p50_ms": {
+          "S02_usage_ledger_reserve": 77.28,
+          "S03_input_ingestion_normalization": 0.0,
+          "S04_route_plan_cache_key": 71.375,
+          "S05_cache_lookup": 6.07,
+          "S06_domain_scope_gate": 0.12,
+          "S07_S12_pipeline_execution": 206.9,
+          "S13_cache_store": 18.94,
+          "S14_usage_ledger_finalize": 69.795,
+          "S15_response_serialization": 3.44,
+          "total": 741.16
+        },
+        "server_timing_p95_ms": {
+          "S02_usage_ledger_reserve": 158.6,
+          "S03_input_ingestion_normalization": 0.01,
+          "S04_route_plan_cache_key": 237.31,
+          "S05_cache_lookup": 67.57,
+          "S06_domain_scope_gate": 0.2,
+          "S07_S12_pipeline_execution": 315.54,
+          "S13_cache_store": 184.86,
+          "S14_usage_ledger_finalize": 346.63,
+          "S15_response_serialization": 60.76,
+          "total": 765.87
+        },
+        "server_tree_rss_mib": 136.01,
+        "multi_round_verified_served_total": 40
+      },
+      {
+        "concurrency": 16,
+        "total_requests": 10,
+        "elapsed_s": 1.044,
+        "total_rps": 9.58,
+        "successful_serving_rps": 9.58,
+        "served_count": 10,
+        "refused_count": 0,
+        "error_count": 0,
+        "timeout_count": 0,
+        "all_latency_ms": {
+          "n": 10,
+          "min": 983.778,
+          "p50": 1009.228,
+          "mean": 1009.895,
+          "p95": 1039.398,
+          "p99": 1039.398,
+          "max": 1039.398
+        },
+        "served_latency_ms": {
+          "n": 10,
+          "min": 983.778,
+          "p50": 1009.228,
+          "mean": 1009.895,
+          "p95": 1039.398,
+          "p99": 1039.398,
+          "max": 1039.398
+        },
+        "refused_latency_ms": {
+          "n": 0,
+          "min": 0.0,
+          "p50": 0.0,
+          "mean": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "http_status_counts": {
+          "200": 10
+        },
+        "cache_state_counts": {
+          "miss": 10
+        },
+        "route_status_counts": {
+          "SERVED": 10
+        },
+        "server_timing_p50_ms": {
+          "S02_usage_ledger_reserve": 183.985,
+          "S03_input_ingestion_normalization": 0.0,
+          "S04_route_plan_cache_key": 130.07,
+          "S05_cache_lookup": 7.59,
+          "S06_domain_scope_gate": 0.115,
+          "S07_S12_pipeline_execution": 416.915,
+          "S13_cache_store": 20.915,
+          "S14_usage_ledger_finalize": 172.53,
+          "S15_response_serialization": 3.09,
+          "total": 981.77
+        },
+        "server_timing_p95_ms": {
+          "S02_usage_ledger_reserve": 227.75,
+          "S03_input_ingestion_normalization": 0.01,
+          "S04_route_plan_cache_key": 188.71,
+          "S05_cache_lookup": 39.42,
+          "S06_domain_scope_gate": 0.21,
+          "S07_S12_pipeline_execution": 499.11,
+          "S13_cache_store": 214.38,
+          "S14_usage_ledger_finalize": 462.54,
+          "S15_response_serialization": 256.65,
+          "total": 1006.32
+        },
+        "server_tree_rss_mib": 136.72,
+        "multi_round_verified_served_total": 30
+      }
+    ],
+    "pure_expected_structured_refusal": {
+      "concurrency": 1,
+      "total_requests": 20,
+      "elapsed_s": 1.358,
+      "total_rps": 14.73,
+      "successful_serving_rps": 0.0,
+      "served_count": 0,
+      "refused_count": 4,
+      "error_count": 16,
+      "timeout_count": 0,
+      "all_latency_ms": {
+        "n": 20,
+        "min": 47.18,
+        "p50": 59.374,
+        "mean": 67.784,
+        "p95": 115.177,
+        "p99": 130.207,
+        "max": 130.207
+      },
+      "served_latency_ms": {
+        "n": 0,
+        "min": 0.0,
+        "p50": 0.0,
+        "mean": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0
+      },
+      "refused_latency_ms": {
+        "n": 4,
+        "min": 73.73,
+        "p50": 80.386,
+        "mean": 87.42,
+        "p95": 115.177,
+        "p99": 115.177,
+        "max": 115.177
+      },
+      "http_status_counts": {
+        "200": 4,
+        "503": 16
+      },
+      "cache_state_counts": {
+        "none": 20
+      },
+      "route_status_counts": {
+        "REFUSED": 4
+      },
+      "server_timing_p50_ms": {
+        "S02_usage_ledger_reserve": 29.835,
+        "S03_input_ingestion_normalization": 0.0,
+        "S04_route_plan_cache_key": 4.84,
+        "S05_cache_lookup": 4.235,
+        "S06_domain_scope_gate": 0.09,
+        "S07_S12_pipeline_execution": 1.37,
+        "S14_usage_ledger_finalize": 7.9,
+        "S15_response_serialization": 0.145,
+        "total": 54.42
+      },
+      "server_timing_p95_ms": {
+        "S02_usage_ledger_reserve": 35.66,
+        "S03_input_ingestion_normalization": 0.0,
+        "S04_route_plan_cache_key": 6.27,
+        "S05_cache_lookup": 5.92,
+        "S06_domain_scope_gate": 0.15,
+        "S07_S12_pipeline_execution": 28.88,
+        "S14_usage_ledger_finalize": 12.51,
+        "S15_response_serialization": 0.2,
+        "total": 106.33
+      }
+    },
+    "exact_mixed_70hit_20miss_10refusal": [
+      {
+        "concurrency": 1,
+        "total_requests": 10,
+        "elapsed_s": 0.779,
+        "total_rps": 12.84,
+        "successful_serving_rps": 11.55,
+        "served_count": 9,
+        "refused_count": 1,
+        "error_count": 0,
+        "timeout_count": 0,
+        "all_latency_ms": {
+          "n": 10,
+          "min": 48.867,
+          "p50": 67.998,
+          "mean": 77.066,
+          "p95": 127.649,
+          "p99": 127.649,
+          "max": 127.649
+        },
+        "served_latency_ms": {
+          "n": 9,
+          "min": 48.867,
+          "p50": 67.313,
+          "mean": 75.677,
+          "p95": 127.649,
+          "p99": 127.649,
+          "max": 127.649
+        },
+        "refused_latency_ms": {
+          "n": 1,
+          "min": 89.571,
+          "p50": 89.571,
+          "mean": 89.571,
+          "p95": 89.571,
+          "p99": 89.571,
+          "max": 89.571
+        },
+        "http_status_counts": {
+          "200": 10
+        },
+        "cache_state_counts": {
+          "hit": 7,
+          "miss": 2,
+          "none": 1
+        },
+        "route_status_counts": {
+          "SERVED": 9,
+          "REFUSED": 1
+        },
+        "server_timing_p50_ms": {
+          "S02_usage_ledger_reserve": 28.245,
+          "S03_input_ingestion_normalization": 0.0,
+          "S04_route_plan_cache_key": 4.895,
+          "S05_cache_lookup": 13.735,
+          "S06_domain_scope_gate": 0.11,
+          "S07_S12_pipeline_execution": 42.77,
+          "S13_cache_store": 26.03,
+          "S14_usage_ledger_finalize": 6.53,
+          "S15_response_serialization": 0.12,
+          "total": 63.565
+        },
+        "server_timing_p95_ms": {
+          "S02_usage_ledger_reserve": 33.1,
+          "S03_input_ingestion_normalization": 0.0,
+          "S04_route_plan_cache_key": 5.2,
+          "S05_cache_lookup": 16.61,
+          "S06_domain_scope_gate": 0.15,
+          "S07_S12_pipeline_execution": 58.34,
+          "S13_cache_store": 35.64,
+          "S14_usage_ledger_finalize": 8.54,
+          "S15_response_serialization": 0.3,
+          "total": 123.75
+        }
+      },
+      {
+        "concurrency": 4,
+        "total_requests": 10,
+        "elapsed_s": 0.455,
+        "total_rps": 22.0,
+        "successful_serving_rps": 19.8,
+        "served_count": 9,
+        "refused_count": 1,
+        "error_count": 0,
+        "timeout_count": 0,
+        "all_latency_ms": {
+          "n": 10,
+          "min": 108.207,
+          "p50": 157.303,
+          "mean": 153.089,
+          "p95": 178.045,
+          "p99": 178.045,
+          "max": 178.045
+        },
+        "served_latency_ms": {
+          "n": 9,
+          "min": 108.207,
+          "p50": 160.468,
+          "mean": 155.583,
+          "p95": 178.045,
+          "p99": 178.045,
+          "max": 178.045
+        },
+        "refused_latency_ms": {
+          "n": 1,
+          "min": 130.636,
+          "p50": 130.636,
+          "mean": 130.636,
+          "p95": 130.636,
+          "p99": 130.636,
+          "max": 130.636
+        },
+        "http_status_counts": {
+          "200": 10
+        },
+        "cache_state_counts": {
+          "hit": 7,
+          "miss": 2,
+          "none": 1
+        },
+        "route_status_counts": {
+          "SERVED": 9,
+          "REFUSED": 1
+        },
+        "server_timing_p50_ms": {
+          "S02_usage_ledger_reserve": 51.185,
+          "S03_input_ingestion_normalization": 0.0,
+          "S04_route_plan_cache_key": 8.915,
+          "S05_cache_lookup": 11.335,
+          "S06_domain_scope_gate": 0.09,
+          "S07_S12_pipeline_execution": 28.93,
+          "S13_cache_store": 14.785,
+          "S14_usage_ledger_finalize": 25.04,
+          "S15_response_serialization": 0.535,
+          "total": 146.17
+        },
+        "server_timing_p95_ms": {
+          "S02_usage_ledger_reserve": 75.97,
+          "S03_input_ingestion_normalization": 0.0,
+          "S04_route_plan_cache_key": 54.51,
+          "S05_cache_lookup": 23.72,
+          "S06_domain_scope_gate": 0.1,
+          "S07_S12_pipeline_execution": 33.65,
+          "S13_cache_store": 16.13,
+          "S14_usage_ledger_finalize": 70.71,
+          "S15_response_serialization": 23.0,
+          "total": 156.1
+        }
+      },
+      {
+        "concurrency": 8,
+        "total_requests": 10,
+        "elapsed_s": 0.518,
+        "total_rps": 19.29,
+        "successful_serving_rps": 17.36,
+        "served_count": 9,
+        "refused_count": 1,
+        "error_count": 0,
+        "timeout_count": 0,
+        "all_latency_ms": {
+          "n": 10,
+          "min": 199.965,
+          "p50": 315.993,
+          "mean": 301.331,
+          "p95": 349.321,
+          "p99": 349.321,
+          "max": 349.321
+        },
+        "served_latency_ms": {
+          "n": 9,
+          "min": 199.965,
+          "p50": 316.422,
+          "mean": 312.562,
+          "p95": 349.321,
+          "p99": 349.321,
+          "max": 349.321
+        },
+        "refused_latency_ms": {
+          "n": 1,
+          "min": 200.246,
+          "p50": 200.246,
+          "mean": 200.246,
+          "p95": 200.246,
+          "p99": 200.246,
+          "max": 200.246
+        },
+        "http_status_counts": {
+          "200": 10
+        },
+        "cache_state_counts": {
+          "hit": 7,
+          "miss": 2,
+          "none": 1
+        },
+        "route_status_counts": {
+          "SERVED": 9,
+          "REFUSED": 1
+        },
+        "server_timing_p50_ms": {
+          "S02_usage_ledger_reserve": 84.545,
+          "S03_input_ingestion_normalization": 0.0,
+          "S04_route_plan_cache_key": 35.435,
+          "S05_cache_lookup": 12.195,
+          "S06_domain_scope_gate": 0.09,
+          "S07_S12_pipeline_execution": 56.82,
+          "S13_cache_store": 15.295,
+          "S14_usage_ledger_finalize": 52.885,
+          "S15_response_serialization": 5.7,
+          "total": 291.03
+        },
+        "server_timing_p95_ms": {
+          "S02_usage_ledger_reserve": 165.25,
+          "S03_input_ingestion_normalization": 0.0,
+          "S04_route_plan_cache_key": 103.78,
+          "S05_cache_lookup": 54.72,
+          "S06_domain_scope_gate": 0.13,
+          "S07_S12_pipeline_execution": 136.58,
+          "S13_cache_store": 16.91,
+          "S14_usage_ledger_finalize": 146.73,
+          "S15_response_serialization": 97.6,
+          "total": 326.84
+        }
+      }
+    ],
+    "same_key_cache_stampede": [
+      {
+        "concurrency": 2,
+        "total_requests": 2,
+        "elapsed_s": 0.214,
+        "total_rps": 9.36,
+        "successful_serving_rps": 9.36,
+        "served_count": 2,
+        "refused_count": 0,
+        "error_count": 0,
+        "timeout_count": 0,
+        "all_latency_ms": {
+          "n": 2,
+          "min": 204.377,
+          "p50": 208.629,
+          "mean": 208.629,
+          "p95": 212.881,
+          "p99": 212.881,
+          "max": 212.881
+        },
+        "served_latency_ms": {
+          "n": 2,
+          "min": 204.377,
+          "p50": 208.629,
+          "mean": 208.629,
+          "p95": 212.881,
+          "p99": 212.881,
+          "max": 212.881
+        },
+        "refused_latency_ms": {
+          "n": 0,
+          "min": 0.0,
+          "p50": 0.0,
+          "mean": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "http_status_counts": {
+          "200": 2
+        },
+        "cache_state_counts": {
+          "miss": 2
+        },
+        "route_status_counts": {
+          "SERVED": 2
+        },
+        "server_timing_p50_ms": {
+          "S02_usage_ledger_reserve": 44.275,
+          "S03_input_ingestion_normalization": 0.0,
+          "S04_route_plan_cache_key": 25.845,
+          "S05_cache_lookup": 13.565,
+          "S06_domain_scope_gate": 0.08,
+          "S07_S12_pipeline_execution": 59.915,
+          "S13_cache_store": 18.86,
+          "S14_usage_ledger_finalize": 33.74,
+          "S15_response_serialization": 0.17,
+          "total": 200.64
+        },
+        "server_timing_p95_ms": {
+          "S02_usage_ledger_reserve": 51.46,
+          "S03_input_ingestion_normalization": 0.0,
+          "S04_route_plan_cache_key": 43.86,
+          "S05_cache_lookup": 21.38,
+          "S06_domain_scope_gate": 0.09,
+          "S07_S12_pipeline_execution": 65.89,
+          "S13_cache_store": 22.3,
+          "S14_usage_ledger_finalize": 60.65,
+          "S15_response_serialization": 0.19,
+          "total": 204.48
+        }
+      },
+      {
+        "concurrency": 4,
+        "total_requests": 4,
+        "elapsed_s": 0.211,
+        "total_rps": 18.95,
+        "successful_serving_rps": 18.95,
+        "served_count": 4,
+        "refused_count": 0,
+        "error_count": 0,
+        "timeout_count": 0,
+        "all_latency_ms": {
+          "n": 4,
+          "min": 195.155,
+          "p50": 199.735,
+          "mean": 200.34,
+          "p95": 206.736,
+          "p99": 206.736,
+          "max": 206.736
+        },
+        "served_latency_ms": {
+          "n": 4,
+          "min": 195.155,
+          "p50": 199.735,
+          "mean": 200.34,
+          "p95": 206.736,
+          "p99": 206.736,
+          "max": 206.736
+        },
+        "refused_latency_ms": {
+          "n": 0,
+          "min": 0.0,
+          "p50": 0.0,
+          "mean": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "http_status_counts": {
+          "200": 4
+        },
+        "cache_state_counts": {
+          "miss": 1,
+          "hit": 3
+        },
+        "route_status_counts": {
+          "SERVED": 4
+        },
+        "server_timing_p50_ms": {
+          "S02_usage_ledger_reserve": 88.18,
+          "S03_input_ingestion_normalization": 0.0,
+          "S04_route_plan_cache_key": 21.045,
+          "S05_cache_lookup": 14.505,
+          "S06_domain_scope_gate": 0.1,
+          "S07_S12_pipeline_execution": 38.75,
+          "S13_cache_store": 20.21,
+          "S14_usage_ledger_finalize": 40.345,
+          "S15_response_serialization": 0.255,
+          "total": 184.865
+        },
+        "server_timing_p95_ms": {
+          "S02_usage_ledger_reserve": 125.36,
+          "S03_input_ingestion_normalization": 0.01,
+          "S04_route_plan_cache_key": 59.88,
+          "S05_cache_lookup": 16.22,
+          "S06_domain_scope_gate": 0.1,
+          "S07_S12_pipeline_execution": 38.75,
+          "S13_cache_store": 20.21,
+          "S14_usage_ledger_finalize": 62.34,
+          "S15_response_serialization": 1.2,
+          "total": 193.59
+        }
+      },
+      {
+        "concurrency": 8,
+        "total_requests": 8,
+        "elapsed_s": 0.301,
+        "total_rps": 26.55,
+        "successful_serving_rps": 26.55,
+        "served_count": 8,
+        "refused_count": 0,
+        "error_count": 0,
+        "timeout_count": 0,
+        "all_latency_ms": {
+          "n": 8,
+          "min": 262.765,
+          "p50": 282.234,
+          "mean": 280.242,
+          "p95": 292.672,
+          "p99": 292.672,
+          "max": 292.672
+        },
+        "served_latency_ms": {
+          "n": 8,
+          "min": 262.765,
+          "p50": 282.234,
+          "mean": 280.242,
+          "p95": 292.672,
+          "p99": 292.672,
+          "max": 292.672
+        },
+        "refused_latency_ms": {
+          "n": 0,
+          "min": 0.0,
+          "p50": 0.0,
+          "mean": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "http_status_counts": {
+          "200": 8
+        },
+        "cache_state_counts": {
+          "hit": 7,
+          "miss": 1
+        },
+        "route_status_counts": {
+          "SERVED": 8
+        },
+        "server_timing_p50_ms": {
+          "S02_usage_ledger_reserve": 133.53,
+          "S03_input_ingestion_normalization": 0.0,
+          "S04_route_plan_cache_key": 56.1,
+          "S05_cache_lookup": 11.505,
+          "S06_domain_scope_gate": 0.07,
+          "S07_S12_pipeline_execution": 40.97,
+          "S13_cache_store": 13.46,
+          "S14_usage_ledger_finalize": 52.505,
+          "S15_response_serialization": 3.02,
+          "total": 254.755
+        },
+        "server_timing_p95_ms": {
+          "S02_usage_ledger_reserve": 142.95,
+          "S03_input_ingestion_normalization": 0.02,
+          "S04_route_plan_cache_key": 81.28,
+          "S05_cache_lookup": 13.68,
+          "S06_domain_scope_gate": 0.07,
+          "S07_S12_pipeline_execution": 40.97,
+          "S13_cache_store": 13.46,
+          "S14_usage_ledger_finalize": 121.28,
+          "S15_response_serialization": 7.27,
+          "total": 262.4
+        }
+      },
+      {
+        "concurrency": 16,
+        "total_requests": 16,
+        "elapsed_s": 0.848,
+        "total_rps": 18.87,
+        "successful_serving_rps": 18.87,
+        "served_count": 16,
+        "refused_count": 0,
+        "error_count": 0,
+        "timeout_count": 0,
+        "all_latency_ms": {
+          "n": 16,
+          "min": 710.854,
+          "p50": 814.577,
+          "mean": 808.883,
+          "p95": 833.664,
+          "p99": 833.664,
+          "max": 833.664
+        },
+        "served_latency_ms": {
+          "n": 16,
+          "min": 710.854,
+          "p50": 814.577,
+          "mean": 808.883,
+          "p95": 833.664,
+          "p99": 833.664,
+          "max": 833.664
+        },
+        "refused_latency_ms": {
+          "n": 0,
+          "min": 0.0,
+          "p50": 0.0,
+          "mean": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "http_status_counts": {
+          "200": 16
+        },
+        "cache_state_counts": {
+          "miss": 4,
+          "hit": 12
+        },
+        "route_status_counts": {
+          "SERVED": 16
+        },
+        "server_timing_p50_ms": {
+          "S02_usage_ledger_reserve": 308.685,
+          "S03_input_ingestion_normalization": 0.0,
+          "S04_route_plan_cache_key": 115.78,
+          "S05_cache_lookup": 11.675,
+          "S06_domain_scope_gate": 0.12,
+          "S07_S12_pipeline_execution": 256.475,
+          "S13_cache_store": 16.575,
+          "S14_usage_ledger_finalize": 150.89,
+          "S15_response_serialization": 4.695,
+          "total": 752.205
+        },
+        "server_timing_p95_ms": {
+          "S02_usage_ledger_reserve": 614.85,
+          "S03_input_ingestion_normalization": 0.01,
+          "S04_route_plan_cache_key": 278.47,
+          "S05_cache_lookup": 95.02,
+          "S06_domain_scope_gate": 0.14,
+          "S07_S12_pipeline_execution": 329.17,
+          "S13_cache_store": 23.12,
+          "S14_usage_ledger_finalize": 308.52,
+          "S15_response_serialization": 17.58,
+          "total": 783.11
+        }
+      }
+    ]
+  },
+  "memory_rss_real_process_tree": {
+    "uvicorn_before_load": {
+      "root_pid": 11632,
+      "tree_pid_count": 2,
+      "total_working_set_mib": 107.92,
+      "total_peak_working_set_mib": 113.72,
+      "total_private_mib": 87.36,
+      "per_pid": [
+        {
+          "pid": 11632,
+          "working_set_mib": 4.18,
+          "peak_working_set_mib": 4.18
+        },
+        {
+          "pid": 12500,
+          "working_set_mib": 103.74,
+          "peak_working_set_mib": 109.54
+        }
+      ]
+    },
+    "uvicorn_peak_working_set_mib": 137.8,
+    "uvicorn_after_cooldown": {
+      "root_pid": 11632,
+      "tree_pid_count": 2,
+      "total_working_set_mib": 135.62,
+      "total_peak_working_set_mib": 137.84,
+      "total_private_mib": 114.83,
+      "per_pid": [
+        {
+          "pid": 11632,
+          "working_set_mib": 4.16,
+          "peak_working_set_mib": 4.18
+        },
+        {
+          "pid": 12500,
+          "working_set_mib": 131.46,
+          "peak_working_set_mib": 133.66
+        }
+      ]
+    },
+    "postgres_container_before": {
+      "mem_usage": "47.88MiB / 7.755GiB",
+      "mem_pct": "0.60%",
+      "cpu_pct": "0.03%"
+    },
+    "postgres_container_after": {
+      "mem_usage": "71MiB / 7.755GiB",
+      "mem_pct": "0.89%",
+      "cpu_pct": "0.04%"
+    }
+  }
+}

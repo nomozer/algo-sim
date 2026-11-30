@@ -1,0 +1,1014 @@
+{
+  "schema_version": "phase-d2-d1-baseline-reconciliation/1",
+  "captured_at_utc": "2026-11-30T14:45:23.738415+00:00",
+  "historical_d1_artifacts_untouched": true,
+  "historical_d1_hashes": {
+    "MODEL1_PERFORMANCE_RECEIPT.json": "77b86af13390f4654ac8d5f01732d686b51f6b62c6bfa24f11bd9dd67ffe8c08",
+    "MODEL2_PLANNER_PROFILE.json": "ba67429abf19e42647c640f71ab783a45b9889b4449647a01e1d227f9871bb99",
+    "CONCURRENCY_BASELINE_RECEIPT.json": "d2a3a482ca4153c4e4438d8cd1694602d7025948213e4753f8d32867407934bf",
+    "END_TO_END_LATENCY_RECEIPT.json": "4531a1c18c641aa0c98406975bbedc95e8e9b2b74bd95684cafeac2efc06b501",
+    "GEOMETRY_KERNEL_PROFILE.json": "752465486a976271aa034827c3e8bd5d6a5dd63b60f452a00b8a522b2c433ffd"
+  },
+  "P0_2_model1_downstream_discrepancy": {
+    "d1_samples_count": 12,
+    "extraction_ok_count": 9,
+    "d1_wire_payload_served_count": 0,
+    "canonical_payload_served_count": 1,
+    "production_offline_lab_served_count": 2,
+    "pure_slm_no_reconcile_probes_on_verified_det_served": [
+      {
+        "case_id": "D1-005",
+        "family": "distance",
+        "extraction_ok": true,
+        "extraction_reason_code": null,
+        "wire_status": "REFUSED",
+        "wire_code": "INVALID_TYPED_FACT_NEXT",
+        "canonical_status": "REFUSED",
+        "canonical_code": "SOURCE_OBJECT_MISMATCH"
+      },
+      {
+        "case_id": "D1-023",
+        "family": "general_spatial",
+        "extraction_ok": false,
+        "extraction_reason_code": "OUT_OF_SCOPE",
+        "wire_status": null,
+        "wire_code": null,
+        "canonical_status": null,
+        "canonical_code": null
+      },
+      {
+        "case_id": "D1-025",
+        "family": "pyramid",
+        "extraction_ok": true,
+        "extraction_reason_code": null,
+        "wire_status": "REFUSED",
+        "wire_code": "INVALID_TYPED_FACT_NEXT",
+        "canonical_status": "REFUSED",
+        "canonical_code": "SOURCE_OBJECT_MISMATCH"
+      },
+      {
+        "case_id": "D1-026",
+        "family": "sphere",
+        "extraction_ok": true,
+        "extraction_reason_code": null,
+        "wire_status": "REFUSED",
+        "wire_code": "INVALID_TYPED_FACT_NEXT",
+        "canonical_status": "REFUSED",
+        "canonical_code": "PREDICATE_NOT_IN_QUOTE"
+      },
+      {
+        "case_id": "D1-028",
+        "family": "sphere",
+        "extraction_ok": false,
+        "extraction_reason_code": "AMBIGUOUS_FACT",
+        "wire_status": null,
+        "wire_code": null,
+        "canonical_status": null,
+        "canonical_code": null
+      },
+      {
+        "case_id": "D1-029",
+        "family": "sphere",
+        "extraction_ok": true,
+        "extraction_reason_code": null,
+        "wire_status": "REFUSED",
+        "wire_code": "INVALID_TYPED_FACT_NEXT",
+        "canonical_status": "REFUSED",
+        "canonical_code": "SOURCE_OBJECT_MISMATCH"
+      }
+    ],
+    "pure_slm_no_reconcile_served_count": 0,
+    "per_sample_trace": [
+      {
+        "case_id": "D1-001",
+        "family": "plane_section",
+        "local_parser_status": "LOCAL_PARSE_PARTIAL",
+        "extraction_ok": true,
+        "extraction_reason_code": null,
+        "extraction_taxonomy": "NONE",
+        "wire_payload_keys": [
+          "derived_sections",
+          "length_unit",
+          "math_goals",
+          "premises",
+          "problem_text",
+          "relations",
+          "schema_version",
+          "simulation_goals",
+          "solids"
+        ],
+        "canonical_payload_keys": [
+          "derived_sections",
+          "length_unit",
+          "math_goals",
+          "premises",
+          "problem_text",
+          "relations",
+          "schema_version",
+          "simulation_goals",
+          "solids"
+        ],
+        "d1_harness_wire_route": {
+          "status": "REFUSED",
+          "code": "INVALID_TYPED_FACT_NEXT",
+          "reason": "5 validation errors for TypedFactNextPayloadV2\npremises.0.args\n  Input should be a valid dictionary [type=dict_type, input_value=['vertices=A,B,C,D', 'side=2'],"
+        },
+        "canonical_payload_route": {
+          "status": "REFUSED",
+          "code": "QUESTION_CONTEXT_UNSUPPORTED",
+          "reason": "câu hỏi có phần chưa được đọc ('Hãy dựng thiết diện của hình chóp khi cắt bởi mặt phẳng (MNP).') — có thể đổi đại lượng được hỏi; không trả lời một đại lượng kh"
+        },
+        "production_offline_lab_route": {
+          "status": "REFUSED",
+          "code": "QUESTION_CONTEXT_UNSUPPORTED",
+          "failure_stage": "deterministic_route",
+          "failure_kind": "CAPABILITY",
+          "has_scene3d": false
+        }
+      },
+      {
+        "case_id": "D1-003",
+        "family": "pyramid",
+        "local_parser_status": "LOCAL_PARSE_PARTIAL",
+        "extraction_ok": true,
+        "extraction_reason_code": null,
+        "extraction_taxonomy": "NONE",
+        "wire_payload_keys": [
+          "derived_sections",
+          "length_unit",
+          "math_goals",
+          "premises",
+          "problem_text",
+          "relations",
+          "schema_version",
+          "simulation_goals",
+          "solids"
+        ],
+        "canonical_payload_keys": [
+          "derived_sections",
+          "length_unit",
+          "math_goals",
+          "premises",
+          "problem_text",
+          "relations",
+          "schema_version",
+          "simulation_goals",
+          "solids"
+        ],
+        "d1_harness_wire_route": {
+          "status": "REFUSED",
+          "code": "INVALID_TYPED_FACT_NEXT",
+          "reason": "4 validation errors for TypedFactNextPayloadV2\npremises.0.args\n  Input should be a valid dictionary [type=dict_type, input_value=['vertices=A,B,C,D', 'side=2'],"
+        },
+        "canonical_payload_route": {
+          "status": "REFUSED",
+          "code": "SOURCE_OBJECT_MISMATCH",
+          "reason": "q1: 'Xét đường thẳng BC và mặt phẳng (SAB): hãy dựng hình rồi cho biết góc giữa chúng' không gọi tên đúng đối tượng của ask_angle_line_plane {'line': ['B', 'C']"
+        },
+        "production_offline_lab_route": {
+          "status": "REFUSED",
+          "code": "SOURCE_OBJECT_MISMATCH",
+          "failure_stage": "deterministic_route",
+          "failure_kind": "SOURCE_UNVERIFIED",
+          "has_scene3d": false
+        }
+      },
+      {
+        "case_id": "D1-004",
+        "family": "distance",
+        "local_parser_status": "LOCAL_PARSE_PARTIAL",
+        "extraction_ok": false,
+        "extraction_reason_code": "AMBIGUOUS_FACT",
+        "extraction_taxonomy": "GROUNDING_REJECTED",
+        "wire_payload_keys": null,
+        "canonical_payload_keys": null,
+        "d1_harness_wire_route": null,
+        "canonical_payload_route": null,
+        "production_offline_lab_route": {
+          "status": "REFUSED",
+          "code": "AMBIGUOUS_FACT",
+          "failure_stage": null,
+          "failure_kind": "EXTRACTION_FAILURE",
+          "has_scene3d": false
+        }
+      },
+      {
+        "case_id": "D1-006",
+        "family": "general_spatial",
+        "local_parser_status": "LOCAL_PARSE_PARTIAL",
+        "extraction_ok": false,
+        "extraction_reason_code": "OUT_OF_SCOPE",
+        "extraction_taxonomy": "SLM_UNRESOLVED",
+        "wire_payload_keys": null,
+        "canonical_payload_keys": null,
+        "d1_harness_wire_route": null,
+        "canonical_payload_route": null,
+        "production_offline_lab_route": {
+          "status": "REFUSED",
+          "code": "OUT_OF_SCOPE",
+          "failure_stage": null,
+          "failure_kind": "EXTRACTION_FAILURE",
+          "has_scene3d": false
+        }
+      },
+      {
+        "case_id": "D1-015",
+        "family": "intersection_line",
+        "local_parser_status": "LOCAL_PARSE_PARTIAL",
+        "extraction_ok": true,
+        "extraction_reason_code": null,
+        "extraction_taxonomy": "NONE",
+        "wire_payload_keys": [
+          "derived_sections",
+          "length_unit",
+          "math_goals",
+          "premises",
+          "problem_text",
+          "relations",
+          "schema_version",
+          "simulation_goals",
+          "solids"
+        ],
+        "canonical_payload_keys": [
+          "derived_sections",
+          "length_unit",
+          "math_goals",
+          "premises",
+          "problem_text",
+          "relations",
+          "schema_version",
+          "simulation_goals",
+          "solids"
+        ],
+        "d1_harness_wire_route": {
+          "status": "REFUSED",
+          "code": "INVALID_TYPED_FACT_NEXT",
+          "reason": "8 validation errors for TypedFactNextPayloadV2\npremises.0.args\n  Input should be a valid dictionary [type=dict_type, input_value=['vertex=A', 'rays=B,C'], input"
+        },
+        "canonical_payload_route": {
+          "status": "REFUSED",
+          "code": "SOURCE_OBJECT_MISMATCH",
+          "reason": "p1: vai trò điểm và toán hạng dựng không khớp nguồn"
+        },
+        "production_offline_lab_route": {
+          "status": "REFUSED",
+          "code": "LOCAL_SLM_RESPONSE_INVALID",
+          "failure_stage": null,
+          "failure_kind": "TECHNICAL_FAILURE",
+          "has_scene3d": false
+        }
+      },
+      {
+        "case_id": "D1-016",
+        "family": "common_perpendicular",
+        "local_parser_status": "LOCAL_PARSE_COMPLETE",
+        "extraction_ok": true,
+        "extraction_reason_code": null,
+        "extraction_taxonomy": "NONE",
+        "wire_payload_keys": [
+          "derived_sections",
+          "length_unit",
+          "math_goals",
+          "premises",
+          "problem_text",
+          "relations",
+          "schema_version",
+          "simulation_goals",
+          "solids"
+        ],
+        "canonical_payload_keys": [
+          "derived_sections",
+          "length_unit",
+          "math_goals",
+          "premises",
+          "problem_text",
+          "relations",
+          "schema_version",
+          "simulation_goals",
+          "solids"
+        ],
+        "d1_harness_wire_route": {
+          "status": "REFUSED",
+          "code": "INVALID_TYPED_FACT_NEXT",
+          "reason": "7 validation errors for TypedFactNextPayloadV2\npremises.0.args\n  Input should be a valid dictionary [type=dict_type, input_value=['vertices=A,B,C,D', 'side=4'],"
+        },
+        "canonical_payload_route": {
+          "status": "REFUSED",
+          "code": "SOURCE_OBJECT_MISMATCH",
+          "reason": "p4: toán hạng/điểm dựng không thuộc phạm vi 's1'"
+        },
+        "production_offline_lab_route": {
+          "status": "REFUSED",
+          "code": "OUT_OF_SCOPE",
+          "failure_stage": "deterministic_route",
+          "failure_kind": "CAPABILITY",
+          "has_scene3d": false
+        }
+      },
+      {
+        "case_id": "D1-022",
+        "family": "sphere",
+        "local_parser_status": "LOCAL_PARSE_PARTIAL",
+        "extraction_ok": true,
+        "extraction_reason_code": null,
+        "extraction_taxonomy": "NONE",
+        "wire_payload_keys": [
+          "derived_sections",
+          "length_unit",
+          "math_goals",
+          "premises",
+          "problem_text",
+          "relations",
+          "schema_version",
+          "simulation_goals",
+          "solids"
+        ],
+        "canonical_payload_keys": [
+          "derived_sections",
+          "length_unit",
+          "math_goals",
+          "premises",
+          "problem_text",
+          "relations",
+          "schema_version",
+          "simulation_goals",
+          "solids"
+        ],
+        "d1_harness_wire_route": {
+          "status": "REFUSED",
+          "code": "INVALID_TYPED_FACT_NEXT",
+          "reason": "6 validation errors for TypedFactNextPayloadV2\npremises.0.args\n  Input should be a valid dictionary [type=dict_type, input_value=['vertices=A,B,C,D', 'side=4'],"
+        },
+        "canonical_payload_route": {
+          "status": "REFUSED",
+          "code": "UNGROUNDED_VALUE",
+          "reason": "p1: 'Cho hình chóp S.ABCD có đáy ABCD là hình vuông tâm O cạnh bằng 4' không gắn 4 với vai trò của ô này trong một câu đọc trọn"
+        },
+        "production_offline_lab_route": {
+          "status": "REFUSED",
+          "code": "AMBIGUOUS_FACT",
+          "failure_stage": null,
+          "failure_kind": "EXTRACTION_FAILURE",
+          "has_scene3d": false
+        }
+      },
+      {
+        "case_id": "D1-030",
+        "family": "fail_closed_refusal",
+        "local_parser_status": "LOCAL_PARSE_AMBIGUOUS",
+        "extraction_ok": true,
+        "extraction_reason_code": null,
+        "extraction_taxonomy": "NONE",
+        "wire_payload_keys": [
+          "derived_sections",
+          "length_unit",
+          "math_goals",
+          "premises",
+          "problem_text",
+          "relations",
+          "schema_version",
+          "simulation_goals",
+          "solids"
+        ],
+        "canonical_payload_keys": [
+          "derived_sections",
+          "length_unit",
+          "math_goals",
+          "premises",
+          "problem_text",
+          "relations",
+          "schema_version",
+          "simulation_goals",
+          "solids"
+        ],
+        "d1_harness_wire_route": {
+          "status": "REFUSED",
+          "code": "INVALID_TYPED_FACT_NEXT",
+          "reason": "1 validation error for TypedFactNextPayloadV2\npremises.0.args\n  Input should be a valid dictionary [type=dict_type, input_value=['vertices=A,B,C,D'], input_type"
+        },
+        "canonical_payload_route": {
+          "status": "REFUSED",
+          "code": "QUESTION_CONTEXT_UNSUPPORTED",
+          "reason": "câu hỏi có phần chưa được đọc ('Hãy dựng giao tuyến của mặt phẳng (SAB) và mặt phẳng đáy (ABCD).') — có thể đổi đại lượng được hỏi; không trả lời một đại lượng "
+        },
+        "production_offline_lab_route": {
+          "status": "REFUSED",
+          "code": "AMBIGUOUS_FACT",
+          "failure_stage": "deterministic_route",
+          "failure_kind": "CAPABILITY",
+          "has_scene3d": false
+        }
+      },
+      {
+        "case_id": "D1-050",
+        "family": "dihedral_or_angle",
+        "local_parser_status": "LOCAL_PARSE_COMPLETE",
+        "extraction_ok": true,
+        "extraction_reason_code": null,
+        "extraction_taxonomy": "NONE",
+        "wire_payload_keys": [
+          "derived_sections",
+          "length_unit",
+          "math_goals",
+          "premises",
+          "problem_text",
+          "relations",
+          "schema_version",
+          "simulation_goals",
+          "solids"
+        ],
+        "canonical_payload_keys": [
+          "derived_sections",
+          "length_unit",
+          "math_goals",
+          "premises",
+          "problem_text",
+          "relations",
+          "schema_version",
+          "simulation_goals",
+          "solids"
+        ],
+        "d1_harness_wire_route": {
+          "status": "REFUSED",
+          "code": "INVALID_TYPED_FACT_NEXT",
+          "reason": "5 validation errors for TypedFactNextPayloadV2\npremises.0.args\n  Input should be a valid dictionary [type=dict_type, input_value=['apex=S', 'base=A,B,C,D'], inp"
+        },
+        "canonical_payload_route": {
+          "status": "REFUSED",
+          "code": "UNGROUNDED_VALUE",
+          "reason": "p4: 'Cho hình chóp tứ giác đều S.ABCD có cạnh đáy bằng a' không gắn a với vai trò của ô này trong một câu đọc trọn"
+        },
+        "production_offline_lab_route": {
+          "status": "SERVED",
+          "code": null,
+          "failure_stage": null,
+          "failure_kind": null,
+          "has_scene3d": true
+        }
+      },
+      {
+        "case_id": "D1-113",
+        "family": "prism_or_cuboid",
+        "local_parser_status": "LOCAL_PARSE_COMPLETE",
+        "extraction_ok": true,
+        "extraction_reason_code": null,
+        "extraction_taxonomy": "NONE",
+        "wire_payload_keys": [
+          "derived_sections",
+          "length_unit",
+          "math_goals",
+          "premises",
+          "problem_text",
+          "relations",
+          "schema_version",
+          "simulation_goals",
+          "solids"
+        ],
+        "canonical_payload_keys": [
+          "derived_sections",
+          "length_unit",
+          "math_goals",
+          "premises",
+          "problem_text",
+          "relations",
+          "schema_version",
+          "simulation_goals",
+          "solids"
+        ],
+        "d1_harness_wire_route": {
+          "status": "REFUSED",
+          "code": "INVALID_TYPED_FACT_NEXT",
+          "reason": "6 validation errors for TypedFactNextPayloadV2\npremises.0.args\n  Input should be a valid dictionary [type=dict_type, input_value=['base=A,B,C', 'top=D,E,F'], in"
+        },
+        "canonical_payload_route": {
+          "status": "SERVED",
+          "code": null,
+          "reason": ""
+        },
+        "production_offline_lab_route": {
+          "status": "SERVED",
+          "code": null,
+          "failure_stage": null,
+          "failure_kind": null,
+          "has_scene3d": true
+        }
+      },
+      {
+        "case_id": "D1-002",
+        "family": "plane_section",
+        "local_parser_status": "LOCAL_PARSE_PARTIAL",
+        "extraction_ok": true,
+        "extraction_reason_code": null,
+        "extraction_taxonomy": "NONE",
+        "wire_payload_keys": [
+          "derived_sections",
+          "length_unit",
+          "math_goals",
+          "premises",
+          "problem_text",
+          "relations",
+          "schema_version",
+          "simulation_goals",
+          "solids"
+        ],
+        "canonical_payload_keys": [
+          "derived_sections",
+          "length_unit",
+          "math_goals",
+          "premises",
+          "problem_text",
+          "relations",
+          "schema_version",
+          "simulation_goals",
+          "solids"
+        ],
+        "d1_harness_wire_route": {
+          "status": "REFUSED",
+          "code": "INVALID_TYPED_FACT_NEXT",
+          "reason": "3 validation errors for TypedFactNextPayloadV2\npremises.0.args\n  Input should be a valid dictionary [type=dict_type, input_value=['vertices=A,B,C,D', 'side=2'],"
+        },
+        "canonical_payload_route": {
+          "status": "REFUSED",
+          "code": "QUESTION_CONTEXT_UNSUPPORTED",
+          "reason": "câu hỏi có phần chưa được đọc ('Hãy dựng thiết diện của hình chóp khi cắt bởi mặt phẳng (SAC).') — có thể đổi đại lượng được hỏi; không trả lời một đại lượng kh"
+        },
+        "production_offline_lab_route": {
+          "status": "REFUSED",
+          "code": "QUESTION_CONTEXT_UNSUPPORTED",
+          "failure_stage": "deterministic_route",
+          "failure_kind": "CAPABILITY",
+          "has_scene3d": false
+        }
+      },
+      {
+        "case_id": "D1-008",
+        "family": "general_spatial",
+        "local_parser_status": "LOCAL_PARSE_PARTIAL",
+        "extraction_ok": false,
+        "extraction_reason_code": "AMBIGUOUS_FACT",
+        "extraction_taxonomy": "SLM_UNRESOLVED",
+        "wire_payload_keys": null,
+        "canonical_payload_keys": null,
+        "d1_harness_wire_route": null,
+        "canonical_payload_route": null,
+        "production_offline_lab_route": {
+          "status": "REFUSED",
+          "code": "AMBIGUOUS_FACT",
+          "failure_stage": null,
+          "failure_kind": "EXTRACTION_FAILURE",
+          "has_scene3d": false
+        }
+      }
+    ]
+  },
+  "P0_3_model2_continuity_discrepancy": {
+    "classification": "HARNESS_AGGREGATION_BUG",
+    "d1_receipt_continuity_valid_count": 0,
+    "d1_receipt_served_cases": 35,
+    "validator_return_contract": "validate_construction_continuity(scene3d) returns list[dict[str, str]] where empty list `[]` means VALID (0 issues).",
+    "d1_harness_bug_explanation": "D.1 scratch script `profile_p10_model2_planner.py` evaluated `bool(vr)` on the returned list `[]`, which yields False in Python — inverting 35/35 valid empty lists into `continuity_valid_count = 0`.",
+    "reverified_served_cases": 35,
+    "reverified_valid_count": 35,
+    "reverified_invalid_count": 0,
+    "invalid_cases": []
+  },
+  "P0_4_concurrency_workload_reconciliation": {
+    "d1_concurrency_discrepancies_confirmed": {
+      "d1_cache_hit_c1": {
+        "SERVED": 15,
+        "REFUSED": 9
+      },
+      "d1_uncached_det_c1": {
+        "SERVED": 7,
+        "REFUSED": 3
+      },
+      "d1_mixed_c1": {
+        "SERVED": 12,
+        "REFUSED": 8
+      },
+      "d1_local_slm_c1": {
+        "REFUSED": 1
+      },
+      "root_cause": "D.1 selected `det_problems` by `local_parser_status == LOCAL_PARSE_COMPLETE` without verifying that downstream Source Gate + Exact Kernel actually returned `route_d.status == SERVED`. 3 of the 10 selected cases were refused downstream (and therefore never cached), contaminating cache-hit and mixed ratios."
+    },
+    "verified_corpus_pools_under_local_first_allow_live_0": {
+      "total_corpus": 120,
+      "pure_verified_served_deterministic_count": 27,
+      "pure_verified_refused_count": 93,
+      "status_code_breakdown": {
+        "REFUSED:LIVE_AI_DISABLED": 75,
+        "SERVED:None": 27,
+        "REFUSED:AMBIGUOUS_FACT": 10,
+        "REFUSED:OUT_OF_SCOPE": 3,
+        "REFUSED:SOURCE_OBJECT_MISMATCH": 2,
+        "REFUSED:UNDERDETERMINED_POINT": 2,
+        "REFUSED:CURVED_RELATION_UNSUPPORTED": 1
+      },
+      "verified_served_ids": [
+        "D1-005",
+        "D1-023",
+        "D1-025",
+        "D1-026",
+        "D1-028",
+        "D1-029",
+        "D1-037",
+        "D1-038",
+        "D1-050",
+        "D1-051",
+        "D1-086",
+        "D1-103",
+        "D1-104",
+        "D1-105",
+        "D1-106",
+        "D1-107",
+        "D1-108",
+        "D1-109",
+        "D1-110",
+        "D1-111",
+        "D1-112",
+        "D1-113",
+        "D1-115",
+        "D1-116",
+        "D1-117",
+        "D1-119",
+        "D1-120"
+      ]
+    }
+  },
+  "P0_5_e2e_steps_backend_snapshot": {
+    "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2, SA vuông góc với mặt phẳng đáy và SA = 4. Tính thể tích khối chóp S.ABCD.",
+    "formation_step_count": 5,
+    "steps": [
+      {
+        "step_index": 0,
+        "object_ids": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "S"
+        ],
+        "title": null,
+        "learner_text": "Đặt các điểm đề cho vào không gian.",
+        "kind": null,
+        "keys": [
+          "coordinate_frame_id",
+          "created_ids",
+          "depends_on",
+          "focus_ids",
+          "formation_roles",
+          "geometry_progress",
+          "highlighted_ids",
+          "learner_text",
+          "preconditions",
+          "readout_ids",
+          "retired_ids",
+          "reused_ids",
+          "semantic_kind",
+          "step_id",
+          "step_index",
+          "step_summary",
+          "verification_refs",
+          "visible_ids",
+          "visible_prerequisites"
+        ]
+      },
+      {
+        "step_index": 1,
+        "object_ids": [
+          "day_ABCD"
+        ],
+        "title": null,
+        "learner_text": "Dựng đáy ABCD.",
+        "kind": null,
+        "keys": [
+          "construction_lineage",
+          "coordinate_frame_id",
+          "created_ids",
+          "depends_on",
+          "focus_ids",
+          "formation_roles",
+          "geometry_progress",
+          "highlighted_ids",
+          "learner_text",
+          "preconditions",
+          "readout_ids",
+          "retired_ids",
+          "reused_ids",
+          "semantic_kind",
+          "step_id",
+          "step_index",
+          "step_summary",
+          "verification_refs",
+          "visible_ids",
+          "visible_prerequisites"
+        ]
+      },
+      {
+        "step_index": 2,
+        "object_ids": [
+          "canh_ben_S_A",
+          "canh_ben_S_B",
+          "canh_ben_S_C",
+          "canh_ben_S_D"
+        ],
+        "title": null,
+        "learner_text": "Dựng các cạnh bên SA, SB, SC, SD.",
+        "kind": null,
+        "keys": [
+          "construction_lineage",
+          "coordinate_frame_id",
+          "created_ids",
+          "depends_on",
+          "focus_ids",
+          "formation_roles",
+          "geometry_progress",
+          "highlighted_ids",
+          "learner_text",
+          "preconditions",
+          "readout_ids",
+          "retired_ids",
+          "reused_ids",
+          "semantic_kind",
+          "step_id",
+          "step_index",
+          "step_summary",
+          "verification_refs",
+          "visible_ids",
+          "visible_prerequisites"
+        ]
+      },
+      {
+        "step_index": 3,
+        "object_ids": [
+          "khoi_S_ABCD"
+        ],
+        "title": null,
+        "learner_text": "Dựng hình chóp S.ABCD (5 đỉnh, 5 mặt).",
+        "kind": null,
+        "keys": [
+          "construction_lineage",
+          "coordinate_frame_id",
+          "created_ids",
+          "depends_on",
+          "focus_ids",
+          "formation_roles",
+          "geometry_progress",
+          "highlighted_ids",
+          "learner_text",
+          "preconditions",
+          "readout_ids",
+          "retired_ids",
+          "reused_ids",
+          "semantic_kind",
+          "step_id",
+          "step_index",
+          "step_summary",
+          "verification_refs",
+          "visible_ids",
+          "visible_prerequisites"
+        ]
+      },
+      {
+        "step_index": 4,
+        "object_ids": [
+          "kq_q1"
+        ],
+        "title": null,
+        "learner_text": "Thể tích S.ABCD bằng 16/3.",
+        "kind": null,
+        "keys": [
+          "coordinate_frame_id",
+          "created_ids",
+          "depends_on",
+          "focus_ids",
+          "formation_roles",
+          "geometry_progress",
+          "highlighted_ids",
+          "learner_text",
+          "preconditions",
+          "readout_ids",
+          "retired_ids",
+          "reused_ids",
+          "semantic_kind",
+          "step_id",
+          "step_index",
+          "step_summary",
+          "verification_refs",
+          "visible_ids",
+          "visible_prerequisites"
+        ]
+      }
+    ]
+  },
+  "P0_6_local_parser_regex_forensics": {
+    "python_re_maxcache": 512,
+    "cold_after_purge_D1_001": {
+      "parse_status": "LOCAL_PARSE_PARTIAL",
+      "total_wall_ms": 567.499,
+      "actual_compile_wall_ms": 555.05,
+      "non_compile_wall_ms": 12.449,
+      "re_compile_wrapper_calls": 456,
+      "re_cache_hits": 284,
+      "actual_ast_compilations": 172,
+      "re_cache_evictions": 0,
+      "unique_patterns_touched": 158,
+      "re_cache_size_before": 0,
+      "re_cache_size_after": 172,
+      "re_maxcache": 512,
+      "sample_newly_compiled_patterns": [
+        "(?<=\\d)º",
+        "(?m)^(\\s*(?:Câu|Bài)\\s+\\d+)\\s*\\((?:VD|VDC|TH|NB)\\)\\s*:?\\s*",
+        "[Δ∆△]\\s*(?=[A-Z]{3}\\b)",
+        "(?m)^(\\s*[a-d])\\.(?=\\s+[A-ZĐÀ-Ỹ])",
+        "\\b([A-Z][0-9']*)\\.([A-Z][0-9']*)(?=\\s+(?i:là|thuộc|nằm)\\b)",
+        "(?P<stem_end>(?:(?<!\\w)(?i:bằng|là)|[.?:)]|\\n)\\s*:?)\\s+(?=(?<![\\w'])[A-D]\\s*[.)]\\s*\\S)",
+        "\\n\\s*[A-D]\\s*[.]\\s*$",
+        "\\b(?:cho|gọi|biết|hình|khối|lăng\\s+trụ|tứ\\s+diện|lập\\s+phương|hộp)\\b",
+        "[=⊥∥]|\\b(?:vuông|song\\s+song|trung\\s+điểm|trọng\\s+tâm|đều|cân|cạnh|góc|chiều\\s+cao|độ\\s+dài)\\b",
+        "(?<![A-Za-zÀ-ỹ0-9_'])[A-Z][0-9']*(?![a-zà-ỹ])"
+      ]
+    },
+    "second_case_D1_050": {
+      "parse_status": "LOCAL_PARSE_COMPLETE",
+      "total_wall_ms": 361.833,
+      "actual_compile_wall_ms": 332.689,
+      "non_compile_wall_ms": 29.145,
+      "re_compile_wrapper_calls": 1089,
+      "re_cache_hits": 967,
+      "actual_ast_compilations": 122,
+      "re_cache_evictions": 0,
+      "unique_patterns_touched": 223,
+      "re_cache_size_before": 172,
+      "re_cache_size_after": 294,
+      "re_maxcache": 512,
+      "sample_newly_compiled_patterns": [
+        "(?:có\\s+)?(?:tất\\s+cả\\s+(?:các\\s+)?|mọi\\s+)cạnh(?:\\s+đều)?\\s*(?:bằng|=|là)\\s*(?P<val>(?:(?:\\d+(?:[.,",
+        "(?:có\\s+)?(?:(?:tất\\s+cả\\s+(?:các\\s+)?|mọi\\s+|các\\s+)cạnh(?:\\s+đều)?\\s+bằng\\s+nhau|(?:các\\s+)?cạnh\\s",
+        "(?:độ\\s+dài\\s+(?:của\\s+)?)?(?:chiều|đường)\\s+cao(?:\\s+của\\s+(?:hình|khối)\\s+chóp(?:\\s+S\\.ABCD)?)?\\s*",
+        "\\b(?:bằng|là)\\s*(?:(?:\\d+(?:[.,]\\d+(?![.,]\\d))?|(?:√|(?-i:sqrt))\\s*(?:\\((?!\\s*(?:đơn\\s+vị(?:\\s+(?:độ",
+        "\\bsố\\s+đo\\b",
+        "\\b(?:theo|bằng|tính\\s+bằng)\\s+(?:đơn\\s+vị(?:\\s+góc)?\\s+)?độ\\b|\\(\\s*(?:đơn\\s+vị(?:\\s+góc)?\\s*:?\\s*)?đ",
+        "(?:một\\s+)?cạnh\\s+bên\\s+(?:và|với)\\s+(?:mặt\\s+phẳng\\s+|mặt\\s+)?đáy",
+        "\\s+(?:và|với)\\s+",
+        "(?:(?:mặt\\s+phẳng|mp|mặt\\s+bên|mặt\\s+đáy)\\s*)?\\((?P<pl>(?:[A-Z][0-9]*'?){3,6})\\)|(?:mặt\\s+phẳng|mp|m",
+        "(?:(?:đường\\s+thẳng|đt|cạnh(?:\\s+bên|\\s+đáy)?|đoạn(?:\\s+thẳng)?)\\s+)?(?P<pts>(?:[A-Z][0-9]*'?){2})(?"
+      ]
+    },
+    "third_case_D1_005": {
+      "parse_status": "LOCAL_PARSE_COMPLETE",
+      "total_wall_ms": 64.372,
+      "actual_compile_wall_ms": 27.206,
+      "non_compile_wall_ms": 37.166,
+      "re_compile_wrapper_calls": 1191,
+      "re_cache_hits": 1173,
+      "actual_ast_compilations": 18,
+      "re_cache_evictions": 0,
+      "unique_patterns_touched": 217,
+      "re_cache_size_before": 294,
+      "re_cache_size_after": 312,
+      "re_maxcache": 512,
+      "sample_newly_compiled_patterns": [
+        "\\b(?:tính|tìm|xác\\s+định|hỏi|hãy\\s+cho\\s+biết|cho\\s+(?:em|mình|tôi|tớ|bạn)\\s+biết)\\b",
+        "\\b(?:và|cùng)\\b|,.*tính",
+        "\\s+(?:đến|tới)\\s+",
+        "(?:tính|tìm|xác\\s+định)\\b",
+        "vuông",
+        "⊥",
+        "(?<!\\w)(?:đường|chiều)\\s+cao\\s*$",
+        "chóp|tứ diện",
+        "(?:khoảng cách|(?<![\\w/])k/c(?![\\w/]))\\s+từ\\s+(?:hình chiếu(?:\\s+vuông góc)?\\s+của\\s+(?:(?:điểm|đỉnh",
+        "(?:khoảng cách|(?<![\\w/])k/c(?![\\w/]))\\s+từ\\s+(?:hình chiếu(?:\\s+vuông góc)?\\s+của\\s+(?:(?:điểm|đỉnh"
+      ]
+    },
+    "warm_repeat_D1_050": {
+      "parse_status": "LOCAL_PARSE_COMPLETE",
+      "total_wall_ms": 0.449,
+      "actual_compile_wall_ms": 0.0,
+      "non_compile_wall_ms": 0.449,
+      "re_compile_wrapper_calls": 0,
+      "re_cache_hits": 0,
+      "actual_ast_compilations": 0,
+      "re_cache_evictions": 0,
+      "unique_patterns_touched": 0,
+      "re_cache_size_before": 312,
+      "re_cache_size_after": 312,
+      "re_maxcache": 512,
+      "sample_newly_compiled_patterns": []
+    },
+    "warm_repeat_D1_001": {
+      "parse_status": "LOCAL_PARSE_PARTIAL",
+      "total_wall_ms": 0.007,
+      "actual_compile_wall_ms": 0.0,
+      "non_compile_wall_ms": 0.007,
+      "re_compile_wrapper_calls": 0,
+      "re_cache_hits": 0,
+      "actual_ast_compilations": 0,
+      "re_cache_evictions": 0,
+      "unique_patterns_touched": 0,
+      "re_cache_size_before": 312,
+      "re_cache_size_after": 312,
+      "re_maxcache": 512,
+      "sample_newly_compiled_patterns": []
+    },
+    "full_120_case_sweep_after_warmup": {
+      "total_wall_ms": 3066.06,
+      "total_actual_compile_ms": 1099.354,
+      "compile_share_pct": 35.86,
+      "total_actual_ast_compilations": 345,
+      "total_re_cache_evictions": 0,
+      "top_10_slowest_cases": [
+        {
+          "id": "D1-002",
+          "total_ms": 873.538,
+          "compile_ms": 859.612,
+          "non_compile_ms": 13.926,
+          "actual_compiles": 171,
+          "evictions": 0,
+          "re_cache_after": 171
+        },
+        {
+          "id": "D1-025",
+          "total_ms": 126.782,
+          "compile_ms": 8.326,
+          "non_compile_ms": 118.456,
+          "actual_compiles": 17,
+          "evictions": 0,
+          "re_cache_after": 249
+        },
+        {
+          "id": "D1-110",
+          "total_ms": 80.967,
+          "compile_ms": 5.73,
+          "non_compile_ms": 75.237,
+          "actual_compiles": 1,
+          "evictions": 0,
+          "re_cache_after": 343
+        },
+        {
+          "id": "D1-026",
+          "total_ms": 66.283,
+          "compile_ms": 0.329,
+          "non_compile_ms": 65.954,
+          "actual_compiles": 1,
+          "evictions": 0,
+          "re_cache_after": 250
+        },
+        {
+          "id": "D1-086",
+          "total_ms": 64.675,
+          "compile_ms": 21.639,
+          "non_compile_ms": 43.036,
+          "actual_compiles": 25,
+          "evictions": 0,
+          "re_cache_after": 312
+        },
+        {
+          "id": "D1-116",
+          "total_ms": 58.912,
+          "compile_ms": 11.889,
+          "non_compile_ms": 47.023,
+          "actual_compiles": 1,
+          "evictions": 0,
+          "re_cache_after": 345
+        },
+        {
+          "id": "D1-029",
+          "total_ms": 47.976,
+          "compile_ms": 0.0,
+          "non_compile_ms": 47.976,
+          "actual_compiles": 0,
+          "evictions": 0,
+          "re_cache_after": 258
+        },
+        {
+          "id": "D1-103",
+          "total_ms": 46.606,
+          "compile_ms": 0.253,
+          "non_compile_ms": 46.352,
+          "actual_compiles": 1,
+          "evictions": 0,
+          "re_cache_after": 324
+        },
+        {
+          "id": "D1-104",
+          "total_ms": 45.729,
+          "compile_ms": 4.778,
+          "non_compile_ms": 40.951,
+          "actual_compiles": 11,
+          "evictions": 0,
+          "re_cache_after": 335
+        },
+        {
+          "id": "D1-089",
+          "total_ms": 44.538,
+          "compile_ms": 0.0,
+          "non_compile_ms": 44.538,
+          "actual_compiles": 0,
+          "evictions": 0,
+          "re_cache_after": 317
+        }
+      ]
+    }
+  }
+}
