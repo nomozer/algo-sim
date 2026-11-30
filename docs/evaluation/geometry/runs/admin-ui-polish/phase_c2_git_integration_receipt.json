@@ -1,0 +1,69 @@
+{
+  "schema_version": "phase-c2-git-integration-receipt/1",
+  "captured_at_utc": "2026-11-30T11:00:00Z",
+  "phase": "Phase C.2 — Simulation Viewport Responsive Closure & Frontend Acceptance",
+  "task_slug": "admin-ui-polish",
+  "repository": "d:/Documents/projects/algo-sim",
+  "branch": "main",
+  "origin_main_sha": "d482ae988c6fdbdb359c4328dba5210a663a228e",
+  "phase_c1_baseline_sha": "cbf12c03a",
+  "history_rewritten": false,
+  "new_branch_or_worktree_created": false,
+  "unowned_worktrees_or_runs_touched": false,
+  "backend_files_modified_in_phase_c2": 0,
+  "phase_c2_commits": [
+    {
+      "order": 1,
+      "sha": "6957dbb852c0b71fbc9995d8347c8b4c571755a1",
+      "short_sha": "6957dbb85",
+      "subject": "fix(simulation): unify responsive viewport playback and tool controls",
+      "files": [
+        "frontend/src/components/SimulationWorkspace.tsx",
+        "frontend/src/styles/global.css",
+        "frontend/src/components/axo-runtime-recovery.test.tsx",
+        "frontend/src/components/simulation-viewport-responsive.test.tsx"
+      ],
+      "diff_check_exit": 0
+    },
+    {
+      "order": 2,
+      "role": "SELF",
+      "subject": "docs(evidence): record Phase C.2 simulation viewport responsive closure",
+      "note": "Evidence commit containing report, receipts, and 22 curated BEFORE/AFTER PNG screenshots; does not self-reference its own SHA."
+    }
+  ],
+  "post_commit_governance": {
+    "lock_cache_identity_verify": {
+      "exit_code": 0,
+      "cache_version": "158",
+      "semantic_environment_hash_prefix": "f9df4bf0c8bd458a",
+      "verdict": "PASS"
+    },
+    "freeze_evaluation_candidate_verify_historical": {
+      "exit_code": 0,
+      "recorded_commit": "468b81575",
+      "measured_so_file": 130,
+      "measured_tree_hash_prefix": "9e0e66deed927273",
+      "git_head_provenance": true,
+      "verdict": "PASS"
+    },
+    "freeze_evaluation_candidate_strict_verify": {
+      "exit_code": 1,
+      "mismatches": [
+        "product_commit_sha"
+      ],
+      "measured_system_tree_hash_changed": false,
+      "evaluation_candidate_mutated_in_phase_c2": false,
+      "explanation": "Expected W12 renderer provenance behavior: PRODUCT_PATHS includes frontend/src, so committing SimulationWorkspace.tsx and global.css advances product_commit_sha to 6957dbb85 while MEASURED_SYSTEM_PATHS (backend/app + frontend/src/simulations/domains/semantic, 130 files) remains byte-identical and EVALUATION_CANDIDATE.json was preserved untouched per Phase C.2 section 17."
+    }
+  },
+  "push_status": {
+    "origin_main_pushed": false,
+    "verdict": "GIT_LOCAL_COMMITTED_NOT_PUSHED",
+    "blockers": [
+      "V16_PENDING_OWNER_APPROVAL",
+      "BACKEND_PRODUCTION_DEPLOYMENT_COMPATIBILITY (https://hoclieu.tech/api/* returns 404 until backend + migration c7e3a1f9d2b4 are deployed first)",
+      "96_PREEXISTING_ORIGIN_MAIN_PUBLICATION_EXCEPTIONS_PENDING_OWNER_DECISION (0 new violations from admin-ui-polish)"
+    ]
+  }
+}

@@ -1,0 +1,1460 @@
+{
+  "schema_version": "viewport-responsive-diagnostics/1",
+  "phase": "Phase C.2 — Simulation Viewport Responsive Closure & Frontend Acceptance",
+  "captured_at_utc": "2026-11-30T10:57:30.973Z",
+  "baseline_commit": "cbf12c03a",
+  "sample_url": "http://localhost:3000/simulation/chop-mat-cau-ngoai-tiep",
+  "mandatory_viewports_total": 11,
+  "mandatory_viewports_passed": 11,
+  "before_captured_at_utc": "2026-11-28T17:54:53.225Z",
+  "after_captured_at_utc": "2026-11-30T10:51:58.052Z",
+  "viewport_comparisons": [
+    {
+      "viewport": "1920x1080",
+      "touch": false,
+      "before": {
+        "stageWidthPx": 1289,
+        "stageHeightPx": 1042,
+        "playbackControlHeightPx": 38,
+        "toolbarState": "expanded",
+        "toolbarHeightPx": 40,
+        "heightDeltaPx": 2,
+        "sameRow": true,
+        "toolbarGapPx": 826.5,
+        "verticalAlignmentDeltaPx": 1,
+        "bottomOffsetDeltaPx": 0,
+        "toolbarOverlapPx": 0,
+        "containerOverflowPx": 0,
+        "documentOverflowPx": 0,
+        "paCounterText": "Bước 1/17",
+        "paPlayBounds": {
+          "w": 28,
+          "h": 28
+        },
+        "loadMs": 10463
+      },
+      "after": {
+        "stageWidthPx": 1289,
+        "stageHeightPx": 1042,
+        "playbackControlHeightPx": 40,
+        "toolbarState": "expanded",
+        "toolbarHeightPx": 40,
+        "heightDeltaPx": 0,
+        "sameRow": true,
+        "toolbarGapPx": 818.5,
+        "verticalAlignmentDeltaPx": 0,
+        "bottomOffsetDeltaPx": 0,
+        "toolbarOverlapPx": 0,
+        "containerOverflowPx": 0,
+        "documentOverflowPx": 0,
+        "paCounterText": "Bước 1/17",
+        "paCounterAriaLabel": "Bước 1/17",
+        "paPlayBounds": {
+          "w": 30,
+          "h": 30
+        },
+        "loadMs": 2720
+      },
+      "pass": true
+    },
+    {
+      "viewport": "1440x900",
+      "touch": false,
+      "before": {
+        "stageWidthPx": 809,
+        "stageHeightPx": 862,
+        "playbackControlHeightPx": 38,
+        "toolbarState": "expanded",
+        "toolbarHeightPx": 40,
+        "heightDeltaPx": 2,
+        "sameRow": true,
+        "toolbarGapPx": 346.5,
+        "verticalAlignmentDeltaPx": 1,
+        "bottomOffsetDeltaPx": 0,
+        "toolbarOverlapPx": 0,
+        "containerOverflowPx": 0,
+        "documentOverflowPx": 0,
+        "paCounterText": "Bước 1/17",
+        "paPlayBounds": {
+          "w": 28,
+          "h": 28
+        },
+        "loadMs": 2516
+      },
+      "after": {
+        "stageWidthPx": 809,
+        "stageHeightPx": 862,
+        "playbackControlHeightPx": 40,
+        "toolbarState": "expanded",
+        "toolbarHeightPx": 40,
+        "heightDeltaPx": 0,
+        "sameRow": true,
+        "toolbarGapPx": 338.5,
+        "verticalAlignmentDeltaPx": 0,
+        "bottomOffsetDeltaPx": 0,
+        "toolbarOverlapPx": 0,
+        "containerOverflowPx": 0,
+        "documentOverflowPx": 0,
+        "paCounterText": "Bước 1/17",
+        "paCounterAriaLabel": "Bước 1/17",
+        "paPlayBounds": {
+          "w": 30,
+          "h": 30
+        },
+        "loadMs": 2601
+      },
+      "pass": true
+    },
+    {
+      "viewport": "1366x768",
+      "touch": false,
+      "before": {
+        "stageWidthPx": 735,
+        "stageHeightPx": 730,
+        "playbackControlHeightPx": 38,
+        "toolbarState": "expanded",
+        "toolbarHeightPx": 40,
+        "heightDeltaPx": 2,
+        "sameRow": true,
+        "toolbarGapPx": 272.5,
+        "verticalAlignmentDeltaPx": 1,
+        "bottomOffsetDeltaPx": 0,
+        "toolbarOverlapPx": 0,
+        "containerOverflowPx": 0,
+        "documentOverflowPx": 0,
+        "paCounterText": "Bước 1/17",
+        "paPlayBounds": {
+          "w": 28,
+          "h": 28
+        },
+        "loadMs": 3299
+      },
+      "after": {
+        "stageWidthPx": 735,
+        "stageHeightPx": 730,
+        "playbackControlHeightPx": 40,
+        "toolbarState": "expanded",
+        "toolbarHeightPx": 40,
+        "heightDeltaPx": 0,
+        "sameRow": true,
+        "toolbarGapPx": 264.5,
+        "verticalAlignmentDeltaPx": 0,
+        "bottomOffsetDeltaPx": 0,
+        "toolbarOverlapPx": 0,
+        "containerOverflowPx": 0,
+        "documentOverflowPx": 0,
+        "paCounterText": "Bước 1/17",
+        "paCounterAriaLabel": "Bước 1/17",
+        "paPlayBounds": {
+          "w": 30,
+          "h": 30
+        },
+        "loadMs": 2923
+      },
+      "pass": true
+    },
+    {
+      "viewport": "1280x720",
+      "touch": false,
+      "before": {
+        "stageWidthPx": 673,
+        "stageHeightPx": 682,
+        "playbackControlHeightPx": 38,
+        "toolbarState": "expanded",
+        "toolbarHeightPx": 40,
+        "heightDeltaPx": 2,
+        "sameRow": true,
+        "toolbarGapPx": 210.5,
+        "verticalAlignmentDeltaPx": 1,
+        "bottomOffsetDeltaPx": 0,
+        "toolbarOverlapPx": 0,
+        "containerOverflowPx": 0,
+        "documentOverflowPx": 0,
+        "paCounterText": "Bước 1/17",
+        "paPlayBounds": {
+          "w": 28,
+          "h": 28
+        },
+        "loadMs": 3279
+      },
+      "after": {
+        "stageWidthPx": 673,
+        "stageHeightPx": 682,
+        "playbackControlHeightPx": 40,
+        "toolbarState": "expanded",
+        "toolbarHeightPx": 40,
+        "heightDeltaPx": 0,
+        "sameRow": true,
+        "toolbarGapPx": 202.5,
+        "verticalAlignmentDeltaPx": 0,
+        "bottomOffsetDeltaPx": 0,
+        "toolbarOverlapPx": 0,
+        "containerOverflowPx": 0,
+        "documentOverflowPx": 0,
+        "paCounterText": "Bước 1/17",
+        "paCounterAriaLabel": "Bước 1/17",
+        "paPlayBounds": {
+          "w": 30,
+          "h": 30
+        },
+        "loadMs": 2627
+      },
+      "pass": true
+    },
+    {
+      "viewport": "1024x768",
+      "touch": false,
+      "before": {
+        "stageWidthPx": 704,
+        "stageHeightPx": 730,
+        "playbackControlHeightPx": 38,
+        "toolbarState": "expanded",
+        "toolbarHeightPx": 40,
+        "heightDeltaPx": 2,
+        "sameRow": true,
+        "toolbarGapPx": 241.5,
+        "verticalAlignmentDeltaPx": 1,
+        "bottomOffsetDeltaPx": 0,
+        "toolbarOverlapPx": 0,
+        "containerOverflowPx": 0,
+        "documentOverflowPx": 0,
+        "paCounterText": "Bước 1/17",
+        "paPlayBounds": {
+          "w": 28,
+          "h": 28
+        },
+        "loadMs": 3039
+      },
+      "after": {
+        "stageWidthPx": 704,
+        "stageHeightPx": 730,
+        "playbackControlHeightPx": 40,
+        "toolbarState": "expanded",
+        "toolbarHeightPx": 40,
+        "heightDeltaPx": 0,
+        "sameRow": true,
+        "toolbarGapPx": 233.5,
+        "verticalAlignmentDeltaPx": 0,
+        "bottomOffsetDeltaPx": 0,
+        "toolbarOverlapPx": 0,
+        "containerOverflowPx": 0,
+        "documentOverflowPx": 0,
+        "paCounterText": "Bước 1/17",
+        "paCounterAriaLabel": "Bước 1/17",
+        "paPlayBounds": {
+          "w": 30,
+          "h": 30
+        },
+        "loadMs": 2406
+      },
+      "pass": true
+    },
+    {
+      "viewport": "820x1180",
+      "touch": true,
+      "before": {
+        "stageWidthPx": 524,
+        "stageHeightPx": 1142,
+        "playbackControlHeightPx": 48,
+        "toolbarState": "expanded",
+        "toolbarHeightPx": 42,
+        "heightDeltaPx": 6,
+        "sameRow": false,
+        "toolbarGapPx": -2,
+        "verticalAlignmentDeltaPx": 43,
+        "bottomOffsetDeltaPx": 46,
+        "toolbarOverlapPx": 0,
+        "containerOverflowPx": 0,
+        "documentOverflowPx": 0,
+        "paCounterText": "Bước 1/17",
+        "paPlayBounds": {
+          "w": 40,
+          "h": 40
+        },
+        "loadMs": 3413
+      },
+      "after": {
+        "stageWidthPx": 524,
+        "stageHeightPx": 1142,
+        "playbackControlHeightPx": 42,
+        "toolbarState": "expanded",
+        "toolbarHeightPx": 42,
+        "heightDeltaPx": 0,
+        "sameRow": true,
+        "toolbarGapPx": 99.5,
+        "verticalAlignmentDeltaPx": 0,
+        "bottomOffsetDeltaPx": 0,
+        "toolbarOverlapPx": 0,
+        "containerOverflowPx": 0,
+        "documentOverflowPx": 0,
+        "paCounterText": "Bước 1/17",
+        "paCounterAriaLabel": "Bước 1/17",
+        "paPlayBounds": {
+          "w": 34,
+          "h": 34
+        },
+        "loadMs": 2482
+      },
+      "pass": true
+    },
+    {
+      "viewport": "768x1024",
+      "touch": true,
+      "before": {
+        "stageWidthPx": 472,
+        "stageHeightPx": 986,
+        "playbackControlHeightPx": 48,
+        "toolbarState": "expanded",
+        "toolbarHeightPx": 42,
+        "heightDeltaPx": 6,
+        "sameRow": false,
+        "toolbarGapPx": -2,
+        "verticalAlignmentDeltaPx": 43,
+        "bottomOffsetDeltaPx": 46,
+        "toolbarOverlapPx": 0,
+        "containerOverflowPx": 0,
+        "documentOverflowPx": 0,
+        "paCounterText": "Bước 1/17",
+        "paPlayBounds": {
+          "w": 40,
+          "h": 40
+        },
+        "loadMs": 3083
+      },
+      "after": {
+        "stageWidthPx": 472,
+        "stageHeightPx": 986,
+        "playbackControlHeightPx": 42,
+        "toolbarState": "expanded",
+        "toolbarHeightPx": 42,
+        "heightDeltaPx": 0,
+        "sameRow": true,
+        "toolbarGapPx": 47.5,
+        "verticalAlignmentDeltaPx": 0,
+        "bottomOffsetDeltaPx": 0,
+        "toolbarOverlapPx": 0,
+        "containerOverflowPx": 0,
+        "documentOverflowPx": 0,
+        "paCounterText": "Bước 1/17",
+        "paCounterAriaLabel": "Bước 1/17",
+        "paPlayBounds": {
+          "w": 34,
+          "h": 34
+        },
+        "loadMs": 2394
+      },
+      "pass": true
+    },
+    {
+      "viewport": "844x390",
+      "touch": true,
+      "before": {
+        "stageWidthPx": 548,
+        "stageHeightPx": 442,
+        "playbackControlHeightPx": 48,
+        "toolbarState": "expanded",
+        "toolbarHeightPx": 42,
+        "heightDeltaPx": 6,
+        "sameRow": false,
+        "toolbarGapPx": -2,
+        "verticalAlignmentDeltaPx": 43,
+        "bottomOffsetDeltaPx": 46,
+        "toolbarOverlapPx": 0,
+        "containerOverflowPx": 0,
+        "documentOverflowPx": 0,
+        "paCounterText": "Bước 1/17",
+        "paPlayBounds": {
+          "w": 40,
+          "h": 40
+        },
+        "loadMs": 2842
+      },
+      "after": {
+        "stageWidthPx": 548,
+        "stageHeightPx": 352,
+        "playbackControlHeightPx": 42,
+        "toolbarState": "expanded",
+        "toolbarHeightPx": 42,
+        "heightDeltaPx": 0,
+        "sameRow": true,
+        "toolbarGapPx": 123.5,
+        "verticalAlignmentDeltaPx": 0,
+        "bottomOffsetDeltaPx": 0,
+        "toolbarOverlapPx": 0,
+        "containerOverflowPx": 0,
+        "documentOverflowPx": 0,
+        "paCounterText": "Bước 1/17",
+        "paCounterAriaLabel": "Bước 1/17",
+        "paPlayBounds": {
+          "w": 34,
+          "h": 34
+        },
+        "loadMs": 2366
+      },
+      "pass": true
+    },
+    {
+      "viewport": "390x844",
+      "touch": true,
+      "before": {
+        "stageWidthPx": 390,
+        "stageHeightPx": 444.4,
+        "playbackControlHeightPx": 46,
+        "toolbarState": "expanded",
+        "toolbarHeightPx": 40,
+        "heightDeltaPx": 6,
+        "sameRow": false,
+        "toolbarGapPx": -6,
+        "verticalAlignmentDeltaPx": 37,
+        "bottomOffsetDeltaPx": 40,
+        "toolbarOverlapPx": 6,
+        "containerOverflowPx": 0,
+        "documentOverflowPx": 0,
+        "paCounterText": "Bước 1/17",
+        "paPlayBounds": {
+          "w": 40,
+          "h": 40
+        },
+        "loadMs": 2357
+      },
+      "after": {
+        "stageWidthPx": 390,
+        "stageHeightPx": 444.4,
+        "playbackControlHeightPx": 42,
+        "toolbarState": "collapsed",
+        "toolbarHeightPx": 42,
+        "heightDeltaPx": 0,
+        "sameRow": true,
+        "toolbarGapPx": 64.1,
+        "verticalAlignmentDeltaPx": 0,
+        "bottomOffsetDeltaPx": 0,
+        "toolbarOverlapPx": 0,
+        "containerOverflowPx": 0,
+        "documentOverflowPx": 0,
+        "paCounterText": "Bước 1/17",
+        "paCounterAriaLabel": "Bước 1/17",
+        "paPlayBounds": {
+          "w": 34,
+          "h": 34
+        },
+        "loadMs": 2471
+      },
+      "pass": true
+    },
+    {
+      "viewport": "360x800",
+      "touch": true,
+      "before": {
+        "stageWidthPx": 360,
+        "stageHeightPx": 420.2,
+        "playbackControlHeightPx": 46,
+        "toolbarState": "expanded",
+        "toolbarHeightPx": 40,
+        "heightDeltaPx": 6,
+        "sameRow": false,
+        "toolbarGapPx": -6,
+        "verticalAlignmentDeltaPx": 37,
+        "bottomOffsetDeltaPx": 40,
+        "toolbarOverlapPx": 6,
+        "containerOverflowPx": 0,
+        "documentOverflowPx": 0,
+        "paCounterText": "Bước 1/17",
+        "paPlayBounds": {
+          "w": 40,
+          "h": 40
+        },
+        "loadMs": 2582
+      },
+      "after": {
+        "stageWidthPx": 360,
+        "stageHeightPx": 420.2,
+        "playbackControlHeightPx": 42,
+        "toolbarState": "collapsed",
+        "toolbarHeightPx": 42,
+        "heightDeltaPx": 0,
+        "sameRow": true,
+        "toolbarGapPx": 34.1,
+        "verticalAlignmentDeltaPx": 0,
+        "bottomOffsetDeltaPx": 0,
+        "toolbarOverlapPx": 0,
+        "containerOverflowPx": 0,
+        "documentOverflowPx": 0,
+        "paCounterText": "Bước 1/17",
+        "paCounterAriaLabel": "Bước 1/17",
+        "paPlayBounds": {
+          "w": 34,
+          "h": 34
+        },
+        "loadMs": 2416
+      },
+      "pass": true
+    },
+    {
+      "viewport": "320x700",
+      "touch": true,
+      "before": {
+        "stageWidthPx": 320,
+        "stageHeightPx": 365.2,
+        "playbackControlHeightPx": 46,
+        "toolbarState": "expanded",
+        "toolbarHeightPx": 40,
+        "heightDeltaPx": 6,
+        "sameRow": false,
+        "toolbarGapPx": -6,
+        "verticalAlignmentDeltaPx": 37,
+        "bottomOffsetDeltaPx": 40,
+        "toolbarOverlapPx": 6,
+        "containerOverflowPx": 0,
+        "documentOverflowPx": 0,
+        "paCounterText": "Bước 1/17",
+        "paPlayBounds": {
+          "w": 40,
+          "h": 40
+        },
+        "loadMs": 2575
+      },
+      "after": {
+        "stageWidthPx": 320,
+        "stageHeightPx": 365.2,
+        "playbackControlHeightPx": 42,
+        "toolbarState": "collapsed",
+        "toolbarHeightPx": 42,
+        "heightDeltaPx": 0,
+        "sameRow": true,
+        "toolbarGapPx": 55.7,
+        "verticalAlignmentDeltaPx": 0,
+        "bottomOffsetDeltaPx": 0,
+        "toolbarOverlapPx": 0,
+        "containerOverflowPx": 0,
+        "documentOverflowPx": 0,
+        "paCounterText": "1/17",
+        "paCounterAriaLabel": "Bước 1/17",
+        "paPlayBounds": {
+          "w": 30,
+          "h": 30
+        },
+        "loadMs": 2480
+      },
+      "pass": true
+    }
+  ],
+  "special_states_before": {
+    "desktop_1440x900_collapsed": {
+      "windowWidth": 1440,
+      "windowHeight": 900,
+      "stageWidthPx": 809,
+      "stageHeightPx": 862,
+      "canvasVisibleWidthPx": 809,
+      "canvasVisibleHeightPx": 862,
+      "playbackControlHeightPx": 38,
+      "playbackControlWidthPx": 211.5,
+      "playbackBottomOffsetPx": 14,
+      "toolbarState": "collapsed",
+      "toolbarHeightPx": 36,
+      "toolbarWidthPx": 155.5,
+      "toolbarBottomOffsetPx": 14,
+      "toolsTriggerHeightPx": 36,
+      "toolsTriggerText": "Công cụ 3D",
+      "sameRow": true,
+      "toolbarGapPx": 414,
+      "verticalAlignmentDeltaPx": 1,
+      "bottomOffsetDeltaPx": 0,
+      "heightDeltaPx": 2,
+      "toolbarOverlapPx": 0,
+      "containerOverflowPx": 0,
+      "documentOverflowPx": 0,
+      "paCounterText": "Bước 1/17",
+      "paCounterAriaLabel": null,
+      "paCounterClipped": false,
+      "pencilCount": 17,
+      "pbWrapComputed": {
+        "bottom": "14px",
+        "left": "14px"
+      },
+      "tbWrapComputed": {
+        "bottom": "14px",
+        "right": "14px"
+      },
+      "touchTargetBounds": {
+        "pa-prev": {
+          "w": 28,
+          "h": 28
+        },
+        "pa-play": {
+          "w": 28,
+          "h": 28
+        },
+        "pa-next": {
+          "w": 28,
+          "h": 28
+        },
+        "pa-mode-toggle": {
+          "w": 24,
+          "h": 26
+        },
+        "btn-tb-expand": {
+          "w": 114.5,
+          "h": 26
+        }
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "mobile_390x844_expanded": {
+      "windowWidth": 390,
+      "windowHeight": 844,
+      "stageWidthPx": 390,
+      "stageHeightPx": 444.4,
+      "canvasVisibleWidthPx": 390,
+      "canvasVisibleHeightPx": 444,
+      "playbackControlHeightPx": 46,
+      "playbackControlWidthPx": 238,
+      "playbackBottomOffsetPx": 8,
+      "toolbarState": "expanded",
+      "toolbarHeightPx": 40,
+      "toolbarWidthPx": 158,
+      "toolbarBottomOffsetPx": 48,
+      "toolsTriggerHeightPx": null,
+      "toolsTriggerText": "Công cụ3D",
+      "sameRow": false,
+      "toolbarGapPx": -6,
+      "verticalAlignmentDeltaPx": 37,
+      "bottomOffsetDeltaPx": 40,
+      "heightDeltaPx": 6,
+      "toolbarOverlapPx": 6,
+      "containerOverflowPx": 0,
+      "documentOverflowPx": 0,
+      "paCounterText": "Bước 1/17",
+      "paCounterAriaLabel": null,
+      "paCounterClipped": false,
+      "pencilCount": 17,
+      "pbWrapComputed": {
+        "bottom": "8px",
+        "left": "8px"
+      },
+      "tbWrapComputed": {
+        "bottom": "48px",
+        "right": "8px"
+      },
+      "touchTargetBounds": {
+        "pa-prev": {
+          "w": 40,
+          "h": 40
+        },
+        "pa-play": {
+          "w": 40,
+          "h": 40
+        },
+        "pa-next": {
+          "w": 40,
+          "h": 40
+        },
+        "pa-mode-toggle": {
+          "w": 22,
+          "h": 24
+        },
+        "btn-xray": {
+          "w": 28,
+          "h": 28
+        },
+        "btn-reset-pos": {
+          "w": 28,
+          "h": 28
+        },
+        "btn-display-pop": {
+          "w": 28,
+          "h": 28
+        },
+        "btn-geo-custom-pop": {
+          "w": 28,
+          "h": 28
+        },
+        "btn-tb-collapse": {
+          "w": 26,
+          "h": 32
+        }
+      },
+      "dispPopBounds": {
+        "open": true,
+        "fitsStage": true,
+        "overlapsPlayback": false
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "fullscreen_stage_1440x900": {
+      "windowWidth": 1440,
+      "windowHeight": 900,
+      "stageWidthPx": 1169,
+      "stageHeightPx": 862,
+      "canvasVisibleWidthPx": 1169,
+      "canvasVisibleHeightPx": 862,
+      "playbackControlHeightPx": 38,
+      "playbackControlWidthPx": 463.4,
+      "playbackBottomOffsetPx": 14,
+      "toolbarState": "expanded",
+      "toolbarHeightPx": 40,
+      "toolbarWidthPx": 223,
+      "toolbarBottomOffsetPx": 14,
+      "toolsTriggerHeightPx": null,
+      "toolsTriggerText": "Công cụ3D",
+      "sameRow": true,
+      "toolbarGapPx": 454.6,
+      "verticalAlignmentDeltaPx": 1,
+      "bottomOffsetDeltaPx": 0,
+      "heightDeltaPx": 2,
+      "toolbarOverlapPx": 0,
+      "containerOverflowPx": 0,
+      "documentOverflowPx": 0,
+      "paCounterText": "Bước 1/17",
+      "paCounterAriaLabel": null,
+      "paCounterClipped": false,
+      "pencilCount": 17,
+      "pbWrapComputed": {
+        "bottom": "14px",
+        "left": "14px"
+      },
+      "tbWrapComputed": {
+        "bottom": "14px",
+        "right": "14px"
+      },
+      "touchTargetBounds": {
+        "pa-prev": {
+          "w": 28,
+          "h": 28
+        },
+        "pa-play": {
+          "w": 28,
+          "h": 28
+        },
+        "pa-next": {
+          "w": 28,
+          "h": 28
+        },
+        "pa-mode-toggle": {
+          "w": 24,
+          "h": 26
+        },
+        "btn-xray": {
+          "w": 34,
+          "h": 32
+        },
+        "btn-reset-pos": {
+          "w": 34,
+          "h": 32
+        },
+        "btn-display-pop": {
+          "w": 34,
+          "h": 32
+        },
+        "btn-geo-custom-pop": {
+          "w": 34,
+          "h": 32
+        },
+        "btn-tb-collapse": {
+          "w": 26,
+          "h": 32
+        }
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "zoom_125": {
+      "windowWidth": 1024,
+      "windowHeight": 576,
+      "stageWidthPx": 704,
+      "stageHeightPx": 538,
+      "canvasVisibleWidthPx": 704,
+      "canvasVisibleHeightPx": 538,
+      "playbackControlHeightPx": 38,
+      "playbackControlWidthPx": 211.5,
+      "playbackBottomOffsetPx": 14,
+      "toolbarState": "expanded",
+      "toolbarHeightPx": 40,
+      "toolbarWidthPx": 223,
+      "toolbarBottomOffsetPx": 14,
+      "toolsTriggerHeightPx": null,
+      "toolsTriggerText": "Công cụ3D",
+      "sameRow": true,
+      "toolbarGapPx": 241.5,
+      "verticalAlignmentDeltaPx": 1,
+      "bottomOffsetDeltaPx": 0,
+      "heightDeltaPx": 2,
+      "toolbarOverlapPx": 0,
+      "containerOverflowPx": 0,
+      "documentOverflowPx": 0,
+      "paCounterText": "Bước 1/17",
+      "paCounterAriaLabel": null,
+      "paCounterClipped": false,
+      "pencilCount": 17,
+      "pbWrapComputed": {
+        "bottom": "14px",
+        "left": "14px"
+      },
+      "tbWrapComputed": {
+        "bottom": "14px",
+        "right": "14px"
+      },
+      "touchTargetBounds": {
+        "pa-prev": {
+          "w": 28,
+          "h": 28
+        },
+        "pa-play": {
+          "w": 28,
+          "h": 28
+        },
+        "pa-next": {
+          "w": 28,
+          "h": 28
+        },
+        "pa-mode-toggle": {
+          "w": 24,
+          "h": 26
+        },
+        "btn-xray": {
+          "w": 34,
+          "h": 32
+        },
+        "btn-reset-pos": {
+          "w": 34,
+          "h": 32
+        },
+        "btn-display-pop": {
+          "w": 34,
+          "h": 32
+        },
+        "btn-geo-custom-pop": {
+          "w": 34,
+          "h": 32
+        },
+        "btn-tb-collapse": {
+          "w": 26,
+          "h": 32
+        }
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "zoom_150": {
+      "windowWidth": 853,
+      "windowHeight": 480,
+      "stageWidthPx": 557,
+      "stageHeightPx": 442,
+      "canvasVisibleWidthPx": 557,
+      "canvasVisibleHeightPx": 442,
+      "playbackControlHeightPx": 36,
+      "playbackControlWidthPx": 203,
+      "playbackBottomOffsetPx": 12,
+      "toolbarState": "expanded",
+      "toolbarHeightPx": 42,
+      "toolbarWidthPx": 205,
+      "toolbarBottomOffsetPx": 58,
+      "toolsTriggerHeightPx": null,
+      "toolsTriggerText": "Công cụ3D",
+      "sameRow": false,
+      "toolbarGapPx": 10,
+      "verticalAlignmentDeltaPx": 49,
+      "bottomOffsetDeltaPx": 46,
+      "heightDeltaPx": 6,
+      "toolbarOverlapPx": 0,
+      "containerOverflowPx": 0,
+      "documentOverflowPx": 0,
+      "paCounterText": "Bước 1/17",
+      "paCounterAriaLabel": null,
+      "paCounterClipped": false,
+      "pencilCount": 17,
+      "pbWrapComputed": {
+        "bottom": "12px",
+        "left": "12px"
+      },
+      "tbWrapComputed": {
+        "bottom": "58px",
+        "right": "12px"
+      },
+      "touchTargetBounds": {
+        "pa-prev": {
+          "w": 27,
+          "h": 27
+        },
+        "pa-play": {
+          "w": 27,
+          "h": 27
+        },
+        "pa-next": {
+          "w": 27,
+          "h": 27
+        },
+        "pa-mode-toggle": {
+          "w": 24,
+          "h": 26
+        },
+        "btn-xray": {
+          "w": 29,
+          "h": 29
+        },
+        "btn-reset-pos": {
+          "w": 29,
+          "h": 29
+        },
+        "btn-display-pop": {
+          "w": 29,
+          "h": 29
+        },
+        "btn-geo-custom-pop": {
+          "w": 29,
+          "h": 29
+        },
+        "btn-tb-collapse": {
+          "w": 26,
+          "h": 32
+        }
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "student_390x844_sample9": {
+      "windowWidth": 390,
+      "windowHeight": 844,
+      "stageWidthPx": 390,
+      "stageHeightPx": 444.4,
+      "canvasVisibleWidthPx": 390,
+      "canvasVisibleHeightPx": 444,
+      "playbackControlHeightPx": 46,
+      "playbackControlWidthPx": 245.8,
+      "playbackBottomOffsetPx": 8,
+      "toolbarState": "expanded",
+      "toolbarHeightPx": 40,
+      "toolbarWidthPx": 158,
+      "toolbarBottomOffsetPx": 48,
+      "toolsTriggerHeightPx": null,
+      "toolsTriggerText": "Công cụ3D",
+      "sameRow": false,
+      "toolbarGapPx": -6,
+      "verticalAlignmentDeltaPx": 37,
+      "bottomOffsetDeltaPx": 40,
+      "heightDeltaPx": 6,
+      "toolbarOverlapPx": 6,
+      "containerOverflowPx": 0,
+      "documentOverflowPx": 0,
+      "paCounterText": "Bước 12/12",
+      "paCounterAriaLabel": null,
+      "paCounterClipped": false,
+      "pencilCount": 0,
+      "pbWrapComputed": {
+        "bottom": "8px",
+        "left": "8px"
+      },
+      "tbWrapComputed": {
+        "bottom": "48px",
+        "right": "8px"
+      },
+      "touchTargetBounds": {
+        "pa-prev": {
+          "w": 40,
+          "h": 40
+        },
+        "pa-play": {
+          "w": 40,
+          "h": 40
+        },
+        "pa-next": {
+          "w": 40,
+          "h": 40
+        },
+        "pa-mode-toggle": {
+          "w": 22,
+          "h": 24
+        },
+        "btn-xray": {
+          "w": 28,
+          "h": 28
+        },
+        "btn-reset-pos": {
+          "w": 28,
+          "h": 28
+        },
+        "btn-display-pop": {
+          "w": 28,
+          "h": 28
+        },
+        "btn-geo-custom-pop": {
+          "w": 28,
+          "h": 28
+        },
+        "btn-tb-collapse": {
+          "w": 26,
+          "h": 32
+        }
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  },
+  "special_states_after": {
+    "desktop_1440x900_collapsed": {
+      "windowWidth": 1440,
+      "windowHeight": 900,
+      "stageWidthPx": 809,
+      "stageHeightPx": 862,
+      "canvasVisibleWidthPx": 809,
+      "canvasVisibleHeightPx": 862,
+      "playbackControlHeightPx": 40,
+      "playbackControlWidthPx": 217.5,
+      "playbackBottomOffsetPx": 14,
+      "toolbarState": "collapsed",
+      "toolbarHeightPx": 40,
+      "toolbarWidthPx": 155.3,
+      "toolbarBottomOffsetPx": 14,
+      "toolsTriggerHeightPx": 40,
+      "toolsTriggerText": "Công cụ 3D",
+      "sameRow": true,
+      "toolbarGapPx": 408.1,
+      "verticalAlignmentDeltaPx": 0,
+      "bottomOffsetDeltaPx": 0,
+      "heightDeltaPx": 0,
+      "toolbarOverlapPx": 0,
+      "containerOverflowPx": 0,
+      "documentOverflowPx": 0,
+      "paCounterText": "Bước 1/17",
+      "paCounterAriaLabel": "Bước 1/17",
+      "paCounterClipped": false,
+      "pencilCount": 17,
+      "pbWrapComputed": {
+        "bottom": "14px",
+        "left": "14px"
+      },
+      "tbWrapComputed": {
+        "bottom": "14px",
+        "right": "14px"
+      },
+      "touchTargetBounds": {
+        "pa-prev": {
+          "w": 30,
+          "h": 30
+        },
+        "pa-play": {
+          "w": 30,
+          "h": 30
+        },
+        "pa-next": {
+          "w": 30,
+          "h": 30
+        },
+        "pa-mode-toggle": {
+          "w": 28,
+          "h": 30
+        },
+        "btn-tb-expand": {
+          "w": 115.3,
+          "h": 32
+        }
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "mobile_390x844_expanded": {
+      "windowWidth": 390,
+      "windowHeight": 844,
+      "stageWidthPx": 390,
+      "stageHeightPx": 444.4,
+      "canvasVisibleWidthPx": 390,
+      "canvasVisibleHeightPx": 444,
+      "playbackControlHeightPx": 42,
+      "playbackControlWidthPx": 216.5,
+      "playbackBottomOffsetPx": 8,
+      "toolbarState": "expanded",
+      "toolbarHeightPx": 42,
+      "toolbarWidthPx": 188,
+      "toolbarBottomOffsetPx": 58,
+      "toolsTriggerHeightPx": null,
+      "toolsTriggerText": "Công cụ3D",
+      "sameRow": false,
+      "toolbarGapPx": 8,
+      "verticalAlignmentDeltaPx": 50,
+      "bottomOffsetDeltaPx": 50,
+      "heightDeltaPx": 0,
+      "toolbarOverlapPx": 0,
+      "containerOverflowPx": 0,
+      "documentOverflowPx": 0,
+      "paCounterText": "Bước 1/17",
+      "paCounterAriaLabel": "Bước 1/17",
+      "paCounterClipped": false,
+      "pencilCount": 17,
+      "pbWrapComputed": {
+        "bottom": "8px",
+        "left": "8px"
+      },
+      "tbWrapComputed": {
+        "bottom": "58px",
+        "right": "8px"
+      },
+      "touchTargetBounds": {
+        "pa-prev": {
+          "w": 32,
+          "h": 36
+        },
+        "pa-play": {
+          "w": 34,
+          "h": 34
+        },
+        "pa-next": {
+          "w": 32,
+          "h": 36
+        },
+        "pa-mode-toggle": {
+          "w": 28,
+          "h": 36
+        },
+        "btn-xray": {
+          "w": 32,
+          "h": 36
+        },
+        "btn-reset-pos": {
+          "w": 32,
+          "h": 36
+        },
+        "btn-display-pop": {
+          "w": 32,
+          "h": 36
+        },
+        "btn-geo-custom-pop": {
+          "w": 32,
+          "h": 36
+        },
+        "btn-tb-collapse": {
+          "w": 28,
+          "h": 36
+        }
+      },
+      "dispPopBounds": {
+        "open": true,
+        "fitsStage": true,
+        "overlapsPlayback": false
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "fullscreen_stage_1440x900": {
+      "windowWidth": 1440,
+      "windowHeight": 900,
+      "stageWidthPx": 1169,
+      "stageHeightPx": 862,
+      "canvasVisibleWidthPx": 1169,
+      "canvasVisibleHeightPx": 862,
+      "playbackControlHeightPx": 40,
+      "playbackControlWidthPx": 473.4,
+      "playbackBottomOffsetPx": 14,
+      "toolbarState": "expanded",
+      "toolbarHeightPx": 40,
+      "toolbarWidthPx": 225,
+      "toolbarBottomOffsetPx": 14,
+      "toolsTriggerHeightPx": null,
+      "toolsTriggerText": "Công cụ3D",
+      "sameRow": true,
+      "toolbarGapPx": 442.6,
+      "verticalAlignmentDeltaPx": 0,
+      "bottomOffsetDeltaPx": 0,
+      "heightDeltaPx": 0,
+      "toolbarOverlapPx": 0,
+      "containerOverflowPx": 0,
+      "documentOverflowPx": 0,
+      "paCounterText": "Bước 1/17",
+      "paCounterAriaLabel": "Bước 1/17",
+      "paCounterClipped": false,
+      "pencilCount": 17,
+      "pbWrapComputed": {
+        "bottom": "14px",
+        "left": "14px"
+      },
+      "tbWrapComputed": {
+        "bottom": "14px",
+        "right": "14px"
+      },
+      "touchTargetBounds": {
+        "pa-prev": {
+          "w": 30,
+          "h": 30
+        },
+        "pa-play": {
+          "w": 30,
+          "h": 30
+        },
+        "pa-next": {
+          "w": 30,
+          "h": 30
+        },
+        "pa-mode-toggle": {
+          "w": 28,
+          "h": 30
+        },
+        "btn-xray": {
+          "w": 34,
+          "h": 32
+        },
+        "btn-reset-pos": {
+          "w": 34,
+          "h": 32
+        },
+        "btn-display-pop": {
+          "w": 34,
+          "h": 32
+        },
+        "btn-geo-custom-pop": {
+          "w": 34,
+          "h": 32
+        },
+        "btn-tb-collapse": {
+          "w": 26,
+          "h": 32
+        }
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "zoom_125": {
+      "windowWidth": 1024,
+      "windowHeight": 576,
+      "stageWidthPx": 704,
+      "stageHeightPx": 538,
+      "canvasVisibleWidthPx": 704,
+      "canvasVisibleHeightPx": 538,
+      "playbackControlHeightPx": 40,
+      "playbackControlWidthPx": 217.5,
+      "playbackBottomOffsetPx": 14,
+      "toolbarState": "expanded",
+      "toolbarHeightPx": 40,
+      "toolbarWidthPx": 225,
+      "toolbarBottomOffsetPx": 14,
+      "toolsTriggerHeightPx": null,
+      "toolsTriggerText": "Công cụ3D",
+      "sameRow": true,
+      "toolbarGapPx": 233.5,
+      "verticalAlignmentDeltaPx": 0,
+      "bottomOffsetDeltaPx": 0,
+      "heightDeltaPx": 0,
+      "toolbarOverlapPx": 0,
+      "containerOverflowPx": 0,
+      "documentOverflowPx": 0,
+      "paCounterText": "Bước 1/17",
+      "paCounterAriaLabel": "Bước 1/17",
+      "paCounterClipped": false,
+      "pencilCount": 17,
+      "pbWrapComputed": {
+        "bottom": "14px",
+        "left": "14px"
+      },
+      "tbWrapComputed": {
+        "bottom": "14px",
+        "right": "14px"
+      },
+      "touchTargetBounds": {
+        "pa-prev": {
+          "w": 30,
+          "h": 30
+        },
+        "pa-play": {
+          "w": 30,
+          "h": 30
+        },
+        "pa-next": {
+          "w": 30,
+          "h": 30
+        },
+        "pa-mode-toggle": {
+          "w": 28,
+          "h": 30
+        },
+        "btn-xray": {
+          "w": 34,
+          "h": 32
+        },
+        "btn-reset-pos": {
+          "w": 34,
+          "h": 32
+        },
+        "btn-display-pop": {
+          "w": 34,
+          "h": 32
+        },
+        "btn-geo-custom-pop": {
+          "w": 34,
+          "h": 32
+        },
+        "btn-tb-collapse": {
+          "w": 26,
+          "h": 32
+        }
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "zoom_150": {
+      "windowWidth": 853,
+      "windowHeight": 480,
+      "stageWidthPx": 557,
+      "stageHeightPx": 442,
+      "canvasVisibleWidthPx": 557,
+      "canvasVisibleHeightPx": 442,
+      "playbackControlHeightPx": 40,
+      "playbackControlWidthPx": 222.5,
+      "playbackBottomOffsetPx": 10,
+      "toolbarState": "expanded",
+      "toolbarHeightPx": 40,
+      "toolbarWidthPx": 180,
+      "toolbarBottomOffsetPx": 10,
+      "toolsTriggerHeightPx": null,
+      "toolsTriggerText": "Công cụ3D",
+      "sameRow": true,
+      "toolbarGapPx": 134.5,
+      "verticalAlignmentDeltaPx": 0,
+      "bottomOffsetDeltaPx": 0,
+      "heightDeltaPx": 0,
+      "toolbarOverlapPx": 0,
+      "containerOverflowPx": 0,
+      "documentOverflowPx": 0,
+      "paCounterText": "Bước 1/17",
+      "paCounterAriaLabel": "Bước 1/17",
+      "paCounterClipped": false,
+      "pencilCount": 17,
+      "pbWrapComputed": {
+        "bottom": "10px",
+        "left": "10px"
+      },
+      "tbWrapComputed": {
+        "bottom": "10px",
+        "right": "10px"
+      },
+      "touchTargetBounds": {
+        "pa-prev": {
+          "w": 32,
+          "h": 32
+        },
+        "pa-play": {
+          "w": 32,
+          "h": 32
+        },
+        "pa-next": {
+          "w": 32,
+          "h": 32
+        },
+        "pa-mode-toggle": {
+          "w": 28,
+          "h": 32
+        },
+        "btn-xray": {
+          "w": 31,
+          "h": 32
+        },
+        "btn-reset-pos": {
+          "w": 31,
+          "h": 32
+        },
+        "btn-display-pop": {
+          "w": 31,
+          "h": 32
+        },
+        "btn-geo-custom-pop": {
+          "w": 31,
+          "h": 32
+        },
+        "btn-tb-collapse": {
+          "w": 26,
+          "h": 32
+        }
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "student_390x844_sample9": {
+      "windowWidth": 390,
+      "windowHeight": 844,
+      "stageWidthPx": 390,
+      "stageHeightPx": 444.4,
+      "canvasVisibleWidthPx": 390,
+      "canvasVisibleHeightPx": 444,
+      "playbackControlHeightPx": 42,
+      "playbackControlWidthPx": 224.6,
+      "playbackBottomOffsetPx": 8,
+      "toolbarState": "collapsed",
+      "toolbarHeightPx": 42,
+      "toolbarWidthPx": 93.4,
+      "toolbarBottomOffsetPx": 8,
+      "toolsTriggerHeightPx": 42,
+      "toolsTriggerText": "Công cụ",
+      "sameRow": true,
+      "toolbarGapPx": 56,
+      "verticalAlignmentDeltaPx": 0,
+      "bottomOffsetDeltaPx": 0,
+      "heightDeltaPx": 0,
+      "toolbarOverlapPx": 0,
+      "containerOverflowPx": 0,
+      "documentOverflowPx": 0,
+      "paCounterText": "Bước 12/12",
+      "paCounterAriaLabel": "Bước 12/12",
+      "paCounterClipped": false,
+      "pencilCount": 0,
+      "pbWrapComputed": {
+        "bottom": "8px",
+        "left": "8px"
+      },
+      "tbWrapComputed": {
+        "bottom": "8px",
+        "right": "8px"
+      },
+      "touchTargetBounds": {
+        "pa-prev": {
+          "w": 32,
+          "h": 36
+        },
+        "pa-play": {
+          "w": 34,
+          "h": 34
+        },
+        "pa-next": {
+          "w": 32,
+          "h": 36
+        },
+        "pa-mode-toggle": {
+          "w": 28,
+          "h": 36
+        },
+        "btn-tb-expand": {
+          "w": 79.4,
+          "h": 36
+        }
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  },
+  "screenshots": {
+    "before": {
+      "vp_1440x900": "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/phase_c2_before/before_vp_1440x900.png",
+      "vp_1024x768": "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/phase_c2_before/before_vp_1024x768.png",
+      "vp_768x1024": "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/phase_c2_before/before_vp_768x1024.png",
+      "vp_844x390": "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/phase_c2_before/before_vp_844x390.png",
+      "vp_390x844": "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/phase_c2_before/before_vp_390x844.png",
+      "vp_360x800": "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/phase_c2_before/before_vp_360x800.png",
+      "vp_320x700": "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/phase_c2_before/before_vp_320x700.png",
+      "desktop_collapsed": "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/phase_c2_before/before_desktop_1440x900_collapsed.png",
+      "mobile_expanded": "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/phase_c2_before/before_mobile_390x844_expanded.png",
+      "fullscreen_stage": "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/phase_c2_before/before_fullscreen_stage_1440x900.png",
+      "student_mobile": "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/phase_c2_before/before_student_390x844_sample9.png"
+    },
+    "after": {
+      "vp_1440x900": "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/phase_c2_after/after_vp_1440x900.png",
+      "vp_1024x768": "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/phase_c2_after/after_vp_1024x768.png",
+      "vp_768x1024": "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/phase_c2_after/after_vp_768x1024.png",
+      "vp_844x390": "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/phase_c2_after/after_vp_844x390.png",
+      "vp_390x844": "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/phase_c2_after/after_vp_390x844.png",
+      "vp_360x800": "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/phase_c2_after/after_vp_360x800.png",
+      "vp_320x700": "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/phase_c2_after/after_vp_320x700.png",
+      "desktop_collapsed": "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/phase_c2_after/after_desktop_1440x900_collapsed.png",
+      "mobile_expanded": "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/phase_c2_after/after_mobile_390x844_expanded.png",
+      "fullscreen_stage": "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/phase_c2_after/after_fullscreen_stage_1440x900.png",
+      "student_mobile": "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/phase_c2_after/after_student_390x844_sample9.png"
+    }
+  },
+  "verdict": "PASS"
+}

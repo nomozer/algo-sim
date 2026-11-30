@@ -1,0 +1,79 @@
+{
+  "schema_version": "simulation-interaction-regression/1",
+  "captured_at_utc": "2026-11-30T10:52:45.163Z",
+  "checks": {
+    "canvas_and_responsive_lifecycle": {
+      "canvasStamp": {
+        "count": 1,
+        "stamp": "orig-1"
+      },
+      "counterStart": "Bước 1/17",
+      "counterAfterNext": "Bước 2/17",
+      "counterAfterPrev": "Bước 1/17",
+      "stepNavigationWorks": true,
+      "orbitChangedCanvas": true,
+      "xrayActive": "true",
+      "narrowedStageCheck": {
+        "stageWidth": 433,
+        "compactCollapsedVisible": true
+      },
+      "mobileAutoCollapsed": true,
+      "mobileExpandedViaKeyboard": true,
+      "afterEscCollapsed": true,
+      "focusReturnedToExpandOnEsc": true,
+      "afterOutsideClickCollapsed": true,
+      "desktopAutoExpandedOnWiden": true,
+      "singleWebglCanvasNoRemount": true,
+      "teacherPencilsPreservedAfterResize": true,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "touch_mobile_and_student_rbac": {
+      "pbHeight": 42,
+      "colHeight": 42,
+      "gap": 33,
+      "activeStatusDots": 1,
+      "studentPencilCount": 0,
+      "docOverflow": 0,
+      "threeDigit320": {
+        "counterText": "108/120",
+        "gapPx": 13.4,
+        "overlap": false,
+        "containerOverflow": 0
+      },
+      "backgroundAuthNoiseCount": 0,
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  },
+  "design_preservation": {
+    "landing_about": {
+      "overflowX": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "pass": true
+    },
+    "auth_login": {
+      "overflowX": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "pass": true
+    },
+    "auth_register": {
+      "overflowX": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "pass": true
+    },
+    "admin_console": {
+      "overflowX": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "pass": true
+    }
+  },
+  "summary": {
+    "overall_status": "PASS",
+    "allDesignOk": true
+  }
+}

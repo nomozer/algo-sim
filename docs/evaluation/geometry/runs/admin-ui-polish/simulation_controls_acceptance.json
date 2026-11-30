@@ -1,0 +1,116 @@
+{
+  "schema_version": "simulation-controls-acceptance/1",
+  "phase": "Phase C.2 — Simulation Viewport Responsive Closure & Frontend Acceptance",
+  "captured_at_utc": "2026-11-30T10:57:30.975Z",
+  "gates": [
+    {
+      "id": "S01",
+      "name": "Same-row control height consistency (<= 1px)",
+      "status": "PASS",
+      "evidence": "All 11 mandatory viewports + desktop collapsed + fullscreen + zoom 125%/150% + student mobile measured heightDeltaPx = 0 (40px desktop, 42px coarse touch)."
+    },
+    {
+      "id": "S02",
+      "name": "Same-row vertical alignment & bottom offset consistency (<= 1px)",
+      "status": "PASS",
+      "evidence": "All 11 mandatory viewports measured verticalAlignmentDeltaPx = 0 and bottomOffsetDeltaPx = 0 (14px desktop, 10px tablet/landscape, 8px compact mobile)."
+    },
+    {
+      "id": "S03",
+      "name": "Zero overlap between Playback & 3D Tools across all viewports",
+      "status": "PASS",
+      "evidence": "BEFORE had 6px real bounding-box overlap on 390/360/320px and -2px collision on 820/768/844px; AFTER measured toolbarOverlapPx = 0 on 11/11 viewports, mobile expanded (+8px vertical clearance), and 320px 3-digit counter + active status dot (+13.4px gap)."
+    },
+    {
+      "id": "S04",
+      "name": "Zero horizontal overflow inside 3D stage and document",
+      "status": "PASS",
+      "evidence": "containerOverflowPx = 0 and documentOverflowPx = 0 on all 11 viewports + zoom 125%/150% + 320px 3-digit stress test + Landing/Login/Register/Admin."
+    },
+    {
+      "id": "S05",
+      "name": "Mobile compact toolbar trigger ([Công cụ]) replaces full row and preserves 3D canvas area",
+      "status": "PASS",
+      "evidence": "At stage <= 450px (390x844, 360x800, 320x700, narrowed 1024px sidebar-open stageWidth=433px), compact [Công cụ] pill (42px) auto-engages on same bottom row as Playback; redundant 3D tag hidden; stageHeightPx=352 on 844x390 landscape keeps both capsules above the fold."
+    },
+    {
+      "id": "S06",
+      "name": "Mobile expanded toolbar opens cleanly without blocking Playback or overflowing",
+      "status": "PASS",
+      "evidence": "after.special_states.mobile_390x844_expanded: pbBottom=8px (h=42), tbBottom=58px (h=42), vertical clearance = +8px, overlap=0, Display popover fitsStage=true & overlapsPlayback=false; dismissible via Escape (focus returns to #btn-tb-expand), outside tap, or collapse button."
+    },
+    {
+      "id": "S07",
+      "name": "Step counter readable without wrapping or clipping (1/17, 12/12, 108/120)",
+      "status": "PASS",
+      "evidence": "paCounterClipped = false across all 11 viewports (Bước 1/17 at >=360px, 1/17 with aria-label=\"Bước 1/17\" at 320px), sample 9 Bước 12/12 (gap 56px), and synthetic 108/120 + active dot at 320px (gap +13.4px, overlap false)."
+    },
+    {
+      "id": "S08",
+      "name": "Container-driven responsiveness when sidebars/panels narrow viewport",
+      "status": "PASS",
+      "evidence": "@container stage-3d tiers (560/450/355/275px) + existing stage ResizeObserver verified live: 1024x768 with sidebar open (stageWidth=433px) automatically switches to compact [Công cụ] without window reload; widening to 1280x720 auto-restores expanded toolbar."
+    },
+    {
+      "id": "S09",
+      "name": "Fullscreen mode preserves positioning, alignment, and exit behavior",
+      "status": "PASS",
+      "evidence": "after.special_states.fullscreen_stage_1440x900: stageWidth=1169px, pbH=40px, tbH=40px, hDelta=0, vAlign=0, bOffDelta=0, overlap=0, visual screenshot verified."
+    },
+    {
+      "id": "S10",
+      "name": "3D canvas interactions (rotate, zoom, pan, click, step change, X-ray, reset, display, layers) intact",
+      "status": "PASS",
+      "evidence": "simulation_interaction_regression.json PASS: orbit+wheel modifies canvas pixels, step prev/next changes counter, X-ray & Reset View work, geometry-toolbar-interactions.test.tsx (real Chromium) 3/3 PASS."
+    },
+    {
+      "id": "S11",
+      "name": "Touch targets comfortable and keyboard/focus accessible",
+      "status": "PASS",
+      "evidence": "Coarse touch scales both capsules symmetrically to 42px with 36px hit height and strictly circular Play button (34x34 at >=360px, 30x30 at 320px); keyboard Enter/Escape & aria-expanded/aria-controls/aria-label verified."
+    },
+    {
+      "id": "S12",
+      "name": "Zero WebGL remount, zero layout thrash, zero bundle/dependency regression",
+      "status": "PASS",
+      "evidence": "singleWebglCanvasNoRemount=true across 1280->1024->390->1280 resize & expand/collapse; 0 new runtime deps; 0 new ResizeObservers; index.js +0.00 kB, SimulationWorkspace.js +0.15 kB gzip, load-app-styles.css +0.32 kB gzip; dist/index.html lazy isolation preserved."
+    },
+    {
+      "id": "S13",
+      "name": "Model 2 RBAC preserved (Student hidden, Teacher/Admin visible, zero 401/403 noise)",
+      "status": "PASS",
+      "evidence": "Student on 390x844 sample 9: studentPencilCount=0, backgroundAuthNoiseCount=0; Teacher after resize: teacherPencilsPreservedAfterResize=true (17 pencils); model2-access-control.test.tsx 5/5 & construction-step-editor.test.tsx 26/26 PASS."
+    },
+    {
+      "id": "S14",
+      "name": "Design preservation across all non-target pages and components",
+      "status": "PASS",
+      "evidence": "0 edits outside SimulationWorkspace.tsx & global.css; Landing/About, Login, Register, Admin Console all verified overflowX=0, consoleErrors=0, pageErrors=0; DESIGN.md untouched."
+    },
+    {
+      "id": "S15",
+      "name": "All frontend regression checks pass (tsc, build, vitest, npm audit)",
+      "status": "PASS",
+      "evidence": "npx tsc -b PASS, npm run build PASS (4.61s), npx vitest run 198/198 files (2,344/2,344 tests, 0 failed), npm audit --omit=dev 0 vulnerabilities."
+    },
+    {
+      "id": "S16",
+      "name": "Backend untouched and Research Candidate / Cache Identity integrity intact",
+      "status": "PASS",
+      "evidence": "git diff -- backend/ is empty (0 files changed); lock_cache_identity.py --verify PASS (CACHE_VERSION 158); freeze_evaluation_candidate.py --verify-historical PASS (468b81575, 130 files, 9e0e66deed927273...); measured_system.tree_hash byte-identical."
+    },
+    {
+      "id": "V16",
+      "name": "Final Owner Visual Acceptance of Frontend (Phase A/B/C/C.1/C.2)",
+      "status": "PENDING_OWNER_APPROVAL",
+      "evidence": "Local preview active at http://localhost:3000 with curated BEFORE/AFTER screenshots ready; awaiting explicit Owner approval."
+    }
+  ],
+  "summary": {
+    "technical_gates_total": 16,
+    "technical_gates_passed": 16,
+    "technical_gates_failed": 0,
+    "v16_status": "PENDING_OWNER_APPROVAL",
+    "overall_technical_verdict": "SIMULATION_VIEWPORT_RESPONSIVE_PASS"
+  }
+}
