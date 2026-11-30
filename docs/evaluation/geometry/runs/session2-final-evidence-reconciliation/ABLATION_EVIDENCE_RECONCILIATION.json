@@ -1,0 +1,63 @@
+{
+  "schema_version": "session2-ablation-evidence-reconciliation/1",
+  "generated_at": "2026-11-30T13:38:57.403455+00:00",
+  "wave2_discrepancy": {
+    "final_master_report_table": {
+      "Legacy": {
+        "search_ms": 6205.067,
+        "expanded_states": 455,
+        "plans": 41
+      },
+      "M0": {
+        "search_ms": 757.313,
+        "expanded_states": 456,
+        "plans": 42
+      },
+      "M5": {
+        "search_ms": 679.615,
+        "expanded_states": 456,
+        "plans": 42
+      },
+      "Optimized S2": {
+        "search_ms": 479.67,
+        "expanded_states": 234,
+        "plans": 42
+      }
+    },
+    "ablation_json_recorded": {
+      "arm_baseline_legacy": {
+        "search_ms": 6762.458,
+        "expanded_states": 383,
+        "plans": 40
+      },
+      "arm_m0_optimized": {
+        "search_ms": 1148.12,
+        "expanded_states": 456,
+        "plans": 42
+      },
+      "arm_m5_feature_ranker": {
+        "search_ms": 858.403,
+        "expanded_states": 456,
+        "plans": 42
+      },
+      "arm_optimized_s2": {
+        "search_ms": 511.522,
+        "expanded_states": 234,
+        "plans": 42
+      }
+    },
+    "root_cause_findings": {
+      "classification": "TWO_SEPARATE_EXECUTIONS_UNCONTENDED_VS_CONTENDED_PYTEST_WALLCLOCK_CUTOFF",
+      "explanation": "Wave 2 executed evaluate_soundness_maturation.py twice on the same source commit without code edits: Run 1 ran uncontended and produced the numbers cited in FINAL_MASTER_REPORT.md (Legacy 6205.067 ms, 455 exp, 41 plans; M0 757.313 ms; M5 679.615 ms; Optimized S2 479.670 ms). Run 2 ran in parallel with a heavy pytest run and overwrote DETERMINISTIC_PLANNER_ABLATION.json: CPU contention pushed a multi-plan Legacy tracemalloc case over max_wall_clock_ms=2000.0 ms, triggering early termination after partial solutions (Legacy 6762.458 ms, 383 exp, 40 plans) while prose tables in FINAL_MASTER_REPORT.md retained Run 1 figures.",
+      "authoritative_resolution": "Neither Wave 2 run is treated as authoritative; REPRODUCIBLE_SEARCH_ABLATION.json (multi-round uncontended rotated benchmark) supersedes both."
+    }
+  },
+  "authoritative_source": "REPRODUCIBLE_SEARCH_ABLATION.json",
+  "verdicts": {
+    "ABLATION_EVIDENCE_RECONCILED": true,
+    "OPTIMIZED_S2_SPEEDUP_VS_LEGACY": "11.88x (26-case) / 10.31x (96-case) [uncontended Exp A, advisor=None]",
+    "OPTIMIZED_S2_SPEEDUP_VS_CURRENT_DEFAULT": "1.99x (26-case) / 1.92x (96-case) [vs DEFAULT_SEARCH_ENGINE='optimized']",
+    "OPTIMIZED_S2_COVERAGE_PRESERVED": true,
+    "OPTIMIZED_S2_DEFAULT_PROMOTION_READINESS": "READY_FOR_INTEGRATION_REVIEW_NOT_SELF_PROMOTED"
+  }
+}

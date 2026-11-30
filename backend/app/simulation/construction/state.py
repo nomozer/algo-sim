@@ -6,7 +6,8 @@ import hashlib
 import re
 from dataclasses import dataclass, field
 from fractions import Fraction
-from typing import Any
+from types import MappingProxyType
+from typing import Any, Mapping
 
 from app.simulation.geometry import exact as E
 from app.simulation.geometry import measure as MS
@@ -77,19 +78,25 @@ class InitialGeometryFrame:
 class PlannerSearchState:
     """Immutable search frontier state inside `dynamic-construction-planner/2`."""
 
-    objects: dict[str, ConstructionObject]
+    objects: Mapping[str, ConstructionObject]
     nodes: tuple[ConstructionNode, ...]
     relations: frozenset[tuple[str, tuple[str, ...]]]
-    key_to_ids: dict[str, tuple[str, ...]]
+    key_to_ids: Mapping[str, tuple[str, ...]]
     pending: tuple[PendingConstruction, ...]
     cost: float
     depth: int
     aux_count: int
     lineage: tuple[str, ...]
-    last_node_by_object: dict[str, str]
-    relation_node_ids: dict[tuple[str, tuple[str, ...]], str]
-    label_aliases: dict[str, str] = field(default_factory=dict)
-    _sig_cache: list[str] = field(default_factory=list, repr=False, compare=False, hash=False)
+    last_node_by_object: Mapping[str, str]
+    relation_node_ids: Mapping[tuple[str, tuple[str, ...]], str]
+    label_aliases: Mapping[str, str] = field(default_factory=lambda: MappingProxyType({}))
+    _sig_cache: str | None = field(default=None, init=False, repr=False, compare=False, hash=False)
+
+    def __post_init__(self) -> None:
+        for attr in ("objects", "key_to_ids", "last_node_by_object", "relation_node_ids", "label_aliases"):
+            val = getattr(self, attr)
+            if not isinstance(val, MappingProxyType):
+                object.__setattr__(self, attr, MappingProxyType(dict(val)))
 
     def resolve_alias(self, oid: str) -> str:
         cur = oid
@@ -100,10 +107,7 @@ class PlannerSearchState:
             cur = nxt
         return cur
 
-    def canonical_state_signature(self) -> str:
-        """Order-independent canonical state key for permutation deduplication + alias soundness."""
-        if self._sig_cache:
-            return self._sig_cache[0]
+    def _compute_canonical_state_signature(self) -> str:
         geom_keys = sorted(
             f"{obj.object_kind}:{obj.canonical_geom_key}"
             for obj in self.objects.values()
@@ -118,8 +122,18 @@ class PlannerSearchState:
             "P:" + ",".join(pend_keys),
             "A:" + ",".join(alias_keys),
         ])
-        sig = hashlib.sha256(raw.encode("utf-8")).hexdigest()[:24]
-        self._sig_cache.append(sig)
+        return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:24]
+
+    def recompute_state_signature(self) -> str:
+        """Compute canonical signature from current contents without reading `_sig_cache`."""
+        return self._compute_canonical_state_signature()
+
+    def canonical_state_signature(self) -> str:
+        """Order-independent canonical state key for permutation deduplication + alias soundness."""
+        if self._sig_cache is not None:
+            return self._sig_cache
+        sig = self._compute_canonical_state_signature()
+        object.__setattr__(self, "_sig_cache", sig)
         return sig
 
 

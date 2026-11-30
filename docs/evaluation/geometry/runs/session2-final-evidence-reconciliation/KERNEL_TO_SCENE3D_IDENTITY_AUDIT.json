@@ -1,0 +1,241 @@
+{
+  "schema_version": "session2-kernel-to-scene3d-identity-audit/1",
+  "generated_at": "2026-11-30T13:39:50.118199+00:00",
+  "s4_06_discrepancy_resolution": {
+    "different_problems": true,
+    "explanation": "MATHEMATICAL_SOUNDNESS_AUDIT.json measured S4-06 (Cho tứ diện vuông OABC, OA=a, OB=2a, OC=2a -> G=[[5,1,0],[1,5,0],[0,0,2/3]], R^2=9/4, 9πa²), whereas Wave 2's Scene3D vitest and Playwright fixture `gram_s406_sphere` used a distinct problem (Cho hình chóp S.ABC đáy vuông cân tại B, AB=a, góc (SC,(ABC))=60° -> G=[[1,1,0],[1,2,0],[0,0,6]], R^2=2, 8πa²). Both transforms are mathematically faithful for their own problems; Wave 3 renamed the S.ABC fixture to `oblique_sabc_60deg_sphere` and added the true S4-06 OABC fixture.",
+    "true_s4_06_trace": {
+      "case_id": "S4-06",
+      "raw_input_text": "Cho tứ diện vuông OABC có OA = a, OB = 2a, OC = 2a. Tính diện tích mặt cầu ngoại tiếp tứ diện vuông OABC.",
+      "raw_input_sha256": "d47bcc7f227bce3e83d8e5af83c1f8da3b2b0cb32ccb5d0c57b467cc7826fb2a",
+      "typed_fact_sha256": "7a839ca04b8764fccb3beb64e3986039907ce956c4faea04416f99a4f6153244",
+      "hybrid_route_status": "REFUSED",
+      "frame_vertices": {
+        "A": [
+          "0",
+          "0",
+          "0"
+        ],
+        "B": [
+          "1",
+          "0",
+          "0"
+        ],
+        "C": [
+          "0",
+          "1",
+          "0"
+        ],
+        "O": [
+          "1/6",
+          "1/6",
+          "1"
+        ]
+      },
+      "gram_matrix": [
+        [
+          "5",
+          "1",
+          "0"
+        ],
+        [
+          "1",
+          "5",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "2/3"
+        ]
+      ],
+      "sphere_witness": {
+        "center_chart": [
+          "5/12",
+          "5/12",
+          "-1/2"
+        ],
+        "radius_sq": "9/4"
+      },
+      "exact_answer": "9πa²",
+      "plan_count": 3,
+      "proof_graph_sha256": "1ca706c94656c1689e89928503f00be2f2f6f6334a59d029f8e6126ff39b9dfd",
+      "scene3d_sha256": "eb24be1744552ced09d024dce5753ab7702af20e479b25afe89b35b622370d93",
+      "scene3d_sphere_anchor": [
+        "5/12",
+        "5/12",
+        "-1/2"
+      ],
+      "scene3d_sphere_radius_sq": "9/4",
+      "euclidean_transformed_center": [
+        1.118033989,
+        0.912870929,
+        -0.40824829
+      ],
+      "euclidean_vertex_distances_sq": [
+        2.25,
+        2.25,
+        2.25,
+        2.25
+      ],
+      "all_vertices_equidistant_in_euclidean": true,
+      "browser_fixture_receipt": {
+        "case_id": "s4_06_right_tetra_oabc_sphere",
+        "answer": "9πa²",
+        "plans_count": 3,
+        "switched_plan": true,
+        "canvas_box": {
+          "x": 271,
+          "y": 38,
+          "width": 735,
+          "height": 862
+        },
+        "webgl_surface_ok": true,
+        "forward_steps": [
+          "Bước 1/7",
+          "Bước 2/7",
+          "Bước 3/7",
+          "Bước 4/7",
+          "Bước 5/7",
+          "Bước 6/7",
+          "Bước 7/7"
+        ],
+        "backward_steps": [
+          "Bước 6/7",
+          "Bước 5/7",
+          "Bước 4/7",
+          "Bước 3/7",
+          "Bước 2/7",
+          "Bước 1/7"
+        ],
+        "machine_id_leaks": [],
+        "horizontal_overflow": false
+      }
+    },
+    "oblique_sabc_60deg_trace": {
+      "case_id": "OBLIQUE-SABC-60DEG",
+      "raw_input_text": "Cho hình chóp S.ABC có đáy ABC là tam giác vuông cân tại B, AB = a, cạnh bên SA vuông góc với đáy và góc giữa SC và mặt đáy bằng 60 độ. Tính diện tích mặt cầu ngoại tiếp hình chóp S.ABC.",
+      "raw_input_sha256": "4d14a399974d95c4f2419ce3275f5f5ed58d0ed5066b6e748e37f9fb36a77e13",
+      "typed_fact_sha256": "dfaea0fefa82cefd835c3cea24d3298f186903b5ef8904c5e38c66c72f15d256",
+      "hybrid_route_status": "REFUSED",
+      "frame_vertices": {
+        "A": [
+          "0",
+          "0",
+          "0"
+        ],
+        "B": [
+          "1",
+          "0",
+          "0"
+        ],
+        "C": [
+          "0",
+          "1",
+          "0"
+        ],
+        "S": [
+          "0",
+          "0",
+          "1"
+        ]
+      },
+      "gram_matrix": [
+        [
+          "1",
+          "1",
+          "0"
+        ],
+        [
+          "1",
+          "2",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "6"
+        ]
+      ],
+      "sphere_witness": {
+        "center_chart": [
+          "0",
+          "1/2",
+          "1/2"
+        ],
+        "radius_sq": "2"
+      },
+      "exact_answer": "8πa²",
+      "plan_count": 3,
+      "proof_graph_sha256": "35a29c20f46ea515542c994b1a60ea6de1265461e1afab92b1d7addcc52936fb",
+      "scene3d_sha256": "2e26c425c3ea3c3645c8b5ac4fd5e67abf3b8aa7d878902a9d6eb290e464f866",
+      "scene3d_sphere_anchor": [
+        "0",
+        "1/2",
+        "1/2"
+      ],
+      "scene3d_sphere_radius_sq": "2",
+      "euclidean_transformed_center": [
+        0.5,
+        0.5,
+        1.224744871
+      ],
+      "euclidean_vertex_distances_sq": [
+        2.0,
+        2.0,
+        2.0,
+        2.0
+      ],
+      "all_vertices_equidistant_in_euclidean": true,
+      "browser_fixture_receipt": {
+        "case_id": "oblique_sabc_60deg_sphere",
+        "answer": "8πa²",
+        "plans_count": 3,
+        "switched_plan": true,
+        "canvas_box": {
+          "x": 271,
+          "y": 38,
+          "width": 735,
+          "height": 862
+        },
+        "webgl_surface_ok": true,
+        "forward_steps": [
+          "Bước 1/7",
+          "Bước 2/7",
+          "Bước 3/7",
+          "Bước 4/7",
+          "Bước 5/7",
+          "Bước 6/7",
+          "Bước 7/7"
+        ],
+        "backward_steps": [
+          "Bước 6/7",
+          "Bước 5/7",
+          "Bước 4/7",
+          "Bước 3/7",
+          "Bước 2/7",
+          "Bước 1/7"
+        ],
+        "machine_id_leaks": [],
+        "horizontal_overflow": false
+      }
+    }
+  },
+  "playwright_isolated_verification": {
+    "cases_tested": 6,
+    "all_passed": true,
+    "ports_bound": 0,
+    "localhost_contacted": false,
+    "receipt_path": "docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/receipts/playwright_scene3d_reconciled.json"
+  },
+  "corpus_79_positive_scene3d_summary": {
+    "total": 79,
+    "all_l0_l4_passed": true,
+    "all_scene3d_valid": true
+  },
+  "verification_boundaries": {
+    "BROWSER_FIXTURE_VERIFICATION": "PASS_ISOLATED_6_CASES",
+    "PRODUCT_HTTP_ROUTE_VERIFICATION": "BLOCKED_ON_DYNAMIC_ONLY_FOR_S4_06_HYBRID_REFUSES",
+    "PRODUCTION_DEPLOYMENT_VERIFICATION": "NOT_PERFORMED"
+  }
+}

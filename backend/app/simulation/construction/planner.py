@@ -754,7 +754,7 @@ def _generate_candidates(
                                 else:
                                     for tid in top_ids:
                                         for bid in bot_ids:
-                                            if _resolve_object_by_ref(state, [tid, bid], "line3") is not None and M.dot(pts[tid] - pts[bid], ax_ln.direction) != 0:
+                                            if _resolve_object_by_ref(state, [tid, bid], "line3", pts=pts) is not None and M.dot(pts[tid] - pts[bid], ax_ln.direction) != 0:
                                                 edge_pairs.append((tid, bid))
                                                 break
                                     if not edge_pairs:
@@ -767,7 +767,7 @@ def _generate_candidates(
                             # If this branch already started constructing bisector primitives for one lateral edge, continue only that edge
                             # so parallel multi-edge branches stay cleanly separated without combinatorial interleaving.
                             def _edge_stage(tid: str, bid: str) -> tuple[str | None, str | None, str | None, str | None, int]:
-                                eln_id = _resolve_object_by_ref(state, [tid, bid], "line3")
+                                eln_id = _resolve_object_by_ref(state, [tid, bid], "line3", pts=pts)
                                 mid_pt = (pts[tid] + pts[bid]).scale(Fraction(1, 2))
                                 mid_k = canonical_point_key(mid_pt)
                                 mid_id = next((pid for pid in state.key_to_ids.get(mid_k, ()) if pid in pts), None)
@@ -803,7 +803,9 @@ def _generate_candidates(
                                 ))
                                 return eln_id, mid_id, bis_id, ctr_id, aux_progress
 
-                            edge_stages = [((tid, bid), *_edge_stage(tid, bid)) for tid, bid in edge_pairs[:3]]
+                            all_edge_stages = [((tid, bid), *_edge_stage(tid, bid)) for tid, bid in edge_pairs]
+                            all_edge_stages.sort(key=lambda st: (-st[5], -int(st[2] is not None), -int(st[1] is not None)))
+                            edge_stages = all_edge_stages[:3]
                             max_prog = max((st[5] for st in edge_stages), default=0)
                             if max_prog > 0:
                                 edge_stages = [st for st in edge_stages if st[5] == max_prog][:1]
@@ -1911,6 +1913,7 @@ class DynamicConstructionPlanner:
 
         collected_solutions: list[tuple[tuple[Any, ...], ConstructionProofGraph, PresentationStepGraph, VerificationReport, tuple[dict[str, Any], ...], tuple[str, ...]]] = []
         seen_solution_sigs: set[str] = set()
+        root_projection_keys: set[tuple[str, str, tuple[tuple[str, str], ...]]] = set()
         path_nll: dict[str, float] = {init_state.canonical_state_signature(): 0.0}
         last_reject_code: str | None = None
         last_reject_detail: str | None = None
@@ -2088,6 +2091,7 @@ class DynamicConstructionPlanner:
             t_cg = time.perf_counter() if cfg.enable_phase_profiling else 0.0
             prune_root_after_aux = (
                 cfg.prune_redundant_root_actions
+                and len(goals) == 1
                 and cur.depth >= 1
                 and not cur.pending
                 and not init_state.pending
@@ -2108,13 +2112,16 @@ class DynamicConstructionPlanner:
                     typed_views=typed_views,
                     reject_notes=reject_notes,
                 ):
-                    if (
-                        prune_root_after_aux
-                        and cand.get("pending_id") is None
-                        and cand["operator_id"] in ("op.project_point_to_plane", "op.project_point_to_line")
-                        and all(isinstance(v, str) and v in init_state.objects for v in cand["inputs"].values())
-                    ):
-                        continue
+                    if cand.get("pending_id") is None and cand["operator_id"] in ("op.project_point_to_plane", "op.project_point_to_line"):
+                        proj_key = (
+                            ag.goal_kind,
+                            cand["operator_id"],
+                            tuple(sorted((str(k), str(v)) for k, v in cand["inputs"].items())),
+                        )
+                        if cur.depth == 0:
+                            root_projection_keys.add(proj_key)
+                        elif prune_root_after_aux and proj_key in root_projection_keys:
+                            continue
                     ck = f"{cand['operator_id']}:{sorted(cand['inputs'].items())}:{cand.get('pending_id')}"
                     if ck not in seen_cand_keys:
                         seen_cand_keys.add(ck)

@@ -1,0 +1,38 @@
+
+> algo-sim-frontend@0.1.0 build
+> tsc -b && vite build
+
+[36mvite v6.4.3 [32mbuilding for production...[36m[39m
+transforming...
+[32m✓[39m 133 modules transformed.
+rendering chunks...
+computing gzip size...
+[2mdist/[22m[32mindex.html                                  [39m[1m[2m    0.94 kB[22m[1m[22m[2m │ gzip:   0.48 kB[22m
+[2mdist/[22m[32massets/pdf.worker.min-CIqJB0yW.mjs          [39m[1m[2m1,271.92 kB[22m[1m[22m
+[2mdist/[22m[35massets/index-yFWweERD.css                   [39m[1m[2m   58.11 kB[22m[1m[22m[2m │ gzip:   9.99 kB[22m
+[2mdist/[22m[35massets/load-app-styles-NFpSamUZ.css         [39m[1m[2m  363.30 kB[22m[1m[22m[2m │ gzip:  57.67 kB[22m
+[2mdist/[22m[36massets/load-app-styles-B7uApGzD.js          [39m[1m[2m    0.04 kB[22m[1m[22m[2m │ gzip:   0.06 kB[22m
+[2mdist/[22m[36massets/HomeView-CyM4XTsg.js                 [39m[1m[2m    0.50 kB[22m[1m[22m[2m │ gzip:   0.33 kB[22m
+[2mdist/[22m[36massets/auth-shared-CCniofhV.js              [39m[1m[2m    1.90 kB[22m[1m[22m[2m │ gzip:   0.78 kB[22m
+[2mdist/[22m[36massets/AuthGateModal-CJxucVdL.js            [39m[1m[2m    3.23 kB[22m[1m[22m[2m │ gzip:   1.23 kB[22m
+[2mdist/[22m[36massets/WorkspaceTabBar-G0e2bvEw.js          [39m[1m[2m    7.82 kB[22m[1m[22m[2m │ gzip:   3.00 kB[22m
+[2mdist/[22m[36massets/SimulationControls-DoU8FAV2.js       [39m[1m[2m   11.36 kB[22m[1m[22m[2m │ gzip:   4.51 kB[22m
+[2mdist/[22m[36massets/AccountSettingsModal-DWKw4eWi.js     [39m[1m[2m   15.46 kB[22m[1m[22m[2m │ gzip:   4.27 kB[22m
+[2mdist/[22m[36massets/AuthPageView-D8UEA4Bi.js             [39m[1m[2m   27.07 kB[22m[1m[22m[2m │ gzip:   6.04 kB[22m
+[2mdist/[22m[36massets/LeftSidebar-NTULab0B.js              [39m[1m[2m   44.92 kB[22m[1m[22m[2m │ gzip:  12.22 kB[22m
+[2mdist/[22m[36massets/LibraryView-DOCZqQku.js              [39m[1m[2m   55.07 kB[22m[1m[22m[2m │ gzip:  14.05 kB[22m
+[2mdist/[22m[36massets/ProblemInput-CRj7egAK.js             [39m[1m[2m  119.10 kB[22m[1m[22m[2m │ gzip:  35.32 kB[22m
+[2mdist/[22m[36massets/AdminWorkspaceView-zF7-uEkL.js       [39m[1m[2m  132.78 kB[22m[1m[22m[2m │ gzip:  29.88 kB[22m
+[2mdist/[22m[36massets/geometry-samples-legacy-B2E4mb2j.js  [39m[1m[2m  219.10 kB[22m[1m[22m[2m │ gzip:  17.05 kB[22m
+[2mdist/[22m[36massets/index-BekpB8n3.js                    [39m[1m[2m  475.79 kB[22m[1m[22m[2m │ gzip: 140.94 kB[22m
+[2mdist/[22m[36massets/pdf-AVAxhmeW.js                      [39m[1m[33m  501.34 kB[39m[22m[2m │ gzip: 150.11 kB[22m
+[2mdist/[22m[36massets/geometry-samples-public-DWF9q2gv.js  [39m[1m[33m  543.42 kB[39m[22m[2m │ gzip:  57.27 kB[22m
+[2mdist/[22m[36massets/vendor-three-DHULwKLh.js             [39m[1m[33m  568.24 kB[39m[22m[2m │ gzip: 143.15 kB[22m
+[2mdist/[22m[36massets/SimulationWorkspace-DQUHl_7l.js      [39m[1m[33m  871.28 kB[39m[22m[2m │ gzip: 267.23 kB[22m
+[32m✓ built in 5.29s[39m
+
+[33m
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m

@@ -61,7 +61,8 @@ function resolvePython(): string {
 
 interface ProbeOutput {
   sphere: { answer: string; scene3d: Scene3D };
-  gramSphere: { planCount: number; answers: string[]; scenes: Scene3D[] };
+  obliqueSabcSphere: { planCount: number; answers: string[]; scenes: Scene3D[] };
+  s406TetraSphere: { planCount: number; answers: string[]; scenes: Scene3D[] };
   section: { answer: string; scene3d: Scene3D };
   intersection: { answer: string; scene3d: Scene3D };
   parallelPlanes: { planCount: number; answers: string[]; scenes: Scene3D[] };
@@ -105,16 +106,25 @@ d_dp, b_dp = run_case(
     "Cho hình lập phương ABCD.A'B'C'D' cạnh a. Tính khoảng cách giữa hai mặt phẳng (BDA') và (B'D'C).",
     "vit_dp", 3,
 )
-_, b_gram = run_case(
+_, b_oblique = run_case(
     "Cho hình chóp S.ABC có đáy ABC là tam giác vuông cân tại B, AB = a, cạnh bên SA vuông góc với đáy và góc giữa SC và mặt đáy bằng 60 độ. Tính diện tích mặt cầu ngoại tiếp hình chóp S.ABC.",
-    "vit_gram_s406", 2,
+    "vit_oblique_sabc_60deg", 2,
+)
+_, b_s406 = run_case(
+    "Cho tứ diện vuông OABC có OA = a, OB = 2a, OC = 2a. Tính diện tích mặt cầu ngoại tiếp tứ diện vuông OABC.",
+    "vit_s406_oabc", 2,
 )
 print(json.dumps({
     "sphere": {"answer": b_sph["plans"][0]["answer"], "scene3d": b_sph["plans"][0]["scene3d"]},
-    "gramSphere": {
-        "planCount": len(b_gram["plans"]),
-        "answers": [p["answer"] for p in b_gram["plans"]],
-        "scenes": [p["scene3d"] for p in b_gram["plans"]],
+    "obliqueSabcSphere": {
+        "planCount": len(b_oblique["plans"]),
+        "answers": [p["answer"] for p in b_oblique["plans"]],
+        "scenes": [p["scene3d"] for p in b_oblique["plans"]],
+    },
+    "s406TetraSphere": {
+        "planCount": len(b_s406["plans"]),
+        "answers": [p["answer"] for p in b_s406["plans"]],
+        "scenes": [p["scene3d"] for p in b_s406["plans"]],
     },
     "section": {"answer": b_sec["plans"][0]["answer"], "scene3d": b_sec["plans"][0]["scene3d"]},
     "intersection": {"answer": b_int["plans"][0]["answer"], "scene3d": b_int["plans"][0]["scene3d"]},
@@ -202,10 +212,10 @@ describe("Session 2 dynamic geometry Scene3D acceptance", () => {
     }
   });
 
-  it("transforms non-orthonormal Gram-chart S4-06 circumsphere into Euclidean vertices and hides machine ids", () => {
-    expect(data.gramSphere.planCount).toBeGreaterThanOrEqual(2);
-    expect(data.gramSphere.answers.every((a) => a === "8πa²")).toBe(true);
-    for (const sc of data.gramSphere.scenes) {
+  it("transforms non-orthonormal Gram-chart oblique S.ABC 60deg circumsphere (8πa²) and true S4-06 OABC (9πa²) into Euclidean vertices", () => {
+    expect(data.obliqueSabcSphere.planCount).toBeGreaterThanOrEqual(2);
+    expect(data.obliqueSabcSphere.answers.every((a) => a === "8πa²")).toBe(true);
+    for (const sc of data.obliqueSabcSphere.scenes) {
       assertSceneHygiene(sc);
       expect(sc.chart_metric).toBeTruthy();
 
@@ -234,6 +244,43 @@ describe("Session 2 dynamic geometry Scene3D acceptance", () => {
       expect(buildObject3D(ball!, false)).toBeTruthy();
 
       // Scrubbing check 0 -> N -> 0
+      const steps = sc.formation!.steps;
+      for (let i = 0; i < steps.length; i++) {
+        expect(steps[i].visible_ids.length).toBeGreaterThan(0);
+      }
+      for (let i = steps.length - 1; i >= 0; i--) {
+        expect(steps[i].visible_ids.length).toBeLessThanOrEqual(steps[steps.length - 1].visible_ids.length);
+      }
+    }
+
+    expect(data.s406TetraSphere.planCount).toBeGreaterThanOrEqual(1);
+    expect(data.s406TetraSphere.answers.every((a) => a === "9πa²")).toBe(true);
+    for (const sc of data.s406TetraSphere.scenes) {
+      assertSceneHygiene(sc);
+      expect(sc.chart_metric).toBeTruthy();
+
+      const sphRaw = sc.objects.find((o) => o.id === "sph_out");
+      expect(sphRaw?.label).toBe("(S)");
+      expect(sphRaw?.display_label).toBe("(S)");
+
+      const euclid = veKhongGian(sc);
+      const ball = euclid.objects.find((o) => o.id === "sph_out");
+      const solid = euclid.objects.find((o) => o.id === "solid_main");
+      expect(ball?.anchor).toHaveLength(3);
+      expect(solid?.vertices?.length).toBeGreaterThanOrEqual(4);
+      const center = ball!.anchor!.map(toNumber);
+      const rSq = toNumber(ball!.radius_sq!);
+      expect(rSq).toBeCloseTo(2.25, 8);
+      for (const v of solid!.vertices!) {
+        const pv = v.map(toNumber);
+        const dSq =
+          (pv[0] - center[0]) ** 2 +
+          (pv[1] - center[1]) ** 2 +
+          (pv[2] - center[2]) ** 2;
+        expect(dSq).toBeCloseTo(rSq, 8);
+      }
+      expect(buildObject3D(ball!, false)).toBeTruthy();
+
       const steps = sc.formation!.steps;
       for (let i = 0; i < steps.length; i++) {
         expect(steps[i].visible_ids.length).toBeGreaterThan(0);

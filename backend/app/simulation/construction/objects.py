@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from fractions import Fraction
-from typing import Any, Literal
+from typing import Any, Literal, Mapping
 
 from app.simulation.geometry import section as S
 from app.simulation.geometry.exact import GeometryError, Line3, Plane3, Point3, Segment3, Vec3
@@ -159,7 +159,7 @@ def serialize_exact_value(val: Any) -> dict[str, Any]:
         return {"kind": "polygon3", "vertices": [vec3_to_rational_list(x) for x in val]}
     if isinstance(val, Fraction):
         return {"kind": "fraction", "value": _fmt_frac(val)}
-    if isinstance(val, dict):
+    if isinstance(val, Mapping):
         return {str(k): _json_safe(v) for k, v in sorted(val.items())}
     return {"kind": "raw", "value": _json_safe(val)}
 
@@ -171,7 +171,7 @@ def _json_safe(val: Any) -> Any:
         return vec3_to_rational_list(val)
     if isinstance(val, (list, tuple)):
         return [_json_safe(x) for x in val]
-    if isinstance(val, dict):
+    if isinstance(val, Mapping):
         return {str(k): _json_safe(v) for k, v in sorted(val.items())}
     return val
 
