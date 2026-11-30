@@ -45,17 +45,19 @@ describe("simulation-prefetch (Phase D.2 P9)", () => {
   it("triggers prefetch non-blockingly when runComposerSubmit dispatches analyze", async () => {
     const { runComposerSubmit } = await import("../components/ProblemInput");
     const lockRef = { current: false };
-    let sawPrefetchBeforeAnalyze = false;
-    const analyzeFn = vi.fn(async () => {
-      sawPrefetchBeforeAnalyze = getSimulationPrefetchMetricsForTests().prefetchCalls === 1;
-      return {
-        status: "unsupported" as const,
-        reason: "Thiếu dữ kiện",
-        reason_code: "MISSING_DIMENSION",
-      };
-    });
+    let resolveAnalyze!: (value: {
+      status: "unsupported";
+      reason: string;
+      reason_code: string;
+    }) => void;
+    const analyzeFn = vi.fn(
+      () =>
+        new Promise<{ status: "unsupported"; reason: string; reason_code: string }>((resolve) => {
+          resolveAnalyze = resolve;
+        }),
+    );
 
-    await runComposerSubmit({
+    const submitP = runComposerSubmit({
       canSubmit: true,
       lockRef,
       problemText: "Cho hình chóp S.ABCD có đáy hình vuông cạnh 2. Tính thể tích.",
@@ -63,9 +65,18 @@ describe("simulation-prefetch (Phase D.2 P9)", () => {
       analyzeFn,
     });
 
+    // Wait a microtask so analyzeFn has been invoked; prefetch must fire while analyze is still in-flight!
+    await Promise.resolve();
     expect(analyzeFn).toHaveBeenCalledTimes(1);
-    expect(sawPrefetchBeforeAnalyze).toBe(true);
+    expect(getSimulationPrefetchMetricsForTests().prefetchCalls).toBe(1);
     expect(getSimulationPrefetchMetricsForTests().hasWorkspacePromise).toBe(true);
     expect(getSimulationPrefetchMetricsForTests().hasControlsPromise).toBe(true);
+
+    resolveAnalyze({
+      status: "unsupported",
+      reason: "Thiếu dữ kiện",
+      reason_code: "MISSING_DIMENSION",
+    });
+    await submitP;
   });
 });

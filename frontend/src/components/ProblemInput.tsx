@@ -752,17 +752,18 @@ export async function runComposerSubmit({
     }
 
     stage = "analyze";
-    prefetchSimulationWorkspaceChunks();
     const httpAttemptId =
       reusableFailedId && prevFailedRecord?.problemStatement !== finalProblemText
         ? newAttemptId()
         : attemptId;
-    const result = await analyzeFn(
+    const analyzePromise = analyzeFn(
       { type: "text", content: finalProblemText, ...(inputProvenance ? { source_provenance: inputProvenance } : {}) },
       ctl?.signal,
       undefined,
       httpAttemptId,
     );
+    prefetchSimulationWorkspaceChunks();
+    const result = await analyzePromise;
     if (ctl?.signal.aborted || wasOriginDraftTabClosed()) {
       useAppStore.getState().clearProblemProcessing(attemptId);
       return;
