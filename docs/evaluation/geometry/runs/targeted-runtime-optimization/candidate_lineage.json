@@ -1,0 +1,130 @@
+{
+  "schema_version": "integrated-candidate-lineage/1",
+  "created_at_utc": "2026-11-30T16:05:03Z",
+  "creation_reason": "Phase D.2 targeted-runtime-optimization integrated candidate reconciliation (source commit d9f5fb67a): adds bounded single-flight stampede protection (backend/app/observability/single_flight.py), reduces analyze cache-hit SQL chatter (22->10 total / <=6 hot path), throttles auth_sessions.last_seen_at to 60s with immediate security enforcement, memoizes S04 surface fingerprint (typed_fact_next_extraction.py, hybrid_offline.py), precompiles 191 static regexes in local_geometry_parser.py (224->2 runtime compiles, 120/120 bit-exact parity), and optimizes Source Gate ask-phrase guard grouping in registry.py (-45.2% kiem_nguon, 120/120 parity). Protected-prefix edits are declared transparently without modifying CORE_EVALUATION_PROTECTED_PREFIXES, without bumping CACHE_VERSION (158 unchanged), and WITHOUT transferring historical 4978ac01f benchmark scores.",
+  "historical_scores_transferred": false,
+  "protected_prefix_policy_modified": false,
+  "parent_integrated_candidate": {
+    "commit": "a08c7e8dbd616fd07260d6604ba92d26017e8eb4",
+    "governance_commit": "e5cef37030bf86f907729083a1d8cd5b60c8de2a",
+    "product_commit_sha": "a08c7e8dbd616fd07260d6604ba92d26017e8eb4",
+    "measured_system_tree_hash": "c1441331996961cd7e42a523d9a4ec61ebb9af71d0cbfae486e0e62b9d0d1040",
+    "so_file": 132,
+    "cache_version": "158",
+    "archive_path": "docs/evaluation/geometry/runs/targeted-runtime-optimization/prior-EVALUATION_CANDIDATE-a08c7e8db.json",
+    "archive_sha256": "c3fdbb7c1222f3ed3c85f0238c1f6e64e1c84e3eca9f87fb6298305bf7554b74"
+  },
+  "historical_benchmark_anchors": [
+    {
+      "commit": "a08c7e8dbd616fd07260d6604ba92d26017e8eb4",
+      "manifest_commit": "e5cef37030bf86f907729083a1d8cd5b60c8de2a",
+      "product_commit_sha": "a08c7e8dbd616fd07260d6604ba92d26017e8eb4",
+      "measured_system_tree_hash": "c1441331996961cd7e42a523d9a4ec61ebb9af71d0cbfae486e0e62b9d0d1040",
+      "archive_path": "docs/evaluation/geometry/runs/targeted-runtime-optimization/prior-EVALUATION_CANDIDATE-a08c7e8db.json",
+      "archive_sha256": "c3fdbb7c1222f3ed3c85f0238c1f6e64e1c84e3eca9f87fb6298305bf7554b74",
+      "role": "prior_phase_d1_performance_baseline_candidate"
+    }
+  ],
+  "integrated_candidate": {
+    "manifest_path": "docs/evaluation/semantic-benchmark/EVALUATION_CANDIDATE.json",
+    "manifest_sha256": "0217f04013cc0e36c4400d24995b346357d1c9bc76b9abf8266697b05e2e4c31",
+    "source_commit": "d9f5fb67a85aba001650ade2db54d2472501f42f",
+    "product_commit_sha": "7ff8de329960cd4eb9414dc87d6c3a478a494c9f",
+    "product_commit_rule": "product-paths-excluding-test-only/1",
+    "measured_system_tree_hash": "104754a07b8062dab33733e059bbbef02b2de9da9ec8d1083c0c620b2dd8fac7",
+    "so_file": 133,
+    "cay_lam_viec_sach": true,
+    "cache_version": "158"
+  },
+  "measured_system_diff_vs_parent": {
+    "changed": [
+      "backend/app/accounts/router.py",
+      "backend/app/accounts/service.py",
+      "backend/app/ai/hybrid_offline.py",
+      "backend/app/ai/local_geometry_parser.py",
+      "backend/app/ai/typed_fact_next_extraction.py",
+      "backend/app/main.py",
+      "backend/app/persistence/db.py",
+      "backend/app/simulation/geometry_functions/registry.py"
+    ],
+    "added": [
+      "backend/app/observability/single_flight.py"
+    ],
+    "removed": [],
+    "all_diff": [
+      "backend/app/accounts/router.py",
+      "backend/app/accounts/service.py",
+      "backend/app/ai/hybrid_offline.py",
+      "backend/app/ai/local_geometry_parser.py",
+      "backend/app/ai/typed_fact_next_extraction.py",
+      "backend/app/main.py",
+      "backend/app/observability/single_flight.py",
+      "backend/app/persistence/db.py",
+      "backend/app/simulation/geometry_functions/registry.py"
+    ],
+    "core_evaluation_changed": [
+      "backend/app/ai/hybrid_offline.py",
+      "backend/app/ai/local_geometry_parser.py",
+      "backend/app/ai/typed_fact_next_extraction.py",
+      "backend/app/simulation/geometry_functions/registry.py"
+    ]
+  },
+  "measured_system_diff_vs_historical_4978ac01f": {
+    "changed": [
+      "backend/app/accounts/policy.py",
+      "backend/app/accounts/router.py",
+      "backend/app/accounts/service.py",
+      "backend/app/ai/hybrid_offline.py",
+      "backend/app/ai/local_geometry_parser.py",
+      "backend/app/ai/typed_fact_next_extraction.py",
+      "backend/app/main.py",
+      "backend/app/persistence/classroom_models.py",
+      "backend/app/persistence/db.py",
+      "backend/app/simulation/geometry_functions/registry.py",
+      "backend/app/simulation/step_edit_router.py"
+    ],
+    "added": [
+      "backend/app/accounts/email_templates.py",
+      "backend/app/accounts/mailer.py",
+      "backend/app/accounts/tokens.py",
+      "backend/app/observability/__init__.py",
+      "backend/app/observability/pipeline_profiler.py",
+      "backend/app/observability/single_flight.py"
+    ],
+    "removed": [],
+    "all_diff": [
+      "backend/app/accounts/email_templates.py",
+      "backend/app/accounts/mailer.py",
+      "backend/app/accounts/policy.py",
+      "backend/app/accounts/router.py",
+      "backend/app/accounts/service.py",
+      "backend/app/accounts/tokens.py",
+      "backend/app/ai/hybrid_offline.py",
+      "backend/app/ai/local_geometry_parser.py",
+      "backend/app/ai/typed_fact_next_extraction.py",
+      "backend/app/main.py",
+      "backend/app/observability/__init__.py",
+      "backend/app/observability/pipeline_profiler.py",
+      "backend/app/observability/single_flight.py",
+      "backend/app/persistence/classroom_models.py",
+      "backend/app/persistence/db.py",
+      "backend/app/simulation/geometry_functions/registry.py",
+      "backend/app/simulation/step_edit_router.py"
+    ],
+    "core_evaluation_changed": [
+      "backend/app/ai/hybrid_offline.py",
+      "backend/app/ai/local_geometry_parser.py",
+      "backend/app/ai/typed_fact_next_extraction.py",
+      "backend/app/simulation/geometry_functions/registry.py",
+      "backend/app/simulation/step_edit_router.py"
+    ]
+  },
+  "parity_verification": {
+    "receipt": "docs/evaluation/geometry/runs/targeted-runtime-optimization/SEMANTIC_PARITY_RECEIPT.json",
+    "parser_bit_exact_120_of_120": true,
+    "new_wrong_served_count": 0,
+    "lost_served_count": 0
+  },
+  "pending_c21_templates_refreshed": true,
+  "owner_decision_preserved": "PENDING_OWNER_DECISION"
+}

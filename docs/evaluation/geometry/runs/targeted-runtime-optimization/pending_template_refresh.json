@@ -1,0 +1,77 @@
+{
+  "classification": "CURRENT_PENDING_TEMPLATE_METADATA_REFRESH_NOT_HUMAN_APPROVAL",
+  "tool": "backend/scripts/refresh_pending_templates.py",
+  "reason": "Phase D.2 targeted-runtime-optimization integrated candidate reconciliation (source commit d9f5fb67a): adds bounded single-flight stampede protection (backend/app/observability/single_flight.py), reduces analyze cache-hit SQL chatter (22->10 total / <=6 hot path), throttles auth_sessions.last_seen_at to 60s with immediate security enforcement, memoizes S04 surface fingerprint (typed_fact_next_extraction.py, hybrid_offline.py), precompiles 191 static regexes in local_geometry_parser.py (224->2 runtime compiles, 120/120 bit-exact parity), and optimizes Source Gate ask-phrase guard grouping in registry.py (-45.2% kiem_nguon, 120/120 parity). Protected-prefix edits are declared transparently without modifying CORE_EVALUATION_PROTECTED_PREFIXES, without bumping CACHE_VERSION (158 unchanged), and WITHOUT transferring historical 4978ac01f benchmark scores.",
+  "runtime_identity_measured_system": "104754a07b8062dab33733e059bbbef02b2de9da9ec8d1083c0c620b2dd8fac7",
+  "rows": [
+    {
+      "study": "K-1",
+      "template": "D:/Documents/projects/algo-sim/docs/evaluation/geometry/runs/hybrid-master-backend-replacement/k1-owner-approval.template.json",
+      "before": {
+        "measured_system": "c1441331996961cd7e42a523d9a4ec61ebb9af71d0cbfae486e0e62b9d0d1040",
+        "runner_sha256": "10bc64bb4b5533c6b1136611e5d55ee3de98260e69057df6ca3641ed1f16645c",
+        "paired_harness_sha256": "73a8270a0556ba09db711b38e8c4bad81f2b95cdbee1bd632f43e0f6153d7df6",
+        "scorer_sha256": "8c330bd493f9d401f579b6383f1a1df2bc9172eee2530cf187be2024801b5a2d",
+        "measured_system_tree_hash": "c1441331996961cd7e42a523d9a4ec61ebb9af71d0cbfae486e0e62b9d0d1040"
+      },
+      "after": {
+        "measured_system": "104754a07b8062dab33733e059bbbef02b2de9da9ec8d1083c0c620b2dd8fac7",
+        "runner_sha256": "10bc64bb4b5533c6b1136611e5d55ee3de98260e69057df6ca3641ed1f16645c",
+        "paired_harness_sha256": "73a8270a0556ba09db711b38e8c4bad81f2b95cdbee1bd632f43e0f6153d7df6",
+        "scorer_sha256": "8c330bd493f9d401f579b6383f1a1df2bc9172eee2530cf187be2024801b5a2d",
+        "measured_system_tree_hash": "104754a07b8062dab33733e059bbbef02b2de9da9ec8d1083c0c620b2dd8fac7"
+      },
+      "original_saved_as": "logs/prior-k1-owner-approval.template.json",
+      "original_sha256": "c79074c0d004747ed8e07fac169c492327251259ca5ada2be14afc373e865dd5",
+      "new_sha256": "803c04c7d790bdf333a41beefa302290e86727659548c28e0bdc5fc385851fd7",
+      "owner_decision": "PENDING_OWNER_DECISION",
+      "paid_project_confirmed": false
+    },
+    {
+      "study": "S-2",
+      "template": "D:/Documents/projects/algo-sim/docs/evaluation/geometry/runs/hybrid-master-backend-replacement/s2-owner-approval.template.json",
+      "before": {
+        "measured_system": "c1441331996961cd7e42a523d9a4ec61ebb9af71d0cbfae486e0e62b9d0d1040",
+        "runner_sha256": "10bc64bb4b5533c6b1136611e5d55ee3de98260e69057df6ca3641ed1f16645c",
+        "paired_harness_sha256": "73a8270a0556ba09db711b38e8c4bad81f2b95cdbee1bd632f43e0f6153d7df6",
+        "scorer_sha256": "8c330bd493f9d401f579b6383f1a1df2bc9172eee2530cf187be2024801b5a2d",
+        "measured_system_tree_hash": "c1441331996961cd7e42a523d9a4ec61ebb9af71d0cbfae486e0e62b9d0d1040"
+      },
+      "after": {
+        "measured_system": "104754a07b8062dab33733e059bbbef02b2de9da9ec8d1083c0c620b2dd8fac7",
+        "runner_sha256": "10bc64bb4b5533c6b1136611e5d55ee3de98260e69057df6ca3641ed1f16645c",
+        "paired_harness_sha256": "73a8270a0556ba09db711b38e8c4bad81f2b95cdbee1bd632f43e0f6153d7df6",
+        "scorer_sha256": "8c330bd493f9d401f579b6383f1a1df2bc9172eee2530cf187be2024801b5a2d",
+        "measured_system_tree_hash": "104754a07b8062dab33733e059bbbef02b2de9da9ec8d1083c0c620b2dd8fac7"
+      },
+      "original_saved_as": "logs/prior-s2-owner-approval.template.json",
+      "original_sha256": "cc5d2f919119cbb6ae7f39f0688ffa06d4d0761ed293545a0c5538b1f217308d",
+      "new_sha256": "eca7f3db30bae99bb2564e6d440eef7e3509d47f0af062344c3497b20ee3bc3b",
+      "owner_decision": "PENDING_OWNER_DECISION",
+      "paid_project_confirmed": false
+    },
+    {
+      "study": "R-1",
+      "template": "D:/Documents/projects/algo-sim/docs/evaluation/geometry/runs/hybrid-master-backend-replacement/r1-owner-approval.template.json",
+      "before": {
+        "measured_system": "c1441331996961cd7e42a523d9a4ec61ebb9af71d0cbfae486e0e62b9d0d1040",
+        "runner_sha256": "10bc64bb4b5533c6b1136611e5d55ee3de98260e69057df6ca3641ed1f16645c",
+        "paired_harness_sha256": "73a8270a0556ba09db711b38e8c4bad81f2b95cdbee1bd632f43e0f6153d7df6",
+        "scorer_sha256": "8c330bd493f9d401f579b6383f1a1df2bc9172eee2530cf187be2024801b5a2d",
+        "measured_system_tree_hash": "c1441331996961cd7e42a523d9a4ec61ebb9af71d0cbfae486e0e62b9d0d1040"
+      },
+      "after": {
+        "measured_system": "104754a07b8062dab33733e059bbbef02b2de9da9ec8d1083c0c620b2dd8fac7",
+        "runner_sha256": "10bc64bb4b5533c6b1136611e5d55ee3de98260e69057df6ca3641ed1f16645c",
+        "paired_harness_sha256": "73a8270a0556ba09db711b38e8c4bad81f2b95cdbee1bd632f43e0f6153d7df6",
+        "scorer_sha256": "8c330bd493f9d401f579b6383f1a1df2bc9172eee2530cf187be2024801b5a2d",
+        "measured_system_tree_hash": "104754a07b8062dab33733e059bbbef02b2de9da9ec8d1083c0c620b2dd8fac7"
+      },
+      "original_saved_as": "logs/prior-r1-owner-approval.template.json",
+      "original_sha256": "c43d487051daedef0248599221049a563af51647cdeeca503bdc72cd6f752884",
+      "new_sha256": "45d61885d514f9cc54ebcf47c62c79d364dfae9603b8c1829d9c555b3d8b3d71",
+      "owner_decision": "PENDING_OWNER_DECISION",
+      "paid_project_confirmed": false
+    }
+  ]
+}
