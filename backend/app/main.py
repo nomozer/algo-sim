@@ -59,6 +59,7 @@ from app.observability.pipeline_profiler import (
     profile_scope,
     record_stage,
 )
+from app.observability.single_flight import SingleFlightGroup
 from app.ingestion.input import IngestError, ingest_to_text
 from app.ingestion.image import ImageRejected, decode_image_base64, normalize_image
 from app.ingestion.image_extraction import (
@@ -180,6 +181,7 @@ app.include_router(accounts_router)
 
 
 _analyze_bg_meta: ContextVar[dict[str, Any] | None] = ContextVar("_analyze_bg_meta", default=None)
+_analyze_single_flight = SingleFlightGroup(max_entries=512)
 
 
 @app.middleware("http")
@@ -1647,62 +1649,102 @@ async def _analyze_hybrid_route(
                 }
             return JSONResponse(content=ngoai_body, headers={"Cache-Control": "no-store"})
 
-        with record_stage("S07_S12_pipeline_execution"):
-            if mode == "staging-replay" or is_local_only:
-                result = await run_in_threadpool(lambda: plan.run())
-            else:
-                def _finite_pos_env(env_key: str, default: float) -> float:
-                    raw = os.getenv(env_key)
-                    if raw is None:
-                        return default
-                    try:
-                        val = float(raw)
-                    except ValueError:
-                        return default
-                    return val if math.isfinite(val) and val > 0 else default
+        def _finite_pos_env(env_key: str, default: float) -> float:
+            raw = os.getenv(env_key)
+            if raw is None:
+                return default
+            try:
+                val = float(raw)
+            except ValueError:
+                return default
+            return val if math.isfinite(val) and val > 0 else default
 
-                per_attempt = _finite_pos_env("HYBRID_LIVE_TIMEOUT_SECONDS", 60.0)
-                deadline = _finite_pos_env("HYBRID_LIVE_DEADLINE_SECONDS", per_attempt * 3.0)
-                if use_local_first:
-                    allow_live = os.getenv("ALLOW_LIVE_AI") != "0"
-                    result = await run_in_threadpool(
-                        lambda: plan.run(
-                            api_key,
-                            allow_live_ai=allow_live,
-                            per_attempt_timeout_s=per_attempt,
-                            deadline_seconds=deadline,
-                        )
-                    )
-                else:
-                    result = await run_in_threadpool(
-                        lambda: plan.run(api_key or "", per_attempt_timeout_s=per_attempt, deadline_seconds=deadline)
-                    )
-        code = str(result.receipt.get("code") or "")
-        fkind = result.receipt.get("failure_kind")
-        obs = DiagnosticObserver(text) if bat_telemetry() else None
-        if obs is not None:
-            obs.emit("hybrid_route", {"mode": mode, "receipt": result.receipt})
-        if (fkind in ("TECHNICAL_FAILURE", "INTEGRITY", "DISABLED")
-                or code in HYBRID_INFRASTRUCTURE_CODES
-                or (mode == "live" and code in ("SCHEMA_VERSION_MISMATCH", "REPLAY_SOURCE_IDENTITY_MISMATCH"))):
-            if obs is not None:
-                obs.ket_thuc(None)
-            return _hybrid_infra_error(code or "ROUTE_INTERNAL_ERROR",
-                                       ((result.response or {}).get("route_d") or {}).get("local_diagnostics"),
-                                       local_only=is_local_only)
-        response = result.response
-        if obs is not None:
-            obs.ket_thuc(response.get("envelope") if isinstance(response, dict) else None)
-        if plan.cache_key is not None and response["route_d"]["status"] == "SERVED":
-            state = "miss"
-            with record_stage("S13_cache_store"):
+        async def _compute_miss_once() -> tuple[str, Any, Any]:
+            # Double-check cache inside leader in case a previous leader committed just before we entered.
+            if plan.cache_key is not None:
                 with SessionLocal() as session:
-                    try:
-                        _store_route_d(session, plan.cache_key, text, response)
-                        bump_metric(session, "compose_new_count")
-                        session.commit()
-                    except IntegrityError:
-                        session.rollback()
+                    rechecked = _served_route_d(_cache_lookup(session, plan.cache_key, ROUTE_D_CACHE_POLICY))
+                if rechecked is not None:
+                    return ("cache_hit", rechecked, None)
+
+            with record_stage("S07_S12_pipeline_execution"):
+                if mode == "staging-replay" or is_local_only:
+                    result = await run_in_threadpool(lambda: plan.run())
+                else:
+                    per_attempt = _finite_pos_env("HYBRID_LIVE_TIMEOUT_SECONDS", 60.0)
+                    deadline = _finite_pos_env("HYBRID_LIVE_DEADLINE_SECONDS", per_attempt * 3.0)
+                    if use_local_first:
+                        allow_live = os.getenv("ALLOW_LIVE_AI") != "0"
+                        result = await run_in_threadpool(
+                            lambda: plan.run(
+                                api_key,
+                                allow_live_ai=allow_live,
+                                per_attempt_timeout_s=per_attempt,
+                                deadline_seconds=deadline,
+                            )
+                        )
+                    else:
+                        result = await run_in_threadpool(
+                            lambda: plan.run(api_key or "", per_attempt_timeout_s=per_attempt, deadline_seconds=deadline)
+                        )
+            code = str(result.receipt.get("code") or "")
+            fkind = result.receipt.get("failure_kind")
+            obs = DiagnosticObserver(text) if bat_telemetry() else None
+            if obs is not None:
+                obs.emit("hybrid_route", {"mode": mode, "receipt": result.receipt})
+            if (fkind in ("TECHNICAL_FAILURE", "INTEGRITY", "DISABLED")
+                    or code in HYBRID_INFRASTRUCTURE_CODES
+                    or (mode == "live" and code in ("SCHEMA_VERSION_MISMATCH", "REPLAY_SOURCE_IDENTITY_MISMATCH"))):
+                if obs is not None:
+                    obs.ket_thuc(None)
+                return (
+                    "infra",
+                    code or "ROUTE_INTERNAL_ERROR",
+                    ((result.response or {}).get("route_d") or {}).get("local_diagnostics"),
+                )
+            computed = result.response
+            if obs is not None:
+                obs.ket_thuc(computed.get("envelope") if isinstance(computed, dict) else None)
+            if plan.cache_key is not None and computed["route_d"]["status"] == "SERVED":
+                with record_stage("S13_cache_store"):
+                    with SessionLocal() as session:
+                        try:
+                            _store_route_d(session, plan.cache_key, text, computed)
+                            bump_metric(session, "compose_new_count")
+                            session.commit()
+                        except IntegrityError:
+                            session.rollback()
+                return ("served", computed, None)
+            return ("refused", computed, None)
+
+        if plan.cache_key is not None:
+            sf_key = (
+                plan.cache_key,
+                ROUTE_D_CACHE_POLICY,
+                mode,
+                bool(use_local_first),
+                bool(os.getenv("ALLOW_LIVE_AI") != "0"),
+                bool(api_key),
+            )
+            sf_out = await _analyze_single_flight.do(sf_key, _compute_miss_once)
+            kind, payload_or_code, local_diag = sf_out.value
+            sf_role = sf_out.role
+        else:
+            kind, payload_or_code, local_diag = await _compute_miss_once()
+            sf_role = "leader"
+
+        if kind == "infra":
+            return _hybrid_infra_error(payload_or_code, local_diag, local_only=is_local_only)
+        response = payload_or_code
+        if kind == "cache_hit":
+            bg_meta = _analyze_bg_meta.get()
+            if bg_meta is not None and plan.cache_key is not None:
+                bg_meta["cache_hit_key"] = plan.cache_key
+            state = "hit"
+        elif kind == "served":
+            state = "coalesced" if sf_role == "follower" else "miss"
+        else:
+            state = "none"
 
     # The guest trial / daily quota of a SERVED result is charged by the usage ledger (`_analyze_counted`).
     verified_provenance = build_verified_input_provenance(text, source_provenance)
