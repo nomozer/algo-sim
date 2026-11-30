@@ -1,0 +1,58 @@
+{
+  "schema_version": "frontend-regression-receipt/1",
+  "phase": "Phase C.3 — Responsive UI Closure & Frontend Release Finalization",
+  "captured_at_utc": "2026-11-30T12:41:26.134Z",
+  "freshly_executed_phase_c3": {
+    "typescript": {
+      "command": "npx tsc -b",
+      "exit_code": 0,
+      "verdict": "PASS"
+    },
+    "production_build": {
+      "command": "npm run build",
+      "duration_seconds": 5.21,
+      "exit_code": 0,
+      "verdict": "PASS"
+    },
+    "vitest_full_suite": {
+      "command": "npx vitest run",
+      "files_passed": 198,
+      "files_total": 198,
+      "tests_passed": 2347,
+      "tests_total": 2347,
+      "failed": 0,
+      "duration_seconds": 144.78,
+      "verdict": "PASS"
+    },
+    "npm_audit_omit_dev": {
+      "command": "npm audit --omit=dev",
+      "vulnerabilities": 0,
+      "exit_code": 0,
+      "verdict": "PASS"
+    },
+    "playwright_12_viewports_and_ui_closure": {
+      "script": "phase_c3_playwright_audit.mjs --phase after",
+      "viewports_passed": 12,
+      "viewports_total": 12,
+      "screenshots_captured": 20,
+      "verdict": "PASS"
+    },
+    "playwright_interaction_and_design_preservation": {
+      "script": "phase_c2_interactions.mjs",
+      "overall_status": "PASS",
+      "allDesignOk": true
+    },
+    "freeze_governance": {
+      "backend_diff_since_phase_c1": [],
+      "lock_cache_identity_verify": "PASS (CACHE_VERSION 158)",
+      "freeze_evaluation_candidate_verify_historical": "PASS (468b81575, 130 files, 9e0e66deed927273...)"
+    }
+  },
+  "inherited_unmodified_backend_baseline_phase_c1": {
+    "source_receipt": "docs/evaluation/geometry/runs/admin-ui-polish/final_regression_receipt.json",
+    "unique_backend_tests_passed": 15317,
+    "unique_backend_tests_failed": 0,
+    "valid_because": "git diff cbf12c03a..HEAD -- backend/ is completely empty (0 backend files touched in Phase C.2 and Phase C.3)."
+  },
+  "verdict": "PASS"
+}

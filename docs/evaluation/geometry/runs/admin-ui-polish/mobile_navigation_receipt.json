@@ -1,0 +1,133 @@
+{
+  "schema_version": "mobile-navigation-receipt/1",
+  "phase": "Phase C.3 — Responsive UI Closure & Frontend Release Finalization",
+  "captured_at_utc": "2026-11-30T12:41:26.132Z",
+  "settings_icon_correction": {
+    "before": {
+      "exists": true,
+      "viewBox": "0 0 20 20",
+      "strokeWidth": "1.75",
+      "pathD": "M10 2.8v1.7M10 15.5v1.7M2.8 10h1.7M15.5 10h1.7M4.9 4.9l1.2 1.2M13.9 13.9l1.2 1.2M15.1 4.9l-1.2 1.2M6.1 13.9l-1.2 1.2",
+      "isGearShape": false,
+      "svgSize": {
+        "w": 16,
+        "h": 16
+      },
+      "profileSvgSize": {
+        "w": 16,
+        "h": 16
+      },
+      "centerAlignDeltaPx": 0,
+      "btnHeight": 36,
+      "popoverVisible": true
+    },
+    "after": {
+      "exists": true,
+      "viewBox": "0 0 24 24",
+      "strokeWidth": "2.1",
+      "pathD": "M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z",
+      "isGearShape": true,
+      "svgSize": {
+        "w": 16,
+        "h": 16
+      },
+      "profileSvgSize": {
+        "w": 16,
+        "h": 16
+      },
+      "centerAlignDeltaPx": 0,
+      "btnHeight": 36,
+      "popoverVisible": true
+    },
+    "root_cause": "LeftSidebar.tsx #btn-sb-acc-settings rendered an 8-ray sun-shaped inline SVG instead of a gear icon.",
+    "fix": "Reused existing IconSettings gear component from icons.tsx with strokeWidth=2.1 (matching 1.40px rendered stroke of sibling menu icons).",
+    "verdict": "SETTINGS_ICON_CORRECTED"
+  },
+  "mobile_workspace_header_deduplication": {
+    "before": {
+      "library_390x844": {
+        "visibleNavBarCount": 1,
+        "navBarHeightPx": 50,
+        "visibleTabBarCount": 1,
+        "tabBarHeightPx": 36,
+        "tabBarTopPx": 50,
+        "visibleSidebarBtnCount": 2,
+        "libraryTopPx": 86,
+        "topHeaderTotalPx": 86,
+        "docOverflowPx": 0,
+        "cls": 0.0602
+      },
+      "new_problem_390x844": {
+        "visibleNavBarCount": 1,
+        "navBarHeightPx": 50,
+        "visibleTabBarCount": 0,
+        "tabBarHeightPx": 0,
+        "tabBarTopPx": null,
+        "visibleSidebarBtnCount": 1,
+        "docOverflowPx": 0
+      },
+      "sidebar_open": {
+        "sidebarOpen": true,
+        "avatarVisible": true
+      },
+      "mobile_avatar_menu": {
+        "profileVisible": true,
+        "settingsVisible": true,
+        "logoutVisible": true
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "after": {
+      "library_390x844": {
+        "visibleNavBarCount": 0,
+        "navBarHeightPx": 0,
+        "visibleTabBarCount": 1,
+        "tabBarHeightPx": 36,
+        "tabBarTopPx": 0,
+        "visibleSidebarBtnCount": 1,
+        "libraryTopPx": 36,
+        "topHeaderTotalPx": 36,
+        "docOverflowPx": 0,
+        "cls": 0.0592
+      },
+      "new_problem_390x844": {
+        "visibleNavBarCount": 0,
+        "navBarHeightPx": 0,
+        "visibleTabBarCount": 1,
+        "tabBarHeightPx": 36,
+        "tabBarTopPx": 0,
+        "visibleSidebarBtnCount": 1,
+        "docOverflowPx": 0
+      },
+      "sidebar_open": {
+        "sidebarOpen": true,
+        "avatarVisible": true
+      },
+      "mobile_avatar_menu": {
+        "profileVisible": true,
+        "settingsVisible": true,
+        "logoutVisible": true
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "vertical_space_reclaimed_px_library_390x844": 50,
+    "routes_covered": [
+      "Simulation (/simulation/*)",
+      "Library (/library)",
+      "Home / New Problem (/app)",
+      "Draft Workspace Tab"
+    ],
+    "excluded_untouched_routes": [
+      "Landing (/about, / guest)",
+      "Authentication (/login, /register, /forgot-password, /reset-password, /activate)",
+      "Admin (/admin)",
+      "Error / 404 / ErrorBoundary fallbacks"
+    ],
+    "verdicts": [
+      "MOBILE_WORKSPACE_HEADER_DEDUPLICATED",
+      "WORKSPACE_NAVIGATION_PRESERVED"
+    ]
+  }
+}

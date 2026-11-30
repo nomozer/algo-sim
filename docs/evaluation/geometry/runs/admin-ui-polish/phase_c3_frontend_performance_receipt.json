@@ -1,0 +1,98 @@
+{
+  "schema_version": "phase-c3-frontend-performance-receipt/1",
+  "phase": "Phase C.3 — Responsive UI Closure & Frontend Release Finalization",
+  "prior_phase_c2_receipt_preserved": "docs/evaluation/geometry/runs/admin-ui-polish/frontend_performance_receipt.json",
+  "captured_at_utc": "2026-11-30T12:41:26.135Z",
+  "new_runtime_dependencies": 0,
+  "new_resize_observers": 0,
+  "new_animation_loops_or_timers": 0,
+  "webgl_canvas_remounts_on_resize": 0,
+  "npm_audit_omit_dev_vulnerabilities": 0,
+  "bundle_comparison_vs_phase_c2": {
+    "entry_index_js": {
+      "before_raw_kb": 485.58,
+      "after_raw_kb": 486.7,
+      "delta_raw_kb": 1.12,
+      "before_gzip_kb": 142.79,
+      "after_gzip_kb": 143.1,
+      "delta_gzip_kb": 0.31
+    },
+    "entry_index_css": {
+      "before_raw_kb": 62.8,
+      "after_raw_kb": 62.8,
+      "delta_raw_kb": 0,
+      "before_gzip_kb": 10.91,
+      "after_gzip_kb": 10.91,
+      "delta_gzip_kb": 0
+    },
+    "lazy_app_styles_css": {
+      "before_raw_kb": 394.19,
+      "after_raw_kb": 395.14,
+      "delta_raw_kb": 0.95,
+      "before_gzip_kb": 62.62,
+      "after_gzip_kb": 62.78,
+      "delta_gzip_kb": 0.16
+    },
+    "lazy_workspace_tabbar_js": {
+      "before_raw_kb": 7.84,
+      "after_raw_kb": 8.23,
+      "delta_raw_kb": 0.39,
+      "before_gzip_kb": 3,
+      "after_gzip_kb": 3.08,
+      "delta_gzip_kb": 0.08
+    },
+    "lazy_left_sidebar_js": {
+      "before_raw_kb": 44.34,
+      "after_raw_kb": 44.03,
+      "delta_raw_kb": -0.31,
+      "before_gzip_kb": 12.18,
+      "after_gzip_kb": 12.13,
+      "delta_gzip_kb": -0.05
+    },
+    "lazy_simulation_workspace_js": {
+      "before_raw_kb": 869.44,
+      "after_raw_kb": 869.45,
+      "delta_raw_kb": 0.01,
+      "before_gzip_kb": 266.45,
+      "after_gzip_kb": 266.45,
+      "delta_gzip_kb": 0
+    },
+    "lazy_vendor_three_js": {
+      "after_raw_kb": 568.24,
+      "after_gzip_kb": 143.15
+    },
+    "lazy_admin_workspace_js": {
+      "after_raw_kb": 172.64,
+      "after_gzip_kb": 39.88
+    }
+  },
+  "lazy_isolation_dist_index_html": {
+    "entry_scripts": [
+      "/assets/index-B2atQejs.js"
+    ],
+    "entry_stylesheets": [
+      "/assets/index-CLfkfLt1.css"
+    ],
+    "eager_three": false,
+    "eager_simulation_workspace": false,
+    "eager_admin_workspace": false,
+    "eager_pdf": false,
+    "verdict": "PASS"
+  },
+  "playwright_runtime_comparison_12_viewports": {
+    "mean_load_ms": {
+      "before": 2336,
+      "after": 2551
+    },
+    "mean_request_count": {
+      "before": 114,
+      "after": 114
+    },
+    "simulation_cls_max": 0.3212,
+    "mobile_library_cls": {
+      "before": 0.0602,
+      "after": 0.0592
+    }
+  },
+  "verdict": "FRONTEND_PERFORMANCE_PRESERVED"
+}

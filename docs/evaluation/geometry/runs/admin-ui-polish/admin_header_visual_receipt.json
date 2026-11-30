@@ -1,0 +1,151 @@
+{
+  "schema_version": "admin-header-visual-receipt/1",
+  "phase": "Phase C.3 — Responsive UI Closure & Frontend Release Finalization",
+  "captured_at_utc": "2026-11-30T12:41:26.133Z",
+  "desktop_1440x900": {
+    "before": {
+      "headerHeightPx": 56,
+      "bellBtn": {
+        "w": 38,
+        "h": 38,
+        "borderWidth": "1px",
+        "background": "rgb(255, 255, 255)",
+        "borderRadius": "10px"
+      },
+      "bellSvg": {
+        "w": 16,
+        "h": 16,
+        "strokeWidth": "1.8px"
+      },
+      "badge": {
+        "text": "2",
+        "w": 16,
+        "h": 16,
+        "withinHeader": true
+      },
+      "avatarBtn": {
+        "w": 38,
+        "h": 38,
+        "borderWidth": "1px",
+        "background": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "borderRadius": "10px"
+      },
+      "avatarCircle": {
+        "w": 26,
+        "h": 26,
+        "background": "rgb(200, 90, 50)",
+        "borderRadius": "50%",
+        "initials": "Q"
+      },
+      "btnGapPx": 12,
+      "centerAlignDeltaPx": 0,
+      "docOverflowPx": 0
+    },
+    "after": {
+      "headerHeightPx": 56,
+      "bellBtn": {
+        "w": 44,
+        "h": 44,
+        "borderWidth": "0px",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "9999px"
+      },
+      "bellSvg": {
+        "w": 22,
+        "h": 22,
+        "strokeWidth": "1.85px"
+      },
+      "badge": {
+        "text": "2",
+        "w": 17,
+        "h": 17,
+        "withinHeader": true
+      },
+      "avatarBtn": {
+        "w": 44,
+        "h": 44,
+        "borderWidth": "0px",
+        "background": "rgba(0, 0, 0, 0)",
+        "boxShadow": "none",
+        "borderRadius": "9999px"
+      },
+      "avatarCircle": {
+        "w": 36,
+        "h": 36,
+        "background": "rgb(200, 90, 50)",
+        "borderRadius": "50%",
+        "initials": "Q"
+      },
+      "btnGapPx": 8,
+      "centerAlignDeltaPx": 0,
+      "docOverflowPx": 0
+    }
+  },
+  "mobile_390x844": {
+    "before": {
+      "headerHeightPx": 56,
+      "bellBtn": {
+        "w": 40,
+        "h": 40,
+        "borderWidth": "1px",
+        "background": "rgb(255, 255, 255)"
+      },
+      "bellSvg": {
+        "w": 16,
+        "h": 16
+      },
+      "avatarBtn": {
+        "w": 40,
+        "h": 40,
+        "borderWidth": "1px",
+        "background": "rgb(255, 255, 255)"
+      },
+      "avatarCircle": {
+        "w": 26,
+        "h": 26
+      },
+      "btnGapPx": 12,
+      "centerAlignDeltaPx": 0,
+      "docOverflowPx": 0
+    },
+    "after": {
+      "headerHeightPx": 56,
+      "bellBtn": {
+        "w": 44,
+        "h": 44,
+        "borderWidth": "0px",
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      "bellSvg": {
+        "w": 21,
+        "h": 21
+      },
+      "avatarBtn": {
+        "w": 44,
+        "h": 44,
+        "borderWidth": "0px",
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      "avatarCircle": {
+        "w": 34,
+        "h": 34
+      },
+      "btnGapPx": 8,
+      "centerAlignDeltaPx": 0,
+      "docOverflowPx": 0
+    }
+  },
+  "notification_popover": {
+    "open": true,
+    "rowBg": "rgb(255, 255, 255)",
+    "hasUnreadBlueDot": true,
+    "rowCount": 2
+  },
+  "avatar_dropdown_open": true,
+  "backend_endpoints_or_schema_modified": false,
+  "verdicts": [
+    "ADMIN_HEADER_VISUAL_CONSISTENCY_VERIFIED",
+    "NOTIFICATION_FUNCTIONALITY_PRESERVED"
+  ]
+}

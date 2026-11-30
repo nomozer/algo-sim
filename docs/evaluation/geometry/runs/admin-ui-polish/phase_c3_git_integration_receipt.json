@@ -1,0 +1,77 @@
+{
+  "schema_version": "phase-c3-git-integration-receipt/1",
+  "phase": "Phase C.3 — Responsive UI Closure & Frontend Release Finalization",
+  "prior_git_receipts_preserved": [
+    "docs/evaluation/geometry/runs/admin-ui-polish/GIT_INTEGRATION_RECEIPT.json",
+    "docs/evaluation/geometry/runs/admin-ui-polish/GIT_RELEASE_RECEIPT.json",
+    "docs/evaluation/geometry/runs/admin-ui-polish/phase_c2_git_integration_receipt.json"
+  ],
+  "captured_at_utc": "2026-11-30T12:41:26.136Z",
+  "branch": "main",
+  "origin_main_sha": "d482ae988c6fdbdb359c4328dba5210a663a228e",
+  "phase_c2_baseline_sha": "6e3c29bab11a63f86eb20eca3af85c92ae7d1bad",
+  "history_rewritten": false,
+  "new_branch_or_worktree_created": false,
+  "unowned_worktrees_or_runs_touched": false,
+  "backend_files_modified_in_phase_c3": 0,
+  "phase_c3_commits": [
+    {
+      "order": 1,
+      "sha": "dac074433234a1ce8c7cf270683cea895b4fae38",
+      "short_sha": "dac074433",
+      "subject": "fix(workspace): remove redundant mobile navigation and correct settings icon",
+      "files": [
+        "frontend/src/App.tsx",
+        "frontend/src/components/LeftSidebar.tsx",
+        "frontend/src/components/WorkspaceTabBar.tsx",
+        "frontend/src/components/icons.tsx"
+      ],
+      "diff_check_exit": 0
+    },
+    {
+      "order": 2,
+      "sha": "535197c2549da952501fa534b788c90a8f25c82f",
+      "short_sha": "535197c25",
+      "subject": "fix(ui): refine adaptive viewport controls, mobile nav, and frameless admin header",
+      "files": [
+        "frontend/src/styles/global.css",
+        "frontend/src/components/simulation-viewport-responsive.test.tsx"
+      ],
+      "diff_check_exit": 0
+    },
+    {
+      "order": 3,
+      "role": "SELF",
+      "subject": "docs(evidence): record Phase C.3 responsive UI closure and frontend acceptance",
+      "note": "Evidence commit containing FRONTEND_FINAL_CLOSURE_REPORT.md, 7 JSON receipts, and 40 curated BEFORE/AFTER PNG screenshots; does not self-reference its own SHA."
+    }
+  ],
+  "post_commit_governance": {
+    "lock_cache_identity_verify": {
+      "exit_code": 0,
+      "cache_version": "158",
+      "verdict": "PASS"
+    },
+    "freeze_evaluation_candidate_verify_historical": {
+      "exit_code": 0,
+      "recorded_commit": "468b81575",
+      "measured_so_file": 130,
+      "tree_hash_prefix": "9e0e66deed927273",
+      "git_head_provenance": true,
+      "verdict": "PASS"
+    },
+    "freeze_evaluation_candidate_strict_verify": {
+      "exit_code": 1,
+      "mismatches": [
+        "product_commit_sha"
+      ],
+      "measured_system_tree_hash_changed": false,
+      "evaluation_candidate_mutated": false,
+      "note": "Expected W12 renderer provenance delta (PRODUCT_PATHS includes frontend/src); MEASURED_SYSTEM_PATHS (130 files) is byte-identical and EVALUATION_CANDIDATE.json was preserved untouched per Phase C.3 section 17."
+    }
+  },
+  "push_status": {
+    "origin_main_pushed": false,
+    "verdict": "MAIN_PUSH_HELD_PENDING_OWNER_APPROVAL"
+  }
+}
