@@ -491,7 +491,7 @@ export function WorkspaceTabBar({ fallbackTitle }: WorkspaceTabBarProps) {
             tabIndex={0}
             aria-selected={true}
             aria-label={fallbackTitle}
-            className="ws-tab-item is-active is-draft"
+            className="ws-tab-item is-active"
             data-tab-kind="draft"
             data-full-title={fallbackTitle}
           >
