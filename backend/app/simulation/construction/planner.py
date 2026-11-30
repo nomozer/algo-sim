@@ -713,6 +713,8 @@ def _generate_candidates(
                                 o_id = pid
                                 break
                 if o_id is None:
+                    base_str = "".join(base_all) if base_all else "".join(base_tri)
+                    base_noun = "tam giác đáy" if len(base_all) <= 3 else "đáy"
                     candidates.append(
                         {
                             "operator_id": "op.triangle_circumcenter",
@@ -721,7 +723,7 @@ def _generate_candidates(
                             "overrides": {"point": "O_base" if "O_base" not in pts else None},
                             "pending_id": None,
                             "origin": "AUXILIARY_CONSTRUCTION",
-                            "hint": f"Xác định tâm đường tròn ngoại tiếp của tam giác đáy {''.join(base_tri)} để làm chân trục ngoại tiếp",
+                            "hint": f"Xác định tâm đường tròn ngoại tiếp {base_noun} {base_str} để làm chân trục ngoại tiếp",
                         }
                     )
                 else:
@@ -1174,7 +1176,7 @@ def _generate_candidates(
                                         "overrides": None,
                                         "pending_id": None,
                                         "origin": "DERIVED_OBJECT",
-                                        "hint": f"Chứng minh {edge_id} ⟂ ({third_id}{pt_target_id}{m_id}) vì vuông góc với hai đường cắt nhau",
+                                        "hint": f"Chứng minh {edge_id} ⟂ {aux_pl_id} vì vuông góc với hai đường cắt nhau",
                                     }
                                 )
                             else:
@@ -1216,7 +1218,7 @@ def _generate_candidates(
                                                 "overrides": None,
                                                 "pending_id": None,
                                                 "origin": "DERIVED_OBJECT",
-                                                "hint": f"Chứng minh {pt_target_id}{k_id} ⟂ {pl_target_id} do vuông góc với {slant_id} và {edge_id}",
+                                                "hint": f"Chứng minh {ak_ln_id} ⟂ {pl_target_id} do vuông góc với {slant_id} và {edge_id}",
                                                 "extra_dep_nids": (req_rel_nid,) if req_rel_nid else (),
                                             }
                                         )
@@ -1278,7 +1280,7 @@ def _generate_candidates(
                                     "overrides": {"foot": f"O_{pt_dpl}_{hpl_id}", "segment": f"seg_{pt_dpl}_O", "line": f"ln_{pt_dpl}_O"},
                                     "pending_id": None,
                                     "origin": "AUXILIARY_CONSTRUCTION",
-                                    "hint": f"Hạ {pt_dpl}O vuông góc xuống {hpl_id}",
+                                    "hint": f"Từ {pt_dpl} hạ đường vuông góc xuống {hpl_id}",
                                 }
                             )
                         else:
@@ -1312,7 +1314,7 @@ def _generate_candidates(
                                                     "overrides": {"plane": f"pl_{pt_dpl}{foot_pl_id}{k_ln_id}"},
                                                     "pending_id": None,
                                                     "origin": "AUXILIARY_CONSTRUCTION",
-                                                    "hint": f"Xác định mặt phẳng ba đường vuông góc ({pt_dpl}{foot_pl_id}{k_ln_id})",
+                                                    "hint": f"Xác định mặt phẳng ba đường vuông góc qua {pt_dpl}, {foot_pl_id}, {k_ln_id}",
                                                 }
                                             )
                                         elif k_ln_id and aux_pl_k_id:
@@ -1328,7 +1330,7 @@ def _generate_candidates(
                                                         "overrides": {"line": f"ln_{pt_dpl}_{k_ln_id}"},
                                                         "pending_id": None,
                                                         "origin": "AUXILIARY_CONSTRUCTION",
-                                                        "hint": f"Nối {pt_dpl}{k_ln_id}",
+                                                        "hint": f"Nối {pt_dpl} và {k_ln_id}",
                                                     }
                                                 )
                                             elif perp_pl_ln and base_ln_k:
@@ -1342,7 +1344,7 @@ def _generate_candidates(
                                                             "overrides": None,
                                                             "pending_id": None,
                                                             "origin": "DERIVED_OBJECT",
-                                                            "hint": f"Chứng minh {target_ln_id} vuông góc mặt phẳng ({pt_dpl}{foot_pl_id}{k_ln_id})",
+                                                            "hint": f"Chứng minh {target_ln_id} vuông góc mặt phẳng {aux_pl_k_id}",
                                                         }
                                                     )
                                                 else:
@@ -1354,7 +1356,7 @@ def _generate_candidates(
                                                             "overrides": None,
                                                             "pending_id": None,
                                                             "origin": "DERIVED_OBJECT",
-                                                            "hint": f"Suy ra {pt_dpl}{k_ln_id} vuông góc với {target_ln_id} (định lý ba đường vuông góc)",
+                                                            "hint": f"Suy ra {pk_ln} vuông góc với {target_ln_id} (định lý ba đường vuông góc)",
                                                         }
                                                     )
 
@@ -1420,7 +1422,7 @@ def _generate_candidates(
                     "overrides": {"line": "delta_inter" if "delta_inter" not in lns else None},
                     "pending_id": None,
                     "origin": "DERIVED_OBJECT",
-                    "hint": f"Tìm giao tuyến Δ của hai mặt phẳng {target_pl1_id} và {target_pl2_id}",
+                    "hint": f"Tìm giao tuyến của hai mặt phẳng {target_pl1_id} và {target_pl2_id}",
                 }
             )
         else:
@@ -1489,7 +1491,7 @@ def _generate_candidates(
                                         "overrides": {"foot": f"M_{pid}_edge", "segment": f"seg_{pid}_M_edge", "line": f"ln_{pid}_M_edge"},
                                         "pending_id": None,
                                         "origin": "AUXILIARY_CONSTRUCTION",
-                                        "hint": f"Kẻ {pid}M ⟂ {edge_id} để tìm mặt phẳng vuông góc giao tuyến",
+                                        "hint": f"Từ {pid} kẻ đường vuông góc tới {edge_id} để tìm mặt phẳng vuông góc giao tuyến",
                                     }
                                 )
                             else:
@@ -1510,7 +1512,7 @@ def _generate_candidates(
                                                             "overrides": {"plane": f"pl_orth_{other_id}{pid}{m_id}"},
                                                             "pending_id": None,
                                                             "origin": "AUXILIARY_CONSTRUCTION",
-                                                            "hint": f"Tạo mặt phẳng vuông góc với giao tuyến ({other_id}{pid}{m_id})",
+                                                            "hint": f"Tạo mặt phẳng vuông góc với giao tuyến qua {other_id}, {pid}, {m_id}",
                                                         }
                                                     )
                                                 if l_b is None:
@@ -1522,7 +1524,7 @@ def _generate_candidates(
                                                             "overrides": {"line": f"ln_{other_id}_{pid}"},
                                                             "pending_id": None,
                                                             "origin": "DERIVED_OBJECT",
-                                                            "hint": f"Dựng đường vuông góc phụ {other_id}{pid}",
+                                                            "hint": f"Dựng đường vuông góc phụ qua {other_id} và {pid}",
                                                         }
                                                     )
                                                 if aux_pl_id and l_a and l_b:
@@ -1534,7 +1536,7 @@ def _generate_candidates(
                                                             "overrides": None,
                                                             "pending_id": None,
                                                             "origin": "DERIVED_OBJECT",
-                                                            "hint": f"Chứng minh {edge_id} ⟂ mặt phẳng ({other_id}{pid}{m_id})",
+                                                            "hint": f"Chứng minh {edge_id} ⟂ {aux_pl_id}",
                                                         }
                                                     )
                             break

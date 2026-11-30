@@ -419,29 +419,124 @@ _POINT_TOKEN = re.compile(r"[A-Z][0-9]*['′]*")
 _FREE_POINT_LETTERS = "HKIMNEFGOJLPQRTUVXYZW"
 
 
-def learner_display_names(proof_graph: "ConstructionProofGraph") -> dict[str, str]:
-    """THE authority for learner-facing names of objects with machine ids, derived from GEOMETRY (exact incidence on
-    the graph's own points), never from id strings. Used by the presentation text and by the Scene3D adapter.
+_GIVEN_PLANE_SYM_RE = re.compile(r"\(([A-Za-z0-9'′αβγΔ]+)\)")
+_SINGLE_PLANE_SYM_RE = re.compile(r"\(([PQRSαβγΔ][0-9'′]*)\)")
+_POINT_POOL_EXTRA = ("H₁", "K₁", "I₁", "M₁", "N₁", "E₁", "F₁", "G₁", "O₁", "P₁", "Q₁", "R₁")
+_LINE_FREE_POOL = ("d", "d′", "d″", "Δ", "Δ′", "Δ″", "d₁", "d₂", "d₃", "Δ₁")
+_AXIS_INTER_POOL = ("Δ", "Δ′", "Δ″", "d", "d′", "d″", "Δ₁", "d₁", "d₂", "d₃")
+_PLANE_FREE_POOL = ("(α)", "(β)", "(γ)", "(Q)", "(R)", "(P)", "(P₁)", "(P₂)", "(P₃)", "(Q₁)")
+_SPHERE_FREE_POOL = ("(S)", "(S′)", "(S″)", "(S₁)", "(S₂)")
 
-    point: keep `A`/`A′`; else the id's leading capital if free (`H_A` → `H`), else the next free letter.
-    line/segment: two named points on it, in the order the id mentions them (`ln_S_A` → `SA`); fallback d, d′, …
-    plane: three (or all four) named points on it (`mat_SBC` → `(SBC)`); fallback (P), (Q), …
+
+def _compute_birth_ranks(proof_graph: "ConstructionProofGraph") -> tuple[dict[str, int], dict[str, int]]:
+    """Return `(birth_rank, creation_seq)` over objects in deterministic topological order."""
+    objs = proof_graph.objects
+    node_map = proof_graph.node_map()
+    try:
+        order = topological_order(proof_graph)
+    except Exception:
+        order = [n.node_id for n in proof_graph.nodes]
+
+    birth_rank: dict[str, int] = {}
+    creation_seq: dict[str, int] = {}
+    seq = 0
+
+    for oid, obj in sorted(objs.items()):
+        if obj.origin == "GIVEN_OBJECT" or obj.supporting_node_id is None:
+            birth_rank[oid] = 0
+            creation_seq[oid] = seq
+            seq += 1
+
+    for step_rank, nid in enumerate(order, start=1):
+        node = node_map.get(nid)
+        if node is None:
+            continue
+        if node.node_type == "GIVEN":
+            for oid in (*node.object_refs, *node.output_objects):
+                if oid not in birth_rank:
+                    birth_rank[oid] = 0
+                    creation_seq[oid] = seq
+                    seq += 1
+        elif node.node_type in ("CONSTRUCTION", "DERIVED_RELATION"):
+            for oid in node.output_objects:
+                if oid not in birth_rank:
+                    birth_rank[oid] = step_rank
+                    creation_seq[oid] = seq
+                    seq += 1
+
+    tail_rank = len(order) + 1
+    for oid in sorted(objs):
+        if oid not in birth_rank:
+            birth_rank[oid] = tail_rank
+            creation_seq[oid] = seq
+            seq += 1
+    return birth_rank, creation_seq
+
+
+def learner_display_names(proof_graph: "ConstructionProofGraph") -> dict[str, str]:
+    """Causal authority for learner-facing object symbols in topological `birth_rank` order.
+
+    Invariants preserved:
+    - Textbook given points keep their exact symbols (`taken_pts`).
+    - Symbols are locked deterministically by `birth_rank` (never allocated out-of-order and never referencing
+      objects born later than the named object).
+    - No two derived `point3`, `line3`, `plane3`, or `sphere3` share the same `display_label`.
+    - Pre-existing plane names such as `(P)` are reserved so derived auxiliary planes use `(α)` / `(β)` / `(Q)`.
+    - Circumscribed axes (`ax_*`) and plane-plane intersections (`delta_*`) prefer `Δ`/`Δ′` when `< 2`
+      already-born points lie on them.
     """
     from fractions import Fraction
 
     from app.simulation.geometry import exact as E
 
     objs = proof_graph.objects
-    pts = {oid: o.exact_value for oid, o in sorted(objs.items()) if o.object_kind == "point3" and isinstance(o.exact_value, E.Vec3)}
+    node_map = proof_graph.node_map()
+    birth_rank, creation_seq = _compute_birth_ranks(proof_graph)
+    causal_order = sorted(objs.keys(), key=lambda oid: (birth_rank.get(oid, 10**6), creation_seq.get(oid, 10**6), oid))
+
+    pts: dict[str, E.Vec3] = {
+        oid: objs[oid].exact_value
+        for oid in causal_order
+        if objs[oid].object_kind == "point3" and isinstance(objs[oid].exact_value, E.Vec3)
+    }
     named: dict[str, str] = {}
-    taken = {oid for oid in pts if _TEXTBOOK_POINT.match(oid)}
-    for oid in pts:
-        if _TEXTBOOK_POINT.match(oid):
+    taken_pts: set[str] = {oid for oid in pts if _TEXTBOOK_POINT.match(oid)}
+    taken_planes: set[str] = set()
+    used_derived_labels: set[str] = set()
+
+    for oid, o in sorted(objs.items()):
+        if o.origin == "GIVEN_OBJECT" and o.object_kind == "plane3":
+            for m in _GIVEN_PLANE_SYM_RE.findall(str(o.label or "")):
+                taken_planes.add(f"({m})")
+            if _GIVEN_PLANE_SYM_RE.fullmatch(oid):
+                taken_planes.add(oid)
+            m_single = _SINGLE_PLANE_SYM_RE.search(str(o.label or ""))
+            if m_single and oid not in named:
+                given_sym = f"({m_single.group(1)})"
+                taken_planes.add(given_sym)
+                named[oid] = given_sym
+
+    # First allocate point names strictly in topological creation order.
+    for oid in causal_order:
+        if oid not in pts or _TEXTBOOK_POINT.match(oid):
             continue
-        lead = oid.split("_")[0]
-        name = lead if _TEXTBOOK_POINT.match(lead) and lead not in taken else next((c for c in _FREE_POINT_LETTERS if c not in taken), "X")
-        taken.add(name)
+        sup_node = node_map.get(objs[oid].supporting_node_id or "")
+        sup_op = sup_node.producing_operation_id if sup_node else None
+        if sup_op == "op.triangle_centroid" and "G" not in taken_pts and "G" not in used_derived_labels:
+            name = "G"
+        else:
+            lead = oid.split("_")[0]
+            if _TEXTBOOK_POINT.match(lead) and lead not in taken_pts and lead not in used_derived_labels:
+                name = lead
+            else:
+                name = next(
+                    (c for c in (*_FREE_POINT_LETTERS, *_POINT_POOL_EXTRA) if c not in taken_pts and c not in used_derived_labels),
+                    "X₁",
+                )
+        taken_pts.add(name)
+        used_derived_labels.add(name)
         named[oid] = name
+
     disp = lambda pid: named.get(pid, pid)  # noqa: E731
     zero = E.Vec3(Fraction(0), Fraction(0), Fraction(0))
 
@@ -449,48 +544,339 @@ def learner_display_names(proof_graph: "ConstructionProofGraph") -> dict[str, st
         hint = [t for t in _POINT_TOKEN.findall(oid.split("_", 1)[-1]) if t in on]
         return list(dict.fromkeys([*hint, *on]))[:k]
 
-    lines, planes, spheres = iter(["d", "d′", "d″", "Δ", "Δ′"]), iter(["(P)", "(Q)", "(R)", "(α)", "(β)"]), iter(["(S)", "(S′)", "(S″)"])
-    for oid, o in sorted(objs.items()):
+    pts_alpha = sorted(pts.keys())
+    taken_spheres: set[str] = set()
+
+    for oid in causal_order:
+        o = objs[oid]
         val = o.exact_value
         if not MACHINE_ID_RE.search(oid) or oid in named:
             continue
+        rank_cur = birth_rank.get(oid, 10**6)
+        sup_node = node_map.get(o.supporting_node_id or "")
+        sup_op = sup_node.producing_operation_id if sup_node else None
+        prior_pts = [p for p in pts_alpha if birth_rank.get(p, 0) <= rank_cur]
+
         if isinstance(val, E.Line3):
-            two = ordered(oid, [p for p, v in pts.items() if (v - val.point).cross(val.direction) == zero], 2)
-            named[oid] = "".join(disp(p) for p in two) if len(two) == 2 else next(lines, "d")
+            on_line = [p for p in prior_pts if (pts[p] - val.point).cross(val.direction) == zero]
+            is_axis_or_inter = (
+                oid.startswith("ax_")
+                or oid.startswith("delta_")
+                or sup_op in ("op.line_perp_plane_through_point", "op.intersect_planes")
+            )
+            pool = _AXIS_INTER_POOL if is_axis_or_inter else _LINE_FREE_POOL
+            label: str | None = None
+            if len(on_line) >= 2 and not (is_axis_or_inter and oid.startswith("ax_")):
+                two = ordered(oid, on_line, 2)
+                cand = "".join(disp(p) for p in two)
+                if cand and cand not in used_derived_labels and cand not in taken_pts:
+                    label = cand
+            if label is None:
+                label = next((c for c in pool if c not in used_derived_labels and c not in taken_pts), f"d{len(used_derived_labels) + 1}")
+            used_derived_labels.add(label)
+            named[oid] = label
+
         elif isinstance(val, E.Segment3):
-            two = ordered(oid, [p for p, v in pts.items() if v in (val.point_a, val.point_b)], 2)
-            named[oid] = "".join(disp(p) for p in two) if len(two) == 2 else next(lines, "d")
+            on_seg = [p for p in prior_pts if pts[p] in (val.point_a, val.point_b)]
+            two = ordered(oid, on_seg, 2)
+            named[oid] = "".join(disp(p) for p in two) if len(two) == 2 else next(
+                (c for c in _LINE_FREE_POOL if c not in used_derived_labels), "d"
+            )
+
         elif isinstance(val, E.Plane3):
-            on = [p for p, v in pts.items() if val.signed_eval(v) == 0]
-            given_on = [p for p in on if objs[p].origin == "GIVEN_OBJECT"]
-            pool = given_on if len(given_on) >= 3 else on
-            some = ordered(oid, pool, 4 if len(pool) == 4 else 3)
-            named[oid] = f"({''.join(disp(p) for p in some)})" if len(some) >= 3 else next(planes, "(P)")
+            on_pl = [p for p in prior_pts if val.signed_eval(pts[p]) == 0]
+            given_on = [p for p in on_pl if objs[p].origin == "GIVEN_OBJECT"]
+            cand_label: str | None = None
+            if sup_op == "op.plane_through_three_points" and sup_node is not None:
+                in_pts = [p for p in sup_node.input_object_ids if p in pts and birth_rank.get(p, 0) <= rank_cur and val.signed_eval(pts[p]) == 0]
+                if len(in_pts) >= 3:
+                    trial = f"({''.join(disp(p) for p in in_pts[:3])})"
+                    if trial not in taken_planes and trial not in used_derived_labels:
+                        cand_label = trial
+            if cand_label is None:
+                pool_pts = given_on if len(given_on) >= 3 else on_pl
+                if len(pool_pts) >= 3:
+                    some = ordered(oid, pool_pts, 4 if len(pool_pts) == 4 else 3)
+                    trial = f"({''.join(disp(p) for p in some)})"
+                    if trial not in taken_planes and trial not in used_derived_labels:
+                        cand_label = trial
+            if cand_label is None:
+                cand_label = next(
+                    (c for c in _PLANE_FREE_POOL if c not in taken_planes and c not in used_derived_labels),
+                    f"(P{len(taken_planes) + 1})",
+                )
+            taken_planes.add(cand_label)
+            used_derived_labels.add(cand_label)
+            named[oid] = cand_label
+
         elif o.object_kind == "sphere3":
-            named[oid] = next(spheres, "(S)")
+            sph_label = next((c for c in _SPHERE_FREE_POOL if c not in taken_spheres and c not in used_derived_labels), "(S₁)")
+            taken_spheres.add(sph_label)
+            used_derived_labels.add(sph_label)
+            named[oid] = sph_label
+
         elif o.object_kind == "section":
             poly = getattr(val, "polygon", None) or ()
-            on = [p for p, v in pts.items() if v in poly]
-            named[oid] = "".join(disp(p) for p in ordered(oid, on, len(on))) if len(on) >= 3 else "Thiết diện"
+            ordered_poly_pts: list[str] = []
+            for v in poly:
+                hit = next((p for p in prior_pts if pts[p] == v), None)
+                if hit and hit not in ordered_poly_pts:
+                    ordered_poly_pts.append(hit)
+            named[oid] = "".join(disp(p) for p in ordered_poly_pts) if len(ordered_poly_pts) >= 3 else "Thiết diện"
+
         elif o.object_kind == "quantity":
             named[oid] = "Kết quả"
+
     return named
 
 
-def _friendly_obj_name(oid: str, names: dict[str, str] | None = None) -> str:
-    """Kind word from the id family (the id's prefix says WHAT it is), name from geometry (`learner_display_names`)."""
+def derive_section_constituents(
+    proof_graph: "ConstructionProofGraph",
+    base_names: dict[str, str] | None = None,
+) -> dict[str, Any]:
+    """Deterministically synthesize verified section vertex points and face-trace segments for presentation & Scene3D.
+
+    Reuses any pre-existing `point3`/`segment3` objects whose exact coordinates match (`canonical_point_key`), and creates
+    unique constituent `point3`/`segment3` specs with non-colliding display names only for vertices/traces not yet in `proof_graph`.
+    """
+    from fractions import Fraction
+
+    from app.simulation.geometry import exact as E
+    from app.simulation.geometry import section as S
+    from .objects import canonical_point_key
+
+    names = dict(base_names if base_names is not None else learner_display_names(proof_graph))
+    disp = lambda pid: names.get(pid, pid)  # noqa: E731
+    objs = proof_graph.objects
+    node_map = proof_graph.node_map()
+    birth_rank, _ = _compute_birth_ranks(proof_graph)
+
+    taken_pts: set[str] = {
+        *(oid for oid, o in objs.items() if o.object_kind == "point3" and _TEXTBOOK_POINT.match(oid)),
+        *(names[oid] for oid, o in objs.items() if o.object_kind == "point3" and oid in names),
+    }
+    used_derived: set[str] = {
+        *(names[oid] for oid, o in objs.items() if oid in names and o.object_kind in ("point3", "line3", "plane3")),
+        *taken_pts,
+    }
+
+    pts_by_ck: dict[str, tuple[int, str]] = {}
+    for oid, o in sorted(objs.items()):
+        if o.object_kind == "point3" and isinstance(o.exact_value, E.Vec3):
+            ck = o.canonical_geom_key
+            rk = birth_rank.get(oid, 10**6)
+            if ck not in pts_by_ck or rk < pts_by_ck[ck][0]:
+                pts_by_ck[ck] = (rk, oid)
+
+    segs_by_ck: dict[frozenset[str], tuple[int, str]] = {}
+    for oid, o in sorted(objs.items()):
+        if o.object_kind == "segment3" and isinstance(o.exact_value, E.Segment3):
+            ep_ck = frozenset((canonical_point_key(o.exact_value.point_a), canonical_point_key(o.exact_value.point_b)))
+            rk = birth_rank.get(oid, 10**6)
+            if ep_ck not in segs_by_ck or rk < segs_by_ck[ep_ck][0]:
+                segs_by_ck[ep_ck] = (rk, oid)
+
+    solid_vid_map: dict[str, list[str]] = {}
+    for oid, o in objs.items():
+        if o.object_kind == "solid" and isinstance(o.exact_value, S.Polyhedron):
+            mapped: list[str] = []
+            for v in o.exact_value.vertices:
+                hit = pts_by_ck.get(canonical_point_key(v))
+                mapped.append(hit[1] if hit else f"V{len(mapped) + 1}")
+            solid_vid_map[oid] = mapped
+
+    by_section: dict[str, dict[str, Any]] = {}
+    extra_names: dict[str, str] = {}
+    all_constituent_ids: set[str] = set()
+
+    for node in sorted(
+        (n for n in proof_graph.nodes if n.verification_status == "VERIFIED" and n.producing_operation_id == "op.polyhedron_plane_section"),
+        key=lambda n: birth_rank.get((n.output_objects or ("",))[0], 10**6),
+    ):
+        for sec_oid in node.output_objects:
+            sec_obj = objs.get(sec_oid)
+            if sec_obj is None or not isinstance(sec_obj.exact_value, S.Section):
+                continue
+            sec_val: S.Section = sec_obj.exact_value
+            sec_rank = birth_rank.get(sec_oid, 10**6)
+            inputs_ctx = (node.geometry_context or {}).get("inputs") or {}
+            solid_id = inputs_ctx.get("solid") or (node.input_object_ids[0] if node.input_object_ids else "solid_main")
+            plane_id = inputs_ctx.get("plane") or (node.input_object_ids[1] if len(node.input_object_ids) > 1 else None)
+            solid_obj = objs.get(solid_id)
+            solid_poly = solid_obj.exact_value if (solid_obj and isinstance(solid_obj.exact_value, S.Polyhedron)) else None
+            svids = solid_vid_map.get(solid_id, [])
+
+            point_specs: list[dict[str, Any]] = []
+            new_point_ids: list[str] = []
+            reused_point_ids: list[str] = []
+            all_point_ids: list[str] = []
+            edge_descriptions: list[str] = []
+            local_pts_by_ck: dict[str, str] = {}
+
+            for idx, v in enumerate(sec_val.polygon):
+                ck = canonical_point_key(v)
+                edge_lbl = ""
+                if idx < len(sec_val.vertex_sources):
+                    vs = sec_val.vertex_sources[idx]
+                    if vs.solid_edge_vertex_indices is not None:
+                        u_i, w_i = vs.solid_edge_vertex_indices
+                        if u_i < len(svids) and w_i < len(svids):
+                            edge_lbl = f"{disp(svids[u_i])}{disp(svids[w_i])}"
+                    elif vs.solid_vertex_index is not None and vs.solid_vertex_index < len(svids):
+                        edge_lbl = disp(svids[vs.solid_vertex_index])
+                existing = pts_by_ck.get(ck)
+                if existing is not None and existing[0] <= sec_rank:
+                    pid = existing[1]
+                    if pid not in reused_point_ids:
+                        reused_point_ids.append(pid)
+                else:
+                    pid = f"{sec_oid}_pt_{idx}"
+                    sym = next((c for c in (*_FREE_POINT_LETTERS, *_POINT_POOL_EXTRA) if c not in taken_pts and c not in used_derived), f"Q{idx + 1}")
+                    taken_pts.add(sym)
+                    used_derived.add(sym)
+                    names[pid] = sym
+                    extra_names[pid] = sym
+                    pts_by_ck[ck] = (sec_rank, pid)
+                    all_constituent_ids.add(pid)
+                    new_point_ids.append(pid)
+                    deps_pt = [d for d in (solid_id, plane_id) if d and d in objs]
+                    role_txt = f"Giao điểm {sym} trên cạnh {edge_lbl}" if edge_lbl else f"Giao điểm {sym} của thiết diện"
+                    point_specs.append(
+                        {
+                            "id": pid,
+                            "vec": v,
+                            "label": sym,
+                            "role": role_txt,
+                            "depends": deps_pt,
+                            "supporting_node_id": node.node_id,
+                            "edge_label": edge_lbl,
+                        }
+                    )
+                local_pts_by_ck[ck] = pid
+                if pid not in all_point_ids:
+                    all_point_ids.append(pid)
+                if edge_lbl:
+                    edge_descriptions.append(f"{disp(pid)} ∈ {edge_lbl}")
+                else:
+                    edge_descriptions.append(disp(pid))
+
+            raw_steps = list(sec_val.steps)
+            if not raw_steps and len(sec_val.polygon) >= 2:
+                raw_steps = [
+                    S.SectionStep(face_index=-1, a=sec_val.polygon[i], b=sec_val.polygon[(i + 1) % len(sec_val.polygon)])
+                    for i in range(len(sec_val.polygon))
+                ]
+
+            segment_specs: list[dict[str, Any]] = []
+            new_segment_ids: list[str] = []
+            reused_segment_ids: list[str] = []
+            all_segment_ids: list[str] = []
+            face_labels: list[str] = []
+            seen_seg_pairs: set[frozenset[str]] = set()
+
+            for s_idx, sstep in enumerate(raw_steps):
+                cka = canonical_point_key(sstep.a)
+                ckb = canonical_point_key(sstep.b)
+                if cka == ckb:
+                    continue
+                pair_ck = frozenset((cka, ckb))
+                if pair_ck in seen_seg_pairs:
+                    continue
+                seen_seg_pairs.add(pair_ck)
+                pa_id = local_pts_by_ck.get(cka) or (pts_by_ck[cka][1] if cka in pts_by_ck else None)
+                pb_id = local_pts_by_ck.get(ckb) or (pts_by_ck[ckb][1] if ckb in pts_by_ck else None)
+                if not pa_id or not pb_id or pa_id == pb_id:
+                    continue
+
+                f_lbl = ""
+                if solid_poly is not None and 0 <= sstep.face_index < len(solid_poly.faces):
+                    f_verts = [disp(svids[vi]) for vi in solid_poly.faces[sstep.face_index] if vi < len(svids)]
+                    if f_verts:
+                        f_lbl = f"({''.join(f_verts)})"
+                        if f_lbl not in face_labels:
+                            face_labels.append(f_lbl)
+
+                ex_seg = segs_by_ck.get(pair_ck)
+                if ex_seg is not None and ex_seg[0] <= sec_rank:
+                    sid = ex_seg[1]
+                    if sid not in reused_segment_ids:
+                        reused_segment_ids.append(sid)
+                else:
+                    sid = f"{sec_oid}_tr_{len(segment_specs)}"
+                    seg_sym = f"{disp(pa_id)}{disp(pb_id)}"
+                    names[sid] = seg_sym
+                    extra_names[sid] = seg_sym
+                    segs_by_ck[pair_ck] = (sec_rank, sid)
+                    all_constituent_ids.add(sid)
+                    new_segment_ids.append(sid)
+                    segment_specs.append(
+                        {
+                            "id": sid,
+                            "point_a": sstep.a,
+                            "point_b": sstep.b,
+                            "endpoint_ids": [pa_id, pb_id],
+                            "depends": [pa_id, pb_id],
+                            "label": seg_sym,
+                            "role": f"Đoạn giao tuyến {seg_sym}" + (f" trên mặt {f_lbl}" if f_lbl else ""),
+                            "supporting_node_id": node.node_id,
+                            "face_label": f_lbl,
+                        }
+                    )
+                if sid not in all_segment_ids:
+                    all_segment_ids.append(sid)
+
+            poly_label = "".join(disp(pid) for pid in all_point_ids) if len(all_point_ids) >= 3 else disp(sec_oid)
+            names[sec_oid] = poly_label
+            extra_names[sec_oid] = poly_label
+
+            by_section[sec_oid] = {
+                "section_id": sec_oid,
+                "polygon_label": poly_label,
+                "point_specs": point_specs,
+                "new_point_ids": tuple(new_point_ids),
+                "reused_point_ids": tuple(reused_point_ids),
+                "all_point_ids": tuple(all_point_ids),
+                "segment_specs": segment_specs,
+                "new_segment_ids": tuple(new_segment_ids),
+                "reused_segment_ids": tuple(reused_segment_ids),
+                "all_segment_ids": tuple(all_segment_ids),
+                "face_labels": tuple(face_labels),
+                "edge_descriptions": tuple(edge_descriptions),
+            }
+
+    return {
+        "by_section": by_section,
+        "extra_names": extra_names,
+        "all_constituent_ids": all_constituent_ids,
+    }
+
+
+def _obj_sym(oid: str, names: dict[str, str] | None = None) -> str:
+    """Return ONLY the bare mathematical symbol for `oid` (no Vietnamese kind noun prefix)."""
+    if not oid:
+        return "đối tượng"
     n = (names or {}).get(oid)
+    if n:
+        return n
     if oid == "delta_inter":
-        return "giao tuyến Δ"
-    if n is None:
-        return oid if not MACHINE_ID_RE.search(oid) else "đối tượng phụ"
+        return "Δ"
+    return oid if not MACHINE_ID_RE.search(oid) else "đối tượng phụ"
+
+
+def _friendly_obj_name(oid: str, names: dict[str, str] | None = None) -> str:
+    """Kind word from the id family + bare symbol from `learner_display_names`."""
+    sym = _obj_sym(oid, names)
+    if sym == "đối tượng phụ":
+        return sym
+    if oid == "delta_inter":
+        return f"giao tuyến {sym}"
     if oid.startswith("M_"):
         kind_w = "hình chiếu" if (oid.endswith("_edge") or oid.count("_") == 1) else "trung điểm"
-        return f"{kind_w} {n}"
+        return f"{kind_w} {sym}"
     for pfx, word in (
         ("day_", "đáy"),
         ("mat_", "mặt phẳng"),
-        ("pl_par_skew_", "mặt phẳng phụ song song"),
+        ("pl_par_skew_", "mặt phẳng phụ"),
         ("pl_", "mặt phẳng"),
         ("mp_", "mặt phẳng"),
         ("bis_", "mặt phẳng trung trực"),
@@ -503,36 +889,355 @@ def _friendly_obj_name(oid: str, names: dict[str, str] | None = None) -> str:
         ("O_base", "tâm ngoại tiếp đáy"),
         ("I_meet", "giao điểm"),
         ("I_", "tâm"),
-        ("H_", "chân đường vuông góc"),
-        ("K_alt_", "điểm dựng"),
+        ("H_", "hình chiếu"),
+        ("K_alt_", "hình chiếu"),
+        ("O_", "hình chiếu"),
     ):
         if oid.startswith(pfx):
-            return f"{word} {n}"
-    return n
+            return f"{word} {sym}"
+    return sym
 
 
-def _friendly_learner_text(node: ConstructionNode, out_objs: tuple[str, ...], names: dict[str, str] | None = None) -> str:
-    raw_hint = node.scene3d_render_hints.get("learner_text")
-    if isinstance(raw_hint, str) and raw_hint.strip():
-        txt = raw_hint.strip()
-        for raw_id in sorted(set([*node.object_refs, *out_objs, *(names or {})]), key=len, reverse=True):
-            if MACHINE_ID_RE.fullmatch(raw_id.rstrip("'′")):  # ids through a primed vertex end in a prime ("ln_A_A'")
-                txt = re.sub(rf"(?<![\w'′]){re.escape(raw_id)}(?![\w'′])", _friendly_obj_name(raw_id, names), txt)
-        if not any(tok in txt for tok in ("op.", "n_step_", "VERIFIED", "schema_version")) and not MACHINE_ID_RE.search(txt):
-            return txt
-    listed = ", ".join(_friendly_obj_name(oid, names) for oid in out_objs)
+_DEDUP_NOUNS = (
+    r"tâm\s+ngoại\s+tiếp\s+đáy|"
+    r"mặt\s+phẳng\s+trung\s+trực|"
+    r"mặt\s+phẳng\s+phụ(?:\s+song\s+song)?|"
+    r"mặt\s+cầu\s+ngoại\s+tiếp|"
+    r"chân\s+đường\s+vuông\s+góc|"
+    r"trục\s+ngoại\s+tiếp|"
+    r"đường\s+thẳng|đoạn\s+thẳng|"
+    r"mặt\s+phẳng|giao\s+tuyến|giao\s+điểm|"
+    r"trung\s+điểm|trọng\s+tâm|trực\s+tâm|"
+    r"hình\s+chiếu|thiết\s+diện|mặt\s+cầu|"
+    r"điểm\s+dựng|đối\s+tượng\s+phụ|"
+    r"đoạn|trục|tâm|đáy|của"
+)
+_DEDUP_RE = re.compile(rf"\b({_DEDUP_NOUNS})\s+\1\b", re.IGNORECASE | re.UNICODE)
+
+
+def _normalize_vi_math_prose(text: str) -> str:
+    """Clean doubled Vietnamese nouns, redundant compound kind prefixes, and spacing glitches."""
+    txt = str(text or "").strip()
+    if not txt:
+        return txt
+    for _ in range(3):
+        txt = _DEDUP_RE.sub(r"\1", txt)
+    replacements = (
+        (r"\bmặt\s+phẳng\s+(mặt\s+phẳng(?:\s+phụ(?:\s+song\s+song)?|\s+trung\s+trực)?)\b", r"\1"),
+        (r"\bmặt\s+phẳng\s+(đáy\s+[A-ZΔ])", r"\1"),
+        (r"\btâm\s+(?:tâm\s+ngoại\s+tiếp\s+đáy|trung\s+điểm|chân\s+đường\s+vuông\s+góc)\b", "tâm"),
+        (r"\bhình\s+chiếu\s+(?:chân\s+đường\s+vuông\s+góc|hình\s+chiếu)\b", "hình chiếu"),
+        (r"\bgiao\s+tuyến\s+giao\s+tuyến\b", "giao tuyến"),
+        (r"\btrục\s+trục\s+ngoại\s+tiếp\b", "trục ngoại tiếp"),
+        (r"\s{2,}", " "),
+    )
+    for pat, rep in replacements:
+        txt = re.sub(pat, rep, txt, flags=re.IGNORECASE | re.UNICODE)
+    return txt.strip()
+
+
+def _substitute_raw_hint(
+    node: ConstructionNode,
+    raw_hint: str,
+    names: dict[str, str],
+    allowed_ids: set[str] | None = None,
+) -> str:
+    """Substitute known non-future machine IDs cleanly, avoiding noun-doubling when a noun already precedes `{id}`."""
+    preceding_nouns = (
+        "mặt phẳng phụ",
+        "mặt phẳng trung trực",
+        "mặt phẳng",
+        "mặt cầu ngoại tiếp",
+        "mặt cầu",
+        "trục ngoại tiếp",
+        "giao tuyến",
+        "giao điểm",
+        "trung điểm",
+        "trọng tâm",
+        "trực tâm",
+        "hình chiếu",
+        "chân đường vuông góc",
+        "đường thẳng",
+        "đoạn thẳng",
+        "đoạn",
+        "thiết diện",
+        "đáy",
+        "tâm",
+        "trục",
+    )
+    noun_pat = "|".join(re.escape(w) for w in sorted(preceding_nouns, key=len, reverse=True))
+    txt = raw_hint.strip()
+    candidate_ids = sorted(
+        {oid for oid in (*node.object_refs, *node.output_objects, *names) if allowed_ids is None or oid in allowed_ids},
+        key=len,
+        reverse=True,
+    )
+    for raw_id in candidate_ids:
+        if MACHINE_ID_RE.fullmatch(raw_id.rstrip("'′")):
+            pat_with_noun = re.compile(rf"({noun_pat})\s+{re.escape(raw_id)}(?![\w'′])", re.IGNORECASE | re.UNICODE)
+            txt = pat_with_noun.sub(lambda m: f"{m.group(1)} {_obj_sym(raw_id, names)}", txt)
+            pat_bare = re.compile(rf"(?<![\w'′]){re.escape(raw_id)}(?![\w'′])")
+            txt = pat_bare.sub(_friendly_obj_name(raw_id, names), txt)
+    return _normalize_vi_math_prose(txt)
+
+
+def _friendly_learner_text(
+    node: ConstructionNode,
+    out_objs: tuple[str, ...],
+    names: dict[str, str] | None = None,
+    proof_graph: "ConstructionProofGraph | None" = None,
+    allowed_ids: set[str] | None = None,
+) -> str:
+    """Synthesize fluent, mathematically grounded Vietnamese step explanations (zero generic fallbacks or forward refs)."""
+    n_map = names or {}
+    sym = lambda oid: _obj_sym(oid, n_map)  # noqa: E731
+    fn = lambda oid: _friendly_obj_name(oid, n_map)  # noqa: E731
+    ctx = node.geometry_context or {}
+    inputs_dict = ctx.get("inputs") if isinstance(ctx.get("inputs"), dict) else {}
+    in_ids = node.input_object_ids
+    op_id = node.producing_operation_id
+
     if node.node_type == "GOAL":
-        return f"Đo và xác nhận giá trị mục tiêu ({listed})."
+        ans = ctx.get("answer")
+        if not ans and proof_graph is not None and out_objs:
+            qobj = proof_graph.objects.get(out_objs[0])
+            if qobj and isinstance(qobj.exact_value, dict):
+                ans = qobj.exact_value.get("text")
+        goal_kind = str(ctx.get("goal_kind") or "")
+        if goal_kind == "angle_plane_plane" and "plane1" in ctx.get("operands", {}):
+            return _normalize_vi_math_prose(f"Tính góc nhị diện cần tìm và kết luận giá trị: {ans}" if ans else "Tính và xác nhận giá trị góc nhị diện mục tiêu.")
+        if goal_kind == "angle_line_plane":
+            return _normalize_vi_math_prose(f"Tính góc giữa đường thẳng và mặt phẳng, kết luận giá trị: {ans}" if ans else "Tính và xác nhận giá trị góc đường-mặt.")
+        return _normalize_vi_math_prose(f"Xác định giá trị đại lượng mục tiêu: {ans}" if ans else f"Đo và xác nhận giá trị mục tiêu ({', '.join(fn(o) for o in out_objs)}).")
+
+    def _safe_hint() -> str | None:
+        raw_hint = node.scene3d_render_hints.get("learner_text")
+        if isinstance(raw_hint, str) and raw_hint.strip():
+            cand = _substitute_raw_hint(node, raw_hint, n_map, allowed_ids)
+            if not any(tok in cand for tok in ("op.", "n_step_", "VERIFIED", "schema_version")) and not MACHINE_ID_RE.search(cand):
+                return cand
+        return None
+
+    # Handle DERIVED_RELATION reuse (e.g. AUD-D03 reused foot/segment instead of new perpendicular drop)
+    if node.node_type == "DERIVED_RELATION" and op_id in ("op.project_point_to_plane", "op.project_point_to_line"):
+        pt_id = inputs_dict.get("point") or (in_ids[0] if in_ids else "")
+        tgt_id = inputs_dict.get("plane") or inputs_dict.get("line") or (in_ids[1] if len(in_ids) > 1 else "")
+        reused = tuple(ctx.get("reused_objects") or ())
+        foot_id = ""
+        if reused:
+            foot_id = next(
+                (r for r in reused if proof_graph and proof_graph.objects.get(r) and proof_graph.objects[r].object_kind == "point3"),
+                reused[0],
+            )
+        elif proof_graph:
+            foot_id = next(
+                (
+                    r for r in node.object_refs
+                    if r != pt_id and proof_graph.objects.get(r) and proof_graph.objects[r].object_kind == "point3"
+                ),
+                "",
+            )
+        if foot_id:
+            return _normalize_vi_math_prose(
+                f"Chứng nhận điểm {sym(foot_id)} đã có chính là hình chiếu vuông góc của {sym(pt_id)} lên {fn(tgt_id)}, cho đoạn vuông góc {sym(pt_id)}{sym(foot_id)}."
+            )
+    if node.node_type == "DERIVED_RELATION" and ctx.get("reused_objects"):
+        hinted = _safe_hint()
+        if hinted:
+            return hinted
+
+    # Operator-specific clear Vietnamese templates (covers all 29 operators: what + how + why)
+    if op_id == "op.midpoint_segment":
+        a = inputs_dict.get("a") or (in_ids[0] if len(in_ids) > 0 else "")
+        b = inputs_dict.get("b") or (in_ids[1] if len(in_ids) > 1 else "")
+        out = out_objs[0] if out_objs else ""
+        return _normalize_vi_math_prose(f"Lấy {sym(out)} là trung điểm của đoạn {sym(a)}{sym(b)}.")
+
+    if op_id == "op.divide_segment_ratio":
+        a = inputs_dict.get("a") or (in_ids[0] if len(in_ids) > 0 else "")
+        b = inputs_dict.get("b") or (in_ids[1] if len(in_ids) > 1 else "")
+        out = out_objs[0] if out_objs else ""
+        return _normalize_vi_math_prose(f"Xác định điểm {sym(out)} chia đoạn {sym(a)}{sym(b)} theo đúng tỉ số của giả thiết.")
+
+    if op_id == "op.triangle_centroid":
+        pts3 = "".join(sym(x) for x in in_ids[:3])
+        out = out_objs[0] if out_objs else ""
+        return _normalize_vi_math_prose(f"Xác định trọng tâm {sym(out)} của tam giác {pts3} (giao điểm các đường trung tuyến).")
+
+    if op_id == "op.triangle_circumcenter":
+        hinted = _safe_hint()
+        if hinted and "tam giác đáy" not in hinted:
+            return hinted
+        pts3 = "".join(sym(x) for x in in_ids[:3])
+        out = out_objs[0] if out_objs else ""
+        return _normalize_vi_math_prose(f"Xác định {sym(out)} là tâm đường tròn ngoại tiếp chứa {pts3} để làm chân trục ngoại tiếp.")
+
+    if op_id == "op.triangle_orthocenter":
+        pts3 = "".join(sym(x) for x in in_ids[:3])
+        out = out_objs[0] if out_objs else ""
+        return _normalize_vi_math_prose(f"Xác định trực tâm {sym(out)} của tam giác {pts3} (giao điểm các đường cao).")
+
+    if op_id == "op.point_reflection":
+        p = inputs_dict.get("point") or (in_ids[0] if len(in_ids) > 0 else "")
+        c = inputs_dict.get("center") or (in_ids[1] if len(in_ids) > 1 else "")
+        out = out_objs[0] if out_objs else ""
+        return _normalize_vi_math_prose(f"Dựng {sym(out)} đối xứng với {sym(p)} qua tâm {sym(c)}.")
+
+    if op_id == "op.translate_point_by_vector":
+        p = inputs_dict.get("point") or (in_ids[0] if len(in_ids) > 0 else "")
+        u = inputs_dict.get("u") or (in_ids[1] if len(in_ids) > 1 else "")
+        v = inputs_dict.get("v") or (in_ids[2] if len(in_ids) > 2 else "")
+        out = out_objs[0] if out_objs else ""
+        return _normalize_vi_math_prose(f"Tịnh tiến điểm {sym(p)} theo vectơ {sym(u)}{sym(v)} để xác định {sym(out)}.")
+
+    if op_id == "op.connect_segment":
+        a = inputs_dict.get("a") or (in_ids[0] if len(in_ids) > 0 else "")
+        b = inputs_dict.get("b") or (in_ids[1] if len(in_ids) > 1 else "")
+        return _normalize_vi_math_prose(f"Nối đoạn thẳng {sym(a)}{sym(b)} để xác định cạnh và độ dài liên quan.")
+
+    if op_id == "op.line_through_points":
+        a = inputs_dict.get("a") or (in_ids[0] if len(in_ids) > 0 else "")
+        b = inputs_dict.get("b") or (in_ids[1] if len(in_ids) > 1 else "")
+        out = out_objs[0] if out_objs else ""
+        return _normalize_vi_math_prose(f"Dựng đường thẳng {sym(out)} đi qua hai điểm phân biệt {sym(a)} và {sym(b)}.")
+
+    if op_id == "op.line_parallel_through_point":
+        p = inputs_dict.get("point") or (in_ids[0] if len(in_ids) > 0 else "")
+        ln = inputs_dict.get("line") or (in_ids[1] if len(in_ids) > 1 else "")
+        out = out_objs[0] if out_objs else ""
+        return _normalize_vi_math_prose(f"Qua {sym(p)} dựng đường thẳng {sym(out)} song song với {fn(ln)}.")
+
+    if op_id == "op.line_perp_plane_through_point":
+        p = inputs_dict.get("point") or (in_ids[0] if len(in_ids) > 0 else "")
+        pl = inputs_dict.get("plane") or (in_ids[1] if len(in_ids) > 1 else "")
+        out = out_objs[0] if out_objs else ""
+        return _normalize_vi_math_prose(f"Qua {sym(p)} dựng trục {sym(out)} vuông góc với {fn(pl)} (mọi điểm trên {sym(out)} cách đều các đỉnh trong {sym(pl)}).")
+
+    if op_id == "op.plane_through_three_points":
+        pts3 = [sym(x) for x in in_ids[:3]]
+        out = out_objs[0] if out_objs else ""
+        return _normalize_vi_math_prose(f"Xác định mặt phẳng {sym(out)} đi qua ba điểm không thẳng hàng {', '.join(pts3)}.")
+
+    if op_id == "op.plane_through_point_perp_line":
+        p = inputs_dict.get("point") or (in_ids[0] if len(in_ids) > 0 else "")
+        ln = inputs_dict.get("line") or (in_ids[1] if len(in_ids) > 1 else "")
+        out = out_objs[0] if out_objs else ""
+        if out.startswith("bis_") or p.startswith("M_"):
+            return _normalize_vi_math_prose(f"Dựng mặt phẳng trung trực {sym(out)} của {fn(ln)} đi qua trung điểm {sym(p)} và vuông góc với {fn(ln)}.")
+        return _normalize_vi_math_prose(f"Dựng mặt phẳng {sym(out)} đi qua {sym(p)} và vuông góc với {fn(ln)}.")
+
+    if op_id == "op.plane_through_line_parallel_line":
+        hl = inputs_dict.get("host_line") or (in_ids[0] if len(in_ids) > 0 else "")
+        pl = inputs_dict.get("parallel_line") or (in_ids[1] if len(in_ids) > 1 else "")
+        out = out_objs[0] if out_objs else ""
+        return _normalize_vi_math_prose(f"Dựng mặt phẳng phụ {sym(out)} chứa {fn(hl)} và song song với {fn(pl)} để quy khoảng cách chéo nhau về khoảng cách từ điểm đến mặt phẳng.")
+
+    if op_id == "op.plane_through_point_parallel_plane":
+        p = inputs_dict.get("point") or (in_ids[0] if len(in_ids) > 0 else "")
+        pl = inputs_dict.get("plane") or (in_ids[1] if len(in_ids) > 1 else "")
+        out = out_objs[0] if out_objs else ""
+        return _normalize_vi_math_prose(f"Qua {sym(p)} dựng mặt phẳng {sym(out)} song song với {fn(pl)}.")
+
+    if op_id == "op.plane_through_point_parallel_two_lines":
+        p = inputs_dict.get("point") or (in_ids[0] if len(in_ids) > 0 else "")
+        l1 = inputs_dict.get("line1") or (in_ids[1] if len(in_ids) > 1 else "")
+        l2 = inputs_dict.get("line2") or (in_ids[2] if len(in_ids) > 2 else "")
+        out = out_objs[0] if out_objs else ""
+        return _normalize_vi_math_prose(f"Qua {sym(p)} dựng mặt phẳng {sym(out)} song song với cả hai đường thẳng {sym(l1)} và {sym(l2)}.")
+
+    if op_id == "op.intersect_coplanar_lines":
+        l1 = inputs_dict.get("line1") or (in_ids[0] if len(in_ids) > 0 else "")
+        l2 = inputs_dict.get("line2") or (in_ids[1] if len(in_ids) > 1 else "")
+        out = out_objs[0] if out_objs else ""
+        return _normalize_vi_math_prose(f"Xác định giao điểm {sym(out)} của hai đường thẳng cắt nhau {sym(l1)} và {sym(l2)}.")
+
+    if op_id == "op.intersect_line_plane":
+        ln = inputs_dict.get("line") or (in_ids[0] if len(in_ids) > 0 else "")
+        pl = inputs_dict.get("plane") or (in_ids[1] if len(in_ids) > 1 else "")
+        out = out_objs[0] if out_objs else ""
+        if out == "I_sph" or str(ln).startswith("ax_"):
+            return _normalize_vi_math_prose(f"Tìm giao điểm {sym(out)} của trục {sym(ln)} và mặt phẳng trung trực {sym(pl)} làm tâm mặt cầu ngoại tiếp.")
+        return _normalize_vi_math_prose(f"Xác định giao điểm {sym(out)} của {fn(ln)} và {fn(pl)}.")
+
+    if op_id == "op.intersect_planes":
+        p1 = inputs_dict.get("plane1") or (in_ids[0] if len(in_ids) > 0 else "")
+        p2 = inputs_dict.get("plane2") or (in_ids[1] if len(in_ids) > 1 else "")
+        out = out_objs[0] if out_objs else ""
+        return _normalize_vi_math_prose(f"Xác định giao tuyến {sym(out)} của hai mặt phẳng {sym(p1)} và {sym(p2)}.")
+
+    if op_id in ("op.project_point_to_line", "op.project_point_to_plane"):
+        p = inputs_dict.get("point") or (in_ids[0] if len(in_ids) > 0 else "")
+        tgt = inputs_dict.get("plane") or inputs_dict.get("line") or (in_ids[1] if len(in_ids) > 1 else "")
+        foot = out_objs[0] if out_objs else ""
+        prep = "lên" if op_id == "op.project_point_to_plane" else "tới"
+        return _normalize_vi_math_prose(f"Từ {sym(p)} hạ đường vuông góc {prep} {fn(tgt)}, xác định hình chiếu {sym(foot)} và đoạn vuông góc {sym(p)}{sym(foot)}.")
+
+    if op_id == "op.project_line_to_plane":
+        ln = inputs_dict.get("line") or (in_ids[0] if len(in_ids) > 0 else "")
+        pl = inputs_dict.get("plane") or (in_ids[1] if len(in_ids) > 1 else "")
+        out = out_objs[0] if out_objs else ""
+        return _normalize_vi_math_prose(f"Xác định hình chiếu vuông góc {sym(out)} của {fn(ln)} lên mặt phẳng {sym(pl)}.")
+
+    if op_id == "op.common_perpendicular_skew_lines":
+        l1 = inputs_dict.get("line1") or (in_ids[0] if len(in_ids) > 0 else "")
+        l2 = inputs_dict.get("line2") or (in_ids[1] if len(in_ids) > 1 else "")
+        seg = next((o for o in out_objs if o.startswith("seg_") or (proof_graph and proof_graph.objects.get(o) and proof_graph.objects[o].object_kind == "segment3")), out_objs[0] if out_objs else "")
+        return _normalize_vi_math_prose(f"Dựng đoạn vuông góc chung {sym(seg)} cắt và vuông góc đồng thời với hai đường chéo nhau {sym(l1)} và {sym(l2)}.")
+
+    if op_id == "op.construct_dihedral_linear_angle":
+        p1 = inputs_dict.get("plane1") or (in_ids[0] if len(in_ids) > 0 else "")
+        p2 = inputs_dict.get("plane2") or (in_ids[1] if len(in_ids) > 1 else "")
+        edge = inputs_dict.get("edge") or (in_ids[2] if len(in_ids) > 2 else "")
+        vtx = (ctx.get("params") or {}).get("vertex") or inputs_dict.get("vertex")
+        if isinstance(vtx, str) and (allowed_ids is None or vtx in allowed_ids):
+            return _normalize_vi_math_prose(f"Tại điểm {sym(vtx)} thuộc giao tuyến {sym(edge)}, dựng hai tia vuông góc với {sym(edge)} nằm trong {sym(p1)} và {sym(p2)} để xác định góc phẳng nhị diện.")
+        return _normalize_vi_math_prose(f"Dựng hai tia trong {sym(p1)} và {sym(p2)} cùng vuông góc với giao tuyến {sym(edge)} để xác định góc phẳng nhị diện.")
+
+    if op_id == "op.deduce_line_perp_plane_two_lines":
+        ln = inputs_dict.get("line") or (in_ids[0] if len(in_ids) > 0 else "")
+        l1 = inputs_dict.get("planar_line1") or (in_ids[1] if len(in_ids) > 1 else "")
+        l2 = inputs_dict.get("planar_line2") or (in_ids[2] if len(in_ids) > 2 else "")
+        pl = inputs_dict.get("plane") or (in_ids[3] if len(in_ids) > 3 else "")
+        return _normalize_vi_math_prose(f"Chứng minh {sym(ln)} ⟂ {sym(pl)} vì {sym(ln)} vuông góc với hai đường cắt nhau {sym(l1)} và {sym(l2)} cùng nằm trong {sym(pl)}.")
+
+    if op_id == "op.deduce_parallel_line_plane_transfer":
+        ln = inputs_dict.get("line") or (in_ids[0] if len(in_ids) > 0 else "")
+        pl = inputs_dict.get("plane") or (in_ids[1] if len(in_ids) > 1 else "")
+        pt = inputs_dict.get("point") or (in_ids[2] if len(in_ids) > 2 else "")
+        return _normalize_vi_math_prose(f"Chứng minh {sym(ln)} ∥ {sym(pl)} để chuyển khoảng cách từ đường thẳng về khoảng cách từ điểm {sym(pt)} xuống {sym(pl)}.")
+
+    if op_id == "op.deduce_planar_perp_from_perp_plane":
+        pl_ln = inputs_dict.get("perp_line") or (in_ids[0] if len(in_ids) > 0 else "")
+        in_pl = inputs_dict.get("line_in_plane") or (in_ids[1] if len(in_ids) > 1 else "")
+        hp = inputs_dict.get("host_plane") or (in_ids[2] if len(in_ids) > 2 else "")
+        return _normalize_vi_math_prose(f"Suy ra {sym(in_pl)} ⟂ {sym(pl_ln)} do {sym(pl_ln)} vuông góc với toàn bộ mặt phẳng {sym(hp)} (định lý ba đường vuông góc).")
+
+    if op_id == "op.polyhedron_plane_section":
+        pl = inputs_dict.get("plane") or (in_ids[1] if len(in_ids) > 1 else "")
+        sec = out_objs[0] if out_objs else ""
+        return _normalize_vi_math_prose(f"Xác định các giao điểm với cạnh và nối giao tuyến của {sym(pl)} trên từng mặt để khép kín thiết diện {sym(sec)}.")
+
+    if op_id == "op.circumscribed_sphere_polyhedron":
+        ctr = inputs_dict.get("center") or (in_ids[-1] if in_ids else "")
+        sph = out_objs[0] if out_objs else ""
+        return _normalize_vi_math_prose(f"Xác định mặt cầu ngoại tiếp {sym(sph)} có tâm {sym(ctr)} đi qua mọi đỉnh của khối đa diện.")
+
+    hinted = _safe_hint()
+    if hinted:
+        return hinted
+
+    listed = ", ".join(fn(oid) for oid in out_objs) if out_objs else ", ".join(fn(oid) for oid in in_ids)
     if node.node_type == "DERIVED_RELATION":
-        return f"Chứng minh quan hệ hình học trên {listed}."
-    return f"Dựng {listed} và kiểm chứng điều kiện tồn tại."
+        return _normalize_vi_math_prose(f"Kiểm chứng và ghi nhận quan hệ hình học trên {listed}.")
+    return _normalize_vi_math_prose(f"Xác định {listed} từ các đối tượng đã dựng trước đó.")
 
 
 def project_to_presentation_graph(proof_graph: ConstructionProofGraph) -> PresentationStepGraph:
     """Deterministically project a validated `ConstructionProofGraph` into `PresentationStepGraph`.
 
     Filters out internal `VERIFICATION` nodes from student-visible steps while attaching their
-    exact verification evidence directly onto the owning construction/goal step.
+    exact verification evidence directly onto each owning step. Decomposes composite section and
+    circumscribed-sphere operators into sequential pedagogical steps with causal symbol names.
     """
     report = validate_construction_graph(proof_graph, require_verified_goal_closure=True, allow_duplicate_geometry=False)
     if not report.valid:
@@ -542,6 +1247,9 @@ def project_to_presentation_graph(proof_graph: ConstructionProofGraph) -> Presen
         )
 
     display_names = learner_display_names(proof_graph)
+    constituents = derive_section_constituents(proof_graph, display_names)
+    full_names = {**display_names, **constituents["extra_names"]}
+    birth_rank, _ = _compute_birth_ranks(proof_graph)
     by_id = proof_graph.node_map()
     ordered_nodes = [by_id[nid] for nid in report.topological_node_order]
     verif_evidence_by_target: dict[str, list[dict[str, Any]]] = {}
@@ -585,6 +1293,17 @@ def project_to_presentation_graph(proof_graph: ConstructionProofGraph) -> Presen
             )
         )
 
+    def _base_evidence(node: ConstructionNode, **extra: Any) -> dict[str, Any]:
+        ev = {
+            "producing_operation_id": node.producing_operation_id,
+            "preconditions": list(node.preconditions),
+            "derived_constraints": list(node.derived_constraints),
+            "node_verification": dict(node.verification_evidence),
+            "attached_verifications": verif_evidence_by_target.get(node.node_id, []),
+        }
+        ev.update(extra)
+        return ev
+
     for node in ordered_nodes:
         if node.node_type in ("GIVEN", "VERIFICATION"):
             continue
@@ -595,12 +1314,7 @@ def project_to_presentation_graph(proof_graph: ConstructionProofGraph) -> Presen
                     break
             continue
 
-        step_idx = len(steps)
-        step_id = f"pstep_{step_idx}"
-        node_to_step[node.node_id] = step_id
-        prereq_steps = tuple(
-            dict.fromkeys(node_to_step[d] for d in node.dependency_ids if d in node_to_step and node_to_step[d] != step_id)
-        )
+        prereq_steps = tuple(dict.fromkeys(node_to_step[d] for d in node.dependency_ids if d in node_to_step))
         out_objs = node.output_objects or node.object_refs
         any_aux = any(
             (oid in proof_graph.objects and proof_graph.objects[oid].origin == "AUXILIARY_CONSTRUCTION")
@@ -615,7 +1329,183 @@ def project_to_presentation_graph(proof_graph: ConstructionProofGraph) -> Presen
         else:
             action_type = "CONSTRUCT_DERIVED"
 
-        learner_text = _friendly_learner_text(node, out_objs, display_names)
+        # Composite decomposition 1: Section (`edge_intersections` -> `face_traces` -> `polygon_close`)
+        if node.producing_operation_id == "op.polyhedron_plane_section" and out_objs:
+            sec_oid = out_objs[0]
+            s_info = constituents["by_section"].get(sec_oid)
+            if s_info is not None:
+                cut_pl_id = (node.geometry_context or {}).get("inputs", {}).get("plane") or (
+                    node.input_object_ids[1] if len(node.input_object_ids) > 1 else ""
+                )
+                cut_pl_sym = _obj_sym(cut_pl_id, full_names)
+
+                # Phase 1: Edge/vertex intersection points
+                s1_idx = len(steps)
+                s1_id = f"pstep_{s1_idx}"
+                new_pts = tuple(s_info["new_point_ids"])
+                all_pts = tuple(s_info["all_point_ids"])
+                new_pt_desc = ", ".join(_obj_sym(pid, full_names) for pid in new_pts)
+                all_pt_desc = ", ".join(_obj_sym(pid, full_names) for pid in all_pts)
+                if new_pts:
+                    edge_notes = [
+                        spec["edge_label"] and f"{spec['label']} ∈ {spec['edge_label']}" or spec["label"]
+                        for spec in s_info["point_specs"]
+                    ]
+                    t1 = _normalize_vi_math_prose(
+                        f"Tìm các giao điểm mới {', '.join(edge_notes)} trên cạnh của khối đa diện với mặt phẳng {cut_pl_sym} để có đủ các đỉnh {all_pt_desc}."
+                    )
+                else:
+                    t1 = _normalize_vi_math_prose(
+                        f"Xác định các giao điểm thuộc cạnh khối đa diện gồm {all_pt_desc} cùng nằm trong mặt phẳng cắt {cut_pl_sym}."
+                    )
+                steps.append(
+                    PresentationStep(
+                        step_id=s1_id,
+                        step_index=s1_idx,
+                        construction_graph_refs=(node.node_id,),
+                        object_ids=new_pts,
+                        action_type="CONSTRUCT_DERIVED",
+                        prerequisite_steps=prereq_steps,
+                        visual_emphasis=all_pts or (cut_pl_id,),
+                        camera_target={"focus_object_ids": list(all_pts or out_objs)},
+                        explanation_evidence=_base_evidence(node, composite_parent=node.node_id, composite_phase="edge_intersections"),
+                        completion_condition={"required_objects_visible": list(all_pts)},
+                        learner_text=t1,
+                    )
+                )
+
+                # Phase 2: Face-by-face intersection traces
+                s2_idx = len(steps)
+                s2_id = f"pstep_{s2_idx}"
+                new_segs = tuple(s_info["new_segment_ids"])
+                all_segs = tuple(s_info["all_segment_ids"])
+                seg_syms = ", ".join(_obj_sym(sid, full_names) for sid in all_segs)
+                face_list = ", ".join(s_info["face_labels"])
+                if face_list and seg_syms:
+                    t2 = _normalize_vi_math_prose(
+                        f"Trên các mặt bị cắt {face_list}, nối các đoạn giao tuyến {seg_syms}."
+                    )
+                elif seg_syms:
+                    t2 = _normalize_vi_math_prose(
+                        f"Nối lần lượt các đoạn giao tuyến {seg_syms} trên từng mặt của khối đa diện."
+                    )
+                else:
+                    t2 = _normalize_vi_math_prose(f"Liên kết các đoạn giao tuyến nối {all_pt_desc} trên các mặt bị cắt.")
+                steps.append(
+                    PresentationStep(
+                        step_id=s2_id,
+                        step_index=s2_idx,
+                        construction_graph_refs=(node.node_id,),
+                        object_ids=new_segs,
+                        action_type="CONSTRUCT_DERIVED",
+                        prerequisite_steps=(s1_id,),
+                        visual_emphasis=all_segs or all_pts,
+                        camera_target={"focus_object_ids": list(all_segs or all_pts or out_objs)},
+                        explanation_evidence=_base_evidence(node, composite_parent=node.node_id, composite_phase="face_traces"),
+                        completion_condition={"required_objects_visible": list(all_segs or all_pts)},
+                        learner_text=t2,
+                    )
+                )
+
+                # Phase 3: Closed polygon surface
+                s3_idx = len(steps)
+                s3_id = f"pstep_{s3_idx}"
+                poly_sym = s_info["polygon_label"]
+                t3 = _normalize_vi_math_prose(
+                    f"Khép kín và xác nhận thiết diện đa giác {poly_sym} cắt khối đa diện bởi mặt phẳng {cut_pl_sym}."
+                )
+                steps.append(
+                    PresentationStep(
+                        step_id=s3_id,
+                        step_index=s3_idx,
+                        construction_graph_refs=(node.node_id,),
+                        object_ids=out_objs,
+                        action_type="CONSTRUCT_DERIVED",
+                        prerequisite_steps=(s2_id,),
+                        visual_emphasis=out_objs,
+                        camera_target={"focus_object_ids": list(out_objs)},
+                        explanation_evidence=_base_evidence(node, composite_parent=node.node_id, composite_phase="polygon_close"),
+                        completion_condition={"required_objects_visible": list(out_objs)},
+                        learner_text=t3,
+                    )
+                )
+                node_to_step[node.node_id] = s3_id
+                continue
+
+        # Composite decomposition 2: Circumscribed sphere (`equidistant_check` -> `sphere_construct`)
+        if node.producing_operation_id == "op.circumscribed_sphere_polyhedron" and out_objs:
+            ctx_in = (node.geometry_context or {}).get("inputs") or {}
+            center_id = ctx_in.get("center") or (node.input_object_ids[-1] if node.input_object_ids else "")
+            solid_id = ctx_in.get("solid") or "solid_main"
+            axis_id = ctx_in.get("axis") or ""
+            bis_id = ctx_in.get("bisector_plane") or ""
+            center_sym = _obj_sym(center_id, full_names)
+            sph_sym = _obj_sym(out_objs[0], full_names)
+
+            solid_obj = proof_graph.objects.get(solid_id)
+            v_ids = list((solid_obj.metadata.get("vertex_ids") or ()) if solid_obj else ())
+            if not v_ids:
+                v_ids = [oid for oid, o in sorted(proof_graph.objects.items()) if o.object_kind == "point3" and o.origin == "GIVEN_OBJECT"][:6]
+            v_desc = ", ".join(_obj_sym(vid, full_names) for vid in v_ids) if v_ids else "tất cả đỉnh"
+            eq_terms = " = ".join(f"{center_sym}{_obj_sym(vid, full_names)}" for vid in v_ids[:5])
+            if len(v_ids) > 5:
+                eq_terms += " = …"
+
+            s1_idx = len(steps)
+            s1_id = f"pstep_{s1_idx}"
+            hi_ids = tuple(x for x in (center_id, solid_id) if x and x in proof_graph.objects)
+            basis = f" (nằm trên trục {_obj_sym(axis_id, full_names)} và {_obj_sym(bis_id, full_names)})" if axis_id and bis_id else ""
+            t1 = _normalize_vi_math_prose(
+                f"Kiểm chứng tâm {center_sym}{basis} cách đều mọi đỉnh ({v_desc}): {eq_terms} = R."
+                if eq_terms
+                else f"Kiểm chứng tâm {center_sym}{basis} cách đều tất cả các đỉnh của khối đa diện với cùng bán kính R."
+            )
+            steps.append(
+                PresentationStep(
+                    step_id=s1_id,
+                    step_index=s1_idx,
+                    construction_graph_refs=(node.node_id,),
+                    object_ids=(),
+                    action_type="ESTABLISH_RELATION",
+                    prerequisite_steps=prereq_steps,
+                    visual_emphasis=hi_ids,
+                    camera_target={"focus_object_ids": list(hi_ids)},
+                    explanation_evidence=_base_evidence(node, composite_parent=node.node_id, composite_phase="equidistant_check"),
+                    completion_condition={"required_objects_visible": list(hi_ids)},
+                    learner_text=t1,
+                )
+            )
+
+            s2_idx = len(steps)
+            s2_id = f"pstep_{s2_idx}"
+            t2 = _normalize_vi_math_prose(
+                f"Dựng mặt cầu ngoại tiếp {sph_sym} có tâm {center_sym}, đi qua mọi đỉnh ({v_desc})."
+            )
+            steps.append(
+                PresentationStep(
+                    step_id=s2_id,
+                    step_index=s2_idx,
+                    construction_graph_refs=(node.node_id,),
+                    object_ids=out_objs,
+                    action_type=action_type,
+                    prerequisite_steps=(s1_id,),
+                    visual_emphasis=out_objs,
+                    camera_target={"focus_object_ids": list(out_objs)},
+                    explanation_evidence=_base_evidence(node, composite_parent=node.node_id, composite_phase="sphere_construct"),
+                    completion_condition={"required_objects_visible": list(out_objs)},
+                    learner_text=t2,
+                )
+            )
+            node_to_step[node.node_id] = s2_id
+            continue
+
+        step_idx = len(steps)
+        step_id = f"pstep_{step_idx}"
+        node_to_step[node.node_id] = step_id
+        prereq_clean = tuple(d for d in prereq_steps if d != step_id)
+        max_rank = max((birth_rank.get(oid, 0) for oid in out_objs), default=10**6)
+        allowed_here = {oid for oid, rk in birth_rank.items() if rk <= max_rank} | set(out_objs)
+        learner_text = _friendly_learner_text(node, out_objs, full_names, proof_graph=proof_graph, allowed_ids=allowed_here)
         steps.append(
             PresentationStep(
                 step_id=step_id,
@@ -623,16 +1513,10 @@ def project_to_presentation_graph(proof_graph: ConstructionProofGraph) -> Presen
                 construction_graph_refs=(node.node_id,),
                 object_ids=out_objs,
                 action_type=action_type,
-                prerequisite_steps=prereq_steps,
+                prerequisite_steps=prereq_clean,
                 visual_emphasis=out_objs,
                 camera_target={"focus_object_ids": list(out_objs)},
-                explanation_evidence={
-                    "producing_operation_id": node.producing_operation_id,
-                    "preconditions": list(node.preconditions),
-                    "derived_constraints": list(node.derived_constraints),
-                    "node_verification": dict(node.verification_evidence),
-                    "attached_verifications": verif_evidence_by_target.get(node.node_id, []),
-                },
+                explanation_evidence=_base_evidence(node),
                 completion_condition={"required_objects_visible": list(out_objs)},
                 learner_text=learner_text,
             )

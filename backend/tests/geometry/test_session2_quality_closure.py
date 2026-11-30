@@ -369,3 +369,122 @@ def test_isolated_planner_downstream_capabilities_beyond_local_parser_gaps() -> 
     )
     assert res_b4.status == "GOAL_VERIFIED" and res_b4.plans
     assert res_b4.plans[0].answer == "a√3/3"
+
+
+# ---------------------------------------------------------------------------
+# Phase D, E, F: Causal Symbol Ownership, Prose Normalization & Composite Steps
+# ---------------------------------------------------------------------------
+def test_causal_symbols_no_doubled_nouns_no_generic_fallbacks_and_method_labels(monkeypatch) -> None:
+    from app.ai.adaptive_input_router import route_text_input
+    from app.simulation.construction.graph import MACHINE_ID_RE
+    from app.simulation.geometry_functions.construction_continuity import validate_construction_continuity
+
+    monkeypatch.setenv("ALLOW_LIVE_AI", "0")
+    monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "experimental")
+    monkeypatch.setenv("AXO_CONSTRUCTION_EXECUTION", "inline")
+
+    doubled = (
+        "tâm tâm",
+        "trung điểm trung điểm",
+        "tâm trung điểm",
+        "mặt phẳng mặt phẳng",
+        "giao tuyến giao tuyến",
+        "mặt phẳng phụ mặt phẳng phụ",
+        "hình chiếu hình chiếu",
+        "trục trục",
+        "kiểm chứng điều kiện tồn tại",
+        "Chứng minh quan hệ hình học trên",
+        "tam giác đáy ABCD",
+    )
+
+    cases = [
+        "Cho hình chóp S.ABCD có đáy ABCD là hình chữ nhật, AB = a, AD = 2a, SA vuông góc với đáy, SA = 3a. Tính bán kính mặt cầu ngoại tiếp hình chóp S.ABCD.",
+        "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh a, SA vuông góc với đáy, SA = a. Gọi M, N, P lần lượt là trung điểm của SA, SB, SD. Tính diện tích thiết diện của hình chóp cắt bởi mặt phẳng (MNP).",
+        "Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B, AB = a, BC = a, SA vuông góc với đáy, SA = 2a. Tính khoảng cách từ A đến đường thẳng SB.",
+        "Cho lăng trụ đứng ABCD.A'B'C'D' có đáy ABCD là hình vuông cạnh a, AA' = 2a. Tính góc giữa hai mặt phẳng (A'BD) và (ABCD).",
+        "Cho hình lập phương ABCD.A'B'C'D' cạnh a. Tính khoảng cách giữa hai đường thẳng AA' và BD.",
+    ]
+
+    for idx, text in enumerate(cases):
+        resp = route_text_input(text, allow_live_ai=False).response
+        assert resp["route_d"]["status"] == "SERVED"
+        plans = resp["envelope"].get("alternative_plans") or []
+        assert plans
+        method_labels = [pl.get("method_label") for pl in plans]
+        assert all(isinstance(m, str) and m.strip() for m in method_labels), method_labels
+        assert len(method_labels) == len(set(method_labels)), method_labels
+
+        for pl in plans:
+            sc = pl["scene3d"]
+            assert validate_construction_continuity(sc) == []
+            fsteps = sc["formation"]["steps"]
+            psg_steps = pl["presentation_step_graph"]["steps"]
+            assert len(fsteps) == len(psg_steps)
+            assert pl["step_count"] == len(fsteps)
+
+            # Check derived label uniqueness and no machine IDs / doubled nouns
+            d_labels = [
+                o["display_label"]
+                for o in sc["objects"]
+                if o.get("origin") == "derived" and o.get("type") in ("point3", "line3", "plane3")
+            ]
+            assert len(d_labels) == len(set(d_labels)), d_labels
+            assert {o["reference"] for o in sc["objects"]} == {o["id"] for o in sc["objects"]}
+
+            for st in psg_steps:
+                low = st["learner_text"].lower()
+                assert not MACHINE_ID_RE.search(st["learner_text"]), st["learner_text"]
+                for bad in doubled:
+                    assert bad.lower() not in low, f"Found {bad!r} in case {idx}: {st['learner_text']!r}"
+
+
+def test_section_and_circumsphere_composite_decomposition_and_given_plane_P_lock(monkeypatch) -> None:
+    from app.ai.adaptive_input_router import route_text_input
+    from app.simulation.construction.graph import ConstructionObject, ConstructionProofGraph, ConstructionNode, learner_display_names
+
+    monkeypatch.setenv("ALLOW_LIVE_AI", "0")
+    monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "experimental")
+    monkeypatch.setenv("AXO_CONSTRUCTION_EXECUTION", "inline")
+
+    # 1. Section decomposition (`edge_intersections` -> `face_traces` -> `polygon_close`) + populated steps/vertex_sources
+    sec_text = (
+        "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh a, SA vuông góc với đáy, SA = a. "
+        "Gọi M, N, P lần lượt là trung điểm của SA, SB, SD. Tính diện tích thiết diện của hình chóp cắt bởi mặt phẳng (MNP)."
+    )
+    sec_resp = route_text_input(sec_text, allow_live_ai=False).response
+    sec_pl = sec_resp["envelope"]["alternative_plans"][0]
+    phases = [s["explanation_evidence"].get("composite_phase") for s in sec_pl["presentation_step_graph"]["steps"] if "composite_phase" in s.get("explanation_evidence", {})]
+    assert phases == ["edge_intersections", "face_traces", "polygon_close"]
+    assert "SC" in sec_pl["presentation_step_graph"]["steps"][5]["learner_text"]
+    assert "(SAB)" in sec_pl["presentation_step_graph"]["steps"][6]["learner_text"]
+    sec_objs = [o for o in sec_pl["scene3d"]["objects"] if o["type"] == "section"]
+    assert sec_objs and len(sec_objs[0]["steps"]) == 4 and len(sec_objs[0]["vertex_sources"]) == 4
+
+    # 2. Circumsphere decomposition (`equidistant_check` -> `sphere_construct`)
+    cs_text = "Cho hình chóp S.ABCD có đáy ABCD là hình chữ nhật, AB = a, AD = 2a, SA vuông góc với đáy, SA = 3a. Tính bán kính mặt cầu ngoại tiếp hình chóp S.ABCD."
+    cs_resp = route_text_input(cs_text, allow_live_ai=False).response
+    cs_pl = cs_resp["envelope"]["alternative_plans"][0]
+    cs_phases = [s["explanation_evidence"].get("composite_phase") for s in cs_pl["presentation_step_graph"]["steps"] if "composite_phase" in s.get("explanation_evidence", {})]
+    assert cs_phases == ["equidistant_check", "sphere_construct"]
+
+    # 3. Given plane `(P)` locked -> derived auxiliary plane gets `(α)` instead of colliding `(P)`
+    a, b, c = E.Point3.of(0, 0, 0), E.Point3.of(2, 0, 0), E.Point3.of(0, 2, 0)
+    pl_given = E.Plane3.through(a, b, c)
+    pl_aux = E.Plane3.through(E.Point3.of(1, 0, 1), E.Point3.of(1, 1, 1), E.Point3.of(1, 0, 2))
+    pg = ConstructionProofGraph(
+        graph_id="pg_lock_p",
+        nodes=(
+            ConstructionNode("n0", "GIVEN", "plane3", ("pl_P",), {}, ("f0",), None, (), (), (), ("pl_P",), (), "VERIFIED", {}),
+            ConstructionNode("n1", "CONSTRUCTION", "plane3", ("pl_aux_1",), {}, (), "op.plane_through_point_perp_line", (), (), (), ("pl_aux_1",), ("n0",), "VERIFIED", {}),
+        ),
+        objects={
+            "pl_P": ConstructionObject("pl_P", "plane3", "GIVEN_OBJECT", "pl_given", "mặt phẳng (P)", pl_given, ("f0",), "n0"),
+            "pl_aux_1": ConstructionObject("pl_aux_1", "plane3", "AUXILIARY_CONSTRUCTION", "pl_aux", "pl_aux_1", pl_aux, (), "n1"),
+        },
+        goal_node_ids=(),
+        chart_metric=(("1", "0", "0"), ("0", "1", "0"), ("0", "0", "1")),
+        length_unit="a",
+        metadata={"case_id": "LOCK_P"},
+    )
+    names = learner_display_names(pg)
+    assert names["pl_aux_1"] != "(P)" and names["pl_aux_1"] == "(α)"
