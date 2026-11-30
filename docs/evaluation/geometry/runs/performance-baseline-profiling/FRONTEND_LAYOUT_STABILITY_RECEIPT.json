@@ -1,0 +1,1388 @@
+{
+  "schema_version": "phase-d1-frontend-layout-stability-receipt/1",
+  "captured_at_utc": "2026-11-30T13:57:49.650157+00:00",
+  "benchmark_target": "Production Vite dist/ build served via isolated temporary vite preview (127.0.0.1:4173, terminated after measurement)",
+  "sample_route": "/simulation/chop-mat-cau-ngoai-tiep",
+  "cls_target_threshold": 0.1,
+  "root_cause_identified": {
+    "primary_cls_source": "DIV.app-main horizontal shift of 271px (prev.x=271 -> curr.x=0) on tablet/landscape viewports (768px <= width <= 1024px: 1024x768, 820x1180, 768x1024, 844x390).",
+    "exact_mechanism": "App.tsx:939 renders `<Suspense fallback={<div className=\"axo-left-sidebar-slot\" aria-hidden=\"true\" />}>`. In `frontend/src/styles/shell-base.css:772` (loaded synchronously on first paint) and `global.css:21654`, `.axo-left-sidebar-slot` defaulted to `width: 271px; flex: 0 0 271px;` for all viewports >= 768px, whereas `LeftSidebar.tsx:600-606` defaults `isCollapsed = true` (0px width) on 768px-1024px viewports. When `LazyLeftSidebar` mounted after Suspense, `.axo-left-sidebar-slot.is-collapsed` collapsed from 271px to 0px, shifting `.app-main` 271px left (`CLS = 271 / maxDim = 0.2297 - 0.3211`).",
+    "minimal_fix_applied": [
+      "frontend/src/styles/shell-base.css: added `@media (min-width: 768px) and (max-width: 1024px)` rule setting `.axo-left-sidebar-slot:empty { width: 0; min-width: 0; max-width: 0; flex: 0 0 0px; }` and matching `.ws-axo-header { padding-left: 44px; }`.",
+      "frontend/src/styles/global.css: mirrored the identical `:empty` rule.",
+      "Zero post-hydration visual pixels altered; Absolute Design Freeze (P1) preserved 100%."
+    ],
+    "residual_minor_shifts_all_below_0_05": [
+      "Cold-only first paint font-swap (~0.018-0.0487 on 1440/1366/768 `DIV.dock-section`, 0.0000 on all warm loads).",
+      "Mobile compact floating toolbar initial collapse (`0.0066` at 390x844, `0.0107` at 320x700 — 10x below 0.1 threshold; left untouched under P1 Design Freeze)."
+    ]
+  },
+  "summary_before_vs_after": {
+    "viewports_tested": 9,
+    "viewports_passing_cls_le_0_1_before": 6,
+    "viewports_passing_cls_le_0_1_after": 9,
+    "max_cold_cls_before": 0.3211,
+    "max_cold_cls_after": 0.0487,
+    "max_warm_cls_before": 0.3211,
+    "max_warm_cls_after": 0.0107,
+    "cold_cls_reduction_pct": 84.83,
+    "warm_cls_reduction_pct": 96.67
+  },
+  "viewports": {
+    "1920x1080": {
+      "warm_sample_count": 3,
+      "before": {
+        "cold_ready_ms": 1077,
+        "cold_cls": 0,
+        "cold_req_count": 23,
+        "warm_ready_ms": {
+          "n": 3,
+          "min": 789,
+          "median": 793,
+          "p95": 881,
+          "max": 881,
+          "mean": 821,
+          "stddev": 42.4578
+        },
+        "warm_cls": {
+          "n": 3,
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "max": 0,
+          "mean": 0,
+          "stddev": 0
+        },
+        "top_shift_attribution": {
+          "tMs": 841,
+          "value": 0,
+          "sources": [
+            {
+              "node": "DIV.sb-filter-anchor",
+              "prev": {
+                "x": 186,
+                "y": 151,
+                "w": 66,
+                "h": 26
+              },
+              "curr": {
+                "x": 183,
+                "y": 151,
+                "w": 69,
+                "h": 26
+              }
+            }
+          ]
+        },
+        "cls_pass_le_0_1": true
+      },
+      "after": {
+        "cold_ready_ms": 1235,
+        "cold_cls": 0.0002,
+        "cold_req_count": 22,
+        "warm_ready_ms": {
+          "n": 3,
+          "min": 793,
+          "median": 901,
+          "p95": 1064,
+          "max": 1064,
+          "mean": 919.3333,
+          "stddev": 111.3922
+        },
+        "warm_cls": {
+          "n": 3,
+          "min": 0.0002,
+          "median": 0.0004,
+          "p95": 0.0004,
+          "max": 0.0004,
+          "mean": 0.0003,
+          "stddev": 0.0001
+        },
+        "warm_req_count": {
+          "n": 3,
+          "min": 22,
+          "median": 22,
+          "p95": 22,
+          "max": 22,
+          "mean": 22,
+          "stddev": 0
+        },
+        "top_shift_attribution": {
+          "tMs": 187,
+          "value": 0.0002,
+          "sources": [
+            {
+              "node": "DIV.sb-problem-item.is-current.is-status-ready",
+              "prev": {
+                "x": 10,
+                "y": 226,
+                "w": 250,
+                "h": 38
+              },
+              "curr": {
+                "x": 10,
+                "y": 186,
+                "w": 250,
+                "h": 38
+              }
+            }
+          ]
+        },
+        "pencils_resting": 17,
+        "cls_pass_le_0_1": true
+      }
+    },
+    "1440x900": {
+      "warm_sample_count": 20,
+      "before": {
+        "cold_ready_ms": 1214,
+        "cold_cls": 0.0177,
+        "cold_req_count": 23,
+        "warm_ready_ms": {
+          "n": 20,
+          "min": 684,
+          "median": 758,
+          "p95": 854,
+          "max": 854,
+          "mean": 756.55,
+          "stddev": 52.2613
+        },
+        "warm_cls": {
+          "n": 20,
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "max": 0,
+          "mean": 0,
+          "stddev": 0
+        },
+        "top_shift_attribution": {
+          "tMs": 1154,
+          "value": 0.0177,
+          "sources": [
+            {
+              "node": "DIV.dock-section",
+              "prev": {
+                "x": 1097,
+                "y": 278,
+                "w": 328,
+                "h": 622
+              },
+              "curr": {
+                "x": 1097,
+                "y": 301,
+                "w": 328,
+                "h": 599
+              }
+            },
+            {
+              "node": "",
+              "prev": {
+                "x": 1096,
+                "y": 131,
+                "w": 328,
+                "h": 107
+              },
+              "curr": {
+                "x": 1096,
+                "y": 132,
+                "w": 328,
+                "h": 107
+              }
+            },
+            {
+              "node": "",
+              "prev": {
+                "x": 1096,
+                "y": 220,
+                "w": 328,
+                "h": 39
+              },
+              "curr": {
+                "x": 1096,
+                "y": 244,
+                "w": 328,
+                "h": 39
+              }
+            },
+            {
+              "node": "LI.step-row",
+              "prev": {
+                "x": 1097,
+                "y": 891,
+                "w": 327,
+                "h": 9
+              },
+              "curr": {
+                "x": 0,
+                "y": 0,
+                "w": 0,
+                "h": 0
+              }
+            },
+            {
+              "node": "BUTTON#pa-mode-toggle.pa-mode-btn",
+              "prev": {
+                "x": 463,
+                "y": 852,
+                "w": 28,
+                "h": 30
+              },
+              "curr": {
+                "x": 468,
+                "y": 852,
+                "w": 28,
+                "h": 30
+              }
+            }
+          ]
+        },
+        "cls_pass_le_0_1": true
+      },
+      "after": {
+        "cold_ready_ms": 1159,
+        "cold_cls": 0.0182,
+        "cold_req_count": 22,
+        "warm_ready_ms": {
+          "n": 20,
+          "min": 669,
+          "median": 759,
+          "p95": 874,
+          "max": 874,
+          "mean": 763.55,
+          "stddev": 52.0888
+        },
+        "warm_cls": {
+          "n": 20,
+          "min": 0,
+          "median": 0.0004,
+          "p95": 0.0008,
+          "max": 0.0008,
+          "mean": 0.0004,
+          "stddev": 0.0002
+        },
+        "warm_req_count": {
+          "n": 20,
+          "min": 22,
+          "median": 22,
+          "p95": 23,
+          "max": 23,
+          "mean": 22.05,
+          "stddev": 0.2179
+        },
+        "top_shift_attribution": {
+          "tMs": 444,
+          "value": 0.0004,
+          "sources": [
+            {
+              "node": "DIV.sb-problem-item.is-current.is-status-ready",
+              "prev": {
+                "x": 10,
+                "y": 186,
+                "w": 250,
+                "h": 38
+              },
+              "curr": {
+                "x": 10,
+                "y": 226,
+                "w": 250,
+                "h": 38
+              }
+            }
+          ]
+        },
+        "pencils_resting": 17,
+        "cls_pass_le_0_1": true
+      }
+    },
+    "1366x768": {
+      "warm_sample_count": 3,
+      "before": {
+        "cold_ready_ms": 976,
+        "cold_cls": 0.0192,
+        "cold_req_count": 23,
+        "warm_ready_ms": {
+          "n": 3,
+          "min": 685,
+          "median": 782,
+          "p95": 786,
+          "max": 786,
+          "mean": 751,
+          "stddev": 46.6976
+        },
+        "warm_cls": {
+          "n": 3,
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "max": 0,
+          "mean": 0,
+          "stddev": 0
+        },
+        "top_shift_attribution": {
+          "tMs": 952,
+          "value": 0.0192,
+          "sources": [
+            {
+              "node": "DIV.dock-section",
+              "prev": {
+                "x": 1023,
+                "y": 278,
+                "w": 328,
+                "h": 490
+              },
+              "curr": {
+                "x": 1023,
+                "y": 301,
+                "w": 328,
+                "h": 467
+              }
+            },
+            {
+              "node": "",
+              "prev": {
+                "x": 1022,
+                "y": 131,
+                "w": 328,
+                "h": 107
+              },
+              "curr": {
+                "x": 1022,
+                "y": 132,
+                "w": 328,
+                "h": 107
+              }
+            },
+            {
+              "node": "",
+              "prev": {
+                "x": 1022,
+                "y": 220,
+                "w": 328,
+                "h": 39
+              },
+              "curr": {
+                "x": 1022,
+                "y": 244,
+                "w": 328,
+                "h": 39
+              }
+            },
+            {
+              "node": "",
+              "prev": {
+                "x": 1063,
+                "y": 755,
+                "w": 252,
+                "h": 13
+              },
+              "curr": {
+                "x": 0,
+                "y": 0,
+                "w": 0,
+                "h": 0
+              }
+            },
+            {
+              "node": "DIV.sb-filter-anchor",
+              "prev": {
+                "x": 186,
+                "y": 151,
+                "w": 66,
+                "h": 26
+              },
+              "curr": {
+                "x": 183,
+                "y": 151,
+                "w": 69,
+                "h": 26
+              }
+            }
+          ]
+        },
+        "cls_pass_le_0_1": true
+      },
+      "after": {
+        "cold_ready_ms": 919,
+        "cold_cls": 0.0192,
+        "cold_req_count": 23,
+        "warm_ready_ms": {
+          "n": 3,
+          "min": 684,
+          "median": 704,
+          "p95": 740,
+          "max": 740,
+          "mean": 709.3333,
+          "stddev": 23.1709
+        },
+        "warm_cls": {
+          "n": 3,
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "max": 0,
+          "mean": 0,
+          "stddev": 0
+        },
+        "warm_req_count": {
+          "n": 3,
+          "min": 22,
+          "median": 22,
+          "p95": 22,
+          "max": 22,
+          "mean": 22,
+          "stddev": 0
+        },
+        "top_shift_attribution": {
+          "tMs": 902,
+          "value": 0.0192,
+          "sources": [
+            {
+              "node": "DIV.dock-section",
+              "prev": {
+                "x": 1023,
+                "y": 278,
+                "w": 328,
+                "h": 490
+              },
+              "curr": {
+                "x": 1023,
+                "y": 301,
+                "w": 328,
+                "h": 467
+              }
+            },
+            {
+              "node": "",
+              "prev": {
+                "x": 1022,
+                "y": 131,
+                "w": 328,
+                "h": 107
+              },
+              "curr": {
+                "x": 1022,
+                "y": 132,
+                "w": 328,
+                "h": 107
+              }
+            },
+            {
+              "node": "",
+              "prev": {
+                "x": 1022,
+                "y": 220,
+                "w": 328,
+                "h": 39
+              },
+              "curr": {
+                "x": 1022,
+                "y": 244,
+                "w": 328,
+                "h": 39
+              }
+            },
+            {
+              "node": "",
+              "prev": {
+                "x": 1063,
+                "y": 755,
+                "w": 252,
+                "h": 13
+              },
+              "curr": {
+                "x": 0,
+                "y": 0,
+                "w": 0,
+                "h": 0
+              }
+            },
+            {
+              "node": "DIV.sb-filter-anchor",
+              "prev": {
+                "x": 186,
+                "y": 151,
+                "w": 66,
+                "h": 26
+              },
+              "curr": {
+                "x": 183,
+                "y": 151,
+                "w": 69,
+                "h": 26
+              }
+            }
+          ]
+        },
+        "pencils_resting": 17,
+        "cls_pass_le_0_1": true
+      }
+    },
+    "1024x768": {
+      "warm_sample_count": 20,
+      "before": {
+        "cold_ready_ms": 948,
+        "cold_cls": 0.0102,
+        "cold_req_count": 23,
+        "warm_ready_ms": {
+          "n": 20,
+          "min": 680,
+          "median": 730,
+          "p95": 880,
+          "max": 880,
+          "mean": 740.2,
+          "stddev": 56.5027
+        },
+        "warm_cls": {
+          "n": 20,
+          "min": 0,
+          "median": 0,
+          "p95": 0.2646,
+          "max": 0.2646,
+          "mean": 0.0132,
+          "stddev": 0.0577
+        },
+        "top_shift_attribution": {
+          "tMs": 931,
+          "value": 0.0102,
+          "sources": [
+            {
+              "node": "",
+              "prev": {
+                "x": 720,
+                "y": 153,
+                "w": 288,
+                "h": 107
+              },
+              "curr": {
+                "x": 720,
+                "y": 154,
+                "w": 288,
+                "h": 107
+              }
+            },
+            {
+              "node": "",
+              "prev": {
+                "x": 720,
+                "y": 243,
+                "w": 288,
+                "h": 39
+              },
+              "curr": {
+                "x": 720,
+                "y": 266,
+                "w": 288,
+                "h": 39
+              }
+            },
+            {
+              "node": "",
+              "prev": {
+                "x": 760,
+                "y": 713,
+                "w": 213,
+                "h": 16
+              },
+              "curr": {
+                "x": 761,
+                "y": 714,
+                "w": 212,
+                "h": 16
+              }
+            },
+            {
+              "node": "",
+              "prev": {
+                "x": 760,
+                "y": 670,
+                "w": 213,
+                "h": 16
+              },
+              "curr": {
+                "x": 761,
+                "y": 671,
+                "w": 212,
+                "h": 16
+              }
+            },
+            {
+              "node": "",
+              "prev": {
+                "x": 761,
+                "y": 541,
+                "w": 212,
+                "h": 16
+              },
+              "curr": {
+                "x": 761,
+                "y": 542,
+                "w": 212,
+                "h": 16
+              }
+            }
+          ]
+        },
+        "cls_pass_le_0_1": false
+      },
+      "after": {
+        "cold_ready_ms": 990,
+        "cold_cls": 0,
+        "cold_req_count": 23,
+        "warm_ready_ms": {
+          "n": 20,
+          "min": 675,
+          "median": 759,
+          "p95": 890,
+          "max": 890,
+          "mean": 768.05,
+          "stddev": 61.0954
+        },
+        "warm_cls": {
+          "n": 20,
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "max": 0,
+          "mean": 0,
+          "stddev": 0
+        },
+        "warm_req_count": {
+          "n": 20,
+          "min": 22,
+          "median": 22,
+          "p95": 23,
+          "max": 23,
+          "mean": 22.05,
+          "stddev": 0.2179
+        },
+        "top_shift_attribution": null,
+        "pencils_resting": 17,
+        "cls_pass_le_0_1": true
+      }
+    },
+    "820x1180": {
+      "warm_sample_count": 3,
+      "before": {
+        "cold_ready_ms": 1078,
+        "cold_cls": 0,
+        "cold_req_count": 22,
+        "warm_ready_ms": {
+          "n": 3,
+          "min": 715,
+          "median": 721,
+          "p95": 799,
+          "max": 799,
+          "mean": 745,
+          "stddev": 38.2623
+        },
+        "warm_cls": {
+          "n": 3,
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "max": 0,
+          "mean": 0,
+          "stddev": 0
+        },
+        "top_shift_attribution": null,
+        "cls_pass_le_0_1": true
+      },
+      "after": {
+        "cold_ready_ms": 1222,
+        "cold_cls": 0,
+        "cold_req_count": 22,
+        "warm_ready_ms": {
+          "n": 3,
+          "min": 760,
+          "median": 773,
+          "p95": 916,
+          "max": 916,
+          "mean": 816.3333,
+          "stddev": 70.6745
+        },
+        "warm_cls": {
+          "n": 3,
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "max": 0,
+          "mean": 0,
+          "stddev": 0
+        },
+        "warm_req_count": {
+          "n": 3,
+          "min": 22,
+          "median": 22,
+          "p95": 22,
+          "max": 22,
+          "mean": 22,
+          "stddev": 0
+        },
+        "top_shift_attribution": null,
+        "pencils_resting": 17,
+        "cls_pass_le_0_1": true
+      }
+    },
+    "768x1024": {
+      "warm_sample_count": 3,
+      "before": {
+        "cold_ready_ms": 984,
+        "cold_cls": 0.3134,
+        "cold_req_count": 23,
+        "warm_ready_ms": {
+          "n": 3,
+          "min": 734,
+          "median": 754,
+          "p95": 817,
+          "max": 817,
+          "mean": 768.3333,
+          "stddev": 35.3679
+        },
+        "warm_cls": {
+          "n": 3,
+          "min": 0,
+          "median": 0.2646,
+          "p95": 0.2646,
+          "max": 0.2646,
+          "mean": 0.1764,
+          "stddev": 0.1247
+        },
+        "top_shift_attribution": {
+          "tMs": 379,
+          "value": 0.2646,
+          "sources": [
+            {
+              "node": "DIV.app-main",
+              "prev": {
+                "x": 271,
+                "y": 0,
+                "w": 497,
+                "h": 1024
+              },
+              "curr": {
+                "x": 0,
+                "y": 0,
+                "w": 768,
+                "h": 1024
+              }
+            }
+          ]
+        },
+        "cls_pass_le_0_1": false
+      },
+      "after": {
+        "cold_ready_ms": 1041,
+        "cold_cls": 0.0487,
+        "cold_req_count": 22,
+        "warm_ready_ms": {
+          "n": 3,
+          "min": 709,
+          "median": 740,
+          "p95": 799,
+          "max": 799,
+          "mean": 749.3333,
+          "stddev": 37.3304
+        },
+        "warm_cls": {
+          "n": 3,
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "max": 0,
+          "mean": 0,
+          "stddev": 0
+        },
+        "warm_req_count": {
+          "n": 3,
+          "min": 22,
+          "median": 22,
+          "p95": 23,
+          "max": 23,
+          "mean": 22.3333,
+          "stddev": 0.4714
+        },
+        "top_shift_attribution": {
+          "tMs": 1015,
+          "value": 0.0487,
+          "sources": [
+            {
+              "node": "DIV.dock-section",
+              "prev": {
+                "x": 489,
+                "y": 308,
+                "w": 264,
+                "h": 716
+              },
+              "curr": {
+                "x": 489,
+                "y": 329,
+                "w": 264,
+                "h": 695
+              }
+            },
+            {
+              "node": "",
+              "prev": {
+                "x": 488,
+                "y": 149,
+                "w": 264,
+                "h": 122
+              },
+              "curr": {
+                "x": 488,
+                "y": 150,
+                "w": 264,
+                "h": 122
+              }
+            },
+            {
+              "node": "",
+              "prev": {
+                "x": 488,
+                "y": 255,
+                "w": 264,
+                "h": 37
+              },
+              "curr": {
+                "x": 488,
+                "y": 277,
+                "w": 264,
+                "h": 37
+              }
+            },
+            {
+              "node": "LI.step-row",
+              "prev": {
+                "x": 489,
+                "y": 967,
+                "w": 263,
+                "h": 56
+              },
+              "curr": {
+                "x": 0,
+                "y": 0,
+                "w": 0,
+                "h": 0
+              }
+            },
+            {
+              "node": "::before",
+              "prev": {
+                "x": 181,
+                "y": 974,
+                "w": 26,
+                "h": 44
+              },
+              "curr": {
+                "x": 187,
+                "y": 974,
+                "w": 26,
+                "h": 44
+              }
+            }
+          ]
+        },
+        "pencils_resting": 17,
+        "cls_pass_le_0_1": true
+      }
+    },
+    "844x390": {
+      "warm_sample_count": 5,
+      "before": {
+        "cold_ready_ms": 1004,
+        "cold_cls": 0.3211,
+        "cold_req_count": 23,
+        "warm_ready_ms": {
+          "n": 5,
+          "min": 734,
+          "median": 754,
+          "p95": 802,
+          "max": 802,
+          "mean": 768.4,
+          "stddev": 27.8754
+        },
+        "warm_cls": {
+          "n": 5,
+          "min": 0,
+          "median": 0,
+          "p95": 0.3211,
+          "max": 0.3211,
+          "mean": 0.0642,
+          "stddev": 0.1284
+        },
+        "top_shift_attribution": {
+          "tMs": 356,
+          "value": 0.3211,
+          "sources": [
+            {
+              "node": "DIV.app-main",
+              "prev": {
+                "x": 271,
+                "y": 0,
+                "w": 573,
+                "h": 390
+              },
+              "curr": {
+                "x": 0,
+                "y": 0,
+                "w": 844,
+                "h": 390
+              }
+            }
+          ]
+        },
+        "cls_pass_le_0_1": false
+      },
+      "after": {
+        "cold_ready_ms": 1037,
+        "cold_cls": 0.0002,
+        "cold_req_count": 23,
+        "warm_ready_ms": {
+          "n": 5,
+          "min": 758,
+          "median": 819,
+          "p95": 824,
+          "max": 824,
+          "mean": 808.4,
+          "stddev": 25.2713
+        },
+        "warm_cls": {
+          "n": 5,
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "max": 0,
+          "mean": 0,
+          "stddev": 0
+        },
+        "warm_req_count": {
+          "n": 5,
+          "min": 22,
+          "median": 22,
+          "p95": 23,
+          "max": 23,
+          "mean": 22.2,
+          "stddev": 0.4
+        },
+        "top_shift_attribution": {
+          "tMs": 601,
+          "value": 0.0002,
+          "sources": [
+            {
+              "node": "DIV.axo-route-loading-card",
+              "prev": {
+                "x": 297,
+                "y": 124,
+                "w": 249,
+                "h": 43
+              },
+              "curr": {
+                "x": 293,
+                "y": 124,
+                "w": 257,
+                "h": 43
+              }
+            }
+          ]
+        },
+        "pencils_resting": 17,
+        "cls_pass_le_0_1": true
+      }
+    },
+    "390x844": {
+      "warm_sample_count": 20,
+      "before": {
+        "cold_ready_ms": 1112,
+        "cold_cls": 0.0066,
+        "cold_req_count": 22,
+        "warm_ready_ms": {
+          "n": 20,
+          "min": 701,
+          "median": 754,
+          "p95": 974,
+          "max": 974,
+          "mean": 780.3,
+          "stddev": 78.7033
+        },
+        "warm_cls": {
+          "n": 20,
+          "min": 0.0066,
+          "median": 0.0066,
+          "p95": 0.0066,
+          "max": 0.0066,
+          "mean": 0.0066,
+          "stddev": 0
+        },
+        "top_shift_attribution": {
+          "tMs": 1053,
+          "value": 0.0066,
+          "sources": [
+            {
+              "node": "DIV#floating-toolbar-3d.toolbar-3d-wrap.toolbar-3d-floating.is-collapsed",
+              "prev": {
+                "x": 178,
+                "y": 369,
+                "w": 212,
+                "h": 90
+              },
+              "curr": {
+                "x": 263,
+                "y": 413,
+                "w": 127,
+                "h": 67
+              }
+            }
+          ]
+        },
+        "cls_pass_le_0_1": true
+      },
+      "after": {
+        "cold_ready_ms": 1116,
+        "cold_cls": 0.0066,
+        "cold_req_count": 22,
+        "warm_ready_ms": {
+          "n": 20,
+          "min": 728,
+          "median": 845,
+          "p95": 1070,
+          "max": 1070,
+          "mean": 861.45,
+          "stddev": 95.3412
+        },
+        "warm_cls": {
+          "n": 20,
+          "min": 0.0066,
+          "median": 0.0066,
+          "p95": 0.0066,
+          "max": 0.0066,
+          "mean": 0.0066,
+          "stddev": 0
+        },
+        "warm_req_count": {
+          "n": 20,
+          "min": 22,
+          "median": 22,
+          "p95": 22,
+          "max": 22,
+          "mean": 22,
+          "stddev": 0
+        },
+        "top_shift_attribution": {
+          "tMs": 1069,
+          "value": 0.0066,
+          "sources": [
+            {
+              "node": "DIV#floating-toolbar-3d.toolbar-3d-wrap.toolbar-3d-floating.is-collapsed",
+              "prev": {
+                "x": 178,
+                "y": 369,
+                "w": 212,
+                "h": 90
+              },
+              "curr": {
+                "x": 263,
+                "y": 413,
+                "w": 127,
+                "h": 67
+              }
+            }
+          ]
+        },
+        "pencils_resting": 17,
+        "cls_pass_le_0_1": true
+      }
+    },
+    "320x700": {
+      "warm_sample_count": 3,
+      "before": {
+        "cold_ready_ms": 1074,
+        "cold_cls": 0.0107,
+        "cold_req_count": 23,
+        "warm_ready_ms": {
+          "n": 3,
+          "min": 757,
+          "median": 787,
+          "p95": 802,
+          "max": 802,
+          "mean": 782,
+          "stddev": 18.7083
+        },
+        "warm_cls": {
+          "n": 3,
+          "min": 0.0107,
+          "median": 0.0107,
+          "p95": 0.0107,
+          "max": 0.0107,
+          "mean": 0.0107,
+          "stddev": 0
+        },
+        "top_shift_attribution": {
+          "tMs": 1025,
+          "value": 0.0107,
+          "sources": [
+            {
+              "node": "DIV#floating-toolbar-3d.toolbar-3d-wrap.toolbar-3d-floating.is-collapsed",
+              "prev": {
+                "x": 117,
+                "y": 294,
+                "w": 203,
+                "h": 88
+              },
+              "curr": {
+                "x": 201,
+                "y": 336,
+                "w": 119,
+                "h": 65
+              }
+            }
+          ]
+        },
+        "cls_pass_le_0_1": true
+      },
+      "after": {
+        "cold_ready_ms": 1297,
+        "cold_cls": 0.0107,
+        "cold_req_count": 23,
+        "warm_ready_ms": {
+          "n": 3,
+          "min": 705,
+          "median": 807,
+          "p95": 1047,
+          "max": 1047,
+          "mean": 853,
+          "stddev": 143.3597
+        },
+        "warm_cls": {
+          "n": 3,
+          "min": 0.0107,
+          "median": 0.0107,
+          "p95": 0.0107,
+          "max": 0.0107,
+          "mean": 0.0107,
+          "stddev": 0
+        },
+        "warm_req_count": {
+          "n": 3,
+          "min": 22,
+          "median": 22,
+          "p95": 23,
+          "max": 23,
+          "mean": 22.3333,
+          "stddev": 0.4714
+        },
+        "top_shift_attribution": {
+          "tMs": 1253,
+          "value": 0.0107,
+          "sources": [
+            {
+              "node": "DIV#floating-toolbar-3d.toolbar-3d-wrap.toolbar-3d-floating.is-collapsed",
+              "prev": {
+                "x": 117,
+                "y": 294,
+                "w": 203,
+                "h": 88
+              },
+              "curr": {
+                "x": 201,
+                "y": 336,
+                "w": 119,
+                "h": 65
+              }
+            }
+          ]
+        },
+        "pencils_resting": 17,
+        "cls_pass_le_0_1": true
+      }
+    }
+  },
+  "p3_mobile_workspace_navigation_fix": {
+    "viewport": "390x844 (hasTouch: true)",
+    "root_cause": "WorkspaceTabBar.tsx only rendered the fallback active 'Bài toán mới' tab when `projectedTabs.length === 0`. When `libraryTabOpen === true` (after visiting `/library`) or any simulation tab was open, navigating to `/app` (`view === 'home'` or `'history'`) left zero active tab while showing Composer.",
+    "fix_applied": "frontend/src/components/WorkspaceTabBar.tsx: render active Composer tab (`aria-selected=\"true\"`, `data-tab-kind=\"draft\"`) whenever `view` is `'home'`/`'history'` and no explicit draft tab exists, or activate existing draft tab without duplication, preserving all open Library/Simulation tabs intact.",
+    "before_step3_app_while_library_open": {
+      "step": "3_app_while_library_open",
+      "path": "/app",
+      "hasHome": true,
+      "hasLib": false,
+      "hasStage": false,
+      "tabs": [
+        {
+          "title": "Thư viện mô phỏng",
+          "selected": false,
+          "kind": "library"
+        }
+      ]
+    },
+    "after_step3_app_while_library_open": {
+      "step": "3_app_while_library_open",
+      "path": "/app",
+      "hasHome": true,
+      "hasLib": false,
+      "hasStage": false,
+      "tabs": [
+        {
+          "title": "Thư viện mô phỏng",
+          "selected": false,
+          "kind": "library"
+        },
+        {
+          "title": "Bài toán mới",
+          "selected": true,
+          "kind": "draft"
+        }
+      ]
+    },
+    "after_full_navigation_flow_steps": [
+      {
+        "step": "1_fresh_app",
+        "path": "/app",
+        "hasHome": true,
+        "hasLib": false,
+        "hasStage": false,
+        "tabs": [
+          {
+            "title": "Bài toán mới",
+            "selected": true,
+            "kind": "draft"
+          }
+        ]
+      },
+      {
+        "step": "2_library_via_sidebar",
+        "path": "/library",
+        "hasHome": false,
+        "hasLib": true,
+        "hasStage": false,
+        "tabs": [
+          {
+            "title": "Thư viện mô phỏng",
+            "selected": true,
+            "kind": "library"
+          }
+        ]
+      },
+      {
+        "step": "3_app_while_library_open",
+        "path": "/app",
+        "hasHome": true,
+        "hasLib": false,
+        "hasStage": false,
+        "tabs": [
+          {
+            "title": "Thư viện mô phỏng",
+            "selected": false,
+            "kind": "library"
+          },
+          {
+            "title": "Bài toán mới",
+            "selected": true,
+            "kind": "draft"
+          }
+        ]
+      },
+      {
+        "step": "4_switch_back_library_tab",
+        "path": "/library",
+        "hasHome": false,
+        "hasLib": true,
+        "hasStage": false,
+        "tabs": [
+          {
+            "title": "Thư viện mô phỏng",
+            "selected": true,
+            "kind": "library"
+          }
+        ]
+      },
+      {
+        "step": "5_open_simulation",
+        "path": "/simulation/pyramid-three-point-section",
+        "hasHome": false,
+        "hasLib": false,
+        "hasStage": true,
+        "tabs": [
+          {
+            "title": "Thư viện mô phỏng",
+            "selected": false,
+            "kind": "library"
+          },
+          {
+            "title": "Thiết diện hình chóp S.ABCD cắt bởi mặt phẳng (MNP)",
+            "selected": true,
+            "kind": "simulation"
+          }
+        ]
+      },
+      {
+        "step": "6_reload_f5_simulation",
+        "path": "/simulation/pyramid-three-point-section",
+        "hasHome": false,
+        "hasLib": false,
+        "hasStage": true,
+        "tabs": [
+          {
+            "title": "Thư viện mô phỏng",
+            "selected": false,
+            "kind": "library"
+          },
+          {
+            "title": "Thiết diện hình chóp S.ABCD cắt bởi mặt phẳng (MNP)",
+            "selected": true,
+            "kind": "simulation"
+          }
+        ]
+      },
+      {
+        "step": "7_browser_back",
+        "path": "/library",
+        "hasHome": false,
+        "hasLib": true,
+        "hasStage": false,
+        "tabs": [
+          {
+            "title": "Thư viện mô phỏng",
+            "selected": true,
+            "kind": "library"
+          },
+          {
+            "title": "Thiết diện hình chóp S.ABCD cắt bởi mặt phẳng (MNP)",
+            "selected": false,
+            "kind": "simulation"
+          }
+        ]
+      },
+      {
+        "step": "8_browser_forward",
+        "path": "/simulation/pyramid-three-point-section",
+        "hasHome": false,
+        "hasLib": false,
+        "hasStage": true,
+        "tabs": [
+          {
+            "title": "Thư viện mô phỏng",
+            "selected": false,
+            "kind": "library"
+          },
+          {
+            "title": "Thiết diện hình chóp S.ABCD cắt bởi mặt phẳng (MNP)",
+            "selected": true,
+            "kind": "simulation"
+          }
+        ]
+      },
+      {
+        "step": "9_plus_draft",
+        "path": "/workspace",
+        "hasHome": true,
+        "hasLib": false,
+        "hasStage": false,
+        "tabs": []
+      }
+    ],
+    "note_step9_plus_draft": "Clicking '+' (`openDraftWorkspaceTab`) intentionally opens the distraction-free `is-draft-tab-workspace` with `#btn-mobile-open-ws` drawer trigger (design preserved per P1).",
+    "verdict": "PASS"
+  },
+  "overall_verdict": "PASS"
+}

@@ -1,0 +1,237 @@
+{
+  "schema_version": "phase-d1-end-to-end-latency-receipt/1",
+  "captured_at_utc": "2026-11-30T13:59:52.304Z",
+  "environment": {
+    "frontend": "Production Vite dist/ preview (127.0.0.1:4173, terminated on exit)",
+    "backend": "Isolated FastAPI uvicorn local-first + AXO_PIPELINE_PROFILE=1 (127.0.0.1:8011, terminated on exit)",
+    "database": "Isolated PostgreSQL 16.16 polish-pg",
+    "allow_live_ai": 0,
+    "external_ai_calls": 0
+  },
+  "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2, SA vuông góc với mặt phẳng đáy và SA = 4. Tính thể tích khối chóp S.ABCD.",
+  "scenarios": [
+    {
+      "label": "desktop_1440_first_submit_cache_miss",
+      "viewport": "1440x900",
+      "timings_ms": {
+        "submit_to_request_start": 57.19,
+        "backend_ttfb": 594.099,
+        "http_total": 594.466,
+        "json_parse_server_side_check": 0.707,
+        "response_to_canvas_mount": 739.39,
+        "canvas_mount_to_first_frame": 35.36,
+        "first_frame_to_interactive": 5.52,
+        "total_submit_to_first_frame": 1426.4,
+        "total_submit_to_interactive": 1431.92
+      },
+      "backend_trace": {
+        "httpStatus": 200,
+        "cacheHeader": "miss",
+        "serverTiming": {
+          "S02_usage_ledger_reserve": 55.08,
+          "S03_input_ingestion_normalization": 0.02,
+          "S04_route_plan_cache_key": 8.43,
+          "S05_cache_lookup": 4.96,
+          "S06_domain_scope_gate": 0.09,
+          "S07_S12_pipeline_execution": 481.03,
+          "S13_cache_store": 25.11,
+          "S14_usage_ledger_finalize": 7.53,
+          "S15_response_serialization": 0.22,
+          "total": 588.5
+        },
+        "responseBytes": 29630,
+        "routeStatus": "SERVED",
+        "answerExact": {
+          "q1": {
+            "coef": "16/3",
+            "dim": 0,
+            "unit": null
+          }
+        },
+        "sceneObjectCount": 12,
+        "sceneEventCount": 5,
+        "formationStepCount": 5
+      },
+      "canvas": {
+        "width": 809,
+        "height": 862,
+        "webglWidth": 809,
+        "webglHeight": 862
+      },
+      "dom_verification": {
+        "renderedStepCount": 4,
+        "playbackCounter": "Bước 4/4",
+        "docOverflowPx": 0
+      },
+      "console_errors": [],
+      "page_errors": [],
+      "invariants_passed": true
+    },
+    {
+      "label": "desktop_1440_repeat_submit_cache_hit",
+      "viewport": "1440x900",
+      "timings_ms": {
+        "submit_to_request_start": 38.38,
+        "backend_ttfb": 62.994,
+        "http_total": 63.189,
+        "json_parse_server_side_check": 0.439,
+        "response_to_canvas_mount": 595.55,
+        "canvas_mount_to_first_frame": 42,
+        "first_frame_to_interactive": 4.35,
+        "total_submit_to_first_frame": 739.12,
+        "total_submit_to_interactive": 743.47
+      },
+      "backend_trace": {
+        "httpStatus": 200,
+        "cacheHeader": "hit",
+        "serverTiming": {
+          "S02_usage_ledger_reserve": 31.62,
+          "S03_input_ingestion_normalization": 0.01,
+          "S04_route_plan_cache_key": 5.26,
+          "S05_cache_lookup": 15.06,
+          "S14_usage_ledger_finalize": 4.82,
+          "S15_response_serialization": 0.1,
+          "total": 61.08
+        },
+        "responseBytes": 29630,
+        "routeStatus": "SERVED",
+        "answerExact": {
+          "q1": {
+            "coef": "16/3",
+            "dim": 0,
+            "unit": null
+          }
+        },
+        "sceneObjectCount": 12,
+        "sceneEventCount": 5,
+        "formationStepCount": 5
+      },
+      "canvas": {
+        "width": 809,
+        "height": 862,
+        "webglWidth": 809,
+        "webglHeight": 862
+      },
+      "dom_verification": {
+        "renderedStepCount": 4,
+        "playbackCounter": "Bước 4/4",
+        "docOverflowPx": 0
+      },
+      "console_errors": [],
+      "page_errors": [],
+      "invariants_passed": true
+    },
+    {
+      "label": "mobile_390_first_submit_cache_miss",
+      "viewport": "390x844",
+      "timings_ms": {
+        "submit_to_request_start": 245.11,
+        "backend_ttfb": 85.363,
+        "http_total": 85.885,
+        "json_parse_server_side_check": 0.302,
+        "response_to_canvas_mount": 563.51,
+        "canvas_mount_to_first_frame": 36.98,
+        "first_frame_to_interactive": 4.27,
+        "total_submit_to_first_frame": 931.48,
+        "total_submit_to_interactive": 935.75
+      },
+      "backend_trace": {
+        "httpStatus": 200,
+        "cacheHeader": "miss",
+        "serverTiming": {
+          "S02_usage_ledger_reserve": 27.62,
+          "S03_input_ingestion_normalization": 0,
+          "S04_route_plan_cache_key": 3.8,
+          "S05_cache_lookup": 3.54,
+          "S06_domain_scope_gate": 0.07,
+          "S07_S12_pipeline_execution": 25.16,
+          "S13_cache_store": 13.56,
+          "S14_usage_ledger_finalize": 5,
+          "S15_response_serialization": 0.13,
+          "total": 83.52
+        },
+        "responseBytes": 29628,
+        "routeStatus": "SERVED",
+        "answerExact": {
+          "q1": {
+            "coef": "16/3",
+            "dim": 0,
+            "unit": null
+          }
+        },
+        "sceneObjectCount": 12,
+        "sceneEventCount": 5,
+        "formationStepCount": 5
+      },
+      "canvas": {
+        "width": 390,
+        "height": 444,
+        "webglWidth": 390,
+        "webglHeight": 444
+      },
+      "dom_verification": {
+        "renderedStepCount": 4,
+        "playbackCounter": "Bước 4/4",
+        "docOverflowPx": 0
+      },
+      "console_errors": [],
+      "page_errors": [],
+      "invariants_passed": true
+    },
+    {
+      "label": "mobile_390_repeat_submit_cache_hit",
+      "viewport": "390x844",
+      "timings_ms": {
+        "submit_to_request_start": 263.5,
+        "backend_ttfb": 56.776,
+        "http_total": 56.954,
+        "json_parse_server_side_check": 0.231,
+        "response_to_canvas_mount": 575.28,
+        "canvas_mount_to_first_frame": 35.44,
+        "first_frame_to_interactive": 6.75,
+        "total_submit_to_first_frame": 931.17,
+        "total_submit_to_interactive": 937.92
+      },
+      "backend_trace": {
+        "httpStatus": 200,
+        "cacheHeader": "hit",
+        "serverTiming": {
+          "S02_usage_ledger_reserve": 27.92,
+          "S03_input_ingestion_normalization": 0,
+          "S04_route_plan_cache_key": 4.37,
+          "S05_cache_lookup": 11.19,
+          "S14_usage_ledger_finalize": 6.35,
+          "S15_response_serialization": 0.11,
+          "total": 54.93
+        },
+        "responseBytes": 29628,
+        "routeStatus": "SERVED",
+        "answerExact": {
+          "q1": {
+            "coef": "16/3",
+            "dim": 0,
+            "unit": null
+          }
+        },
+        "sceneObjectCount": 12,
+        "sceneEventCount": 5,
+        "formationStepCount": 5
+      },
+      "canvas": {
+        "width": 390,
+        "height": 444,
+        "webglWidth": 390,
+        "webglHeight": 444
+      },
+      "dom_verification": {
+        "renderedStepCount": 4,
+        "playbackCounter": "Bước 4/4",
+        "docOverflowPx": 0
+      },
+      "console_errors": [],
+      "page_errors": [],
+      "invariants_passed": true
+    }
+  ],
+  "all_invariants_passed": true
+}

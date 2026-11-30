@@ -1,0 +1,84 @@
+{
+  "schema_version": "phase-d1-git-integration-receipt/1",
+  "captured_at_utc": "2026-11-30T14:12:30Z",
+  "task_slug": "performance-baseline-profiling",
+  "branch": "main",
+  "origin_main_sha": "d482ae988c6fdbdb359c4328dba5210a663a228e",
+  "origin_main_pushed": false,
+  "starting_baseline_head_sha": "1904b60b538ec54ab597af034d8c421b5670fb9e",
+  "phase_d1_commits_before_docs_commit": [
+    {
+      "sha": "950b0740e",
+      "message": "fix(workspace): resolve active tab state consistency",
+      "scope": "P3 mobile/home active Composer tab fix + TDD regression tests"
+    },
+    {
+      "sha": "31218a992",
+      "message": "fix(performance): eliminate simulation layout shifts",
+      "scope": "P4 tablet 768-1024px empty Suspense left-sidebar slot flex-basis fix in shell-base.css & global.css"
+    },
+    {
+      "sha": "0b9f8039a",
+      "message": "feat(observability): add scoped pipeline profiling",
+      "scope": "P7 off-by-default monotonic stage profiler outside CORE_EVALUATION_PROTECTED_PREFIXES + unit tests"
+    },
+    {
+      "sha": "5a281c428",
+      "message": "chore(research): reconcile integrated candidate provenance",
+      "scope": "P5 EVALUATION_CANDIDATE.json + PENDING C21 templates + prior archives + candidate_lineage.json"
+    },
+    {
+      "sha": "a08c7e8db",
+      "message": "fix(workspace): satisfy static CSS class coverage and sync candidate file-count test pin",
+      "scope": "Remove unused static `is-draft` literal from WorkspaceTabBar.tsx fallback + update so_file pin 130->132 in test_docs_information_architecture.py"
+    },
+    {
+      "sha": "e5cef3703",
+      "message": "chore(research): sync candidate product_commit_sha after class-coverage fix",
+      "scope": "Re-sync product_commit_sha -> a08c7e8db (measured_system.tree_hash unchanged: c1441331996961cd...)"
+    }
+  ],
+  "docs_deliverables_commit_subject": "docs(performance): add Phase D.1 baseline and bottleneck profiling deliverables",
+  "deliverables_15_required": [
+    "docs/evaluation/geometry/runs/performance-baseline-profiling/PERFORMANCE_BASELINE_REPORT.md",
+    "docs/evaluation/geometry/runs/performance-baseline-profiling/BACKEND_PIPELINE_PROFILE.json",
+    "docs/evaluation/geometry/runs/performance-baseline-profiling/MODEL1_PERFORMANCE_RECEIPT.json",
+    "docs/evaluation/geometry/runs/performance-baseline-profiling/MODEL2_PLANNER_PROFILE.json",
+    "docs/evaluation/geometry/runs/performance-baseline-profiling/GEOMETRY_KERNEL_PROFILE.json",
+    "docs/evaluation/geometry/runs/performance-baseline-profiling/CACHE_DATABASE_PROFILE.json",
+    "docs/evaluation/geometry/runs/performance-baseline-profiling/CONCURRENCY_BASELINE_RECEIPT.json",
+    "docs/evaluation/geometry/runs/performance-baseline-profiling/END_TO_END_LATENCY_RECEIPT.json",
+    "docs/evaluation/geometry/runs/performance-baseline-profiling/FRONTEND_EVIDENCE_RECONCILIATION_RECEIPT.json",
+    "docs/evaluation/geometry/runs/performance-baseline-profiling/FRONTEND_LAYOUT_STABILITY_RECEIPT.json",
+    "docs/evaluation/geometry/runs/performance-baseline-profiling/BENCHMARK_CORPUS_MANIFEST.json",
+    "docs/evaluation/geometry/runs/performance-baseline-profiling/BOTTLENECK_RANKING.json",
+    "docs/evaluation/geometry/runs/performance-baseline-profiling/PHASE_D2_OPTIMIZATION_PLAN.md",
+    "docs/evaluation/geometry/runs/performance-baseline-profiling/FINAL_REGRESSION_RECEIPT.json",
+    "docs/evaluation/geometry/runs/performance-baseline-profiling/PHASE_D1_GIT_INTEGRATION_RECEIPT.json"
+  ],
+  "safety_and_hygiene_guarantees": {
+    "explicit_file_allowlist_staging_only": true,
+    "no_git_add_all_or_dot": true,
+    "no_history_rewrite_rebase_amend_force_push": true,
+    "no_branch_or_worktree_created": true,
+    "preexisting_untracked_admin_ui_polish_and_post_merge_files_preserved": true,
+    "real_db_and_env_untouched": true,
+    "parallel_worktrees_untouched": true,
+    "temporary_benchmark_ports_closed": {
+      "4173": "CLOSED",
+      "8011": "CLOSED",
+      "8012": "CLOSED",
+      "llama_server_processes": 0
+    },
+    "preview_stack_alive": {
+      "http_localhost_3000": 200,
+      "http_127_0_0_1_8000_api_health": 200
+    },
+    "publication_safety_range_origin_main_to_head": {
+      "violations": 0,
+      "pending_exception": 0,
+      "verdict": "PASS"
+    }
+  },
+  "verdict": "PASS"
+}

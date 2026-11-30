@@ -1,0 +1,75 @@
+{
+  "schema_version": "phase-d1-frontend-evidence-reconciliation/1",
+  "reconciled_at_utc": "2026-11-30T13:57:49.649148+00:00",
+  "historical_receipts_mutated": false,
+  "historical_receipt_hashes_verified": {
+    "phase_c2_viewport_responsive_diagnostics": {
+      "path": "docs/evaluation/geometry/runs/admin-ui-polish/viewport_responsive_diagnostics.json",
+      "sha256": "ea6f3cc6b3218ce114dce712a67bf8129e9e51da1d7d1c25c73b643a3ed9f2d2"
+    },
+    "phase_c3_responsive_controls_receipt": {
+      "path": "docs/evaluation/geometry/runs/admin-ui-polish/responsive_controls_receipt.json",
+      "sha256": "4005be965ce67d18b8203042b1f833d5e7edae9d5b399837534cec8144381b38"
+    },
+    "phase_c3_design_preservation_receipt": {
+      "path": "docs/evaluation/geometry/runs/admin-ui-polish/design_preservation_receipt.json",
+      "sha256": "f1119b99a64ad67445f91a0a44ba3aecd8772490819fa5ee2444e12db7a27ae1"
+    },
+    "phase_c3_frontend_performance_receipt": {
+      "path": "docs/evaluation/geometry/runs/admin-ui-polish/phase_c3_frontend_performance_receipt.json",
+      "sha256": "c944eddaa3c1ea452c2ffb439049ae144f869c4782f657d0e7f7391d0f5318de"
+    }
+  },
+  "reconciliation_items": [
+    {
+      "id": "P2.1_TEACHER_PENCIL_COUNT_17_VS_16",
+      "observed_discrepancy": "Phase C.3 design_preservation_receipt.json reported teacher_1440_pencil_count = 16 while responsive_controls_receipt.json and live resting DOM reported 17 steps/pencils on chop-mat-cau-ngoai-tiep.",
+      "authoritative_root_cause": "In frontend/src/components/SimulationWorkspace.tsx:3152, each step renders `{canEditSteps && !isEditingThisStep && ... && <StepEditPencilButton ... />}`. Sample `chop-mat-cau-ngoai-tiep` has 17 total construction steps, all 17 editable. At resting state (no step actively open in inline edit mode), 17 pencil buttons are mounted (`pencilsResting === 17` verified fresh across all 9 viewports in Phase D.1). Phase C.3's `design_preservation_receipt.json` counted `.step-edit-pencil-btn` *while Step 1's inline editor was actively open* (`teacher_1440_editor_opened === true`), hiding Step 1's pencil button (`17 - 1 = 16`).",
+      "evidence_verified_fresh": {
+        "sample_id": "chop-mat-cau-ngoai-tiep",
+        "total_steps": 17,
+        "editable_steps_for_teacher_or_admin_resting": 17,
+        "editable_steps_while_one_inline_editor_open": 16,
+        "recorded_in_design_preservation_receipt": 16,
+        "student_pencil_count": 0
+      },
+      "is_functional_or_rbac_bug": false,
+      "verdict": "RECONCILED_MEASUREMENT_STATE_DIFFERENCE"
+    },
+    {
+      "id": "P2.2_RESPONSIVE_RECEIPT_42PX_VS_36PX_AND_GAP_13_4PX_VS_25_4PX",
+      "observed_discrepancy": "Phase C.2 `viewport_responsive_diagnostics.json` recorded 390x844 pill height 42px and gap 13.4px, whereas Phase C.3 `responsive_controls_receipt.json` recorded 36px pill height and 25.4px gap.",
+      "authoritative_root_cause": "Intentional Phase C.3 engineering upgrade (commits `dac074433` & `535197c25`) replacing coarse-touch 42px visual pill height with 4-tier stage-container sizing (`stage_360_559px: pillHeightPx = 36px`, `stage_lte_359px: 34px`) plus 44px invisible `::before` vertical touch slop. Reducing visual pill width/height increased inter-cluster gap on 390x844 from 13.4px to 25.4px (+12.0px) with zero visual overlap and preserved 44px touch targets.",
+      "comparison_390x844": {
+        "phase_c2_after": {
+          "source": "docs/evaluation/geometry/runs/admin-ui-polish/viewport_responsive_diagnostics.json",
+          "playbackControlHeightPx": 42,
+          "toolbarGapPx": 64.1
+        },
+        "phase_c3_after": {
+          "source": "docs/evaluation/geometry/runs/admin-ui-polish/responsive_controls_receipt.json",
+          "playbackHeightPx": 36,
+          "gapPx": 81.1
+        }
+      },
+      "authoritative_current_baseline": "docs/evaluation/geometry/runs/admin-ui-polish/responsive_controls_receipt.json (Phase C.3)",
+      "historical_phase_c2_status": "SUPERSEDED_BY_PHASE_C3_PRESERVED_READ_ONLY",
+      "verdict": "RECONCILED_SUPERSEDED_GENERATION"
+    },
+    {
+      "id": "P2.3_DEV_SERVER_VS_PRODUCTION_BUILD_LOAD_METRICS",
+      "observed_discrepancy": "Phase C.3 `phase_c3_frontend_performance_receipt.json` reported mean load 2551 ms / 114 requests (and 0.3212 max CLS) measured against Vite dev server (localhost:3000), not production dist/ build.",
+      "authoritative_root_cause": "Vite dev server serves unbundled ESM modules (~114-241 HTTP requests/page). Phase D.1 establishes an authoritative production-build (`npm run build` + `vite preview` on `dist/`) repeated-sample benchmark (cold + 20 warm samples on primary desktop/tablet/mobile viewports across all 9 mandatory viewports) and eliminates the tablet Suspense CLS defect.",
+      "comparison_1440x900": {
+        "phase_c3_vite_dev_mean_load_ms": 2551,
+        "phase_c3_vite_dev_requests": 114,
+        "phase_d1_prod_dist_cold_ms": 1159,
+        "phase_d1_prod_dist_warm_median_ms": 759,
+        "phase_d1_prod_dist_warm_p95_ms": 874,
+        "phase_d1_prod_dist_requests_median": 22
+      },
+      "verdict": "RECONCILED_PRODUCTION_BENCHMARK_ESTABLISHED"
+    }
+  ],
+  "overall_verdict": "RECONCILED_COMPLETE"
+}

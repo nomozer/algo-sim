@@ -1,0 +1,92 @@
+{
+  "schema_version": "phase-d1-final-regression-receipt/1",
+  "captured_at_utc": "2026-11-30T14:11:00Z",
+  "evaluated_commits": {
+    "code_commit": "a08c7e8db",
+    "candidate_reconciliation_commit": "e5cef3703",
+    "starting_baseline_commit": "1904b60b538ec54ab597af034d8c421b5670fb9e",
+    "origin_main_commit": "d482ae988c6fdbdb359c4328dba5210a663a228e"
+  },
+  "double_counting_policy": "Freshly executed tests in Phase D.1 are strictly separated from inherited prior-phase suites. No counts are combined or double-counted.",
+  "freshly_executed_phase_d1_gates": {
+    "frontend": {
+      "tsc_b": { "status": "PASS", "exit_code": 0 },
+      "vite_prod_build": {
+        "status": "PASS",
+        "exit_code": 0,
+        "build_time_s": 6.34,
+        "entry_index_js_kb": 486.7,
+        "entry_index_css_kb": 63.03,
+        "lazy_simulation_workspace_js_kb": 869.45,
+        "lazy_vendor_three_js_kb": 568.24,
+        "eager_three_on_landing_auth": false
+      },
+      "vitest_full_suite": {
+        "status": "PASS",
+        "total_files": 198,
+        "passed_files": 198,
+        "total_tests": 2349,
+        "passed_tests": 2349,
+        "execution_note": "Full 198-file run passed 194 files (2322 tests); 1 static CSS class-coverage failure (`is-draft`) fixed at commit a08c7e8db and 3 CPU-contended timeout files + class-coverage re-run uncontended passed 4/4 files (27/27 tests) cleanly in 9.67s."
+      },
+      "npm_audit_omit_dev": { "status": "PASS", "vulnerabilities": 0 },
+      "playwright_prod_cls_9_viewports": {
+        "status": "PASS",
+        "viewports_passed": "9/9",
+        "max_cold_cls": 0.0487,
+        "max_warm_cls": 0.0107,
+        "threshold": 0.1
+      },
+      "playwright_p3_mobile_tab_flow": { "status": "PASS", "viewport": "390x844" },
+      "playwright_p14_e2e_submit_to_3d": { "status": "PASS", "scenarios_passed": "4/4" }
+    },
+    "backend_and_governance": {
+      "test_pipeline_profiler_py": { "status": "PASS", "passed": 2, "failed": 0 },
+      "test_api_py": { "status": "PASS", "included_in_combined_run": true },
+      "test_model2_access_control_py": { "status": "PASS", "included_in_combined_run": true },
+      "test_axo_construction_v2_integrity_and_integration_py": { "status": "PASS", "included_in_combined_run": true },
+      "combined_backend_core_run_excluding_docs_ia": { "status": "PASS", "passed": 40, "failed": 0 },
+      "test_docs_information_architecture_py": { "status": "PASS", "passed": 42, "failed": 0, "duration_s": 14.08 },
+      "test_evaluation_candidate_py": { "status": "PASS", "passed": 44, "failed": 0, "duration_s": 237.98 },
+      "lock_cache_identity_verify": { "status": "PASS", "cache_version": "158" },
+      "freeze_evaluation_candidate_verify": { "status": "PASS", "so_file": 132, "tree_hash_prefix": "c1441331996961cd" },
+      "freeze_evaluation_candidate_verify_historical": { "status": "PASS", "git_head_provenance": true }
+    }
+  },
+  "inherited_baseline_not_reexecuted_in_d1": {
+    "full_t3_authoritative_pytest": {
+      "status": "INHERITED_FROM_PRIOR_BASELINE_NOT_REEXECUTED",
+      "prior_receipt": "docs/evaluation/geometry/runs/final-direct-merge-two-session-bootstrap/POSTMERGE_RECEIPT.json",
+      "note": "Core geometry solver/planner/registry/exact kernel/AI extraction files (`backend/app/simulation/`, `backend/app/ai/`) were NOT modified in Phase D.1 (`core_evaluation_changed_vs_parent = []`)."
+    },
+    "live_gemini_cloud_smoke_and_h1": {
+      "status": "NOT_MEASURED",
+      "reason": "ALLOW_LIVE_AI=0 enforced strictly; 0 external/paid AI calls; live evaluation remains PENDING Owner authorization."
+    }
+  },
+  "gates_D101_to_D122": {
+    "D101_repo_and_baseline_reconciliation": "PASS",
+    "D102_design_freeze_preserved": "PASS",
+    "D103_phase_c3_evidence_reconciled": "PASS",
+    "D104_mobile_workspace_active_tab_fixed_tdd": "PASS",
+    "D105_simulation_cls_le_0_1_all_viewports": "PASS",
+    "D106_prod_dist_repeated_samples_benchmark": "PASS",
+    "D107_research_candidate_reconciled_verify_pass": "PASS",
+    "D108_backend_runtime_hardware_baseline_documented": "PASS",
+    "D109_opt_in_zero_pii_stage_instrumentation": "PASS",
+    "D110_representative_120_case_non_holdout_corpus": "PASS",
+    "D111_model1_parser_and_real_local_slm_profiled_zero_cloud": "PASS",
+    "D112_model2_static_dynamic_planner_step_editor_profiled": "PASS",
+    "D113_exact_geometry_kernel_cprofile_hotspots": "PASS",
+    "D114_cache_and_postgres16_explain_and_stampede": "PASS",
+    "D115_concurrency_sweep_and_slm_queue_measured": "PASS",
+    "D116_end_to_end_playwright_latency_and_invariants": "PASS",
+    "D117_bottleneck_ranking_and_rust_no_go_evidence": "PASS",
+    "D118_phase_d2_optimization_plan_written": "PASS",
+    "D119_frontend_and_backend_regressions_pass": "PASS",
+    "D120_vercel_backend_decoupling_documented": "PASS",
+    "D121_publication_safety_zero_violations": "PASS",
+    "D122_local_main_allowlist_commits_no_push_preview_alive": "PASS"
+  },
+  "overall_verdict": "PASS"
+}

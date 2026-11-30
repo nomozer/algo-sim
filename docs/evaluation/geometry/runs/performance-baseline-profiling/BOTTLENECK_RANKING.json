@@ -1,0 +1,242 @@
+{
+  "schema_version": "phase-d1-bottleneck-ranking/1",
+  "captured_at_utc": "2026-11-30T14:04:00Z",
+  "evidence_basis": [
+    "docs/evaluation/geometry/runs/performance-baseline-profiling/BACKEND_PIPELINE_PROFILE.json",
+    "docs/evaluation/geometry/runs/performance-baseline-profiling/MODEL1_PERFORMANCE_RECEIPT.json",
+    "docs/evaluation/geometry/runs/performance-baseline-profiling/MODEL2_PLANNER_PROFILE.json",
+    "docs/evaluation/geometry/runs/performance-baseline-profiling/GEOMETRY_KERNEL_PROFILE.json",
+    "docs/evaluation/geometry/runs/performance-baseline-profiling/CACHE_DATABASE_PROFILE.json",
+    "docs/evaluation/geometry/runs/performance-baseline-profiling/CONCURRENCY_BASELINE_RECEIPT.json",
+    "docs/evaluation/geometry/runs/performance-baseline-profiling/END_TO_END_LATENCY_RECEIPT.json",
+    "docs/evaluation/geometry/runs/performance-baseline-profiling/FRONTEND_LAYOUT_STABILITY_RECEIPT.json"
+  ],
+  "performance_budget_assessment": {
+    "cached_api_response": {
+      "target": "<= 150 ms p95",
+      "measured_c1_p95_ms": 52.6,
+      "measured_c8_p95_ms": 246.2,
+      "measured_c16_p95_ms": 462.4,
+      "measured_c32_p95_ms": 913.5,
+      "status": "PASS_AT_LOW_CONCURRENCY_FAIL_AT_C8_PLUS",
+      "cause": "22 SQL queries / 5 sessions per cache hit + synchronous row-locked UPDATEs on auth_sessions.last_seen_at and reuse_metrics cap throughput at ~39 RPS."
+    },
+    "local_deterministic_uncached": {
+      "target": "<= 500 ms p95",
+      "measured_offline_p95_ms": 89.51,
+      "measured_http_c1_p95_ms": 101.9,
+      "measured_http_c8_p95_ms": 462.0,
+      "measured_http_c16_p95_ms": 745.3,
+      "measured_local_parser_p99_tail_ms": 316.85,
+      "measured_local_parser_max_ms": 455.68,
+      "status": "PASS_THROUGH_C8_TAIL_SPIKE_AT_P99_AND_C16",
+      "cause": "Dynamic regex recompilation (334 re._compile calls/problem) causes 316-692ms single-problem tail spikes; 22 SQL queries + GIL cap uncached throughput at ~16-21 RPS."
+    },
+    "local_slm_warm_uncached": {
+      "target": "<= 3000 ms median / <= 5000 ms p95",
+      "measured_cold_total_ms": 6469.04,
+      "measured_warm_median_ms": 3105.23,
+      "measured_warm_p95_ms": 5507.63,
+      "measured_c4_p95_ms": 8149.2,
+      "status": "OVER_BUDGET_MARGINAL_MEDIAN_FAIL_P95_AND_CONCURRENT",
+      "cause": "CPU-only llama.cpp-b12470-win-cpu-x64 (~34 tok/s on i5-11400H; GTX 1650 unused) + 1015-token median prompt + 95.5-token output + single-slot serialization (0.49 RPS at c=4)."
+    },
+    "dynamic_construction_planner_experimental": {
+      "target": "<= 250 ms p95 (offline budget <= 2000 ms)",
+      "measured_median_ms": 17.31,
+      "measured_p95_ms": 244.9,
+      "measured_max_ms": 437.66,
+      "status": "PASS_WITH_HIGH_TAIL_VARIANCE",
+      "cause": "Uninformed best-first expansion up to 61 states / 158 candidate operators on complex multi-plan cases."
+    },
+    "frontend_e2e_submit_to_first_3d_frame_cached_or_deterministic": {
+      "target": "<= 1500 ms",
+      "measured_desktop_miss_cold_ms": 1426.4,
+      "measured_desktop_hit_ms": 739.12,
+      "measured_mobile_miss_warm_ms": 931.48,
+      "measured_mobile_hit_ms": 931.17,
+      "status": "PASS_WITH_FRONTEND_3D_CHUNK_OPPORTUNITY",
+      "cause": "676-846 ms of E2E latency is post-response lazy loading & Three.js initialization of SimulationWorkspace (869 KB) + vendor-three (568 KB)."
+    },
+    "frontend_simulation_cls": {
+      "target": "<= 0.1 across all viewports",
+      "measured_before_max_cls": 0.3211,
+      "measured_after_max_cold_cls": 0.0487,
+      "measured_after_max_warm_cls": 0.0107,
+      "status": "PASS_RESOLVED_IN_PHASE_D1"
+    }
+  },
+  "ranked_bottlenecks": [
+    {
+      "rank": 1,
+      "id": "B01_LOCAL_SLM_CPU_TOKEN_GENERATION_AND_SERIALIZATION",
+      "component": "Model 1b — Local SLM Runtime (`backend/app/ai/local_slm_runtime.py`, `llama.cpp-b12470-win-cpu-x64`)",
+      "measured_latency_ms": {
+        "cold_total": 6469.04,
+        "cold_model_load": 972.51,
+        "warm_median": 3105.23,
+        "warm_p95": 5507.63,
+        "c4_concurrent_p95": 8149.2
+      },
+      "contribution_pct_of_slm_path": 99.7,
+      "root_cause": "CPU-only llama.cpp build (`win-cpu-x64`, 6 threads) achieves 33.98 tok/s median over ~1015 prompt tokens and ~95.5 completion tokens (2815 ms token generation + 248 ms prompt eval; JSON decode + normalizer are < 1 ms combined), consuming 923.9 MiB peak RSS and serializing concurrent requests into 0.49 RPS at c=4. Local GPU (GTX 1650 4GB) is unused by win-cpu-x64.",
+      "proposed_optimization": "1) Expand deterministic Local Geometry Parser coverage for top `LOCAL_PARSE_PARTIAL` Vietnamese patterns (cuts SLM invocation rate before touching SLM). 2) Trim system/few-shot prompt length & enable aggressive KV prefix caching (`cache_prompt` hit reuse) + compact output schema to reduce completion tokens by 30-40%. 3) Optionally support GPU-offloaded llama.cpp (`cuda`/`vulkan`) when GPU runtime is provisioned, plus async worker admission control with clear queue bounds.",
+      "expected_gain": "40-65% reduction in average request latency on SLM-routed workloads via reduced fallback rate + shorter prompts/completions; 2-4x speedup on GPU-enabled hosts.",
+      "risk": "MEDIUM (prompt/grammar edits require full offline extraction accuracy & fail-closed regression gate; GPU backend is hardware-dependent).",
+      "complexity": "MEDIUM",
+      "verification_method": "Re-run `profile_p9_p11_model1_kernel.py` + `tests/ai/test_local_slm*` verifying zero accuracy/grounding regression, warm p95 <= 3000 ms, and peak RSS bounded.",
+      "priority": "P0"
+    },
+    {
+      "rank": 2,
+      "id": "B02_ANALYZE_22_SQL_QUERIES_AND_HOT_ROW_LOCK_CONTENTION",
+      "component": "Backend Request Lifecycle & PostgreSQL 16 (`backend/app/main.py`, `backend/app/accounts/router.py`, `backend/app/persistence/db.py`)",
+      "measured_latency_ms": {
+        "cache_hit_c1_p50": 47.1,
+        "cache_hit_c1_sql_total": 20.34,
+        "cache_hit_c8_p95": 246.2,
+        "cache_hit_c32_p95": 913.5,
+        "s02_reserve_c1": 23.07,
+        "s02_reserve_c8": 208.09,
+        "s05_cache_lookup_hit_c1": 11.45,
+        "s14_finalize_c8_p95": 374.19
+      },
+      "contribution_pct_of_cache_hit_path": 89.2,
+      "root_cause": "A single `POST /api/analyze` cache hit executes 22 SQL queries across 5 sequential `SessionLocal()` sessions: `auth_sessions` SELECT 3x, `users` SELECT 3x, `user_account_meta` SELECT 2x, synchronous `UPDATE auth_sessions SET last_seen_at` 2x, and synchronous `UPDATE reuse_metrics` 2x (global single-row lock across all concurrent users). Under c=8..32 this saturates throughput at ~38-39 RPS.",
+      "proposed_optimization": "1) Resolve authenticated user/session ONCE per request and pass context through reserve -> analyze -> finalize -> telemetry (cuts 8+ redundant SELECTs). 2) Throttle `auth_sessions.last_seen_at` writes (e.g., update only if >60s stale) and move `simulation_cache.hit_count` + `reuse_metrics` increments to non-blocking background batch/flush outside the hot response path. 3) Add composite index `ix_analysis_usage_ledger_scope_date_state (scope, usage_date, state)` and `(user_id, updated_at DESC)` on `learning_history_entries`.",
+      "expected_gain": "Cache-hit p50 from ~47-55 ms -> <= 12-18 ms (3-4x faster); cache-hit throughput from ~39 RPS -> > 150-250 RPS; eliminates c=8..32 p95 spike.",
+      "risk": "LOW-MEDIUM (must strictly preserve atomic usage-ledger reservation/refund correctness and session expiry semantics).",
+      "complexity": "LOW-MEDIUM",
+      "verification_method": "SQLAlchemy query counter test asserting <= 6 SQL queries on cache hit; re-run P12/P13 verifying c=16 p95 <= 150 ms + all accounts/quota/RBAC pytest tests.",
+      "priority": "P0"
+    },
+    {
+      "rank": 3,
+      "id": "B03_CACHE_STAMPEDE_NO_SINGLE_FLIGHT_DEDUPLICATION",
+      "component": "Backend Route-D Cache Orchestration (`backend/app/main.py:_analyze_hybrid_route`)",
+      "measured_latency_ms": {
+        "same_uncached_problem_c8_p50": 3179.96,
+        "same_uncached_problem_c8_p95": 3187.09,
+        "distinct_uncached_c8_p50": 716.98
+      },
+      "contribution_pct_of_stampede_overhead": 87.5,
+      "root_cause": "Zero in-flight single-flight deduplication exists per `(cache_key, ROUTE_D_CACHE_POLICY)`. When 8 identical uncached requests arrive concurrently, all 8 report `X-Algosim-Cache: miss`, execute the full pipeline simultaneously (contending on Python GIL), and collide on `IntegrityError` in `_store_route_d`, blowing up latency 8.4x (380 ms -> 3180 ms).",
+      "proposed_optimization": "Add a bounded per-`cache_key` asyncio single-flight coalescer (`dict[str, asyncio.Future]` with automatic cleanup on completion/exception and timeout guard) so concurrent identical uncached requests await the leader's result and share one computation (still respecting per-user quota/idempotency cleanly).",
+      "expected_gain": "5-8x latency reduction and 87.5% CPU/SLM load elimination during classroom/burst identical-problem stampedes (3180 ms -> ~450-600 ms at c=8).",
+      "risk": "LOW (only shares immutable SERVED cacheable responses keyed by exact `cache_key` + `ROUTE_D_CACHE_POLICY`; refusals/errors remain fail-closed).",
+      "complexity": "LOW",
+      "verification_method": "Re-run P12 `cache_stampede_test_c8` asserting exactly 1 compute miss + 7 coalesced responses and 0 IntegrityError collisions.",
+      "priority": "P0"
+    },
+    {
+      "rank": 4,
+      "id": "B04_LOCAL_PARSER_DYNAMIC_REGEX_RECOMPILATION_SPIKE",
+      "component": "Model 1a — Local Deterministic Parser (`backend/app/ai/local_geometry_parser.py`)",
+      "measured_latency_ms": {
+        "median": 6.52,
+        "p95": 24.63,
+        "p99": 316.85,
+        "max_observed_D1_001": 455.68,
+        "max_observed_D1_050_cold": 692.29
+      },
+      "contribution_pct_of_det_tail": 88.0,
+      "root_cause": "`cProfile` on `D1-050` proves 334 top-level `re._compiler._compile` invocations (5,163,530 Python calls!) in a single parse call — dynamically formatted regex strings overflow Python's global `re._MAXCACHE = 512`, forcing continuous regex AST parsing & compilation.",
+      "proposed_optimization": "Precompile all static regex patterns at module import time; replace per-entity dynamic f-string regex patterns (`re.search(rf'...{label}...')`) with generic precompiled patterns + post-match label set checks.",
+      "expected_gain": "Reduce `local_geometry_parser` p99/max from 317-692 ms -> <= 10-15 ms (30-50x tail speedup) and eliminate cold-first-submit 594 ms spike.",
+      "risk": "LOW (pure refactoring of regex compilation; identical match semantics verified against full parser test suite and 120-case corpus).",
+      "complexity": "LOW",
+      "verification_method": "Zero `re._compile` calls during warm `parse_geometry_problem_locally` cProfile; 100% parity on all 120 corpus cases + `tests/ai/test_local_geometry_parser*`.",
+      "priority": "P1"
+    },
+    {
+      "rank": 5,
+      "id": "B05_FRONTEND_LAZY_3D_CHUNK_SERIALIZED_AFTER_API_RESPONSE",
+      "component": "Frontend Bundle & E2E Hydration (`frontend/src/App.tsx`, `SimulationWorkspace.tsx` 869.45 KB / 266.45 KB gzip + `vendor-three` 568.24 KB / 143.15 KB gzip)",
+      "measured_latency_ms": {
+        "desktop_hit_backend_http": 63.19,
+        "desktop_hit_post_response_to_first_frame": 675.93,
+        "mobile_hit_backend_http": 56.95,
+        "mobile_hit_post_response_to_first_frame": 874.22
+      },
+      "contribution_pct_of_e2e_cached_path": 88.5,
+      "root_cause": "When a learner submits a problem from `/app`, `LazySimulationWorkspace` + `vendor-three` (`1.44 MB` raw / `410 KB` gzip combined) only begin downloading and parsing AFTER `POST /api/analyze` completes and switches view to `workspace`, adding 676-874 ms of serial wait.",
+      "proposed_optimization": "1) Trigger non-blocking speculative prefetch (`import('./components/SimulationWorkspace')`) on Composer submit click (overlapping chunk download/parse with `/api/analyze` network/compute time) — preserving landing/auth zero-eager-Three.js isolation! 2) Audit `SimulationWorkspace.tsx` (869 KB) to lazy-split rarely-opened subpanels (Step Editor / Feedback Modal / Export tools) out of initial 3D render path.",
+      "expected_gain": "Cut E2E submit-to-first-3D-frame by 250-450 ms on cache miss / SLM paths and 150-300 ms on repeat visits without breaking landing/auth lazy isolation.",
+      "risk": "LOW (must preserve `lazy_isolation_dist_index_html`: zero eager Three.js on landing/auth).",
+      "complexity": "LOW-MEDIUM",
+      "verification_method": "Re-run P14 Playwright E2E + verify `dist/index.html` entry scripts remain free of `vendor-three` and `SimulationWorkspace`.",
+      "priority": "P1"
+    },
+    {
+      "rank": 6,
+      "id": "B06_DEEPCOPY_AND_SOURCE_GATE_REGEX_CHURN_IN_DETERMINISTIC_CORE",
+      "component": "Deterministic Route & Source Gate (`backend/app/simulation/geometry_functions/registry.py`, `function_route.py`, `adapter4_route.py`)",
+      "measured_latency_ms": {
+        "cprofile_deepcopy_cum_ms_per_case": 23.13,
+        "cprofile_source_gate_self_ms_per_case": 17.14,
+        "unprofiled_source_gate_median_ms": 8.49,
+        "unprofiled_source_gate_max_ms": 62.21
+      },
+      "contribution_pct_of_deterministic_core": 38.5,
+      "root_cause": "`cProfile` over 35 SERVED cases proves `copy.deepcopy` accounts for 26.03% cumulative time (439,928 calls; 12,569 calls/case), and `registry.py` Source Gate executes 287,892 `finditer` calls (8,225 regex scans/case) in `_moc_du_kien_truoc` / `_mau_hoi_tat_ca` without per-source quote-span memoization.",
+      "proposed_optimization": "1) Memoize normalized source text & quote-span/regex pattern matches per `(source_sha256, quote)` within a single `kiem_nguon` invocation. 2) Replace blanket `deepcopy()` on immutable dicts/tuples with shallow structural copies or read-only views where mutation cannot occur. 3) Cache process-constant `route_policy_snapshot` + `_surface()` fingerprint in `S04_route_plan_cache_key` (saves 4-7 ms on every request including cache hits).",
+      "expected_gain": "40-55% reduction in deterministic core wall time (median 33.7 ms -> ~15-20 ms; max 89.5 ms -> <= 40 ms) with 100% exact mathematical parity and zero Rust/FFI complexity.",
+      "risk": "MEDIUM (touches `CORE_EVALUATION_PROTECTED_PREFIXES` `backend/app/simulation/` & `backend/app/ai/`; requires explicit Research Candidate reconciliation + full geometry/math regression suite).",
+      "complexity": "MEDIUM",
+      "verification_method": "Bit-exact output comparison across all 120 corpus cases + full `pytest tests/geometry/ tests/semantic_program/` + cProfile before/after.",
+      "priority": "P2"
+    },
+    {
+      "rank": 7,
+      "id": "B07_DYNAMIC_CONSTRUCTION_PLANNER_HIGH_TAIL_SEARCH",
+      "component": "Experimental Dynamic Construction Planner (`backend/experimental/construction_planner/construction_search.py`)",
+      "measured_latency_ms": {
+        "median": 17.31,
+        "p95": 244.9,
+        "max": 437.66
+      },
+      "contribution_pct_of_experimental_planner": 100.0,
+      "root_cause": "Best-first search expands up to 61 states and 158 candidate operators (48 duplicate prunings) on complex multi-plan cases, creating a 14x median-to-p95 spread (17.3 ms vs 244.9 ms).",
+      "proposed_optimization": "Improve goal-directed operator pre-filtering & canonical state hashing before operator execution; keep `AXO_DYNAMIC_CONSTRUCTION_MODE=off` default until Model 2 learned/heuristic ranker matures.",
+      "expected_gain": "2-3x p95 reduction (245 ms -> <= 100 ms) for future shadow/experimental activation.",
+      "risk": "LOW (isolated under `backend/experimental/`, zero production impact while default `off`).",
+      "complexity": "MEDIUM",
+      "verification_method": "Re-run 40-case `GOLD_CONSTRUCTION_BENCHMARK_MANIFEST` verifying 33/33 GOAL_VERIFIED + 33/33 L0-L4 PASS.",
+      "priority": "P3"
+    },
+    {
+      "rank": 8,
+      "id": "B08_SINGLE_WORKER_TOPOLOGY_LOCK_AND_GIL_CEILING",
+      "component": "Backend Scaling Topology (`backend/app/simulation/step_edit_router.py:_assert_single_worker_runtime`, uvicorn single-worker)",
+      "measured_latency_ms": {
+        "uncached_det_max_throughput_rps": 21.2,
+        "cache_hit_max_throughput_rps": 39.2
+      },
+      "contribution_pct_of_multi_user_scaling_limit": 100.0,
+      "root_cause": "Single uvicorn worker + Python GIL caps CPU-bound deterministic throughput at ~16-21 RPS on a 6-core/12-thread CPU, while `step_edit_router.py:99` explicitly refuses `UVICORN_WORKERS > 1` (`503 UNSUPPORTED_MULTI_WORKER_TOPOLOGY`) due to in-process `_SESSION_LOCKS` / `_LATEST_CLIENT_SEQ`.",
+      "proposed_optimization": "Replace in-process `_SESSION_LOCKS` with PostgreSQL advisory locks (`pg_advisory_xact_lock`) or row-level `SELECT ... FOR UPDATE` on `step_edit_sessions`, safely unlocking multi-worker uvicorn (`--workers 2..4`) once B02 DB overhead is resolved.",
+      "expected_gain": "2.5-4x aggregate CPU-bound throughput scaling on multi-core hosts (21 RPS -> ~60-80 RPS).",
+      "risk": "MEDIUM (requires multi-worker concurrency integration tests for step-edit optimistic locking & client_seq monotonicity).",
+      "complexity": "MEDIUM",
+      "verification_method": "Multi-worker integration test verifying atomic step edits + P13 concurrency sweep on 2-4 workers.",
+      "priority": "P2"
+    }
+  ],
+  "rust_migration_decision": {
+    "verdict": "NO_RUST_FOR_NOW",
+    "quantitative_evidence": {
+      "exact_kernel_S11_unprofiled_median_ms": 5.72,
+      "exact_kernel_S11_unprofiled_mean_ms": 7.17,
+      "exact_kernel_S11_unprofiled_p95_ms": 14.85,
+      "exact_arithmetic_and_metric_cprofile_share_pct": 13.44,
+      "fact_graph_and_planner_S10_median_ms": 0.94,
+      "scene3d_builder_S12b_median_ms": 0.31,
+      "total_deterministic_served_median_ms": 33.68,
+      "vs_cache_hit_db_overhead_median_ms": 47.1,
+      "vs_local_parser_regex_compile_spike_ms": 692.29,
+      "vs_local_slm_warm_median_ms": 3105.23,
+      "vs_frontend_3d_chunk_hydration_ms": 675.93
+    },
+    "rationale": "Exact Kernel arithmetic + execution (`S11`) accounts for only 5.72 ms median (7.17 ms mean, 14.85 ms p95) — less than 0.2% of a Local SLM request (3,105 ms), less than 12% of a PostgreSQL cache-hit request (47.1 ms), and less than 1% of the E2E browser render path (739-1426 ms). Even a theoretical infinite speedup (5.72 ms -> 0 ms) via Rust+PyO3 would reduce E2E deterministic latency by < 0.8% while introducing PyO3 serialization/FFI boundary overhead (~1-3 ms for nested Fraction/Radical/Scene3D dicts), Windows/Linux cross-compilation build complexity, and high mathematical-parity risk on arbitrary-precision exact `Fraction` + `Radical` symbolic algebra. Revisit Rust ONLY if future Phase D.3 workloads (e.g., high-concurrency deep dynamic search with >1000 states/s where exact arithmetic exceeds >40% of total wall time AND >200 ms p95) demonstrate a genuine CPU arithmetic wall after all Python/DB/SLM optimizations (B01-B08) are exhausted."
+  }
+}
