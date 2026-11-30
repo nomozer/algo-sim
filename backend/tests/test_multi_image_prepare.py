@@ -484,6 +484,7 @@ def test_10_request_id_echo_and_11_low_confidence_preserved_across_images(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """(10 & 11) `request_id` được phản hồi chính xác và trạng thái `needs_confirmation` không bị ghi đè thành `ready`."""
+    monkeypatch.setenv("HYBRID_ROUTE_MODE", "live")
     monkeypatch.setenv("GEMINI_API_KEY", "fake-key-for-endpoint-test")
     img1 = _make_distinct_image_b64(111)
     img2 = _make_distinct_image_b64(112)

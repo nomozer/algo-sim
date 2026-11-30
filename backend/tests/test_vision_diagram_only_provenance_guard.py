@@ -110,6 +110,7 @@ def _anh() -> bytes:
 
 
 def _post(monkeypatch, tra) -> httpx.Response:
+    monkeypatch.setenv("HYBRID_ROUTE_MODE", "live")
     monkeypatch.setenv("GEMINI_API_KEY", "khoa-gia")
     _gia(monkeypatch, tra)
     return client.post("/api/image/extract", json={"content": base64.b64encode(_anh()).decode(), "mime_type": "image/png"})

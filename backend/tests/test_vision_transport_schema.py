@@ -214,6 +214,7 @@ def test_12_loi_hau_kiem_KHONG_BAO_GIO_la_tu_choi_an_toan(monkeypatch):
         return json.dumps(_ban_ghi(named_points=[f"P{i}" for i in range(81)]))
 
     monkeypatch.setattr(ie, "call_gemini", gia)
+    monkeypatch.setenv("HYBRID_ROUTE_MODE", "live")
     monkeypatch.setenv("GEMINI_API_KEY", "khoa-gia")
     buf = io.BytesIO()
     Image.new("RGB", (40, 30), (255, 255, 255)).save(buf, format="PNG")

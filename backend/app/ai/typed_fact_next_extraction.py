@@ -1009,6 +1009,16 @@ def _restore_symbolic_unit_a(out: dict[str, Any], text: str) -> None:
                 args["value"] = _try_restore(args["value"], q)
 
 
+_WHOLE_CURVED_GOAL_KEYWORDS: dict[tuple[str, str], tuple[str, ...]] = {
+    ("radius", "sphere"): ("bán kính",),
+    ("lateral_area", "cone"): ("xung quanh",),
+    ("lateral_area", "cylinder"): ("xung quanh",),
+    ("area", "sphere"): ("mặt cầu", "khối cầu"),
+    ("area", "cone"): ("toàn phần",),
+    ("area", "cylinder"): ("toàn phần",),
+}
+
+
 def _repair_curved_solid_wire_shapes(out: dict[str, Any], text: str) -> None:
     """W1 + W2 wire closure: recover named standalone curved notation and whole-solid target={'solid': sid}."""
     solids = [s for s in out.get("solids") or () if isinstance(s, dict) and isinstance(s.get("solid_id"), str)]
@@ -1052,15 +1062,11 @@ def _repair_curved_solid_wire_shapes(out: dict[str, Any], text: str) -> None:
         low = mg_q.lower()
         if not mg_q or mg_q not in text or "thiết diện" in low:
             continue
-        if gtype == "radius" and stype == "sphere" and "bán kính" in low:
+        if gtype == "area" and ("xung quanh" in low or "đáy" in low):
+            continue
+        req_kws = _WHOLE_CURVED_GOAL_KEYWORDS.get((str(gtype), str(stype)))
+        if req_kws and any(kw in low for kw in req_kws):
             mg["target"] = {"solid": sid}
-        elif gtype == "lateral_area" and stype in ("cone", "cylinder") and "xung quanh" in low:
-            mg["target"] = {"solid": sid}
-        elif gtype == "area" and "xung quanh" not in low and "đáy" not in low:
-            if stype == "sphere" and ("mặt cầu" in low or "khối cầu" in low):
-                mg["target"] = {"solid": sid}
-            elif stype in ("cone", "cylinder") and "toàn phần" in low:
-                mg["target"] = {"solid": sid}
 
 
 def _repair_observed_wire_shapes(out: dict[str, Any]) -> dict[str, Any]:

@@ -24,6 +24,12 @@ client = TestClient(main_module.app)
 
 
 @pytest.fixture(autouse=True)
+def _live_vision_mode(monkeypatch):
+    """Legacy `/api/image/extract` suite tests cloud vision transport on explicit `live` mode."""
+    monkeypatch.setenv("HYBRID_ROUTE_MODE", "live")
+
+
+@pytest.fixture(autouse=True)
 def _signed_in():
     """Image extraction runs nothing without a server-issued session (`session_required`)."""
     from tests.route_client import sign_in

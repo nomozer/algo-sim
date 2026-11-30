@@ -151,6 +151,12 @@ def _goal_kind_from_phrase(goal_text: str, solid_type: str) -> str | None:
     return None
 
 
+_STANDALONE_NOUN_TYPE: tuple[tuple[str, str], ...] = (
+    ("nón", "cone"),
+    ("trụ", "cylinder"),
+)
+
+
 def _try_lower_standalone_curved(problem_text: str, t0: float) -> LocalParseResult | None:
     text = (problem_text or "").strip()
     if not text or _CURVED_BAILOUT_RE.search(text):
@@ -170,7 +176,7 @@ def _try_lower_standalone_curved(problem_text: str, t0: float) -> LocalParseResu
         return None
 
     noun = m_decl.group("noun").lower()
-    stype = "cone" if "nón" in noun else ("cylinder" if "trụ" in noun else "sphere")
+    stype = next((solid_t for kw, solid_t in _STANDALONE_NOUN_TYPE if kw in noun), "sphere")
     notation = m_decl.group("not").strip()
 
     radii = list(_RADIUS_CLAUSE_RE.finditer(stem_quote))

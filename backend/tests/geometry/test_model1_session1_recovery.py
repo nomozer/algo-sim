@@ -471,6 +471,7 @@ def test_model1_semantic_fingerprint_invalidates_local_caches_without_bumping_co
     comps = model1_semantic_fingerprint_components(force_recompute=True)
     assert set(comps.keys()) == {
         "local_geometry_parser.py",
+        "local_curved_sphere_lowering.py",
         "slm_verified_normalizer.py",
         "local_slm_extractor.py",
         "compositional_clause_analysis.py",

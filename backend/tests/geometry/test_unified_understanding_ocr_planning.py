@@ -72,7 +72,7 @@ def test_stream_a_locked_surfaces_preserved():
     assert function_calling.surface_fingerprint() == "7ea511a6e3828c9adcc8402aa2d7d6b1d433e67a01ec4329c3009c46af652b25"
     assert fact_extraction.surface_fingerprint("flat") == "485d3834db8b18cfdb24143bfbb14deb8f5b7a9d74cb612d48db8c08252e507a"
     assert fact_extraction.surface_fingerprint("v3") == "4bff35bbf690a9973b2b7834019b908d507bbbb4277928e36d12dcff657e226f"
-    assert typed_fact_next_surface_fingerprint() == "33197a45e0620d94a669047b47907479d1e7f07b1dc76e7c6abd75ada7a6df14"
+    assert typed_fact_next_surface_fingerprint() == "958f0a2f68a412a4bb1cb5c9c190d295c23ec04e6594d479f84fbb36bb72adc2"
 
 
 def test_stream_a_nested_described_depth_bound():

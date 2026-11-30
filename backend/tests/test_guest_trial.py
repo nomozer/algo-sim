@@ -38,14 +38,18 @@ class TestLuotDungThu:
         assert "canOwnClass" not in ent
         assert "canReceiveAssignment" not in ent
 
-    def test_de_bi_TU_CHOI_khong_an_mat_luot_duy_nhat(self, api):
+    def test_de_bi_TU_CHOI_khong_an_mat_luot_duy_nhat(self, api, monkeypatch):
         """Lượt chỉ tính khi RA ĐƯỢC mô phỏng.
 
-        Ở đây không có GEMINI_API_KEY (guard offline gỡ nó), nên analyze trả
-        503 — tức chưa có mô phỏng nào. Lượt phải còn nguyên, nếu không một đề
-        hỏng vì lỗi máy chủ lại tiêu mất cơ hội duy nhất của người dùng.
+        Ở mặc định `local-only-scoped`, đề ngoài miền bị từ chối `200 unsupported`
+        không tiêu lượt; khi bật `HYBRID_ROUTE_MODE=live` thiếu `GEMINI_API_KEY`
+        trả `503` cũng không tiêu lượt.
         """
         api.get("/api/auth/me")              # the guest session the app opens on first load
+        r_local = analyze(api)
+        assert r_local.status_code == 200 and r_local.json()["status"] == "unsupported"
+        assert api.get("/api/auth/me").json()["entitlement"]["trialsLeft"] == GUEST_TRIAL_LIMIT
+        monkeypatch.setenv("HYBRID_ROUTE_MODE", "live")
         r = analyze(api)
         assert r.status_code == 503
         assert api.get("/api/auth/me").json()["entitlement"]["trialsLeft"] == GUEST_TRIAL_LIMIT
@@ -86,8 +90,10 @@ class TestLuotDungThu:
         me = api.get("/api/auth/me").json()
         assert me["user"]["role"] == "student"
         assert me["entitlement"]["trialsLeft"] is None  # không còn giới hạn khách
-        # Không còn bị cổng 402 chặn (503 = thiếu key, tức đã đi qua cổng).
-        assert analyze(api).status_code == 503
+        # Không còn bị cổng 402 chặn (mặc định local-only-scoped đi qua cổng vào domain gate -> 200 unsupported).
+        r_after = analyze(api)
+        assert r_after.status_code == 200
+        assert r_after.json()["status"] == "unsupported"
 
     def test_dang_xuat_KHONG_tra_lai_luot_cho_khach(self, api):
         """Nếu đăng xuất cấp lại lượt thì 'một lượt' chỉ là gợi ý."""
