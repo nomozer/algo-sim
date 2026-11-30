@@ -497,11 +497,18 @@ def policy_guide_from_env() -> tuple["PolicyGuide | None", str | None]:
 SEARCH_ENGINES: dict[str, dict[str, Any]] = {
     "optimized": {"resource_guard": "structural", "reuse_operator_results": True},
     "optimized-o1": {"resource_guard": "structural", "reuse_operator_results": True, "skip_duplicate_plan_verification": True},
+    "optimized-s2": {
+        "resource_guard": "structural",
+        "reuse_operator_results": True,
+        "skip_duplicate_plan_verification": True,
+        "prune_redundant_root_actions": True,
+    },
     "legacy-r1": {"resource_guard": "structural"},  # rollback without operator reuse, still concurrency-safe
     "legacy": {},  # R0 tracemalloc: process-global, BLIND under concurrent searches — single-request debugging only
 }
 DEFAULT_SEARCH_ENGINE = "optimized"
-OPTIMIZED_SEARCH_FLAGS = SEARCH_ENGINES["optimized-o1"]  # every engine candidate (equivalence tests / benchmarks)
+OPTIMIZED_SEARCH_FLAGS = SEARCH_ENGINES["optimized-o1"]  # trajectory-preserving parity target (legacy == optimized-o1 on expanded_states)
+OPTIMIZED_S2_SEARCH_FLAGS = SEARCH_ENGINES["optimized-s2"]  # Session 2 pruned search flags (fewer expansions, same verified plans)
 
 
 def _apply_search_engine_env(plan_kwargs: dict[str, Any]) -> str:
@@ -519,7 +526,12 @@ def _apply_search_engine_env(plan_kwargs: dict[str, Any]) -> str:
 
 
 # Every engine flag back to the SearchBudget default first, so an engine never inherits another's flags from the budget.
-_ENGINE_RESET = {"resource_guard": "tracemalloc", "reuse_operator_results": False, "skip_duplicate_plan_verification": False}
+_ENGINE_RESET = {
+    "resource_guard": "tracemalloc",
+    "reuse_operator_results": False,
+    "skip_duplicate_plan_verification": False,
+    "prune_redundant_root_actions": False,
+}
 
 
 def plan_for_advisor_mode(planner: Any, advisor_mode: str, **plan_kwargs: Any) -> Any:
@@ -708,3 +720,39 @@ class ExperienceLog:
             "depth": depth,
             "aux_count": aux,
         })
+
+    def export_research_trajectories(
+        self,
+        *,
+        case_id: str,
+        problem_category: str = "unknown",
+        goal_kind: str = "unknown",
+        advisor_mode: str = "deterministic",
+        search_engine: str = "optimized-s2",
+    ) -> list[dict[str, Any]]:
+        """Export strictly 14-field decision trajectory records for offline Policy/Value research."""
+        sol_by_sig = {s["state_sig"]: bool(s.get("kernel_verified")) for s in self.solutions}
+        records: list[dict[str, Any]] = []
+        for exp in self.expansions:
+            st_sig = str(exp["state_sig"])
+            depth = int(exp["depth"])
+            for c in exp.get("candidates") or ():
+                child_sig = c.get("child_sig")
+                term_ok = bool(sol_by_sig.get(child_sig, False)) if child_sig else False
+                records.append({
+                    "case_id": case_id,
+                    "problem_category": problem_category,
+                    "goal_kind": goal_kind,
+                    "advisor_mode": advisor_mode,
+                    "search_engine": search_engine,
+                    "state_sig": st_sig,
+                    "depth": depth,
+                    "action_id": str(c.get("action_id") or ""),
+                    "operator_id": str(c.get("operator_id") or ""),
+                    "candidate_goal_kind": str(c.get("goal_kind") or goal_kind),
+                    "features": list(c.get("features") or []),
+                    "outcome": str(c.get("outcome") or "NOT_EVALUATED"),
+                    "child_sig": child_sig,
+                    "terminal_verified": term_ok,
+                })
+        return records

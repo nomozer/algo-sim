@@ -1,0 +1,30 @@
+{
+  "schema_version": "session2-experience-trace-integrity/1",
+  "generated_at": "2026-11-30T12:42:24.610614+00:00",
+  "historical_trace_reconciliation": {
+    "historical_gap": "S3-04 and S3-05 each emitted 1 depth-3 dihedral candidate whose witness_keys omitted src_pk, causing UNVERIFIED_CONSTRUCTION at L3 replay (73/75 verified in Wave 1).",
+    "fix": "operators.py angle_plane_plane fallback now requires point_on_plane and appends src_pk to witness_keys.",
+    "S3-04_plans_now": 2,
+    "S3-05_plans_now": 2
+  },
+  "expansions_logged": 555,
+  "solutions_logged": 215,
+  "exported_trajectory_rows": 1331,
+  "all_rows_have_exact_14_fields_and_dim_86": true,
+  "sample_record_keys": [
+    "action_id",
+    "advisor_mode",
+    "candidate_goal_kind",
+    "case_id",
+    "child_sig",
+    "depth",
+    "features",
+    "goal_kind",
+    "operator_id",
+    "outcome",
+    "problem_category",
+    "search_engine",
+    "state_sig",
+    "terminal_verified"
+  ]
+}

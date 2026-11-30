@@ -21,7 +21,7 @@ import re
 from fractions import Fraction
 from typing import Any
 
-COMPARATOR_VERSION = "exact-answer-equivalence/3"  # /3: canonical solid_volume & multi-vertex base plane matching
+COMPARATOR_VERSION = "exact-answer-equivalence/4"  # /4: derived-plane section provenance & simulation identity matching
 EQUIVALENT, NOT_EQUIVALENT, UNKNOWN = "EQUIVALENT", "NOT_EQUIVALENT", "UNKNOWN"
 
 #: Hybrid `ask_*` function → planner goal family. Unmapped asks are UNKNOWN (never guessed).
@@ -93,7 +93,208 @@ def _canon_solid_volume(operands: dict[str, Any]) -> tuple[str, Any] | None:
     return None
 
 
-def _identity(family: str, operands: Any) -> tuple[str, tuple[Any, ...]] | None:
+def _build_hybrid_provenance_context(hybrid_calls: list[Any]) -> dict[str, Any]:
+    """Extract solid faces & point construction provenance from Hybrid's verified call list."""
+    solid_faces: dict[str, list[frozenset[str]]] = {}
+    solid_verts: dict[str, frozenset[str]] = {}
+    pt_defs: dict[str, tuple[str, dict[str, Any]]] = {}
+    translates: dict[str, tuple[str, list[str]]] = {}
+    proj_lines: dict[str, tuple[str, list[str]]] = {}
+
+    for c in hybrid_calls:
+        if not isinstance(c, dict):
+            continue
+        fn = str(c.get("fn") or "")
+        args = c.get("args") if isinstance(c.get("args"), dict) else {}
+        if fn == "pyramid":
+            ap = _label(args.get("apex"))
+            base = [_label(x) for x in (args.get("base") or ()) if _label(x)]
+            if ap and len(base) >= 3:
+                sol_name = f"{ap}.{''.join(base)}"
+                verts = frozenset([ap, *base])
+                faces = [frozenset(base), *(frozenset([ap, base[i], base[(i + 1) % len(base)]]) for i in range(len(base)))]
+                solid_verts[sol_name] = verts
+                solid_faces[sol_name] = faces
+        elif fn in ("prism", "cube"):
+            base = [_label(x) for x in (args.get("base") or ()) if _label(x)]
+            top = [_label(x) for x in (args.get("top") or args.get("top_vertices") or ()) if _label(x)]
+            if len(base) >= 3 and len(top) == len(base):
+                sol_name = f"{''.join(base)}.{''.join(top)}"
+                verts = frozenset([*base, *top])
+                faces = [
+                    frozenset(base),
+                    frozenset(top),
+                    *(frozenset([base[i], base[(i + 1) % len(base)], top[(i + 1) % len(base)], top[i]]) for i in range(len(base))),
+                ]
+                solid_verts[sol_name] = verts
+                solid_faces[sol_name] = faces
+        elif fn in ("midpoint", "centroid", "orthocenter", "circumcenter", "divide_segment", "point_reflection", "intersect_line_line", "intersect_line_plane", "orthogonal_projection", "orthogonal_projection_line"):
+            img = _label(args.get("point") if fn in ("midpoint", "centroid", "orthocenter", "circumcenter", "divide_segment") else args.get("image"))
+            if img:
+                pt_defs[img] = (fn, dict(args))
+            if fn == "orthogonal_projection_line" and img and _label(args.get("point")) and isinstance(args.get("line"), (list, tuple)) and len(args["line"]) == 2:
+                lp = [_label(x) for x in args["line"]]
+                if all(lp):
+                    proj_lines[img] = (_label(args["point"]), lp)  # type: ignore[assignment]
+        elif fn == "translate_point":
+            img = _label(args.get("image"))
+            pt0 = _label(args.get("point"))
+            vec = args.get("vector")
+            if img and pt0 and isinstance(vec, (list, tuple)) and len(vec) == 2:
+                v0, v1 = _label(vec[0]), _label(vec[1])
+                if v0 and v1:
+                    translates[img] = (pt0, [v0, v1])
+
+    all_verts = frozenset(v for vs in solid_verts.values() for v in vs)
+    all_faces = [f for fs in solid_faces.values() for f in fs]
+
+    def _pt_prov(lbl: str, seen: frozenset[str] = frozenset()) -> tuple[Any, ...]:
+        if lbl in all_verts:
+            return ("vertex", lbl)
+        if lbl in seen or lbl not in pt_defs:
+            return ("label", lbl)
+        fn_name, d_args = pt_defs[lbl]
+        nxt = seen | {lbl}
+        if fn_name == "midpoint" and isinstance(d_args.get("segment"), (list, tuple)) and len(d_args["segment"]) == 2:
+            return ("midpoint", tuple(sorted(str(x) for x in d_args["segment"])))
+        if fn_name in ("centroid", "orthocenter", "circumcenter") and isinstance(d_args.get("triangle") or d_args.get("points"), (list, tuple)):
+            pts_tri = d_args.get("triangle") or d_args.get("points")
+            return (fn_name, tuple(sorted(str(x) for x in pts_tri[:3])))
+        if fn_name == "divide_segment" and isinstance(d_args.get("segment"), (list, tuple)) and len(d_args["segment"]) == 2:
+            return ("divide_segment", str(d_args["segment"][0]), str(d_args["segment"][1]), str(d_args.get("ratio", "1/2")))
+        if fn_name == "point_reflection" and _label(d_args.get("point")) and _label(d_args.get("center")):
+            return ("reflection", _pt_prov(_label(d_args["point"]), nxt), _pt_prov(_label(d_args["center"]), nxt))  # type: ignore[arg-type]
+        if fn_name == "orthogonal_projection_line" and _label(d_args.get("point")) and isinstance(d_args.get("line"), (list, tuple)):
+            return ("proj_line", _pt_prov(_label(d_args["point"]), nxt), tuple(sorted(str(x) for x in d_args["line"][:2])))  # type: ignore[arg-type]
+        if fn_name == "orthogonal_projection" and _label(d_args.get("point")) and isinstance(d_args.get("plane"), (list, tuple)):
+            return ("proj_plane", _pt_prov(_label(d_args["point"]), nxt), tuple(sorted(str(x) for x in d_args["plane"][:3])))  # type: ignore[arg-type]
+        if fn_name == "intersect_line_line" and isinstance(d_args.get("line1"), (list, tuple)) and isinstance(d_args.get("line2"), (list, tuple)):
+            return ("intersect_line_line", tuple(sorted((tuple(sorted(str(x) for x in d_args["line1"][:2])), tuple(sorted(str(x) for x in d_args["line2"][:2]))))))
+        if fn_name == "intersect_line_plane" and isinstance(d_args.get("line"), (list, tuple)) and isinstance(d_args.get("plane"), (list, tuple)):
+            return ("intersect_line_plane", tuple(sorted(str(x) for x in d_args["line"][:2])), tuple(sorted(str(x) for x in d_args["plane"][:3])))
+        return ("label", lbl)
+
+    return {
+        "solid_faces": solid_faces,
+        "all_faces": all_faces,
+        "translates": translates,
+        "proj_lines": proj_lines,
+        "pt_prov": _pt_prov,
+    }
+
+
+def _norm_prov_item(v: Any) -> Any:
+    if isinstance(v, list):
+        return tuple(_norm_prov_item(x) for x in v)
+    return v
+
+
+def _canonical_parallel_directions(pt_prov: tuple[Any, ...], dirs: tuple[tuple[str, str], tuple[str, str]], faces: list[frozenset[str]]) -> tuple[Any, ...]:
+    d1, d2 = dirs[0], dirs[1]
+    u_verts = frozenset([*d1, *d2])
+    for f in faces:
+        if u_verts <= f and len(u_verts) >= 3:
+            return ("parallel_face_carrier", pt_prov, tuple(sorted(f)))
+    return ("parallel_two_lines", pt_prov, tuple(sorted((tuple(sorted(d1)), tuple(sorted(d2))))))
+
+
+def _canon_section_identity(
+    *,
+    plane_raw: Any,
+    plane_prov: Any = None,
+    solid_raw: Any = None,
+    hyb_ctx: dict[str, Any] | None = None,
+) -> tuple[Any, ...] | None:
+    """Canonical geometric provenance identity for derived/named cutting planes; never matches on scalar answers."""
+    all_faces: list[frozenset[str]] = (hyb_ctx or {}).get("all_faces") or []
+
+    # Planner structured provenance path
+    if isinstance(plane_prov, dict):
+        kind = plane_prov.get("kind")
+        if kind == "parallel_plane":
+            pt_p = _norm_prov_item(plane_prov.get("point"))
+            ref = frozenset(str(x) for x in (plane_prov.get("ref_plane") or ()))
+            if not ref:
+                return None
+            matched_face = next((f for f in all_faces if ref <= f and len(ref) >= 3), ref)
+            return ("parallel_face_carrier", pt_p, tuple(sorted(matched_face)))
+        if kind == "parallel_two_lines":
+            pt_p = _norm_prov_item(plane_prov.get("point"))
+            lines = plane_prov.get("lines") or ()
+            if len(lines) != 2 or len(lines[0]) < 2 or len(lines[1]) < 2:
+                return None
+            d1 = (str(lines[0][0]), str(lines[0][1]))
+            d2 = (str(lines[1][0]), str(lines[1][1]))
+            return _canonical_parallel_directions(pt_p, (d1, d2), all_faces)
+        if kind == "perp_line":
+            pt_p = _norm_prov_item(plane_prov.get("point"))
+            ln = plane_prov.get("line") or ()
+            if len(ln) < 2:
+                return None
+            return ("perp_line", pt_p, tuple(sorted((str(ln[0]), str(ln[1])))))
+        if kind == "three_points":
+            pts = plane_prov.get("points") or ()
+            if len(pts) < 3:
+                return None
+            return ("three_points", tuple(sorted((_norm_prov_item(p) for p in pts), key=repr)))
+
+    # Hybrid path from `plane` operand + `translate_point` / `orthogonal_projection_line` provenance
+    if not isinstance(plane_raw, (list, tuple)) or len(plane_raw) < 3:
+        return None
+    labels = [_label(x) for x in plane_raw]
+    if any(x is None for x in labels):
+        return None
+    lbls: list[str] = [x for x in labels if x is not None]
+    translates: dict[str, tuple[str, list[str]]] = (hyb_ctx or {}).get("translates") or {}
+    proj_lines: dict[str, tuple[str, list[str]]] = (hyb_ctx or {}).get("proj_lines") or {}
+    pt_prov_fn = (hyb_ctx or {}).get("pt_prov")
+
+    trans_items = [(x, translates[x]) for x in lbls if x in translates]
+    non_trans = [x for x in lbls if x not in translates]
+    if trans_items:
+        # Derived plane via translate_point auxiliaries (`[M, X1, X2]` or `[M, N, X1]`)
+        if len(lbls) != 3:
+            return None
+        if len(trans_items) == 2 and len(non_trans) == 1:
+            anchor = non_trans[0]
+            (_, (orig1, vec1)), (_, (orig2, vec2)) = trans_items
+            if orig1 != anchor or orig2 != anchor:
+                return None
+            m_prov = pt_prov_fn(anchor) if pt_prov_fn else ("label", anchor)
+            # Check perpendicular-line construction: translate vectors [foot_i, Z_i] with orthogonal_projection_line(Z_i, d, foot_i)
+            perp_d_cands: list[tuple[str, str]] = []
+            for v_from, v_to in (vec1, vec2):
+                matched_d = None
+                if v_from in proj_lines and proj_lines[v_from][0] == v_to:
+                    matched_d = tuple(sorted(proj_lines[v_from][1]))
+                elif v_to in proj_lines and proj_lines[v_to][0] == v_from:
+                    matched_d = tuple(sorted(proj_lines[v_to][1]))
+                if matched_d is not None:
+                    perp_d_cands.append(matched_d)  # type: ignore[arg-type]
+            if len(perp_d_cands) == 2 and perp_d_cands[0] == perp_d_cands[1]:
+                return ("perp_line", m_prov, perp_d_cands[0])
+            d1 = tuple(sorted((str(vec1[0]), str(vec1[1]))))
+            d2 = tuple(sorted((str(vec2[0]), str(vec2[1]))))
+            return _canonical_parallel_directions(m_prov, (d1, d2), all_faces)  # type: ignore[arg-type]
+        if len(trans_items) == 1 and len(non_trans) == 2:
+            anchor = trans_items[0][1][0]
+            vec1 = trans_items[0][1][1]
+            if anchor not in non_trans:
+                return None
+            other = non_trans[1] if non_trans[0] == anchor else non_trans[0]
+            m_prov = pt_prov_fn(anchor) if pt_prov_fn else ("label", anchor)
+            d1 = tuple(sorted((anchor, other)))
+            d2 = tuple(sorted((str(vec1[0]), str(vec1[1]))))
+            return _canonical_parallel_directions(m_prov, (d1, d2), all_faces)  # type: ignore[arg-type]
+        return None  # Insufficient or malformed translate provenance => fail closed UNKNOWN
+
+    # Named / 3+ non-translate point plane
+    if pt_prov_fn and hyb_ctx is not None:
+        return ("three_points", tuple(sorted((pt_prov_fn(x) for x in lbls[:3]), key=repr)))
+    return ("plane", tuple(sorted(set(lbls))))
+
+
+def _identity(family: str, operands: Any, *, hyb_ctx: dict[str, Any] | None = None) -> tuple[str, tuple[Any, ...]] | None:
     if not isinstance(operands, dict):
         return None
     if family == "solid_volume":
@@ -108,9 +309,18 @@ def _identity(family: str, operands: Any) -> tuple[str, tuple[Any, ...]] | None:
                 return (family, (("solid", toks),))
         return None
     if family == "section_area":
+        sec_id = _canon_section_identity(
+            plane_raw=operands.get("plane"),
+            plane_prov=operands.get("plane_provenance"),
+            solid_raw=operands.get("solid"),
+            hyb_ctx=hyb_ctx,
+        )
+        if sec_id is not None:
+            return (family, (("section_plane", sec_id),))
         pl_c = _canon_operand(operands.get("plane"))
         if pl_c[0] == "plane":
             return (family, (pl_c,))
+        return None
     canon = [_canon_operand(v) for v in operands.values()]
     if family == "length":  # Hybrid `segment: [A, B]` vs planner `a: A, b: B`: the identity is the endpoint pair
         ends = [lb for kind, val in canon for lb in ((val,) if kind == "point" else val if kind == "line" else ())]
@@ -226,6 +436,7 @@ def compare_answers(*, hybrid_calls: Any, hybrid_exact: Any, planner_goals: Any)
             ca = c["args"]
             if ca.get("solid") and ca.get("circumscribes"):
                 sphere_hosts[str(ca["solid"])] = str(ca["circumscribes"])
+    hyb_ctx = _build_hybrid_provenance_context(hybrid_calls)
     hyb: dict[Any, tuple[str, Any]] = {}
     for c in hybrid_calls:
         if not isinstance(c, dict) or not str(c.get("fn", "")).startswith("ask_"):
@@ -236,13 +447,13 @@ def compare_answers(*, hybrid_calls: Any, hybrid_exact: Any, planner_goals: Any)
             sol_tok = c_args.get("solid")
             host_tok = sphere_hosts.get(str(sol_tok)) if sol_tok is not None else None
             c_args = {"solid": host_tok} if host_tok else c_args
-        ident = _identity(fam, c_args) if fam else None
+        ident = _identity(fam, c_args, hyb_ctx=hyb_ctx) if fam else None
         seg = (c.get("args") or {}).get("segment") if c["fn"] == "ask_length" and isinstance(c.get("args"), dict) else None
         if isinstance(seg, list) and len(seg) == 2:
             ends = [_label(x) for x in seg]
             for x, f in ((ends[0], ends[1]), (ends[1], ends[0])):
                 if f in feet and feet[f][0] == x:
-                    ident = _identity("distance_point_line", {"point": x, "line": feet[f][1]})
+                    ident = _identity("distance_point_line", {"point": x, "line": feet[f][1]}, hyb_ctx=hyb_ctx)
         if ident is None:
             out["reason"] = f"UNMAPPED_HYBRID_GOAL:{c.get('fn')}"
             return out
@@ -256,6 +467,11 @@ def compare_answers(*, hybrid_calls: Any, hybrid_exact: Any, planner_goals: Any)
     ):
         hyb_secs = [c for c in hybrid_calls if isinstance(c, dict) and c.get("fn") == "section"]
         hyb_ils = [c for c in hybrid_calls if isinstance(c, dict) and c.get("fn") == "intersection_line"]
+        n_sec_goals = sum(1 for g in planner_goals if g["goal_kind"] == "construct_section")
+        n_il_goals = sum(1 for g in planner_goals if g["goal_kind"] == "construct_intersection_line")
+        if len(hyb_secs) != n_sec_goals or len(hyb_ils) != n_il_goals:
+            out["reason"] = "GOAL_SETS_DIFFER"
+            return out
         used_secs: set[int] = set()
         used_ils: set[int] = set()
         for g in planner_goals:
@@ -269,7 +485,27 @@ def compare_answers(*, hybrid_calls: Any, hybrid_exact: Any, planner_goals: Any)
                 if int(ex.get("vertex_count") or 0) < 3:
                     out["reason"] = "SIMULATION_ONLY_SECTION_DEGENERATE"
                     return out
-                idx = next((i for i in range(len(hyb_secs)) if i not in used_secs), None)
+                pg_sec_id = _canon_section_identity(
+                    plane_raw=ops.get("plane"),
+                    plane_prov=ops.get("plane_provenance"),
+                    solid_raw=ops.get("solid"),
+                    hyb_ctx=hyb_ctx,
+                )
+                if pg_sec_id is None:
+                    out["reason"] = "SIMULATION_ONLY_SECTION_PROVENANCE_MISSING"
+                    return out
+                idx = next(
+                    (
+                        i for i, hc in enumerate(hyb_secs)
+                        if i not in used_secs
+                        and _canon_section_identity(
+                            plane_raw=(hc.get("args") or {}).get("plane"),
+                            solid_raw=(hc.get("args") or {}).get("solid"),
+                            hyb_ctx=hyb_ctx,
+                        ) == pg_sec_id
+                    ),
+                    None,
+                )
                 if idx is None:
                     out["reason"] = "GOAL_SETS_DIFFER"
                     return out
@@ -301,13 +537,13 @@ def compare_answers(*, hybrid_calls: Any, hybrid_exact: Any, planner_goals: Any)
     for g in planner_goals:
         kind = g.get("goal_kind") if isinstance(g, dict) else None
         ops = g.get("operands") if isinstance(g, dict) else None
-        ident = _identity(PLANNER_TO_FAMILY.get(kind, kind), ops) if isinstance(kind, str) else None
+        ident = _identity(PLANNER_TO_FAMILY.get(kind, kind), ops, hyb_ctx=hyb_ctx) if isinstance(kind, str) else None
         if ident is not None and ident not in hyb and kind in ("segment_length", "point_distance") and isinstance(ops, dict):
             pa, pb = _label(ops.get("a")), _label(ops.get("b"))
             if pa and pb:
                 for x, f in ((pa, pb), (pb, pa)):
                     if f in feet and feet[f][0] == x:
-                        alt = _identity("distance_point_line", {"point": x, "line": feet[f][1]})
+                        alt = _identity("distance_point_line", {"point": x, "line": feet[f][1]}, hyb_ctx=hyb_ctx)
                         if alt in hyb:
                             ident = alt
                             break

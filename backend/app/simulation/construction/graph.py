@@ -449,7 +449,7 @@ def learner_display_names(proof_graph: "ConstructionProofGraph") -> dict[str, st
         hint = [t for t in _POINT_TOKEN.findall(oid.split("_", 1)[-1]) if t in on]
         return list(dict.fromkeys([*hint, *on]))[:k]
 
-    lines, planes = iter(["d", "d′", "d″", "Δ", "Δ′"]), iter(["(P)", "(Q)", "(R)", "(α)", "(β)"])
+    lines, planes, spheres = iter(["d", "d′", "d″", "Δ", "Δ′"]), iter(["(P)", "(Q)", "(R)", "(α)", "(β)"]), iter(["(S)", "(S′)", "(S″)"])
     for oid, o in sorted(objs.items()):
         val = o.exact_value
         if not MACHINE_ID_RE.search(oid) or oid in named:
@@ -462,8 +462,16 @@ def learner_display_names(proof_graph: "ConstructionProofGraph") -> dict[str, st
             named[oid] = "".join(disp(p) for p in two) if len(two) == 2 else next(lines, "d")
         elif isinstance(val, E.Plane3):
             on = [p for p, v in pts.items() if val.signed_eval(v) == 0]
-            some = ordered(oid, on, 4 if len(on) == 4 else 3)
+            given_on = [p for p in on if objs[p].origin == "GIVEN_OBJECT"]
+            pool = given_on if len(given_on) >= 3 else on
+            some = ordered(oid, pool, 4 if len(pool) == 4 else 3)
             named[oid] = f"({''.join(disp(p) for p in some)})" if len(some) >= 3 else next(planes, "(P)")
+        elif o.object_kind == "sphere3":
+            named[oid] = next(spheres, "(S)")
+        elif o.object_kind == "section":
+            poly = getattr(val, "polygon", None) or ()
+            on = [p for p, v in pts.items() if v in poly]
+            named[oid] = "".join(disp(p) for p in ordered(oid, on, len(on))) if len(on) >= 3 else "Thiết diện"
         elif o.object_kind == "quantity":
             named[oid] = "Kết quả"
     return named
@@ -476,9 +484,28 @@ def _friendly_obj_name(oid: str, names: dict[str, str] | None = None) -> str:
         return "giao tuyến Δ"
     if n is None:
         return oid if not MACHINE_ID_RE.search(oid) else "đối tượng phụ"
-    for pfx, word in (("day_", "đáy"), ("mat_", "mặt phẳng"), ("pl_par_skew_", "mặt phẳng phụ song song"), ("pl_", "mặt phẳng"),
-                      ("mp_", "mặt phẳng"), ("ln_", "đường thẳng"), ("dt_", "đường thẳng"), ("seg_", "đoạn"),
-                      ("H_", "chân đường vuông góc"), ("M_", "hình chiếu"), ("K_alt_", "điểm dựng")):
+    if oid.startswith("M_"):
+        kind_w = "hình chiếu" if (oid.endswith("_edge") or oid.count("_") == 1) else "trung điểm"
+        return f"{kind_w} {n}"
+    for pfx, word in (
+        ("day_", "đáy"),
+        ("mat_", "mặt phẳng"),
+        ("pl_par_skew_", "mặt phẳng phụ song song"),
+        ("pl_", "mặt phẳng"),
+        ("mp_", "mặt phẳng"),
+        ("bis_", "mặt phẳng trung trực"),
+        ("sph_", "mặt cầu ngoại tiếp"),
+        ("sec_", "thiết diện"),
+        ("ax_", "trục ngoại tiếp"),
+        ("ln_", "đường thẳng"),
+        ("dt_", "đường thẳng"),
+        ("seg_", "đoạn"),
+        ("O_base", "tâm ngoại tiếp đáy"),
+        ("I_meet", "giao điểm"),
+        ("I_", "tâm"),
+        ("H_", "chân đường vuông góc"),
+        ("K_alt_", "điểm dựng"),
+    ):
         if oid.startswith(pfx):
             return f"{word} {n}"
     return n

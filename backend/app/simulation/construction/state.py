@@ -89,6 +89,7 @@ class PlannerSearchState:
     last_node_by_object: dict[str, str]
     relation_node_ids: dict[tuple[str, tuple[str, ...]], str]
     label_aliases: dict[str, str] = field(default_factory=dict)
+    _sig_cache: list[str] = field(default_factory=list, repr=False, compare=False, hash=False)
 
     def resolve_alias(self, oid: str) -> str:
         cur = oid
@@ -101,6 +102,8 @@ class PlannerSearchState:
 
     def canonical_state_signature(self) -> str:
         """Order-independent canonical state key for permutation deduplication + alias soundness."""
+        if self._sig_cache:
+            return self._sig_cache[0]
         geom_keys = sorted(
             f"{obj.object_kind}:{obj.canonical_geom_key}"
             for obj in self.objects.values()
@@ -115,7 +118,9 @@ class PlannerSearchState:
             "P:" + ",".join(pend_keys),
             "A:" + ",".join(alias_keys),
         ])
-        return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:24]
+        sig = hashlib.sha256(raw.encode("utf-8")).hexdigest()[:24]
+        self._sig_cache.append(sig)
+        return sig
 
 
 def _extract_solid_polyhedron(
@@ -849,6 +854,13 @@ def materialize_proof_graph_from_state(
         resolved_w_objs = tuple(
             dict.fromkeys(state.resolve_alias(str(oid)) for oid in (ge.get("witness_object_ids") or ()))
         )
+        ans_txt = str(ge["answer"])
+        if gs.goal_kind == "construct_section" or ans_txt.startswith("section:"):
+            goal_learner_txt = "Hoàn thiện và xác nhận đa giác thiết diện của khối đa diện."
+        elif gs.goal_kind == "construct_intersection_line" or ans_txt.startswith("intersection_line:"):
+            goal_learner_txt = "Hoàn thiện và xác nhận đường thẳng giao tuyến của hai mặt phẳng."
+        else:
+            goal_learner_txt = f"Xác định giá trị đại lượng mục tiêu: {ans_txt}"
         goal_nodes.append(
             ConstructionNode(
                 node_id=goal_nid,
@@ -867,7 +879,7 @@ def materialize_proof_graph_from_state(
                 verification_status="VERIFIED",
                 verification_evidence=ge,
                 exact_computation_ref=f"exact_witness_eval.{gs.goal_kind}",
-                scene3d_render_hints={"render": "readout", "learner_text": f"Xác định giá trị đại lượng mục tiêu: {ge['answer']}"},
+                scene3d_render_hints={"render": "readout", "learner_text": goal_learner_txt},
             )
         )
         goal_node_ids.append(goal_nid)

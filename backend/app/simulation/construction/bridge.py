@@ -203,6 +203,109 @@ def bridge_verified_facts_to_construction_input(
                 return lbl
         return None
 
+    def _point_provenance(lbl: str, _seen: frozenset[str] = frozenset()) -> Any:
+        if lbl in solid_verts:
+            return ["vertex", lbl]
+        if lbl in _seen:
+            return ["label", lbl]
+        nxt_seen = _seen | {lbl}
+        p = next((pc for pc in reversed(pending) if pc.output_label == lbl), None)
+        if p is None:
+            return ["label", lbl]
+        op = p.operator_id
+        ir = p.input_refs
+        if op == "op.midpoint_segment":
+            return ["midpoint", sorted([str(ir["a"]), str(ir["b"])])]
+        if op == "op.divide_segment_ratio":
+            return ["divide_segment", str(ir["a"]), str(ir["b"]), str(p.params.get("ratio", "1/2"))]
+        if op == "op.triangle_centroid":
+            return ["centroid", sorted([str(ir["a"]), str(ir["b"]), str(ir["c"])])]
+        if op == "op.triangle_orthocenter":
+            return ["orthocenter", sorted([str(ir["a"]), str(ir["b"]), str(ir["c"])])]
+        if op == "op.triangle_circumcenter":
+            return ["circumcenter", sorted([str(ir["a"]), str(ir["b"]), str(ir["c"])])]
+        if op == "op.point_reflection":
+            return ["reflection", _point_provenance(str(ir["point"]), nxt_seen), _point_provenance(str(ir["center"]), nxt_seen)]
+        if op == "op.project_point_to_line":
+            ln_pc = next((pc for pc in reversed(pending) if pc.output_label == str(ir["line"])), None)
+            ln_pts = sorted([str(ln_pc.input_refs["a"]), str(ln_pc.input_refs["b"])]) if ln_pc else [str(ir["line"])]
+            return ["proj_line", _point_provenance(str(ir["point"]), nxt_seen), ln_pts]
+        if op == "op.project_point_to_plane":
+            pl_pc = next((pc for pc in reversed(pending) if pc.output_label == str(ir["plane"])), None)
+            pl_pts = sorted([str(pl_pc.input_refs["a"]), str(pl_pc.input_refs["b"]), str(pl_pc.input_refs["c"])]) if pl_pc else [str(ir["plane"])]
+            return ["proj_plane", _point_provenance(str(ir["point"]), nxt_seen), pl_pts]
+        if op == "op.intersect_coplanar_lines":
+            la_pc = next((pc for pc in reversed(pending) if pc.output_label == str(ir["line1"])), None)
+            lb_pc = next((pc for pc in reversed(pending) if pc.output_label == str(ir["line2"])), None)
+            la_pts = sorted([str(la_pc.input_refs["a"]), str(la_pc.input_refs["b"])]) if la_pc else [str(ir["line1"])]
+            lb_pts = sorted([str(lb_pc.input_refs["a"]), str(lb_pc.input_refs["b"])]) if lb_pc else [str(ir["line2"])]
+            return ["intersect_line_line", sorted([la_pts, lb_pts])]
+        if op == "op.intersect_line_plane":
+            la_pc = next((pc for pc in reversed(pending) if pc.output_label == str(ir["line"])), None)
+            pl_pc = next((pc for pc in reversed(pending) if pc.output_label == str(ir["plane"])), None)
+            la_pts = sorted([str(la_pc.input_refs["a"]), str(la_pc.input_refs["b"])]) if la_pc else [str(ir["line"])]
+            pl_pts = sorted([str(pl_pc.input_refs["a"]), str(pl_pc.input_refs["b"]), str(pl_pc.input_refs["c"])]) if pl_pc else [str(ir["plane"])]
+            return ["intersect_line_plane", la_pts, pl_pts]
+        return ["label", lbl]
+
+    emitted_derived_planes: dict[tuple[Any, ...], tuple[str, dict[str, Any]]] = {}
+
+    def _emit_or_reuse_derived_plane(
+        *,
+        rel_kind: str,
+        thru_pt: str,
+        pa: list[str] | tuple[str, ...],
+        pb: list[str] | tuple[str, ...],
+        description: str,
+    ) -> tuple[str, dict[str, Any]]:
+        nonlocal seq
+        pa_s = [str(x) for x in pa]
+        pb_s = [str(x) for x in pb]
+        thru_prov = _point_provenance(str(thru_pt))
+        if rel_kind == "parallel":
+            dedup_key: tuple[Any, ...] = ("parallel", repr(thru_prov), tuple(sorted(set(pb_s))))
+            if dedup_key in emitted_derived_planes:
+                return emitted_derived_planes[dedup_key]
+            seq += 1
+            sec_pl_id = f"pl_sec_{seq}"
+            base_lbls = list(solid_spec.get("base_vertices") or ())
+            target_pl_ref: Any = f"day_{''.join(base_lbls)}" if base_lbls and set(pb_s) == set(base_lbls) else pb_s[:3]
+            pending.append(PendingConstruction(f"pend_{seq}_pl", "op.plane_through_point_parallel_plane", sec_pl_id, {"point": str(thru_pt), "plane": target_pl_ref}, description=description))
+            prov = {"kind": "parallel_plane", "point": thru_prov, "ref_plane": sorted(set(pb_s))}
+            emitted_derived_planes[dedup_key] = (sec_pl_id, prov)
+            return sec_pl_id, prov
+        if rel_kind == "perpendicular":
+            line_pair = sorted(pb_s[:2])
+            dedup_key = ("perpendicular", repr(thru_prov), tuple(line_pair))
+            if dedup_key in emitted_derived_planes:
+                return emitted_derived_planes[dedup_key]
+            seq += 1
+            sec_pl_id = f"pl_sec_{seq}"
+            ln_id = f"ln_{pb_s[0]}_{pb_s[1]}_sec{seq}"
+            pending.append(PendingConstruction(f"pend_{seq}_ln", "op.line_through_points", ln_id, {"a": pb_s[0], "b": pb_s[1]}))
+            pending.append(PendingConstruction(f"pend_{seq}_pl", "op.plane_through_point_perp_line", sec_pl_id, {"point": str(thru_pt), "line": ln_id}, description=description))
+            prov = {"kind": "perp_line", "point": thru_prov, "line": line_pair}
+            emitted_derived_planes[dedup_key] = (sec_pl_id, prov)
+            return sec_pl_id, prov
+        # parallel_two_lines
+        l1_pair = sorted(pa_s[:2])
+        l2_pair = sorted(pb_s[:2])
+        lines_sorted = sorted([l1_pair, l2_pair])
+        dedup_key = ("parallel_two_lines", repr(thru_prov), tuple(tuple(x) for x in lines_sorted))
+        if dedup_key in emitted_derived_planes:
+            return emitted_derived_planes[dedup_key]
+        seq += 1
+        sec_pl_id = f"pl_sec_{seq}"
+        la_id, lb_id = f"ln_{pa_s[0]}_{pa_s[1]}_sec{seq}", f"ln_{pb_s[0]}_{pb_s[1]}_sec{seq}"
+        pending.append(PendingConstruction(f"pend_{seq}_la", "op.line_through_points", la_id, {"a": pa_s[0], "b": pa_s[1]}))
+        pending.append(PendingConstruction(f"pend_{seq}_lb", "op.line_through_points", lb_id, {"a": pb_s[0], "b": pb_s[1]}))
+        pending.append(PendingConstruction(f"pend_{seq}_pl", "op.plane_through_point_parallel_two_lines", sec_pl_id, {"point": str(thru_pt), "line1": la_id, "line2": lb_id}, description=description))
+        prov = {"kind": "parallel_two_lines", "point": thru_prov, "lines": lines_sorted}
+        emitted_derived_planes[dedup_key] = (sec_pl_id, prov)
+        return sec_pl_id, prov
+
+    last_section_prov: dict[str, Any] | None = None
+
     for f in facts:
         kind = f.get("kind")
         role = f.get("role", "premise")
@@ -212,37 +315,31 @@ def bridge_verified_facts_to_construction_input(
             matched_ask = ask_calls[q_idx] if q_idx < len(ask_calls) else None
             q_idx += 1
             if f.get("quantity") == "area" and f.get("plane_relation") in ("parallel", "perpendicular", "parallel_two_lines") and (f.get("point") or f.get("point_kind")) and f.get("points_b"):
-                seq += 1
-                rel_kind = f.get("plane_relation")
+                rel_kind = str(f.get("plane_relation"))
                 thru_pt = f.get("point") if f.get("point") else _emit_described_term({"point_kind": f["point_kind"], "points": f.get("points") or (), "point_tree": f.get("point_tree")})
-                sec_pl_id = f"pl_sec_{seq}"
                 q_str = str((f.get("quotes") or [""])[0])
-                if thru_pt and rel_kind == "parallel":
-                    ref_pts = list(f.get("points_b") or ())
-                    base_lbls = list(solid_spec.get("base_vertices") or ())
-                    target_pl_ref: Any = f"day_{''.join(base_lbls)}" if base_lbls and set(ref_pts) == set(base_lbls) else ref_pts[:3]
-                    pending.append(PendingConstruction(f"pend_{seq}_pl", "op.plane_through_point_parallel_plane", sec_pl_id, {"point": str(thru_pt), "plane": target_pl_ref}, description=q_str))
+                if thru_pt and rel_kind == "parallel" and len(f.get("points_b") or ()) >= 3:
+                    sec_pl_id, sec_prov = _emit_or_reuse_derived_plane(rel_kind="parallel", thru_pt=str(thru_pt), pa=[], pb=list(f.get("points_b") or ()), description=q_str)
                     last_section_plane_id = sec_pl_id
-                    goal_specs.append(GoalSpec("section_area", {"plane": sec_pl_id}, goal_lu))
+                    last_section_prov = sec_prov
+                    goal_specs.append(GoalSpec("section_area", {"plane": sec_pl_id, "solid": solid_spec["solid_name"], "plane_provenance": sec_prov}, goal_lu))
                 elif thru_pt and rel_kind == "perpendicular" and len(f.get("points_b") or ()) >= 2:
-                    pb = list(f["points_b"])[:2]
-                    ln_id = f"ln_{pb[0]}_{pb[1]}_sec{seq}"
-                    pending.append(PendingConstruction(f"pend_{seq}_ln", "op.line_through_points", ln_id, {"a": pb[0], "b": pb[1]}))
-                    pending.append(PendingConstruction(f"pend_{seq}_pl", "op.plane_through_point_perp_line", sec_pl_id, {"point": str(thru_pt), "line": ln_id}, description=q_str))
+                    sec_pl_id, sec_prov = _emit_or_reuse_derived_plane(rel_kind="perpendicular", thru_pt=str(thru_pt), pa=[], pb=list(f["points_b"])[:2], description=q_str)
                     last_section_plane_id = sec_pl_id
-                    goal_specs.append(GoalSpec("section_area", {"plane": sec_pl_id}, goal_lu))
+                    last_section_prov = sec_prov
+                    goal_specs.append(GoalSpec("section_area", {"plane": sec_pl_id, "solid": solid_spec["solid_name"], "plane_provenance": sec_prov}, goal_lu))
                 elif thru_pt and rel_kind == "parallel_two_lines" and len(f.get("points_a") or ()) >= 2 and len(f.get("points_b") or ()) >= 2:
-                    pa, pb = list(f["points_a"])[:2], list(f["points_b"])[:2]
-                    la_id, lb_id = f"ln_{pa[0]}_{pa[1]}_sec{seq}", f"ln_{pb[0]}_{pb[1]}_sec{seq}"
-                    pending.append(PendingConstruction(f"pend_{seq}_la", "op.line_through_points", la_id, {"a": pa[0], "b": pa[1]}))
-                    pending.append(PendingConstruction(f"pend_{seq}_lb", "op.line_through_points", lb_id, {"a": pb[0], "b": pb[1]}))
-                    pending.append(PendingConstruction(f"pend_{seq}_pl", "op.plane_through_point_parallel_two_lines", sec_pl_id, {"point": str(thru_pt), "line1": la_id, "line2": lb_id}, description=q_str))
+                    sec_pl_id, sec_prov = _emit_or_reuse_derived_plane(rel_kind="parallel_two_lines", thru_pt=str(thru_pt), pa=list(f["points_a"])[:2], pb=list(f["points_b"])[:2], description=q_str)
                     last_section_plane_id = sec_pl_id
-                    goal_specs.append(GoalSpec("section_area", {"plane": sec_pl_id}, goal_lu))
+                    last_section_prov = sec_prov
+                    goal_specs.append(GoalSpec("section_area", {"plane": sec_pl_id, "solid": solid_spec["solid_name"], "plane_provenance": sec_prov}, goal_lu))
                 else:
                     goal_specs.append(_fact_to_goal(f, solid_spec, point_distance_semantics=point_distance_semantics, length_unit=goal_lu))
             elif f.get("quantity") == "area" and not f.get("points") and last_section_plane_id and any(w in " ".join(f.get("quotes") or ()).lower() for w in ("thiết diện", "cắt")):
-                goal_specs.append(GoalSpec("section_area", {"plane": last_section_plane_id}, goal_lu))
+                ops_area: dict[str, Any] = {"plane": last_section_plane_id, "solid": solid_spec["solid_name"]}
+                if last_section_prov is not None:
+                    ops_area["plane_provenance"] = last_section_prov
+                goal_specs.append(GoalSpec("section_area", ops_area, goal_lu))
             elif f.get("point_kind"):
                 pref_pt = (matched_ask or {}).get("args", {}).get("point") if isinstance(matched_ask, dict) else None
                 desc_lbl = _emit_described_term({"point_kind": f["point_kind"], "points": f.get("points") or (), "point_tree": f.get("point_tree")}, preferred_lbl=pref_pt)
@@ -373,37 +470,30 @@ def bridge_verified_facts_to_construction_input(
         elif kind == "section":
             q_str = str((f.get("quotes") or [""])[0])
             target_pl_for_goal: Any = None
+            target_pl_prov: dict[str, Any] | None = None
             if f.get("points") and len(f["points"]) >= 3:
-                target_pl_for_goal = list(f["points"])[:3]
+                pts_3 = [str(x) for x in list(f["points"])[:3]]
+                target_pl_for_goal = pts_3
+                target_pl_prov = {"kind": "three_points", "points": sorted([_point_provenance(x) for x in pts_3], key=repr)}
             elif f.get("plane_relation") in ("parallel", "perpendicular", "parallel_two_lines"):
-                seq += 1
-                rel_kind = f.get("plane_relation")
+                rel_kind = str(f.get("plane_relation"))
                 thru_pt = f.get("point") if f.get("point") else _emit_described_term({"point_kind": f["point_kind"], "points": f.get("points") or (), "point_tree": f.get("point_tree")})
-                sec_pl_id = f"pl_sec_{seq}"
                 if thru_pt and rel_kind == "parallel" and len(f.get("points_b") or ()) >= 3:
-                    ref_pts = list(f.get("points_b") or ())
-                    base_lbls = list(solid_spec.get("base_vertices") or ())
-                    target_pl_ref = f"day_{''.join(base_lbls)}" if base_lbls and set(ref_pts) == set(base_lbls) else ref_pts[:3]
-                    pending.append(PendingConstruction(f"pend_{seq}_pl", "op.plane_through_point_parallel_plane", sec_pl_id, {"point": str(thru_pt), "plane": target_pl_ref}, description=q_str))
+                    sec_pl_id, target_pl_prov = _emit_or_reuse_derived_plane(rel_kind="parallel", thru_pt=str(thru_pt), pa=[], pb=list(f.get("points_b") or ()), description=q_str)
                     target_pl_for_goal = sec_pl_id
                     last_section_plane_id = sec_pl_id
+                    last_section_prov = target_pl_prov
                 elif thru_pt and rel_kind == "perpendicular" and len(f.get("points_b") or ()) >= 2:
-                    pb = list(f["points_b"])[:2]
-                    ln_id = f"ln_{pb[0]}_{pb[1]}_sec{seq}"
-                    pending.append(PendingConstruction(f"pend_{seq}_ln", "op.line_through_points", ln_id, {"a": pb[0], "b": pb[1]}))
-                    pending.append(PendingConstruction(f"pend_{seq}_pl", "op.plane_through_point_perp_line", sec_pl_id, {"point": str(thru_pt), "line": ln_id}, description=q_str))
+                    sec_pl_id, target_pl_prov = _emit_or_reuse_derived_plane(rel_kind="perpendicular", thru_pt=str(thru_pt), pa=[], pb=list(f["points_b"])[:2], description=q_str)
                     target_pl_for_goal = sec_pl_id
                     last_section_plane_id = sec_pl_id
+                    last_section_prov = target_pl_prov
                 elif thru_pt and rel_kind == "parallel_two_lines" and len(f.get("points_a") or ()) >= 2 and len(f.get("points_b") or ()) >= 2:
-                    pa, pb = list(f["points_a"])[:2], list(f["points_b"])[:2]
-                    la_id, lb_id = f"ln_{pa[0]}_{pa[1]}_sec{seq}", f"ln_{pb[0]}_{pb[1]}_sec{seq}"
-                    pending.append(PendingConstruction(f"pend_{seq}_la", "op.line_through_points", la_id, {"a": pa[0], "b": pa[1]}))
-                    pending.append(PendingConstruction(f"pend_{seq}_lb", "op.line_through_points", lb_id, {"a": pb[0], "b": pb[1]}))
-                    pending.append(PendingConstruction(f"pend_{seq}_pl", "op.plane_through_point_parallel_two_lines", sec_pl_id, {"point": str(thru_pt), "line1": la_id, "line2": lb_id}, description=q_str))
+                    sec_pl_id, target_pl_prov = _emit_or_reuse_derived_plane(rel_kind="parallel_two_lines", thru_pt=str(thru_pt), pa=list(f["points_a"])[:2], pb=list(f["points_b"])[:2], description=q_str)
                     target_pl_for_goal = sec_pl_id
                     last_section_plane_id = sec_pl_id
+                    last_section_prov = target_pl_prov
             elif isinstance(f.get("plane_constraints"), list):
-                seq += 1
                 cs = list(f["plane_constraints"])
                 resolved_pts: list[str] = []
                 par_lines: list[list[str]] = []
@@ -423,45 +513,40 @@ def bridge_verified_facts_to_construction_input(
                         perp_lines.append(list(c["points"])[:2])
                     elif ck == "parallel_plane" and len(c.get("points") or ()) >= 3:
                         par_planes.append(list(c["points"])[:3])
-                sec_pl_id = f"pl_sec_{seq}"
                 if len(resolved_pts) >= 3:
+                    seq += 1
+                    sec_pl_id = f"pl_sec_{seq}"
                     pending.append(PendingConstruction(f"pend_{seq}_pl", "op.plane_through_three_points", sec_pl_id, {"a": resolved_pts[0], "b": resolved_pts[1], "c": resolved_pts[2]}, description=q_str))
                     target_pl_for_goal = sec_pl_id
                     last_section_plane_id = sec_pl_id
+                    target_pl_prov = {"kind": "three_points", "points": sorted([_point_provenance(x) for x in resolved_pts[:3]], key=repr)}
+                    last_section_prov = target_pl_prov
                 elif len(resolved_pts) == 1 and len(par_lines) == 2:
-                    la, lb = par_lines[0], par_lines[1]
-                    la_id, lb_id = f"ln_{la[0]}_{la[1]}_sec{seq}", f"ln_{lb[0]}_{lb[1]}_sec{seq}"
-                    pending.append(PendingConstruction(f"pend_{seq}_la", "op.line_through_points", la_id, {"a": la[0], "b": la[1]}))
-                    pending.append(PendingConstruction(f"pend_{seq}_lb", "op.line_through_points", lb_id, {"a": lb[0], "b": lb[1]}))
-                    pending.append(PendingConstruction(f"pend_{seq}_pl", "op.plane_through_point_parallel_two_lines", sec_pl_id, {"point": resolved_pts[0], "line1": la_id, "line2": lb_id}, description=q_str))
+                    sec_pl_id, target_pl_prov = _emit_or_reuse_derived_plane(rel_kind="parallel_two_lines", thru_pt=resolved_pts[0], pa=par_lines[0], pb=par_lines[1], description=q_str)
                     target_pl_for_goal = sec_pl_id
                     last_section_plane_id = sec_pl_id
+                    last_section_prov = target_pl_prov
                 elif len(resolved_pts) == 2 and len(par_lines) == 1:
-                    la = resolved_pts[:2]
-                    lb = par_lines[0]
-                    la_id, lb_id = f"ln_{la[0]}_{la[1]}_sec{seq}", f"ln_{lb[0]}_{lb[1]}_sec{seq}"
-                    pending.append(PendingConstruction(f"pend_{seq}_la", "op.line_through_points", la_id, {"a": la[0], "b": la[1]}))
-                    pending.append(PendingConstruction(f"pend_{seq}_lb", "op.line_through_points", lb_id, {"a": lb[0], "b": lb[1]}))
-                    pending.append(PendingConstruction(f"pend_{seq}_pl", "op.plane_through_point_parallel_two_lines", sec_pl_id, {"point": resolved_pts[0], "line1": la_id, "line2": lb_id}, description=q_str))
+                    sec_pl_id, target_pl_prov = _emit_or_reuse_derived_plane(rel_kind="parallel_two_lines", thru_pt=resolved_pts[0], pa=resolved_pts[:2], pb=par_lines[0], description=q_str)
                     target_pl_for_goal = sec_pl_id
                     last_section_plane_id = sec_pl_id
+                    last_section_prov = target_pl_prov
                 elif len(resolved_pts) >= 1 and len(perp_lines) == 1:
-                    lb = perp_lines[0]
-                    ln_id = f"ln_{lb[0]}_{lb[1]}_sec{seq}"
-                    pending.append(PendingConstruction(f"pend_{seq}_ln", "op.line_through_points", ln_id, {"a": lb[0], "b": lb[1]}))
-                    pending.append(PendingConstruction(f"pend_{seq}_pl", "op.plane_through_point_perp_line", sec_pl_id, {"point": resolved_pts[0], "line": ln_id}, description=q_str))
+                    sec_pl_id, target_pl_prov = _emit_or_reuse_derived_plane(rel_kind="perpendicular", thru_pt=resolved_pts[0], pa=[], pb=perp_lines[0], description=q_str)
                     target_pl_for_goal = sec_pl_id
                     last_section_plane_id = sec_pl_id
+                    last_section_prov = target_pl_prov
                 elif len(resolved_pts) >= 1 and len(par_planes) == 1:
-                    ref_pts = par_planes[0]
-                    base_lbls = list(solid_spec.get("base_vertices") or ())
-                    target_pl_ref = f"day_{''.join(base_lbls)}" if base_lbls and set(ref_pts) == set(base_lbls) else ref_pts[:3]
-                    pending.append(PendingConstruction(f"pend_{seq}_pl", "op.plane_through_point_parallel_plane", sec_pl_id, {"point": resolved_pts[0], "plane": target_pl_ref}, description=q_str))
+                    sec_pl_id, target_pl_prov = _emit_or_reuse_derived_plane(rel_kind="parallel", thru_pt=resolved_pts[0], pa=[], pb=par_planes[0], description=q_str)
                     target_pl_for_goal = sec_pl_id
                     last_section_plane_id = sec_pl_id
+                    last_section_prov = target_pl_prov
             if role == "question" and target_pl_for_goal is not None:
                 if not any(isinstance(c, dict) and c.get("fn") == "ask_section_area" for c in ask_calls):
-                    goal_specs.append(GoalSpec("construct_section", {"plane": target_pl_for_goal}, goal_lu))
+                    sec_ops: dict[str, Any] = {"plane": target_pl_for_goal, "solid": solid_spec["solid_name"]}
+                    if target_pl_prov is not None:
+                        sec_ops["plane_provenance"] = target_pl_prov
+                    goal_specs.append(GoalSpec("construct_section", sec_ops, goal_lu))
         elif kind == "intersection_line" and role == "question":
             pa, pb = list(f.get("points_a") or ()), list(f.get("points_b") or ())
             if len(pa) >= 3 and len(pb) >= 3:

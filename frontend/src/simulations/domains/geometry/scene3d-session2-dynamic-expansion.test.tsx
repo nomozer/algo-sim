@@ -15,7 +15,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { hopLeScene3D, type Scene3D, type SceneObject } from "./scene3d-model";
+import { hopLeScene3D, toNumber, type Scene3D, type SceneObject } from "./scene3d-model";
+import { veKhongGian } from "./scene3d-chart";
 import { buildObject3D, updateCanonicalEdgeVisibility } from "./scene3d-view";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -25,6 +26,7 @@ const BACKEND_DIR = path.join(WORKTREE_ROOT, "backend");
 
 const RAW_LEAK_RE =
   /::|@[a-zA-Z0-9_]+|_prime\b|Traceback|\b(?:tam_cau|tx_cau|mp_tx|mp_day|day_k)_[a-zA-Z0-9_]+\b/i;
+const MACHINE_ID_RE = /\b[A-Za-z][A-Za-z0-9]*_[A-Za-z0-9_]+\b/;
 
 function resolvePython(): string {
   const candidates: string[] = [];
@@ -59,6 +61,7 @@ function resolvePython(): string {
 
 interface ProbeOutput {
   sphere: { answer: string; scene3d: Scene3D };
+  gramSphere: { planCount: number; answers: string[]; scenes: Scene3D[] };
   section: { answer: string; scene3d: Scene3D };
   intersection: { answer: string; scene3d: Scene3D };
   parallelPlanes: { planCount: number; answers: string[]; scenes: Scene3D[] };
@@ -102,8 +105,17 @@ d_dp, b_dp = run_case(
     "Cho hình lập phương ABCD.A'B'C'D' cạnh a. Tính khoảng cách giữa hai mặt phẳng (BDA') và (B'D'C).",
     "vit_dp", 3,
 )
+_, b_gram = run_case(
+    "Cho hình chóp S.ABC có đáy ABC là tam giác vuông cân tại B, AB = a, cạnh bên SA vuông góc với đáy và góc giữa SC và mặt đáy bằng 60 độ. Tính diện tích mặt cầu ngoại tiếp hình chóp S.ABC.",
+    "vit_gram_s406", 2,
+)
 print(json.dumps({
     "sphere": {"answer": b_sph["plans"][0]["answer"], "scene3d": b_sph["plans"][0]["scene3d"]},
+    "gramSphere": {
+        "planCount": len(b_gram["plans"]),
+        "answers": [p["answer"] for p in b_gram["plans"]],
+        "scenes": [p["scene3d"] for p in b_gram["plans"]],
+    },
     "section": {"answer": b_sec["plans"][0]["answer"], "scene3d": b_sec["plans"][0]["scene3d"]},
     "intersection": {"answer": b_int["plans"][0]["answer"], "scene3d": b_int["plans"][0]["scene3d"]},
     "parallelPlanes": {
@@ -135,9 +147,16 @@ describe("Session 2 dynamic geometry Scene3D acceptance", () => {
         expect(steps[i].visible_ids).toContain(vid);
       }
       expect(RAW_LEAK_RE.test(steps[i].learner_text)).toBe(false);
+      expect(MACHINE_ID_RE.test(steps[i].learner_text)).toBe(false);
+    }
+    for (const ev of scene.events ?? []) {
+      expect(MACHINE_ID_RE.test(String(ev.learner_text ?? ""))).toBe(false);
     }
     for (const obj of scene.objects) {
       expect(RAW_LEAK_RE.test(String(obj.label ?? ""))).toBe(false);
+      for (const fld of ["label", "display_label", "notation", "role"] as const) {
+        expect(MACHINE_ID_RE.test(String(obj[fld] ?? ""))).toBe(false);
+      }
     }
   }
 
@@ -180,6 +199,48 @@ describe("Session 2 dynamic geometry Scene3D acceptance", () => {
     expect(data.parallelPlanes.answers.every((a) => a === "a√3/3")).toBe(true);
     for (const sc of data.parallelPlanes.scenes) {
       assertSceneHygiene(sc);
+    }
+  });
+
+  it("transforms non-orthonormal Gram-chart S4-06 circumsphere into Euclidean vertices and hides machine ids", () => {
+    expect(data.gramSphere.planCount).toBeGreaterThanOrEqual(2);
+    expect(data.gramSphere.answers.every((a) => a === "8πa²")).toBe(true);
+    for (const sc of data.gramSphere.scenes) {
+      assertSceneHygiene(sc);
+      expect(sc.chart_metric).toBeTruthy();
+
+      const dayObj = sc.objects.find((o) => o.id === "day_ABC");
+      expect(dayObj?.label).toBe("(ABC)");
+      const sphRaw = sc.objects.find((o) => o.id === "sph_out");
+      expect(sphRaw?.label).toBe("(S)");
+      expect(sphRaw?.display_label).toBe("(S)");
+
+      const euclid = veKhongGian(sc);
+      const ball = euclid.objects.find((o) => o.id === "sph_out");
+      const solid = euclid.objects.find((o) => o.id === "solid_main");
+      expect(ball?.anchor).toHaveLength(3);
+      expect(solid?.vertices?.length).toBeGreaterThanOrEqual(4);
+      const center = ball!.anchor!.map(toNumber);
+      const rSq = toNumber(ball!.radius_sq!);
+      expect(rSq).toBeCloseTo(2, 8);
+      for (const v of solid!.vertices!) {
+        const pv = v.map(toNumber);
+        const dSq =
+          (pv[0] - center[0]) ** 2 +
+          (pv[1] - center[1]) ** 2 +
+          (pv[2] - center[2]) ** 2;
+        expect(dSq).toBeCloseTo(rSq, 8);
+      }
+      expect(buildObject3D(ball!, false)).toBeTruthy();
+
+      // Scrubbing check 0 -> N -> 0
+      const steps = sc.formation!.steps;
+      for (let i = 0; i < steps.length; i++) {
+        expect(steps[i].visible_ids.length).toBeGreaterThan(0);
+      }
+      for (let i = steps.length - 1; i >= 0; i--) {
+        expect(steps[i].visible_ids.length).toBeLessThanOrEqual(steps[steps.length - 1].visible_ids.length);
+      }
     }
   });
 });

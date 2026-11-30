@@ -739,6 +739,7 @@ def _exec_circumscribed_sphere_polyhedron(
     axis: E.Line3 = inputs["axis"]
     edge_a: E.Point3 = inputs["edge_a"]
     edge_b: E.Point3 = inputs["edge_b"]
+    primitive_chain = bool(params.get("primitive_chain"))
     verify_points_distinct(edge_a, edge_b, "edge_a", "edge_b")
     with M.using(chart_metric):
         mid = K.midpoint(edge_a, edge_b)
@@ -752,6 +753,16 @@ def _exec_circumscribed_sphere_polyhedron(
                 "L1",
                 f"Axis does not intersect perpendicular bisector plane of edge: {exc}",
             ) from exc
+        if primitive_chain:
+            if inputs.get("midpoint") != mid:
+                raise VerificationError("UNVERIFIED_CONSTRUCTION", "L2", "Supplied edge midpoint disagrees with exact midpoint.")
+            in_bis = inputs.get("bisector_plane")
+            if in_bis is None or canonical_plane_key(in_bis) != canonical_plane_key(bis_pl):
+                raise VerificationError("UNVERIFIED_CONSTRUCTION", "L2", "Supplied perpendicular bisector plane disagrees with edge bisector.")
+            if inputs.get("center") != center:
+                raise VerificationError("UNVERIFIED_CONSTRUCTION", "L2", "Supplied sphere center disagrees with axis-bisector intersection.")
+            verify_point_on_line(center, axis, chart_metric)
+            verify_point_on_plane(center, in_bis, chart_metric)
         if not poly.vertices:
             raise VerificationError("DEGENERATE_COINCIDENT_POINTS", "L1", "Polyhedron has no vertices.")
         r_sq = MS.distance_sq(center, poly.vertices[0])
@@ -769,6 +780,20 @@ def _exec_circumscribed_sphere_polyhedron(
     ck = canonical_point_key(center)
     bk = canonical_plane_key(bis_pl)
     sk = canonical_sphere_key(center, r_sq)
+    if primitive_chain:
+        return {
+            "outputs": {"sphere": sw},
+            "canonical_keys": {"sphere": sk},
+            "derived_constraints": [f"circumscribed_sphere({ck}, r_sq={_fmt_frac(r_sq)})"],
+            "relations": [("circumscribed_sphere_witness", (ck, sk), False)],
+            "verification_evidence": {
+                "vertex_count": len(poly.vertices),
+                "r_sq": _fmt_frac(r_sq),
+                "all_vertices_equidistant": True,
+                "primitive_chain": True,
+            },
+            "exact_computation_ref": "metric.circumscribed_sphere_certification(primitive_chain)",
+        }
     return {
         "outputs": {"center": center, "bisector_plane": bis_pl, "sphere": sw},
         "canonical_keys": {"center": ck, "bisector_plane": bk, "sphere": sk},
@@ -2026,15 +2051,17 @@ def evaluate_goal_if_witnessed(
             edges = [rel[1][2] for rel in relations if rel[0] == "planes_intersection_line" and tuple(sorted((rel[1][0], rel[1][1]))) == tuple(sorted((pk1, pk2)))]
             if edges:
                 ek = edges[0]
-                perp_feet = [rel[1][2] for rel in relations if rel[0] == "perp_point_line_witness" and rel[1][1] == ek]
+                perp_feet = [(rel[1][0], rel[1][2]) for rel in relations if rel[0] == "perp_point_line_witness" and rel[1][1] == ek]
                 plane_perps = [
                     rel[1][1]
                     for rel in relations
                     if rel[0] == "perp_line_plane" and rel[1][0] == ek
                 ]
-                if perp_feet and plane_perps:
-                    ans = _format_angle_answer(cos_sq, mode=ops.get("output_mode", "cos_or_deg"))
-                    return {"witness_verified": True, "witness_keys": [pk1, pk2, ek, perp_feet[0], plane_perps[0]], "answer": ans, "answer_exact": {"text": ans, "cos_sq": _fmt_frac(cos_sq), "dim": 0, "unit": ""}}
+                for src_pk, fk in perp_feet:
+                    for plp_k in plane_perps:
+                        if ("point_on_plane", (src_pk, plp_k)) in relations and ("point_on_plane", (fk, plp_k)) in relations:
+                            ans = _format_angle_answer(cos_sq, mode=ops.get("output_mode", "cos_or_deg"))
+                            return {"witness_verified": True, "witness_keys": [pk1, pk2, ek, src_pk, fk, plp_k], "answer": ans, "answer_exact": {"text": ans, "cos_sq": _fmt_frac(cos_sq), "dim": 0, "unit": ""}}
             return None
 
         if gk == "polygon_area":

@@ -70,6 +70,10 @@ class SearchBudget:
     reuse_operator_results: bool = False
     # Do not re-verify a goal state whose plan footprint duplicates an already verified, collected plan (never served).
     skip_duplicate_plan_verification: bool = False
+    # Prune redundant root-level projections emitted after an auxiliary construction step.
+    prune_redundant_root_actions: bool = False
+    # Collect detailed per-phase millisecond counters and branching stats into telemetry.
+    enable_phase_profiling: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         out = {
@@ -82,7 +86,16 @@ class SearchBudget:
             "max_plans": self.max_plans,
         }
         legacy = SearchBudget()
-        for k in ("resource_guard", "max_frontier_states", "max_state_objects", "max_coordinate_bits", "reuse_operator_results", "skip_duplicate_plan_verification"):
+        for k in (
+            "resource_guard",
+            "max_frontier_states",
+            "max_state_objects",
+            "max_coordinate_bits",
+            "reuse_operator_results",
+            "skip_duplicate_plan_verification",
+            "prune_redundant_root_actions",
+            "enable_phase_profiling",
+        ):
             if getattr(self, k) != getattr(legacy, k):
                 out[k] = getattr(self, k)
         return out
@@ -179,12 +192,19 @@ def _collect_typed_views(
     return pts, lns, pls, segs, secs, sols
 
 
-def _resolve_object_by_ref(state: PlannerSearchState, ref: Any, kind: str) -> str | None:
+def _resolve_object_by_ref(
+    state: PlannerSearchState,
+    ref: Any,
+    kind: str,
+    *,
+    pts: dict[str, E.Point3] | None = None,
+) -> str | None:
     if isinstance(ref, str):
         resolved = state.resolve_alias(ref)
         if resolved in state.objects and state.objects[resolved].object_kind == kind:
             return resolved
-    pts = {oid: o.exact_value for oid, o in state.objects.items() if o.object_kind == "point3"}
+    if pts is None:
+        pts = {oid: o.exact_value for oid, o in state.objects.items() if o.object_kind == "point3"}
     if kind == "line3" and isinstance(ref, str) and ref.startswith("ln_") and "_" in ref[3:]:
         parts = ref[3:].split("_", 1)
         r0, r1 = state.resolve_alias(parts[0]), state.resolve_alias(parts[1])
@@ -405,9 +425,11 @@ def _generate_candidates(
     goal_spec: GoalSpec,
     *,
     mode: str = "v2",
+    typed_views: tuple[Any, ...] | None = None,
+    reject_notes: list[tuple[str, str]] | None = None,
 ) -> list[dict[str, Any]]:
     """Structurally enumerate valid next atomic operators from `state` and `goal_spec` (NO oracle input)."""
-    pts, lns, pls, _, _, _ = _collect_typed_views(state)
+    pts, lns, pls, _, _, _ = typed_views if typed_views is not None else _collect_typed_views(state)
     candidates: list[dict[str, Any]] = []
 
     def _al(ref: Any) -> Any:
@@ -477,7 +499,7 @@ def _generate_candidates(
                         "overrides": {"plane": hint_lbl if hint_lbl not in state.objects else None},
                         "pending_id": None,
                         "origin": "DERIVED_OBJECT",
-                        "hint": f"Xác định mặt phẳng ({''.join(r_pts)})",
+                        "hint": f"Xác định mặt phẳng ({''.join(r_pts)}) từ ba điểm đã biết để làm cơ sở xét quan hệ hình học",
                     }
                 )
         return None
@@ -487,7 +509,7 @@ def _generate_candidates(
         if isinstance(r, str) and r in lns:
             return r
         if isinstance(r, (list, tuple)) and len(r) == 2:
-            oid = _resolve_object_by_ref(state, r, "line3")
+            oid = _resolve_object_by_ref(state, r, "line3", pts=pts)
             if oid:
                 return oid
             r_pts = [_al(x) for x in r]
@@ -500,7 +522,7 @@ def _generate_candidates(
                         "overrides": {"line": hint_lbl if hint_lbl not in state.objects else None},
                         "pending_id": None,
                         "origin": "DERIVED_OBJECT",
-                        "hint": f"Dựng đường thẳng {r_pts[0]}{r_pts[1]}",
+                        "hint": f"Dựng đường thẳng {r_pts[0]}{r_pts[1]} qua hai điểm phân biệt để xác định phương đường thẳng",
                     }
                 )
         return None
@@ -528,7 +550,7 @@ def _generate_candidates(
                             "overrides": {"segment": f"seg_{a}_{b}" if f"seg_{a}_{b}" not in state.objects else None},
                             "pending_id": None,
                             "origin": seg_goal_origin,
-                            "hint": f"Nối đoạn thẳng {a}{b}",
+                            "hint": f"Nối đoạn thẳng {a}{b} để xác định độ dài theo hệ mét đã cho",
                         }
                     )
 
@@ -537,7 +559,7 @@ def _generate_candidates(
         if len(verts) >= 3 and all(v in pts for v in verts):
             for i in range(len(verts)):
                 u, v = verts[i], verts[(i + 1) % len(verts)]
-                if _resolve_object_by_ref(state, [u, v], "segment3") is None:
+                if _resolve_object_by_ref(state, [u, v], "segment3", pts=pts) is None:
                     candidates.append(
                         {
                             "operator_id": "op.connect_segment",
@@ -546,7 +568,7 @@ def _generate_candidates(
                             "overrides": {"segment": f"seg_{u}_{v}" if f"seg_{u}_{v}" not in state.objects else None},
                             "pending_id": None,
                             "origin": seg_goal_origin,
-                            "hint": f"Nối cạnh đa giác {u}{v}",
+                            "hint": f"Nối cạnh đa giác {u}{v} để khép kín chu vi và tính diện tích đa giác",
                         }
                     )
 
@@ -561,7 +583,7 @@ def _generate_candidates(
                     "overrides": {"section": "sec_goal"},
                     "pending_id": None,
                     "origin": "DERIVED_OBJECT",
-                    "hint": f"Xác định thiết diện của khối bởi {target_pl_id}",
+                    "hint": f"Tìm các đoạn giao tuyến của {target_pl_id} với từng mặt bên để khép kín thiết diện",
                 }
             )
 
@@ -578,7 +600,7 @@ def _generate_candidates(
                     "overrides": {"line": "ln_inter_goal" if "ln_inter_goal" not in state.objects else None},
                     "pending_id": None,
                     "origin": "DERIVED_OBJECT",
-                    "hint": f"Xác định giao tuyến của {target_pl1_id} và {target_pl2_id}",
+                    "hint": f"Xác định giao tuyến chung của {target_pl1_id} và {target_pl2_id} qua hai điểm chung hoặc phương song song",
                 }
             )
 
@@ -609,7 +631,7 @@ def _generate_candidates(
                             "overrides": None,
                             "pending_id": None,
                             "origin": "DERIVED_OBJECT",
-                            "hint": f"Chứng minh {target_ln_id} // {target_pl_id} và quy về khoảng cách từ {pid}",
+                            "hint": f"Chứng minh {target_ln_id} // {target_pl_id} để quy khoảng cách từ đường song song về khoảng cách từ điểm {pid}",
                         }
                     )
         else:
@@ -633,7 +655,7 @@ def _generate_candidates(
                         "overrides": {"foot": f"H_{pid}", "segment": f"seg_{pid}_H", "line": f"ln_{pid}_H"},
                         "pending_id": None,
                         "origin": "AUXILIARY_CONSTRUCTION",
-                        "hint": f"Chọn {pid} ∈ {target_pl1_id}, hạ {pid}H ⟂ {target_pl2_id}",
+                        "hint": f"Vì hai mặt phẳng song song, chọn {pid} ∈ {target_pl1_id} rồi hạ đường vuông góc xuống {target_pl2_id} để quy khoảng cách giữa hai mặt về khoảng cách từ điểm",
                     }
                 )
             for pid in p2_pts:
@@ -645,12 +667,13 @@ def _generate_candidates(
                         "overrides": {"foot": f"H_{pid}", "segment": f"seg_{pid}_H", "line": f"ln_{pid}_H"},
                         "pending_id": None,
                         "origin": "AUXILIARY_CONSTRUCTION",
-                        "hint": f"Chọn {pid} ∈ {target_pl2_id}, hạ {pid}H ⟂ {target_pl1_id}",
+                        "hint": f"Vì hai mặt phẳng song song, chọn {pid} ∈ {target_pl2_id} rồi hạ đường vuông góc xuống {target_pl1_id} để quy khoảng cách giữa hai mặt về khoảng cách từ điểm",
                     }
                 )
     elif gk in ("circumscribed_sphere_radius", "circumscribed_sphere_surface_area", "circumscribed_sphere_volume") and target_pl_id and "solid_main" in state.objects and not state.pending:
         if not any(r[0] == "circumscribed_sphere_witness" for r in state.relations):
-            base_tri = [_al(x) for x in (ops.get("base") or ())[:3]]
+            base_all = [_al(x) for x in (ops.get("base") or ())]
+            base_tri = base_all[:3]
             if len(base_tri) == 3 and all(isinstance(x, str) and x in pts for x in base_tri):
                 tri_keys = tuple(sorted(canonical_point_key(pts[x]) for x in base_tri))
                 circum_ids = [
@@ -660,6 +683,17 @@ def _generate_candidates(
                 ]
                 o_id = next((oid for oid in circum_ids if oid and oid in pts), None)
                 if o_id is None:
+                    # Subgoal reuse: accept any given or already-constructed point in the base plane equidistant from base_tri
+                    with M.using(frame.chart_metric):
+                        b_pl_check = pls[target_pl_id]
+                        for pid, pv in sorted(pts.items()):
+                            if b_pl_check.signed_eval(pv) != 0:
+                                continue
+                            d0 = MS.distance_sq(pv, pts[base_tri[0]])
+                            if d0 > 0 and d0 == MS.distance_sq(pv, pts[base_tri[1]]) == MS.distance_sq(pv, pts[base_tri[2]]):
+                                o_id = pid
+                                break
+                if o_id is None:
                     candidates.append(
                         {
                             "operator_id": "op.triangle_circumcenter",
@@ -668,60 +702,190 @@ def _generate_candidates(
                             "overrides": {"point": "O_base" if "O_base" not in pts else None},
                             "pending_id": None,
                             "origin": "AUXILIARY_CONSTRUCTION",
-                            "hint": f"Xác định tâm đường tròn ngoại tiếp tam giác đáy {''.join(base_tri)}",
+                            "hint": f"Xác định tâm đường tròn ngoại tiếp của tam giác đáy {''.join(base_tri)} để làm chân trục ngoại tiếp",
                         }
                     )
                 else:
-                    ok = canonical_point_key(pts[o_id])
-                    tpl_k = state.objects[target_pl_id].canonical_geom_key
-                    ax_id = next(
-                        (
-                            lid for lid, lval in sorted(lns.items())
-                            if ("point_on_line", (ok, state.objects[lid].canonical_geom_key)) in state.relations
-                            and ("perp_line_plane", (state.objects[lid].canonical_geom_key, tpl_k)) in state.relations
-                        ),
-                        None,
-                    )
-                    if ax_id is None:
-                        candidates.append(
-                            {
-                                "operator_id": "op.line_perp_plane_through_point",
-                                "inputs": {"point": o_id, "plane": target_pl_id},
-                                "params": {},
-                                "overrides": {"line": "ax_circ" if "ax_circ" not in lns else None},
-                                "pending_id": None,
-                                "origin": "AUXILIARY_CONSTRUCTION",
-                                "hint": f"Dựng trục Δ của đáy qua tâm ngoại tiếp {o_id} vuông góc với mặt đáy",
-                            }
-                        )
-                    else:
-                        ax_ln = lns[ax_id]
-                        b_pl = pls[target_pl_id]
-                        top_ids = [pid for pid, pv in sorted(pts.items()) if pid in frame.points and b_pl.signed_eval(pv) != 0]
-                        bot_ids = [pid for pid, pv in sorted(pts.items()) if pid in frame.points and b_pl.signed_eval(pv) == 0]
-                        edge_pairs: list[tuple[str, str]] = []
+                    # Early cyclicity check for 4+ vertex bases (e.g. rhombus): fail fast if any base vertex misses circumcircle
+                    cyclic_ok = True
+                    if len(base_all) > 3:
                         with M.using(frame.chart_metric):
-                            for tid in top_ids:
-                                for bid in bot_ids:
-                                    if M.dot(pts[tid] - pts[bid], ax_ln.direction) != 0:
-                                        edge_pairs.append((tid, bid))
+                            r_base_sq = MS.distance_sq(pts[o_id], pts[base_tri[0]])
+                            for extra_b in base_all[3:]:
+                                if isinstance(extra_b, str) and extra_b in pts:
+                                    if pls[target_pl_id].signed_eval(pts[extra_b]) != 0 or MS.distance_sq(pts[o_id], pts[extra_b]) != r_base_sq:
+                                        cyclic_ok = False
                                         break
-                        for tid, bid in edge_pairs[:3]:
+                    if cyclic_ok:
+                        ok = canonical_point_key(pts[o_id])
+                        tpl_k = state.objects[target_pl_id].canonical_geom_key
+                        ax_id = next(
+                            (
+                                lid for lid, lval in sorted(lns.items())
+                                if ("point_on_line", (ok, state.objects[lid].canonical_geom_key)) in state.relations
+                                and ("perp_line_plane", (state.objects[lid].canonical_geom_key, tpl_k)) in state.relations
+                            ),
+                            None,
+                        )
+                        if ax_id is None:
                             candidates.append(
                                 {
-                                    "operator_id": "op.circumscribed_sphere_polyhedron",
-                                    "inputs": {"solid": "solid_main", "axis": ax_id, "edge_a": tid, "edge_b": bid},
+                                    "operator_id": "op.line_perp_plane_through_point",
+                                    "inputs": {"point": o_id, "plane": target_pl_id},
                                     "params": {},
-                                    "overrides": {
-                                        "center": "I_sph" if "I_sph" not in pts else None,
-                                        "bisector_plane": f"bis_{tid}_{bid}",
-                                        "sphere": "sph_out",
-                                    },
+                                    "overrides": {"line": "ax_circ" if "ax_circ" not in lns else None},
                                     "pending_id": None,
-                                    "origin": "DERIVED_OBJECT",
-                                    "hint": f"Giao trục Δ với mặt trung trực cạnh {tid}{bid} để xác định tâm cầu ngoại tiếp",
+                                    "origin": "AUXILIARY_CONSTRUCTION",
+                                    "hint": f"Dựng trục ngoại tiếp đáy qua tâm {o_id} và vuông góc với mặt đáy (mọi điểm trên trục cách đều các đỉnh đáy)",
                                 }
                             )
+                        else:
+                            ax_ln = lns[ax_id]
+                            b_pl = pls[target_pl_id]
+                            top_ids = [pid for pid, pv in sorted(pts.items()) if pid in frame.points and b_pl.signed_eval(pv) != 0]
+                            bot_ids = [pid for pid, pv in sorted(pts.items()) if pid in frame.points and b_pl.signed_eval(pv) == 0]
+                            edge_pairs: list[tuple[str, str]] = []
+                            with M.using(frame.chart_metric):
+                                if len(top_ids) == 1:
+                                    tid = top_ids[0]
+                                    for bid in bot_ids:
+                                        if M.dot(pts[tid] - pts[bid], ax_ln.direction) != 0:
+                                            edge_pairs.append((tid, bid))
+                                else:
+                                    for tid in top_ids:
+                                        for bid in bot_ids:
+                                            if _resolve_object_by_ref(state, [tid, bid], "line3") is not None and M.dot(pts[tid] - pts[bid], ax_ln.direction) != 0:
+                                                edge_pairs.append((tid, bid))
+                                                break
+                                    if not edge_pairs:
+                                        for tid in top_ids:
+                                            for bid in bot_ids:
+                                                if M.dot(pts[tid] - pts[bid], ax_ln.direction) != 0:
+                                                    edge_pairs.append((tid, bid))
+                                                    break
+
+                            # If this branch already started constructing bisector primitives for one lateral edge, continue only that edge
+                            # so parallel multi-edge branches stay cleanly separated without combinatorial interleaving.
+                            def _edge_stage(tid: str, bid: str) -> tuple[str | None, str | None, str | None, str | None, int]:
+                                eln_id = _resolve_object_by_ref(state, [tid, bid], "line3")
+                                mid_pt = (pts[tid] + pts[bid]).scale(Fraction(1, 2))
+                                mid_k = canonical_point_key(mid_pt)
+                                mid_id = next((pid for pid in state.key_to_ids.get(mid_k, ()) if pid in pts), None)
+                                bis_id = None
+                                ctr_id = None
+                                if eln_id and mid_id:
+                                    eln_k = state.objects[eln_id].canonical_geom_key
+                                    bis_id = next(
+                                        (
+                                            plid for plid, plv in sorted(pls.items())
+                                            if plv.signed_eval(pts[mid_id]) == 0
+                                            and ("perp_line_plane", (eln_k, state.objects[plid].canonical_geom_key)) in state.relations
+                                        ),
+                                        None,
+                                    )
+                                if bis_id:
+                                    bis_pl = pls[bis_id]
+                                    with M.using(frame.chart_metric):
+                                        for pid, pv in sorted(pts.items()):
+                                            if bis_pl.signed_eval(pv) == 0 and MS.distance_sq_point_line(pv, ax_ln) == 0:
+                                                ctr_id = pid
+                                                break
+                                aux_progress = int(
+                                    bool(mid_id and state.objects[mid_id].origin == "AUXILIARY_CONSTRUCTION" and any(
+                                        n.producing_operation_id == "op.midpoint_segment" and mid_id in n.output_objects
+                                        and set(n.input_object_ids) == {tid, bid}
+                                        for n in state.nodes
+                                    ))
+                                ) + int(bis_id is not None) + int(ctr_id is not None and any(
+                                    n.producing_operation_id == "op.intersect_line_plane" and ctr_id in n.output_objects
+                                    and bis_id in n.input_object_ids
+                                    for n in state.nodes
+                                ))
+                                return eln_id, mid_id, bis_id, ctr_id, aux_progress
+
+                            edge_stages = [((tid, bid), *_edge_stage(tid, bid)) for tid, bid in edge_pairs[:3]]
+                            max_prog = max((st[5] for st in edge_stages), default=0)
+                            if max_prog > 0:
+                                edge_stages = [st for st in edge_stages if st[5] == max_prog][:1]
+
+                            for (tid, bid), eln_id, mid_id, bis_id, ctr_id, _prog in edge_stages:
+                                if eln_id is None:
+                                    candidates.append(
+                                        {
+                                            "operator_id": "op.line_through_points",
+                                            "inputs": {"a": tid, "b": bid},
+                                            "params": {},
+                                            "overrides": {"line": f"ln_{tid}_{bid}" if f"ln_{tid}_{bid}" not in lns else None},
+                                            "pending_id": None,
+                                            "origin": "DERIVED_OBJECT",
+                                            "hint": f"Xác định đường thẳng cạnh bên {tid}{bid} để dựng mặt phẳng trung trực",
+                                        }
+                                    )
+                                elif mid_id is None:
+                                    m_lbl = f"M_{tid}_{bid}"
+                                    candidates.append(
+                                        {
+                                            "operator_id": "op.midpoint_segment",
+                                            "inputs": {"a": tid, "b": bid},
+                                            "params": {},
+                                            "overrides": {"point": m_lbl if m_lbl not in pts else None},
+                                            "pending_id": None,
+                                            "origin": "AUXILIARY_CONSTRUCTION",
+                                            "hint": f"Lấy trung điểm cạnh bên {tid}{bid} để làm điểm đi qua của mặt phẳng trung trực",
+                                        }
+                                    )
+                                elif bis_id is None:
+                                    b_lbl = f"bis_{tid}_{bid}"
+                                    candidates.append(
+                                        {
+                                            "operator_id": "op.plane_through_point_perp_line",
+                                            "inputs": {"point": mid_id, "line": eln_id},
+                                            "params": {},
+                                            "overrides": {"plane": b_lbl if b_lbl not in pls else None},
+                                            "pending_id": None,
+                                            "origin": "AUXILIARY_CONSTRUCTION",
+                                            "hint": f"Dựng mặt phẳng trung trực của cạnh bên {tid}{bid} đi qua trung điểm {mid_id} và vuông góc với {tid}{bid}",
+                                        }
+                                    )
+                                elif ctr_id is None:
+                                    c_lbl = f"I_{tid}_{bid}" if "I_sph" in pts else "I_sph"
+                                    candidates.append(
+                                        {
+                                            "operator_id": "op.intersect_line_plane",
+                                            "inputs": {"line": ax_id, "plane": bis_id},
+                                            "params": {},
+                                            "overrides": {"point": c_lbl if c_lbl not in pts else None},
+                                            "pending_id": None,
+                                            "origin": "AUXILIARY_CONSTRUCTION",
+                                            "hint": f"Xác định giao điểm giữa trục ngoại tiếp đáy và mặt phẳng trung trực cạnh {tid}{bid} làm tâm mặt cầu ngoại tiếp",
+                                        }
+                                    )
+                                else:
+                                    candidates.append(
+                                        {
+                                            "operator_id": "op.circumscribed_sphere_polyhedron",
+                                            "inputs": {
+                                                "solid": "solid_main",
+                                                "axis": ax_id,
+                                                "edge_a": tid,
+                                                "edge_b": bid,
+                                                "midpoint": mid_id,
+                                                "bisector_plane": bis_id,
+                                                "center": ctr_id,
+                                            },
+                                            "params": {"primitive_chain": True},
+                                            "overrides": {"sphere": "sph_out" if "sph_out" not in state.objects else None},
+                                            "pending_id": None,
+                                            "origin": "DERIVED_OBJECT",
+                                            "hint": f"Kiểm chứng tâm {ctr_id} cách đều mọi đỉnh của khối đa diện và hoàn thiện mặt cầu ngoại tiếp",
+                                        }
+                                    )
+                    else:
+                        if reject_notes is not None:
+                            reject_notes.append((
+                                "NO_CIRCUMSCRIBED_SPHERE",
+                                "Đáy của khối đa diện không nội tiếp đường tròn (các đỉnh đáy không cách đều tâm ngoại tiếp).",
+                            ))
     elif gk == "angle_line_plane" and target_ln_id and target_pl_id:
         lnk = state.objects[target_ln_id].canonical_geom_key
         plk = state.objects[target_pl_id].canonical_geom_key
@@ -870,7 +1034,7 @@ def _generate_candidates(
                     "overrides": {"foot": f"H_{pt_target_id}", "segment": f"seg_{pt_target_id}_H", "line": f"ln_{pt_target_id}_H"},
                     "pending_id": None,
                     "origin": "AUXILIARY_CONSTRUCTION",
-                    "hint": f"Hạ {pt_target_id}H vuông góc với mặt phẳng {pl_target_id}",
+                    "hint": f"Hạ đường vuông góc từ {pt_target_id} xuống {pl_target_id} để xác định chân đường cao và đoạn khoảng cách",
                 }
             )
             edges_in_pl = [
@@ -1308,12 +1472,21 @@ def _compute_heuristic(state: PlannerSearchState, goal_specs: tuple[GoalSpec, ..
                 h += 1.0
         elif gk in ("circumscribed_sphere_radius", "circumscribed_sphere_surface_area", "circumscribed_sphere_volume"):
             if not any(r[0] == "circumscribed_sphere_witness" for r in state.relations):
+                has_bis_plane = any(oid.startswith("bis_") for oid in state.objects)
+                has_center = any(oid.startswith("I_") for oid in state.objects)
+                has_mid = any(oid.startswith("M_") for oid in state.objects)
                 if not any(r[0] == "triangle_circumcenter_witness" for r in state.relations):
-                    h += 2.0
+                    h += 3.0
                 elif not any(r[0] == "perp_line_plane" for r in state.relations):
+                    h += 2.4
+                elif not has_mid:
+                    h += 1.8
+                elif not has_bis_plane:
                     h += 1.2
-                else:
+                elif not has_center:
                     h += 0.6
+                else:
+                    h += 0.2
     return h
 
 
@@ -1358,11 +1531,21 @@ def _goal_missing_operand_reason(frame: InitialGeometryFrame, goal_specs: tuple[
                             return f"Operand {x!r} in {pk!r} is missing."
                 elif isinstance(ref, str) and ref not in known_all:
                     return f"Operand {pk!r}={ref!r} is missing."
-        elif gk in ("distance_point_plane", "distance_point_line"):
-            err = _check_pt(ops.get("point"), "point")
-            if err:
-                return err
-            other_k = "plane" if gk == "distance_point_plane" else "line"
+        elif gk in ("distance_point_plane", "distance_point_line", "angle_line_plane", "distance_line_plane"):
+            if gk in ("distance_point_plane", "distance_point_line"):
+                err = _check_pt(ops.get("point"), "point")
+                if err:
+                    return err
+                other_k = "plane" if gk == "distance_point_plane" else "line"
+            else:
+                lref = ops.get("line")
+                if isinstance(lref, list):
+                    for x in lref:
+                        if isinstance(x, str) and x not in known_pts:
+                            return f"Operand {x!r} in 'line' is missing."
+                elif isinstance(lref, str) and lref not in known_all:
+                    return f"Operand 'line'={lref!r} is missing."
+                other_k = "plane"
             ref = ops.get(other_k)
             if isinstance(ref, list):
                 for x in ref:
@@ -1370,6 +1553,32 @@ def _goal_missing_operand_reason(frame: InitialGeometryFrame, goal_specs: tuple[
                         return f"Operand {x!r} in {other_k!r} is missing."
             elif isinstance(ref, str) and ref not in known_all:
                 return f"Operand {other_k!r}={ref!r} is missing."
+        elif gk in ("angle_lines", "distance_skew_lines"):
+            for lk in ("line1", "line2"):
+                ref = ops.get(lk)
+                if isinstance(ref, list):
+                    for x in ref:
+                        if isinstance(x, str) and x not in known_pts:
+                            return f"Operand {x!r} in {lk!r} is missing."
+                elif isinstance(ref, str) and ref not in known_all:
+                    return f"Operand {lk!r}={ref!r} is missing."
+        elif gk == "angle_plane_plane":
+            for pk in ("plane1", "plane2"):
+                ref = ops.get(pk)
+                if isinstance(ref, list):
+                    for x in ref:
+                        if isinstance(x, str) and x not in known_pts:
+                            return f"Operand {x!r} in {pk!r} is missing."
+                elif isinstance(ref, str) and ref not in known_all:
+                    return f"Operand {pk!r}={ref!r} is missing."
+        elif gk == "polygon_area":
+            pts_ref = ops.get("points") or ()
+            if len(pts_ref) < 3:
+                return "polygon_area goal requires at least 3 vertices."
+            for x in pts_ref:
+                err = _check_pt(x, "points")
+                if err:
+                    return err
         elif gk == "solid_volume":
             base = ops.get("base") or ()
             if len(base) < 3:
@@ -1397,6 +1606,113 @@ def _goal_missing_operand_reason(frame: InitialGeometryFrame, goal_specs: tuple[
                 err = _check_pt(x, "base")
                 if err:
                     return err
+    return None
+
+
+def _goal_invalid_precondition(
+    state: PlannerSearchState,
+    frame: InitialGeometryFrame,
+    goals: tuple[GoalSpec, ...],
+    *,
+    mode: str,
+) -> tuple[str, str, str, dict[str, Any]] | None:
+    """Detect mathematically invalid/degenerate goal preconditions before search frontier expansion."""
+    pts = {oid: o.exact_value for oid, o in state.objects.items() if o.object_kind == "point3"}
+    pls = {oid: o.exact_value for oid, o in state.objects.items() if o.object_kind == "plane3"}
+    deg_status = "DEGENERATE_CONSTRUCTION" if mode == "v2" else "CONTRADICTORY_CONSTRAINTS"
+
+    def _resolve_plane_checked(ref: Any, label: str) -> tuple[E.Plane3 | None, tuple[str, str, str, dict[str, Any]] | None]:
+        r = state.resolve_alias(ref) if isinstance(ref, str) else ref
+        if isinstance(r, str):
+            if r in pls:
+                return pls[r], None
+            return None, None
+        if isinstance(r, (list, tuple)):
+            if len(r) < 3:
+                return None, (
+                    deg_status,
+                    "DEGENERATE_UNDEFINED_PLANE",
+                    f"Plane operand {label!r} requires at least 3 distinct non-collinear points.",
+                    {"classification": "DEGENERATE_UNDEFINED_PLANE", "operand": label},
+                )
+            resolved_ids = [state.resolve_alias(str(x)) if isinstance(x, str) else x for x in r]
+            if not all(isinstance(x, str) and x in pts for x in resolved_ids):
+                return None, None
+            try:
+                pl = E.Plane3.through(pts[resolved_ids[0]], pts[resolved_ids[1]], pts[resolved_ids[2]])
+            except E.GeometryError:
+                return None, (
+                    deg_status,
+                    "DEGENERATE_COLLINEAR_POINTS",
+                    f"Plane operand {label!r} points {list(r[:3])} are collinear or coincident.",
+                    {"classification": "COLLINEAR_PLANE_POINTS", "operand": label},
+                )
+            for extra_id in resolved_ids[3:]:
+                if pl.signed_eval(pts[extra_id]) != 0:
+                    return None, (
+                        "CONTRADICTORY_CONSTRAINTS",
+                        "NON_COPLANAR_POINTS",
+                        f"Plane operand {label!r} points are not coplanar.",
+                        {"classification": "NON_COPLANAR_PLANE_POINTS", "operand": label},
+                    )
+            return pl, None
+        return None, None
+
+    for gs in goals:
+        gk = gs.goal_kind
+        ops = gs.operands
+        if gk in ("distance_planes", "construct_intersection_line"):
+            p1, err1 = _resolve_plane_checked(ops.get("plane1"), "plane1")
+            if err1 is not None:
+                return err1
+            p2, err2 = _resolve_plane_checked(ops.get("plane2"), "plane2")
+            if err2 is not None:
+                return err2
+            if p1 is not None and p2 is not None:
+                pk1, pk2 = canonical_plane_key(p1), canonical_plane_key(p2)
+                if pk1 == pk2:
+                    return (
+                        deg_status,
+                        "DEGENERATE_CONTAINED_INFINITE_INTERSECTION",
+                        f"PRECONDITION_COINCIDENT_PLANES: Target planes for {gk} coincide.",
+                        {"classification": "COINCIDENT_PLANES", "goal_kind": gk, "mathematical_set_distance": "0"},
+                    )
+                with M.using(frame.chart_metric):
+                    is_par = MS.parallel_planes(p1, p2)
+                if gk == "distance_planes" and not is_par:
+                    return (
+                        deg_status,
+                        "IMPOSSIBLE_PERPENDICULARITY",
+                        "PRECONDITION_INTERSECTING_PLANES: Target planes intersect and are not parallel; AXO distance_planes contract requires distinct parallel planes.",
+                        {"classification": "INTERSECTING_PLANES_NOT_PARALLEL", "goal_kind": gk, "mathematical_inf_distance": "0"},
+                    )
+                if gk == "construct_intersection_line" and is_par:
+                    return (
+                        deg_status,
+                        "DEGENERATE_PARALLEL_NO_INTERSECTION",
+                        "PRECONDITION_PARALLEL_PLANES: Target planes are strictly parallel and have empty intersection.",
+                        {"classification": "PARALLEL_PLANES_NO_INTERSECTION", "goal_kind": gk},
+                    )
+        elif gk in ("section_area", "construct_section"):
+            _, err_pl = _resolve_plane_checked(ops.get("plane"), "plane")
+            if err_pl is not None:
+                return err_pl
+        elif gk == "polygon_area":
+            raw_pts = ops.get("points") or ()
+            resolved_ids = [state.resolve_alias(str(x)) if isinstance(x, str) else x for x in raw_pts]
+            if len(resolved_ids) >= 3 and all(isinstance(x, str) and x in pts for x in resolved_ids):
+                with M.using(frame.chart_metric):
+                    try:
+                        area_val = MS.area_polygon([pts[pid] for pid in resolved_ids])
+                    except E.GeometryError:
+                        area_val = Fraction(0)
+                if area_val <= 0:
+                    return (
+                        deg_status,
+                        "DEGENERATE_COLLINEAR_POINTS",
+                        "Polygon vertices are collinear or degenerate (zero area).",
+                        {"classification": "DEGENERATE_POLYGON", "goal_kind": gk},
+                    )
     return None
 
 
@@ -1446,7 +1762,20 @@ class DynamicConstructionPlanner:
         expanded_states = 0
         generated_states = 0
         pruned_states = 0
+        duplicate_states_pruned = 0
         candidate_ops_evaluated = 0
+        branching_sum = 0
+        max_queue_size = 1
+        max_depth_reached = 0
+        phase_timings_ms: dict[str, float] = {
+            "goal_match_ms": 0.0,
+            "graph_compile_ms": 0.0,
+            "exact_verify_ms": 0.0,
+            "candidate_gen_ms": 0.0,
+            "operator_exec_ms": 0.0,
+            "canonical_sig_ms": 0.0,
+            "duplicate_detect_ms": 0.0,
+        }
         rejection_reasons: list[str] = []
         visited_sigs: dict[str, int] = {}
         advisory_telemetry: dict[str, Any] = {"advisor_used": False, "fallback_used": False}
@@ -1482,6 +1811,19 @@ class DynamicConstructionPlanner:
                 **({"resource_guard": "structural", "structural_counters": dict(guard_stats)} if structural_guard else {}),
                 **({"operator_cache": {"hits": op_cache.get("__hits__", 0), "misses": op_cache.get("__misses__", 0)}} if op_cache is not None else {}),
                 **({"duplicate_plan_verifications_skipped": dup_verify_skipped} if cfg.skip_duplicate_plan_verification else {}),
+                **(
+                    {
+                        "phase_profile": {
+                            **{k: round(v, 3) for k, v in phase_timings_ms.items()},
+                            "max_queue_size": max_queue_size,
+                            "max_depth_reached": max_depth_reached,
+                            "mean_branching_factor": round(branching_sum / expanded_states, 3) if expanded_states else 0.0,
+                            "duplicate_states_pruned": duplicate_states_pruned,
+                        }
+                    }
+                    if cfg.enable_phase_profiling
+                    else {}
+                ),
             }
 
         if frame.error_code is not None:
@@ -1527,7 +1869,34 @@ class DynamicConstructionPlanner:
                     telemetry=_base_telemetry(),
                 )
 
+        missing_pre = _goal_missing_operand_reason(frame, goals)
+        if missing_pre is not None:
+            return DynamicPlannerResult(
+                planner_version=self.planner_version,
+                status="MISSING_PRECONDITION",
+                case_id=frame.case_id,
+                plans=(),
+                failure_code="MISSING_PRECONDITION",
+                failure_detail=missing_pre,
+                telemetry=_base_telemetry(),
+            )
+
         init_state = make_initial_search_state(frame)
+        pre_err = _goal_invalid_precondition(init_state, frame, goals, mode=self.mode)
+        if pre_err is not None:
+            pre_status, pre_code, pre_detail, pre_meta = pre_err
+            tele = _base_telemetry()
+            tele["precondition_check"] = pre_meta
+            return DynamicPlannerResult(
+                planner_version=self.planner_version,
+                status=pre_status,
+                case_id=frame.case_id,
+                plans=(),
+                failure_code=pre_code,
+                failure_detail=pre_detail,
+                telemetry=tele,
+            )
+
         if structural_guard:  # client facts build the initial state AND the Gram metric: bound both before any operator runs
             bits0 = max([_max_fraction_bits(frame.chart_metric), *(_max_fraction_bits(o.exact_value) for o in init_state.objects.values())])
             guard_stats["max_objects_seen"], guard_stats["max_coordinate_bits_seen"] = len(init_state.objects), bits0
@@ -1605,10 +1974,32 @@ class DynamicConstructionPlanner:
                     heapq.heapify(frontier)
                     guidance_rekeyed = True
 
+            if cfg.enable_phase_profiling:
+                max_queue_size = max(max_queue_size, len(frontier))
             _, _, _, sig, cur = heapq.heappop(frontier)
             expanded_states += 1
+            if cfg.enable_phase_profiling:
+                max_depth_reached = max(max_depth_reached, cur.depth)
 
-            pts, lns, pls, segs, secs, sols = _collect_typed_views(cur)
+            if not cur.pending and cur.depth > 0 and init_state.pending:
+                post_pre_err = _goal_invalid_precondition(cur, frame, goals, mode=self.mode)
+                if post_pre_err is not None:
+                    pre_status, pre_code, pre_detail, pre_meta = post_pre_err
+                    tele = _base_telemetry()
+                    tele["precondition_check"] = pre_meta
+                    return DynamicPlannerResult(
+                        planner_version=self.planner_version,
+                        status=pre_status,
+                        case_id=frame.case_id,
+                        plans=(),
+                        failure_code=pre_code,
+                        failure_detail=pre_detail,
+                        telemetry=tele,
+                    )
+
+            t_gm = time.perf_counter() if cfg.enable_phase_profiling else 0.0
+            typed_views = _collect_typed_views(cur)
+            pts, lns, pls, segs, secs, sols = typed_views
             goal_evals: list[dict[str, Any] | None] = []
             unmet_goals: list[GoalSpec] = []
             spheres_ = {oid: o.exact_value for oid, o in cur.objects.items() if o.object_kind == "sphere3"}
@@ -1630,10 +2021,13 @@ class DynamicConstructionPlanner:
                 goal_evals.append(ev)
                 if ev is None:
                     unmet_goals.append(gs)
+            if cfg.enable_phase_profiling:
+                phase_timings_ms["goal_match_ms"] += (time.perf_counter() - t_gm) * 1000.0
 
             if not cur.pending and all(ev is not None for ev in goal_evals):
                 eval_tuple = tuple(ev for ev in goal_evals if ev is not None)
                 p_idx = len(collected_solutions) + 1
+                t_gc = time.perf_counter() if cfg.enable_phase_profiling else 0.0
                 pg = materialize_proof_graph_from_state(
                     frame,
                     cur,
@@ -1641,10 +2035,15 @@ class DynamicConstructionPlanner:
                     goal_evals=eval_tuple,
                     plan_index=p_idx,
                 )
+                if cfg.enable_phase_profiling:
+                    phase_timings_ms["graph_compile_ms"] += (time.perf_counter() - t_gc) * 1000.0
                 if cfg.skip_duplicate_plan_verification and experience is None and _plan_footprint(pg) in seen_solution_sigs:
                     dup_verify_skipped += 1  # same footprint as a verified, collected plan: never served, never re-verified
                     continue
+                t_ver = time.perf_counter() if cfg.enable_phase_profiling else 0.0
                 report = verify_full_proof_and_scene(pg, frame.chart_metric, strict_node_replay=(self.mode == "v2"))
+                if cfg.enable_phase_profiling:
+                    phase_timings_ms["exact_verify_ms"] += (time.perf_counter() - t_ver) * 1000.0
                 if experience is not None:
                     from .graph import graph_sha256
 
@@ -1685,8 +2084,37 @@ class DynamicConstructionPlanner:
             active_goals = unmet_goals if unmet_goals else list(goals[:1])
             cands: list[dict[str, Any]] = []
             seen_cand_keys: set[str] = set()
+            reject_notes: list[tuple[str, str]] = []
+            t_cg = time.perf_counter() if cfg.enable_phase_profiling else 0.0
+            prune_root_after_aux = (
+                cfg.prune_redundant_root_actions
+                and cur.depth >= 1
+                and not cur.pending
+                and not init_state.pending
+                and bool(cur.nodes)
+                and cur.nodes[-1].node_type == "CONSTRUCTION"
+                and bool(cur.nodes[-1].output_objects)
+                and all(
+                    oid in cur.objects and cur.objects[oid].origin == "AUXILIARY_CONSTRUCTION"
+                    for oid in cur.nodes[-1].output_objects
+                )
+            )
             for ag in active_goals:
-                for cand in _generate_candidates(cur, frame, ag, mode=self.mode):
+                for cand in _generate_candidates(
+                    cur,
+                    frame,
+                    ag,
+                    mode=self.mode,
+                    typed_views=typed_views,
+                    reject_notes=reject_notes,
+                ):
+                    if (
+                        prune_root_after_aux
+                        and cand.get("pending_id") is None
+                        and cand["operator_id"] in ("op.project_point_to_plane", "op.project_point_to_line")
+                        and all(isinstance(v, str) and v in init_state.objects for v in cand["inputs"].values())
+                    ):
+                        continue
                     ck = f"{cand['operator_id']}:{sorted(cand['inputs'].items())}:{cand.get('pending_id')}"
                     if ck not in seen_cand_keys:
                         seen_cand_keys.add(ck)
@@ -1694,6 +2122,10 @@ class DynamicConstructionPlanner:
                         cands.append(cand)
                 if cur.pending and cands:
                     break
+            if cfg.enable_phase_profiling:
+                phase_timings_ms["candidate_gen_ms"] += (time.perf_counter() - t_cg) * 1000.0
+            if reject_notes and last_reject_code is None:
+                last_reject_code, last_reject_detail = reject_notes[0]
 
             feats: list[list[float]] = []
             offsets: list[float] | None = None
@@ -1717,6 +2149,7 @@ class DynamicConstructionPlanner:
                 if candidate_ops_evaluated >= cfg.max_candidate_operators:
                     break
                 candidate_ops_evaluated += 1
+                t_op = time.perf_counter() if cfg.enable_phase_profiling else 0.0
                 try:
                     nxt = _apply_candidate_step(
                         cur,
@@ -1733,6 +2166,8 @@ class DynamicConstructionPlanner:
                         op_cache=op_cache,
                     )
                 except VerificationError as exc:
+                    if cfg.enable_phase_profiling:
+                        phase_timings_ms["operator_exec_ms"] += (time.perf_counter() - t_op) * 1000.0
                     pruned_states += 1
                     last_reject_code = exc.code
                     last_reject_detail = exc.detail
@@ -1740,6 +2175,8 @@ class DynamicConstructionPlanner:
                         rejection_reasons.append(f"{exc.code}: {exc.detail[:120]}")
                     outcomes[cand_idx] = {"outcome": "INVALID", "code": exc.code}
                     continue
+                if cfg.enable_phase_profiling:
+                    phase_timings_ms["operator_exec_ms"] += (time.perf_counter() - t_op) * 1000.0
 
                 generated_states += 1
                 if structural_guard:
@@ -1751,12 +2188,21 @@ class DynamicConstructionPlanner:
                         guard_stats["violation"] = f"exact coordinate {bits} bits > {cfg.max_coordinate_bits}"
                     if guard_stats["violation"] is None and len(nxt.objects) > cfg.max_state_objects:
                         guard_stats["violation"] = f"state objects {len(nxt.objects)} > {cfg.max_state_objects}"
+                t_sig = time.perf_counter() if cfg.enable_phase_profiling else 0.0
                 nxt_sig = nxt.canonical_state_signature()
-                if nxt_sig in visited_sigs and visited_sigs[nxt_sig] <= nxt.depth:
+                if cfg.enable_phase_profiling:
+                    phase_timings_ms["canonical_sig_ms"] += (time.perf_counter() - t_sig) * 1000.0
+                t_dup = time.perf_counter() if cfg.enable_phase_profiling else 0.0
+                is_dup = nxt_sig in visited_sigs and visited_sigs[nxt_sig] <= nxt.depth
+                if cfg.enable_phase_profiling:
+                    phase_timings_ms["duplicate_detect_ms"] += (time.perf_counter() - t_dup) * 1000.0
+                if is_dup:
                     pruned_states += 1
+                    duplicate_states_pruned += 1
                     outcomes[cand_idx] = {"outcome": "DUPLICATE", "child_sig": nxt_sig}
                     continue
                 visited_sigs[nxt_sig] = nxt.depth
+                branching_sum += 1
                 outcomes[cand_idx] = {"outcome": "CHILD", "child_sig": nxt_sig}
                 prio = nxt.cost + _compute_heuristic(nxt, goals)
                 if offsets is not None:
@@ -1840,6 +2286,10 @@ class DynamicConstructionPlanner:
         elif last_reject_code == "IMPOSSIBLE_PERPENDICULARITY":
             term_status = "VERIFICATION_FAILED"
             fail_code = last_reject_code
+            fail_detail = last_reject_detail
+        elif last_reject_code == "NO_CIRCUMSCRIBED_SPHERE":
+            term_status = "CONTRADICTORY_CONSTRAINTS"
+            fail_code = "NO_CIRCUMSCRIBED_SPHERE"
             fail_detail = last_reject_detail
         elif last_reject_code == "UNSUPPORTED_OPERATOR":
             term_status = "UNSUPPORTED_OPERATOR"
