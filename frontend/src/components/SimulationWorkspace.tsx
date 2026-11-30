@@ -632,6 +632,8 @@ export function AxoWorkspaceV62({
   );
   const [paExpanded, setPaExpanded] = useState(initialPaExpanded);
   const [tbCollapsed, setTbCollapsed] = useState(initialTbCollapsed);
+  const [compactStage, setCompactStage] = useState(false);
+  const prevCompactStageRef = useRef<boolean | null>(null);
   const [displayPopOpen, setDisplayPopOpen] = useState(initialDisplayPopOpen);
   const [expandedEvidenceStep, setExpandedEvidenceStep] = useState<number | null>(null);
   const [geoCustomOpen, setGeoCustomOpen] = useState(initialGeoCustomOpen);
@@ -950,6 +952,16 @@ export function AxoWorkspaceV62({
       if (displayPopOpen && toolbarRef.current && !toolbarRef.current.contains(targetNode)) {
         setDisplayPopOpen(false);
       }
+      if (
+        compactStage &&
+        !tbCollapsed &&
+        !geoCustomOpen &&
+        toolbarRef.current &&
+        !toolbarRef.current.contains(targetNode) &&
+        !(geoCustomPopRef.current && geoCustomPopRef.current.contains(targetNode))
+      ) {
+        setTbCollapsed(true);
+      }
     };
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -975,6 +987,11 @@ export function AxoWorkspaceV62({
           setGeoCustomOpen(false);
         } else if (displayPopOpen) {
           setDisplayPopOpen(false);
+        } else if (compactStage && !tbCollapsed) {
+          setTbCollapsed(true);
+          requestAnimationFrame(() => {
+            document.getElementById("btn-tb-expand")?.focus();
+          });
         } else if (tt.selected_id !== null) {
           chon(null);
         }
@@ -1006,6 +1023,8 @@ export function AxoWorkspaceV62({
   }, [
     displayPopOpen,
     geoCustomOpen,
+    compactStage,
+    tbCollapsed,
     tt.selected_id,
     cuoi,
     dangPhat,
@@ -1345,6 +1364,21 @@ export function AxoWorkspaceV62({
       const sRect = stageEl.getBoundingClientRect();
       if (sRect.width <= 0 || sRect.height <= 0) return;
 
+      const nextCompact = sRect.width <= 450;
+      if (prevCompactStageRef.current !== nextCompact) {
+        const wasNull = prevCompactStageRef.current === null;
+        prevCompactStageRef.current = nextCompact;
+        setCompactStage(nextCompact);
+        if (nextCompact) {
+          setTbPos(null);
+          if (!initialDisplayPopOpen && !initialGeoCustomOpen && (!wasNull || !initialTbCollapsed)) {
+            setTbCollapsed(true);
+          }
+        } else if (!wasNull) {
+          setTbCollapsed(false);
+        }
+      }
+
       setGeoCustomPos((prev) => {
         if (!prev) return null;
         const popEl = geoCustomPopRef.current;
@@ -1600,7 +1634,9 @@ export function AxoWorkspaceV62({
       >
         <main
           ref={stageRef}
-          className={`stage-3d${dockCollapsed ? " is-dock-collapsed" : ""}`}
+          className={`stage-3d${dockCollapsed ? " is-dock-collapsed" : ""}${
+            tbCollapsed ? " is-tb-collapsed" : ""
+          }${compactStage ? " is-compact-stage" : ""}`}
           id="stage-3d-box"
         >
           <div
@@ -1941,8 +1977,13 @@ export function AxoWorkspaceV62({
               </div>
 
               <div className="pa-step-info">
-                <span className="pa-step-counter" id="pa-counter">
-                  {`Bước ${buocHinh + 1}/${tong}`}
+                <span
+                  className="pa-step-counter"
+                  id="pa-counter"
+                  aria-label={`Bước ${buocHinh + 1}/${tong}`}
+                >
+                  <span className="pa-step-prefix">Bước </span>
+                  {`${buocHinh + 1}/${tong}`}
                 </span>
                 <span
                   className="pa-step-short-title"
@@ -2180,6 +2221,9 @@ export function AxoWorkspaceV62({
                 className="tb-expand-btn"
                 id="btn-tb-expand"
                 title="Mở rộng thanh công cụ 3D"
+                aria-label="Mở rộng công cụ 3D"
+                aria-expanded={!tbCollapsed}
+                aria-controls="toolbar-3d-expanded"
                 onClick={() => setTbCollapsed(false)}
               >
                 <svg
@@ -2196,7 +2240,9 @@ export function AxoWorkspaceV62({
                 </svg>
                 <span>Công cụ</span>
                 <span className="preserved-dots" id="tb-preserved-dots">
-                  {!xray && !showAxes && !isGeoParamsDirty && "3D"}
+                  {!xray && !showAxes && !isGeoParamsDirty && (
+                    <span className="tb-compact-3d-tag">3D</span>
+                  )}
                   <span
                     className={`p-dot dot-blue${xray ? " is-on" : ""}`}
                     id="p-dot-xray"

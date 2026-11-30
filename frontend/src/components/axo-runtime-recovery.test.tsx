@@ -443,26 +443,18 @@ describe("AXO Master Continuation §4–§6: Root-Cause Runtime Recovery, Fault 
     expect(alphaDisposeSpy).toHaveBeenCalledTimes(1);
     expect(matDisposeSpy).toHaveBeenCalledTimes(1);
 
-    // Lock MAJOR-2, MAJOR-R2-2 & §6.1 in CSS:
+    // Lock MAJOR-2, MAJOR-R2-2 & Phase C.2 unified container-responsive viewport control contract:
     // - Flat stage error surface
-    // - `.toolbar-3d-floating` elevated to `bottom: 58px` across `<= 860px` (above `.playback-pa-wrap` at `bottom: 12px; max-width: calc(100% - 24px)`)
-    // - `.toolbar-3d-floating` adjusted to `bottom: 48px; right: 8px` across `<= 480px`
+    // - `.stage-3d` establishes inline container query + shared `--axo-stage-ctrl-h` height token
+    // - Expanded 3D toolbar on compact stage (<= 450px) opens cleanly above the bottom control row (`calc(...) + 8px`),
+    //   never overlapping `.playback-pa-wrap`, while collapsed `[Công cụ]` aligns on the exact same row.
     const css = readFileSync(new URL("../styles/global.css", import.meta.url), "utf8");
     expect(css).toContain(".axo-viewer-recovery");
     expect(css).toMatch(/\.axo-error-experience\.is-stage\s+\.axo-error-surface\s*\{[\s\S]*?background:\s*transparent/);
-    const media860Blocks = [...css.matchAll(/@media\s*\(max-width:\s*860px\)\s*\{([\s\S]*?)\r?\n\}/g)].map(
-      (m) => m[1]!,
-    );
-    expect(media860Blocks.some((b) => /\.toolbar-3d-floating\s*\{[\s\S]*?bottom:\s*58px;/.test(b))).toBe(true);
-    expect(
-      media860Blocks.some((b) => /\.playback-pa-wrap\s*\{[\s\S]*?max-width:\s*calc\(100%\s*-\s*24px\);/.test(b)),
-    ).toBe(true);
-    const media480Blocks = [...css.matchAll(/@media\s*\(max-width:\s*480px\)\s*\{([\s\S]*?)\r?\n\}/g)].map(
-      (m) => m[1]!,
-    );
-    expect(media480Blocks.length).toBeGreaterThanOrEqual(1);
-    expect(media480Blocks.some((b) => /\.toolbar-3d-floating\s*\{\s*bottom:\s*48px;/.test(b))).toBe(true);
-    expect(media480Blocks.some((b) => /\.toolbar-3d-floating\s*\{\s*bottom:\s*8px;/.test(b))).toBe(false);
+    expect(css).toMatch(/\.stage-3d\s*\{[\s\S]*?container-type:\s*inline-size;[\s\S]*?container-name:\s*stage-3d;/);
+    expect(css).toMatch(/@container\s+stage-3d\s*\(max-width:\s*450px\)/);
+    expect(css).toMatch(/\.toolbar-3d-floating:not\(\.is-collapsed\):not\(\.is-custom-pos\)\s*\{[\s\S]*?bottom:\s*calc\(/);
+    expect(css).toMatch(/@container\s+stage-3d\s*\(max-width:\s*275px\)/);
   });
 
   it("4. Category D & Math Contradiction Isolation: suppresses stage overlays & 2D footer while keeping #ws-dock, #dock-prob-statement, #dock-steps-ul & '—' badge intact across inner-malformed, outer-malformed, and contradictory Scene3D", async () => {

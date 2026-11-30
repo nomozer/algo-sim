@@ -9290,7 +9290,7 @@ body:has(.app-root.la-tap-trung) {
 .axo-frame.is-page-workspace.axo-workspace-v62 {
   width: 100%;
   height: 100dvh;
-  min-height: 480px;
+  min-height: min(480px, 100dvh);
   background: var(--surface);
   display: flex;
   flex-direction: column;
@@ -9809,6 +9809,16 @@ body:has(.app-root.la-tap-trung) {
   align-items: stretch;
   justify-content: stretch;
   user-select: none;
+  container-type: inline-size;
+  container-name: stage-3d;
+  --axo-stage-ctrl-h: 40px;
+  --axo-stage-ctrl-inset: 14px;
+  --axo-stage-ctrl-gap: 10px;
+  --axo-stage-pb-reserve: 252px;
+}
+
+.stage-3d.is-tb-collapsed {
+  --axo-stage-pb-reserve: 162px;
 }
 
 .stage-spatial-grid {
@@ -9988,12 +9998,12 @@ body:has(.app-root.la-tap-trung) {
 /* ── 4. PLAYBACK P-A CAPSULE (#playback-pa-box) ──────────────────────────── */
 .playback-pa-wrap {
   position: absolute;
-  bottom: 14px;
-  left: 14px;
+  bottom: var(--axo-stage-ctrl-inset, 14px);
+  left: var(--axo-stage-ctrl-inset, 14px);
   z-index: 25;
   display: flex;
   align-items: center;
-  max-width: calc(100% - 252px);
+  max-width: calc(100% - var(--axo-stage-pb-reserve, 252px));
 }
 
 .playback-pa-capsule {
@@ -10001,7 +10011,10 @@ body:has(.app-root.la-tap-trung) {
   border: 1px solid var(--hairline);
   border-radius: var(--rounded-full);
   box-shadow: var(--shadow-soft);
-  padding: 3px 6px 3px 4px;
+  box-sizing: border-box;
+  height: var(--axo-stage-ctrl-h, 40px);
+  min-height: var(--axo-stage-ctrl-h, 40px);
+  padding: 0 5px 0 4px;
   display: inline-flex;
   align-items: center;
   gap: 2px;
@@ -10011,7 +10024,7 @@ body:has(.app-root.la-tap-trung) {
 
 .playback-pa-capsule.is-expanded,
 .playback-pa-capsule.mode-expanded {
-  padding: 3px 5px 3px 4px;
+  padding: 0 5px 0 4px;
   gap: 3px;
 }
 
@@ -10023,8 +10036,8 @@ body:has(.app-root.la-tap-trung) {
 }
 
 .pa-btn {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   border-radius: var(--rounded-full);
   border: none;
   background: transparent;
@@ -10053,8 +10066,8 @@ body:has(.app-root.la-tap-trung) {
 }
 
 .pa-btn svg {
-  width: 14px;
-  height: 14px;
+  width: 14.5px;
+  height: 14.5px;
   stroke: currentColor;
   stroke-width: 2;
   fill: none;
@@ -10064,8 +10077,8 @@ body:has(.app-root.la-tap-trung) {
 
 .pa-btn.play-btn,
 .pa-btn-play {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   background: var(--canvas-soft);
   color: var(--ink);
 }
@@ -10212,8 +10225,8 @@ body:has(.app-root.la-tap-trung) {
 }
 
 .pa-mode-btn {
-  width: 24px;
-  height: 26px;
+  width: 28px;
+  height: 30px;
   border-radius: 9999px;
   border: none;
   background: transparent;
@@ -10250,8 +10263,8 @@ body:has(.app-root.la-tap-trung) {
 /* ── 5. FLOATING DRAGGABLE 3D TOOLBAR (#floating-toolbar-3d) ─────────────── */
 .toolbar-3d-floating {
   position: absolute;
-  bottom: 14px;
-  right: 14px;
+  bottom: var(--axo-stage-ctrl-inset, 14px);
+  right: var(--axo-stage-ctrl-inset, 14px);
   z-index: 26;
   display: flex;
   flex-direction: column;
@@ -10269,7 +10282,10 @@ body:has(.app-root.la-tap-trung) {
   border: 1px solid var(--hairline);
   border-radius: var(--rounded-full);
   box-shadow: var(--shadow-soft);
-  padding: 3px;
+  box-sizing: border-box;
+  height: var(--axo-stage-ctrl-h, 40px);
+  min-height: var(--axo-stage-ctrl-h, 40px);
+  padding: 0 4px;
   display: inline-flex;
   align-items: center;
   gap: 2px;
@@ -10436,13 +10452,15 @@ body:has(.app-root.la-tap-trung) {
 .toolbar-3d-collapsed-pill {
   display: none;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   background: var(--surface);
   border: 1px solid var(--hairline);
   border-radius: var(--rounded-full);
   box-shadow: var(--shadow-soft);
-  padding: 3px 8px 3px 4px;
-  height: 36px;
+  box-sizing: border-box;
+  padding: 0 8px 0 4px;
+  height: var(--axo-stage-ctrl-h, 40px);
+  min-height: var(--axo-stage-ctrl-h, 40px);
 }
 
 .toolbar-3d-collapsed-pill.is-visible,
@@ -10455,14 +10473,16 @@ body:has(.app-root.la-tap-trung) {
   background: transparent;
   color: var(--ink-secondary);
   font-family: inherit;
-  font-size: 11.8px;
+  font-size: 12px;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   cursor: pointer;
-  padding: 4px 6px;
+  height: 32px;
+  padding: 0 6px;
   border-radius: var(--rounded-full);
+  white-space: nowrap;
 }
 
 .tb-expand-btn:hover {
@@ -10516,6 +10536,248 @@ body:has(.app-root.la-tap-trung) {
 
 .p-dot.dot-orange {
   background: var(--accent-orange);
+}
+
+/* ── 5b. UNIFIED CONTAINER-RESPONSIVE STAGE CONTROLS (Phase C.2 Single Source of Truth) ── */
+@container stage-3d (max-width: 560px) {
+  .playback-pa-wrap,
+  .toolbar-3d-floating,
+  .geo-custom-floating-pop {
+    --axo-stage-ctrl-inset: 10px;
+  }
+
+  .playback-pa-wrap {
+    max-width: calc(100% - 210px);
+  }
+
+  .stage-3d.is-tb-collapsed .playback-pa-wrap {
+    max-width: calc(100% - 122px);
+  }
+
+  .toolbar-3d-floating .tb-drag-grip,
+  .toolbar-3d-floating .tb-drag-grip + .tb-sep {
+    display: none;
+  }
+
+  .playback-pa-capsule {
+    padding: 0 5px 0 3px;
+    gap: 2px;
+  }
+
+  .pa-btn,
+  .pa-btn.play-btn,
+  .pa-btn-play {
+    width: 32px;
+    height: 32px;
+  }
+
+  .pa-mode-btn {
+    width: 28px;
+    height: 32px;
+  }
+
+  .toolbar-3d-Main {
+    padding: 0 3px;
+    gap: 2px;
+  }
+
+  .tb-btn {
+    width: 31px;
+    height: 32px;
+  }
+
+  .tb-collapse-btn {
+    width: 26px;
+    height: 32px;
+  }
+
+  .toolbar-3d-collapsed-pill {
+    padding: 0 7px;
+    gap: 0;
+  }
+
+  .playback-pa-capsule.is-expanded .pa-step-short-title,
+  .playback-pa-capsule.mode-expanded .pa-step-short-title {
+    max-width: 84px;
+  }
+}
+
+@container stage-3d (max-width: 450px) {
+  .playback-pa-wrap,
+  .toolbar-3d-floating {
+    --axo-stage-ctrl-inset: 8px;
+  }
+
+  .playback-pa-wrap {
+    max-width: calc(100% - 108px);
+  }
+
+  .playback-pa-capsule {
+    padding: 0 4px 0 3px;
+    gap: 1px;
+  }
+
+  .pa-controls {
+    gap: 1px;
+  }
+
+  .pa-btn,
+  .pa-btn.play-btn,
+  .pa-btn-play {
+    width: 32px;
+    height: 32px;
+  }
+
+  .pa-step-info {
+    padding: 0 5px;
+    gap: 4px;
+  }
+
+  .pa-step-counter {
+    font-size: 12px;
+  }
+
+  .pa-mode-btn {
+    width: 28px;
+    height: 32px;
+  }
+
+  .playback-pa-capsule.is-expanded .pa-pips,
+  .playback-pa-capsule.mode-expanded .pa-pips {
+    display: none;
+  }
+
+  .playback-pa-capsule.is-expanded .pa-step-short-title,
+  .playback-pa-capsule.mode-expanded .pa-step-short-title {
+    max-width: 78px;
+  }
+
+  /* Compact collapsed trigger sits cleanly on the exact same bottom row as Playback */
+  .toolbar-3d-floating.is-collapsed {
+    bottom: var(--axo-stage-ctrl-inset, 8px);
+    right: var(--axo-stage-ctrl-inset, 8px);
+  }
+
+  .toolbar-3d-collapsed-pill {
+    padding: 0 6px;
+    gap: 0;
+  }
+
+  .tb-expand-btn {
+    padding: 0 5px;
+    gap: 5px;
+    font-size: 12px;
+  }
+
+  .tb-compact-3d-tag {
+    display: none;
+  }
+
+  .preserved-dots:not(:has(.p-dot.is-on)) {
+    display: none;
+  }
+
+  /* Expanded 3D toolbar opens cleanly above the bottom control row without blocking Playback */
+  .toolbar-3d-floating:not(.is-collapsed):not(.is-custom-pos) {
+    bottom: calc(var(--axo-stage-ctrl-inset, 8px) + var(--axo-stage-ctrl-h, 40px) + 8px);
+    right: var(--axo-stage-ctrl-inset, 8px);
+  }
+
+  .toolbar-3d-Main {
+    padding: 0 4px;
+    gap: 2px;
+  }
+
+  .tb-btn {
+    width: 32px;
+    height: 32px;
+  }
+
+  .tb-collapse-btn {
+    width: 28px;
+    height: 32px;
+  }
+
+  .tb-popover {
+    width: min(236px, calc(100cqi - 16px));
+    max-height: min(210px, calc(48dvh - 112px));
+  }
+}
+
+@container stage-3d (max-width: 355px) {
+  .playback-pa-wrap {
+    max-width: calc(100% - 108px);
+  }
+
+  .playback-pa-capsule {
+    padding: 0 3px 0 2px;
+  }
+
+  .pa-step-prefix {
+    display: none;
+  }
+
+  .pa-btn {
+    width: 28px;
+    height: 32px;
+  }
+
+  .playback-pa-capsule .pa-btn.play-btn,
+  .playback-pa-capsule .pa-btn-play {
+    width: 30px;
+    height: 30px;
+  }
+
+  .pa-mode-btn {
+    width: 26px;
+    height: 32px;
+  }
+
+  .pa-step-info {
+    padding: 0 3px;
+  }
+
+  .pa-step-counter {
+    font-size: 11.5px;
+  }
+
+  .toolbar-3d-collapsed-pill {
+    padding: 0 5px;
+    gap: 2px;
+  }
+
+  .tb-expand-btn {
+    padding: 0 4px;
+    gap: 4px;
+    font-size: 11.5px;
+  }
+
+  .preserved-dots {
+    padding: 2px 4px;
+    gap: 2px;
+  }
+}
+
+/* Extreme narrow fallback: clean 2-row stack with positive 8px separation and zero overlap */
+@container stage-3d (max-width: 275px) {
+  .playback-pa-wrap {
+    max-width: calc(100% - 16px);
+  }
+
+  .toolbar-3d-floating.is-collapsed {
+    bottom: calc(var(--axo-stage-ctrl-inset, 8px) + var(--axo-stage-ctrl-h, 40px) + 8px);
+    right: var(--axo-stage-ctrl-inset, 8px);
+  }
+}
+
+@media (max-height: 460px) {
+  .tb-popover {
+    max-height: calc(100dvh - 132px);
+  }
+
+  .geo-custom-floating-pop {
+    max-height: calc(100dvh - 132px);
+  }
 }
 
 /* Floating Draggable Popover "Tùy chỉnh hình" (#tb-geo-custom-pop) — Phase C.2 P3 & Phase D P0 */
@@ -12063,51 +12325,7 @@ body:has(.app-root.la-tap-trung) {
 
   .geo-custom-floating-pop {
     width: 256px;
-    bottom: 108px;
-  }
-
-  .playback-pa-capsule.is-expanded .pa-step-short-title,
-  .playback-pa-capsule.mode-expanded .pa-step-short-title {
-    max-width: 84px;
-  }
-
-  .playback-pa-wrap {
-    bottom: 12px;
-    left: 12px;
-    max-width: calc(100% - 24px);
-  }
-
-  .playback-pa-capsule {
-    padding: 3px 6px 3px 4px;
-    gap: 2px;
-  }
-
-  .pa-btn,
-  .pa-btn.play-btn,
-  .pa-btn-play {
-    width: 27px;
-    height: 27px;
-  }
-
-  .toolbar-3d-floating {
-    bottom: 58px;
-    right: 12px;
-  }
-
-  .toolbar-3d-Main {
-    padding: 4px;
-    gap: 2px;
-    min-height: 36px;
-  }
-
-  .tb-btn {
-    width: 29px;
-    height: 29px;
-  }
-
-  .tb-sep,
-  .tb-divider {
-    margin: 0 2px;
+    bottom: 66px;
   }
 
   .dock-scroll {
@@ -12156,30 +12374,14 @@ body:has(.app-root.la-tap-trung) {
   }
 
   .geo-custom-floating-pop {
-    right: 12px;
-    bottom: 106px;
-    width: min(272px, calc(100% - 24px));
-    max-height: min(240px, calc(50dvh - 120px));
+    right: 10px;
+    bottom: 64px;
+    width: min(272px, calc(100% - 20px));
+    max-height: min(240px, calc(50dvh - 110px));
   }
 
   .dock-mobile-prob-bar {
     display: flex;
-  }
-
-  .playback-pa-capsule.is-expanded .pa-step-short-title,
-  .playback-pa-capsule.mode-expanded .pa-step-short-title {
-    max-width: 110px;
-  }
-
-  .playback-pa-wrap {
-    bottom: 12px;
-    left: 12px;
-    max-width: calc(100% - 24px);
-  }
-
-  .toolbar-3d-floating {
-    bottom: 58px;
-    right: 12px;
   }
 }
 
@@ -12214,114 +12416,18 @@ body:has(.app-root.la-tap-trung) {
     padding: 0 9px;
   }
 
-  .playback-pa-wrap {
-    bottom: 8px;
-    left: 8px;
-    max-width: calc(100% - 16px);
-  }
-
-  .playback-pa-capsule {
-    padding: 2px 5px 2px 3px;
-    gap: 2px;
-  }
-
-  .pa-btn,
-  .pa-btn.play-btn,
-  .pa-btn-play {
-    width: 26px;
-    height: 26px;
-  }
-
-  .pa-step-counter {
-    padding: 0;
-    font-size: 11.3px;
-  }
-
-  .pa-mode-btn {
-    width: 22px;
-    height: 24px;
-  }
-
-  .playback-pa-capsule.is-expanded .pa-step-short-title,
-  .playback-pa-capsule.mode-expanded .pa-step-short-title {
-    max-width: 108px;
-  }
-
-  .pa-pips,
-  .pa-pips.is-dense {
-    gap: 2px;
-    padding: 0 2px;
-    max-width: 68px;
-  }
-
-  .pa-pip {
-    width: 5px;
-    height: 4px;
-  }
-
-  .pa-pip.is-current,
-  .pa-pip.is-active,
-  .pa-pip.active {
-    width: 10px;
-  }
-
-  .toolbar-3d-floating {
-    bottom: 48px;
-    right: 8px;
-  }
-
-  .toolbar-3d-floating .tb-drag-grip,
-  .toolbar-3d-floating .tb-drag-grip + .tb-sep {
-    display: none;
-  }
-
   .geo-custom-floating-pop {
     right: 8px;
-    bottom: 96px;
+    bottom: calc(8px + var(--axo-stage-ctrl-h, 40px) + 56px);
   }
 }
 
 @media (max-width: 410px) {
-  /* Khi màn hình hẹp <= 410px (390x844, 360x800), đặt Floating Toolbar cao hơn Playback 1 tầng
-     để không bao giờ chồng lấn lên Playback */
-  .toolbar-3d-floating {
-    bottom: 48px;
-    right: 8px;
-  }
-
-  .toolbar-3d-Main {
-    padding: 3px;
-    min-height: 34px;
-    gap: 1px;
-  }
-
-  .tb-drag-grip {
-    width: 16px;
-    height: 28px;
-    padding: 0;
-  }
-
-  .tb-btn {
-    width: 28px;
-    height: 28px;
-  }
-
-  .tb-sep,
-  .tb-divider {
-    height: 14px;
-    margin: 0 1px;
-  }
-
-  .tb-popover {
-    width: min(236px, calc(100vw - 20px));
-    max-height: min(214px, calc(50dvh - 118px));
-  }
-
   .geo-custom-floating-pop {
     right: 8px;
-    bottom: 92px;
+    bottom: calc(8px + var(--axo-stage-ctrl-h, 40px) + 56px);
     width: min(264px, calc(100% - 16px));
-    max-height: min(220px, calc(50dvh - 90px));
+    max-height: min(210px, calc(50dvh - 104px));
   }
 
   .study-dock-capsule-trigger {
@@ -19871,23 +19977,6 @@ body:has(.app-root.la-tap-trung) {
   border-color: #d5d2cc;
 }
 
-.playback-pa-capsule {
-  min-height: 38px;
-  padding: 3px 8px 3px 5px;
-}
-
-.pa-btn,
-.pa-btn.play-btn,
-.pa-btn-play {
-  width: 28px;
-  height: 28px;
-}
-
-.pa-btn svg {
-  width: 14.5px;
-  height: 14.5px;
-}
-
 .pa-step-counter {
   font-size: 12.5px;
 }
@@ -20063,27 +20152,6 @@ body:has(.app-root.la-tap-trung) {
 
   .step-detail-sub {
     font-size: 12.4px;
-  }
-
-  .playback-pa-capsule {
-    min-height: 36px;
-    padding: 3px 6px 3px 4px;
-    gap: 2px;
-  }
-
-  .pa-btn,
-  .pa-btn.play-btn,
-  .pa-btn-play {
-    width: 27px;
-    height: 27px;
-  }
-
-  .pa-step-counter {
-    font-size: 12px;
-  }
-
-  .pa-step-short-title {
-    max-width: 84px;
   }
 
   .page-container.home-container,
@@ -20282,19 +20350,6 @@ body:has(.app-root.la-tap-trung) {
     height: 26px;
     min-height: 26px;
     padding: 0;
-  }
-
-  .playback-pa-capsule {
-    min-height: 34px;
-    padding: 2px 5px 2px 3px;
-    gap: 2px;
-  }
-
-  .pa-btn,
-  .pa-btn.play-btn,
-  .pa-btn-play {
-    width: 26px;
-    height: 26px;
   }
 
   .page-container.home-container,
@@ -21378,15 +21433,34 @@ html::-webkit-scrollbar {
   }
 }
 
-/* semantic-to-scene3d-verified-simulation: the step buttons drive the construction timeline on a phone; the browser
-   E2E measured 26 px there (the 860 px rule above). Touch targets are at least 40 px on a coarse pointer or a narrow
-   screen; the icon size and the capsule design are unchanged. */
-@media (pointer: coarse), (max-width: 48rem) {
+/* Phase C.2 unified touch sizing: scale BOTH Playback and 3D Toolbar capsules symmetrically
+   on coarse touch devices (42px unified capsule height, 36px uniform internal button hit height)
+   while keeping the filled Play button strictly circular (1:1 aspect ratio). */
+@media (pointer: coarse) {
+  .stage-3d {
+    --axo-stage-ctrl-h: 42px;
+  }
+
   .playback-pa-capsule .pa-btn,
+  .playback-pa-capsule .pa-mode-btn,
+  .toolbar-3d-Main .tb-btn,
+  .toolbar-3d-Main .tb-collapse-btn,
+  .toolbar-3d-collapsed-pill .tb-expand-btn {
+    height: 36px;
+  }
+
   .playback-pa-capsule .pa-btn.play-btn,
   .playback-pa-capsule .pa-btn-play {
-    width: 40px;
-    height: 40px;
+    width: 34px;
+    height: 34px;
+  }
+
+  @container stage-3d (max-width: 355px) {
+    .playback-pa-capsule .pa-btn.play-btn,
+    .playback-pa-capsule .pa-btn-play {
+      width: 30px;
+      height: 30px;
+    }
   }
 }
 
