@@ -490,3 +490,24 @@ def test_section_and_circumsphere_composite_decomposition_and_given_plane_P_lock
     )
     names = learner_display_names(pg)
     assert names["pl_aux_1"] != "(P)" and names["pl_aux_1"] == "(α)"
+
+
+def test_reused_projection_foot_never_renders_doubled_segment_prefix() -> None:
+    text = (
+        "Cho hình chóp S.ABC có đáy ABC là tam giác đều cạnh 2a, SA vuông góc với đáy và SA = 3a. "
+        "Gọi M là trung điểm của BC. Tính góc nhị diện [S, BC, A]."
+    )
+    parsed = parse_geometry_problem_locally(text)
+    assert parsed.status == LOCAL_PARSE_COMPLETE and parsed.payload is not None
+    bridge = bridge_verified_facts_to_construction_input(case_id="EXP-B1b-TEXT", problem_text=text, raw_facts_payload=parsed.payload)
+    assert bridge.accepted and bridge.frame is not None
+    res = DynamicConstructionPlanner(mode="v2").plan(
+        frame=bridge.frame,
+        goal_specs=bridge.goal_specs,
+        budget=SearchBudget(max_plans=3, **OPTIMIZED_S2_SEARCH_FLAGS),
+    )
+    assert res.status == "GOAL_VERIFIED" and res.plans
+    for pl in res.plans:
+        for st in pl.presentation_graph.steps:
+            assert "SSM" not in st.learner_text, st.learner_text
+            assert "xác định hình chiếu SM" not in st.learner_text, st.learner_text

@@ -1184,9 +1184,27 @@ def _friendly_learner_text(
     if op_id in ("op.project_point_to_line", "op.project_point_to_plane"):
         p = inputs_dict.get("point") or (in_ids[0] if len(in_ids) > 0 else "")
         tgt = inputs_dict.get("plane") or inputs_dict.get("line") or (in_ids[1] if len(in_ids) > 1 else "")
-        foot = out_objs[0] if out_objs else ""
         prep = "lên" if op_id == "op.project_point_to_plane" else "tới"
-        return _normalize_vi_math_prose(f"Từ {sym(p)} hạ đường vuông góc {prep} {fn(tgt)}, xác định hình chiếu {sym(foot)} và đoạn vuông góc {sym(p)}{sym(foot)}.")
+        foot_pt = next(
+            (o for o in out_objs if proof_graph and proof_graph.objects.get(o) and proof_graph.objects[o].object_kind == "point3"),
+            "",
+        ) or next(
+            (o for o in node.object_refs if o != p and proof_graph and proof_graph.objects.get(o) and proof_graph.objects[o].object_kind == "point3"),
+            "",
+        )
+        if foot_pt:
+            return _normalize_vi_math_prose(
+                f"Từ {sym(p)} hạ đường vuông góc {prep} {fn(tgt)}, xác định hình chiếu {sym(foot_pt)} và đoạn vuông góc {sym(p)}{sym(foot_pt)}."
+            )
+        seg_out = next(
+            (o for o in out_objs if proof_graph and proof_graph.objects.get(o) and proof_graph.objects[o].object_kind == "segment3"),
+            out_objs[0] if out_objs else "",
+        )
+        if seg_out:
+            return _normalize_vi_math_prose(
+                f"Từ {sym(p)} hạ đường vuông góc {prep} {fn(tgt)}, xác định đoạn vuông góc {sym(seg_out)}."
+            )
+        return _normalize_vi_math_prose(f"Từ {sym(p)} hạ đường vuông góc {prep} {fn(tgt)}.")
 
     if op_id == "op.project_line_to_plane":
         ln = inputs_dict.get("line") or (in_ids[0] if len(in_ids) > 0 else "")
