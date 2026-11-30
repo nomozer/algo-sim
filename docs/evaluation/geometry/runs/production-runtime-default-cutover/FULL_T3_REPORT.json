@@ -1,0 +1,63 @@
+{
+  "schema": "axo-full-t3-report/2",
+  "run_id": "production-runtime-default-cutover",
+  "label": "FULL_PRODUCT_GATE_PASS",
+  "exit_code": 0,
+  "authoritative_detached_worktree": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\verify-c162-t3",
+  "detached_worktree_clean_before_run": true,
+  "detached_worktree_removed_after_run": true,
+  "tested_commit": "1a3acf8213d8135dfb067eaa7ad83e6e34706597",
+  "product_commit": "d4c7ff68f36bfbb0799f2300bb5d92144fd0497c",
+  "candidate_cache_version": "162",
+  "measured_system_tree_hash": "3e7b6cd9e08d9fccd09195b37c764166cdbb5038ecc5e3d9b1e4f28be0dc26a7",
+  "execution_environment": {
+    "os": "Windows",
+    "python": "D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe (3.12)",
+    "ALLOW_LIVE_AI": "0",
+    "GEMINI_API_KEY": "",
+    "harness": "frontend/scripts/full-gate.mjs"
+  },
+  "sub_gates": {
+    "pytest_backend": {
+      "passed": 15688,
+      "failed": 0,
+      "skipped": 8,
+      "deselected": 9,
+      "xfailed": 14,
+      "xpassed": 0,
+      "pytest_seconds": 2213.49,
+      "gate_seconds": 2218.8,
+      "status": "PASS"
+    },
+    "vitest_frontend": {
+      "test_files_passed": 196,
+      "test_files_total": 196,
+      "tests_passed": 2329,
+      "tests_failed": 0,
+      "gate_seconds": 118.6,
+      "status": "PASS"
+    },
+    "typecheck_and_build_production": {
+      "command": "npm run build",
+      "modules_transformed": 133,
+      "gate_seconds": 5.4,
+      "status": "PASS"
+    },
+    "demo_cases": {
+      "command": "scripts/replay_demo_cases.py",
+      "demo_replay_pass": "5/5",
+      "reduced_chain_cases": "1/1",
+      "gate_seconds": 0.6,
+      "status": "PASS"
+    },
+    "demo_crash_surface": {
+      "command": "scripts/audit_demo_crash_surface.py",
+      "boundaries_matched": "6/6",
+      "uncaught_500s": 0,
+      "gate_seconds": 0.4,
+      "status": "PASS"
+    }
+  },
+  "total_seconds": 2343.8,
+  "product_tree_unchanged_at_final_head": true
+}

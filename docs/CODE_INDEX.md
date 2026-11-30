@@ -1,5 +1,13 @@
 # CODE_INDEX.md — Chỉ mục module + BỘ NHỚ KIẾN TRÚC
 
+## Candidate 162 Default Cutover, Cache Isolation & Stage 2 Verification (2026-11-30)
+
+| Hạng mục / Vai trò | Đường dẫn |
+|---|---|
+| Mặc định nguồn dựng hình động `experimental` (Optimized M0, `process` worker, rollback `off`) + `CACHE_VERSION = "162"` & `_effective_route_d_cache_policy()` tách riêng `off`/`experimental`/`trained_policy` + giữ `HYBRID_ROUTE_MODE="live"` & `AXO_MODEL2_ADVISOR_MODE="off"` | `backend/app/simulation/construction/integration.py`, `backend/app/main.py`, `backend/cache_identity.lock.json` |
+| Sửa khớp xoá cache `:route-d:dyn:*` trong ops tool | `backend/scripts/cache_clear.py` |
+| Targeted Live Manifest/Runner + Linux P4 + Security Re-audit + Browser E2E + Candidate 162 deliverables | `backend/scripts/{build_targeted_live_acceptance_manifest.py,run_targeted_live_product_acceptance.py,audit_publication_security_reaudit.py}`, `backend/tests/{test_cache_candidate_162_invalidation.py,geometry/test_hybrid4_mathematical_reliability.py}`, `docs/evaluation/geometry/runs/production-runtime-default-cutover/` |
+
 ## Semantic Grounding, Normalizer `v4` & Local-First Recovery (2026-11-28)
 
 | Hạng mục / Vai trò | Đường dẫn |

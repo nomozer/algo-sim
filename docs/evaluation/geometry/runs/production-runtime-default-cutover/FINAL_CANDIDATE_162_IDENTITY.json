@@ -1,0 +1,54 @@
+{
+  "schema": "axo-candidate-identity/2",
+  "run_id": "production-runtime-default-cutover",
+  "candidate_name": "Candidate 162",
+  "branch": "feat/axo-coordinated-hybrid-integration",
+  "worktree": ".superpowers/worktrees/simulation-intent-slm-recovery",
+  "product_commit": "d4c7ff68f36bfbb0799f2300bb5d92144fd0497c",
+  "freeze_subject_commit": "051da8416b6ec5b626b5488168f63bbab5e0f9ca",
+  "freeze_commit": "1a3acf8213d8135dfb067eaa7ad83e6e34706597",
+  "t3_subject_commit": "1a3acf8213d8135dfb067eaa7ad83e6e34706597",
+  "measured_system": {
+    "paths": [
+      "backend/app",
+      "frontend/src/simulations/domains/semantic",
+      "frontend/src/simulations/domains/semantic/semantic_program.schema.json"
+    ],
+    "file_count": 150,
+    "tree_hash": "3e7b6cd9e08d9fccd09195b37c764166cdbb5038ecc5e3d9b1e4f28be0dc26a7",
+    "working_tree_clean_at_freeze": true
+  },
+  "cache_version": "162",
+  "route_d_cache_policy": "162:route-d:dyn:6aa1f0b9bbf6",
+  "semantic_environment_hash": "f6d4883560d49578b4a07152e594a7b5df1e4cf9ccbb43c5bc79b83d0fd64b6c",
+  "model1_artifact": {
+    "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+    "sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+    "linux_runtime": "llama.cpp b12470 ubuntu-x64 (84a3de67...)"
+  },
+  "model2_artifact": {
+    "model_id": "axo-construction-policy-v3_s1",
+    "path": "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-v3_s1.json",
+    "sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa",
+    "status": "PRESERVED_OPT_IN_DEFAULT_OFF"
+  },
+  "source_defaults": {
+    "HYBRID_ROUTE_MODE": "live",
+    "AXO_DYNAMIC_CONSTRUCTION_MODE": "experimental",
+    "AXO_CONSTRUCTION_SEARCH_ENGINE": "optimized",
+    "AXO_CONSTRUCTION_EXECUTION": "process",
+    "AXO_MODEL2_ADVISOR_MODE": "off",
+    "AXO_CONSTRUCTION_ROUTES": "off",
+    "CACHE_VERSION": "162"
+  },
+  "linux_opt_in_local_first_profile": {
+    "HYBRID_ROUTE_MODE": "local-first",
+    "LOCAL_SLM_MODEL": "v9-active",
+    "LOCAL_SLM_THREADS": 4,
+    "container_limits": "--cpus=4 --memory=4g"
+  },
+  "historical_freezes_preserved": {
+    "candidate_160_archive": "docs/evaluation/geometry/runs/semantic-grounding-adaptive-construction/archive/wt3-EVALUATION_CANDIDATE-38cf91953.json",
+    "candidate_161_archive": "docs/evaluation/geometry/runs/production-runtime-default-cutover/archive/wt3-EVALUATION_CANDIDATE-afcaed146.json"
+  }
+}

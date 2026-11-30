@@ -1,7 +1,7 @@
 {
   "schema": "axo-publication-security-reaudit/1",
-  "generated_at_utc": "2026-11-28T15:12:29Z",
-  "head_commit": "f81cc4e0fb1d59e856eda70bd06aeceb016afe28",
+  "generated_at_utc": "2026-11-30T12:00:31Z",
+  "head_commit": "1a3acf8213d8135dfb067eaa7ad83e6e34706597",
   "branch": "feat/axo-coordinated-hybrid-integration",
   "historical_publication_exceptions": {
     "path": "docs/evaluation/geometry/runs/publication-safety-remediation/publication_exceptions.json",
@@ -70,7 +70,7 @@
         "--head"
       ],
       "exit_code": 1,
-      "summary_line": "SUMMARY scanned=35184 messages=0 violations=336 pending_exception=336 verdict=BLOCKED",
+      "summary_line": "SUMMARY scanned=35208 messages=0 violations=336 pending_exception=336 verdict=BLOCKED",
       "total_violation_lines": 336,
       "pending_exception_lines": 336,
       "unexcepted_violation_lines": 0,
@@ -83,7 +83,7 @@
         "4154fbff1..HEAD"
       ],
       "exit_code": 0,
-      "summary_line": "SUMMARY scanned=68 messages=16 violations=0 pending_exception=0 verdict=PASS",
+      "summary_line": "SUMMARY scanned=111 messages=21 violations=0 pending_exception=0 verdict=PASS",
       "total_violation_lines": 0,
       "pending_exception_lines": 0,
       "unexcepted_violation_lines": 0,
@@ -96,7 +96,7 @@
         "05afc3d5d..HEAD"
       ],
       "exit_code": 1,
-      "summary_line": "SUMMARY scanned=83 messages=21 violations=1 pending_exception=0 verdict=BLOCKED",
+      "summary_line": "SUMMARY scanned=126 messages=26 violations=1 pending_exception=0 verdict=BLOCKED",
       "total_violation_lines": 1,
       "pending_exception_lines": 0,
       "unexcepted_violation_lines": 1,
@@ -111,7 +111,7 @@
         "origin/main..HEAD"
       ],
       "exit_code": 1,
-      "summary_line": "SUMMARY scanned=1334 messages=126 violations=241 pending_exception=240 verdict=BLOCKED",
+      "summary_line": "SUMMARY scanned=1381 messages=131 violations=241 pending_exception=240 verdict=BLOCKED",
       "total_violation_lines": 241,
       "pending_exception_lines": 240,
       "unexcepted_violation_lines": 1,

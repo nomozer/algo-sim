@@ -1,3 +1,18 @@
+## WAVE_ID = AXO_PRODUCTION_RUNTIME_DEFAULT_CUTOVER
+
+- `RUN_ID` = production-runtime-default-cutover
+- `REPORT` = docs/evaluation/geometry/runs/production-runtime-default-cutover/FINAL_MASTER_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/production-runtime-default-cutover
+- `START_BASE` = 05afc3d5d (WT3)
+- `CODE_COMMIT` = d4c7ff68f (product cutover DC=experimental default + CACHE_VERSION=162) · 051da8416 (test alignment + CURRENT_STATE identity) · 1a3acf821 (Candidate 162 freeze & T3 subject, 150 files, tree 3e7b6cd9e08d9fcc…)
+- `CLASSIFICATION` = TARGETED_LIVE_PRODUCT_ACCEPTANCE + LINUX_DOCKER_P4_ACCEPTANCE + MODEL2_CONFIRMATORY_SELECTION_AND_TEST4 + BROWSER_E2E + SECURITY_REAUDIT + CANDIDATE_162_FREEZE + DETACHED_FULL_T3
+- `PRODUCT_CHANGE` = YES (AXO_DYNAMIC_CONSTRUCTION_MODE=experimental default, CACHE_VERSION 161 → 162; HYBRID_ROUTE_MODE=live & AXO_MODEL2_ADVISOR_MODE=off preserved; cache_clear.py :dyn: fix)
+- `MODEL_REQUEST_COUNT` = 25 logical / 25 HTTP live Gemini-2.5-Flash ($0.131947 USD, single bounded live run, never re-run) + 0 external calls in Linux P4, Browser E2E, Model 2 confirmatory, and Full T3 (local AxoV9 & Model 2 v3_s1 only)
+- `CORRECTS` = production-runtime-default-cutover/TARGETED_LIVE_PRODUCT_ACCEPTANCE.json (`gates.zero_wrong_served` only): runner line 935 counted unserved smoke refusal `tg_lp_ip3l04` (`served=false`) as wrong-served; audited true `wrong_served = 0/83` (fixed in script; raw live artifact unchanged byte-for-byte per `corrections/targeted_live_zero_wrong_served_accounting.json`)
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = TARGETED_LIVE_ACCEPTANCE_AMENDMENT.md; TARGETED_LIVE_ACCEPTANCE_MANIFEST.json (SHA-256 50aaba64…); TARGETED_LIVE_PRODUCT_ACCEPTANCE.json; LIVE_PROVIDER_BUDGET_RECEIPT.json; FINAL_DEFAULT_ADOPTION_DECISION_MATRIX.json; FINAL_LINUX_RUNTIME_ACCEPTANCE.json; results/browser_e2e_c162.json; MODEL2_CONFIRMATORY_EVALUATION.json; PUBLICATION_SECURITY_REAUDIT.json; CACHE_IDENTITY_162_REPORT.json; FINAL_CANDIDATE_162_IDENTITY.json; FULL_T3_REPORT.json; RESEARCH_REPRODUCIBILITY_REPORT.md; run.json
+- `LIMITATIONS` = natural_gemini_fallback scored 0/20 (`INVALID_MATH_GOAL` x15, `BRIDGE_UNSUPPORTED_CURVED` x4, `UNGROUNDED_VALUE` x1) & direct_live_smoke 2/3 -> HYBRID_ROUTE_MODE kept 'live' default (`local-first` opt-in on 4 vCPU); EXTERNAL_INDEPENDENCE=NOT_MEASURED; GEMINI_COMPARATIVE_EVALUATION=NOT_MEASURED; MODEL2_DEFAULT_BLOCKED; publication BLOCKED by 39 historical pending exceptions + pre-takeover blob 32ee88c2
+
 ## WAVE_ID = AXO_SEMANTIC_GROUNDING_ADAPTIVE_CONSTRUCTION
 
 - `RUN_ID` = semantic-grounding-adaptive-construction
