@@ -202,9 +202,10 @@ def test_inv_20_candidate_and_cache_verify_only():
     # 109 = candidate 132 (600f5105d); 127 = candidate 158 (35a17644a / product 2bb0211a1), integrated by the
     # /20 Model 1 merge; 130 = integrated candidate cab9d4ab5 (+email_templates, mailer, tokens in
     # authentication-account-recovery); 132 = integrated candidate 0b9f8039a (+observability/__init__,
-    # observability/pipeline_profiler in performance-baseline-profiling). The pin follows the manifest on HEAD;
+    # observability/pipeline_profiler in performance-baseline-profiling); 133 = Phase D.2 integrated candidate
+    # (+observability/single_flight.py in targeted-runtime-optimization). The pin follows the manifest on HEAD;
     # a changed count means a new candidate was frozen.
-    assert payload["actual_historical_so_file"] == payload["expected_so_file"] == 132
+    assert payload["actual_historical_so_file"] == payload["expected_so_file"] == 133
     assert payload["provenance_matches_head"] is True
 
     # Đảm bảo EVALUATION_CANDIDATE.json không bị thay đổi trong working tree (chỉ verify-only)

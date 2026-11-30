@@ -727,11 +727,20 @@ class TestIntegratedCandidateLineageAndIsolation:
         assert manifest["cache_version"] == CACHE_VERSION == "158"
 
         diff = fz.diff_measured_system_vs_commit(prior["commit"])
-        # Phase C.1 (commit bdae69438) hardened HTTP RBAC & Model 2 training-promotion guards in
-        # backend/app/simulation/step_edit_router.py. That FastAPI router sits under the protected
-        # directory prefix 'backend/app/simulation/' while all geometry solver, planner, registry,
-        # exact kernel, step_editor, feedback_dataset, and AI extraction modules remain unchanged.
-        assert set(diff["core_evaluation_changed"]) <= {"backend/app/simulation/step_edit_router.py"}
+        # Documented protected-prefix edits since historical anchor 4978ac01f (never changing
+        # CORE_EVALUATION_PROTECTED_PREFIXES and never transferring historical benchmark scores):
+        # - Phase C.1 (bdae69438): HTTP RBAC & training-promotion guards in step_edit_router.py
+        # - Phase D.2 (targeted-runtime-optimization): pure runtime optimizations verified by
+        #   120/120 bit-exact semantic parity (SEMANTIC_PARITY_RECEIPT.json) and unchanged CACHE_VERSION 158:
+        #   S04 memoization (typed_fact_next_extraction.py, hybrid_offline.py), precompiled static regexes
+        #   (local_geometry_parser.py), and Source Gate shared-guard memoization (registry.py).
+        assert set(diff["core_evaluation_changed"]) <= {
+            "backend/app/simulation/step_edit_router.py",
+            "backend/app/ai/typed_fact_next_extraction.py",
+            "backend/app/ai/hybrid_offline.py",
+            "backend/app/ai/local_geometry_parser.py",
+            "backend/app/simulation/geometry_functions/registry.py",
+        }
 
         res = fz.verify_historical_candidate(CANDIDATE, check_git_provenance=True)
         assert res["verdict"] == "PASS", res
