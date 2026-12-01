@@ -1,0 +1,167 @@
+{
+  "schema_version": "axo-geometry-soundness-closure-report/1",
+  "campaign": "COORDINATED GEOMETRY INTEGRATION & LEARNABLE CONSTRUCTION POLICY DEVELOPMENT",
+  "phase": "D",
+  "base_merge_commit": "aa70455cabafb0d5bcc0fecc3ee880691362fb7f",
+  "external_ai_calls": 0,
+  "allow_live_ai": 0,
+  "authority_invariant": "Hybrid /4 + Exact Kernel /24 + Source Gate remain single source of mathematical authority (Option A: zero authority split).",
+  "section_xiii_precondition_and_parity_closures": {
+    "dynamic_only_circumsphere_cases_closed_count": 10,
+    "cases": [
+      {
+        "case_id": "S4-06",
+        "problem": "Cho tứ diện vuông OABC có OA = a, OB = 2a, OC = 2a. Tính diện tích mặt cầu ngoại tiếp tứ diện vuông OABC.",
+        "prior_status": "DYNAMIC_ONLY_GAP (METRIC_REQUIRES_EUCLIDEAN_CHART)",
+        "post_phase_d_status": "SERVED",
+        "answer": "9πa²",
+        "dc_attached": true,
+        "dc_agreement": "EQUIVALENT"
+      },
+      {
+        "case_id": "S4-07",
+        "problem": "Cho tứ diện vuông OABC có OA = a, OB = 2a, OC = 2a. Tính thể tích khối cầu ngoại tiếp tứ diện vuông OABC.",
+        "prior_status": "DYNAMIC_ONLY_GAP (METRIC_REQUIRES_EUCLIDEAN_CHART)",
+        "post_phase_d_status": "SERVED",
+        "answer": "9πa³/2",
+        "dc_attached": true,
+        "dc_agreement": "EQUIVALENT"
+      },
+      {
+        "case_id": "DEV-23",
+        "problem": "Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B, AB = a, BC = a√2, SA vuông góc với đáy và SA = 2a√2. Tính bán kính mặt cầu ngoại tiếp hình chóp S.ABC.",
+        "prior_status": "DYNAMIC_ONLY_GAP (METRIC_REQUIRES_EUCLIDEAN_CHART)",
+        "post_phase_d_status": "SERVED",
+        "answer": "a√11/2",
+        "dc_attached": true,
+        "dc_agreement": "EQUIVALENT"
+      },
+      {
+        "case_id": "EV-31",
+        "problem": "Cho tứ diện vuông OABC có OA = 2a, OB = 2a, OC = a. Tính diện tích mặt cầu ngoại tiếp tứ diện vuông OABC.",
+        "prior_status": "DYNAMIC_ONLY_GAP (METRIC_REQUIRES_EUCLIDEAN_CHART)",
+        "post_phase_d_status": "SERVED",
+        "answer": "9πa²",
+        "dc_attached": true,
+        "dc_agreement": "EQUIVALENT"
+      },
+      {
+        "case_id": "EV-32",
+        "problem": "Cho hình lăng trụ đứng ABC.A'B'C' có đáy ABC là tam giác đều cạnh 2a, AA' = 2a. Tính bán kính mặt cầu ngoại tiếp hình lăng trụ ABC.A'B'C'.",
+        "prior_status": "DYNAMIC_ONLY_GAP (METRIC_REQUIRES_EUCLIDEAN_CHART)",
+        "post_phase_d_status": "SERVED",
+        "answer": "a√21/3",
+        "dc_attached": true,
+        "dc_agreement": "EQUIVALENT"
+      },
+      {
+        "case_id": "AUD-C02",
+        "prior_status": "DYNAMIC_ONLY_GAP (METRIC_REQUIRES_EUCLIDEAN_CHART)",
+        "post_phase_d_status": "SERVED",
+        "answer": "a√7",
+        "dc_attached": true,
+        "dc_agreement": "EQUIVALENT"
+      },
+      {
+        "case_id": "AUD-C03",
+        "prior_status": "DYNAMIC_ONLY_GAP (METRIC_REQUIRES_EUCLIDEAN_CHART)",
+        "post_phase_d_status": "SERVED",
+        "answer": "a√6",
+        "dc_attached": true,
+        "dc_agreement": "EQUIVALENT"
+      },
+      {
+        "case_id": "AUD-C04",
+        "prior_status": "DYNAMIC_ONLY_GAP (METRIC_REQUIRES_EUCLIDEAN_CHART)",
+        "post_phase_d_status": "SERVED",
+        "answer": "6πa²",
+        "dc_attached": true,
+        "dc_agreement": "EQUIVALENT"
+      },
+      {
+        "case_id": "AUD-C06",
+        "prior_status": "DYNAMIC_ONLY_GAP (METRIC_REQUIRES_EUCLIDEAN_CHART)",
+        "post_phase_d_status": "SERVED",
+        "answer": "52πa²/3",
+        "dc_attached": true,
+        "dc_agreement": "EQUIVALENT"
+      },
+      {
+        "case_id": "uf_18",
+        "prior_status": "Candidate 163 residual SLM miss (METRIC_REQUIRES_EUCLIDEAN_CHART)",
+        "post_phase_d_status": "SERVED",
+        "answer": "25a/6",
+        "dc_attached": true,
+        "dc_agreement": "EQUIVALENT"
+      },
+      {
+        "case_id": "cs.neg.non_euclidean_equilateral_base",
+        "source_probe_suite": "circumscribed_sphere_probe.py (kept unmodified)",
+        "post_phase_d_status": "GRADUATED_SERVED",
+        "answer": "4/3",
+        "exact_value": "Fraction(4, 3)"
+      }
+    ],
+    "root_cause_fix": [
+      "Isotropic non-axial spheres (`not kc.co_truc`, i.e., circumscribed spheres) depend only on Gram inner product dot(v, v) = G(v, v), which is coordinate-chart exact without Cholesky Euclidean embedding.",
+      "Cached `_radius_sq_cache = _m.dot(v, v)` inside `CurvedSolid.__post_init__` (`backend/app/simulation/geometry/curved.py`), scoped `require_euclidean` in `geometry_exec.py` via `kc.co_truc`, kept `require_euclidean` intact on `intersect_plane_curved`, `intersect_plane_curved_ellipse`, inscribed spheres, and axial curved solids (`cylinder`, `cone`), and allowed non-axial circumscribed `curved_solid` under non-Euclidean Gram charts in `engine.py`."
+    ],
+    "preserved_euclidean_chart_guards": [
+      "Non-Euclidean inscribed sphere (`S.ABC` regular pyramid) -> REFUSED `METRIC_REQUIRES_EUCLIDEAN_CHART`",
+      "Non-Euclidean IR axial solids (`cylinder`, `cone`) -> REFUSED `METRIC_REQUIRES_EUCLIDEAN_CHART`",
+      "`intersect_plane_curved` and `intersect_plane_curved_ellipse` under non-Euclidean Gram chart -> REFUSED `METRIC_REQUIRES_EUCLIDEAN_CHART`"
+    ],
+    "ask_distance_planes_closure": {
+      "coincident_planes_control": {
+        "case_ids": ["DEV-26"],
+        "behavior": "Fail-closed REFUSED with `CONTAINED_INFINITE_INTERSECTION` in Hybrid `/4` (`engine.py`) and Dynamic planner."
+      },
+      "intersecting_planes_controls": {
+        "case_ids": ["S3-06", "DEV-25", "EV-33", "AUD-D08"],
+        "mathematical_semantics": "Intersecting planes have true Euclidean infimum distance 0a (locked by existing `test_pyramid_two_planes_meet_so_distance_is_zero`).",
+        "hybrid_behavior": "SERVED `0a` with trace `rule='intersecting_planes_zero_distance'`.",
+        "dynamic_behavior": "Refuses parallel-plane transfer construction (`IMPOSSIBLE_PERPENDICULARITY`); `dc_attached = false` cleanly."
+      },
+      "point_in_plane_zero_control": {
+        "behavior": "Legitimate zero distance (`d(B, (ABCD)) = 0a`) SERVED with `dc_attached = true` and `EQUIVALENT`."
+      }
+    },
+    "aud_s01_mathematical_adjudication": {
+      "case_id": "AUD-S01",
+      "problem": "Square pyramid S.ABCD, M = mid(SA), plane (P) through M parallel to BC and SD.",
+      "proof": "Since M ∈ SA ⊂ (SAD), AD ∥ BC, and SD ⊂ (SAD), the unique plane through M parallel to {BC, SD} contains line SD and coincides identically with boundary face (SAD). Therefore (P) does not strictly parallel SD and cuts no interior cross-section.",
+      "verdict": "HYBRID_FAIL_CLOSED_MATHEMATICALLY_SOUNDER",
+      "hybrid_code": "LINE_CONTAINED_IN_PLANE"
+    }
+  },
+  "section_xiv_deferred_operator_adjudication": {
+    "policy": "All 9 `DEFER_PROPOSE_REGISTRY_ADDITION` construction operators remain internal to `backend/app/simulation/construction/operators.py`, verified by L0-L4 exact kernel replay (`verify_full_proof_and_scene`). Zero duplicate/ghost functions were added to Registry /33 (`REGISTRY` remains 64 functions); `op.triangle_incenter` confirmed non-existent.",
+    "operators": [
+      {"operator_id": "op.circumscribed_sphere_polyhedron", "adjudication": "KEEP_INTERNAL_PLANNER_OPERATOR_DEFER_REGISTRY_ADDITION", "justification": "Already covered on Registry /33 via `curved_solid` circumscribes + `ask_radius`/`ask_surface_area`/`ask_curved_volume`; adding a separate Registry primitive would duplicate surface grammar."},
+      {"operator_id": "op.common_perpendicular_skew_lines", "adjudication": "KEEP_INTERNAL_PLANNER_OPERATOR_DEFER_REGISTRY_ADDITION", "justification": "Internal constructive witness primitive (`kernel.common_perpendicular_feet`) supporting `ask_distance_lines` (`Registry /33`) with Step3D visualization."},
+      {"operator_id": "op.line_parallel_through_point", "adjudication": "KEEP_INTERNAL_PLANNER_OPERATOR_DEFER_REGISTRY_ADDITION", "justification": "Internal auxiliary parallel-line builder (`kernel.line_through_point_parallel_to`) for skew-angle and distance-transfer proofs."},
+      {"operator_id": "op.line_perp_plane_through_point", "adjudication": "KEEP_INTERNAL_PLANNER_OPERATOR_DEFER_REGISTRY_ADDITION", "justification": "Internal circumcenter-axis builder (`metric.normal_vector`) used inside multi-step `op.circumscribed_sphere_polyhedron` chains."},
+      {"operator_id": "op.plane_through_line_parallel_line", "adjudication": "KEEP_INTERNAL_PLANNER_OPERATOR_DEFER_REGISTRY_ADDITION", "justification": "Internal auxiliary transfer plane for skew-line distance reduction (`d(l1, l2) = d(p, pl)`)."},
+      {"operator_id": "op.plane_through_point_parallel_plane", "adjudication": "KEEP_INTERNAL_PLANNER_OPERATOR_DEFER_REGISTRY_ADDITION", "justification": "Wait-listed auxiliary builder (`kernel.plane_through_point_parallel_to`); Registry /33 uses `parallel_plane` relation + `section`."},
+      {"operator_id": "op.plane_through_point_parallel_two_lines", "adjudication": "KEEP_INTERNAL_PLANNER_OPERATOR_DEFER_REGISTRY_ADDITION", "justification": "Wait-listed section auxiliary plane (`exact.Plane3`); Registry /33 already supports `section` by plane relations."},
+      {"operator_id": "op.plane_through_point_perp_line", "adjudication": "KEEP_INTERNAL_PLANNER_OPERATOR_DEFER_REGISTRY_ADDITION", "justification": "Perpendicular bisector plane helper for lateral edges in circumsphere construction (`kernel.plane_through_point_perpendicular_to`)."},
+      {"operator_id": "op.project_line_to_plane", "adjudication": "KEEP_INTERNAL_PLANNER_OPERATOR_DEFER_REGISTRY_ADDITION", "justification": "Internal witness builder for `angle_line_plane`; Registry /33 already answers `ask_angle_line_plane` cleanly."}
+    ]
+  },
+  "verification_receipts": {
+    "pytest_suites": [
+      "test_curved_foundation.py",
+      "test_route_d_circumscribed_spheres.py",
+      "test_route_d_curved_solids.py",
+      "test_typed_fact_next_v2_line_plane_distance.py",
+      "test_session2_soundness_and_maturation.py",
+      "test_session2_final_reconciliation.py",
+      "test_integrated_soundness_closure.py",
+      "test_slice1..4"
+    ],
+    "pytest_result": "253 passed, 0 failed in 39.74s",
+    "test_04c_curved_dispatch_invariant": "PASSED",
+    "post_phase_d_http_probes": "17/17 PASS in local-only-scoped (CAP_13_HOSTED_SPHERE_INLINE_S406 SERVED 9πa² with dc_attached=True; outbound_network_attempts=0; transport_extractor_instantiations=0)",
+    "candidate164_deferred_pin": "frozen `circumscribed_sphere_probe.py` untouched; `axo-construction-policy-v3_s1.json` untouched; `CACHE_VERSION` remains 163 until Phase M"
+  }
+}
