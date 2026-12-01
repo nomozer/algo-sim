@@ -2158,6 +2158,38 @@ def _apply_v4_p13_surface_closure(
         scope="LOCAL_CLAUSE",
         evidence="split_edge_length_and_perpendicular",
     )
+    # "PE = 4a√3 vuông góc với mặt phẳng (EFGH)" (inline length + perpendicular without leading "cạnh ").
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN05_INLINE_LEN_PERP_SPLIT",
+        pattern=re.compile(
+            rf"(?<![\w'])(?P<s>{_SEG})\s*=\s*(?P<v>{_QTY_CHAR})\s+"
+            rf"(?:vuông\s+góc(?:\s+với)?|⊥)\s+"
+            rf"(?P<pl>(?:(?:mặt\s+phẳng|mp)\s+)?\((?:{pt}){{3,6}}\)|(?:mặt\s+phẳng\s+|mặt\s+)?đáy)(?![\w'])",
+            re.UNICODE,
+        ),
+        repl=lambda m: f"{m['s']} = {m['v']}, {m['s']} vuông góc với {m['pl']}",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        skip_if_sentence_neg=True,
+        scope="LOCAL_CLAUSE",
+        evidence="split_inline_segment_length_and_perpendicularity",
+    )
+    # "các cạnh DE = 4a, HD vuông góc..." (plural marker preceding ONE segment equality, not a list).
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN05_PLURAL_CAC_CANH_SINGLE_SEG",
+        pattern=re.compile(
+            rf"\bcác\s+cạnh\s+(?P<s>{_SEG})\s*=\s*(?P<v>{_QTY_CHAR})(?=$|[\s,.;:!?])(?!\s*(?:,|và)\s*{_SEG}\s*=)",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=lambda m: f"{m['s']} = {m['v']}",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        skip_if_sentence_neg=True,
+        scope="LOCAL_ENTITY",
+        evidence="strip_redundant_plural_cac_canh_before_single_segment_equality",
+    )
     labels = re.findall(pt, base)
     base_edges = {frozenset((labels[i], labels[(i + 1) % len(labels)])) for i in range(len(labels))}
 
@@ -2819,6 +2851,24 @@ def normalize_for_slm_grounding(
             skip_if_sentence_neg=True,
             scope="PROJECTION_COMPOUND",
             evidence="decompose_projection_onto_midpoint_into_atomic_clauses",
+        )
+        cur, pos_map = _apply_safe_sub(
+            cur, norm0=norm0, pos_map=pos_map,
+            rule_id="VN05_PROJ_INTERSECTION",
+            pattern=re.compile(
+                r"[Hh]ình\s+chiếu(?:\s+vuông\s+góc)?\s+của\s+(?:điểm\s+)?([A-Z][0-9]*'*)\s+(?:lên|trên|xuống)\s+"
+                r"(?:(?:mặt\s+phẳng|mp|mặt)\s+đáy|mặt\s+phẳng|mp|đáy)?\s*\(([A-Z0-9']{3,})\)\s+"
+                r"(?:là|trùng\s+với)\s+(?:điểm\s+)?giao\s+điểm\s+([A-Z][0-9]*'*)\s+của\s+"
+                r"(?:hai\s+)?(?:đường\s+chéo\s+|đường\s+thẳng\s+|cạnh\s+|đoạn(?:\s+thẳng)?\s+)?"
+                r"([A-Z][0-9]*'?[A-Z][0-9]*'?)\s*(?:,|và)\s*([A-Z][0-9]*'?[A-Z][0-9]*'?)",
+                re.UNICODE,
+            ),
+            repl=r"Gọi \3 là giao điểm của \4 và \5. Hình chiếu vuông góc của \1 lên mặt phẳng (\2) là \3",
+            steps=steps,
+            skip_if_cond_or_neg=True,
+            skip_if_sentence_neg=True,
+            scope="PROJECTION_COMPOUND",
+            evidence="decompose_projection_onto_intersection_into_atomic_clauses",
         )
 
     cur, pos_map = _apply_safe_sub(

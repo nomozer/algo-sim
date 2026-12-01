@@ -2637,12 +2637,15 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
             )
         mapped_fact = True
 
-    # 3b. Line perpendicular to plane: "(cạnh bên )?SA (vuông góc (với )?|⊥ )((mặt phẳng )?(ABCD)|mặt phẳng đáy|đáy)"
+    # 3b. Line perpendicular to plane: "(cạnh bên )?SA (= <val> )?(vuông góc (với )?|⊥ )((mặt phẳng )?(ABCD)|mặt phẳng đáy|đáy)"
     for m_lpp in re.finditer(
-        rf"(?P<full>(?:(?:Biết|Cạnh(?:\s+bên)?)\s+)?(?P<line>{_PTS2})\s*(?:vuông\s+góc(?:\s+với)?|⊥)\s*(?P<target>(?:mặt\s+phẳng\s+|mp\s*)?\((?P<plane>{_PTS3_6})\)|mặt\s+phẳng\s+đáy|mặt\s+đáy|đáy))(?![\w'])",
+        rf"(?P<full>(?:(?:Biết|Cạnh(?:\s+bên)?)\s+)?(?P<line>{_PTS2})(?:\s*=\s*(?P<inline_val>{_VAL}))?\s*(?:vuông\s+góc(?:\s+với)?|⊥)\s*(?P<target>(?:mặt\s+phẳng\s+|mp\s*)?\((?P<plane>{_PTS3_6})\)|mặt\s+phẳng\s+đáy|mặt\s+đáy|đáy))(?![\w'])",
         ctext_norm,
         re.IGNORECASE | re.UNICODE,
     ):
+        inline_val = m_lpp.group("inline_val")
+        if inline_val is not None and not _is_valid_val(inline_val):
+            continue
         line_pts = _split_pts(m_lpp.group("line"))
         plane_pts = (
             _split_pts(m_lpp.group("plane")) if m_lpp.group("plane") else list(builder._base_vertices)
@@ -3703,6 +3706,41 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
              "quote": q_full_d, "solid_id": builder._primary_solid_id})
         mapped_fact = True
 
+    # 5f-bis-int (Phase D closure): "hình chiếu vuông góc của M lên (PQRS)/đáy trùng với giao điểm O của hai đường chéo PR và QS"
+    for m_pr_i in re.finditer(
+        rf"(?P<full>hình\s+chiếu\s+(?:vuông\s+góc\s+)?của\s+(?:điểm\s+)?(?P<src>{_PT})\s+(?:lên|trên|xuống)\s+"
+        rf"(?:(?:mặt\s+phẳng\s+|mp\s*)?\((?P<plane>{_PTS3_6})\)|(?:mặt\s+phẳng\s+)?(?P<day>đáy))\s+(?:là|trùng\s+với)\s+"
+        rf"(?P<desc>(?:điểm\s+)?giao\s+điểm\s+(?P<img>{_PT})\s+của\s+(?:hai\s+)?(?:đường\s+chéo\s+|đường\s+thẳng\s+|cạnh\s+|đoạn\s+thẳng\s+)?(?P<l1>{_PTS2})\s*(?:,|và)\s*(?P<l2>{_PTS2})))(?![\w'])",
+        ctext_norm,
+        re.IGNORECASE | re.UNICODE,
+    ):
+        src_i, img_i = m_pr_i.group("src"), m_pr_i.group("img")
+        plane_i = _split_pts(m_pr_i.group("plane")) if m_pr_i.group("plane") else list(builder._base_vertices)
+        l1_pts, l2_pts = _split_pts(m_pr_i.group("l1")), _split_pts(m_pr_i.group("l2"))
+        if (
+            not src_i[0].isupper()
+            or not img_i[0].isupper()
+            or len(plane_i) < 3
+            or src_i in plane_i
+            or len(l1_pts) != 2
+            or len(l2_pts) != 2
+            or set(l1_pts) == set(l2_pts)
+            or img_i in l1_pts
+            or img_i in l2_pts
+        ):
+            continue
+        q_desc_i = _clean_quote(raw, ca + m_pr_i.start("desc"), ca + m_pr_i.end("desc"))
+        q_full_i = _clean_quote(raw, ca + m_pr_i.start("full"), ca + m_pr_i.end("full"))
+        builder.premises.append(
+            {"kind": "intersect_line_line", "args": {"point": img_i, "line1": l1_pts, "line2": l2_pts},
+             "quote": q_desc_i, "solid_id": builder._primary_solid_id}
+        )
+        builder.premises.append(
+            {"kind": "orthogonal_projection", "args": {"point": src_i, "image": img_i, "plane": plane_i},
+             "quote": q_full_i, "solid_id": builder._primary_solid_id}
+        )
+        mapped_fact = True
+
     # 5f-bis-u (`D-C` unnamed `@id` projection target): "Hình chiếu vuông góc của B' lên (ABC) trùng với trọng tâm của tam giác ABC"
     for m_pr_u in re.finditer(
         rf"(?P<full>hình\s+chiếu\s+(?:vuông\s+góc\s+)?của\s+(?:điểm\s+)?(?P<src>{_PT})\s+(?:lên|trên|xuống)\s+"
@@ -3716,7 +3754,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         desc_u = m_pr_u.group("desc").strip()
         if (not src_u[0].isupper() or len(plane_u) < 3 or src_u in plane_u
                 or re.fullmatch(rf"(?:điểm\s+)?{_PT}", desc_u)
-                or re.match(rf"(?:điểm\s+)?(?:trọng\s+tâm|trung\s+điểm)\s+{_PT}\s+của\b", desc_u, re.IGNORECASE)):
+                or re.match(rf"(?:điểm\s+)?(?:trọng\s+tâm|trung\s+điểm|giao\s+điểm)\s+{_PT}\s+của\b", desc_u, re.IGNORECASE)):
             continue
         d_ref = builder.parse_point_or_described(desc_u, ca + m_pr_u.start("desc"))
         if not d_ref or not d_ref.startswith("@"):
@@ -4640,7 +4678,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
 
     for m_vol in (
         re.finditer(
-            rf"(?P<full>(?:tính\s+)?thể\s+tích(?:\s+V)?(?:\s+của)?\s+(?P<kind>(?:khối\s+chóp|hình\s+chóp)(?!\s+cụt)|khối\s+tứ\s+diện|tứ\s+diện|khối\s+lăng\s+trụ|hình\s+lăng\s+trụ|lăng\s+trụ|khối\s+lập\s+phương|hình\s+lập\s+phương|(?:khối|hình)\s+hộp(?:\s+chữ\s+nhật)?|khối\s+cầu|mặt\s+cầu|khối\s+trụ|hình\s+trụ|khối\s+nón|hình\s+nón)(?:\s+(?P<not>\({_PT}\)|{_PT}\.{_PTS3_6}|{_PTS3_6}\.{_PTS3_6}|{_PTS4})|\s+(?:đã\s+cho|đó|này))?)",
+            rf"(?P<full>(?:tính\s+)?thể\s+tích(?:\s+V)?(?:\s+của)?\s+(?P<kind>(?:khối\s+chóp|hình\s+chóp)(?!\s+cụt)(?:\s+(?:(?:tam|tứ|lục)\s+giác(?:\s+đều)?|đều|vuông))?|(?:khối\s+|hình\s+)?tứ\s+diện(?:\s+(?:đều|vuông))?|(?:khối\s+|hình\s+)?lăng\s+trụ(?:\s+(?:(?:tam|tứ|lục)\s+giác(?:\s+đều)?|đều|đứng))?|khối\s+lập\s+phương|hình\s+lập\s+phương|(?:khối|hình)\s+hộp(?:\s+chữ\s+nhật)?|khối\s+cầu|mặt\s+cầu|khối\s+trụ|hình\s+trụ|khối\s+nón|hình\s+nón)(?:\s+(?P<not>\({_PT}\)|{_PT}\.{_PTS3_6}|{_PTS3_6}\.{_PTS3_6}|{_PTS4})|\s+(?:đã\s+cho|đó|này))?)",
             ctext_norm,
             re.IGNORECASE | re.UNICODE,
         )

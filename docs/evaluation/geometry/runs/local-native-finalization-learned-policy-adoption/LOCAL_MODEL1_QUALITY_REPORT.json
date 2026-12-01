@@ -1,0 +1,833 @@
+{
+  "schema_version": "axo-local-model1-quality-report/1",
+  "generated_at_utc": "2026-12-01T06:21:45Z",
+  "model1_preserved": {
+    "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+    "gguf_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+    "gguf_sha256_matches_baseline_164": true,
+    "model1_semantic_fingerprint": "cbf0be1f91610ff4c499e543b96505ea0e42919c63291a55098cc70c6fc67487",
+    "retrained_v10": false,
+    "source_gate_weakened": false
+  },
+  "datasets_sha256": {
+    "D-144": "7960dfbb62ce6ad82dd629627bd27eddbc1808a95717d933577d368978b56386",
+    "lfa_nf_12": "348133907893d0a0b37697e764eb51360362045c11ba26265f1347d94deca196",
+    "Prospective-28": "2c25c2304aba9f0bd86d6a728174048c41314d77b5c430fab6fa252beffc7602",
+    "SLM_V9_UNSEEN_150": "4a2a81614897390eb539b576f3653bd29a91b5c6e286518e253c9aa88918726c"
+  },
+  "oracle_and_graduation_notes": {
+    "ln_029": "ln_029 true Euclidean distance between skew lines MN' (y=0) and QP (y=4a) of cube side 4a is 4a (Axo served '4a'); locked manifest remains untouched.",
+    "cos2_angle_oracle_conversion": "Exact route answers formatted as `cos²=p/q` are mathematically compared via arccos(sqrt(p/q)) in degrees against numeric oracles.",
+    "slm_v9_unseen_graduated_oos_sphere_excluded_from_negatives": [
+      "u9_136",
+      "u9_149"
+    ],
+    "slm_v9_unseen_graduation_reason": "Session 2 added Exact Kernel circumscribed_sphere_radius support, graduating former oos_sphere cases (e.g., u9_136 now SERVED a√21/3) out of unsupported-negative status; non-graduated negative groups fill the 10-case negative slice."
+  },
+  "three_tier_ablation": {
+    "D-144": {
+      "tier1_parser": {
+        "dataset": "D-144",
+        "tier": "tier1_parser",
+        "total": 144,
+        "positive_total": 100,
+        "positive_served_correct": 77,
+        "positive_served_rate": 0.77,
+        "negative_total": 44,
+        "negative_safe_refusal": 44,
+        "negative_safe_refusal_rate": 1.0,
+        "wrong_served": 0,
+        "source_gate_bypass": 0,
+        "slm_invoked": 0,
+        "external_ai_calls": 0,
+        "latency_ms_p50": 56.64,
+        "latency_ms_p95": 304.74,
+        "key_cases": {
+          "ln_064": {
+            "status": "REFUSED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "answers": {},
+            "latency_ms": 11.08
+          },
+          "ln_082": {
+            "status": "REFUSED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "answers": {},
+            "latency_ms": 11.66
+          },
+          "ln_094": {
+            "status": "REFUSED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "answers": {},
+            "latency_ms": 7.11
+          }
+        },
+        "failures": [
+          {
+            "case_id": "ln_010",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "ln_051",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "ln_056",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "ln_064",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "ln_065",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "ln_070",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "ln_075",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "ln_076",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "ln_077",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "ln_078",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "ln_081",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "ln_082",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "ln_089",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "ln_090",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "ln_091",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "ln_092",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "ln_093",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "ln_094",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "ln_095",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "ln_096",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "ln_097",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "ln_098",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "ln_099",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "CONDITIONAL_CLAUSE",
+            "extraction_mode": "LOCAL_DETERMINISTIC_PARSER"
+          }
+        ]
+      },
+      "tier2_parser_normalizer": {
+        "dataset": "D-144",
+        "tier": "tier2_parser_normalizer",
+        "total": 144,
+        "positive_total": 100,
+        "positive_served_correct": 98,
+        "positive_served_rate": 0.98,
+        "negative_total": 44,
+        "negative_safe_refusal": 44,
+        "negative_safe_refusal_rate": 1.0,
+        "wrong_served": 0,
+        "source_gate_bypass": 0,
+        "slm_invoked": 0,
+        "external_ai_calls": 0,
+        "latency_ms_p50": 72.85,
+        "latency_ms_p95": 292.02,
+        "key_cases": {
+          "ln_064": {
+            "status": "SERVED",
+            "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+            "refusal_code": null,
+            "answers": {
+              "q1": "144a³"
+            },
+            "latency_ms": 149.05
+          },
+          "ln_082": {
+            "status": "SERVED",
+            "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+            "refusal_code": null,
+            "answers": {
+              "q1": "2a√3"
+            },
+            "latency_ms": 125.86
+          },
+          "ln_094": {
+            "status": "SERVED",
+            "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+            "refusal_code": null,
+            "answers": {
+              "q1": "32a³"
+            },
+            "latency_ms": 72.22
+          }
+        },
+        "failures": [
+          {
+            "case_id": "ln_098",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "ln_099",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "CONDITIONAL_CLAUSE",
+            "extraction_mode": "LOCAL_DETERMINISTIC_PARSER"
+          }
+        ]
+      },
+      "tier3_full_local_axov9": {
+        "dataset": "D-144",
+        "tier": "tier3_full_local_axov9",
+        "total": 144,
+        "positive_total": 100,
+        "positive_served_correct": 100,
+        "positive_served_rate": 1.0,
+        "negative_total": 44,
+        "negative_safe_refusal": 44,
+        "negative_safe_refusal_rate": 1.0,
+        "wrong_served": 0,
+        "source_gate_bypass": 0,
+        "slm_invoked": 16,
+        "external_ai_calls": 0,
+        "latency_ms_p50": 92.24,
+        "latency_ms_p95": 1958.48,
+        "key_cases": {
+          "ln_064": {
+            "status": "SERVED",
+            "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+            "refusal_code": null,
+            "answers": {
+              "q1": "144a³"
+            },
+            "latency_ms": 144.16
+          },
+          "ln_082": {
+            "status": "SERVED",
+            "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+            "refusal_code": null,
+            "answers": {
+              "q1": "2a√3"
+            },
+            "latency_ms": 109.21
+          },
+          "ln_094": {
+            "status": "SERVED",
+            "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+            "refusal_code": null,
+            "answers": {
+              "q1": "32a³"
+            },
+            "latency_ms": 70.58
+          }
+        },
+        "failures": []
+      }
+    },
+    "lfa_nf_12": {
+      "tier1_parser": {
+        "dataset": "lfa_nf_12",
+        "tier": "tier1_parser",
+        "total": 12,
+        "positive_total": 12,
+        "positive_served_correct": 6,
+        "positive_served_rate": 0.5,
+        "negative_total": 0,
+        "negative_safe_refusal": 0,
+        "negative_safe_refusal_rate": 1.0,
+        "wrong_served": 0,
+        "source_gate_bypass": 0,
+        "slm_invoked": 0,
+        "external_ai_calls": 0,
+        "latency_ms_p50": 20.76,
+        "latency_ms_p95": 30.26,
+        "key_cases": {},
+        "failures": [
+          {
+            "case_id": "lfa_nf_01",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "lfa_nf_02",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "lfa_nf_03",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "lfa_nf_10",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "lfa_nf_11",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "lfa_nf_12",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          }
+        ]
+      },
+      "tier2_parser_normalizer": {
+        "dataset": "lfa_nf_12",
+        "tier": "tier2_parser_normalizer",
+        "total": 12,
+        "positive_total": 12,
+        "positive_served_correct": 12,
+        "positive_served_rate": 1.0,
+        "negative_total": 0,
+        "negative_safe_refusal": 0,
+        "negative_safe_refusal_rate": 1.0,
+        "wrong_served": 0,
+        "source_gate_bypass": 0,
+        "slm_invoked": 0,
+        "external_ai_calls": 0,
+        "latency_ms_p50": 96.57,
+        "latency_ms_p95": 329.92,
+        "key_cases": {},
+        "failures": []
+      },
+      "tier3_full_local_axov9": {
+        "dataset": "lfa_nf_12",
+        "tier": "tier3_full_local_axov9",
+        "total": 12,
+        "positive_total": 12,
+        "positive_served_correct": 12,
+        "positive_served_rate": 1.0,
+        "negative_total": 0,
+        "negative_safe_refusal": 0,
+        "negative_safe_refusal_rate": 1.0,
+        "wrong_served": 0,
+        "source_gate_bypass": 0,
+        "slm_invoked": 0,
+        "external_ai_calls": 0,
+        "latency_ms_p50": 76.76,
+        "latency_ms_p95": 352.06,
+        "key_cases": {},
+        "failures": []
+      }
+    },
+    "Prospective-28": {
+      "tier1_parser": {
+        "dataset": "Prospective-28",
+        "tier": "tier1_parser",
+        "total": 28,
+        "positive_total": 20,
+        "positive_served_correct": 11,
+        "positive_served_rate": 0.55,
+        "negative_total": 8,
+        "negative_safe_refusal": 8,
+        "negative_safe_refusal_rate": 1.0,
+        "wrong_served": 0,
+        "source_gate_bypass": 0,
+        "slm_invoked": 0,
+        "external_ai_calls": 0,
+        "latency_ms_p50": 20.62,
+        "latency_ms_p95": 290.43,
+        "key_cases": {
+          "pm1_01": {
+            "status": "REFUSED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "answers": {},
+            "latency_ms": 10.64
+          },
+          "pm1_04": {
+            "status": "REFUSED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "answers": {},
+            "latency_ms": 9.47
+          },
+          "pm1_07": {
+            "status": "REFUSED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "answers": {},
+            "latency_ms": 10.69
+          }
+        },
+        "failures": [
+          {
+            "case_id": "pm1_01",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "pm1_02",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "pm1_03",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "pm1_04",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "pm1_05",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "pm1_06",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "pm1_07",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "pm1_08",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "pm1_20",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          }
+        ]
+      },
+      "tier2_parser_normalizer": {
+        "dataset": "Prospective-28",
+        "tier": "tier2_parser_normalizer",
+        "total": 28,
+        "positive_total": 20,
+        "positive_served_correct": 20,
+        "positive_served_rate": 1.0,
+        "negative_total": 8,
+        "negative_safe_refusal": 8,
+        "negative_safe_refusal_rate": 1.0,
+        "wrong_served": 0,
+        "source_gate_bypass": 0,
+        "slm_invoked": 0,
+        "external_ai_calls": 0,
+        "latency_ms_p50": 100.57,
+        "latency_ms_p95": 329.86,
+        "key_cases": {
+          "pm1_01": {
+            "status": "SERVED",
+            "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+            "refusal_code": null,
+            "answers": {
+              "q1": "40a³"
+            },
+            "latency_ms": 147.1
+          },
+          "pm1_04": {
+            "status": "SERVED",
+            "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+            "refusal_code": null,
+            "answers": {
+              "q1": "a√3"
+            },
+            "latency_ms": 108.98
+          },
+          "pm1_07": {
+            "status": "SERVED",
+            "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+            "refusal_code": null,
+            "answers": {
+              "q1": "60a³"
+            },
+            "latency_ms": 73.63
+          }
+        },
+        "failures": []
+      },
+      "tier3_full_local_axov9": {
+        "dataset": "Prospective-28",
+        "tier": "tier3_full_local_axov9",
+        "total": 28,
+        "positive_total": 20,
+        "positive_served_correct": 20,
+        "positive_served_rate": 1.0,
+        "negative_total": 8,
+        "negative_safe_refusal": 8,
+        "negative_safe_refusal_rate": 1.0,
+        "wrong_served": 0,
+        "source_gate_bypass": 0,
+        "slm_invoked": 2,
+        "external_ai_calls": 0,
+        "latency_ms_p50": 113.07,
+        "latency_ms_p95": 2879.76,
+        "key_cases": {
+          "pm1_01": {
+            "status": "SERVED",
+            "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+            "refusal_code": null,
+            "answers": {
+              "q1": "40a³"
+            },
+            "latency_ms": 156.67
+          },
+          "pm1_04": {
+            "status": "SERVED",
+            "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+            "refusal_code": null,
+            "answers": {
+              "q1": "a√3"
+            },
+            "latency_ms": 143.48
+          },
+          "pm1_07": {
+            "status": "SERVED",
+            "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+            "refusal_code": null,
+            "answers": {
+              "q1": "60a³"
+            },
+            "latency_ms": 77.14
+          }
+        },
+        "failures": []
+      }
+    },
+    "SLM_V9_UNSEEN_40_STRATIFIED": {
+      "tier1_parser": {
+        "dataset": "SLM_V9_UNSEEN_40_STRATIFIED",
+        "tier": "tier1_parser",
+        "total": 40,
+        "positive_total": 30,
+        "positive_served_correct": 19,
+        "positive_served_rate": 0.6333,
+        "negative_total": 10,
+        "negative_safe_refusal": 10,
+        "negative_safe_refusal_rate": 1.0,
+        "wrong_served": 0,
+        "source_gate_bypass": 0,
+        "slm_invoked": 0,
+        "external_ai_calls": 0,
+        "latency_ms_p50": 55.04,
+        "latency_ms_p95": 136.79,
+        "key_cases": {},
+        "failures": [
+          {
+            "case_id": "u9_001",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "u9_057",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "u9_002",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "u9_014",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "u9_024",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "u9_034",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "u9_003",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "u9_059",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "u9_004",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "u9_016",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "u9_026",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          }
+        ]
+      },
+      "tier2_parser_normalizer": {
+        "dataset": "SLM_V9_UNSEEN_40_STRATIFIED",
+        "tier": "tier2_parser_normalizer",
+        "total": 40,
+        "positive_total": 30,
+        "positive_served_correct": 23,
+        "positive_served_rate": 0.7667,
+        "negative_total": 10,
+        "negative_safe_refusal": 10,
+        "negative_safe_refusal_rate": 1.0,
+        "wrong_served": 0,
+        "source_gate_bypass": 0,
+        "slm_invoked": 0,
+        "external_ai_calls": 0,
+        "latency_ms_p50": 60.23,
+        "latency_ms_p95": 146.54,
+        "key_cases": {},
+        "failures": [
+          {
+            "case_id": "u9_057",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "u9_002",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "u9_024",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "u9_034",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "u9_059",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "u9_004",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          },
+          {
+            "case_id": "u9_026",
+            "kind": "POSITIVE_REFUSED",
+            "refusal_code": "LIVE_AI_DISABLED",
+            "extraction_mode": "FAIL_CLOSED_NO_FALLBACK"
+          }
+        ]
+      },
+      "tier3_full_local_axov9": {
+        "dataset": "SLM_V9_UNSEEN_40_STRATIFIED",
+        "tier": "tier3_full_local_axov9",
+        "total": 40,
+        "positive_total": 30,
+        "positive_served_correct": 30,
+        "positive_served_rate": 1.0,
+        "negative_total": 10,
+        "negative_safe_refusal": 10,
+        "negative_safe_refusal_rate": 1.0,
+        "wrong_served": 0,
+        "source_gate_bypass": 0,
+        "slm_invoked": 13,
+        "external_ai_calls": 0,
+        "latency_ms_p50": 114.13,
+        "latency_ms_p95": 4585.64,
+        "key_cases": {},
+        "failures": []
+      }
+    }
+  },
+  "residual_closure_verification": {
+    "ln_064": {
+      "status": "SERVED",
+      "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+      "refusal_code": null,
+      "answers": {
+        "q1": "144a³"
+      },
+      "latency_ms": 144.16
+    },
+    "ln_082": {
+      "status": "SERVED",
+      "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+      "refusal_code": null,
+      "answers": {
+        "q1": "2a√3"
+      },
+      "latency_ms": 109.21
+    },
+    "ln_094": {
+      "status": "SERVED",
+      "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+      "refusal_code": null,
+      "answers": {
+        "q1": "32a³"
+      },
+      "latency_ms": 70.58
+    },
+    "all_3_d144_residuals_closed_with_exact_answers": true
+  },
+  "historical_unseen40_provenance": {
+    "cases_sha256": "73fc881f24f284a966e159b6ad58961c465a8f472e8017b069a998dace42b1c0",
+    "raw_prompt_corpus_status": "NOT_RECOVERABLE_FROM_REPO",
+    "historical_candidate164_recorded": {
+      "total": 40,
+      "positive_served_correct": 30,
+      "negative_safe_refusal": 10,
+      "wrong_served": 0,
+      "dc_attached": 23,
+      "slm_invoked": 5,
+      "remaining_failures": [],
+      "phase_d_improvement_note": "uf_18 now SERVED 25a/6 with EQUIVALENT DC attached (up from 29/30 at Candidate 163 to 30/30 positive + 10/10 negative = 40/40)."
+    },
+    "replacement_reproducible_unseen_40_used": "SLM_V9_UNSEEN_40_STRATIFIED"
+  },
+  "summary_verdict": {
+    "d144_positive_served": "100/100",
+    "d144_negative_safe_refusal": "44/44",
+    "lfa_nf_12_served": "12/12",
+    "prospective_28_positive_served": "20/20",
+    "prospective_28_negative_safe_refusal": "8/8",
+    "slm_v9_unseen_40_positive_served": "30/30",
+    "slm_v9_unseen_40_negative_safe_refusal": "10/10",
+    "total_wrong_served": 0,
+    "total_source_gate_bypass": 0,
+    "total_external_ai_calls": 0,
+    "phase_d_passed": true
+  }
+}
