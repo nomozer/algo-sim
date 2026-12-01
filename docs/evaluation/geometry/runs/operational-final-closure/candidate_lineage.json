@@ -1,18 +1,18 @@
 {
   "schema_version": "integrated-candidate-lineage/1",
-  "created_at_utc": "2026-12-01T05:22:58Z",
-  "creation_reason": "Operational final closure auth hardening and UX refinement candidate reconciliation (source commit e4c0988fd): adds recovery user row lock, cross-resend 15-minute OTP lockout (MAX_OTP_WINDOW_ATTEMPTS=10), bidirectional reset/verify invalidation and reset-grant revocation in backend/app/accounts/, plus orthographic Login/Recovery SVG refinement and disabled countdown contrast fix (opacity: 1) in frontend Auth screens. Zero Core Evaluation files changed vs fc311b237; CACHE_VERSION 158 unchanged; historical benchmark scores are NOT transferred.",
+  "created_at_utc": "2026-12-01T07:55:00Z",
+  "creation_reason": "Operational final closure Stage B candidate reconciliation (source commit 1638c5354): integrates owner-approved Concept B (GeoPolyhedralAssemblySvg) on Verify Email and Account Activation screens (ad3ba6acf) while preserving Landing GeoSquarePyramidSvg and Login/Register/Recovery SVGs, and closes 4 scoped Frontend functional gaps in AccountSettingsModal, AuthGateModal, HistoryView clear-all synchronization, and TopNav logout / /account quick actions (1638c5354). Zero measured_system and zero Core Evaluation files changed vs e4c0988fd; CACHE_VERSION 158 unchanged; historical benchmark scores are NOT transferred.",
   "historical_scores_transferred": false,
   "protected_prefix_policy_modified": false,
   "parent_integrated_candidate": {
-    "commit": "fc311b2376196638961617a9f19b17b53aa7fd37",
-    "governance_commit": "f76e902c906ad51e6770168811beca9f55f5e07a",
-    "product_commit_sha": "fc311b2376196638961617a9f19b17b53aa7fd37",
-    "measured_system_tree_hash": "0443e2ad0d85706c419226a4b519959f1bb005b260a7f3700223619276ee9dd9",
+    "commit": "e4c0988fd95833c717f8c6883a45c92f6e047d1b",
+    "governance_commit": "5944053c154037637dcd2f49049866f9841cfde8",
+    "product_commit_sha": "e4c0988fd95833c717f8c6883a45c92f6e047d1b",
+    "measured_system_tree_hash": "2b325f166687bca151de70e159b2b6ad71712cdcb8c4378655803e558422d9c5",
     "so_file": 133,
     "cache_version": "158",
-    "archive_path": "docs/evaluation/geometry/runs/operational-final-closure/prior-EVALUATION_CANDIDATE-fc311b237.json",
-    "archive_sha256": "e02bfc2c0680df42c499d192b26d798baac6123965e3f3db4f944d70a0284063"
+    "archive_path": "docs/evaluation/geometry/runs/operational-final-closure/prior-EVALUATION_CANDIDATE-e4c0988fd.json",
+    "archive_sha256": "4bfec6fc6cf1f61c56cf2ad4a68ecf79a3d34e6650b41df7a889e59065e0bbd6"
   },
   "historical_benchmark_anchors": [
     {
@@ -32,13 +32,22 @@
       "archive_path": "docs/evaluation/geometry/runs/operational-final-closure/prior-EVALUATION_CANDIDATE-fc311b237.json",
       "archive_sha256": "e02bfc2c0680df42c499d192b26d798baac6123965e3f3db4f944d70a0284063",
       "role": "prior_phase_d2_targeted_runtime_optimization_candidate"
+    },
+    {
+      "commit": "e4c0988fd95833c717f8c6883a45c92f6e047d1b",
+      "manifest_commit": "5944053c154037637dcd2f49049866f9841cfde8",
+      "product_commit_sha": "e4c0988fd95833c717f8c6883a45c92f6e047d1b",
+      "measured_system_tree_hash": "2b325f166687bca151de70e159b2b6ad71712cdcb8c4378655803e558422d9c5",
+      "archive_path": "docs/evaluation/geometry/runs/operational-final-closure/prior-EVALUATION_CANDIDATE-e4c0988fd.json",
+      "archive_sha256": "4bfec6fc6cf1f61c56cf2ad4a68ecf79a3d34e6650b41df7a889e59065e0bbd6",
+      "role": "prior_operational_final_closure_auth_hardening_candidate"
     }
   ],
   "integrated_candidate": {
     "manifest_path": "docs/evaluation/semantic-benchmark/EVALUATION_CANDIDATE.json",
-    "manifest_sha256": "4bfec6fc6cf1f61c56cf2ad4a68ecf79a3d34e6650b41df7a889e59065e0bbd6",
-    "source_commit": "e4c0988fd95833c717f8c6883a45c92f6e047d1b",
-    "product_commit_sha": "e4c0988fd95833c717f8c6883a45c92f6e047d1b",
+    "manifest_sha256": "3491937f1cd79cee8ef6b1f469cb6f5a2013162a81d2cdf4786971873f463abd",
+    "source_commit": "1638c535487623942ac6b4ba94d0397326ba0f59",
+    "product_commit_sha": "1638c535487623942ac6b4ba94d0397326ba0f59",
     "product_commit_rule": "product-paths-excluding-test-only/1",
     "measured_system_tree_hash": "2b325f166687bca151de70e159b2b6ad71712cdcb8c4378655803e558422d9c5",
     "so_file": 133,
@@ -46,18 +55,10 @@
     "cache_version": "158"
   },
   "measured_system_diff_vs_parent": {
-    "changed": [
-      "backend/app/accounts/email_templates.py",
-      "backend/app/accounts/router.py",
-      "backend/app/accounts/tokens.py"
-    ],
+    "changed": [],
     "added": [],
     "removed": [],
-    "all_diff": [
-      "backend/app/accounts/email_templates.py",
-      "backend/app/accounts/router.py",
-      "backend/app/accounts/tokens.py"
-    ],
+    "all_diff": [],
     "core_evaluation_changed": []
   },
   "measured_system_diff_vs_historical_4978ac01f": {
