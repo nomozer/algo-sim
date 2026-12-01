@@ -1304,7 +1304,7 @@ def change_password(
         stmt = stmt.where(AuthSession.id != keep_id)
     caller.db.execute(stmt)
     _ensure_admin_tables(caller.db)
-    tokens.revoke_user_tokens(caller.db, user.id, purpose=tokens.PURPOSE_PASSWORD_RESET)
+    tokens.revoke_password_reset_artifacts(caller.db, user.id)
     caller.db.flush()
     _security_log.info("password_changed user_id=%s", user.id)
     _queue_password_changed_email(user, background_tasks)
@@ -1549,6 +1549,11 @@ class ForgotPasswordBody(BaseModel):
     email: str
 
 
+class VerifyRecoveryCodeBody(BaseModel):
+    email: str
+    code: str = Field(max_length=16)
+
+
 class ResetPasswordBody(BaseModel):
     token: str | None = None
     email: str | None = None
@@ -1638,6 +1643,11 @@ _RECOVERY_UNAVAILABLE_MESSAGE = (
 )
 _INVALID_RESET_TOKEN = "Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn. Vui lòng yêu cầu liên kết mới."
 _INVALID_VERIFY_TOKEN = "Liên kết xác minh email không hợp lệ, đã được dùng hoặc đã hết hạn."
+_INVALID_RECOVERY_OTP = "Mã khôi phục không đúng hoặc đã hết hạn. Vui lòng kiểm tra lại hoặc yêu cầu gửi lại mã mới."
+_OTP_EXPIRED_MESSAGE = "Mã khôi phục đã hết hạn. Vui lòng yêu cầu gửi lại mã mới."
+_OTP_EXHAUSTED_MESSAGE = "Mã đã hết hiệu lực do nhập sai quá số lần cho phép. Vui lòng yêu cầu gửi lại mã mới."
+_INVALID_VERIFY_OTP = "Mã xác minh không đúng hoặc đã hết hạn. Vui lòng kiểm tra lại."
+_VERIFY_OTP_EXPIRED_MESSAGE = "Mã xác minh đã hết hạn. Vui lòng yêu cầu gửi lại mã xác minh mới."
 #: Khoảng tối thiểu giữa hai thư cùng mục đích cho một tài khoản (lưu bền trong CSDL nên đúng cả khi nhiều worker).
 _EMAIL_COOLDOWN = timedelta(seconds=60)
 
@@ -1660,20 +1670,39 @@ def _email_cooldown_remaining(db, user_id: int, purpose: str) -> int:
     return max(0, int(remaining.total_seconds()) + 1) if remaining.total_seconds() > 0 else 0
 
 
+def _lock_user_for_recovery(db, user_id: int) -> None:
+    """Tuần tự hóa các giao dịch phát hành/xác minh/tiêu thụ khôi phục mật khẩu trên PostgreSQL theo tài khoản."""
+    bind = db.get_bind() if hasattr(db, "get_bind") else None
+    if bind is not None and bind.dialect.name == "postgresql":
+        db.execute(select(User.id).where(User.id == user_id).with_for_update()).scalar_one_or_none()
+
+
 def _queue_verification_email(db, user: User, background_tasks: BackgroundTasks) -> str:
-    """Phát hành token xác minh và xếp thư vào hàng gửi sau khi giao dịch được ghi. Trả trạng thái máy."""
+    """Phát hành token liên kết + mã OTP 6 chữ số xác minh và xếp 1 thư vào hàng gửi. Trả trạng thái máy."""
     if user.role == "admin":
         return "not_applicable"
     if not mailer.email_available():
         return "unavailable"
+    base_url = mailer.public_app_url()
+    if base_url is None:
+        return "unavailable"
     raw = tokens.issue_token(db, user=user, purpose=tokens.PURPOSE_EMAIL_VERIFICATION)
+    otp_code = tokens.issue_otp_code(db, user=user, purpose=tokens.PURPOSE_EMAIL_VERIFICATION_OTP)
     link = _app_link("/verify-email", token=raw)
     if link is None:
         return "unavailable"
     ttl = int(tokens.token_ttl(tokens.PURPOSE_EMAIL_VERIFICATION).total_seconds() // 60)
+    otp_ttl = int(tokens.token_ttl(tokens.PURPOSE_EMAIL_VERIFICATION_OTP).total_seconds() // 60)
     background_tasks.add_task(
         mailer.send_email,
-        email_templates.verification_email(to=user.email, display_name=user.display_name, link=link, ttl_minutes=ttl),
+        email_templates.verification_email(
+            to=user.email,
+            display_name=user.display_name,
+            link=link,
+            ttl_minutes=ttl,
+            otp_code=otp_code,
+            otp_ttl_minutes=otp_ttl,
+        ),
     )
     return "queued"
 
@@ -1748,6 +1777,8 @@ def forgot_password(
 
     _ensure_admin_tables(caller.db)
     user = caller.db.execute(select(User).where(User.email == clean_email)).scalar_one_or_none()
+    if user is not None and user.role != "admin":
+        _lock_user_for_recovery(caller.db, user.id)
     meta_row = _get_user_meta_row(caller.db, user.id) if user is not None else None
     eligible = (
         user is not None
@@ -1757,16 +1788,25 @@ def forgot_password(
         and _email_cooldown_remaining(caller.db, user.id, tokens.PURPOSE_PASSWORD_RESET) == 0
     )
     link = None
-    if eligible:
+    otp_code = None
+    if eligible and mailer.public_app_url() is not None:
+        tokens.revoke_password_reset_artifacts(caller.db, user.id)
         raw = tokens.issue_token(caller.db, user=user, purpose=tokens.PURPOSE_PASSWORD_RESET)
+        otp_code = tokens.issue_otp_code(caller.db, user=user, purpose=tokens.PURPOSE_PASSWORD_RESET_OTP)
         link = _app_link("/reset", reset_token=raw)
-    if eligible and link is not None:
+    if eligible and link is not None and otp_code is not None:
         ttl = int(tokens.token_ttl(tokens.PURPOSE_PASSWORD_RESET).total_seconds() // 60)
         meta = _ensure_user_meta_row(caller.db, user.id)
         meta.password_reset_requested_at = datetime.now(timezone.utc).strftime("%d/%m/%Y · %H:%M")
         caller.db.flush()
         background_tasks.add_task(
-            mailer.send_email, email_templates.password_reset_email(to=user.email, link=link, ttl_minutes=ttl)
+            mailer.send_email,
+            email_templates.password_reset_email(
+                to=user.email,
+                link=link,
+                ttl_minutes=ttl,
+                otp_code=otp_code,
+            ),
         )
         _security_log.info("password_reset_requested user_id=%s", user.id)
 
@@ -1775,6 +1815,68 @@ def forgot_password(
         "smtpConfigured": True,
         "deliveryStatus": "REQUEST_ACCEPTED",
         "message": RECOVERY_NEUTRAL_MESSAGE,
+    }
+
+
+@router.post("/auth/verify-recovery-code")
+def verify_recovery_code(
+    body: VerifyRecoveryCodeBody,
+    request: Request,
+    caller: Caller = Depends(get_caller),
+):
+    """Xác minh mã khôi phục 6 chữ số theo email và cấp `resetToken` ngắn hạn (KHÔNG tạo phiên đăng nhập)."""
+    clean_email = service.normalize_email(body.email)
+    _consume_auth_rate_limit("verify_recovery_code", request, clean_email)
+    clean_code = (body.code or "").strip()
+    if (
+        not clean_email
+        or "@" not in clean_email
+        or len(clean_email) > 254
+        or len(clean_code) != 6
+        or not (clean_code.isascii() and clean_code.isdigit())
+    ):
+        tokens.dummy_otp_compare()
+        raise HTTPException(400, _INVALID_RECOVERY_OTP)
+
+    _ensure_admin_tables(caller.db)
+    user = caller.db.execute(select(User).where(User.email == clean_email)).scalar_one_or_none()
+    if user is not None and user.role != "admin":
+        _lock_user_for_recovery(caller.db, user.id)
+    meta_row = _get_user_meta_row(caller.db, user.id) if user is not None else None
+    if (
+        user is None
+        or user.role == "admin"
+        or (meta_row is not None and meta_row.status in ("suspended", "pending_activation"))
+    ):
+        tokens.dummy_otp_compare()
+        raise HTTPException(400, _INVALID_RECOVERY_OTP)
+
+    rec, otp_status = tokens.verify_and_consume_otp(
+        caller.db,
+        user=user,
+        code=clean_code,
+        purpose=tokens.PURPOSE_PASSWORD_RESET_OTP,
+    )
+    if rec is None:
+        # Bắt buộc commit bộ đếm thử sai / thu hồi challenge trước khi ném HTTPException để tránh rollback.
+        caller.db.commit()
+        if otp_status == "exhausted":
+            raise HTTPException(400, _OTP_EXHAUSTED_MESSAGE)
+        if otp_status == "expired":
+            raise HTTPException(400, _OTP_EXPIRED_MESSAGE)
+        raise HTTPException(400, _INVALID_RECOVERY_OTP)
+
+    _clear_auth_rate_limit("verify_recovery_code", request, clean_email)
+    tokens.revoke_user_tokens(caller.db, user.id, purpose=tokens.PURPOSE_PASSWORD_RESET)
+    grant = tokens.issue_token(caller.db, user=user, purpose=tokens.PURPOSE_PASSWORD_RESET_GRANT)
+    expires_in = int(tokens.token_ttl(tokens.PURPOSE_PASSWORD_RESET_GRANT).total_seconds())
+    caller.db.flush()
+    _security_log.info("password_reset_otp_verified user_id=%s", user.id)
+    return {
+        "ok": True,
+        "verified": True,
+        "resetToken": grant,
+        "expiresInSeconds": expires_in,
     }
 
 
@@ -1789,27 +1891,38 @@ def reset_password(
     raw_token = (body.token or "").strip()
 
     if raw_token:
-        # Kiểm chính sách mật khẩu TRƯỚC khi tiêu thụ token: mật khẩu yếu không được làm mất liên kết hợp lệ.
+        # Kiểm chính sách mật khẩu TRƯỚC khi tiêu thụ token: mật khẩu yếu không được làm mất liên kết/grant hợp lệ.
         try:
             check_password_policy(body.newPassword)
         except WeakPasswordError as exc:
             raise HTTPException(400, str(exc)) from exc
         _ensure_admin_tables(caller.db)
-        rec = tokens.consume_token(caller.db, raw_token, purpose=tokens.PURPOSE_PASSWORD_RESET)
+        peek_uid = tokens.peek_token_user_id(
+            caller.db,
+            raw_token,
+            purposes=(tokens.PURPOSE_PASSWORD_RESET_GRANT, tokens.PURPOSE_PASSWORD_RESET),
+        )
+        if peek_uid is not None:
+            _lock_user_for_recovery(caller.db, peek_uid)
+        rec = tokens.consume_token(caller.db, raw_token, purpose=tokens.PURPOSE_PASSWORD_RESET_GRANT)
+        if rec is None:
+            rec = tokens.consume_token(caller.db, raw_token, purpose=tokens.PURPOSE_PASSWORD_RESET)
         target_user = caller.db.get(User, int(rec.user_id)) if rec is not None else None
         meta_row = _get_user_meta_row(caller.db, target_user.id) if target_user is not None else None
+        expected_email = service.normalize_email(body.email) if body.email else ""
         if (
             rec is None
             or target_user is None
             or target_user.role == "admin"
             or rec.email != target_user.email
+            or (expected_email and rec.email != expected_email)
             or (meta_row is not None and meta_row.status in ("suspended", "pending_activation"))
         ):
             raise HTTPException(400, _INVALID_RESET_TOKEN)
 
         service.set_password(caller.db, target_user, body.newPassword)
         target_user.must_change_password = False
-        tokens.revoke_user_tokens(caller.db, target_user.id, purpose=tokens.PURPOSE_PASSWORD_RESET)
+        tokens.revoke_password_reset_artifacts(caller.db, target_user.id)
         _revoke_user_sessions(caller.db, target_user.id)
         # Nhận được thư đặt lại = sở hữu hộp thư: đánh dấu email đã xác minh.
         tokens.mark_email_verified(caller.db, target_user, method="password_reset")
@@ -1831,12 +1944,14 @@ def reset_password(
 
     raise HTTPException(
         400,
-        "Vui lòng mở liên kết đặt lại mật khẩu hợp lệ trong email để đặt lại mật khẩu.",
+        "Vui lòng xác nhận mã khôi phục hoặc mở liên kết đặt lại mật khẩu hợp lệ trong email.",
     )
 
 
 class VerifyEmailBody(BaseModel):
-    token: str = Field(min_length=1, max_length=256)
+    token: str | None = Field(default=None, max_length=256)
+    code: str | None = Field(default=None, max_length=16)
+    email: str | None = Field(default=None, max_length=254)
 
 
 class ActivateAccountBody(BaseModel):
@@ -1885,7 +2000,8 @@ def activate_account(
     meta_row.updated_at = datetime.now(timezone.utc)
     tokens.mark_email_verified(caller.db, target_user, method="activation_token")
     tokens.revoke_user_tokens(caller.db, target_user.id, purpose=tokens.PURPOSE_ACCOUNT_ACTIVATION)
-    tokens.revoke_user_tokens(caller.db, target_user.id, purpose=tokens.PURPOSE_PASSWORD_RESET)
+    tokens.revoke_password_reset_artifacts(caller.db, target_user.id)
+    tokens.revoke_email_verification_artifacts(caller.db, target_user.id)
     _revoke_user_sessions(caller.db, target_user.id)
     caller.db.flush()
     _security_log.info("account_activated user_id=%s", target_user.id)
@@ -2093,16 +2209,80 @@ def _send_activation_invite_for_user(db, target: User, meta_row: UserAccountMeta
 
 @router.post("/auth/verify-email")
 def verify_email(body: VerifyEmailBody, request: Request, caller: Caller = Depends(get_caller)):
-    """Xác minh email bằng token trong thư. Chỉ nhận POST: trình quét liên kết (GET) không tiêu thụ được token."""
-    _consume_auth_rate_limit("verify_email", request)
+    """Xác minh email bằng token liên kết hoặc mã OTP 6 chữ số trong thư. Chỉ nhận POST."""
     _ensure_admin_tables(caller.db)
-    rec = tokens.consume_token(caller.db, body.token, purpose=tokens.PURPOSE_EMAIL_VERIFICATION)
-    user = caller.db.get(User, int(rec.user_id)) if rec is not None else None
-    if rec is None or user is None or rec.email != user.email:
-        raise HTTPException(400, _INVALID_VERIFY_TOKEN)
-    tokens.mark_email_verified(caller.db, user, method="email_link")
-    _security_log.info("email_verified user_id=%s", user.id)
-    return {"ok": True, "verified": True}
+    raw_token = (body.token or "").strip()
+    if raw_token:
+        _consume_auth_rate_limit("verify_email", request)
+        rec = tokens.consume_token(caller.db, raw_token, purpose=tokens.PURPOSE_EMAIL_VERIFICATION)
+        user = caller.db.get(User, int(rec.user_id)) if rec is not None else None
+        if rec is None or user is None or rec.email != user.email:
+            raise HTTPException(400, _INVALID_VERIFY_TOKEN)
+        tokens.mark_email_verified(caller.db, user, method="email_link")
+        tokens.revoke_email_verification_artifacts(caller.db, user.id)
+        _security_log.info("email_verified user_id=%s", user.id)
+        return {"ok": True, "verified": True}
+
+    raw_code = (body.code or "").strip()
+    if raw_code:
+        req_email = service.normalize_email(body.email) if body.email else ""
+        rate_key = req_email or (caller.user.email if caller.user is not None else "")
+        _consume_auth_rate_limit("verify_email_otp", request, rate_key)
+
+        if caller.user is not None:
+            if req_email and req_email != caller.user.email:
+                tokens.dummy_otp_compare()
+                raise HTTPException(400, _INVALID_VERIFY_OTP)
+            target_user: User | None = caller.user
+        elif req_email:
+            target_user = caller.db.execute(select(User).where(User.email == req_email)).scalar_one_or_none()
+        else:
+            tokens.dummy_otp_compare()
+            raise HTTPException(400, _INVALID_VERIFY_OTP)
+
+        if (
+            target_user is not None
+            and caller.user is not None
+            and caller.user.id == target_user.id
+            and tokens.is_email_verified(caller.db, target_user)
+        ):
+            return {"ok": True, "verified": True, "alreadyVerified": True}
+
+        if len(raw_code) != 6 or not (raw_code.isascii() and raw_code.isdigit()):
+            tokens.dummy_otp_compare()
+            raise HTTPException(
+                400,
+                "Mã xác minh phải gồm đúng 6 chữ số." if caller.user is not None else _INVALID_VERIFY_OTP,
+            )
+
+        if target_user is None or target_user.role == "admin":
+            tokens.dummy_otp_compare()
+            raise HTTPException(400, _INVALID_VERIFY_OTP)
+
+        rec, otp_status = tokens.verify_and_consume_otp(
+            caller.db,
+            user=target_user,
+            code=raw_code,
+            purpose=tokens.PURPOSE_EMAIL_VERIFICATION_OTP,
+        )
+        if rec is None:
+            caller.db.commit()
+            if otp_status == "exhausted":
+                raise HTTPException(400, _OTP_EXHAUSTED_MESSAGE)
+            if otp_status == "expired":
+                raise HTTPException(400, _VERIFY_OTP_EXPIRED_MESSAGE)
+            raise HTTPException(400, _INVALID_VERIFY_OTP)
+
+        tokens.mark_email_verified(caller.db, target_user, method="email_otp")
+        tokens.revoke_email_verification_artifacts(caller.db, target_user.id)
+        _clear_auth_rate_limit("verify_email_otp", request, target_user.email)
+        _security_log.info("email_verified user_id=%s method=email_otp", target_user.id)
+        return {"ok": True, "verified": True}
+
+    raise HTTPException(
+        400,
+        "Vui lòng nhập mã xác minh gồm 6 chữ số hoặc mở liên kết xác minh trong email.",
+    )
 
 
 @router.post("/auth/verify-email/resend")

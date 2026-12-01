@@ -25,10 +25,36 @@ def _ttl_label(minutes: int) -> str:
     return f"{minutes} phút"
 
 
-def _layout(*, heading: str, paragraphs: list[str], button: tuple[str, str] | None, footer: str) -> str:
+def _layout(
+    *,
+    heading: str,
+    paragraphs: list[str],
+    button: tuple[str, str] | None,
+    footer: str,
+    otp_code: str | None = None,
+    otp_label: str | None = None,
+    otp_hint: str | None = None,
+) -> str:
     body = "".join(
         f'<p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:{_INK};">{escape(p)}</p>' for p in paragraphs
     )
+    otp_block = ""
+    if otp_code is not None and otp_code.strip():
+        lbl = escape(otp_label or "Mã xác nhận gồm 6 chữ số")
+        hint = escape(otp_hint or "Không chia sẻ mã này với bất kỳ ai.")
+        code_html = escape(otp_code.strip())
+        otp_block = (
+            '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" '
+            'style="margin:6px 0 18px;"><tr>'
+            f'<td style="padding:16px 18px;background:{_CANVAS};border:1px solid #e6e6e6;'
+            'border-radius:10px;text-align:center;">'
+            f'<div style="margin:0 0 6px;font-size:12px;font-weight:600;color:{_MUTED};'
+            f'text-transform:uppercase;letter-spacing:0.06em;">{lbl}</div>'
+            f'<div style="margin:0 0 6px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;'
+            f'font-size:30px;line-height:1.25;font-weight:700;letter-spacing:0.28em;color:{_INK};">{code_html}</div>'
+            f'<div style="margin:0;font-size:12px;line-height:1.45;color:{_MUTED};">{hint}</div>'
+            "</td></tr></table>"
+        )
     cta = ""
     if button is not None:
         label, url = button
@@ -55,7 +81,7 @@ def _layout(*, heading: str, paragraphs: list[str], button: tuple[str, str] | No
         '<tr><td style="padding:28px 28px 8px;font-family:Inter,Segoe UI,Roboto,Helvetica,Arial,sans-serif;">'
         f'<p style="margin:0 0 18px;font-size:18px;font-weight:700;color:{_INK};">Axo</p>'
         f'<h1 style="margin:0 0 16px;font-size:20px;line-height:1.35;font-weight:700;color:{_INK};">{escape(heading)}</h1>'
-        f"{body}{cta}"
+        f"{body}{otp_block}{cta}"
         "</td></tr>"
         '<tr><td style="padding:0 28px 26px;font-family:Inter,Segoe UI,Roboto,Helvetica,Arial,sans-serif;">'
         f'<p style="margin:0;font-size:12px;line-height:1.5;color:{_MUTED};">{escape(footer)}</p>'
@@ -63,41 +89,92 @@ def _layout(*, heading: str, paragraphs: list[str], button: tuple[str, str] | No
     )
 
 
-def verification_email(*, to: str, display_name: str, link: str, ttl_minutes: int) -> OutgoingEmail:
+def verification_email(
+    *,
+    to: str,
+    display_name: str,
+    link: str,
+    ttl_minutes: int,
+    otp_code: str | None = None,
+    otp_ttl_minutes: int | None = None,
+) -> OutgoingEmail:
     ttl = _ttl_label(ttl_minutes)
+    otp_ttl = _ttl_label(otp_ttl_minutes if otp_ttl_minutes is not None else min(ttl_minutes, 15))
     greeting = f"Chào {display_name.strip()}," if display_name.strip() else "Chào bạn,"
-    paragraphs = [
-        greeting,
-        "Vui lòng xác minh địa chỉ email này để hoàn tất tài khoản và có thể khôi phục mật khẩu khi cần.",
-        f"Liên kết có hiệu lực trong {ttl} và chỉ dùng được một lần.",
-    ]
-    footer = "Nếu bạn không tạo tài khoản, hãy bỏ qua thư này. Tài khoản sẽ không được xác minh."
+    if otp_code:
+        paragraphs = [
+            greeting,
+            "Vui lòng nhập mã xác minh 6 chữ số bên dưới vào màn hình Xác minh email trên Axo, hoặc mở nút/liên kết dự phòng để hoàn tất xác minh địa chỉ email.",
+            f"Mã xác minh có hiệu lực trong {otp_ttl} (chỉ dùng một lần). Liên kết dự phòng có hiệu lực trong {ttl}.",
+        ]
+        otp_hint = f"Hết hạn sau {otp_ttl}. Không chia sẻ mã này với bất kỳ ai."
+        text_parts = [*paragraphs, f"Mã xác minh 6 chữ số: {otp_code.strip()}"]
+    else:
+        paragraphs = [
+            greeting,
+            "Vui lòng xác minh địa chỉ email này để hoàn tất tài khoản và có thể khôi phục mật khẩu khi cần.",
+            f"Liên kết có hiệu lực trong {ttl} và chỉ dùng được một lần.",
+        ]
+        otp_hint = None
+        text_parts = [*paragraphs]
+    footer = "Nếu bạn không tạo tài khoản, hãy bỏ qua thư này. Đội ngũ Axo sẽ không bao giờ yêu cầu bạn cung cấp mật khẩu hay mã xác minh qua tin nhắn hoặc điện thoại."
     subject = "Xác minh địa chỉ email tài khoản Axo"
-    text = "\n\n".join([*paragraphs, f"Xác minh email: {link}", footer])
+    text = "\n\n".join([*text_parts, f"Xác minh email: {link}", footer])
     return OutgoingEmail(
         to=to,
         subject=subject,
-        html=_layout(heading="Xác minh địa chỉ email", paragraphs=paragraphs, button=("Xác minh email", link),
-                     footer=footer),
+        html=_layout(
+            heading="Xác minh địa chỉ email",
+            paragraphs=paragraphs,
+            otp_code=otp_code,
+            otp_label="Mã xác minh email" if otp_code else None,
+            otp_hint=otp_hint,
+            button=("Xác minh email", link),
+            footer=footer,
+        ),
         text=text,
         category="verify_email",
     )
 
 
-def password_reset_email(*, to: str, link: str, ttl_minutes: int) -> OutgoingEmail:
+def password_reset_email(
+    *,
+    to: str,
+    link: str,
+    ttl_minutes: int,
+    otp_code: str | None = None,
+) -> OutgoingEmail:
     ttl = _ttl_label(ttl_minutes)
-    paragraphs = [
-        "Chúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản gắn với địa chỉ email này.",
-        f"Liên kết có hiệu lực trong {ttl} và chỉ dùng được một lần. Sau khi đặt lại, các phiên đăng nhập cũ sẽ bị đăng xuất.",
-    ]
-    footer = "Nếu bạn không yêu cầu, hãy bỏ qua thư này. Mật khẩu hiện tại vẫn giữ nguyên."
+    if otp_code:
+        paragraphs = [
+            "Chúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản Axo gắn với địa chỉ email này.",
+            f"Nhập mã khôi phục gồm 6 chữ số bên dưới để tiếp tục đặt mật khẩu mới (hoặc mở liên kết dự phòng nếu cần). Mã và liên kết có hiệu lực trong {ttl}, chỉ dùng một lần.",
+            "Sau khi đặt lại mật khẩu thành công, toàn bộ phiên đăng nhập cũ sẽ tự động bị đăng xuất.",
+        ]
+        otp_hint = f"Hết hạn sau {ttl}. Không chia sẻ mã này với bất kỳ ai."
+        text_parts = [*paragraphs, f"Mã khôi phục 6 chữ số: {otp_code.strip()}"]
+    else:
+        paragraphs = [
+            "Chúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản gắn với địa chỉ email này.",
+            f"Liên kết có hiệu lực trong {ttl} và chỉ dùng được một lần. Sau khi đặt lại, các phiên đăng nhập cũ sẽ bị đăng xuất.",
+        ]
+        otp_hint = None
+        text_parts = [*paragraphs]
+    footer = "Nếu bạn không yêu cầu đặt lại mật khẩu, hãy bỏ qua thư này; mật khẩu hiện tại vẫn an toàn và không chia sẻ mã khôi phục với bất kỳ ai."
     subject = "Đặt lại mật khẩu tài khoản Axo"
-    text = "\n\n".join([*paragraphs, f"Đặt lại mật khẩu: {link}", footer])
+    text = "\n\n".join([*text_parts, f"Đặt lại mật khẩu: {link}", footer])
     return OutgoingEmail(
         to=to,
         subject=subject,
-        html=_layout(heading="Đặt lại mật khẩu", paragraphs=paragraphs, button=("Đặt lại mật khẩu", link),
-                     footer=footer),
+        html=_layout(
+            heading="Đặt lại mật khẩu",
+            paragraphs=paragraphs,
+            otp_code=otp_code,
+            otp_label="Mã khôi phục mật khẩu" if otp_code else None,
+            otp_hint=otp_hint,
+            button=("Đặt lại mật khẩu", link),
+            footer=footer,
+        ),
         text=text,
         category="password_reset",
     )
