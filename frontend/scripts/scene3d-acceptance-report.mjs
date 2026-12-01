@@ -97,7 +97,6 @@ const hang = TAGS.map((t) => {
 }).join("");
 
 const html = `<!doctype html><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
  *{box-sizing:border-box}
  html,body{margin:0;background:#FAF9F7;font-family:Inter,'Segoe UI',system-ui,sans-serif;color:#171717}

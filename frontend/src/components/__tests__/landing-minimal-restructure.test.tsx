@@ -83,9 +83,10 @@ describe("AXO Landing Redesign — 5-Band Architecture, Real Samples, Studio 3D 
     }
   });
 
-  it("enforces unified motion tokens, Hero 3-layer pointer parallax + one-shot arrival (no infinite float), reduced-motion styles, Google Inter link, and strict TSX hygiene", () => {
+  it("enforces unified motion tokens, Hero 3-layer pointer parallax + one-shot arrival (no infinite float), reduced-motion styles, zero external font CDN links, and strict TSX hygiene", () => {
     const indexHtml = readFileSync(resolve(__dirname, "../../../index.html"), "utf8");
-    expect(indexHtml).toContain("fonts.googleapis.com/css2?family=Inter");
+    expect(indexHtml).not.toContain("fonts.googleapis.com");
+    expect(indexHtml).not.toContain("fonts.gstatic.com");
 
     const landingCss = readFileSync(resolve(__dirname, "../landing/landing.css"), "utf8");
     expect(landingCss).toContain("@media (prefers-reduced-motion: reduce)");
