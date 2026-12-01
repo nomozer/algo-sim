@@ -1,0 +1,592 @@
+{
+ "schema": "axo-worker-runtime-confirmation/1",
+ "subject_commit": "eb9e7254e (product frozen at b0bb8e8fa)",
+ "preregistration": "../construction-worker-isolation/WORKER_ACCEPTANCE_PREREGISTRATION.md (thresholds unchanged)",
+ "windows": {
+  "host": {
+   "platform": "win32",
+   "python": "3.12.10",
+   "cpu_count": 12,
+   "in_container": false
+  },
+  "host_noise": "Antigravity ~1 core and VS Code during the run (measured before: 4.9 CPU-s / 5 s on 12 logical CPUs)",
+  "reps": 3,
+  "clients": [
+   1,
+   4,
+   16
+  ],
+  "gates_process_2": {
+   "G1": {
+    "value_ms": 55.6,
+    "inline_ms": 1939.8,
+    "reduction": 0.971,
+    "pass": true
+   },
+   "G2": {
+    "value_ms": 17.5,
+    "inline_ms": 1013.9,
+    "pass": true
+   },
+   "G3": {
+    "value_ms": 115.8,
+    "inline_ms": 105.6,
+    "pass": true
+   },
+   "G4": {
+    "value": 6.2,
+    "inline": 6.9,
+    "pass": true
+   },
+   "G8": {
+    "tree_peak_mb": 276.7,
+    "budget_mb": 442.9,
+    "pass": true
+   },
+   "G9": {
+    "reasons_N16": [
+     "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+    ],
+    "recovery": [
+     200
+    ],
+    "pass": true
+   },
+   "G7_survivors": {
+    "inline": [],
+    "process": [],
+    "pass": true
+   },
+   "answers": {
+    "union_within_reference_answer_set": true
+   }
+  },
+  "arms": {
+   "inline:2": {
+    "health_p95_N16": 1939.8,
+    "health_p95_N16_per_rep": [
+     2326.0,
+     1624.5,
+     1939.8
+    ],
+    "auth_me_p95_N16": 1013.9,
+    "accepted_p50_N1": 105.6,
+    "accepted_rps_N16": 6.9,
+    "infra_reasons_N16": [
+     "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+    ],
+    "recovery_statuses": [
+     200
+    ],
+    "boot_to_health_s": 4.49,
+    "first_construction_request": {
+     "status": 200,
+     "ms": 1990.7
+    },
+    "memory": {
+     "sampled_tree_peak_ws_mb": 134.9,
+     "sampled_tree_peak_pss_mb": null,
+     "max_processes_seen": 2,
+     "end_tree_processes": 2,
+     "per_process_peak_mb": [
+      130.1,
+      4.8
+     ],
+     "sum_of_per_process_peaks_mb_upper_bound": 134.9,
+     "cgroup_peak_mb": null
+    },
+    "cpu_s_tree": 43.72,
+    "after_terminate_survivors": [],
+    "served_answer_set": [
+     "15a√381/127",
+     "2a",
+     "2a√5/5",
+     "3a",
+     "3a√10/10",
+     "3a√2/2",
+     "3a√3/2",
+     "45°",
+     "4a",
+     "4a√5/5",
+     "4a√57/19",
+     "4a√6/3",
+     "5a√6/9",
+     "8a√5/5",
+     "90°",
+     "a",
+     "a√13",
+     "a√29",
+     "a√3",
+     "cos²=1/12",
+     "cos²=1/13",
+     "cos²=1/26",
+     "cos²=1/3",
+     "cos²=1/5",
+     "cos²=13/25",
+     "cos²=16/19",
+     "cos²=169/225",
+     "cos²=18/23",
+     "cos²=273/289",
+     "cos²=28/31",
+     "cos²=8/35",
+     "cos²=9/169",
+     "cos²=9/17",
+     "cos²=9/25",
+     "cos²=9/259"
+    ],
+    "reps": 3
+   },
+   "process:2": {
+    "health_p95_N16": 55.6,
+    "health_p95_N16_per_rep": [
+     49.1,
+     55.6,
+     61.9
+    ],
+    "auth_me_p95_N16": 17.5,
+    "accepted_p50_N1": 115.8,
+    "accepted_rps_N16": 6.2,
+    "infra_reasons_N16": [
+     "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+    ],
+    "recovery_statuses": [
+     200
+    ],
+    "boot_to_health_s": 5.67,
+    "first_construction_request": {
+     "status": 200,
+     "ms": 1100.8
+    },
+    "memory": {
+     "sampled_tree_peak_ws_mb": 276.7,
+     "sampled_tree_peak_pss_mb": null,
+     "max_processes_seen": 4,
+     "end_tree_processes": 4,
+     "per_process_peak_mb": [
+      110.7,
+      82.7,
+      82.0,
+      4.8
+     ],
+     "sum_of_per_process_peaks_mb_upper_bound": 280.2,
+     "cgroup_peak_mb": null
+    },
+    "cpu_s_tree": 36.29,
+    "after_terminate_survivors": [],
+    "served_answer_set": [
+     "15a√381/127",
+     "2a",
+     "2a√5/5",
+     "3a",
+     "3a√10/10",
+     "3a√2/2",
+     "3a√3/2",
+     "45°",
+     "4a",
+     "4a√5/5",
+     "4a√57/19",
+     "4a√6/3",
+     "5a√6/9",
+     "8a√5/5",
+     "90°",
+     "a",
+     "a√13",
+     "a√29",
+     "a√3",
+     "cos²=1/12",
+     "cos²=1/26",
+     "cos²=1/3",
+     "cos²=1/5",
+     "cos²=13/25",
+     "cos²=16/19",
+     "cos²=169/225",
+     "cos²=18/23",
+     "cos²=273/289",
+     "cos²=9/169",
+     "cos²=9/17",
+     "cos²=9/25",
+     "cos²=9/259"
+    ],
+    "reps": 3
+   }
+  }
+ },
+ "linux_container": {
+  "image": "axo-backend:rc-eb9e7254e (backend/Dockerfile from the merged tree: non-root user `app`, healthcheck) sha256:f40575d4c873…",
+  "docker": "Docker Desktop 29.9.2 (WSL2, cgroup v2), started with owner approval and stopped afterwards",
+  "caveat": "load client inside the same container; 2 repetitions; dev-host VM, not the VPS",
+  "sizing": {
+   "2cpu_2g": "K=1 (one worker): inline:1 vs process:1",
+   "4cpu_4g": "K=2: inline:2 vs process:2"
+  },
+  "arms": {
+   "load_2cpu_2g_k1": {
+    "inline:1": {
+     "health_p95_N16": 387.1,
+     "health_p95_N16_per_rep": [
+      417.4,
+      356.9
+     ],
+     "auth_me_p95_N16": 342.4,
+     "accepted_p50_N1": 217.3,
+     "accepted_rps_N16": 3.4,
+     "infra_reasons_N16": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "recovery_statuses": [
+      200
+     ],
+     "boot_to_health_s": 3.6,
+     "first_construction_request": {
+      "status": 200,
+      "ms": 1283.3
+     },
+     "memory": {
+      "sampled_tree_peak_ws_mb": 147.7,
+      "sampled_tree_peak_pss_mb": 141.1,
+      "max_processes_seen": 1,
+      "end_tree_processes": 1,
+      "per_process_peak_mb": [
+       148.8
+      ],
+      "sum_of_per_process_peaks_mb_upper_bound": 148.8,
+      "cgroup_peak_mb": 239.1
+     },
+     "cpu_s_tree": 20.42,
+     "after_terminate_survivors": [],
+     "served_answer_set": [
+      "2a√5/5",
+      "3a",
+      "3a√2/2",
+      "45°",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "a",
+      "a√29",
+      "a√3",
+      "cos²=1/13",
+      "cos²=1/26",
+      "cos²=1/3",
+      "cos²=1/5",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=169/225",
+      "cos²=18/23",
+      "cos²=273/289",
+      "cos²=9/17",
+      "cos²=9/25"
+     ],
+     "reps": 2
+    },
+    "process:1": {
+     "health_p95_N16": 57.6,
+     "health_p95_N16_per_rep": [
+      13.4,
+      101.8
+     ],
+     "auth_me_p95_N16": 53.3,
+     "accepted_p50_N1": 116.0,
+     "accepted_rps_N16": 5.2,
+     "infra_reasons_N16": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "recovery_statuses": [
+      200
+     ],
+     "boot_to_health_s": 4.36,
+     "first_construction_request": {
+      "status": 200,
+      "ms": 1076.4
+     },
+     "memory": {
+      "sampled_tree_peak_ws_mb": 202.1,
+      "sampled_tree_peak_pss_mb": 177.2,
+      "max_processes_seen": 3,
+      "end_tree_processes": 3,
+      "per_process_peak_mb": [
+       106.3,
+       82.8,
+       13.0
+      ],
+      "sum_of_per_process_peaks_mb_upper_bound": 202.1,
+      "cgroup_peak_mb": 284.2
+     },
+     "cpu_s_tree": 18.86,
+     "after_terminate_survivors": [],
+     "served_answer_set": [
+      "2a",
+      "2a√5/5",
+      "3a",
+      "45°",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "8a√5/5",
+      "90°",
+      "a√29",
+      "cos²=1/26",
+      "cos²=1/3",
+      "cos²=1/5",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=18/23",
+      "cos²=273/289",
+      "cos²=9/25"
+     ],
+     "reps": 2
+    }
+   },
+   "load_4cpu_4g_k2": {
+    "inline:2": {
+     "health_p95_N16": 611.4,
+     "health_p95_N16_per_rep": [
+      845.9,
+      376.9
+     ],
+     "auth_me_p95_N16": 295.2,
+     "accepted_p50_N1": 112.8,
+     "accepted_rps_N16": 5.9,
+     "infra_reasons_N16": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "recovery_statuses": [
+      200
+     ],
+     "boot_to_health_s": 3.14,
+     "first_construction_request": {
+      "status": 200,
+      "ms": 1073.5
+     },
+     "memory": {
+      "sampled_tree_peak_ws_mb": 152.0,
+      "sampled_tree_peak_pss_mb": 145.4,
+      "max_processes_seen": 1,
+      "end_tree_processes": 1,
+      "per_process_peak_mb": [
+       152.1
+      ],
+      "sum_of_per_process_peaks_mb_upper_bound": 152.1,
+      "cgroup_peak_mb": 252.5
+     },
+     "cpu_s_tree": 18.67,
+     "after_terminate_survivors": [],
+     "served_answer_set": [
+      "15a√381/127",
+      "2a",
+      "2a√5/5",
+      "3a",
+      "3a√10/10",
+      "45°",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "a√13",
+      "a√29",
+      "a√3",
+      "cos²=1/12",
+      "cos²=1/26",
+      "cos²=1/3",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=169/225",
+      "cos²=273/289",
+      "cos²=9/169",
+      "cos²=9/17",
+      "cos²=9/259"
+     ],
+     "reps": 2
+    },
+    "process:2": {
+     "health_p95_N16": 50.8,
+     "health_p95_N16_per_rep": [
+      35.9,
+      65.8
+     ],
+     "auth_me_p95_N16": 8.1,
+     "accepted_p50_N1": 148.1,
+     "accepted_rps_N16": 9.7,
+     "infra_reasons_N16": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "recovery_statuses": [
+      200
+     ],
+     "boot_to_health_s": 4.03,
+     "first_construction_request": {
+      "status": 200,
+      "ms": 1024.6
+     },
+     "memory": {
+      "sampled_tree_peak_ws_mb": 286.1,
+      "sampled_tree_peak_pss_mb": 246.6,
+      "max_processes_seen": 4,
+      "end_tree_processes": 4,
+      "per_process_peak_mb": [
+       106.3,
+       85.5,
+       81.1,
+       13.2
+      ],
+      "sum_of_per_process_peaks_mb_upper_bound": 286.1,
+      "cgroup_peak_mb": 363.0
+     },
+     "cpu_s_tree": 28.66,
+     "after_terminate_survivors": [],
+     "served_answer_set": [
+      "15a√381/127",
+      "2a",
+      "2a√5/5",
+      "3a",
+      "3a√10/10",
+      "3a√2/2",
+      "3a√3/2",
+      "45°",
+      "4a",
+      "4a√5/5",
+      "4a√57/19",
+      "4a√6/3",
+      "5a√6/9",
+      "8a√5/5",
+      "90°",
+      "a√13",
+      "a√29",
+      "a√3",
+      "cos²=1/12",
+      "cos²=1/13",
+      "cos²=1/26",
+      "cos²=1/3",
+      "cos²=1/5",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=169/225",
+      "cos²=18/23",
+      "cos²=273/289",
+      "cos²=28/31",
+      "cos²=8/35",
+      "cos²=9/169",
+      "cos²=9/17",
+      "cos²=9/25",
+      "cos²=9/259"
+     ],
+     "reps": 2
+    }
+   }
+  },
+  "ipc_2cpu": {
+   "schema": "construction-ipc-exactness/1",
+   "jobs": 37,
+   "identical": 37,
+   "worker_cold_start_ms": 1956.3,
+   "ipc_overhead_ms": {
+    "p50": 1.5,
+    "p95": 36.1,
+    "max": 101.2,
+    "n": 37
+   }
+  },
+  "lifecycle_2cpu": [
+   {
+    "step": "warm_start",
+    "boot_to_health_s": 5.63,
+    "workers": 2,
+    "tree": 4
+   },
+   {
+    "step": "first_request",
+    "status": 200,
+    "answer": "3a",
+    "ms": 1026.3
+   },
+   {
+    "step": "after_idle_worker_killed",
+    "status": 200,
+    "answer": "3a",
+    "ms": 2429.1,
+    "workers": 1
+   },
+   {
+    "step": "worker_killed_during_jobs",
+    "results": [
+     {
+      "status": 200,
+      "reason_or_answer": "3a",
+      "ms": 429.5
+     },
+     {
+      "status": 503,
+      "reason_or_answer": "CONSTRUCTION_WORKER_FAILURE",
+      "ms": 430.6
+     }
+    ]
+   },
+   {
+    "step": "recovery_request",
+    "status": 200,
+    "answer": "3a",
+    "ms": 2423.0,
+    "workers": 1
+   },
+   {
+    "step": "health_after_faults",
+    "status": 200
+   },
+   {
+    "step": "graceful_stop",
+    "signal": "SIGTERM",
+    "launcher_exited": true,
+    "tree_before": [
+     "7:uvicorn",
+     "42:worker",
+     "9:/usr/local/bin/python -c from multiprocessing.resource_track"
+    ],
+    "alive_after_s": {
+     "1.5": [],
+     "5.0": [],
+     "15.0": []
+    }
+   },
+   {
+    "step": "api_interpreter_hard_killed",
+    "workers": [
+     76,
+     73
+    ],
+    "workers_alive_after_s": {
+     "1.0": [],
+     "5.0": [],
+     "15.0": []
+    }
+   }
+  ],
+  "runs": [
+   {
+    "run": "lifecycle_2cpu_2g",
+    "cpus": "2",
+    "memory": "2g",
+    "exit": 0
+   },
+   {
+    "run": "ipc_2cpu_2g",
+    "cpus": "2",
+    "memory": "2g",
+    "exit": 0
+   },
+   {
+    "run": "load_2cpu_2g_k1",
+    "cpus": "2",
+    "memory": "2g",
+    "exit": 0
+   },
+   {
+    "run": "load_4cpu_4g_k2",
+    "cpus": "4",
+    "memory": "4g",
+    "exit": 0
+   }
+  ]
+ },
+ "vps_runtime_acceptance": "NOT_MEASURED (no VPS access in this run)"
+}

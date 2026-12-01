@@ -1,0 +1,5 @@
+{"run":"lifecycle_2cpu_2g","cpus":"2","memory":"2g","exit":1}
+{"run":"ipc_2cpu_2g","cpus":"2","memory":"2g","exit":0}
+{"run":"load_2cpu_2g","cpus":"2","memory":"2g","exit":0}
+{"run":"load_4cpu_4g","cpus":"4","memory":"4g","exit":0}
+{"run":"lifecycle_2cpu_2g (rerun)","cpus":"2","memory":"2g","exit":0,"note":"first attempt exit 1: the slim image has no kill binary; benchmark script switched to os.kill; the first attempt (traceback) is kept in lifecycle_2cpu_2g.log; lifecycle_2cpu_2g.json is the rerun"}

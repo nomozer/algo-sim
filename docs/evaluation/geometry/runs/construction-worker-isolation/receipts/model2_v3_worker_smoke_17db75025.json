@@ -1,0 +1,131 @@
+{
+ "schema": "model2-v3-worker-smoke/1",
+ "artifact": "v3_s1.json",
+ "sha256_pin": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa",
+ "rows": [
+  {
+   "text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc v",
+   "inline": {
+    "status": 200,
+    "answer": "a√2",
+    "policy": {
+     "advisory_telemetry": {
+      "advisor_used": false,
+      "fallback_used": false
+     },
+     "policy_guidance": {
+      "guide_version": "policy-guided-best-first/1",
+      "model_id": "axo-construction-policy@v3_s1",
+      "beta": 0.5,
+      "first_plan_only": false,
+      "stall_expansions": null,
+      "calls": 4,
+      "failures": 0,
+      "fallback_reason": null,
+      "policy_ms_total": 0.39
+     },
+     "search_engine": "optimized",
+     "model2_policy": {
+      "mode": "trained_policy",
+      "loaded": true,
+      "load_failure": null,
+      "model_id": "axo-construction-policy@v3_s1",
+      "artifact_sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa"
+     }
+    }
+   },
+   "process": {
+    "status": 200,
+    "answer": "a√2",
+    "policy": {
+     "advisory_telemetry": {
+      "advisor_used": false,
+      "fallback_used": false
+     },
+     "policy_guidance": {
+      "guide_version": "policy-guided-best-first/1",
+      "model_id": "axo-construction-policy@v3_s1",
+      "beta": 0.5,
+      "first_plan_only": false,
+      "stall_expansions": null,
+      "calls": 4,
+      "failures": 0,
+      "fallback_reason": null,
+      "policy_ms_total": 0.563
+     },
+     "search_engine": "optimized",
+     "model2_policy": {
+      "mode": "trained_policy",
+      "loaded": true,
+      "load_failure": null,
+      "model_id": "axo-construction-policy@v3_s1",
+      "artifact_sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa"
+     }
+    }
+   },
+   "identical_bodies_without_timings": true
+  },
+  {
+   "text": "Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B, AB = a, BC = 2",
+   "inline": {
+    "status": 200,
+    "answer": "2a√5/5",
+    "policy": {
+     "advisory_telemetry": {
+      "advisor_used": false,
+      "fallback_used": false
+     },
+     "policy_guidance": {
+      "guide_version": "policy-guided-best-first/1",
+      "model_id": "axo-construction-policy@v3_s1",
+      "beta": 0.5,
+      "first_plan_only": false,
+      "stall_expansions": null,
+      "calls": 4,
+      "failures": 0,
+      "fallback_reason": null,
+      "policy_ms_total": 0.377
+     },
+     "search_engine": "optimized",
+     "model2_policy": {
+      "mode": "trained_policy",
+      "loaded": true,
+      "load_failure": null,
+      "model_id": "axo-construction-policy@v3_s1",
+      "artifact_sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa"
+     }
+    }
+   },
+   "process": {
+    "status": 200,
+    "answer": "2a√5/5",
+    "policy": {
+     "advisory_telemetry": {
+      "advisor_used": false,
+      "fallback_used": false
+     },
+     "policy_guidance": {
+      "guide_version": "policy-guided-best-first/1",
+      "model_id": "axo-construction-policy@v3_s1",
+      "beta": 0.5,
+      "first_plan_only": false,
+      "stall_expansions": null,
+      "calls": 4,
+      "failures": 0,
+      "fallback_reason": null,
+      "policy_ms_total": 0.33
+     },
+     "search_engine": "optimized",
+     "model2_policy": {
+      "mode": "trained_policy",
+      "loaded": true,
+      "load_failure": null,
+      "model_id": "axo-construction-policy@v3_s1",
+      "artifact_sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa"
+     }
+    }
+   },
+   "identical_bodies_without_timings": true
+  }
+ ]
+}

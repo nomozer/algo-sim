@@ -1,0 +1,82 @@
+{
+ "schema": "axo-run/1",
+ "wave_id": "AXO_CONSTRUCTION_WORKER_ISOLATION_INTEGRATED_CANDIDATE",
+ "run_id": "construction-worker-isolation",
+ "date": "2026-11-27",
+ "branch": "feat/axo-coordinated-hybrid-integration",
+ "worktree": "simulation-intent-slm-recovery (WT3)",
+ "start": "bdade3b20",
+ "commits": {
+  "merge_session2": "1a7d0d408",
+  "product": [
+   "09647c0d7",
+   "17db75025",
+   "052be5618",
+   "e7fe3f0e1"
+  ],
+  "preregistration": "75a62caf1",
+  "evidence": "7995492c9",
+  "freezes": [
+   "59d30d681",
+   "3a8bcf21f",
+   "6cf9a0802"
+  ],
+  "template_rebinds": [
+   "7caaa15fa",
+   "f0463e93e",
+   "531a6cf60"
+  ],
+  "full_t3_pass_subject": "531a6cf60",
+  "docs": "the run commit(s) after 531a6cf60"
+ },
+ "owner_decisions": [
+  "take over WT3",
+  "keep CACHE_VERSION 159, re-freeze",
+  "process pool default if gates pass (rollback inline)",
+  "start Docker Desktop for Linux measurement"
+ ],
+ "external_ai_calls": 0,
+ "allow_live_ai": "0",
+ "measurement_class": "INTERNAL",
+ "external_independence": "NOT_MEASURED",
+ "test_environment": {
+  "python": "D:/tmp/claude-s2-worker-venv (3.12.10, 55 packages from optimized-engine-final-runtime-closure/receipts/test_environment_freeze.txt, Pillow 12.3.0, uv pip check clean)",
+  "shared_backend_venv": "not used, not modified",
+  "docker": "Docker Desktop 29.9.2 started for the Linux runs and stopped afterwards; image axo-backend:worker-isolation-17db75025",
+  "host_notes": "another agent's vite dev server (main worktree, :3000) and a uvicorn not started by this run were running during measurements; recorded as host noise"
+ },
+ "not_changed": [
+  "main",
+  "Session 1 worktree",
+  "Session 2 worktree",
+  "registry.py",
+  "cache_identity.lock.json",
+  "CACHE_VERSION",
+  "shared backend/.venv",
+  "historical manifests and logs"
+ ],
+ "results": {
+  "full_t3": "FULL_PRODUCT_GATE_PASS on 531a6cf60 (pytest 15478 passed / 0 failed, vitest 2306/2306, build, demo 5/5, crash 6/6); two earlier FAIL attempts kept",
+  "light_route_gate": "process:2 /api/health p95 N=16: 2292 -> 31 ms (Windows), 932 -> 17 ms (Linux 4 CPU)",
+  "worker_adoption": "PROCESS_ISOLATION_PREFERRED",
+  "browser": "10/10 attempts",
+  "publication_safety": "BLOCKED by 220 historical Session 2 traceback lines (owner waiver)"
+ },
+ "deviations": [
+  "benchmark receipt light_route_benchmark_09647c0d7.json: after_terminate_survivors used a liveness check that counts exited processes still held by our handle (corrected in 17db75025; confirmation run 0 survivors)",
+  "product code changed after the main benchmark (17db75025 lifecycle fixes, 052be5618 / e7fe3f0e1 import form only); lifecycle and worker tests re-run on the final code, the load benchmark was not re-run in full (confirmation run on 17db75025)",
+  "first Linux lifecycle attempt exit 1 (no kill binary in the slim image); rerun after a harness fix; first attempt summarized in receipts/linux/lifecycle_2cpu_2g.first_attempt.txt",
+  "Linux load: 3 repetitions instead of 5, client inside the measured container",
+  "accept3/accept4 were opened in earlier runs: regression only, not blind acceptance",
+  "Full T3 ran in WT3 itself (tree clean before and after), not in a separate detached checkout"
+ ],
+ "commands": [
+  "backend: python scripts/construction_worker_benchmark.py load --arms inline:2 process:1 process:2 process:4 --clients 1 2 4 8 16 --reps 5 --write <file>",
+  "backend: python scripts/construction_worker_benchmark.py ipc --limit 200 --write <file>; ... lifecycle --write <file>",
+  "docker run --rm --cpus 2 --memory 2g --memory-swap 2g -v <backend/scripts>:/app/scripts:ro -v <corpus>/problems:/corpus/problems:ro -v <out>:/out -e AXO_BENCH_CORPUS_DIR=/corpus -w /app axo-backend:<tag> python scripts/construction_worker_benchmark.py load --arms inline:2 process:1 process:2 --clients 1 4 16 --reps 3 --write /out/<file>",
+  "backend: python scripts/construction_production_hardening.py {prospective|comparator-acceptance} --split accept4|accept3",
+  "frontend: E2E_PYTHON=<venv> [E2E_TIER_C_CORPUS=<corpus>] DATABASE_URL=sqlite:///<fresh db> node scripts/verify-session2-dynamic-construction-e2e.mjs --out-dir <attempt>",
+  "backend: python scripts/freeze_evaluation_candidate.py; python scripts/refresh_pending_templates.py --run-dir <dir> --reason <text>",
+  "frontend: ALGO_SIM_PYTHON=<venv> node scripts/full-gate.mjs --python <venv>; node --test \"scripts/*.node-test.mjs\""
+ ]
+}

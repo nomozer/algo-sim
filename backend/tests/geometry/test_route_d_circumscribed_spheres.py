@@ -123,8 +123,85 @@ def test_full_hybrid_offline_serves_circumscribed_sphere_and_classifies_non_cosp
 @pytest.mark.parametrize("cid,payload,want_code", P.NEGATIVE_CASES, ids=[x[0] for x in P.NEGATIVE_CASES])
 def test_circumscribed_sphere_negatives_refuse_fail_closed(cid: str, payload: dict, want_code: str) -> None:
     r = run_typed_fact_next_v2_route(payload)
+    if cid == "cs.neg.non_euclidean_equilateral_base":
+        from fractions import Fraction
+
+        from app.simulation.geometry.radical import parse_exact
+
+        assert r.status == "SERVED" and r.kernel_check is True, (cid, r.code, r.reason)
+        assert r.answers.get("mg1") == "4/3", r.answers
+        assert parse_exact(r.answer_exact["mg1"]["coef"]) == Fraction(4, 3), r.answer_exact
+        assert r.scene3d is not None and r.scene3d.get("chart_metric"), cid
+        return
     assert r.status == "REFUSED" and not r.answer_exact and r.scene3d is None, cid
     assert r.code == want_code, (cid, r.code, r.reason)
+
+
+def test_non_euclidean_inscribed_sphere_and_axial_solids_still_refuse() -> None:
+    from fractions import Fraction
+
+    from app.ai.local_geometry_parser import LOCAL_PARSE_COMPLETE, parse_geometry_problem_locally
+    from app.simulation.geometry import curved as CV, metric as M
+    from app.simulation.geometry.exact import GeometryError, Plane3, Vec3
+    from app.simulation.semantic_program.contract import SemanticProgramSpec
+    from app.simulation.semantic_program.interpreter import SemanticProgramInterpreter
+
+    inscribed_text = (
+        "Cho hình chóp tam giác đều S.ABC có cạnh đáy bằng 2, chiều cao hình chóp bằng 2. "
+        "Tính bán kính mặt cầu nội tiếp hình chóp S.ABC."
+    )
+    parsed = parse_geometry_problem_locally(inscribed_text)
+    assert parsed.status == LOCAL_PARSE_COMPLETE and parsed.payload is not None, (parsed.status, parsed.reason_code)
+    r_ins = run_typed_fact_next_v2_route(parsed.payload)
+    assert r_ins.status == "REFUSED" and r_ins.code == M.ERR_CAN_EUCLID, (r_ins.status, r_ins.code, r_ins.reason)
+
+    one, zero = Fraction(1), Fraction(0)
+    non_euclid = M.Metric(((one, Fraction(1, 2), zero), (Fraction(1, 2), one, zero), (zero, zero, one)))
+
+    def _ir_spec(curved_kind: str, with_top: bool) -> SemanticProgramSpec:
+        decls = [
+            {"name": "O", "type": "point3", "initial_value": [0, 0, 0]},
+            {"name": "A", "type": "point3", "initial_value": [1, 0, 0]},
+            {"name": "obj", "type": "curved_solid"},
+        ]
+        stmt: dict[str, object] = {
+            "kind": "construct_curved_solid",
+            "target_var": "obj",
+            "curved_kind": curved_kind,
+            "anchor": "O",
+            "rim_point": "A",
+        }
+        if with_top:
+            decls.append({"name": "Ot", "type": "point3", "initial_value": [0, 0, 2]})
+            stmt["apex_or_top"] = "Ot"
+        return SemanticProgramSpec.model_validate(
+            {
+                "spec_version": "1.0",
+                "title": "Non-Euclidean metric guard check",
+                "description": "Verify axial solids remain refused under non-Euclidean Gram charts.",
+                "pedagogical_intent": "Metric scoping guard verification.",
+                "memory_declarations": decls,
+                "statements": [stmt],
+                "visual_bindings": {"containers": [], "pointers": [], "value_boxes": []},
+            }
+        )
+
+    for axial_kind in ("cylinder", "cone"):
+        with pytest.raises(GeometryError) as exc_info:
+            with M.using(non_euclid):
+                SemanticProgramInterpreter().execute(_ir_spec(axial_kind, with_top=True))
+        assert exc_info.value.code == M.ERR_CAN_EUCLID, (axial_kind, exc_info.value.code)
+
+    with M.using(non_euclid):
+        res_ball = SemanticProgramInterpreter().execute(_ir_spec("ball", with_top=False))
+        assert res_ball.final_memory["obj"].radius_sq == one
+
+    cyl = CV.CurvedSolid("cylinder", Vec3.of(0, 0, 0), Vec3.of(0, 0, 2), Vec3.of(1, 0, 0))
+    oblique_plane = Plane3(Vec3.of(0, 0, 1), Vec3.of(0, 1, 1))
+    with pytest.raises(GeometryError) as ell_exc:
+        with M.using(non_euclid):
+            CV.intersect_plane_curved_ellipse(cyl, oblique_plane)
+    assert ell_exc.value.code == M.ERR_CAN_EUCLID, ell_exc.value.code
 
 
 def test_circumscribed_sphere_scope_controls_serve() -> None:

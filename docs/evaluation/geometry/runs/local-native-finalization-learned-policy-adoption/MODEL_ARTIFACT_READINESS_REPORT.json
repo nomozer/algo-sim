@@ -1,0 +1,2634 @@
+{
+  "schema_version": "axo-model-artifact-readiness-report/1",
+  "generated_at_utc": "2026-12-01T08:13:19.137963Z",
+  "external_ai_calls": 0,
+  "external_backup_status": "EXTERNAL_BACKUP_NOT_CONFIGURED",
+  "storage_architecture": "file_storage_weights + sidecar_manifests + env_selection (no_db_migration)",
+  "backup_restore_operator_instructions": [
+    "1. Never upload model weights to unapproved third-party services or copy only within the same failing drive as an external backup.",
+    "2. Supply an Owner-approved external object store or offline removable archive target outside the host volume.",
+    "3. Export `models/` (AxoV9, AxoV7, base GGUF), `archives/` (win-cpu-x64, ubuntu-x64), `adapters/`, `training/datasets*`, `model2-policy/`, and shipped `backend/app/simulation/construction/policy_artifacts/` together with SHA-256 manifest verification via `manage_model_artifacts.py --verify-backup-restore`."
+  ],
+  "missing_training_prerequisites": {
+    "base_hf_local_dir": {
+      "status": "MISSING",
+      "impact": "MISSING: Historical Qwen/Qwen3-0.6B HuggingFace base directory is absent locally. Cannot re-run HF->LoRA training or resume old optimizer run without a separate, explicitly authorized online provisioning step. Zero impact on local inference or fine-tuned GGUF serving (AxoV9/AxoV7 merged Q4_K_M & F16 GGUF and final LoRA adapter weights are PRESENT)."
+    },
+    "v9_trainer_state": {
+      "status": "MISSING",
+      "impact": "MISSING: Optimizer/scheduler step state `trainer_state.pt` from the completed AxoV9 LoRA run is absent (not fabricated). Exact mid-epoch resumption of the historical V9 optimizer run is not possible, while final best LoRA weights (`v9_lora_best`) and merged GGUFs (`v9_f16_gguf`, `Qwen3-0.6B-AxoV9-Q4_K_M.gguf`) remain intact."
+    },
+    "synthetic_trainer_state_fabricated": false
+  },
+  "unified_manifest_summary": {
+    "model_entries_count": 33,
+    "models": [
+      {
+        "model_id": "axo-model1-text-extractor",
+        "model_role": "local_vietnamese_geometry_slm_extractor",
+        "model_version": "qwen3-0.6b-q4_k_m",
+        "architecture": "qwen3-0.6B",
+        "base_model": "unsloth/Qwen3-0.6B-GGUF",
+        "parent_version": null,
+        "artifact_type": "runtime_gguf",
+        "artifact_format": "gguf",
+        "artifact_path": "%LOCALAPPDATA%\\axo-slm\\models\\qwen3-0.6b-q4_k_m\\Qwen3-0.6B-Q4_K_M.gguf",
+        "artifact_size_bytes": 396705472,
+        "artifact_sha256": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+        "training_run_id": null,
+        "dataset_version": null,
+        "dataset_sha256": null,
+        "training_config": null,
+        "source_commit": "03e5f6c057f3437339e296c9058527de8fe23bad",
+        "runtime_requirements": {
+          "runtime": "llama.cpp",
+          "release_tag": "b12470",
+          "platforms": [
+            "win-cpu-x64",
+            "ubuntu-x64"
+          ]
+        },
+        "schema_compatibility": "typed-fact-next/2",
+        "operator_contract": null,
+        "evaluation_status": "RETAINED_ROLLBACK_REFERENCE",
+        "lifecycle_state": "PRESENT_VERIFIED",
+        "created_at": "2026-12-01T08:12:45.895515Z"
+      },
+      {
+        "model_id": "axo-model1-text-extractor",
+        "model_role": "local_vietnamese_geometry_slm_extractor",
+        "model_version": "qwen3-0.6b-axo-v7-q4_k_m",
+        "architecture": "qwen3-0.6B",
+        "base_model": "Qwen/Qwen3-0.6B",
+        "parent_version": "qwen3-0.6b-q4_k_m",
+        "artifact_type": "runtime_gguf",
+        "artifact_format": "gguf",
+        "artifact_path": "%LOCALAPPDATA%\\axo-slm\\models\\qwen3-0.6b-axo-v7-q4_k_m\\Qwen3-0.6B-AxoV7-Q4_K_M.gguf",
+        "artifact_size_bytes": 396704736,
+        "artifact_sha256": "36e784d135627225e0b9c11b097c9a36222ee1e0e3f6f1d6116cc3060ac5e148",
+        "training_run_id": "axov7-lora-b12470",
+        "dataset_version": "datasets_v7",
+        "dataset_sha256": "5dbdb22f0e9354f3ccc3197fafe65b395d1ab3391a2c77cc5c428034b5ffe42c",
+        "training_config": {
+          "quantization": "Q4_K_M",
+          "lora_merged": true
+        },
+        "source_commit": "03e5f6c057f3437339e296c9058527de8fe23bad",
+        "runtime_requirements": {
+          "runtime": "llama.cpp",
+          "release_tag": "b12470",
+          "platforms": [
+            "win-cpu-x64",
+            "ubuntu-x64"
+          ]
+        },
+        "schema_compatibility": "typed-fact-next/2",
+        "operator_contract": null,
+        "evaluation_status": "RETAINED_ROLLBACK_REFERENCE",
+        "lifecycle_state": "PRESENT_VERIFIED",
+        "created_at": "2026-12-01T08:12:45.895515Z"
+      },
+      {
+        "model_id": "axo-model1-text-extractor",
+        "model_role": "local_vietnamese_geometry_slm_extractor",
+        "model_version": "qwen3-0.6b-axo-v9-q4_k_m",
+        "architecture": "qwen3-0.6B",
+        "base_model": "Qwen/Qwen3-0.6B",
+        "parent_version": "qwen3-0.6b-axo-v7-q4_k_m",
+        "artifact_type": "runtime_gguf",
+        "artifact_format": "gguf",
+        "artifact_path": "%LOCALAPPDATA%\\axo-slm\\models\\qwen3-0.6b-axo-v9-q4_k_m\\Qwen3-0.6B-AxoV9-Q4_K_M.gguf",
+        "artifact_size_bytes": 396704736,
+        "artifact_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+        "training_run_id": "axov9-lora-b12470",
+        "dataset_version": "datasets_v9",
+        "dataset_sha256": "4432a5c7bb470750df84c5d8eaa1cde9212849e1cd0f354af8954aa05a882342",
+        "training_config": {
+          "quantization": "Q4_K_M",
+          "lora_merged": true
+        },
+        "source_commit": "03e5f6c057f3437339e296c9058527de8fe23bad",
+        "runtime_requirements": {
+          "runtime": "llama.cpp",
+          "release_tag": "b12470",
+          "platforms": [
+            "win-cpu-x64",
+            "ubuntu-x64"
+          ]
+        },
+        "schema_compatibility": "typed-fact-next/2",
+        "operator_contract": null,
+        "evaluation_status": "PROVEN_LOCAL_SLM_DEFAULT_IN_LOCAL_FIRST",
+        "lifecycle_state": "SELECTED_AND_ACTIVE",
+        "created_at": "2026-12-01T08:12:45.895515Z"
+      },
+      {
+        "model_id": "axo-model1-text-extractor",
+        "model_role": "local_vietnamese_geometry_slm_extractor",
+        "model_version": "qwen2.5-0.5b-instruct-q4_k_m",
+        "architecture": "qwen2.5-0.5B",
+        "base_model": "Qwen/Qwen3-0.6B",
+        "parent_version": null,
+        "artifact_type": "runtime_gguf",
+        "artifact_format": "gguf",
+        "artifact_path": "%LOCALAPPDATA%\\axo-slm\\models\\qwen2.5-0.5b-instruct-q4_k_m\\qwen2.5-0.5b-instruct-q4_k_m.gguf",
+        "artifact_size_bytes": 491400032,
+        "artifact_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        "training_run_id": null,
+        "dataset_version": null,
+        "dataset_sha256": null,
+        "training_config": null,
+        "source_commit": "03e5f6c057f3437339e296c9058527de8fe23bad",
+        "runtime_requirements": {
+          "runtime": "llama.cpp",
+          "release_tag": "b12470",
+          "platforms": [
+            "win-cpu-x64",
+            "ubuntu-x64"
+          ]
+        },
+        "schema_compatibility": "typed-fact-next/2",
+        "operator_contract": null,
+        "evaluation_status": "RETAINED_ROLLBACK_REFERENCE",
+        "lifecycle_state": "PRESENT_VERIFIED",
+        "created_at": "2026-12-01T08:12:45.895515Z"
+      },
+      {
+        "model_id": "axo-construction-policy",
+        "model_role": "dynamic_construction_action_ranking_policy",
+        "model_version": "v5",
+        "architecture": {
+          "hidden": 16,
+          "type": "mlp_tanh"
+        },
+        "base_model": null,
+        "parent_version": "v5_r1_mlp16_lr0005_ctg05_s1",
+        "artifact_type": "runtime_policy_weights",
+        "artifact_format": "construction-policy-artifact/1",
+        "artifact_path": "backend\\app\\simulation\\construction\\policy_artifacts\\axo-construction-policy-v5.json",
+        "artifact_size_bytes": 35804,
+        "artifact_sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+        "training_run_id": "model2-v5-corrective-s1",
+        "dataset_version": "v5_integrated",
+        "dataset_sha256": "733271773bca17bec5cea16526d1946b93d526bf0e88edfc2b9cd63d3ca9e6eb",
+        "training_config": {
+          "ctg_temp": 0.5,
+          "epochs": 25,
+          "hidden": 16,
+          "l2": 0.0001,
+          "lr": 0.003,
+          "seed": 3,
+          "warm_start": false
+        },
+        "source_commit": "03e5f6c057f3437339e296c9058527de8fe23bad",
+        "runtime_requirements": {
+          "engine": "DynamicConstructionPlanner",
+          "env_flag": "AXO_MODEL2_ADVISOR_MODE=trained_policy"
+        },
+        "schema_compatibility": "construction-policy-features/1",
+        "operator_contract": "a6dd514b48a50638",
+        "evaluation_status": "PIN_V5_OPT_IN_KEEP_M0_OPTIMIZED_DEFAULT_OFF",
+        "lifecycle_state": "SELECTED_OPT_IN_NOT_DEFAULT",
+        "created_at": "2026-12-01T08:12:45.895515Z"
+      },
+      {
+        "model_id": "axo-construction-policy",
+        "model_role": "dynamic_construction_action_ranking_policy",
+        "model_version": "v3_s1",
+        "architecture": {
+          "hidden": 0,
+          "type": "linear"
+        },
+        "base_model": null,
+        "parent_version": "v2",
+        "artifact_type": "historical_policy_weights",
+        "artifact_format": "construction-policy-artifact/1",
+        "artifact_path": "backend\\app\\simulation\\construction\\policy_artifacts\\axo-construction-policy-v3_s1.json",
+        "artifact_size_bytes": 6572,
+        "artifact_sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa",
+        "training_run_id": "model2-v3-corrective-s1",
+        "dataset_version": "train_v3",
+        "dataset_sha256": "f0e57a10ea90b0d2b8ee8a5ed370d3769596da988c052a04a17d75dcf464cb2d",
+        "training_config": {
+          "ctg_temp": 0.0,
+          "epochs": 30,
+          "hidden": 0,
+          "l2": 0.0001,
+          "loss": "listwise_softmax_cross_entropy(target=uniform over PREFERRED_VERIFIED)",
+          "lr": 0.003,
+          "optimizer": "Adam(0.9,0.999,1e-8)",
+          "seed": 1,
+          "selection": "min train loss"
+        },
+        "source_commit": "03e5f6c057f3437339e296c9058527de8fe23bad",
+        "runtime_requirements": {
+          "engine": "DynamicConstructionPlanner",
+          "active_runtime": "FAIL_CLOSED_69_VS_86_DIM"
+        },
+        "schema_compatibility": "construction-policy-features/1",
+        "operator_contract": "dd2bb4efebf760a4",
+        "evaluation_status": "RETAINED_HISTORICAL_69DIM_FAIL_CLOSED",
+        "lifecycle_state": "PRESERVED_LEGACY_FAIL_CLOSED",
+        "created_at": "2026-12-01T08:12:45.895515Z"
+      },
+      {
+        "model_id": "axo-construction-policy",
+        "model_role": "dynamic_construction_action_ranking_policy",
+        "model_version": "g_handcrafted-research-store",
+        "architecture": {
+          "hidden": 0,
+          "type": "linear"
+        },
+        "base_model": null,
+        "parent_version": null,
+        "artifact_type": "research_policy_weights",
+        "artifact_format": "construction-policy-artifact/1",
+        "artifact_path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\g_handcrafted.json",
+        "artifact_size_bytes": 3586,
+        "artifact_sha256": "691cb25b33986d9d59c5f259e97d635435cb2386503c77f2e9a5c03cfd47f001",
+        "training_run_id": "model2-g_handcrafted",
+        "dataset_version": null,
+        "dataset_sha256": null,
+        "training_config": null,
+        "source_commit": "03e5f6c057f3437339e296c9058527de8fe23bad",
+        "runtime_requirements": {
+          "engine": "DynamicConstructionPlanner",
+          "default": "off"
+        },
+        "schema_compatibility": "construction-policy-features/1",
+        "operator_contract": "dd2bb4efebf760a4",
+        "evaluation_status": "DETERMINISTIC_BASELINE_ARM_G",
+        "lifecycle_state": "PRESERVED_RESEARCH_ARCHIVE",
+        "created_at": "2026-12-01T08:12:45.895515Z"
+      },
+      {
+        "model_id": "axo-construction-policy",
+        "model_role": "dynamic_construction_action_ranking_policy",
+        "model_version": "v1-research-store",
+        "architecture": {
+          "hidden": 0,
+          "type": "linear"
+        },
+        "base_model": null,
+        "parent_version": null,
+        "artifact_type": "research_policy_weights",
+        "artifact_format": "construction-policy-artifact/1",
+        "artifact_path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v1.json",
+        "artifact_size_bytes": 6587,
+        "artifact_sha256": "f4885ed2ef1e8857ad26e24c35fb1ba673d6baa2ed762f89a28e8f6e73b27446",
+        "training_run_id": "model2-v1",
+        "dataset_version": null,
+        "dataset_sha256": "729b7c41d7bdcc05bd70013569340d6b710620a2b1d482c4254d7fe0de54b1dd",
+        "training_config": {
+          "epochs": 30,
+          "hidden": 0,
+          "l2": 0.0001,
+          "loss": "listwise_softmax_cross_entropy(target=uniform over PREFERRED_VERIFIED)",
+          "lr": 0.003,
+          "optimizer": "Adam(0.9,0.999,1e-8)",
+          "seed": 1,
+          "selection": "min validation listwise loss"
+        },
+        "source_commit": "03e5f6c057f3437339e296c9058527de8fe23bad",
+        "runtime_requirements": {
+          "engine": "DynamicConstructionPlanner",
+          "default": "off"
+        },
+        "schema_compatibility": "construction-policy-features/1",
+        "operator_contract": "dd2bb4efebf760a4",
+        "evaluation_status": "SUPERSEDED",
+        "lifecycle_state": "PRESERVED_RESEARCH_ARCHIVE",
+        "created_at": "2026-12-01T08:12:45.895515Z"
+      },
+      {
+        "model_id": "axo-construction-policy",
+        "model_role": "dynamic_construction_action_ranking_policy",
+        "model_version": "v2-research-store",
+        "architecture": {
+          "hidden": 0,
+          "type": "linear"
+        },
+        "base_model": null,
+        "parent_version": "v1",
+        "artifact_type": "research_policy_weights",
+        "artifact_format": "construction-policy-artifact/1",
+        "artifact_path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v2.json",
+        "artifact_size_bytes": 6564,
+        "artifact_sha256": "c1a8c25fe9eab87fb850491716dc5a6a91b2dbc0364cc371dfc230593fef9f85",
+        "training_run_id": "model2-v2",
+        "dataset_version": null,
+        "dataset_sha256": "a5e0aff4e6a070faaa5cfb5dfb59201ce37ff5ac1d031f699e67fb5340ca544c",
+        "training_config": {
+          "ctg_temp": 0.0,
+          "epochs": 30,
+          "hidden": 0,
+          "l2": 0.0001,
+          "loss": "listwise_softmax_cross_entropy(target=uniform over PREFERRED_VERIFIED)",
+          "lr": 0.003,
+          "optimizer": "Adam(0.9,0.999,1e-8)",
+          "seed": 1,
+          "selection": "min train loss"
+        },
+        "source_commit": "03e5f6c057f3437339e296c9058527de8fe23bad",
+        "runtime_requirements": {
+          "engine": "DynamicConstructionPlanner",
+          "default": "off"
+        },
+        "schema_compatibility": "construction-policy-features/1",
+        "operator_contract": "dd2bb4efebf760a4",
+        "evaluation_status": "RETAINED_REFERENCE",
+        "lifecycle_state": "PRESERVED_RESEARCH_ARCHIVE",
+        "created_at": "2026-12-01T08:12:45.895515Z"
+      },
+      {
+        "model_id": "axo-construction-policy",
+        "model_role": "dynamic_construction_action_ranking_policy",
+        "model_version": "v2_ctg-research-store",
+        "architecture": {
+          "hidden": 0,
+          "type": "linear"
+        },
+        "base_model": null,
+        "parent_version": "v1",
+        "artifact_type": "research_policy_weights",
+        "artifact_format": "construction-policy-artifact/1",
+        "artifact_path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v2_ctg.json",
+        "artifact_size_bytes": 6603,
+        "artifact_sha256": "cbaab9e253dbe8caf19e8ea491dd529c6040231b3231cf2b5365ada73cea1717",
+        "training_run_id": "model2-v2_ctg",
+        "dataset_version": null,
+        "dataset_sha256": "a5e0aff4e6a070faaa5cfb5dfb59201ce37ff5ac1d031f699e67fb5340ca544c",
+        "training_config": {
+          "ctg_temp": 1.0,
+          "epochs": 30,
+          "hidden": 0,
+          "l2": 0.0001,
+          "loss": "listwise_softmax_cross_entropy(target∝exp(-1.0·(cost_to_go-min)) over PREFERRED_VERIFIED)",
+          "lr": 0.003,
+          "optimizer": "Adam(0.9,0.999,1e-8)",
+          "seed": 1,
+          "selection": "min train loss"
+        },
+        "source_commit": "03e5f6c057f3437339e296c9058527de8fe23bad",
+        "runtime_requirements": {
+          "engine": "DynamicConstructionPlanner",
+          "default": "off"
+        },
+        "schema_compatibility": "construction-policy-features/1",
+        "operator_contract": "dd2bb4efebf760a4",
+        "evaluation_status": "ABLATION",
+        "lifecycle_state": "PRESERVED_RESEARCH_ARCHIVE",
+        "created_at": "2026-12-01T08:12:45.895515Z"
+      },
+      {
+        "model_id": "axo-construction-policy",
+        "model_role": "dynamic_construction_action_ranking_policy",
+        "model_version": "v2_datactl-research-store",
+        "architecture": {
+          "hidden": 0,
+          "type": "linear"
+        },
+        "base_model": null,
+        "parent_version": "v1",
+        "artifact_type": "research_policy_weights",
+        "artifact_format": "construction-policy-artifact/1",
+        "artifact_path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v2_datactl.json",
+        "artifact_size_bytes": 6585,
+        "artifact_sha256": "35c181f638415c14121b1bad435f5dac37aeaac2658267927a3dc7501026b44f",
+        "training_run_id": "model2-v2_datactl",
+        "dataset_version": null,
+        "dataset_sha256": "1a5e135df68c18c26def4a350264c26c7105c07499158280a2ae34c2473a28c3",
+        "training_config": {
+          "ctg_temp": 0.0,
+          "epochs": 30,
+          "hidden": 0,
+          "l2": 0.0001,
+          "loss": "listwise_softmax_cross_entropy(target=uniform over PREFERRED_VERIFIED)",
+          "lr": 0.003,
+          "optimizer": "Adam(0.9,0.999,1e-8)",
+          "seed": 1,
+          "selection": "min train loss"
+        },
+        "source_commit": "03e5f6c057f3437339e296c9058527de8fe23bad",
+        "runtime_requirements": {
+          "engine": "DynamicConstructionPlanner",
+          "default": "off"
+        },
+        "schema_compatibility": "construction-policy-features/1",
+        "operator_contract": "dd2bb4efebf760a4",
+        "evaluation_status": "ABLATION",
+        "lifecycle_state": "PRESERVED_RESEARCH_ARCHIVE",
+        "created_at": "2026-12-01T08:12:45.895515Z"
+      },
+      {
+        "model_id": "axo-construction-policy",
+        "model_role": "dynamic_construction_action_ranking_policy",
+        "model_version": "v2_negated-research-store",
+        "architecture": {
+          "hidden": 0,
+          "type": "linear"
+        },
+        "base_model": null,
+        "parent_version": "v2",
+        "artifact_type": "research_policy_weights",
+        "artifact_format": "construction-policy-artifact/1",
+        "artifact_path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v2_negated.json",
+        "artifact_size_bytes": 6440,
+        "artifact_sha256": "b167ddc7866874a213ee460f2c8e6e633b1991dc0d49f5df0176cbe8ebcb222f",
+        "training_run_id": "model2-v2_negated",
+        "dataset_version": null,
+        "dataset_sha256": "a5e0aff4e6a070faaa5cfb5dfb59201ce37ff5ac1d031f699e67fb5340ca544c",
+        "training_config": {
+          "fixture": "negated weights for recovery testing; never a product candidate"
+        },
+        "source_commit": "03e5f6c057f3437339e296c9058527de8fe23bad",
+        "runtime_requirements": {
+          "engine": "DynamicConstructionPlanner",
+          "default": "off"
+        },
+        "schema_compatibility": "construction-policy-features/1",
+        "operator_contract": "dd2bb4efebf760a4",
+        "evaluation_status": "TEST_FIXTURE",
+        "lifecycle_state": "PRESERVED_RESEARCH_ARCHIVE",
+        "created_at": "2026-12-01T08:12:45.895515Z"
+      },
+      {
+        "model_id": "axo-construction-policy",
+        "model_role": "dynamic_construction_action_ranking_policy",
+        "model_version": "v3_ctg-research-store",
+        "architecture": {
+          "hidden": 0,
+          "type": "linear"
+        },
+        "base_model": null,
+        "parent_version": "v2",
+        "artifact_type": "research_policy_weights",
+        "artifact_format": "construction-policy-artifact/1",
+        "artifact_path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v3_ctg.json",
+        "artifact_size_bytes": 6595,
+        "artifact_sha256": "091c726589f34a73ec5c2caf59e9f9f5388806d381f4d9b2920805a689d16121",
+        "training_run_id": "model2-v3_ctg",
+        "dataset_version": null,
+        "dataset_sha256": "f0e57a10ea90b0d2b8ee8a5ed370d3769596da988c052a04a17d75dcf464cb2d",
+        "training_config": {
+          "ctg_temp": 1.0,
+          "epochs": 30,
+          "hidden": 0,
+          "l2": 0.0001,
+          "loss": "listwise_softmax_cross_entropy(target∝exp(-1.0·(cost_to_go-min)) over PREFERRED_VERIFIED)",
+          "lr": 0.003,
+          "optimizer": "Adam(0.9,0.999,1e-8)",
+          "seed": 1,
+          "selection": "min train loss"
+        },
+        "source_commit": "03e5f6c057f3437339e296c9058527de8fe23bad",
+        "runtime_requirements": {
+          "engine": "DynamicConstructionPlanner",
+          "default": "off"
+        },
+        "schema_compatibility": "construction-policy-features/1",
+        "operator_contract": "dd2bb4efebf760a4",
+        "evaluation_status": "SECONDARY_ABLATION_NOT_A_CANDIDATE",
+        "lifecycle_state": "PRESERVED_RESEARCH_ARCHIVE",
+        "created_at": "2026-12-01T08:12:45.895515Z"
+      },
+      {
+        "model_id": "axo-construction-policy",
+        "model_role": "dynamic_construction_action_ranking_policy",
+        "model_version": "v3_s1-research-store",
+        "architecture": {
+          "hidden": 0,
+          "type": "linear"
+        },
+        "base_model": null,
+        "parent_version": "v2",
+        "artifact_type": "research_policy_weights",
+        "artifact_format": "construction-policy-artifact/1",
+        "artifact_path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v3_s1.json",
+        "artifact_size_bytes": 6572,
+        "artifact_sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa",
+        "training_run_id": "model2-v3_s1",
+        "dataset_version": null,
+        "dataset_sha256": "f0e57a10ea90b0d2b8ee8a5ed370d3769596da988c052a04a17d75dcf464cb2d",
+        "training_config": {
+          "ctg_temp": 0.0,
+          "epochs": 30,
+          "hidden": 0,
+          "l2": 0.0001,
+          "loss": "listwise_softmax_cross_entropy(target=uniform over PREFERRED_VERIFIED)",
+          "lr": 0.003,
+          "optimizer": "Adam(0.9,0.999,1e-8)",
+          "seed": 1,
+          "selection": "min train loss"
+        },
+        "source_commit": "03e5f6c057f3437339e296c9058527de8fe23bad",
+        "runtime_requirements": {
+          "engine": "DynamicConstructionPlanner",
+          "default": "off"
+        },
+        "schema_compatibility": "construction-policy-features/1",
+        "operator_contract": "dd2bb4efebf760a4",
+        "evaluation_status": "V3_EXPERIMENTAL_CANDIDATE",
+        "lifecycle_state": "PRESERVED_RESEARCH_ARCHIVE",
+        "created_at": "2026-12-01T08:12:45.895515Z"
+      },
+      {
+        "model_id": "axo-construction-policy",
+        "model_role": "dynamic_construction_action_ranking_policy",
+        "model_version": "v3_s2-research-store",
+        "architecture": {
+          "hidden": 0,
+          "type": "linear"
+        },
+        "base_model": null,
+        "parent_version": "v2",
+        "artifact_type": "research_policy_weights",
+        "artifact_format": "construction-policy-artifact/1",
+        "artifact_path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v3_s2.json",
+        "artifact_size_bytes": 6580,
+        "artifact_sha256": "78b93009f12184d4e2585cd3860b1666b6766531db0c1b77d4c558779b1d131e",
+        "training_run_id": "model2-v3_s2",
+        "dataset_version": null,
+        "dataset_sha256": "f0e57a10ea90b0d2b8ee8a5ed370d3769596da988c052a04a17d75dcf464cb2d",
+        "training_config": {
+          "ctg_temp": 0.0,
+          "epochs": 30,
+          "hidden": 0,
+          "l2": 0.0001,
+          "loss": "listwise_softmax_cross_entropy(target=uniform over PREFERRED_VERIFIED)",
+          "lr": 0.003,
+          "optimizer": "Adam(0.9,0.999,1e-8)",
+          "seed": 2,
+          "selection": "min train loss"
+        },
+        "source_commit": "03e5f6c057f3437339e296c9058527de8fe23bad",
+        "runtime_requirements": {
+          "engine": "DynamicConstructionPlanner",
+          "default": "off"
+        },
+        "schema_compatibility": "construction-policy-features/1",
+        "operator_contract": "dd2bb4efebf760a4",
+        "evaluation_status": "SEED_STABILITY_ONLY",
+        "lifecycle_state": "PRESERVED_RESEARCH_ARCHIVE",
+        "created_at": "2026-12-01T08:12:45.895515Z"
+      },
+      {
+        "model_id": "axo-construction-policy",
+        "model_role": "dynamic_construction_action_ranking_policy",
+        "model_version": "v3_s3-research-store",
+        "architecture": {
+          "hidden": 0,
+          "type": "linear"
+        },
+        "base_model": null,
+        "parent_version": "v2",
+        "artifact_type": "research_policy_weights",
+        "artifact_format": "construction-policy-artifact/1",
+        "artifact_path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v3_s3.json",
+        "artifact_size_bytes": 6572,
+        "artifact_sha256": "7021dadc707511a2d9dc1b1508e3984d7c489fb017187ad9882e458a9ba9c352",
+        "training_run_id": "model2-v3_s3",
+        "dataset_version": null,
+        "dataset_sha256": "f0e57a10ea90b0d2b8ee8a5ed370d3769596da988c052a04a17d75dcf464cb2d",
+        "training_config": {
+          "ctg_temp": 0.0,
+          "epochs": 30,
+          "hidden": 0,
+          "l2": 0.0001,
+          "loss": "listwise_softmax_cross_entropy(target=uniform over PREFERRED_VERIFIED)",
+          "lr": 0.003,
+          "optimizer": "Adam(0.9,0.999,1e-8)",
+          "seed": 3,
+          "selection": "min train loss"
+        },
+        "source_commit": "03e5f6c057f3437339e296c9058527de8fe23bad",
+        "runtime_requirements": {
+          "engine": "DynamicConstructionPlanner",
+          "default": "off"
+        },
+        "schema_compatibility": "construction-policy-features/1",
+        "operator_contract": "dd2bb4efebf760a4",
+        "evaluation_status": "SEED_STABILITY_ONLY",
+        "lifecycle_state": "PRESERVED_RESEARCH_ARCHIVE",
+        "created_at": "2026-12-01T08:12:45.895515Z"
+      },
+      {
+        "model_id": "axo-construction-policy",
+        "model_role": "dynamic_construction_action_ranking_policy",
+        "model_version": "v3ctl_s1-research-store",
+        "architecture": {
+          "hidden": 0,
+          "type": "linear"
+        },
+        "base_model": null,
+        "parent_version": "v2",
+        "artifact_type": "research_policy_weights",
+        "artifact_format": "construction-policy-artifact/1",
+        "artifact_path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v3ctl_s1.json",
+        "artifact_size_bytes": 6650,
+        "artifact_sha256": "2f1b89358b499cfbda3b624940ac2c637fa709773acf3902842fa80b3eb8631b",
+        "training_run_id": "model2-v3ctl_s1",
+        "dataset_version": null,
+        "dataset_sha256": "014cf683ca7741518e6206b0a80d1f82d3f1f0b52e6e307c1d8df4ecb59412ca",
+        "training_config": {
+          "ctg_temp": 0.0,
+          "epochs": 30,
+          "hidden": 0,
+          "l2": 0.0001,
+          "loss": "listwise_softmax_cross_entropy(target=uniform over PREFERRED_VERIFIED)",
+          "lr": 0.003,
+          "optimizer": "Adam(0.9,0.999,1e-8)",
+          "seed": 1,
+          "selection": "min train loss"
+        },
+        "source_commit": "03e5f6c057f3437339e296c9058527de8fe23bad",
+        "runtime_requirements": {
+          "engine": "DynamicConstructionPlanner",
+          "default": "off"
+        },
+        "schema_compatibility": "construction-policy-features/1",
+        "operator_contract": "dd2bb4efebf760a4",
+        "evaluation_status": "CONTROL",
+        "lifecycle_state": "PRESERVED_RESEARCH_ARCHIVE",
+        "created_at": "2026-12-01T08:12:45.895515Z"
+      },
+      {
+        "model_id": "axo-construction-policy",
+        "model_role": "dynamic_construction_action_ranking_policy",
+        "model_version": "v3ctl_s2-research-store",
+        "architecture": {
+          "hidden": 0,
+          "type": "linear"
+        },
+        "base_model": null,
+        "parent_version": "v2",
+        "artifact_type": "research_policy_weights",
+        "artifact_format": "construction-policy-artifact/1",
+        "artifact_path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v3ctl_s2.json",
+        "artifact_size_bytes": 6640,
+        "artifact_sha256": "dafc9cf8ba87203204ca47a46beaa691bd37837328758a6cbe37f93308ffa8df",
+        "training_run_id": "model2-v3ctl_s2",
+        "dataset_version": null,
+        "dataset_sha256": "014cf683ca7741518e6206b0a80d1f82d3f1f0b52e6e307c1d8df4ecb59412ca",
+        "training_config": {
+          "ctg_temp": 0.0,
+          "epochs": 30,
+          "hidden": 0,
+          "l2": 0.0001,
+          "loss": "listwise_softmax_cross_entropy(target=uniform over PREFERRED_VERIFIED)",
+          "lr": 0.003,
+          "optimizer": "Adam(0.9,0.999,1e-8)",
+          "seed": 2,
+          "selection": "min train loss"
+        },
+        "source_commit": "03e5f6c057f3437339e296c9058527de8fe23bad",
+        "runtime_requirements": {
+          "engine": "DynamicConstructionPlanner",
+          "default": "off"
+        },
+        "schema_compatibility": "construction-policy-features/1",
+        "operator_contract": "dd2bb4efebf760a4",
+        "evaluation_status": "CONTROL",
+        "lifecycle_state": "PRESERVED_RESEARCH_ARCHIVE",
+        "created_at": "2026-12-01T08:12:45.895515Z"
+      },
+      {
+        "model_id": "axo-construction-policy",
+        "model_role": "dynamic_construction_action_ranking_policy",
+        "model_version": "v3ctl_s3-research-store",
+        "architecture": {
+          "hidden": 0,
+          "type": "linear"
+        },
+        "base_model": null,
+        "parent_version": "v2",
+        "artifact_type": "research_policy_weights",
+        "artifact_format": "construction-policy-artifact/1",
+        "artifact_path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v3ctl_s3.json",
+        "artifact_size_bytes": 6626,
+        "artifact_sha256": "44b2aa456f6427115a867e3d6d74b027b002956a0aa38ed252c719d6d4ed97e1",
+        "training_run_id": "model2-v3ctl_s3",
+        "dataset_version": null,
+        "dataset_sha256": "014cf683ca7741518e6206b0a80d1f82d3f1f0b52e6e307c1d8df4ecb59412ca",
+        "training_config": {
+          "ctg_temp": 0.0,
+          "epochs": 30,
+          "hidden": 0,
+          "l2": 0.0001,
+          "loss": "listwise_softmax_cross_entropy(target=uniform over PREFERRED_VERIFIED)",
+          "lr": 0.003,
+          "optimizer": "Adam(0.9,0.999,1e-8)",
+          "seed": 3,
+          "selection": "min train loss"
+        },
+        "source_commit": "03e5f6c057f3437339e296c9058527de8fe23bad",
+        "runtime_requirements": {
+          "engine": "DynamicConstructionPlanner",
+          "default": "off"
+        },
+        "schema_compatibility": "construction-policy-features/1",
+        "operator_contract": "dd2bb4efebf760a4",
+        "evaluation_status": "CONTROL",
+        "lifecycle_state": "PRESERVED_RESEARCH_ARCHIVE",
+        "created_at": "2026-12-01T08:12:45.895515Z"
+      },
+      {
+        "model_id": "axo-construction-policy",
+        "model_role": "dynamic_construction_action_ranking_policy",
+        "model_version": "v4_ctl_lin-research-store",
+        "architecture": {
+          "hidden": 0,
+          "type": "linear"
+        },
+        "base_model": null,
+        "parent_version": "v4_iter0_lin",
+        "artifact_type": "research_policy_weights",
+        "artifact_format": "construction-policy-artifact/1",
+        "artifact_path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v4_ctl_lin.json",
+        "artifact_size_bytes": 6458,
+        "artifact_sha256": "7dccccd1d7d1c3fa10a4633014583013e79346d1fa80294406e5cca4773c6d87",
+        "training_run_id": "model2-v4_ctl_lin",
+        "dataset_version": null,
+        "dataset_sha256": "744b93f9950fc38dad705556931ea48193b99dcb191cc9bd77097f65fbe2f0b8",
+        "training_config": {
+          "kind": "policy_only",
+          "hidden": 0,
+          "lr": 0.003,
+          "epochs": 30,
+          "l2": 0.0001,
+          "seed": 1,
+          "ctg_temp": 0.5
+        },
+        "source_commit": "03e5f6c057f3437339e296c9058527de8fe23bad",
+        "runtime_requirements": {
+          "engine": "DynamicConstructionPlanner",
+          "default": "off"
+        },
+        "schema_compatibility": "construction-policy-features/1",
+        "operator_contract": "dd2bb4efebf760a4",
+        "evaluation_status": "RESEARCH_PRESERVED",
+        "lifecycle_state": "PRESERVED_RESEARCH_ARCHIVE",
+        "created_at": "2026-12-01T08:12:45.895515Z"
+      },
+      {
+        "model_id": "axo-construction-policy",
+        "model_role": "dynamic_construction_action_ranking_policy",
+        "model_version": "v4_ctl_mlp16-research-store",
+        "architecture": {
+          "hidden": 16,
+          "type": "mlp_tanh"
+        },
+        "base_model": null,
+        "parent_version": null,
+        "artifact_type": "research_policy_weights",
+        "artifact_format": "construction-policy-artifact/1",
+        "artifact_path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v4_ctl_mlp16.json",
+        "artifact_size_bytes": 28826,
+        "artifact_sha256": "eb740554f89cafdbf44f7cc49dfb3ba81e9234ae7d826914ee27f367d9c10c59",
+        "training_run_id": "model2-v4_ctl_mlp16",
+        "dataset_version": null,
+        "dataset_sha256": "744b93f9950fc38dad705556931ea48193b99dcb191cc9bd77097f65fbe2f0b8",
+        "training_config": {
+          "kind": "policy_only",
+          "hidden": 16,
+          "lr": 0.003,
+          "epochs": 30,
+          "l2": 0.0001,
+          "seed": 1,
+          "ctg_temp": 0.5
+        },
+        "source_commit": "03e5f6c057f3437339e296c9058527de8fe23bad",
+        "runtime_requirements": {
+          "engine": "DynamicConstructionPlanner",
+          "default": "off"
+        },
+        "schema_compatibility": "construction-policy-features/1",
+        "operator_contract": "dd2bb4efebf760a4",
+        "evaluation_status": "RESEARCH_PRESERVED",
+        "lifecycle_state": "PRESERVED_RESEARCH_ARCHIVE",
+        "created_at": "2026-12-01T08:12:45.895515Z"
+      },
+      {
+        "model_id": "axo-construction-policy",
+        "model_role": "dynamic_construction_action_ranking_policy",
+        "model_version": "v4_iter0_lin-research-store",
+        "architecture": {
+          "hidden": 0,
+          "type": "linear"
+        },
+        "base_model": null,
+        "parent_version": null,
+        "artifact_type": "research_policy_weights",
+        "artifact_format": "construction-policy-artifact/1",
+        "artifact_path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v4_iter0_lin.json",
+        "artifact_size_bytes": 6454,
+        "artifact_sha256": "30cbe9bd9942437689b97e956f0ab42d9331c7962cc22dc2da87ce587b57be24",
+        "training_run_id": "model2-v4_iter0_lin",
+        "dataset_version": null,
+        "dataset_sha256": "40e485376e18da6155ec4830fe17aed6d527b3e7fc0d4bb69f7f70c9c9b52f9e",
+        "training_config": {
+          "kind": "policy_only",
+          "hidden": 0,
+          "lr": 0.003,
+          "epochs": 30,
+          "l2": 0.0001,
+          "seed": 1,
+          "ctg_temp": 0.5
+        },
+        "source_commit": "03e5f6c057f3437339e296c9058527de8fe23bad",
+        "runtime_requirements": {
+          "engine": "DynamicConstructionPlanner",
+          "default": "off"
+        },
+        "schema_compatibility": "construction-policy-features/1",
+        "operator_contract": "dd2bb4efebf760a4",
+        "evaluation_status": "RESEARCH_PRESERVED",
+        "lifecycle_state": "PRESERVED_RESEARCH_ARCHIVE",
+        "created_at": "2026-12-01T08:12:45.895515Z"
+      },
+      {
+        "model_id": "axo-construction-policy",
+        "model_role": "dynamic_construction_action_ranking_policy",
+        "model_version": "v4_iter1_lin-research-store",
+        "architecture": {
+          "hidden": 0,
+          "type": "linear"
+        },
+        "base_model": null,
+        "parent_version": "v4_iter0_lin",
+        "artifact_type": "research_policy_weights",
+        "artifact_format": "construction-policy-artifact/1",
+        "artifact_path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v4_iter1_lin.json",
+        "artifact_size_bytes": 6447,
+        "artifact_sha256": "c5e3bfb22f905ce017769a180f2d4e514bf21f95f308f878a6037256f14ee103",
+        "training_run_id": "model2-v4_iter1_lin",
+        "dataset_version": null,
+        "dataset_sha256": "4332cd76590d0efdbd8d067acf531546da2ba0a67c538440e7defedbea48d1dc",
+        "training_config": {
+          "kind": "policy_only",
+          "hidden": 0,
+          "lr": 0.003,
+          "epochs": 30,
+          "l2": 0.0001,
+          "seed": 1,
+          "ctg_temp": 0.5
+        },
+        "source_commit": "03e5f6c057f3437339e296c9058527de8fe23bad",
+        "runtime_requirements": {
+          "engine": "DynamicConstructionPlanner",
+          "default": "off"
+        },
+        "schema_compatibility": "construction-policy-features/1",
+        "operator_contract": "dd2bb4efebf760a4",
+        "evaluation_status": "RESEARCH_PRESERVED",
+        "lifecycle_state": "PRESERVED_RESEARCH_ARCHIVE",
+        "created_at": "2026-12-01T08:12:45.895515Z"
+      },
+      {
+        "model_id": "axo-construction-policy",
+        "model_role": "dynamic_construction_action_ranking_policy",
+        "model_version": "v4_iter2_lin-research-store",
+        "architecture": {
+          "hidden": 0,
+          "type": "linear"
+        },
+        "base_model": null,
+        "parent_version": "v4_iter1_lin",
+        "artifact_type": "research_policy_weights",
+        "artifact_format": "construction-policy-artifact/1",
+        "artifact_path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v4_iter2_lin.json",
+        "artifact_size_bytes": 6467,
+        "artifact_sha256": "cbd79c6da3cb62cccb823515d157da03853597096708e2f0fd37095eda9c5fac",
+        "training_run_id": "model2-v4_iter2_lin",
+        "dataset_version": null,
+        "dataset_sha256": "744b93f9950fc38dad705556931ea48193b99dcb191cc9bd77097f65fbe2f0b8",
+        "training_config": {
+          "kind": "policy_only",
+          "hidden": 0,
+          "lr": 0.003,
+          "epochs": 30,
+          "l2": 0.0001,
+          "seed": 1,
+          "ctg_temp": 0.5
+        },
+        "source_commit": "03e5f6c057f3437339e296c9058527de8fe23bad",
+        "runtime_requirements": {
+          "engine": "DynamicConstructionPlanner",
+          "default": "off"
+        },
+        "schema_compatibility": "construction-policy-features/1",
+        "operator_contract": "dd2bb4efebf760a4",
+        "evaluation_status": "RESEARCH_PRESERVED",
+        "lifecycle_state": "PRESERVED_RESEARCH_ARCHIVE",
+        "created_at": "2026-12-01T08:12:45.895515Z"
+      },
+      {
+        "model_id": "axo-construction-policy",
+        "model_role": "dynamic_construction_action_ranking_policy",
+        "model_version": "v4_lin_s1-research-store",
+        "architecture": {
+          "hidden": 0,
+          "type": "linear"
+        },
+        "base_model": null,
+        "parent_version": "v4_iter2_lin",
+        "artifact_type": "research_policy_weights",
+        "artifact_format": "construction-policy-artifact/1",
+        "artifact_path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v4_lin_s1.json",
+        "artifact_size_bytes": 6559,
+        "artifact_sha256": "f50c2a3b16ffb3ec2e08c7fcab228cc0e80d3c0edfec0d0d5708a078247959b6",
+        "training_run_id": "model2-v4_lin_s1",
+        "dataset_version": null,
+        "dataset_sha256": "e41bb15d9efcd5aac9e9b586b6014ca03b39a953d7684e9c4db92e0b2df6a1ae",
+        "training_config": {
+          "kind": "policy_only",
+          "hidden": 0,
+          "lr": 0.003,
+          "epochs": 30,
+          "l2": 0.0001,
+          "seed": 1,
+          "ctg_temp": 0.5
+        },
+        "source_commit": "03e5f6c057f3437339e296c9058527de8fe23bad",
+        "runtime_requirements": {
+          "engine": "DynamicConstructionPlanner",
+          "default": "off"
+        },
+        "schema_compatibility": "construction-policy-features/1",
+        "operator_contract": "dd2bb4efebf760a4",
+        "evaluation_status": "RESEARCH_PRESERVED",
+        "lifecycle_state": "PRESERVED_RESEARCH_ARCHIVE",
+        "created_at": "2026-12-01T08:12:45.895515Z"
+      },
+      {
+        "model_id": "axo-construction-policy",
+        "model_role": "dynamic_construction_action_ranking_policy",
+        "model_version": "v4_lin_s2-research-store",
+        "architecture": {
+          "hidden": 0,
+          "type": "linear"
+        },
+        "base_model": null,
+        "parent_version": "v4_iter2_lin",
+        "artifact_type": "research_policy_weights",
+        "artifact_format": "construction-policy-artifact/1",
+        "artifact_path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v4_lin_s2.json",
+        "artifact_size_bytes": 6558,
+        "artifact_sha256": "c4468206df88fcf870de7909476ad1cbd2021b36f555e185ea33112e0ab757c3",
+        "training_run_id": "model2-v4_lin_s2",
+        "dataset_version": null,
+        "dataset_sha256": "e41bb15d9efcd5aac9e9b586b6014ca03b39a953d7684e9c4db92e0b2df6a1ae",
+        "training_config": {
+          "kind": "policy_only",
+          "hidden": 0,
+          "lr": 0.003,
+          "epochs": 30,
+          "l2": 0.0001,
+          "seed": 2,
+          "ctg_temp": 0.5
+        },
+        "source_commit": "03e5f6c057f3437339e296c9058527de8fe23bad",
+        "runtime_requirements": {
+          "engine": "DynamicConstructionPlanner",
+          "default": "off"
+        },
+        "schema_compatibility": "construction-policy-features/1",
+        "operator_contract": "dd2bb4efebf760a4",
+        "evaluation_status": "RESEARCH_PRESERVED",
+        "lifecycle_state": "PRESERVED_RESEARCH_ARCHIVE",
+        "created_at": "2026-12-01T08:12:45.895515Z"
+      },
+      {
+        "model_id": "axo-construction-policy",
+        "model_role": "dynamic_construction_action_ranking_policy",
+        "model_version": "v4_lin_s3-research-store",
+        "architecture": {
+          "hidden": 0,
+          "type": "linear"
+        },
+        "base_model": null,
+        "parent_version": "v4_iter2_lin",
+        "artifact_type": "research_policy_weights",
+        "artifact_format": "construction-policy-artifact/1",
+        "artifact_path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v4_lin_s3.json",
+        "artifact_size_bytes": 6559,
+        "artifact_sha256": "24e01998aa59466669aa3514eb1e10f8bcb0192e102f2a6e51dfb30214172fd3",
+        "training_run_id": "model2-v4_lin_s3",
+        "dataset_version": null,
+        "dataset_sha256": "e41bb15d9efcd5aac9e9b586b6014ca03b39a953d7684e9c4db92e0b2df6a1ae",
+        "training_config": {
+          "kind": "policy_only",
+          "hidden": 0,
+          "lr": 0.003,
+          "epochs": 30,
+          "l2": 0.0001,
+          "seed": 3,
+          "ctg_temp": 0.5
+        },
+        "source_commit": "03e5f6c057f3437339e296c9058527de8fe23bad",
+        "runtime_requirements": {
+          "engine": "DynamicConstructionPlanner",
+          "default": "off"
+        },
+        "schema_compatibility": "construction-policy-features/1",
+        "operator_contract": "dd2bb4efebf760a4",
+        "evaluation_status": "RESEARCH_PRESERVED",
+        "lifecycle_state": "PRESERVED_RESEARCH_ARCHIVE",
+        "created_at": "2026-12-01T08:12:45.895515Z"
+      },
+      {
+        "model_id": "axo-construction-policy",
+        "model_role": "dynamic_construction_action_ranking_policy",
+        "model_version": "v4_mlp16_s1-research-store",
+        "architecture": {
+          "hidden": 16,
+          "type": "mlp_tanh"
+        },
+        "base_model": null,
+        "parent_version": null,
+        "artifact_type": "research_policy_weights",
+        "artifact_format": "construction-policy-artifact/1",
+        "artifact_path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v4_mlp16_s1.json",
+        "artifact_size_bytes": 28604,
+        "artifact_sha256": "dcedf67a488ae17901908956e60c201648aa1689d02918492011390da3f03a1b",
+        "training_run_id": "model2-v4_mlp16_s1",
+        "dataset_version": null,
+        "dataset_sha256": "e41bb15d9efcd5aac9e9b586b6014ca03b39a953d7684e9c4db92e0b2df6a1ae",
+        "training_config": {
+          "kind": "policy_only",
+          "hidden": 16,
+          "lr": 0.003,
+          "epochs": 30,
+          "l2": 0.0001,
+          "seed": 1,
+          "ctg_temp": 0.5
+        },
+        "source_commit": "03e5f6c057f3437339e296c9058527de8fe23bad",
+        "runtime_requirements": {
+          "engine": "DynamicConstructionPlanner",
+          "default": "off"
+        },
+        "schema_compatibility": "construction-policy-features/1",
+        "operator_contract": "dd2bb4efebf760a4",
+        "evaluation_status": "RESEARCH_PRESERVED",
+        "lifecycle_state": "PRESERVED_RESEARCH_ARCHIVE",
+        "created_at": "2026-12-01T08:12:45.895515Z"
+      },
+      {
+        "model_id": "axo-construction-policy",
+        "model_role": "dynamic_construction_action_ranking_policy",
+        "model_version": "v4_mlp16_s2-research-store",
+        "architecture": {
+          "hidden": 16,
+          "type": "mlp_tanh"
+        },
+        "base_model": null,
+        "parent_version": null,
+        "artifact_type": "research_policy_weights",
+        "artifact_format": "construction-policy-artifact/1",
+        "artifact_path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v4_mlp16_s2.json",
+        "artifact_size_bytes": 28542,
+        "artifact_sha256": "4be48a7d9fdf81adff963f8d994e6b36ad05044d5315761a5fdb4f0d4e43e472",
+        "training_run_id": "model2-v4_mlp16_s2",
+        "dataset_version": null,
+        "dataset_sha256": "e41bb15d9efcd5aac9e9b586b6014ca03b39a953d7684e9c4db92e0b2df6a1ae",
+        "training_config": {
+          "kind": "policy_only",
+          "hidden": 16,
+          "lr": 0.003,
+          "epochs": 30,
+          "l2": 0.0001,
+          "seed": 2,
+          "ctg_temp": 0.5
+        },
+        "source_commit": "03e5f6c057f3437339e296c9058527de8fe23bad",
+        "runtime_requirements": {
+          "engine": "DynamicConstructionPlanner",
+          "default": "off"
+        },
+        "schema_compatibility": "construction-policy-features/1",
+        "operator_contract": "dd2bb4efebf760a4",
+        "evaluation_status": "RESEARCH_PRESERVED",
+        "lifecycle_state": "PRESERVED_RESEARCH_ARCHIVE",
+        "created_at": "2026-12-01T08:12:45.895515Z"
+      },
+      {
+        "model_id": "axo-construction-policy",
+        "model_role": "dynamic_construction_action_ranking_policy",
+        "model_version": "v4_mlp16_s3-research-store",
+        "architecture": {
+          "hidden": 16,
+          "type": "mlp_tanh"
+        },
+        "base_model": null,
+        "parent_version": null,
+        "artifact_type": "research_policy_weights",
+        "artifact_format": "construction-policy-artifact/1",
+        "artifact_path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v4_mlp16_s3.json",
+        "artifact_size_bytes": 28619,
+        "artifact_sha256": "606a70807a42625770b669950725c3ebead7c6bd8c2e06cc1e9cc7181cb8dfce",
+        "training_run_id": "model2-v4_mlp16_s3",
+        "dataset_version": null,
+        "dataset_sha256": "e41bb15d9efcd5aac9e9b586b6014ca03b39a953d7684e9c4db92e0b2df6a1ae",
+        "training_config": {
+          "kind": "policy_only",
+          "hidden": 16,
+          "lr": 0.003,
+          "epochs": 30,
+          "l2": 0.0001,
+          "seed": 3,
+          "ctg_temp": 0.5
+        },
+        "source_commit": "03e5f6c057f3437339e296c9058527de8fe23bad",
+        "runtime_requirements": {
+          "engine": "DynamicConstructionPlanner",
+          "default": "off"
+        },
+        "schema_compatibility": "construction-policy-features/1",
+        "operator_contract": "dd2bb4efebf760a4",
+        "evaluation_status": "RESEARCH_PRESERVED",
+        "lifecycle_state": "PRESERVED_RESEARCH_ARCHIVE",
+        "created_at": "2026-12-01T08:12:45.895515Z"
+      },
+      {
+        "model_id": "axo-construction-policy",
+        "model_role": "dynamic_construction_action_ranking_policy",
+        "model_version": "v4_pv16_s1-research-store",
+        "architecture": {
+          "hidden": 16,
+          "type": "mlp_tanh"
+        },
+        "base_model": null,
+        "parent_version": null,
+        "artifact_type": "research_policy_weights",
+        "artifact_format": "construction-policy-artifact/1",
+        "artifact_path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v4_pv16_s1.json",
+        "artifact_size_bytes": 30904,
+        "artifact_sha256": "52de6197a66939180a52bc8202aac22da0663b663170587c79cb82ea714fec58",
+        "training_run_id": "model2-v4_pv16_s1",
+        "dataset_version": null,
+        "dataset_sha256": "e41bb15d9efcd5aac9e9b586b6014ca03b39a953d7684e9c4db92e0b2df6a1ae",
+        "training_config": {
+          "kind": "policy_plus_value",
+          "hidden": 16,
+          "lr": 0.003,
+          "epochs": 30,
+          "l2": 0.0001,
+          "seed": 1,
+          "ctg_temp": 0.5,
+          "curve": [
+            {
+              "epoch": 1,
+              "train_loss": 0.782054,
+              "value_mse": 0.006629
+            },
+            {
+              "epoch": 2,
+              "train_loss": 0.636112,
+              "value_mse": 0.004071
+            },
+            {
+              "epoch": 3,
+              "train_loss": 0.584817,
+              "value_mse": 0.003608
+            },
+            {
+              "epoch": 4,
+              "train_loss": 0.550572,
+              "value_mse": 0.003926
+            },
+            {
+              "epoch": 5,
+              "train_loss": 0.521531,
+              "value_mse": 0.004429
+            },
+            {
+              "epoch": 6,
+              "train_loss": 0.504442,
+              "value_mse": 0.004205
+            },
+            {
+              "epoch": 7,
+              "train_loss": 0.489541,
+              "value_mse": 0.004141
+            },
+            {
+              "epoch": 8,
+              "train_loss": 0.475063,
+              "value_mse": 0.004453
+            },
+            {
+              "epoch": 9,
+              "train_loss": 0.468907,
+              "value_mse": 0.004198
+            },
+            {
+              "epoch": 10,
+              "train_loss": 0.467033,
+              "value_mse": 0.004031
+            },
+            {
+              "epoch": 11,
+              "train_loss": 0.457271,
+              "value_mse": 0.00415
+            },
+            {
+              "epoch": 12,
+              "train_loss": 0.451086,
+              "value_mse": 0.004443
+            },
+            {
+              "epoch": 13,
+              "train_loss": 0.445735,
+              "value_mse": 0.004538
+            },
+            {
+              "epoch": 14,
+              "train_loss": 0.444941,
+              "value_mse": 0.004192
+            },
+            {
+              "epoch": 15,
+              "train_loss": 0.448182,
+              "value_mse": 0.004161
+            },
+            {
+              "epoch": 16,
+              "train_loss": 0.43841,
+              "value_mse": 0.004338
+            },
+            {
+              "epoch": 17,
+              "train_loss": 0.439061,
+              "value_mse": 0.004477
+            },
+            {
+              "epoch": 18,
+              "train_loss": 0.43654,
+              "value_mse": 0.004213
+            },
+            {
+              "epoch": 19,
+              "train_loss": 0.434274,
+              "value_mse": 0.00456
+            },
+            {
+              "epoch": 20,
+              "train_loss": 0.427521,
+              "value_mse": 0.004731
+            },
+            {
+              "epoch": 21,
+              "train_loss": 0.430824,
+              "value_mse": 0.004452
+            },
+            {
+              "epoch": 22,
+              "train_loss": 0.425764,
+              "value_mse": 0.004459
+            },
+            {
+              "epoch": 23,
+              "train_loss": 0.425526,
+              "value_mse": 0.004569
+            },
+            {
+              "epoch": 24,
+              "train_loss": 0.425433,
+              "value_mse": 0.004433
+            },
+            {
+              "epoch": 25,
+              "train_loss": 0.426262,
+              "value_mse": 0.004518
+            },
+            {
+              "epoch": 26,
+              "train_loss": 0.420033,
+              "value_mse": 0.004047
+            },
+            {
+              "epoch": 27,
+              "train_loss": 0.423243,
+              "value_mse": 0.004333
+            },
+            {
+              "epoch": 28,
+              "train_loss": 0.424238,
+              "value_mse": 0.004093
+            },
+            {
+              "epoch": 29,
+              "train_loss": 0.421825,
+              "value_mse": 0.004445
+            },
+            {
+              "epoch": 30,
+              "train_loss": 0.416281,
+              "value_mse": 0.004162
+            }
+          ],
+          "auxiliary_value_head": {
+            "wv": [
+              0.06496942242686297,
+              0.017181472492451312,
+              0.009177577642354003,
+              -0.010278683385280655,
+              0.014104499970563636,
+              0.008721387878295883,
+              0.006225114764201575,
+              -0.007940636957172311,
+              0.0016838785418612724,
+              -0.015872161845392575,
+              0.021709022430132053,
+              0.010617543027629265,
+              -0.008835011704025382,
+              0.05010901217095288,
+              -0.032561626607238874,
+              0.0056655974461921116
+            ],
+            "bv": 0.11003768645270613,
+            "alpha_v": 0.25
+          }
+        },
+        "source_commit": "03e5f6c057f3437339e296c9058527de8fe23bad",
+        "runtime_requirements": {
+          "engine": "DynamicConstructionPlanner",
+          "default": "off"
+        },
+        "schema_compatibility": "construction-policy-features/1",
+        "operator_contract": "dd2bb4efebf760a4",
+        "evaluation_status": "RESEARCH_PRESERVED",
+        "lifecycle_state": "PRESERVED_RESEARCH_ARCHIVE",
+        "created_at": "2026-12-01T08:12:45.895515Z"
+      },
+      {
+        "model_id": "axo-construction-policy",
+        "model_role": "dynamic_construction_action_ranking_policy",
+        "model_version": "v4_pv16_s2-research-store",
+        "architecture": {
+          "hidden": 16,
+          "type": "mlp_tanh"
+        },
+        "base_model": null,
+        "parent_version": null,
+        "artifact_type": "research_policy_weights",
+        "artifact_format": "construction-policy-artifact/1",
+        "artifact_path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v4_pv16_s2.json",
+        "artifact_size_bytes": 30855,
+        "artifact_sha256": "6fed6becd014cf2ecb51bb858bce5dfb73acc0d159bd69951e4e32ade09df3b4",
+        "training_run_id": "model2-v4_pv16_s2",
+        "dataset_version": null,
+        "dataset_sha256": "e41bb15d9efcd5aac9e9b586b6014ca03b39a953d7684e9c4db92e0b2df6a1ae",
+        "training_config": {
+          "kind": "policy_plus_value",
+          "hidden": 16,
+          "lr": 0.003,
+          "epochs": 30,
+          "l2": 0.0001,
+          "seed": 2,
+          "ctg_temp": 0.5,
+          "curve": [
+            {
+              "epoch": 1,
+              "train_loss": 0.797978,
+              "value_mse": 0.00648
+            },
+            {
+              "epoch": 2,
+              "train_loss": 0.652205,
+              "value_mse": 0.004051
+            },
+            {
+              "epoch": 3,
+              "train_loss": 0.584413,
+              "value_mse": 0.003905
+            },
+            {
+              "epoch": 4,
+              "train_loss": 0.540453,
+              "value_mse": 0.004204
+            },
+            {
+              "epoch": 5,
+              "train_loss": 0.515866,
+              "value_mse": 0.004199
+            },
+            {
+              "epoch": 6,
+              "train_loss": 0.495399,
+              "value_mse": 0.004018
+            },
+            {
+              "epoch": 7,
+              "train_loss": 0.480736,
+              "value_mse": 0.003963
+            },
+            {
+              "epoch": 8,
+              "train_loss": 0.470951,
+              "value_mse": 0.00393
+            },
+            {
+              "epoch": 9,
+              "train_loss": 0.469377,
+              "value_mse": 0.003991
+            },
+            {
+              "epoch": 10,
+              "train_loss": 0.46355,
+              "value_mse": 0.003858
+            },
+            {
+              "epoch": 11,
+              "train_loss": 0.454721,
+              "value_mse": 0.003992
+            },
+            {
+              "epoch": 12,
+              "train_loss": 0.44962,
+              "value_mse": 0.003847
+            },
+            {
+              "epoch": 13,
+              "train_loss": 0.440426,
+              "value_mse": 0.004109
+            },
+            {
+              "epoch": 14,
+              "train_loss": 0.44739,
+              "value_mse": 0.004026
+            },
+            {
+              "epoch": 15,
+              "train_loss": 0.441598,
+              "value_mse": 0.004149
+            },
+            {
+              "epoch": 16,
+              "train_loss": 0.438231,
+              "value_mse": 0.004141
+            },
+            {
+              "epoch": 17,
+              "train_loss": 0.434182,
+              "value_mse": 0.004166
+            },
+            {
+              "epoch": 18,
+              "train_loss": 0.432545,
+              "value_mse": 0.004062
+            },
+            {
+              "epoch": 19,
+              "train_loss": 0.43483,
+              "value_mse": 0.004196
+            },
+            {
+              "epoch": 20,
+              "train_loss": 0.431819,
+              "value_mse": 0.004218
+            },
+            {
+              "epoch": 21,
+              "train_loss": 0.430271,
+              "value_mse": 0.004191
+            },
+            {
+              "epoch": 22,
+              "train_loss": 0.427245,
+              "value_mse": 0.004263
+            },
+            {
+              "epoch": 23,
+              "train_loss": 0.428534,
+              "value_mse": 0.004262
+            },
+            {
+              "epoch": 24,
+              "train_loss": 0.423963,
+              "value_mse": 0.004392
+            },
+            {
+              "epoch": 25,
+              "train_loss": 0.426412,
+              "value_mse": 0.004112
+            },
+            {
+              "epoch": 26,
+              "train_loss": 0.42623,
+              "value_mse": 0.004471
+            },
+            {
+              "epoch": 27,
+              "train_loss": 0.423848,
+              "value_mse": 0.004158
+            },
+            {
+              "epoch": 28,
+              "train_loss": 0.420152,
+              "value_mse": 0.00417
+            },
+            {
+              "epoch": 29,
+              "train_loss": 0.414764,
+              "value_mse": 0.004181
+            },
+            {
+              "epoch": 30,
+              "train_loss": 0.421391,
+              "value_mse": 0.004381
+            }
+          ],
+          "auxiliary_value_head": {
+            "wv": [
+              -0.004084303491611578,
+              -0.01614883442271429,
+              0.01292912041037705,
+              -0.0222226528127685,
+              0.00042636022863684533,
+              0.05001022291245454,
+              0.034691716751122044,
+              -0.010320789001899732,
+              -0.009379990417331983,
+              -0.02136781484759053,
+              0.003738391241591894,
+              -0.009727908070731204,
+              -0.03712774440736482,
+              -0.016971155692845834,
+              -0.018514287211078444,
+              0.03691936277594399
+            ],
+            "bv": 0.08588454908307051,
+            "alpha_v": 0.25
+          }
+        },
+        "source_commit": "03e5f6c057f3437339e296c9058527de8fe23bad",
+        "runtime_requirements": {
+          "engine": "DynamicConstructionPlanner",
+          "default": "off"
+        },
+        "schema_compatibility": "construction-policy-features/1",
+        "operator_contract": "dd2bb4efebf760a4",
+        "evaluation_status": "RESEARCH_PRESERVED",
+        "lifecycle_state": "PRESERVED_RESEARCH_ARCHIVE",
+        "created_at": "2026-12-01T08:12:45.895515Z"
+      },
+      {
+        "model_id": "axo-construction-policy",
+        "model_role": "dynamic_construction_action_ranking_policy",
+        "model_version": "v4_pv16_s3-research-store",
+        "architecture": {
+          "hidden": 16,
+          "type": "mlp_tanh"
+        },
+        "base_model": null,
+        "parent_version": null,
+        "artifact_type": "research_policy_weights",
+        "artifact_format": "construction-policy-artifact/1",
+        "artifact_path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v4_pv16_s3.json",
+        "artifact_size_bytes": 30930,
+        "artifact_sha256": "48303a9d4ea6a469b16ef7ae6c3f6eafdff428ecf1a70f1f86a6b5729c9cbf3b",
+        "training_run_id": "model2-v4_pv16_s3",
+        "dataset_version": null,
+        "dataset_sha256": "e41bb15d9efcd5aac9e9b586b6014ca03b39a953d7684e9c4db92e0b2df6a1ae",
+        "training_config": {
+          "kind": "policy_plus_value",
+          "hidden": 16,
+          "lr": 0.003,
+          "epochs": 30,
+          "l2": 0.0001,
+          "seed": 3,
+          "ctg_temp": 0.5,
+          "curve": [
+            {
+              "epoch": 1,
+              "train_loss": 0.778846,
+              "value_mse": 0.006018
+            },
+            {
+              "epoch": 2,
+              "train_loss": 0.639034,
+              "value_mse": 0.004266
+            },
+            {
+              "epoch": 3,
+              "train_loss": 0.576571,
+              "value_mse": 0.004381
+            },
+            {
+              "epoch": 4,
+              "train_loss": 0.541015,
+              "value_mse": 0.004423
+            },
+            {
+              "epoch": 5,
+              "train_loss": 0.5115,
+              "value_mse": 0.004513
+            },
+            {
+              "epoch": 6,
+              "train_loss": 0.493398,
+              "value_mse": 0.00442
+            },
+            {
+              "epoch": 7,
+              "train_loss": 0.480217,
+              "value_mse": 0.004291
+            },
+            {
+              "epoch": 8,
+              "train_loss": 0.46955,
+              "value_mse": 0.004563
+            },
+            {
+              "epoch": 9,
+              "train_loss": 0.458647,
+              "value_mse": 0.004499
+            },
+            {
+              "epoch": 10,
+              "train_loss": 0.455256,
+              "value_mse": 0.004524
+            },
+            {
+              "epoch": 11,
+              "train_loss": 0.450252,
+              "value_mse": 0.004269
+            },
+            {
+              "epoch": 12,
+              "train_loss": 0.44469,
+              "value_mse": 0.004774
+            },
+            {
+              "epoch": 13,
+              "train_loss": 0.44044,
+              "value_mse": 0.004595
+            },
+            {
+              "epoch": 14,
+              "train_loss": 0.438524,
+              "value_mse": 0.004278
+            },
+            {
+              "epoch": 15,
+              "train_loss": 0.436718,
+              "value_mse": 0.004524
+            },
+            {
+              "epoch": 16,
+              "train_loss": 0.429964,
+              "value_mse": 0.004656
+            },
+            {
+              "epoch": 17,
+              "train_loss": 0.431129,
+              "value_mse": 0.004585
+            },
+            {
+              "epoch": 18,
+              "train_loss": 0.43104,
+              "value_mse": 0.004451
+            },
+            {
+              "epoch": 19,
+              "train_loss": 0.429657,
+              "value_mse": 0.004559
+            },
+            {
+              "epoch": 20,
+              "train_loss": 0.426136,
+              "value_mse": 0.004616
+            },
+            {
+              "epoch": 21,
+              "train_loss": 0.426862,
+              "value_mse": 0.004533
+            },
+            {
+              "epoch": 22,
+              "train_loss": 0.424492,
+              "value_mse": 0.004605
+            },
+            {
+              "epoch": 23,
+              "train_loss": 0.424372,
+              "value_mse": 0.00463
+            },
+            {
+              "epoch": 24,
+              "train_loss": 0.418864,
+              "value_mse": 0.004458
+            },
+            {
+              "epoch": 25,
+              "train_loss": 0.422609,
+              "value_mse": 0.004827
+            },
+            {
+              "epoch": 26,
+              "train_loss": 0.421689,
+              "value_mse": 0.004525
+            },
+            {
+              "epoch": 27,
+              "train_loss": 0.419559,
+              "value_mse": 0.004743
+            },
+            {
+              "epoch": 28,
+              "train_loss": 0.417036,
+              "value_mse": 0.004825
+            },
+            {
+              "epoch": 29,
+              "train_loss": 0.419968,
+              "value_mse": 0.004628
+            },
+            {
+              "epoch": 30,
+              "train_loss": 0.417109,
+              "value_mse": 0.004605
+            }
+          ],
+          "auxiliary_value_head": {
+            "wv": [
+              0.009347369924917512,
+              0.0405322719161916,
+              0.0019235137707042358,
+              0.024559827333895685,
+              0.010691945772461433,
+              -0.012759389103012355,
+              -0.035549727769932295,
+              -0.007958134581167828,
+              0.008175910163067016,
+              -0.028688362820752537,
+              0.0036359346100233512,
+              0.002013366592575612,
+              -0.003350675893966314,
+              -0.01336614354118424,
+              0.026929068630643444,
+              0.021318777739647726
+            ],
+            "bv": 0.06335662734407056,
+            "alpha_v": 0.25
+          }
+        },
+        "source_commit": "03e5f6c057f3437339e296c9058527de8fe23bad",
+        "runtime_requirements": {
+          "engine": "DynamicConstructionPlanner",
+          "default": "off"
+        },
+        "schema_compatibility": "construction-policy-features/1",
+        "operator_contract": "dd2bb4efebf760a4",
+        "evaluation_status": "RESEARCH_PRESERVED",
+        "lifecycle_state": "PRESERVED_RESEARCH_ARCHIVE",
+        "created_at": "2026-12-01T08:12:45.895515Z"
+      }
+    ]
+  },
+  "inventory_snapshot": {
+    "schema": "axo-model-artifact-inventory/1",
+    "generated_at_utc": "2026-12-01T08:12:45.895515Z",
+    "source_commit": "03e5f6c057f3437339e296c9058527de8fe23bad",
+    "database_model_registry_status": "NOT_USED_FILE_STORAGE_PLUS_MANIFEST_AUTHORITY",
+    "external_backup_status": "EXTERNAL_BACKUP_NOT_CONFIGURED",
+    "model1": {
+      "cache_dir": "%LOCALAPPDATA%\\axo-slm",
+      "active_model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+      "semantic_fingerprint": "cbf0be1f91610ff4c499e543b96505ea0e42919c63291a55098cc70c6fc67487",
+      "runtime_ggufs": {
+        "qwen3-0.6b-q4_k_m": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\models\\qwen3-0.6b-q4_k_m\\Qwen3-0.6B-Q4_K_M.gguf",
+          "status": "PRESENT",
+          "size_bytes": 396705472,
+          "sha256": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+          "expected_sha256": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+          "sha256_match": true,
+          "role": "primary",
+          "is_active": false
+        },
+        "qwen3-0.6b-axo-v7-q4_k_m": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\models\\qwen3-0.6b-axo-v7-q4_k_m\\Qwen3-0.6B-AxoV7-Q4_K_M.gguf",
+          "status": "PRESENT",
+          "size_bytes": 396704736,
+          "sha256": "36e784d135627225e0b9c11b097c9a36222ee1e0e3f6f1d6116cc3060ac5e148",
+          "expected_sha256": "36e784d135627225e0b9c11b097c9a36222ee1e0e3f6f1d6116cc3060ac5e148",
+          "sha256_match": true,
+          "role": "finetuned",
+          "is_active": false
+        },
+        "qwen3-0.6b-axo-v9-q4_k_m": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\models\\qwen3-0.6b-axo-v9-q4_k_m\\Qwen3-0.6B-AxoV9-Q4_K_M.gguf",
+          "status": "PRESENT",
+          "size_bytes": 396704736,
+          "sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+          "expected_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+          "sha256_match": true,
+          "role": "finetuned",
+          "is_active": true
+        },
+        "qwen2.5-0.5b-instruct-q4_k_m": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\models\\qwen2.5-0.5b-instruct-q4_k_m\\qwen2.5-0.5b-instruct-q4_k_m.gguf",
+          "status": "PRESENT",
+          "size_bytes": 491400032,
+          "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+          "expected_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+          "sha256_match": true,
+          "role": "comparator",
+          "is_active": false
+        }
+      },
+      "runtime_archives": {
+        "win-cpu-x64": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\archives\\llama-b12470-bin-win-cpu-x64.zip",
+          "status": "PRESENT",
+          "size_bytes": 25272394,
+          "sha256": "fc83371644b501647c253ca1e42277795eca7ed15851a218b20294275b45d67f",
+          "expected_sha256": "fc83371644b501647c253ca1e42277795eca7ed15851a218b20294275b45d67f"
+        },
+        "ubuntu-x64": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\archives\\llama-b12470-bin-ubuntu-x64.tar.gz",
+          "status": "PRESENT",
+          "size_bytes": 23536192,
+          "sha256": "84a3de67737ca598ebda239d475d21518e794db9dcf327f418b18487bd8b0261",
+          "expected_sha256": "84a3de67737ca598ebda239d475d21518e794db9dcf327f418b18487bd8b0261"
+        }
+      },
+      "runtime_windows_binary": {
+        "path": "%LOCALAPPDATA%\\axo-slm\\runtime\\llama.cpp-b12470-win-cpu-x64\\llama-server.exe",
+        "status": "PRESENT",
+        "size_bytes": 9728,
+        "sha256": "d59a9c5eea74381b43317cd3fda2d0bc85632ff641091c73c1ab82527a94e089"
+      },
+      "training_artifacts": {
+        "base_hf_local_dir": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\adapters\\base_hf",
+          "status": "MISSING"
+        },
+        "v7_lora_best": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\adapters\\qwen3-0.6b-axo-v7-lora\\best\\adapter_model.safetensors",
+          "status": "PRESENT",
+          "size_bytes": 40422168,
+          "sha256": "632d4b493e36dd19f9cf1502b76538dec70fe2863518453d4e23ae9d0f7c6d03"
+        },
+        "v7_trainer_state": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\adapters\\qwen3-0.6b-axo-v7-lora\\trainer_state.pt",
+          "status": "PRESENT",
+          "size_bytes": 81074202,
+          "sha256": "2090ea90507dea64f6b24ffa488f69451183e30d814386921a5d92ca916a92a5"
+        },
+        "v7_f16_gguf": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\gguf_build\\Qwen3-0.6B-AxoV7-F16.gguf",
+          "status": "PRESENT",
+          "size_bytes": 1198182368,
+          "sha256": "ee3b965b375d9e0fd4a2b643277ae24ccdd49298409abf9317015fdf1a3e9a56"
+        },
+        "v9_lora_best": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\adapters\\qwen3-0.6b-axo-v9-lora\\best\\adapter_model.safetensors",
+          "status": "PRESENT",
+          "size_bytes": 40422168,
+          "sha256": "6b200e4c867e72cb4129c5cb03ec2e80959a0c62b8bc033a0ba5e6de817518b3"
+        },
+        "v9_trainer_state": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\adapters\\qwen3-0.6b-axo-v9-lora\\trainer_state.pt",
+          "status": "MISSING",
+          "size_bytes": null,
+          "sha256": null
+        },
+        "v9_f16_gguf": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\gguf_build\\Qwen3-0.6B-AxoV9-F16.gguf",
+          "status": "PRESENT",
+          "size_bytes": 1198182368,
+          "sha256": "5b807d13cadc005f454495ef46e4d6b4e3368dc31658bea0817afe2964aa47ca"
+        },
+        "v7_train_jsonl": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\training\\datasets\\train.jsonl",
+          "status": "PRESENT",
+          "size_bytes": 2260430,
+          "sha256": "5dbdb22f0e9354f3ccc3197fafe65b395d1ab3391a2c77cc5c428034b5ffe42c"
+        },
+        "v7_val_jsonl": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\training\\datasets\\val.jsonl",
+          "status": "PRESENT",
+          "size_bytes": 623326,
+          "sha256": "cb2f729b83250e1f007c0f214cb0bf72c677d85aaedd5ea699dc5d2f76050e9c"
+        },
+        "v9_train_jsonl": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\training\\datasets_v9\\train_v9.jsonl",
+          "status": "PRESENT",
+          "size_bytes": 2334061,
+          "sha256": "4432a5c7bb470750df84c5d8eaa1cde9212849e1cd0f354af8954aa05a882342"
+        },
+        "v9_val_jsonl": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\training\\datasets_v9\\val_v9.jsonl",
+          "status": "PRESENT",
+          "size_bytes": 621494,
+          "sha256": "86e25ae9561ff878fe2a453ed40d4f80f5721e742935c6e7534170710bdc42e8"
+        },
+        "convert_script": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\training\\tools\\convert_hf_to_gguf_b12470.py",
+          "status": "PRESENT",
+          "size_bytes": 14871,
+          "sha256": "297502d115010e97b996e20dc9cdcfc90ee293df9b616259e5a646b64f410630"
+        }
+      }
+    },
+    "model2": {
+      "shipped_policy_artifact": {
+        "path": "backend\\app\\simulation\\construction\\policy_artifacts\\axo-construction-policy-v5.json",
+        "status": "PRESENT",
+        "size_bytes": 35804,
+        "sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb"
+      },
+      "legacy_v3_s1_policy_artifact": {
+        "path": "backend\\app\\simulation\\construction\\policy_artifacts\\axo-construction-policy-v3_s1.json",
+        "status": "PRESENT",
+        "size_bytes": 6572,
+        "sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa"
+      },
+      "active_advisor_default": "off",
+      "opt_in_mode": "trained_policy",
+      "local_research_dir": "%LOCALAPPDATA%\\axo-slm\\model2-policy",
+      "models_v1_to_v4": {
+        "g_handcrafted": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\g_handcrafted.json",
+          "status": "PRESENT",
+          "size_bytes": 3586,
+          "sha256": "691cb25b33986d9d59c5f259e97d635435cb2386503c77f2e9a5c03cfd47f001",
+          "model_version": "g1",
+          "operator_contract": "dd2bb4efebf760a4",
+          "weights_sha256": "a0458b3ccf3dc956f0898cdc1de208aa618865c03e1fb9bfe1caf229633f1d30"
+        },
+        "v1": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v1.json",
+          "status": "PRESENT",
+          "size_bytes": 6587,
+          "sha256": "f4885ed2ef1e8857ad26e24c35fb1ba673d6baa2ed762f89a28e8f6e73b27446",
+          "model_version": "v1",
+          "operator_contract": "dd2bb4efebf760a4",
+          "weights_sha256": "236b53af71e01bbad291019a3766d9b592193ddf838063484748aa43b6e28283"
+        },
+        "v2": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v2.json",
+          "status": "PRESENT",
+          "size_bytes": 6564,
+          "sha256": "c1a8c25fe9eab87fb850491716dc5a6a91b2dbc0364cc371dfc230593fef9f85",
+          "model_version": "v2",
+          "operator_contract": "dd2bb4efebf760a4",
+          "weights_sha256": "368a8f5b83c1f8d30cf4bd38fd5748f2cc435ec1bb428fc56337def3134ab996"
+        },
+        "v2_ctg": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v2_ctg.json",
+          "status": "PRESENT",
+          "size_bytes": 6603,
+          "sha256": "cbaab9e253dbe8caf19e8ea491dd529c6040231b3231cf2b5365ada73cea1717",
+          "model_version": "v2_ctg",
+          "operator_contract": "dd2bb4efebf760a4",
+          "weights_sha256": "16ff4dc5032af6a7d360b5d8a2ddfe3e2d04c7b0177894accdcad4fc7d786871"
+        },
+        "v2_datactl": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v2_datactl.json",
+          "status": "PRESENT",
+          "size_bytes": 6585,
+          "sha256": "35c181f638415c14121b1bad435f5dac37aeaac2658267927a3dc7501026b44f",
+          "model_version": "v2_datactl",
+          "operator_contract": "dd2bb4efebf760a4",
+          "weights_sha256": "49826e3db1ae49c0915da3152c56ae03ef4176e7461b376a348e1238065598df"
+        },
+        "v2_negated": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v2_negated.json",
+          "status": "PRESENT",
+          "size_bytes": 6440,
+          "sha256": "b167ddc7866874a213ee460f2c8e6e633b1991dc0d49f5df0176cbe8ebcb222f",
+          "model_version": "v2_negated",
+          "operator_contract": "dd2bb4efebf760a4",
+          "weights_sha256": "5bb02be899a80cc4598aebfbe122c25d8cd2f9a63e7862dddfe2a158125262ed"
+        },
+        "v3_ctg": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v3_ctg.json",
+          "status": "PRESENT",
+          "size_bytes": 6595,
+          "sha256": "091c726589f34a73ec5c2caf59e9f9f5388806d381f4d9b2920805a689d16121",
+          "model_version": "v3_ctg",
+          "operator_contract": "dd2bb4efebf760a4",
+          "weights_sha256": "f78bc356fd8602621f394a6fcddeb804fc5010f22326bbb0a13df0e11e49517b"
+        },
+        "v3_s1": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v3_s1.json",
+          "status": "PRESENT",
+          "size_bytes": 6572,
+          "sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa",
+          "model_version": "v3_s1",
+          "operator_contract": "dd2bb4efebf760a4",
+          "weights_sha256": "345b389494815eb169c43969cc4e0c2bf12a757f117fd44aac5c0257f6b87bb7"
+        },
+        "v3_s2": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v3_s2.json",
+          "status": "PRESENT",
+          "size_bytes": 6580,
+          "sha256": "78b93009f12184d4e2585cd3860b1666b6766531db0c1b77d4c558779b1d131e",
+          "model_version": "v3_s2",
+          "operator_contract": "dd2bb4efebf760a4",
+          "weights_sha256": "17053f317281147876458cd07bf87bf2e91c33b61eaffad38d22784b4c5b9222"
+        },
+        "v3_s3": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v3_s3.json",
+          "status": "PRESENT",
+          "size_bytes": 6572,
+          "sha256": "7021dadc707511a2d9dc1b1508e3984d7c489fb017187ad9882e458a9ba9c352",
+          "model_version": "v3_s3",
+          "operator_contract": "dd2bb4efebf760a4",
+          "weights_sha256": "b2f9faa9cef5a531d672a07af29000bcac7d7ff228b8e5f90da8560d743b952c"
+        },
+        "v3ctl_s1": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v3ctl_s1.json",
+          "status": "PRESENT",
+          "size_bytes": 6650,
+          "sha256": "2f1b89358b499cfbda3b624940ac2c637fa709773acf3902842fa80b3eb8631b",
+          "model_version": "v3ctl_s1",
+          "operator_contract": "dd2bb4efebf760a4",
+          "weights_sha256": "badc497b31dfd6d0b970c4b2da1826741625c8528845ed25c3746a4bbeb6fc2e"
+        },
+        "v3ctl_s2": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v3ctl_s2.json",
+          "status": "PRESENT",
+          "size_bytes": 6640,
+          "sha256": "dafc9cf8ba87203204ca47a46beaa691bd37837328758a6cbe37f93308ffa8df",
+          "model_version": "v3ctl_s2",
+          "operator_contract": "dd2bb4efebf760a4",
+          "weights_sha256": "c11d150fcd70236242a9c2bacf13a84c990eeeb7cc0e6a8965269499aea91d4b"
+        },
+        "v3ctl_s3": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v3ctl_s3.json",
+          "status": "PRESENT",
+          "size_bytes": 6626,
+          "sha256": "44b2aa456f6427115a867e3d6d74b027b002956a0aa38ed252c719d6d4ed97e1",
+          "model_version": "v3ctl_s3",
+          "operator_contract": "dd2bb4efebf760a4",
+          "weights_sha256": "50c2f50e305aa9e0a0681ebd4d6b011edea229863575558762848fa366027879"
+        },
+        "v4_ctl_lin": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v4_ctl_lin.json",
+          "status": "PRESENT",
+          "size_bytes": 6458,
+          "sha256": "7dccccd1d7d1c3fa10a4633014583013e79346d1fa80294406e5cca4773c6d87",
+          "model_version": "v4_ctl_lin",
+          "operator_contract": "dd2bb4efebf760a4",
+          "weights_sha256": "6240e757edc6503724a9d64b752e99b36266730a58e4b20ea6f852429a07709c"
+        },
+        "v4_ctl_mlp16": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v4_ctl_mlp16.json",
+          "status": "PRESENT",
+          "size_bytes": 28826,
+          "sha256": "eb740554f89cafdbf44f7cc49dfb3ba81e9234ae7d826914ee27f367d9c10c59",
+          "model_version": "v4_ctl_mlp16",
+          "operator_contract": "dd2bb4efebf760a4",
+          "weights_sha256": "649c414f40d8dc5fb314e8f59fe8efae91911d746e6cac513802135174e88628"
+        },
+        "v4_iter0_lin": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v4_iter0_lin.json",
+          "status": "PRESENT",
+          "size_bytes": 6454,
+          "sha256": "30cbe9bd9942437689b97e956f0ab42d9331c7962cc22dc2da87ce587b57be24",
+          "model_version": "v4_iter0_lin",
+          "operator_contract": "dd2bb4efebf760a4",
+          "weights_sha256": "aabf221606f80a2194f96919fdf03d23baf75511891919fc3c45a82d5db4a15b"
+        },
+        "v4_iter1_lin": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v4_iter1_lin.json",
+          "status": "PRESENT",
+          "size_bytes": 6447,
+          "sha256": "c5e3bfb22f905ce017769a180f2d4e514bf21f95f308f878a6037256f14ee103",
+          "model_version": "v4_iter1_lin",
+          "operator_contract": "dd2bb4efebf760a4",
+          "weights_sha256": "a2f05551c8fdeb90643e5f0fe9a4fbfc005769d944ef5a1cf87c07cc1b06f283"
+        },
+        "v4_iter2_lin": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v4_iter2_lin.json",
+          "status": "PRESENT",
+          "size_bytes": 6467,
+          "sha256": "cbd79c6da3cb62cccb823515d157da03853597096708e2f0fd37095eda9c5fac",
+          "model_version": "v4_iter2_lin",
+          "operator_contract": "dd2bb4efebf760a4",
+          "weights_sha256": "f2b7440f6029d57d3ed90c6c6aff39c23fa02b9570cefa01dd4442baf1bf4ab1"
+        },
+        "v4_lin_s1": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v4_lin_s1.json",
+          "status": "PRESENT",
+          "size_bytes": 6559,
+          "sha256": "f50c2a3b16ffb3ec2e08c7fcab228cc0e80d3c0edfec0d0d5708a078247959b6",
+          "model_version": "v4_lin_s1",
+          "operator_contract": "dd2bb4efebf760a4",
+          "weights_sha256": "c92fc526c7d62d0b08fd2f490694b204d7d441073b3ab3ca346ddcd90d456759"
+        },
+        "v4_lin_s2": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v4_lin_s2.json",
+          "status": "PRESENT",
+          "size_bytes": 6558,
+          "sha256": "c4468206df88fcf870de7909476ad1cbd2021b36f555e185ea33112e0ab757c3",
+          "model_version": "v4_lin_s2",
+          "operator_contract": "dd2bb4efebf760a4",
+          "weights_sha256": "5ac8654f579a41400164a4a43eaea563597a2ed30e01ee95943cc2a2d739d4e8"
+        },
+        "v4_lin_s3": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v4_lin_s3.json",
+          "status": "PRESENT",
+          "size_bytes": 6559,
+          "sha256": "24e01998aa59466669aa3514eb1e10f8bcb0192e102f2a6e51dfb30214172fd3",
+          "model_version": "v4_lin_s3",
+          "operator_contract": "dd2bb4efebf760a4",
+          "weights_sha256": "d6c287c081dabae14ad73020ff5408d8244f333f8b2b4a5efaa83f2dc521e48b"
+        },
+        "v4_mlp16_s1": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v4_mlp16_s1.json",
+          "status": "PRESENT",
+          "size_bytes": 28604,
+          "sha256": "dcedf67a488ae17901908956e60c201648aa1689d02918492011390da3f03a1b",
+          "model_version": "v4_mlp16_s1",
+          "operator_contract": "dd2bb4efebf760a4",
+          "weights_sha256": "2b7e784441c88b1105221b88d57bedbcc54cc0025fcb4fd7ead4f7245431fbfe"
+        },
+        "v4_mlp16_s2": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v4_mlp16_s2.json",
+          "status": "PRESENT",
+          "size_bytes": 28542,
+          "sha256": "4be48a7d9fdf81adff963f8d994e6b36ad05044d5315761a5fdb4f0d4e43e472",
+          "model_version": "v4_mlp16_s2",
+          "operator_contract": "dd2bb4efebf760a4",
+          "weights_sha256": "7358abb8506e489fa1bd2243c6e64191f188cf7b4fe9be70c87bc79ce92faa4a"
+        },
+        "v4_mlp16_s3": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v4_mlp16_s3.json",
+          "status": "PRESENT",
+          "size_bytes": 28619,
+          "sha256": "606a70807a42625770b669950725c3ebead7c6bd8c2e06cc1e9cc7181cb8dfce",
+          "model_version": "v4_mlp16_s3",
+          "operator_contract": "dd2bb4efebf760a4",
+          "weights_sha256": "acd85b633f6c819b9089e8e228e652f769f88f08244dd8a78fc43a52be15d6df"
+        },
+        "v4_pv16_s1": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v4_pv16_s1.json",
+          "status": "PRESENT",
+          "size_bytes": 30904,
+          "sha256": "52de6197a66939180a52bc8202aac22da0663b663170587c79cb82ea714fec58",
+          "model_version": "v4_pv16_s1",
+          "operator_contract": "dd2bb4efebf760a4",
+          "weights_sha256": "c4927f61362b53b80f44a1f1b38aad1e2c5c4b6ffc72049086c731c78a40be91"
+        },
+        "v4_pv16_s2": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v4_pv16_s2.json",
+          "status": "PRESENT",
+          "size_bytes": 30855,
+          "sha256": "6fed6becd014cf2ecb51bb858bce5dfb73acc0d159bd69951e4e32ade09df3b4",
+          "model_version": "v4_pv16_s2",
+          "operator_contract": "dd2bb4efebf760a4",
+          "weights_sha256": "dbab0b95d034f2451682ad52cf3595d2ea14d4ba13717ef1adc18e71bee5a7ff"
+        },
+        "v4_pv16_s3": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\models\\v4_pv16_s3.json",
+          "status": "PRESENT",
+          "size_bytes": 30930,
+          "sha256": "48303a9d4ea6a469b16ef7ae6c3f6eafdff428ecf1a70f1f86a6b5729c9cbf3b",
+          "model_version": "v4_pv16_s3",
+          "operator_contract": "dd2bb4efebf760a4",
+          "weights_sha256": "de313f6edbf0b33a98b5a6a4601413368def04ec42761ecc390ec8cd2a3e2508"
+        }
+      },
+      "models_v5_integrated": {
+        "v5_corr1_lin_warm_s1": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\v5_integrated\\models\\v5_corr1_lin_warm_s1.json",
+          "status": "PRESENT",
+          "size_bytes": 7871,
+          "sha256": "969bf02fe7fc6b4f2fd1bffdd979a119695ff15873522b8fe80769785207dd51",
+          "model_version": "v5_corr1_lin_warm_s1",
+          "operator_contract": "a6dd514b48a50638",
+          "weights_sha256": "150eef1144e0da00fd3c75c451319c8e3cf0902ab1de9b0679cba2051001db22"
+        },
+        "v5_corr1_lin_warm_s2": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\v5_integrated\\models\\v5_corr1_lin_warm_s2.json",
+          "status": "PRESENT",
+          "size_bytes": 7857,
+          "sha256": "bab9e4ed1ee6eea772a8efabb50b9859e5defa121645de7b23b5cddbf79f395f",
+          "model_version": "v5_corr1_lin_warm_s2",
+          "operator_contract": "a6dd514b48a50638",
+          "weights_sha256": "4c2530f67e1a36cf37a1a21938659d36c3c6366a91e5651fe9bb4e3f87941a06"
+        },
+        "v5_corr1_lin_warm_s3": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\v5_integrated\\models\\v5_corr1_lin_warm_s3.json",
+          "status": "PRESENT",
+          "size_bytes": 7855,
+          "sha256": "ce839badc68d59c82d8bd30ae2722f8439105c209d4137d8f46e3f5048e43c12",
+          "model_version": "v5_corr1_lin_warm_s3",
+          "operator_contract": "a6dd514b48a50638",
+          "weights_sha256": "cc14fe11a91bd331c0820436705807767edfb8d569fc3e9c491c09925c5c49d6"
+        },
+        "v5_corr1_mlp16_s1": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\v5_integrated\\models\\v5_corr1_mlp16_s1.json",
+          "status": "PRESENT",
+          "size_bytes": 34894,
+          "sha256": "b846fcdd47e92f8739b0ed720edf442404e96aa03b71867f09dd4ca2cc71251a",
+          "model_version": "v5_corr1_mlp16_s1",
+          "operator_contract": "a6dd514b48a50638",
+          "weights_sha256": "bc84463b59fa3b70b57eb2bd72867d879275ec1d86d704392317e620cd249c70"
+        },
+        "v5_corr1_mlp16_s2": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\v5_integrated\\models\\v5_corr1_mlp16_s2.json",
+          "status": "PRESENT",
+          "size_bytes": 34876,
+          "sha256": "db90d74068421d920a39e98752f06619dcc2f00e2c12825803625b2da0e906d9",
+          "model_version": "v5_corr1_mlp16_s2",
+          "operator_contract": "a6dd514b48a50638",
+          "weights_sha256": "05d276c1d52f361e65fb3f57026f613f1bd30492501c421eebd4ebfa93222288"
+        },
+        "v5_corr1_mlp16_s3": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\v5_integrated\\models\\v5_corr1_mlp16_s3.json",
+          "status": "PRESENT",
+          "size_bytes": 34865,
+          "sha256": "4b2cefb50169eb45ba84c5bd287e00c5d2cccef8ea8b2eee07bab32b84ef1ccb",
+          "model_version": "v5_corr1_mlp16_s3",
+          "operator_contract": "a6dd514b48a50638",
+          "weights_sha256": "cbea582ad711c742fc0fa56333d1e406043749f08a1e493ed340885a74a43f04"
+        },
+        "v5_corr2_lin_warm_s1": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\v5_integrated\\models\\v5_corr2_lin_warm_s1.json",
+          "status": "PRESENT",
+          "size_bytes": 7837,
+          "sha256": "87b0e0f7fd1309f2e1ff378cc13d278475a9f18fca983ef5dd71d6d48702fe67",
+          "model_version": "v5_corr2_lin_warm_s1",
+          "operator_contract": "a6dd514b48a50638",
+          "weights_sha256": "277043448310a050c67a3f702c65f7202ee282944036303fc3bcf2dac11ef43f"
+        },
+        "v5_corr2_lin_warm_s2": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\v5_integrated\\models\\v5_corr2_lin_warm_s2.json",
+          "status": "PRESENT",
+          "size_bytes": 7839,
+          "sha256": "c4c8f1c83de1495541d7e49f0d8d60a14e50b99cf12a6da5591daae4096cbef6",
+          "model_version": "v5_corr2_lin_warm_s2",
+          "operator_contract": "a6dd514b48a50638",
+          "weights_sha256": "3a4ce5ea9679bfa0df300550751c5e2e8ed34c6c88cd2676aa3b542cb2beeee0"
+        },
+        "v5_corr2_lin_warm_s3": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\v5_integrated\\models\\v5_corr2_lin_warm_s3.json",
+          "status": "PRESENT",
+          "size_bytes": 7833,
+          "sha256": "985d7aa7823c6ccec3d226199471c1ba683a332e4e1655d5688f99a6c502d0b2",
+          "model_version": "v5_corr2_lin_warm_s3",
+          "operator_contract": "a6dd514b48a50638",
+          "weights_sha256": "ac1dc58427ac241f295a5b9731a7ff4d9ed44cc8b2f545b37d9e7f1cd838fac8"
+        },
+        "v5_corr2_mlp16_s1": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\v5_integrated\\models\\v5_corr2_mlp16_s1.json",
+          "status": "PRESENT",
+          "size_bytes": 34880,
+          "sha256": "1f8af43a1188a005bf98a0299e27654aa9071e00e9893b9a7d472fdb43f9d4ca",
+          "model_version": "v5_corr2_mlp16_s1",
+          "operator_contract": "a6dd514b48a50638",
+          "weights_sha256": "39741babf69b505f1987a146c6efd33fe9361f5d34e28547ece73ca957814026"
+        },
+        "v5_corr2_mlp16_s2": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\v5_integrated\\models\\v5_corr2_mlp16_s2.json",
+          "status": "PRESENT",
+          "size_bytes": 34830,
+          "sha256": "bcef8030730f2c2002c943632f7a3996a8ce5ed2dddee661e1892bbcea7fe2ed",
+          "model_version": "v5_corr2_mlp16_s2",
+          "operator_contract": "a6dd514b48a50638",
+          "weights_sha256": "e5046a36d19686e9a3d5cfcf3781915d17aa01654e5bebbc25b51ee819e1a75c"
+        },
+        "v5_corr2_mlp16_s3": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\v5_integrated\\models\\v5_corr2_mlp16_s3.json",
+          "status": "PRESENT",
+          "size_bytes": 34886,
+          "sha256": "a4dc391c9088127c0c75f5368fc2130c982bfac2ed3171a998c5fce8506e1ac3",
+          "model_version": "v5_corr2_mlp16_s3",
+          "operator_contract": "a6dd514b48a50638",
+          "weights_sha256": "b1c996da5a160da66a5361abe9fad57d21f1df68488876fe43395d71f4dfcd58"
+        },
+        "v5_r1_lin_lr0005_ctg00_s1": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\v5_integrated\\models\\v5_r1_lin_lr0005_ctg00_s1.json",
+          "status": "PRESENT",
+          "size_bytes": 7811,
+          "sha256": "d8c696b1e65fa7157b1d40b580448f7274385611bbc058d93264eead34ec721d",
+          "model_version": "v5_r1_lin_lr0005_ctg00_s1",
+          "operator_contract": "a6dd514b48a50638",
+          "weights_sha256": "f5c9597862092fa256c104846e1d1e2666e95381a1678b70986c32223e99e0a3"
+        },
+        "v5_r1_lin_lr0005_ctg00_s2": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\v5_integrated\\models\\v5_r1_lin_lr0005_ctg00_s2.json",
+          "status": "PRESENT",
+          "size_bytes": 7815,
+          "sha256": "eb04f331af8f45c27ae7eb877ea4007988716b05924f4871b09eee31dbb899c5",
+          "model_version": "v5_r1_lin_lr0005_ctg00_s2",
+          "operator_contract": "a6dd514b48a50638",
+          "weights_sha256": "0622f70b0c89500cf6578760b740bb998ee6bd1d1f0a0fac64048b4849e7ef1a"
+        },
+        "v5_r1_lin_lr0005_ctg00_s3": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\v5_integrated\\models\\v5_r1_lin_lr0005_ctg00_s3.json",
+          "status": "PRESENT",
+          "size_bytes": 7807,
+          "sha256": "b55e5e518a64fe4f3bd5331d501338447de5269bd82b89a3e4c81fe01f5d88d7",
+          "model_version": "v5_r1_lin_lr0005_ctg00_s3",
+          "operator_contract": "a6dd514b48a50638",
+          "weights_sha256": "9b7833d3186e926378890377fc6314756c1b314cc3a272b827ff743132faa1a4"
+        },
+        "v5_r1_lin_lr0005_ctg05_s1": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\v5_integrated\\models\\v5_r1_lin_lr0005_ctg05_s1.json",
+          "status": "PRESENT",
+          "size_bytes": 7805,
+          "sha256": "393ba7fceba4577df8fda32bccbe3f5a94de1190242ebe8e8dbdf2335def0580",
+          "model_version": "v5_r1_lin_lr0005_ctg05_s1",
+          "operator_contract": "a6dd514b48a50638",
+          "weights_sha256": "1025bb2ea32494638000a4282e3972bbac1d0de90c73baa7bf33304d956683ee"
+        },
+        "v5_r1_lin_lr0005_ctg05_s2": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\v5_integrated\\models\\v5_r1_lin_lr0005_ctg05_s2.json",
+          "status": "PRESENT",
+          "size_bytes": 7811,
+          "sha256": "21faed6a2188082e7b088862ef6db4abbbe2e3237cf25c7836c0601db3c17273",
+          "model_version": "v5_r1_lin_lr0005_ctg05_s2",
+          "operator_contract": "a6dd514b48a50638",
+          "weights_sha256": "5920492ed6861c2729d3b9e9197158abbf54ff1555d7418de6af6c7cc8a83829"
+        },
+        "v5_r1_lin_lr0005_ctg05_s3": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\v5_integrated\\models\\v5_r1_lin_lr0005_ctg05_s3.json",
+          "status": "PRESENT",
+          "size_bytes": 7804,
+          "sha256": "e7827e8cb0289469f682ad46b28c1fb9009a446b96e123b0d42822e497866f65",
+          "model_version": "v5_r1_lin_lr0005_ctg05_s3",
+          "operator_contract": "a6dd514b48a50638",
+          "weights_sha256": "28e8eeec889b03b61d78996fda3b0ecf1da48a52858de964d142cf52744b4ef9"
+        },
+        "v5_r1_lin_lr001_ctg00_s1": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\v5_integrated\\models\\v5_r1_lin_lr001_ctg00_s1.json",
+          "status": "PRESENT",
+          "size_bytes": 7809,
+          "sha256": "1b65e3cdbc695869fc84b77b1b49c5224d8e6f703fe941c9363e41e926d6e16d",
+          "model_version": "v5_r1_lin_lr001_ctg00_s1",
+          "operator_contract": "a6dd514b48a50638",
+          "weights_sha256": "57b83f48e795cd4407b58dfe4eb4aadeabc99e576dd6ded6c69ca8f4cce8e424"
+        },
+        "v5_r1_lin_lr001_ctg00_s2": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\v5_integrated\\models\\v5_r1_lin_lr001_ctg00_s2.json",
+          "status": "PRESENT",
+          "size_bytes": 7807,
+          "sha256": "6a5c53ed8c614a5a986b75a52a20bb81f46acbb265f3c120a9e0bb5bbecc9055",
+          "model_version": "v5_r1_lin_lr001_ctg00_s2",
+          "operator_contract": "a6dd514b48a50638",
+          "weights_sha256": "087bafbbc5ccba635709267c50d4cb103ca15eb99fa0c30a33db0ce51293ea4c"
+        },
+        "v5_r1_lin_lr001_ctg00_s3": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\v5_integrated\\models\\v5_r1_lin_lr001_ctg00_s3.json",
+          "status": "PRESENT",
+          "size_bytes": 7802,
+          "sha256": "fd213c4b68c601403f4580506f186613f1341a797222bde682d41f3286d74676",
+          "model_version": "v5_r1_lin_lr001_ctg00_s3",
+          "operator_contract": "a6dd514b48a50638",
+          "weights_sha256": "8cbae023acd2945f11995e7432fb0e86649f55b81b476e5f70998f64071d8d06"
+        },
+        "v5_r1_lin_lr001_ctg05_s1": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\v5_integrated\\models\\v5_r1_lin_lr001_ctg05_s1.json",
+          "status": "PRESENT",
+          "size_bytes": 7799,
+          "sha256": "03ffc7ced338b52a580cec836b1f918ed63c8ef6a3ee15873d0357cd6cab7306",
+          "model_version": "v5_r1_lin_lr001_ctg05_s1",
+          "operator_contract": "a6dd514b48a50638",
+          "weights_sha256": "4bcd8c9439756a2061533bc639e80f3e0c8abf4bf8e438971cc915239e91e9fb"
+        },
+        "v5_r1_lin_lr001_ctg05_s2": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\v5_integrated\\models\\v5_r1_lin_lr001_ctg05_s2.json",
+          "status": "PRESENT",
+          "size_bytes": 7804,
+          "sha256": "867e8143bddd4d331f6d712b9b778c2f1a8936cb271545fe4370288bf7846131",
+          "model_version": "v5_r1_lin_lr001_ctg05_s2",
+          "operator_contract": "a6dd514b48a50638",
+          "weights_sha256": "d125160a713546087ebe9af1763713c8933b639350ef65854004c83f3ec861f9"
+        },
+        "v5_r1_lin_lr001_ctg05_s3": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\v5_integrated\\models\\v5_r1_lin_lr001_ctg05_s3.json",
+          "status": "PRESENT",
+          "size_bytes": 7807,
+          "sha256": "1510151a20de0b150e7661a773ec8a19a5fb30a7162b41b72c8142f75a392b20",
+          "model_version": "v5_r1_lin_lr001_ctg05_s3",
+          "operator_contract": "a6dd514b48a50638",
+          "weights_sha256": "ec5e392241cae758bb06f8a37aededf19a9956407e1add264014d36f9f2d2365"
+        },
+        "v5_r1_mlp16_lr0003_ctg05_s1": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\v5_integrated\\models\\v5_r1_mlp16_lr0003_ctg05_s1.json",
+          "status": "PRESENT",
+          "size_bytes": 34815,
+          "sha256": "6f84d2ea12aacdc4f3be8c29269403044f32f0476013a445b6378ebbd72fea7c",
+          "model_version": "v5_r1_mlp16_lr0003_ctg05_s1",
+          "operator_contract": "a6dd514b48a50638",
+          "weights_sha256": "6508fc4eea74e0c407e7f9f261d607e8e6425524c48ad13aff3dc2a425754ebc"
+        },
+        "v5_r1_mlp16_lr0003_ctg05_s2": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\v5_integrated\\models\\v5_r1_mlp16_lr0003_ctg05_s2.json",
+          "status": "PRESENT",
+          "size_bytes": 34855,
+          "sha256": "2a174e038a356fd75292b940bfeb045ed52932c3747be2c23f1fef006fbff31f",
+          "model_version": "v5_r1_mlp16_lr0003_ctg05_s2",
+          "operator_contract": "a6dd514b48a50638",
+          "weights_sha256": "52d5eec56f1d4ecfc96160e7c3c2453be2990bffe94e7b46487cc24e8d573573"
+        },
+        "v5_r1_mlp16_lr0003_ctg05_s3": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\v5_integrated\\models\\v5_r1_mlp16_lr0003_ctg05_s3.json",
+          "status": "PRESENT",
+          "size_bytes": 34873,
+          "sha256": "241b033b1b2e70820cbf5467287520b1da39ce24d57dfa305ee7070f74d79a15",
+          "model_version": "v5_r1_mlp16_lr0003_ctg05_s3",
+          "operator_contract": "a6dd514b48a50638",
+          "weights_sha256": "ccc34df9e7272f72fcb909b8b2408f687418d640b25ded547134f1cd0adccca8"
+        },
+        "v5_r1_mlp16_lr0005_ctg05_s1": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\v5_integrated\\models\\v5_r1_mlp16_lr0005_ctg05_s1.json",
+          "status": "PRESENT",
+          "size_bytes": 36603,
+          "sha256": "234fd789604059311248679802e16d21d8035396b00f9c35edda02ea72442b91",
+          "model_version": "v5_r1_mlp16_lr0005_ctg05_s1",
+          "operator_contract": "a6dd514b48a50638",
+          "weights_sha256": "53879552a3497aa1c5e7c363c6fec43010038a2558c56c3cd714ac155bff5b4e"
+        },
+        "v5_r1_mlp16_lr0005_ctg05_s2": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\v5_integrated\\models\\v5_r1_mlp16_lr0005_ctg05_s2.json",
+          "status": "PRESENT",
+          "size_bytes": 36611,
+          "sha256": "c2a4c7901cabdfa4d9e496433d52f33d2b8a480e5f28c54b70ee0f42213ba890",
+          "model_version": "v5_r1_mlp16_lr0005_ctg05_s2",
+          "operator_contract": "a6dd514b48a50638",
+          "weights_sha256": "7a3eb81d40fc1944a86350d69d2daf90f6f68787bcf4cc0c8009cb75d3632046"
+        },
+        "v5_r1_mlp16_lr0005_ctg05_s3": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\v5_integrated\\models\\v5_r1_mlp16_lr0005_ctg05_s3.json",
+          "status": "PRESENT",
+          "size_bytes": 36648,
+          "sha256": "c331daf32b3ac39f7acdcad750ccfdedaa215423fe60078cb1e7aa93d8a88632",
+          "model_version": "v5_r1_mlp16_lr0005_ctg05_s3",
+          "operator_contract": "a6dd514b48a50638",
+          "weights_sha256": "ea1a41e621d687ebcd063c9ae659a545fc64613ec2811e98450ee4a6dc6ba9bd"
+        }
+      },
+      "v5_integrated_dir_present": true,
+      "datasets": {
+        "control_v3": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\datasets\\control_v3.json",
+          "status": "PRESENT",
+          "size_bytes": 283454,
+          "sha256": "d54a3bc100d4beaa4e8aed328e9d0aa5738da99f46d22c015441b9aa406fad4e"
+        },
+        "corrections_v1": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\datasets\\corrections_v1.json",
+          "status": "PRESENT",
+          "size_bytes": 434611,
+          "sha256": "fba8ebbb7ffacd774ca6ba48b24287588a9ed57fda7be641bdcc04799b73d810"
+        },
+        "corrections_v2": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\datasets\\corrections_v2.json",
+          "status": "PRESENT",
+          "size_bytes": 301696,
+          "sha256": "863a51142b687b4024f8d841b927520a773733a32f81d09ec4d2fb179d0a4939"
+        },
+        "dev2_labels": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\datasets\\dev2_labels.json",
+          "status": "PRESENT",
+          "size_bytes": 2381647,
+          "sha256": "ce10faa5757246785673b9a648007fc56de4f391dece721c133b4e0f2ccf1bd1"
+        },
+        "dev_v1": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\datasets\\dev_v1.json",
+          "status": "PRESENT",
+          "size_bytes": 1982075,
+          "sha256": "dfe664a1fd1274228453efb4b6efda07aea4f79ee4e19893552e897d0cc46d1a"
+        },
+        "test2_labels": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\datasets\\test2_labels.json",
+          "status": "PRESENT",
+          "size_bytes": 4321296,
+          "sha256": "585943573f75022fa48029700e24024b4dd57b59a41cb5c11718a28b0c7f245c"
+        },
+        "test_labels": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\datasets\\test_labels.json",
+          "status": "PRESENT",
+          "size_bytes": 3407944,
+          "sha256": "67bedca0b573838ad15d48f5c64a0ed05ca0bd4c76f97bc98295fa8b94c81d9d"
+        },
+        "train_v1": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\datasets\\train_v1.json",
+          "status": "PRESENT",
+          "size_bytes": 4328827,
+          "sha256": "729b7c41d7bdcc05bd70013569340d6b710620a2b1d482c4254d7fe0de54b1dd"
+        },
+        "train_v1_recheck": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\datasets\\train_v1_recheck.json",
+          "status": "PRESENT",
+          "size_bytes": 4328835,
+          "sha256": "d359d25d1f869eb3fc39e0e3e00b5119342a3adbbf2aa347dedee5ca5c7d43c0"
+        },
+        "train_v2": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\datasets\\train_v2.json",
+          "status": "PRESENT",
+          "size_bytes": 4761447,
+          "sha256": "a5e0aff4e6a070faaa5cfb5dfb59201ce37ff5ac1d031f699e67fb5340ca544c"
+        },
+        "train_v2_datactl": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\datasets\\train_v2_datactl.json",
+          "status": "PRESENT",
+          "size_bytes": 6308919,
+          "sha256": "1a5e135df68c18c26def4a350264c26c7105c07499158280a2ae34c2473a28c3"
+        },
+        "train_v3": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\datasets\\train_v3.json",
+          "status": "PRESENT",
+          "size_bytes": 5061111,
+          "sha256": "f0e57a10ea90b0d2b8ee8a5ed370d3769596da988c052a04a17d75dcf464cb2d"
+        },
+        "train_v3_control": {
+          "path": "%LOCALAPPDATA%\\axo-slm\\model2-policy\\datasets\\train_v3_control.json",
+          "status": "PRESENT",
+          "size_bytes": 5042796,
+          "sha256": "014cf683ca7741518e6206b0a80d1f82d3f1f0b52e6e307c1d8df4ecb59412ca"
+        }
+      },
+      "problems_dir_present": true,
+      "experience_logs_present": true
+    },
+    "needle3_comparator": {
+      "path": "%LOCALAPPDATA%\\axo-slm\\models\\needle3\\needle3.cact",
+      "status": "PRESENT",
+      "size_bytes": 35335380,
+      "sha256": "c9d915eca282ed42d1a09b143b592adb4cc6744ffe2d294adf5cfc5548170c38",
+      "venv_present": true
+    }
+  },
+  "backup_restore_drill": {
+    "schema": "axo-model-backup-restore-report/1",
+    "tested_at_utc": "2026-12-01T08:12:56.425221Z",
+    "external_backup_status": "EXTERNAL_BACKUP_NOT_CONFIGURED",
+    "local_backup_restore_drill": "PASS",
+    "originals_modified": false,
+    "temp_dir_cleaned": true,
+    "restored_sha256_verified": {
+      "model1_v9": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "model1_v7": "36e784d135627225e0b9c11b097c9a36222ee1e0e3f6f1d6116cc3060ac5e148",
+      "model2_v5": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+      "model2_v3_s1": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa"
+    },
+    "model1_restored_smoke": {
+      "ok": true,
+      "results": null
+    },
+    "model1_rollback_drill": {
+      "rolled_back_to": "qwen3-0.6b-axo-v7-q4_k_m",
+      "reactivated": "qwen3-0.6b-axo-v9-q4_k_m"
+    },
+    "model2_restored_loader_and_score": {
+      "model_id": "axo-construction-policy@v5",
+      "file_sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+      "feature_dim": 86,
+      "sample_scores": [
+        -1.500114,
+        -2.7945
+      ]
+    },
+    "model2_legacy_v3_s1_fail_closed": {
+      "status": "FAILED_CLOSED_AS_EXPECTED",
+      "error": "INCOMPATIBLE_FEATURE_SCHEMA: construction-policy-features/1"
+    }
+  },
+  "fault_and_rollback_drills": {
+    "missing_artifact_fail_closed": {
+      "passed": true,
+      "code": "MISSING_MODEL_ARTIFACT"
+    },
+    "pin_checksum_mismatch_fail_closed": {
+      "passed": true,
+      "code": "CHECKSUM_MISMATCH"
+    },
+    "corrupted_weights_sha_fail_closed": {
+      "passed": true,
+      "code": "CHECKSUM_MISMATCH"
+    },
+    "incompatible_v3_69dim_fail_closed": {
+      "passed": true,
+      "code": "INCOMPATIBLE_FEATURE_SCHEMA"
+    },
+    "planner_fault_fallback_and_m0_rollback": {
+      "passed": true,
+      "fault_load_failure": "CHECKSUM_MISMATCH",
+      "fault_answer": {
+        "q1": "12a/5"
+      },
+      "m0_rollback_answer": {
+        "q1": "12a/5"
+      }
+    }
+  },
+  "container_restart_recreate_drill": {
+    "passed": true,
+    "initial_check": "LIFECYCLE_OK 1 True True",
+    "after_restart_check": "LIFECYCLE_OK 1 True True",
+    "after_recreate_check": "LIFECYCLE_OK 1 True True",
+    "leftover_containers": []
+  },
+  "phase_k_passed": true
+}

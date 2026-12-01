@@ -1,0 +1,30 @@
+{
+  "schema_version": "axo-candidate-and-cache-identity-receipts/1",
+  "generated_at_utc": "2026-12-01T02:32:05Z",
+  "candidate_id": 164,
+  "cache_version": "164",
+  "frozen_at_commit": "26c3e867256926263f5694dc849a553f2b1217ac",
+  "product_commit_sha": "fe740f878dd6bfe3e992cae85e979a47cfa1d3e8",
+  "product_commit_rule": "product-paths-excluding-test-only/1",
+  "cay_lam_viec_sach": true,
+  "measured_system": {
+    "so_file": 152,
+    "tree_hash": "ee00ee341e5dd9cc3686e818f249a690f6d59281412916d9f8a3954198e4f071"
+  },
+  "evaluation_candidate_manifest_sha256": "c2d1666c1cb2cd3af17ab58927829583fd6493e6d6defb48375a01441c5f5248",
+  "cache_identity_lock": {
+    "cache_version": "164",
+    "semantic_environment_hash": "738627f04d3abb299e2e67a5ee88de25fd8532cf632e20cebcc37e78c271a404",
+    "model1_semantic_fingerprint": "8129b912212974e72b0327fc273d0edb4c9dbaa0ea5dafa05199d0866d889cba",
+    "dynamic_construction_surface": "3c4a9d8ccd1a7f40c9c9d188a974e4cf42e7ebc612089784534ced010fb64ac8",
+    "hybrid_route_surface": "c8dcdbe1e17ee7fb1c4ec934fc3642d4ba94cb3392e215d66ada302bae255466"
+  },
+  "pending_templates_refresh": {
+    "status": "PENDING_OWNER_DECISION",
+    "paid_project_confirmed": false,
+    "approved_by_user_written": false,
+    "studies_refreshed": ["K-1", "S-2", "R-1"],
+    "receipt_file": "docs/evaluation/geometry/runs/coordinated-geometry-integration-learnable-policy/pending_template_refresh.json"
+  },
+  "prior_candidate_archived": "docs/evaluation/geometry/runs/coordinated-geometry-integration-learnable-policy/archive/prior-EVALUATION_CANDIDATE-163.json"
+}

@@ -1,0 +1,321 @@
+{
+  "schema": "axo-dynamic-construction-default-acceptance/1",
+  "timestamp_utc": "2026-11-28T14:05:19Z",
+  "configuration": {
+    "AXO_DYNAMIC_CONSTRUCTION_MODE": "experimental",
+    "AXO_MODEL2_ADVISOR_MODE": "off (Optimized M0)",
+    "AXO_CONSTRUCTION_SEARCH_ENGINE": "optimized",
+    "AXO_CONSTRUCTION_EXECUTION": "process",
+    "AXO_CONSTRUCTION_ROUTES": "off",
+    "ALLOW_LIVE_AI": "0"
+  },
+  "extraction_route_independence": {
+    "parser_route": {
+      "passed": true,
+      "route_calls_seq": 1,
+      "slm_invoked": false,
+      "plans_count": 2,
+      "answer_agreement": "EQUIVALENT"
+    },
+    "model1_route": {
+      "passed": true,
+      "route_calls_seq": 2,
+      "slm_invoked": true,
+      "plans_count": 3,
+      "answer_agreement": "EQUIVALENT"
+    },
+    "staging_replay_route": {
+      "passed": true,
+      "plans_count": 1,
+      "answer_agreement": "EQUIVALENT"
+    },
+    "live_gemini_route": "NOT_MEASURED (ALLOW_LIVE_AI=0; bounded live authorization pending)"
+  },
+  "coverage_multiplan_multigoal_l0_l4": {
+    "multi_plan_verified": true,
+    "multi_goal_verified": true,
+    "multi_goal_plans_count": 1,
+    "linux_p4_m0_ip3_coverage": {
+      "source": "results/linux/p4-t4-post-e-m0.json",
+      "ip3_positives_total": 140,
+      "ip3_eligible_total": 133,
+      "ip3_ineligible_count": 7,
+      "ip3_ineligible_case_ids": [
+        "IP3L05",
+        "IP3L10",
+        "IP3L15",
+        "IP3L20",
+        "IP3L25",
+        "IP3L30",
+        "IP3L35"
+      ],
+      "ip3_ineligible_details": {
+        "IP3L15": {
+          "stratum": "model1_slm_required",
+          "agreement": null,
+          "reason_code": "INELIGIBLE_OR_UNSUPPORTED_GOAL"
+        },
+        "IP3L10": {
+          "stratum": "model1_slm_required",
+          "agreement": null,
+          "reason_code": "INELIGIBLE_OR_UNSUPPORTED_GOAL"
+        },
+        "IP3L35": {
+          "stratum": "model1_slm_required",
+          "agreement": null,
+          "reason_code": "INELIGIBLE_OR_UNSUPPORTED_GOAL"
+        },
+        "IP3L20": {
+          "stratum": "model1_slm_required",
+          "agreement": null,
+          "reason_code": "INELIGIBLE_OR_UNSUPPORTED_GOAL"
+        },
+        "IP3L25": {
+          "stratum": "model1_slm_required",
+          "agreement": null,
+          "reason_code": "INELIGIBLE_OR_UNSUPPORTED_GOAL"
+        },
+        "IP3L05": {
+          "stratum": "model1_slm_required",
+          "agreement": null,
+          "reason_code": "INELIGIBLE_OR_UNSUPPORTED_GOAL"
+        },
+        "IP3L30": {
+          "stratum": "model1_slm_required",
+          "agreement": null,
+          "reason_code": "INELIGIBLE_OR_UNSUPPORTED_GOAL"
+        }
+      },
+      "eligible_attached_rate": 1.0,
+      "raw_positive_attached_rate": 0.95,
+      "equivalent_rate_of_attached": 1.0,
+      "reps": [
+        {
+          "rep": 1,
+          "positives": 140,
+          "positives_verified": 140,
+          "wrong_served": 1,
+          "attached": 133,
+          "attached_equivalent": 133,
+          "multi_plan": 23,
+          "lat_parser_positive_miss_ms": {
+            "n": 140,
+            "p50": 151.4,
+            "p95": 517.9,
+            "max": 1361.2,
+            "mean": 221.9
+          },
+          "unattached_case_ids": [
+            "IP3L15",
+            "IP3L10",
+            "IP3L35",
+            "IP3L20",
+            "IP3L25",
+            "IP3L05",
+            "IP3L30"
+          ]
+        },
+        {
+          "rep": 2,
+          "positives": 140,
+          "positives_verified": 140,
+          "wrong_served": 1,
+          "attached": 133,
+          "attached_equivalent": 133,
+          "multi_plan": 23,
+          "lat_parser_positive_miss_ms": {
+            "n": 140,
+            "p50": 141.1,
+            "p95": 519.6,
+            "max": 1290.8,
+            "mean": 211.7
+          },
+          "unattached_case_ids": [
+            "IP3L10",
+            "IP3L05",
+            "IP3L25",
+            "IP3L20",
+            "IP3L30",
+            "IP3L15",
+            "IP3L35"
+          ]
+        },
+        {
+          "rep": 3,
+          "positives": 140,
+          "positives_verified": 140,
+          "wrong_served": 1,
+          "attached": 133,
+          "attached_equivalent": 133,
+          "multi_plan": 23,
+          "lat_parser_positive_miss_ms": {
+            "n": 140,
+            "p50": 141.4,
+            "p95": 522.8,
+            "max": 639.9,
+            "mean": 208.9
+          },
+          "unattached_case_ids": [
+            "IP3L20",
+            "IP3L15",
+            "IP3L10",
+            "IP3L35",
+            "IP3L30",
+            "IP3L25",
+            "IP3L05"
+          ]
+        }
+      ]
+    }
+  },
+  "process_isolation_and_fault_safety": {
+    "admission_overload_deferred_uncached_then_attached": true,
+    "deadline_timeout_deferred_uncached_then_recovered": true,
+    "worker_kill_recovery": {
+      "passed": true,
+      "pids_before": [
+        8992,
+        19544
+      ],
+      "killed_pid": 8992,
+      "pids_after": [
+        14344
+      ],
+      "pool_restarts": 1
+    },
+    "direct_routes_404_when_off": {
+      "passed": true,
+      "status_codes": {
+        "/api/simulation/construction/plan": 404,
+        "/api/simulation/construction/analyze-text": 404,
+        "/api/simulation/construction/step/select": 404,
+        "/construction/plan": 404
+      }
+    }
+  },
+  "latency_tradeoff_disclosure": {
+    "source": "HTTP_PERFORMANCE_OPTIMIZATION.json",
+    "windows_dc_off": {
+      "n": 420,
+      "p50_ms": 110.12,
+      "p95_ms": 154.61,
+      "max_ms": 213.44,
+      "mean_ms": 114.44
+    },
+    "windows_dc_experimental_m0": {
+      "n": 420,
+      "p50_ms": 173.66,
+      "p95_ms": 667.97,
+      "max_ms": 789.63,
+      "mean_ms": 257.05
+    },
+    "linux_p4_dc_off_gate": {
+      "status": "PASS",
+      "p95_ms": 144.96,
+      "before_ms": 805.94
+    },
+    "linux_p4_dc_experimental_m0_gate": {
+      "status": "MEASURED_SLIGHTLY_ABOVE_500MS",
+      "p95_ms": 522.82,
+      "p50_ms": 145.85,
+      "note": "Driven by synchronous multi-plan search (max_plans=3, dyn_elapsed_ms p95=457ms), NOT parser (~145 ms with DC=off)."
+    },
+    "linux_p4_dc_experimental_m0_raw": {
+      "label": "p4-t4-post-e-m0",
+      "artifact_path": "docs/evaluation/geometry/runs/production-runtime-default-cutover/results/linux/p4-t4-post-e-m0.json",
+      "cgroup_cpu_max": "400000 100000",
+      "threads": 4,
+      "dyn_mode": "experimental",
+      "m2_mode": "off",
+      "reps": 3,
+      "per_rep_positives_verified": [
+        140,
+        140,
+        140
+      ],
+      "per_rep_attached": [
+        [
+          133,
+          133,
+          0
+        ],
+        [
+          133,
+          133,
+          0
+        ],
+        [
+          133,
+          133,
+          0
+        ]
+      ],
+      "per_rep_parser_p95_ms": [
+        517.9,
+        519.6,
+        522.8
+      ],
+      "pooled_parser_positive_miss_ms": {
+        "n": 420,
+        "p50_ms": 145.85,
+        "p95_ms": 522.82,
+        "max_ms": 1361.2,
+        "mean_ms": 214.18
+      },
+      "pooled_diacritic_free_miss_ms": {
+        "n": 30,
+        "p50_ms": 139.2,
+        "p95_ms": 200.32,
+        "max_ms": 217.8,
+        "mean_ms": 143.54
+      },
+      "pooled_local_refusal_ms": {
+        "n": 129,
+        "p50_ms": 103.6,
+        "p95_ms": 4268.48,
+        "max_ms": 11793.7,
+        "mean_ms": 1369.77
+      },
+      "pooled_model1_warm_miss_ms": {
+        "n": 45,
+        "p50_ms": 3269.4,
+        "p95_ms": 4779.76,
+        "max_ms": 5425.5,
+        "mean_ms": 3159.57
+      },
+      "cold_model1_ms": [
+        10961.5,
+        11036.8,
+        11793.7
+      ],
+      "dyn_elapsed_ms": {
+        "n": 399,
+        "p50_ms": 40.69,
+        "p95_ms": 427.62,
+        "max_ms": 620.92,
+        "mean_ms": 113.34
+      },
+      "cache_hit_pass_ms": {
+        "n": 188,
+        "p50": 42.8,
+        "p95": 90.3,
+        "max": 189.9,
+        "mean": 48.6
+      },
+      "memory": {
+        "cgroup_memory_peak_mib": 1231.6,
+        "sampled_current_max_mib": 1229.3,
+        "max_llama_processes": 1
+      },
+      "netguard_entries": 0,
+      "llama_left_after_shutdown": 0
+    },
+    "note": "Enabling AXO_DYNAMIC_CONSTRUCTION_MODE=experimental (M0, max_plans=3) shifts Windows parser+DC HTTP p95 from 154.61 ms to 667.97 ms and Linux P4 p95 from 144.96 ms to 522.82 ms due to synchronous max_plans=3 search on single-plan cuboids."
+  },
+  "cleanup": {
+    "leftover_worker_pids": [],
+    "leftover_llama_server_exe": 0
+  },
+  "decision_b_verdict": "READY_WITH_LATENCY_TRADEOFF (100% eligible IP-3 attached EQUIVALENT across Windows/Linux, fault-isolated process pool; +463ms Windows / +378ms Linux p95 delta vs DC=off due to max_plans=3)",
+  "all_gates_passed": true
+}

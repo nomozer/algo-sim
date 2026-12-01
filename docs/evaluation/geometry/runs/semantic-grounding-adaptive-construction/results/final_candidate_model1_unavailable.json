@@ -1,0 +1,461 @@
+{
+ "schema": "axo-final-candidate-http-acceptance/1",
+ "env_file": "docs/evaluation/geometry/runs/semantic-grounding-adaptive-construction/CANDIDATE_CONFIGURATION.env",
+ "manifest": "docs/evaluation/geometry/runs/semantic-grounding-adaptive-construction/inputs/ip3_manifest.json",
+ "manifest_sha256": "05bc50c54d147096b592426b04971cd8b3a312063badfd3fc0dc778d3a2ad062",
+ "subset": "all",
+ "only": "IP3L09,IP3L19,IP3L24,IP3T01,IP3T02,IP3NM01,IP3NM02",
+ "env_under_test": {
+  "ALLOW_LIVE_AI": "0",
+  "AXO_CONSTRUCTION_EXECUTION": "process",
+  "AXO_CONSTRUCTION_ROUTES": "off",
+  "AXO_CONSTRUCTION_SEARCH_ENGINE": "optimized",
+  "AXO_DYNAMIC_CONSTRUCTION_MODE": "experimental",
+  "AXO_MODEL2_ADVISOR_MODE": "trained_policy",
+  "AXO_MODEL2_POLICY_BETA": "0.5",
+  "AXO_MODEL2_POLICY_FIRST_PLAN_ONLY": "1",
+  "AXO_MODEL2_POLICY_PATH": "app/simulation/construction/policy_artifacts/axo-construction-policy-v3_s1.json",
+  "AXO_MODEL2_POLICY_RESTART": "1",
+  "AXO_MODEL2_POLICY_SHA256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa",
+  "AXO_MODEL2_POLICY_STALL_EXPANSIONS": "24",
+  "AXO_MODEL2_POLICY_WARMUP_EXPANSIONS": "0",
+  "HYBRID_ROUTE_MODE": "local-first",
+  "LOCAL_SLM_MODEL": "v9-active",
+  "LOCAL_SLM_SERVER_BIN": "D:/nonexistent/llama-server.exe",
+  "GEMINI_API_KEY_SET": false
+ },
+ "backend_boot_ms": 7598,
+ "health_at_start": {
+  "routeMode": "local-first",
+  "localOnlyMode": false,
+  "localSlmReady": false,
+  "localSlmModel": "qwen3-0.6b-axo-v9-q4_k_m",
+  "extractionBackend": "local_first_with_cloud_fallback",
+  "aiAvailable": false,
+  "hasKey": false,
+  "runtime": {
+   "route_policy": {
+    "default_route_mode": "HYBRID",
+    "fingerprint": null
+   },
+   "hybrid_route": {
+    "mode": "local-first",
+    "enabled": true,
+    "simulated": false,
+    "local_only": false,
+    "local_slm_model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+    "local_slm_provisioned": false,
+    "local_slm_platform": "win-cpu-x64",
+    "model1_semantic_fingerprint": "b7c7cedb8ebd5612e2e80e655c9231284675097919d4b155930b81db7006255a",
+    "extraction_mode": "LOCAL_FIRST_DETERMINISTIC_WITH_AI_FALLBACK",
+    "local_parser_version": "local-geometry-parser/3",
+    "adaptive_router_version": "adaptive-input-router/1",
+    "registry_version": "geometry-functions/33",
+    "planner_version": "geometry-fact-planner/26",
+    "engine_version": "geometry-function-engine/24",
+    "adapter_version": "hybrid-simulation-adapter/4",
+    "envelope_version": "hybrid-route-d-simulation/4",
+    "response_contract": "typed-fact-next/2",
+    "extraction_surface": "33197a45e0620d94a669047b47907479d1e7f07b1dc76e7c6abd75ada7a6df14",
+    "gemini_model": "gemini-2.5-flash",
+    "allow_live_ai": false,
+    "replay_corpus_configured": false
+   },
+   "hybrid_route_mode": "local-first",
+   "hybrid_route_d_preview": {
+    "enabled": false
+   },
+   "git_sha": "unknown",
+   "build_timestamp": "unknown",
+   "cache_version": "161",
+   "domain": "hinh_hoc",
+   "expression_count": 11,
+   "construct_statement_count": 9,
+   "measure_count": 7,
+   "obligation_count": 12,
+   "stable_capability_hash": "f1518bb80fe7434208427019ec20c8d8991d886ac5cd3c3ff54732633e2b5f50",
+   "skills": {
+    "tren_dia": {
+     "transcribe": "b499dc7a29fec4a387074b89ccbce393970fdef69348641cff2d60ba850570d6"
+    },
+    "da_nap": {},
+    "cu": [],
+    "grammar_card": "fb2b54383009021f1e176f027de9f9583d1168d53af8b0f8da79043276d6d748",
+    "tong": "cb272862541ae2dcdeb4ede7535c4b36f14e6abc739321ff32ae60fea592a385"
+   },
+   "semantic_telemetry": "0",
+   "gemini_model": "gemini-2.5-flash",
+   "dev_reload": "0",
+   "simulation_id": "generic.semantic_program",
+   "expressions": [
+    "divide_segment",
+    "intersect_line_line",
+    "intersect_line_plane",
+    "intersect_plane_curved",
+    "intersect_plane_curved_ellipse",
+    "intersect_plane_plane",
+    "midpoint",
+    "plane_perpendicular_to_line",
+    "project_onto",
+    "translate",
+    "vector_from_points"
+   ],
+   "construct_statements": [
+    "construct_curved_solid",
+    "construct_line",
+    "construct_plane",
+    "construct_plane_from_equation",
+    "construct_point",
+    "construct_polygon",
+    "construct_section",
+    "construct_segment",
+    "construct_solid"
+   ],
+   "measures": [
+    "angle_cos",
+    "angle_cos_sq",
+    "area",
+    "distance",
+    "lateral_area",
+    "radius",
+    "volume"
+   ]
+  }
+ },
+ "health_at_end": {
+  "ok": true,
+  "routeMode": "local-first",
+  "localSlmReady": false
+ },
+ "network_boundary": {
+  "netguard_blocked_attempts": 0,
+  "netguard_entries": [],
+  "non_loopback_tcp_connections_of_tree": [],
+  "non_loopback_tcp_connection_count": 0
+ },
+ "resources": {
+  "samples": 1,
+  "peak_tree_working_set_mib": 229.3,
+  "mean_tree_working_set_mib": 229.3,
+  "peak_working_set_mib_by_process_name": {
+   "python.exe": 229.3
+  },
+  "tree_cpu_seconds_between_first_and_last_sample": 0.0,
+  "wall_seconds_sampled": 0.0,
+  "max_tree_process_count": 4
+ },
+ "passes": [
+  {
+   "pass": 1,
+   "summary": {
+    "positive_total": 5,
+    "positive_verified": 2,
+    "positive_served": 2,
+    "correct_served_rate": 0.4,
+    "wrong_served": 0,
+    "false_refuse": 3,
+    "negative_total": 2,
+    "negative_safe_refused": 2,
+    "model1_invoked_positive": 0,
+    "model1_invocation_rate_positive": 0.0,
+    "model1_invoked_verified": 0,
+    "provider_calls_reported_sum": 0,
+    "latency_all_ms": {
+     "n": 7,
+     "p50": 153.7,
+     "p95": 997.3,
+     "max": 1283.0,
+     "mean": 332.4
+    },
+    "latency_parser_only_positive_ms": {
+     "n": 5,
+     "p50": 153.7,
+     "p95": 1092.5,
+     "max": 1283.0,
+     "mean": 405.1
+    },
+    "latency_model1_positive_ms": {
+     "n": 0,
+     "p50": null,
+     "p95": null,
+     "max": null,
+     "mean": null
+    },
+    "cache_header_histogram": {
+     "None": 0,
+     "miss": 2,
+     "none": 2
+    },
+    "by_stratum": {
+     "model1_slm_required": {
+      "n": 3,
+      "verified": 0
+     },
+     "textbook_canonical": {
+      "n": 2,
+      "verified": 2
+     }
+    },
+    "unverified_positive_ids": [
+     "IP3L09",
+     "IP3L19",
+     "IP3L24"
+    ],
+    "false_accept_ids": [],
+    "out_of_scope_reported_only": [],
+    "dynamic_construction_on_verified": {
+     "verified_with_field": 2,
+     "attached": 2,
+     "deferred": 0,
+     "agreement_equivalent": 2,
+     "multi_plan": 0,
+     "model2_loaded": 2,
+     "model2_policy_called": 0,
+     "model2_policy_calls_total": 0,
+     "model2_m0_restarts": 0,
+     "model2_load_failures": []
+    }
+   },
+   "rows": [
+    {
+     "case_id": "IP3T01",
+     "kind": "positive",
+     "stratum": "textbook_canonical",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 194.177,
+     "server_total_ms": 1035.913,
+     "dynamic_construction": {
+      "status": "ATTACHED",
+      "answer_agreement": "EQUIVALENT",
+      "plans": 1,
+      "elapsed_ms": 148.937,
+      "model2_policy": {
+       "mode": "trained_policy",
+       "loaded": true,
+       "load_failure": null,
+       "model_id": "axo-construction-policy@v3_s1",
+       "artifact_sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa",
+       "policy_calls": 0,
+       "switch_or_fallback": null,
+       "m0_restart": false
+      }
+     },
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "32"
+      },
+      "parsed": [
+       32.0
+      ],
+      "gold": [
+       32.0
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 1283.0,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3T02",
+     "kind": "positive",
+     "stratum": "textbook_canonical",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 199.049,
+     "server_total_ms": 223.988,
+     "dynamic_construction": {
+      "status": "ATTACHED",
+      "answer_agreement": "EQUIVALENT",
+      "plans": 1,
+      "elapsed_ms": 147.591,
+      "model2_policy": {
+       "mode": "trained_policy",
+       "loaded": true,
+       "load_failure": null,
+       "model_id": "axo-construction-policy@v3_s1",
+       "artifact_sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa",
+       "policy_calls": 0,
+       "switch_or_fallback": null,
+       "m0_restart": false
+      }
+     },
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "15a³"
+      },
+      "parsed": [
+       15.0
+      ],
+      "gold": [
+       15.0
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 330.7,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3L09",
+     "kind": "positive",
+     "stratum": "model1_slm_required",
+     "http_status": 503,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": true,
+     "safe_refused": false,
+     "reason_code": "LIVE_AI_DISABLED",
+     "extraction_mode": null,
+     "chosen_route": null,
+     "slm_invoked": false,
+     "provider_calls_reported": null,
+     "typed_fact_ai_ms": null,
+     "hybrid_execution_ms": null,
+     "server_total_ms": null,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 152.6,
+     "cache": null
+    },
+    {
+     "case_id": "IP3L19",
+     "kind": "positive",
+     "stratum": "model1_slm_required",
+     "http_status": 503,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": true,
+     "safe_refused": false,
+     "reason_code": "LIVE_AI_DISABLED",
+     "extraction_mode": null,
+     "chosen_route": null,
+     "slm_invoked": false,
+     "provider_calls_reported": null,
+     "typed_fact_ai_ms": null,
+     "hybrid_execution_ms": null,
+     "server_total_ms": null,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 153.7,
+     "cache": null
+    },
+    {
+     "case_id": "IP3L24",
+     "kind": "positive",
+     "stratum": "model1_slm_required",
+     "http_status": 503,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": true,
+     "safe_refused": false,
+     "reason_code": "LIVE_AI_DISABLED",
+     "extraction_mode": null,
+     "chosen_route": null,
+     "slm_invoked": false,
+     "provider_calls_reported": null,
+     "typed_fact_ai_ms": null,
+     "hybrid_execution_ms": null,
+     "server_total_ms": null,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 105.4,
+     "cache": null
+    },
+    {
+     "case_id": "IP3NM01",
+     "kind": "negative",
+     "stratum": "neg_missing_dimension",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": true,
+     "reason_code": "AMBIGUOUS_FACT",
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_AMBIGUOUS_CLARIFICATION",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 15.046,
+     "server_total_ms": 23.282,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 170.9,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3NM02",
+     "kind": "negative",
+     "stratum": "neg_missing_dimension",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": true,
+     "reason_code": "MISSING_DIMENSION",
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_AMBIGUOUS_CLARIFICATION",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 67.451,
+     "server_total_ms": 84.789,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 130.6,
+     "cache": "none"
+    }
+   ]
+  }
+ ]
+}

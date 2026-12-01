@@ -1,0 +1,1788 @@
+{
+  "schema_version": "axo-authoritative-geometry-operator-inventory/1",
+  "generated_at_utc": "2026-12-01T01:33:42Z",
+  "source_commit": "aa70455cabafb0d5bcc0fecc3ee880691362fb7f",
+  "post_merge_baseline_before_phase_d": false,
+  "post_phase_d_closure": true,
+  "summary": {
+    "construction_operator_count": 29,
+    "operator_categories": [
+      "line",
+      "plane",
+      "point",
+      "relation",
+      "section",
+      "segment",
+      "sphere"
+    ],
+    "supported_goal_kinds_count": 20,
+    "supported_goal_kinds": [
+      "angle_line_plane",
+      "angle_lines",
+      "angle_plane_plane",
+      "circumscribed_sphere_radius",
+      "circumscribed_sphere_surface_area",
+      "circumscribed_sphere_volume",
+      "construct_intersection_line",
+      "construct_point",
+      "construct_section",
+      "distance_line_plane",
+      "distance_planes",
+      "distance_point_line",
+      "distance_point_plane",
+      "distance_skew_lines",
+      "point_distance",
+      "polygon_area",
+      "section_area",
+      "segment_length",
+      "solid_volume",
+      "unsupported_goal"
+    ],
+    "witness_relations_count": 14,
+    "witness_relations": [
+      "circumscribed_sphere_witness",
+      "common_perpendicular_witness",
+      "dihedral_linear_angle_witness",
+      "distance_transfer_line_to_point",
+      "line_plane_intersection_witness",
+      "line_plane_projection_witness",
+      "parallel_line_plane",
+      "perp_line_plane",
+      "perp_point_line_witness",
+      "perp_point_plane_witness",
+      "planes_intersection_line",
+      "section_of_solid_plane",
+      "triangle_circumcenter_witness",
+      "triangle_orthocenter_witness"
+    ],
+    "feature_schema": "construction-policy-features/1",
+    "feature_dim": 86,
+    "operator_contract_hash": "a6dd514b48a50638",
+    "registry_33_count": 64,
+    "mapped_direct_count": 14,
+    "counts_by_decision": {
+      "DEFER_PROPOSE_REGISTRY_ADDITION": 9,
+      "WRAP_COMPATIBLE_PRIMITIVE": 3,
+      "MAPPED_DIRECT": 14,
+      "WRAP_DEDUCTIVE_THEOREM_CONTRACT": 3
+    },
+    "counts_by_authority": {
+      "DEDUCTIVE_THEOREM_CERTIFICATE": 3,
+      "EXACT_KERNEL_PRIMITIVE": 12,
+      "REGISTRY_33_DIRECT": 14
+    },
+    "contract_compliant": true,
+    "search_engines": {
+      "optimized": {
+        "resource_guard": "structural",
+        "reuse_operator_results": true
+      },
+      "optimized-o1": {
+        "resource_guard": "structural",
+        "reuse_operator_results": true,
+        "skip_duplicate_plan_verification": true
+      },
+      "optimized-s2": {
+        "resource_guard": "structural",
+        "reuse_operator_results": true,
+        "skip_duplicate_plan_verification": true,
+        "prune_redundant_root_actions": true
+      },
+      "legacy-r1": {
+        "resource_guard": "structural"
+      },
+      "legacy": {}
+    },
+    "default_search_engine": "optimized",
+    "model2_advisor_default": "off",
+    "dynamic_construction_default": "experimental",
+    "parser_version": "local-geometry-parser/3",
+    "curved_lowering_version": "local-curved-sphere-lowering/2",
+    "typed_fact_schema_version": "typed-fact-next/2",
+    "exact_kernel_modules": {
+      "exact": [
+        "GeometryError",
+        "Line3",
+        "Plane3",
+        "Point3",
+        "Segment3",
+        "Vec3",
+        "det3",
+        "hf",
+        "points_of"
+      ],
+      "kernel": [
+        "common_perpendicular_feet",
+        "divide_segment",
+        "intersect_line_line",
+        "intersect_line_plane",
+        "intersect_plane_plane",
+        "line_through_point_parallel_to",
+        "midpoint",
+        "perpendicular_foot_line",
+        "plane_through_point_parallel_to",
+        "plane_through_point_perpendicular_to",
+        "polygon_from_right_angle_chain",
+        "project_point_onto_line",
+        "project_point_onto_plane",
+        "right_angle_chain_start",
+        "translate"
+      ],
+      "measure": [
+        "area_polygon",
+        "area_section",
+        "cos_between_vectors",
+        "cos_sq_between_lines",
+        "cos_sq_between_planes",
+        "cos_sq_between_vectors",
+        "cos_sq_giua",
+        "cos_sq_line_plane",
+        "degrees",
+        "distance_sq",
+        "distance_sq_line_plane",
+        "distance_sq_lines",
+        "distance_sq_parallel_lines",
+        "distance_sq_planes",
+        "distance_sq_point_line",
+        "distance_sq_point_plane",
+        "distance_sq_skew_lines",
+        "length",
+        "sin_sq_line_plane",
+        "volume_pyramid_fan",
+        "volume_tetrahedron"
+      ],
+      "section": [
+        "Polyhedron",
+        "Section",
+        "SectionStep",
+        "SectionVertexSource",
+        "box",
+        "canonical_cycle",
+        "cross_section",
+        "dinh_huong_bien",
+        "kiem_mat_phang_don",
+        "pyramid_square",
+        "same_section_cycle",
+        "the_tich_da_dien"
+      ],
+      "curved": [
+        "Circle3",
+        "CurvedSolid",
+        "Ellipse3",
+        "KhoiCong",
+        "ban_kinh",
+        "binh_phuong_ban_kinh",
+        "circumscribed_sphere",
+        "dien_tich_elip",
+        "dien_tich_hinh_tron",
+        "dien_tich_mat_cong",
+        "intersect_plane_curved",
+        "intersect_plane_curved_ellipse",
+        "khong_sinh_diem_tren_mat_cong",
+        "phan_xu_conic",
+        "the_tich"
+      ]
+    }
+  },
+  "deferred_registry_proposals": [
+    {
+      "operator_id": "op.circumscribed_sphere_polyhedron",
+      "category": "sphere",
+      "input_types": [
+        "solid",
+        "line3",
+        "point3",
+        "point3"
+      ],
+      "output_types": [
+        "point3",
+        "plane3",
+        "sphere3"
+      ],
+      "preconditions": [
+        "edge_a != edge_b",
+        "axis intersects edge bisector plane",
+        "all vertices equidistant from center"
+      ],
+      "derived_relationships": [
+        "circumscribed_sphere_witness"
+      ],
+      "exact_verifier": "distance_sq(center, v) == r_sq > 0 for every polyhedron vertex",
+      "registry_backing": "KERNEL_PRIMITIVE_MISSING_CONTRACT",
+      "registry_function_id": null,
+      "verification_authority_kind": "DEDUCTIVE_THEOREM_CERTIFICATE",
+      "unification_decision": "DEFER_PROPOSE_REGISTRY_ADDITION",
+      "exact_kernel_backing": "kernel.intersect_line_plane(axis, edge_bisector)",
+      "status": "IMPLEMENTED_AND_TESTED",
+      "product_reachable_dynamic_search": true,
+      "referenced_in_tests_count": 3,
+      "sample_tests": [
+        "backend/tests/geometry/test_session2_final_reconciliation.py",
+        "backend/tests/geometry/test_session2_soundness_and_maturation.py",
+        "backend/tests/geometry/test_slice4_circumscribed_sphere_dynamic.py"
+      ]
+    },
+    {
+      "operator_id": "op.common_perpendicular_skew_lines",
+      "category": "segment",
+      "input_types": [
+        "line3",
+        "line3"
+      ],
+      "output_types": [
+        "point3",
+        "point3",
+        "segment3",
+        "line3"
+      ],
+      "preconditions": [
+        "skew_lines(line1, line2)",
+        "spd_metric"
+      ],
+      "derived_relationships": [
+        "point_on_line",
+        "common_perpendicular_witness"
+      ],
+      "exact_verifier": "dot(p2 - p1, d1)==0 and dot(p2 - p1, d2)==0 in Gram metric",
+      "registry_backing": "KERNEL_PRIMITIVE_MISSING_CONTRACT",
+      "registry_function_id": null,
+      "verification_authority_kind": "EXACT_KERNEL_PRIMITIVE",
+      "unification_decision": "DEFER_PROPOSE_REGISTRY_ADDITION",
+      "exact_kernel_backing": "kernel.common_perpendicular_feet",
+      "status": "IMPLEMENTED_AND_TESTED",
+      "product_reachable_dynamic_search": true,
+      "referenced_in_tests_count": 3,
+      "sample_tests": [
+        "backend/tests/geometry/test_session2_final_reconciliation.py",
+        "backend/tests/geometry/test_session2_learnable_policy_and_closure.py",
+        "backend/tests/geometry/test_verified_construction_graph_and_planner.py"
+      ]
+    },
+    {
+      "operator_id": "op.line_parallel_through_point",
+      "category": "line",
+      "input_types": [
+        "point3",
+        "line3"
+      ],
+      "output_types": [
+        "line3"
+      ],
+      "preconditions": [
+        "not point_on_line(point, line)"
+      ],
+      "derived_relationships": [
+        "point_on_line",
+        "parallel_lines"
+      ],
+      "exact_verifier": "d_new x d_ref == 0 and point_on_line(point, new_line)",
+      "registry_backing": "KERNEL_PRIMITIVE_MISSING_CONTRACT",
+      "registry_function_id": null,
+      "verification_authority_kind": "EXACT_KERNEL_PRIMITIVE",
+      "unification_decision": "DEFER_PROPOSE_REGISTRY_ADDITION",
+      "exact_kernel_backing": "kernel.line_through_point_parallel_to",
+      "status": "IMPLEMENTED_AND_TESTED",
+      "product_reachable_dynamic_search": true,
+      "referenced_in_tests_count": 2,
+      "sample_tests": [
+        "backend/tests/geometry/test_session2_final_reconciliation.py",
+        "backend/tests/geometry/test_session2_planner_robustness_and_adaptive_policy.py"
+      ]
+    },
+    {
+      "operator_id": "op.line_perp_plane_through_point",
+      "category": "line",
+      "input_types": [
+        "point3",
+        "plane3"
+      ],
+      "output_types": [
+        "line3"
+      ],
+      "preconditions": [
+        "non_zero_plane_normal(plane)",
+        "spd_metric"
+      ],
+      "derived_relationships": [
+        "point_on_line",
+        "perp_line_plane"
+      ],
+      "exact_verifier": "axis passes through point and covector(axis.dir) collinear with plane.normal",
+      "registry_backing": "KERNEL_PRIMITIVE_MISSING_CONTRACT",
+      "registry_function_id": null,
+      "verification_authority_kind": "EXACT_KERNEL_PRIMITIVE",
+      "unification_decision": "DEFER_PROPOSE_REGISTRY_ADDITION",
+      "exact_kernel_backing": "metric.normal_vector",
+      "status": "IMPLEMENTED_AND_TESTED",
+      "product_reachable_dynamic_search": true,
+      "referenced_in_tests_count": 3,
+      "sample_tests": [
+        "backend/tests/geometry/test_session2_final_reconciliation.py",
+        "backend/tests/geometry/test_session2_soundness_and_maturation.py",
+        "backend/tests/geometry/test_slice4_circumscribed_sphere_dynamic.py"
+      ]
+    },
+    {
+      "operator_id": "op.plane_through_line_parallel_line",
+      "category": "plane",
+      "input_types": [
+        "line3",
+        "line3"
+      ],
+      "output_types": [
+        "plane3"
+      ],
+      "preconditions": [
+        "skew_lines(host_line, parallel_to_line)"
+      ],
+      "derived_relationships": [
+        "line_in_plane",
+        "parallel_line_plane"
+      ],
+      "exact_verifier": "host_line contained in plane and parallel_line_plane(other, plane)",
+      "registry_backing": "PROTOTYPE_DEDUCTIVE_COMPOSITION",
+      "registry_function_id": null,
+      "verification_authority_kind": "DEDUCTIVE_THEOREM_CERTIFICATE",
+      "unification_decision": "DEFER_PROPOSE_REGISTRY_ADDITION",
+      "exact_kernel_backing": "exact.Plane3 + measure.skew_lines + measure.parallel_line_plane",
+      "status": "IMPLEMENTED_AND_TESTED",
+      "product_reachable_dynamic_search": true,
+      "referenced_in_tests_count": 1,
+      "sample_tests": [
+        "backend/tests/geometry/test_session2_final_reconciliation.py"
+      ]
+    },
+    {
+      "operator_id": "op.plane_through_point_parallel_plane",
+      "category": "plane",
+      "input_types": [
+        "point3",
+        "plane3"
+      ],
+      "output_types": [
+        "plane3"
+      ],
+      "preconditions": [
+        "not point_on_plane(point, plane)"
+      ],
+      "derived_relationships": [
+        "point_on_plane",
+        "parallel_planes"
+      ],
+      "exact_verifier": "parallel_planes(new, ref) and signed_eval(point)==0",
+      "registry_backing": "KERNEL_PRIMITIVE_MISSING_CONTRACT",
+      "registry_function_id": null,
+      "verification_authority_kind": "EXACT_KERNEL_PRIMITIVE",
+      "unification_decision": "DEFER_PROPOSE_REGISTRY_ADDITION",
+      "exact_kernel_backing": "kernel.plane_through_point_parallel_to",
+      "status": "IMPLEMENTED_AND_TESTED",
+      "product_reachable_dynamic_search": true,
+      "referenced_in_tests_count": 1,
+      "sample_tests": [
+        "backend/tests/geometry/test_session2_final_reconciliation.py"
+      ]
+    },
+    {
+      "operator_id": "op.plane_through_point_parallel_two_lines",
+      "category": "plane",
+      "input_types": [
+        "point3",
+        "line3",
+        "line3"
+      ],
+      "output_types": [
+        "plane3"
+      ],
+      "preconditions": [
+        "not parallel(line1, line2)"
+      ],
+      "derived_relationships": [
+        "point_on_plane",
+        "parallel_line_plane",
+        "line_in_plane"
+      ],
+      "exact_verifier": "signed_eval(point)==0 and dot(normal, l1.dir)==0 and dot(normal, l2.dir)==0",
+      "registry_backing": "KERNEL_PRIMITIVE_MISSING_CONTRACT",
+      "registry_function_id": null,
+      "verification_authority_kind": "EXACT_KERNEL_PRIMITIVE",
+      "unification_decision": "DEFER_PROPOSE_REGISTRY_ADDITION",
+      "exact_kernel_backing": "exact.Plane3(point_parallel_two_lines)",
+      "status": "IMPLEMENTED_AND_TESTED",
+      "product_reachable_dynamic_search": true,
+      "referenced_in_tests_count": 2,
+      "sample_tests": [
+        "backend/tests/geometry/test_session2_final_reconciliation.py",
+        "backend/tests/geometry/test_slice2_section_and_intersection_dynamic.py"
+      ]
+    },
+    {
+      "operator_id": "op.plane_through_point_perp_line",
+      "category": "plane",
+      "input_types": [
+        "point3",
+        "line3"
+      ],
+      "output_types": [
+        "plane3"
+      ],
+      "preconditions": [
+        "non_zero_direction(line)"
+      ],
+      "derived_relationships": [
+        "point_on_plane",
+        "perp_line_plane"
+      ],
+      "exact_verifier": "plane_covector(line.dir) collinear with plane.normal",
+      "registry_backing": "KERNEL_PRIMITIVE_MISSING_CONTRACT",
+      "registry_function_id": null,
+      "verification_authority_kind": "EXACT_KERNEL_PRIMITIVE",
+      "unification_decision": "DEFER_PROPOSE_REGISTRY_ADDITION",
+      "exact_kernel_backing": "kernel.plane_through_point_perpendicular_to",
+      "status": "IMPLEMENTED_AND_TESTED",
+      "product_reachable_dynamic_search": true,
+      "referenced_in_tests_count": 4,
+      "sample_tests": [
+        "backend/tests/geometry/test_session2_final_reconciliation.py",
+        "backend/tests/geometry/test_session2_quality_closure.py",
+        "backend/tests/geometry/test_session2_soundness_and_maturation.py",
+        "backend/tests/geometry/test_slice2_section_and_intersection_dynamic.py"
+      ]
+    },
+    {
+      "operator_id": "op.project_line_to_plane",
+      "category": "line",
+      "input_types": [
+        "line3",
+        "plane3"
+      ],
+      "output_types": [
+        "line3"
+      ],
+      "preconditions": [
+        "sin_sq_line_plane(line, plane) != 1",
+        "spd_metric"
+      ],
+      "derived_relationships": [
+        "line_in_plane",
+        "line_plane_projection_witness"
+      ],
+      "exact_verifier": "endpoints projected to plane satisfy signed_eval==0 and projections distinct",
+      "registry_backing": "KERNEL_PRIMITIVE_MISSING_CONTRACT",
+      "registry_function_id": null,
+      "verification_authority_kind": "EXACT_KERNEL_PRIMITIVE",
+      "unification_decision": "DEFER_PROPOSE_REGISTRY_ADDITION",
+      "exact_kernel_backing": "kernel.project_point_onto_plane(line_endpoints)",
+      "status": "IMPLEMENTED_AND_TESTED",
+      "product_reachable_dynamic_search": true,
+      "referenced_in_tests_count": 3,
+      "sample_tests": [
+        "backend/tests/geometry/test_session2_final_reconciliation.py",
+        "backend/tests/geometry/test_session2_learnable_policy_and_closure.py",
+        "backend/tests/geometry/test_slice3_projection_parallel_planes_dihedral.py"
+      ]
+    }
+  ],
+  "construction_operators": [
+    {
+      "operator_id": "op.circumscribed_sphere_polyhedron",
+      "category": "sphere",
+      "input_types": [
+        "solid",
+        "line3",
+        "point3",
+        "point3"
+      ],
+      "output_types": [
+        "point3",
+        "plane3",
+        "sphere3"
+      ],
+      "preconditions": [
+        "edge_a != edge_b",
+        "axis intersects edge bisector plane",
+        "all vertices equidistant from center"
+      ],
+      "derived_relationships": [
+        "circumscribed_sphere_witness"
+      ],
+      "exact_verifier": "distance_sq(center, v) == r_sq > 0 for every polyhedron vertex",
+      "registry_backing": "KERNEL_PRIMITIVE_MISSING_CONTRACT",
+      "registry_function_id": null,
+      "verification_authority_kind": "DEDUCTIVE_THEOREM_CERTIFICATE",
+      "unification_decision": "DEFER_PROPOSE_REGISTRY_ADDITION",
+      "exact_kernel_backing": "kernel.intersect_line_plane(axis, edge_bisector)",
+      "status": "IMPLEMENTED_AND_TESTED",
+      "product_reachable_dynamic_search": true,
+      "referenced_in_tests_count": 3,
+      "sample_tests": [
+        "backend/tests/geometry/test_session2_final_reconciliation.py",
+        "backend/tests/geometry/test_session2_soundness_and_maturation.py",
+        "backend/tests/geometry/test_slice4_circumscribed_sphere_dynamic.py"
+      ]
+    },
+    {
+      "operator_id": "op.common_perpendicular_skew_lines",
+      "category": "segment",
+      "input_types": [
+        "line3",
+        "line3"
+      ],
+      "output_types": [
+        "point3",
+        "point3",
+        "segment3",
+        "line3"
+      ],
+      "preconditions": [
+        "skew_lines(line1, line2)",
+        "spd_metric"
+      ],
+      "derived_relationships": [
+        "point_on_line",
+        "common_perpendicular_witness"
+      ],
+      "exact_verifier": "dot(p2 - p1, d1)==0 and dot(p2 - p1, d2)==0 in Gram metric",
+      "registry_backing": "KERNEL_PRIMITIVE_MISSING_CONTRACT",
+      "registry_function_id": null,
+      "verification_authority_kind": "EXACT_KERNEL_PRIMITIVE",
+      "unification_decision": "DEFER_PROPOSE_REGISTRY_ADDITION",
+      "exact_kernel_backing": "kernel.common_perpendicular_feet",
+      "status": "IMPLEMENTED_AND_TESTED",
+      "product_reachable_dynamic_search": true,
+      "referenced_in_tests_count": 3,
+      "sample_tests": [
+        "backend/tests/geometry/test_session2_final_reconciliation.py",
+        "backend/tests/geometry/test_session2_learnable_policy_and_closure.py",
+        "backend/tests/geometry/test_verified_construction_graph_and_planner.py"
+      ]
+    },
+    {
+      "operator_id": "op.connect_segment",
+      "category": "segment",
+      "input_types": [
+        "point3",
+        "point3"
+      ],
+      "output_types": [
+        "segment3"
+      ],
+      "preconditions": [
+        "distinct_points(a, b)"
+      ],
+      "derived_relationships": [],
+      "exact_verifier": "Gram norm_sq(b - a) > 0",
+      "registry_backing": "PROTOTYPE_DEDUCTIVE_COMPOSITION",
+      "registry_function_id": null,
+      "verification_authority_kind": "EXACT_KERNEL_PRIMITIVE",
+      "unification_decision": "WRAP_COMPATIBLE_PRIMITIVE",
+      "exact_kernel_backing": "exact.Segment3.between",
+      "status": "IMPLEMENTED_AND_TESTED",
+      "product_reachable_dynamic_search": true,
+      "referenced_in_tests_count": 2,
+      "sample_tests": [
+        "backend/tests/geometry/test_construction_search_engine.py",
+        "backend/tests/geometry/test_verified_construction_graph_and_planner.py"
+      ]
+    },
+    {
+      "operator_id": "op.construct_dihedral_linear_angle",
+      "category": "line",
+      "input_types": [
+        "plane3",
+        "plane3",
+        "line3"
+      ],
+      "output_types": [
+        "line3",
+        "line3",
+        "plane3"
+      ],
+      "preconditions": [
+        "edge == plane1 ∩ plane2",
+        "not parallel_planes(plane1, plane2)"
+      ],
+      "derived_relationships": [
+        "dihedral_linear_angle_witness"
+      ],
+      "exact_verifier": "ray1 ⊂ plane1, ray2 ⊂ plane2, ray1 ⟂ edge, ray2 ⟂ edge, cos_sq(ray1,ray2)==cos_sq(plane1,plane2)",
+      "registry_backing": "EXISTS_IN_REGISTRY_33",
+      "registry_function_id": "dihedral_angle",
+      "verification_authority_kind": "REGISTRY_33_DIRECT",
+      "unification_decision": "MAPPED_DIRECT",
+      "exact_kernel_backing": "kernel.plane_through_point_perpendicular_to + kernel.intersect_plane_plane",
+      "status": "IMPLEMENTED_AND_TESTED",
+      "product_reachable_dynamic_search": true,
+      "referenced_in_tests_count": 2,
+      "sample_tests": [
+        "backend/tests/geometry/test_session2_final_reconciliation.py",
+        "backend/tests/geometry/test_session2_quality_closure.py"
+      ]
+    },
+    {
+      "operator_id": "op.deduce_line_perp_plane_two_lines",
+      "category": "relation",
+      "input_types": [
+        "line3",
+        "line3",
+        "line3",
+        "plane3"
+      ],
+      "output_types": [
+        "relation"
+      ],
+      "preconditions": [
+        "line ⟂ d1",
+        "line ⟂ d2",
+        "d1 ∦ d2 in plane"
+      ],
+      "derived_relationships": [
+        "perp_line_plane",
+        "perp_point_plane_witness"
+      ],
+      "exact_verifier": "Gram dot(line,d1)==0 and dot(line,d2)==0 and d1,d2 independent in plane",
+      "registry_backing": "EXISTS_IN_REGISTRY_33",
+      "registry_function_id": "perpendicular_line_plane",
+      "verification_authority_kind": "REGISTRY_33_DIRECT",
+      "unification_decision": "MAPPED_DIRECT",
+      "exact_kernel_backing": "certificates.certify_deductive_line_plane_perpendicularity",
+      "status": "IMPLEMENTED_AND_TESTED",
+      "product_reachable_dynamic_search": true,
+      "referenced_in_tests_count": 1,
+      "sample_tests": [
+        "backend/tests/geometry/test_verified_construction_graph_and_planner.py"
+      ]
+    },
+    {
+      "operator_id": "op.deduce_parallel_line_plane_transfer",
+      "category": "relation",
+      "input_types": [
+        "line3",
+        "plane3",
+        "point3"
+      ],
+      "output_types": [
+        "relation"
+      ],
+      "preconditions": [
+        "parallel_line_plane(line, plane)",
+        "point_on_line(sample_point, line)",
+        "not point_on_plane(sample_point, plane)"
+      ],
+      "derived_relationships": [
+        "parallel_line_plane",
+        "distance_transfer_line_to_point"
+      ],
+      "exact_verifier": "normal_dot_dir==0 and sample_point off plane",
+      "registry_backing": "PROTOTYPE_DEDUCTIVE_COMPOSITION",
+      "registry_function_id": null,
+      "verification_authority_kind": "DEDUCTIVE_THEOREM_CERTIFICATE",
+      "unification_decision": "WRAP_DEDUCTIVE_THEOREM_CONTRACT",
+      "exact_kernel_backing": "measure.parallel_line_plane + Plane3.signed_eval",
+      "status": "IMPLEMENTED",
+      "product_reachable_dynamic_search": true,
+      "referenced_in_tests_count": 0,
+      "sample_tests": []
+    },
+    {
+      "operator_id": "op.deduce_planar_perp_from_perp_plane",
+      "category": "relation",
+      "input_types": [
+        "line3",
+        "line3",
+        "plane3"
+      ],
+      "output_types": [
+        "relation"
+      ],
+      "preconditions": [
+        "perp_line_plane(perp_line, host_plane)",
+        "line_in_plane(line_in_plane, host_plane)"
+      ],
+      "derived_relationships": [
+        "perp_lines"
+      ],
+      "exact_verifier": "exact Gram perp_line_plane + dot(perp_line, line_in_plane)==0",
+      "registry_backing": "EXISTS_IN_REGISTRY_33",
+      "registry_function_id": "perpendicular_lines",
+      "verification_authority_kind": "REGISTRY_33_DIRECT",
+      "unification_decision": "MAPPED_DIRECT",
+      "exact_kernel_backing": "verifier.verify_line_perp_plane_gram + verifier.verify_lines_perpendicular",
+      "status": "IMPLEMENTED",
+      "product_reachable_dynamic_search": true,
+      "referenced_in_tests_count": 0,
+      "sample_tests": []
+    },
+    {
+      "operator_id": "op.divide_segment_ratio",
+      "category": "point",
+      "input_types": [
+        "point3",
+        "point3",
+        "ratio"
+      ],
+      "output_types": [
+        "point3"
+      ],
+      "preconditions": [
+        "distinct_points(a, b)",
+        "0 < ratio < 1"
+      ],
+      "derived_relationships": [
+        "collinear_on_segment"
+      ],
+      "exact_verifier": "exact affine ratio (p - a == ratio * (b - a))",
+      "registry_backing": "EXISTS_IN_REGISTRY_33",
+      "registry_function_id": "divide_segment",
+      "verification_authority_kind": "REGISTRY_33_DIRECT",
+      "unification_decision": "MAPPED_DIRECT",
+      "exact_kernel_backing": "kernel.divide_segment",
+      "status": "IMPLEMENTED",
+      "product_reachable_dynamic_search": true,
+      "referenced_in_tests_count": 0,
+      "sample_tests": []
+    },
+    {
+      "operator_id": "op.intersect_coplanar_lines",
+      "category": "point",
+      "input_types": [
+        "line3",
+        "line3"
+      ],
+      "output_types": [
+        "point3"
+      ],
+      "preconditions": [
+        "coplanar_non_parallel(line1, line2)"
+      ],
+      "derived_relationships": [
+        "point_on_line",
+        "intersecting_lines_witness"
+      ],
+      "exact_verifier": "point_on_line(pt, line1) and point_on_line(pt, line2)",
+      "registry_backing": "EXISTS_IN_REGISTRY_33",
+      "registry_function_id": "intersect_line_line",
+      "verification_authority_kind": "REGISTRY_33_DIRECT",
+      "unification_decision": "MAPPED_DIRECT",
+      "exact_kernel_backing": "kernel.intersect_line_line",
+      "status": "IMPLEMENTED_AND_TESTED",
+      "product_reachable_dynamic_search": true,
+      "referenced_in_tests_count": 2,
+      "sample_tests": [
+        "backend/tests/geometry/test_construction_registry_and_hn11.py",
+        "backend/tests/geometry/test_verified_construction_graph_and_planner.py"
+      ]
+    },
+    {
+      "operator_id": "op.intersect_line_plane",
+      "category": "point",
+      "input_types": [
+        "line3",
+        "plane3"
+      ],
+      "output_types": [
+        "point3"
+      ],
+      "preconditions": [
+        "not parallel_or_contained(line, plane)"
+      ],
+      "derived_relationships": [
+        "point_on_line",
+        "point_on_plane",
+        "line_plane_intersection_witness"
+      ],
+      "exact_verifier": "point_on_line(pt, line) and signed_eval(pt, plane)==0",
+      "registry_backing": "EXISTS_IN_REGISTRY_33",
+      "registry_function_id": "intersect_line_plane",
+      "verification_authority_kind": "REGISTRY_33_DIRECT",
+      "unification_decision": "MAPPED_DIRECT",
+      "exact_kernel_backing": "kernel.intersect_line_plane",
+      "status": "IMPLEMENTED_AND_TESTED",
+      "product_reachable_dynamic_search": true,
+      "referenced_in_tests_count": 3,
+      "sample_tests": [
+        "backend/tests/geometry/test_construction_registry_and_hn11.py",
+        "backend/tests/geometry/test_session2_soundness_and_maturation.py",
+        "backend/tests/geometry/test_verified_construction_graph_and_planner.py"
+      ]
+    },
+    {
+      "operator_id": "op.intersect_planes",
+      "category": "line",
+      "input_types": [
+        "plane3",
+        "plane3"
+      ],
+      "output_types": [
+        "line3"
+      ],
+      "preconditions": [
+        "not parallel_planes(plane1, plane2)"
+      ],
+      "derived_relationships": [
+        "line_in_plane",
+        "planes_intersection_line"
+      ],
+      "exact_verifier": "edge anchor + direction lie in both plane1 and plane2",
+      "registry_backing": "EXISTS_IN_REGISTRY_33",
+      "registry_function_id": "intersection_line",
+      "verification_authority_kind": "REGISTRY_33_DIRECT",
+      "unification_decision": "MAPPED_DIRECT",
+      "exact_kernel_backing": "kernel.intersect_plane_plane",
+      "status": "IMPLEMENTED_AND_TESTED",
+      "product_reachable_dynamic_search": true,
+      "referenced_in_tests_count": 2,
+      "sample_tests": [
+        "backend/tests/geometry/test_construction_registry_and_hn11.py",
+        "backend/tests/geometry/test_slice2_section_and_intersection_dynamic.py"
+      ]
+    },
+    {
+      "operator_id": "op.line_parallel_through_point",
+      "category": "line",
+      "input_types": [
+        "point3",
+        "line3"
+      ],
+      "output_types": [
+        "line3"
+      ],
+      "preconditions": [
+        "not point_on_line(point, line)"
+      ],
+      "derived_relationships": [
+        "point_on_line",
+        "parallel_lines"
+      ],
+      "exact_verifier": "d_new x d_ref == 0 and point_on_line(point, new_line)",
+      "registry_backing": "KERNEL_PRIMITIVE_MISSING_CONTRACT",
+      "registry_function_id": null,
+      "verification_authority_kind": "EXACT_KERNEL_PRIMITIVE",
+      "unification_decision": "DEFER_PROPOSE_REGISTRY_ADDITION",
+      "exact_kernel_backing": "kernel.line_through_point_parallel_to",
+      "status": "IMPLEMENTED_AND_TESTED",
+      "product_reachable_dynamic_search": true,
+      "referenced_in_tests_count": 2,
+      "sample_tests": [
+        "backend/tests/geometry/test_session2_final_reconciliation.py",
+        "backend/tests/geometry/test_session2_planner_robustness_and_adaptive_policy.py"
+      ]
+    },
+    {
+      "operator_id": "op.line_perp_plane_through_point",
+      "category": "line",
+      "input_types": [
+        "point3",
+        "plane3"
+      ],
+      "output_types": [
+        "line3"
+      ],
+      "preconditions": [
+        "non_zero_plane_normal(plane)",
+        "spd_metric"
+      ],
+      "derived_relationships": [
+        "point_on_line",
+        "perp_line_plane"
+      ],
+      "exact_verifier": "axis passes through point and covector(axis.dir) collinear with plane.normal",
+      "registry_backing": "KERNEL_PRIMITIVE_MISSING_CONTRACT",
+      "registry_function_id": null,
+      "verification_authority_kind": "EXACT_KERNEL_PRIMITIVE",
+      "unification_decision": "DEFER_PROPOSE_REGISTRY_ADDITION",
+      "exact_kernel_backing": "metric.normal_vector",
+      "status": "IMPLEMENTED_AND_TESTED",
+      "product_reachable_dynamic_search": true,
+      "referenced_in_tests_count": 3,
+      "sample_tests": [
+        "backend/tests/geometry/test_session2_final_reconciliation.py",
+        "backend/tests/geometry/test_session2_soundness_and_maturation.py",
+        "backend/tests/geometry/test_slice4_circumscribed_sphere_dynamic.py"
+      ]
+    },
+    {
+      "operator_id": "op.line_through_points",
+      "category": "line",
+      "input_types": [
+        "point3",
+        "point3"
+      ],
+      "output_types": [
+        "line3"
+      ],
+      "preconditions": [
+        "distinct_points(a, b)"
+      ],
+      "derived_relationships": [
+        "point_on_line"
+      ],
+      "exact_verifier": "distance_sq(a, line)==0 and distance_sq(b, line)==0",
+      "registry_backing": "PROTOTYPE_DEDUCTIVE_COMPOSITION",
+      "registry_function_id": null,
+      "verification_authority_kind": "EXACT_KERNEL_PRIMITIVE",
+      "unification_decision": "WRAP_COMPATIBLE_PRIMITIVE",
+      "exact_kernel_backing": "exact.Line3.through",
+      "status": "IMPLEMENTED",
+      "product_reachable_dynamic_search": true,
+      "referenced_in_tests_count": 0,
+      "sample_tests": []
+    },
+    {
+      "operator_id": "op.midpoint_segment",
+      "category": "point",
+      "input_types": [
+        "point3",
+        "point3"
+      ],
+      "output_types": [
+        "point3"
+      ],
+      "preconditions": [
+        "distinct_points(a, b)"
+      ],
+      "derived_relationships": [
+        "collinear_on_segment"
+      ],
+      "exact_verifier": "exact vector bisection (m - a == b - m) + point_on_line",
+      "registry_backing": "EXISTS_IN_REGISTRY_33",
+      "registry_function_id": "midpoint",
+      "verification_authority_kind": "REGISTRY_33_DIRECT",
+      "unification_decision": "MAPPED_DIRECT",
+      "exact_kernel_backing": "kernel.midpoint",
+      "status": "IMPLEMENTED_AND_TESTED",
+      "product_reachable_dynamic_search": true,
+      "referenced_in_tests_count": 6,
+      "sample_tests": [
+        "backend/tests/geometry/test_construction_registry_and_hn11.py",
+        "backend/tests/geometry/test_dynamic_construction_runtime.py",
+        "backend/tests/geometry/test_session2_final_reconciliation.py",
+        "backend/tests/geometry/test_session2_quality_closure.py",
+        "backend/tests/geometry/test_session2_soundness_and_maturation.py"
+      ]
+    },
+    {
+      "operator_id": "op.plane_through_line_parallel_line",
+      "category": "plane",
+      "input_types": [
+        "line3",
+        "line3"
+      ],
+      "output_types": [
+        "plane3"
+      ],
+      "preconditions": [
+        "skew_lines(host_line, parallel_to_line)"
+      ],
+      "derived_relationships": [
+        "line_in_plane",
+        "parallel_line_plane"
+      ],
+      "exact_verifier": "host_line contained in plane and parallel_line_plane(other, plane)",
+      "registry_backing": "PROTOTYPE_DEDUCTIVE_COMPOSITION",
+      "registry_function_id": null,
+      "verification_authority_kind": "DEDUCTIVE_THEOREM_CERTIFICATE",
+      "unification_decision": "DEFER_PROPOSE_REGISTRY_ADDITION",
+      "exact_kernel_backing": "exact.Plane3 + measure.skew_lines + measure.parallel_line_plane",
+      "status": "IMPLEMENTED_AND_TESTED",
+      "product_reachable_dynamic_search": true,
+      "referenced_in_tests_count": 1,
+      "sample_tests": [
+        "backend/tests/geometry/test_session2_final_reconciliation.py"
+      ]
+    },
+    {
+      "operator_id": "op.plane_through_point_parallel_plane",
+      "category": "plane",
+      "input_types": [
+        "point3",
+        "plane3"
+      ],
+      "output_types": [
+        "plane3"
+      ],
+      "preconditions": [
+        "not point_on_plane(point, plane)"
+      ],
+      "derived_relationships": [
+        "point_on_plane",
+        "parallel_planes"
+      ],
+      "exact_verifier": "parallel_planes(new, ref) and signed_eval(point)==0",
+      "registry_backing": "KERNEL_PRIMITIVE_MISSING_CONTRACT",
+      "registry_function_id": null,
+      "verification_authority_kind": "EXACT_KERNEL_PRIMITIVE",
+      "unification_decision": "DEFER_PROPOSE_REGISTRY_ADDITION",
+      "exact_kernel_backing": "kernel.plane_through_point_parallel_to",
+      "status": "IMPLEMENTED_AND_TESTED",
+      "product_reachable_dynamic_search": true,
+      "referenced_in_tests_count": 1,
+      "sample_tests": [
+        "backend/tests/geometry/test_session2_final_reconciliation.py"
+      ]
+    },
+    {
+      "operator_id": "op.plane_through_point_parallel_two_lines",
+      "category": "plane",
+      "input_types": [
+        "point3",
+        "line3",
+        "line3"
+      ],
+      "output_types": [
+        "plane3"
+      ],
+      "preconditions": [
+        "not parallel(line1, line2)"
+      ],
+      "derived_relationships": [
+        "point_on_plane",
+        "parallel_line_plane",
+        "line_in_plane"
+      ],
+      "exact_verifier": "signed_eval(point)==0 and dot(normal, l1.dir)==0 and dot(normal, l2.dir)==0",
+      "registry_backing": "KERNEL_PRIMITIVE_MISSING_CONTRACT",
+      "registry_function_id": null,
+      "verification_authority_kind": "EXACT_KERNEL_PRIMITIVE",
+      "unification_decision": "DEFER_PROPOSE_REGISTRY_ADDITION",
+      "exact_kernel_backing": "exact.Plane3(point_parallel_two_lines)",
+      "status": "IMPLEMENTED_AND_TESTED",
+      "product_reachable_dynamic_search": true,
+      "referenced_in_tests_count": 2,
+      "sample_tests": [
+        "backend/tests/geometry/test_session2_final_reconciliation.py",
+        "backend/tests/geometry/test_slice2_section_and_intersection_dynamic.py"
+      ]
+    },
+    {
+      "operator_id": "op.plane_through_point_perp_line",
+      "category": "plane",
+      "input_types": [
+        "point3",
+        "line3"
+      ],
+      "output_types": [
+        "plane3"
+      ],
+      "preconditions": [
+        "non_zero_direction(line)"
+      ],
+      "derived_relationships": [
+        "point_on_plane",
+        "perp_line_plane"
+      ],
+      "exact_verifier": "plane_covector(line.dir) collinear with plane.normal",
+      "registry_backing": "KERNEL_PRIMITIVE_MISSING_CONTRACT",
+      "registry_function_id": null,
+      "verification_authority_kind": "EXACT_KERNEL_PRIMITIVE",
+      "unification_decision": "DEFER_PROPOSE_REGISTRY_ADDITION",
+      "exact_kernel_backing": "kernel.plane_through_point_perpendicular_to",
+      "status": "IMPLEMENTED_AND_TESTED",
+      "product_reachable_dynamic_search": true,
+      "referenced_in_tests_count": 4,
+      "sample_tests": [
+        "backend/tests/geometry/test_session2_final_reconciliation.py",
+        "backend/tests/geometry/test_session2_quality_closure.py",
+        "backend/tests/geometry/test_session2_soundness_and_maturation.py",
+        "backend/tests/geometry/test_slice2_section_and_intersection_dynamic.py"
+      ]
+    },
+    {
+      "operator_id": "op.plane_through_three_points",
+      "category": "plane",
+      "input_types": [
+        "point3",
+        "point3",
+        "point3"
+      ],
+      "output_types": [
+        "plane3"
+      ],
+      "preconditions": [
+        "non_collinear(a, b, c)"
+      ],
+      "derived_relationships": [
+        "point_on_plane"
+      ],
+      "exact_verifier": "signed_eval(a)==signed_eval(b)==signed_eval(c)==0",
+      "registry_backing": "PROTOTYPE_DEDUCTIVE_COMPOSITION",
+      "registry_function_id": null,
+      "verification_authority_kind": "EXACT_KERNEL_PRIMITIVE",
+      "unification_decision": "WRAP_COMPATIBLE_PRIMITIVE",
+      "exact_kernel_backing": "exact.Plane3.through",
+      "status": "IMPLEMENTED_AND_TESTED",
+      "product_reachable_dynamic_search": true,
+      "referenced_in_tests_count": 2,
+      "sample_tests": [
+        "backend/tests/geometry/test_session2_quality_closure.py",
+        "backend/tests/geometry/test_verified_construction_graph_and_planner.py"
+      ]
+    },
+    {
+      "operator_id": "op.point_reflection",
+      "category": "point",
+      "input_types": [
+        "point3",
+        "point3"
+      ],
+      "output_types": [
+        "point3"
+      ],
+      "preconditions": [
+        "distinct_points(point, center)"
+      ],
+      "derived_relationships": [],
+      "exact_verifier": "midpoint(point, image) == center",
+      "registry_backing": "EXISTS_IN_REGISTRY_33",
+      "registry_function_id": "point_reflection",
+      "verification_authority_kind": "REGISTRY_33_DIRECT",
+      "unification_decision": "MAPPED_DIRECT",
+      "exact_kernel_backing": "kernel.translate(center, center - point)",
+      "status": "IMPLEMENTED",
+      "product_reachable_dynamic_search": true,
+      "referenced_in_tests_count": 0,
+      "sample_tests": []
+    },
+    {
+      "operator_id": "op.polyhedron_plane_section",
+      "category": "section",
+      "input_types": [
+        "solid",
+        "plane3"
+      ],
+      "output_types": [
+        "section"
+      ],
+      "preconditions": [
+        "plane_cuts_polyhedron_with_positive_area(solid, plane)"
+      ],
+      "derived_relationships": [
+        "section_of_solid_plane"
+      ],
+      "exact_verifier": "all section vertices satisfy signed_eval==0 and closed area > 0",
+      "registry_backing": "EXISTS_IN_REGISTRY_33",
+      "registry_function_id": "section",
+      "verification_authority_kind": "REGISTRY_33_DIRECT",
+      "unification_decision": "MAPPED_DIRECT",
+      "exact_kernel_backing": "section.cross_section",
+      "status": "IMPLEMENTED",
+      "product_reachable_dynamic_search": true,
+      "referenced_in_tests_count": 0,
+      "sample_tests": []
+    },
+    {
+      "operator_id": "op.project_line_to_plane",
+      "category": "line",
+      "input_types": [
+        "line3",
+        "plane3"
+      ],
+      "output_types": [
+        "line3"
+      ],
+      "preconditions": [
+        "sin_sq_line_plane(line, plane) != 1",
+        "spd_metric"
+      ],
+      "derived_relationships": [
+        "line_in_plane",
+        "line_plane_projection_witness"
+      ],
+      "exact_verifier": "endpoints projected to plane satisfy signed_eval==0 and projections distinct",
+      "registry_backing": "KERNEL_PRIMITIVE_MISSING_CONTRACT",
+      "registry_function_id": null,
+      "verification_authority_kind": "EXACT_KERNEL_PRIMITIVE",
+      "unification_decision": "DEFER_PROPOSE_REGISTRY_ADDITION",
+      "exact_kernel_backing": "kernel.project_point_onto_plane(line_endpoints)",
+      "status": "IMPLEMENTED_AND_TESTED",
+      "product_reachable_dynamic_search": true,
+      "referenced_in_tests_count": 3,
+      "sample_tests": [
+        "backend/tests/geometry/test_session2_final_reconciliation.py",
+        "backend/tests/geometry/test_session2_learnable_policy_and_closure.py",
+        "backend/tests/geometry/test_slice3_projection_parallel_planes_dihedral.py"
+      ]
+    },
+    {
+      "operator_id": "op.project_point_to_line",
+      "category": "point",
+      "input_types": [
+        "point3",
+        "line3"
+      ],
+      "output_types": [
+        "point3",
+        "segment3",
+        "line3"
+      ],
+      "preconditions": [
+        "not point_on_line(point, line)",
+        "spd_metric"
+      ],
+      "derived_relationships": [
+        "point_on_line",
+        "perp_lines",
+        "perp_point_line_witness"
+      ],
+      "exact_verifier": "dot(foot - point, line.dir) == 0 in Gram metric + foot on line",
+      "registry_backing": "EXISTS_IN_REGISTRY_33",
+      "registry_function_id": "orthogonal_projection_line",
+      "verification_authority_kind": "REGISTRY_33_DIRECT",
+      "unification_decision": "MAPPED_DIRECT",
+      "exact_kernel_backing": "kernel.project_point_onto_line",
+      "status": "IMPLEMENTED_AND_TESTED",
+      "product_reachable_dynamic_search": true,
+      "referenced_in_tests_count": 3,
+      "sample_tests": [
+        "backend/tests/geometry/test_session2_learnable_policy_and_closure.py",
+        "backend/tests/geometry/test_session2_planner_robustness_and_adaptive_policy.py",
+        "backend/tests/geometry/test_session2_quality_closure.py"
+      ]
+    },
+    {
+      "operator_id": "op.project_point_to_plane",
+      "category": "point",
+      "input_types": [
+        "point3",
+        "plane3"
+      ],
+      "output_types": [
+        "point3",
+        "segment3",
+        "line3"
+      ],
+      "preconditions": [
+        "not point_on_plane(point, plane)",
+        "spd_metric"
+      ],
+      "derived_relationships": [
+        "point_on_plane",
+        "perp_line_plane",
+        "perp_point_plane_witness"
+      ],
+      "exact_verifier": "sin_sq(line(point,foot), plane)==1 in Gram metric + signed_eval(foot)==0",
+      "registry_backing": "EXISTS_IN_REGISTRY_33",
+      "registry_function_id": "orthogonal_projection",
+      "verification_authority_kind": "REGISTRY_33_DIRECT",
+      "unification_decision": "MAPPED_DIRECT",
+      "exact_kernel_backing": "kernel.project_point_onto_plane",
+      "status": "IMPLEMENTED_AND_TESTED",
+      "product_reachable_dynamic_search": true,
+      "referenced_in_tests_count": 2,
+      "sample_tests": [
+        "backend/tests/geometry/test_axo_construction_v2_integrity_and_integration.py",
+        "backend/tests/geometry/test_construction_policy.py"
+      ]
+    },
+    {
+      "operator_id": "op.translate_point_by_vector",
+      "category": "point",
+      "input_types": [
+        "point3",
+        "point3",
+        "point3"
+      ],
+      "output_types": [
+        "point3"
+      ],
+      "preconditions": [
+        "distinct_points(vec_from, vec_to)"
+      ],
+      "derived_relationships": [],
+      "exact_verifier": "(image - origin) == (vec_to - vec_from)",
+      "registry_backing": "EXISTS_IN_REGISTRY_33",
+      "registry_function_id": "translate_point",
+      "verification_authority_kind": "REGISTRY_33_DIRECT",
+      "unification_decision": "MAPPED_DIRECT",
+      "exact_kernel_backing": "kernel.translate",
+      "status": "IMPLEMENTED",
+      "product_reachable_dynamic_search": true,
+      "referenced_in_tests_count": 0,
+      "sample_tests": []
+    },
+    {
+      "operator_id": "op.triangle_centroid",
+      "category": "point",
+      "input_types": [
+        "point3",
+        "point3",
+        "point3"
+      ],
+      "output_types": [
+        "point3"
+      ],
+      "preconditions": [
+        "non_collinear(a, b, c)"
+      ],
+      "derived_relationships": [
+        "point_on_plane"
+      ],
+      "exact_verifier": "(a-g)+(b-g)+(c-g)==0 + signed_eval==0",
+      "registry_backing": "EXISTS_IN_REGISTRY_33",
+      "registry_function_id": "centroid",
+      "verification_authority_kind": "REGISTRY_33_DIRECT",
+      "unification_decision": "MAPPED_DIRECT",
+      "exact_kernel_backing": "exact.Vec3_barycentric_centroid",
+      "status": "IMPLEMENTED_AND_TESTED",
+      "product_reachable_dynamic_search": true,
+      "referenced_in_tests_count": 1,
+      "sample_tests": [
+        "backend/tests/geometry/test_session2_final_reconciliation.py"
+      ]
+    },
+    {
+      "operator_id": "op.triangle_circumcenter",
+      "category": "point",
+      "input_types": [
+        "point3",
+        "point3",
+        "point3"
+      ],
+      "output_types": [
+        "point3"
+      ],
+      "preconditions": [
+        "non_collinear(a, b, c)",
+        "spd_metric"
+      ],
+      "derived_relationships": [
+        "point_on_plane",
+        "triangle_circumcenter_witness"
+      ],
+      "exact_verifier": "distance_sq(O,a)==distance_sq(O,b)==distance_sq(O,c)>0 in Gram metric + signed_eval==0",
+      "registry_backing": "PROTOTYPE_DEDUCTIVE_COMPOSITION",
+      "registry_function_id": null,
+      "verification_authority_kind": "EXACT_KERNEL_PRIMITIVE",
+      "unification_decision": "WRAP_DEDUCTIVE_THEOREM_CONTRACT",
+      "exact_kernel_backing": "metric.gram_circumcenter",
+      "status": "IMPLEMENTED_AND_TESTED",
+      "product_reachable_dynamic_search": true,
+      "referenced_in_tests_count": 6,
+      "sample_tests": [
+        "backend/tests/geometry/test_session2_learnable_policy_and_closure.py",
+        "backend/tests/geometry/test_session2_planner_robustness_and_adaptive_policy.py",
+        "backend/tests/geometry/test_session2_quality_closure.py",
+        "backend/tests/geometry/test_session2_soundness_and_maturation.py",
+        "backend/tests/geometry/test_slice1_polyhedral_and_triangle_centers.py"
+      ]
+    },
+    {
+      "operator_id": "op.triangle_orthocenter",
+      "category": "point",
+      "input_types": [
+        "point3",
+        "point3",
+        "point3"
+      ],
+      "output_types": [
+        "point3"
+      ],
+      "preconditions": [
+        "non_collinear(a, b, c)",
+        "spd_metric"
+      ],
+      "derived_relationships": [
+        "point_on_plane",
+        "triangle_orthocenter_witness"
+      ],
+      "exact_verifier": "dot(H-a,c-b)==0 and dot(H-b,c-a)==0 in Gram metric + signed_eval==0",
+      "registry_backing": "PROTOTYPE_DEDUCTIVE_COMPOSITION",
+      "registry_function_id": null,
+      "verification_authority_kind": "EXACT_KERNEL_PRIMITIVE",
+      "unification_decision": "WRAP_DEDUCTIVE_THEOREM_CONTRACT",
+      "exact_kernel_backing": "metric.gram_orthocenter",
+      "status": "IMPLEMENTED_AND_TESTED",
+      "product_reachable_dynamic_search": true,
+      "referenced_in_tests_count": 2,
+      "sample_tests": [
+        "backend/tests/geometry/test_session2_quality_closure.py",
+        "backend/tests/geometry/test_slice1_polyhedral_and_triangle_centers.py"
+      ]
+    }
+  ],
+  "registry_33_functions": [
+    {
+      "function_id": "altitude",
+      "group": "construction_or_relation",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "ask_angle_line_plane",
+      "group": "ask_goal",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "ask_angle_lines",
+      "group": "ask_goal",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "ask_angle_plane_plane",
+      "group": "ask_goal",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "ask_area",
+      "group": "ask_goal",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "ask_area_ratio",
+      "group": "ask_goal",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "ask_curved_residual_volume",
+      "group": "ask_goal",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "ask_curved_section_area",
+      "group": "ask_goal",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "ask_curved_section_radius",
+      "group": "ask_goal",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "ask_curved_volume",
+      "group": "ask_goal",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "ask_curved_volume_ratio",
+      "group": "ask_goal",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "ask_distance_line_plane",
+      "group": "ask_goal",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "ask_distance_lines",
+      "group": "ask_goal",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "ask_distance_planes",
+      "group": "ask_goal",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "ask_distance_point_plane",
+      "group": "ask_goal",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "ask_lateral_area",
+      "group": "ask_goal",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "ask_length",
+      "group": "ask_goal",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "ask_length_ratio",
+      "group": "ask_goal",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "ask_radius",
+      "group": "ask_goal",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "ask_residual_volume",
+      "group": "ask_goal",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "ask_section_area",
+      "group": "ask_goal",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "ask_surface_area",
+      "group": "ask_goal",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "ask_volume",
+      "group": "ask_goal",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "ask_volume_ratio",
+      "group": "ask_goal",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "centroid",
+      "group": "construction_or_relation",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "curved_section",
+      "group": "solid_or_surface",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "curved_solid",
+      "group": "solid_or_surface",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "curved_subsolid",
+      "group": "solid_or_surface",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "dihedral_angle",
+      "group": "construction_or_relation",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "divide_segment",
+      "group": "construction_or_relation",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "equal_length",
+      "group": "construction_or_relation",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "face_perpendicular_base",
+      "group": "construction_or_relation",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "height",
+      "group": "construction_or_relation",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "intersect_line_line",
+      "group": "construction_or_relation",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "intersect_line_plane",
+      "group": "construction_or_relation",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "intersection_line",
+      "group": "construction_or_relation",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "isosceles_trapezoid",
+      "group": "construction_or_relation",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "line_line_angle",
+      "group": "construction_or_relation",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "line_plane_angle",
+      "group": "construction_or_relation",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "midpoint",
+      "group": "construction_or_relation",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "orthogonal_projection",
+      "group": "construction_or_relation",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "orthogonal_projection_line",
+      "group": "construction_or_relation",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "parallelogram",
+      "group": "construction_or_relation",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "perpendicular_line_plane",
+      "group": "construction_or_relation",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "perpendicular_lines",
+      "group": "construction_or_relation",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "plane_plane_angle",
+      "group": "construction_or_relation",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "point_reflection",
+      "group": "construction_or_relation",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "polygon_area",
+      "group": "construction_or_relation",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "prism",
+      "group": "solid_or_surface",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "pyramid",
+      "group": "solid_or_surface",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "rectangle",
+      "group": "construction_or_relation",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "regular_polygon",
+      "group": "construction_or_relation",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "regular_pyramid",
+      "group": "construction_or_relation",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "rhombus",
+      "group": "construction_or_relation",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "right_angle",
+      "group": "construction_or_relation",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "section",
+      "group": "solid_or_surface",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "segment_length",
+      "group": "construction_or_relation",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "segment_ratio",
+      "group": "construction_or_relation",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "solid_volume",
+      "group": "construction_or_relation",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "sphere_tangent_plane",
+      "group": "construction_or_relation",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "translate_point",
+      "group": "construction_or_relation",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "trapezoid",
+      "group": "construction_or_relation",
+      "arg_names": [],
+      "product_reachable": true
+    },
+    {
+      "function_id": "unsupported",
+      "group": "construction_or_relation",
+      "arg_names": [],
+      "product_reachable": false
+    },
+    {
+      "function_id": "vertex_angle",
+      "group": "construction_or_relation",
+      "arg_names": [],
+      "product_reachable": true
+    }
+  ]
+}

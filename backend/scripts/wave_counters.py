@@ -38,7 +38,7 @@ BACKEND = Path(__file__).resolve().parents[1]
 if str(BACKEND) not in sys.path:
     sys.path.insert(0, str(BACKEND))
 
-from app.ai.gemini import ApiBudget  # noqa: E402
+from app.ai.api_budget import ApiBudget  # noqa: E402
 
 #: Nguồn ứng viên — `ARTIFACT` là ứng viên nạp từ file của lượt đo TRƯỚC.
 TU_ARTIFACT = "ARTIFACT"

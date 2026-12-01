@@ -1,0 +1,28 @@
+{
+ "schema": "axo-lfca-contamination/1",
+ "source": "receipts/independence_audit.json",
+ "rule": "exact or diacritic-free overlap, structural skeleton clone, or 4-gram Jaccard >= 0.65 against 8564 prior manifest files",
+ "case_ids": [
+  "N3C02",
+  "N3O03",
+  "P3D01",
+  "P3D05",
+  "P3D06",
+  "P3D11",
+  "P3G04",
+  "P3I02",
+  "P3I15",
+  "P3T01",
+  "P3T02",
+  "P3T05",
+  "P3T06",
+  "P3T07",
+  "P3T08",
+  "P3T11",
+  "P3T13",
+  "P3T14",
+  "P3X01",
+  "P3X02",
+  "P3X08"
+ ]
+}

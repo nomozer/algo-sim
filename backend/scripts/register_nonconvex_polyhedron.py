@@ -21,7 +21,7 @@ for _p in (str(BACKEND), str(BACKEND / "scripts")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from app.ai import gemini as G  # noqa: E402
+from app.ai import api_budget as G  # noqa: E402
 from tests.geometry.scene3d_test_helper import _dung_scene3d  # noqa: E402
 from app.main import CACHE_VERSION  # noqa: E402
 from app.runtime_identity import (  # noqa: E402
@@ -439,7 +439,7 @@ def dang_ky() -> dict:
         },
         "model": {
             "provider": "google-generativelanguage-v1beta",
-            "name": G.MODEL, "version_or_snapshot": "",
+            "name": "gemini-2.5-flash", "version_or_snapshot": "",
             "reproducibility": "LIMITED — alias, khong phai snapshot",
             "product_repair_limit_unchanged": 3,
         },

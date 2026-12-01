@@ -207,7 +207,8 @@ def test_ma_san_pham_bao_trum_dung_cac_module_cua_route():
         "backend/app/ai/hybrid_offline.py",
         "backend/app/ai/typed_fact_next_extraction.py",
         "backend/app/ai/adapter4_route.py",
-        "backend/app/ai/gemini.py",
+        "backend/app/ai/skill_loader.py",
+        "backend/app/ai/api_budget.py",
         "backend/app/ai/skills/transcribe.md",
         "backend/app/simulation/geometry_functions/planner.py",
         "backend/app/simulation/geometry_functions/registry.py",
@@ -682,6 +683,74 @@ class TestIntegratedCandidateLineageAndIsolation:
         / "integrated-security-release"
         / "prior-EVALUATION_CANDIDATE-4978ac01f.json"
     )
+    # The integrated lineage (Session 1 + Session 2 + worker pool, CACHE 159) frozen just before `main` 7a9dc97bc was
+    # merged in (run local-first-cutover-acceptance). Since then the core evaluation paths changed ONLY by that run's
+    # owner-approved local-first fixes (CACHE 160) and by run semantic-grounding-adaptive-construction (CACHE 161, owner
+    # decision Phase 12); main's authentication release must not touch them.
+    INTEGRATED_PRE_MAIN_ARCHIVE = (
+        ROOT / "docs" / "evaluation" / "geometry" / "runs" / "local-first-cutover-acceptance" / "archive"
+        / "wt3-EVALUATION_CANDIDATE-119e30dc1.json"
+    )
+    LOCAL_FIRST_CORE_CHANGES = [
+        "backend/app/ai/slm_verified_normalizer.py",
+        "backend/app/simulation/construction/__init__.py",
+        "backend/app/simulation/construction/graph.py",
+        "backend/app/simulation/construction/presentation_adapter.py",
+        "backend/app/simulation/semantic_program/domain_profile.py",
+    ]
+    # Run semantic-grounding-adaptive-construction (Phases 3, 5, 8, 9 + the Phase 12 Model 2 hook fix): the diff of the
+    # CACHE 161 freeze vs the CACHE 160 freeze 38cf91953 (archived in that run).
+    SEMANTIC_GROUNDING_CORE_CHANGES = [
+        "backend/app/ai/adaptive_input_router.py",
+        "backend/app/ai/hybrid_offline.py",
+        "backend/app/ai/local_geometry_parser.py",
+        "backend/app/ai/local_slm_extractor.py",
+        "backend/app/ai/slm_verified_normalizer.py",
+        "backend/app/simulation/construction/answer_equivalence.py",
+        "backend/app/simulation/construction/bridge.py",
+        "backend/app/simulation/construction/integration.py",
+        "backend/app/simulation/construction/operators.py",
+        "backend/app/simulation/construction/planner.py",
+        "backend/app/simulation/construction/policy.py",
+        "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-v3_s1.json",
+        "backend/app/simulation/geometry_functions/registry.py",
+        "backend/app/simulation/semantic_program/domain_profile.py",
+    ]
+    PRODUCTION_RUNTIME_CUTOVER_CORE_CHANGES = [
+        "backend/app/ai/_cached_regex.py",
+        "backend/app/ai/compositional_clause_analysis.py",
+    ]
+    LOCAL_NATIVE_DEFAULT_ADOPTION_CORE_CHANGES = [
+        "backend/app/ai/adaptive_input_router.py",
+        "backend/app/ai/hybrid_offline.py",
+        "backend/app/ai/local_curved_sphere_lowering.py",
+        "backend/app/ai/local_slm_extractor.py",
+        "backend/app/ai/local_slm_runtime.py",
+        "backend/app/ai/slm_verified_normalizer.py",
+        "backend/app/ai/typed_fact_next_extraction.py",
+    ]
+    COORDINATED_INTEGRATION_CORE_CHANGES = [
+        "backend/app/simulation/construction/objects.py",
+        "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json",
+        "backend/app/simulation/construction/state.py",
+        "backend/app/simulation/construction/verifier.py",
+        "backend/app/simulation/geometry/curved.py",
+        "backend/app/simulation/geometry_functions/engine.py",
+        "backend/app/simulation/semantic_program/geometry_exec.py",
+    ]
+    LOCAL_NATIVE_FINALIZATION_CORE_CHANGES = [
+        "backend/app/ai/api_budget.py",
+        "backend/app/ai/fact_extraction.py",
+        "backend/app/ai/function_calling.py",
+        "backend/app/ai/gemini.py",
+        "backend/app/ai/skill_loader.py",
+        "backend/app/simulation/construction/graph.py",
+        "backend/app/simulation/construction/model2_advisor.py",
+        "backend/app/simulation/construction/needle3_worker.py",
+        "backend/app/simulation/construction/planner.py",
+        "backend/app/simulation/construction/policy.py",
+        "backend/app/simulation/construction/presentation_adapter.py",
+    ]
     RUN_LOGS = (
         ROOT
         / "docs"
@@ -724,23 +793,30 @@ class TestIntegratedCandidateLineageAndIsolation:
         assert manifest["commit"] != prior["commit"]
         assert manifest["measured_system"]["tree_hash"] != prior["measured_system"]["tree_hash"]
         assert manifest["cay_lam_viec_sach"] is True
-        assert manifest["cache_version"] == CACHE_VERSION == "158"
+        # 158 = main's security-release candidate (473cb68de); 159 = the integrated candidate after main was merged into
+        # the integration branch (Session 1/2 changed core paths on purpose); 160 = the local-first fixes (owner decision,
+        # run local-first-cutover-acceptance) after main 7a9dc97bc was merged in; 161 = semantic grounding v4, local-first
+        # full chain and Model 2 on the hook (run semantic-grounding-adaptive-construction, owner decision Phase 12);
+        # 162 = Stage 2 independent component cutover (DC experimental M0 default, Phase E cached regex parity);
+        # 163 = local-native-default-adoption (`HYBRID_ROUTE_MODE=local-only-scoped`, lowering/2, normalizer v4 closure);
+        # 164 = coordinated-geometry-integration-learnable-policy (Session 1+2 merge, Phase D soundness, Model 2 V5 pin);
+        # 165 = local-native-finalization-learned-policy-adoption (Gemini removed, Step 21 Arm_C_Runtime_Adaptive_V5 default).
+        assert manifest["cache_version"] == CACHE_VERSION == "165"
 
-        diff = fz.diff_measured_system_vs_commit(prior["commit"])
-        # Documented protected-prefix edits since historical anchor 4978ac01f (never changing
-        # CORE_EVALUATION_PROTECTED_PREFIXES and never transferring historical benchmark scores):
-        # - Phase C.1 (bdae69438): HTTP RBAC & training-promotion guards in step_edit_router.py
-        # - Phase D.2 (targeted-runtime-optimization): pure runtime optimizations verified by
-        #   120/120 bit-exact semantic parity (SEMANTIC_PARITY_RECEIPT.json) and unchanged CACHE_VERSION 158:
-        #   S04 memoization (typed_fact_next_extraction.py, hybrid_offline.py), precompiled static regexes
-        #   (local_geometry_parser.py), and Source Gate shared-guard memoization (registry.py).
-        assert set(diff["core_evaluation_changed"]) <= {
-            "backend/app/simulation/step_edit_router.py",
-            "backend/app/ai/typed_fact_next_extraction.py",
-            "backend/app/ai/hybrid_offline.py",
-            "backend/app/ai/local_geometry_parser.py",
-            "backend/app/simulation/geometry_functions/registry.py",
-        }
+        pre_main = json.loads(self.INTEGRATED_PRE_MAIN_ARCHIVE.read_text(encoding="utf-8"))
+        assert pre_main["cache_version"] == "159" and pre_main["commit_ngan"] == "82f065dcd"
+        diff = fz.diff_measured_system_vs_commit(pre_main["commit"])
+        # Preserve Candidate 165's core changes plus main's audited RBAC & Phase D.2 runtime optimizations until Owner freezes the integrated candidate:
+        expected_core = (
+            set(self.LOCAL_FIRST_CORE_CHANGES)
+            | set(self.SEMANTIC_GROUNDING_CORE_CHANGES)
+            | set(self.PRODUCTION_RUNTIME_CUTOVER_CORE_CHANGES)
+            | set(self.LOCAL_NATIVE_DEFAULT_ADOPTION_CORE_CHANGES)
+            | set(self.COORDINATED_INTEGRATION_CORE_CHANGES)
+            | set(self.LOCAL_NATIVE_FINALIZATION_CORE_CHANGES)
+            | {"backend/app/simulation/step_edit_router.py"}
+        )
+        assert set(diff["core_evaluation_changed"]) == expected_core
 
         res = fz.verify_historical_candidate(CANDIDATE, check_git_provenance=True)
         assert res["verdict"] == "PASS", res
@@ -795,7 +871,7 @@ class TestIntegratedCandidateLineageAndIsolation:
         spec.loader.exec_module(lock_mod)
 
         real_lock = json.loads(lock_mod.KHOA.read_text(encoding="utf-8"))
-        assert real_lock["cache_version"] == CACHE_VERSION == "158"
+        assert real_lock["cache_version"] == CACHE_VERSION == "165"  # 158 pre-merge, 159 integrated, 160 local-first, 161 grounding v4, 162 Stage 2 DC cutover, 163 local-native, 164 coordinated integration + V5 pin, 165 Gemini removal + Adaptive V5 default
         tampered = tmp_path / "tampered.lock.json"
         tampered.write_text(
             json.dumps({**real_lock, "semantic_environment_hash": "f" * 64}),

@@ -134,7 +134,7 @@ def test_refusal_hygiene_zero_machine_token_leaks_across_categories(monkeypatch)
     # End-to-end `/api/analyze` refusal must also have clean learner_reason
     monkeypatch.setenv("ALLOW_LIVE_AI", "0")
     monkeypatch.setenv("GEMINI_API_KEY", "")
-    monkeypatch.setenv("HYBRID_ROUTE_MODE", "local-first")
+    monkeypatch.delenv("HYBRID_ROUTE_MODE", raising=False)
     with TestClient(M.app) as raw_client:
         client = sign_in(raw_client)
         res = client.post(
@@ -161,7 +161,7 @@ def _configure_worker_env(monkeypatch: pytest.MonkeyPatch) -> bool:
     monkeypatch.setenv("LOCAL_OCR_TESSDATA", str(tess))
     monkeypatch.setenv("ALLOW_LIVE_AI", "0")
     monkeypatch.setenv("GEMINI_API_KEY", "")
-    monkeypatch.setenv("HYBRID_ROUTE_MODE", "local-first")
+    monkeypatch.delenv("HYBRID_ROUTE_MODE", raising=False)
     LO.clear_local_ocr_cache()
     return True
 

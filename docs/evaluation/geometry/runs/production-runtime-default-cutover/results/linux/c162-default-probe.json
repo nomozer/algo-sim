@@ -1,0 +1,19 @@
+{
+  "schema": "axo-linux-p4-source-default-probe/1",
+  "cache_version": "162",
+  "route_mode_default": "live",
+  "dynamic_construction_default": "experimental",
+  "construction_execution_default": "process",
+  "construction_search_engine_default": "optimized",
+  "model2_advisor_default": "off",
+  "construction_routes_404": true,
+  "live_default_allow_live_0_status": 503,
+  "live_default_allow_live_0_reason": "LIVE_AI_DISABLED",
+  "experimental_default_attached_plans": 2,
+  "experimental_default_agreement": "EQUIVALENT",
+  "rollback_dc_off_served_without_plans": {
+    "q1": "2a\u221a5/5"
+  },
+  "netguard_entries": 0,
+  "status": "PASS"
+}

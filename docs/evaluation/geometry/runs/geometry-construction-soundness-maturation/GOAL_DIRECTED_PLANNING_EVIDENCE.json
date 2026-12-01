@@ -1,0 +1,284 @@
+{
+  "schema_version": "session2-goal-directed-planning-evidence/1",
+  "generated_at": "2026-11-30T12:41:56.595619+00:00",
+  "primitive_circumsphere_cases": [
+    {
+      "id": "S4-01",
+      "dynamic_status": "GOAL_VERIFIED",
+      "plan_count": 3,
+      "expanded_states": 14,
+      "operators_used": [
+        "op.triangle_circumcenter",
+        "op.line_perp_plane_through_point",
+        "op.midpoint_segment",
+        "op.plane_through_point_perp_line",
+        "op.circumscribed_sphere_polyhedron",
+        "goal.circumscribed_sphere_radius"
+      ],
+      "plan_lineages": [
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABCD,point=O_base)",
+          "op.midpoint_segment(a=S,b=C)",
+          "op.plane_through_point_perp_line(line=ln_S_C,point=M_S_C)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_S_C,center=M_S_C,edge_a=S,edge_b=C,midpoint=M_S_C,solid=solid_main)"
+        ],
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABCD,point=O_base)",
+          "op.midpoint_segment(a=S,b=A)",
+          "op.plane_through_point_perp_line(line=ln_S_A,point=M_S_A)",
+          "op.intersect_line_plane(line=ax_circ,plane=bis_S_A)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_S_A,center=I_sph,edge_a=S,edge_b=A,midpoint=M_S_A,solid=solid_main)"
+        ],
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABCD,point=O_base)",
+          "op.midpoint_segment(a=S,b=B)",
+          "op.plane_through_point_perp_line(line=ln_S_B,point=M_S_B)",
+          "op.intersect_line_plane(line=ax_circ,plane=bis_S_B)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_S_B,center=I_sph,edge_a=S,edge_b=B,midpoint=M_S_B,solid=solid_main)"
+        ]
+      ]
+    },
+    {
+      "id": "S4-02",
+      "dynamic_status": "GOAL_VERIFIED",
+      "plan_count": 2,
+      "expanded_states": 13,
+      "operators_used": [
+        "op.triangle_circumcenter",
+        "op.line_perp_plane_through_point",
+        "op.midpoint_segment",
+        "op.plane_through_point_perp_line",
+        "op.circumscribed_sphere_polyhedron",
+        "goal.circumscribed_sphere_surface_area"
+      ],
+      "plan_lineages": [
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABCD,point=O_base)",
+          "op.midpoint_segment(a=S,b=C)",
+          "op.plane_through_point_perp_line(line=ln_S_C,point=M_S_C)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_S_C,center=M_S_C,edge_a=S,edge_b=C,midpoint=M_S_C,solid=solid_main)"
+        ],
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABCD,point=O_base)",
+          "op.midpoint_segment(a=S,b=A)",
+          "op.plane_through_point_perp_line(line=ln_S_A,point=M_S_A)",
+          "op.intersect_line_plane(line=ax_circ,plane=bis_S_A)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_S_A,center=I_sph,edge_a=S,edge_b=A,midpoint=M_S_A,solid=solid_main)"
+        ]
+      ]
+    },
+    {
+      "id": "S4-03",
+      "dynamic_status": "GOAL_VERIFIED",
+      "plan_count": 2,
+      "expanded_states": 13,
+      "operators_used": [
+        "op.triangle_circumcenter",
+        "op.line_perp_plane_through_point",
+        "op.midpoint_segment",
+        "op.plane_through_point_perp_line",
+        "op.circumscribed_sphere_polyhedron",
+        "goal.circumscribed_sphere_volume"
+      ],
+      "plan_lineages": [
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABCD,point=O_base)",
+          "op.midpoint_segment(a=S,b=C)",
+          "op.plane_through_point_perp_line(line=ln_S_C,point=M_S_C)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_S_C,center=M_S_C,edge_a=S,edge_b=C,midpoint=M_S_C,solid=solid_main)"
+        ],
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABCD,point=O_base)",
+          "op.midpoint_segment(a=S,b=A)",
+          "op.plane_through_point_perp_line(line=ln_S_A,point=M_S_A)",
+          "op.intersect_line_plane(line=ax_circ,plane=bis_S_A)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_S_A,center=I_sph,edge_a=S,edge_b=A,midpoint=M_S_A,solid=solid_main)"
+        ]
+      ]
+    },
+    {
+      "id": "S4-04",
+      "dynamic_status": "GOAL_VERIFIED",
+      "plan_count": 2,
+      "expanded_states": 14,
+      "operators_used": [
+        "op.triangle_circumcenter",
+        "op.line_perp_plane_through_point",
+        "op.midpoint_segment",
+        "op.plane_through_point_perp_line",
+        "op.intersect_line_plane",
+        "op.circumscribed_sphere_polyhedron",
+        "goal.circumscribed_sphere_radius"
+      ],
+      "plan_lineages": [
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABC,point=O_base)",
+          "op.midpoint_segment(a=S,b=A)",
+          "op.plane_through_point_perp_line(line=ln_S_A,point=M_S_A)",
+          "op.intersect_line_plane(line=ax_circ,plane=bis_S_A)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_S_A,center=I_sph,edge_a=S,edge_b=A,midpoint=M_S_A,solid=solid_main)"
+        ],
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABC,point=O_base)",
+          "op.midpoint_segment(a=S,b=B)",
+          "op.plane_through_point_perp_line(line=ln_S_B,point=M_S_B)",
+          "op.intersect_line_plane(line=ax_circ,plane=bis_S_B)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_S_B,center=I_sph,edge_a=S,edge_b=B,midpoint=M_S_B,solid=solid_main)"
+        ]
+      ]
+    },
+    {
+      "id": "S4-05",
+      "dynamic_status": "GOAL_VERIFIED",
+      "plan_count": 3,
+      "expanded_states": 15,
+      "operators_used": [
+        "op.triangle_circumcenter",
+        "op.line_perp_plane_through_point",
+        "op.midpoint_segment",
+        "op.plane_through_point_perp_line",
+        "op.intersect_line_plane",
+        "op.circumscribed_sphere_polyhedron",
+        "goal.circumscribed_sphere_radius"
+      ],
+      "plan_lineages": [
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABC,point=O_base)",
+          "op.midpoint_segment(a=A',b=A)",
+          "op.plane_through_point_perp_line(line=ln_A_A',point=M_A'_A)",
+          "op.intersect_line_plane(line=ax_circ,plane=bis_A'_A)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_A'_A,center=I_sph,edge_a=A',edge_b=A,midpoint=M_A'_A,solid=solid_main)"
+        ],
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABC,point=O_base)",
+          "op.midpoint_segment(a=C',b=C)",
+          "op.plane_through_point_perp_line(line=ln_C_C',point=M_C'_C)",
+          "op.intersect_line_plane(line=ax_circ,plane=bis_C'_C)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_C'_C,center=I_sph,edge_a=C',edge_b=C,midpoint=M_C'_C,solid=solid_main)"
+        ],
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABC,point=O_base)",
+          "op.midpoint_segment(a=B',b=B)",
+          "op.plane_through_point_perp_line(line=ln_B_B',point=M_B'_B)",
+          "op.intersect_line_plane(line=ax_circ,plane=bis_B'_B)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_B'_B,center=I_sph,edge_a=B',edge_b=B,midpoint=M_B'_B,solid=solid_main)"
+        ]
+      ]
+    },
+    {
+      "id": "S4-06",
+      "dynamic_status": "GOAL_VERIFIED",
+      "plan_count": 2,
+      "expanded_states": 14,
+      "operators_used": [
+        "op.triangle_circumcenter",
+        "op.line_perp_plane_through_point",
+        "op.midpoint_segment",
+        "op.plane_through_point_perp_line",
+        "op.intersect_line_plane",
+        "op.circumscribed_sphere_polyhedron",
+        "goal.circumscribed_sphere_surface_area"
+      ],
+      "plan_lineages": [
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABC,point=O_base)",
+          "op.midpoint_segment(a=O,b=B)",
+          "op.plane_through_point_perp_line(line=ln_O_B,point=M_O_B)",
+          "op.intersect_line_plane(line=ax_circ,plane=bis_O_B)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_O_B,center=I_sph,edge_a=O,edge_b=B,midpoint=M_O_B,solid=solid_main)"
+        ],
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABC,point=O_base)",
+          "op.midpoint_segment(a=O,b=A)",
+          "op.plane_through_point_perp_line(line=ln_O_A,point=M_O_A)",
+          "op.intersect_line_plane(line=ax_circ,plane=bis_O_A)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_O_A,center=I_sph,edge_a=O,edge_b=A,midpoint=M_O_A,solid=solid_main)"
+        ]
+      ]
+    },
+    {
+      "id": "S4-07",
+      "dynamic_status": "GOAL_VERIFIED",
+      "plan_count": 2,
+      "expanded_states": 14,
+      "operators_used": [
+        "op.triangle_circumcenter",
+        "op.line_perp_plane_through_point",
+        "op.midpoint_segment",
+        "op.plane_through_point_perp_line",
+        "op.intersect_line_plane",
+        "op.circumscribed_sphere_polyhedron",
+        "goal.circumscribed_sphere_volume"
+      ],
+      "plan_lineages": [
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABC,point=O_base)",
+          "op.midpoint_segment(a=O,b=B)",
+          "op.plane_through_point_perp_line(line=ln_O_B,point=M_O_B)",
+          "op.intersect_line_plane(line=ax_circ,plane=bis_O_B)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_O_B,center=I_sph,edge_a=O,edge_b=B,midpoint=M_O_B,solid=solid_main)"
+        ],
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABC,point=O_base)",
+          "op.midpoint_segment(a=O,b=A)",
+          "op.plane_through_point_perp_line(line=ln_O_A,point=M_O_A)",
+          "op.intersect_line_plane(line=ax_circ,plane=bis_O_A)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_O_A,center=I_sph,edge_a=O,edge_b=A,midpoint=M_O_A,solid=solid_main)"
+        ]
+      ]
+    },
+    {
+      "id": "S4-08",
+      "dynamic_status": "GOAL_VERIFIED",
+      "plan_count": 2,
+      "expanded_states": 13,
+      "operators_used": [
+        "op.triangle_circumcenter",
+        "op.line_perp_plane_through_point",
+        "op.midpoint_segment",
+        "op.plane_through_point_perp_line",
+        "op.circumscribed_sphere_polyhedron",
+        "goal.circumscribed_sphere_radius"
+      ],
+      "plan_lineages": [
+        [
+          "op.triangle_circumcenter(a=N,b=P,c=Q)",
+          "op.line_perp_plane_through_point(plane=day_NPQR,point=O_base)",
+          "op.midpoint_segment(a=M,b=Q)",
+          "op.plane_through_point_perp_line(line=ln_M_Q,point=M_M_Q)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_M_Q,center=M_M_Q,edge_a=M,edge_b=Q,midpoint=M_M_Q,solid=solid_main)"
+        ],
+        [
+          "op.triangle_circumcenter(a=N,b=P,c=Q)",
+          "op.line_perp_plane_through_point(plane=day_NPQR,point=O_base)",
+          "op.midpoint_segment(a=M,b=N)",
+          "op.plane_through_point_perp_line(line=ln_M_N,point=M_M_N)",
+          "op.intersect_line_plane(line=ax_circ,plane=bis_M_N)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_M_N,center=I_sph,edge_a=M,edge_b=N,midpoint=M_M_N,solid=solid_main)"
+        ]
+      ]
+    }
+  ],
+  "trace_reconciliation_73_vs_75": {
+    "historical_gap": "S3-04 and S3-05 each emitted 1 depth-3 dihedral candidate whose witness_keys omitted src_pk, causing UNVERIFIED_CONSTRUCTION at L3 replay (73/75 verified in Wave 1).",
+    "fix": "operators.py angle_plane_plane fallback now requires point_on_plane and appends src_pk to witness_keys.",
+    "S3-04_plans_now": 2,
+    "S3-05_plans_now": 2
+  }
+}

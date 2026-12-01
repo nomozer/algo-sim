@@ -1,6 +1,8 @@
 """Development regression corpus with independent exact textbook oracles, not a live NLU/holdout claim."""
+import copy
 import importlib.util
 from fractions import Fraction as F
+import math
 from pathlib import Path
 
 import pytest
@@ -22,13 +24,26 @@ REFUSALS = {
 }
 
 
+def _strip_dc_timings(resp: dict) -> dict:
+    """Copy `resp`, asserting finite dynamic_construction timings (`work_ms`/`elapsed_ms`) and removing only those clocks."""
+    cloned = copy.deepcopy(resp)
+    env = cloned.get("envelope")
+    if isinstance(env, dict) and isinstance(env.get("dynamic_construction"), dict):
+        dc = env["dynamic_construction"]
+        for timing_key in ("work_ms", "elapsed_ms"):
+            if timing_key in dc:
+                val = dc.pop(timing_key)
+                assert isinstance(val, (int, float)) and math.isfinite(val) and val >= 0.0
+    return cloned
+
+
 @pytest.mark.parametrize("cid,payload,oracle,math_class,derivation", CORPUS.cases(), ids=[c[0] for c in CORPUS.cases()])
 def test_source_gate_kernel_and_adapter_agree_with_independent_oracle(cid, payload, oracle, math_class, derivation):
     result = run_typed_fact_next_v2_route(payload)
     response = build_adapter4_response(result, payload["problem_text"])
     replay = run_hybrid_offline(payload["problem_text"], ReplayExtractor({payload["problem_text"]: payload}),
                                 policy=hybrid_offline_policy({"HYBRID_ROUTE_D_PREVIEW": "1"})).response
-    assert replay == response
+    assert _strip_dc_timings(replay) == _strip_dc_timings(response)
     route, envelope = response["route_d"], response["envelope"]
     if cid in REFUSALS:
         code, category = REFUSALS[cid]

@@ -199,13 +199,18 @@ def test_inv_20_candidate_and_cache_verify_only():
     assert payload["mode"] == "verify-historical"
     assert payload["verdict"] == "PASS"
     assert payload["actual_historical_tree_hash"] == payload["expected_tree_hash"]
-    # 109 = candidate 132 (600f5105d); 127 = candidate 158 (35a17644a / product 2bb0211a1), integrated by the
-    # /20 Model 1 merge; 130 = integrated candidate cab9d4ab5 (+email_templates, mailer, tokens in
-    # authentication-account-recovery); 132 = integrated candidate 0b9f8039a (+observability/__init__,
-    # observability/pipeline_profiler in performance-baseline-profiling); 133 = Phase D.2 integrated candidate
-    # (+observability/single_flight.py in targeted-runtime-optimization). The pin follows the manifest on HEAD;
-    # a changed count means a new candidate was frozen.
-    assert payload["actual_historical_so_file"] == payload["expected_so_file"] == 133
+    # 109 = candidate 132 (600f5105d); 127 = candidate 158 (35a17644a / product 2bb0211a1); 142 = candidate 159
+    # (integrated Model 1 + Session 2 construction + Shared Contracts P1-P4); 145 = the CACHE 159 re-freeze with the Session 2
+    # runtime closure + construction worker pool (run construction-worker-isolation). main's own lineage: 130 = candidate
+    # cab9d4ab5 (+email_templates, mailer, tokens in authentication-account-recovery). 148 = 145 + those 3, the CACHE 160
+    # re-freeze after merging main 7a9dc97bc (run local-first-cutover-acceptance). 149 = 148 + the shipped Model 2 checkpoint
+    # `construction/policy_artifacts/axo-construction-policy-v3_s1.json`, the CACHE 161 re-freeze (run
+    # semantic-grounding-adaptive-construction). 150 = 149 + backend/app/ai/_cached_regex.py (Phase E / Candidate 162,
+    # run production-runtime-default-cutover). 151 = 150 + backend/app/ai/local_curved_sphere_lowering.py (Candidate 163,
+    # run local-native-default-adoption). 152 = 151 + axo-construction-policy-v5.json (Candidate 164, run
+    # coordinated-geometry-integration-learnable-policy). 153 = 152 - gemini.py + skill_loader.py + api_budget.py
+    # (Candidate 165, run local-native-finalization-learned-policy-adoption). The pin follows the manifest on HEAD.
+    assert payload["actual_historical_so_file"] == payload["expected_so_file"] == 153
     assert payload["provenance_matches_head"] is True
 
     # Đảm bảo EVALUATION_CANDIDATE.json không bị thay đổi trong working tree (chỉ verify-only)

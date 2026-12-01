@@ -1,0 +1,61 @@
+{
+  "schema": "axo-session1-new-candidate-identity/1",
+  "run_id": "model1-text-capability-performance",
+  "date": "2026-11-22",
+  "branch": "feat/model1-text-capability-performance",
+  "baseline_main_sha": "08b40cc3cff9c2a66adec60dfa0b5b3808f82a62",
+  "code_commit_sha": "b12db53968b05d7bbb918dac3f9292cca9ae3f4a",
+  "shared_contracts_modified": false,
+  "cache_version_current_unchanged": "158",
+  "route_d_cache_policy_current_unchanged": "158:route-d",
+  "shared_semantic_environment_hash_unchanged": "f9df4bf0c8bd458a278d2692567fa3e096340ae37ff5493730dff4067c0f5e19",
+  "default_hybrid_route_mode_unchanged": "live",
+  "local_geometry_parser_version_unchanged": "local-geometry-parser/3",
+  "adaptive_input_router_version_unchanged": "adaptive-input-router/1",
+  "model1_semantic_fingerprint": {
+    "digest_sha256": "f4b41f69dd324176eca42ed15c065316f08ac436c80af347dfb88b8561fe5bd9",
+    "components": {
+      "local_geometry_parser.py": "edf572bfe15da93699952d4b98e68cc1a17b25db4df392c87c835f507559249c",
+      "slm_verified_normalizer.py": "de4c814c89bb2ae65f39be4d35999849911eeedf04668baccd70b5fc8b6077dc",
+      "local_slm_extractor.py": "22a02e64725244cb7ee98865ce4042106a7db54d17ca69b3781ce975e3fb6e04",
+      "compositional_clause_analysis.py": "a9735143c243a084f8b62725a33555e5761ccd836c03f6cf84a799c4dc9fc965",
+      "adaptive_input_router.py": "de8fa86bb7ae65d2121a466deb38766251afcd809e34efc918c145f5a6a57c9e"
+    },
+    "bound_in_model1_local_caches": true,
+    "bound_in_shared_runtime_identity": false,
+    "shared_binding_proposal": "SHARED_CONTRACT_CHANGE_PROPOSAL.md#proposal-1"
+  },
+  "model_and_runtime_pins": {
+    "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+    "model_filename": "Qwen3-0.6B-AxoV9-Q4_K_M.gguf",
+    "model_size_bytes": 396704736,
+    "model_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+    "normalizer_version": "slm-verified-normalizer/3",
+    "extractor_v9_version": "local-slm-extractor/6",
+    "validator_v9_version": "slm-grounding-validator/6",
+    "compact_schema_version": "slm-compact-clause/1",
+    "runtime_v9_version": "local-slm-runtime/4",
+    "llama_cpp_win_x64": {
+      "release_tag": "b12470",
+      "asset_name": "llama-b12470-bin-win-cpu-x64.zip",
+      "size_bytes": 25272394,
+      "sha256": "fc83371644b501647c253ca1e42277795eca7ed15851a218b20294275b45d67f"
+    },
+    "llama_cpp_linux_ubuntu_x64": {
+      "release_tag": "b12470",
+      "asset_name": "llama-b12470-bin-ubuntu-x64.tar.gz",
+      "size_bytes": 23536192,
+      "sha256": "84a3de67737ca598ebda239d475d21518e794db9dcf327f418b18487bd8b0261"
+    }
+  },
+  "tree_identity": {
+    "frozen_candidate_158_unmodified": true,
+    "frozen_candidate_158_file": "docs/evaluation/semantic-benchmark/EVALUATION_CANDIDATE.json",
+    "frozen_candidate_158_tree_hash": "7bd85b6e2c8719e4fb6192e362ce17505588081623c90514dda0a83e88b4dd04",
+    "frozen_candidate_158_file_count": 127,
+    "session1_current_tree_hash": "b14b7a1f57ccecdf52a21ea1a256de7287dbc02e513198a0f7eeeaa108c13d4a",
+    "session1_current_file_count": 127,
+    "note": "EVALUATION_CANDIDATE.json was NOT overwritten per Session 1 governance rules; this document records the new Session 1 semantic/product identity separately for Owner freeze coordination."
+  },
+  "freeze_status": "PENDING_OWNER_COORDINATED_FREEZE_WITH_SESSION2"
+}

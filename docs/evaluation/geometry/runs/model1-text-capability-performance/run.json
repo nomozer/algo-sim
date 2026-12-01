@@ -1,0 +1,102 @@
+{
+  "schema": "axo-evaluation-run/2",
+  "run_id": "model1-text-capability-performance",
+  "wave_id": "AXO_SESSION1_MODEL1_TEXT_CAPABILITY_PERFORMANCE",
+  "campaign": "AXO SESSION 1",
+  "date": "2026-11-22",
+  "branch": "feat/model1-text-capability-performance",
+  "base_commit": "08b40cc3cff9c2a66adec60dfa0b5b3808f82a62",
+  "code_commit": "b12db53968b05d7bbb918dac3f9292cca9ae3f4a",
+  "main_commit": "08b40cc3cff9c2a66adec60dfa0b5b3808f82a62",
+  "origin_main_commit": "08b40cc3cff9c2a66adec60dfa0b5b3808f82a62",
+  "worktree": ".superpowers/worktrees/model1-text-capability-performance",
+  "product_change": true,
+  "shared_contracts_modified": false,
+  "session2_files_modified": false,
+  "frozen_candidate_158_unmodified": true,
+  "candidate": {
+    "frozen_baseline_cache_version": "158",
+    "frozen_baseline_route_d_cache_policy": "158:route-d",
+    "frozen_baseline_tree_hash": "7bd85b6e2c8719e4fb6192e362ce17505588081623c90514dda0a83e88b4dd04",
+    "session1_measured_tree_hash": "b14b7a1f57ccecdf52a21ea1a256de7287dbc02e513198a0f7eeeaa108c13d4a",
+    "session1_measured_files": 127,
+    "model1_semantic_fingerprint": "f4b41f69dd324176eca42ed15c065316f08ac436c80af347dfb88b8561fe5bd9",
+    "shared_semantic_environment_hash_unchanged": "f9df4bf0c8bd458a278d2692567fa3e096340ae37ff5493730dff4067c0f5e19",
+    "default_route_mode": "live",
+    "freeze_status": "PENDING_OWNER_COORDINATED_FREEZE_WITH_SESSION2"
+  },
+  "model": {
+    "key": "qwen3-0.6b-axo-v9-q4_k_m",
+    "size_bytes": 396704736,
+    "sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+    "finetuned_in_this_run": false,
+    "finetuning_decision": "RETAIN_AXOV9_NO_FINETUNE_NEEDED",
+    "runtime_win_x64": "llama-b12470-bin-win-cpu-x64.zip (fc83371644b501647c253ca1e42277795eca7ed15851a218b20294275b45d67f)",
+    "runtime_linux_x64": "llama-b12470-bin-ubuntu-x64.tar.gz (84a3de67737ca598ebda239d475d21518e794db9dcf327f418b18487bd8b0261)"
+  },
+  "live_ai_calls": 0,
+  "external_network_calls": 0,
+  "measurements": {
+    "holdout7_exposed_diagnostic_regression": {
+      "classification": "EXPOSED_DIAGNOSTIC_AND_REGRESSION_ONLY_NOT_BLIND_ACCEPTANCE",
+      "arm1_parser_only": "42/58 (72.41%), 0 wrong, 22/22 neg",
+      "arm2_normalizer_v3_plus_parser": "55/58 (94.83%), 0 wrong, 22/22 neg",
+      "arm3_slm_isolated_axov9": "56/58 (96.55%), 0 wrong, 22/22 neg (baseline 25/58 = 43.10%)",
+      "arm4_full_local_pipeline": "57/58 (98.28%), 0 wrong, 22/22 neg (baseline 46/58 = 79.31%; only C10 downstream Kernel gap)"
+    },
+    "internal_generalization_30": {
+      "evidence_class": "INTERNAL_IMPLEMENTER_AUTHORED_GENERALIZATION_ONLY",
+      "exact_overlaps_across_149_prior_manifests": 0,
+      "arm1_parser_only": "11/20 (55.0%), 0 wrong, 10/10 neg",
+      "arm2_normalizer_v3_plus_parser": "20/20 (100.0%), 0 wrong, 10/10 neg",
+      "arm3_slm_isolated_axov9": "17/20 (85.0%), 0 wrong, 10/10 neg",
+      "arm4_full_local_pipeline": "20/20 (100.0%), 0 wrong, 10/10 neg"
+    },
+    "performance_dev_host_before_vs_after": {
+      "cold_start_ms": "7099.73 -> 6872.34",
+      "det_uncached_e2e_p50_p95_ms": "34.52/46.70 -> 35.22/52.70",
+      "det_cached_e2e_p50_p95_ms": "22.98/31.05 -> 22.79/24.09",
+      "slm_warm_uncached_p50_p95_ms": "3038.14/4197.21 -> 2803.38/3695.84",
+      "concurrent_4_slm_throughput_rpm": "19.68 -> 22.53",
+      "combined_rss_mib": "964.55 -> 965.66",
+      "thread_sweep_median_ms": {"4T": 2995.81, "6T": 2867.73, "8T": 2582.02},
+      "rust_decision": "RUST_NOT_JUSTIFIED"
+    }
+  },
+  "verdicts": {
+    "HOLDOUT7_EXPOSED_REGRESSION": "IMPROVED_ZERO_REGRESSIONS",
+    "PROSPECTIVE_ACCEPTANCE": "NOT_MEASURED",
+    "EXTERNAL_INDEPENDENCE": "NOT_MEASURED",
+    "LOCAL_TEXT_MODEL1_VERIFIED": false,
+    "FULL_GEMINI_ROLE_REPLACEMENT_VERIFIED": false,
+    "PHYSICAL_LINUX_EXECUTION": "NOT_MEASURED",
+    "PHYSICAL_LOW_END_HARDWARE": "NOT_MEASURED",
+    "SAFETY_ZERO_VIOLATIONS": true,
+    "MERGED_OR_PUSHED": false
+  },
+  "deliverables": [
+    "MODEL1_FAILURE_ROOT_CAUSE_REPORT.md",
+    "VIETNAMESE_NLU_RECOVERY_REPORT.json",
+    "GROUNDING_AND_SOURCE_ALIGNMENT_AUDIT.json",
+    "PARSER_SLM_ROUTING_ABLATION.json",
+    "MODEL1_PERFORMANCE_PROFILE.json",
+    "RUNTIME_RELIABILITY_REPORT.md",
+    "NEW_CANDIDATE_IDENTITY.json",
+    "REGRESSION_AND_ACCEPTANCE_REPORT.json",
+    "SHARED_CONTRACT_CHANGE_PROPOSAL.md",
+    "FINAL_MASTER_REPORT.md",
+    "inputs/generalization_internal_manifest.json",
+    "run.json"
+  ],
+  "verification_receipts": {
+    "status": "COMPLETED",
+    "targeted_15_suites_bundle": "606 passed, 0 failed (63.24s)",
+    "full_t3_raw_log_sha256": "94dc0ceb639b74461284c3b5ec3b299d0055ea65a5b137e5440aedcba10a4442",
+    "full_t3_backend_pytest": "15,220 passed, 0 functional regressions, 12 expected EVALUATION_CANDIDATE freeze-drift guards + 1 pre-commit dirty-tree test_cat16 (re-verified PASS in 1.85s on b12db5396), 8 skipped, 9 deselected, 12 xfailed (953.13s)",
+    "full_t3_frontend_vitest": "189 files / 2,302 tests passed, 0 failed (103.7s)",
+    "full_t3_frontend_build": "PASS (18.4s)",
+    "full_t3_demo_and_crash_surface": "demo 5/5 + 1/1 PASS (0.6s); crash surface 6/6 PASS, 0 unexpected 500s (0.3s)",
+    "historical_freeze_verify": "PASS (commit 4978ac01f, 127 files 7bd85b6e..., git_head_provenance=True)",
+    "publication_safety_commit1": "PASS (scanned=8, violations=0, pending_exception=0)"
+  }
+}

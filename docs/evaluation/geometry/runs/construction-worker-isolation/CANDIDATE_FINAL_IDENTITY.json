@@ -1,0 +1,52 @@
+{
+ "schema": "axo-candidate-final-identity/1",
+ "run_id": "construction-worker-isolation",
+ "date": "2026-11-27",
+ "branch": "feat/axo-coordinated-hybrid-integration",
+ "worktree": ".superpowers/worktrees/simulation-intent-slm-recovery (WT3, taken over with owner approval)",
+ "baseline": {
+  "wt3_start": "bdade3b20 (Candidate 159)",
+  "main_at_start": "dead8cefb (not integrated)",
+  "merge_base_with_main": "08b40cc3c",
+  "session1_tip": "c05c1c886 (already in WT3)",
+  "session2_head": "00fd025e8 (merged 1a7d0d408)"
+ },
+ "candidate_identity": {
+  "cache_version": "159",
+  "label_note": "no new candidate number was minted: CACHE_VERSION stays 159 (owner decision); identity = freeze commit + measured-system tree hash",
+  "product_commit_sha": "e7fe3f0e13d295ab48b2b7617c4c1f755c77d051",
+  "freeze_commit_sha": "6cf9a0802b0d3eb9b47f307c72de6afdaccd7ab4",
+  "frozen_at_commit": "e7fe3f0e13d295ab48b2b7617c4c1f755c77d051",
+  "measured_system_file_count": 145,
+  "measured_system_tree_hash": "c7adfc72903136c3adf35da96923321e7f971ec6504ab41b11c5db57f267c2fe",
+  "semantic_environment_hash": "5de9df7937cab1f2… (lock_cache_identity --verify)",
+  "full_t3_subject": "531a6cf60",
+  "full_t3": "FULL_PRODUCT_GATE_PASS"
+ },
+ "historical_preserved": {
+  "candidate159": "freeze 52c4497d9, 142 files, tree 1991bcc0…, product eef3e4cba (git history + axo-coordinated-integration-candidate159/)",
+  "intermediate_freezes_of_this_run": [
+   "59d30d681 (tree 104486c4…)",
+   "3a8bcf21f (tree 95a1e8cf…)"
+  ]
+ },
+ "defaults_after_run": {
+  "HYBRID_ROUTE_MODE": "live",
+  "AXO_DYNAMIC_CONSTRUCTION_MODE": "off",
+  "AXO_CONSTRUCTION_ROUTES": "off",
+  "AXO_CONSTRUCTION_EXECUTION": "process (only acts when a construction path is on)",
+  "AXO_CONSTRUCTION_MAX_ACTIVE_SEARCHES": 2,
+  "AXO_CONSTRUCTION_DEADLINE_MS": 10000,
+  "AXO_CONSTRUCTION_SEARCH_ENGINE": "unset => optimized (R1+O2)",
+  "AXO_MODEL2_ADVISOR_MODE": "off",
+  "ALLOW_LIVE_AI": "0 in all measurements"
+ },
+ "rollback": {
+  "execution": "AXO_CONSTRUCTION_EXECUTION=inline",
+  "attachment": "AXO_DYNAMIC_CONSTRUCTION_MODE=off",
+  "routes": "AXO_CONSTRUCTION_ROUTES=off",
+  "engine": "AXO_CONSTRUCTION_SEARCH_ENGINE=legacy-r1",
+  "model2": "AXO_MODEL2_ADVISOR_MODE=off",
+  "code": "git revert (no history rewrite)"
+ }
+}

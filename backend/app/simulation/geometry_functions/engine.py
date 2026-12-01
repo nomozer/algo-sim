@@ -1389,6 +1389,124 @@ class _Dung:
         return None
 
     # ── đáy ─────────────────────────────────────────────────────────────────
+    def _suy_canh_lap_phuong(self, reg_call: LoiGoi, vong: tuple[str, ...]) -> tuple[Fraction, set[str]] | None:
+        """Exact cube edge² derivation from any combination of edge, face diagonal (`df = a√2`), or space diagonal (`d = a√3`).
+
+        Applies ONLY when `self.root` is a verified 4-vertex right prism whose base is square (`reg_call`) AND whose
+        lateral edge is certified equal to a base edge via `equal_length` (all 12 edges equal, `h² == s²`).
+        Distinguishes edge (`coeff=1`), face diagonal (`coeff=2`), and space diagonal (`coeff=3`) strictly by 8-vertex
+        prism topology `(vong[0..3], top_v[0..3])`, checks consistency across ALL simultaneous metric constraints, and
+        emits `DerivedQuantityRecord` certificates without hardcoding any problem ID or vertex labels.
+        """
+        k = self.root
+        if k.kind != "prism" or not k.right or len(vong) != 4 or frozenset(k.base) != frozenset(vong) or len(k.top) != 4:
+            return None
+        top_map = dict(zip(k.base, k.top))
+        if any(v not in top_map for v in vong):
+            return None
+        top_v = tuple(top_map[v] for v in vong)
+        base_edges = {frozenset((vong[i], vong[(i + 1) % 4])) for i in range(4)}
+        lat_edges = [frozenset((vong[i], top_v[i])) for i in range(4)]
+
+        cube_eq_ids: set[str] | None = None
+        for le in lat_edges:
+            for seg_eq, eq_cids in self._lop_bang(le):
+                if seg_eq in base_edges and eq_cids:
+                    cube_eq_ids = set(eq_cids)
+                    break
+            if cube_eq_ids is not None:
+                break
+        if cube_eq_ids is None:
+            from .registry import _LAP_PHUONG, chuan_hoa
+
+            p_call = next((c for c in self.calls if c.id == k.call), None)
+            if p_call is not None and any(_LAP_PHUONG.search(chuan_hoa(q)) for q in p_call.quotes):
+                cube_eq_ids = {k.call}
+            else:
+                return None
+
+        # Collect every implied `s²` candidate `(s2_val, call_ids, rule_id, cert_name)` across the 8 cube vertices
+        candidates: list[tuple[Fraction, set[str], str, str]] = []
+        if reg_call.args.side is not None:
+            candidates.append((binh_phuong(reg_call.args.side), {reg_call.id}, "EXPLICIT_SIDE", "explicit_cube_side"))
+
+        for hc in self.of("height"):
+            if hc.args.solid == k.name:
+                candidates.append((binh_phuong(hc.args.value), {k.call, reg_call.id, *cube_eq_ids, hc.id}, "CUBE_HEIGHT_TO_EDGE", "certified_cube_height_equals_edge"))
+
+        # 12 cube edges (4 base + 4 top + 4 lateral): L² = 1 * s²
+        edge_pairs = (
+            [(vong[i], vong[(i + 1) % 4]) for i in range(4)]
+            + [(top_v[i], top_v[(i + 1) % 4]) for i in range(4)]
+            + [(vong[i], top_v[i]) for i in range(4)]
+        )
+        for u, w in edge_pairs:
+            for d_sq, cids in self.do_dai(u, w):
+                candidates.append((d_sq, {k.call, reg_call.id, *cube_eq_ids, *cids}, "CUBE_EDGE_EQUALITY", "certified_cube_equal_edges"))
+
+        # 12 face diagonals (2 base + 2 top + 8 lateral square diagonals where `(i - j) % 4 in (1, 3)`): L² = 2 * s²
+        face_diag_pairs = [
+            (vong[0], vong[2]), (vong[1], vong[3]),
+            (top_v[0], top_v[2]), (top_v[1], top_v[3]),
+        ]
+        for i in range(4):
+            face_diag_pairs.append((vong[i], top_v[(i + 1) % 4]))
+            face_diag_pairs.append((vong[i], top_v[(i - 1) % 4]))
+        for u, w in face_diag_pairs:
+            for d_sq, cids in self.do_dai(u, w):
+                candidates.append((
+                    d_sq * Fraction(1, 2),
+                    {k.call, reg_call.id, *cube_eq_ids, *cids},
+                    "CUBE_FACE_DIAGONAL_TO_EDGE",
+                    "certified_cube_face_diagonal_pythagoras_d2_eq_2a2",
+                ))
+
+        # 4 space diagonals (`(i - j) % 4 == 2`, opposite vertices across all 3 orthogonal axes): L² = 3 * s²
+        space_diag_pairs = [(vong[i], top_v[(i + 2) % 4]) for i in range(4)]
+        for u, w in space_diag_pairs:
+            for d_sq, cids in self.do_dai(u, w):
+                candidates.append((
+                    d_sq * Fraction(1, 3),
+                    {k.call, reg_call.id, *cube_eq_ids, *cids},
+                    "CUBE_SPACE_DIAGONAL_TO_EDGE",
+                    "certified_cube_space_diagonal_pythagoras_d2_eq_3a2",
+                ))
+
+        if not candidates:
+            return None
+
+        distinct_s2 = {cand[0] for cand in candidates}
+        if len(distinct_s2) > 1:
+            all_cids: set[str] = set()
+            for _val, cids, _r, _cert in candidates:
+                all_cids |= cids
+            raise TuChoi(
+                "INCONSISTENT_FACTS",
+                "các ràng buộc cạnh, đường chéo mặt và đường chéo không gian của hình lập phương mâu thuẫn nhau",
+                tuple(sorted(all_cids)),
+            )
+
+        s2_val = candidates[0][0]
+        merged_ids: set[str] = set()
+        chosen_rule = candidates[0][2]
+        chosen_cert = candidates[0][3]
+        for _val, cids, r_id, cert_name in candidates:
+            merged_ids |= cids
+            if r_id in ("CUBE_SPACE_DIAGONAL_TO_EDGE", "CUBE_FACE_DIAGONAL_TO_EDGE"):
+                chosen_rule, chosen_cert = r_id, cert_name
+
+        if chosen_rule == "EXPLICIT_SIDE":
+            return s2_val, {reg_call.id}
+        self._ghi_dan_xuat(
+            chosen_rule,
+            f"{vong[0]}{vong[1]}",
+            LENGTH,
+            s2_val,
+            tuple(sorted(merged_ids)),
+            chosen_cert,
+        )
+        return s2_val, merged_ids
+
     def bo_cuc_day(self) -> None:
         dat = frozenset(self.root.base)
         reg = [c for c in self.of("regular_polygon") if frozenset(c.args.vertices) == dat]
@@ -1399,7 +1517,10 @@ class _Dung:
         if reg:
             c = reg[0]
             vong = tuple(c.args.vertices)
-            if c.args.side is not None:
+            cube_derived = self._suy_canh_lap_phuong(c, vong)
+            if cube_derived is not None:
+                s2, dung = cube_derived
+            elif c.args.side is not None:
                 s2, dung = binh_phuong(c.args.side), {c.id}
             else:
                 ung = sorted((d, ids) for i in range(len(vong)) for d, ids in self.do_dai(vong[i], vong[(i + 1) % len(vong)]))
@@ -5502,8 +5623,22 @@ class _Dung:
                     self._plane(c.args.plane[:3])
                 for c in self.of("ask_distance_planes"):
                     cur_id = (c.id,)
-                    self._plane(c.args.plane1[:3])
-                    self._plane(c.args.plane2[:3])
+                    p1 = self._plane(c.args.plane1[:3])
+                    p2 = self._plane(c.args.plane2[:3])
+                    if p1.normal.cross(p2.normal).is_zero():
+                        if point_on_plane(p2.point, p1):
+                            raise TuChoi(
+                                "CONTAINED_INFINITE_INTERSECTION",
+                                f"{c.id}: hai mặt phẳng trùng nhau — không phải hai mặt phẳng phân biệt để tính khoảng cách",
+                                (c.id,),
+                            )
+                    else:
+                        self.trace.append({
+                            "step": "measure_precondition",
+                            "object": c.id,
+                            "rule": "intersecting_planes_zero_distance",
+                            "calls": [c.id],
+                        })
                 for c in (*self.of("ask_angle_lines"), *self.of("ask_distance_lines")):  # a line through two coincident points ⇒ kernel code
                     cur_id = (c.id,)
                     self._line(c.args.line1)
@@ -7731,7 +7866,17 @@ def _dung_mot_nhanh(
         dung.ten_mat_phu = ten_mat_phu
         dung.kiem()
         if dung.of("curved_solid"):
-            dung.chuan_hoa_euclid()
+            can_use_gram_sphere = (
+                not dung.tangent_records
+                and all(
+                    (cert := dung.curved_certificates.get(c.id)) is not None
+                    and cert.get("mode") == "circumscribes"
+                    and not cert["kc"].co_truc
+                    for c in dung.of("curved_solid")
+                )
+            )
+            if dung._he_so_euclid() is not None or not can_use_gram_sphere:
+                dung.chuan_hoa_euclid()
         for d in dung.mat_phu:
             if d.get("point_operand"):
                 dung.kiem_mo_ta({"operand": d["point_operand"], "ask": (d.get("targets") or [""])[0]})

@@ -1,0 +1,64 @@
+{
+ "schema": "axo-final-release-preflight/1",
+ "at": "2026-11-28T00:5x+07:00",
+ "refs": {
+  "wt3": "66b9f05a7",
+  "main_local": "6d11c03b6",
+  "origin_main": "cadb168ea"
+ },
+ "verdict": "BLOCKED_OWNERSHIP_MAIN_MOVING",
+ "main_moves_during_release": [
+  {
+   "from": "9809ece5c",
+   "to": "ba9eec063",
+   "at": "2026-11-27 22:51-22:54",
+   "kind": "frontend performance + governance freeze (CACHE 158)",
+   "handled": "merged into WT3 (ec7102216), re-frozen 119e30dc1"
+  },
+  {
+   "from": "ba9eec063",
+   "to": "cadb168ea",
+   "at": "2026-11-27 23:32-23:38",
+   "kind": "docs only; pushed to origin",
+   "handled": "not merged yet (merge attempt hit the next move)"
+  },
+  {
+   "from": "cadb168ea",
+   "to": "6d11c03b6",
+   "at": "2026-11-28 00:36-00:45",
+   "kind": "authentication & account recovery: backend/app auth + email, frontend auth, new governance freeze; main worktree holds uncommitted E2E evidence => another session is still writing",
+   "handled": "merge aborted (conflict in EVALUATION_CANDIDATE.json); no write to main"
+  }
+ ],
+ "full_t3_attempts_this_run": [
+  {
+   "subject": "119e30dc1",
+   "verdict": "FAIL",
+   "causes": [
+    "bundle-isolation.test.ts read a stale dist/ (vitest runs before the build step; passes after a rebuild)",
+    "test_ic1_ic2_ic3_cancel_race_timeout_idempotency_and_restart under heavy load (passes alone)"
+   ],
+   "log": "receipts/full_t3_119e30dc1_FAIL_stale_dist_and_load_flake.log"
+  },
+  {
+   "subject": "119e30dc1",
+   "verdict": "INVALID_HANG",
+   "cause": "conftest _windows_fixed_socketpair with SO_REUSEADDR shared a port with another process using the same helper; accept() never returned (test_gemini, 40 min); fixed in 66b9f05a7 (reproduced red/green)",
+   "log": "receipts/full_t3_119e30dc1_INVALID_HANG_socketpair.log"
+  }
+ ],
+ "publication": {
+  "blob_reverification": "PUBLICATION_BLOB_REVERIFICATION.json (12/12, raw bytes)",
+  "owner_script": "approve-publication-exceptions.ps1 (tested on copies; scanner PASS on the approved copy)",
+  "owner_decision": "PENDING (not yet applied by the owner)"
+ },
+ "owner_authorizations_received": {
+  "merge": "conditional on main frozen + T3 PASS + publication PASS",
+  "push": "conditional on the same + merge T3"
+ },
+ "not_done": [
+  "merge into main",
+  "push",
+  "post-merge Full T3"
+ ]
+}

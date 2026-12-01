@@ -1,0 +1,40 @@
+{
+ "schema": "axo-phase12-full-t3/1",
+ "subject_commit": "6301273d8",
+ "worktree": "clean detached worktree D:/tmp/wt3-p12-t3 (git status empty before and after; removed after the run, node_modules junction unlinked first)",
+ "cache_version": "161",
+ "freeze_commit": "74413dee9",
+ "command": "PowerShell, cwd D:\\tmp\\wt3-p12-t3\\frontend: npm run build; node scripts/full-gate.mjs (ALGO_SIM_PYTHON=D:\\tmp\\claude-rc-venv\\Scripts\\python.exe, ALLOW_LIVE_AI and GEMINI_API_KEY removed from the environment)",
+ "environment": {
+  "external_ai_calls": 0,
+  "python": "3.12.10",
+  "node": "v26.13.0"
+ },
+ "verdict": "FULL_PRODUCT_GATE_PASS",
+ "exit_code": 0,
+ "total_seconds": 1772.2,
+ "stages": {
+  "pytest": {
+   "passed": 15628,
+   "failed": 0,
+   "skipped": 8,
+   "deselected": 9,
+   "xfailed": 13,
+   "seconds": 1639.8
+  },
+  "vitest": {
+   "files": "196/196",
+   "tests": "2329/2329",
+   "seconds": 125.0
+  },
+  "build": "PASS",
+  "thesis_demo_replay": "PASS",
+  "demo_crash_surface": "PASS"
+ },
+ "log": {
+  "path": "D:/tmp/p12-t3/t3_full_gate.log (outside the repository)",
+  "sha256_raw": "96e3e1ed82e930fd60dee922f589b44442d6477581bf864f81dcfe12a113f107",
+  "carriage_returns": 665
+ },
+ "not_covered_by_t3": "frontend/scripts/*.node-test.mjs harnesses; browser gates (scene3d-orbit-gate etc.); Model 1 acceptance and the candidate configuration (separate evidence: results/final_candidate_*.json); docs written after the T3 subject (checked by test_docs_information_architecture.py separately)"
+}

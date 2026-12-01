@@ -1,0 +1,916 @@
+{
+  "schema_version": "registry-23-operator-contract-audit/1",
+  "compliance_summary": {
+    "schema_version": "operator-contract-compliance/1",
+    "operator_count": 23,
+    "registry_33_count": 64,
+    "mapped_direct_count": 14,
+    "counts_by_decision": {
+      "DEFER_PROPOSE_REGISTRY_ADDITION": 5,
+      "WRAP_COMPATIBLE_PRIMITIVE": 3,
+      "MAPPED_DIRECT": 14,
+      "WRAP_DEDUCTIVE_THEOREM_CONTRACT": 1
+    },
+    "counts_by_authority": {
+      "EXACT_KERNEL_PRIMITIVE": 7,
+      "REGISTRY_33_DIRECT": 14,
+      "DEDUCTIVE_THEOREM_CERTIFICATE": 2
+    },
+    "missing_registry_ids": [],
+    "invalid_contracts": [],
+    "compliant": true
+  },
+  "operator_contract_matrix": [
+    {
+      "operator_id": "op.midpoint_segment",
+      "category": "point",
+      "registry_function_id": "midpoint",
+      "registry_entry_verified": true,
+      "registry_entry_kind": "construct",
+      "registry_arg_schema": [
+        "point",
+        "segment"
+      ],
+      "verification_authority_kind": "REGISTRY_33_DIRECT",
+      "unification_decision": "MAPPED_DIRECT",
+      "exact_kernel_backing": "kernel.midpoint",
+      "input_types": [
+        "point3",
+        "point3"
+      ],
+      "output_types": [
+        "point3"
+      ],
+      "preconditions": [
+        "distinct_points(a, b)"
+      ],
+      "degeneracy_checks": [
+        "DEGENERATE_COINCIDENT_POINTS"
+      ],
+      "estimated_cost": 1.0
+    },
+    {
+      "operator_id": "op.divide_segment_ratio",
+      "category": "point",
+      "registry_function_id": "divide_segment",
+      "registry_entry_verified": true,
+      "registry_entry_kind": "construct",
+      "registry_arg_schema": [
+        "point",
+        "segment",
+        "ratio"
+      ],
+      "verification_authority_kind": "REGISTRY_33_DIRECT",
+      "unification_decision": "MAPPED_DIRECT",
+      "exact_kernel_backing": "kernel.divide_segment",
+      "input_types": [
+        "point3",
+        "point3",
+        "ratio"
+      ],
+      "output_types": [
+        "point3"
+      ],
+      "preconditions": [
+        "distinct_points(a, b)",
+        "0 < ratio < 1"
+      ],
+      "degeneracy_checks": [
+        "DEGENERATE_COINCIDENT_POINTS",
+        "NON_POSITIVE_DIMENSION"
+      ],
+      "estimated_cost": 1.0
+    },
+    {
+      "operator_id": "op.triangle_centroid",
+      "category": "point",
+      "registry_function_id": "centroid",
+      "registry_entry_verified": true,
+      "registry_entry_kind": "construct",
+      "registry_arg_schema": [
+        "point",
+        "polygon"
+      ],
+      "verification_authority_kind": "REGISTRY_33_DIRECT",
+      "unification_decision": "MAPPED_DIRECT",
+      "exact_kernel_backing": "exact.Vec3_barycentric_centroid",
+      "input_types": [
+        "point3",
+        "point3",
+        "point3"
+      ],
+      "output_types": [
+        "point3"
+      ],
+      "preconditions": [
+        "non_collinear(a, b, c)"
+      ],
+      "degeneracy_checks": [
+        "DEGENERATE_COLLINEAR_POINTS"
+      ],
+      "estimated_cost": 1.0
+    },
+    {
+      "operator_id": "op.point_reflection",
+      "category": "point",
+      "registry_function_id": "point_reflection",
+      "registry_entry_verified": true,
+      "registry_entry_kind": "construct",
+      "registry_arg_schema": [
+        "point",
+        "center",
+        "image"
+      ],
+      "verification_authority_kind": "REGISTRY_33_DIRECT",
+      "unification_decision": "MAPPED_DIRECT",
+      "exact_kernel_backing": "kernel.translate(center, center - point)",
+      "input_types": [
+        "point3",
+        "point3"
+      ],
+      "output_types": [
+        "point3"
+      ],
+      "preconditions": [
+        "distinct_points(point, center)"
+      ],
+      "degeneracy_checks": [
+        "DEGENERATE_COINCIDENT_POINTS"
+      ],
+      "estimated_cost": 1.2
+    },
+    {
+      "operator_id": "op.translate_point_by_vector",
+      "category": "point",
+      "registry_function_id": "translate_point",
+      "registry_entry_verified": true,
+      "registry_entry_kind": "construct",
+      "registry_arg_schema": [
+        "point",
+        "vector",
+        "image"
+      ],
+      "verification_authority_kind": "REGISTRY_33_DIRECT",
+      "unification_decision": "MAPPED_DIRECT",
+      "exact_kernel_backing": "kernel.translate",
+      "input_types": [
+        "point3",
+        "point3",
+        "point3"
+      ],
+      "output_types": [
+        "point3"
+      ],
+      "preconditions": [
+        "distinct_points(vec_from, vec_to)"
+      ],
+      "degeneracy_checks": [
+        "DEGENERATE_COINCIDENT_POINTS"
+      ],
+      "estimated_cost": 1.2
+    },
+    {
+      "operator_id": "op.connect_segment",
+      "category": "segment",
+      "registry_function_id": null,
+      "registry_entry_verified": false,
+      "registry_entry_kind": null,
+      "registry_arg_schema": null,
+      "verification_authority_kind": "EXACT_KERNEL_PRIMITIVE",
+      "unification_decision": "WRAP_COMPATIBLE_PRIMITIVE",
+      "exact_kernel_backing": "exact.Segment3.between",
+      "input_types": [
+        "point3",
+        "point3"
+      ],
+      "output_types": [
+        "segment3"
+      ],
+      "preconditions": [
+        "distinct_points(a, b)"
+      ],
+      "degeneracy_checks": [
+        "DEGENERATE_COINCIDENT_POINTS",
+        "NON_POSITIVE_DIMENSION"
+      ],
+      "estimated_cost": 0.5
+    },
+    {
+      "operator_id": "op.line_through_points",
+      "category": "line",
+      "registry_function_id": null,
+      "registry_entry_verified": false,
+      "registry_entry_kind": null,
+      "registry_arg_schema": null,
+      "verification_authority_kind": "EXACT_KERNEL_PRIMITIVE",
+      "unification_decision": "WRAP_COMPATIBLE_PRIMITIVE",
+      "exact_kernel_backing": "exact.Line3.through",
+      "input_types": [
+        "point3",
+        "point3"
+      ],
+      "output_types": [
+        "line3"
+      ],
+      "preconditions": [
+        "distinct_points(a, b)"
+      ],
+      "degeneracy_checks": [
+        "DEGENERATE_COINCIDENT_POINTS"
+      ],
+      "estimated_cost": 0.6
+    },
+    {
+      "operator_id": "op.line_parallel_through_point",
+      "category": "line",
+      "registry_function_id": null,
+      "registry_entry_verified": false,
+      "registry_entry_kind": null,
+      "registry_arg_schema": null,
+      "verification_authority_kind": "EXACT_KERNEL_PRIMITIVE",
+      "unification_decision": "DEFER_PROPOSE_REGISTRY_ADDITION",
+      "exact_kernel_backing": "kernel.line_through_point_parallel_to",
+      "input_types": [
+        "point3",
+        "line3"
+      ],
+      "output_types": [
+        "line3"
+      ],
+      "preconditions": [
+        "not point_on_line(point, line)"
+      ],
+      "degeneracy_checks": [
+        "DEGENERATE_POINT_ALREADY_INCIDENT"
+      ],
+      "estimated_cost": 1.3
+    },
+    {
+      "operator_id": "op.plane_through_three_points",
+      "category": "plane",
+      "registry_function_id": null,
+      "registry_entry_verified": false,
+      "registry_entry_kind": null,
+      "registry_arg_schema": null,
+      "verification_authority_kind": "EXACT_KERNEL_PRIMITIVE",
+      "unification_decision": "WRAP_COMPATIBLE_PRIMITIVE",
+      "exact_kernel_backing": "exact.Plane3.through",
+      "input_types": [
+        "point3",
+        "point3",
+        "point3"
+      ],
+      "output_types": [
+        "plane3"
+      ],
+      "preconditions": [
+        "non_collinear(a, b, c)"
+      ],
+      "degeneracy_checks": [
+        "DEGENERATE_COLLINEAR_POINTS"
+      ],
+      "estimated_cost": 0.8
+    },
+    {
+      "operator_id": "op.plane_through_point_parallel_plane",
+      "category": "plane",
+      "registry_function_id": null,
+      "registry_entry_verified": false,
+      "registry_entry_kind": null,
+      "registry_arg_schema": null,
+      "verification_authority_kind": "EXACT_KERNEL_PRIMITIVE",
+      "unification_decision": "DEFER_PROPOSE_REGISTRY_ADDITION",
+      "exact_kernel_backing": "kernel.plane_through_point_parallel_to",
+      "input_types": [
+        "point3",
+        "plane3"
+      ],
+      "output_types": [
+        "plane3"
+      ],
+      "preconditions": [
+        "not point_on_plane(point, plane)"
+      ],
+      "degeneracy_checks": [
+        "DEGENERATE_POINT_ALREADY_INCIDENT"
+      ],
+      "estimated_cost": 1.4
+    },
+    {
+      "operator_id": "op.plane_through_line_parallel_line",
+      "category": "plane",
+      "registry_function_id": null,
+      "registry_entry_verified": false,
+      "registry_entry_kind": null,
+      "registry_arg_schema": null,
+      "verification_authority_kind": "DEDUCTIVE_THEOREM_CERTIFICATE",
+      "unification_decision": "DEFER_PROPOSE_REGISTRY_ADDITION",
+      "exact_kernel_backing": "exact.Plane3 + measure.skew_lines + measure.parallel_line_plane",
+      "input_types": [
+        "line3",
+        "line3"
+      ],
+      "output_types": [
+        "plane3"
+      ],
+      "preconditions": [
+        "skew_lines(host_line, parallel_to_line)"
+      ],
+      "degeneracy_checks": [
+        "NON_UNIQUE_AUXILIARY",
+        "DEGENERATE_NON_SKEW_LINES"
+      ],
+      "estimated_cost": 1.6
+    },
+    {
+      "operator_id": "op.plane_through_point_perp_line",
+      "category": "plane",
+      "registry_function_id": null,
+      "registry_entry_verified": false,
+      "registry_entry_kind": null,
+      "registry_arg_schema": null,
+      "verification_authority_kind": "EXACT_KERNEL_PRIMITIVE",
+      "unification_decision": "DEFER_PROPOSE_REGISTRY_ADDITION",
+      "exact_kernel_backing": "kernel.plane_through_point_perpendicular_to",
+      "input_types": [
+        "point3",
+        "line3"
+      ],
+      "output_types": [
+        "plane3"
+      ],
+      "preconditions": [
+        "non_zero_direction(line)"
+      ],
+      "degeneracy_checks": [
+        "DEGENERATE_COINCIDENT_POINTS"
+      ],
+      "estimated_cost": 1.4
+    },
+    {
+      "operator_id": "op.project_point_to_line",
+      "category": "point",
+      "registry_function_id": "orthogonal_projection_line",
+      "registry_entry_verified": true,
+      "registry_entry_kind": "construct",
+      "registry_arg_schema": [
+        "point",
+        "line",
+        "line_ref",
+        "image"
+      ],
+      "verification_authority_kind": "REGISTRY_33_DIRECT",
+      "unification_decision": "MAPPED_DIRECT",
+      "exact_kernel_backing": "kernel.project_point_onto_line",
+      "input_types": [
+        "point3",
+        "line3"
+      ],
+      "output_types": [
+        "point3",
+        "segment3",
+        "line3"
+      ],
+      "preconditions": [
+        "not point_on_line(point, line)",
+        "spd_metric"
+      ],
+      "degeneracy_checks": [
+        "DEGENERATE_POINT_ALREADY_INCIDENT"
+      ],
+      "estimated_cost": 1.3
+    },
+    {
+      "operator_id": "op.project_point_to_plane",
+      "category": "point",
+      "registry_function_id": "orthogonal_projection",
+      "registry_entry_verified": true,
+      "registry_entry_kind": "fact",
+      "registry_arg_schema": [
+        "point",
+        "plane",
+        "image"
+      ],
+      "verification_authority_kind": "REGISTRY_33_DIRECT",
+      "unification_decision": "MAPPED_DIRECT",
+      "exact_kernel_backing": "kernel.project_point_onto_plane",
+      "input_types": [
+        "point3",
+        "plane3"
+      ],
+      "output_types": [
+        "point3",
+        "segment3",
+        "line3"
+      ],
+      "preconditions": [
+        "not point_on_plane(point, plane)",
+        "spd_metric"
+      ],
+      "degeneracy_checks": [
+        "DEGENERATE_POINT_ALREADY_INCIDENT"
+      ],
+      "estimated_cost": 1.8
+    },
+    {
+      "operator_id": "op.common_perpendicular_skew_lines",
+      "category": "segment",
+      "registry_function_id": null,
+      "registry_entry_verified": false,
+      "registry_entry_kind": null,
+      "registry_arg_schema": null,
+      "verification_authority_kind": "EXACT_KERNEL_PRIMITIVE",
+      "unification_decision": "DEFER_PROPOSE_REGISTRY_ADDITION",
+      "exact_kernel_backing": "kernel.common_perpendicular_feet",
+      "input_types": [
+        "line3",
+        "line3"
+      ],
+      "output_types": [
+        "point3",
+        "point3",
+        "segment3",
+        "line3"
+      ],
+      "preconditions": [
+        "skew_lines(line1, line2)",
+        "spd_metric"
+      ],
+      "degeneracy_checks": [
+        "DEGENERATE_NON_SKEW_LINES"
+      ],
+      "estimated_cost": 2.0
+    },
+    {
+      "operator_id": "op.intersect_coplanar_lines",
+      "category": "point",
+      "registry_function_id": "intersect_line_line",
+      "registry_entry_verified": true,
+      "registry_entry_kind": "construct",
+      "registry_arg_schema": [
+        "point",
+        "line1",
+        "line2"
+      ],
+      "verification_authority_kind": "REGISTRY_33_DIRECT",
+      "unification_decision": "MAPPED_DIRECT",
+      "exact_kernel_backing": "kernel.intersect_line_line",
+      "input_types": [
+        "line3",
+        "line3"
+      ],
+      "output_types": [
+        "point3"
+      ],
+      "preconditions": [
+        "coplanar_non_parallel(line1, line2)"
+      ],
+      "degeneracy_checks": [
+        "DEGENERATE_PARALLEL_NO_INTERSECTION",
+        "DEGENERATE_SKEW_NO_INTERSECTION",
+        "DEGENERATE_CONTAINED_INFINITE_INTERSECTION"
+      ],
+      "estimated_cost": 1.1
+    },
+    {
+      "operator_id": "op.intersect_line_plane",
+      "category": "point",
+      "registry_function_id": "intersect_line_plane",
+      "registry_entry_verified": true,
+      "registry_entry_kind": "construct",
+      "registry_arg_schema": [
+        "point",
+        "line",
+        "plane"
+      ],
+      "verification_authority_kind": "REGISTRY_33_DIRECT",
+      "unification_decision": "MAPPED_DIRECT",
+      "exact_kernel_backing": "kernel.intersect_line_plane",
+      "input_types": [
+        "line3",
+        "plane3"
+      ],
+      "output_types": [
+        "point3"
+      ],
+      "preconditions": [
+        "not parallel_or_contained(line, plane)"
+      ],
+      "degeneracy_checks": [
+        "DEGENERATE_PARALLEL_NO_INTERSECTION",
+        "DEGENERATE_CONTAINED_INFINITE_INTERSECTION"
+      ],
+      "estimated_cost": 1.1
+    },
+    {
+      "operator_id": "op.intersect_planes",
+      "category": "line",
+      "registry_function_id": "intersection_line",
+      "registry_entry_verified": true,
+      "registry_entry_kind": "construct",
+      "registry_arg_schema": [
+        "plane1",
+        "plane2"
+      ],
+      "verification_authority_kind": "REGISTRY_33_DIRECT",
+      "unification_decision": "MAPPED_DIRECT",
+      "exact_kernel_backing": "kernel.intersect_plane_plane",
+      "input_types": [
+        "plane3",
+        "plane3"
+      ],
+      "output_types": [
+        "line3"
+      ],
+      "preconditions": [
+        "not parallel_planes(plane1, plane2)"
+      ],
+      "degeneracy_checks": [
+        "DEGENERATE_PARALLEL_NO_INTERSECTION",
+        "DEGENERATE_CONTAINED_INFINITE_INTERSECTION"
+      ],
+      "estimated_cost": 1.1
+    },
+    {
+      "operator_id": "op.polyhedron_plane_section",
+      "category": "section",
+      "registry_function_id": "section",
+      "registry_entry_verified": true,
+      "registry_entry_kind": "construct",
+      "registry_arg_schema": [
+        "solid",
+        "plane"
+      ],
+      "verification_authority_kind": "REGISTRY_33_DIRECT",
+      "unification_decision": "MAPPED_DIRECT",
+      "exact_kernel_backing": "section.cross_section",
+      "input_types": [
+        "solid",
+        "plane3"
+      ],
+      "output_types": [
+        "section"
+      ],
+      "preconditions": [
+        "plane_cuts_polyhedron_with_positive_area(solid, plane)"
+      ],
+      "degeneracy_checks": [
+        "DEGENERATE_COLLINEAR_POINTS",
+        "NON_POSITIVE_DIMENSION"
+      ],
+      "estimated_cost": 1.5
+    },
+    {
+      "operator_id": "op.deduce_line_perp_plane_two_lines",
+      "category": "relation",
+      "registry_function_id": "perpendicular_line_plane",
+      "registry_entry_verified": true,
+      "registry_entry_kind": "fact",
+      "registry_arg_schema": [
+        "line",
+        "plane"
+      ],
+      "verification_authority_kind": "REGISTRY_33_DIRECT",
+      "unification_decision": "MAPPED_DIRECT",
+      "exact_kernel_backing": "certificates.certify_deductive_line_plane_perpendicularity",
+      "input_types": [
+        "line3",
+        "line3",
+        "line3",
+        "plane3"
+      ],
+      "output_types": [
+        "relation"
+      ],
+      "preconditions": [
+        "line ⟂ d1",
+        "line ⟂ d2",
+        "d1 ∦ d2 in plane"
+      ],
+      "degeneracy_checks": [
+        "DEGENERATE_COLLINEAR_POINTS",
+        "IMPOSSIBLE_PERPENDICULARITY"
+      ],
+      "estimated_cost": 0.4
+    },
+    {
+      "operator_id": "op.construct_dihedral_linear_angle",
+      "category": "line",
+      "registry_function_id": "dihedral_angle",
+      "registry_entry_verified": true,
+      "registry_entry_kind": "fact",
+      "registry_arg_schema": [
+        "point_a",
+        "edge",
+        "point_b",
+        "value",
+        "unit"
+      ],
+      "verification_authority_kind": "REGISTRY_33_DIRECT",
+      "unification_decision": "MAPPED_DIRECT",
+      "exact_kernel_backing": "kernel.plane_through_point_perpendicular_to + kernel.intersect_plane_plane",
+      "input_types": [
+        "plane3",
+        "plane3",
+        "line3"
+      ],
+      "output_types": [
+        "line3",
+        "line3",
+        "plane3"
+      ],
+      "preconditions": [
+        "edge == plane1 ∩ plane2",
+        "not parallel_planes(plane1, plane2)"
+      ],
+      "degeneracy_checks": [
+        "DEGENERATE_PARALLEL_NO_INTERSECTION",
+        "IMPOSSIBLE_PERPENDICULARITY"
+      ],
+      "estimated_cost": 1.7
+    },
+    {
+      "operator_id": "op.deduce_parallel_line_plane_transfer",
+      "category": "relation",
+      "registry_function_id": null,
+      "registry_entry_verified": false,
+      "registry_entry_kind": null,
+      "registry_arg_schema": null,
+      "verification_authority_kind": "DEDUCTIVE_THEOREM_CERTIFICATE",
+      "unification_decision": "WRAP_DEDUCTIVE_THEOREM_CONTRACT",
+      "exact_kernel_backing": "measure.parallel_line_plane + Plane3.signed_eval",
+      "input_types": [
+        "line3",
+        "plane3",
+        "point3"
+      ],
+      "output_types": [
+        "relation"
+      ],
+      "preconditions": [
+        "parallel_line_plane(line, plane)",
+        "point_on_line(sample_point, line)",
+        "not point_on_plane(sample_point, plane)"
+      ],
+      "degeneracy_checks": [
+        "DEGENERATE_CONTAINED_INFINITE_INTERSECTION",
+        "IMPOSSIBLE_PERPENDICULARITY"
+      ],
+      "estimated_cost": 0.5
+    },
+    {
+      "operator_id": "op.deduce_planar_perp_from_perp_plane",
+      "category": "relation",
+      "registry_function_id": "perpendicular_lines",
+      "registry_entry_verified": true,
+      "registry_entry_kind": "fact",
+      "registry_arg_schema": [
+        "line1",
+        "line2"
+      ],
+      "verification_authority_kind": "REGISTRY_33_DIRECT",
+      "unification_decision": "MAPPED_DIRECT",
+      "exact_kernel_backing": "verifier.verify_line_perp_plane_gram + verifier.verify_lines_perpendicular",
+      "input_types": [
+        "line3",
+        "line3",
+        "plane3"
+      ],
+      "output_types": [
+        "relation"
+      ],
+      "preconditions": [
+        "perp_line_plane(perp_line, host_plane)",
+        "line_in_plane(line_in_plane, host_plane)"
+      ],
+      "degeneracy_checks": [
+        "IMPOSSIBLE_PERPENDICULARITY"
+      ],
+      "estimated_cost": 0.35
+    }
+  ],
+  "unmapped_operators_detailed_audit": [
+    {
+      "operator_id": "op.connect_segment",
+      "category": "segment",
+      "unification_decision": "WRAP_COMPATIBLE_PRIMITIVE",
+      "verification_authority_kind": "EXACT_KERNEL_PRIMITIVE",
+      "registry_gap_reason": "Registry /33 models segments implicitly inside length/measure/midpoint arguments without an explicit constructor node.",
+      "exact_kernel_backing": "exact.Segment3.between",
+      "proposed_registry_function_id": "segment_between",
+      "proposed_registry_signature": {
+        "point_a": "point",
+        "point_b": "point"
+      },
+      "degeneracy_and_precondition_contract": {
+        "preconditions": [
+          "distinct_points(a, b)"
+        ],
+        "degeneracy_checks": [
+          "DEGENERATE_COINCIDENT_POINTS",
+          "NON_POSITIVE_DIMENSION"
+        ]
+      },
+      "registry_lock_boundary_respect": "registry.py is a locked Session 1 shared contract; no Session 2 edits performed.",
+      "promotion_criteria_for_registry_33": "Owner approval to add explicit segment node constructor + distinct-point precondition + Source Gate wording hook."
+    },
+    {
+      "operator_id": "op.line_through_points",
+      "category": "line",
+      "unification_decision": "WRAP_COMPATIBLE_PRIMITIVE",
+      "verification_authority_kind": "EXACT_KERNEL_PRIMITIVE",
+      "registry_gap_reason": "Registry /33 references lines inline via 2-point tuples rather than standalone line-object constructor declarations.",
+      "exact_kernel_backing": "exact.Line3.through",
+      "proposed_registry_function_id": "line_through",
+      "proposed_registry_signature": {
+        "point_a": "point",
+        "point_b": "point"
+      },
+      "degeneracy_and_precondition_contract": {
+        "preconditions": [
+          "distinct_points(a, b)"
+        ],
+        "degeneracy_checks": [
+          "DEGENERATE_COINCIDENT_POINTS"
+        ]
+      },
+      "registry_lock_boundary_respect": "registry.py is a locked Session 1 shared contract; no Session 2 edits performed.",
+      "promotion_criteria_for_registry_33": "Owner approval to expose first-class line declarations in Registry /33 + non-coincident guard."
+    },
+    {
+      "operator_id": "op.line_parallel_through_point",
+      "category": "line",
+      "unification_decision": "DEFER_PROPOSE_REGISTRY_ADDITION",
+      "verification_authority_kind": "EXACT_KERNEL_PRIMITIVE",
+      "registry_gap_reason": "Registry /33 does not include an auxiliary line construction function through a point parallel to another line.",
+      "exact_kernel_backing": "kernel.line_through_point_parallel_to",
+      "proposed_registry_function_id": "parallel_line_through_point",
+      "proposed_registry_signature": {
+        "point": "point",
+        "reference_line": "line",
+        "label": "str"
+      },
+      "degeneracy_and_precondition_contract": {
+        "preconditions": [
+          "not point_on_line(point, line)"
+        ],
+        "degeneracy_checks": [
+          "DEGENERATE_POINT_ALREADY_INCIDENT"
+        ]
+      },
+      "registry_lock_boundary_respect": "registry.py is a locked Session 1 shared contract; no Session 2 edits performed.",
+      "promotion_criteria_for_registry_33": "Owner approval + Vietnamese NLU trigger phrases in TypedFactNext /2 + Source Gate quote rules + full Route D regression."
+    },
+    {
+      "operator_id": "op.plane_through_three_points",
+      "category": "plane",
+      "unification_decision": "WRAP_COMPATIBLE_PRIMITIVE",
+      "verification_authority_kind": "EXACT_KERNEL_PRIMITIVE",
+      "registry_gap_reason": "Registry /33 represents planes inline via point triplets rather than emitting explicit plane entities.",
+      "exact_kernel_backing": "exact.Plane3.through",
+      "proposed_registry_function_id": "plane_through_points",
+      "proposed_registry_signature": {
+        "point_a": "point",
+        "point_b": "point",
+        "point_c": "point"
+      },
+      "degeneracy_and_precondition_contract": {
+        "preconditions": [
+          "non_collinear(a, b, c)"
+        ],
+        "degeneracy_checks": [
+          "DEGENERATE_COLLINEAR_POINTS"
+        ]
+      },
+      "registry_lock_boundary_respect": "registry.py is a locked Session 1 shared contract; no Session 2 edits performed.",
+      "promotion_criteria_for_registry_33": "Owner approval to add explicit plane declaration + non-collinear exact determinant guard in Registry /33."
+    },
+    {
+      "operator_id": "op.plane_through_point_parallel_plane",
+      "category": "plane",
+      "unification_decision": "DEFER_PROPOSE_REGISTRY_ADDITION",
+      "verification_authority_kind": "EXACT_KERNEL_PRIMITIVE",
+      "registry_gap_reason": "Registry /33 lacks a constructor for an auxiliary plane passing through a point and parallel to a given plane.",
+      "exact_kernel_backing": "kernel.plane_through_point_parallel_to",
+      "proposed_registry_function_id": "plane_parallel_through_point",
+      "proposed_registry_signature": {
+        "point": "point",
+        "reference_plane": "plane",
+        "label": "str"
+      },
+      "degeneracy_and_precondition_contract": {
+        "preconditions": [
+          "not point_on_plane(point, plane)"
+        ],
+        "degeneracy_checks": [
+          "DEGENERATE_POINT_ALREADY_INCIDENT"
+        ]
+      },
+      "registry_lock_boundary_respect": "registry.py is a locked Session 1 shared contract; no Session 2 edits performed.",
+      "promotion_criteria_for_registry_33": "Owner approval + TypedFactNext /2 schema update + Source Gate & Exact Kernel plane-offset certificate tests."
+    },
+    {
+      "operator_id": "op.plane_through_line_parallel_line",
+      "category": "plane",
+      "unification_decision": "DEFER_PROPOSE_REGISTRY_ADDITION",
+      "verification_authority_kind": "DEDUCTIVE_THEOREM_CERTIFICATE",
+      "registry_gap_reason": "Registry /33 has no primitive for spanning the unique plane through one skew line parallel to a second skew line.",
+      "exact_kernel_backing": "exact.Plane3 + measure.skew_lines + measure.parallel_line_plane",
+      "proposed_registry_function_id": "plane_containing_line_parallel_line",
+      "proposed_registry_signature": {
+        "containing_line": "line",
+        "parallel_line": "line",
+        "label": "str"
+      },
+      "degeneracy_and_precondition_contract": {
+        "preconditions": [
+          "skew_lines(host_line, parallel_to_line)"
+        ],
+        "degeneracy_checks": [
+          "NON_UNIQUE_AUXILIARY",
+          "DEGENERATE_NON_SKEW_LINES"
+        ]
+      },
+      "registry_lock_boundary_respect": "registry.py is a locked Session 1 shared contract; no Session 2 edits performed.",
+      "promotion_criteria_for_registry_33": "Owner approval + skew/non-parallel certificate verification + Vietnamese wording grounding suite."
+    },
+    {
+      "operator_id": "op.plane_through_point_perp_line",
+      "category": "plane",
+      "unification_decision": "DEFER_PROPOSE_REGISTRY_ADDITION",
+      "verification_authority_kind": "EXACT_KERNEL_PRIMITIVE",
+      "registry_gap_reason": "Registry /33 only checks perpendicularity facts rather than constructing an auxiliary plane orthogonal to a line through a point.",
+      "exact_kernel_backing": "kernel.plane_through_point_perpendicular_to",
+      "proposed_registry_function_id": "plane_perpendicular_through_point",
+      "proposed_registry_signature": {
+        "point": "point",
+        "normal_line": "line",
+        "label": "str"
+      },
+      "degeneracy_and_precondition_contract": {
+        "preconditions": [
+          "non_zero_direction(line)"
+        ],
+        "degeneracy_checks": [
+          "DEGENERATE_COINCIDENT_POINTS"
+        ]
+      },
+      "registry_lock_boundary_respect": "registry.py is a locked Session 1 shared contract; no Session 2 edits performed.",
+      "promotion_criteria_for_registry_33": "Owner approval + Registry /33 handler + non-zero direction vector check + Route D end-to-end tests."
+    },
+    {
+      "operator_id": "op.common_perpendicular_skew_lines",
+      "category": "segment",
+      "unification_decision": "DEFER_PROPOSE_REGISTRY_ADDITION",
+      "verification_authority_kind": "EXACT_KERNEL_PRIMITIVE",
+      "registry_gap_reason": "Registry /33 exposes ask_distance_lines scalar measurement but does not materialize the two common-perpendicular foot points as named objects.",
+      "exact_kernel_backing": "kernel.common_perpendicular_feet",
+      "proposed_registry_function_id": "common_perpendicular_feet",
+      "proposed_registry_signature": {
+        "line1": "line",
+        "line2": "line",
+        "foot1": "point",
+        "foot2": "point"
+      },
+      "degeneracy_and_precondition_contract": {
+        "preconditions": [
+          "skew_lines(line1, line2)",
+          "spd_metric"
+        ],
+        "degeneracy_checks": [
+          "DEGENERATE_NON_SKEW_LINES"
+        ]
+      },
+      "registry_lock_boundary_respect": "registry.py is a locked Session 1 shared contract; no Session 2 edits performed.",
+      "promotion_criteria_for_registry_33": "Owner approval + skew/coplanar degeneracy guards + named foot point binding in Source Gate."
+    },
+    {
+      "operator_id": "op.deduce_parallel_line_plane_transfer",
+      "category": "relation",
+      "unification_decision": "WRAP_DEDUCTIVE_THEOREM_CONTRACT",
+      "verification_authority_kind": "DEDUCTIVE_THEOREM_CERTIFICATE",
+      "registry_gap_reason": "Registry /33 lacks a standalone parallel-transfer distance lemma node; Route D computes distances directly inside ask_distance_* executors.",
+      "exact_kernel_backing": "measure.parallel_line_plane + Plane3.signed_eval",
+      "proposed_registry_function_id": "parallel_line_plane_transfer",
+      "proposed_registry_signature": {
+        "line": "line",
+        "plane": "plane",
+        "anchor_point": "point"
+      },
+      "degeneracy_and_precondition_contract": {
+        "preconditions": [
+          "parallel_line_plane(line, plane)",
+          "point_on_line(sample_point, line)",
+          "not point_on_plane(sample_point, plane)"
+        ],
+        "degeneracy_checks": [
+          "DEGENERATE_CONTAINED_INFINITE_INTERSECTION",
+          "IMPOSSIBLE_PERPENDICULARITY"
+        ]
+      },
+      "registry_lock_boundary_respect": "registry.py is a locked Session 1 shared contract; no Session 2 edits performed.",
+      "promotion_criteria_for_registry_33": "Owner approval to promote theorem certificate node + coplanarity/non-incidence exact check into Registry /33."
+    }
+  ],
+  "unmapped_count": 9
+}

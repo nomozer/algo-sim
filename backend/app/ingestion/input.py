@@ -118,39 +118,14 @@ async def ingest_to_text(
         return _extract_docx_text(raw)
 
     if input_type == "image":
-        # ĐƯỜNG CŨ, KHÔNG CÓ BƯỚC XEM LẠI. Sản phẩm nay đi `/api/input/prepare` (hoặc `/api/image/extract`)
-        # → `/api/analyze` dạng `text`. Nhánh này được giữ cho hợp đồng `InputPayload` cũ,
-        # nhưng đi qua ĐÚNG thẩm quyền chuẩn hoá và đọc ảnh của đường mới, và đóng chặt hơn nó:
-        # bản trích xuất nào cần người xem lại thì ở đây bị TỪ CHỐI, vì không có ai để xem lại.
         from app.ingestion.image import ImageRejected, decode_image_base64, normalize_image
-        from app.ingestion.image_extraction import (
-            REJECTION_MESSAGES,
-            VisionBusy,
-            VisionContractError,
-            VisionUnavailable,
-            extract_problem_from_image,
-        )
 
         try:
-            anh = normalize_image(decode_image_base64(content), mime_type)
+            normalize_image(decode_image_base64(content), mime_type)
         except ImageRejected as err:
             raise IngestError(str(err)) from err
-        if not api_key:
-            raise IngestError("__NEED_KEY__")  # main.py chuyển thành 503
-        try:
-            kq = await extract_problem_from_image(anh, api_key, cache_version=None)
-        except (VisionBusy, VisionUnavailable, VisionContractError) as err:
-            raise IngestError(
-                "Chưa đọc được đề trong ảnh lúc này. Hãy thử lại hoặc gõ tay đề."
-            ) from err
-        danh_gia = kq.assessment
-        if danh_gia.status == "rejected":
-            raise IngestError(REJECTION_MESSAGES[danh_gia.rejection_code or "IMAGE_NOT_READABLE"])
-        if danh_gia.requires_confirmation:
-            raise IngestError(
-                "Ảnh có chỗ đọc chưa chắc chắn. Hãy dùng nút Tải ảnh để xem lại và "
-                "sửa nội dung trước khi dựng mô phỏng."
-            )
-        return danh_gia.problem_text[:MAX_TEXT_CHARS]
+        raise IngestError(
+            "Chế độ chạy hoàn toàn trên máy không gửi ảnh tới dịch vụ đọc ảnh đám mây. Em hãy gõ đề hoặc tải tệp DOCX/PDF có chữ."
+        )
 
     raise IngestError(f'Loại đầu vào "{input_type}" không được hỗ trợ.')

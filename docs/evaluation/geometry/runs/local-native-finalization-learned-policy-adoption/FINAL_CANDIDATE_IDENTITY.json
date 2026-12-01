@@ -1,0 +1,88 @@
+{
+  "schema_version": "axo-final-candidate-identity/1",
+  "generated_at_utc": "2026-12-01T11:02:00Z",
+  "campaign": "LOCAL-NATIVE ARCHITECTURE FINALIZATION & LEARNED CONSTRUCTION POLICY ADOPTION",
+  "status": "CANDIDATE_165_FROZEN_AND_VERIFIED_WITH_ARCHIVED_164",
+  "version_allocation": {
+    "main_cache_version": "158",
+    "archived_baseline_candidate_version": 164,
+    "archived_baseline_cache_version": "164",
+    "active_candidate_version": 165,
+    "active_cache_version": "165",
+    "version_collision": false
+  },
+  "frozen_candidate_165": {
+    "candidate_id": 165,
+    "manifest_path": "docs/evaluation/semantic-benchmark/EVALUATION_CANDIDATE.json",
+    "manifest_sha256": "10b01657d2d850a00bc132b273976d1d805673accded57afaf1cbb5ce0e0175f",
+    "frozen_at_utc": "2026-12-01T09:04:33+00:00",
+    "freeze_target_commit": "584548dc0b33cc68f8c6612331741ff6a404d80c",
+    "manifest_commit": "5f6ffdfa7",
+    "product_commit_sha": "18c13ccb11d8f342f56a3789f761064a78f4e6d6",
+    "cay_lam_viec_sach": true,
+    "cache_version": "165",
+    "route_d_cache_policy": "165:route-d:dyn:3e9d4e050e75",
+    "semantic_environment_hash": "1ed4c7570bd4b95cb856c9e97edcca06aa904f32ca4e85cc095705a40c926194",
+    "cache_identity_lock_sha256": "337a4d267747c7cc0d47b80b8747aaf6160e1f34d341ce79cab4ec85a03b9bb6",
+    "cache_identity_lock_components": {
+      "prompts": "cb272862541ae2dcdeb4ede7535c4b36f14e6abc739321ff32ae60fea592a385",
+      "grammar_card": "fb2b54383009021f1e176f027de9f9583d1168d53af8b0f8da79043276d6d748",
+      "synthesis_schema": "7c7b180dd48ce2655a04ea879bf098a85e807bb0f625b6a0052fecd2641962f4",
+      "analyze_schema": "db5766412e45d974b5966ab7cef3d7d630f94595d8890ad776e3d9d7e1f74f9e",
+      "capability": "f1518bb80fe7434208427019ec20c8d8991d886ac5cd3c3ff54732633e2b5f50",
+      "typed_fact_next_surface": "958f0a2f68a412a4bb1cb5c9c190d295c23ec04e6594d479f84fbb36bb72adc2",
+      "model1_semantic_fingerprint": "cbf0be1f91610ff4c499e543b96505ea0e42919c63291a55098cc70c6fc67487",
+      "dynamic_construction_surface": "98aef82d362b8dd9808fde6e97a76e4287605b7248ae5827548536795edb0e7c",
+      "hybrid_route_surface": "e8f97c0a8077a4d5344aac77661535802181beea1c71deb08d8eee9538378348"
+    },
+    "measured_system_files": 153,
+    "measured_system_tree_hash": "f8423d2a749ff48c671012ad7c38fefef973635c72d879f134032c5dd23cc31c",
+    "core_evaluation_changed_vs_82f065dcd": 36,
+    "freeze_verification": {
+      "verify": "PASS",
+      "verify_historical": "PASS",
+      "lock_cache_identity_verify": "PASS"
+    }
+  },
+  "archived_candidate_164": {
+    "candidate_id": 164,
+    "cache_version": "164",
+    "archive_path": "docs/evaluation/geometry/runs/local-native-finalization-learned-policy-adoption/archive/prior-EVALUATION_CANDIDATE-164.json",
+    "archive_sha256": "17209acf4267ee66946f71834392232c7d2407114075390cdb43d93f28ed14f6",
+    "archive_commit": "215a243e7",
+    "recorded_commit": "26c3e867256926263f5694dc849a553f2b1217ac",
+    "measured_system_files": 152,
+    "measured_system_tree_hash": "ee00ee341e5dd9cc3686e818f249a690f6d59281412916d9f8a3954198e4f071",
+    "verify_historical_result": "PASS"
+  },
+  "pending_c21_template_refresh": {
+    "receipt_path": "docs/evaluation/geometry/runs/local-native-finalization-learned-policy-adoption/pending_template_refresh.json",
+    "receipt_sha256": "2384f4aa45c2fc3a39086c338a377464e69f53801a66d2f58145b3caa9bb0d80",
+    "classification": "CURRENT_PENDING_TEMPLATE_METADATA_REFRESH_NOT_HUMAN_APPROVAL",
+    "templates_refreshed_once": true,
+    "owner_decision": "PENDING_OWNER_DECISION",
+    "paid_project_confirmed": false
+  },
+  "pinned_model_artifacts": {
+    "model1_active": {
+      "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+      "sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "size_bytes": 396704736
+    },
+    "model1_rollback": {
+      "model_key": "qwen3-0.6b-axo-v7-q4_k_m",
+      "sha256": "36e784d135627225e0b9c11b097c9a36222ee1e0e3f6f1d6116cc3060ac5e148",
+      "size_bytes": 396704736
+    },
+    "model2_v5_shipped_default": {
+      "path": "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json",
+      "sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+      "feature_schema": "construction-policy-features/1",
+      "feature_dim": 86,
+      "operator_contract": "a6dd514b48a50638",
+      "first_plan_only": true,
+      "stall_expansions": 24,
+      "share_operator_results": true
+    }
+  }
+}

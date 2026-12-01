@@ -1,0 +1,493 @@
+{
+  "schema": "axo-model-artifact-inventory/1",
+  "generated_at_utc": "2026-11-30T13:45:12.779958Z",
+  "source_commit": "0ce3514a38f1c36048e791fca03ba141345f115d",
+  "database_model_registry_status": "NOT_USED_FILE_STORAGE_PLUS_MANIFEST_AUTHORITY",
+  "external_backup_status": "EXTERNAL_BACKUP_NOT_CONFIGURED",
+  "model1": {
+    "cache_dir": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm",
+    "active_model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+    "semantic_fingerprint": "a4741eedb08e99dc2604fb50d11bd746bdefa4bee4b1b6b8c64a725a775c2fcd",
+    "runtime_ggufs": {
+      "qwen3-0.6b-q4_k_m": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\models\\qwen3-0.6b-q4_k_m\\Qwen3-0.6B-Q4_K_M.gguf",
+        "status": "PRESENT",
+        "size_bytes": 396705472,
+        "sha256": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+        "expected_sha256": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+        "sha256_match": true,
+        "role": "primary",
+        "is_active": false
+      },
+      "qwen3-0.6b-axo-v7-q4_k_m": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\models\\qwen3-0.6b-axo-v7-q4_k_m\\Qwen3-0.6B-AxoV7-Q4_K_M.gguf",
+        "status": "PRESENT",
+        "size_bytes": 396704736,
+        "sha256": "36e784d135627225e0b9c11b097c9a36222ee1e0e3f6f1d6116cc3060ac5e148",
+        "expected_sha256": "36e784d135627225e0b9c11b097c9a36222ee1e0e3f6f1d6116cc3060ac5e148",
+        "sha256_match": true,
+        "role": "finetuned",
+        "is_active": false
+      },
+      "qwen3-0.6b-axo-v9-q4_k_m": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\models\\qwen3-0.6b-axo-v9-q4_k_m\\Qwen3-0.6B-AxoV9-Q4_K_M.gguf",
+        "status": "PRESENT",
+        "size_bytes": 396704736,
+        "sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+        "expected_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+        "sha256_match": true,
+        "role": "finetuned",
+        "is_active": true
+      },
+      "qwen2.5-0.5b-instruct-q4_k_m": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\models\\qwen2.5-0.5b-instruct-q4_k_m\\qwen2.5-0.5b-instruct-q4_k_m.gguf",
+        "status": "PRESENT",
+        "size_bytes": 491400032,
+        "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        "expected_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        "sha256_match": true,
+        "role": "comparator",
+        "is_active": false
+      }
+    },
+    "runtime_archives": {
+      "win-cpu-x64": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\archives\\llama-b12470-bin-win-cpu-x64.zip",
+        "status": "PRESENT",
+        "size_bytes": 25272394,
+        "sha256": "fc83371644b501647c253ca1e42277795eca7ed15851a218b20294275b45d67f",
+        "expected_sha256": "fc83371644b501647c253ca1e42277795eca7ed15851a218b20294275b45d67f"
+      },
+      "ubuntu-x64": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\archives\\llama-b12470-bin-ubuntu-x64.tar.gz",
+        "status": "PRESENT",
+        "size_bytes": 23536192,
+        "sha256": "84a3de67737ca598ebda239d475d21518e794db9dcf327f418b18487bd8b0261",
+        "expected_sha256": "84a3de67737ca598ebda239d475d21518e794db9dcf327f418b18487bd8b0261"
+      }
+    },
+    "runtime_windows_binary": {
+      "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\runtime\\llama.cpp-b12470-win-cpu-x64\\llama-server.exe",
+      "status": "PRESENT",
+      "size_bytes": 9728,
+      "sha256": "d59a9c5eea74381b43317cd3fda2d0bc85632ff641091c73c1ab82527a94e089"
+    },
+    "training_artifacts": {
+      "base_hf_local_dir": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\adapters\\base_hf",
+        "status": "MISSING"
+      },
+      "v7_lora_best": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\adapters\\qwen3-0.6b-axo-v7-lora\\best\\adapter_model.safetensors",
+        "status": "PRESENT",
+        "size_bytes": 40422168,
+        "sha256": "632d4b493e36dd19f9cf1502b76538dec70fe2863518453d4e23ae9d0f7c6d03"
+      },
+      "v7_trainer_state": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\adapters\\qwen3-0.6b-axo-v7-lora\\trainer_state.pt",
+        "status": "PRESENT",
+        "size_bytes": 81074202,
+        "sha256": "2090ea90507dea64f6b24ffa488f69451183e30d814386921a5d92ca916a92a5"
+      },
+      "v7_f16_gguf": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\gguf_build\\Qwen3-0.6B-AxoV7-F16.gguf",
+        "status": "PRESENT",
+        "size_bytes": 1198182368,
+        "sha256": "ee3b965b375d9e0fd4a2b643277ae24ccdd49298409abf9317015fdf1a3e9a56"
+      },
+      "v9_lora_best": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\adapters\\qwen3-0.6b-axo-v9-lora\\best\\adapter_model.safetensors",
+        "status": "PRESENT",
+        "size_bytes": 40422168,
+        "sha256": "6b200e4c867e72cb4129c5cb03ec2e80959a0c62b8bc033a0ba5e6de817518b3"
+      },
+      "v9_trainer_state": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\adapters\\qwen3-0.6b-axo-v9-lora\\trainer_state.pt",
+        "status": "MISSING",
+        "size_bytes": null,
+        "sha256": null
+      },
+      "v9_f16_gguf": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\gguf_build\\Qwen3-0.6B-AxoV9-F16.gguf",
+        "status": "PRESENT",
+        "size_bytes": 1198182368,
+        "sha256": "5b807d13cadc005f454495ef46e4d6b4e3368dc31658bea0817afe2964aa47ca"
+      },
+      "v7_train_jsonl": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\training\\datasets\\train.jsonl",
+        "status": "PRESENT",
+        "size_bytes": 2260430,
+        "sha256": "5dbdb22f0e9354f3ccc3197fafe65b395d1ab3391a2c77cc5c428034b5ffe42c"
+      },
+      "v7_val_jsonl": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\training\\datasets\\val.jsonl",
+        "status": "PRESENT",
+        "size_bytes": 623326,
+        "sha256": "cb2f729b83250e1f007c0f214cb0bf72c677d85aaedd5ea699dc5d2f76050e9c"
+      },
+      "v9_train_jsonl": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\training\\datasets_v9\\train_v9.jsonl",
+        "status": "PRESENT",
+        "size_bytes": 2334061,
+        "sha256": "4432a5c7bb470750df84c5d8eaa1cde9212849e1cd0f354af8954aa05a882342"
+      },
+      "v9_val_jsonl": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\training\\datasets_v9\\val_v9.jsonl",
+        "status": "PRESENT",
+        "size_bytes": 621494,
+        "sha256": "86e25ae9561ff878fe2a453ed40d4f80f5721e742935c6e7534170710bdc42e8"
+      },
+      "convert_script": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\training\\tools\\convert_hf_to_gguf_b12470.py",
+        "status": "PRESENT",
+        "size_bytes": 14871,
+        "sha256": "297502d115010e97b996e20dc9cdcfc90ee293df9b616259e5a646b64f410630"
+      }
+    }
+  },
+  "model2": {
+    "shipped_policy_artifact": {
+      "path": "backend\\app\\simulation\\construction\\policy_artifacts\\axo-construction-policy-v3_s1.json",
+      "status": "PRESENT",
+      "size_bytes": 6572,
+      "sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa"
+    },
+    "active_advisor_default": "off",
+    "opt_in_mode": "trained_policy",
+    "local_research_dir": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\model2-policy",
+    "models_v1_to_v4": {
+      "g_handcrafted": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\model2-policy\\models\\g_handcrafted.json",
+        "status": "PRESENT",
+        "size_bytes": 3586,
+        "sha256": "691cb25b33986d9d59c5f259e97d635435cb2386503c77f2e9a5c03cfd47f001",
+        "model_version": "g1",
+        "operator_contract": "dd2bb4efebf760a4",
+        "weights_sha256": "a0458b3ccf3dc956f0898cdc1de208aa618865c03e1fb9bfe1caf229633f1d30"
+      },
+      "v1": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\model2-policy\\models\\v1.json",
+        "status": "PRESENT",
+        "size_bytes": 6587,
+        "sha256": "f4885ed2ef1e8857ad26e24c35fb1ba673d6baa2ed762f89a28e8f6e73b27446",
+        "model_version": "v1",
+        "operator_contract": "dd2bb4efebf760a4",
+        "weights_sha256": "236b53af71e01bbad291019a3766d9b592193ddf838063484748aa43b6e28283"
+      },
+      "v2": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\model2-policy\\models\\v2.json",
+        "status": "PRESENT",
+        "size_bytes": 6564,
+        "sha256": "c1a8c25fe9eab87fb850491716dc5a6a91b2dbc0364cc371dfc230593fef9f85",
+        "model_version": "v2",
+        "operator_contract": "dd2bb4efebf760a4",
+        "weights_sha256": "368a8f5b83c1f8d30cf4bd38fd5748f2cc435ec1bb428fc56337def3134ab996"
+      },
+      "v2_ctg": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\model2-policy\\models\\v2_ctg.json",
+        "status": "PRESENT",
+        "size_bytes": 6603,
+        "sha256": "cbaab9e253dbe8caf19e8ea491dd529c6040231b3231cf2b5365ada73cea1717",
+        "model_version": "v2_ctg",
+        "operator_contract": "dd2bb4efebf760a4",
+        "weights_sha256": "16ff4dc5032af6a7d360b5d8a2ddfe3e2d04c7b0177894accdcad4fc7d786871"
+      },
+      "v2_datactl": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\model2-policy\\models\\v2_datactl.json",
+        "status": "PRESENT",
+        "size_bytes": 6585,
+        "sha256": "35c181f638415c14121b1bad435f5dac37aeaac2658267927a3dc7501026b44f",
+        "model_version": "v2_datactl",
+        "operator_contract": "dd2bb4efebf760a4",
+        "weights_sha256": "49826e3db1ae49c0915da3152c56ae03ef4176e7461b376a348e1238065598df"
+      },
+      "v2_negated": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\model2-policy\\models\\v2_negated.json",
+        "status": "PRESENT",
+        "size_bytes": 6440,
+        "sha256": "b167ddc7866874a213ee460f2c8e6e633b1991dc0d49f5df0176cbe8ebcb222f",
+        "model_version": "v2_negated",
+        "operator_contract": "dd2bb4efebf760a4",
+        "weights_sha256": "5bb02be899a80cc4598aebfbe122c25d8cd2f9a63e7862dddfe2a158125262ed"
+      },
+      "v3_ctg": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\model2-policy\\models\\v3_ctg.json",
+        "status": "PRESENT",
+        "size_bytes": 6595,
+        "sha256": "091c726589f34a73ec5c2caf59e9f9f5388806d381f4d9b2920805a689d16121",
+        "model_version": "v3_ctg",
+        "operator_contract": "dd2bb4efebf760a4",
+        "weights_sha256": "f78bc356fd8602621f394a6fcddeb804fc5010f22326bbb0a13df0e11e49517b"
+      },
+      "v3_s1": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\model2-policy\\models\\v3_s1.json",
+        "status": "PRESENT",
+        "size_bytes": 6572,
+        "sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa",
+        "model_version": "v3_s1",
+        "operator_contract": "dd2bb4efebf760a4",
+        "weights_sha256": "345b389494815eb169c43969cc4e0c2bf12a757f117fd44aac5c0257f6b87bb7"
+      },
+      "v3_s2": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\model2-policy\\models\\v3_s2.json",
+        "status": "PRESENT",
+        "size_bytes": 6580,
+        "sha256": "78b93009f12184d4e2585cd3860b1666b6766531db0c1b77d4c558779b1d131e",
+        "model_version": "v3_s2",
+        "operator_contract": "dd2bb4efebf760a4",
+        "weights_sha256": "17053f317281147876458cd07bf87bf2e91c33b61eaffad38d22784b4c5b9222"
+      },
+      "v3_s3": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\model2-policy\\models\\v3_s3.json",
+        "status": "PRESENT",
+        "size_bytes": 6572,
+        "sha256": "7021dadc707511a2d9dc1b1508e3984d7c489fb017187ad9882e458a9ba9c352",
+        "model_version": "v3_s3",
+        "operator_contract": "dd2bb4efebf760a4",
+        "weights_sha256": "b2f9faa9cef5a531d672a07af29000bcac7d7ff228b8e5f90da8560d743b952c"
+      },
+      "v3ctl_s1": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\model2-policy\\models\\v3ctl_s1.json",
+        "status": "PRESENT",
+        "size_bytes": 6650,
+        "sha256": "2f1b89358b499cfbda3b624940ac2c637fa709773acf3902842fa80b3eb8631b",
+        "model_version": "v3ctl_s1",
+        "operator_contract": "dd2bb4efebf760a4",
+        "weights_sha256": "badc497b31dfd6d0b970c4b2da1826741625c8528845ed25c3746a4bbeb6fc2e"
+      },
+      "v3ctl_s2": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\model2-policy\\models\\v3ctl_s2.json",
+        "status": "PRESENT",
+        "size_bytes": 6640,
+        "sha256": "dafc9cf8ba87203204ca47a46beaa691bd37837328758a6cbe37f93308ffa8df",
+        "model_version": "v3ctl_s2",
+        "operator_contract": "dd2bb4efebf760a4",
+        "weights_sha256": "c11d150fcd70236242a9c2bacf13a84c990eeeb7cc0e6a8965269499aea91d4b"
+      },
+      "v3ctl_s3": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\model2-policy\\models\\v3ctl_s3.json",
+        "status": "PRESENT",
+        "size_bytes": 6626,
+        "sha256": "44b2aa456f6427115a867e3d6d74b027b002956a0aa38ed252c719d6d4ed97e1",
+        "model_version": "v3ctl_s3",
+        "operator_contract": "dd2bb4efebf760a4",
+        "weights_sha256": "50c2f50e305aa9e0a0681ebd4d6b011edea229863575558762848fa366027879"
+      },
+      "v4_ctl_lin": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\model2-policy\\models\\v4_ctl_lin.json",
+        "status": "PRESENT",
+        "size_bytes": 6458,
+        "sha256": "7dccccd1d7d1c3fa10a4633014583013e79346d1fa80294406e5cca4773c6d87",
+        "model_version": "v4_ctl_lin",
+        "operator_contract": "dd2bb4efebf760a4",
+        "weights_sha256": "6240e757edc6503724a9d64b752e99b36266730a58e4b20ea6f852429a07709c"
+      },
+      "v4_ctl_mlp16": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\model2-policy\\models\\v4_ctl_mlp16.json",
+        "status": "PRESENT",
+        "size_bytes": 28826,
+        "sha256": "eb740554f89cafdbf44f7cc49dfb3ba81e9234ae7d826914ee27f367d9c10c59",
+        "model_version": "v4_ctl_mlp16",
+        "operator_contract": "dd2bb4efebf760a4",
+        "weights_sha256": "649c414f40d8dc5fb314e8f59fe8efae91911d746e6cac513802135174e88628"
+      },
+      "v4_iter0_lin": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\model2-policy\\models\\v4_iter0_lin.json",
+        "status": "PRESENT",
+        "size_bytes": 6454,
+        "sha256": "30cbe9bd9942437689b97e956f0ab42d9331c7962cc22dc2da87ce587b57be24",
+        "model_version": "v4_iter0_lin",
+        "operator_contract": "dd2bb4efebf760a4",
+        "weights_sha256": "aabf221606f80a2194f96919fdf03d23baf75511891919fc3c45a82d5db4a15b"
+      },
+      "v4_iter1_lin": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\model2-policy\\models\\v4_iter1_lin.json",
+        "status": "PRESENT",
+        "size_bytes": 6447,
+        "sha256": "c5e3bfb22f905ce017769a180f2d4e514bf21f95f308f878a6037256f14ee103",
+        "model_version": "v4_iter1_lin",
+        "operator_contract": "dd2bb4efebf760a4",
+        "weights_sha256": "a2f05551c8fdeb90643e5f0fe9a4fbfc005769d944ef5a1cf87c07cc1b06f283"
+      },
+      "v4_iter2_lin": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\model2-policy\\models\\v4_iter2_lin.json",
+        "status": "PRESENT",
+        "size_bytes": 6467,
+        "sha256": "cbd79c6da3cb62cccb823515d157da03853597096708e2f0fd37095eda9c5fac",
+        "model_version": "v4_iter2_lin",
+        "operator_contract": "dd2bb4efebf760a4",
+        "weights_sha256": "f2b7440f6029d57d3ed90c6c6aff39c23fa02b9570cefa01dd4442baf1bf4ab1"
+      },
+      "v4_lin_s1": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\model2-policy\\models\\v4_lin_s1.json",
+        "status": "PRESENT",
+        "size_bytes": 6559,
+        "sha256": "f50c2a3b16ffb3ec2e08c7fcab228cc0e80d3c0edfec0d0d5708a078247959b6",
+        "model_version": "v4_lin_s1",
+        "operator_contract": "dd2bb4efebf760a4",
+        "weights_sha256": "c92fc526c7d62d0b08fd2f490694b204d7d441073b3ab3ca346ddcd90d456759"
+      },
+      "v4_lin_s2": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\model2-policy\\models\\v4_lin_s2.json",
+        "status": "PRESENT",
+        "size_bytes": 6558,
+        "sha256": "c4468206df88fcf870de7909476ad1cbd2021b36f555e185ea33112e0ab757c3",
+        "model_version": "v4_lin_s2",
+        "operator_contract": "dd2bb4efebf760a4",
+        "weights_sha256": "5ac8654f579a41400164a4a43eaea563597a2ed30e01ee95943cc2a2d739d4e8"
+      },
+      "v4_lin_s3": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\model2-policy\\models\\v4_lin_s3.json",
+        "status": "PRESENT",
+        "size_bytes": 6559,
+        "sha256": "24e01998aa59466669aa3514eb1e10f8bcb0192e102f2a6e51dfb30214172fd3",
+        "model_version": "v4_lin_s3",
+        "operator_contract": "dd2bb4efebf760a4",
+        "weights_sha256": "d6c287c081dabae14ad73020ff5408d8244f333f8b2b4a5efaa83f2dc521e48b"
+      },
+      "v4_mlp16_s1": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\model2-policy\\models\\v4_mlp16_s1.json",
+        "status": "PRESENT",
+        "size_bytes": 28604,
+        "sha256": "dcedf67a488ae17901908956e60c201648aa1689d02918492011390da3f03a1b",
+        "model_version": "v4_mlp16_s1",
+        "operator_contract": "dd2bb4efebf760a4",
+        "weights_sha256": "2b7e784441c88b1105221b88d57bedbcc54cc0025fcb4fd7ead4f7245431fbfe"
+      },
+      "v4_mlp16_s2": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\model2-policy\\models\\v4_mlp16_s2.json",
+        "status": "PRESENT",
+        "size_bytes": 28542,
+        "sha256": "4be48a7d9fdf81adff963f8d994e6b36ad05044d5315761a5fdb4f0d4e43e472",
+        "model_version": "v4_mlp16_s2",
+        "operator_contract": "dd2bb4efebf760a4",
+        "weights_sha256": "7358abb8506e489fa1bd2243c6e64191f188cf7b4fe9be70c87bc79ce92faa4a"
+      },
+      "v4_mlp16_s3": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\model2-policy\\models\\v4_mlp16_s3.json",
+        "status": "PRESENT",
+        "size_bytes": 28619,
+        "sha256": "606a70807a42625770b669950725c3ebead7c6bd8c2e06cc1e9cc7181cb8dfce",
+        "model_version": "v4_mlp16_s3",
+        "operator_contract": "dd2bb4efebf760a4",
+        "weights_sha256": "acd85b633f6c819b9089e8e228e652f769f88f08244dd8a78fc43a52be15d6df"
+      },
+      "v4_pv16_s1": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\model2-policy\\models\\v4_pv16_s1.json",
+        "status": "PRESENT",
+        "size_bytes": 30904,
+        "sha256": "52de6197a66939180a52bc8202aac22da0663b663170587c79cb82ea714fec58",
+        "model_version": "v4_pv16_s1",
+        "operator_contract": "dd2bb4efebf760a4",
+        "weights_sha256": "c4927f61362b53b80f44a1f1b38aad1e2c5c4b6ffc72049086c731c78a40be91"
+      },
+      "v4_pv16_s2": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\model2-policy\\models\\v4_pv16_s2.json",
+        "status": "PRESENT",
+        "size_bytes": 30855,
+        "sha256": "6fed6becd014cf2ecb51bb858bce5dfb73acc0d159bd69951e4e32ade09df3b4",
+        "model_version": "v4_pv16_s2",
+        "operator_contract": "dd2bb4efebf760a4",
+        "weights_sha256": "dbab0b95d034f2451682ad52cf3595d2ea14d4ba13717ef1adc18e71bee5a7ff"
+      },
+      "v4_pv16_s3": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\model2-policy\\models\\v4_pv16_s3.json",
+        "status": "PRESENT",
+        "size_bytes": 30930,
+        "sha256": "48303a9d4ea6a469b16ef7ae6c3f6eafdff428ecf1a70f1f86a6b5729c9cbf3b",
+        "model_version": "v4_pv16_s3",
+        "operator_contract": "dd2bb4efebf760a4",
+        "weights_sha256": "de313f6edbf0b33a98b5a6a4601413368def04ec42761ecc390ec8cd2a3e2508"
+      }
+    },
+    "datasets": {
+      "control_v3": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\model2-policy\\datasets\\control_v3.json",
+        "status": "PRESENT",
+        "size_bytes": 283454,
+        "sha256": "d54a3bc100d4beaa4e8aed328e9d0aa5738da99f46d22c015441b9aa406fad4e"
+      },
+      "corrections_v1": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\model2-policy\\datasets\\corrections_v1.json",
+        "status": "PRESENT",
+        "size_bytes": 434611,
+        "sha256": "fba8ebbb7ffacd774ca6ba48b24287588a9ed57fda7be641bdcc04799b73d810"
+      },
+      "corrections_v2": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\model2-policy\\datasets\\corrections_v2.json",
+        "status": "PRESENT",
+        "size_bytes": 301696,
+        "sha256": "863a51142b687b4024f8d841b927520a773733a32f81d09ec4d2fb179d0a4939"
+      },
+      "dev2_labels": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\model2-policy\\datasets\\dev2_labels.json",
+        "status": "PRESENT",
+        "size_bytes": 2381647,
+        "sha256": "ce10faa5757246785673b9a648007fc56de4f391dece721c133b4e0f2ccf1bd1"
+      },
+      "dev_v1": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\model2-policy\\datasets\\dev_v1.json",
+        "status": "PRESENT",
+        "size_bytes": 1982075,
+        "sha256": "dfe664a1fd1274228453efb4b6efda07aea4f79ee4e19893552e897d0cc46d1a"
+      },
+      "test2_labels": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\model2-policy\\datasets\\test2_labels.json",
+        "status": "PRESENT",
+        "size_bytes": 4321296,
+        "sha256": "585943573f75022fa48029700e24024b4dd57b59a41cb5c11718a28b0c7f245c"
+      },
+      "test_labels": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\model2-policy\\datasets\\test_labels.json",
+        "status": "PRESENT",
+        "size_bytes": 3407944,
+        "sha256": "67bedca0b573838ad15d48f5c64a0ed05ca0bd4c76f97bc98295fa8b94c81d9d"
+      },
+      "train_v1": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\model2-policy\\datasets\\train_v1.json",
+        "status": "PRESENT",
+        "size_bytes": 4328827,
+        "sha256": "729b7c41d7bdcc05bd70013569340d6b710620a2b1d482c4254d7fe0de54b1dd"
+      },
+      "train_v1_recheck": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\model2-policy\\datasets\\train_v1_recheck.json",
+        "status": "PRESENT",
+        "size_bytes": 4328835,
+        "sha256": "d359d25d1f869eb3fc39e0e3e00b5119342a3adbbf2aa347dedee5ca5c7d43c0"
+      },
+      "train_v2": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\model2-policy\\datasets\\train_v2.json",
+        "status": "PRESENT",
+        "size_bytes": 4761447,
+        "sha256": "a5e0aff4e6a070faaa5cfb5dfb59201ce37ff5ac1d031f699e67fb5340ca544c"
+      },
+      "train_v2_datactl": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\model2-policy\\datasets\\train_v2_datactl.json",
+        "status": "PRESENT",
+        "size_bytes": 6308919,
+        "sha256": "1a5e135df68c18c26def4a350264c26c7105c07499158280a2ae34c2473a28c3"
+      },
+      "train_v3": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\model2-policy\\datasets\\train_v3.json",
+        "status": "PRESENT",
+        "size_bytes": 5061111,
+        "sha256": "f0e57a10ea90b0d2b8ee8a5ed370d3769596da988c052a04a17d75dcf464cb2d"
+      },
+      "train_v3_control": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\model2-policy\\datasets\\train_v3_control.json",
+        "status": "PRESENT",
+        "size_bytes": 5042796,
+        "sha256": "014cf683ca7741518e6206b0a80d1f82d3f1f0b52e6e307c1d8df4ecb59412ca"
+      }
+    },
+    "problems_dir_present": true,
+    "experience_logs_present": true
+  },
+  "needle3_comparator": {
+    "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\models\\needle3\\needle3.cact",
+    "status": "PRESENT",
+    "size_bytes": 35335380,
+    "sha256": "c9d915eca282ed42d1a09b143b592adb4cc6744ffe2d294adf5cfc5548170c38",
+    "venv_present": true
+  }
+}

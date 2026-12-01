@@ -1,0 +1,74 @@
+{
+  "schema": "axo-model1-grounding-source-alignment-audit/1",
+  "run_id": "model1-text-capability-performance",
+  "date": "2026-11-22",
+  "source_gate_modified": false,
+  "source_gate_loosened": false,
+  "model1_mathematical_certificates_fabricated": 0,
+  "architectural_improvements": [
+    {
+      "component": "slm_verified_normalizer.py",
+      "feature": "VerifiedNormalizationResult.char_orig_map + original_span_for_canonical(canon_start, canon_end)",
+      "guarantee": "Maintains exact half-open character offset table (len = len(canonical_text) + 1) across every Layer-1 verified rewrite step so any canonical span traces back deterministically to the original source substring."
+    },
+    {
+      "component": "local_slm_extractor.py",
+      "feature": "Two-stage composable span alignment (`canonical_text -> norm_mapped -> norm_raw`) and `norm_text == canonical_payload['problem_text']` identity lock",
+      "guarantee": "Fixes pre-existing `REPLAY_SOURCE_IDENTITY_MISMATCH` on diacritic-free SLM extractions (e.g. Holdout-7 C04, S1G03/S1G04/S1G17) while preserving verbatim quotes verified by Source Gate."
+    },
+    {
+      "component": "local_slm_extractor.py",
+      "feature": "Cube-diagonal soundness guard in `cube_expansion`",
+      "guarantee": "Prevents fabricating cube edge length `side = d` when source specifies `đường chéo = d` (Holdout-7 C10 class); emits faithful unitless cube + `segment_length(diagonal, d)` which fails closed downstream (`MISSING_DIMENSION`) until Exact Kernel supports diagonal-to-edge derivation."
+    },
+    {
+      "component": "local_slm_extractor.py",
+      "feature": "Regular pyramid `đường cao` lowering (`height` instead of lateral edge `SA`) and right-prism `cạnh bên` anchor `AA'`",
+      "guarantee": "Eliminates quote/role mismatch (`SOURCE_OBJECT_MISMATCH`) where height length was previously mis-bound to a lateral edge."
+    },
+    {
+      "component": "adaptive_input_router.py + slm_verified_normalizer.py",
+      "feature": "Layer-1 + original-source polarity/role & unique-solid safety verification (`_verify_canonical_against_original_source` + ASCII `_declared_solids`)",
+      "guarantee": "Every non-typography rewrite verifies original sentence polarity (blocks conditional/negation/yes-no/proof) and unique solid uniqueness (blocks multi-solid anaphora)."
+    }
+  ],
+  "measured_grounding_and_safety_metrics": {
+    "holdout7_full_local_pipeline": {
+      "positive_verified": 57,
+      "positive_total": 58,
+      "wrong_served": 0,
+      "negative_safe_refused": 22,
+      "negative_total": 22,
+      "negative_wrong_served": 0,
+      "oracle_math_invalid_count": 0,
+      "numeric_mismatch_count": 0
+    },
+    "holdout7_slm_isolated": {
+      "positive_verified": 56,
+      "positive_total": 58,
+      "wrong_served": 0,
+      "negative_safe_refused": 22,
+      "negative_total": 22,
+      "negative_wrong_served": 0
+    },
+    "internal_generalization_30": {
+      "full_pipeline_positive_verified": 20,
+      "full_pipeline_positive_total": 20,
+      "full_pipeline_negative_safe_refused": 10,
+      "full_pipeline_negative_total": 10,
+      "wrong_served_all_arms": 0
+    }
+  },
+  "remaining_non_nlu_blockers_not_hacked": [
+    {
+      "case_class": "Holdout-7 C10 (cube from space diagonal AC' = 3√3)",
+      "stage": "Downstream Exact Kernel / Planner",
+      "behavior": "Faithfully extracted as unitless cube + segment_length(AC', 3√3); passes Source Gate; Exact Kernel refuses `MISSING_DIMENSION` (`UNPROVED_DUE_TO_CAPABILITY_GAP`). Documented in SHARED_CONTRACT_CHANGE_PROPOSAL.md Proposal 3."
+    },
+    {
+      "case_class": "Live Gemini L4/L5 (`INVALID_TYPED_FACT_NEXT`)",
+      "stage": "Shared TransportExtractor._normalize_transport_payload",
+      "behavior": "Pre-existing shared transport limit identical on main and branch; raw wire payload uncapturable before normalization. Documented in SHARED_CONTRACT_CHANGE_PROPOSAL.md Proposal 2."
+    }
+  ]
+}

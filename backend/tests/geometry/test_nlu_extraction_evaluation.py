@@ -105,8 +105,13 @@ def test_three_consecutive_infra_errors_stop_the_run(inp, tmp_path):
 
 
 def test_quota_or_auth_status_stops_at_once_without_retry(inp, tmp_path):
-    from app.ai.function_calling import ProviderHTTPError
-    p = Scripted(inp, {1: ProviderHTTPError(429, {"error": {"code": 429}})})
+    class _FakeHTTPError(RuntimeError):
+        def __init__(self, status_code: int, body: dict) -> None:
+            super().__init__(f"HTTP {status_code}")
+            self.status_code = status_code
+            self.body = body
+
+    p = Scripted(inp, {1: _FakeHTTPError(429, {"error": {"code": 429}})})
     state = E.run_eval(inp, "PILOT", p, tmp_path / "out")
     assert (len(state["rows"]), state["stop_reason"], p.sent) == (1, "HTTP_429", 1)
 
@@ -159,7 +164,8 @@ def test_live_needs_the_flag_the_key_and_an_approval_of_this_exact_identity(inp,
     with pytest.raises(E.PilotStopped, match="LIVE_NOT_AUTHORIZED"):
         E.live_provider(inp, "PILOT", ap)
     ap.write_text(json.dumps({"decision": "HUMAN_APPROVED_LIVE_EXECUTION", "identities": {"PILOT": ident}}))
-    assert E.live_provider(inp, "PILOT", ap).is_live
+    with pytest.raises(E.PilotStopped, match="LIVE_NOT_AUTHORIZED: cloud Gemini transport retired"):
+        E.live_provider(inp, "PILOT", ap)
     with pytest.raises(E.PilotStopped, match="LIVE_NOT_AUTHORIZED"):
         E.live_provider(inp, "LOCKED", ap)
 

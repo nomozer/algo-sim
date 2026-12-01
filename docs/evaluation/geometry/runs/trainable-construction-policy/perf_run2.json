@@ -1,0 +1,59 @@
+{
+ "split": "test",
+ "problems": 120,
+ "model": "axo-construction-policy@v2",
+ "artifact_load_ms": 0.631,
+ "peak_rss_mb_before_runs": 59.2,
+ "runs": {
+  "product_default_budget__m0": {
+   "p50_ms": 57.29,
+   "p95_ms": 1739.95,
+   "max_ms": 2015.22,
+   "total_s": 24.583,
+   "expanded_states_final_search": 2155,
+   "fallbacks": 0,
+   "policy_calls": 0,
+   "policy_inference_ms_total": 0.0,
+   "policy_inference_ms_per_decision": null
+  },
+  "product_default_budget__policy": {
+   "p50_ms": 62.45,
+   "p95_ms": 2007.06,
+   "max_ms": 4041.46,
+   "total_s": 29.633,
+   "expanded_states_final_search": 2087,
+   "fallbacks": 5,
+   "policy_calls": 1296,
+   "policy_inference_ms_total": 450.31,
+   "policy_inference_ms_per_decision": 0.3475
+  },
+  "first_plan__m0": {
+   "p50_ms": 26.64,
+   "p95_ms": 92.57,
+   "max_ms": 2396.26,
+   "total_s": 6.766,
+   "expanded_states_final_search": 476,
+   "fallbacks": 0,
+   "policy_calls": 0,
+   "policy_inference_ms_total": 0.0,
+   "policy_inference_ms_per_decision": null
+  },
+  "first_plan__policy": {
+   "p50_ms": 35.03,
+   "p95_ms": 100.12,
+   "max_ms": 5744.91,
+   "total_s": 11.035,
+   "expanded_states_final_search": 435,
+   "fallbacks": 5,
+   "policy_calls": 318,
+   "policy_inference_ms_total": 98.19,
+   "policy_inference_ms_per_decision": 0.3088
+  },
+  "first_plan__m0__tracemalloc_disabled_diagnostic": {
+   "p50_ms": 7.41,
+   "p95_ms": 26.5,
+   "total_s": 1.963
+  }
+ },
+ "peak_rss_mb_after_runs": 68.5
+}

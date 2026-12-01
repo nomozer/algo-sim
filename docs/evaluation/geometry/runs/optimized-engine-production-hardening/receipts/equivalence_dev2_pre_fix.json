@@ -1,0 +1,13 @@
+{
+ "problems": 120,
+ "first_plan_identical": 120,
+ "full_search_identical": 120,
+ "non_identical": [],
+ "operator_cache_hits_full": 4718,
+ "operator_cache_misses_full": 511,
+ "duplicate_plan_verifications_skipped_full": 443,
+ "structural_max_frontier_seen": 299,
+ "structural_max_objects_seen": 50,
+ "structural_max_coordinate_bits_seen": 12,
+ "legacy_max_peak_traced_kib": 4685.83
+}

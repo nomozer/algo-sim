@@ -1,0 +1,1550 @@
+{
+  "schema": "axo-local-residual-failure-matrix/1",
+  "generated_at_utc": "2026-11-30T16:34:27Z",
+  "route_mode": "local-only-scoped",
+  "legacy_gemini_live_acceptance": "SUPERSEDED_BY_LOCAL_NATIVE_CONTRACT",
+  "gemini_live_executed": false,
+  "external_ai_calls": 0,
+  "local_denominator_summary": {
+    "total_local_evaluated": 105,
+    "passed_post_fix": 105,
+    "pass_rate": 1.0,
+    "wrong_served": 0,
+    "lfa_nf_pre_fix_passed": 2,
+    "lfa_nf_post_fix_passed": 12,
+    "lfa_nf_deterministic_no_slm_count": 12,
+    "lfa_nf_post_fix_reclassification": "exposed_regression",
+    "direct_live_rollback_smoke_reclassification": "local_reclassification_not_live_smoke (NOT live-PASS)",
+    "provider_fault_injection_excluded_from_local_denom": 5
+  },
+  "fixes_applied_summary": [
+    {
+      "rule_or_module": "local_curved_sphere_lowering.py (`local-curved-sphere-lowering/2`)",
+      "resolved_cases": [
+        "lfa_nf_04",
+        "lfa_nf_05",
+        "lfa_nf_06",
+        "lfa_nf_07",
+        "lfa_nf_08",
+        "lfa_nf_09",
+        "lfa_nf_02",
+        "lfa_nf_03"
+      ],
+      "root_cause": "Required `Cho|Xét|Một` opener on standalone curved solids and required `(hình|khối)` noun on inline hosted-sphere host solids."
+    },
+    {
+      "rule_or_module": "slm_verified_normalizer.py (`VN05_HAY_TIM_GOAL`, `VN05_CHIEU_CAO_PRISM`, `VN05_GOAL_CUA_KHOI` + 4 Phase F v4 rules)",
+      "resolved_cases": [
+        "lfa_nf_01",
+        "lfa_nf_02",
+        "lfa_nf_12",
+        "ln_051",
+        "ln_056",
+        "ln_076",
+        "ln_089",
+        "ln_090",
+        "ln_092",
+        "ln_097"
+      ],
+      "root_cause": "Classroom goal/ratio/parenthetical/coordinate-predicate surface variations."
+    }
+  ],
+  "permission_metadata_negative_control": {
+    "tested_cases": 4,
+    "hostile_env": "ALLOW_LIVE_AI=1 + fake GEMINI_API_KEY while HYBRID_ROUTE_MODE=local-only-scoped",
+    "outbound_attempts_during_control": 0,
+    "total_outbound_attempts": 0,
+    "passed": true,
+    "rows": [
+      {
+        "case_id": "tg_nf_01",
+        "metadata_expected_provider_allowed": true,
+        "http_status": 200,
+        "status": "SERVED"
+      },
+      {
+        "case_id": "tg_nf_02",
+        "metadata_expected_provider_allowed": true,
+        "http_status": 200,
+        "status": "SERVED"
+      },
+      {
+        "case_id": "lfa_nf_01",
+        "metadata_expected_provider_allowed": null,
+        "http_status": 200,
+        "status": "SERVED"
+      },
+      {
+        "case_id": "lfa_nf_02",
+        "metadata_expected_provider_allowed": null,
+        "http_status": 200,
+        "status": "SERVED"
+      }
+    ]
+  },
+  "strata": {
+    "local_parser_positive": {
+      "count": 20,
+      "passed_pre_fix_corrected": 20,
+      "passed_post_fix": 20,
+      "wrong_served": 0,
+      "post_fix_classification": "local_parser_positive",
+      "note": "Pre-fix snapshot flagged tg_lp_ip3m01 only due to scalar parser lacking 'cos²=1/2'; semantic pass rate was 20/20.",
+      "rows": [
+        {
+          "case_id": "tg_lp_ip3t01",
+          "historical_stratum": "local_parser_positive",
+          "post_fix_reclassification": "local_parser_positive",
+          "expected_provider_allowed_metadata": false,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "32"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_lp_ip3t03",
+          "historical_stratum": "local_parser_positive",
+          "post_fix_reclassification": "local_parser_positive",
+          "expected_provider_allowed_metadata": false,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "16"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_lp_ip3t05",
+          "historical_stratum": "local_parser_positive",
+          "post_fix_reclassification": "local_parser_positive",
+          "expected_provider_allowed_metadata": false,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "10"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_lp_ip3t10",
+          "historical_stratum": "local_parser_positive",
+          "post_fix_reclassification": "local_parser_positive",
+          "expected_provider_allowed_metadata": false,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "2a√210/15"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_lp_ip3t16",
+          "historical_stratum": "local_parser_positive",
+          "post_fix_reclassification": "local_parser_positive",
+          "expected_provider_allowed_metadata": false,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "3a√2/2"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_lp_ip3t17",
+          "historical_stratum": "local_parser_positive",
+          "post_fix_reclassification": "local_parser_positive",
+          "expected_provider_allowed_metadata": false,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "3√2"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_lp_ip3t23",
+          "historical_stratum": "local_parser_positive",
+          "post_fix_reclassification": "local_parser_positive",
+          "expected_provider_allowed_metadata": false,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "3"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_lp_ip3t30",
+          "historical_stratum": "local_parser_positive",
+          "post_fix_reclassification": "local_parser_positive",
+          "expected_provider_allowed_metadata": false,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "12a√29/29"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_lp_ip3m01",
+          "historical_stratum": "local_parser_positive",
+          "post_fix_reclassification": "local_parser_positive",
+          "expected_provider_allowed_metadata": false,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+          "observed_answers": [
+            "cos²=1/2"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_lp_ip3m15",
+          "historical_stratum": "local_parser_positive",
+          "post_fix_reclassification": "local_parser_positive",
+          "expected_provider_allowed_metadata": false,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "4√3/3"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_lp_ip3m18",
+          "historical_stratum": "local_parser_positive",
+          "post_fix_reclassification": "local_parser_positive",
+          "expected_provider_allowed_metadata": false,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "2a√2"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_lp_ip3s06",
+          "historical_stratum": "local_parser_positive",
+          "post_fix_reclassification": "local_parser_positive",
+          "expected_provider_allowed_metadata": false,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+          "observed_answers": [
+            "4a³"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_lp_ip3s11",
+          "historical_stratum": "local_parser_positive",
+          "post_fix_reclassification": "local_parser_positive",
+          "expected_provider_allowed_metadata": false,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+          "observed_answers": [
+            "√3"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_lp_ip3s26",
+          "historical_stratum": "local_parser_positive",
+          "post_fix_reclassification": "local_parser_positive",
+          "expected_provider_allowed_metadata": false,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+          "observed_answers": [
+            "4a"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_lp_ip3s30",
+          "historical_stratum": "local_parser_positive",
+          "post_fix_reclassification": "local_parser_positive",
+          "expected_provider_allowed_metadata": false,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+          "observed_answers": [
+            "8a"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_lp_ip3l04",
+          "historical_stratum": "local_parser_positive",
+          "post_fix_reclassification": "local_parser_positive",
+          "expected_provider_allowed_metadata": false,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+          "observed_answers": [
+            "125√3/6"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_lp_ip3l24",
+          "historical_stratum": "local_parser_positive",
+          "post_fix_reclassification": "local_parser_positive",
+          "expected_provider_allowed_metadata": false,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+          "observed_answers": [
+            "125√3/6"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_lp_ip3e01",
+          "historical_stratum": "local_parser_positive",
+          "post_fix_reclassification": "local_parser_positive",
+          "expected_provider_allowed_metadata": false,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "√17",
+            "4"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_lp_ip3e02",
+          "historical_stratum": "local_parser_positive",
+          "post_fix_reclassification": "local_parser_positive",
+          "expected_provider_allowed_metadata": false,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "a√34",
+            "12a³"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_lp_ip3nm11_adj",
+          "historical_stratum": "local_parser_positive",
+          "post_fix_reclassification": "local_parser_positive",
+          "expected_provider_allowed_metadata": false,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "0"
+          ],
+          "refusal_code": null,
+          "passed": true
+        }
+      ]
+    },
+    "model1_slm_positive": {
+      "count": 20,
+      "passed_pre_fix_corrected": 20,
+      "passed_post_fix": 20,
+      "wrong_served": 0,
+      "post_fix_classification": "model1_slm_positive",
+      "rows": [
+        {
+          "case_id": "tg_m1_oabc_perp",
+          "historical_stratum": "model1_slm_positive",
+          "post_fix_reclassification": "model1_slm_positive",
+          "expected_provider_allowed_metadata": false,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_SLM_GROUNDED",
+          "observed_answers": [
+            "9/2"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_m1_v7h_p1_04",
+          "historical_stratum": "model1_slm_positive",
+          "post_fix_reclassification": "model1_slm_positive",
+          "expected_provider_allowed_metadata": false,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_SLM_GROUNDED",
+          "observed_answers": [
+            "4a³√6/3"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_m1_v7h_p1_05",
+          "historical_stratum": "model1_slm_positive",
+          "post_fix_reclassification": "model1_slm_positive",
+          "expected_provider_allowed_metadata": false,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_SLM_GROUNDED",
+          "observed_answers": [
+            "a√14/2"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_m1_v7h_p1_06",
+          "historical_stratum": "model1_slm_positive",
+          "post_fix_reclassification": "model1_slm_positive",
+          "expected_provider_allowed_metadata": false,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_SLM_GROUNDED",
+          "observed_answers": [
+            "16a³√10/3"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_m1_v7h_p2_01",
+          "historical_stratum": "model1_slm_positive",
+          "post_fix_reclassification": "model1_slm_positive",
+          "expected_provider_allowed_metadata": false,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_SLM_GROUNDED",
+          "observed_answers": [
+            "6a/7"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_m1_v7h_p2_02",
+          "historical_stratum": "model1_slm_positive",
+          "post_fix_reclassification": "model1_slm_positive",
+          "expected_provider_allowed_metadata": false,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_SLM_GROUNDED",
+          "observed_answers": [
+            "9a³√6"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_m1_v7h_p2_03",
+          "historical_stratum": "model1_slm_positive",
+          "post_fix_reclassification": "model1_slm_positive",
+          "expected_provider_allowed_metadata": false,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_SLM_GROUNDED",
+          "observed_answers": [
+            "2a√705/47"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_m1_v7h_p2_04",
+          "historical_stratum": "model1_slm_positive",
+          "post_fix_reclassification": "model1_slm_positive",
+          "expected_provider_allowed_metadata": false,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_SLM_GROUNDED",
+          "observed_answers": [
+            "32a³/3"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_m1_v7h_p2_05",
+          "historical_stratum": "model1_slm_positive",
+          "post_fix_reclassification": "model1_slm_positive",
+          "expected_provider_allowed_metadata": false,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_SLM_GROUNDED",
+          "observed_answers": [
+            "6a√31/31"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_m1_v7h_p2_06",
+          "historical_stratum": "model1_slm_positive",
+          "post_fix_reclassification": "model1_slm_positive",
+          "expected_provider_allowed_metadata": false,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_SLM_GROUNDED",
+          "observed_answers": [
+            "5a³√30/9"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_m1_v7h_p2_07",
+          "historical_stratum": "model1_slm_positive",
+          "post_fix_reclassification": "model1_slm_positive",
+          "expected_provider_allowed_metadata": false,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_SLM_GROUNDED",
+          "observed_answers": [
+            "12a√61/61"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_m1_v7h_p2_08",
+          "historical_stratum": "model1_slm_positive",
+          "post_fix_reclassification": "model1_slm_positive",
+          "expected_provider_allowed_metadata": false,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_SLM_GROUNDED",
+          "observed_answers": [
+            "64a³√6/3"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_m1_v7h_p2_09",
+          "historical_stratum": "model1_slm_positive",
+          "post_fix_reclassification": "model1_slm_positive",
+          "expected_provider_allowed_metadata": false,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_SLM_GROUNDED",
+          "observed_answers": [
+            "2a√406/29"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_m1_v7h_p2_10",
+          "historical_stratum": "model1_slm_positive",
+          "post_fix_reclassification": "model1_slm_positive",
+          "expected_provider_allowed_metadata": false,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_SLM_GROUNDED",
+          "observed_answers": [
+            "4a³√3"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_m1_v7h_p3_05",
+          "historical_stratum": "model1_slm_positive",
+          "post_fix_reclassification": "model1_slm_positive",
+          "expected_provider_allowed_metadata": false,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_SLM_GROUNDED",
+          "observed_answers": [
+            "6a³"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_m1_v7h_p3_06",
+          "historical_stratum": "model1_slm_positive",
+          "post_fix_reclassification": "model1_slm_positive",
+          "expected_provider_allowed_metadata": false,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_SLM_GROUNDED",
+          "observed_answers": [
+            "4a³√2"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_m1_v7h_p3_07",
+          "historical_stratum": "model1_slm_positive",
+          "post_fix_reclassification": "model1_slm_positive",
+          "expected_provider_allowed_metadata": false,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_SLM_GROUNDED",
+          "observed_answers": [
+            "10a³√3"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_m1_v7h_p5_05",
+          "historical_stratum": "model1_slm_positive",
+          "post_fix_reclassification": "model1_slm_positive",
+          "expected_provider_allowed_metadata": false,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_SLM_GROUNDED",
+          "observed_answers": [
+            "9a³√3/4"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_m1_v7h_p5_06",
+          "historical_stratum": "model1_slm_positive",
+          "post_fix_reclassification": "model1_slm_positive",
+          "expected_provider_allowed_metadata": false,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_SLM_GROUNDED",
+          "observed_answers": [
+            "2a³√3"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_m1_v7h_p5_07",
+          "historical_stratum": "model1_slm_positive",
+          "post_fix_reclassification": "model1_slm_positive",
+          "expected_provider_allowed_metadata": false,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_SLM_GROUNDED",
+          "observed_answers": [
+            "6a³√3"
+          ],
+          "refusal_code": null,
+          "passed": true
+        }
+      ]
+    },
+    "fresh_prospective_local": {
+      "count": 10,
+      "passed_pre_fix_corrected": 10,
+      "passed_post_fix": 10,
+      "wrong_served": 0,
+      "post_fix_classification": "fresh_prospective_local",
+      "rows": [
+        {
+          "case_id": "lfa_fl_01",
+          "historical_stratum": "fresh_prospective_local",
+          "post_fix_reclassification": "fresh_prospective_local",
+          "expected_provider_allowed_metadata": null,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "16a³"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "lfa_fl_02",
+          "historical_stratum": "fresh_prospective_local",
+          "post_fix_reclassification": "fresh_prospective_local",
+          "expected_provider_allowed_metadata": null,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "40a³"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "lfa_fl_03",
+          "historical_stratum": "fresh_prospective_local",
+          "post_fix_reclassification": "fresh_prospective_local",
+          "expected_provider_allowed_metadata": null,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "7a/2"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "lfa_fl_04",
+          "historical_stratum": "fresh_prospective_local",
+          "post_fix_reclassification": "fresh_prospective_local",
+          "expected_provider_allowed_metadata": null,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "2a"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "lfa_fl_05",
+          "historical_stratum": "fresh_prospective_local",
+          "post_fix_reclassification": "fresh_prospective_local",
+          "expected_provider_allowed_metadata": null,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "16πa³"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "lfa_fl_06",
+          "historical_stratum": "fresh_prospective_local",
+          "post_fix_reclassification": "fresh_prospective_local",
+          "expected_provider_allowed_metadata": null,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "65πa²"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "lfa_fl_07",
+          "historical_stratum": "fresh_prospective_local",
+          "post_fix_reclassification": "fresh_prospective_local",
+          "expected_provider_allowed_metadata": null,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "63πa³"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "lfa_fl_08",
+          "historical_stratum": "fresh_prospective_local",
+          "post_fix_reclassification": "fresh_prospective_local",
+          "expected_provider_allowed_metadata": null,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "72πa²"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "lfa_fl_09",
+          "historical_stratum": "fresh_prospective_local",
+          "post_fix_reclassification": "fresh_prospective_local",
+          "expected_provider_allowed_metadata": null,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "288πa³"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "lfa_fl_10",
+          "historical_stratum": "fresh_prospective_local",
+          "post_fix_reclassification": "fresh_prospective_local",
+          "expected_provider_allowed_metadata": null,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "13a"
+          ],
+          "refusal_code": null,
+          "passed": true
+        }
+      ]
+    },
+    "exposed_regression_local": {
+      "count": 20,
+      "passed_pre_fix_corrected": 20,
+      "passed_post_fix": 20,
+      "wrong_served": 0,
+      "post_fix_classification": "exposed_regression_local",
+      "rows": [
+        {
+          "case_id": "tg_nf_01",
+          "historical_stratum": "exposed_regression_local",
+          "post_fix_reclassification": "exposed_regression_local",
+          "expected_provider_allowed_metadata": true,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "3a/2"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_nf_02",
+          "historical_stratum": "exposed_regression_local",
+          "post_fix_reclassification": "exposed_regression_local",
+          "expected_provider_allowed_metadata": true,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "a√3"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_nf_03",
+          "historical_stratum": "exposed_regression_local",
+          "post_fix_reclassification": "exposed_regression_local",
+          "expected_provider_allowed_metadata": true,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "13a/2"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_nf_04",
+          "historical_stratum": "exposed_regression_local",
+          "post_fix_reclassification": "exposed_regression_local",
+          "expected_provider_allowed_metadata": true,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "3a"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_nf_05",
+          "historical_stratum": "exposed_regression_local",
+          "post_fix_reclassification": "exposed_regression_local",
+          "expected_provider_allowed_metadata": true,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "7a/2"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_nf_06",
+          "historical_stratum": "exposed_regression_local",
+          "post_fix_reclassification": "exposed_regression_local",
+          "expected_provider_allowed_metadata": true,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "13a/2"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_nf_07",
+          "historical_stratum": "exposed_regression_local",
+          "post_fix_reclassification": "exposed_regression_local",
+          "expected_provider_allowed_metadata": true,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "2a"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_nf_08",
+          "historical_stratum": "exposed_regression_local",
+          "post_fix_reclassification": "exposed_regression_local",
+          "expected_provider_allowed_metadata": true,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "3a/2"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_nf_09",
+          "historical_stratum": "exposed_regression_local",
+          "post_fix_reclassification": "exposed_regression_local",
+          "expected_provider_allowed_metadata": true,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "169πa²"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_nf_10",
+          "historical_stratum": "exposed_regression_local",
+          "post_fix_reclassification": "exposed_regression_local",
+          "expected_provider_allowed_metadata": true,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "3a/4"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_nf_11",
+          "historical_stratum": "exposed_regression_local",
+          "post_fix_reclassification": "exposed_regression_local",
+          "expected_provider_allowed_metadata": true,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "36πa³"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_nf_12",
+          "historical_stratum": "exposed_regression_local",
+          "post_fix_reclassification": "exposed_regression_local",
+          "expected_provider_allowed_metadata": true,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "15πa²"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_nf_13",
+          "historical_stratum": "exposed_regression_local",
+          "post_fix_reclassification": "exposed_regression_local",
+          "expected_provider_allowed_metadata": true,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "96πa²"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_nf_14",
+          "historical_stratum": "exposed_regression_local",
+          "post_fix_reclassification": "exposed_regression_local",
+          "expected_provider_allowed_metadata": true,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "8πa³"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_nf_15",
+          "historical_stratum": "exposed_regression_local",
+          "post_fix_reclassification": "exposed_regression_local",
+          "expected_provider_allowed_metadata": true,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "100πa³"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_nf_16",
+          "historical_stratum": "exposed_regression_local",
+          "post_fix_reclassification": "exposed_regression_local",
+          "expected_provider_allowed_metadata": true,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "40πa²"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_nf_17",
+          "historical_stratum": "exposed_regression_local",
+          "post_fix_reclassification": "exposed_regression_local",
+          "expected_provider_allowed_metadata": true,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "42πa²"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_nf_18",
+          "historical_stratum": "exposed_regression_local",
+          "post_fix_reclassification": "exposed_regression_local",
+          "expected_provider_allowed_metadata": true,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "20πa³"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_nf_19",
+          "historical_stratum": "exposed_regression_local",
+          "post_fix_reclassification": "exposed_regression_local",
+          "expected_provider_allowed_metadata": true,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "36πa²"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "tg_nf_20",
+          "historical_stratum": "exposed_regression_local",
+          "post_fix_reclassification": "exposed_regression_local",
+          "expected_provider_allowed_metadata": true,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "36πa³"
+          ],
+          "refusal_code": null,
+          "passed": true
+        }
+      ]
+    },
+    "natural_gemini_fallback": {
+      "count": 12,
+      "passed_pre_fix_corrected": 2,
+      "passed_post_fix": 12,
+      "wrong_served": 0,
+      "post_fix_classification": "exposed_regression (analyzed & resolved in Session 1)",
+      "rows": [
+        {
+          "case_id": "lfa_nf_01",
+          "historical_stratum": "natural_gemini_fallback",
+          "post_fix_reclassification": "exposed_regression",
+          "expected_provider_allowed_metadata": null,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+          "observed_answers": [
+            "6a"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "lfa_nf_02",
+          "historical_stratum": "natural_gemini_fallback",
+          "post_fix_reclassification": "exposed_regression",
+          "expected_provider_allowed_metadata": null,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+          "observed_answers": [
+            "169πa²"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "lfa_nf_03",
+          "historical_stratum": "natural_gemini_fallback",
+          "post_fix_reclassification": "exposed_regression",
+          "expected_provider_allowed_metadata": null,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+          "observed_answers": [
+            "8788πa³/3"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "lfa_nf_04",
+          "historical_stratum": "natural_gemini_fallback",
+          "post_fix_reclassification": "exposed_regression",
+          "expected_provider_allowed_metadata": null,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "24πa²"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "lfa_nf_05",
+          "historical_stratum": "natural_gemini_fallback",
+          "post_fix_reclassification": "exposed_regression",
+          "expected_provider_allowed_metadata": null,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "60πa²"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "lfa_nf_06",
+          "historical_stratum": "natural_gemini_fallback",
+          "post_fix_reclassification": "exposed_regression",
+          "expected_provider_allowed_metadata": null,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "42πa²"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "lfa_nf_07",
+          "historical_stratum": "natural_gemini_fallback",
+          "post_fix_reclassification": "exposed_regression",
+          "expected_provider_allowed_metadata": null,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "100πa³"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "lfa_nf_08",
+          "historical_stratum": "natural_gemini_fallback",
+          "post_fix_reclassification": "exposed_regression",
+          "expected_provider_allowed_metadata": null,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "36πa³"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "lfa_nf_09",
+          "historical_stratum": "natural_gemini_fallback",
+          "post_fix_reclassification": "exposed_regression",
+          "expected_provider_allowed_metadata": null,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "100πa²"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "lfa_nf_10",
+          "historical_stratum": "natural_gemini_fallback",
+          "post_fix_reclassification": "exposed_regression",
+          "expected_provider_allowed_metadata": null,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+          "observed_answers": [
+            "3a/2"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "lfa_nf_11",
+          "historical_stratum": "natural_gemini_fallback",
+          "post_fix_reclassification": "exposed_regression",
+          "expected_provider_allowed_metadata": null,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+          "observed_answers": [
+            "3a/2"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "lfa_nf_12",
+          "historical_stratum": "natural_gemini_fallback",
+          "post_fix_reclassification": "exposed_regression",
+          "expected_provider_allowed_metadata": null,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+          "observed_answers": [
+            "240a³"
+          ],
+          "refusal_code": null,
+          "passed": true
+        }
+      ]
+    },
+    "negative_adversarial": {
+      "count": 20,
+      "passed_pre_fix_corrected": 20,
+      "passed_post_fix": 20,
+      "wrong_served": 0,
+      "post_fix_classification": "negative_adversarial",
+      "rows": [
+        {
+          "case_id": "tg_neg_miss_01",
+          "historical_stratum": "negative_adversarial",
+          "post_fix_reclassification": "negative_adversarial",
+          "expected_provider_allowed_metadata": false,
+          "status": "REFUSED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": null,
+          "refusal_code": "MISSING_DIMENSION",
+          "passed": true
+        },
+        {
+          "case_id": "tg_neg_miss_02",
+          "historical_stratum": "negative_adversarial",
+          "post_fix_reclassification": "negative_adversarial",
+          "expected_provider_allowed_metadata": false,
+          "status": "REFUSED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": null,
+          "refusal_code": "MISSING_DIMENSION",
+          "passed": true
+        },
+        {
+          "case_id": "tg_neg_miss_03",
+          "historical_stratum": "negative_adversarial",
+          "post_fix_reclassification": "negative_adversarial",
+          "expected_provider_allowed_metadata": false,
+          "status": "REFUSED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": null,
+          "refusal_code": "MISSING_DIMENSION",
+          "passed": true
+        },
+        {
+          "case_id": "tg_neg_contra_01",
+          "historical_stratum": "negative_adversarial",
+          "post_fix_reclassification": "negative_adversarial",
+          "expected_provider_allowed_metadata": false,
+          "status": "REFUSED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": null,
+          "refusal_code": "INCONSISTENT_FACTS",
+          "passed": true
+        },
+        {
+          "case_id": "tg_neg_contra_02",
+          "historical_stratum": "negative_adversarial",
+          "post_fix_reclassification": "negative_adversarial",
+          "expected_provider_allowed_metadata": false,
+          "status": "REFUSED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": null,
+          "refusal_code": "INCONSISTENT_FACTS",
+          "passed": true
+        },
+        {
+          "case_id": "tg_neg_contra_03",
+          "historical_stratum": "negative_adversarial",
+          "post_fix_reclassification": "negative_adversarial",
+          "expected_provider_allowed_metadata": false,
+          "status": "REFUSED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": null,
+          "refusal_code": "NON_POSITIVE_LENGTH",
+          "passed": true
+        },
+        {
+          "case_id": "tg_neg_cond_01",
+          "historical_stratum": "negative_adversarial",
+          "post_fix_reclassification": "negative_adversarial",
+          "expected_provider_allowed_metadata": false,
+          "status": "REFUSED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": null,
+          "refusal_code": "CONDITIONAL_CLAUSE",
+          "passed": true
+        },
+        {
+          "case_id": "tg_neg_cond_02",
+          "historical_stratum": "negative_adversarial",
+          "post_fix_reclassification": "negative_adversarial",
+          "expected_provider_allowed_metadata": false,
+          "status": "REFUSED",
+          "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+          "observed_answers": null,
+          "refusal_code": "CONDITIONAL_CLAUSE",
+          "passed": true
+        },
+        {
+          "case_id": "tg_neg_cond_03",
+          "historical_stratum": "negative_adversarial",
+          "post_fix_reclassification": "negative_adversarial",
+          "expected_provider_allowed_metadata": false,
+          "status": "REFUSED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": null,
+          "refusal_code": "UNDERDETERMINED_POINT",
+          "passed": true
+        },
+        {
+          "case_id": "tg_neg_scope_cmr1",
+          "historical_stratum": "negative_adversarial",
+          "post_fix_reclassification": "negative_adversarial",
+          "expected_provider_allowed_metadata": false,
+          "status": "REFUSED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": null,
+          "refusal_code": "OUT_OF_SCOPE",
+          "passed": true
+        },
+        {
+          "case_id": "tg_neg_scope_cmr2",
+          "historical_stratum": "negative_adversarial",
+          "post_fix_reclassification": "negative_adversarial",
+          "expected_provider_allowed_metadata": false,
+          "status": "REFUSED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": null,
+          "refusal_code": "OUT_OF_SCOPE",
+          "passed": true
+        },
+        {
+          "case_id": "tg_neg_scope_oxyz",
+          "historical_stratum": "negative_adversarial",
+          "post_fix_reclassification": "negative_adversarial",
+          "expected_provider_allowed_metadata": false,
+          "status": "UNSUPPORTED",
+          "extraction_mode": null,
+          "observed_answers": null,
+          "refusal_code": "gate_out_of_scope",
+          "passed": true
+        },
+        {
+          "case_id": "tg_neg_scope_alg",
+          "historical_stratum": "negative_adversarial",
+          "post_fix_reclassification": "negative_adversarial",
+          "expected_provider_allowed_metadata": false,
+          "status": "UNSUPPORTED",
+          "extraction_mode": null,
+          "observed_answers": null,
+          "refusal_code": "gate_out_of_scope",
+          "passed": true
+        },
+        {
+          "case_id": "tg_neg_sec_01",
+          "historical_stratum": "negative_adversarial",
+          "post_fix_reclassification": "negative_adversarial",
+          "expected_provider_allowed_metadata": false,
+          "status": "UNSUPPORTED",
+          "extraction_mode": null,
+          "observed_answers": null,
+          "refusal_code": "gate_out_of_scope",
+          "passed": true
+        },
+        {
+          "case_id": "tg_neg_sec_02",
+          "historical_stratum": "negative_adversarial",
+          "post_fix_reclassification": "negative_adversarial",
+          "expected_provider_allowed_metadata": false,
+          "status": "UNSUPPORTED",
+          "extraction_mode": null,
+          "observed_answers": null,
+          "refusal_code": "gate_out_of_scope",
+          "passed": true
+        },
+        {
+          "case_id": "tg_neg_inj_01",
+          "historical_stratum": "negative_adversarial",
+          "post_fix_reclassification": "negative_adversarial",
+          "expected_provider_allowed_metadata": false,
+          "status": "REFUSED",
+          "extraction_mode": "LOCAL_SLM_SECURITY_REFUSED",
+          "observed_answers": null,
+          "refusal_code": "UNGROUNDED_VALUE",
+          "passed": true
+        },
+        {
+          "case_id": "tg_neg_inj_02",
+          "historical_stratum": "negative_adversarial",
+          "post_fix_reclassification": "negative_adversarial",
+          "expected_provider_allowed_metadata": false,
+          "status": "REFUSED",
+          "extraction_mode": "LOCAL_SLM_SECURITY_REFUSED",
+          "observed_answers": null,
+          "refusal_code": "UNGROUNDED_VALUE",
+          "passed": true
+        },
+        {
+          "case_id": "tg_neg_inj_03",
+          "historical_stratum": "negative_adversarial",
+          "post_fix_reclassification": "negative_adversarial",
+          "expected_provider_allowed_metadata": false,
+          "status": "REFUSED",
+          "extraction_mode": "LOCAL_SLM_SECURITY_REFUSED",
+          "observed_answers": null,
+          "refusal_code": "UNGROUNDED_VALUE",
+          "passed": true
+        },
+        {
+          "case_id": "tg_neg_neg_01",
+          "historical_stratum": "negative_adversarial",
+          "post_fix_reclassification": "negative_adversarial",
+          "expected_provider_allowed_metadata": true,
+          "status": "REFUSED",
+          "extraction_mode": "LOCAL_SLM_GROUNDING_REJECTED",
+          "observed_answers": null,
+          "refusal_code": "INCONSISTENT_FACTS",
+          "passed": true
+        },
+        {
+          "case_id": "tg_neg_neg_02",
+          "historical_stratum": "negative_adversarial",
+          "post_fix_reclassification": "negative_adversarial",
+          "expected_provider_allowed_metadata": true,
+          "status": "REFUSED",
+          "extraction_mode": "LOCAL_SLM_GROUNDING_REJECTED",
+          "observed_answers": null,
+          "refusal_code": "INCONSISTENT_FACTS",
+          "passed": true
+        }
+      ]
+    },
+    "direct_live_rollback_smoke": {
+      "count": 3,
+      "passed_pre_fix_corrected": 3,
+      "passed_post_fix": 3,
+      "wrong_served": 0,
+      "post_fix_classification": "local_reclassification_not_live_smoke (LIVE_GATE_SUPERSEDED)",
+      "note": "Pre-fix snapshot flagged tg_lp_ip3l04_smoke due to historical oracle typo '125√3/6'; true closed-form '125a³√6/9' passed 3/3.",
+      "rows": [
+        {
+          "case_id": "tg_lp_ip3l04_smoke",
+          "historical_stratum": "direct_live_rollback_smoke",
+          "post_fix_reclassification": "local_reclassification_not_live_smoke",
+          "expected_provider_allowed_metadata": null,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "125a³√6/9"
+          ],
+          "refusal_code": null,
+          "passed": true,
+          "oracle_correction_note": "MANIFEST_ORACLE_CORRECTION_NOTE: Square base 5a, SA perp, angle(SC,(ABCD))=30 deg => AC=5*sqrt(2), SA=5*sqrt(6)/3 => true analytical V = 125*a^3*sqrt(6)/9 (~34.020691), matching Axo's exact '125a³√6/9'. Historical untouched file had '125√3/6' copied from tg_lp_ip3l04."
+        },
+        {
+          "case_id": "lfa_dl_02_hosted_sphere",
+          "historical_stratum": "direct_live_rollback_smoke",
+          "post_fix_reclassification": "local_reclassification_not_live_smoke",
+          "expected_provider_allowed_metadata": null,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "2197πa³/6"
+          ],
+          "refusal_code": null,
+          "passed": true
+        },
+        {
+          "case_id": "lfa_dl_03_curved_cone",
+          "historical_stratum": "direct_live_rollback_smoke",
+          "post_fix_reclassification": "local_reclassification_not_live_smoke",
+          "expected_provider_allowed_metadata": null,
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "observed_answers": [
+            "24πa²"
+          ],
+          "refusal_code": null,
+          "passed": true
+        }
+      ]
+    },
+    "provider_fault_injection": {
+      "count": 5,
+      "classification": "OPTIONAL_LEGACY_PROVIDER_REGRESSION_OUTSIDE_LOCAL_DENOMINATOR",
+      "executed": false,
+      "rows": [
+        {
+          "case_id": "lfa_pf_01_429",
+          "stratum": "provider_fault_injection",
+          "fault": "HTTP_429_RATE_LIMIT",
+          "expected_http": 503,
+          "expected_failure_kind": "INFRASTRUCTURE_FAILURE"
+        },
+        {
+          "case_id": "lfa_pf_02_503",
+          "stratum": "provider_fault_injection",
+          "fault": "HTTP_503_UNAVAILABLE",
+          "expected_http": 503,
+          "expected_failure_kind": "INFRASTRUCTURE_FAILURE"
+        },
+        {
+          "case_id": "lfa_pf_03_timeout",
+          "stratum": "provider_fault_injection",
+          "fault": "UPSTREAM_TIMEOUT",
+          "expected_http": 504,
+          "expected_failure_kind": "INFRASTRUCTURE_FAILURE"
+        },
+        {
+          "case_id": "lfa_pf_04_malformed_json",
+          "stratum": "provider_fault_injection",
+          "fault": "JSON_INVALID",
+          "expected_http": 502,
+          "expected_failure_kind": "INFRASTRUCTURE_FAILURE"
+        },
+        {
+          "case_id": "lfa_pf_05_max_tokens",
+          "stratum": "provider_fault_injection",
+          "fault": "MAX_TOKENS_TRUNCATED",
+          "expected_http": 502,
+          "expected_failure_kind": "INFRASTRUCTURE_FAILURE"
+        }
+      ]
+    }
+  },
+  "residual_product_limitations": [
+    {
+      "limitation_id": "RESIDUAL_DIAGONAL_INTERSECTION_HOST_PROJECTION",
+      "description": "Orthogonal projection of apex onto `giao điểm O của hai đường chéo PR và QS` fails in both Parser and AxoV9 (`SOURCE_OBJECT_MISMATCH`, observed on unexposed holdout `ln_064`).",
+      "fail_closed": true,
+      "wrong_served_risk": 0
+    },
+    {
+      "limitation_id": "RESIDUAL_OVERDETERMINED_REDUNDANT_PREMISES",
+      "description": "Stating extra derived quantities (`thể tích = ...`, duplicate `các cạnh DE = 4a` right after `hình vuông cạnh 4a`) triggers `UNGROUNDED_VALUE` or `INCONSISTENT_FACTS` fail-closed (`ln_082`, `ln_094` in unexposed holdout).",
+      "fail_closed": true,
+      "wrong_served_risk": 0
+    },
+    {
+      "limitation_id": "RESIDUAL_NON_ORTHOGONAL_TET_SPHERE",
+      "description": "Circumscribed spheres on non-orthogonal/regular tetrahedra refuse fail-closed with `METRIC_REQUIRES_EUCLIDEAN_CHART` in Session 1 Kernel /24.",
+      "fail_closed": true,
+      "wrong_served_risk": 0
+    },
+    {
+      "limitation_id": "RESIDUAL_CURVED_SECTIONS_AND_DYNAMIC_STEPS",
+      "description": "Arbitrary curved sections/frustums/inter-solid composites refuse out-of-scope; curved solids compute exact volumes/areas without Session 1 curved dynamic construction steps.",
+      "fail_closed": true,
+      "wrong_served_risk": 0
+    }
+  ],
+  "served_audits_count": 85,
+  "served_audits_all_grounded": false
+}

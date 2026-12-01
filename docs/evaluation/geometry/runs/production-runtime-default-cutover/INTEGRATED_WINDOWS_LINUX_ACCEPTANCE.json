@@ -1,0 +1,114 @@
+{
+  "schema": "axo-phase-n-integrated-windows-linux-acceptance/1",
+  "timestamp_utc": "2026-11-28T14:12:23Z",
+  "allow_live_ai": "0",
+  "external_ai_calls": 0,
+  "elapsed_s": 149.77,
+  "all_gates_passed": true,
+  "part_a_supported_configuration_matrix_windows": {
+    "cfg1_live_default_503": {
+      "passed": true,
+      "http_status": 503,
+      "reason_code": "LIVE_AI_DISABLED",
+      "netguard": 0
+    },
+    "cfg2_staging_replay_dc_m0": {
+      "passed": true,
+      "attached": true,
+      "agreement": "EQUIVALENT"
+    },
+    "cfg3_local_first_dc_off": {
+      "passed": true,
+      "has_dynamic_construction": false
+    },
+    "cfg4_local_first_dc_m0": {
+      "passed": true,
+      "guest_ledger_passed": true,
+      "cache_miss_then_hit": [
+        "miss",
+        "hit"
+      ],
+      "construction_routes_status": 404
+    },
+    "cfg5_local_first_dc_v2_k8": {
+      "passed": true,
+      "model2_loaded": true,
+      "policy_calls": 12
+    },
+    "cfg5_missing_artifact_fallback": {
+      "passed": true,
+      "load_failure": "MISSING_MODEL_ARTIFACT"
+    }
+  },
+  "part_b_windows_mixed_concurrent_http": {
+    "passed": true,
+    "requests": 19,
+    "http_500_count": 0,
+    "outcome_mismatches": 0,
+    "attached_positives": 7,
+    "expected_positives": 7,
+    "netguard_entries": 0
+  },
+  "part_c_linux_real_model1_and_model2_container": {
+    "platform": "linux",
+    "main_v2_k8_plus_model1": {
+      "parser_fast_path": {
+        "passed": true,
+        "ms": 1065.5,
+        "plans": 2
+      },
+      "model2_real_execution": {
+        "passed": true,
+        "p3w07_calls": 12,
+        "p3g11_calls": 13,
+        "p3w07_ms": 405.71,
+        "p3g11_ms": 402.41
+      },
+      "model1_real_llama_server_inference": {
+        "passed": true,
+        "slm_invoked": true,
+        "slm_cache_hit": false,
+        "ms": 14860.91
+      },
+      "cache_hit_and_negatives": {
+        "passed": true
+      },
+      "netguard_entries": 0,
+      "answers": {
+        "parser": {
+          "q1": "2a√5/5"
+        },
+        "p3w07": {
+          "q1": "cos²=3/4"
+        },
+        "slm_oabc": {
+          "q1": "9/2"
+        }
+      }
+    },
+    "corrupt_model2_fallback": {
+      "passed": true,
+      "load_failure": "CHECKSUM_MISMATCH",
+      "netguard_entries": 0
+    },
+    "cleanup": {
+      "llama_pids_after_main": [],
+      "llama_pids_after_corrupt": []
+    }
+  },
+  "cross_platform_windows_vs_linux": {
+    "mismatch_count": 0,
+    "mismatch_keys": []
+  },
+  "part_d_playwright_16flows": {
+    "source": "results/browser_e2e.json",
+    "flows_passed": 16,
+    "flows_total": 16,
+    "page_errors_count": 0,
+    "console_errors_before_503_flow": 0
+  },
+  "cleanup_verification": {
+    "leftover_llama_server_exe": 0,
+    "leftover_wt3_containers": []
+  }
+}

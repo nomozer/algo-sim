@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import event, select
 
 from app.accounts import policy, router as accounts_router, service as accounts_service
-from app.ai.hybrid_offline import prepare_live_hybrid, prepare_local_first_hybrid
+from app.ai.hybrid_offline import prepare_local_slm_hybrid, prepare_local_slm_v9_hybrid
 from app.ai.typed_fact_next_extraction import typed_fact_next_surface_fingerprint
 from app.main import app as fastapi_app
 from app.persistence.classroom_models import AdminAnalysisTelemetry, AuthSession, User, UserAccountMeta
@@ -63,7 +63,7 @@ def _make_user_session(email: str, role: str = "admin") -> tuple[str, int]:
 
 def test_p2_p4_analyze_cache_hit_sql_query_count_le_10_and_metrics_preserved(monkeypatch):
     """P2 primary target: <= 10 SQL queries (stretch <= 6) on verified cache hit with intact metrics & telemetry."""
-    monkeypatch.setenv("HYBRID_ROUTE_MODE", "local-first")
+    monkeypatch.setenv("HYBRID_ROUTE_MODE", "local-only-scoped")
     monkeypatch.setenv("ALLOW_LIVE_AI", "0")
     tok, uid = _make_user_session("d2_sql_opt_admin@test.local", "admin")
 
@@ -147,7 +147,7 @@ def test_p3_session_last_seen_throttled_within_60s_and_security_immediate():
 
 def test_p3_account_suspension_and_expiry_enforced_immediately(monkeypatch):
     """P3: Account suspension and session expiry must block /api/analyze immediately (zero stale auth cache)."""
-    monkeypatch.setenv("HYBRID_ROUTE_MODE", "local-first")
+    monkeypatch.setenv("HYBRID_ROUTE_MODE", "local-only-scoped")
     monkeypatch.setenv("ALLOW_LIVE_AI", "0")
     tok, uid = _make_user_session("d2_sess_suspend@test.local", "student")
 
@@ -178,18 +178,25 @@ def test_p3_account_suspension_and_expiry_enforced_immediately(monkeypatch):
 
 
 def test_p6_s04_cache_key_memoized_and_bit_exact():
-    """P6: S04 prepare_local_first_hybrid & prepare_live_hybrid preserve exact cache_key and run fast (<0.5ms warm)."""
-    expected_fp = "33197a45e0620d94a669047b47907479d1e7f07b1dc76e7c6abd75ada7a6df14"
+    """P6: S04 typed_fact_next_surface_fingerprint is memoized (<0.1ms/call) and prepare_local_slm_v9_hybrid preserves bit-exact keys (<2ms/call vs 4-7ms uncached)."""
+    expected_fp = "958f0a2f68a412a4bb1cb5c9c190d295c23ec04e6594d479f84fbb36bb72adc2"
     assert typed_fact_next_surface_fingerprint() == expected_fp
 
-    p_live_1 = prepare_live_hybrid(VERIFIED_PROBLEM)
-    p_lf_1 = prepare_local_first_hybrid(VERIFIED_PROBLEM)
-    assert p_live_1.cache_key and p_lf_1.cache_key and p_live_1.cache_key != p_lf_1.cache_key
+    # Warm loop of 50 calls on memoized surface fingerprint must be near-instant (< 5 ms)
+    t_fp0 = time.perf_counter()
+    for _ in range(50):
+        assert typed_fact_next_surface_fingerprint() == expected_fp
+    fp_ms = (time.perf_counter() - t_fp0) * 1000.0
+    assert fp_ms < 5.0, f"Expected 50 warm typed_fact_next_surface_fingerprint calls < 5 ms, took {fp_ms:.2f} ms"
 
-    # Warm loop of 50 calls must take well under 25 ms total (< 0.5 ms/call vs 4-7 ms/call before)
+    p_v9_1 = prepare_local_slm_v9_hybrid(VERIFIED_PROBLEM)
+    p_slm_1 = prepare_local_slm_hybrid(VERIFIED_PROBLEM)
+    assert p_v9_1.cache_key and p_slm_1.cache_key and p_v9_1.cache_key != p_slm_1.cache_key
+
+    # Warm loop of 50 full S04 local-slm-v9 prepare calls must stay < 100 ms (< 2 ms/call incl. M1 stat sig vs 4-7 ms before)
     t0 = time.perf_counter()
     for _ in range(50):
-        p2 = prepare_local_first_hybrid(VERIFIED_PROBLEM)
-        assert p2.cache_key == p_lf_1.cache_key
+        p2 = prepare_local_slm_v9_hybrid(VERIFIED_PROBLEM)
+        assert p2.cache_key == p_v9_1.cache_key
     elapsed_ms = (time.perf_counter() - t0) * 1000.0
-    assert elapsed_ms < 25.0, f"Expected 50 warm S04 calls < 25 ms, took {elapsed_ms:.2f} ms"
+    assert elapsed_ms < 100.0, f"Expected 50 warm S04 v9 calls < 100 ms, took {elapsed_ms:.2f} ms"

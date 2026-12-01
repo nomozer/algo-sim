@@ -423,7 +423,9 @@ def run_pilot(mode: PilotMode, provider: Any, out_dir: Path, *, resume: bool = F
                     state["live_model_calls"] += 1
                 try:
                     body = provider.send(call.arm, payload, 60.0)
-                except functions.ProviderHTTPError as error:
+                except Exception as error:
+                    if not (hasattr(error, "status_code") and hasattr(error, "body")):
+                        raise
                     record["http_status"] = error.status_code
                     body = error.body
                 clean, leaked = redact(body, secrets)
@@ -700,13 +702,7 @@ def live_provider(mode: PilotMode, approval_file: Path | None) -> Any:
         raise PilotStopped("LIVE_NOT_APPROVED")
     if frozen_identity(mode) != identity:
         raise PilotStopped("FROZEN_IDENTITY_MISMATCH")
-    from app.ai.function_calling import live_transport
-    class LiveProvider:
-        is_live = True
-        def send(self, arm: str, payload: dict[str, Any], timeout_seconds: float) -> dict[str, Any]:
-            # Existing transport sends the key in a header, performs one attempt, and owns timeout.
-            return live_transport(os.environ["GEMINI_API_KEY"], model=MODEL, timeout_seconds=timeout_seconds)(payload)
-    return LiveProvider()
+    raise PilotStopped("LIVE_NOT_APPROVED: cloud Gemini live transport has been retired")
 
 
 def main() -> int:

@@ -24,7 +24,7 @@ from __future__ import annotations
 import pytest
 from fastapi.testclient import TestClient
 
-from app.ai import gemini
+from app.ai import skill_loader
 from app.runtime_identity import skill_fingerprint
 
 
@@ -32,11 +32,11 @@ from app.runtime_identity import skill_fingerprint
 def cache_sach():
     """Cache prompt là TOÀN CỤC trong tiến trình — không dọn thì một test làm
     bẩn test sau, và cái bẩn ấy trông y hệt thứ ta đang đo."""
-    cu = dict(gemini._skill_cache)
-    gemini._skill_cache.clear()
+    cu = dict(skill_loader._skill_cache)
+    skill_loader._skill_cache.clear()
     yield
-    gemini._skill_cache.clear()
-    gemini._skill_cache.update(cu)
+    skill_loader._skill_cache.clear()
+    skill_loader._skill_cache.update(cu)
 
 
 # ══ ĐO THỨ TIẾN TRÌNH ĐANG GIỮ ═══════════════════════════════════════════
@@ -49,7 +49,7 @@ def test_tien_trinh_moi_khoi_dong_thi_CHUA_NAP_gi(cache_sach):
 
 
 def test_nap_mot_skill_thi_no_hien_ra(cache_sach):
-    gemini.load_skill("transcribe")
+    skill_loader.load_skill("transcribe")
     f = skill_fingerprint()
     assert set(f["da_nap"]) == {"transcribe"}
     assert f["cu"] == [], "vừa nạp từ đĩa thì không thể cũ"
@@ -61,8 +61,8 @@ def test_PROMPT_CU_TRONG_TIEN_TRINH_bi_bat(cache_sach):
     Đây đúng là hiện trường thật: sửa `skills/*.md`, quên restart, và LLM đọc
     bản cũ trong khi mọi phép so khác nói "khớp".
     """
-    gemini.load_skill("transcribe")
-    gemini._skill_cache["transcribe"] = "BẢN CŨ"
+    skill_loader.load_skill("transcribe")
+    skill_loader._skill_cache["transcribe"] = "BẢN CŨ"
     assert skill_fingerprint()["cu"] == ["transcribe"]
 
 
@@ -70,8 +70,8 @@ def test_bam_CHUAN_HOA_xuong_dong(cache_sach):
     """Skill nằm trên bind mount từ host Windows; Git đổi CRLF khi chạm file.
     Không chuẩn hoá thì vân tay lệch mà nội dung không đổi một chữ — một báo
     động giả, và báo động giả là cách nhanh nhất để một cổng bị tắt."""
-    goc = gemini.load_skill("transcribe")
-    gemini._skill_cache["transcribe"] = goc.replace("\n", "\r\n")
+    goc = skill_loader.load_skill("transcribe")
+    skill_loader._skill_cache["transcribe"] = goc.replace("\n", "\r\n")
     assert skill_fingerprint()["cu"] == []
 
 
@@ -159,7 +159,7 @@ def test_danh_tinh_khai_ca_CO_VAN_HANH():
     from app.runtime_identity import runtime_identity
 
     r = runtime_identity()
-    for co in ("hybrid_route_mode", "gemini_model", "semantic_telemetry",
+    for co in ("hybrid_route_mode", "local_slm_model", "semantic_telemetry",
                "dev_reload"):
         assert co in r, co
 
@@ -188,7 +188,7 @@ def test_doctor_DO_khi_khai_ky_vong_ma_lech():
         patch.object(rd, "fetch_runtime", lambda url: (rt, None)),
         patch.object(rd, "runtime_identity", lambda: src),
         patch.object(rd, "_source_git_sha", lambda: src["git_sha"]),
-        patch.object(_sys, "argv", ["rd", "--doi-mode", "live"]),
+        patch.object(_sys, "argv", ["rd", "--doi-mode", "local-slm"]),
     )
     buf = _io.StringIO()
     for g in gia:

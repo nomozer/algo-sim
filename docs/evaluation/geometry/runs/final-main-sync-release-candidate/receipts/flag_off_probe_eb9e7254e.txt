@@ -1,0 +1,6 @@
+POST /api/simulation/construction/plan -> 404
+POST /api/simulation/construction/analyze-text -> 404
+POST /api/simulation/construction/step/select -> 404
+GET /api/health -> 200
+spawn_main processes: 0
+server launcher pid 4635

@@ -4,13 +4,13 @@ from __future__ import annotations
 import base64
 import io
 import zipfile
+import importlib
 from pathlib import Path
 
 import fitz
 import pytest
 from fastapi.testclient import TestClient
 
-from app.ai import gemini as gemini_mod
 from app.main import app
 from tests.route_client import sign_in
 
@@ -68,10 +68,8 @@ def test_model1_replacement_across_text_docx_pdf_and_image_fail_closed(monkeypat
     monkeypatch.setenv("ALLOW_LIVE_AI", "0")
     monkeypatch.setenv("GEMINI_API_KEY", "")
 
-    async def _forbid_gemini(*_a, **_kw):
-        raise AssertionError("Gemini provider must NEVER be called under local-only-scoped audit")
-
-    monkeypatch.setattr(gemini_mod, "call_gemini", _forbid_gemini)
+    with pytest.raises(ModuleNotFoundError):
+        importlib.import_module("app.ai.gemini")
 
     with TestClient(app) as client:
         sign_in(client)

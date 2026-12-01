@@ -1,0 +1,356 @@
+{
+  "schema": "axo-model2-controller-benchmark/1",
+  "preregistration": "docs/evaluation/geometry/runs/production-runtime-default-cutover/MODEL2_CONFIRMATORY_PREREGISTRATION.md",
+  "evidence_class": "DEVELOPMENT_SELECTION (dev2 + exposed product set)",
+  "selection_source_artifact": "docs/evaluation/geometry/runs/production-runtime-default-cutover/results/model2_selection.json",
+  "external_ai_calls": 0,
+  "artifact_sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa",
+  "elapsed_s": 550.8,
+  "D1_dev2_summary": {
+    "M0": {
+      "solved": 117,
+      "plans_total": 146,
+      "l0_l4_all": true,
+      "p50_ms": 5.634,
+      "p95_ms": 202.571,
+      "max_ms": 521.94,
+      "mean_ms": 32.477,
+      "mean_expanded": 19.042,
+      "policy_calls_total": 0,
+      "policy_ms_total": 0.0,
+      "searches_with_policy_calls": 0,
+      "m0_restarts": 0,
+      "memo_hits_total": 4911,
+      "nondeterministic_items": 0,
+      "artifact_loaded_all": null,
+      "load_failures": []
+    },
+    "C161": {
+      "solved": 117,
+      "plans_total": 146,
+      "l0_l4_all": true,
+      "p50_ms": 6.981,
+      "p95_ms": 269.782,
+      "max_ms": 528.968,
+      "mean_ms": 34.743,
+      "mean_expanded": 19.058,
+      "policy_calls_total": 271,
+      "policy_ms_total": 3.025,
+      "searches_with_policy_calls": 110,
+      "m0_restarts": 3,
+      "memo_hits_total": 4911,
+      "nondeterministic_items": 0,
+      "artifact_loaded_all": true,
+      "load_failures": [],
+      "vs_M0": {
+        "answer_mismatch": 0,
+        "lost": 0,
+        "gained": 0,
+        "items_with_fewer_plans": 0,
+        "p50_ratio": 1.2391,
+        "p95_ratio": 1.3318,
+        "clusters": 101,
+        "resamples": 10000,
+        "p50_ratio_ci95": [
+          1.0865,
+          1.4469
+        ],
+        "p95_ratio_ci95": [
+          0.9651,
+          1.9551
+        ]
+      }
+    },
+    "V2_k2": {
+      "solved": 117,
+      "plans_total": 146,
+      "l0_l4_all": true,
+      "p50_ms": 6.756,
+      "p95_ms": 285.433,
+      "max_ms": 557.152,
+      "mean_ms": 35.87,
+      "mean_expanded": 19.058,
+      "policy_calls_total": 156,
+      "policy_ms_total": 2.092,
+      "searches_with_policy_calls": 40,
+      "m0_restarts": 3,
+      "memo_hits_total": 5524,
+      "nondeterministic_items": 0,
+      "artifact_loaded_all": true,
+      "load_failures": [],
+      "vs_M0": {
+        "answer_mismatch": 0,
+        "lost": 0,
+        "gained": 0,
+        "items_with_fewer_plans": 0,
+        "p50_ratio": 1.1991,
+        "p95_ratio": 1.4091,
+        "clusters": 101,
+        "resamples": 10000,
+        "p50_ratio_ci95": [
+          1.082,
+          1.389
+        ],
+        "p95_ratio_ci95": [
+          0.9904,
+          2.0798
+        ]
+      }
+    },
+    "V2_k4": {
+      "solved": 117,
+      "plans_total": 146,
+      "l0_l4_all": true,
+      "p50_ms": 6.624,
+      "p95_ms": 248.498,
+      "max_ms": 565.368,
+      "mean_ms": 35.127,
+      "mean_expanded": 19.058,
+      "policy_calls_total": 107,
+      "policy_ms_total": 1.501,
+      "searches_with_policy_calls": 22,
+      "m0_restarts": 3,
+      "memo_hits_total": 5524,
+      "nondeterministic_items": 0,
+      "artifact_loaded_all": true,
+      "load_failures": [],
+      "vs_M0": {
+        "answer_mismatch": 0,
+        "lost": 0,
+        "gained": 0,
+        "items_with_fewer_plans": 0,
+        "p50_ratio": 1.1757,
+        "p95_ratio": 1.2267,
+        "clusters": 101,
+        "resamples": 10000,
+        "p50_ratio_ci95": [
+          1.0504,
+          1.3131
+        ],
+        "p95_ratio_ci95": [
+          0.8832,
+          1.9331
+        ]
+      }
+    },
+    "V2_k8": {
+      "solved": 117,
+      "plans_total": 146,
+      "l0_l4_all": true,
+      "p50_ms": 6.911,
+      "p95_ms": 256.204,
+      "max_ms": 534.046,
+      "mean_ms": 35.112,
+      "mean_expanded": 19.042,
+      "policy_calls_total": 67,
+      "policy_ms_total": 1.03,
+      "searches_with_policy_calls": 7,
+      "m0_restarts": 3,
+      "memo_hits_total": 5524,
+      "nondeterministic_items": 0,
+      "artifact_loaded_all": true,
+      "load_failures": [],
+      "vs_M0": {
+        "answer_mismatch": 0,
+        "lost": 0,
+        "gained": 0,
+        "items_with_fewer_plans": 0,
+        "p50_ratio": 1.2267,
+        "p95_ratio": 1.2648,
+        "clusters": 101,
+        "resamples": 10000,
+        "p50_ratio_ci95": [
+          1.077,
+          1.3445
+        ],
+        "p95_ratio_ci95": [
+          0.909,
+          2.0468
+        ]
+      }
+    }
+  },
+  "D2_product_summary": {
+    "M0": {
+      "solved": 213,
+      "plans_total": 264,
+      "l0_l4_all": true,
+      "p50_ms": 4.447,
+      "p95_ms": 374.439,
+      "max_ms": 549.157,
+      "mean_ms": 64.234,
+      "mean_expanded": 34.005,
+      "policy_calls_total": 0,
+      "policy_ms_total": 0.0,
+      "searches_with_policy_calls": 0,
+      "m0_restarts": 0,
+      "memo_hits_total": 22439,
+      "nondeterministic_items": 0,
+      "artifact_loaded_all": null,
+      "load_failures": []
+    },
+    "C161": {
+      "solved": 213,
+      "plans_total": 264,
+      "l0_l4_all": true,
+      "p50_ms": 5.649,
+      "p95_ms": 419.879,
+      "max_ms": 639.586,
+      "mean_ms": 75.124,
+      "mean_expanded": 34.005,
+      "policy_calls_total": 200,
+      "policy_ms_total": 4.776,
+      "searches_with_policy_calls": 140,
+      "m0_restarts": 0,
+      "memo_hits_total": 22439,
+      "nondeterministic_items": 0,
+      "artifact_loaded_all": true,
+      "load_failures": [],
+      "vs_M0": {
+        "answer_mismatch": 0,
+        "lost": 0,
+        "gained": 0,
+        "items_with_fewer_plans": 0,
+        "p50_ratio": 1.2703,
+        "p95_ratio": 1.1214,
+        "clusters": 222,
+        "resamples": 10000,
+        "p50_ratio_ci95": [
+          1.0833,
+          1.396
+        ],
+        "p95_ratio_ci95": [
+          1.0262,
+          1.2822
+        ]
+      }
+    },
+    "V2_k2": {
+      "solved": 213,
+      "plans_total": 264,
+      "l0_l4_all": true,
+      "p50_ms": 5.356,
+      "p95_ms": 445.081,
+      "max_ms": 583.399,
+      "mean_ms": 73.964,
+      "mean_expanded": 34.005,
+      "policy_calls_total": 72,
+      "policy_ms_total": 1.931,
+      "searches_with_policy_calls": 22,
+      "m0_restarts": 0,
+      "memo_hits_total": 22439,
+      "nondeterministic_items": 0,
+      "artifact_loaded_all": true,
+      "load_failures": [],
+      "vs_M0": {
+        "answer_mismatch": 0,
+        "lost": 0,
+        "gained": 0,
+        "items_with_fewer_plans": 0,
+        "p50_ratio": 1.2044,
+        "p95_ratio": 1.1887,
+        "clusters": 222,
+        "resamples": 10000,
+        "p50_ratio_ci95": [
+          1.062,
+          1.4142
+        ],
+        "p95_ratio_ci95": [
+          1.0291,
+          1.2554
+        ]
+      }
+    },
+    "V2_k4": {
+      "solved": 213,
+      "plans_total": 264,
+      "l0_l4_all": true,
+      "p50_ms": 5.289,
+      "p95_ms": 448.649,
+      "max_ms": 566.663,
+      "mean_ms": 77.121,
+      "mean_expanded": 34.005,
+      "policy_calls_total": 55,
+      "policy_ms_total": 5.597,
+      "searches_with_policy_calls": 10,
+      "m0_restarts": 0,
+      "memo_hits_total": 22439,
+      "nondeterministic_items": 0,
+      "artifact_loaded_all": true,
+      "load_failures": [],
+      "vs_M0": {
+        "answer_mismatch": 0,
+        "lost": 0,
+        "gained": 0,
+        "items_with_fewer_plans": 0,
+        "p50_ratio": 1.1893,
+        "p95_ratio": 1.1982,
+        "clusters": 222,
+        "resamples": 10000,
+        "p50_ratio_ci95": [
+          1.0813,
+          1.4305
+        ],
+        "p95_ratio_ci95": [
+          1.0801,
+          1.3766
+        ]
+      }
+    },
+    "V2_k8": {
+      "solved": 213,
+      "plans_total": 264,
+      "l0_l4_all": true,
+      "p50_ms": 5.245,
+      "p95_ms": 441.163,
+      "max_ms": 596.804,
+      "mean_ms": 75.759,
+      "mean_expanded": 34.005,
+      "policy_calls_total": 31,
+      "policy_ms_total": 0.827,
+      "searches_with_policy_calls": 4,
+      "m0_restarts": 0,
+      "memo_hits_total": 22439,
+      "nondeterministic_items": 0,
+      "artifact_loaded_all": true,
+      "load_failures": [],
+      "vs_M0": {
+        "answer_mismatch": 0,
+        "lost": 0,
+        "gained": 0,
+        "items_with_fewer_plans": 0,
+        "p50_ratio": 1.1794,
+        "p95_ratio": 1.1782,
+        "clusters": 222,
+        "resamples": 10000,
+        "p50_ratio_ci95": [
+          1.0802,
+          1.3931
+        ],
+        "p95_ratio_ci95": [
+          1.1112,
+          1.3805
+        ]
+      }
+    }
+  },
+  "selection": {
+    "eligibility_failures": {
+      "V2_k2": [
+        "D2_PRODUCT_NON_INFERIORITY"
+      ],
+      "V2_k4": [
+        "D2_PRODUCT_NON_INFERIORITY"
+      ],
+      "V2_k8": [
+        "D2_PRODUCT_NON_INFERIORITY"
+      ]
+    },
+    "eligible": [],
+    "selected": null,
+    "rule": "eligible on D1+D2 safety and D2 p50/p95 ratio <= 1.05; min D1 full-bundle p95 ratio; within 0.02 prefer larger k"
+  },
+  "decision_verdict": "NONE_ELIGIBLE_MODEL2_DEFAULT_BLOCKED",
+  "binding_bottleneck": "All V2_k* arms cut policy_calls_total sharply (D2: 200 -> 72/55/31) with 0 answer mismatches, 0 lost cases, and 100% L0-L4, but failed D2 product non-inferiority (p50_ratio=1.179-1.204 > 1.05; p95_ratio=1.178-1.198 > 1.05). Even at k=8 (0.14 calls/problem mean), env/stat wrapper + policy_fallback + shared operator_cache bookkeeping adds ~0.8 ms over 4.45 ms M0 p50 (~18%), and budget-bound p95 searches still incur frontier guidance/re-run overhead.",
+  "test4_opened_at_commit_time": false
+}

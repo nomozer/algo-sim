@@ -1,0 +1,556 @@
+{
+ "measurement_class": "INTERNAL_PROSPECTIVE",
+ "external_ai_calls": 0,
+ "allow_live_ai": "0",
+ "scripts": [
+  "backend/scripts/construction_search_benchmark.py",
+  "backend/scripts/construction_policy_pipeline.py"
+ ],
+ "data_root": "%LOCALAPPDATA%/axo-slm/model2-policy (outside git)",
+ "merges": [
+  "FALLBACK_BUDGET_AND_REUSE_REPORT.json",
+  "MULTIPLAN_SEARCH_EFFICIENCY_REPORT.json"
+ ],
+ "selection_split": "dev2",
+ "arms": {
+  "M0": {},
+  "V2_full_guidance_F0": {
+   "model": "%LOCALAPPDATA%/axo-slm/model2-policy\\models/v2.json",
+   "beta": 0.5
+  },
+  "V2_first_plan_only_F0": {
+   "model": "%LOCALAPPDATA%/axo-slm/model2-policy\\models/v2.json",
+   "beta": 0.5,
+   "first_plan_only": true
+  },
+  "V2_fpo_stall10_noF0": {
+   "model": "%LOCALAPPDATA%/axo-slm/model2-policy\\models/v2.json",
+   "beta": 0.5,
+   "first_plan_only": true,
+   "stall": 10,
+   "restart": false
+  },
+  "V2_fpo_stall20_noF0": {
+   "model": "%LOCALAPPDATA%/axo-slm/model2-policy\\models/v2.json",
+   "beta": 0.5,
+   "first_plan_only": true,
+   "stall": 20,
+   "restart": false
+  },
+  "V2_fpo_stall40_noF0": {
+   "model": "%LOCALAPPDATA%/axo-slm/model2-policy\\models/v2.json",
+   "beta": 0.5,
+   "first_plan_only": true,
+   "stall": 40,
+   "restart": false
+  },
+  "V2_fpo_stall20_F0": {
+   "model": "%LOCALAPPDATA%/axo-slm/model2-policy\\models/v2.json",
+   "beta": 0.5,
+   "first_plan_only": true,
+   "stall": 20
+  },
+  "G_handcrafted_fpo_stall20_noF0": {
+   "model": "%LOCALAPPDATA%/axo-slm/model2-policy\\models\\g_handcrafted.json",
+   "beta": 0.5,
+   "first_plan_only": true,
+   "stall": 20,
+   "restart": false
+  }
+ },
+ "dev2_results": {
+  "M0": {
+   "problems": 120,
+   "first_solved": 116,
+   "first_expansions_total_all_problems": 697,
+   "first_restarts": 0,
+   "tight_solved": {
+    "2": 50,
+    "3": 80,
+    "4": 92,
+    "6": 104,
+    "8": 110,
+    "12": 112
+   },
+   "full_solved": 116,
+   "full_expansions_total_all_problems": 2235,
+   "full_restarts": 0,
+   "full_plans_total": 145,
+   "full_distinct_operator_multisets_total": 134,
+   "l0_l4_all": true
+  },
+  "V2_full_guidance_F0": {
+   "problems": 120,
+   "first_solved": 116,
+   "first_expansions_total_all_problems": 870,
+   "first_restarts": 4,
+   "tight_solved": {
+    "2": 51,
+    "3": 84,
+    "4": 100,
+    "6": 110,
+    "8": 113,
+    "12": 114
+   },
+   "full_solved": 116,
+   "full_expansions_total_all_problems": 2592,
+   "full_restarts": 4,
+   "full_plans_total": 145,
+   "full_distinct_operator_multisets_total": 134,
+   "l0_l4_all": true,
+   "paired_vs_base": {
+    "first_wins": 17,
+    "first_ties": 99,
+    "first_losses": 4,
+    "first_mean_delta_all_problems": 1.442,
+    "first_cluster_bootstrap95": [
+     -0.778,
+     4.598
+    ],
+    "full_mean_delta_all_problems": 2.975,
+    "full_cluster_bootstrap95": [
+     0.231,
+     6.721
+    ],
+    "base_first_solved_arm_failed": 0,
+    "base_full_solved_arm_failed": 0,
+    "answer_mismatch": 0,
+    "fewer_plans_than_base": 0,
+    "per_family_first_delta": {
+     "F11_right_tri_prism": 90,
+     "F12_cube": -5,
+     "F15_rect_pyramid_perp_second_vertex": 88
+    }
+   }
+  },
+  "V2_first_plan_only_F0": {
+   "problems": 120,
+   "first_solved": 116,
+   "first_expansions_total_all_problems": 870,
+   "first_restarts": 4,
+   "tight_solved": {
+    "2": 51,
+    "3": 84,
+    "4": 100,
+    "6": 110,
+    "8": 113,
+    "12": 114
+   },
+   "full_solved": 116,
+   "full_expansions_total_all_problems": 2531,
+   "full_restarts": 4,
+   "full_plans_total": 145,
+   "full_distinct_operator_multisets_total": 134,
+   "l0_l4_all": true,
+   "paired_vs_base": {
+    "first_wins": 17,
+    "first_ties": 99,
+    "first_losses": 4,
+    "first_mean_delta_all_problems": 1.442,
+    "first_cluster_bootstrap95": [
+     -0.778,
+     4.598
+    ],
+    "full_mean_delta_all_problems": 2.467,
+    "full_cluster_bootstrap95": [
+     0.033,
+     6.169
+    ],
+    "base_first_solved_arm_failed": 0,
+    "base_full_solved_arm_failed": 0,
+    "answer_mismatch": 0,
+    "fewer_plans_than_base": 0,
+    "per_family_first_delta": {
+     "F11_right_tri_prism": 90,
+     "F12_cube": -5,
+     "F15_rect_pyramid_perp_second_vertex": 88
+    }
+   }
+  },
+  "V2_fpo_stall10_noF0": {
+   "problems": 120,
+   "first_solved": 116,
+   "first_expansions_total_all_problems": 645,
+   "first_restarts": 0,
+   "tight_solved": {
+    "2": 51,
+    "3": 84,
+    "4": 100,
+    "6": 110,
+    "8": 113,
+    "12": 113
+   },
+   "full_solved": 116,
+   "full_expansions_total_all_problems": 2236,
+   "full_restarts": 0,
+   "full_plans_total": 145,
+   "full_distinct_operator_multisets_total": 134,
+   "l0_l4_all": true,
+   "paired_vs_base": {
+    "first_wins": 14,
+    "first_ties": 105,
+    "first_losses": 1,
+    "first_mean_delta_all_problems": -0.433,
+    "first_cluster_bootstrap95": [
+     -0.849,
+     -0.15
+    ],
+    "full_mean_delta_all_problems": 0.008,
+    "full_cluster_bootstrap95": [
+     0.0,
+     0.027
+    ],
+    "base_first_solved_arm_failed": 0,
+    "base_full_solved_arm_failed": 0,
+    "answer_mismatch": 0,
+    "fewer_plans_than_base": 0,
+    "per_family_first_delta": {
+     "F11_right_tri_prism": -11,
+     "F12_cube": -4,
+     "F15_rect_pyramid_perp_second_vertex": -37
+    }
+   }
+  },
+  "V2_fpo_stall20_noF0": {
+   "problems": 120,
+   "first_solved": 116,
+   "first_expansions_total_all_problems": 621,
+   "first_restarts": 0,
+   "tight_solved": {
+    "2": 51,
+    "3": 84,
+    "4": 100,
+    "6": 110,
+    "8": 113,
+    "12": 114
+   },
+   "full_solved": 116,
+   "full_expansions_total_all_problems": 2236,
+   "full_restarts": 0,
+   "full_plans_total": 145,
+   "full_distinct_operator_multisets_total": 134,
+   "l0_l4_all": true,
+   "paired_vs_base": {
+    "first_wins": 17,
+    "first_ties": 103,
+    "first_losses": 0,
+    "first_mean_delta_all_problems": -0.633,
+    "first_cluster_bootstrap95": [
+     -1.119,
+     -0.266
+    ],
+    "full_mean_delta_all_problems": 0.008,
+    "full_cluster_bootstrap95": [
+     0.0,
+     0.027
+    ],
+    "base_first_solved_arm_failed": 0,
+    "base_full_solved_arm_failed": 0,
+    "answer_mismatch": 0,
+    "fewer_plans_than_base": 0,
+    "per_family_first_delta": {
+     "F11_right_tri_prism": -30,
+     "F12_cube": -9,
+     "F15_rect_pyramid_perp_second_vertex": -37
+    }
+   }
+  },
+  "V2_fpo_stall40_noF0": {
+   "problems": 120,
+   "first_solved": 116,
+   "first_expansions_total_all_problems": 622,
+   "first_restarts": 0,
+   "tight_solved": {
+    "2": 51,
+    "3": 84,
+    "4": 100,
+    "6": 110,
+    "8": 113,
+    "12": 114
+   },
+   "full_solved": 116,
+   "full_expansions_total_all_problems": 2238,
+   "full_restarts": 0,
+   "full_plans_total": 145,
+   "full_distinct_operator_multisets_total": 134,
+   "l0_l4_all": true,
+   "paired_vs_base": {
+    "first_wins": 17,
+    "first_ties": 102,
+    "first_losses": 1,
+    "first_mean_delta_all_problems": -0.625,
+    "first_cluster_bootstrap95": [
+     -1.115,
+     -0.256
+    ],
+    "full_mean_delta_all_problems": 0.025,
+    "full_cluster_bootstrap95": [
+     0.0,
+     0.068
+    ],
+    "base_first_solved_arm_failed": 0,
+    "base_full_solved_arm_failed": 0,
+    "answer_mismatch": 0,
+    "fewer_plans_than_base": 0,
+    "per_family_first_delta": {
+     "F11_right_tri_prism": -30,
+     "F12_cube": -9,
+     "F15_rect_pyramid_perp_second_vertex": -36
+    }
+   }
+  },
+  "V2_fpo_stall20_F0": {
+   "problems": 120,
+   "first_solved": 116,
+   "first_expansions_total_all_problems": 867,
+   "first_restarts": 4,
+   "tight_solved": {
+    "2": 51,
+    "3": 84,
+    "4": 100,
+    "6": 110,
+    "8": 113,
+    "12": 114
+   },
+   "full_solved": 116,
+   "full_expansions_total_all_problems": 2483,
+   "full_restarts": 4,
+   "full_plans_total": 145,
+   "full_distinct_operator_multisets_total": 134,
+   "l0_l4_all": true,
+   "paired_vs_base": {
+    "first_wins": 17,
+    "first_ties": 99,
+    "first_losses": 4,
+    "first_mean_delta_all_problems": 1.417,
+    "first_cluster_bootstrap95": [
+     -0.778,
+     4.558
+    ],
+    "full_mean_delta_all_problems": 2.067,
+    "full_cluster_bootstrap95": [
+     0.033,
+     5.14
+    ],
+    "base_first_solved_arm_failed": 0,
+    "base_full_solved_arm_failed": 0,
+    "answer_mismatch": 0,
+    "fewer_plans_than_base": 0,
+    "per_family_first_delta": {
+     "F11_right_tri_prism": 90,
+     "F12_cube": -5,
+     "F15_rect_pyramid_perp_second_vertex": 85
+    }
+   }
+  },
+  "G_handcrafted_fpo_stall20_noF0": {
+   "problems": 120,
+   "first_solved": 116,
+   "first_expansions_total_all_problems": 655,
+   "first_restarts": 0,
+   "tight_solved": {
+    "2": 51,
+    "3": 81,
+    "4": 97,
+    "6": 106,
+    "8": 111,
+    "12": 112
+   },
+   "full_solved": 116,
+   "full_expansions_total_all_problems": 2236,
+   "full_restarts": 0,
+   "full_plans_total": 145,
+   "full_distinct_operator_multisets_total": 134,
+   "l0_l4_all": true,
+   "paired_vs_base": {
+    "first_wins": 11,
+    "first_ties": 109,
+    "first_losses": 0,
+    "first_mean_delta_all_problems": -0.35,
+    "first_cluster_bootstrap95": [
+     -0.693,
+     -0.098
+    ],
+    "full_mean_delta_all_problems": 0.008,
+    "full_cluster_bootstrap95": [
+     0.0,
+     0.027
+    ],
+    "base_first_solved_arm_failed": 0,
+    "base_full_solved_arm_failed": 0,
+    "answer_mismatch": 0,
+    "fewer_plans_than_base": 0,
+    "per_family_first_delta": {
+     "F11_right_tri_prism": -20,
+     "F12_cube": -2,
+     "F15_rect_pyramid_perp_second_vertex": -20
+    }
+   }
+  }
+ },
+ "old_exposed_test_results": {
+  "M0": {
+   "problems": 120,
+   "first_solved": 115,
+   "first_expansions_total_all_problems": 476,
+   "first_restarts": 0,
+   "tight_solved": {
+    "2": 65,
+    "3": 92,
+    "4": 100,
+    "6": 109,
+    "8": 112,
+    "12": 114
+   },
+   "full_solved": 116,
+   "full_expansions_total_all_problems": 2166,
+   "full_restarts": 0,
+   "full_plans_total": 164,
+   "full_distinct_operator_multisets_total": 146,
+   "l0_l4_all": true
+  },
+  "V2_Cstar": {
+   "problems": 120,
+   "first_solved": 115,
+   "first_expansions_total_all_problems": 435,
+   "first_restarts": 0,
+   "tight_solved": {
+    "2": 67,
+    "3": 98,
+    "4": 104,
+    "6": 114,
+    "8": 115,
+    "12": 115
+   },
+   "full_solved": 116,
+   "full_expansions_total_all_problems": 2166,
+   "full_restarts": 0,
+   "full_plans_total": 164,
+   "full_distinct_operator_multisets_total": 146,
+   "l0_l4_all": true,
+   "paired_vs_base": {
+    "first_wins": 14,
+    "first_ties": 106,
+    "first_losses": 0,
+    "first_mean_delta_all_problems": -0.342,
+    "first_cluster_bootstrap95": [
+     -0.595,
+     -0.138
+    ],
+    "full_mean_delta_all_problems": 0.0,
+    "full_cluster_bootstrap95": [
+     0.0,
+     0.0
+    ],
+    "base_first_solved_arm_failed": 0,
+    "base_full_solved_arm_failed": 0,
+    "answer_mismatch": 0,
+    "fewer_plans_than_base": 0,
+    "per_family_first_delta": {
+     "F3_regular_tri_prism": -19,
+     "F7_equilateral_pyramid_perp_edge": -17,
+     "F9_regular_tri_pyramid": -5
+    }
+   }
+  },
+  "V3_s1_Cstar": {
+   "problems": 120,
+   "first_solved": 115,
+   "first_expansions_total_all_problems": 421,
+   "first_restarts": 0,
+   "tight_solved": {
+    "2": 67,
+    "3": 100,
+    "4": 111,
+    "6": 115,
+    "8": 115,
+    "12": 115
+   },
+   "full_solved": 116,
+   "full_expansions_total_all_problems": 2166,
+   "full_restarts": 0,
+   "full_plans_total": 164,
+   "full_distinct_operator_multisets_total": 146,
+   "l0_l4_all": true,
+   "paired_vs_base": {
+    "first_wins": 18,
+    "first_ties": 102,
+    "first_losses": 0,
+    "first_mean_delta_all_problems": -0.458,
+    "first_cluster_bootstrap95": [
+     -0.759,
+     -0.215
+    ],
+    "full_mean_delta_all_problems": 0.0,
+    "full_cluster_bootstrap95": [
+     0.0,
+     0.0
+    ],
+    "base_first_solved_arm_failed": 0,
+    "base_full_solved_arm_failed": 0,
+    "answer_mismatch": 0,
+    "fewer_plans_than_base": 0,
+    "per_family_first_delta": {
+     "F3_regular_tri_prism": -23,
+     "F7_equilateral_pyramid_perp_edge": -22,
+     "F9_regular_tri_pyramid": -10
+    }
+   }
+  },
+  "CTL_s1_Cstar": {
+   "problems": 120,
+   "first_solved": 115,
+   "first_expansions_total_all_problems": 426,
+   "first_restarts": 0,
+   "tight_solved": {
+    "2": 67,
+    "3": 100,
+    "4": 110,
+    "6": 114,
+    "8": 114,
+    "12": 115
+   },
+   "full_solved": 116,
+   "full_expansions_total_all_problems": 2166,
+   "full_restarts": 0,
+   "full_plans_total": 164,
+   "full_distinct_operator_multisets_total": 146,
+   "l0_l4_all": true,
+   "paired_vs_base": {
+    "first_wins": 18,
+    "first_ties": 102,
+    "first_losses": 0,
+    "first_mean_delta_all_problems": -0.417,
+    "first_cluster_bootstrap95": [
+     -0.669,
+     -0.205
+    ],
+    "full_mean_delta_all_problems": 0.0,
+    "full_cluster_bootstrap95": [
+     0.0,
+     0.0
+    ],
+    "base_first_solved_arm_failed": 0,
+    "base_full_solved_arm_failed": 0,
+    "answer_mismatch": 0,
+    "fewer_plans_than_base": 0,
+    "per_family_first_delta": {
+     "F3_regular_tri_prism": -19,
+     "F7_equilateral_pyramid_perp_edge": -21,
+     "F9_regular_tri_pyramid": -10
+    }
+   }
+  }
+ },
+ "selected_controller": {
+  "first_plan_only": true,
+  "stall": 20,
+  "restart": false,
+  "beta": 0.5
+ },
+ "notes": [
+  "first_expansions_total_all_problems counts every problem incl. unsolved ones; restarts add the guided phase",
+  "fallback F1 (shared request deadline) is implemented (plan_with_policy_fallback(share_deadline=True)); F2 safe continuation = controller stall switch (same search, frontier re-keyed to M0); F3 verified work reuse = per-search operator cache (applies to every arm)",
+  "distinct_operator_multisets counts plans whose operator multisets differ; plan footprint dedup already removes same-strategy duplicates"
+ ]
+}

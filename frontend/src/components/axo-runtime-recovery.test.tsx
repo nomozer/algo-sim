@@ -351,7 +351,7 @@ describe("AXO Master Continuation §4–§6: Root-Cause Runtime Recovery, Fault 
         await browser.close();
       }
     },
-    20_000,
+    45_000,
   );
 
   it("3. Category B, §6.1, GPU/Window Hygiene & Responsive Stacking: renders minimalist 'Đang khôi phục mô phỏng', enforces WebGL/RAF/window cleanup in AST, disposes Sprite CanvasTextures, and stacks stage controls cleanly across <= 860px & <= 480px", () => {

@@ -1,0 +1,25 @@
+{
+ "schema": "axo-final-cache-identity/1",
+ "CACHE_VERSION": "159",
+ "decision": "keep 159 (owner rule: keep if the lock verifies on the merged tree)",
+ "lock_verify_merged_tree": "Khoá khớp · CACHE_VERSION 159 · môi trường 5de9df7937cab1f2…",
+ "default_policy": "159:route-d (dyn suffix empty when the hook is off)",
+ "experimental_suffix": ":dyn:a1cf5cc9d008 (unchanged by the main merge: no construction code changed)",
+ "main_side": "main's own candidate used CACHE 158 (473cb68de); the integrated tree is 159 since Candidate 159; main never changed CACHE_VERSION, so the merge kept 159 without a conflict",
+ "semantic_dependencies_checked": {
+  "model1_fingerprint": "in the lock (unchanged)",
+  "hybrid_route_surface": "in the lock (unchanged)",
+  "typed_fact_next_surface": "in the lock",
+  "dynamic_construction_surface": "in the lock (adapter version, operator contract)",
+  "core_evaluation_paths": "unchanged vs the pre-merge integrated freeze",
+  "main_changes": "auth, CORS, CSRF, db pooling, Dockerfile, frontend landing: outside the semantic fingerprint"
+ },
+ "transient_outcomes_not_cached": [
+  "CONSTRUCTION_CAPACITY_EXHAUSTED",
+  "SEARCH_TIMEOUT",
+  "DYNAMIC_CONSTRUCTION_FAULT",
+  "CONSTRUCTION_WORKER_FAILURE",
+  "CONSTRUCTION_WORKER_INVALID_OUTPUT"
+ ],
+ "transient_recovery_test": "test_dynamic_analyze_hook.py (real /api/analyze: DEFERRED not cached -> recovery -> cached row with plans) inside the PASS Full T3"
+}

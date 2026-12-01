@@ -129,16 +129,16 @@ def test_TIEM_prompt_doi_thi_van_tay_doi(monkeypatch, tmp_path):
     không vá một danh sách riêng. Nhờ vậy một file prompt MỚI mà runtime dùng
     thì không thể nằm ngoài vân tay: cả hai đọc cùng một chỗ.
     """
-    from app.ai import gemini
+    from app.ai import skill_loader
 
     truoc = semantic_environment_hash()
     gia = tmp_path / "skills"
     gia.mkdir()
-    for f in gemini.SKILLS_DIR.glob("*.md"):
+    for f in skill_loader.SKILLS_DIR.glob("*.md"):
         (gia / f.name).write_text(f.read_text(encoding="utf-8"), encoding="utf-8")
     (gia / "transcribe.md").write_text(
         "MỘT CÂU KHÁC HẲN — tiêm để kiểm cổng.", encoding="utf-8")
-    monkeypatch.setattr(gemini, "SKILLS_DIR", gia)
+    monkeypatch.setattr(skill_loader, "SKILLS_DIR", gia)
 
     sau = semantic_environment_hash()
     assert sau != truoc, "sửa prompt mà vân tay KHÔNG đổi — cổng vô dụng"
@@ -147,15 +147,15 @@ def test_TIEM_prompt_doi_thi_van_tay_doi(monkeypatch, tmp_path):
 def test_TIEM_them_file_prompt_MOI_cung_doi_van_tay(monkeypatch, tmp_path):
     """Ca dễ quên nhất: thêm một prompt mới. Vì vân tay dẫn từ `SKILLS_DIR` chứ
     không từ một danh sách viết tay, nó tự vào."""
-    from app.ai import gemini
+    from app.ai import skill_loader
 
     truoc = semantic_environment_hash()
     gia = tmp_path / "skills"
     gia.mkdir()
-    for f in gemini.SKILLS_DIR.glob("*.md"):
+    for f in skill_loader.SKILLS_DIR.glob("*.md"):
         (gia / f.name).write_text(f.read_text(encoding="utf-8"), encoding="utf-8")
     (gia / "prompt_hoan_toan_moi.md").write_text("nội dung", encoding="utf-8")
-    monkeypatch.setattr(gemini, "SKILLS_DIR", gia)
+    monkeypatch.setattr(skill_loader, "SKILLS_DIR", gia)
 
     assert semantic_environment_hash() != truoc
 

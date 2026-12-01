@@ -1,0 +1,11 @@
+SESSION2_PLAYWRIGHT_E2E_FAIL: AssertionError [ERR_ASSERTION]: Student registration failed with HTTP 403
+    at main (file:///D:/Documents/projects/algo-sim/.superpowers/worktrees/simulation-intent-slm-recovery/frontend/scripts/verify-session2-dynamic-construction-e2e.mjs:231:5)
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at process.processImmediate (node:internal/timers:541:9) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}

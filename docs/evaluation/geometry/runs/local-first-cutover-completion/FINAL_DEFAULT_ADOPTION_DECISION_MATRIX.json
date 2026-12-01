@@ -1,0 +1,70 @@
+{
+  "schema": "axo-final-default-adoption-decision-matrix/1",
+  "run_id": "local-first-cutover-completion",
+  "generated_at_utc": "2026-11-30T14:24:30Z",
+  "external_ai_calls": 0,
+  "allow_live_ai": "0",
+  "overall_release_readiness": "AWAITING_OWNER_PHASE_K_LIVE_APPROVAL_AND_PUBLICATION_DECISIONS",
+  "decisions": {
+    "model1_local_first_text_routing": {
+      "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+      "sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "current_source_default": "HELD_AT_HYBRID_LIVE_PENDING_PHASE_K",
+      "offline_gate_status": "PASS (20/20 tg_nf_01..20 local, 10/10 fresh prospective local, 1,996/1,996 pytest)",
+      "linux_docker_status": "PASS (wt3-p13-backend:model1, 4 vCPU / 4 GiB, restart & recreate equality True)",
+      "next_gate": "Phase K Owner live approval -> Phase L live acceptance -> Final Full T3 -> Candidate 163"
+    },
+    "local_curved_sphere_lowering": {
+      "version": "local-curved-sphere-lowering/1",
+      "status": "IMPLEMENTED_AND_VERIFIED_OFFLINE",
+      "coverage": "Standalone curved (cone, cylinder, sphere with explicit notation) + hosted spheres (ngoại tiếp / nội tiếp) -> 0 AI calls",
+      "session2_overlap": "ZERO (Session 1 module only)"
+    },
+    "typed_fact_next_wire_closure": {
+      "version": "typed-fact-next-extraction + v4 verified normalizer",
+      "status": "IMPLEMENTED_AND_VERIFIED_OFFLINE",
+      "fixes": [
+        "W1 curved whole-solid target=['solid=<solid_id>'] wire canonicalization (GOAL_TARGET_ALTERNATIVES untouched)",
+        "W2 named standalone curved notation recovery from verbatim quote",
+        "W3 symbolic unit 'a' restoration with strict quote guard",
+        "VN05_-guarded v4 normalizer in LiveHybridRun.run & AI_TYPED_FACT_FALLBACK (tg_lp_ip3l04 -> 125√3/6)",
+        "prior_local_attempt telemetry preservation in LocalFirstHybridRun.run"
+      ]
+    },
+    "dynamic_construction_m0_default": {
+      "mode": "experimental",
+      "search_engine": "optimized",
+      "execution": "process",
+      "status": "PRESERVED_DEFAULT_UNMODIFIED",
+      "evidence": "7/7 representative classes + 6/6 sensitivity pairs L0-L4 & Scene3D verified; Session 2 files untouched"
+    },
+    "model2_advisor": {
+      "mode": "off",
+      "opt_in_artifact": "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-v3_s1.json",
+      "sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa",
+      "operator_contract": "dd2bb4efebf760a4",
+      "status": "PRESERVED_OPT_IN_NOT_DEFAULT (neutral vs M0 in P6 ablation: 34 vs 34 expanded states, identical EQUIVALENT answer)"
+    },
+    "unified_model_artifact_lifecycle": {
+      "script": "backend/scripts/manage_model_artifacts.py",
+      "manifest": "docs/evaluation/geometry/runs/local-first-cutover-completion/UNIFIED_MODEL_ARTIFACT_MANIFEST.json",
+      "status": "PASS (32 manifest entries audited, backup/restore/rollback drill PASS, 0 DB migrations needed)",
+      "external_backup_status": "EXTERNAL_BACKUP_NOT_CONFIGURED (documented in VPS_MODEL_STORAGE_GUIDE.md)"
+    },
+    "cache_identity": {
+      "cache_version": "162",
+      "route_d_cache_policy": "162:route-d:dyn:6aa1f0b9bbf6",
+      "status": "LOCK_VERIFIED (held at 162 until Phase K/L/N pass)"
+    },
+    "publication_safety_gate": {
+      "head_verdict": "BLOCKED (336 violations, all 336 PENDING_OWNER_DECISION)",
+      "origin_main_to_head_verdict": "BLOCKED (241 violations: 240 PENDING_OWNER_DECISION + 1 un-exempted historical blob 32ee88c2b545aeaba570c755d04ff690fa432d96)",
+      "session1_changes_verdict": "CLEAN (0 violations across 4154fbff1..HEAD and all WT3 working tree edits)",
+      "owner_decision_package": "docs/evaluation/geometry/runs/local-first-cutover-completion/PUBLICATION_OWNER_DECISION_PACKAGE.md"
+    },
+    "vps_live_deployment": {
+      "status": "NOT_DEPLOYED",
+      "docker_acceptance_note": "Clean Linux wt3-p13-backend:model1 provisioning & restart/recreate persistence VERIFIED locally"
+    }
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "schema": "axo-final-full-t3-receipts/1",
+  "generated_at_utc": "2026-11-30T19:22:00Z",
+  "run_id": "local-native-default-adoption",
+  "status": "PASS",
+  "verdict": "FULL_PRODUCT_GATE_PASS",
+  "subject": {
+    "freeze_commit": "e10fa4c5a328dd581c8b43793931124d8914494e",
+    "product_commit_sha": "b12be1a31a06cb74abf3bcdf7daa6342ad7c0224",
+    "measured_so_file": 151,
+    "product_tree_hash": "114e627cd3c5d67bf8444f1c22497f6e4127c3e3754a60a6b939b72a2a5c4b52",
+    "cache_version": "163",
+    "route_d_cache_policy": "163:route-d:dyn:6aa1f0b9bbf6",
+    "semantic_environment_hash": "c83e38043a86289364b3e58f6a8dc32b4b3bacfbad0fd48d4764f68f57e7ba1c",
+    "candidate_manifest_sha256": "8be7eeff1da5a880ab162ccf90e4e8abf05f8950fd46a7fbfeb3595454abf395"
+  },
+  "environment": {
+    "os": "Windows 11",
+    "python": "3.12 (D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe)",
+    "ALGOSIM_DISABLE_DOTENV": "1",
+    "ALLOW_LIVE_AI": "0",
+    "GEMINI_API_KEY": "UNSET",
+    "HYBRID_ROUTE_MODE": "UNSET (effective source default: local-only-scoped)",
+    "external_ai_calls": 0
+  },
+  "prior_attempt_disclosed": {
+    "commit": "7051fab2058c5f2d0459f9af2fd0ee689186f0d2",
+    "exit_code": 1,
+    "pytest_summary": "34 failed, 15704 passed, 8 skipped, 9 deselected, 14 xfailed, 2 warnings in 2341.13s",
+    "vitest_build_demos_crash": "PASS",
+    "note": "Superseded by fixes in b12be1a31a06cb74abf3bcdf7daa6342ad7c0224 and re-freeze e10fa4c5a328dd581c8b43793931124d8914494e."
+  },
+  "checks": [
+    {
+      "name": "default_local_only_http_smoke",
+      "command": "python scratch/full_t3_http_smoke.py (POST /api/analyze with HYBRID_ROUTE_MODE unset, ALLOW_LIVE_AI=0, GEMINI_API_KEY unset, temp SQLite DB)",
+      "exit_code": 0,
+      "http_status": 200,
+      "hybrid_route_mode": "local-only-scoped",
+      "cache_version": "163",
+      "effective_route_d_cache_policy": "163:route-d:dyn:6aa1f0b9bbf6",
+      "route_d_status": "SERVED",
+      "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "answers": {"q1": "4a³"},
+      "scene3d_objects_count": 12,
+      "scene3d_events_count": 5,
+      "dynamic_construction": {
+        "planner_version": "dynamic-construction-planner/2",
+        "search_engine": "optimized",
+        "plans_count": 1,
+        "answer_agreement": "EQUIVALENT"
+      },
+      "total_provider_calls": 0,
+      "log_file": "scratch/full_t3_logs_v2/default_http_smoke_163.log",
+      "log_sha256": "cadc0a131f83059fff0b5c55e2c54ba358e92f909045103ac5c589eb9f6bc2f7"
+    },
+    {
+      "name": "full_product_gate_t3",
+      "command": "node frontend/scripts/full-gate.mjs --python D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe",
+      "exit_code": 0,
+      "duration_seconds": 2157.6,
+      "subgates": {
+        "backend_pytest": {
+          "status": "PASS",
+          "duration_seconds": 2041.8,
+          "pytest_inner_duration_seconds": 2037.21,
+          "passed": 15738,
+          "failed": 0,
+          "skipped": 8,
+          "deselected": 9,
+          "xfailed": 14,
+          "warnings": 2,
+          "deselected_note": "9 tests excluded by backend/pytest.ini default markers (`not postgres and not external_evidence`)."
+        },
+        "frontend_vitest": {
+          "status": "PASS",
+          "wrapper_duration_seconds": 109.2,
+          "vitest_duration_seconds": 106.05,
+          "test_files_passed": 196,
+          "test_files_total": 196,
+          "tests_passed": 2329,
+          "tests_total": 2329,
+          "failed": 0
+        },
+        "typecheck_and_production_build": {
+          "status": "PASS",
+          "command": "tsc -b && vite build",
+          "duration_seconds": 5.6,
+          "modules_transformed": 133
+        },
+        "thesis_demo_replay": {
+          "status": "PASS",
+          "duration_seconds": 0.6,
+          "demo_cases_passed": 5,
+          "demo_cases_total": 5,
+          "reduced_chain_cases_passed": 1,
+          "reduced_chain_cases_total": 1
+        },
+        "crash_boundary_surface": {
+          "status": "PASS",
+          "duration_seconds": 0.4,
+          "boundaries_matched": 6,
+          "boundaries_total": 6,
+          "unhandled_500": 0
+        }
+      },
+      "log_file": "scratch/full_t3_logs_v2/full_gate_163.log",
+      "log_sha256": "a3735b9ff0f773d05e9712ca9f5098126d3f352290ec3605ba6bf5d38e24ae85"
+    },
+    {
+      "name": "lock_cache_identity_verify",
+      "command": "python scripts/lock_cache_identity.py --verify",
+      "exit_code": 0,
+      "output": "Khoá khớp · CACHE_VERSION 163 · môi trường c83e38043a862893…",
+      "log_file": "scratch/full_t3_logs_v2/lock_verify_163.log",
+      "log_sha256": "d3bd0352bd8167e5fe546d779468c6529d8006b05465cde28eef79a359072dde"
+    },
+    {
+      "name": "candidate_verify",
+      "command": "python scripts/freeze_evaluation_candidate.py --verify",
+      "exit_code": 0,
+      "output": "Candidate khớp bản đã đóng băng (mã sản phẩm: 151 file, 114e627cd3c5d67b…).",
+      "log_file": "scratch/full_t3_logs_v2/cand_verify_163.log",
+      "log_sha256": "611a12fbea9272836dc42f5ecbb5e67bebdf3a1d085857e387f3848fde398b66"
+    },
+    {
+      "name": "candidate_verify_historical",
+      "command": "python scripts/freeze_evaluation_candidate.py --verify-historical --json",
+      "exit_code": 0,
+      "verdict": "PASS",
+      "provenance_matches_head": true,
+      "log_file": "scratch/full_t3_logs_v2/hist_verify_163.json",
+      "log_sha256": "bc738b68fb95468dd55e1737898c0a91db5140aa5d975cdac7945d8675c07c29"
+    },
+    {
+      "name": "publication_safety_campaign_range",
+      "command": "python scripts/check_publication_safety.py --range 0ce3514a38f1c36048e791fca03ba141345f115d..HEAD",
+      "exit_code": 0,
+      "output": "SUMMARY scanned=95 messages=4 violations=0 pending_exception=0 verdict=PASS",
+      "log_file": "scratch/full_t3_logs_v2/pub_range_163.log",
+      "log_sha256": "d8d195d534258d93993341c3eeecf83bfd72ec18a9bebaffc2eafc2a355b5a8d"
+    }
+  ],
+  "total_wrapper_duration_seconds": 2175.61
+}

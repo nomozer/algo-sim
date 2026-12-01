@@ -1,0 +1,876 @@
+{
+  "schema": "axo-model1-performance-profile/1",
+  "run_id": "model1-text-capability-performance",
+  "date": "2026-11-22",
+  "environment": {
+    "host_class": "Windows development laptop (NOT production SLA; physical low-end 4-8 GiB NOT_MEASURED)",
+    "cpu": "Intel Core i5-11400H (6 physical cores / 12 logical threads)",
+    "allow_live_ai": 0,
+    "concurrent_session2_load": false,
+    "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+    "model_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+    "runtime_windows": "llama-b12470-bin-win-cpu-x64.zip",
+    "runtime_linux_pinned": "llama-b12470-bin-ubuntu-x64.tar.gz"
+  },
+  "optimizations_implemented": [
+    "Short-circuited LocalSlmExtractionCache lookup BEFORE redundant parse_geometry_problem_locally() in run_local_slm_extraction",
+    "Eliminated duplicate parse_geometry_problem_locally() and index_source_clauses() execution inside build_compact_clause_context via precomputed_local_res/precomputed_clauses",
+    "Eliminated ~12 unnecessary 3-8s SLM escalations on Holdout-7 via verified deterministic+v3 NLU recovery (~100x faster on recovered colloquial/teacher phrasings: ~25ms vs ~4000ms)",
+    "Added env-tunable llama.cpp runtime parameters (LOCAL_SLM_THREADS, LOCAL_SLM_BATCH_SIZE, LOCAL_SLM_UBATCH_SIZE, LOCAL_SLM_PARALLEL_SLOTS, LOCAL_SLM_MAX_QUEUE, LOCAL_SLM_REQUEST_TIMEOUT_S, LOCAL_ROUTE_DEADLINE_S)",
+    "Enforced deadline-aware semaphore queue wait & end-to-end route budget (504 LOCAL_SLM_TIMEOUT fail-closed instead of unbounded queue blocking)"
+  ],
+  "before_baseline_08b40cc3c": {
+    "threads": 6,
+    "ctx_size": 2048,
+    "cold_start_slm": {
+      "total_ms": 7099.73,
+      "server_load_time_ms": 764.33,
+      "inference_time_ms": 5511.47,
+      "prompt_eval_ms": 1813.616,
+      "token_gen_ms": 3683.847,
+      "tokens_per_sec": 37.73,
+      "cached_prompt_tokens": 0,
+      "prompt_tokens": 1002,
+      "completion_tokens": 140,
+      "python_rss_mib": 62.93,
+      "server_rss_mib": 901.62,
+      "combined_rss_mib": 964.55,
+      "stage_timings_ms": {
+        "preprocessing_ms": 434.43,
+        "normalizer_ms": 30.697,
+        "local_parser_ms": 397.147,
+        "cache_lookup_ms": 0.0,
+        "clause_context_ms": 5.0,
+        "prompt_build_ms": 0.859,
+        "grammar_build_ms": 0.632,
+        "queue_wait_ms": 0.006,
+        "prompt_eval_ms": 1813.616,
+        "token_gen_ms": 3683.847,
+        "json_decode_ms": 0.061,
+        "grounding_and_lowering_ms": 7.073,
+        "wire_normalize_ms": 0.226,
+        "server_load_time_ms": 764.33,
+        "slm_inference_ms": 5511.47,
+        "grammar_retry_ms": 0.0,
+        "grammar_retry_used": false,
+        "prompt_tokens": 1002,
+        "completion_tokens": 140,
+        "cached_prompt_tokens": 0,
+        "tokens_per_sec": 37.73
+      },
+      "ok": true
+    },
+    "deterministic_uncached": {
+      "n": 18,
+      "e2e_p50_ms": 34.516,
+      "e2e_p95_ms": 46.701,
+      "parser_p50_ms": 11.704,
+      "parser_p95_ms": 16.951,
+      "normalizer_p50_ms": 0.806,
+      "normalizer_p95_ms": 1.421,
+      "kernel_p50_ms": 15.767,
+      "kernel_p95_ms": 21.235,
+      "adapter4_p50_ms": 2.809,
+      "adapter4_p95_ms": 3.324
+    },
+    "deterministic_parser_cached": {
+      "n": 18,
+      "parser_cached_p50_ms": 0.056,
+      "e2e_p50_ms": 22.982,
+      "e2e_p95_ms": 31.049
+    },
+    "slm_warm_uncached": {
+      "n": 8,
+      "e2e_p50_ms": 3038.14,
+      "e2e_p95_ms": 4197.21,
+      "prompt_eval_p50_ms": 300.504,
+      "token_gen_p50_ms": 2664.989,
+      "tokens_per_sec_median": 38.45,
+      "grammar_build_p50_ms": 0.221,
+      "grounding_lower_p50_ms": 1.742,
+      "json_decode_p50_ms": 0.04,
+      "samples": [
+        {
+          "ok": true,
+          "e2e_ms": 3673.41,
+          "stage_timings_ms": {
+            "preprocessing_ms": 10.831,
+            "normalizer_ms": 0.709,
+            "local_parser_ms": 9.364,
+            "cache_lookup_ms": 0.0,
+            "clause_context_ms": 0.449,
+            "prompt_build_ms": 0.146,
+            "grammar_build_ms": 0.197,
+            "queue_wait_ms": 0.011,
+            "prompt_eval_ms": 21.887,
+            "token_gen_ms": 3633.62,
+            "json_decode_ms": 0.053,
+            "grounding_and_lowering_ms": 2.114,
+            "wire_normalize_ms": 0.243,
+            "server_load_time_ms": 0.0,
+            "slm_inference_ms": 3658.26,
+            "grammar_retry_ms": 0.0,
+            "grammar_retry_used": false,
+            "prompt_tokens": 1002,
+            "completion_tokens": 140,
+            "cached_prompt_tokens": 1001,
+            "tokens_per_sec": 38.25
+          },
+          "combined_rss_mib": 966.94
+        },
+        {
+          "ok": true,
+          "e2e_ms": 1878.82,
+          "stage_timings_ms": {
+            "preprocessing_ms": 16.931,
+            "normalizer_ms": 1.211,
+            "local_parser_ms": 14.976,
+            "cache_lookup_ms": 0.0,
+            "clause_context_ms": 0.434,
+            "prompt_build_ms": 0.155,
+            "grammar_build_ms": 0.284,
+            "queue_wait_ms": 0.005,
+            "prompt_eval_ms": 250.821,
+            "token_gen_ms": 1604.695,
+            "json_decode_ms": 0.035,
+            "grounding_and_lowering_ms": 1.199,
+            "wire_normalize_ms": 0.153,
+            "server_load_time_ms": 0.0,
+            "slm_inference_ms": 1858.22,
+            "grammar_retry_ms": 0.0,
+            "grammar_retry_used": false,
+            "prompt_tokens": 1000,
+            "completion_tokens": 63,
+            "cached_prompt_tokens": 897,
+            "tokens_per_sec": 38.64
+          },
+          "combined_rss_mib": 967.07
+        },
+        {
+          "ok": true,
+          "e2e_ms": 2772.75,
+          "stage_timings_ms": {
+            "preprocessing_ms": 24.967,
+            "normalizer_ms": 0.828,
+            "local_parser_ms": 23.362,
+            "cache_lookup_ms": 0.0,
+            "clause_context_ms": 0.458,
+            "prompt_build_ms": 0.149,
+            "grammar_build_ms": 0.15,
+            "queue_wait_ms": 0.005,
+            "prompt_eval_ms": 263.016,
+            "token_gen_ms": 2477.261,
+            "json_decode_ms": 0.037,
+            "grounding_and_lowering_ms": 2.346,
+            "wire_normalize_ms": 0.243,
+            "server_load_time_ms": 0.0,
+            "slm_inference_ms": 2743.46,
+            "grammar_retry_ms": 0.0,
+            "grammar_retry_used": false,
+            "prompt_tokens": 1004,
+            "completion_tokens": 97,
+            "cached_prompt_tokens": 898,
+            "tokens_per_sec": 38.75
+          },
+          "combined_rss_mib": 967.58
+        },
+        {
+          "ok": true,
+          "e2e_ms": 3294.85,
+          "stage_timings_ms": {
+            "preprocessing_ms": 18.601,
+            "normalizer_ms": 1.426,
+            "local_parser_ms": 16.218,
+            "cache_lookup_ms": 0.0,
+            "clause_context_ms": 0.583,
+            "prompt_build_ms": 0.173,
+            "grammar_build_ms": 0.329,
+            "queue_wait_ms": 0.005,
+            "prompt_eval_ms": 300.504,
+            "token_gen_ms": 2967.81,
+            "json_decode_ms": 0.041,
+            "grounding_and_lowering_ms": 2.809,
+            "wire_normalize_ms": 0.168,
+            "server_load_time_ms": 0.0,
+            "slm_inference_ms": 3271.16,
+            "grammar_retry_ms": 0.0,
+            "grammar_retry_used": false,
+            "prompt_tokens": 1022,
+            "completion_tokens": 106,
+            "cached_prompt_tokens": 898,
+            "tokens_per_sec": 35.38
+          },
+          "combined_rss_mib": 967.72
+        },
+        {
+          "ok": true,
+          "e2e_ms": 4197.21,
+          "stage_timings_ms": {
+            "preprocessing_ms": 2.227,
+            "normalizer_ms": 0.979,
+            "local_parser_ms": 0.217,
+            "cache_lookup_ms": 0.0,
+            "clause_context_ms": 0.693,
+            "prompt_build_ms": 0.261,
+            "grammar_build_ms": 0.195,
+            "queue_wait_ms": 0.006,
+            "prompt_eval_ms": 303.191,
+            "token_gen_ms": 3885.122,
+            "json_decode_ms": 0.04,
+            "grounding_and_lowering_ms": 1.742,
+            "wire_normalize_ms": 0.256,
+            "server_load_time_ms": 0.0,
+            "slm_inference_ms": 4191.01,
+            "grammar_retry_ms": 0.0,
+            "grammar_retry_used": false,
+            "prompt_tokens": 1002,
+            "completion_tokens": 140,
+            "cached_prompt_tokens": 897,
+            "tokens_per_sec": 35.78
+          },
+          "combined_rss_mib": 967.77
+        },
+        {
+          "ok": true,
+          "e2e_ms": 1864.62,
+          "stage_timings_ms": {
+            "preprocessing_ms": 1.898,
+            "normalizer_ms": 0.9,
+            "local_parser_ms": 0.215,
+            "cache_lookup_ms": 0.0,
+            "clause_context_ms": 0.426,
+            "prompt_build_ms": 0.146,
+            "grammar_build_ms": 0.153,
+            "queue_wait_ms": 0.004,
+            "prompt_eval_ms": 285.649,
+            "token_gen_ms": 1571.466,
+            "json_decode_ms": 0.035,
+            "grounding_and_lowering_ms": 0.526,
+            "wire_normalize_ms": 0.146,
+            "server_load_time_ms": 0.0,
+            "slm_inference_ms": 1860.08,
+            "grammar_retry_ms": 0.0,
+            "grammar_retry_used": false,
+            "prompt_tokens": 1000,
+            "completion_tokens": 63,
+            "cached_prompt_tokens": 897,
+            "tokens_per_sec": 39.45
+          },
+          "combined_rss_mib": 967.79
+        },
+        {
+          "ok": true,
+          "e2e_ms": 2930.36,
+          "stage_timings_ms": {
+            "preprocessing_ms": 1.674,
+            "normalizer_ms": 0.709,
+            "local_parser_ms": 0.206,
+            "cache_lookup_ms": 0.0,
+            "clause_context_ms": 0.471,
+            "prompt_build_ms": 0.213,
+            "grammar_build_ms": 0.221,
+            "queue_wait_ms": 0.005,
+            "prompt_eval_ms": 308.121,
+            "token_gen_ms": 2613.957,
+            "json_decode_ms": 0.04,
+            "grounding_and_lowering_ms": 1.247,
+            "wire_normalize_ms": 0.161,
+            "server_load_time_ms": 0.0,
+            "slm_inference_ms": 2924.94,
+            "grammar_retry_ms": 0.0,
+            "grammar_retry_used": false,
+            "prompt_tokens": 1004,
+            "completion_tokens": 97,
+            "cached_prompt_tokens": 898,
+            "tokens_per_sec": 36.73
+          },
+          "combined_rss_mib": 967.96
+        },
+        {
+          "ok": true,
+          "e2e_ms": 3038.14,
+          "stage_timings_ms": {
+            "preprocessing_ms": 2.161,
+            "normalizer_ms": 0.949,
+            "local_parser_ms": 0.261,
+            "cache_lookup_ms": 0.0,
+            "clause_context_ms": 0.671,
+            "prompt_build_ms": 0.244,
+            "grammar_build_ms": 0.282,
+            "queue_wait_ms": 0.004,
+            "prompt_eval_ms": 363.783,
+            "token_gen_ms": 2664.989,
+            "json_decode_ms": 0.039,
+            "grounding_and_lowering_ms": 1.48,
+            "wire_normalize_ms": 0.169,
+            "server_load_time_ms": 0.0,
+            "slm_inference_ms": 3032.24,
+            "grammar_retry_ms": 0.0,
+            "grammar_retry_used": false,
+            "prompt_tokens": 1022,
+            "completion_tokens": 106,
+            "cached_prompt_tokens": 898,
+            "tokens_per_sec": 39.4
+          },
+          "combined_rss_mib": 968.08
+        }
+      ]
+    },
+    "slm_warm_cached": {
+      "n": 10,
+      "p50_ms": 1.124,
+      "p95_ms": 1.529
+    },
+    "concurrent_4_slm_probe": {
+      "total_wall_ms": 12193.81,
+      "throughput_req_per_min": 19.68,
+      "max_queue_wait_ms": 8751.322,
+      "results": [
+        {
+          "ok": true,
+          "wall_ms": 3542.69,
+          "queue_wait_ms": 0.003,
+          "inference_ms": 3529.8,
+          "error": null
+        },
+        {
+          "ok": true,
+          "wall_ms": 5360.26,
+          "queue_wait_ms": 3538.586,
+          "inference_ms": 1817.79,
+          "error": null
+        },
+        {
+          "ok": true,
+          "wall_ms": 8755.77,
+          "queue_wait_ms": 5356.024,
+          "inference_ms": 3394.52,
+          "error": null
+        },
+        {
+          "ok": true,
+          "wall_ms": 12185.73,
+          "queue_wait_ms": 8751.322,
+          "inference_ms": 3428.32,
+          "error": null
+        }
+      ]
+    },
+    "runtime_status_before_shutdown": {
+      "runtime_version": "local-slm-runtime/3",
+      "cache_dir": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm",
+      "server_alive": true,
+      "server_pid": 13184,
+      "port": 50517,
+      "active_model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+      "active_ctx_size": 2048,
+      "active_threads": 6,
+      "last_load_ms": 764.33,
+      "crash_recovery_count": 0,
+      "timeout_recovery_count": 0,
+      "python_memory": {
+        "pid": 31380,
+        "working_set_bytes": 68808704,
+        "peak_working_set_bytes": 73826304,
+        "private_bytes": 56897536,
+        "working_set_mib": 65.62,
+        "peak_working_set_mib": 70.41,
+        "private_mib": 54.26
+      },
+      "server_memory": {
+        "pid": 13184,
+        "working_set_bytes": 946364416,
+        "peak_working_set_bytes": 968540160,
+        "private_bytes": 606547968,
+        "working_set_mib": 902.52,
+        "peak_working_set_mib": 923.67,
+        "private_mib": 578.45
+      }
+    }
+  },
+  "after_session1": {
+    "threads": 6,
+    "ctx_size": 2048,
+    "cold_start_slm": {
+      "total_ms": 6872.34,
+      "server_load_time_ms": 768.25,
+      "inference_time_ms": 5322.65,
+      "prompt_eval_ms": 1849.372,
+      "token_gen_ms": 3469.709,
+      "tokens_per_sec": 40.35,
+      "cached_prompt_tokens": 0,
+      "prompt_tokens": 1000,
+      "completion_tokens": 141,
+      "python_rss_mib": 63.49,
+      "server_rss_mib": 902.17,
+      "combined_rss_mib": 965.66,
+      "stage_timings_ms": {
+        "preprocessing_ms": 404.99,
+        "normalizer_ms": 32.222,
+        "local_parser_ms": 361.444,
+        "cache_lookup_ms": 0.0,
+        "clause_context_ms": 5.173,
+        "prompt_build_ms": 0.848,
+        "grammar_build_ms": 0.631,
+        "queue_wait_ms": 0.007,
+        "prompt_eval_ms": 1849.372,
+        "token_gen_ms": 3469.709,
+        "json_decode_ms": 0.044,
+        "grounding_and_lowering_ms": 7.356,
+        "wire_normalize_ms": 0.253,
+        "server_load_time_ms": 768.25,
+        "slm_inference_ms": 5322.65,
+        "grammar_retry_ms": 0.0,
+        "grammar_retry_used": false,
+        "prompt_tokens": 1000,
+        "completion_tokens": 141,
+        "cached_prompt_tokens": 0,
+        "tokens_per_sec": 40.35
+      },
+      "ok": true
+    },
+    "deterministic_uncached": {
+      "n": 18,
+      "e2e_p50_ms": 35.22,
+      "e2e_p95_ms": 52.697,
+      "parser_p50_ms": 11.831,
+      "parser_p95_ms": 29.163,
+      "normalizer_p50_ms": 1.007,
+      "normalizer_p95_ms": 2.674,
+      "kernel_p50_ms": 15.438,
+      "kernel_p95_ms": 22.727,
+      "adapter4_p50_ms": 2.783,
+      "adapter4_p95_ms": 3.672
+    },
+    "deterministic_parser_cached": {
+      "n": 18,
+      "parser_cached_p50_ms": 0.055,
+      "e2e_p50_ms": 22.787,
+      "e2e_p95_ms": 24.085
+    },
+    "slm_warm_uncached": {
+      "n": 8,
+      "e2e_p50_ms": 2803.38,
+      "e2e_p95_ms": 3695.84,
+      "prompt_eval_p50_ms": 287.67,
+      "token_gen_p50_ms": 2481.056,
+      "tokens_per_sec_median": 41.28,
+      "grammar_build_p50_ms": 0.245,
+      "grounding_lower_p50_ms": 1.766,
+      "json_decode_p50_ms": 0.043,
+      "samples": [
+        {
+          "ok": true,
+          "e2e_ms": 3518.51,
+          "stage_timings_ms": {
+            "preprocessing_ms": 13.699,
+            "normalizer_ms": 0.979,
+            "local_parser_ms": 12.112,
+            "cache_lookup_ms": 0.0,
+            "clause_context_ms": 0.3,
+            "prompt_build_ms": 0.16,
+            "grammar_build_ms": 0.198,
+            "queue_wait_ms": 0.006,
+            "prompt_eval_ms": 23.747,
+            "token_gen_ms": 3474.472,
+            "json_decode_ms": 0.043,
+            "grounding_and_lowering_ms": 1.55,
+            "wire_normalize_ms": 0.187,
+            "server_load_time_ms": 0.0,
+            "slm_inference_ms": 3501.1,
+            "grammar_retry_ms": 0.0,
+            "grammar_retry_used": false,
+            "prompt_tokens": 1000,
+            "completion_tokens": 141,
+            "cached_prompt_tokens": 999,
+            "tokens_per_sec": 40.29
+          },
+          "combined_rss_mib": 967.69
+        },
+        {
+          "ok": true,
+          "e2e_ms": 1781.75,
+          "stage_timings_ms": {
+            "preprocessing_ms": 16.737,
+            "normalizer_ms": 1.137,
+            "local_parser_ms": 15.032,
+            "cache_lookup_ms": 0.0,
+            "clause_context_ms": 0.307,
+            "prompt_build_ms": 0.157,
+            "grammar_build_ms": 0.268,
+            "queue_wait_ms": 0.005,
+            "prompt_eval_ms": 245.795,
+            "token_gen_ms": 1511.496,
+            "json_decode_ms": 0.044,
+            "grounding_and_lowering_ms": 1.803,
+            "wire_normalize_ms": 0.193,
+            "server_load_time_ms": 0.0,
+            "slm_inference_ms": 1760.95,
+            "grammar_retry_ms": 0.0,
+            "grammar_retry_used": false,
+            "prompt_tokens": 1000,
+            "completion_tokens": 63,
+            "cached_prompt_tokens": 897,
+            "tokens_per_sec": 41.02
+          },
+          "combined_rss_mib": 967.86
+        },
+        {
+          "ok": true,
+          "e2e_ms": 2623.74,
+          "stage_timings_ms": {
+            "preprocessing_ms": 26.315,
+            "normalizer_ms": 1.409,
+            "local_parser_ms": 24.186,
+            "cache_lookup_ms": 0.0,
+            "clause_context_ms": 0.316,
+            "prompt_build_ms": 0.156,
+            "grammar_build_ms": 0.274,
+            "queue_wait_ms": 0.005,
+            "prompt_eval_ms": 292.342,
+            "token_gen_ms": 2298.117,
+            "json_decode_ms": 0.036,
+            "grounding_and_lowering_ms": 1.986,
+            "wire_normalize_ms": 0.155,
+            "server_load_time_ms": 0.0,
+            "slm_inference_ms": 2593.32,
+            "grammar_retry_ms": 0.0,
+            "grammar_retry_used": false,
+            "prompt_tokens": 1007,
+            "completion_tokens": 97,
+            "cached_prompt_tokens": 898,
+            "tokens_per_sec": 41.77
+          },
+          "combined_rss_mib": 968.07
+        },
+        {
+          "ok": true,
+          "e2e_ms": 2803.38,
+          "stage_timings_ms": {
+            "preprocessing_ms": 15.492,
+            "normalizer_ms": 1.357,
+            "local_parser_ms": 13.37,
+            "cache_lookup_ms": 0.0,
+            "clause_context_ms": 0.329,
+            "prompt_build_ms": 0.16,
+            "grammar_build_ms": 0.276,
+            "queue_wait_ms": 0.005,
+            "prompt_eval_ms": 298.299,
+            "token_gen_ms": 2481.056,
+            "json_decode_ms": 0.046,
+            "grounding_and_lowering_ms": 3.376,
+            "wire_normalize_ms": 0.229,
+            "server_load_time_ms": 0.0,
+            "slm_inference_ms": 2782.21,
+            "grammar_retry_ms": 0.0,
+            "grammar_retry_used": false,
+            "prompt_tokens": 1022,
+            "completion_tokens": 106,
+            "cached_prompt_tokens": 898,
+            "tokens_per_sec": 42.32
+          },
+          "combined_rss_mib": 968.19
+        },
+        {
+          "ok": true,
+          "e2e_ms": 3695.84,
+          "stage_timings_ms": {
+            "preprocessing_ms": 2.618,
+            "normalizer_ms": 1.557,
+            "local_parser_ms": 0.314,
+            "cache_lookup_ms": 0.0,
+            "clause_context_ms": 0.335,
+            "prompt_build_ms": 0.184,
+            "grammar_build_ms": 0.231,
+            "queue_wait_ms": 0.004,
+            "prompt_eval_ms": 261.221,
+            "token_gen_ms": 3425.289,
+            "json_decode_ms": 0.038,
+            "grounding_and_lowering_ms": 1.766,
+            "wire_normalize_ms": 0.185,
+            "server_load_time_ms": 0.0,
+            "slm_inference_ms": 3689.2,
+            "grammar_retry_ms": 0.0,
+            "grammar_retry_used": false,
+            "prompt_tokens": 1000,
+            "completion_tokens": 141,
+            "cached_prompt_tokens": 897,
+            "tokens_per_sec": 40.87
+          },
+          "combined_rss_mib": 967.88
+        },
+        {
+          "ok": true,
+          "e2e_ms": 1766.72,
+          "stage_timings_ms": {
+            "preprocessing_ms": 1.519,
+            "normalizer_ms": 0.896,
+            "local_parser_ms": 0.176,
+            "cache_lookup_ms": 0.0,
+            "clause_context_ms": 0.199,
+            "prompt_build_ms": 0.109,
+            "grammar_build_ms": 0.128,
+            "queue_wait_ms": 0.003,
+            "prompt_eval_ms": 305.004,
+            "token_gen_ms": 1454.647,
+            "json_decode_ms": 0.034,
+            "grounding_and_lowering_ms": 0.532,
+            "wire_normalize_ms": 0.191,
+            "server_load_time_ms": 0.0,
+            "slm_inference_ms": 1762.71,
+            "grammar_retry_ms": 0.0,
+            "grammar_retry_used": false,
+            "prompt_tokens": 1000,
+            "completion_tokens": 63,
+            "cached_prompt_tokens": 897,
+            "tokens_per_sec": 42.62
+          },
+          "combined_rss_mib": 968.0
+        },
+        {
+          "ok": true,
+          "e2e_ms": 2607.01,
+          "stage_timings_ms": {
+            "preprocessing_ms": 1.787,
+            "normalizer_ms": 0.935,
+            "local_parser_ms": 0.26,
+            "cache_lookup_ms": 0.0,
+            "clause_context_ms": 0.278,
+            "prompt_build_ms": 0.146,
+            "grammar_build_ms": 0.183,
+            "queue_wait_ms": 0.003,
+            "prompt_eval_ms": 287.67,
+            "token_gen_ms": 2311.175,
+            "json_decode_ms": 0.036,
+            "grounding_and_lowering_ms": 0.919,
+            "wire_normalize_ms": 0.154,
+            "server_load_time_ms": 0.0,
+            "slm_inference_ms": 2602.02,
+            "grammar_retry_ms": 0.0,
+            "grammar_retry_used": false,
+            "prompt_tokens": 1007,
+            "completion_tokens": 97,
+            "cached_prompt_tokens": 898,
+            "tokens_per_sec": 41.54
+          },
+          "combined_rss_mib": 968.06
+        },
+        {
+          "ok": true,
+          "e2e_ms": 2874.5,
+          "stage_timings_ms": {
+            "preprocessing_ms": 3.303,
+            "normalizer_ms": 1.777,
+            "local_parser_ms": 0.464,
+            "cache_lookup_ms": 0.0,
+            "clause_context_ms": 0.578,
+            "prompt_build_ms": 0.17,
+            "grammar_build_ms": 0.245,
+            "queue_wait_ms": 0.004,
+            "prompt_eval_ms": 285.84,
+            "token_gen_ms": 2577.818,
+            "json_decode_ms": 0.081,
+            "grounding_and_lowering_ms": 1.425,
+            "wire_normalize_ms": 0.165,
+            "server_load_time_ms": 0.0,
+            "slm_inference_ms": 2867.57,
+            "grammar_retry_ms": 0.0,
+            "grammar_retry_used": false,
+            "prompt_tokens": 1022,
+            "completion_tokens": 106,
+            "cached_prompt_tokens": 898,
+            "tokens_per_sec": 40.73
+          },
+          "combined_rss_mib": 968.33
+        }
+      ]
+    },
+    "slm_warm_cached": {
+      "n": 10,
+      "p50_ms": 1.632,
+      "p95_ms": 1.803
+    },
+    "concurrent_4_slm_probe": {
+      "total_wall_ms": 10651.55,
+      "throughput_req_per_min": 22.53,
+      "max_queue_wait_ms": 7735.281,
+      "results": [
+        {
+          "ok": true,
+          "wall_ms": 3389.04,
+          "queue_wait_ms": 0.003,
+          "inference_ms": 3375.85,
+          "error": null
+        },
+        {
+          "ok": true,
+          "wall_ms": 5167.28,
+          "queue_wait_ms": 3384.87,
+          "inference_ms": 1777.89,
+          "error": null
+        },
+        {
+          "ok": true,
+          "wall_ms": 7739.95,
+          "queue_wait_ms": 5163.423,
+          "inference_ms": 2571.64,
+          "error": null
+        },
+        {
+          "ok": true,
+          "wall_ms": 10643.66,
+          "queue_wait_ms": 7735.281,
+          "inference_ms": 2902.53,
+          "error": null
+        }
+      ]
+    },
+    "runtime_status_before_shutdown": {
+      "runtime_version": "local-slm-runtime/3",
+      "platform_key": "win-cpu-x64",
+      "cache_dir": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm",
+      "server_alive": true,
+      "server_pid": 36580,
+      "port": 63661,
+      "active_model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+      "active_ctx_size": 2048,
+      "active_threads": 6,
+      "batch_size": 512,
+      "ubatch_size": 512,
+      "parallel_slots": 1,
+      "queue_depth": 0,
+      "max_queue": 4,
+      "last_load_ms": 768.25,
+      "crash_recovery_count": 0,
+      "timeout_recovery_count": 0,
+      "model1_semantic_fingerprint": "f4b41f69dd324176eca42ed15c065316f08ac436c80af347dfb88b8561fe5bd9",
+      "python_memory": {
+        "pid": 17980,
+        "working_set_bytes": 69046272,
+        "peak_working_set_bytes": 74416128,
+        "private_bytes": 56897536,
+        "working_set_mib": 65.85,
+        "peak_working_set_mib": 70.97,
+        "private_mib": 54.26
+      },
+      "server_memory": {
+        "pid": 36580,
+        "working_set_bytes": 946401280,
+        "peak_working_set_bytes": 968110080,
+        "private_bytes": 607227904,
+        "working_set_mib": 902.56,
+        "peak_working_set_mib": 923.26,
+        "private_mib": 579.1
+      }
+    }
+  },
+  "before_vs_after_delta": {
+    "cold_start_total_ms": {
+      "before": 7099.73,
+      "after": 6872.34
+    },
+    "det_uncached_e2e_p50_ms": {
+      "before": 34.516,
+      "after": 35.22
+    },
+    "det_uncached_e2e_p95_ms": {
+      "before": 46.701,
+      "after": 52.697
+    },
+    "det_cached_e2e_p50_ms": {
+      "before": 22.982,
+      "after": 22.787
+    },
+    "slm_warm_uncached_e2e_p50_ms": {
+      "before": 3038.14,
+      "after": 2803.38
+    },
+    "slm_warm_uncached_e2e_p95_ms": {
+      "before": 4197.21,
+      "after": 3695.84
+    },
+    "slm_warm_cached_p50_ms": {
+      "before": 1.124,
+      "after": 1.632
+    },
+    "slm_warm_cached_p95_ms": {
+      "before": 1.529,
+      "after": 1.803
+    },
+    "slm_cache_hit_speedup_factor": 0.69,
+    "combined_rss_mib": {
+      "before": 964.55,
+      "after": 965.66
+    },
+    "concurrent_4_slm_wall_ms": {
+      "before": 12193.81,
+      "after": 10651.55
+    },
+    "concurrent_4_slm_throughput_rpm": {
+      "before": 19.68,
+      "after": 22.53
+    },
+    "holdout7_e2e_det_p50_ms": 22.88,
+    "holdout7_e2e_slm_fallback_count": {
+      "before_c158": 15,
+      "after_session1": 3
+    }
+  },
+  "cpu_thread_sweep_axov9": {
+    "threads_4": {
+      "threads": 4,
+      "n": 4,
+      "e2e_ms": [
+        3728.79,
+        1953.31,
+        2775.26,
+        3216.35
+      ],
+      "e2e_median_ms": 2995.81,
+      "e2e_mean_ms": 2918.43,
+      "prompt_eval_median_ms": 280.52,
+      "token_gen_median_ms": 2666.51,
+      "tokens_per_sec_median": 37.89
+    },
+    "threads_6": {
+      "threads": 6,
+      "n": 4,
+      "e2e_ms": [
+        3377.57,
+        1807.45,
+        2684.85,
+        3050.62
+      ],
+      "e2e_median_ms": 2867.73,
+      "e2e_mean_ms": 2730.12,
+      "prompt_eval_median_ms": 313.47,
+      "token_gen_median_ms": 2525.74,
+      "tokens_per_sec_median": 41.08
+    },
+    "threads_8": {
+      "threads": 8,
+      "n": 4,
+      "e2e_ms": [
+        3231.56,
+        1651.15,
+        2490.67,
+        2673.36
+      ],
+      "e2e_median_ms": 2582.02,
+      "e2e_mean_ms": 2511.68,
+      "prompt_eval_median_ms": 240.19,
+      "token_gen_median_ms": 2330.12,
+      "tokens_per_sec_median": 43.48
+    }
+  },
+  "rust_evaluation": {
+    "decision": "RUST_NOT_JUSTIFIED",
+    "evidence": {
+      "slm_llama_cpp_share_of_latency_pct": 98.76,
+      "python_deterministic_uncached_p50_ms": 35.22,
+      "python_parser_p50_ms": 11.831,
+      "python_grounding_lower_p50_ms": 1.766,
+      "rationale": "Over 98-99% of SLM latency is native C++ llama.cpp token generation/prompt evaluation (~2.8-3.8s vs ~1-15ms Python), and deterministic uncached E2E is already ~35ms (parser ~12ms). Introducing a Rust/PyO3 build chain would add cross-platform packaging complexity for <10ms maximum theoretical saving on deterministic paths and <0.5% on SLM paths."
+    }
+  }
+}

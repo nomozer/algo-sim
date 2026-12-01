@@ -1,0 +1,118 @@
+{
+ "measurement_class": "INTERNAL_PROSPECTIVE",
+ "external_ai_calls": 0,
+ "allow_live_ai": "0",
+ "generator": "backend/scripts/construction_policy_pipeline.py",
+ "data_root": "%LOCALAPPDATA%/axo-slm/model2-policy (outside git)",
+ "datasets": [
+  "train_v1",
+  "dev_v1",
+  "corrections_v1",
+  "test_labels"
+ ],
+ "pairs": {
+  "dev~train": {
+   "exact_problem_duplicates": 0,
+   "structural_fingerprint_overlap": 0,
+   "family_overlap": []
+  },
+  "dev~test": {
+   "exact_problem_duplicates": 0,
+   "structural_fingerprint_overlap": 0,
+   "family_overlap": []
+  },
+  "test~train": {
+   "exact_problem_duplicates": 0,
+   "structural_fingerprint_overlap": 0,
+   "family_overlap": []
+  },
+  "train_v1~dev_v1": {
+   "identical_decision_context_rate": 0.0184,
+   "shared_state_signatures": 0,
+   "shared_problem_ids": 0
+  },
+  "train_v1~corrections_v1": {
+   "identical_decision_context_rate": 0.0195,
+   "shared_state_signatures": 0,
+   "shared_problem_ids": 0
+  },
+  "train_v1~test_labels": {
+   "identical_decision_context_rate": 0.0079,
+   "shared_state_signatures": 0,
+   "shared_problem_ids": 0
+  },
+  "dev_v1~corrections_v1": {
+   "identical_decision_context_rate": 0.3052,
+   "shared_state_signatures": 154,
+   "shared_problem_ids": 27
+  },
+  "dev_v1~test_labels": {
+   "identical_decision_context_rate": 0.0317,
+   "shared_state_signatures": 42,
+   "shared_problem_ids": 0
+  },
+  "corrections_v1~test_labels": {
+   "identical_decision_context_rate": 0.0119,
+   "shared_state_signatures": 27,
+   "shared_problem_ids": 0
+  }
+ },
+ "near_duplicate_family_notes": [
+  "F2_square_prism is a special case of F1_cuboid (both train).",
+  "F4/F5 differ only by square vs rectangle base (both train).",
+  "F8 (dev) and F4 (train) share a square base but differ in apex placement (regular vs perpendicular edge).",
+  "Test families are triangle-based; dev F6 is the only triangle family seen before test (by V2 via corrections only)."
+ ],
+ "oracle_leakage": "features are computed from planner state + candidate action only; no answer, oracle value, case id or label name enters FEATURE_NAMES",
+ "shared_state_signature_note": "PlannerSearchState.canonical_state_signature hashes affine chart coordinates only; the engine charts every tetrahedron/prism in the same affine frame and puts the shape in the Gram metric, so different families can share signatures without sharing a problem. Features are metric-blind as well.",
+ "quality": {
+  "train_v1": {
+   "independent_problems": 133,
+   "structural_fingerprints": 98,
+   "states": 1859,
+   "rankable_states": 328,
+   "candidate_actions": 6849,
+   "label_counts": {
+    "PREFERRED_VERIFIED": 1386,
+    "VALID_LOWER_VALUE": 4864,
+    "REJECTED_INVALID": 599
+   },
+   "taxonomy_problem_counts": {
+    "ELIGIBLE": 157,
+    "D_BUDGET_EXHAUSTED_UNPROVEN": 3
+   }
+  },
+  "dev_v1": {
+   "independent_problems": 61,
+   "structural_fingerprints": 35,
+   "states": 845,
+   "rankable_states": 163,
+   "candidate_actions": 3090,
+   "label_counts": {
+    "PREFERRED_VERIFIED": 807,
+    "VALID_LOWER_VALUE": 1842,
+    "REJECTED_INVALID": 441
+   },
+   "taxonomy_problem_counts": {
+    "ELIGIBLE": 79,
+    "D_BUDGET_EXHAUSTED_UNPROVEN": 1
+   }
+  },
+  "test_labels": {
+   "independent_problems": 101,
+   "structural_fingerprints": 75,
+   "states": 1305,
+   "rankable_states": 252,
+   "candidate_actions": 5312,
+   "label_counts": {
+    "PREFERRED_VERIFIED": 1110,
+    "VALID_LOWER_VALUE": 4010,
+    "REJECTED_INVALID": 192
+   },
+   "taxonomy_problem_counts": {
+    "ELIGIBLE": 115,
+    "D_BUDGET_EXHAUSTED_UNPROVEN": 5
+   }
+  }
+ }
+}

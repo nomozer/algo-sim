@@ -1,0 +1,102 @@
+{
+ "schema": "axo-frontend-deployment-regression/1",
+ "subject": "eb9e7254e",
+ "build": "npm run build PASS (tsc -b + vite build) on an isolated npm ci; production bundle contains no localhost URL",
+ "vitest": "192/192 files, 2313/2313 tests (Full T3, includes vercel-config.test.ts and main's landing / sidebar tests)",
+ "vercel_config": "frontend/vercel.json: SPA rewrite for every path except /api, /assets and files with an extension; security headers; immutable hashed assets",
+ "routing_through_vercel_rewrite": [
+  "/ 200 text/html; charset=utf-8",
+  "/about 200 text/html; charset=utf-8",
+  "/app 200 text/html; charset=utf-8",
+  "/login 200 text/html; charset=utf-8",
+  "/admin 200 text/html; charset=utf-8",
+  "/gioi-thieu 200 text/html; charset=utf-8",
+  "/about?preview=landing-v14 200 text/html; charset=utf-8",
+  "/app/geometry/some-deep-link 200 text/html; charset=utf-8",
+  "/assets/does-not-exist.js 404 text/plain",
+  "/favicon.svg 200 image/svg+xml",
+  "/api/health 200 application/json"
+ ],
+ "landing": {
+  "cutover_pass": true,
+  "responsive": [
+   {
+    "viewport": "1920x1080",
+    "overflowX": 0,
+    "brokenImgs": 0,
+    "pass": true
+   },
+   {
+    "viewport": "1440x900",
+    "overflowX": 0,
+    "brokenImgs": 0,
+    "pass": true
+   },
+   {
+    "viewport": "1366x768",
+    "overflowX": 0,
+    "brokenImgs": 0,
+    "pass": true
+   },
+   {
+    "viewport": "768x1024",
+    "overflowX": 0,
+    "brokenImgs": 0,
+    "pass": true
+   },
+   {
+    "viewport": "390x844",
+    "overflowX": 0,
+    "brokenImgs": 0,
+    "pass": true
+   },
+   {
+    "viewport": "375x812",
+    "overflowX": 0,
+    "brokenImgs": 0,
+    "pass": true
+   },
+   {
+    "viewport": "320x700",
+    "overflowX": 0,
+    "brokenImgs": 0,
+    "pass": true
+   }
+  ]
+ },
+ "auth_flows": {
+  "loginLabel": "Email hoặc tên đăng nhập",
+  "forgotHasFakeForm": false,
+  "publicAdminRegStatus": 403,
+  "studentLoginPath": "/app",
+  "studentReloadOk": true,
+  "studentOnLanding": {
+   "hasAvatar": false,
+   "hasName": false,
+   "cta": "Vào ứng dụng"
+  },
+  "studentAdminApiStatus": 403,
+  "postLogout": {
+   "pathname": "/app",
+   "hasGuestBtn": true,
+   "leakedName": false,
+   "historyStatus": 401
+  },
+  "backAfterLogoutSafe": {
+   "hasUserBtn": false,
+   "leakedName": false
+  },
+  "pass": true
+ },
+ "admin": true,
+ "workspace_scene3d": "FINAL_BROWSER_ACCEPTANCE_REPORT.json (Tier B 3/3, Tier C-offline 3/3)",
+ "not_measured": [
+  "a real Vercel preview / production deployment",
+  "the VPS backend behind TLS"
+ ],
+ "backend_deployment_config": {
+  "Dockerfile": "non-root user, healthcheck, alembic preflight + upgrade at start",
+  "compose": "unchanged contract (main 3cdc68cc3)",
+  "worker_startup": "lazy; pre-spawned only when a construction path is on"
+ }
+}

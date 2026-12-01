@@ -1,0 +1,37 @@
+{
+ "schema_version": "model2-security-fallback-report/1",
+ "suite": "backend/tests/geometry/test_construction_policy.py (19 tests) + backend/tests/geometry/test_needle3_model2_advisor.py (21 Needle 3 scenarios, unchanged)",
+ "result": "19/19 PASS (policy) ; 21/21 PASS (Needle 3), run 2026-11-26 on the Session 2 worktree",
+ "design_guarantees": [
+  "The policy receives only list[list[float]] features (asserted: seen types ⊆ {list, float}); it never holds PlannerSearchState, so it cannot mutate geometry, premises or coordinates.",
+  "The policy cannot add, drop or invent actions: it returns one score per planner-generated candidate; a score vector that does not align with the candidate set is rejected (UNKNOWN_ACTION_IDS).",
+  "Every child is produced by execute_operator (exact kernel); every plan is replayed L0–L4 by verify_full_proof_and_scene before it can be served.",
+  "Weights are frozen at load; scoring does not modify the artifact (asserted deep-equal before/after).",
+  "Any runtime fault disables guidance for the rest of the search (deterministic M0 order); a guided search that exhausts its budget is re-run with M0 (plan_with_policy_fallback)."
+ ],
+ "fault_injection": [
+  {"scenario": "missing model artifact", "test": "test_artifact_missing_corrupt_nan_and_pin", "result": "MISSING_MODEL_ARTIFACT"},
+  {"scenario": "corrupted weights (not JSON)", "test": "test_artifact_missing_corrupt_nan_and_pin", "result": "CORRUPTED_WEIGHTS"},
+  {"scenario": "NaN weight with re-signed payload", "test": "test_artifact_missing_corrupt_nan_and_pin", "result": "CORRUPTED_WEIGHTS"},
+  {"scenario": "incorrect checksum (tampered weight)", "test": "test_artifact_faults_are_rejected[CHECKSUM_MISMATCH]", "result": "CHECKSUM_MISMATCH"},
+  {"scenario": "file sha256 pin mismatch", "test": "test_artifact_missing_corrupt_nan_and_pin / test_env_loader_fails_closed", "result": "CHECKSUM_MISMATCH ⇒ deterministic planner"},
+  {"scenario": "incompatible feature schema", "test": "test_artifact_faults_are_rejected[INCOMPATIBLE_FEATURE_SCHEMA] + wrong-dim score", "result": "INCOMPATIBLE_FEATURE_SCHEMA"},
+  {"scenario": "incompatible operator contract", "test": "test_artifact_faults_are_rejected[INCOMPATIBLE_OPERATOR_CONTRACT]", "result": "INCOMPATIBLE_OPERATOR_CONTRACT"},
+  {"scenario": "incompatible artifact schema", "test": "test_artifact_faults_are_rejected[INCOMPATIBLE_ARTIFACT_SCHEMA]", "result": "INCOMPATIBLE_ARTIFACT_SCHEMA"},
+  {"scenario": "missing weights checksum", "test": "test_artifact_faults_are_rejected[CORRUPTED_WEIGHTS]", "result": "CORRUPTED_WEIGHTS"},
+  {"scenario": "model not configured / invalid beta", "test": "test_env_loader_fails_closed", "result": "MODEL_ARTIFACT_NOT_CONFIGURED / INVALID_POLICY_BETA ⇒ deterministic planner"},
+  {"scenario": "NaN / Infinity scores", "test": "test_guide_runtime_faults_disable_guidance, test_adversarial_and_faulty_policies_never_change_answers", "result": "NON_FINITE_SCORES ⇒ M0 order, answers unchanged"},
+  {"scenario": "unknown / misaligned action ids", "test": "test_guide_runtime_faults_disable_guidance", "result": "UNKNOWN_ACTION_IDS"},
+  {"scenario": "model load / runtime failure", "test": "test_guide_runtime_faults_disable_guidance", "result": "POLICY_RUNTIME_FAULT"},
+  {"scenario": "model runtime timeout", "test": "test_guide_runtime_faults_disable_guidance", "result": "POLICY_TIMEOUT"},
+  {"scenario": "empty action candidates", "test": "test_guide_runtime_faults_disable_guidance", "result": "no call, guidance stays enabled"},
+  {"scenario": "forbidden geometry mutation", "test": "test_adversarial_and_faulty_policies_never_change_answers", "result": "structurally impossible (policy sees floats only)"},
+  {"scenario": "excessive action repetition / adversarial priority (beta=50, anti-goal)", "test": "test_adversarial_and_faulty_policies_never_change_answers", "result": "terminates within max_expanded_states; same status/answers/L0–L4 as M0 on 4 goal kinds"},
+  {"scenario": "guided search exhausts budget", "test": "test_fallback_restores_deterministic_search_after_budget_exhaustion", "result": "re-run with M0; telemetry.policy_fallback recorded"},
+  {"scenario": "invalid graph dependency / invalid step proposal", "test": "existing test_dynamic_construction_runtime.py + test_needle3_model2_advisor.py (validate_model2_action, MODEL2_DEPENDENCY_VIOLATION, 422 MODEL2_SECURITY_BOUNDARY_VIOLATION)", "result": "unchanged PASS"},
+  {"scenario": "dataset poisoning / invalid training label / unverified corrective experience", "test": "test_dataset_poisoning_guard", "result": "dropped: UNVERIFIED_PROVENANCE, INVALID_TRAINING_LABEL, NON_FINITE_OR_WRONG_DIM_FEATURE"},
+  {"scenario": "failed promotion gate", "test": "registry promotion_status + product default", "result": "no automatic deployment: AXO_MODEL2_ADVISOR_MODE stays 'off'; a model is used only when an operator sets trained_policy + path + sha256 pin"}
+ ],
+ "systematic_wrong_action_recovery": "see DYNAMIC_MULTISTEP_PLANNING_BENCHMARK.json arm v2_negated (negated V2 weights on the frozen test split)",
+ "privacy": "No user text is collected (ExperienceLog is attached only by the offline pipeline to synthetic/benchmark problems); no telemetry, no external calls, no API keys; ALLOW_LIVE_AI=0 throughout."
+}

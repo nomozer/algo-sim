@@ -1,0 +1,11 @@
+/ 200 text/html; charset=utf-8
+/about 200 text/html; charset=utf-8
+/app 200 text/html; charset=utf-8
+/login 200 text/html; charset=utf-8
+/admin 200 text/html; charset=utf-8
+/gioi-thieu 200 text/html; charset=utf-8
+/about?preview=landing-v14 200 text/html; charset=utf-8
+/app/geometry/some-deep-link 200 text/html; charset=utf-8
+/assets/does-not-exist.js 404 text/plain
+/favicon.svg 200 image/svg+xml
+/api/health 200 application/json

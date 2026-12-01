@@ -169,10 +169,12 @@ def test_02_request_cannot_exceed_remaining_usd_and_marks_incomplete_paired_eval
             },
         }, request=req)
 
-    from app.ai import gemini
-
     async def fake_llm_only_wire(text: str, key: str) -> dict:
-        await gemini.call_gemini(key, "transcribe", text)
+        async with httpx.AsyncClient() as client:
+            await client.post(
+                "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+                json={"contents": [{"parts": [{"text": text}]}], "generationConfig": {}},
+            )
         return {"status": "unsupported", "failure_category": "capability_gap"}
 
     monkeypatch.setenv("ALLOW_LIVE_AI", "1")
@@ -290,7 +292,7 @@ def test_06_http_error_statuses_400_429_500_recorded_and_charged_conservatively(
 
 # 7. Concurrent reservations (threads + asyncio) never overspend campaign_max_usd or exceed campaign_max_requests
 def test_07_concurrent_reservations_never_overspend_or_exceed_request_cap(tmp_path):
-    from app.ai import gemini
+    from app.ai import api_budget
 
     corpus_path = _make_1_case_corpus(tmp_path)
     # Part A: USD-constrained concurrency: campaign_max_usd = 0.50, each request worst-case ~0.164 -> at most 3 fit!
@@ -306,7 +308,7 @@ def test_07_concurrent_reservations_never_overspend_or_exceed_request_cap(tmp_pa
         barrier.wait()
         try:
             ticket = budget_usd.begin_send(uncapped_payload)
-        except gemini.BudgetExceeded:
+        except api_budget.BudgetExceeded:
             return False
         try:
             with lock:
@@ -330,7 +332,7 @@ def test_07_concurrent_reservations_never_overspend_or_exceed_request_cap(tmp_pa
     async def async_worker():
         try:
             ticket = budget_req.begin_send({"generationConfig": {"maxOutputTokens": 8192}})
-        except gemini.BudgetExceeded:
+        except api_budget.BudgetExceeded:
             return False
         await asyncio.sleep(0.005)
         budget_req.finish_send(ticket, response=None, error="SimulatedTimeout")
@@ -347,7 +349,7 @@ def test_07_concurrent_reservations_never_overspend_or_exceed_request_cap(tmp_pa
 
 # 8. Exact Decimal arithmetic prevents IEEE-754 floating-point rounding overshoot
 def test_08_exact_decimal_arithmetic_prevents_float_rounding_overshoot(tmp_path):
-    from app.ai import gemini
+    from app.ai import api_budget
 
     corpus_path = _make_1_case_corpus(tmp_path)
     payload = {"generationConfig": {"maxOutputTokens": 1000}}
@@ -364,7 +366,7 @@ def test_08_exact_decimal_arithmetic_prevents_float_rounding_overshoot(tmp_path)
     for _ in range(2):
         t = budget.begin_send(payload)
         budget.finish_send(t, response=None, error="Timeout")
-    with pytest.raises(gemini.BudgetExceeded):
+    with pytest.raises(api_budget.BudgetExceeded):
         budget.begin_send(payload)
 
 

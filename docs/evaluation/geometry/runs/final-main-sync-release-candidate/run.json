@@ -1,0 +1,69 @@
+{
+ "schema": "axo-run/1",
+ "wave_id": "AXO_FINAL_MAIN_SYNC_RELEASE_CANDIDATE",
+ "run_id": "final-main-sync-release-candidate",
+ "date": "2026-11-27",
+ "branch": "feat/axo-coordinated-hybrid-integration",
+ "worktree": "simulation-intent-slm-recovery (WT3)",
+ "start": "7528dddca",
+ "main_merged": "9809ece5c",
+ "origin_main_at_audit": "3cdc68cc3",
+ "commits": {
+  "merge_main": "4aad4bd84",
+  "governance_reanchor": "7910681a2",
+  "freeze": "b0bb8e8fa",
+  "template_rebind": "31b3352cb",
+  "publication_audit": [
+   "9034408be",
+   "70bd38607",
+   "eb9e7254e"
+  ],
+  "full_t3_subject": "eb9e7254e",
+  "harness_fix": "1f998ca7b",
+  "docs": "the run commit(s) after 1f998ca7b"
+ },
+ "owner_decisions": [
+  "merge main into WT3 and keep main still",
+  "PENDING scoped publication entries + owner command",
+  "keep CACHE 159 and re-freeze",
+  "start Docker for the Linux confirmation"
+ ],
+ "external_ai_calls": 0,
+ "allow_live_ai": "0",
+ "external_services": [
+  "npm registry (npm audit, dependency metadata only)",
+  "PyPI/OSV (pip-audit, dependency metadata only)"
+ ],
+ "test_environment": {
+  "python": "D:/tmp/claude-rc-venv (3.12.10, receipts/test_environment_freeze.txt, Pillow 13.0.0)",
+  "node": "isolated npm ci in WT3/frontend (the junction to the main worktree's node_modules removed; that install was not touched)",
+  "vitest_note": "must start from an upper-case drive path (D:\\) with a real node_modules in the worktree",
+  "docker": "Docker Desktop 29.9.2 started and stopped; image axo-backend:rc-eb9e7254e"
+ },
+ "not_changed": [
+  "main",
+  "origin",
+  "Session 1 / Session 2 worktrees",
+  "CACHE_VERSION",
+  "cache_identity.lock.json",
+  "registry.py",
+  "shared backend/.venv",
+  "the main worktree's node_modules",
+  "historical manifests and logs"
+ ],
+ "results": {
+  "full_t3": "FULL_PRODUCT_GATE_PASS on eb9e7254e (first attempt INVALID_ENVIRONMENT kept)",
+  "worker_confirmation": "G1-G9 PASS",
+  "linux": "2cpu/1 worker and 4cpu/2 workers measured in container",
+  "browser": "batch 2 6/6 + landing/auth/admin PASS (earlier attempts kept)",
+  "publication": "BLOCKED pending owner approval of 12 scoped entries",
+  "release_candidate": "PASS_WITH_PUBLICATION_PENDING"
+ },
+ "deviations": [
+  "Full T3 attempt 1 invalid (vitest runner, lower-case drive cwd)",
+  "E2E batch 1 invalid (harness Host rewrite vs CSRF guard); batch 1 aborted after diagnosis",
+  "landing harness attempts 1-3 failed on test setup (gateway Host, missing test student, mis-encoded name)",
+  "Linux: 2 repetitions, client inside the container",
+  "Windows confirmation: 3 repetitions, ~1 core of other agents' load"
+ ]
+}

@@ -1,0 +1,143 @@
+{
+  "schema": "axo-publication-security-reaudit/1",
+  "generated_at_utc": "2026-11-30T12:00:31Z",
+  "head_commit": "1a3acf8213d8135dfb067eaa7ad83e6e34706597",
+  "branch": "feat/axo-coordinated-hybrid-integration",
+  "historical_publication_exceptions": {
+    "path": "docs/evaluation/geometry/runs/publication-safety-remediation/publication_exceptions.json",
+    "total_entries": 53,
+    "pending_owner_decision_count": 39,
+    "approved_by_user_count": 14,
+    "all_pending": false,
+    "publication_exceptions_modified": false
+  },
+  "new_password_blob_audit": {
+    "blob_sha1": "32ee88c2b545aeaba570c755d04ff690fa432d96",
+    "sha256": "4fba52bd37c0f7789008aea23f1a6cbfb0bfbf304f736e3440ce6858fdcf08c8",
+    "bytes": 1889,
+    "path": "docs/evaluation/geometry/runs/production-runtime-default-cutover/tools/run_linux_arm.sh",
+    "rules": [
+      "HARDCODED_PASSWORD"
+    ],
+    "matched_lines": [
+      16
+    ],
+    "head_remediated": true,
+    "introducing_commit": "11f3e6339cc2d5057948bdc2b8e544f10669b497",
+    "head_remediation_commit": "30a8a7eb2d4bc605b3a903a27879303865f94b27",
+    "commits_touching_blob": [
+      {
+        "commit": "30a8a7eb2d4bc605b3a903a27879303865f94b27",
+        "date": "2026-11-28T21:13:04+07:00",
+        "subject": "eval(acceptance): record Phase G/N acceptance and remediate run_linux_arm.sh credential literal at HEAD"
+      },
+      {
+        "commit": "11f3e6339cc2d5057948bdc2b8e544f10669b497",
+        "date": "2026-11-28T17:50:00+07:00",
+        "subject": "eval(linux-model1): in-container acceptance harness and shutdown-leak probes"
+      }
+    ],
+    "already_public_on_origin_main": false,
+    "classification": "SYNTHETIC_TEST_CREDENTIAL",
+    "context_signals": {
+      "admin_password_env_interpolation": true,
+      "example_invalid_admin_email": true,
+      "ephemeral_container_tmp_sqlite": true,
+      "disposable_docker_network_none": true,
+      "matches_main_dotenv_admin_password": false,
+      "used_in_production": false
+    },
+    "remediation_note": "HEAD was remediated in 30a8a7eb2d4bc605b3a903a27879303865f94b27 (admin_pw assigned via od without quoted literal). Historical blob remains reachable in pre-takeover commit range 05afc3d5d..HEAD because Git history is preserved without rewriting.",
+    "owner_exception_proposal": {
+      "path": "docs/evaluation/geometry/runs/production-runtime-default-cutover/tools/run_linux_arm.sh",
+      "blob": "32ee88c2b545aeaba570c755d04ff690fa432d96",
+      "sha256": "4fba52bd37c0f7789008aea23f1a6cbfb0bfbf304f736e3440ce6858fdcf08c8",
+      "bytes": 1889,
+      "rules": [
+        "HARDCODED_PASSWORD"
+      ],
+      "category": "SYNTHETIC_TEST_CREDENTIAL",
+      "scope": "HISTORY_ONLY",
+      "first_commit": "11f3e6339cc2d5057948bdc2b8e544f10669b497",
+      "already_public_on_origin_main": false,
+      "owner_decision": "PENDING_OWNER_DECISION",
+      "proposed_action": "Owner may either add this exact immutable exception entry to docs/evaluation/geometry/runs/publication-safety-remediation/publication_exceptions.json with owner approval, or authorize targeted history squashing before push to main. Agent did NOT write APPROVED_BY_USER or rewrite history."
+    }
+  },
+  "safety_scans": {
+    "head_tree": {
+      "args": [
+        "--head"
+      ],
+      "exit_code": 1,
+      "summary_line": "SUMMARY scanned=35208 messages=0 violations=336 pending_exception=336 verdict=BLOCKED",
+      "total_violation_lines": 336,
+      "pending_exception_lines": 336,
+      "unexcepted_violation_lines": 0,
+      "unexcepted_violations": [],
+      "verdict": "BLOCKED"
+    },
+    "takeover_range_4154fbff1_HEAD": {
+      "args": [
+        "--range",
+        "4154fbff1..HEAD"
+      ],
+      "exit_code": 0,
+      "summary_line": "SUMMARY scanned=111 messages=21 violations=0 pending_exception=0 verdict=PASS",
+      "total_violation_lines": 0,
+      "pending_exception_lines": 0,
+      "unexcepted_violation_lines": 0,
+      "unexcepted_violations": [],
+      "verdict": "PASS"
+    },
+    "campaign_range_05afc3d5d_HEAD": {
+      "args": [
+        "--range",
+        "05afc3d5d..HEAD"
+      ],
+      "exit_code": 1,
+      "summary_line": "SUMMARY scanned=126 messages=26 violations=1 pending_exception=0 verdict=BLOCKED",
+      "total_violation_lines": 1,
+      "pending_exception_lines": 0,
+      "unexcepted_violation_lines": 1,
+      "unexcepted_violations": [
+        "VIOLATION rule=HARDCODED_PASSWORD path=docs/evaluation/geometry/runs/production-runtime-default-cutover/tools/run_linux_arm.sh blob=32ee88c2b545aeaba570c755d04ff690fa432d96 line=16"
+      ],
+      "verdict": "BLOCKED"
+    },
+    "origin_main_HEAD": {
+      "args": [
+        "--range",
+        "origin/main..HEAD"
+      ],
+      "exit_code": 1,
+      "summary_line": "SUMMARY scanned=1381 messages=131 violations=241 pending_exception=240 verdict=BLOCKED",
+      "total_violation_lines": 241,
+      "pending_exception_lines": 240,
+      "unexcepted_violation_lines": 1,
+      "unexcepted_violations": [
+        "VIOLATION rule=HARDCODED_PASSWORD path=docs/evaluation/geometry/runs/production-runtime-default-cutover/tools/run_linux_arm.sh blob=32ee88c2b545aeaba570c755d04ff690fa432d96 line=16"
+      ],
+      "verdict": "BLOCKED"
+    }
+  },
+  "admin_image_extraction_handoff": {
+    "endpoint": "POST /api/image/extract",
+    "status": "KNOWN_DEFECT_BLOCKED_ON_MAIN",
+    "reproducer_test": "backend/tests/test_image_extract_role_gate.py",
+    "proposal_doc": "docs/evaluation/geometry/runs/production-runtime-default-cutover/ADMIN_IMAGE_EXTRACTION_PROPOSAL.md",
+    "expected_test_behavior": "3 passed, 1 strict xfailed (turns XPASS once accounts/admin owner lands fix)",
+    "wt3_modified_accounts_code": false
+  },
+  "summary_verdicts": {
+    "HEAD_CLEAN_UNEXCEPTED": true,
+    "TAKEOVER_RANGE_CLEAN": true,
+    "PUSH_READINESS": "BLOCKED",
+    "MAIN_MERGE_READINESS": "BLOCKED",
+    "blockers": [
+      "39 historical PENDING_OWNER_DECISION entries (of 53 total, producing 336 pending lines on HEAD) in publication_exceptions.json",
+      "Pre-takeover blob 32ee88c2b545aeaba570c755d04ff690fa432d96 (SYNTHETIC_TEST_CREDENTIAL) in 05afc3d5d..HEAD and origin/main..HEAD awaiting owner exception or history decision",
+      "Pending targeted live acceptance, source default cutover, CACHE_VERSION=162 lock/freeze, and Final Full T3"
+    ]
+  }
+}

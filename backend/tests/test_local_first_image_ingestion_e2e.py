@@ -28,6 +28,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import io
+import json
 import os
 from pathlib import Path
 from typing import Any
@@ -282,25 +283,35 @@ def test_user_journeys_a_b_c_d_e_end_to_end():
     next_vlm_text = PROBLEM_SABCD_3
     next_vlm_has_diag = True
 
-    async def _fake_vision(_image: NormalizedImage, _api_key: str) -> ImageProblemExtraction:
+    def _fake_vision(image: NormalizedImage) -> str:
         nonlocal vlm_calls
         vlm_calls += 1
-        return ImageProblemExtraction(
-            problem_text_verbatim=next_vlm_text,
-            problem_text_normalized=next_vlm_text,
-            math_expressions=[],
-            named_points=["S", "A", "B", "C", "D"] if next_vlm_text else [],
-            named_lines=["SA"] if next_vlm_text else [],
-            named_planes=["(ABCD)"] if next_vlm_text else [],
-            named_solids=["S.ABCD"] if next_vlm_text else [],
-            given_relations=["SA ⊥ (ABCD)"] if next_vlm_text else [],
-            has_diagram=next_vlm_has_diag,
-            diagram_observations=["Hình chóp S.ABCD"] if next_vlm_has_diag else [],
-            text_diagram_conflicts=[],
-            uncertain_tokens=[],
-            missing_regions=[],
-            confidence=0.96,
+        return json.dumps(
+            ImageProblemExtraction(
+                problem_text_verbatim=next_vlm_text,
+                problem_text_normalized=next_vlm_text,
+                math_expressions=[],
+                named_points=["S", "A", "B", "C", "D"] if next_vlm_text else [],
+                named_lines=["SA"] if next_vlm_text else [],
+                named_planes=["(ABCD)"] if next_vlm_text else [],
+                named_solids=["S.ABCD"] if next_vlm_text else [],
+                given_relations=["SA ⊥ (ABCD)"] if next_vlm_text else [],
+                has_diagram=next_vlm_has_diag,
+                diagram_observations=["Hình chóp S.ABCD"] if next_vlm_has_diag else [],
+                text_diagram_conflicts=[],
+                uncertain_tokens=[],
+                missing_regions=[],
+                confidence=0.96,
+            ).model_dump(),
+            ensure_ascii=False,
         )
+
+    class _DynamicBoundary(IE.LocalImageOcrBoundary):
+        def __init__(self, fn):
+            self._fn = fn
+
+        def extract_text(self, image: NormalizedImage) -> str | None:
+            return self._fn(image)
 
     def _fake_extract_tfn(source_text: str, _extractor):
         nonlocal tfn_calls
@@ -313,8 +324,8 @@ def test_user_journeys_a_b_c_d_e_end_to_end():
 
     with (
         TestClient(app) as client,
-        patch.dict(os.environ, {"ALLOW_LIVE_AI": "1", "GEMINI_API_KEY": "offline-stub-key"}),
-        patch("app.ingestion.image_extraction._goi_provider", side_effect=_fake_vision),
+        patch.dict(os.environ, {"ALLOW_LIVE_AI": "0", "GEMINI_API_KEY": ""}),
+        patch.object(IE, "_LOCAL_OCR_BOUNDARY", _DynamicBoundary(_fake_vision)),
         patch("app.ai.hybrid_offline.extract_typed_fact_next_v2", side_effect=_fake_extract_tfn),
     ):
         sign_in(client)
@@ -390,30 +401,33 @@ def test_user_journeys_a_b_c_d_e_end_to_end():
         IE.EXTRACTION_CACHE.clear()
         vlm_calls = 0
 
-        async def _multi_vision(image: NormalizedImage, _api_key: str) -> ImageProblemExtraction:
+        def _multi_vision(image: NormalizedImage) -> str:
             nonlocal vlm_calls
             vlm_calls += 1
             # Ảnh 1 là chữ đề bài, ảnh 3 (`diag_only_bytes`) là hình vẽ riêng
             is_diag_only = len(image.data) == len(normalize_image(diag_only_bytes, "image/png").data)
             txt = "" if is_diag_only else PROBLEM_SABCD_3
-            return ImageProblemExtraction(
-                problem_text_verbatim=txt,
-                problem_text_normalized=txt,
-                math_expressions=[],
-                named_points=["S", "A", "B", "C", "D"],
-                named_lines=["SA"],
-                named_planes=["(ABCD)"],
-                named_solids=["S.ABCD"],
-                given_relations=["SA ⊥ (ABCD)"],
-                has_diagram=is_diag_only,
-                diagram_observations=["Hình vẽ S.ABCD"] if is_diag_only else [],
-                text_diagram_conflicts=[],
-                uncertain_tokens=[],
-                missing_regions=[],
-                confidence=0.95,
+            return json.dumps(
+                ImageProblemExtraction(
+                    problem_text_verbatim=txt,
+                    problem_text_normalized=txt,
+                    math_expressions=[],
+                    named_points=["S", "A", "B", "C", "D"],
+                    named_lines=["SA"],
+                    named_planes=["(ABCD)"],
+                    named_solids=["S.ABCD"],
+                    given_relations=["SA ⊥ (ABCD)"],
+                    has_diagram=is_diag_only,
+                    diagram_observations=["Hình vẽ S.ABCD"] if is_diag_only else [],
+                    text_diagram_conflicts=[],
+                    uncertain_tokens=[],
+                    missing_regions=[],
+                    confidence=0.95,
+                ).model_dump(),
+                ensure_ascii=False,
             )
 
-        with patch("app.ingestion.image_extraction._goi_provider", side_effect=_multi_vision):
+        with patch.object(IE, "_LOCAL_OCR_BOUNDARY", _DynamicBoundary(_multi_vision)):
             prep_d = asyncio.run(
                 prepare_unified_input(
                     attachments=[

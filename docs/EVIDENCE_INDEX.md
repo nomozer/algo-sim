@@ -1,3 +1,274 @@
+## WAVE_ID = AXO_CANDIDATE_165_RELEASE_SECURITY_AND_MAIN_INTEGRATION_PREP
+
+- `RUN_ID` = candidate-165-release-security-main-integration
+- `REPORT` = docs/evaluation/geometry/runs/candidate-165-release-security-main-integration/FINAL_MASTER_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/candidate-165-release-security-main-integration
+- `START_BASE` = a52dbc20c (WT3 Candidate 165 finalized clean HEAD)
+- `CODE_COMMIT` = pending-release-closure-commit (0 changes to frozen Candidate 165 product files; synced exact 17 already-Owner-approved entries from 07c7a705c into publication_exceptions.json + release security/payload/backup/gate/handoff deliverables)
+- `CLASSIFICATION` = OWNERSHIP_AUDIT + CANDIDATE_165_PRESERVATION + PUBLICATION_EXCEPTION_RECONCILIATION + GIT_PAYLOAD_AUDIT + MODEL_ARTIFACT_PRESERVATION + PRE_MERGE_RELEASE_GATE_BLOCKED + SESSION2_BASELINE_HANDOFF
+- `PRODUCT_CHANGE` = NO (all 153 Candidate 165 measured files, AxoV9/AxoV7 weights, and Model 2 V5 artifact untouched; NO merge, NO push, NO deploy executed)
+- `MODEL_REQUEST_COUNT` = 0 external (0 Gemini calls, $0.00 spend; local product execution probe on 26 bridge-skipped + 7 projection + 6 curved cases using AxoV9 + Arm_C_Runtime_Adaptive_V5 only)
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = BASELINE_165_VERIFICATION.json; PUBLICATION_EXCEPTION_RECONCILIATION.json; OWNER_SECURITY_DECISION_PACKAGE.md; PUBLICATION_PAYLOAD_AUDIT.json; MODEL_EXTERNAL_BACKUP_REPORT.json; PRE_MERGE_RELEASE_GATE.json; MAIN_INTEGRATION_REPORT.md; POST_MERGE_FULL_T3_REPORT.json; FINAL_PUBLICATION_SAFETY_REPORT.json; REMOTE_PUSH_RECEIPT.json; SESSION2_BASELINE_HANDOFF.md; FINAL_MASTER_REPORT.md; AGENT_HANDOFF_STATE.md; run.json
+- `LIMITATIONS` = PUBLICATION_READY=BLOCKED (campaign diff --range 6da4aeb10..HEAD=0 PASS, but --head=240 [12 branch traceback logs] and --range origin/main..HEAD=241 [incl. PUB-016 backend/.env.example fa87951a8d UNKNOWN_REQUIRES_OWNER, 8 synthetic test fixtures, 13 PY_TRACEBACK logs, blob 32ee88c2] stay BLOCKED); MAIN_WORKTREE_DIRTY_OWNERSHIP_CONFLICT (61 uncommitted entries on main eb46ce649); 13 merge-tree conflicts across 69/179 divergence; EXTERNAL_BACKUP_NOT_CONFIGURED (8.036 GiB package spec ready, base_hf/Qwen3-0.6B verified present on disk while v9_trainer_state.pt absent); MAIN_INTEGRATION_COMPLETE=NO; POST_MERGE_FULL_T3_PASS=NOT_EXECUTED; REMOTE_MAIN_PUBLISHED=NO (Vercel hoclieu.tech auto-deploy warning on push origin main); EXTERNAL_INDEPENDENT_VALIDATION=NOT_MEASURED
+
+## WAVE_ID = AXO_LOCAL_NATIVE_FINALIZATION_LEARNED_POLICY_ADOPTION
+
+- `RUN_ID` = local-native-finalization-learned-policy-adoption
+- `REPORT` = docs/evaluation/geometry/runs/local-native-finalization-learned-policy-adoption/FINAL_MASTER_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/local-native-finalization-learned-policy-adoption
+- `START_BASE` = 6da4aeb10 (WT3, tag `rollback-pre-165-6da4aeb10`)
+- `CODE_COMMIT` = f00231a4a (Gemini removal + local-only OCR boundary) · 47742a9f7 (Phase D D-144/SLM residual fixes) · 8a87bec5e (Phases F/G Model 2 Arm C & Scene3D) · cfa0aa99d (Phase H corrective lifecycle) · 03e5f6c05 (Phases I/J runtime + offline E2E) · beb4e4751 (Phases K/L artifact drills & 19-field traces) · 1a1efe88d (Phase M & Step 21 Owner deliverables) · 18c13ccb1 (Step 22 Arm C default + CACHE_VERSION=165 + Dockerfile `libgomp1`) · 215a243e7 (archive Candidate 164) · 584548dc0 / 5f6ffdfa7 (Candidate 165 freeze, 153 files `f8423d2a749ff48c`) · 982a5601e (legacy vision/live test alignment) · e22083487 (canonical docs sync & Final Full T3 Run #2 PASS: `15,843 passed / 0 failed` in `2245.18s`, Vitest `198/198` / `2,337/2,337` in `142.53s`)
+- `CLASSIFICATION` = GEMINI_RUNTIME_REMOVAL + MODEL1_CLOSURE_WITHOUT_RETRAINING + MODEL2_V5_SELECTIVE_DEFAULT_ADOPTION (Arm_C_Runtime_Adaptive_V5) + SCENE3D_CAUSAL_QUALITY + CORRECTIVE_LEARNING_LIFECYCLE + WINDOWS_AND_LINUX_PROFILE_B_DEFAULT + OFFLINE_BROWSER_E2E_19 + ARTIFACT_READINESS_DRILLS + SCIENTIFIC_TRACES_IG32 + PUBLICATION_SECURITY_AUDIT + CANDIDATE_165_FREEZE + FULL_T3
+- `PRODUCT_CHANGE` = YES (`backend/app/ai/gemini.py` deleted, cloud routes retired HTTP `503 INVALID_HYBRID_ROUTE_MODE`, `LocalImageOcrBoundary` fail-closed `503 LOCAL_ONLY_CLOUD_VISION_DISABLED`, `AXO_MODEL2_ADVISOR_MODE` default `"off"` → `"trained_policy"` via `Arm_C_Runtime_Adaptive_V5` V5 `bd190eae…` + M0 fallback, `runtime_identity.py` `trained_policy_identity` + `search_engine`, `CACHE_VERSION` 164 → 165, `backend/Dockerfile` `libgomp1`, Google Fonts CDN removed)
+- `MODEL_REQUEST_COUNT` = 0 external (0 Gemini calls, `$0.00` spend; local `AxoV9` via `llama.cpp b12470` & local Model 2 V5 only)
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = BASELINE_164_VERIFICATION.json; GEMINI_DEPENDENCY_INVENTORY.json; GEMINI_RUNTIME_REMOVAL_REPORT.md; LOCAL_NATIVE_ARCHITECTURE_SPEC.md; LOCAL_MODEL1_QUALITY_REPORT.json; MODEL2_V5_EVIDENCE_AUDIT.json; MODEL2_DEFAULT_ADOPTION_PREREGISTRATION.md; MODEL2_DEFAULT_ADOPTION_EVALUATION.json; MODEL2_MULTIPLAN_PRESERVATION_REPORT.json; MODEL2_ADOPTION_DECISION.json; CONSTRUCTION_STEP_QUALITY_REPORT.json; VERIFIED_CORRECTIVE_LEARNING_LIFECYCLE.md; LOCAL_RUNTIME_ACCEPTANCE.json; OFFLINE_BROWSER_ACCEPTANCE.json; MODEL_ARTIFACT_READINESS_REPORT.json; SCIENTIFIC_CONSTRUCTION_METHOD_SPEC.md; CONSTRUCTION_EXECUTION_TRACES.json; SCIENTIFIC_REPRODUCIBILITY_REPORT.md; PUBLICATION_OWNER_DECISION_PACKAGE.md; FINAL_DEFAULT_ADOPTION_DECISION_MATRIX.json; FINAL_CANDIDATE_IDENTITY.json; FINAL_FULL_T3_REPORT.json; FINAL_MASTER_REPORT.md; AGENT_HANDOFF_STATE.md; pending_template_refresh.json; PROSPECTIVE_24_MODEL1_CASES.json; PROSPECTIVE_75_CONSTRUCTION_BENCHMARK.json; archive/prior-EVALUATION_CANDIDATE-164.json; run.json
+- `LIMITATIONS` = EXTERNAL_INDEPENDENT_VALIDATION=NOT_MEASURED (H-1 protocol locked); EXTERNAL_BACKUP_NOT_CONFIGURED (missing `base_hf_local_dir` & `v9_trainer_state` on disk for LoRA resume, inference unaffected); PUBLICATION_READY=BLOCKED (`--range 6da4aeb10..HEAD=0` PASS, `--head`/`main..HEAD`/`origin/main..HEAD` blocked by 39 pending exceptions + blob `32ee88c2`); Phase I Windows Adaptive V5 SLM+DC `p95=8594.23ms` disclosed alongside clean post-freeze Windows default `p95=5646.93ms` & Linux Docker `axo-backend-c165:model1` `p95=6872.83ms`; Full T3 Run #1 disclosed `15,837/6` (5 legacy `f00231a4a` tests fixed in `982a5601e` + `CURRENT_STATE.md` `165` sync, 0 product bugs), resolved cleanly in Run #2 `15,843/0` (`2245.18s`) on `e22083487`
+
+## WAVE_ID = AXO_COORDINATED_GEOMETRY_INTEGRATION_LEARNABLE_POLICY
+
+- `RUN_ID` = coordinated-geometry-integration-learnable-policy
+- `REPORT` = docs/evaluation/geometry/runs/coordinated-geometry-integration-learnable-policy/FINAL_MASTER_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/coordinated-geometry-integration-learnable-policy
+- `START_BASE` = e545fa129 / aa70455ca (Session 1+2 coordinated merge in WT3)
+- `CODE_COMMIT` = cc70c7164 (Phase D Gram circumsphere + coincident-plane soundness closure) · 127087f67 (Model 2 V5 pin opt-in) · 69033171f (manage_model_artifacts V5) · fe740f878 (CACHE_VERSION=164 + cache lock); freeze 8dcdcfaee (152 files, tree ee00ee341e5dd9cc…, recorded 26c3e8672); Final Full T3 PASS on 2bcf2ffb3 (`15,831 passed / 0 failed`, Vitest `198/2,337`)
+- `CLASSIFICATION` = COORDINATED_SESSION1_SESSION2_INTEGRATION + PHASE_D_SOUNDNESS_CLOSURE + PLANNER_SPEC_AND_QUALITY + MODEL2_V5_CORRECTIVE_TRAINING_AND_PIN + MODEL1_PRESERVATION + WINDOWS_AND_LINUX_4C4G_NETNONE_RUNTIME + PLAYWRIGHT_17_FLOWS + ARTIFACT_READINESS + PUBLICATION_AUDIT + CANDIDATE_164_FREEZE + FULL_T3
+- `PRODUCT_CHANGE` = YES (CurvedSolid._radius_sq_cache Gram circumsphere closure, kc.co_truc require_euclidean guard, axo-construction-policy-v5.json pinned opt-in, manage_model_artifacts V5, CACHE_VERSION 163 → 164; HYBRID_ROUTE_MODE="local-only-scoped", AXO_DYNAMIC_CONSTRUCTION_MODE="experimental", AXO_MODEL2_ADVISOR_MODE="off" defaults preserved)
+- `MODEL_REQUEST_COUNT` = 0 external (0 Gemini calls, $0.00 spend; local AxoV9 via llama.cpp b12470 & local Model 2 V5 only)
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = BASELINE_AND_OWNERSHIP_AUDIT.json; AUTHORITATIVE_GEOMETRY_OPERATOR_INVENTORY.json; INTEGRATED_CAPABILITY_MATRIX.json; COORDINATED_INTEGRATION_REPORT.md; GEOMETRY_SOUNDNESS_CLOSURE_REPORT.json; CONSTRUCTION_PLANNING_METHOD_SPEC.md; MODEL2_FEATURE_SCHEMA.json; MODEL2_TRAINING_PREREGISTRATION.md; MODEL2_DATASET_MANIFEST.json; MODEL2_TRAINING_REPORT.json; MODEL2_CORRECTIVE_LEARNING_REPORT.json; MODEL2_LOCAL_ABLATION_REPORT.json; MODEL2_ADOPTION_DECISION.json; CONSTRUCTION_EXECUTION_TRACES.json; SCIENTIFIC_METHOD_AND_REPRODUCIBILITY_REPORT.md; INTEGRATED_RUNTIME_ACCEPTANCE.json; MODEL_ARTIFACT_READINESS_REPORT.json; INTEGRATED_ACCEPTANCE_REPORT.json; PUBLICATION_OWNER_DECISION_PACKAGE.md; CANDIDATE_AND_CACHE_IDENTITY_RECEIPTS.json; FINAL_FULL_T3_RECEIPTS.json; FINAL_MASTER_REPORT.md; run.json
+- `LIMITATIONS` = EXTERNAL_INDEPENDENT_VALIDATION=NOT_MEASURED; PRODUCTION_DEPLOYMENT_VERIFIED=NO; EXTERNAL_BACKUP_NOT_CONFIGURED (missing base_hf_local_dir & v9_trainer_state.pt); PUBLICATION_SAFETY_STATUS=BLOCKED_PENDING_OWNER_DECISION (336 pre-existing --head hits / 39 pending + blob 32ee88c2 + 2 rotation flags, 0 new in e545fa129..HEAD); Full T3 Run #1 on 8dcdcfaee disclosed 4 test/doc-pin failures remediated in 2bcf2ffb3 with 0 product changes
+
+## WAVE_ID = AXO_LOCAL_NATIVE_DEFAULT_ADOPTION
+
+- `RUN_ID` = local-native-default-adoption
+- `REPORT` = docs/evaluation/geometry/runs/local-native-default-adoption/FINAL_MASTER_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/local-native-default-adoption
+- `START_BASE` = 0ce3514a3 (WT3)
+- `CODE_COMMIT` = 812f6e739 (local-only-scoped source default + lowering/2 + normalizer v4 + CACHE_VERSION=163) · 7051fab20 (initial Candidate 163 freeze: FAILED 34 pytest in T3 #1) · b12be1a31 (declarative curved-kind lookup + legacy live test alignment) · e10fa4c5a (Final Candidate 163 freeze & T3 subject, 151 files, tree 114e627cd3c5d67b…)
+- `CLASSIFICATION` = LOCAL_NATIVE_CONTRACT + ARCHITECTURE_AUDIT + CAPABILITY_MATRIX (28) + INTERNAL_PREREGISTERED_ABLATION (144 + unseen 40) + PHASE_D_REANALYSIS (105) + WINDOWS_LINUX_PERFORMANCE (2c/2g..4c/8g --network none) + CLASSROOM_CONCURRENCY (c=1..32) + FAULT_TOLERANCE (14/14) + ARTIFACT_READINESS + PUBLICATION_AUDIT + CANDIDATE_163_FREEZE + FULL_T3 + SESSION2_HANDOFF
+- `PRODUCT_CHANGE` = YES (HYBRID_ROUTE_MODE default live → local-only-scoped, CACHE_VERSION 162 → 163, local-curved-sphere-lowering/2, slm-verified-normalizer v4, typed-fact-next/2 wire closure; AXO_DYNAMIC_CONSTRUCTION_MODE=experimental & AXO_MODEL2_ADVISOR_MODE=off unchanged)
+- `MODEL_REQUEST_COUNT` = 0 external (0 Gemini calls, $0.00 spend; LEGACY_GEMINI_LIVE_ACCEPTANCE=SUPERSEDED_BY_LOCAL_NATIVE_CONTRACT, GEMINI_LIVE_EXECUTED=false; local AxoV9 via llama.cpp b12470 only)
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = LOCAL_NATIVE_ACCEPTANCE_CONTRACT.md; BASELINE_AND_OWNERSHIP_AUDIT.json; LOCAL_NATIVE_ARCHITECTURE_AUDIT.md; LOCAL_GEOMETRY_CAPABILITY_MATRIX.json; LOCAL_UNDERSTANDING_ACCEPTANCE_MANIFEST.json (SHA-256 7960dfbb…); LOCAL_UNDERSTANDING_ABLATION.json; LOCAL_RESIDUAL_FAILURE_MATRIX.json; MATHEMATICAL_CORRECTNESS_AND_GROUNDING_REPORT.json; LOCAL_RUNTIME_PERFORMANCE_REPORT.json; LOCAL_PERFORMANCE_OPTIMIZATION_REPORT.md; LINUX_RESOURCE_PROFILE_BENCHMARK.json; CLASSROOM_CONCURRENCY_BENCHMARK.json; LOCAL_ONLY_FAULT_TOLERANCE_REPORT.json; MODEL_ARTIFACT_READINESS_REPORT.json; DEFAULT_ADOPTION_DECISION_MATRIX.json; PUBLICATION_OWNER_DECISION_PACKAGE.md; CANDIDATE_AND_CACHE_IDENTITY_RECEIPTS.json; FINAL_FULL_T3_RECEIPTS.json; SESSION2_COORDINATED_INTEGRATION_HANDOFF.md; SESSION_ISOLATION_AUDIT.json; AGENT_HANDOFF_STATE.md; FINAL_MASTER_REPORT.md; run.json
+- `LIMITATIONS` = LOCAL_NATIVE_PRODUCTION_READY=NO; Windows AxoV9 uncached p95 = 6,681.49 ms > 5,000 ms initial §10.4 threshold on DDR4 (PASS Stage 2 Profile B <= 10,000 ms; Linux 4c/4g = 4,303.96 ms PASS); corpora AUTHOR_CONSTRUCTED_INTERNAL_NON_BLIND (EXTERNAL_INDEPENDENCE=NOT_MEASURED); EXTERNAL_BACKUP_NOT_CONFIGURED (missing base_hf_local_dir & v9_trainer_state.pt); PUBLICATION_SAFETY_STATUS=BLOCKED_PENDING_OWNER_DECISION (39 historical pending exceptions + blob 32ee88c2 + 2 rotation flags); Session 2 integration (29 ops/86 features) deferred via handoff
+
+## WAVE_ID = AXO_PRODUCTION_RUNTIME_DEFAULT_CUTOVER
+
+- `RUN_ID` = production-runtime-default-cutover
+- `REPORT` = docs/evaluation/geometry/runs/production-runtime-default-cutover/FINAL_MASTER_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/production-runtime-default-cutover
+- `START_BASE` = 05afc3d5d (WT3)
+- `CODE_COMMIT` = d4c7ff68f (product cutover DC=experimental default + CACHE_VERSION=162) · 051da8416 (test alignment + CURRENT_STATE identity) · 1a3acf821 (Candidate 162 freeze & T3 subject, 150 files, tree 3e7b6cd9e08d9fcc…)
+- `CLASSIFICATION` = TARGETED_LIVE_PRODUCT_ACCEPTANCE + LINUX_DOCKER_P4_ACCEPTANCE + MODEL2_CONFIRMATORY_SELECTION_AND_TEST4 + BROWSER_E2E + SECURITY_REAUDIT + CANDIDATE_162_FREEZE + DETACHED_FULL_T3
+- `PRODUCT_CHANGE` = YES (AXO_DYNAMIC_CONSTRUCTION_MODE=experimental default, CACHE_VERSION 161 → 162; HYBRID_ROUTE_MODE=live & AXO_MODEL2_ADVISOR_MODE=off preserved; cache_clear.py :dyn: fix)
+- `MODEL_REQUEST_COUNT` = 25 logical / 25 HTTP live Gemini-2.5-Flash ($0.131947 USD, single bounded live run, never re-run) + 0 external calls in Linux P4, Browser E2E, Model 2 confirmatory, and Full T3 (local AxoV9 & Model 2 v3_s1 only)
+- `CORRECTS` = production-runtime-default-cutover/TARGETED_LIVE_PRODUCT_ACCEPTANCE.json (`gates.zero_wrong_served` only): runner line 935 counted unserved smoke refusal `tg_lp_ip3l04` (`served=false`) as wrong-served; audited true `wrong_served = 0/83` (fixed in script; raw live artifact unchanged byte-for-byte per `corrections/targeted_live_zero_wrong_served_accounting.json`)
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = TARGETED_LIVE_ACCEPTANCE_AMENDMENT.md; TARGETED_LIVE_ACCEPTANCE_MANIFEST.json (SHA-256 50aaba64…); TARGETED_LIVE_PRODUCT_ACCEPTANCE.json; LIVE_PROVIDER_BUDGET_RECEIPT.json; FINAL_DEFAULT_ADOPTION_DECISION_MATRIX.json; FINAL_LINUX_RUNTIME_ACCEPTANCE.json; results/browser_e2e_c162.json; MODEL2_CONFIRMATORY_EVALUATION.json; PUBLICATION_SECURITY_REAUDIT.json; CACHE_IDENTITY_162_REPORT.json; FINAL_CANDIDATE_162_IDENTITY.json; FULL_T3_REPORT.json; RESEARCH_REPRODUCIBILITY_REPORT.md; run.json
+- `LIMITATIONS` = natural_gemini_fallback scored 0/20 (`INVALID_MATH_GOAL` x15, `BRIDGE_UNSUPPORTED_CURVED` x4, `UNGROUNDED_VALUE` x1) & direct_live_smoke 2/3 -> HYBRID_ROUTE_MODE kept 'live' default (`local-first` opt-in on 4 vCPU); EXTERNAL_INDEPENDENCE=NOT_MEASURED; GEMINI_COMPARATIVE_EVALUATION=NOT_MEASURED; MODEL2_DEFAULT_BLOCKED; publication BLOCKED by 39 historical pending exceptions + pre-takeover blob 32ee88c2
+
+## WAVE_ID = AXO_SEMANTIC_GROUNDING_ADAPTIVE_CONSTRUCTION
+
+- `RUN_ID` = semantic-grounding-adaptive-construction
+- `REPORT` = docs/evaluation/geometry/runs/semantic-grounding-adaptive-construction/FINAL_MASTER_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/semantic-grounding-adaptive-construction
+- `START_BASE` = 45d7c674f (WT3)
+- `CODE_COMMIT` = db0e1f0cf (grounding + normalizer v4) · 0301067d6 (local-first full chain) · 12d78a2ac (CMR refusal) · f37ea99cf (construction coverage) · cf9b57bc4 (Model 2 V3-opt + controller) · ecc5abd0c (Model 2 on the hook, shipped checkpoint) · 8a54d2d64 (CACHE_VERSION 161 + lock) · a49cf6f5d (governance re-anchor); freeze 74413dee9 (149 files, a7f21dbe7746404b…)
+- `CLASSIFICATION` = INTERNAL_PROSPECTIVE_PREREGISTERED (IP-3, test3) + EXPLORATORY (Model 2 G controller: undeclared deviation from the preregistration) + POST_HOC_DIAGNOSTIC (model2_controller_diagnostics) + TIER_D_REAL_HTTP (final candidate config) + INTEGRATED_REFREEZE + FULL_T3
+- `PRODUCT_CHANGE` = YES (grounding v4, local-first routing, CMR refusal, construction coverage, Model 2 hook fix; CACHE_VERSION 160 → 161, owner decision; source defaults unchanged: live, construction off, Model 2 off)
+- `MODEL_REQUEST_COUNT` = 0 external (local AxoV9 and local Model 2 only)
+- `CORRECTS` = semantic-grounding-adaptive-construction/INTEGRATED_RUNTIME_ACCEPTANCE.json (Phase 10): Model 2 never ran on /api/analyze (hook hard-coded "off") ⇒ the Docker "Model 2" profile was M0 and `model2_fault_fallback_ok` was vacuous; its `netguard_blocked_external_calls` read `ALGOSIM_NETGUARD_LOG`, a log the netguard never writes (it reads `AXO_NETGUARD_LOG`). local-first-cutover-acceptance/tools/http_acceptance.py and every IP-3 arm built with it: `multi_plan` read `plan_count` (the hook writes `plans_count`) ⇒ always 0. MODEL2_COMPARATIVE_EVALUATION.json: G_adaptive_cstar is k=0 (no M0 warm-up), not the preregistered k ∈ {2,4,8}; the product-set speed-up was measured at max_plans=1, while the hook plans 3 and is slower than M0 there.
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = SCIENTIFIC_EXPERIMENT_PREREGISTRATION.md; results/*.json; results/model2_controller_diagnostics.json; results/final_candidate_*.json; FULL_T3_REPORT.json; PUBLICATION_SAFETY.json
+- `LIMITATIONS` = corpora agent-authored (EXTERNAL_INDEPENDENCE NOT_MEASURED); no live Gemini; Linux Model 1 NOT_MEASURED; dynamic construction not measured behind the live route; publication BLOCKED by 12 historical entries pending owner approval
+
+## WAVE_ID = AXO_LOCAL_FIRST_CUTOVER_ACCEPTANCE
+
+- `RUN_ID` = local-first-cutover-acceptance
+- `REPORT` = docs/evaluation/geometry/runs/local-first-cutover-acceptance/FINAL_MASTER_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/local-first-cutover-acceptance
+- `START_BASE` = 55045940f (WT3) + main 7a9dc97bc
+- `CODE_COMMIT` = 7a2aa8411 (normalizer v3 short forms + scope gate) · dc7e22b82 (construction learner names for primed ids, bridge /3) · 7134b2915 (merge main 7a9dc97bc) · 62aaf265d (CACHE_VERSION 160 + lock) · 2dfb421a9 (governance re-anchor); freeze 38cf91953 (148 files, a1c91b584fbedcbf…)
+- `CLASSIFICATION` = RUNTIME_ARCHITECTURE_AUDIT + GEMINI_ROLE_INVENTORY + INTERNAL_PROSPECTIVE_PREREGISTERED (two sets) + TIER_D_REAL_HTTP_LOCAL_ONLY + CONSTRUCTION_ON_OFF + BROWSER (Tier E + interaction flows) + MIXED_LOAD + MAIN_SYNCHRONIZATION + INTEGRATED_REFREEZE + FULL_T3
+- `PRODUCT_CHANGE` = YES (normalizer v3, scope gate, construction learner names; CACHE_VERSION 159 → 160, owner decision; defaults unchanged: live, construction off, Model 2 off)
+- `MODEL_REQUEST_COUNT` = 0 external (local AxoV9 only)
+- `CORRECTS` = final-main-sync-release-candidate / construction-worker-isolation: the lineage guard's "core unchanged since the pre-main freeze" is re-anchored to 82f065dcd and now names the five owner-approved core files exactly; the Tier C-offline browser evidence (staging-replay) was never Model 1 evidence — this run adds the real-Model-1 Tier E
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = LOCAL_MODEL1_ACCEPTANCE_PREREGISTRATION.md; results/*.json; e2e/attempt-3/TIER_E_LOCAL_FIRST_BROWSER_REPORT.json; e2e/interaction-flows/REAL_USER_FLOW_E2E_REPORT.json; results/mixed_load_4clients.json; ACCEPTANCE_SUMMARY.json; INTEGRATED_FULL_T3_REPORT.json
+- `LIMITATIONS` = both corpora agent-authored (EXTERNAL_INDEPENDENCE NOT_MEASURED); no Gemini comparison; Linux / CPU limits NOT_MEASURED; construction not measured behind the live route; publication still BLOCKED by 12 historical entries pending owner approval
+
+## WAVE_ID = AXO_FINAL_MAIN_SYNC_RELEASE_CANDIDATE
+
+- `RUN_ID` = final-main-sync-release-candidate
+- `REPORT` = docs/evaluation/geometry/runs/final-main-sync-release-candidate/FINAL_RELEASE_CANDIDATE_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/final-main-sync-release-candidate
+- `START_BASE` = 7528dddca (integration branch) + main 9809ece5c
+- `CODE_COMMIT` = 4aad4bd84 (merge main: CORS + worker lifespan in main.py) · 7910681a2 (governance guards re-anchored to CACHE 159) · 1f998ca7b (Session 2 E2E harness keeps Host); freeze b0bb8e8fa (145 files, tree 39950c4f6a357ced…); Full T3 PASS on eb9e7254e
+- `CLASSIFICATION` = MAIN_SYNCHRONIZATION + PUBLICATION_AUDIT + RELEASE_CANDIDATE_ACCEPTANCE + WORKER_CONFIRMATION (Windows + Linux container) + BROWSER (Tier B, Tier C-offline, landing/auth/admin) + INTEGRATED_REFREEZE + FULL_T3
+- `PRODUCT_CHANGE` = YES (merge of main's security / landing / deploy work; CACHE_VERSION 159 and the lock unchanged, lock verified)
+- `MODEL_REQUEST_COUNT` = 0
+- `CORRECTS` = integrated-security-release (main): its governance test pinned CACHE 158 and core paths equal to 4978ac01f, true for main alone; on the integrated tree the guards are re-anchored (CACHE 159, core unchanged vs the pre-merge integrated freeze) · construction-worker-isolation: ISSUE-OPS-MAIN-ADVANCED-AFTER-08B40CC3C resolved on the branch
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = FINAL_FULL_T3_REPORT.json; WORKER_RUNTIME_CONFIRMATION_REPORT.json; FINAL_BROWSER_ACCEPTANCE_REPORT.json; FINAL_SECURITY_ACCEPTANCE_REPORT.json; HISTORICAL_LOG_PUBLICATION_SECURITY_AUDIT.json; FINAL_CACHE_IDENTITY_REPORT.json; receipts/*; e2e/*; landing/*; run.json
+- `LIMITATIONS` = publication BLOCKED until the owner approves 12 scoped entries; VPS / real Vercel NOT_MEASURED; Tier C-live and external independence NOT_MEASURED; Linux = dev-host WSL2 container; verify-hybrid-product-e2e.mjs still rewrites Host
+
+## WAVE_ID = AXO_CONSTRUCTION_WORKER_ISOLATION_INTEGRATED_CANDIDATE
+
+- `RUN_ID` = construction-worker-isolation
+- `REPORT` = docs/evaluation/geometry/runs/construction-worker-isolation/FINAL_INTEGRATION_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/construction-worker-isolation
+- `START_BASE` = bdade3b20 (WT3, Candidate 159)
+- `CODE_COMMIT` = 1a7d0d408 (merge Session 2 00fd025e8 + comparator /2 + analyze_text payload) · 09647c0d7 (worker pool) · 17db75025 (parent-death exit, preload) · 052be5618 (static imports) · e7fe3f0e1 (import isolation); freezes 59d30d681, 3a8bcf21f, 6cf9a0802 (final: 145 files, tree c7adfc72903136c3…); Full T3 PASS on 531a6cf60
+- `CLASSIFICATION` = SESSION2_DELTA_INTEGRATION + CONSTRUCTION_WORKER_ISOLATION + WINDOWS_AND_LINUX_CONTAINER_BENCHMARK + LIFECYCLE_FAULT_ACCEPTANCE + BROWSER_TIER_B_C_OFFLINE + INTEGRATED_REFREEZE + FULL_T3
+- `PRODUCT_CHANGE` = YES (backend/app/simulation/construction/, backend/app/main.py lifespan; CACHE_VERSION 159 and cache_identity.lock.json unchanged, lock verified)
+- `MODEL_REQUEST_COUNT` = 0
+- `CORRECTS` = optimized-engine-final-runtime-closure/COORDINATED_INTEGRATION_HANDOFF.md §3 ("0 code conflicts": true against Session 1 only; against WT3 3 code conflicts) · own receipt light_route_benchmark_09647c0d7.json `after_terminate_survivors` (liveness check counted exited processes still held by our handle; replaced by an exit-code check)
+- `CORRECTED_BY` = final-main-sync-release-candidate (main merged; the integrated candidate of this run was re-frozen as b0bb8e8fa after the merge)
+- `VERIFICATION` = WORKER_ACCEPTANCE_PREREGISTRATION.md (committed before the final benchmark); LIGHT_ROUTE_LATENCY_BENCHMARK.json; LINUX_WORKER_RUNTIME_ACCEPTANCE.json; WORKER_LIFECYCLE_AND_FAULT_ACCEPTANCE.json; CONSTRUCTION_IPC_EXACTNESS_REPORT.json; REAL_ANALYZE_BROWSER_ACCEPTANCE.json; INTEGRATED_FULL_T3_REPORT.json; receipts/*; e2e/*; run.json
+- `LIMITATIONS` = INTERNAL_PROSPECTIVE only (accept3/accept4 opened earlier; EXTERNAL_INDEPENDENCE NOT_MEASURED); Tier C-live NOT_MEASURED; Linux = WSL2 container on the dev host (client inside the same cgroup), not the VPS; Model 1 resident memory not re-measured; no hard kill of running jobs; push blocked by 220 historical traceback lines (owner waiver); main advanced 5 commits not integrated
+
+## WAVE_ID = AXO_SESSION2_FINAL_RUNTIME_CLOSURE
+
+- `RUN_ID` = optimized-engine-final-runtime-closure
+- `REPORT` = docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/FINAL_MASTER_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure
+- `START_BASE` = fe49da315
+- `CODE_COMMIT` = e2852fd04 (admission controller, AXO_CONSTRUCTION_ROUTES gating + input limits + advisor clamp, exact answer comparator, transient-skip no-cache, real-path hook model payload) · d6f473e31 (Scene3D line depends only on containing planes) · e53cd6ebd (dyn cache suffix covers Scene3D bridge /2 + presentation schema) · harness-only 98072b993, 089553a55, 0c9cae89e, 0a734c8e0, 7f2291fc7
+- `CLASSIFICATION` = ADMISSION_CONTROL + ROUTE_GATING + EXACT_ANSWER_COMPARATOR + TRANSIENT_CACHE + ANALYZE_REAL_PATH_FIX + INTERNAL_PROSPECTIVE_ACCEPTANCE (accept4) + BROWSER_TIER_B_AND_C_OFFLINE + FULL_T3
+- `PRODUCT_CHANGE` = YES (backend/app/simulation/construction/, backend/app/ai/adapter4_route.py, backend/app/main.py; CACHE_VERSION 158 and cache_identity.lock.json unchanged)
+- `MODEL_REQUEST_COUNT` = 0
+- `CORRECTS` = optimized-engine-production-hardening: its /api/analyze hook required a dict payload, but the product path passes a validated TypedFactNextPayloadV2 model, so the hook never ran on the real /api/analyze ("INTEGRATED_FLAG_OFF" held only for direct dict calls); its dyn cache suffix did not cover the Scene3D bridge, so a Scene3D change reused stale rows.
+- `CORRECTED_BY` = construction-worker-isolation (COORDINATED_INTEGRATION_HANDOFF.md §3 "0 code conflicts" held against Session 1 only; against WT3: 3 code conflicts, SHARED_CONTRACT_RECONCILIATION.md)
+- `VERIFICATION` = SHARED_CONTRACT_APPROVAL_RECEIPT.json; PROSPECTIVE_ACCEPTANCE_PREREGISTRATION.md; EXACT_ANSWER_COMPARATOR_SPEC.md; E2E_RELIABILITY_AND_FAILURE_ANALYSIS.md; COORDINATED_INTEGRATION_HANDOFF.md; receipts/*; e2e/*; run.json
+- `LIMITATIONS` = INTERNAL_PROSPECTIVE (agent-generated accept4; EXTERNAL_INDEPENDENCE NOT_MEASURED); shared Exact Kernel; Windows only (Linux NOT_MEASURED); light routes degraded under construction load (GIL convoy); benchmark server memory NOT_MEASURED; Tier C timings mix cache hits/misses; Tier C-live NOT_MEASURED; FULL_PRODUCT_GATE blocked by expected freeze drift; shared venv damaged by an external process (isolated venv used; one T3 attempt invalid and recorded)
+
+## WAVE_ID = AXO_COORDINATED_INTEGRATION_CANDIDATE159
+
+- `RUN_ID` = axo-coordinated-integration-candidate159
+- `REPORT` = docs/evaluation/geometry/runs/axo-coordinated-integration-candidate159/FINAL_INTEGRATION_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/axo-coordinated-integration-candidate159
+- `START_BASE` = 08b40cc3cff9c2a66adec60dfa0b5b3808f82a62
+- `CODE_COMMIT` = feat/axo-coordinated-hybrid-integration (merges f8c0f9d75 + d62438bc8; P1 af9ab7be4, P2 c03c0086d, P3 cbb6c6840 + eef3e4cba, P4 83249b9d4 + fbe46ecad; cache 159 bump 319481efaf; lock 5e4041a2b; product eef3e4cba; freeze 52c4497d9)
+- `CLASSIFICATION` = COORDINATED_INTEGRATION + SHARED_CONTRACT_CLOSURE_P1_P4 + SESSION2_AUDIT + MODEL2_ABLATION + TWO_MODEL_ARCHITECTURE_MATRIX + CANDIDATE_159_FREEZE
+- `PRODUCT_CHANGE` = YES (CACHE_VERSION = 159; 142 files; default HYBRID_ROUTE_MODE=live, AXO_DYNAMIC_CONSTRUCTION_MODE=off, AXO_MODEL2_ADVISOR_MODE=off preserved)
+- `MODEL_REQUEST_COUNT` = 0 live Gemini (`ALLOW_LIVE_AI = 0`); offline local AxoV9 (`73f1484b…`), Cactus Needle 3 (`c9d915ec…`), Policy V3 (`e3a7f42a…`)
+- `CORRECTS` = Reconciles 56/58 vs 57/58 Holdout-7 (`C10` closed via P3) and confirms Session 1 `POST_SHUTDOWN_METADATA_SERIALIZATION_BUG` closure (`5d72eb968`)
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = FULL_PRODUCT_GATE_PASS (1674.7s: 15,381 pytest / 190/2,306 vitest / build / demo 5/5+1/1 / crash 6/6 on clean acfac1b1f); FINAL_INTEGRATION_REPORT.md; MODEL1_EVIDENCE_RECONCILIATION.json; SESSION2_INDEPENDENT_TECHNICAL_AUDIT.md; MODEL2_ABLATION_RESULTS.json; SHARED_CONTRACT_CLOSURE_REPORT.md; INTEGRATED_ARCHITECTURE_REPORT.md; INTEGRATED_TWO_MODEL_EVALUATION.json; INTEGRATED_PERFORMANCE_PROFILE.json; CACHE_AND_FREEZE_INTEGRITY.json; FULL_T3_REGRESSION_RECEIPTS.json; INDEPENDENT_ACCEPTANCE_STATUS.json; CANDIDATE_FINAL_IDENTITY.json; refreeze-p3-cube/pending_template_refresh.json; pending_template_refresh.json; run.json
+- `LIMITATIONS` = INDEPENDENT_PROSPECTIVE_BLIND=BLOCKED_MISSING_INDEPENDENT_DATASET; GEMINI_PAIRED_COMPARISON=BLOCKED_LIVE_COMPARISON_APPROVAL; GEMINI_L4_L5_LIVE_CAPTURE=BLOCKED_LIVE_CAPTURE_APPROVAL; PHYSICAL_LOW_END_4_8_GIB=NOT_MEASURED; PHYSICAL_LINUX_CONTAINER=NOT_MEASURED; MODEL2_MARGINAL_GAIN_VERIFIED=FAIL; UPSTREAM_SESSION2_LOG_PY_TRACEBACK_20_HITS_IN_full_t3_176c70cda; MAIN_MERGE_READINESS=BLOCKED
+
+## WAVE_ID = AXO_SESSION2_OPTIMIZED_ENGINE_PRODUCTION_HARDENING
+
+- `RUN_ID` = optimized-engine-production-hardening
+- `REPORT` = docs/evaluation/geometry/runs/optimized-engine-production-hardening/FINAL_MASTER_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/optimized-engine-production-hardening
+- `START_BASE` = b20465195
+- `CODE_COMMIT` = 5b8a43564 (engine default R1+O2, R1 initial-state/metric bound, ALLOW_LIVE_AI import side effect removed, owner-approved /api/analyze hook in adapter4_route.py + main.py cache-policy suffix, answers_agree) · 176c70cda (graph.learner_display_names, E2E harness fixes)
+- `CLASSIFICATION` = ENGINE_ADOPTION + RESOURCE_GUARD_HARDENING + OPTIMIZATION_ABLATION + O1_COUNTEREXAMPLE + ANALYZE_INTEGRATION_FLAG_OFF + INTERNAL_PROSPECTIVE_ACCEPTANCE + SCENE3D_CHROMIUM_E2E + FULL_T3
+- `PRODUCT_CHANGE` = YES (backend/app/simulation/construction/, backend/app/ai/adapter4_route.py, backend/app/main.py; CACHE_VERSION 158 and cache_identity.lock.json unchanged)
+- `MODEL_REQUEST_COUNT` = 0
+- `CORRECTS` = search-engine-optimization-model2-v3: (1) "output-identical on 628/628" covered train+dev+test+exposed+test2, not dev2 (dev2 now 120/120); (2) "11 freeze guards" — 12 fail on a clean checkout of b20465195. Own receipt `receipts/prospective_accept3.json` field WRONG_SERVED=3 corrected to 0 in INDEPENDENT_GEOMETRY_ACCEPTANCE.json (3 value-equal text disagreements, never served).
+- `CORRECTED_BY` = optimized-engine-final-runtime-closure (hook never ran on the real /api/analyze path: model payload; dyn cache suffix missed the Scene3D bridge)
+- `VERIFICATION` = SHARED_CONTRACT_APPROVAL_RECEIPT.json; PROSPECTIVE_ACCEPTANCE_PREREGISTRATION.md; INDEPENDENT_GEOMETRY_ACCEPTANCE.json; E2E_RELIABILITY_AND_FAILURE_ANALYSIS.md; ANALYZE_INTEGRATION_SHARED_PATCH.diff; receipts/*; e2e/*; run.json
+- `LIMITATIONS` = INTERNAL_PROSPECTIVE (agent-generated accept3; EXTERNAL_INDEPENDENCE NOT_MEASURED); cross-solver check shares the Exact Kernel; R1 is a structural bound not a byte limit; no admission control; cooperative deadline only; Windows timings, no SLA; browser time-to-usable and live Tier C not measured; FULL_PRODUCT_GATE blocked by expected freeze drift; previous E2E early exits UNDIAGNOSED
+
+## WAVE_ID = AXO_SESSION2_SEARCH_ENGINE_OPTIMIZATION_MODEL2_V3
+
+- `RUN_ID` = search-engine-optimization-model2-v3
+- `REPORT` = docs/evaluation/geometry/runs/search-engine-optimization-model2-v3/FINAL_MASTER_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/search-engine-optimization-model2-v3
+- `START_BASE` = 570992990
+- `CODE_COMMIT` = feat/dynamic-construction-planner-model2 (planner.py opt-in SearchBudget engine flags + structural guard + deadline + controller re-key; policy.py controller, shared deadline, AXO_CONSTRUCTION_SEARCH_ENGINE env; backend/scripts/construction_search_benchmark.py; pipeline dev2/test2 families + sample; 0 shared-contract, CACHE_VERSION, EVALUATION_CANDIDATE.json or cache_identity.lock.json edits)
+- `CLASSIFICATION` = SEARCH_ENGINE_OPTIMIZATION + RESOURCE_GUARD_CANDIDATE + ERROR_DRIVEN_RETRAINING_V3 + INTERNAL_PROSPECTIVE_PAIRED_BENCHMARK + SCENE3D_CHROMIUM_E2E (defaults unchanged)
+- `PRODUCT_CHANGE` = YES (backend/app/simulation/construction/ only; dormant unless opt-in env/budget flags)
+- `MODEL_REQUEST_COUNT` = 0
+- `CORRECTS` = NONE (adds to trainable-construction-policy; the 120-problem test of that run is reclassified as exposed regression)
+- `CORRECTED_BY` = optimized-engine-production-hardening (equivalence scope excluded dev2; freeze-guard count 12 not 11)
+- `VERIFICATION` = MODEL2_V3_PREREGISTRATION.md; RESOURCE_GUARD_AND_SEARCH_STATE_AUDIT.md; PLANNER_PERFORMANCE_ROOT_CAUSE_REPORT.json; SEARCH_ENGINE_OPTIMIZATION_REPORT.json; SEARCH_CONTROLLER_FALLBACK_AND_MULTIPLAN_REPORT.json; MODEL2_V3_FAILURE_ATTRIBUTION.json; MODEL2_V3_CORRECTIVE_DATASET_MANIFEST.json; MODEL2_VERSION_REGISTRY.json; OPTIMIZED_PLANNER_PAIRED_BENCHMARK.json; MODEL2_END_TO_END_PERFORMANCE_REPORT.json; RESOURCE_AND_CONCURRENCY_REGRESSION.json; SCENE3D_REAL_USER_FLOW_REPORT.json; MODEL2_FINAL_ADOPTION_DECISION.md; SHARED_CONTRACT_CHANGE_PROPOSAL.md; run.json
+- `LIMITATIONS` = INTERNAL_PROSPECTIVE; test2 exposed for latency after a post-open feature-cost fix (both timings reported); structural guard is a structural bound not a hard byte limit; RESOURCE_GUARD_ADOPTION pending owner; V3 vs control gap concentrated in one family; 1 undiagnosed E2E early exit per mode; MAIN_ANALYZE_INTEGRATION blocked; FULL_PRODUCT_GATE blocked by expected freeze drift
+
+## WAVE_ID = AXO_SESSION2_TRAINABLE_CONSTRUCTION_POLICY_MODEL2
+
+- `RUN_ID` = trainable-construction-policy
+- `REPORT` = docs/evaluation/geometry/runs/trainable-construction-policy/FINAL_MASTER_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/trainable-construction-policy
+- `START_BASE` = f1ef150bb
+- `CODE_COMMIT` = feat/dynamic-construction-planner-model2 (new backend/app/simulation/construction/policy.py; planner.py optional policy_guide/experience hooks; advisor mode trained_policy on existing /plan and /analyze-text; backend/scripts/construction_policy_pipeline.py; 0 shared-contract, CACHE_VERSION, EVALUATION_CANDIDATE.json or cache_identity.lock.json edits)
+- `CLASSIFICATION` = TRAINED_SEARCH_POLICY + ERROR_DRIVEN_RETRAINING + INTERNAL_PROSPECTIVE_PAIRED_BENCHMARK + SCENE3D_CHROMIUM_E2E (defaults off)
+- `PRODUCT_CHANGE` = YES (backend/app/simulation/construction/ only, dormant unless AXO_MODEL2_ADVISOR_MODE=trained_policy + pinned artifact)
+- `MODEL_REQUEST_COUNT` = 0 (no cloud, no Gemini, no local LLM; pure-Python training of a 70-parameter ranker)
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = run.json; FINAL_MASTER_REPORT.md; PREREGISTRATION.md; MODEL2_TRAINABILITY_AND_ARCHITECTURE_DECISION.md; CONSTRUCTION_EXPERIENCE_SPEC.md; VERIFIED_TRAINING_DATASET_MANIFEST.json; DATASET_LEAKAGE_AND_QUALITY_AUDIT.json; MODEL2_V1_TRAINING_REPORT.json; MODEL2_V1_FAILURE_ANALYSIS.json; VERIFIED_CORRECTION_DATASET_MANIFEST.json; MODEL2_V2_TRAINING_REPORT.json; ERROR_DRIVEN_LEARNING_COMPARISON.json; DYNAMIC_MULTISTEP_PLANNING_BENCHMARK.json; MODEL2_PERFORMANCE_AND_RESOURCE_REPORT.json; MODEL2_SECURITY_AND_FALLBACK_REPORT.json; MODEL2_VERSION_REGISTRY.json; SCENE3D_TRAINABLE_POLICY_E2E_REPORT.json; MODEL2_FINAL_ADOPTION_DECISION.md
+- `LIMITATIONS` = INTERNAL_PROSPECTIVE (agent-built generator/families/labels); datasets + model weights kept outside git under %LOCALAPPDATA%/axo-slm/model2-policy (reproducible); deterministic fallback added after the first test run (raw-policy numbers reported); no end-to-end latency gain; M5/Needle 3 not run inside search (interface mismatch); MAIN_ANALYZE_INTEGRATION=BLOCKED_SHARED_CONTRACT_APPROVAL; FULL_PRODUCT_GATE=BLOCKED_BY_EXPECTED_FREEZE_DRIFT (142 vs 127)
+
+## WAVE_ID = AXO_SESSION2_DYNAMIC_CONSTRUCTION_PLANNER_MODEL2
+
+- `RUN_ID` = dynamic-construction-planner-model2
+- `REPORT` = docs/evaluation/geometry/runs/dynamic-construction-planner-model2/FINAL_MASTER_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/dynamic-construction-planner-model2
+- `START_BASE` = 08b40cc3c
+- `CODE_COMMIT` = feat/dynamic-construction-planner-model2 (backend/app/simulation/construction/ 14 Python files incl. needle3_worker.py mounted via step_edit_router.py with /plan, /step/select, /analyze-text; Scene3DExplorer + SimulationWorkspace multi-plan switcher + step-reset fix; 0 edits to locked shared contracts, EVALUATION_CANDIDATE.json, cache_identity.lock.json, CACHE_VERSION 158)
+- `CLASSIFICATION` = PRODUCT_RUNTIME_INTEGRATION + DETERMINISTIC_PLANNER_GATE + REGISTRY_CONTRACT_AUDIT + NEEDLE3_RUNTIME_VALIDATION + NON_CIRCULAR_MODEL2_FAIR_BENCHMARK + SCENE3D_CHROMIUM_E2E (all dormant defaults off)
+- `PRODUCT_CHANGE` = YES (backend/app/simulation/construction/, step_edit_router.py, frontend/src/ components; 0 shared-contract mutations)
+- `MODEL_REQUEST_COUNT` = 0 cloud; offline CPU benchmarks on clean uncontended host (0 active llama-server processes pre/post run): Cactus 4.2.6 Needle 3 (c95d25b4, inert dict tools) + llama.cpp b12470 (Qwen3-0.6B-Q4_K_M, Qwen2.5-0.5B-Instruct-Q4_K_M) across non-circular Task A=30, Task B=24, Task C=12, Task D=12 plus 21 Needle 3 security/fault scenarios
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = run.json; FINAL_MASTER_REPORT.md; SESSION2_CONTINUATION_BASELINE_AUDIT.md; CONSTRUCTION_V2_BASELINE_INTEGRITY.md; DYNAMIC_CONSTRUCTION_GRAPH_SPEC.md; CONSTRUCTION_V2_INTEGRATION_REPORT.json; REGISTRY_23_OPERATOR_CONTRACT_AUDIT.json; HN11_AND_NEGATIVE_CLASSIFICATION_REPORT.json; SCENE3D_STEP_INTEGRATION_REPORT.md; SCENE3D_INTERACTION_REGRESSION.json; REAL_USER_FLOW_E2E_REPORT.json; DETERMINISTIC_PLANNER_BASELINE.json; VERIFIED_CONSTRUCTION_STEPS_REPORT.json; NEEDLE3_RUNTIME_AND_ARTIFACT_AUDIT.json; NEEDLE3_MODEL2_ADAPTER_REPORT.json; MODEL2_INTEGRATION_REPORT.json; MODEL2_SELECTION_AND_BENCHMARK.md; MODEL2_FAIR_COMPARISON.json; MODEL2_SELECTION_DECISION.md; DYNAMIC_ANALYZE_INTEGRATION_REPORT.md; CONSTRUCTION_END_TO_END_ACCEPTANCE.json; CONSTRUCTION_FINAL_VERIFICATION.json; SHARED_CONTRACT_CHANGE_PROPOSAL.md; prospective-construction-bench/cases.json; prospective-construction-bench/MANIFEST.json; prospective-model2-bench/cases.json; prospective-model2-bench/MANIFEST.json
+- `LIMITATIONS` = AXO_DYNAMIC_CONSTRUCTION_MODE and AXO_MODEL2_ADVISOR_MODE remain off by default; MAIN_ANALYZE_INTEGRATION=BLOCKED_SHARED_CONTRACT_APPROVAL (adapter4_route.py & 5/23 Registry /33 additions deferred to SHARED_CONTRACT_CHANGE_PROPOSAL.md); FULL_PRODUCT_GATE=BLOCKED_BY_EXPECTED_FREEZE_DRIFT (141 vs 127 files before post-integration re-freeze; --verify-historical PASS); Needle 3 shows 53.3% Task A fallback rate so M5 is recommended opt-in and Needle 3 stays optional experimental; EXTERNAL_INDEPENDENCE=NOT_MEASURED
+
+## WAVE_ID = AXO_MODEL1_EVIDENCE_INTEGRITY_REGRESSION_RECOVERY
+
+- `RUN_ID` = model1-evidence-integrity-regression-recovery
+- `REPORT` = docs/evaluation/geometry/runs/model1-evidence-integrity-regression-recovery/FINAL_TECHNICAL_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/model1-evidence-integrity-regression-recovery
+- `START_BASE` = 08b40cc3c
+- `CODE_COMMIT` = uncommitted working tree on top of `a4fd6fb02` (branch `feat/model1-text-capability-performance`; `working_tree_clean = false`, `measured_system_tree_hash = 378be3b7…`, 127 files, `model1_semantic_fingerprint = 9074c5ba…`; Session 2 `f1ef150bb` `0` overlap; `EVALUATION_CANDIDATE.json` untouched [`BLOCKED_PENDING_COORDINATED_FREEZE`])
+- `CLASSIFICATION` = MODEL_IDENTITY_FORENSIC_AUDIT + BENCHMARK_REVALIDATION + FRONTEND_T3_TIMEOUT_RECOVERY + INDEPENDENT_ACCEPTANCE_READINESS + SESSION2_COORDINATION
+- `PRODUCT_CHANGE` = YES (Session 1 owned: `local_slm_runtime.py` `loaded_model_identity()` + stat-sig FP cache, `local_slm_extractor.py` metadata propagation; plus targeted timeouts on 4 `.test.tsx` files; `HYBRID_ROUTE_MODE = live` & `CACHE_VERSION = 158` preserved)
+- `MODEL_REQUEST_COUNT` = 0 cloud (`ALLOW_LIVE_AI = 0`); local unmodified `Qwen3-0.6B-AxoV9-Q4_K_M` (`73f1484b…`) + `llama.cpp b12470`
+- `CORRECTS` = AXO_MODEL1_INDEPENDENT_ACCEPTANCE_READINESS (`PERFORMANCE_AND_LOW_END_REPORT.json` metadata defect where `measurement_environment.model_sha256` recorded `ac2d9771…` via `model_key=None` after runtime shutdown while actual inference ran on `AxoV9` `73f1484b…`; historical file preserved untouched and superseded by verified `BENCHMARK_REVALIDATION.json`)
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = FINAL_TECHNICAL_REPORT.md; MODEL_IDENTITY_FORENSIC_AUDIT.json; BENCHMARK_REVALIDATION.json; FULL_T3_ROOT_CAUSE_REPORT.md; FULL_REGRESSION_RECEIPTS.json; LOW_END_RUNTIME_VALIDATION.json; INDEPENDENT_ACCEPTANCE_READINESS.json; SHARED_CONTRACT_COORDINATION.md; CANDIDATE_FINAL_READINESS.json; run.json (19-suite pytest 633/633 PASS; Full Vitest #1/#2 & inside Full T3 189/189 files / 2,302/2,302 PASS; Fresh Full T3 = FULL_T3_NOT_PASSED: 15,237 backend PASS / 12 freeze + 1 clean-tree, Build/Demo/Crash PASS; --verify-historical, lock_cache_identity, check_publication_safety PASS)
+- `LIMITATIONS` = `FULL_T3 = FULL_T3_NOT_PASSED` (`BLOCKED_PENDING_COORDINATED_FREEZE`); `INDEPENDENT_PROSPECTIVE_BLIND = BLOCKED_MISSING_INDEPENDENT_DATASET` (`PENDING_THRESHOLD_APPROVAL`); `LOCAL_TEXT_MODEL1_VERIFIED = false`; `FULL_GEMINI_ROLE_REPLACEMENT_VERIFIED = false`; `PHYSICAL_LOW_END_NOT_MEASURED`; `PHYSICAL_LINUX_NOT_MEASURED`; `BLOCKED_LIVE_CAPTURE_APPROVAL`; `PRODUCTION_REPLACEMENT_READINESS = NO-GO`
+
+## WAVE_ID = AXO_MODEL1_INDEPENDENT_ACCEPTANCE_READINESS
+
+- `RUN_ID` = model1-independent-acceptance
+- `REPORT` = docs/evaluation/geometry/runs/model1-independent-acceptance/FINAL_ACCEPTANCE_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/model1-independent-acceptance
+- `START_BASE` = 08b40cc3c
+- `CODE_COMMIT` = uncommitted working tree on top of `a4fd6fb02` (branch `feat/model1-text-capability-performance`; `working_tree_clean = false`, `dirty_file_count = 10`, `measured_system_tree_hash = e20beb16...`, 127 files, `model1_semantic_fingerprint = b3d993b9...`; 0 shared-contract diffs, 0 Session 2 diffs, frozen `EVALUATION_CANDIDATE.json` untouched [`PENDING_COORDINATED_FREEZE`])
+- `CLASSIFICATION` = INDEPENDENT_ACCEPTANCE_READINESS + BUG_A1_A2_FIXES + P1_GROUNDING_COUNTERFACTUALS + P2_EXPANDED_PERF_RELIABILITY + P3_SHARED_CONTRACT_READINESS + SESSION2_CROSS_CHECK
+- `PRODUCT_CHANGE` = YES (Session 1 owned Model 1 modules only: `slm_verified_normalizer.py` BUG-A1 `char_orig_map`, `local_slm_extractor.py` BUG-A2 non-edge solid metric guard; default `HYBRID_ROUTE_MODE = live` & `CACHE_VERSION = 158` preserved)
+- `MODEL_REQUEST_COUNT` = 0 cloud (`ALLOW_LIVE_AI = 0`); local unmodified `Qwen3-0.6B-AxoV9-Q4_K_M` (`73f1484b...`) + `llama.cpp b12470`
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = AXO_MODEL1_EVIDENCE_INTEGRITY_REGRESSION_RECOVERY
+- `VERIFICATION` = INDEPENDENT_BENCHMARK_MANIFEST.json; FOUR_ARM_ACCEPTANCE_RESULTS.json; GROUNDING_SAFETY_AUDIT.json; PERFORMANCE_AND_LOW_END_REPORT.json; SHARED_CONTRACT_INTEGRATION_PLAN.md; FULL_REGRESSION_RECEIPTS.json; CANDIDATE_READINESS.json; FINAL_ACCEPTANCE_REPORT.md; run.json (14-suite pytest 603/603 PASS; Full T3 EXPECTED_FAILURE: 15,236 backend PASS / 13 expected freeze+dirty guards, build/demo/crash PASS, Vitest 4 timed-out files 36/36 isolated PASS; historical freeze & cache lock & publication safety PASS)
+- `LIMITATIONS` = `INDEPENDENT_PROSPECTIVE_BLIND = BLOCKED_MISSING_INDEPENDENT_DATASET` (`PENDING_THRESHOLD_APPROVAL`); `PROSPECTIVE_ACCEPTANCE = NOT_MEASURED`; `EXTERNAL_INDEPENDENCE = NOT_MEASURED`; `LOCAL_TEXT_MODEL1_VERIFIED = false`; `FULL_GEMINI_ROLE_REPLACEMENT_VERIFIED = false`; `PHYSICAL_LOW_END_4_8_GIB = PHYSICAL_LOW_END_NOT_MEASURED`; `PHYSICAL_LINUX_CONTAINER = PHYSICAL_LINUX_NOT_MEASURED` (`WSL2_POSIX_HELPER_VERIFIED_NOT_FULL_LLAMA_CONTAINER`); `PROPOSAL2_LIVE_CAPTURE = BLOCKED_LIVE_CAPTURE_APPROVAL`; `FROZEN_CANDIDATE = PENDING_COORDINATED_FREEZE`; `overall_production_default_verdict = NO-GO`
+
+## WAVE_ID = AXO_SESSION1_MODEL1_TEXT_CAPABILITY_PERFORMANCE
+
+- `RUN_ID` = model1-text-capability-performance
+- `REPORT` = docs/evaluation/geometry/runs/model1-text-capability-performance/FINAL_MASTER_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/model1-text-capability-performance
+- `START_BASE` = 08b40cc3c
+- `CODE_COMMIT` = b12db5396 (branch `feat/model1-text-capability-performance`; 7 owned Model 1 modules + `test_model1_session1_recovery.py`; 0 shared-contract diffs; 0 Session 2 diffs; frozen `EVALUATION_CANDIDATE.json` `7bd85b6e...` untouched; Session 1 127-file tree `b14b7a1f...`, `model1_semantic_fingerprint` `f4b41f69...`)
+- `CLASSIFICATION` = MODEL1_ROOT_CAUSE_AUDIT + VIETNAMESE_NLU_RECOVERY + GROUNDING_SOUNDNESS + 4_ARM_ROUTING_ABLATION + PERFORMANCE_ENGINEERING + LINUX_RUNTIME_HARDENING + INTERNAL_GENERALIZATION_CHECK
+- `PRODUCT_CHANGE` = YES (Session 1 owned Model 1 modules only: compositional_clause_analysis.py, slm_verified_normalizer.py, local_geometry_parser.py, local_slm_extractor.py, local_slm_runtime.py, adaptive_input_router.py, hybrid_offline.py; default HYBRID_ROUTE_MODE = live & CACHE_VERSION = 158 preserved)
+- `MODEL_REQUEST_COUNT` = 0 cloud (ALLOW_LIVE_AI = 0); local unmodified Qwen3-0.6B-AxoV9-Q4_K_M (`73f1484b...`) + `llama.cpp b12470` only (`RETAIN_AXOV9_NO_FINETUNE_NEEDED`)
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = MODEL1_FAILURE_ROOT_CAUSE_REPORT.md; VIETNAMESE_NLU_RECOVERY_REPORT.json; GROUNDING_AND_SOURCE_ALIGNMENT_AUDIT.json; PARSER_SLM_ROUTING_ABLATION.json; MODEL1_PERFORMANCE_PROFILE.json; RUNTIME_RELIABILITY_REPORT.md; NEW_CANDIDATE_IDENTITY.json; REGRESSION_AND_ACCEPTANCE_REPORT.json; SHARED_CONTRACT_CHANGE_PROPOSAL.md; inputs/generalization_internal_manifest.json; run.json
+- `LIMITATIONS` = Holdout-7 (E2E 46/58->57/58, Isolated SLM 25/58->56/58, 0 wrong, 22/22 neg) is an exposed regression set only; fresh 30-case generalization (E2E 20/20, Isolated SLM 17/20, 10/10 neg, 0/1,499 overlaps) is INTERNAL_IMPLEMENTER_AUTHORED; PROSPECTIVE_ACCEPTANCE = NOT_MEASURED; EXTERNAL_INDEPENDENCE = NOT_MEASURED; LOCAL_TEXT_MODEL1_VERIFIED = false; PHYSICAL_LINUX_EXECUTION = NOT_MEASURED; PHYSICAL_LOW_END_HARDWARE = NOT_MEASURED; shared-contract fixes (P1 shared cache lock, P2 live Gemini L4/L5, P3 C10 cube-from-diagonal Kernel) deferred via proposal
+
+
 ## WAVE_ID = AXO_HYBRID_FINAL_DIRECT_MERGE_TWO_SESSION_BOOTSTRAP
 
 - `RUN_ID` = final-direct-merge-two-session-bootstrap

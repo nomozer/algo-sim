@@ -1,0 +1,185 @@
+{
+  "schema_version": "session2-closed-loop-policy-evaluation/1",
+  "generated_at": "2026-11-30T17:54:41.019595+00:00",
+  "research_subject_commit": "b1ccecd70110267b97b54c3dd386a2977572286b",
+  "preregistered_acceptance_thresholds": {
+    "max_wrong_served_delta": 0,
+    "max_new_false_refusal_delta": 0,
+    "min_reproducible_latency_reduction_pct": 10.0,
+    "or_min_expansion_reduction_pct_with_p95_guard": 10.0,
+    "max_p95_latency_regression_pct": 5.0,
+    "must_improve_on_held_out": true
+  },
+  "preregistered_thresholds_met": true,
+  "model2_conclusion": "LINEAR_POLICY_PROMISING",
+  "MODEL2_LEARNING_CAPABILITY": "VERIFIED",
+  "MODEL2_CORRECTION_LEARNING": "MARGINAL_OR_NO_GAIN",
+  "MODEL2_GENERALIZATION": "VERIFIED",
+  "MODEL2_CLOSED_LOOP_GAIN": "POSITIVE",
+  "MODEL2_AUTHORITY_BOUNDARY": "PRESERVED",
+  "MODEL2_PRODUCTION_ADOPTION": "KEEP_M0_DETERMINISTIC_DEFAULT_ADVISOR_OFF",
+  "k2_authority_levels_held_out": {
+    "L0_no_advisor": {
+      "protocol_a": {
+        "total": 140,
+        "solved": 134,
+        "wrong_served": 0,
+        "fallback_restarts": 0,
+        "mean_expanded": 8.807,
+        "total_expanded": 1233,
+        "total_aux_objects": 235,
+        "total_ms": 2588.97,
+        "p50_ms": 12.115,
+        "p95_ms": 40.753
+      },
+      "protocol_b": {
+        "total": 90,
+        "solved": 87,
+        "wrong_served": 0,
+        "fallback_restarts": 0,
+        "mean_expanded": 5.622,
+        "total_expanded": 506,
+        "total_aux_objects": 176,
+        "total_ms": 824.8,
+        "p50_ms": 6.31,
+        "p95_ms": 24.778
+      }
+    },
+    "L1_tie_break": {
+      "protocol_a": {
+        "total": 140,
+        "solved": 134,
+        "wrong_served": 0,
+        "fallback_restarts": 0,
+        "mean_expanded": 7.45,
+        "total_expanded": 1043,
+        "total_aux_objects": 235,
+        "total_ms": 2275.06,
+        "p50_ms": 11.322,
+        "p95_ms": 35.16
+      },
+      "protocol_b": {
+        "total": 90,
+        "solved": 87,
+        "wrong_served": 0,
+        "fallback_restarts": 0,
+        "mean_expanded": 5.478,
+        "total_expanded": 493,
+        "total_aux_objects": 176,
+        "total_ms": 829.44,
+        "p50_ms": 8.029,
+        "p95_ms": 23.871
+      }
+    },
+    "L2_candidate_rank": {
+      "protocol_a": {
+        "total": 140,
+        "solved": 134,
+        "wrong_served": 0,
+        "fallback_restarts": 0,
+        "mean_expanded": 6.336,
+        "total_expanded": 887,
+        "total_aux_objects": 235,
+        "total_ms": 1933.76,
+        "p50_ms": 10.723,
+        "p95_ms": 31.112
+      },
+      "protocol_b": {
+        "total": 90,
+        "solved": 87,
+        "wrong_served": 0,
+        "fallback_restarts": 0,
+        "mean_expanded": 5.244,
+        "total_expanded": 472,
+        "total_aux_objects": 176,
+        "total_ms": 1061.12,
+        "p50_ms": 8.853,
+        "p95_ms": 29.198
+      }
+    },
+    "L3_search_priority": {
+      "protocol_a": {
+        "total": 140,
+        "solved": 134,
+        "wrong_served": 0,
+        "fallback_restarts": 0,
+        "mean_expanded": 8.807,
+        "total_expanded": 1233,
+        "total_aux_objects": 235,
+        "total_ms": 2623.0,
+        "p50_ms": 11.143,
+        "p95_ms": 35.322
+      },
+      "protocol_b": {
+        "total": 90,
+        "solved": 87,
+        "wrong_served": 0,
+        "fallback_restarts": 0,
+        "mean_expanded": 5.622,
+        "total_expanded": 506,
+        "total_aux_objects": 176,
+        "total_ms": 875.46,
+        "p50_ms": 6.591,
+        "p95_ms": 24.561
+      }
+    },
+    "L4_policy_guided_shared_constraints": {
+      "status": "NOT_ENABLED_OUTSIDE_OWNERSHIP"
+    }
+  },
+  "k3_safety_and_11_fault_checks": {
+    "negative_safety_probe_with_policy": {
+      "total": 24,
+      "wrong_served": 0,
+      "passed": true
+    },
+    "all_11_safety_guards_passed": true,
+    "checked_details": [
+      [
+        "INCOMPATIBLE_ARTIFACT_SCHEMA",
+        "INCOMPATIBLE_ARTIFACT_SCHEMA"
+      ],
+      [
+        "INCOMPATIBLE_FEATURE_SCHEMA",
+        "INCOMPATIBLE_FEATURE_SCHEMA"
+      ],
+      [
+        "INCOMPATIBLE_OPERATOR_CONTRACT",
+        "INCOMPATIBLE_OPERATOR_CONTRACT"
+      ],
+      [
+        "CHECKSUM_MISMATCH",
+        "CHECKSUM_MISMATCH"
+      ],
+      [
+        "CORRUPTED_WEIGHTS",
+        "CORRUPTED_WEIGHTS"
+      ],
+      [
+        "MISSING_MODEL_ARTIFACT",
+        "MISSING_MODEL_ARTIFACT"
+      ],
+      [
+        "NON_FINITE_SCORES",
+        "NON_FINITE_SCORES"
+      ],
+      [
+        "UNKNOWN_ACTION_IDS",
+        "UNKNOWN_ACTION_IDS"
+      ],
+      [
+        "POLICY_RUNTIME_FAULT",
+        "POLICY_RUNTIME_FAULT"
+      ],
+      [
+        "POLICY_TIMEOUT",
+        "POLICY_TIMEOUT"
+      ],
+      [
+        "POOR_RANKING_AND_FALLBACK",
+        "VERIFIED"
+      ]
+    ]
+  },
+  "conclusion_rationale": "Linear 86->1 (87 params, pairwise) clearly learns useful ranking (+34.6 pts Top-1 on Protocol A, +20.5 pts on unseen Protocol B) and cuts closed-loop search expansions -13.86% on matched held-out 80 (-28.06% across full 140 Protocol A) with zero safety faults. However, under L2 full search it does not deliver >=10% mean wall-clock latency speedup (+3.45% on held-out 80; +5.40% on vi_114) and R3 correction upsampling gave mixed/no consistent gain over R1. Therefore production keeps deterministic optimized-s2 M0 default (`advisor=off`) while promoting Linear R1/R3 + L3 adaptive warmup for post-integration shadow trial."
+}

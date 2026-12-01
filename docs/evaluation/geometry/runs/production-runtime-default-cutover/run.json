@@ -1,0 +1,59 @@
+{
+  "schema": "axo-run/1",
+  "wave_id": "AXO_PRODUCTION_RUNTIME_DEFAULT_CUTOVER",
+  "run_id": "production-runtime-default-cutover",
+  "date": "2026-11-30",
+  "branch": "feat/axo-coordinated-hybrid-integration",
+  "worktree": ".superpowers/worktrees/simulation-intent-slm-recovery",
+  "base_commit": "05afc3d5d",
+  "product_commit": "d4c7ff68f36bfbb0799f2300bb5d92144fd0497c",
+  "freeze_subject_commit": "051da8416b6ec5b626b5488168f63bbab5e0f9ca",
+  "freeze_commit": "1a3acf8213d8135dfb067eaa7ad83e6e34706597",
+  "full_t3_subject": "1a3acf8213d8135dfb067eaa7ad83e6e34706597",
+  "measured_system": {
+    "files": 150,
+    "tree_hash": "3e7b6cd9e08d9fccd09195b37c764166cdbb5038ecc5e3d9b1e4f28be0dc26a7"
+  },
+  "cache_version": {
+    "before": "161",
+    "after": "162",
+    "route_d_cache_policy": "162:route-d:dyn:6aa1f0b9bbf6",
+    "decision": "owner Stage 2 §4/§6 (2026-11-28/29)",
+    "changed_components": [
+      "model1_semantic_fingerprint",
+      "dynamic_construction_surface",
+      "hybrid_route_surface"
+    ]
+  },
+  "external_ai_calls": {
+    "offline_phases_and_full_t3": 0,
+    "targeted_live_acceptance_single_shot": {
+      "model": "gemini-2.5-flash",
+      "logical_calls": 25,
+      "http_attempts": 25,
+      "retries": 0,
+      "cost_usd": 0.131947,
+      "budget_cap_usd": 5.0
+    }
+  },
+  "measurement_class": "INTERNAL_ACCEPTANCE + SINGLE_SHOT_BOUNDED_LIVE_FALLBACK_TEST + LINUX_DOCKER_P4 + DETACHED_FULL_T3",
+  "evaluator_independence": "Manifest answers verified independently against closed-form formulas at a=1 plus deterministic oracle; EXTERNAL_INDEPENDENCE remains NOT_MEASURED.",
+  "source_defaults_after_run": {
+    "HYBRID_ROUTE_MODE": "live",
+    "AXO_DYNAMIC_CONSTRUCTION_MODE": "experimental",
+    "AXO_CONSTRUCTION_SEARCH_ENGINE": "optimized",
+    "AXO_CONSTRUCTION_EXECUTION": "process",
+    "AXO_MODEL2_ADVISOR_MODE": "off",
+    "AXO_CONSTRUCTION_ROUTES": "off"
+  },
+  "verdict": {
+    "DYNAMIC_CONSTRUCTION_CUTOVER": "PASS_ACTIVE_IN_SOURCE_DEFAULTS",
+    "LOCAL_FIRST_PRODUCT_ACCEPTANCE": "FAIL_KEPT_OPT_IN (local chain 40/40 + neg 20/20 + Linux P4 140/140 PASS; live Gemini natural fallback 0/20 < 75%)",
+    "MODEL2": "MODEL2_DEFAULT_BLOCKED (v3_s1 preserved off / opt-in)",
+    "FULL_PRODUCT_GATE": "FULL_PRODUCT_GATE_PASS on 1a3acf821 (pytest 15688 passed / 0 failed, vitest 196/2329, build 5.4s, demo 5/5+1/1, crash 6/6)",
+    "PUBLICATION": "BLOCKED (4154fbff1..HEAD 0 violations; 39 historical + blob 32ee88c2 pending owner)",
+    "MAIN_MERGE_READINESS": "BLOCKED",
+    "PRODUCTION": "NOT_DEPLOYED"
+  },
+  "report": "FINAL_MASTER_REPORT.md"
+}

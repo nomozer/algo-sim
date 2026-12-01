@@ -83,8 +83,8 @@ def test_analyze_input_sai_bi_400():
     assert res.status_code == 400
 
 
-def test_analyze_anh_truc_tiep_bi_chan_va_image_extract_thieu_key_bao_503():
-    """`/api/analyze` từ chối ảnh trực tiếp (400 IMAGE_DIRECT_UNSUPPORTED); `/api/image/extract` thiếu key trả 503."""
+def test_analyze_anh_truc_tiep_bi_chan_va_image_extract_thieu_key_bao_503(monkeypatch):
+    """`/api/analyze` từ chối ảnh trực tiếp (400); `/api/image/extract` mặc định local-only chặn đám mây và khi bật `live` thiếu key trả 503."""
     from PIL import Image
 
     buf = io.BytesIO()
@@ -98,7 +98,14 @@ def test_analyze_anh_truc_tiep_bi_chan_va_image_extract_thieu_key_bao_503():
 
     r_extract = client.post("/api/image/extract", json={"content": img, "mime_type": "image/png"})
     assert r_extract.status_code == 503
-    assert "GEMINI_API_KEY" in r_extract.json()["error"]
+    assert r_extract.json()["reason_code"] == "LOCAL_ONLY_CLOUD_VISION_DISABLED"
+
+    monkeypatch.setenv("HYBRID_ROUTE_MODE", "live")
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    r_live = client.post("/api/image/extract", json={"content": img, "mime_type": "image/png"})
+    assert r_live.status_code == 503
+    assert r_live.json()["reason_code"] == "LOCAL_ONLY_CLOUD_VISION_DISABLED"
+    assert "GEMINI_API_KEY" not in r_live.text
 
 
 def test_moi_loai_input_van_ban_di_qua_cung_hybrid_route(monkeypatch, tmp_path):
@@ -152,10 +159,14 @@ def test_moi_loai_input_van_ban_di_qua_cung_hybrid_route(monkeypatch, tmp_path):
         sess.commit()
 
 
-def test_analyze_thieu_key_bao_huong_dan():
+def test_analyze_thieu_key_bao_huong_dan(monkeypatch):
+    monkeypatch.setenv("HYBRID_ROUTE_MODE", "live")
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     res = _analyze("Cho hình chóp S.ABCD có đáy là hình vuông cạnh 4, SA = 6. Tính thể tích khối chóp S.ABCD.")
     assert res.status_code == 503
-    assert "GEMINI_API_KEY" in res.json()["error"]
+    body = res.json()
+    assert body["reason_code"] == "INVALID_HYBRID_ROUTE_MODE"
+    assert "GEMINI_API_KEY" not in body["error"]
 
 
 def test_analyze_trung_de_lay_envelope_tu_ngan_hang(monkeypatch, tmp_path):
@@ -871,7 +882,7 @@ def test_endpoint_tutor_flow_da_xoa():
 
 
 def test_chi_con_transcribe_skill_va_cac_skill_legacy_da_xoa():
-    from app.ai.gemini import SKILLS_DIR, load_skill
+    from app.ai.skill_loader import SKILLS_DIR, load_skill
 
     transcribe = load_skill("transcribe")
     assert len(transcribe) > 200

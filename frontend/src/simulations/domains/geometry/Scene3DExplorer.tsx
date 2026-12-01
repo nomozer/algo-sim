@@ -29,6 +29,8 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import type { MucPhanTichToan, RouteDSimulationSummary, Scene3D } from "./scene3d-model";
+import { ConstructionPlanSwitcher } from "../../../components/ConstructionPlanSwitcher";
+import { extractValidAlternativePlans, type VerifiedAlternativePlan } from "./construction-plan-bundle";
 import { veKhongGian } from "./scene3d-chart";
 import {
   attachHybridViewToScene, hienBieuThucDaiLuong, hienSo,
@@ -181,7 +183,7 @@ const nutMoBang = (id: BangThongTin) =>
     );
 
 export function Scene3DExplorer({
-  scene: sceneKhung, de, tieuDe, quayLai, onFocus, hybrid, routeDSimulation,
+  scene: sceneKhungBase, de, tieuDe, quayLai, onFocus, hybrid, routeDSimulation, alternativePlans,
 }: {
   scene: Scene3D;
   /** Đề bài nguyên văn. Vắng ⇒ không dựng nút «Đề bài». */
@@ -198,7 +200,18 @@ export function Scene3DExplorer({
   hybrid?: HybridPreviewView | null;
   /** P6/P7 — Tóm tắt kết quả và chứng chỉ kiểm chứng của Adapter /3 (offline research preview) cho Chế độ B («Phân tích toán học»). */
   routeDSimulation?: RouteDSimulationSummary | null;
+  /** AXO SESSION 2 — Các phương án dựng đã kiểm chứng L0–L4 cùng đáp số cho phép so sánh tương tác. */
+  alternativePlans?: VerifiedAlternativePlan[] | null;
 }) {
+  const validPlans = useMemo(
+    () => extractValidAlternativePlans(alternativePlans),
+    [alternativePlans],
+  );
+  const [activePlanIndex, setActivePlanIndex] = useState(0);
+  useEffect(() => {
+    setActivePlanIndex(0);
+  }, [sceneKhungBase, alternativePlans]);
+  const sceneKhung = validPlans[activePlanIndex]?.scene3d ?? sceneKhungBase;
   // exact-dimensions: toạ độ KHUNG → không gian Euclid MỘT lần (đồng nhất ⇒ chính cảnh cũ) — `scene3d-chart`.
   const scene = useMemo(() => { attachHybridViewToScene(sceneKhung, hybrid); return veKhongGian(sceneKhung); }, [sceneKhung, hybrid]);
   // MẶT và CẠNH sinh MỘT LẦN cho mỗi cảnh. Bỏ bước này là bỏ luôn khả năng
@@ -492,6 +505,14 @@ export function Scene3DExplorer({
             <button type="button" className="geo3d-menu-nut" onClick={() => setTt((s) => ({ ...s, current_step: dsBuoc[dsBuoc.length - 1]?.anchor ?? 0 }))}>
               Xem mô hình đầy đủ
             </button>
+          )}
+          {validPlans.length >= 2 && (
+            <ConstructionPlanSwitcher
+              plans={validPlans}
+              activePlanIndex={activePlanIndex}
+              onSelectPlan={setActivePlanIndex}
+              compact
+            />
           )}
           {xray && <span role="status" data-xray-indicator="">Đang nhìn xuyên khối (X-quang): vùng tô thiết diện hiện xuyên qua mặt khối, không phải che khuất vật lý thông thường.</span>}
         </div>

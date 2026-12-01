@@ -1,0 +1,527 @@
+{
+  "schema_version": "session2-isolation-final-audit/1",
+  "generated_at": "2026-11-30T13:54:59.449642+00:00",
+  "worktree": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\dynamic-construction-planner-model2",
+  "branch": "feat/geometry-capability-expansion",
+  "current_head_before_commit": "acd618e49d5716d09f6ee7d27be48af5035d73b0",
+  "wave1_commit": "f034366679a868bb03cfe21c5a3511bc136bf1f9",
+  "merge_base_with_session1_checkpoint": "492fb758ca2e041961bb477b2ca345353c657588",
+  "locked_files_checked": 76,
+  "baseline_59_count": 59,
+  "wave2_locked_count": 17,
+  "locked_hash_mismatches": [],
+  "git_diff_on_locked_files": [],
+  "all_76_locked_files_intact": true,
+  "worktree_list": [
+    "D:/Documents/projects/algo-sim                                                             1904b60b5 [main]",
+    "D:/Documents/projects/algo-sim/.superpowers/worktrees/dynamic-construction-planner-model2  acd618e49 [feat/geometry-capability-expansion]",
+    "D:/Documents/projects/algo-sim/.superpowers/worktrees/local-first-geometry-understanding   38c6efbdb [feat/local-first-geometry-understanding]",
+    "D:/Documents/projects/algo-sim/.superpowers/worktrees/model1-text-capability-performance   c05c1c886 [feat/model1-text-capability-performance]",
+    "D:/Documents/projects/algo-sim/.superpowers/worktrees/simulation-intent-slm-recovery       0ce3514a3 [feat/axo-coordinated-hybrid-integration]"
+  ],
+  "ports_opened_by_session2": 0,
+  "live_ai_calls": 0,
+  "secret_and_traceback_scan": {
+    "files_scanned": 28,
+    "leaks_found": [],
+    "clean": true
+  },
+  "post_reports_docs_test": {
+    "exit_code": 0,
+    "passed": 41,
+    "failed": 0,
+    "deselected": 1
+  },
+  "locked_files_sha256": {
+    "AGENTS.md": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "96ddbd77423d1ad585b0861fa966053bf4addb0db3b9fe7438003e69f0e469c4",
+      "actual_sha256": "96ddbd77423d1ad585b0861fa966053bf4addb0db3b9fe7438003e69f0e469c4",
+      "unchanged": true
+    },
+    "backend/app/ai/adapter4_route.py": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "ed63bd160c96b43083b7937f4de57f5bed95b65f2dfb4827b97caf59ccf67bb0",
+      "actual_sha256": "ed63bd160c96b43083b7937f4de57f5bed95b65f2dfb4827b97caf59ccf67bb0",
+      "unchanged": true
+    },
+    "backend/app/ai/adaptive_input_router.py": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "0da8940916729f2fbab3a52a473664fcca1d4fdb88b5862dbb805cfe04d3ff7e",
+      "actual_sha256": "0da8940916729f2fbab3a52a473664fcca1d4fdb88b5862dbb805cfe04d3ff7e",
+      "unchanged": true
+    },
+    "backend/app/ai/hybrid_offline.py": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "67e6962ed0ee766e64f82f4d5b7bbabbb2ec9d98db1ed5ac8a0b67657179bbeb",
+      "actual_sha256": "67e6962ed0ee766e64f82f4d5b7bbabbb2ec9d98db1ed5ac8a0b67657179bbeb",
+      "unchanged": true
+    },
+    "backend/app/ai/local_geometry_parser.py": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "3d4b850bf3fa3b5e9562c50616fd0d62ffb7c0075dedb9b1734314c96f07b6de",
+      "actual_sha256": "3d4b850bf3fa3b5e9562c50616fd0d62ffb7c0075dedb9b1734314c96f07b6de",
+      "unchanged": true
+    },
+    "backend/app/ai/local_slm_extractor.py": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "b5adc3a4efcb692ab34a53a8536ac50379894ce5642cb04665a2f91c6472ce42",
+      "actual_sha256": "b5adc3a4efcb692ab34a53a8536ac50379894ce5642cb04665a2f91c6472ce42",
+      "unchanged": true
+    },
+    "backend/app/ai/local_slm_runtime.py": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "4d34148a0e67bf2c6defdcce2ff63d384d1028d830431139650a312f5a7b063e",
+      "actual_sha256": "4d34148a0e67bf2c6defdcce2ff63d384d1028d830431139650a312f5a7b063e",
+      "unchanged": true
+    },
+    "backend/app/ai/slm_verified_normalizer.py": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "cbe555efe26a73ed313d826562ea782d7c9671c97a3d3e0fa2e633e830540271",
+      "actual_sha256": "cbe555efe26a73ed313d826562ea782d7c9671c97a3d3e0fa2e633e830540271",
+      "unchanged": true
+    },
+    "backend/app/ai/typed_fact_next_extraction.py": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "aec4cdaf8eb00efb54046c4540edc0704ad26844228007d29071626377abdc78",
+      "actual_sha256": "aec4cdaf8eb00efb54046c4540edc0704ad26844228007d29071626377abdc78",
+      "unchanged": true
+    },
+    "backend/app/main.py": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "893faa1c2e2d69de868ad0439b662d0e5eb47f22cfd312ea0064a16af8758e8f",
+      "actual_sha256": "893faa1c2e2d69de868ad0439b662d0e5eb47f22cfd312ea0064a16af8758e8f",
+      "unchanged": true
+    },
+    "backend/app/runtime_identity.py": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "9ecb5f01ca1dfdec1faf4928890fd1c024851188d3888d120f08a459b594fc71",
+      "actual_sha256": "9ecb5f01ca1dfdec1faf4928890fd1c024851188d3888d120f08a459b594fc71",
+      "unchanged": true
+    },
+    "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-v3_s1.json": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa",
+      "actual_sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa",
+      "unchanged": true
+    },
+    "backend/app/simulation/geometry_functions/engine.py": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "514702f725ac0423ced05bdfc492d639c5758e39aab0225f17d482dd9492eb68",
+      "actual_sha256": "514702f725ac0423ced05bdfc492d639c5758e39aab0225f17d482dd9492eb68",
+      "unchanged": true
+    },
+    "backend/app/simulation/geometry_functions/planner.py": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "121bec020c776c916c25bbcf4e80be22c9bfa6a5228a82d907191a8812e07af8",
+      "actual_sha256": "121bec020c776c916c25bbcf4e80be22c9bfa6a5228a82d907191a8812e07af8",
+      "unchanged": true
+    },
+    "backend/app/simulation/geometry_functions/registry.py": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "75466a0dcb550867a9566600a36dc69d653b568de9f2eda9a24c10d41a4bb22a",
+      "actual_sha256": "75466a0dcb550867a9566600a36dc69d653b568de9f2eda9a24c10d41a4bb22a",
+      "unchanged": true
+    },
+    "backend/cache_identity.lock.json": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "b47b6fa843c36eefa672f812c416692d905195201f5ba6f7c3dd1c1a44196354",
+      "actual_sha256": "b47b6fa843c36eefa672f812c416692d905195201f5ba6f7c3dd1c1a44196354",
+      "unchanged": true
+    },
+    "docs/AI_CONTEXT_BUNDLE.md": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "93743b350917512089b99987717656dca02da28a8956282767fe17b57e3e23e3",
+      "actual_sha256": "93743b350917512089b99987717656dca02da28a8956282767fe17b57e3e23e3",
+      "unchanged": true
+    },
+    "docs/CODE_INDEX.md": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "0e8250c7c0926f90faa474fcd8c4f4c882bb94baa751ea913274414a4d6fe6b6",
+      "actual_sha256": "0e8250c7c0926f90faa474fcd8c4f4c882bb94baa751ea913274414a4d6fe6b6",
+      "unchanged": true
+    },
+    "docs/CURRENT_STATE.md": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "eb0b73165031e5b13191590254a5a68835f49484f98dbff73647d4fe33849a3a",
+      "actual_sha256": "eb0b73165031e5b13191590254a5a68835f49484f98dbff73647d4fe33849a3a",
+      "unchanged": true
+    },
+    "docs/EVIDENCE_INDEX.md": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "637ec0dba8c44f3ac8d00797b2a8e89b780fa0b953f87ea7658cf6450f9d0632",
+      "actual_sha256": "637ec0dba8c44f3ac8d00797b2a8e89b780fa0b953f87ea7658cf6450f9d0632",
+      "unchanged": true
+    },
+    "docs/OPEN_ISSUES.md": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "b07fd6dde26a6f82a24b1626ffcb1c861a0f5fc7abc1bcf452f4ffbe30499ff8",
+      "actual_sha256": "b07fd6dde26a6f82a24b1626ffcb1c861a0f5fc7abc1bcf452f4ffbe30499ff8",
+      "unchanged": true
+    },
+    "docs/ROADMAP.md": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "ed6ce5e897913a7229b866453649f29dd7a0b0383bac74c3f4e7fbaecf05b47f",
+      "actual_sha256": "ed6ce5e897913a7229b866453649f29dd7a0b0383bac74c3f4e7fbaecf05b47f",
+      "unchanged": true
+    },
+    "docs/RULES.md": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "4bf040b7bb02201f1ed0ee244d1784e096b8c9137573986c912ba2c55cdd969d",
+      "actual_sha256": "4bf040b7bb02201f1ed0ee244d1784e096b8c9137573986c912ba2c55cdd969d",
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-capability-expansion/AGENT_HANDOFF_STATE.md": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "33022615b2fcb67bf0979308adc03a1ce31433d99c87f436e95f7af737e1b7f1",
+      "actual_sha256": "33022615b2fcb67bf0979308adc03a1ce31433d99c87f436e95f7af737e1b7f1",
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-capability-expansion/DYNAMIC_CONSTRUCTION_COVERAGE.json": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "e1f0624d7849acf2eb2ec87cc0976b9a5e2078240649069a68ca74b876b050d0",
+      "actual_sha256": "e1f0624d7849acf2eb2ec87cc0976b9a5e2078240649069a68ca74b876b050d0",
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-capability-expansion/FINAL_MASTER_REPORT.md": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "ecdeb8ad97f65ce186f40efe56a553054405da605c9f6aaa9853acc33353046a",
+      "actual_sha256": "ecdeb8ad97f65ce186f40efe56a553054405da605c9f6aaa9853acc33353046a",
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-capability-expansion/GEOMETRY_ACCEPTANCE_RESULTS.json": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "ab980a4b2e50bdf39562436a4555c569d622209ac8af8d07403202b6b0624f70",
+      "actual_sha256": "ab980a4b2e50bdf39562436a4555c569d622209ac8af8d07403202b6b0624f70",
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-capability-expansion/GEOMETRY_CAPABILITY_MATRIX.md": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "6fa1fb362b0612a8de73b28ad109019e248c77d2392474d16101464a0686f7df",
+      "actual_sha256": "6fa1fb362b0612a8de73b28ad109019e248c77d2392474d16101464a0686f7df",
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-capability-expansion/GEOMETRY_EXPANSION_PLAN.md": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "cf6dfae3d7339c6cd2aa37e9447f583b60b70a498f956532802c1f2ec3e5a3b4",
+      "actual_sha256": "cf6dfae3d7339c6cd2aa37e9447f583b60b70a498f956532802c1f2ec3e5a3b4",
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-capability-expansion/GEOMETRY_OPERATOR_CONTRACT_REPORT.md": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "469945a3891d9220c1b0f04c8e9393c57eed0485dcef395d091ca92cf18b688d",
+      "actual_sha256": "469945a3891d9220c1b0f04c8e9393c57eed0485dcef395d091ca92cf18b688d",
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-capability-expansion/MODEL_COMPATIBILITY_HANDOFF.md": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "8f3752a4aee11c99e936305cd533436a8b72ec012cea43baf7744bd8cbe928ab",
+      "actual_sha256": "8f3752a4aee11c99e936305cd533436a8b72ec012cea43baf7744bd8cbe928ab",
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-capability-expansion/SCENE3D_ACCEPTANCE_REPORT.md": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "94f4008a1078f5fe8ed1b40442a537c171b406a5431a3cb41727dc11e06b12ec",
+      "actual_sha256": "94f4008a1078f5fe8ed1b40442a537c171b406a5431a3cb41727dc11e06b12ec",
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-capability-expansion/SESSION2_INTEGRATION_HANDOFF.md": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "7d61e3272e013cb0787b6d1fca09274e898c41c7b7d1358f357710ed89a32015",
+      "actual_sha256": "7d61e3272e013cb0787b6d1fca09274e898c41c7b7d1358f357710ed89a32015",
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-capability-expansion/VIETNAMESE_GEOMETRY_UNDERSTANDING_REPORT.md": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "62738d37bb53afa1d59153f9d38e83dc2893fc08145af2ec8cf3dd917c81d155",
+      "actual_sha256": "62738d37bb53afa1d59153f9d38e83dc2893fc08145af2ec8cf3dd917c81d155",
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-capability-expansion/authoritative-t3.json": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "50d7b27040e3381c94e6a8f2f5a4a6c7957fba31e8284b1abeda326b39e83a14",
+      "actual_sha256": "50d7b27040e3381c94e6a8f2f5a4a6c7957fba31e8284b1abeda326b39e83a14",
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-capability-expansion/build_corpus.py": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "bb831e6f45b2ef0b888ecba86fc94cabbb994a68a9af149b2577f3f81a365abf",
+      "actual_sha256": "bb831e6f45b2ef0b888ecba86fc94cabbb994a68a9af149b2577f3f81a365abf",
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-capability-expansion/candidate_divergence.json": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "a5b958028a934636d0973ee9dfb58ed4a36dc66b2a5b16d51606c807b3dfb2ed",
+      "actual_sha256": "a5b958028a934636d0973ee9dfb58ed4a36dc66b2a5b16d51606c807b3dfb2ed",
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-capability-expansion/corpus-dev.json": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "395036a0f122abc49ee683c45fb059a61b69d479325b9eb2f0ffb3e6156af04c",
+      "actual_sha256": "395036a0f122abc49ee683c45fb059a61b69d479325b9eb2f0ffb3e6156af04c",
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-capability-expansion/handoff.md": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "8707253d0b105b11e3a9d6376226b89ab924635ce12fbc8a529491a7d7708901",
+      "actual_sha256": "8707253d0b105b11e3a9d6376226b89ab924635ce12fbc8a529491a7d7708901",
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-capability-expansion/inputs/candidate_divergence.json": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "2a843e15826bf45c25a641954f94d76a53b183add90919c7b263ff61f82170ee",
+      "actual_sha256": "2a843e15826bf45c25a641954f94d76a53b183add90919c7b263ff61f82170ee",
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-capability-expansion/oracle.py": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "ca27b8abad6dc0c25c13b0d550a3ad37700767acad8f589cb2562cbf17dd88da",
+      "actual_sha256": "ca27b8abad6dc0c25c13b0d550a3ad37700767acad8f589cb2562cbf17dd88da",
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-capability-expansion/report.md": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "d1eb818c0dad8653bd8aafb0158c2aad92ff52963bf15453b250642771ddab55",
+      "actual_sha256": "d1eb818c0dad8653bd8aafb0158c2aad92ff52963bf15453b250642771ddab55",
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-capability-expansion/results/evaluation-review-fix/arm-expansion.json": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "52b201a2bd120ab90492048052276d3286e636af35550c7c6e6ba4b4a2b99ca4",
+      "actual_sha256": "52b201a2bd120ab90492048052276d3286e636af35550c7c6e6ba4b4a2b99ca4",
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-capability-expansion/results/evaluation-review-fix/arm-pre-expansion-main.json": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "ff09655ff9ec4c3124e817c7d92d4bb836bc8cb686c448579ce7df8d9a987bad",
+      "actual_sha256": "ff09655ff9ec4c3124e817c7d92d4bb836bc8cb686c448579ce7df8d9a987bad",
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-capability-expansion/results/evaluation-review-fix/metrics.json": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "b5c981b62d4e2b237f3a4871be7ac2ca95e9c33dbe9dfbfbd038563949ed7a62",
+      "actual_sha256": "b5c981b62d4e2b237f3a4871be7ac2ca95e9c33dbe9dfbfbd038563949ed7a62",
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-capability-expansion/results/evaluation/arm-expansion.json": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "15477ab2c5c7b0f4b2e42863931f33e80ef2300292e0848d67b0113726d104a6",
+      "actual_sha256": "15477ab2c5c7b0f4b2e42863931f33e80ef2300292e0848d67b0113726d104a6",
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-capability-expansion/results/evaluation/arm-pre-expansion-main.json": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "ff09655ff9ec4c3124e817c7d92d4bb836bc8cb686c448579ce7df8d9a987bad",
+      "actual_sha256": "ff09655ff9ec4c3124e817c7d92d4bb836bc8cb686c448579ce7df8d9a987bad",
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-capability-expansion/results/evaluation/metrics.json": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "b5c981b62d4e2b237f3a4871be7ac2ca95e9c33dbe9dfbfbd038563949ed7a62",
+      "actual_sha256": "b5c981b62d4e2b237f3a4871be7ac2ca95e9c33dbe9dfbfbd038563949ed7a62",
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-capability-expansion/results/historical-gold-delta.json": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "a74388d801006b3eddc38b7fe9d88ab2e7b35ac8ece476cabed7716f20963b66",
+      "actual_sha256": "a74388d801006b3eddc38b7fe9d88ab2e7b35ac8ece476cabed7716f20963b66",
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-capability-expansion/results/red-on-base.log": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "183424d2810e7f0d6f2d8c47361728a7ee2ded888c51dcad1ea169fe5ab11468",
+      "actual_sha256": "183424d2810e7f0d6f2d8c47361728a7ee2ded888c51dcad1ea169fe5ab11468",
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-capability-expansion/run.json": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "75b71cf839cb5d3259b58199aec9feb59768cf9a81e5eca541d894b304ed46c0",
+      "actual_sha256": "75b71cf839cb5d3259b58199aec9feb59768cf9a81e5eca541d894b304ed46c0",
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-capability-expansion/session2_run.json": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "780f8d6bfded29c3b06fb727755ae78eacece8821fb9d2205f24eb6172d5229c",
+      "actual_sha256": "780f8d6bfded29c3b06fb727755ae78eacece8821fb9d2205f24eb6172d5229c",
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-capability-expansion/tools/__pycache__/evaluate_geometry_expansion.cpython-312.pyc": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "75901ed4f40af45e15e4c9ee48903f58b14ac9d64f9bffef1835ef3816a4c13e",
+      "actual_sha256": "75901ed4f40af45e15e4c9ee48903f58b14ac9d64f9bffef1835ef3816a4c13e",
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-capability-expansion/tools/evaluate_geometry_expansion.py": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "75395f49172e583e81c7b461d399d48263bbbc79213c56eebbf751caf8ecdeec",
+      "actual_sha256": "75395f49172e583e81c7b461d399d48263bbbc79213c56eebbf751caf8ecdeec",
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-capability-expansion/verification/final-review.md": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "e06f56ee01c0f5bcdc9c987f7ad1860330d8ca09a3ae0a07179ff0edaa0361a2",
+      "actual_sha256": "e06f56ee01c0f5bcdc9c987f7ad1860330d8ca09a3ae0a07179ff0edaa0361a2",
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-capability-expansion/verification/t3-authoritative.log": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "4edc087ff51d98f36833969eb130318433baaae869d61e8e79b622d66ab0e588",
+      "actual_sha256": "4edc087ff51d98f36833969eb130318433baaae869d61e8e79b622d66ab0e588",
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-capability-expansion/verification/t3-head.txt": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "a828d2f571ed50d9aa4cfc405b40cca4d5a89d12ccf075bcd4439fcc2f5fc47f",
+      "actual_sha256": "a828d2f571ed50d9aa4cfc405b40cca4d5a89d12ccf075bcd4439fcc2f5fc47f",
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-capability-expansion/verified_planning_traces.jsonl": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "53f07e89f70e03c36bbbd20b9be19393ac1624281e342c7288eaa1e272e7d455",
+      "actual_sha256": "53f07e89f70e03c36bbbd20b9be19393ac1624281e342c7288eaa1e272e7d455",
+      "unchanged": true
+    },
+    "docs/evaluation/semantic-benchmark/EVALUATION_CANDIDATE.json": {
+      "source": "baseline_59_snapshot",
+      "expected_sha256": "acf2dc641cb3527e9f016aaddb5697cefc2a7f1a4f888d3ed27298c270bc64aa",
+      "actual_sha256": "acf2dc641cb3527e9f016aaddb5697cefc2a7f1a4f888d3ed27298c270bc64aa",
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-construction-soundness-maturation/DETERMINISTIC_PLANNER_ABLATION.json": {
+      "source": "wave2_17_artifacts",
+      "expected_lf_blob_sha256": "09e1ebcf02e5c4a0c8e22254095c6f538c24ec116a1c6706dcb9a8693d2b65a2",
+      "actual_lf_normalized_sha256": "09e1ebcf02e5c4a0c8e22254095c6f538c24ec116a1c6706dcb9a8693d2b65a2",
+      "actual_disk_sha256": "4fda42c61afd77efd98251c29be9813673cd637035162dc9aba6cb579ae46dbb",
+      "git_object_matches_head": true,
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-construction-soundness-maturation/DYNAMIC_STEP_QUALITY_REPORT.md": {
+      "source": "wave2_17_artifacts",
+      "expected_lf_blob_sha256": "c255e63493db0f8b604aba4118eb9b63bf4a777846a8f1042a29e45094bedb52",
+      "actual_lf_normalized_sha256": "c255e63493db0f8b604aba4118eb9b63bf4a777846a8f1042a29e45094bedb52",
+      "actual_disk_sha256": "c255e63493db0f8b604aba4118eb9b63bf4a777846a8f1042a29e45094bedb52",
+      "git_object_matches_head": true,
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-construction-soundness-maturation/EXPANDED_GEOMETRY_ACCEPTANCE.json": {
+      "source": "wave2_17_artifacts",
+      "expected_lf_blob_sha256": "b3ff8f067a5ac5dfe68f8d63e3f3153b5e2a3f0c1c69c0e54110eab82fe67522",
+      "actual_lf_normalized_sha256": "b3ff8f067a5ac5dfe68f8d63e3f3153b5e2a3f0c1c69c0e54110eab82fe67522",
+      "actual_disk_sha256": "a01155e5ad4a78836ed9620bdde46e2d76ce8c9865d0a347b5033949b54ffbea",
+      "git_object_matches_head": true,
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-construction-soundness-maturation/EXPERIENCE_TRACE_INTEGRITY_REPORT.json": {
+      "source": "wave2_17_artifacts",
+      "expected_lf_blob_sha256": "8ca1d9ff759ee96664deeb85c6ef80e62e68f474eecc1f9af60e18b71bf3eafb",
+      "actual_lf_normalized_sha256": "8ca1d9ff759ee96664deeb85c6ef80e62e68f474eecc1f9af60e18b71bf3eafb",
+      "actual_disk_sha256": "3ff860924bc424d2727d91829ffc4d5c84612454b12c056617fb394155d2df65",
+      "git_object_matches_head": true,
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-construction-soundness-maturation/FINAL_MASTER_REPORT.md": {
+      "source": "wave2_17_artifacts",
+      "expected_lf_blob_sha256": "7cc1afecc02415faa4c155f678808f6aaee776b8d0ba75930a50da68091e3e15",
+      "actual_lf_normalized_sha256": "7cc1afecc02415faa4c155f678808f6aaee776b8d0ba75930a50da68091e3e15",
+      "actual_disk_sha256": "7cc1afecc02415faa4c155f678808f6aaee776b8d0ba75930a50da68091e3e15",
+      "git_object_matches_head": true,
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-construction-soundness-maturation/GOAL_DIRECTED_PLANNING_EVIDENCE.json": {
+      "source": "wave2_17_artifacts",
+      "expected_lf_blob_sha256": "73b9944f5df86ebc9472786f399823d453b933ca331679b869d79fde49e7f042",
+      "actual_lf_normalized_sha256": "73b9944f5df86ebc9472786f399823d453b933ca331679b869d79fde49e7f042",
+      "actual_disk_sha256": "c1a55184f351d3876d84744f589987e0d21255516a54319eab27ac666ac004d6",
+      "git_object_matches_head": true,
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-construction-soundness-maturation/MATHEMATICAL_SOUNDNESS_AUDIT.json": {
+      "source": "wave2_17_artifacts",
+      "expected_lf_blob_sha256": "652258dc25c68a21246ff40ed862567f8a14dcda445217894d960dffa7e07368",
+      "actual_lf_normalized_sha256": "652258dc25c68a21246ff40ed862567f8a14dcda445217894d960dffa7e07368",
+      "actual_disk_sha256": "70715f8872ec28c117e687da437ccd652065ae40f60793532645b09a722a14b7",
+      "git_object_matches_head": true,
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-construction-soundness-maturation/MODEL2_COMPATIBILITY_REPORT.json": {
+      "source": "wave2_17_artifacts",
+      "expected_lf_blob_sha256": "91722b41c59e90b5c7c09317355630b9130419f2724ae510f94837bec905fd4c",
+      "actual_lf_normalized_sha256": "91722b41c59e90b5c7c09317355630b9130419f2724ae510f94837bec905fd4c",
+      "actual_disk_sha256": "d063766463062f961c802b5cafd2b56ae779eb00343ee339721776dd51d54335",
+      "git_object_matches_head": true,
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-construction-soundness-maturation/PRIMITIVE_CONSTRUCTION_GRAPH_REPORT.md": {
+      "source": "wave2_17_artifacts",
+      "expected_lf_blob_sha256": "85540029fbe80e3508c090bd8ad70ef2839417a1b865fd46d0af013b11247c37",
+      "actual_lf_normalized_sha256": "85540029fbe80e3508c090bd8ad70ef2839417a1b865fd46d0af013b11247c37",
+      "actual_disk_sha256": "85540029fbe80e3508c090bd8ad70ef2839417a1b865fd46d0af013b11247c37",
+      "git_object_matches_head": true,
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-construction-soundness-maturation/REGRESSION_RECEIPTS.json": {
+      "source": "wave2_17_artifacts",
+      "expected_lf_blob_sha256": "7db6145b515167c3e3abf1190e1ff1c2f22553ea6b59715a19598cacdbb2bded",
+      "actual_lf_normalized_sha256": "7db6145b515167c3e3abf1190e1ff1c2f22553ea6b59715a19598cacdbb2bded",
+      "actual_disk_sha256": "7db6145b515167c3e3abf1190e1ff1c2f22553ea6b59715a19598cacdbb2bded",
+      "git_object_matches_head": true,
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-construction-soundness-maturation/SCENE3D_VERIFICATION_RECEIPTS.json": {
+      "source": "wave2_17_artifacts",
+      "expected_lf_blob_sha256": "51f506235e2ba100348e875ae47c4765004d38e44596c7eb0fa63a08bd6132eb",
+      "actual_lf_normalized_sha256": "51f506235e2ba100348e875ae47c4765004d38e44596c7eb0fa63a08bd6132eb",
+      "actual_disk_sha256": "51f506235e2ba100348e875ae47c4765004d38e44596c7eb0fa63a08bd6132eb",
+      "git_object_matches_head": true,
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-construction-soundness-maturation/SESSION2_INTEGRATION_HANDOFF.md": {
+      "source": "wave2_17_artifacts",
+      "expected_lf_blob_sha256": "b69ebaa5a5b03627a05883938c4cf4116e678ad9f95b62679f68281fcebc17b1",
+      "actual_lf_normalized_sha256": "b69ebaa5a5b03627a05883938c4cf4116e678ad9f95b62679f68281fcebc17b1",
+      "actual_disk_sha256": "b69ebaa5a5b03627a05883938c4cf4116e678ad9f95b62679f68281fcebc17b1",
+      "git_object_matches_head": true,
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-construction-soundness-maturation/SESSION_ISOLATION_AUDIT.json": {
+      "source": "wave2_17_artifacts",
+      "expected_lf_blob_sha256": "52a14c9dba6fc31cf14d09fc61e99967532041591a9b17a9366aae529164dc25",
+      "actual_lf_normalized_sha256": "52a14c9dba6fc31cf14d09fc61e99967532041591a9b17a9366aae529164dc25",
+      "actual_disk_sha256": "c7072072ed7364a7294deb6b19bad1a9a5f34dda9d9a11a565f95e66394822cc",
+      "git_object_matches_head": true,
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-construction-soundness-maturation/SHARED_CONTRACT_CHANGE_PROPOSALS.md": {
+      "source": "wave2_17_artifacts",
+      "expected_lf_blob_sha256": "1db36baef5f48c2118f1ea1a227ae67843a0b81e1336eda3dcdcfd3724846865",
+      "actual_lf_normalized_sha256": "1db36baef5f48c2118f1ea1a227ae67843a0b81e1336eda3dcdcfd3724846865",
+      "actual_disk_sha256": "1db36baef5f48c2118f1ea1a227ae67843a0b81e1336eda3dcdcfd3724846865",
+      "git_object_matches_head": true,
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-construction-soundness-maturation/run.json": {
+      "source": "wave2_17_artifacts",
+      "expected_lf_blob_sha256": "22f2f9c94d7e74ec5e3ed84d08cc04bf94104d3aeaef54a27652953b05d4b0c0",
+      "actual_lf_normalized_sha256": "22f2f9c94d7e74ec5e3ed84d08cc04bf94104d3aeaef54a27652953b05d4b0c0",
+      "actual_disk_sha256": "22f2f9c94d7e74ec5e3ed84d08cc04bf94104d3aeaef54a27652953b05d4b0c0",
+      "git_object_matches_head": true,
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-construction-soundness-maturation/tools/evaluate_soundness_maturation.py": {
+      "source": "wave2_17_artifacts",
+      "expected_lf_blob_sha256": "d79dc6e69213edfcf1b895c5333ed6ac19ef4fb7270e6f398be03b46c22724b3",
+      "actual_lf_normalized_sha256": "d79dc6e69213edfcf1b895c5333ed6ac19ef4fb7270e6f398be03b46c22724b3",
+      "actual_disk_sha256": "d79dc6e69213edfcf1b895c5333ed6ac19ef4fb7270e6f398be03b46c22724b3",
+      "git_object_matches_head": true,
+      "unchanged": true
+    },
+    "docs/evaluation/geometry/runs/geometry-construction-soundness-maturation/tools/verify_scene3d_playwright_isolated.mjs": {
+      "source": "wave2_17_artifacts",
+      "expected_lf_blob_sha256": "781cc98d4591a33f0fa70511b825353147150992a92f184fe2057fad39ec369b",
+      "actual_lf_normalized_sha256": "781cc98d4591a33f0fa70511b825353147150992a92f184fe2057fad39ec369b",
+      "actual_disk_sha256": "781cc98d4591a33f0fa70511b825353147150992a92f184fe2057fad39ec369b",
+      "git_object_matches_head": true,
+      "unchanged": true
+    }
+  }
+}

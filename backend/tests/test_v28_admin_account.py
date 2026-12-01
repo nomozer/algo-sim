@@ -412,7 +412,7 @@ class TestAdminHoanThienVaXuatDuLieuV28:
         assert stu_pub["adminNote"] == "Kiểm tra restart"
 
         stats = ov["stats"]
-        assert stats["configuredModelId"] == "gemini-2.5-flash"
+        assert stats["configuredModelId"] == accounts_router._configured_local_model_id()
         assert stats["totalAnalyses"] == 2
         assert stats["succeededRequests"] == 1
         assert stats["refusedRequests"] == 1

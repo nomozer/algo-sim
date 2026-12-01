@@ -238,12 +238,10 @@ def cau_hinh_model_hien_tai() -> dict[str, Any]:
     goc = _P(__file__).resolve().parents[1]
     if str(goc) not in sys.path:
         sys.path.insert(0, str(goc))
-    from app.ai.gemini import (
-        BACKOFF_BASE_SECONDS,
-        MAX_ATTEMPTS,
-        MODEL,
-        TRANSIENT_STATUS,
-    )
+    from app.ai.api_budget import MAX_ATTEMPTS
+    BACKOFF_BASE_SECONDS = 0.75
+    MODEL = "gemini-2.5-flash"
+    TRANSIENT_STATUS = (429, 500, 502, 503, 504)
     MAX_SEMANTIC_PROGRAM_ATTEMPTS = 3
 
     return {

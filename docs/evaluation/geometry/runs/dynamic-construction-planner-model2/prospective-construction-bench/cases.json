@@ -1,0 +1,4721 @@
+{
+  "cases": [
+    {
+      "case_id": "S2_01_cuboid236_diag_ACp",
+      "category": "distance",
+      "chart_premises": [
+        {
+          "id": "p1",
+          "kind": "polygon_shape",
+          "points": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "Cho hình hộp chữ nhật ABCD.A'B'C'D'"
+          ],
+          "role": "premise",
+          "shape": "rectangle"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "AB = 2a"
+          ],
+          "role": "premise",
+          "value": "2a"
+        },
+        {
+          "id": "p3",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "D"
+          ],
+          "quotes": [
+            "AD = 3a"
+          ],
+          "role": "premise",
+          "value": "3a"
+        },
+        {
+          "id": "p4",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "A'"
+          ],
+          "quotes": [
+            "AA' = 6a"
+          ],
+          "role": "premise",
+          "value": "6a"
+        }
+      ],
+      "expected_status": "GOAL_VERIFIED",
+      "full_problem_text": "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 2a, AD = 3a, AA' = 6a. Tính đường chéo AC'",
+      "goal_specs": [
+        {
+          "goal_kind": "segment_length",
+          "length_unit": "a",
+          "operands": {
+            "a": "A",
+            "b": "C'"
+          }
+        }
+      ],
+      "min_expected_plans": 1,
+      "oracle_answers": {
+        "q1": "7a"
+      },
+      "pending": [],
+      "problem_text": "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 2a, AD = 3a, AA' = 6a.",
+      "solid_spec": {
+        "base_vertices": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "quote": "Cho hình hộp chữ nhật ABCD.A'B'C'D'",
+        "right": true,
+        "solid_name": "ABCD.A'B'C'D'",
+        "solid_type": "prism",
+        "top_vertices": [
+          "A'",
+          "B'",
+          "C'",
+          "D'"
+        ]
+      }
+    },
+    {
+      "case_id": "S2_02_cuboid236_dist_A_ApBD",
+      "category": "distance",
+      "chart_premises": [
+        {
+          "id": "p1",
+          "kind": "polygon_shape",
+          "points": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "Cho hình hộp chữ nhật ABCD.A'B'C'D'"
+          ],
+          "role": "premise",
+          "shape": "rectangle"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "AB = 2a"
+          ],
+          "role": "premise",
+          "value": "2a"
+        },
+        {
+          "id": "p3",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "D"
+          ],
+          "quotes": [
+            "AD = 3a"
+          ],
+          "role": "premise",
+          "value": "3a"
+        },
+        {
+          "id": "p4",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "A'"
+          ],
+          "quotes": [
+            "AA' = 6a"
+          ],
+          "role": "premise",
+          "value": "6a"
+        }
+      ],
+      "expected_status": "GOAL_VERIFIED",
+      "full_problem_text": "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 2a, AD = 3a, AA' = 6a. Tính d(A, (A'BD))",
+      "goal_specs": [
+        {
+          "goal_kind": "distance_point_plane",
+          "length_unit": "a",
+          "operands": {
+            "plane": [
+              "A'",
+              "B",
+              "D"
+            ],
+            "point": "A"
+          }
+        }
+      ],
+      "min_expected_plans": 1,
+      "oracle_answers": {
+        "q1": "3a√14/7"
+      },
+      "pending": [],
+      "problem_text": "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 2a, AD = 3a, AA' = 6a.",
+      "solid_spec": {
+        "base_vertices": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "quote": "Cho hình hộp chữ nhật ABCD.A'B'C'D'",
+        "right": true,
+        "solid_name": "ABCD.A'B'C'D'",
+        "solid_type": "prism",
+        "top_vertices": [
+          "A'",
+          "B'",
+          "C'",
+          "D'"
+        ]
+      }
+    },
+    {
+      "case_id": "S2_03_cuboid236_dist_B_ApDp",
+      "category": "distance",
+      "chart_premises": [
+        {
+          "id": "p1",
+          "kind": "polygon_shape",
+          "points": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "Cho hình hộp chữ nhật ABCD.A'B'C'D'"
+          ],
+          "role": "premise",
+          "shape": "rectangle"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "AB = 2a"
+          ],
+          "role": "premise",
+          "value": "2a"
+        },
+        {
+          "id": "p3",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "D"
+          ],
+          "quotes": [
+            "AD = 3a"
+          ],
+          "role": "premise",
+          "value": "3a"
+        },
+        {
+          "id": "p4",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "A'"
+          ],
+          "quotes": [
+            "AA' = 6a"
+          ],
+          "role": "premise",
+          "value": "6a"
+        }
+      ],
+      "expected_status": "GOAL_VERIFIED",
+      "full_problem_text": "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 2a, AD = 3a, AA' = 6a. Tính d(B, A'D')",
+      "goal_specs": [
+        {
+          "goal_kind": "distance_point_line",
+          "length_unit": "a",
+          "operands": {
+            "line": [
+              "A'",
+              "D'"
+            ],
+            "point": "B"
+          }
+        }
+      ],
+      "min_expected_plans": 1,
+      "oracle_answers": {
+        "q1": "2a√10"
+      },
+      "pending": [],
+      "problem_text": "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 2a, AD = 3a, AA' = 6a.",
+      "solid_spec": {
+        "base_vertices": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "quote": "Cho hình hộp chữ nhật ABCD.A'B'C'D'",
+        "right": true,
+        "solid_name": "ABCD.A'B'C'D'",
+        "solid_type": "prism",
+        "top_vertices": [
+          "A'",
+          "B'",
+          "C'",
+          "D'"
+        ]
+      }
+    },
+    {
+      "case_id": "S2_04_righttri34_12_dist_A_SBC",
+      "category": "distance",
+      "chart_premises": [
+        {
+          "at": "B",
+          "id": "p1",
+          "kind": "right_angle",
+          "points": [
+            "A",
+            "C"
+          ],
+          "quotes": [
+            "đáy ABC vuông tại B"
+          ],
+          "role": "premise"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "AB = 3a"
+          ],
+          "role": "premise",
+          "value": "3a"
+        },
+        {
+          "id": "p3",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "B",
+            "C"
+          ],
+          "quotes": [
+            "BC = 4a"
+          ],
+          "role": "premise",
+          "value": "4a"
+        },
+        {
+          "id": "p4",
+          "kind": "perpendicular",
+          "points_a": [
+            "S",
+            "A"
+          ],
+          "points_b": [
+            "A",
+            "B",
+            "C"
+          ],
+          "quotes": [
+            "SA vuông góc (ABC)"
+          ],
+          "role": "premise"
+        },
+        {
+          "id": "p5",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "S",
+            "A"
+          ],
+          "quotes": [
+            "SA = 12a"
+          ],
+          "role": "premise",
+          "value": "12a"
+        }
+      ],
+      "expected_status": "GOAL_VERIFIED",
+      "full_problem_text": "Cho hình chóp S.ABC có đáy ABC vuông tại B, AB = 3a, BC = 4a, SA vuông góc (ABC), SA = 12a. Tính d(A, (SBC))",
+      "goal_specs": [
+        {
+          "goal_kind": "distance_point_plane",
+          "length_unit": "a",
+          "operands": {
+            "plane": [
+              "S",
+              "B",
+              "C"
+            ],
+            "point": "A"
+          }
+        }
+      ],
+      "min_expected_plans": 2,
+      "oracle_answers": {
+        "q1": "12a√17/17"
+      },
+      "pending": [],
+      "problem_text": "Cho hình chóp S.ABC có đáy ABC vuông tại B, AB = 3a, BC = 4a, SA vuông góc (ABC), SA = 12a.",
+      "solid_spec": {
+        "apex": "S",
+        "base_vertices": [
+          "A",
+          "B",
+          "C"
+        ],
+        "quote": "Cho hình chóp S.ABC",
+        "solid_name": "S.ABC",
+        "solid_type": "pyramid"
+      }
+    },
+    {
+      "case_id": "S2_05_rightsq24_line_plane_AB_SCD",
+      "category": "distance",
+      "chart_premises": [
+        {
+          "id": "p1",
+          "kind": "polygon_shape",
+          "points": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "đáy ABCD là hình vuông"
+          ],
+          "role": "premise",
+          "shape": "square"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "cạnh 2a"
+          ],
+          "role": "premise",
+          "value": "2a"
+        },
+        {
+          "id": "p3",
+          "kind": "perpendicular",
+          "points_a": [
+            "S",
+            "A"
+          ],
+          "points_b": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "SA vuông góc (ABCD)"
+          ],
+          "role": "premise"
+        },
+        {
+          "id": "p4",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "S",
+            "A"
+          ],
+          "quotes": [
+            "SA = 4a"
+          ],
+          "role": "premise",
+          "value": "4a"
+        }
+      ],
+      "expected_status": "GOAL_VERIFIED",
+      "full_problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc (ABCD), SA = 4a. Tính d(AB, (SCD))",
+      "goal_specs": [
+        {
+          "goal_kind": "distance_line_plane",
+          "length_unit": "a",
+          "operands": {
+            "line": [
+              "A",
+              "B"
+            ],
+            "plane": [
+              "S",
+              "C",
+              "D"
+            ]
+          }
+        }
+      ],
+      "min_expected_plans": 1,
+      "oracle_answers": {
+        "q1": "4a√5/5"
+      },
+      "pending": [],
+      "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc (ABCD), SA = 4a.",
+      "solid_spec": {
+        "apex": "S",
+        "base_vertices": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "quote": "Cho hình chóp S.ABCD",
+        "solid_name": "S.ABCD",
+        "solid_type": "pyramid"
+      }
+    },
+    {
+      "case_id": "S2_06_regsq44_dist_O_SC",
+      "category": "distance",
+      "chart_premises": [
+        {
+          "id": "p1",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "cạnh đáy 4a"
+          ],
+          "role": "premise",
+          "value": "4a"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "S",
+            "A"
+          ],
+          "quotes": [
+            "cạnh bên 4a"
+          ],
+          "role": "premise",
+          "value": "4a"
+        }
+      ],
+      "expected_status": "GOAL_VERIFIED",
+      "full_problem_text": "Cho chóp tứ giác đều S.ABCD có cạnh đáy 4a, cạnh bên 4a. Tính d(O, SC)",
+      "goal_specs": [
+        {
+          "goal_kind": "distance_point_line",
+          "length_unit": "a",
+          "operands": {
+            "line": [
+              "S",
+              "C"
+            ],
+            "point": "O_ac"
+          }
+        }
+      ],
+      "min_expected_plans": 1,
+      "oracle_answers": {
+        "q1": "2a"
+      },
+      "pending": [
+        {
+          "description": "",
+          "input_refs": {
+            "a": "A",
+            "b": "C"
+          },
+          "operator_id": "op.midpoint_segment",
+          "output_label": "O_ac",
+          "params": {},
+          "req_id": "p_o"
+        }
+      ],
+      "problem_text": "Cho chóp tứ giác đều S.ABCD có cạnh đáy 4a, cạnh bên 4a.",
+      "solid_spec": {
+        "apex": "S",
+        "base_vertices": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "quote": "Cho chóp tứ giác đều S.ABCD",
+        "regular": true,
+        "solid_name": "S.ABCD",
+        "solid_type": "pyramid"
+      }
+    },
+    {
+      "case_id": "S2_07_cuboid236_skew_ApB_BpC",
+      "category": "skew_multiplan",
+      "chart_premises": [
+        {
+          "id": "p1",
+          "kind": "polygon_shape",
+          "points": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "Cho hình hộp chữ nhật ABCD.A'B'C'D'"
+          ],
+          "role": "premise",
+          "shape": "rectangle"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "AB = 2a"
+          ],
+          "role": "premise",
+          "value": "2a"
+        },
+        {
+          "id": "p3",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "D"
+          ],
+          "quotes": [
+            "AD = 3a"
+          ],
+          "role": "premise",
+          "value": "3a"
+        },
+        {
+          "id": "p4",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "A'"
+          ],
+          "quotes": [
+            "AA' = 6a"
+          ],
+          "role": "premise",
+          "value": "6a"
+        }
+      ],
+      "expected_status": "GOAL_VERIFIED",
+      "full_problem_text": "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 2a, AD = 3a, AA' = 6a. Tính d(A'B, B'C)",
+      "goal_specs": [
+        {
+          "goal_kind": "distance_skew_lines",
+          "length_unit": "a",
+          "operands": {
+            "line1": [
+              "A'",
+              "B"
+            ],
+            "line2": [
+              "B'",
+              "C"
+            ]
+          }
+        }
+      ],
+      "min_expected_plans": 2,
+      "oracle_answers": {
+        "q1": "3a√14/7"
+      },
+      "pending": [],
+      "problem_text": "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 2a, AD = 3a, AA' = 6a.",
+      "solid_spec": {
+        "base_vertices": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "quote": "Cho hình hộp chữ nhật ABCD.A'B'C'D'",
+        "right": true,
+        "solid_name": "ABCD.A'B'C'D'",
+        "solid_type": "prism",
+        "top_vertices": [
+          "A'",
+          "B'",
+          "C'",
+          "D'"
+        ]
+      }
+    },
+    {
+      "case_id": "S2_08_rightsq24_skew_SA_BD",
+      "category": "skew_multiplan",
+      "chart_premises": [
+        {
+          "id": "p1",
+          "kind": "polygon_shape",
+          "points": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "đáy ABCD là hình vuông"
+          ],
+          "role": "premise",
+          "shape": "square"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "cạnh 2a"
+          ],
+          "role": "premise",
+          "value": "2a"
+        },
+        {
+          "id": "p3",
+          "kind": "perpendicular",
+          "points_a": [
+            "S",
+            "A"
+          ],
+          "points_b": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "SA vuông góc (ABCD)"
+          ],
+          "role": "premise"
+        },
+        {
+          "id": "p4",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "S",
+            "A"
+          ],
+          "quotes": [
+            "SA = 4a"
+          ],
+          "role": "premise",
+          "value": "4a"
+        }
+      ],
+      "expected_status": "GOAL_VERIFIED",
+      "full_problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc (ABCD), SA = 4a. Tính d(SA, BD)",
+      "goal_specs": [
+        {
+          "goal_kind": "distance_skew_lines",
+          "length_unit": "a",
+          "operands": {
+            "line1": [
+              "S",
+              "A"
+            ],
+            "line2": [
+              "B",
+              "D"
+            ]
+          }
+        }
+      ],
+      "min_expected_plans": 2,
+      "oracle_answers": {
+        "q1": "a√2"
+      },
+      "pending": [],
+      "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc (ABCD), SA = 4a.",
+      "solid_spec": {
+        "apex": "S",
+        "base_vertices": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "quote": "Cho hình chóp S.ABCD",
+        "solid_name": "S.ABCD",
+        "solid_type": "pyramid"
+      }
+    },
+    {
+      "case_id": "S2_09_prism_eqtri23_skew_AAp_BC",
+      "category": "skew_multiplan",
+      "chart_premises": [
+        {
+          "id": "p1",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "AB = 2a"
+          ],
+          "role": "premise",
+          "value": "2a"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "A'"
+          ],
+          "quotes": [
+            "AA' = 3a"
+          ],
+          "role": "premise",
+          "value": "3a"
+        }
+      ],
+      "expected_status": "GOAL_VERIFIED",
+      "full_problem_text": "Cho lăng trụ tam giác đều ABC.A'B'C' có AB = 2a, AA' = 3a. Tính d(AA', BC)",
+      "goal_specs": [
+        {
+          "goal_kind": "distance_skew_lines",
+          "length_unit": "a",
+          "operands": {
+            "line1": [
+              "A",
+              "A'"
+            ],
+            "line2": [
+              "B",
+              "C"
+            ]
+          }
+        }
+      ],
+      "min_expected_plans": 2,
+      "oracle_answers": {
+        "q1": "a√3"
+      },
+      "pending": [],
+      "problem_text": "Cho lăng trụ tam giác đều ABC.A'B'C' có AB = 2a, AA' = 3a.",
+      "solid_spec": {
+        "base_vertices": [
+          "A",
+          "B",
+          "C"
+        ],
+        "quote": "Cho lăng trụ tam giác đều ABC.A'B'C'",
+        "regular": true,
+        "right": true,
+        "solid_name": "ABC.A'B'C'",
+        "solid_type": "prism",
+        "top_vertices": [
+          "A'",
+          "B'",
+          "C'"
+        ]
+      }
+    },
+    {
+      "case_id": "S2_10_righttri34_12_skew_BC_SA",
+      "category": "skew_multiplan",
+      "chart_premises": [
+        {
+          "at": "B",
+          "id": "p1",
+          "kind": "right_angle",
+          "points": [
+            "A",
+            "C"
+          ],
+          "quotes": [
+            "đáy ABC vuông tại B"
+          ],
+          "role": "premise"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "AB = 3a"
+          ],
+          "role": "premise",
+          "value": "3a"
+        },
+        {
+          "id": "p3",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "B",
+            "C"
+          ],
+          "quotes": [
+            "BC = 4a"
+          ],
+          "role": "premise",
+          "value": "4a"
+        },
+        {
+          "id": "p4",
+          "kind": "perpendicular",
+          "points_a": [
+            "S",
+            "A"
+          ],
+          "points_b": [
+            "A",
+            "B",
+            "C"
+          ],
+          "quotes": [
+            "SA vuông góc (ABC)"
+          ],
+          "role": "premise"
+        },
+        {
+          "id": "p5",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "S",
+            "A"
+          ],
+          "quotes": [
+            "SA = 12a"
+          ],
+          "role": "premise",
+          "value": "12a"
+        }
+      ],
+      "expected_status": "GOAL_VERIFIED",
+      "full_problem_text": "Cho hình chóp S.ABC có đáy ABC vuông tại B, AB = 3a, BC = 4a, SA vuông góc (ABC), SA = 12a. Tính d(BC, SA)",
+      "goal_specs": [
+        {
+          "goal_kind": "distance_skew_lines",
+          "length_unit": "a",
+          "operands": {
+            "line1": [
+              "B",
+              "C"
+            ],
+            "line2": [
+              "S",
+              "A"
+            ]
+          }
+        }
+      ],
+      "min_expected_plans": 2,
+      "oracle_answers": {
+        "q1": "3a"
+      },
+      "pending": [],
+      "problem_text": "Cho hình chóp S.ABC có đáy ABC vuông tại B, AB = 3a, BC = 4a, SA vuông góc (ABC), SA = 12a.",
+      "solid_spec": {
+        "apex": "S",
+        "base_vertices": [
+          "A",
+          "B",
+          "C"
+        ],
+        "quote": "Cho hình chóp S.ABC",
+        "solid_name": "S.ABC",
+        "solid_type": "pyramid"
+      }
+    },
+    {
+      "case_id": "S2_11_regtri22_skew_SA_BC",
+      "category": "skew_multiplan",
+      "chart_premises": [
+        {
+          "id": "p1",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "cạnh đáy bằng 2a"
+          ],
+          "role": "premise",
+          "value": "2a"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "S",
+            "A"
+          ],
+          "quotes": [
+            "cạnh bên bằng 2a"
+          ],
+          "role": "premise",
+          "value": "2a"
+        }
+      ],
+      "expected_status": "GOAL_VERIFIED",
+      "full_problem_text": "Cho hình chóp tam giác đều S.ABC có cạnh đáy bằng 2a, cạnh bên bằng 2a. Tính d(SA, BC)",
+      "goal_specs": [
+        {
+          "goal_kind": "distance_skew_lines",
+          "length_unit": "a",
+          "operands": {
+            "line1": [
+              "S",
+              "A"
+            ],
+            "line2": [
+              "B",
+              "C"
+            ]
+          }
+        }
+      ],
+      "min_expected_plans": 2,
+      "oracle_answers": {
+        "q1": "a√2"
+      },
+      "pending": [],
+      "problem_text": "Cho hình chóp tam giác đều S.ABC có cạnh đáy bằng 2a, cạnh bên bằng 2a.",
+      "solid_spec": {
+        "apex": "S",
+        "base_vertices": [
+          "A",
+          "B",
+          "C"
+        ],
+        "quote": "Cho hình chóp tam giác đều S.ABC",
+        "regular": true,
+        "solid_name": "S.ABC",
+        "solid_type": "pyramid"
+      }
+    },
+    {
+      "case_id": "S2_12_cuboid236_angle_ACp_ABCD",
+      "category": "angle",
+      "chart_premises": [
+        {
+          "id": "p1",
+          "kind": "polygon_shape",
+          "points": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "Cho hình hộp chữ nhật ABCD.A'B'C'D'"
+          ],
+          "role": "premise",
+          "shape": "rectangle"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "AB = 2a"
+          ],
+          "role": "premise",
+          "value": "2a"
+        },
+        {
+          "id": "p3",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "D"
+          ],
+          "quotes": [
+            "AD = 3a"
+          ],
+          "role": "premise",
+          "value": "3a"
+        },
+        {
+          "id": "p4",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "A'"
+          ],
+          "quotes": [
+            "AA' = 6a"
+          ],
+          "role": "premise",
+          "value": "6a"
+        }
+      ],
+      "expected_status": "GOAL_VERIFIED",
+      "full_problem_text": "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 2a, AD = 3a, AA' = 6a. Tính góc (AC', (ABCD))",
+      "goal_specs": [
+        {
+          "goal_kind": "angle_line_plane",
+          "length_unit": "a",
+          "operands": {
+            "line": [
+              "A",
+              "C'"
+            ],
+            "plane": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ]
+          }
+        }
+      ],
+      "min_expected_plans": 1,
+      "oracle_answers": {
+        "q1": "cos²=13/49"
+      },
+      "pending": [],
+      "problem_text": "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 2a, AD = 3a, AA' = 6a.",
+      "solid_spec": {
+        "base_vertices": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "quote": "Cho hình hộp chữ nhật ABCD.A'B'C'D'",
+        "right": true,
+        "solid_name": "ABCD.A'B'C'D'",
+        "solid_type": "prism",
+        "top_vertices": [
+          "A'",
+          "B'",
+          "C'",
+          "D'"
+        ]
+      }
+    },
+    {
+      "case_id": "S2_13_righttri34_12_angle_SC_SAB",
+      "category": "angle",
+      "chart_premises": [
+        {
+          "at": "B",
+          "id": "p1",
+          "kind": "right_angle",
+          "points": [
+            "A",
+            "C"
+          ],
+          "quotes": [
+            "đáy ABC vuông tại B"
+          ],
+          "role": "premise"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "AB = 3a"
+          ],
+          "role": "premise",
+          "value": "3a"
+        },
+        {
+          "id": "p3",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "B",
+            "C"
+          ],
+          "quotes": [
+            "BC = 4a"
+          ],
+          "role": "premise",
+          "value": "4a"
+        },
+        {
+          "id": "p4",
+          "kind": "perpendicular",
+          "points_a": [
+            "S",
+            "A"
+          ],
+          "points_b": [
+            "A",
+            "B",
+            "C"
+          ],
+          "quotes": [
+            "SA vuông góc (ABC)"
+          ],
+          "role": "premise"
+        },
+        {
+          "id": "p5",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "S",
+            "A"
+          ],
+          "quotes": [
+            "SA = 12a"
+          ],
+          "role": "premise",
+          "value": "12a"
+        }
+      ],
+      "expected_status": "GOAL_VERIFIED",
+      "full_problem_text": "Cho hình chóp S.ABC có đáy ABC vuông tại B, AB = 3a, BC = 4a, SA vuông góc (ABC), SA = 12a. Tính góc (SC, (SAB))",
+      "goal_specs": [
+        {
+          "goal_kind": "angle_line_plane",
+          "length_unit": "a",
+          "operands": {
+            "line": [
+              "S",
+              "C"
+            ],
+            "plane": [
+              "S",
+              "A",
+              "B"
+            ]
+          }
+        }
+      ],
+      "min_expected_plans": 1,
+      "oracle_answers": {
+        "q1": "cos²=153/169"
+      },
+      "pending": [],
+      "problem_text": "Cho hình chóp S.ABC có đáy ABC vuông tại B, AB = 3a, BC = 4a, SA vuông góc (ABC), SA = 12a.",
+      "solid_spec": {
+        "apex": "S",
+        "base_vertices": [
+          "A",
+          "B",
+          "C"
+        ],
+        "quote": "Cho hình chóp S.ABC",
+        "solid_name": "S.ABC",
+        "solid_type": "pyramid"
+      }
+    },
+    {
+      "case_id": "S2_14_regsq44_angle_SA_ABCD",
+      "category": "angle",
+      "chart_premises": [
+        {
+          "id": "p1",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "cạnh đáy 4a"
+          ],
+          "role": "premise",
+          "value": "4a"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "S",
+            "A"
+          ],
+          "quotes": [
+            "cạnh bên 4a"
+          ],
+          "role": "premise",
+          "value": "4a"
+        }
+      ],
+      "expected_status": "GOAL_VERIFIED",
+      "full_problem_text": "Cho chóp tứ giác đều S.ABCD có cạnh đáy 4a, cạnh bên 4a. Tính góc (SA, (ABCD))",
+      "goal_specs": [
+        {
+          "goal_kind": "angle_line_plane",
+          "length_unit": "a",
+          "operands": {
+            "line": [
+              "S",
+              "A"
+            ],
+            "plane": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ]
+          }
+        }
+      ],
+      "min_expected_plans": 1,
+      "oracle_answers": {
+        "q1": "45°"
+      },
+      "pending": [],
+      "problem_text": "Cho chóp tứ giác đều S.ABCD có cạnh đáy 4a, cạnh bên 4a.",
+      "solid_spec": {
+        "apex": "S",
+        "base_vertices": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "quote": "Cho chóp tứ giác đều S.ABCD",
+        "regular": true,
+        "solid_name": "S.ABCD",
+        "solid_type": "pyramid"
+      }
+    },
+    {
+      "case_id": "S2_15_rightsq24_angle_SB_CD",
+      "category": "angle",
+      "chart_premises": [
+        {
+          "id": "p1",
+          "kind": "polygon_shape",
+          "points": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "đáy ABCD là hình vuông"
+          ],
+          "role": "premise",
+          "shape": "square"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "cạnh 2a"
+          ],
+          "role": "premise",
+          "value": "2a"
+        },
+        {
+          "id": "p3",
+          "kind": "perpendicular",
+          "points_a": [
+            "S",
+            "A"
+          ],
+          "points_b": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "SA vuông góc (ABCD)"
+          ],
+          "role": "premise"
+        },
+        {
+          "id": "p4",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "S",
+            "A"
+          ],
+          "quotes": [
+            "SA = 4a"
+          ],
+          "role": "premise",
+          "value": "4a"
+        }
+      ],
+      "expected_status": "GOAL_VERIFIED",
+      "full_problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc (ABCD), SA = 4a. Tính góc (SB, CD)",
+      "goal_specs": [
+        {
+          "goal_kind": "angle_lines",
+          "length_unit": "a",
+          "operands": {
+            "line1": [
+              "S",
+              "B"
+            ],
+            "line2": [
+              "C",
+              "D"
+            ]
+          }
+        }
+      ],
+      "min_expected_plans": 1,
+      "oracle_answers": {
+        "q1": "cos²=1/5"
+      },
+      "pending": [],
+      "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc (ABCD), SA = 4a.",
+      "solid_spec": {
+        "apex": "S",
+        "base_vertices": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "quote": "Cho hình chóp S.ABCD",
+        "solid_name": "S.ABCD",
+        "solid_type": "pyramid"
+      }
+    },
+    {
+      "case_id": "S2_16_righttri34_12_dihedral_SBC_ABC",
+      "category": "angle",
+      "chart_premises": [
+        {
+          "at": "B",
+          "id": "p1",
+          "kind": "right_angle",
+          "points": [
+            "A",
+            "C"
+          ],
+          "quotes": [
+            "đáy ABC vuông tại B"
+          ],
+          "role": "premise"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "AB = 3a"
+          ],
+          "role": "premise",
+          "value": "3a"
+        },
+        {
+          "id": "p3",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "B",
+            "C"
+          ],
+          "quotes": [
+            "BC = 4a"
+          ],
+          "role": "premise",
+          "value": "4a"
+        },
+        {
+          "id": "p4",
+          "kind": "perpendicular",
+          "points_a": [
+            "S",
+            "A"
+          ],
+          "points_b": [
+            "A",
+            "B",
+            "C"
+          ],
+          "quotes": [
+            "SA vuông góc (ABC)"
+          ],
+          "role": "premise"
+        },
+        {
+          "id": "p5",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "S",
+            "A"
+          ],
+          "quotes": [
+            "SA = 12a"
+          ],
+          "role": "premise",
+          "value": "12a"
+        }
+      ],
+      "expected_status": "GOAL_VERIFIED",
+      "full_problem_text": "Cho hình chóp S.ABC có đáy ABC vuông tại B, AB = 3a, BC = 4a, SA vuông góc (ABC), SA = 12a. Tính góc giữa (SBC) và (ABC)",
+      "goal_specs": [
+        {
+          "goal_kind": "angle_plane_plane",
+          "length_unit": "a",
+          "operands": {
+            "plane1": [
+              "S",
+              "B",
+              "C"
+            ],
+            "plane2": [
+              "A",
+              "B",
+              "C"
+            ]
+          }
+        }
+      ],
+      "min_expected_plans": 1,
+      "oracle_answers": {
+        "q1": "cos²=1/17"
+      },
+      "pending": [],
+      "problem_text": "Cho hình chóp S.ABC có đáy ABC vuông tại B, AB = 3a, BC = 4a, SA vuông góc (ABC), SA = 12a.",
+      "solid_spec": {
+        "apex": "S",
+        "base_vertices": [
+          "A",
+          "B",
+          "C"
+        ],
+        "quote": "Cho hình chóp S.ABC",
+        "solid_name": "S.ABC",
+        "solid_type": "pyramid"
+      }
+    },
+    {
+      "case_id": "S2_17_prism_eqtri23_dihedral_ApBC_ABC",
+      "category": "angle",
+      "chart_premises": [
+        {
+          "id": "p1",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "AB = 2a"
+          ],
+          "role": "premise",
+          "value": "2a"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "A'"
+          ],
+          "quotes": [
+            "AA' = 3a"
+          ],
+          "role": "premise",
+          "value": "3a"
+        }
+      ],
+      "expected_status": "GOAL_VERIFIED",
+      "full_problem_text": "Cho lăng trụ tam giác đều ABC.A'B'C' có AB = 2a, AA' = 3a. Tính góc giữa (A'BC) và (ABC)",
+      "goal_specs": [
+        {
+          "goal_kind": "angle_plane_plane",
+          "length_unit": "a",
+          "operands": {
+            "plane1": [
+              "A'",
+              "B",
+              "C"
+            ],
+            "plane2": [
+              "A",
+              "B",
+              "C"
+            ]
+          }
+        }
+      ],
+      "min_expected_plans": 1,
+      "oracle_answers": {
+        "q1": "60°"
+      },
+      "pending": [],
+      "problem_text": "Cho lăng trụ tam giác đều ABC.A'B'C' có AB = 2a, AA' = 3a.",
+      "solid_spec": {
+        "base_vertices": [
+          "A",
+          "B",
+          "C"
+        ],
+        "quote": "Cho lăng trụ tam giác đều ABC.A'B'C'",
+        "regular": true,
+        "right": true,
+        "solid_name": "ABC.A'B'C'",
+        "solid_type": "prism",
+        "top_vertices": [
+          "A'",
+          "B'",
+          "C'"
+        ]
+      }
+    },
+    {
+      "case_id": "S2_18_cuboid236_section_ACCp",
+      "category": "section_area",
+      "chart_premises": [
+        {
+          "id": "p1",
+          "kind": "polygon_shape",
+          "points": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "Cho hình hộp chữ nhật ABCD.A'B'C'D'"
+          ],
+          "role": "premise",
+          "shape": "rectangle"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "AB = 2a"
+          ],
+          "role": "premise",
+          "value": "2a"
+        },
+        {
+          "id": "p3",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "D"
+          ],
+          "quotes": [
+            "AD = 3a"
+          ],
+          "role": "premise",
+          "value": "3a"
+        },
+        {
+          "id": "p4",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "A'"
+          ],
+          "quotes": [
+            "AA' = 6a"
+          ],
+          "role": "premise",
+          "value": "6a"
+        }
+      ],
+      "expected_status": "GOAL_VERIFIED",
+      "full_problem_text": "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 2a, AD = 3a, AA' = 6a. Tính diện tích thiết diện (ACC'A')",
+      "goal_specs": [
+        {
+          "goal_kind": "section_area",
+          "length_unit": "a",
+          "operands": {
+            "plane": [
+              "A",
+              "C",
+              "C'"
+            ]
+          }
+        }
+      ],
+      "min_expected_plans": 1,
+      "oracle_answers": {
+        "q1": "6a²√13"
+      },
+      "pending": [],
+      "problem_text": "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 2a, AD = 3a, AA' = 6a.",
+      "solid_spec": {
+        "base_vertices": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "quote": "Cho hình hộp chữ nhật ABCD.A'B'C'D'",
+        "right": true,
+        "solid_name": "ABCD.A'B'C'D'",
+        "solid_type": "prism",
+        "top_vertices": [
+          "A'",
+          "B'",
+          "C'",
+          "D'"
+        ]
+      }
+    },
+    {
+      "case_id": "S2_19_rightsq24_parallel_sec_M",
+      "category": "section_area",
+      "chart_premises": [
+        {
+          "id": "p1",
+          "kind": "polygon_shape",
+          "points": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "đáy ABCD là hình vuông"
+          ],
+          "role": "premise",
+          "shape": "square"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "cạnh 2a"
+          ],
+          "role": "premise",
+          "value": "2a"
+        },
+        {
+          "id": "p3",
+          "kind": "perpendicular",
+          "points_a": [
+            "S",
+            "A"
+          ],
+          "points_b": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "SA vuông góc (ABCD)"
+          ],
+          "role": "premise"
+        },
+        {
+          "id": "p4",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "S",
+            "A"
+          ],
+          "quotes": [
+            "SA = 4a"
+          ],
+          "role": "premise",
+          "value": "4a"
+        }
+      ],
+      "expected_status": "GOAL_VERIFIED",
+      "full_problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc (ABCD), SA = 4a. M là trung điểm SA, mặt phẳng qua M song song (ABCD) cắt hình chóp theo thiết diện có diện tích",
+      "goal_specs": [
+        {
+          "goal_kind": "section_area",
+          "length_unit": "a",
+          "operands": {
+            "plane": "pl_sec"
+          }
+        }
+      ],
+      "min_expected_plans": 1,
+      "oracle_answers": {
+        "q1": "a²"
+      },
+      "pending": [
+        {
+          "description": "",
+          "input_refs": {
+            "a": "S",
+            "b": "A"
+          },
+          "operator_id": "op.midpoint_segment",
+          "output_label": "M",
+          "params": {},
+          "req_id": "p_m"
+        },
+        {
+          "description": "",
+          "input_refs": {
+            "plane": "day_ABCD",
+            "point": "M"
+          },
+          "operator_id": "op.plane_through_point_parallel_plane",
+          "output_label": "pl_sec",
+          "params": {},
+          "req_id": "p_pl"
+        }
+      ],
+      "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc (ABCD), SA = 4a.",
+      "solid_spec": {
+        "apex": "S",
+        "base_vertices": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "quote": "Cho hình chóp S.ABCD",
+        "solid_name": "S.ABCD",
+        "solid_type": "pyramid"
+      }
+    },
+    {
+      "case_id": "S2_20_rightsq24_poly_area_SBC",
+      "category": "section_area",
+      "chart_premises": [
+        {
+          "id": "p1",
+          "kind": "polygon_shape",
+          "points": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "đáy ABCD là hình vuông"
+          ],
+          "role": "premise",
+          "shape": "square"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "cạnh 2a"
+          ],
+          "role": "premise",
+          "value": "2a"
+        },
+        {
+          "id": "p3",
+          "kind": "perpendicular",
+          "points_a": [
+            "S",
+            "A"
+          ],
+          "points_b": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "SA vuông góc (ABCD)"
+          ],
+          "role": "premise"
+        },
+        {
+          "id": "p4",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "S",
+            "A"
+          ],
+          "quotes": [
+            "SA = 4a"
+          ],
+          "role": "premise",
+          "value": "4a"
+        }
+      ],
+      "expected_status": "GOAL_VERIFIED",
+      "full_problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc (ABCD), SA = 4a. Tính diện tích tam giác SBC",
+      "goal_specs": [
+        {
+          "goal_kind": "polygon_area",
+          "length_unit": "a",
+          "operands": {
+            "points": [
+              "S",
+              "B",
+              "C"
+            ]
+          }
+        }
+      ],
+      "min_expected_plans": 1,
+      "oracle_answers": {
+        "q1": "2a²√5"
+      },
+      "pending": [],
+      "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc (ABCD), SA = 4a.",
+      "solid_spec": {
+        "apex": "S",
+        "base_vertices": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "quote": "Cho hình chóp S.ABCD",
+        "solid_name": "S.ABCD",
+        "solid_type": "pyramid"
+      }
+    },
+    {
+      "case_id": "S2_21_prism_eqtri23_poly_area_ApBC",
+      "category": "section_area",
+      "chart_premises": [
+        {
+          "id": "p1",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "AB = 2a"
+          ],
+          "role": "premise",
+          "value": "2a"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "A'"
+          ],
+          "quotes": [
+            "AA' = 3a"
+          ],
+          "role": "premise",
+          "value": "3a"
+        }
+      ],
+      "expected_status": "GOAL_VERIFIED",
+      "full_problem_text": "Cho lăng trụ tam giác đều ABC.A'B'C' có AB = 2a, AA' = 3a. Tính diện tích tam giác A'BC",
+      "goal_specs": [
+        {
+          "goal_kind": "polygon_area",
+          "length_unit": "a",
+          "operands": {
+            "points": [
+              "A'",
+              "B",
+              "C"
+            ]
+          }
+        }
+      ],
+      "min_expected_plans": 1,
+      "oracle_answers": {
+        "q1": "2a²√3"
+      },
+      "pending": [],
+      "problem_text": "Cho lăng trụ tam giác đều ABC.A'B'C' có AB = 2a, AA' = 3a.",
+      "solid_spec": {
+        "base_vertices": [
+          "A",
+          "B",
+          "C"
+        ],
+        "quote": "Cho lăng trụ tam giác đều ABC.A'B'C'",
+        "regular": true,
+        "right": true,
+        "solid_name": "ABC.A'B'C'",
+        "solid_type": "prism",
+        "top_vertices": [
+          "A'",
+          "B'",
+          "C'"
+        ]
+      }
+    },
+    {
+      "case_id": "S2_22_cuboid236_prism_volume",
+      "category": "volume",
+      "chart_premises": [
+        {
+          "id": "p1",
+          "kind": "polygon_shape",
+          "points": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "Cho hình hộp chữ nhật ABCD.A'B'C'D'"
+          ],
+          "role": "premise",
+          "shape": "rectangle"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "AB = 2a"
+          ],
+          "role": "premise",
+          "value": "2a"
+        },
+        {
+          "id": "p3",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "D"
+          ],
+          "quotes": [
+            "AD = 3a"
+          ],
+          "role": "premise",
+          "value": "3a"
+        },
+        {
+          "id": "p4",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "A'"
+          ],
+          "quotes": [
+            "AA' = 6a"
+          ],
+          "role": "premise",
+          "value": "6a"
+        }
+      ],
+      "expected_status": "GOAL_VERIFIED",
+      "full_problem_text": "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 2a, AD = 3a, AA' = 6a. Tính thể tích khối hộp ABCD.A'B'C'D'",
+      "goal_specs": [
+        {
+          "goal_kind": "solid_volume",
+          "length_unit": "a",
+          "operands": {
+            "base": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "top_vertices": [
+              "A'",
+              "B'",
+              "C'",
+              "D'"
+            ]
+          }
+        }
+      ],
+      "min_expected_plans": 1,
+      "oracle_answers": {
+        "q1": "36a³"
+      },
+      "pending": [],
+      "problem_text": "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 2a, AD = 3a, AA' = 6a.",
+      "solid_spec": {
+        "base_vertices": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "quote": "Cho hình hộp chữ nhật ABCD.A'B'C'D'",
+        "right": true,
+        "solid_name": "ABCD.A'B'C'D'",
+        "solid_type": "prism",
+        "top_vertices": [
+          "A'",
+          "B'",
+          "C'",
+          "D'"
+        ]
+      }
+    },
+    {
+      "case_id": "S2_23_prism_eqtri23_volume",
+      "category": "volume",
+      "chart_premises": [
+        {
+          "id": "p1",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "AB = 2a"
+          ],
+          "role": "premise",
+          "value": "2a"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "A'"
+          ],
+          "quotes": [
+            "AA' = 3a"
+          ],
+          "role": "premise",
+          "value": "3a"
+        }
+      ],
+      "expected_status": "GOAL_VERIFIED",
+      "full_problem_text": "Cho lăng trụ tam giác đều ABC.A'B'C' có AB = 2a, AA' = 3a. Tính thể tích lăng trụ ABC.A'B'C'",
+      "goal_specs": [
+        {
+          "goal_kind": "solid_volume",
+          "length_unit": "a",
+          "operands": {
+            "base": [
+              "A",
+              "B",
+              "C"
+            ],
+            "top_vertices": [
+              "A'",
+              "B'",
+              "C'"
+            ]
+          }
+        }
+      ],
+      "min_expected_plans": 1,
+      "oracle_answers": {
+        "q1": "3a³√3"
+      },
+      "pending": [],
+      "problem_text": "Cho lăng trụ tam giác đều ABC.A'B'C' có AB = 2a, AA' = 3a.",
+      "solid_spec": {
+        "base_vertices": [
+          "A",
+          "B",
+          "C"
+        ],
+        "quote": "Cho lăng trụ tam giác đều ABC.A'B'C'",
+        "regular": true,
+        "right": true,
+        "solid_name": "ABC.A'B'C'",
+        "solid_type": "prism",
+        "top_vertices": [
+          "A'",
+          "B'",
+          "C'"
+        ]
+      }
+    },
+    {
+      "case_id": "S2_24_righttri34_12_pyramid_vol",
+      "category": "volume",
+      "chart_premises": [
+        {
+          "at": "B",
+          "id": "p1",
+          "kind": "right_angle",
+          "points": [
+            "A",
+            "C"
+          ],
+          "quotes": [
+            "đáy ABC vuông tại B"
+          ],
+          "role": "premise"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "AB = 3a"
+          ],
+          "role": "premise",
+          "value": "3a"
+        },
+        {
+          "id": "p3",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "B",
+            "C"
+          ],
+          "quotes": [
+            "BC = 4a"
+          ],
+          "role": "premise",
+          "value": "4a"
+        },
+        {
+          "id": "p4",
+          "kind": "perpendicular",
+          "points_a": [
+            "S",
+            "A"
+          ],
+          "points_b": [
+            "A",
+            "B",
+            "C"
+          ],
+          "quotes": [
+            "SA vuông góc (ABC)"
+          ],
+          "role": "premise"
+        },
+        {
+          "id": "p5",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "S",
+            "A"
+          ],
+          "quotes": [
+            "SA = 12a"
+          ],
+          "role": "premise",
+          "value": "12a"
+        }
+      ],
+      "expected_status": "GOAL_VERIFIED",
+      "full_problem_text": "Cho hình chóp S.ABC có đáy ABC vuông tại B, AB = 3a, BC = 4a, SA vuông góc (ABC), SA = 12a. Tính thể tích khối chóp S.ABC",
+      "goal_specs": [
+        {
+          "goal_kind": "solid_volume",
+          "length_unit": "a",
+          "operands": {
+            "apex": "S",
+            "base": [
+              "A",
+              "B",
+              "C"
+            ]
+          }
+        }
+      ],
+      "min_expected_plans": 1,
+      "oracle_answers": {
+        "q1": "24a³"
+      },
+      "pending": [],
+      "problem_text": "Cho hình chóp S.ABC có đáy ABC vuông tại B, AB = 3a, BC = 4a, SA vuông góc (ABC), SA = 12a.",
+      "solid_spec": {
+        "apex": "S",
+        "base_vertices": [
+          "A",
+          "B",
+          "C"
+        ],
+        "quote": "Cho hình chóp S.ABC",
+        "solid_name": "S.ABC",
+        "solid_type": "pyramid"
+      }
+    },
+    {
+      "case_id": "S2_25_regtri22_tetra_vol",
+      "category": "volume",
+      "chart_premises": [
+        {
+          "id": "p1",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "cạnh đáy bằng 2a"
+          ],
+          "role": "premise",
+          "value": "2a"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "S",
+            "A"
+          ],
+          "quotes": [
+            "cạnh bên bằng 2a"
+          ],
+          "role": "premise",
+          "value": "2a"
+        }
+      ],
+      "expected_status": "GOAL_VERIFIED",
+      "full_problem_text": "Cho hình chóp tam giác đều S.ABC có cạnh đáy bằng 2a, cạnh bên bằng 2a. Tính thể tích tứ diện đều S.ABC",
+      "goal_specs": [
+        {
+          "goal_kind": "solid_volume",
+          "length_unit": "a",
+          "operands": {
+            "apex": "S",
+            "base": [
+              "A",
+              "B",
+              "C"
+            ]
+          }
+        }
+      ],
+      "min_expected_plans": 1,
+      "oracle_answers": {
+        "q1": "2a³√2/3"
+      },
+      "pending": [],
+      "problem_text": "Cho hình chóp tam giác đều S.ABC có cạnh đáy bằng 2a, cạnh bên bằng 2a.",
+      "solid_spec": {
+        "apex": "S",
+        "base_vertices": [
+          "A",
+          "B",
+          "C"
+        ],
+        "quote": "Cho hình chóp tam giác đều S.ABC",
+        "regular": true,
+        "solid_name": "S.ABC",
+        "solid_type": "pyramid"
+      }
+    },
+    {
+      "case_id": "S2_26_rightsq24_centroid_dist_plane",
+      "category": "derived_alias",
+      "chart_premises": [
+        {
+          "id": "p1",
+          "kind": "polygon_shape",
+          "points": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "đáy ABCD là hình vuông"
+          ],
+          "role": "premise",
+          "shape": "square"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "cạnh 2a"
+          ],
+          "role": "premise",
+          "value": "2a"
+        },
+        {
+          "id": "p3",
+          "kind": "perpendicular",
+          "points_a": [
+            "S",
+            "A"
+          ],
+          "points_b": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "SA vuông góc (ABCD)"
+          ],
+          "role": "premise"
+        },
+        {
+          "id": "p4",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "S",
+            "A"
+          ],
+          "quotes": [
+            "SA = 4a"
+          ],
+          "role": "premise",
+          "value": "4a"
+        }
+      ],
+      "expected_status": "GOAL_VERIFIED",
+      "full_problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc (ABCD), SA = 4a. G trọng tâm SBC. Tính d(G, (ABC))",
+      "goal_specs": [
+        {
+          "goal_kind": "distance_point_plane",
+          "length_unit": "a",
+          "operands": {
+            "plane": [
+              "A",
+              "B",
+              "C"
+            ],
+            "point": "G"
+          }
+        }
+      ],
+      "min_expected_plans": 1,
+      "oracle_answers": {
+        "q1": "4a/3"
+      },
+      "pending": [
+        {
+          "description": "",
+          "input_refs": {
+            "a": "S",
+            "b": "B",
+            "c": "C"
+          },
+          "operator_id": "op.triangle_centroid",
+          "output_label": "G",
+          "params": {},
+          "req_id": "p_g"
+        }
+      ],
+      "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc (ABCD), SA = 4a.",
+      "solid_spec": {
+        "apex": "S",
+        "base_vertices": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "quote": "Cho hình chóp S.ABCD",
+        "solid_name": "S.ABCD",
+        "solid_type": "pyramid"
+      }
+    },
+    {
+      "case_id": "S2_27_rightsq24_point_reflection_SE",
+      "category": "derived_alias",
+      "chart_premises": [
+        {
+          "id": "p1",
+          "kind": "polygon_shape",
+          "points": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "đáy ABCD là hình vuông"
+          ],
+          "role": "premise",
+          "shape": "square"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "cạnh 2a"
+          ],
+          "role": "premise",
+          "value": "2a"
+        },
+        {
+          "id": "p3",
+          "kind": "perpendicular",
+          "points_a": [
+            "S",
+            "A"
+          ],
+          "points_b": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "SA vuông góc (ABCD)"
+          ],
+          "role": "premise"
+        },
+        {
+          "id": "p4",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "S",
+            "A"
+          ],
+          "quotes": [
+            "SA = 4a"
+          ],
+          "role": "premise",
+          "value": "4a"
+        }
+      ],
+      "expected_status": "GOAL_VERIFIED",
+      "full_problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc (ABCD), SA = 4a. E đối xứng A qua B. Tính SE",
+      "goal_specs": [
+        {
+          "goal_kind": "segment_length",
+          "length_unit": "a",
+          "operands": {
+            "a": "S",
+            "b": "E"
+          }
+        }
+      ],
+      "min_expected_plans": 1,
+      "oracle_answers": {
+        "q1": "4a√2"
+      },
+      "pending": [
+        {
+          "description": "",
+          "input_refs": {
+            "center": "B",
+            "point": "A"
+          },
+          "operator_id": "op.point_reflection",
+          "output_label": "E",
+          "params": {},
+          "req_id": "p_e"
+        }
+      ],
+      "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc (ABCD), SA = 4a.",
+      "solid_spec": {
+        "apex": "S",
+        "base_vertices": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "quote": "Cho hình chóp S.ABCD",
+        "solid_name": "S.ABCD",
+        "solid_type": "pyramid"
+      }
+    },
+    {
+      "case_id": "S2_28_rightsq24_translate_vector_TB",
+      "category": "derived_alias",
+      "chart_premises": [
+        {
+          "id": "p1",
+          "kind": "polygon_shape",
+          "points": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "đáy ABCD là hình vuông"
+          ],
+          "role": "premise",
+          "shape": "square"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "cạnh 2a"
+          ],
+          "role": "premise",
+          "value": "2a"
+        },
+        {
+          "id": "p3",
+          "kind": "perpendicular",
+          "points_a": [
+            "S",
+            "A"
+          ],
+          "points_b": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "SA vuông góc (ABCD)"
+          ],
+          "role": "premise"
+        },
+        {
+          "id": "p4",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "S",
+            "A"
+          ],
+          "quotes": [
+            "SA = 4a"
+          ],
+          "role": "premise",
+          "value": "4a"
+        }
+      ],
+      "expected_status": "GOAL_VERIFIED",
+      "full_problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc (ABCD), SA = 4a. T tịnh tiến D theo vectơ AS. Tính TB",
+      "goal_specs": [
+        {
+          "goal_kind": "segment_length",
+          "length_unit": "a",
+          "operands": {
+            "a": "T",
+            "b": "B"
+          }
+        }
+      ],
+      "min_expected_plans": 1,
+      "oracle_answers": {
+        "q1": "2a√6"
+      },
+      "pending": [
+        {
+          "description": "",
+          "input_refs": {
+            "origin": "D",
+            "vec_from": "A",
+            "vec_to": "S"
+          },
+          "operator_id": "op.translate_point_by_vector",
+          "output_label": "T",
+          "params": {},
+          "req_id": "p_t"
+        }
+      ],
+      "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc (ABCD), SA = 4a.",
+      "solid_spec": {
+        "apex": "S",
+        "base_vertices": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "quote": "Cho hình chóp S.ABCD",
+        "solid_name": "S.ABCD",
+        "solid_type": "pyramid"
+      }
+    },
+    {
+      "case_id": "S2_29_rightsq24_coincident_O1_O2_zero",
+      "category": "derived_alias",
+      "chart_premises": [
+        {
+          "id": "p1",
+          "kind": "polygon_shape",
+          "points": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "đáy ABCD là hình vuông"
+          ],
+          "role": "premise",
+          "shape": "square"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "cạnh 2a"
+          ],
+          "role": "premise",
+          "value": "2a"
+        },
+        {
+          "id": "p3",
+          "kind": "perpendicular",
+          "points_a": [
+            "S",
+            "A"
+          ],
+          "points_b": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "SA vuông góc (ABCD)"
+          ],
+          "role": "premise"
+        },
+        {
+          "id": "p4",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "S",
+            "A"
+          ],
+          "quotes": [
+            "SA = 4a"
+          ],
+          "role": "premise",
+          "value": "4a"
+        }
+      ],
+      "expected_status": "GOAL_VERIFIED",
+      "full_problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc (ABCD), SA = 4a. O1 trung điểm AC, O2 trung điểm BD. Tính d(O1, O2)",
+      "goal_specs": [
+        {
+          "goal_kind": "point_distance",
+          "length_unit": "a",
+          "operands": {
+            "a": "O1",
+            "b": "O2"
+          }
+        }
+      ],
+      "min_expected_plans": 1,
+      "oracle_answers": {
+        "q1": "0"
+      },
+      "pending": [
+        {
+          "description": "",
+          "input_refs": {
+            "a": "A",
+            "b": "C"
+          },
+          "operator_id": "op.midpoint_segment",
+          "output_label": "O1",
+          "params": {},
+          "req_id": "p1"
+        },
+        {
+          "description": "",
+          "input_refs": {
+            "a": "B",
+            "b": "D"
+          },
+          "operator_id": "op.midpoint_segment",
+          "output_label": "O2",
+          "params": {},
+          "req_id": "p2"
+        }
+      ],
+      "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc (ABCD), SA = 4a.",
+      "solid_spec": {
+        "apex": "S",
+        "base_vertices": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "quote": "Cho hình chóp S.ABCD",
+        "solid_name": "S.ABCD",
+        "solid_type": "pyramid"
+      }
+    },
+    {
+      "case_id": "S2_30_regsq44_divide_1_4_dist",
+      "category": "derived_alias",
+      "chart_premises": [
+        {
+          "id": "p1",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "cạnh đáy 4a"
+          ],
+          "role": "premise",
+          "value": "4a"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "S",
+            "A"
+          ],
+          "quotes": [
+            "cạnh bên 4a"
+          ],
+          "role": "premise",
+          "value": "4a"
+        }
+      ],
+      "expected_status": "GOAL_VERIFIED",
+      "full_problem_text": "Cho chóp tứ giác đều S.ABCD có cạnh đáy 4a, cạnh bên 4a. K trên SA với SK = 1/4 SA. Tính d(K, (ABCD))",
+      "goal_specs": [
+        {
+          "goal_kind": "distance_point_plane",
+          "length_unit": "a",
+          "operands": {
+            "plane": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "point": "K"
+          }
+        }
+      ],
+      "min_expected_plans": 1,
+      "oracle_answers": {
+        "q1": "3a√2/2"
+      },
+      "pending": [
+        {
+          "description": "",
+          "input_refs": {
+            "a": "S",
+            "b": "A"
+          },
+          "operator_id": "op.divide_segment_ratio",
+          "output_label": "K",
+          "params": {
+            "ratio": "1/4"
+          },
+          "req_id": "p_k"
+        }
+      ],
+      "problem_text": "Cho chóp tứ giác đều S.ABCD có cạnh đáy 4a, cạnh bên 4a.",
+      "solid_spec": {
+        "apex": "S",
+        "base_vertices": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "quote": "Cho chóp tứ giác đều S.ABCD",
+        "regular": true,
+        "solid_name": "S.ABCD",
+        "solid_type": "pyramid"
+      }
+    },
+    {
+      "case_id": "S2_31_cuboid236_multigoal_vol_diag",
+      "category": "multi_goal",
+      "chart_premises": [
+        {
+          "id": "p1",
+          "kind": "polygon_shape",
+          "points": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "Cho hình hộp chữ nhật ABCD.A'B'C'D'"
+          ],
+          "role": "premise",
+          "shape": "rectangle"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "AB = 2a"
+          ],
+          "role": "premise",
+          "value": "2a"
+        },
+        {
+          "id": "p3",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "D"
+          ],
+          "quotes": [
+            "AD = 3a"
+          ],
+          "role": "premise",
+          "value": "3a"
+        },
+        {
+          "id": "p4",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "A'"
+          ],
+          "quotes": [
+            "AA' = 6a"
+          ],
+          "role": "premise",
+          "value": "6a"
+        }
+      ],
+      "expected_status": "GOAL_VERIFIED",
+      "full_problem_text": "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 2a, AD = 3a, AA' = 6a. Tính AC' và V(ABCD.A'B'C'D')",
+      "goal_specs": [
+        {
+          "goal_kind": "segment_length",
+          "length_unit": "a",
+          "operands": {
+            "a": "A",
+            "b": "C'"
+          }
+        },
+        {
+          "goal_kind": "solid_volume",
+          "length_unit": "a",
+          "operands": {
+            "base": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "top_vertices": [
+              "A'",
+              "B'",
+              "C'",
+              "D'"
+            ]
+          }
+        }
+      ],
+      "min_expected_plans": 1,
+      "oracle_answers": {
+        "q1": "7a",
+        "q2": "36a³"
+      },
+      "pending": [],
+      "problem_text": "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 2a, AD = 3a, AA' = 6a.",
+      "solid_spec": {
+        "base_vertices": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "quote": "Cho hình hộp chữ nhật ABCD.A'B'C'D'",
+        "right": true,
+        "solid_name": "ABCD.A'B'C'D'",
+        "solid_type": "prism",
+        "top_vertices": [
+          "A'",
+          "B'",
+          "C'",
+          "D'"
+        ]
+      }
+    },
+    {
+      "case_id": "S2_32_righttri34_12_multigoal_dist_dihedral",
+      "category": "multi_goal",
+      "chart_premises": [
+        {
+          "at": "B",
+          "id": "p1",
+          "kind": "right_angle",
+          "points": [
+            "A",
+            "C"
+          ],
+          "quotes": [
+            "đáy ABC vuông tại B"
+          ],
+          "role": "premise"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "AB = 3a"
+          ],
+          "role": "premise",
+          "value": "3a"
+        },
+        {
+          "id": "p3",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "B",
+            "C"
+          ],
+          "quotes": [
+            "BC = 4a"
+          ],
+          "role": "premise",
+          "value": "4a"
+        },
+        {
+          "id": "p4",
+          "kind": "perpendicular",
+          "points_a": [
+            "S",
+            "A"
+          ],
+          "points_b": [
+            "A",
+            "B",
+            "C"
+          ],
+          "quotes": [
+            "SA vuông góc (ABC)"
+          ],
+          "role": "premise"
+        },
+        {
+          "id": "p5",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "S",
+            "A"
+          ],
+          "quotes": [
+            "SA = 12a"
+          ],
+          "role": "premise",
+          "value": "12a"
+        }
+      ],
+      "expected_status": "GOAL_VERIFIED",
+      "full_problem_text": "Cho hình chóp S.ABC có đáy ABC vuông tại B, AB = 3a, BC = 4a, SA vuông góc (ABC), SA = 12a. Tính d(A, (SBC)) và góc nhị diện ((SBC), (ABC))",
+      "goal_specs": [
+        {
+          "goal_kind": "distance_point_plane",
+          "length_unit": "a",
+          "operands": {
+            "plane": [
+              "S",
+              "B",
+              "C"
+            ],
+            "point": "A"
+          }
+        },
+        {
+          "goal_kind": "angle_plane_plane",
+          "length_unit": "a",
+          "operands": {
+            "plane1": [
+              "S",
+              "B",
+              "C"
+            ],
+            "plane2": [
+              "A",
+              "B",
+              "C"
+            ]
+          }
+        }
+      ],
+      "min_expected_plans": 1,
+      "oracle_answers": {
+        "q1": "12a√17/17",
+        "q2": "cos²=1/17"
+      },
+      "pending": [],
+      "problem_text": "Cho hình chóp S.ABC có đáy ABC vuông tại B, AB = 3a, BC = 4a, SA vuông góc (ABC), SA = 12a.",
+      "solid_spec": {
+        "apex": "S",
+        "base_vertices": [
+          "A",
+          "B",
+          "C"
+        ],
+        "quote": "Cho hình chóp S.ABC",
+        "solid_name": "S.ABC",
+        "solid_type": "pyramid"
+      }
+    },
+    {
+      "case_id": "S2_33_rightsq24_multigoal_vol_angle",
+      "category": "multi_goal",
+      "chart_premises": [
+        {
+          "id": "p1",
+          "kind": "polygon_shape",
+          "points": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "đáy ABCD là hình vuông"
+          ],
+          "role": "premise",
+          "shape": "square"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "cạnh 2a"
+          ],
+          "role": "premise",
+          "value": "2a"
+        },
+        {
+          "id": "p3",
+          "kind": "perpendicular",
+          "points_a": [
+            "S",
+            "A"
+          ],
+          "points_b": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "SA vuông góc (ABCD)"
+          ],
+          "role": "premise"
+        },
+        {
+          "id": "p4",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "S",
+            "A"
+          ],
+          "quotes": [
+            "SA = 4a"
+          ],
+          "role": "premise",
+          "value": "4a"
+        }
+      ],
+      "expected_status": "GOAL_VERIFIED",
+      "full_problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc (ABCD), SA = 4a. Tính V(S.ABCD) và góc (SB, CD)",
+      "goal_specs": [
+        {
+          "goal_kind": "solid_volume",
+          "length_unit": "a",
+          "operands": {
+            "apex": "S",
+            "base": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ]
+          }
+        },
+        {
+          "goal_kind": "angle_lines",
+          "length_unit": "a",
+          "operands": {
+            "line1": [
+              "S",
+              "B"
+            ],
+            "line2": [
+              "C",
+              "D"
+            ]
+          }
+        }
+      ],
+      "min_expected_plans": 1,
+      "oracle_answers": {
+        "q1": "16a³/3",
+        "q2": "cos²=1/5"
+      },
+      "pending": [],
+      "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc (ABCD), SA = 4a.",
+      "solid_spec": {
+        "apex": "S",
+        "base_vertices": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "quote": "Cho hình chóp S.ABCD",
+        "solid_name": "S.ABCD",
+        "solid_type": "pyramid"
+      }
+    },
+    {
+      "case_id": "S2_34_prism_eqtri23_multigoal_vol_diag",
+      "category": "multi_goal",
+      "chart_premises": [
+        {
+          "id": "p1",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "AB = 2a"
+          ],
+          "role": "premise",
+          "value": "2a"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "A'"
+          ],
+          "quotes": [
+            "AA' = 3a"
+          ],
+          "role": "premise",
+          "value": "3a"
+        }
+      ],
+      "expected_status": "GOAL_VERIFIED",
+      "full_problem_text": "Cho lăng trụ tam giác đều ABC.A'B'C' có AB = 2a, AA' = 3a. Tính V(ABC.A'B'C') và AB'",
+      "goal_specs": [
+        {
+          "goal_kind": "solid_volume",
+          "length_unit": "a",
+          "operands": {
+            "base": [
+              "A",
+              "B",
+              "C"
+            ],
+            "top_vertices": [
+              "A'",
+              "B'",
+              "C'"
+            ]
+          }
+        },
+        {
+          "goal_kind": "segment_length",
+          "length_unit": "a",
+          "operands": {
+            "a": "A",
+            "b": "B'"
+          }
+        }
+      ],
+      "min_expected_plans": 1,
+      "oracle_answers": {
+        "q1": "3a³√3",
+        "q2": "a√13"
+      },
+      "pending": [],
+      "problem_text": "Cho lăng trụ tam giác đều ABC.A'B'C' có AB = 2a, AA' = 3a.",
+      "solid_spec": {
+        "base_vertices": [
+          "A",
+          "B",
+          "C"
+        ],
+        "quote": "Cho lăng trụ tam giác đều ABC.A'B'C'",
+        "regular": true,
+        "right": true,
+        "solid_name": "ABC.A'B'C'",
+        "solid_type": "prism",
+        "top_vertices": [
+          "A'",
+          "B'",
+          "C'"
+        ]
+      }
+    },
+    {
+      "case_id": "S2_N01_missing_prism_height",
+      "category": "neg_missing",
+      "chart_premises": [
+        {
+          "id": "p1",
+          "kind": "polygon_shape",
+          "points": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "Cho hình hộp chữ nhật ABCD.A'B'C'D'"
+          ],
+          "role": "premise",
+          "shape": "rectangle"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "AB = 2a"
+          ],
+          "role": "premise",
+          "value": "2a"
+        },
+        {
+          "id": "p3",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "D"
+          ],
+          "quotes": [
+            "AD = 3a"
+          ],
+          "role": "premise",
+          "value": "3a"
+        }
+      ],
+      "expected_status": "MISSING_PRECONDITION",
+      "full_problem_text": "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 2a, AD = 3a. Thiếu AA'. Tính V",
+      "goal_specs": [
+        {
+          "goal_kind": "solid_volume",
+          "length_unit": "a",
+          "operands": {
+            "base": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "top_vertices": [
+              "A'",
+              "B'",
+              "C'",
+              "D'"
+            ]
+          }
+        }
+      ],
+      "min_expected_plans": 1,
+      "oracle_answers": null,
+      "pending": [],
+      "problem_text": "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 2a, AD = 3a.",
+      "solid_spec": {
+        "base_vertices": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "quote": "Cho hình hộp chữ nhật ABCD.A'B'C'D'",
+        "right": true,
+        "solid_name": "ABCD.A'B'C'D'",
+        "solid_type": "prism",
+        "top_vertices": [
+          "A'",
+          "B'",
+          "C'",
+          "D'"
+        ]
+      }
+    },
+    {
+      "case_id": "S2_N02_missing_pyr_base_edge",
+      "category": "neg_missing",
+      "chart_premises": [
+        {
+          "at": "B",
+          "id": "p1",
+          "kind": "right_angle",
+          "points": [
+            "A",
+            "C"
+          ],
+          "quotes": [
+            "vuông tại B"
+          ],
+          "role": "premise"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "AB = 3a"
+          ],
+          "role": "premise",
+          "value": "3a"
+        },
+        {
+          "id": "p3",
+          "kind": "perpendicular",
+          "points_a": [
+            "S",
+            "A"
+          ],
+          "points_b": [
+            "A",
+            "B",
+            "C"
+          ],
+          "quotes": [
+            "SA vuông góc (ABC)"
+          ],
+          "role": "premise"
+        },
+        {
+          "id": "p4",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "S",
+            "A"
+          ],
+          "quotes": [
+            "SA = 12a"
+          ],
+          "role": "premise",
+          "value": "12a"
+        }
+      ],
+      "expected_status": "MISSING_PRECONDITION",
+      "full_problem_text": "Cho hình chóp S.ABC vuông tại B, AB = 3a, SA vuông góc (ABC), SA = 12a. Thiếu BC. Tính V",
+      "goal_specs": [
+        {
+          "goal_kind": "solid_volume",
+          "length_unit": "a",
+          "operands": {
+            "apex": "S",
+            "base": [
+              "A",
+              "B",
+              "C"
+            ]
+          }
+        }
+      ],
+      "min_expected_plans": 1,
+      "oracle_answers": null,
+      "pending": [],
+      "problem_text": "Cho hình chóp S.ABC vuông tại B, AB = 3a, SA vuông góc (ABC), SA = 12a.",
+      "solid_spec": {
+        "apex": "S",
+        "base_vertices": [
+          "A",
+          "B",
+          "C"
+        ],
+        "quote": "Cho hình chóp S.ABC",
+        "solid_name": "S.ABC",
+        "solid_type": "pyramid"
+      }
+    },
+    {
+      "case_id": "S2_N03_missing_undeclared_target",
+      "category": "neg_missing",
+      "chart_premises": [
+        {
+          "id": "p1",
+          "kind": "polygon_shape",
+          "points": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "đáy ABCD là hình vuông"
+          ],
+          "role": "premise",
+          "shape": "square"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "cạnh 2a"
+          ],
+          "role": "premise",
+          "value": "2a"
+        },
+        {
+          "id": "p3",
+          "kind": "perpendicular",
+          "points_a": [
+            "S",
+            "A"
+          ],
+          "points_b": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "SA vuông góc (ABCD)"
+          ],
+          "role": "premise"
+        },
+        {
+          "id": "p4",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "S",
+            "A"
+          ],
+          "quotes": [
+            "SA = 4a"
+          ],
+          "role": "premise",
+          "value": "4a"
+        }
+      ],
+      "expected_status": "MISSING_PRECONDITION",
+      "full_problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc (ABCD), SA = 4a. Tính độ dài SW_UNKNOWN",
+      "goal_specs": [
+        {
+          "goal_kind": "segment_length",
+          "length_unit": "a",
+          "operands": {
+            "a": "S",
+            "b": "W_UNKNOWN"
+          }
+        }
+      ],
+      "min_expected_plans": 1,
+      "oracle_answers": null,
+      "pending": [],
+      "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc (ABCD), SA = 4a.",
+      "solid_spec": {
+        "apex": "S",
+        "base_vertices": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "quote": "Cho hình chóp S.ABCD",
+        "solid_name": "S.ABCD",
+        "solid_type": "pyramid"
+      }
+    },
+    {
+      "case_id": "S2_N04_missing_prism_tri_edge",
+      "category": "neg_missing",
+      "chart_premises": [
+        {
+          "id": "p1",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "A'"
+          ],
+          "quotes": [
+            "AA' = 3a"
+          ],
+          "role": "premise",
+          "value": "3a"
+        }
+      ],
+      "expected_status": "MISSING_PRECONDITION",
+      "full_problem_text": "Cho lăng trụ tam giác đều ABC.A'B'C' có AA' = 3a. Thiếu cạnh đáy. Tính AB'",
+      "goal_specs": [
+        {
+          "goal_kind": "segment_length",
+          "length_unit": "a",
+          "operands": {
+            "a": "A",
+            "b": "B'"
+          }
+        }
+      ],
+      "min_expected_plans": 1,
+      "oracle_answers": null,
+      "pending": [],
+      "problem_text": "Cho lăng trụ tam giác đều ABC.A'B'C' có AA' = 3a.",
+      "solid_spec": {
+        "base_vertices": [
+          "A",
+          "B",
+          "C"
+        ],
+        "quote": "Cho lăng trụ tam giác đều ABC.A'B'C'",
+        "regular": true,
+        "right": true,
+        "solid_name": "ABC.A'B'C'",
+        "solid_type": "prism",
+        "top_vertices": [
+          "A'",
+          "B'",
+          "C'"
+        ]
+      }
+    },
+    {
+      "case_id": "S2_N05_degenerate_coincident_O1_O2_seg",
+      "category": "neg_degenerate",
+      "chart_premises": [
+        {
+          "id": "p1",
+          "kind": "polygon_shape",
+          "points": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "đáy ABCD là hình vuông"
+          ],
+          "role": "premise",
+          "shape": "square"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "cạnh 2a"
+          ],
+          "role": "premise",
+          "value": "2a"
+        },
+        {
+          "id": "p3",
+          "kind": "perpendicular",
+          "points_a": [
+            "S",
+            "A"
+          ],
+          "points_b": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "SA vuông góc (ABCD)"
+          ],
+          "role": "premise"
+        },
+        {
+          "id": "p4",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "S",
+            "A"
+          ],
+          "quotes": [
+            "SA = 4a"
+          ],
+          "role": "premise",
+          "value": "4a"
+        }
+      ],
+      "expected_status": "DEGENERATE_CONSTRUCTION",
+      "full_problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc (ABCD), SA = 4a. Dựng đoạn O1O2",
+      "goal_specs": [
+        {
+          "goal_kind": "segment_length",
+          "length_unit": "a",
+          "operands": {
+            "a": "O1",
+            "b": "O2"
+          }
+        }
+      ],
+      "min_expected_plans": 1,
+      "oracle_answers": null,
+      "pending": [
+        {
+          "description": "",
+          "input_refs": {
+            "a": "A",
+            "b": "C"
+          },
+          "operator_id": "op.midpoint_segment",
+          "output_label": "O1",
+          "params": {},
+          "req_id": "p1"
+        },
+        {
+          "description": "",
+          "input_refs": {
+            "a": "B",
+            "b": "D"
+          },
+          "operator_id": "op.midpoint_segment",
+          "output_label": "O2",
+          "params": {},
+          "req_id": "p2"
+        }
+      ],
+      "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc (ABCD), SA = 4a.",
+      "solid_spec": {
+        "apex": "S",
+        "base_vertices": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "quote": "Cho hình chóp S.ABCD",
+        "solid_name": "S.ABCD",
+        "solid_type": "pyramid"
+      }
+    },
+    {
+      "case_id": "S2_N06_degenerate_collinear_plane_centroid",
+      "category": "neg_degenerate",
+      "chart_premises": [
+        {
+          "id": "p1",
+          "kind": "polygon_shape",
+          "points": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "đáy ABCD là hình vuông"
+          ],
+          "role": "premise",
+          "shape": "square"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "cạnh 2a"
+          ],
+          "role": "premise",
+          "value": "2a"
+        },
+        {
+          "id": "p3",
+          "kind": "perpendicular",
+          "points_a": [
+            "S",
+            "A"
+          ],
+          "points_b": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "SA vuông góc (ABCD)"
+          ],
+          "role": "premise"
+        },
+        {
+          "id": "p4",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "S",
+            "A"
+          ],
+          "quotes": [
+            "SA = 4a"
+          ],
+          "role": "premise",
+          "value": "4a"
+        }
+      ],
+      "expected_status": "DEGENERATE_CONSTRUCTION",
+      "full_problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc (ABCD), SA = 4a. Mặt phẳng suy biến (AKB)",
+      "goal_specs": [
+        {
+          "goal_kind": "distance_point_plane",
+          "length_unit": "a",
+          "operands": {
+            "plane": [
+              "A",
+              "K",
+              "B"
+            ],
+            "point": "S"
+          }
+        }
+      ],
+      "min_expected_plans": 1,
+      "oracle_answers": null,
+      "pending": [
+        {
+          "description": "",
+          "input_refs": {
+            "a": "A",
+            "b": "B"
+          },
+          "operator_id": "op.divide_segment_ratio",
+          "output_label": "K",
+          "params": {
+            "ratio": "1/3"
+          },
+          "req_id": "p1"
+        }
+      ],
+      "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc (ABCD), SA = 4a.",
+      "solid_spec": {
+        "apex": "S",
+        "base_vertices": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "quote": "Cho hình chóp S.ABCD",
+        "solid_name": "S.ABCD",
+        "solid_type": "pyramid"
+      }
+    },
+    {
+      "case_id": "S2_N07_degenerate_parallel_lines_AD_BC",
+      "category": "neg_degenerate",
+      "chart_premises": [
+        {
+          "id": "p1",
+          "kind": "polygon_shape",
+          "points": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "đáy ABCD là hình vuông"
+          ],
+          "role": "premise",
+          "shape": "square"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "cạnh 2a"
+          ],
+          "role": "premise",
+          "value": "2a"
+        },
+        {
+          "id": "p3",
+          "kind": "perpendicular",
+          "points_a": [
+            "S",
+            "A"
+          ],
+          "points_b": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "SA vuông góc (ABCD)"
+          ],
+          "role": "premise"
+        },
+        {
+          "id": "p4",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "S",
+            "A"
+          ],
+          "quotes": [
+            "SA = 4a"
+          ],
+          "role": "premise",
+          "value": "4a"
+        }
+      ],
+      "expected_status": "DEGENERATE_CONSTRUCTION",
+      "full_problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc (ABCD), SA = 4a. Giao điểm AD và BC song song",
+      "goal_specs": [
+        {
+          "goal_kind": "construct_point",
+          "length_unit": "a",
+          "operands": {
+            "target_object_id": "X"
+          }
+        }
+      ],
+      "min_expected_plans": 1,
+      "oracle_answers": null,
+      "pending": [
+        {
+          "description": "",
+          "input_refs": {
+            "line1": "ln_A_D",
+            "line2": "ln_B_C"
+          },
+          "operator_id": "op.intersect_coplanar_lines",
+          "output_label": "X",
+          "params": {},
+          "req_id": "p1"
+        }
+      ],
+      "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc (ABCD), SA = 4a.",
+      "solid_spec": {
+        "apex": "S",
+        "base_vertices": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "quote": "Cho hình chóp S.ABCD",
+        "solid_name": "S.ABCD",
+        "solid_type": "pyramid"
+      }
+    },
+    {
+      "case_id": "S2_N08_degenerate_parallel_line_plane_CpDp_ABCD",
+      "category": "neg_degenerate",
+      "chart_premises": [
+        {
+          "id": "p1",
+          "kind": "polygon_shape",
+          "points": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "Cho hình hộp chữ nhật ABCD.A'B'C'D'"
+          ],
+          "role": "premise",
+          "shape": "rectangle"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "AB = 2a"
+          ],
+          "role": "premise",
+          "value": "2a"
+        },
+        {
+          "id": "p3",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "D"
+          ],
+          "quotes": [
+            "AD = 3a"
+          ],
+          "role": "premise",
+          "value": "3a"
+        },
+        {
+          "id": "p4",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "A'"
+          ],
+          "quotes": [
+            "AA' = 6a"
+          ],
+          "role": "premise",
+          "value": "6a"
+        }
+      ],
+      "expected_status": "DEGENERATE_CONSTRUCTION",
+      "full_problem_text": "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 2a, AD = 3a, AA' = 6a. Giao điểm C'D' và (ABCD)",
+      "goal_specs": [
+        {
+          "goal_kind": "construct_point",
+          "length_unit": "a",
+          "operands": {
+            "target_object_id": "Y"
+          }
+        }
+      ],
+      "min_expected_plans": 1,
+      "oracle_answers": null,
+      "pending": [
+        {
+          "description": "",
+          "input_refs": {
+            "line": "ln_C'_D'",
+            "plane": "day_ABCD"
+          },
+          "operator_id": "op.intersect_line_plane",
+          "output_label": "Y",
+          "params": {},
+          "req_id": "p1"
+        }
+      ],
+      "problem_text": "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 2a, AD = 3a, AA' = 6a.",
+      "solid_spec": {
+        "base_vertices": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "quote": "Cho hình hộp chữ nhật ABCD.A'B'C'D'",
+        "right": true,
+        "solid_name": "ABCD.A'B'C'D'",
+        "solid_type": "prism",
+        "top_vertices": [
+          "A'",
+          "B'",
+          "C'",
+          "D'"
+        ]
+      }
+    },
+    {
+      "case_id": "S2_N09_contradictory_reg_sq_4_1",
+      "category": "neg_contradictory",
+      "chart_premises": [
+        {
+          "id": "p1",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "cạnh đáy 4a"
+          ],
+          "role": "premise",
+          "value": "4a"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "S",
+            "A"
+          ],
+          "quotes": [
+            "cạnh bên a"
+          ],
+          "role": "premise",
+          "value": "a"
+        }
+      ],
+      "expected_status": "CONTRADICTORY_CONSTRAINTS",
+      "full_problem_text": "Cho chóp tứ giác đều S.ABCD có cạnh đáy 4a, cạnh bên a. Tính V",
+      "goal_specs": [
+        {
+          "goal_kind": "solid_volume",
+          "length_unit": "a",
+          "operands": {
+            "apex": "S",
+            "base": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ]
+          }
+        }
+      ],
+      "min_expected_plans": 1,
+      "oracle_answers": null,
+      "pending": [],
+      "problem_text": "Cho chóp tứ giác đều S.ABCD có cạnh đáy 4a, cạnh bên a.",
+      "solid_spec": {
+        "apex": "S",
+        "base_vertices": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "quote": "Cho chóp tứ giác đều S.ABCD",
+        "regular": true,
+        "solid_name": "S.ABCD",
+        "solid_type": "pyramid"
+      }
+    },
+    {
+      "case_id": "S2_N10_contradictory_tri_ineq_1_1_4",
+      "category": "neg_contradictory",
+      "chart_premises": [
+        {
+          "id": "l1",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "AB = a"
+          ],
+          "role": "premise",
+          "value": "a"
+        },
+        {
+          "id": "l2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "B",
+            "C"
+          ],
+          "quotes": [
+            "BC = a"
+          ],
+          "role": "premise",
+          "value": "a"
+        },
+        {
+          "id": "l3",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "C"
+          ],
+          "quotes": [
+            "AC = 4a"
+          ],
+          "role": "premise",
+          "value": "4a"
+        },
+        {
+          "id": "pp",
+          "kind": "perpendicular",
+          "points_a": [
+            "S",
+            "A"
+          ],
+          "points_b": [
+            "A",
+            "B",
+            "C"
+          ],
+          "quotes": [
+            "SA vuông góc (ABC)"
+          ],
+          "role": "premise"
+        },
+        {
+          "id": "l4",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "S",
+            "A"
+          ],
+          "quotes": [
+            "SA = 2a"
+          ],
+          "role": "premise",
+          "value": "2a"
+        }
+      ],
+      "expected_status": "CONTRADICTORY_CONSTRAINTS",
+      "full_problem_text": "Cho chóp S.ABC có AB = a, BC = a, AC = 4a, SA vuông góc (ABC), SA = 2a. Tính V",
+      "goal_specs": [
+        {
+          "goal_kind": "solid_volume",
+          "length_unit": "a",
+          "operands": {
+            "apex": "S",
+            "base": [
+              "A",
+              "B",
+              "C"
+            ]
+          }
+        }
+      ],
+      "min_expected_plans": 1,
+      "oracle_answers": null,
+      "pending": [],
+      "problem_text": "Cho chóp S.ABC có AB = a, BC = a, AC = 4a, SA vuông góc (ABC), SA = 2a.",
+      "solid_spec": {
+        "apex": "S",
+        "base_vertices": [
+          "A",
+          "B",
+          "C"
+        ],
+        "quote": "Cho chóp S.ABC",
+        "solid_name": "S.ABC",
+        "solid_type": "pyramid"
+      }
+    },
+    {
+      "case_id": "S2_N11_contradictory_zero_edge_236",
+      "category": "neg_contradictory",
+      "chart_premises": [
+        {
+          "id": "p1",
+          "kind": "polygon_shape",
+          "points": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "Cho hình hộp chữ nhật ABCD.A'B'C'D'"
+          ],
+          "role": "premise",
+          "shape": "rectangle"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "AB = 2a"
+          ],
+          "role": "premise",
+          "value": "2a"
+        },
+        {
+          "id": "p3",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "D"
+          ],
+          "quotes": [
+            "AD = 3a"
+          ],
+          "role": "premise",
+          "value": "3a"
+        },
+        {
+          "id": "p4",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "A'"
+          ],
+          "quotes": [
+            "AA' = 0"
+          ],
+          "role": "premise",
+          "value": "0"
+        }
+      ],
+      "expected_status": "CONTRADICTORY_CONSTRAINTS",
+      "full_problem_text": "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 2a, AD = 3a, AA' = 0. Tính V",
+      "goal_specs": [
+        {
+          "goal_kind": "solid_volume",
+          "length_unit": "a",
+          "operands": {
+            "base": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "top_vertices": [
+              "A'",
+              "B'",
+              "C'",
+              "D'"
+            ]
+          }
+        }
+      ],
+      "min_expected_plans": 1,
+      "oracle_answers": null,
+      "pending": [],
+      "problem_text": "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 2a, AD = 3a, AA' = 0.",
+      "solid_spec": {
+        "base_vertices": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "quote": "Cho hình hộp chữ nhật ABCD.A'B'C'D'",
+        "right": true,
+        "solid_name": "ABCD.A'B'C'D'",
+        "solid_type": "prism",
+        "top_vertices": [
+          "A'",
+          "B'",
+          "C'",
+          "D'"
+        ]
+      }
+    },
+    {
+      "case_id": "S2_N12_unsupported_circum_sphere",
+      "category": "neg_unsupported",
+      "chart_premises": [
+        {
+          "id": "p1",
+          "kind": "polygon_shape",
+          "points": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "Cho hình hộp chữ nhật ABCD.A'B'C'D'"
+          ],
+          "role": "premise",
+          "shape": "rectangle"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "AB = 2a"
+          ],
+          "role": "premise",
+          "value": "2a"
+        },
+        {
+          "id": "p3",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "D"
+          ],
+          "quotes": [
+            "AD = 3a"
+          ],
+          "role": "premise",
+          "value": "3a"
+        },
+        {
+          "id": "p4",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "A'"
+          ],
+          "quotes": [
+            "AA' = 6a"
+          ],
+          "role": "premise",
+          "value": "6a"
+        }
+      ],
+      "expected_status": "UNSUPPORTED_OPERATOR",
+      "full_problem_text": "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 2a, AD = 3a, AA' = 6a. Tính R ngoại tiếp",
+      "goal_specs": [
+        {
+          "goal_kind": "circumscribed_sphere_radius",
+          "length_unit": "a",
+          "operands": {
+            "solid": "ABCD.A'B'C'D'"
+          }
+        }
+      ],
+      "min_expected_plans": 1,
+      "oracle_answers": null,
+      "pending": [],
+      "problem_text": "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 2a, AD = 3a, AA' = 6a.",
+      "solid_spec": {
+        "base_vertices": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "quote": "Cho hình hộp chữ nhật ABCD.A'B'C'D'",
+        "right": true,
+        "solid_name": "ABCD.A'B'C'D'",
+        "solid_type": "prism",
+        "top_vertices": [
+          "A'",
+          "B'",
+          "C'",
+          "D'"
+        ]
+      }
+    },
+    {
+      "case_id": "S2_N13_unsupported_inscribed_sphere",
+      "category": "neg_unsupported",
+      "chart_premises": [
+        {
+          "id": "p1",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "cạnh đáy bằng 2a"
+          ],
+          "role": "premise",
+          "value": "2a"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "S",
+            "A"
+          ],
+          "quotes": [
+            "cạnh bên bằng 2a"
+          ],
+          "role": "premise",
+          "value": "2a"
+        }
+      ],
+      "expected_status": "UNSUPPORTED_OPERATOR",
+      "full_problem_text": "Cho hình chóp tam giác đều S.ABC có cạnh đáy bằng 2a, cạnh bên bằng 2a. Tính r nội tiếp",
+      "goal_specs": [
+        {
+          "goal_kind": "inscribed_sphere_radius",
+          "length_unit": "a",
+          "operands": {
+            "solid": "S.ABC"
+          }
+        }
+      ],
+      "min_expected_plans": 1,
+      "oracle_answers": null,
+      "pending": [],
+      "problem_text": "Cho hình chóp tam giác đều S.ABC có cạnh đáy bằng 2a, cạnh bên bằng 2a.",
+      "solid_spec": {
+        "apex": "S",
+        "base_vertices": [
+          "A",
+          "B",
+          "C"
+        ],
+        "quote": "Cho hình chóp tam giác đều S.ABC",
+        "regular": true,
+        "solid_name": "S.ABC",
+        "solid_type": "pyramid"
+      }
+    },
+    {
+      "case_id": "S2_N14_unsupported_curved_cone",
+      "category": "neg_unsupported",
+      "chart_premises": [
+        {
+          "id": "p1",
+          "kind": "polygon_shape",
+          "points": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "đáy ABCD là hình vuông"
+          ],
+          "role": "premise",
+          "shape": "square"
+        },
+        {
+          "id": "p2",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "quotes": [
+            "cạnh 2a"
+          ],
+          "role": "premise",
+          "value": "2a"
+        },
+        {
+          "id": "p3",
+          "kind": "perpendicular",
+          "points_a": [
+            "S",
+            "A"
+          ],
+          "points_b": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "SA vuông góc (ABCD)"
+          ],
+          "role": "premise"
+        },
+        {
+          "id": "p4",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "S",
+            "A"
+          ],
+          "quotes": [
+            "SA = 4a"
+          ],
+          "role": "premise",
+          "value": "4a"
+        }
+      ],
+      "expected_status": "UNSUPPORTED_OPERATOR",
+      "full_problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc (ABCD), SA = 4a. Tính thể tích hình nón nội tiếp",
+      "goal_specs": [
+        {
+          "goal_kind": "unsupported_goal",
+          "length_unit": "a",
+          "operands": {
+            "kind": "curved_cone_volume"
+          }
+        }
+      ],
+      "min_expected_plans": 1,
+      "oracle_answers": null,
+      "pending": [],
+      "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc (ABCD), SA = 4a.",
+      "solid_spec": {
+        "apex": "S",
+        "base_vertices": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "quote": "Cho hình chóp S.ABCD",
+        "solid_name": "S.ABCD",
+        "solid_type": "pyramid"
+      }
+    }
+  ],
+  "schema_version": "prospective-construction-bench/1",
+  "total_cases": 48
+}

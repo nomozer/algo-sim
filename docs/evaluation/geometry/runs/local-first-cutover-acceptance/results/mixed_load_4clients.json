@@ -1,0 +1,89 @@
+{
+ "schema": "axo-lfca-mixed-load/1",
+ "env": {
+  "HYBRID_ROUTE_MODE": "local-only-scoped",
+  "AXO_DYNAMIC_CONSTRUCTION_MODE": "experimental"
+ },
+ "clients": 4,
+ "seconds": 120.0,
+ "wall_s": 139.1,
+ "requests": 95,
+ "served": 87,
+ "http_status_histogram": {
+  "200": 95
+ },
+ "refusal_histogram": {
+  "INCONSISTENT_FACTS": 8
+ },
+ "cache_header_histogram": {
+  "hit": 40,
+  "miss": 47,
+  "none": 8
+ },
+ "dynamic_construction_histogram": {
+  "ATTACHED": 19,
+  "None": 0
+ },
+ "throughput_served_per_min": 37.5,
+ "latency_model1_ms": {
+  "n": 47,
+  "p50": 4444.2,
+  "p95": 26171.4,
+  "max": 27248.1,
+  "mean": 10812.9
+ },
+ "latency_parser_ms": {
+  "n": 48,
+  "p50": 245.6,
+  "p95": 540.9,
+  "max": 897.9,
+  "mean": 249.7
+ },
+ "health_idle_ms": {
+  "n": 54,
+  "p50": 22.6,
+  "p95": 38.5,
+  "max": 42.1,
+  "mean": 24.5
+ },
+ "health_under_load_ms": {
+  "n": 466,
+  "p50": 35.1,
+  "p95": 74.2,
+  "max": 334.8,
+  "mean": 42.0
+ },
+ "health_errors_under_load": 0,
+ "auth_me_idle_ms": {
+  "n": 56,
+  "p50": 10.1,
+  "p95": 24.3,
+  "max": 44.2,
+  "mean": 14.4
+ },
+ "auth_me_under_load_ms": {
+  "n": 499,
+  "p50": 16.5,
+  "p95": 51.8,
+  "max": 281.7,
+  "mean": 21.8
+ },
+ "auth_errors_under_load": 0,
+ "resources": {
+  "samples": 38,
+  "peak_tree_working_set_mib": 1177.3,
+  "mean_tree_working_set_mib": 1017.0,
+  "peak_working_set_mib_by_process_name": {
+   "conhost.exe": 6.9,
+   "llama-server.exe": 902.5,
+   "python.exe": 268.0
+  },
+  "tree_cpu_seconds_between_first_and_last_sample": 779.2,
+  "wall_seconds_sampled": 161.9,
+  "max_tree_process_count": 6
+ },
+ "network_boundary": {
+  "netguard_blocked_attempts": 0,
+  "non_loopback_tcp_connection_count": 0
+ }
+}

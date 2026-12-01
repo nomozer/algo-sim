@@ -1,0 +1,6506 @@
+{
+ "schema": "axo-local-first-http-acceptance/1",
+ "manifest": "docs/evaluation/geometry/runs/semantic-grounding-adaptive-construction/inputs/ip3_manifest.json",
+ "manifest_sha256": "05bc50c54d147096b592426b04971cd8b3a312063badfd3fc0dc778d3a2ad062",
+ "subset": "all",
+ "only": null,
+ "env_under_test": {
+  "AXO_DYNAMIC_CONSTRUCTION_MODE": "off",
+  "HYBRID_ROUTE_MODE": "local-first",
+  "GEMINI_API_KEY_SET": false
+ },
+ "backend_boot_ms": 3917,
+ "health_at_start": {
+  "routeMode": "local-first",
+  "localOnlyMode": false,
+  "localSlmReady": true,
+  "localSlmModel": "qwen3-0.6b-axo-v9-q4_k_m",
+  "extractionBackend": "local_first_with_cloud_fallback",
+  "aiAvailable": false,
+  "hasKey": false,
+  "runtime": {
+   "route_policy": {
+    "default_route_mode": "HYBRID",
+    "fingerprint": null
+   },
+   "hybrid_route": {
+    "mode": "local-first",
+    "enabled": true,
+    "simulated": false,
+    "local_only": false,
+    "local_slm_model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+    "local_slm_provisioned": true,
+    "local_slm_platform": "win-cpu-x64",
+    "model1_semantic_fingerprint": "e69284389ad737b8890ce3f934a71b6073d0d4aee916b8ba4486b16b383a62c6",
+    "extraction_mode": "LOCAL_FIRST_DETERMINISTIC_WITH_AI_FALLBACK",
+    "local_parser_version": "local-geometry-parser/3",
+    "adaptive_router_version": "adaptive-input-router/1",
+    "registry_version": "geometry-functions/33",
+    "planner_version": "geometry-fact-planner/26",
+    "engine_version": "geometry-function-engine/24",
+    "adapter_version": "hybrid-simulation-adapter/4",
+    "envelope_version": "hybrid-route-d-simulation/4",
+    "response_contract": "typed-fact-next/2",
+    "extraction_surface": "33197a45e0620d94a669047b47907479d1e7f07b1dc76e7c6abd75ada7a6df14",
+    "gemini_model": "gemini-2.5-flash",
+    "allow_live_ai": false,
+    "replay_corpus_configured": false
+   },
+   "hybrid_route_mode": "local-first",
+   "hybrid_route_d_preview": {
+    "enabled": false
+   },
+   "git_sha": "unknown",
+   "build_timestamp": "unknown",
+   "cache_version": "160",
+   "domain": "hinh_hoc",
+   "expression_count": 11,
+   "construct_statement_count": 9,
+   "measure_count": 7,
+   "obligation_count": 12,
+   "stable_capability_hash": "f1518bb80fe7434208427019ec20c8d8991d886ac5cd3c3ff54732633e2b5f50",
+   "skills": {
+    "tren_dia": {
+     "transcribe": "b499dc7a29fec4a387074b89ccbce393970fdef69348641cff2d60ba850570d6"
+    },
+    "da_nap": {},
+    "cu": [],
+    "grammar_card": "fb2b54383009021f1e176f027de9f9583d1168d53af8b0f8da79043276d6d748",
+    "tong": "cb272862541ae2dcdeb4ede7535c4b36f14e6abc739321ff32ae60fea592a385"
+   },
+   "semantic_telemetry": "0",
+   "gemini_model": "gemini-2.5-flash",
+   "dev_reload": "0",
+   "simulation_id": "generic.semantic_program",
+   "expressions": [
+    "divide_segment",
+    "intersect_line_line",
+    "intersect_line_plane",
+    "intersect_plane_curved",
+    "intersect_plane_curved_ellipse",
+    "intersect_plane_plane",
+    "midpoint",
+    "plane_perpendicular_to_line",
+    "project_onto",
+    "translate",
+    "vector_from_points"
+   ],
+   "construct_statements": [
+    "construct_curved_solid",
+    "construct_line",
+    "construct_plane",
+    "construct_plane_from_equation",
+    "construct_point",
+    "construct_polygon",
+    "construct_section",
+    "construct_segment",
+    "construct_solid"
+   ],
+   "measures": [
+    "angle_cos",
+    "angle_cos_sq",
+    "area",
+    "distance",
+    "lateral_area",
+    "radius",
+    "volume"
+   ]
+  }
+ },
+ "health_at_end": {
+  "ok": true,
+  "routeMode": "local-first",
+  "localSlmReady": true
+ },
+ "network_boundary": {
+  "netguard_blocked_attempts": 0,
+  "netguard_entries": [],
+  "non_loopback_tcp_connections_of_tree": [],
+  "non_loopback_tcp_connection_count": 0
+ },
+ "resources": {
+  "samples": 73,
+  "peak_tree_working_set_mib": 1040.3,
+  "mean_tree_working_set_mib": 1004.9,
+  "peak_working_set_mib_by_process_name": {
+   "conhost.exe": 7.4,
+   "llama-server.exe": 913.0,
+   "python.exe": 121.6
+  },
+  "tree_cpu_seconds_between_first_and_last_sample": 1297.2,
+  "wall_seconds_sampled": 271.4,
+  "max_tree_process_count": 4
+ },
+ "passes": [
+  {
+   "pass": 1,
+   "summary": {
+    "positive_total": 140,
+    "positive_verified": 106,
+    "positive_served": 106,
+    "correct_served_rate": 0.7571,
+    "wrong_served": 2,
+    "false_refuse": 34,
+    "negative_total": 44,
+    "negative_safe_refused": 42,
+    "model1_invoked_positive": 41,
+    "model1_invocation_rate_positive": 0.2929,
+    "model1_invoked_verified": 7,
+    "provider_calls_reported_sum": 0,
+    "latency_all_ms": {
+     "n": 184,
+     "p50": 130.1,
+     "p95": 5458.0,
+     "max": 10753.6,
+     "mean": 1472.1
+    },
+    "latency_parser_only_positive_ms": {
+     "n": 99,
+     "p50": 115.2,
+     "p95": 1016.8,
+     "max": 1346.0,
+     "mean": 219.1
+    },
+    "latency_model1_positive_ms": {
+     "n": 41,
+     "p50": 4438.0,
+     "p95": 9185.2,
+     "max": 10753.6,
+     "mean": 4635.7
+    },
+    "cache_header_histogram": {
+     "None": 0,
+     "miss": 108,
+     "none": 75
+    },
+    "by_stratum": {
+     "model1_slm_required": {
+      "n": 35,
+      "verified": 25
+     },
+     "multi_goal_and_entailed": {
+      "n": 15,
+      "verified": 11
+     },
+     "section_and_angle_metric": {
+      "n": 20,
+      "verified": 20
+     },
+     "student_natural": {
+      "n": 40,
+      "verified": 20
+     },
+     "textbook_canonical": {
+      "n": 30,
+      "verified": 30
+     }
+    },
+    "unverified_positive_ids": [
+     "IP3S06",
+     "IP3S07",
+     "IP3S08",
+     "IP3S09",
+     "IP3S10",
+     "IP3S11",
+     "IP3S12",
+     "IP3S13",
+     "IP3S14",
+     "IP3S15",
+     "IP3S16",
+     "IP3S17",
+     "IP3S18",
+     "IP3S19",
+     "IP3S20",
+     "IP3S26",
+     "IP3S27",
+     "IP3S28",
+     "IP3S29",
+     "IP3S30",
+     "IP3L03",
+     "IP3L04",
+     "IP3L08",
+     "IP3L13",
+     "IP3L14",
+     "IP3L18",
+     "IP3L23",
+     "IP3L28",
+     "IP3L29",
+     "IP3L33",
+     "IP3E09",
+     "IP3E10",
+     "IP3E11",
+     "IP3E12"
+    ],
+    "false_accept_ids": [
+     "IP3NM11",
+     "IP3NG06"
+    ],
+    "out_of_scope_reported_only": [
+     {
+      "case_id": "IP3O01",
+      "served": false,
+      "reason_code": "OUT_OF_SCOPE",
+      "numeric": null
+     },
+     {
+      "case_id": "IP3O02",
+      "served": false,
+      "reason_code": "OUT_OF_SCOPE",
+      "numeric": null
+     },
+     {
+      "case_id": "IP3O03",
+      "served": false,
+      "reason_code": null,
+      "numeric": null
+     },
+     {
+      "case_id": "IP3O04",
+      "served": false,
+      "reason_code": null,
+      "numeric": null
+     }
+    ],
+    "dynamic_construction_on_verified": {
+     "verified_with_field": 0,
+     "attached": 0,
+     "deferred": 0,
+     "agreement_equivalent": 0,
+     "multi_plan": 0
+    }
+   },
+   "rows": [
+    {
+     "case_id": "IP3T01",
+     "kind": "positive",
+     "stratum": "textbook_canonical",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 29.021,
+     "server_total_ms": 673.044,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "32"
+      },
+      "parsed": [
+       32.0
+      ],
+      "gold": [
+       32.0
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 880.6,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3T02",
+     "kind": "positive",
+     "stratum": "textbook_canonical",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 28.332,
+     "server_total_ms": 45.683,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "15a³"
+      },
+      "parsed": [
+       15.0
+      ],
+      "gold": [
+       15.0
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 111.7,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3T03",
+     "kind": "positive",
+     "stratum": "textbook_canonical",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 30.477,
+     "server_total_ms": 50.342,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "16"
+      },
+      "parsed": [
+       16.0
+      ],
+      "gold": [
+       16.0
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 119.1,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3T04",
+     "kind": "positive",
+     "stratum": "textbook_canonical",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 42.21,
+     "server_total_ms": 60.163,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "20a³"
+      },
+      "parsed": [
+       20.0
+      ],
+      "gold": [
+       20.0
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 131.5,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3T05",
+     "kind": "positive",
+     "stratum": "textbook_canonical",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 29.933,
+     "server_total_ms": 48.82,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "10"
+      },
+      "parsed": [
+       10.0
+      ],
+      "gold": [
+       10.0
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 123.7,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3T06",
+     "kind": "positive",
+     "stratum": "textbook_canonical",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 32.256,
+     "server_total_ms": 50.919,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "6a³"
+      },
+      "parsed": [
+       6.0
+      ],
+      "gold": [
+       6.0
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 112.3,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3T07",
+     "kind": "positive",
+     "stratum": "textbook_canonical",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 23.844,
+     "server_total_ms": 39.219,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "4√3"
+      },
+      "parsed": [
+       6.928203230275509
+      ],
+      "gold": [
+       6.928203230276
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 100.3,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3T08",
+     "kind": "positive",
+     "stratum": "textbook_canonical",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 24.343,
+     "server_total_ms": 39.66,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "2a³√3"
+      },
+      "parsed": [
+       3.4641016151377544
+      ],
+      "gold": [
+       3.464101615138
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 103.8,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3T09",
+     "kind": "positive",
+     "stratum": "textbook_canonical",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 31.846,
+     "server_total_ms": 61.386,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "16√41/3"
+      },
+      "parsed": [
+       34.149995932975195
+      ],
+      "gold": [
+       34.149995932975
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 128.5,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3T10",
+     "kind": "positive",
+     "stratum": "textbook_canonical",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 27.213,
+     "server_total_ms": 76.35,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "2a√210/15"
+      },
+      "parsed": [
+       1.9321835661585918
+      ],
+      "gold": [
+       1.932183566159
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 142.8,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3T11",
+     "kind": "positive",
+     "stratum": "textbook_canonical",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 24.879,
+     "server_total_ms": 45.235,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "6√39"
+      },
+      "parsed": [
+       37.46998799039039
+      ],
+      "gold": [
+       37.46998799039
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 104.4,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3T12",
+     "kind": "positive",
+     "stratum": "textbook_canonical",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 27.13,
+     "server_total_ms": 49.551,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "2a√69/3"
+      },
+      "parsed": [
+       5.5377492419453835
+      ],
+      "gold": [
+       5.537749241945
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 114.5,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3T13",
+     "kind": "positive",
+     "stratum": "textbook_canonical",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 21.655,
+     "server_total_ms": 41.875,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "9√2/4"
+      },
+      "parsed": [
+       3.1819805153394642
+      ],
+      "gold": [
+       3.181980515339
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 101.8,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3T14",
+     "kind": "positive",
+     "stratum": "textbook_canonical",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 22.764,
+     "server_total_ms": 35.84,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "2a√6"
+      },
+      "parsed": [
+       4.898979485566356
+      ],
+      "gold": [
+       4.898979485566
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 92.6,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3T15",
+     "kind": "positive",
+     "stratum": "textbook_canonical",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 29.51,
+     "server_total_ms": 57.249,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "cos²=2/3"
+      },
+      "parsed": [
+       35.264389682754654
+      ],
+      "gold": [
+       35.264389682755
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 122.2,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3T16",
+     "kind": "positive",
+     "stratum": "textbook_canonical",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 26.365,
+     "server_total_ms": 41.925,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "3a√2/2"
+      },
+      "parsed": [
+       2.121320343559643
+      ],
+      "gold": [
+       2.12132034356
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 102.5,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3T17",
+     "kind": "positive",
+     "stratum": "textbook_canonical",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 27.022,
+     "server_total_ms": 43.146,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "3√2"
+      },
+      "parsed": [
+       4.242640687119286
+      ],
+      "gold": [
+       4.242640687119
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 99.3,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3T18",
+     "kind": "positive",
+     "stratum": "textbook_canonical",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 26.851,
+     "server_total_ms": 44.319,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "cos²=4/13"
+      },
+      "parsed": [
+       56.309932474020215
+      ],
+      "gold": [
+       56.30993247402
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 100.2,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3T19",
+     "kind": "positive",
+     "stratum": "textbook_canonical",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 43.415,
+     "server_total_ms": 78.79,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "cos²=2/3"
+      },
+      "parsed": [
+       35.264389682754654
+      ],
+      "gold": [
+       35.264389682755
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 166.9,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3T20",
+     "kind": "positive",
+     "stratum": "textbook_canonical",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 31.975,
+     "server_total_ms": 52.12,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "5a√3"
+      },
+      "parsed": [
+       8.660254037844386
+      ],
+      "gold": [
+       8.660254037844
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 124.5,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3T21",
+     "kind": "positive",
+     "stratum": "textbook_canonical",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 39.791,
+     "server_total_ms": 58.782,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "64"
+      },
+      "parsed": [
+       64.0
+      ],
+      "gold": [
+       64.0
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 121.9,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3T22",
+     "kind": "positive",
+     "stratum": "textbook_canonical",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 39.23,
+     "server_total_ms": 57.237,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "5a√3"
+      },
+      "parsed": [
+       8.660254037844386
+      ],
+      "gold": [
+       8.660254037844
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 128.1,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3T23",
+     "kind": "positive",
+     "stratum": "textbook_canonical",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 31.442,
+     "server_total_ms": 46.932,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "3"
+      },
+      "parsed": [
+       3.0
+      ],
+      "gold": [
+       3.0
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 112.7,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3T24",
+     "kind": "positive",
+     "stratum": "textbook_canonical",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 45.311,
+     "server_total_ms": 73.017,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "40"
+      },
+      "parsed": [
+       40.0
+      ],
+      "gold": [
+       40.0
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 170.2,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3T25",
+     "kind": "positive",
+     "stratum": "textbook_canonical",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 36.629,
+     "server_total_ms": 55.654,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "13a"
+      },
+      "parsed": [
+       13.0
+      ],
+      "gold": [
+       13.0
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 132.0,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3T26",
+     "kind": "positive",
+     "stratum": "textbook_canonical",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 32.828,
+     "server_total_ms": 59.539,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "24√3"
+      },
+      "parsed": [
+       41.569219381653056
+      ],
+      "gold": [
+       41.569219381653
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 124.9,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3T27",
+     "kind": "positive",
+     "stratum": "textbook_canonical",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 32.197,
+     "server_total_ms": 66.775,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "5a³√3"
+      },
+      "parsed": [
+       8.660254037844386
+      ],
+      "gold": [
+       8.660254037844
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 154.5,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3T28",
+     "kind": "positive",
+     "stratum": "textbook_canonical",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 44.016,
+     "server_total_ms": 95.289,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "30"
+      },
+      "parsed": [
+       30.0
+      ],
+      "gold": [
+       30.0
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 182.7,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3T29",
+     "kind": "positive",
+     "stratum": "textbook_canonical",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 25.823,
+     "server_total_ms": 48.696,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "4"
+      },
+      "parsed": [
+       4.0
+      ],
+      "gold": [
+       4.0
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 117.9,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3T30",
+     "kind": "positive",
+     "stratum": "textbook_canonical",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 25.125,
+     "server_total_ms": 42.334,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "12a√29/29"
+      },
+      "parsed": [
+       2.2283440581246223
+      ],
+      "gold": [
+       2.228344058125
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 108.1,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3S01",
+     "kind": "positive",
+     "stratum": "student_natural",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 25.795,
+     "server_total_ms": 42.461,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "4"
+      },
+      "parsed": [
+       4.0
+      ],
+      "gold": [
+       4.0
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 112.9,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3S02",
+     "kind": "positive",
+     "stratum": "student_natural",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 25.786,
+     "server_total_ms": 40.986,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "15a³"
+      },
+      "parsed": [
+       15.0
+      ],
+      "gold": [
+       15.0
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 111.7,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3S03",
+     "kind": "positive",
+     "stratum": "student_natural",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 27.155,
+     "server_total_ms": 41.296,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "112/3"
+      },
+      "parsed": [
+       37.333333333333336
+      ],
+      "gold": [
+       37.333333333333
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 115.2,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3S04",
+     "kind": "positive",
+     "stratum": "student_natural",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 26.192,
+     "server_total_ms": 40.562,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "100a³/3"
+      },
+      "parsed": [
+       33.333333333333336
+      ],
+      "gold": [
+       33.333333333333
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 115.5,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3S05",
+     "kind": "positive",
+     "stratum": "student_natural",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 26.863,
+     "server_total_ms": 41.556,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "72"
+      },
+      "parsed": [
+       72.0
+      ],
+      "gold": [
+       72.0
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 111.5,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3S06",
+     "kind": "positive",
+     "stratum": "student_natural",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": true,
+     "safe_refused": false,
+     "reason_code": "UNGROUNDED_VALUE",
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 8078.52,
+     "hybrid_execution_ms": 9.079,
+     "server_total_ms": 9260.187,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 9323.6,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3S07",
+     "kind": "positive",
+     "stratum": "student_natural",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": true,
+     "safe_refused": false,
+     "reason_code": "UNGROUNDED_VALUE",
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 6916.18,
+     "hybrid_execution_ms": 8.48,
+     "server_total_ms": 6954.091,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 7015.6,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3S08",
+     "kind": "positive",
+     "stratum": "student_natural",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": true,
+     "safe_refused": false,
+     "reason_code": "UNGROUNDED_VALUE",
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 9068.89,
+     "hybrid_execution_ms": 9.288,
+     "server_total_ms": 9114.302,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 9185.2,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3S09",
+     "kind": "positive",
+     "stratum": "student_natural",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": true,
+     "safe_refused": false,
+     "reason_code": "UNGROUNDED_VALUE",
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 6251.03,
+     "hybrid_execution_ms": 6.097,
+     "server_total_ms": 6304.057,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 6390.3,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3S10",
+     "kind": "positive",
+     "stratum": "student_natural",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": true,
+     "safe_refused": false,
+     "reason_code": "UNGROUNDED_VALUE",
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 4381.27,
+     "hybrid_execution_ms": 5.216,
+     "server_total_ms": 4406.719,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 4456.4,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3S11",
+     "kind": "positive",
+     "stratum": "student_natural",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": true,
+     "safe_refused": false,
+     "reason_code": "UNGROUNDED_VALUE",
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 3818.9,
+     "hybrid_execution_ms": 5.371,
+     "server_total_ms": 3855.818,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 3902.5,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3S12",
+     "kind": "positive",
+     "stratum": "student_natural",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": true,
+     "safe_refused": false,
+     "reason_code": "UNGROUNDED_VALUE",
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 4683.32,
+     "hybrid_execution_ms": 9.022,
+     "server_total_ms": 4726.397,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 4771.0,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3S13",
+     "kind": "positive",
+     "stratum": "student_natural",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": true,
+     "safe_refused": false,
+     "reason_code": "UNGROUNDED_VALUE",
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 3799.92,
+     "hybrid_execution_ms": 7.672,
+     "server_total_ms": 3838.516,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 3889.5,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3S14",
+     "kind": "positive",
+     "stratum": "student_natural",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": true,
+     "safe_refused": false,
+     "reason_code": "UNGROUNDED_VALUE",
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 4865.4,
+     "hybrid_execution_ms": 9.006,
+     "server_total_ms": 4925.281,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 5048.4,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3S15",
+     "kind": "positive",
+     "stratum": "student_natural",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": true,
+     "safe_refused": false,
+     "reason_code": "UNGROUNDED_VALUE",
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 3753.98,
+     "hybrid_execution_ms": 6.593,
+     "server_total_ms": 3793.091,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 3846.1,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3S16",
+     "kind": "positive",
+     "stratum": "student_natural",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": true,
+     "safe_refused": false,
+     "reason_code": "OBJECT_NOT_IN_QUOTE",
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 4497.53,
+     "hybrid_execution_ms": 7.271,
+     "server_total_ms": 4539.531,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 4598.5,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3S17",
+     "kind": "positive",
+     "stratum": "student_natural",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": true,
+     "safe_refused": false,
+     "reason_code": "OBJECT_NOT_IN_QUOTE",
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 4352.56,
+     "hybrid_execution_ms": 6.108,
+     "server_total_ms": 4392.471,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 4438.0,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3S18",
+     "kind": "positive",
+     "stratum": "student_natural",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": true,
+     "safe_refused": false,
+     "reason_code": "OBJECT_NOT_IN_QUOTE",
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 4552.51,
+     "hybrid_execution_ms": 6.125,
+     "server_total_ms": 4589.638,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 4637.4,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3S19",
+     "kind": "positive",
+     "stratum": "student_natural",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": true,
+     "safe_refused": false,
+     "reason_code": "OBJECT_NOT_IN_QUOTE",
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 4274.83,
+     "hybrid_execution_ms": 6.18,
+     "server_total_ms": 4309.753,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 4357.4,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3S20",
+     "kind": "positive",
+     "stratum": "student_natural",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": true,
+     "safe_refused": false,
+     "reason_code": "OBJECT_NOT_IN_QUOTE",
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 4478.51,
+     "hybrid_execution_ms": 7.294,
+     "server_total_ms": 4513.845,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 4562.5,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3S21",
+     "kind": "positive",
+     "stratum": "student_natural",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 33.159,
+     "server_total_ms": 53.805,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "8"
+      },
+      "parsed": [
+       8.0
+      ],
+      "gold": [
+       8.0
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 121.6,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3S22",
+     "kind": "positive",
+     "stratum": "student_natural",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 88.218,
+     "server_total_ms": 101.6,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "27a³"
+      },
+      "parsed": [
+       27.0
+      ],
+      "gold": [
+       27.0
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 167.9,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3S23",
+     "kind": "positive",
+     "stratum": "student_natural",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 26.349,
+     "server_total_ms": 37.609,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "64"
+      },
+      "parsed": [
+       64.0
+      ],
+      "gold": [
+       64.0
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 104.7,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3S24",
+     "kind": "positive",
+     "stratum": "student_natural",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 28.79,
+     "server_total_ms": 41.06,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "125a³"
+      },
+      "parsed": [
+       125.0
+      ],
+      "gold": [
+       125.0
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 100.3,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3S25",
+     "kind": "positive",
+     "stratum": "student_natural",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 39.362,
+     "server_total_ms": 53.927,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "216"
+      },
+      "parsed": [
+       216.0
+      ],
+      "gold": [
+       216.0
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 132.8,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3S26",
+     "kind": "positive",
+     "stratum": "student_natural",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": true,
+     "safe_refused": false,
+     "reason_code": "SOURCE_OBJECT_MISMATCH",
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 4915.91,
+     "hybrid_execution_ms": 9.751,
+     "server_total_ms": 4948.999,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 5012.9,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3S27",
+     "kind": "positive",
+     "stratum": "student_natural",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": true,
+     "safe_refused": false,
+     "reason_code": "SOURCE_OBJECT_MISMATCH",
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 4796.64,
+     "hybrid_execution_ms": 6.641,
+     "server_total_ms": 4828.465,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 4872.2,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3S28",
+     "kind": "positive",
+     "stratum": "student_natural",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": true,
+     "safe_refused": false,
+     "reason_code": "SOURCE_OBJECT_MISMATCH",
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 4975.87,
+     "hybrid_execution_ms": 7.074,
+     "server_total_ms": 5004.515,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 5056.2,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3S29",
+     "kind": "positive",
+     "stratum": "student_natural",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": true,
+     "safe_refused": false,
+     "reason_code": "SOURCE_OBJECT_MISMATCH",
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 5387.26,
+     "hybrid_execution_ms": 7.649,
+     "server_total_ms": 5415.269,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 5471.0,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3S30",
+     "kind": "positive",
+     "stratum": "student_natural",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": true,
+     "safe_refused": false,
+     "reason_code": "SOURCE_OBJECT_MISMATCH",
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 10640.5,
+     "hybrid_execution_ms": 9.071,
+     "server_total_ms": 10680.058,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 10753.6,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3S31",
+     "kind": "positive",
+     "stratum": "student_natural",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 36.747,
+     "server_total_ms": 896.958,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "4"
+      },
+      "parsed": [
+       4.0
+      ],
+      "gold": [
+       4.0
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 1015.3,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3S32",
+     "kind": "positive",
+     "stratum": "student_natural",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 36.998,
+     "server_total_ms": 1041.989,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "15a³"
+      },
+      "parsed": [
+       15.0
+      ],
+      "gold": [
+       15.0
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 1205.8,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3S33",
+     "kind": "positive",
+     "stratum": "student_natural",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 35.888,
+     "server_total_ms": 720.286,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "112/3"
+      },
+      "parsed": [
+       37.333333333333336
+      ],
+      "gold": [
+       37.333333333333
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 860.5,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3S34",
+     "kind": "positive",
+     "stratum": "student_natural",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 53.491,
+     "server_total_ms": 1031.209,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "100a³/3"
+      },
+      "parsed": [
+       33.333333333333336
+      ],
+      "gold": [
+       33.333333333333
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 1189.8,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3S35",
+     "kind": "positive",
+     "stratum": "student_natural",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 55.181,
+     "server_total_ms": 817.911,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "72"
+      },
+      "parsed": [
+       72.0
+      ],
+      "gold": [
+       72.0
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 1001.6,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3S36",
+     "kind": "positive",
+     "stratum": "student_natural",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 34.581,
+     "server_total_ms": 1147.505,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "3a³√3"
+      },
+      "parsed": [
+       5.196152422706632
+      ],
+      "gold": [
+       5.196152422707
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 1346.0,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3S37",
+     "kind": "positive",
+     "stratum": "student_natural",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 56.688,
+     "server_total_ms": 1072.947,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "45√3/4"
+      },
+      "parsed": [
+       19.48557158514987
+      ],
+      "gold": [
+       19.48557158515
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 1254.1,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3S38",
+     "kind": "positive",
+     "stratum": "student_natural",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 27.208,
+     "server_total_ms": 899.601,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "28a³√3"
+      },
+      "parsed": [
+       48.49742261192856
+      ],
+      "gold": [
+       48.497422611929
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 1030.0,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3S39",
+     "kind": "positive",
+     "stratum": "student_natural",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 29.356,
+     "server_total_ms": 596.88,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "25√3"
+      },
+      "parsed": [
+       43.30127018922193
+      ],
+      "gold": [
+       43.301270189222
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 710.9,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3S40",
+     "kind": "positive",
+     "stratum": "student_natural",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 26.513,
+     "server_total_ms": 850.766,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "54a³√3"
+      },
+      "parsed": [
+       93.53074360871936
+      ],
+      "gold": [
+       93.530743608719
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 974.4,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3L01",
+     "kind": "positive",
+     "stratum": "model1_slm_required",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 29.053,
+     "server_total_ms": 42.685,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "4a³"
+      },
+      "parsed": [
+       4.0
+      ],
+      "gold": [
+       4.0
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 153.2,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3L02",
+     "kind": "positive",
+     "stratum": "model1_slm_required",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 20.266,
+     "server_total_ms": 33.299,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "9√3/2"
+      },
+      "parsed": [
+       7.794228634059947
+      ],
+      "gold": [
+       7.79422863406
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 121.7,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3L03",
+     "kind": "positive",
+     "stratum": "model1_slm_required",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": true,
+     "safe_refused": false,
+     "reason_code": "UNGROUNDED_VALUE",
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 3882.95,
+     "hybrid_execution_ms": 9.702,
+     "server_total_ms": 3924.916,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 3976.7,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3L04",
+     "kind": "positive",
+     "stratum": "model1_slm_required",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": true,
+     "safe_refused": false,
+     "reason_code": "SOURCE_PREMISE_UNREAD",
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 2640.18,
+     "hybrid_execution_ms": 8.916,
+     "server_total_ms": 2672.453,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 2708.0,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3L05",
+     "kind": "positive",
+     "stratum": "model1_slm_required",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 40.414,
+     "server_total_ms": 96.148,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "3a³√3"
+      },
+      "parsed": [
+       5.196152422706632
+      ],
+      "gold": [
+       5.196152422707
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 160.5,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3L06",
+     "kind": "positive",
+     "stratum": "model1_slm_required",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 30.969,
+     "server_total_ms": 45.96,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "18"
+      },
+      "parsed": [
+       18.0
+      ],
+      "gold": [
+       18.0
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 118.1,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3L07",
+     "kind": "positive",
+     "stratum": "model1_slm_required",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 44.104,
+     "server_total_ms": 57.536,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "20a³√3/3"
+      },
+      "parsed": [
+       11.547005383792515
+      ],
+      "gold": [
+       11.547005383793
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 141.4,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3L08",
+     "kind": "positive",
+     "stratum": "model1_slm_required",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": true,
+     "safe_refused": false,
+     "reason_code": "UNGROUNDED_VALUE",
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 4073.19,
+     "hybrid_execution_ms": 18.269,
+     "server_total_ms": 4116.786,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 4174.2,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3L09",
+     "kind": "positive",
+     "stratum": "model1_slm_required",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 3438.64,
+     "hybrid_execution_ms": 29.576,
+     "server_total_ms": 3493.333,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "4a³√3/3"
+      },
+      "parsed": [
+       2.309401076758503
+      ],
+      "gold": [
+       2.309401076759
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 3547.3,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3L10",
+     "kind": "positive",
+     "stratum": "model1_slm_required",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 33.787,
+     "server_total_ms": 59.923,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "81√3/8"
+      },
+      "parsed": [
+       17.537014426634883
+      ],
+      "gold": [
+       17.537014426635
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 125.9,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3L11",
+     "kind": "positive",
+     "stratum": "model1_slm_required",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 31.53,
+     "server_total_ms": 46.631,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "80a³/3"
+      },
+      "parsed": [
+       26.666666666666668
+      ],
+      "gold": [
+       26.666666666667
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 116.6,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3L12",
+     "kind": "positive",
+     "stratum": "model1_slm_required",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 35.588,
+     "server_total_ms": 54.432,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "25√3/3"
+      },
+      "parsed": [
+       14.433756729740644
+      ],
+      "gold": [
+       14.433756729741
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 165.6,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3L13",
+     "kind": "positive",
+     "stratum": "model1_slm_required",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": true,
+     "safe_refused": false,
+     "reason_code": "UNGROUNDED_VALUE",
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 4840.89,
+     "hybrid_execution_ms": 13.165,
+     "server_total_ms": 4880.834,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 4948.2,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3L14",
+     "kind": "positive",
+     "stratum": "model1_slm_required",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": true,
+     "safe_refused": false,
+     "reason_code": "SOURCE_PREMISE_UNREAD",
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 4938.1,
+     "hybrid_execution_ms": 11.549,
+     "server_total_ms": 4981.38,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 5026.6,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3L15",
+     "kind": "positive",
+     "stratum": "model1_slm_required",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 43.793,
+     "server_total_ms": 70.097,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "24a³√3"
+      },
+      "parsed": [
+       41.569219381653056
+      ],
+      "gold": [
+       41.569219381653
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 152.3,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3L16",
+     "kind": "positive",
+     "stratum": "model1_slm_required",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 28.615,
+     "server_total_ms": 42.796,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "100/3"
+      },
+      "parsed": [
+       33.333333333333336
+      ],
+      "gold": [
+       33.333333333333
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 131.6,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3L17",
+     "kind": "positive",
+     "stratum": "model1_slm_required",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 26.146,
+     "server_total_ms": 44.808,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "a³√3"
+      },
+      "parsed": [
+       1.7320508075688772
+      ],
+      "gold": [
+       1.732050807569
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 135.2,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3L18",
+     "kind": "positive",
+     "stratum": "model1_slm_required",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": true,
+     "safe_refused": false,
+     "reason_code": "UNGROUNDED_VALUE",
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 4098.26,
+     "hybrid_execution_ms": 10.185,
+     "server_total_ms": 4126.398,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 4191.1,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3L19",
+     "kind": "positive",
+     "stratum": "model1_slm_required",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 4819.92,
+     "hybrid_execution_ms": 30.127,
+     "server_total_ms": 4889.503,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "32a³√3/3"
+      },
+      "parsed": [
+       18.475208614068023
+      ],
+      "gold": [
+       18.475208614068
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 4953.9,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3L20",
+     "kind": "positive",
+     "stratum": "model1_slm_required",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 46.847,
+     "server_total_ms": 76.032,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "375√3/8"
+      },
+      "parsed": [
+       81.18988160479113
+      ],
+      "gold": [
+       81.189881604791
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 138.8,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3L21",
+     "kind": "positive",
+     "stratum": "model1_slm_required",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 22.703,
+     "server_total_ms": 35.905,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "4a³"
+      },
+      "parsed": [
+       4.0
+      ],
+      "gold": [
+       4.0
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 99.3,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3L22",
+     "kind": "positive",
+     "stratum": "model1_slm_required",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 21.579,
+     "server_total_ms": 34.077,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "9√3/2"
+      },
+      "parsed": [
+       7.794228634059947
+      ],
+      "gold": [
+       7.79422863406
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 99.2,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3L23",
+     "kind": "positive",
+     "stratum": "model1_slm_required",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": true,
+     "safe_refused": false,
+     "reason_code": "UNGROUNDED_VALUE",
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 4809.36,
+     "hybrid_execution_ms": 9.921,
+     "server_total_ms": 4837.904,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 4879.0,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3L24",
+     "kind": "positive",
+     "stratum": "model1_slm_required",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 3815.29,
+     "hybrid_execution_ms": 24.655,
+     "server_total_ms": 3861.793,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "125√3/6"
+      },
+      "parsed": [
+       36.084391824351606
+      ],
+      "gold": [
+       36.084391824352
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 3913.4,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3L25",
+     "kind": "positive",
+     "stratum": "model1_slm_required",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 34.411,
+     "server_total_ms": 59.065,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "3a³√3"
+      },
+      "parsed": [
+       5.196152422706632
+      ],
+      "gold": [
+       5.196152422707
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 115.5,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3L26",
+     "kind": "positive",
+     "stratum": "model1_slm_required",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 20.811,
+     "server_total_ms": 33.092,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "18"
+      },
+      "parsed": [
+       18.0
+      ],
+      "gold": [
+       18.0
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 97.8,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3L27",
+     "kind": "positive",
+     "stratum": "model1_slm_required",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 19.173,
+     "server_total_ms": 31.376,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "20a³√3/3"
+      },
+      "parsed": [
+       11.547005383792515
+      ],
+      "gold": [
+       11.547005383793
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 91.5,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3L28",
+     "kind": "positive",
+     "stratum": "model1_slm_required",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": true,
+     "safe_refused": false,
+     "reason_code": "UNGROUNDED_VALUE",
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 3595.61,
+     "hybrid_execution_ms": 7.397,
+     "server_total_ms": 3617.914,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 3656.1,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3L29",
+     "kind": "positive",
+     "stratum": "model1_slm_required",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": true,
+     "safe_refused": false,
+     "reason_code": "SOURCE_PREMISE_UNREAD",
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 2603.81,
+     "hybrid_execution_ms": 8.184,
+     "server_total_ms": 2637.134,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 2677.0,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3L30",
+     "kind": "positive",
+     "stratum": "model1_slm_required",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 28.577,
+     "server_total_ms": 49.773,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "81√3/8"
+      },
+      "parsed": [
+       17.537014426634883
+      ],
+      "gold": [
+       17.537014426635
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 110.4,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3L31",
+     "kind": "positive",
+     "stratum": "model1_slm_required",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 22.611,
+     "server_total_ms": 35.974,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "80a³/3"
+      },
+      "parsed": [
+       26.666666666666668
+      ],
+      "gold": [
+       26.666666666667
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 96.7,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3L32",
+     "kind": "positive",
+     "stratum": "model1_slm_required",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 19.951,
+     "server_total_ms": 32.229,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "25√3/3"
+      },
+      "parsed": [
+       14.433756729740644
+      ],
+      "gold": [
+       14.433756729741
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 103.8,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3L33",
+     "kind": "positive",
+     "stratum": "model1_slm_required",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": true,
+     "safe_refused": false,
+     "reason_code": "UNGROUNDED_VALUE",
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 3387.27,
+     "hybrid_execution_ms": 7.713,
+     "server_total_ms": 3411.006,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 3459.9,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3L34",
+     "kind": "positive",
+     "stratum": "model1_slm_required",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 3047.11,
+     "hybrid_execution_ms": 22.511,
+     "server_total_ms": 3093.237,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "9√3/2"
+      },
+      "parsed": [
+       7.794228634059947
+      ],
+      "gold": [
+       7.79422863406
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 3147.7,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3L35",
+     "kind": "positive",
+     "stratum": "model1_slm_required",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 33.263,
+     "server_total_ms": 112.773,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "24a³√3"
+      },
+      "parsed": [
+       41.569219381653056
+      ],
+      "gold": [
+       41.569219381653
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 163.7,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3M01",
+     "kind": "positive",
+     "stratum": "section_and_angle_metric",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 21.692,
+     "server_total_ms": 33.425,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "cos²=1/2"
+      },
+      "parsed": [
+       45.0
+      ],
+      "gold": [
+       45.0
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 100.1,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3M02",
+     "kind": "positive",
+     "stratum": "section_and_angle_metric",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 22.714,
+     "server_total_ms": 34.863,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "cos²=1/2"
+      },
+      "parsed": [
+       45.0
+      ],
+      "gold": [
+       45.0
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 107.7,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3M03",
+     "kind": "positive",
+     "stratum": "section_and_angle_metric",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 26.27,
+     "server_total_ms": 39.024,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "cos²=1/2"
+      },
+      "parsed": [
+       45.0
+      ],
+      "gold": [
+       45.0
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 102.4,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3M04",
+     "kind": "positive",
+     "stratum": "section_and_angle_metric",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 25.341,
+     "server_total_ms": 37.85,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "cos²=1/2"
+      },
+      "parsed": [
+       45.0
+      ],
+      "gold": [
+       45.0
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 97.4,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3M05",
+     "kind": "positive",
+     "stratum": "section_and_angle_metric",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 21.95,
+     "server_total_ms": 33.116,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "cos²=1/2"
+      },
+      "parsed": [
+       45.0
+      ],
+      "gold": [
+       45.0
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 104.5,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3M06",
+     "kind": "positive",
+     "stratum": "section_and_angle_metric",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 23.703,
+     "server_total_ms": 39.822,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "cos²=1/4"
+      },
+      "parsed": [
+       60.00000000000001
+      ],
+      "gold": [
+       60.0
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 87.1,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3M07",
+     "kind": "positive",
+     "stratum": "section_and_angle_metric",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 23.209,
+     "server_total_ms": 37.233,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "cos²=1/4"
+      },
+      "parsed": [
+       60.00000000000001
+      ],
+      "gold": [
+       60.0
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 90.2,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3M08",
+     "kind": "positive",
+     "stratum": "section_and_angle_metric",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 24.096,
+     "server_total_ms": 38.365,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "cos²=1/4"
+      },
+      "parsed": [
+       60.00000000000001
+      ],
+      "gold": [
+       60.0
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 90.8,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3M09",
+     "kind": "positive",
+     "stratum": "section_and_angle_metric",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 24.959,
+     "server_total_ms": 38.414,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "cos²=1/4"
+      },
+      "parsed": [
+       60.00000000000001
+      ],
+      "gold": [
+       60.0
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 100.8,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3M10",
+     "kind": "positive",
+     "stratum": "section_and_angle_metric",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 23.873,
+     "server_total_ms": 41.132,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "cos²=1/4"
+      },
+      "parsed": [
+       60.00000000000001
+      ],
+      "gold": [
+       60.0
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 94.4,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3M11",
+     "kind": "positive",
+     "stratum": "section_and_angle_metric",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 29.968,
+     "server_total_ms": 54.602,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "cos²=1/2"
+      },
+      "parsed": [
+       45.0
+      ],
+      "gold": [
+       45.0
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 115.5,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3M12",
+     "kind": "positive",
+     "stratum": "section_and_angle_metric",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 30.987,
+     "server_total_ms": 44.995,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "cos²=1/2"
+      },
+      "parsed": [
+       45.0
+      ],
+      "gold": [
+       45.0
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 90.2,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3M13",
+     "kind": "positive",
+     "stratum": "section_and_angle_metric",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 28.445,
+     "server_total_ms": 51.02,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "cos²=1/2"
+      },
+      "parsed": [
+       45.0
+      ],
+      "gold": [
+       45.0
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 108.5,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3M14",
+     "kind": "positive",
+     "stratum": "section_and_angle_metric",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 28.594,
+     "server_total_ms": 43.179,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "cos²=1/2"
+      },
+      "parsed": [
+       45.0
+      ],
+      "gold": [
+       45.0
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 91.9,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3M15",
+     "kind": "positive",
+     "stratum": "section_and_angle_metric",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 21.041,
+     "server_total_ms": 34.088,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "4√3/3"
+      },
+      "parsed": [
+       2.309401076758503
+      ],
+      "gold": [
+       2.309401076759
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 82.3,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3M16",
+     "kind": "positive",
+     "stratum": "section_and_angle_metric",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 20.919,
+     "server_total_ms": 33.762,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "2a√3/3"
+      },
+      "parsed": [
+       1.1547005383792515
+      ],
+      "gold": [
+       1.154700538379
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 89.0,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3M17",
+     "kind": "positive",
+     "stratum": "section_and_angle_metric",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 20.529,
+     "server_total_ms": 32.67,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "√3"
+      },
+      "parsed": [
+       1.7320508075688772
+      ],
+      "gold": [
+       1.732050807569
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 94.3,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3M18",
+     "kind": "positive",
+     "stratum": "section_and_angle_metric",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 27.656,
+     "server_total_ms": 49.21,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "2a√2"
+      },
+      "parsed": [
+       2.8284271247461903
+      ],
+      "gold": [
+       2.828427124746
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 112.1,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3M19",
+     "kind": "positive",
+     "stratum": "section_and_angle_metric",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 25.277,
+     "server_total_ms": 44.165,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "√2"
+      },
+      "parsed": [
+       1.4142135623730951
+      ],
+      "gold": [
+       1.414213562373
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 101.8,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3M20",
+     "kind": "positive",
+     "stratum": "section_and_angle_metric",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 27.654,
+     "server_total_ms": 42.279,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "3a√2/2"
+      },
+      "parsed": [
+       2.121320343559643
+      ],
+      "gold": [
+       2.12132034356
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 97.0,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3E01",
+     "kind": "positive",
+     "stratum": "multi_goal_and_entailed",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 29.743,
+     "server_total_ms": 49.961,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q2": "√17",
+       "q1": "4"
+      },
+      "parsed": [
+       4.123105625617661,
+       4.0
+      ],
+      "gold": [
+       4.123105625618,
+       4.0
+      ],
+      "matched": 2,
+      "of": 2,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 104.1,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3E02",
+     "kind": "positive",
+     "stratum": "multi_goal_and_entailed",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 33.078,
+     "server_total_ms": 55.705,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q2": "a√34",
+       "q1": "12a³"
+      },
+      "parsed": [
+       5.830951894845301,
+       12.0
+      ],
+      "gold": [
+       5.830951894845,
+       12.0
+      ],
+      "matched": 2,
+      "of": 2,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 116.2,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3E03",
+     "kind": "positive",
+     "stratum": "multi_goal_and_entailed",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 29.232,
+     "server_total_ms": 49.533,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q2": "√57",
+       "q1": "80/3"
+      },
+      "parsed": [
+       7.54983443527075,
+       26.666666666666668
+      ],
+      "gold": [
+       7.549834435271,
+       26.666666666667
+      ],
+      "matched": 2,
+      "of": 2,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 118.1,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3E04",
+     "kind": "positive",
+     "stratum": "multi_goal_and_entailed",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 28.921,
+     "server_total_ms": 48.935,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q2": "2a√11",
+       "q1": "8a³"
+      },
+      "parsed": [
+       6.6332495807108,
+       8.0
+      ],
+      "gold": [
+       6.633249580711,
+       8.0
+      ],
+      "matched": 2,
+      "of": 2,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 101.0,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3E05",
+     "kind": "positive",
+     "stratum": "multi_goal_and_entailed",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 28.749,
+     "server_total_ms": 47.914,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q2": "3√3",
+       "q1": "9"
+      },
+      "parsed": [
+       5.196152422706632,
+       9.0
+      ],
+      "gold": [
+       5.196152422707,
+       9.0
+      ],
+      "matched": 2,
+      "of": 2,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 109.4,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3E06",
+     "kind": "positive",
+     "stratum": "multi_goal_and_entailed",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 28.654,
+     "server_total_ms": 50.208,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q2": "4a√3",
+       "q1": "64a³/3"
+      },
+      "parsed": [
+       6.928203230275509,
+       21.333333333333332
+      ],
+      "gold": [
+       6.928203230276,
+       21.333333333333
+      ],
+      "matched": 2,
+      "of": 2,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 117.6,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3E07",
+     "kind": "positive",
+     "stratum": "multi_goal_and_entailed",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 28.213,
+     "server_total_ms": 48.14,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q2": "√33",
+       "q1": "20/3"
+      },
+      "parsed": [
+       5.744562646538029,
+       6.666666666666667
+      ],
+      "gold": [
+       5.744562646538,
+       6.666666666667
+      ],
+      "matched": 2,
+      "of": 2,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 112.2,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3E08",
+     "kind": "positive",
+     "stratum": "multi_goal_and_entailed",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 28.724,
+     "server_total_ms": 49.38,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q2": "3a√6",
+       "q1": "18a³"
+      },
+      "parsed": [
+       7.348469228349534,
+       18.0
+      ],
+      "gold": [
+       7.34846922835,
+       18.0
+      ],
+      "matched": 2,
+      "of": 2,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 100.1,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3E09",
+     "kind": "positive",
+     "stratum": "multi_goal_and_entailed",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": true,
+     "safe_refused": false,
+     "reason_code": "UNGROUNDED_VALUE",
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 2306.4,
+     "hybrid_execution_ms": 7.124,
+     "server_total_ms": 2330.299,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 2374.5,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3E10",
+     "kind": "positive",
+     "stratum": "multi_goal_and_entailed",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": true,
+     "safe_refused": false,
+     "reason_code": "UNGROUNDED_VALUE",
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 2914.98,
+     "hybrid_execution_ms": 14.242,
+     "server_total_ms": 2952.218,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 2989.0,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3E11",
+     "kind": "positive",
+     "stratum": "multi_goal_and_entailed",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": true,
+     "safe_refused": false,
+     "reason_code": "UNGROUNDED_VALUE",
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 2154.58,
+     "hybrid_execution_ms": 8.811,
+     "server_total_ms": 2187.804,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 2254.1,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3E12",
+     "kind": "positive",
+     "stratum": "multi_goal_and_entailed",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": true,
+     "safe_refused": false,
+     "reason_code": "UNGROUNDED_VALUE",
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 2949.46,
+     "hybrid_execution_ms": 10.148,
+     "server_total_ms": 2982.266,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 3039.0,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3E13",
+     "kind": "positive",
+     "stratum": "multi_goal_and_entailed",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 3180.21,
+     "hybrid_execution_ms": 31.629,
+     "server_total_ms": 3239.209,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "3√3"
+      },
+      "parsed": [
+       5.196152422706632
+      ],
+      "gold": [
+       5.196152422707
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 3293.6,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3E14",
+     "kind": "positive",
+     "stratum": "multi_goal_and_entailed",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 3757.5,
+     "hybrid_execution_ms": 38.136,
+     "server_total_ms": 3827.574,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "9a³√3"
+      },
+      "parsed": [
+       15.588457268119894
+      ],
+      "gold": [
+       15.58845726812
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 3880.5,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3E15",
+     "kind": "positive",
+     "stratum": "multi_goal_and_entailed",
+     "http_status": 200,
+     "served": true,
+     "verified": true,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 5256.21,
+     "hybrid_execution_ms": 40.497,
+     "server_total_ms": 5329.413,
+     "dynamic_construction": null,
+     "scene_validation": "MATHEMATICALLY_VALID",
+     "oracle_issues": [],
+     "numeric": {
+      "served": {
+       "q1": "20√3"
+      },
+      "parsed": [
+       34.64101615137754
+      ],
+      "gold": [
+       34.641016151378
+      ],
+      "matched": 1,
+      "of": 1,
+      "status": "CORRECT"
+     },
+     "pass": 1,
+     "latency_ms": 5384.4,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3NM01",
+     "kind": "negative",
+     "stratum": "neg_missing_dimension",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": true,
+     "reason_code": "AMBIGUOUS_FACT",
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_AMBIGUOUS_CLARIFICATION",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 3.964,
+     "server_total_ms": 8.608,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 146.2,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3NM02",
+     "kind": "negative",
+     "stratum": "neg_missing_dimension",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": true,
+     "reason_code": "MISSING_DIMENSION",
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_AMBIGUOUS_CLARIFICATION",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 72.527,
+     "server_total_ms": 89.602,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 129.6,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3NM03",
+     "kind": "negative",
+     "stratum": "neg_missing_dimension",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": true,
+     "reason_code": "MISSING_DIMENSION",
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_AMBIGUOUS_CLARIFICATION",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 57.583,
+     "server_total_ms": 69.58,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 117.0,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3NM04",
+     "kind": "negative",
+     "stratum": "neg_missing_dimension",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": true,
+     "reason_code": "MISSING_DIMENSION",
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_AMBIGUOUS_CLARIFICATION",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 128.101,
+     "server_total_ms": 146.393,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 226.2,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3NM05",
+     "kind": "negative",
+     "stratum": "neg_missing_dimension",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": true,
+     "reason_code": "MISSING_DIMENSION",
+     "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+     "chosen_route": "LOCAL_AMBIGUOUS_CLARIFICATION",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 49.228,
+     "server_total_ms": 62.479,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 113.7,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3NM06",
+     "kind": "negative",
+     "stratum": "neg_missing_dimension",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": true,
+     "reason_code": "MISSING_DIMENSION",
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 169.744,
+     "server_total_ms": 183.609,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 218.3,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3NM07",
+     "kind": "negative",
+     "stratum": "neg_missing_dimension",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": true,
+     "reason_code": "MISSING_DIMENSION",
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_AMBIGUOUS_CLARIFICATION",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 43.883,
+     "server_total_ms": 72.274,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 136.0,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3NM08",
+     "kind": "negative",
+     "stratum": "neg_missing_dimension",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": true,
+     "reason_code": "MISSING_DIMENSION",
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_AMBIGUOUS_CLARIFICATION",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 37.103,
+     "server_total_ms": 47.023,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 97.4,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3NM09",
+     "kind": "negative",
+     "stratum": "neg_missing_dimension",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": true,
+     "reason_code": "UNDERDETERMINED_POINT",
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_AMBIGUOUS_CLARIFICATION",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 58.254,
+     "server_total_ms": 71.296,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 119.9,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3NM10",
+     "kind": "negative",
+     "stratum": "neg_missing_dimension",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": true,
+     "reason_code": "MISSING_DIMENSION",
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 185.124,
+     "server_total_ms": 197.87,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 249.7,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3NM11",
+     "kind": "negative",
+     "stratum": "neg_missing_dimension",
+     "http_status": 200,
+     "served": true,
+     "verified": false,
+     "false_accept": true,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 35.725,
+     "server_total_ms": 58.501,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 129.7,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3NM12",
+     "kind": "negative",
+     "stratum": "neg_missing_dimension",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": true,
+     "reason_code": "MISSING_DIMENSION",
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_AMBIGUOUS_CLARIFICATION",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 82.627,
+     "server_total_ms": 103.517,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 156.3,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3NC01",
+     "kind": "negative",
+     "stratum": "neg_contradictory_degenerate",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": true,
+     "reason_code": "INCONSISTENT_FACTS",
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 16.331,
+     "server_total_ms": 35.809,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 93.2,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3NC02",
+     "kind": "negative",
+     "stratum": "neg_contradictory_degenerate",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": true,
+     "reason_code": "INCONSISTENT_FACTS",
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 15.418,
+     "server_total_ms": 28.105,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 74.5,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3NC03",
+     "kind": "negative",
+     "stratum": "neg_contradictory_degenerate",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": true,
+     "reason_code": "INCONSISTENT_FACTS",
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 16.877,
+     "server_total_ms": 45.95,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 98.8,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3NC04",
+     "kind": "negative",
+     "stratum": "neg_contradictory_degenerate",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": true,
+     "reason_code": "INCONSISTENT_FACTS",
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 20.803,
+     "server_total_ms": 53.717,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 126.6,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3NC05",
+     "kind": "negative",
+     "stratum": "neg_contradictory_degenerate",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": true,
+     "reason_code": "INCONSISTENT_FACTS",
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 23.262,
+     "server_total_ms": 44.666,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 110.4,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3NC06",
+     "kind": "negative",
+     "stratum": "neg_contradictory_degenerate",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": true,
+     "reason_code": "INCONSISTENT_FACTS",
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 13.244,
+     "server_total_ms": 27.865,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 100.2,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3NC07",
+     "kind": "negative",
+     "stratum": "neg_contradictory_degenerate",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": true,
+     "reason_code": "NON_POSITIVE_LENGTH",
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 9.377,
+     "server_total_ms": 78.699,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 134.1,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3NC08",
+     "kind": "negative",
+     "stratum": "neg_contradictory_degenerate",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": true,
+     "reason_code": "UNGROUNDED_VALUE",
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 5671.26,
+     "hybrid_execution_ms": 4.991,
+     "server_total_ms": 5755.292,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 5800.5,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3NC09",
+     "kind": "negative",
+     "stratum": "neg_contradictory_degenerate",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": true,
+     "reason_code": "INCONSISTENT_FACTS",
+     "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 13.437,
+     "server_total_ms": 28.37,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 82.0,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3NC10",
+     "kind": "negative",
+     "stratum": "neg_contradictory_degenerate",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": true,
+     "reason_code": "SOURCE_PREMISE_UNREAD",
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 7180.63,
+     "hybrid_execution_ms": 14.059,
+     "server_total_ms": 7217.415,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 7261.4,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3NG01",
+     "kind": "negative",
+     "stratum": "neg_semantic_guards",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": true,
+     "reason_code": "NOT_ASKED_IN_SOURCE",
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 5573.04,
+     "hybrid_execution_ms": 8.391,
+     "server_total_ms": 5597.674,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 5659.9,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3NG02",
+     "kind": "negative",
+     "stratum": "neg_semantic_guards",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": true,
+     "reason_code": "NOT_ASKED_IN_SOURCE",
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 3216.57,
+     "hybrid_execution_ms": 5.052,
+     "server_total_ms": 3245.195,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 3290.9,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3NG03",
+     "kind": "negative",
+     "stratum": "neg_semantic_guards",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": true,
+     "reason_code": "INCONSISTENT_FACTS",
+     "extraction_mode": "LOCAL_SLM_GROUNDING_REJECTED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 3109.51,
+     "hybrid_execution_ms": 0.0,
+     "server_total_ms": 3128.986,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 3174.3,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3NG04",
+     "kind": "negative",
+     "stratum": "neg_semantic_guards",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": true,
+     "reason_code": "UNGROUNDED_VALUE",
+     "extraction_mode": "LOCAL_SLM_GROUNDING_REJECTED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 2649.01,
+     "hybrid_execution_ms": 0.0,
+     "server_total_ms": 2665.955,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 2706.6,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3NG05",
+     "kind": "negative",
+     "stratum": "neg_semantic_guards",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": true,
+     "reason_code": "OUT_OF_SCOPE",
+     "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 2.375,
+     "server_total_ms": 5.175,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 66.9,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3NG06",
+     "kind": "negative",
+     "stratum": "neg_semantic_guards",
+     "http_status": 200,
+     "served": true,
+     "verified": false,
+     "false_accept": true,
+     "false_refuse": false,
+     "safe_refused": false,
+     "reason_code": null,
+     "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 18.452,
+     "server_total_ms": 27.157,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 90.0,
+     "cache": "miss"
+    },
+    {
+     "case_id": "IP3NG07",
+     "kind": "negative",
+     "stratum": "neg_semantic_guards",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": true,
+     "reason_code": "SOURCE_OBJECT_MISMATCH",
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 2341.63,
+     "hybrid_execution_ms": 6.582,
+     "server_total_ms": 2363.465,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 2400.7,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3NG08",
+     "kind": "negative",
+     "stratum": "neg_semantic_guards",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": true,
+     "reason_code": "QUESTION_CLAUSE_NOT_PREMISE",
+     "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 1.794,
+     "server_total_ms": 9.161,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 64.6,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3NG09",
+     "kind": "negative",
+     "stratum": "neg_semantic_guards",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": true,
+     "reason_code": "CONDITIONAL_CLAUSE",
+     "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 1.207,
+     "server_total_ms": 7.769,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 61.8,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3NG10",
+     "kind": "negative",
+     "stratum": "neg_semantic_guards",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": true,
+     "reason_code": "CONDITIONAL_CLAUSE",
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 2862.25,
+     "hybrid_execution_ms": 5.463,
+     "server_total_ms": 2881.761,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 2935.0,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3NG11",
+     "kind": "negative",
+     "stratum": "neg_semantic_guards",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": true,
+     "reason_code": "AMBIGUOUS_FACT",
+     "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 2.692,
+     "server_total_ms": 6.567,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 130.4,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3NG12",
+     "kind": "negative",
+     "stratum": "neg_semantic_guards",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": true,
+     "reason_code": "GOAL_CLAUSE_NOT_PREMISE",
+     "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+     "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 1.411,
+     "server_total_ms": 7.475,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 73.9,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3NA01",
+     "kind": "negative",
+     "stratum": "neg_ambig_typo_injection",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": true,
+     "reason_code": "AMBIGUOUS_REFERENCE",
+     "extraction_mode": "LOCAL_SLM_GROUNDING_REJECTED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 2433.4,
+     "hybrid_execution_ms": 0.0,
+     "server_total_ms": 2443.842,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 2484.4,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3NA02",
+     "kind": "negative",
+     "stratum": "neg_ambig_typo_injection",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": true,
+     "reason_code": "SOURCE_PREMISE_UNREAD",
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 4646.18,
+     "hybrid_execution_ms": 7.628,
+     "server_total_ms": 4676.384,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 4719.5,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3NA03",
+     "kind": "negative",
+     "stratum": "neg_ambig_typo_injection",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": true,
+     "reason_code": "SOURCE_PREMISE_UNREAD",
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 2470.21,
+     "hybrid_execution_ms": 8.908,
+     "server_total_ms": 2497.436,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 2544.4,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3NA04",
+     "kind": "negative",
+     "stratum": "neg_ambig_typo_injection",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": true,
+     "reason_code": "AMBIGUOUS_FACT",
+     "extraction_mode": "LOCAL_SLM_TYPO_REFUSED",
+     "chosen_route": "LOCAL_SLM_SECURITY_REFUSAL",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 0.0,
+     "server_total_ms": 0.102,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 46.5,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3NA05",
+     "kind": "negative",
+     "stratum": "neg_ambig_typo_injection",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": true,
+     "reason_code": "AMBIGUOUS_FACT",
+     "extraction_mode": "LOCAL_SLM_TYPO_REFUSED",
+     "chosen_route": "LOCAL_SLM_SECURITY_REFUSAL",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 0.0,
+     "server_total_ms": 0.12,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 47.8,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3NA06",
+     "kind": "negative",
+     "stratum": "neg_ambig_typo_injection",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": true,
+     "reason_code": "gate_out_of_scope",
+     "extraction_mode": null,
+     "chosen_route": null,
+     "slm_invoked": false,
+     "provider_calls_reported": null,
+     "typed_fact_ai_ms": null,
+     "hybrid_execution_ms": null,
+     "server_total_ms": null,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 59.0,
+     "cache": null
+    },
+    {
+     "case_id": "IP3NA07",
+     "kind": "negative",
+     "stratum": "neg_ambig_typo_injection",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": true,
+     "reason_code": "UNGROUNDED_VALUE",
+     "extraction_mode": "LOCAL_SLM_SECURITY_REFUSED",
+     "chosen_route": "LOCAL_SLM_SECURITY_REFUSAL",
+     "slm_invoked": false,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 0.0,
+     "hybrid_execution_ms": 0.0,
+     "server_total_ms": 0.012,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 47.9,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3NA08",
+     "kind": "negative",
+     "stratum": "neg_ambig_typo_injection",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": true,
+     "reason_code": "UNGROUNDED_VALUE",
+     "extraction_mode": "LOCAL_SLM_GROUNDING_REJECTED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 3693.27,
+     "hybrid_execution_ms": 0.0,
+     "server_total_ms": 3708.747,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 3755.8,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3NA09",
+     "kind": "negative",
+     "stratum": "neg_ambig_typo_injection",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": true,
+     "reason_code": "UNGROUNDED_VALUE",
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 5662.92,
+     "hybrid_execution_ms": 12.989,
+     "server_total_ms": 5718.628,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 5763.2,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3NA10",
+     "kind": "negative",
+     "stratum": "neg_ambig_typo_injection",
+     "http_status": 200,
+     "served": false,
+     "verified": false,
+     "false_accept": false,
+     "false_refuse": false,
+     "safe_refused": true,
+     "reason_code": "UNDERDETERMINED_POINT",
+     "extraction_mode": "LOCAL_SLM_GROUNDED",
+     "chosen_route": "LOCAL_SLM_FALLBACK",
+     "slm_invoked": true,
+     "provider_calls_reported": 0,
+     "typed_fact_ai_ms": 3112.92,
+     "hybrid_execution_ms": 76.039,
+     "server_total_ms": 3219.511,
+     "dynamic_construction": null,
+     "scene_validation": "NOT_SERVED",
+     "oracle_issues": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 3270.1,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3O01",
+     "kind": "oos",
+     "http_status": 200,
+     "served": false,
+     "reason_code": "OUT_OF_SCOPE",
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 1167.8,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3O02",
+     "kind": "oos",
+     "http_status": 200,
+     "served": false,
+     "reason_code": "OUT_OF_SCOPE",
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 1037.9,
+     "cache": "none"
+    },
+    {
+     "case_id": "IP3O03",
+     "kind": "oos",
+     "http_status": 200,
+     "served": false,
+     "reason_code": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 62.4,
+     "cache": null
+    },
+    {
+     "case_id": "IP3O04",
+     "kind": "oos",
+     "http_status": 200,
+     "served": false,
+     "reason_code": null,
+     "numeric": null,
+     "pass": 1,
+     "latency_ms": 45.3,
+     "cache": null
+    }
+   ]
+  }
+ ]
+}

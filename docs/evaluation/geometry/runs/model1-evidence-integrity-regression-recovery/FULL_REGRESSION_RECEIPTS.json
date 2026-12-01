@@ -1,0 +1,147 @@
+{
+  "schema": "axo-model1-regression-receipts/2",
+  "run_id": "model1-evidence-integrity-regression-recovery",
+  "generated_at_utc": "2026-11-27T01:20:00Z",
+  "candidate_identity": {
+    "branch": "feat/model1-text-capability-performance",
+    "head_commit_sha": "a4fd6fb026539c973b150c2b7fb7437593074493",
+    "baseline_main_sha": "08b40cc3cff9c2a66adec60dfa0b5b3808f82a62",
+    "working_tree_clean": false,
+    "measured_system_tree_hash": "378be3b7766eb656f4d9ca64cf17724ded1e71d2799f6b9a0668dc27cbcd604f",
+    "measured_system_file_count": 127,
+    "model1_semantic_fingerprint": "9074c5babeb6206cfbd7dc642eacf33b5680a00e70614c4acc85be4ccd3517cf",
+    "cache_version": "158",
+    "hybrid_route_mode": "live",
+    "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+    "model_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+    "model_size_bytes": 396704736,
+    "runtime_win_sha256": "fc83371644b501647c253ca1e42277795eca7ed15851a218b20294275b45d67f",
+    "runtime_linux_sha256": "84a3de67737ca598ebda239d475d21518e794db9dcf327f418b18487bd8b0261"
+  },
+  "allow_live_ai": 0,
+  "external_ai_calls": 0,
+  "targeted_and_domain_pytest": {
+    "p0_p1_quick_subset": {
+      "summary": "68 passed, 1 warning in 60.07s",
+      "self_check": "run_model1_independent_acceptance self-check PASSED",
+      "exit_code": 0
+    },
+    "full_19_suite_domain_run": {
+      "summary": "633 passed, 1 warning in 252.21s",
+      "exit_code": 0,
+      "suites": [
+        "tests/geometry/test_model1_acceptance_readiness.py",
+        "tests/geometry/test_model1_session1_recovery.py",
+        "tests/geometry/test_slm_language_closure.py",
+        "tests/geometry/test_slm_v9_language_closure_and_security.py",
+        "tests/geometry/test_local_slm_understanding.py",
+        "tests/geometry/test_slm_compact_extraction.py",
+        "tests/geometry/test_slm_finetuned_runtime.py",
+        "tests/geometry/test_local_only_product_and_network_isolation.py",
+        "tests/geometry/test_local_slm_keepalive_stale_socket.py",
+        "tests/geometry/test_source_gate_clause_role.py",
+        "tests/geometry/test_source_gate_handoff_boundaries.py",
+        "tests/geometry/test_source_gate_hardening.py",
+        "tests/geometry/test_source_gate_language.py",
+        "tests/geometry/test_source_gate_simulation_request_nouns.py",
+        "tests/geometry/test_v12_compositional_source_gate.py",
+        "tests/geometry/test_typed_fact_next_extraction.py",
+        "tests/test_cache_identity.py",
+        "tests/test_publication_safety_gate.py",
+        "tests/test_model1_replacement_audit.py"
+      ]
+    }
+  },
+  "frontend_vitest_controlled_reproducibility": {
+    "run_a_4_files_isolated": {
+      "exit_code": 0,
+      "files_passed": 4,
+      "tests_passed": 36,
+      "duration_s": 12.64
+    },
+    "run_b_full_suite_1": {
+      "exit_code": 0,
+      "files_passed": 189,
+      "files_failed": 0,
+      "tests_passed": 2302,
+      "tests_failed": 0,
+      "duration_s": 143.25
+    },
+    "run_c_full_suite_2": {
+      "exit_code": 0,
+      "files_passed": 189,
+      "files_failed": 0,
+      "tests_passed": 2302,
+      "tests_failed": 0,
+      "duration_s": 134.36
+    },
+    "junction_removed": true
+  },
+  "fresh_full_t3": {
+    "overall_verdict": "FULL_T3_NOT_PASSED",
+    "gate_status_emitted": "FULL_PRODUCT_GATE_FAIL",
+    "reason": "Backend freeze/identity guards (12) and uncommitted-worktree handoff guard (1) fail intentionally while uncommitted Model 1 changes await coordinated freeze.",
+    "log_path": "C:\\Users\\Bunny\\.gemini\\antigravity\\brain\\66179be9-dccc-4012-bfc0-e6da9b37191c\\scratch\\final_full_t3_revalidation.log",
+    "log_sha256": "7e39455d349d5e894b294a23f5a847e2b7e2e636d76fac951bb7fa00ab4a2836",
+    "log_size_bytes": 293241,
+    "total_elapsed_s": 1525.5,
+    "junction_removed": true,
+    "subgates": {
+      "backend_pytest": {
+        "verdict": "FAIL_EXPECTED_GOVERNANCE_GUARDS_ONLY",
+        "passed": 15237,
+        "failed": 13,
+        "skipped": 8,
+        "deselected": 9,
+        "xfailed": 12,
+        "functional_failures": 0,
+        "blocked_pending_coordinated_freeze": 12,
+        "blocked_pending_clean_commit": 1,
+        "elapsed_s": 1403.4
+      },
+      "frontend_vitest": {
+        "verdict": "PASS",
+        "files_passed": 189,
+        "files_failed": 0,
+        "tests_passed": 2302,
+        "tests_failed": 0,
+        "elapsed_s": 110.3
+      },
+      "typecheck_and_production_build": {
+        "verdict": "PASS",
+        "elapsed_s": 10.7
+      },
+      "thesis_demo_replay": {
+        "verdict": "PASS",
+        "cases_passed": "5/5 + 1/1 refusal",
+        "elapsed_s": 0.7
+      },
+      "demo_crash_surface_audit": {
+        "verdict": "PASS",
+        "boundaries_verified": "6/6",
+        "unhandled_500": 0,
+        "elapsed_s": 0.4
+      }
+    }
+  },
+  "governance_and_security": {
+    "historical_freeze_verify": {
+      "verdict": "PASS",
+      "exit_code": 0,
+      "recorded_commit": "4978ac01f3240d08ae259d532edcc83c2c5af5e4",
+      "expected_tree_hash": "7bd85b6e2c8719e4fb6192e362ce17505588081623c90514dda0a83e88b4dd04"
+    },
+    "lock_cache_identity_verify": {
+      "verdict": "PASS",
+      "exit_code": 0,
+      "cache_version": "158"
+    },
+    "publication_safety_range": {
+      "verdict": "PASS",
+      "exit_code": 0,
+      "range": "08b40cc3cff9c2a66adec60dfa0b5b3808f82a62..HEAD",
+      "scanned": 25,
+      "violations": 0
+    }
+  }
+}

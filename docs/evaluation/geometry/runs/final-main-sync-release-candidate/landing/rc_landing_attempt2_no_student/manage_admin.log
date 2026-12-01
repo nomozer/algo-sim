@@ -1,0 +1,2 @@
+[OK] action=created id=1 username=admin email=rc-admin@example.test revoked_sessions=0
+manage_admin exit 0

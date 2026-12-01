@@ -1,0 +1,83 @@
+{
+  "schema_version": "session2-ownership-and-baseline-audit/1",
+  "generated_at": "2026-11-30T18:47:57.505659+00:00",
+  "worktree_session2": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\dynamic-construction-planner-model2",
+  "branch_session2": "feat/geometry-capability-expansion",
+  "wt2_head": "1daf45bd5273eea8f66cc4a025e41a5b4dfdbc32",
+  "wt2_tree": "5cc603e024fc0add745ae874464beeca201ec583",
+  "wt2_working_tree_clean": true,
+  "worktree_session1": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\simulation-intent-slm-recovery",
+  "branch_session1": "feat/axo-coordinated-hybrid-integration",
+  "wt3_head": "e10fa4c5a328dd581c8b43793931124d8914494e",
+  "wt3_working_tree_clean": true,
+  "main_head": "18f2b9b41cc32ded4836c788bbe41d5b82abc8e1",
+  "merge_base_main_wt2": "7a9dc97bce9118127a933b13cddc2d251e9b5dda",
+  "merge_base_wt3_wt2": "492fb758ca2e041961bb477b2ca345353c657588",
+  "in_progress_git_operations": [],
+  "historical_baselines": {
+    "w5_soundness": "115c057c4a274efb0d0bf9b4a14bf26981133091",
+    "w6_reused_foot": "7f83e52ae9951d5249121ff845d92099f87c76a4",
+    "w6_eval_docs": "eb020ee9d187921632b03afbcb55b564f4902f47",
+    "frozen_research_subject_prev": "b1ccecd70110267b97b54c3dd386a2977572286b",
+    "doc_closure_prev": "1daf45bd5273eea8f66cc4a025e41a5b4dfdbc32"
+  },
+  "diff_counts_from_merge_base": {
+    "wt2_changed_files": 144,
+    "wt3_changed_files": 131,
+    "historical_overlap_count": 3,
+    "historical_overlap_files": [
+      "backend/app/simulation/construction/integration.py",
+      "backend/tests/geometry/test_dynamic_construction_runtime.py",
+      "docs/CODE_INDEX.md"
+    ],
+    "matches_expected_historical_overlap": true,
+    "zero_new_overlap": true,
+    "distinction_note": "Historical overlap across the 3 locked files (integration.py, test_dynamic_construction_runtime.py, docs/CODE_INDEX.md) pre-dates this campaign and remains locked untouched; zero new overlap introduced."
+  },
+  "allowed_edit_scope": [
+    "backend/app/simulation/construction/planner.py",
+    "backend/app/simulation/construction/operators.py",
+    "backend/app/simulation/construction/policy.py",
+    "backend/app/simulation/construction/graph.py",
+    "backend/app/simulation/construction/presentation_adapter.py",
+    "backend/tests/geometry/test_session2_planner_robustness_and_adaptive_policy.py",
+    "docs/evaluation/geometry/runs/planner-robustness-adaptive-policy-optimization/**",
+    "D:\\tmp\\axo-session2-planner-robustness-adaptive-policy/** (isolated outside repo)"
+  ],
+  "strictly_forbidden_paths": [
+    "backend/app/simulation/construction/integration.py",
+    "backend/tests/geometry/test_dynamic_construction_runtime.py",
+    "docs/CODE_INDEX.md",
+    "backend/app/ai/**",
+    "backend/app/main.py",
+    "backend/app/simulation/geometry_functions/registry.py",
+    "backend/app/simulation/construction/policy_artifacts/**",
+    "docs/evaluation/semantic-benchmark/EVALUATION_CANDIDATE.json",
+    "docs/evaluation/cache_identity.lock.json",
+    "docs/RULES.md",
+    "docs/CURRENT_STATE.md",
+    "docs/EVIDENCE_INDEX.md"
+  ],
+  "previous_archive_verification": {
+    "path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\archives\\session2-model2-experience-learning\\session2_model2_experience_learning_bundle.zip",
+    "size_bytes": 238069,
+    "sha256": "c98958e16c924caa75b152139e8d22874623b1aa49f7add07b3caed9c6da90b5",
+    "expected_sha256": "c98958e16c924caa75b152139e8d22874623b1aa49f7add07b3caed9c6da90b5",
+    "sha256_match": true,
+    "zip_testzip_bad_member": null,
+    "recoverable": true,
+    "member_count": 12,
+    "recovered_categories": {
+      "dataset": 2,
+      "checkpoints": 5,
+      "corrections": 1,
+      "prototypes": 0,
+      "screenshots": 0
+    }
+  },
+  "env_policy": {
+    "ALLOW_LIVE_AI": "0",
+    "AXO_MODEL2_ADVISOR_MODE": "off",
+    "PYTHONDONTWRITEBYTECODE": "1"
+  }
+}

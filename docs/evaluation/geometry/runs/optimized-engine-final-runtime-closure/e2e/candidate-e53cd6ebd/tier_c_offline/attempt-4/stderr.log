@@ -1,0 +1,10 @@
+SESSION2_PLAYWRIGHT_E2E_FAIL: locator.waitFor: Timeout 10000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-testid="construction-plan-switcher"]') to be visible[22m
+
+    at main (D:\Documents\projects\algo-sim\.superpowers\worktrees\dynamic-construction-planner-model2\frontend\scripts\verify-session2-dynamic-construction-e2e.mjs:272:74) {
+  log: [
+    `  - waiting for locator('[data-testid="construction-plan-switcher"]') to be visible`
+  ],
+  name: 'TimeoutError'
+}

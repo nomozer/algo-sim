@@ -1,0 +1,51 @@
+# Redacted copy (user name -> <user>, Python traceback frames removed); raw sha256 a4399820680c38ae35bbd8e08fadea048da4d2d74110ece55cdf98a7c95e25e8 kept outside git. This attempt was stopped by the operator mid-run (batch aborted after the CSRF diagnosis).
+SESSION2_PLAYWRIGHT_E2E_FAIL: Error: uvicorn exited prematurely (3): INFO:     Started server process [35120]
+INFO:     Waiting for application startup.
+ERROR:    Traceback (most recent call last):
+  [traceback frame redacted: publication gate]
+    async with self.lifespan_context(app) as maybe_state:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  [traceback frame redacted: publication gate]
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  [traceback frame redacted: publication gate]
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  [traceback frame redacted: publication gate]
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  [traceback frame redacted: publication gate]
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  [traceback frame redacted: publication gate]
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  [traceback frame redacted: publication gate]
+    await run_in_threadpool(worker_pool.warm_if_enabled)
+  [traceback frame redacted: publication gate]
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  [traceback frame redacted: publication gate]
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  [traceback frame redacted: publication gate]
+    return await future
+           ^^^^^^^^^^^^
+  [traceback frame redacted: publication gate]
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  [traceback frame redacted: publication gate]
+    pool().warm()
+  [traceback frame redacted: publication gate]
+    f.result()
+  [traceback frame redacted: publication gate]
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  [traceback frame redacted: publication gate]
+    raise self._exception
+concurrent.futures.process.BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+
+ERROR:    Application startup failed. Exiting.
+
+    at waitForBackend (file:///D:/Documents/projects/algo-sim/.superpowers/worktrees/simulation-intent-slm-recovery/frontend/scripts/verify-session2-dynamic-construction-e2e.mjs:78:13)
+    at async main (file:///D:/Documents/projects/algo-sim/.superpowers/worktrees/simulation-intent-slm-recovery/frontend/scripts/verify-session2-dynamic-construction-e2e.mjs:198:5)

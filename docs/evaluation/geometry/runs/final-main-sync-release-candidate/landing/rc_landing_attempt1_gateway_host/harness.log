@@ -1,0 +1,15 @@
+node:internal/process/promises:324
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.waitForSelector: Timeout 10000ms exceeded.
+Call log:
+[2m  - waiting for locator('#sb-user-account-btn') to be visible[22m
+
+    at D:\Documents\projects\algo-sim\.superpowers\worktrees\simulation-intent-slm-recovery\frontend\scripts\accept-landing-cutover-and-admin.mjs:447:16 {
+  log: [ "  - waiting for locator('#sb-user-account-btn') to be visible" ],
+  name: 'TimeoutError'
+}
+
+Node.js v26.13.0
+harness exit 1

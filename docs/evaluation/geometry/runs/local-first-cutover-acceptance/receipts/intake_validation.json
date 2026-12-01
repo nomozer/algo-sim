@@ -1,0 +1,26 @@
+{
+  "schema": "axo-model1-independent-benchmark/1",
+  "valid_format": true,
+  "external_independence_eligible": false,
+  "external_independence_status": "NOT_INDEPENDENT",
+  "counts": {
+    "valid_cases": 120,
+    "negative_cases": 40,
+    "total_cases": 160
+  },
+  "strata_counts": {
+    "textbook_canonical": 20,
+    "student_natural": 20,
+    "teacher_wording": 15,
+    "multi_clause_premises": 12,
+    "multi_goal": 12,
+    "incidence_projection_section": 15,
+    "diacritic_free_noisy_punct": 12,
+    "negation_conditional_ambiguous": 8,
+    "out_of_registry_or_kernel": 10,
+    "novel_structural_topology": 14
+  },
+  "missing_recommended_strata": [],
+  "issues": [],
+  "warnings": []
+}

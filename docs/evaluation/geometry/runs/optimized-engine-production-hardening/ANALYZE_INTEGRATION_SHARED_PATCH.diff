@@ -1,0 +1,45 @@
+# PROPOSAL — NOT APPLIED unless SHARED_CONTRACT_APPROVAL_RECEIPT.json records an owner decision.
+# Replaces Proposal A of ../dynamic-construction-planner-model2/SHARED_CONTRACT_CHANGE_PROPOSAL.md, which re-ran the whole
+# legacy pipeline (function_route.run_fact_route) inside build_adapter4_response: a second solver with no stated authority.
+#
+# Shape: Hybrid stays the ONLY answer authority. The planner runs on the SAME Source-Gate-verified TypedFactNext payload
+# Hybrid just served (no second extraction, no provider call), and its plans are attached only when every plan's answers
+# equal Hybrid's (integration.verified_construction_for_served_result). Default AXO_DYNAMIC_CONSTRUCTION_MODE=off ⇒ the
+# response is byte-identical to today and ROUTE_D_CACHE_POLICY stays "158:route-d" (no CACHE_VERSION bump).
+# Files: backend/app/ai/adapter4_route.py (Session 1 has NOT edited it on feat/model1-text-capability-performance),
+#        backend/app/main.py (likewise untouched by Session 1).
+
+--- a/backend/app/ai/adapter4_route.py
++++ b/backend/app/ai/adapter4_route.py
+@@ def run_typed_fact_next_v2_route(raw: Any) -> KetQuaTuyen:
+         if r.status == "SERVED" and (sgc := _source_goal_completion(r, source)):
+             r.details = {**(r.details or {}), "source_goal_completion": sgc}
++        if r.status == "SERVED" and isinstance(raw, dict):
++            from app.simulation.construction.integration import verified_construction_for_served_result
++
++            dc = verified_construction_for_served_result(raw_facts_payload=raw, problem_text=source, authority_answers=dict(r.answers))
++            if dc["status"] == "ATTACHED":
++                r.details = {**(r.details or {}), "dynamic_construction": dc}
+     r.route_d = deepcopy(_phong_bi(r))
+     return r
+@@ def build_adapter4_response(result: KetQuaTuyen, problem_text: str) -> dict[str, Any]:
+         route.update(planner=planner, source_provenance=provenance, construction_trace=deepcopy(result.trace))
++        if (dc := (result.details or {}).get("dynamic_construction")) is not None:
++            envelope["alternative_plans"] = dc["alternative_plans"]
++            envelope["dynamic_construction"] = dc["dynamic_construction"]
+         return {"schema_version": ROUTE_D_SIMULATION_V4_SCHEMA_VERSION, "envelope": envelope, "route_d": route}
+
+--- a/backend/app/main.py
++++ b/backend/app/main.py
+@@
+-ROUTE_D_CACHE_POLICY = f"{CACHE_VERSION}:route-d"
++# A process serving dynamic plans caches envelopes that carry them: keep those rows apart from plain Route D rows.
++# Off (default) ⇒ unchanged "158:route-d". Identity = planner version + search engine + operator contract.
++ROUTE_D_CACHE_POLICY = f"{CACHE_VERSION}:route-d" + __import__("app.simulation.construction.integration", fromlist=["x"]).dynamic_cache_policy_suffix()
+
+# Session 2 side (already in the branch, Session 2-owned): integration.verified_construction_for_served_result,
+# integration.answers_agree; dynamic_cache_policy_suffix() is added only together with this patch.
+# Tests to add with the patch: route-level /api/analyze in staging-replay with the flag off (byte-identical envelope,
+# policy "158:route-d") and experimental (alternative_plans present, answers == route_d.answers, policy suffix present,
+# an "off" row is a cache MISS for an experimental process and vice versa).
+# Rollback: AXO_DYNAMIC_CONSTRUCTION_MODE=off (no restart of cache needed: off rows were never mixed), or git revert.

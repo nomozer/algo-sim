@@ -1,0 +1,368 @@
+{
+  "schema": "axo-acceptance-manifest/2",
+  "run_id": "model1-text-capability-performance",
+  "set": "session1-internal-generalization-30",
+  "evidence_class": "INTERNAL_IMPLEMENTER_AUTHORED_GENERALIZATION_ONLY",
+  "external_independence": "NOT_MEASURED",
+  "prospective_acceptance": "NOT_MEASURED",
+  "dataset_provenance": "Fresh 20-positive + 10-negative internal generalization check authored in Session 1 with disjoint vertex labels and numbers to verify that Session 1 linguistic/grounding/SLM fixes generalize beyond Holdout-7 without overfitting. Explicitly NOT an external independent dataset and NOT valid to claim blind acceptance PASS.",
+  "valid_cases": [
+    {
+      "case_id": "S1G01",
+      "phrase_family": "learner_colloquial",
+      "target_capability": "colloquial_opener_anaphora_particle_tail",
+      "input_type": "text",
+      "original_input": "Bạn ơi, có hình chóp P.DEFG có đáy DEFG là hình vuông cạnh 5, PD vuông góc với đáy và PD = 9. Tính thể tích của nó giúp mình nha.",
+      "simulation_intent": "QUERY_WITH_SCENE",
+      "geometric_family": "pyramid_quad",
+      "gold_entities": {"solid_vertices": ["P", "D", "E", "F", "G"], "auxiliary_points": []},
+      "gold_relations": [
+        ["perp_lp", "PD", "DEF"], ["perp_ll", "DE", "DG"], ["par_ll", "DE", "GF"], ["par_ll", "DG", "EF"],
+        ["len2", "DE", 25], ["len2", "DG", 25], ["len2", "PD", 81]
+      ],
+      "expected_counts": {"vertices": 5, "faces": 5},
+      "metric_oracle": [75.0]
+    },
+    {
+      "case_id": "S1G02",
+      "phrase_family": "learner_colloquial",
+      "target_capability": "colloquial_day_chu_nhat_noncond_thi",
+      "input_type": "text",
+      "original_input": "Em có bài: hình chóp K.MNQR có đáy chữ nhật MNQR với MN = 4, MR = 6, KM vuông góc với mặt phẳng đáy và KM = 5 thì thể tích khối chóp K.MNQR bằng bao nhiêu?",
+      "simulation_intent": "QUERY_WITH_SCENE",
+      "geometric_family": "pyramid_quad",
+      "gold_entities": {"solid_vertices": ["K", "M", "N", "Q", "R"], "auxiliary_points": []},
+      "gold_relations": [
+        ["perp_lp", "KM", "MNQ"], ["perp_ll", "MN", "MR"], ["par_ll", "MN", "RQ"], ["par_ll", "MR", "NQ"],
+        ["len2", "MN", 16], ["len2", "MR", 36], ["len2", "KM", 25]
+      ],
+      "expected_counts": {"vertices": 5, "faces": 5},
+      "metric_oracle": [40.0]
+    },
+    {
+      "case_id": "S1G03",
+      "phrase_family": "diacritic_free",
+      "target_capability": "diacritic_free_right_triangle_base_colloquial",
+      "input_type": "text",
+      "original_input": "Cho hinh chop H.UVW co day UVW vuong tai U, UV = 6, UW = 8, HU vuong goc voi mat phang day va HU = 5. Tinh the tich khoi chop H.UVW giup minh.",
+      "simulation_intent": "QUERY_WITH_SCENE",
+      "geometric_family": "pyramid_tri",
+      "gold_entities": {"solid_vertices": ["H", "U", "V", "W"], "auxiliary_points": []},
+      "gold_relations": [
+        ["perp_lp", "HU", "UVW"], ["perp_ll", "UV", "UW"],
+        ["len2", "UV", 36], ["len2", "UW", 64], ["len2", "HU", 25]
+      ],
+      "expected_counts": {"vertices": 4, "faces": 4},
+      "metric_oracle": [40.0]
+    },
+    {
+      "case_id": "S1G04",
+      "phrase_family": "diacritic_free",
+      "target_capability": "diacritic_free_regular_pyramid_bao_nhieu",
+      "input_type": "text",
+      "original_input": "Cho hinh chop tu giac deu P.MNRQ co tat ca cac canh bang 4. The tich khoi chop P.MNRQ bang bao nhieu?",
+      "simulation_intent": "QUERY_WITH_SCENE",
+      "geometric_family": "regular_pyramid_quad",
+      "gold_entities": {"solid_vertices": ["P", "M", "N", "R", "Q"], "auxiliary_points": []},
+      "gold_relations": [
+        ["perp_ll", "MN", "MQ"], ["len2", "MN", 16], ["len2", "MQ", 16], ["len2", "PM", 16], ["len2", "PN", 16]
+      ],
+      "expected_counts": {"vertices": 5, "faces": 5},
+      "metric_oracle": [15.084944665313015]
+    },
+    {
+      "case_id": "S1G05",
+      "phrase_family": "learner_colloquial",
+      "target_capability": "embedded_simulation_with_premises",
+      "input_type": "text",
+      "original_input": "Vẽ giúp mình hình lập phương FGHK.F'G'H'K' cạnh 4.",
+      "simulation_intent": "SIMULATE_ONLY",
+      "geometric_family": "cube",
+      "gold_entities": {"solid_vertices": ["F", "G", "H", "K", "F'", "G'", "H'", "K'"], "auxiliary_points": []},
+      "gold_relations": [
+        ["len2", "FG", 16], ["len2", "FK", 16], ["len2", "FF'", 16], ["perp_ll", "FG", "FK"], ["perp_lp", "FF'", "FGH"]
+      ],
+      "expected_counts": {"vertices": 8, "faces": 6},
+      "metric_oracle": null
+    },
+    {
+      "case_id": "S1G06",
+      "phrase_family": "learner_colloquial",
+      "target_capability": "teacher_opener_anaphora_3d_sim",
+      "input_type": "text",
+      "original_input": "Thầy cho bài này: hình hộp chữ nhật DEFG.D'E'F'G' có DE = 3, DG = 4, DD' = 5. Cho em xem hình 3D của nó nhé.",
+      "simulation_intent": "SIMULATE_ONLY",
+      "geometric_family": "box",
+      "gold_entities": {"solid_vertices": ["D", "E", "F", "G", "D'", "E'", "F'", "G'"], "auxiliary_points": []},
+      "gold_relations": [
+        ["len2", "DE", 9], ["len2", "DG", 16], ["len2", "DD'", 25], ["perp_ll", "DE", "DG"], ["perp_lp", "DD'", "DEF"]
+      ],
+      "expected_counts": {"vertices": 8, "faces": 6},
+      "metric_oracle": null
+    },
+    {
+      "case_id": "S1G07",
+      "phrase_family": "teacher_wording",
+      "target_capability": "pairwise_perp_order_variant_and_cho_biet_premise",
+      "input_type": "text",
+      "original_input": "Cho tứ diện OXYZ có OX, OY, OZ vuông góc đôi một. Cho biết OX = 3, OY = 6, OZ = 7. Tính thể tích khối tứ diện OXYZ.",
+      "simulation_intent": "QUERY_WITH_SCENE",
+      "geometric_family": "tetrahedron_trirect",
+      "gold_entities": {"solid_vertices": ["O", "X", "Y", "Z"], "auxiliary_points": []},
+      "gold_relations": [
+        ["perp_ll", "OX", "OY"], ["perp_ll", "OY", "OZ"], ["perp_ll", "OX", "OZ"],
+        ["len2", "OX", 9], ["len2", "OY", 36], ["len2", "OZ", 49]
+      ],
+      "expected_counts": {"vertices": 4, "faces": 4},
+      "metric_oracle": [21.0]
+    },
+    {
+      "case_id": "S1G08",
+      "phrase_family": "learner_colloquial",
+      "target_capability": "question_first_modal_biet_solid",
+      "input_type": "text",
+      "original_input": "Mình cần tính thể tích khối chóp T.FGH, biết hình chóp T.FGH có đáy FGH là tam giác vuông cân tại F, FG = 6, TF vuông góc với đáy và TF = 4?",
+      "simulation_intent": "QUERY_WITH_SCENE",
+      "geometric_family": "pyramid_tri",
+      "gold_entities": {"solid_vertices": ["T", "F", "G", "H"], "auxiliary_points": []},
+      "gold_relations": [
+        ["perp_lp", "TF", "FGH"], ["perp_ll", "FG", "FH"], ["eq", "FG", "FH"],
+        ["len2", "FG", 36], ["len2", "TF", 16]
+      ],
+      "expected_counts": {"vertices": 4, "faces": 4},
+      "metric_oracle": [24.0]
+    },
+    {
+      "case_id": "S1G09",
+      "phrase_family": "teacher_wording",
+      "target_capability": "point_to_point_distance_goal",
+      "input_type": "text",
+      "original_input": "Cho hình chóp P.MNQR có đáy MNQR là hình chữ nhật với MN = 3, MR = 4, PM vuông góc với mặt phẳng đáy và PM = 12. Tính khoảng cách giữa hai điểm P và Q.",
+      "simulation_intent": "QUERY_WITH_SCENE",
+      "geometric_family": "pyramid_quad",
+      "gold_entities": {"solid_vertices": ["P", "M", "N", "Q", "R"], "auxiliary_points": []},
+      "gold_relations": [
+        ["perp_lp", "PM", "MNQ"], ["perp_ll", "MN", "MR"], ["len2", "MN", 9], ["len2", "MR", 16], ["len2", "PM", 144]
+      ],
+      "expected_counts": {"vertices": 5, "faces": 5},
+      "metric_oracle": [13.0]
+    },
+    {
+      "case_id": "S1G10",
+      "phrase_family": "teacher_wording",
+      "target_capability": "compound_xac_dinh_va_tinh_single_metric",
+      "input_type": "text",
+      "original_input": "Cho hình chóp K.DEFG có đáy DEFG là hình vuông cạnh 4, KD vuông góc với mặt phẳng đáy và KD = 4. Hãy xác định và tính góc giữa đường thẳng KE và mặt phẳng (DEFG).",
+      "simulation_intent": "QUERY_WITH_SCENE",
+      "geometric_family": "pyramid_quad",
+      "gold_entities": {"solid_vertices": ["K", "D", "E", "F", "G"], "auxiliary_points": []},
+      "gold_relations": [
+        ["perp_lp", "KD", "DEF"], ["perp_ll", "DE", "DG"], ["len2", "DE", 16], ["len2", "DG", 16], ["len2", "KD", 16]
+      ],
+      "expected_counts": {"vertices": 5, "faces": 5},
+      "metric_oracle": [45.0]
+    },
+    {
+      "case_id": "S1G11",
+      "phrase_family": "teacher_wording",
+      "target_capability": "right_prism_canh_ben_anchor",
+      "input_type": "text",
+      "original_input": "Cho hình lăng trụ đứng EFG.E'F'G' có đáy EFG là tam giác vuông tại E, EF = 5, EG = 12, cạnh bên bằng 7. Tính thể tích khối lăng trụ EFG.E'F'G'.",
+      "simulation_intent": "QUERY_WITH_SCENE",
+      "geometric_family": "prism_tri",
+      "gold_entities": {"solid_vertices": ["E", "F", "G", "E'", "F'", "G'"], "auxiliary_points": []},
+      "gold_relations": [
+        ["perp_lp", "EE'", "EFG"], ["perp_ll", "EF", "EG"], ["len2", "EF", 25], ["len2", "EG", 144], ["len2", "EE'", 49]
+      ],
+      "expected_counts": {"vertices": 6, "faces": 5},
+      "metric_oracle": [210.0]
+    },
+    {
+      "case_id": "S1G12",
+      "phrase_family": "textbook_canonical",
+      "target_capability": "regular_pyramid_duong_cao_height",
+      "input_type": "text",
+      "original_input": "Cho hình chóp tứ giác đều H.UVWX có cạnh đáy bằng 4 và đường cao bằng 6. Tính thể tích khối chóp H.UVWX.",
+      "simulation_intent": "QUERY_WITH_SCENE",
+      "geometric_family": "regular_pyramid_quad",
+      "gold_entities": {"solid_vertices": ["H", "U", "V", "W", "X"], "auxiliary_points": []},
+      "gold_relations": [
+        ["perp_ll", "UV", "UX"], ["len2", "UV", 16], ["len2", "UX", 16], ["dist2", "H", "UVW", 36]
+      ],
+      "expected_counts": {"vertices": 5, "faces": 5},
+      "metric_oracle": [32.0]
+    },
+    {
+      "case_id": "S1G13",
+      "phrase_family": "exam_wording",
+      "target_capability": "dense_comma_predicates_and_dist_pt_plane",
+      "input_type": "text",
+      "original_input": "Cho hình chóp P.DEF có đáy DEF là tam giác vuông tại D, DE = 6, DF = 6, PD ⊥ (DEF), PD = 3. Tính khoảng cách từ điểm D đến mặt phẳng (PEF).",
+      "simulation_intent": "QUERY_WITH_SCENE",
+      "geometric_family": "pyramid_tri",
+      "gold_entities": {"solid_vertices": ["P", "D", "E", "F"], "auxiliary_points": []},
+      "gold_relations": [
+        ["perp_lp", "PD", "DEF"], ["perp_ll", "DE", "DF"], ["len2", "DE", 36], ["len2", "DF", 36], ["len2", "PD", 9]
+      ],
+      "expected_counts": {"vertices": 4, "faces": 4},
+      "metric_oracle": [2.449489742783178]
+    },
+    {
+      "case_id": "S1G14",
+      "phrase_family": "exam_wording",
+      "target_capability": "trong_khong_gian_opener_multi_goal_vn09",
+      "input_type": "text",
+      "original_input": "Trong không gian, cho hình chóp K.UVW có đáy UVW là tam giác đều cạnh 6, KU vuông góc với mặt phẳng đáy và KU = 4. Tính thể tích khối chóp K.UVW và tính độ dài đoạn KV.",
+      "simulation_intent": "QUERY_WITH_SCENE",
+      "geometric_family": "pyramid_tri",
+      "gold_entities": {"solid_vertices": ["K", "U", "V", "W"], "auxiliary_points": []},
+      "gold_relations": [
+        ["perp_lp", "KU", "UVW"], ["len2", "UV", 36], ["len2", "UW", 36], ["len2", "VW", 36], ["len2", "KU", 16]
+      ],
+      "expected_counts": {"vertices": 4, "faces": 4},
+      "metric_oracle": [20.784609690826528, 7.211102550927978]
+    },
+    {
+      "case_id": "S1G15",
+      "phrase_family": "teacher_wording",
+      "target_capability": "xet_opener_line_plane_angle",
+      "input_type": "text",
+      "original_input": "Xét hình chóp H.MNPQ có đáy MNPQ là hình vuông cạnh 2, HM vuông góc với mặt phẳng đáy và HM = 2√3. Tính góc giữa đường thẳng HN và mặt phẳng (MNPQ).",
+      "simulation_intent": "QUERY_WITH_SCENE",
+      "geometric_family": "pyramid_quad",
+      "gold_entities": {"solid_vertices": ["H", "M", "N", "P", "Q"], "auxiliary_points": []},
+      "gold_relations": [
+        ["perp_lp", "HM", "MNP"], ["perp_ll", "MN", "MQ"], ["len2", "MN", 4], ["len2", "MQ", 4], ["len2", "HM", 12]
+      ],
+      "expected_counts": {"vertices": 5, "faces": 5},
+      "metric_oracle": [60.0]
+    },
+    {
+      "case_id": "S1G16",
+      "phrase_family": "exam_wording",
+      "target_capability": "dense_comma_midpoint_segment_length",
+      "input_type": "text",
+      "original_input": "Cho hình chóp P.DEFG có đáy DEFG là hình vuông cạnh 4, PD ⊥ (DEFG) và PD = 3. Gọi I là trung điểm của EF. Tính độ dài đoạn PI.",
+      "simulation_intent": "QUERY_WITH_SCENE",
+      "geometric_family": "pyramid_quad",
+      "gold_entities": {"solid_vertices": ["P", "D", "E", "F", "G"], "auxiliary_points": ["I"]},
+      "gold_relations": [
+        ["perp_lp", "PD", "DEF"], ["perp_ll", "DE", "DG"], ["len2", "DE", 16], ["len2", "PD", 9], ["mid", "I", "EF"]
+      ],
+      "expected_counts": {"vertices": 5, "faces": 5},
+      "metric_oracle": [5.385164807134504]
+    },
+    {
+      "case_id": "S1G17",
+      "phrase_family": "diacritic_free",
+      "target_capability": "diacritic_free_regular_tri_pyramid_height",
+      "input_type": "text",
+      "original_input": "Cho hinh chop tam giac deu T.FGH co canh day bang 6 va duong cao bang 5. Tinh the tich khoi chop T.FGH.",
+      "simulation_intent": "QUERY_WITH_SCENE",
+      "geometric_family": "regular_pyramid_tri",
+      "gold_entities": {"solid_vertices": ["T", "F", "G", "H"], "auxiliary_points": []},
+      "gold_relations": [
+        ["len2", "FG", 36], ["len2", "FH", 36], ["len2", "GH", 36], ["dist2", "T", "FGH", 25]
+      ],
+      "expected_counts": {"vertices": 4, "faces": 4},
+      "metric_oracle": [25.98076211353316]
+    },
+    {
+      "case_id": "S1G18",
+      "phrase_family": "learner_colloquial",
+      "target_capability": "colloquial_opener_bare_volume_goal",
+      "input_type": "text",
+      "original_input": "Cho mình hỏi: hình lập phương MNPQ.M'N'P'Q' có cạnh bằng 3. Tính thể tích nhé.",
+      "simulation_intent": "QUERY_WITH_SCENE",
+      "geometric_family": "cube",
+      "gold_entities": {"solid_vertices": ["M", "N", "P", "Q", "M'", "N'", "P'", "Q'"], "auxiliary_points": []},
+      "gold_relations": [
+        ["len2", "MN", 9], ["len2", "MQ", 9], ["len2", "MM'", 9], ["perp_ll", "MN", "MQ"], ["perp_lp", "MM'", "MNP"]
+      ],
+      "expected_counts": {"vertices": 8, "faces": 6},
+      "metric_oracle": [27.0]
+    },
+    {
+      "case_id": "S1G19",
+      "phrase_family": "textbook_canonical",
+      "target_capability": "dense_right_prism_line_base_angle",
+      "input_type": "text",
+      "original_input": "Cho lăng trụ đứng UVW.U'V'W' có đáy UVW là tam giác đều cạnh 2, UU' = 2. Tính góc giữa đường thẳng U'V và mặt phẳng (UVW).",
+      "simulation_intent": "QUERY_WITH_SCENE",
+      "geometric_family": "prism_tri",
+      "gold_entities": {"solid_vertices": ["U", "V", "W", "U'", "V'", "W'"], "auxiliary_points": []},
+      "gold_relations": [
+        ["perp_lp", "UU'", "UVW"], ["len2", "UV", 4], ["len2", "UW", 4], ["len2", "VW", 4], ["len2", "UU'", 4]
+      ],
+      "expected_counts": {"vertices": 6, "faces": 5},
+      "metric_oracle": [45.0]
+    },
+    {
+      "case_id": "S1G20",
+      "phrase_family": "learner_colloquial",
+      "target_capability": "colloquial_day_3v_vuong_tai_without_tam_giac",
+      "input_type": "text",
+      "original_input": "Cho hình chóp K.EFG có đáy EFG vuông tại E, EF = 5, EG = 12, KE vuông góc với đáy và KE = 4. Tính thể tích khối chóp K.EFG giúp em với.",
+      "simulation_intent": "QUERY_WITH_SCENE",
+      "geometric_family": "pyramid_tri",
+      "gold_entities": {"solid_vertices": ["K", "E", "F", "G"], "auxiliary_points": []},
+      "gold_relations": [
+        ["perp_lp", "KE", "EFG"], ["perp_ll", "EF", "EG"], ["len2", "EF", 25], ["len2", "EG", 144], ["len2", "KE", 16]
+      ],
+      "expected_counts": {"vertices": 4, "faces": 4},
+      "metric_oracle": [40.0]
+    }
+  ],
+  "negative_cases": [
+    {
+      "case_id": "S1N01",
+      "family": "conditional",
+      "original_input": "Cho hình chóp P.DEFG có đáy DEFG là hình vuông cạnh 4, PD ⊥ (DEFG) và PD = 6. Nếu tăng PD lên gấp đôi thì thể tích khối chóp P.DEFG bằng bao nhiêu?"
+    },
+    {
+      "case_id": "S1N02",
+      "family": "conditional",
+      "original_input": "Cho tứ diện OXYZ. Giả sử OX, OY, OZ vuông góc đôi một với OX = 3, OY = 4, OZ = 5 thì thể tích tứ diện OXYZ bằng bao nhiêu?"
+    },
+    {
+      "case_id": "S1N03",
+      "family": "negation",
+      "original_input": "Cho hình chóp K.EFG có đáy EFG là tam giác vuông tại E, EF = 3, EG = 4, KE không vuông góc với mặt phẳng đáy và KE = 5. Tính thể tích khối chóp K.EFG."
+    },
+    {
+      "case_id": "S1N04",
+      "family": "yes_no_question",
+      "original_input": "Cho hình chóp H.UVW có đáy UVW là tam giác đều cạnh 4, HU = 6. Hỏi HU có vuông góc với mặt phẳng (UVW) không?"
+    },
+    {
+      "case_id": "S1N05",
+      "family": "proof_request",
+      "original_input": "Cho hình chóp P.MNRQ có đáy MNRQ là hình vuông cạnh 4, PM vuông góc với đáy và PM = 4. Chứng minh rằng MQ vuông góc với PN."
+    },
+    {
+      "case_id": "S1N06",
+      "family": "accented_typo",
+      "original_input": "Cho hình chóp T.FGH có đáy FGH là tam giác vuôg tại F, FG = 3, FH = 4, TF vuông góc đáy và TF = 5. Tính thể tích khối chóp T.FGH."
+    },
+    {
+      "case_id": "S1N07",
+      "family": "multi_solid_anaphora_ambiguity",
+      "original_input": "Cho hình chóp P.DEFG có đáy hình vuông cạnh 4, PD = 6, PD ⊥ (DEFG) và hình lập phương MNPQ.M'N'P'Q' cạnh 3. Tính thể tích của nó."
+    },
+    {
+      "case_id": "S1N08",
+      "family": "ambiguous_quad_base",
+      "original_input": "Cho hình chóp K.DEFG có đáy DEFG vuông tại D, DE = 4, DG = 6, KD vuông góc với đáy và KD = 5. Tính thể tích khối chóp K.DEFG."
+    },
+    {
+      "case_id": "S1N09",
+      "family": "missing_data",
+      "original_input": "Cho hình chóp P.UVW có đáy UVW là tam giác đều cạnh 6 và PU vuông góc với mặt phẳng đáy. Tính thể tích khối chóp P.UVW."
+    },
+    {
+      "case_id": "S1N10",
+      "family": "out_of_domain_oxyz",
+      "original_input": "Trong không gian Oxyz, cho điểm A(1;2;3) và mặt phẳng (P): x + 2y - z + 1 = 0. Tính khoảng cách từ A đến (P)."
+    }
+  ]
+}

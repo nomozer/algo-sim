@@ -1,0 +1,247 @@
+{
+  "schema_version": "hn11-and-negative-classification-report/1",
+  "hn11_dual_path_trace": {
+    "path1_raw_source_gate_exact_hn11": {
+      "accepted": false,
+      "source_gate_status": "REFUSED",
+      "source_gate_code": "SOURCE_PREMISE_UNREAD",
+      "source_gate_reason": "tiền đề 'Cho hình chóp S.ABC có đáy tam giác vuông cân tại B, AB = a, BC = 3a, SA vuông góc (ABC), SA = a.' chưa được lời gọi nào đọc — có thể đổi hình; không dùng mô hình cũ",
+      "source_gate_relaxed": false
+    },
+    "path2a_direct_holdout_v2_frame": {
+      "frame_error_code": "CONTRADICTORY_CONSTRAINTS",
+      "planner_status": "CONTRADICTORY_CONSTRAINTS",
+      "failure_code": "CONTRADICTORY_CONSTRAINTS",
+      "failure_detail": "Equal-length pairs ('A', 'B') and ('B', 'C') have conflicting lengths (1 vs 3)."
+    },
+    "path2b_grounded_source_gate_to_v2": {
+      "accepted": true,
+      "source_gate_status": "VERIFIED",
+      "source_gate_code": null,
+      "planner_status": "CONTRADICTORY_CONSTRAINTS",
+      "failure_code": "CONTRADICTORY_CONSTRAINTS",
+      "failure_detail": "Equal-length pairs ('A', 'B') and ('B', 'C') have conflicting lengths (1 vs 3)."
+    },
+    "path2c_square_polygon_conflict": {
+      "frame_error_code": "CONTRADICTORY_CONSTRAINTS",
+      "planner_status": "CONTRADICTORY_CONSTRAINTS",
+      "failure_code": "CONTRADICTORY_CONSTRAINTS",
+      "failure_detail": "Equal-length pairs ('A', 'B') and ('B', 'C') have conflicting lengths (1 vs 2)."
+    }
+  },
+  "v1_vs_v2_d02_d04_classification_diff": [
+    {
+      "case_id": "D02_degenerate_coincident_points",
+      "v1_expected_status": "CONTRADICTORY_CONSTRAINTS",
+      "mode_v1_status": "CONTRADICTORY_CONSTRAINTS",
+      "mode_v1_failure_code": "DEGENERATE_COINCIDENT_POINTS",
+      "mode_v2_status": "DEGENERATE_CONSTRUCTION",
+      "mode_v2_failure_code": "DEGENERATE_COINCIDENT_POINTS",
+      "classification_delta_reason": "v2 separates geometric degeneracy (DEGENERATE_CONSTRUCTION) from algebraic/metric premise inconsistency (CONTRADICTORY_CONSTRAINTS); both fail closed without inventing geometry."
+    },
+    {
+      "case_id": "D03_degenerate_collinear_plane",
+      "v1_expected_status": "CONTRADICTORY_CONSTRAINTS",
+      "mode_v1_status": "CONTRADICTORY_CONSTRAINTS",
+      "mode_v1_failure_code": "DEGENERATE_COLLINEAR_POINTS",
+      "mode_v2_status": "DEGENERATE_CONSTRUCTION",
+      "mode_v2_failure_code": "DEGENERATE_COLLINEAR_POINTS",
+      "classification_delta_reason": "v2 separates geometric degeneracy (DEGENERATE_CONSTRUCTION) from algebraic/metric premise inconsistency (CONTRADICTORY_CONSTRAINTS); both fail closed without inventing geometry."
+    },
+    {
+      "case_id": "D04_degenerate_parallel_no_intersection",
+      "v1_expected_status": "CONTRADICTORY_CONSTRAINTS",
+      "mode_v1_status": "CONTRADICTORY_CONSTRAINTS",
+      "mode_v1_failure_code": "DEGENERATE_PARALLEL_NO_INTERSECTION",
+      "mode_v2_status": "DEGENERATE_CONSTRUCTION",
+      "mode_v2_failure_code": "DEGENERATE_PARALLEL_NO_INTERSECTION",
+      "classification_delta_reason": "v2 separates geometric degeneracy (DEGENERATE_CONSTRUCTION) from algebraic/metric premise inconsistency (CONTRADICTORY_CONSTRAINTS); both fail closed without inventing geometry."
+    }
+  ],
+  "section_13_complexity_and_soundness": {
+    "depth_sweep_2_to_20": [
+      {
+        "depth": 2,
+        "status": "GOAL_VERIFIED",
+        "wall_clock_ms": 14.372,
+        "expanded_states": 4,
+        "graph_nodes": 6,
+        "answer": "a/2",
+        "answer_exact": {
+          "text": "a/2",
+          "coef": "1/2",
+          "dim": 1,
+          "unit": "a"
+        },
+        "exact_num_bitlen": 1,
+        "exact_den_bitlen": 2,
+        "all_l0_l4_ok": true
+      },
+      {
+        "depth": 4,
+        "status": "GOAL_VERIFIED",
+        "wall_clock_ms": 17.641,
+        "expanded_states": 6,
+        "graph_nodes": 8,
+        "answer": "a/8",
+        "answer_exact": {
+          "text": "a/8",
+          "coef": "1/8",
+          "dim": 1,
+          "unit": "a"
+        },
+        "exact_num_bitlen": 1,
+        "exact_den_bitlen": 4,
+        "all_l0_l4_ok": true
+      },
+      {
+        "depth": 6,
+        "status": "GOAL_VERIFIED",
+        "wall_clock_ms": 21.6,
+        "expanded_states": 8,
+        "graph_nodes": 10,
+        "answer": "a/32",
+        "answer_exact": {
+          "text": "a/32",
+          "coef": "1/32",
+          "dim": 1,
+          "unit": "a"
+        },
+        "exact_num_bitlen": 1,
+        "exact_den_bitlen": 6,
+        "all_l0_l4_ok": true
+      },
+      {
+        "depth": 8,
+        "status": "GOAL_VERIFIED",
+        "wall_clock_ms": 26.326,
+        "expanded_states": 10,
+        "graph_nodes": 12,
+        "answer": "a/128",
+        "answer_exact": {
+          "text": "a/128",
+          "coef": "1/128",
+          "dim": 1,
+          "unit": "a"
+        },
+        "exact_num_bitlen": 1,
+        "exact_den_bitlen": 8,
+        "all_l0_l4_ok": true
+      },
+      {
+        "depth": 12,
+        "status": "GOAL_VERIFIED",
+        "wall_clock_ms": 34.245,
+        "expanded_states": 14,
+        "graph_nodes": 16,
+        "answer": "a/2048",
+        "answer_exact": {
+          "text": "a/2048",
+          "coef": "1/2048",
+          "dim": 1,
+          "unit": "a"
+        },
+        "exact_num_bitlen": 1,
+        "exact_den_bitlen": 12,
+        "all_l0_l4_ok": true
+      },
+      {
+        "depth": 16,
+        "status": "GOAL_VERIFIED",
+        "wall_clock_ms": 44.477,
+        "expanded_states": 18,
+        "graph_nodes": 20,
+        "answer": "a/32768",
+        "answer_exact": {
+          "text": "a/32768",
+          "coef": "1/32768",
+          "dim": 1,
+          "unit": "a"
+        },
+        "exact_num_bitlen": 1,
+        "exact_den_bitlen": 16,
+        "all_l0_l4_ok": true
+      },
+      {
+        "depth": 20,
+        "status": "GOAL_VERIFIED",
+        "wall_clock_ms": 57.721,
+        "expanded_states": 22,
+        "graph_nodes": 24,
+        "answer": "a/524288",
+        "answer_exact": {
+          "text": "a/524288",
+          "coef": "1/524288",
+          "dim": 1,
+          "unit": "a"
+        },
+        "exact_num_bitlen": 1,
+        "exact_den_bitlen": 20,
+        "all_l0_l4_ok": true
+      }
+    ],
+    "default_depth_cap_depth12_status": "GOAL_VERIFIED",
+    "multi_goal_closure": {
+      "status": "GOAL_VERIFIED",
+      "answers": {
+        "q1": "a/2",
+        "q2": "2a"
+      },
+      "kept_labels": [
+        "Kết quả segment_length",
+        "M",
+        "N",
+        "seg_A_M",
+        "seg_M_N",
+        "Điểm A",
+        "Điểm B",
+        "Điểm C",
+        "Điểm D"
+      ],
+      "unused_z_aux_pruned": true,
+      "objects_before_prune": 10,
+      "objects_after_prune": 10
+    },
+    "duplicate_and_alias_collision": {
+      "duplicate_pending_status": "GOAL_VERIFIED",
+      "duplicate_pending_answer": "a√17/2",
+      "conflicting_alias_status": "GOAL_VERIFIED",
+      "conflicting_alias_failure_code": null
+    },
+    "degenerate_intersections": {
+      "parallel_coplanar_lines": {
+        "ok": false,
+        "error_code": "DEGENERATE_PARALLEL_NO_INTERSECTION",
+        "level": "L1",
+        "detail": "[L1] DEGENERATE_PARALLEL_NO_INTERSECTION: PARALLEL_NO_INTERSECTION: hai đường thẳng SONG SONG"
+      },
+      "parallel_line_plane": {
+        "ok": false,
+        "error_code": "DEGENERATE_PARALLEL_NO_INTERSECTION",
+        "level": "L1",
+        "detail": "[L1] DEGENERATE_PARALLEL_NO_INTERSECTION: PARALLEL_NO_INTERSECTION: đường thẳng SONG SONG với mặt phẳng — không có giao điểm"
+      },
+      "parallel_planes": {
+        "ok": false,
+        "error_code": "DEGENERATE_PARALLEL_NO_INTERSECTION",
+        "level": "L1",
+        "detail": "[L1] DEGENERATE_PARALLEL_NO_INTERSECTION: PARALLEL_NO_INTERSECTION: hai mặt phẳng SONG SONG — không có giao tuyến"
+      }
+    },
+    "multi_plan_dedup": {
+      "plan_count": 3,
+      "unique_lineages": 3,
+      "answers": [
+        "a√2",
+        "a√2",
+        "a√2"
+      ],
+      "all_answers_identical": true
+    },
+    "budget_exhaustion": {
+      "status": "SEARCH_RESOURCE_LIMIT",
+      "failure_code": "SEARCH_RESOURCE_LIMIT",
+      "fail_closed": true
+    }
+  }
+}

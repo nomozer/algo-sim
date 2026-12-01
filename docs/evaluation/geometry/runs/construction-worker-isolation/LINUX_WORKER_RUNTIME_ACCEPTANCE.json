@@ -1,0 +1,1220 @@
+{
+ "schema": "axo-linux-worker-runtime/1",
+ "LINUX_RUNTIME_ACCEPTANCE": "MEASURED_IN_CONTAINER",
+ "image": "axo-backend:worker-isolation-17db75025 (backend/Dockerfile, python:3.12-slim, sha256:7a422463ff93…, GIT_SHA build arg = 17db75025)",
+ "docker": "Docker Desktop 29.9.2, Linux VM (WSL2) 12 CPU / 7.75 GiB, cgroup v2; started for this measurement with owner approval and stopped afterwards",
+ "limits": [
+  "--cpus 2 --memory 2g --memory-swap 2g",
+  "--cpus 4 --memory 4g --memory-swap 4g"
+ ],
+ "caveats": [
+  "the load client runs INSIDE the same container and cgroup (shares the CPU quota; cgroup memory.peak includes it)",
+  "a WSL2 VM on the development host, not the target VPS; no Postgres (SQLite), routes open, staging inputs from the local parser",
+  "3 repetitions per cell (time budget), not 5",
+  "served-answer sets differ per arm because admission decides which texts get served; every Linux answer is in the Windows answer set, per-input identity is the IPC check"
+ ],
+ "ipc_exactness_2cpu": {
+  "schema": "construction-ipc-exactness/1",
+  "jobs": 37,
+  "identical": 37,
+  "worker_cold_start_ms": 2022.8,
+  "ipc_overhead_ms": {
+   "p50": 0.3,
+   "p95": 73.9,
+   "max": 94.5,
+   "n": 37
+  }
+ },
+ "lifecycle_2cpu": [
+  {
+   "step": "warm_start",
+   "boot_to_health_s": 4.82,
+   "workers": 2,
+   "tree": 4
+  },
+  {
+   "step": "first_request",
+   "status": 200,
+   "answer": "3a",
+   "ms": 1202.3
+  },
+  {
+   "step": "after_idle_worker_killed",
+   "status": 200,
+   "answer": "3a",
+   "ms": 2415.1,
+   "workers": 1
+  },
+  {
+   "step": "worker_killed_during_jobs",
+   "results": [
+    {
+     "status": 200,
+     "reason_or_answer": "3a",
+     "ms": 493.7
+    },
+    {
+     "status": 503,
+     "reason_or_answer": "CONSTRUCTION_WORKER_FAILURE",
+     "ms": 494.8
+    }
+   ]
+  },
+  {
+   "step": "recovery_request",
+   "status": 200,
+   "answer": "3a",
+   "ms": 2497.5,
+   "workers": 1
+  },
+  {
+   "step": "health_after_faults",
+   "status": 200
+  },
+  {
+   "step": "graceful_stop",
+   "signal": "SIGTERM",
+   "launcher_exited": true,
+   "tree_before": [
+    "7:uvicorn",
+    "30:worker",
+    "9:/usr/local/bin/python -c from multiprocessing.resource_track"
+   ],
+   "alive_after_s": {
+    "1.5": [],
+    "5.0": [],
+    "15.0": []
+   }
+  },
+  {
+   "step": "api_interpreter_hard_killed",
+   "workers": [
+    40,
+    37
+   ],
+   "workers_alive_after_s": {
+    "1.0": [],
+    "5.0": [],
+    "15.0": []
+   }
+  }
+ ],
+ "runs_log": [
+  {
+   "run": "lifecycle_2cpu_2g",
+   "cpus": "2",
+   "memory": "2g",
+   "exit": 1
+  },
+  {
+   "run": "ipc_2cpu_2g",
+   "cpus": "2",
+   "memory": "2g",
+   "exit": 0
+  },
+  {
+   "run": "load_2cpu_2g",
+   "cpus": "2",
+   "memory": "2g",
+   "exit": 0
+  },
+  {
+   "run": "load_4cpu_4g",
+   "cpus": "4",
+   "memory": "4g",
+   "exit": 0
+  },
+  {
+   "run": "lifecycle_2cpu_2g (rerun)",
+   "cpus": "2",
+   "memory": "2g",
+   "exit": 0,
+   "note": "first attempt exit 1: the slim image has no kill binary; benchmark script switched to os.kill; the first attempt (traceback) is kept in lifecycle_2cpu_2g.log; lifecycle_2cpu_2g.json is the rerun"
+  }
+ ],
+ "load": {
+  "load_2cpu_2g": {
+   "host": {
+    "platform": "linux",
+    "python": "3.12.16",
+    "cpu_count": 12,
+    "in_container": true
+   },
+   "arms": {
+    "inline:2": {
+     "health_p95_N16": 876.3,
+     "health_p95_N1": 303.9,
+     "auth_me_p95_N16": 690.7,
+     "accepted_p50_N1": 149.3,
+     "accepted_rps_N16": 3.89,
+     "infra_reasons_N16": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "memory": {
+      "sampled_tree_peak_ws_mb": 156.1,
+      "sampled_tree_peak_pss_mb": 149.8,
+      "max_processes_seen": 1,
+      "end_tree_processes": 1,
+      "per_process_peak_mb": [
+       156.6
+      ],
+      "sum_of_per_process_peaks_mb_upper_bound": 156.6,
+      "cgroup_peak_mb": 262.1
+     },
+     "served_answers_all_within_windows_answer_set": true
+    },
+    "process:1": {
+     "health_p95_N16": 45.6,
+     "health_p95_N1": 18.2,
+     "auth_me_p95_N16": 10.7,
+     "accepted_p50_N1": 120.9,
+     "accepted_rps_N16": 5.5,
+     "infra_reasons_N16": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "memory": {
+      "sampled_tree_peak_ws_mb": 199.9,
+      "sampled_tree_peak_pss_mb": 175.1,
+      "max_processes_seen": 3,
+      "end_tree_processes": 3,
+      "per_process_peak_mb": [
+       104.9,
+       82.8,
+       12.2
+      ],
+      "sum_of_per_process_peaks_mb_upper_bound": 199.9,
+      "cgroup_peak_mb": 289.0
+     },
+     "served_answers_all_within_windows_answer_set": true
+    },
+    "process:2": {
+     "health_p95_N16": 99.1,
+     "health_p95_N1": 29.0,
+     "auth_me_p95_N16": 34.4,
+     "accepted_p50_N1": 267.4,
+     "accepted_rps_N16": 3.61,
+     "infra_reasons_N16": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "memory": {
+      "sampled_tree_peak_ws_mb": 280.7,
+      "sampled_tree_peak_pss_mb": 242.3,
+      "max_processes_seen": 4,
+      "end_tree_processes": 4,
+      "per_process_peak_mb": [
+       104.2,
+       82.7,
+       81.8,
+       12.0
+      ],
+      "sum_of_per_process_peaks_mb_upper_bound": 280.7,
+      "cgroup_peak_mb": 350.5
+     },
+     "served_answers_all_within_windows_answer_set": true
+    }
+   },
+   "full": {
+    "inline:2": {
+     "boot_to_health_s": 3.66,
+     "first_construction_request": {
+      "status": 200,
+      "ms": 1241.5
+     },
+     "idle_light_route_ms": {
+      "health": {
+       "p50": 17.0,
+       "p95": 24.9,
+       "max": 31.8,
+       "n": 60
+      },
+      "me": {
+       "p50": 3.6,
+       "p95": 7.1,
+       "max": 9.8,
+       "n": 60
+      }
+     },
+     "idle_tree": {
+      "processes": 1,
+      "ws_sum_mb": 134.2,
+      "per_process_ws_mb": [
+       134.2
+      ]
+     },
+     "memory": {
+      "sampled_tree_peak_ws_mb": 156.1,
+      "sampled_tree_peak_pss_mb": 149.8,
+      "max_processes_seen": 1,
+      "end_tree_processes": 1,
+      "per_process_peak_mb": [
+       156.6
+      ],
+      "sum_of_per_process_peaks_mb_upper_bound": 156.6,
+      "cgroup_peak_mb": 262.1
+     },
+     "cpu_s_tree": 37.18,
+     "served_answer_set": [
+      "15a√381/127",
+      "2a",
+      "2a√5/5",
+      "3a",
+      "3a√10/10",
+      "3a√2/2",
+      "3a√3/2",
+      "45°",
+      "4a√5/5",
+      "4a√57/19",
+      "4a√6/3",
+      "5a√6/9",
+      "8a√5/5",
+      "90°",
+      "a√13",
+      "a√29",
+      "a√3",
+      "cos²=1/12",
+      "cos²=1/26",
+      "cos²=1/3",
+      "cos²=1/5",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=169/225",
+      "cos²=18/23",
+      "cos²=273/289",
+      "cos²=28/31",
+      "cos²=8/35",
+      "cos²=9/169",
+      "cos²=9/17",
+      "cos²=9/25",
+      "cos²=9/259"
+     ],
+     "by_clients": {
+      "1": {
+       "reps": 3,
+       "health_p95_ms_median_over_reps": 303.9,
+       "health_p95_ms_per_rep": [
+        320.8,
+        285.9,
+        303.9
+       ],
+       "health_max_ms": 320.8,
+       "health_p50_ms_median": 130.6,
+       "auth_me_p95_ms_median_over_reps": 105.8,
+       "auth_me_max_ms": 120.4,
+       "accepted_p50_ms_median": 149.3,
+       "accepted_p95_ms_median": 538.9,
+       "accepted_rps_median": 4.17,
+       "served_200": 24,
+       "refused_422": 0,
+       "infra_5xx": 0,
+       "infra_reasons": [],
+       "recovery_after_cell_statuses": [
+        200
+       ]
+      },
+      "4": {
+       "reps": 3,
+       "health_p95_ms_median_over_reps": 557.6,
+       "health_p95_ms_per_rep": [
+        427.6,
+        557.6,
+        971.6
+       ],
+       "health_max_ms": 971.6,
+       "health_p50_ms_median": 299.3,
+       "auth_me_p95_ms_median_over_reps": 348.8,
+       "auth_me_max_ms": 511.2,
+       "accepted_p50_ms_median": 335.0,
+       "accepted_p95_ms_median": 736.7,
+       "accepted_rps_median": 4.36,
+       "served_200": 42,
+       "refused_422": 0,
+       "infra_5xx": 54,
+       "infra_reasons": [
+        "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+       ],
+       "recovery_after_cell_statuses": [
+        200
+       ]
+      },
+      "16": {
+       "reps": 3,
+       "health_p95_ms_median_over_reps": 876.3,
+       "health_p95_ms_per_rep": [
+        850.1,
+        876.3,
+        909.8
+       ],
+       "health_max_ms": 909.8,
+       "health_p50_ms_median": 591.4,
+       "auth_me_p95_ms_median_over_reps": 690.7,
+       "auth_me_max_ms": 943.2,
+       "accepted_p50_ms_median": 620.3,
+       "accepted_p95_ms_median": 1224.7,
+       "accepted_rps_median": 3.89,
+       "served_200": 44,
+       "refused_422": 0,
+       "infra_5xx": 340,
+       "infra_reasons": [
+        "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+       ],
+       "recovery_after_cell_statuses": [
+        200
+       ]
+      }
+     }
+    },
+    "process:1": {
+     "boot_to_health_s": 4.98,
+     "first_construction_request": {
+      "status": 200,
+      "ms": 1314.2
+     },
+     "idle_light_route_ms": {
+      "health": {
+       "p50": 14.5,
+       "p95": 25.4,
+       "max": 44.6,
+       "n": 60
+      },
+      "me": {
+       "p50": 3.2,
+       "p95": 5.6,
+       "max": 10.9,
+       "n": 60
+      }
+     },
+     "idle_tree": {
+      "processes": 3,
+      "ws_sum_mb": 174.8,
+      "per_process_ws_mb": [
+       12.2,
+       60.6,
+       102.0
+      ]
+     },
+     "memory": {
+      "sampled_tree_peak_ws_mb": 199.9,
+      "sampled_tree_peak_pss_mb": 175.1,
+      "max_processes_seen": 3,
+      "end_tree_processes": 3,
+      "per_process_peak_mb": [
+       104.9,
+       82.8,
+       12.2
+      ],
+      "sum_of_per_process_peaks_mb_upper_bound": 199.9,
+      "cgroup_peak_mb": 289.0
+     },
+     "cpu_s_tree": 30.81,
+     "served_answer_set": [
+      "15a√381/127",
+      "2a",
+      "2a√5/5",
+      "3a",
+      "3a√10/10",
+      "3a√2/2",
+      "3a√3/2",
+      "45°",
+      "4a",
+      "4a√5/5",
+      "4a√57/19",
+      "4a√6/3",
+      "5a√6/9",
+      "8a√5/5",
+      "90°",
+      "a√13",
+      "a√29",
+      "a√3",
+      "cos²=1/12",
+      "cos²=1/13",
+      "cos²=1/26",
+      "cos²=1/3",
+      "cos²=1/5",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=169/225",
+      "cos²=18/23",
+      "cos²=273/289",
+      "cos²=28/31",
+      "cos²=8/35",
+      "cos²=9/169",
+      "cos²=9/17",
+      "cos²=9/25",
+      "cos²=9/259"
+     ],
+     "by_clients": {
+      "1": {
+       "reps": 3,
+       "health_p95_ms_median_over_reps": 18.2,
+       "health_p95_ms_per_rep": [
+        18.2,
+        15.3,
+        40.0
+       ],
+       "health_max_ms": 129.4,
+       "health_p50_ms_median": 11.8,
+       "auth_me_p95_ms_median_over_reps": 6.0,
+       "auth_me_max_ms": 11.9,
+       "accepted_p50_ms_median": 120.9,
+       "accepted_p95_ms_median": 582.0,
+       "accepted_rps_median": 4.66,
+       "served_200": 24,
+       "refused_422": 0,
+       "infra_5xx": 0,
+       "infra_reasons": [],
+       "recovery_after_cell_statuses": [
+        200
+       ]
+      },
+      "4": {
+       "reps": 3,
+       "health_p95_ms_median_over_reps": 28.8,
+       "health_p95_ms_per_rep": [
+        28.8,
+        37.7,
+        23.0
+       ],
+       "health_max_ms": 59.2,
+       "health_p50_ms_median": 12.7,
+       "auth_me_p95_ms_median_over_reps": 7.1,
+       "auth_me_max_ms": 13.1,
+       "accepted_p50_ms_median": 132.6,
+       "accepted_p95_ms_median": 275.5,
+       "accepted_rps_median": 7.49,
+       "served_200": 24,
+       "refused_422": 0,
+       "infra_5xx": 72,
+       "infra_reasons": [
+        "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+       ],
+       "recovery_after_cell_statuses": [
+        200
+       ]
+      },
+      "16": {
+       "reps": 3,
+       "health_p95_ms_median_over_reps": 45.6,
+       "health_p95_ms_per_rep": [
+        90.3,
+        45.6,
+        29.4
+       ],
+       "health_max_ms": 282.0,
+       "health_p50_ms_median": 11.2,
+       "auth_me_p95_ms_median_over_reps": 10.7,
+       "auth_me_max_ms": 98.7,
+       "accepted_p50_ms_median": 240.1,
+       "accepted_p95_ms_median": 628.8,
+       "accepted_rps_median": 5.5,
+       "served_200": 20,
+       "refused_422": 0,
+       "infra_5xx": 364,
+       "infra_reasons": [
+        "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+       ],
+       "recovery_after_cell_statuses": [
+        200
+       ]
+      }
+     }
+    },
+    "process:2": {
+     "boot_to_health_s": 7.6,
+     "first_construction_request": {
+      "status": 200,
+      "ms": 1581.4
+     },
+     "idle_light_route_ms": {
+      "health": {
+       "p50": 23.2,
+       "p95": 31.8,
+       "max": 43.6,
+       "n": 60
+      },
+      "me": {
+       "p50": 5.2,
+       "p95": 8.5,
+       "max": 14.1,
+       "n": 60
+      }
+     },
+     "idle_tree": {
+      "processes": 4,
+      "ws_sum_mb": 235.7,
+      "per_process_ws_mb": [
+       12.0,
+       60.9,
+       61.1,
+       101.7
+      ]
+     },
+     "memory": {
+      "sampled_tree_peak_ws_mb": 280.7,
+      "sampled_tree_peak_pss_mb": 242.3,
+      "max_processes_seen": 4,
+      "end_tree_processes": 4,
+      "per_process_peak_mb": [
+       104.2,
+       82.7,
+       81.8,
+       12.0
+      ],
+      "sum_of_per_process_peaks_mb_upper_bound": 280.7,
+      "cgroup_peak_mb": 350.5
+     },
+     "cpu_s_tree": 65.78,
+     "served_answer_set": [
+      "15a√381/127",
+      "2a",
+      "2a√5/5",
+      "3a",
+      "3a√10/10",
+      "3a√2/2",
+      "3a√3/2",
+      "45°",
+      "4a√5/5",
+      "4a√57/19",
+      "4a√6/3",
+      "5a√6/9",
+      "8a√5/5",
+      "90°",
+      "a",
+      "a√29",
+      "a√3",
+      "cos²=1/12",
+      "cos²=1/26",
+      "cos²=1/3",
+      "cos²=1/5",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=169/225",
+      "cos²=18/23",
+      "cos²=273/289",
+      "cos²=9/17",
+      "cos²=9/25",
+      "cos²=9/259"
+     ],
+     "by_clients": {
+      "1": {
+       "reps": 3,
+       "health_p95_ms_median_over_reps": 29.0,
+       "health_p95_ms_per_rep": [
+        30.6,
+        27.1,
+        29.0
+       ],
+       "health_max_ms": 154.8,
+       "health_p50_ms_median": 22.3,
+       "auth_me_p95_ms_median_over_reps": 8.9,
+       "auth_me_max_ms": 14.4,
+       "accepted_p50_ms_median": 267.4,
+       "accepted_p95_ms_median": 1085.8,
+       "accepted_rps_median": 3.04,
+       "served_200": 24,
+       "refused_422": 0,
+       "infra_5xx": 0,
+       "infra_reasons": [],
+       "recovery_after_cell_statuses": [
+        200
+       ]
+      },
+      "4": {
+       "reps": 3,
+       "health_p95_ms_median_over_reps": 51.5,
+       "health_p95_ms_per_rep": [
+        36.1,
+        51.5,
+        52.3
+       ],
+       "health_max_ms": 68.2,
+       "health_p50_ms_median": 24.1,
+       "auth_me_p95_ms_median_over_reps": 32.6,
+       "auth_me_max_ms": 61.7,
+       "accepted_p50_ms_median": 289.3,
+       "accepted_p95_ms_median": 481.2,
+       "accepted_rps_median": 5.15,
+       "served_200": 48,
+       "refused_422": 0,
+       "infra_5xx": 48,
+       "infra_reasons": [
+        "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+       ],
+       "recovery_after_cell_statuses": [
+        200
+       ]
+      },
+      "16": {
+       "reps": 3,
+       "health_p95_ms_median_over_reps": 99.1,
+       "health_p95_ms_per_rep": [
+        99.1,
+        47.9,
+        101.6
+       ],
+       "health_max_ms": 347.2,
+       "health_p50_ms_median": 23.1,
+       "auth_me_p95_ms_median_over_reps": 34.4,
+       "auth_me_max_ms": 126.1,
+       "accepted_p50_ms_median": 232.1,
+       "accepted_p95_ms_median": 630.3,
+       "accepted_rps_median": 3.61,
+       "served_200": 36,
+       "refused_422": 0,
+       "infra_5xx": 348,
+       "infra_reasons": [
+        "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+       ],
+       "recovery_after_cell_statuses": [
+        200
+       ]
+      }
+     }
+    }
+   }
+  },
+  "load_4cpu_4g": {
+   "host": {
+    "platform": "linux",
+    "python": "3.12.16",
+    "cpu_count": 12,
+    "in_container": true
+   },
+   "arms": {
+    "inline:2": {
+     "health_p95_N16": 932.1,
+     "health_p95_N1": 321.6,
+     "auth_me_p95_N16": 346.1,
+     "accepted_p50_N1": 129.3,
+     "accepted_rps_N16": 5.11,
+     "infra_reasons_N16": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "memory": {
+      "sampled_tree_peak_ws_mb": 159.4,
+      "sampled_tree_peak_pss_mb": 152.8,
+      "max_processes_seen": 1,
+      "end_tree_processes": 1,
+      "per_process_peak_mb": [
+       159.4
+      ],
+      "sum_of_per_process_peaks_mb_upper_bound": 159.4,
+      "cgroup_peak_mb": 264.8
+     },
+     "served_answers_all_within_windows_answer_set": true
+    },
+    "process:2": {
+     "health_p95_N16": 16.7,
+     "health_p95_N1": 13.3,
+     "auth_me_p95_N16": 7.9,
+     "accepted_p50_N1": 104.6,
+     "accepted_rps_N16": 8.3,
+     "infra_reasons_N16": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "memory": {
+      "sampled_tree_peak_ws_mb": 285.3,
+      "sampled_tree_peak_pss_mb": 246.0,
+      "max_processes_seen": 4,
+      "end_tree_processes": 4,
+      "per_process_peak_mb": [
+       104.8,
+       86.9,
+       82.1,
+       12.0
+      ],
+      "sum_of_per_process_peaks_mb_upper_bound": 285.8,
+      "cgroup_peak_mb": 359.0
+     },
+     "served_answers_all_within_windows_answer_set": true
+    },
+    "process:4": {
+     "health_p95_N16": 30.5,
+     "health_p95_N1": 13.7,
+     "auth_me_p95_N16": 18.2,
+     "accepted_p50_N1": 117.3,
+     "accepted_rps_N16": 13.7,
+     "infra_reasons_N16": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "memory": {
+      "sampled_tree_peak_ws_mb": 447.1,
+      "sampled_tree_peak_pss_mb": 378.3,
+      "max_processes_seen": 6,
+      "end_tree_processes": 6,
+      "per_process_peak_mb": [
+       104.7,
+       86.2,
+       82.7,
+       81.0,
+       80.4,
+       12.2
+      ],
+      "sum_of_per_process_peaks_mb_upper_bound": 447.2,
+      "cgroup_peak_mb": 486.6
+     },
+     "served_answers_all_within_windows_answer_set": true
+    }
+   },
+   "full": {
+    "inline:2": {
+     "boot_to_health_s": 5.22,
+     "first_construction_request": {
+      "status": 200,
+      "ms": 2158.2
+     },
+     "idle_light_route_ms": {
+      "health": {
+       "p50": 25.8,
+       "p95": 36.6,
+       "max": 38.1,
+       "n": 60
+      },
+      "me": {
+       "p50": 6.9,
+       "p95": 9.6,
+       "max": 15.5,
+       "n": 60
+      }
+     },
+     "idle_tree": {
+      "processes": 1,
+      "ws_sum_mb": 133.9,
+      "per_process_ws_mb": [
+       133.9
+      ]
+     },
+     "memory": {
+      "sampled_tree_peak_ws_mb": 159.4,
+      "sampled_tree_peak_pss_mb": 152.8,
+      "max_processes_seen": 1,
+      "end_tree_processes": 1,
+      "per_process_peak_mb": [
+       159.4
+      ],
+      "sum_of_per_process_peaks_mb_upper_bound": 159.4,
+      "cgroup_peak_mb": 264.8
+     },
+     "cpu_s_tree": 41.29,
+     "served_answer_set": [
+      "15a√381/127",
+      "2a",
+      "2a√5/5",
+      "3a",
+      "3a√10/10",
+      "3a√2/2",
+      "3a√3/2",
+      "45°",
+      "4a",
+      "4a√5/5",
+      "4a√57/19",
+      "4a√6/3",
+      "5a√6/9",
+      "90°",
+      "a√13",
+      "a√29",
+      "a√3",
+      "cos²=1/12",
+      "cos²=1/13",
+      "cos²=1/26",
+      "cos²=1/5",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=169/225",
+      "cos²=18/23",
+      "cos²=273/289",
+      "cos²=28/31",
+      "cos²=8/35",
+      "cos²=9/169",
+      "cos²=9/25"
+     ],
+     "by_clients": {
+      "1": {
+       "reps": 3,
+       "health_p95_ms_median_over_reps": 321.6,
+       "health_p95_ms_per_rep": [
+        321.6,
+        487.7,
+        251.9
+       ],
+       "health_max_ms": 487.7,
+       "health_p50_ms_median": 167.3,
+       "auth_me_p95_ms_median_over_reps": 77.7,
+       "auth_me_max_ms": 104.4,
+       "accepted_p50_ms_median": 129.3,
+       "accepted_p95_ms_median": 1133.2,
+       "accepted_rps_median": 3.83,
+       "served_200": 24,
+       "refused_422": 0,
+       "infra_5xx": 0,
+       "infra_reasons": [],
+       "recovery_after_cell_statuses": [
+        200
+       ]
+      },
+      "4": {
+       "reps": 3,
+       "health_p95_ms_median_over_reps": 687.1,
+       "health_p95_ms_per_rep": [
+        781.9,
+        471.7,
+        687.1
+       ],
+       "health_max_ms": 781.9,
+       "health_p50_ms_median": 207.1,
+       "auth_me_p95_ms_median_over_reps": 421.4,
+       "auth_me_max_ms": 451.2,
+       "accepted_p50_ms_median": 284.8,
+       "accepted_p95_ms_median": 639.8,
+       "accepted_rps_median": 6.08,
+       "served_200": 44,
+       "refused_422": 0,
+       "infra_5xx": 52,
+       "infra_reasons": [
+        "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+       ],
+       "recovery_after_cell_statuses": [
+        200
+       ]
+      },
+      "16": {
+       "reps": 3,
+       "health_p95_ms_median_over_reps": 932.1,
+       "health_p95_ms_per_rep": [
+        1469.3,
+        932.1,
+        845.9
+       ],
+       "health_max_ms": 1469.3,
+       "health_p50_ms_median": 504.5,
+       "auth_me_p95_ms_median_over_reps": 346.1,
+       "auth_me_max_ms": 501.8,
+       "accepted_p50_ms_median": 485.9,
+       "accepted_p95_ms_median": 803.0,
+       "accepted_rps_median": 5.11,
+       "served_200": 39,
+       "refused_422": 0,
+       "infra_5xx": 345,
+       "infra_reasons": [
+        "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+       ],
+       "recovery_after_cell_statuses": [
+        200
+       ]
+      }
+     }
+    },
+    "process:2": {
+     "boot_to_health_s": 3.91,
+     "first_construction_request": {
+      "status": 200,
+      "ms": 1148.1
+     },
+     "idle_light_route_ms": {
+      "health": {
+       "p50": 13.8,
+       "p95": 19.1,
+       "max": 22.5,
+       "n": 60
+      },
+      "me": {
+       "p50": 2.9,
+       "p95": 4.1,
+       "max": 7.6,
+       "n": 60
+      }
+     },
+     "idle_tree": {
+      "processes": 4,
+      "ws_sum_mb": 236.1,
+      "per_process_ws_mb": [
+       12.0,
+       60.7,
+       61.1,
+       102.3
+      ]
+     },
+     "memory": {
+      "sampled_tree_peak_ws_mb": 285.3,
+      "sampled_tree_peak_pss_mb": 246.0,
+      "max_processes_seen": 4,
+      "end_tree_processes": 4,
+      "per_process_peak_mb": [
+       104.8,
+       86.9,
+       82.1,
+       12.0
+      ],
+      "sum_of_per_process_peaks_mb_upper_bound": 285.8,
+      "cgroup_peak_mb": 359.0
+     },
+     "cpu_s_tree": 34.53,
+     "served_answer_set": [
+      "15a√381/127",
+      "2a",
+      "2a√5/5",
+      "3a",
+      "3a√10/10",
+      "3a√2/2",
+      "3a√3/2",
+      "45°",
+      "4a√5/5",
+      "4a√57/19",
+      "4a√6/3",
+      "5a√6/9",
+      "8a√5/5",
+      "90°",
+      "a√29",
+      "a√3",
+      "cos²=1/12",
+      "cos²=1/26",
+      "cos²=1/3",
+      "cos²=1/5",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=169/225",
+      "cos²=18/23",
+      "cos²=273/289",
+      "cos²=9/169",
+      "cos²=9/17",
+      "cos²=9/25"
+     ],
+     "by_clients": {
+      "1": {
+       "reps": 3,
+       "health_p95_ms_median_over_reps": 13.3,
+       "health_p95_ms_per_rep": [
+        23.1,
+        13.3,
+        13.2
+       ],
+       "health_max_ms": 38.0,
+       "health_p50_ms_median": 10.4,
+       "auth_me_p95_ms_median_over_reps": 4.8,
+       "auth_me_max_ms": 12.0,
+       "accepted_p50_ms_median": 104.6,
+       "accepted_p95_ms_median": 512.8,
+       "accepted_rps_median": 6.04,
+       "served_200": 24,
+       "refused_422": 0,
+       "infra_5xx": 0,
+       "infra_reasons": [],
+       "recovery_after_cell_statuses": [
+        200
+       ]
+      },
+      "4": {
+       "reps": 3,
+       "health_p95_ms_median_over_reps": 22.3,
+       "health_p95_ms_per_rep": [
+        24.1,
+        22.3,
+        16.4
+       ],
+       "health_max_ms": 30.8,
+       "health_p50_ms_median": 11.8,
+       "auth_me_p95_ms_median_over_reps": 5.2,
+       "auth_me_max_ms": 57.4,
+       "accepted_p50_ms_median": 117.3,
+       "accepted_p95_ms_median": 164.4,
+       "accepted_rps_median": 13.74,
+       "served_200": 48,
+       "refused_422": 0,
+       "infra_5xx": 48,
+       "infra_reasons": [
+        "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+       ],
+       "recovery_after_cell_statuses": [
+        200
+       ]
+      },
+      "16": {
+       "reps": 3,
+       "health_p95_ms_median_over_reps": 16.7,
+       "health_p95_ms_per_rep": [
+        16.7,
+        16.5,
+        18.5
+       ],
+       "health_max_ms": 68.4,
+       "health_p50_ms_median": 11.1,
+       "auth_me_p95_ms_median_over_reps": 7.9,
+       "auth_me_max_ms": 101.8,
+       "accepted_p50_ms_median": 125.3,
+       "accepted_p95_ms_median": 512.0,
+       "accepted_rps_median": 8.3,
+       "served_200": 35,
+       "refused_422": 0,
+       "infra_5xx": 349,
+       "infra_reasons": [
+        "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+       ],
+       "recovery_after_cell_statuses": [
+        200
+       ]
+      }
+     }
+    },
+    "process:4": {
+     "boot_to_health_s": 4.05,
+     "first_construction_request": {
+      "status": 200,
+      "ms": 1131.7
+     },
+     "idle_light_route_ms": {
+      "health": {
+       "p50": 14.7,
+       "p95": 20.1,
+       "max": 45.7,
+       "n": 60
+      },
+      "me": {
+       "p50": 3.0,
+       "p95": 4.6,
+       "max": 6.2,
+       "n": 60
+      }
+     },
+     "idle_tree": {
+      "processes": 6,
+      "ws_sum_mb": 357.6,
+      "per_process_ws_mb": [
+       12.2,
+       60.5,
+       60.8,
+       60.8,
+       61.1,
+       102.2
+      ]
+     },
+     "memory": {
+      "sampled_tree_peak_ws_mb": 447.1,
+      "sampled_tree_peak_pss_mb": 378.3,
+      "max_processes_seen": 6,
+      "end_tree_processes": 6,
+      "per_process_peak_mb": [
+       104.7,
+       86.2,
+       82.7,
+       81.0,
+       80.4,
+       12.2
+      ],
+      "sum_of_per_process_peaks_mb_upper_bound": 447.2,
+      "cgroup_peak_mb": 486.6
+     },
+     "cpu_s_tree": 57.02,
+     "served_answer_set": [
+      "15a√381/127",
+      "2a",
+      "2a√5/5",
+      "3a",
+      "3a√10/10",
+      "3a√2/2",
+      "3a√3/2",
+      "45°",
+      "4a",
+      "4a√5/5",
+      "4a√57/19",
+      "4a√6/3",
+      "5a√6/9",
+      "8a√5/5",
+      "90°",
+      "a",
+      "a√13",
+      "a√29",
+      "a√3",
+      "cos²=1/12",
+      "cos²=1/13",
+      "cos²=1/26",
+      "cos²=1/3",
+      "cos²=1/5",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=169/225",
+      "cos²=18/23",
+      "cos²=273/289",
+      "cos²=28/31",
+      "cos²=8/35",
+      "cos²=9/169",
+      "cos²=9/17",
+      "cos²=9/25",
+      "cos²=9/259"
+     ],
+     "by_clients": {
+      "1": {
+       "reps": 3,
+       "health_p95_ms_median_over_reps": 13.7,
+       "health_p95_ms_per_rep": [
+        14.6,
+        13.7,
+        13.1
+       ],
+       "health_max_ms": 33.6,
+       "health_p50_ms_median": 10.4,
+       "auth_me_p95_ms_median_over_reps": 4.2,
+       "auth_me_max_ms": 9.7,
+       "accepted_p50_ms_median": 117.3,
+       "accepted_p95_ms_median": 511.9,
+       "accepted_rps_median": 5.93,
+       "served_200": 24,
+       "refused_422": 0,
+       "infra_5xx": 0,
+       "infra_reasons": [],
+       "recovery_after_cell_statuses": [
+        200
+       ]
+      },
+      "4": {
+       "reps": 3,
+       "health_p95_ms_median_over_reps": 25.6,
+       "health_p95_ms_per_rep": [
+        25.6,
+        29.7,
+        17.7
+       ],
+       "health_max_ms": 129.5,
+       "health_p50_ms_median": 12.8,
+       "auth_me_p95_ms_median_over_reps": 6.6,
+       "auth_me_max_ms": 18.9,
+       "accepted_p50_ms_median": 152.8,
+       "accepted_p95_ms_median": 388.3,
+       "accepted_rps_median": 17.26,
+       "served_200": 96,
+       "refused_422": 0,
+       "infra_5xx": 0,
+       "infra_reasons": [],
+       "recovery_after_cell_statuses": [
+        200
+       ]
+      },
+      "16": {
+       "reps": 3,
+       "health_p95_ms_median_over_reps": 30.5,
+       "health_p95_ms_per_rep": [
+        30.5,
+        32.2,
+        29.0
+       ],
+       "health_max_ms": 82.3,
+       "health_p50_ms_median": 11.8,
+       "auth_me_p95_ms_median_over_reps": 18.2,
+       "auth_me_max_ms": 67.1,
+       "accepted_p50_ms_median": 141.7,
+       "accepted_p95_ms_median": 491.4,
+       "accepted_rps_median": 13.7,
+       "served_200": 71,
+       "refused_422": 0,
+       "infra_5xx": 313,
+       "infra_reasons": [
+        "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+       ],
+       "recovery_after_cell_statuses": [
+        200
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}

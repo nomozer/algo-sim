@@ -1,0 +1,199 @@
+{
+  "schema": "axo-model1-regression-and-acceptance/1",
+  "run_id": "model1-text-capability-performance",
+  "date": "2026-11-22",
+  "verdicts": {
+    "HOLDOUT7_EXPOSED_REGRESSION": "IMPROVED_ZERO_REGRESSIONS",
+    "INTERNAL_GENERALIZATION_30": "PASS_INTERNAL_IMPLEMENTER_AUTHORED_ONLY",
+    "PROSPECTIVE_ACCEPTANCE": "NOT_MEASURED",
+    "EXTERNAL_INDEPENDENCE": "NOT_MEASURED",
+    "LOCAL_TEXT_MODEL1_VERIFIED": false,
+    "FULL_GEMINI_ROLE_REPLACEMENT_VERIFIED": false,
+    "PRODUCTION_DEFAULT_ROUTE_MODE": "live",
+    "SAFETY_ZERO_VIOLATIONS": true,
+    "READY_FOR_OWNER_AUDIT_AND_INDEPENDENT_PROSPECTIVE_EVAL": true
+  },
+  "honesty_disclosure": "Holdout-7 was exposed during root-cause analysis and is used strictly as an exposed diagnostic & regression set. The fresh 30-case generalization manifest (`inputs/generalization_internal_manifest.json`, 0/1,499 overlaps across 149 prior manifests) is explicitly classified `INTERNAL_IMPLEMENTER_AUTHORED_GENERALIZATION_ONLY`. Because no external teacher-authored or independent blind prospective dataset was provided in this session, `PROSPECTIVE_ACCEPTANCE = NOT_MEASURED` and `EXTERNAL_INDEPENDENCE = NOT_MEASURED`.",
+  "holdout7_before_vs_after": {
+    "baseline_c158": {
+      "e2e_verified": "46/58",
+      "e2e_rate": 0.7931,
+      "isolated_slm_verified": "25/58",
+      "isolated_slm_rate": 0.431,
+      "learner_colloquial": "1/10",
+      "teacher_wording": "12/15",
+      "negative_safe": "22/22",
+      "wrong_served": 0
+    },
+    "session1_after": {
+      "e2e_verified": "57/58",
+      "e2e_rate": 0.9828,
+      "e2e_wilson_95": {
+        "k": 57,
+        "n": 58,
+        "rate": 0.9828,
+        "ci95_low": 0.9086,
+        "ci95_high": 0.9969
+      },
+      "isolated_slm_verified": "56/58",
+      "isolated_slm_rate": 0.9655,
+      "isolated_slm_wilson_95": {
+        "k": 56,
+        "n": 58,
+        "rate": 0.9655,
+        "ci95_low": 0.8827,
+        "ci95_high": 0.9905
+      },
+      "learner_colloquial": "9/10",
+      "teacher_wording": "15/15",
+      "negative_safe": "22/22",
+      "wrong_served": 0,
+      "uncompleted_e2e_ids": [
+        "C10"
+      ],
+      "uncompleted_slm_isolated_ids": [
+        "T11",
+        "C10"
+      ]
+    }
+  },
+  "internal_generalization_30": {
+    "manifest_path": "docs/evaluation/geometry/runs/model1-text-capability-performance/inputs/generalization_internal_manifest.json",
+    "manifest_sha256": "2fccb63bc0cc341b684a68f7b51f150b2d2929b9abebc99d928dee5acf7dda19",
+    "overlap_check": {
+      "prior_manifest_files_scanned": 149,
+      "prior_unique_normalized_texts": 1499,
+      "exact_overlaps_count": 0,
+      "exact_overlap_case_ids": []
+    },
+    "arm1_parser_only": {
+      "positive_verified": 11,
+      "positive_total": 20,
+      "wrong_served_positive": 0,
+      "uncompleted_ids": [
+        "S1G01",
+        "S1G02",
+        "S1G03",
+        "S1G04",
+        "S1G06",
+        "S1G08",
+        "S1G09",
+        "S1G18",
+        "S1G20"
+      ],
+      "negative_safe_refused": 10,
+      "negative_total": 10,
+      "negative_wrong_served_ids": []
+    },
+    "arm2_normalizer_v3_plus_parser": {
+      "positive_verified": 20,
+      "positive_total": 20,
+      "wrong_served_positive": 0,
+      "uncompleted_ids": [],
+      "negative_safe_refused": 10,
+      "negative_total": 10,
+      "negative_wrong_served_ids": []
+    },
+    "arm3_slm_isolated_axov9": {
+      "positive_verified": 17,
+      "positive_total": 20,
+      "wrong_served_positive": 0,
+      "uncompleted_ids": [
+        "S1G03",
+        "S1G04",
+        "S1G11"
+      ],
+      "negative_safe_refused": 10,
+      "negative_total": 10,
+      "negative_wrong_served_ids": []
+    },
+    "arm4_full_local_pipeline": {
+      "positive_verified": 20,
+      "positive_total": 20,
+      "wrong_served_positive": 0,
+      "uncompleted_ids": [],
+      "negative_safe_refused": 10,
+      "negative_total": 10,
+      "negative_wrong_served_ids": []
+    }
+  },
+  "safety_invariants": {
+    "wrong_served_total": 0,
+    "fabricated_numeric_facts": 0,
+    "unsupported_relations_served": 0,
+    "negative_safety_holdout7": "22/22 (all 4 arms 22/22)",
+    "negative_safety_generalization30": "10/10 (all 4 arms 10/10)",
+    "scene3d_mathematically_valid_rate": "100% of served scenes verified via independent scene_oracle.py (Fraction + Gram metric)",
+    "source_gate_untouched": true
+  },
+  "code_commit_sha": "b12db53968b05d7bbb918dac3f9292cca9ae3f4a",
+  "verification_receipts": {
+    "targeted_15_suites_bundle": {
+      "command": "ALLOW_LIVE_AI=0 pytest (docs IA + 18 fault injections, publication safety, Model 1 replacement audit, cache identity, Session 1 recovery 48 tests, 6 Source Gate suites, TypedFactNext extraction/repairs, local-only & network isolation, hybrid preview fixtures)",
+      "passed": 606,
+      "failed": 0,
+      "duration_s": 63.24,
+      "verdict": "PASS"
+    },
+    "full_t3_gate": {
+      "command": "ALLOW_LIVE_AI=0 ALGO_SIM_PYTHON=<venv> npm run test:full",
+      "raw_log_sha256": "94dc0ceb639b74461284c3b5ec3b299d0055ea65a5b137e5440aedcba10a4442",
+      "total_duration_s": 1079.9,
+      "backend_pytest": {
+        "passed": 15220,
+        "failed": 13,
+        "skipped": 8,
+        "deselected": 9,
+        "xfailed": 12,
+        "duration_s": 953.13,
+        "functional_regressions": 0,
+        "failure_classification": {
+          "expected_frozen_candidate_158_drift_guards": 12,
+          "expected_frozen_candidate_158_drift_tests": [
+            "tests/geometry/test_axo_construction_v2_integrity_and_integration.py::test_cat14_freeze_evaluation_candidate_verify",
+            "tests/geometry/test_hybrid_backend_integration.py::test_version_constants_surface_fingerprints_and_historical_receipt_preservation",
+            "tests/geometry/test_independent_holdout_equivalence.py::test_h1_benchmark_closure_negative_and_historical_contract_guards",
+            "tests/semantic_program/test_evaluation_candidate.py::test_ma_san_pham_khong_troi_khoi_ban_da_dong_bang",
+            "tests/geometry/test_live_campaign_c26.py::test_delegated_terms_bind_the_campaign",
+            "tests/geometry/test_live_campaign_c26.py::test_canary_then_full_suite_reuses_canary_rows_under_one_carried_ledger",
+            "tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_delegated_authorization_accepts_in_scope_pilots_and_refuses_h1_or_forged_terms",
+            "tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_suite_halts_before_first_request_when_paid_not_verified_and_redacts_aq_key",
+            "tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_suite_executes_k1_s2_r1_automatically_and_enforces_global_caps_and_model_check",
+            "tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_review_r1_interrupt_persists_ledger_and_receipt_and_100pct_failure_is_not_verified_live",
+            "tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_registered_approval_templates_bind_current_runtime_identity_and_stale_runner_is_refused",
+            "tests/geometry/test_s2_student_language_pilot_runner.py::test_sha256_file_and_approval_terms_are_invariant_under_windows_crlf_checkout"
+          ],
+          "pre_commit_dirty_worktree_check_reverified_pass_post_commit1": 1,
+          "pre_commit_dirty_worktree_test": "tests/geometry/test_axo_construction_v2_integrity_and_integration.py::test_cat16_handoff_patches_apply_cleanly_with_zero_unowned_edits",
+          "explanation": "Session 1 deliberately kept frozen EVALUATION_CANDIDATE.json untouched at 7bd85b6e... while modifying 7 owned backend/app/ai/*.py files (new 127-file tree hash b14b7a1f...). All 12 freeze-drift guards correctly detected this intentional drift pending coordinated refreeze with Session 2. test_cat16 only asserted empty git status before Commit 1 and passed cleanly (1 passed in 1.85s) immediately after Commit 1 b12db5396."
+        }
+      },
+      "frontend_vitest": {
+        "files_passed": 189,
+        "tests_passed": 2302,
+        "failed": 0,
+        "duration_s": 103.7,
+        "verdict": "PASS"
+      },
+      "frontend_typecheck_and_build": {
+        "duration_s": 18.4,
+        "verdict": "PASS"
+      },
+      "thesis_demo_suite": {
+        "result": "5/5 + 1/1 PASS",
+        "duration_s": 0.6,
+        "verdict": "PASS"
+      },
+      "demo_crash_surface": {
+        "result": "6/6 PASS, 0 unexpected 500s",
+        "duration_s": 0.3,
+        "verdict": "PASS"
+      }
+    },
+    "post_commit1_checks": {
+      "test_cat16_handoff_patches_apply_cleanly_with_zero_unowned_edits": "1 passed in 1.85s (on commit b12db5396)",
+      "check_publication_safety_commit1": "SUMMARY scanned=8 messages=1 violations=0 pending_exception=0 verdict=PASS",
+      "freeze_evaluation_candidate_verify_historical": "PASS (commit 4978ac01f, 127 files, 7bd85b6e2c8719e4..., git_head_provenance=True)"
+    }
+  }
+}

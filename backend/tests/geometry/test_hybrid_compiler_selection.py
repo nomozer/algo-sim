@@ -247,12 +247,9 @@ def test_adapter_du_kien_tu_choi_phan_hoi_hong():
     assert FE.run_ai_fact_route(c["text"], _Gia(_body(c["b_facts"], "SAFETY"))).code == "PROVIDER_REFUSED"
 
 
-def test_planner_va_route_khong_goi_provider_hay_pipeline_cu(monkeypatch):
+def test_planner_va_route_khong_goi_provider_hay_pipeline_cu():
     from pathlib import Path
-    from app.ai import gemini
 
-    def cam(*_a, **_k):
-        raise AssertionError("không được gọi provider trong kiểm thử chọn hàm tất định")
-
-    monkeypatch.setattr(gemini, "call_gemini", cam)
-    assert not (Path(gemini.__file__).resolve().parent / "pipeline.py").exists()
+    ai_dir = Path(FE.__file__).resolve().parent
+    assert not (ai_dir / "pipeline.py").exists()
+    assert not (ai_dir / "gemini.py").exists()

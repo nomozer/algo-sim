@@ -1,0 +1,114 @@
+{
+  "schema": "axo-baseline-verification/1",
+  "verified_at_utc": "2026-11-30T13:25:31Z",
+  "repository": "D:\\Documents\\projects\\algo-sim",
+  "worktree": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\simulation-intent-slm-recovery",
+  "git_state": {
+    "head": "0ce3514a38f1c36048e791fca03ba141345f115d",
+    "branch": "feat/axo-coordinated-hybrid-integration",
+    "clean_working_tree": true,
+    "merge_head": false,
+    "rebase_head": false,
+    "cherry_pick_head": false,
+    "revert_head": false
+  },
+  "process_and_container_preflight": {
+    "active_python_pytest_llama_processes": 0,
+    "docker_containers_present": [
+      {
+        "name": "polish-backend",
+        "status": "Up 3 hours (healthy)",
+        "ownership": "OTHER_SESSION_MAIN_DO_NOT_TOUCH"
+      },
+      {
+        "name": "polish-pg",
+        "status": "Up 3 hours",
+        "ownership": "OTHER_SESSION_MAIN_DO_NOT_TOUCH"
+      },
+      {
+        "name": "algo-sim-backend-1",
+        "status": "Exited (0) 3 days ago",
+        "ownership": "HISTORICAL"
+      },
+      {
+        "name": "algo-sim-db-1",
+        "status": "Exited (0) 2 days ago",
+        "ownership": "HISTORICAL"
+      }
+    ]
+  },
+  "session2_ownership_audit": {
+    "worktree": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\dynamic-construction-planner-model2",
+    "branch": "feat/geometry-capability-expansion",
+    "head": "acd618e49d5716d09f6ee7d27be48af5035d73b0",
+    "merge_base_with_wt3": "492fb758ca2e041961bb477b2ca345353c657588",
+    "session2_modified_code_paths": [
+      "backend/app/ai/local_geometry_parser.py",
+      "backend/app/simulation/geometry_functions/registry.py",
+      "backend/app/simulation/construction/answer_equivalence.py",
+      "backend/app/simulation/construction/bridge.py",
+      "backend/app/simulation/construction/graph.py",
+      "backend/app/simulation/construction/integration.py",
+      "backend/app/simulation/construction/objects.py",
+      "backend/app/simulation/construction/operators.py",
+      "backend/app/simulation/construction/planner.py",
+      "backend/app/simulation/construction/policy.py",
+      "backend/app/simulation/construction/presentation_adapter.py",
+      "backend/app/simulation/construction/state.py",
+      "backend/app/simulation/construction/verifier.py",
+      "docs/CODE_INDEX.md"
+    ],
+    "session2_uncommitted_changes_present": true,
+    "wt3_overlap_at_baseline": 0
+  },
+  "candidate_162_verification": {
+    "freeze_verify": "PASS (150 files, tree_hash 3e7b6cd9e08d9fccd09195b37c764166cdbb5038ecc5e3d9b1e4f28be0dc26a7)",
+    "freeze_verify_historical": "PASS (commit 051da8416b6ec5b626b5488168f63bbab5e0f9ca, 150 files, git_head_provenance=True)",
+    "cache_identity_verify": "PASS (CACHE_VERSION=162, env_hash f6d4883560d49578...)",
+    "product_commit": "d4c7ff68f36bfbb0799f2300bb5d92144fd0497c",
+    "full_t3_subject": "1a3acf8213d8135dfb067eaa7ad83e6e34706597"
+  },
+  "model_artifact_verification": {
+    "model1_cache_dir": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm",
+    "model1_active_key": "qwen3-0.6b-axo-v9-q4_k_m",
+    "model1_v9_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+    "model1_v7_sha256": "36e784d135627225e0b9c11b097c9a36222ee1e0e3f6f1d6116cc3060ac5e148",
+    "model1_base_sha256": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+    "model2_v3_s1_path": "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-v3_s1.json",
+    "model2_v3_s1_sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa",
+    "model2_v3_s1_size_bytes": 6572
+  },
+  "source_defaults_verified": {
+    "HYBRID_ROUTE_MODE": "live",
+    "AXO_DYNAMIC_CONSTRUCTION_MODE": "experimental",
+    "AXO_CONSTRUCTION_SEARCH_ENGINE": "optimized",
+    "AXO_CONSTRUCTION_EXECUTION": "process",
+    "AXO_MODEL2_ADVISOR_MODE": "off",
+    "AXO_CONSTRUCTION_ROUTES": "off",
+    "CACHE_VERSION": "162",
+    "ROUTE_D_CACHE_POLICY": "162:route-d:dyn:6aa1f0b9bbf6"
+  },
+  "reported_candidate_162_metrics_from_artifacts": {
+    "local_parser_positive": "20/20",
+    "model1_positive": "20/20",
+    "negative_adversarial": "20/20",
+    "true_wrong_served_after_accounting_correction": "0/83",
+    "natural_gemini_fallback": "0/20",
+    "integrated_positive_acceptance": "40/60",
+    "direct_live_rollback_smoke": "2/3",
+    "dc_selected": "26/26 EQUIVALENT",
+    "dc_constructible": "35/35 EQUIVALENT",
+    "linux_ip3": "140/140",
+    "linux_dc": "133/133 eligible, 23 multi-plan",
+    "linux_parser_dc_p95_ms": 549.5,
+    "linux_model1_dc_warm_p95_ms": 4164.2,
+    "windows_parser_dc_p95_ms": 847.001,
+    "windows_model1_dc_warm_p95_ms": 7674.856,
+    "browser_e2e": "16/16",
+    "backend_full_t3": "15688 passed, 0 failed",
+    "frontend_tests": "196 files, 2329 passed, 0 failed",
+    "publication": "BLOCKED",
+    "main_merge": "BLOCKED",
+    "production": "NOT_DEPLOYED"
+  }
+}

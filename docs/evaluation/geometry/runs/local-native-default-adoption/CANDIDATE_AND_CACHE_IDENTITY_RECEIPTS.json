@@ -1,0 +1,79 @@
+{
+  "schema": "axo-candidate-and-cache-identity-receipts/1",
+  "generated_at_utc": "2026-11-30T19:22:00Z",
+  "run_id": "local-native-default-adoption",
+  "external_ai_calls": 0,
+  "cache_identity": {
+    "cache_version": "163",
+    "previous_cache_version": "162",
+    "route_d_cache_policy": "163:route-d:dyn:6aa1f0b9bbf6",
+    "semantic_environment_hash": "c83e38043a86289364b3e58f6a8dc32b4b3bacfbad0fd48d4764f68f57e7ba1c",
+    "lock_file": "backend/cache_identity.lock.json",
+    "lock_verify_status": "PASS",
+    "lock_verify_output": "Khoá khớp · CACHE_VERSION 163 · môi trường c83e38043a862893…",
+    "components": {
+      "prompts": "cb272862541ae2dcdeb4ede7535c4b36f14e6abc739321ff32ae60fea592a385",
+      "grammar_card": "fb2b54383009021f1e176f027de9f9583d1168d53af8b0f8da79043276d6d748",
+      "synthesis_schema": "7c7b180dd48ce2655a04ea879bf098a85e807bb0f625b6a0052fecd2641962f4",
+      "analyze_schema": "db5766412e45d974b5966ab7cef3d7d630f94595d8890ad776e3d9d7e1f74f9e",
+      "capability": "f1518bb80fe7434208427019ec20c8d8991d886ac5cd3c3ff54732633e2b5f50",
+      "typed_fact_next_surface": "958f0a2f68a412a4bb1cb5c9c190d295c23ec04e6594d479f84fbb36bb72adc2",
+      "model1_semantic_fingerprint": "55ad1d14f7b8f5428c1504c2caaa1193e20a50ac7aa67d2d97943e1e425ede41",
+      "dynamic_construction_surface": "8f3324bab669d705ec264242c3b97dd76de67dd05f78e386c346b702fb569ce8",
+      "hybrid_route_surface": "62c4390e63a19b8eccca5ad777602990c5e6247ae7d4855c072ca3b3916b1474"
+    },
+    "model1_fingerprint_audit_note": "Phase E/L ran on 26d6d94643907486658636ff870da39d24bde3ab606591ff1945ff66e9eea10c; Commit 3 replaced conditional kind syntax in local_curved_sphere_lowering.py & typed_fact_next_extraction.py with declarative tables to satisfy test_04c_dieu_phoi_theo_kind_KHONG_rai_khap_cac_tang, updating model1_semantic_fingerprint to 55ad1d14f7b8f5428c1504c2caaa1193e20a50ac7aa67d2d97943e1e425ede41 with identical GGUF weights (73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35) and identical mathematical behavior verified by full pytest (15,738 passed, 0 failed).",
+    "active_model1_weight_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+    "local_vs_live_cache_separation": {
+      "live_namespace": "Prepare local-first/live Route D keys include provider/model identity + _effective_route_d_cache_policy() (163:route-d:dyn:6aa1f0b9bbf6) and SimulationCache stores/hits only exact policy matches.",
+      "local_only_namespace": "prepare_local_slm_v9_hybrid binds LOCAL_SLM_CACHE_V9_NAMESPACE + router/parser/normalizer/extractor/runtime versions + model1_semantic_fingerprint + mode_tag ('local-only-scoped') + CACHE_VERSION ('163').",
+      "invalidation_verified_by": [
+        "backend/tests/test_cache_candidate_162_invalidation.py",
+        "backend/tests/test_cache_candidate_163_invalidation.py",
+        "backend/tests/test_cache_identity.py",
+        "backend/tests/geometry/test_model1_session1_recovery.py"
+      ]
+    }
+  },
+  "historical_candidate_162_preserved": {
+    "mode": "verify-historical",
+    "verdict": "PASS",
+    "exit_code": 0,
+    "manifest_sha256": "47af4ae484b00c6798a73add7547b69f63d45d91e1ad3377f2d9557b2be98823",
+    "recorded_commit": "051da8416b6ec5b626b5488168f63bbab5e0f9ca",
+    "recorded_product_commit_sha": "d4c7ff68f36bfbb0799f2300bb5d92144fd0497c",
+    "expected_tree_hash": "3e7b6cd9e08d9fccd09195b37c764166cdbb5038ecc5e3d9b1e4f28be0dc26a7",
+    "expected_so_file": 150,
+    "provenance_matches_head": true,
+    "preserved_overwritten": false
+  },
+  "candidate_163_history": {
+    "initial_commit1_product": "812f6e739f2b3b6135a04803dddeeb15c25b83cb",
+    "initial_commit2_freeze": "7051fab2058c5f2d0459f9af2fd0ee689186f0d2",
+    "initial_tree_hash": "8dd70b4785c8608c51e63ae81b56c45bbbff3045033264eadbb34b00ce0979db",
+    "initial_manifest_sha256": "c6f6108826259e733d981a677679f9f24062cb8415c17f911cd58c4fa8549483",
+    "initial_full_t3_outcome": "FAILED_34_PYTEST (1 test_04c declarative curved lookup, 4 surface/component hashes, 29 legacy live-default tests) -> remediated cleanly before re-freeze"
+  },
+  "final_candidate_163": {
+    "manifest_path": "docs/evaluation/semantic-benchmark/EVALUATION_CANDIDATE.json",
+    "manifest_sha256": "8be7eeff1da5a880ab162ccf90e4e8abf05f8950fd46a7fbfeb3595454abf395",
+    "cache_version": "163",
+    "recorded_commit": "b12be1a31a06cb74abf3bcdf7daa6342ad7c0224",
+    "recorded_product_commit_sha": "b12be1a31a06cb74abf3bcdf7daa6342ad7c0224",
+    "freeze_commit": "e10fa4c5a328dd581c8b43793931124d8914494e",
+    "product_commit_rule": "product-paths-excluding-test-only/1",
+    "cay_lam_viec_sach": true,
+    "measured_so_file": 151,
+    "measured_tree_hash": "114e627cd3c5d67bf8444f1c22497f6e4127c3e3754a60a6b939b72a2a5c4b52",
+    "verify_status": "PASS",
+    "verify_historical_status": "PASS",
+    "provenance_matches_head": true,
+    "c21_pending_templates": {
+      "owner_decision": "PENDING_OWNER_DECISION",
+      "paid_project_confirmed": false,
+      "initial_refresh_receipt": "pending_template_refresh.json",
+      "final_rebind_receipt": "logs/rebind-candidate-163/pending_template_refresh.json",
+      "final_rebind_receipt_sha256": "069377aff5506698ffbf806276c3ffc5f3cc45656fa5598383f4bcc149d857a3"
+    }
+  }
+}

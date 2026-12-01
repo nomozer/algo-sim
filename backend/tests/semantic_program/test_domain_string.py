@@ -103,7 +103,7 @@ def test_moi_lenh_goi_TONG_HOP_deu_truyen_domain(f):
 
 
 def test_chi_giu_skill_transcribe_sau_khi_retire_llm_only():
-    """Sau khi retire `LLM_ONLY`, `skills/` chỉ giữ `transcribe.md` cho `/api/image/extract`."""
-    from app.ai.gemini import SKILLS_DIR
+    """Sau khi retire `LLM_ONLY`, `skills/` chỉ giữ `transcribe.md`."""
+    from app.ai.skill_loader import SKILLS_DIR
 
     assert [p.name for p in sorted(SKILLS_DIR.glob("*.md"))] == ["transcribe.md"]

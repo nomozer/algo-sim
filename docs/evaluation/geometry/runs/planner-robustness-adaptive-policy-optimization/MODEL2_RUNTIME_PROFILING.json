@@ -1,0 +1,482 @@
+{
+  "schema_version": "session2-model2-runtime-profiling/1",
+  "generated_at": "2026-11-30T19:04:28Z",
+  "before_commit": "4066441fea770e5cdc5b2b2a7ff2082737f0b83a",
+  "after_commit": "092e05d007d6cf8d7724ec8297524be6956b3fa0",
+  "before_optimization": [
+    {
+      "arm": "m0_baseline",
+      "held_80": {
+        "cases": 80,
+        "solved": 79,
+        "total_ms": 2549.78,
+        "mean_ms": 31.872,
+        "p50_ms": 15.8,
+        "p95_ms": 49.003,
+        "expanded_states": 821,
+        "policy_calls": 0,
+        "skipped_calls": 0,
+        "policy_ms_total": 0.0,
+        "feature_ms_total": 0.0,
+        "gate_ms_total": 0.0,
+        "inference_ms_total": 0.0,
+        "phase_profile_ms": {
+          "candidate_gen_ms": 670.538,
+          "canonical_sig_ms": 118.192,
+          "duplicate_detect_ms": 1.955,
+          "duplicate_states_pruned": 475.0,
+          "exact_verify_ms": 457.104,
+          "goal_match_ms": 331.472,
+          "graph_compile_ms": 44.15,
+          "max_depth_reached": 220.0,
+          "max_queue_size": 740.0,
+          "mean_branching_factor": 75.105,
+          "operator_exec_ms": 549.133
+        },
+        "micro": {
+          "timers_ms": {},
+          "counts": {}
+        }
+      },
+      "vi_114": {
+        "cases": 114,
+        "solved": 114,
+        "total_ms": 3568.68,
+        "mean_ms": 31.304,
+        "p50_ms": 21.275,
+        "p95_ms": 49.268,
+        "expanded_states": 1498,
+        "policy_calls": 0,
+        "skipped_calls": 0,
+        "policy_ms_total": 0.0,
+        "feature_ms_total": 0.0,
+        "gate_ms_total": 0.0,
+        "inference_ms_total": 0.0,
+        "phase_profile_ms": {
+          "candidate_gen_ms": 871.763,
+          "canonical_sig_ms": 182.731,
+          "duplicate_detect_ms": 2.394,
+          "duplicate_states_pruned": 652.0,
+          "exact_verify_ms": 689.585,
+          "goal_match_ms": 314.021,
+          "graph_compile_ms": 69.114,
+          "max_depth_reached": 458.0,
+          "max_queue_size": 1012.0,
+          "mean_branching_factor": 109.095,
+          "operator_exec_ms": 841.012
+        },
+        "micro": {
+          "timers_ms": {},
+          "counts": {}
+        }
+      }
+    },
+    {
+      "arm": "linear_r1_dense_always_on",
+      "held_80": {
+        "cases": 80,
+        "solved": 79,
+        "total_ms": 1402.5,
+        "mean_ms": 17.531,
+        "p50_ms": 12.299,
+        "p95_ms": 44.728,
+        "expanded_states": 534,
+        "policy_calls": 355,
+        "skipped_calls": 0,
+        "policy_ms_total": 7.321,
+        "feature_ms_total": 0.0,
+        "gate_ms_total": 0.0,
+        "inference_ms_total": 0.0,
+        "phase_profile_ms": {
+          "candidate_gen_ms": 212.03,
+          "canonical_sig_ms": 37.352,
+          "duplicate_detect_ms": 0.447,
+          "duplicate_states_pruned": 95.0,
+          "exact_verify_ms": 407.69,
+          "goal_match_ms": 128.062,
+          "graph_compile_ms": 32.937,
+          "max_depth_reached": 218.0,
+          "max_queue_size": 266.0,
+          "mean_branching_factor": 73.33,
+          "operator_exec_ms": 233.388
+        },
+        "micro": {
+          "timers_ms": {
+            "feature_extract_ms": 67.818,
+            "goal_operand_ms": 50.097,
+            "policy_score_ms": 4.616
+          },
+          "counts": {
+            "goal_operand_calls": 1373,
+            "batch_calls": 355,
+            "cands_scored": 720,
+            "single_cand_batch_calls": 170
+          }
+        }
+      },
+      "vi_114": {
+        "cases": 114,
+        "solved": 114,
+        "total_ms": 2784.47,
+        "mean_ms": 24.425,
+        "p50_ms": 13.486,
+        "p95_ms": 47.903,
+        "expanded_states": 1557,
+        "policy_calls": 1168,
+        "skipped_calls": 0,
+        "policy_ms_total": 17.986,
+        "feature_ms_total": 0.0,
+        "gate_ms_total": 0.0,
+        "inference_ms_total": 0.0,
+        "phase_profile_ms": {
+          "candidate_gen_ms": 649.42,
+          "canonical_sig_ms": 115.148,
+          "duplicate_detect_ms": 1.321,
+          "duplicate_states_pruned": 500.0,
+          "exact_verify_ms": 498.875,
+          "goal_match_ms": 279.71,
+          "graph_compile_ms": 61.549,
+          "max_depth_reached": 463.0,
+          "max_queue_size": 964.0,
+          "mean_branching_factor": 110.376,
+          "operator_exec_ms": 554.378
+        },
+        "micro": {
+          "timers_ms": {
+            "feature_extract_ms": 155.442,
+            "goal_operand_ms": 110.481,
+            "policy_score_ms": 11.988
+          },
+          "counts": {
+            "goal_operand_calls": 5845,
+            "batch_calls": 1168,
+            "cands_scored": 2980,
+            "single_cand_batch_calls": 518
+          }
+        }
+      }
+    }
+  ],
+  "after_optimization": [
+    {
+      "arm": "m0_baseline",
+      "held_80": {
+        "cases": 80,
+        "solved": 79,
+        "total_ms": 2474.02,
+        "mean_ms": 30.925,
+        "p50_ms": 16.567,
+        "p95_ms": 63.271,
+        "expanded_states": 821,
+        "policy_calls": 0,
+        "skipped_calls": 0,
+        "policy_ms_total": 0.0,
+        "feature_ms_total": 0.0,
+        "gate_ms_total": 0.0,
+        "inference_ms_total": 0.0,
+        "phase_profile_ms": {
+          "candidate_gen_ms": 651.484,
+          "canonical_sig_ms": 109.464,
+          "duplicate_detect_ms": 1.583,
+          "duplicate_states_pruned": 475.0,
+          "exact_verify_ms": 480.218,
+          "goal_match_ms": 311.402,
+          "graph_compile_ms": 41.487,
+          "max_depth_reached": 220.0,
+          "max_queue_size": 740.0,
+          "mean_branching_factor": 75.105,
+          "operator_exec_ms": 526.204
+        },
+        "micro": {
+          "timers_ms": {},
+          "counts": {}
+        }
+      },
+      "vi_114": {
+        "cases": 114,
+        "solved": 114,
+        "total_ms": 3477.56,
+        "mean_ms": 30.505,
+        "p50_ms": 18.894,
+        "p95_ms": 60.506,
+        "expanded_states": 1498,
+        "policy_calls": 0,
+        "skipped_calls": 0,
+        "policy_ms_total": 0.0,
+        "feature_ms_total": 0.0,
+        "gate_ms_total": 0.0,
+        "inference_ms_total": 0.0,
+        "phase_profile_ms": {
+          "candidate_gen_ms": 880.466,
+          "canonical_sig_ms": 177.592,
+          "duplicate_detect_ms": 2.232,
+          "duplicate_states_pruned": 652.0,
+          "exact_verify_ms": 688.562,
+          "goal_match_ms": 291.59,
+          "graph_compile_ms": 64.395,
+          "max_depth_reached": 458.0,
+          "max_queue_size": 1012.0,
+          "mean_branching_factor": 109.095,
+          "operator_exec_ms": 809.676
+        },
+        "micro": {
+          "timers_ms": {},
+          "counts": {}
+        }
+      }
+    },
+    {
+      "arm": "linear_r1_dense_always_on",
+      "held_80": {
+        "cases": 80,
+        "solved": 79,
+        "total_ms": 1967.48,
+        "mean_ms": 24.593,
+        "p50_ms": 20.08,
+        "p95_ms": 55.462,
+        "expanded_states": 534,
+        "policy_calls": 355,
+        "skipped_calls": 0,
+        "policy_ms_total": 9.045,
+        "feature_ms_total": 0.0,
+        "gate_ms_total": 0.0,
+        "inference_ms_total": 9.045,
+        "phase_profile_ms": {
+          "candidate_gen_ms": 270.808,
+          "canonical_sig_ms": 50.971,
+          "duplicate_detect_ms": 0.542,
+          "duplicate_states_pruned": 95.0,
+          "exact_verify_ms": 566.285,
+          "goal_match_ms": 176.736,
+          "graph_compile_ms": 51.638,
+          "max_depth_reached": 218.0,
+          "max_queue_size": 266.0,
+          "mean_branching_factor": 73.33,
+          "operator_exec_ms": 332.997
+        },
+        "micro": {
+          "timers_ms": {
+            "feature_extract_ms": 81.752,
+            "goal_operand_ms": 51.944,
+            "policy_score_ms": 5.383
+          },
+          "counts": {
+            "goal_operand_calls": 1373,
+            "batch_calls": 355,
+            "cands_scored": 720,
+            "single_cand_batch_calls": 170
+          }
+        }
+      },
+      "vi_114": {
+        "cases": 114,
+        "solved": 114,
+        "total_ms": 3504.4,
+        "mean_ms": 30.74,
+        "p50_ms": 16.623,
+        "p95_ms": 42.895,
+        "expanded_states": 1557,
+        "policy_calls": 1168,
+        "skipped_calls": 0,
+        "policy_ms_total": 25.11,
+        "feature_ms_total": 0.0,
+        "gate_ms_total": 0.0,
+        "inference_ms_total": 25.11,
+        "phase_profile_ms": {
+          "candidate_gen_ms": 778.213,
+          "canonical_sig_ms": 157.289,
+          "duplicate_detect_ms": 1.889,
+          "duplicate_states_pruned": 500.0,
+          "exact_verify_ms": 575.143,
+          "goal_match_ms": 401.005,
+          "graph_compile_ms": 89.774,
+          "max_depth_reached": 463.0,
+          "max_queue_size": 964.0,
+          "mean_branching_factor": 110.376,
+          "operator_exec_ms": 738.387
+        },
+        "micro": {
+          "timers_ms": {
+            "feature_extract_ms": 190.429,
+            "goal_operand_ms": 112.89,
+            "policy_score_ms": 15.617
+          },
+          "counts": {
+            "goal_operand_calls": 5845,
+            "batch_calls": 1168,
+            "cands_scored": 2980,
+            "single_cand_batch_calls": 518
+          }
+        }
+      }
+    },
+    {
+      "arm": "linear_r1_fast_sparse_skip1",
+      "held_80": {
+        "cases": 80,
+        "solved": 79,
+        "total_ms": 1272.67,
+        "mean_ms": 15.908,
+        "p50_ms": 11.657,
+        "p95_ms": 34.615,
+        "expanded_states": 534,
+        "policy_calls": 185,
+        "skipped_calls": 170,
+        "policy_ms_total": 30.71,
+        "feature_ms_total": 0.0,
+        "gate_ms_total": 0.0,
+        "inference_ms_total": 28.814,
+        "phase_profile_ms": {
+          "candidate_gen_ms": 211.486,
+          "canonical_sig_ms": 31.322,
+          "duplicate_detect_ms": 0.382,
+          "duplicate_states_pruned": 95.0,
+          "exact_verify_ms": 378.18,
+          "goal_match_ms": 122.432,
+          "graph_compile_ms": 30.346,
+          "max_depth_reached": 218.0,
+          "max_queue_size": 266.0,
+          "mean_branching_factor": 73.33,
+          "operator_exec_ms": 219.773
+        },
+        "micro": {
+          "timers_ms": {
+            "goal_operand_ms": 16.03,
+            "policy_fast_total_ms": 28.178
+          },
+          "counts": {
+            "goal_operand_calls": 899,
+            "fast_calls": 185,
+            "cands_scored": 550
+          }
+        }
+      },
+      "vi_114": {
+        "cases": 114,
+        "solved": 114,
+        "total_ms": 4172.18,
+        "mean_ms": 36.598,
+        "p50_ms": 19.673,
+        "p95_ms": 75.217,
+        "expanded_states": 1557,
+        "policy_calls": 650,
+        "skipped_calls": 518,
+        "policy_ms_total": 107.395,
+        "feature_ms_total": 0.0,
+        "gate_ms_total": 0.0,
+        "inference_ms_total": 98.734,
+        "phase_profile_ms": {
+          "candidate_gen_ms": 1007.07,
+          "canonical_sig_ms": 209.285,
+          "duplicate_detect_ms": 2.502,
+          "duplicate_states_pruned": 500.0,
+          "exact_verify_ms": 710.864,
+          "goal_match_ms": 531.008,
+          "graph_compile_ms": 105.206,
+          "max_depth_reached": 463.0,
+          "max_queue_size": 964.0,
+          "mean_branching_factor": 110.376,
+          "operator_exec_ms": 869.912
+        },
+        "micro": {
+          "timers_ms": {
+            "goal_operand_ms": 34.746,
+            "policy_fast_total_ms": 95.795
+          },
+          "counts": {
+            "goal_operand_calls": 4325,
+            "fast_calls": 650,
+            "cands_scored": 2462
+          }
+        }
+      }
+    },
+    {
+      "arm": "linear_r1_fast_post_filter_multicand",
+      "held_80": {
+        "cases": 80,
+        "solved": 79,
+        "total_ms": 1450.61,
+        "mean_ms": 18.133,
+        "p50_ms": 12.412,
+        "p95_ms": 51.719,
+        "expanded_states": 538,
+        "policy_calls": 157,
+        "skipped_calls": 168,
+        "policy_ms_total": 29.677,
+        "feature_ms_total": 0.0,
+        "gate_ms_total": 0.992,
+        "inference_ms_total": 28.155,
+        "phase_profile_ms": {
+          "candidate_gen_ms": 230.972,
+          "canonical_sig_ms": 32.877,
+          "duplicate_detect_ms": 0.377,
+          "duplicate_states_pruned": 98.0,
+          "exact_verify_ms": 464.307,
+          "goal_match_ms": 138.41,
+          "graph_compile_ms": 34.495,
+          "max_depth_reached": 218.0,
+          "max_queue_size": 262.0,
+          "mean_branching_factor": 73.336,
+          "operator_exec_ms": 245.667
+        },
+        "micro": {
+          "timers_ms": {
+            "goal_operand_ms": 16.471,
+            "policy_fast_total_ms": 27.571
+          },
+          "counts": {
+            "goal_operand_calls": 664,
+            "fast_calls": 157,
+            "cands_scored": 411
+          }
+        }
+      },
+      "vi_114": {
+        "cases": 114,
+        "solved": 114,
+        "total_ms": 3913.08,
+        "mean_ms": 34.325,
+        "p50_ms": 18.608,
+        "p95_ms": 54.533,
+        "expanded_states": 1605,
+        "policy_calls": 527,
+        "skipped_calls": 576,
+        "policy_ms_total": 75.633,
+        "feature_ms_total": 0.0,
+        "gate_ms_total": 3.41,
+        "inference_ms_total": 69.786,
+        "phase_profile_ms": {
+          "candidate_gen_ms": 1008.781,
+          "canonical_sig_ms": 192.6,
+          "duplicate_detect_ms": 2.089,
+          "duplicate_states_pruned": 440.0,
+          "exact_verify_ms": 742.835,
+          "goal_match_ms": 469.24,
+          "graph_compile_ms": 101.102,
+          "max_depth_reached": 465.0,
+          "max_queue_size": 903.0,
+          "mean_branching_factor": 109.301,
+          "operator_exec_ms": 760.516
+        },
+        "micro": {
+          "timers_ms": {
+            "goal_operand_ms": 27.515,
+            "policy_fast_total_ms": 67.323
+          },
+          "counts": {
+            "goal_operand_calls": 2689,
+            "fast_calls": 527,
+            "cands_scored": 1618
+          }
+        }
+      }
+    }
+  ],
+  "trajectory_parity_dense_vs_fast_skip1": {
+    "held_80_expanded_match": true,
+    "vi_114_expanded_match": true,
+    "held_80_solved_match": true,
+    "vi_114_solved_match": true
+  }
+}

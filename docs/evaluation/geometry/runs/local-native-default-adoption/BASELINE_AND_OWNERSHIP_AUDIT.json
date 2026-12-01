@@ -1,0 +1,434 @@
+{
+  "schema": "axo-baseline-and-ownership-audit/1",
+  "run_id": "local-native-default-adoption",
+  "generated_at_utc": "2026-11-30T15:16:27Z",
+  "external_ai_calls": 0,
+  "allow_live_ai": "0",
+  "git_state": {
+    "wt3_path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\simulation-intent-slm-recovery",
+    "wt3_branch": "feat/axo-coordinated-hybrid-integration",
+    "wt3_head": "0ce3514a38f1c36048e791fca03ba141345f115d",
+    "main_head": "bc7a43436a3ac6065a1e9f21087ffaf6dcc3e200",
+    "session2_path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\dynamic-construction-planner-model2",
+    "session2_branch": "feat/geometry-capability-expansion",
+    "session2_head": "115c057c4a274efb0d0bf9b4a14bf26981133091",
+    "wt3_s2_merge_base": "492fb758ca2e041961bb477b2ca345353c657588",
+    "session2_diff_count": 83,
+    "session2_diff_files": [
+      "backend/app/ai/local_geometry_parser.py",
+      "backend/app/simulation/construction/answer_equivalence.py",
+      "backend/app/simulation/construction/bridge.py",
+      "backend/app/simulation/construction/graph.py",
+      "backend/app/simulation/construction/integration.py",
+      "backend/app/simulation/construction/objects.py",
+      "backend/app/simulation/construction/operators.py",
+      "backend/app/simulation/construction/planner.py",
+      "backend/app/simulation/construction/policy.py",
+      "backend/app/simulation/construction/presentation_adapter.py",
+      "backend/app/simulation/construction/state.py",
+      "backend/app/simulation/construction/verifier.py",
+      "backend/app/simulation/geometry_functions/registry.py",
+      "backend/tests/geometry/test_construction_registry_and_hn11.py",
+      "backend/tests/geometry/test_dynamic_construction_runtime.py",
+      "backend/tests/geometry/test_session2_final_reconciliation.py",
+      "backend/tests/geometry/test_session2_model2_compatibility.py",
+      "backend/tests/geometry/test_session2_soundness_and_maturation.py",
+      "backend/tests/geometry/test_slice1_polyhedral_and_triangle_centers.py",
+      "backend/tests/geometry/test_slice2_section_and_intersection_dynamic.py",
+      "backend/tests/geometry/test_slice3_projection_parallel_planes_dihedral.py",
+      "backend/tests/geometry/test_slice4_circumscribed_sphere_dynamic.py",
+      "docs/CODE_INDEX.md",
+      "docs/evaluation/geometry/runs/geometry-capability-expansion/AGENT_HANDOFF_STATE.md",
+      "docs/evaluation/geometry/runs/geometry-capability-expansion/DYNAMIC_CONSTRUCTION_COVERAGE.json",
+      "docs/evaluation/geometry/runs/geometry-capability-expansion/FINAL_MASTER_REPORT.md",
+      "docs/evaluation/geometry/runs/geometry-capability-expansion/GEOMETRY_ACCEPTANCE_RESULTS.json",
+      "docs/evaluation/geometry/runs/geometry-capability-expansion/GEOMETRY_CAPABILITY_MATRIX.md",
+      "docs/evaluation/geometry/runs/geometry-capability-expansion/GEOMETRY_EXPANSION_PLAN.md",
+      "docs/evaluation/geometry/runs/geometry-capability-expansion/GEOMETRY_OPERATOR_CONTRACT_REPORT.md",
+      "docs/evaluation/geometry/runs/geometry-capability-expansion/MODEL_COMPATIBILITY_HANDOFF.md",
+      "docs/evaluation/geometry/runs/geometry-capability-expansion/SCENE3D_ACCEPTANCE_REPORT.md",
+      "docs/evaluation/geometry/runs/geometry-capability-expansion/SESSION2_INTEGRATION_HANDOFF.md",
+      "docs/evaluation/geometry/runs/geometry-capability-expansion/VIETNAMESE_GEOMETRY_UNDERSTANDING_REPORT.md",
+      "docs/evaluation/geometry/runs/geometry-capability-expansion/session2_run.json",
+      "docs/evaluation/geometry/runs/geometry-capability-expansion/tools/evaluate_geometry_expansion.py",
+      "docs/evaluation/geometry/runs/geometry-capability-expansion/verified_planning_traces.jsonl",
+      "docs/evaluation/geometry/runs/geometry-construction-soundness-maturation/DETERMINISTIC_PLANNER_ABLATION.json",
+      "docs/evaluation/geometry/runs/geometry-construction-soundness-maturation/DYNAMIC_STEP_QUALITY_REPORT.md",
+      "docs/evaluation/geometry/runs/geometry-construction-soundness-maturation/EXPANDED_GEOMETRY_ACCEPTANCE.json",
+      "docs/evaluation/geometry/runs/geometry-construction-soundness-maturation/EXPERIENCE_TRACE_INTEGRITY_REPORT.json",
+      "docs/evaluation/geometry/runs/geometry-construction-soundness-maturation/FINAL_MASTER_REPORT.md",
+      "docs/evaluation/geometry/runs/geometry-construction-soundness-maturation/GOAL_DIRECTED_PLANNING_EVIDENCE.json",
+      "docs/evaluation/geometry/runs/geometry-construction-soundness-maturation/MATHEMATICAL_SOUNDNESS_AUDIT.json",
+      "docs/evaluation/geometry/runs/geometry-construction-soundness-maturation/MODEL2_COMPATIBILITY_REPORT.json",
+      "docs/evaluation/geometry/runs/geometry-construction-soundness-maturation/PRIMITIVE_CONSTRUCTION_GRAPH_REPORT.md",
+      "docs/evaluation/geometry/runs/geometry-construction-soundness-maturation/REGRESSION_RECEIPTS.json",
+      "docs/evaluation/geometry/runs/geometry-construction-soundness-maturation/SCENE3D_VERIFICATION_RECEIPTS.json",
+      "docs/evaluation/geometry/runs/geometry-construction-soundness-maturation/SESSION2_INTEGRATION_HANDOFF.md",
+      "docs/evaluation/geometry/runs/geometry-construction-soundness-maturation/SESSION_ISOLATION_AUDIT.json",
+      "docs/evaluation/geometry/runs/geometry-construction-soundness-maturation/SHARED_CONTRACT_CHANGE_PROPOSALS.md",
+      "docs/evaluation/geometry/runs/geometry-construction-soundness-maturation/run.json",
+      "docs/evaluation/geometry/runs/geometry-construction-soundness-maturation/tools/evaluate_soundness_maturation.py",
+      "docs/evaluation/geometry/runs/geometry-construction-soundness-maturation/tools/verify_scene3d_playwright_isolated.mjs",
+      "docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/ABLATION_EVIDENCE_RECONCILIATION.json",
+      "docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/ACCEPTANCE_SCOPE_AUDIT.json",
+      "docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/AUTHORITATIVE_OPERATOR_INVENTORY.json",
+      "docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/EXPERIENCE_DATA_READINESS_REPORT.json",
+      "docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/FINAL_REGRESSION_RECEIPTS.json",
+      "docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/FINAL_SESSION2_REPORT.md",
+      "docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/FINAL_SHARED_CONTRACT_HANDOFF.md",
+      "docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/KERNEL_TO_SCENE3D_IDENTITY_AUDIT.json",
+      "docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/MODEL2_ARTIFACT_COMPATIBILITY_AUDIT.json",
+      "docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/REPRODUCIBLE_SEARCH_ABLATION.json",
+      "docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/RESEARCH_METHOD_EVIDENCE.md",
+      "docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/SEARCH_OPTIMIZATION_SOUNDNESS_REPORT.md",
+      "docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/SESSION2_FINAL_HANDOFF_MANIFEST.json",
+      "docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/SESSION_ISOLATION_FINAL_AUDIT.json",
+      "docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/receipts/experience_trajectories_96_attributed.jsonl",
+      "docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/receipts/logs/01_session2_core_13_suites.log",
+      "docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/receipts/logs/02_hook_standalone_unfiltered.log",
+      "docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/receipts/logs/03_hook_standalone_filtered_policy_pin.log",
+      "docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/receipts/logs/04_docs_info_arch.log",
+      "docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/receipts/logs/05_frontend_vitest_reconciled.log",
+      "docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/receipts/logs/06_frontend_tsc_vite_build.log",
+      "docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/receipts/logs/07_playwright_webgl_isolated.log",
+      "docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/receipts/logs/08_docs_info_arch_post_reports.log",
+      "docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/receipts/playwright_scene3d_reconciled.json",
+      "docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/run.json",
+      "docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/tools/run_final_reconciliation_audit.py",
+      "docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/tools/run_regressions_and_isolation.py",
+      "docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/tools/verify_scene3d_s406_reconciled.mjs",
+      "frontend/src/simulations/domains/geometry/scene3d-session2-dynamic-expansion.test.tsx"
+    ],
+    "wt3_ahead_of_main_diff_count": 1528
+  },
+  "candidate_162_baseline": {
+    "commit": "051da8416b6ec5b626b5488168f63bbab5e0f9ca",
+    "product_commit_sha": "d4c7ff68f36bfbb0799f2300bb5d92144fd0497c",
+    "cache_version": "162",
+    "measured_so_file": 150,
+    "measured_tree_hash": "3e7b6cd9e08d9fccd09195b37c764166cdbb5038ecc5e3d9b1e4f28be0dc26a7",
+    "historical_freeze_verify": "PASS",
+    "working_tree_strict_verify_exit_code": 1,
+    "working_tree_drift_reason": "Uncommitted local-first-cutover-completion Session 1 edits (+1 file local_curved_sphere_lowering.py -> 151 files)",
+    "cache_identity_lock_verify_exit_code": 0,
+    "cache_identity_lock_verify_output": "Khoá khớp · CACHE_VERSION 162 · môi trường 6c3e27f6ca7031d9…"
+  },
+  "source_defaults_at_baseline": {
+    "HYBRID_ROUTE_MODE": "live",
+    "HYBRID_ROUTE_MODES": [
+      "live",
+      "staging-replay",
+      "local-first",
+      "local-slm",
+      "offline-lab",
+      "local-shadow",
+      "local-only-scoped",
+      "local-only-general"
+    ],
+    "LOCAL_ONLY_HYBRID_MODES": [
+      "local-slm",
+      "offline-lab",
+      "local-only-scoped",
+      "local-only-general"
+    ],
+    "AXO_DYNAMIC_CONSTRUCTION_MODE": "experimental",
+    "AXO_CONSTRUCTION_SEARCH_ENGINE": "optimized",
+    "AXO_CONSTRUCTION_EXECUTION": "process",
+    "AXO_MODEL2_ADVISOR_MODE": "off",
+    "CACHE_VERSION": "162",
+    "ROUTE_D_CACHE_POLICY": "162:route-d:dyn:6aa1f0b9bbf6"
+  },
+  "session1_construction_and_models": {
+    "session1_operator_count": 23,
+    "session1_feature_dim": 69,
+    "session1_operator_contract_hash": "dd2bb4efebf760a4",
+    "session2_operator_count": 29,
+    "session2_feature_dim": 86,
+    "session2_operator_contract_hash": "a6dd514b48a50638",
+    "model1_active": {
+      "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+      "filename": "Qwen3-0.6B-AxoV9-Q4_K_M.gguf",
+      "sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "size_bytes": 396704736,
+      "local_slm_ready_status": {
+        "localOnlyMode": true,
+        "localSlmReady": true,
+        "localSlmModel": "qwen3-0.6b-axo-v9-q4_k_m",
+        "extractionBackend": "local_slm_v9",
+        "runtimePlatform": "win-cpu-x64",
+        "model1SemanticFingerprint": "a4741eedb08e99dc2604fb50d11bd746bdefa4bee4b1b6b8c64a725a775c2fcd"
+      }
+    },
+    "model1_rollback": {
+      "model_key": "qwen3-0.6b-axo-v7-q4_k_m",
+      "filename": "Qwen3-0.6B-AxoV7-Q4_K_M.gguf",
+      "sha256": "36e784d135627225e0b9c11b097c9a36222ee1e0e3f6f1d6116cc3060ac5e148",
+      "size_bytes": 396704736
+    }
+  },
+  "wt3_uncommitted_files_audit": {
+    "count": 33,
+    "all_valid_session1_work": true,
+    "overlap_with_session2_branch_diff": [],
+    "overlap_count": 0,
+    "files": [
+      {
+        "git_status": " M",
+        "path": "backend/app/ai/adaptive_input_router.py",
+        "exists": true,
+        "sha256": "bf5dff818b2e839bf644512340fded806ad1a032b4f845941757db478c9468f4",
+        "session_owner": "Session 1 (local-first-cutover-completion)"
+      },
+      {
+        "git_status": " M",
+        "path": "backend/app/ai/hybrid_offline.py",
+        "exists": true,
+        "sha256": "b6f417c5a85ccd9b9ff98b898124023570741557aa6263c8e88fb9a669c2af1d",
+        "session_owner": "Session 1 (local-first-cutover-completion)"
+      },
+      {
+        "git_status": " M",
+        "path": "backend/app/ai/typed_fact_next_extraction.py",
+        "exists": true,
+        "sha256": "1b789de24795ca872db812ed766d5d866630be5303067a33090fad292b4d8eb1",
+        "session_owner": "Session 1 (local-first-cutover-completion)"
+      },
+      {
+        "git_status": " M",
+        "path": "backend/cache_identity.lock.json",
+        "exists": true,
+        "sha256": "c498ce4be55ec2025220280eb3cdab410cc37f9f9c8273b6a452b9cc43f492a5",
+        "session_owner": "Session 1 (local-first-cutover-completion)"
+      },
+      {
+        "git_status": "??",
+        "path": "backend/app/ai/local_curved_sphere_lowering.py",
+        "exists": true,
+        "sha256": "3c55841e2fdd563c667d8ad88d5dddf3d6ab1e4fe53b7584ebe0faeffc54635a",
+        "session_owner": "Session 1 (local-first-cutover-completion)"
+      },
+      {
+        "git_status": "??",
+        "path": "backend/scripts/build_local_first_acceptance_manifest.py",
+        "exists": true,
+        "sha256": "77ddcc0c42e9758b5bfaa30031c1f65b4eef5829d5328a56e8cc3738199f25b5",
+        "session_owner": "Session 1 (local-first-cutover-completion)"
+      },
+      {
+        "git_status": "??",
+        "path": "backend/scripts/extract_construction_scientific_traces.py",
+        "exists": true,
+        "sha256": "55e843f6acf57fe9a770d6cac6a0167ca3de2b275a00ad28d4e670f5434ecce1",
+        "session_owner": "Session 1 (local-first-cutover-completion)"
+      },
+      {
+        "git_status": "??",
+        "path": "backend/scripts/manage_model_artifacts.py",
+        "exists": true,
+        "sha256": "2955f883a3caa09e23c6c389795a12495236390b9b190c3809865c4c160282b0",
+        "session_owner": "Session 1 (local-first-cutover-completion)"
+      },
+      {
+        "git_status": "??",
+        "path": "backend/scripts/verify_linux_model_provisioning.py",
+        "exists": true,
+        "sha256": "e9b49d2709ded36035b527918394c304d13967abd1f13420ff624b713808f402",
+        "session_owner": "Session 1 (local-first-cutover-completion)"
+      },
+      {
+        "git_status": "??",
+        "path": "backend/tests/geometry/test_local_first_cutover_completion.py",
+        "exists": true,
+        "sha256": "bf553676d0f61f17ab4ebca9726b7bcc394a2c4ba3841f19d880b11f334002e9",
+        "session_owner": "Session 1 (local-first-cutover-completion)"
+      },
+      {
+        "git_status": "??",
+        "path": "backend/tests/geometry/test_model_artifact_management.py",
+        "exists": true,
+        "sha256": "61bc0d03a8af6fb72ee0e7ca4b2bf7b95249b4360ee665abcc9df1f33c156897",
+        "session_owner": "Session 1 (local-first-cutover-completion)"
+      },
+      {
+        "git_status": "??",
+        "path": "docs/evaluation/geometry/runs/local-first-cutover-completion/AGENT_HANDOFF_STATE.md",
+        "exists": true,
+        "sha256": "82a40148b6a680f0a8de6ebec6830fa894d3ae920d47a2c117c857f7a2c5235c",
+        "session_owner": "Session 1 (local-first-cutover-completion)"
+      },
+      {
+        "git_status": "??",
+        "path": "docs/evaluation/geometry/runs/local-first-cutover-completion/BASELINE_162_VERIFICATION.json",
+        "exists": true,
+        "sha256": "b5f7db13d22f8ae94515635db115fec5f395e16600c4bee1f615b4443fedb1b2",
+        "session_owner": "Session 1 (local-first-cutover-completion)"
+      },
+      {
+        "git_status": "??",
+        "path": "docs/evaluation/geometry/runs/local-first-cutover-completion/CONSTRUCTION_EXECUTION_TRACES.json",
+        "exists": true,
+        "sha256": "6ef5e01e05fc0eb45839268ff736b6bd0008c1101278b579424625a5615d4c0a",
+        "session_owner": "Session 1 (local-first-cutover-completion)"
+      },
+      {
+        "git_status": "??",
+        "path": "docs/evaluation/geometry/runs/local-first-cutover-completion/CONSTRUCTION_METHOD_EXECUTION_EVIDENCE.md",
+        "exists": true,
+        "sha256": "b508a9119e1a311f78a350ec0a01cb0590d13dbc7b203c938f5206d0198db2ce",
+        "session_owner": "Session 1 (local-first-cutover-completion)"
+      },
+      {
+        "git_status": "??",
+        "path": "docs/evaluation/geometry/runs/local-first-cutover-completion/FINAL_DEFAULT_ADOPTION_DECISION_MATRIX.json",
+        "exists": true,
+        "sha256": "ce07df49669137f58cb877e66787bb0f0bc57d4e6ea55221c159680e03dcd9af",
+        "session_owner": "Session 1 (local-first-cutover-completion)"
+      },
+      {
+        "git_status": "??",
+        "path": "docs/evaluation/geometry/runs/local-first-cutover-completion/FINAL_MASTER_REPORT.md",
+        "exists": true,
+        "sha256": "d7b060a47a1f274bd54f9fe7eaf3f6a2ed98969e71fd1c01773b1650990ac73a",
+        "session_owner": "Session 1 (local-first-cutover-completion)"
+      },
+      {
+        "git_status": "??",
+        "path": "docs/evaluation/geometry/runs/local-first-cutover-completion/LINUX_MODEL_PROVISIONING_REPORT.json",
+        "exists": true,
+        "sha256": "171e46741e8dc5ebc9234dd7f6f985aaef7e2c9095752a55b07731c51f0ea45f",
+        "session_owner": "Session 1 (local-first-cutover-completion)"
+      },
+      {
+        "git_status": "??",
+        "path": "docs/evaluation/geometry/runs/local-first-cutover-completion/LIVE_FALLBACK_ROOT_CAUSE_MATRIX.json",
+        "exists": true,
+        "sha256": "06da02174b4f3ca9d409f958ef9ffe5ea23c76c3c75e1e46cbacb2337dd0af66",
+        "session_owner": "Session 1 (local-first-cutover-completion)"
+      },
+      {
+        "git_status": "??",
+        "path": "docs/evaluation/geometry/runs/local-first-cutover-completion/LOCAL_FIRST_ACCEPTANCE_MANIFEST.json",
+        "exists": true,
+        "sha256": "348133907893d0a0b37697e764eb51360362045c11ba26265f1347d94deca196",
+        "session_owner": "Session 1 (local-first-cutover-completion)"
+      },
+      {
+        "git_status": "??",
+        "path": "docs/evaluation/geometry/runs/local-first-cutover-completion/LOCAL_FIRST_ACCEPTANCE_PREREGISTRATION.md",
+        "exists": true,
+        "sha256": "3a17dc5bcdb1eaa7ffe661a3296438e20f7549984901a102cd9a219577ac3897",
+        "session_owner": "Session 1 (local-first-cutover-completion)"
+      },
+      {
+        "git_status": "??",
+        "path": "docs/evaluation/geometry/runs/local-first-cutover-completion/LOCAL_FIRST_OFFLINE_ACCEPTANCE.json",
+        "exists": true,
+        "sha256": "6e03aab9f6c6a4d6f3077c4db497ac422e6993fd3cade58901f2a018bfa50354",
+        "session_owner": "Session 1 (local-first-cutover-completion)"
+      },
+      {
+        "git_status": "??",
+        "path": "docs/evaluation/geometry/runs/local-first-cutover-completion/MODEL2_FEATURE_AND_POLICY_SPEC.md",
+        "exists": true,
+        "sha256": "f6575412b4e079fa7bd560867b5a1ad50746d9e576f454613697d342bd913188",
+        "session_owner": "Session 1 (local-first-cutover-completion)"
+      },
+      {
+        "git_status": "??",
+        "path": "docs/evaluation/geometry/runs/local-first-cutover-completion/MODEL_ARTIFACT_INVENTORY.json",
+        "exists": true,
+        "sha256": "bb8daba12757c901193d6317fd7114f782b3a5f2347c74bc2c09963f2675043d",
+        "session_owner": "Session 1 (local-first-cutover-completion)"
+      },
+      {
+        "git_status": "??",
+        "path": "docs/evaluation/geometry/runs/local-first-cutover-completion/MODEL_BACKUP_RESTORE_REPORT.json",
+        "exists": true,
+        "sha256": "00777c44bbda0b32d08b842e8d69bdd7d46c31d2695f16f70d4de0027cb4cebc",
+        "session_owner": "Session 1 (local-first-cutover-completion)"
+      },
+      {
+        "git_status": "??",
+        "path": "docs/evaluation/geometry/runs/local-first-cutover-completion/PRODUCT_GEOMETRY_SCOPE_CONTRACT.md",
+        "exists": true,
+        "sha256": "90a88777c7e9228715bda6ab202357fb26b01c8d66f7c65ab0531403dd244841",
+        "session_owner": "Session 1 (local-first-cutover-completion)"
+      },
+      {
+        "git_status": "??",
+        "path": "docs/evaluation/geometry/runs/local-first-cutover-completion/PUBLICATION_OWNER_DECISION_PACKAGE.md",
+        "exists": true,
+        "sha256": "a294ef65473e7b7263e363cad8e964288aa40a4093ddd3332b930a5787799ddd",
+        "session_owner": "Session 1 (local-first-cutover-completion)"
+      },
+      {
+        "git_status": "??",
+        "path": "docs/evaluation/geometry/runs/local-first-cutover-completion/SCIENTIFIC_REPRODUCIBILITY_HANDOFF.md",
+        "exists": true,
+        "sha256": "e4b7f08a53700062b0cf15af65a4d04f90429fbcc26dbdedaa3c779d81ffe9f9",
+        "session_owner": "Session 1 (local-first-cutover-completion)"
+      },
+      {
+        "git_status": "??",
+        "path": "docs/evaluation/geometry/runs/local-first-cutover-completion/SESSION2_CONTRACT_HANDOFF.md",
+        "exists": true,
+        "sha256": "ab0a8f35c0282eef16ff38724b1f6cf37e259238cb4218d01c4bd694fb21b64c",
+        "session_owner": "Session 1 (local-first-cutover-completion)"
+      },
+      {
+        "git_status": "??",
+        "path": "docs/evaluation/geometry/runs/local-first-cutover-completion/TYPED_FACT_CONTRACT_CLOSURE_REPORT.md",
+        "exists": true,
+        "sha256": "35aa037cd4faae871a5cd041fe3970ac6078fd6ca865a24769f3d1230b3fed02",
+        "session_owner": "Session 1 (local-first-cutover-completion)"
+      },
+      {
+        "git_status": "??",
+        "path": "docs/evaluation/geometry/runs/local-first-cutover-completion/UNIFIED_MODEL_ARTIFACT_MANIFEST.json",
+        "exists": true,
+        "sha256": "7981e4e79b86772412a4d05c9b989b41ac040c940e59474227b09313c1cca6c1",
+        "session_owner": "Session 1 (local-first-cutover-completion)"
+      },
+      {
+        "git_status": "??",
+        "path": "docs/evaluation/geometry/runs/local-first-cutover-completion/VPS_MODEL_STORAGE_GUIDE.md",
+        "exists": true,
+        "sha256": "3543b5622f0aa14ec62532f2307ad53a6e41fc03174485a2cb41d600e1ca4d1e",
+        "session_owner": "Session 1 (local-first-cutover-completion)"
+      },
+      {
+        "git_status": "??",
+        "path": "docs/evaluation/geometry/runs/local-first-cutover-completion/run.json",
+        "exists": true,
+        "sha256": "bd08b7782461815224c60d55b95d786cbd1e2788917241c738d2d78864782ab7",
+        "session_owner": "Session 1 (local-first-cutover-completion)"
+      }
+    ]
+  },
+  "ownership_rules": {
+    "session1_writable_paths": [
+      "backend/app/main.py",
+      "backend/app/ai/adaptive_input_router.py",
+      "backend/app/ai/hybrid_offline.py",
+      "backend/app/ai/local_curved_sphere_lowering.py",
+      "backend/app/ai/slm_verified_normalizer.py",
+      "backend/app/ai/local_slm_runtime.py",
+      "backend/app/ai/local_slm_extractor.py",
+      "backend/app/ai/typed_fact_next_extraction.py",
+      "backend/.env.example",
+      "docker-compose.yml",
+      "backend/cache_identity.lock.json",
+      "backend/tests/ (Session 1 tests only)",
+      "docs/evaluation/geometry/runs/local-native-default-adoption/"
+    ],
+    "session2_strictly_readonly_paths": [
+      "backend/app/simulation/construction/**",
+      "backend/app/ai/local_geometry_parser.py",
+      "backend/app/simulation/geometry_functions/registry.py",
+      "docs/CODE_INDEX.md",
+      "docs/evaluation/geometry/runs/geometry-capability-expansion/**",
+      "docs/evaluation/geometry/runs/geometry-construction-soundness-maturation/**",
+      "docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/**"
+    ]
+  }
+}

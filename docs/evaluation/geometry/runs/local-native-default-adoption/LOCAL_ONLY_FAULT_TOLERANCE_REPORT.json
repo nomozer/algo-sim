@@ -1,0 +1,138 @@
+{
+  "schema": "axo-local-only-fault-tolerance-report/1",
+  "tested_at_utc": "2026-11-30T17:24:13.711294Z",
+  "route_mode": "local-only-scoped",
+  "allow_live_ai": 0,
+  "external_ai_calls": 0,
+  "total_scenarios": 14,
+  "passed_scenarios": 14,
+  "failed_scenarios": 0,
+  "leak_scan_violations": 0,
+  "verdict": "PASS",
+  "scenarios": [
+    {
+      "scenario_id": "01_missing_gemini_api_key",
+      "passed": true,
+      "leak_count": 0,
+      "parser_status": "SERVED",
+      "slm_status": "SERVED",
+      "provider_calls": 0
+    },
+    {
+      "scenario_id": "02_internet_socket_blocked",
+      "passed": true,
+      "leak_count": 0,
+      "outbound_socket_attempts": 0
+    },
+    {
+      "scenario_id": "03_dns_resolution_blocked",
+      "passed": true,
+      "leak_count": 0,
+      "external_dns_attempts": 0
+    },
+    {
+      "scenario_id": "04_allow_live_ai_0_never_falls_back_on_gap",
+      "passed": true,
+      "leak_count": 0,
+      "http_status": 200,
+      "route_d_status": "REFUSED",
+      "provider_calls": 0
+    },
+    {
+      "scenario_id": "05_missing_model1_gguf",
+      "passed": true,
+      "leak_count": 0,
+      "parser_http": 200,
+      "parser_status": "SERVED",
+      "slm_http": 503,
+      "slm_reason_code": "MODEL_RUNTIME_UNAVAILABLE",
+      "cache_control": "no-store"
+    },
+    {
+      "scenario_id": "06_corrupt_model1_checksum",
+      "passed": true,
+      "leak_count": 0,
+      "parser_http": 200,
+      "slm_http": 503,
+      "slm_reason_code": "MODEL_CHECKSUM_MISMATCH",
+      "cache_control": "no-store"
+    },
+    {
+      "scenario_id": "07_missing_llama_server_binary",
+      "passed": true,
+      "leak_count": 0,
+      "parser_http": 200,
+      "slm_http": 503,
+      "slm_reason_code": "MODEL_RUNTIME_UNAVAILABLE",
+      "cache_control": "no-store"
+    },
+    {
+      "scenario_id": "08_runtime_crash_and_recovery",
+      "passed": true,
+      "leak_count": 0,
+      "pid_before_kill": 7300,
+      "pid_after_respawn": 15260,
+      "recovery_http": 200,
+      "recovery_status": "SERVED"
+    },
+    {
+      "scenario_id": "09_model_inference_timeout_504",
+      "passed": true,
+      "leak_count": 0,
+      "http_status": 504,
+      "reason_code": "LOCAL_SLM_TIMEOUT",
+      "cache_control": "no-store"
+    },
+    {
+      "scenario_id": "10_invalid_local_slm_model_key",
+      "passed": true,
+      "leak_count": 0,
+      "http_status": 503,
+      "reason_code": "INVALID_LOCAL_SLM_MODEL",
+      "cache_control": "no-store"
+    },
+    {
+      "scenario_id": "11_malformed_json_from_model1",
+      "passed": true,
+      "leak_count": 0,
+      "http_status": 502,
+      "route_d_status": null,
+      "reason_code": "LOCAL_SLM_RESPONSE_INVALID",
+      "provider_calls": 0
+    },
+    {
+      "scenario_id": "12_ungrounded_hallucinated_fact_blocked",
+      "passed": true,
+      "leak_count": 0,
+      "http_status": 200,
+      "route_d_status": "REFUSED",
+      "reason_code": null
+    },
+    {
+      "scenario_id": "13_missing_contra_oos_and_local_ocr_gate",
+      "passed": true,
+      "leak_count": 0,
+      "missing_status": "REFUSED",
+      "missing_cat": "capability_gap",
+      "contra_status": "REFUSED",
+      "contra_cat": "geometry_generation_failed",
+      "oos_status": "unsupported",
+      "oos_code": "gate_out_of_scope",
+      "image_ocr_http": 503,
+      "image_ocr_code": "LOCAL_ONLY_CLOUD_VISION_DISABLED",
+      "pdf_prepare_http": 200,
+      "pdf_vlm_calls": 0,
+      "docx_prepare_http": 200,
+      "docx_vlm_calls": 0
+    },
+    {
+      "scenario_id": "14_cache_identity_isolation_and_invalid_off_503",
+      "passed": true,
+      "leak_count": 0,
+      "stale_live_cache_header": "miss",
+      "served_answer_clean": true,
+      "off_http": 503,
+      "off_reason_code": "INVALID_HYBRID_ROUTE_MODE"
+    }
+  ]
+}

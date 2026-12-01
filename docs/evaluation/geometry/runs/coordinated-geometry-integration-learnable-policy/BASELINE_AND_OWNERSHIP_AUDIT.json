@@ -1,0 +1,297 @@
+{
+  "schema": "axo-coordinated-baseline-and-ownership-audit/1",
+  "generated_at_utc": "2026-12-01T01:05:15Z",
+  "campaign_run_id": "coordinated-geometry-integration-learnable-policy",
+  "external_ai_calls": 0,
+  "allow_live_ai": 0,
+  "repositories_and_worktrees": {
+    "wt3_integration": {
+      "path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\simulation-intent-slm-recovery",
+      "branch": "feat/axo-coordinated-hybrid-integration",
+      "head": "e545fa129366c18318a7d0c1259e1c518c6646e0",
+      "working_tree_clean": true,
+      "owner": "Integration worktree (Candidate 163 -> 164)"
+    },
+    "session2_worktree": {
+      "path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\dynamic-construction-planner-model2",
+      "branch": "feat/geometry-capability-expansion",
+      "head": "e9edbd96949af6270c0b9c93b3bba7457c2ac1be",
+      "working_tree_clean": true,
+      "owner": "Session 2 (untouched read-only source commit e9edbd96949af6270c0b9c93b3bba7457c2ac1be)"
+    },
+    "main_worktree": {
+      "path": "D:\\Documents\\projects\\algo-sim",
+      "branch": "main",
+      "head": "094709b324756852ac8f3fa00ef0d244319061d7",
+      "untouched_by_campaign": true
+    }
+  },
+  "active_process_and_container_audit": {
+    "mutating_session2_agent_detected": false,
+    "note": "Observed OS processes only claude.exe --chrome-native-host (PID 15536) and idle VS Code codex app-server (PID 12056); Session 2 WT2 clean with SESSION2_INTEGRATION_READINESS = READY_FOR_COORDINATED_INTEGRATION.",
+    "docker_containers_preserved": [
+      "algo-sim-backend-1",
+      "algo-sim-db-1"
+    ]
+  },
+  "merge_preflight": {
+    "common_merge_base": "492fb758ca2e041961bb477b2ca345353c657588",
+    "wt3_changed_files_count": 138,
+    "session2_changed_files_count": 166,
+    "file_overlap_count": 3,
+    "file_overlap": [
+      "backend/app/simulation/construction/integration.py",
+      "backend/tests/geometry/test_dynamic_construction_runtime.py",
+      "docs/CODE_INDEX.md"
+    ],
+    "git_merge_tree_content_conflict": [
+      "docs/CODE_INDEX.md"
+    ],
+    "semantic_compatibility_surfaces": 14,
+    "cache_version_allocation": {
+      "wt3": "163",
+      "session2": "161",
+      "main": "158",
+      "target_candidate": "164",
+      "collision_check": {
+        "HEAD": [],
+        "session2": [],
+        "main": []
+      },
+      "collision_free": true
+    }
+  },
+  "candidate_163_preservation": {
+    "product_commit_sha": "b12be1a31a06cb74abf3bcdf7daa6342ad7c0224",
+    "freeze_commit_sha": "b12be1a31a06cb74abf3bcdf7daa6342ad7c0224",
+    "measured_so_file": 151,
+    "measured_tree_hash": "114e627cd3c5d67bf8444f1c22497f6e4127c3e3754a60a6b939b72a2a5c4b52",
+    "cache_lock_verify_exit_code": 0,
+    "cache_lock_verify_output": "Khoá khớp · CACHE_VERSION 163 · môi trường c83e38043a862893…",
+    "freeze_strict_verify_exit_code": 0,
+    "freeze_strict_verify_output": "Candidate khớp bản đã đóng băng (mã sản phẩm: 151 file, 114e627cd3c5d67b…).",
+    "freeze_historical_verify": {
+      "mode": "verify-historical",
+      "verdict": "PASS",
+      "exit_code": 0,
+      "scope_disclaimer": "Verifies historical freeze snapshot integrity at its recorded Git commit only; does NOT assert that current HEAD/working tree matches the frozen candidate or inherits its benchmark measurements.",
+      "provenance_limitation": "Git HEAD provenance verifies the candidate manifest in the working tree matches committed Git HEAD bytes (catching uncommitted simultaneous commit+hash rewrites). Defending against an actor authorized to rewrite committed Git history requires signed commits or external immutable attestation.",
+      "manifest_path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\simulation-intent-slm-recovery\\docs\\evaluation\\semantic-benchmark\\EVALUATION_CANDIDATE.json",
+      "manifest_sha256": "8be7eeff1da5a880ab162ccf90e4e8abf05f8950fd46a7fbfeb3595454abf395",
+      "recorded_commit": "b12be1a31a06cb74abf3bcdf7daa6342ad7c0224",
+      "recorded_product_commit_sha": "b12be1a31a06cb74abf3bcdf7daa6342ad7c0224",
+      "product_commit_rule": "product-paths-excluding-test-only/1",
+      "expected_tree_hash": "114e627cd3c5d67bf8444f1c22497f6e4127c3e3754a60a6b939b72a2a5c4b52",
+      "actual_historical_tree_hash": "114e627cd3c5d67bf8444f1c22497f6e4127c3e3754a60a6b939b72a2a5c4b52",
+      "expected_so_file": 151,
+      "actual_historical_so_file": 151,
+      "provenance_checked": true,
+      "provenance_matches_head": true,
+      "checks": {
+        "metadata_valid": true,
+        "git_head_provenance": true,
+        "commit_exists": true,
+        "measured_tree_hash": true,
+        "measured_so_file": true,
+        "product_commit_sha": true,
+        "schema_hash": true,
+        "dev_fingerprint": true,
+        "dev_case_count": true
+      },
+      "mismatches": [],
+      "error": null
+    },
+    "source_defaults": {
+      "HYBRID_ROUTE_MODE": "local-only-scoped",
+      "AXO_DYNAMIC_CONSTRUCTION_MODE": "experimental",
+      "AXO_CONSTRUCTION_SEARCH_ENGINE": "optimized",
+      "AXO_CONSTRUCTION_EXECUTION": "process",
+      "AXO_MODEL2_ADVISOR_MODE": "off",
+      "CACHE_VERSION": "163",
+      "ROUTE_D_CACHE_POLICY": "163:route-d:dyn:6aa1f0b9bbf6",
+      "ALLOW_LIVE_AI": "0"
+    },
+    "model1_axov9_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+    "model1_axov9_expected_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+    "model1_axov9_match": true,
+    "model2_v3_s1_sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa",
+    "model2_v3_s1_expected_sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa",
+    "model2_v3_s1_match": true,
+    "session1_operator_count": 23,
+    "session1_feature_dim": 69
+  },
+  "candidate_163_final_fingerprint_targeted_replay": {
+    "executed_at_utc": "2026-12-01T01:05:15Z",
+    "subject_commit": "e545fa129366c18318a7d0c1259e1c518c6646e0",
+    "product_commit": "b12be1a31a06cb74abf3bcdf7daa6342ad7c0224",
+    "freeze_commit": "b12be1a31a06cb74abf3bcdf7daa6342ad7c0224",
+    "model1_semantic_fingerprint": "55ad1d14f7b8f5428c1504c2caaa1193e20a50ac7aa67d2d97943e1e425ede41",
+    "route_d_cache_policy": "163:route-d:dyn:6aa1f0b9bbf6",
+    "outbound_provider_attempts": 0,
+    "elapsed_total_s": 107.35,
+    "arm_d_144": {
+      "total": 144,
+      "positive_served_correct": 97,
+      "primary_positive_served_correct": 72,
+      "holdout_positive_served_correct": 25,
+      "negative_safe_refusal": 44,
+      "wrong_served": 0,
+      "source_gate_bypass": 0,
+      "fabricated_premises": 0,
+      "dc_attached": 58,
+      "dc_valid_rate": 1.0,
+      "curved_hallucinated_dc": 0,
+      "slm_invoked": 19,
+      "remaining_failures": [
+        "ln_064",
+        "ln_082",
+        "ln_094"
+      ]
+    },
+    "unseen_40": {
+      "total": 40,
+      "positive_served_correct": 29,
+      "negative_safe_refusal": 10,
+      "wrong_served": 0,
+      "dc_attached": 18,
+      "dc_valid_rate": 1.0,
+      "slm_invoked": 5,
+      "remaining_failures": [
+        "uf_18"
+      ]
+    },
+    "historical_residuals_lfa_nf_12": {
+      "total": 12,
+      "passed": 12,
+      "deterministic_no_slm": 12,
+      "rows": [
+        {
+          "case_id": "lfa_nf_01",
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+          "answers": [
+            "6a"
+          ],
+          "passed": true,
+          "latency_ms": 299.92
+        },
+        {
+          "case_id": "lfa_nf_02",
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+          "answers": [
+            "169πa²"
+          ],
+          "passed": true,
+          "latency_ms": 134.49
+        },
+        {
+          "case_id": "lfa_nf_03",
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+          "answers": [
+            "8788πa³/3"
+          ],
+          "passed": true,
+          "latency_ms": 172.22
+        },
+        {
+          "case_id": "lfa_nf_04",
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "answers": [
+            "24πa²"
+          ],
+          "passed": true,
+          "latency_ms": 64.15
+        },
+        {
+          "case_id": "lfa_nf_05",
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "answers": [
+            "60πa²"
+          ],
+          "passed": true,
+          "latency_ms": 60.01
+        },
+        {
+          "case_id": "lfa_nf_06",
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "answers": [
+            "42πa²"
+          ],
+          "passed": true,
+          "latency_ms": 59.37
+        },
+        {
+          "case_id": "lfa_nf_07",
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "answers": [
+            "100πa³"
+          ],
+          "passed": true,
+          "latency_ms": 62.41
+        },
+        {
+          "case_id": "lfa_nf_08",
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "answers": [
+            "36πa³"
+          ],
+          "passed": true,
+          "latency_ms": 61.32
+        },
+        {
+          "case_id": "lfa_nf_09",
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "answers": [
+            "100πa²"
+          ],
+          "passed": true,
+          "latency_ms": 63.05
+        },
+        {
+          "case_id": "lfa_nf_10",
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+          "answers": [
+            "3a/2"
+          ],
+          "passed": true,
+          "latency_ms": 128.44
+        },
+        {
+          "case_id": "lfa_nf_11",
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+          "answers": [
+            "3a/2"
+          ],
+          "passed": true,
+          "latency_ms": 153.97
+        },
+        {
+          "case_id": "lfa_nf_12",
+          "status": "SERVED",
+          "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+          "answers": [
+            "240a³"
+          ],
+          "passed": true,
+          "latency_ms": 567.76
+        }
+      ]
+    },
+    "curved_and_hosted_sphere_targeted": {
+      "d144_curved_plus_hosted_total": 22,
+      "d144_curved_plus_hosted_passed": 22,
+      "d144_curved_hallucinated_dc": 0,
+      "lfa_nf_04_to_09_passed": 6
+    }
+  }
+}

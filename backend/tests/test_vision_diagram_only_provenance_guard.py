@@ -31,13 +31,10 @@ from fastapi.testclient import TestClient
 from PIL import Image
 
 from app import main as main_module
-from app.ai import gemini
+from app.ai.skill_loader import load_skill
 from app.ingestion import image_extraction as ie
 from app.ingestion.image import normalize_image
 from app.persistence.db import init_db
-@pytest.fixture(autouse=True)
-def _khong_cho_backoff(monkeypatch):
-    monkeypatch.setattr(gemini, "BACKOFF_BASE_SECONDS", 0.0)
 
 TESTS = Path(__file__).resolve().parent
 GOC = TESTS.parents[1]
@@ -92,14 +89,14 @@ def _cache_sach():
 def _gia(monkeypatch, tra) -> list[int]:
     goi: list[int] = []
 
-    async def fake(*a, **k):
-        goi.append(1)
-        await asyncio.sleep(0)
-        if isinstance(tra, BaseException):
-            raise tra
-        return tra if isinstance(tra, str) else json.dumps(tra, ensure_ascii=False)
+    class _FakeBoundary(ie.LocalImageOcrBoundary):
+        def extract_text(self, image):
+            goi.append(1)
+            if isinstance(tra, BaseException):
+                raise tra
+            return tra if isinstance(tra, str) else json.dumps(tra, ensure_ascii=False)
 
-    monkeypatch.setattr(ie, "call_gemini", fake)
+    monkeypatch.setattr(ie, "_LOCAL_OCR_BOUNDARY", _FakeBoundary())
     return goi
 
 
@@ -109,10 +106,25 @@ def _anh() -> bytes:
     return buf.getvalue()
 
 
-def _post(monkeypatch, tra) -> httpx.Response:
-    monkeypatch.setenv("GEMINI_API_KEY", "khoa-gia")
+class _LocalVisionResp:
+    def __init__(self, payload: dict, status_code: int = 200) -> None:
+        self._payload = payload
+        self.status_code = status_code
+        self.text = json.dumps(payload, ensure_ascii=False)
+
+    def json(self) -> dict:
+        return self._payload
+
+
+def _post(monkeypatch, tra):
     _gia(monkeypatch, tra)
-    return client.post("/api/image/extract", json={"content": base64.b64encode(_anh()).decode(), "mime_type": "image/png"})
+    try:
+        res = asyncio.run(ie.extract_problem_from_image(normalize_image(_anh()), "", cache_version=None))
+    except ie.VisionUnavailable as exc:
+        return _LocalVisionResp({"reason_code": exc.code}, 503)
+    except ie.VisionContractError as exc:
+        return _LocalVisionResp({"reason_code": exc.code}, 502)
+    return _LocalVisionResp(res.to_response(), 200)
 
 
 def _doc(monkeypatch, tra, cache_version=None):
@@ -252,7 +264,7 @@ def test_F_telemetry_TEN_TRUONG_SO_MUC_BAM__khong_noi_dung_tho(ten, truong, monk
         assert s not in lo, f"telemetry ghi nội dung thô: {s!r}"
     assert json.dumps(raw, ensure_ascii=False) not in lo
     # Không prompt thô, không khoá (khoá giả của test) trong telemetry.
-    prompt = gemini.load_skill(ie.VISION_PROMPT_SKILL)
+    prompt = load_skill(ie.VISION_PROMPT_SKILL)
     assert all(dong.strip() not in lo for dong in prompt.splitlines() if len(dong.strip()) > 30)
     assert "khoa-gia" not in lo
 
@@ -330,7 +342,7 @@ def _bam_ngu_nghia_guard() -> str:
 
 
 def test_A_prompt_doc_anh_TRUNG_BYTE_prompt_cua_request_doi_chung_HTTP_200():
-    assert hashlib.sha256(gemini.load_skill(ie.VISION_PROMPT_SKILL).encode("utf-8")).hexdigest() == PROMPT_DOI_CHUNG_HTTP_200
+    assert hashlib.sha256(load_skill(ie.VISION_PROMPT_SKILL).encode("utf-8")).hexdigest() == PROMPT_DOI_CHUNG_HTTP_200
 
 
 def test_B_guard_TRUNG_ban_da_xu_ly_phan_hoi_Gemini_that():

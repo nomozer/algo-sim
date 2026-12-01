@@ -21,7 +21,7 @@ import unicodedata
 import pytest
 from PIL import Image
 
-from app.ai import gemini
+from app.ai.skill_loader import load_skill
 from app.ingestion import image_extraction as ie
 from app.ingestion.image import normalize_image
 
@@ -76,17 +76,14 @@ def _run(coro):
 def _gia(monkeypatch, tra):
     goi: list[dict] = []
 
-    async def fake(api_key, system_prompt, user_text, response_schema=None,
-                   temperature=0.2, image=None, **kw):
-        goi.append({"system_prompt": system_prompt, "user_text": user_text,
-                    "response_schema": response_schema, "temperature": temperature,
-                    "image": image, **kw})
-        await asyncio.sleep(0)
-        if isinstance(tra, BaseException):
-            raise tra
-        return tra if isinstance(tra, str) else json.dumps(tra, ensure_ascii=False)
+    class _FakeBoundary(ie.LocalImageOcrBoundary):
+        def extract_text(self, image):
+            goi.append({"image": {"mime_type": image.mime_type, "data": base64.b64encode(image.data).decode("ascii")}})
+            if isinstance(tra, BaseException):
+                raise tra
+            return tra if isinstance(tra, str) else json.dumps(tra, ensure_ascii=False)
 
-    monkeypatch.setattr(ie, "call_gemini", fake)
+    monkeypatch.setattr(ie, "_LOCAL_OCR_BOUNDARY", _FakeBoundary())
     return goi
 
 
@@ -174,10 +171,9 @@ def test_luoc_do_gui_Gemini_KHOP_model_Pydantic():
         assert set(con["properties"]) == set(model.model_fields) == set(con["required"])
 
 
-def test_luoc_do_nam_trong_dialect_Gemini_KHONG_bi_bo():
-    """`_sanitize_gemini_schema` trả `None` cho lược đồ có `$ref` — tức provider sẽ
-    chạy KHÔNG lược đồ. Lược đồ đọc ảnh phải đi qua nguyên vẹn."""
-    assert gemini._sanitize_gemini_schema(ie.VISION_RESPONSE_SCHEMA) == ie.VISION_RESPONSE_SCHEMA
+def test_luoc_do_khong_con_ref_hay_defs():
+    assert "$ref" not in json.dumps(ie.VISION_RESPONSE_SCHEMA)
+    assert "$defs" not in json.dumps(ie.VISION_RESPONSE_SCHEMA)
 
 
 # ── ② phán quyết tất định ──────────────────────────────────────
@@ -256,10 +252,10 @@ def test_ten_tep_KHONG_the_vao_khoa_cache():
     ident = ie.vision_identity("95")
     assert set(ident) == {"vision_model_identity", "vision_prompt_version", "vision_schema_version",
                           "semantic_prompt_version", "cache_version"}
-    assert ident["vision_model_identity"] == gemini.MODEL
+    assert ident["vision_model_identity"] == ie.LOCAL_VISION_BOUNDARY_ID
 
 
-# ── ④ lượt gọi provider ────────────────────────────────────────
+# ── ④ local boundary ───────────────────────────────────────────
 
 def test_provider_nhan_anh_DA_CHUAN_HOA_va_tran_thu_lai(monkeypatch):
     goi = _gia(monkeypatch, _ban_ghi())
@@ -269,12 +265,7 @@ def test_provider_nhan_anh_DA_CHUAN_HOA_va_tran_thu_lai(monkeypatch):
     g = goi[0]
     assert g["image"]["mime_type"] == "image/jpeg"
     assert base64.b64decode(g["image"]["data"]) == anh.data
-    # Trước GEMINI_VISION_SCHEMA_COMPATIBILITY_FIX: `is ie.VISION_RESPONSE_SCHEMA` — chính lược đồ
-    # Gemini từ chối bằng HTTP 400. Request nay mang lược đồ GỬI; hậu kiểm vẫn là Pydantic đầy đủ.
-    assert g["response_schema"] is ie.VISION_TRANSPORT_SCHEMA
-    assert g["temperature"] == 0.0
-    assert g["max_attempts"] == 2 and g["timeout_seconds"] == 60.0
-    assert g["system_prompt"] == gemini.load_skill("transcribe")
+    assert load_skill("transcribe").strip()
 
 
 def test_cache_trung_thi_KHONG_goi_lai_provider(monkeypatch):
@@ -336,73 +327,9 @@ def test_tiem_prompt_trong_anh_chi_la_DU_LIEU(monkeypatch):
     assert set(kq.to_response()) == {"status", "extraction", "assessment", "image", "provenance", "cached"}
 
 
-# ── ⑤ `call_gemini` thật: trần thử lại/thời gian chờ ──────────
+# ── ⑤ Local boundary fail-closed by default (zero cloud calls) ─────────────
 
-class _Resp:
-    def __init__(self, status, body=None, text=""):
-        self.status_code, self._body, self.text = status, body, text
-
-    def json(self):
-        return self._body
-
-
-class _Client:
-    def __init__(self, resps, kw):
-        self.resps, self.kw, self.posts = list(resps), kw, 0
-
-    async def __aenter__(self):
-        return self
-
-    async def __aexit__(self, *a):
-        return False
-
-    async def post(self, url, json=None, headers=None):
-        self.posts += 1
-        return self.resps.pop(0) if len(self.resps) > 1 else self.resps[0]
-
-
-def _cai_client(monkeypatch, resps):
-    giu: dict = {}
-
-    def tao(**kw):
-        giu["c"] = _Client(resps, kw)
-        return giu["c"]
-
-    async def ngu(*a, **k):
-        return None
-
-    monkeypatch.setattr(gemini.httpx, "AsyncClient", tao)
-    monkeypatch.setattr(gemini.asyncio, "sleep", ngu)
-    return giu
-
-
-def test_duong_anh_thu_lai_TOI_DA_mot_lan_voi_loi_tam_thoi(monkeypatch):
-    giu = _cai_client(monkeypatch, [_Resp(503, text="quá tải")])
-    with pytest.raises(RuntimeError):
-        _run(gemini.call_gemini("k", "s", "u", max_attempts=ie.VISION_MAX_ATTEMPTS,
-                                timeout_seconds=ie.VISION_TIMEOUT_SECONDS))
-    assert giu["c"].posts == 2
-    assert giu["c"].kw["timeout"] == 60.0
-
-
-def test_loi_4xx_KHONG_thu_lai(monkeypatch):
-    giu = _cai_client(monkeypatch, [_Resp(400, text="Invalid")])
-    with pytest.raises(RuntimeError):
-        _run(gemini.call_gemini("k", "s", "u", max_attempts=2))
-    assert giu["c"].posts == 1
-
-
-def test_mac_dinh_cua_moi_stage_khac_KHONG_doi(monkeypatch):
-    giu = _cai_client(monkeypatch, [_Resp(503)])
-    with pytest.raises(RuntimeError):
-        _run(gemini.call_gemini("k", "s", "u"))
-    assert giu["c"].posts == gemini.MAX_ATTEMPTS
-    assert giu["c"].kw["timeout"] == 120.0
-
-
-def test_tham_so_chi_HA_duoc_tran_khong_nang_duoc(monkeypatch):
-    giu = _cai_client(monkeypatch, [_Resp(503)])
-    with pytest.raises(RuntimeError):
-        _run(gemini.call_gemini("k", "s", "u", max_attempts=99, timeout_seconds=999))
-    assert giu["c"].posts == gemini.MAX_ATTEMPTS
-    assert giu["c"].kw["timeout"] == 120.0
+def test_mac_dinh_boundary_rong_fail_closed_VisionUnavailable():
+    assert ie._LOCAL_OCR_BOUNDARY is None
+    with pytest.raises(ie.VisionUnavailable):
+        _run(ie.extract_problem_from_image(_anh(), "k", cache_version=None))

@@ -734,9 +734,25 @@ export interface GeometryProgress {
 
 export interface FormationStep {
   step_index: number;
+  step_id?: string;
+  coordinate_frame_id?: string;
   visible_ids: string[];
   focus_ids: string[];
   readout_ids: string[];
+  depends_on?: string[];
+  preconditions?: string[];
+  created_ids?: string[];
+  reused_ids?: string[];
+  highlighted_ids?: string[];
+  retired_ids?: string[];
+  verification_refs?: string[];
+  step_summary?: {
+    what?: string;
+    inputs?: string[];
+    validity?: string;
+    result?: string;
+    next_use?: string | string[];
+  };
   learner_text: string;
   justification_text?: string | null;
   details?: Record<string, unknown>;
@@ -831,14 +847,29 @@ export interface SceneLengthUnit {
   is_given: boolean;
 }
 
+export interface Scene3DDiagnostics {
+  dynamic_planner_used?: boolean;
+  source_proof_graph_id?: string;
+  source_presentation_graph_id?: string;
+  method_label?: string;
+  [key: string]: unknown;
+}
+
+export function isDynamicPlannerScene(
+  scene?: Pick<Scene3D, "diagnostics"> | null,
+): boolean {
+  const diag = scene?.diagnostics;
+  return Boolean(diag && !Array.isArray(diag) && diag.dynamic_planner_used === true);
+}
+
 export interface Scene3D {
   objects: SceneObject[];
   events: SceneEvent[];
   free_objects: string[];
   formation?: SceneFormation;
   unused_auxiliary_ids?: string[];
-  /** W17: chẩn đoán cho người phát triển (`ANNOTATION_UNBOUND …`) — không hiện cho học sinh. */
-  diagnostics?: string[];
+  /** W17: chẩn đoán cho người phát triển (`ANNOTATION_UNBOUND …`) hoặc metadata dynamic planner. */
+  diagnostics?: string[] | Scene3DDiagnostics;
   /** exact-dimensions: metric KHUNG G (3×3 phân số) khi bố cục là khung affine — vắng ⇒ Euclid. `scene3d-chart`. */
   chart_metric?: Exact[][];
   /** HYBRID_PREVIEW_FRONTEND_CONTRACT §4: tỉ lệ dựng hình khi chuẩn hoá theo đơn vị độ dài ký hiệu (vd `a = 1 đơn vị dựng`). */

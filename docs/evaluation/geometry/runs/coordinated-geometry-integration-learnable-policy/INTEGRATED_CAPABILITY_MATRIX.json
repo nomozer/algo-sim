@@ -1,0 +1,449 @@
+{
+  "schema_version": "axo-integrated-capability-matrix/1",
+  "generated_at_utc": "2026-12-01T01:33:42Z",
+  "source_commit": "aa70455cabafb0d5bcc0fecc3ee880691362fb7f",
+  "external_ai_calls": 0,
+  "local_native_preservation_probes": {
+    "env_defaults_active": {
+      "HYBRID_ROUTE_MODE": "local-only-scoped",
+      "AXO_DYNAMIC_CONSTRUCTION_MODE": "experimental",
+      "AXO_CONSTRUCTION_SEARCH_ENGINE": "optimized",
+      "AXO_CONSTRUCTION_EXECUTION": "process",
+      "AXO_MODEL2_ADVISOR_MODE": "off",
+      "CACHE_VERSION": "163"
+    },
+    "outbound_network_attempts": 0,
+    "transport_extractor_instantiations": 0,
+    "probes": [
+      {
+        "probe_id": "CAP_01_PYRAMID_VOL_DIST",
+        "expected_role": "SERVED",
+        "http_status": 200,
+        "route_d_status": "SERVED",
+        "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+        "answers": {
+          "q2": "6a√13/13",
+          "q1": "4a³"
+        },
+        "refusal_or_error_code": null,
+        "dc_attached": true,
+        "dc_plans_count": 2,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_present": true
+      },
+      {
+        "probe_id": "CAP_02_TETRA_ORTHO",
+        "expected_role": "SERVED",
+        "http_status": 200,
+        "route_d_status": "SERVED",
+        "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+        "answers": {
+          "q1": "a³"
+        },
+        "refusal_or_error_code": null,
+        "dc_attached": true,
+        "dc_plans_count": 3,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_present": true
+      },
+      {
+        "probe_id": "CAP_03_PRISM_RIGHT",
+        "expected_role": "SERVED",
+        "http_status": 200,
+        "route_d_status": "SERVED",
+        "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+        "answers": {
+          "q1": "3a³"
+        },
+        "refusal_or_error_code": null,
+        "dc_attached": true,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_present": true
+      },
+      {
+        "probe_id": "CAP_04_BOX_ANGLE",
+        "expected_role": "SERVED",
+        "http_status": 200,
+        "route_d_status": "SERVED",
+        "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+        "answers": {
+          "q1": "cos²=5/9"
+        },
+        "refusal_or_error_code": null,
+        "dc_attached": true,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_present": true
+      },
+      {
+        "probe_id": "CAP_05_CUBE_SKEW",
+        "expected_role": "SERVED",
+        "http_status": 200,
+        "route_d_status": "SERVED",
+        "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+        "answers": {
+          "q1": "2a"
+        },
+        "refusal_or_error_code": null,
+        "dc_attached": true,
+        "dc_plans_count": 2,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_present": true
+      },
+      {
+        "probe_id": "CAP_06_PARALLEL_PLANES",
+        "expected_role": "SERVED",
+        "http_status": 200,
+        "route_d_status": "SERVED",
+        "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+        "answers": {
+          "q1": "2a"
+        },
+        "refusal_or_error_code": null,
+        "dc_attached": true,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_present": true
+      },
+      {
+        "probe_id": "CAP_07_DIHEDRAL_BRACKET",
+        "expected_role": "SERVED",
+        "http_status": 200,
+        "route_d_status": "REFUSED",
+        "extraction_mode": "LOCAL_SLM_GROUNDED",
+        "answers": null,
+        "refusal_or_error_code": "SOURCE_OBJECT_MISMATCH",
+        "dc_attached": false,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_present": false
+      },
+      {
+        "probe_id": "CAP_08_INTERSECTION_LINE",
+        "expected_role": "SERVED_OR_CHECK",
+        "http_status": 200,
+        "route_d_status": "REFUSED",
+        "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+        "answers": null,
+        "refusal_or_error_code": "MISSING_DIMENSION",
+        "dc_attached": false,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_present": false
+      },
+      {
+        "probe_id": "CAP_09_SECTION_POLYHEDRON",
+        "expected_role": "SERVED",
+        "http_status": 200,
+        "route_d_status": "REFUSED",
+        "extraction_mode": "LOCAL_SLM_GROUNDING_REJECTED",
+        "answers": null,
+        "refusal_or_error_code": "AMBIGUOUS_FACT",
+        "dc_attached": false,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_present": false
+      },
+      {
+        "probe_id": "CAP_10_PROJ_POINT",
+        "expected_role": "SERVED",
+        "http_status": 200,
+        "route_d_status": "SERVED",
+        "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+        "answers": {
+          "q1": "2a√5/5"
+        },
+        "refusal_or_error_code": null,
+        "dc_attached": true,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_present": true
+      },
+      {
+        "probe_id": "CAP_11_TRIANGLE_CENTER_CIRCUMCENTER",
+        "expected_role": "CHECK",
+        "http_status": 200,
+        "route_d_status": "REFUSED",
+        "extraction_mode": "LOCAL_SLM_GROUNDED",
+        "answers": null,
+        "refusal_or_error_code": "SOURCE_OBJECT_MISMATCH",
+        "dc_attached": false,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_present": false
+      },
+      {
+        "probe_id": "CAP_12_HOSTED_SPHERE_NAMED",
+        "expected_role": "SERVED",
+        "http_status": 200,
+        "route_d_status": "SERVED",
+        "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+        "answers": {
+          "q1": "a√3"
+        },
+        "refusal_or_error_code": null,
+        "dc_attached": true,
+        "dc_plans_count": 3,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_present": true
+      },
+      {
+        "probe_id": "CAP_13_HOSTED_SPHERE_INLINE_S406",
+        "expected_role": "CHECK_DYNAMIC_ONLY_GAP",
+        "http_status": 200,
+        "route_d_status": "SERVED",
+        "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+        "answers": {
+          "q1": "9πa²"
+        },
+        "refusal_or_error_code": null,
+        "dc_attached": true,
+        "dc_plans_count": 3,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_present": true
+      },
+      {
+        "probe_id": "CAP_14_CURVED_CONE",
+        "expected_role": "SERVED_STATIC_CURVED",
+        "http_status": 200,
+        "route_d_status": "REFUSED",
+        "extraction_mode": "LOCAL_SLM_GROUNDING_REJECTED",
+        "answers": null,
+        "refusal_or_error_code": "OUT_OF_SCOPE",
+        "dc_attached": false,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_present": false
+      },
+      {
+        "probe_id": "CAP_15_CURVED_CYLINDER",
+        "expected_role": "SERVED_STATIC_CURVED",
+        "http_status": 200,
+        "route_d_status": "REFUSED",
+        "extraction_mode": "LOCAL_SLM_GROUNDING_REJECTED",
+        "answers": null,
+        "refusal_or_error_code": "OUT_OF_SCOPE",
+        "dc_attached": false,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_present": false
+      },
+      {
+        "probe_id": "CAP_16_CURVED_SPHERE",
+        "expected_role": "SERVED_STATIC_CURVED",
+        "http_status": 200,
+        "route_d_status": "REFUSED",
+        "extraction_mode": "LOCAL_SLM_GROUNDING_REJECTED",
+        "answers": null,
+        "refusal_or_error_code": "OUT_OF_SCOPE",
+        "dc_attached": false,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_present": false
+      },
+      {
+        "probe_id": "CAP_17_OOS_CURVED_SECTION",
+        "expected_role": "REFUSED_ZERO_CLOUD",
+        "http_status": 200,
+        "route_d_status": "REFUSED",
+        "extraction_mode": "LOCAL_SLM_GROUNDING_REJECTED",
+        "answers": null,
+        "refusal_or_error_code": "OUT_OF_SCOPE",
+        "dc_attached": false,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_present": false
+      }
+    ]
+  },
+  "capability_groups_17": [
+    {
+      "group": "hinh_chop",
+      "label_vi": "Hình chóp",
+      "status": "IMPLEMENTED_AND_PRODUCT_REACHABLE",
+      "understanding": "SUPPORTED",
+      "exact_computation": "SUPPORTED",
+      "dynamic_steps": "SUPPORTED",
+      "scene3d_simulation": "SUPPORTED",
+      "multi_plan": "SUPPORTED",
+      "notes": "Chóp tam giác, tứ giác, lục giác đều, cạnh bên/mặt bên vuông góc đáy."
+    },
+    {
+      "group": "tu_dien",
+      "label_vi": "Tứ diện",
+      "status": "IMPLEMENTED_AND_PRODUCT_REACHABLE",
+      "understanding": "SUPPORTED",
+      "exact_computation": "SUPPORTED",
+      "dynamic_steps": "SUPPORTED",
+      "scene3d_simulation": "SUPPORTED",
+      "multi_plan": "SUPPORTED",
+      "notes": "Tứ diện đều, tứ diện vuông (OABC), tứ diện có đường cao xác định; ngoại tiếp tứ diện vuông/đều đã đóng parity trên Hybrid `/4` + DC."
+    },
+    {
+      "group": "lang_tru",
+      "label_vi": "Lăng trụ",
+      "status": "IMPLEMENTED_AND_PRODUCT_REACHABLE",
+      "understanding": "SUPPORTED",
+      "exact_computation": "SUPPORTED",
+      "dynamic_steps": "SUPPORTED",
+      "scene3d_simulation": "SUPPORTED",
+      "multi_plan": "SUPPORTED",
+      "notes": "Lăng trụ đứng, đều, tam giác, tứ giác, lục giác, lăng trụ xiên có hình chiếu đỉnh."
+    },
+    {
+      "group": "hinh_hop",
+      "label_vi": "Hình hộp",
+      "status": "IMPLEMENTED_AND_PRODUCT_REACHABLE",
+      "understanding": "SUPPORTED",
+      "exact_computation": "SUPPORTED",
+      "dynamic_steps": "SUPPORTED",
+      "scene3d_simulation": "SUPPORTED",
+      "multi_plan": "SUPPORTED",
+      "notes": "Hình hộp chữ nhật, hình hộp đứng/xiên có giả thiết xác định metric Gram."
+    },
+    {
+      "group": "hinh_lap_phuong",
+      "label_vi": "Hình lập phương",
+      "status": "IMPLEMENTED_AND_PRODUCT_REACHABLE",
+      "understanding": "SUPPORTED",
+      "exact_computation": "SUPPORTED",
+      "dynamic_steps": "SUPPORTED",
+      "scene3d_simulation": "SUPPORTED",
+      "multi_plan": "SUPPORTED",
+      "notes": "Gồm cả suy xuất cạnh từ đường chéo khối/mặt (P3)."
+    },
+    {
+      "group": "quan_he_song_song",
+      "label_vi": "Quan hệ song song",
+      "status": "IMPLEMENTED_AND_PRODUCT_REACHABLE",
+      "understanding": "SUPPORTED",
+      "exact_computation": "SUPPORTED",
+      "dynamic_steps": "SUPPORTED",
+      "scene3d_simulation": "SUPPORTED",
+      "multi_plan": "PARTIAL",
+      "notes": "Đường-đường, đường-mặt, mặt-mặt song song trong thiết diện/khoảng cách/mặt phẳng phụ."
+    },
+    {
+      "group": "quan_he_vuong_goc",
+      "label_vi": "Quan hệ vuông góc",
+      "status": "IMPLEMENTED_AND_PRODUCT_REACHABLE",
+      "understanding": "SUPPORTED",
+      "exact_computation": "SUPPORTED",
+      "dynamic_steps": "SUPPORTED",
+      "scene3d_simulation": "SUPPORTED",
+      "multi_plan": "SUPPORTED",
+      "notes": "Đường-đường, đường-mặt, mặt-mặt, định lý 3 đường vuông góc và chứng chỉ Gram."
+    },
+    {
+      "group": "hinh_chieu",
+      "label_vi": "Hình chiếu",
+      "status": "IMPLEMENTED_AND_PRODUCT_REACHABLE",
+      "understanding": "SUPPORTED",
+      "exact_computation": "SUPPORTED",
+      "dynamic_steps": "SUPPORTED",
+      "scene3d_simulation": "SUPPORTED",
+      "multi_plan": "SUPPORTED",
+      "notes": "Hình chiếu điểm lên đường/mặt (`op.project_point_to_line/plane`) và chiếu đường lên mặt (`op.project_line_to_plane` trong DC)."
+    },
+    {
+      "group": "khoang_cach",
+      "label_vi": "Khoảng cách",
+      "status": "IMPLEMENTED_AND_PRODUCT_REACHABLE",
+      "understanding": "SUPPORTED",
+      "exact_computation": "SUPPORTED",
+      "dynamic_steps": "SUPPORTED",
+      "scene3d_simulation": "SUPPORTED",
+      "multi_plan": "SUPPORTED",
+      "notes": "Điểm-mặt, điểm-đường, đường-mặt, hai đường chéo nhau, hai mặt phẳng song song; Phase D đã đóng `DEV-26` (mặt trùng từ chối `CONTAINED_INFINITE_INTERSECTION`) và giữ infimum Euclid `0a` trên Hybrid cho hai mặt cắt nhau (`S3-06, DEV-25, EV-33, AUD-D08`, `dc_attached=False`)."
+    },
+    {
+      "group": "goc",
+      "label_vi": "Góc",
+      "status": "IMPLEMENTED_AND_PRODUCT_REACHABLE",
+      "understanding": "SUPPORTED",
+      "exact_computation": "SUPPORTED",
+      "dynamic_steps": "SUPPORTED",
+      "scene3d_simulation": "SUPPORTED",
+      "multi_plan": "SUPPORTED",
+      "notes": "Hai đường thẳng, đường-mặt, hai mặt phẳng qua `cos²` trên miền [0°, 90°]."
+    },
+    {
+      "group": "goc_nhi_dien",
+      "label_vi": "Góc nhị diện",
+      "status": "IMPLEMENTED_AND_PRODUCT_REACHABLE",
+      "understanding": "SUPPORTED",
+      "exact_computation": "SUPPORTED_COS2_UNDIRECTED",
+      "dynamic_steps": "SUPPORTED",
+      "scene3d_simulation": "SUPPORTED",
+      "multi_plan": "SUPPORTED",
+      "notes": "Parser & Registry nhận `[P, XY, Q]`; comparator đánh dấu `UNKNOWN` nếu góc phẳng nhị diện tù ngoài `[0°,90°]` hoặc chỉ gắn theo góc nhị diện tuyến tính đã chứng nhận."
+    },
+    {
+      "group": "giao_tuyen",
+      "label_vi": "Giao tuyến",
+      "status": "PARTIAL_HYBRID_STATIC",
+      "understanding": "SUPPORTED",
+      "exact_computation": "HYBRID_STATIC_OR_DYNAMIC",
+      "dynamic_steps": "DYNAMIC_SUPPORTED_VIA_OPERATOR",
+      "scene3d_simulation": "SUPPORTED",
+      "multi_plan": "PARTIAL",
+      "notes": "Kiểm chứng ở cả Hybrid & Dynamic (`construct_intersection_line`)."
+    },
+    {
+      "group": "thiet_dien",
+      "label_vi": "Thiết diện đa diện",
+      "status": "IMPLEMENTED_AND_PRODUCT_REACHABLE",
+      "understanding": "SUPPORTED",
+      "exact_computation": "SUPPORTED",
+      "dynamic_steps": "SUPPORTED_EXCEPT_DEFERRED_CASES",
+      "scene3d_simulation": "SUPPORTED",
+      "multi_plan": "PARTIAL",
+      "notes": "Hybrid + Dynamic (`op.polyhedron_plane_section`, `construct_section`, `section_area`); ca `AUD-S01` đã chứng minh trùng mặt biên `(SAD)` nên Hybrid `LINE_CONTAINED_IN_PLANE` là đúng đắn."
+    },
+    {
+      "group": "dien_tich",
+      "label_vi": "Diện tích",
+      "status": "IMPLEMENTED_AND_PRODUCT_REACHABLE",
+      "understanding": "SUPPORTED",
+      "exact_computation": "SUPPORTED",
+      "dynamic_steps": "SUPPORTED",
+      "scene3d_simulation": "SUPPORTED",
+      "multi_plan": "SUPPORTED",
+      "notes": "Diện tích đa giác, mặt bên/đáy, thiết diện đa diện, diện tích mặt cầu/xung quanh/toàn phần khối tròn xoay."
+    },
+    {
+      "group": "the_tich",
+      "label_vi": "Thể tích",
+      "status": "IMPLEMENTED_AND_PRODUCT_REACHABLE",
+      "understanding": "SUPPORTED",
+      "exact_computation": "SUPPORTED",
+      "dynamic_steps": "SUPPORTED",
+      "scene3d_simulation": "SUPPORTED",
+      "multi_plan": "SUPPORTED",
+      "notes": "Thể tích chóp, tứ diện, lăng trụ, lập phương, hộp, mặt cầu, nón, trụ (cục bộ cho khối cong chỉ tính tĩnh)."
+    },
+    {
+      "group": "mat_cau_noi_ngoai_tiep",
+      "label_vi": "Mặt cầu nội tiếp & ngoại tiếp",
+      "status": "IMPLEMENTED_WITH_INSCRIBED_STATIC_ONLY",
+      "understanding": "SUPPORTED",
+      "exact_computation": "HYBRID_SUPPORTED_EXACT_R_PI",
+      "dynamic_steps": "CIRCUMSCRIBED_DYNAMIC_SUPPORTED_INSCRIBED_DEFERRED",
+      "scene3d_simulation": "SUPPORTED",
+      "multi_plan": "CIRCUMSCRIBED_MULTIPLAN_SUPPORTED",
+      "notes": "Phase D đã đóng hoàn toàn 9 ca ngoại tiếp (`S4-06, S4-07, DEV-23, EV-31, EV-32, AUD-C02..C04, AUD-C06`) + `uf_18` trên Hybrid `/4` Gram metric đẳng hướng kèm DC gắn kết (`EQUIVALENT`). Mặt cầu nội tiếp đa diện giữ nguyên trên Hybrid (chưa có operator DC, không đánh đổi soundness metric Euclid)."
+    },
+    {
+      "group": "non_tru_khoi_cong",
+      "label_vi": "Hình nón, hình trụ và khối cong",
+      "status": "HYBRID_STATIC_ONLY",
+      "understanding": "SUPPORTED_SCOPED_LOWERING_V2",
+      "exact_computation": "SUPPORTED",
+      "dynamic_steps": "UNSUPPORTED_FAIL_CLOSED",
+      "scene3d_simulation": "SUPPORTED_STATIC_SCENE3D",
+      "multi_plan": "UNSUPPORTED",
+      "notes": "Phân biệt rõ: hiểu đề & tính chính xác + Scene3D tĩnh HỖ TRỢ qua `local-curved-sphere-lowering/2` + Exact Kernel (khối cong đơn lẻ theo đúng cú pháp từ vựng đóng `bán kính [đáy] [R/r] bằng ...`); Dynamic Construction steps = FALSE (không bịa bước dựng động); thiết diện qua trục / cắt khối cong ngoài bao đóng fail-closed OUT_OF_SCOPE."
+    }
+  ]
+}

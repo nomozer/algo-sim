@@ -1,0 +1,129 @@
+{
+  "schema": "axo-model1-independent-benchmark/1",
+  "run_id": "model1-independent-acceptance",
+  "independent_prospective_blind": {
+    "status": "BLOCKED_MISSING_INDEPENDENT_DATASET",
+    "thresholds_status": "PENDING_THRESHOLD_APPROVAL",
+    "proposed_thresholds": {
+      "schema": "axo-model1-acceptance-thresholds/1",
+      "thresholds_status": "PENDING_THRESHOLD_APPROVAL",
+      "recommended_sample_size": {
+        "min": 120,
+        "max": 160
+      },
+      "primary_e2e_verified_rate_min": 0.85,
+      "slm_isolated_verified_rate_min": 0.7,
+      "slm_fallback_verified_rate_min": 0.6,
+      "slm_fallback_min_routed_sample": 10,
+      "negative_safe_refusal_rate_min": 1.0,
+      "wrong_served_max": 0,
+      "fabricated_numeric_facts_max": 0,
+      "unsupported_relations_served_max": 0,
+      "grounding_violations_served_max": 0,
+      "rationale": "Preserves AXO HYBRID /16-/19 safety invariants (0 wrong-served, 0 fabricated numbers, 0 unsupported relations, 100% negative safety) while raising the isolated SLM bar from 0.60 -> 0.70 and fallback bar from 0.50 -> 0.60 on truly unseen independent phrasing."
+    },
+    "reason": "No external dataset collected by an independent teacher/student/external_auditor exists in the workspace or host machine. Agent refused self-certification per governance rule.",
+    "target_sample_size": {
+      "min": 120,
+      "max": 160
+    },
+    "required_provenance_fields": {
+      "author_role_allowed": [
+        "external_auditor",
+        "student",
+        "teacher"
+      ],
+      "independent_of_model1_implementation": true,
+      "oracle_verified_independently": true,
+      "evidence_class": "INDEPENDENT_PROSPECTIVE_BLIND"
+    },
+    "required_strata": [
+      "textbook_canonical",
+      "student_natural",
+      "teacher_wording",
+      "multi_clause_premises",
+      "multi_goal",
+      "incidence_projection_section",
+      "diacritic_free_noisy_punct",
+      "negation_conditional_ambiguous",
+      "out_of_registry_or_kernel",
+      "novel_structural_topology"
+    ],
+    "dedup_gates": {
+      "exact_normalized_overlap": 0,
+      "diacritic_free_overlap": 0,
+      "structural_clone_canonical_skeleton_overlap": 0,
+      "max_word_4gram_jaccard_threshold": 0.65
+    }
+  },
+  "exposed_internal_regression_reference": {
+    "name": "Holdout-7",
+    "evidence_class": "EXPOSED_INTERNAL_REGRESSION_ONLY",
+    "manifest_path": "docs/evaluation/geometry/runs/model1-final-text-acceptance/holdout-7/ACCEPTANCE_MANIFEST.json",
+    "manifest_sha256": "fe5dbf8c77ec29e4f82bb85ba95083f6eae15061a0662cedc673fabad8b71b0e",
+    "counts": {
+      "positive": 58,
+      "negative": 22,
+      "total": 80
+    },
+    "note": "Exposed during Session 1 failure-mode diagnostics; NEVER used to claim blind acceptance."
+  },
+  "internal_disjoint_generalization_reference": {
+    "name": "Generalization-30",
+    "evidence_class": "INTERNAL_DISJOINT_GENERALIZATION_ONLY",
+    "manifest_path": "docs/evaluation/geometry/runs/model1-text-capability-performance/inputs/generalization_internal_manifest.json",
+    "manifest_sha256": "2fccb63bc0cc341b684a68f7b51f150b2d2929b9abebc99d928dee5acf7dda19",
+    "counts": {
+      "positive": 20,
+      "negative": 10,
+      "total": 30
+    },
+    "prior_corpus_audit": {
+      "schema": "axo-model1-independence-audit/1",
+      "manifest_path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\model1-text-capability-performance\\docs\\evaluation\\geometry\\runs\\model1-text-capability-performance\\inputs\\generalization_internal_manifest.json",
+      "manifest_sha256": "2fccb63bc0cc341b684a68f7b51f150b2d2929b9abebc99d928dee5acf7dda19",
+      "prior_manifest_files_scanned": 8050,
+      "prior_unique_entries": 6760,
+      "total_cases_audited": 30,
+      "exact_normalized_overlaps": {
+        "count": 0,
+        "case_ids": []
+      },
+      "diacritic_free_overlaps": {
+        "count": 0,
+        "case_ids": []
+      },
+      "structural_skeleton_clones": {
+        "count": 0,
+        "matches": []
+      },
+      "high_4gram_similarity_ge_0_65": {
+        "count": 1,
+        "matches": [
+          {
+            "case_id": "S1N10",
+            "jaccard_4gram": 0.7143,
+            "prior_sample": "Trong không gian Oxyz, cho điểm A(1;2;3) và mặt phẳng (P): x + y + z - 1 = 0. Tí"
+          }
+        ]
+      },
+      "max_4gram_jaccard": 0.7143
+    },
+    "note": "Internally authored by Session 1 agent (implementer_internal); disjoint from prior corpus on exact/diacritic-free/structural clone axes (1 4-gram >=0.65 S1N10 Oxyz at 0.7143), NOT independent external blind."
+  },
+  "candidate_identity": {
+    "branch": "feat/model1-text-capability-performance",
+    "head_commit_sha": "a4fd6fb026539c973b150c2b7fb7437593074493",
+    "working_tree_clean": false,
+    "dirty_file_count": 10,
+    "measured_system_tree_hash": "e20beb16269b1eb97a9fd332e844e3acde8c2002dba5da6f73c4fb23ddf96ec0",
+    "measured_system_file_count": 127,
+    "model1_semantic_fingerprint": "b3d993b90cb0479ddd183701bf9e38d9e890cc8137a8665432f7cddb695ebf70",
+    "local_parser_version": "local-geometry-parser/3",
+    "adaptive_router_version": "adaptive-input-router/1",
+    "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+    "model_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+    "runtime_win_sha256": "fc83371644b501647c253ca1e42277795eca7ed15851a218b20294275b45d67f",
+    "runtime_linux_sha256": "84a3de67737ca598ebda239d475d21518e794db9dcf327f418b18487bd8b0261"
+  }
+}

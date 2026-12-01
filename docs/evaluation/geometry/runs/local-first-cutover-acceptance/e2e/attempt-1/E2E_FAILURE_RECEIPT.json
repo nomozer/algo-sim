@@ -1,0 +1,18 @@
+{
+  "schema_version": "real-user-flow-e2e-failure/1",
+  "started_at": "2026-11-28T02:26:59.861Z",
+  "failed_at": "2026-11-28T02:27:40.324Z",
+  "model2_advisor_mode": "off",
+  "backend_boot_ms": 5954,
+  "backend_boot_timeout_ms": 180000,
+  "backend_exit_code": null,
+  "flows_passed_before_failure": [
+    "flow_1_clean_dist_boot"
+  ],
+  "error": "AssertionError [ERR_ASSERTION]: Tier C: machine ids visible: ln_A_A\n    at main (file:///D:/Documents/projects/algo-sim/.superpowers/worktrees/simulation-intent-slm-recovery/frontend/scripts/verify-session2-dynamic-construction-e2e.mjs:309:9)",
+  "page_errors": [],
+  "console_errors": [],
+  "backend_stderr_tail": "INFO:     Started server process [16960]\r\nINFO:     Waiting for application startup.\r\nINFO:     Application startup complete.\r\nINFO:     Uvicorn running on http://127.0.0.1:53543 (Press CTRL+C to quit)\r\n",
+  "backend_stdout_tail": "INFO:     127.0.0.1:53568 - \"GET /openapi.json HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:62672 - \"GET /api/auth/me HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:62672 - \"POST /api/auth/register HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:62672 - \"GET /api/auth/me HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:62672 - \"GET /api/history HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:62672 - \"GET /api/health HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:52837 - \"GET /api/health HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:62672 - \"POST /api/analyze HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:58556 - \"GET /api/auth/me HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:62672 - \"POST /api/history HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:62672 - \"GET /api/simulation/sessions/se-0842ae3f-history-a3d1f4c9c632186b9b5a9448b537fab76-0197a120/state HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:62672 - \"GET /api/health HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:58556 - \"GET /api/health HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:62672 - \"POST /api/analyze HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:53105 - \"GET /api/auth/me HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:62672 - \"POST /api/history HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:62672 - \"GET /api/simulation/sessions/se-0842ae3f-history-a4d9df7fc9baa9314b39924a434eb24a8-9523f75e/state HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:62672 - \"GET /api/health HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:53105 - \"GET /api/health HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:62672 - \"POST /api/analyze HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:53105 - \"GET /api/auth/me HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:62672 - \"POST /api/history HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:62672 - \"GET /api/simulation/sessions/se-0842ae3f-history-a69c0e698285c6489f34cf59ee512053e-006d5d6a/state HTTP/1.1\" 200 OK\r\n",
+  "screenshot": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\simulation-intent-slm-recovery\\docs\\evaluation\\geometry\\runs\\local-first-cutover-acceptance\\e2e\\attempt-1\\E2E_FAILURE_SCREENSHOT.png"
+}

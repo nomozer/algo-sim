@@ -21,9 +21,7 @@ Nguồn: ai.google.dev/api/caching (FunctionCallingConfig, Mode), ai.google.dev/
 UsageMetadata), proto generativelanguage v1beta (FunctionDeclaration, FunctionCall, Schema).
 
 ─── KHÔNG LÙI VỀ LLM_ONLY, KHÔNG GỌI MẠNG KHI CHƯA BẬT ─────────────────────────
-Module không nhập `pipeline`/`gemini`/`httpx` ở đầu tệp. `live_transport` chỉ gửi khi `ALLOW_LIVE_AI=1` trong tiến
-trình, khoá đi trong header `x-goog-api-key` (không trong URL — bài học pilot G05: URL có khoá lọt vào log httpx).
-Lượt này KHÔNG gọi nó: mọi test dùng provider giả.
+Module không nhập `pipeline`/`httpx` và không thực hiện bất kỳ lượt gọi AI đám mây nào (chỉ giữ offline helpers).
 """
 from __future__ import annotations
 
@@ -57,7 +55,7 @@ _GIU = ("description", "enum", "required", "minItems", "maxItems", "pattern", "m
 
 
 class LiveAIDisabled(RuntimeError):
-    """`live_transport` được gọi khi tiến trình chưa bật `ALLOW_LIVE_AI=1`."""
+    """Raised when an offline caller attempts to invoke a retired live cloud transport."""
 
 
 class _TuChoiAI(Exception):
@@ -182,8 +180,14 @@ def parse_response(body: Any, diag: dict[str, Any]) -> dict[str, Any]:
     return {"calls": calls}
 
 
-def run_ai_function_route(problem_text: str, transport: Callable[[dict[str, Any]], Any], mode: str = "ANY") -> KetQuaTuyen:
+def run_ai_function_route(
+    problem_text: str,
+    transport: Callable[[dict[str, Any]], Any] | None = None,
+    mode: str = "ANY",
+) -> KetQuaTuyen:
     """Đề → MỘT lượt gọi provider (qua `transport`) → lời gọi hàm → engine → Scene3D. Mọi hỏng hóc ⇒ REFUSED có mã."""
+    if transport is None:
+        raise LiveAIDisabled("Live Gemini cloud transport has been decommissioned.")
     diag: dict[str, Any] = {"mode": mode, "model_calls": 1, "n_calls": 0, "dropped_identical_duplicates": 0,
                             "usage": {}, "finish_reason": None, "surface": surface_fingerprint()}
     payload = build_request(problem_text, mode)
@@ -200,53 +204,3 @@ def run_ai_function_route(problem_text: str, transport: Callable[[dict[str, Any]
     r = run_function_route(problem_text, plan)
     r.ai = diag
     return r
-
-
-class ProviderHTTPError(RuntimeError):
-    """HTTP failure with recoverable JSON metadata; credentials/body are not included in the exception message."""
-
-    def __init__(self, status_code: int, body: Any) -> None:
-        super().__init__(f"Gemini HTTP {status_code}")
-        self.status_code, self.body = status_code, body
-
-
-def live_transport(
-    api_key: str,
-    model: str | None = None,
-    timeout_seconds: float = 60.0,
-    *,
-    require_allow_live_ai: bool = True,
-) -> Callable[..., dict]:
-    """Transport Gemini `generateContent` có trần thời gian và hạch toán `ApiBudget`.
-    Mặc định bộ đánh giá/nghiên cứu đòi `ALLOW_LIVE_AI=1`; tuyến sản phẩm (`require_allow_live_ai=False`) hoạt động
-    bình thường khi có `GEMINI_API_KEY` và chỉ dừng khi quản trị viên chủ động đặt `ALLOW_LIVE_AI=0`."""
-    def gui(payload: dict, *, is_retry: bool = False, timeout_override: float | None = None) -> dict:
-        if require_allow_live_ai:
-            if os.environ.get("ALLOW_LIVE_AI") != "1":
-                raise LiveAIDisabled("ALLOW_LIVE_AI != 1 — không gửi request thật")
-        elif os.environ.get("ALLOW_LIVE_AI") == "0":
-            raise LiveAIDisabled("ALLOW_LIVE_AI=0 — máy chủ đang khoá kết nối live AI")
-        import httpx
-
-        from app.ai import gemini
-        from app.ai.telemetry import record_usage
-
-        if gemini.BUDGET:
-            if not is_retry:
-                gemini.BUDGET.note_call()
-            gemini.BUDGET.note_request(is_retry=is_retry)
-        resolved_model = (model or "").strip() or gemini.MODEL
-        eff_timeout = timeout_seconds if timeout_override is None else timeout_override
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{resolved_model}:generateContent"
-        res = httpx.post(url, json=payload, headers={"x-goog-api-key": api_key}, timeout=eff_timeout)
-        if res.status_code != 200:
-            try:
-                error_body = res.json()
-            except ValueError:
-                error_body = None  # Raw HTML/text may contain credentials: do not retain it.
-            raise ProviderHTTPError(res.status_code, error_body)
-        body = res.json()
-        record_usage("function_calling", body.get("usageMetadata") if isinstance(body, dict) else None)
-        return body
-
-    return gui

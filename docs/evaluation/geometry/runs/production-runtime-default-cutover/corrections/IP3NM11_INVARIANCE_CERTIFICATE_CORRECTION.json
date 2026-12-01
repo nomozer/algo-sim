@@ -1,0 +1,21 @@
+{
+  "schema": "axo-correction-notice/1",
+  "corrects": [
+    "docs/evaluation/geometry/runs/semantic-grounding-adaptive-construction/MODEL1_FAILURE_AND_IMPROVEMENT_REPORT.md#3.3 (IP3NM11: SERVED_WITHOUT_INVARIANCE_CERTIFICATE)",
+    "docs/evaluation/geometry/runs/semantic-grounding-adaptive-construction/FINAL_MASTER_REPORT.md (IP3NM11 served without an invariance certificate)"
+  ],
+  "corrected_by": "docs/evaluation/geometry/runs/production-runtime-default-cutover/DETERMINACY_INVARIANCE_CERTIFICATE_REPORT.md",
+  "error": "The check read envelope keys determinacy_audit / certificate / proof_status (all None); the Hybrid route reports invariance in route_d.scene_configuration.",
+  "observed_at_head": {
+    "status": "SERVED",
+    "answers": {"q1": "0"},
+    "scene_configuration.kind": "HEIGHT_INVARIANT_ILLUSTRATIVE",
+    "scene_configuration.unique": false,
+    "invariance_certificate.schema_version": "height-invariance-certificate/2",
+    "proof_obligations_verified": "8/8",
+    "verify_height_invariance_certificate": true,
+    "routes_checked": ["route_text_input (parser)", "POST /api/analyze (TestClient, HYBRID_ROUTE_MODE=local-first)"]
+  },
+  "frozen_scores_changed": false,
+  "historical_files_edited": false
+}

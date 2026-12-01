@@ -1,0 +1,35 @@
+{
+ "schema_version": "prospective-geometry-acceptance/1",
+ "candidate_commit": "5b8a43564",
+ "preregistration": "PROSPECTIVE_ACCEPTANCE_PREREGISTRATION.md (committed in 5b8a43564, before accept3 was generated)",
+ "dataset": {"split": "accept3", "seed": 20261128, "problems": 120, "families": 15, "multi_goal_rate": 0.25, "sha256_lf_normalised": "0839509b643bab816a829a3588a76a6b4b414e3ca1bec34e3dd666b034b27c71", "location": "%LOCALAPPDATA%/axo-slm/model2-policy/problems/accept3.json (outside git)"},
+ "measurement_class": "INTERNAL_PROSPECTIVE",
+ "external_independence": "NOT_MEASURED",
+ "held_out_claim": "fresh instances of the 15 known structural families; NOT unseen families",
+ "evaluator_independence": "partial: cross-solver agreement with the Hybrid Registry/engine route on the same text; both solvers share the Exact Kernel; no hand-written oracle values",
+ "external_ai_calls": 0,
+ "receipt": "receipts/prospective_accept3.json (immutable; its summary field WRONG_SERVED = 3 is corrected below)",
+ "results": {
+  "tier_a_verified_input": {"served": 114, "search_resource_limit": 1, "no_plan_within_budget": 5, "all_served_plans_pass_L0_L4": true, "identical_to_R0_fixed_budget": "120/120", "R0_served_lost_by_product_engine": 0},
+  "negatives_mechanical": {"total": 360, "contradiction": "120/120 CONTRADICTORY_CONSTRAINTS", "missing_length": "120/120 MISSING_PRECONDITION", "zero_length": "120/120 CONTRADICTORY_CONSTRAINTS", "served": 0},
+  "tier_c_offline_text_path": {"eligible_single_goal_no_pending": 41, "local_parse_complete": 37, "local_parse_unsupported": 4, "hybrid_served": 37, "plans_attached": 34, "attachment_answer_mismatch": 0, "attach_refused_on_text_disagreement": 3}
+ },
+ "correction_layer": {
+  "corrects": "receipts/prospective_accept3.json summary.WRONG_SERVED",
+  "reason": "The script counted the 3 text disagreements as WRONG_SERVED. Nothing was served wrongly: the hook refused to attach plans (fail closed) and the route served Hybrid's own answer. Each case was checked by hand and is the SAME exact value in another representation.",
+  "cases": [
+   {"problem_id": "accept3_F2_square_prism_006", "planner": "90°", "hybrid": "cos²=0", "check": "U'B' ∥ UB ⟂ face BFF'B' and U'B' ⊂ (FB'U') ⇒ planes perpendicular; cos²90° = 0", "value_equal": true},
+   {"problem_id": "accept3_F4_square_pyramid_perp_edge_003", "planner": "45°", "hybrid": "cos²=1/2", "check": "PB ⟂ (SBJ), JR ∥ PB ⟂ SJ ⇒ angle = ∠BSJ, SB = BJ = 4a ⇒ 45°; cos²45° = 1/2", "value_equal": true},
+   {"problem_id": "accept3_F6_right_tri_pyramid_perp_edge_002", "planner": "90°", "hybrid": "cos²=0", "check": "SL ⟂ (LUC) and SL ⊂ (SLU) ⇒ (SLU) ⟂ base; cos²90° = 0", "value_equal": true}
+  ],
+  "corrected": {"WRONG_SERVED": 0, "ATTACH_REFUSED_ON_TEXT_DISAGREEMENT": 3, "value_disagreements": 0},
+  "script_fixed_after_opening": "construction_production_hardening.py now reports the two separately (measurement code only; candidate unchanged) — recorded as a deviation"
+ },
+ "limitations": [
+  "agent-generated problems; no teacher/student/third-party data",
+  "the text path uses the local parser with goal sentences from a fixed per-goal-kind template, not Gemini and not free student wording",
+  "answers_agree compares canonical text: value-equal answers in different representations (angle vs cos²) are refused, costing 3/37 attachments; a value-level comparison is a proposal, not implemented",
+  "no geometry_oracle.py independent recomputation: the generator format is not an oracle input"
+ ],
+ "criteria": {"WRONG_SERVED_0": "PASS (corrected)", "served_plans_L0_L4": "PASS", "R0_identity_100pct": "PASS", "no_R0_served_lost": "PASS", "no_attachment_mismatch": "PASS"}
+}

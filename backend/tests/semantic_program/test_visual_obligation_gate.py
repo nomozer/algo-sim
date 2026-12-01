@@ -48,7 +48,6 @@ import json
 import pytest
 
 from app import main as main_module
-from app.ai import gemini
 from tests.geometry.scene3d_test_helper import _dung_scene3d
 from app.main import DSL_VERSION
 from app.simulation.error_codes import ErrorCode
@@ -85,11 +84,6 @@ KHOA_CHAN_DOAN = {"diagnostic_version", "verdict", "requested_count", "covered_c
 KHOA_HANG = {"obligation_id", "source_contract_pointer", "pointer_status", "visual_kind",
              "target_kind", "required_scene_kind", "provenance_requirement",
              "topology_requirement", "status", "reason_code", "evidence_count", "evidence_kinds"}
-
-
-@pytest.fixture(autouse=True)
-def _khong_cho_backoff(monkeypatch):
-    monkeypatch.setattr(gemini, "BACKOFF_BASE_SECONDS", 0.0)
 
 
 # ══ dựng fixture ════════════════════════════════════════════════════════════

@@ -260,7 +260,7 @@ def test_prepare_without_local_ocr_keeps_previous_live_ai_disabled_contract(monk
 
     monkeypatch.setenv("ALLOW_LIVE_AI", "0")
     monkeypatch.delenv("LOCAL_OCR_PYTHON", raising=False)
-    with pytest.raises(U.LiveVisionDisabledError):
+    with pytest.raises(U.LocalOnlyCloudVisionDisabledError):
         asyncio.run(U.prepare_unified_input(content=base64.b64encode(_png_bytes()).decode(), declared_mime="image/png", filename="de.png"))
 
 

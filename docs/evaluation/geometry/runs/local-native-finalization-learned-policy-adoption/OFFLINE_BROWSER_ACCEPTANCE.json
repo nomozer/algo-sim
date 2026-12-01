@@ -1,0 +1,133 @@
+{
+  "schema_version": "axo-offline-browser-acceptance/1",
+  "generated_at_utc": "2026-12-01T09:57:27.375Z",
+  "route_mode": "local-only-scoped",
+  "model2_advisor_mode": "default (trained_policy Arm_C_Runtime_Adaptive_V5)",
+  "allow_live_ai": 0,
+  "web_port": 4188,
+  "api_port": 18799,
+  "flows_passed": 19,
+  "flows_total": 19,
+  "page_errors_count": 0,
+  "console_errors_before_expected_503_flows": 0,
+  "console_errors_total": 3,
+  "console_errors_detail": [
+    {
+      "phase": "flow_19_expected_503_image_no_ocr",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "phase": "flow_19_expected_503_image_no_ocr",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "phase": "flow_16_expected_503_banner",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    }
+  ],
+  "external_cdn_calls": 0,
+  "external_ai_calls": 0,
+  "blocked_external_requests": 0,
+  "total_browser_requests": 88,
+  "flows": {
+    "flow_01_boot_and_session": {
+      "passed": true
+    },
+    "flow_02_parser_served_and_answer": {
+      "passed": true,
+      "answer": {
+        "q1": "a√2"
+      },
+      "model2_policy": {
+        "mode": "trained_policy",
+        "loaded": true,
+        "load_failure": null,
+        "model_id": "axo-construction-policy@v5",
+        "artifact_sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+        "policy_calls": 2,
+        "switch_or_fallback": "SWITCH_TO_M0_AFTER_FIRST_PLAN",
+        "m0_restart": false
+      }
+    },
+    "flow_03_scene3d_canvas_rendered": {
+      "passed": true,
+      "width": 735,
+      "height": 862
+    },
+    "flow_04_construction_step_controls": {
+      "passed": true,
+      "toolbar": "Bước 6/6"
+    },
+    "flow_05_multiplan_switcher": {
+      "passed": true,
+      "plans": 3
+    },
+    "flow_06_multigoal_cube_served": {
+      "passed": true,
+      "answers": {
+        "q2": "3√3",
+        "q1": "27"
+      }
+    },
+    "flow_07_model1_slm_served": {
+      "passed": true,
+      "mode": "LOCAL_SLM_GROUNDED",
+      "answers": {
+        "q1": "9/2"
+      }
+    },
+    "flow_08_cache_hit_replay": {
+      "passed": true,
+      "cache_header": "hit"
+    },
+    "flow_09_edited_problem_recompute": {
+      "passed": true,
+      "answers": {
+        "q1": "12"
+      }
+    },
+    "flow_10_missing_dimension_refusal": {
+      "passed": true,
+      "reason": "MISSING_DIMENSION"
+    },
+    "flow_11_contradictory_refusal": {
+      "passed": true,
+      "reason": "INCONSISTENT_FACTS"
+    },
+    "flow_12_cmr_proof_refusal": {
+      "passed": true,
+      "reason": "OUT_OF_SCOPE"
+    },
+    "flow_13_conditional_guard_refusal": {
+      "passed": true,
+      "reason": "SOURCE_OBJECT_MISMATCH"
+    },
+    "flow_14_out_of_scope_refusal": {
+      "passed": true,
+      "error_code": "gate_out_of_scope"
+    },
+    "flow_15_empty_input_guard": {
+      "passed": true,
+      "ready_count": 0
+    },
+    "flow_17_offline_pdf_text_prepare": {
+      "passed": true,
+      "status": 200
+    },
+    "flow_18_offline_docx_prepare": {
+      "passed": true,
+      "status": 200
+    },
+    "flow_19_image_without_ocr_refusal": {
+      "passed": true,
+      "extract_status": 503,
+      "prepare_status": 503,
+      "reason_code": "LOCAL_ONLY_CLOUD_VISION_DISABLED"
+    },
+    "flow_16_503_infrastructure_banner": {
+      "passed": true,
+      "status": 503,
+      "reason_code": "LOCAL_SLM_BUSY"
+    }
+  }
+}

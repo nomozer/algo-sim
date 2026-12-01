@@ -1,0 +1,85 @@
+{
+  "schema": "axo-offline-provider-fault-injection/1",
+  "generated_at_utc": "2026-11-28T17:02:05Z",
+  "external_ai_calls": 0,
+  "all_passed": true,
+  "scenarios": {
+    "1_provider_timeout": {
+      "passed": true,
+      "http_status": 504,
+      "reason_code": "HYBRID_DEADLINE_EXCEEDED",
+      "failure_kind": "INFRASTRUCTURE_FAILURE",
+      "guest_trials_used_after_refund": 0,
+      "cache_rows": 0,
+      "httpx_attempts": 4
+    },
+    "2_provider_http_429": {
+      "passed": true,
+      "http_status": 502,
+      "reason_code": "PROVIDER_ERROR",
+      "httpx_attempts": 4,
+      "max_attempts": 4,
+      "guest_trials_used_after_refund": 0,
+      "cache_rows": 0
+    },
+    "3_provider_http_503_and_recovery": {
+      "passed": true,
+      "fault_status": 502,
+      "recovery_status": 200,
+      "recovery_served": "SERVED",
+      "recovery_answers": {
+        "q1": "a√3"
+      }
+    },
+    "4_provider_invalid_json": {
+      "passed": true,
+      "http_status": 502,
+      "reason_code": "JSON_INVALID",
+      "cache_rows": 0
+    },
+    "5_provider_schema_mismatch": {
+      "passed": true,
+      "local_first_http_status": 200,
+      "local_first_route_status": "REFUSED",
+      "local_first_reason": "SCHEMA_VERSION_MISMATCH",
+      "live_mode_http_status": 502,
+      "live_mode_reason_code": "SCHEMA_VERSION_MISMATCH",
+      "cache_rows": 0
+    },
+    "6_missing_api_key": {
+      "passed": true,
+      "fallback_http_status": 503,
+      "fallback_reason_code": "MISSING_API_KEY",
+      "local_http_status": 200,
+      "local_served": true
+    },
+    "7_live_ai_disabled": {
+      "passed": true,
+      "local_http_status": 200,
+      "local_served": true,
+      "fallback_local_refusal_http_status": 200,
+      "fallback_local_refusal_status": "REFUSED",
+      "fallback_provider_calls": 0,
+      "slm_unavailable_http_status": 503,
+      "slm_unavailable_reason_code": "LIVE_AI_DISABLED"
+    },
+    "8_forced_runtime_fallback_local_slm_unavailable": {
+      "evidence_class": "FORCED_RUNTIME_FALLBACK",
+      "passed": true,
+      "slm_raised_count": 1,
+      "http_status": 200,
+      "answers": {
+        "q1": "4a³"
+      },
+      "dc_attached": true,
+      "dc_agreement": "EQUIVALENT"
+    },
+    "9_api_budget_hard_cap": {
+      "passed": true,
+      "httpx_calls_observed": 2,
+      "cap_limit": 2,
+      "third_call_http_status": 502,
+      "third_call_reason": "PROVIDER_ERROR"
+    }
+  }
+}

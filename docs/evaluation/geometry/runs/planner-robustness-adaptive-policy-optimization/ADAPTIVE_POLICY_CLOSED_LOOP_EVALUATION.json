@@ -1,0 +1,1307 @@
+{
+  "schema_version": "session2-adaptive-policy-closed-loop-evaluation/1",
+  "generated_at": "2026-11-30T19:17:30.760897+00:00",
+  "research_subject_commit": "092e05d007d6cf8d7724ec8297524be6956b3fa0",
+  "best_adaptive_gate": "gate_e_aux_only",
+  "best_warmup_gate": "gate_d_warm_1",
+  "fresh_negative_probes": {
+    "total": 12,
+    "fast_always_on_wrong_served": 0,
+    "adaptive_frozen_wrong_served": 0
+  },
+  "tracks": {
+    "fresh_final_held_out": {
+      "arm0_s2_m0_baseline": {
+        "rounds_total_ms": [
+          656.34,
+          623.05,
+          578.09
+        ],
+        "mean_total_ms": 619.16,
+        "stdev_total_ms": 32.06,
+        "mean_per_problem_ms": 9.381,
+        "mean_p50_ms": 10.324,
+        "mean_p95_ms": 16.722,
+        "mean_total_expanded": 371.0,
+        "mean_candidate_evals": 0.0,
+        "mean_aux_objects": 136.0,
+        "solved": 66,
+        "cases": 66,
+        "wrong_served": 0,
+        "false_refusals": 0,
+        "fallback_restarts": 0,
+        "policy_calls": 0.0,
+        "skipped_calls": 0.0,
+        "activation_rate": 0.0,
+        "skip_reasons": {},
+        "policy_ms_total": 0.0,
+        "gate_ms_total": 0.0,
+        "feature_ms_total": 0.0,
+        "inference_ms_total": 0.0,
+        "latency_delta_pct_vs_m0": 0.0,
+        "p95_delta_pct_vs_m0": 0.0,
+        "expanded_delta_pct_vs_m0": 0.0,
+        "cluster_bootstrap_paired_diff_ms_ci95": [
+          0.0,
+          0.0
+        ],
+        "subgroup_by_difficulty": {
+          "easy": {
+            "count": 16,
+            "baseline_ms": 63.88,
+            "candidate_ms": 63.88,
+            "latency_delta_pct": 0.0,
+            "baseline_expanded": 32.0,
+            "candidate_expanded": 32.0,
+            "expanded_delta_pct": 0.0
+          },
+          "hard": {
+            "count": 28,
+            "baseline_ms": 347.47,
+            "candidate_ms": 347.47,
+            "latency_delta_pct": 0.0,
+            "baseline_expanded": 249.0,
+            "candidate_expanded": 249.0,
+            "expanded_delta_pct": 0.0
+          },
+          "medium": {
+            "count": 22,
+            "baseline_ms": 207.81,
+            "candidate_ms": 207.81,
+            "latency_delta_pct": 0.0,
+            "baseline_expanded": 90.0,
+            "candidate_expanded": 90.0,
+            "expanded_delta_pct": 0.0
+          }
+        }
+      },
+      "arm1_linear_r1_dense_always_on": {
+        "rounds_total_ms": [
+          759.49,
+          597.12,
+          623.17
+        ],
+        "mean_total_ms": 659.93,
+        "stdev_total_ms": 71.2,
+        "mean_per_problem_ms": 9.999,
+        "mean_p50_ms": 10.59,
+        "mean_p95_ms": 18.275,
+        "mean_total_expanded": 348.0,
+        "mean_candidate_evals": 0.0,
+        "mean_aux_objects": 136.0,
+        "solved": 66,
+        "cases": 66,
+        "wrong_served": 0,
+        "false_refusals": 0,
+        "fallback_restarts": 0,
+        "policy_calls": 204.0,
+        "skipped_calls": 0.0,
+        "activation_rate": 1.0,
+        "skip_reasons": {},
+        "policy_ms_total": 2.668,
+        "gate_ms_total": 0.0,
+        "feature_ms_total": 0.0,
+        "inference_ms_total": 2.668,
+        "latency_delta_pct_vs_m0": 6.58,
+        "p95_delta_pct_vs_m0": 9.28,
+        "expanded_delta_pct_vs_m0": -6.2,
+        "cluster_bootstrap_paired_diff_ms_ci95": [
+          0.2107,
+          1.0219
+        ],
+        "subgroup_by_difficulty": {
+          "easy": {
+            "count": 16,
+            "baseline_ms": 63.88,
+            "candidate_ms": 64.13,
+            "latency_delta_pct": 0.38,
+            "baseline_expanded": 32.0,
+            "candidate_expanded": 32.0,
+            "expanded_delta_pct": 0.0
+          },
+          "hard": {
+            "count": 28,
+            "baseline_ms": 347.47,
+            "candidate_ms": 377.13,
+            "latency_delta_pct": 8.54,
+            "baseline_expanded": 249.0,
+            "candidate_expanded": 226.0,
+            "expanded_delta_pct": -9.24
+          },
+          "medium": {
+            "count": 22,
+            "baseline_ms": 207.81,
+            "candidate_ms": 218.67,
+            "latency_delta_pct": 5.23,
+            "baseline_expanded": 90.0,
+            "candidate_expanded": 90.0,
+            "expanded_delta_pct": 0.0
+          }
+        }
+      },
+      "arm2_linear_r1_fast_always_on": {
+        "rounds_total_ms": [
+          684.47,
+          616.86,
+          575.88
+        ],
+        "mean_total_ms": 625.74,
+        "stdev_total_ms": 44.77,
+        "mean_per_problem_ms": 9.481,
+        "mean_p50_ms": 10.328,
+        "mean_p95_ms": 19.0,
+        "mean_total_expanded": 348.0,
+        "mean_candidate_evals": 0.0,
+        "mean_aux_objects": 136.0,
+        "solved": 66,
+        "cases": 66,
+        "wrong_served": 0,
+        "false_refusals": 0,
+        "fallback_restarts": 0,
+        "policy_calls": 92.0,
+        "skipped_calls": 112.0,
+        "activation_rate": 0.451,
+        "skip_reasons": {
+          "single_candidate": 112
+        },
+        "policy_ms_total": 12.55,
+        "gate_ms_total": 0.0,
+        "feature_ms_total": 0.0,
+        "inference_ms_total": 11.908,
+        "latency_delta_pct_vs_m0": 1.06,
+        "p95_delta_pct_vs_m0": 13.62,
+        "expanded_delta_pct_vs_m0": -6.2,
+        "cluster_bootstrap_paired_diff_ms_ci95": [
+          -0.1388,
+          0.3401
+        ],
+        "subgroup_by_difficulty": {
+          "easy": {
+            "count": 16,
+            "baseline_ms": 63.88,
+            "candidate_ms": 61.1,
+            "latency_delta_pct": -4.36,
+            "baseline_expanded": 32.0,
+            "candidate_expanded": 32.0,
+            "expanded_delta_pct": 0.0
+          },
+          "hard": {
+            "count": 28,
+            "baseline_ms": 347.47,
+            "candidate_ms": 347.37,
+            "latency_delta_pct": -0.03,
+            "baseline_expanded": 249.0,
+            "candidate_expanded": 226.0,
+            "expanded_delta_pct": -9.24
+          },
+          "medium": {
+            "count": 22,
+            "baseline_ms": 207.81,
+            "candidate_ms": 217.27,
+            "latency_delta_pct": 4.55,
+            "baseline_expanded": 90.0,
+            "candidate_expanded": 90.0,
+            "expanded_delta_pct": 0.0
+          }
+        }
+      },
+      "arm3_linear_j_fast_always_on": {
+        "rounds_total_ms": [
+          772.9,
+          653.51,
+          578.66
+        ],
+        "mean_total_ms": 668.36,
+        "stdev_total_ms": 79.99,
+        "mean_per_problem_ms": 10.127,
+        "mean_p50_ms": 10.542,
+        "mean_p95_ms": 20.397,
+        "mean_total_expanded": 346.0,
+        "mean_candidate_evals": 0.0,
+        "mean_aux_objects": 136.0,
+        "solved": 66,
+        "cases": 66,
+        "wrong_served": 0,
+        "false_refusals": 0,
+        "fallback_restarts": 0,
+        "policy_calls": 93.0,
+        "skipped_calls": 112.0,
+        "activation_rate": 0.4537,
+        "skip_reasons": {
+          "single_candidate": 112
+        },
+        "policy_ms_total": 13.631,
+        "gate_ms_total": 0.0,
+        "feature_ms_total": 0.0,
+        "inference_ms_total": 12.932,
+        "latency_delta_pct_vs_m0": 7.95,
+        "p95_delta_pct_vs_m0": 21.97,
+        "expanded_delta_pct_vs_m0": -6.74,
+        "cluster_bootstrap_paired_diff_ms_ci95": [
+          0.1123,
+          1.5948
+        ],
+        "subgroup_by_difficulty": {
+          "easy": {
+            "count": 16,
+            "baseline_ms": 63.88,
+            "candidate_ms": 67.32,
+            "latency_delta_pct": 5.39,
+            "baseline_expanded": 32.0,
+            "candidate_expanded": 32.0,
+            "expanded_delta_pct": 0.0
+          },
+          "hard": {
+            "count": 28,
+            "baseline_ms": 347.47,
+            "candidate_ms": 366.36,
+            "latency_delta_pct": 5.44,
+            "baseline_expanded": 249.0,
+            "candidate_expanded": 224.0,
+            "expanded_delta_pct": -10.04
+          },
+          "medium": {
+            "count": 22,
+            "baseline_ms": 207.81,
+            "candidate_ms": 234.68,
+            "latency_delta_pct": 12.93,
+            "baseline_expanded": 90.0,
+            "candidate_expanded": 90.0,
+            "expanded_delta_pct": 0.0
+          }
+        }
+      },
+      "arm4_linear_r1_adaptive_frozen": {
+        "rounds_total_ms": [
+          690.49,
+          646.32,
+          608.5
+        ],
+        "mean_total_ms": 648.44,
+        "stdev_total_ms": 33.51,
+        "mean_per_problem_ms": 9.825,
+        "mean_p50_ms": 10.5,
+        "mean_p95_ms": 18.156,
+        "mean_total_expanded": 348.0,
+        "mean_candidate_evals": 0.0,
+        "mean_aux_objects": 136.0,
+        "solved": 66,
+        "cases": 66,
+        "wrong_served": 0,
+        "false_refusals": 0,
+        "fallback_restarts": 0,
+        "policy_calls": 76.0,
+        "skipped_calls": 124.0,
+        "activation_rate": 0.38,
+        "skip_reasons": {
+          "below_min_valid_children": 120,
+          "no_aux_candidates": 4
+        },
+        "policy_ms_total": 12.584,
+        "gate_ms_total": 0.394,
+        "feature_ms_total": 0.0,
+        "inference_ms_total": 11.978,
+        "latency_delta_pct_vs_m0": 4.73,
+        "p95_delta_pct_vs_m0": 8.57,
+        "expanded_delta_pct_vs_m0": -6.2,
+        "cluster_bootstrap_paired_diff_ms_ci95": [
+          0.041,
+          0.9596
+        ],
+        "subgroup_by_difficulty": {
+          "easy": {
+            "count": 16,
+            "baseline_ms": 63.88,
+            "candidate_ms": 64.83,
+            "latency_delta_pct": 1.48,
+            "baseline_expanded": 32.0,
+            "candidate_expanded": 32.0,
+            "expanded_delta_pct": 0.0
+          },
+          "hard": {
+            "count": 28,
+            "baseline_ms": 347.47,
+            "candidate_ms": 365.52,
+            "latency_delta_pct": 5.2,
+            "baseline_expanded": 249.0,
+            "candidate_expanded": 226.0,
+            "expanded_delta_pct": -9.24
+          },
+          "medium": {
+            "count": 22,
+            "baseline_ms": 207.81,
+            "candidate_ms": 218.08,
+            "latency_delta_pct": 4.94,
+            "baseline_expanded": 90.0,
+            "candidate_expanded": 90.0,
+            "expanded_delta_pct": 0.0
+          }
+        }
+      },
+      "arm5_linear_j_adaptive_frozen": {
+        "rounds_total_ms": [
+          691.2,
+          666.38,
+          784.08
+        ],
+        "mean_total_ms": 713.89,
+        "stdev_total_ms": 50.66,
+        "mean_per_problem_ms": 10.817,
+        "mean_p50_ms": 11.374,
+        "mean_p95_ms": 21.576,
+        "mean_total_expanded": 346.0,
+        "mean_candidate_evals": 0.0,
+        "mean_aux_objects": 136.0,
+        "solved": 66,
+        "cases": 66,
+        "wrong_served": 0,
+        "false_refusals": 0,
+        "fallback_restarts": 0,
+        "policy_calls": 76.0,
+        "skipped_calls": 125.0,
+        "activation_rate": 0.3781,
+        "skip_reasons": {
+          "below_min_valid_children": 121,
+          "no_aux_candidates": 4
+        },
+        "policy_ms_total": 14.207,
+        "gate_ms_total": 0.48,
+        "feature_ms_total": 0.0,
+        "inference_ms_total": 13.484,
+        "latency_delta_pct_vs_m0": 15.3,
+        "p95_delta_pct_vs_m0": 29.02,
+        "expanded_delta_pct_vs_m0": -6.74,
+        "cluster_bootstrap_paired_diff_ms_ci95": [
+          1.0313,
+          1.9004
+        ],
+        "subgroup_by_difficulty": {
+          "easy": {
+            "count": 16,
+            "baseline_ms": 63.88,
+            "candidate_ms": 70.23,
+            "latency_delta_pct": 9.93,
+            "baseline_expanded": 32.0,
+            "candidate_expanded": 32.0,
+            "expanded_delta_pct": 0.0
+          },
+          "hard": {
+            "count": 28,
+            "baseline_ms": 347.47,
+            "candidate_ms": 404.71,
+            "latency_delta_pct": 16.47,
+            "baseline_expanded": 249.0,
+            "candidate_expanded": 224.0,
+            "expanded_delta_pct": -10.04
+          },
+          "medium": {
+            "count": 22,
+            "baseline_ms": 207.81,
+            "candidate_ms": 238.95,
+            "latency_delta_pct": 14.99,
+            "baseline_expanded": 90.0,
+            "candidate_expanded": 90.0,
+            "expanded_delta_pct": 0.0
+          }
+        }
+      },
+      "arm6_linear_r1_warmup_frozen": {
+        "rounds_total_ms": [
+          794.92,
+          625.23,
+          585.82
+        ],
+        "mean_total_ms": 668.66,
+        "stdev_total_ms": 90.72,
+        "mean_per_problem_ms": 10.131,
+        "mean_p50_ms": 10.68,
+        "mean_p95_ms": 19.741,
+        "mean_total_expanded": 371.0,
+        "mean_candidate_evals": 0.0,
+        "mean_aux_objects": 136.0,
+        "solved": 66,
+        "cases": 66,
+        "wrong_served": 0,
+        "false_refusals": 0,
+        "fallback_restarts": 0,
+        "policy_calls": 29.0,
+        "skipped_calls": 40.0,
+        "activation_rate": 0.4203,
+        "skip_reasons": {
+          "below_min_valid_children": 40
+        },
+        "policy_ms_total": 6.609,
+        "gate_ms_total": 0.112,
+        "feature_ms_total": 0.0,
+        "inference_ms_total": 6.367,
+        "latency_delta_pct_vs_m0": 7.99,
+        "p95_delta_pct_vs_m0": 18.05,
+        "expanded_delta_pct_vs_m0": 0.0,
+        "cluster_bootstrap_paired_diff_ms_ci95": [
+          0.2154,
+          1.4464
+        ],
+        "subgroup_by_difficulty": {
+          "easy": {
+            "count": 16,
+            "baseline_ms": 63.88,
+            "candidate_ms": 62.94,
+            "latency_delta_pct": -1.48,
+            "baseline_expanded": 32.0,
+            "candidate_expanded": 32.0,
+            "expanded_delta_pct": 0.0
+          },
+          "hard": {
+            "count": 28,
+            "baseline_ms": 347.47,
+            "candidate_ms": 386.03,
+            "latency_delta_pct": 11.1,
+            "baseline_expanded": 249.0,
+            "candidate_expanded": 249.0,
+            "expanded_delta_pct": 0.0
+          },
+          "medium": {
+            "count": 22,
+            "baseline_ms": 207.81,
+            "candidate_ms": 219.68,
+            "latency_delta_pct": 5.71,
+            "baseline_expanded": 90.0,
+            "candidate_expanded": 90.0,
+            "expanded_delta_pct": 0.0
+          }
+        }
+      },
+      "arm7_mlp_r1_reference": {
+        "rounds_total_ms": [
+          761.88,
+          768.73,
+          724.08
+        ],
+        "mean_total_ms": 751.56,
+        "stdev_total_ms": 19.63,
+        "mean_per_problem_ms": 11.387,
+        "mean_p50_ms": 11.423,
+        "mean_p95_ms": 22.263,
+        "mean_total_expanded": 354.0,
+        "mean_candidate_evals": 0.0,
+        "mean_aux_objects": 136.0,
+        "solved": 66,
+        "cases": 66,
+        "wrong_served": 0,
+        "false_refusals": 0,
+        "fallback_restarts": 0,
+        "policy_calls": 204.0,
+        "skipped_calls": 0.0,
+        "activation_rate": 1.0,
+        "skip_reasons": {},
+        "policy_ms_total": 33.903,
+        "gate_ms_total": 0.0,
+        "feature_ms_total": 0.0,
+        "inference_ms_total": 33.903,
+        "latency_delta_pct_vs_m0": 21.38,
+        "p95_delta_pct_vs_m0": 33.13,
+        "expanded_delta_pct_vs_m0": -4.58,
+        "cluster_bootstrap_paired_diff_ms_ci95": [
+          1.4966,
+          2.5664
+        ],
+        "subgroup_by_difficulty": {
+          "easy": {
+            "count": 16,
+            "baseline_ms": 63.88,
+            "candidate_ms": 71.99,
+            "latency_delta_pct": 12.69,
+            "baseline_expanded": 32.0,
+            "candidate_expanded": 32.0,
+            "expanded_delta_pct": 0.0
+          },
+          "hard": {
+            "count": 28,
+            "baseline_ms": 347.47,
+            "candidate_ms": 429.31,
+            "latency_delta_pct": 23.55,
+            "baseline_expanded": 249.0,
+            "candidate_expanded": 232.0,
+            "expanded_delta_pct": -6.83
+          },
+          "medium": {
+            "count": 22,
+            "baseline_ms": 207.81,
+            "candidate_ms": 250.27,
+            "latency_delta_pct": 20.43,
+            "baseline_expanded": 90.0,
+            "candidate_expanded": 90.0,
+            "expanded_delta_pct": 0.0
+          }
+        }
+      }
+    },
+    "hist_held_valid_regression": {
+      "arm0_s2_m0_baseline": {
+        "rounds_total_ms": [
+          1703.0,
+          1599.42,
+          1410.42
+        ],
+        "mean_total_ms": 1570.95,
+        "stdev_total_ms": 121.13,
+        "mean_per_problem_ms": 19.885,
+        "mean_p50_ms": 10.928,
+        "mean_p95_ms": 42.363,
+        "mean_total_expanded": 819.0,
+        "mean_candidate_evals": 0.0,
+        "mean_aux_objects": 172.0,
+        "solved": 79,
+        "cases": 79,
+        "wrong_served": 0,
+        "false_refusals": 0,
+        "fallback_restarts": 0,
+        "policy_calls": 0.0,
+        "skipped_calls": 0.0,
+        "activation_rate": 0.0,
+        "skip_reasons": {},
+        "policy_ms_total": 0.0,
+        "gate_ms_total": 0.0,
+        "feature_ms_total": 0.0,
+        "inference_ms_total": 0.0,
+        "latency_delta_pct_vs_m0": 0.0,
+        "p95_delta_pct_vs_m0": 0.0,
+        "expanded_delta_pct_vs_m0": 0.0,
+        "cluster_bootstrap_paired_diff_ms_ci95": [
+          0.0,
+          0.0
+        ],
+        "subgroup_by_difficulty": {
+          "vi": {
+            "count": 79,
+            "baseline_ms": 1570.95,
+            "candidate_ms": 1570.95,
+            "latency_delta_pct": 0.0,
+            "baseline_expanded": 819.0,
+            "candidate_expanded": 819.0,
+            "expanded_delta_pct": 0.0
+          }
+        }
+      },
+      "arm1_linear_r1_dense_always_on": {
+        "rounds_total_ms": [
+          1164.1,
+          973.46,
+          1006.16
+        ],
+        "mean_total_ms": 1047.91,
+        "stdev_total_ms": 83.24,
+        "mean_per_problem_ms": 13.264,
+        "mean_p50_ms": 11.12,
+        "mean_p95_ms": 29.316,
+        "mean_total_expanded": 532.0,
+        "mean_candidate_evals": 0.0,
+        "mean_aux_objects": 172.0,
+        "solved": 79,
+        "cases": 79,
+        "wrong_served": 0,
+        "false_refusals": 0,
+        "fallback_restarts": 0,
+        "policy_calls": 354.0,
+        "skipped_calls": 0.0,
+        "activation_rate": 1.0,
+        "skip_reasons": {},
+        "policy_ms_total": 5.046,
+        "gate_ms_total": 0.0,
+        "feature_ms_total": 0.0,
+        "inference_ms_total": 5.046,
+        "latency_delta_pct_vs_m0": -33.29,
+        "p95_delta_pct_vs_m0": -30.8,
+        "expanded_delta_pct_vs_m0": -35.04,
+        "cluster_bootstrap_paired_diff_ms_ci95": [
+          -19.3198,
+          0.2031
+        ],
+        "subgroup_by_difficulty": {
+          "vi": {
+            "count": 79,
+            "baseline_ms": 1570.95,
+            "candidate_ms": 1047.91,
+            "latency_delta_pct": -33.29,
+            "baseline_expanded": 819.0,
+            "candidate_expanded": 532.0,
+            "expanded_delta_pct": -35.04
+          }
+        }
+      },
+      "arm2_linear_r1_fast_always_on": {
+        "rounds_total_ms": [
+          1086.18,
+          920.79,
+          1027.11
+        ],
+        "mean_total_ms": 1011.36,
+        "stdev_total_ms": 68.43,
+        "mean_per_problem_ms": 12.802,
+        "mean_p50_ms": 10.558,
+        "mean_p95_ms": 29.19,
+        "mean_total_expanded": 532.0,
+        "mean_candidate_evals": 0.0,
+        "mean_aux_objects": 172.0,
+        "solved": 79,
+        "cases": 79,
+        "wrong_served": 0,
+        "false_refusals": 0,
+        "fallback_restarts": 0,
+        "policy_calls": 185.0,
+        "skipped_calls": 169.0,
+        "activation_rate": 0.5226,
+        "skip_reasons": {
+          "single_candidate": 169
+        },
+        "policy_ms_total": 21.069,
+        "gate_ms_total": 0.0,
+        "feature_ms_total": 0.0,
+        "inference_ms_total": 19.835,
+        "latency_delta_pct_vs_m0": -35.62,
+        "p95_delta_pct_vs_m0": -31.1,
+        "expanded_delta_pct_vs_m0": -35.04,
+        "cluster_bootstrap_paired_diff_ms_ci95": [
+          -20.0659,
+          -0.057
+        ],
+        "subgroup_by_difficulty": {
+          "vi": {
+            "count": 79,
+            "baseline_ms": 1570.95,
+            "candidate_ms": 1011.36,
+            "latency_delta_pct": -35.62,
+            "baseline_expanded": 819.0,
+            "candidate_expanded": 532.0,
+            "expanded_delta_pct": -35.04
+          }
+        }
+      },
+      "arm3_linear_j_fast_always_on": {
+        "rounds_total_ms": [
+          1062.22,
+          1054.18,
+          1050.93
+        ],
+        "mean_total_ms": 1055.78,
+        "stdev_total_ms": 4.75,
+        "mean_per_problem_ms": 13.364,
+        "mean_p50_ms": 10.667,
+        "mean_p95_ms": 33.856,
+        "mean_total_expanded": 520.0,
+        "mean_candidate_evals": 0.0,
+        "mean_aux_objects": 172.0,
+        "solved": 79,
+        "cases": 79,
+        "wrong_served": 0,
+        "false_refusals": 0,
+        "fallback_restarts": 0,
+        "policy_calls": 192.0,
+        "skipped_calls": 161.0,
+        "activation_rate": 0.5439,
+        "skip_reasons": {
+          "single_candidate": 161
+        },
+        "policy_ms_total": 22.861,
+        "gate_ms_total": 0.0,
+        "feature_ms_total": 0.0,
+        "inference_ms_total": 21.427,
+        "latency_delta_pct_vs_m0": -32.79,
+        "p95_delta_pct_vs_m0": -20.08,
+        "expanded_delta_pct_vs_m0": -36.51,
+        "cluster_bootstrap_paired_diff_ms_ci95": [
+          -19.1581,
+          0.2487
+        ],
+        "subgroup_by_difficulty": {
+          "vi": {
+            "count": 79,
+            "baseline_ms": 1570.95,
+            "candidate_ms": 1055.78,
+            "latency_delta_pct": -32.79,
+            "baseline_expanded": 819.0,
+            "candidate_expanded": 520.0,
+            "expanded_delta_pct": -36.51
+          }
+        }
+      },
+      "arm4_linear_r1_adaptive_frozen": {
+        "rounds_total_ms": [
+          1104.45,
+          1099.49,
+          967.88
+        ],
+        "mean_total_ms": 1057.27,
+        "stdev_total_ms": 63.24,
+        "mean_per_problem_ms": 13.383,
+        "mean_p50_ms": 10.96,
+        "mean_p95_ms": 30.009,
+        "mean_total_expanded": 536.0,
+        "mean_candidate_evals": 0.0,
+        "mean_aux_objects": 172.0,
+        "solved": 79,
+        "cases": 79,
+        "wrong_served": 0,
+        "false_refusals": 0,
+        "fallback_restarts": 0,
+        "policy_calls": 154.0,
+        "skipped_calls": 169.0,
+        "activation_rate": 0.4768,
+        "skip_reasons": {
+          "below_min_valid_children": 166,
+          "no_aux_candidates": 3
+        },
+        "policy_ms_total": 20.288,
+        "gate_ms_total": 0.728,
+        "feature_ms_total": 0.0,
+        "inference_ms_total": 19.041,
+        "latency_delta_pct_vs_m0": -32.7,
+        "p95_delta_pct_vs_m0": -29.16,
+        "expanded_delta_pct_vs_m0": -34.55,
+        "cluster_bootstrap_paired_diff_ms_ci95": [
+          -19.1779,
+          0.2672
+        ],
+        "subgroup_by_difficulty": {
+          "vi": {
+            "count": 79,
+            "baseline_ms": 1570.95,
+            "candidate_ms": 1057.27,
+            "latency_delta_pct": -32.7,
+            "baseline_expanded": 819.0,
+            "candidate_expanded": 536.0,
+            "expanded_delta_pct": -34.55
+          }
+        }
+      },
+      "arm5_linear_j_adaptive_frozen": {
+        "rounds_total_ms": [
+          1170.08,
+          1055.77,
+          986.76
+        ],
+        "mean_total_ms": 1070.87,
+        "stdev_total_ms": 75.6,
+        "mean_per_problem_ms": 13.555,
+        "mean_p50_ms": 10.902,
+        "mean_p95_ms": 32.494,
+        "mean_total_expanded": 525.0,
+        "mean_candidate_evals": 0.0,
+        "mean_aux_objects": 172.0,
+        "solved": 79,
+        "cases": 79,
+        "wrong_served": 0,
+        "false_refusals": 0,
+        "fallback_restarts": 0,
+        "policy_calls": 158.0,
+        "skipped_calls": 172.0,
+        "activation_rate": 0.4788,
+        "skip_reasons": {
+          "below_min_valid_children": 169,
+          "no_aux_candidates": 3
+        },
+        "policy_ms_total": 20.304,
+        "gate_ms_total": 0.736,
+        "feature_ms_total": 0.0,
+        "inference_ms_total": 19.095,
+        "latency_delta_pct_vs_m0": -31.83,
+        "p95_delta_pct_vs_m0": -23.3,
+        "expanded_delta_pct_vs_m0": -35.9,
+        "cluster_bootstrap_paired_diff_ms_ci95": [
+          -18.8573,
+          0.4535
+        ],
+        "subgroup_by_difficulty": {
+          "vi": {
+            "count": 79,
+            "baseline_ms": 1570.95,
+            "candidate_ms": 1070.87,
+            "latency_delta_pct": -31.83,
+            "baseline_expanded": 819.0,
+            "candidate_expanded": 525.0,
+            "expanded_delta_pct": -35.9
+          }
+        }
+      },
+      "arm6_linear_r1_warmup_frozen": {
+        "rounds_total_ms": [
+          1628.78,
+          1464.83,
+          1560.48
+        ],
+        "mean_total_ms": 1551.36,
+        "stdev_total_ms": 67.24,
+        "mean_per_problem_ms": 19.637,
+        "mean_p50_ms": 10.993,
+        "mean_p95_ms": 36.185,
+        "mean_total_expanded": 819.0,
+        "mean_candidate_evals": 0.0,
+        "mean_aux_objects": 172.0,
+        "solved": 79,
+        "cases": 79,
+        "wrong_served": 0,
+        "false_refusals": 0,
+        "fallback_restarts": 0,
+        "policy_calls": 59.0,
+        "skipped_calls": 77.0,
+        "activation_rate": 0.4338,
+        "skip_reasons": {
+          "below_min_valid_children": 77
+        },
+        "policy_ms_total": 8.62,
+        "gate_ms_total": 0.203,
+        "feature_ms_total": 0.0,
+        "inference_ms_total": 8.158,
+        "latency_delta_pct_vs_m0": -1.25,
+        "p95_delta_pct_vs_m0": -14.58,
+        "expanded_delta_pct_vs_m0": 0.0,
+        "cluster_bootstrap_paired_diff_ms_ci95": [
+          -1.0152,
+          0.3738
+        ],
+        "subgroup_by_difficulty": {
+          "vi": {
+            "count": 79,
+            "baseline_ms": 1570.95,
+            "candidate_ms": 1551.36,
+            "latency_delta_pct": -1.25,
+            "baseline_expanded": 819.0,
+            "candidate_expanded": 819.0,
+            "expanded_delta_pct": 0.0
+          }
+        }
+      },
+      "arm7_mlp_r1_reference": {
+        "rounds_total_ms": [
+          1332.6,
+          1308.2,
+          1357.97
+        ],
+        "mean_total_ms": 1332.92,
+        "stdev_total_ms": 20.32,
+        "mean_per_problem_ms": 16.872,
+        "mean_p50_ms": 11.649,
+        "mean_p95_ms": 42.336,
+        "mean_total_expanded": 597.0,
+        "mean_candidate_evals": 0.0,
+        "mean_aux_objects": 172.0,
+        "solved": 79,
+        "cases": 79,
+        "wrong_served": 0,
+        "false_refusals": 0,
+        "fallback_restarts": 0,
+        "policy_calls": 419.0,
+        "skipped_calls": 0.0,
+        "activation_rate": 1.0,
+        "skip_reasons": {},
+        "policy_ms_total": 98.091,
+        "gate_ms_total": 0.0,
+        "feature_ms_total": 0.0,
+        "inference_ms_total": 98.091,
+        "latency_delta_pct_vs_m0": -15.15,
+        "p95_delta_pct_vs_m0": -0.06,
+        "expanded_delta_pct_vs_m0": -27.11,
+        "cluster_bootstrap_paired_diff_ms_ci95": [
+          -10.4588,
+          1.2634
+        ],
+        "subgroup_by_difficulty": {
+          "vi": {
+            "count": 79,
+            "baseline_ms": 1570.95,
+            "candidate_ms": 1332.92,
+            "latency_delta_pct": -15.15,
+            "baseline_expanded": 819.0,
+            "candidate_expanded": 597.0,
+            "expanded_delta_pct": -27.11
+          }
+        }
+      }
+    },
+    "vietnamese_114_regression": {
+      "arm0_s2_m0_baseline": {
+        "rounds_total_ms": [
+          2628.43,
+          2180.14,
+          2327.99
+        ],
+        "mean_total_ms": 2378.85,
+        "stdev_total_ms": 186.51,
+        "mean_per_problem_ms": 20.867,
+        "mean_p50_ms": 12.368,
+        "mean_p95_ms": 37.718,
+        "mean_total_expanded": 1498.0,
+        "mean_candidate_evals": 0.0,
+        "mean_aux_objects": 203.0,
+        "solved": 114,
+        "cases": 114,
+        "wrong_served": 0,
+        "false_refusals": 0,
+        "fallback_restarts": 0,
+        "policy_calls": 0.0,
+        "skipped_calls": 0.0,
+        "activation_rate": 0.0,
+        "skip_reasons": {},
+        "policy_ms_total": 0.0,
+        "gate_ms_total": 0.0,
+        "feature_ms_total": 0.0,
+        "inference_ms_total": 0.0,
+        "latency_delta_pct_vs_m0": 0.0,
+        "p95_delta_pct_vs_m0": 0.0,
+        "expanded_delta_pct_vs_m0": 0.0,
+        "cluster_bootstrap_paired_diff_ms_ci95": [
+          0.0,
+          0.0
+        ],
+        "subgroup_by_difficulty": {
+          "vi": {
+            "count": 114,
+            "baseline_ms": 2378.86,
+            "candidate_ms": 2378.86,
+            "latency_delta_pct": 0.0,
+            "baseline_expanded": 1498.0,
+            "candidate_expanded": 1498.0,
+            "expanded_delta_pct": 0.0
+          }
+        }
+      },
+      "arm1_linear_r1_dense_always_on": {
+        "rounds_total_ms": [
+          2816.9,
+          2492.22,
+          2505.66
+        ],
+        "mean_total_ms": 2604.93,
+        "stdev_total_ms": 149.99,
+        "mean_per_problem_ms": 22.85,
+        "mean_p50_ms": 12.381,
+        "mean_p95_ms": 33.786,
+        "mean_total_expanded": 1557.0,
+        "mean_candidate_evals": 0.0,
+        "mean_aux_objects": 203.0,
+        "solved": 114,
+        "cases": 114,
+        "wrong_served": 0,
+        "false_refusals": 0,
+        "fallback_restarts": 0,
+        "policy_calls": 1168.0,
+        "skipped_calls": 0.0,
+        "activation_rate": 1.0,
+        "skip_reasons": {},
+        "policy_ms_total": 17.277,
+        "gate_ms_total": 0.0,
+        "feature_ms_total": 0.0,
+        "inference_ms_total": 17.277,
+        "latency_delta_pct_vs_m0": 9.5,
+        "p95_delta_pct_vs_m0": -10.42,
+        "expanded_delta_pct_vs_m0": 3.94,
+        "cluster_bootstrap_paired_diff_ms_ci95": [
+          -0.0722,
+          5.3313
+        ],
+        "subgroup_by_difficulty": {
+          "vi": {
+            "count": 114,
+            "baseline_ms": 2378.86,
+            "candidate_ms": 2604.93,
+            "latency_delta_pct": 9.5,
+            "baseline_expanded": 1498.0,
+            "candidate_expanded": 1557.0,
+            "expanded_delta_pct": 3.94
+          }
+        }
+      },
+      "arm2_linear_r1_fast_always_on": {
+        "rounds_total_ms": [
+          2646.95,
+          2369.9,
+          2320.26
+        ],
+        "mean_total_ms": 2445.7,
+        "stdev_total_ms": 143.74,
+        "mean_per_problem_ms": 21.454,
+        "mean_p50_ms": 12.504,
+        "mean_p95_ms": 33.466,
+        "mean_total_expanded": 1557.0,
+        "mean_candidate_evals": 0.0,
+        "mean_aux_objects": 203.0,
+        "solved": 114,
+        "cases": 114,
+        "wrong_served": 0,
+        "false_refusals": 0,
+        "fallback_restarts": 0,
+        "policy_calls": 650.0,
+        "skipped_calls": 518.0,
+        "activation_rate": 0.5565,
+        "skip_reasons": {
+          "single_candidate": 518
+        },
+        "policy_ms_total": 55.259,
+        "gate_ms_total": 0.0,
+        "feature_ms_total": 0.0,
+        "inference_ms_total": 50.852,
+        "latency_delta_pct_vs_m0": 2.81,
+        "p95_delta_pct_vs_m0": -11.27,
+        "expanded_delta_pct_vs_m0": 3.94,
+        "cluster_bootstrap_paired_diff_ms_ci95": [
+          -0.6288,
+          2.442
+        ],
+        "subgroup_by_difficulty": {
+          "vi": {
+            "count": 114,
+            "baseline_ms": 2378.86,
+            "candidate_ms": 2445.7,
+            "latency_delta_pct": 2.81,
+            "baseline_expanded": 1498.0,
+            "candidate_expanded": 1557.0,
+            "expanded_delta_pct": 3.94
+          }
+        }
+      },
+      "arm3_linear_j_fast_always_on": {
+        "rounds_total_ms": [
+          2807.15,
+          2274.78,
+          2604.08
+        ],
+        "mean_total_ms": 2562.0,
+        "stdev_total_ms": 219.37,
+        "mean_per_problem_ms": 22.474,
+        "mean_p50_ms": 13.321,
+        "mean_p95_ms": 37.96,
+        "mean_total_expanded": 1549.0,
+        "mean_candidate_evals": 0.0,
+        "mean_aux_objects": 203.0,
+        "solved": 114,
+        "cases": 114,
+        "wrong_served": 0,
+        "false_refusals": 0,
+        "fallback_restarts": 0,
+        "policy_calls": 647.0,
+        "skipped_calls": 518.0,
+        "activation_rate": 0.5554,
+        "skip_reasons": {
+          "single_candidate": 518
+        },
+        "policy_ms_total": 56.932,
+        "gate_ms_total": 0.0,
+        "feature_ms_total": 0.0,
+        "inference_ms_total": 52.342,
+        "latency_delta_pct_vs_m0": 7.7,
+        "p95_delta_pct_vs_m0": 0.64,
+        "expanded_delta_pct_vs_m0": 3.4,
+        "cluster_bootstrap_paired_diff_ms_ci95": [
+          0.1015,
+          3.852
+        ],
+        "subgroup_by_difficulty": {
+          "vi": {
+            "count": 114,
+            "baseline_ms": 2378.86,
+            "candidate_ms": 2562.0,
+            "latency_delta_pct": 7.7,
+            "baseline_expanded": 1498.0,
+            "candidate_expanded": 1549.0,
+            "expanded_delta_pct": 3.4
+          }
+        }
+      },
+      "arm4_linear_r1_adaptive_frozen": {
+        "rounds_total_ms": [
+          2785.33,
+          2295.03,
+          2417.36
+        ],
+        "mean_total_ms": 2499.24,
+        "stdev_total_ms": 208.37,
+        "mean_per_problem_ms": 21.923,
+        "mean_p50_ms": 11.911,
+        "mean_p95_ms": 31.0,
+        "mean_total_expanded": 1603.0,
+        "mean_candidate_evals": 0.0,
+        "mean_aux_objects": 203.0,
+        "solved": 114,
+        "cases": 114,
+        "wrong_served": 0,
+        "false_refusals": 0,
+        "fallback_restarts": 0,
+        "policy_calls": 513.0,
+        "skipped_calls": 590.0,
+        "activation_rate": 0.4651,
+        "skip_reasons": {
+          "below_min_valid_children": 576,
+          "no_aux_candidates": 14
+        },
+        "policy_ms_total": 41.868,
+        "gate_ms_total": 2.32,
+        "feature_ms_total": 0.0,
+        "inference_ms_total": 37.333,
+        "latency_delta_pct_vs_m0": 5.06,
+        "p95_delta_pct_vs_m0": -17.81,
+        "expanded_delta_pct_vs_m0": 7.01,
+        "cluster_bootstrap_paired_diff_ms_ci95": [
+          -0.6749,
+          3.783
+        ],
+        "subgroup_by_difficulty": {
+          "vi": {
+            "count": 114,
+            "baseline_ms": 2378.86,
+            "candidate_ms": 2499.24,
+            "latency_delta_pct": 5.06,
+            "baseline_expanded": 1498.0,
+            "candidate_expanded": 1603.0,
+            "expanded_delta_pct": 7.01
+          }
+        }
+      },
+      "arm5_linear_j_adaptive_frozen": {
+        "rounds_total_ms": [
+          2663.79,
+          2467.47,
+          2341.95
+        ],
+        "mean_total_ms": 2491.07,
+        "stdev_total_ms": 132.45,
+        "mean_per_problem_ms": 21.851,
+        "mean_p50_ms": 12.64,
+        "mean_p95_ms": 31.673,
+        "mean_total_expanded": 1599.0,
+        "mean_candidate_evals": 0.0,
+        "mean_aux_objects": 203.0,
+        "solved": 114,
+        "cases": 114,
+        "wrong_served": 0,
+        "false_refusals": 0,
+        "fallback_restarts": 0,
+        "policy_calls": 518.0,
+        "skipped_calls": 581.0,
+        "activation_rate": 0.4713,
+        "skip_reasons": {
+          "below_min_valid_children": 566,
+          "no_aux_candidates": 15
+        },
+        "policy_ms_total": 42.124,
+        "gate_ms_total": 2.324,
+        "feature_ms_total": 0.0,
+        "inference_ms_total": 38.361,
+        "latency_delta_pct_vs_m0": 4.72,
+        "p95_delta_pct_vs_m0": -16.03,
+        "expanded_delta_pct_vs_m0": 6.74,
+        "cluster_bootstrap_paired_diff_ms_ci95": [
+          -0.4742,
+          3.1599
+        ],
+        "subgroup_by_difficulty": {
+          "vi": {
+            "count": 114,
+            "baseline_ms": 2378.86,
+            "candidate_ms": 2491.07,
+            "latency_delta_pct": 4.72,
+            "baseline_expanded": 1498.0,
+            "candidate_expanded": 1599.0,
+            "expanded_delta_pct": 6.74
+          }
+        }
+      },
+      "arm6_linear_r1_warmup_frozen": {
+        "rounds_total_ms": [
+          2649.27,
+          2444.96,
+          2272.51
+        ],
+        "mean_total_ms": 2455.58,
+        "stdev_total_ms": 153.99,
+        "mean_per_problem_ms": 21.54,
+        "mean_p50_ms": 12.815,
+        "mean_p95_ms": 44.235,
+        "mean_total_expanded": 1498.0,
+        "mean_candidate_evals": 0.0,
+        "mean_aux_objects": 203.0,
+        "solved": 114,
+        "cases": 114,
+        "wrong_served": 0,
+        "false_refusals": 0,
+        "fallback_restarts": 0,
+        "policy_calls": 53.0,
+        "skipped_calls": 275.0,
+        "activation_rate": 0.1616,
+        "skip_reasons": {
+          "below_min_valid_children": 275
+        },
+        "policy_ms_total": 6.198,
+        "gate_ms_total": 0.477,
+        "feature_ms_total": 0.0,
+        "inference_ms_total": 5.733,
+        "latency_delta_pct_vs_m0": 3.23,
+        "p95_delta_pct_vs_m0": 17.28,
+        "expanded_delta_pct_vs_m0": 0.0,
+        "cluster_bootstrap_paired_diff_ms_ci95": [
+          -0.0833,
+          1.3935
+        ],
+        "subgroup_by_difficulty": {
+          "vi": {
+            "count": 114,
+            "baseline_ms": 2378.86,
+            "candidate_ms": 2455.58,
+            "latency_delta_pct": 3.23,
+            "baseline_expanded": 1498.0,
+            "candidate_expanded": 1498.0,
+            "expanded_delta_pct": 0.0
+          }
+        }
+      },
+      "arm7_mlp_r1_reference": {
+        "rounds_total_ms": [
+          2877.09,
+          2894.77,
+          2713.14
+        ],
+        "mean_total_ms": 2828.33,
+        "stdev_total_ms": 81.77,
+        "mean_per_problem_ms": 24.81,
+        "mean_p50_ms": 12.838,
+        "mean_p95_ms": 36.206,
+        "mean_total_expanded": 1578.0,
+        "mean_candidate_evals": 0.0,
+        "mean_aux_objects": 203.0,
+        "solved": 114,
+        "cases": 114,
+        "wrong_served": 0,
+        "false_refusals": 0,
+        "fallback_restarts": 0,
+        "policy_calls": 1210.0,
+        "skipped_calls": 0.0,
+        "activation_rate": 1.0,
+        "skip_reasons": {},
+        "policy_ms_total": 269.948,
+        "gate_ms_total": 0.0,
+        "feature_ms_total": 0.0,
+        "inference_ms_total": 269.948,
+        "latency_delta_pct_vs_m0": 18.89,
+        "p95_delta_pct_vs_m0": -4.01,
+        "expanded_delta_pct_vs_m0": 5.34,
+        "cluster_bootstrap_paired_diff_ms_ci95": [
+          0.8811,
+          8.1617
+        ],
+        "subgroup_by_difficulty": {
+          "vi": {
+            "count": 114,
+            "baseline_ms": 2378.86,
+            "candidate_ms": 2828.33,
+            "latency_delta_pct": 18.89,
+            "baseline_expanded": 1498.0,
+            "candidate_expanded": 1578.0,
+            "expanded_delta_pct": 5.34
+          }
+        }
+      }
+    }
+  },
+  "ADAPTIVE_POLICY_EFFECTIVENESS": "SEARCH_EFFICIENCY_GAIN_ONLY",
+  "MODEL2_CLOSED_LOOP_GAIN": "POSITIVE_SEARCH_EFFICIENCY",
+  "MODEL2_PRODUCTION_ADOPTION": "M0_REMAINS_PREFERRED"
+}

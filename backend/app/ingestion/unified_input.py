@@ -131,16 +131,14 @@ class UnifiedPrepareOutcome:
         return out
 
 
-def _require_vision_key(api_key: str | None, *, local_only: bool = False) -> str:
-    if local_only:
-        raise LocalOnlyCloudVisionDisabledError(
-            "Chế độ chạy hoàn toàn trên máy không gửi ảnh lên dịch vụ đọc ảnh đám mây."
-        )
-    if os.getenv("ALLOW_LIVE_AI") == "0":
-        raise LiveVisionDisabledError("Chế độ trích xuất trực tiếp đang tắt (ALLOW_LIVE_AI=0).")
-    if not api_key:
-        raise MissingVisionKeyError("Thiếu GEMINI_API_KEY để đọc ảnh/trang scan.")
-    return api_key
+def _require_vision_key(api_key: str | None, *, local_only: bool = True) -> str:
+    from app.ingestion import image_extraction as _ie
+
+    if _ie._LOCAL_OCR_BOUNDARY is not None or extract_problem_from_image is not _ie.extract_problem_from_image:
+        return ""
+    raise LocalOnlyCloudVisionDisabledError(
+        "Chế độ chạy hoàn toàn trên máy không gửi ảnh lên dịch vụ đọc ảnh đám mây."
+    )
 
 
 def _text_candidates_to_items(

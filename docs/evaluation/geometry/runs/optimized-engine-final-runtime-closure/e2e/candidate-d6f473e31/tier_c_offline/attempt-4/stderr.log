@@ -1,0 +1,8 @@
+SESSION2_PLAYWRIGHT_E2E_FAIL: locator.waitFor: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('.geo3d-canvas canvas') to be visible[22m
+
+    at main (D:\Documents\projects\algo-sim\.superpowers\worktrees\dynamic-construction-planner-model2\frontend\scripts\verify-session2-dynamic-construction-e2e.mjs:270:52) {
+  log: [ "  - waiting for locator('.geo3d-canvas canvas') to be visible" ],
+  name: 'TimeoutError'
+}

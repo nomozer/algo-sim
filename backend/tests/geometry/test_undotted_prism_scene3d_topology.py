@@ -20,7 +20,7 @@ from fastapi.testclient import TestClient
 
 from app import main as M
 from app.ai.adaptive_input_router import route_text_input
-from app.ai.hybrid_offline import prepare_local_first_hybrid, resolve_hybrid_gemini_model
+from app.ai.hybrid_offline import prepare_local_slm_v9_hybrid
 from app.main import SUPPORTED_VERSIONS
 from app.persistence.db import SessionLocal, SimulationCache, init_db
 from app.simulation.geometry_functions.engine import hop_dong_to_po_da_khai
@@ -94,7 +94,7 @@ def test_hop_dong_to_po_da_khai_negative_guards() -> None:
 
 @pytest.fixture
 def client(monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setenv("HYBRID_ROUTE_MODE", "local-first")
+    monkeypatch.delenv("HYBRID_ROUTE_MODE", raising=False)
     monkeypatch.setenv("ALLOW_LIVE_AI", "0")
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     from tests.route_client import sign_in
@@ -121,7 +121,7 @@ def test_stale_140_undotted_prism_row_misses_and_rebuilds_under_141(client: Test
     ]
     assert len(poisoned["envelope"]["scene3d"]["objects"]) == 10
 
-    key = prepare_local_first_hybrid(UNDOTTED_QUAD_PRISM, model=resolve_hybrid_gemini_model()).cache_key
+    key = prepare_local_slm_v9_hybrid(UNDOTTED_QUAD_PRISM, mode_tag="local-only-scoped").cache_key
     init_db()
     try:
         with SessionLocal() as s:

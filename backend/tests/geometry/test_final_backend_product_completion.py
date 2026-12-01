@@ -457,7 +457,7 @@ def test_analyze_api_hybrid_default_staging_replay_and_fail_closed_invalid_mode(
     from tests.cache_policy import assert_cache_policy_at_least
     assert_cache_policy_at_least(131)
     monkeypatch.delenv("HYBRID_ROUTE_MODE", raising=False)
-    assert main.hybrid_route_mode() == "live"
+    assert main.hybrid_route_mode() == "local-only-scoped"
 
     case, row = _c26_row("k1-live.jsonl", "K-A03")
     normed = _normalize_transport_payload(deepcopy(row["raw_extraction"]))

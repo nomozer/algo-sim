@@ -1,0 +1,53 @@
+{
+  "schema": "axo-run/1",
+  "wave_id": "SESSION2_GEOMETRY_CAPABILITY_EXPANSION",
+  "run_id": "geometry-capability-expansion-2026-11-30",
+  "date": "2026-11-30",
+  "branch": "feat/geometry-capability-expansion",
+  "worktree": ".superpowers/worktrees/dynamic-construction-planner-model2",
+  "base_commit": "492fb758ca2e041961bb477b2ca345353c657588",
+  "code_commits": [
+    "4a0d25dae",
+    "071a8faf6",
+    "4d3396dbd",
+    "28ff53c92"
+  ],
+  "product_commit": "28ff53c92",
+  "cache_version": {
+    "before": "161",
+    "after": "161",
+    "decision": "Session 2 left CACHE_VERSION=161 and cache_identity.lock.json untouched; owner bumps during integration",
+    "changed_components": [
+      "model1_semantic_fingerprint",
+      "dynamic_construction_surface",
+      "hybrid_route_surface"
+    ]
+  },
+  "external_ai_calls": 0,
+  "measurement_class": "OFFLINE_CONTRACT_AND_ACCEPTANCE_BENCHMARK (ALLOW_LIVE_AI=0; author-constructed acceptance suite + unit/metamorphic/negative tests + headless Three.js Vitest)",
+  "held_out_claim": "INDEPENDENT_H1_VALIDATION = NOT_MEASURED",
+  "offline_acceptance": {
+    "total": 26,
+    "passed": 26,
+    "failed": 0,
+    "positive_passed": "23/23",
+    "negative_refused": "3/3",
+    "verified_planning_traces": 73,
+    "multiplan_cases_ge_2": [
+      "S1-06",
+      "S3-02",
+      "S3-03",
+      "S4-05"
+    ]
+  },
+  "verdict": {
+    "SLICE1_POLYHEDRAL_CENTERS": "VERIFIED_AND_COMMITTED (4a0d25dae)",
+    "SLICE2_SECTIONS_INTERSECTIONS": "VERIFIED_AND_COMMITTED (071a8faf6)",
+    "SLICE3_PLANES_PROJECTION_DIHEDRAL": "VERIFIED_AND_COMMITTED (4d3396dbd)",
+    "SLICE4_CIRCUMSCRIBED_SPHERE_SCENE3D": "VERIFIED_AND_COMMITTED (28ff53c92)",
+    "FRONTEND_SCENE3D_VITEST_AND_BUILD": "PASS (3 files / 15 tests passed; tsc -b && vite build passed in 4.68s)",
+    "MODEL2_COMPATIBILITY": "FAIL_CLOSED_SAFE_M0_FALLBACK (axo-construction-policy-v3_s1.json untouched; retrain needed for FEATURE_DIM=86)",
+    "MAIN_MERGE_READINESS": "INTEGRATION_READY_FOR_OWNER (pending Session 1 Candidate 162 freeze, Model 2 retrain, and cache lock bump)"
+  },
+  "report": "FINAL_MASTER_REPORT.md"
+}

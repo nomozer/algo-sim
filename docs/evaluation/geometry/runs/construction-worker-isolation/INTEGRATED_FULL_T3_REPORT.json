@@ -1,0 +1,54 @@
+{
+ "schema": "axo-integrated-full-t3/1",
+ "authoritative_subject": "531a6cf60",
+ "freeze_on_subject": "6cf9a0802 (EVALUATION_CANDIDATE.json, 145 files, tree c7adfc72903136c3…)",
+ "verdict": "FULL_PRODUCT_GATE_PASS",
+ "command": "frontend: ALGO_SIM_PYTHON=<venv> node scripts/full-gate.mjs --python <venv> (ALLOW_LIVE_AI=0); tree clean before and after",
+ "interpreter": "D:/tmp/claude-s2-worker-venv/Scripts/python.exe (Python 3.12.10, 55 packages, Pillow 12.3.0; shared backend/.venv not used)",
+ "results": {
+  "pytest": "15478 passed, 0 failed, 8 skipped, 9 deselected, 12 xfailed, 4 warnings (1338.9 s)",
+  "vitest": "190/190 files, 2306/2306 tests",
+  "typecheck_build": "PASS",
+  "demo_replay": "5/5",
+  "crash_surface": "6/6 refusal edges of the expected kind",
+  "freeze_guards": "all green (re-frozen)"
+ },
+ "warnings_classified": [
+  "PytestUnhandledThreadExceptionWarning in test_cat15_lock_cache_identity_verify and test_inv_20 (subprocess reader thread decodes Vietnamese stdout as cp1252; both tests pass; pre-existing test harness pattern)",
+  "starlette/httpx deprecation warnings"
+ ],
+ "attempts_in_this_run": [
+  {
+   "subject": "7caaa15fa",
+   "verdict": "FULL_PRODUCT_GATE_FAIL",
+   "failures": [
+    "test_Y_ma_san_pham_khong_co_co_che_nap_dong (worker preload used importlib.import_module)",
+    "test_inv_20 (historical file-count pin 142, freeze now 145)"
+   ],
+   "fixed_by": "052be5618",
+   "log": "receipts/full_t3_7caaa15fa.log"
+  },
+  {
+   "subject": "f0463e93e",
+   "verdict": "FULL_PRODUCT_GATE_FAIL",
+   "failures": [
+    "test_package_import_isolation_and_registry_backing (worker_pool imported app.ai; only integration.py may)"
+   ],
+   "fixed_by": "e7fe3f0e1",
+   "log": "receipts/full_t3_f0463e93e.log"
+  },
+  {
+   "subject": "531a6cf60",
+   "verdict": "FULL_PRODUCT_GATE_PASS",
+   "log": "receipts/full_t3_531a6cf60.log"
+  }
+ ],
+ "outside_t3": {
+  "node_harness": "node --test scripts/*.node-test.mjs: 156 tests, 153 pass, 1 fail (attachment draft survives viewport resize: needs a dev server, ENVIRONMENT, pre-existing), 2 skipped (receipts/node_harness_531a6cf60.log)",
+  "freeze_verify": "--verify PASS after each freeze; --verify-historical PASS inside pytest test_inv_20",
+  "lock_cache_identity_verify": "PASS (CACHE_VERSION 159, environment 5de9df79…)",
+  "publication_safety_range_bdade3b20..HEAD": "BLOCKED: 220 PY_TRACEBACK hits, all in 11 historical Session 2 logs from 00fd025e8; 0 in this run's files (ISSUE-OPS-PUBLICATION-SESSION2-HISTORICAL-LOG-TRACEBACKS)"
+ },
+ "logs_note": "receipts/full_t3_*.log are redacted copies (user name, traceback frame lines); raw logs kept outside git, SHA-256 in each file's first line",
+ "candidate159_t3_not_reused": "Candidate 159's Full T3 (acfac1b1f) is historical and does not describe this tree"
+}

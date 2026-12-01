@@ -1,0 +1,99 @@
+{
+  "schema": "axo-final-full-t3-receipts/1",
+  "generated_at_utc": "2026-12-01T03:43:00Z",
+  "run_id": "coordinated-geometry-integration-learnable-policy",
+  "status": "PASS",
+  "verdict": "FULL_PRODUCT_GATE_PASS",
+  "subject": {
+    "head_commit_at_t3_run": "2bcf2ffb3",
+    "freeze_commit": "8dcdcfaee",
+    "recorded_candidate_commit": "26c3e867256926263f5694dc849a553f2b1217ac",
+    "product_commit_sha": "fe740f878dd6bfe3e992cae85e979a47cfa1d3e8",
+    "measured_so_file": 152,
+    "product_tree_hash": "ee00ee341e5dd9cc3686e818f249a690f6d59281412916d9f8a3954198e4f071",
+    "cache_version": "164",
+    "route_d_cache_policy": "164:route-d:dyn:e1e87a63ca1b",
+    "semantic_environment_hash": "738627f04d3abb299e2e67a5ee88de25fd8532cf632e20cebcc37e78c271a404",
+    "candidate_manifest_sha256": "c2d1666c1cb2cd3af17ab58927829583fd6493e6d6defb48375a01441c5f5248"
+  },
+  "environment": {
+    "os": "Windows 11",
+    "python": "3.12 (D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe)",
+    "ALLOW_LIVE_AI": "0",
+    "GEMINI_API_KEY": "UNSET",
+    "HYBRID_ROUTE_MODE": "UNSET (effective source default: local-only-scoped)",
+    "AXO_DYNAMIC_CONSTRUCTION_MODE": "experimental",
+    "AXO_CONSTRUCTION_SEARCH_ENGINE": "optimized",
+    "AXO_CONSTRUCTION_EXECUTION": "process",
+    "AXO_MODEL2_ADVISOR_MODE": "off",
+    "external_ai_calls": 0
+  },
+  "prior_run_1_disclosed": {
+    "commit": "8dcdcfaee",
+    "exit_code": 1,
+    "verdict": "FULL_PRODUCT_GATE_FAIL",
+    "total_duration_seconds": 1967.3,
+    "pytest_summary": "4 failed, 15827 passed, 8 skipped, 9 deselected, 14 xfailed, 2 warnings in 1851.09s (wrapper 1855.2s)",
+    "failed_tests": [
+      "tests/test_current_state_identity.py::test_cache_version_trong_bang_danh_tinh_khop_nguon (docs/CURRENT_STATE.md still said 163 before final doc sync)",
+      "tests/geometry/test_docs_information_architecture.py::test_inv_20_candidate_and_cache_verify_only (expected_so_file pinned 151 vs Candidate 164 152 files)",
+      "tests/geometry/test_model_artifact_management.py::test_shipped_model2_v3_s1_checksum_and_contract_match (pinned old v3_s1 path/checksum after Phase J shipped V5 pin + preserved fail-closed v3_s1)",
+      "tests/geometry/test_hybrid_section_slice.py::test_slice_mutant_is_killed[parallel-plane precheck dropped] (Phase D ask_distance_planes reused identical cross().is_zero() check, requiring 2-line mutant context anchor)"
+    ],
+    "vitest_build_demos_crash": "PASS",
+    "remediation_commit": "2bcf2ffb3 (test/doc pins ONLY; 0 product files modified, Candidate 164 product_commit_sha & measured_system unchanged)"
+  },
+  "full_product_gate_t3_run_2": {
+    "command": "node frontend/scripts/full-gate.mjs --python D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe",
+    "commit": "2bcf2ffb3",
+    "exit_code": 0,
+    "verdict": "FULL_PRODUCT_GATE_PASS",
+    "total_duration_seconds": 1908.8,
+    "subgates": {
+      "backend_pytest": {
+        "status": "PASS",
+        "wrapper_duration_seconds": 1795.3,
+        "pytest_inner_duration_seconds": 1791.08,
+        "passed": 15831,
+        "failed": 0,
+        "skipped": 8,
+        "deselected": 9,
+        "xfailed": 14,
+        "warnings": 2,
+        "deselected_note": "9 tests excluded by backend/pytest.ini default markers."
+      },
+      "frontend_vitest": {
+        "status": "PASS",
+        "wrapper_duration_seconds": 107.1,
+        "vitest_duration_seconds": 104.84,
+        "test_files_passed": 198,
+        "test_files_total": 198,
+        "tests_passed": 2337,
+        "tests_total": 2337,
+        "failed": 0
+      },
+      "typecheck_and_production_build": {
+        "status": "PASS",
+        "command": "tsc -b && vite build",
+        "wrapper_duration_seconds": 5.4,
+        "vite_built_seconds": 4.43,
+        "modules_transformed": 133
+      },
+      "thesis_demo_replay": {
+        "status": "PASS",
+        "wrapper_duration_seconds": 0.6,
+        "demo_cases_passed": 5,
+        "demo_cases_total": 5,
+        "reduced_chain_cases_passed": 1,
+        "reduced_chain_cases_total": 1
+      },
+      "crash_boundary_surface": {
+        "status": "PASS",
+        "wrapper_duration_seconds": 0.4,
+        "boundaries_matched": 6,
+        "boundaries_total": 6,
+        "unhandled_500": 0
+      }
+    }
+  }
+}

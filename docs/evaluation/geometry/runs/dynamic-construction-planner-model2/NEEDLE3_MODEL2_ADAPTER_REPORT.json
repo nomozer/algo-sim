@@ -1,0 +1,100 @@
+{
+  "schema_version": "needle3-model2-adapter-report/1",
+  "advisor_mode": "needle3",
+  "default_model2_advisor_mode": "off",
+  "weights_sha256_expected": "c9d915eca282ed42d1a09b143b592adb4cc6744ffe2d294adf5cfc5548170c38",
+  "min_confidence_default": 0.08,
+  "isolation_boundaries": {
+    "runs_in_isolated_venv": true,
+    "python_executable": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\needle3-venv\\Scripts\\python.exe",
+    "backend_venv_untouched": true,
+    "cactus_telemetry_disabled": true,
+    "hf_hub_offline": true,
+    "allow_live_ai": false,
+    "inert_dict_tools_only": true
+  },
+  "fault_and_security_suite_count": 21,
+  "security_scenarios": [
+    "missing_weights",
+    "weights_sha256_mismatch",
+    "worker_crash_eof",
+    "worker_timeout",
+    "worker_malformed_json",
+    "worker_success_false",
+    "empty_function_calls",
+    "suppressed_call_only",
+    "natural_language_only",
+    "multiple_function_calls",
+    "duplicate_function_calls",
+    "wrong_tool_name",
+    "missing_required_arg",
+    "out_of_range_choice_index",
+    "out_of_set_step_or_plan",
+    "forbidden_mutation_keys",
+    "low_confidence_rejection",
+    "ungrounded_and_negation_flags",
+    "dependency_violation_gate",
+    "prompt_injection_isolation",
+    "offline_live_worker_smoke_and_shutdown"
+  ],
+  "live_offline_smoke": {
+    "cold_step": {
+      "total_wall_ms": 1223.046,
+      "fallback_used": false,
+      "fallback_reason_code": null,
+      "step_id": "pstep_0",
+      "telemetry": {
+        "cache_hit": false,
+        "init_ms": 654.987,
+        "infer_ms": 286.079,
+        "confidence": 0.1753,
+        "prefill_tps": 731.0,
+        "decode_tps": 461.1,
+        "peak_ram_mb": 117.8
+      }
+    },
+    "warm_step": {
+      "total_wall_ms": 285.96,
+      "fallback_used": false,
+      "fallback_reason_code": null,
+      "step_id": "pstep_0",
+      "telemetry": {
+        "cache_hit": true,
+        "init_ms": 0.0,
+        "infer_ms": 285.299,
+        "confidence": 0.2487,
+        "prefill_tps": 693.2,
+        "decode_tps": 482.1,
+        "peak_ram_mb": 117.8
+      }
+    },
+    "cold_plan": {
+      "total_wall_ms": 872.174,
+      "schema_version": "model2-strategy-proposal/1",
+      "selected_plan_rank": 2,
+      "telemetry": {
+        "cache_hit": false,
+        "init_ms": 335.327,
+        "infer_ms": 536.124,
+        "confidence": 0.1543,
+        "prefill_tps": 691.0,
+        "decode_tps": 462.2,
+        "peak_ram_mb": 117.8
+      }
+    },
+    "warm_plan": {
+      "total_wall_ms": 548.192,
+      "schema_version": "model2-strategy-proposal/1",
+      "selected_plan_rank": 2,
+      "telemetry": {
+        "cache_hit": true,
+        "init_ms": 0.0,
+        "infer_ms": 547.552,
+        "confidence": 0.1849,
+        "prefill_tps": 663.7,
+        "decode_tps": 491.5,
+        "peak_ram_mb": 117.8
+      }
+    }
+  }
+}

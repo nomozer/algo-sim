@@ -1,0 +1,5596 @@
+{
+  "schema_version": "session2-expanded-geometry-acceptance/1",
+  "generated_at": "2026-11-30T12:41:56.094989+00:00",
+  "benchmark_provenance": "AUTHOR_CONSTRUCTED_INTERNAL_NON_BLIND",
+  "independent_h1_validation": "NOT_MEASURED",
+  "full_t3_status": "FULL_T3_BLOCKED_PENDING_COORDINATED_INTEGRATION",
+  "operator_inventory": {
+    "operators_count": 29,
+    "goal_kinds_count": 20,
+    "supported_goal_kinds_enum_count": 20,
+    "solved_goal_kinds_count": 19,
+    "excluded_meta_goal_kind": "unsupported_goal",
+    "witness_relations_count": 14,
+    "feature_dim": 86,
+    "deferred_propose_registry_addition_count": 9,
+    "deferred_propose_registry_addition_operators": [
+      "op.circumscribed_sphere_polyhedron",
+      "op.common_perpendicular_skew_lines",
+      "op.line_parallel_through_point",
+      "op.line_perp_plane_through_point",
+      "op.plane_through_line_parallel_line",
+      "op.plane_through_point_parallel_plane",
+      "op.plane_through_point_parallel_two_lines",
+      "op.plane_through_point_perp_line",
+      "op.project_line_to_plane"
+    ],
+    "contract_compliance": {
+      "schema_version": "operator-contract-compliance/1",
+      "operator_count": 29,
+      "registry_33_count": 64,
+      "mapped_direct_count": 14,
+      "counts_by_decision": {
+        "DEFER_PROPOSE_REGISTRY_ADDITION": 9,
+        "WRAP_COMPATIBLE_PRIMITIVE": 3,
+        "MAPPED_DIRECT": 14,
+        "WRAP_DEDUCTIVE_THEOREM_CONTRACT": 3
+      },
+      "counts_by_authority": {
+        "DEDUCTIVE_THEOREM_CERTIFICATE": 3,
+        "EXACT_KERNEL_PRIMITIVE": 12,
+        "REGISTRY_33_DIRECT": 14
+      },
+      "missing_registry_ids": [],
+      "invalid_contracts": [],
+      "compliant": true
+    }
+  },
+  "summary": {
+    "total": 96,
+    "passed": 96,
+    "positive_total": 79,
+    "positive_verified_and_correct": 79,
+    "false_refusal": 0,
+    "negative_total": 17,
+    "true_refusal": 17,
+    "false_accept": 0,
+    "status_dimensions": {
+      "HYBRID_SERVED": 78,
+      "DYNAMIC_GOAL_VERIFIED": 79,
+      "ANSWER_EQUIVALENT": 74,
+      "DYNAMIC_ONLY_VERIFIED": 5,
+      "SAFE_REFUSAL": 17,
+      "INVALID_PRECONDITION": 14,
+      "SEARCH_BUDGET_EXHAUSTED": 0,
+      "UNSUPPORTED": 3,
+      "PRODUCT_ROUTE_VERIFIED": 74
+    }
+  },
+  "splits": {
+    "historical_regression_26": {
+      "total": 26,
+      "passed": 26,
+      "positive_total": 23,
+      "positive_verified_and_correct": 23,
+      "false_refusal": 0,
+      "negative_total": 3,
+      "true_refusal": 3,
+      "false_accept": 0,
+      "status_dimensions": {
+        "HYBRID_SERVED": 22,
+        "DYNAMIC_GOAL_VERIFIED": 23,
+        "ANSWER_EQUIVALENT": 21,
+        "DYNAMIC_ONLY_VERIFIED": 2,
+        "SAFE_REFUSAL": 3,
+        "INVALID_PRECONDITION": 3,
+        "SEARCH_BUDGET_EXHAUSTED": 0,
+        "UNSUPPORTED": 0,
+        "PRODUCT_ROUTE_VERIFIED": 21
+      }
+    },
+    "dev_calibration_30": {
+      "total": 30,
+      "passed": 30,
+      "positive_total": 24,
+      "positive_verified_and_correct": 24,
+      "false_refusal": 0,
+      "negative_total": 6,
+      "true_refusal": 6,
+      "false_accept": 0,
+      "status_dimensions": {
+        "HYBRID_SERVED": 25,
+        "DYNAMIC_GOAL_VERIFIED": 24,
+        "ANSWER_EQUIVALENT": 23,
+        "DYNAMIC_ONLY_VERIFIED": 1,
+        "SAFE_REFUSAL": 6,
+        "INVALID_PRECONDITION": 5,
+        "SEARCH_BUDGET_EXHAUSTED": 0,
+        "UNSUPPORTED": 1,
+        "PRODUCT_ROUTE_VERIFIED": 23
+      }
+    },
+    "internal_evaluation_40": {
+      "total": 40,
+      "passed": 40,
+      "positive_total": 32,
+      "positive_verified_and_correct": 32,
+      "false_refusal": 0,
+      "negative_total": 8,
+      "true_refusal": 8,
+      "false_accept": 0,
+      "status_dimensions": {
+        "HYBRID_SERVED": 31,
+        "DYNAMIC_GOAL_VERIFIED": 32,
+        "ANSWER_EQUIVALENT": 30,
+        "DYNAMIC_ONLY_VERIFIED": 2,
+        "SAFE_REFUSAL": 8,
+        "INVALID_PRECONDITION": 6,
+        "SEARCH_BUDGET_EXHAUSTED": 0,
+        "UNSUPPORTED": 2,
+        "PRODUCT_ROUTE_VERIFIED": 30
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "S1-01",
+      "split": "historical_regression_26",
+      "category": "slice1",
+      "goal_kind": "distance_point_plane",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "a√6/3",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "a√6/3",
+      "plan_count": 2,
+      "plan_answers": [
+        "a√6/3",
+        "a√6/3"
+      ],
+      "plan_lineages": [
+        [
+          "op.project_point_to_plane(plane=day_ABC,point=O)"
+        ],
+        [
+          "op.project_point_to_line(line=ln_A_B,point=O)",
+          "op.line_through_points(a=C,b=M_O)",
+          "op.plane_through_three_points(a=C,b=O,c=M_O)",
+          "op.deduce_line_perp_plane_two_lines(line=ln_A_B,planar_line1=ln_O_M,planar_line2=ln_O_C,plane=pl_COM_O)",
+          "op.project_point_to_line(line=ln_C_M_O,point=O)",
+          "op.deduce_line_perp_plane_two_lines(anchor_on_plane=K_alt_O,line=ln_O_K,planar_line1=ln_A_B,planar_line2=ln_C_M_O,plane=day_ABC)"
+        ]
+      ],
+      "operators_used": [
+        "op.project_point_to_plane",
+        "goal.distance_point_plane"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 22,
+      "candidate_ops": 32,
+      "phase_profile": {
+        "goal_match_ms": 3.161,
+        "graph_compile_ms": 1.429,
+        "exact_verify_ms": 11.398,
+        "candidate_gen_ms": 7.749,
+        "operator_exec_ms": 7.544,
+        "canonical_sig_ms": 1.182,
+        "duplicate_detect_ms": 0.011,
+        "max_queue_size": 12,
+        "max_depth_reached": 6,
+        "mean_branching_factor": 1.318,
+        "duplicate_states_pruned": 3
+      },
+      "search_ms": 41.622,
+      "elapsed_ms": 894.54,
+      "passed": true
+    },
+    {
+      "id": "S1-02",
+      "split": "historical_regression_26",
+      "category": "slice1",
+      "goal_kind": "distance_point_plane",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "a√6",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "a√6",
+      "plan_count": 2,
+      "plan_answers": [
+        "a√6",
+        "a√6"
+      ],
+      "plan_lineages": [
+        [
+          "op.project_point_to_plane(plane=day_NPQ,point=M)"
+        ],
+        [
+          "op.project_point_to_line(line=ln_N_P,point=M)",
+          "op.line_through_points(a=Q,b=M_M)",
+          "op.plane_through_three_points(a=Q,b=M,c=M_M)",
+          "op.deduce_line_perp_plane_two_lines(line=ln_N_P,planar_line1=ln_M_M,planar_line2=ln_M_Q,plane=pl_QMM_M)",
+          "op.project_point_to_line(line=ln_Q_M_M,point=M)",
+          "op.deduce_line_perp_plane_two_lines(anchor_on_plane=K_alt_M,line=ln_M_K,planar_line1=ln_N_P,planar_line2=ln_Q_M_M,plane=day_NPQ)"
+        ]
+      ],
+      "operators_used": [
+        "op.project_point_to_plane",
+        "goal.distance_point_plane"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 22,
+      "candidate_ops": 32,
+      "phase_profile": {
+        "goal_match_ms": 3.889,
+        "graph_compile_ms": 0.811,
+        "exact_verify_ms": 11.117,
+        "candidate_gen_ms": 12.609,
+        "operator_exec_ms": 12.254,
+        "canonical_sig_ms": 2.465,
+        "duplicate_detect_ms": 0.026,
+        "max_queue_size": 12,
+        "max_depth_reached": 6,
+        "mean_branching_factor": 1.318,
+        "duplicate_states_pruned": 3
+      },
+      "search_ms": 56.555,
+      "elapsed_ms": 411.2,
+      "passed": true
+    },
+    {
+      "id": "S1-03",
+      "split": "historical_regression_26",
+      "category": "slice1",
+      "goal_kind": "distance_point_plane",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "a√21/7",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "a√21/7",
+      "plan_count": 1,
+      "plan_answers": [
+        "a√21/7"
+      ],
+      "plan_lineages": [
+        [
+          "op.project_point_to_plane(plane=mat_SCD,point=A)"
+        ]
+      ],
+      "operators_used": [
+        "op.project_point_to_plane",
+        "goal.distance_point_plane"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 2,
+      "candidate_ops": 1,
+      "phase_profile": {
+        "goal_match_ms": 0.317,
+        "graph_compile_ms": 0.155,
+        "exact_verify_ms": 2.749,
+        "candidate_gen_ms": 0.323,
+        "operator_exec_ms": 0.591,
+        "canonical_sig_ms": 0.049,
+        "duplicate_detect_ms": 0.0,
+        "max_queue_size": 1,
+        "max_depth_reached": 1,
+        "mean_branching_factor": 0.5,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 6.711,
+      "elapsed_ms": 105.06,
+      "passed": true
+    },
+    {
+      "id": "S1-04",
+      "split": "historical_regression_26",
+      "category": "slice1",
+      "goal_kind": "segment_length",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "2a√5/5",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "2a√5/5",
+      "plan_count": 1,
+      "plan_answers": [
+        "2a√5/5"
+      ],
+      "plan_lineages": [
+        [
+          "op.line_through_points(a=S,b=B)",
+          "op.project_point_to_line(line=ln_S_B,point=A)"
+        ]
+      ],
+      "operators_used": [
+        "op.project_point_to_line",
+        "goal.segment_length"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 3,
+      "candidate_ops": 2,
+      "phase_profile": {
+        "goal_match_ms": 0.156,
+        "graph_compile_ms": 0.103,
+        "exact_verify_ms": 0.92,
+        "candidate_gen_ms": 0.026,
+        "operator_exec_ms": 0.593,
+        "canonical_sig_ms": 0.057,
+        "duplicate_detect_ms": 0.001,
+        "max_queue_size": 1,
+        "max_depth_reached": 2,
+        "mean_branching_factor": 0.667,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 3.678,
+      "elapsed_ms": 129.89,
+      "passed": true
+    },
+    {
+      "id": "S1-05",
+      "split": "historical_regression_26",
+      "category": "slice1",
+      "goal_kind": "distance_point_plane",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "2a/3",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "2a/3",
+      "plan_count": 1,
+      "plan_answers": [
+        "2a/3"
+      ],
+      "plan_lineages": [
+        [
+          "op.triangle_orthocenter(a=S,b=B,c=D)",
+          "op.project_point_to_plane(plane=day_ABCD,point=I)"
+        ]
+      ],
+      "operators_used": [
+        "op.triangle_orthocenter",
+        "op.project_point_to_plane",
+        "goal.distance_point_plane"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 3,
+      "candidate_ops": 2,
+      "phase_profile": {
+        "goal_match_ms": 0.657,
+        "graph_compile_ms": 0.248,
+        "exact_verify_ms": 3.41,
+        "candidate_gen_ms": 0.537,
+        "operator_exec_ms": 1.161,
+        "canonical_sig_ms": 0.178,
+        "duplicate_detect_ms": 0.001,
+        "max_queue_size": 1,
+        "max_depth_reached": 2,
+        "mean_branching_factor": 0.667,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 9.203,
+      "elapsed_ms": 143.8,
+      "passed": true
+    },
+    {
+      "id": "S1-06",
+      "split": "historical_regression_26",
+      "category": "slice1",
+      "goal_kind": "distance_point_plane",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "a√2/4",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "a√2/4",
+      "plan_count": 2,
+      "plan_answers": [
+        "a√2/4",
+        "a√2/4"
+      ],
+      "plan_lineages": [
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.project_point_to_plane(plane=mat_SBC,point=I)"
+        ],
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.project_point_to_line(line=ln_S_C,point=I)",
+          "op.line_through_points(a=B,b=M_I)",
+          "op.line_through_points(a=B,b=I)",
+          "op.plane_through_three_points(a=B,b=I,c=M_I)",
+          "op.deduce_line_perp_plane_two_lines(line=ln_S_C,planar_line1=ln_I_M,planar_line2=ln_B_I,plane=pl_BIM_I)",
+          "op.project_point_to_line(line=ln_B_M_I,point=I)",
+          "op.deduce_line_perp_plane_two_lines(anchor_on_plane=K_alt_I,line=ln_I_K,planar_line1=ln_S_C,planar_line2=ln_B_M_I,plane=mat_SBC)"
+        ]
+      ],
+      "operators_used": [
+        "op.triangle_circumcenter",
+        "op.project_point_to_plane",
+        "goal.distance_point_plane"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 22,
+      "candidate_ops": 30,
+      "phase_profile": {
+        "goal_match_ms": 4.215,
+        "graph_compile_ms": 1.731,
+        "exact_verify_ms": 23.983,
+        "candidate_gen_ms": 8.904,
+        "operator_exec_ms": 5.851,
+        "canonical_sig_ms": 1.534,
+        "duplicate_detect_ms": 0.016,
+        "max_queue_size": 8,
+        "max_depth_reached": 8,
+        "mean_branching_factor": 1.136,
+        "duplicate_states_pruned": 5
+      },
+      "search_ms": 68.229,
+      "elapsed_ms": 268.94,
+      "passed": true
+    },
+    {
+      "id": "S2-01",
+      "split": "historical_regression_26",
+      "category": "slice2",
+      "goal_kind": "construct_intersection_line",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": null,
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "intersection_line:ln(p=1,0,1|d=0,1,0)",
+      "plan_count": 1,
+      "plan_answers": [
+        "intersection_line:ln(p=1,0,1|d=0,1,0)"
+      ],
+      "plan_lineages": [
+        [
+          "op.intersect_planes(plane1=mat_SAB,plane2=mat_SCD)"
+        ]
+      ],
+      "operators_used": [
+        "op.intersect_planes",
+        "goal.construct_intersection_line"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 2,
+      "candidate_ops": 1,
+      "phase_profile": {
+        "goal_match_ms": 0.194,
+        "graph_compile_ms": 0.179,
+        "exact_verify_ms": 4.348,
+        "candidate_gen_ms": 0.077,
+        "operator_exec_ms": 0.364,
+        "canonical_sig_ms": 0.054,
+        "duplicate_detect_ms": 0.001,
+        "max_queue_size": 1,
+        "max_depth_reached": 1,
+        "mean_branching_factor": 0.5,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 9.327,
+      "elapsed_ms": 114.03,
+      "passed": true
+    },
+    {
+      "id": "S2-02",
+      "split": "historical_regression_26",
+      "category": "slice2",
+      "goal_kind": "construct_section",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": null,
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "section:4_vertices",
+      "plan_count": 1,
+      "plan_answers": [
+        "section:4_vertices"
+      ],
+      "plan_lineages": [
+        [
+          "op.midpoint_segment(a=S,b=A)",
+          "op.line_through_points(a=A,b=B)",
+          "op.line_through_points(a=S,b=D)",
+          "op.plane_through_point_parallel_two_lines(line1=ln_A_B,line2=ln_S_D,point=M)",
+          "op.polyhedron_plane_section(plane=pl_sec_2,solid=solid_main)"
+        ]
+      ],
+      "operators_used": [
+        "op.midpoint_segment",
+        "op.plane_through_point_parallel_two_lines",
+        "op.polyhedron_plane_section",
+        "goal.construct_section"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 6,
+      "candidate_ops": 5,
+      "phase_profile": {
+        "goal_match_ms": 0.442,
+        "graph_compile_ms": 0.231,
+        "exact_verify_ms": 2.623,
+        "candidate_gen_ms": 0.056,
+        "operator_exec_ms": 1.951,
+        "canonical_sig_ms": 0.208,
+        "duplicate_detect_ms": 0.002,
+        "max_queue_size": 1,
+        "max_depth_reached": 5,
+        "mean_branching_factor": 0.833,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 8.428,
+      "elapsed_ms": 188.36,
+      "passed": true
+    },
+    {
+      "id": "S2-03",
+      "split": "historical_regression_26",
+      "category": "slice2",
+      "goal_kind": "construct_section",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": null,
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "section:4_vertices",
+      "plan_count": 1,
+      "plan_answers": [
+        "section:4_vertices"
+      ],
+      "plan_lineages": [
+        [
+          "op.midpoint_segment(a=A,b=B)",
+          "op.line_through_points(a=A,b=B)",
+          "op.plane_through_point_perp_line(line=ln_A_B,point=M)",
+          "op.polyhedron_plane_section(plane=pl_sec_2,solid=solid_main)"
+        ]
+      ],
+      "operators_used": [
+        "op.midpoint_segment",
+        "op.plane_through_point_perp_line",
+        "op.polyhedron_plane_section",
+        "goal.construct_section"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 5,
+      "candidate_ops": 4,
+      "phase_profile": {
+        "goal_match_ms": 0.303,
+        "graph_compile_ms": 0.125,
+        "exact_verify_ms": 5.691,
+        "candidate_gen_ms": 0.06,
+        "operator_exec_ms": 1.702,
+        "canonical_sig_ms": 0.127,
+        "duplicate_detect_ms": 0.002,
+        "max_queue_size": 1,
+        "max_depth_reached": 4,
+        "mean_branching_factor": 0.8,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 10.376,
+      "elapsed_ms": 127.58,
+      "passed": true
+    },
+    {
+      "id": "S2-04",
+      "split": "historical_regression_26",
+      "category": "slice2",
+      "goal_kind": "section_area",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "a²",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "a²",
+      "plan_count": 1,
+      "plan_answers": [
+        "a²"
+      ],
+      "plan_lineages": [
+        [
+          "op.midpoint_segment(a=S,b=A)",
+          "op.midpoint_segment(a=S,b=B)",
+          "op.midpoint_segment(a=S,b=C)",
+          "op.plane_through_three_points(a=M,b=N,c=P)",
+          "op.polyhedron_plane_section(plane=mp_target,solid=solid_main)"
+        ]
+      ],
+      "operators_used": [
+        "op.midpoint_segment",
+        "op.midpoint_segment",
+        "op.midpoint_segment",
+        "op.plane_through_three_points",
+        "op.polyhedron_plane_section",
+        "goal.section_area"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 6,
+      "candidate_ops": 5,
+      "phase_profile": {
+        "goal_match_ms": 0.505,
+        "graph_compile_ms": 0.131,
+        "exact_verify_ms": 2.381,
+        "candidate_gen_ms": 0.186,
+        "operator_exec_ms": 2.518,
+        "canonical_sig_ms": 0.28,
+        "duplicate_detect_ms": 0.002,
+        "max_queue_size": 1,
+        "max_depth_reached": 5,
+        "mean_branching_factor": 0.833,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 9.487,
+      "elapsed_ms": 202.22,
+      "passed": true
+    },
+    {
+      "id": "S2-05",
+      "split": "historical_regression_26",
+      "category": "slice2",
+      "expect_refused": true,
+      "hybrid_served": false,
+      "hybrid_status": "REFUSED",
+      "dynamic_goal_verified": false,
+      "answer_equivalent": false,
+      "dynamic_only_verified": false,
+      "safe_refusal": true,
+      "invalid_precondition": true,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": false,
+      "dynamic_status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_PARALLEL_NO_INTERSECTION",
+      "failure_detail": "PRECONDITION_PARALLEL_PLANES: Target planes are strictly parallel and have empty intersection.",
+      "plan_count": 0,
+      "expanded_states": 0,
+      "candidate_ops": 0,
+      "phase_profile": {
+        "goal_match_ms": 0.0,
+        "graph_compile_ms": 0.0,
+        "exact_verify_ms": 0.0,
+        "candidate_gen_ms": 0.0,
+        "operator_exec_ms": 0.0,
+        "canonical_sig_ms": 0.0,
+        "duplicate_detect_ms": 0.0,
+        "max_queue_size": 1,
+        "max_depth_reached": 0,
+        "mean_branching_factor": 0.0,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 0.789,
+      "elapsed_ms": 30.39,
+      "passed": true
+    },
+    {
+      "id": "S3-01",
+      "split": "historical_regression_26",
+      "category": "slice3",
+      "goal_kind": "distance_planes",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "a",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "a",
+      "plan_count": 1,
+      "plan_answers": [
+        "a"
+      ],
+      "plan_lineages": [
+        [
+          "op.project_point_to_plane(plane=day_A'B'C'D',point=A)"
+        ]
+      ],
+      "operators_used": [
+        "op.project_point_to_plane",
+        "goal.distance_planes"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 6,
+      "candidate_ops": 5,
+      "phase_profile": {
+        "goal_match_ms": 1.567,
+        "graph_compile_ms": 1.105,
+        "exact_verify_ms": 24.431,
+        "candidate_gen_ms": 0.157,
+        "operator_exec_ms": 4.557,
+        "canonical_sig_ms": 0.573,
+        "duplicate_detect_ms": 0.006,
+        "max_queue_size": 5,
+        "max_depth_reached": 1,
+        "mean_branching_factor": 0.833,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 41.168,
+      "elapsed_ms": 168.87,
+      "passed": true
+    },
+    {
+      "id": "S3-02",
+      "split": "historical_regression_26",
+      "category": "slice3",
+      "goal_kind": "distance_planes",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "a√3/3",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "a√3/3",
+      "plan_count": 3,
+      "plan_answers": [
+        "a√3/3",
+        "a√3/3",
+        "a√3/3"
+      ],
+      "plan_lineages": [
+        [
+          "op.plane_through_three_points(a=B,b=D,c=A')",
+          "op.plane_through_three_points(a=B',b=D',c=C)",
+          "op.project_point_to_plane(plane=mp_target_2,point=B)"
+        ],
+        [
+          "op.plane_through_three_points(a=B,b=D,c=A')",
+          "op.plane_through_three_points(a=B',b=D',c=C)",
+          "op.project_point_to_plane(plane=mp_target_2,point=A')"
+        ],
+        [
+          "op.plane_through_three_points(a=B,b=D,c=A')",
+          "op.plane_through_three_points(a=B',b=D',c=C)",
+          "op.project_point_to_plane(plane=mp_target_2,point=D)"
+        ]
+      ],
+      "operators_used": [
+        "op.plane_through_three_points",
+        "op.plane_through_three_points",
+        "op.project_point_to_plane",
+        "goal.distance_planes"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 7,
+      "candidate_ops": 9,
+      "phase_profile": {
+        "goal_match_ms": 1.283,
+        "graph_compile_ms": 0.774,
+        "exact_verify_ms": 5.135,
+        "candidate_gen_ms": 0.345,
+        "operator_exec_ms": 3.075,
+        "canonical_sig_ms": 0.425,
+        "duplicate_detect_ms": 0.003,
+        "max_queue_size": 5,
+        "max_depth_reached": 3,
+        "mean_branching_factor": 1.143,
+        "duplicate_states_pruned": 1
+      },
+      "search_ms": 17.499,
+      "elapsed_ms": 145.06,
+      "passed": true
+    },
+    {
+      "id": "S3-03",
+      "split": "historical_regression_26",
+      "category": "slice3",
+      "goal_kind": "distance_planes",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "2a√3/3",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "2a√3/3",
+      "plan_count": 3,
+      "plan_answers": [
+        "2a√3/3",
+        "2a√3/3",
+        "2a√3/3"
+      ],
+      "plan_lineages": [
+        [
+          "op.plane_through_three_points(a=N,b=Q,c=M')",
+          "op.plane_through_three_points(a=N',b=Q',c=P)",
+          "op.project_point_to_plane(plane=mp_target_2,point=N)"
+        ],
+        [
+          "op.plane_through_three_points(a=N,b=Q,c=M')",
+          "op.plane_through_three_points(a=N',b=Q',c=P)",
+          "op.project_point_to_plane(plane=mp_target_2,point=M')"
+        ],
+        [
+          "op.plane_through_three_points(a=N,b=Q,c=M')",
+          "op.plane_through_three_points(a=N',b=Q',c=P)",
+          "op.project_point_to_plane(plane=mp_target_2,point=Q)"
+        ]
+      ],
+      "operators_used": [
+        "op.plane_through_three_points",
+        "op.plane_through_three_points",
+        "op.project_point_to_plane",
+        "goal.distance_planes"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 7,
+      "candidate_ops": 9,
+      "phase_profile": {
+        "goal_match_ms": 1.083,
+        "graph_compile_ms": 0.501,
+        "exact_verify_ms": 6.118,
+        "candidate_gen_ms": 0.407,
+        "operator_exec_ms": 3.217,
+        "canonical_sig_ms": 0.383,
+        "duplicate_detect_ms": 0.003,
+        "max_queue_size": 5,
+        "max_depth_reached": 3,
+        "mean_branching_factor": 1.143,
+        "duplicate_states_pruned": 1
+      },
+      "search_ms": 18.227,
+      "elapsed_ms": 149.91,
+      "passed": true
+    },
+    {
+      "id": "S3-04",
+      "split": "historical_regression_26",
+      "category": "slice3",
+      "goal_kind": "angle_plane_plane",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "cos²=1/2",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "45°",
+      "plan_count": 2,
+      "plan_answers": [
+        "45°",
+        "45°"
+      ],
+      "plan_lineages": [
+        [
+          "op.intersect_planes(plane1=mat_SBC,plane2=day_ABCD)",
+          "op.construct_dihedral_linear_angle(edge=ln_B_C,plane1=mat_SBC,plane2=day_ABCD)"
+        ],
+        [
+          "op.intersect_planes(plane1=mat_SBC,plane2=day_ABCD)",
+          "op.project_point_to_line(line=ln_B_C,point=S)",
+          "op.deduce_line_perp_plane_two_lines(line=ln_B_C,planar_line1=ln_S_B,planar_line2=ln_S_A,plane=mat_SAB)"
+        ]
+      ],
+      "operators_used": [
+        "op.construct_dihedral_linear_angle",
+        "goal.angle_plane_plane"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 5,
+      "candidate_ops": 5,
+      "phase_profile": {
+        "goal_match_ms": 1.271,
+        "graph_compile_ms": 0.268,
+        "exact_verify_ms": 10.692,
+        "candidate_gen_ms": 0.811,
+        "operator_exec_ms": 1.707,
+        "canonical_sig_ms": 0.182,
+        "duplicate_detect_ms": 0.002,
+        "max_queue_size": 2,
+        "max_depth_reached": 3,
+        "mean_branching_factor": 1.0,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 20.014,
+      "elapsed_ms": 158.79,
+      "passed": true
+    },
+    {
+      "id": "S3-05",
+      "split": "historical_regression_26",
+      "category": "slice3",
+      "goal_kind": "angle_plane_plane",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "cos²=1/4",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "60°",
+      "plan_count": 2,
+      "plan_answers": [
+        "60°",
+        "60°"
+      ],
+      "plan_lineages": [
+        [
+          "op.intersect_planes(plane1=mat_SBC,plane2=day_ABCD)",
+          "op.construct_dihedral_linear_angle(edge=ln_B_C,plane1=mat_SBC,plane2=day_ABCD)"
+        ],
+        [
+          "op.intersect_planes(plane1=mat_SBC,plane2=day_ABCD)",
+          "op.project_point_to_line(line=ln_B_C,point=S)",
+          "op.deduce_line_perp_plane_two_lines(line=ln_B_C,planar_line1=ln_S_B,planar_line2=ln_S_A,plane=mat_SAB)"
+        ]
+      ],
+      "operators_used": [
+        "op.construct_dihedral_linear_angle",
+        "goal.angle_plane_plane"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 5,
+      "candidate_ops": 5,
+      "phase_profile": {
+        "goal_match_ms": 1.48,
+        "graph_compile_ms": 0.522,
+        "exact_verify_ms": 10.955,
+        "candidate_gen_ms": 0.794,
+        "operator_exec_ms": 2.671,
+        "canonical_sig_ms": 0.376,
+        "duplicate_detect_ms": 0.022,
+        "max_queue_size": 2,
+        "max_depth_reached": 3,
+        "mean_branching_factor": 1.0,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 22.849,
+      "elapsed_ms": 161.75,
+      "passed": true
+    },
+    {
+      "id": "S3-06",
+      "split": "historical_regression_26",
+      "category": "slice3",
+      "expect_refused": true,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "dynamic_goal_verified": false,
+      "answer_equivalent": false,
+      "dynamic_only_verified": false,
+      "safe_refusal": true,
+      "invalid_precondition": true,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": false,
+      "dynamic_status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "IMPOSSIBLE_PERPENDICULARITY",
+      "failure_detail": "PRECONDITION_INTERSECTING_PLANES: Target planes intersect and are not parallel; AXO distance_planes contract requires distinct parallel planes.",
+      "plan_count": 0,
+      "expanded_states": 0,
+      "candidate_ops": 0,
+      "phase_profile": {
+        "goal_match_ms": 0.0,
+        "graph_compile_ms": 0.0,
+        "exact_verify_ms": 0.0,
+        "candidate_gen_ms": 0.0,
+        "operator_exec_ms": 0.0,
+        "canonical_sig_ms": 0.0,
+        "duplicate_detect_ms": 0.0,
+        "max_queue_size": 1,
+        "max_depth_reached": 0,
+        "mean_branching_factor": 0.0,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 0.558,
+      "elapsed_ms": 96.16,
+      "passed": true
+    },
+    {
+      "id": "S4-01",
+      "split": "historical_regression_26",
+      "category": "slice4",
+      "goal_kind": "circumscribed_sphere_radius",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "a√3",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "a√3",
+      "plan_count": 3,
+      "plan_answers": [
+        "a√3",
+        "a√3",
+        "a√3"
+      ],
+      "plan_lineages": [
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABCD,point=O_base)",
+          "op.midpoint_segment(a=S,b=C)",
+          "op.plane_through_point_perp_line(line=ln_S_C,point=M_S_C)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_S_C,center=M_S_C,edge_a=S,edge_b=C,midpoint=M_S_C,solid=solid_main)"
+        ],
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABCD,point=O_base)",
+          "op.midpoint_segment(a=S,b=A)",
+          "op.plane_through_point_perp_line(line=ln_S_A,point=M_S_A)",
+          "op.intersect_line_plane(line=ax_circ,plane=bis_S_A)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_S_A,center=I_sph,edge_a=S,edge_b=A,midpoint=M_S_A,solid=solid_main)"
+        ],
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABCD,point=O_base)",
+          "op.midpoint_segment(a=S,b=B)",
+          "op.plane_through_point_perp_line(line=ln_S_B,point=M_S_B)",
+          "op.intersect_line_plane(line=ax_circ,plane=bis_S_B)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_S_B,center=I_sph,edge_a=S,edge_b=B,midpoint=M_S_B,solid=solid_main)"
+        ]
+      ],
+      "operators_used": [
+        "op.triangle_circumcenter",
+        "op.line_perp_plane_through_point",
+        "op.midpoint_segment",
+        "op.plane_through_point_perp_line",
+        "op.circumscribed_sphere_polyhedron",
+        "goal.circumscribed_sphere_radius"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 14,
+      "candidate_ops": 13,
+      "phase_profile": {
+        "goal_match_ms": 1.338,
+        "graph_compile_ms": 0.862,
+        "exact_verify_ms": 14.637,
+        "candidate_gen_ms": 5.54,
+        "operator_exec_ms": 5.282,
+        "canonical_sig_ms": 0.902,
+        "duplicate_detect_ms": 0.009,
+        "max_queue_size": 3,
+        "max_depth_reached": 6,
+        "mean_branching_factor": 0.929,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 40.26,
+      "elapsed_ms": 249.43,
+      "passed": true
+    },
+    {
+      "id": "S4-02",
+      "split": "historical_regression_26",
+      "category": "slice4",
+      "goal_kind": "circumscribed_sphere_surface_area",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "12πa²",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "12πa²",
+      "plan_count": 2,
+      "plan_answers": [
+        "12πa²",
+        "12πa²"
+      ],
+      "plan_lineages": [
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABCD,point=O_base)",
+          "op.midpoint_segment(a=S,b=C)",
+          "op.plane_through_point_perp_line(line=ln_S_C,point=M_S_C)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_S_C,center=M_S_C,edge_a=S,edge_b=C,midpoint=M_S_C,solid=solid_main)"
+        ],
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABCD,point=O_base)",
+          "op.midpoint_segment(a=S,b=A)",
+          "op.plane_through_point_perp_line(line=ln_S_A,point=M_S_A)",
+          "op.intersect_line_plane(line=ax_circ,plane=bis_S_A)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_S_A,center=I_sph,edge_a=S,edge_b=A,midpoint=M_S_A,solid=solid_main)"
+        ]
+      ],
+      "operators_used": [
+        "op.triangle_circumcenter",
+        "op.line_perp_plane_through_point",
+        "op.midpoint_segment",
+        "op.plane_through_point_perp_line",
+        "op.circumscribed_sphere_polyhedron",
+        "goal.circumscribed_sphere_surface_area"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 13,
+      "candidate_ops": 13,
+      "phase_profile": {
+        "goal_match_ms": 0.812,
+        "graph_compile_ms": 0.291,
+        "exact_verify_ms": 6.258,
+        "candidate_gen_ms": 8.197,
+        "operator_exec_ms": 7.548,
+        "canonical_sig_ms": 0.943,
+        "duplicate_detect_ms": 0.01,
+        "max_queue_size": 3,
+        "max_depth_reached": 6,
+        "mean_branching_factor": 1.0,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 33.336,
+      "elapsed_ms": 179.75,
+      "passed": true
+    },
+    {
+      "id": "S4-03",
+      "split": "historical_regression_26",
+      "category": "slice4",
+      "goal_kind": "circumscribed_sphere_volume",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "4πa³√3",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "4πa³√3",
+      "plan_count": 2,
+      "plan_answers": [
+        "4πa³√3",
+        "4πa³√3"
+      ],
+      "plan_lineages": [
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABCD,point=O_base)",
+          "op.midpoint_segment(a=S,b=C)",
+          "op.plane_through_point_perp_line(line=ln_S_C,point=M_S_C)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_S_C,center=M_S_C,edge_a=S,edge_b=C,midpoint=M_S_C,solid=solid_main)"
+        ],
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABCD,point=O_base)",
+          "op.midpoint_segment(a=S,b=A)",
+          "op.plane_through_point_perp_line(line=ln_S_A,point=M_S_A)",
+          "op.intersect_line_plane(line=ax_circ,plane=bis_S_A)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_S_A,center=I_sph,edge_a=S,edge_b=A,midpoint=M_S_A,solid=solid_main)"
+        ]
+      ],
+      "operators_used": [
+        "op.triangle_circumcenter",
+        "op.line_perp_plane_through_point",
+        "op.midpoint_segment",
+        "op.plane_through_point_perp_line",
+        "op.circumscribed_sphere_polyhedron",
+        "goal.circumscribed_sphere_volume"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 13,
+      "candidate_ops": 13,
+      "phase_profile": {
+        "goal_match_ms": 0.706,
+        "graph_compile_ms": 0.284,
+        "exact_verify_ms": 7.337,
+        "candidate_gen_ms": 4.792,
+        "operator_exec_ms": 4.089,
+        "canonical_sig_ms": 0.541,
+        "duplicate_detect_ms": 0.006,
+        "max_queue_size": 3,
+        "max_depth_reached": 6,
+        "mean_branching_factor": 1.0,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 26.278,
+      "elapsed_ms": 199.27,
+      "passed": true
+    },
+    {
+      "id": "S4-04",
+      "split": "historical_regression_26",
+      "category": "slice4",
+      "goal_kind": "circumscribed_sphere_radius",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "a√3",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "a√3",
+      "plan_count": 2,
+      "plan_answers": [
+        "a√3",
+        "a√3"
+      ],
+      "plan_lineages": [
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABC,point=O_base)",
+          "op.midpoint_segment(a=S,b=A)",
+          "op.plane_through_point_perp_line(line=ln_S_A,point=M_S_A)",
+          "op.intersect_line_plane(line=ax_circ,plane=bis_S_A)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_S_A,center=I_sph,edge_a=S,edge_b=A,midpoint=M_S_A,solid=solid_main)"
+        ],
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABC,point=O_base)",
+          "op.midpoint_segment(a=S,b=B)",
+          "op.plane_through_point_perp_line(line=ln_S_B,point=M_S_B)",
+          "op.intersect_line_plane(line=ax_circ,plane=bis_S_B)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_S_B,center=I_sph,edge_a=S,edge_b=B,midpoint=M_S_B,solid=solid_main)"
+        ]
+      ],
+      "operators_used": [
+        "op.triangle_circumcenter",
+        "op.line_perp_plane_through_point",
+        "op.midpoint_segment",
+        "op.plane_through_point_perp_line",
+        "op.intersect_line_plane",
+        "op.circumscribed_sphere_polyhedron",
+        "goal.circumscribed_sphere_radius"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 14,
+      "candidate_ops": 14,
+      "phase_profile": {
+        "goal_match_ms": 0.642,
+        "graph_compile_ms": 0.248,
+        "exact_verify_ms": 6.148,
+        "candidate_gen_ms": 5.012,
+        "operator_exec_ms": 5.518,
+        "canonical_sig_ms": 0.639,
+        "duplicate_detect_ms": 0.006,
+        "max_queue_size": 3,
+        "max_depth_reached": 6,
+        "mean_branching_factor": 1.0,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 25.982,
+      "elapsed_ms": 191.8,
+      "passed": true
+    },
+    {
+      "id": "S4-05",
+      "split": "historical_regression_26",
+      "category": "slice4",
+      "goal_kind": "circumscribed_sphere_radius",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "13a/2",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "13a/2",
+      "plan_count": 3,
+      "plan_answers": [
+        "13a/2",
+        "13a/2",
+        "13a/2"
+      ],
+      "plan_lineages": [
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABC,point=O_base)",
+          "op.midpoint_segment(a=A',b=A)",
+          "op.plane_through_point_perp_line(line=ln_A_A',point=M_A'_A)",
+          "op.intersect_line_plane(line=ax_circ,plane=bis_A'_A)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_A'_A,center=I_sph,edge_a=A',edge_b=A,midpoint=M_A'_A,solid=solid_main)"
+        ],
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABC,point=O_base)",
+          "op.midpoint_segment(a=C',b=C)",
+          "op.plane_through_point_perp_line(line=ln_C_C',point=M_C'_C)",
+          "op.intersect_line_plane(line=ax_circ,plane=bis_C'_C)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_C'_C,center=I_sph,edge_a=C',edge_b=C,midpoint=M_C'_C,solid=solid_main)"
+        ],
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABC,point=O_base)",
+          "op.midpoint_segment(a=B',b=B)",
+          "op.plane_through_point_perp_line(line=ln_B_B',point=M_B'_B)",
+          "op.intersect_line_plane(line=ax_circ,plane=bis_B'_B)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_B'_B,center=I_sph,edge_a=B',edge_b=B,midpoint=M_B'_B,solid=solid_main)"
+        ]
+      ],
+      "operators_used": [
+        "op.triangle_circumcenter",
+        "op.line_perp_plane_through_point",
+        "op.midpoint_segment",
+        "op.plane_through_point_perp_line",
+        "op.intersect_line_plane",
+        "op.circumscribed_sphere_polyhedron",
+        "goal.circumscribed_sphere_radius"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 15,
+      "candidate_ops": 14,
+      "phase_profile": {
+        "goal_match_ms": 0.977,
+        "graph_compile_ms": 0.428,
+        "exact_verify_ms": 13.637,
+        "candidate_gen_ms": 5.676,
+        "operator_exec_ms": 4.741,
+        "canonical_sig_ms": 0.558,
+        "duplicate_detect_ms": 0.006,
+        "max_queue_size": 3,
+        "max_depth_reached": 6,
+        "mean_branching_factor": 0.933,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 34.873,
+      "elapsed_ms": 225.08,
+      "passed": true
+    },
+    {
+      "id": "S4-06",
+      "split": "historical_regression_26",
+      "category": "slice4",
+      "goal_kind": "circumscribed_sphere_surface_area",
+      "expect_refused": false,
+      "hybrid_served": false,
+      "hybrid_status": "REFUSED",
+      "hybrid_answer": null,
+      "dynamic_goal_verified": true,
+      "answer_equivalent": false,
+      "dynamic_only_verified": true,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": false,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "9πa²",
+      "plan_count": 2,
+      "plan_answers": [
+        "9πa²",
+        "9πa²"
+      ],
+      "plan_lineages": [
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABC,point=O_base)",
+          "op.midpoint_segment(a=O,b=B)",
+          "op.plane_through_point_perp_line(line=ln_O_B,point=M_O_B)",
+          "op.intersect_line_plane(line=ax_circ,plane=bis_O_B)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_O_B,center=I_sph,edge_a=O,edge_b=B,midpoint=M_O_B,solid=solid_main)"
+        ],
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABC,point=O_base)",
+          "op.midpoint_segment(a=O,b=A)",
+          "op.plane_through_point_perp_line(line=ln_O_A,point=M_O_A)",
+          "op.intersect_line_plane(line=ax_circ,plane=bis_O_A)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_O_A,center=I_sph,edge_a=O,edge_b=A,midpoint=M_O_A,solid=solid_main)"
+        ]
+      ],
+      "operators_used": [
+        "op.triangle_circumcenter",
+        "op.line_perp_plane_through_point",
+        "op.midpoint_segment",
+        "op.plane_through_point_perp_line",
+        "op.intersect_line_plane",
+        "op.circumscribed_sphere_polyhedron",
+        "goal.circumscribed_sphere_surface_area"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "DYNAMIC_ONLY",
+      "expanded_states": 14,
+      "candidate_ops": 14,
+      "phase_profile": {
+        "goal_match_ms": 0.604,
+        "graph_compile_ms": 0.249,
+        "exact_verify_ms": 7.217,
+        "candidate_gen_ms": 4.494,
+        "operator_exec_ms": 5.63,
+        "canonical_sig_ms": 0.612,
+        "duplicate_detect_ms": 0.006,
+        "max_queue_size": 3,
+        "max_depth_reached": 6,
+        "mean_branching_factor": 1.0,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 25.796,
+      "elapsed_ms": 87.75,
+      "passed": true
+    },
+    {
+      "id": "S4-07",
+      "split": "historical_regression_26",
+      "category": "slice4",
+      "goal_kind": "circumscribed_sphere_volume",
+      "expect_refused": false,
+      "hybrid_served": false,
+      "hybrid_status": "REFUSED",
+      "hybrid_answer": null,
+      "dynamic_goal_verified": true,
+      "answer_equivalent": false,
+      "dynamic_only_verified": true,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": false,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "9πa³/2",
+      "plan_count": 2,
+      "plan_answers": [
+        "9πa³/2",
+        "9πa³/2"
+      ],
+      "plan_lineages": [
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABC,point=O_base)",
+          "op.midpoint_segment(a=O,b=B)",
+          "op.plane_through_point_perp_line(line=ln_O_B,point=M_O_B)",
+          "op.intersect_line_plane(line=ax_circ,plane=bis_O_B)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_O_B,center=I_sph,edge_a=O,edge_b=B,midpoint=M_O_B,solid=solid_main)"
+        ],
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABC,point=O_base)",
+          "op.midpoint_segment(a=O,b=A)",
+          "op.plane_through_point_perp_line(line=ln_O_A,point=M_O_A)",
+          "op.intersect_line_plane(line=ax_circ,plane=bis_O_A)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_O_A,center=I_sph,edge_a=O,edge_b=A,midpoint=M_O_A,solid=solid_main)"
+        ]
+      ],
+      "operators_used": [
+        "op.triangle_circumcenter",
+        "op.line_perp_plane_through_point",
+        "op.midpoint_segment",
+        "op.plane_through_point_perp_line",
+        "op.intersect_line_plane",
+        "op.circumscribed_sphere_polyhedron",
+        "goal.circumscribed_sphere_volume"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "DYNAMIC_ONLY",
+      "expanded_states": 14,
+      "candidate_ops": 14,
+      "phase_profile": {
+        "goal_match_ms": 1.128,
+        "graph_compile_ms": 0.441,
+        "exact_verify_ms": 9.002,
+        "candidate_gen_ms": 6.207,
+        "operator_exec_ms": 7.639,
+        "canonical_sig_ms": 1.098,
+        "duplicate_detect_ms": 0.009,
+        "max_queue_size": 3,
+        "max_depth_reached": 6,
+        "mean_branching_factor": 1.0,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 35.041,
+      "elapsed_ms": 106.36,
+      "passed": true
+    },
+    {
+      "id": "S4-08",
+      "split": "historical_regression_26",
+      "category": "slice4",
+      "goal_kind": "circumscribed_sphere_radius",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "2a√3",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "2a√3",
+      "plan_count": 2,
+      "plan_answers": [
+        "2a√3",
+        "2a√3"
+      ],
+      "plan_lineages": [
+        [
+          "op.triangle_circumcenter(a=N,b=P,c=Q)",
+          "op.line_perp_plane_through_point(plane=day_NPQR,point=O_base)",
+          "op.midpoint_segment(a=M,b=Q)",
+          "op.plane_through_point_perp_line(line=ln_M_Q,point=M_M_Q)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_M_Q,center=M_M_Q,edge_a=M,edge_b=Q,midpoint=M_M_Q,solid=solid_main)"
+        ],
+        [
+          "op.triangle_circumcenter(a=N,b=P,c=Q)",
+          "op.line_perp_plane_through_point(plane=day_NPQR,point=O_base)",
+          "op.midpoint_segment(a=M,b=N)",
+          "op.plane_through_point_perp_line(line=ln_M_N,point=M_M_N)",
+          "op.intersect_line_plane(line=ax_circ,plane=bis_M_N)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_M_N,center=I_sph,edge_a=M,edge_b=N,midpoint=M_M_N,solid=solid_main)"
+        ]
+      ],
+      "operators_used": [
+        "op.triangle_circumcenter",
+        "op.line_perp_plane_through_point",
+        "op.midpoint_segment",
+        "op.plane_through_point_perp_line",
+        "op.circumscribed_sphere_polyhedron",
+        "goal.circumscribed_sphere_radius"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 13,
+      "candidate_ops": 13,
+      "phase_profile": {
+        "goal_match_ms": 0.964,
+        "graph_compile_ms": 0.51,
+        "exact_verify_ms": 12.148,
+        "candidate_gen_ms": 4.499,
+        "operator_exec_ms": 4.577,
+        "canonical_sig_ms": 0.573,
+        "duplicate_detect_ms": 0.006,
+        "max_queue_size": 3,
+        "max_depth_reached": 6,
+        "mean_branching_factor": 1.0,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 31.277,
+      "elapsed_ms": 196.67,
+      "passed": true
+    },
+    {
+      "id": "S4-09",
+      "split": "historical_regression_26",
+      "category": "slice4",
+      "expect_refused": true,
+      "hybrid_served": false,
+      "hybrid_status": "REFUSED",
+      "dynamic_goal_verified": false,
+      "answer_equivalent": false,
+      "dynamic_only_verified": false,
+      "safe_refusal": true,
+      "invalid_precondition": true,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": false,
+      "dynamic_status": "CONTRADICTORY_CONSTRAINTS",
+      "failure_code": "NO_CIRCUMSCRIBED_SPHERE",
+      "failure_detail": "Đáy của khối đa diện không nội tiếp đường tròn (các đỉnh đáy không cách đều tâm ngoại tiếp).",
+      "plan_count": 0,
+      "expanded_states": 1,
+      "candidate_ops": 0,
+      "phase_profile": {
+        "goal_match_ms": 0.079,
+        "graph_compile_ms": 0.0,
+        "exact_verify_ms": 0.0,
+        "candidate_gen_ms": 0.578,
+        "operator_exec_ms": 0.0,
+        "canonical_sig_ms": 0.0,
+        "duplicate_detect_ms": 0.0,
+        "max_queue_size": 1,
+        "max_depth_reached": 0,
+        "mean_branching_factor": 0.0,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 2.094,
+      "elapsed_ms": 68.86,
+      "passed": true
+    },
+    {
+      "id": "DEV-01",
+      "split": "dev_calibration_30",
+      "category": "polyhedra_distances",
+      "goal_kind": "distance_point_plane",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "a√2/2",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "a√2/2",
+      "plan_count": 2,
+      "plan_answers": [
+        "a√2/2",
+        "a√2/2"
+      ],
+      "plan_lineages": [
+        [
+          "op.project_point_to_plane(plane=mat_SCD,point=A)"
+        ],
+        [
+          "op.project_point_to_line(line=ln_C_D,point=A)",
+          "op.deduce_line_perp_plane_two_lines(line=ln_C_D,planar_line1=ln_D_A,planar_line2=ln_S_A,plane=mat_SDA)",
+          "op.project_point_to_line(line=ln_S_D,point=A)",
+          "op.deduce_line_perp_plane_two_lines(anchor_on_plane=K_alt_A,line=ln_A_K,planar_line1=ln_C_D,planar_line2=ln_S_D,plane=mat_SCD)"
+        ]
+      ],
+      "operators_used": [
+        "op.project_point_to_plane",
+        "goal.distance_point_plane"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 7,
+      "candidate_ops": 7,
+      "phase_profile": {
+        "goal_match_ms": 1.121,
+        "graph_compile_ms": 0.611,
+        "exact_verify_ms": 9.059,
+        "candidate_gen_ms": 1.908,
+        "operator_exec_ms": 2.809,
+        "canonical_sig_ms": 0.36,
+        "duplicate_detect_ms": 0.003,
+        "max_queue_size": 4,
+        "max_depth_reached": 4,
+        "mean_branching_factor": 1.0,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 21.819,
+      "elapsed_ms": 154.45,
+      "passed": true
+    },
+    {
+      "id": "DEV-02",
+      "split": "dev_calibration_30",
+      "category": "polyhedra_distances",
+      "goal_kind": "distance_point_plane",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "2a√5/5",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "2a√5/5",
+      "plan_count": 2,
+      "plan_answers": [
+        "2a√5/5",
+        "2a√5/5"
+      ],
+      "plan_lineages": [
+        [
+          "op.project_point_to_plane(plane=mat_SCD,point=A)"
+        ],
+        [
+          "op.project_point_to_line(line=ln_C_D,point=A)",
+          "op.deduce_line_perp_plane_two_lines(line=ln_C_D,planar_line1=ln_D_A,planar_line2=ln_S_A,plane=mat_SDA)",
+          "op.project_point_to_line(line=ln_S_D,point=A)",
+          "op.deduce_line_perp_plane_two_lines(anchor_on_plane=K_alt_A,line=ln_A_K,planar_line1=ln_C_D,planar_line2=ln_S_D,plane=mat_SCD)"
+        ]
+      ],
+      "operators_used": [
+        "op.project_point_to_plane",
+        "goal.distance_point_plane"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 7,
+      "candidate_ops": 7,
+      "phase_profile": {
+        "goal_match_ms": 1.324,
+        "graph_compile_ms": 0.562,
+        "exact_verify_ms": 11.565,
+        "candidate_gen_ms": 1.73,
+        "operator_exec_ms": 2.328,
+        "canonical_sig_ms": 0.356,
+        "duplicate_detect_ms": 0.004,
+        "max_queue_size": 4,
+        "max_depth_reached": 4,
+        "mean_branching_factor": 1.0,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 27.04,
+      "elapsed_ms": 161.39,
+      "passed": true
+    },
+    {
+      "id": "DEV-03",
+      "split": "dev_calibration_30",
+      "category": "polyhedra_distances",
+      "goal_kind": "distance_point_plane",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "4a/3",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "4a/3",
+      "plan_count": 2,
+      "plan_answers": [
+        "4a/3",
+        "4a/3"
+      ],
+      "plan_lineages": [
+        [
+          "op.project_point_to_plane(plane=day_ABC,point=O)"
+        ],
+        [
+          "op.project_point_to_line(line=ln_A_B,point=O)",
+          "op.line_through_points(a=C,b=M_O)",
+          "op.plane_through_three_points(a=C,b=O,c=M_O)",
+          "op.deduce_line_perp_plane_two_lines(line=ln_A_B,planar_line1=ln_O_M,planar_line2=ln_O_C,plane=pl_COM_O)",
+          "op.project_point_to_line(line=ln_C_M_O,point=O)",
+          "op.deduce_line_perp_plane_two_lines(anchor_on_plane=K_alt_O,line=ln_O_K,planar_line1=ln_A_B,planar_line2=ln_C_M_O,plane=day_ABC)"
+        ]
+      ],
+      "operators_used": [
+        "op.project_point_to_plane",
+        "goal.distance_point_plane"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 22,
+      "candidate_ops": 32,
+      "phase_profile": {
+        "goal_match_ms": 3.109,
+        "graph_compile_ms": 0.769,
+        "exact_verify_ms": 11.228,
+        "candidate_gen_ms": 9.867,
+        "operator_exec_ms": 9.386,
+        "canonical_sig_ms": 1.951,
+        "duplicate_detect_ms": 0.015,
+        "max_queue_size": 12,
+        "max_depth_reached": 6,
+        "mean_branching_factor": 1.318,
+        "duplicate_states_pruned": 3
+      },
+      "search_ms": 48.182,
+      "elapsed_ms": 389.14,
+      "passed": true
+    },
+    {
+      "id": "DEV-04",
+      "split": "dev_calibration_30",
+      "category": "polyhedra_distances",
+      "goal_kind": "segment_length",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "2a√5/5",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "2a√5/5",
+      "plan_count": 1,
+      "plan_answers": [
+        "2a√5/5"
+      ],
+      "plan_lineages": [
+        [
+          "op.line_through_points(a=S,b=D)",
+          "op.project_point_to_line(line=ln_S_D,point=A)"
+        ]
+      ],
+      "operators_used": [
+        "op.project_point_to_line",
+        "goal.segment_length"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 3,
+      "candidate_ops": 2,
+      "phase_profile": {
+        "goal_match_ms": 0.177,
+        "graph_compile_ms": 0.114,
+        "exact_verify_ms": 0.957,
+        "candidate_gen_ms": 0.028,
+        "operator_exec_ms": 0.768,
+        "canonical_sig_ms": 0.072,
+        "duplicate_detect_ms": 0.001,
+        "max_queue_size": 1,
+        "max_depth_reached": 2,
+        "mean_branching_factor": 0.667,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 4.468,
+      "elapsed_ms": 128.65,
+      "passed": true
+    },
+    {
+      "id": "DEV-05",
+      "split": "dev_calibration_30",
+      "category": "triangle_centers",
+      "goal_kind": "distance_point_plane",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "a√2/6",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "a√2/6",
+      "plan_count": 2,
+      "plan_answers": [
+        "a√2/6",
+        "a√2/6"
+      ],
+      "plan_lineages": [
+        [
+          "op.triangle_centroid(a=A,b=B,c=C)",
+          "op.project_point_to_plane(plane=mat_SBC,point=G)"
+        ],
+        [
+          "op.triangle_centroid(a=A,b=B,c=C)",
+          "op.project_point_to_line(line=ln_S_C,point=G)",
+          "op.line_through_points(a=B,b=M_G)",
+          "op.line_through_points(a=B,b=G)",
+          "op.plane_through_three_points(a=B,b=G,c=M_G)",
+          "op.deduce_line_perp_plane_two_lines(line=ln_S_C,planar_line1=ln_G_M,planar_line2=ln_B_G,plane=pl_BGM_G)",
+          "op.project_point_to_line(line=ln_B_M_G,point=G)",
+          "op.deduce_line_perp_plane_two_lines(anchor_on_plane=K_alt_G,line=ln_G_K,planar_line1=ln_S_C,planar_line2=ln_B_M_G,plane=mat_SBC)"
+        ]
+      ],
+      "operators_used": [
+        "op.triangle_centroid",
+        "op.project_point_to_plane",
+        "goal.distance_point_plane"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 22,
+      "candidate_ops": 30,
+      "phase_profile": {
+        "goal_match_ms": 3.74,
+        "graph_compile_ms": 1.497,
+        "exact_verify_ms": 21.378,
+        "candidate_gen_ms": 6.017,
+        "operator_exec_ms": 6.134,
+        "canonical_sig_ms": 1.326,
+        "duplicate_detect_ms": 0.015,
+        "max_queue_size": 8,
+        "max_depth_reached": 8,
+        "mean_branching_factor": 1.136,
+        "duplicate_states_pruned": 5
+      },
+      "search_ms": 59.939,
+      "elapsed_ms": 213.79,
+      "passed": true
+    },
+    {
+      "id": "DEV-06",
+      "split": "dev_calibration_30",
+      "category": "triangle_centers",
+      "goal_kind": "distance_point_plane",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "a/3",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "a/3",
+      "plan_count": 1,
+      "plan_answers": [
+        "a/3"
+      ],
+      "plan_lineages": [
+        [
+          "op.triangle_orthocenter(a=S,b=B,c=D)",
+          "op.project_point_to_plane(plane=day_ABCD,point=I)"
+        ]
+      ],
+      "operators_used": [
+        "op.triangle_orthocenter",
+        "op.project_point_to_plane",
+        "goal.distance_point_plane"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 3,
+      "candidate_ops": 2,
+      "phase_profile": {
+        "goal_match_ms": 0.322,
+        "graph_compile_ms": 0.12,
+        "exact_verify_ms": 1.76,
+        "candidate_gen_ms": 0.448,
+        "operator_exec_ms": 0.771,
+        "canonical_sig_ms": 0.067,
+        "duplicate_detect_ms": 0.001,
+        "max_queue_size": 1,
+        "max_depth_reached": 2,
+        "mean_branching_factor": 0.667,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 5.846,
+      "elapsed_ms": 114.03,
+      "passed": true
+    },
+    {
+      "id": "DEV-07",
+      "split": "dev_calibration_30",
+      "category": "triangle_centers",
+      "goal_kind": "distance_point_plane",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "a√2/4",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "a√2/4",
+      "plan_count": 2,
+      "plan_answers": [
+        "a√2/4",
+        "a√2/4"
+      ],
+      "plan_lineages": [
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.project_point_to_plane(plane=mat_SBC,point=I)"
+        ],
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.project_point_to_line(line=ln_S_C,point=I)",
+          "op.line_through_points(a=B,b=M_I)",
+          "op.line_through_points(a=B,b=I)",
+          "op.plane_through_three_points(a=B,b=I,c=M_I)",
+          "op.deduce_line_perp_plane_two_lines(line=ln_S_C,planar_line1=ln_I_M,planar_line2=ln_B_I,plane=pl_BIM_I)",
+          "op.project_point_to_line(line=ln_B_M_I,point=I)",
+          "op.deduce_line_perp_plane_two_lines(anchor_on_plane=K_alt_I,line=ln_I_K,planar_line1=ln_S_C,planar_line2=ln_B_M_I,plane=mat_SBC)"
+        ]
+      ],
+      "operators_used": [
+        "op.triangle_circumcenter",
+        "op.project_point_to_plane",
+        "goal.distance_point_plane"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 22,
+      "candidate_ops": 30,
+      "phase_profile": {
+        "goal_match_ms": 3.272,
+        "graph_compile_ms": 1.506,
+        "exact_verify_ms": 20.581,
+        "candidate_gen_ms": 5.526,
+        "operator_exec_ms": 5.394,
+        "canonical_sig_ms": 1.17,
+        "duplicate_detect_ms": 0.013,
+        "max_queue_size": 8,
+        "max_depth_reached": 8,
+        "mean_branching_factor": 1.136,
+        "duplicate_states_pruned": 5
+      },
+      "search_ms": 54.759,
+      "elapsed_ms": 231.1,
+      "passed": true
+    },
+    {
+      "id": "DEV-08",
+      "split": "dev_calibration_30",
+      "category": "solid_volume",
+      "goal_kind": "solid_volume",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "4a³/3",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "4a³/3",
+      "plan_count": 1,
+      "plan_answers": [
+        "4a³/3"
+      ],
+      "plan_lineages": [
+        []
+      ],
+      "operators_used": [
+        "goal.solid_volume"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 1,
+      "candidate_ops": 0,
+      "phase_profile": {
+        "goal_match_ms": 0.23,
+        "graph_compile_ms": 0.202,
+        "exact_verify_ms": 1.513,
+        "candidate_gen_ms": 0.0,
+        "operator_exec_ms": 0.0,
+        "canonical_sig_ms": 0.0,
+        "duplicate_detect_ms": 0.0,
+        "max_queue_size": 1,
+        "max_depth_reached": 0,
+        "mean_branching_factor": 0.0,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 3.69,
+      "elapsed_ms": 88.36,
+      "passed": true
+    },
+    {
+      "id": "DEV-09",
+      "split": "dev_calibration_30",
+      "category": "solid_volume",
+      "goal_kind": "solid_volume",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "a³/2",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "a³/2",
+      "plan_count": 1,
+      "plan_answers": [
+        "a³/2"
+      ],
+      "plan_lineages": [
+        []
+      ],
+      "operators_used": [
+        "goal.solid_volume"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 1,
+      "candidate_ops": 0,
+      "phase_profile": {
+        "goal_match_ms": 0.152,
+        "graph_compile_ms": 0.114,
+        "exact_verify_ms": 0.809,
+        "candidate_gen_ms": 0.0,
+        "operator_exec_ms": 0.0,
+        "canonical_sig_ms": 0.0,
+        "duplicate_detect_ms": 0.0,
+        "max_queue_size": 1,
+        "max_depth_reached": 0,
+        "mean_branching_factor": 0.0,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 2.565,
+      "elapsed_ms": 95.76,
+      "passed": true
+    },
+    {
+      "id": "DEV-10",
+      "split": "dev_calibration_30",
+      "category": "solid_volume",
+      "goal_kind": "solid_volume",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "18a³",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "18a³",
+      "plan_count": 1,
+      "plan_answers": [
+        "18a³"
+      ],
+      "plan_lineages": [
+        [
+          "op.project_point_to_plane(plane=day_ABC,point=A')"
+        ]
+      ],
+      "operators_used": [
+        "op.project_point_to_plane",
+        "goal.solid_volume"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 2,
+      "candidate_ops": 4,
+      "phase_profile": {
+        "goal_match_ms": 0.648,
+        "graph_compile_ms": 0.411,
+        "exact_verify_ms": 3.428,
+        "candidate_gen_ms": 0.381,
+        "operator_exec_ms": 1.791,
+        "canonical_sig_ms": 0.209,
+        "duplicate_detect_ms": 0.002,
+        "max_queue_size": 4,
+        "max_depth_reached": 1,
+        "mean_branching_factor": 2.0,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 9.973,
+      "elapsed_ms": 137.25,
+      "passed": true
+    },
+    {
+      "id": "DEV-11",
+      "split": "dev_calibration_30",
+      "category": "dynamic_sections",
+      "goal_kind": "construct_section",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": null,
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "section:4_vertices",
+      "plan_count": 1,
+      "plan_answers": [
+        "section:4_vertices"
+      ],
+      "plan_lineages": [
+        [
+          "op.midpoint_segment(a=S,b=B)",
+          "op.line_through_points(a=A,b=B)",
+          "op.line_through_points(a=S,b=C)",
+          "op.plane_through_point_parallel_two_lines(line1=ln_A_B,line2=ln_S_C,point=M)",
+          "op.polyhedron_plane_section(plane=pl_sec_2,solid=solid_main)"
+        ]
+      ],
+      "operators_used": [
+        "op.midpoint_segment",
+        "op.plane_through_point_parallel_two_lines",
+        "op.polyhedron_plane_section",
+        "goal.construct_section"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 6,
+      "candidate_ops": 5,
+      "phase_profile": {
+        "goal_match_ms": 0.567,
+        "graph_compile_ms": 0.349,
+        "exact_verify_ms": 3.54,
+        "candidate_gen_ms": 0.073,
+        "operator_exec_ms": 2.524,
+        "canonical_sig_ms": 0.258,
+        "duplicate_detect_ms": 0.002,
+        "max_queue_size": 1,
+        "max_depth_reached": 5,
+        "mean_branching_factor": 0.833,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 10.717,
+      "elapsed_ms": 208.47,
+      "passed": true
+    },
+    {
+      "id": "DEV-12",
+      "split": "dev_calibration_30",
+      "category": "dynamic_sections",
+      "goal_kind": "construct_section",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": null,
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "section:4_vertices",
+      "plan_count": 1,
+      "plan_answers": [
+        "section:4_vertices"
+      ],
+      "plan_lineages": [
+        [
+          "op.midpoint_segment(a=B,b=C)",
+          "op.line_through_points(a=B,b=C)",
+          "op.plane_through_point_perp_line(line=ln_B_C,point=M)",
+          "op.polyhedron_plane_section(plane=pl_sec_2,solid=solid_main)"
+        ]
+      ],
+      "operators_used": [
+        "op.midpoint_segment",
+        "op.plane_through_point_perp_line",
+        "op.polyhedron_plane_section",
+        "goal.construct_section"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 5,
+      "candidate_ops": 4,
+      "phase_profile": {
+        "goal_match_ms": 0.481,
+        "graph_compile_ms": 0.224,
+        "exact_verify_ms": 2.468,
+        "candidate_gen_ms": 0.049,
+        "operator_exec_ms": 2.165,
+        "canonical_sig_ms": 0.219,
+        "duplicate_detect_ms": 0.002,
+        "max_queue_size": 1,
+        "max_depth_reached": 4,
+        "mean_branching_factor": 0.8,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 8.157,
+      "elapsed_ms": 168.46,
+      "passed": true
+    },
+    {
+      "id": "DEV-13",
+      "split": "dev_calibration_30",
+      "category": "dynamic_sections",
+      "goal_kind": "section_area",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "9a²/4",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "9a²/4",
+      "plan_count": 1,
+      "plan_answers": [
+        "9a²/4"
+      ],
+      "plan_lineages": [
+        [
+          "op.midpoint_segment(a=S,b=A)",
+          "op.midpoint_segment(a=S,b=B)",
+          "op.midpoint_segment(a=S,b=C)",
+          "op.plane_through_three_points(a=M,b=N,c=P)",
+          "op.polyhedron_plane_section(plane=mp_target,solid=solid_main)"
+        ]
+      ],
+      "operators_used": [
+        "op.midpoint_segment",
+        "op.midpoint_segment",
+        "op.midpoint_segment",
+        "op.plane_through_three_points",
+        "op.polyhedron_plane_section",
+        "goal.section_area"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 6,
+      "candidate_ops": 5,
+      "phase_profile": {
+        "goal_match_ms": 0.402,
+        "graph_compile_ms": 0.124,
+        "exact_verify_ms": 3.05,
+        "candidate_gen_ms": 0.119,
+        "operator_exec_ms": 1.875,
+        "canonical_sig_ms": 0.166,
+        "duplicate_detect_ms": 0.002,
+        "max_queue_size": 1,
+        "max_depth_reached": 5,
+        "mean_branching_factor": 0.833,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 8.755,
+      "elapsed_ms": 148.55,
+      "passed": true
+    },
+    {
+      "id": "DEV-14",
+      "split": "dev_calibration_30",
+      "category": "plane_intersections",
+      "goal_kind": "construct_intersection_line",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": null,
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "intersection_line:ln(p=0,0,1|d=0,1,0)",
+      "plan_count": 1,
+      "plan_answers": [
+        "intersection_line:ln(p=0,0,1|d=0,1,0)"
+      ],
+      "plan_lineages": [
+        [
+          "op.intersect_planes(plane1=mat_SDA,plane2=mat_SBC)"
+        ]
+      ],
+      "operators_used": [
+        "op.intersect_planes",
+        "goal.construct_intersection_line"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 2,
+      "candidate_ops": 1,
+      "phase_profile": {
+        "goal_match_ms": 0.197,
+        "graph_compile_ms": 0.127,
+        "exact_verify_ms": 1.845,
+        "candidate_gen_ms": 0.084,
+        "operator_exec_ms": 0.348,
+        "canonical_sig_ms": 0.043,
+        "duplicate_detect_ms": 0.0,
+        "max_queue_size": 1,
+        "max_depth_reached": 1,
+        "mean_branching_factor": 0.5,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 4.872,
+      "elapsed_ms": 93.09,
+      "passed": true
+    },
+    {
+      "id": "DEV-15",
+      "split": "dev_calibration_30",
+      "category": "plane_intersections",
+      "goal_kind": "construct_intersection_line",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": null,
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "intersection_line:ln(p=0,0,1|d=1,1,-2)",
+      "plan_count": 1,
+      "plan_answers": [
+        "intersection_line:ln(p=0,0,1|d=1,1,-2)"
+      ],
+      "plan_lineages": [
+        [
+          "op.plane_through_three_points(a=S,b=A,c=C)",
+          "op.plane_through_three_points(a=S,b=B,c=D)",
+          "op.intersect_planes(plane1=mp_target_1,plane2=mp_target_2)"
+        ]
+      ],
+      "operators_used": [
+        "op.plane_through_three_points",
+        "op.plane_through_three_points",
+        "op.intersect_planes",
+        "goal.construct_intersection_line"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 5,
+      "candidate_ops": 5,
+      "phase_profile": {
+        "goal_match_ms": 0.355,
+        "graph_compile_ms": 0.126,
+        "exact_verify_ms": 1.324,
+        "candidate_gen_ms": 0.268,
+        "operator_exec_ms": 1.112,
+        "canonical_sig_ms": 0.206,
+        "duplicate_detect_ms": 0.002,
+        "max_queue_size": 2,
+        "max_depth_reached": 3,
+        "mean_branching_factor": 0.8,
+        "duplicate_states_pruned": 1
+      },
+      "search_ms": 5.768,
+      "elapsed_ms": 111.42,
+      "passed": true
+    },
+    {
+      "id": "DEV-16",
+      "split": "dev_calibration_30",
+      "category": "parallel_skew_distances",
+      "goal_kind": "distance_planes",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "2a",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "2a",
+      "plan_count": 1,
+      "plan_answers": [
+        "2a"
+      ],
+      "plan_lineages": [
+        [
+          "op.project_point_to_plane(plane=day_A'B'C'D',point=A)"
+        ]
+      ],
+      "operators_used": [
+        "op.project_point_to_plane",
+        "goal.distance_planes"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 6,
+      "candidate_ops": 5,
+      "phase_profile": {
+        "goal_match_ms": 1.281,
+        "graph_compile_ms": 0.836,
+        "exact_verify_ms": 23.246,
+        "candidate_gen_ms": 0.157,
+        "operator_exec_ms": 2.149,
+        "canonical_sig_ms": 0.176,
+        "duplicate_detect_ms": 0.001,
+        "max_queue_size": 5,
+        "max_depth_reached": 1,
+        "mean_branching_factor": 0.833,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 36.062,
+      "elapsed_ms": 173.53,
+      "passed": true
+    },
+    {
+      "id": "DEV-17",
+      "split": "dev_calibration_30",
+      "category": "parallel_skew_distances",
+      "goal_kind": "distance_planes",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "a√3",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "a√3",
+      "plan_count": 3,
+      "plan_answers": [
+        "a√3",
+        "a√3",
+        "a√3"
+      ],
+      "plan_lineages": [
+        [
+          "op.plane_through_three_points(a=B,b=D,c=A')",
+          "op.plane_through_three_points(a=B',b=D',c=C)",
+          "op.project_point_to_plane(plane=mp_target_2,point=B)"
+        ],
+        [
+          "op.plane_through_three_points(a=B,b=D,c=A')",
+          "op.plane_through_three_points(a=B',b=D',c=C)",
+          "op.project_point_to_plane(plane=mp_target_2,point=A')"
+        ],
+        [
+          "op.plane_through_three_points(a=B,b=D,c=A')",
+          "op.plane_through_three_points(a=B',b=D',c=C)",
+          "op.project_point_to_plane(plane=mp_target_2,point=D)"
+        ]
+      ],
+      "operators_used": [
+        "op.plane_through_three_points",
+        "op.plane_through_three_points",
+        "op.project_point_to_plane",
+        "goal.distance_planes"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 7,
+      "candidate_ops": 9,
+      "phase_profile": {
+        "goal_match_ms": 1.135,
+        "graph_compile_ms": 0.645,
+        "exact_verify_ms": 5.41,
+        "candidate_gen_ms": 0.437,
+        "operator_exec_ms": 4.583,
+        "canonical_sig_ms": 0.667,
+        "duplicate_detect_ms": 0.006,
+        "max_queue_size": 5,
+        "max_depth_reached": 3,
+        "mean_branching_factor": 1.143,
+        "duplicate_states_pruned": 1
+      },
+      "search_ms": 18.934,
+      "elapsed_ms": 142.91,
+      "passed": true
+    },
+    {
+      "id": "DEV-18",
+      "split": "dev_calibration_30",
+      "category": "parallel_skew_distances",
+      "goal_kind": "distance_skew_lines",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "a√2",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "a√2",
+      "plan_count": 3,
+      "plan_answers": [
+        "a√2",
+        "a√2",
+        "a√2"
+      ],
+      "plan_lineages": [
+        [
+          "op.line_through_points(a=B,b=D)",
+          "op.common_perpendicular_skew_lines(line1=ln_S_A,line2=dt_target_2)"
+        ],
+        [
+          "op.line_through_points(a=B,b=D)",
+          "op.plane_through_line_parallel_line(host_line=ln_S_A,parallel_to_line=dt_target_2)",
+          "op.project_point_to_plane(plane=pl_par_skew_2,point=B)"
+        ],
+        [
+          "op.line_through_points(a=B,b=D)",
+          "op.plane_through_line_parallel_line(host_line=dt_target_2,parallel_to_line=ln_S_A)",
+          "op.project_point_to_plane(plane=pl_par_skew_1,point=A)"
+        ]
+      ],
+      "operators_used": [
+        "op.line_through_points",
+        "op.common_perpendicular_skew_lines",
+        "goal.distance_skew_lines"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 10,
+      "candidate_ops": 13,
+      "phase_profile": {
+        "goal_match_ms": 2.294,
+        "graph_compile_ms": 0.794,
+        "exact_verify_ms": 8.178,
+        "candidate_gen_ms": 0.531,
+        "operator_exec_ms": 3.033,
+        "canonical_sig_ms": 0.624,
+        "duplicate_detect_ms": 0.006,
+        "max_queue_size": 5,
+        "max_depth_reached": 3,
+        "mean_branching_factor": 1.2,
+        "duplicate_states_pruned": 1
+      },
+      "search_ms": 26.2,
+      "elapsed_ms": 156.99,
+      "passed": true
+    },
+    {
+      "id": "DEV-19",
+      "split": "dev_calibration_30",
+      "category": "parallel_skew_distances",
+      "goal_kind": "distance_skew_lines",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "2a√5/5",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "2a√5/5",
+      "plan_count": 2,
+      "plan_answers": [
+        "2a√5/5",
+        "2a√5/5"
+      ],
+      "plan_lineages": [
+        [
+          "op.common_perpendicular_skew_lines(line1=ln_A_B,line2=ln_S_D)"
+        ],
+        [
+          "op.plane_through_line_parallel_line(host_line=ln_S_D,parallel_to_line=ln_A_B)",
+          "op.project_point_to_plane(plane=mat_SCD,point=A)"
+        ]
+      ],
+      "operators_used": [
+        "op.common_perpendicular_skew_lines",
+        "goal.distance_skew_lines"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 8,
+      "candidate_ops": 11,
+      "phase_profile": {
+        "goal_match_ms": 2.512,
+        "graph_compile_ms": 0.949,
+        "exact_verify_ms": 9.464,
+        "candidate_gen_ms": 0.568,
+        "operator_exec_ms": 4.314,
+        "canonical_sig_ms": 0.733,
+        "duplicate_detect_ms": 0.007,
+        "max_queue_size": 5,
+        "max_depth_reached": 2,
+        "mean_branching_factor": 1.25,
+        "duplicate_states_pruned": 1
+      },
+      "search_ms": 29.712,
+      "elapsed_ms": 169.54,
+      "passed": true
+    },
+    {
+      "id": "DEV-20",
+      "split": "dev_calibration_30",
+      "category": "angles_dihedral",
+      "goal_kind": "angle_line_plane",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "cos²=1/2",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "45°",
+      "plan_count": 1,
+      "plan_answers": [
+        "45°"
+      ],
+      "plan_lineages": [
+        [
+          "op.connect_segment(a=C,b=A)"
+        ]
+      ],
+      "operators_used": [
+        "op.connect_segment",
+        "goal.angle_line_plane"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 2,
+      "candidate_ops": 1,
+      "phase_profile": {
+        "goal_match_ms": 1.634,
+        "graph_compile_ms": 0.248,
+        "exact_verify_ms": 3.241,
+        "candidate_gen_ms": 0.206,
+        "operator_exec_ms": 0.102,
+        "canonical_sig_ms": 0.034,
+        "duplicate_detect_ms": 0.0,
+        "max_queue_size": 1,
+        "max_depth_reached": 1,
+        "mean_branching_factor": 0.5,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 8.459,
+      "elapsed_ms": 157.87,
+      "passed": true
+    },
+    {
+      "id": "DEV-21",
+      "split": "dev_calibration_30",
+      "category": "angles_dihedral",
+      "goal_kind": "angle_plane_plane",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "cos²=3/4",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "30°",
+      "plan_count": 2,
+      "plan_answers": [
+        "30°",
+        "30°"
+      ],
+      "plan_lineages": [
+        [
+          "op.intersect_planes(plane1=mat_SBC,plane2=day_ABCD)",
+          "op.construct_dihedral_linear_angle(edge=ln_B_C,plane1=mat_SBC,plane2=day_ABCD)"
+        ],
+        [
+          "op.intersect_planes(plane1=mat_SBC,plane2=day_ABCD)",
+          "op.project_point_to_line(line=ln_B_C,point=S)",
+          "op.deduce_line_perp_plane_two_lines(line=ln_B_C,planar_line1=ln_S_B,planar_line2=ln_S_A,plane=mat_SAB)"
+        ]
+      ],
+      "operators_used": [
+        "op.construct_dihedral_linear_angle",
+        "goal.angle_plane_plane"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 5,
+      "candidate_ops": 5,
+      "phase_profile": {
+        "goal_match_ms": 2.274,
+        "graph_compile_ms": 0.406,
+        "exact_verify_ms": 20.879,
+        "candidate_gen_ms": 1.332,
+        "operator_exec_ms": 3.579,
+        "canonical_sig_ms": 0.507,
+        "duplicate_detect_ms": 0.005,
+        "max_queue_size": 2,
+        "max_depth_reached": 3,
+        "mean_branching_factor": 1.0,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 39.6,
+      "elapsed_ms": 236.55,
+      "passed": true
+    },
+    {
+      "id": "DEV-22",
+      "split": "dev_calibration_30",
+      "category": "angles_dihedral",
+      "goal_kind": "angle_lines",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "cos²=0",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "90°",
+      "plan_count": 1,
+      "plan_answers": [
+        "90°"
+      ],
+      "plan_lineages": [
+        [
+          "op.line_parallel_through_point(line=ln_B_C,point=A)"
+        ]
+      ],
+      "operators_used": [
+        "op.line_parallel_through_point",
+        "goal.angle_lines"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 4,
+      "candidate_ops": 4,
+      "phase_profile": {
+        "goal_match_ms": 0.803,
+        "graph_compile_ms": 0.265,
+        "exact_verify_ms": 2.917,
+        "candidate_gen_ms": 0.205,
+        "operator_exec_ms": 0.609,
+        "canonical_sig_ms": 0.178,
+        "duplicate_detect_ms": 0.002,
+        "max_queue_size": 2,
+        "max_depth_reached": 2,
+        "mean_branching_factor": 0.75,
+        "duplicate_states_pruned": 1
+      },
+      "search_ms": 9.518,
+      "elapsed_ms": 149.75,
+      "passed": true
+    },
+    {
+      "id": "DEV-23",
+      "split": "dev_calibration_30",
+      "category": "circumscribed_spheres",
+      "goal_kind": "circumscribed_sphere_radius",
+      "expect_refused": false,
+      "hybrid_served": false,
+      "hybrid_status": "REFUSED",
+      "hybrid_answer": null,
+      "dynamic_goal_verified": true,
+      "answer_equivalent": false,
+      "dynamic_only_verified": true,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": false,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "a√11/2",
+      "plan_count": 2,
+      "plan_answers": [
+        "a√11/2",
+        "a√11/2"
+      ],
+      "plan_lineages": [
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABC,point=O_base)",
+          "op.midpoint_segment(a=S,b=C)",
+          "op.plane_through_point_perp_line(line=ln_S_C,point=M_S_C)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_S_C,center=M_S_C,edge_a=S,edge_b=C,midpoint=M_S_C,solid=solid_main)"
+        ],
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABC,point=O_base)",
+          "op.midpoint_segment(a=S,b=A)",
+          "op.plane_through_point_perp_line(line=ln_S_A,point=M_S_A)",
+          "op.intersect_line_plane(line=ax_circ,plane=bis_S_A)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_S_A,center=I_sph,edge_a=S,edge_b=A,midpoint=M_S_A,solid=solid_main)"
+        ]
+      ],
+      "operators_used": [
+        "op.triangle_circumcenter",
+        "op.line_perp_plane_through_point",
+        "op.midpoint_segment",
+        "op.plane_through_point_perp_line",
+        "op.circumscribed_sphere_polyhedron",
+        "goal.circumscribed_sphere_radius"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "DYNAMIC_ONLY",
+      "expanded_states": 13,
+      "candidate_ops": 13,
+      "phase_profile": {
+        "goal_match_ms": 0.546,
+        "graph_compile_ms": 0.249,
+        "exact_verify_ms": 7.9,
+        "candidate_gen_ms": 3.314,
+        "operator_exec_ms": 4.102,
+        "canonical_sig_ms": 0.448,
+        "duplicate_detect_ms": 0.005,
+        "max_queue_size": 3,
+        "max_depth_reached": 6,
+        "mean_branching_factor": 1.0,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 23.299,
+      "elapsed_ms": 93.26,
+      "passed": true
+    },
+    {
+      "id": "DEV-24",
+      "split": "dev_calibration_30",
+      "category": "circumscribed_spheres",
+      "goal_kind": "circumscribed_sphere_surface_area",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "36πa²",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "36πa²",
+      "plan_count": 2,
+      "plan_answers": [
+        "36πa²",
+        "36πa²"
+      ],
+      "plan_lineages": [
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABCD,point=O_base)",
+          "op.midpoint_segment(a=S,b=C)",
+          "op.plane_through_point_perp_line(line=ln_S_C,point=M_S_C)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_S_C,center=M_S_C,edge_a=S,edge_b=C,midpoint=M_S_C,solid=solid_main)"
+        ],
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABCD,point=O_base)",
+          "op.midpoint_segment(a=S,b=A)",
+          "op.plane_through_point_perp_line(line=ln_S_A,point=M_S_A)",
+          "op.intersect_line_plane(line=ax_circ,plane=bis_S_A)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_S_A,center=I_sph,edge_a=S,edge_b=A,midpoint=M_S_A,solid=solid_main)"
+        ]
+      ],
+      "operators_used": [
+        "op.triangle_circumcenter",
+        "op.line_perp_plane_through_point",
+        "op.midpoint_segment",
+        "op.plane_through_point_perp_line",
+        "op.circumscribed_sphere_polyhedron",
+        "goal.circumscribed_sphere_surface_area"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 13,
+      "candidate_ops": 13,
+      "phase_profile": {
+        "goal_match_ms": 1.199,
+        "graph_compile_ms": 0.328,
+        "exact_verify_ms": 6.861,
+        "candidate_gen_ms": 4.903,
+        "operator_exec_ms": 4.915,
+        "canonical_sig_ms": 0.665,
+        "duplicate_detect_ms": 0.007,
+        "max_queue_size": 3,
+        "max_depth_reached": 6,
+        "mean_branching_factor": 1.0,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 26.701,
+      "elapsed_ms": 180.38,
+      "passed": true
+    },
+    {
+      "id": "DEV-25",
+      "split": "dev_calibration_30",
+      "category": "refusals_invalid",
+      "expect_refused": true,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "dynamic_goal_verified": false,
+      "answer_equivalent": false,
+      "dynamic_only_verified": false,
+      "safe_refusal": true,
+      "invalid_precondition": true,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": false,
+      "dynamic_status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "IMPOSSIBLE_PERPENDICULARITY",
+      "failure_detail": "PRECONDITION_INTERSECTING_PLANES: Target planes intersect and are not parallel; AXO distance_planes contract requires distinct parallel planes.",
+      "plan_count": 0,
+      "expanded_states": 0,
+      "candidate_ops": 0,
+      "phase_profile": {
+        "goal_match_ms": 0.0,
+        "graph_compile_ms": 0.0,
+        "exact_verify_ms": 0.0,
+        "candidate_gen_ms": 0.0,
+        "operator_exec_ms": 0.0,
+        "canonical_sig_ms": 0.0,
+        "duplicate_detect_ms": 0.0,
+        "max_queue_size": 1,
+        "max_depth_reached": 0,
+        "mean_branching_factor": 0.0,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 0.533,
+      "elapsed_ms": 72.1,
+      "passed": true
+    },
+    {
+      "id": "DEV-26",
+      "split": "dev_calibration_30",
+      "category": "refusals_invalid",
+      "expect_refused": true,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "dynamic_goal_verified": false,
+      "answer_equivalent": false,
+      "dynamic_only_verified": false,
+      "safe_refusal": true,
+      "invalid_precondition": true,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": false,
+      "dynamic_status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_CONTAINED_INFINITE_INTERSECTION",
+      "failure_detail": "PRECONDITION_COINCIDENT_PLANES: Target planes for distance_planes coincide.",
+      "plan_count": 0,
+      "expanded_states": 0,
+      "candidate_ops": 0,
+      "phase_profile": {
+        "goal_match_ms": 0.0,
+        "graph_compile_ms": 0.0,
+        "exact_verify_ms": 0.0,
+        "candidate_gen_ms": 0.0,
+        "operator_exec_ms": 0.0,
+        "canonical_sig_ms": 0.0,
+        "duplicate_detect_ms": 0.0,
+        "max_queue_size": 1,
+        "max_depth_reached": 0,
+        "mean_branching_factor": 0.0,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 0.681,
+      "elapsed_ms": 107.28,
+      "passed": true
+    },
+    {
+      "id": "DEV-27",
+      "split": "dev_calibration_30",
+      "category": "refusals_invalid",
+      "expect_refused": true,
+      "hybrid_served": false,
+      "hybrid_status": "REFUSED",
+      "dynamic_goal_verified": false,
+      "answer_equivalent": false,
+      "dynamic_only_verified": false,
+      "safe_refusal": true,
+      "invalid_precondition": true,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": false,
+      "dynamic_status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_PARALLEL_NO_INTERSECTION",
+      "failure_detail": "PRECONDITION_PARALLEL_PLANES: Target planes are strictly parallel and have empty intersection.",
+      "plan_count": 0,
+      "expanded_states": 0,
+      "candidate_ops": 0,
+      "phase_profile": {
+        "goal_match_ms": 0.0,
+        "graph_compile_ms": 0.0,
+        "exact_verify_ms": 0.0,
+        "candidate_gen_ms": 0.0,
+        "operator_exec_ms": 0.0,
+        "canonical_sig_ms": 0.0,
+        "duplicate_detect_ms": 0.0,
+        "max_queue_size": 1,
+        "max_depth_reached": 0,
+        "mean_branching_factor": 0.0,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 1.738,
+      "elapsed_ms": 47.62,
+      "passed": true
+    },
+    {
+      "id": "DEV-28",
+      "split": "dev_calibration_30",
+      "category": "refusals_invalid",
+      "expect_refused": true,
+      "hybrid_served": false,
+      "hybrid_status": "REFUSED",
+      "dynamic_goal_verified": false,
+      "answer_equivalent": false,
+      "dynamic_only_verified": false,
+      "safe_refusal": true,
+      "invalid_precondition": true,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": false,
+      "dynamic_status": "CONTRADICTORY_CONSTRAINTS",
+      "failure_code": "NO_CIRCUMSCRIBED_SPHERE",
+      "failure_detail": "Đáy của khối đa diện không nội tiếp đường tròn (các đỉnh đáy không cách đều tâm ngoại tiếp).",
+      "plan_count": 0,
+      "expanded_states": 1,
+      "candidate_ops": 0,
+      "phase_profile": {
+        "goal_match_ms": 0.029,
+        "graph_compile_ms": 0.0,
+        "exact_verify_ms": 0.0,
+        "candidate_gen_ms": 0.304,
+        "operator_exec_ms": 0.0,
+        "canonical_sig_ms": 0.0,
+        "duplicate_detect_ms": 0.0,
+        "max_queue_size": 1,
+        "max_depth_reached": 0,
+        "mean_branching_factor": 0.0,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 1.048,
+      "elapsed_ms": 64.7,
+      "passed": true
+    },
+    {
+      "id": "DEV-29",
+      "split": "dev_calibration_30",
+      "category": "refusals_invalid",
+      "expect_refused": true,
+      "hybrid_served": false,
+      "hybrid_status": "REFUSED",
+      "dynamic_goal_verified": false,
+      "answer_equivalent": false,
+      "dynamic_only_verified": false,
+      "safe_refusal": true,
+      "invalid_precondition": true,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": false,
+      "dynamic_status": "BRIDGE_REFUSED:NON_POSITIVE_LENGTH",
+      "failure_code": "NON_POSITIVE_LENGTH",
+      "plan_count": 0,
+      "expanded_states": 0,
+      "elapsed_ms": 21.64,
+      "passed": true
+    },
+    {
+      "id": "DEV-30",
+      "split": "dev_calibration_30",
+      "category": "refusals_invalid",
+      "expect_refused": true,
+      "hybrid_served": false,
+      "dynamic_goal_verified": false,
+      "answer_equivalent": false,
+      "dynamic_only_verified": false,
+      "safe_refusal": true,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": true,
+      "product_route_verified": false,
+      "dynamic_status": "PARSE_FAILED",
+      "parse_status": "LOCAL_PARSE_UNSUPPORTED",
+      "failure_code": "EMPTY_SOLIDS",
+      "plan_count": 0,
+      "expanded_states": 0,
+      "elapsed_ms": 2.81,
+      "passed": true
+    },
+    {
+      "id": "EV-01",
+      "split": "internal_evaluation_40",
+      "category": "polyhedra_distances",
+      "goal_kind": "distance_point_plane",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "3a√2/2",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "3a√2/2",
+      "plan_count": 2,
+      "plan_answers": [
+        "3a√2/2",
+        "3a√2/2"
+      ],
+      "plan_lineages": [
+        [
+          "op.project_point_to_plane(plane=mat_SCD,point=A)"
+        ],
+        [
+          "op.project_point_to_line(line=ln_C_D,point=A)",
+          "op.deduce_line_perp_plane_two_lines(line=ln_C_D,planar_line1=ln_D_A,planar_line2=ln_S_A,plane=mat_SDA)",
+          "op.project_point_to_line(line=ln_S_D,point=A)",
+          "op.deduce_line_perp_plane_two_lines(anchor_on_plane=K_alt_A,line=ln_A_K,planar_line1=ln_C_D,planar_line2=ln_S_D,plane=mat_SCD)"
+        ]
+      ],
+      "operators_used": [
+        "op.project_point_to_plane",
+        "goal.distance_point_plane"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 7,
+      "candidate_ops": 7,
+      "phase_profile": {
+        "goal_match_ms": 1.428,
+        "graph_compile_ms": 0.442,
+        "exact_verify_ms": 8.508,
+        "candidate_gen_ms": 2.071,
+        "operator_exec_ms": 2.79,
+        "canonical_sig_ms": 0.423,
+        "duplicate_detect_ms": 0.004,
+        "max_queue_size": 4,
+        "max_depth_reached": 4,
+        "mean_branching_factor": 1.0,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 21.336,
+      "elapsed_ms": 154.72,
+      "passed": true
+    },
+    {
+      "id": "EV-02",
+      "split": "internal_evaluation_40",
+      "category": "polyhedra_distances",
+      "goal_kind": "distance_point_plane",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "2a√3/3",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "2a√3/3",
+      "plan_count": 2,
+      "plan_answers": [
+        "2a√3/3",
+        "2a√3/3"
+      ],
+      "plan_lineages": [
+        [
+          "op.project_point_to_plane(plane=day_ABC,point=O)"
+        ],
+        [
+          "op.project_point_to_line(line=ln_A_B,point=O)",
+          "op.line_through_points(a=C,b=M_O)",
+          "op.plane_through_three_points(a=C,b=O,c=M_O)",
+          "op.deduce_line_perp_plane_two_lines(line=ln_A_B,planar_line1=ln_O_M,planar_line2=ln_O_C,plane=pl_COM_O)",
+          "op.project_point_to_line(line=ln_C_M_O,point=O)",
+          "op.deduce_line_perp_plane_two_lines(anchor_on_plane=K_alt_O,line=ln_O_K,planar_line1=ln_A_B,planar_line2=ln_C_M_O,plane=day_ABC)"
+        ]
+      ],
+      "operators_used": [
+        "op.project_point_to_plane",
+        "goal.distance_point_plane"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 22,
+      "candidate_ops": 32,
+      "phase_profile": {
+        "goal_match_ms": 3.016,
+        "graph_compile_ms": 1.034,
+        "exact_verify_ms": 13.753,
+        "candidate_gen_ms": 9.235,
+        "operator_exec_ms": 10.475,
+        "canonical_sig_ms": 1.572,
+        "duplicate_detect_ms": 0.018,
+        "max_queue_size": 12,
+        "max_depth_reached": 6,
+        "mean_branching_factor": 1.318,
+        "duplicate_states_pruned": 3
+      },
+      "search_ms": 50.112,
+      "elapsed_ms": 446.98,
+      "passed": true
+    },
+    {
+      "id": "EV-03",
+      "split": "internal_evaluation_40",
+      "category": "polyhedra_distances",
+      "goal_kind": "distance_point_plane",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "2a√6/3",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "2a√6/3",
+      "plan_count": 2,
+      "plan_answers": [
+        "2a√6/3",
+        "2a√6/3"
+      ],
+      "plan_lineages": [
+        [
+          "op.plane_through_three_points(a=S,b=B,c=D)",
+          "op.project_point_to_plane(plane=mp_target,point=A)"
+        ],
+        [
+          "op.plane_through_three_points(a=S,b=B,c=D)",
+          "op.project_point_to_line(line=ln_S_B,point=A)",
+          "op.line_through_points(a=D,b=M_A)",
+          "op.plane_through_three_points(a=D,b=A,c=M_A)",
+          "op.deduce_line_perp_plane_two_lines(line=ln_S_B,planar_line1=ln_A_M,planar_line2=ln_D_A,plane=pl_DAM_A)",
+          "op.project_point_to_line(line=ln_D_M_A,point=A)",
+          "op.deduce_line_perp_plane_two_lines(anchor_on_plane=K_alt_A,line=ln_A_K,planar_line1=ln_S_B,planar_line2=ln_D_M_A,plane=mp_target)"
+        ]
+      ],
+      "operators_used": [
+        "op.plane_through_three_points",
+        "op.project_point_to_plane",
+        "goal.distance_point_plane"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 26,
+      "candidate_ops": 40,
+      "phase_profile": {
+        "goal_match_ms": 5.129,
+        "graph_compile_ms": 2.199,
+        "exact_verify_ms": 19.911,
+        "candidate_gen_ms": 7.736,
+        "operator_exec_ms": 9.07,
+        "canonical_sig_ms": 2.315,
+        "duplicate_detect_ms": 0.02,
+        "max_queue_size": 14,
+        "max_depth_reached": 7,
+        "mean_branching_factor": 1.385,
+        "duplicate_states_pruned": 2
+      },
+      "search_ms": 66.685,
+      "elapsed_ms": 360.04,
+      "passed": true
+    },
+    {
+      "id": "EV-04",
+      "split": "internal_evaluation_40",
+      "category": "polyhedra_distances",
+      "goal_kind": "distance_point_plane",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "3a/2",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "3a/2",
+      "plan_count": 2,
+      "plan_answers": [
+        "3a/2",
+        "3a/2"
+      ],
+      "plan_lineages": [
+        [
+          "op.project_point_to_plane(plane=mat_SBC,point=A)"
+        ],
+        [
+          "op.project_point_to_line(line=ln_B_C,point=A)",
+          "op.line_through_points(a=S,b=M_A)",
+          "op.plane_through_three_points(a=S,b=A,c=M_A)",
+          "op.deduce_line_perp_plane_two_lines(line=ln_B_C,planar_line1=ln_A_M,planar_line2=ln_S_A,plane=pl_SAM_A)",
+          "op.project_point_to_line(line=ln_S_M_A,point=A)",
+          "op.deduce_line_perp_plane_two_lines(anchor_on_plane=K_alt_A,line=ln_A_K,planar_line1=ln_B_C,planar_line2=ln_S_M_A,plane=mat_SBC)"
+        ]
+      ],
+      "operators_used": [
+        "op.project_point_to_plane",
+        "goal.distance_point_plane"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 9,
+      "candidate_ops": 10,
+      "phase_profile": {
+        "goal_match_ms": 1.815,
+        "graph_compile_ms": 0.402,
+        "exact_verify_ms": 7.307,
+        "candidate_gen_ms": 5.14,
+        "operator_exec_ms": 4.279,
+        "canonical_sig_ms": 0.771,
+        "duplicate_detect_ms": 0.012,
+        "max_queue_size": 3,
+        "max_depth_reached": 6,
+        "mean_branching_factor": 1.0,
+        "duplicate_states_pruned": 1
+      },
+      "search_ms": 28.285,
+      "elapsed_ms": 228.19,
+      "passed": true
+    },
+    {
+      "id": "EV-05",
+      "split": "internal_evaluation_40",
+      "category": "polyhedra_distances",
+      "goal_kind": "segment_length",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "2a√5/5",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "2a√5/5",
+      "plan_count": 1,
+      "plan_answers": [
+        "2a√5/5"
+      ],
+      "plan_lineages": [
+        [
+          "op.line_through_points(a=S,b=B)",
+          "op.project_point_to_line(line=ln_S_B,point=A)"
+        ]
+      ],
+      "operators_used": [
+        "op.project_point_to_line",
+        "goal.segment_length"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 3,
+      "candidate_ops": 2,
+      "phase_profile": {
+        "goal_match_ms": 0.891,
+        "graph_compile_ms": 0.255,
+        "exact_verify_ms": 1.908,
+        "candidate_gen_ms": 0.111,
+        "operator_exec_ms": 1.892,
+        "canonical_sig_ms": 0.182,
+        "duplicate_detect_ms": 0.003,
+        "max_queue_size": 1,
+        "max_depth_reached": 2,
+        "mean_branching_factor": 0.667,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 8.795,
+      "elapsed_ms": 164.66,
+      "passed": true
+    },
+    {
+      "id": "EV-06",
+      "split": "internal_evaluation_40",
+      "category": "triangle_centers",
+      "goal_kind": "distance_point_plane",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "4a/3",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "4a/3",
+      "plan_count": 1,
+      "plan_answers": [
+        "4a/3"
+      ],
+      "plan_lineages": [
+        [
+          "op.triangle_centroid(a=S,b=B,c=D)",
+          "op.project_point_to_plane(plane=day_ABCD,point=G)"
+        ]
+      ],
+      "operators_used": [
+        "op.triangle_centroid",
+        "op.project_point_to_plane",
+        "goal.distance_point_plane"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 3,
+      "candidate_ops": 2,
+      "phase_profile": {
+        "goal_match_ms": 0.694,
+        "graph_compile_ms": 0.419,
+        "exact_verify_ms": 3.725,
+        "candidate_gen_ms": 0.776,
+        "operator_exec_ms": 1.232,
+        "canonical_sig_ms": 0.154,
+        "duplicate_detect_ms": 0.002,
+        "max_queue_size": 1,
+        "max_depth_reached": 2,
+        "mean_branching_factor": 0.667,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 11.569,
+      "elapsed_ms": 192.11,
+      "passed": true
+    },
+    {
+      "id": "EV-07",
+      "split": "internal_evaluation_40",
+      "category": "triangle_centers",
+      "goal_kind": "distance_point_plane",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "2a/3",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "2a/3",
+      "plan_count": 1,
+      "plan_answers": [
+        "2a/3"
+      ],
+      "plan_lineages": [
+        [
+          "op.triangle_centroid(a=S,b=A,c=C)",
+          "op.project_point_to_plane(plane=day_ABCD,point=G)"
+        ]
+      ],
+      "operators_used": [
+        "op.triangle_centroid",
+        "op.project_point_to_plane",
+        "goal.distance_point_plane"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 3,
+      "candidate_ops": 2,
+      "phase_profile": {
+        "goal_match_ms": 0.701,
+        "graph_compile_ms": 0.336,
+        "exact_verify_ms": 2.856,
+        "candidate_gen_ms": 0.766,
+        "operator_exec_ms": 1.29,
+        "canonical_sig_ms": 0.202,
+        "duplicate_detect_ms": 0.001,
+        "max_queue_size": 1,
+        "max_depth_reached": 2,
+        "mean_branching_factor": 0.667,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 13.34,
+      "elapsed_ms": 251.02,
+      "passed": true
+    },
+    {
+      "id": "EV-08",
+      "split": "internal_evaluation_40",
+      "category": "triangle_centers",
+      "goal_kind": "distance_point_plane",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "a√5/5",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "a√5/5",
+      "plan_count": 2,
+      "plan_answers": [
+        "a√5/5",
+        "a√5/5"
+      ],
+      "plan_lineages": [
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.project_point_to_plane(plane=mat_SBC,point=I)"
+        ],
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.project_point_to_line(line=ln_S_C,point=I)",
+          "op.line_through_points(a=B,b=M_I)",
+          "op.line_through_points(a=B,b=I)",
+          "op.plane_through_three_points(a=B,b=I,c=M_I)",
+          "op.deduce_line_perp_plane_two_lines(line=ln_S_C,planar_line1=ln_I_M,planar_line2=ln_B_I,plane=pl_BIM_I)",
+          "op.project_point_to_line(line=ln_B_M_I,point=I)",
+          "op.deduce_line_perp_plane_two_lines(anchor_on_plane=K_alt_I,line=ln_I_K,planar_line1=ln_S_C,planar_line2=ln_B_M_I,plane=mat_SBC)"
+        ]
+      ],
+      "operators_used": [
+        "op.triangle_circumcenter",
+        "op.project_point_to_plane",
+        "goal.distance_point_plane"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 22,
+      "candidate_ops": 30,
+      "phase_profile": {
+        "goal_match_ms": 5.362,
+        "graph_compile_ms": 2.261,
+        "exact_verify_ms": 28.771,
+        "candidate_gen_ms": 7.565,
+        "operator_exec_ms": 6.912,
+        "canonical_sig_ms": 1.57,
+        "duplicate_detect_ms": 0.036,
+        "max_queue_size": 8,
+        "max_depth_reached": 8,
+        "mean_branching_factor": 1.136,
+        "duplicate_states_pruned": 5
+      },
+      "search_ms": 79.964,
+      "elapsed_ms": 351.13,
+      "passed": true
+    },
+    {
+      "id": "EV-09",
+      "split": "internal_evaluation_40",
+      "category": "triangle_centers",
+      "goal_kind": "distance_point_plane",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "2a√21/21",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "2a√21/21",
+      "plan_count": 1,
+      "plan_answers": [
+        "2a√21/21"
+      ],
+      "plan_lineages": [
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.project_point_to_plane(plane=mat_SBC,point=I)"
+        ]
+      ],
+      "operators_used": [
+        "op.triangle_circumcenter",
+        "op.project_point_to_plane",
+        "goal.distance_point_plane"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 121,
+      "candidate_ops": 600,
+      "phase_profile": {
+        "goal_match_ms": 15.034,
+        "graph_compile_ms": 1.754,
+        "exact_verify_ms": 22.445,
+        "candidate_gen_ms": 82.16,
+        "operator_exec_ms": 61.425,
+        "canonical_sig_ms": 26.64,
+        "duplicate_detect_ms": 0.415,
+        "max_queue_size": 318,
+        "max_depth_reached": 6,
+        "mean_branching_factor": 3.628,
+        "duplicate_states_pruned": 153
+      },
+      "search_ms": 263.689,
+      "elapsed_ms": 726.08,
+      "passed": true
+    },
+    {
+      "id": "EV-10",
+      "split": "internal_evaluation_40",
+      "category": "solid_volume",
+      "goal_kind": "solid_volume",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "9a³",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "9a³",
+      "plan_count": 1,
+      "plan_answers": [
+        "9a³"
+      ],
+      "plan_lineages": [
+        []
+      ],
+      "operators_used": [
+        "goal.solid_volume"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 1,
+      "candidate_ops": 0,
+      "phase_profile": {
+        "goal_match_ms": 0.29,
+        "graph_compile_ms": 0.191,
+        "exact_verify_ms": 1.826,
+        "candidate_gen_ms": 0.0,
+        "operator_exec_ms": 0.0,
+        "canonical_sig_ms": 0.0,
+        "duplicate_detect_ms": 0.0,
+        "max_queue_size": 1,
+        "max_depth_reached": 0,
+        "mean_branching_factor": 0.0,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 5.048,
+      "elapsed_ms": 95.28,
+      "passed": true
+    },
+    {
+      "id": "EV-11",
+      "split": "internal_evaluation_40",
+      "category": "solid_volume",
+      "goal_kind": "solid_volume",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "4a³√3",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "4a³√3",
+      "plan_count": 1,
+      "plan_answers": [
+        "4a³√3"
+      ],
+      "plan_lineages": [
+        [
+          "op.project_point_to_plane(plane=day_ABC,point=A')"
+        ]
+      ],
+      "operators_used": [
+        "op.project_point_to_plane",
+        "goal.solid_volume"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 2,
+      "candidate_ops": 2,
+      "phase_profile": {
+        "goal_match_ms": 0.248,
+        "graph_compile_ms": 0.126,
+        "exact_verify_ms": 2.675,
+        "candidate_gen_ms": 0.288,
+        "operator_exec_ms": 0.792,
+        "canonical_sig_ms": 0.065,
+        "duplicate_detect_ms": 0.001,
+        "max_queue_size": 2,
+        "max_depth_reached": 1,
+        "mean_branching_factor": 1.0,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 6.249,
+      "elapsed_ms": 164.07,
+      "passed": true
+    },
+    {
+      "id": "EV-12",
+      "split": "internal_evaluation_40",
+      "category": "solid_volume",
+      "goal_kind": "solid_volume",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "8a³",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "8a³",
+      "plan_count": 1,
+      "plan_answers": [
+        "8a³"
+      ],
+      "plan_lineages": [
+        [
+          "op.project_point_to_plane(plane=day_ABCD,point=A')"
+        ]
+      ],
+      "operators_used": [
+        "op.project_point_to_plane",
+        "goal.solid_volume"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 2,
+      "candidate_ops": 5,
+      "phase_profile": {
+        "goal_match_ms": 0.46,
+        "graph_compile_ms": 0.15,
+        "exact_verify_ms": 2.902,
+        "candidate_gen_ms": 0.669,
+        "operator_exec_ms": 1.982,
+        "canonical_sig_ms": 0.254,
+        "duplicate_detect_ms": 0.002,
+        "max_queue_size": 5,
+        "max_depth_reached": 1,
+        "mean_branching_factor": 2.5,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 10.994,
+      "elapsed_ms": 173.54,
+      "passed": true
+    },
+    {
+      "id": "EV-13",
+      "split": "internal_evaluation_40",
+      "category": "solid_volume",
+      "goal_kind": "solid_volume",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "4a³/3",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "4a³/3",
+      "plan_count": 1,
+      "plan_answers": [
+        "4a³/3"
+      ],
+      "plan_lineages": [
+        [
+          "op.project_point_to_plane(plane=day_ABC,point=O)"
+        ]
+      ],
+      "operators_used": [
+        "op.project_point_to_plane",
+        "goal.solid_volume"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 2,
+      "candidate_ops": 4,
+      "phase_profile": {
+        "goal_match_ms": 0.53,
+        "graph_compile_ms": 0.182,
+        "exact_verify_ms": 2.255,
+        "candidate_gen_ms": 0.324,
+        "operator_exec_ms": 2.584,
+        "canonical_sig_ms": 0.198,
+        "duplicate_detect_ms": 0.003,
+        "max_queue_size": 4,
+        "max_depth_reached": 1,
+        "mean_branching_factor": 2.0,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 9.824,
+      "elapsed_ms": 125.11,
+      "passed": true
+    },
+    {
+      "id": "EV-14",
+      "split": "internal_evaluation_40",
+      "category": "dynamic_sections",
+      "goal_kind": "construct_section",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": null,
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "section:4_vertices",
+      "plan_count": 1,
+      "plan_answers": [
+        "section:4_vertices"
+      ],
+      "plan_lineages": [
+        [
+          "op.midpoint_segment(a=S,b=A)",
+          "op.line_through_points(a=A,b=B)",
+          "op.line_through_points(a=S,b=D)",
+          "op.plane_through_point_parallel_two_lines(line1=ln_A_B,line2=ln_S_D,point=M)",
+          "op.polyhedron_plane_section(plane=pl_sec_2,solid=solid_main)"
+        ]
+      ],
+      "operators_used": [
+        "op.midpoint_segment",
+        "op.plane_through_point_parallel_two_lines",
+        "op.polyhedron_plane_section",
+        "goal.construct_section"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 6,
+      "candidate_ops": 5,
+      "phase_profile": {
+        "goal_match_ms": 0.719,
+        "graph_compile_ms": 0.253,
+        "exact_verify_ms": 4.785,
+        "candidate_gen_ms": 0.13,
+        "operator_exec_ms": 8.502,
+        "canonical_sig_ms": 0.5,
+        "duplicate_detect_ms": 0.006,
+        "max_queue_size": 1,
+        "max_depth_reached": 5,
+        "mean_branching_factor": 0.833,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 21.609,
+      "elapsed_ms": 211.77,
+      "passed": true
+    },
+    {
+      "id": "EV-15",
+      "split": "internal_evaluation_40",
+      "category": "dynamic_sections",
+      "goal_kind": "construct_section",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": null,
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "section:4_vertices",
+      "plan_count": 1,
+      "plan_answers": [
+        "section:4_vertices"
+      ],
+      "plan_lineages": [
+        [
+          "op.midpoint_segment(a=C,b=D)",
+          "op.line_through_points(a=C,b=D)",
+          "op.plane_through_point_perp_line(line=ln_C_D,point=M)",
+          "op.polyhedron_plane_section(plane=pl_sec_2,solid=solid_main)"
+        ]
+      ],
+      "operators_used": [
+        "op.midpoint_segment",
+        "op.plane_through_point_perp_line",
+        "op.polyhedron_plane_section",
+        "goal.construct_section"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 5,
+      "candidate_ops": 4,
+      "phase_profile": {
+        "goal_match_ms": 0.615,
+        "graph_compile_ms": 0.26,
+        "exact_verify_ms": 5.802,
+        "candidate_gen_ms": 0.095,
+        "operator_exec_ms": 2.689,
+        "canonical_sig_ms": 0.284,
+        "duplicate_detect_ms": 0.004,
+        "max_queue_size": 1,
+        "max_depth_reached": 4,
+        "mean_branching_factor": 0.8,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 13.541,
+      "elapsed_ms": 188.55,
+      "passed": true
+    },
+    {
+      "id": "EV-16",
+      "split": "internal_evaluation_40",
+      "category": "dynamic_sections",
+      "goal_kind": "section_area",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "4a²",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "4a²",
+      "plan_count": 1,
+      "plan_answers": [
+        "4a²"
+      ],
+      "plan_lineages": [
+        [
+          "op.midpoint_segment(a=S,b=A)",
+          "op.midpoint_segment(a=S,b=B)",
+          "op.midpoint_segment(a=S,b=C)",
+          "op.plane_through_three_points(a=M,b=N,c=P)",
+          "op.polyhedron_plane_section(plane=mp_target,solid=solid_main)"
+        ]
+      ],
+      "operators_used": [
+        "op.midpoint_segment",
+        "op.midpoint_segment",
+        "op.midpoint_segment",
+        "op.plane_through_three_points",
+        "op.polyhedron_plane_section",
+        "goal.section_area"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 6,
+      "candidate_ops": 5,
+      "phase_profile": {
+        "goal_match_ms": 0.613,
+        "graph_compile_ms": 0.163,
+        "exact_verify_ms": 4.103,
+        "candidate_gen_ms": 0.219,
+        "operator_exec_ms": 3.378,
+        "canonical_sig_ms": 0.388,
+        "duplicate_detect_ms": 0.004,
+        "max_queue_size": 1,
+        "max_depth_reached": 5,
+        "mean_branching_factor": 0.833,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 13.576,
+      "elapsed_ms": 246.01,
+      "passed": true
+    },
+    {
+      "id": "EV-17",
+      "split": "internal_evaluation_40",
+      "category": "dynamic_sections",
+      "goal_kind": "section_area",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "4a²",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "4a²",
+      "plan_count": 1,
+      "plan_answers": [
+        "4a²"
+      ],
+      "plan_lineages": [
+        [
+          "op.midpoint_segment(a=A,b=A')",
+          "op.midpoint_segment(a=B,b=B')",
+          "op.midpoint_segment(a=C,b=C')",
+          "op.plane_through_three_points(a=M,b=N,c=P)",
+          "op.polyhedron_plane_section(plane=mp_target,solid=solid_main)"
+        ]
+      ],
+      "operators_used": [
+        "op.midpoint_segment",
+        "op.midpoint_segment",
+        "op.midpoint_segment",
+        "op.plane_through_three_points",
+        "op.polyhedron_plane_section",
+        "goal.section_area"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 6,
+      "candidate_ops": 5,
+      "phase_profile": {
+        "goal_match_ms": 0.505,
+        "graph_compile_ms": 0.276,
+        "exact_verify_ms": 3.674,
+        "candidate_gen_ms": 0.137,
+        "operator_exec_ms": 3.077,
+        "canonical_sig_ms": 0.299,
+        "duplicate_detect_ms": 0.003,
+        "max_queue_size": 1,
+        "max_depth_reached": 5,
+        "mean_branching_factor": 0.833,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 14.924,
+      "elapsed_ms": 206.44,
+      "passed": true
+    },
+    {
+      "id": "EV-18",
+      "split": "internal_evaluation_40",
+      "category": "plane_intersections",
+      "goal_kind": "construct_intersection_line",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": null,
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "intersection_line:ln(p=1,0,1|d=0,1,0)",
+      "plan_count": 1,
+      "plan_answers": [
+        "intersection_line:ln(p=1,0,1|d=0,1,0)"
+      ],
+      "plan_lineages": [
+        [
+          "op.intersect_planes(plane1=mat_SAB,plane2=mat_SCD)"
+        ]
+      ],
+      "operators_used": [
+        "op.intersect_planes",
+        "goal.construct_intersection_line"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 2,
+      "candidate_ops": 1,
+      "phase_profile": {
+        "goal_match_ms": 0.263,
+        "graph_compile_ms": 0.141,
+        "exact_verify_ms": 3.122,
+        "candidate_gen_ms": 0.574,
+        "operator_exec_ms": 0.842,
+        "canonical_sig_ms": 0.078,
+        "duplicate_detect_ms": 0.001,
+        "max_queue_size": 1,
+        "max_depth_reached": 1,
+        "mean_branching_factor": 0.5,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 9.381,
+      "elapsed_ms": 141.06,
+      "passed": true
+    },
+    {
+      "id": "EV-19",
+      "split": "internal_evaluation_40",
+      "category": "plane_intersections",
+      "goal_kind": "construct_intersection_line",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": null,
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "intersection_line:ln(p=0,0,1|d=1,0,0)",
+      "plan_count": 1,
+      "plan_answers": [
+        "intersection_line:ln(p=0,0,1|d=1,0,0)"
+      ],
+      "plan_lineages": [
+        [
+          "op.intersect_planes(plane1=mat_SAB,plane2=mat_SCD)"
+        ]
+      ],
+      "operators_used": [
+        "op.intersect_planes",
+        "goal.construct_intersection_line"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 2,
+      "candidate_ops": 1,
+      "phase_profile": {
+        "goal_match_ms": 0.203,
+        "graph_compile_ms": 0.148,
+        "exact_verify_ms": 2.09,
+        "candidate_gen_ms": 0.076,
+        "operator_exec_ms": 0.346,
+        "canonical_sig_ms": 0.035,
+        "duplicate_detect_ms": 0.0,
+        "max_queue_size": 1,
+        "max_depth_reached": 1,
+        "mean_branching_factor": 0.5,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 5.071,
+      "elapsed_ms": 119.89,
+      "passed": true
+    },
+    {
+      "id": "EV-20",
+      "split": "internal_evaluation_40",
+      "category": "plane_intersections",
+      "goal_kind": "construct_intersection_line",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": null,
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "intersection_line:ln(p=0,0,1|d=0,1,0)",
+      "plan_count": 1,
+      "plan_answers": [
+        "intersection_line:ln(p=0,0,1|d=0,1,0)"
+      ],
+      "plan_lineages": [
+        [
+          "op.intersect_planes(plane1=mat_SDA,plane2=mat_SBC)"
+        ]
+      ],
+      "operators_used": [
+        "op.intersect_planes",
+        "goal.construct_intersection_line"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 2,
+      "candidate_ops": 1,
+      "phase_profile": {
+        "goal_match_ms": 0.374,
+        "graph_compile_ms": 0.32,
+        "exact_verify_ms": 3.845,
+        "candidate_gen_ms": 0.186,
+        "operator_exec_ms": 0.726,
+        "canonical_sig_ms": 0.118,
+        "duplicate_detect_ms": 0.001,
+        "max_queue_size": 1,
+        "max_depth_reached": 1,
+        "mean_branching_factor": 0.5,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 9.877,
+      "elapsed_ms": 125.18,
+      "passed": true
+    },
+    {
+      "id": "EV-21",
+      "split": "internal_evaluation_40",
+      "category": "parallel_skew_distances",
+      "goal_kind": "distance_planes",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "4a",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "4a",
+      "plan_count": 1,
+      "plan_answers": [
+        "4a"
+      ],
+      "plan_lineages": [
+        [
+          "op.project_point_to_plane(plane=day_A'B'C'D',point=A)"
+        ]
+      ],
+      "operators_used": [
+        "op.project_point_to_plane",
+        "goal.distance_planes"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 6,
+      "candidate_ops": 5,
+      "phase_profile": {
+        "goal_match_ms": 2.84,
+        "graph_compile_ms": 2.387,
+        "exact_verify_ms": 73.914,
+        "candidate_gen_ms": 0.32,
+        "operator_exec_ms": 4.493,
+        "canonical_sig_ms": 0.678,
+        "duplicate_detect_ms": 0.004,
+        "max_queue_size": 5,
+        "max_depth_reached": 1,
+        "mean_branching_factor": 0.833,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 101.252,
+      "elapsed_ms": 348.37,
+      "passed": true
+    },
+    {
+      "id": "EV-22",
+      "split": "internal_evaluation_40",
+      "category": "parallel_skew_distances",
+      "goal_kind": "distance_planes",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "4a√3/3",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "4a√3/3",
+      "plan_count": 3,
+      "plan_answers": [
+        "4a√3/3",
+        "4a√3/3",
+        "4a√3/3"
+      ],
+      "plan_lineages": [
+        [
+          "op.plane_through_three_points(a=B,b=D,c=A')",
+          "op.plane_through_three_points(a=B',b=D',c=C)",
+          "op.project_point_to_plane(plane=mp_target_2,point=B)"
+        ],
+        [
+          "op.plane_through_three_points(a=B,b=D,c=A')",
+          "op.plane_through_three_points(a=B',b=D',c=C)",
+          "op.project_point_to_plane(plane=mp_target_2,point=A')"
+        ],
+        [
+          "op.plane_through_three_points(a=B,b=D,c=A')",
+          "op.plane_through_three_points(a=B',b=D',c=C)",
+          "op.project_point_to_plane(plane=mp_target_2,point=D)"
+        ]
+      ],
+      "operators_used": [
+        "op.plane_through_three_points",
+        "op.plane_through_three_points",
+        "op.project_point_to_plane",
+        "goal.distance_planes"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 7,
+      "candidate_ops": 9,
+      "phase_profile": {
+        "goal_match_ms": 1.666,
+        "graph_compile_ms": 0.724,
+        "exact_verify_ms": 9.52,
+        "candidate_gen_ms": 0.402,
+        "operator_exec_ms": 4.196,
+        "canonical_sig_ms": 0.611,
+        "duplicate_detect_ms": 0.005,
+        "max_queue_size": 5,
+        "max_depth_reached": 3,
+        "mean_branching_factor": 1.143,
+        "duplicate_states_pruned": 1
+      },
+      "search_ms": 25.586,
+      "elapsed_ms": 321.68,
+      "passed": true
+    },
+    {
+      "id": "EV-23",
+      "split": "internal_evaluation_40",
+      "category": "parallel_skew_distances",
+      "goal_kind": "distance_skew_lines",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "3a√2/2",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "3a√2/2",
+      "plan_count": 3,
+      "plan_answers": [
+        "3a√2/2",
+        "3a√2/2",
+        "3a√2/2"
+      ],
+      "plan_lineages": [
+        [
+          "op.line_through_points(a=B,b=D)",
+          "op.common_perpendicular_skew_lines(line1=ln_S_A,line2=dt_target_2)"
+        ],
+        [
+          "op.line_through_points(a=B,b=D)",
+          "op.plane_through_line_parallel_line(host_line=ln_S_A,parallel_to_line=dt_target_2)",
+          "op.project_point_to_plane(plane=pl_par_skew_2,point=B)"
+        ],
+        [
+          "op.line_through_points(a=B,b=D)",
+          "op.plane_through_line_parallel_line(host_line=dt_target_2,parallel_to_line=ln_S_A)",
+          "op.project_point_to_plane(plane=pl_par_skew_1,point=A)"
+        ]
+      ],
+      "operators_used": [
+        "op.line_through_points",
+        "op.common_perpendicular_skew_lines",
+        "goal.distance_skew_lines"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 10,
+      "candidate_ops": 13,
+      "phase_profile": {
+        "goal_match_ms": 3.823,
+        "graph_compile_ms": 2.01,
+        "exact_verify_ms": 14.432,
+        "candidate_gen_ms": 0.711,
+        "operator_exec_ms": 5.874,
+        "canonical_sig_ms": 1.223,
+        "duplicate_detect_ms": 0.013,
+        "max_queue_size": 5,
+        "max_depth_reached": 3,
+        "mean_branching_factor": 1.2,
+        "duplicate_states_pruned": 1
+      },
+      "search_ms": 45.593,
+      "elapsed_ms": 342.16,
+      "passed": true
+    },
+    {
+      "id": "EV-24",
+      "split": "internal_evaluation_40",
+      "category": "parallel_skew_distances",
+      "goal_kind": "distance_skew_lines",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "2a",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "2a",
+      "plan_count": 2,
+      "plan_answers": [
+        "2a",
+        "2a"
+      ],
+      "plan_lineages": [
+        [
+          "op.common_perpendicular_skew_lines(line1=ln_A_A',line2=ln_B_C)"
+        ],
+        [
+          "op.plane_through_line_parallel_line(host_line=ln_B_C,parallel_to_line=ln_A_A')",
+          "op.project_point_to_plane(plane=mat_BCC'B',point=A)"
+        ]
+      ],
+      "operators_used": [
+        "op.common_perpendicular_skew_lines",
+        "goal.distance_skew_lines"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 8,
+      "candidate_ops": 12,
+      "phase_profile": {
+        "goal_match_ms": 2.407,
+        "graph_compile_ms": 1.121,
+        "exact_verify_ms": 16.695,
+        "candidate_gen_ms": 0.497,
+        "operator_exec_ms": 3.858,
+        "canonical_sig_ms": 1.043,
+        "duplicate_detect_ms": 0.01,
+        "max_queue_size": 5,
+        "max_depth_reached": 2,
+        "mean_branching_factor": 1.375,
+        "duplicate_states_pruned": 1
+      },
+      "search_ms": 40.374,
+      "elapsed_ms": 323.91,
+      "passed": true
+    },
+    {
+      "id": "EV-25",
+      "split": "internal_evaluation_40",
+      "category": "angles_dihedral",
+      "goal_kind": "angle_line_plane",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "cos²=1/4",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "60°",
+      "plan_count": 1,
+      "plan_answers": [
+        "60°"
+      ],
+      "plan_lineages": [
+        [
+          "op.connect_segment(a=C,b=A)"
+        ]
+      ],
+      "operators_used": [
+        "op.connect_segment",
+        "goal.angle_line_plane"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 2,
+      "candidate_ops": 1,
+      "phase_profile": {
+        "goal_match_ms": 2.235,
+        "graph_compile_ms": 0.299,
+        "exact_verify_ms": 2.757,
+        "candidate_gen_ms": 0.349,
+        "operator_exec_ms": 0.188,
+        "canonical_sig_ms": 0.079,
+        "duplicate_detect_ms": 0.001,
+        "max_queue_size": 1,
+        "max_depth_reached": 1,
+        "mean_branching_factor": 0.5,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 9.501,
+      "elapsed_ms": 191.24,
+      "passed": true
+    },
+    {
+      "id": "EV-26",
+      "split": "internal_evaluation_40",
+      "category": "angles_dihedral",
+      "goal_kind": "angle_plane_plane",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "cos²=1/4",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "60°",
+      "plan_count": 2,
+      "plan_answers": [
+        "60°",
+        "60°"
+      ],
+      "plan_lineages": [
+        [
+          "op.intersect_planes(plane1=mat_SBC,plane2=day_ABCD)",
+          "op.construct_dihedral_linear_angle(edge=ln_B_C,plane1=mat_SBC,plane2=day_ABCD)"
+        ],
+        [
+          "op.intersect_planes(plane1=mat_SBC,plane2=day_ABCD)",
+          "op.project_point_to_line(line=ln_B_C,point=S)",
+          "op.deduce_line_perp_plane_two_lines(line=ln_B_C,planar_line1=ln_S_B,planar_line2=ln_S_A,plane=mat_SAB)"
+        ]
+      ],
+      "operators_used": [
+        "op.construct_dihedral_linear_angle",
+        "goal.angle_plane_plane"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 5,
+      "candidate_ops": 5,
+      "phase_profile": {
+        "goal_match_ms": 7.358,
+        "graph_compile_ms": 8.133,
+        "exact_verify_ms": 37.312,
+        "candidate_gen_ms": 1.441,
+        "operator_exec_ms": 2.8,
+        "canonical_sig_ms": 0.35,
+        "duplicate_detect_ms": 0.004,
+        "max_queue_size": 2,
+        "max_depth_reached": 3,
+        "mean_branching_factor": 1.0,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 66.863,
+      "elapsed_ms": 335.69,
+      "passed": true
+    },
+    {
+      "id": "EV-27",
+      "split": "internal_evaluation_40",
+      "category": "angles_dihedral",
+      "goal_kind": "angle_plane_plane",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "cos²=1/2",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "45°",
+      "plan_count": 2,
+      "plan_answers": [
+        "45°",
+        "45°"
+      ],
+      "plan_lineages": [
+        [
+          "op.intersect_planes(plane1=mat_SCD,plane2=day_ABCD)",
+          "op.project_point_to_line(line=ln_C_D,point=S)",
+          "op.deduce_line_perp_plane_two_lines(line=ln_C_D,planar_line1=ln_S_D,planar_line2=ln_S_A,plane=mat_SDA)"
+        ],
+        [
+          "op.intersect_planes(plane1=mat_SCD,plane2=day_ABCD)",
+          "op.construct_dihedral_linear_angle(edge=ln_C_D,plane1=mat_SCD,plane2=day_ABCD)"
+        ]
+      ],
+      "operators_used": [
+        "op.intersect_planes",
+        "op.project_point_to_line",
+        "op.deduce_line_perp_plane_two_lines",
+        "goal.angle_plane_plane"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 5,
+      "candidate_ops": 5,
+      "phase_profile": {
+        "goal_match_ms": 2.445,
+        "graph_compile_ms": 0.58,
+        "exact_verify_ms": 15.101,
+        "candidate_gen_ms": 1.504,
+        "operator_exec_ms": 2.994,
+        "canonical_sig_ms": 0.459,
+        "duplicate_detect_ms": 0.007,
+        "max_queue_size": 2,
+        "max_depth_reached": 3,
+        "mean_branching_factor": 1.0,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 30.846,
+      "elapsed_ms": 248.57,
+      "passed": true
+    },
+    {
+      "id": "EV-28",
+      "split": "internal_evaluation_40",
+      "category": "angles_dihedral",
+      "goal_kind": "angle_lines",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "cos²=0",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "90°",
+      "plan_count": 1,
+      "plan_answers": [
+        "90°"
+      ],
+      "plan_lineages": [
+        [
+          "op.line_parallel_through_point(line=ln_C_D,point=A)"
+        ]
+      ],
+      "operators_used": [
+        "op.line_parallel_through_point",
+        "goal.angle_lines"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 4,
+      "candidate_ops": 4,
+      "phase_profile": {
+        "goal_match_ms": 1.079,
+        "graph_compile_ms": 0.395,
+        "exact_verify_ms": 5.161,
+        "candidate_gen_ms": 0.271,
+        "operator_exec_ms": 0.863,
+        "canonical_sig_ms": 0.225,
+        "duplicate_detect_ms": 0.003,
+        "max_queue_size": 2,
+        "max_depth_reached": 2,
+        "mean_branching_factor": 0.75,
+        "duplicate_states_pruned": 1
+      },
+      "search_ms": 17.645,
+      "elapsed_ms": 212.46,
+      "passed": true
+    },
+    {
+      "id": "EV-29",
+      "split": "internal_evaluation_40",
+      "category": "circumscribed_spheres",
+      "goal_kind": "circumscribed_sphere_radius",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "13a/2",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "13a/2",
+      "plan_count": 3,
+      "plan_answers": [
+        "13a/2",
+        "13a/2",
+        "13a/2"
+      ],
+      "plan_lineages": [
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABC,point=O_base)",
+          "op.midpoint_segment(a=S,b=C)",
+          "op.plane_through_point_perp_line(line=ln_S_C,point=M_S_C)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_S_C,center=M_S_C,edge_a=S,edge_b=C,midpoint=M_S_C,solid=solid_main)"
+        ],
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABC,point=O_base)",
+          "op.midpoint_segment(a=S,b=A)",
+          "op.plane_through_point_perp_line(line=ln_S_A,point=M_S_A)",
+          "op.intersect_line_plane(line=ax_circ,plane=bis_S_A)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_S_A,center=I_sph,edge_a=S,edge_b=A,midpoint=M_S_A,solid=solid_main)"
+        ],
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABC,point=O_base)",
+          "op.midpoint_segment(a=S,b=B)",
+          "op.plane_through_point_perp_line(line=ln_S_B,point=M_S_B)",
+          "op.intersect_line_plane(line=ax_circ,plane=bis_S_B)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_S_B,center=I_sph,edge_a=S,edge_b=B,midpoint=M_S_B,solid=solid_main)"
+        ]
+      ],
+      "operators_used": [
+        "op.triangle_circumcenter",
+        "op.line_perp_plane_through_point",
+        "op.midpoint_segment",
+        "op.plane_through_point_perp_line",
+        "op.circumscribed_sphere_polyhedron",
+        "goal.circumscribed_sphere_radius"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 14,
+      "candidate_ops": 13,
+      "phase_profile": {
+        "goal_match_ms": 4.364,
+        "graph_compile_ms": 0.707,
+        "exact_verify_ms": 27.003,
+        "candidate_gen_ms": 15.398,
+        "operator_exec_ms": 14.054,
+        "canonical_sig_ms": 1.484,
+        "duplicate_detect_ms": 0.012,
+        "max_queue_size": 3,
+        "max_depth_reached": 6,
+        "mean_branching_factor": 0.929,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 78.999,
+      "elapsed_ms": 415.7,
+      "passed": true
+    },
+    {
+      "id": "EV-30",
+      "split": "internal_evaluation_40",
+      "category": "circumscribed_spheres",
+      "goal_kind": "circumscribed_sphere_volume",
+      "expect_refused": false,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "hybrid_answer": "32πa³√3",
+      "dynamic_goal_verified": true,
+      "answer_equivalent": true,
+      "dynamic_only_verified": false,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": true,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "32πa³√3",
+      "plan_count": 2,
+      "plan_answers": [
+        "32πa³√3",
+        "32πa³√3"
+      ],
+      "plan_lineages": [
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABCD,point=O_base)",
+          "op.midpoint_segment(a=S,b=C)",
+          "op.plane_through_point_perp_line(line=ln_S_C,point=M_S_C)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_S_C,center=M_S_C,edge_a=S,edge_b=C,midpoint=M_S_C,solid=solid_main)"
+        ],
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABCD,point=O_base)",
+          "op.midpoint_segment(a=S,b=A)",
+          "op.plane_through_point_perp_line(line=ln_S_A,point=M_S_A)",
+          "op.intersect_line_plane(line=ax_circ,plane=bis_S_A)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_S_A,center=I_sph,edge_a=S,edge_b=A,midpoint=M_S_A,solid=solid_main)"
+        ]
+      ],
+      "operators_used": [
+        "op.triangle_circumcenter",
+        "op.line_perp_plane_through_point",
+        "op.midpoint_segment",
+        "op.plane_through_point_perp_line",
+        "op.circumscribed_sphere_polyhedron",
+        "goal.circumscribed_sphere_volume"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "EQUIVALENT",
+      "expanded_states": 13,
+      "candidate_ops": 13,
+      "phase_profile": {
+        "goal_match_ms": 1.595,
+        "graph_compile_ms": 0.504,
+        "exact_verify_ms": 13.769,
+        "candidate_gen_ms": 10.488,
+        "operator_exec_ms": 10.789,
+        "canonical_sig_ms": 2.201,
+        "duplicate_detect_ms": 0.023,
+        "max_queue_size": 3,
+        "max_depth_reached": 6,
+        "mean_branching_factor": 1.0,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 54.558,
+      "elapsed_ms": 384.82,
+      "passed": true
+    },
+    {
+      "id": "EV-31",
+      "split": "internal_evaluation_40",
+      "category": "circumscribed_spheres",
+      "goal_kind": "circumscribed_sphere_surface_area",
+      "expect_refused": false,
+      "hybrid_served": false,
+      "hybrid_status": "REFUSED",
+      "hybrid_answer": null,
+      "dynamic_goal_verified": true,
+      "answer_equivalent": false,
+      "dynamic_only_verified": true,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": false,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "9πa²",
+      "plan_count": 2,
+      "plan_answers": [
+        "9πa²",
+        "9πa²"
+      ],
+      "plan_lineages": [
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABC,point=O_base)",
+          "op.midpoint_segment(a=O,b=B)",
+          "op.plane_through_point_perp_line(line=ln_O_B,point=M_O_B)",
+          "op.intersect_line_plane(line=ax_circ,plane=bis_O_B)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_O_B,center=I_sph,edge_a=O,edge_b=B,midpoint=M_O_B,solid=solid_main)"
+        ],
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABC,point=O_base)",
+          "op.midpoint_segment(a=O,b=A)",
+          "op.plane_through_point_perp_line(line=ln_O_A,point=M_O_A)",
+          "op.intersect_line_plane(line=ax_circ,plane=bis_O_A)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_O_A,center=I_sph,edge_a=O,edge_b=A,midpoint=M_O_A,solid=solid_main)"
+        ]
+      ],
+      "operators_used": [
+        "op.triangle_circumcenter",
+        "op.line_perp_plane_through_point",
+        "op.midpoint_segment",
+        "op.plane_through_point_perp_line",
+        "op.intersect_line_plane",
+        "op.circumscribed_sphere_polyhedron",
+        "goal.circumscribed_sphere_surface_area"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "DYNAMIC_ONLY",
+      "expanded_states": 14,
+      "candidate_ops": 14,
+      "phase_profile": {
+        "goal_match_ms": 1.237,
+        "graph_compile_ms": 0.289,
+        "exact_verify_ms": 10.915,
+        "candidate_gen_ms": 6.842,
+        "operator_exec_ms": 8.332,
+        "canonical_sig_ms": 1.115,
+        "duplicate_detect_ms": 0.014,
+        "max_queue_size": 3,
+        "max_depth_reached": 6,
+        "mean_branching_factor": 1.0,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 38.2,
+      "elapsed_ms": 130.47,
+      "passed": true
+    },
+    {
+      "id": "EV-32",
+      "split": "internal_evaluation_40",
+      "category": "circumscribed_spheres",
+      "goal_kind": "circumscribed_sphere_radius",
+      "expect_refused": false,
+      "hybrid_served": false,
+      "hybrid_status": "REFUSED",
+      "hybrid_answer": null,
+      "dynamic_goal_verified": true,
+      "answer_equivalent": false,
+      "dynamic_only_verified": true,
+      "safe_refusal": false,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": false,
+      "dynamic_status": "GOAL_VERIFIED",
+      "dynamic_answer": "a√21/3",
+      "plan_count": 3,
+      "plan_answers": [
+        "a√21/3",
+        "a√21/3",
+        "a√21/3"
+      ],
+      "plan_lineages": [
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABC,point=O_base)",
+          "op.midpoint_segment(a=A',b=A)",
+          "op.plane_through_point_perp_line(line=ln_A_A',point=M_A'_A)",
+          "op.intersect_line_plane(line=ax_circ,plane=bis_A'_A)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_A'_A,center=I_sph,edge_a=A',edge_b=A,midpoint=M_A'_A,solid=solid_main)"
+        ],
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABC,point=O_base)",
+          "op.midpoint_segment(a=C',b=C)",
+          "op.plane_through_point_perp_line(line=ln_C_C',point=M_C'_C)",
+          "op.intersect_line_plane(line=ax_circ,plane=bis_C'_C)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_C'_C,center=I_sph,edge_a=C',edge_b=C,midpoint=M_C'_C,solid=solid_main)"
+        ],
+        [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABC,point=O_base)",
+          "op.midpoint_segment(a=B',b=B)",
+          "op.plane_through_point_perp_line(line=ln_B_B',point=M_B'_B)",
+          "op.intersect_line_plane(line=ax_circ,plane=bis_B'_B)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_B'_B,center=I_sph,edge_a=B',edge_b=B,midpoint=M_B'_B,solid=solid_main)"
+        ]
+      ],
+      "operators_used": [
+        "op.triangle_circumcenter",
+        "op.line_perp_plane_through_point",
+        "op.midpoint_segment",
+        "op.plane_through_point_perp_line",
+        "op.intersect_line_plane",
+        "op.circumscribed_sphere_polyhedron",
+        "goal.circumscribed_sphere_radius"
+      ],
+      "l0_l4_passed": true,
+      "scene3d_valid": true,
+      "answer_equivalence_verdict": "DYNAMIC_ONLY",
+      "expanded_states": 15,
+      "candidate_ops": 14,
+      "phase_profile": {
+        "goal_match_ms": 1.303,
+        "graph_compile_ms": 0.588,
+        "exact_verify_ms": 14.04,
+        "candidate_gen_ms": 7.422,
+        "operator_exec_ms": 6.133,
+        "canonical_sig_ms": 0.899,
+        "duplicate_detect_ms": 0.009,
+        "max_queue_size": 3,
+        "max_depth_reached": 6,
+        "mean_branching_factor": 0.933,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 40.596,
+      "elapsed_ms": 159.63,
+      "passed": true
+    },
+    {
+      "id": "EV-33",
+      "split": "internal_evaluation_40",
+      "category": "refusals_invalid",
+      "expect_refused": true,
+      "hybrid_served": true,
+      "hybrid_status": "SERVED",
+      "dynamic_goal_verified": false,
+      "answer_equivalent": false,
+      "dynamic_only_verified": false,
+      "safe_refusal": true,
+      "invalid_precondition": true,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": false,
+      "dynamic_status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "IMPOSSIBLE_PERPENDICULARITY",
+      "failure_detail": "PRECONDITION_INTERSECTING_PLANES: Target planes intersect and are not parallel; AXO distance_planes contract requires distinct parallel planes.",
+      "plan_count": 0,
+      "expanded_states": 0,
+      "candidate_ops": 0,
+      "phase_profile": {
+        "goal_match_ms": 0.0,
+        "graph_compile_ms": 0.0,
+        "exact_verify_ms": 0.0,
+        "candidate_gen_ms": 0.0,
+        "operator_exec_ms": 0.0,
+        "canonical_sig_ms": 0.0,
+        "duplicate_detect_ms": 0.0,
+        "max_queue_size": 1,
+        "max_depth_reached": 0,
+        "mean_branching_factor": 0.0,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 1.094,
+      "elapsed_ms": 119.51,
+      "passed": true
+    },
+    {
+      "id": "EV-34",
+      "split": "internal_evaluation_40",
+      "category": "refusals_invalid",
+      "expect_refused": true,
+      "hybrid_served": false,
+      "dynamic_goal_verified": false,
+      "answer_equivalent": false,
+      "dynamic_only_verified": false,
+      "safe_refusal": true,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": true,
+      "product_route_verified": false,
+      "dynamic_status": "PARSE_FAILED",
+      "parse_status": "LOCAL_PARSE_PARTIAL",
+      "failure_code": "UNPARSED_GOAL_CANDIDATE",
+      "plan_count": 0,
+      "expanded_states": 0,
+      "elapsed_ms": 6.56,
+      "passed": true
+    },
+    {
+      "id": "EV-35",
+      "split": "internal_evaluation_40",
+      "category": "refusals_invalid",
+      "expect_refused": true,
+      "hybrid_served": false,
+      "hybrid_status": "REFUSED",
+      "dynamic_goal_verified": false,
+      "answer_equivalent": false,
+      "dynamic_only_verified": false,
+      "safe_refusal": true,
+      "invalid_precondition": true,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": false,
+      "dynamic_status": "CONTRADICTORY_CONSTRAINTS",
+      "failure_code": "CONTRADICTORY_CONSTRAINTS",
+      "failure_detail": "Equal-length pairs ('A', 'B') and ('B', 'C') have conflicting lengths (2 vs 5).",
+      "plan_count": 0,
+      "expanded_states": 0,
+      "candidate_ops": 0,
+      "phase_profile": {
+        "goal_match_ms": 0.0,
+        "graph_compile_ms": 0.0,
+        "exact_verify_ms": 0.0,
+        "candidate_gen_ms": 0.0,
+        "operator_exec_ms": 0.0,
+        "canonical_sig_ms": 0.0,
+        "duplicate_detect_ms": 0.0,
+        "max_queue_size": 1,
+        "max_depth_reached": 0,
+        "mean_branching_factor": 0.0,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 0.009,
+      "elapsed_ms": 92.16,
+      "passed": true
+    },
+    {
+      "id": "EV-36",
+      "split": "internal_evaluation_40",
+      "category": "refusals_invalid",
+      "expect_refused": true,
+      "hybrid_served": false,
+      "hybrid_status": "REFUSED",
+      "dynamic_goal_verified": false,
+      "answer_equivalent": false,
+      "dynamic_only_verified": false,
+      "safe_refusal": true,
+      "invalid_precondition": true,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": false,
+      "dynamic_status": "CONTRADICTORY_CONSTRAINTS",
+      "failure_code": "NO_CIRCUMSCRIBED_SPHERE",
+      "failure_detail": "Đáy của khối đa diện không nội tiếp đường tròn (các đỉnh đáy không cách đều tâm ngoại tiếp).",
+      "plan_count": 0,
+      "expanded_states": 1,
+      "candidate_ops": 0,
+      "phase_profile": {
+        "goal_match_ms": 0.081,
+        "graph_compile_ms": 0.0,
+        "exact_verify_ms": 0.0,
+        "candidate_gen_ms": 0.612,
+        "operator_exec_ms": 0.0,
+        "canonical_sig_ms": 0.0,
+        "duplicate_detect_ms": 0.0,
+        "max_queue_size": 1,
+        "max_depth_reached": 0,
+        "mean_branching_factor": 0.0,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 2.226,
+      "elapsed_ms": 128.88,
+      "passed": true
+    },
+    {
+      "id": "EV-37",
+      "split": "internal_evaluation_40",
+      "category": "refusals_invalid",
+      "expect_refused": true,
+      "hybrid_served": false,
+      "hybrid_status": "REFUSED",
+      "dynamic_goal_verified": false,
+      "answer_equivalent": false,
+      "dynamic_only_verified": false,
+      "safe_refusal": true,
+      "invalid_precondition": true,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": false,
+      "dynamic_status": "BRIDGE_REFUSED:NON_POSITIVE_LENGTH",
+      "failure_code": "NON_POSITIVE_LENGTH",
+      "plan_count": 0,
+      "expanded_states": 0,
+      "elapsed_ms": 17.31,
+      "passed": true
+    },
+    {
+      "id": "EV-38",
+      "split": "internal_evaluation_40",
+      "category": "refusals_invalid",
+      "expect_refused": true,
+      "hybrid_served": false,
+      "hybrid_status": "REFUSED",
+      "dynamic_goal_verified": false,
+      "answer_equivalent": false,
+      "dynamic_only_verified": false,
+      "safe_refusal": true,
+      "invalid_precondition": true,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": false,
+      "dynamic_status": "MISSING_PRECONDITION",
+      "failure_code": "MISSING_PRECONDITION",
+      "failure_detail": "MISSING_DIMENSION: chưa có dữ kiện cho chiều cao của S",
+      "plan_count": 0,
+      "expanded_states": 0,
+      "candidate_ops": 0,
+      "phase_profile": {
+        "goal_match_ms": 0.0,
+        "graph_compile_ms": 0.0,
+        "exact_verify_ms": 0.0,
+        "candidate_gen_ms": 0.0,
+        "operator_exec_ms": 0.0,
+        "canonical_sig_ms": 0.0,
+        "duplicate_detect_ms": 0.0,
+        "max_queue_size": 1,
+        "max_depth_reached": 0,
+        "mean_branching_factor": 0.0,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 0.012,
+      "elapsed_ms": 176.58,
+      "passed": true
+    },
+    {
+      "id": "EV-39",
+      "split": "internal_evaluation_40",
+      "category": "refusals_invalid",
+      "expect_refused": true,
+      "hybrid_served": false,
+      "hybrid_status": "REFUSED",
+      "dynamic_goal_verified": false,
+      "answer_equivalent": false,
+      "dynamic_only_verified": false,
+      "safe_refusal": true,
+      "invalid_precondition": true,
+      "search_budget_exhausted": false,
+      "unsupported": false,
+      "product_route_verified": false,
+      "dynamic_status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_PARALLEL_NO_INTERSECTION",
+      "failure_detail": "PRECONDITION_PARALLEL_PLANES: Target planes are strictly parallel and have empty intersection.",
+      "plan_count": 0,
+      "expanded_states": 0,
+      "candidate_ops": 0,
+      "phase_profile": {
+        "goal_match_ms": 0.0,
+        "graph_compile_ms": 0.0,
+        "exact_verify_ms": 0.0,
+        "candidate_gen_ms": 0.0,
+        "operator_exec_ms": 0.0,
+        "canonical_sig_ms": 0.0,
+        "duplicate_detect_ms": 0.0,
+        "max_queue_size": 1,
+        "max_depth_reached": 0,
+        "mean_branching_factor": 0.0,
+        "duplicate_states_pruned": 0
+      },
+      "search_ms": 1.56,
+      "elapsed_ms": 47.85,
+      "passed": true
+    },
+    {
+      "id": "EV-40",
+      "split": "internal_evaluation_40",
+      "category": "refusals_invalid",
+      "expect_refused": true,
+      "hybrid_served": false,
+      "dynamic_goal_verified": false,
+      "answer_equivalent": false,
+      "dynamic_only_verified": false,
+      "safe_refusal": true,
+      "invalid_precondition": false,
+      "search_budget_exhausted": false,
+      "unsupported": true,
+      "product_route_verified": false,
+      "dynamic_status": "PARSE_FAILED",
+      "parse_status": "LOCAL_PARSE_UNSUPPORTED",
+      "failure_code": "GATE_OUT_OF_SCOPE",
+      "plan_count": 0,
+      "expanded_states": 0,
+      "elapsed_ms": 2.8,
+      "passed": true
+    }
+  ]
+}
