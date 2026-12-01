@@ -248,7 +248,7 @@ def compile_proof_graph_to_scene3d(
             scene_objs.append(_scene_object_from_construction_obj(obj, proof_graph, points_rat_map))
             included_ids.add(oid)
 
-    base_names = learner_display_names(proof_graph)
+    base_names = learner_display_names(proof_graph, reserved_points=tuple(frame.points))
     constituents = derive_section_constituents(proof_graph, base_names)
     for sec_info in constituents["by_section"].values():
         for spec in sec_info["point_specs"]:
@@ -688,9 +688,11 @@ def _infer_plan_method_label(
     proof_graph: ConstructionProofGraph,
     rank: int,
     seen_labels: set[str],
+    *,
+    reserved_points: tuple[str, ...] = (),
 ) -> str:
     """Derive a concise, mathematically grounded Vietnamese method label distinguishing alternative plans."""
-    names = learner_display_names(proof_graph)
+    names = learner_display_names(proof_graph, reserved_points=reserved_points)
     sym = lambda oid: names.get(oid, oid)  # noqa: E731
     ops: list[str] = []
     op_nodes: dict[str, list[Any]] = {}
@@ -772,7 +774,7 @@ def compile_multiplan_scene3d_bundle(
     base_plan = plans[0] if plans else None
     for idx, p in enumerate(plans):
         sc = compile_proof_graph_to_scene3d(frame, p.proof_graph, p.presentation_graph)
-        mlabel = _infer_plan_method_label(p.proof_graph, p.rank, seen_method_labels)
+        mlabel = _infer_plan_method_label(p.proof_graph, p.rank, seen_method_labels, reserved_points=tuple(frame.points))
         alt_cls = "primary_verified_method" if idx == 0 else classify_alternative_plan_pair(base_plan, p)
         if idx >= 2 and alt_cls != "different_mathematical_method":
             if any(classify_alternative_plan_pair(prev, p) == "symmetric_construction_variant" for prev in plans[1:idx]):

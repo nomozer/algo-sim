@@ -8,7 +8,7 @@ import json
 import re
 from collections import deque
 from dataclasses import dataclass, field
-from typing import Any, Literal
+from typing import Any, Iterable, Literal
 
 from . import PRESENTATION_STEP_GRAPH_SCHEMA, VERIFIED_CONSTRUCTION_GRAPH_SCHEMA
 from .objects import ConstructionObject, _json_safe
@@ -473,7 +473,11 @@ def _compute_birth_ranks(proof_graph: "ConstructionProofGraph") -> tuple[dict[st
     return birth_rank, creation_seq
 
 
-def learner_display_names(proof_graph: "ConstructionProofGraph") -> dict[str, str]:
+def learner_display_names(
+    proof_graph: "ConstructionProofGraph",
+    *,
+    reserved_points: Iterable[str] = (),
+) -> dict[str, str]:
     """Causal authority for learner-facing object symbols in topological `birth_rank` order.
 
     Invariants preserved:
@@ -501,6 +505,7 @@ def learner_display_names(proof_graph: "ConstructionProofGraph") -> dict[str, st
     }
     named: dict[str, str] = {}
     taken_pts: set[str] = {oid for oid in pts if _TEXTBOOK_POINT.match(oid)}
+    taken_pts.update(str(p) for p in reserved_points if _TEXTBOOK_POINT.match(str(p)))
     taken_planes: set[str] = set()
     used_derived_labels: set[str] = set()
 
@@ -1354,7 +1359,11 @@ def _attach_purpose_clause(text: str, clause: str) -> str:
     return _normalize_vi_math_prose(f"{stripped}{sep}{clause}")
 
 
-def project_to_presentation_graph(proof_graph: ConstructionProofGraph) -> PresentationStepGraph:
+def project_to_presentation_graph(
+    proof_graph: ConstructionProofGraph,
+    *,
+    reserved_points: Iterable[str] = (),
+) -> PresentationStepGraph:
     """Deterministically project a validated `ConstructionProofGraph` into `PresentationStepGraph`.
 
     Filters out internal `VERIFICATION` nodes from student-visible steps while attaching their
@@ -1371,7 +1380,7 @@ def project_to_presentation_graph(proof_graph: ConstructionProofGraph) -> Presen
             f"Cannot project unverified ConstructionProofGraph: {report.issues[0]['detail']}",
         )
 
-    display_names = learner_display_names(proof_graph)
+    display_names = learner_display_names(proof_graph, reserved_points=reserved_points)
     constituents = derive_section_constituents(proof_graph, display_names)
     full_names = {**display_names, **constituents["extra_names"]}
     birth_rank, _ = _compute_birth_ranks(proof_graph)

@@ -1,0 +1,34 @@
+{
+  "schema_version": "axo-model2-adoption-decision/1",
+  "generated_at_utc": "2026-12-01T06:45:08Z",
+  "decision": "SELECTIVE_ADOPTION_READY",
+  "recommended_runtime_arm": "Arm_C_Runtime_Adaptive_V5",
+  "rationale": "Arm C (Runtime-Adaptive V5: first_plan_only=1, stall_expansions=24, share_operator_results=1) passed Gate 1, Gate 2 multi-plan preservation, and non-inferiority bounds, whereas unconditional Arm B showed multi-plan/latency overhead or did not clear unconditional FULL gates.",
+  "owner_checkpoint_required_for_default_switch": true,
+  "current_default_preserved_until_owner_approval": "off",
+  "gates": {
+    "unconfigured_fail_closed_m0": true,
+    "gate1_safety_arm_b": true,
+    "gate1_safety_arm_c": true,
+    "gate2_multiplan_arm_b": true,
+    "gate2_multiplan_arm_c": true,
+    "prospective_75_m0_solved": 72,
+    "prospective_75_b_solved": 73,
+    "prospective_75_c_solved": 72,
+    "prospective_75_m0_fp_exp_mean": 6.375,
+    "prospective_75_b_fp_exp_mean": 5.685,
+    "prospective_75_c_fp_exp_mean": 4.292,
+    "prospective_75_m0_full_p95_ms": 200.458,
+    "prospective_75_b_full_p95_ms": 274.828,
+    "prospective_75_c_full_p95_ms": 208.532,
+    "fast_category_b_ok": false,
+    "b_benefit_met": true,
+    "c_benefit_met": true,
+    "b_wall_ok": false,
+    "c_wall_ok": true
+  },
+  "v5_pin": {
+    "path": "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json",
+    "sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb"
+  }
+}

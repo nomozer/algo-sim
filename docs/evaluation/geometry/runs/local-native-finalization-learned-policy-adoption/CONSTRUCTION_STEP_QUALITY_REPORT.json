@@ -1,0 +1,314 @@
+{
+  "schema_version": "axo-construction-step-quality-report/1",
+  "generated_at_utc": "2026-12-01T06:49:04Z",
+  "external_ai_calls": 0,
+  "goal_sensitivity_pairs": {
+    "pair_a_same_solid_different_goals": {
+      "passed": true,
+      "details": {
+        "vol": {
+          "status": "GOAL_VERIFIED",
+          "answer": "144a³",
+          "answers": {
+            "q1": "144a³"
+          },
+          "operators": [
+            "op.project_point_to_plane"
+          ],
+          "auxiliary_ids": [],
+          "goal_witness_ops": [
+            "goal.solid_volume"
+          ],
+          "step_action_types": [
+            "INIT_GIVEN",
+            "ESTABLISH_RELATION",
+            "MEASURE_GOAL"
+          ],
+          "step_count": 3
+        },
+        "dpp": {
+          "status": "GOAL_VERIFIED",
+          "answer": "6a√26/13",
+          "answers": {
+            "q1": "6a√26/13"
+          },
+          "operators": [
+            "op.plane_through_three_points",
+            "op.project_point_to_plane"
+          ],
+          "auxiliary_ids": [
+            "H_E",
+            "ln_E_H",
+            "seg_E_H"
+          ],
+          "goal_witness_ops": [
+            "goal.distance_point_plane"
+          ],
+          "step_action_types": [
+            "INIT_GIVEN",
+            "CONSTRUCT_DERIVED",
+            "CONSTRUCT_AUXILIARY",
+            "MEASURE_GOAL"
+          ],
+          "step_count": 4
+        },
+        "skew": {
+          "status": "GOAL_VERIFIED",
+          "answer": "6a√26/13",
+          "answers": {
+            "q1": "6a√26/13"
+          },
+          "operators": [
+            "op.line_through_points",
+            "op.line_through_points",
+            "op.common_perpendicular_skew_lines"
+          ],
+          "auxiliary_ids": [
+            "P1_perp",
+            "P2_perp",
+            "ln_common_perp",
+            "seg_common_perp"
+          ],
+          "goal_witness_ops": [
+            "goal.distance_skew_lines"
+          ],
+          "step_action_types": [
+            "INIT_GIVEN",
+            "CONSTRUCT_DERIVED",
+            "CONSTRUCT_DERIVED",
+            "ESTABLISH_RELATION",
+            "CONSTRUCT_AUXILIARY",
+            "CONSTRUCT_AUXILIARY",
+            "MEASURE_GOAL"
+          ],
+          "step_count": 7
+        },
+        "sphere": {
+          "status": "GOAL_VERIFIED",
+          "answer": "13a/2",
+          "answers": {
+            "q1": "13a/2"
+          },
+          "operators": [
+            "op.triangle_circumcenter",
+            "op.line_perp_plane_through_point",
+            "op.midpoint_segment",
+            "op.plane_through_point_perp_line",
+            "op.intersect_line_plane",
+            "op.circumscribed_sphere_polyhedron"
+          ],
+          "auxiliary_ids": [
+            "I_sph",
+            "M_E'_E",
+            "O_base",
+            "ax_circ",
+            "bis_E'_E"
+          ],
+          "goal_witness_ops": [
+            "goal.circumscribed_sphere_radius"
+          ],
+          "step_action_types": [
+            "INIT_GIVEN",
+            "CONSTRUCT_AUXILIARY",
+            "CONSTRUCT_AUXILIARY",
+            "CONSTRUCT_AUXILIARY",
+            "CONSTRUCT_AUXILIARY",
+            "CONSTRUCT_AUXILIARY",
+            "ESTABLISH_RELATION",
+            "CONSTRUCT_DERIVED",
+            "MEASURE_GOAL"
+          ],
+          "step_count": 9
+        }
+      }
+    },
+    "pair_b_same_goal_different_solid_configs": {
+      "passed": true,
+      "right_sq": {
+        "status": "GOAL_VERIFIED",
+        "answer": "45°",
+        "answers": {
+          "q1": "45°"
+        },
+        "operators": [
+          "op.intersect_planes",
+          "op.construct_dihedral_linear_angle"
+        ],
+        "auxiliary_ids": [],
+        "goal_witness_ops": [
+          "goal.angle_plane_plane"
+        ],
+        "step_action_types": [
+          "INIT_GIVEN",
+          "ESTABLISH_RELATION",
+          "MEASURE_GOAL"
+        ],
+        "step_count": 3
+      },
+      "reg_sq": {
+        "status": "GOAL_VERIFIED",
+        "answer": "cos²=1/3",
+        "answers": {
+          "q1": "cos²=1/3"
+        },
+        "operators": [
+          "op.intersect_planes",
+          "op.construct_dihedral_linear_angle"
+        ],
+        "auxiliary_ids": [
+          "pl_dihedral",
+          "ray_p1"
+        ],
+        "goal_witness_ops": [
+          "goal.angle_plane_plane"
+        ],
+        "step_action_types": [
+          "INIT_GIVEN",
+          "CONSTRUCT_AUXILIARY",
+          "MEASURE_GOAL"
+        ],
+        "step_count": 3
+      }
+    },
+    "pair_c_vertex_renaming_invariance_and_H_guard": {
+      "passed": true,
+      "orig": {
+        "status": "GOAL_VERIFIED",
+        "answer": "a√2",
+        "answers": {
+          "q1": "a√2"
+        },
+        "operators": [
+          "op.triangle_centroid",
+          "op.plane_through_three_points",
+          "op.project_point_to_plane"
+        ],
+        "auxiliary_ids": [
+          "H_J",
+          "ln_J_H",
+          "seg_J_H"
+        ],
+        "goal_witness_ops": [
+          "goal.distance_point_plane"
+        ],
+        "step_action_types": [
+          "INIT_GIVEN",
+          "CONSTRUCT_DERIVED",
+          "CONSTRUCT_DERIVED",
+          "CONSTRUCT_AUXILIARY",
+          "MEASURE_GOAL"
+        ],
+        "step_count": 5
+      },
+      "renamed": {
+        "status": "GOAL_VERIFIED",
+        "answer": "a√2",
+        "answers": {
+          "q1": "a√2"
+        },
+        "operators": [
+          "op.triangle_centroid",
+          "op.plane_through_three_points",
+          "op.project_point_to_plane"
+        ],
+        "auxiliary_ids": [
+          "H_J",
+          "ln_J_H",
+          "seg_J_H"
+        ],
+        "goal_witness_ops": [
+          "goal.distance_point_plane"
+        ],
+        "step_action_types": [
+          "INIT_GIVEN",
+          "CONSTRUCT_DERIVED",
+          "CONSTRUCT_DERIVED",
+          "CONSTRUCT_AUXILIARY",
+          "MEASURE_GOAL"
+        ],
+        "step_count": 5
+      }
+    },
+    "pair_d_dimension_scaling_invariance": {
+      "passed": true,
+      "s1x": {
+        "status": "GOAL_VERIFIED",
+        "answer": "12a√17/17",
+        "answers": {
+          "q1": "12a√17/17"
+        },
+        "operators": [
+          "op.project_point_to_plane"
+        ],
+        "auxiliary_ids": [
+          "H_M",
+          "ln_M_H",
+          "seg_M_H"
+        ],
+        "goal_witness_ops": [
+          "goal.distance_point_plane"
+        ],
+        "step_action_types": [
+          "INIT_GIVEN",
+          "CONSTRUCT_AUXILIARY",
+          "MEASURE_GOAL"
+        ],
+        "step_count": 3
+      },
+      "s3x": {
+        "status": "GOAL_VERIFIED",
+        "answer": "36a√17/17",
+        "answers": {
+          "q1": "36a√17/17"
+        },
+        "operators": [
+          "op.project_point_to_plane"
+        ],
+        "auxiliary_ids": [
+          "H_M",
+          "ln_M_H",
+          "seg_M_H"
+        ],
+        "goal_witness_ops": [
+          "goal.distance_point_plane"
+        ],
+        "step_action_types": [
+          "INIT_GIVEN",
+          "CONSTRUCT_AUXILIARY",
+          "MEASURE_GOAL"
+        ],
+        "step_count": 3
+      }
+    },
+    "pair_e_direct_vs_auxiliary_contrast": {
+      "passed": true,
+      "vol_aux": [],
+      "skew_aux": [
+        "P1_perp",
+        "P2_perp",
+        "ln_common_perp",
+        "seg_common_perp"
+      ]
+    }
+  },
+  "goal_sensitivity_all_passed": true,
+  "scene3d_11_invariants_summary": {
+    "total_scenes_audited": 116,
+    "all_scenes_passed_all_11": 116,
+    "per_invariant_pass_counts": {
+      "inv_01": 116,
+      "inv_02": 116,
+      "inv_03": 116,
+      "inv_04": 116,
+      "inv_05": 116,
+      "inv_06": 116,
+      "inv_07": 116,
+      "inv_08": 116,
+      "inv_09": 116,
+      "inv_10": 116,
+      "inv_11": 116
+    },
+    "failed_scenes": []
+  },
+  "phase_g_passed": true
+}
