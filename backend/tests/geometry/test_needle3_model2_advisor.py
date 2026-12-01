@@ -497,5 +497,43 @@ def generate_needle3_adapter_report() -> dict[str, Any]:
     return report
 
 
+def test_22_needle3_default_paths_portable_and_resolve_via_local_slm_cache_dir(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Phase F4 regression: Needle3 default paths must be host-agnostic and resolve via resolve_local_slm_cache_dir()."""
+    import re
+    import app.simulation.construction.model2_advisor as m2a
+
+    src = Path(m2a.__file__).read_text(encoding="utf-8")
+    assert re.search(r"[A-Za-z]:[\\/]+Users[\\/]+", src) is None
+    assert re.search(r"/Users/[^/]+/", src) is None
+    assert re.search(r"/home/[^/]+/", src) is None
+
+    cache_override = tmp_path / "custom-axo-slm"
+    monkeypatch.setenv("LOCAL_SLM_CACHE_DIR", str(cache_override))
+    monkeypatch.delenv("AXO_NEEDLE3_PYTHON", raising=False)
+    monkeypatch.delenv("AXO_NEEDLE3_WEIGHTS", raising=False)
+
+    adv = Needle3Model2Advisor()
+    try:
+        expected_weights = str(cache_override / "models" / "needle3" / "needle3.cact")
+        assert adv.weights_path == expected_weights
+        assert Path(adv.python_executable).parts[: len(cache_override.parts)] == cache_override.parts
+        assert "needle3-venv" in Path(adv.python_executable).parts
+    finally:
+        adv.close()
+
+    explicit_py = str(tmp_path / "override-python.exe")
+    explicit_wt = str(tmp_path / "override.cact")
+    monkeypatch.setenv("AXO_NEEDLE3_PYTHON", explicit_py)
+    monkeypatch.setenv("AXO_NEEDLE3_WEIGHTS", explicit_wt)
+    adv_env = Needle3Model2Advisor()
+    try:
+        assert adv_env.python_executable == explicit_py
+        assert adv_env.weights_path == explicit_wt
+    finally:
+        adv_env.close()
+
+
 if __name__ == "__main__":
     print(json.dumps(generate_needle3_adapter_report(), ensure_ascii=False, indent=2))

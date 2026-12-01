@@ -107,6 +107,20 @@ def _head_sha() -> str:
     ).stdout.strip() or "unknown"
 
 
+def _resolve_base_hf_local_dir(cache: Path) -> dict[str, Any]:
+    """Resolve base Hugging Face checkpoint directory cleanly across modern (`base_hf/Qwen3-0.6B`) and legacy layouts."""
+    qwen_subdir = cache / "base_hf" / "Qwen3-0.6B"
+    flat_dir = cache / "base_hf"
+    legacy_dir = cache / "adapters" / "base_hf"
+
+    for cand in (qwen_subdir, flat_dir):
+        if cand.is_dir() and ((cand / "config.json").is_file() or (cand / "model.safetensors").is_file()):
+            return {"path": str(cand), "status": "PRESENT"}
+    if legacy_dir.exists():
+        return {"path": str(legacy_dir), "status": "PRESENT"}
+    return {"path": str(qwen_subdir), "status": "MISSING"}
+
+
 def collect_inventory(*, cache_dir: str | Path | None = None, verify_hashes: bool = True) -> dict[str, Any]:
     cache = resolve_local_slm_cache_dir(cache_dir)
     active_m1 = read_active_local_slm_model_key(cache) or V9_LOCAL_SLM_MODEL_KEY
@@ -135,7 +149,7 @@ def collect_inventory(*, cache_dir: str | Path | None = None, verify_hashes: boo
 
     # Model 1 training artifacts (LoRA adapters, checkpoints, datasets, base HF)
     m1_training = {
-        "base_hf_local_dir": {"path": str(cache / "adapters" / "base_hf"), "status": "MISSING" if not (cache / "adapters" / "base_hf").exists() else "PRESENT"},
+        "base_hf_local_dir": _resolve_base_hf_local_dir(cache),
         "v7_lora_best": _file_record(cache / "adapters" / "qwen3-0.6b-axo-v7-lora" / "best" / "adapter_model.safetensors", compute_hash=verify_hashes),
         "v7_trainer_state": _file_record(cache / "adapters" / "qwen3-0.6b-axo-v7-lora" / "trainer_state.pt", compute_hash=verify_hashes),
         "v7_f16_gguf": _file_record(cache / "gguf_build" / "Qwen3-0.6B-AxoV7-F16.gguf", compute_hash=verify_hashes),

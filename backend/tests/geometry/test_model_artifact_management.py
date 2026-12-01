@@ -41,3 +41,26 @@ def test_unified_manifest_contains_all_22_fields() -> None:
     assert man["models"]
     for entry in man["models"]:
         assert REQUIRED_22_FIELDS <= set(entry.keys())
+
+
+def test_base_hf_local_dir_detection_and_missing_trainer_state_honesty(tmp_path: Path) -> None:
+    """Phase C regression: detect `base_hf/Qwen3-0.6B` accurately while keeping absent `v9_trainer_state.pt` MISSING."""
+    empty_cache = tmp_path / "empty_cache"
+    empty_cache.mkdir()
+    inv_missing = MMA.collect_inventory(cache_dir=empty_cache, verify_hashes=False)
+    assert inv_missing["model1"]["training_artifacts"]["base_hf_local_dir"] == {
+        "path": str(empty_cache / "base_hf" / "Qwen3-0.6B"),
+        "status": "MISSING",
+    }
+    assert inv_missing["model1"]["training_artifacts"]["v9_trainer_state"]["status"] == "MISSING"
+
+    present_cache = tmp_path / "present_cache"
+    hf_dir = present_cache / "base_hf" / "Qwen3-0.6B"
+    hf_dir.mkdir(parents=True)
+    (hf_dir / "config.json").write_text('{"model_type": "qwen3"}\n', encoding="utf-8")
+    inv_present = MMA.collect_inventory(cache_dir=present_cache, verify_hashes=False)
+    assert inv_present["model1"]["training_artifacts"]["base_hf_local_dir"] == {
+        "path": str(hf_dir),
+        "status": "PRESENT",
+    }
+    assert inv_present["model1"]["training_artifacts"]["v9_trainer_state"]["status"] == "MISSING"

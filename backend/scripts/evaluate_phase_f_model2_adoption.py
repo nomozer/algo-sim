@@ -20,6 +20,7 @@ from __future__ import annotations
 
 from collections import Counter
 from datetime import datetime, timezone
+import argparse
 import hashlib
 import json
 import math
@@ -46,7 +47,9 @@ if str(BACKEND_DIR / "scripts") not in sys.path:
 from app.ai import adaptive_input_router as AIR  # noqa: E402
 from app.ai import hybrid_offline as HO  # noqa: E402
 from app.ai import local_slm_runtime as LSR  # noqa: E402
-from app.ai.local_slm_extractor import V9_CLOSURE_MODE  # noqa: E402
+from app.ai.local_geometry_parser import parse_geometry_problem_locally  # noqa: E402
+from app.ai.local_slm_extractor import V9_CLOSURE_MODE, run_local_slm_extraction  # noqa: E402
+from app.ai.slm_verified_normalizer import normalize_for_slm_grounding  # noqa: E402
 from app.simulation.construction.bridge import bridge_verified_facts_to_construction_input  # noqa: E402
 from app.simulation.construction.model2_advisor import effective_advisor_mode  # noqa: E402
 from app.simulation.construction.operators import GoalSpec  # noqa: E402
@@ -496,16 +499,48 @@ def _load_bridged_text_items() -> tuple[list[dict[str, Any]], list[dict[str, Any
     for src, cid, cat, prompt, exp in targets:
         out = AIR.route_text_input_local_slm(prompt, model_key="v9-active", strategy=None, closure_mode=V9_CLOSURE_MODE, normalizer_version="v4", policy=pol, use_cache=False)
         rd = (out.response or {}).get("route_d") or {}
-        norm_src = ((rd.get("normalization_provenance") or {}).get("normalized_text"))
-        facts = out.local_parse_result.payload if (out.local_parse_result and out.local_parse_result.payload) else None
+        norm_prov = rd.get("normalizer_provenance") or rd.get("normalization_provenance") or {}
+        norm_src = (
+            (norm_prov.get("canonical_text") or norm_prov.get("normalized_text"))
+            if isinstance(norm_prov, dict)
+            else None
+        )
+        facts = (
+            out.local_parse_result.payload
+            if (out.local_parse_result and isinstance(out.local_parse_result.payload, dict) and out.local_parse_result.payload)
+            else None
+        )
         if facts is None:
             # Try semantic facts stored in route_d / bridge directly from response facts
             facts = rd.get("verified_facts") or rd.get("facts")
-        txt_for_bridge = norm_src if isinstance(norm_src, str) and norm_src.strip() else prompt
+        facts_prob = (
+            facts.get("problem_text")
+            if (isinstance(facts, dict) and isinstance(facts.get("problem_text"), str) and facts["problem_text"].strip())
+            else None
+        )
+        txt_for_bridge = norm_src if isinstance(norm_src, str) and norm_src.strip() else (facts_prob or prompt)
         if facts is None:
-            from app.ai.local_geometry_parser import parse_geometry_problem_locally
             lp = parse_geometry_problem_locally(txt_for_bridge)
-            facts = lp.payload
+            facts = lp.payload if isinstance(lp.payload, dict) else None
+        if facts is None:
+            v4_norm = normalize_for_slm_grounding(prompt, normalizer_version="v4")
+            parse_text = v4_norm.canonical_text if (not v4_norm.typo_detected and v4_norm.changed) else prompt
+            if parse_text != txt_for_bridge:
+                lp2 = parse_geometry_problem_locally(parse_text)
+                if isinstance(lp2.payload, dict) and lp2.payload:
+                    facts = lp2.payload
+                    txt_for_bridge = parse_text
+            if facts is None and not v4_norm.typo_detected:
+                slm_res = run_local_slm_extraction(
+                    parse_text,
+                    model_key="v9-active",
+                    closure_mode=V9_CLOSURE_MODE,
+                    normalizer_version="v4",
+                    allow_download=False,
+                )
+                if slm_res.ok and isinstance(slm_res.canonical_payload, dict):
+                    facts = slm_res.canonical_payload
+                    txt_for_bridge = str(facts.get("problem_text") or parse_text)
         if facts is None:
             bridge_skipped.append({"suite": src, "case_id": cid, "reason": "NO_LOCAL_PAYLOAD"})
             continue
@@ -527,11 +562,45 @@ def _load_bridged_text_items() -> tuple[list[dict[str, Any]], list[dict[str, Any
     return items, bridge_skipped
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out-dir", type=Path, default=None, help="Output directory (defaults to historical RUN_DIR)")
+    parser.add_argument(
+        "--bridged-only",
+        action="store_true",
+        help="Evaluate only Bridged_D144_DC_and_LFA12 across Arms A/B/C and write BRIDGED_D144_DC_AND_LFA12_RERUN.json",
+    )
+    args = parser.parse_args(argv)
+    out_dir = Path(args.out_dir) if args.out_dir is not None else RUN_DIR
+    out_dir.mkdir(parents=True, exist_ok=True)
+
     t0 = time.perf_counter()
+    bridged_items, bridge_skipped = _load_bridged_text_items()
+    arms = ("Arm_A_M0", "Arm_B_V5_Full", "Arm_C_Runtime_Adaptive_V5")
+    if args.bridged_only:
+        bridged_results = {
+            arm: [_eval_case(it, arm, _set_arm_env(arm), collect_first_plan=False) for it in bridged_items]
+            for arm in arms
+        }
+        es, ms = _aggregate_suite("Bridged_D144_DC_and_LFA12", bridged_results)
+        rerun_doc = {
+            "schema_version": "axo-bridged-d144-lfa12-rerun/1",
+            "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "search_engine": os.environ["AXO_CONSTRUCTION_SEARCH_ENGINE"],
+            "v5_artifact_sha256": V5_SHA256,
+            "bridged_count": len(bridged_items),
+            "bridge_skipped": bridge_skipped,
+            "eval_summary": es,
+            "multiplan_summary": ms,
+            "elapsed_s": round(time.perf_counter() - t0, 2),
+        }
+        out_path = out_dir / "BRIDGED_D144_DC_AND_LFA12_RERUN.json"
+        out_path.write_text(json.dumps(rerun_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+        print(json.dumps({"bridged_count": len(bridged_items), "bridge_skipped": bridge_skipped, "out_path": str(out_path)}, ensure_ascii=False, indent=2))
+        return 0
+
     p75_items = _load_p75_items()
     s2_items = _load_s2_items()
-    bridged_items, bridge_skipped = _load_bridged_text_items()
 
     unconf_check = _verify_unconfigured_fail_closed(p75_items[0])
     assert unconf_check["verified"] and unconf_check["safe_m0_fallback_matched"], unconf_check
@@ -710,9 +779,9 @@ def main() -> int:
         "v5_pin": {"path": f"backend/{V5_REL_PATH}", "sha256": V5_SHA256},
     }
 
-    OUT_EVAL.write_text(json.dumps(eval_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
-    OUT_MULTI.write_text(json.dumps(multi_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
-    OUT_DECISION.write_text(json.dumps(decision_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+    (out_dir / OUT_EVAL.name).write_text(json.dumps(eval_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+    (out_dir / OUT_MULTI.name).write_text(json.dumps(multi_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+    (out_dir / OUT_DECISION.name).write_text(json.dumps(decision_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(decision_doc, ensure_ascii=False, indent=2))
     return 0
 

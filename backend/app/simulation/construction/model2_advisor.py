@@ -785,9 +785,26 @@ import threading
 from typing import Callable
 
 
+def _default_needle3_cache_dir():
+    from app.ai.local_slm_runtime import resolve_local_slm_cache_dir
+
+    return resolve_local_slm_cache_dir()
+
+
+def _default_needle3_python() -> str:
+    cache = _default_needle3_cache_dir()
+    if os.name == "nt":
+        return str(cache / "needle3-venv" / "Scripts" / "python.exe")
+    return str(cache / "needle3-venv" / "bin" / "python")
+
+
+def _default_needle3_weights() -> str:
+    return str(_default_needle3_cache_dir() / "models" / "needle3" / "needle3.cact")
+
+
 NEEDLE3_EXPECTED_SHA256 = "c9d915eca282ed42d1a09b143b592adb4cc6744ffe2d294adf5cfc5548170c38"
-DEFAULT_NEEDLE3_PYTHON = r"C:\Users\Bunny\AppData\Local\axo-slm\needle3-venv\Scripts\python.exe"
-DEFAULT_NEEDLE3_WEIGHTS = r"C:\Users\Bunny\AppData\Local\axo-slm\models\needle3\needle3.cact"
+DEFAULT_NEEDLE3_PYTHON = _default_needle3_python()
+DEFAULT_NEEDLE3_WEIGHTS = _default_needle3_weights()
 NEEDLE3_FORBIDDEN_ARG_KEYS = FORBIDDEN_MUTATION_KEYS | frozenset({
     "coordinates",
     "coords",
@@ -849,10 +866,10 @@ class Needle3Model2Advisor:
         transport: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
     ) -> None:
         self.python_executable = str(
-            python_executable or os.environ.get("AXO_NEEDLE3_PYTHON") or DEFAULT_NEEDLE3_PYTHON
+            python_executable or os.environ.get("AXO_NEEDLE3_PYTHON") or _default_needle3_python()
         )
         self.weights_path = str(
-            weights_path or os.environ.get("AXO_NEEDLE3_WEIGHTS") or DEFAULT_NEEDLE3_WEIGHTS
+            weights_path or os.environ.get("AXO_NEEDLE3_WEIGHTS") or _default_needle3_weights()
         )
         self.worker_script_path = str(
             worker_script_path or (Path(__file__).resolve().with_name("needle3_worker.py"))
