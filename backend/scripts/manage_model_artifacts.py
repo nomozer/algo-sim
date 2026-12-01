@@ -36,12 +36,25 @@ from app.ai.local_slm_runtime import (  # noqa: E402
 from app.simulation.construction.policy import (  # noqa: E402
     POLICY_ARTIFACT_SCHEMA,
     POLICY_FEATURE_SCHEMA,
+    PolicyLoadError,
     load_policy_artifact,
     operator_contract_hash,
 )
 
 MODEL2_SHIPPED_POLICY = (
+    BACKEND_DIR / "app" / "simulation" / "construction" / "policy_artifacts" / "axo-construction-policy-v5.json"
+)
+MODEL2_LEGACY_V3_S1_POLICY = (
     BACKEND_DIR / "app" / "simulation" / "construction" / "policy_artifacts" / "axo-construction-policy-v3_s1.json"
+)
+MODEL2_V5_REG_PATH = (
+    REPO_ROOT
+    / "docs"
+    / "evaluation"
+    / "geometry"
+    / "runs"
+    / "coordinated-geometry-integration-learnable-policy"
+    / "MODEL2_ADOPTION_DECISION.json"
 )
 MODEL2_VERSION_REG_PATH = (
     REPO_ROOT
@@ -136,9 +149,10 @@ def collect_inventory(*, cache_dir: str | Path | None = None, verify_hashes: boo
         "convert_script": _file_record(cache / "training" / "tools" / "convert_hf_to_gguf_b12470.py", compute_hash=verify_hashes),
     }
 
-    # Model 2 shipped policy + research artifacts V1-V4 + datasets
+    # Model 2 shipped policy (V5) + preserved legacy V3_S1 + research artifacts V1-V4 + V5 store + datasets
     m2_root = cache / "model2-policy"
     m2_shipped = _file_record(MODEL2_SHIPPED_POLICY, base_dir=REPO_ROOT, compute_hash=verify_hashes)
+    m2_legacy_v3_s1 = _file_record(MODEL2_LEGACY_V3_S1_POLICY, base_dir=REPO_ROOT, compute_hash=verify_hashes)
     m2_models: dict[str, Any] = {}
     if (m2_root / "models").is_dir():
         for p in sorted((m2_root / "models").glob("*.json")):
@@ -153,6 +167,22 @@ def collect_inventory(*, cache_dir: str | Path | None = None, verify_hashes: boo
             except Exception:
                 rec["model_version"] = p.stem
             m2_models[p.stem] = rec
+
+    m2_v5_models: dict[str, Any] = {}
+    v5_models_dir = m2_root / "v5_integrated" / "models"
+    if v5_models_dir.is_dir():
+        for p in sorted(v5_models_dir.glob("*.json")):
+            if p.name.endswith(".training_report.json"):
+                continue
+            rec = _file_record(p, compute_hash=verify_hashes)
+            try:
+                art = json.loads(p.read_text(encoding="utf-8"))
+                rec["model_version"] = art.get("model_version")
+                rec["operator_contract"] = art.get("operator_contract")
+                rec["weights_sha256"] = art.get("weights_sha256")
+            except Exception:
+                rec["model_version"] = p.stem
+            m2_v5_models[p.stem] = rec
 
     m2_datasets: dict[str, Any] = {}
     if (m2_root / "datasets").is_dir():
@@ -182,10 +212,13 @@ def collect_inventory(*, cache_dir: str | Path | None = None, verify_hashes: boo
         },
         "model2": {
             "shipped_policy_artifact": m2_shipped,
+            "legacy_v3_s1_policy_artifact": m2_legacy_v3_s1,
             "active_advisor_default": "off",
             "opt_in_mode": "trained_policy",
             "local_research_dir": str(m2_root),
             "models_v1_to_v4": m2_models,
+            "models_v5_integrated": m2_v5_models,
+            "v5_integrated_dir_present": (m2_root / "v5_integrated").is_dir(),
             "datasets": m2_datasets,
             "problems_dir_present": (m2_root / "problems").is_dir(),
             "experience_logs_present": (m2_root / "experience").is_dir(),
@@ -243,32 +276,60 @@ def build_unified_manifest(inv: dict[str, Any]) -> dict[str, Any]:
     for ver, item in (m2_v4_reg.get("models") or {}).items():
         meta_by_ver[ver] = item
 
-    # Add shipped v3_s1 first
+    # Add shipped V5 opt-in artifact + preserved legacy V3_S1 first
+    m2_v5_reg = json.loads(MODEL2_V5_REG_PATH.read_text(encoding="utf-8")) if MODEL2_V5_REG_PATH.is_file() else {}
     shipped = inv["model2"]["shipped_policy_artifact"]
     shipped_art = json.loads(MODEL2_SHIPPED_POLICY.read_text(encoding="utf-8"))
+    entries.append({
+        "model_id": "axo-construction-policy",
+        "model_role": "dynamic_construction_action_ranking_policy",
+        "model_version": shipped_art.get("model_version") or "v5_corr1_mlp16_s3",
+        "architecture": shipped_art.get("architecture"),
+        "base_model": None,
+        "parent_version": "v5_r1_mlp16_lr0005_ctg05_s1",
+        "artifact_type": "runtime_policy_weights",
+        "artifact_format": shipped_art.get("schema_version") or POLICY_ARTIFACT_SCHEMA,
+        "artifact_path": shipped["path"],
+        "artifact_size_bytes": shipped["size_bytes"],
+        "artifact_sha256": shipped["sha256"],
+        "training_run_id": "model2-v5-corrective-s1",
+        "dataset_version": "v5_integrated",
+        "dataset_sha256": shipped_art.get("training_dataset_sha256"),
+        "training_config": shipped_art.get("training_config") or m2_v5_reg.get("selected_candidate"),
+        "source_commit": head,
+        "runtime_requirements": {"engine": "DynamicConstructionPlanner", "env_flag": "AXO_MODEL2_ADVISOR_MODE=trained_policy"},
+        "schema_compatibility": shipped_art.get("feature_schema") or POLICY_FEATURE_SCHEMA,
+        "operator_contract": shipped_art.get("operator_contract"),
+        "evaluation_status": m2_v5_reg.get("decision") or "PIN_V5_OPT_IN_KEEP_M0_OPTIMIZED_DEFAULT_OFF",
+        "lifecycle_state": "SELECTED_OPT_IN_NOT_DEFAULT",
+        "created_at": now,
+    })
+
+    v3_leg = inv["model2"]["legacy_v3_s1_policy_artifact"]
+    v3_leg_art = json.loads(MODEL2_LEGACY_V3_S1_POLICY.read_text(encoding="utf-8"))
     v3_meta = meta_by_ver.get("v3_s1", {})
     entries.append({
         "model_id": "axo-construction-policy",
         "model_role": "dynamic_construction_action_ranking_policy",
         "model_version": "v3_s1",
-        "architecture": shipped_art.get("architecture"),
+        "architecture": v3_leg_art.get("architecture"),
         "base_model": None,
         "parent_version": v3_meta.get("parent_model", "v2"),
-        "artifact_type": "runtime_policy_weights",
+        "artifact_type": "historical_policy_weights",
         "artifact_format": POLICY_ARTIFACT_SCHEMA,
-        "artifact_path": shipped["path"],
-        "artifact_size_bytes": shipped["size_bytes"],
-        "artifact_sha256": shipped["sha256"],
+        "artifact_path": v3_leg["path"],
+        "artifact_size_bytes": v3_leg["size_bytes"],
+        "artifact_sha256": v3_leg["sha256"],
         "training_run_id": "model2-v3-corrective-s1",
         "dataset_version": "train_v3",
         "dataset_sha256": v3_meta.get("training_dataset_sha256"),
         "training_config": v3_meta.get("training_config"),
         "source_commit": head,
-        "runtime_requirements": {"engine": "DynamicConstructionPlanner", "env_flag": "AXO_MODEL2_ADVISOR_MODE=trained_policy"},
-        "schema_compatibility": POLICY_FEATURE_SCHEMA,
-        "operator_contract": shipped_art.get("operator_contract"),
-        "evaluation_status": "SELECTED_OPT_IN_RESEARCH_CANDIDATE_DEFAULT_OFF",
-        "lifecycle_state": "SELECTED_OPT_IN_NOT_DEFAULT",
+        "runtime_requirements": {"engine": "DynamicConstructionPlanner", "active_runtime": "FAIL_CLOSED_69_VS_86_DIM"},
+        "schema_compatibility": v3_leg_art.get("feature_schema") or "legacy-69-dim",
+        "operator_contract": v3_leg_art.get("operator_contract"),
+        "evaluation_status": "RETAINED_HISTORICAL_69DIM_FAIL_CLOSED",
+        "lifecycle_state": "PRESERVED_LEGACY_FAIL_CLOSED",
         "created_at": now,
     })
 
@@ -320,11 +381,13 @@ def verify_backup_restore(*, cache_dir: str | Path | None = None) -> dict[str, A
     cache = resolve_local_slm_cache_dir(cache_dir)
     v9_src = cache / "models" / V9_LOCAL_SLM_MODEL_KEY / LOCAL_SLM_MODELS[V9_LOCAL_SLM_MODEL_KEY].filename
     v7_src = cache / "models" / FINETUNED_LOCAL_SLM_MODEL_KEY / LOCAL_SLM_MODELS[FINETUNED_LOCAL_SLM_MODEL_KEY].filename
-    v3_src = MODEL2_SHIPPED_POLICY
+    v5_src = MODEL2_SHIPPED_POLICY
+    v3_src = MODEL2_LEGACY_V3_S1_POLICY
 
     expected = {
         "model1_v9": sha256_file(v9_src),
         "model1_v7": sha256_file(v7_src),
+        "model2_v5": sha256_file(v5_src),
         "model2_v3_s1": sha256_file(v3_src),
     }
 
@@ -333,22 +396,26 @@ def verify_backup_restore(*, cache_dir: str | Path | None = None) -> dict[str, A
         backup_dir = tmp / "backup"
         restore_dir = tmp / "restored"
         m1_backup = backup_dir / "models" / "model1"
-        m2_backup = backup_dir / "models" / "model2" / "v3_s1"
+        m2_backup_v5 = backup_dir / "models" / "model2" / "v5"
+        m2_backup_v3 = backup_dir / "models" / "model2" / "v3_s1"
         m1_backup.mkdir(parents=True, exist_ok=True)
-        m2_backup.mkdir(parents=True, exist_ok=True)
+        m2_backup_v5.mkdir(parents=True, exist_ok=True)
+        m2_backup_v3.mkdir(parents=True, exist_ok=True)
 
         # 1-4. Copy into backup bundle with manifests
         (m1_backup / "v9").mkdir()
         (m1_backup / "v7").mkdir()
         shutil.copy2(v9_src, m1_backup / "v9" / v9_src.name)
         shutil.copy2(v7_src, m1_backup / "v7" / v7_src.name)
-        shutil.copy2(v3_src, m2_backup / v3_src.name)
+        shutil.copy2(v5_src, m2_backup_v5 / v5_src.name)
+        shutil.copy2(v3_src, m2_backup_v3 / v3_src.name)
 
         bundle_manifest = {
-            "schema": "axo-backup-bundle/1",
+            "schema": "axo-backup-bundle/2",
             "artifacts": {
                 "model1_v9": {"relpath": f"models/model1/v9/{v9_src.name}", "sha256": expected["model1_v9"]},
                 "model1_v7": {"relpath": f"models/model1/v7/{v7_src.name}", "sha256": expected["model1_v7"]},
+                "model2_v5": {"relpath": f"models/model2/v5/{v5_src.name}", "sha256": expected["model2_v5"]},
                 "model2_v3_s1": {"relpath": f"models/model2/v3_s1/{v3_src.name}", "sha256": expected["model2_v3_s1"]},
             },
         }
@@ -364,22 +431,34 @@ def verify_backup_restore(*, cache_dir: str | Path | None = None) -> dict[str, A
             shutil.copytree(win_rt_src, restored_cache / "runtime")
         shutil.copy2(m1_backup / "v9" / v9_src.name, restored_cache / "models" / V9_LOCAL_SLM_MODEL_KEY / v9_src.name)
         shutil.copy2(m1_backup / "v7" / v7_src.name, restored_cache / "models" / FINETUNED_LOCAL_SLM_MODEL_KEY / v7_src.name)
-        restored_m2_path = restore_dir / "policy" / v3_src.name
-        restored_m2_path.parent.mkdir(parents=True)
-        shutil.copy2(m2_backup / v3_src.name, restored_m2_path)
+        restored_m2_v5_path = restore_dir / "policy" / v5_src.name
+        restored_m2_v3_path = restore_dir / "policy" / v3_src.name
+        restored_m2_v5_path.parent.mkdir(parents=True)
+        shutil.copy2(m2_backup_v5 / v5_src.name, restored_m2_v5_path)
+        shutil.copy2(m2_backup_v3 / v3_src.name, restored_m2_v3_path)
 
         restored_hashes = {
             "model1_v9": sha256_file(restored_cache / "models" / V9_LOCAL_SLM_MODEL_KEY / v9_src.name),
             "model1_v7": sha256_file(restored_cache / "models" / FINETUNED_LOCAL_SLM_MODEL_KEY / v7_src.name),
-            "model2_v3_s1": sha256_file(restored_m2_path),
+            "model2_v5": sha256_file(restored_m2_v5_path),
+            "model2_v3_s1": sha256_file(restored_m2_v3_path),
         }
         assert restored_hashes == expected
 
-        # 7. Loader & inference check from restored location
-        pol = load_policy_artifact(restored_m2_path, expected_sha256=expected["model2_v3_s1"])
-        zeros = [[0.0] * 69, [1.0] + [0.0] * 68]
+        # 7. Loader & inference check for V5 (86-dim) + fail-closed check for legacy V3_S1 (69-dim)
+        pol = load_policy_artifact(restored_m2_v5_path, expected_sha256=expected["model2_v5"])
+        zeros = [[0.0] * 86, [1.0] + [0.0] * 85]
         scores = pol.score(zeros)
         assert len(scores) == 2 and all(isinstance(s, float) for s in scores)
+
+        v3_fail_closed_error: str | None = None
+        try:
+            load_policy_artifact(restored_m2_v3_path, expected_sha256=expected["model2_v3_s1"])
+        except PolicyLoadError as err:
+            v3_fail_closed_error = str(err)
+        assert v3_fail_closed_error is not None and "INCOMPATIBLE_FEATURE_SCHEMA" in v3_fail_closed_error, (
+            f"Expected INCOMPATIBLE_FEATURE_SCHEMA for legacy v3_s1, got {v3_fail_closed_error!r}"
+        )
 
         # Model 1 CLI verify + smoke inference from restored cache dir + rollback check
         prov_script = BACKEND_DIR / "scripts" / "provision_local_slm.py"
@@ -421,7 +500,12 @@ def verify_backup_restore(*, cache_dir: str | Path | None = None) -> dict[str, A
         "model2_restored_loader_and_score": {
             "model_id": pol.model_id,
             "file_sha256": pol.file_sha256,
+            "feature_dim": len(zeros[0]),
             "sample_scores": [round(s, 6) for s in scores],
+        },
+        "model2_legacy_v3_s1_fail_closed": {
+            "status": "FAILED_CLOSED_AS_EXPECTED",
+            "error": v3_fail_closed_error,
         },
     }
 
