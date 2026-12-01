@@ -1128,7 +1128,11 @@ MISSING_KEY_MSG = (
 #       `live` to `local-only-scoped` (`0` external AI calls, `GEMINI_API_KEY` not required by default; explicit `live`/
 #       `local-first` preserved), `local-curved-sphere-lowering/2`, `slm_verified_normalizer` v4 closure & cgroup threads;
 #       rows `162:route-d` / `162:route-d:dyn:*` MISS (`tests/test_cache_candidate_163_invalidation.py`).
-CACHE_VERSION = "163"
+# 164 — 2026-12-01 (coordinated-geometry-integration-learnable-policy, Candidate 164): coordinated Session 1 + Session 2
+#       merge, Phase D isotropic Gram circumsphere + coincident-plane soundness closure, Session 2 UI & parser maturation,
+#       and pinned opt-in Model 2 V5 policy artifact (`default="off"`, `86`-dim `construction-policy-features/1`);
+#       rows `163:route-d` / `163:route-d:dyn:*` MISS (`tests/test_cache_candidate_164_invalidation.py`).
+CACHE_VERSION = "164"
 
 #: Chế độ định tuyến Hybrid `/4` do máy chủ sở hữu:
 #: - `local-only-scoped` (mặc định sản phẩm): local parser / lowering / normalizer v4 / `AxoV9` (`0` gọi AI ngoài).

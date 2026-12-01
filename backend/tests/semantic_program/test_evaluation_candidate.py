@@ -728,6 +728,15 @@ class TestIntegratedCandidateLineageAndIsolation:
         "backend/app/ai/slm_verified_normalizer.py",
         "backend/app/ai/typed_fact_next_extraction.py",
     ]
+    COORDINATED_INTEGRATION_CORE_CHANGES = [
+        "backend/app/simulation/construction/objects.py",
+        "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json",
+        "backend/app/simulation/construction/state.py",
+        "backend/app/simulation/construction/verifier.py",
+        "backend/app/simulation/geometry/curved.py",
+        "backend/app/simulation/geometry_functions/engine.py",
+        "backend/app/simulation/semantic_program/geometry_exec.py",
+    ]
     RUN_LOGS = (
         ROOT
         / "docs"
@@ -775,8 +784,9 @@ class TestIntegratedCandidateLineageAndIsolation:
         # run local-first-cutover-acceptance) after main 7a9dc97bc was merged in; 161 = semantic grounding v4, local-first
         # full chain and Model 2 on the hook (run semantic-grounding-adaptive-construction, owner decision Phase 12);
         # 162 = Stage 2 independent component cutover (DC experimental M0 default, Phase E cached regex parity);
-        # 163 = local-native-default-adoption (`HYBRID_ROUTE_MODE=local-only-scoped`, lowering/2, normalizer v4 closure).
-        assert manifest["cache_version"] == CACHE_VERSION == "163"
+        # 163 = local-native-default-adoption (`HYBRID_ROUTE_MODE=local-only-scoped`, lowering/2, normalizer v4 closure);
+        # 164 = coordinated-geometry-integration-learnable-policy (Session 1+2 merge, Phase D soundness, Model 2 V5 pin).
+        assert manifest["cache_version"] == CACHE_VERSION == "164"
 
         pre_main = json.loads(self.INTEGRATED_PRE_MAIN_ARCHIVE.read_text(encoding="utf-8"))
         assert pre_main["cache_version"] == "159" and pre_main["commit_ngan"] == "82f065dcd"
@@ -787,6 +797,7 @@ class TestIntegratedCandidateLineageAndIsolation:
             | set(self.SEMANTIC_GROUNDING_CORE_CHANGES)
             | set(self.PRODUCTION_RUNTIME_CUTOVER_CORE_CHANGES)
             | set(self.LOCAL_NATIVE_DEFAULT_ADOPTION_CORE_CHANGES)
+            | set(self.COORDINATED_INTEGRATION_CORE_CHANGES)
         )
 
         res = fz.verify_historical_candidate(CANDIDATE, check_git_provenance=True)
@@ -842,7 +853,7 @@ class TestIntegratedCandidateLineageAndIsolation:
         spec.loader.exec_module(lock_mod)
 
         real_lock = json.loads(lock_mod.KHOA.read_text(encoding="utf-8"))
-        assert real_lock["cache_version"] == CACHE_VERSION == "163"  # 158 pre-merge, 159 integrated, 160 local-first, 161 grounding v4, 162 Stage 2 DC cutover, 163 local-native default
+        assert real_lock["cache_version"] == CACHE_VERSION == "164"  # 158 pre-merge, 159 integrated, 160 local-first, 161 grounding v4, 162 Stage 2 DC cutover, 163 local-native, 164 coordinated integration + V5 pin
         tampered = tmp_path / "tampered.lock.json"
         tampered.write_text(
             json.dumps({**real_lock, "semantic_environment_hash": "f" * 64}),
