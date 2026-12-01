@@ -339,7 +339,9 @@ def _planner_mutant(monkeypatch, old, new):
 
 
 SLICE_MUTANTS = [
-    ("parallel-plane precheck dropped", _engine_mutant, "if p1.normal.cross(p2.normal).is_zero():", "if False:",
+    ("parallel-plane precheck dropped", _engine_mutant,
+     "                    p1, p2 = self._plane(c.args.plane1), self._plane(c.args.plane2)\n                    if p1.normal.cross(p2.normal).is_zero():",
+     "                    p1, p2 = self._plane(c.args.plane1), self._plane(c.args.plane2)\n                    if False:",
      lambda: _run(*_mid_square_case(), _line("f8", "Tìm giao tuyến của (MNP) và (ABC).", "MNP", "ABC")).code != "PARALLEL_PLANES"),
     ("section built twice", _engine_mutant, "if (khoa := self._khoa_mat_cat(c)) in td:",
      "if (khoa := self._khoa_mat_cat(c)) in ():",

@@ -9,8 +9,9 @@ BACKEND_DIR = Path(__file__).resolve().parents[2]
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
+import pytest
 from scripts import manage_model_artifacts as MMA  # noqa: E402
-from app.simulation.construction.policy import load_policy_artifact, operator_contract_hash  # noqa: E402
+from app.simulation.construction.policy import PolicyLoadError, load_policy_artifact, operator_contract_hash  # noqa: E402
 
 REQUIRED_22_FIELDS = {
     "model_id", "model_role", "model_version", "architecture", "base_model", "parent_version",
@@ -22,10 +23,15 @@ REQUIRED_22_FIELDS = {
 
 
 def test_shipped_model2_v3_s1_checksum_and_contract_match() -> None:
-    expected = "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa"
-    pol = load_policy_artifact(MMA.MODEL2_SHIPPED_POLICY, expected_sha256=expected)
-    assert pol.file_sha256 == expected
+    expected_v5 = "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb"
+    pol = load_policy_artifact(MMA.MODEL2_SHIPPED_POLICY, expected_sha256=expected_v5)
+    assert pol.file_sha256 == expected_v5
     assert pol.artifact["operator_contract"] == operator_contract_hash()
+
+    expected_v3 = "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa"
+    assert MMA.sha256_file(MMA.MODEL2_LEGACY_V3_S1_POLICY) == expected_v3
+    with pytest.raises(PolicyLoadError, match="INCOMPATIBLE_FEATURE_SCHEMA"):
+        load_policy_artifact(MMA.MODEL2_LEGACY_V3_S1_POLICY, expected_sha256=expected_v3)
 
 
 def test_unified_manifest_contains_all_22_fields() -> None:
