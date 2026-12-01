@@ -744,10 +744,11 @@ class TestIntegratedCandidateLineageAndIsolation:
         "backend/app/ai/function_calling.py",
         "backend/app/ai/gemini.py",
         "backend/app/ai/skill_loader.py",
-        "backend/app/simulation/construction/model2_advisor.py",
-        "backend/app/simulation/construction/policy.py",
         "backend/app/simulation/construction/graph.py",
+        "backend/app/simulation/construction/model2_advisor.py",
+        "backend/app/simulation/construction/needle3_worker.py",
         "backend/app/simulation/construction/planner.py",
+        "backend/app/simulation/construction/policy.py",
         "backend/app/simulation/construction/presentation_adapter.py",
     ]
     RUN_LOGS = (
