@@ -785,10 +785,14 @@ import threading
 from typing import Callable
 
 
-def _default_needle3_cache_dir():
-    from app.ai.local_slm_runtime import resolve_local_slm_cache_dir
-
-    return resolve_local_slm_cache_dir()
+def _default_needle3_cache_dir() -> Path:
+    env_dir = str(os.getenv("LOCAL_SLM_CACHE_DIR") or "").strip()
+    if env_dir:
+        return Path(env_dir).expanduser().resolve()
+    local_app_data = str(os.getenv("LOCALAPPDATA") or "").strip()
+    if local_app_data:
+        return (Path(local_app_data) / "axo-slm").resolve()
+    return (Path.home() / ".cache" / "axo-slm").resolve()
 
 
 def _default_needle3_python() -> str:

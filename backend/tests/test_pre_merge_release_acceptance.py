@@ -282,7 +282,7 @@ def test_gate_a2_isolated_copy_of_46_user_66_classroom_sqlite_db_safe_upgrade(tm
     assert _run_alembic(work, ini, env, "check").returncode == 0
 
     with eng.connect() as conn:
-        assert conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == "c7e3a1f9d2b4"
+        assert conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == "e1b4c9d7a2f8"
         for tbl, exp in baseline.items():
             assert _table_digest(conn, tbl) == exp, f"{tbl} changed after upgrade!"
         assert {"step_edit_sessions", "step_edit_revisions", "step_edit_feedback", "admin_notification_states"} <= set(inspect(eng).get_table_names())
