@@ -208,8 +208,9 @@ def test_inv_20_candidate_and_cache_verify_only():
     # semantic-grounding-adaptive-construction). 150 = 149 + backend/app/ai/_cached_regex.py (Phase E / Candidate 162,
     # run production-runtime-default-cutover). 151 = 150 + backend/app/ai/local_curved_sphere_lowering.py (Candidate 163,
     # run local-native-default-adoption). 152 = 151 + axo-construction-policy-v5.json (Candidate 164, run
-    # coordinated-geometry-integration-learnable-policy). The pin follows the manifest on HEAD; a changed count means a new freeze.
-    assert payload["actual_historical_so_file"] == payload["expected_so_file"] == 152
+    # coordinated-geometry-integration-learnable-policy). 153 = 152 - gemini.py + skill_loader.py + api_budget.py
+    # (Candidate 165, run local-native-finalization-learned-policy-adoption). The pin follows the manifest on HEAD.
+    assert payload["actual_historical_so_file"] == payload["expected_so_file"] == 153
     assert payload["provenance_matches_head"] is True
 
     # Đảm bảo EVALUATION_CANDIDATE.json không bị thay đổi trong working tree (chỉ verify-only)
