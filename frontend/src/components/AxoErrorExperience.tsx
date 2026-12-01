@@ -19,6 +19,7 @@ export type LocationRouteDecision =
   | { readonly kind: "workspace_root" }
   | { readonly kind: "sample"; readonly sampleId: string }
   | { readonly kind: "history_item"; readonly historyId: string }
+  | { readonly kind: "shared_snapshot"; readonly shareId: string }
   | { readonly kind: "not_found"; readonly requestedPath: string };
 
 const STATIC_PATH_TO_VIEW: Readonly<Record<string, Exclude<AppView, "not_found">>> = {
@@ -59,6 +60,8 @@ export function canonicalPathForView(
       return "/history";
     case "workspace":
       return activeSampleId ? `/simulation/${encodeURIComponent(canonicalSlugForSampleId(activeSampleId))}` : "/workspace";
+    case "shared":
+      return activeSampleId ? `/s/${encodeURIComponent(activeSampleId)}` : "/s";
     case "login":
       return "/login";
     case "register":
@@ -109,6 +112,11 @@ export function resolveLocationRoute(
 
   if (normalized === "/workspace") {
     return { kind: "workspace_root" };
+  }
+
+  const shareMatch = normalized.match(/^\/s\/([A-Za-z0-9_-]{8,80})$/);
+  if (shareMatch) {
+    return { kind: "shared_snapshot", shareId: shareMatch[1]! };
   }
 
   if (normalized.startsWith("/simulation/")) {

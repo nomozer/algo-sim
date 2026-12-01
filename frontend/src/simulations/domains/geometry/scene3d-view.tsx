@@ -3484,6 +3484,23 @@ export interface SceneCameraPose {
   target: [number, number, number];
 }
 
+export interface Scene3DCaptureOptions {
+  readonly backgroundColor?: string;
+  readonly maxDimension?: number;
+}
+
+export interface Scene3DCaptureResult {
+  readonly blob: Blob;
+  readonly dataUrl: string;
+  readonly width: number;
+  readonly height: number;
+  readonly mimeType: "image/png";
+}
+
+export interface Scene3DExportHandle {
+  readonly captureImage: (opts?: Scene3DCaptureOptions) => Promise<Scene3DCaptureResult>;
+}
+
 interface Props {
   scene: Scene3D;
   step: number;
@@ -3533,6 +3550,7 @@ interface Props {
   relationHighlightIds?: readonly string[] | null;
   locateRequest?: { objectId: string; nonce: number } | null;
   restoreCameraNonce?: number;
+  exportHandleRef?: { current: Scene3DExportHandle | null };
   onLocateFeedback?: (feedback: {
     nonce: number;
     objectId: string;
@@ -4780,6 +4798,7 @@ export function Scene3DWorkspace({
   relationHighlightIds = null,
   locateRequest = null,
   restoreCameraNonce = 0,
+  exportHandleRef,
   onLocateFeedback,
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -4808,6 +4827,8 @@ export function Scene3DWorkspace({
   } | null>(null);
   const onLocateFeedbackRef = useRef(onLocateFeedback);
   onLocateFeedbackRef.current = onLocateFeedback;
+  const exportHandleRefRef = useRef(exportHandleRef);
+  exportHandleRefRef.current = exportHandleRef;
   const locateCameraRef = useRef<((req: { objectId: string; nonce: number }) => void) | null>(null);
   const restoreCameraRef = useRef<((nonce: number) => void) | null>(null);
   const preLocatePoseRef = useRef<(SceneCameraPose & { offset?: [number, number] }) | null>(null);
@@ -6611,6 +6632,190 @@ export function Scene3DWorkspace({
         wakeRenderLoop();
       }
     };
+
+    const drawRoundedRectPath = (
+      ctx: CanvasRenderingContext2D,
+      x: number,
+      y: number,
+      w: number,
+      h: number,
+      r: number,
+    ) => {
+      const rr = Math.max(0, Math.min(r, w / 2, h / 2));
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.lineTo(x + w - rr, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+      ctx.lineTo(x + w, y + h - rr);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+      ctx.lineTo(x + rr, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+      ctx.lineTo(x, y + rr);
+      ctx.quadraticCurveTo(x, y, x + rr, y);
+      ctx.closePath();
+    };
+
+    const captureHandle: Scene3DExportHandle = {
+      captureImage: async (opts) => {
+        if (!song) {
+          throw new Error("Khung mô phỏng 3D đã dừng, không thể chụp ảnh.");
+        }
+        // Đồng bộ lại khung hình WebGL + toạ độ nhãn DOM ngay trước khi đọc backbuffer.
+        renderSingleFrame(false);
+        const webglCanvas = renderer.domElement;
+        const srcW = webglCanvas.width;
+        const srcH = webglCanvas.height;
+        if (srcW <= 0 || srcH <= 0) {
+          throw new Error("Khung 3D chưa có kích thước hợp lệ để xuất ảnh.");
+        }
+        const maxDim = Math.max(256, Math.min(4096, Math.round(opts?.maxDimension ?? 2048)));
+        const downScale = Math.min(1, maxDim / Math.max(srcW, srcH));
+        const targetW = Math.max(1, Math.round(srcW * downScale));
+        const targetH = Math.max(1, Math.round(srcH * downScale));
+
+        const cRect = container.getBoundingClientRect();
+        const cssW = Math.max(1, cRect.width || webglCanvas.clientWidth || targetW);
+        const cssH = Math.max(1, cRect.height || webglCanvas.clientHeight || targetH);
+        const scaleX = targetW / cssW;
+        const scaleY = targetH / cssH;
+
+        const outCanvas = document.createElement("canvas");
+        outCanvas.width = targetW;
+        outCanvas.height = targetH;
+        try {
+          const ctx = outCanvas.getContext("2d");
+          if (!ctx) {
+            throw new Error("Trình duyệt không hỗ trợ tạo ngữ cảnh 2D để xuất ảnh.");
+          }
+          ctx.fillStyle = opts?.backgroundColor ?? "#FFFFFF";
+          ctx.fillRect(0, 0, targetW, targetH);
+          ctx.drawImage(webglCanvas, 0, 0, targetW, targetH);
+
+          const paintLayer = (layerEl: HTMLDivElement | null) => {
+            if (!layerEl) return;
+            const layerCs = window.getComputedStyle(layerEl);
+            const layerOpacity = Number.parseFloat(layerCs.opacity || "1");
+            if (
+              layerCs.display === "none" ||
+              layerCs.visibility === "hidden" ||
+              !Number.isFinite(layerOpacity) ||
+              layerOpacity <= 0.01
+            ) {
+              return;
+            }
+            for (const child of Array.from(layerEl.children)) {
+              if (!(child instanceof HTMLElement)) continue;
+              if (child.classList.contains("geo3d-math-tooltip")) continue;
+              const cs = window.getComputedStyle(child);
+              const inlineOpacityStr = child.style.opacity?.trim();
+              const elOpacity =
+                inlineOpacityStr && inlineOpacityStr !== ""
+                  ? Number.parseFloat(inlineOpacityStr)
+                  : Number.parseFloat(cs.opacity || "1");
+              if (
+                cs.display === "none" ||
+                cs.visibility === "hidden" ||
+                !Number.isFinite(elOpacity) ||
+                elOpacity <= 0.02
+              ) {
+                continue;
+              }
+              const text = (child.textContent ?? "").replace(/\s+/g, " ").trim();
+              if (!text) continue;
+              const r = child.getBoundingClientRect();
+              if (r.width < 1 || r.height < 1) continue;
+              const x = (r.left - cRect.left) * scaleX;
+              const y = (r.top - cRect.top) * scaleY;
+              const w = r.width * scaleX;
+              const h = r.height * scaleY;
+              if (x + w < 0 || y + h < 0 || x > targetW || y > targetH) continue;
+
+              ctx.save();
+              ctx.globalAlpha = Math.max(0, Math.min(1, layerOpacity * elOpacity));
+              const bg = cs.backgroundColor;
+              const hasBg = Boolean(
+                bg && bg !== "transparent" && bg !== "rgba(0, 0, 0, 0)",
+              );
+              const borderW = Number.parseFloat(cs.borderTopWidth || "0") || 0;
+              const radius = (Number.parseFloat(cs.borderTopLeftRadius || "0") || 0) * scaleX;
+              if (hasBg || borderW > 0) {
+                drawRoundedRectPath(ctx, x, y, w, h, radius);
+                if (hasBg) {
+                  ctx.fillStyle = bg;
+                  ctx.fill();
+                }
+                if (borderW > 0 && cs.borderTopColor && cs.borderTopColor !== "transparent") {
+                  ctx.strokeStyle = cs.borderTopColor;
+                  ctx.lineWidth = Math.max(0.75, borderW * scaleX);
+                  if (cs.borderTopStyle === "dashed") {
+                    ctx.setLineDash([4 * scaleX, 3 * scaleX]);
+                  }
+                  ctx.stroke();
+                  ctx.setLineDash([]);
+                }
+              }
+
+              const fontSizePx = (Number.parseFloat(cs.fontSize || "13") || 13) * scaleY;
+              const fontStyle = cs.fontStyle === "italic" ? "italic " : "";
+              const fontWeight = cs.fontWeight || "600";
+              const fontFamily = cs.fontFamily || "DejaVu Sans, sans-serif";
+              ctx.font = `${fontStyle}${fontWeight} ${fontSizePx.toFixed(1)}px ${fontFamily}`;
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              const cx = x + w / 2;
+              const cy = y + h / 2 + fontSizePx * 0.04;
+              if (child.classList.contains("geo3d-label") && !hasBg) {
+                ctx.lineJoin = "round";
+                ctx.lineWidth = Math.max(2, 3 * scaleX);
+                ctx.strokeStyle = "#f8f6f1";
+                ctx.strokeText(text, cx, cy);
+              }
+              ctx.fillStyle = cs.color || "#141413";
+              ctx.fillText(text, cx, cy);
+              ctx.restore();
+            }
+          };
+
+          paintLayer(nhanRef.current);
+          paintLayer(nhanMpRef.current);
+          paintLayer(soDoRef.current);
+
+          const dataUrl = outCanvas.toDataURL("image/png");
+          const blob = await new Promise<Blob>((resolve, reject) => {
+            outCanvas.toBlob((b) => {
+              if (b) {
+                resolve(b);
+                return;
+              }
+              try {
+                const commaIdx = dataUrl.indexOf(",");
+                const b64 = commaIdx >= 0 ? dataUrl.slice(commaIdx + 1) : "";
+                const bin = atob(b64);
+                const bytes = new Uint8Array(bin.length);
+                for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+                resolve(new Blob([bytes], { type: "image/png" }));
+              } catch (err) {
+                reject(err);
+              }
+            }, "image/png");
+          });
+
+          return {
+            blob,
+            dataUrl,
+            width: targetW,
+            height: targetH,
+            mimeType: "image/png",
+          };
+        } finally {
+          outCanvas.width = 0;
+          outCanvas.height = 0;
+        }
+      },
+    };
+    if (exportHandleRefRef.current) {
+      exportHandleRefRef.current.current = captureHandle;
+    }
     (window as any).__geo3d_set_sphere_formation_progress = (p: number | null) => {
       sphereFormationRef.current.overrideProgress =
         typeof p === "number" && Number.isFinite(p) ? Math.max(0, Math.min(1, p)) : null;
@@ -7382,6 +7587,9 @@ export function Scene3DWorkspace({
       locateCameraRef.current = null;
       restoreCameraRef.current = null;
       cancelLocateTweenRef.current = null;
+      if (exportHandleRefRef.current && exportHandleRefRef.current.current === captureHandle) {
+        exportHandleRefRef.current.current = null;
+      }
       if (typeof window !== "undefined") {
         for (const k of [
           "__geo3d_set_section_fill_visible",

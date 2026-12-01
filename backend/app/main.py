@@ -2030,3 +2030,8 @@ from app.simulation.step_edit_router import router as step_edit_router  # noqa: 
 
 app.include_router(step_edit_router)
 
+# ── Read-only Simulation Sharing (`sharing_router`) ──────────────────────────
+from app.sharing import router as sharing_router  # noqa: E402
+
+app.include_router(sharing_router)
+

@@ -1,0 +1,397 @@
+"""Strict validation, sanitization, and provenance resolution for shared simulation snapshots.
+
+Contract: `simulation-share-snapshot/1`.
+Zero geometry generation or AI calls occur here; only pre-validated simulation outputs are
+verified, scrubbed of PII/internal metadata, and serialized deterministically.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import re
+from typing import Any
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.persistence.classroom_models import LearningHistoryEntry
+from app.persistence.step_edit_models import StepEditSessionRecord
+
+SHARE_SNAPSHOT_SCHEMA_VERSION = "simulation-share-snapshot/1"
+SUPPORTED_SHARE_SCHEMA_VERSIONS: frozenset[str] = frozenset(
+    {SHARE_SNAPSHOT_SCHEMA_VERSION}
+)
+
+MAX_SHARE_SNAPSHOT_BYTES = 1_500_000
+MAX_JSON_DEPTH = 18
+MAX_SCENE_OBJECTS = 600
+MAX_SCENE_EVENTS = 400
+MAX_TITLE_LEN = 240
+MAX_STATEMENT_LEN = 20_000
+MAX_STEP_OVERRIDES = 80
+MAX_OVERRIDE_TEXT_LEN = 600
+
+_SOURCE_KEY_RE = re.compile(r"^[A-Za-z0-9:_-]{1,128}$")
+_SAFE_ID_RE = re.compile(r"^[A-Za-z0-9:._-]{1,120}$")
+
+# Sensitive/internal keys that must NEVER survive into a public snapshot.
+_STRIPPED_PRIVATE_KEYS: frozenset[str] = frozenset(
+    {
+        "analysis",
+        "debug",
+        "debug_info",
+        "debugInfo",
+        "trace",
+        "traces",
+        "raw_prompt",
+        "rawPrompt",
+        "system_prompt",
+        "systemPrompt",
+        "internal_metadata",
+        "internalMetadata",
+        "owner_email",
+        "ownerEmail",
+        "email",
+        "user_id",
+        "userId",
+        "owner_id",
+        "ownerId",
+        "owner_user_id",
+        "ownerUserId",
+        "session",
+        "session_token",
+        "sessionToken",
+        "token",
+        "password",
+        "password_hash",
+        "api_key",
+        "apiKey",
+        "authorization",
+    }
+)
+
+
+class SnapshotValidationError(ValueError):
+    """Raised when a snapshot payload violates schema, structural, or size safety."""
+
+    def __init__(self, code: str, message: str, status_code: int = 422):
+        super().__init__(message)
+        self.code = code
+        self.message = message
+        self.status_code = status_code
+
+
+def normalize_source_key(raw: str | None, *, fallback_history_key: str | None = None, fallback_sample_id: str | None = None) -> str:
+    candidate = (raw or "").strip()
+    if not candidate:
+        if fallback_history_key and fallback_history_key.strip():
+            candidate = f"history:{fallback_history_key.strip()}"
+        elif fallback_sample_id and fallback_sample_id.strip():
+            candidate = f"sample:{fallback_sample_id.strip()}"
+    if not candidate or not _SOURCE_KEY_RE.fullmatch(candidate):
+        raise SnapshotValidationError(
+            "INVALID_SOURCE_KEY",
+            "Định danh nguồn mô phỏng không hợp lệ.",
+            status_code=422,
+        )
+    return candidate
+
+
+def _scrub_and_validate_json_value(value: Any, *, depth: int = 0) -> Any:
+    if depth > MAX_JSON_DEPTH:
+        raise SnapshotValidationError(
+            "SNAPSHOT_DEPTH_EXCEEDED",
+            "Dữ liệu mô phỏng vượt quá độ sâu cho phép.",
+            status_code=422,
+        )
+    if value is None or isinstance(value, (bool, str)):
+        if isinstance(value, str):
+            # Remove ASCII NUL / non-printable control characters except tab/newline
+            return "".join(ch for ch in value if ch in "\n\r\t" or ord(ch) >= 32)
+        return value
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        if not math.isfinite(value):
+            raise SnapshotValidationError(
+                "NON_FINITE_NUMBER",
+                "Dữ liệu tọa độ chứa giá trị số không hợp lệ.",
+                status_code=422,
+            )
+        return value
+    if isinstance(value, list):
+        return [_scrub_and_validate_json_value(item, depth=depth + 1) for item in value]
+    if isinstance(value, dict):
+        cleaned: dict[str, Any] = {}
+        for k, v in value.items():
+            if not isinstance(k, str):
+                continue
+            if k in _STRIPPED_PRIVATE_KEYS:
+                continue
+            cleaned[k] = _scrub_and_validate_json_value(v, depth=depth + 1)
+        return cleaned
+    raise SnapshotValidationError(
+        "UNSUPPORTED_VALUE_TYPE",
+        "Dữ liệu mô phỏng chứa kiểu dữ liệu không được hỗ trợ.",
+        status_code=422,
+    )
+
+
+def _validate_scene3d(scene_raw: Any) -> dict[str, Any]:
+    if not isinstance(scene_raw, dict):
+        raise SnapshotValidationError(
+            "INVALID_SCENE3D",
+            "Snapshot thiếu dữ liệu hình học 3D hợp lệ.",
+            status_code=422,
+        )
+    objects = scene_raw.get("objects")
+    if not isinstance(objects, list) or len(objects) == 0:
+        raise SnapshotValidationError(
+            "EMPTY_SCENE3D",
+            "Không thể chia sẻ mô phỏng trống hoặc chưa dựng hình 3D.",
+            status_code=422,
+        )
+    if len(objects) > MAX_SCENE_OBJECTS:
+        raise SnapshotValidationError(
+            "SCENE_TOO_LARGE",
+            "Số lượng đối tượng hình học vượt quá giới hạn chia sẻ.",
+            status_code=422,
+        )
+    for idx, obj in enumerate(objects):
+        if not isinstance(obj, dict):
+            raise SnapshotValidationError(
+                "INVALID_SCENE_OBJECT",
+                f"Đối tượng hình học #{idx} không hợp lệ.",
+                status_code=422,
+            )
+        obj_id = obj.get("id")
+        obj_type = obj.get("type")
+        if not isinstance(obj_id, str) or not obj_id.strip() or not isinstance(obj_type, str) or not obj_type.strip():
+            raise SnapshotValidationError(
+                "INVALID_SCENE_OBJECT",
+                f"Đối tượng hình học #{idx} thiếu định danh hoặc kiểu.",
+                status_code=422,
+            )
+    events = scene_raw.get("events")
+    if not isinstance(events, list):
+        raise SnapshotValidationError(
+            "INVALID_SCENE_EVENTS",
+            "Dữ liệu trình tự dựng hình (events) không hợp lệ.",
+            status_code=422,
+        )
+    if len(events) > MAX_SCENE_EVENTS:
+        raise SnapshotValidationError(
+            "SCENE_EVENTS_TOO_LARGE",
+            "Số lượng bước dựng hình vượt quá giới hạn chia sẻ.",
+            status_code=422,
+        )
+    cleaned_scene = _scrub_and_validate_json_value(scene_raw)
+    if "free_objects" not in cleaned_scene or not isinstance(cleaned_scene["free_objects"], list):
+        cleaned_scene["free_objects"] = []
+    return cleaned_scene
+
+
+def _sanitize_step_overrides(raw: Any) -> dict[str, str]:
+    if raw is None:
+        return {}
+    if not isinstance(raw, dict):
+        raise SnapshotValidationError(
+            "INVALID_STEP_OVERRIDES",
+            "Danh sách nhãn bước tùy chỉnh không hợp lệ.",
+            status_code=422,
+        )
+    out: dict[str, str] = {}
+    for k, v in list(raw.items())[:MAX_STEP_OVERRIDES]:
+        if isinstance(k, str) and k.strip() and isinstance(v, str) and v.strip():
+            clean_k = k.strip()[:120]
+            clean_v = "".join(ch for ch in v.strip() if ch == " " or ord(ch) >= 32)[:MAX_OVERRIDE_TEXT_LEN]
+            if clean_v:
+                out[clean_k] = clean_v
+    return out
+
+
+def _sanitize_presentation(raw: Any) -> dict[str, Any] | None:
+    if raw is None:
+        return None
+    if not isinstance(raw, dict):
+        return None
+    out: dict[str, Any] = {}
+    step_idx = raw.get("stepIndex")
+    if isinstance(step_idx, int) and not isinstance(step_idx, bool) and 0 <= step_idx <= MAX_SCENE_EVENTS:
+        out["stepIndex"] = step_idx
+    cam = raw.get("cameraPose")
+    if isinstance(cam, dict):
+        pos = cam.get("position")
+        tgt = cam.get("target")
+        if (
+            isinstance(pos, list)
+            and len(pos) == 3
+            and isinstance(tgt, list)
+            and len(tgt) == 3
+            and all(isinstance(n, (int, float)) and not isinstance(n, bool) and math.isfinite(float(n)) and abs(float(n)) <= 1e4 for n in (*pos, *tgt))
+        ):
+            out["cameraPose"] = {
+                "position": [float(n) for n in pos],
+                "target": [float(n) for n in tgt],
+            }
+    return out or None
+
+
+def build_and_validate_snapshot_for_user(
+    db: Session,
+    *,
+    user_id: int,
+    can_edit_steps: bool,
+    source_history_key: str | None,
+    source_sample_id: str | None,
+    edit_session_id: str | None,
+    client_snapshot: dict[str, Any] | None,
+) -> tuple[str, dict[str, Any], str, str]:
+    """Resolve authoritative server data (when available) + validate snapshot contract.
+
+    Returns `(title, canonical_snapshot_dict, snapshot_json, snapshot_sha256)`.
+    """
+    hist_row: LearningHistoryEntry | None = None
+    if source_history_key and source_history_key.strip():
+        hist_row = db.execute(
+            select(LearningHistoryEntry).where(
+                LearningHistoryEntry.user_id == user_id,
+                LearningHistoryEntry.history_key == source_history_key.strip(),
+            )
+        ).scalar_one_or_none()
+
+    base_env: dict[str, Any] = {}
+    if hist_row is not None:
+        try:
+            loaded_env = json.loads(hist_row.envelope_json)
+            if isinstance(loaded_env, dict):
+                base_env = loaded_env
+        except (ValueError, TypeError):
+            base_env = {}
+
+    # Server-verified Model 2 committed step edits (only if owned by caller & role-authorized)
+    edit_row: StepEditSessionRecord | None = None
+    if can_edit_steps and edit_session_id and edit_session_id.strip():
+        edit_row = db.execute(
+            select(StepEditSessionRecord).where(
+                StepEditSessionRecord.owner_scope == f"user:{user_id}",
+                StepEditSessionRecord.session_id == edit_session_id.strip(),
+            )
+        ).scalar_one_or_none()
+
+    client_data = client_snapshot if isinstance(client_snapshot, dict) else {}
+    req_schema = client_data.get("schemaVersion")
+    if req_schema is not None and req_schema not in SUPPORTED_SHARE_SCHEMA_VERSIONS:
+        raise SnapshotValidationError(
+            "UNSUPPORTED_SNAPSHOT_SCHEMA",
+            "Phiên bản cấu trúc mô phỏng chia sẻ không được hỗ trợ.",
+            status_code=422,
+        )
+
+    # Scene3D provenance precedence: verified server edit -> verified server history -> validated client scene
+    scene_raw: Any = None
+    if edit_row is not None and edit_row.committed_scene_json:
+        try:
+            parsed_edit_scene = json.loads(edit_row.committed_scene_json)
+            if isinstance(parsed_edit_scene, dict) and parsed_edit_scene.get("objects"):
+                scene_raw = parsed_edit_scene
+        except (ValueError, TypeError):
+            scene_raw = None
+    if scene_raw is None:
+        scene_raw = base_env.get("scene3d")
+    if scene_raw is None:
+        scene_raw = client_data.get("scene3d")
+    scene3d = _validate_scene3d(scene_raw)
+
+    # Step overrides provenance
+    overrides_raw: Any = {}
+    if edit_row is not None and edit_row.step_overrides_json:
+        try:
+            parsed_ov = json.loads(edit_row.step_overrides_json)
+            if isinstance(parsed_ov, dict):
+                overrides_raw = parsed_ov
+        except (ValueError, TypeError):
+            overrides_raw = {}
+    elif can_edit_steps and "stepOverrides" in client_data:
+        overrides_raw = client_data.get("stepOverrides")
+    step_overrides = _sanitize_step_overrides(overrides_raw)
+
+    # Title & Problem Statement provenance
+    raw_title = (
+        (hist_row.title if hist_row is not None else None)
+        or (base_env.get("title") if isinstance(base_env.get("title"), str) else None)
+        or (client_data.get("title") if isinstance(client_data.get("title"), str) else None)
+        or "Mô phỏng hình học 3D"
+    )
+    title = "".join(ch for ch in str(raw_title).strip() if ch == " " or ord(ch) >= 32)[:MAX_TITLE_LEN] or "Mô phỏng hình học 3D"
+
+    raw_statement = (
+        (hist_row.original_input if hist_row is not None and hist_row.original_input else None)
+        or (base_env.get("problem_statement") if isinstance(base_env.get("problem_statement"), str) else None)
+        or (client_data.get("problemStatement") if isinstance(client_data.get("problemStatement"), str) else None)
+        or ""
+    )
+    problem_statement = "".join(
+        ch for ch in str(raw_statement).strip() if ch in "\n\r\t" or ord(ch) >= 32
+    )[:MAX_STATEMENT_LEN]
+
+    raw_sim_id = (
+        (hist_row.simulation_id if hist_row is not None else None)
+        or (base_env.get("simulation_id") if isinstance(base_env.get("simulation_id"), str) else None)
+        or (client_data.get("simulationId") if isinstance(client_data.get("simulationId"), str) else None)
+        or "geometry-3d"
+    )
+    simulation_id = raw_sim_id.strip()[:80] if _SAFE_ID_RE.fullmatch(raw_sim_id.strip()) else "geometry-3d"
+
+    raw_domain = (
+        (hist_row.domain if hist_row is not None else None)
+        or (base_env.get("domain") if isinstance(base_env.get("domain"), str) else None)
+        or "geometry"
+    )
+    domain = raw_domain.strip()[:40] if _SAFE_ID_RE.fullmatch(raw_domain.strip()) else "geometry"
+
+    hybrid_raw = base_env.get("__hybrid_view")
+    if hybrid_raw is None:
+        hybrid_raw = base_env.get("hybridView")
+    if hybrid_raw is None:
+        hybrid_raw = client_data.get("hybridView")
+    hybrid_view = _scrub_and_validate_json_value(hybrid_raw) if isinstance(hybrid_raw, dict) else None
+
+    route_d_raw = base_env.get("route_d_simulation")
+    if route_d_raw is None:
+        route_d_raw = client_data.get("routeDSimulation")
+    route_d_sim = _scrub_and_validate_json_value(route_d_raw) if isinstance(route_d_raw, dict) else None
+
+    presentation = _sanitize_presentation(client_data.get("presentation"))
+
+    canonical: dict[str, Any] = {
+        "schemaVersion": SHARE_SNAPSHOT_SCHEMA_VERSION,
+        "title": title,
+        "problemStatement": problem_statement,
+        "simulationId": simulation_id,
+        "domain": domain,
+        "scene3d": scene3d,
+    }
+    if hybrid_view:
+        canonical["hybridView"] = hybrid_view
+    if route_d_sim:
+        canonical["routeDSimulation"] = route_d_sim
+    if step_overrides:
+        canonical["stepOverrides"] = step_overrides
+    if presentation:
+        canonical["presentation"] = presentation
+    if source_sample_id and _SAFE_ID_RE.fullmatch(source_sample_id.strip()):
+        canonical["sourceSampleId"] = source_sample_id.strip()[:80]
+
+    snapshot_json = json.dumps(canonical, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+    byte_len = len(snapshot_json.encode("utf-8"))
+    if byte_len > MAX_SHARE_SNAPSHOT_BYTES:
+        raise SnapshotValidationError(
+            "SNAPSHOT_TOO_LARGE",
+            "Kích thước snapshot mô phỏng vượt quá giới hạn cho phép.",
+            status_code=413,
+        )
+    digest = hashlib.sha256(snapshot_json.encode("utf-8")).hexdigest()
+    return title, canonical, snapshot_json, digest

@@ -1,5 +1,15 @@
 # CODE_INDEX.md — Chỉ mục module + BỘ NHỚ KIẾN TRÚC
 
+## Simulation Sharing, Document Export & Workspace Interaction (2026-12-01)
+
+| Hạng mục / Vai trò | Đường dẫn |
+|---|---|
+| Mô hình & migration bảng `shared_simulations` (CSPRNG `share_id`, SHA-256 snapshot `simulation-share-snapshot/1`, `access_state` private/public_link/revoked, xóa cascade theo user) | `backend/app/persistence/sharing_models.py`, `backend/alembic/versions/e1b4c9d7a2f8_add_shared_simulations_table.py`, `backend/alembic/env.py`, `backend/app/persistence/db.py` |
+| API chia sẻ chỉ xem `/api/shares` (tạo idempotent, kiểm trạng thái không tự mở công khai, thu hồi chỉ chủ sở hữu, chặn giả danh/IDOR/XSS/oversize/rate-limit, `Cache-Control: no-store`, `X-Robots-Tag: noindex, nofollow`, nối gỡ khi xóa lịch sử/user) | `backend/app/sharing/__init__.py`, `backend/app/sharing/snapshot.py`, `backend/app/sharing/service.py`, `backend/app/sharing/router.py`, `backend/app/main.py`, `backend/app/accounts/router.py` · kiểm: `backend/tests/test_simulation_sharing.py`, `backend/tests/test_postgres_integration.py` |
+| Giao diện chia sẻ (`ShareSimulationDialog`: bài Thư viện công khai trực tiếp, Khách → AuthGate, Chủ sở hữu riêng tư/bật/sao chép + fallback thủ công/thu hồi 2 bước) & trình xem đọc-chỉ `/s/:shareId` (`SharedSimulationView` + `<meta name="robots" content="noindex, nofollow">` + `sharing.ts`, không gọi `/api/analyze`) | `frontend/src/components/ShareSimulationDialog.tsx`, `frontend/src/components/SharedSimulationView.tsx`, `frontend/src/state/sharing.ts`, `frontend/src/components/AxoErrorExperience.tsx`, `frontend/src/state/store.ts`, `frontend/src/App.tsx` · kiểm: `frontend/src/components/__tests__/simulation-sharing.test.tsx` |
+| Cụm 3 nút hành động đơn sắc góc trên-phải sân khấu 3D (`More`, `Share`, `Construction Info`), quick-preview chuột desktop có pointer bridge, đóng/mở bảng phải toàn phần, khôi phục điều hướng TabBar `Quay lại`/`Tiến tới` & lưu `sessionStorage` | `frontend/src/components/SimulationWorkspace.tsx`, `frontend/src/components/WorkspaceTabBar.tsx`, `frontend/src/components/icons.tsx`, `frontend/src/state/store.ts`, `frontend/src/styles/global.css` · kiểm: `frontend/src/components/__tests__/simulation-action-controls.test.tsx`, `frontend/src/state/__tests__/workspace-navigation-contract.test.tsx` |
+| Chụp ảnh WebGL + nhãn DOM đồng bộ (không giữ `preserveDrawingBuffer`), xuất PNG & xuất tài liệu PDF A4 nhiều trang lazy-load (`pdf-lib`, `@pdf-lib/fontkit`, chuẩn hóa toán Unicode `⊥ ∥ ∠ √ ² ³ °` + font `DejaVuSans` tiếng Việt) | `frontend/src/simulations/domains/geometry/scene3d-view.tsx`, `frontend/src/utils/simulation-export.ts`, `frontend/src/utils/simulation-document-export.ts`, `frontend/public/fonts/DejaVuSans.ttf`, `frontend/public/fonts/DejaVuSans-Bold.ttf`, `frontend/public/fonts/DEJAVU-LICENSE.txt` · kiểm: `frontend/src/utils/__tests__/simulation-export.test.ts` |
+
 ## Phase D.2 — Targeted Runtime Optimization & Performance Reliability (2026-11-30)
 
 | Hạng mục / Vai trò | Đường dẫn |

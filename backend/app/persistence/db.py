@@ -199,6 +199,8 @@ def init_db(target_engine=None) -> None:
     """
     eng = engine if target_engine is None else target_engine
     if sqlite_owns_schema(eng):
+        from . import classroom_models, sharing_models, step_edit_models  # noqa: F401
+
         Base.metadata.create_all(eng)
 
 

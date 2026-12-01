@@ -197,7 +197,7 @@ export function submissionIdOf(env: SimulationEnvelope, statement: string): stri
 }
 
 /** Chỉ giữ đúng các trường của hợp đồng envelope — lọc mọi thứ thừa/rò rỉ. */
-function sanitizeEnvelope(env: SimulationEnvelope): SimulationEnvelope {
+export function sanitizeEnvelope(env: SimulationEnvelope): SimulationEnvelope {
   const raw = env as SimulationEnvelope & { scene3d?: unknown };
   const safeScene = hopLeScene3D(raw.scene3d) ? raw.scene3d : null;
   const safeTitle = normalizeCylinderEnvelopeTitle(env.title, safeScene);

@@ -75,6 +75,9 @@ const LazySimulationControls = lazyWithRetry(
 const LazySimulationWorkspace = lazyWithRetry(
   () => Promise.all([ensureAppStylesLoaded(), loadSimulationWorkspaceModule()]).then(([, m]) => ({ default: m.SimulationWorkspace })),
 );
+const LazySharedSimulationView = lazyWithRetry(
+  () => Promise.all([ensureAppStylesLoaded(), import("./components/SharedSimulationView")]).then(([, m]) => ({ default: m.SharedSimulationView })),
+);
 const LazyWorkspaceTabBar = lazyWithRetry(
   () => Promise.all([ensureAppStylesLoaded(), import("./components/WorkspaceTabBar")]).then(([, m]) => ({ default: m.WorkspaceTabBar })),
 );
@@ -254,6 +257,8 @@ export default function App() {
   const unsupported = useAppStore((s) => s.unsupported);
   const activeSampleId = useAppStore((s) => s.activeSampleId);
   const activeHistoryId = useAppStore((s) => s.activeHistoryId);
+  const activeShareId = useAppStore((s) => s.activeShareId);
+  const sharedViewerStatus = useAppStore((s) => s.sharedViewerStatus);
   const routeFailure = useAppStore((s) => s.routeFailure);
   const hasInAppNavigation = useAppStore((s) => s.hasInAppNavigation);
   const syncLocationRoute = useAppStore((s) => s.syncLocationRoute);
@@ -634,7 +639,10 @@ export default function App() {
       ? "/workspace"
       : view === "home" && (Boolean(user) || guestEnteredApp || currentPath === "/app")
         ? "/app"
-        : canonicalPathForView(view, activeSampleId ?? activeHistoryId);
+        : canonicalPathForView(
+            view,
+            view === "shared" ? activeShareId : (activeSampleId ?? activeHistoryId),
+          );
     const resolvedAxoTabId =
       view === "library"
         ? LIBRARY_TAB_ID
@@ -682,7 +690,7 @@ export default function App() {
     } catch {
       /* bỏ qua nếu môi trường kiểm thử chặn pushState */
     }
-  }, [view, activeTabId, workspaceTabs, activeSampleId, activeHistoryId, routeFailure, navHistoryMode, guestEnteredApp, user]);
+  }, [view, activeTabId, workspaceTabs, activeSampleId, activeHistoryId, activeShareId, routeFailure, navHistoryMode, guestEnteredApp, user]);
 
   const inWorkspace =
     view === "workspace" &&
@@ -752,10 +760,11 @@ export default function App() {
     !user &&
     !guestEnteredApp &&
     !isExplicitAppPath &&
+    initialPreHydrationRoute?.kind !== "shared_snapshot" &&
     (authResolved || (typeof window !== "undefined" && browserPathname === "/" && !hasSessionHint));
   const isLandingPage = view === "landing" || isGuestLandingOnHome || isInitialLandingPathname;
   const isStandaloneShell = isAuthPage || isAdminPage || isLandingPage;
-  const mainResetKey = `${view}|${activeTabId ?? ""}|${activeHistoryId ?? activeSampleId ?? ""}|${active?.envelope?.simulation_id ?? ""}|${active?.envelope?.title ?? ""}`;
+  const mainResetKey = `${view}|${activeShareId ?? ""}|${activeTabId ?? ""}|${activeHistoryId ?? activeSampleId ?? ""}|${active?.envelope?.simulation_id ?? ""}|${active?.envelope?.title ?? ""}`;
   const activeCrashedResetKey = reconcileCrashedResetKey(crashedResetKey, mainResetKey);
   useEffect(() => {
     if (crashedResetKey !== null && crashedResetKey !== mainResetKey) {
@@ -807,10 +816,11 @@ export default function App() {
   const isGeometryDomainWorkspace = Boolean(
     inWorkspace && (active?.envelope?.domain === "geometry" || isDraftWorkspaceTab),
   );
+  const isSharedCanvasFirst = view === "shared" && sharedViewerStatus === "ready";
   const canvasFirst =
     inWorkspace && hopLeScene3D(safeScene3d)
       ? !mainBoundaryCrashed
-      : (isGeometryDomainWorkspace || (inWorkspace && isDraftWorkspaceTab)) && !mainBoundaryCrashed;
+      : (isGeometryDomainWorkspace || isSharedCanvasFirst || (inWorkspace && isDraftWorkspaceTab)) && !mainBoundaryCrashed;
   const adaptiveStateRef = useRef<AdaptiveHeaderState | undefined>(undefined);
 
   useEffect(() => {
@@ -883,6 +893,10 @@ export default function App() {
     : effectiveAuthView !== null ? <LazyAuthPageView mode={effectiveAuthView} />
     : isAdminPage ? <LazyAdminWorkspaceView />
     : isLandingPage ? <LandingView />
+    : view === "home" && initialPreHydrationRoute?.kind === "shared_snapshot" ? (
+      <RouteLoadingFallback label="Đang tải mô phỏng chia sẻ…" />
+    )
+    : view === "shared" ? <LazySharedSimulationView />
     : view === "history" ? (
       <>
         <div className="ws-home-mobile-tabbar">

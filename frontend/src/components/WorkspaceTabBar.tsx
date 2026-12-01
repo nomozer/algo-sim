@@ -9,6 +9,8 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import {
+  canWorkspaceGoBack,
+  canWorkspaceGoForward,
   resolveEffectiveWorkspaceTabs,
   resolveWorkspaceTabGeometryFamily,
   useAppStore,
@@ -98,8 +100,22 @@ export function WorkspaceTabBar({ fallbackTitle }: WorkspaceTabBarProps) {
           (showFallbackComposerTab ? "__composer_fallback__" : null)
         : projectedTabs.find((t) => t.kind !== "library" && t.id === resolvedActiveTabId)?.resourceKey ?? null;
 
-  const canGoBack = true;
-  const canGoForward = workspaceNavIndex < workspaceNavStack.length - 1;
+  const canGoBack = canWorkspaceGoBack({
+    view,
+    activeTabId: resolvedActiveTabId,
+    workspaceTabs: effectiveTabs,
+    libraryTabOpen,
+    workspaceNavStack,
+    workspaceNavIndex,
+  });
+  const canGoForward = canWorkspaceGoForward({
+    view,
+    activeTabId: resolvedActiveTabId,
+    workspaceTabs: effectiveTabs,
+    libraryTabOpen,
+    workspaceNavStack,
+    workspaceNavIndex,
+  });
 
   const setTabRef = useCallback((resourceKey: string, el: HTMLDivElement | null) => {
     if (el) {

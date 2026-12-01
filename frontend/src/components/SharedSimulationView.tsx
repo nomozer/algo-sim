@@ -1,0 +1,115 @@
+import { useEffect } from "react";
+import { anchorOfGeometryStep } from "../simulations/domains/geometry/scene3d-model";
+import { useAppStore } from "../state/store";
+import { AxoErrorExperience } from "./AxoErrorExperience";
+import { AxoWorkspaceV62 } from "./SimulationWorkspace";
+
+export function SharedSimulationView() {
+  const status = useAppStore((s) => s.sharedViewerStatus);
+  const record = useAppStore((s) => s.sharedViewerRecord);
+  const errorMsg = useAppStore((s) => s.sharedViewerError);
+  const hasInAppNavigation = useAppStore((s) => s.hasInAppNavigation);
+  const escapeFromError = useAppStore((s) => s.escapeFromError);
+  const goHome = useAppStore((s) => s.goHome);
+  const openLibrary = useAppStore((s) => s.openLibrary);
+
+  useEffect(() => {
+    if (typeof document === "undefined") return undefined;
+    let meta = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+    const created = !meta;
+    const prevContent = meta?.getAttribute("content") ?? null;
+    if (!meta) {
+      meta = document.createElement("meta");
+      meta.setAttribute("name", "robots");
+      document.head.appendChild(meta);
+    }
+    meta.setAttribute("content", "noindex, nofollow");
+    return () => {
+      if (!meta) return;
+      if (created) {
+        meta.remove();
+      } else if (prevContent !== null) {
+        meta.setAttribute("content", prevContent);
+      } else {
+        meta.removeAttribute("content");
+      }
+    };
+  }, []);
+
+  if (status === "idle" || status === "loading") {
+    return (
+      <div
+        className="axo-route-loading"
+        id="ws-shared-loading"
+        role="status"
+        aria-live="polite"
+        aria-label="Đang tải mô phỏng được chia sẻ"
+      >
+        <div className="axo-route-loading-card">
+          <span className="axo-route-loading-dot" aria-hidden="true" />
+          <span>Đang tải mô phỏng chia sẻ…</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (status !== "ready" || !record) {
+    const errorKind =
+      status === "unavailable"
+        ? "network_failure"
+        : status === "unsupported_schema" || status === "invalid_snapshot"
+          ? "unsupported_simulation"
+          : "not_found";
+
+    const title =
+      status === "revoked"
+        ? "Liên kết chia sẻ đã bị thu hồi"
+        : status === "unsupported_schema"
+          ? "Phiên bản mô phỏng chia sẻ chưa tương thích"
+          : status === "unavailable"
+            ? "Chưa thể tải liên kết chia sẻ từ máy chủ"
+            : status === "invalid_snapshot"
+              ? "Dữ liệu mô phỏng chia sẻ không hợp lệ"
+              : "Liên kết chia sẻ không tồn tại";
+
+    return (
+      <AxoErrorExperience
+        kind={errorKind}
+        variant="page"
+        title={title}
+        detail={
+          errorMsg ??
+          "Liên kết mô phỏng không tồn tại, đã bị thu hồi hoặc dịch vụ chia sẻ chưa sẵn sàng."
+        }
+        hasBackHistory={hasInAppNavigation}
+        onBack={() => escapeFromError()}
+        onGoHome={() => goHome()}
+        onOpenLibrary={() => openLibrary()}
+      />
+    );
+  }
+
+  const snap = record.snapshot;
+  const stepIdx = snap.presentation?.stepIndex;
+  const initialAnchor =
+    typeof stepIdx === "number" && Number.isInteger(stepIdx) && stepIdx >= 0
+      ? anchorOfGeometryStep(snap.scene3d, stepIdx)
+      : undefined;
+
+  return (
+    <AxoWorkspaceV62
+      scene={snap.scene3d}
+      de={snap.problemStatement}
+      deSource={snap.problemStatement.trim() ? "learner" : "missing"}
+      tieuDe={snap.title || record.title}
+      hybrid={snap.hybridView ?? null}
+      routeDSimulation={snap.routeDSimulation ?? null}
+      initialStep={initialAnchor}
+      readOnlyShared={true}
+      sharedMeta={{
+        shareId: record.shareId,
+        stepOverrides: snap.stepOverrides,
+      }}
+    />
+  );
+}

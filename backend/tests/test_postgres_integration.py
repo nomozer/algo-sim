@@ -380,3 +380,96 @@ def test_postgres_admin_audit_log_32bit_and_schema_guard(pg_container):
         assert all(0 < int(r.time_ts) <= 2_147_483_647 for r in rows)
     eng.dispose()
 
+
+def test_postgres_upgrade_rehearsal_c7e3a1f9d2b4_to_sharing(pg_container):
+    """Rehearse upgrading from baseline revision c7e3a1f9d2b4 -> e1b4c9d7a2f8 on ephemeral PG16,
+    insert/read/revoke SharedSimulation + delete user cascade, then downgrade and re-upgrade cleanly.
+    """
+    from sqlalchemy import create_engine, text
+    from sqlalchemy.orm import sessionmaker
+
+    from app.accounts import service as accounts_service
+    from app.accounts.policy import Role
+    from app.sharing import service as sharing_service
+
+    url = pg_container["url"]
+
+    # 1. Start at previous baseline revision c7e3a1f9d2b4 (mirrors current local DB state)
+    up_base = _alembic(["upgrade", "c7e3a1f9d2b4"], url)
+    assert up_base.returncode == 0, up_base.stdout + up_base.stderr
+
+    # 2. Upgrade to new sharing revision e1b4c9d7a2f8 (head) and verify alembic check
+    up_head = _alembic(["upgrade", "e1b4c9d7a2f8"], url)
+    assert up_head.returncode == 0, up_head.stdout + up_head.stderr
+    chk1 = _alembic(["check"], url)
+    assert chk1.returncode == 0, chk1.stdout + chk1.stderr
+
+    # 3. Exercise real PostgreSQL persistence & CASCADE delete on shared_simulations
+    eng = create_engine(url, future=True)
+    Session = sessionmaker(bind=eng, autoflush=False, autocommit=False, future=True)
+    sample_scene = {
+        "schema_version": "scene3d/1",
+        "dimension": 3,
+        "bounds": {"min": [0, 0, 0], "max": [2, 2, 2]},
+        "objects": [{"id": "pt_S", "type": "point3", "label": "S", "coords": [0, 0, 2]}],
+        "events": [{"step": 0, "reveal": ["pt_S"], "explain": "Dựng điểm S"}],
+    }
+    sample_snap = {
+        "schemaVersion": "simulation-share-snapshot/1",
+        "title": "Hình chóp PG Rehearsal",
+        "problemStatement": "Cho hình chóp S.ABC có đáy là tam giác vuông.",
+        "simulationId": "geometry.solid3d",
+        "domain": "geometry",
+        "scene3d": sample_scene,
+        "presentation": {"stepIndex": 0},
+    }
+    secret_val = f"PgShare-{uuid.uuid4().hex[:10]}!"
+    with Session() as s:
+        user = accounts_service.create_user(
+            s,
+            display_name="PG Teacher",
+            email="pg.teacher@example.test",
+            password=secret_val,
+            role=Role.TEACHER,
+        )
+        s.flush()
+        state, created = sharing_service.create_or_get_active_share(
+            s,
+            owner_user_id=user.id,
+            can_edit_steps=True,
+            source_key="hist:pg-rehearsal-1",
+            source_history_key="pg-rehearsal-1",
+            source_sample_id=None,
+            edit_session_id=None,
+            snapshot=sample_snap,
+        )
+        assert created is True
+        share_id = state["shareId"]
+        s.commit()
+
+    with Session() as s:
+        status_ok, payload_ok = sharing_service.read_public_share(s, share_id=share_id)
+        assert status_ok == "active"
+        assert payload_ok["readOnly"] is True
+
+        status_rev, _ = sharing_service.revoke_share(
+            s, owner_user_id=s.execute(text("SELECT owner_user_id FROM shared_simulations WHERE share_id = :sid"), {"sid": share_id}).scalar_one(), share_id=share_id
+        )
+        assert status_rev == "ok"
+        s.commit()
+
+    with Session() as s:
+        status_gone, _ = sharing_service.read_public_share(s, share_id=share_id)
+        assert status_gone == "revoked"
+    eng.dispose()
+
+    # 4. Rehearse reversible downgrade -> baseline -> re-upgrade -> alembic check
+    down_base = _alembic(["downgrade", "c7e3a1f9d2b4"], url)
+    assert down_base.returncode == 0, down_base.stdout + down_base.stderr
+
+    reup = _alembic(["upgrade", "head"], url)
+    assert reup.returncode == 0, reup.stdout + reup.stderr
+    chk2 = _alembic(["check"], url)
+    assert chk2.returncode == 0, chk2.stdout + chk2.stderr
+
+

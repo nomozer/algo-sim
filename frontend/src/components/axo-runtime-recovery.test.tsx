@@ -528,7 +528,7 @@ describe("AXO Master Continuation §4–§6: Root-Cause Runtime Recovery, Fault 
     expect(fullAppHtml).not.toContain('class="panel-controls"');
 
     // Mathematically contradictory Scene3D (`!mathVerification.valid`, `MINOR-R2-3`):
-    // - Keeps `#ws-dock`, `#dock-prob-statement`, and `#dock-trigger-badge` `"—"`, omits fake `#dock-steps-ul` / `"Mâu thuẫn dữ kiện"` placeholder
+    // - Keeps `#ws-dock`, `#dock-prob-statement`, and top-right `#ws-sim-action-bar` (`#btn-sim-info`), omits fake `#dock-steps-ul` / `"Mâu thuẫn dữ kiện"` placeholder
     // - Suppresses `#playback-pa-box` and `#floating-toolbar-3d`
     const chopSample = publicCatalog().find((s) => s.id === "thiet-dien-chop") ?? publicCatalog()[0]!;
     const contradictoryScene = structuredClone(
@@ -549,9 +549,11 @@ describe("AXO Master Continuation §4–§6: Root-Cause Runtime Recovery, Fault 
     expect(contradictionHtml).toContain("data-math-contradiction");
     expect(contradictionHtml).toContain('id="ws-dock"');
     expect(contradictionHtml).toContain('id="dock-prob-statement"');
+    expect(contradictionHtml).toContain('id="ws-sim-action-bar"');
+    expect(contradictionHtml).toContain('id="btn-sim-info"');
     expect(contradictionHtml).not.toContain('id="dock-steps-ul"');
     expect(contradictionHtml).not.toContain("Mâu thuẫn dữ kiện");
-    expect(contradictionHtml).toContain('<span class="dock-trigger-badge" id="dock-trigger-badge">—</span>');
+    expect(contradictionHtml).not.toContain('id="dock-trigger-badge"');
     expect(contradictionHtml).not.toContain('id="playback-pa-box"');
     expect(contradictionHtml).not.toContain('id="floating-toolbar-3d"');
   });

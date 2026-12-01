@@ -417,3 +417,38 @@ export function IconSidebarPanel() {
     </svg>
   );
 }
+
+/** Ba chấm ngang (More / Tùy chọn xuất mô phỏng) — P3.1. */
+export const IconMoreHorizontal = ({ size = 19, strokeWidth = 1.85, className }: IconProps) => (
+  <Svg size={size} strokeWidth={strokeWidth} className={className}>
+    <circle cx="5.5" cy="12" r="1.45" fill="currentColor" stroke="none" />
+    <circle cx="12" cy="12" r="1.45" fill="currentColor" stroke="none" />
+    <circle cx="18.5" cy="12" r="1.45" fill="currentColor" stroke="none" />
+  </Svg>
+);
+
+/** Mũi tên hướng lên khỏi khay (Chia sẻ mô phỏng) — P3.1. */
+export const IconShareTray = ({ size = 19, strokeWidth = 1.85, className }: IconProps) => (
+  <Svg size={size} strokeWidth={strokeWidth} className={className}>
+    <path d="M4 14.5v3.5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3.5" />
+    <path d="m16.5 7.5-4.5-4.5-4.5 4.5" />
+    <path d="M12 3v12" />
+  </Svg>
+);
+
+/** Tài liệu hình chữ nhật có các dòng ngang (Thông tin dựng hình) — P3.1. */
+export const IconConstructionInfo = ({ size = 19, strokeWidth = 1.85, className }: IconProps) => (
+  <Svg size={size} strokeWidth={strokeWidth} className={className}>
+    <rect x="4" y="3" width="16" height="18" rx="2.5" />
+    <path d="M8 8h8" />
+    <path d="M8 12h8" />
+    <path d="M8 16h5" />
+  </Svg>
+);
+
+export const IconCopy = ({ size = 16, strokeWidth = 1.85, className }: IconProps) => (
+  <Svg size={size} strokeWidth={strokeWidth} className={className}>
+    <rect x="9" y="9" width="11" height="11" rx="2" />
+    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+  </Svg>
+);

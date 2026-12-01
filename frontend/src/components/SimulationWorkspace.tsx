@@ -32,6 +32,16 @@ import { historyStore, touchServerHistory } from "../state/history";
 import { recoverCatalogScene3D } from "../data/offline-catalog";
 import { GEOMETRY_SAMPLES } from "../data/geometry-samples";
 import { HomeView } from "./HomeView";
+import { ShareSimulationDialog } from "./ShareSimulationDialog";
+import {
+  IconCheck,
+  IconClose,
+  IconConstructionInfo,
+  IconFileDoc,
+  IconImage,
+  IconMoreHorizontal,
+  IconShareTray,
+} from "./icons";
 import { IconSidebarCollapsedTrigger } from "./LeftSidebar";
 import { WorkspaceTabBar } from "./WorkspaceTabBar";
 import { TEN_TRANG } from "./TopNav";
@@ -124,9 +134,11 @@ import {
   GEOMETRY_WEBGL_FALLBACK,
   MathDisplay,
   Scene3DWorkspace,
+  type Scene3DExportHandle,
   type SceneCameraPose,
   type WebglLifecyclePhase,
 } from "../simulations/domains/geometry/scene3d-view";
+import { exportSimulationPng } from "../utils/simulation-export";
 import {
   loadLearnerRecoverySnapshot,
   saveLearnerRecoverySnapshot,
@@ -248,6 +260,8 @@ export function AxoWorkspaceV62({
   initialGeoCustomOpen = false,
   initialPaExpanded = false,
   unavailableOverride = null,
+  readOnlyShared = false,
+  sharedMeta = null,
 }: {
   scene: Scene3D;
   de?: string | null;
@@ -270,19 +284,26 @@ export function AxoWorkspaceV62({
     detail: string;
     onGoHome?: () => void;
   } | null;
+  readOnlyShared?: boolean;
+  sharedMeta?: {
+    shareId: string;
+    stepOverrides?: Record<string, string>;
+  } | null;
 }) {
-  const activeHistoryId = useAppStore((s) => s.activeHistoryId);
-  const activeSampleId = useAppStore((s) => s.activeSampleId);
+  const activeHistoryId = useAppStore((s) => (readOnlyShared ? null : s.activeHistoryId));
+  const activeSampleId = useAppStore((s) => (readOnlyShared ? null : s.activeSampleId));
   const authUser = useAuthStore((s) => s.user);
-  const canEditSteps = useAuthStore(canEditConstructionSteps);
+  const storeCanEditSteps = useAuthStore(canEditConstructionSteps);
+  const canEditSteps = !readOnlyShared && storeCanEditSteps;
 
   const problemSnapshotKey = useMemo(() => {
+    if (readOnlyShared) return "";
     if (activeSampleId) return `sample:${activeSampleId}`;
     if (activeHistoryId) return `history:${activeHistoryId}`;
     const cleanTitle = (tieuDe ?? "").trim().slice(0, 64);
     const cleanStatement = (de ?? "").trim().slice(0, 80);
     return cleanTitle || cleanStatement ? `inline:${cleanTitle}|${cleanStatement}` : "";
-  }, [activeSampleId, activeHistoryId, tieuDe, de]);
+  }, [readOnlyShared, activeSampleId, activeHistoryId, tieuDe, de]);
 
   const activeEditSessionId = useMemo(
     () =>
@@ -379,10 +400,14 @@ export function AxoWorkspaceV62({
   }, [activeEditSessionId, canEditSteps]);
 
   const hasActiveEditedScene = Boolean(
-    editedSceneState && editedSceneState.sessionId === activeEditSessionId,
+    !readOnlyShared && editedSceneState && editedSceneState.sessionId === activeEditSessionId,
   );
   const sceneKhung = hasActiveEditedScene ? editedSceneState!.scene : propSceneKhung;
-  const activeStepOverrides = hasActiveEditedScene ? editedSceneState!.overrides : {};
+  const activeStepOverrides = readOnlyShared
+    ? (sharedMeta?.stepOverrides ?? {})
+    : hasActiveEditedScene
+      ? editedSceneState!.overrides
+      : {};
 
   const preparedSceneResult = useMemo(() => {
     if (unavailableOverride) {
@@ -652,6 +677,243 @@ export function AxoWorkspaceV62({
   const geoCustomPopRef = useRef<HTMLDivElement>(null);
   const stepsListRef = useRef<HTMLUListElement>(null);
   const dockScrollRef = useRef<HTMLDivElement>(null);
+
+  const [infoPreviewOpen, setInfoPreviewOpen] = useState(false);
+  const [moreMenuOpen, setMoreMenuOpen] = useState(false);
+  const [shareDialogOpen, setShareDialogOpen] = useState(false);
+  const [exportBusyKind, setExportBusyKind] = useState<"png" | "pdf" | null>(null);
+  const [exportFeedback, setExportFeedback] = useState<{
+    kind: "error" | "ok";
+    message: string;
+  } | null>(null);
+  const sceneExportRef = useRef<Scene3DExportHandle | null>(null);
+  const actionBarRef = useRef<HTMLDivElement>(null);
+  const infoBtnRef = useRef<HTMLButtonElement>(null);
+  const moreBtnRef = useRef<HTMLButtonElement>(null);
+  const shareBtnRef = useRef<HTMLButtonElement>(null);
+  const infoPreviewRef = useRef<HTMLDivElement>(null);
+  const moreMenuRef = useRef<HTMLDivElement>(null);
+  const previewOpenTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const previewCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearPreviewTimers = useCallback(() => {
+    if (previewOpenTimerRef.current !== null) {
+      clearTimeout(previewOpenTimerRef.current);
+      previewOpenTimerRef.current = null;
+    }
+    if (previewCloseTimerRef.current !== null) {
+      clearTimeout(previewCloseTimerRef.current);
+      previewCloseTimerRef.current = null;
+    }
+  }, []);
+
+  const closeInfoPreviewNow = useCallback(() => {
+    clearPreviewTimers();
+    setInfoPreviewOpen(false);
+  }, [clearPreviewTimers]);
+
+  useEffect(() => {
+    if (!exportFeedback || exportFeedback.kind !== "ok" || typeof window === "undefined") {
+      return undefined;
+    }
+    const timer = window.setTimeout(() => {
+      setExportFeedback(null);
+    }, 4500);
+    return () => window.clearTimeout(timer);
+  }, [exportFeedback]);
+
+  const handleExportPng = async () => {
+    if (exportBusyKind !== null) return;
+    const handle = sceneExportRef.current;
+    if (!handle) {
+      setExportFeedback({
+        kind: "error",
+        message: "Khung mô phỏng 3D chưa sẵn sàng để xuất hình ảnh PNG.",
+      });
+      return;
+    }
+    const wasPlaying = dangPhat;
+    if (wasPlaying) {
+      setDangPhat(false);
+    }
+    setExportFeedback(null);
+    setExportBusyKind("png");
+    try {
+      await exportSimulationPng({
+        handle,
+        title: problemTitleText,
+        backgroundColor: "#FBFBF9",
+      });
+      setMoreMenuOpen(false);
+      setExportFeedback({
+        kind: "ok",
+        message: "Đã tải xuống hình ảnh PNG của mô phỏng.",
+      });
+    } catch (err) {
+      setExportFeedback({
+        kind: "error",
+        message: err instanceof Error ? err.message : "Không thể xuất hình ảnh PNG.",
+      });
+    } finally {
+      if (wasPlaying) {
+        setDangPhat(true);
+      }
+      setExportBusyKind(null);
+    }
+  };
+
+  const handleExportPdf = async () => {
+    if (exportBusyKind !== null) return;
+    const handle = sceneExportRef.current;
+    if (!handle) {
+      setExportFeedback({
+        kind: "error",
+        message: "Khung mô phỏng 3D chưa sẵn sàng để xuất tài liệu PDF.",
+      });
+      return;
+    }
+    const prevStepAnchor = tt.current_step;
+    const prevSelectedId = tt.selected_id;
+    const prevPlaying = dangPhat;
+    const finalAnchor = dsBuoc[dsBuoc.length - 1]?.anchor ?? buocHien;
+    const didSwitchStep = prevStepAnchor !== finalAnchor || prevSelectedId !== null;
+
+    setExportFeedback(null);
+    setExportBusyKind("pdf");
+    if (prevPlaying) {
+      setDangPhat(false);
+    }
+
+    try {
+      let capture;
+      try {
+        if (didSwitchStep) {
+          setTt((prev) => ({
+            ...prev,
+            current_step: finalAnchor,
+            selected_id: null,
+          }));
+          await new Promise<void>((resolve) => {
+            requestAnimationFrame(() =>
+              requestAnimationFrame(() => window.setTimeout(resolve, 160)),
+            );
+          });
+        }
+        capture = await handle.captureImage({
+          backgroundColor: "#FFFFFF",
+          maxDimension: 1800,
+        });
+      } finally {
+        if (didSwitchStep) {
+          setTt((prev) => ({
+            ...prev,
+            current_step: prevStepAnchor,
+            selected_id: prevSelectedId,
+          }));
+        }
+        if (prevPlaying) {
+          setDangPhat(true);
+        }
+      }
+
+      const imageBytes = new Uint8Array(await capture.blob.arrayBuffer());
+      const stepsForPdf = dsBuoc.map((b, idx) => {
+        const { tieuDeBuoc, stepNarration } = resolveStepDisplayMeta(b);
+        return {
+          stepNumber: idx + 1,
+          title: tieuDeBuoc,
+          description: stepNarration.conciseRationale,
+          evidence: stepNarration.detailedEvidence,
+        };
+      });
+
+      const finalGroups = buildStepEntityGroups(day, finalAnchor, {
+        hiddenAuxIds: anPhu,
+        hiddenAnswerIds: dapAnAn,
+        selectedId: null,
+        steps: dsBuoc,
+      });
+      const formatGroupItems = (
+        items: typeof finalGroups.primary,
+      ): string[] =>
+        items.slice(0, 12).map((item) => {
+          const tip = item.fullTooltip?.trim();
+          if (tip && tip !== item.shortLabel && !tip.startsWith(item.shortLabel)) {
+            return `${item.shortLabel}: ${tip}`;
+          }
+          if (tip && tip.length > item.shortLabel.length + 2) {
+            return tip;
+          }
+          return item.shortLabel;
+        });
+
+      const objectGroups = [
+        { heading: "Đối tượng chính", items: formatGroupItems(finalGroups.primary) },
+        { heading: "Ngữ cảnh hình học", items: formatGroupItems(finalGroups.context) },
+        { heading: "Đối tượng khác", items: formatGroupItems(finalGroups.other) },
+      ].filter((g) => g.items.length > 0);
+
+      const { exportSimulationPdf } = await import("../utils/simulation-document-export");
+      await exportSimulationPdf({
+        title: problemTitleText,
+        problemStatement: problemStatementText,
+        imageBytes,
+        imageWidth: capture.width,
+        imageHeight: capture.height,
+        steps: stepsForPdf,
+        objectGroups,
+        readOnlyShared,
+      });
+
+      setMoreMenuOpen(false);
+      setExportFeedback({
+        kind: "ok",
+        message: "Đã xuất tài liệu PDF hoàn chỉnh.",
+      });
+    } catch (err) {
+      setExportFeedback({
+        kind: "error",
+        message: err instanceof Error ? err.message : "Không thể xuất tài liệu PDF.",
+      });
+    } finally {
+      setExportBusyKind(null);
+    }
+  };
+
+  const scheduleInfoPreviewOpen = useCallback(() => {
+    if (!dockCollapsed || moreMenuOpen || shareDialogOpen) return;
+    clearPreviewTimers();
+    previewOpenTimerRef.current = setTimeout(() => {
+      previewOpenTimerRef.current = null;
+      setInfoPreviewOpen(true);
+    }, 140);
+  }, [clearPreviewTimers, dockCollapsed, moreMenuOpen, shareDialogOpen]);
+
+  const scheduleInfoPreviewClose = useCallback(() => {
+    if (previewOpenTimerRef.current !== null) {
+      clearTimeout(previewOpenTimerRef.current);
+      previewOpenTimerRef.current = null;
+    }
+    if (previewCloseTimerRef.current !== null) {
+      clearTimeout(previewCloseTimerRef.current);
+    }
+    previewCloseTimerRef.current = setTimeout(() => {
+      previewCloseTimerRef.current = null;
+      setInfoPreviewOpen(false);
+    }, 190);
+  }, []);
+
+  useEffect(() => {
+    if (!dockCollapsed) {
+      closeInfoPreviewNow();
+    }
+  }, [dockCollapsed, closeInfoPreviewNow]);
+
+  useEffect(() => {
+    return () => {
+      clearPreviewTimers();
+    };
+  }, [clearPreviewTimers]);
 
   const [stageWebglFailed, setStageWebglFailed] = useState(false);
   const [viewerBoundaryCrashed, setViewerBoundaryCrashed] = useState(false);
@@ -949,6 +1211,22 @@ export function AxoWorkspaceV62({
   useEffect(() => {
     const onPointerDown = (e: PointerEvent) => {
       const targetNode = e.target as Node;
+      if (
+        moreMenuOpen &&
+        moreMenuRef.current &&
+        !moreMenuRef.current.contains(targetNode) &&
+        !(moreBtnRef.current && moreBtnRef.current.contains(targetNode))
+      ) {
+        setMoreMenuOpen(false);
+      }
+      if (
+        infoPreviewOpen &&
+        infoPreviewRef.current &&
+        !infoPreviewRef.current.contains(targetNode) &&
+        !(infoBtnRef.current && infoBtnRef.current.contains(targetNode))
+      ) {
+        closeInfoPreviewNow();
+      }
       if (displayPopOpen && toolbarRef.current && !toolbarRef.current.contains(targetNode)) {
         setDisplayPopOpen(false);
       }
@@ -971,6 +1249,22 @@ export function AxoWorkspaceV62({
         target?.isContentEditable
       ) {
         if (e.key === "Escape") {
+          if (shareDialogOpen) {
+            setShareDialogOpen(false);
+            requestAnimationFrame(() => shareBtnRef.current?.focus());
+            return;
+          }
+          if (moreMenuOpen) {
+            setMoreMenuOpen(false);
+            requestAnimationFrame(() => moreBtnRef.current?.focus());
+            return;
+          }
+          if (infoPreviewOpen) {
+            const insidePreview = Boolean(infoPreviewRef.current?.contains(target));
+            closeInfoPreviewNow();
+            if (insidePreview) requestAnimationFrame(() => infoBtnRef.current?.focus());
+            return;
+          }
           if (geoCustomOpen) {
             setGeoCustomOpen(false);
             return;
@@ -979,6 +1273,20 @@ export function AxoWorkspaceV62({
             setDisplayPopOpen(false);
             return;
           }
+        }
+        return;
+      }
+      if (e.key === "Escape" && (shareDialogOpen || moreMenuOpen || infoPreviewOpen)) {
+        if (shareDialogOpen) {
+          setShareDialogOpen(false);
+          requestAnimationFrame(() => shareBtnRef.current?.focus());
+        } else if (moreMenuOpen) {
+          setMoreMenuOpen(false);
+          requestAnimationFrame(() => moreBtnRef.current?.focus());
+        } else if (infoPreviewOpen) {
+          const insidePreview = Boolean(target && infoPreviewRef.current?.contains(target));
+          closeInfoPreviewNow();
+          if (insidePreview) requestAnimationFrame(() => infoBtnRef.current?.focus());
         }
         return;
       }
@@ -997,7 +1305,7 @@ export function AxoWorkspaceV62({
         }
         return;
       }
-      if (target?.closest('button, [role="button"], a, summary')) {
+      if (target?.closest('button, [role="button"], [role="menu"], [role="menuitem"], [role="dialog"], a, summary')) {
         return;
       }
       if (!stageControlsInteractive) {
@@ -1021,6 +1329,10 @@ export function AxoWorkspaceV62({
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [
+    shareDialogOpen,
+    moreMenuOpen,
+    infoPreviewOpen,
+    closeInfoPreviewNow,
     displayPopOpen,
     geoCustomOpen,
     compactStage,
@@ -1746,6 +2058,7 @@ export function AxoWorkspaceV62({
                   relationHighlightIds={activeRelationHighlightIds}
                   locateRequest={locateRequest}
                   restoreCameraNonce={restoreCameraNonce}
+                  exportHandleRef={sceneExportRef}
                   onLocateFeedback={(fb) => {
                     setCanRestoreLocatedCamera(fb.canRestore);
                     if (
@@ -1856,30 +2169,278 @@ export function AxoWorkspaceV62({
             <span id="canvas-mobile-prob-text">{`Đề: ${problemTitleText}`}</span>
           </div>
 
-          {/* Study Dock Reopen Capsule Trigger */}
-          <button
-            type="button"
-            className={`study-dock-capsule-trigger${
-              dockCollapsed ? " visible is-visible" : ""
-            }`}
-            id="btn-reopen-dock-capsule"
-            title="Mở lại ngăn Học tập"
-            onClick={() => {
-              setDockCollapsed(false);
-            }}
+          {/* Top-right monochrome action bar + transient popovers (all inside stage-3d-box for Fullscreen parity) */}
+          <div
+            ref={actionBarRef}
+            className="ws-sim-action-bar"
+            id="ws-sim-action-bar"
+            role="toolbar"
+            aria-label="Hành động mô phỏng"
+            data-che-khung=""
           >
-            <svg className="reopen-chevron" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="m15 18-6-6 6-6" />
-            </svg>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
-              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
-            </svg>
-            <span>Học tập</span>
-            <span className="dock-trigger-badge" id="dock-trigger-badge">
-              {invalidSceneReason !== null || !mathVerification.valid ? "—" : `${buocHinh + 1}/${tong}`}
-            </span>
-          </button>
+            <button
+              ref={moreBtnRef}
+              type="button"
+              id="btn-sim-more"
+              className={`ws-sim-action-btn${moreMenuOpen ? " is-active" : ""}`}
+              title="Tùy chọn xuất mô phỏng"
+              aria-label="Tùy chọn xuất mô phỏng"
+              aria-haspopup="menu"
+              aria-expanded={moreMenuOpen}
+              aria-controls={moreMenuOpen ? "ws-more-menu" : undefined}
+              onClick={() => {
+                clearPreviewTimers();
+                setInfoPreviewOpen(false);
+                setShareDialogOpen(false);
+                setMoreMenuOpen((prev) => !prev);
+              }}
+            >
+              <IconMoreHorizontal size={19} strokeWidth={1.85} />
+            </button>
+
+            <button
+              ref={shareBtnRef}
+              type="button"
+              id="btn-sim-share"
+              className={`ws-sim-action-btn${shareDialogOpen ? " is-active" : ""}`}
+              title="Chia sẻ mô phỏng"
+              aria-label="Chia sẻ mô phỏng"
+              aria-haspopup="dialog"
+              aria-expanded={shareDialogOpen}
+              aria-controls={shareDialogOpen ? "ws-share-dialog" : undefined}
+              onClick={() => {
+                clearPreviewTimers();
+                setInfoPreviewOpen(false);
+                setMoreMenuOpen(false);
+                setShareDialogOpen((prev) => !prev);
+              }}
+            >
+              <IconShareTray size={19} strokeWidth={1.85} />
+            </button>
+
+            <button
+              ref={infoBtnRef}
+              type="button"
+              id="btn-sim-info"
+              className={`ws-sim-action-btn${!dockCollapsed || infoPreviewOpen ? " is-active" : ""}`}
+              title={dockCollapsed ? "Thông tin dựng hình" : "Đóng bảng thông tin dựng hình"}
+              aria-label={dockCollapsed ? "Mở bảng thông tin dựng hình" : "Đóng bảng thông tin dựng hình"}
+              aria-expanded={!dockCollapsed}
+              aria-controls="ws-dock"
+              onPointerEnter={(e) => {
+                if (e.pointerType !== "mouse") return;
+                scheduleInfoPreviewOpen();
+              }}
+              onPointerLeave={(e) => {
+                if (e.pointerType !== "mouse") return;
+                scheduleInfoPreviewClose();
+              }}
+              onClick={() => {
+                closeInfoPreviewNow();
+                setMoreMenuOpen(false);
+                setShareDialogOpen(false);
+                setDockCollapsed((prev) => !prev);
+              }}
+            >
+              <IconConstructionInfo size={19} strokeWidth={1.85} />
+            </button>
+          </div>
+
+          {/* Floating quick-preview popover on desktop hover when Study Dock is collapsed */}
+          {dockCollapsed && infoPreviewOpen && !moreMenuOpen && !shareDialogOpen && (
+            <div
+              ref={infoPreviewRef}
+              id="ws-info-preview-popover"
+              className="ws-info-preview-popover"
+              role="region"
+              aria-label="Xem nhanh thông tin dựng hình"
+              data-che-khung=""
+              onPointerEnter={(e) => {
+                if (e.pointerType !== "mouse") return;
+                clearPreviewTimers();
+              }}
+              onPointerLeave={(e) => {
+                if (e.pointerType !== "mouse") return;
+                scheduleInfoPreviewClose();
+              }}
+            >
+              <div className="ws-info-preview-head">
+                <span className="ws-info-preview-heading">Thông tin dựng hình</span>
+                <span className="ws-info-preview-counter" id="ws-info-preview-counter">
+                  {invalidSceneReason !== null || !mathVerification.valid ? "—" : `${buocHinh + 1}/${tong}`}
+                </span>
+              </div>
+
+              {problemStatementText && (
+                <p className="ws-info-preview-excerpt" id="ws-info-preview-excerpt">
+                  <MathDisplay text={problemStatementText} />
+                </p>
+              )}
+
+              {!shouldOmitDockConstructionSteps(simulationError) && dsBuoc.length > 0 && (
+                <ul className="ws-info-preview-steps" id="ws-info-preview-steps" aria-label="Danh sách các bước dựng">
+                  {dsBuoc.map((b) => {
+                    const { tieuDeBuoc, stepNarration } = resolveStepDisplayMeta(b);
+                    const isActiveStep = b.index === buocHinh;
+                    return (
+                      <li key={b.index} className="ws-info-preview-step-item">
+                        <button
+                          type="button"
+                          className={`ws-info-preview-step-btn${isActiveStep ? " is-active" : ""}`}
+                          aria-current={isActiveStep ? "step" : undefined}
+                          onClick={() => {
+                            setDangPhat(false);
+                            setStep(b.anchor);
+                          }}
+                        >
+                          <span className="ws-info-preview-step-num">{`${b.index + 1}.`}</span>
+                          <span className="ws-info-preview-step-body">
+                            <span className="ws-info-preview-step-title">
+                              <MathDisplay text={tieuDeBuoc} />
+                            </span>
+                            {isActiveStep && stepNarration.conciseRationale && (
+                              <span className="ws-info-preview-step-desc">
+                                <MathDisplay text={stepNarration.conciseRationale} />
+                              </span>
+                            )}
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+
+              {invalidSceneReason === null && mathVerification.valid && entityGroups.primary.length > 0 && (
+                <div className="ws-info-preview-entities" aria-label="Đối tượng liên quan tại bước hiện tại">
+                  <span className="ws-info-preview-entities-label">Đối tượng chính:</span>
+                  <div className="ws-info-preview-entities-list">
+                    {entityGroups.primary.slice(0, 4).map((item) => (
+                      <span key={item.id} className="ws-info-preview-entity-chip">
+                        {item.shortLabel}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* More menu (Xuất hình ảnh PNG / Xuất tài liệu PDF) */}
+          {moreMenuOpen && (
+            <div
+              ref={moreMenuRef}
+              id="ws-more-menu"
+              className="ws-more-menu"
+              role="menu"
+              aria-label="Tùy chọn xuất mô phỏng"
+              data-che-khung=""
+              onKeyDown={(e) => {
+                const items = Array.from(
+                  moreMenuRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled)') ?? [],
+                );
+                if (items.length === 0) return;
+                const curIdx = items.indexOf(document.activeElement as HTMLButtonElement);
+                if (e.key === "ArrowDown") {
+                  e.preventDefault();
+                  items[(curIdx + 1) % items.length]?.focus();
+                } else if (e.key === "ArrowUp") {
+                  e.preventDefault();
+                  items[(curIdx - 1 + items.length) % items.length]?.focus();
+                } else if (e.key === "Home") {
+                  e.preventDefault();
+                  items[0]?.focus();
+                } else if (e.key === "End") {
+                  e.preventDefault();
+                  items[items.length - 1]?.focus();
+                } else if (e.key === "Tab") {
+                  setMoreMenuOpen(false);
+                }
+              }}
+            >
+              <button
+                type="button"
+                id="btn-export-png"
+                className="ws-more-menu-item"
+                role="menuitem"
+                disabled={exportBusyKind !== null}
+                onClick={() => void handleExportPng()}
+              >
+                <IconImage size={16} strokeWidth={1.85} />
+                <span>{exportBusyKind === "png" ? "Đang xuất PNG…" : "Xuất hình ảnh PNG"}</span>
+              </button>
+              <button
+                type="button"
+                id="btn-export-pdf"
+                className="ws-more-menu-item"
+                role="menuitem"
+                disabled={exportBusyKind !== null}
+                onClick={() => void handleExportPdf()}
+              >
+                <IconFileDoc size={16} strokeWidth={1.85} />
+                <span>{exportBusyKind === "pdf" ? "Đang xuất PDF…" : "Xuất tài liệu PDF"}</span>
+              </button>
+              {exportFeedback && (
+                <div
+                  className={`ws-more-menu-feedback${exportFeedback.kind === "error" ? " is-error" : " is-ok"}`}
+                  role="status"
+                  aria-live="polite"
+                >
+                  {exportFeedback.kind === "ok" ? <IconCheck size={14} /> : null}
+                  <span>{exportFeedback.message}</span>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Share dialog host (inside stage-3d-box for Fullscreen support) */}
+          <ShareSimulationDialog
+            open={shareDialogOpen}
+            onClose={() => setShareDialogOpen(false)}
+            returnFocusEl={shareBtnRef.current}
+            title={problemTitleText}
+            problemStatement={problemStatementText}
+            scene={sceneKhung}
+            hybrid={hybrid}
+            routeDSimulation={routeDSimulation}
+            activeSampleId={activeSampleId}
+            activeHistoryId={activeHistoryId}
+            hasActiveEditedScene={hasActiveEditedScene}
+            editSessionId={activeEditSessionId}
+            stepOverrides={activeStepOverrides}
+            currentStepIndex={buocHinh}
+            cameraPose={latestCameraPoseRef.current}
+            readOnlyShared={readOnlyShared}
+            sharedShareId={sharedMeta?.shareId ?? null}
+          />
+
+          {exportFeedback && (
+            <div
+              id="ws-stage-export-toast"
+              className={`ws-stage-export-toast${exportFeedback.kind === "error" ? " is-error" : " is-ok"}`}
+              role="status"
+              aria-live="polite"
+            >
+              {exportFeedback.kind === "ok" ? <IconCheck size={14} /> : null}
+              <span>{exportFeedback.message}</span>
+              <button
+                type="button"
+                id="btn-dismiss-export-toast"
+                aria-label="Đóng thông báo xuất"
+                onClick={() => setExportFeedback(null)}
+                style={{
+                  border: "none",
+                  background: "transparent",
+                  color: "inherit",
+                  padding: "2px",
+                  display: "inline-flex",
+                  cursor: "pointer",
+                }}
+              >
+                <IconClose size={13} strokeWidth={2} />
+              </button>
+            </div>
+          )}
 
           {/* ── PLAYBACK P-A CAPSULE (BOTTOM-LEFT OF STAGE) ───────────────── */}
           {stageControlsInteractive && (
@@ -2578,21 +3139,12 @@ export function AxoWorkspaceV62({
                       Mẫu kiểm thử kỹ thuật
                     </span>
                   )}
+                  {readOnlyShared && (
+                    <span className="dock-shared-readonly-tag" id="dock-shared-readonly-tag">
+                      Chỉ xem
+                    </span>
+                  )}
                 </span>
-                <button
-                  type="button"
-                  className="dock-collapse-pill-btn"
-                  id="btn-collapse-dock"
-                  title="Thu gọn bảng Học tập"
-                  onClick={() => {
-                    setDockCollapsed(true);
-                  }}
-                >
-                  <span>Thu gọn</span>
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="m9 18 6-6-6-6" />
-                  </svg>
-                </button>
               </div>
               <div className="problem-statement" id="dock-prob-statement" data-statement-source={deSource}>
                 <MathDisplay text={problemStatementText} />

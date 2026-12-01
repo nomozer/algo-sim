@@ -9900,7 +9900,7 @@ body:has(.app-root.la-tap-trung) {
   position: absolute;
   top: 14px;
   left: 10px;
-  right: 168px;
+  right: 158px;
   z-index: 22;
   background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(8px);
@@ -9917,81 +9917,508 @@ body:has(.app-root.la-tap-trung) {
   pointer-events: none;
 }
 
-/* ── 3. STUDY DOCK CAPSULE REOPEN TRIGGER (‹ Học tập) ───────────────────── */
-.study-dock-capsule-trigger {
+/* ── 3. TOP-RIGHT SIMULATION ACTION BAR & OVERLAYS (P3, P4, P11, P13) ──────── */
+.ws-sim-action-bar {
   position: absolute;
-  top: 14px;
-  right: 14px;
-  z-index: 24;
-  padding: 5px 12px 5px 9px;
-  border-radius: var(--rounded-full);
-  background: #FFFFFF;
-  border: 1px solid var(--hairline);
-  box-shadow: var(--shadow-soft);
-  color: var(--ink-secondary);
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-  display: none;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
-}
-
-.study-dock-capsule-trigger svg {
-  width: 14px;
-  height: 14px;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  flex-shrink: 0;
-}
-
-.study-dock-capsule-trigger svg.reopen-chevron,
-.reopen-chevron {
-  width: 13px;
-  height: 13px;
-  color: var(--ink-muted);
-}
-
-.dock-trigger-badge {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--primary-active);
-  background: #e8f2fd;
-  padding: 1px 6px;
-  border-radius: var(--rounded-full);
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-  flex-shrink: 0;
-}
-
-.axo-body.dock-collapsed .study-dock-capsule-trigger,
-.study-dock-capsule-trigger.visible,
-.study-dock-capsule-trigger.is-visible {
+  top: 12px;
+  right: 12px;
+  z-index: 28;
   display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: transparent;
 }
 
-.study-dock-capsule-trigger:hover {
-  background: var(--canvas-soft);
-  border-color: #d5d2cc;
+.ws-sim-action-btn {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.ws-sim-action-btn:hover {
+  background: rgba(15, 23, 42, 0.06);
   color: var(--ink);
-  transform: none;
 }
 
-.study-dock-capsule-trigger:focus-visible {
+.ws-sim-action-btn:active {
+  background: rgba(15, 23, 42, 0.11);
+  color: var(--ink);
+}
+
+.ws-sim-action-btn.is-active {
+  background: rgba(15, 23, 42, 0.08);
+  color: var(--ink);
+}
+
+.ws-sim-action-btn:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
-.study-dock-capsule-trigger .trigger-chevron {
-  font-size: 15px;
-  line-height: 1;
-  font-weight: 700;
+@media (pointer: coarse) {
+  .ws-sim-action-btn {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ws-sim-action-btn,
+  .ws-info-preview-step-btn,
+  .ws-more-menu-item {
+    transition: none;
+  }
+}
+
+.ws-info-preview-popover {
+  position: absolute;
+  top: 56px;
+  right: 12px;
+  z-index: 29;
+  width: min(328px, calc(100% - 24px));
+  max-height: min(410px, calc(100% - 120px));
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--hairline);
+  border-radius: var(--rounded-lg, 12px);
+  box-shadow: var(--shadow-elevated);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+  color: var(--ink);
+}
+
+.ws-info-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ws-info-preview-heading {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.ws-info-preview-counter {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ws-info-preview-excerpt {
+  margin: 0;
+  font-size: 12.2px;
+  line-height: 1.45;
+  color: var(--ink-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.ws-info-preview-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+}
+
+.ws-info-preview-step-item {
+  margin: 0;
+  padding: 0;
+}
+
+.ws-info-preview-step-btn {
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  padding: 6px 8px;
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-family: inherit;
+  cursor: pointer;
+  color: var(--ink-secondary);
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.ws-info-preview-step-btn:hover {
+  background: var(--canvas-soft);
+  color: var(--ink);
+}
+
+.ws-info-preview-step-btn.is-active {
+  background: var(--canvas-soft);
+  color: var(--ink);
+}
+
+.ws-info-preview-step-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -1px;
+}
+
+.ws-info-preview-step-num {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+  min-width: 18px;
+}
+
+.ws-info-preview-step-btn.is-active .ws-info-preview-step-num {
+  color: var(--primary);
+}
+
+.ws-info-preview-step-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ws-info-preview-step-title {
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.38;
+}
+
+.ws-info-preview-step-btn.is-active .ws-info-preview-step-title {
+  font-weight: 600;
+}
+
+.ws-info-preview-step-desc {
+  font-size: 11.8px;
+  line-height: 1.4;
+  color: var(--ink-muted);
+}
+
+.ws-info-preview-entities {
+  padding-top: 8px;
+  border-top: 1px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ws-info-preview-entities-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.ws-info-preview-entities-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.ws-info-preview-entity-chip {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  background: var(--canvas-soft);
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  padding: 2px 7px;
+}
+
+.ws-more-menu {
+  position: absolute;
+  top: 56px;
+  right: 12px;
+  z-index: 32;
+  min-width: 214px;
+  max-width: calc(100% - 24px);
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--hairline);
+  border-radius: var(--rounded-lg, 12px);
+  box-shadow: var(--shadow-elevated);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ws-more-menu-item {
+  width: 100%;
+  min-height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 7px 10px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.ws-more-menu-item:hover:not(:disabled) {
+  background: var(--canvas-soft);
+}
+
+.ws-more-menu-item:disabled {
+  opacity: 0.56;
+  cursor: wait;
+}
+
+.ws-more-menu-item:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -1px;
+}
+
+.ws-more-menu-feedback,
+.ws-stage-export-toast {
+  font-size: 12px;
+  line-height: 1.4;
+  padding: 7px 10px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ws-stage-export-toast {
+  position: absolute;
+  top: 58px;
+  right: 12px;
+  z-index: 31;
+  max-width: min(320px, calc(100% - 24px));
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-soft);
+  color: var(--ink);
+}
+
+.ws-more-menu-feedback.is-error,
+.ws-stage-export-toast.is-error {
+  border-color: #f2c6c2;
+  background: #fdf4f3;
+  color: #9b1c1c;
+}
+
+.ws-more-menu-feedback.is-ok,
+.ws-stage-export-toast.is-ok {
+  border-color: #cde8d5;
+  background: #f3faf5;
+  color: #166534;
+}
+
+.ws-share-dialog-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 36;
+  background: rgba(15, 23, 42, 0.24);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.ws-share-dialog {
+  width: min(420px, 100%);
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--hairline);
+  border-radius: var(--rounded-lg, 12px);
+  box-shadow: var(--shadow-elevated);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: var(--ink);
+}
+
+.ws-share-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ws-share-dialog-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.ws-share-dialog-close {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.ws-share-dialog-close:hover {
+  background: var(--canvas-soft);
+  color: var(--ink);
+}
+
+.ws-share-dialog-close:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.ws-share-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ws-share-status-card {
+  background: var(--canvas-soft);
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ws-share-status-badge {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.ws-share-status-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.48;
+  color: var(--ink-secondary);
+}
+
+.ws-share-link-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ws-share-link-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  background: var(--canvas-soft);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12.5px;
+}
+
+.ws-share-primary-btn,
+.ws-share-secondary-btn,
+.ws-share-danger-btn {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.ws-share-primary-btn {
+  border: 0;
+  background: var(--primary);
+  color: var(--on-primary, #ffffff);
+}
+
+.ws-share-primary-btn:hover:not(:disabled) {
+  background: var(--primary-active);
+}
+
+.ws-share-secondary-btn {
+  border: 1px solid var(--hairline);
+  background: var(--surface, #ffffff);
+  color: var(--ink);
+}
+
+.ws-share-secondary-btn:hover:not(:disabled) {
+  background: var(--canvas-soft);
+}
+
+.ws-share-danger-btn {
+  border: 1px solid #f2c6c2;
+  background: #fff5f5;
+  color: #b42318;
+}
+
+.ws-share-danger-btn:hover:not(:disabled) {
+  background: #fee4e2;
+}
+
+.ws-share-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.ws-share-feedback-note {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-secondary);
+}
+
+.ws-share-feedback-note.is-error {
+  color: #b42318;
+}
+
+.dock-shared-readonly-tag {
+  margin-left: 8px;
+  padding: 2px 7px;
+  border-radius: var(--rounded-full);
+  background: var(--canvas-soft);
+  border: 1px solid var(--hairline);
+  font-size: 10.8px;
+  font-weight: 600;
+  letter-spacing: 0;
   color: var(--ink-muted);
 }
 
@@ -11347,54 +11774,6 @@ body:has(.app-root.la-tap-trung) {
   white-space: nowrap;
 }
 
-.dock-collapse-pill-btn {
-  height: 26px;
-  padding: 0 7px 0 9px;
-  border-radius: var(--rounded-full);
-  border: 1px solid var(--hairline);
-  background: var(--canvas-soft);
-  color: var(--ink-secondary);
-  font-family: inherit;
-  font-size: 11.2px;
-  font-weight: 500;
-  white-space: nowrap;
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 2.5px;
-  cursor: pointer;
-  transition: background-color 0.13s ease, border-color 0.13s ease, color 0.13s ease;
-}
-
-.dock-collapse-pill-btn svg {
-  width: 12.5px;
-  height: 12.5px;
-  stroke: currentColor;
-  stroke-width: 1.9;
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  flex-shrink: 0;
-}
-
-.dock-collapse-pill-btn:hover {
-  background: #EAE8E3;
-  border-color: #d5d2cc;
-  color: var(--ink);
-}
-
-.dock-collapse-pill-btn:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 1px;
-}
-
-.dock-collapse-pill-btn .collapse-chevron {
-  font-size: 13px;
-  line-height: 1;
-  font-weight: 700;
-  color: var(--ink-muted);
-}
-
 .dock-scroll {
   flex: 1 1 auto;
   overflow-y: auto;
@@ -12510,11 +12889,15 @@ body:has(.app-root.la-tap-trung) {
     max-height: min(210px, calc(50dvh - 104px));
   }
 
-  .study-dock-capsule-trigger {
+  .ws-sim-action-bar {
     top: 10px;
-    right: 10px;
-    padding: 4px 10px 4px 8px;
-    font-size: 11.5px;
+    right: 8px;
+  }
+
+  .ws-info-preview-popover,
+  .ws-more-menu {
+    top: 54px;
+    right: 8px;
   }
 
   .stage-3d {
@@ -20019,12 +20402,6 @@ body:has(.app-root.la-tap-trung) {
   width: var(--axo-dock-w);
 }
 
-.dock-collapse-pill-btn {
-  height: 27px;
-  padding: 0 8px 0 10px;
-  font-size: 11.5px;
-}
-
 .dock-sec-title {
   font-size: 11.5px;
   font-weight: 700;
@@ -20236,12 +20613,6 @@ body:has(.app-root.la-tap-trung) {
   .dock-scroll {
     padding: 12px 16px 16px;
     gap: 12px;
-  }
-
-  .dock-collapse-pill-btn {
-    height: 26px;
-    padding: 0 7px 0 8.5px;
-    font-size: 11px;
   }
 
   .problem-statement {
@@ -20834,7 +21205,6 @@ html::-webkit-scrollbar {
 .context-action-pill:focus:not(:focus-visible),
 .context-card-close:focus:not(:focus-visible),
 .pa-btn:focus:not(:focus-visible),
-.dock-collapse-pill-btn:focus:not(:focus-visible),
 .btn-change-prob:focus:not(:focus-visible),
 .auth-brand-link:focus:not(:focus-visible),
 .auth-link-btn:focus:not(:focus-visible),
@@ -20861,7 +21231,6 @@ html::-webkit-scrollbar {
 .context-action-pill:focus-visible,
 .context-card-close:focus-visible,
 .pa-btn:focus-visible,
-.dock-collapse-pill-btn:focus-visible,
 .btn-change-prob:focus-visible,
 .auth-brand-link:focus-visible,
 .auth-link-btn:focus-visible,

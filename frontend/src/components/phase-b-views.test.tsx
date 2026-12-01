@@ -335,7 +335,12 @@ describe("Axo V2.7 Phase B — Header Logo, Homepage, Library & History (P3–P8
     expect(wsHtml).toContain('id="stage-3d-box"');
     expect(wsHtml).toContain('id="stage-spatial-grid"');
     expect(wsHtml).toContain('class="ws-scene3d-host"');
-    expect(wsHtml).toContain('id="btn-reopen-dock-capsule"');
+    expect(wsHtml).toContain('id="ws-sim-action-bar"');
+    expect(wsHtml).toContain('id="btn-sim-more"');
+    expect(wsHtml).toContain('id="btn-sim-share"');
+    expect(wsHtml).toContain('id="btn-sim-info"');
+    expect(wsHtml).not.toContain('id="btn-reopen-dock-capsule"');
+    expect(wsHtml).not.toContain('id="dock-trigger-badge"');
 
     // 3. Playback P-A Capsule
     expect(wsHtml).toContain('id="playback-pa-box"');
@@ -377,7 +382,7 @@ describe("Axo V2.7 Phase B — Header Logo, Homepage, Library & History (P3–P8
     // 5. Unified Study Dock (#ws-dock) — Phase C.1 P6.6: không còn nút trùng lặp #btn-toggle-prob-sec
     expect(wsHtml).toContain('id="ws-dock"');
     expect(wsHtml).not.toContain('id="btn-toggle-prob-sec"');
-    expect(wsHtml).toContain('id="btn-collapse-dock"');
+    expect(wsHtml).not.toContain('id="btn-collapse-dock"');
     expect(wsHtml).toContain('id="dock-prob-statement"');
     expect(wsHtml).toContain('id="dock-context-object-mount"');
     expect(wsHtml).toContain('id="dock-steps-counter"');
@@ -746,16 +751,16 @@ describe("Axo V2.7 Phase B — Header Logo, Homepage, Library & History (P3–P8
     expect(wsHtml).toContain('id="pa-play-icon"');
     expect(wsHtml).toContain('points="6 4 20 12 6 20 6 4"');
 
-    // P2: Nút mở lại Study Dock dùng đúng `svg.reopen-chevron` + open book SVG + `#dock-trigger-badge`
-    expect(wsHtml).toContain('id="btn-reopen-dock-capsule"');
-    expect(wsHtml).toContain('class="reopen-chevron"');
-    expect(wsHtml).toContain('d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"');
-    expect(wsHtml).toContain('d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"');
-    expect(wsHtml).toContain('class="dock-trigger-badge" id="dock-trigger-badge">1/10<');
-    expect(wsHtml).not.toContain('class="dock-reopen-chevron"');
+    // P2: Nhóm hành động góc trên phải thống nhất (#ws-sim-action-bar: More -> Share -> Construction Info), loại bỏ capsule Học tập & nút Thu gọn cũ
+    expect(wsHtml).toContain('id="ws-sim-action-bar"');
+    expect(wsHtml).toContain('id="btn-sim-more"');
+    expect(wsHtml).toContain('id="btn-sim-share"');
+    expect(wsHtml).toContain('id="btn-sim-info"');
+    expect(wsHtml).not.toContain('id="btn-reopen-dock-capsule"');
+    expect(wsHtml).not.toContain('id="dock-trigger-badge"');
 
-    // P3: Nút thu gọn Study Dock, thu gọn Floating Toolbar, và header Tùy chỉnh hình khớp HTML V2.7
-    expect(wsHtml).toContain('class="dock-collapse-pill-btn" id="btn-collapse-dock"');
+    // P3: Không còn #btn-collapse-dock; giữ nguyên nút thu gọn Floating Toolbar và header Tùy chỉnh hình
+    expect(wsHtml).not.toContain('id="btn-collapse-dock"');
     expect(wsHtml).toContain('class="tb-collapse-btn" id="btn-tb-collapse"');
     expect(wsHtml).toContain('class="geo-custom-scene-chip" id="geo-custom-scene-chip"');
   });

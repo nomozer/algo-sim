@@ -1502,6 +1502,8 @@ def delete_learning_history_item(
     history_key: str, caller: Caller = Depends(get_caller)
 ):
     """Xóa một mục lịch sử tự học của người dùng hiện tại."""
+    from app.sharing.service import revoke_shares_for_source
+
     user = caller.require_user()
     row = caller.db.execute(
         select(LearningHistoryEntry).where(
@@ -1511,6 +1513,7 @@ def delete_learning_history_item(
     ).scalar_one_or_none()
     if row is None:
         raise HTTPException(404, "Không tìm thấy mục lịch sử.")
+    revoke_shares_for_source(caller.db, user.id, history_key)
     caller.db.delete(row)
     return {"ok": True}
 
@@ -1518,6 +1521,8 @@ def delete_learning_history_item(
 @router.delete("/history")
 def clear_learning_history(caller: Caller = Depends(get_caller)):
     """Xóa toàn bộ lịch sử tự học của người dùng hiện tại."""
+    from app.sharing.service import revoke_history_shares_for_user
+
     user = caller.require_user()
     rows = (
         caller.db.execute(
@@ -1528,6 +1533,7 @@ def clear_learning_history(caller: Caller = Depends(get_caller)):
         .scalars()
         .all()
     )
+    revoke_history_shares_for_user(caller.db, user.id)
     count = len(rows)
     for r in rows:
         caller.db.delete(r)
@@ -2862,6 +2868,8 @@ def admin_update_user(
 
 def _delete_user_records(db, u: User) -> tuple[str, str]:
     """Xóa sạch dữ liệu gắn với một tài khoản (cùng chính sách cho xóa đơn và xóa hàng loạt)."""
+    from app.sharing.service import delete_shares_for_user
+
     target_email = u.email
     target_name = u.display_name
     uid = u.id
@@ -2871,6 +2879,7 @@ def _delete_user_records(db, u: User) -> tuple[str, str]:
     db.execute(delete(AdminNotificationState).where(AdminNotificationState.admin_user_id == uid))
     db.execute(delete(UserAccountMeta).where(UserAccountMeta.user_id == uid))
     db.execute(delete(LearningHistoryEntry).where(LearningHistoryEntry.user_id == uid))
+    delete_shares_for_user(db, uid)
     db.delete(u)
     return target_email, target_name
 
