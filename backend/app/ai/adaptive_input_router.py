@@ -359,9 +359,7 @@ class LocalFirstHybridExtractor(Extractor):
         self.used_fallback: bool = False
 
     def _is_fallback_allowed(self) -> bool:
-        if self._allow_live_ai is not None:
-            return self._allow_live_ai
-        return os.environ.get("ALLOW_LIVE_AI", "1") != "0"
+        return bool(self._allow_live_ai is True and self.fallback_extractor is not None)
 
     def extract(self, problem_text: str) -> dict[str, Any] | None:
         local_res = (
@@ -463,9 +461,7 @@ def route_text_input(
     local_ms = local_res.parse_latency_ms
     eff_policy = policy if policy is not None else hybrid_offline_policy({"HYBRID_ROUTE_D_PREVIEW": "1"})
 
-    is_fallback_allowed = (
-        allow_live_ai if allow_live_ai is not None else (os.environ.get("ALLOW_LIVE_AI", "1") != "0")
-    )
+    is_fallback_allowed = bool(allow_live_ai is True and fallback_extractor is not None)
 
     # Case 1: Out-of-scope non-geometry rejected at local domain gate (`0` AI calls)
     if local_res.status == LOCAL_PARSE_UNSUPPORTED and local_res.reason_code == "GATE_OUT_OF_SCOPE":

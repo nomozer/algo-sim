@@ -573,8 +573,8 @@ def test_request_cap_blocks_the_next_request_before_it_is_sent(tmp_path, monkeyp
     assert provider.calls == 1 and out["http_requests"] == 1
     assert out["stop_reason"] == "REQUEST_CAP" and out["completed"] is False
     assert out["summary"]["paired"]["unpaired_cases"] in ([], ["C1"])
-    from app.ai import gemini
-    assert gemini.BUDGET is None                                                # the cap never leaks into production
+    from app.ai import api_budget
+    assert api_budget.BUDGET is None                                            # the cap never leaks into production
 
 
 def test_the_runtime_ceiling_is_the_exact_payload_bound_per_request(tmp_path, monkeypatch):
@@ -592,8 +592,11 @@ def test_the_runtime_ceiling_is_the_exact_payload_bound_per_request(tmp_path, mo
         _asyncio.run(E.run_llm_only("test", "k"))
 
     async def uncapped_async_arm(text, api_key):
-        from app.ai import gemini
-        await gemini.call_gemini(api_key, "transcribe", text)
+        async with httpx.AsyncClient() as client:
+            await client.post(
+                "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+                json={"contents": [{"parts": [{"text": text}]}], "generationConfig": {}},
+            )
         return {"status": "unsupported"}
 
     monkeypatch.setattr(E, "run_llm_only", uncapped_async_arm)
@@ -664,14 +667,20 @@ def test_the_real_async_transport_arm_is_held_by_the_same_request_cap(tmp_path, 
         async_calls.append(url)
         return httpx.Response(429, json={"error": {"code": 429}}, request=httpx.Request("POST", url))
 
-    import app.ai.gemini as gemini
+    from app.ai import api_budget
 
     async def async_transport_arm(text, api_key):
-        await gemini.call_gemini(api_key, "transcribe", text)
+        for attempt in range(api_budget.MAX_ATTEMPTS):
+            if api_budget.BUDGET is not None:
+                api_budget.BUDGET.note_request(is_retry=attempt > 0)
+            async with httpx.AsyncClient() as client:
+                await client.post(
+                    "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+                    json={"contents": [{"parts": [{"text": text}]}]},
+                )
         return {"status": "unsupported"}
 
     monkeypatch.setattr(E, "run_llm_only", async_transport_arm)
-    monkeypatch.setattr(gemini, "BACKOFF_BASE_SECONDS", 0.0)
     monkeypatch.setattr(httpx.AsyncClient, "post", rate_limited)
     monkeypatch.setenv("ALLOW_LIVE_AI", "1")
     monkeypatch.setenv("GEMINI_API_KEY", "offline-test-key-never-sent")

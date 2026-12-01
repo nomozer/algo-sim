@@ -20,8 +20,7 @@ from app.ai import fact_extraction, function_calling
 from app.ai.adaptive_input_router import route_text_input
 from app.ai.hybrid_offline import (
     hybrid_offline_policy,
-    prepare_local_first_hybrid,
-    resolve_hybrid_gemini_model,
+    prepare_local_slm_v9_hybrid,
     run_hybrid_offline,
 )
 from app.ai.local_geometry_parser import LOCAL_PARSE_COMPLETE, parse_geometry_problem_locally
@@ -676,7 +675,7 @@ def test_stale_141_route_d_cache_row_is_invalidated_and_recomputed_under_142(mon
         "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2, SA vuông góc với (ABCD), SA = 3. "
         "Tính độ dài đoạn thẳng nối trực tâm của tam giác SBD với tâm đường tròn ngoại tiếp tam giác SBD."
     )
-    key = prepare_local_first_hybrid(t_t1, model=resolve_hybrid_gemini_model()).cache_key
+    key = prepare_local_slm_v9_hybrid(t_t1, mode_tag="local-only-scoped").cache_key
     stale_envelope = {
         "schema_version": next(iter(M.SUPPORTED_VERSIONS)),
         "envelope": {
@@ -704,7 +703,7 @@ def test_stale_141_route_d_cache_row_is_invalidated_and_recomputed_under_142(mon
         )
         s.commit()
 
-    monkeypatch.setenv("HYBRID_ROUTE_MODE", "local-first")
+    monkeypatch.delenv("HYBRID_ROUTE_MODE", raising=False)
     monkeypatch.setenv("ALLOW_LIVE_AI", "0")
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     try:

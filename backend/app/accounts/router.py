@@ -786,16 +786,14 @@ def finalize_analysis_usage(r: UsageReservation, served: bool) -> None:
                        r.ledger_id, served)
 
 
-def _configured_gemini_model_id() -> str:
-    env_override = os.getenv("GEMINI_MODEL", "").strip()
-    if env_override:
-        return env_override
+def _configured_local_model_id() -> str:
     try:
-        from ..ai import gemini as gemini_mod
+        from ..ai.local_slm_runtime import resolve_local_slm_model_spec
 
-        return str(getattr(gemini_mod, "MODEL", "gemini-2.5-flash") or "gemini-2.5-flash")
+        spec = resolve_local_slm_model_spec(os.getenv("LOCAL_SLM_MODEL") or "v9-active")
+        return str(getattr(spec, "model_id", None) or getattr(spec, "model_key", "qwen3-0.6b-axo-v9-q4_k_m"))
     except Exception:
-        return "gemini-2.5-flash"
+        return "qwen3-0.6b-axo-v9-q4_k_m"
 
 
 def _sum_usage_snapshot(snapshot: dict[str, dict[str, int]] | None) -> dict[str, int]:
@@ -882,7 +880,7 @@ def record_analyze_telemetry(
                 role=role_str,
                 outcome=outcome,
                 cached=cached,
-                model_id=_configured_gemini_model_id(),
+                model_id=_configured_local_model_id(),
                 latency_ms=max(0, int(latency_ms)),
                 tokens_measured=tokens_measured,
                 input_tokens=input_tok if tokens_measured else 0,
@@ -1658,8 +1656,16 @@ def admin_overview(caller: Caller = Depends(get_caller)):
     student_count = len(student_users)
     teacher_count = len(teacher_users)
     admin_count = len(admin_users)
-    ai_configured = bool(os.getenv("GEMINI_API_KEY", "").strip())
-    configured_model_id = _configured_gemini_model_id()
+    try:
+        from ..ai.hybrid_offline import local_slm_ready_status
+        from ..main import hybrid_route_mode
+
+        _local_stat = local_slm_ready_status(os.environ, hybrid_route_mode())
+        ai_configured = bool(_local_stat.get("localSlmReady")) or hybrid_route_mode() == "staging-replay"
+        configured_model_id = str(_local_stat.get("localSlmModel") or _configured_local_model_id())
+    except Exception:
+        ai_configured = False
+        configured_model_id = _configured_local_model_id()
 
     now_utc = datetime.now(timezone.utc)
     today_date = now_utc.date()

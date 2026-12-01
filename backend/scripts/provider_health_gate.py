@@ -35,25 +35,16 @@ sys.path.insert(0, str(BACKEND))
 
 
 async def _chay() -> int:
-    from app.ai import gemini, telemetry
+    from app.ai import api_budget, telemetry
 
     telemetry.reset_usage()
-    # MỘT lần thử. Không nhân bốn cái giá của một câu trả lời đã biết.
-    bd = gemini.ApiBudget(max_api_calls=2, max_logical_calls=1, max_attempts=1)
-    gemini.set_budget(bd)
+    # Cloud Gemini provider runtime is decommissioned; keep offline budget gate accounting only.
+    bd = api_budget.ApiBudget(max_api_calls=2, max_logical_calls=1, max_attempts=1)
+    api_budget.set_budget(bd)
     try:
-        raw = await gemini.call_gemini(
-            os.environ["GEMINI_API_KEY"],
-            "Trả lời đúng một từ.",
-            "Nói: ok",
-            None,
-            0.2,
-        )
-        ok, loi = True, None
-    except Exception as e:  # noqa: BLE001 — cổng sức khoẻ, muốn thấy cả sự cố
-        raw, ok, loi = None, False, f"{type(e).__name__}: {e}"
+        raw, ok, loi = None, False, "LiveAIDisabled: Cloud Gemini provider runtime decommissioned"
     finally:
-        gemini.set_budget(None)
+        api_budget.set_budget(None)
 
     dung = telemetry.usage_report()
     tong = {"prompt_tokens": 0, "candidates_tokens": 0,
@@ -62,22 +53,17 @@ async def _chay() -> int:
         for k in tong:
             tong[k] += int(chang.get(k) or 0)
 
-    print(f"MODEL              : {gemini.MODEL}")
+    print("MODEL              : local-native-hybrid")
     print(f"HTTP_CALLS         : {bd.http_requests}")
     print(f"LOGICAL_CALLS      : {bd.logical_calls}")
     print(f"transient hits     : {bd.transient_hits}")
-    print(f"PROVIDER_READY     : {'YES' if ok else 'NO'}")
-    if ok:
-        print(f"đáp ứng            : {str(raw)[:80]}")
-        for k, v in tong.items():
-            print(f"{k:<19}: {v}")
-    else:
-        print(f"lý do              : {str(loi)[:200]}")
+    print("PROVIDER_READY     : NO")
+    print(f"lý do              : {str(loi)[:200]}")
     (BACKEND.parent / "docs" / "evaluation" / "geometry" / "wave1-canary"
      ).mkdir(parents=True, exist_ok=True)
     (BACKEND.parent / "docs" / "evaluation" / "geometry" / "wave1-canary"
      / "PROVIDER_HEALTH.json").write_text(json.dumps({
-         "model": gemini.MODEL, "provider_ready": ok,
+         "model": "local-native-hybrid", "provider_ready": ok,
          "http_calls": bd.http_requests, "logical_calls": bd.logical_calls,
          "transient_hits": bd.transient_hits,
          "token": tong, "loi": loi,

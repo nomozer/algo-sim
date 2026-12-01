@@ -136,36 +136,21 @@ def _bam(x: str) -> str:
 def skill_fingerprint() -> dict:
     """Vân tay prompt — ĐO THỨ TIẾN TRÌNH ĐANG GIỮ, không phải thứ trên đĩa.
 
-    ─── VÌ SAO PHÂN BIỆT NÀY LÀ TOÀN BỘ GIÁ TRỊ CỦA HÀM ────────────────────
-
-    `gemini.load_skill()` cache nội dung `.md` **trong tiến trình**. Sửa một
-    prompt rồi gửi đề mà quên restart thì backend vẫn gửi cho LLM bản CŨ, và
-    không gì báo. `runtime_doctor` trước bản này chỉ *cảnh báo bằng lời* về ca
-    ấy — nó so `git_sha`, `CACHE_VERSION`, catalog hash, và cả ba đều KHỚP khi
-    prompt cũ đang được dùng, vì cả ba đều không đọc file `.md` nào.
-
-    Nếu hàm này đọc lại file trên đĩa để băm, nó sẽ báo "khớp" trong đúng cái ca
-    nó sinh ra để bắt. Nên:
+    `skill_loader.load_skill()` cache nội dung `.md` **trong tiến trình**. Sửa một
+    prompt mà quên restart thì tiến trình vẫn giữ bản cũ:
 
         tren_dia    băm MỌI file `skills/*.md` hiện có
-        da_nap      băm nội dung `_skill_cache` — thứ THẬT SỰ gửi đi
+        da_nap      băm nội dung `_skill_cache` — thứ TIẾN TRÌNH ĐANG GIỮ
         cu          skill nào đã nạp mà khác đĩa  ⇒ CẦN RESTART
-
-    `da_nap` rỗng ở một tiến trình vừa khởi động là ĐÚNG, không phải lỗi: chưa
-    lượt nào chạy thì chưa prompt nào bị giữ, và khi ấy không có gì cũ được.
-
-    `grammar_card` đi kèm vì nó cũng là bề mặt prompt: nó SINH TỪ `contract.py`
-    và ghép vào user message, nên đổi một model Pydantic là đổi thứ LLM đọc —
-    mà không file `.md` nào bị sửa. Đó là ca dễ quên nhất.
     """
-    from app.ai import gemini
+    from app.ai import skill_loader
 
     tren_dia = {
         f.stem: _bam(f.read_text(encoding="utf-8"))
-        for f in sorted(gemini.SKILLS_DIR.glob("*.md"))
+        for f in sorted(skill_loader.SKILLS_DIR.glob("*.md"))
     }
     da_nap = {ten: _bam(noi_dung)
-              for ten, noi_dung in sorted(gemini._skill_cache.items())}
+              for ten, noi_dung in sorted(skill_loader._skill_cache.items())}
     cu = sorted(t for t, h in da_nap.items() if tren_dia.get(t) != h)
 
     try:
@@ -358,7 +343,7 @@ def runtime_identity() -> dict:
         "stable_capability_hash": stable_capability_hash(),
         "skills": skill_fingerprint(),
         "semantic_telemetry": os.getenv("SEMANTIC_TELEMETRY", "0"),
-        "gemini_model": os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
+        "local_slm_model": hybrid_rt.get("local_slm_model_key") or "qwen3-0.6b-axo-v9-q4_k_m",
         "dev_reload": os.getenv("DEV_RELOAD", "0"),
         "simulation_id": "generic.semantic_program",
         "expressions": sorted(kn["bieu_thuc"]),

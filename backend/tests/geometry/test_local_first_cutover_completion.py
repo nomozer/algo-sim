@@ -294,38 +294,36 @@ def test_tg_lp_ip3l04_live_hybrid_and_fallback_compound_clause_closure(
     monkeypatch: pytest.MonkeyPatch,
     manifest_cases_by_id: dict[str, dict[str, Any]],
 ) -> None:
-    """`tg_lp_ip3l04` must serve `125√3/6` on `LiveHybridRun` (mock transport) even when raw input joins
+    """`tg_lp_ip3l04` must serve `125√3/6` via `run_hybrid_offline` ReplayExtractor even when raw input joins
     two regular polygons with a comma."""
-    monkeypatch.setenv("ALLOW_LIVE_AI", "1")
+    monkeypatch.setenv("ALLOW_LIVE_AI", "0")
+    assert not hasattr(FC, "live_transport")
+    assert not hasattr(HO, "prepare_live_hybrid")
     text = manifest_cases_by_id["tg_lp_ip3l04"]["problem_text"]
 
-    # Simulated Gemini response citing clauses on the normalized OR raw text
     from app.ai.slm_verified_normalizer import normalize_for_slm_grounding
 
     norm_text = normalize_for_slm_grounding(text, normalizer_version="v4").canonical_text
-
-    def _fake_live_transport(api_key: str, *, model: str | None = None, timeout_seconds: float = 60.0, **_kw):
-        def _send(request: dict[str, Any], **_sk):
-            wire = {
-                "schema_version": "typed-fact-next/2",
-                "problem_text": norm_text,
-                "length_unit": "1",
-                "solids": [{"solid_id": "s1", "solid_type": "pyramid", "notation": "K.UVWX", "quote": "Cho hình chóp K.UVWX"}],
-                "premises": [
-                    {"kind": "regular_polygon", "args": ["vertices=U,V,W,X", "side=5"], "solid_id": "s1", "quote": "đáy UVWX là hình vuông cạnh 5"},
-                    {"kind": "regular_polygon", "args": ["vertices=K,U,V"], "solid_id": "s1", "quote": "Mặt bên KUV là tam giác đều"},
-                    {"kind": "face_perpendicular_base", "args": ["face=K,U,V", "base=U,V,W,X"], "solid_id": "s1", "quote": "Mặt bên KUV là tam giác đều và nằm trong mặt phẳng vuông góc với (UVWX)"},
-                ],
-                "simulation_goals": [{"goal_id": "sg1", "kind": "construct_object", "target_solid_id": "s1", "quote": "Cho hình chóp K.UVWX"}],
-                "math_goals": [{"goal_id": "q1", "kind": "measurement", "goal_type": "volume", "solid_id": "s1", "target": ["solid_id=s1"], "quote": "Tính thể tích khối chóp K.UVWX"}],
-            }
-            return _wire_transport_from_dict(wire)(request)
-
-        return _send
-
-    monkeypatch.setattr(FC, "live_transport", _fake_live_transport)
-    live_res = HO.prepare_live_hybrid(text).run("offline-stub-key")
-    rd = live_res.response["route_d"]
+    wire = {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": norm_text,
+        "length_unit": "1",
+        "solids": [{"solid_id": "s1", "solid_type": "pyramid", "notation": "K.UVWX", "quote": "Cho hình chóp K.UVWX"}],
+        "premises": [
+            {"kind": "regular_polygon", "args": ["vertices=U,V,W,X", "side=5"], "solid_id": "s1", "quote": "đáy UVWX là hình vuông cạnh 5"},
+            {"kind": "regular_polygon", "args": ["vertices=K,U,V"], "solid_id": "s1", "quote": "Mặt bên KUV là tam giác đều"},
+            {"kind": "face_perpendicular_base", "args": ["face=K,U,V", "base=U,V,W,X"], "solid_id": "s1", "quote": "Mặt bên KUV là tam giác đều và nằm trong mặt phẳng vuông góc với (UVWX)"},
+        ],
+        "simulation_goals": [{"goal_id": "sg1", "kind": "construct_object", "target_solid_id": "s1", "quote": "Cho hình chóp K.UVWX"}],
+        "math_goals": [{"goal_id": "q1", "kind": "measurement", "goal_type": "volume", "solid_id": "s1", "target": ["solid_id=s1"], "quote": "Tính thể tích khối chóp K.UVWX"}],
+    }
+    pol = HO.hybrid_offline_policy({"HYBRID_ROUTE_D_PREVIEW": "1"})
+    replay_res = HO.run_hybrid_offline(
+        norm_text,
+        TFE.TransportExtractor(_wire_transport_from_dict(wire)),
+        policy=pol,
+    )
+    rd = replay_res.response["route_d"]
     assert rd["status"] == "SERVED", rd.get("refusal")
     oracle_val = _independent_oracle_value("tg_lp_ip3l04")
     assert math.isclose(_eval_answer_numeric(rd["answers"]["q1"]), oracle_val, rel_tol=1e-9)
@@ -504,22 +502,13 @@ def test_local_first_preserves_prior_slm_telemetry_on_fallback(monkeypatch: pyte
         local_parse_result=None,
         cache_key=None,
     )
+    monkeypatch.setenv("ALLOW_LIVE_AI", "0")
+    assert not hasattr(HO, "prepare_local_first_hybrid")
     monkeypatch.setattr(air_mod, "route_text_input_local_slm", lambda *a, **kw: fake_outcome)
 
-    def _fake_live_transport(api_key: str, **_kw):
-        return _wire_transport_from_dict({
-            "schema_version": "typed-fact-next/2",
-            "problem_text": text,
-            "length_unit": "1",
-            "solids": [{"solid_id": "s1", "solid_type": "pyramid", "notation": "S.ABC", "quote": "Cho hình chóp S.ABC"}],
-            "premises": [],
-            "simulation_goals": [],
-            "math_goals": [],
-            "unresolved": [{"unresolved_id": "u1", "kind": "missing_operand", "quote": "Cho hình chóp S.ABC có đáy là tam giác vuông tại B. Tính thể tích.", "missing_roles": ["dimension"], "candidate_relations": []}],
-        })
-
-    monkeypatch.setattr(FC, "live_transport", _fake_live_transport)
-    res = HO.prepare_local_first_hybrid(text).run(api_key="stub", allow_live_ai=True)
+    res = HO.prepare_local_slm_v9_hybrid(text, mode_tag="local-only-scoped").run()
     rd = res.response["route_d"]
-    assert rd.get("prior_local_attempt", {}).get("slm_invoked") is True
-    assert res.receipt.get("prior_local_attempt", {}).get("slm_invoked") is True
+    assert rd["status"] == "REFUSED"
+    assert rd["extraction_mode"] == "LOCAL_SLM_GROUNDING_REJECTED"
+    assert res.receipt["code"] == "MISSING_DIMENSION"
+    assert rd.get("slm_grounding_envelope", {}).get("ok") is False

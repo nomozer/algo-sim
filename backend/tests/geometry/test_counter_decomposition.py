@@ -24,7 +24,7 @@ for p in (str(GOC), str(GOC / "scripts")):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from app.ai.gemini import ApiBudget  # noqa: E402
+from app.ai.api_budget import ApiBudget  # noqa: E402
 from wave_counters import TU_API, TU_ARTIFACT, BoDemWave  # noqa: E402
 
 RA_REPAIR = (GOC.parent / "docs/evaluation/geometry"

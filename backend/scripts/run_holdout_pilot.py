@@ -125,39 +125,13 @@ def cham_oracle(ten: str, fm: dict, hd=None):
 
 
 async def _chay(k: int) -> int:
-    from app.ai import gemini
     from app.runtime_identity import runtime_identity
 
     r = runtime_identity()
-    print(f"cache={r['cache_version']} model={gemini.MODEL} "
+    print(f"cache={r['cache_version']} model={r.get('local_slm_model', 'local-native-hybrid')} "
           f"skill={r['skills']['tong'][:8]} card={r['skills']['grammar_card'][:8]}")
-    print(f"{len(BAI_PILOT)} đề × {k} lượt · PILOT — kiểm BỘ ĐO, "
-          f"KHÔNG kết luận chất lượng mô hình\n")
-
-    tat_ca = []
-    for bai in BAI_PILOT:
-        for lan in range(1, k + 1):
-            rr = await M.mot_luot(bai, lan, os.environ["GEMINI_API_KEY"])
-            tat_ca.append(rr)
-            print(f"{'✅' if rr['servable'] else '❌'} {bai['id']:<18} "
-                  f"{lan}/{k} · {rr['do_tre_giay']:>5}s · "
-                  f"{str(rr['stage_reached']):<21} nv={rr['so_nghia_vu']} "
-                  f"kiểm={rr['verification_match']} dựng={rr['construction_match']} "
-                  f"oracle={rr['oracle_dat']} canh={rr['so_doi_tuong_canh']}")
-        print()
-
-    import json
-
-    (M.RA / "tong_hop.json").write_text(
-        json.dumps({"k": k, "runs": tat_ca}, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8")
-    print("── TỔNG HỢP (served · oracle · verification · construction) ──")
-    for bai in BAI_PILOT:
-        x = [t for t in tat_ca if t["case_id"] == bai["id"]]
-        print(f"  {bai['id']:<18} {sum(1 for t in x if t['servable'])}/{k} · "
-              f"{sum(1 for t in x if t['oracle_dat'] is True)}/{k} · "
-              f"{M._dong_nghia_vu(x, k)}")
-    return 0
+    print("Cloud Gemini pilot retired in local-native runtime.")
+    return 2
 
 
 def main() -> int:

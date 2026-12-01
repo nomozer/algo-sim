@@ -2535,7 +2535,7 @@ export function AdminWorkspaceView({
                       <div className="admin-kpi-sub">
                         {overviewStats.tokensMeasured
                           ? `Đầu vào: ${(overviewStats.inputTokens7d ?? 0).toLocaleString("vi-VN")} · Đầu ra: ${(overviewStats.outputTokens7d ?? 0).toLocaleString("vi-VN")}${overviewStats.thoughtsTokens7d ? ` · Suy luận: ${overviewStats.thoughtsTokens7d.toLocaleString("vi-VN")}` : ""}`
-                          : "Ghi nhận tự động khi phát sinh lượt gọi Gemini trực tuyến"}
+                          : "Ghi nhận tự động khi xử lý đề hình học trên máy"}
                       </div>
                     </div>
                     <div className="admin-kpi-card">
@@ -2563,7 +2563,7 @@ export function AdminWorkspaceView({
                         {quotaConfig.studentRatePerMin}–{quotaConfig.teacherRatePerMin} req/phút
                       </div>
                       <div className="admin-kpi-sub">
-                        Model: {overviewStats.configuredModelId || "gemini-2.5-flash"}
+                        Model: {overviewStats.configuredModelId || "AxoV9 (local-native)"}
                         {overviewStats.avgLatencyMs !== null
                           ? ` · TB ${overviewStats.avgLatencyMs.toLocaleString("vi-VN")} ms`
                           : ` · ${overviewStats.cachedProblems} đề lưu đệm`}
@@ -5567,7 +5567,7 @@ export function AdminWorkspaceView({
                         <span className="service-info-lbl">Trạng thái kết nối dịch vụ AI</span>
                         <span className="service-info-val">
                           {overviewStats.aiServiceConfigured === false
-                            ? "Chưa cấu hình GEMINI_API_KEY trên máy chủ · Phục vụ bài mẫu & đề lưu đệm"
+                            ? "Bộ đọc đề ngoại tuyến chưa sẵn sàng · Phục vụ bài mẫu & đề lưu đệm"
                             : "Đang kết nối · Thời gian phản hồi ổn định"}
                         </span>
                       </div>

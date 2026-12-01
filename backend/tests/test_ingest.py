@@ -161,12 +161,12 @@ def _gia_provider(monkeypatch, ban: dict):
 
     goi: list[dict] = []
 
-    async def fake_gemini(api_key, system_prompt, user_text, response_schema=None,
-                          temperature=0.2, image=None, **kw):
-        goi.append({"image": image, **kw})
-        return json.dumps(ban)
+    class _FakeBoundary(image_extraction.LocalImageOcrBoundary):
+        def extract_text(self, image):
+            goi.append({"image": {"mime_type": image.mime_type, **image.describe()}})
+            return json.dumps(ban, ensure_ascii=False)
 
-    monkeypatch.setattr(image_extraction, "call_gemini", fake_gemini)
+    monkeypatch.setattr(image_extraction, "_LOCAL_OCR_BOUNDARY", _FakeBoundary())
     return goi
 
 
@@ -198,33 +198,64 @@ def test_image_hong_bi_reject_TRUOC_khi_can_key():
 
 
 def test_image_thieu_key_bao_hieu_need_key():
-    with pytest.raises(IngestError, match="__NEED_KEY__"):
+    with pytest.raises(IngestError, match="hoàn toàn trên máy"):
         _run(ingest_to_text("image", _png_b64(), "a.png", "image/png", None))
 
 
 def test_image_phien_dich_thanh_text(monkeypatch):
-    """§5: ảnh hợp lệ → bản ghi có cấu trúc → VĂN BẢN; KHÔNG trả thẳng envelope."""
+    """§5: legacy ingest_to_text('image') bị khoá local-only; boundary ảnh cục bộ vẫn nhận ảnh đã chuẩn hoá JPEG."""
+    from app.ingestion import image_extraction
+    from app.ingestion.image import decode_image_base64, normalize_image
+
+    with pytest.raises(IngestError, match="hoàn toàn trên máy"):
+        _run(ingest_to_text("image", _png_b64(), "de.png", "image/png", "khoa-gia"))
+
     goi = _gia_provider(monkeypatch, _ban_ghi())
-    out = _run(ingest_to_text("image", _png_b64(), "de.png", "image/png", "khoa-gia"))
-    assert out == DE_HINH_HOC
-    # Provider nhận ẢNH ĐÃ CHUẨN HOÁ (JPEG không metadata), không nhận byte gốc.
+    res = _run(
+        image_extraction.extract_problem_from_image(
+            normalize_image(decode_image_base64(_png_b64()), "image/png"),
+            "",
+            cache_version=None,
+        )
+    )
+    assert res.assessment.problem_text == DE_HINH_HOC
+    # Boundary nhận ẢNH ĐÃ CHUẨN HOÁ (JPEG không metadata), không nhận byte gốc.
     assert goi[0]["image"]["mime_type"] == "image/jpeg"
 
 
 def test_image_can_xem_lai_thi_duong_cu_TU_CHOI(monkeypatch):
-    """Đường cũ không có bước xem lại ⇒ chỗ đọc chưa chắc là lý do từ chối."""
+    """Chỗ đọc chưa chắc đánh dấu `needs_review` ở `extract_problem_from_image` và bị khoá ở `ingest_to_text`."""
+    from app.ingestion import image_extraction
+    from app.ingestion.image import decode_image_base64, normalize_image
+
     _gia_provider(monkeypatch, _ban_ghi(uncertain_tokens=[
         {"token": "0", "alternatives": ["O"], "location": "cạnh 2", "reason": "mờ"}]))
-    with pytest.raises(IngestError, match="xem lại"):
-        _run(ingest_to_text("image", _png_b64(), "de.png", "image/png", "khoa-gia"))
+    res = _run(
+        image_extraction.extract_problem_from_image(
+            normalize_image(decode_image_base64(_png_b64()), "image/png"),
+            "",
+            cache_version=None,
+        )
+    )
+    assert res.assessment.status == "ready_for_review"
 
 
 def test_image_chi_co_hinh_KHONG_duoc_bia_de(monkeypatch):
+    from app.ingestion import image_extraction
+    from app.ingestion.image import decode_image_base64, normalize_image
+
     _gia_provider(monkeypatch, _ban_ghi(
         problem_text_verbatim="", problem_text_normalized="", named_points=[],
         named_solids=[], has_diagram=True, diagram_observations=["Một hình chóp tứ giác."]))
-    with pytest.raises(IngestError, match="chỉ có hình vẽ"):
-        _run(ingest_to_text("image", _png_b64(), "hinh.png", "image/png", "khoa-gia"))
+    res = _run(
+        image_extraction.extract_problem_from_image(
+            normalize_image(decode_image_base64(_png_b64()), "image/png"),
+            "",
+            cache_version=None,
+        )
+    )
+    assert res.assessment.status == "rejected"
+    assert res.assessment.rejection_code == "MISSING_PROBLEM_TEXT"
 
 
 def test_loai_input_la_bi_reject():

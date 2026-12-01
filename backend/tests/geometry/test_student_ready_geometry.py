@@ -22,7 +22,7 @@ import pytest
 from app import main as M
 from app.ai import fact_extraction, function_calling
 from app.ai.adapter4_route import run_typed_fact_next_v2_route
-from app.ai.hybrid_offline import prepare_local_first_hybrid, resolve_hybrid_gemini_model
+from app.ai.hybrid_offline import prepare_local_slm_v9_hybrid
 from app.ai.local_geometry_parser import (
     LOCAL_PARSE_COMPLETE,
     LOCAL_PARSE_PARTIAL,
@@ -74,15 +74,14 @@ def _assert_served_local_and_api(
 
     monkeypatch.setenv("ALLOW_LIVE_AI", "0")
     monkeypatch.setenv("GEMINI_API_KEY", "")
-    monkeypatch.setenv("HYBRID_LOCAL_FIRST", "1")
-    monkeypatch.setenv("HYBRID_ROUTE_MODE", "live")
-    # Pins parser-only refusal when local SLM is unavailable and live AI is disabled; real-AxoV9 outcome is in LOCAL_FIRST_ROUTING_ACCEPTANCE.json.
+    monkeypatch.delenv("HYBRID_ROUTE_MODE", raising=False)
+    # Complete local parse serves via LOCAL_DETERMINISTIC_PARSER even if local SLM is unavailable.
     from app.ai.local_slm_runtime import LocalSlmRuntimeError
 
     def _raise_unavailable(*_args, **_kwargs):
         raise LocalSlmRuntimeError("MODEL_RUNTIME_UNAVAILABLE", "local model unavailable in this test")
 
-    monkeypatch.setattr("app.ai.adaptive_input_router.route_text_input_local_slm", _raise_unavailable)
+    monkeypatch.setattr("app.ai.local_slm_extractor.run_local_slm_extraction", _raise_unavailable)
     with TestClient(M.app) as raw_client:
         client = sign_in(raw_client)
         res = client.post("/api/analyze", json={"input": {"type": "text", "content": problem_text}})
@@ -357,9 +356,9 @@ def test_step3_vmmu_refusals_preserved(monkeypatch):
 
     monkeypatch.setenv("ALLOW_LIVE_AI", "0")
     monkeypatch.setenv("GEMINI_API_KEY", "")
-    monkeypatch.setenv("HYBRID_LOCAL_FIRST", "1")
-    monkeypatch.setenv("HYBRID_ROUTE_MODE", "live")
-    # Pins parser-only refusal when local SLM is unavailable and live AI is disabled; real-AxoV9 outcome is in LOCAL_FIRST_ROUTING_ACCEPTANCE.json.
+    monkeypatch.delenv("HYBRID_ROUTE_MODE", raising=False)
+    # Pins parser-only refusal when local SLM is unavailable in default local-only-scoped mode.
+    from app.ai.adaptive_input_router import route_text_input
     from app.ai.local_slm_runtime import LocalSlmRuntimeError
 
     def _raise_unavailable(*_args, **_kwargs):
@@ -371,8 +370,9 @@ def test_step3_vmmu_refusals_preserved(monkeypatch):
         r491 = client.post("/api/analyze", json={"input": {"type": "text", "content": rmap["vmmu_r491"]}})
     assert r491.status_code == 503
     body491 = r491.json()
-    assert body491["reason_code"] == "LIVE_AI_DISABLED"
-    assert (body491.get("local_understanding") or {}).get("root_cause") == "FREE_POINT_UNDERDETERMINED"
+    assert body491["reason_code"] == "MODEL_RUNTIME_UNAVAILABLE"
+    diag491 = route_text_input(rmap["vmmu_r491"], allow_live_ai=False)
+    assert ((diag491.response.get("route_d") or {}).get("local_diagnostics") or {}).get("root_cause") == "FREE_POINT_UNDERDETERMINED"
 
     p266 = parse_geometry_problem_locally(rmap["vmmu_r266"])
     assert p266.status == LOCAL_PARSE_COMPLETE
@@ -401,7 +401,7 @@ def test_stale_144_route_d_cache_invalidated_and_recomputed_under_145(monkeypatc
         "Biết SA vuông góc với mặt phẳng (ABCD) và SA = 2a. "
         "Gọi D' là điểm đối xứng với D qua C. Tính thể tích khối chóp S.ABD'."
     )
-    key = prepare_local_first_hybrid(text, model=resolve_hybrid_gemini_model()).cache_key
+    key = prepare_local_slm_v9_hybrid(text, mode_tag="local-only-scoped").cache_key
     stale_env = {
         "schema_version": next(iter(M.SUPPORTED_VERSIONS)),
         "envelope": {
@@ -428,7 +428,7 @@ def test_stale_144_route_d_cache_invalidated_and_recomputed_under_145(monkeypatc
         )
         s.commit()
 
-    monkeypatch.setenv("HYBRID_ROUTE_MODE", "local-first")
+    monkeypatch.delenv("HYBRID_ROUTE_MODE", raising=False)
     monkeypatch.setenv("ALLOW_LIVE_AI", "0")
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     try:

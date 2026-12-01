@@ -18,7 +18,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import main as M
-from app.ai.hybrid_offline import prepare_local_first_hybrid, resolve_hybrid_gemini_model
+from app.ai.hybrid_offline import prepare_local_slm_v9_hybrid
 from app.persistence.db import SessionLocal, SimulationCache, init_db
 
 TEXT = ("Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh a, SA vuông góc với mặt phẳng đáy và SA = a. "
@@ -33,7 +33,7 @@ def test_version_pair():
 
 @pytest.fixture
 def client(monkeypatch):
-    monkeypatch.setenv("HYBRID_ROUTE_MODE", "local-first")
+    monkeypatch.delenv("HYBRID_ROUTE_MODE", raising=False)
     monkeypatch.setenv("ALLOW_LIVE_AI", "0")
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     from tests.route_client import sign_in
@@ -64,7 +64,7 @@ def _ids(c):
 
 
 def test_a_simulate_only_row_written_under_145_misses_and_is_recomputed(client):
-    key = prepare_local_first_hybrid(TEXT, model=resolve_hybrid_gemini_model()).cache_key
+    key = prepare_local_slm_v9_hybrid(TEXT, mode_tag="local-only-scoped").cache_key
     init_db()
     try:
         _put(key, "145:route-d")

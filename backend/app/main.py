@@ -1,9 +1,7 @@
-"""Backend AlgoSim — FastAPI (M3).
+"""Backend AlgoSim — FastAPI (M3, Local-Native Hybrid /4).
 
-Luồng chính: POST /api/analyze — đề → envelope đã kiểm (cache theo đề); POST /api/image/extract — chép đề từ ảnh.
+Luồng chính: POST /api/analyze — đề → envelope đã kiểm (cache theo đề); POST /api/input/prepare — tài liệu DOCX/PDF.
 `/api/explain` và `/api/edit` của miền Tin học đã gỡ (xem chú thích ở cuối file).
-
-Chạy: docker compose up -d --build (key trong backend/.env: GEMINI_API_KEY=...)
 """
 
 from __future__ import annotations
@@ -59,7 +57,6 @@ from app.ingestion.image_extraction import (
     VisionBusy,
     VisionContractError,
     VisionUnavailable,
-    extract_problem_from_image,
 )
 from app.ai.route_policy import HYBRID_PREVIEW_TOKEN_MIN_LENGTH, RoutePolicy, route_policy_snapshot
 from app.learner_messages import attach_learner_reason
@@ -232,10 +229,7 @@ async def _analyze_operational_telemetry_middleware(request: Request, call_next)
     out.raw_headers = list(response.raw_headers)
     return out
 
-MISSING_KEY_MSG = (
-    "Máy chủ chưa cấu hình GEMINI_API_KEY. Tạo file algo-sim/backend/.env "
-    "với nội dung: GEMINI_API_KEY=<key của bạn> rồi chạy lại: docker compose up -d"
-)
+# Local-native runtime (`0` external AI keys required).
 
 # Phiên bản chính sách định tuyến/DSL. Tăng số này khi thay đổi classify/manifest
 # để VÔ HIỆU HÓA cache cũ (đề từng lưu với sim_id cũ sẽ được phân tích lại) — M7.9 §7.
@@ -1134,17 +1128,15 @@ MISSING_KEY_MSG = (
 #       rows `163:route-d` / `163:route-d:dyn:*` MISS (`tests/test_cache_candidate_164_invalidation.py`).
 CACHE_VERSION = "164"
 
-#: Chế độ định tuyến Hybrid `/4` do máy chủ sở hữu:
-#: - `local-only-scoped` (mặc định sản phẩm): local parser / lowering / normalizer v4 / `AxoV9` (`0` gọi AI ngoài).
-#: - `live` / `local-first` / `local-shadow`: chế độ opt-in có provider ngoài khi cấu hình `ALLOW_LIVE_AI=1` và `GEMINI_API_KEY`.
+#: Chế độ định tuyến Hybrid `/4` do máy chủ sở hữu (`local-native`, `0` gọi AI ngoài):
+#: - `local-only-scoped` (mặc định sản phẩm): local parser / lowering / normalizer v4 / `AxoV9`.
+#: - `local-slm` / `offline-lab` / `local-only-general`: các chế độ local phục vụ kiểm định.
 #: - `staging-replay`: chạy đường `/4` với kho trích xuất đã ghi (`HYBRID_REPLAY_CORPUS`), đánh dấu mô phỏng tường minh.
+#: Mọi chế độ đám mây đã ngừng (`live`, `local-first`, `local-shadow`, `off`) ⇒ fail closed HTTP 503 (`INVALID_HYBRID_ROUTE_MODE`).
 HYBRID_ROUTE_MODES = (
-    "live",
     "staging-replay",
-    "local-first",
     "local-slm",
     "offline-lab",
-    "local-shadow",
     "local-only-scoped",
     "local-only-general",
 )
@@ -1331,11 +1323,11 @@ def health():
         )
     route_mode = hybrid_route_mode()
     local_stat = local_slm_ready_status(os.environ, route_mode)
-    has_key = bool(os.getenv("GEMINI_API_KEY"))
+    has_key = False
     ai_available = (
         bool(local_stat["localSlmReady"])
         if local_stat["localOnlyMode"]
-        else (has_key and os.getenv("ALLOW_LIVE_AI") != "0")
+        else (route_mode == "staging-replay" and bool(os.getenv("HYBRID_REPLAY_CORPUS", "").strip()))
     )
     payload: dict[str, Any] = {
         "ok": True,
@@ -1405,13 +1397,18 @@ def _cong_luot_thu(algosim_session: str | None) -> JSONResponse | None:
                                    headers={"Cache-Control": "no-store"})
             set_session_cookie(refused, token)
             return refused
-        role = None
         if auth is not None and auth.user_id is not None:
             user = session.get(AccountUser, auth.user_id)
-            role = AccountRole(user.role) if user else None
-        used = auth.guest_trials_used if auth is not None else 0
-        ent = entitlement_for(role, guest_trials_used=used)
-        if not ent.can_run_simulation:
+            if user is not None and getattr(user, "role", None) == "admin":
+                can_run = True
+            else:
+                role = AccountRole(user.role) if user else None
+                used = auth.guest_trials_used
+                can_run = entitlement_for(role, guest_trials_used=used).can_run_simulation
+        else:
+            used = auth.guest_trials_used if auth is not None else 0
+            can_run = entitlement_for(None, guest_trials_used=used).can_run_simulation
+        if not can_run:
             session.commit()
             return JSONResponse(status_code=402, content={
                 "error": "Em đã dùng hết lượt mô phỏng thử. Đăng nhập để tiếp tục thực hành.",
@@ -1551,21 +1548,19 @@ def _hybrid_infra_error(code: str, local: dict | None = None, *, local_only: boo
     if code in ("HYBRID_DEADLINE_EXCEEDED", "LOCAL_SLM_TIMEOUT"):
         status, msg = 504, "Quá trình trích xuất và dựng hình vượt quá thời gian cho phép. Em hãy thử gửi lại đề bài."
     elif code == "LIVE_AI_DISABLED":
-        status, msg = 503, "Chế độ trích xuất trực tiếp (live AI) đang bị khoá bởi cấu hình máy chủ (ALLOW_LIVE_AI=0)."
+        status, msg = 503, "Hệ thống vận hành hoàn toàn cục bộ (local-native); các chế độ AI đám mây đã được gỡ bỏ."
     elif code == "INVALID_HYBRID_ROUTE_MODE":
-        status, msg = 503, "Chế độ định tuyến Hybrid trên máy chủ không hợp lệ."
+        status, msg = 503, "Chế độ định tuyến Hybrid không hợp lệ hoặc đã ngừng hỗ trợ (chế độ mặc định hiện hành là local-only-scoped)."
     elif code == "LOCAL_ONLY_GENERAL_NOT_APPROVED":
         status, msg = 503, "Chế độ cục bộ mở rộng toàn phần chưa được kích hoạt trên máy chủ."
     elif code == "LOCAL_ONLY_CLOUD_VISION_DISABLED":
         status, msg = 503, "Chế độ chạy hoàn toàn trên máy không gửi ảnh tới dịch vụ đọc ảnh đám mây. Em hãy gõ đề hoặc tải tệp DOCX/PDF có chữ."
-    elif code == "MISSING_API_KEY":
-        status, msg = 503, MISSING_KEY_MSG
     elif code == "STAGING_CORPUS_UNAVAILABLE":
         status, msg = 503, "Kho dữ liệu phát lại Hybrid (staging) chưa sẵn sàng trên máy chủ. Vui lòng kiểm tra cấu hình hoặc thử lại sau."
     elif code in ("MODEL_RUNTIME_UNAVAILABLE", "MODEL_CHECKSUM_MISMATCH", "LOCAL_SLM_BUSY", "LOCAL_SLM_PROCESS_CRASHED", "INVALID_LOCAL_SLM_MODEL"):
         status, msg = 503, "Mô hình ngôn ngữ cục bộ (Local SLM) chưa sẵn sàng hoặc đang quá tải trên máy chủ. Vui lòng kiểm tra provisioning hoặc thử lại sau."
     elif code in _HYBRID_PROVIDER_502_CODES:
-        status, msg = 502, "Dịch vụ trích xuất đề bài đang gặp sự cố kết nối hoặc phản hồi chưa hợp lệ. Em hãy thử gửi lại sau ít phút."
+        status, msg = 502, "Bộ trích xuất đề bài gặp sự cố kết nối nội bộ hoặc phản hồi chưa hợp lệ. Em hãy thử gửi lại sau ít phút."
     else:
         status, msg = 503, "Hệ thống gặp sự cố kỹ thuật tạm thời khi xử lý đề bài. Em hãy thử gửi lại sau."
     content: dict[str, Any] = {
@@ -1581,21 +1576,14 @@ def _hybrid_infra_error(code: str, local: dict | None = None, *, local_only: boo
         ux_desc = build_local_ai_ux_descriptor(status_code=status, body=content, local_only=True)
         content["local_ai_ux"] = ux_desc
         content["error"] = ux_desc["learner_message"]
-    summary = (local or {}).get("learner_summary") if code in ("LIVE_AI_DISABLED", "MISSING_API_KEY") else None
+    summary = (local or {}).get("learner_summary") if code == "LIVE_AI_DISABLED" else None
     if summary and isinstance(local, dict):
         seen = "".join(f" Phần chưa đọc được: «{t}»." for t in summary["unread_excerpts"])
-        if code == "MISSING_API_KEY":
-            tail = (
-                " Máy chủ chưa bật kết nối đọc đề bằng AI nên chưa đọc thêm được; em có thể viết phần đó rõ hơn rồi gửi lại."
-                if summary.get("rewrite_may_help")
-                else " Máy chủ chưa bật kết nối đọc đề bằng AI nên chưa xử lý thêm được bài này."
-            )
-        else:
-            tail = (
-                " Máy chủ đang tắt chế độ đọc đề bằng AI nên chưa đọc thêm được; em có thể viết phần đó rõ hơn rồi gửi lại."
-                if summary.get("rewrite_may_help")
-                else " Máy chủ đang tắt chế độ đọc đề bằng AI nên chưa xử lý thêm được bài này."
-            )
+        tail = (
+            " Máy chủ đang chạy hoàn toàn cục bộ không dùng AI đám mây; em có thể viết phần đó rõ hơn rồi gửi lại."
+            if summary.get("rewrite_may_help")
+            else " Máy chủ đang chạy hoàn toàn cục bộ không dùng AI đám mây nên chưa xử lý thêm được bài này."
+        )
         content["error"] = f"{summary['message']}{seen}{tail}"
         content["local_understanding"] = {
             "root_cause": local.get("root_cause"),
@@ -1614,29 +1602,22 @@ async def _analyze_hybrid_route(
     algosim_session: str | None,
     source_provenance: InputSourceProvenance | None = None,
 ) -> Any:
-    """Tuyến thực thi chính thức duy nhất của AlgoSim (`HYBRID_ROUTE_MODE` = `live` mặc định | `staging-replay` | local-only).
-    Tuyệt đối không còn bất kỳ nhánh hay fallback nào về `LLM_ONLY`."""
+    """Tuyến thực thi chính thức duy nhất của AlgoSim (`HYBRID_ROUTE_MODE` = `local-only-scoped` mặc định | `staging-replay` | local modes).
+    Tuyệt đối không còn bất kỳ nhánh hay fallback nào về `LLM_ONLY` hoặc AI đám mây."""
     if mode not in HYBRID_ROUTE_MODES:
         return _hybrid_infra_error("INVALID_HYBRID_ROUTE_MODE")
     is_local_only = mode in LOCAL_ONLY_HYBRID_MODES
     if mode == "local-only-general" and os.getenv("AXO_ALLOW_GENERAL_LOCAL_CUTOVER") != "1":
         return _hybrid_infra_error("LOCAL_ONLY_GENERAL_NOT_APPROVED", local_only=True)
-    use_local_first = mode == "local-first" or (mode == "live" and os.getenv("HYBRID_LOCAL_FIRST") == "1")
-    if mode in ("live", "local-shadow") and not use_local_first and os.getenv("ALLOW_LIVE_AI") == "0":
-        return _hybrid_infra_error("LIVE_AI_DISABLED")
 
     from starlette.concurrency import run_in_threadpool
 
     from app.ai.hybrid_offline import (
         HYBRID_INFRASTRUCTURE_CODES,
         build_local_ai_ux_descriptor,
-        prepare_live_hybrid,
-        prepare_local_first_hybrid,
-        prepare_local_shadow_hybrid,
         prepare_local_slm_hybrid,
         prepare_local_slm_v9_hybrid,
         prepare_staging_replay,
-        resolve_hybrid_gemini_model,
     )
 
     from app.ai.local_slm_runtime import LocalSlmRuntimeError
@@ -1651,15 +1632,8 @@ async def _analyze_hybrid_route(
             plan = await run_in_threadpool(prepare_local_slm_hybrid, text)
         elif mode in ("offline-lab", "local-only-scoped", "local-only-general"):
             plan = await run_in_threadpool(lambda: prepare_local_slm_v9_hybrid(text, mode_tag=mode))
-        elif mode == "local-shadow":
-            model_name = resolve_hybrid_gemini_model()
-            plan = await run_in_threadpool(prepare_local_shadow_hybrid, text, model=model_name)
-        elif use_local_first:
-            model_name = resolve_hybrid_gemini_model()
-            plan = await run_in_threadpool(prepare_local_first_hybrid, text, model=model_name)
         else:
-            model_name = resolve_hybrid_gemini_model()
-            plan = await run_in_threadpool(prepare_live_hybrid, text, model=model_name)
+            return _hybrid_infra_error("INVALID_HYBRID_ROUTE_MODE")
     except LocalSlmRuntimeError as exc:
         return _hybrid_infra_error(exc.reason_code or "INVALID_LOCAL_SLM_MODEL", local_only=is_local_only)
 
@@ -1677,9 +1651,6 @@ async def _analyze_hybrid_route(
                 state = "hit"
 
     if response is None:
-        if mode in ("live", "local-shadow") and not use_local_first and not api_key:
-            return _hybrid_infra_error("MISSING_API_KEY")
-
         ngoai = _ngoai_pham_vi(text)
         if ngoai is not None:
             ngoai_body = attach_learner_reason(ngoai)
@@ -1690,43 +1661,14 @@ async def _analyze_hybrid_route(
                 }
             return JSONResponse(content=ngoai_body, headers={"Cache-Control": "no-store"})
 
-        if mode == "staging-replay" or is_local_only:
-            result = await run_in_threadpool(lambda: plan.run())
-        else:
-            def _finite_pos_env(env_key: str, default: float) -> float:
-                raw = os.getenv(env_key)
-                if raw is None:
-                    return default
-                try:
-                    val = float(raw)
-                except ValueError:
-                    return default
-                return val if math.isfinite(val) and val > 0 else default
-
-            per_attempt = _finite_pos_env("HYBRID_LIVE_TIMEOUT_SECONDS", 60.0)
-            deadline = _finite_pos_env("HYBRID_LIVE_DEADLINE_SECONDS", per_attempt * 3.0)
-            if use_local_first:
-                allow_live = os.getenv("ALLOW_LIVE_AI") != "0"
-                result = await run_in_threadpool(
-                    lambda: plan.run(
-                        api_key,
-                        allow_live_ai=allow_live,
-                        per_attempt_timeout_s=per_attempt,
-                        deadline_seconds=deadline,
-                    )
-                )
-            else:
-                result = await run_in_threadpool(
-                    lambda: plan.run(api_key or "", per_attempt_timeout_s=per_attempt, deadline_seconds=deadline)
-                )
+        result = await run_in_threadpool(lambda: plan.run())
         code = str(result.receipt.get("code") or "")
         fkind = result.receipt.get("failure_kind")
         obs = DiagnosticObserver(text) if bat_telemetry() else None
         if obs is not None:
             obs.emit("hybrid_route", {"mode": mode, "receipt": result.receipt})
         if (fkind in ("TECHNICAL_FAILURE", "INTEGRITY", "DISABLED")
-                or code in HYBRID_INFRASTRUCTURE_CODES
-                or (mode == "live" and code in ("SCHEMA_VERSION_MISMATCH", "REPLAY_SOURCE_IDENTITY_MISMATCH"))):
+                or code in HYBRID_INFRASTRUCTURE_CODES):
             if obs is not None:
                 obs.ket_thuc(None)
             return _hybrid_infra_error(code or "ROUTE_INTERNAL_ERROR",
@@ -1821,7 +1763,7 @@ async def _analyze_once(body: AnalyzeBody, algosim_session: str | None):
     if che_do_hybrid == "local-only-general" and os.getenv("AXO_ALLOW_GENERAL_LOCAL_CUTOVER") != "1":
         return _hybrid_infra_error("LOCAL_ONLY_GENERAL_NOT_APPROVED", local_only=True)
 
-    api_key = None if che_do_hybrid in LOCAL_ONLY_HYBRID_MODES else os.getenv("GEMINI_API_KEY")
+    api_key = None
     try:
         text = await ingest_to_text(
             body.input.type,
@@ -1831,8 +1773,6 @@ async def _analyze_once(body: AnalyzeBody, algosim_session: str | None):
             api_key,
         )
     except IngestError as err:
-        if str(err) == "__NEED_KEY__":
-            return JSONResponse(status_code=503, content={"error": MISSING_KEY_MSG})
         return JSONResponse(status_code=400, content={"error": str(err)})
 
     if len(text) < 10:
@@ -1861,51 +1801,16 @@ async def _analyze_once(body: AnalyzeBody, algosim_session: str | None):
 async def image_extract(
     body: ImageExtractBody, algosim_session: str | None = Cookie(default=None)
 ):
-    """TẦNG A: ảnh đề bài → bản trích xuất CÓ CẤU TRÚC để người học xem lại.
-
-    `PHOTO_PROBLEM_TO_SCENE_END_TO_END_IMPLEMENTATION`. Endpoint này KHÔNG dựng
-    mô phỏng. Nó trả bản chép + chỗ không chắc + phán quyết tất định; người học
-    sửa rồi mới gửi VĂN BẢN sang `/api/analyze` — tức TẦNG B là đúng đường gõ tay,
-    không có pipeline thứ hai.
-
-    Thứ tự: cổng lượt thử → kiểm/chuẩn hoá ảnh (400, không cần key) → key (503)
-    → cache → provider. Thông điệp lỗi KHÔNG mang chi tiết provider.
-    """
+    """TẦNG A: xác thực ảnh và từ chối an toàn ở chế độ local-native (không gọi dịch vụ đọc ảnh đám mây)."""
     chan = _cong_luot_thu(algosim_session)
     if chan is not None:
         return chan
     try:
-        anh = normalize_image(decode_image_base64(body.content), body.mime_type, body.rotation)
+        normalize_image(decode_image_base64(body.content), body.mime_type, body.rotation)
     except ImageRejected as err:
         return JSONResponse(status_code=400, content={"error": str(err), "reason_code": err.code})
 
-    if hybrid_route_mode() in LOCAL_ONLY_HYBRID_MODES:
-        return _hybrid_infra_error("LOCAL_ONLY_CLOUD_VISION_DISABLED", local_only=True)
-
-    if os.getenv("ALLOW_LIVE_AI") == "0":   # the same emergency stop as `/api/analyze`: before cache and provider
-        return _hybrid_infra_error("LIVE_AI_DISABLED")
-    api_key = os.getenv("GEMINI_API_KEY")
-    if not api_key:
-        return JSONResponse(status_code=503, content={"error": MISSING_KEY_MSG})
-
-    try:
-        ket_qua = await extract_problem_from_image(anh, api_key, cache_version=CACHE_VERSION)
-    except VisionBusy:
-        return JSONResponse(status_code=429, content={
-            "error": "Máy đang đọc một ảnh khác. Em thử lại sau vài giây nhé.",
-            "reason_code": VisionBusy.code,
-        })
-    except VisionContractError:
-        return JSONResponse(status_code=502, content={
-            "error": "Chưa đọc được nội dung ảnh theo đúng khuôn. Em thử lại, hoặc gõ đề vào ô nhập.",
-            "reason_code": VisionContractError.code,
-        })
-    except VisionUnavailable:
-        return JSONResponse(status_code=503, content={
-            "error": "Dịch vụ đọc ảnh đang bận hoặc mất kết nối. Em thử lại sau, hoặc gõ đề vào ô nhập.",
-            "reason_code": VisionUnavailable.code,
-        })
-    return ket_qua.to_response()
+    return _hybrid_infra_error("LOCAL_ONLY_CLOUD_VISION_DISABLED", local_only=True)
 
 
 @app.post("/api/input/prepare")
@@ -1932,8 +1837,8 @@ async def input_prepare(
         prepare_unified_input,
     )
 
-    local_only = hybrid_route_mode() in LOCAL_ONLY_HYBRID_MODES
-    api_key = None if local_only else os.getenv("GEMINI_API_KEY")
+    local_only = True
+    api_key = None
     try:
         ket_qua = await prepare_unified_input(
             content=body.content,
@@ -1956,16 +1861,8 @@ async def input_prepare(
             headers={"Cache-Control": "no-store"},
             content=err_payload,
         )
-    except LocalOnlyCloudVisionDisabledError:
+    except (LocalOnlyCloudVisionDisabledError, MissingVisionKeyError, LiveVisionDisabledError):
         return _hybrid_infra_error("LOCAL_ONLY_CLOUD_VISION_DISABLED", local_only=True)
-    except LiveVisionDisabledError:
-        return _hybrid_infra_error("LIVE_AI_DISABLED")
-    except MissingVisionKeyError:
-        return JSONResponse(
-            status_code=503,
-            headers={"Cache-Control": "no-store"},
-            content={"error": MISSING_KEY_MSG, "reason_code": "MISSING_API_KEY"},
-        )
     except VisionBusy:
         return JSONResponse(
             status_code=429,

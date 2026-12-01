@@ -177,11 +177,11 @@ def main() -> int:
     p = argparse.ArgumentParser(description="So khớp danh tính source ↔ runtime.")
     p.add_argument("--url", default="http://localhost:8000")
     p.add_argument("--json", default=None, help="Ghi artifact runtime_identity.json")
-    p.add_argument("--doi-mode", default=None, choices=("live", "staging-replay"),
+    p.add_argument("--doi-mode", default=None, choices=("staging-replay", "local-slm", "offline-lab", "local-only-scoped", "local-only-general"),
                    help="KHAI KỲ VỌNG cho HYBRID_ROUTE_MODE. Lệch ⇒ FAIL. "
                         "Dùng trước một lượt ĐO; không khai thì chỉ in ra.")
     p.add_argument("--doi-model", default=None,
-                   help="KHAI KỲ VỌNG cho GEMINI_MODEL. Lệch ⇒ FAIL.")
+                   help="KHAI KỲ VỌNG cho LOCAL_SLM_MODEL. Lệch ⇒ FAIL.")
     args = p.parse_args()
 
     source = runtime_identity()
@@ -223,13 +223,13 @@ def main() -> int:
         # nhưng quyết định hành vi. Doctor từng PASS trọn vẹn trong khi
         # `SEMANTIC_ROUTE_MODE=off`, tức route sinh không chạy.
         print(f"cờ     : route={runtime.get('hybrid_route_mode')} "
-              f"model={runtime.get('gemini_model')} "
+              f"model={runtime.get('local_slm_model')} "
               f"telemetry={runtime.get('semantic_telemetry')} "
               f"reload={runtime.get('dev_reload')}")
         findings = diagnose(source, runtime, source_sha)
         for co, mong, ma in (
             ("hybrid_route_mode", args.doi_mode, "ROUTE_MODE_MISMATCH"),
-            ("gemini_model", args.doi_model, "MODEL_MISMATCH"),
+            ("local_slm_model", args.doi_model, "MODEL_MISMATCH"),
         ):
             if mong is not None and runtime.get(co) != mong:
                 findings.append({

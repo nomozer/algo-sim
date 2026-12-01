@@ -25,7 +25,7 @@ from app import main as M
 from app.ai import adaptive_input_router as AIR
 from app.ai import fact_extraction, function_calling
 from app.ai.adapter4_route import run_typed_fact_next_v2_route
-from app.ai.hybrid_offline import prepare_local_first_hybrid, resolve_hybrid_gemini_model
+from app.ai.hybrid_offline import prepare_local_slm_v9_hybrid
 from app.ai.local_geometry_parser import LOCAL_PARSE_COMPLETE, parse_geometry_problem_locally
 from app.ingestion import local_ocr as LO
 from app.ingestion import local_ocr_route as LR
@@ -366,7 +366,7 @@ def test_stream_c_mode_a_and_cache_143_invalidation(monkeypatch):
     assert validate_construction_continuity(out_trig.response["envelope"]["scene3d"]) == []
 
     # Stale 142:route-d row must miss and rebuild under 143:route-d
-    key = prepare_local_first_hybrid(trig_txt, model=resolve_hybrid_gemini_model()).cache_key
+    key = prepare_local_slm_v9_hybrid(trig_txt, mode_tag="local-only-scoped").cache_key
     stale_env = {
         "schema_version": next(iter(M.SUPPORTED_VERSIONS)),
         "envelope": {
@@ -393,7 +393,7 @@ def test_stream_c_mode_a_and_cache_143_invalidation(monkeypatch):
         )
         s.commit()
 
-    monkeypatch.setenv("HYBRID_ROUTE_MODE", "local-first")
+    monkeypatch.delenv("HYBRID_ROUTE_MODE", raising=False)
     monkeypatch.setenv("ALLOW_LIVE_AI", "0")
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     try:

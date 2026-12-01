@@ -14,10 +14,9 @@ from fastapi.testclient import TestClient
 from app import main as M
 from app.ai.hybrid_offline import (
     LOCAL_REPLAY_SCHEMA,
-    prepare_live_hybrid,
-    prepare_local_first_hybrid,
+    prepare_local_slm_hybrid,
+    prepare_local_slm_v9_hybrid,
     prepare_staging_replay,
-    resolve_hybrid_gemini_model,
 )
 from app.ai.local_geometry_parser import parse_geometry_problem_locally
 from app.main import SUPPORTED_VERSIONS
@@ -50,11 +49,10 @@ def test_version_pair_and_source_defaults(monkeypatch):
     assert routes_mode() == "off"
 
 
-def test_live_and_local_first_keys_are_distinct():
-    model = resolve_hybrid_gemini_model()
-    live_key = prepare_live_hybrid(TEXT, model=model).cache_key
-    lf_key = prepare_local_first_hybrid(TEXT, model=model).cache_key
-    assert live_key != lf_key
+def test_local_slm_and_scoped_v9_keys_are_distinct():
+    slm_key = prepare_local_slm_hybrid(TEXT).cache_key
+    scoped_key = prepare_local_slm_v9_hybrid(TEXT, mode_tag="local-only-scoped").cache_key
+    assert slm_key != scoped_key
 
 
 def _put(key: str, body: dict, policy: str) -> None:

@@ -396,9 +396,7 @@ async def chay_mot_case(*_a, **_kw):
 
 
 def build_retired_summary(n: int = 0) -> dict[str, Any]:
-    from app.ai import gemini
-
-    return tong_ket([], n, "LLM_ONLY_RETIRED", gemini.MODEL)
+    return tong_ket([], n, "LLM_ONLY_RETIRED", "local-native-hybrid")
 
 
 def tong_ket(ket: list[dict], n: int, dung_som: str | None, model: str,

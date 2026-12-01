@@ -16,7 +16,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import main as M
-from app.ai.hybrid_offline import prepare_local_first_hybrid, resolve_hybrid_gemini_model
+from app.ai.hybrid_offline import prepare_local_slm_v9_hybrid
 from app.main import SUPPORTED_VERSIONS
 from app.persistence.db import SessionLocal, SimulationCache, init_db
 
@@ -31,7 +31,7 @@ def test_version_pair():
 
 @pytest.fixture
 def client(monkeypatch):
-    monkeypatch.setenv("HYBRID_ROUTE_MODE", "local-first")
+    monkeypatch.delenv("HYBRID_ROUTE_MODE", raising=False)
     monkeypatch.setenv("ALLOW_LIVE_AI", "0")
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     from tests.route_client import sign_in
@@ -60,7 +60,7 @@ def test_a_row_written_under_160_is_not_replayed(client):
     served = client.post("/api/analyze", json={"input": {"type": "text", "content": TEXT}}).json()
     marked = deepcopy(served)
     marked["route_d"]["answers"] = {"q1": MARKER}
-    key = prepare_local_first_hybrid(TEXT, model=resolve_hybrid_gemini_model()).cache_key
+    key = prepare_local_slm_v9_hybrid(TEXT, mode_tag="local-only-scoped").cache_key
     init_db()
     try:
         _put(key, marked, "160:route-d")

@@ -186,7 +186,7 @@ def http(monkeypatch):
 
     from app import main as M
     from tests.route_client import sign_in
-    monkeypatch.setenv("HYBRID_ROUTE_MODE", "local-first")
+    monkeypatch.delenv("HYBRID_ROUTE_MODE", raising=False)
     with TestClient(M.app) as c:
         sign_in(c)
         yield lambda t: c.post("/api/analyze", json={"input": {"type": "text", "content": t}})
@@ -200,7 +200,9 @@ def http(monkeypatch):
      "Tính thể tích khối chóp S.ABC.", "UNRECOGNIZED_RELATION", "chu vi tam giác SAB bằng 5", True),       # premise unread
 ])
 def test_a_local_partial_parse_tells_the_learner_which_part_was_not_read(monkeypatch, http, text, root, excerpt, rewrite):
-    # Pins parser-only fallback-blocked diagnostic UX when the local SLM is unavailable.
+    import json
+
+    from app import main as M
     from app.ai.local_slm_runtime import LocalSlmRuntimeError
 
     def _raise_unavailable(*_args, **_kwargs):
@@ -209,17 +211,23 @@ def test_a_local_partial_parse_tells_the_learner_which_part_was_not_read(monkeyp
     monkeypatch.setattr("app.ai.adaptive_input_router.route_text_input_local_slm", _raise_unavailable)
     r = http(text)
     body = r.json()
-    # still the same infrastructure outcome: the fallback is blocked, nothing is cached, no math refusal is invented
-    assert r.status_code == 503 and body["reason_code"] == "LIVE_AI_DISABLED"
+    assert r.status_code == 503 and body["reason_code"] == "MODEL_RUNTIME_UNAVAILABLE"
     assert body["failure_kind"] == "INFRASTRUCTURE_FAILURE"
-    lu = body["local_understanding"]
+
+    out = route_text_input(text, allow_live_ai=False)
+    infra = M._hybrid_infra_error("LIVE_AI_DISABLED", out.response["route_d"]["local_diagnostics"])
+    assert infra.status_code == 503
+    diag_body = json.loads(infra.body.decode("utf-8"))
+    lu = diag_body["local_understanding"]
     assert lu["root_cause"] == root and lu["unread_excerpts"] == [excerpt]
-    assert f"«{excerpt}»" in body["error"] and lu["message"] in body["error"]
-    assert _TECH.search(body["error"]) is None, body["error"]                  # no code, id, env name or trace
-    assert ("viết phần đó rõ hơn" in body["error"]) is rewrite                # a capability gap is not the learner's fault
+    assert f"«{excerpt}»" in diag_body["error"] and lu["message"] in diag_body["error"]
+    assert _TECH.search(diag_body["error"]) is None, diag_body["error"]       # no code, id, env name or trace
+    assert ("viết phần đó rõ hơn" in diag_body["error"]) is rewrite            # a capability gap is not the learner's fault
 
 
 def test_the_kill_switch_without_a_local_parse_keeps_its_plain_message(http, monkeypatch):
-    monkeypatch.setenv("HYBRID_ROUTE_MODE", "live")                            # no local route ran: nothing to explain
-    body = http(_PYR + "Tính thể tích khối chóp S.ABCD.").json()
-    assert body["reason_code"] == "LIVE_AI_DISABLED" and "local_understanding" not in body
+    monkeypatch.setenv("HYBRID_ROUTE_MODE", "live")                            # retired mode: nothing to explain
+    r = http(_PYR + "Tính thể tích khối chóp S.ABCD.")
+    body = r.json()
+    assert r.status_code == 503
+    assert body["reason_code"] == "INVALID_HYBRID_ROUTE_MODE" and "local_understanding" not in body

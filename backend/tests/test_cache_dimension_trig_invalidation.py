@@ -20,7 +20,7 @@ from fastapi.testclient import TestClient
 
 from app import main as M
 from app.ai import local_geometry_parser as LGP
-from app.ai.hybrid_offline import prepare_local_first_hybrid, resolve_hybrid_gemini_model
+from app.ai.hybrid_offline import prepare_local_slm_v9_hybrid
 from app.main import SUPPORTED_VERSIONS
 from app.persistence.db import SessionLocal, SimulationCache, init_db
 
@@ -75,7 +75,7 @@ def test_route_d_cache_policy_tracks_cache_version_140_and_lockfile(monkeypatch:
 
 @pytest.fixture
 def client(monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setenv("HYBRID_ROUTE_MODE", "local-first")
+    monkeypatch.delenv("HYBRID_ROUTE_MODE", raising=False)
     monkeypatch.setenv("ALLOW_LIVE_AI", "0")
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     from tests.route_client import sign_in
@@ -112,8 +112,8 @@ def test_stale_prior_policy_served_row_is_ignored_when_current_route_refuses(cli
     stale_served = r_ok.json()
     assert r_ok.status_code == 200 and stale_served["route_d"]["status"] == "SERVED"
 
-    refused_key = prepare_local_first_hybrid(
-        REFUSED_UNDERDETERMINED_TEXT, model=resolve_hybrid_gemini_model()
+    refused_key = prepare_local_slm_v9_hybrid(
+        REFUSED_UNDERDETERMINED_TEXT, mode_tag="local-only-scoped"
     ).cache_key
     init_db()
     try:
@@ -133,7 +133,7 @@ def test_stale_prior_policy_wrong_scene_is_recomputed_for_served_trig_problem(cl
     poisoned_served = r_poison.json()
     assert r_poison.status_code == 200 and poisoned_served["route_d"]["status"] == "SERVED"
 
-    trig_key = prepare_local_first_hybrid(SERVED_TRIG_TEXT, model=resolve_hybrid_gemini_model()).cache_key
+    trig_key = prepare_local_slm_v9_hybrid(SERVED_TRIG_TEXT, mode_tag="local-only-scoped").cache_key
     init_db()
     try:
         _put_cache_row(trig_key, SERVED_TRIG_TEXT, poisoned_served, _prior_policy())
@@ -156,8 +156,8 @@ def test_stale_prior_policy_wrong_scene_is_recomputed_for_served_trig_problem(cl
 def test_refusals_and_infrastructure_503_are_never_cached(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    refused_key = prepare_local_first_hybrid(
-        REFUSED_UNDERDETERMINED_TEXT, model=resolve_hybrid_gemini_model()
+    refused_key = prepare_local_slm_v9_hybrid(
+        REFUSED_UNDERDETERMINED_TEXT, mode_tag="local-only-scoped"
     ).cache_key
     init_db()
     _delete_cache_row(refused_key)
@@ -169,7 +169,7 @@ def test_refusals_and_infrastructure_503_are_never_cached(
     with SessionLocal() as s:
         assert s.query(SimulationCache).filter_by(key=refused_key).one_or_none() is None
 
-    # Live mode with ALLOW_LIVE_AI=0 -> 503 LIVE_AI_DISABLED, never cached
+    # Retired live mode -> 503 INVALID_HYBRID_ROUTE_MODE, never cached
     monkeypatch.setenv("HYBRID_ROUTE_MODE", "live")
     monkeypatch.setenv("ALLOW_LIVE_AI", "0")
     r_503 = client.post("/api/analyze", json={"input": {"type": "text", "content": SERVED_TRIG_TEXT}})
@@ -179,13 +179,13 @@ def test_refusals_and_infrastructure_503_are_never_cached(
 
 def test_local_parser_cache_and_hybrid_key_partition_by_parser_version(monkeypatch: pytest.MonkeyPatch) -> None:
     text = SERVED_TRIG_TEXT
-    key_v_cur = prepare_local_first_hybrid(text, model="gemini-2.5-flash").cache_key
+    key_v_cur = prepare_local_slm_v9_hybrid(text, mode_tag="local-only-scoped").cache_key
     res_cur = LGP.parse_geometry_problem_locally(text, use_cache=True)
     assert (LGP.LOCAL_GEOMETRY_PARSER_VERSION, text) in LGP._PARSER_CACHE
 
     bumped_version = LGP.LOCAL_GEOMETRY_PARSER_VERSION + "-test-bump"
     monkeypatch.setattr(LGP, "LOCAL_GEOMETRY_PARSER_VERSION", bumped_version)
-    key_v_next = prepare_local_first_hybrid(text, model="gemini-2.5-flash").cache_key
+    key_v_next = prepare_local_slm_v9_hybrid(text, mode_tag="local-only-scoped").cache_key
     assert key_v_next != key_v_cur
     assert (bumped_version, text) not in LGP._PARSER_CACHE
 
@@ -200,8 +200,8 @@ def test_stale_139_served_row_misses_for_dimensional_mismatch_refusal(client: Te
     stale_served = r_ok.json()
     assert r_ok.status_code == 200 and stale_served["route_d"]["status"] == "SERVED"
 
-    mismatch_key = prepare_local_first_hybrid(
-        REFUSED_DIM_MISMATCH_TEXT, model=resolve_hybrid_gemini_model()
+    mismatch_key = prepare_local_slm_v9_hybrid(
+        REFUSED_DIM_MISMATCH_TEXT, mode_tag="local-only-scoped"
     ).cache_key
     init_db()
     try:
@@ -221,8 +221,8 @@ def test_stale_139_row_misses_for_composite_rhombus_prism_trig_construction(clie
     poisoned = r_poison.json()
     assert r_poison.status_code == 200 and poisoned["route_d"]["status"] == "SERVED"
 
-    prism_key = prepare_local_first_hybrid(
-        SERVED_RHOMBUS_PRISM_TRIG_TEXT, model=resolve_hybrid_gemini_model()
+    prism_key = prepare_local_slm_v9_hybrid(
+        SERVED_RHOMBUS_PRISM_TRIG_TEXT, mode_tag="local-only-scoped"
     ).cache_key
     init_db()
     try:

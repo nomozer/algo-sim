@@ -23,7 +23,7 @@ os.environ["DO_NOT_TRACK"] = "1"
 os.environ["HF_HUB_OFFLINE"] = "1"
 os.environ["TRANSFORMERS_OFFLINE"] = "1"
 os.environ["ALLOW_LIVE_AI"] = "0"
-os.environ["GEMINI_API_KEY"] = ""
+os.environ["ALLOW_LIVE_AI"] = "0"
 
 
 def _sanitize_value(val: Any) -> Any:

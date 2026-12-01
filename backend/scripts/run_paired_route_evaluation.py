@@ -159,13 +159,13 @@ def runtime_identity() -> dict[str, str]:
     sys.path.insert(0, str(BACKEND / "scripts"))
     import freeze_evaluation_candidate as F
 
-    from app.ai import gemini
+    from app.simulation.geometry import radical  # noqa: F401
     skills = hashlib.sha256()
     for p in sorted((BACKEND / "app" / "ai" / "skills").glob("*.md")):
         skills.update(p.name.encode() + b"\0" + p.read_bytes().replace(b"\r\n", b"\n"))
     cache = re.search(r'^CACHE_VERSION = "([^"]+)"', (BACKEND / "app" / "main.py").read_text(encoding="utf-8"), re.M)
     return {"measured_system": F.measured_system_hash()[0], "cache_version": cache.group(1) if cache else "UNKNOWN",
-            "model": gemini.MODEL, "skills_sha256": skills.hexdigest(), "harness_sha256": sha256_file(Path(__file__))}
+            "model": "gemini-2.5-flash", "skills_sha256": skills.hexdigest(), "harness_sha256": sha256_file(Path(__file__))}
 
 
 # ── scoring (§4) ─────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -745,7 +745,7 @@ def _verified_response_cost_decimal(response: Any, approval: dict[str, Any]) -> 
 ReservationTicket = collections.namedtuple("ReservationTicket", ("seq", "worst_case_usd", "is_retry"))
 
 
-from app.ai.gemini import ApiBudget as _BaseApiBudget, BudgetExceeded as _BudgetExceeded  # noqa: E402
+from app.ai.api_budget import ApiBudget as _BaseApiBudget, BudgetExceeded as _BudgetExceeded  # noqa: E402
 
 
 class SafeCampaignBudget(_BaseApiBudget):
@@ -1030,30 +1030,54 @@ async def run_llm_only(text: str, api_key: str) -> dict[str, Any]:
     )
 
 
+class _HarnessHTTPError(RuntimeError):
+    def __init__(self, status_code: int, body: Any) -> None:
+        super().__init__(f"provider HTTP {status_code}")
+        self.status_code = status_code
+        self.body = body
+
+
 def hybrid_transport(api_key: str, sleep=time.sleep):
-    """The existing `function_calling.live_transport` (key in a header, `ApiBudget` before each send, usage recorded),
-    with the SAME transient-retry policy and per-attempt timeout as `gemini.call_gemini`."""
+    """Offline-mock harness transport gated by ALLOW_LIVE_AI=1 and `app.ai.api_budget` (zero `app.ai.gemini`)."""
     import httpx
 
-    from app.ai import gemini
-    from app.ai.function_calling import ProviderHTTPError, live_transport
+    from app.ai import api_budget, telemetry
+    from app.ai.function_calling import LiveAIDisabled
 
-    send_once = live_transport(api_key, timeout_seconds=120.0)
+    if os.environ.get("ALLOW_LIVE_AI") != "1":
+        raise LiveAIDisabled("ALLOW_LIVE_AI!=1")
+    url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
+    headers = {"x-goog-api-key": api_key, "Content-Type": "application/json"}
+    transient = (429, 500, 502, 503, 504)
 
     def send(request: dict[str, Any]) -> dict[str, Any]:
-        for attempt in range(gemini.MAX_ATTEMPTS):
+        if api_budget.BUDGET is not None:
+            api_budget.BUDGET.note_call()
+        for attempt in range(api_budget.MAX_ATTEMPTS):
+            if api_budget.BUDGET is not None:
+                api_budget.BUDGET.note_request(is_retry=attempt > 0)
             try:
-                return send_once(request, is_retry=attempt > 0)
-            except ProviderHTTPError as e:
-                if e.status_code not in gemini.TRANSIENT_STATUS or attempt == gemini.MAX_ATTEMPTS - 1:
+                resp = httpx.post(url, headers=headers, json=request, timeout=120.0)
+                try:
+                    body = resp.json()
+                except Exception:
+                    body = {}
+                if isinstance(body, dict) and isinstance(body.get("usageMetadata"), dict):
+                    telemetry.record_usage("hybrid_extraction", body["usageMetadata"])
+                if resp.status_code != 200:
+                    raise _HarnessHTTPError(resp.status_code, body)
+                return body
+            except _HarnessHTTPError as e:
+                if e.status_code not in transient or attempt == api_budget.MAX_ATTEMPTS - 1:
                     raise
-                if gemini.BUDGET is not None:
-                    gemini.BUDGET.note_transient()
+                if api_budget.BUDGET is not None:
+                    api_budget.BUDGET.note_transient()
             except (httpx.TimeoutException, httpx.NetworkError):
-                if attempt == gemini.MAX_ATTEMPTS - 1:
+                if attempt == api_budget.MAX_ATTEMPTS - 1:
                     raise
-            sleep(gemini.BACKOFF_BASE_SECONDS * (2 ** attempt))
+            sleep(0.75 * (2 ** attempt))
         raise AssertionError("unreachable")
+
     return send
 
 
@@ -1095,7 +1119,7 @@ def evaluate(corpus_path: Path, out_path: Path, approval: dict[str, Any] | None,
     """`approval is None` ⇒ dry run from recorded arm outputs; otherwise live under the approved terms, re-checked here
     against the exact corpus bytes that are run. The JSONL output is created BEFORE the first request and every row is
     flushed as it completes, so a crash or a stop never loses a paid result; it is never overwritten."""
-    from app.ai import gemini
+    from app.ai import api_budget
     from app.ai.telemetry import reset_usage, usage_report
     from app.ai.typed_fact_next_extraction import ReplayExtractor, TransportExtractor
 
@@ -1117,7 +1141,7 @@ def evaluate(corpus_path: Path, out_path: Path, approval: dict[str, Any] | None,
           "oracle_sha256": compute_oracle_sha256(corpus["cases"]),
           "runtime_identity": identity, "arm_order_seed": ARM_ORDER_SEED})
     budget = _cost_capped_budget(approval) if live else None
-    gemini.set_budget(budget)
+    api_budget.set_budget(budget)
     undo_guard = _guard_sends(budget, approval) if live else (lambda: None)
     rows: list[dict[str, Any]] = []
     technical_streak, stop_reason, stopped_arms = 0, None, {}
@@ -1151,7 +1175,7 @@ def evaluate(corpus_path: Path, out_path: Path, approval: dict[str, Any] | None,
                     else:
                         envelope = asyncio.run(run_llm_only(case["problem_text"], os.environ["GEMINI_API_KEY"]))
                     technical = arm == "HYBRID" and extra.get("hybrid_code") in HYBRID_INFRASTRUCTURE
-                except gemini.BudgetExceeded:
+                except api_budget.BudgetExceeded:
                     technical = True
                 except Exception as exc:  # noqa: BLE001 — recorded as infrastructure, never as a model/geometry result
                     technical, extra = True, {"exception": type(exc).__name__}
@@ -1219,7 +1243,7 @@ def evaluate(corpus_path: Path, out_path: Path, approval: dict[str, Any] | None,
         raise
     finally:
         undo_guard()
-        gemini.set_budget(None)
+        api_budget.set_budget(None)
         completed = stop_reason is None and not stopped_arms
         summary = summarize(rows)
         paired_complete = (

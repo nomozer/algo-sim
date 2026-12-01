@@ -891,7 +891,6 @@ class Needle3Model2Advisor:
         env["HF_HUB_OFFLINE"] = "1"
         env["TRANSFORMERS_OFFLINE"] = "1"
         env["ALLOW_LIVE_AI"] = "0"
-        env["GEMINI_API_KEY"] = ""
         return env
 
     def _ensure_worker_unlocked(self) -> tuple[subprocess.Popen[str] | None, str | None]:

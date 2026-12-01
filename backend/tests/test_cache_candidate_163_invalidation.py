@@ -16,10 +16,9 @@ from fastapi.testclient import TestClient
 from app import main as M
 from app.ai.hybrid_offline import (
     LOCAL_REPLAY_SCHEMA,
-    prepare_live_hybrid,
-    prepare_local_first_hybrid,
+    prepare_local_slm_hybrid,
+    prepare_local_slm_v9_hybrid,
     prepare_staging_replay,
-    resolve_hybrid_gemini_model,
 )
 from app.ai.local_geometry_parser import parse_geometry_problem_locally
 from app.main import SUPPORTED_VERSIONS
@@ -69,20 +68,19 @@ def test_default_local_only_serves_keyless_and_invalidates_162_cache(monkeypatch
     )
 
     # Cache keys across modes must stay distinct
-    model = resolve_hybrid_gemini_model()
-    live_key = prepare_live_hybrid(TEXT, model=model).cache_key
-    lf_key = prepare_local_first_hybrid(TEXT, model=model).cache_key
+    slm_key = prepare_local_slm_hybrid(TEXT).cache_key
+    scoped_key = prepare_local_slm_v9_hybrid(TEXT, mode_tag="local-only-scoped").cache_key
     sr_key = prepare_staging_replay(TEXT, str(corpus)).cache_key
-    assert len({live_key, lf_key, sr_key}) == 3
+    assert len({slm_key, scoped_key, sr_key}) == 3
 
     suffix_m0 = dynamic_cache_policy_suffix()
     stale_row_body = {"route_d": {"status": "SERVED", "answers": {"q1": MARKER}}, "envelope": {"status": "ok"}}
     with SessionLocal() as s:
-        for k in (live_key, lf_key, sr_key):
+        for k in (slm_key, scoped_key, sr_key):
             s.query(SimulationCache).filter_by(key=k).delete()
         s.add(
             SimulationCache(
-                key=live_key,
+                key=scoped_key,
                 problem_text=TEXT,
                 simulation_id="generic.semantic_program",
                 envelope_json=json.dumps(stale_row_body, ensure_ascii=False),
@@ -102,10 +100,10 @@ def test_default_local_only_serves_keyless_and_invalidates_162_cache(monkeypatch
         assert body["route_d"]["adaptive_telemetry"]["total_provider_calls"] == 0
         assert body["envelope"]["alternative_plans"]
 
-        # Explicit live rollback remains available via configuration and fails closed without API key
+        # Retired live mode fails closed as INVALID_HYBRID_ROUTE_MODE
         monkeypatch.setenv("HYBRID_ROUTE_MODE", "live")
         monkeypatch.delenv("ALLOW_LIVE_AI", raising=False)
         r_live = client.post("/api/analyze", json={"input": {"type": "text", "content": TEXT}})
         assert r_live.status_code == 503
-        assert r_live.json()["reason_code"] == "MISSING_API_KEY"
+        assert r_live.json()["reason_code"] == "INVALID_HYBRID_ROUTE_MODE"
         assert "no-store" in r_live.headers.get("cache-control", "")

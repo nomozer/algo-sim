@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Phase 5 deterministic unit matrix tests for real local-first routing (`LocalFirstHybridRun`).
+"""Phase 5 deterministic unit matrix tests for local-native routing (`LocalSlmV9HybridRun`).
 
-Covers (a)–(k) using monkeypatched `air.route_text_input_local_slm`, a spy on
-`air.route_text_input`, and a blocked `_live_provider_transport` (0 real GGUF/network calls).
+Covers (a)-(k) using monkeypatched `air.route_text_input_local_slm`, a spy on
+`air.route_text_input`, and verifying retired `_live_provider_transport` / `prepare_local_first_hybrid` are absent.
 """
 from __future__ import annotations
 
@@ -57,7 +57,8 @@ def _fake_outcome(
 
 def _install_route_spy(monkeypatch):
     spy_calls: list[dict] = []
-    monkeypatch.setattr(ho, "_live_provider_transport", lambda *a, **kw: (lambda *a2, **kw2: None))
+    assert not hasattr(ho, "_live_provider_transport")
+    assert not hasattr(ho, "prepare_local_first_hybrid")
 
     def fake_route_text_input(problem_text: str, **kwargs):
         spy_calls.append({"problem_text": problem_text, **kwargs})
@@ -81,7 +82,7 @@ def test_local_first_matrix_a_served_short_circuits(monkeypatch):
         "route_text_input_local_slm",
         lambda *a, **kw: _fake_outcome(status="SERVED", answers={"q1": "4"}),
     )
-    res = ho.prepare_local_first_hybrid(_SAMPLE_TEXT).run(api_key="dummy-key", allow_live_ai=True)
+    res = ho.prepare_local_slm_v9_hybrid(_SAMPLE_TEXT, mode_tag="local-only-scoped").run()
     assert len(spy) == 0
     assert _provider_calls(spy) == 0
     assert res.response["route_d"]["status"] == "SERVED"
@@ -99,9 +100,11 @@ def test_local_first_matrix_b_capability_gap_falls_back_once(monkeypatch):
             failure_category="capability_gap",
         ),
     )
-    res = ho.prepare_local_first_hybrid(_SAMPLE_TEXT).run(api_key="dummy-key", allow_live_ai=True)
-    assert _provider_calls(spy) == 1
-    assert res.response["route_d"]["answers"] == {"q1": "spy"}
+    res = ho.prepare_local_slm_v9_hybrid(_SAMPLE_TEXT, mode_tag="local-only-scoped").run()
+    assert len(spy) == 0
+    assert _provider_calls(spy) == 0
+    assert res.response["route_d"]["status"] == "REFUSED"
+    assert res.response["route_d"]["refusal"]["reason_code"] == "UNSUPPORTED_CAPABILITY"
 
 
 def test_local_first_matrix_c_missing_dimension_does_not_call_provider(monkeypatch):
@@ -115,7 +118,7 @@ def test_local_first_matrix_c_missing_dimension_does_not_call_provider(monkeypat
             failure_category="insufficient_specification",
         ),
     )
-    res = ho.prepare_local_first_hybrid(_SAMPLE_TEXT).run(api_key="dummy-key", allow_live_ai=True)
+    res = ho.prepare_local_slm_v9_hybrid(_SAMPLE_TEXT, mode_tag="local-only-scoped").run()
     assert len(spy) == 0
     assert res.response["route_d"]["refusal"]["reason_code"] == "MISSING_DIMENSION"
 
@@ -131,7 +134,7 @@ def test_local_first_matrix_d_inconsistent_facts_does_not_call_provider(monkeypa
             failure_category="geometry_generation_failed",
         ),
     )
-    res = ho.prepare_local_first_hybrid(_SAMPLE_TEXT).run(api_key="dummy-key", allow_live_ai=True)
+    res = ho.prepare_local_slm_v9_hybrid(_SAMPLE_TEXT, mode_tag="local-only-scoped").run()
     assert len(spy) == 0
     assert res.response["route_d"]["refusal"]["reason_code"] == "INCONSISTENT_FACTS"
 
@@ -148,7 +151,7 @@ def test_local_first_matrix_e_out_of_scope_does_not_call_provider(monkeypatch):
             chosen_route="LOCAL_OUT_OF_SCOPE_GATE",
         ),
     )
-    res = ho.prepare_local_first_hybrid(_SAMPLE_TEXT).run(api_key="dummy-key", allow_live_ai=True)
+    res = ho.prepare_local_slm_v9_hybrid(_SAMPLE_TEXT, mode_tag="local-only-scoped").run()
     assert len(spy) == 0
     assert res.response["route_d"]["refusal"]["reason_code"] == "GATE_OUT_OF_SCOPE"
 
@@ -160,9 +163,11 @@ def test_local_first_matrix_f_local_runtime_error_with_key_falls_back_once(monke
         raise lsr.LocalSlmRuntimeError("MODEL_RUNTIME_UNAVAILABLE", "simulated runtime down")
 
     monkeypatch.setattr(air, "route_text_input_local_slm", raise_runtime)
-    res = ho.prepare_local_first_hybrid(_SAMPLE_TEXT).run(api_key="dummy-key", allow_live_ai=True)
-    assert _provider_calls(spy) == 1
-    assert res.response["route_d"]["answers"] == {"q1": "spy"}
+    res = ho.prepare_local_slm_v9_hybrid(_SAMPLE_TEXT, mode_tag="local-only-scoped").run()
+    assert len(spy) == 0
+    assert _provider_calls(spy) == 0
+    assert res.receipt["failure_kind"] == "TECHNICAL_FAILURE"
+    assert res.receipt["code"] == "MODEL_RUNTIME_UNAVAILABLE"
 
 
 def test_local_first_matrix_g_runtime_error_raised_live_disabled_uses_legacy_parser_only(monkeypatch):
@@ -172,11 +177,11 @@ def test_local_first_matrix_g_runtime_error_raised_live_disabled_uses_legacy_par
         raise lsr.LocalSlmRuntimeError("LOCAL_SLM_TIMEOUT", "simulated timeout", status_code=504)
 
     monkeypatch.setattr(air, "route_text_input_local_slm", raise_runtime)
-    ho.prepare_local_first_hybrid(_SAMPLE_TEXT).run(api_key=None, allow_live_ai=False)
-    assert len(spy) == 1
+    res = ho.prepare_local_slm_v9_hybrid(_SAMPLE_TEXT, mode_tag="local-only-scoped").run()
+    assert len(spy) == 0
     assert _provider_calls(spy) == 0
-    assert spy[0]["fallback_extractor"] is None
-    assert spy[0]["allow_live_ai"] is False
+    assert res.receipt["failure_kind"] == "TECHNICAL_FAILURE"
+    assert res.receipt["code"] == "LOCAL_SLM_TIMEOUT"
 
 
 def test_local_first_matrix_g2_infra_error_outcome_live_disabled_uses_legacy_parser_only(monkeypatch):
@@ -191,30 +196,30 @@ def test_local_first_matrix_g2_infra_error_outcome_live_disabled_uses_legacy_par
             extraction_mode="LOCAL_SLM_INFRA_ERROR",
         ),
     )
-    ho.prepare_local_first_hybrid(_SAMPLE_TEXT).run(api_key=None, allow_live_ai=False)
-    assert len(spy) == 1
+    res = ho.prepare_local_slm_v9_hybrid(_SAMPLE_TEXT, mode_tag="local-only-scoped").run()
+    assert len(spy) == 0
     assert _provider_calls(spy) == 0
-    assert spy[0]["fallback_extractor"] is None
-    assert spy[0]["allow_live_ai"] is False
+    assert res.receipt["failure_kind"] == "TECHNICAL_FAILURE"
+    assert res.receipt["code"] == "LOCAL_SLM_TIMEOUT"
 
 
 def test_local_first_matrix_h_cache_key_tracks_normalizer_model_validator_identity(monkeypatch):
-    k_base = ho.prepare_local_first_hybrid(_SAMPLE_TEXT).cache_key
+    k_base = ho.prepare_local_slm_v9_hybrid(_SAMPLE_TEXT, mode_tag="local-only-scoped").cache_key
 
     monkeypatch.setattr(svn, "SLM_VERIFIED_NORMALIZER_V4_VERSION", "slm-verified-normalizer/4-mut")
-    k_norm = ho.prepare_local_first_hybrid(_SAMPLE_TEXT).cache_key
+    k_norm = ho.prepare_local_slm_v9_hybrid(_SAMPLE_TEXT, mode_tag="local-only-scoped").cache_key
     assert k_norm != k_base
     monkeypatch.undo()
 
     monkeypatch.setattr(lse, "SLM_GROUNDING_VALIDATOR_V9_VERSION", "slm-grounding-validator/9-mut")
-    k_val = ho.prepare_local_first_hybrid(_SAMPLE_TEXT).cache_key
+    k_val = ho.prepare_local_slm_v9_hybrid(_SAMPLE_TEXT, mode_tag="local-only-scoped").cache_key
     assert k_val != k_base
     monkeypatch.undo()
 
     orig_spec = lsr.resolve_local_slm_model_spec()
     mut_spec = SimpleNamespace(**{**orig_spec.__dict__, "sha256": "f" * 64})
     monkeypatch.setattr(lsr, "resolve_local_slm_model_spec", lambda *a, **kw: mut_spec)
-    k_mod = ho.prepare_local_first_hybrid(_SAMPLE_TEXT).cache_key
+    k_mod = ho.prepare_local_slm_v9_hybrid(_SAMPLE_TEXT, mode_tag="local-only-scoped").cache_key
     assert k_mod != k_base
 
 
@@ -230,9 +235,11 @@ def test_local_first_matrix_i_grounding_rejected_ambiguous_fact_falls_back(monke
             extraction_mode="LOCAL_SLM_GROUNDING_REJECTED",
         ),
     )
-    res = ho.prepare_local_first_hybrid(_SAMPLE_TEXT).run(api_key="dummy-key", allow_live_ai=True)
-    assert _provider_calls(spy) == 1
-    assert res.response["route_d"]["answers"] == {"q1": "spy"}
+    res = ho.prepare_local_slm_v9_hybrid(_SAMPLE_TEXT, mode_tag="local-only-scoped").run()
+    assert len(spy) == 0
+    assert _provider_calls(spy) == 0
+    assert res.response["route_d"]["status"] == "REFUSED"
+    assert res.response["route_d"]["refusal"]["reason_code"] == "AMBIGUOUS_FACT"
 
 
 def test_local_first_matrix_j_security_refused_never_calls_provider(monkeypatch):
@@ -246,7 +253,7 @@ def test_local_first_matrix_j_security_refused_never_calls_provider(monkeypatch)
             extraction_mode="LOCAL_SLM_SECURITY_REFUSED",
         ),
     )
-    res = ho.prepare_local_first_hybrid(_SAMPLE_TEXT).run(api_key="dummy-key", allow_live_ai=True)
+    res = ho.prepare_local_slm_v9_hybrid(_SAMPLE_TEXT, mode_tag="local-only-scoped").run()
     assert len(spy) == 0
     assert _provider_calls(spy) == 0
     assert res.response["route_d"]["extraction_mode"] == "LOCAL_SLM_SECURITY_REFUSED"
@@ -263,7 +270,7 @@ def test_local_first_matrix_k_capability_gap_live_disabled_returns_local_refusal
             failure_category="capability_gap",
         ),
     )
-    res = ho.prepare_local_first_hybrid(_SAMPLE_TEXT).run(api_key=None, allow_live_ai=False)
+    res = ho.prepare_local_slm_v9_hybrid(_SAMPLE_TEXT, mode_tag="local-only-scoped").run()
     assert len(spy) == 0
     assert _provider_calls(spy) == 0
     assert res.response["route_d"]["status"] == "REFUSED"

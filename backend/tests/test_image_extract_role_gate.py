@@ -47,14 +47,14 @@ def _client_for(role: str) -> TestClient:
 
 @pytest.fixture
 def offline(monkeypatch):
-    monkeypatch.setenv("ALLOW_LIVE_AI", "0")  # the emergency stop answers before any provider work
-    monkeypatch.setenv("HYBRID_ROUTE_MODE", "live")
+    monkeypatch.setenv("ALLOW_LIVE_AI", "0")
+    monkeypatch.delenv("HYBRID_ROUTE_MODE", raising=False)
 
 
 @pytest.mark.parametrize("role", ["student", "teacher"])
 def test_signed_in_roles_reach_the_live_ai_stop(offline, role):
     r = _client_for(role).post("/api/image/extract", json={"content": _png(), "mime_type": "image/png"})
-    assert r.status_code == 503 and r.json().get("error_code", r.json().get("reason_code")) in ("LIVE_AI_DISABLED", None), r.text
+    assert r.status_code == 503 and r.json().get("error_code", r.json().get("reason_code")) == "LOCAL_ONLY_CLOUD_VISION_DISABLED", r.text
 
 
 def test_guest_without_a_session_gets_session_required(offline):
@@ -62,7 +62,7 @@ def test_guest_without_a_session_gets_session_required(offline):
     assert r.status_code == 401
 
 
-@pytest.mark.xfail(strict=True, reason="pre-existing: Role('admin') raises in main._cong_luot_thu (owner: accounts session)")
 def test_admin_reaches_the_live_ai_stop_instead_of_a_500(offline):
     r = _client_for("admin").post("/api/image/extract", json={"content": _png(), "mime_type": "image/png"})
     assert r.status_code == 503, r.status_code
+    assert r.json().get("reason_code") == "LOCAL_ONLY_CLOUD_VISION_DISABLED"

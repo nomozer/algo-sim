@@ -1,0 +1,247 @@
+{
+  "schema_version": "axo-baseline-164-verification/1",
+  "generated_at_utc": "2026-12-01T04:17:30.411282Z",
+  "repository": ".",
+  "worktree": ". (WT3)",
+  "branch": "feat/axo-coordinated-hybrid-integration",
+  "head_sha": "6da4aeb102e5df69a2df8800e71670e9afd71032",
+  "working_tree_clean": true,
+  "claude_md_present_in_wt3": false,
+  "rollback_reference": {
+    "tag_name": "rollback-pre-165-6da4aeb10",
+    "target_sha": "6da4aeb102e5df69a2df8800e71670e9afd71032",
+    "mechanism": "git_tag_local_only_not_pushed",
+    "tag_points_to_head": true
+  },
+  "main_progression_check": {
+    "main_head_sha": "094709b324756852ac8f3fa00ef0d244319061d7",
+    "main_cache_version": "158",
+    "proposed_candidate_version": 165,
+    "proposed_cache_version": "165",
+    "version_collision": false
+  },
+  "candidate_164_freeze": {
+    "manifest_path": "docs\\evaluation\\semantic-benchmark\\EVALUATION_CANDIDATE.json",
+    "recorded_candidate_commit": null,
+    "measured_files": 152,
+    "tree_hash": "ee00ee341e5dd9cc3686e818f249a690f6d59281412916d9f8a3954198e4f071",
+    "manifest_sha256": "17209acf4267ee66946f71834392232c7d2407114075390cdb43d93f28ed14f6",
+    "verify_exit_code": 0,
+    "verify_historical_exit_code": 0,
+    "final_full_t3_head_commit_at_run": "2bcf2ffb3",
+    "final_full_t3_verdict": "FULL_PRODUCT_GATE_PASS"
+  },
+  "cache_identity": {
+    "cache_version": "164",
+    "route_d_cache_policy": "164:route-d:dyn:e1e87a63ca1b",
+    "semantic_environment_hash": "738627f04d3abb299e2e67a5ee88de25fd8532cf632e20cebcc37e78c271a404",
+    "lock_file_matches": true
+  },
+  "historical_candidate_preservation": {
+    "candidate_163_archive": {
+      "path": "docs\\evaluation\\geometry\\runs\\coordinated-geometry-integration-learnable-policy\\archive\\prior-EVALUATION_CANDIDATE-163.json",
+      "exists": true,
+      "sha256": "ef33b4f749cd38f5970e81a620ad3f32a8d1d40e50e92c384f7d3efcc108a3e2"
+    },
+    "candidate_162_archive": {
+      "path": "docs\\evaluation\\geometry\\runs\\local-native-default-adoption\\archive\\prior-EVALUATION_CANDIDATE-162.json",
+      "exists": false,
+      "sha256": null
+    },
+    "candidate_162_identity_receipt": {
+      "path": "docs\\evaluation\\geometry\\runs\\production-runtime-default-cutover\\FINAL_CANDIDATE_162_IDENTITY.json",
+      "exists": true,
+      "sha256": "4d91db4ec1f0e0e95279855729902a9f29ebe40f8e802018b0d12f736f4d0688"
+    }
+  },
+  "candidate_164_deliverables_sha256_all_match": true,
+  "candidate_164_deliverables_checks": {
+    "AUTHORITATIVE_GEOMETRY_OPERATOR_INVENTORY.json": {
+      "expected_sha256": "5e644fd7bea3bdc010a68adf2cc7dffa314492df6dca6e7a1bbc9d37bcc18837",
+      "actual_sha256": "5e644fd7bea3bdc010a68adf2cc7dffa314492df6dca6e7a1bbc9d37bcc18837",
+      "match": true
+    },
+    "BASELINE_AND_OWNERSHIP_AUDIT.json": {
+      "expected_sha256": "785a40c131b29bca112e69cf0a0656893a0967828d9ab836b9bd76e98ab4f514",
+      "actual_sha256": "785a40c131b29bca112e69cf0a0656893a0967828d9ab836b9bd76e98ab4f514",
+      "match": true
+    },
+    "CANDIDATE_AND_CACHE_IDENTITY_RECEIPTS.json": {
+      "expected_sha256": "e38e4661ddcc5a33fd55bf579f56ad600d80d06f6ac6454e9a00ed325111bf8f",
+      "actual_sha256": "e38e4661ddcc5a33fd55bf579f56ad600d80d06f6ac6454e9a00ed325111bf8f",
+      "match": true
+    },
+    "CONSTRUCTION_EXECUTION_TRACES.json": {
+      "expected_sha256": "cb0e94741f971ec05e5a4683516c331b31eb114e2c447c989d989368d5b1010d",
+      "actual_sha256": "cb0e94741f971ec05e5a4683516c331b31eb114e2c447c989d989368d5b1010d",
+      "match": true
+    },
+    "CONSTRUCTION_PLANNING_METHOD_SPEC.md": {
+      "expected_sha256": "a363e66dd9a87fc8cb3a5b7a0fd75c8d33b43d6e61f04d12d4efa4f33d92f611",
+      "actual_sha256": "a363e66dd9a87fc8cb3a5b7a0fd75c8d33b43d6e61f04d12d4efa4f33d92f611",
+      "match": true
+    },
+    "COORDINATED_INTEGRATION_REPORT.md": {
+      "expected_sha256": "6b4ec3182d30c62d751c2c24de0ca9fd07550ba41f8697ce505663963370ea91",
+      "actual_sha256": "6b4ec3182d30c62d751c2c24de0ca9fd07550ba41f8697ce505663963370ea91",
+      "match": true
+    },
+    "FINAL_FULL_T3_RECEIPTS.json": {
+      "expected_sha256": "aa5eff1ab03c964aa9b43e3f7c29ed45eace42ab4bba64e22a8d820234d3cd8a",
+      "actual_sha256": "aa5eff1ab03c964aa9b43e3f7c29ed45eace42ab4bba64e22a8d820234d3cd8a",
+      "match": true
+    },
+    "FINAL_MASTER_REPORT.md": {
+      "expected_sha256": "06d12d21c5c9dfa2765485c266b06e9ed19e32cb1b4ed0e1080b888fbf73f662",
+      "actual_sha256": "06d12d21c5c9dfa2765485c266b06e9ed19e32cb1b4ed0e1080b888fbf73f662",
+      "match": true
+    },
+    "GEOMETRY_SOUNDNESS_CLOSURE_REPORT.json": {
+      "expected_sha256": "b61e4dbbf5d9fac713d0e6b5a4f898fc9a9015ef23ed1b67bddc95b74db81af7",
+      "actual_sha256": "b61e4dbbf5d9fac713d0e6b5a4f898fc9a9015ef23ed1b67bddc95b74db81af7",
+      "match": true
+    },
+    "INTEGRATED_ACCEPTANCE_REPORT.json": {
+      "expected_sha256": "a8bf5c17fc83fc46262914052bed7a012614497aaaa9059d969540d013861565",
+      "actual_sha256": "a8bf5c17fc83fc46262914052bed7a012614497aaaa9059d969540d013861565",
+      "match": true
+    },
+    "INTEGRATED_CAPABILITY_MATRIX.json": {
+      "expected_sha256": "a9b3ce84cae91241052c45a4ffa96d67fa0b7d5f07241e5a0ca02c3c2465b8ba",
+      "actual_sha256": "a9b3ce84cae91241052c45a4ffa96d67fa0b7d5f07241e5a0ca02c3c2465b8ba",
+      "match": true
+    },
+    "INTEGRATED_RUNTIME_ACCEPTANCE.json": {
+      "expected_sha256": "2a61c6465cede0def7e564df39edae7f77e9e8e52cafaa2a5368047f9adfd102",
+      "actual_sha256": "2a61c6465cede0def7e564df39edae7f77e9e8e52cafaa2a5368047f9adfd102",
+      "match": true
+    },
+    "MODEL2_ADOPTION_DECISION.json": {
+      "expected_sha256": "840292cf43687a84a8626b3c192dcbca27038d98f043f1c9aeaf85f445f87a9a",
+      "actual_sha256": "840292cf43687a84a8626b3c192dcbca27038d98f043f1c9aeaf85f445f87a9a",
+      "match": true
+    },
+    "MODEL2_CORRECTIVE_LEARNING_REPORT.json": {
+      "expected_sha256": "34488bdc5c34979fb8f06d690adfd960a6700ebdacb1b90917cb1ee1ae381244",
+      "actual_sha256": "34488bdc5c34979fb8f06d690adfd960a6700ebdacb1b90917cb1ee1ae381244",
+      "match": true
+    },
+    "MODEL2_DATASET_MANIFEST.json": {
+      "expected_sha256": "5294b891bbec2b1f37d93e1e1f34bfb613526194c315c81043274f5b8c3c9e92",
+      "actual_sha256": "5294b891bbec2b1f37d93e1e1f34bfb613526194c315c81043274f5b8c3c9e92",
+      "match": true
+    },
+    "MODEL2_FEATURE_SCHEMA.json": {
+      "expected_sha256": "ce4e7e03a7fa5231dce15b5394d05fcb94bf052308e97d79739e0e247bb6ba40",
+      "actual_sha256": "ce4e7e03a7fa5231dce15b5394d05fcb94bf052308e97d79739e0e247bb6ba40",
+      "match": true
+    },
+    "MODEL2_LOCAL_ABLATION_REPORT.json": {
+      "expected_sha256": "cc989733e676f14de1da2bb230dd28dafc24dc0ae2fd7295055923cb487ab020",
+      "actual_sha256": "cc989733e676f14de1da2bb230dd28dafc24dc0ae2fd7295055923cb487ab020",
+      "match": true
+    },
+    "MODEL2_TRAINING_PREREGISTRATION.md": {
+      "expected_sha256": "08ce37a2cc432c5b18590ff9f5372ff5b15df9bee48dead806370c690c3c238a",
+      "actual_sha256": "08ce37a2cc432c5b18590ff9f5372ff5b15df9bee48dead806370c690c3c238a",
+      "match": true
+    },
+    "MODEL2_TRAINING_REPORT.json": {
+      "expected_sha256": "d64ce2685a63c60805aff7753d0357e60b88b565a04b73c715894c7736aa67f6",
+      "actual_sha256": "d64ce2685a63c60805aff7753d0357e60b88b565a04b73c715894c7736aa67f6",
+      "match": true
+    },
+    "MODEL_ARTIFACT_READINESS_REPORT.json": {
+      "expected_sha256": "ce6dc2a595b77face63ebd1af3741c936dbac7355966f06ea7350c573b58b292",
+      "actual_sha256": "ce6dc2a595b77face63ebd1af3741c936dbac7355966f06ea7350c573b58b292",
+      "match": true
+    },
+    "pending_template_refresh.json": {
+      "expected_sha256": "86657189ec9c88cc595dce491fa565feee5c638fc99de2fb6ff5370381b74f63",
+      "actual_sha256": "86657189ec9c88cc595dce491fa565feee5c638fc99de2fb6ff5370381b74f63",
+      "match": true
+    },
+    "PUBLICATION_OWNER_DECISION_PACKAGE.md": {
+      "expected_sha256": "4cc5f64a978734f10c5b371b655179efbbb0d9f7d86eb4f3ceede95c526720bf",
+      "actual_sha256": "4cc5f64a978734f10c5b371b655179efbbb0d9f7d86eb4f3ceede95c526720bf",
+      "match": true
+    },
+    "SCIENTIFIC_METHOD_AND_REPRODUCIBILITY_REPORT.md": {
+      "expected_sha256": "66be9034b1223c8a2165b11bb92ddd86c96f694ca7cac8bd8e74f9f60571db2c",
+      "actual_sha256": "66be9034b1223c8a2165b11bb92ddd86c96f694ca7cac8bd8e74f9f60571db2c",
+      "match": true
+    }
+  },
+  "model1_verification": {
+    "axov9": {
+      "path": "%LOCALAPPDATA%\\axo-slm\\models\\qwen3-0.6b-axo-v9-q4_k_m\\Qwen3-0.6B-AxoV9-Q4_K_M.gguf",
+      "status": "PRESENT",
+      "size_bytes": 396704736,
+      "sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "expected_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "sha256_match": true,
+      "role": "finetuned",
+      "is_active": true
+    },
+    "axov7": {
+      "path": "%LOCALAPPDATA%\\axo-slm\\models\\qwen3-0.6b-axo-v7-q4_k_m\\Qwen3-0.6B-AxoV7-Q4_K_M.gguf",
+      "status": "PRESENT",
+      "size_bytes": 396704736,
+      "sha256": "36e784d135627225e0b9c11b097c9a36222ee1e0e3f6f1d6116cc3060ac5e148",
+      "expected_sha256": "36e784d135627225e0b9c11b097c9a36222ee1e0e3f6f1d6116cc3060ac5e148",
+      "sha256_match": true,
+      "role": "finetuned",
+      "is_active": false
+    },
+    "expected_v9_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+    "v9_match": true
+  },
+  "model2_verification": {
+    "v5_shipped": {
+      "path": "backend\\app\\simulation\\construction\\policy_artifacts\\axo-construction-policy-v5.json",
+      "status": "PRESENT",
+      "size_bytes": 35804,
+      "sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb"
+    },
+    "expected_v5_sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+    "v5_match": true,
+    "legacy_v3_s1": {
+      "path": "backend\\app\\simulation\\construction\\policy_artifacts\\axo-construction-policy-v3_s1.json",
+      "status": "PRESENT",
+      "size_bytes": 6572,
+      "sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa"
+    },
+    "v1_to_v4_count": 27,
+    "v5_integrated_models_count": 30,
+    "v5_integrated_dir_exists": true
+  },
+  "geometry_inventory": {
+    "operators_count": 29,
+    "goal_kinds_count": 20,
+    "witness_relations_count": 14,
+    "model2_features_count": 86,
+    "registry_functions_count": 64,
+    "operator_contract_hash": "a6dd514b48a50638",
+    "matches_baseline": true
+  },
+  "actual_runtime_defaults": {
+    "process_env_snapshot": {
+      "HYBRID_ROUTE_MODE": null,
+      "AXO_DYNAMIC_CONSTRUCTION_MODE": null,
+      "AXO_CONSTRUCTION_SEARCH_ENGINE": null,
+      "AXO_CONSTRUCTION_EXECUTION": null,
+      "AXO_MODEL2_ADVISOR_MODE": null,
+      "AXO_CONSTRUCTION_ROUTES": null,
+      "ALLOW_LIVE_AI": null,
+      "GEMINI_API_KEY": null
+    },
+    "HYBRID_ROUTE_MODE": "local-only-scoped",
+    "AXO_DYNAMIC_CONSTRUCTION_MODE": "experimental",
+    "AXO_CONSTRUCTION_SEARCH_ENGINE": "optimized",
+    "AXO_CONSTRUCTION_EXECUTION": "process",
+    "AXO_MODEL2_ADVISOR_MODE": "off",
+    "AXO_CONSTRUCTION_ROUTES": "off",
+    "ALLOW_LIVE_AI": "UNSET",
+    "CACHE_VERSION": "164"
+  }
+}

@@ -26,7 +26,7 @@ from app.ai.hybrid_offline import (
     hybrid_offline_policy,
     hybrid_route_identity,
     local_slm_ready_status,
-    prepare_local_first_hybrid,
+    prepare_local_slm_hybrid,
     prepare_local_slm_v9_hybrid,
 )
 from app.ai.local_geometry_parser import split_into_Sentences
@@ -527,5 +527,5 @@ def test_model1_semantic_fingerprint_invalidates_local_caches_without_bumping_co
     assert stat["model1SemanticFingerprint"] == fp1
     ident = hybrid_route_identity("local-only-scoped", {})
     assert ident["model1_semantic_fingerprint"] == fp1
-    assert prepare_local_first_hybrid("Cho hình lập phương ABCD.A'B'C'D' cạnh 2.").cache_key
+    assert prepare_local_slm_hybrid("Cho hình lập phương ABCD.A'B'C'D' cạnh 2.").cache_key
     assert prepare_local_slm_v9_hybrid("Cho hình lập phương ABCD.A'B'C'D' cạnh 2.").cache_key

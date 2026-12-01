@@ -1,8 +1,8 @@
-"""Official Hybrid `/4` execution orchestrator (`live` default and `staging-replay` development/test replay).
+"""Official Hybrid `/4` Local-Native execution orchestrator (`local-only-scoped` default, plus offline/staging replay).
 
-`POST /api/analyze` routes through `prepare_live_hybrid` (`HYBRID_ROUTE_MODE=live`, default) or `prepare_staging_replay`
-(`HYBRID_ROUTE_MODE=staging-replay`). There is no fallback to any legacy `LLM_ONLY` pipeline. Only SERVED results are
-cached by `main` under `ROUTE_D_CACHE_POLICY` (`prepare_live_hybrid(...).cache_key` / `prepare_staging_replay(...).cache_key`).
+`POST /api/analyze` routes through `prepare_local_slm_v9_hybrid` (`HYBRID_ROUTE_MODE=local-only-scoped`, default),
+`prepare_local_slm_hybrid`, or `prepare_staging_replay` (`HYBRID_ROUTE_MODE=staging-replay`).
+Zero cloud Gemini calls (`0` external AI calls, `0` fallback to legacy `LLM_ONLY` pipeline).
 """
 from __future__ import annotations
 
@@ -285,15 +285,6 @@ def _finite_pos(value: object, default: float) -> float:
     return float(value)
 
 
-def resolve_hybrid_gemini_model(env: Mapping[str, str] | None = None) -> str:
-    """Single source of truth for the Hybrid live Gemini model name (empty/whitespace falls back to default)."""
-    import os
-
-    raw = (os.environ if env is None else env).get('GEMINI_MODEL')
-    cleaned = raw.strip() if isinstance(raw, str) else ''
-    return cleaned or 'gemini-2.5-flash'
-
-
 def load_replay_corpus(corpus_path: str) -> dict[str, dict] | None:
     """Read and validate an authored `hybrid-v2-local-replay-corpus/1` file; memoized by `(path, mtime_ns, size)`."""
     if not corpus_path:
@@ -326,8 +317,12 @@ class StagingReplay:
 
     def run(self, *, timeout_seconds: float = 15.0) -> HybridOfflineResult:
         single = {self.problem_text: self.recorded} if self.recorded is not None else {}
-        res = run_hybrid_offline(self.problem_text, ReplayExtractor(single),
-                                 policy=self.policy, timeout_seconds=_finite_pos(timeout_seconds, 15.0))
+        res = run_hybrid_offline(
+            self.problem_text,
+            ReplayExtractor(single),
+            policy=self.policy,
+            timeout_seconds=_finite_pos(timeout_seconds, 15.0),
+        )
         response = dict(res.response)
         route_d = dict(response['route_d'])
         route_d['extraction_mode'] = 'REPLAY_STAGING_SIMULATED'
@@ -355,361 +350,28 @@ def prepare_staging_replay(problem_text: str, corpus_path: str) -> StagingReplay
     return StagingReplay(problem_text, recorded, policy, key)
 
 
-def _live_provider_transport(
-    api_key: str,
-    model: str | None = None,
-    timeout_seconds: float = 60.0,
-    *,
-    deadline_seconds: float | None = None,
-    sleep=time.sleep,
-) -> Callable[[dict[str, Any]], dict[str, Any]]:
-    """Bounded Gemini `generateContent` transport (`x-goog-api-key` header, `ALLOW_LIVE_AI=0` kill-switch respected,
-    deadline-aware transient retries, proper `ApiBudget` retry accounting, zero model fallback)."""
-    import httpx
-
-    from app.ai import gemini
-    from app.ai.function_calling import ProviderHTTPError, live_transport
-
-    per_attempt = _finite_pos(timeout_seconds, 60.0)
-    total_deadline = _finite_pos(deadline_seconds, per_attempt * 3.0)
-    resolved_model = (model or '').strip() or gemini.MODEL
-    try:
-        send_once = live_transport(
-            api_key, model=resolved_model, timeout_seconds=per_attempt, require_allow_live_ai=False
-        )
-    except TypeError:
-        send_once = live_transport(api_key, model=resolved_model, timeout_seconds=per_attempt)
-
-    def send(request: dict[str, Any]) -> dict[str, Any]:
-        deadline_at = perf_counter() + total_deadline
-        for attempt in range(gemini.MAX_ATTEMPTS):
-            rem = deadline_at - perf_counter()
-            if rem <= 0:
-                raise HybridTransportTimeout('hybrid live deadline exceeded')
-            attempt_timeout = min(per_attempt, rem)
-            try:
-                return send_once(request, is_retry=(attempt > 0), timeout_override=attempt_timeout)
-            except ProviderHTTPError as exc:
-                if exc.status_code not in gemini.TRANSIENT_STATUS or attempt == gemini.MAX_ATTEMPTS - 1:
-                    raise
-                if gemini.BUDGET is not None:
-                    gemini.BUDGET.note_transient()
-            except httpx.TimeoutException:
-                if attempt == gemini.MAX_ATTEMPTS - 1 or (deadline_at - perf_counter()) <= 0:
-                    raise HybridTransportTimeout('hybrid live upstream timeout') from None
-                if gemini.BUDGET is not None:
-                    gemini.BUDGET.note_transient()
-            except httpx.NetworkError:
-                if attempt == gemini.MAX_ATTEMPTS - 1:
-                    raise
-                if gemini.BUDGET is not None:
-                    gemini.BUDGET.note_transient()
-            backoff = gemini.BACKOFF_BASE_SECONDS * (2 ** attempt)
-            if (deadline_at - perf_counter()) <= backoff:
-                raise HybridTransportTimeout('hybrid live deadline exceeded before retry')
-            sleep(backoff)
-        raise HybridTransportTimeout('hybrid live deadline exceeded')
-
-    return send
-
-
-@dataclass(frozen=True)
-class LiveHybridRun:
-    """Selectable live Hybrid `/4` run (`HYBRID_ROUTE_MODE=live`), bound to model + extraction/route surfaces."""
-    problem_text: str
-    model: str
-    extraction_surface: str
-    policy: RoutePolicy
-    cache_key: str
-
-    def run(
-        self,
-        api_key: str,
-        *,
-        per_attempt_timeout_s: float = 60.0,
-        deadline_seconds: float | None = None,
-    ) -> HybridOfflineResult:
-        from app.ai.adaptive_input_router import _verify_canonical_against_original_source
-        from app.ai.slm_verified_normalizer import normalize_for_slm_grounding
-
-        eff_per = _finite_pos(per_attempt_timeout_s, 60.0)
-        eff_deadline = _finite_pos(deadline_seconds, eff_per * 3.0)
-        norm_text = self.problem_text
-        v4_norm = normalize_for_slm_grounding(self.problem_text, normalizer_version='v4')
-        used_v4_prov = None
-        if (
-            v4_norm.changed
-            and any(s.rule_id.startswith('VN05_') for s in v4_norm.steps)
-            and not v4_norm.typo_detected
-            and not v4_norm.ambiguity_flags
-            and _verify_canonical_against_original_source(self.problem_text, v4_norm)[0]
-        ):
-            norm_text = v4_norm.canonical_text
-            used_v4_prov = v4_norm.to_provenance_dict()
-        transport = _live_provider_transport(
-            api_key, model=self.model, timeout_seconds=eff_per, deadline_seconds=eff_deadline
-        )
-        res = run_hybrid_offline(
-            norm_text,
-            TransportExtractor(transport),
-            policy=self.policy,
-            timeout_seconds=eff_deadline,
-        )
-        response = dict(res.response)
-        route_d = dict(response['route_d'])
-        route_d['extraction_mode'] = 'LIVE_GEMINI_STRUCTURED'
-        route_d['extraction_model'] = self.model
-        if used_v4_prov is not None:
-            route_d['normalizer_provenance'] = used_v4_prov
-        response['route_d'] = route_d
-        receipt = {
-            **res.receipt,
-            'classification': 'LIVE_STRUCTURED_EXTRACTION',
-            'provider_performance': 'MEASURED_IN_TELEMETRY',
-            **({'normalizer_provenance': used_v4_prov} if used_v4_prov is not None else {}),
-        }
-        return HybridOfflineResult(response, receipt)
-
-
-def prepare_live_hybrid(problem_text: str, *, model: str | None = None) -> LiveHybridRun:
-    resolved_model = (model or '').strip() or 'gemini-2.5-flash'
-    policy = hybrid_offline_policy({'HYBRID_ROUTE_D_PREVIEW': '1'})
-    ext_fp = _tfn_extraction.typed_fact_next_surface_fingerprint()
-    identity = {
-        'route': 'HYBRID_V2_LIVE',
-        'model': resolved_model,
-        'extraction_surface': ext_fp,
-        'surface': dict(policy.preview_surface),
-        'response_contract': policy.response_contract,
-        'source': problem_text,
+def _local_slm_infra_failure(reason_code: str) -> HybridOfflineResult:
+    code = reason_code or 'MODEL_RUNTIME_UNAVAILABLE'
+    resp = {
+        'schema_version': 'hybrid-route-d-simulation/4',
+        'route_d': {
+            'status': 'REFUSED',
+            'extraction_mode': 'LOCAL_SLM_INFRA_ERROR',
+            'refusal': {'code': code, 'reason_code': code},
+        },
+        'envelope': {
+            'status': 'refused',
+            'reason_code': code,
+            'failure_kind': 'TECHNICAL_FAILURE',
+        },
     }
-    key = sha256(json.dumps(identity, sort_keys=True, ensure_ascii=False).encode('utf-8')).hexdigest()
-    return LiveHybridRun(problem_text, resolved_model, ext_fp, policy, key)
-
-
-@dataclass(frozen=True)
-class LocalFirstHybridRun:
-    """Selectable Local-First Hybrid `/4` run (`HYBRID_ROUTE_MODE=local-first` or `HYBRID_LOCAL_FIRST=1`)."""
-    problem_text: str
-    model: str
-    extraction_surface: str
-    policy: RoutePolicy
-    cache_key: str
-
-    def run(
-        self,
-        api_key: str | None = None,
-        *,
-        allow_live_ai: bool = True,
-        per_attempt_timeout_s: float = 60.0,
-        deadline_seconds: float | None = None,
-    ) -> HybridOfflineResult:
-        from app.ai.adaptive_input_router import (
-            _MISSING_DATA_REFUSAL_CODES,
-            route_text_input,
-            route_text_input_local_slm,
-        )
-        from app.ai.hybrid_preview import _NHOM
-        from app.ai.local_slm_extractor import V9_CLOSURE_MODE
-        from app.ai.local_slm_runtime import LocalSlmRuntimeError, resolve_default_local_route_deadline_s
-
-        eff_per = _finite_pos(per_attempt_timeout_s, 60.0)
-        eff_deadline = _finite_pos(deadline_seconds, eff_per * 3.0)
-        t_start = perf_counter()
-
-        local_model_key = os.getenv('LOCAL_SLM_MODEL') or 'v9-active'
-        local_timeout = min(eff_deadline, resolve_default_local_route_deadline_s())
-        local_outcome = None
-        local_exc: LocalSlmRuntimeError | None = None
-        try:
-            local_outcome = route_text_input_local_slm(
-                self.problem_text,
-                model_key=local_model_key,
-                closure_mode=V9_CLOSURE_MODE,
-                normalizer_version='v4',
-                allow_download=False,
-                policy=self.policy,
-                timeout_seconds=local_timeout,
-            )
-        except LocalSlmRuntimeError as exc:
-            local_exc = exc
-
-        is_local_unavailable = local_exc is not None or local_outcome is None
-        is_terminal = False
-        if local_outcome is not None and not is_local_unavailable:
-            resp = dict(local_outcome.response or {})
-            rec = dict(local_outcome.receipt or {})
-            route_d = dict(resp.get('route_d') or {})
-            envelope = dict(resp.get('envelope') or {})
-            refusal = dict(route_d.get('refusal') or {})
-            rd_status = str(route_d.get('status') or '')
-            extraction_mode = str(route_d.get('extraction_mode') or '')
-            fail_cat = str(envelope.get('failure_category') or refusal.get('failure_category') or '')
-            reason_code = str(
-                refusal.get('reason_code')
-                or refusal.get('code')
-                or rec.get('code')
-                or envelope.get('reason_code')
-                or ''
-            )
-            chosen_route = str((local_outcome.telemetry.chosen_route if local_outcome.telemetry else '') or '')
-            failure_kind = str(rec.get('failure_kind') or envelope.get('failure_kind') or '')
-            local_group = next((name for name, _cat, codes, _msg in _NHOM if reason_code in codes), None)
-
-            if extraction_mode == 'LOCAL_SLM_INFRA_ERROR' or failure_kind == 'TECHNICAL_FAILURE':
-                is_local_unavailable = True
-            else:
-                is_served = rd_status == 'SERVED'
-                is_security_refusal = extraction_mode == 'LOCAL_SLM_SECURITY_REFUSED'
-                is_out_of_scope = (
-                    reason_code == 'GATE_OUT_OF_SCOPE'
-                    or fail_cat == 'out_of_scope'
-                    or chosen_route == 'LOCAL_OUT_OF_SCOPE_GATE'
-                )
-                is_missing_data = (
-                    fail_cat == 'insufficient_specification'
-                    or (
-                        fail_cat != 'capability_gap'
-                        and (local_group == 'MISSING_DATA' or reason_code in _MISSING_DATA_REFUSAL_CODES)
-                    )
-                )
-                is_invalid_data = (
-                    local_group == 'INVALID_DATA'
-                    or (
-                        fail_cat == 'geometry_generation_failed'
-                        and local_group not in ('EXTRACTION_FAILED', 'INTEGRITY')
-                        and failure_kind not in ('TECHNICAL_FAILURE', 'INFRASTRUCTURE_FAILURE')
-                        and not reason_code.startswith(('LOCAL_SLM_', 'MODEL_'))
-                    )
-                )
-                extraction_succeeded = extraction_mode not in (
-                    'LOCAL_SLM_GROUNDING_REJECTED',
-                    'LOCAL_V3_ORIGINAL_SOURCE_REJECTED',
-                )
-                is_terminal = (
-                    is_served
-                    or is_security_refusal
-                    or is_out_of_scope
-                    or (extraction_succeeded and (is_missing_data or is_invalid_data))
-                )
-
-        if is_terminal and local_outcome is not None:
-            return HybridOfflineResult(local_outcome.response, local_outcome.receipt)
-
-        rem_deadline = max(0.05, eff_deadline - (perf_counter() - t_start))
-        prior_local_attempt: dict[str, Any] | None = None
-        if local_outcome is not None:
-            local_rd = (local_outcome.response or {}).get('route_d') or {}
-            local_ext_mode = str(local_rd.get('extraction_mode') or '')
-            prior_local_attempt = {
-                'local_extraction_mode': local_ext_mode,
-                'slm_invoked': (
-                    local_ext_mode in ('LOCAL_SLM_GROUNDED', 'LOCAL_SLM_GROUNDING_REJECTED', 'LOCAL_SLM_INFRA_ERROR')
-                    or 'slm_grounding_envelope' in local_rd
-                    or (local_outcome.telemetry is not None and local_outcome.telemetry.chosen_route == 'LOCAL_SLM_FALLBACK')
-                ),
-                **(
-                    {'slm_grounding_envelope': deepcopy(local_rd['slm_grounding_envelope'])}
-                    if 'slm_grounding_envelope' in local_rd
-                    else {}
-                ),
-            }
-        if allow_live_ai and api_key:
-            transport = _live_provider_transport(
-                api_key, model=self.model, timeout_seconds=eff_per, deadline_seconds=rem_deadline
-            )
-            outcome = route_text_input(
-                self.problem_text,
-                fallback_extractor=TransportExtractor(transport),
-                allow_live_ai=True,
-                fallback_unavailable_code=None,
-                input_kind='text',
-                model=self.model,
-                policy=self.policy,
-                timeout_seconds=rem_deadline,
-            )
-            resp_fb = dict(outcome.response)
-            rec_fb = dict(outcome.receipt)
-            if prior_local_attempt is not None:
-                rd_fb = dict(resp_fb.get('route_d') or {})
-                rd_fb['prior_local_attempt'] = deepcopy(prior_local_attempt)
-                resp_fb['route_d'] = rd_fb
-                rec_fb['prior_local_attempt'] = deepcopy(prior_local_attempt)
-            return HybridOfflineResult(resp_fb, rec_fb)
-
-        if allow_live_ai and not api_key:
-            outcome = route_text_input(
-                self.problem_text,
-                fallback_extractor=None,
-                allow_live_ai=True,
-                fallback_unavailable_code='MISSING_API_KEY',
-                input_kind='text',
-                model=self.model,
-                policy=self.policy,
-                timeout_seconds=rem_deadline,
-            )
-            return HybridOfflineResult(outcome.response, outcome.receipt)
-
-        if not is_local_unavailable and local_outcome is not None:
-            return HybridOfflineResult(local_outcome.response, local_outcome.receipt)
-
-        outcome = route_text_input(
-            self.problem_text,
-            fallback_extractor=None,
-            allow_live_ai=False,
-            fallback_unavailable_code=None,
-            input_kind='text',
-            model=self.model,
-            policy=self.policy,
-            timeout_seconds=rem_deadline,
-        )
-        return HybridOfflineResult(outcome.response, outcome.receipt)
-
-
-def prepare_local_first_hybrid(problem_text: str, *, model: str | None = None) -> LocalFirstHybridRun:
-    from app.ai.adaptive_input_router import ADAPTIVE_INPUT_ROUTER_VERSION
-    from app.ai.local_geometry_parser import LOCAL_GEOMETRY_PARSER_VERSION
-    from app.ai.local_slm_extractor import (
-        LOCAL_SLM_EXTRACTOR_V9_VERSION,
-        SLM_COMPACT_SCHEMA_VERSION,
-        SLM_GROUNDING_VALIDATOR_V9_VERSION,
-        V9_CLOSURE_MODE,
-        resolve_local_slm_strategy,
-    )
-    from app.ai.local_slm_runtime import (
-        LOCAL_SLM_RUNTIME_V9_VERSION,
-        compute_model1_semantic_fingerprint,
-        resolve_local_slm_model_spec,
-    )
-    from app.ai.slm_verified_normalizer import SLM_VERIFIED_NORMALIZER_V4_VERSION
-
-    resolved_model = (model or '').strip() or 'gemini-2.5-flash'
-    spec = resolve_local_slm_model_spec(os.getenv('LOCAL_SLM_MODEL') or 'v9-active')
-    eff_strategy = resolve_local_slm_strategy(None)
-    policy = hybrid_offline_policy({'HYBRID_ROUTE_D_PREVIEW': '1'})
-    ext_fp = _tfn_extraction.typed_fact_next_surface_fingerprint()
-    identity = {
-        'route': 'HYBRID_V4_LOCAL_FIRST',
-        'router_version': ADAPTIVE_INPUT_ROUTER_VERSION,
-        'parser_version': LOCAL_GEOMETRY_PARSER_VERSION,
-        'model1_semantic_fingerprint': compute_model1_semantic_fingerprint(),
-        'normalizer_version': SLM_VERIFIED_NORMALIZER_V4_VERSION,
-        'closure_mode': V9_CLOSURE_MODE,
-        'runtime_version': LOCAL_SLM_RUNTIME_V9_VERSION,
-        'extractor_version': LOCAL_SLM_EXTRACTOR_V9_VERSION,
-        'schema_version': SLM_COMPACT_SCHEMA_VERSION,
-        'validator_version': SLM_GROUNDING_VALIDATOR_V9_VERSION,
-        'model_key': spec.model_key,
-        'model_sha256': spec.sha256,
-        'strategy': eff_strategy,
-        'model': resolved_model,
-        'extraction_surface': ext_fp,
-        'surface': dict(policy.preview_surface),
-        'response_contract': policy.response_contract,
-        'source': problem_text,
+    receipt = {
+        'schema': 'adaptive-input-route-receipt/1',
+        'status': 'REFUSED',
+        'failure_kind': 'TECHNICAL_FAILURE',
+        'code': code,
     }
-    key = sha256(json.dumps(identity, sort_keys=True, ensure_ascii=False).encode('utf-8')).hexdigest()
-    return LocalFirstHybridRun(problem_text, resolved_model, ext_fp, policy, key)
+    return HybridOfflineResult(resp, receipt)
 
 
 @dataclass(frozen=True)
@@ -729,17 +391,20 @@ class LocalSlmHybridRun:
         allow_download: bool = False,
     ) -> HybridOfflineResult:
         from app.ai.adaptive_input_router import route_text_input_local_slm
-        from app.ai.local_slm_runtime import resolve_default_local_route_deadline_s
+        from app.ai.local_slm_runtime import LocalSlmRuntimeError, resolve_default_local_route_deadline_s
 
         eff_timeout = _finite_pos(timeout_seconds, resolve_default_local_route_deadline_s())
-        outcome = route_text_input_local_slm(
-            self.problem_text,
-            model_key=self.model_key,
-            strategy=self.strategy,
-            allow_download=allow_download,
-            policy=self.policy,
-            timeout_seconds=eff_timeout,
-        )
+        try:
+            outcome = route_text_input_local_slm(
+                self.problem_text,
+                model_key=self.model_key,
+                strategy=self.strategy,
+                allow_download=allow_download,
+                policy=self.policy,
+                timeout_seconds=eff_timeout,
+            )
+        except LocalSlmRuntimeError as exc:
+            return _local_slm_infra_failure(exc.reason_code)
         return HybridOfflineResult(outcome.response, outcome.receipt)
 
 
@@ -809,19 +474,22 @@ class LocalSlmV9HybridRun:
     ) -> HybridOfflineResult:
         from app.ai.adaptive_input_router import route_text_input_local_slm
         from app.ai.local_slm_extractor import V9_CLOSURE_MODE
-        from app.ai.local_slm_runtime import resolve_default_local_route_deadline_s
+        from app.ai.local_slm_runtime import LocalSlmRuntimeError, resolve_default_local_route_deadline_s
 
         eff_timeout = _finite_pos(timeout_seconds, resolve_default_local_route_deadline_s())
-        outcome = route_text_input_local_slm(
-            self.problem_text,
-            model_key=self.model_key,
-            strategy=self.strategy,
-            closure_mode=V9_CLOSURE_MODE,
-            normalizer_version='v4',
-            allow_download=allow_download,
-            policy=self.policy,
-            timeout_seconds=eff_timeout,
-        )
+        try:
+            outcome = route_text_input_local_slm(
+                self.problem_text,
+                model_key=self.model_key,
+                strategy=self.strategy,
+                closure_mode=V9_CLOSURE_MODE,
+                normalizer_version='v4',
+                allow_download=allow_download,
+                policy=self.policy,
+                timeout_seconds=eff_timeout,
+            )
+        except LocalSlmRuntimeError as exc:
+            return _local_slm_infra_failure(exc.reason_code)
         return HybridOfflineResult(outcome.response, outcome.receipt)
 
 
@@ -878,63 +546,6 @@ def prepare_local_slm_v9_hybrid(
     return LocalSlmV9HybridRun(problem_text, mode_tag, spec.model_key, eff_strategy, ext_fp, policy, key)
 
 
-@dataclass(frozen=True)
-class LocalShadowHybridRun:
-    """Authoritative Live Gemini run + non-blocking Local SLM `/9` shadow comparison."""
-    problem_text: str
-    live_run: LiveHybridRun
-    cache_key: str
-
-    def run(
-        self,
-        api_key: str,
-        *,
-        per_attempt_timeout_s: float = 60.0,
-        deadline_seconds: float | None = None,
-    ) -> HybridOfflineResult:
-        live_res = self.live_run.run(
-            api_key,
-            per_attempt_timeout_s=per_attempt_timeout_s,
-            deadline_seconds=deadline_seconds,
-        )
-        response = dict(live_res.response)
-        route_d = dict(response.get('route_d') or {})
-        receipt = dict(live_res.receipt)
-        t_sh0 = perf_counter()
-        shadow_info: dict[str, Any] = {'slm_status': 'UNAVAILABLE', 'agreed_with_live': False, 'slm_ms': 0.0}
-        try:
-            eff_slm_timeout = min(_finite_pos(deadline_seconds, 15.0) if deadline_seconds is not None else 15.0, 15.0)
-            shadow_run = prepare_local_slm_v9_hybrid(self.problem_text, mode_tag='local-shadow')
-            shadow_res = shadow_run.run(timeout_seconds=eff_slm_timeout, allow_download=False)
-            slm_rd = (shadow_res.response or {}).get('route_d') or {}
-            slm_st = str(slm_rd.get('status') or 'REFUSED')
-            live_st = str(route_d.get('status') or 'REFUSED')
-            agreed = slm_st == live_st and (
-                slm_st != 'SERVED' or (slm_rd.get('answers') or {}) == (route_d.get('answers') or {})
-            )
-            shadow_info = {
-                'slm_status': slm_st,
-                'agreed_with_live': agreed,
-                'slm_ms': round((perf_counter() - t_sh0) * 1000.0, 2),
-                'model_key': shadow_run.model_key,
-            }
-        except Exception:
-            shadow_info = {
-                'slm_status': 'SHADOW_SKIPPED',
-                'agreed_with_live': False,
-                'slm_ms': round((perf_counter() - t_sh0) * 1000.0, 2),
-            }
-        route_d['local_shadow'] = shadow_info
-        response['route_d'] = route_d
-        receipt['local_shadow'] = shadow_info
-        return HybridOfflineResult(response, receipt)
-
-
-def prepare_local_shadow_hybrid(problem_text: str, *, model: str | None = None) -> LocalShadowHybridRun:
-    live_run = prepare_live_hybrid(problem_text, model=model)
-    return LocalShadowHybridRun(problem_text=problem_text, live_run=live_run, cache_key=live_run.cache_key)
-
-
 LOCAL_ONLY_HYBRID_MODES = ('local-slm', 'offline-lab', 'local-only-scoped', 'local-only-general')
 
 
@@ -964,14 +575,8 @@ def local_slm_ready_status(env: Mapping[str, str], mode: str) -> dict[str, Any]:
         ready = False
     if local_only:
         backend = 'local_slm_v9' if mode in ('offline-lab', 'local-only-scoped', 'local-only-general') else 'local_slm_v7'
-    elif mode == 'local-first':
-        backend = 'local_first_with_cloud_fallback'
-    elif mode == 'local-shadow':
-        backend = 'live_gemini_with_local_shadow'
     elif mode == 'staging-replay':
         backend = 'staging_replay'
-    elif mode == 'live':
-        backend = 'live_gemini'
     else:
         backend = 'invalid'
     return {
@@ -1081,7 +686,7 @@ def hybrid_route_identity(mode: str, env: Mapping[str, str]) -> dict[str, Any]:
     from app.ai.local_geometry_parser import LOCAL_GEOMETRY_PARSER_VERSION
 
     surface = _surface()
-    known = ('staging-replay', 'live', 'local-first', 'local-slm', 'offline-lab', 'local-shadow', 'local-only-scoped', 'local-only-general')
+    known = ('staging-replay', 'local-slm', 'offline-lab', 'local-only-scoped', 'local-only-general')
     valid = mode in known and (mode != 'local-only-general' or env.get('AXO_ALLOW_GENERAL_LOCAL_CUTOVER') == '1')
     mode_map = {
         'staging-replay': 'REPLAY_STAGING_SIMULATED',
@@ -1089,9 +694,6 @@ def hybrid_route_identity(mode: str, env: Mapping[str, str]) -> dict[str, Any]:
         'offline-lab': 'LOCAL_ONLY_V9_OFFLINE_LAB',
         'local-only-scoped': 'LOCAL_ONLY_V9_SCOPED',
         'local-only-general': 'LOCAL_ONLY_V9_GENERAL',
-        'local-shadow': 'LIVE_GEMINI_WITH_LOCAL_V9_SHADOW',
-        'local-first': 'LOCAL_FIRST_DETERMINISTIC_WITH_AI_FALLBACK',
-        'live': 'LIVE_GEMINI_STRUCTURED',
     }
     extraction_mode = mode_map.get(mode, 'INVALID_HYBRID_ROUTE_MODE')
     local_stat = local_slm_ready_status(env, mode)
@@ -1114,7 +716,5 @@ def hybrid_route_identity(mode: str, env: Mapping[str, str]) -> dict[str, Any]:
         'envelope_version': surface['envelope_version'],
         'response_contract': surface['response_contract'],
         'extraction_surface': _tfn_extraction.typed_fact_next_surface_fingerprint(),
-        'gemini_model': resolve_hybrid_gemini_model(env),
-        'allow_live_ai': env.get('ALLOW_LIVE_AI') != '0',
         'replay_corpus_configured': bool(env.get('HYBRID_REPLAY_CORPUS')),
     }

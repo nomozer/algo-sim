@@ -8,7 +8,7 @@ from pathlib import Path
 from app.ai.hybrid_offline import (
     ReplayExtractor,
     hybrid_offline_policy,
-    prepare_live_hybrid,
+    prepare_local_slm_hybrid,
     prepare_local_slm_v9_hybrid,
     prepare_staging_replay,
     run_hybrid_offline,
@@ -28,7 +28,7 @@ def test_p1_runtime_identity_binds_force_recompute_fp_and_dynamic_surface(monkey
     assert fp_default["model1_semantic_fingerprint"] == compute_model1_semantic_fingerprint(force_recompute=True)
 
     sample = "Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B, AB = 3, BC = 4, SA vuông góc với (ABC), SA = 5. Tính khoảng cách từ A đến (SBC)."
-    k_live_off = prepare_live_hybrid(sample).cache_key
+    k_slm_v5_off = prepare_local_slm_hybrid(sample).cache_key
     k_slm_off = prepare_local_slm_v9_hybrid(sample).cache_key
 
     monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "experimental")
@@ -36,7 +36,7 @@ def test_p1_runtime_identity_binds_force_recompute_fp_and_dynamic_surface(monkey
     fp_dyn = semantic_environment_fingerprint()
     assert semantic_environment_hash() != h_default
     assert fp_dyn["dynamic_construction_surface"] != fp_default["dynamic_construction_surface"]
-    assert prepare_live_hybrid(sample).cache_key != k_live_off
+    assert prepare_local_slm_hybrid(sample).cache_key != k_slm_v5_off
     assert prepare_local_slm_v9_hybrid(sample).cache_key != k_slm_off
     assert prepare_local_slm_v9_hybrid(sample, model_key="v7").cache_key != k_slm_off
 
