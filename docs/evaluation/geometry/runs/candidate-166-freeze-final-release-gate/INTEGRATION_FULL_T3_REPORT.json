@@ -1,0 +1,2690 @@
+{
+  "schema_version": "axo-integration-full-t3-report/1",
+  "generated_at_utc": "2026-12-01T17:08:17Z",
+  "verdict": "PASS",
+  "subject_commit": "309657d2582f461ac9bc338ef44738702dd2bb8f",
+  "freeze_verification": {
+    "freeze_verify_exit": 0,
+    "freeze_verify_historical_c166_exit": 0,
+    "freeze_verify_historical_c165_archive_exit": 0,
+    "lock_cache_identity_verify_exit": 0,
+    "post_freeze_15_suite_sanity": "372 passed, 2 warnings in 342.03s (exit 0)"
+  },
+  "F1_full_code_and_demo_gates": {
+    "F1_1_backend_pytest_default": {
+      "command": "pytest backend/tests -q --tb=short",
+      "exit_code": 0,
+      "passed": 15934,
+      "skipped": 8,
+      "deselected": 11,
+      "xfailed": 13,
+      "failed": 0,
+      "warnings": 16,
+      "duration_s": 2288.2
+    },
+    "F1_2_backend_postgres_marker": {
+      "command": "pytest backend/tests -m postgres -q --tb=short",
+      "exit_code": 0,
+      "passed": 10,
+      "deselected": 15956,
+      "failed": 0,
+      "duration_s": 157.94
+    },
+    "F1_3_frontend_vitest": {
+      "initial_parallel_run": {
+        "test_files": "206 passed | 1 failed (207)",
+        "tests": "2379 passed | 1 failed (2380)",
+        "duration_s": 170.31,
+        "flake_note": "Single worker-contention WebGL frame timing assertion in geometry-toolbar-interactions.test.tsx (expected 1 to be +0)."
+      },
+      "clean_uncontended_rerun": {
+        "exit_code": 0,
+        "test_files_passed": 207,
+        "test_files_total": 207,
+        "tests_passed": 2380,
+        "tests_total": 2380,
+        "duration_s": 138.26
+      }
+    },
+    "F1_4_frontend_tsc_and_build": {
+      "tsc_exit": 0,
+      "vite_build_exit": 0,
+      "vite_build_duration_s": 10.2
+    },
+    "F1_5_demo_replay": {
+      "demo_cases": 5,
+      "demo_replay_pass": "5/5",
+      "reduced_chain_cases": "1/1",
+      "exit_code": 0
+    },
+    "F1_6_crash_surface_audit": {
+      "expected_boundaries": "6/6",
+      "http_500_leaks": 0,
+      "exit_code": 0
+    }
+  },
+  "F2_playwright_product_acceptance": {
+    "schema": "axo-c166-f2-playwright-product-acceptance/1",
+    "generated_at_utc": "2026-12-01T15:56:34.194Z",
+    "ext_cdn_count": 0,
+    "ext_ai_count": 0,
+    "health_boot": {
+      "routeMode": "local-only-scoped",
+      "localSlmReady": true,
+      "localSlmModel": "qwen3-0.6b-axo-v9-q4_k_m"
+    },
+    "auth_rbac_recovery": {
+      "forgot_rendered": true,
+      "forgot_unavailable_notice": true,
+      "forgot_has_input": false,
+      "regStatus": 200,
+      "meStatus": 200,
+      "meRole": "student",
+      "usageCountBefore": null,
+      "admDeniedStatus": 403,
+      "constructionOffStatus": 404,
+      "stepEditStatus": 404
+    },
+    "multi_plan_switching": {
+      "http_status": 200,
+      "plans_count": 2,
+      "plan_options_rendered": 2,
+      "counter_plan0": "Bước 3/3",
+      "plan1_aria_pressed": "true",
+      "counter_plan1": "Bước 1/5"
+    },
+    "multi_goal_rendering": {
+      "http_status": 200,
+      "route_status": "SERVED",
+      "answers": {
+        "q2": "2a√5/5",
+        "q1": "2a³/3"
+      },
+      "has_expected_answers": true,
+      "ui_contains_answers": true
+    },
+    "admin_ui_and_usage_ledger": {
+      "rendered": true,
+      "local_only_chip_present": true,
+      "external_ai_removed_meta_present": true,
+      "gemini_mentioned": false,
+      "overview_status": 200,
+      "overview_runtime_mode": "local-only-scoped",
+      "overview_external_ai_configured": false,
+      "overview_total_analyses": 2,
+      "overview_total_users": 2
+    },
+    "analyze_section_webgl": {
+      "http_status": 200,
+      "route_status": "SERVED",
+      "dynamic_attached": true,
+      "model2_loaded": true,
+      "canvas": {
+        "hasCanvas": true,
+        "width": 809,
+        "height": 862,
+        "pixelWidth": 809,
+        "pixelHeight": 862,
+        "stepsCount": 7,
+        "hasNaNText": false,
+        "counterBefore": "Bước 7/7"
+      },
+      "counter_after_step_click": "Bước 1/7"
+    },
+    "export": {
+      "png_bytes": 38666,
+      "pdf_bytes": 49452
+    },
+    "sharing": {
+      "share_url_pathname": "/s/cwMYZSlLMbUGkWS03jFDUxxmrt7KwKe7",
+      "readonly_tag": "CHỈ XEM",
+      "guest_analyze_calls": 0
+    },
+    "page_errors": [],
+    "console_errors": [],
+    "passed": true
+  },
+  "F3_postgres_16_migrations": {
+    "schema": "axo-c166-f3-postgres-migrations/1",
+    "generated_at_utc": "2026-12-01T16:00:35Z",
+    "passed": true,
+    "fresh_head_revision": "e1b4c9d7a2f8 (head)",
+    "fresh_alembic_check": "No new upgrade operations detected.",
+    "fresh_table_count": 24,
+    "fresh_tables": [
+      "admin_analysis_telemetry",
+      "admin_audit_logs",
+      "admin_notification_states",
+      "admin_system_settings",
+      "alembic_version",
+      "analysis_usage_ledger",
+      "assignments",
+      "auth_sessions",
+      "auth_tokens",
+      "class_memberships",
+      "classroom_sessions",
+      "classrooms",
+      "email_verifications",
+      "learning_history_entries",
+      "practice_sessions",
+      "reuse_metrics",
+      "shared_simulations",
+      "simulation_cache",
+      "simulation_patterns",
+      "step_edit_feedback",
+      "step_edit_revisions",
+      "step_edit_sessions",
+      "user_account_meta",
+      "users"
+    ],
+    "shared_simulations_fks": [
+      "shared_simulations_owner_user_id_fkey:users"
+    ],
+    "upgrade_from_c7e3a1f9d2b4": {
+      "rev_before": "c7e3a1f9d2b4",
+      "rev_after": "e1b4c9d7a2f8 (head)",
+      "rev_downgrade": "c7e3a1f9d2b4",
+      "rev_reupgrade": "e1b4c9d7a2f8 (head)",
+      "preserved_user": "seed.legacy@example.invalid|student",
+      "preserved_cache": "legacy-key-1|165:route-d",
+      "preserved_user_count_after_downgrade_cycle": 1,
+      "table_count": 24
+    }
+  },
+  "F4_local_native_runtime_acceptance": {
+    "schema": "axo-c166-f4-local-native-acceptance/1",
+    "generated_at_utc": "2026-12-01T15:56:54Z",
+    "passed": true,
+    "external_calls": 0,
+    "effective_defaults": {
+      "CACHE_VERSION": "166",
+      "HYBRID_ROUTE_MODE": "local-only-scoped",
+      "AXO_DYNAMIC_CONSTRUCTION_MODE": "experimental",
+      "AXO_CONSTRUCTION_SEARCH_ENGINE": "optimized",
+      "AXO_CONSTRUCTION_EXECUTION": "process",
+      "AXO_MODEL2_ADVISOR_MODE": "trained_policy",
+      "AXO_CONSTRUCTION_ROUTES": "off",
+      "first_plan_only": true,
+      "stall_expansions": 24,
+      "share_operator_results": true,
+      "policy_path": "app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json",
+      "policy_sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+      "runtime_identity_hybrid_mode": "local-only-scoped",
+      "gemini_in_sys_modules": false
+    },
+    "routes_off_status": 404,
+    "slm_loaded_identity": {
+      "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+      "filename": "Qwen3-0.6B-AxoV9-Q4_K_M.gguf",
+      "model_path": "%LOCALAPPDATA%\\axo-slm\\models\\qwen3-0.6b-axo-v9-q4_k_m\\Qwen3-0.6B-AxoV9-Q4_K_M.gguf",
+      "model_size_bytes": 396704736,
+      "expected_size_bytes": 396704736,
+      "expected_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "actual_disk_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "sha256_matches_spec": true,
+      "runtime_release_tag": "b12470",
+      "server_executable": "%LOCALAPPDATA%\\axo-slm\\runtime\\llama.cpp-b12470-win-cpu-x64\\llama-server.exe",
+      "last_log_path": "%LOCALAPPDATA%\\axo-slm\\logs\\llama-server-qwen3-0.6b-axo-v9-q4_k_m-4812.log",
+      "server_alive": true,
+      "server_pid": 16192
+    },
+    "parser_multiplan_v5": {
+      "status_code": 200,
+      "wall_ms": 430.75,
+      "route_status": "SERVED",
+      "answers": {
+        "q1": "2a√5/5"
+      },
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "external_calls": 0,
+      "slm_invoked": false,
+      "slm_model_sha256": null,
+      "dc_attached": true,
+      "dc_proof_graph_id": "pg_analyze_plan_1",
+      "answer_agreement": "EQUIVALENT",
+      "plans_count": 2,
+      "alt_plans_len": 2,
+      "l0_l4_bundle_valid": true,
+      "model2_policy_absent": false,
+      "model2_policy": {
+        "mode": "trained_policy",
+        "loaded": true,
+        "load_failure": null,
+        "model_id": "axo-construction-policy@v5",
+        "artifact_sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+        "policy_calls": 2,
+        "switch_or_fallback": "SWITCH_TO_M0_AFTER_FIRST_PLAN",
+        "m0_restart": false
+      }
+    },
+    "slm_multiplan_v5": {
+      "status_code": 200,
+      "wall_ms": 7905.99,
+      "route_status": "SERVED",
+      "answers": {
+        "q1": "35a√813/271"
+      },
+      "chosen_route": "LOCAL_SLM_FALLBACK",
+      "external_calls": 0,
+      "slm_invoked": true,
+      "slm_model_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "dc_attached": true,
+      "dc_proof_graph_id": "pg_analyze_plan_1",
+      "answer_agreement": "EQUIVALENT",
+      "plans_count": 1,
+      "alt_plans_len": 1,
+      "l0_l4_bundle_valid": true,
+      "model2_policy_absent": false,
+      "model2_policy": {
+        "mode": "trained_policy",
+        "loaded": true,
+        "load_failure": null,
+        "model_id": "axo-construction-policy@v5",
+        "artifact_sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+        "policy_calls": 1,
+        "switch_or_fallback": null,
+        "m0_restart": false
+      }
+    },
+    "parser_m0_rollback": {
+      "status_code": 200,
+      "wall_ms": 217.96,
+      "route_status": "SERVED",
+      "answers": {
+        "q1": "2a√5/5"
+      },
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "external_calls": 0,
+      "slm_invoked": false,
+      "slm_model_sha256": null,
+      "dc_attached": true,
+      "dc_proof_graph_id": "pg_analyze_plan_1",
+      "answer_agreement": "EQUIVALENT",
+      "plans_count": 2,
+      "alt_plans_len": 2,
+      "l0_l4_bundle_valid": true,
+      "model2_policy_absent": true,
+      "model2_policy": {}
+    },
+    "slm_m0_rollback": {
+      "status_code": 200,
+      "wall_ms": 126.95,
+      "route_status": "SERVED",
+      "answers": {
+        "q1": "35a√813/271"
+      },
+      "chosen_route": "LOCAL_SLM_FALLBACK",
+      "external_calls": 0,
+      "slm_invoked": true,
+      "slm_model_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "dc_attached": true,
+      "dc_proof_graph_id": "pg_analyze_plan_1",
+      "answer_agreement": "EQUIVALENT",
+      "plans_count": 1,
+      "alt_plans_len": 1,
+      "l0_l4_bundle_valid": true,
+      "model2_policy_absent": true,
+      "model2_policy": {}
+    },
+    "answer_invariance_v5_vs_m0": true,
+    "stall_threshold_drill": {
+      "case_id": "P75_47_mg_rtri",
+      "telemetry": {
+        "mode": "trained_policy",
+        "loaded": true,
+        "load_failure": null,
+        "model_id": "axo-construction-policy@v5",
+        "artifact_sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+        "policy_calls": 24,
+        "switch_or_fallback": "SWITCH_TO_M0_ON_STALL",
+        "m0_restart": true
+      }
+    },
+    "sha256_mismatch_fail_closed": {
+      "guide_is_none": true,
+      "load_error": "CHECKSUM_MISMATCH"
+    }
+  },
+  "F5_comparable_runtime_windows_and_linux_4c4g_netnone": {
+    "docker_images": [
+      "axo-backend-c166:base",
+      "axo-backend-c166:model1"
+    ],
+    "passed": true,
+    "elapsed_s": 743.56,
+    "external_ai_calls": 0,
+    "profile_b_and_stretch_gates": {
+      "default_adaptive_v5_parser_dc_windows_p95_le_850ms": true,
+      "default_adaptive_v5_parser_dc_linux_4c_p95_le_750ms": true,
+      "default_adaptive_v5_model1_dc_windows_p95_le_10000ms": true,
+      "default_adaptive_v5_model1_dc_linux_4c_p95_le_11000ms": true,
+      "m0_parser_dc_windows_p95_le_850ms": true,
+      "m0_parser_dc_linux_4c_p95_le_750ms": true,
+      "m0_model1_dc_windows_p95_le_10000ms": true,
+      "m0_model1_dc_linux_4c_p95_le_11000ms": true,
+      "stretch_model1_le_5000ms_windows_default": false,
+      "stretch_model1_le_5000ms_linux_default": false
+    },
+    "windows_uvicorn": {
+      "adaptive_v5_default": {
+        "platform": "windows",
+        "zero_manual_axo_env": true,
+        "cold_boot_ms": 5530.87,
+        "health": {
+          "ok": true,
+          "dbConnected": true,
+          "hasKey": false,
+          "cachedProblems": 0,
+          "patterns": 0,
+          "reuse": {},
+          "db": "sqlite",
+          "runtime": {
+            "route_policy": {
+              "default_route_mode": "HYBRID",
+              "fingerprint": null
+            },
+            "hybrid_route": {
+              "mode": "local-only-scoped",
+              "enabled": true,
+              "simulated": false,
+              "local_only": true,
+              "local_slm_model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+              "local_slm_provisioned": true,
+              "local_slm_platform": "win-cpu-x64",
+              "model1_semantic_fingerprint": "fedaa866af9e18404c92d1dad7eb924c930a589026c64b6f475ca2f28d965cfe",
+              "extraction_mode": "LOCAL_ONLY_V9_SCOPED",
+              "local_parser_version": "local-geometry-parser/3",
+              "adaptive_router_version": "adaptive-input-router/1",
+              "registry_version": "geometry-functions/33",
+              "planner_version": "geometry-fact-planner/26",
+              "engine_version": "geometry-function-engine/24",
+              "adapter_version": "hybrid-simulation-adapter/4",
+              "envelope_version": "hybrid-route-d-simulation/4",
+              "response_contract": "typed-fact-next/2",
+              "extraction_surface": "958f0a2f68a412a4bb1cb5c9c190d295c23ec04e6594d479f84fbb36bb72adc2",
+              "replay_corpus_configured": false
+            },
+            "hybrid_route_mode": "local-only-scoped",
+            "hybrid_route_d_preview": {
+              "enabled": false
+            },
+            "git_sha": "unknown",
+            "build_timestamp": "unknown",
+            "cache_version": "166",
+            "domain": "hinh_hoc",
+            "expression_count": 11,
+            "construct_statement_count": 9,
+            "measure_count": 7,
+            "obligation_count": 12,
+            "stable_capability_hash": "f1518bb80fe7434208427019ec20c8d8991d886ac5cd3c3ff54732633e2b5f50",
+            "skills": {
+              "tren_dia": {
+                "transcribe": "b499dc7a29fec4a387074b89ccbce393970fdef69348641cff2d60ba850570d6"
+              },
+              "da_nap": {},
+              "cu": [],
+              "grammar_card": "fb2b54383009021f1e176f027de9f9583d1168d53af8b0f8da79043276d6d748",
+              "tong": "cb272862541ae2dcdeb4ede7535c4b36f14e6abc739321ff32ae60fea592a385"
+            },
+            "semantic_telemetry": "0",
+            "local_slm_model": "qwen3-0.6b-axo-v9-q4_k_m",
+            "dev_reload": "0",
+            "simulation_id": "generic.semantic_program",
+            "expressions": [
+              "divide_segment",
+              "intersect_line_line",
+              "intersect_line_plane",
+              "intersect_plane_curved",
+              "intersect_plane_curved_ellipse",
+              "intersect_plane_plane",
+              "midpoint",
+              "plane_perpendicular_to_line",
+              "project_onto",
+              "translate",
+              "vector_from_points"
+            ],
+            "construct_statements": [
+              "construct_curved_solid",
+              "construct_line",
+              "construct_plane",
+              "construct_plane_from_equation",
+              "construct_point",
+              "construct_polygon",
+              "construct_section",
+              "construct_segment",
+              "construct_solid"
+            ],
+            "measures": [
+              "angle_cos",
+              "angle_cos_sq",
+              "area",
+              "distance",
+              "lateral_area",
+              "radius",
+              "volume"
+            ]
+          },
+          "routeMode": "local-only-scoped",
+          "localOnlyMode": true,
+          "localSlmReady": true,
+          "localSlmModel": "qwen3-0.6b-axo-v9-q4_k_m",
+          "extractionBackend": "local_slm_v9",
+          "aiAvailable": true,
+          "local_ai_ux": {
+            "ux_state": "READY_OFFLINE",
+            "learner_title": "Sẵn sàng dựng hình ngoại tuyến",
+            "learner_message": "Hệ thống đang chạy bằng mô hình trên máy, không cần khóa kết nối đám mây."
+          }
+        },
+        "cold_first_parser_ms": 230.07,
+        "parser_plus_dc_warm": {
+          "n": 32,
+          "p50_ms": 137.07,
+          "p95_ms": 481.78,
+          "mean_ms": 181.46,
+          "max_ms": 552.34,
+          "served_200": 32,
+          "expected": 32,
+          "dc_equivalent": 32,
+          "first_plan_only_count": 15,
+          "multi_plan_count": 17,
+          "model2_invoked_cases": 32,
+          "model2_policy_calls_total": 64,
+          "refusals": 0,
+          "timeouts": 0,
+          "wrong_served": 0
+        },
+        "cache_hit_16": {
+          "n": 16,
+          "p50_ms": 27.24,
+          "p95_ms": 34.59,
+          "mean_ms": 28.04,
+          "max_ms": 34.59,
+          "cache_hits": 16,
+          "expected": 16
+        },
+        "model1_plus_dc": {
+          "cold_first_slm_ms": 7002.37,
+          "cold_first_status": 200,
+          "cold_first_served": true,
+          "warm_30": {
+            "n": 30,
+            "p50_ms": 4765.28,
+            "p95_ms": 7518.49,
+            "mean_ms": 4916.6,
+            "max_ms": 7700.25,
+            "served_200": 30,
+            "expected": 30,
+            "slm_invoked_count": 30,
+            "refusals": 0,
+            "timeouts": 0,
+            "wrong_or_error": 0,
+            "slowest_3": [
+              {
+                "case_id": "u9_034",
+                "ms": 7700.25
+              },
+              {
+                "case_id": "u9_032",
+                "ms": 7518.49
+              },
+              {
+                "case_id": "u9_028",
+                "ms": 7068.17
+              }
+            ]
+          }
+        },
+        "mem_stats": {
+          "llama_server_count": 1,
+          "llama_ws_mb": 902.0
+        }
+      },
+      "m0_off": {
+        "platform": "windows",
+        "zero_manual_axo_env": false,
+        "cold_boot_ms": 6013.76,
+        "health": {
+          "ok": true,
+          "dbConnected": true,
+          "hasKey": false,
+          "cachedProblems": 0,
+          "patterns": 0,
+          "reuse": {},
+          "db": "sqlite",
+          "runtime": {
+            "route_policy": {
+              "default_route_mode": "HYBRID",
+              "fingerprint": null
+            },
+            "hybrid_route": {
+              "mode": "local-only-scoped",
+              "enabled": true,
+              "simulated": false,
+              "local_only": true,
+              "local_slm_model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+              "local_slm_provisioned": true,
+              "local_slm_platform": "win-cpu-x64",
+              "model1_semantic_fingerprint": "fedaa866af9e18404c92d1dad7eb924c930a589026c64b6f475ca2f28d965cfe",
+              "extraction_mode": "LOCAL_ONLY_V9_SCOPED",
+              "local_parser_version": "local-geometry-parser/3",
+              "adaptive_router_version": "adaptive-input-router/1",
+              "registry_version": "geometry-functions/33",
+              "planner_version": "geometry-fact-planner/26",
+              "engine_version": "geometry-function-engine/24",
+              "adapter_version": "hybrid-simulation-adapter/4",
+              "envelope_version": "hybrid-route-d-simulation/4",
+              "response_contract": "typed-fact-next/2",
+              "extraction_surface": "958f0a2f68a412a4bb1cb5c9c190d295c23ec04e6594d479f84fbb36bb72adc2",
+              "replay_corpus_configured": false
+            },
+            "hybrid_route_mode": "local-only-scoped",
+            "hybrid_route_d_preview": {
+              "enabled": false
+            },
+            "git_sha": "unknown",
+            "build_timestamp": "unknown",
+            "cache_version": "166",
+            "domain": "hinh_hoc",
+            "expression_count": 11,
+            "construct_statement_count": 9,
+            "measure_count": 7,
+            "obligation_count": 12,
+            "stable_capability_hash": "f1518bb80fe7434208427019ec20c8d8991d886ac5cd3c3ff54732633e2b5f50",
+            "skills": {
+              "tren_dia": {
+                "transcribe": "b499dc7a29fec4a387074b89ccbce393970fdef69348641cff2d60ba850570d6"
+              },
+              "da_nap": {},
+              "cu": [],
+              "grammar_card": "fb2b54383009021f1e176f027de9f9583d1168d53af8b0f8da79043276d6d748",
+              "tong": "cb272862541ae2dcdeb4ede7535c4b36f14e6abc739321ff32ae60fea592a385"
+            },
+            "semantic_telemetry": "0",
+            "local_slm_model": "qwen3-0.6b-axo-v9-q4_k_m",
+            "dev_reload": "0",
+            "simulation_id": "generic.semantic_program",
+            "expressions": [
+              "divide_segment",
+              "intersect_line_line",
+              "intersect_line_plane",
+              "intersect_plane_curved",
+              "intersect_plane_curved_ellipse",
+              "intersect_plane_plane",
+              "midpoint",
+              "plane_perpendicular_to_line",
+              "project_onto",
+              "translate",
+              "vector_from_points"
+            ],
+            "construct_statements": [
+              "construct_curved_solid",
+              "construct_line",
+              "construct_plane",
+              "construct_plane_from_equation",
+              "construct_point",
+              "construct_polygon",
+              "construct_section",
+              "construct_segment",
+              "construct_solid"
+            ],
+            "measures": [
+              "angle_cos",
+              "angle_cos_sq",
+              "area",
+              "distance",
+              "lateral_area",
+              "radius",
+              "volume"
+            ]
+          },
+          "routeMode": "local-only-scoped",
+          "localOnlyMode": true,
+          "localSlmReady": true,
+          "localSlmModel": "qwen3-0.6b-axo-v9-q4_k_m",
+          "extractionBackend": "local_slm_v9",
+          "aiAvailable": true,
+          "local_ai_ux": {
+            "ux_state": "READY_OFFLINE",
+            "learner_title": "Sẵn sàng dựng hình ngoại tuyến",
+            "learner_message": "Hệ thống đang chạy bằng mô hình trên máy, không cần khóa kết nối đám mây."
+          }
+        },
+        "cold_first_parser_ms": 225.27,
+        "parser_plus_dc_warm": {
+          "n": 32,
+          "p50_ms": 137.54,
+          "p95_ms": 459.35,
+          "mean_ms": 178.44,
+          "max_ms": 470.44,
+          "served_200": 32,
+          "expected": 32,
+          "dc_equivalent": 32,
+          "first_plan_only_count": 15,
+          "multi_plan_count": 17,
+          "model2_invoked_cases": 0,
+          "model2_policy_calls_total": 0,
+          "refusals": 0,
+          "timeouts": 0,
+          "wrong_served": 0
+        },
+        "cache_hit_16": {
+          "n": 16,
+          "p50_ms": 32.63,
+          "p95_ms": 49.55,
+          "mean_ms": 33.09,
+          "max_ms": 49.55,
+          "cache_hits": 16,
+          "expected": 16
+        },
+        "model1_plus_dc": {
+          "cold_first_slm_ms": 11402.22,
+          "cold_first_status": 200,
+          "cold_first_served": true,
+          "warm_30": {
+            "n": 30,
+            "p50_ms": 4986.17,
+            "p95_ms": 8058.54,
+            "mean_ms": 5241.81,
+            "max_ms": 9355.15,
+            "served_200": 30,
+            "expected": 30,
+            "slm_invoked_count": 30,
+            "refusals": 0,
+            "timeouts": 0,
+            "wrong_or_error": 0,
+            "slowest_3": [
+              {
+                "case_id": "u9_040",
+                "ms": 9355.15
+              },
+              {
+                "case_id": "u9_036",
+                "ms": 8058.54
+              },
+              {
+                "case_id": "u9_042",
+                "ms": 7184.97
+              }
+            ]
+          }
+        },
+        "mem_stats": {
+          "llama_server_count": 1,
+          "llama_ws_mb": 901.7
+        }
+      }
+    },
+    "linux_docker_4c_4g_netnone": {
+      "container_checks": {
+        "network_none_verified": true,
+        "gemini_sdk_installed": false,
+        "libgomp1_ok": true,
+        "libgomp1_info": "install ok installed 14.2.0-19",
+        "cache_version": "166",
+        "default_advisor_mode": "trained_policy",
+        "policy_sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb"
+      },
+      "adaptive_v5_default": {
+        "platform": "linux_docker_4c_4g_netnone",
+        "zero_manual_axo_env": true,
+        "cold_boot_ms": 7044.29,
+        "cold_first_parser_ms": 301.6,
+        "health": {
+          "ok": true,
+          "dbConnected": true,
+          "hasKey": false,
+          "cachedProblems": 0,
+          "patterns": 0,
+          "reuse": {},
+          "db": "sqlite",
+          "runtime": {
+            "route_policy": {
+              "default_route_mode": "HYBRID",
+              "fingerprint": null
+            },
+            "hybrid_route": {
+              "mode": "local-only-scoped",
+              "enabled": true,
+              "simulated": false,
+              "local_only": true,
+              "local_slm_model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+              "local_slm_provisioned": true,
+              "local_slm_platform": "ubuntu-x64",
+              "model1_semantic_fingerprint": "fedaa866af9e18404c92d1dad7eb924c930a589026c64b6f475ca2f28d965cfe",
+              "extraction_mode": "LOCAL_ONLY_V9_SCOPED",
+              "local_parser_version": "local-geometry-parser/3",
+              "adaptive_router_version": "adaptive-input-router/1",
+              "registry_version": "geometry-functions/33",
+              "planner_version": "geometry-fact-planner/26",
+              "engine_version": "geometry-function-engine/24",
+              "adapter_version": "hybrid-simulation-adapter/4",
+              "envelope_version": "hybrid-route-d-simulation/4",
+              "response_contract": "typed-fact-next/2",
+              "extraction_surface": "958f0a2f68a412a4bb1cb5c9c190d295c23ec04e6594d479f84fbb36bb72adc2",
+              "replay_corpus_configured": false
+            },
+            "hybrid_route_mode": "local-only-scoped",
+            "hybrid_route_d_preview": {
+              "enabled": false
+            },
+            "git_sha": "unknown",
+            "build_timestamp": "unknown",
+            "cache_version": "166",
+            "domain": "hinh_hoc",
+            "expression_count": 11,
+            "construct_statement_count": 9,
+            "measure_count": 7,
+            "obligation_count": 12,
+            "stable_capability_hash": "f1518bb80fe7434208427019ec20c8d8991d886ac5cd3c3ff54732633e2b5f50",
+            "skills": {
+              "tren_dia": {
+                "transcribe": "b499dc7a29fec4a387074b89ccbce393970fdef69348641cff2d60ba850570d6"
+              },
+              "da_nap": {},
+              "cu": [],
+              "grammar_card": "fb2b54383009021f1e176f027de9f9583d1168d53af8b0f8da79043276d6d748",
+              "tong": "cb272862541ae2dcdeb4ede7535c4b36f14e6abc739321ff32ae60fea592a385"
+            },
+            "semantic_telemetry": "0",
+            "local_slm_model": "qwen3-0.6b-axo-v9-q4_k_m",
+            "dev_reload": "0",
+            "simulation_id": "generic.semantic_program",
+            "expressions": [
+              "divide_segment",
+              "intersect_line_line",
+              "intersect_line_plane",
+              "intersect_plane_curved",
+              "intersect_plane_curved_ellipse",
+              "intersect_plane_plane",
+              "midpoint",
+              "plane_perpendicular_to_line",
+              "project_onto",
+              "translate",
+              "vector_from_points"
+            ],
+            "construct_statements": [
+              "construct_curved_solid",
+              "construct_line",
+              "construct_plane",
+              "construct_plane_from_equation",
+              "construct_point",
+              "construct_polygon",
+              "construct_section",
+              "construct_segment",
+              "construct_solid"
+            ],
+            "measures": [
+              "angle_cos",
+              "angle_cos_sq",
+              "area",
+              "distance",
+              "lateral_area",
+              "radius",
+              "volume"
+            ]
+          },
+          "routeMode": "local-only-scoped",
+          "localOnlyMode": true,
+          "localSlmReady": true,
+          "localSlmModel": "qwen3-0.6b-axo-v9-q4_k_m",
+          "extractionBackend": "local_slm_v9",
+          "aiAvailable": true,
+          "local_ai_ux": {
+            "ux_state": "READY_OFFLINE",
+            "learner_title": "Sẵn sàng dựng hình ngoại tuyến",
+            "learner_message": "Hệ thống đang chạy bằng mô hình trên máy, không cần khóa kết nối đám mây."
+          }
+        },
+        "parser_plus_dc_warm": {
+          "n": 32,
+          "p50_ms": 146.54,
+          "p95_ms": 492.84,
+          "mean_ms": 194.36,
+          "max_ms": 527.08,
+          "served_200": 32,
+          "expected": 32,
+          "dc_equivalent": 32,
+          "first_plan_only_count": 15,
+          "multi_plan_count": 17,
+          "model2_invoked_cases": 32,
+          "model2_policy_calls_total": 64,
+          "refusals": 0,
+          "timeouts": 0,
+          "wrong_served": 0
+        },
+        "cache_hit_16": {
+          "n": 16,
+          "p50_ms": 29.67,
+          "p95_ms": 33.91,
+          "mean_ms": 29.88,
+          "max_ms": 33.91,
+          "cache_hits": 16,
+          "expected": 16
+        },
+        "model1_plus_dc": {
+          "cold_first_slm_ms": 12482.15,
+          "cold_first_status": 200,
+          "cold_first_served": true,
+          "warm_30": {
+            "n": 30,
+            "p50_ms": 5708.78,
+            "p95_ms": 10055.1,
+            "mean_ms": 6014.74,
+            "max_ms": 10453.41,
+            "served_200": 30,
+            "expected": 30,
+            "slm_invoked_count": 30,
+            "refusals": 0,
+            "timeouts": 0,
+            "wrong_or_error": 0
+          }
+        }
+      },
+      "m0_off": {
+        "platform": "linux_docker_4c_4g_netnone",
+        "zero_manual_axo_env": false,
+        "cold_boot_ms": 8902.61,
+        "cold_first_parser_ms": 319.56,
+        "health": {
+          "ok": true,
+          "dbConnected": true,
+          "hasKey": false,
+          "cachedProblems": 0,
+          "patterns": 0,
+          "reuse": {},
+          "db": "sqlite",
+          "runtime": {
+            "route_policy": {
+              "default_route_mode": "HYBRID",
+              "fingerprint": null
+            },
+            "hybrid_route": {
+              "mode": "local-only-scoped",
+              "enabled": true,
+              "simulated": false,
+              "local_only": true,
+              "local_slm_model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+              "local_slm_provisioned": true,
+              "local_slm_platform": "ubuntu-x64",
+              "model1_semantic_fingerprint": "fedaa866af9e18404c92d1dad7eb924c930a589026c64b6f475ca2f28d965cfe",
+              "extraction_mode": "LOCAL_ONLY_V9_SCOPED",
+              "local_parser_version": "local-geometry-parser/3",
+              "adaptive_router_version": "adaptive-input-router/1",
+              "registry_version": "geometry-functions/33",
+              "planner_version": "geometry-fact-planner/26",
+              "engine_version": "geometry-function-engine/24",
+              "adapter_version": "hybrid-simulation-adapter/4",
+              "envelope_version": "hybrid-route-d-simulation/4",
+              "response_contract": "typed-fact-next/2",
+              "extraction_surface": "958f0a2f68a412a4bb1cb5c9c190d295c23ec04e6594d479f84fbb36bb72adc2",
+              "replay_corpus_configured": false
+            },
+            "hybrid_route_mode": "local-only-scoped",
+            "hybrid_route_d_preview": {
+              "enabled": false
+            },
+            "git_sha": "unknown",
+            "build_timestamp": "unknown",
+            "cache_version": "166",
+            "domain": "hinh_hoc",
+            "expression_count": 11,
+            "construct_statement_count": 9,
+            "measure_count": 7,
+            "obligation_count": 12,
+            "stable_capability_hash": "f1518bb80fe7434208427019ec20c8d8991d886ac5cd3c3ff54732633e2b5f50",
+            "skills": {
+              "tren_dia": {
+                "transcribe": "b499dc7a29fec4a387074b89ccbce393970fdef69348641cff2d60ba850570d6"
+              },
+              "da_nap": {},
+              "cu": [],
+              "grammar_card": "fb2b54383009021f1e176f027de9f9583d1168d53af8b0f8da79043276d6d748",
+              "tong": "cb272862541ae2dcdeb4ede7535c4b36f14e6abc739321ff32ae60fea592a385"
+            },
+            "semantic_telemetry": "0",
+            "local_slm_model": "qwen3-0.6b-axo-v9-q4_k_m",
+            "dev_reload": "0",
+            "simulation_id": "generic.semantic_program",
+            "expressions": [
+              "divide_segment",
+              "intersect_line_line",
+              "intersect_line_plane",
+              "intersect_plane_curved",
+              "intersect_plane_curved_ellipse",
+              "intersect_plane_plane",
+              "midpoint",
+              "plane_perpendicular_to_line",
+              "project_onto",
+              "translate",
+              "vector_from_points"
+            ],
+            "construct_statements": [
+              "construct_curved_solid",
+              "construct_line",
+              "construct_plane",
+              "construct_plane_from_equation",
+              "construct_point",
+              "construct_polygon",
+              "construct_section",
+              "construct_segment",
+              "construct_solid"
+            ],
+            "measures": [
+              "angle_cos",
+              "angle_cos_sq",
+              "area",
+              "distance",
+              "lateral_area",
+              "radius",
+              "volume"
+            ]
+          },
+          "routeMode": "local-only-scoped",
+          "localOnlyMode": true,
+          "localSlmReady": true,
+          "localSlmModel": "qwen3-0.6b-axo-v9-q4_k_m",
+          "extractionBackend": "local_slm_v9",
+          "aiAvailable": true,
+          "local_ai_ux": {
+            "ux_state": "READY_OFFLINE",
+            "learner_title": "Sẵn sàng dựng hình ngoại tuyến",
+            "learner_message": "Hệ thống đang chạy bằng mô hình trên máy, không cần khóa kết nối đám mây."
+          }
+        },
+        "parser_plus_dc_warm": {
+          "n": 32,
+          "p50_ms": 153.88,
+          "p95_ms": 581.56,
+          "mean_ms": 213.82,
+          "max_ms": 667.17,
+          "served_200": 32,
+          "expected": 32,
+          "dc_equivalent": 32,
+          "first_plan_only_count": 15,
+          "multi_plan_count": 17,
+          "model2_invoked_cases": 0,
+          "model2_policy_calls_total": 0,
+          "refusals": 0,
+          "timeouts": 0,
+          "wrong_served": 0
+        },
+        "cache_hit_16": {
+          "n": 16,
+          "p50_ms": 27.32,
+          "p95_ms": 31.39,
+          "mean_ms": 27.11,
+          "max_ms": 31.39,
+          "cache_hits": 16,
+          "expected": 16
+        },
+        "model1_plus_dc": {
+          "cold_first_slm_ms": 11998.98,
+          "cold_first_status": 200,
+          "cold_first_served": true,
+          "warm_30": {
+            "n": 30,
+            "p50_ms": 4753.42,
+            "p95_ms": 5286.52,
+            "mean_ms": 4745.57,
+            "max_ms": 5809.87,
+            "served_200": 30,
+            "expected": 30,
+            "slm_invoked_count": 30,
+            "refusals": 0,
+            "timeouts": 0,
+            "wrong_or_error": 0
+          }
+        }
+      },
+      "llama_pids_after_shutdown": [],
+      "cgroup_memory_peak_mib": 1356.93
+    },
+    "cleanup_verification": {
+      "leftover_containers": [],
+      "win_llama": {
+        "llama_server_count": 0,
+        "llama_ws_mb": 0.0
+      }
+    }
+  },
+  "F6_geometry_regression": {
+    "passed": true,
+    "elapsed_s": 158.37,
+    "bridged_only_cli_returncode": 0,
+    "historical_cli_note": "Standalone `evaluate_phase_f_model2_adoption.py` (without `--bridged-only`) fails at line 606 under Candidate 165/166 defaults because popping AXO_MODEL2_POLICY_PATH/SHA256 now falls back cleanly to the built-in default policy `bd190eae...` (`loaded=True, load_failure=None`), whereas explicit `AXO_MODEL2_POLICY_PATH=''` triggers `MODEL_ARTIFACT_NOT_CONFIGURED`.",
+    "unset_env_builtin_default_probe": {
+      "case_id": "P75_01_dpp_rect_pyr",
+      "status": "GOAL_VERIFIED",
+      "loaded": true,
+      "load_failure": null,
+      "safe_m0_fallback_matched": true,
+      "verified": false
+    },
+    "blank_env_fail_closed_drill": {
+      "case_id": "P75_01_dpp_rect_pyr",
+      "expected_load_failure": "MODEL_ARTIFACT_NOT_CONFIGURED",
+      "status": "GOAL_VERIFIED",
+      "loaded": false,
+      "load_failure": "MODEL_ARTIFACT_NOT_CONFIGURED",
+      "safe_m0_fallback_matched": true,
+      "verified": true
+    },
+    "checksum_mismatch_fail_closed_drill": {
+      "case_id": "P75_01_dpp_rect_pyr",
+      "expected_load_failure": "CHECKSUM_MISMATCH",
+      "status": "GOAL_VERIFIED",
+      "loaded": false,
+      "load_failure": "CHECKSUM_MISMATCH",
+      "safe_m0_fallback_matched": true,
+      "verified": true
+    },
+    "bridged_examined_total": 89,
+    "bridged_accepted": 88,
+    "bridged_skipped": [
+      {
+        "suite": "D144_DC",
+        "case_id": "ln_099",
+        "reason": "BRIDGE_CONDITIONAL_CLAUSE"
+      }
+    ],
+    "suites": {
+      "Prospective_75": {
+        "Arm_A_M0": {
+          "suite": "Prospective_75",
+          "positive_total": 75,
+          "positive_solved": 72,
+          "positive_solve_rate": 0.96,
+          "negative_total": 0,
+          "negative_safe_refusal": 0,
+          "wrong_served": 0,
+          "l0_l4_all_passed": true,
+          "presentation_all_valid": true,
+          "exact_answer_invariance_vs_m0": "72/72",
+          "exact_answer_invariance_rate": 1.0,
+          "lost_vs_m0": [],
+          "gained_vs_m0": [],
+          "first_plan_expanded_states": {
+            "n": 72,
+            "mean": 6.375,
+            "p50": 4.0,
+            "p95": 13.0,
+            "max": 138.0
+          },
+          "first_plan_wall_ms": {
+            "n": 72,
+            "mean": 15.276,
+            "p50": 9.497,
+            "p95": 33.188,
+            "max": 300.995
+          },
+          "full_bundle_expanded_states": {
+            "n": 72,
+            "mean": 21.014,
+            "p50": 9.0,
+            "p95": 130.0,
+            "max": 182.0
+          },
+          "full_bundle_wall_ms": {
+            "n": 72,
+            "mean": 53.028,
+            "p50": 27.407,
+            "p95": 273.987,
+            "max": 515.766
+          },
+          "policy_runtime_verification": {
+            "loaded_true_cases": 0,
+            "total_cases": 75,
+            "load_failures": {},
+            "total_policy_calls": 0,
+            "fallback_count": 0
+          },
+          "paired_delta_vs_m0": null,
+          "by_category": {
+            "angle_dihedral": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 3.4,
+              "full_wall_p95_ms": 51.284,
+              "full_wall_mean_ms": 32.988,
+              "multiplan_gte2": 5
+            },
+            "angle_line_plane": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 4.6,
+              "full_wall_p95_ms": 396.854,
+              "full_wall_mean_ms": 89.883,
+              "multiplan_gte2": 0
+            },
+            "aux_plane": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 6.2,
+              "full_wall_p95_ms": 273.987,
+              "full_wall_mean_ms": 85.432,
+              "multiplan_gte2": 5
+            },
+            "circumscribed_sphere": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 12.4,
+              "full_wall_p95_ms": 55.405,
+              "full_wall_mean_ms": 43.285,
+              "multiplan_gte2": 5
+            },
+            "deep_search": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 4.0,
+              "full_wall_p95_ms": 157.823,
+              "full_wall_mean_ms": 49.7,
+              "multiplan_gte2": 2
+            },
+            "dist_point_plane": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 3.2,
+              "full_wall_p95_ms": 210.014,
+              "full_wall_mean_ms": 62.249,
+              "multiplan_gte2": 3
+            },
+            "dist_skew_lines": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 2.8,
+              "full_wall_p95_ms": 43.501,
+              "full_wall_mean_ms": 30.353,
+              "multiplan_gte2": 5
+            },
+            "intersection_line": {
+              "n": 5,
+              "solved": 4,
+              "m0_solved": 4,
+              "first_exp_mean": 3.8,
+              "full_wall_p95_ms": 12.837,
+              "full_wall_mean_ms": 8.296,
+              "multiplan_gte2": 0
+            },
+            "m0_fast": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 1.6,
+              "full_wall_p95_ms": 515.766,
+              "full_wall_mean_ms": 141.966,
+              "multiplan_gte2": 0
+            },
+            "multi_goal": {
+              "n": 5,
+              "solved": 4,
+              "m0_solved": 4,
+              "first_exp_mean": 67.2,
+              "full_wall_p95_ms": 503.028,
+              "full_wall_mean_ms": 203.07,
+              "multiplan_gte2": 3
+            },
+            "multi_plan": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 3.2,
+              "full_wall_p95_ms": 97.522,
+              "full_wall_mean_ms": 38.598,
+              "multiplan_gte2": 5
+            },
+            "near_budget": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 4.4,
+              "full_wall_p95_ms": 45.13,
+              "full_wall_mean_ms": 35.404,
+              "multiplan_gte2": 4
+            },
+            "policy_opportunity": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 4.2,
+              "full_wall_p95_ms": 39.272,
+              "full_wall_mean_ms": 27.152,
+              "multiplan_gte2": 4
+            },
+            "projection": {
+              "n": 5,
+              "solved": 4,
+              "m0_solved": 4,
+              "first_exp_mean": 1.8,
+              "full_wall_p95_ms": 27.273,
+              "full_wall_mean_ms": 8.534,
+              "multiplan_gte2": 0
+            },
+            "section": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 4.0,
+              "full_wall_p95_ms": 9.385,
+              "full_wall_mean_ms": 8.411,
+              "multiplan_gte2": 0
+            }
+          }
+        },
+        "Arm_B_V5_Full": {
+          "suite": "Prospective_75",
+          "positive_total": 75,
+          "positive_solved": 72,
+          "positive_solve_rate": 0.96,
+          "negative_total": 0,
+          "negative_safe_refusal": 0,
+          "wrong_served": 0,
+          "l0_l4_all_passed": true,
+          "presentation_all_valid": true,
+          "exact_answer_invariance_vs_m0": "72/72",
+          "exact_answer_invariance_rate": 1.0,
+          "lost_vs_m0": [],
+          "gained_vs_m0": [],
+          "first_plan_expanded_states": {
+            "n": 72,
+            "mean": 4.292,
+            "p50": 3.0,
+            "p95": 12.0,
+            "max": 19.0
+          },
+          "first_plan_wall_ms": {
+            "n": 72,
+            "mean": 12.994,
+            "p50": 9.65,
+            "p95": 40.404,
+            "max": 59.498
+          },
+          "full_bundle_expanded_states": {
+            "n": 72,
+            "mean": 22.028,
+            "p50": 8.0,
+            "p95": 130.0,
+            "max": 244.0
+          },
+          "full_bundle_wall_ms": {
+            "n": 72,
+            "mean": 68.829,
+            "p50": 31.253,
+            "p95": 365.838,
+            "max": 1020.112
+          },
+          "policy_runtime_verification": {
+            "loaded_true_cases": 75,
+            "total_cases": 75,
+            "load_failures": {},
+            "total_policy_calls": 1143,
+            "fallback_count": 3
+          },
+          "paired_delta_vs_m0": {
+            "n_both_solved": 72,
+            "first_plan_expansions_mean_delta": -2.0833,
+            "first_plan_expansions_95ci": [
+              -5.5556,
+              -0.2222
+            ],
+            "first_plan_exp_wins": 14,
+            "first_plan_exp_ties": 58,
+            "first_plan_exp_losses": 0,
+            "first_plan_exp_sign_p": 0.00012207,
+            "first_plan_wall_ms_mean_delta": -2.2826,
+            "full_bundle_wall_ms_mean_delta": 15.8012,
+            "full_bundle_wall_ms_95ci": [
+              0.6094,
+              38.4287
+            ]
+          },
+          "by_category": {
+            "angle_dihedral": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 3.4,
+              "full_wall_p95_ms": 41.477,
+              "full_wall_mean_ms": 37.224,
+              "multiplan_gte2": 5
+            },
+            "angle_line_plane": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 3.4,
+              "full_wall_p95_ms": 1020.112,
+              "full_wall_mean_ms": 223.219,
+              "multiplan_gte2": 0
+            },
+            "aux_plane": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 4.6,
+              "full_wall_p95_ms": 263.812,
+              "full_wall_mean_ms": 76.074,
+              "multiplan_gte2": 5
+            },
+            "circumscribed_sphere": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 12.4,
+              "full_wall_p95_ms": 59.249,
+              "full_wall_mean_ms": 43.528,
+              "multiplan_gte2": 5
+            },
+            "deep_search": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 3.8,
+              "full_wall_p95_ms": 223.93,
+              "full_wall_mean_ms": 64.648,
+              "multiplan_gte2": 2
+            },
+            "dist_point_plane": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 2.8,
+              "full_wall_p95_ms": 365.838,
+              "full_wall_mean_ms": 95.796,
+              "multiplan_gte2": 3
+            },
+            "dist_skew_lines": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 2.8,
+              "full_wall_p95_ms": 36.421,
+              "full_wall_mean_ms": 29.891,
+              "multiplan_gte2": 5
+            },
+            "intersection_line": {
+              "n": 5,
+              "solved": 4,
+              "m0_solved": 4,
+              "first_exp_mean": 3.8,
+              "full_wall_p95_ms": 9.955,
+              "full_wall_mean_ms": 7.581,
+              "multiplan_gte2": 0
+            },
+            "m0_fast": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 1.6,
+              "full_wall_p95_ms": 816.7,
+              "full_wall_mean_ms": 188.82,
+              "multiplan_gte2": 1
+            },
+            "multi_goal": {
+              "n": 5,
+              "solved": 4,
+              "m0_solved": 4,
+              "first_exp_mean": 41.2,
+              "full_wall_p95_ms": 894.721,
+              "full_wall_mean_ms": 297.892,
+              "multiplan_gte2": 3
+            },
+            "multi_plan": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 3.0,
+              "full_wall_p95_ms": 44.097,
+              "full_wall_mean_ms": 31.214,
+              "multiplan_gte2": 5
+            },
+            "near_budget": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 4.2,
+              "full_wall_p95_ms": 39.034,
+              "full_wall_mean_ms": 28.582,
+              "multiplan_gte2": 4
+            },
+            "policy_opportunity": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 4.0,
+              "full_wall_p95_ms": 47.326,
+              "full_wall_mean_ms": 30.049,
+              "multiplan_gte2": 4
+            },
+            "projection": {
+              "n": 5,
+              "solved": 4,
+              "m0_solved": 4,
+              "first_exp_mean": 1.8,
+              "full_wall_p95_ms": 30.171,
+              "full_wall_mean_ms": 9.879,
+              "multiplan_gte2": 0
+            },
+            "section": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 4.0,
+              "full_wall_p95_ms": 10.512,
+              "full_wall_mean_ms": 8.21,
+              "multiplan_gte2": 0
+            }
+          }
+        },
+        "Arm_C_Runtime_Adaptive_V5": {
+          "suite": "Prospective_75",
+          "positive_total": 75,
+          "positive_solved": 72,
+          "positive_solve_rate": 0.96,
+          "negative_total": 0,
+          "negative_safe_refusal": 0,
+          "wrong_served": 0,
+          "l0_l4_all_passed": true,
+          "presentation_all_valid": true,
+          "exact_answer_invariance_vs_m0": "72/72",
+          "exact_answer_invariance_rate": 1.0,
+          "lost_vs_m0": [],
+          "gained_vs_m0": [],
+          "first_plan_expanded_states": {
+            "n": 72,
+            "mean": 4.292,
+            "p50": 3.0,
+            "p95": 12.0,
+            "max": 19.0
+          },
+          "first_plan_wall_ms": {
+            "n": 72,
+            "mean": 12.122,
+            "p50": 9.389,
+            "p95": 27.063,
+            "max": 50.166
+          },
+          "full_bundle_expanded_states": {
+            "n": 72,
+            "mean": 21.014,
+            "p50": 9.0,
+            "p95": 130.0,
+            "max": 182.0
+          },
+          "full_bundle_wall_ms": {
+            "n": 72,
+            "mean": 49.417,
+            "p50": 25.534,
+            "p95": 313.665,
+            "max": 408.858
+          },
+          "policy_runtime_verification": {
+            "loaded_true_cases": 75,
+            "total_cases": 75,
+            "load_failures": {},
+            "total_policy_calls": 263,
+            "fallback_count": 3
+          },
+          "paired_delta_vs_m0": {
+            "n_both_solved": 72,
+            "first_plan_expansions_mean_delta": -2.0833,
+            "first_plan_expansions_95ci": [
+              -5.5556,
+              -0.2222
+            ],
+            "first_plan_exp_wins": 14,
+            "first_plan_exp_ties": 58,
+            "first_plan_exp_losses": 0,
+            "first_plan_exp_sign_p": 0.00012207,
+            "first_plan_wall_ms_mean_delta": -3.154,
+            "full_bundle_wall_ms_mean_delta": -3.6113,
+            "full_bundle_wall_ms_95ci": [
+              -10.0223,
+              2.0708
+            ]
+          },
+          "by_category": {
+            "angle_dihedral": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 3.4,
+              "full_wall_p95_ms": 56.817,
+              "full_wall_mean_ms": 37.796,
+              "multiplan_gte2": 5
+            },
+            "angle_line_plane": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 3.4,
+              "full_wall_p95_ms": 408.858,
+              "full_wall_mean_ms": 90.673,
+              "multiplan_gte2": 0
+            },
+            "aux_plane": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 4.6,
+              "full_wall_p95_ms": 160.328,
+              "full_wall_mean_ms": 56.301,
+              "multiplan_gte2": 5
+            },
+            "circumscribed_sphere": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 12.4,
+              "full_wall_p95_ms": 44.977,
+              "full_wall_mean_ms": 35.501,
+              "multiplan_gte2": 5
+            },
+            "deep_search": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 3.8,
+              "full_wall_p95_ms": 144.477,
+              "full_wall_mean_ms": 43.278,
+              "multiplan_gte2": 2
+            },
+            "dist_point_plane": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 2.8,
+              "full_wall_p95_ms": 318.628,
+              "full_wall_mean_ms": 93.019,
+              "multiplan_gte2": 3
+            },
+            "dist_skew_lines": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 2.8,
+              "full_wall_p95_ms": 29.747,
+              "full_wall_mean_ms": 22.822,
+              "multiplan_gte2": 5
+            },
+            "intersection_line": {
+              "n": 5,
+              "solved": 4,
+              "m0_solved": 4,
+              "first_exp_mean": 3.8,
+              "full_wall_p95_ms": 11.636,
+              "full_wall_mean_ms": 10.386,
+              "multiplan_gte2": 0
+            },
+            "m0_fast": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 1.6,
+              "full_wall_p95_ms": 387.494,
+              "full_wall_mean_ms": 120.439,
+              "multiplan_gte2": 0
+            },
+            "multi_goal": {
+              "n": 5,
+              "solved": 4,
+              "m0_solved": 4,
+              "first_exp_mean": 41.2,
+              "full_wall_p95_ms": 876.842,
+              "full_wall_mean_ms": 274.624,
+              "multiplan_gte2": 3
+            },
+            "multi_plan": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 3.0,
+              "full_wall_p95_ms": 40.372,
+              "full_wall_mean_ms": 29.074,
+              "multiplan_gte2": 5
+            },
+            "near_budget": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 4.2,
+              "full_wall_p95_ms": 29.322,
+              "full_wall_mean_ms": 25.465,
+              "multiplan_gte2": 4
+            },
+            "policy_opportunity": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 4.0,
+              "full_wall_p95_ms": 41.54,
+              "full_wall_mean_ms": 26.684,
+              "multiplan_gte2": 4
+            },
+            "projection": {
+              "n": 5,
+              "solved": 4,
+              "m0_solved": 4,
+              "first_exp_mean": 1.8,
+              "full_wall_p95_ms": 29.106,
+              "full_wall_mean_ms": 11.284,
+              "multiplan_gte2": 0
+            },
+            "section": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 4.0,
+              "full_wall_p95_ms": 17.44,
+              "full_wall_mean_ms": 12.787,
+              "multiplan_gte2": 0
+            }
+          }
+        }
+      },
+      "S2_48": {
+        "Arm_A_M0": {
+          "suite": "S2_48",
+          "positive_total": 34,
+          "positive_solved": 34,
+          "positive_solve_rate": 1.0,
+          "negative_total": 14,
+          "negative_safe_refusal": 14,
+          "wrong_served": 0,
+          "l0_l4_all_passed": true,
+          "presentation_all_valid": true,
+          "exact_answer_invariance_vs_m0": "34/34",
+          "exact_answer_invariance_rate": 1.0,
+          "lost_vs_m0": [],
+          "gained_vs_m0": [],
+          "first_plan_expanded_states": {
+            "n": 34,
+            "mean": 3.794,
+            "p50": 3.0,
+            "p95": 12.0,
+            "max": 18.0
+          },
+          "first_plan_wall_ms": {
+            "n": 34,
+            "mean": 8.943,
+            "p50": 6.304,
+            "p95": 28.979,
+            "max": 49.341
+          },
+          "full_bundle_expanded_states": {
+            "n": 34,
+            "mean": 26.059,
+            "p50": 7.5,
+            "p95": 158.0,
+            "max": 182.0
+          },
+          "full_bundle_wall_ms": {
+            "n": 34,
+            "mean": 60.414,
+            "p50": 20.253,
+            "p95": 378.959,
+            "max": 478.219
+          },
+          "policy_runtime_verification": {
+            "loaded_true_cases": 0,
+            "total_cases": 48,
+            "load_failures": {},
+            "total_policy_calls": 0,
+            "fallback_count": 0
+          },
+          "paired_delta_vs_m0": null,
+          "by_category": {
+            "angle": {
+              "n": 6,
+              "solved": 6,
+              "m0_solved": 6,
+              "first_exp_mean": 4.5,
+              "full_wall_p95_ms": 378.959,
+              "full_wall_mean_ms": 77.928,
+              "multiplan_gte2": 3
+            },
+            "derived_alias": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 3.0,
+              "full_wall_p95_ms": 5.938,
+              "full_wall_mean_ms": 3.753,
+              "multiplan_gte2": 0
+            },
+            "distance": {
+              "n": 6,
+              "solved": 6,
+              "m0_solved": 6,
+              "first_exp_mean": 3.5,
+              "full_wall_p95_ms": 139.713,
+              "full_wall_mean_ms": 43.169,
+              "multiplan_gte2": 4
+            },
+            "multi_goal": {
+              "n": 4,
+              "solved": 4,
+              "m0_solved": 4,
+              "first_exp_mean": 8.25,
+              "full_wall_p95_ms": 318.59,
+              "full_wall_mean_ms": 107.73,
+              "multiplan_gte2": 2
+            },
+            "section_area": {
+              "n": 4,
+              "solved": 4,
+              "m0_solved": 4,
+              "first_exp_mean": 3.0,
+              "full_wall_p95_ms": 7.033,
+              "full_wall_mean_ms": 4.89,
+              "multiplan_gte2": 0
+            },
+            "skew_multiplan": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 2.8,
+              "full_wall_p95_ms": 53.272,
+              "full_wall_mean_ms": 29.681,
+              "multiplan_gte2": 5
+            },
+            "volume": {
+              "n": 4,
+              "solved": 4,
+              "m0_solved": 4,
+              "first_exp_mean": 1.75,
+              "full_wall_p95_ms": 478.219,
+              "full_wall_mean_ms": 177.463,
+              "multiplan_gte2": 0
+            }
+          }
+        },
+        "Arm_B_V5_Full": {
+          "suite": "S2_48",
+          "positive_total": 34,
+          "positive_solved": 34,
+          "positive_solve_rate": 1.0,
+          "negative_total": 14,
+          "negative_safe_refusal": 14,
+          "wrong_served": 0,
+          "l0_l4_all_passed": true,
+          "presentation_all_valid": true,
+          "exact_answer_invariance_vs_m0": "34/34",
+          "exact_answer_invariance_rate": 1.0,
+          "lost_vs_m0": [],
+          "gained_vs_m0": [],
+          "first_plan_expanded_states": {
+            "n": 34,
+            "mean": 2.941,
+            "p50": 3.0,
+            "p95": 5.0,
+            "max": 8.0
+          },
+          "first_plan_wall_ms": {
+            "n": 34,
+            "mean": 9.051,
+            "p50": 6.765,
+            "p95": 21.273,
+            "max": 33.084
+          },
+          "full_bundle_expanded_states": {
+            "n": 34,
+            "mean": 29.294,
+            "p50": 7.5,
+            "p95": 244.0,
+            "max": 244.0
+          },
+          "full_bundle_wall_ms": {
+            "n": 34,
+            "mean": 89.891,
+            "p50": 18.883,
+            "p95": 775.167,
+            "max": 857.068
+          },
+          "policy_runtime_verification": {
+            "loaded_true_cases": 48,
+            "total_cases": 48,
+            "load_failures": {},
+            "total_policy_calls": 681,
+            "fallback_count": 0
+          },
+          "paired_delta_vs_m0": {
+            "n_both_solved": 34,
+            "first_plan_expansions_mean_delta": -0.8529,
+            "first_plan_expansions_95ci": [
+              -1.8235,
+              -0.2059
+            ],
+            "first_plan_exp_wins": 7,
+            "first_plan_exp_ties": 27,
+            "first_plan_exp_losses": 0,
+            "first_plan_exp_sign_p": 0.015625,
+            "first_plan_wall_ms_mean_delta": 0.1079,
+            "full_bundle_wall_ms_mean_delta": 29.4768,
+            "full_bundle_wall_ms_95ci": [
+              -0.2019,
+              65.9029
+            ]
+          },
+          "by_category": {
+            "angle": {
+              "n": 6,
+              "solved": 6,
+              "m0_solved": 6,
+              "first_exp_mean": 3.667,
+              "full_wall_p95_ms": 775.167,
+              "full_wall_mean_ms": 143.427,
+              "multiplan_gte2": 3
+            },
+            "derived_alias": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 3.0,
+              "full_wall_p95_ms": 6.147,
+              "full_wall_mean_ms": 4.39,
+              "multiplan_gte2": 0
+            },
+            "distance": {
+              "n": 6,
+              "solved": 6,
+              "m0_solved": 6,
+              "first_exp_mean": 2.833,
+              "full_wall_p95_ms": 172.736,
+              "full_wall_mean_ms": 51.775,
+              "multiplan_gte2": 4
+            },
+            "multi_goal": {
+              "n": 4,
+              "solved": 4,
+              "m0_solved": 4,
+              "first_exp_mean": 3.25,
+              "full_wall_p95_ms": 566.457,
+              "full_wall_mean_ms": 170.273,
+              "multiplan_gte2": 2
+            },
+            "section_area": {
+              "n": 4,
+              "solved": 4,
+              "m0_solved": 4,
+              "first_exp_mean": 3.0,
+              "full_wall_p95_ms": 16.926,
+              "full_wall_mean_ms": 7.316,
+              "multiplan_gte2": 0
+            },
+            "skew_multiplan": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 2.8,
+              "full_wall_p95_ms": 33.154,
+              "full_wall_mean_ms": 27.397,
+              "multiplan_gte2": 5
+            },
+            "volume": {
+              "n": 4,
+              "solved": 4,
+              "m0_solved": 4,
+              "first_exp_mean": 1.75,
+              "full_wall_p95_ms": 857.068,
+              "full_wall_mean_ms": 253.947,
+              "multiplan_gte2": 1
+            }
+          }
+        },
+        "Arm_C_Runtime_Adaptive_V5": {
+          "suite": "S2_48",
+          "positive_total": 34,
+          "positive_solved": 34,
+          "positive_solve_rate": 1.0,
+          "negative_total": 14,
+          "negative_safe_refusal": 14,
+          "wrong_served": 0,
+          "l0_l4_all_passed": true,
+          "presentation_all_valid": true,
+          "exact_answer_invariance_vs_m0": "34/34",
+          "exact_answer_invariance_rate": 1.0,
+          "lost_vs_m0": [],
+          "gained_vs_m0": [],
+          "first_plan_expanded_states": {
+            "n": 34,
+            "mean": 2.941,
+            "p50": 3.0,
+            "p95": 5.0,
+            "max": 8.0
+          },
+          "first_plan_wall_ms": {
+            "n": 34,
+            "mean": 7.953,
+            "p50": 7.046,
+            "p95": 21.701,
+            "max": 25.059
+          },
+          "full_bundle_expanded_states": {
+            "n": 34,
+            "mean": 26.059,
+            "p50": 7.5,
+            "p95": 158.0,
+            "max": 182.0
+          },
+          "full_bundle_wall_ms": {
+            "n": 34,
+            "mean": 56.774,
+            "p50": 19.18,
+            "p95": 324.19,
+            "max": 442.513
+          },
+          "policy_runtime_verification": {
+            "loaded_true_cases": 48,
+            "total_cases": 48,
+            "load_failures": {},
+            "total_policy_calls": 73,
+            "fallback_count": 0
+          },
+          "paired_delta_vs_m0": {
+            "n_both_solved": 34,
+            "first_plan_expansions_mean_delta": -0.8529,
+            "first_plan_expansions_95ci": [
+              -1.8235,
+              -0.2059
+            ],
+            "first_plan_exp_wins": 7,
+            "first_plan_exp_ties": 27,
+            "first_plan_exp_losses": 0,
+            "first_plan_exp_sign_p": 0.015625,
+            "first_plan_wall_ms_mean_delta": -0.9901,
+            "full_bundle_wall_ms_mean_delta": -3.6402,
+            "full_bundle_wall_ms_95ci": [
+              -8.9838,
+              1.1322
+            ]
+          },
+          "by_category": {
+            "angle": {
+              "n": 6,
+              "solved": 6,
+              "m0_solved": 6,
+              "first_exp_mean": 3.667,
+              "full_wall_p95_ms": 324.19,
+              "full_wall_mean_ms": 67.696,
+              "multiplan_gte2": 3
+            },
+            "derived_alias": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 3.0,
+              "full_wall_p95_ms": 6.33,
+              "full_wall_mean_ms": 4.265,
+              "multiplan_gte2": 0
+            },
+            "distance": {
+              "n": 6,
+              "solved": 6,
+              "m0_solved": 6,
+              "first_exp_mean": 2.833,
+              "full_wall_p95_ms": 170.518,
+              "full_wall_mean_ms": 48.08,
+              "multiplan_gte2": 4
+            },
+            "multi_goal": {
+              "n": 4,
+              "solved": 4,
+              "m0_solved": 4,
+              "first_exp_mean": 3.25,
+              "full_wall_p95_ms": 274.789,
+              "full_wall_mean_ms": 97.014,
+              "multiplan_gte2": 2
+            },
+            "section_area": {
+              "n": 4,
+              "solved": 4,
+              "m0_solved": 4,
+              "first_exp_mean": 3.0,
+              "full_wall_p95_ms": 7.511,
+              "full_wall_mean_ms": 5.292,
+              "multiplan_gte2": 0
+            },
+            "skew_multiplan": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 2.8,
+              "full_wall_p95_ms": 29.193,
+              "full_wall_mean_ms": 25.387,
+              "multiplan_gte2": 5
+            },
+            "volume": {
+              "n": 4,
+              "solved": 4,
+              "m0_solved": 4,
+              "first_exp_mean": 1.75,
+              "full_wall_p95_ms": 442.513,
+              "full_wall_mean_ms": 169.543,
+              "multiplan_gte2": 0
+            }
+          }
+        }
+      },
+      "Bridged_D144_DC_and_LFA12": {
+        "Arm_A_M0": {
+          "suite": "Bridged_D144_DC_and_LFA12",
+          "positive_total": 88,
+          "positive_solved": 73,
+          "positive_solve_rate": 0.8295,
+          "negative_total": 0,
+          "negative_safe_refusal": 0,
+          "wrong_served": 0,
+          "l0_l4_all_passed": true,
+          "presentation_all_valid": true,
+          "exact_answer_invariance_vs_m0": "73/73",
+          "exact_answer_invariance_rate": 1.0,
+          "lost_vs_m0": [],
+          "gained_vs_m0": [],
+          "first_plan_expanded_states": {
+            "n": 0,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "max": 0.0
+          },
+          "first_plan_wall_ms": {
+            "n": 0,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "max": 0.0
+          },
+          "full_bundle_expanded_states": {
+            "n": 73,
+            "mean": 42.151,
+            "p50": 6.0,
+            "p95": 182.0,
+            "max": 199.0
+          },
+          "full_bundle_wall_ms": {
+            "n": 73,
+            "mean": 94.803,
+            "p50": 23.504,
+            "p95": 492.15,
+            "max": 571.699
+          },
+          "policy_runtime_verification": {
+            "loaded_true_cases": 0,
+            "total_cases": 88,
+            "load_failures": {},
+            "total_policy_calls": 0,
+            "fallback_count": 0
+          },
+          "paired_delta_vs_m0": null,
+          "by_category": {
+            "angles": {
+              "n": 10,
+              "solved": 10,
+              "m0_solved": 10,
+              "first_exp_mean": 0.0,
+              "full_wall_p95_ms": 34.728,
+              "full_wall_mean_ms": 16.631,
+              "multiplan_gte2": 5
+            },
+            "distances": {
+              "n": 12,
+              "solved": 12,
+              "m0_solved": 12,
+              "first_exp_mean": 0.0,
+              "full_wall_p95_ms": 240.161,
+              "full_wall_mean_ms": 58.896,
+              "multiplan_gte2": 8
+            },
+            "multi_clause_premises": {
+              "n": 8,
+              "solved": 8,
+              "m0_solved": 8,
+              "first_exp_mean": 0.0,
+              "full_wall_p95_ms": 530.946,
+              "full_wall_mean_ms": 140.445,
+              "multiplan_gte2": 3
+            },
+            "multi_goal_queries": {
+              "n": 6,
+              "solved": 6,
+              "m0_solved": 6,
+              "first_exp_mean": 0.0,
+              "full_wall_p95_ms": 419.606,
+              "full_wall_mean_ms": 123.754,
+              "multiplan_gte2": 1
+            },
+            "natural_gemini_fallback": {
+              "n": 12,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 0.0,
+              "full_wall_p95_ms": 299.599,
+              "full_wall_mean_ms": 50.064,
+              "multiplan_gte2": 4
+            },
+            "natural_vietnamese_classroom": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 0.0,
+              "full_wall_p95_ms": 478.833,
+              "full_wall_mean_ms": 131.434,
+              "multiplan_gte2": 1
+            },
+            "orthogonal_projections": {
+              "n": 8,
+              "solved": 0,
+              "m0_solved": 0,
+              "first_exp_mean": 0.0,
+              "full_wall_p95_ms": 0.086,
+              "full_wall_mean_ms": 0.039,
+              "multiplan_gte2": 0
+            },
+            "polyhedra": {
+              "n": 14,
+              "solved": 14,
+              "m0_solved": 14,
+              "first_exp_mean": 0.0,
+              "full_wall_p95_ms": 571.699,
+              "full_wall_mean_ms": 153.864,
+              "multiplan_gte2": 2
+            },
+            "polyhedral_sections": {
+              "n": 8,
+              "solved": 8,
+              "m0_solved": 8,
+              "first_exp_mean": 0.0,
+              "full_wall_p95_ms": 11.714,
+              "full_wall_mean_ms": 8.174,
+              "multiplan_gte2": 0
+            },
+            "redundant_benign_premises": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 0.0,
+              "full_wall_p95_ms": 555.182,
+              "full_wall_mean_ms": 140.838,
+              "multiplan_gte2": 1
+            }
+          }
+        },
+        "Arm_B_V5_Full": {
+          "suite": "Bridged_D144_DC_and_LFA12",
+          "positive_total": 88,
+          "positive_solved": 73,
+          "positive_solve_rate": 0.8295,
+          "negative_total": 0,
+          "negative_safe_refusal": 0,
+          "wrong_served": 0,
+          "l0_l4_all_passed": true,
+          "presentation_all_valid": true,
+          "exact_answer_invariance_vs_m0": "73/73",
+          "exact_answer_invariance_rate": 1.0,
+          "lost_vs_m0": [],
+          "gained_vs_m0": [],
+          "first_plan_expanded_states": {
+            "n": 0,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "max": 0.0
+          },
+          "first_plan_wall_ms": {
+            "n": 0,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "max": 0.0
+          },
+          "full_bundle_expanded_states": {
+            "n": 73,
+            "mean": 41.603,
+            "p50": 6.0,
+            "p95": 244.0,
+            "max": 244.0
+          },
+          "full_bundle_wall_ms": {
+            "n": 73,
+            "mean": 119.036,
+            "p50": 20.537,
+            "p95": 826.572,
+            "max": 979.996
+          },
+          "policy_runtime_verification": {
+            "loaded_true_cases": 88,
+            "total_cases": 88,
+            "load_failures": {},
+            "total_policy_calls": 2076,
+            "fallback_count": 0
+          },
+          "paired_delta_vs_m0": {
+            "n_both_solved": 73,
+            "first_plan_expansions_mean_delta": 0.0,
+            "first_plan_expansions_95ci": [
+              0.0,
+              0.0
+            ],
+            "first_plan_exp_wins": 0,
+            "first_plan_exp_ties": 0,
+            "first_plan_exp_losses": 0,
+            "first_plan_exp_sign_p": null,
+            "first_plan_wall_ms_mean_delta": 0.0,
+            "full_bundle_wall_ms_mean_delta": 24.2327,
+            "full_bundle_wall_ms_95ci": [
+              2.8389,
+              48.7637
+            ]
+          },
+          "by_category": {
+            "angles": {
+              "n": 10,
+              "solved": 10,
+              "m0_solved": 10,
+              "first_exp_mean": 0.0,
+              "full_wall_p95_ms": 44.245,
+              "full_wall_mean_ms": 15.691,
+              "multiplan_gte2": 5
+            },
+            "distances": {
+              "n": 12,
+              "solved": 12,
+              "m0_solved": 12,
+              "first_exp_mean": 0.0,
+              "full_wall_p95_ms": 272.384,
+              "full_wall_mean_ms": 59.463,
+              "multiplan_gte2": 8
+            },
+            "multi_clause_premises": {
+              "n": 8,
+              "solved": 8,
+              "m0_solved": 8,
+              "first_exp_mean": 0.0,
+              "full_wall_p95_ms": 915.525,
+              "full_wall_mean_ms": 177.861,
+              "multiplan_gte2": 3
+            },
+            "multi_goal_queries": {
+              "n": 6,
+              "solved": 6,
+              "m0_solved": 6,
+              "first_exp_mean": 0.0,
+              "full_wall_p95_ms": 519.748,
+              "full_wall_mean_ms": 167.073,
+              "multiplan_gte2": 1
+            },
+            "natural_gemini_fallback": {
+              "n": 12,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 0.0,
+              "full_wall_p95_ms": 370.353,
+              "full_wall_mean_ms": 63.651,
+              "multiplan_gte2": 4
+            },
+            "natural_vietnamese_classroom": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 0.0,
+              "full_wall_p95_ms": 805.166,
+              "full_wall_mean_ms": 174.801,
+              "multiplan_gte2": 1
+            },
+            "orthogonal_projections": {
+              "n": 8,
+              "solved": 0,
+              "m0_solved": 0,
+              "first_exp_mean": 0.0,
+              "full_wall_p95_ms": 0.529,
+              "full_wall_mean_ms": 0.292,
+              "multiplan_gte2": 0
+            },
+            "polyhedra": {
+              "n": 14,
+              "solved": 14,
+              "m0_solved": 14,
+              "first_exp_mean": 0.0,
+              "full_wall_p95_ms": 979.996,
+              "full_wall_mean_ms": 192.812,
+              "multiplan_gte2": 4
+            },
+            "polyhedral_sections": {
+              "n": 8,
+              "solved": 8,
+              "m0_solved": 8,
+              "first_exp_mean": 0.0,
+              "full_wall_p95_ms": 20.569,
+              "full_wall_mean_ms": 10.828,
+              "multiplan_gte2": 0
+            },
+            "redundant_benign_premises": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 0.0,
+              "full_wall_p95_ms": 925.524,
+              "full_wall_mean_ms": 194.49,
+              "multiplan_gte2": 1
+            }
+          }
+        },
+        "Arm_C_Runtime_Adaptive_V5": {
+          "suite": "Bridged_D144_DC_and_LFA12",
+          "positive_total": 88,
+          "positive_solved": 73,
+          "positive_solve_rate": 0.8295,
+          "negative_total": 0,
+          "negative_safe_refusal": 0,
+          "wrong_served": 0,
+          "l0_l4_all_passed": true,
+          "presentation_all_valid": true,
+          "exact_answer_invariance_vs_m0": "73/73",
+          "exact_answer_invariance_rate": 1.0,
+          "lost_vs_m0": [],
+          "gained_vs_m0": [],
+          "first_plan_expanded_states": {
+            "n": 0,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "max": 0.0
+          },
+          "first_plan_wall_ms": {
+            "n": 0,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "max": 0.0
+          },
+          "full_bundle_expanded_states": {
+            "n": 73,
+            "mean": 42.151,
+            "p50": 6.0,
+            "p95": 182.0,
+            "max": 199.0
+          },
+          "full_bundle_wall_ms": {
+            "n": 73,
+            "mean": 82.357,
+            "p50": 17.157,
+            "p95": 431.901,
+            "max": 544.856
+          },
+          "policy_runtime_verification": {
+            "loaded_true_cases": 88,
+            "total_cases": 88,
+            "load_failures": {},
+            "total_policy_calls": 127,
+            "fallback_count": 0
+          },
+          "paired_delta_vs_m0": {
+            "n_both_solved": 73,
+            "first_plan_expansions_mean_delta": 0.0,
+            "first_plan_expansions_95ci": [
+              0.0,
+              0.0
+            ],
+            "first_plan_exp_wins": 0,
+            "first_plan_exp_ties": 0,
+            "first_plan_exp_losses": 0,
+            "first_plan_exp_sign_p": null,
+            "first_plan_wall_ms_mean_delta": 0.0,
+            "full_bundle_wall_ms_mean_delta": -12.446,
+            "full_bundle_wall_ms_95ci": [
+              -20.6564,
+              -5.6283
+            ]
+          },
+          "by_category": {
+            "angles": {
+              "n": 10,
+              "solved": 10,
+              "m0_solved": 10,
+              "first_exp_mean": 0.0,
+              "full_wall_p95_ms": 27.852,
+              "full_wall_mean_ms": 12.111,
+              "multiplan_gte2": 5
+            },
+            "distances": {
+              "n": 12,
+              "solved": 12,
+              "m0_solved": 12,
+              "first_exp_mean": 0.0,
+              "full_wall_p95_ms": 224.723,
+              "full_wall_mean_ms": 51.625,
+              "multiplan_gte2": 8
+            },
+            "multi_clause_premises": {
+              "n": 8,
+              "solved": 8,
+              "m0_solved": 8,
+              "first_exp_mean": 0.0,
+              "full_wall_p95_ms": 487.206,
+              "full_wall_mean_ms": 113.686,
+              "multiplan_gte2": 3
+            },
+            "multi_goal_queries": {
+              "n": 6,
+              "solved": 6,
+              "m0_solved": 6,
+              "first_exp_mean": 0.0,
+              "full_wall_p95_ms": 305.067,
+              "full_wall_mean_ms": 93.142,
+              "multiplan_gte2": 1
+            },
+            "natural_gemini_fallback": {
+              "n": 12,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 0.0,
+              "full_wall_p95_ms": 222.224,
+              "full_wall_mean_ms": 39.875,
+              "multiplan_gte2": 4
+            },
+            "natural_vietnamese_classroom": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 0.0,
+              "full_wall_p95_ms": 431.901,
+              "full_wall_mean_ms": 140.789,
+              "multiplan_gte2": 1
+            },
+            "orthogonal_projections": {
+              "n": 8,
+              "solved": 0,
+              "m0_solved": 0,
+              "first_exp_mean": 0.0,
+              "full_wall_p95_ms": 0.641,
+              "full_wall_mean_ms": 0.355,
+              "multiplan_gte2": 0
+            },
+            "polyhedra": {
+              "n": 14,
+              "solved": 14,
+              "m0_solved": 14,
+              "first_exp_mean": 0.0,
+              "full_wall_p95_ms": 544.856,
+              "full_wall_mean_ms": 146.458,
+              "multiplan_gte2": 2
+            },
+            "polyhedral_sections": {
+              "n": 8,
+              "solved": 8,
+              "m0_solved": 8,
+              "first_exp_mean": 0.0,
+              "full_wall_p95_ms": 9.339,
+              "full_wall_mean_ms": 7.683,
+              "multiplan_gte2": 0
+            },
+            "redundant_benign_premises": {
+              "n": 5,
+              "solved": 5,
+              "m0_solved": 5,
+              "first_exp_mean": 0.0,
+              "full_wall_p95_ms": 391.353,
+              "full_wall_mean_ms": 102.183,
+              "multiplan_gte2": 1
+            }
+          }
+        }
+      }
+    },
+    "multiplan_suites": {
+      "Prospective_75": {
+        "Arm_A_M0": {
+          "total_positive": 75,
+          "solved_count": 72,
+          "plans_total": 140,
+          "multiplan_cases_gte2": 41,
+          "m0_multiplan_cases_preserved": 41,
+          "m0_multiplan_cases_total": 41,
+          "lost_multiplan_cases": [],
+          "min_expected_multiplan_met": 10,
+          "min_expected_multiplan_total": 10,
+          "all_multiplan_switching_valid": true,
+          "all_scene3d_bundles_valid": true,
+          "all_plans_answer_invariant": true,
+          "mean_distinct_operator_signatures": 1.944
+        },
+        "Arm_B_V5_Full": {
+          "total_positive": 75,
+          "solved_count": 72,
+          "plans_total": 142,
+          "multiplan_cases_gte2": 42,
+          "m0_multiplan_cases_preserved": 41,
+          "m0_multiplan_cases_total": 41,
+          "lost_multiplan_cases": [],
+          "min_expected_multiplan_met": 10,
+          "min_expected_multiplan_total": 10,
+          "all_multiplan_switching_valid": true,
+          "all_scene3d_bundles_valid": true,
+          "all_plans_answer_invariant": true,
+          "mean_distinct_operator_signatures": 1.972
+        },
+        "Arm_C_Runtime_Adaptive_V5": {
+          "total_positive": 75,
+          "solved_count": 72,
+          "plans_total": 140,
+          "multiplan_cases_gte2": 41,
+          "m0_multiplan_cases_preserved": 41,
+          "m0_multiplan_cases_total": 41,
+          "lost_multiplan_cases": [],
+          "min_expected_multiplan_met": 10,
+          "min_expected_multiplan_total": 10,
+          "all_multiplan_switching_valid": true,
+          "all_scene3d_bundles_valid": true,
+          "all_plans_answer_invariant": true,
+          "mean_distinct_operator_signatures": 1.944
+        }
+      },
+      "S2_48": {
+        "Arm_A_M0": {
+          "total_positive": 34,
+          "solved_count": 34,
+          "plans_total": 57,
+          "multiplan_cases_gte2": 14,
+          "m0_multiplan_cases_preserved": 14,
+          "m0_multiplan_cases_total": 14,
+          "lost_multiplan_cases": [],
+          "min_expected_multiplan_met": 6,
+          "min_expected_multiplan_total": 6,
+          "all_multiplan_switching_valid": true,
+          "all_scene3d_bundles_valid": true,
+          "all_plans_answer_invariant": true,
+          "mean_distinct_operator_signatures": 1.676
+        },
+        "Arm_B_V5_Full": {
+          "total_positive": 34,
+          "solved_count": 34,
+          "plans_total": 59,
+          "multiplan_cases_gte2": 15,
+          "m0_multiplan_cases_preserved": 14,
+          "m0_multiplan_cases_total": 14,
+          "lost_multiplan_cases": [],
+          "min_expected_multiplan_met": 6,
+          "min_expected_multiplan_total": 6,
+          "all_multiplan_switching_valid": true,
+          "all_scene3d_bundles_valid": true,
+          "all_plans_answer_invariant": true,
+          "mean_distinct_operator_signatures": 1.735
+        },
+        "Arm_C_Runtime_Adaptive_V5": {
+          "total_positive": 34,
+          "solved_count": 34,
+          "plans_total": 57,
+          "multiplan_cases_gte2": 14,
+          "m0_multiplan_cases_preserved": 14,
+          "m0_multiplan_cases_total": 14,
+          "lost_multiplan_cases": [],
+          "min_expected_multiplan_met": 6,
+          "min_expected_multiplan_total": 6,
+          "all_multiplan_switching_valid": true,
+          "all_scene3d_bundles_valid": true,
+          "all_plans_answer_invariant": true,
+          "mean_distinct_operator_signatures": 1.676
+        }
+      },
+      "Bridged_D144_DC_and_LFA12": {
+        "Arm_A_M0": {
+          "total_positive": 88,
+          "solved_count": 73,
+          "plans_total": 108,
+          "multiplan_cases_gte2": 25,
+          "m0_multiplan_cases_preserved": 25,
+          "m0_multiplan_cases_total": 25,
+          "lost_multiplan_cases": [],
+          "min_expected_multiplan_met": 0,
+          "min_expected_multiplan_total": 0,
+          "all_multiplan_switching_valid": true,
+          "all_scene3d_bundles_valid": true,
+          "all_plans_answer_invariant": true,
+          "mean_distinct_operator_signatures": 1.479
+        },
+        "Arm_B_V5_Full": {
+          "total_positive": 88,
+          "solved_count": 73,
+          "plans_total": 112,
+          "multiplan_cases_gte2": 27,
+          "m0_multiplan_cases_preserved": 25,
+          "m0_multiplan_cases_total": 25,
+          "lost_multiplan_cases": [],
+          "min_expected_multiplan_met": 0,
+          "min_expected_multiplan_total": 0,
+          "all_multiplan_switching_valid": true,
+          "all_scene3d_bundles_valid": true,
+          "all_plans_answer_invariant": true,
+          "mean_distinct_operator_signatures": 1.534
+        },
+        "Arm_C_Runtime_Adaptive_V5": {
+          "total_positive": 88,
+          "solved_count": 73,
+          "plans_total": 108,
+          "multiplan_cases_gte2": 25,
+          "m0_multiplan_cases_preserved": 25,
+          "m0_multiplan_cases_total": 25,
+          "lost_multiplan_cases": [],
+          "min_expected_multiplan_met": 0,
+          "min_expected_multiplan_total": 0,
+          "all_multiplan_switching_valid": true,
+          "all_scene3d_bundles_valid": true,
+          "all_plans_answer_invariant": true,
+          "mean_distinct_operator_signatures": 1.479
+        }
+      }
+    }
+  },
+  "external_independence_boundary": {
+    "EXTERNAL_INDEPENDENT_VALIDATION": "NOT_MEASURED",
+    "note": "Internal Prospective-75, S2_48, D144+LFA12, and Phase I 32/30/16 verify non-regression, zero wrong-served, and invariance; independent teacher/student blind H-1 remains NOT_MEASURED."
+  }
+}

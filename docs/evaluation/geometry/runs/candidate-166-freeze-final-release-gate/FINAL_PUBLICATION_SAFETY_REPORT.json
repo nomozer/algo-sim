@@ -1,0 +1,385 @@
+{
+  "schema_version": "axo-final-publication-safety-report/1",
+  "generated_at_utc": "2026-12-01T17:08:17Z",
+  "verdict": "BLOCKED",
+  "subject_commit": "309657d2582f461ac9bc338ef44738702dd2bb8f",
+  "agent_auto_approvals_performed": 0,
+  "publication_exceptions_file": "docs/evaluation/geometry/runs/publication-safety-remediation/publication_exceptions.json",
+  "exceptions_summary": {
+    "total_entries": 57,
+    "by_owner_decision": {
+      "PENDING_OWNER_DECISION": 23,
+      "APPROVED_BY_USER": 34
+    },
+    "by_scope": {
+      "HISTORY_ONLY": 11,
+      "LEGACY_TIP_AND_HISTORY": 38,
+      "HISTORY_AND_TIP": 8
+    },
+    "c166_changes": [
+      "Updated 12 LEGACY_TIP_AND_HISTORY traceback log entries (including optimized-engine-production-hardening & optimized-engine-final-runtime-closure) from stale scope HISTORY_ONLY -> LEGACY_TIP_AND_HISTORY.",
+      "Registered CANON-PUB-057 (docs/evaluation/geometry/runs/production-runtime-default-cutover/tools/run_linux_arm.sh blob 32ee88c2b545aeaba570c755d04ff690fa432d96) as HISTORY_ONLY / PENDING_OWNER_DECISION."
+    ]
+  },
+  "scans_on_frozen_309657d25": {
+    "head": {
+      "raw_summary": "SUMMARY scanned=35928 messages=0 violations=240 pending_exception=240 verdict=BLOCKED",
+      "scanned": 35928,
+      "messages": 0,
+      "violations": 240,
+      "pending_exception": 240,
+      "verdict": "BLOCKED",
+      "unique_rule_paths": 12,
+      "violation_breakdown": {
+        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-2/stderr.log": 20,
+        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-3/stderr.log": 20,
+        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-4/stderr.log": 20,
+        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-5/stderr.log": 20,
+        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-1/stderr.log": 20,
+        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-2/stderr.log": 20,
+        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-3/stderr.log": 20,
+        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-4/stderr.log": 20,
+        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-5/stderr.log": 20,
+        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/receipts/full_t3_7f2291fc7.log": 20,
+        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/receipts/full_t3_7f2291fc7_INVALID_isolated_venv_deleted_mid_run.log": 20,
+        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-production-hardening/receipts/full_t3_176c70cda.log": 20
+      }
+    },
+    "range_main_to_head_d5db916eb": {
+      "raw_summary": "SUMMARY scanned=2056 messages=189 violations=241 pending_exception=241 verdict=BLOCKED",
+      "scanned": 2056,
+      "messages": 189,
+      "violations": 241,
+      "pending_exception": 241,
+      "verdict": "BLOCKED",
+      "unique_rule_paths": 13,
+      "violation_breakdown": {
+        "HARDCODED_PASSWORD::docs/evaluation/geometry/runs/production-runtime-default-cutover/tools/run_linux_arm.sh": 1,
+        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-2/stderr.log": 20,
+        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-3/stderr.log": 20,
+        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-4/stderr.log": 20,
+        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-5/stderr.log": 20,
+        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-1/stderr.log": 20,
+        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-2/stderr.log": 20,
+        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-3/stderr.log": 20,
+        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-4/stderr.log": 20,
+        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-5/stderr.log": 20,
+        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/receipts/full_t3_7f2291fc7.log": 20,
+        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/receipts/full_t3_7f2291fc7_INVALID_isolated_venv_deleted_mid_run.log": 20,
+        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-production-hardening/receipts/full_t3_176c70cda.log": 20
+      }
+    },
+    "range_origin_main_to_head_eb46ce649": {
+      "raw_summary": "SUMMARY scanned=2104 messages=191 violations=241 pending_exception=241 verdict=BLOCKED",
+      "scanned": 2104,
+      "messages": 191,
+      "violations": 241,
+      "pending_exception": 241,
+      "verdict": "BLOCKED",
+      "unique_rule_paths": 13,
+      "violation_breakdown": {
+        "HARDCODED_PASSWORD::docs/evaluation/geometry/runs/production-runtime-default-cutover/tools/run_linux_arm.sh": 1,
+        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-2/stderr.log": 20,
+        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-3/stderr.log": 20,
+        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-4/stderr.log": 20,
+        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-5/stderr.log": 20,
+        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-1/stderr.log": 20,
+        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-2/stderr.log": 20,
+        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-3/stderr.log": 20,
+        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-4/stderr.log": 20,
+        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-5/stderr.log": 20,
+        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/receipts/full_t3_7f2291fc7.log": 20,
+        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/receipts/full_t3_7f2291fc7_INVALID_isolated_venv_deleted_mid_run.log": 20,
+        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-production-hardening/receipts/full_t3_176c70cda.log": 20
+      }
+    },
+    "range_staged_merge_to_head_02d363bfb": {
+      "raw_summary": "SUMMARY scanned=44 messages=8 violations=0 pending_exception=0 verdict=PASS",
+      "scanned": 44,
+      "messages": 8,
+      "violations": 0,
+      "pending_exception": 0,
+      "verdict": "PASS",
+      "unique_rule_paths": 0,
+      "violation_breakdown": {}
+    }
+  },
+  "pending_owner_decision_items": [
+    {
+      "index_1based": 1,
+      "path": "docs/evaluation/geometry/runs/backend-hybrid-contract-unification/verification/geometry-dir-first-run-before-fixes.log",
+      "blob": "8a515fef0e1537c03f8abcc2dc533e88704f164f",
+      "scope": "HISTORY_ONLY",
+      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+      "rules": [
+        "PY_TRACEBACK"
+      ],
+      "already_public_on_origin_main": false,
+      "owner_decision": "PENDING_OWNER_DECISION"
+    },
+    {
+      "index_1based": 2,
+      "path": "backend/.env.example",
+      "blob": "fa87951a8d6b5c443af9c40bd0c064f0e85d9638",
+      "scope": "LEGACY_TIP_AND_HISTORY",
+      "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+      "rules": [
+        "SECRET_ASSIGNMENT"
+      ],
+      "already_public_on_origin_main": true,
+      "owner_decision": "PENDING_OWNER_DECISION"
+    },
+    {
+      "index_1based": 3,
+      "path": "backend/tests/conftest_classroom.py",
+      "blob": "1a16c593f14ec5c49c3d9eae52afb717e672fa05",
+      "scope": "LEGACY_TIP_AND_HISTORY",
+      "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+      "rules": [
+        "HARDCODED_PASSWORD"
+      ],
+      "already_public_on_origin_main": true,
+      "owner_decision": "PENDING_OWNER_DECISION"
+    },
+    {
+      "index_1based": 4,
+      "path": "backend/tests/geometry/test_docs_information_architecture.py",
+      "blob": "0fe9b1fd883e507856cf5ad227e19c382210f9b7",
+      "scope": "LEGACY_TIP_AND_HISTORY",
+      "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+      "rules": [
+        "GOOGLE_API_KEY"
+      ],
+      "already_public_on_origin_main": true,
+      "owner_decision": "PENDING_OWNER_DECISION"
+    },
+    {
+      "index_1based": 5,
+      "path": "backend/tests/geometry/test_multicase_benchmark.py",
+      "blob": "454e1f9ae10ee60dbca86fd71f6d74eb73bd9d77",
+      "scope": "LEGACY_TIP_AND_HISTORY",
+      "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+      "rules": [
+        "GOOGLE_API_KEY"
+      ],
+      "already_public_on_origin_main": true,
+      "owner_decision": "PENDING_OWNER_DECISION"
+    },
+    {
+      "index_1based": 6,
+      "path": "backend/tests/geometry/test_structured_relation_analyze_live_runner.py",
+      "blob": "59a92e47b766f9d75353eec1019f24d86cd64dc5",
+      "scope": "LEGACY_TIP_AND_HISTORY",
+      "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+      "rules": [
+        "GOOGLE_API_KEY"
+      ],
+      "already_public_on_origin_main": true,
+      "owner_decision": "PENDING_OWNER_DECISION"
+    },
+    {
+      "index_1based": 7,
+      "path": "backend/tests/geometry/test_structured_relation_revalidation.py",
+      "blob": "a46e4d510dfe483cf39732727a38c114a5637a41",
+      "scope": "LEGACY_TIP_AND_HISTORY",
+      "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+      "rules": [
+        "GOOGLE_API_KEY"
+      ],
+      "already_public_on_origin_main": true,
+      "owner_decision": "PENDING_OWNER_DECISION"
+    },
+    {
+      "index_1based": 8,
+      "path": "backend/tests/test_auth_api.py",
+      "blob": "60bbfa275bc62fbc30310b80134152dec02e48f5",
+      "scope": "LEGACY_TIP_AND_HISTORY",
+      "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+      "rules": [
+        "HARDCODED_PASSWORD"
+      ],
+      "already_public_on_origin_main": true,
+      "owner_decision": "PENDING_OWNER_DECISION"
+    },
+    {
+      "index_1based": 9,
+      "path": "backend/tests/test_curved_acceptance_manifest.py",
+      "blob": "a8143fce1ad21a3a90d737ec08a415e3ac01cd51",
+      "scope": "LEGACY_TIP_AND_HISTORY",
+      "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+      "rules": [
+        "GOOGLE_API_KEY"
+      ],
+      "already_public_on_origin_main": true,
+      "owner_decision": "PENDING_OWNER_DECISION"
+    },
+    {
+      "index_1based": 10,
+      "path": "backend/tests/test_dev_backend_launcher.py",
+      "blob": "5aa9000c8647a4c9234fdc896de5b00c022f69e6",
+      "scope": "LEGACY_TIP_AND_HISTORY",
+      "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+      "rules": [
+        "BEARER_TOKEN"
+      ],
+      "already_public_on_origin_main": true,
+      "owner_decision": "PENDING_OWNER_DECISION"
+    },
+    {
+      "index_1based": 45,
+      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-2/stderr.log",
+      "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "scope": "LEGACY_TIP_AND_HISTORY",
+      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+      "rules": [
+        "PY_TRACEBACK"
+      ],
+      "already_public_on_origin_main": false,
+      "owner_decision": "PENDING_OWNER_DECISION"
+    },
+    {
+      "index_1based": 46,
+      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-3/stderr.log",
+      "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "scope": "LEGACY_TIP_AND_HISTORY",
+      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+      "rules": [
+        "PY_TRACEBACK"
+      ],
+      "already_public_on_origin_main": false,
+      "owner_decision": "PENDING_OWNER_DECISION"
+    },
+    {
+      "index_1based": 47,
+      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-4/stderr.log",
+      "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "scope": "LEGACY_TIP_AND_HISTORY",
+      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+      "rules": [
+        "PY_TRACEBACK"
+      ],
+      "already_public_on_origin_main": false,
+      "owner_decision": "PENDING_OWNER_DECISION"
+    },
+    {
+      "index_1based": 48,
+      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-5/stderr.log",
+      "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "scope": "LEGACY_TIP_AND_HISTORY",
+      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+      "rules": [
+        "PY_TRACEBACK"
+      ],
+      "already_public_on_origin_main": false,
+      "owner_decision": "PENDING_OWNER_DECISION"
+    },
+    {
+      "index_1based": 49,
+      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-1/stderr.log",
+      "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "scope": "LEGACY_TIP_AND_HISTORY",
+      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+      "rules": [
+        "PY_TRACEBACK"
+      ],
+      "already_public_on_origin_main": false,
+      "owner_decision": "PENDING_OWNER_DECISION"
+    },
+    {
+      "index_1based": 50,
+      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-2/stderr.log",
+      "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "scope": "LEGACY_TIP_AND_HISTORY",
+      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+      "rules": [
+        "PY_TRACEBACK"
+      ],
+      "already_public_on_origin_main": false,
+      "owner_decision": "PENDING_OWNER_DECISION"
+    },
+    {
+      "index_1based": 51,
+      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-3/stderr.log",
+      "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "scope": "LEGACY_TIP_AND_HISTORY",
+      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+      "rules": [
+        "PY_TRACEBACK"
+      ],
+      "already_public_on_origin_main": false,
+      "owner_decision": "PENDING_OWNER_DECISION"
+    },
+    {
+      "index_1based": 52,
+      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-4/stderr.log",
+      "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "scope": "LEGACY_TIP_AND_HISTORY",
+      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+      "rules": [
+        "PY_TRACEBACK"
+      ],
+      "already_public_on_origin_main": false,
+      "owner_decision": "PENDING_OWNER_DECISION"
+    },
+    {
+      "index_1based": 53,
+      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-5/stderr.log",
+      "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "scope": "LEGACY_TIP_AND_HISTORY",
+      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+      "rules": [
+        "PY_TRACEBACK"
+      ],
+      "already_public_on_origin_main": false,
+      "owner_decision": "PENDING_OWNER_DECISION"
+    },
+    {
+      "index_1based": 54,
+      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/receipts/full_t3_7f2291fc7.log",
+      "blob": "7695d497e9c32db3615ac1c300ab91ee09b240b6",
+      "scope": "LEGACY_TIP_AND_HISTORY",
+      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+      "rules": [
+        "PY_TRACEBACK"
+      ],
+      "already_public_on_origin_main": false,
+      "owner_decision": "PENDING_OWNER_DECISION"
+    },
+    {
+      "index_1based": 55,
+      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/receipts/full_t3_7f2291fc7_INVALID_isolated_venv_deleted_mid_run.log",
+      "blob": "adc1a36e1f0d716027723cd58957ba2a6f64bf5a",
+      "scope": "LEGACY_TIP_AND_HISTORY",
+      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+      "rules": [
+        "PY_TRACEBACK"
+      ],
+      "already_public_on_origin_main": false,
+      "owner_decision": "PENDING_OWNER_DECISION"
+    },
+    {
+      "index_1based": 56,
+      "path": "docs/evaluation/geometry/runs/optimized-engine-production-hardening/receipts/full_t3_176c70cda.log",
+      "blob": "4f7e019096048a945e13400f9037a932eeb94b31",
+      "scope": "LEGACY_TIP_AND_HISTORY",
+      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+      "rules": [
+        "PY_TRACEBACK"
+      ],
+      "already_public_on_origin_main": false,
+      "owner_decision": "PENDING_OWNER_DECISION"
+    },
+    {
+      "index_1based": 57,
+      "path": "docs/evaluation/geometry/runs/production-runtime-default-cutover/tools/run_linux_arm.sh",
+      "blob": "32ee88c2b545aeaba570c755d04ff690fa432d96",
+      "scope": "HISTORY_ONLY",
+      "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+      "rules": [
+        "HARDCODED_PASSWORD"
+      ],
+      "already_public_on_origin_main": false,
+      "owner_decision": "PENDING_OWNER_DECISION"
+    }
+  ]
+}

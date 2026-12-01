@@ -1,0 +1,74 @@
+{
+  "schema_version": "axo-final-candidate-identity/1",
+  "generated_at_utc": "2026-12-01T17:08:17Z",
+  "candidate_version": "166",
+  "branch": "integration/candidate-165-main",
+  "frozen_candidate_commit": "309657d2582f461ac9bc338ef44738702dd2bb8f",
+  "freeze_target_commit": "fa4a8f6dc149917108472c3a13026ebc69abe935",
+  "product_commit_sha": "b7a7bfc227678b276673d9de746453327bf09967",
+  "cache_version": "166",
+  "measured_system": {
+    "paths": [
+      "backend/app",
+      "frontend/src/simulations/domains/semantic",
+      "frontend/src/simulations/domains/semantic/semantic_program.schema.json"
+    ],
+    "so_file": 161,
+    "tree_hash": "fa81ee0b86a862116ab20b20b504431e2d14f71122106ce3cd704c2299c43b6a",
+    "khai": "Băm nội dung toàn bộ mã SẢN PHẨM của hệ được đo. Harness (scripts/tests/docs) KHÔNG nằm trong đây, nên bộ đo được phép cứng cáp thêm mà không phải đóng băng lại candidate."
+  },
+  "evaluation_candidate_sha256": "4d488698eab54092713098cc29ddb466df5d963472c46bc361c0a5027b0eb6e3",
+  "cache_identity_lock": {
+    "path": "backend/cache_identity.lock.json",
+    "sha256": "d4dc7b4cfc5deeb12eb6ab51643f0ae5f842e659eac794f81196434a2f3460ba",
+    "cache_version": "166",
+    "semantic_environment_hash": "e47b13a2da5acda475f5abbfe8fb825956b01614997d909098d4d965423f6521",
+    "components": {
+      "prompts": "cb272862541ae2dcdeb4ede7535c4b36f14e6abc739321ff32ae60fea592a385",
+      "grammar_card": "fb2b54383009021f1e176f027de9f9583d1168d53af8b0f8da79043276d6d748",
+      "synthesis_schema": "7c7b180dd48ce2655a04ea879bf098a85e807bb0f625b6a0052fecd2641962f4",
+      "analyze_schema": "db5766412e45d974b5966ab7cef3d7d630f94595d8890ad776e3d9d7e1f74f9e",
+      "capability": "f1518bb80fe7434208427019ec20c8d8991d886ac5cd3c3ff54732633e2b5f50",
+      "typed_fact_next_surface": "958f0a2f68a412a4bb1cb5c9c190d295c23ec04e6594d479f84fbb36bb72adc2",
+      "model1_semantic_fingerprint": "fedaa866af9e18404c92d1dad7eb924c930a589026c64b6f475ca2f28d965cfe",
+      "dynamic_construction_surface": "98aef82d362b8dd9808fde6e97a76e4287605b7248ae5827548536795edb0e7c",
+      "hybrid_route_surface": "46ed973b581e031c681e54ddfdc48f098c946561076677437b3b11e35005d293"
+    }
+  },
+  "historical_candidate_165_preserved": {
+    "archive_manifest_path": "docs/evaluation/geometry/runs/candidate-166-freeze-final-release-gate/archive/prior-EVALUATION_CANDIDATE-165.json",
+    "archive_manifest_sha256": "10b01657d2d850a00bc132b273976d1d805673accded57afaf1cbb5ce0e0175f",
+    "freeze_commit": "584548dc0b33cc68f8c6612331741ff6a404d80c",
+    "product_commit_sha": "18c13ccb11d8f342f56a3789f761064a78f4e6d6",
+    "cache_version": "165",
+    "measured_system_files": 153,
+    "measured_system_tree_hash": "f8423d2a749ff48c671012ad7c38fefef973635c72d879f134032c5dd23cc31c",
+    "original_branch_tip": "f55520fbdb832bc1c702c7704ae989bb83dc06cc",
+    "rollback_tag": "rollback-pre-165-6da4aeb10",
+    "rollback_tag_sha": "6da4aeb102e5df69a2df8800e71670e9afd71032"
+  },
+  "ai_models_preserved": {
+    "gemini_runtime_removal": "COMPLETE (0 Gemini SDK in requirements/runtime, 0 external calls)",
+    "model1_active": {
+      "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+      "sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "size_bytes": 396704736
+    },
+    "model2_default": {
+      "advisor_mode": "trained_policy",
+      "arm": "Arm_C_Runtime_Adaptive_V5",
+      "path": "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json",
+      "sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+      "size_bytes": 35804,
+      "first_plan_only": true,
+      "stall_expansions": 24,
+      "share_operator_results": true,
+      "fallback": "M0 deterministic"
+    }
+  },
+  "target_integration_refs": {
+    "pinned_main_commit": "d5db916ebe3b5d919afa616beafeafb4c66497d2",
+    "observed_origin_main_commit": "eb46ce6492e4354e53b1b8cc526a3de67d6d02e7",
+    "session2_worktree_commit": "e9edbd96949af6270c0b9c93b3bba7457c2ac1be"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "schema_version": "axo-post-merge-full-t3-report/1",
+  "generated_at_utc": "2026-12-01T17:08:17Z",
+  "status": "NOT_EXECUTED",
+  "POST_MERGE_FULL_T3_PASS": "NOT_EXECUTED",
+  "reason": "main merge not authorized (59 dirty items in main working tree, 23 PENDING_OWNER_DECISION security entries, EXTERNAL_BACKUP_NOT_CONFIGURED).",
+  "pre_merge_integration_full_t3_commit": "309657d2582f461ac9bc338ef44738702dd2bb8f",
+  "pre_merge_integration_full_t3_verdict": "PASS"
+}
