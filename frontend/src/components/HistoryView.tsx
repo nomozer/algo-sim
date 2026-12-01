@@ -3,6 +3,7 @@ import { useAuthStore } from "../state/auth";
 import {
   clearServerHistory,
   deleteServerHistoryItem,
+  fetchServerHistory,
   historyStore,
   type HistoryItem,
 } from "../state/history";
@@ -65,23 +66,26 @@ export function HistoryView({
     setClearingAll(true);
     setDeleteError(null);
     try {
+      let ok = true;
       if (useAuthStore.getState().user !== null) {
-        const ok = await clearServerHistory();
-        if (!ok) {
-          setClearingAll(false);
-          setConfirmOpen(false);
-          setDeleteError("Không thể xóa toàn bộ lịch sử lúc này. Vui lòng thử lại.");
+        ok = await clearServerHistory().catch(() => false);
+      }
+      if (!ok) {
+        const refreshed = await fetchServerHistory().catch(() => null);
+        if (refreshed === null) {
+          setDeleteError("Chưa xác nhận được trạng thái xóa trên máy chủ do lỗi kết nối. Vui lòng tải lại hoặc thử lại.");
+          return;
+        }
+        if (refreshed.length > 0) {
+          setDeleteError("Không thể xóa toàn bộ lịch sử trên máy chủ. Vui lòng thử lại.");
           return;
         }
       }
       historyStore.clear();
       useAppStore.setState({ history: [], problemProcessingRecords: {} });
+    } finally {
       setClearingAll(false);
       setConfirmOpen(false);
-    } catch {
-      setClearingAll(false);
-      setConfirmOpen(false);
-      setDeleteError("Không thể xóa toàn bộ lịch sử lúc này. Vui lòng thử lại.");
     }
   };
 

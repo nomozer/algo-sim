@@ -708,7 +708,15 @@ export function TopNavAccount({ initialOpen = false }: { initialOpen?: boolean }
                 onClick={() => {
                   setOpen(false);
                   void logout().then((ok) => {
-                    if (!ok) return;
+                    if (!ok) {
+                      useToastStore.getState().showToast({
+                        id: "auth-logout-failed",
+                        tone: "error",
+                        title: "Không thể đăng xuất",
+                        description: "Không thu hồi được phiên trên máy chủ. Vui lòng thử lại.",
+                      });
+                      return;
+                    }
                     clearIntendedDestination();
                     void import("./ProblemInput")
                       .then((m) => m.clearSavedDraftAttachments())

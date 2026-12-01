@@ -438,19 +438,23 @@ describe("Auth Reset Token & TopNav Account Popover Parity", () => {
 
   it("8c. FG-03: clearServerHistory và HistoryView đồng bộ xóa toàn bộ có khóa đồng thời, giữ dữ liệu local và báo lỗi khi HTTP/network thất bại", async () => {
     const histViewSrc = readFileSync(new URL("./HistoryView.tsx", import.meta.url), "utf8").replace(/\r\n/g, "\n");
-    const { clearServerHistory, historyStore } = await import("../state/history");
+    const { clearServerHistory, fetchServerHistory, historyStore } = await import("../state/history");
 
     const fetchSpy = vi
       .fn()
       .mockResolvedValueOnce(new Response("{}", { status: 503 }))
       .mockRejectedValueOnce(new TypeError("network timeout"))
-      .mockResolvedValueOnce(new Response(JSON.stringify({ ok: true, deleted: 2 }), { status: 200 }));
+      .mockResolvedValueOnce(new Response(JSON.stringify({ ok: true, deleted: 2 }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ items: [] }), { status: 200 }))
+      .mockRejectedValueOnce(new TypeError("offline during verify"));
     vi.stubGlobal("fetch", fetchSpy);
 
     expect(await clearServerHistory()).toBe(false);
     expect(await clearServerHistory()).toBe(false);
     expect(await clearServerHistory()).toBe(true);
-    expect(fetchSpy).toHaveBeenCalledTimes(3);
+    expect(await fetchServerHistory()).toEqual([]);
+    expect(await fetchServerHistory()).toBeNull();
+    expect(fetchSpy).toHaveBeenCalledTimes(5);
 
     // UI nút Xóa tất cả disable khi trống và bật khi có mục
     useAppStore.setState({ history: [] });
@@ -460,8 +464,13 @@ describe("Auth Reset Token & TopNav Account Popover Parity", () => {
 
     historyStore.clear();
     expect(histViewSrc).toContain("if (clearingAll) return;");
-    expect(histViewSrc).toContain("const ok = await clearServerHistory();");
+    expect(histViewSrc).toContain("ok = await clearServerHistory().catch(() => false);");
     expect(histViewSrc).toContain("if (!ok) {");
+    expect(histViewSrc).toContain("const refreshed = await fetchServerHistory().catch(() => null);");
+    expect(histViewSrc).toContain("if (refreshed === null) {");
+    expect(histViewSrc).toContain("if (refreshed.length > 0) {");
+    expect(histViewSrc).toContain("Chưa xác nhận được trạng thái xóa trên máy chủ do lỗi kết nối");
+    expect(histViewSrc).toContain("Không thể xóa toàn bộ lịch sử trên máy chủ. Vui lòng thử lại.");
     expect(histViewSrc).toContain("historyStore.clear();");
     expect(histViewSrc).toContain('id="history-delete-error-banner"');
     expect(histViewSrc).toContain("disabled={history.length === 0 || clearingAll}");
@@ -533,11 +542,18 @@ describe("Auth Reset Token & TopNav Account Popover Parity", () => {
     expect(await useAuthStore.getState().logout()).toBe(true);
     expect(useAuthStore.getState().user).toBeNull();
 
-    // Cổng dọn dẹp ở TopNav, LeftSidebar, AdminWorkspaceView đều kiểm tra `if (!ok) return;`
-    expect(topNavSrc).toContain("void logout().then((ok) => {\n                    if (!ok) return;\n                    clearIntendedDestination();");
+    // Cổng dọn dẹp ở TopNav, LeftSidebar, AdminWorkspaceView đều báo lỗi toast khi !ok và chỉ dọn khi ok
+    for (const [label, src] of [
+      ["TopNav.tsx", topNavSrc],
+      ["LeftSidebar.tsx", leftSidebarSrc],
+      ["AdminWorkspaceView.tsx", adminSrc],
+    ] as const) {
+      expect(src, label).toContain("void logout().then((ok) => {");
+      expect(src, label).toContain('id: "auth-logout-failed"');
+      expect(src, label).toContain('tone: "error"');
+      expect(src, label).toContain('title: "Không thể đăng xuất"');
+    }
     expect(topNavSrc).toContain('import("./ProblemInput")');
-    expect(leftSidebarSrc).toContain("void logout().then((ok) => {\n                        if (!ok) return;\n                        clearIntendedDestination();");
-    expect(adminSrc).toContain("void logout().then((ok) => {\n                          if (!ok) return;");
     expect(adminSrc).toContain('import("./landing/landing-geometry-data")');
     expect(adminSrc).toContain('import("./ProblemInput")');
 

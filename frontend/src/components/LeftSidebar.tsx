@@ -9,6 +9,7 @@ import {
   type GeometrySolidFamily,
 } from "./family-icons";
 import { IconSettings, IconSidebarPanel } from "./icons";
+import { useToastStore } from "./TopNav";
 import { clearSavedDraftAttachments } from "./ProblemInput";
 import { useAuthStore } from "../state/auth";
 import { historyStore } from "../state/history";
@@ -1670,7 +1671,15 @@ export function LeftSidebar() {
                       setAccountMenuOpen(false);
                       closeMobileIfOpen();
                       void logout().then((ok) => {
-                        if (!ok) return;
+                        if (!ok) {
+                          useToastStore.getState().showToast({
+                            id: "auth-logout-failed",
+                            tone: "error",
+                            title: "Không thể đăng xuất",
+                            description: "Không thu hồi được phiên trên máy chủ. Vui lòng thử lại.",
+                          });
+                          return;
+                        }
                         clearIntendedDestination();
                         clearSavedDraftAttachments();
                         enterGuestWorkspaceAfterLogout();

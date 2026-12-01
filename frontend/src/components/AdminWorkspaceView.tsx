@@ -3551,7 +3551,15 @@ export function AdminWorkspaceView({
                         setAccMenuOpen(false);
                         setNotifOpen(false);
                         void logout().then((ok) => {
-                          if (!ok) return;
+                          if (!ok) {
+                            useToastStore.getState().showToast({
+                              id: "auth-logout-failed",
+                              tone: "error",
+                              title: "Không thể đăng xuất",
+                              description: "Không thu hồi được phiên trên máy chủ. Vui lòng thử lại.",
+                            });
+                            return;
+                          }
                           void import("./landing/landing-geometry-data")
                             .then((m) => m.clearIntendedDestination())
                             .catch(() => {});
