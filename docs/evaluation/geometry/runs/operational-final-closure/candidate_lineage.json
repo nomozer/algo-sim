@@ -1,18 +1,18 @@
 {
   "schema_version": "integrated-candidate-lineage/1",
-  "created_at_utc": "2026-12-01T07:55:00Z",
-  "creation_reason": "Operational final closure Stage B candidate reconciliation (source commit 1638c5354): integrates owner-approved Concept B (GeoPolyhedralAssemblySvg) on Verify Email and Account Activation screens (ad3ba6acf) while preserving Landing GeoSquarePyramidSvg and Login/Register/Recovery SVGs, and closes 4 scoped Frontend functional gaps in AccountSettingsModal, AuthGateModal, HistoryView clear-all synchronization, and TopNav logout / /account quick actions (1638c5354). Zero measured_system and zero Core Evaluation files changed vs e4c0988fd; CACHE_VERSION 158 unchanged; historical benchmark scores are NOT transferred.",
+  "created_at_utc": "2026-12-01T08:45:58Z",
+  "creation_reason": "Operational final closure pre-signoff candidate reconciliation (source commit 3feba3e9d): adds fail-closed logout session handling across auth store, TopNav, LeftSidebar, and AdminWorkspaceView, completes AuthGateModal mustChangePassword/pending-verification/admin redirects, adds clearingAll lock on HistoryView clear trigger, and splits FG-01..FG-04 behavioral regression coverage. Zero measured_system and zero Core Evaluation files changed vs 1638c5354; CACHE_VERSION 158 unchanged; historical benchmark scores are NOT transferred.",
   "historical_scores_transferred": false,
   "protected_prefix_policy_modified": false,
   "parent_integrated_candidate": {
-    "commit": "e4c0988fd95833c717f8c6883a45c92f6e047d1b",
-    "governance_commit": "5944053c154037637dcd2f49049866f9841cfde8",
-    "product_commit_sha": "e4c0988fd95833c717f8c6883a45c92f6e047d1b",
+    "commit": "1638c535487623942ac6b4ba94d0397326ba0f59",
+    "governance_commit": "61fafbf6bc9ab54addd3ec8eaaceb0fc9e43f27f",
+    "product_commit_sha": "1638c535487623942ac6b4ba94d0397326ba0f59",
     "measured_system_tree_hash": "2b325f166687bca151de70e159b2b6ad71712cdcb8c4378655803e558422d9c5",
     "so_file": 133,
     "cache_version": "158",
-    "archive_path": "docs/evaluation/geometry/runs/operational-final-closure/prior-EVALUATION_CANDIDATE-e4c0988fd.json",
-    "archive_sha256": "4bfec6fc6cf1f61c56cf2ad4a68ecf79a3d34e6650b41df7a889e59065e0bbd6"
+    "archive_path": "docs/evaluation/geometry/runs/operational-final-closure/prior-EVALUATION_CANDIDATE-1638c5354.json",
+    "archive_sha256": "3491937f1cd79cee8ef6b1f469cb6f5a2013162a81d2cdf4786971873f463abd"
   },
   "historical_benchmark_anchors": [
     {
@@ -41,13 +41,22 @@
       "archive_path": "docs/evaluation/geometry/runs/operational-final-closure/prior-EVALUATION_CANDIDATE-e4c0988fd.json",
       "archive_sha256": "4bfec6fc6cf1f61c56cf2ad4a68ecf79a3d34e6650b41df7a889e59065e0bbd6",
       "role": "prior_operational_final_closure_auth_hardening_candidate"
+    },
+    {
+      "commit": "1638c535487623942ac6b4ba94d0397326ba0f59",
+      "manifest_commit": "61fafbf6bc9ab54addd3ec8eaaceb0fc9e43f27f",
+      "product_commit_sha": "1638c535487623942ac6b4ba94d0397326ba0f59",
+      "measured_system_tree_hash": "2b325f166687bca151de70e159b2b6ad71712cdcb8c4378655803e558422d9c5",
+      "archive_path": "docs/evaluation/geometry/runs/operational-final-closure/prior-EVALUATION_CANDIDATE-1638c5354.json",
+      "archive_sha256": "3491937f1cd79cee8ef6b1f469cb6f5a2013162a81d2cdf4786971873f463abd",
+      "role": "prior_operational_final_closure_stage_b_candidate"
     }
   ],
   "integrated_candidate": {
     "manifest_path": "docs/evaluation/semantic-benchmark/EVALUATION_CANDIDATE.json",
-    "manifest_sha256": "3491937f1cd79cee8ef6b1f469cb6f5a2013162a81d2cdf4786971873f463abd",
-    "source_commit": "1638c535487623942ac6b4ba94d0397326ba0f59",
-    "product_commit_sha": "1638c535487623942ac6b4ba94d0397326ba0f59",
+    "manifest_sha256": "c48049e5a6cdbdfc7da21f21edaedccc4da6f0d4c37375bca1c1e0b37e1f01d0",
+    "source_commit": "3feba3e9df0275eeda212b6f1b84673717756faa",
+    "product_commit_sha": "3feba3e9df0275eeda212b6f1b84673717756faa",
     "product_commit_rule": "product-paths-excluding-test-only/1",
     "measured_system_tree_hash": "2b325f166687bca151de70e159b2b6ad71712cdcb8c4378655803e558422d9c5",
     "so_file": 133,

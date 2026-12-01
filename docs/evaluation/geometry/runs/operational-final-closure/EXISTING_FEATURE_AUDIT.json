@@ -1,27 +1,33 @@
 {
-  "schema_version": "operational-existing-feature-audit/2",
+  "schema_version": "operational-existing-feature-audit/3",
   "campaign": "operational-final-closure",
-  "stage": "Stage B — Approved Design Integration & Functional Closure",
+  "stage": "Final Operational Sign-off & Release (Pre-P8 Checkpoint)",
   "audit_date_utc": "2026-12-01",
-  "base_audit_reference": "docs/evaluation/geometry/runs/operational-activation-release/EXISTING_FEATURE_AUDIT.json",
+  "product_commit_sha": "3feba3e9d",
+  "prior_audits": [
+    "docs/evaluation/geometry/runs/operational-activation-release/EXISTING_FEATURE_AUDIT.json",
+    "docs/evaluation/geometry/runs/operational-final-closure/EXISTING_FEATURE_AUDIT.json@1638c5354"
+  ],
   "scope_boundaries": {
     "in_scope": [
-      "Concept B (GeoPolyhedralAssemblySvg) integration for Verify Email and Account Activation",
-      "Authentication UI simplification & preservation (Login, Register, Recovery, Verify, Activate)",
-      "Existing Frontend & Product Operations flows (Landing, Library, Composer Drafts, History, Account Settings Modal, /account view, Admin Workspace)",
+      "Concept B (GeoPolyhedralAssemblySvg) integration on /verify-email & /activate with Login/Register/Recovery/Landing SVGs frozen",
+      "FG-01..FG-04 fixes across AccountSettingsModal, AuthGateModal, HistoryView/history.ts, TopNav, LeftSidebar, AdminWorkspaceView, auth.ts, and /account",
+      "Full 20-item P3 existing product feature reconciliation",
+      "Resend configuration & budget accounting (1/4 smoke sent; #2-#4 awaiting P8 Owner authorization)",
       "Governance candidate reconciliation & publication safety"
     ],
     "excluded_out_of_scope": [
-      "LMS / Classroom expansion",
-      "Simulation sharing links",
-      "PNG / PDF export implementation",
-      "Backend core geometry / AI / SLM changes",
-      "Parallel backend worktrees (4 worktrees preserved untouched)",
-      "CSS theme/layout file modifications (global.css, tokens.css, shell-base.css preserved)"
+      "Authentication/UI/Landing/Workspace/Admin redesign",
+      "LMS / Classroom / Assignment / Student Progress Tracking",
+      "Simulation Sharing / PNG-PDF Export implementation",
+      "Backend core geometry / Model 1 / Model 2 / Planner / Registry / Kernel / Scene3D changes",
+      "Production VPS / PostgreSQL deployment",
+      "4 parallel backend worktrees preserved untouched"
     ]
   },
   "design_integration": {
     "status": "WORKING",
+    "design_freeze_pending_v16": true,
     "approved_concept": "Concept B — Polyhedral Assembly",
     "component": "GeoPolyhedralAssemblySvg",
     "file": "frontend/src/components/GeometricIllustrations.tsx",
@@ -32,155 +38,262 @@
       "/activate"
     ],
     "preserved_views_and_svgs": [
-      "LandingHeroV14 / LandingFooter (GeoSquarePyramidSvg preserved)",
-      "/login (GeoLoginAssemblySvg preserved)",
-      "/register (GeoBuildingBlocksSvg preserved)",
-      "/forgot-password (GeoRecoveryPrismSvg preserved)"
+      "LandingHeroV14 / LandingFooter (GeoSquarePyramidSvg)",
+      "/login (GeoLoginAssemblySvg)",
+      "/register (GeoBuildingBlocksSvg)",
+      "/forgot-password / recovery / reset (GeoRecoveryPrismSvg)"
     ],
     "verification": {
-      "vitest_suite": "frontend/src/components/auth-account-recovery.test.tsx",
-      "playwright_matrix": "verify_auth_9viewports.mjs -> 154/154 visual matrix (11 viewports x 2 themes x 7 views), 0 overlap, hidden cleanly < 1024px",
-      "screenshots_inspected": [
-        "auth_review_screenshots/before_concept_b/desktop-1440-verify-otp.png",
-        "auth_review_screenshots/before_concept_b/desktop-1440-activate.png",
-        "auth_review_screenshots/desktop-1440-verify-otp.png",
-        "auth_review_screenshots/desktop-1440-activate.png",
-        "auth_review_screenshots/mobile-390-verify-otp.png",
-        "auth_review_screenshots/narrow-320-verify-otp.png",
-        "auth_review_screenshots/desktop-1440-login.png",
-        "auth_review_screenshots/desktop-1440-register.png",
-        "auth_review_screenshots/desktop-1440-forgot-step1.png"
-      ]
+      "vitest_suite": "frontend/src/components/auth-account-recovery.test.tsx (8/8 passed, fresh on full Vitest 200/200)",
+      "playwright_matrix_inherited": "verify_auth_9viewports.mjs -> 154/154 visual matrix (11 viewports x 2 themes x 7 views), 17/17 interactions, 3/3 mock E2E, 0 console/page errors (Auth layout/SVGs/CSS unchanged since run)"
     }
   },
-  "closed_functional_gaps": [
+  "fg_regression_traceability": [
     {
       "gap_id": "FG-01",
-      "surface": "AccountSettingsModal (unverified email verification shortcut & modal state reset)",
-      "root_cause": "Unverified non-admin accounts inside AccountSettingsModal lacked direct navigation to the /verify-email OTP screen, and verifyNote / verifySending local state persisted across modal reopen or user switch.",
-      "fix": "Added #btn-acc-open-verify-email ('Nhập mã xác minh') closing the modal and navigating to /verify-email, plus useEffect([open, user?.id]) reset for verifyNote and verifySending.",
-      "files": [
-        "frontend/src/components/AccountSettingsModal.tsx",
-        "frontend/src/components/navigation-account-and-history.test.tsx"
+      "title": "Account verification access & modal state hygiene",
+      "commits": [
+        "1638c5354"
       ],
-      "commit": "1638c5354",
+      "files": [
+        "frontend/src/components/AccountSettingsModal.tsx"
+      ],
+      "test_file": "frontend/src/components/navigation-account-and-history.test.tsx",
+      "test_case": "8a. FG-01: AccountSettingsModal mở nút nhập mã /verify-email không tự gửi mail, ẩn với admin/đã xác minh và reset verifyNote",
+      "assertions": [
+        "Unverified student renders #btn-acc-resend-verification and #btn-acc-open-verify-email without calling /api/auth/*",
+        "Verified student omits #btn-acc-open-verify-email and shows #acc-settings-email-verified",
+        "Admin role omits #acc-settings-email-verify and #btn-acc-open-verify-email",
+        "useEffect([open, user?.id]) resets verifyNote and verifySending; clicking #btn-acc-open-verify-email closes modal and navigates to /verify-email"
+      ],
+      "playwright_evidence": "verify_product_functional_closure.mjs opens #user-account-settings-modal.open via Admin profile menu & /account quick action, switches tab, closes cleanly via Escape",
+      "runtime_evidence": "Verified live at http://localhost:3000 against http://127.0.0.1:8000",
       "status": "WORKING"
     },
     {
       "gap_id": "FG-02",
-      "surface": "AuthGateModal (Escape key, stale form fields, Forgot Password shortcut, verification/admin redirects)",
-      "root_cause": "AuthGateModal did not bind Escape to close, kept stale password/teacherCode across login/register mode toggle, lacked a 'Quên mật khẩu?' link, did not route newly registered users with queued email verification to /verify-email, and did not route admin logins to /admin.",
-      "fix": "Added window Escape listener, cleared password/teacherCode on mode switch, added #btn-auth-gate-forgot routing to /forgot-password, redirected to /verify-email when lastVerificationStatus === 'queued', and redirected admin logins to /admin.",
-      "files": [
-        "frontend/src/components/AuthGateModal.tsx",
-        "frontend/src/components/navigation-account-and-history.test.tsx"
+      "title": "AuthGateModal Escape close, form reset, Forgot Password link & role/verification/mustChangePassword redirects",
+      "commits": [
+        "1638c5354",
+        "3feba3e9d"
       ],
-      "commit": "1638c5354",
+      "files": [
+        "frontend/src/components/AuthGateModal.tsx"
+      ],
+      "test_file": "frontend/src/components/navigation-account-and-history.test.tsx",
+      "test_case": "8b. FG-02: AuthGateModal hỗ trợ Escape, xóa password/teacherCode khi đổi tab, link Quên mật khẩu và điều hướng verify/reset/admin đúng RBAC",
+      "assertions": [
+        "Login mode renders #btn-auth-gate-forgot; Register mode omits it",
+        "Escape key handler closes overlay without bypassing RBAC; teacherCode/password reset on [mode] toggle",
+        "Registration cannot escalate role=admin (downgraded to student); pending/queued verification sets lastVerificationStatus and triggers setView('verify') for unverified non-admin",
+        "Login prioritizes mustChangePassword -> setView('reset'), unverified pending/queued -> setView('verify'), admin -> setView('admin'), leaving regular verified users on current flow without losing intendedDestination"
+      ],
+      "playwright_evidence": "AuthGate component compiled and isolated cleanly in Vite production build (AuthGateModal-Bx6pyh6D.js)",
+      "runtime_evidence": "Verified with store HTTP mock integration tests in Vitest (2359/2359 passed)",
       "status": "WORKING"
     },
     {
       "gap_id": "FG-03",
-      "surface": "HistoryView Clear-All Server Synchronization",
-      "root_cause": "clearServerHistory() caught fetch failures and returned Promise<void>, allowing clearAllHistory() in HistoryView to permanently wipe local history even when DELETE /api/history failed on the server.",
-      "fix": "Updated clearServerHistory() to return Promise<boolean> (false on non-ok response or catch) and guarded HistoryView clear-all with clearingAll lock, keeping local items and displaying #history-delete-error-banner when the server request fails.",
+      "title": "History Clear-All server synchronization, concurrency lock & failure rollback",
+      "commits": [
+        "1638c5354",
+        "3feba3e9d"
+      ],
       "files": [
         "frontend/src/state/history.ts",
-        "frontend/src/components/HistoryView.tsx",
-        "frontend/src/components/navigation-account-and-history.test.tsx"
+        "frontend/src/components/HistoryView.tsx"
       ],
-      "commit": "1638c5354",
+      "test_file": "frontend/src/components/navigation-account-and-history.test.tsx",
+      "test_case": "8c. FG-03: clearServerHistory và HistoryView đồng bộ xóa toàn bộ có khóa đồng thời, giữ dữ liệu local và báo lỗi khi HTTP/network thất bại",
+      "assertions": [
+        "clearServerHistory() returns false on HTTP 503 and on rejected/timed-out network promise, true on HTTP 200",
+        "HistoryView handleConfirmClearAll guards against concurrent DELETE requests via clearingAll lock",
+        "#btn-history-clear-init and confirm modal controls disable when empty or clearingAll",
+        "Local history is wiped ONLY after server confirms OK; failure renders #history-delete-error-banner"
+      ],
+      "playwright_evidence": "Workspace + History flows pass zero console/page errors; backend DELETE /api/history verified in router.py:1518",
+      "runtime_evidence": "Backend learning_history_entries schema live on PG revision c7e3a1f9d2b4",
       "status": "WORKING"
     },
     {
       "gap_id": "FG-04",
-      "surface": "TopNav Logout Hygiene & /account Page Quick Actions",
-      "root_cause": "TopNav #btn-acc-logout did not clear intended post-login destination or draft attachments unlike LeftSidebar logout, and the /account view rendered a read-only summary with no action buttons.",
-      "fix": "Added clearIntendedDestination() and dynamic import('./ProblemInput').then(m => m.clearSavedDraftAttachments()) (preserving landing bundle isolation) on TopNav logout, and added #btn-account-page-open-settings, #btn-account-page-verify (for unverified non-admin), and #btn-account-page-go-home to the /account view using existing CSS classes.",
-      "files": [
-        "frontend/src/components/TopNav.tsx",
-        "frontend/src/App.tsx",
-        "frontend/src/components/navigation-account-and-history.test.tsx"
+      "title": "Fail-closed Logout across TopNav/LeftSidebar/Admin & /account quick actions",
+      "commits": [
+        "1638c5354",
+        "3feba3e9d"
       ],
-      "commit": "1638c5354",
+      "files": [
+        "frontend/src/state/auth.ts",
+        "frontend/src/components/TopNav.tsx",
+        "frontend/src/components/LeftSidebar.tsx",
+        "frontend/src/components/AdminWorkspaceView.tsx",
+        "frontend/src/App.tsx"
+      ],
+      "test_file": "frontend/src/components/navigation-account-and-history.test.tsx",
+      "test_case": "8d. FG-04: logout fail-closed khi server/mạng lỗi (không tạo trạng thái đăng xuất giả), dọn sạch đích/draft khi thành công và /account có quick actions",
+      "assertions": [
+        "POST /api/auth/logout HTTP 500 or network error preserves authenticated user via /api/auth/me and returns false (no fake logged-out state)",
+        "HTTP 200 or expired 401 refreshes to user=null and returns true",
+        "TopNav (#btn-acc-logout), LeftSidebar (#btn-sb-acc-logout), and AdminWorkspaceView (data-admin-acc-act='logout') gate intendedDestination/draft cleanup & guest redirect on `if (!ok) return`",
+        "Landing bundle isolation preserved via dynamic import('./ProblemInput') and dynamic import('./landing/landing-geometry-data'); bundle-isolation.test.ts passes",
+        "/account page exposes #btn-account-page-open-settings, conditional #btn-account-page-verify (non-admin unverified only), and #btn-account-page-go-home"
+      ],
+      "playwright_evidence": "verify_product_functional_closure.mjs verified /account quick actions (#btn-account-page-open-settings -> #user-account-settings-modal.open -> Escape -> #btn-account-page-go-home) and real logout session revocation (/api/auth/me -> user: null)",
+      "runtime_evidence": "Verified live at http://localhost:3000 -> http://127.0.0.1:8000",
       "status": "WORKING"
     }
   ],
-  "product_surfaces": [
+  "p3_existing_features_matrix": [
     {
-      "surface_id": "landing_and_navigation",
-      "route": "/about",
+      "id": "P3-01",
+      "feature": "Authentication",
+      "status": "PARTIALLY_WORKING",
+      "details": "Login, Register, Logout fail-closed, Password/OTP security rules (row lock, cross-resend lockout), Admin dual-login, and UI/154-cell visual matrix are WORKING. Live Resend emails #2-#4 (verify-email, forgot-password, password_changed) and A14 Owner inbox confirmation for smoke #1 await P8 authorization; A17-TECH is PASS (9 pytest) while A17-LIVE is DEFERRED_BY_OWNER."
+    },
+    {
+      "id": "P3-02",
+      "feature": "Accounts",
       "status": "WORKING",
-      "evidence": "Hero rendered with 5 interactive sample triggers; Landing GeoSquarePyramidSvg and CSS tokens preserved; bundle-isolation test passes."
+      "details": "AccountSettingsModal + /account quick actions + profile/password contracts verified in Vitest (2359/2359) and Playwright live session."
     },
     {
-      "surface_id": "authentication_ui_and_hardening",
-      "routes": [
-        "/login",
-        "/register",
-        "/forgot-password",
-        "/verify-email",
-        "/activate"
-      ],
+      "id": "P3-03",
+      "feature": "Workspace",
       "status": "WORKING",
-      "evidence": "verify_auth_9viewports.mjs PASS (154/154 visual, 17/17 interaction, 3/3 E2E, 1/1 backend-unavailable); Concept B active on /verify-email & /activate; backend recovery row lock + OTP window lockout preserved in bdaeb396d."
+      "details": "Composer /app renders cleanly, preserves draft across reload & HTTP 404 mock without request loops (4 calls max), verified live at http://localhost:3000."
     },
     {
-      "surface_id": "live_resend_email_verification_and_recovery",
-      "gates": [
-        "A13",
-        "A14",
-        "A15",
-        "A16"
-      ],
-      "status": "CONFIGURATION_REQUIRED",
-      "notes": "Live Resend send count remains strictly 1/4 prior to Owner checkpoint P16. Live inbox sends #2-#4 (verify-email, forgot-password, real owner inbox check) await Owner confirmation and live recipient input at P16."
-    },
-    {
-      "surface_id": "live_resend_account_activation",
-      "gate": "A17",
-      "status": "DEFERRED_BY_OWNER",
-      "notes": "Activation UI (Concept B on /activate) and backend endpoint are verified; live email trigger for Admin-created account activation follows Owner policy/confirmation."
-    },
-    {
-      "surface_id": "library_catalog",
-      "route": "/library",
+      "id": "P3-04",
+      "feature": "Sidebar/TabBar",
       "status": "WORKING",
-      "evidence": "Playwright verified 11 public cards in #library-cards-grid, live search ('lập phương' -> 1 card), search clear -> 11 cards, and category dropdown Escape handling."
+      "details": "LeftSidebar account menu/logout, responsive drawer, and WorkspaceTabBar navigation verified in Vitest (200/200 suites) & Playwright."
     },
     {
-      "surface_id": "workspace_drafts_history_account",
-      "routes": [
-        "/app",
-        "/history",
-        "/account"
-      ],
+      "id": "P3-05",
+      "feature": "Learning History",
       "status": "WORKING",
-      "evidence": "Composer draft persists across page reload and HTTP 404 mock (0 runaway loops); /account quick actions verified interactively in Chromium; History/AccountSettings/AuthGate/TopNav fixes covered by navigation-account-and-history.test.tsx."
+      "details": "PG table learning_history_entries on revision c7e3a1f9d2b4; CRUD + FG-03 clearServerHistory concurrency lock & error rollback verified in Vitest 8c & backend history tests."
     },
     {
-      "surface_id": "simulation_3d_and_step_editor_rbac",
-      "route": "/simulation/chop-thiet-dien-ba-diem",
+      "id": "P3-06",
+      "feature": "Draft Recovery",
       "status": "WORKING",
-      "evidence": "Geo3D canvas rendered (809x862), X-ray toggle aria-pressed verified, guest has 0 step edit pencils vs authenticated admin 12 step edit pencils."
+      "details": "Playwright verified draft text persists across reload and HTTP 404 failure cleanly."
     },
     {
-      "surface_id": "admin_workspace_postgresql",
-      "route": "/admin",
+      "id": "P3-07",
+      "feature": "Library",
       "status": "WORKING",
-      "evidence": "Unauthenticated /admin fails closed; unauthenticated CSV export returns HTTP 401; real PostgreSQL (alembic head c7e3a1f9d2b4) shows 11 total users (10 paginated rows on page 1), search filters cleanly, Analytics/Audit have 0 NaN/undefined, authenticated CSV exports return HTTP 200, SystemSettings & AccountSettings modals open/close via Escape, manage_admin --check OK (adminCount=1)."
+      "details": "Playwright verified 11 public sample cards in #library-cards-grid, live search ('lập phương' -> 1 card), clear (-> 11 cards), and category dropdown Escape."
     },
     {
-      "surface_id": "production_vercel_hoclieu_tech",
-      "url": "https://hoclieu.tech",
+      "id": "P3-08",
+      "feature": "Simulation UI",
+      "status": "WORKING",
+      "details": "Playwright verified /simulation/chop-thiet-dien-ba-diem renders WebGL canvas (809x862) with 0 console/page errors."
+    },
+    {
+      "id": "P3-09",
+      "feature": "Playback",
+      "status": "WORKING",
+      "details": "Playwright verified step selection in #dock-steps-ul and #btn-xray toggle (aria-pressed=true) live; 10-family Scene3D suite passes in Vitest."
+    },
+    {
+      "id": "P3-10",
+      "feature": "Step Editor RBAC",
+      "status": "WORKING",
+      "details": "Playwright live verified guest sees 0 .step-edit-pencil-btn while authenticated admin sees 12 .step-edit-pencil-btn; model2-access-control tests pass."
+    },
+    {
+      "id": "P3-11",
+      "feature": "Admin Overview",
+      "status": "WORKING",
+      "details": "Playwright verified Admin redirect on login, live PG aggregates with 0 NaN/undefined, and unauthenticated /admin fail-closed."
+    },
+    {
+      "id": "P3-12",
+      "feature": "Account Management",
+      "status": "WORKING",
+      "details": "Playwright verified live PG accounts table (10 paginated rows on page 1, 11 total users in DB), live search filter (-> 2 rows), preserving 10 historical accounts untouched."
+    },
+    {
+      "id": "P3-13",
+      "feature": "Quota Management",
+      "status": "WORKING",
+      "details": "Backend/frontend quota controls verified in Vitest admin-functional-refinement.test.tsx & inherited PG/SQLite suites without mutating historical accounts."
+    },
+    {
+      "id": "P3-14",
+      "feature": "Teacher Approval",
+      "status": "WORKING",
+      "details": "Freshly verified in isolated SQLite via backend/tests/test_admin_notifications_and_activation.py (9 passed) without touching live PG legacy rows."
+    },
+    {
+      "id": "P3-15",
+      "feature": "Notifications",
+      "status": "WORKING",
+      "details": "Live #btn-admin-notif-bell popover + Escape verified in Playwright + fresh 9 passed in test_admin_notifications_and_activation.py on PG-backed contract."
+    },
+    {
+      "id": "P3-16",
+      "feature": "Analytics",
+      "status": "WORKING",
+      "details": "Live Admin Analytics tab verified in Playwright with 0 NaN/undefined and 0 console/page errors."
+    },
+    {
+      "id": "P3-17",
+      "feature": "Audit Logs",
+      "status": "WORKING",
+      "details": "Live Admin Audit tab verified in Playwright with 0 NaN/undefined alongside HTTP 200 CSV export."
+    },
+    {
+      "id": "P3-18",
+      "feature": "CSV/XLSX Import",
+      "status": "WORKING",
+      "details": "Parser & bulk import flow verified in Vitest admin-functional-refinement.test.tsx & inherited test_admin_bulk_actions.py (zero live PG mutation performed on legacy accounts)."
+    },
+    {
+      "id": "P3-19",
+      "feature": "CSV Export",
+      "status": "WORKING",
+      "details": "Playwright verified unauthenticated /api/admin/export/users returns HTTP 401 while authenticated admin gets HTTP 200 for both users and audit-logs."
+    },
+    {
+      "id": "P3-20",
+      "feature": "System Settings",
+      "status": "WORKING",
+      "details": "Playwright verified opening and cancelling #btn-cancel-system-settings modal via #btn-admin-account-menu cleanly."
+    },
+    {
+      "id": "P3-21",
+      "feature": "Production https://hoclieu.tech /api/* Contract",
       "status": "BACKEND_CONTRACT_BLOCKED",
-      "notes": "Public Vercel frontend serves static assets; live /api/* routes remain blocked until production VPS/PostgreSQL backend is deployed and BACKEND_API_ORIGIN is configured. Post-push Vercel check awaits P16 Owner go-ahead."
+      "details": "BACKEND_PRODUCTION_DEFERRED_UNTIL_VPS_AVAILABLE: /api/* returns HTTP 404 until Owner provisions production VPS/PostgreSQL and sets BACKEND_API_ORIGIN."
     }
   ],
+  "resend_budget_status": {
+    "budget_limit": 4,
+    "sent_count": 1,
+    "remaining_count": 3,
+    "smoke_message_id": "01a22f29-d376-7be5-9d5a-58089dcedd40",
+    "provider_status": "PROVIDER_ACCEPTED",
+    "inbox_confirmation_A14": "PENDING_OWNER_APPROVAL",
+    "target_student_email_exists_in_pg": false,
+    "planned_remaining_allocation": [
+      "#2 registration verification live E2E",
+      "#3 password recovery live E2E",
+      "#4 password changed notification"
+    ],
+    "account_activation_tech_A17_TECH": "PASS (9 passed in test_admin_notifications_and_activation.py)",
+    "account_activation_live_A17_LIVE": "DEFERRED_BY_OWNER"
+  },
   "verification_summary": {
-    "frontend_tsc_and_vite_build": "PASS (4.57s, DIST_SECRET_MATCHES=0)",
-    "frontend_vitest_full": "PASS (200 files passed, 2356 passed, 0 failed, 0 skipped, --maxWorkers=2)",
-    "frontend_npm_audit_prod": "PASS (found 0 vulnerabilities)",
-    "playwright_auth_11viewports": "PASS (154/154 visual, 17/17 interactions, 3/3 e2e, 0 console/page errors)",
-    "playwright_product_functional_closure": "PASS (landing, library, simulation guest/admin RBAC, workspace/404, live admin + /account, 0 unexpected consoleErrors, 0 pageErrors)"
+    "fresh_tsc_and_vite_build": "PASS (built in 5.80s, DIST_SECRET_MATCHES=0)",
+    "fresh_vitest_targeted_6_suites": "PASS (6 files passed, 55 tests passed, 0 failed, 0 skipped)",
+    "fresh_vitest_full_suite": "PASS (200 files passed, 2359 passed, 0 failed, 0 skipped, --maxWorkers=2, 138.41s)",
+    "fresh_npm_audit_omit_dev": "PASS (found 0 vulnerabilities)",
+    "fresh_playwright_product_functional_closure": "PASS (0 unexpected consoleErrors, 0 pageErrors, 10 page rows / 11 DB users, guest 0 vs admin 12 step edit pencils, logout session revoked)",
+    "fresh_backend_a17_tech_pytest": "PASS (9 passed in 7.20s on tests/test_admin_notifications_and_activation.py)",
+    "inherited_playwright_auth_11viewports": "PASS (154/154 visual, 17/17 interactions, 3/3 mock E2E, Auth layout/SVGs/CSS unchanged since verification)"
   }
 }
