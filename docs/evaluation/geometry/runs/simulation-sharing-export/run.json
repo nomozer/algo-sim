@@ -1,0 +1,38 @@
+{
+  "schema_version": "run-metadata/1",
+  "run_id": "simulation-sharing-export",
+  "task_slug": "simulation-sharing-export",
+  "date": "2026-12-01",
+  "baseline_origin_main": "eb46ce6492e4354e53b1b8cc526a3de67d6d02e7",
+  "product_commit": "b89193e60262675887f66b0278c1c8599562f029",
+  "checkpoint": "P23_OWNER_ACCEPTANCE_READY",
+  "alembic_migration_added": "e1b4c9d7a2f8_add_shared_simulations_table",
+  "alembic_live_container_revision_before_p23": "c7e3a1f9d2b4",
+  "resend_emails_sent_this_campaign": 0,
+  "resend_quota_preserved": "1/4",
+  "core_evaluation_changed_since_parent": [],
+  "cache_version": "158",
+  "verification_summary": {
+    "frontend_tsc_b": "PASS",
+    "frontend_vite_build": "PASS",
+    "frontend_vitest_total_files": 204,
+    "frontend_vitest_batch_passed_files": 203,
+    "frontend_vitest_batch_failed_files": 1,
+    "frontend_vitest_standalone_rerun": "geometry-toolbar-interactions.test.tsx PASS (3/3)",
+    "frontend_npm_audit_omit_dev": "0 vulnerabilities",
+    "backend_targeted_pytest": "114 passed",
+    "backend_postgres_ephemeral_pg16": "3 passed (including c7e3a1f9d2b4 -> e1b4c9d7a2f8 upgrade/downgrade/re-upgrade/check)",
+    "playwright_14_viewports_overflow_false": "14/14 PASS",
+    "playwright_zoom_125_150": "PASS",
+    "playwright_reduced_motion": "PASS",
+    "playwright_fullscreen": "PASS",
+    "pymupdf_pdf_text_and_raster_check": "PASS (3 pages, Vietnamese + math glyphs + complete cube/section vertex labels)"
+  },
+  "artifacts": {
+    "report": "docs/evaluation/geometry/runs/simulation-sharing-export/SHARING_EXPORT_ACCEPTANCE_REPORT.md",
+    "baseline_metrics": "docs/evaluation/geometry/runs/simulation-sharing-export/baseline_metrics.json",
+    "verification_metrics": "docs/evaluation/geometry/runs/simulation-sharing-export/verification_metrics.json",
+    "candidate_lineage": "docs/evaluation/geometry/runs/simulation-sharing-export/candidate_lineage.json",
+    "pending_template_refresh": "docs/evaluation/geometry/runs/simulation-sharing-export/pending_template_refresh.json"
+  }
+}

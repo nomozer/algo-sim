@@ -1,0 +1,238 @@
+{
+  "baseUrl": "http://localhost:3000",
+  "verifiedAt": "2026-12-01T12:06:54.669Z",
+  "pageErrors": [],
+  "navigationBackForward": {
+    "urlAfterFirst": "/simulation/pyramid-three-point-section",
+    "backEnabledAfterFirst": true,
+    "fwdDisabledAfterFirst": true,
+    "backDisabledAtLib": true,
+    "fwdEnabledAtLib": true,
+    "oldCapsuleCount": 0,
+    "oldCollapseCount": 0,
+    "actionIds": [
+      "btn-sim-more",
+      "btn-sim-share",
+      "btn-sim-info"
+    ],
+    "publicShareVal": "http://localhost:3000/simulation/cube-hexagonal-plane-section"
+  },
+  "exports": {
+    "pngFilename": "thiet-dien-luc-giac-deu-cua-hinh-lap-phuong-abcd-a-b-c-d.png",
+    "pngPath": "C:\\Users\\Bunny\\.gemini\\antigravity\\brain\\3ba1bc28-3827-46b6-a83d-0650e27cc27d\\export_verification\\thiet-dien-luc-giac-deu-cua-hinh-lap-phuong-abcd-a-b-c-d.png",
+    "pngBytes": 34268,
+    "pdfFilename": "thiet-dien-luc-giac-deu-cua-hinh-lap-phuong-abcd-a-b-c-d.pdf",
+    "pdfPath": "C:\\Users\\Bunny\\.gemini\\antigravity\\brain\\3ba1bc28-3827-46b6-a83d-0650e27cc27d\\export_verification\\thiet-dien-luc-giac-deu-cua-hinh-lap-phuong-abcd-a-b-c-d.pdf",
+    "pdfBytes": 55650,
+    "stepBeforeExport": "Bước 1/12",
+    "stepAfterPng": "Bước 1/12",
+    "stepAfterPdf": "Bước 1/12",
+    "stepRestoredAfterPdf": true
+  },
+  "screenshots": [
+    "01-desktop-panel-closed.png",
+    "02-desktop-hover-preview.png",
+    "03-desktop-panel-open.png",
+    "04-desktop-panel-reclosed.png",
+    "05-desktop-more-menu.png",
+    "06-desktop-share-dialog.png",
+    "07-desktop-fullscreen.png",
+    "09-prefers-color-scheme-dark-check.png",
+    "08-mobile-390-workspace.png"
+  ],
+  "viewports": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "overflow": false,
+      "actionBarInViewport": true,
+      "paInViewport": true,
+      "tbInViewport": true
+    },
+    {
+      "width": 1600,
+      "height": 900,
+      "overflow": false,
+      "actionBarInViewport": true,
+      "paInViewport": true,
+      "tbInViewport": true
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "overflow": false,
+      "actionBarInViewport": true,
+      "paInViewport": true,
+      "tbInViewport": true
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "overflow": false,
+      "actionBarInViewport": true,
+      "paInViewport": true,
+      "tbInViewport": true
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "overflow": false,
+      "actionBarInViewport": true,
+      "paInViewport": true,
+      "tbInViewport": true
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "overflow": false,
+      "actionBarInViewport": true,
+      "paInViewport": true,
+      "tbInViewport": true
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "overflow": false,
+      "actionBarInViewport": true,
+      "paInViewport": true,
+      "tbInViewport": true
+    },
+    {
+      "width": 900,
+      "height": 700,
+      "overflow": false,
+      "actionBarInViewport": true,
+      "paInViewport": true,
+      "tbInViewport": true
+    },
+    {
+      "width": 820,
+      "height": 1180,
+      "overflow": false,
+      "actionBarInViewport": true,
+      "paInViewport": true,
+      "tbInViewport": true
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "overflow": false,
+      "actionBarInViewport": true,
+      "paInViewport": true,
+      "tbInViewport": true
+    },
+    {
+      "width": 640,
+      "height": 800,
+      "overflow": false,
+      "actionBarInViewport": true,
+      "paInViewport": true,
+      "tbInViewport": true
+    },
+    {
+      "width": 430,
+      "height": 932,
+      "overflow": false,
+      "actionBarInViewport": true,
+      "paInViewport": true,
+      "tbInViewport": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "overflow": false,
+      "actionBarInViewport": true,
+      "paInViewport": true,
+      "tbInViewport": true
+    },
+    {
+      "width": 320,
+      "height": 700,
+      "overflow": false,
+      "actionBarInViewport": true,
+      "paInViewport": true,
+      "tbInViewport": true
+    }
+  ],
+  "zoomChecks": [
+    {
+      "zoomPct": 125,
+      "overflow": false,
+      "actionBarOk": true
+    },
+    {
+      "zoomPct": 150,
+      "overflow": false,
+      "actionBarOk": true
+    }
+  ],
+  "reducedMotionCheck": {
+    "prefersReducedMotionMatch": true,
+    "dockTransitionDuration": "1e-05s"
+  },
+  "sharingE2E": {
+    "createdShareUrl": "http://localhost:3000/s/LiveMockShareTokenAbcdef99",
+    "stepEditBtnsOnShared": 0,
+    "sharedRobotsMeta": "noindex, nofollow",
+    "revokedTitle": "Liên kết chia sẻ đã bị thu hồi",
+    "analyzeCalledOnSharedRoute": 0
+  },
+  "bundleComparison": {
+    "baselineGitHead": "eb46ce6492e4354e53b1b8cc526a3de67d6d02e7",
+    "measuredAt": "2026-12-01T12:06:54.834Z",
+    "entryJs": {
+      "baselineBytes": 494110,
+      "currentBytes": 507323,
+      "deltaBytes": 13213,
+      "baselineGzipBytes": 143620,
+      "currentGzipBytes": 148063
+    },
+    "entryCss": {
+      "baselineBytes": 63029,
+      "currentBytes": 63029,
+      "deltaBytes": 0
+    },
+    "workspaceJs": {
+      "baselineBytes": 869455,
+      "currentBytes": 893156,
+      "deltaBytes": 23701
+    },
+    "lazyDocPdfChunk": {
+      "file": "simulation-document-export-BdnjYMF7.js",
+      "bytes": 1156806,
+      "gzipBytes": 512470
+    },
+    "lazySharedViewerChunk": {
+      "file": "SharedSimulationView-ChudhVuZ.js",
+      "bytes": 2629,
+      "gzipBytes": 1365
+    },
+    "assetCount": 24
+  },
+  "fullscreenCheck": {
+    "fullscreenEntered": true,
+    "actionBarVisibleInFullscreen": true
+  },
+  "colorSchemeInfo": {
+    "computedColorScheme": "light",
+    "stageBg": "rgb(246, 245, 244)",
+    "btnColor": "rgb(0, 0, 0)"
+  },
+  "mobileTouch": {
+    "hoverCountAfterTouchTap": 0,
+    "touchTargetSize": {
+      "x": 338,
+      "y": 46,
+      "width": 44,
+      "height": 44
+    },
+    "badgeBox": null,
+    "moreBtnBox": {
+      "x": 246,
+      "y": 46,
+      "width": 44,
+      "height": 44
+    },
+    "badgeOverlapsMoreBtn": false
+  }
+}

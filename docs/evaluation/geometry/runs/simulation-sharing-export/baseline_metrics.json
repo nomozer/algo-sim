@@ -1,0 +1,94 @@
+{
+  "git_head": "eb46ce6492e4354e53b1b8cc526a3de67d6d02e7",
+  "bundle_isolation_test": "PASS (2/2)",
+  "assets": {
+    "AccountSettingsModal-BizCIBwD.js": {
+      "bytes": 15690,
+      "gzip_bytes": 4302
+    },
+    "AdminWorkspaceView-C4pMZHD9.js": {
+      "bytes": 173276,
+      "gzip_bytes": 39894
+    },
+    "auth-shared-Bq19iXfp.js": {
+      "bytes": 1896,
+      "gzip_bytes": 774
+    },
+    "AuthGateModal-CJABDFK-.js": {
+      "bytes": 4115,
+      "gzip_bytes": 1539
+    },
+    "AuthPageView-Bdp4apJ2.js": {
+      "bytes": 45976,
+      "gzip_bytes": 10272
+    },
+    "geometry-samples-legacy-B2E4mb2j.js": {
+      "bytes": 219100,
+      "gzip_bytes": 16781
+    },
+    "geometry-samples-public-DWF9q2gv.js": {
+      "bytes": 543416,
+      "gzip_bytes": 56458
+    },
+    "HomeView-C_gUkoWg.js": {
+      "bytes": 513,
+      "gzip_bytes": 325
+    },
+    "index-CaWu0SsG.js": {
+      "bytes": 494110,
+      "gzip_bytes": 143620
+    },
+    "index-DhtRvn-9.js": {
+      "bytes": 67,
+      "gzip_bytes": 80
+    },
+    "index-E1lBfNlD.css": {
+      "bytes": 63029,
+      "gzip_bytes": 10833
+    },
+    "LeftSidebar-BR7ZB6k3.js": {
+      "bytes": 44259,
+      "gzip_bytes": 12122
+    },
+    "LibraryView-D_2oO2Tr.js": {
+      "bytes": 55116,
+      "gzip_bytes": 13863
+    },
+    "load-app-styles-BkdSKFhS.css": {
+      "bytes": 399256,
+      "gzip_bytes": 63118
+    },
+    "load-app-styles-BuiriO8i.js": {
+      "bytes": 43,
+      "gzip_bytes": 63
+    },
+    "pdf-AVAxhmeW.js": {
+      "bytes": 501336,
+      "gzip_bytes": 149260
+    },
+    "pdf.worker.min-CIqJB0yW.mjs": {
+      "bytes": 1271915,
+      "gzip_bytes": 378377
+    },
+    "ProblemInput-CziNWPY8.js": {
+      "bytes": 119338,
+      "gzip_bytes": 35083
+    },
+    "SimulationControls-5YUfF7fu.js": {
+      "bytes": 11384,
+      "gzip_bytes": 4465
+    },
+    "SimulationWorkspace-Bwf0JrQw.js": {
+      "bytes": 869455,
+      "gzip_bytes": 264340
+    },
+    "vendor-three-DHULwKLh.js": {
+      "bytes": 568241,
+      "gzip_bytes": 141704
+    },
+    "WorkspaceTabBar-Ccx3iUxQ.js": {
+      "bytes": 8490,
+      "gzip_bytes": 3171
+    }
+  }
+}

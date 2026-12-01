@@ -1,0 +1,116 @@
+{
+  "schema_version": "integrated-candidate-lineage/1",
+  "created_at_utc": "2026-12-01T12:19:50Z",
+  "creation_reason": "Simulation Sharing, Export & Workspace Interaction candidate reconciliation (source commit b89193e60): adds Stage A Workspace TabBar Back/Forward contract and top-right 3-icon monochrome action controls with mouse-only hover preview, Stage B snapshot sharing (/api/shares, /s/:shareId, Alembic e1b4c9d7a2f8_add_shared_simulations_table) with IDOR/spoofing/XSS/size/rate-limit guards, and Stage C WebGL+DOM PNG and lazy-loaded multi-page A4 PDF export (DejaVuSans). Zero core geometry solver/planner/registry/exact kernel/AI extraction files changed; core_evaluation_changed_since_parent=[]; CACHE_VERSION 158 unchanged; historical benchmark scores are NOT transferred.",
+  "historical_scores_transferred": false,
+  "protected_prefix_policy_modified": false,
+  "parent_integrated_candidate": {
+    "commit": "67e44739c48fa34e41200bc845cfb797b2ee1a89",
+    "governance_commit": "eb46ce6492e4354e53b1b8cc526a3de67d6d02e7",
+    "product_commit_sha": "67e44739c48fa34e41200bc845cfb797b2ee1a89",
+    "measured_system_tree_hash": "2b325f166687bca151de70e159b2b6ad71712cdcb8c4378655803e558422d9c5",
+    "so_file": 133,
+    "cache_version": "158",
+    "archive_path": "docs/evaluation/geometry/runs/simulation-sharing-export/prior-EVALUATION_CANDIDATE-67e44739c.json",
+    "archive_sha256": "b7700e34f2e17c2524c2d735ae73e25068f8c5a508124d378d4da715b9186042"
+  },
+  "integrated_candidate": {
+    "manifest_path": "docs/evaluation/semantic-benchmark/EVALUATION_CANDIDATE.json",
+    "manifest_sha256": "153a517e8704ab28b8dea4fb6df72c54608585b8d3690a4b1292a4ec7546c02a",
+    "source_commit": "b89193e60262675887f66b0278c1c8599562f029",
+    "product_commit_sha": "b89193e60262675887f66b0278c1c8599562f029",
+    "product_commit_rule": "product-paths-excluding-test-only/1",
+    "measured_system_tree_hash": "58c8d7b1bd90a605dcb19767a36c90db983d652a8eb357394fc3dc231c451c67",
+    "so_file": 138,
+    "cay_lam_viec_sach": true,
+    "cache_version": "158"
+  },
+  "measured_system_diff_vs_parent": {
+    "changed": [
+      "backend/app/accounts/router.py",
+      "backend/app/main.py",
+      "backend/app/persistence/db.py"
+    ],
+    "added": [
+      "backend/app/persistence/sharing_models.py",
+      "backend/app/sharing/__init__.py",
+      "backend/app/sharing/router.py",
+      "backend/app/sharing/service.py",
+      "backend/app/sharing/snapshot.py"
+    ],
+    "removed": [],
+    "all_diff": [
+      "backend/app/accounts/router.py",
+      "backend/app/main.py",
+      "backend/app/persistence/db.py",
+      "backend/app/persistence/sharing_models.py",
+      "backend/app/sharing/__init__.py",
+      "backend/app/sharing/router.py",
+      "backend/app/sharing/service.py",
+      "backend/app/sharing/snapshot.py"
+    ],
+    "core_evaluation_changed": []
+  },
+  "measured_system_diff_vs_historical_4978ac01f": {
+    "changed": [
+      "backend/app/accounts/policy.py",
+      "backend/app/accounts/router.py",
+      "backend/app/accounts/service.py",
+      "backend/app/ai/hybrid_offline.py",
+      "backend/app/ai/local_geometry_parser.py",
+      "backend/app/ai/typed_fact_next_extraction.py",
+      "backend/app/main.py",
+      "backend/app/persistence/classroom_models.py",
+      "backend/app/persistence/db.py",
+      "backend/app/simulation/geometry_functions/registry.py",
+      "backend/app/simulation/step_edit_router.py"
+    ],
+    "added": [
+      "backend/app/accounts/email_templates.py",
+      "backend/app/accounts/mailer.py",
+      "backend/app/accounts/tokens.py",
+      "backend/app/observability/__init__.py",
+      "backend/app/observability/pipeline_profiler.py",
+      "backend/app/observability/single_flight.py",
+      "backend/app/persistence/sharing_models.py",
+      "backend/app/sharing/__init__.py",
+      "backend/app/sharing/router.py",
+      "backend/app/sharing/service.py",
+      "backend/app/sharing/snapshot.py"
+    ],
+    "removed": [],
+    "all_diff": [
+      "backend/app/accounts/email_templates.py",
+      "backend/app/accounts/mailer.py",
+      "backend/app/accounts/policy.py",
+      "backend/app/accounts/router.py",
+      "backend/app/accounts/service.py",
+      "backend/app/accounts/tokens.py",
+      "backend/app/ai/hybrid_offline.py",
+      "backend/app/ai/local_geometry_parser.py",
+      "backend/app/ai/typed_fact_next_extraction.py",
+      "backend/app/main.py",
+      "backend/app/observability/__init__.py",
+      "backend/app/observability/pipeline_profiler.py",
+      "backend/app/observability/single_flight.py",
+      "backend/app/persistence/classroom_models.py",
+      "backend/app/persistence/db.py",
+      "backend/app/persistence/sharing_models.py",
+      "backend/app/sharing/__init__.py",
+      "backend/app/sharing/router.py",
+      "backend/app/sharing/service.py",
+      "backend/app/sharing/snapshot.py",
+      "backend/app/simulation/geometry_functions/registry.py",
+      "backend/app/simulation/step_edit_router.py"
+    ],
+    "core_evaluation_changed": [
+      "backend/app/ai/hybrid_offline.py",
+      "backend/app/ai/local_geometry_parser.py",
+      "backend/app/ai/typed_fact_next_extraction.py",
+      "backend/app/simulation/geometry_functions/registry.py",
+      "backend/app/simulation/step_edit_router.py"
+    ]
+  },
+  "pending_c21_templates_refreshed": true,
+  "owner_decision_preserved": "PENDING_OWNER_DECISION"
+}
