@@ -1,0 +1,86 @@
+{
+  "schema_version": "axo-model-external-backup-report/2",
+  "generated_at_utc": "2026-12-01T14:35:37Z",
+  "external_backup_status": "EXTERNAL_BACKUP_NOT_CONFIGURED",
+  "external_backup_verified": false,
+  "model1_preserved": {
+    "active_model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+    "axov9_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+    "axov9_size_bytes": 396704736,
+    "axov7_sha256": "36e784d135627225e0b9c11b097c9a36222ee1e0e3f6f1d6116cc3060ac5e148",
+    "base_hf_local_dir_status": "PRESENT",
+    "base_hf_local_dir_path": "%LOCALAPPDATA%\\axo-slm\\base_hf\\Qwen3-0.6B",
+    "v9_trainer_state_status": "MISSING",
+    "phase_c_fix_note": "manage_model_artifacts.py _resolve_base_hf_local_dir() fixed on 821536370 to detect base_hf/Qwen3-0.6B without fabricating v9_trainer_state.pt."
+  },
+  "model2_preserved": {
+    "active_advisor_default": "trained_policy",
+    "shipped_v5_path": "backend\\app\\simulation\\construction\\policy_artifacts\\axo-construction-policy-v5.json",
+    "shipped_v5_sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+    "shipped_v5_size_bytes": 35804,
+    "legacy_v3_s1_sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa",
+    "models_v1_to_v4_count": 27,
+    "models_v5_integrated_count": 30,
+    "datasets_count": 13
+  },
+  "local_backup_restore_drill": {
+    "schema": "axo-model-backup-restore-report/1",
+    "tested_at_utc": "2026-12-01T13:09:46.044433Z",
+    "external_backup_status": "EXTERNAL_BACKUP_NOT_CONFIGURED",
+    "local_backup_restore_drill": "PASS",
+    "originals_modified": false,
+    "temp_dir_cleaned": true,
+    "restored_sha256_verified": {
+      "model1_v9": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "model1_v7": "36e784d135627225e0b9c11b097c9a36222ee1e0e3f6f1d6116cc3060ac5e148",
+      "model2_v5": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+      "model2_v3_s1": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa"
+    },
+    "model1_restored_smoke": {
+      "ok": true,
+      "results": null
+    },
+    "model1_rollback_drill": {
+      "rolled_back_to": "qwen3-0.6b-axo-v7-q4_k_m",
+      "reactivated": "qwen3-0.6b-axo-v9-q4_k_m"
+    },
+    "model2_restored_loader_and_score": {
+      "model_id": "axo-construction-policy@v5",
+      "file_sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+      "feature_dim": 86,
+      "sample_scores": [
+        -1.500114,
+        -2.7945
+      ]
+    },
+    "model2_legacy_v3_s1_fail_closed": {
+      "status": "FAILED_CLOSED_AS_EXPECTED",
+      "error": "INCOMPATIBLE_FEATURE_SCHEMA: construction-policy-features/1"
+    }
+  },
+  "size_reconciliation": {
+    "enumerated_manifest_core_bytes": 5892904661,
+    "prior_c165_curated_offhost_package_bytes": 8628366458,
+    "prior_c165_curated_offhost_package_gib": 8.036,
+    "full_local_cache_dir_bytes": 13655693911,
+    "full_local_cache_dir_gib": 12.718,
+    "full_local_cache_subdir_bytes": {
+      "active_model.json": 249,
+      "adapters": 405248569,
+      "archives": 48808586,
+      "base_hf": 1519211710,
+      "gguf_build": 2396364736,
+      "logs": 4079380,
+      "merged_hf": 2416135105,
+      "model2-policy": 119836046,
+      "models": 1716865148,
+      "needle3-venv": 58373779,
+      "runtime": 65125404,
+      "training": 4905645199
+    },
+    "shipped_repo_policy_bytes": 42376,
+    "grand_total_with_shipped_bytes": 13655736287,
+    "grand_total_with_shipped_gib": 12.718
+  },
+  "owner_decision_needed": "Provide an Owner-controlled off-host destination (external volume or approved private storage) or issue an explicit waiver separating Git release integration from off-host model archival."
+}

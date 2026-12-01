@@ -1,3 +1,18 @@
+## WAVE_ID = AXO_CANDIDATE_165_STAGED_MAIN_INTEGRATION
+
+- `RUN_ID` = candidate-165-staged-main-integration
+- `REPORT` = docs/evaluation/geometry/runs/candidate-165-staged-main-integration/FINAL_MASTER_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/candidate-165-staged-main-integration
+- `START_BASE` = d5db916ebe3b5d919afa616beafeafb4c66497d2 (main) + f55520fbdb832bc1c702c7704ae989bb83dc06cc (Candidate 165)
+- `CODE_COMMIT` = 02d363bfb (merge) · 821536370 (Phase F4/C/F3) · d5aacc0d1 (worker isolation + SQLite/PG head test sync) · b1fda9e30 (test_postgres_axo_history_migration AXO_HEAD)
+- `CLASSIFICATION` = STAGED_MAIN_INTEGRATION + PUBLICATION_LEDGER_57 + PHASE_F3_F4_C_REMEDIATION + PHASE_G_16_CHECKS + PG16_10_OF_10 + DOCKER_4C4G_NETNONE_VERIFIED + SESSION2_BASELINE_HANDOFF
+- `PRODUCT_CHANGE` = YES (integrated main+C165 product 161 files b78e32a5b94dcca7…, e47b13a2da5acda4…; model2_advisor.py portable pure-stdlib path; Candidate 165 freeze 584548dc0/f8423d2a749ff48c… preserved untouched)
+- `MODEL_REQUEST_COUNT` = 0 external (0 Gemini calls, $0.00 spend; AxoV9 & Arm_C_Runtime_Adaptive_V5 local only)
+- `CORRECTS` = AXO_CANDIDATE_165_RELEASE_SECURITY_AND_MAIN_INTEGRATION_PREP
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = OWNER_CHECKPOINT_RESOLUTION.md; EXACT_PUBLICATION_DISPOSITION_LEDGER.json; MODEL_EXTERNAL_BACKUP_REPORT.json; STAGED_INTEGRATION_REPORT.md; INTEGRATED_IDENTITY_REPORT.json; INTEGRATION_FULL_T3_REPORT.json; POST_MERGE_FULL_T3_REPORT.json; FINAL_PUBLICATION_SAFETY_REPORT.json; REMOTE_PUSH_RECEIPT.json; SESSION2_BASELINE_HANDOFF.md; FINAL_MASTER_REPORT.md; AGENT_HANDOFF_STATE.md; run.json
+- `LIMITATIONS` = CANDIDATE_165_PRESERVED=YES; PUBLICATION_READY=BLOCKED (57 canon records: 22 pending incl CANON-PUB-002 fa87951a8d + blob 32ee88c2); EXTERNAL_BACKUP_VERIFIED=NO (12.718 GiB cache / 8.036 GiB curated); INTEGRATION_FULL_T3_PASS=NO (FUNCTIONAL_PASS_PRE_FREEZE_LOCK_DRIFT_EXPECTED: Check 1 on 821536370 15,905/27 [21 pre-freeze + 1 ext_evidence + 5 fixed & verified 70/70 + Check 14 235/235 + Check 15b PG16 10/10], Vitest 206/207 CRLF [8/8 LF]); MAIN_INTEGRATION_COMPLETE=NO (59 dirty items on main + Owner approval); POST_MERGE_FULL_T3_PASS=NOT_EXECUTED; VERCEL_DEPLOYMENT_BOUNDARY_RESOLVED=NO; REMOTE_MAIN_PUBLISHED=NO; Corrects prior claim-only 8.036 GiB package ambiguity, Phase F3 harness shim count (63 -> 88/89 bridged, 73/88 solved), model2_advisor.py host/isolation issue, and vercel_auto_deploy contradiction
+
 ## WAVE_ID = AXO_CANDIDATE_165_RELEASE_SECURITY_AND_MAIN_INTEGRATION_PREP
 
 - `RUN_ID` = candidate-165-release-security-main-integration
@@ -9,7 +24,7 @@
 - `PRODUCT_CHANGE` = NO (all 153 Candidate 165 measured files, AxoV9/AxoV7 weights, and Model 2 V5 artifact untouched; NO merge, NO push, NO deploy executed)
 - `MODEL_REQUEST_COUNT` = 0 external (0 Gemini calls, $0.00 spend; local product execution probe on 26 bridge-skipped + 7 projection + 6 curved cases using AxoV9 + Arm_C_Runtime_Adaptive_V5 only)
 - `CORRECTS` = NONE
-- `CORRECTED_BY` = NONE
+- `CORRECTED_BY` = AXO_CANDIDATE_165_STAGED_MAIN_INTEGRATION
 - `VERIFICATION` = BASELINE_165_VERIFICATION.json; PUBLICATION_EXCEPTION_RECONCILIATION.json; OWNER_SECURITY_DECISION_PACKAGE.md; PUBLICATION_PAYLOAD_AUDIT.json; MODEL_EXTERNAL_BACKUP_REPORT.json; PRE_MERGE_RELEASE_GATE.json; MAIN_INTEGRATION_REPORT.md; POST_MERGE_FULL_T3_REPORT.json; FINAL_PUBLICATION_SAFETY_REPORT.json; REMOTE_PUSH_RECEIPT.json; SESSION2_BASELINE_HANDOFF.md; FINAL_MASTER_REPORT.md; AGENT_HANDOFF_STATE.md; run.json
 - `LIMITATIONS` = PUBLICATION_READY=BLOCKED (campaign diff --range 6da4aeb10..HEAD=0 PASS, but --head=240 [12 branch traceback logs] and --range origin/main..HEAD=241 [incl. PUB-016 backend/.env.example fa87951a8d UNKNOWN_REQUIRES_OWNER, 8 synthetic test fixtures, 13 PY_TRACEBACK logs, blob 32ee88c2] stay BLOCKED); MAIN_WORKTREE_DIRTY_OWNERSHIP_CONFLICT (61 uncommitted entries on main eb46ce649); 13 merge-tree conflicts across 69/179 divergence; EXTERNAL_BACKUP_NOT_CONFIGURED (8.036 GiB package spec ready, base_hf/Qwen3-0.6B verified present on disk while v9_trainer_state.pt absent); MAIN_INTEGRATION_COMPLETE=NO; POST_MERGE_FULL_T3_PASS=NOT_EXECUTED; REMOTE_MAIN_PUBLISHED=NO (Vercel hoclieu.tech auto-deploy warning on push origin main); EXTERNAL_INDEPENDENT_VALIDATION=NOT_MEASURED
 

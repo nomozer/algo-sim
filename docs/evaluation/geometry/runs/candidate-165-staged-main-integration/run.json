@@ -1,0 +1,73 @@
+{
+  "schema": "axo-evaluation-run/1",
+  "run_id": "candidate-165-staged-main-integration",
+  "campaign_name": "RELEASE CHECKPOINT RESOLUTION & STAGED MAIN INTEGRATION",
+  "created_at_utc": "2026-12-01T14:35:37Z",
+  "worktree": ".superpowers/worktrees/simulation-intent-slm-recovery",
+  "branch": "integration/candidate-165-main",
+  "base_commit_before_deliverables": "b1fda9e30b4b722fa80774cf8b4b1922463cdcdb",
+  "product_commit_sha": "d5aacc0d12cfc23824071b44a9c9fc65b7f42f85",
+  "pinned_main_target": "d5db916ebe3b5d919afa616beafeafb4c66497d2",
+  "observed_origin_main": "eb46ce6492e4354e53b1b8cc526a3de67d6d02e7",
+  "merge_source_c165": "f55520fbdb832bc1c702c7704ae989bb83dc06cc",
+  "common_merge_base": "7a9dc97bce9118127a933b13cddc2d251e9b5dda",
+  "merge_commit": "02d363bfb4c4eb04cf0f1d730ac143d5350b1f24",
+  "external_ai_calls": 0,
+  "allow_live_ai": "0",
+  "historical_candidate_165": {
+    "freeze_commit": "584548dc0b33cc68f8c6612331741ff6a404d80c",
+    "measured_system_files": 153,
+    "measured_system_tree_hash": "f8423d2a749ff48c671012ad7c38fefef973635c72d879f134032c5dd23cc31c",
+    "cache_version": "165"
+  },
+  "integrated_product_state": {
+    "product_commit_sha": "d5aacc0d12cfc23824071b44a9c9fc65b7f42f85",
+    "measured_system_files": 161,
+    "measured_system_tree_hash": "b78e32a5b94dcca7c6f26945164a63d3aae0456319972b9e902f275e251e162e",
+    "semantic_environment_hash": "e47b13a2da5acda475f5abbfe8fb825956b01614997d909098d4d965423f6521",
+    "cache_version_current_unbumped": "165",
+    "candidate_166_freeze_status": "PENDING_OWNER_AUTHORIZATION"
+  },
+  "readiness_flags": {
+    "CANDIDATE_165_PRESERVED": "YES",
+    "PUBLICATION_READY": "BLOCKED",
+    "EXTERNAL_BACKUP_VERIFIED": "NO (EXTERNAL_BACKUP_NOT_CONFIGURED)",
+    "INTEGRATION_BRANCH_READY": "BLOCKED (PENDING_OWNER_CANDIDATE_166_FREEZE_AND_SECURITY)",
+    "INTEGRATION_FULL_T3_PASS": "NO (FUNCTIONAL_PASS_PRE_FREEZE_LOCK_DRIFT_EXPECTED)",
+    "MAIN_INTEGRATION_COMPLETE": "NO (NOT_AUTHORIZED)",
+    "POST_MERGE_FULL_T3_PASS": "NOT_EXECUTED",
+    "VERCEL_DEPLOYMENT_BOUNDARY_RESOLVED": "NO",
+    "REMOTE_MAIN_PUBLISHED": "NO (NOT_AUTHORIZED)",
+    "SESSION2_BASELINE_READY": "PREPARED_PENDING_MAIN_INTEGRATION",
+    "PRODUCTION_RELEASE_READY": "BLOCKED"
+  },
+  "deliverables_count": 12,
+  "deliverables_size_bytes": {
+    "OWNER_CHECKPOINT_RESOLUTION.md": 4872,
+    "EXACT_PUBLICATION_DISPOSITION_LEDGER.json": 68167,
+    "MODEL_EXTERNAL_BACKUP_REPORT.json": 3830,
+    "STAGED_INTEGRATION_REPORT.md": 3958,
+    "INTEGRATED_IDENTITY_REPORT.json": 8633,
+    "INTEGRATION_FULL_T3_REPORT.json": 9973,
+    "POST_MERGE_FULL_T3_REPORT.json": 534,
+    "FINAL_PUBLICATION_SAFETY_REPORT.json": 1918,
+    "REMOTE_PUSH_RECEIPT.json": 1182,
+    "SESSION2_BASELINE_HANDOFF.md": 2774,
+    "FINAL_MASTER_REPORT.md": 4086,
+    "AGENT_HANDOFF_STATE.md": 1626
+  },
+  "deliverables_sha256": {
+    "OWNER_CHECKPOINT_RESOLUTION.md": "441e053f4ac27d95fdfdae8424ec281d33fcf25ad3116dbdfb4ae451ddb20057",
+    "EXACT_PUBLICATION_DISPOSITION_LEDGER.json": "62ea279891b0ddc0c9ba4342ce7c4de321cec22649e2ab0b336e1f4319169a98",
+    "MODEL_EXTERNAL_BACKUP_REPORT.json": "47f06b36a21d5b967ee4cdb56d949bd85ae44e37801acc997d30705bd6af6fa9",
+    "STAGED_INTEGRATION_REPORT.md": "e8e51c333a1d49df800fbd36d55c5a74cc6f9d392d4f9e3294e0e43b2737c69a",
+    "INTEGRATED_IDENTITY_REPORT.json": "e841401871383bf2bc06d0fd4914effe929a99fefb07a42d7437d38658923549",
+    "INTEGRATION_FULL_T3_REPORT.json": "d54a0b2ce90177af29fd78fe1b274263bfbd5d90bc151bad9fe073fb92c68ee0",
+    "POST_MERGE_FULL_T3_REPORT.json": "ebeb1648b7c340d1f43807e8f0a07d8bb821583149ef71263efe1a727669feee",
+    "FINAL_PUBLICATION_SAFETY_REPORT.json": "2c9a8be4e5822e3dac47b4ad50fe4dccc9a9ba638a444b0c0b8df749aec9770a",
+    "REMOTE_PUSH_RECEIPT.json": "df1dfa2b15eee669e62e67b3a178487313c54f1dcb20d14f76b287d1a8af0caf",
+    "SESSION2_BASELINE_HANDOFF.md": "8eed75542c870560037ee2aab421a91700ab03d00b72d649d85a93d98e4ffd5b",
+    "FINAL_MASTER_REPORT.md": "c525b84da7f9a0eb8418dba869eb2ff3b2907b4c5b55e57fccfc8c2e8fd5a169",
+    "AGENT_HANDOFF_STATE.md": "6d33191c2e8d86c5615488ece1ab4890787ca3c540763ab9a2a1037e7b0cfb3f"
+  }
+}
