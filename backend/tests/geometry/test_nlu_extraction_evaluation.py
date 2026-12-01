@@ -164,7 +164,8 @@ def test_live_needs_the_flag_the_key_and_an_approval_of_this_exact_identity(inp,
     with pytest.raises(E.PilotStopped, match="LIVE_NOT_AUTHORIZED"):
         E.live_provider(inp, "PILOT", ap)
     ap.write_text(json.dumps({"decision": "HUMAN_APPROVED_LIVE_EXECUTION", "identities": {"PILOT": ident}}))
-    assert E.live_provider(inp, "PILOT", ap).is_live
+    with pytest.raises(E.PilotStopped, match="LIVE_NOT_AUTHORIZED: cloud Gemini transport retired"):
+        E.live_provider(inp, "PILOT", ap)
     with pytest.raises(E.PilotStopped, match="LIVE_NOT_AUTHORIZED"):
         E.live_provider(inp, "LOCKED", ap)
 

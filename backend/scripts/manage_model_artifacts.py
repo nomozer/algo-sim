@@ -213,7 +213,7 @@ def collect_inventory(*, cache_dir: str | Path | None = None, verify_hashes: boo
         "model2": {
             "shipped_policy_artifact": m2_shipped,
             "legacy_v3_s1_policy_artifact": m2_legacy_v3_s1,
-            "active_advisor_default": "off",
+            "active_advisor_default": "trained_policy",
             "opt_in_mode": "trained_policy",
             "local_research_dir": str(m2_root),
             "models_v1_to_v4": m2_models,
