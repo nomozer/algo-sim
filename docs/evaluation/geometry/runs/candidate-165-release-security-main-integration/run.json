@@ -1,0 +1,49 @@
+{
+  "schema": "axo-evaluation-run/1",
+  "run_id": "candidate-165-release-security-main-integration",
+  "campaign_name": "CANDIDATE 165 RELEASE SECURITY CLOSURE & MAIN INTEGRATION",
+  "created_at_utc": "2026-12-01T12:03:16Z",
+  "worktree": ".superpowers/worktrees/simulation-intent-slm-recovery",
+  "branch": "feat/axo-coordinated-hybrid-integration",
+  "base_commit_before_run": "a52dbc20c2d980ae4e91206166cb301bf1c765c3",
+  "observed_main_and_origin_main": "eb46ce6492e4354e53b1b8cc526a3de67d6d02e7",
+  "common_merge_base": "7a9dc97bce9118127a933b13cddc2d251e9b5dda",
+  "external_ai_calls": 0,
+  "allow_live_ai": "0",
+  "candidate_165_identity": {
+    "product_commit_sha": "18c13ccb11d8f342f56a3789f761064a78f4e6d6",
+    "freeze_target_commit": "584548dc0b33cc68f8c6612331741ff6a404d80c",
+    "freeze_manifest_commit": "5f6ffdfa7",
+    "final_full_t3_commit": "e22083487",
+    "measured_system_files": 153,
+    "measured_system_tree_hash": "f8423d2a749ff48c671012ad7c38fefef973635c72d879f134032c5dd23cc31c",
+    "cache_version": "165",
+    "route_d_cache_policy": "165:route-d:dyn:3e9d4e050e75",
+    "rollback_tag": "rollback-pre-165-6da4aeb10"
+  },
+  "readiness_flags": {
+    "CANDIDATE_165_PRESERVED": "YES",
+    "PUBLICATION_READY": "BLOCKED",
+    "EXTERNAL_BACKUP_VERIFIED": "NO (EXTERNAL_BACKUP_NOT_CONFIGURED)",
+    "MAIN_INTEGRATION_COMPLETE": "NO (BLOCKED)",
+    "POST_MERGE_FULL_T3_PASS": "NOT_EXECUTED",
+    "REMOTE_MAIN_PUBLISHED": "NO (NOT_AUTHORIZED)",
+    "SESSION2_BASELINE_READY": "PREPARED_PENDING_MAIN_INTEGRATION",
+    "PRODUCTION_RELEASE_READY": "BLOCKED"
+  },
+  "deliverables_sha256": {
+    "BASELINE_165_VERIFICATION.json": "9ba9d221bc04bd07fa17de573cf3548bf93225ab390aa6d80a356a543ee8e387",
+    "PUBLICATION_EXCEPTION_RECONCILIATION.json": "3dfc8bc851139b1843f002fc74203c450bd783b4884ac6aeaf471fe39e03af89",
+    "OWNER_SECURITY_DECISION_PACKAGE.md": "53cc4b4f6540e24be3452d4ca0d3d183f1f876b5272655b31ea2301572a3a38c",
+    "PUBLICATION_PAYLOAD_AUDIT.json": "7894002fac41c3809f3223c9d9ab95c08db99099951ca2dc06b0c21fffb9a6c1",
+    "MODEL_EXTERNAL_BACKUP_REPORT.json": "e65a566a2bcdf8c1e429b51edd5df329a5cfad3862575966240dd76a05301d7c",
+    "PRE_MERGE_RELEASE_GATE.json": "0b844b15cbd10fd2e88f37520356c8ab22dffd23de41e4bb9b6c677fbe507e98",
+    "MAIN_INTEGRATION_REPORT.md": "2181693615c486a513d849675fd9660fb3697a295bc23f548ad5d606d22eec07",
+    "POST_MERGE_FULL_T3_REPORT.json": "4168cbcdb5f6cdaa351fed59b1f02c4a7970b1ccc805d315ab33e69884924bb6",
+    "FINAL_PUBLICATION_SAFETY_REPORT.json": "bc91b5cb41188d86ce5833fadaf6ed87a426ca2c7bf32c92ac8c614da1a4c43b",
+    "REMOTE_PUSH_RECEIPT.json": "6a9e3a5a3c3bec066172c794c46526214a3aa1dbb220d831603f699909137308",
+    "SESSION2_BASELINE_HANDOFF.md": "12617b8bc4c3f8452a599016f2d423bbb0e3e492e165c1f071296642a1314e4b",
+    "FINAL_MASTER_REPORT.md": "4f40d05d74e75343af12d96c4207791dd4b840b999ad691cfaba40581acad6c5",
+    "AGENT_HANDOFF_STATE.md": "1e6073be4103ef2b64165ff67dbe6b8aa91cf38557741e42637ab81162d81835"
+  }
+}

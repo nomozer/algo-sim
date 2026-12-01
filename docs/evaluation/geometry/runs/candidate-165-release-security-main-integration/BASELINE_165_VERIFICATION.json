@@ -1,0 +1,466 @@
+{
+  "schema_version": "axo-baseline-165-verification/1",
+  "generated_at_utc": "2026-12-01T11:48:22Z",
+  "external_ai_calls": 0,
+  "allow_live_ai": "0",
+  "cache_identity_verify": {
+    "rc": 0,
+    "stdout": "Khoá khớp · CACHE_VERSION 165 · môi trường 1ed4c7570bd4b95c…",
+    "stderr": ""
+  },
+  "candidate_165_freeze_verify": {
+    "rc": 0,
+    "stdout": "Candidate khớp bản đã đóng băng (mã sản phẩm: 153 file, f8423d2a749ff48c…).",
+    "stderr": ""
+  },
+  "historical_freezes_verify": {
+    "rc": 0,
+    "stdout": "Historical candidate khớp bản đã đóng băng tại commit 584548dc0 (mã sản phẩm lịch sử: 153 file, f8423d2a749ff48c…; git_head_provenance=True).\nLưu ý phạm vi: Verifies historical freeze snapshot integrity at its recorded Git commit only; does NOT assert that current HEAD/working tree matches the frozen candidate or inherits its benchmark measurements.",
+    "stderr": ""
+  },
+  "product_equivalence": {
+    "freeze_target_commit": "584548dc0b33cc68f8c6612331741ff6a404d80c",
+    "product_commit_sha": "18c13ccb11d8f342f56a3789f761064a78f4e6d6",
+    "final_full_t3_subject_commit": "e22083487",
+    "measured_system_files": 153,
+    "measured_system_tree_hash": "f8423d2a749ff48c671012ad7c38fefef973635c72d879f134032c5dd23cc31c",
+    "diff_product_to_freeze_measured_paths": [],
+    "diff_freeze_to_full_t3_measured_paths": [],
+    "diff_full_t3_to_head_measured_paths": [],
+    "diff_freeze_to_head_backend_app": []
+  },
+  "prior_candidate_165_run_deliverables": {
+    "run_id": "local-native-finalization-learned-policy-adoption",
+    "total_checked": 28,
+    "all_match": true,
+    "mismatches": [],
+    "files": [
+      {
+        "file": "BASELINE_164_VERIFICATION.json",
+        "exists": true,
+        "size_bytes": 11397,
+        "expected_sha256": "5460433cc6a91fd5bd5d830d8e6379f91a4245f5fde44a3cb1a7bef692abc9da",
+        "actual_sha256": "5460433cc6a91fd5bd5d830d8e6379f91a4245f5fde44a3cb1a7bef692abc9da",
+        "match": true
+      },
+      {
+        "file": "GEMINI_DEPENDENCY_INVENTORY.json",
+        "exists": true,
+        "size_bytes": 20375,
+        "expected_sha256": "a2a47743e46d6b30648e2874b745f79e0e6c7c35519875c5c076fda70c58a724",
+        "actual_sha256": "a2a47743e46d6b30648e2874b745f79e0e6c7c35519875c5c076fda70c58a724",
+        "match": true
+      },
+      {
+        "file": "GEMINI_RUNTIME_REMOVAL_REPORT.md",
+        "exists": true,
+        "size_bytes": 5320,
+        "expected_sha256": "52fa6e4c9310fab7c7916fdd3df3c93fab9fa15912d641298cd84f141f6579c9",
+        "actual_sha256": "52fa6e4c9310fab7c7916fdd3df3c93fab9fa15912d641298cd84f141f6579c9",
+        "match": true
+      },
+      {
+        "file": "LOCAL_NATIVE_ARCHITECTURE_SPEC.md",
+        "exists": true,
+        "size_bytes": 4711,
+        "expected_sha256": "eec32d226d99983cc0f888dce7ded488d273a2eb6876a131409eacc05624dd4c",
+        "actual_sha256": "eec32d226d99983cc0f888dce7ded488d273a2eb6876a131409eacc05624dd4c",
+        "match": true
+      },
+      {
+        "file": "LOCAL_MODEL1_QUALITY_REPORT.json",
+        "exists": true,
+        "size_bytes": 27183,
+        "expected_sha256": "c1029a620a246a47eff86b997faf6b7846728e6b3383a272151f8a03df93b093",
+        "actual_sha256": "c1029a620a246a47eff86b997faf6b7846728e6b3383a272151f8a03df93b093",
+        "match": true
+      },
+      {
+        "file": "MODEL2_V5_EVIDENCE_AUDIT.json",
+        "exists": true,
+        "size_bytes": 81398,
+        "expected_sha256": "eb9e24b17c8939f4230e16331f4f7581e236dc5ec5f5e51feec39e34545e2993",
+        "actual_sha256": "eb9e24b17c8939f4230e16331f4f7581e236dc5ec5f5e51feec39e34545e2993",
+        "match": true
+      },
+      {
+        "file": "MODEL2_DEFAULT_ADOPTION_PREREGISTRATION.md",
+        "exists": true,
+        "size_bytes": 7090,
+        "expected_sha256": "0ac285a0f0638606a847a7a071a35185d42acc5a6cfcecb499c3f1bfcf75a78e",
+        "actual_sha256": "0ac285a0f0638606a847a7a071a35185d42acc5a6cfcecb499c3f1bfcf75a78e",
+        "match": true
+      },
+      {
+        "file": "MODEL2_DEFAULT_ADOPTION_EVALUATION.json",
+        "exists": true,
+        "size_bytes": 45169,
+        "expected_sha256": "e9df1154cf231594cd66b9f7142206c3e1b1548503ca617d39e68a87ecb1dff6",
+        "actual_sha256": "e9df1154cf231594cd66b9f7142206c3e1b1548503ca617d39e68a87ecb1dff6",
+        "match": true
+      },
+      {
+        "file": "MODEL2_MULTIPLAN_PRESERVATION_REPORT.json",
+        "exists": true,
+        "size_bytes": 5226,
+        "expected_sha256": "cec061b208f218a7ee02cb94df84909c1a8bc9fc53ff37bf662ade592933e8bd",
+        "actual_sha256": "cec061b208f218a7ee02cb94df84909c1a8bc9fc53ff37bf662ade592933e8bd",
+        "match": true
+      },
+      {
+        "file": "MODEL2_ADOPTION_DECISION.json",
+        "exists": true,
+        "size_bytes": 1509,
+        "expected_sha256": "60f7948b6146b22c30c9bd4fabdfea12b04cf6d073f72450293d7cfc3a80a76e",
+        "actual_sha256": "60f7948b6146b22c30c9bd4fabdfea12b04cf6d073f72450293d7cfc3a80a76e",
+        "match": true
+      },
+      {
+        "file": "CONSTRUCTION_STEP_QUALITY_REPORT.json",
+        "exists": true,
+        "size_bytes": 7824,
+        "expected_sha256": "a5ecccc34ff0c891559d5e570f0107517a7eb39fb1adfe65fdc2f0c116a4a3d1",
+        "actual_sha256": "a5ecccc34ff0c891559d5e570f0107517a7eb39fb1adfe65fdc2f0c116a4a3d1",
+        "match": true
+      },
+      {
+        "file": "VERIFIED_CORRECTIVE_LEARNING_LIFECYCLE.md",
+        "exists": true,
+        "size_bytes": 5779,
+        "expected_sha256": "f8be833b24d4414b1095ff225e8aafaf17a8ac56e5c443f97ad4b2f95dfd9475",
+        "actual_sha256": "f8be833b24d4414b1095ff225e8aafaf17a8ac56e5c443f97ad4b2f95dfd9475",
+        "match": true
+      },
+      {
+        "file": "LOCAL_RUNTIME_ACCEPTANCE.json",
+        "exists": true,
+        "size_bytes": 20573,
+        "expected_sha256": "2602f02db59e84da693b54366e42b26111541a7b9309fe9142e54adb9984f43a",
+        "actual_sha256": "2602f02db59e84da693b54366e42b26111541a7b9309fe9142e54adb9984f43a",
+        "match": true
+      },
+      {
+        "file": "OFFLINE_BROWSER_ACCEPTANCE.json",
+        "exists": true,
+        "size_bytes": 3572,
+        "expected_sha256": "ea0959026c4ce4a4e11e8ce379040cbc6c15b685552d810a26f19c1e341a711c",
+        "actual_sha256": "ea0959026c4ce4a4e11e8ce379040cbc6c15b685552d810a26f19c1e341a711c",
+        "match": true
+      },
+      {
+        "file": "MODEL_ARTIFACT_READINESS_REPORT.json",
+        "exists": true,
+        "size_bytes": 108749,
+        "expected_sha256": "c63dc4a835db1ca0e1b0e6199d9ccc20bbdba2e8832fc9ad9d633236042b6eee",
+        "actual_sha256": "c63dc4a835db1ca0e1b0e6199d9ccc20bbdba2e8832fc9ad9d633236042b6eee",
+        "match": true
+      },
+      {
+        "file": "SCIENTIFIC_CONSTRUCTION_METHOD_SPEC.md",
+        "exists": true,
+        "size_bytes": 12807,
+        "expected_sha256": "7e9665ebec43f76d27d50a53658565586fb229bee38317568125d1862429dd89",
+        "actual_sha256": "7e9665ebec43f76d27d50a53658565586fb229bee38317568125d1862429dd89",
+        "match": true
+      },
+      {
+        "file": "CONSTRUCTION_EXECUTION_TRACES.json",
+        "exists": true,
+        "size_bytes": 376551,
+        "expected_sha256": "db056fa11774c989ccd54c8133b17b10febc0a6bc50875fcb71126b895286aa5",
+        "actual_sha256": "db056fa11774c989ccd54c8133b17b10febc0a6bc50875fcb71126b895286aa5",
+        "match": true
+      },
+      {
+        "file": "SCIENTIFIC_REPRODUCIBILITY_REPORT.md",
+        "exists": true,
+        "size_bytes": 7356,
+        "expected_sha256": "6094d876403c3b44c49b0829ae21f5029dd3987515e6ba38db360b79baf008ec",
+        "actual_sha256": "6094d876403c3b44c49b0829ae21f5029dd3987515e6ba38db360b79baf008ec",
+        "match": true
+      },
+      {
+        "file": "PUBLICATION_OWNER_DECISION_PACKAGE.md",
+        "exists": true,
+        "size_bytes": 20681,
+        "expected_sha256": "f19d1e50e8e12d147173d556a27896d6fc44c34a62474771c472f41aceaff73b",
+        "actual_sha256": "f19d1e50e8e12d147173d556a27896d6fc44c34a62474771c472f41aceaff73b",
+        "match": true
+      },
+      {
+        "file": "FINAL_DEFAULT_ADOPTION_DECISION_MATRIX.json",
+        "exists": true,
+        "size_bytes": 5724,
+        "expected_sha256": "df7acb06f340ac329b9489fcaf004952f628678df1cf660c6d6a5e0c2162cc5c",
+        "actual_sha256": "df7acb06f340ac329b9489fcaf004952f628678df1cf660c6d6a5e0c2162cc5c",
+        "match": true
+      },
+      {
+        "file": "FINAL_CANDIDATE_IDENTITY.json",
+        "exists": true,
+        "size_bytes": 4482,
+        "expected_sha256": "094c8823180309e583e200c3eb054bb71c4d31cb0895a45acca0f46b7c3eefc1",
+        "actual_sha256": "094c8823180309e583e200c3eb054bb71c4d31cb0895a45acca0f46b7c3eefc1",
+        "match": true
+      },
+      {
+        "file": "FINAL_FULL_T3_REPORT.json",
+        "exists": true,
+        "size_bytes": 7853,
+        "expected_sha256": "a8a0985cfe3f8207ea0cae8049ada863430a9db55c7161cc6751d8c40636b331",
+        "actual_sha256": "a8a0985cfe3f8207ea0cae8049ada863430a9db55c7161cc6751d8c40636b331",
+        "match": true
+      },
+      {
+        "file": "FINAL_MASTER_REPORT.md",
+        "exists": true,
+        "size_bytes": 23775,
+        "expected_sha256": "87759e0e26321e280e9da2696c4848c790236d5671a00ad72f94ed9acd2eb3bf",
+        "actual_sha256": "87759e0e26321e280e9da2696c4848c790236d5671a00ad72f94ed9acd2eb3bf",
+        "match": true
+      },
+      {
+        "file": "AGENT_HANDOFF_STATE.md",
+        "exists": true,
+        "size_bytes": 4650,
+        "expected_sha256": "a1d9d30d7375928f22a4757ce67b5f24529a83a9cef66f0cde8e69d048deeae0",
+        "actual_sha256": "a1d9d30d7375928f22a4757ce67b5f24529a83a9cef66f0cde8e69d048deeae0",
+        "match": true
+      },
+      {
+        "file": "PROSPECTIVE_24_MODEL1_CASES.json",
+        "exists": true,
+        "size_bytes": 11898,
+        "expected_sha256": "2c25c2304aba9f0bd86d6a728174048c41314d77b5c430fab6fa252beffc7602",
+        "actual_sha256": "2c25c2304aba9f0bd86d6a728174048c41314d77b5c430fab6fa252beffc7602",
+        "match": true
+      },
+      {
+        "file": "PROSPECTIVE_75_CONSTRUCTION_BENCHMARK.json",
+        "exists": true,
+        "size_bytes": 198653,
+        "expected_sha256": "f4dc28ac51e073c05bc999d91a17897882986331ddee321d377a92236732ad3c",
+        "actual_sha256": "f4dc28ac51e073c05bc999d91a17897882986331ddee321d377a92236732ad3c",
+        "match": true
+      },
+      {
+        "file": "pending_template_refresh.json",
+        "exists": true,
+        "size_bytes": 5213,
+        "expected_sha256": "2384f4aa45c2fc3a39086c338a377464e69f53801a66d2f58145b3caa9bb0d80",
+        "actual_sha256": "2384f4aa45c2fc3a39086c338a377464e69f53801a66d2f58145b3caa9bb0d80",
+        "match": true
+      },
+      {
+        "file": "archive/prior-EVALUATION_CANDIDATE-164.json",
+        "exists": true,
+        "size_bytes": 2708,
+        "expected_sha256": "17209acf4267ee66946f71834392232c7d2407114075390cdb43d93f28ed14f6",
+        "actual_sha256": "17209acf4267ee66946f71834392232c7d2407114075390cdb43d93f28ed14f6",
+        "match": true
+      }
+    ]
+  },
+  "rollback_references": {
+    "tag": "rollback-pre-165-6da4aeb10",
+    "commit": "6da4aeb102e5df69a2df8800e71670e9afd71032",
+    "pre_hybrid_cutover_tag": "f986e897bd266d06d4a9c5fa78c05463b7b247bf"
+  },
+  "model_artifacts_identity": {
+    "model1_axov9_gguf": {
+      "path": "%LOCALAPPDATA%/axo-slm/models/qwen3-0.6b-axo-v9-q4_k_m/Qwen3-0.6B-AxoV9-Q4_K_M.gguf",
+      "exists": true,
+      "size_bytes": 396704736,
+      "sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "expected_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "match": true
+    },
+    "model1_axov7_gguf": {
+      "path": "%LOCALAPPDATA%/axo-slm/models/qwen3-0.6b-axo-v7-q4_k_m/Qwen3-0.6B-AxoV7-Q4_K_M.gguf",
+      "exists": true,
+      "size_bytes": 396704736,
+      "sha256": "36e784d135627225e0b9c11b097c9a36222ee1e0e3f6f1d6116cc3060ac5e148",
+      "expected_sha256": "36e784d135627225e0b9c11b097c9a36222ee1e0e3f6f1d6116cc3060ac5e148",
+      "match": true
+    },
+    "model2_v5_policy": {
+      "path": "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json",
+      "exists": true,
+      "size_bytes": 35804,
+      "sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+      "expected_sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+      "match": true
+    },
+    "model2_legacy_v3_s1_policy": {
+      "path": "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-v3_s1.json",
+      "exists": true,
+      "size_bytes": 6572,
+      "sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa",
+      "expected_sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa",
+      "match": true
+    }
+  },
+  "gemini_runtime_removal": {
+    "gemini_py_exists": false,
+    "gemini_sdk_in_requirements": [],
+    "gemini_import_or_endpoint_in_backend_app": [],
+    "preserved": true
+  },
+  "git_and_ownership_preflight": {
+    "wt3_worktree": ".superpowers/worktrees/simulation-intent-slm-recovery",
+    "wt3_branch": "feat/axo-coordinated-hybrid-integration",
+    "wt3_head_commit": "a52dbc20c2d980ae4e91206166cb301bf1c765c3",
+    "wt3_working_tree_clean": true,
+    "wt3_state_markers": {
+      "MERGE_HEAD": false,
+      "REBASE_HEAD": false,
+      "CHERRY_PICK_HEAD": false,
+      "rebase-merge": false,
+      "rebase-apply": false
+    },
+    "main_worktree": "<REPO_ROOT>",
+    "main_branch": "main",
+    "main_head_commit": "eb46ce6492e4354e53b1b8cc526a3de67d6d02e7",
+    "main_working_tree_clean": false,
+    "main_dirty_status_count": 61,
+    "main_dirty_entries": [
+      "M backend/alembic/env.py",
+      " M backend/app/accounts/router.py",
+      " M backend/app/main.py",
+      " M backend/app/persistence/db.py",
+      " M backend/tests/test_postgres_integration.py",
+      " M frontend/package-lock.json",
+      " M frontend/package.json",
+      " M frontend/src/App.tsx",
+      " M frontend/src/components/AxoErrorExperience.tsx",
+      " M frontend/src/components/SimulationWorkspace.tsx",
+      " M frontend/src/components/WorkspaceTabBar.tsx",
+      " M frontend/src/components/axo-runtime-recovery.test.tsx",
+      " M frontend/src/components/icons.tsx",
+      " M frontend/src/components/phase-b-views.test.tsx",
+      " M frontend/src/state/history.ts",
+      " M frontend/src/state/store.ts",
+      " M frontend/src/styles/global.css",
+      " M frontend/vite.config.ts",
+      "?? backend/alembic/versions/e1b4c9d7a2f8_add_shared_simulations_table.py",
+      "?? backend/app/persistence/sharing_models.py",
+      "?? backend/app/sharing/",
+      "?? backend/tests/test_simulation_sharing.py",
+      "?? docs/evaluation/geometry/runs/admin-ui-polish/alignment_before_and_cls_trace.json",
+      "?? docs/evaluation/geometry/runs/admin-ui-polish/closure_after_diagnostics.json",
+      "?? docs/evaluation/geometry/runs/admin-ui-polish/closure_before_diagnostics.json",
+      "?? docs/evaluation/geometry/runs/admin-ui-polish/ds_after_diagnostics.json",
+      "?? docs/evaluation/geometry/runs/admin-ui-polish/ds_before_diagnostics.json",
+      "?? docs/evaluation/geometry/runs/admin-ui-polish/final_closure_playwright_diagnostics.json",
+      "?? docs/evaluation/geometry/runs/admin-ui-polish/hero_auth_motion/auth_route_transitions_trace.zip",
+      "?? docs/evaluation/geometry/runs/admin-ui-polish/interaction_metrics_after.json",
+      "?? docs/evaluation/geometry/runs/admin-ui-polish/interaction_metrics_before.json",
+      "?? docs/evaluation/geometry/runs/admin-ui-polish/pg_bulk_transaction_receipts.json",
+      "?? docs/evaluation/geometry/runs/admin-ui-polish/refinement_after_diagnostics.json",
+      "?? docs/evaluation/geometry/runs/admin-ui-polish/refinement_before_diagnostics.json",
+      "?? docs/evaluation/geometry/runs/admin-ui-polish/screenshots/after/",
+      "?? docs/evaluation/geometry/runs/admin-ui-polish/screenshots/after_closure/",
+      "?? docs/evaluation/geometry/runs/admin-ui-polish/screenshots/after_ds/",
+      "?? docs/evaluation/geometry/runs/admin-ui-polish/screenshots/after_refinement/",
+      "?? docs/evaluation/geometry/runs/admin-ui-polish/screenshots/after_round2/",
+      "?? docs/evaluation/geometry/runs/admin-ui-polish/screenshots/after_stabilization/",
+      "?? docs/evaluation/geometry/runs/admin-ui-polish/screenshots/before/",
+      "?? docs/evaluation/geometry/runs/admin-ui-polish/screenshots/before_alignment/",
+      "?? docs/evaluation/geometry/runs/admin-ui-polish/screenshots/before_closure/",
+      "?? docs/evaluation/geometry/runs/admin-ui-polish/screenshots/before_ds/",
+      "?? docs/evaluation/geometry/runs/admin-ui-polish/screenshots/before_refinement/",
+      "?? docs/evaluation/geometry/runs/admin-ui-polish/screenshots/before_round2/",
+      "?? docs/evaluation/geometry/runs/admin-ui-polish/screenshots/before_stabilization/",
+      "?? docs/evaluation/geometry/runs/admin-ui-polish/screenshots/final_closure/",
+      "?? docs/evaluation/geometry/runs/admin-ui-polish/stabilization_after_metrics.json",
+      "?? docs/evaluation/geometry/runs/admin-ui-polish/stabilization_before_diagnostics.json",
+      "?? docs/evaluation/geometry/runs/admin-ui-polish/visual_metrics_after.json",
+      "?? docs/evaluation/geometry/runs/admin-ui-polish/visual_metrics_before.json",
+      "?? docs/evaluation/geometry/runs/post-merge-cleanup-closure/",
+      "?? docs/evaluation/geometry/runs/simulation-sharing-export/",
+      "?? frontend/public/fonts/",
+      "?? frontend/src/components/ShareSimulationDialog.tsx",
+      "?? frontend/src/components/SharedSimulationView.tsx",
+      "?? frontend/src/components/__tests__/simulation-action-controls.test.tsx",
+      "?? frontend/src/components/__tests__/simulation-sharing.test.tsx",
+      "?? frontend/src/state/__tests__/workspace-navigation-contract.test.tsx",
+      "?? frontend/src/state/sharing.ts"
+    ],
+    "main_ownership_conflict": true,
+    "main_ownership_note": "Active uncommitted changes detected on main worktree (simulation-sharing-export & admin-ui-polish); WT3 agent did NOT touch main worktree per non-interference constraint.",
+    "origin_main_local_ref": "eb46ce6492e4354e53b1b8cc526a3de67d6d02e7",
+    "origin_main_remote_ls": "eb46ce6492e4354e53b1b8cc526a3de67d6d02e7\trefs/heads/main",
+    "main_matches_origin_main": true,
+    "common_merge_base": "7a9dc97bce9118127a933b13cddc2d251e9b5dda",
+    "commits_wt3_ahead_of_main": 179,
+    "commits_main_ahead_of_wt3": 69,
+    "non_destructive_merge_tree_exit_code": 1,
+    "expected_conflict_count": 13,
+    "expected_conflict_lines": [
+      "CONFLICT (content): Merge conflict in backend/app/accounts/router.py",
+      "CONFLICT (content): Merge conflict in backend/app/ai/local_geometry_parser.py",
+      "CONFLICT (content): Merge conflict in backend/app/main.py",
+      "CONFLICT (content): Merge conflict in backend/app/simulation/step_edit_router.py",
+      "CONFLICT (content): Merge conflict in backend/tests/geometry/test_docs_information_architecture.py",
+      "CONFLICT (content): Merge conflict in backend/tests/semantic_program/test_evaluation_candidate.py",
+      "CONFLICT (content): Merge conflict in docs/CODE_INDEX.md",
+      "CONFLICT (content): Merge conflict in docs/evaluation/geometry/runs/hybrid-master-backend-replacement/k1-owner-approval.template.json",
+      "CONFLICT (content): Merge conflict in docs/evaluation/geometry/runs/hybrid-master-backend-replacement/r1-owner-approval.template.json",
+      "CONFLICT (content): Merge conflict in docs/evaluation/geometry/runs/hybrid-master-backend-replacement/s2-owner-approval.template.json",
+      "CONFLICT (content): Merge conflict in docs/evaluation/geometry/runs/publication-safety-remediation/publication_exceptions.json",
+      "CONFLICT (content): Merge conflict in docs/evaluation/semantic-benchmark/EVALUATION_CANDIDATE.json",
+      "CONFLICT (content): Merge conflict in frontend/src/components/AdminWorkspaceView.tsx"
+    ],
+    "worktrees_porcelain_sanitized": [
+      "worktree <REPO_ROOT>",
+      "HEAD eb46ce6492e4354e53b1b8cc526a3de67d6d02e7",
+      "branch refs/heads/main",
+      "",
+      "worktree <REPO_ROOT>/.superpowers/worktrees/dynamic-construction-planner-model2",
+      "HEAD e9edbd96949af6270c0b9c93b3bba7457c2ac1be",
+      "branch refs/heads/feat/geometry-capability-expansion",
+      "",
+      "worktree <REPO_ROOT>/.superpowers/worktrees/local-first-geometry-understanding",
+      "HEAD 38c6efbdb439723fbdb56d826677d16e69dada9b",
+      "branch refs/heads/feat/local-first-geometry-understanding",
+      "",
+      "worktree <REPO_ROOT>/.superpowers/worktrees/model1-text-capability-performance",
+      "HEAD c05c1c8862c3e5941ed2c61efb3d15ae0b897a7f",
+      "branch refs/heads/feat/model1-text-capability-performance",
+      "",
+      "worktree <REPO_ROOT>/.superpowers/worktrees/simulation-intent-slm-recovery",
+      "HEAD a52dbc20c2d980ae4e91206166cb301bf1c765c3",
+      "branch refs/heads/feat/axo-coordinated-hybrid-integration"
+    ],
+    "docker_containers_observed": [
+      "a920d773007e\talgo-sim-backend\talgo-sim-backend-1\tUp 7 hours (healthy)",
+      "5170aa6c4ed1\tpostgres:16-alpine\talgo-sim-db-1\tUp 11 hours (healthy)"
+    ],
+    "active_stray_test_processes": 0
+  },
+  "effective_runtime_defaults": {
+    "CACHE_VERSION": "165",
+    "ROUTE_D_CACHE_POLICY": "165:route-d:dyn:3e9d4e050e75",
+    "effective_route_d_cache_policy": "165:route-d:dyn:3e9d4e050e75",
+    "HYBRID_ROUTE_MODE": "local-only-scoped",
+    "valid_hybrid_route_modes": [
+      "staging-replay",
+      "local-slm",
+      "offline-lab",
+      "local-only-scoped",
+      "local-only-general"
+    ],
+    "AXO_DYNAMIC_CONSTRUCTION_MODE": "experimental",
+    "AXO_CONSTRUCTION_SEARCH_ENGINE": "optimized",
+    "AXO_CONSTRUCTION_EXECUTION": "process",
+    "AXO_CONSTRUCTION_ROUTES": "off",
+    "AXO_MODEL2_ADVISOR_MODE": "trained_policy",
+    "AXO_MODEL2_POLICY_PATH": "app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json",
+    "AXO_MODEL2_POLICY_SHA256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+    "AXO_MODEL2_POLICY_FIRST_PLAN_ONLY": "1",
+    "AXO_MODEL2_POLICY_STALL_EXPANSIONS": "24",
+    "AXO_MODEL2_POLICY_SHARE_OPERATOR_RESULTS": "1",
+    "model2_default_load_verified": true,
+    "m0_fallback_note": "If AXO_MODEL2_ADVISOR_MODE=off or artifact missing/tampered/incompatible, planner falls back deterministically to M0."
+  }
+}

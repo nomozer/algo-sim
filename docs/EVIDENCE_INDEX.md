@@ -1,3 +1,18 @@
+## WAVE_ID = AXO_CANDIDATE_165_RELEASE_SECURITY_AND_MAIN_INTEGRATION_PREP
+
+- `RUN_ID` = candidate-165-release-security-main-integration
+- `REPORT` = docs/evaluation/geometry/runs/candidate-165-release-security-main-integration/FINAL_MASTER_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/candidate-165-release-security-main-integration
+- `START_BASE` = a52dbc20c (WT3 Candidate 165 finalized clean HEAD)
+- `CODE_COMMIT` = pending-release-closure-commit (0 changes to frozen Candidate 165 product files; synced exact 17 already-Owner-approved entries from 07c7a705c into publication_exceptions.json + release security/payload/backup/gate/handoff deliverables)
+- `CLASSIFICATION` = OWNERSHIP_AUDIT + CANDIDATE_165_PRESERVATION + PUBLICATION_EXCEPTION_RECONCILIATION + GIT_PAYLOAD_AUDIT + MODEL_ARTIFACT_PRESERVATION + PRE_MERGE_RELEASE_GATE_BLOCKED + SESSION2_BASELINE_HANDOFF
+- `PRODUCT_CHANGE` = NO (all 153 Candidate 165 measured files, AxoV9/AxoV7 weights, and Model 2 V5 artifact untouched; NO merge, NO push, NO deploy executed)
+- `MODEL_REQUEST_COUNT` = 0 external (0 Gemini calls, $0.00 spend; local product execution probe on 26 bridge-skipped + 7 projection + 6 curved cases using AxoV9 + Arm_C_Runtime_Adaptive_V5 only)
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = BASELINE_165_VERIFICATION.json; PUBLICATION_EXCEPTION_RECONCILIATION.json; OWNER_SECURITY_DECISION_PACKAGE.md; PUBLICATION_PAYLOAD_AUDIT.json; MODEL_EXTERNAL_BACKUP_REPORT.json; PRE_MERGE_RELEASE_GATE.json; MAIN_INTEGRATION_REPORT.md; POST_MERGE_FULL_T3_REPORT.json; FINAL_PUBLICATION_SAFETY_REPORT.json; REMOTE_PUSH_RECEIPT.json; SESSION2_BASELINE_HANDOFF.md; FINAL_MASTER_REPORT.md; AGENT_HANDOFF_STATE.md; run.json
+- `LIMITATIONS` = PUBLICATION_READY=BLOCKED (campaign diff --range 6da4aeb10..HEAD=0 PASS, but --head=240 [12 branch traceback logs] and --range origin/main..HEAD=241 [incl. PUB-016 backend/.env.example fa87951a8d UNKNOWN_REQUIRES_OWNER, 8 synthetic test fixtures, 13 PY_TRACEBACK logs, blob 32ee88c2] stay BLOCKED); MAIN_WORKTREE_DIRTY_OWNERSHIP_CONFLICT (61 uncommitted entries on main eb46ce649); 13 merge-tree conflicts across 69/179 divergence; EXTERNAL_BACKUP_NOT_CONFIGURED (8.036 GiB package spec ready, base_hf/Qwen3-0.6B verified present on disk while v9_trainer_state.pt absent); MAIN_INTEGRATION_COMPLETE=NO; POST_MERGE_FULL_T3_PASS=NOT_EXECUTED; REMOTE_MAIN_PUBLISHED=NO (Vercel hoclieu.tech auto-deploy warning on push origin main); EXTERNAL_INDEPENDENT_VALIDATION=NOT_MEASURED
+
 ## WAVE_ID = AXO_LOCAL_NATIVE_FINALIZATION_LEARNED_POLICY_ADOPTION
 
 - `RUN_ID` = local-native-finalization-learned-policy-adoption

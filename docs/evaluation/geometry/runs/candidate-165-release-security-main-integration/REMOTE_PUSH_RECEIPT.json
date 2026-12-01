@@ -1,0 +1,23 @@
+{
+  "schema_version": "axo-remote-push-receipt/1",
+  "generated_at_utc": "2026-12-01T11:57:24Z",
+  "status": "NOT_AUTHORIZED",
+  "executed": false,
+  "blocked": true,
+  "push_succeeded": false,
+  "remote_main_verified": false,
+  "production_deployed": false,
+  "observed_live_origin_main_sha": "eb46ce6492e4354e53b1b8cc526a3de67d6d02e7",
+  "blocking_reasons": [
+    "PUBLICATION_READY = BLOCKED",
+    "MAIN_INTEGRATION_COMPLETE = NO (BLOCKED)",
+    "POST_MERGE_FULL_T3_PASS = NOT_EXECUTED",
+    "EXTERNAL_BACKUP_NOT_CONFIGURED",
+    "OWNER_PUSH_AUTHORIZATION = NOT_GRANTED"
+  ],
+  "cicd_auto_deploy_warning": {
+    "vercel_auto_deploy_on_main_push": false,
+    "source_doc": "docs/architecture/VERCEL_FRONTEND_DEPLOYMENT_RUNBOOK.md",
+    "warning": "Pushing to origin/main automatically triggers a Vercel production frontend build/deploy for project hoclieu.tech (Root Directory: frontend, Production Branch: main). Because this mission does NOT authorize production deployment, Owner must explicitly confirm/hold Vercel auto-deploy before any future push authorization."
+  }
+}

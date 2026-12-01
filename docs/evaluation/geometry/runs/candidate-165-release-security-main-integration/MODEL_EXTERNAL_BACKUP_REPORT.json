@@ -1,0 +1,375 @@
+{
+  "schema_version": "axo-model-external-backup-report/1",
+  "generated_at_utc": "2026-12-01T11:56:08Z",
+  "external_backup_status": "EXTERNAL_BACKUP_NOT_CONFIGURED",
+  "external_backup_verified": false,
+  "local_backup_restore_drill": {
+    "schema": "axo-model-backup-restore-report/1",
+    "tested_at_utc": "2026-12-01T11:56:07.925412Z",
+    "external_backup_status": "EXTERNAL_BACKUP_NOT_CONFIGURED",
+    "local_backup_restore_drill": "PASS",
+    "originals_modified": false,
+    "temp_dir_cleaned": true,
+    "restored_sha256_verified": {
+      "model1_v9": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "model1_v7": "36e784d135627225e0b9c11b097c9a36222ee1e0e3f6f1d6116cc3060ac5e148",
+      "model2_v5": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+      "model2_v3_s1": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa"
+    },
+    "model1_restored_smoke": {
+      "ok": true,
+      "results": null
+    },
+    "model1_rollback_drill": {
+      "rolled_back_to": "qwen3-0.6b-axo-v7-q4_k_m",
+      "reactivated": "qwen3-0.6b-axo-v9-q4_k_m"
+    },
+    "model2_restored_loader_and_score": {
+      "model_id": "axo-construction-policy@v5",
+      "file_sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+      "feature_dim": 86,
+      "sample_scores": [
+        -1.500114,
+        -2.7945
+      ]
+    },
+    "model2_legacy_v3_s1_fail_closed": {
+      "status": "FAILED_CLOSED_AS_EXPECTED",
+      "error": "INCOMPATIBLE_FEATURE_SCHEMA: construction-policy-features/1"
+    }
+  },
+  "model1_preservation": {
+    "axov9_q4_k_m": {
+      "path": "%LOCALAPPDATA%\\axo-slm\\models\\qwen3-0.6b-axo-v9-q4_k_m\\Qwen3-0.6B-AxoV9-Q4_K_M.gguf",
+      "status": "PRESENT",
+      "size_bytes": 396704736,
+      "sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "expected_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "sha256_match": true,
+      "role": "finetuned",
+      "is_active": true
+    },
+    "axov7_q4_k_m_rollback": {
+      "path": "%LOCALAPPDATA%\\axo-slm\\models\\qwen3-0.6b-axo-v7-q4_k_m\\Qwen3-0.6B-AxoV7-Q4_K_M.gguf",
+      "status": "PRESENT",
+      "size_bytes": 396704736,
+      "sha256": "36e784d135627225e0b9c11b097c9a36222ee1e0e3f6f1d6116cc3060ac5e148",
+      "expected_sha256": "36e784d135627225e0b9c11b097c9a36222ee1e0e3f6f1d6116cc3060ac5e148",
+      "sha256_match": true,
+      "role": "finetuned",
+      "is_active": false
+    },
+    "base_qwen3_0_6b_q4_k_m": {
+      "path": "%LOCALAPPDATA%\\axo-slm\\models\\qwen3-0.6b-q4_k_m\\Qwen3-0.6B-Q4_K_M.gguf",
+      "status": "PRESENT",
+      "size_bytes": 396705472,
+      "sha256": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+      "expected_sha256": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+      "sha256_match": true,
+      "role": "primary",
+      "is_active": false
+    },
+    "base_qwen2_5_0_5b_q4_k_m": {
+      "path": "%LOCALAPPDATA%\\axo-slm\\models\\qwen2.5-0.5b-instruct-q4_k_m\\qwen2.5-0.5b-instruct-q4_k_m.gguf",
+      "status": "PRESENT",
+      "size_bytes": 491400032,
+      "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+      "expected_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+      "sha256_match": true,
+      "role": "comparator",
+      "is_active": false
+    },
+    "runtime_archives": {
+      "win-cpu-x64": {
+        "path": "%LOCALAPPDATA%\\axo-slm\\archives\\llama-b12470-bin-win-cpu-x64.zip",
+        "status": "PRESENT",
+        "size_bytes": 25272394,
+        "sha256": "fc83371644b501647c253ca1e42277795eca7ed15851a218b20294275b45d67f",
+        "expected_sha256": "fc83371644b501647c253ca1e42277795eca7ed15851a218b20294275b45d67f"
+      },
+      "ubuntu-x64": {
+        "path": "%LOCALAPPDATA%\\axo-slm\\archives\\llama-b12470-bin-ubuntu-x64.tar.gz",
+        "status": "PRESENT",
+        "size_bytes": 23536192,
+        "sha256": "84a3de67737ca598ebda239d475d21518e794db9dcf327f418b18487bd8b0261",
+        "expected_sha256": "84a3de67737ca598ebda239d475d21518e794db9dcf327f418b18487bd8b0261"
+      }
+    },
+    "training_and_lora_adapters": {
+      "base_hf_local_dir": {
+        "path": "%LOCALAPPDATA%\\axo-slm\\adapters\\base_hf",
+        "status": "MISSING"
+      },
+      "v7_lora_best": {
+        "path": "%LOCALAPPDATA%\\axo-slm\\adapters\\qwen3-0.6b-axo-v7-lora\\best\\adapter_model.safetensors",
+        "status": "PRESENT",
+        "size_bytes": 40422168,
+        "sha256": "632d4b493e36dd19f9cf1502b76538dec70fe2863518453d4e23ae9d0f7c6d03"
+      },
+      "v7_trainer_state": {
+        "path": "%LOCALAPPDATA%\\axo-slm\\adapters\\qwen3-0.6b-axo-v7-lora\\trainer_state.pt",
+        "status": "PRESENT",
+        "size_bytes": 81074202,
+        "sha256": "2090ea90507dea64f6b24ffa488f69451183e30d814386921a5d92ca916a92a5"
+      },
+      "v7_f16_gguf": {
+        "path": "%LOCALAPPDATA%\\axo-slm\\gguf_build\\Qwen3-0.6B-AxoV7-F16.gguf",
+        "status": "PRESENT",
+        "size_bytes": 1198182368,
+        "sha256": "ee3b965b375d9e0fd4a2b643277ae24ccdd49298409abf9317015fdf1a3e9a56"
+      },
+      "v9_lora_best": {
+        "path": "%LOCALAPPDATA%\\axo-slm\\adapters\\qwen3-0.6b-axo-v9-lora\\best\\adapter_model.safetensors",
+        "status": "PRESENT",
+        "size_bytes": 40422168,
+        "sha256": "6b200e4c867e72cb4129c5cb03ec2e80959a0c62b8bc033a0ba5e6de817518b3"
+      },
+      "v9_trainer_state": {
+        "path": "%LOCALAPPDATA%\\axo-slm\\adapters\\qwen3-0.6b-axo-v9-lora\\trainer_state.pt",
+        "status": "MISSING",
+        "size_bytes": null,
+        "sha256": null
+      },
+      "v9_f16_gguf": {
+        "path": "%LOCALAPPDATA%\\axo-slm\\gguf_build\\Qwen3-0.6B-AxoV9-F16.gguf",
+        "status": "PRESENT",
+        "size_bytes": 1198182368,
+        "sha256": "5b807d13cadc005f454495ef46e4d6b4e3368dc31658bea0817afe2964aa47ca"
+      },
+      "v7_train_jsonl": {
+        "path": "%LOCALAPPDATA%\\axo-slm\\training\\datasets\\train.jsonl",
+        "status": "PRESENT",
+        "size_bytes": 2260430,
+        "sha256": "5dbdb22f0e9354f3ccc3197fafe65b395d1ab3391a2c77cc5c428034b5ffe42c"
+      },
+      "v7_val_jsonl": {
+        "path": "%LOCALAPPDATA%\\axo-slm\\training\\datasets\\val.jsonl",
+        "status": "PRESENT",
+        "size_bytes": 623326,
+        "sha256": "cb2f729b83250e1f007c0f214cb0bf72c677d85aaedd5ea699dc5d2f76050e9c"
+      },
+      "v9_train_jsonl": {
+        "path": "%LOCALAPPDATA%\\axo-slm\\training\\datasets_v9\\train_v9.jsonl",
+        "status": "PRESENT",
+        "size_bytes": 2334061,
+        "sha256": "4432a5c7bb470750df84c5d8eaa1cde9212849e1cd0f354af8954aa05a882342"
+      },
+      "v9_val_jsonl": {
+        "path": "%LOCALAPPDATA%\\axo-slm\\training\\datasets_v9\\val_v9.jsonl",
+        "status": "PRESENT",
+        "size_bytes": 621494,
+        "sha256": "86e25ae9561ff878fe2a453ed40d4f80f5721e742935c6e7534170710bdc42e8"
+      },
+      "convert_script": {
+        "path": "%LOCALAPPDATA%\\axo-slm\\training\\tools\\convert_hf_to_gguf_b12470.py",
+        "status": "PRESENT",
+        "size_bytes": 14871,
+        "sha256": "297502d115010e97b996e20dc9cdcfc90ee293df9b616259e5a646b64f410630"
+      }
+    },
+    "merged_fp16_dirs": {
+      "v7_fp16": {
+        "exists": true,
+        "files": 9,
+        "bytes": 1208033173
+      },
+      "v9_fp16": {
+        "exists": true,
+        "files": 9,
+        "bytes": 1208033173
+      }
+    },
+    "two_previously_reported_missing_items": {
+      "base_hf_local_dir": {
+        "actual_disk_status": "PRESENT_AT_BASE_HF_QWEN3_0_6B",
+        "actual_path": "%LOCALAPPDATA%\\axo-slm\\base_hf\\Qwen3-0.6B",
+        "model_safetensors_bytes": 1503300328,
+        "model_safetensors_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "total_files": 20,
+        "total_bytes": 1519211710,
+        "why_inventory_reported_missing": "manage_model_artifacts.py:138 checks %LOCALAPPDATA%\\axo-slm\\adapters\\base_hf while base HuggingFace files reside at %LOCALAPPDATA%\\axo-slm\\base_hf\\Qwen3-0.6B (script left unmodified in this release wave to avoid mutating frozen baseline).",
+        "impact_on_v9_weights_or_serving": "ZERO impact; base weights and merged weights are both intact on disk."
+      },
+      "v9_trainer_state_pt": {
+        "actual_disk_status": "MISSING",
+        "expected_path": "%LOCALAPPDATA%\\axo-slm\\adapters\\qwen3-0.6b-axo-v9-lora\\trainer_state.pt",
+        "synthetic_trainer_state_fabricated": false,
+        "impact": "Exact mid-epoch optimizer/scheduler state resume of the historical V9 LoRA training run is not possible without re-initializing optimizer state. ZERO impact on AxoV9 inference, F16 GGUF conversion, final LoRA adapter weights (v9-lora/best and epoch_1..3 present), or starting any future V10 LoRA run from base_hf/Qwen3-0.6B or v9-lora/best."
+      }
+    }
+  },
+  "model2_preservation": {
+    "shipped_active_default_v5": {
+      "path": "backend\\app\\simulation\\construction\\policy_artifacts\\axo-construction-policy-v5.json",
+      "status": "PRESENT",
+      "size_bytes": 35804,
+      "sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb"
+    },
+    "legacy_fail_closed_v3_s1": {
+      "path": "backend\\app\\simulation\\construction\\policy_artifacts\\axo-construction-policy-v3_s1.json",
+      "status": "PRESENT",
+      "size_bytes": 6572,
+      "sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa"
+    },
+    "feature_schema": "construction-policy-features/1 (86-dim)",
+    "operator_contract": "a6dd514b48a50638",
+    "v1_to_v4_historical_models_count": 27,
+    "v5_integrated_models_count": 30,
+    "datasets_count": 13,
+    "problems_dir_present": true,
+    "experience_logs_present": true,
+    "v1_to_v4_models_sha256": {
+      "g_handcrafted": "691cb25b33986d9d59c5f259e97d635435cb2386503c77f2e9a5c03cfd47f001",
+      "v1": "f4885ed2ef1e8857ad26e24c35fb1ba673d6baa2ed762f89a28e8f6e73b27446",
+      "v2": "c1a8c25fe9eab87fb850491716dc5a6a91b2dbc0364cc371dfc230593fef9f85",
+      "v2_ctg": "cbaab9e253dbe8caf19e8ea491dd529c6040231b3231cf2b5365ada73cea1717",
+      "v2_datactl": "35c181f638415c14121b1bad435f5dac37aeaac2658267927a3dc7501026b44f",
+      "v2_negated": "b167ddc7866874a213ee460f2c8e6e633b1991dc0d49f5df0176cbe8ebcb222f",
+      "v3_ctg": "091c726589f34a73ec5c2caf59e9f9f5388806d381f4d9b2920805a689d16121",
+      "v3_s1": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa",
+      "v3_s2": "78b93009f12184d4e2585cd3860b1666b6766531db0c1b77d4c558779b1d131e",
+      "v3_s3": "7021dadc707511a2d9dc1b1508e3984d7c489fb017187ad9882e458a9ba9c352",
+      "v3ctl_s1": "2f1b89358b499cfbda3b624940ac2c637fa709773acf3902842fa80b3eb8631b",
+      "v3ctl_s2": "dafc9cf8ba87203204ca47a46beaa691bd37837328758a6cbe37f93308ffa8df",
+      "v3ctl_s3": "44b2aa456f6427115a867e3d6d74b027b002956a0aa38ed252c719d6d4ed97e1",
+      "v4_ctl_lin": "7dccccd1d7d1c3fa10a4633014583013e79346d1fa80294406e5cca4773c6d87",
+      "v4_ctl_mlp16": "eb740554f89cafdbf44f7cc49dfb3ba81e9234ae7d826914ee27f367d9c10c59",
+      "v4_iter0_lin": "30cbe9bd9942437689b97e956f0ab42d9331c7962cc22dc2da87ce587b57be24",
+      "v4_iter1_lin": "c5e3bfb22f905ce017769a180f2d4e514bf21f95f308f878a6037256f14ee103",
+      "v4_iter2_lin": "cbd79c6da3cb62cccb823515d157da03853597096708e2f0fd37095eda9c5fac",
+      "v4_lin_s1": "f50c2a3b16ffb3ec2e08c7fcab228cc0e80d3c0edfec0d0d5708a078247959b6",
+      "v4_lin_s2": "c4468206df88fcf870de7909476ad1cbd2021b36f555e185ea33112e0ab757c3",
+      "v4_lin_s3": "24e01998aa59466669aa3514eb1e10f8bcb0192e102f2a6e51dfb30214172fd3",
+      "v4_mlp16_s1": "dcedf67a488ae17901908956e60c201648aa1689d02918492011390da3f03a1b",
+      "v4_mlp16_s2": "4be48a7d9fdf81adff963f8d994e6b36ad05044d5315761a5fdb4f0d4e43e472",
+      "v4_mlp16_s3": "606a70807a42625770b669950725c3ebead7c6bd8c2e06cc1e9cc7181cb8dfce",
+      "v4_pv16_s1": "52de6197a66939180a52bc8202aac22da0663b663170587c79cb82ea714fec58",
+      "v4_pv16_s2": "6fed6becd014cf2ecb51bb858bce5dfb73acc0d159bd69951e4e32ade09df3b4",
+      "v4_pv16_s3": "48303a9d4ea6a469b16ef7ae6c3f6eafdff428ecf1a70f1f86a6b5729c9cbf3b"
+    },
+    "v5_integrated_models_sha256": {
+      "v5_corr1_lin_warm_s1": "969bf02fe7fc6b4f2fd1bffdd979a119695ff15873522b8fe80769785207dd51",
+      "v5_corr1_lin_warm_s2": "bab9e4ed1ee6eea772a8efabb50b9859e5defa121645de7b23b5cddbf79f395f",
+      "v5_corr1_lin_warm_s3": "ce839badc68d59c82d8bd30ae2722f8439105c209d4137d8f46e3f5048e43c12",
+      "v5_corr1_mlp16_s1": "b846fcdd47e92f8739b0ed720edf442404e96aa03b71867f09dd4ca2cc71251a",
+      "v5_corr1_mlp16_s2": "db90d74068421d920a39e98752f06619dcc2f00e2c12825803625b2da0e906d9",
+      "v5_corr1_mlp16_s3": "4b2cefb50169eb45ba84c5bd287e00c5d2cccef8ea8b2eee07bab32b84ef1ccb",
+      "v5_corr2_lin_warm_s1": "87b0e0f7fd1309f2e1ff378cc13d278475a9f18fca983ef5dd71d6d48702fe67",
+      "v5_corr2_lin_warm_s2": "c4c8f1c83de1495541d7e49f0d8d60a14e50b99cf12a6da5591daae4096cbef6",
+      "v5_corr2_lin_warm_s3": "985d7aa7823c6ccec3d226199471c1ba683a332e4e1655d5688f99a6c502d0b2",
+      "v5_corr2_mlp16_s1": "1f8af43a1188a005bf98a0299e27654aa9071e00e9893b9a7d472fdb43f9d4ca",
+      "v5_corr2_mlp16_s2": "bcef8030730f2c2002c943632f7a3996a8ce5ed2dddee661e1892bbcea7fe2ed",
+      "v5_corr2_mlp16_s3": "a4dc391c9088127c0c75f5368fc2130c982bfac2ed3171a998c5fce8506e1ac3",
+      "v5_r1_lin_lr0005_ctg00_s1": "d8c696b1e65fa7157b1d40b580448f7274385611bbc058d93264eead34ec721d",
+      "v5_r1_lin_lr0005_ctg00_s2": "eb04f331af8f45c27ae7eb877ea4007988716b05924f4871b09eee31dbb899c5",
+      "v5_r1_lin_lr0005_ctg00_s3": "b55e5e518a64fe4f3bd5331d501338447de5269bd82b89a3e4c81fe01f5d88d7",
+      "v5_r1_lin_lr0005_ctg05_s1": "393ba7fceba4577df8fda32bccbe3f5a94de1190242ebe8e8dbdf2335def0580",
+      "v5_r1_lin_lr0005_ctg05_s2": "21faed6a2188082e7b088862ef6db4abbbe2e3237cf25c7836c0601db3c17273",
+      "v5_r1_lin_lr0005_ctg05_s3": "e7827e8cb0289469f682ad46b28c1fb9009a446b96e123b0d42822e497866f65",
+      "v5_r1_lin_lr001_ctg00_s1": "1b65e3cdbc695869fc84b77b1b49c5224d8e6f703fe941c9363e41e926d6e16d",
+      "v5_r1_lin_lr001_ctg00_s2": "6a5c53ed8c614a5a986b75a52a20bb81f46acbb265f3c120a9e0bb5bbecc9055",
+      "v5_r1_lin_lr001_ctg00_s3": "fd213c4b68c601403f4580506f186613f1341a797222bde682d41f3286d74676",
+      "v5_r1_lin_lr001_ctg05_s1": "03ffc7ced338b52a580cec836b1f918ed63c8ef6a3ee15873d0357cd6cab7306",
+      "v5_r1_lin_lr001_ctg05_s2": "867e8143bddd4d331f6d712b9b778c2f1a8936cb271545fe4370288bf7846131",
+      "v5_r1_lin_lr001_ctg05_s3": "1510151a20de0b150e7661a773ec8a19a5fb30a7162b41b72c8142f75a392b20",
+      "v5_r1_mlp16_lr0003_ctg05_s1": "6f84d2ea12aacdc4f3be8c29269403044f32f0476013a445b6378ebbd72fea7c",
+      "v5_r1_mlp16_lr0003_ctg05_s2": "2a174e038a356fd75292b940bfeb045ed52932c3747be2c23f1fef006fbff31f",
+      "v5_r1_mlp16_lr0003_ctg05_s3": "241b033b1b2e70820cbf5467287520b1da39ce24d57dfa305ee7070f74d79a15",
+      "v5_r1_mlp16_lr0005_ctg05_s1": "234fd789604059311248679802e16d21d8035396b00f9c35edda02ea72442b91",
+      "v5_r1_mlp16_lr0005_ctg05_s2": "c2a4c7901cabdfa4d9e496433d52f33d2b8a480e5f28c54b70ee0f42213ba890",
+      "v5_r1_mlp16_lr0005_ctg05_s3": "c331daf32b3ac39f7acdcad750ccfdedaa215423fe60078cb1e7aa93d8a88632"
+    },
+    "datasets_sha256": {
+      "control_v3": "d54a3bc100d4beaa4e8aed328e9d0aa5738da99f46d22c015441b9aa406fad4e",
+      "corrections_v1": "fba8ebbb7ffacd774ca6ba48b24287588a9ed57fda7be641bdcc04799b73d810",
+      "corrections_v2": "863a51142b687b4024f8d841b927520a773733a32f81d09ec4d2fb179d0a4939",
+      "dev2_labels": "ce10faa5757246785673b9a648007fc56de4f391dece721c133b4e0f2ccf1bd1",
+      "dev_v1": "dfe664a1fd1274228453efb4b6efda07aea4f79ee4e19893552e897d0cc46d1a",
+      "test2_labels": "585943573f75022fa48029700e24024b4dd57b59a41cb5c11718a28b0c7f245c",
+      "test_labels": "67bedca0b573838ad15d48f5c64a0ed05ca0bd4c76f97bc98295fa8b94c81d9d",
+      "train_v1": "729b7c41d7bdcc05bd70013569340d6b710620a2b1d482c4254d7fe0de54b1dd",
+      "train_v1_recheck": "d359d25d1f869eb3fc39e0e3e00b5119342a3adbbf2aa347dedee5ca5c7d43c0",
+      "train_v2": "a5e0aff4e6a070faaa5cfb5dfb59201ce37ff5ac1d031f699e67fb5340ca544c",
+      "train_v2_datactl": "1a5e135df68c18c26def4a350264c26c7105c07499158280a2ae34c2473a28c3",
+      "train_v3": "f0e57a10ea90b0d2b8ee8a5ed370d3769596da988c052a04a17d75dcf464cb2d",
+      "train_v3_control": "014cf683ca7741518e6206b0a80d1f82d3f1f0b52e6e307c1d8df4ecb59412ca"
+    },
+    "weights_or_format_mutated": false
+  },
+  "off_host_backup_package_spec": {
+    "package_components": {
+      "models": {
+        "exists": true,
+        "files": 14,
+        "bytes": 1716865148
+      },
+      "gguf_build_f16": {
+        "exists": true,
+        "files": 2,
+        "bytes": 2396364736
+      },
+      "adapters_lora": {
+        "exists": true,
+        "files": 47,
+        "bytes": 405248569
+      },
+      "base_hf_qwen3_0_6b": {
+        "exists": true,
+        "files": 20,
+        "bytes": 1519211710
+      },
+      "merged_hf_fp16": {
+        "exists": true,
+        "files": 21,
+        "bytes": 2416135105
+      },
+      "archives_llama_cpp_win_ubuntu": {
+        "exists": true,
+        "files": 2,
+        "bytes": 48808586
+      },
+      "training_datasets_and_tools": {
+        "datasets": {
+          "exists": true,
+          "files": 2,
+          "bytes": 2883756
+        },
+        "datasets_v9": {
+          "exists": true,
+          "files": 2,
+          "bytes": 2955555
+        },
+        "tools": {
+          "exists": true,
+          "files": 1,
+          "bytes": 14871
+        }
+      },
+      "model2_policy_research_store": {
+        "exists": true,
+        "files": 175,
+        "bytes": 119836046
+      },
+      "shipped_repo_policy_artifacts": {
+        "exists": true,
+        "files": 2,
+        "bytes": 42376
+      }
+    },
+    "total_backup_payload_bytes": 8628366458,
+    "total_backup_payload_gib": 8.036,
+    "unified_manifest_entries_count": 33,
+    "policy_constraints": [
+      "Do NOT upload weights to unapproved third-party services.",
+      "Do NOT treat a copy on the same local disk as an off-host backup.",
+      "Wait for Owner-provided off-host target (external drive, independent host, or approved private object store) or explicit Owner waiver separating Git publication from external backup."
+    ],
+    "post_destination_restore_verification_commands": [
+      "python backend/scripts/manage_model_artifacts.py --out-dir <TEMP_DIR> --verify-backup-restore",
+      "Verify SHA-256 of restored Qwen3-0.6B-AxoV9-Q4_K_M.gguf (73f1484b...), AxoV7 (36e784d1...), and axo-construction-policy-v5.json (bd190eae...)",
+      "Model 1 inference smoke + AxoV9 <-> AxoV7 rollback drill",
+      "Model 2 V5 load + 86-dim scoring + M0 fallback + V3_S1 69-dim fail-closed check",
+      "Manifest compatibility check via UNIFIED_MODEL_ARTIFACT_MANIFEST.json"
+    ]
+  }
+}

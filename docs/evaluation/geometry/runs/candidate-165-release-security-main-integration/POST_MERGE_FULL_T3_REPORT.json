@@ -1,0 +1,24 @@
+{
+  "schema_version": "axo-post-merge-full-t3-report/1",
+  "generated_at_utc": "2026-12-01T11:57:24Z",
+  "status": "NOT_EXECUTED",
+  "reason": "BLOCKED_PRE_MERGE_GATE (merge into main not authorized and blocked by publication safety, dirty main worktree ownership conflict, external backup status, and 13 divergence conflicts)",
+  "actual_merge_commit": null,
+  "historical_wt3_candidate_165_full_t3_not_substituted_for_merged_main": true,
+  "note": "Per Section XXIII, merging main's 69 commits (which touch main.py, local_geometry_parser.py, registry.py, step_edit_router.py, accounts/router.py) will alter the post-merge product tree relative to standalone Candidate 165 (e22083487: 15,843/0 passed). Post-merge Full T3 MUST be executed freshly on the clean merged main commit.",
+  "mandatory_13_checks_required_post_merge": [
+    "1. Backend full pytest",
+    "2. Frontend Vitest",
+    "3. Frontend production build",
+    "4. Demo replay (5/5 + 1/1)",
+    "5. Crash surface (6/6)",
+    "6. Offline Playwright E2E",
+    "7. WebGL/Scene3D validation",
+    "8. Model artifact backup/restore verification",
+    "9. Default un-overridden HTTP runtime acceptance (AxoV9 + Arm_C_Runtime_Adaptive_V5 + M0 fallback)",
+    "10. Linux Docker 4 vCPU / 4 GiB --network none acceptance (with libgomp1)",
+    "11. Cache identity verify (CACHE_VERSION=165)",
+    "12. Historical freezes verify (--verify-historical)",
+    "13. Post-merge publication safety (--head & --range origin/main..HEAD PASS)"
+  ]
+}

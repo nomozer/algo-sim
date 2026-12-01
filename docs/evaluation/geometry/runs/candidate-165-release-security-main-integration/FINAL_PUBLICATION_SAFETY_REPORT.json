@@ -1,0 +1,203 @@
+{
+  "schema_version": "axo-final-publication-safety-report/1",
+  "generated_at_utc": "2026-12-01T11:54:53Z",
+  "head_commit": "a52dbc20c2d980ae4e91206166cb301bf1c765c3",
+  "publication_ready": "BLOCKED",
+  "sync_performed": {
+    "source_commit": "07c7a705c",
+    "exact_entries_synced": 17,
+    "exact_match_fields_verified": [
+      "path",
+      "blob",
+      "sha256",
+      "bytes",
+      "rules",
+      "scope",
+      "owner_decision",
+      "verification",
+      "owner_go"
+    ],
+    "new_approvals_fabricated_by_agent": 0,
+    "test_publication_safety_gate": "13 passed in 9.68s"
+  },
+  "before_17_sync_reference": {
+    "campaign_range_6da4aeb10_HEAD": "SUMMARY scanned=194 messages=15 violations=0 pending_exception=0 verdict=PASS",
+    "head_tree": "SUMMARY scanned=35499 messages=0 violations=336 pending_exception=336 verdict=BLOCKED",
+    "range_main_HEAD": "SUMMARY scanned=1969 messages=179 violations=241 pending_exception=240 verdict=BLOCKED",
+    "range_origin_main_HEAD": "SUMMARY scanned=1969 messages=179 violations=241 pending_exception=240 verdict=BLOCKED"
+  },
+  "after_17_sync_verified_scans": {
+    "campaign_range_6da4aeb10_HEAD": {
+      "command": "python backend/scripts/check_publication_safety.py --range 6da4aeb10..HEAD",
+      "exit_code": 0,
+      "elapsed_s": 1.26,
+      "summary_line": "SUMMARY scanned=194 messages=15 violations=0 pending_exception=0 verdict=PASS",
+      "total_violation_lines": 0,
+      "pending_exception_lines": 0,
+      "unexcepted_violation_lines": 0,
+      "unexcepted_violations": [],
+      "verdict": "PASS"
+    },
+    "head_tree": {
+      "command": "python backend/scripts/check_publication_safety.py --head",
+      "exit_code": 1,
+      "elapsed_s": 211.87,
+      "summary_line": "SUMMARY scanned=35499 messages=0 violations=240 pending_exception=240 verdict=BLOCKED",
+      "total_violation_lines": 240,
+      "pending_exception_lines": 240,
+      "unexcepted_violation_lines": 0,
+      "unexcepted_violations": [],
+      "verdict": "BLOCKED"
+    },
+    "range_main_HEAD": {
+      "command": "python backend/scripts/check_publication_safety.py --range main..HEAD",
+      "exit_code": 1,
+      "elapsed_s": 12.88,
+      "summary_line": "SUMMARY scanned=1969 messages=179 violations=241 pending_exception=240 verdict=BLOCKED",
+      "total_violation_lines": 241,
+      "pending_exception_lines": 240,
+      "unexcepted_violation_lines": 1,
+      "unexcepted_violations": [
+        "VIOLATION rule=HARDCODED_PASSWORD path=docs/evaluation/geometry/runs/production-runtime-default-cutover/tools/run_linux_arm.sh blob=32ee88c2b545aeaba570c755d04ff690fa432d96 line=16"
+      ],
+      "verdict": "BLOCKED"
+    },
+    "range_origin_main_HEAD": {
+      "command": "python backend/scripts/check_publication_safety.py --range origin/main..HEAD",
+      "exit_code": 1,
+      "elapsed_s": 12.11,
+      "summary_line": "SUMMARY scanned=1969 messages=179 violations=241 pending_exception=240 verdict=BLOCKED",
+      "total_violation_lines": 241,
+      "pending_exception_lines": 240,
+      "unexcepted_violation_lines": 1,
+      "unexcepted_violations": [
+        "VIOLATION rule=HARDCODED_PASSWORD path=docs/evaluation/geometry/runs/production-runtime-default-cutover/tools/run_linux_arm.sh blob=32ee88c2b545aeaba570c755d04ff690fa432d96 line=16"
+      ],
+      "verdict": "BLOCKED"
+    }
+  },
+  "origin_main_to_head_violation_breakdown": [
+    {
+      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-2/stderr.log",
+      "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "rules": [
+        "PY_TRACEBACK"
+      ],
+      "exception_status": "PENDING_OWNER_DECISION",
+      "violation_lines": 20
+    },
+    {
+      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-3/stderr.log",
+      "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "rules": [
+        "PY_TRACEBACK"
+      ],
+      "exception_status": "PENDING_OWNER_DECISION",
+      "violation_lines": 20
+    },
+    {
+      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-4/stderr.log",
+      "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "rules": [
+        "PY_TRACEBACK"
+      ],
+      "exception_status": "PENDING_OWNER_DECISION",
+      "violation_lines": 20
+    },
+    {
+      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-5/stderr.log",
+      "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "rules": [
+        "PY_TRACEBACK"
+      ],
+      "exception_status": "PENDING_OWNER_DECISION",
+      "violation_lines": 20
+    },
+    {
+      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-1/stderr.log",
+      "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "rules": [
+        "PY_TRACEBACK"
+      ],
+      "exception_status": "PENDING_OWNER_DECISION",
+      "violation_lines": 20
+    },
+    {
+      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-2/stderr.log",
+      "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "rules": [
+        "PY_TRACEBACK"
+      ],
+      "exception_status": "PENDING_OWNER_DECISION",
+      "violation_lines": 20
+    },
+    {
+      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-3/stderr.log",
+      "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "rules": [
+        "PY_TRACEBACK"
+      ],
+      "exception_status": "PENDING_OWNER_DECISION",
+      "violation_lines": 20
+    },
+    {
+      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-4/stderr.log",
+      "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "rules": [
+        "PY_TRACEBACK"
+      ],
+      "exception_status": "PENDING_OWNER_DECISION",
+      "violation_lines": 20
+    },
+    {
+      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-5/stderr.log",
+      "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "rules": [
+        "PY_TRACEBACK"
+      ],
+      "exception_status": "PENDING_OWNER_DECISION",
+      "violation_lines": 20
+    },
+    {
+      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/receipts/full_t3_7f2291fc7.log",
+      "blob": "7695d497e9c32db3615ac1c300ab91ee09b240b6",
+      "rules": [
+        "PY_TRACEBACK"
+      ],
+      "exception_status": "PENDING_OWNER_DECISION",
+      "violation_lines": 20
+    },
+    {
+      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/receipts/full_t3_7f2291fc7_INVALID_isolated_venv_deleted_mid_run.log",
+      "blob": "adc1a36e1f0d716027723cd58957ba2a6f64bf5a",
+      "rules": [
+        "PY_TRACEBACK"
+      ],
+      "exception_status": "PENDING_OWNER_DECISION",
+      "violation_lines": 20
+    },
+    {
+      "path": "docs/evaluation/geometry/runs/optimized-engine-production-hardening/receipts/full_t3_176c70cda.log",
+      "blob": "4f7e019096048a945e13400f9037a932eeb94b31",
+      "rules": [
+        "PY_TRACEBACK"
+      ],
+      "exception_status": "PENDING_OWNER_DECISION",
+      "violation_lines": 20
+    },
+    {
+      "path": "docs/evaluation/geometry/runs/production-runtime-default-cutover/tools/run_linux_arm.sh",
+      "blob": "32ee88c2b545aeaba570c755d04ff690fa432d96",
+      "rules": [
+        "HARDCODED_PASSWORD"
+      ],
+      "exception_status": "NONE",
+      "violation_lines": 1
+    }
+  ],
+  "blocking_items": {
+    "pending_owner_decision_entries_in_registry": 22,
+    "unregistered_historical_blob": "32ee88c2b545aeaba570c755d04ff690fa432d96 (docs/evaluation/geometry/runs/production-runtime-default-cutover/tools/run_linux_arm.sh)",
+    "unverified_historical_credential": "backend/.env.example (fa87951a8d6b5c443af9c40bd0c064f0e85d9638)"
+  }
+}
