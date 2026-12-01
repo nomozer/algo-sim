@@ -1,5 +1,13 @@
 # CODE_INDEX.md — Chỉ mục module + BỘ NHỚ KIẾN TRÚC
 
+## Candidate 164 Coordinated Geometry Integration & Model 2 V5 Pin (2026-12-01)
+
+| Hạng mục / Vai trò | Đường dẫn |
+|---|---|
+| Phase D đóng soundness mặt cầu ngoại tiếp Gram đẳng hướng (`CurvedSolid._radius_sq_cache`, `require_euclidean` theo `kc.co_truc`, `engine.py` ngoại tiếp + từ chối mặt phẳng trùng `DEV-26`) | `backend/app/simulation/geometry/curved.py`, `backend/app/simulation/semantic_program/geometry_exec.py`, `backend/app/simulation/geometry_functions/engine.py`, `backend/tests/geometry/test_integrated_soundness_closure.py` |
+| Artifact Model 2 V5 corrective `86`-dim (`v5_corr1_mlp16_s3`, `bd190eae…`) ghim opt-in + giữ `v3_s1.json` fail-closed + công cụ kiểm kê/backup-restore | `backend/app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json`, `backend/scripts/manage_model_artifacts.py`, `backend/tests/geometry/test_dynamic_analyze_hook.py`, `backend/tests/geometry/test_model_artifact_management.py` |
+| `CACHE_VERSION = "164"` + `cache_identity.lock.json` (`164:route-d:dyn:e1e87a63ca1b`) + Candidate 164 freeze & tài liệu đánh giá tích hợp | `backend/app/main.py`, `backend/cache_identity.lock.json`, `backend/tests/test_cache_candidate_164_invalidation.py`, `docs/evaluation/geometry/runs/coordinated-geometry-integration-learnable-policy/` |
+
 ## Candidate 162 Default Cutover, Cache Isolation & Stage 2 Verification (2026-11-30)
 
 | Hạng mục / Vai trò | Đường dẫn |

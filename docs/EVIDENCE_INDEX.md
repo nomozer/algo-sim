@@ -1,3 +1,18 @@
+## WAVE_ID = AXO_COORDINATED_GEOMETRY_INTEGRATION_LEARNABLE_POLICY
+
+- `RUN_ID` = coordinated-geometry-integration-learnable-policy
+- `REPORT` = docs/evaluation/geometry/runs/coordinated-geometry-integration-learnable-policy/FINAL_MASTER_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/coordinated-geometry-integration-learnable-policy
+- `START_BASE` = e545fa129 / aa70455ca (Session 1+2 coordinated merge in WT3)
+- `CODE_COMMIT` = cc70c7164 (Phase D Gram circumsphere + coincident-plane soundness closure) · 127087f67 (Model 2 V5 pin opt-in) · 69033171f (manage_model_artifacts V5) · fe740f878 (CACHE_VERSION=164 + cache lock); freeze 8dcdcfaee (152 files, tree ee00ee341e5dd9cc…, recorded 26c3e8672); Final Full T3 PASS on 2bcf2ffb3 (`15,831 passed / 0 failed`, Vitest `198/2,337`)
+- `CLASSIFICATION` = COORDINATED_SESSION1_SESSION2_INTEGRATION + PHASE_D_SOUNDNESS_CLOSURE + PLANNER_SPEC_AND_QUALITY + MODEL2_V5_CORRECTIVE_TRAINING_AND_PIN + MODEL1_PRESERVATION + WINDOWS_AND_LINUX_4C4G_NETNONE_RUNTIME + PLAYWRIGHT_17_FLOWS + ARTIFACT_READINESS + PUBLICATION_AUDIT + CANDIDATE_164_FREEZE + FULL_T3
+- `PRODUCT_CHANGE` = YES (CurvedSolid._radius_sq_cache Gram circumsphere closure, kc.co_truc require_euclidean guard, axo-construction-policy-v5.json pinned opt-in, manage_model_artifacts V5, CACHE_VERSION 163 → 164; HYBRID_ROUTE_MODE="local-only-scoped", AXO_DYNAMIC_CONSTRUCTION_MODE="experimental", AXO_MODEL2_ADVISOR_MODE="off" defaults preserved)
+- `MODEL_REQUEST_COUNT` = 0 external (0 Gemini calls, $0.00 spend; local AxoV9 via llama.cpp b12470 & local Model 2 V5 only)
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = BASELINE_AND_OWNERSHIP_AUDIT.json; AUTHORITATIVE_GEOMETRY_OPERATOR_INVENTORY.json; INTEGRATED_CAPABILITY_MATRIX.json; COORDINATED_INTEGRATION_REPORT.md; GEOMETRY_SOUNDNESS_CLOSURE_REPORT.json; CONSTRUCTION_PLANNING_METHOD_SPEC.md; MODEL2_FEATURE_SCHEMA.json; MODEL2_TRAINING_PREREGISTRATION.md; MODEL2_DATASET_MANIFEST.json; MODEL2_TRAINING_REPORT.json; MODEL2_CORRECTIVE_LEARNING_REPORT.json; MODEL2_LOCAL_ABLATION_REPORT.json; MODEL2_ADOPTION_DECISION.json; CONSTRUCTION_EXECUTION_TRACES.json; SCIENTIFIC_METHOD_AND_REPRODUCIBILITY_REPORT.md; INTEGRATED_RUNTIME_ACCEPTANCE.json; MODEL_ARTIFACT_READINESS_REPORT.json; INTEGRATED_ACCEPTANCE_REPORT.json; PUBLICATION_OWNER_DECISION_PACKAGE.md; CANDIDATE_AND_CACHE_IDENTITY_RECEIPTS.json; FINAL_FULL_T3_RECEIPTS.json; FINAL_MASTER_REPORT.md; run.json
+- `LIMITATIONS` = EXTERNAL_INDEPENDENT_VALIDATION=NOT_MEASURED; PRODUCTION_DEPLOYMENT_VERIFIED=NO; EXTERNAL_BACKUP_NOT_CONFIGURED (missing base_hf_local_dir & v9_trainer_state.pt); PUBLICATION_SAFETY_STATUS=BLOCKED_PENDING_OWNER_DECISION (336 pre-existing --head hits / 39 pending + blob 32ee88c2 + 2 rotation flags, 0 new in e545fa129..HEAD); Full T3 Run #1 on 8dcdcfaee disclosed 4 test/doc-pin failures remediated in 2bcf2ffb3 with 0 product changes
+
 ## WAVE_ID = AXO_LOCAL_NATIVE_DEFAULT_ADOPTION
 
 - `RUN_ID` = local-native-default-adoption

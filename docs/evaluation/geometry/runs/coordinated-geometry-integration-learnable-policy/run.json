@@ -1,0 +1,90 @@
+{
+  "schema": "axo-evaluation-run/1",
+  "run_id": "coordinated-geometry-integration-learnable-policy",
+  "campaign_name": "COORDINATED GEOMETRY INTEGRATION & LEARNABLE CONSTRUCTION POLICY DEVELOPMENT",
+  "created_at_utc": "2026-12-01T03:45:36Z",
+  "worktree": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\simulation-intent-slm-recovery",
+  "branch": "feat/axo-coordinated-hybrid-integration",
+  "git_lineage": {
+    "start_base": "e545fa129",
+    "session2_merge_commit": "aa70455cabafb0d5bcc0fecc3ee880691362fb7f",
+    "phase_d_soundness_commit": "cc70c7164",
+    "phase_g_model2_v5_pin_commit": "127087f67",
+    "phase_j_artifact_mgmt_commit": "69033171f",
+    "product_commit": "fe740f878dd6bfe3e992cae85e979a47cfa1d3e8",
+    "freeze_recorded_commit": "26c3e867256926263f5694dc849a553f2b1217ac",
+    "freeze_commit": "8dcdcfaee",
+    "final_t3_pass_commit": "2bcf2ffb3"
+  },
+  "candidate": {
+    "candidate_id": 164,
+    "cache_version": "164",
+    "route_d_cache_policy": "164:route-d:dyn:e1e87a63ca1b",
+    "semantic_environment_hash": "738627f04d3abb299e2e67a5ee88de25fd8532cf632e20cebcc37e78c271a404",
+    "measured_system_files": 152,
+    "measured_system_tree_hash": "ee00ee341e5dd9cc3686e818f249a690f6d59281412916d9f8a3954198e4f071",
+    "candidate_manifest_sha256": "c2d1666c1cb2cd3af17ab58927829583fd6493e6d6defb48375a01441c5f5248",
+    "previous_candidate_163_preserved": true
+  },
+  "runtime_defaults": {
+    "HYBRID_ROUTE_MODE": "local-only-scoped",
+    "AXO_DYNAMIC_CONSTRUCTION_MODE": "experimental",
+    "AXO_CONSTRUCTION_SEARCH_ENGINE": "optimized",
+    "AXO_CONSTRUCTION_EXECUTION": "process",
+    "AXO_MODEL2_ADVISOR_MODE": "off",
+    "ALLOW_LIVE_AI": "0",
+    "external_ai_calls": 0,
+    "external_ai_spend_usd": 0.0
+  },
+  "provenance": {
+    "model2_v5_pin_sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+    "model2_legacy_v3_s1_sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa",
+    "axov9_gguf_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+    "independent_h1_validation": "NOT_MEASURED"
+  },
+  "status_flags": {
+    "COORDINATED_INTEGRATION_STATUS": "COMPLETE_SESSION1_SESSION2_UNIFIED",
+    "GEOMETRY_SOUNDNESS_CLOSURE_STATUS": "PASS_10_CIRCUMSPHERE_AND_DEV26_CLOSED",
+    "MODEL2_V5_DEVELOPMENT_AND_PIN_STATUS": "PINNED_OPT_IN_V5_M0_OPTIMIZED_DEFAULT_OFF",
+    "MODEL1_AXOV9_PRESERVATION_STATUS": "PASS_97_100_D144_AND_30_30_UNSEEN40_0_WRONG",
+    "RUNTIME_ACCEPTANCE_PROFILE_B_STATUS": "PASS_4_OF_4_WINDOWS_AND_LINUX_4C4G_NETNONE",
+    "PLAYWRIGHT_WEBGL_E2E_STATUS": "PASS_17_OF_17_FLOWS_LOCAL_ONLY_SCOPED",
+    "MODEL_ARTIFACT_READINESS_STATUS": "PASS_WITH_EXTERNAL_BACKUP_NOT_CONFIGURED",
+    "PUBLICATION_SAFETY_STATUS": "BLOCKED_PENDING_OWNER_DECISION",
+    "CACHE_AND_CANDIDATE_FREEZE_STATUS": "FROZEN_CANDIDATE_164_CACHE_164_152_FILES",
+    "FINAL_FULL_T3_STATUS": "FULL_PRODUCT_GATE_PASS_ON_2BCF2FFB3",
+    "EXTERNAL_INDEPENDENT_VALIDATION": "NOT_MEASURED",
+    "PRODUCTION_DEPLOYMENT_VERIFIED": "NO"
+  },
+  "verdicts": {
+    "1_INTEGRATED_ENGINEERING_CANDIDATE_READY": "YES",
+    "2_LOCAL_NATIVE_AND_M0_DEFAULT_PRESERVED": "YES",
+    "3_MODEL2_V5_OPT_IN_READY": "YES",
+    "4_PUBLIC_PRODUCTION_RELEASE_READY": "NO"
+  },
+  "deliverables_sha256": {
+    "AUTHORITATIVE_GEOMETRY_OPERATOR_INVENTORY.json": "5e644fd7bea3bdc010a68adf2cc7dffa314492df6dca6e7a1bbc9d37bcc18837",
+    "BASELINE_AND_OWNERSHIP_AUDIT.json": "785a40c131b29bca112e69cf0a0656893a0967828d9ab836b9bd76e98ab4f514",
+    "CANDIDATE_AND_CACHE_IDENTITY_RECEIPTS.json": "e38e4661ddcc5a33fd55bf579f56ad600d80d06f6ac6454e9a00ed325111bf8f",
+    "CONSTRUCTION_EXECUTION_TRACES.json": "cb0e94741f971ec05e5a4683516c331b31eb114e2c447c989d989368d5b1010d",
+    "CONSTRUCTION_PLANNING_METHOD_SPEC.md": "a363e66dd9a87fc8cb3a5b7a0fd75c8d33b43d6e61f04d12d4efa4f33d92f611",
+    "COORDINATED_INTEGRATION_REPORT.md": "6b4ec3182d30c62d751c2c24de0ca9fd07550ba41f8697ce505663963370ea91",
+    "FINAL_FULL_T3_RECEIPTS.json": "aa5eff1ab03c964aa9b43e3f7c29ed45eace42ab4bba64e22a8d820234d3cd8a",
+    "FINAL_MASTER_REPORT.md": "06d12d21c5c9dfa2765485c266b06e9ed19e32cb1b4ed0e1080b888fbf73f662",
+    "GEOMETRY_SOUNDNESS_CLOSURE_REPORT.json": "b61e4dbbf5d9fac713d0e6b5a4f898fc9a9015ef23ed1b67bddc95b74db81af7",
+    "INTEGRATED_ACCEPTANCE_REPORT.json": "a8bf5c17fc83fc46262914052bed7a012614497aaaa9059d969540d013861565",
+    "INTEGRATED_CAPABILITY_MATRIX.json": "a9b3ce84cae91241052c45a4ffa96d67fa0b7d5f07241e5a0ca02c3c2465b8ba",
+    "INTEGRATED_RUNTIME_ACCEPTANCE.json": "2a61c6465cede0def7e564df39edae7f77e9e8e52cafaa2a5368047f9adfd102",
+    "MODEL2_ADOPTION_DECISION.json": "840292cf43687a84a8626b3c192dcbca27038d98f043f1c9aeaf85f445f87a9a",
+    "MODEL2_CORRECTIVE_LEARNING_REPORT.json": "34488bdc5c34979fb8f06d690adfd960a6700ebdacb1b90917cb1ee1ae381244",
+    "MODEL2_DATASET_MANIFEST.json": "5294b891bbec2b1f37d93e1e1f34bfb613526194c315c81043274f5b8c3c9e92",
+    "MODEL2_FEATURE_SCHEMA.json": "ce4e7e03a7fa5231dce15b5394d05fcb94bf052308e97d79739e0e247bb6ba40",
+    "MODEL2_LOCAL_ABLATION_REPORT.json": "cc989733e676f14de1da2bb230dd28dafc24dc0ae2fd7295055923cb487ab020",
+    "MODEL2_TRAINING_PREREGISTRATION.md": "08ce37a2cc432c5b18590ff9f5372ff5b15df9bee48dead806370c690c3c238a",
+    "MODEL2_TRAINING_REPORT.json": "d64ce2685a63c60805aff7753d0357e60b88b565a04b73c715894c7736aa67f6",
+    "MODEL_ARTIFACT_READINESS_REPORT.json": "ce6dc2a595b77face63ebd1af3741c936dbac7355966f06ea7350c573b58b292",
+    "pending_template_refresh.json": "86657189ec9c88cc595dce491fa565feee5c638fc99de2fb6ff5370381b74f63",
+    "PUBLICATION_OWNER_DECISION_PACKAGE.md": "4cc5f64a978734f10c5b371b655179efbbb0d9f7d86eb4f3ceede95c526720bf",
+    "SCIENTIFIC_METHOD_AND_REPRODUCIBILITY_REPORT.md": "66be9034b1223c8a2165b11bb92ddd86c96f694ca7cac8bd8e74f9f60571db2c"
+  }
+}
