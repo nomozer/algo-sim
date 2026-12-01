@@ -416,11 +416,12 @@ describe("Auth Reset Token & TopNav Account Popover Parity", () => {
     });
     vi.stubGlobal("fetch", fetchSpy);
 
-    const regOk = await useAuthStore.getState().register({ email: "sv@test.edu.vn", displayName: "SV", password: "Password123!" });
+    const syntheticInput = "fixture-cred-8ch";
+    const regOk = await useAuthStore.getState().register({ email: "sv@test.edu.vn", displayName: "SV", password: syntheticInput });
     expect(regOk).toBe(true);
     expect(useAuthStore.getState().lastVerificationStatus).toBe("pending");
 
-    const loginOk = await useAuthStore.getState().login("gv@test.edu.vn", "Password123!");
+    const loginOk = await useAuthStore.getState().login("gv@test.edu.vn", syntheticInput);
     expect(loginOk).toBe(true);
     expect(useAuthStore.getState().user?.mustChangePassword).toBe(true);
 
