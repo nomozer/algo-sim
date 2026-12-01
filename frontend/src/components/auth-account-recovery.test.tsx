@@ -196,9 +196,10 @@ describe("Xác minh email và khôi phục mật khẩu", () => {
   });
 
   it("luồng Quên mật khẩu OTP tối giản không thanh tiến trình, tự chuyển về Đăng nhập + toast ở Reset/Activate/Verify và AccountSettingsModal đồng nhất", () => {
-    const src = readFileSync(new URL("./AuthPageView.tsx", import.meta.url), "utf8");
-    const otpCss = readFileSync(new URL("../styles/auth-otp.css", import.meta.url), "utf8");
-    const accModalSrc = readFileSync(new URL("./AccountSettingsModal.tsx", import.meta.url), "utf8");
+    const readLf = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8").replace(/\r\n/g, "\n");
+    const src = readLf("./AuthPageView.tsx");
+    const otpCss = readLf("../styles/auth-otp.css");
+    const accModalSrc = readLf("./AccountSettingsModal.tsx");
     expect(src).toContain('meta.content = "no-referrer"');
     expect(src).toContain("window.history.replaceState(");
     expect(src).toContain('mode === "reset" ? "/reset" : mode === "activate" ? "/activate" : "/verify-email"');
@@ -267,7 +268,7 @@ describe("Xác minh email và khôi phục mật khẩu", () => {
     expect(activateGeoHtml).toContain('viewBox="10 46 172 170"');
     expect(activateGeoHtml).toContain("M144.5 71.0 L115.1 63.5 L161.6 59.9 Z");
 
-    const geoModuleSrc = readFileSync(new URL("./GeometricIllustrations.tsx", import.meta.url), "utf8");
+    const geoModuleSrc = readLf("./GeometricIllustrations.tsx");
     expect(geoModuleSrc).toContain("export function GeoPolyhedralAssemblySvg");
     expect(geoModuleSrc).toContain('export function GeoSquarePyramidSvg');
     expect(geoModuleSrc).toContain('viewBox="24 22 152 146"');
@@ -313,8 +314,8 @@ describe("Xác minh email và khôi phục mật khẩu", () => {
     expect(actHtml).not.toContain('id="activate-link-ready-hint"');
 
     // Shared motion tokens & Footer-aligned Auth text-link sweep + reduced-motion guard
-    const tokensCss = readFileSync(new URL("../styles/tokens.css", import.meta.url), "utf8");
-    const globalCss = readFileSync(new URL("../styles/global.css", import.meta.url), "utf8");
+    const tokensCss = readLf("../styles/tokens.css");
+    const globalCss = readLf("../styles/global.css");
     expect(tokensCss).toContain("--axo-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);");
     expect(tokensCss).toContain("--axo-motion-t-hover: 200ms;");
     expect(tokensCss).toContain("--axo-motion-t-route: 200ms;");

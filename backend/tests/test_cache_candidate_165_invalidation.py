@@ -85,7 +85,6 @@ def test_step22_zero_manual_env_effective_configuration_and_cwd_resolution(monke
     monkeypatch.chdir(tmp_path)
 
     assert_cache_policy_at_least(165)
-    assert M.CACHE_VERSION == "165"
     assert M.hybrid_route_mode() == "local-only-scoped"
     assert resolve_dynamic_construction_mode() == "experimental"
     assert DEFAULT_SEARCH_ENGINE == "optimized"

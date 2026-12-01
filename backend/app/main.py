@@ -1156,7 +1156,12 @@ async def _analyze_operational_telemetry_middleware(request: Request, call_next)
 #       Owner-approved Option 1 (`Arm_C_Runtime_Adaptive_V5`) selective default (`AXO_MODEL2_ADVISOR_MODE=trained_policy`,
 #       V5 pin `bd190eae...479abb`, `first_plan_only=1`, `stall_expansions=24`, `share_operator_results=1`);
 #       rows `164:route-d*` MISS (`tests/test_cache_candidate_165_invalidation.py`).
-CACHE_VERSION = "165"
+# 166 — 2026-12-01 (candidate-166-freeze-final-release-gate, Candidate 166): integrated release candidate unifying
+#       Candidate 165 (`local-only-scoped`, Gemini removal, `AxoV9`, `Arm_C_Runtime_Adaptive_V5` default, `libgomp1`) with
+#       `main` `d5db916eb` (auth/OTP, sharing, PNG/PDF export, Admin UI, observability, Alembic `e1b4c9d7a2f8` 24 tables),
+#       pure-stdlib worker cache path isolation, and `model1_semantic_fingerprint`/`hybrid_route_surface` lock update;
+#       rows `165:route-d*` MISS (`tests/test_cache_candidate_166_invalidation.py`).
+CACHE_VERSION = "166"
 
 #: Chế độ định tuyến Hybrid `/4` do máy chủ sở hữu (`local-native`, `0` gọi AI ngoài):
 #: - `local-only-scoped` (mặc định sản phẩm): local parser / lowering / normalizer v4 / `AxoV9`.
