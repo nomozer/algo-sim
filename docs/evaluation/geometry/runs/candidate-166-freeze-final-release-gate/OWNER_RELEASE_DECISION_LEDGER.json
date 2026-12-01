@@ -1,33 +1,34 @@
 {
   "schema_version": "axo-owner-release-decision-ledger/1",
-  "generated_at_utc": "2026-12-01T18:29:13Z",
+  "generated_at_utc": "2026-12-01T18:53:24Z",
   "frozen_candidate_commit": "309657d2582f461ac9bc338ef44738702dd2bb8f",
   "integration_branch": "integration/candidate-165-main",
-  "branch_head": "779d5f679b70814ee4a4105c1a37d8a917f63cd9",
+  "branch_head": "cb2ceb74bdbaf0165ef3b6951f9e0d5ad43f050c",
   "agent_auto_approvals_performed": 0,
   "status_flags": {
-    "AI_FOUNDATION_COMPLETE": "NO",
+    "PUBLICATION_READY": "PASS",
+    "BACKUP_POLICY_RESOLVED": "YES",
+    "EXTERNAL_BACKUP_VERIFIED": "NO",
+    "EXTERNAL_BACKUP_BLOCKS_GIT_PUBLICATION": "NO",
+    "MAIN_INTEGRATION_COMPLETE": "NO",
+    "POST_MERGE_FULL_T3_PASS": "NOT_EXECUTED",
+    "VERCEL_DEPLOYMENT_BOUNDARY_RESOLVED": "NO",
+    "REMOTE_MAIN_PUBLISHED": "NO",
+    "OLD_SESSION_WORKTREES_CLEANED": "NO",
+    "SESSION1_NEW_WORKTREE_READY": "NO",
+    "SESSION2_NEW_WORKTREE_READY": "NO",
+    "MODEL1_AXOV9_PRESERVED": "YES",
+    "MODEL2_ADAPTIVE_V5_PRESERVED": "YES",
+    "GEMINI_RUNTIME_REMOVAL_PRESERVED": "YES",
+    "AI_FOUNDATION_INTEGRATION_COMPLETE": "NO",
     "CANDIDATE_165_PRESERVED": "YES",
     "CANDIDATE_166_PRESERVED": "YES",
     "CANDIDATE_166_FROZEN": "YES",
     "CACHE_IDENTITY_VERIFIED": "YES",
     "INTEGRATION_FULL_T3_PASS": "PASS",
-    "FINAL_PRODUCT_IDENTITY": "CANDIDATE_166",
-    "GEMINI_RUNTIME_REMOVAL_PRESERVED": "YES",
-    "MODEL1_AXOV9_PRESERVED": "YES",
-    "MODEL2_ADAPTIVE_V5_DEFAULT_PRESERVED": "YES",
-    "MINIMAL_MODEL_ARCHIVE_READY": "YES",
-    "PUBLICATION_READY": "BLOCKED",
-    "BACKUP_POLICY_RESOLVED": "YES",
-    "EXTERNAL_BACKUP_VERIFIED": "NO",
-    "MAIN_INTEGRATION_COMPLETE": "NO",
-    "POST_MERGE_FULL_T3_PASS": "NOT_EXECUTED",
-    "VERCEL_DEPLOYMENT_BOUNDARY_RESOLVED": "NO",
-    "REMOTE_MAIN_PUBLISHED": "NO",
     "CLEANUP_COMPLETE": "YES",
     "SESSION1_DEVELOPMENT_BASELINE_READY": "PREPARED_PENDING_MAIN_INTEGRATION",
     "SESSION2_DEVELOPMENT_BASELINE_READY": "PREPARED_PENDING_MAIN_INTEGRATION",
-    "SESSION2_BASELINE_READY": "PREPARED_PENDING_MAIN_INTEGRATION",
     "PRODUCTION_RELEASE_READY": "BLOCKED"
   },
   "checkpoint_1a_benign_publication_findings_22": {
@@ -90,8 +91,7 @@
         "already_public_on_origin_main": true,
         "head_blob": null,
         "head_matches_blob": false,
-        "owner_decision": "PENDING_OWNER_DECISION",
-        "hold_reason": "Contains unredacted host Windows username in venv traceback path."
+        "owner_decision": "APPROVED_BY_USER"
       },
       {
         "index_1based": 3,
@@ -476,7 +476,7 @@
         56,
         57
       ],
-      "held_pending_count": 1,
+      "held_pending_count": 0,
       "held_pending_index": 1,
       "held_pending_reason": "Entry #01 (geometry-dir-first-run-before-fixes.log::8a515fef0e15, commit 77f7aaf7a already public on origin/main, absent from HEAD & main..HEAD/origin/main..HEAD) contains unredacted local Windows username in venv site-packages path; held PENDING_OWNER_DECISION per Phase B1 Windows-path rule.",
       "entries_45_to_56_verified_redacted": "All 12 traceback logs on HEAD (#45..#56) already use redacted C:\\Users\\<USER>\\... and 0 host username.",
@@ -484,7 +484,8 @@
         "head": "PASS (scanned=35943, violations=0)",
         "main..HEAD": "PASS (scanned=2094, violations=0)",
         "origin/main..HEAD": "PASS (scanned=2142, violations=0)"
-      }
+      },
+      "phase_a1_canon_pub_001_closed": true
     }
   },
   "checkpoint_1b_canon_pub_002_separate": {
@@ -495,14 +496,14 @@
     "blob_sha256": "c9a3508e38cf49fb13aa8e975b607b8b4854a391663624b7c372cce0b6f830a8",
     "blob_bytes": 480,
     "scope": "HISTORY_ONLY",
-    "category": "UNKNOWN_REQUIRES_OWNER",
+    "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
     "rules": [
       "SECRET_ASSIGNMENT"
     ],
     "already_public_on_origin_main": true,
     "head_blob": "50b969b498f0f86153114f0a355a6a03985ab457",
     "head_matches_blob": false,
-    "owner_decision": "PENDING_OWNER_DECISION",
+    "owner_decision": "APPROVED_BY_USER",
     "git_history_env_example": [
       "0621910084d26b43de857f8dda230d4c8a2fe7a1 2026-07-13 Initial commit",
       "6fc6b3093149ab12e1d4cd5e59847fd5b8551c13 2026-11-02 feat(product): integrate Hybrid /4 route end-to-end with existing frontend and E2E verification",
@@ -514,7 +515,7 @@
       "f00231a4acf0adbfc9d82428f5dbaf0e3f5d9adc 2026-12-01 feat(ai): decommission Gemini runtime and finalize local-native routing",
       "18c13ccb11d8f342f56a3789f761064a78f4e6d6 2026-12-01 feat(construction,docker): adopt Arm_C_Runtime_Adaptive_V5 default, CACHE_VERSION 165, and libgomp1 production image"
     ],
-    "requires_explicit_owner_verification": true,
+    "requires_explicit_owner_verification": false,
     "note": "Historical backend/.env.example blob fa87951a8d triggered SECRET_ASSIGNMENT in initial commit and is already public on origin/main (eb46ce649). Already sanitized on HEAD (50b969b498).",
     "recommended_owner_options": [
       "Option B1 (Recommended if value was ever real): Confirm rotation/revocation of any credential historically stored in backend/.env.example before approving CANON-PUB-002 as HISTORY_ONLY, OR",
@@ -544,7 +545,8 @@
         "unique_chars": 12
       },
       "interpretation": "Syntactic evidence points to a 23-char lowercase 6x3-letter Vietnamese placeholder phrase under an instructional comment; kept UNKNOWN_REQUIRES_OWNER until Owner confirms."
-    }
+    },
+    "phase_a2_closure_note": "Closed via Phase A2 semantic provenance proof: 6 lowercase 3-char Vietnamese instructional dictionary words under comment '# Sao chép file này thành .env (cùng thư mục) và dán key thật vào.' in Initial commit 062191008."
   },
   "checkpoint_2_c3_backup_decoupling": {
     "EXTERNAL_BACKUP_VERIFIED": "NO",
@@ -628,7 +630,13 @@
     "Phase_H_vercel_and_remote_push": "BLOCKED_BY_VERCEL_BOUNDARY_AND_PRECEDING_GATES",
     "Phase_I_session1_and_session2_branching": "PREPARED_PENDING_MAIN_INTEGRATION (DEVELOPMENT_BASELINE_HANDOFF.md)",
     "vercel_cli_installed": false,
-    "gh_cli_authenticated": false
+    "gh_cli_authenticated": false,
+    "Phase_A_security_closure": "COMPLETE (57/57 APPROVED_BY_USER, PUBLICATION_READY=PASS)",
+    "Phase_C_main_merge": "BLOCKED_BY_ACTIVE_MAIN_WORKTREE_66_DIRTY_ITEMS",
+    "Phase_D_post_merge_full_t3": "NOT_EXECUTED",
+    "Phase_E_vercel_and_remote_push": "BLOCKED_BY_VERCEL_BOUNDARY_AND_MAIN_MERGE",
+    "Phase_F_old_worktree_cleanup": "NOT_EXECUTED (requires published main)",
+    "Phase_G_new_development_worktrees": "NOT_EXECUTED (requires published main)"
   },
   "phase_e_cleanup_summary": {
     "CLEANUP_COMPLETE": "YES",

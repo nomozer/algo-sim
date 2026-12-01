@@ -1,18 +1,17 @@
 {
   "schema_version": "axo-final-publication-safety-report/1",
-  "generated_at_utc": "2026-12-01T18:29:13Z",
-  "verdict": "PASS_INTENDED_PUSH_SCANS_2_HISTORICAL_PENDING_OWNER",
-  "PUBLICATION_READY": "BLOCKED",
+  "generated_at_utc": "2026-12-01T18:53:24Z",
+  "verdict": "PASS",
+  "PUBLICATION_READY": "PASS",
   "UNHANDLED_CREDENTIALS": 0,
-  "UNAPPROVED_BLOCKING_FINDINGS_ON_SCANNED_PUSH": 0,
-  "subject_commit": "779d5f679b70814ee4a4105c1a37d8a917f63cd9",
+  "UNAPPROVED_BLOCKING_FINDINGS": 0,
+  "subject_commit": "cb2ceb74bdbaf0165ef3b6951f9e0d5ad43f050c",
   "frozen_candidate_commit": "309657d2582f461ac9bc338ef44738702dd2bb8f",
   "publication_exceptions_file": "docs/evaluation/geometry/runs/publication-safety-remediation/publication_exceptions.json",
   "exceptions_summary": {
     "total_entries": 57,
     "by_owner_decision": {
-      "PENDING_OWNER_DECISION": 2,
-      "APPROVED_BY_USER": 55
+      "APPROVED_BY_USER": 57
     },
     "by_scope": {
       "HISTORY_ONLY": 20,
@@ -21,41 +20,16 @@
     },
     "by_category": {
       "RAW_PYTHON_TRACEBACK_IN_LOG": 31,
-      "UNKNOWN_REQUIRES_OWNER": 1,
-      "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER": 25
+      "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER": 26
     },
-    "phase_b1_conditional_approvals_applied": 21,
-    "phase_b1_applied_indices": [
-      3,
-      4,
-      5,
-      6,
-      7,
-      8,
-      9,
-      10,
-      45,
-      46,
-      47,
-      48,
-      49,
-      50,
-      51,
-      52,
-      53,
-      54,
-      55,
-      56,
-      57
-    ],
-    "phase_b1_win_path_holdout": "#01 geometry-dir-first-run-before-fixes.log::8a515fef0e15 (contains unredacted local Windows username; kept PENDING_OWNER_DECISION, already_public_on_origin_main corrected to true via 77f7aaf7a).",
-    "phase_b2_separate_holdout": "#02 CANON-PUB-002 backend/.env.example::fa87951a8d6b (kept PENDING_OWNER_DECISION + UNKNOWN_REQUIRES_OWNER awaiting Owner confirmation of 23-char lowercase 6x3 Vietnamese placeholder)."
+    "phase_a1_closure": "CANON-PUB-001 (#01 geometry-dir-first-run-before-fixes.log::8a515fef0e15) approved HISTORY_ONLY per Owner authorization (confirmed already in origin/main, absent on HEAD, contains only Owner's Windows username, 0 credentials, 0 other-user PII).",
+    "phase_a2_closure": "CANON-PUB-002 (#02 backend/.env.example::fa87951a8d6b) approved HISTORY_ONLY / SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER per Owner conditional authorization after semantic provenance proved value in Initial commit 062191008 is a pure 6-word Vietnamese instructional placeholder phrase (0 randomness, sanitized on HEAD)."
   },
-  "scans_after_phase_b1_b2": {
+  "scans_after_phase_a_closure": {
     "range_c165_to_head_02d363bfb": {
-      "raw_summary": "SUMMARY scanned=82 messages=10 violations=0 pending_exception=0 verdict=PASS",
-      "scanned": 82,
-      "messages": 10,
+      "raw_summary": "SUMMARY scanned=103 messages=11 violations=0 pending_exception=0 verdict=PASS",
+      "scanned": 103,
+      "messages": 11,
       "violations": 0,
       "pending_exception": 0,
       "verdict": "PASS",
@@ -63,8 +37,8 @@
       "violation_breakdown": {}
     },
     "head": {
-      "raw_summary": "SUMMARY scanned=35943 messages=0 violations=0 pending_exception=0 verdict=PASS",
-      "scanned": 35943,
+      "raw_summary": "SUMMARY scanned=35945 messages=0 violations=0 pending_exception=0 verdict=PASS",
+      "scanned": 35945,
       "messages": 0,
       "violations": 0,
       "pending_exception": 0,
@@ -73,9 +47,9 @@
       "violation_breakdown": {}
     },
     "range_main_to_head_d5db916eb": {
-      "raw_summary": "SUMMARY scanned=2094 messages=191 violations=0 pending_exception=0 verdict=PASS",
-      "scanned": 2094,
-      "messages": 191,
+      "raw_summary": "SUMMARY scanned=2115 messages=192 violations=0 pending_exception=0 verdict=PASS",
+      "scanned": 2115,
+      "messages": 192,
       "violations": 0,
       "pending_exception": 0,
       "verdict": "PASS",
@@ -83,9 +57,9 @@
       "violation_breakdown": {}
     },
     "range_origin_main_to_head_eb46ce649": {
-      "raw_summary": "SUMMARY scanned=2142 messages=193 violations=0 pending_exception=0 verdict=PASS",
-      "scanned": 2142,
-      "messages": 193,
+      "raw_summary": "SUMMARY scanned=2163 messages=194 violations=0 pending_exception=0 verdict=PASS",
+      "scanned": 2163,
+      "messages": 194,
       "violations": 0,
       "pending_exception": 0,
       "verdict": "PASS",
@@ -93,40 +67,5 @@
       "violation_breakdown": {}
     }
   },
-  "pending_owner_decision_items": [
-    {
-      "index_1based": 1,
-      "exception_id": "CANON-PUB-001",
-      "path": "docs/evaluation/geometry/runs/backend-hybrid-contract-unification/verification/geometry-dir-first-run-before-fixes.log",
-      "blob": "8a515fef0e1537c03f8abcc2dc533e88704f164f",
-      "sha256": "3f7586fbf91d8d9b8d059c635fdfb858d7ade4950b5337d66a06bf5afaa9cf69",
-      "scope": "HISTORY_ONLY",
-      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
-      "rules": [
-        "PY_TRACEBACK"
-      ],
-      "first_commit": "77f7aaf7ae027e2ff7b6bc9f14aee38a785ce6fb",
-      "already_public_on_origin_main": true,
-      "head_blob": null,
-      "head_matches_blob": false,
-      "owner_decision": "PENDING_OWNER_DECISION"
-    },
-    {
-      "index_1based": 2,
-      "exception_id": "CANON-PUB-002",
-      "path": "backend/.env.example",
-      "blob": "fa87951a8d6b5c443af9c40bd0c064f0e85d9638",
-      "sha256": "c9a3508e38cf49fb13aa8e975b607b8b4854a391663624b7c372cce0b6f830a8",
-      "scope": "HISTORY_ONLY",
-      "category": "UNKNOWN_REQUIRES_OWNER",
-      "rules": [
-        "SECRET_ASSIGNMENT"
-      ],
-      "first_commit": "0621910084d26b43de857f8dda230d4c8a2fe7a1",
-      "already_public_on_origin_main": true,
-      "head_blob": "50b969b498f0f86153114f0a355a6a03985ab457",
-      "head_matches_blob": false,
-      "owner_decision": "PENDING_OWNER_DECISION"
-    }
-  ]
+  "pending_owner_decision_items": []
 }

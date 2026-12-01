@@ -1,9 +1,9 @@
 {
   "schema_version": "axo-remote-push-receipt/1",
-  "generated_at_utc": "2026-12-01T18:29:13Z",
+  "generated_at_utc": "2026-12-01T18:53:24Z",
   "status": "NOT_EXECUTED",
   "REMOTE_MAIN_PUBLISHED": "NO",
-  "PUBLICATION_READY": "BLOCKED",
+  "PUBLICATION_READY": "PASS",
   "BACKUP_POLICY_RESOLVED": "YES",
   "EXTERNAL_BACKUP_BLOCKS_GIT_PUBLICATION": "NO",
   "VERCEL_DEPLOYMENT_BOUNDARY_RESOLVED": "NO",
@@ -11,14 +11,14 @@
   "observed_local_main": "d5db916ebe3b5d919afa616beafeafb4c66497d2",
   "staged_candidate_166_commit": "309657d2582f461ac9bc338ef44738702dd2bb8f",
   "intended_push_scan_verdicts": {
+    "02d363bfb..HEAD": "PASS (0 violations)",
     "head": "PASS (0 violations)",
     "main..HEAD": "PASS (0 violations)",
     "origin/main..HEAD": "PASS (0 violations)"
   },
   "blocking_gates": [
-    "2 pre-origin/main historical registry entries awaiting Owner confirmation (#01 unredacted host username in venv log; #02 CANON-PUB-002 UNKNOWN_REQUIRES_OWNER)",
-    "MAIN_INTEGRATION_COMPLETE = NO (66 dirty items actively owned on main)",
+    "MAIN_INTEGRATION_COMPLETE = NO (66 dirty items owned by active session on main)",
     "POST_MERGE_FULL_T3_PASS = NOT_EXECUTED",
-    "VERCEL_DEPLOYMENT_BOUNDARY_RESOLVED = NO (hoclieu.tech auto-deploy on origin/main push; vercel CLI absent / gh unauthenticated)"
+    "VERCEL_DEPLOYMENT_BOUNDARY_RESOLVED = NO (hoclieu.tech auto-deploy setting requires Owner dashboard verification; vercel CLI absent / gh unauthenticated)"
   ]
 }

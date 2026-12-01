@@ -1,9 +1,9 @@
 {
   "schema_version": "axo-post-merge-full-t3-report/1",
-  "generated_at_utc": "2026-12-01T18:29:13Z",
+  "generated_at_utc": "2026-12-01T18:53:24Z",
   "status": "NOT_EXECUTED",
   "POST_MERGE_FULL_T3_PASS": "NOT_EXECUTED",
-  "reason": "Blocked before Phase F merge by active session ownership of 66 dirty items on main (last edited 2026-12-02 01:08 AM) and 2 historical registry items (#01 host username, #02 CANON-PUB-002).",
+  "reason": "main merge blocked by 66 dirty items owned by active session on main (publication gate 57/57 & backup policy are RESOLVED/PASS).",
   "pre_merge_integration_full_t3_commit": "309657d2582f461ac9bc338ef44738702dd2bb8f",
   "pre_merge_integration_full_t3_verdict": "PASS"
 }

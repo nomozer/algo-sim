@@ -1,0 +1,48 @@
+{
+  "schema_version": "axo-worktree-transition-receipt/1",
+  "generated_at_utc": "2026-12-01T18:53:24Z",
+  "status": "NOT_EXECUTED",
+  "OLD_SESSION_WORKTREES_CLEANED": "NO",
+  "SESSION1_NEW_WORKTREE_READY": "NO",
+  "SESSION2_NEW_WORKTREE_READY": "NO",
+  "reason": "Blocked before Phases C/D/E (main 66 dirty items owned by active session + Vercel hoclieu.tech production auto-deploy boundary). Old worktrees must only be removed and new worktrees created from published main.",
+  "prechecks": {
+    "s2_commit_ancestor_of_integration": true,
+    "s2_commits_not_in_integration": 0,
+    "c165_commit_ancestor_of_integration": true,
+    "target_new_worktrees_and_branches_free": true
+  },
+  "old_worktrees_preserved_untouched": [
+    {
+      "path": ".superpowers/worktrees/simulation-intent-slm-recovery",
+      "branch": "integration/candidate-165-main",
+      "role": "Session 1 release integration WT3"
+    },
+    {
+      "path": ".superpowers/worktrees/dynamic-construction-planner-model2",
+      "branch": "feat/geometry-capability-expansion",
+      "commit": "e9edbd96949af6270c0b9c93b3bba7457c2ac1be",
+      "dirty": 0
+    }
+  ],
+  "planned_new_worktrees_from_published_main": [
+    {
+      "session": "Session 1 (AI Development & Optimization)",
+      "path": ".superpowers/worktrees/ai-development-optimization",
+      "branch": "feat/ai-development-optimization",
+      "created": false
+    },
+    {
+      "session": "Session 2 (Geometry Capability Expansion)",
+      "path": ".superpowers/worktrees/geometry-capability-expansion",
+      "branch": "feat/geometry-capability-expansion-next",
+      "created": false
+    }
+  ],
+  "historical_refs_preserved_permanently": [
+    "feat/axo-coordinated-hybrid-integration",
+    "integration/candidate-165-main",
+    "feat/geometry-capability-expansion",
+    "rollback-pre-165-6da4aeb10"
+  ]
+}

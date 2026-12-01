@@ -1,15 +1,13 @@
-# Owner Checkpoint Resolution — Remaining 3 Release Unblock Items
+# Owner Checkpoint Resolution — 2 Remaining External Blockers
 
-- **Generated (UTC):** `2026-12-01T18:29:13Z`
+- **Generated (UTC):** `2026-12-01T18:53:24Z`
 - **Frozen Candidate 166 Baseline:** `integration/candidate-165-main` @ `309657d2582f461ac9bc338ef44738702dd2bb8f` (`CACHE_VERSION = 166`, Product `b7a7bfc227678b276673d9de746453327bf09967`)
-- **Already Closed In This Execution:**
-  - **Phase B1 (`21/22` benign exceptions):** Verified exact path/blob/sha256/rules/scope & zero unredacted host username for `#03..#10`, `#45..#56`, `#57` -> **`APPROVED_BY_USER`** (`55/57` approved). Live scans (`--head`, `02d363bfb..HEAD`, `d5db916eb..HEAD`, `eb46ce649..HEAD`) all **`PASS` (`0` violations)**.
-  - **Phase C (Backup Policy):** `DECOUPLE_OFF_HOST_MODEL_BACKUP_FROM_GIT_PUBLICATION` applied -> **`BACKUP_POLICY_RESOLVED = YES`**, `EXTERNAL_BACKUP_BLOCKS_GIT_PUBLICATION = NO`, `EXTERNAL_BACKUP_VERIFIED = NO` (`5.705 GiB` manifest & `49`/`19` venv locks intact).
-  - **Phase E (Cleanup):** Deleted `8` unreferenced pre-C166 Docker images (`3.778GB -> 2.277GB`) & `15` owned scratch temp files (`13,172,736 B`) -> **`CLEANUP_COMPLETE = YES`** (`CLEANUP_RECEIPT.json`).
-  - **Phase I-Prep (Handoff):** Common AI + Geometry baseline written to [`DEVELOPMENT_BASELINE_HANDOFF.md`](DEVELOPMENT_BASELINE_HANDOFF.md).
+- **All Technical & Security Gates Now Passed:**
+  - **Publication Security (`57/57 APPROVED_BY_USER`):** `PUBLICATION_READY = PASS` (`UNHANDLED_CREDENTIALS = 0`, `UNAPPROVED_BLOCKING_FINDINGS = 0`; `--head` `35,943` files, `02d363bfb..HEAD`, `main..HEAD`, `origin/main..HEAD` all **`PASS 0`**).
+  - **Backup Policy (`BACKUP_POLICY_RESOLVED = YES`):** `DECOUPLE_OFF_HOST_MODEL_BACKUP_FROM_GIT_PUBLICATION` (`EXTERNAL_BACKUP_VERIFIED = NO`, `EXTERNAL_BACKUP_BLOCKS_GIT_PUBLICATION = NO`).
+  - **Safe Cleanup (`CLEANUP_COMPLETE = YES`):** `CLEANUP_RECEIPT.json` (`8` pre-C166 Docker images + `15` scratch files removed).
 
-| Remaining Blocker | Current Status | Observed Facts | Single Required Action To Unblock Phases F–I |
+| Remaining Blocker | Blocked Phases | Exact Evidence | Required Action To Execute Remaining Phases |
 |---|---|---|---|
-| **1. Historical Registry Holdouts (`#01` & `#02`)** | **`PENDING_OWNER_DECISION`** (`PUBLICATION_READY = BLOCKED`) | `#01` (`geometry-dir-first-run-before-fixes.log::8a515fef0e15`, commit `77f7aaf7a` already public on `origin/main`, absent from `HEAD` & `origin/main..HEAD`) has unredacted host Windows username in venv traceback. `#02` (`CANON-PUB-002`, `backend/.env.example::fa87951a8d`, `062191008` already public on `origin/main`, sanitized on `HEAD`) has 23-char lowercase `6x3`-letter placeholder (no Google key prefix) under Vietnamese instructional comment. | Confirm disposition (`#02` dummy placeholder vs rotated; `#01` history-only path acceptance despite already being in `origin/main`). |
-| **2. `main` Active Working Tree Ownership** | **`NO`** (`MAIN_INTEGRATION_COMPLETE = NO`) | `<MAIN_REPO_ROOT>` (`d5db916eb`, `0` commits ahead of WT3) holds **`66` dirty items** (`24` modified + `42` untracked) actively edited at `2026-12-02 01:07–01:08 AM` (`simulation-sharing-export/*`, `frontend/src/*`, `admin-ui-polish/*`). | Finish/commit/stash the `66` dirty items cleanly on `main` (never touched by this agent), then allow `--no-ff` merge + Post-Merge Full T3. |
-| **3. Vercel Production Boundary (`hoclieu.tech`)** | **`NO`** (`VERCEL_DEPLOYMENT_BOUNDARY_RESOLVED = NO`) | `vercel` CLI absent, `gh` unauthenticated; `VERCEL_DEPLOYMENT_RECEIPT.json` confirms pushing `origin/main` auto-deploys frontend (`07c7a705c -> index-CIg1VVXA.js`) while backend production VPS is deferred (`/api/health` = `404`). | Verify Vercel Git settings (pause auto-deploy on `main` OR confirm frontend-only push policy) before `git push origin main`. |
+| **1. Active Uncommitted Work on `main`** | Phases C (merge `--no-ff`), D (Post-Merge Full T3), E (push), F & G (worktree transition) | `<MAIN_REPO_ROOT>` (`d5db916eb`, `0` commits ahead of WT3) holds **`66` dirty items** (`24` tracked modified + `42` untracked, latest edits `01:07–01:08 AM`: `simulation-sharing-export/*`, `frontend/src/*`, `admin-ui-polish/*`). | Active session commits/finalizes those `66` items on `main` (never touched/stashed/reset by this task) and hands off clean `main`. |
+| **2. Vercel Production Boundary (`hoclieu.tech`)** | Phase E (`git push origin main`), Phases F & G | `vercel` CLI absent, `gh` CLI unauthenticated; `VERCEL_DEPLOYMENT_RECEIPT.json` confirms `origin/main` push auto-deploys frontend (`https://hoclieu.tech`) while backend VPS is deferred (`/api/health` = `404`). | Verify Vercel Git integration settings (confirm frontend-only deploy OR pause auto-deploy on `main` via Vercel dashboard) before `git push origin main`. |

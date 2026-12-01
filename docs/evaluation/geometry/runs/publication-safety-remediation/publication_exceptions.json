@@ -16,7 +16,9 @@
    "first_commit": "77f7aaf7ae027e2ff7b6bc9f14aee38a785ce6fb",
    "first_commit_date": "2026-10-23T11:43:40+07:00",
    "already_public_on_origin_main": true,
-   "owner_decision": "PENDING_OWNER_DECISION"
+   "owner_decision": "APPROVED_BY_USER",
+   "verification": "docs/evaluation/geometry/runs/candidate-166-freeze-final-release-gate/OWNER_RELEASE_DECISION_LEDGER.json",
+   "owner_go": "FINAL MERGE, PUBLICATION & WORKTREE TRANSITION (2026-12-02) Phase A1: Owner approved exact HISTORY_ONLY exception for pre-origin/main traceback blob containing Owner's own Windows username (0 credentials, 0 other-user PII, absent on HEAD)."
   },
   {
    "path": "backend/.env.example",
@@ -26,12 +28,14 @@
    "rules": [
     "SECRET_ASSIGNMENT"
    ],
-   "category": "UNKNOWN_REQUIRES_OWNER",
+   "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
    "scope": "HISTORY_ONLY",
    "first_commit": "0621910084d26b43de857f8dda230d4c8a2fe7a1",
    "first_commit_date": "2026-07-13T01:18:52+07:00",
    "already_public_on_origin_main": true,
-   "owner_decision": "PENDING_OWNER_DECISION"
+   "owner_decision": "APPROVED_BY_USER",
+   "verification": "docs/evaluation/geometry/runs/candidate-166-freeze-final-release-gate/OWNER_RELEASE_DECISION_LEDGER.json",
+   "owner_go": "FINAL MERGE, PUBLICATION & WORKTREE TRANSITION (2026-12-02) Phase A2: Owner conditional approval applied after semantic content & provenance verification proved GEMINI_API_KEY value in Initial commit 062191008 is a pure Vietnamese instructional placeholder phrase (0 randomness, never a real credential; sanitized on HEAD)."
   },
   {
    "path": "backend/tests/conftest_classroom.py",
