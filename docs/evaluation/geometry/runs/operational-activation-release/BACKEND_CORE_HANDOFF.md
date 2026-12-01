@@ -91,3 +91,30 @@ Theo [`TARGETED_RUNTIME_OPTIMIZATION_REPORT.md`](../targeted-runtime-optimizatio
 6. Thống nhất `CACHE_VERSION` và `cache_identity.lock.json` (**không** ép quay ngược `161`/`163` của nhánh Backend về `158`, và **không** coi số version lớn hơn tự nó là bằng chứng tương thích cache).
 7. Đăng ký Research Candidate mới theo đúng quy trình `freeze_evaluation_candidate.py` khi có thay đổi hệ đo lường.
 8. Tích hợp tuần tự từng nhánh vào `main`, tuyệt đối **không** merge đồng thời hai nhánh hoặc tự ý thao tác thay session kia.
+
+---
+
+## 6. Mốc `main` Đã Công Bố Sau Final Operational Release (`operational-final-closure`)
+
+- **Published Product Deployment `main` SHA trên `origin/main`:** `49ee2b6f0bccef46beba640232ee58e0a3ac567c` (`12` commit fast-forward từ `094709b32`; các commit báo cáo tài liệu sau mốc này không sửa mã sản phẩm).
+- **Published Product Provenance (`product_commit_sha`):** `67e44739c` (`fix(ux): surface logout failure toast and reconcile history clear timeout`).
+- **Research Candidate Identity:** `133` files · `tree_hash = 2b325f166687bca1…` (`EVALUATION_CANDIDATE.json`, `candidate_lineage.json` tại `operational-final-closure`, không chuyển điểm lịch sử).
+- **Cache Identity trên `main`:** `CACHE_VERSION = 158` (`f9df4bf0c8bd458a…`) — **không** ép hai nhánh Backend (`161`/`163`) hạ ngược về `158`.
+- **PostgreSQL Alembic Revision:** `c7e3a1f9d2b4 (head)` (không thay đổi schema trong `operational-final-closure`).
+
+### Thay Đổi Authentication, Accounts & Frontend Contracts Mới Cần Bảo Toàn Khi Tích Hợp
+
+1. **Backend Accounts Token & Recovery Hardening (`bdaeb396d`):**
+   - `backend/app/accounts/email_templates.py`, `router.py`, `tokens.py`: row-lock khôi phục mật khẩu (`FOR UPDATE`), khóa OTP xuyên resend theo cửa sổ 15 phút (`MAX_OTP_WINDOW_ATTEMPTS=10`), thu hồi chéo token reset/verify và thu hồi reset grant khi đổi mật khẩu.
+2. **Frontend Authentication & Account Closure (`e4c0988fd`, `ad3ba6acf`, `1638c5354`, `3feba3e9d`, `67e44739c`):**
+   - **Authentication UI Frozen (V16):** Concept B (`GeoPolyhedralAssemblySvg`) trên `/verify-email` và `/activate`, bỏ Stepper/Progress Bar, giữ Segmented OTP Input & các SVG Login/Register/Recovery/Landing.
+   - **FG-01 (`AccountSettingsModal`):** Nút `#btn-acc-open-verify-email` cho tài khoản chưa xác minh non-admin đi thẳng `/verify-email` và reset trạng thái resend theo `[open, user?.id]`.
+   - **FG-02 (`AuthGateModal`):** Hỗ trợ `Escape`, xóa input nhạy cảm khi đổi tab, `#btn-auth-gate-forgot`, ưu tiên điều hướng `mustChangePassword` → `/reset`, `"queued"|"pending"` → `/verify-email`, `admin` → `/admin`.
+   - **FG-03 (`HistoryView` + `state/history.ts`):** `clearServerHistory(): Promise<boolean>`, khóa đồng thời `clearingAll`, và đối soát `fetchServerHistory()` khi `DELETE /api/history` lỗi/timeout để không báo xóa nhầm.
+   - **FG-04 (`state/auth.ts`, `TopNav`, `LeftSidebar`, `AdminWorkspaceView`, `/account`):** `logout(): Promise<boolean>` fail-closed + error toast `#auth-logout-failed` khi máy chủ/mạng lỗi, chỉ dọn `intendedDestination` / draft attachments và chuyển về guest sau khi thu hồi phiên xác nhận xong.
+
+### Bộ Kiểm Thử Đối Chứng Bắt Buộc Sau Khi Hai Session Backend Tích Hợp Lên `main`
+
+- Frontend full regression & build: `npx tsc -b`, `npm run build`, `npx vitest run --maxWorkers=2` (baseline hiện tại `200/200` files, `2359/2359` tests — chú ý giữ nguyên `navigation-account-and-history.test.tsx` tests `8a`–`8d` và `auth-account-recovery.test.tsx`).
+- Backend Auth/Accounts/RBAC/Publication safety: `pytest tests/test_auth_api.py tests/test_auth_account_recovery.py tests/test_account_lifecycle_regression.py tests/test_admin_notifications_and_activation.py tests/test_model2_access_control.py`, `freeze_evaluation_candidate.py --verify`, và `check_publication_safety.py --head`.
+
