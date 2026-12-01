@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { create } from "zustand";
 import { useAppStore, type AppView } from "../state/store";
 import { useAuthStore } from "../state/auth";
+import { clearIntendedDestination } from "./landing/landing-geometry-data";
 import {
   IconAlert,
   IconAxoLogo,
@@ -706,6 +707,10 @@ export function TopNavAccount({ initialOpen = false }: { initialOpen?: boolean }
                 role="menuitem"
                 onClick={() => {
                   setOpen(false);
+                  clearIntendedDestination();
+                  void import("./ProblemInput")
+                    .then((m) => m.clearSavedDraftAttachments())
+                    .catch(() => {});
                   void logout().then(() => {
                     useAppStore.getState().enterGuestWorkspaceAfterLogout();
                   });

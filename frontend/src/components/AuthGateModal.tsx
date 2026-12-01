@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuthStore, type Role } from "../state/auth";
+import { useAppStore } from "../state/store";
 
 /* ── AuthGate Modal (Guest Trial Limit & Must-Change-Password Guard) ────── */
 
@@ -18,21 +19,44 @@ export function AuthGate() {
   const [role, setRole] = useState<Role>("student");
   const [teacherCode, setTeacherCode] = useState("");
 
+  useEffect(() => {
+    setPassword("");
+    setTeacherCode("");
+  }, [mode]);
+
+  useEffect(() => {
+    if (!mode) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        close();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mode, close]);
+
   if (!mode) return null;
   const isRegister = mode === "register";
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (busy) return;
     if (isRegister) {
-      await register({
+      const ok = await register({
         email,
         displayName: name,
         password,
         role: role === "admin" ? "student" : role,
         teacherCode: role === "teacher" ? teacherCode : undefined,
       });
+      if (ok && useAuthStore.getState().lastVerificationStatus === "queued") {
+        useAppStore.getState().setView("verify");
+      }
     } else {
-      await login(email, password);
+      const ok = await login(email, password);
+      if (ok && useAuthStore.getState().user?.role === "admin") {
+        useAppStore.getState().setView("admin");
+      }
     }
   };
 
@@ -155,6 +179,22 @@ export function AuthGate() {
           >
             {isRegister ? "Đăng nhập" : "Đăng ký"}
           </button>
+          {!isRegister && (
+            <>
+              {" · "}
+              <button
+                type="button"
+                className="link-button"
+                id="btn-auth-gate-forgot"
+                onClick={() => {
+                  close();
+                  useAppStore.getState().setView("forgot");
+                }}
+              >
+                Quên mật khẩu?
+              </button>
+            </>
+          )}
         </p>
       </div>
     </div>

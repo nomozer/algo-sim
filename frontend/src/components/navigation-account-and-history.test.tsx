@@ -315,4 +315,82 @@ describe("Auth Reset Token & TopNav Account Popover Parity", () => {
     expect(css).toContain("@media (max-width: 720px)");
   });
 
+  it("8. Đóng 4 lỗ hổng chức năng đã phát hiện: AccountSettings verify link, AuthGate Escape/Quên mật khẩu, HistoryView clearServerHistory rollback, TopNav logout cleanup & /account actions", async () => {
+    const accModalSrc = readFileSync(new URL("./AccountSettingsModal.tsx", import.meta.url), "utf8");
+    const authGateSrc = readFileSync(new URL("./AuthGateModal.tsx", import.meta.url), "utf8");
+    const histViewSrc = readFileSync(new URL("./HistoryView.tsx", import.meta.url), "utf8");
+    const topNavSrc = readFileSync(new URL("./TopNav.tsx", import.meta.url), "utf8");
+    const appSrc = readFileSync(new URL("../App.tsx", import.meta.url), "utf8");
+
+    // Fix 1: AccountSettingsModal renders #btn-acc-open-verify-email when unverified & resets verifyNote on reopen/user switch
+    const { AccountSettingsModal } = await import("./AuthGate");
+    useAuthStore.setState({
+      user: {
+        id: 21,
+        email: "hocsinh@example.edu.vn",
+        displayName: "Học sinh Test",
+        role: "student",
+        mustChangePassword: false,
+        emailVerified: false,
+      },
+      resolved: true,
+    });
+    useAppStore.getState().openAccountModal("profile");
+    syncStoreForSSR();
+    const unverifiedModalHtml = renderToString(<AccountSettingsModal />);
+    expect(unverifiedModalHtml).toContain('id="btn-acc-resend-verification"');
+    expect(unverifiedModalHtml).toContain('id="btn-acc-open-verify-email"');
+    expect(accModalSrc).toContain('setVerifyNote("");');
+    expect(accModalSrc).toContain('setVerifySending(false);');
+    expect(accModalSrc).toContain('setView("verify");');
+
+    // Verified student omits verify action links
+    useAuthStore.setState({
+      user: {
+        id: 21,
+        email: "hocsinh@example.edu.vn",
+        displayName: "Học sinh Test",
+        role: "student",
+        mustChangePassword: false,
+        emailVerified: true,
+      },
+      resolved: true,
+    });
+    syncStoreForSSR();
+    const verifiedModalHtml = renderToString(<AccountSettingsModal />);
+    expect(verifiedModalHtml).toContain('id="acc-settings-email-verified"');
+    expect(verifiedModalHtml).not.toContain('id="btn-acc-open-verify-email"');
+
+    // Fix 2: AuthGateModal login renders Forgot Password link + handles Escape + admin/verify redirect + password clear
+    useAuthStore.setState({ authGate: "login", user: null });
+    syncStoreForSSR();
+    const gateLoginHtml = renderToString(<AuthGate />);
+    expect(gateLoginHtml).toContain('id="btn-auth-gate-forgot"');
+    expect(gateLoginHtml).toContain("Quên mật khẩu?");
+    expect(authGateSrc).toContain('if (e.key === "Escape")');
+    expect(authGateSrc).toContain('useAppStore.getState().setView("verify")');
+    expect(authGateSrc).toContain('useAppStore.getState().setView("admin")');
+
+    // Fix 3: clearServerHistory returns boolean and HistoryView rolls back/keeps local state when server delete fails
+    const { clearServerHistory, historyStore } = await import("../state/history");
+    const fetchErrSpy = vi.fn().mockResolvedValueOnce(new Response("{}", { status: 503 }));
+    vi.stubGlobal("fetch", fetchErrSpy);
+    expect(await clearServerHistory()).toBe(false);
+    const fetchOkSpy = vi.fn().mockResolvedValueOnce(new Response("{}", { status: 200 }));
+    vi.stubGlobal("fetch", fetchOkSpy);
+    expect(await clearServerHistory()).toBe(true);
+    vi.unstubAllGlobals();
+    historyStore.clear();
+    expect(histViewSrc).toContain("clearServerHistory()");
+    expect(histViewSrc).toContain('if (!ok) {');
+    expect(histViewSrc).toContain("clearingAll");
+
+    // Fix 4: TopNav logout clears destination/attachments dynamically & App /account card provides working actions
+    expect(topNavSrc).toContain("clearIntendedDestination()");
+    expect(topNavSrc).toContain('import("./ProblemInput")');
+    expect(appSrc).toContain('id="btn-account-page-open-settings"');
+    expect(appSrc).toContain('id="btn-account-page-verify"');
+    expect(appSrc).toContain('id="btn-account-page-go-home"');
+  });
+
 });

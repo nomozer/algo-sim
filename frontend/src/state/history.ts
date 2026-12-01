@@ -1012,13 +1012,15 @@ export async function deleteServerHistoryItem(id: string): Promise<boolean> {
   }
 }
 
-export async function clearServerHistory(): Promise<void> {
+export async function clearServerHistory(): Promise<boolean> {
   try {
-    await fetch("/api/history", {
+    const r = await fetch("/api/history", {
       method: "DELETE",
       credentials: "include",
     });
+    return r.ok;
   } catch {
-    /* mạng lỗi → giữ bản cục bộ */
+    /* mạng lỗi → báo thất bại để UI giữ bản cục bộ */
+    return false;
   }
 }

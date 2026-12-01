@@ -263,6 +263,7 @@ export default function App() {
   const rightOpen = useAppStore((s) => s.rightOpen);
   const toggleRight = useAppStore((s) => s.toggleRight);
   const goHome = useAppStore((s) => s.goHome);
+  const openAccountModal = useAppStore((s) => s.openAccountModal);
   const guestEnteredApp = useAppStore((s) => s.guestEnteredApp);
   const leftRailMobileOpen = useAppStore((s) => s.leftRailMobileOpen);
   const accountModalOpen = useAppStore((s) => s.accountModalOpen);
@@ -915,6 +916,34 @@ export default function App() {
               <dd>{user.email}</dd>
             </div>
           </dl>
+          <div className="lib-empty-actions">
+            <button
+              type="button"
+              className="btn-resume-session"
+              id="btn-account-page-open-settings"
+              onClick={() => openAccountModal("profile")}
+            >
+              Chỉnh sửa hồ sơ &amp; bảo mật
+            </button>
+            {user.role !== "admin" && !user.emailVerified && (
+              <button
+                type="button"
+                className="btn-utility"
+                id="btn-account-page-verify"
+                onClick={() => setView("verify")}
+              >
+                Xác minh email
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn-utility"
+              id="btn-account-page-go-home"
+              onClick={() => goHome()}
+            >
+              Quay lại không gian làm việc
+            </button>
+          </div>
         </div>
       </section>
     )

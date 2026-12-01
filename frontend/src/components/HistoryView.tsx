@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
 import { useAuthStore } from "../state/auth";
-import { deleteServerHistoryItem, historyStore, type HistoryItem } from "../state/history";
+import {
+  clearServerHistory,
+  deleteServerHistoryItem,
+  historyStore,
+  type HistoryItem,
+} from "../state/history";
 import { useAppStore } from "../state/store";
 import { SessionCard } from "./SessionCard";
 
@@ -27,10 +32,10 @@ export function HistoryView({
 } = {}) {
   const history = useAppStore((s) => s.history);
   const reopenFromHistory = useAppStore((s) => s.reopenFromHistory);
-  const clearHistory = useAppStore((s) => s.clearHistory);
   const setView = useAppStore((s) => s.setView);
 
   const [confirmOpen, setConfirmOpen] = useState(initialClearModalOpen);
+  const [clearingAll, setClearingAll] = useState(false);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(initialDeleteItemId);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(initialDeleteError);
@@ -43,17 +48,42 @@ export function HistoryView({
   useEffect(() => {
     if (!confirmOpen && !pendingDeleteItem) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && deletingId === null) {
+      if (e.key === "Escape" && deletingId === null && !clearingAll) {
         setConfirmOpen(false);
         setPendingDeleteId(null);
       }
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [confirmOpen, pendingDeleteItem, deletingId]);
+  }, [confirmOpen, pendingDeleteItem, deletingId, clearingAll]);
 
   const isModalVisible = confirmOpen && history.length > 0;
   const isSingleDeleteModalVisible = pendingDeleteItem !== null;
+
+  const handleConfirmClearAll = async () => {
+    if (clearingAll) return;
+    setClearingAll(true);
+    setDeleteError(null);
+    try {
+      if (useAuthStore.getState().user !== null) {
+        const ok = await clearServerHistory();
+        if (!ok) {
+          setClearingAll(false);
+          setConfirmOpen(false);
+          setDeleteError("Không thể xóa toàn bộ lịch sử lúc này. Vui lòng thử lại.");
+          return;
+        }
+      }
+      historyStore.clear();
+      useAppStore.setState({ history: [], problemProcessingRecords: {} });
+      setClearingAll(false);
+      setConfirmOpen(false);
+    } catch {
+      setClearingAll(false);
+      setConfirmOpen(false);
+      setDeleteError("Không thể xóa toàn bộ lịch sử lúc này. Vui lòng thử lại.");
+    }
+  };
 
   const handleConfirmSingleDelete = async () => {
     if (!pendingDeleteItem || deletingId !== null) return;
@@ -242,7 +272,7 @@ export function HistoryView({
         aria-labelledby="history-clear-modal-title"
         aria-describedby="history-clear-modal-desc"
         onClick={(e) => {
-          if (e.target === e.currentTarget) setConfirmOpen(false);
+          if (e.target === e.currentTarget && !clearingAll) setConfirmOpen(false);
         }}
       >
         <div className="axo-modal-dialog">
@@ -255,6 +285,7 @@ export function HistoryView({
               className="axo-modal-close"
               id="btn-close-history-clear-modal"
               aria-label="Đóng hộp thoại"
+              disabled={clearingAll}
               onClick={() => setConfirmOpen(false)}
             >
               ×
@@ -268,6 +299,7 @@ export function HistoryView({
               type="button"
               className="axo-modal-btn-cancel"
               id="btn-history-modal-cancel"
+              disabled={clearingAll}
               onClick={() => setConfirmOpen(false)}
             >
               Hủy
@@ -276,12 +308,10 @@ export function HistoryView({
               type="button"
               className="axo-modal-btn-danger"
               id="btn-history-modal-confirm"
-              onClick={() => {
-                clearHistory();
-                setConfirmOpen(false);
-              }}
+              disabled={clearingAll}
+              onClick={() => void handleConfirmClearAll()}
             >
-              Xóa lịch sử
+              {clearingAll ? "Đang xóa..." : "Xóa lịch sử"}
             </button>
           </div>
         </div>

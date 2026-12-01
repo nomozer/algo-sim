@@ -18,6 +18,7 @@ export function AccountSettingsModal() {
   const tab = useAppStore((s) => s.accountModalTab);
   const openAccountModal = useAppStore((s) => s.openAccountModal);
   const closeAccountModal = useAppStore((s) => s.closeAccountModal);
+  const setView = useAppStore((s) => s.setView);
 
   const user = useAuthStore((s) => s.user);
   const updateProfile = useAuthStore((s) => s.updateProfile);
@@ -32,7 +33,7 @@ export function AccountSettingsModal() {
     setVerifySending(true);
     const res = await resendVerification();
     setVerifySending(false);
-    if (res.status === "queued") setVerifyNote("Đã gửi email xác minh. Vui lòng kiểm tra hộp thư.");
+    if (res.status === "queued") setVerifyNote("Đã gửi mã xác minh. Kiểm tra hộp thư và nhấn Nhập mã xác minh.");
     else if (res.status === "already_verified") setVerifyNote("Email đã được xác minh.");
     else if (res.status === "unavailable") setVerifyNote("Hệ thống hiện chưa gửi được email. Vui lòng thử lại sau.");
     else setVerifyNote(res.error ?? "Không gửi được email xác minh.");
@@ -100,6 +101,8 @@ export function AccountSettingsModal() {
       setNewPw("");
       setConfirmPw("");
       setGradeMenuOpen(false);
+      setVerifyNote("");
+      setVerifySending(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, user?.id]);
@@ -388,6 +391,18 @@ export function AccountSettingsModal() {
                             onClick={() => void handleResendVerification()}
                           >
                             {verifySending ? "Đang gửi..." : "Gửi lại email xác minh"}
+                          </button>
+                          <span> · </span>
+                          <button
+                            type="button"
+                            className="btn-text-link"
+                            id="btn-acc-open-verify-email"
+                            onClick={() => {
+                              closeAccountModal();
+                              setView("verify");
+                            }}
+                          >
+                            Nhập mã xác minh
                           </button>
                         </>
                       )}
