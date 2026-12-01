@@ -112,10 +112,11 @@ def test_s5_2_independent_gram_circumsphere_and_product_block(cid: str, text: st
     r_sqs = [gdot([p[j] - center[j] for j in range(3)], [p[j] - center[j] for j in range(3)]) for p in pts]
     assert len(set(r_sqs)) == 1 and r_sqs[0] == Fraction(9, 4)
 
-    # Confirm product route blocks dynamic-only result
+    # Verify closed Hybrid parity on independent Gram circumsphere
     tf = bridge_v2(parsed.payload)
     hyb = run_fact_route(text, tf)
-    assert hyb.status != "SERVED"
+    assert hyb.status == "SERVED", (cid, hyb.code, hyb.reason)
+    assert hyb.answers["q1"] == expected, (cid, hyb.answers, expected)
 
 
 # ---------------------------------------------------------------------------

@@ -5623,8 +5623,22 @@ class _Dung:
                     self._plane(c.args.plane[:3])
                 for c in self.of("ask_distance_planes"):
                     cur_id = (c.id,)
-                    self._plane(c.args.plane1[:3])
-                    self._plane(c.args.plane2[:3])
+                    p1 = self._plane(c.args.plane1[:3])
+                    p2 = self._plane(c.args.plane2[:3])
+                    if p1.normal.cross(p2.normal).is_zero():
+                        if point_on_plane(p2.point, p1):
+                            raise TuChoi(
+                                "CONTAINED_INFINITE_INTERSECTION",
+                                f"{c.id}: hai mặt phẳng trùng nhau — không phải hai mặt phẳng phân biệt để tính khoảng cách",
+                                (c.id,),
+                            )
+                    else:
+                        self.trace.append({
+                            "step": "measure_precondition",
+                            "object": c.id,
+                            "rule": "intersecting_planes_zero_distance",
+                            "calls": [c.id],
+                        })
                 for c in (*self.of("ask_angle_lines"), *self.of("ask_distance_lines")):  # a line through two coincident points ⇒ kernel code
                     cur_id = (c.id,)
                     self._line(c.args.line1)
@@ -7852,7 +7866,17 @@ def _dung_mot_nhanh(
         dung.ten_mat_phu = ten_mat_phu
         dung.kiem()
         if dung.of("curved_solid"):
-            dung.chuan_hoa_euclid()
+            can_use_gram_sphere = (
+                not dung.tangent_records
+                and all(
+                    (cert := dung.curved_certificates.get(c.id)) is not None
+                    and cert.get("mode") == "circumscribes"
+                    and not cert["kc"].co_truc
+                    for c in dung.of("curved_solid")
+                )
+            )
+            if dung._he_so_euclid() is not None or not can_use_gram_sphere:
+                dung.chuan_hoa_euclid()
         for d in dung.mat_phu:
             if d.get("point_operand"):
                 dung.kiem_mo_ta({"operand": d["point_operand"], "ask": (d.get("targets") or [""])[0]})
