@@ -1,5 +1,14 @@
 # CODE_INDEX.md — Chỉ mục module + BỘ NHỚ KIẾN TRÚC
 
+## Candidate 165 Local-Native Finalization & Selective Model 2 V5 Default (2026-12-01)
+
+| Hạng mục / Vai trò | Đường dẫn |
+|---|---|
+| Thúc đẩy mặc định `Arm_C_Runtime_Adaptive_V5` (`trained_policy`, `axo-construction-policy-v5.json` `bd190eae…`, `first_plan_only=1`, `stall_expansions=24`, `share_operator_results=1` + M0 fallback tức thì), băm `trained_policy_identity` + `search_engine` trong `semantic_environment_fingerprint()`, `CACHE_VERSION = "165"` & `cache_identity.lock.json` (`165:route-d:dyn:1ed4c7570bd4b95c`) | `backend/app/simulation/construction/model2_advisor.py`, `backend/app/simulation/construction/policy.py`, `backend/app/runtime_identity.py`, `backend/app/main.py`, `backend/cache_identity.lock.json`, `backend/tests/test_cache_candidate_165_invalidation.py`, `docs/architecture/MODEL2_ADAPTIVE_POLICY_SPEC.md` |
+| Gỡ bỏ hoàn toàn Gemini runtime (`gemini.py` đã xoá, `skill_loader.py` + `api_budget.py` độc lập provider, `LocalImageOcrBoundary` & `LocalOnlyCloudVisionDisabledError` fail-closed cho ảnh không OCR, từ chối `503 INVALID_HYBRID_ROUTE_MODE` mọi mode đám mây) | `backend/app/ai/{skill_loader.py,api_budget.py,function_calling.py,hybrid_offline.py,route_policy.py}`, `backend/app/ingestion/{image_extraction.py,unified_input.py}`, `backend/tests/{test_gemini_runtime_removal.py,geometry/test_local_only_routing.py}` |
+| Production Docker (`libgomp1`, không Gemini SDK) + image Model 1 offline (`llama.cpp b12470`) + cấu hình mặc định compose/env & kiểm tra trình duyệt offline `19/19` luồng zero-CDN (`OFFLINE_BROWSER_ACCEPTANCE.json`) | `backend/Dockerfile`, `backend/Dockerfile.model1`, `docker-compose.yml`, `backend/.env.example`, `frontend/index.html`, `frontend/scripts/verify-offline-browser-acceptance.mjs` (`Verify 19-flow offline Playwright E2E, zero external CDN/AI, PDF/DOCX/503 & Model 2 V5 telemetry`) |
+| Suite đánh giá / nghiệm thu Phase D–M, tái huấn luyện corrective cô lập, kiểm toán bảo mật xuất bản 39 mục & gói bàn giao Candidate 165 | `backend/scripts/{run_phase_d_model1_ablation.py,evaluate_phase_f_model2_adoption.py,evaluate_phase_g_goal_sensitivity_and_scene3d.py,verified_corrective_lifecycle.py,evaluate_phase_i_runtime_and_concurrency.py,evaluate_phase_k_artifact_readiness.py,generate_phase_l_scientific_traces.py,audit_phase_m_publication_safety.py}`, `docs/evaluation/geometry/runs/local-native-finalization-learned-policy-adoption/` |
+
 ## Candidate 164 Coordinated Geometry Integration & Model 2 V5 Pin (2026-12-01)
 
 | Hạng mục / Vai trò | Đường dẫn |

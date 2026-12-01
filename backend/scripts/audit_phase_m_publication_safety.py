@@ -87,6 +87,36 @@ def _classify_entry(entry: dict[str, Any], real_secrets: list[str]) -> str:
     return "UNKNOWN_REQUIRES_OWNER"
 
 
+def _classification_basis(entry: dict[str, Any], b_info: dict[str, Any], cls: str) -> str:
+    path = str(entry.get("path") or "")
+    rules = ", ".join(entry.get("rules") or [])
+    if cls == "REAL_CREDENTIAL":
+        return "Matches local host .env value (in-memory boolean check); requires rotation"
+    if cls == "NON_SECRET_FALSE_POSITIVE":
+        return f"Log-only {rules} pattern in historical test/diag log; no credential rules matched"
+    if path == "backend/.env.example":
+        return "Historical blob (062191008, on origin/main); matches_host_real_secret=False, placeholder_cues=False; HEAD updated in 18c13ccb1 with 0 findings"
+    if cls == "SYNTHETIC_TEST_CREDENTIAL":
+        if path.startswith("backend/tests/"):
+            return f"Deterministic test fixture ({rules}); synthetic literal under backend/tests/; matches_host_real_secret=False"
+        return f"Synthetic scan-report artifact ({rules}); placeholder_cues={b_info.get('has_placeholder_or_test_cues')}; matches_host_real_secret=False"
+    return f"Unclassified {rules}; requires explicit Owner blob inspection"
+
+
+def _origin_main_exception_map(owner_ok_tok: str) -> dict[tuple[str, str], str]:
+    proc = _git("show", "origin/main:docs/evaluation/geometry/runs/publication-safety-remediation/publication_exceptions.json")
+    if proc.returncode != 0:
+        return {}
+    raw = json.loads(proc.stdout)
+    out: dict[tuple[str, str], str] = {}
+    for e in raw.get("entries") or []:
+        st = e.get("owner_decision")
+        out[(str(e.get("path") or ""), str(e.get("blob") or ""))] = (
+            "OWNER_APPROVED_ON_ORIGIN_MAIN" if st == owner_ok_tok else "PENDING_ON_ORIGIN_MAIN"
+        )
+    return out
+
+
 def main() -> int:
     head_sha = _git("rev-parse", "HEAD").stdout.strip()
     real_secrets = _host_env_secret_values()
@@ -94,32 +124,41 @@ def main() -> int:
     scan_campaign = APR._run_safety_scan(["--range", "6da4aeb10..HEAD"])
     scan_head = APR._run_safety_scan(["--head"])
     scan_main_range = APR._run_safety_scan(["--range", "main..HEAD"])
+    scan_origin_main_range = APR._run_safety_scan(["--range", "origin/main..HEAD"])
 
     exc_raw = json.loads(EXCEPTIONS_PATH.read_text(encoding="utf-8"))
     entries = exc_raw.get("entries") or []
     owner_ok_tok = "APPROVED_" + "BY_USER"
+    origin_map = _origin_main_exception_map(owner_ok_tok)
     pending_entries = [e for e in entries if e.get("owner_decision") != owner_ok_tok]
     approved_entries = [e for e in entries if e.get("owner_decision") == owner_ok_tok]
 
     pending_classes: Counter[str] = Counter()
+    origin_status_counts: Counter[str] = Counter()
+    pending_rows: list[dict[str, Any]] = []
     priority_items: list[dict[str, Any]] = []
-    for e in pending_entries:
+    for idx, e in enumerate(pending_entries, 1):
         cls = _classify_entry(e, real_secrets)
+        b_info = _inspect_blob_boolean(e["blob"], real_secrets)
+        om_status = origin_map.get((str(e.get("path") or ""), str(e.get("blob") or "")), "BRANCH_ONLY")
         pending_classes[cls] += 1
+        origin_status_counts[om_status] += 1
+        row = {
+            "index": idx,
+            "path": e["path"],
+            "blob": e["blob"],
+            "rules": e.get("rules") or [],
+            "scope": e.get("scope"),
+            "already_public_on_origin_main": bool(e.get("already_public_on_origin_main")),
+            "origin_main_status": om_status,
+            "classification": cls,
+            "classification_basis": _classification_basis(e, b_info, cls),
+            "matches_host_real_secret": b_info.get("matches_host_real_secret"),
+            "has_placeholder_or_test_cues": b_info.get("has_placeholder_or_test_cues"),
+        }
+        pending_rows.append(row)
         if e["path"] in ("backend/.env.example", "backend/tests/test_curved_acceptance_manifest.py") or cls in ("REAL_CREDENTIAL", "UNKNOWN_REQUIRES_OWNER"):
-            b_info = _inspect_blob_boolean(e["blob"], real_secrets)
-            in_head_tree = (_git("ls-tree", "HEAD", "--", e["path"]).stdout.strip() != "")
-            priority_items.append({
-                "path": e["path"],
-                "blob": e["blob"],
-                "rules": e.get("rules"),
-                "scope": e.get("scope"),
-                "already_public_on_origin_main": e.get("already_public_on_origin_main"),
-                "present_on_current_head_note": in_head_tree,
-                "matches_host_real_secret": b_info.get("matches_host_real_secret"),
-                "has_placeholder_or_test_cues": b_info.get("has_placeholder_or_test_cues"),
-                "classification": cls,
-            })
+            priority_items.append(row)
 
     blob_audit = APR._audit_blob()
     diff_stat = _git("diff", "--stat", "main...HEAD").stdout.strip()
@@ -131,27 +170,29 @@ def main() -> int:
         "",
         f"- **Generated (UTC):** `{datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')}`",
         f"- **Campaign:** `LOCAL-NATIVE ARCHITECTURE FINALIZATION & LEARNED CONSTRUCTION POLICY ADOPTION`",
-        f"- **Current WT3 HEAD:** `{head_sha}` (baseline `6da4aeb10`)",
+        f"- **Current WT3 HEAD:** `{head_sha}` (baseline `6da4aeb10`, Candidate 165 frozen at `584548dc0` / `5f6ffdfa7`)",
         "- **Gate Policy:** Zero auto-approval by automation; zero Git history rewrite; raw secrets redacted (`0` emitted here).",
         "- **Overall Verdict:** **`PUBLICATION_READY = BLOCKED`** (`PENDING_OWNER_DECISION` on historical exceptions and legacy history items).",
         "",
         "---",
         "",
-        "## 1. Boundary Separation: Campaign Range vs HEAD vs Main Publication Range",
+        "## 1. Boundary Separation: Campaign Range vs HEAD vs Main vs Origin/Main",
         "",
         "| Scope | Scanner Command | Objects / Msg Scanned | Violations | Pending Exception Lines | Verdict |",
         "|---|---|---|---:|---:|---|",
         f"| **Campaign Changes Only** | `--range 6da4aeb10..HEAD` | `{scan_campaign['summary_line']}` | **0** | **0** | **{scan_campaign['verdict']}** |",
         f"| **Full HEAD Tree** | `--head` | `{scan_head['summary_line']}` | {scan_head['total_violation_lines']} | {scan_head['pending_exception_lines']} | **{scan_head['verdict']}** |",
         f"| **Cumulative Branch vs `main`** | `--range main..HEAD` | `{scan_main_range['summary_line']}` | {scan_main_range['total_violation_lines']} | {scan_main_range['pending_exception_lines']} | **{scan_main_range['verdict']}** |",
+        f"| **Cumulative Branch vs `origin/main`** | `--range origin/main..HEAD` | `{scan_origin_main_range['summary_line']}` | {scan_origin_main_range['total_violation_lines']} | {scan_origin_main_range['pending_exception_lines']} | **{scan_origin_main_range['verdict']}** |",
         "",
-        "> Campaign range cleanliness (`--range 6da4aeb10..HEAD` = PASS) does **not** override `HEAD` or `main..HEAD` publication blockers.",
+        "> Campaign range cleanliness (`--range 6da4aeb10..HEAD` = PASS) does **not** override `HEAD`, `main..HEAD`, or `origin/main..HEAD` publication blockers.",
         "",
         "---",
         "",
         "## 2. Classification of 39 Pending Historical Exceptions (`publication_exceptions.json`)",
         "",
-        f"- **Total Registry Entries:** `{len(entries)}` (`{len(approved_entries)}` pre-approved historically + **`{len(pending_entries)}` `PENDING_OWNER_DECISION`**).",
+        f"- **Total Registry Entries:** `{len(entries)}` (`{len(approved_entries)}` already approved in branch registry + **`{len(pending_entries)}` `PENDING_OWNER_DECISION`**).",
+        f"- **`origin/main` Comparison Across the {len(pending_entries)} Pending Entries:** `{origin_status_counts.get('OWNER_APPROVED_ON_ORIGIN_MAIN', 0)}` already approved on `origin/main` (`07c7a705c` added approvals there without branch rebase), `{origin_status_counts.get('PENDING_ON_ORIGIN_MAIN', 0)}` pending identically on `origin/main`, and `{origin_status_counts.get('BRANCH_ONLY', 0)}` added on this integration branch line.",
         "- **Distribution Across Required Classes (Automated Classification — Requires Owner Disposition):**",
         "",
         "| Classification | Count | Scope Note |",
@@ -168,6 +209,19 @@ def main() -> int:
 
     md_lines += [
         "",
+        "### Complete 39-Entry Pending Exception Disposition Ledger",
+        "",
+        "| # | Path | Blob | Rules | Scope | Public on `origin/main` | `origin/main` Status | Classification | Classification Basis |",
+        "|---:|---|---|---|---|---|---|---|---|",
+    ]
+    for row in pending_rows:
+        rules_s = ", ".join(row["rules"])
+        md_lines.append(
+            f"| {row['index']} | `{row['path']}` | `{row['blob'][:10]}` | `{rules_s}` | `{row['scope']}` | `{row['already_public_on_origin_main']}` | `{row['origin_main_status']}` | `{row['classification']}` | {row['classification_basis']} |"
+        )
+
+    md_lines += [
+        "",
         "---",
         "",
         "## 3. Priority Historical Items Highlighted in Campaign Directive (§XLV)",
@@ -176,9 +230,10 @@ def main() -> int:
     for item in priority_items:
         md_lines += [
             f"### `{item['path']}` (`blob {item['blob']}`)",
-            f"- **Classification:** `{item['classification']}`",
+            f"- **Classification:** `{item['classification']}` | **Origin/Main Registry Status:** `{item['origin_main_status']}`",
             f"- **Triggered Rules:** `{item['rules']}` | **Scope:** `{item['scope']}` | **On `origin/main`:** `{item['already_public_on_origin_main']}`",
             f"- **In-Memory Boolean Host `.env` Match:** `{item['matches_host_real_secret']}` | **Placeholder/Test Cues:** `{item['has_placeholder_or_test_cues']}`",
+            f"- **Basis:** {item['classification_basis']}",
             "- **Recommended Owner Disposition:** Review historical blob; either record explicit Owner exception decision after confirming placeholder/synthetic non-production nature, or schedule credential rotation + clean history remediation if any token was ever live.",
             "",
         ]
@@ -195,7 +250,29 @@ def main() -> int:
         "## 4. Branch Diff Summary (`git diff --stat main...HEAD`, Read-Only)",
         "",
         f"- **Summary Line:** `{diff_tail}`",
-        "- **Remote Push / Merge / Production Deploy:** **BLOCKED** pending Owner exception/credential decisions and Step 21–24 gates.",
+        "- **Remote Push / Merge / Production Deploy:** **BLOCKED** (`PUBLICATION_READY = BLOCKED`) pending Owner disposition of the 39 pending exception entries and historical blob `32ee88c2`.",
+        "",
+        "---",
+        "",
+        "## 5. Post-Blocker Merge, Post-Merge Verification & Push Runbook (`NOT AUTHORIZED`)",
+        "",
+        "> **STATUS: NOT AUTHORIZED.** Do **NOT** execute any command below until the Owner explicitly resolves all `PENDING_OWNER_DECISION` items + historical blob `32ee88c2` and grants separate authorization for merge and push.",
+        "",
+        "1. **Owner Security Closure (Prerequisite):**",
+        "   - Owner reviews the 39 entries above (`17` already owner-approved on `origin/main` `07c7a705c`, `10` pending on `origin/main` incl. `backend/.env.example`, `12` branch-only logs) and historical blob `32ee88c2` (`run_linux_arm.sh` in `11f3e633`).",
+        "   - Owner either records explicit exceptions in `docs/evaluation/geometry/runs/publication-safety-remediation/publication_exceptions.json` or directs authorized credential rotation / history cleanup prior to public remote push.",
+        "   - Confirm `python backend/scripts/check_publication_safety.py --head` and `--range origin/main..HEAD` return exit code `0` (`verdict=PASS`).",
+        "2. **Pre-Merge Backup & `--no-ff` Merge into `main` (Only After Separate Owner Merge Authorization):**",
+        "   - From a clean main worktree on `main`, create a safety bookmark: `git branch backup/pre-c165-merge main`.",
+        "   - Merge with preserved branch graph: `git merge --no-ff feat/axo-coordinated-hybrid-integration`.",
+        "3. **Post-Merge Verification Gate on `main`:**",
+        "   - `python backend/scripts/lock_cache_identity.py --verify` (`CACHE_VERSION = 165`).",
+        "   - `python backend/scripts/freeze_evaluation_candidate.py --verify-historical`.",
+        "   - `python backend/scripts/check_publication_safety.py --head` and `--range origin/main..HEAD` -> `PASS`.",
+        "   - Full backend `pytest -q`, frontend `npx vitest run && npm run build`, and offline Playwright acceptance (`19/19`).",
+        "4. **External Backup & Controlled Push (Only After Separate Owner Push Authorization):**",
+        "   - Provision off-host backup for `AxoV9` (`73f1484b...`), `AxoV7` (`36e784d1...`), and Model 2 `V5` (`bd190eae...`) (`EXTERNAL_BACKUP_NOT_CONFIGURED` -> configured).",
+        "   - Verify Docker production deployment build includes `libgomp1` and passes offline smoke before `git push origin main`.",
     ]
 
     md_text = "\n".join(md_lines) + "\n"
@@ -210,7 +287,10 @@ def main() -> int:
         "scan_campaign": scan_campaign["verdict"],
         "scan_head": scan_head["verdict"],
         "scan_main_range": scan_main_range["verdict"],
+        "scan_origin_main_range": scan_origin_main_range["verdict"],
         "pending_classes": dict(pending_classes),
+        "origin_main_comparison": dict(origin_status_counts),
+        "total_pending_rows": len(pending_rows),
     }, indent=2, ensure_ascii=False))
     return 0
 
