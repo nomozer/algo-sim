@@ -209,10 +209,12 @@ def test_overloaded_analyze_is_not_cached_and_the_next_request_gets_plans(served
             s.commit()
 
 
-# --- Model 2 on the hook (owner Phase 12: `G_adaptive_cstar` = v3_s1, k=0, first-plan-only, M0 fallback) ---------------
-# Before Phase 12 `_hook_work` hard-coded advisor "off": `AXO_MODEL2_ADVISOR_MODE=trained_policy` never ran on /api/analyze.
-M2_ARTIFACT = "app/simulation/construction/policy_artifacts/axo-construction-policy-v3_s1.json"  # relative to backend/
-M2_SHA256 = "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa"  # MODEL2_VERSION_REGISTRY.json (v3_s1)
+# --- Model 2 on the hook (Phase F pinned V5 = v5_corr1_mlp16_s3, k=0, first-plan-only, M0 fallback; source default "off") ---
+# `AXO_MODEL2_ADVISOR_MODE=off` by default; when explicitly enabled (`trained_policy`), pins 86-dim V5 with M0 fallback on fault.
+M2_ARTIFACT = "app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json"  # relative to backend/
+M2_SHA256 = "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb"
+_V3_LEGACY_ARTIFACT = "app/simulation/construction/policy_artifacts/axo-construction-policy-v3_s1.json"
+_V3_LEGACY_SHA256 = "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa"
 
 
 def _m2_env(monkeypatch, *, path=M2_ARTIFACT, sha=M2_SHA256, execution="inline"):
@@ -231,7 +233,7 @@ def test_shipped_model2_artifact_is_pinned_and_resolves_from_any_cwd(monkeypatch
     _m2_env(monkeypatch)
     monkeypatch.chdir(tmp_path)  # a fresh environment: no LOCALAPPDATA, no absolute Windows path, another cwd
     guide, reason = policy_guide_from_env()
-    assert reason is None and guide.policy.file_sha256 == M2_SHA256 and guide.policy.artifact["model_version"] == "v3_s1"
+    assert reason is None and guide.policy.file_sha256 == M2_SHA256 and guide.policy.artifact["model_version"] == "v5"
 
 
 @pytest.mark.parametrize("execution", ["inline", "process"])
@@ -252,6 +254,7 @@ def test_hook_runs_the_server_trained_policy_and_reports_its_calls(served, monke
 @pytest.mark.parametrize(("path", "sha", "code"), [
     ("app/simulation/construction/policy_artifacts/missing.json", M2_SHA256, "MISSING_MODEL_ARTIFACT"),
     (M2_ARTIFACT, "0" * 64, "CHECKSUM_MISMATCH"),
+    (_V3_LEGACY_ARTIFACT, _V3_LEGACY_SHA256, "INCOMPATIBLE_FEATURE_SCHEMA"),
 ])
 def test_hook_with_a_missing_or_corrupt_artifact_falls_back_to_m0(served, monkeypatch, fresh_gate, path, sha, code):
     raw, kq = served
