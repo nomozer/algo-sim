@@ -1,8 +1,9 @@
 {
   "schema_version": "axo-final-candidate-identity/1",
-  "generated_at_utc": "2026-12-01T17:08:17Z",
+  "generated_at_utc": "2026-12-01T17:50:22Z",
   "candidate_version": "166",
   "branch": "integration/candidate-165-main",
+  "branch_head_at_report_generation": "7e15ba7a2668782e5f1654c82e6623b6617ec444",
   "frozen_candidate_commit": "309657d2582f461ac9bc338ef44738702dd2bb8f",
   "freeze_target_commit": "fa4a8f6dc149917108472c3a13026ebc69abe935",
   "product_commit_sha": "b7a7bfc227678b276673d9de746453327bf09967",
@@ -18,6 +19,27 @@
     "khai": "Băm nội dung toàn bộ mã SẢN PHẨM của hệ được đo. Harness (scripts/tests/docs) KHÔNG nằm trong đây, nên bộ đo được phép cứng cáp thêm mà không phải đóng băng lại candidate."
   },
   "evaluation_candidate_sha256": "4d488698eab54092713098cc29ddb466df5d963472c46bc361c0a5027b0eb6e3",
+  "evaluation_candidate_git_lf_sha256": "de84f4f9df7bbe12765b9708bda52a402da0745c8bc114049a40f49e17d522d6",
+  "manifest_hash_reconciliation": {
+    "cause": "Windows git core.autocrlf adds 73 CR (\\r) bytes on working-tree checkout vs LF blob stored in Git tree; semantic JSON content is byte-for-byte identical after CRLF->LF normalization.",
+    "identity_mismatch": false,
+    "candidate_166_manifest": {
+      "path": "docs/evaluation/semantic-benchmark/EVALUATION_CANDIDATE.json",
+      "git_lf_bytes": 2635,
+      "git_lf_sha256": "de84f4f9df7bbe12765b9708bda52a402da0745c8bc114049a40f49e17d522d6",
+      "windows_disk_crlf_bytes": 2708,
+      "windows_disk_crlf_sha256": "4d488698eab54092713098cc29ddb466df5d963472c46bc361c0a5027b0eb6e3",
+      "cr_byte_delta": 73
+    },
+    "candidate_165_archive_manifest": {
+      "path": "docs/evaluation/geometry/runs/candidate-166-freeze-final-release-gate/archive/prior-EVALUATION_CANDIDATE-165.json",
+      "git_lf_bytes": 2635,
+      "git_lf_sha256": "7f6dc8e8df5e4e48be7f3c2e4758b9d0d083d2498cb0e323839c7578c07ba576",
+      "windows_disk_crlf_bytes": 2708,
+      "windows_disk_crlf_sha256": "10b01657d2d850a00bc132b273976d1d805673accded57afaf1cbb5ce0e0175f",
+      "cr_byte_delta": 73
+    }
+  },
   "cache_identity_lock": {
     "path": "backend/cache_identity.lock.json",
     "sha256": "d4dc7b4cfc5deeb12eb6ab51643f0ae5f842e659eac794f81196434a2f3460ba",
@@ -38,6 +60,7 @@
   "historical_candidate_165_preserved": {
     "archive_manifest_path": "docs/evaluation/geometry/runs/candidate-166-freeze-final-release-gate/archive/prior-EVALUATION_CANDIDATE-165.json",
     "archive_manifest_sha256": "10b01657d2d850a00bc132b273976d1d805673accded57afaf1cbb5ce0e0175f",
+    "archive_manifest_git_lf_sha256": "7f6dc8e8df5e4e48be7f3c2e4758b9d0d083d2498cb0e323839c7578c07ba576",
     "freeze_commit": "584548dc0b33cc68f8c6612331741ff6a404d80c",
     "product_commit_sha": "18c13ccb11d8f342f56a3789f761064a78f4e6d6",
     "cache_version": "165",
@@ -46,6 +69,15 @@
     "original_branch_tip": "f55520fbdb832bc1c702c7704ae989bb83dc06cc",
     "rollback_tag": "rollback-pre-165-6da4aeb10",
     "rollback_tag_sha": "6da4aeb102e5df69a2df8800e71670e9afd71032"
+  },
+  "verified_runtime_geometry_inventory": {
+    "operator_specs_count": 29,
+    "supported_goal_kinds_count": 20,
+    "witness_relations_count": 14,
+    "policy_features_count": 86,
+    "planner_version": "geometry-fact-planner/26",
+    "registry_version": "geometry-functions/33",
+    "engine_version": "geometry-function-engine/24"
   },
   "ai_models_preserved": {
     "gemini_runtime_removal": "COMPLETE (0 Gemini SDK in requirements/runtime, 0 external calls)",

@@ -1,0 +1,564 @@
+{
+  "schema_version": "axo-owner-release-decision-ledger/1",
+  "generated_at_utc": "2026-12-01T17:50:22Z",
+  "frozen_candidate_commit": "309657d2582f461ac9bc338ef44738702dd2bb8f",
+  "integration_branch": "integration/candidate-165-main",
+  "branch_head": "7e15ba7a2668782e5f1654c82e6623b6617ec444",
+  "agent_auto_approvals_performed": 0,
+  "status_flags": {
+    "CANDIDATE_165_PRESERVED": "YES",
+    "CANDIDATE_166_PRESERVED": "YES",
+    "CANDIDATE_166_FROZEN": "YES",
+    "CACHE_IDENTITY_VERIFIED": "YES",
+    "INTEGRATION_FULL_T3_PASS": "PASS",
+    "GEMINI_RUNTIME_REMOVAL_PRESERVED": "YES",
+    "MODEL1_AXOV9_PRESERVED": "YES",
+    "MODEL2_ADAPTIVE_V5_DEFAULT_PRESERVED": "YES",
+    "MINIMAL_MODEL_ARCHIVE_READY": "YES",
+    "PUBLICATION_READY": "BLOCKED",
+    "EXTERNAL_BACKUP_VERIFIED": "NO",
+    "BACKUP_POLICY_RESOLVED": "NO",
+    "MAIN_INTEGRATION_COMPLETE": "NO",
+    "POST_MERGE_FULL_T3_PASS": "NOT_EXECUTED",
+    "VERCEL_DEPLOYMENT_BOUNDARY_RESOLVED": "NO",
+    "REMOTE_MAIN_PUBLISHED": "NO",
+    "SESSION2_BASELINE_READY": "PREPARED_PENDING_MAIN_INTEGRATION",
+    "PRODUCTION_RELEASE_READY": "BLOCKED"
+  },
+  "checkpoint_1a_benign_publication_findings_22": {
+    "count": 22,
+    "composition": {
+      "traceback_logs_head_12": [
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56
+      ],
+      "traceback_log_history_only_1": [
+        1
+      ],
+      "historical_test_fixtures_8": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "canon_pub_057_linux_arm_script_1": 57
+    },
+    "rules_verified": [
+      "BEARER_TOKEN",
+      "GOOGLE_API_KEY",
+      "HARDCODED_PASSWORD",
+      "PY_TRACEBACK"
+    ],
+    "secrets_detected_in_logs": 0,
+    "note": "All 13 traceback logs trigger PY_TRACEBACK only (0 secret rules), though they contain Windows development stack-frame user path; #03..#10 and #57 are replaced/clean on HEAD.",
+    "recommended_owner_options": [
+      "Option A1: Approve all 22 benign items in publication_exceptions.json (keeping HISTORY_ONLY / LEGACY_TIP_AND_HISTORY scope), OR",
+      "Option A2: Approve HISTORY_ONLY items (#01,#03..#10,#57) and strip traceback blocks from the 12 HEAD log files (#45..#56) if public clean-tip is preferred."
+    ],
+    "items": [
+      {
+        "index_1based": 1,
+        "exception_id": "PUB-PENDING-001",
+        "path": "docs/evaluation/geometry/runs/backend-hybrid-contract-unification/verification/geometry-dir-first-run-before-fixes.log",
+        "blob": "8a515fef0e1537c03f8abcc2dc533e88704f164f",
+        "blob_sha256": "3f7586fbf91d8d9b8d059c635fdfb858d7ade4950b5337d66a06bf5afaa9cf69",
+        "blob_bytes": 39965,
+        "scope": "HISTORY_ONLY",
+        "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+        "rules": [
+          "PY_TRACEBACK"
+        ],
+        "already_public_on_origin_main": false,
+        "head_blob": null,
+        "head_matches_blob": false,
+        "owner_decision": "PENDING_OWNER_DECISION"
+      },
+      {
+        "index_1based": 3,
+        "exception_id": "PUB-PENDING-003",
+        "path": "backend/tests/conftest_classroom.py",
+        "blob": "1a16c593f14ec5c49c3d9eae52afb717e672fa05",
+        "blob_sha256": "fde1af1e16cc3e254f5bc53313b90b9bcc03987de7fbb76d3bc697181f0877d0",
+        "blob_bytes": 3504,
+        "scope": "HISTORY_ONLY",
+        "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+        "rules": [
+          "HARDCODED_PASSWORD"
+        ],
+        "already_public_on_origin_main": true,
+        "head_blob": "bb690d280f33f348f80a082481dc02115c2c978f",
+        "head_matches_blob": false,
+        "owner_decision": "PENDING_OWNER_DECISION"
+      },
+      {
+        "index_1based": 4,
+        "exception_id": "PUB-PENDING-004",
+        "path": "backend/tests/geometry/test_docs_information_architecture.py",
+        "blob": "0fe9b1fd883e507856cf5ad227e19c382210f9b7",
+        "blob_sha256": "24abec8f85093eaa428099e90795321d6f6c7878e97d50076972a11a26f26624",
+        "blob_bytes": 19719,
+        "scope": "HISTORY_ONLY",
+        "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+        "rules": [
+          "GOOGLE_API_KEY"
+        ],
+        "already_public_on_origin_main": true,
+        "head_blob": "4f81d2ed77733a339ffa1b738e648ab328b95c2c",
+        "head_matches_blob": false,
+        "owner_decision": "PENDING_OWNER_DECISION"
+      },
+      {
+        "index_1based": 5,
+        "exception_id": "PUB-PENDING-005",
+        "path": "backend/tests/geometry/test_multicase_benchmark.py",
+        "blob": "454e1f9ae10ee60dbca86fd71f6d74eb73bd9d77",
+        "blob_sha256": "270466d23ba2606b9800cbf35191b3ea7480353f2de023974675bbe82348cbac",
+        "blob_bytes": 23595,
+        "scope": "HISTORY_ONLY",
+        "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+        "rules": [
+          "GOOGLE_API_KEY"
+        ],
+        "already_public_on_origin_main": true,
+        "head_blob": null,
+        "head_matches_blob": false,
+        "owner_decision": "PENDING_OWNER_DECISION"
+      },
+      {
+        "index_1based": 6,
+        "exception_id": "PUB-PENDING-006",
+        "path": "backend/tests/geometry/test_structured_relation_analyze_live_runner.py",
+        "blob": "59a92e47b766f9d75353eec1019f24d86cd64dc5",
+        "blob_sha256": "d10588dd87ebaf235bde9318c807e694e7c7e09d01efc3a797ec04ac95cf94f6",
+        "blob_bytes": 18888,
+        "scope": "HISTORY_ONLY",
+        "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+        "rules": [
+          "GOOGLE_API_KEY"
+        ],
+        "already_public_on_origin_main": true,
+        "head_blob": null,
+        "head_matches_blob": false,
+        "owner_decision": "PENDING_OWNER_DECISION"
+      },
+      {
+        "index_1based": 7,
+        "exception_id": "PUB-PENDING-007",
+        "path": "backend/tests/geometry/test_structured_relation_revalidation.py",
+        "blob": "a46e4d510dfe483cf39732727a38c114a5637a41",
+        "blob_sha256": "91743a992e6c896633c8c9d18ad6e492cb8eff8445f9e42ee679064df8139610",
+        "blob_bytes": 15184,
+        "scope": "HISTORY_ONLY",
+        "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+        "rules": [
+          "GOOGLE_API_KEY"
+        ],
+        "already_public_on_origin_main": true,
+        "head_blob": null,
+        "head_matches_blob": false,
+        "owner_decision": "PENDING_OWNER_DECISION"
+      },
+      {
+        "index_1based": 8,
+        "exception_id": "PUB-PENDING-008",
+        "path": "backend/tests/test_auth_api.py",
+        "blob": "60bbfa275bc62fbc30310b80134152dec02e48f5",
+        "blob_sha256": "fd383b1a6e87a461180cf1d76a419d2d7cc80a5b49c7fb9d00939c98d1acd540",
+        "blob_bytes": 10197,
+        "scope": "HISTORY_ONLY",
+        "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+        "rules": [
+          "HARDCODED_PASSWORD"
+        ],
+        "already_public_on_origin_main": true,
+        "head_blob": "27678dadd93e33d21115907213f23e2353b2eb2e",
+        "head_matches_blob": false,
+        "owner_decision": "PENDING_OWNER_DECISION"
+      },
+      {
+        "index_1based": 9,
+        "exception_id": "PUB-PENDING-009",
+        "path": "backend/tests/test_curved_acceptance_manifest.py",
+        "blob": "a8143fce1ad21a3a90d737ec08a415e3ac01cd51",
+        "blob_sha256": "78628af245ea4ed811d3f9c4f7bee0204d5c943d5e85ec2412a12536ca3cbff7",
+        "blob_bytes": 20910,
+        "scope": "HISTORY_ONLY",
+        "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+        "rules": [
+          "GOOGLE_API_KEY"
+        ],
+        "already_public_on_origin_main": true,
+        "head_blob": null,
+        "head_matches_blob": false,
+        "owner_decision": "PENDING_OWNER_DECISION"
+      },
+      {
+        "index_1based": 10,
+        "exception_id": "PUB-PENDING-010",
+        "path": "backend/tests/test_dev_backend_launcher.py",
+        "blob": "5aa9000c8647a4c9234fdc896de5b00c022f69e6",
+        "blob_sha256": "08c5f6e9ada5942b8ed5c85ae92cfb8215d54f7df9f513e8d9446025121deab0",
+        "blob_bytes": 23101,
+        "scope": "HISTORY_ONLY",
+        "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+        "rules": [
+          "BEARER_TOKEN"
+        ],
+        "already_public_on_origin_main": true,
+        "head_blob": "73a63fb8bc078959519bc3420448a38d95033a16",
+        "head_matches_blob": false,
+        "owner_decision": "PENDING_OWNER_DECISION"
+      },
+      {
+        "index_1based": 45,
+        "exception_id": "PUB-PENDING-045",
+        "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-2/stderr.log",
+        "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+        "blob_sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+        "blob_bytes": 3303,
+        "scope": "LEGACY_TIP_AND_HISTORY",
+        "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+        "rules": [
+          "PY_TRACEBACK"
+        ],
+        "already_public_on_origin_main": false,
+        "head_blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+        "head_matches_blob": true,
+        "owner_decision": "PENDING_OWNER_DECISION"
+      },
+      {
+        "index_1based": 46,
+        "exception_id": "PUB-PENDING-046",
+        "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-3/stderr.log",
+        "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+        "blob_sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+        "blob_bytes": 3303,
+        "scope": "LEGACY_TIP_AND_HISTORY",
+        "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+        "rules": [
+          "PY_TRACEBACK"
+        ],
+        "already_public_on_origin_main": false,
+        "head_blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+        "head_matches_blob": true,
+        "owner_decision": "PENDING_OWNER_DECISION"
+      },
+      {
+        "index_1based": 47,
+        "exception_id": "PUB-PENDING-047",
+        "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-4/stderr.log",
+        "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+        "blob_sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+        "blob_bytes": 3303,
+        "scope": "LEGACY_TIP_AND_HISTORY",
+        "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+        "rules": [
+          "PY_TRACEBACK"
+        ],
+        "already_public_on_origin_main": false,
+        "head_blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+        "head_matches_blob": true,
+        "owner_decision": "PENDING_OWNER_DECISION"
+      },
+      {
+        "index_1based": 48,
+        "exception_id": "PUB-PENDING-048",
+        "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-5/stderr.log",
+        "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+        "blob_sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+        "blob_bytes": 3303,
+        "scope": "LEGACY_TIP_AND_HISTORY",
+        "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+        "rules": [
+          "PY_TRACEBACK"
+        ],
+        "already_public_on_origin_main": false,
+        "head_blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+        "head_matches_blob": true,
+        "owner_decision": "PENDING_OWNER_DECISION"
+      },
+      {
+        "index_1based": 49,
+        "exception_id": "PUB-PENDING-049",
+        "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-1/stderr.log",
+        "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+        "blob_sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+        "blob_bytes": 3303,
+        "scope": "LEGACY_TIP_AND_HISTORY",
+        "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+        "rules": [
+          "PY_TRACEBACK"
+        ],
+        "already_public_on_origin_main": false,
+        "head_blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+        "head_matches_blob": true,
+        "owner_decision": "PENDING_OWNER_DECISION"
+      },
+      {
+        "index_1based": 50,
+        "exception_id": "PUB-PENDING-050",
+        "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-2/stderr.log",
+        "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+        "blob_sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+        "blob_bytes": 3303,
+        "scope": "LEGACY_TIP_AND_HISTORY",
+        "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+        "rules": [
+          "PY_TRACEBACK"
+        ],
+        "already_public_on_origin_main": false,
+        "head_blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+        "head_matches_blob": true,
+        "owner_decision": "PENDING_OWNER_DECISION"
+      },
+      {
+        "index_1based": 51,
+        "exception_id": "PUB-PENDING-051",
+        "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-3/stderr.log",
+        "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+        "blob_sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+        "blob_bytes": 3303,
+        "scope": "LEGACY_TIP_AND_HISTORY",
+        "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+        "rules": [
+          "PY_TRACEBACK"
+        ],
+        "already_public_on_origin_main": false,
+        "head_blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+        "head_matches_blob": true,
+        "owner_decision": "PENDING_OWNER_DECISION"
+      },
+      {
+        "index_1based": 52,
+        "exception_id": "PUB-PENDING-052",
+        "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-4/stderr.log",
+        "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+        "blob_sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+        "blob_bytes": 3303,
+        "scope": "LEGACY_TIP_AND_HISTORY",
+        "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+        "rules": [
+          "PY_TRACEBACK"
+        ],
+        "already_public_on_origin_main": false,
+        "head_blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+        "head_matches_blob": true,
+        "owner_decision": "PENDING_OWNER_DECISION"
+      },
+      {
+        "index_1based": 53,
+        "exception_id": "PUB-PENDING-053",
+        "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-5/stderr.log",
+        "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+        "blob_sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+        "blob_bytes": 3303,
+        "scope": "LEGACY_TIP_AND_HISTORY",
+        "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+        "rules": [
+          "PY_TRACEBACK"
+        ],
+        "already_public_on_origin_main": false,
+        "head_blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+        "head_matches_blob": true,
+        "owner_decision": "PENDING_OWNER_DECISION"
+      },
+      {
+        "index_1based": 54,
+        "exception_id": "PUB-PENDING-054",
+        "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/receipts/full_t3_7f2291fc7.log",
+        "blob": "7695d497e9c32db3615ac1c300ab91ee09b240b6",
+        "blob_sha256": "3e38fd402129cba003b4a0b1b0d253c9f9c35ee4ab8b36fbb2fc75c4331c5e61",
+        "blob_bytes": 102360,
+        "scope": "LEGACY_TIP_AND_HISTORY",
+        "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+        "rules": [
+          "PY_TRACEBACK"
+        ],
+        "already_public_on_origin_main": false,
+        "head_blob": "7695d497e9c32db3615ac1c300ab91ee09b240b6",
+        "head_matches_blob": true,
+        "owner_decision": "PENDING_OWNER_DECISION"
+      },
+      {
+        "index_1based": 55,
+        "exception_id": "PUB-PENDING-055",
+        "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/receipts/full_t3_7f2291fc7_INVALID_isolated_venv_deleted_mid_run.log",
+        "blob": "adc1a36e1f0d716027723cd58957ba2a6f64bf5a",
+        "blob_sha256": "2c95dbfd10e97268f1b63bf159d7879030e47bc8dc6dea0ab6ea7218765cdb27",
+        "blob_bytes": 230783,
+        "scope": "LEGACY_TIP_AND_HISTORY",
+        "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+        "rules": [
+          "PY_TRACEBACK"
+        ],
+        "already_public_on_origin_main": false,
+        "head_blob": "adc1a36e1f0d716027723cd58957ba2a6f64bf5a",
+        "head_matches_blob": true,
+        "owner_decision": "PENDING_OWNER_DECISION"
+      },
+      {
+        "index_1based": 56,
+        "exception_id": "PUB-PENDING-056",
+        "path": "docs/evaluation/geometry/runs/optimized-engine-production-hardening/receipts/full_t3_176c70cda.log",
+        "blob": "4f7e019096048a945e13400f9037a932eeb94b31",
+        "blob_sha256": "0b316bd67b6cc796373716ced2f9eb82cc9fe302214a806254fa306d41920614",
+        "blob_bytes": 100934,
+        "scope": "LEGACY_TIP_AND_HISTORY",
+        "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+        "rules": [
+          "PY_TRACEBACK"
+        ],
+        "already_public_on_origin_main": false,
+        "head_blob": "4f7e019096048a945e13400f9037a932eeb94b31",
+        "head_matches_blob": true,
+        "owner_decision": "PENDING_OWNER_DECISION"
+      },
+      {
+        "index_1based": 57,
+        "exception_id": "CANON-PUB-057",
+        "path": "docs/evaluation/geometry/runs/production-runtime-default-cutover/tools/run_linux_arm.sh",
+        "blob": "32ee88c2b545aeaba570c755d04ff690fa432d96",
+        "blob_sha256": "4fba52bd37c0f7789008aea23f1a6cbfb0bfbf304f736e3440ce6858fdcf08c8",
+        "blob_bytes": 1889,
+        "scope": "HISTORY_ONLY",
+        "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+        "rules": [
+          "HARDCODED_PASSWORD"
+        ],
+        "already_public_on_origin_main": false,
+        "head_blob": "d8592c1160fb4e2e08beade0d0beabce40de7701",
+        "head_matches_blob": false,
+        "owner_decision": "PENDING_OWNER_DECISION"
+      }
+    ]
+  },
+  "checkpoint_1b_canon_pub_002_separate": {
+    "index_1based": 2,
+    "exception_id": "CANON-PUB-002",
+    "path": "backend/.env.example",
+    "blob": "fa87951a8d6b5c443af9c40bd0c064f0e85d9638",
+    "blob_sha256": "c9a3508e38cf49fb13aa8e975b607b8b4854a391663624b7c372cce0b6f830a8",
+    "blob_bytes": 480,
+    "scope": "HISTORY_ONLY",
+    "category": "UNKNOWN_REQUIRES_OWNER",
+    "rules": [
+      "SECRET_ASSIGNMENT"
+    ],
+    "already_public_on_origin_main": true,
+    "head_blob": "50b969b498f0f86153114f0a355a6a03985ab457",
+    "head_matches_blob": false,
+    "owner_decision": "PENDING_OWNER_DECISION",
+    "git_history_env_example": [
+      "0621910084d26b43de857f8dda230d4c8a2fe7a1 2026-07-13 Initial commit",
+      "6fc6b3093149ab12e1d4cd5e59847fd5b8551c13 2026-11-02 feat(product): integrate Hybrid /4 route end-to-end with existing frontend and E2E verification",
+      "52205f45fb66966de7d5b471d471c92d1ea2ac91 2026-11-04 feat(backend): cut over default /api/analyze route to Hybrid /4 and retire LLM_ONLY execution",
+      "e74ee2d7f6dd6cad087e8292236fd837e44e14fb 2026-11-22 feat(auth): finalize admin login and secure credential management",
+      "3cdc68cc387c513ba8cb6b9e5aef838368bdac68 2026-11-27 chore(deploy): finalize VPS production packaging and documentation",
+      "a7509f0eb4bfebfe36f8f307358341ea734252b5 2026-11-28 feat(email): integrate transactional email delivery",
+      "812f6e739f2b3b6135a04803dddeeb15c25b83cb 2026-12-01 feat(local-native): switch default HYBRID_ROUTE_MODE to local-only-scoped, bump CACHE_VERSION=163, preserve local-first & v4 closure",
+      "f00231a4acf0adbfc9d82428f5dbaf0e3f5d9adc 2026-12-01 feat(ai): decommission Gemini runtime and finalize local-native routing",
+      "18c13ccb11d8f342f56a3789f761064a78f4e6d6 2026-12-01 feat(construction,docker): adopt Arm_C_Runtime_Adaptive_V5 default, CACHE_VERSION 165, and libgomp1 production image"
+    ],
+    "requires_explicit_owner_verification": true,
+    "note": "Historical backend/.env.example blob fa87951a8d triggered SECRET_ASSIGNMENT in initial commit and is already public on origin/main (eb46ce649). Already sanitized on HEAD (50b969b498).",
+    "recommended_owner_options": [
+      "Option B1 (Recommended if value was ever real): Confirm rotation/revocation of any credential historically stored in backend/.env.example before approving CANON-PUB-002 as HISTORY_ONLY, OR",
+      "Option B2: Confirm value was strictly a dummy placeholder and approve CANON-PUB-002 as HISTORY_ONLY."
+    ]
+  },
+  "checkpoint_2_c3_backup_decoupling": {
+    "EXTERNAL_BACKUP_VERIFIED": "NO",
+    "BACKUP_POLICY_RESOLVED": "NO",
+    "proposal": {
+      "proposed_policy": "DECOUPLE_OFF_HOST_MODEL_BACKUP_FROM_GIT_PUBLICATION",
+      "owner_decision": "PENDING_OWNER_DECISION",
+      "upon_owner_approval_flags": {
+        "EXTERNAL_BACKUP_VERIFIED": "NO",
+        "EXTERNAL_BACKUP_STATUS": "EXTERNAL_BACKUP_NOT_CONFIGURED",
+        "EXTERNAL_BACKUP_BLOCKS_GIT_PUBLICATION": "NO",
+        "BACKUP_POLICY_RESOLVED": "YES"
+      },
+      "note": "Owner approval of decoupling allows Git merge/push without checking model binaries into Git, and does NOT claim verified backup or waive production deployment."
+    },
+    "minimal_external_archive_bytes": 6125747351,
+    "minimal_external_archive_gib": 5.705,
+    "unknown_artifacts_count": 0,
+    "virtualenv_locks_verified": {
+      "training/.venv": {
+        "package_count": 49,
+        "pip_freeze_sha256": "c6dc809ebf07496fcd99a910ebc1ac31aff3d01fed96c4f6d1fc94ec81bf38d2",
+        "installer": "uv 0.10.6"
+      },
+      "needle3-venv": {
+        "package_count": 19,
+        "pip_freeze_sha256": "b48c57d7108b97d9aaf37b0fa3f56a639f021b05e70314566dc806e9ff78f4e7",
+        "installer": "pip 26.3"
+      }
+    },
+    "recommended_owner_options": [
+      "Option C3 (Recommended if external drive/nas not attached now): Approve DECOUPLE_OFF_HOST_MODEL_BACKUP_FROM_GIT_PUBLICATION so Git merge/push does not block on off-host binary copy (EXTERNAL_BACKUP_VERIFIED stays NO honest, BACKUP_POLICY_RESOLVED -> YES), OR",
+      "Option C3-Full: Provide external destination path now to write the 5.705 GiB archive and verify cold restore."
+    ]
+  },
+  "checkpoint_3_main_ownership_and_merge": {
+    "pinned_main_commit": "d5db916ebe3b5d919afa616beafeafb4c66497d2",
+    "main_ahead_of_wt3": 0,
+    "wt3_merge_base": "d5db916ebe3b5d919afa616beafeafb4c66497d2",
+    "main_dirty_items_total": 64,
+    "main_dirty_breakdown": {
+      "tracked_modified_files": 23,
+      "untracked_collapsed_entries": 41,
+      "scopes": [
+        "frontend/src/*",
+        "docs/evaluation/geometry/runs/admin-ui-polish/*",
+        "docs/evaluation/geometry/runs/post-merge-cleanup-closure/*",
+        "docs/evaluation/geometry/runs/simulation-sharing-export/*",
+        "frontend/src/components/__tests__/visual-polish-stages-f-g-h-i.test.tsx"
+      ],
+      "git_status_warning": "could not open directory 'backend/.tmp/pytest-05045731f8a046b9ba317bc970ecca11/': Permission denied"
+    },
+    "untouched_by_release_agent": true,
+    "merge_strategy_proposed": "git merge --no-ff integration/candidate-165-main (only AFTER Owner commits/stashes main dirty state + approves Gate 1A/1B + C3) followed by Post-Merge Full T3.",
+    "MAIN_INTEGRATION_COMPLETE": "NO",
+    "POST_MERGE_FULL_T3_PASS": "NOT_EXECUTED"
+  },
+  "checkpoint_4_vercel_deployment_boundary": {
+    "VERCEL_DEPLOYMENT_BOUNDARY_RESOLVED": "NO",
+    "receipt_source": "docs/evaluation/geometry/runs/operational-activation-execution/VERCEL_DEPLOYMENT_RECEIPT.json",
+    "production_domain": "https://hoclieu.tech",
+    "observed_auto_deploy_on_origin_main_push": {
+      "observed_commit": "07c7a705c",
+      "bundle_transition": "index-CJn0ttY1.js -> index-CIg1VVXA.js",
+      "api_health_status": 404,
+      "backend_production_status": "BACKEND_PRODUCTION_DEFERRED_UNTIL_VPS_AVAILABLE"
+    },
+    "risk": "Pushing to origin/main triggers Vercel production auto-deploy of frontend at hoclieu.tech while production backend VPS remains deferred (BACKEND_PRODUCTION_DEFERRED_UNTIL_VPS_AVAILABLE).",
+    "required_owner_decision": "Pause/disconnect Vercel auto-deploy on main OR explicitly accept frontend deployment boundary before authorizing git push origin main."
+  },
+  "checkpoint_5_gated_downstream_actions": {
+    "Phase_G_main_merge": "NOT_AUTHORIZED",
+    "Phase_H_post_merge_full_t3": "NOT_AUTHORIZED",
+    "Phase_J_remote_push_origin_main": "NOT_AUTHORIZED",
+    "Phase_K_session2_feat_geometry_capability_expansion_next": {
+      "status": "NOT_AUTHORIZED",
+      "existing_session2_worktree": ".superpowers/worktrees/dynamic-construction-planner-model2",
+      "existing_session2_branch": "feat/geometry-capability-expansion",
+      "existing_session2_commit": "e9edbd96949af6270c0b9c93b3bba7457c2ac1be",
+      "existing_session2_dirty": 0
+    }
+  }
+}

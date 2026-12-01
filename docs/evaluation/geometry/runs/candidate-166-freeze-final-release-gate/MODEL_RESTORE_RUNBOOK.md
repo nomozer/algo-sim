@@ -1,6 +1,6 @@
 # Model Archive & Minimal Reproducible Restore Runbook
 
-- **Generated (UTC):** `2026-12-01T17:05:31Z`
+- **Generated (UTC):** `2026-12-01T17:44:08Z`
 - **Frozen Candidate 166 Commit:** `309657d2582f461ac9bc338ef44738702dd2bb8f` (`CACHE_VERSION = 166`)
 - **External Backup Status:** **`EXTERNAL_BACKUP_NOT_CONFIGURED`** (`EXTERNAL_BACKUP_VERIFIED = NO`)
 - **Originals Modified:** `false`
@@ -45,3 +45,17 @@ docker build -t axo-backend-c166:base backend
 docker build -f backend/Dockerfile.model1 --build-arg BASE_IMAGE=axo-backend-c166:base --build-context "llama=${env:LOCALAPPDATA}\axo-slm\archives" -t axo-backend-c166:model1 backend
 docker run --rm --cpus=4 --memory=4g --network none -v "${env:LOCALAPPDATA}\axo-slm\models\qwen3-0.6b-axo-v9-q4_k_m:/models:ro" axo-backend-c166:model1 ...
 ```
+
+## 5. Training & Research Virtualenv Reconstruction (`REGENERABLE_ARTIFACT`)
+
+- `training/.venv` (`Python 3.12.10`, managed by `uv 0.10.6`, **`49` pinned distributions** in `MINIMAL_MODEL_ARCHIVE_MANIFEST.json::virtualenvs_excluded_with_locks[0]`):
+  ```powershell
+  uv venv training/.venv --python 3.12.10
+  # Install exact pinned_packages from MINIMAL_MODEL_ARCHIVE_MANIFEST.json with CUDA 12.4 index:
+  uv pip install --python training/.venv/Scripts/python.exe --extra-index-url https://download.pytorch.org/whl/cu124 -r <exported-training-requirements.txt>
+  ```
+- `needle3-venv` (`Python 3.12.10`, `pip 26.3`, **`19` pinned distributions**, `cactus-compute==4.2.6` in `MINIMAL_MODEL_ARCHIVE_MANIFEST.json::virtualenvs_excluded_with_locks[1]`):
+  ```powershell
+  python -m venv needle3-venv
+  needle3-venv/Scripts/python.exe -m pip install -r <exported-needle3-requirements.txt>
+  ```
