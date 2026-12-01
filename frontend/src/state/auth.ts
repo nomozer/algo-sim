@@ -89,7 +89,7 @@ interface AuthState {
     role?: Role;
     teacherCode?: string;
   }) => Promise<boolean>;
-  logout: () => Promise<void>;
+  logout: () => Promise<boolean>;
   updateProfile: (
     input:
       | string
@@ -250,9 +250,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   logout: async () => {
-    await fetch("/api/auth/logout", { ...OPTS, method: "POST" }).catch(() => null);
+    const res = await fetch("/api/auth/logout", { ...OPTS, method: "POST" }).catch(() => null);
+    if (!res || (!res.ok && res.status !== 401)) {
+      await get().refresh();
+      return get().user === null;
+    }
     set({ user: null, entitlement: UNKNOWN, authGate: null, lastVerificationStatus: null });
     await get().refresh();
+    return get().user === null;
   },
 
   updateProfile: async (input) => {

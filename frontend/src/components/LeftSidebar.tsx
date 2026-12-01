@@ -1669,9 +1669,10 @@ export function LeftSidebar() {
                     onClick={() => {
                       setAccountMenuOpen(false);
                       closeMobileIfOpen();
-                      clearIntendedDestination();
-                      clearSavedDraftAttachments();
-                      void logout().then(() => {
+                      void logout().then((ok) => {
+                        if (!ok) return;
+                        clearIntendedDestination();
+                        clearSavedDraftAttachments();
                         enterGuestWorkspaceAfterLogout();
                       });
                     }}

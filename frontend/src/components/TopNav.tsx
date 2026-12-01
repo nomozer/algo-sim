@@ -707,11 +707,12 @@ export function TopNavAccount({ initialOpen = false }: { initialOpen?: boolean }
                 role="menuitem"
                 onClick={() => {
                   setOpen(false);
-                  clearIntendedDestination();
-                  void import("./ProblemInput")
-                    .then((m) => m.clearSavedDraftAttachments())
-                    .catch(() => {});
-                  void logout().then(() => {
+                  void logout().then((ok) => {
+                    if (!ok) return;
+                    clearIntendedDestination();
+                    void import("./ProblemInput")
+                      .then((m) => m.clearSavedDraftAttachments())
+                      .catch(() => {});
                     useAppStore.getState().enterGuestWorkspaceAfterLogout();
                   });
                 }}

@@ -132,9 +132,9 @@ export function HistoryView({
             type="button"
             className="btn-clear-history-quiet"
             id="btn-history-clear-init"
-            disabled={history.length === 0}
+            disabled={history.length === 0 || clearingAll}
             onClick={() => {
-              if (history.length > 0) setConfirmOpen(true);
+              if (history.length > 0 && !clearingAll) setConfirmOpen(true);
             }}
           >
             Xóa tất cả

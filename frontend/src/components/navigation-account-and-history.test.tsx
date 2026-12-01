@@ -40,6 +40,8 @@ describe("Navigation Views, Error Localization & Library Controls", () => {
   });
 
   afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
     useToastStore.getState().clearToasts();
     useAppStore.getState().reset();
     syncStoreForSSR();
@@ -315,15 +317,12 @@ describe("Auth Reset Token & TopNav Account Popover Parity", () => {
     expect(css).toContain("@media (max-width: 720px)");
   });
 
-  it("8. Đóng 4 lỗ hổng chức năng đã phát hiện: AccountSettings verify link, AuthGate Escape/Quên mật khẩu, HistoryView clearServerHistory rollback, TopNav logout cleanup & /account actions", async () => {
-    const accModalSrc = readFileSync(new URL("./AccountSettingsModal.tsx", import.meta.url), "utf8");
-    const authGateSrc = readFileSync(new URL("./AuthGateModal.tsx", import.meta.url), "utf8");
-    const histViewSrc = readFileSync(new URL("./HistoryView.tsx", import.meta.url), "utf8");
-    const topNavSrc = readFileSync(new URL("./TopNav.tsx", import.meta.url), "utf8");
-    const appSrc = readFileSync(new URL("../App.tsx", import.meta.url), "utf8");
-
-    // Fix 1: AccountSettingsModal renders #btn-acc-open-verify-email when unverified & resets verifyNote on reopen/user switch
+  it("8a. FG-01: AccountSettingsModal mở nút nhập mã /verify-email không tự gửi mail, ẩn với admin/đã xác minh và reset verifyNote", async () => {
+    const accModalSrc = readFileSync(new URL("./AccountSettingsModal.tsx", import.meta.url), "utf8").replace(/\r\n/g, "\n");
     const { AccountSettingsModal } = await import("./AuthGate");
+    const fetchSpy = vi.fn(async (_input: RequestInfo | URL) => new Response(JSON.stringify({ items: [] }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchSpy);
+
     useAuthStore.setState({
       user: {
         id: 21,
@@ -340,11 +339,9 @@ describe("Auth Reset Token & TopNav Account Popover Parity", () => {
     const unverifiedModalHtml = renderToString(<AccountSettingsModal />);
     expect(unverifiedModalHtml).toContain('id="btn-acc-resend-verification"');
     expect(unverifiedModalHtml).toContain('id="btn-acc-open-verify-email"');
-    expect(accModalSrc).toContain('setVerifyNote("");');
-    expect(accModalSrc).toContain('setVerifySending(false);');
-    expect(accModalSrc).toContain('setView("verify");');
+    expect(fetchSpy.mock.calls.filter(([url]) => String(url).includes("/api/auth/"))).toHaveLength(0);
 
-    // Verified student omits verify action links
+    // Tài khoản đã xác minh ẩn nút xác minh
     useAuthStore.setState({
       user: {
         id: 21,
@@ -361,33 +358,189 @@ describe("Auth Reset Token & TopNav Account Popover Parity", () => {
     expect(verifiedModalHtml).toContain('id="acc-settings-email-verified"');
     expect(verifiedModalHtml).not.toContain('id="btn-acc-open-verify-email"');
 
-    // Fix 2: AuthGateModal login renders Forgot Password link + handles Escape + admin/verify redirect + password clear
+    // Admin không hiển thị luồng xác minh email người dùng
+    useAuthStore.setState({
+      user: {
+        id: 1,
+        email: "admin@example.edu.vn",
+        displayName: "Quản trị viên",
+        role: "admin",
+        mustChangePassword: false,
+        emailVerified: false,
+      },
+      resolved: true,
+    });
+    syncStoreForSSR();
+    const adminModalHtml = renderToString(<AccountSettingsModal />);
+    expect(adminModalHtml).not.toContain('id="acc-settings-email-verify"');
+    expect(adminModalHtml).not.toContain('id="btn-acc-open-verify-email"');
+
+    expect(accModalSrc).toContain("setVerifyNote(\"\");");
+    expect(accModalSrc).toContain("setVerifySending(false);");
+    expect(accModalSrc).toContain("}, [open, user?.id]);");
+    expect(accModalSrc).toContain("closeAccountModal();\n                              setView(\"verify\");");
+  });
+
+  it("8b. FG-02: AuthGateModal hỗ trợ Escape, xóa password/teacherCode khi đổi tab, link Quên mật khẩu và điều hướng verify/reset/admin đúng RBAC", async () => {
+    const authGateSrc = readFileSync(new URL("./AuthGateModal.tsx", import.meta.url), "utf8").replace(/\r\n/g, "\n");
     useAuthStore.setState({ authGate: "login", user: null });
     syncStoreForSSR();
     const gateLoginHtml = renderToString(<AuthGate />);
     expect(gateLoginHtml).toContain('id="btn-auth-gate-forgot"');
     expect(gateLoginHtml).toContain("Quên mật khẩu?");
+
+    useAuthStore.setState({ authGate: "register", user: null });
+    syncStoreForSSR();
+    const gateRegHtml = renderToString(<AuthGate />);
+    expect(gateRegHtml).not.toContain('id="btn-auth-gate-forgot"');
+
+    // Kiểm tra hành vi auth store cập nhật verification status & user flags mà AuthGateModal đọc
+    const jsonRes = (body: unknown, status = 200) =>
+      new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+    const fetchSpy = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.endsWith("/api/auth/register")) {
+        return jsonRes({
+          user: { id: 31, email: "sv@test.edu.vn", displayName: "SV", role: "student", mustChangePassword: false, emailVerified: false },
+          entitlement: { tier: "student_free", aiCallsUsedToday: 0, aiCallsDailyLimit: 15, remainingAiCalls: 15 },
+          verification: { status: "pending" },
+        });
+      }
+      if (url.endsWith("/api/auth/login")) {
+        return jsonRes({
+          user: { id: 32, email: "gv@test.edu.vn", displayName: "GV", role: "teacher", mustChangePassword: true, emailVerified: true },
+          entitlement: { tier: "teacher_pro", aiCallsUsedToday: 0, aiCallsDailyLimit: 80, remainingAiCalls: 80 },
+        });
+      }
+      return jsonRes({ items: [] });
+    });
+    vi.stubGlobal("fetch", fetchSpy);
+
+    const regOk = await useAuthStore.getState().register({ email: "sv@test.edu.vn", displayName: "SV", password: "Password123!" });
+    expect(regOk).toBe(true);
+    expect(useAuthStore.getState().lastVerificationStatus).toBe("pending");
+
+    const loginOk = await useAuthStore.getState().login("gv@test.edu.vn", "Password123!");
+    expect(loginOk).toBe(true);
+    expect(useAuthStore.getState().user?.mustChangePassword).toBe(true);
+
     expect(authGateSrc).toContain('if (e.key === "Escape")');
+    expect(authGateSrc).toContain("setPassword(\"\");\n    setTeacherCode(\"\");");
+    expect(authGateSrc).toContain("role: role === \"admin\" ? \"student\" : role");
+    expect(authGateSrc).toContain("if (curUser.mustChangePassword)");
+    expect(authGateSrc).toContain('useAppStore.getState().setView("reset")');
+    expect(authGateSrc).toContain('verStatus === "queued" || verStatus === "pending"');
     expect(authGateSrc).toContain('useAppStore.getState().setView("verify")');
+    expect(authGateSrc).toContain('if (curUser.role === "admin")');
     expect(authGateSrc).toContain('useAppStore.getState().setView("admin")');
+  });
 
-    // Fix 3: clearServerHistory returns boolean and HistoryView rolls back/keeps local state when server delete fails
+  it("8c. FG-03: clearServerHistory và HistoryView đồng bộ xóa toàn bộ có khóa đồng thời, giữ dữ liệu local và báo lỗi khi HTTP/network thất bại", async () => {
+    const histViewSrc = readFileSync(new URL("./HistoryView.tsx", import.meta.url), "utf8").replace(/\r\n/g, "\n");
     const { clearServerHistory, historyStore } = await import("../state/history");
-    const fetchErrSpy = vi.fn().mockResolvedValueOnce(new Response("{}", { status: 503 }));
-    vi.stubGlobal("fetch", fetchErrSpy);
-    expect(await clearServerHistory()).toBe(false);
-    const fetchOkSpy = vi.fn().mockResolvedValueOnce(new Response("{}", { status: 200 }));
-    vi.stubGlobal("fetch", fetchOkSpy);
-    expect(await clearServerHistory()).toBe(true);
-    vi.unstubAllGlobals();
-    historyStore.clear();
-    expect(histViewSrc).toContain("clearServerHistory()");
-    expect(histViewSrc).toContain('if (!ok) {');
-    expect(histViewSrc).toContain("clearingAll");
 
-    // Fix 4: TopNav logout clears destination/attachments dynamically & App /account card provides working actions
-    expect(topNavSrc).toContain("clearIntendedDestination()");
+    const fetchSpy = vi
+      .fn()
+      .mockResolvedValueOnce(new Response("{}", { status: 503 }))
+      .mockRejectedValueOnce(new TypeError("network timeout"))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ ok: true, deleted: 2 }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchSpy);
+
+    expect(await clearServerHistory()).toBe(false);
+    expect(await clearServerHistory()).toBe(false);
+    expect(await clearServerHistory()).toBe(true);
+    expect(fetchSpy).toHaveBeenCalledTimes(3);
+
+    // UI nút Xóa tất cả disable khi trống và bật khi có mục
+    useAppStore.setState({ history: [] });
+    syncStoreForSSR();
+    const emptyHtml = renderToString(<HistoryView />);
+    expect(emptyHtml).toMatch(/id="btn-history-clear-init"[^>]*disabled/);
+
+    historyStore.clear();
+    expect(histViewSrc).toContain("if (clearingAll) return;");
+    expect(histViewSrc).toContain("const ok = await clearServerHistory();");
+    expect(histViewSrc).toContain("if (!ok) {");
+    expect(histViewSrc).toContain("historyStore.clear();");
+    expect(histViewSrc).toContain('id="history-delete-error-banner"');
+    expect(histViewSrc).toContain("disabled={history.length === 0 || clearingAll}");
+  });
+
+  it("8d. FG-04: logout fail-closed khi server/mạng lỗi (không tạo trạng thái đăng xuất giả), dọn sạch đích/draft khi thành công và /account có quick actions", async () => {
+    const topNavSrc = readFileSync(new URL("./TopNav.tsx", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+    const leftSidebarSrc = readFileSync(new URL("./LeftSidebar.tsx", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+    const adminSrc = readFileSync(new URL("./AdminWorkspaceView.tsx", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+    const appSrc = readFileSync(new URL("../App.tsx", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+
+    const studentUser = {
+      id: 41,
+      email: "hocsinh@example.edu.vn",
+      displayName: "Học sinh",
+      role: "student" as const,
+      mustChangePassword: false,
+      emailVerified: true,
+    };
+    const jsonRes = (body: unknown, status = 200) =>
+      new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+
+    // Case 1: POST /api/auth/logout HTTP 500 + /api/auth/me vẫn trả user -> trả false & GIỮ user
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.endsWith("/api/auth/logout")) return jsonRes({ detail: "ERROR" }, 500);
+        if (url.endsWith("/api/auth/me")) return jsonRes({ user: studentUser });
+        return jsonRes({ items: [] });
+      }),
+    );
+    useAuthStore.setState({ user: studentUser, resolved: true });
+    expect(await useAuthStore.getState().logout()).toBe(false);
+    expect(useAuthStore.getState().user?.id).toBe(41);
+
+    // Case 2: POST /api/auth/logout lỗi mạng + /api/auth/me lỗi mạng -> trả false & GIỮ user
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockRejectedValue(new TypeError("offline")),
+    );
+    expect(await useAuthStore.getState().logout()).toBe(false);
+    expect(useAuthStore.getState().user?.id).toBe(41);
+
+    // Case 3: POST /api/auth/logout HTTP 200 + /api/auth/me { user: null } -> trả true & xóa user
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.endsWith("/api/auth/logout")) return jsonRes({ ok: true }, 200);
+        if (url.endsWith("/api/auth/me")) return jsonRes({ user: null });
+        return jsonRes({ items: [] });
+      }),
+    );
+    expect(await useAuthStore.getState().logout()).toBe(true);
+    expect(useAuthStore.getState().user).toBeNull();
+
+    // Case 4: Session đã hết hạn (POST /api/auth/logout 401) + /api/auth/me { user: null } -> trả true & đồng bộ logged out
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.endsWith("/api/auth/logout")) return jsonRes({ detail: "UNAUTHORIZED" }, 401);
+        if (url.endsWith("/api/auth/me")) return jsonRes({ user: null });
+        return jsonRes({ items: [] });
+      }),
+    );
+    useAuthStore.setState({ user: studentUser, resolved: true });
+    expect(await useAuthStore.getState().logout()).toBe(true);
+    expect(useAuthStore.getState().user).toBeNull();
+
+    // Cổng dọn dẹp ở TopNav, LeftSidebar, AdminWorkspaceView đều kiểm tra `if (!ok) return;`
+    expect(topNavSrc).toContain("void logout().then((ok) => {\n                    if (!ok) return;\n                    clearIntendedDestination();");
     expect(topNavSrc).toContain('import("./ProblemInput")');
+    expect(leftSidebarSrc).toContain("void logout().then((ok) => {\n                        if (!ok) return;\n                        clearIntendedDestination();");
+    expect(adminSrc).toContain("void logout().then((ok) => {\n                          if (!ok) return;");
+    expect(adminSrc).toContain('import("./landing/landing-geometry-data")');
+    expect(adminSrc).toContain('import("./ProblemInput")');
+
+    // /account page quick actions
     expect(appSrc).toContain('id="btn-account-page-open-settings"');
     expect(appSrc).toContain('id="btn-account-page-verify"');
     expect(appSrc).toContain('id="btn-account-page-go-home"');

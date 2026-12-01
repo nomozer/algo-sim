@@ -3550,11 +3550,19 @@ export function AdminWorkspaceView({
                       onClick={() => {
                         setAccMenuOpen(false);
                         setNotifOpen(false);
-                        if (typeof window !== "undefined" && window.location.hash === "#admin") {
-                          window.history.replaceState(null, "", window.location.pathname);
-                        }
-                        void logout();
-                        goHome();
+                        void logout().then((ok) => {
+                          if (!ok) return;
+                          void import("./landing/landing-geometry-data")
+                            .then((m) => m.clearIntendedDestination())
+                            .catch(() => {});
+                          void import("./ProblemInput")
+                            .then((m) => m.clearSavedDraftAttachments())
+                            .catch(() => {});
+                          if (typeof window !== "undefined" && window.location.hash === "#admin") {
+                            window.history.replaceState(null, "", window.location.pathname);
+                          }
+                          goHome();
+                        });
                       }}
                     >
                       <svg viewBox="0 0 24 24" aria-hidden="true">

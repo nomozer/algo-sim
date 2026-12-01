@@ -49,12 +49,37 @@ export function AuthGate() {
         role: role === "admin" ? "student" : role,
         teacherCode: role === "teacher" ? teacherCode : undefined,
       });
-      if (ok && useAuthStore.getState().lastVerificationStatus === "queued") {
+      const authState = useAuthStore.getState();
+      const curUser = authState.user;
+      const verStatus = authState.lastVerificationStatus;
+      if (
+        ok &&
+        curUser &&
+        curUser.role !== "admin" &&
+        !curUser.emailVerified &&
+        (verStatus === "queued" || verStatus === "pending")
+      ) {
         useAppStore.getState().setView("verify");
       }
     } else {
       const ok = await login(email, password);
-      if (ok && useAuthStore.getState().user?.role === "admin") {
+      const authState = useAuthStore.getState();
+      const curUser = authState.user;
+      if (!ok || !curUser) return;
+      if (curUser.mustChangePassword) {
+        useAppStore.getState().setView("reset");
+        return;
+      }
+      const verStatus = authState.lastVerificationStatus;
+      if (
+        curUser.role !== "admin" &&
+        !curUser.emailVerified &&
+        (verStatus === "queued" || verStatus === "pending")
+      ) {
+        useAppStore.getState().setView("verify");
+        return;
+      }
+      if (curUser.role === "admin") {
         useAppStore.getState().setView("admin");
       }
     }
