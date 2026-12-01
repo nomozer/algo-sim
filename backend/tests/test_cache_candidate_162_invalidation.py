@@ -45,7 +45,8 @@ def test_version_pair_and_source_defaults(monkeypatch):
     assert_cache_policy_at_least(162)
     assert M.hybrid_route_mode() == "local-only-scoped"
     assert resolve_dynamic_construction_mode() == "experimental"
-    assert resolve_model2_advisor_mode() == "off"
+    assert resolve_model2_advisor_mode() == "trained_policy"
+    assert resolve_model2_advisor_mode("off") == "off"
     assert routes_mode() == "off"
 
 
@@ -109,13 +110,17 @@ def test_161_rows_miss_and_dynamic_modes_are_isolated(monkeypatch, tmp_path):
             assert body_exp["route_d"]["status"] == "SERVED"
             assert body_exp["envelope"]["alternative_plans"]
 
+            monkeypatch.setenv("AXO_MODEL2_ADVISOR_MODE", "off")
             suffix_m0 = dynamic_cache_policy_suffix()
-            assert suffix_m0.startswith(":dyn:")
-            assert M._effective_route_d_cache_policy() == f"{M.CACHE_VERSION}:route-d{suffix_m0}"
+            monkeypatch.delenv("AXO_MODEL2_ADVISOR_MODE", raising=False)
+            suffix_default = dynamic_cache_policy_suffix()
+            assert suffix_m0.startswith(":dyn:") and suffix_default.startswith(":dyn:")
+            assert suffix_m0 != suffix_default
+            assert M._effective_route_d_cache_policy() == f"{M.CACHE_VERSION}:route-d{suffix_default}"
 
             marked = deepcopy(body_exp)
             marked["route_d"]["answers"] = {"q1": MARKER}
-            for stale_policy in ("161:route-d", f"161:route-d{suffix_m0}", "162:route-d", f"162:route-d{suffix_m0}", f"{M.CACHE_VERSION}:route-d"):
+            for stale_policy in ("161:route-d", f"161:route-d{suffix_m0}", "162:route-d", f"162:route-d{suffix_default}", f"{M.CACHE_VERSION}:route-d"):
                 _put(key, marked, stale_policy)
                 hit_check = client.post("/api/analyze", json={"input": {"type": "text", "content": TEXT}})
                 assert hit_check.status_code == 200
@@ -128,7 +133,7 @@ def test_161_rows_miss_and_dynamic_modes_are_isolated(monkeypatch, tmp_path):
             assert r_off.status_code == 200
             assert "alternative_plans" not in r_off.json()["envelope"]
 
-            # Switching Model 2 to trained_policy uses a distinct :dyn: namespace
+            # Switching Model 2 to trained_policy uses a distinct :dyn: namespace from M0 (`off`)
             monkeypatch.delenv("AXO_DYNAMIC_CONSTRUCTION_MODE", raising=False)
             monkeypatch.setenv("AXO_MODEL2_ADVISOR_MODE", "trained_policy")
             suffix_m2 = dynamic_cache_policy_suffix()

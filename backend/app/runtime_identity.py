@@ -260,13 +260,23 @@ def semantic_environment_fingerprint() -> dict:
             resolve_dynamic_construction_mode,
         )
         from app.simulation.construction.model2_advisor import resolve_model2_advisor_mode
-        from app.simulation.construction.policy import operator_contract_hash
+        from app.simulation.construction.policy import (
+            DEFAULT_SEARCH_ENGINE,
+            SEARCH_ENGINES,
+            operator_contract_hash,
+            trained_policy_cache_identity,
+        )
 
         eff_dyn_mode = resolve_dynamic_construction_mode()
         eff_adv_mode = resolve_model2_advisor_mode() if eff_dyn_mode != "off" else "off"
+        eff_engine = (os.getenv("AXO_CONSTRUCTION_SEARCH_ENGINE") or DEFAULT_SEARCH_ENGINE).strip().lower()
+        if eff_engine not in SEARCH_ENGINES:
+            eff_engine = DEFAULT_SEARCH_ENGINE
         dyn_surface = {
             "mode": eff_dyn_mode,
             "advisor_mode": eff_adv_mode,
+            "search_engine": eff_engine,
+            "trained_policy_identity": trained_policy_cache_identity() if eff_dyn_mode != "off" else "",
             "integration_version": INTEGRATION_ADAPTER_VERSION,
             "operator_contract_hash": operator_contract_hash(),
         }

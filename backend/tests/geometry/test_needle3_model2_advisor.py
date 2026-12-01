@@ -339,7 +339,8 @@ def test_21_offline_live_needle3_worker_smoke_and_clean_shutdown(monkeypatch: py
     monkeypatch.setenv("CACTUS_TELEMETRY", "0")
     monkeypatch.setenv("HF_HUB_OFFLINE", "1")
     monkeypatch.setenv("GEMINI_API_KEY", "")
-    assert resolve_model2_advisor_mode(None) == "off"
+    assert resolve_model2_advisor_mode(None) == "trained_policy"
+    assert resolve_model2_advisor_mode("off") == "off"
     assert resolve_model2_advisor_mode("needle3") == "needle3"
 
     frame, goals, plans, obs, pres = _fixture()

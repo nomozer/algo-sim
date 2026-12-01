@@ -166,7 +166,6 @@ async function main() {
         HYBRID_ROUTE_MODE: "local-only-scoped",
         AXO_DYNAMIC_CONSTRUCTION_MODE: "experimental",
         AXO_CONSTRUCTION_SEARCH_ENGINE: "optimized",
-        AXO_MODEL2_ADVISOR_MODE: "off",
         DATABASE_URL: `sqlite:///${join(workDir, "off_e2e.db").replace(/\\/g, "/")}`,
         ALGOSIM_CACHE_DB: join(workDir, "off_cache.db"),
       },
@@ -209,9 +208,10 @@ async function main() {
       await route.continue();
     });
 
+    let currentPhase = "flow_01_boot";
     const page = await ctx.newPage();
     page.on("pageerror", (e) => pageErrors.push(e.message));
-    page.on("console", (m) => { if (m.type() === "error") consoleErrors.push(m.text()); });
+    page.on("console", (m) => { if (m.type() === "error") consoleErrors.push({ phase: currentPhase, text: m.text() }); });
 
     // Flow 1: Register & clean boot without overflow
     await page.goto(baseUrl, { waitUntil: "networkidle" });
@@ -230,7 +230,8 @@ async function main() {
     await page.locator(".composer-text").waitFor({ state: "visible", timeout: 10_000 });
     flows.flow_01_boot_and_session = { passed: pageErrors.length === 0 };
 
-    // Flow 2 & 3: Parser-served + Dynamic Construction + Scene3D WebGL canvas
+    // Flow 2 & 3: Parser-served + Dynamic Construction + Scene3D WebGL canvas + Default Adaptive V5 Model 2
+    currentPhase = "flow_02_03_parser_dc_scene3d";
     const pyrText = "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc với (ABCD), SA = 4a. Tính khoảng cách giữa SA và BD.";
     const r2 = await submitProblem(page, pyrText);
     assert(r2.status === 200 && r2.body.route_d?.status === "SERVED", `Flow 2 failed: ${JSON.stringify(r2.body)}`);
@@ -238,7 +239,9 @@ async function main() {
     const canvasBox = await page.locator(".geo3d-canvas canvas").boundingBox();
     assert(canvasBox && canvasBox.width > 100 && canvasBox.height > 100);
     assert(r2.body.envelope?.dynamic_construction?.answer_agreement === "EQUIVALENT");
-    flows.flow_02_parser_served_and_answer = { passed: true, answer: r2.body.route_d.answers };
+    const m2Policy = r2.body.envelope?.dynamic_construction?.model2_policy;
+    assert(m2Policy?.loaded === true && m2Policy?.policy_calls > 0, `Expected default Adaptive V5 active, got: ${JSON.stringify(m2Policy)}`);
+    flows.flow_02_parser_served_and_answer = { passed: true, answer: r2.body.route_d.answers, model2_policy: m2Policy };
     flows.flow_03_scene3d_canvas_rendered = { passed: true, width: canvasBox.width, height: canvasBox.height };
 
     // Flow 4: Construction step toolbar Next/Prev controls
@@ -316,6 +319,7 @@ async function main() {
     flows.flow_15_empty_input_guard = { passed: true, ready_count: readyCount };
 
     // Flow 17-19: Offline PDF text, DOCX, and unsupported Image (no OCR) endpoints
+    currentPhase = "flow_17_18_pdf_docx";
     const ioRes = await page.evaluate(async (fx) => {
       const post = async (url, payload) => {
         const r = await fetch(url, {
@@ -337,6 +341,22 @@ async function main() {
         mime_type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         filename: "de_offline.docx",
       });
+      return { pdfR, docxR };
+    }, fixtures);
+
+    const consoleErrorsBeforeExpected503Flows = consoleErrors.length;
+    currentPhase = "flow_19_expected_503_image_no_ocr";
+    const imgRes = await page.evaluate(async (fx) => {
+      const post = async (url, payload) => {
+        const r = await fetch(url, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        let b = {};
+        try { b = await r.json(); } catch {}
+        return { status: r.status, body: b };
+      };
       const imgExtractR = await post("/api/image/extract", {
         content: fx.png,
         mime_type: "image/png",
@@ -347,28 +367,28 @@ async function main() {
         mime_type: "image/png",
         filename: "de_anh.png",
       });
-      return { pdfR, docxR, imgExtractR, imgPrepareR };
+      return { imgExtractR, imgPrepareR };
     }, fixtures);
 
     assert(ioRes.pdfR.status === 200 && JSON.stringify(ioRes.pdfR.body).includes("S.ABC"), `PDF flow failed: ${JSON.stringify(ioRes.pdfR)}`);
     assert(ioRes.docxR.status === 200 && JSON.stringify(ioRes.docxR.body).includes("ABCD"), `DOCX flow failed: ${JSON.stringify(ioRes.docxR)}`);
-    assert(ioRes.imgExtractR.status === 503 && ioRes.imgExtractR.body.reason_code === "LOCAL_ONLY_CLOUD_VISION_DISABLED");
-    assert(ioRes.imgPrepareR.status === 503 && ioRes.imgPrepareR.body.reason_code === "LOCAL_ONLY_CLOUD_VISION_DISABLED");
+    assert(imgRes.imgExtractR.status === 503 && imgRes.imgExtractR.body.reason_code === "LOCAL_ONLY_CLOUD_VISION_DISABLED");
+    assert(imgRes.imgPrepareR.status === 503 && imgRes.imgPrepareR.body.reason_code === "LOCAL_ONLY_CLOUD_VISION_DISABLED");
 
     flows.flow_17_offline_pdf_text_prepare = { passed: true, status: ioRes.pdfR.status };
     flows.flow_18_offline_docx_prepare = { passed: true, status: ioRes.docxR.status };
     flows.flow_19_image_without_ocr_refusal = {
       passed: true,
-      extract_status: ioRes.imgExtractR.status,
-      prepare_status: ioRes.imgPrepareR.status,
-      reason_code: ioRes.imgExtractR.body.reason_code,
+      extract_status: imgRes.imgExtractR.status,
+      prepare_status: imgRes.imgPrepareR.status,
+      reason_code: imgRes.imgExtractR.body.reason_code,
     };
 
-    const cleanConsoleErrors = consoleErrors.length;
     const cleanPageErrors = pageErrors.length;
     assert(cleanPageErrors === 0, `Uncaught pageErrors: ${pageErrors.join("; ")}`);
 
     // Flow 16: Simulated 503 infrastructure banner without crash
+    currentPhase = "flow_16_expected_503_banner";
     await page.route("**/api/analyze", async (route) => {
       await route.fulfill({
         status: 503,
@@ -391,13 +411,16 @@ async function main() {
       schema_version: "axo-offline-browser-acceptance/1",
       generated_at_utc: new Date().toISOString(),
       route_mode: "local-only-scoped",
+      model2_advisor_mode: "default (trained_policy Arm_C_Runtime_Adaptive_V5)",
       allow_live_ai: 0,
       web_port: WEB_PORT,
       api_port: API_PORT,
       flows_passed: flowsPassed,
       flows_total: flowsTotal,
       page_errors_count: pageErrors.length,
-      console_errors_before_503_flow: cleanConsoleErrors,
+      console_errors_before_expected_503_flows: consoleErrorsBeforeExpected503Flows,
+      console_errors_total: consoleErrors.length,
+      console_errors_detail: consoleErrors,
       external_cdn_calls: externalFontCdnRequests.length,
       external_ai_calls: externalAiRequests.length,
       blocked_external_requests: blockedExternalRequests.length,

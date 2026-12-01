@@ -240,9 +240,13 @@ def test_shipped_model2_artifact_is_pinned_and_resolves_from_any_cwd(monkeypatch
 def test_hook_runs_the_server_trained_policy_and_reports_its_calls(served, monkeypatch, fresh_gate, execution):
     raw, kq = served
     monkeypatch.setenv("AXO_CONSTRUCTION_EXECUTION", "inline")
+    monkeypatch.setenv("AXO_MODEL2_ADVISOR_MODE", "off")
     off = hook(raw, kq)
-    assert off["status"] == "ATTACHED" and "model2_policy" not in off["dynamic_construction"]  # default: response unchanged
-    _m2_env(monkeypatch, execution=execution)
+    assert off["status"] == "ATTACHED" and "model2_policy" not in off["dynamic_construction"]  # M0 off omits model2_policy
+    monkeypatch.delenv("AXO_MODEL2_ADVISOR_MODE", raising=False)
+    monkeypatch.delenv("AXO_MODEL2_POLICY_PATH", raising=False)
+    monkeypatch.delenv("AXO_MODEL2_POLICY_SHA256", raising=False)
+    monkeypatch.setenv("AXO_CONSTRUCTION_EXECUTION", execution)
     out = hook(raw, kq)
     assert out["status"] == "ATTACHED", out
     m2 = out["dynamic_construction"]["model2_policy"]
@@ -259,6 +263,7 @@ def test_hook_runs_the_server_trained_policy_and_reports_its_calls(served, monke
 def test_hook_with_a_missing_or_corrupt_artifact_falls_back_to_m0(served, monkeypatch, fresh_gate, path, sha, code):
     raw, kq = served
     monkeypatch.setenv("AXO_CONSTRUCTION_EXECUTION", "inline")
+    monkeypatch.setenv("AXO_MODEL2_ADVISOR_MODE", "off")
     off = hook(raw, kq)
     _m2_env(monkeypatch, path=path, sha=sha)
     out = hook(raw, kq)
@@ -269,7 +274,7 @@ def test_hook_with_a_missing_or_corrupt_artifact_falls_back_to_m0(served, monkey
 
 def test_cache_policy_separates_trained_policy_rows(monkeypatch):
     monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "experimental")
-    monkeypatch.delenv("AXO_MODEL2_ADVISOR_MODE", raising=False)
+    monkeypatch.setenv("AXO_MODEL2_ADVISOR_MODE", "off")
     s_off = I.dynamic_cache_policy_suffix()
     _m2_env(monkeypatch)
     s_m2 = I.dynamic_cache_policy_suffix()

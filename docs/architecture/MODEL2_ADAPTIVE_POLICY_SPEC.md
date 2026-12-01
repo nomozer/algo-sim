@@ -1,6 +1,6 @@
 # Model 2 Adaptive Policy & V3-opt Architecture Contract (`model2-adaptive-policy-spec/1`)
 
-- **Default Product Setting (Fail-Closed & Reversible):** `AXO_MODEL2_ADVISOR_MODE = "off"` (deterministic `M0-optimized` search via `SEARCH_ENGINES["optimized"]`, `resource_guard="structural"`, `reuse_operator_results=True`).
+- **Default Product Setting (Step 21 Selective Default Promotion & Reversible Rollback):** `AXO_MODEL2_ADVISOR_MODE = "trained_policy"` using `Arm_C_Runtime_Adaptive_V5` (`axo-construction-policy-v5.json`, SHA-256 `bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb`, `first_plan_only=1`, `stall_expansions=24`, `share_operator_results=1`) inside deterministic `M0-optimized` (`SEARCH_ENGINES["optimized"]`, `resource_guard="structural"`, `reuse_operator_results=True`). Instant rollback to pure deterministic `M0` via `AXO_MODEL2_ADVISOR_MODE=off`.
 - **Purity & Security Boundaries:**
   1. Model 2 never generates geometry, mutates exact coordinates, alters the Gram metric, touches the Exact Kernel (`app/simulation/geometry/`), or weakens `L0–L4` verification.
   2. Trained checkpoints (`construction-policy-artifact/1`) are frozen JSON files verified at load time against `weights_sha256`, `file_sha256` (`AXO_MODEL2_POLICY_SHA256`), `POLICY_FEATURE_SCHEMA = "construction-policy-features/1"`, and `operator_contract_hash()`.

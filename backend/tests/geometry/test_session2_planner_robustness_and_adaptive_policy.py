@@ -9,7 +9,11 @@ from fractions import Fraction
 import pytest
 
 os.environ["ALLOW_LIVE_AI"] = "0"
-os.environ["AXO_MODEL2_ADVISOR_MODE"] = "off"
+
+
+@pytest.fixture(autouse=True)
+def _force_m0_off_for_session2_robustness_suite(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("AXO_MODEL2_ADVISOR_MODE", "off")
 
 from app.ai.local_geometry_parser import LOCAL_PARSE_COMPLETE, parse_geometry_problem_locally  # noqa: E402
 from app.simulation.construction import policy as P  # noqa: E402

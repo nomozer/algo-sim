@@ -4,8 +4,8 @@
 Zero live external AI calls. Supports:
 - `Model2Observation` / `validate_model2_action` (`model2-action-interface/1`)
 - `Model2StrategyProposal` / `validate_strategy_proposal` (`model2-strategy-proposal/1`)
-- `AXO_MODEL2_ADVISOR_MODE = "off" | "feature_ranker" | "local_llm"` (default `"off"`)
-- `DeterministicStrategyAdvisor` (M0), `PedagogicalFeatureRankerAdvisor` (M5), `LocalLlamaModel2Advisor` (CPU loopback `llama-server.exe`)
+- `AXO_MODEL2_ADVISOR_MODE = "off" | "feature_ranker" | "local_llm" | "needle3" | "trained_policy"` (default `"trained_policy"` = `Arm_C_Runtime_Adaptive_V5`, fail-closed to `"off"` M0)
+- `DeterministicStrategyAdvisor` (M0), `PedagogicalFeatureRankerAdvisor` (M5), `LocalLlamaModel2Advisor` (CPU loopback `llama-server.exe`), `PolicyGuide` (`trained_policy`)
 """
 from __future__ import annotations
 
@@ -44,8 +44,15 @@ FORBIDDEN_MUTATION_KEYS = frozenset({
 })
 
 
+DEFAULT_MODEL2_ADVISOR_MODE: AdvisorMode = "trained_policy"
+
+
 def resolve_model2_advisor_mode(explicit_mode: str | None = None) -> AdvisorMode:
-    raw = (explicit_mode if explicit_mode is not None else os.environ.get("AXO_MODEL2_ADVISOR_MODE", "off")).strip().lower()
+    if explicit_mode is None:
+        env_raw = os.environ.get("AXO_MODEL2_ADVISOR_MODE")
+        raw = DEFAULT_MODEL2_ADVISOR_MODE if env_raw is None else env_raw.strip().lower()
+    else:
+        raw = explicit_mode.strip().lower()
     if raw not in VALID_ADVISOR_MODES:
         return "off"
     return raw  # type: ignore[return-value]

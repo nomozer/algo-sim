@@ -61,8 +61,10 @@ def test_candidate_164_source_defaults_and_opt_in_v5_suffix(monkeypatch):
     assert_cache_policy_at_least(164)
     assert M.hybrid_route_mode() == "local-only-scoped"
     assert resolve_dynamic_construction_mode() == "experimental"
-    assert resolve_model2_advisor_mode() == "off"
+    assert resolve_model2_advisor_mode() == "trained_policy"
 
+    suffix_default = dynamic_cache_policy_suffix()
+    monkeypatch.setenv("AXO_MODEL2_ADVISOR_MODE", "off")
     suffix_off = dynamic_cache_policy_suffix()
     v5_sha = hashlib.sha256(V5_ARTIFACT.read_bytes()).hexdigest()
     monkeypatch.setenv("AXO_MODEL2_ADVISOR_MODE", "trained_policy")
@@ -70,6 +72,7 @@ def test_candidate_164_source_defaults_and_opt_in_v5_suffix(monkeypatch):
     monkeypatch.setenv("AXO_MODEL2_POLICY_SHA256", v5_sha)
     suffix_v5 = dynamic_cache_policy_suffix()
     assert suffix_off != suffix_v5
+    assert suffix_default == suffix_v5  # Step 21 Option 1 default matches explicit Adaptive V5 pin
     assert suffix_off.startswith(":dyn:") and suffix_v5.startswith(":dyn:")
 
 

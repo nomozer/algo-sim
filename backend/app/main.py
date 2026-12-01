@@ -1126,7 +1126,12 @@ async def _analyze_operational_telemetry_middleware(request: Request, call_next)
 #       merge, Phase D isotropic Gram circumsphere + coincident-plane soundness closure, Session 2 UI & parser maturation,
 #       and pinned opt-in Model 2 V5 policy artifact (`default="off"`, `86`-dim `construction-policy-features/1`);
 #       rows `163:route-d` / `163:route-d:dyn:*` MISS (`tests/test_cache_candidate_164_invalidation.py`).
-CACHE_VERSION = "164"
+# 165 — 2026-12-01 (local-native-finalization-learned-policy-adoption, Candidate 165): complete active Gemini runtime
+#       removal (`gemini.py` removed, legacy live modes HTTP 503), offline-first zero-CDN frontend closure, and Step 21
+#       Owner-approved Option 1 (`Arm_C_Runtime_Adaptive_V5`) selective default (`AXO_MODEL2_ADVISOR_MODE=trained_policy`,
+#       V5 pin `bd190eae...479abb`, `first_plan_only=1`, `stall_expansions=24`, `share_operator_results=1`);
+#       rows `164:route-d*` MISS (`tests/test_cache_candidate_165_invalidation.py`).
+CACHE_VERSION = "165"
 
 #: Chế độ định tuyến Hybrid `/4` do máy chủ sở hữu (`local-native`, `0` gọi AI ngoài):
 #: - `local-only-scoped` (mặc định sản phẩm): local parser / lowering / normalizer v4 / `AxoV9`.

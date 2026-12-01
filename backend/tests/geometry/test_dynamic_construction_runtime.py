@@ -480,7 +480,8 @@ def test_analyze_text_dynamic_construction_endpoint(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "")
     assert resolve_dynamic_construction_mode(None) == "experimental"
     assert resolve_dynamic_construction_mode("off") == "off"
-    assert resolve_model2_advisor_mode(None) == "off"
+    assert resolve_model2_advisor_mode(None) == "trained_policy"
+    assert resolve_model2_advisor_mode("off") == "off"
 
     client = TestClient(app)
 

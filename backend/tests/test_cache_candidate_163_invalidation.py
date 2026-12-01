@@ -50,7 +50,8 @@ def test_candidate_163_source_defaults_are_local_native(monkeypatch):
     assert_cache_policy_at_least(163)
     assert M.hybrid_route_mode() == "local-only-scoped"
     assert resolve_dynamic_construction_mode() == "experimental"
-    assert resolve_model2_advisor_mode() == "off"
+    assert resolve_model2_advisor_mode() == "trained_policy"
+    assert resolve_model2_advisor_mode("off") == "off"
 
 
 def test_default_local_only_serves_keyless_and_invalidates_162_cache(monkeypatch, tmp_path):

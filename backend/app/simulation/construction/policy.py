@@ -684,19 +684,92 @@ def _load_pinned_policy(path: str, pin: str) -> "ConstructionPolicy":
     return pol
 
 
+DEFAULT_MODEL2_POLICY_PATH = "app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json"
+DEFAULT_MODEL2_POLICY_SHA256 = "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb"
+DEFAULT_MODEL2_POLICY_BETA = 0.5
+DEFAULT_MODEL2_POLICY_FIRST_PLAN_ONLY = True
+DEFAULT_MODEL2_POLICY_STALL_EXPANSIONS = 24
+DEFAULT_MODEL2_POLICY_SHARE_OPERATOR_RESULTS = True
+
+
+def effective_trained_policy_config() -> dict[str, Any]:
+    """Resolve effective Step 21 Option 1 (`Arm_C_Runtime_Adaptive_V5`) pin + controller config from env."""
+    raw_path = os.getenv("AXO_MODEL2_POLICY_PATH")
+    raw_pin = os.getenv("AXO_MODEL2_POLICY_SHA256")
+    configured = True
+    path: str | None = None
+    pin: str | None = None
+    if raw_path is None and raw_pin is None:
+        path, pin = DEFAULT_MODEL2_POLICY_PATH, DEFAULT_MODEL2_POLICY_SHA256
+    elif (raw_path is not None and not raw_path.strip()) or (raw_pin is not None and not raw_pin.strip()):
+        configured = False
+    elif raw_path is not None:
+        path = raw_path.strip()
+        if raw_pin is not None:
+            pin = raw_pin.strip()
+        elif path == DEFAULT_MODEL2_POLICY_PATH:
+            pin = DEFAULT_MODEL2_POLICY_SHA256
+        else:
+            configured = False
+    else:
+        path = DEFAULT_MODEL2_POLICY_PATH
+        pin = raw_pin.strip() if raw_pin is not None else None
+
+    if configured and path and not Path(path).is_absolute():
+        resolved_path = str(_BACKEND_DIR / path)
+    else:
+        resolved_path = path
+
+    beta_raw = os.getenv("AXO_MODEL2_POLICY_BETA")
+    beta_str = str(DEFAULT_MODEL2_POLICY_BETA) if (beta_raw is None or not beta_raw.strip()) else beta_raw.strip()
+
+    first_raw = os.getenv("AXO_MODEL2_POLICY_FIRST_PLAN_ONLY")
+    first_plan_only = (
+        DEFAULT_MODEL2_POLICY_FIRST_PLAN_ONLY if first_raw is None else (first_raw.strip() == "1")
+    )
+
+    stall_raw = os.getenv("AXO_MODEL2_POLICY_STALL_EXPANSIONS")
+    if stall_raw is None:
+        stall_expansions: int | None = DEFAULT_MODEL2_POLICY_STALL_EXPANSIONS
+    else:
+        s = stall_raw.strip()
+        stall_expansions = int(s) if s.isdigit() and int(s) > 0 else None
+
+    warm_raw = os.getenv("AXO_MODEL2_POLICY_WARMUP_EXPANSIONS")
+    warmup_m0_expansions = int(warm_raw.strip()) if warm_raw and warm_raw.strip().isdigit() else 0
+
+    share_raw = os.getenv("AXO_MODEL2_POLICY_SHARE_OPERATOR_RESULTS")
+    share_operator_results = (
+        DEFAULT_MODEL2_POLICY_SHARE_OPERATOR_RESULTS if share_raw is None else (share_raw.strip() == "1")
+    )
+    restart_raw = os.getenv("AXO_MODEL2_POLICY_RESTART")
+    restart_on_exhaustion = True if restart_raw is None else (restart_raw.strip() != "0")
+
+    return {
+        "configured": configured,
+        "raw_path": path,
+        "resolved_path": resolved_path,
+        "sha256": pin,
+        "beta_str": beta_str,
+        "first_plan_only": first_plan_only,
+        "stall_expansions": stall_expansions,
+        "warmup_m0_expansions": warmup_m0_expansions,
+        "share_operator_results": share_operator_results,
+        "restart_on_exhaustion": restart_on_exhaustion,
+    }
+
+
 def policy_guide_from_env() -> tuple["PolicyGuide | None", str | None]:
-    """`AXO_MODEL2_POLICY_PATH` + mandatory `AXO_MODEL2_POLICY_SHA256` pin (+ optional `AXO_MODEL2_POLICY_BETA`).
-    Any fault ⇒ (None, reason): the caller runs the deterministic planner."""
-    path, pin = os.getenv("AXO_MODEL2_POLICY_PATH"), os.getenv("AXO_MODEL2_POLICY_SHA256")
-    if not path or not pin:
+    """Resolve pinned Model 2 `PolicyGuide` (default `Arm_C_Runtime_Adaptive_V5` V5 + controller pin).
+    Any missing/blank/tampered/incompatible fault ⇒ (None, reason): the caller runs the deterministic M0 planner."""
+    cfg = effective_trained_policy_config()
+    if not cfg["configured"] or not cfg["resolved_path"] or not cfg["sha256"]:
         return None, "MODEL_ARTIFACT_NOT_CONFIGURED"
-    if not Path(path).is_absolute():
-        path = str(_BACKEND_DIR / path)
     try:
-        beta = float(os.getenv("AXO_MODEL2_POLICY_BETA", "0.5"))
+        beta = float(cfg["beta_str"])
         if not math.isfinite(beta) or beta < 0:
             return None, "INVALID_POLICY_BETA"
-        return PolicyGuide(policy=_load_pinned_policy(path, pin), beta=beta), None
+        return PolicyGuide(policy=_load_pinned_policy(cfg["resolved_path"], cfg["sha256"]), beta=beta), None
     except PolicyLoadError as exc:
         return None, exc.code
     except ValueError:
@@ -750,22 +823,21 @@ _ENGINE_RESET = {
 def plan_for_advisor_mode(planner: Any, advisor_mode: str, **plan_kwargs: Any) -> Any:
     """Single entry used by the construction routes: `trained_policy` ⇒ guided search + M0 fallback.
 
-    Optional controller env (trained_policy only): `AXO_MODEL2_POLICY_FIRST_PLAN_ONLY=1`,
-    `AXO_MODEL2_POLICY_STALL_EXPANSIONS=<n>`, `AXO_MODEL2_POLICY_RESTART=0` (no full M0 restart)."""
+    Default controller (`Arm_C_Runtime_Adaptive_V5` when unset): `first_plan_only=1`, `stall_expansions=24`,
+    `share_operator_results=1`, `beta=0.5`, shipped V5 artifact (`bd190eae...479abb`)."""
     engine = _apply_search_engine_env(plan_kwargs)
     if advisor_mode != "trained_policy":
         res = planner.plan(**plan_kwargs)
         res.telemetry["search_engine"] = engine
         return res
+    cfg = effective_trained_policy_config()
     guide, reason = policy_guide_from_env()
     if guide is not None:
-        guide.first_plan_only = os.getenv("AXO_MODEL2_POLICY_FIRST_PLAN_ONLY", "0") == "1"
-        stall = os.getenv("AXO_MODEL2_POLICY_STALL_EXPANSIONS")
-        guide.stall_expansions = int(stall) if stall and stall.isdigit() else None
-        warm = os.getenv("AXO_MODEL2_POLICY_WARMUP_EXPANSIONS")
-        guide.warmup_m0_expansions = int(warm) if warm and warm.isdigit() else 0
-        guide.share_operator_results = os.getenv("AXO_MODEL2_POLICY_SHARE_OPERATOR_RESULTS", "0") == "1"
-    if os.getenv("AXO_MODEL2_POLICY_RESTART", "1") == "0" and guide is not None:
+        guide.first_plan_only = bool(cfg["first_plan_only"])
+        guide.stall_expansions = cfg["stall_expansions"]
+        guide.warmup_m0_expansions = int(cfg["warmup_m0_expansions"])
+        guide.share_operator_results = bool(cfg["share_operator_results"])
+    if not cfg["restart_on_exhaustion"] and guide is not None:
         res = planner.plan(policy_guide=guide, **plan_kwargs)
     else:
         res = plan_with_policy_fallback(planner, policy_guide=guide, **plan_kwargs)
@@ -784,16 +856,23 @@ def plan_for_advisor_mode(planner: Any, advisor_mode: str, **plan_kwargs: Any) -
 
 
 def trained_policy_cache_identity() -> str:
-    """Everything of `trained_policy` that shapes the plans a search returns (artifact pin + controller env), or `""`
-    when the server mode is not `trained_policy`. Part of the dynamic-construction cache namespace."""
+    """Everything of `trained_policy` that shapes the plans a search returns (effective artifact pin + controller),
+    or `""` when the server mode is not `trained_policy`. Part of the dynamic-construction cache namespace."""
     from .model2_advisor import resolve_model2_advisor_mode
 
     if resolve_model2_advisor_mode(None) != "trained_policy":
         return ""
-    keys = ("AXO_MODEL2_POLICY_SHA256", "AXO_MODEL2_POLICY_BETA", "AXO_MODEL2_POLICY_FIRST_PLAN_ONLY",
-            "AXO_MODEL2_POLICY_STALL_EXPANSIONS", "AXO_MODEL2_POLICY_WARMUP_EXPANSIONS", "AXO_MODEL2_POLICY_RESTART",
-            "AXO_MODEL2_POLICY_SHARE_OPERATOR_RESULTS")
-    return "trained_policy|" + POLICY_GUIDE_VERSION + "|" + "|".join(f"{k}={os.getenv(k, '')}" for k in keys)
+    cfg = effective_trained_policy_config()
+    pairs = (
+        ("AXO_MODEL2_POLICY_SHA256", str(cfg["sha256"] or "")),
+        ("AXO_MODEL2_POLICY_BETA", str(cfg["beta_str"])),
+        ("AXO_MODEL2_POLICY_FIRST_PLAN_ONLY", "1" if cfg["first_plan_only"] else "0"),
+        ("AXO_MODEL2_POLICY_STALL_EXPANSIONS", str(cfg["stall_expansions"] or 0)),
+        ("AXO_MODEL2_POLICY_WARMUP_EXPANSIONS", str(cfg["warmup_m0_expansions"])),
+        ("AXO_MODEL2_POLICY_RESTART", "1" if cfg["restart_on_exhaustion"] else "0"),
+        ("AXO_MODEL2_POLICY_SHARE_OPERATOR_RESULTS", "1" if cfg["share_operator_results"] else "0"),
+    )
+    return "trained_policy|" + POLICY_GUIDE_VERSION + "|" + "|".join(f"{k}={v}" for k, v in pairs)
 
 
 # ---------------------------------------------------------------------------------------------

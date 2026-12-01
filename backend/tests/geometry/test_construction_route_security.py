@@ -91,6 +91,15 @@ def test_fact_count_text_length_and_plan_count_are_bounded(monkeypatch, gate, pl
 def test_client_cannot_escalate_the_model2_advisor(monkeypatch, gate):
     monkeypatch.setenv("AXO_CONSTRUCTION_ROUTES", "open")
     monkeypatch.delenv("AXO_MODEL2_ADVISOR_MODE", raising=False)
+    assert M2.resolve_model2_advisor_mode(None) == "trained_policy"
+    # Default server mode (trained_policy): client may pick off/feature_ranker/trained_policy, never needle3 or local_llm.
+    assert M2.effective_advisor_mode("needle3") == "trained_policy"
+    assert M2.effective_advisor_mode("local_llm") == "trained_policy"
+    assert M2.effective_advisor_mode("off") == "off"
+    assert M2.effective_advisor_mode("feature_ranker") == "feature_ranker"
+
+    # Explicit server rollback (`off`): a client cannot escalate to needle3, local_llm, or trained_policy.
+    monkeypatch.setenv("AXO_MODEL2_ADVISOR_MODE", "off")
     made = []
     real = M2.create_model2_advisor
     monkeypatch.setattr(R, "create_model2_advisor", lambda mode=None, **k: (made.append(mode), real("off"))[1])

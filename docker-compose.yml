@@ -48,6 +48,17 @@ services:
       #   local-only-scoped (mặc định, 0 AI ngoài) | local-slm | offline-lab | staging-replay.
       HYBRID_ROUTE_MODE: ${HYBRID_ROUTE_MODE:-local-only-scoped}
       HYBRID_REPLAY_CORPUS: ${HYBRID_REPLAY_CORPUS:-}
+      # Dynamic Construction + Step 21 Option 1 selective default (Arm_C_Runtime_Adaptive_V5; rollback: off):
+      AXO_DYNAMIC_CONSTRUCTION_MODE: ${AXO_DYNAMIC_CONSTRUCTION_MODE:-experimental}
+      AXO_CONSTRUCTION_SEARCH_ENGINE: ${AXO_CONSTRUCTION_SEARCH_ENGINE:-optimized}
+      AXO_CONSTRUCTION_EXECUTION: ${AXO_CONSTRUCTION_EXECUTION:-process}
+      AXO_MODEL2_ADVISOR_MODE: ${AXO_MODEL2_ADVISOR_MODE:-trained_policy}
+      AXO_MODEL2_POLICY_PATH: ${AXO_MODEL2_POLICY_PATH:-app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json}
+      AXO_MODEL2_POLICY_SHA256: ${AXO_MODEL2_POLICY_SHA256:-bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb}
+      AXO_MODEL2_POLICY_FIRST_PLAN_ONLY: ${AXO_MODEL2_POLICY_FIRST_PLAN_ONLY:-1}
+      AXO_MODEL2_POLICY_STALL_EXPANSIONS: ${AXO_MODEL2_POLICY_STALL_EXPANSIONS:-24}
+      AXO_MODEL2_POLICY_SHARE_OPERATOR_RESULTS: ${AXO_MODEL2_POLICY_SHARE_OPERATOR_RESULTS:-1}
+      AXO_CONSTRUCTION_ROUTES: ${AXO_CONSTRUCTION_ROUTES:-off}
       # Telemetry chẩn đoán route ngữ nghĩa — THỤ ĐỘNG, mặc định tắt.
       SEMANTIC_TELEMETRY: ${SEMANTIC_TELEMETRY:-0}
       # NẠP LẠI KHI SỬA MÃ. Mặc định TẮT — `--reload` là cho máy lập trình.
