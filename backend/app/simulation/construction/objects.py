@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from fractions import Fraction
-from typing import Any, Literal
+from typing import Any, Literal, Mapping
 
 from app.simulation.geometry import section as S
 from app.simulation.geometry.exact import GeometryError, Line3, Plane3, Point3, Segment3, Vec3
@@ -24,14 +24,25 @@ GeometricObjectKind = Literal[
     "polygon3",
     "solid",
     "section",
+    "sphere3",
     "quantity",
     "relation",
 ]
 
 VALID_OBJECT_ORIGINS = frozenset({"GIVEN_OBJECT", "DERIVED_OBJECT", "AUXILIARY_CONSTRUCTION"})
 VALID_OBJECT_KINDS = frozenset(
-    {"point3", "segment3", "line3", "plane3", "polygon3", "solid", "section", "quantity", "relation"}
+    {"point3", "segment3", "line3", "plane3", "polygon3", "solid", "section", "sphere3", "quantity", "relation"}
 )
+
+
+@dataclass(frozen=True)
+class SphereWitness:
+    """Exact circumscribed sphere witness (`center`, `radius_sq` = R^2 in exact rational Fraction)."""
+
+    center: Vec3
+    radius_sq: Fraction
+    rim_point: Vec3
+    vertex_count: int = 4
 
 
 def _fmt_frac(val: Fraction) -> str:
@@ -99,6 +110,10 @@ def canonical_relation_key(relation_kind: str, operand_keys: tuple[str, ...], sy
     return f"rel:{relation_kind}({';'.join(ops)})"
 
 
+def canonical_sphere_key(center: Point3, radius_sq: Fraction) -> str:
+    return f"sph(c={canonical_point_key(center)}|r2={_fmt_frac(radius_sq)})"
+
+
 def serialize_exact_value(val: Any) -> dict[str, Any]:
     """Deterministically serialize exact kernel geometry or relation payloads."""
     if isinstance(val, Vec3):
@@ -132,11 +147,19 @@ def serialize_exact_value(val: Any) -> dict[str, Any]:
             "kind": "section",
             "polygon": [vec3_to_rational_list(v) for v in val.polygon],
         }
+    if isinstance(val, SphereWitness):
+        return {
+            "kind": "sphere3",
+            "center": vec3_to_rational_list(val.center),
+            "radius_sq": _fmt_frac(val.radius_sq),
+            "rim_point": vec3_to_rational_list(val.rim_point),
+            "vertex_count": val.vertex_count,
+        }
     if isinstance(val, tuple) and all(isinstance(x, Vec3) for x in val):
         return {"kind": "polygon3", "vertices": [vec3_to_rational_list(x) for x in val]}
     if isinstance(val, Fraction):
         return {"kind": "fraction", "value": _fmt_frac(val)}
-    if isinstance(val, dict):
+    if isinstance(val, Mapping):
         return {str(k): _json_safe(v) for k, v in sorted(val.items())}
     return {"kind": "raw", "value": _json_safe(val)}
 
@@ -148,7 +171,7 @@ def _json_safe(val: Any) -> Any:
         return vec3_to_rational_list(val)
     if isinstance(val, (list, tuple)):
         return [_json_safe(x) for x in val]
-    if isinstance(val, dict):
+    if isinstance(val, Mapping):
         return {str(k): _json_safe(v) for k, v in sorted(val.items())}
     return val
 

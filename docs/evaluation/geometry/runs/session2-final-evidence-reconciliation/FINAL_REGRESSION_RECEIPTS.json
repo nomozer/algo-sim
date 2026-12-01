@@ -1,0 +1,255 @@
+{
+  "schema_version": "session2-final-regression-receipts/1",
+  "generated_at": "2026-11-30T13:43:16.739457+00:00",
+  "prior_wave2_227_reconciliation": {
+    "explanation": "Wave 2's reported '227 passed, 3 failed' came from invoking pytest on 13 files in one command (12 Session 2 suites + test_dynamic_analyze_hook.py), NOT from test_dynamic_analyze_hook.py alone. Standalone unfiltered test_dynamic_analyze_hook.py has 16 tests: 13 passed, 3 failed (the 3 failures test the shipped 69-feature v3_s1 artifact against the 86-dim feature extractor until Model 2 retrain during coordinated integration).",
+    "standalone_hook_unfiltered": {
+      "passed": 13,
+      "failed": 3
+    },
+    "standalone_hook_filtered_3_pin_tests": {
+      "passed": 13,
+      "deselected": 3
+    }
+  },
+  "full_t3_status": "FULL_T3_BLOCKED_PENDING_COORDINATED_INTEGRATION",
+  "receipts": [
+    {
+      "receipt_id": "01_session2_core_13_suites",
+      "command": "D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe -B -m pytest tests/geometry/test_session2_final_reconciliation.py tests/geometry/test_session2_soundness_and_maturation.py tests/geometry/test_session2_model2_compatibility.py tests/geometry/test_construction_search_engine.py tests/geometry/test_construction_policy.py tests/geometry/test_verified_construction_graph_and_planner.py tests/geometry/test_answer_equivalence.py tests/geometry/test_slice1_polyhedral_and_triangle_centers.py tests/geometry/test_slice2_section_and_intersection_dynamic.py tests/geometry/test_slice3_projection_parallel_planes_dihedral.py tests/geometry/test_slice4_circumscribed_sphere_dynamic.py tests/geometry/test_dynamic_construction_runtime.py tests/geometry/test_construction_registry_and_hn11.py -q --tb=line",
+      "test_selection": "13 Session 2 construction/reconciliation/slice/compatibility suites",
+      "commit": "acd618e49d5716d09f6ee7d27be48af5035d73b0",
+      "working_tree_state": [
+        "M backend/app/simulation/construction/objects.py",
+        " M backend/app/simulation/construction/planner.py",
+        " M backend/app/simulation/construction/state.py",
+        " M frontend/src/simulations/domains/geometry/scene3d-session2-dynamic-expansion.test.tsx",
+        "?? backend/tests/geometry/test_session2_final_reconciliation.py",
+        "?? docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/"
+      ],
+      "relevant_source_hashes": {
+        "backend/app/simulation/construction/state.py": "ea5c2cd05d873062887848379b129a27cde96a2b059018c492da9099e11a13b1",
+        "backend/app/simulation/construction/objects.py": "10ab72e9dd4c6a0d736d3cbb693a320f54fc8f3c68b142e0e8d170dbee80010c",
+        "backend/app/simulation/construction/planner.py": "523b24365d2dd07e40c5bf974a1e2b10d8d808750c5e6e7eac34d17d48a95aa6",
+        "backend/app/simulation/construction/operators.py": "7e6111481098fdf0a3995cff09f6467668cd7ddc21cacc9c63f433bbcb8fe4ad",
+        "backend/app/simulation/construction/policy.py": "7286858191bda79184be69c5c2cdbc3de22b1dca12d530db161ca8e3f77490d6"
+      },
+      "environment": {
+        "ALLOW_LIVE_AI": "0",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "cwd": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\dynamic-construction-planner-model2\\backend"
+      },
+      "start_time": "2026-11-30T13:41:24.525951+00:00",
+      "end_time": "2026-11-30T13:42:09.001162+00:00",
+      "exit_code": 0,
+      "expected_non_zero": false,
+      "passed": 184,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "xfailed": 0,
+      "log_path": "docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/receipts/logs/01_session2_core_13_suites.log",
+      "log_sha256": "28e269821eb2a8915c7e75b98d65916a9978e4a8ac3e0e4cee25b1a68bbbc4b7"
+    },
+    {
+      "receipt_id": "02_hook_standalone_unfiltered",
+      "command": "D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe -B -m pytest tests/geometry/test_dynamic_analyze_hook.py -q --tb=line",
+      "test_selection": "tests/geometry/test_dynamic_analyze_hook.py (standalone unfiltered — expected 3 v3_s1 schema pin failures)",
+      "commit": "acd618e49d5716d09f6ee7d27be48af5035d73b0",
+      "working_tree_state": [
+        "M backend/app/simulation/construction/objects.py",
+        " M backend/app/simulation/construction/planner.py",
+        " M backend/app/simulation/construction/state.py",
+        " M frontend/src/simulations/domains/geometry/scene3d-session2-dynamic-expansion.test.tsx",
+        "?? backend/tests/geometry/test_session2_final_reconciliation.py",
+        "?? docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/"
+      ],
+      "relevant_source_hashes": {
+        "backend/app/simulation/construction/policy.py": "7286858191bda79184be69c5c2cdbc3de22b1dca12d530db161ca8e3f77490d6",
+        "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-v3_s1.json": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa"
+      },
+      "environment": {
+        "ALLOW_LIVE_AI": "0",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "cwd": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\dynamic-construction-planner-model2\\backend"
+      },
+      "start_time": "2026-11-30T13:42:09.229225+00:00",
+      "end_time": "2026-11-30T13:42:16.854019+00:00",
+      "exit_code": 1,
+      "expected_non_zero": true,
+      "passed": 13,
+      "failed": 3,
+      "skipped": 0,
+      "deselected": 0,
+      "xfailed": 0,
+      "log_path": "docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/receipts/logs/02_hook_standalone_unfiltered.log",
+      "log_sha256": "a8011944ab5dba4cf474873c668f1ee9f2ae7d9ceb39862c0a658c632bb13bde"
+    },
+    {
+      "receipt_id": "03_hook_standalone_filtered_policy_pin",
+      "command": "D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe -B -m pytest tests/geometry/test_dynamic_analyze_hook.py -k not test_shipped_model2_artifact_is_pinned_and_resolves_from_any_cwd and not test_hook_runs_the_server_trained_policy_and_reports_its_calls -q --tb=line",
+      "test_selection": "tests/geometry/test_dynamic_analyze_hook.py excluding 3 v3_s1 69-feature artifact pin tests",
+      "commit": "acd618e49d5716d09f6ee7d27be48af5035d73b0",
+      "working_tree_state": [
+        "M backend/app/simulation/construction/objects.py",
+        " M backend/app/simulation/construction/planner.py",
+        " M backend/app/simulation/construction/state.py",
+        " M frontend/src/simulations/domains/geometry/scene3d-session2-dynamic-expansion.test.tsx",
+        "?? backend/tests/geometry/test_session2_final_reconciliation.py",
+        "?? docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/"
+      ],
+      "relevant_source_hashes": {
+        "backend/app/simulation/construction/policy.py": "7286858191bda79184be69c5c2cdbc3de22b1dca12d530db161ca8e3f77490d6"
+      },
+      "environment": {
+        "ALLOW_LIVE_AI": "0",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "cwd": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\dynamic-construction-planner-model2\\backend"
+      },
+      "start_time": "2026-11-30T13:42:17.078325+00:00",
+      "end_time": "2026-11-30T13:42:27.732860+00:00",
+      "exit_code": 0,
+      "expected_non_zero": false,
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 3,
+      "xfailed": 0,
+      "log_path": "docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/receipts/logs/03_hook_standalone_filtered_policy_pin.log",
+      "log_sha256": "37db6ab1da78d9c92cbe12f0cec7e7163d62ff82529a81782975e5e9326f84da"
+    },
+    {
+      "receipt_id": "04_docs_info_arch",
+      "command": "D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe -B -m pytest tests/geometry/test_docs_information_architecture.py -k not test_inv_20_candidate_and_cache_verify_only -q --tb=line",
+      "test_selection": "tests/geometry/test_docs_information_architecture.py (excluding inv_20 candidate-freeze/cache-lock check)",
+      "commit": "acd618e49d5716d09f6ee7d27be48af5035d73b0",
+      "working_tree_state": [
+        "M backend/app/simulation/construction/objects.py",
+        " M backend/app/simulation/construction/planner.py",
+        " M backend/app/simulation/construction/state.py",
+        " M frontend/src/simulations/domains/geometry/scene3d-session2-dynamic-expansion.test.tsx",
+        "?? backend/tests/geometry/test_session2_final_reconciliation.py",
+        "?? docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/"
+      ],
+      "relevant_source_hashes": {
+        "AGENTS.md": "96ddbd77423d1ad585b0861fa966053bf4addb0db3b9fe7438003e69f0e469c4",
+        "docs/CODE_INDEX.md": "0e8250c7c0926f90faa474fcd8c4f4c882bb94baa751ea913274414a4d6fe6b6"
+      },
+      "environment": {
+        "ALLOW_LIVE_AI": "0",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "cwd": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\dynamic-construction-planner-model2\\backend"
+      },
+      "start_time": "2026-11-30T13:42:27.950322+00:00",
+      "end_time": "2026-11-30T13:42:32.331291+00:00",
+      "exit_code": 0,
+      "expected_non_zero": false,
+      "passed": 41,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 1,
+      "xfailed": 0,
+      "log_path": "docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/receipts/logs/04_docs_info_arch.log",
+      "log_sha256": "ef7cae05aba54a7b5af2b3d43081c78cca62b8c83c610eb5b234079bc29babeb"
+    },
+    {
+      "receipt_id": "05_frontend_vitest_reconciled",
+      "command": "npx.cmd vitest run src/simulations/domains/geometry/scene3d-session2-dynamic-expansion.test.tsx src/code-index-sync.test.ts",
+      "test_selection": "scene3d-session2-dynamic-expansion.test.tsx + code-index-sync.test.ts",
+      "commit": "acd618e49d5716d09f6ee7d27be48af5035d73b0",
+      "working_tree_state": [
+        "M backend/app/simulation/construction/objects.py",
+        " M backend/app/simulation/construction/planner.py",
+        " M backend/app/simulation/construction/state.py",
+        " M frontend/src/simulations/domains/geometry/scene3d-session2-dynamic-expansion.test.tsx",
+        "?? backend/tests/geometry/test_session2_final_reconciliation.py",
+        "?? docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/"
+      ],
+      "relevant_source_hashes": {
+        "frontend/src/simulations/domains/geometry/scene3d-session2-dynamic-expansion.test.tsx": "3537b00253121a453d8507548d2acfb10d676432ee86158fe7800ac05b37ac00"
+      },
+      "environment": {
+        "ALLOW_LIVE_AI": "0",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "cwd": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\dynamic-construction-planner-model2\\frontend"
+      },
+      "start_time": "2026-11-30T13:44:54.306298+00:00",
+      "end_time": "2026-11-30T13:45:00.345540+00:00",
+      "exit_code": 0,
+      "expected_non_zero": false,
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "xfailed": 0,
+      "log_path": "docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/receipts/logs/05_frontend_vitest_reconciled.log",
+      "log_sha256": "7c121fd18c8fc1581e7e38dd4ce050916feb06ef6548cb7f8822824b52d50d0d"
+    },
+    {
+      "receipt_id": "06_frontend_tsc_vite_build",
+      "command": "npm.cmd run build",
+      "test_selection": "tsc -b && vite build",
+      "commit": "acd618e49d5716d09f6ee7d27be48af5035d73b0",
+      "working_tree_state": [
+        "M backend/app/simulation/construction/objects.py",
+        " M backend/app/simulation/construction/planner.py",
+        " M backend/app/simulation/construction/state.py",
+        " M frontend/src/simulations/domains/geometry/scene3d-session2-dynamic-expansion.test.tsx",
+        "?? backend/tests/geometry/test_session2_final_reconciliation.py",
+        "?? docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/"
+      ],
+      "relevant_source_hashes": {
+        "frontend/src/simulations/domains/geometry/scene3d-session2-dynamic-expansion.test.tsx": "3537b00253121a453d8507548d2acfb10d676432ee86158fe7800ac05b37ac00"
+      },
+      "environment": {
+        "ALLOW_LIVE_AI": "0",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "cwd": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\dynamic-construction-planner-model2\\frontend"
+      },
+      "start_time": "2026-11-30T13:42:41.315297+00:00",
+      "end_time": "2026-11-30T13:42:47.834107+00:00",
+      "exit_code": 0,
+      "expected_non_zero": false,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "xfailed": 0,
+      "log_path": "docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/receipts/logs/06_frontend_tsc_vite_build.log",
+      "log_sha256": "01cb45a7982459512b9bfaec3881cf74b512d0ba7561496b7175d9c58b37ef7a"
+    },
+    {
+      "receipt_id": "07_playwright_webgl_isolated",
+      "command": "node D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\dynamic-construction-planner-model2\\docs\\evaluation\\geometry\\runs\\session2-final-evidence-reconciliation\\tools\\verify_scene3d_s406_reconciled.mjs",
+      "test_selection": "6 interactive Scene3D WebGL cases (incl. S4-06 OABC 9πa² & oblique S.ABC 8πa²) via context.route, 0 ports",
+      "commit": "acd618e49d5716d09f6ee7d27be48af5035d73b0",
+      "working_tree_state": [
+        "M backend/app/simulation/construction/objects.py",
+        " M backend/app/simulation/construction/planner.py",
+        " M backend/app/simulation/construction/state.py",
+        " M frontend/src/simulations/domains/geometry/scene3d-session2-dynamic-expansion.test.tsx",
+        "?? backend/tests/geometry/test_session2_final_reconciliation.py",
+        "?? docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/"
+      ],
+      "relevant_source_hashes": {
+        "docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/tools/verify_scene3d_s406_reconciled.mjs": "a2ebc12520845d44518bbb729c5557503dc19b97d164e487ec7afd8754e85a8a"
+      },
+      "environment": {
+        "ALLOW_LIVE_AI": "0",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "cwd": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\dynamic-construction-planner-model2"
+      },
+      "start_time": "2026-11-30T13:42:48.040494+00:00",
+      "end_time": "2026-11-30T13:43:16.464469+00:00",
+      "exit_code": 0,
+      "expected_non_zero": false,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "xfailed": 0,
+      "log_path": "docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/receipts/logs/07_playwright_webgl_isolated.log",
+      "log_sha256": "f51294d41ad879e219397052db543d07438cab468fa53da6b4950b4a4184043f"
+    }
+  ]
+}

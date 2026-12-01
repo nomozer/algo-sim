@@ -601,13 +601,37 @@ def analyze_text_with_dynamic_construction(
     else:
         schema_ver = "dynamic-construction-analyze-text/1"
         route_d_out = None
+        pres_steps = list(best.presentation_graph.steps) or []
+        sem_frames = [
+            {
+                "step_index": idx,
+                "narration": st.learner_text,
+                "objects": [],
+                "highlighted_object_ids": list(st.visual_emphasis),
+            }
+            for idx, st in enumerate(pres_steps)
+        ] or [{"step_index": 0, "narration": "Khởi tạo mô phỏng hình học không gian.", "objects": [], "highlighted_object_ids": []}]
+        sem_view_steps = [
+            {"view_index": idx, "frame_lo": idx, "frame_hi": idx, "narration": fr["narration"]}
+            for idx, fr in enumerate(sem_frames)
+        ]
+        display_title = "Mô phỏng hình học không gian 3D"
         envelope_out = {
             "status": "ok",
             "simulation_id": "generic.semantic_program",
             "domain": "geometry",
             "visual_mode": "3d",
-            "title": cid,
+            "title": display_title,
             "description": clean_text,
+            "config": {
+                "spec_version": "semantic-program/1",
+                "title": display_title,
+                "frames": sem_frames,
+                "view_steps": sem_view_steps,
+                "grouping_level": "step",
+                "presentation_overflow": False,
+                "execution_truncated": False,
+            },
             "scene3d": scene3d,
             "alternative_plans": bundle["plans"],
             "dynamic_construction": {

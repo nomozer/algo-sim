@@ -1,0 +1,97 @@
+{
+  "schema_version": "session2-geometry-regression-acceptance/1",
+  "generated_at": "2026-11-30T16:47:24.324928+00:00",
+  "operator_contract_compliance": {
+    "schema_version": "operator-contract-compliance/1",
+    "operator_count": 29,
+    "registry_33_count": 64,
+    "mapped_direct_count": 14,
+    "counts_by_decision": {
+      "DEFER_PROPOSE_REGISTRY_ADDITION": 9,
+      "WRAP_COMPATIBLE_PRIMITIVE": 3,
+      "MAPPED_DIRECT": 14,
+      "WRAP_DEDUCTIVE_THEOREM_CONTRACT": 3
+    },
+    "counts_by_authority": {
+      "DEDUCTIVE_THEOREM_CERTIFICATE": 3,
+      "EXACT_KERNEL_PRIMITIVE": 12,
+      "REGISTRY_33_DIRECT": 14
+    },
+    "missing_registry_ids": [],
+    "invalid_contracts": [],
+    "compliant": true
+  },
+  "hist_96": {
+    "positive_solved": 79,
+    "positive_total": 79,
+    "negative_refused": 17,
+    "negative_total": 17
+  },
+  "new_42": {
+    "positive_solved": 35,
+    "positive_total": 36,
+    "negative_refused": 6,
+    "negative_total": 6,
+    "aud_d03_fixed": true,
+    "aud_s05_remaining_gap": "CAPABILITY_GAP_PARSER"
+  },
+  "oracle_100pct": true,
+  "l4_100pct": true,
+  "exp_b1b_closed": true,
+  "circumsphere_sd_priority_ok": true,
+  "code_head_verified": "7f83e52ae9951d5249121ff845d92099f87c76a4",
+  "backend_session2_17_suites": {
+    "suites": [
+      "tests/geometry/test_session2_quality_closure.py",
+      "tests/geometry/test_session2_model2_compatibility.py",
+      "tests/geometry/test_session2_final_reconciliation.py",
+      "tests/geometry/test_session2_soundness_and_maturation.py",
+      "tests/geometry/test_construction_policy.py",
+      "tests/geometry/test_construction_search_engine.py",
+      "tests/geometry/test_construction_registry_and_hn11.py",
+      "tests/geometry/test_construction_learner_text_primes.py",
+      "tests/geometry/test_scene3d_learner_labels.py",
+      "tests/geometry/test_scene3d_learner_surface.py",
+      "tests/geometry/test_geometry_capability_expansion.py",
+      "tests/geometry/test_slice1_polyhedral_and_triangle_centers.py",
+      "tests/geometry/test_slice2_section_and_intersection_dynamic.py",
+      "tests/geometry/test_slice3_projection_parallel_planes_dihedral.py",
+      "tests/geometry/test_slice4_circumscribed_sphere_dynamic.py",
+      "tests/geometry/test_verified_construction_graph_and_planner.py",
+      "tests/geometry/test_answer_equivalence.py"
+    ],
+    "passed": 262,
+    "failed": 0,
+    "duration_sec": 52.01
+  },
+  "standalone_session1_hook_pin_check": {
+    "suites": [
+      "tests/geometry/test_dynamic_analyze_hook.py",
+      "tests/geometry/test_dynamic_construction_runtime.py"
+    ],
+    "passed": 21,
+    "failed": 3,
+    "failure_reason": "Pre-existing v3_s1 69-feature SHA/load pin fails safely with INCOMPATIBLE_FEATURE_SCHEMA against Session 2 86-dim schema (policy_artifacts untouched by ownership boundary)."
+  },
+  "docs_architecture_and_closure_check": {
+    "suites": [
+      "tests/geometry/test_docs_information_architecture.py",
+      "tests/geometry/test_session2_quality_closure.py",
+      "tests/geometry/test_session2_model2_compatibility.py"
+    ],
+    "passed": 55,
+    "failed": 1,
+    "failing_test": "test_docs_information_architecture.py::test_inv_20_candidate_and_cache_verify_only",
+    "failure_reason": "inv_01..inv_19 (incl. layout & secret scan) and freeze_evaluation_candidate --verify-historical all passed; lock_cache_identity.py --verify failed intentionally because Session 2 construction updates shifted dynamic_construction_surface (c1075aaff083b653 -> c736e72d98d2dc78) while backend/cache_identity.lock.json remains untouched under Session 1 ownership."
+  },
+  "frontend_checks": {
+    "tsc_b_noemit_errors": 0,
+    "vitest_files_passed": 7,
+    "vitest_tests_passed": 53,
+    "vitest_tests_failed": 0,
+    "playwright_offline_cases_passed": "15/15",
+    "playwright_max_step_delta": 0,
+    "mobile_390x844_acceptance": "PASS",
+    "not_live_http_product_acceptance": true
+  }
+}

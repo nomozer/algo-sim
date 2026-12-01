@@ -26,6 +26,7 @@ from .graph import (
 )
 from .objects import (
     ConstructionObject,
+    SphereWitness,
     _fmt_frac,
     _json_safe,
     canonical_line_key,
@@ -33,6 +34,7 @@ from .objects import (
     canonical_point_key,
     canonical_polygon_key,
     canonical_segment_key,
+    canonical_sphere_key,
 )
 
 DEGENERATE_CODES = frozenset({
@@ -318,6 +320,8 @@ def _recompute_canonical_key(obj: ConstructionObject) -> str:
         return canonical_polygon_key(val.polygon, kind="sec")
     if k == "polygon3" and isinstance(val, (tuple, list)):
         return canonical_polygon_key(tuple(val), kind="poly")
+    if k == "sphere3" and isinstance(val, SphereWitness):
+        return canonical_sphere_key(val.center, val.radius_sq)
     return obj.canonical_geom_key
 
 
@@ -378,6 +382,8 @@ def _same_exact_value(a: Any, b: Any) -> bool:
         return canonical_plane_key(a) == canonical_plane_key(b)
     if isinstance(a, S.Section) and isinstance(b, S.Section):
         return canonical_polygon_key(a.polygon, kind="sec") == canonical_polygon_key(b.polygon, kind="sec")
+    if isinstance(a, SphereWitness) and isinstance(b, SphereWitness):
+        return canonical_sphere_key(a.center, a.radius_sq) == canonical_sphere_key(b.center, b.radius_sq)
     return a == b
 
 
@@ -552,11 +558,28 @@ def verify_full_proof_and_scene(
                     if _json_safe(node.geometry_context.get("canonical_outputs")) != _json_safe(re_keys):
                         levels["L2"] = LevelResult("L2", False, f"Node {nid!r} canonical_outputs mismatches operator replay.")
                         return VerificationReport(ver_id, False, levels, failure_code="UNVERIFIED_CONSTRUCTION", failure_detail=levels["L2"].detail)
-                if len(node.output_objects) != len(re_outs):
-                    levels["L2"] = LevelResult("L2", False, f"Node {nid!r} output count mismatches operator output count.")
-                    return VerificationReport(ver_id, False, levels, failure_code="UNVERIFIED_CONSTRUCTION", failure_detail=levels["L2"].detail)
+                slot_objects = node.geometry_context.get("slot_objects")
+                reused_outputs = node.geometry_context.get("reused_outputs") or {}
+                if isinstance(slot_objects, dict):
+                    if set(slot_objects.keys()) != set(re_outs.keys()) or len(slot_objects) != len(re_outs):
+                        levels["L2"] = LevelResult("L2", False, f"Node {nid!r} slot_objects mismatches operator outputs.")
+                        return VerificationReport(ver_id, False, levels, failure_code="UNVERIFIED_CONSTRUCTION", failure_detail=levels["L2"].detail)
+                    expected_created = [slot_objects[slot] for slot in re_outs if slot not in reused_outputs]
+                    if tuple(expected_created) != tuple(node.output_objects):
+                        levels["L2"] = LevelResult("L2", False, f"Node {nid!r} created output_objects disagrees with slot_objects/reused_outputs.")
+                        return VerificationReport(ver_id, False, levels, failure_code="UNVERIFIED_CONSTRUCTION", failure_detail=levels["L2"].detail)
+                    slot_oid_pairs = [(slot_objects[slot], (slot, re_val)) for slot, re_val in re_outs.items()]
+                else:
+                    if len(node.output_objects) != len(re_outs):
+                        levels["L2"] = LevelResult("L2", False, f"Node {nid!r} output count mismatches operator output count.")
+                        return VerificationReport(ver_id, False, levels, failure_code="UNVERIFIED_CONSTRUCTION", failure_detail=levels["L2"].detail)
+                    slot_oid_pairs = list(zip(node.output_objects, re_outs.items()))
 
-                for oid, (slot, re_val) in zip(node.output_objects, re_outs.items()):
+                for oid, (slot, re_val) in slot_oid_pairs:
+                    if slot in reused_outputs:
+                        if oid != reused_outputs[slot] or oid not in verified_objects:
+                            levels["L2"] = LevelResult("L2", False, f"Reused slot {slot!r} -> {oid!r} on node {nid!r} lacks prior verified origin.")
+                            return VerificationReport(ver_id, False, levels, failure_code="MISSING_PRECONDITION", failure_detail=levels["L2"].detail)
                     obj = proof_graph.objects.get(oid)
                     if obj is None:
                         levels["L2"] = LevelResult("L2", False, f"Missing output object {oid!r} in graph.")
@@ -573,7 +596,8 @@ def verify_full_proof_and_scene(
                             f"Output object {oid!r} exact geometry or canonical key mismatches replay for {op_id}.",
                         )
                         return VerificationReport(ver_id, False, levels, failure_code="UNVERIFIED_CONSTRUCTION", failure_detail=levels["L2"].detail)
-                    verified_objects[oid] = obj
+                    if slot not in reused_outputs:
+                        verified_objects[oid] = obj
 
                 node_rels: list[tuple[str, tuple[str, ...]]] = []
                 for rel_kind, rel_ops, sym in re_res.get("relations", []):
@@ -636,6 +660,7 @@ def verify_full_proof_and_scene(
                     segs_c = {oid: obj.exact_value for oid, obj in closure_objs.items() if obj.object_kind == "segment3"}
                     secs_c = {oid: obj.exact_value for oid, obj in closure_objs.items() if obj.object_kind == "section"}
                     solids_c = {oid: obj.exact_value for oid, obj in closure_objs.items() if obj.object_kind == "solid"}
+                    spheres_c = {oid: obj.exact_value for oid, obj in closure_objs.items() if obj.object_kind == "sphere3"}
                     key_to_ids_c: dict[str, list[str]] = {}
                     for oid, obj in sorted(closure_objs.items()):
                         key_to_ids_c.setdefault(obj.canonical_geom_key, []).append(oid)
@@ -652,6 +677,7 @@ def verify_full_proof_and_scene(
                         segments_by_id=segs_c,
                         sections_by_id=secs_c,
                         solids_by_id=solids_c,
+                        spheres_by_id=spheres_c,
                         relations=closure_rels,
                         key_to_ids=key_to_ids_c,
                         chart_metric=chart_metric,

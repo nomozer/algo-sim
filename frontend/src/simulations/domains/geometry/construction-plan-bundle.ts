@@ -30,6 +30,7 @@ export interface VerifiedPresentationStepGraph {
 export interface VerifiedAlternativePlan {
   rank: number;
   label: string;
+  method_label?: string;
   answer: string;
   answers?: Record<string, string>;
   auxiliary_count?: number;

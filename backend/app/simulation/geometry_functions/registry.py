@@ -5802,7 +5802,7 @@ def _host_cum(n: str) -> str:
     return (
         rf"(?:\s+(?:hình|khối)\s+(?P<{n}ck>trụ|nón)(?:\s+tròn\s+xoay)?"
         rf"(?:\s+(?P<{n}cs>(?-i:\([A-Z][0-9]*'?\)|[A-Z][0-9]*'?(?:\.[A-Z][0-9]*'?)?))(?![\w'])(?!\.[A-Z]))?"
-        rf"|(?:(?:\s+(?P<{n}k>{_TU_KHOI})(?:\s+(?:đứng|đều|tam giác|tứ giác|chữ nhật|lục giác))*)?"
+        rf"|(?:(?:\s+(?P<{n}k>{_TU_KHOI})(?:\s+(?:đứng|đều|vuông|tam giác|tứ giác|chữ nhật|lục giác))*)?"
         rf"(?:\s+(?:(?P<{n}s>{_P1}+\.{_P1}+)|(?P<{n}t>{_P1}{{4}}))(?![\w']))?"
         rf"(?({n}k)|(?({n}s)|(?({n}t)|(?!))))))"
     )
@@ -5983,7 +5983,13 @@ _CUM_HOI = {
         (_cum(r"(?:số đo\s+(?:của\s+)?)?góc\s+(?:giữa|tạo bởi|hợp bởi)\s+(?:một\s+)?cạnh\s+bên\s+(?:và|với)\s+(?:mặt phẳng\s+|mặt\s+)?đáy(?![\w'])"),
          lambda m, a, k: _canh_ben_cua_khoi(a, k))],
     "ask_angle_plane_plane": [
-        (_cum(rf"(?:số đo\s+(?:của\s+)?)?góc\s+(?:giữa|tạo bởi|hợp bởi)\s+(?:hai\s+mặt phẳng\s+)?{_mat_cum('a')}\s+(?:và|với)\s+{_mat_cum('b')}"), _hai_mat)],
+        (_cum(rf"(?:số đo\s+(?:của\s+)?)?góc\s+(?:giữa|tạo bởi|hợp bởi)\s+(?:hai\s+mặt phẳng\s+)?{_mat_cum('a')}\s+(?:và|với)\s+{_mat_cum('b')}"), _hai_mat),
+        (_cum(rf"(?:số đo\s+(?:của\s+)?)?góc\s+nhị\s+diện\s+\[\s*(?P<pa>{_P1})\s*,\s*(?P<e1>{_P1})(?P<e2>{_P1})\s*,\s*(?P<pb>{_P1})\s*\]"),
+         lambda m, a, k: (
+             (_cung_mat(frozenset((m["pa"], m["e1"], m["e2"])), a.plane1) and _cung_mat(frozenset((m["pb"], m["e1"], m["e2"])), a.plane2))
+             or (_cung_mat(frozenset((m["pa"], m["e1"], m["e2"])), a.plane2) and _cung_mat(frozenset((m["pb"], m["e1"], m["e2"])), a.plane1))
+         )),
+    ],
     # two named lines: each operand exactly two labels (`_doan_cum`), never a plane group — disjoint from the two above
     "ask_angle_lines": [
         (_cum(rf"(?:số đo\s+(?:của\s+)?)?góc\s+(?:giữa|tạo bởi|hợp bởi)\s+(?:hai\s+đường thẳng\s+)?{_doan_cum('a')}"
@@ -8438,10 +8444,13 @@ def _tat_ca_canh_bang_nhau(c: LoiGoi, calls: tuple[LoiGoi, ...]) -> bool:
 _TU_DIEN_VUONG_TAI = re.compile(
     rf"(?i:tứ\s+diện)\s+\(?((?:{_DIEM}){{4}})\)?(?![\w'.])\s+(?i:vuông\s+(?:tại|ở))\s+(?:(?i:đỉnh)\s+)?({_DIEM})(?![\w'])"
 )
+_TU_DIEN_VUONG_TRUOC = re.compile(
+    rf"(?i:tứ\s+diện\s+vuông)\s+\(?((?:{_DIEM}){{4}})\)?(?![\w'.])"
+)
 
 
 def _tu_dien_vuong_tai_khop(c: LoiGoi) -> bool:
-    """Bind `perpendicular_lines(line1, line2)` to `tứ diện OABC vuông tại O` when line1 & line2 meet at O inside {O,A,B,C}."""
+    """Bind `perpendicular_lines(line1, line2)` to `tứ diện OABC vuông tại O` or `tứ diện vuông OABC`."""
     if c.fn != "perpendicular_lines":
         return False
     common = set(c.args.line1) & set(c.args.line2)
@@ -8454,6 +8463,10 @@ def _tu_dien_vuong_tai_khop(c: LoiGoi) -> bool:
             tet = re.findall(_DIEM, m[1])
             v = m[2]
             if len(set(tet)) == 4 and v == v_want and both <= set(tet):
+                return True
+        for m in _TU_DIEN_VUONG_TRUOC.finditer(q):
+            tet = re.findall(_DIEM, m[1])
+            if len(set(tet)) == 4 and tet[0] == v_want and both <= set(tet):
                 return True
     return False
 

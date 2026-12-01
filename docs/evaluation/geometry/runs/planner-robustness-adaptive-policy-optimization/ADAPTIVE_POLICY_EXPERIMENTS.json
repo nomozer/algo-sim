@@ -1,0 +1,979 @@
+{
+  "schema_version": "session2-adaptive-policy-experiments/1",
+  "generated_at": "2026-11-30T19:17:30.760897+00:00",
+  "research_subject_commit": "092e05d007d6cf8d7724ec8297524be6956b3fa0",
+  "selection_corpus": "fresh_dev ONLY (fresh_final_held_out & Protocol A/B kept unseen during selection)",
+  "fresh_dev_sweep": [
+    {
+      "name": "m0_baseline",
+      "config": null,
+      "rounds_total_ms": [
+        678.78,
+        655.41
+      ],
+      "mean_total_ms": 667.1,
+      "stdev_total_ms": 11.69,
+      "mean_per_problem_ms": 10.107,
+      "mean_p50_ms": 9.802,
+      "mean_p95_ms": 23.61,
+      "mean_total_expanded": 375.0,
+      "mean_candidate_evals": 0.0,
+      "mean_aux_objects": 138.0,
+      "solved": 66,
+      "cases": 66,
+      "wrong_served": 0,
+      "false_refusals": 0,
+      "fallback_restarts": 0,
+      "policy_calls": 0.0,
+      "skipped_calls": 0.0,
+      "activation_rate": 0.0,
+      "skip_reasons": {},
+      "policy_ms_total": 0.0,
+      "gate_ms_total": 0.0,
+      "feature_ms_total": 0.0,
+      "inference_ms_total": 0.0,
+      "latency_delta_pct_vs_m0": 0.0,
+      "p95_delta_pct_vs_m0": 0.0,
+      "expanded_delta_pct_vs_m0": 0.0,
+      "cluster_bootstrap_paired_diff_ms_ci95": [
+        0.0,
+        0.0
+      ],
+      "subgroup_by_difficulty": {
+        "easy": {
+          "count": 14,
+          "baseline_ms": 56.04,
+          "candidate_ms": 56.04,
+          "latency_delta_pct": 0.0,
+          "baseline_expanded": 27.0,
+          "candidate_expanded": 27.0,
+          "expanded_delta_pct": 0.0
+        },
+        "hard": {
+          "count": 29,
+          "baseline_ms": 399.46,
+          "candidate_ms": 399.46,
+          "latency_delta_pct": 0.0,
+          "baseline_expanded": 262.0,
+          "candidate_expanded": 262.0,
+          "expanded_delta_pct": 0.0
+        },
+        "medium": {
+          "count": 23,
+          "baseline_ms": 211.6,
+          "candidate_ms": 211.6,
+          "latency_delta_pct": 0.0,
+          "baseline_expanded": 86.0,
+          "candidate_expanded": 86.0,
+          "expanded_delta_pct": 0.0
+        }
+      }
+    },
+    {
+      "name": "dense_always_on",
+      "config": {
+        "beta": 0.5
+      },
+      "rounds_total_ms": [
+        728.68,
+        743.14
+      ],
+      "mean_total_ms": 735.91,
+      "stdev_total_ms": 7.23,
+      "mean_per_problem_ms": 11.151,
+      "mean_p50_ms": 10.652,
+      "mean_p95_ms": 23.992,
+      "mean_total_expanded": 344.0,
+      "mean_candidate_evals": 0.0,
+      "mean_aux_objects": 138.0,
+      "solved": 66,
+      "cases": 66,
+      "wrong_served": 0,
+      "false_refusals": 0,
+      "fallback_restarts": 0,
+      "policy_calls": 203.0,
+      "skipped_calls": 0.0,
+      "activation_rate": 1.0,
+      "skip_reasons": {},
+      "policy_ms_total": 3.224,
+      "gate_ms_total": 0.0,
+      "feature_ms_total": 0.0,
+      "inference_ms_total": 3.224,
+      "latency_delta_pct_vs_m0": 10.32,
+      "p95_delta_pct_vs_m0": 1.62,
+      "expanded_delta_pct_vs_m0": -8.27,
+      "cluster_bootstrap_paired_diff_ms_ci95": [
+        0.3994,
+        1.7675
+      ],
+      "subgroup_by_difficulty": {
+        "easy": {
+          "count": 14,
+          "baseline_ms": 56.04,
+          "candidate_ms": 57.03,
+          "latency_delta_pct": 1.77,
+          "baseline_expanded": 27.0,
+          "candidate_expanded": 27.0,
+          "expanded_delta_pct": 0.0
+        },
+        "hard": {
+          "count": 29,
+          "baseline_ms": 399.46,
+          "candidate_ms": 437.61,
+          "latency_delta_pct": 9.55,
+          "baseline_expanded": 262.0,
+          "candidate_expanded": 231.0,
+          "expanded_delta_pct": -11.83
+        },
+        "medium": {
+          "count": 23,
+          "baseline_ms": 211.6,
+          "candidate_ms": 241.27,
+          "latency_delta_pct": 14.03,
+          "baseline_expanded": 86.0,
+          "candidate_expanded": 86.0,
+          "expanded_delta_pct": 0.0
+        }
+      }
+    },
+    {
+      "name": "fast_skip1",
+      "config": {
+        "beta": 0.5,
+        "fast_linear_scoring": true,
+        "skip_single_candidate": true
+      },
+      "rounds_total_ms": [
+        728.16,
+        705.45
+      ],
+      "mean_total_ms": 716.81,
+      "stdev_total_ms": 11.35,
+      "mean_per_problem_ms": 10.861,
+      "mean_p50_ms": 9.735,
+      "mean_p95_ms": 24.052,
+      "mean_total_expanded": 344.0,
+      "mean_candidate_evals": 0.0,
+      "mean_aux_objects": 138.0,
+      "solved": 66,
+      "cases": 66,
+      "wrong_served": 0,
+      "false_refusals": 0,
+      "fallback_restarts": 0,
+      "policy_calls": 95.0,
+      "skipped_calls": 108.0,
+      "activation_rate": 0.468,
+      "skip_reasons": {
+        "single_candidate": 108
+      },
+      "policy_ms_total": 15.659,
+      "gate_ms_total": 0.0,
+      "feature_ms_total": 0.0,
+      "inference_ms_total": 14.852,
+      "latency_delta_pct_vs_m0": 7.45,
+      "p95_delta_pct_vs_m0": 1.87,
+      "expanded_delta_pct_vs_m0": -8.27,
+      "cluster_bootstrap_paired_diff_ms_ci95": [
+        -0.1472,
+        2.0123
+      ],
+      "subgroup_by_difficulty": {
+        "easy": {
+          "count": 14,
+          "baseline_ms": 56.04,
+          "candidate_ms": 58.49,
+          "latency_delta_pct": 4.37,
+          "baseline_expanded": 27.0,
+          "candidate_expanded": 27.0,
+          "expanded_delta_pct": 0.0
+        },
+        "hard": {
+          "count": 29,
+          "baseline_ms": 399.46,
+          "candidate_ms": 435.52,
+          "latency_delta_pct": 9.03,
+          "baseline_expanded": 262.0,
+          "candidate_expanded": 231.0,
+          "expanded_delta_pct": -11.83
+        },
+        "medium": {
+          "count": 23,
+          "baseline_ms": 211.6,
+          "candidate_ms": 222.8,
+          "latency_delta_pct": 5.29,
+          "baseline_expanded": 86.0,
+          "candidate_expanded": 86.0,
+          "expanded_delta_pct": 0.0
+        }
+      }
+    },
+    {
+      "name": "gate_a_post_min2",
+      "config": {
+        "beta": 0.5,
+        "fast_linear_scoring": true,
+        "adaptive_post_filter": true,
+        "min_candidates": 2
+      },
+      "rounds_total_ms": [
+        732.33,
+        704.84
+      ],
+      "mean_total_ms": 718.59,
+      "stdev_total_ms": 13.75,
+      "mean_per_problem_ms": 10.887,
+      "mean_p50_ms": 10.537,
+      "mean_p95_ms": 23.162,
+      "mean_total_expanded": 344.0,
+      "mean_candidate_evals": 0.0,
+      "mean_aux_objects": 138.0,
+      "solved": 66,
+      "cases": 66,
+      "wrong_served": 0,
+      "false_refusals": 0,
+      "fallback_restarts": 0,
+      "policy_calls": 84.0,
+      "skipped_calls": 114.0,
+      "activation_rate": 0.4242,
+      "skip_reasons": {
+        "below_min_valid_children": 114
+      },
+      "policy_ms_total": 14.68,
+      "gate_ms_total": 0.359,
+      "feature_ms_total": 0.0,
+      "inference_ms_total": 13.889,
+      "latency_delta_pct_vs_m0": 7.72,
+      "p95_delta_pct_vs_m0": -1.9,
+      "expanded_delta_pct_vs_m0": -8.27,
+      "cluster_bootstrap_paired_diff_ms_ci95": [
+        0.3061,
+        1.3137
+      ],
+      "subgroup_by_difficulty": {
+        "easy": {
+          "count": 14,
+          "baseline_ms": 56.04,
+          "candidate_ms": 61.29,
+          "latency_delta_pct": 9.37,
+          "baseline_expanded": 27.0,
+          "candidate_expanded": 27.0,
+          "expanded_delta_pct": 0.0
+        },
+        "hard": {
+          "count": 29,
+          "baseline_ms": 399.46,
+          "candidate_ms": 425.6,
+          "latency_delta_pct": 6.54,
+          "baseline_expanded": 262.0,
+          "candidate_expanded": 231.0,
+          "expanded_delta_pct": -11.83
+        },
+        "medium": {
+          "count": 23,
+          "baseline_ms": 211.6,
+          "candidate_ms": 231.7,
+          "latency_delta_pct": 9.5,
+          "baseline_expanded": 86.0,
+          "candidate_expanded": 86.0,
+          "expanded_delta_pct": 0.0
+        }
+      }
+    },
+    {
+      "name": "gate_a_post_min3",
+      "config": {
+        "beta": 0.5,
+        "fast_linear_scoring": true,
+        "adaptive_post_filter": true,
+        "min_candidates": 3
+      },
+      "rounds_total_ms": [
+        804.9,
+        667.48
+      ],
+      "mean_total_ms": 736.19,
+      "stdev_total_ms": 68.71,
+      "mean_per_problem_ms": 11.154,
+      "mean_p50_ms": 10.018,
+      "mean_p95_ms": 22.631,
+      "mean_total_expanded": 367.0,
+      "mean_candidate_evals": 0.0,
+      "mean_aux_objects": 138.0,
+      "solved": 66,
+      "cases": 66,
+      "wrong_served": 0,
+      "false_refusals": 0,
+      "fallback_restarts": 0,
+      "policy_calls": 34.0,
+      "skipped_calls": 175.0,
+      "activation_rate": 0.1627,
+      "skip_reasons": {
+        "below_min_valid_children": 175
+      },
+      "policy_ms_total": 10.936,
+      "gate_ms_total": 0.384,
+      "feature_ms_total": 0.0,
+      "inference_ms_total": 10.574,
+      "latency_delta_pct_vs_m0": 10.36,
+      "p95_delta_pct_vs_m0": -4.14,
+      "expanded_delta_pct_vs_m0": -2.13,
+      "cluster_bootstrap_paired_diff_ms_ci95": [
+        0.5489,
+        1.6386
+      ],
+      "subgroup_by_difficulty": {
+        "easy": {
+          "count": 14,
+          "baseline_ms": 56.04,
+          "candidate_ms": 65.6,
+          "latency_delta_pct": 17.07,
+          "baseline_expanded": 27.0,
+          "candidate_expanded": 27.0,
+          "expanded_delta_pct": 0.0
+        },
+        "hard": {
+          "count": 29,
+          "baseline_ms": 399.46,
+          "candidate_ms": 446.59,
+          "latency_delta_pct": 11.8,
+          "baseline_expanded": 262.0,
+          "candidate_expanded": 254.0,
+          "expanded_delta_pct": -3.05
+        },
+        "medium": {
+          "count": 23,
+          "baseline_ms": 211.6,
+          "candidate_ms": 223.99,
+          "latency_delta_pct": 5.86,
+          "baseline_expanded": 86.0,
+          "candidate_expanded": 86.0,
+          "expanded_delta_pct": 0.0
+        }
+      }
+    },
+    {
+      "name": "gate_b_tie_025",
+      "config": {
+        "beta": 0.5,
+        "fast_linear_scoring": true,
+        "adaptive_post_filter": true,
+        "min_candidates": 2,
+        "m0_ambiguity_margin": 0.25
+      },
+      "rounds_total_ms": [
+        725.05,
+        746.31
+      ],
+      "mean_total_ms": 735.68,
+      "stdev_total_ms": 10.63,
+      "mean_per_problem_ms": 11.147,
+      "mean_p50_ms": 11.538,
+      "mean_p95_ms": 24.177,
+      "mean_total_expanded": 373.0,
+      "mean_candidate_evals": 0.0,
+      "mean_aux_objects": 138.0,
+      "solved": 66,
+      "cases": 66,
+      "wrong_served": 0,
+      "false_refusals": 0,
+      "fallback_restarts": 0,
+      "policy_calls": 14.0,
+      "skipped_calls": 198.0,
+      "activation_rate": 0.066,
+      "skip_reasons": {
+        "m0_clear_winner": 83,
+        "below_min_valid_children": 115
+      },
+      "policy_ms_total": 1.381,
+      "gate_ms_total": 0.582,
+      "feature_ms_total": 0.0,
+      "inference_ms_total": 1.245,
+      "latency_delta_pct_vs_m0": 10.28,
+      "p95_delta_pct_vs_m0": 2.4,
+      "expanded_delta_pct_vs_m0": -0.53,
+      "cluster_bootstrap_paired_diff_ms_ci95": [
+        0.3592,
+        1.874
+      ],
+      "subgroup_by_difficulty": {
+        "easy": {
+          "count": 14,
+          "baseline_ms": 56.04,
+          "candidate_ms": 61.59,
+          "latency_delta_pct": 9.91,
+          "baseline_expanded": 27.0,
+          "candidate_expanded": 27.0,
+          "expanded_delta_pct": 0.0
+        },
+        "hard": {
+          "count": 29,
+          "baseline_ms": 399.46,
+          "candidate_ms": 437.5,
+          "latency_delta_pct": 9.52,
+          "baseline_expanded": 262.0,
+          "candidate_expanded": 260.0,
+          "expanded_delta_pct": -0.76
+        },
+        "medium": {
+          "count": 23,
+          "baseline_ms": 211.6,
+          "candidate_ms": 236.58,
+          "latency_delta_pct": 11.81,
+          "baseline_expanded": 86.0,
+          "candidate_expanded": 86.0,
+          "expanded_delta_pct": 0.0
+        }
+      }
+    },
+    {
+      "name": "gate_b_tie_050",
+      "config": {
+        "beta": 0.5,
+        "fast_linear_scoring": true,
+        "adaptive_post_filter": true,
+        "min_candidates": 2,
+        "m0_ambiguity_margin": 0.5
+      },
+      "rounds_total_ms": [
+        702.1,
+        679.78
+      ],
+      "mean_total_ms": 690.94,
+      "stdev_total_ms": 11.16,
+      "mean_per_problem_ms": 10.469,
+      "mean_p50_ms": 10.23,
+      "mean_p95_ms": 23.455,
+      "mean_total_expanded": 357.0,
+      "mean_candidate_evals": 0.0,
+      "mean_aux_objects": 138.0,
+      "solved": 66,
+      "cases": 66,
+      "wrong_served": 0,
+      "false_refusals": 0,
+      "fallback_restarts": 0,
+      "policy_calls": 70.0,
+      "skipped_calls": 129.0,
+      "activation_rate": 0.3518,
+      "skip_reasons": {
+        "below_min_valid_children": 115,
+        "m0_clear_winner": 14
+      },
+      "policy_ms_total": 13.767,
+      "gate_ms_total": 0.517,
+      "feature_ms_total": 0.0,
+      "inference_ms_total": 13.101,
+      "latency_delta_pct_vs_m0": 3.57,
+      "p95_delta_pct_vs_m0": -0.65,
+      "expanded_delta_pct_vs_m0": -4.8,
+      "cluster_bootstrap_paired_diff_ms_ci95": [
+        -0.1391,
+        0.8928
+      ],
+      "subgroup_by_difficulty": {
+        "easy": {
+          "count": 14,
+          "baseline_ms": 56.04,
+          "candidate_ms": 62.14,
+          "latency_delta_pct": 10.89,
+          "baseline_expanded": 27.0,
+          "candidate_expanded": 27.0,
+          "expanded_delta_pct": 0.0
+        },
+        "hard": {
+          "count": 29,
+          "baseline_ms": 399.46,
+          "candidate_ms": 414.18,
+          "latency_delta_pct": 3.68,
+          "baseline_expanded": 262.0,
+          "candidate_expanded": 244.0,
+          "expanded_delta_pct": -6.87
+        },
+        "medium": {
+          "count": 23,
+          "baseline_ms": 211.6,
+          "candidate_ms": 214.63,
+          "latency_delta_pct": 1.43,
+          "baseline_expanded": 86.0,
+          "candidate_expanded": 86.0,
+          "expanded_delta_pct": 0.0
+        }
+      }
+    },
+    {
+      "name": "gate_c_prog_2",
+      "config": {
+        "beta": 0.5,
+        "fast_linear_scoring": true,
+        "adaptive_post_filter": true,
+        "min_candidates": 2,
+        "progress_min_expansions": 2
+      },
+      "rounds_total_ms": [
+        779.31,
+        691.79
+      ],
+      "mean_total_ms": 735.55,
+      "stdev_total_ms": 43.76,
+      "mean_per_problem_ms": 11.145,
+      "mean_p50_ms": 10.174,
+      "mean_p95_ms": 23.472,
+      "mean_total_expanded": 344.0,
+      "mean_candidate_evals": 0.0,
+      "mean_aux_objects": 138.0,
+      "solved": 66,
+      "cases": 66,
+      "wrong_served": 0,
+      "false_refusals": 0,
+      "fallback_restarts": 0,
+      "policy_calls": 64.0,
+      "skipped_calls": 134.0,
+      "activation_rate": 0.3232,
+      "skip_reasons": {
+        "progress_min_expansions": 20,
+        "below_min_valid_children": 114
+      },
+      "policy_ms_total": 13.732,
+      "gate_ms_total": 0.373,
+      "feature_ms_total": 0.0,
+      "inference_ms_total": 13.055,
+      "latency_delta_pct_vs_m0": 10.26,
+      "p95_delta_pct_vs_m0": -0.58,
+      "expanded_delta_pct_vs_m0": -8.27,
+      "cluster_bootstrap_paired_diff_ms_ci95": [
+        0.4761,
+        1.6882
+      ],
+      "subgroup_by_difficulty": {
+        "easy": {
+          "count": 14,
+          "baseline_ms": 56.04,
+          "candidate_ms": 67.15,
+          "latency_delta_pct": 19.83,
+          "baseline_expanded": 27.0,
+          "candidate_expanded": 27.0,
+          "expanded_delta_pct": 0.0
+        },
+        "hard": {
+          "count": 29,
+          "baseline_ms": 399.46,
+          "candidate_ms": 436.66,
+          "latency_delta_pct": 9.31,
+          "baseline_expanded": 262.0,
+          "candidate_expanded": 231.0,
+          "expanded_delta_pct": -11.83
+        },
+        "medium": {
+          "count": 23,
+          "baseline_ms": 211.6,
+          "candidate_ms": 231.74,
+          "latency_delta_pct": 9.52,
+          "baseline_expanded": 86.0,
+          "candidate_expanded": 86.0,
+          "expanded_delta_pct": 0.0
+        }
+      }
+    },
+    {
+      "name": "gate_d_warm_1",
+      "config": {
+        "beta": 1.2,
+        "fast_linear_scoring": true,
+        "adaptive_post_filter": true,
+        "min_candidates": 2,
+        "warmup_m0_expansions": 1,
+        "first_plan_only": true,
+        "stall_expansions": 12,
+        "share_operator_results": true
+      },
+      "rounds_total_ms": [
+        644.56,
+        684.87
+      ],
+      "mean_total_ms": 664.71,
+      "stdev_total_ms": 20.16,
+      "mean_per_problem_ms": 10.072,
+      "mean_p50_ms": 8.253,
+      "mean_p95_ms": 23.093,
+      "mean_total_expanded": 375.0,
+      "mean_candidate_evals": 0.0,
+      "mean_aux_objects": 138.0,
+      "solved": 66,
+      "cases": 66,
+      "wrong_served": 0,
+      "false_refusals": 0,
+      "fallback_restarts": 0,
+      "policy_calls": 26.0,
+      "skipped_calls": 41.0,
+      "activation_rate": 0.3881,
+      "skip_reasons": {
+        "below_min_valid_children": 41
+      },
+      "policy_ms_total": 7.013,
+      "gate_ms_total": 0.101,
+      "feature_ms_total": 0.0,
+      "inference_ms_total": 6.769,
+      "latency_delta_pct_vs_m0": -0.36,
+      "p95_delta_pct_vs_m0": -2.19,
+      "expanded_delta_pct_vs_m0": 0.0,
+      "cluster_bootstrap_paired_diff_ms_ci95": [
+        -0.3328,
+        0.2667
+      ],
+      "subgroup_by_difficulty": {
+        "easy": {
+          "count": 14,
+          "baseline_ms": 56.04,
+          "candidate_ms": 55.32,
+          "latency_delta_pct": -1.28,
+          "baseline_expanded": 27.0,
+          "candidate_expanded": 27.0,
+          "expanded_delta_pct": 0.0
+        },
+        "hard": {
+          "count": 29,
+          "baseline_ms": 399.46,
+          "candidate_ms": 397.5,
+          "latency_delta_pct": -0.49,
+          "baseline_expanded": 262.0,
+          "candidate_expanded": 262.0,
+          "expanded_delta_pct": 0.0
+        },
+        "medium": {
+          "count": 23,
+          "baseline_ms": 211.6,
+          "candidate_ms": 211.9,
+          "latency_delta_pct": 0.14,
+          "baseline_expanded": 86.0,
+          "candidate_expanded": 86.0,
+          "expanded_delta_pct": 0.0
+        }
+      }
+    },
+    {
+      "name": "gate_d_warm_2",
+      "config": {
+        "beta": 1.5,
+        "fast_linear_scoring": true,
+        "adaptive_post_filter": true,
+        "min_candidates": 2,
+        "warmup_m0_expansions": 2,
+        "first_plan_only": true,
+        "stall_expansions": 12,
+        "share_operator_results": true
+      },
+      "rounds_total_ms": [
+        732.53,
+        678.61
+      ],
+      "mean_total_ms": 705.57,
+      "stdev_total_ms": 26.96,
+      "mean_per_problem_ms": 10.691,
+      "mean_p50_ms": 9.406,
+      "mean_p95_ms": 25.081,
+      "mean_total_expanded": 375.0,
+      "mean_candidate_evals": 0.0,
+      "mean_aux_objects": 138.0,
+      "solved": 66,
+      "cases": 66,
+      "wrong_served": 0,
+      "false_refusals": 0,
+      "fallback_restarts": 0,
+      "policy_calls": 10.0,
+      "skipped_calls": 20.0,
+      "activation_rate": 0.3333,
+      "skip_reasons": {
+        "below_min_valid_children": 20
+      },
+      "policy_ms_total": 1.775,
+      "gate_ms_total": 0.061,
+      "feature_ms_total": 0.0,
+      "inference_ms_total": 1.668,
+      "latency_delta_pct_vs_m0": 5.77,
+      "p95_delta_pct_vs_m0": 6.23,
+      "expanded_delta_pct_vs_m0": 0.0,
+      "cluster_bootstrap_paired_diff_ms_ci95": [
+        -0.0812,
+        1.4106
+      ],
+      "subgroup_by_difficulty": {
+        "easy": {
+          "count": 14,
+          "baseline_ms": 56.04,
+          "candidate_ms": 55.42,
+          "latency_delta_pct": -1.09,
+          "baseline_expanded": 27.0,
+          "candidate_expanded": 27.0,
+          "expanded_delta_pct": 0.0
+        },
+        "hard": {
+          "count": 29,
+          "baseline_ms": 399.46,
+          "candidate_ms": 410.48,
+          "latency_delta_pct": 2.76,
+          "baseline_expanded": 262.0,
+          "candidate_expanded": 262.0,
+          "expanded_delta_pct": 0.0
+        },
+        "medium": {
+          "count": 23,
+          "baseline_ms": 211.6,
+          "candidate_ms": 239.67,
+          "latency_delta_pct": 13.27,
+          "baseline_expanded": 86.0,
+          "candidate_expanded": 86.0,
+          "expanded_delta_pct": 0.0
+        }
+      }
+    },
+    {
+      "name": "gate_e_aux_only",
+      "config": {
+        "beta": 0.5,
+        "fast_linear_scoring": true,
+        "adaptive_post_filter": true,
+        "min_candidates": 2,
+        "aux_only_gate": true
+      },
+      "rounds_total_ms": [
+        706.73,
+        656.34
+      ],
+      "mean_total_ms": 681.54,
+      "stdev_total_ms": 25.19,
+      "mean_per_problem_ms": 10.326,
+      "mean_p50_ms": 10.297,
+      "mean_p95_ms": 21.027,
+      "mean_total_expanded": 344.0,
+      "mean_candidate_evals": 0.0,
+      "mean_aux_objects": 138.0,
+      "solved": 66,
+      "cases": 66,
+      "wrong_served": 0,
+      "false_refusals": 0,
+      "fallback_restarts": 0,
+      "policy_calls": 79.0,
+      "skipped_calls": 119.0,
+      "activation_rate": 0.399,
+      "skip_reasons": {
+        "below_min_valid_children": 114,
+        "no_aux_candidates": 5
+      },
+      "policy_ms_total": 14.107,
+      "gate_ms_total": 0.461,
+      "feature_ms_total": 0.0,
+      "inference_ms_total": 13.418,
+      "latency_delta_pct_vs_m0": 2.16,
+      "p95_delta_pct_vs_m0": -10.94,
+      "expanded_delta_pct_vs_m0": -8.27,
+      "cluster_bootstrap_paired_diff_ms_ci95": [
+        -0.4001,
+        0.8026
+      ],
+      "subgroup_by_difficulty": {
+        "easy": {
+          "count": 14,
+          "baseline_ms": 56.04,
+          "candidate_ms": 62.97,
+          "latency_delta_pct": 12.38,
+          "baseline_expanded": 27.0,
+          "candidate_expanded": 27.0,
+          "expanded_delta_pct": 0.0
+        },
+        "hard": {
+          "count": 29,
+          "baseline_ms": 399.46,
+          "candidate_ms": 402.13,
+          "latency_delta_pct": 0.67,
+          "baseline_expanded": 262.0,
+          "candidate_expanded": 231.0,
+          "expanded_delta_pct": -11.83
+        },
+        "medium": {
+          "count": 23,
+          "baseline_ms": 211.6,
+          "candidate_ms": 216.43,
+          "latency_delta_pct": 2.29,
+          "baseline_expanded": 86.0,
+          "candidate_expanded": 86.0,
+          "expanded_delta_pct": 0.0
+        }
+      }
+    },
+    {
+      "name": "gate_f_comb_tie050_aux",
+      "config": {
+        "beta": 0.5,
+        "fast_linear_scoring": true,
+        "adaptive_post_filter": true,
+        "min_candidates": 2,
+        "m0_ambiguity_margin": 0.5,
+        "aux_only_gate": true
+      },
+      "rounds_total_ms": [
+        716.18,
+        727.71
+      ],
+      "mean_total_ms": 721.94,
+      "stdev_total_ms": 5.77,
+      "mean_per_problem_ms": 10.939,
+      "mean_p50_ms": 10.599,
+      "mean_p95_ms": 25.548,
+      "mean_total_expanded": 357.0,
+      "mean_candidate_evals": 0.0,
+      "mean_aux_objects": 138.0,
+      "solved": 66,
+      "cases": 66,
+      "wrong_served": 0,
+      "false_refusals": 0,
+      "fallback_restarts": 0,
+      "policy_calls": 65.0,
+      "skipped_calls": 134.0,
+      "activation_rate": 0.3266,
+      "skip_reasons": {
+        "below_min_valid_children": 115,
+        "no_aux_candidates": 5,
+        "m0_clear_winner": 14
+      },
+      "policy_ms_total": 13.386,
+      "gate_ms_total": 0.637,
+      "feature_ms_total": 0.0,
+      "inference_ms_total": 12.727,
+      "latency_delta_pct_vs_m0": 8.22,
+      "p95_delta_pct_vs_m0": 8.21,
+      "expanded_delta_pct_vs_m0": -4.8,
+      "cluster_bootstrap_paired_diff_ms_ci95": [
+        0.215,
+        1.6015
+      ],
+      "subgroup_by_difficulty": {
+        "easy": {
+          "count": 14,
+          "baseline_ms": 56.04,
+          "candidate_ms": 57.54,
+          "latency_delta_pct": 2.69,
+          "baseline_expanded": 27.0,
+          "candidate_expanded": 27.0,
+          "expanded_delta_pct": 0.0
+        },
+        "hard": {
+          "count": 29,
+          "baseline_ms": 399.46,
+          "candidate_ms": 428.35,
+          "latency_delta_pct": 7.23,
+          "baseline_expanded": 262.0,
+          "candidate_expanded": 244.0,
+          "expanded_delta_pct": -6.87
+        },
+        "medium": {
+          "count": 23,
+          "baseline_ms": 211.6,
+          "candidate_ms": 236.05,
+          "latency_delta_pct": 11.56,
+          "baseline_expanded": 86.0,
+          "candidate_expanded": 86.0,
+          "expanded_delta_pct": 0.0
+        }
+      }
+    },
+    {
+      "name": "gate_f_comb_warm1_tie050",
+      "config": {
+        "beta": 1.0,
+        "fast_linear_scoring": true,
+        "adaptive_post_filter": true,
+        "min_candidates": 2,
+        "warmup_m0_expansions": 1,
+        "m0_ambiguity_margin": 0.5,
+        "first_plan_only": true,
+        "stall_expansions": 12,
+        "share_operator_results": true
+      },
+      "rounds_total_ms": [
+        694.13,
+        721.11
+      ],
+      "mean_total_ms": 707.62,
+      "stdev_total_ms": 13.49,
+      "mean_per_problem_ms": 10.721,
+      "mean_p50_ms": 10.099,
+      "mean_p95_ms": 23.851,
+      "mean_total_expanded": 375.0,
+      "mean_candidate_evals": 0.0,
+      "mean_aux_objects": 138.0,
+      "solved": 66,
+      "cases": 66,
+      "wrong_served": 0,
+      "false_refusals": 0,
+      "fallback_restarts": 0,
+      "policy_calls": 26.0,
+      "skipped_calls": 41.0,
+      "activation_rate": 0.3881,
+      "skip_reasons": {
+        "below_min_valid_children": 41
+      },
+      "policy_ms_total": 7.239,
+      "gate_ms_total": 0.165,
+      "feature_ms_total": 0.0,
+      "inference_ms_total": 6.984,
+      "latency_delta_pct_vs_m0": 6.07,
+      "p95_delta_pct_vs_m0": 1.02,
+      "expanded_delta_pct_vs_m0": 0.0,
+      "cluster_bootstrap_paired_diff_ms_ci95": [
+        0.2218,
+        1.1411
+      ],
+      "subgroup_by_difficulty": {
+        "easy": {
+          "count": 14,
+          "baseline_ms": 56.04,
+          "candidate_ms": 59.89,
+          "latency_delta_pct": 6.88,
+          "baseline_expanded": 27.0,
+          "candidate_expanded": 27.0,
+          "expanded_delta_pct": 0.0
+        },
+        "hard": {
+          "count": 29,
+          "baseline_ms": 399.46,
+          "candidate_ms": 434.97,
+          "latency_delta_pct": 8.89,
+          "baseline_expanded": 262.0,
+          "candidate_expanded": 262.0,
+          "expanded_delta_pct": 0.0
+        },
+        "medium": {
+          "count": 23,
+          "baseline_ms": 211.6,
+          "candidate_ms": 212.76,
+          "latency_delta_pct": 0.55,
+          "baseline_expanded": 86.0,
+          "candidate_expanded": 86.0,
+          "expanded_delta_pct": 0.0
+        }
+      }
+    }
+  ],
+  "frozen_selected_adaptive_config": {
+    "name": "gate_e_aux_only",
+    "config": {
+      "beta": 0.5,
+      "fast_linear_scoring": true,
+      "adaptive_post_filter": true,
+      "min_candidates": 2,
+      "aux_only_gate": true
+    }
+  },
+  "frozen_selected_warmup_config": {
+    "name": "gate_d_warm_1",
+    "config": {
+      "beta": 1.2,
+      "fast_linear_scoring": true,
+      "adaptive_post_filter": true,
+      "min_candidates": 2,
+      "warmup_m0_expansions": 1,
+      "first_plan_only": true,
+      "stall_expansions": 12,
+      "share_operator_results": true
+    }
+  }
+}

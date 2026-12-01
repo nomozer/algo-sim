@@ -1,0 +1,214 @@
+{
+  "schema_version": "session2-experience-dataset-manifest/1",
+  "generated_at": "2026-11-30T17:44:38.895230+00:00",
+  "research_subject_commit": "b1ccecd70110267b97b54c3dd386a2977572286b",
+  "evaluation_track": "STRUCTURED_PLANNER_EVALUATION",
+  "separated_from_138_vietnamese_benchmark": true,
+  "collection_wall_clock_sec": 81.97,
+  "totals": {
+    "structured_problems_total": 701,
+    "positive_structured_problems": 677,
+    "negative_safety_probes": 24,
+    "distinct_families": 24,
+    "distinct_structural_groups_positive": 96,
+    "total_states_expanded": 4002,
+    "multi_candidate_decision_states": 2605,
+    "rankable_training_states": 1320,
+    "trivial_single_candidate_states_excluded_from_ranking": 1397,
+    "experience_records_total": 10383,
+    "multiplan_problems_for_plan_ranking": 270
+  },
+  "g2_11_class_outcome_taxonomy": {
+    "VALID_SUCCESS": 3304,
+    "VALID_BUT_SUBOPTIMAL": 1323,
+    "VALID_UNEXPLORED": 2057,
+    "VERIFIED_DEAD_END": 1136,
+    "INVALID_PRECONDITION": 435,
+    "DUPLICATE_STATE": 1837,
+    "DUPLICATE_GEOMETRIC_OBJECT": 97,
+    "BUDGET_EXHAUSTED": 145,
+    "UNSUPPORTED_OPERATOR": 0,
+    "VERIFICATION_FAILURE": 49,
+    "IMPLEMENTATION_ERROR": 24
+  },
+  "negative_label_policy": {
+    "VALID_UNEXPLORED_used_as_negative": false,
+    "BUDGET_EXHAUSTED_used_as_negative": false,
+    "trivial_single_candidate_excluded_from_ranking": true
+  },
+  "known_planner_implementation_error_note": "48 IMPLEMENTATION_ERROR records stem from frozen planner.py:1866 (`if area_val <= 0:` raising TypeError when polygon_area returns Radical under equilateral metric); documented honestly for post-integration fix without altering frozen Research Subject b1ccecd70.",
+  "splits_summary": {
+    "train_a": {
+      "problems": 327,
+      "structural_groups": 47,
+      "solid_instances": 82,
+      "families": [
+        "F11_right_tri_prism",
+        "F12_cube",
+        "F14_regular_hex_prism",
+        "F16_rhombus_prism_right",
+        "F1_cuboid",
+        "F20_right_trapezoid_pyramid_perp_second_vertex",
+        "F24_oblique_triangular_prism",
+        "F2_square_prism",
+        "F3_regular_tri_prism",
+        "F6_right_tri_pyramid_perp_edge",
+        "F7_equilateral_pyramid_perp_edge",
+        "F8_regular_square_pyramid"
+      ],
+      "goal_kinds": [
+        "angle_line_plane",
+        "angle_lines",
+        "angle_plane_plane",
+        "circumscribed_sphere_radius",
+        "construct_intersection_line",
+        "construct_section",
+        "distance_planes",
+        "distance_point_line",
+        "distance_point_plane",
+        "distance_skew_lines",
+        "polygon_area",
+        "section_area",
+        "segment_length",
+        "solid_volume"
+      ],
+      "solved_problems": 320,
+      "multi_candidate_states": 1460,
+      "rankable_states": 700,
+      "experience_records": 5929
+    },
+    "val_a": {
+      "problems": 120,
+      "structural_groups": 17,
+      "solid_instances": 30,
+      "families": [
+        "F15_rect_pyramid_perp_second_vertex",
+        "F18_right_trapezoid_prism_right",
+        "F19_rhombus_pyramid_perp_second_vertex",
+        "F21_square_pyramid_perp_second_vertex",
+        "F24_oblique_triangular_prism"
+      ],
+      "goal_kinds": [
+        "angle_line_plane",
+        "angle_lines",
+        "angle_plane_plane",
+        "circumscribed_sphere_radius",
+        "construct_intersection_line",
+        "construct_section",
+        "distance_planes",
+        "distance_point_line",
+        "distance_point_plane",
+        "distance_skew_lines",
+        "polygon_area",
+        "section_area",
+        "segment_length",
+        "solid_volume"
+      ],
+      "solved_problems": 113,
+      "multi_candidate_states": 326,
+      "rankable_states": 235,
+      "experience_records": 1213
+    },
+    "final_test_protocol_a": {
+      "problems": 140,
+      "structural_groups": 20,
+      "solid_instances": 35,
+      "families": [
+        "F10_rhombus_pyramid_perp_edge",
+        "F13_regular_hex_pyramid",
+        "F4_square_pyramid_perp_edge",
+        "F5_rect_pyramid_perp_edge",
+        "F9_regular_tri_pyramid"
+      ],
+      "goal_kinds": [
+        "angle_line_plane",
+        "angle_lines",
+        "angle_plane_plane",
+        "circumscribed_sphere_radius",
+        "construct_intersection_line",
+        "construct_section",
+        "distance_point_line",
+        "distance_point_plane",
+        "distance_skew_lines",
+        "polygon_area",
+        "section_area",
+        "segment_length",
+        "solid_volume"
+      ],
+      "solved_problems": 134,
+      "multi_candidate_states": 669,
+      "rankable_states": 263,
+      "experience_records": 2647
+    },
+    "final_test_protocol_b": {
+      "problems": 90,
+      "structural_groups": 12,
+      "solid_instances": 30,
+      "families": [
+        "F17_right_trapezoid_pyramid_perp_edge",
+        "F22_oblique_gram_tetrahedron",
+        "F23_midpoint_height_square_pyramid"
+      ],
+      "goal_kinds": [
+        "angle_line_plane",
+        "angle_lines",
+        "angle_plane_plane",
+        "circumscribed_sphere_radius",
+        "construct_intersection_line",
+        "construct_section",
+        "distance_point_line",
+        "distance_point_plane",
+        "distance_skew_lines",
+        "polygon_area",
+        "section_area",
+        "solid_volume"
+      ],
+      "solved_problems": 87,
+      "multi_candidate_states": 150,
+      "rankable_states": 122,
+      "experience_records": 576
+    },
+    "negative_safety_probe": {
+      "problems": 24,
+      "structural_groups": 4,
+      "solid_instances": 24,
+      "families": [
+        "F2_square_prism",
+        "F4_square_pyramid_perp_edge"
+      ],
+      "goal_kinds": [
+        "angle_line_plane",
+        "angle_plane_plane",
+        "distance_point_plane",
+        "section_area"
+      ],
+      "solved_problems": 0,
+      "multi_candidate_states": 0,
+      "rankable_states": 0,
+      "experience_records": 18
+    }
+  },
+  "external_lab_artifacts": {
+    "experience_records_jsonl": {
+      "path": "D:\\tmp\\axo-session2-model2-experience-learning\\dataset\\experience_records.jsonl",
+      "bytes": 12812439,
+      "sha256": "fb32f4e9fccbd1c6f726d6f2a8c87a4237352ddb86f96876a1879d5e4a9bf02b"
+    },
+    "ranking_groups_json": {
+      "path": "D:\\tmp\\axo-session2-model2-experience-learning\\dataset\\ranking_groups.json",
+      "bytes": 3152032,
+      "sha256": "e3e67a34382d324fe9ff0349575fdc0249d1cd5df9f902aa173dbd31711304b2"
+    },
+    "multiplan_solutions_jsonl": {
+      "path": "D:\\tmp\\axo-session2-model2-experience-learning\\dataset\\multiplan_solutions.jsonl",
+      "bytes": 323749,
+      "sha256": "bfb95e03f4a84e257390dd6a4f1411e152b6a5a16a791b0a33e7eca47d90922e"
+    },
+    "frozen_splits_manifest_json": {
+      "path": "D:\\tmp\\axo-session2-model2-experience-learning\\dataset\\frozen_splits_manifest.json",
+      "bytes": 116308,
+      "sha256": "c0ef83a3b380005f7d8e5e8dc66e535617c86a408aefa3567e07088b6001465c"
+    }
+  },
+  "EXPERIENCE_DATASET_READINESS": "READY"
+}

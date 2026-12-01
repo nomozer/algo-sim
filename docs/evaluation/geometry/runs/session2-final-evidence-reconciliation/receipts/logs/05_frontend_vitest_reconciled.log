@@ -1,0 +1,11 @@
+
+ RUN  v4.1.10 D:/Documents/projects/algo-sim/.superpowers/worktrees/dynamic-construction-planner-model2/frontend
+
+ ✓ src/code-index-sync.test.ts (3 tests) 62ms
+ ✓ src/simulations/domains/geometry/scene3d-session2-dynamic-expansion.test.tsx (4 tests) 90ms
+
+ Test Files  2 passed (2)
+      Tests  7 passed (7)
+   Start at  20:44:56
+   Duration  4.13s (transform 1.30s, setup 70ms, import 3.84s, tests 152ms, environment 0ms)
+

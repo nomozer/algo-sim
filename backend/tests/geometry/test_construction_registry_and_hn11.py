@@ -41,7 +41,7 @@ from scripts import evaluate_session2_construction as eval_s2  # noqa: E402
 def test_23_operator_contract_compliance_and_decisions() -> None:
     report = verify_operator_contract_compliance()
     assert report["compliant"] is True
-    assert report["operator_count"] == 23
+    assert report["operator_count"] == 29
     assert report["registry_33_count"] == 64
     assert report["mapped_direct_count"] == 14
     assert report["missing_registry_ids"] == []
@@ -49,8 +49,8 @@ def test_23_operator_contract_compliance_and_decisions() -> None:
     assert report["counts_by_decision"] == {
         "MAPPED_DIRECT": 14,
         "WRAP_COMPATIBLE_PRIMITIVE": 3,
-        "WRAP_DEDUCTIVE_THEOREM_CONTRACT": 1,
-        "DEFER_PROPOSE_REGISTRY_ADDITION": 5,
+        "WRAP_DEDUCTIVE_THEOREM_CONTRACT": 3,
+        "DEFER_PROPOSE_REGISTRY_ADDITION": 9,
     }
     assert set(OPERATOR_SPECS.keys()) and all(
         bool(spec.exact_kernel_backing) and bool(spec.verification_authority_kind)

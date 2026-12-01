@@ -1,0 +1,257 @@
+{
+  "schema_version": "model2-dataset-and-feature-audit/1",
+  "prior_baseline_experience_log": {
+    "path": "docs\\evaluation\\geometry\\runs\\session2-final-evidence-reconciliation\\receipts\\experience_trajectories_96_attributed.jsonl",
+    "sha256": "5dc382c4fbf78b9cd6c2f1c87abc4d2b08c4b262b35fb5e527ee9d4960beba53",
+    "record_count": 1451,
+    "unique_state_signatures": 403,
+    "unique_action_ids": 239,
+    "terminal_verified_count": 214,
+    "outcome_distribution": {
+      "CHILD": 1200,
+      "DUPLICATE": 207,
+      "INVALID": 42,
+      "NOT_EVALUATED": 2
+    },
+    "goal_kind_distribution": {
+      "distance_point_plane": 1049,
+      "segment_length": 6,
+      "construct_intersection_line": 10,
+      "construct_section": 27,
+      "section_area": 20,
+      "distance_planes": 51,
+      "angle_plane_plane": 25,
+      "circumscribed_sphere_radius": 94,
+      "circumscribed_sphere_surface_area": 54,
+      "circumscribed_sphere_volume": 40,
+      "solid_volume": 15,
+      "distance_skew_lines": 50,
+      "angle_line_plane": 2,
+      "angle_lines": 8
+    },
+    "note": "1,451 state-action records are decision expansions across ~96 searches, NOT 1,451 independent math problems."
+  },
+  "stale_policy_artifact_audit": {
+    "path": "backend\\app\\simulation\\construction\\policy_artifacts\\axo-construction-policy-v3_s1.json",
+    "sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa",
+    "artifact_operator_contract": "dd2bb4efebf760a4",
+    "artifact_feature_dim": 69,
+    "artifact_param_count": 70,
+    "current_operator_contract": "a6dd514b48a50638",
+    "current_feature_dim": 86,
+    "compatible_with_session2": false,
+    "reason": "69-feature contract dd2bb4efebf760a4 != 86-feature contract a6dd514b48a50638; padding/truncation strictly forbidden."
+  },
+  "post_fix_dataset": {
+    "external_jsonl_path": "D:\\tmp\\axo-session2-model2-research\\post_fix_trajectories_138.jsonl",
+    "sha256": "f6e63e41158c7e055bb3ba0f482a9627bd04d2a50a177d4436871519b2b979c7",
+    "total_corpus_cases_scanned": 138,
+    "parsed_and_bridged_cases": 129,
+    "solvable_verified_cases": 114,
+    "record_count": 3304,
+    "unique_state_signatures": 997,
+    "unique_action_ids": 414,
+    "terminal_verified_count": 356,
+    "outcome_distribution": {
+      "CHILD": 2321,
+      "DUPLICATE": 750,
+      "INVALID": 225,
+      "NOT_EVALUATED": 8
+    },
+    "goal_kind_distribution": {
+      "distance_point_plane": 1191,
+      "segment_length": 10,
+      "construct_intersection_line": 22,
+      "construct_section": 36,
+      "section_area": 33,
+      "distance_planes": 56,
+      "angle_plane_plane": 49,
+      "circumscribed_sphere_radius": 149,
+      "circumscribed_sphere_surface_area": 95,
+      "circumscribed_sphere_volume": 40,
+      "solid_volume": 904,
+      "distance_skew_lines": 78,
+      "angle_line_plane": 617,
+      "angle_lines": 11,
+      "distance_point_line": 13
+    },
+    "operator_coverage_count": 24
+  },
+  "feature_schema_audit": {
+    "feature_dim": 86,
+    "operator_contract_hash": "a6dd514b48a50638",
+    "zero_post_solution_leakage": true,
+    "groups": {
+      "operator_identity_0_28": 29,
+      "operator_category_29_35": 7,
+      "goal_identity_36_55": 20,
+      "candidate_inputs_and_role_56_64": 9,
+      "state_progress_and_heuristic_65_71": 7,
+      "witness_relation_flags_72_85": 14
+    },
+    "feature_names_by_group": {
+      "operator_identity_0_28": [
+        "op=op.circumscribed_sphere_polyhedron",
+        "op=op.common_perpendicular_skew_lines",
+        "op=op.connect_segment",
+        "op=op.construct_dihedral_linear_angle",
+        "op=op.deduce_line_perp_plane_two_lines",
+        "op=op.deduce_parallel_line_plane_transfer",
+        "op=op.deduce_planar_perp_from_perp_plane",
+        "op=op.divide_segment_ratio",
+        "op=op.intersect_coplanar_lines",
+        "op=op.intersect_line_plane",
+        "op=op.intersect_planes",
+        "op=op.line_parallel_through_point",
+        "op=op.line_perp_plane_through_point",
+        "op=op.line_through_points",
+        "op=op.midpoint_segment",
+        "op=op.plane_through_line_parallel_line",
+        "op=op.plane_through_point_parallel_plane",
+        "op=op.plane_through_point_parallel_two_lines",
+        "op=op.plane_through_point_perp_line",
+        "op=op.plane_through_three_points",
+        "op=op.point_reflection",
+        "op=op.polyhedron_plane_section",
+        "op=op.project_line_to_plane",
+        "op=op.project_point_to_line",
+        "op=op.project_point_to_plane",
+        "op=op.translate_point_by_vector",
+        "op=op.triangle_centroid",
+        "op=op.triangle_circumcenter",
+        "op=op.triangle_orthocenter"
+      ],
+      "operator_category_29_35": [
+        "cat=line",
+        "cat=plane",
+        "cat=point",
+        "cat=relation",
+        "cat=section",
+        "cat=segment",
+        "cat=sphere"
+      ],
+      "goal_identity_36_55": [
+        "goal=angle_line_plane",
+        "goal=angle_lines",
+        "goal=angle_plane_plane",
+        "goal=circumscribed_sphere_radius",
+        "goal=circumscribed_sphere_surface_area",
+        "goal=circumscribed_sphere_volume",
+        "goal=construct_intersection_line",
+        "goal=construct_point",
+        "goal=construct_section",
+        "goal=distance_line_plane",
+        "goal=distance_planes",
+        "goal=distance_point_line",
+        "goal=distance_point_plane",
+        "goal=distance_skew_lines",
+        "goal=point_distance",
+        "goal=polygon_area",
+        "goal=section_area",
+        "goal=segment_length",
+        "goal=solid_volume",
+        "goal=unsupported_goal"
+      ],
+      "candidate_inputs_and_role_56_64": [
+        "origin_aux",
+        "is_pending",
+        "n_inputs",
+        "inputs_goal_operand",
+        "inputs_goal_operand_frac",
+        "inputs_from_aux",
+        "inputs_from_derived",
+        "inputs_from_last_step",
+        "op_uses_in_lineage"
+      ],
+      "state_progress_and_heuristic_65_71": [
+        "depth",
+        "aux_count",
+        "pending_count",
+        "unmet_goals",
+        "goal_count",
+        "state_heuristic",
+        "log_siblings"
+      ],
+      "witness_relation_flags_72_85": [
+        "rel=circumscribed_sphere_witness",
+        "rel=common_perpendicular_witness",
+        "rel=dihedral_linear_angle_witness",
+        "rel=distance_transfer_line_to_point",
+        "rel=line_plane_intersection_witness",
+        "rel=line_plane_projection_witness",
+        "rel=parallel_line_plane",
+        "rel=perp_line_plane",
+        "rel=perp_point_line_witness",
+        "rel=perp_point_plane_witness",
+        "rel=planes_intersection_line",
+        "rel=section_of_solid_plane",
+        "rel=triangle_circumcenter_witness",
+        "rel=triangle_orthocenter_witness"
+      ]
+    },
+    "vertex_renaming_invariance": {
+      "probes_tested": 5,
+      "exact_match_count": 5,
+      "details": [
+        {
+          "probe_idx": 0,
+          "root_candidates_orig": 1,
+          "root_candidates_renamed": 1,
+          "expansions_orig": 11,
+          "expansions_renamed": 11,
+          "exact_root_feature_multiset_match": true,
+          "max_abs_diff": 0.0
+        },
+        {
+          "probe_idx": 1,
+          "root_candidates_orig": 1,
+          "root_candidates_renamed": 1,
+          "expansions_orig": 48,
+          "expansions_renamed": 48,
+          "exact_root_feature_multiset_match": true,
+          "max_abs_diff": 0.0
+        },
+        {
+          "probe_idx": 2,
+          "root_candidates_orig": 2,
+          "root_candidates_renamed": 2,
+          "expansions_orig": 1,
+          "expansions_renamed": 1,
+          "exact_root_feature_multiset_match": true,
+          "max_abs_diff": 0.0
+        },
+        {
+          "probe_idx": 3,
+          "root_candidates_orig": 1,
+          "root_candidates_renamed": 1,
+          "expansions_orig": 5,
+          "expansions_renamed": 5,
+          "exact_root_feature_multiset_match": true,
+          "max_abs_diff": 0.0
+        },
+        {
+          "probe_idx": 4,
+          "root_candidates_orig": 1,
+          "root_candidates_renamed": 1,
+          "expansions_orig": 1,
+          "expansions_renamed": 1,
+          "exact_root_feature_multiset_match": true,
+          "max_abs_diff": 0.0
+        }
+      ]
+    }
+  },
+  "grouped_leakage_free_split": {
+    "grouping_key": "(solid_shape_template, ortho_metric_class, goal_kind)",
+    "total_independent_structural_groups": 18,
+    "train_groups": 10,
+    "val_groups": 3,
+    "held_out_test_groups": 5,
+    "contrastive_decision_states_total": 150,
+    "train_states": 107,
+    "val_states": 26,
+    "held_out_test_states": 17,
+    "multiplan_ranking_cases_total": 44,
+    "generalization_limitation_note": "With 114 solvable cases spanning 18 distinct structural groups, Model 2 offline evaluation relies on grouped cross-validation and held-out structural groups rather than large-scale external theorem sets."
+  }
+}

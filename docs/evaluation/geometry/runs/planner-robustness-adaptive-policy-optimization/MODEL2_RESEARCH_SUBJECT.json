@@ -1,0 +1,89 @@
+{
+  "schema_version": "session2-model2-research-subject/1",
+  "generated_at": "2026-11-30T18:57:53.862640+00:00",
+  "historical_research_subject_preserved": "b1ccecd70110267b97b54c3dd386a2977572286b",
+  "new_research_subject_commit": "4066441fea770e5cdc5b2b2a7ff2082737f0b83a",
+  "new_research_subject_tree": "b2958bf18ab68d1fd774cfbfb5a0dc80df133b17",
+  "code_commit_message": "fix(construction): use exact radical sign in polygon_area check and symmetric parallel_lines lookup in angle_lines",
+  "changed_files_from_b1ccecd70": [
+    "backend/app/simulation/construction/operators.py",
+    "backend/app/simulation/construction/planner.py",
+    "backend/tests/geometry/test_session2_planner_robustness_and_adaptive_policy.py",
+    "docs/evaluation/geometry/runs/learnable-construction-policy-experience-learning/BASELINE_OWNERSHIP_AND_RESEARCH_SUBJECT.json",
+    "docs/evaluation/geometry/runs/learnable-construction-policy-experience-learning/CLOSED_LOOP_POLICY_EVALUATION.json",
+    "docs/evaluation/geometry/runs/learnable-construction-policy-experience-learning/COORDINATED_INTEGRATION_HANDOFF.md",
+    "docs/evaluation/geometry/runs/learnable-construction-policy-experience-learning/DATASET_PROVENANCE_AND_LEAKAGE_AUDIT.json",
+    "docs/evaluation/geometry/runs/learnable-construction-policy-experience-learning/DYNAMIC_GENERATION_PRESERVATION.json",
+    "docs/evaluation/geometry/runs/learnable-construction-policy-experience-learning/EXPERIENCE_DATASET_MANIFEST.json",
+    "docs/evaluation/geometry/runs/learnable-construction-policy-experience-learning/FINAL_MASTER_REPORT.md",
+    "docs/evaluation/geometry/runs/learnable-construction-policy-experience-learning/GEOMETRY_AND_SCENE3D_REGRESSION.json",
+    "docs/evaluation/geometry/runs/learnable-construction-policy-experience-learning/INDEPENDENT_CONSTRUCTION_QUALITY_CLOSURE.md",
+    "docs/evaluation/geometry/runs/learnable-construction-policy-experience-learning/INDEPENDENT_GEOMETRY_CAPABILITY_PROTOTYPES.md",
+    "docs/evaluation/geometry/runs/learnable-construction-policy-experience-learning/MATCHED_PERFORMANCE_ABLATION.json",
+    "docs/evaluation/geometry/runs/learnable-construction-policy-experience-learning/MODEL2_ARTIFACT_MANIFEST.json",
+    "docs/evaluation/geometry/runs/learnable-construction-policy-experience-learning/MODEL2_FEATURE_CONTRACT.json",
+    "docs/evaluation/geometry/runs/learnable-construction-policy-experience-learning/MODEL2_TRAINING_EXPERIMENTS.json",
+    "docs/evaluation/geometry/runs/learnable-construction-policy-experience-learning/PREVIOUS_EVIDENCE_RECONCILIATION.md",
+    "docs/evaluation/geometry/runs/learnable-construction-policy-experience-learning/PROGRESSIVE_EXPERIENCE_LEARNING_REPORT.md",
+    "docs/evaluation/geometry/runs/learnable-construction-policy-experience-learning/RESEARCH_EVIDENCE_MATRIX.md",
+    "docs/evaluation/geometry/runs/learnable-construction-policy-experience-learning/SESSION_ISOLATION_FINAL_AUDIT.json",
+    "docs/evaluation/geometry/runs/learnable-construction-policy-experience-learning/STRUCTURAL_GENERALIZATION_PROTOCOL.md",
+    "docs/evaluation/geometry/runs/learnable-construction-policy-experience-learning/VERIFIED_CORRECTION_DATASET_REPORT.md",
+    "docs/evaluation/geometry/runs/learnable-construction-policy-experience-learning/run.json"
+  ],
+  "feature_schema_version": "construction-policy-features/1",
+  "feature_dim": 86,
+  "operator_count": 29,
+  "goal_kind_count": 20,
+  "operator_contract_hash": "a6dd514b48a50638",
+  "schema_changed_from_baseline": false,
+  "search_engines": {
+    "optimized": {
+      "resource_guard": "structural",
+      "reuse_operator_results": true
+    },
+    "optimized-o1": {
+      "resource_guard": "structural",
+      "reuse_operator_results": true,
+      "skip_duplicate_plan_verification": true
+    },
+    "optimized-s2": {
+      "resource_guard": "structural",
+      "reuse_operator_results": true,
+      "skip_duplicate_plan_verification": true,
+      "prune_redundant_root_actions": true
+    },
+    "legacy-r1": {
+      "resource_guard": "structural"
+    },
+    "legacy": {}
+  },
+  "candidate_generation_semantics": "Dynamic goal-directed enumeration with exact precondition filtering; fixed Radical polygon_area guard and symmetric parallel_lines witness lookup.",
+  "exact_kernel_and_verifier_behavior": "Unchanged Exact Kernel /24 and L0-L4 Verifier; recovered cases strictly pass L0-L4.",
+  "legacy_69d_compatibility": {
+    "path": "backend\\app\\simulation\\construction\\policy_artifacts\\axo-construction-policy-v3_s1.json",
+    "load_result": "INCOMPATIBLE_FEATURE_SCHEMA"
+  },
+  "historical_86d_checkpoint_compatibility": {
+    "linear_r1.json": {
+      "schema_load_ok": true,
+      "sha256": "7add5d2bbeb1607ec1163af26e242108a2a1081e6dc78c72bd5c167e09528423",
+      "note": "86-dim schema matches; behavioral validity on newly-recovered Radical/angle_lines regions re-evaluated empirically against Commit 1 rather than assumed."
+    },
+    "linear_r3_corr.json": {
+      "schema_load_ok": true,
+      "sha256": "14f5f4dc7ef2c50410cfeb8cb13652e8883ed8a8fcf8095f5e50364b6a7c8d0e",
+      "note": "86-dim schema matches; behavioral validity on newly-recovered Radical/angle_lines regions re-evaluated empirically against Commit 1 rather than assumed."
+    },
+    "mlp_r1.json": {
+      "schema_load_ok": true,
+      "sha256": "0420f9902d0507eeeba19f805d5520acc65bb7f6dde77f681092ab42f60537b2",
+      "note": "86-dim schema matches; behavioral validity on newly-recovered Radical/angle_lines regions re-evaluated empirically against Commit 1 rather than assumed."
+    }
+  },
+  "reconciled_recovered_trajectories": {
+    "path": "D:\\tmp\\axo-session2-planner-robustness-adaptive-policy\\dataset_reconciled\\recovered_11_trajectories.jsonl",
+    "recovered_problems_count": 11,
+    "reconciled_record_count": 18
+  }
+}

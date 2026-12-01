@@ -479,8 +479,8 @@ export function WorkspaceTabBar({ fallbackTitle }: WorkspaceTabBarProps) {
         type="button"
         className="ws-tab-add-btn btn-change-prob"
         id="btn-header-change-prob"
-        title="Mở tab bài toán mới"
-        aria-label="Mở tab bài toán mới"
+        title="Bài toán mới — mở tab mới"
+        aria-label="Bài toán mới"
         onClick={handleOpenNewTab}
       >
         <IconPlus size={14} />

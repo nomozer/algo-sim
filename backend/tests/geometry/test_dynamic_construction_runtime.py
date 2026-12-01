@@ -210,7 +210,7 @@ def test_post_freeze_v2_bug_fixes_alias_and_pre_bfs():
     assert rn04.failure_code == "MISSING_PRECONDITION"
 
     # HN13/HN14: unsupported goal_kind -> pre-BFS UNSUPPORTED_OPERATOR
-    rn13 = dp.plan(frame=f_clean, goal_spec=GoalSpec("circumscribed_sphere_radius", {"solid": "ABCD.A'B'C'D'"}, "a"))
+    rn13 = dp.plan(frame=f_clean, goal_spec=GoalSpec("ellipsoid_volume", {"solid": "ABCD.A'B'C'D'"}, "a"))
     assert rn13.status == "UNSUPPORTED_OPERATOR"
     assert rn13.telemetry["expanded_states"] == 0
 

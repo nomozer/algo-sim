@@ -10,7 +10,12 @@ from app.simulation.geometry import section as S
 from app.simulation.geometry_functions import certificates, construction_continuity
 
 from . import PRESENTATION_VALIDATOR_VERSION, SCENE3D_BRIDGE_VERSION
-from .graph import ConstructionProofGraph, PresentationStepGraph, learner_display_names
+from .graph import (
+    ConstructionProofGraph,
+    PresentationStepGraph,
+    derive_section_constituents,
+    learner_display_names,
+)
 from .objects import ConstructionObject, vec3_to_rational_list
 from .state import InitialGeometryFrame
 from .verifier import VerificationReport, verify_full_proof_and_scene
@@ -126,10 +131,42 @@ def _scene_object_from_construction_obj(
         base["render"] = "polygon"
         base["polygon"] = [vec3_to_rational_list(v) for v in val.polygon]
         base["closed"] = True
-        base["steps"] = []
-        base["vertex_sources"] = []
+        base["steps"] = [
+            {
+                "face_index": st.face_index,
+                "a": vec3_to_rational_list(st.a),
+                "b": vec3_to_rational_list(st.b),
+            }
+            for st in (val.steps or ())
+        ]
+        base["vertex_sources"] = [
+            {
+                "kind": vs.kind,
+                "solid_vertex_index": vs.solid_vertex_index,
+                "solid_edge_vertex_indices": (
+                    list(vs.solid_edge_vertex_indices)
+                    if vs.solid_edge_vertex_indices is not None
+                    else None
+                ),
+            }
+            for vs in (val.vertex_sources or ())
+        ]
         base["shape_class"] = "SECTION_POLYGON"
         base["formation_requirements"] = ["CUT_SOLID", "CLOSE_SECTION"]
+        if "solid_main" in proof_graph.objects and "solid_main" not in base["depends"]:
+            base["depends"].append("solid_main")
+    elif obj.object_kind == "sphere3" and hasattr(val, "center") and hasattr(val, "radius_sq"):
+        base["type"] = "curved_solid"
+        base["render"] = "curved_solid"
+        base["curved_kind"] = "ball"
+        base["curved_part"] = "ball"
+        base["anchor"] = vec3_to_rational_list(val.center)
+        base["apex_or_top"] = None
+        base["rim_point"] = vec3_to_rational_list(val.rim_point)
+        base["radius_sq"] = f"{val.radius_sq.numerator}" if val.radius_sq.denominator == 1 else f"{val.radius_sq.numerator}/{val.radius_sq.denominator}"
+        base["height_sq"] = "0"
+        base["occludes_edges"] = False
+        base["formation_requirements"] = ["CLOSE_SOLID"]
         if "solid_main" in proof_graph.objects and "solid_main" not in base["depends"]:
             base["depends"].append("solid_main")
     elif obj.object_kind == "quantity":
@@ -210,6 +247,77 @@ def compile_proof_graph_to_scene3d(
         if oid not in included_ids and obj.object_kind != "relation":
             scene_objs.append(_scene_object_from_construction_obj(obj, proof_graph, points_rat_map))
             included_ids.add(oid)
+
+    base_names = learner_display_names(proof_graph)
+    constituents = derive_section_constituents(proof_graph, base_names)
+    for sec_info in constituents["by_section"].values():
+        for spec in sec_info["point_specs"]:
+            pid = spec["id"]
+            if pid not in included_ids:
+                pv = spec["vec"]
+                points_rat_map[pid] = [pv.x, pv.y, pv.z]
+                scene_objs.append(
+                    {
+                        "id": pid,
+                        "label": spec["label"],
+                        "notation": spec["label"],
+                        "reference": pid,
+                        "role": spec["role"],
+                        "display_label": spec["label"],
+                        "type": "point3",
+                        "origin": "derived",
+                        "producer": "section.edge_intersection",
+                        "depends": list(spec["depends"]),
+                        "dependency_edges": [{"source_id": d, "relation": "construction"} for d in spec["depends"]],
+                        "display_group": ["construction"],
+                        "visual_transform": {"translate": [0, 0, 0], "scale": 1},
+                        "source": {
+                            "provenance": "DERIVED_OBJECT",
+                            "proof_node_id": spec["supporting_node_id"],
+                            "producing_operation_id": "op.polyhedron_plane_section",
+                        },
+                        "computational_depends": list(spec["depends"]),
+                        "visible_prerequisites": list(spec["depends"]),
+                        "render": "point_marker",
+                        "xyz": vec3_to_rational_list(pv),
+                    }
+                )
+                included_ids.add(pid)
+        for spec in sec_info["segment_specs"]:
+            sid = spec["id"]
+            if sid not in included_ids:
+                pa_rat = vec3_to_rational_list(spec["point_a"])
+                pb_rat = vec3_to_rational_list(spec["point_b"])
+                scene_objs.append(
+                    {
+                        "id": sid,
+                        "label": spec["label"],
+                        "notation": spec["label"],
+                        "reference": sid,
+                        "role": spec["role"],
+                        "display_label": spec["label"],
+                        "type": "segment3",
+                        "origin": "derived",
+                        "producer": "section.face_trace",
+                        "depends": list(spec["depends"]),
+                        "dependency_edges": [{"source_id": d, "relation": "construction"} for d in spec["depends"]],
+                        "display_group": ["construction"],
+                        "visual_transform": {"translate": [0, 0, 0], "scale": 1},
+                        "source": {
+                            "provenance": "DERIVED_OBJECT",
+                            "proof_node_id": spec["supporting_node_id"],
+                            "producing_operation_id": "op.polyhedron_plane_section",
+                        },
+                        "computational_depends": list(spec["depends"]),
+                        "visible_prerequisites": list(spec["depends"]),
+                        "render": "segment",
+                        "point_a": pa_rat,
+                        "point_b": pb_rat,
+                        "endpoints": [pa_rat, pb_rat],
+                        "endpoint_ids": list(spec["endpoint_ids"]),
+                    }
+                )
+                included_ids.add(sid)
 
     obj_map = {o["id"]: o for o in scene_objs}
     for oid, o in obj_map.items():
@@ -318,7 +426,11 @@ def compile_proof_graph_to_scene3d(
         else:
             skind = "GEOMETRY_CONSTRUCTION"
             ev_act = "CREATE" if new_vis_objs else "HIGHLIGHT"
-            ev_obj = new_vis_objs[0] if new_vis_objs else (pstep.object_ids[0] if pstep.object_ids else None)
+            ev_obj = new_vis_objs[0] if new_vis_objs else (
+                pstep.object_ids[0]
+                if pstep.object_ids
+                else (pstep.visual_emphasis[0] if pstep.visual_emphasis else None)
+            )
 
         ev_deps = sorted({dep for oid in [*new_vis_objs, *new_read_objs] for dep in (obj_map[oid].get("depends") or ())})
         events.append(
@@ -371,7 +483,8 @@ def compile_proof_graph_to_scene3d(
         "chart_metric": [list(r) for r in frame.chart_metric_strs],
         "length_unit": frame.length_unit,
     }
-    _apply_learner_names(scene3d, learner_display_names(proof_graph))
+    all_names = {**base_names, **constituents["extra_names"]}
+    _apply_learner_names(scene3d, all_names)
     construction_continuity.enrich_construction_continuity(scene3d)
     return scene3d
 
@@ -390,6 +503,8 @@ def validate_presentation_step_graph(
     for n in proof_graph.nodes:
         if n.verification_status == "VERIFIED":
             verified_objs.update(n.output_objects)
+    constituents = derive_section_constituents(proof_graph)
+    verified_objs.update(constituents["all_constituent_ids"])
 
     seen_step_ids: set[str] = set()
     for expected_idx, step in enumerate(pres_graph.steps):
@@ -513,23 +628,170 @@ def validate_multiplan_switching(
     }
 
 
+def _method_theorem_family(proof_graph: ConstructionProofGraph) -> str:
+    ops = {n.producing_operation_id for n in proof_graph.nodes if n.producing_operation_id}
+    if "op.common_perpendicular_skew_lines" in ops:
+        return "skew_common_perpendicular_direct"
+    if "op.plane_through_line_parallel_line" in ops:
+        return "skew_parallel_plane_transfer"
+    if "op.deduce_parallel_line_plane_transfer" in ops:
+        return "parallel_line_plane_transfer"
+    if "op.plane_through_point_parallel_plane" in ops and "op.project_point_to_plane" in ops:
+        return "parallel_plane_height_transfer"
+    if "op.deduce_planar_perp_from_perp_plane" in ops:
+        return "three_perpendiculars_theorem"
+    if "op.deduce_line_perp_plane_two_lines" in ops:
+        return "two_intersecting_lines_perp_plane"
+    if "op.construct_dihedral_linear_angle" in ops and "op.project_point_to_line" in ops:
+        return "dihedral_altitude_and_linear_rays"
+    if "op.construct_dihedral_linear_angle" in ops:
+        return "dihedral_linear_rays_at_edge"
+    if "op.circumscribed_sphere_polyhedron" in ops:
+        return "circumscribed_sphere_axis_bisector"
+    if "op.polyhedron_plane_section" in ops:
+        return "polyhedron_plane_section"
+    if "op.project_line_to_plane" in ops:
+        return "orthogonal_line_projection"
+    if "op.line_parallel_through_point" in ops:
+        return "parallel_line_shift_angle"
+    return "direct_projection_or_formula"
+
+
+def classify_alternative_plan_pair(base_plan: Any, alt_plan: Any) -> str:
+    """Truthfully classify why `alt_plan` differs from `base_plan` (no symmetric inflation)."""
+    from collections import Counter
+
+    fam_0 = _method_theorem_family(base_plan.proof_graph)
+    fam_k = _method_theorem_family(alt_plan.proof_graph)
+    if fam_0 != fam_k:
+        return "different_mathematical_method"
+    ops_0 = [n.producing_operation_id for n in base_plan.proof_graph.nodes if n.producing_operation_id]
+    ops_k = [n.producing_operation_id for n in alt_plan.proof_graph.nodes if n.producing_operation_id]
+    if Counter(ops_0) != Counter(ops_k):
+        return "alternative_operator_chain"
+    aux_0 = sorted(
+        o.canonical_geom_key
+        for o in base_plan.proof_graph.objects.values()
+        if o.origin == "AUXILIARY_CONSTRUCTION"
+    )
+    aux_k = sorted(
+        o.canonical_geom_key
+        for o in alt_plan.proof_graph.objects.values()
+        if o.origin == "AUXILIARY_CONSTRUCTION"
+    )
+    if fam_0 in ("circumscribed_sphere_axis_bisector", "skew_parallel_plane_transfer", "parallel_line_shift_angle") and aux_0 != aux_k:
+        return "symmetric_construction_variant"
+    return "alternative_auxiliary_choice"
+
+
+def _infer_plan_method_label(
+    proof_graph: ConstructionProofGraph,
+    rank: int,
+    seen_labels: set[str],
+) -> str:
+    """Derive a concise, mathematically grounded Vietnamese method label distinguishing alternative plans."""
+    names = learner_display_names(proof_graph)
+    sym = lambda oid: names.get(oid, oid)  # noqa: E731
+    ops: list[str] = []
+    op_nodes: dict[str, list[Any]] = {}
+    goal_kinds: set[str] = set()
+    for n in proof_graph.nodes:
+        if n.node_type == "GOAL" and n.geometry_context.get("goal_kind"):
+            goal_kinds.add(str(n.geometry_context["goal_kind"]))
+        if n.producing_operation_id:
+            ops.append(n.producing_operation_id)
+            op_nodes.setdefault(n.producing_operation_id, []).append(n)
+
+    if "op.common_perpendicular_skew_lines" in ops:
+        base_lbl = "Đoạn vuông góc chung trực tiếp"
+    elif "op.plane_through_line_parallel_line" in ops:
+        nd = op_nodes["op.plane_through_line_parallel_line"][0]
+        ctx_in = (nd.geometry_context or {}).get("inputs") or {}
+        hl = ctx_in.get("host_line") or (nd.input_object_ids[0] if nd.input_object_ids else "")
+        pl = ctx_in.get("parallel_line") or (nd.input_object_ids[1] if len(nd.input_object_ids) > 1 else "")
+        h_s, p_s = sym(hl), sym(pl)
+        base_lbl = f"Mặt phẳng phụ chứa {h_s} ∥ {p_s}" if h_s and p_s else "Mặt phẳng phụ song song"
+    elif "op.deduce_parallel_line_plane_transfer" in ops:
+        nd = op_nodes["op.deduce_parallel_line_plane_transfer"][0]
+        ctx_in = (nd.geometry_context or {}).get("inputs") or {}
+        pt = sym(ctx_in.get("point") or "")
+        base_lbl = f"Chuyển khoảng cách qua đường song song tại {pt}" if pt else "Chuyển khoảng cách qua đường song song"
+    elif "op.plane_through_point_parallel_plane" in ops:
+        base_lbl = "Mặt phẳng song song phụ"
+    elif "op.construct_dihedral_linear_angle" in ops:
+        nd = op_nodes["op.construct_dihedral_linear_angle"][0]
+        vtx = ((nd.geometry_context or {}).get("params") or {}).get("vertex")
+        if "op.project_point_to_line" in ops:
+            base_lbl = f"Hạ đường cao tới giao tuyến & dựng góc nhị diện tại {sym(vtx)}" if vtx else "Hạ đường cao tới giao tuyến & dựng góc nhị diện"
+        else:
+            base_lbl = f"Góc phẳng nhị diện tại {sym(vtx)}" if vtx else "Góc phẳng nhị diện tại giao tuyến"
+    elif "op.plane_through_point_perp_line" in ops and "angle_plane_plane" in goal_kinds:
+        base_lbl = "Mặt phẳng vuông góc giao tuyến"
+    elif "op.circumscribed_sphere_polyhedron" in ops:
+        nd = op_nodes["op.circumscribed_sphere_polyhedron"][0]
+        ctx_in = (nd.geometry_context or {}).get("inputs") or {}
+        ea, eb = ctx_in.get("edge_a"), ctx_in.get("edge_b")
+        base_lbl = f"Trục đáy & trung trực {sym(ea)}{sym(eb)}" if ea and eb else "Trục đáy & mặt cầu ngoại tiếp"
+    elif "op.polyhedron_plane_section" in ops:
+        base_lbl = "Giao tuyến từng mặt & thiết diện"
+    elif "op.deduce_planar_perp_from_perp_plane" in ops:
+        base_lbl = "Định lý ba đường vuông góc"
+    elif "op.deduce_line_perp_plane_two_lines" in ops:
+        base_lbl = "Chứng minh vuông góc bằng hai đường cắt nhau"
+    elif "op.project_point_to_plane" in ops and "op.project_point_to_line" in ops:
+        base_lbl = "Hình chiếu qua mặt phẳng phụ & chứng nhận vuông góc"
+    elif "op.project_line_to_plane" in ops:
+        base_lbl = "Hình chiếu vuông góc đường thẳng lên mặt phẳng"
+    elif "op.project_point_to_line" in ops:
+        base_lbl = "Hạ đường vuông góc trực tiếp xuống đường"
+    elif "op.project_point_to_plane" in ops:
+        nd = op_nodes["op.project_point_to_plane"][0]
+        ctx_in = (nd.geometry_context or {}).get("inputs") or {}
+        pt = sym(ctx_in.get("point") or "")
+        pl = sym(ctx_in.get("plane") or "")
+        base_lbl = f"Hạ hình chiếu từ {pt} xuống {pl}" if pt and pl else "Đường cao & hình chiếu vuông góc xuống mặt"
+    elif "op.intersect_planes" in ops:
+        base_lbl = "Xác định giao tuyến hai mặt phẳng"
+    else:
+        base_lbl = "Suy luận trực tiếp từ giả thiết"
+
+    lbl = base_lbl
+    if lbl in seen_labels:
+        lbl = f"{base_lbl} (phương án {rank})"
+    seen_labels.add(lbl)
+    return lbl
+
+
 def compile_multiplan_scene3d_bundle(
     frame: InitialGeometryFrame,
     plans: tuple[Any, ...],
 ) -> dict[str, Any]:
     """Build multi-plan Scene3D response payload ready for `Scene3DExplorer.tsx` consumption."""
     plan_payloads = []
-    for p in plans:
+    seen_method_labels: set[str] = set()
+    base_plan = plans[0] if plans else None
+    for idx, p in enumerate(plans):
         sc = compile_proof_graph_to_scene3d(frame, p.proof_graph, p.presentation_graph)
+        mlabel = _infer_plan_method_label(p.proof_graph, p.rank, seen_method_labels)
+        alt_cls = "primary_verified_method" if idx == 0 else classify_alternative_plan_pair(base_plan, p)
+        if idx >= 2 and alt_cls != "different_mathematical_method":
+            if any(classify_alternative_plan_pair(prev, p) == "symmetric_construction_variant" for prev in plans[1:idx]):
+                alt_cls = "symmetric_construction_variant"
+        diag = sc.setdefault("diagnostics", {})
+        diag["method_label"] = mlabel
+        diag["alternative_method_classification"] = alt_cls
         aux_count = len([o for o in p.proof_graph.objects.values() if o.origin == "AUXILIARY_CONSTRUCTION"])
+        auth_steps = len((sc.get("formation") or {}).get("steps") or p.presentation_graph.steps)
         plan_payloads.append(
             {
                 "rank": p.rank,
                 "label": f"Cách {p.rank}",
+                "method_label": mlabel,
+                "alternative_method_classification": alt_cls,
                 "answer": p.answer,
                 "answers": dict(getattr(p, "answers", {"q1": p.answer})),
                 "auxiliary_count": aux_count,
-                "step_count": len(p.presentation_graph.steps),
+                "step_count": auth_steps,
                 "proof_graph_id": p.proof_graph.graph_id,
                 "presentation_step_graph": p.presentation_graph.to_dict(),
                 "scene3d": sc,

@@ -22,6 +22,7 @@ from app.simulation.geometry import section as S
 
 from . import CONSTRUCTION_OPERATOR_SCHEMA
 from .objects import (
+    SphereWitness,
     _fmt_frac,
     _json_safe,
     canonical_line_key,
@@ -29,6 +30,7 @@ from .objects import (
     canonical_point_key,
     canonical_polygon_key,
     canonical_segment_key,
+    canonical_sphere_key,
 )
 from .verifier import (
     VerificationError,
@@ -48,6 +50,7 @@ SUPPORTED_GOAL_KINDS = frozenset({
     "distance_point_plane",
     "distance_point_line",
     "distance_line_plane",
+    "distance_planes",
     "distance_skew_lines",
     "point_distance",
     "segment_length",
@@ -56,7 +59,12 @@ SUPPORTED_GOAL_KINDS = frozenset({
     "angle_plane_plane",
     "polygon_area",
     "section_area",
+    "construct_section",
+    "construct_intersection_line",
     "solid_volume",
+    "circumscribed_sphere_radius",
+    "circumscribed_sphere_surface_area",
+    "circumscribed_sphere_volume",
     "construct_point",
     "unsupported_goal",
 })
@@ -197,6 +205,90 @@ def _exec_triangle_centroid(
         "relations": [("point_on_plane", (canonical_point_key(g), canonical_plane_key(pl)), False)],
         "verification_evidence": {"signed_eval": "0", "zero_barycentric_sum": True},
         "exact_computation_ref": "exact.centroid",
+    }
+
+
+def _exec_triangle_circumcenter(
+    inputs: dict[str, Any],
+    params: dict[str, Any],
+    chart_metric: M.Metric | None,
+) -> dict[str, Any]:
+    a: E.Point3 = inputs["a"]
+    b: E.Point3 = inputs["b"]
+    c: E.Point3 = inputs["c"]
+    verify_non_collinear(a, b, c)
+    pl = E.Plane3.through(a, b, c)
+    u = b - a
+    v = c - a
+    with M.using(chart_metric):
+        g11 = M.dot(u, u)
+        g12 = M.dot(u, v)
+        g22 = M.dot(v, v)
+        delta = g11 * g22 - g12 * g12
+        if delta <= 0:
+            raise VerificationError("DEGENERATE_COLLINEAR_POINTS", "L1", "Triangle is degenerate in chart metric.")
+        alpha = (g22 * (g11 - g12)) / (2 * delta)
+        beta = (g11 * (g22 - g12)) / (2 * delta)
+        o = a + u.scale(alpha) + v.scale(beta)
+        verify_point_on_plane(o, pl, chart_metric)
+        r2_a = MS.distance_sq(o, a)
+        r2_b = MS.distance_sq(o, b)
+        r2_c = MS.distance_sq(o, c)
+    if r2_a <= 0 or r2_a != r2_b or r2_a != r2_c:
+        raise VerificationError("UNVERIFIED_CONSTRUCTION", "L2", "Circumcenter failed exact equidistant invariant.")
+    ok, ak, bk, ck = canonical_point_key(o), canonical_point_key(a), canonical_point_key(b), canonical_point_key(c)
+    return {
+        "outputs": {"point": o},
+        "canonical_keys": {"point": ok},
+        "derived_constraints": ["triangle_circumcenter"],
+        "relations": [
+            ("point_on_plane", (ok, canonical_plane_key(pl)), False),
+            ("triangle_circumcenter_witness", (ok, *sorted((ak, bk, ck))), False),
+        ],
+        "verification_evidence": {"signed_eval": "0", "equidistant_r_sq": _fmt_frac(r2_a)},
+        "exact_computation_ref": "metric.gram_circumcenter",
+    }
+
+
+def _exec_triangle_orthocenter(
+    inputs: dict[str, Any],
+    params: dict[str, Any],
+    chart_metric: M.Metric | None,
+) -> dict[str, Any]:
+    a: E.Point3 = inputs["a"]
+    b: E.Point3 = inputs["b"]
+    c: E.Point3 = inputs["c"]
+    verify_non_collinear(a, b, c)
+    pl = E.Plane3.through(a, b, c)
+    u = b - a
+    v = c - a
+    with M.using(chart_metric):
+        g11 = M.dot(u, u)
+        g12 = M.dot(u, v)
+        g22 = M.dot(v, v)
+        delta = g11 * g22 - g12 * g12
+        if delta <= 0:
+            raise VerificationError("DEGENERATE_COLLINEAR_POINTS", "L1", "Triangle is degenerate in chart metric.")
+        alpha = (g12 * (g22 - g12)) / delta
+        beta = (g12 * (g11 - g12)) / delta
+        h = a + u.scale(alpha) + v.scale(beta)
+        verify_point_on_plane(h, pl, chart_metric)
+        d1 = M.dot(h - a, c - b)
+        d2 = M.dot(h - b, c - a)
+        d3 = M.dot(h - c, b - a)
+    if d1 != 0 or d2 != 0 or d3 != 0:
+        raise VerificationError("UNVERIFIED_CONSTRUCTION", "L2", "Orthocenter failed exact altitude orthogonality check.")
+    hk, ak, bk, ck = canonical_point_key(h), canonical_point_key(a), canonical_point_key(b), canonical_point_key(c)
+    return {
+        "outputs": {"point": h},
+        "canonical_keys": {"point": hk},
+        "derived_constraints": ["triangle_orthocenter"],
+        "relations": [
+            ("point_on_plane", (hk, canonical_plane_key(pl)), False),
+            ("triangle_orthocenter_witness", (hk, *sorted((ak, bk, ck))), False),
+        ],
+        "verification_evidence": {"signed_eval": "0", "altitude_dots_zero": True},
+        "exact_computation_ref": "metric.gram_orthocenter",
     }
 
 
@@ -389,6 +481,45 @@ def _exec_plane_through_point_parallel_plane(
     }
 
 
+def _exec_plane_through_point_parallel_two_lines(
+    inputs: dict[str, Any],
+    params: dict[str, Any],
+    chart_metric: M.Metric | None,
+) -> dict[str, Any]:
+    pt: E.Point3 = inputs["point"]
+    l1: E.Line3 = inputs["line1"]
+    l2: E.Line3 = inputs["line2"]
+    n = l1.direction.cross(l2.direction)
+    if n.is_zero():
+        raise VerificationError(
+            "NON_UNIQUE_AUXILIARY",
+            "L1",
+            "Two lines are parallel or coincident; plane through point parallel to both is not unique.",
+        )
+    pl = E.Plane3(pt, n)
+    ev_pt = verify_point_on_plane(pt, pl, chart_metric)
+    if pl.normal.dot(l1.direction) != 0 or pl.normal.dot(l2.direction) != 0:
+        raise VerificationError("UNVERIFIED_CONSTRUCTION", "L2", "Plane normal is not orthogonal to both line directions.")
+    pk = canonical_point_key(pt)
+    plk = canonical_plane_key(pl)
+    rels: list[tuple[str, tuple[str, ...], bool]] = [("point_on_plane", (pk, plk), False)]
+    for ln in (l1, l2):
+        lk = canonical_line_key(ln)
+        rel_name = "line_in_plane" if pl.signed_eval(ln.point) == 0 else "parallel_line_plane"
+        rels.append((rel_name, (lk, plk), False))
+    return {
+        "outputs": {"plane": pl},
+        "canonical_keys": {"plane": plk},
+        "derived_constraints": [
+            f"point_on_plane({pk}, {plk})",
+            f"plane_parallel_dirs({canonical_line_key(l1)}, {canonical_line_key(l2)})",
+        ],
+        "relations": rels,
+        "verification_evidence": {**ev_pt, "dot_l1": "0", "dot_l2": "0"},
+        "exact_computation_ref": "exact.Plane3(point_parallel_two_lines)",
+    }
+
+
 def _exec_plane_through_line_parallel_line(
     inputs: dict[str, Any],
     params: dict[str, Any],
@@ -528,6 +659,177 @@ def _exec_project_point_to_plane(
         ],
         "verification_evidence": {**ev_orth, "foot_on_plane": True},
         "exact_computation_ref": "kernel.project_point_onto_plane",
+    }
+
+
+def _exec_project_line_to_plane(
+    inputs: dict[str, Any],
+    params: dict[str, Any],
+    chart_metric: M.Metric | None,
+) -> dict[str, Any]:
+    ln: E.Line3 = inputs["line"]
+    pl: E.Plane3 = inputs["plane"]
+    with M.using(chart_metric):
+        sin_sq_in = MS.sin_sq_line_plane(ln, pl)
+        if sin_sq_in == 1:
+            raise VerificationError(
+                "DEGENERATE_PERPENDICULAR_LINE_PROJECTION",
+                "L1",
+                "Line is perpendicular to plane; orthogonal projection collapses to a point.",
+            )
+        p_src_1 = ln.point
+        p_src_2 = ln.point + ln.direction
+        p1 = _call_kernel_checked(K.project_point_onto_plane, p_src_1, pl)
+        p2 = _call_kernel_checked(K.project_point_onto_plane, p_src_2, pl)
+        ev1 = verify_point_on_plane(p1, pl, chart_metric)
+        ev2 = verify_point_on_plane(p2, pl, chart_metric)
+        drop1_perp = M.plane_covector(p1 - p_src_1).cross(pl.normal).is_zero()
+        drop2_perp = M.plane_covector(p2 - p_src_2).cross(pl.normal).is_zero()
+        if not (drop1_perp and drop2_perp):
+            raise VerificationError(
+                "UNVERIFIED_CONSTRUCTION",
+                "L2",
+                "Projection drop directions are not orthogonal to target plane in chart metric.",
+            )
+        proj_ln = E.Line3.through(p1, p2)
+        sin_sq_out = MS.sin_sq_line_plane(proj_ln, pl)
+        if sin_sq_out != 0:
+            raise VerificationError(
+                "UNVERIFIED_CONSTRUCTION",
+                "L2",
+                "Projected line fails incidence in target plane.",
+            )
+    lnk = canonical_line_key(ln)
+    plk = canonical_plane_key(pl)
+    proj_k = canonical_line_key(proj_ln)
+    return {
+        "outputs": {"line": proj_ln},
+        "canonical_keys": {"line": proj_k},
+        "derived_constraints": [
+            f"line_in_plane({proj_k}, {plk})",
+            f"line_plane_projection_witness({lnk}, {plk}, {proj_k})",
+        ],
+        "relations": [
+            ("line_in_plane", (proj_k, plk), False),
+            ("line_plane_projection_witness", (lnk, plk, proj_k), False),
+        ],
+        "verification_evidence": {
+            "p1_on_plane": ev1,
+            "p2_on_plane": ev2,
+            "projection_direction_perp_plane": True,
+            "proj_line_in_plane": True,
+            "sin_sq_input_line_plane": _fmt_frac(sin_sq_in),
+            "sin_sq_proj_plane": _fmt_frac(sin_sq_out),
+        },
+        "exact_computation_ref": "kernel.project_point_onto_plane(line_endpoints)",
+    }
+
+
+def _exec_line_perp_plane_through_point(
+    inputs: dict[str, Any],
+    params: dict[str, Any],
+    chart_metric: M.Metric | None,
+) -> dict[str, Any]:
+    pt: E.Point3 = inputs["point"]
+    pl: E.Plane3 = inputs["plane"]
+    with M.using(chart_metric):
+        axis_dir = M.normal_vector(pl.normal)
+        if axis_dir.is_zero():
+            raise VerificationError("DEGENERATE_UNDEFINED_PLANE", "L1", "Plane normal is zero.")
+        axis = E.Line3(pt, axis_dir)
+        ev_pt = verify_point_on_line(pt, axis, chart_metric)
+        ev_orth = verify_line_perp_plane_gram(axis.direction, pl, chart_metric)
+    pk = canonical_point_key(pt)
+    plk = canonical_plane_key(pl)
+    lk = canonical_line_key(axis)
+    return {
+        "outputs": {"line": axis},
+        "canonical_keys": {"line": lk},
+        "derived_constraints": [f"point_on_line({pk}, {lk})", f"perp_line_plane({lk}, {plk})"],
+        "relations": [
+            ("point_on_line", (pk, lk), False),
+            ("perp_line_plane", (lk, plk), False),
+        ],
+        "verification_evidence": {**ev_pt, **ev_orth},
+        "exact_computation_ref": "metric.normal_vector",
+    }
+
+
+def _exec_circumscribed_sphere_polyhedron(
+    inputs: dict[str, Any],
+    params: dict[str, Any],
+    chart_metric: M.Metric | None,
+) -> dict[str, Any]:
+    poly: S.Polyhedron = inputs["solid"]
+    axis: E.Line3 = inputs["axis"]
+    edge_a: E.Point3 = inputs["edge_a"]
+    edge_b: E.Point3 = inputs["edge_b"]
+    primitive_chain = bool(params.get("primitive_chain"))
+    verify_points_distinct(edge_a, edge_b, "edge_a", "edge_b")
+    with M.using(chart_metric):
+        mid = K.midpoint(edge_a, edge_b)
+        eln = E.Line3.through(edge_a, edge_b)
+        bis_pl = K.plane_through_point_perpendicular_to(mid, eln)
+        try:
+            center = K.intersect_line_plane(axis, bis_pl)
+        except E.GeometryError as exc:
+            raise VerificationError(
+                "NO_CIRCUMSCRIBED_SPHERE",
+                "L1",
+                f"Axis does not intersect perpendicular bisector plane of edge: {exc}",
+            ) from exc
+        if primitive_chain:
+            if inputs.get("midpoint") != mid:
+                raise VerificationError("UNVERIFIED_CONSTRUCTION", "L2", "Supplied edge midpoint disagrees with exact midpoint.")
+            in_bis = inputs.get("bisector_plane")
+            if in_bis is None or canonical_plane_key(in_bis) != canonical_plane_key(bis_pl):
+                raise VerificationError("UNVERIFIED_CONSTRUCTION", "L2", "Supplied perpendicular bisector plane disagrees with edge bisector.")
+            if inputs.get("center") != center:
+                raise VerificationError("UNVERIFIED_CONSTRUCTION", "L2", "Supplied sphere center disagrees with axis-bisector intersection.")
+            verify_point_on_line(center, axis, chart_metric)
+            verify_point_on_plane(center, in_bis, chart_metric)
+        if not poly.vertices:
+            raise VerificationError("DEGENERATE_COINCIDENT_POINTS", "L1", "Polyhedron has no vertices.")
+        r_sq = MS.distance_sq(center, poly.vertices[0])
+        if r_sq <= 0:
+            raise VerificationError("NON_POSITIVE_DIMENSION", "L2", "Circumscribed sphere radius squared must be positive.")
+        for idx, v in enumerate(poly.vertices):
+            d_sq = MS.distance_sq(center, v)
+            if d_sq != r_sq:
+                raise VerificationError(
+                    "NO_CIRCUMSCRIBED_SPHERE",
+                    "L2",
+                    f"Vertex[{idx}] distance_sq={d_sq} disagrees with r_sq={r_sq}; polyhedron is not inscribable in a sphere.",
+                )
+    sw = SphereWitness(center=center, radius_sq=r_sq, rim_point=poly.vertices[0], vertex_count=len(poly.vertices))
+    ck = canonical_point_key(center)
+    bk = canonical_plane_key(bis_pl)
+    sk = canonical_sphere_key(center, r_sq)
+    if primitive_chain:
+        return {
+            "outputs": {"sphere": sw},
+            "canonical_keys": {"sphere": sk},
+            "derived_constraints": [f"circumscribed_sphere({ck}, r_sq={_fmt_frac(r_sq)})"],
+            "relations": [("circumscribed_sphere_witness", (ck, sk), False)],
+            "verification_evidence": {
+                "vertex_count": len(poly.vertices),
+                "r_sq": _fmt_frac(r_sq),
+                "all_vertices_equidistant": True,
+                "primitive_chain": True,
+            },
+            "exact_computation_ref": "metric.circumscribed_sphere_certification(primitive_chain)",
+        }
+    return {
+        "outputs": {"center": center, "bisector_plane": bis_pl, "sphere": sw},
+        "canonical_keys": {"center": ck, "bisector_plane": bk, "sphere": sk},
+        "derived_constraints": [f"circumscribed_sphere({ck}, r_sq={_fmt_frac(r_sq)})"],
+        "relations": [("circumscribed_sphere_witness", (ck, sk), False)],
+        "verification_evidence": {
+            "vertex_count": len(poly.vertices),
+            "r_sq": _fmt_frac(r_sq),
+            "all_vertices_equidistant": True,
+        },
+        "exact_computation_ref": "kernel.intersect_line_plane(axis, edge_bisector)",
     }
 
 
@@ -856,6 +1158,44 @@ OPERATOR_SPECS: dict[str, OperatorSpec] = {
         exact_kernel_backing="exact.Vec3_barycentric_centroid",
         executor=_exec_triangle_centroid,
     ),
+    "op.triangle_circumcenter": OperatorSpec(
+        operator_id="op.triangle_circumcenter",
+        category="point",
+        input_types=("point3", "point3", "point3"),
+        preconditions=("non_collinear(a, b, c)", "spd_metric"),
+        applicable_object_types=("point3",),
+        output_types=("point3",),
+        derived_relationships=("point_on_plane", "triangle_circumcenter_witness"),
+        exact_verifier="distance_sq(O,a)==distance_sq(O,b)==distance_sq(O,c)>0 in Gram metric + signed_eval==0",
+        degeneracy_checks=("DEGENERATE_COLLINEAR_POINTS",),
+        estimated_cost=1.2,
+        visualization_semantics={"action_hint": "CONSTRUCT_AUXILIARY", "marker": "circumcenter"},
+        registry_backing="PROTOTYPE_DEDUCTIVE_COMPOSITION",
+        registry_function_id=None,
+        verification_authority_kind="EXACT_KERNEL_PRIMITIVE",
+        unification_decision="WRAP_DEDUCTIVE_THEOREM_CONTRACT",
+        exact_kernel_backing="metric.gram_circumcenter",
+        executor=_exec_triangle_circumcenter,
+    ),
+    "op.triangle_orthocenter": OperatorSpec(
+        operator_id="op.triangle_orthocenter",
+        category="point",
+        input_types=("point3", "point3", "point3"),
+        preconditions=("non_collinear(a, b, c)", "spd_metric"),
+        applicable_object_types=("point3",),
+        output_types=("point3",),
+        derived_relationships=("point_on_plane", "triangle_orthocenter_witness"),
+        exact_verifier="dot(H-a,c-b)==0 and dot(H-b,c-a)==0 in Gram metric + signed_eval==0",
+        degeneracy_checks=("DEGENERATE_COLLINEAR_POINTS",),
+        estimated_cost=1.2,
+        visualization_semantics={"action_hint": "CONSTRUCT_AUXILIARY", "marker": "orthocenter"},
+        registry_backing="PROTOTYPE_DEDUCTIVE_COMPOSITION",
+        registry_function_id=None,
+        verification_authority_kind="EXACT_KERNEL_PRIMITIVE",
+        unification_decision="WRAP_DEDUCTIVE_THEOREM_CONTRACT",
+        exact_kernel_backing="metric.gram_orthocenter",
+        executor=_exec_triangle_orthocenter,
+    ),
     "op.point_reflection": OperatorSpec(
         operator_id="op.point_reflection",
         category="point",
@@ -989,6 +1329,25 @@ OPERATOR_SPECS: dict[str, OperatorSpec] = {
         exact_kernel_backing="kernel.plane_through_point_parallel_to",
         executor=_exec_plane_through_point_parallel_plane,
     ),
+    "op.plane_through_point_parallel_two_lines": OperatorSpec(
+        operator_id="op.plane_through_point_parallel_two_lines",
+        category="plane",
+        input_types=("point3", "line3", "line3"),
+        preconditions=("not parallel(line1, line2)",),
+        applicable_object_types=("point3", "line3"),
+        output_types=("plane3",),
+        derived_relationships=("point_on_plane", "parallel_line_plane", "line_in_plane"),
+        exact_verifier="signed_eval(point)==0 and dot(normal, l1.dir)==0 and dot(normal, l2.dir)==0",
+        degeneracy_checks=("NON_UNIQUE_AUXILIARY",),
+        estimated_cost=1.5,
+        visualization_semantics={"action_hint": "CONSTRUCT_AUXILIARY", "render": "surface"},
+        registry_backing="KERNEL_PRIMITIVE_MISSING_CONTRACT",
+        registry_function_id=None,
+        verification_authority_kind="EXACT_KERNEL_PRIMITIVE",
+        unification_decision="DEFER_PROPOSE_REGISTRY_ADDITION",
+        exact_kernel_backing="exact.Plane3(point_parallel_two_lines)",
+        executor=_exec_plane_through_point_parallel_two_lines,
+    ),
     "op.plane_through_line_parallel_line": OperatorSpec(
         operator_id="op.plane_through_line_parallel_line",
         category="plane",
@@ -1064,6 +1423,63 @@ OPERATOR_SPECS: dict[str, OperatorSpec] = {
         unification_decision="MAPPED_DIRECT",
         exact_kernel_backing="kernel.project_point_onto_plane",
         executor=_exec_project_point_to_plane,
+    ),
+    "op.project_line_to_plane": OperatorSpec(
+        operator_id="op.project_line_to_plane",
+        category="line",
+        input_types=("line3", "plane3"),
+        preconditions=("sin_sq_line_plane(line, plane) != 1", "spd_metric"),
+        applicable_object_types=("line3", "plane3"),
+        output_types=("line3",),
+        derived_relationships=("line_in_plane", "line_plane_projection_witness"),
+        exact_verifier="endpoints projected to plane satisfy signed_eval==0 and projections distinct",
+        degeneracy_checks=("DEGENERATE_PERPENDICULAR_LINE_PROJECTION",),
+        estimated_cost=1.9,
+        visualization_semantics={"action_hint": "CONSTRUCT_AUXILIARY", "render": "line"},
+        registry_backing="KERNEL_PRIMITIVE_MISSING_CONTRACT",
+        registry_function_id=None,
+        verification_authority_kind="EXACT_KERNEL_PRIMITIVE",
+        unification_decision="DEFER_PROPOSE_REGISTRY_ADDITION",
+        exact_kernel_backing="kernel.project_point_onto_plane(line_endpoints)",
+        executor=_exec_project_line_to_plane,
+    ),
+    "op.line_perp_plane_through_point": OperatorSpec(
+        operator_id="op.line_perp_plane_through_point",
+        category="line",
+        input_types=("point3", "plane3"),
+        preconditions=("non_zero_plane_normal(plane)", "spd_metric"),
+        applicable_object_types=("point3", "plane3"),
+        output_types=("line3",),
+        derived_relationships=("point_on_line", "perp_line_plane"),
+        exact_verifier="axis passes through point and covector(axis.dir) collinear with plane.normal",
+        degeneracy_checks=("DEGENERATE_UNDEFINED_PLANE", "IMPOSSIBLE_PERPENDICULARITY"),
+        estimated_cost=1.2,
+        visualization_semantics={"action_hint": "CONSTRUCT_AUXILIARY", "render": "line"},
+        registry_backing="KERNEL_PRIMITIVE_MISSING_CONTRACT",
+        registry_function_id=None,
+        verification_authority_kind="EXACT_KERNEL_PRIMITIVE",
+        unification_decision="DEFER_PROPOSE_REGISTRY_ADDITION",
+        exact_kernel_backing="metric.normal_vector",
+        executor=_exec_line_perp_plane_through_point,
+    ),
+    "op.circumscribed_sphere_polyhedron": OperatorSpec(
+        operator_id="op.circumscribed_sphere_polyhedron",
+        category="sphere",
+        input_types=("solid", "line3", "point3", "point3"),
+        preconditions=("edge_a != edge_b", "axis intersects edge bisector plane", "all vertices equidistant from center"),
+        applicable_object_types=("solid", "line3", "point3"),
+        output_types=("point3", "plane3", "sphere3"),
+        derived_relationships=("circumscribed_sphere_witness",),
+        exact_verifier="distance_sq(center, v) == r_sq > 0 for every polyhedron vertex",
+        degeneracy_checks=("DEGENERATE_COINCIDENT_POINTS", "NON_POSITIVE_DIMENSION", "NO_CIRCUMSCRIBED_SPHERE"),
+        estimated_cost=2.2,
+        visualization_semantics={"action_hint": "CONSTRUCT_DERIVED", "render": "curved_solid", "curved_kind": "ball"},
+        registry_backing="KERNEL_PRIMITIVE_MISSING_CONTRACT",
+        registry_function_id=None,
+        verification_authority_kind="DEDUCTIVE_THEOREM_CERTIFICATE",
+        unification_decision="DEFER_PROPOSE_REGISTRY_ADDITION",
+        exact_kernel_backing="kernel.intersect_line_plane(axis, edge_bisector)",
+        executor=_exec_circumscribed_sphere_polyhedron,
     ),
     "op.common_perpendicular_skew_lines": OperatorSpec(
         operator_id="op.common_perpendicular_skew_lines",
@@ -1280,6 +1696,7 @@ def evaluate_goal_if_witnessed(
     key_to_ids: dict[str, list[str]],
     chart_metric: M.Metric | None,
     solids_by_id: dict[str, S.Polyhedron] | None = None,
+    spheres_by_id: dict[str, SphereWitness] | None = None,
     label_aliases: dict[str, str] | None = None,
 ) -> dict[str, Any] | None:
     """Return L3 exact verification dict ONLY when the full geometric witness exists in state; else `None`."""
@@ -1428,6 +1845,44 @@ def evaluate_goal_if_witnessed(
                 "answer": ans["text"],
                 "answer_exact": ans,
             }
+
+        if gk == "distance_planes":
+            p1 = _resolve_plane(ops.get("plane1"))
+            p2 = _resolve_plane(ops.get("plane2"))
+            if not p1 or not p2 or not MS.parallel_planes(p1, p2):
+                return None
+            pk1, pk2 = canonical_plane_key(p1), canonical_plane_key(p2)
+            if pk1 == pk2:
+                return None
+            for rel in relations:
+                if rel[0] != "perp_point_plane_witness":
+                    continue
+                src_pk, tgt_plk, foot_pk = rel[1]
+                if tgt_plk == pk2:
+                    src_host, tgt_pl = p1, p2
+                elif tgt_plk == pk1:
+                    src_host, tgt_pl = p2, p1
+                else:
+                    continue
+                src_id = (key_to_ids.get(src_pk) or [None])[0]
+                foot_id = (key_to_ids.get(foot_pk) or [None])[0]
+                if not src_id or not foot_id or src_id not in points_by_id or foot_id not in points_by_id:
+                    continue
+                src_pt, foot_pt = points_by_id[src_id], points_by_id[foot_id]
+                if src_host.signed_eval(src_pt) != 0:
+                    continue
+                d2 = MS.distance_sq(src_pt, foot_pt)
+                d2_ref = MS.distance_sq_point_plane(src_pt, tgt_pl)
+                if d2 > 0 and d2 == d2_ref:
+                    ans = format_exact_unit_answer(MS.sqrt_rational(d2), unit=unit, dim=1)
+                    return {
+                        "witness_verified": True,
+                        "witness_keys": [pk1, pk2, src_pk, foot_pk],
+                        "witness_object_ids": [foot_id],
+                        "answer": ans["text"],
+                        "answer_exact": ans,
+                    }
+            return None
 
         if gk == "distance_point_line":
             p = _resolve_point(ops.get("point"))
@@ -1584,14 +2039,18 @@ def evaluate_goal_if_witnessed(
             for rel in relations:
                 if rel[0] == "parallel_lines":
                     a_k, b_k = rel[1]
-                    if b_k == k1:
-                        id_a = (key_to_ids.get(a_k) or [None])[0]
-                        if id_a in lines_by_id:
-                            cand_pairs.append((lines_by_id[id_a], l2, [k1, k2, a_k]))
-                    elif b_k == k2:
-                        id_a = (key_to_ids.get(a_k) or [None])[0]
-                        if id_a in lines_by_id:
-                            cand_pairs.append((l1, lines_by_id[id_a], [k1, k2, a_k]))
+                    if a_k == k1 or b_k == k1:
+                        other_k = b_k if a_k == k1 else a_k
+                        if other_k != k1:
+                            id_other = (key_to_ids.get(other_k) or [None])[0]
+                            if id_other in lines_by_id:
+                                cand_pairs.append((lines_by_id[id_other], l2, [k1, k2, other_k]))
+                    if a_k == k2 or b_k == k2:
+                        other_k = b_k if a_k == k2 else a_k
+                        if other_k != k2:
+                            id_other = (key_to_ids.get(other_k) or [None])[0]
+                            if id_other in lines_by_id:
+                                cand_pairs.append((l1, lines_by_id[id_other], [k1, k2, other_k]))
             cos_sq = MS.cos_sq_between_lines(l1, l2)
             for la, lb, wk in cand_pairs:
                 if la.direction.cross(lb.direction).is_zero():
@@ -1621,15 +2080,17 @@ def evaluate_goal_if_witnessed(
             edges = [rel[1][2] for rel in relations if rel[0] == "planes_intersection_line" and tuple(sorted((rel[1][0], rel[1][1]))) == tuple(sorted((pk1, pk2)))]
             if edges:
                 ek = edges[0]
-                perp_feet = [rel[1][2] for rel in relations if rel[0] == "perp_point_line_witness" and rel[1][1] == ek]
+                perp_feet = [(rel[1][0], rel[1][2]) for rel in relations if rel[0] == "perp_point_line_witness" and rel[1][1] == ek]
                 plane_perps = [
                     rel[1][1]
                     for rel in relations
                     if rel[0] == "perp_line_plane" and rel[1][0] == ek
                 ]
-                if perp_feet and plane_perps:
-                    ans = _format_angle_answer(cos_sq, mode=ops.get("output_mode", "cos_or_deg"))
-                    return {"witness_verified": True, "witness_keys": [pk1, pk2, ek, perp_feet[0], plane_perps[0]], "answer": ans, "answer_exact": {"text": ans, "cos_sq": _fmt_frac(cos_sq), "dim": 0, "unit": ""}}
+                for src_pk, fk in perp_feet:
+                    for plp_k in plane_perps:
+                        if ("point_on_plane", (src_pk, plp_k)) in relations and ("point_on_plane", (fk, plp_k)) in relations:
+                            ans = _format_angle_answer(cos_sq, mode=ops.get("output_mode", "cos_or_deg"))
+                            return {"witness_verified": True, "witness_keys": [pk1, pk2, ek, src_pk, fk, plp_k], "answer": ans, "answer_exact": {"text": ans, "cos_sq": _fmt_frac(cos_sq), "dim": 0, "unit": ""}}
             return None
 
         if gk == "polygon_area":
@@ -1657,6 +2118,50 @@ def evaluate_goal_if_witnessed(
                     area_ex = MS.area_section(sec)
                     ans = format_exact_unit_answer(area_ex, unit=unit, dim=2)
                     return {"witness_verified": True, "witness_keys": [plk, canonical_polygon_key(sec.polygon, "sec")], "answer": ans["text"], "answer_exact": ans}
+            return None
+
+        if gk == "construct_section":
+            pl = _resolve_plane(ops.get("plane"))
+            if not pl:
+                return None
+            plk = canonical_plane_key(pl)
+            for sid, sec in sections_by_id.items():
+                if len(sec.polygon) >= 3 and all(pl.signed_eval(v) == 0 for v in sec.polygon):
+                    area_ex = MS.area_section(sec)
+                    area_ans = format_exact_unit_answer(area_ex, unit=unit, dim=2)
+                    ans_txt = f"section:{len(sec.polygon)}_vertices"
+                    return {
+                        "witness_verified": True,
+                        "witness_keys": [plk, canonical_polygon_key(sec.polygon, "sec")],
+                        "answer": ans_txt,
+                        "answer_exact": {
+                            "text": ans_txt,
+                            "kind": "section",
+                            "vertex_count": len(sec.polygon),
+                            "area": area_ans,
+                        },
+                    }
+            return None
+
+        if gk == "construct_intersection_line":
+            p1 = _resolve_plane(ops.get("plane1"))
+            p2 = _resolve_plane(ops.get("plane2"))
+            if not p1 or not p2:
+                return None
+            pk1, pk2 = canonical_plane_key(p1), canonical_plane_key(p2)
+            if pk1 == pk2:
+                return None
+            pair_k = tuple(sorted((pk1, pk2)))
+            for rel in relations:
+                if rel[0] == "planes_intersection_line" and tuple(sorted((rel[1][0], rel[1][1]))) == pair_k:
+                    ek = rel[1][2]
+                    ans_txt = f"intersection_line:{ek}"
+                    return {
+                        "witness_verified": True,
+                        "witness_keys": [pk1, pk2, ek],
+                        "answer": ans_txt,
+                        "answer_exact": {"text": ans_txt, "kind": "intersection_line", "line_key": ek},
+                    }
             return None
 
         if gk == "solid_volume":
@@ -1708,6 +2213,31 @@ def evaluate_goal_if_witnessed(
                         vol_ex = MS.sqrt_rational(vol_sq)
                         ans = format_exact_unit_answer(vol_ex, unit=unit, dim=3)
                         return {"witness_verified": True, "witness_keys": [tk, plk, feet[0]], "answer": ans["text"], "answer_exact": ans}
+
+        if gk in ("circumscribed_sphere_radius", "circumscribed_sphere_surface_area", "circumscribed_sphere_volume"):
+            sph_map = spheres_by_id or {}
+            sol_map = solids_by_id or {}
+            poly_main = sol_map.get("solid_main") or next(iter(sol_map.values()), None)
+            if poly_main is None:
+                return None
+            for _sid, sw in sorted(sph_map.items()):
+                ck = canonical_point_key(sw.center)
+                sk = canonical_sphere_key(sw.center, sw.radius_sq)
+                if ("circumscribed_sphere_witness", (ck, sk)) not in relations:
+                    continue
+                if any(MS.distance_sq(sw.center, v) != sw.radius_sq for v in poly_main.vertices):
+                    continue
+                if gk == "circumscribed_sphere_radius":
+                    val_ex = MS.sqrt_rational(sw.radius_sq)
+                    ans = format_exact_unit_answer(val_ex, unit=unit, dim=1)
+                elif gk == "circumscribed_sphere_surface_area":
+                    val_ex = R.times_rational(R.radical(1, 1, 1), Fraction(4) * sw.radius_sq)
+                    ans = format_exact_unit_answer(val_ex, unit=unit, dim=2)
+                else:
+                    val_ex = R.multiply(R.times_rational(R.radical(1, 1, 1), Fraction(4, 3) * sw.radius_sq), MS.sqrt_rational(sw.radius_sq))
+                    ans = format_exact_unit_answer(val_ex, unit=unit, dim=3)
+                return {"witness_verified": True, "witness_keys": [ck, sk], "answer": ans["text"], "answer_exact": ans}
+            return None
 
     return None
 

@@ -6,7 +6,8 @@ import hashlib
 import re
 from dataclasses import dataclass, field
 from fractions import Fraction
-from typing import Any
+from types import MappingProxyType
+from typing import Any, Mapping
 
 from app.simulation.geometry import exact as E
 from app.simulation.geometry import measure as MS
@@ -77,18 +78,25 @@ class InitialGeometryFrame:
 class PlannerSearchState:
     """Immutable search frontier state inside `dynamic-construction-planner/2`."""
 
-    objects: dict[str, ConstructionObject]
+    objects: Mapping[str, ConstructionObject]
     nodes: tuple[ConstructionNode, ...]
     relations: frozenset[tuple[str, tuple[str, ...]]]
-    key_to_ids: dict[str, tuple[str, ...]]
+    key_to_ids: Mapping[str, tuple[str, ...]]
     pending: tuple[PendingConstruction, ...]
     cost: float
     depth: int
     aux_count: int
     lineage: tuple[str, ...]
-    last_node_by_object: dict[str, str]
-    relation_node_ids: dict[tuple[str, tuple[str, ...]], str]
-    label_aliases: dict[str, str] = field(default_factory=dict)
+    last_node_by_object: Mapping[str, str]
+    relation_node_ids: Mapping[tuple[str, tuple[str, ...]], str]
+    label_aliases: Mapping[str, str] = field(default_factory=lambda: MappingProxyType({}))
+    _sig_cache: str | None = field(default=None, init=False, repr=False, compare=False, hash=False)
+
+    def __post_init__(self) -> None:
+        for attr in ("objects", "key_to_ids", "last_node_by_object", "relation_node_ids", "label_aliases"):
+            val = getattr(self, attr)
+            if not isinstance(val, MappingProxyType):
+                object.__setattr__(self, attr, MappingProxyType(dict(val)))
 
     def resolve_alias(self, oid: str) -> str:
         cur = oid
@@ -99,8 +107,7 @@ class PlannerSearchState:
             cur = nxt
         return cur
 
-    def canonical_state_signature(self) -> str:
-        """Order-independent canonical state key for permutation deduplication + alias soundness."""
+    def _compute_canonical_state_signature(self) -> str:
         geom_keys = sorted(
             f"{obj.object_kind}:{obj.canonical_geom_key}"
             for obj in self.objects.values()
@@ -116,6 +123,18 @@ class PlannerSearchState:
             "A:" + ",".join(alias_keys),
         ])
         return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:24]
+
+    def recompute_state_signature(self) -> str:
+        """Compute canonical signature from current contents without reading `_sig_cache`."""
+        return self._compute_canonical_state_signature()
+
+    def canonical_state_signature(self) -> str:
+        """Order-independent canonical state key for permutation deduplication + alias soundness."""
+        if self._sig_cache is not None:
+            return self._sig_cache
+        sig = self._compute_canonical_state_signature()
+        object.__setattr__(self, "_sig_cache", sig)
+        return sig
 
 
 def _extract_solid_polyhedron(
@@ -849,6 +868,13 @@ def materialize_proof_graph_from_state(
         resolved_w_objs = tuple(
             dict.fromkeys(state.resolve_alias(str(oid)) for oid in (ge.get("witness_object_ids") or ()))
         )
+        ans_txt = str(ge["answer"])
+        if gs.goal_kind == "construct_section" or ans_txt.startswith("section:"):
+            goal_learner_txt = "Hoàn thiện và xác nhận đa giác thiết diện của khối đa diện."
+        elif gs.goal_kind == "construct_intersection_line" or ans_txt.startswith("intersection_line:"):
+            goal_learner_txt = "Hoàn thiện và xác nhận đường thẳng giao tuyến của hai mặt phẳng."
+        else:
+            goal_learner_txt = f"Xác định giá trị đại lượng mục tiêu: {ans_txt}"
         goal_nodes.append(
             ConstructionNode(
                 node_id=goal_nid,
@@ -867,7 +893,7 @@ def materialize_proof_graph_from_state(
                 verification_status="VERIFIED",
                 verification_evidence=ge,
                 exact_computation_ref=f"exact_witness_eval.{gs.goal_kind}",
-                scene3d_render_hints={"render": "readout", "learner_text": f"Xác định giá trị đại lượng mục tiêu: {ge['answer']}"},
+                scene3d_render_hints={"render": "readout", "learner_text": goal_learner_txt},
             )
         )
         goal_node_ids.append(goal_nid)

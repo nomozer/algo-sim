@@ -1,0 +1,26 @@
+{
+  "schema": "axo-run/1",
+  "wave_id": "SESSION2_GEOMETRY_SOUNDNESS_MATURATION",
+  "run_id": "geometry-construction-soundness-maturation",
+  "date": "2026-11-30",
+  "branch": "feat/geometry-capability-expansion",
+  "worktree": ".superpowers/worktrees/dynamic-construction-planner-model2",
+  "base_wave1_head": "f034366679a868bb03cfe21c5a3511bc136bf1f9",
+  "benchmark_provenance": "AUTHOR_CONSTRUCTED_INTERNAL_NON_BLIND",
+  "independent_h1_validation": "NOT_MEASURED",
+  "full_t3_status": "FULL_T3_BLOCKED_PENDING_COORDINATED_INTEGRATION",
+  "external_ai_calls": 0,
+  "ports_bound": 0,
+  "locked_files_verified": "59/59",
+  "summary": {
+    "historical_regression_26": "26/26",
+    "dev_calibration_30": "30/30",
+    "internal_evaluation_40": "40/40",
+    "expanded_benchmark_96": "96/96",
+    "ablation_zero_lost_plans": true,
+    "optimized_s2_speedup_vs_legacy": "12.94x",
+    "vitest_and_build": "PASS (7/7 tests, tsc -b && vite build)",
+    "isolated_playwright_webgl": "PASS (5/5 cases, 0 leaks, 0 ports)"
+  },
+  "report": "FINAL_MASTER_REPORT.md"
+}

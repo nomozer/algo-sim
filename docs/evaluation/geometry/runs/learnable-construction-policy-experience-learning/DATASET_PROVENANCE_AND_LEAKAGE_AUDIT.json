@@ -1,0 +1,69 @@
+{
+  "schema_version": "session2-dataset-provenance-leakage-audit/1",
+  "generated_at": "2026-11-30T17:44:38.895230+00:00",
+  "research_subject_commit": "b1ccecd70110267b97b54c3dd386a2977572286b",
+  "DATASET_LEAKAGE_STATUS": "ZERO_LEAKAGE_VERIFIED",
+  "frozen_splits_sha256": "c0ef83a3b380005f7d8e5e8dc66e535617c86a408aefa3567e07088b6001465c",
+  "frozen_before_training": true,
+  "vietnamese_138_benchmark_text_overlap": 0,
+  "negative_safety_probe_outcomes": {
+    "total": 24,
+    "solved_erroneously": 0,
+    "status_counts": {
+      "DEGENERATE_CONSTRUCTION": 24
+    }
+  },
+  "pairwise_split_leakage": {
+    "train_a~val_a": {
+      "shared_problem_ids": 0,
+      "shared_structural_groups": 0,
+      "shared_solid_instances": 0,
+      "shared_state_signatures": 0,
+      "shared_protocol_b_families": []
+    },
+    "train_a~final_test_protocol_a": {
+      "shared_problem_ids": 0,
+      "shared_structural_groups": 0,
+      "shared_solid_instances": 0,
+      "shared_state_signatures": 0,
+      "shared_protocol_b_families": []
+    },
+    "train_a~final_test_protocol_b": {
+      "shared_problem_ids": 0,
+      "shared_structural_groups": 0,
+      "shared_solid_instances": 0,
+      "shared_state_signatures": 0,
+      "shared_protocol_b_families": []
+    },
+    "val_a~final_test_protocol_a": {
+      "shared_problem_ids": 0,
+      "shared_structural_groups": 0,
+      "shared_solid_instances": 0,
+      "shared_state_signatures": 0,
+      "shared_protocol_b_families": []
+    },
+    "val_a~final_test_protocol_b": {
+      "shared_problem_ids": 0,
+      "shared_structural_groups": 0,
+      "shared_solid_instances": 0,
+      "shared_state_signatures": 0,
+      "shared_protocol_b_families": []
+    },
+    "final_test_protocol_a~final_test_protocol_b": {
+      "shared_problem_ids": 0,
+      "shared_structural_groups": 0,
+      "shared_solid_instances": 0,
+      "shared_state_signatures": 0,
+      "shared_protocol_b_families": []
+    }
+  },
+  "oracle_and_label_provenance_checks": {
+    "forbidden_features_absent": true,
+    "ranking_requires_ge_2_candidates_and_resolved_outcome": true,
+    "unexplored_and_budget_excluded_from_negatives": true,
+    "counterfactual_probes_used": [
+      "cf_aux_diverse",
+      "cf_anti_m0_reverse"
+    ]
+  }
+}

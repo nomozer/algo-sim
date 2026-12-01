@@ -36,14 +36,23 @@ export function ConstructionPlanSwitcher({
       </span>
       {plans.map((plan, idx) => {
         const active = idx === activePlanIndex;
-        const stepsCount = plan.presentation_step_graph?.steps.length ?? plan.step_count ?? plan.scene3d.events.length;
+        const stepsCount =
+          plan.scene3d.formation?.steps?.length
+          ?? plan.presentation_step_graph?.steps.length
+          ?? plan.step_count
+          ?? plan.scene3d.events.length;
         const auxCount = plan.auxiliary_count ?? plan.scene3d.objects.filter((o) => o.display_group?.includes("auxiliary")).length;
+        const diag = plan.scene3d.diagnostics;
+        const diagMethod = diag && !Array.isArray(diag) ? diag.method_label : undefined;
+        const methodLabel = (plan.method_label ?? diagMethod)?.trim();
+        const baseTitle = plan.label || `Cách ${plan.rank}`;
         return (
           <button
             key={plan.proof_graph_id || `plan-${plan.rank}-${idx}`}
             type="button"
             data-testid={`plan-option-${idx}`}
             aria-pressed={active}
+            title={methodLabel ? `${baseTitle}: ${methodLabel}` : baseTitle}
             className={`geo3d-menu-nut${active ? " is-active" : ""}`}
             onClick={() => onSelectPlan(idx)}
             onKeyDown={(e) => {
@@ -67,9 +76,13 @@ export function ConstructionPlanSwitcher({
               border: active ? "1px solid currentColor" : "1px solid rgba(148,163,184,0.45)",
               fontWeight: active ? 700 : 500,
               cursor: "pointer",
+              maxWidth: "100%",
+              whiteSpace: compact ? "normal" : "nowrap",
+              textAlign: "left",
+              lineHeight: 1.3,
             }}
           >
-            {plan.label || `Cách ${plan.rank}`} · {stepsCount} bước · {auxCount} phụ
+            {`${baseTitle}${methodLabel ? ` (${methodLabel})` : ""} · ${stepsCount} bước · ${auxCount} phụ`}
           </button>
         );
       })}

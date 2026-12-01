@@ -40,6 +40,7 @@ import {
   ghiChuGiaTriDung,
   hienBieuThucDaiLuong,
   hybridViewOfScene,
+  isDynamicPlannerScene,
   isSceneWorldTransformed,
   isVectorLeakString,
   learnerTextIsSafe,
@@ -13600,7 +13601,8 @@ function sceneCacheSignature(scene: Scene3D): string {
   const evSig = scene.events
     .map((ev) => `${ev.step_index}:${ev.action}:${ev.object ?? ""}:${(ev.objects ?? []).join(",")}`)
     .join(";");
-  return `${scene.objects.length}|${scene.events.length}|${objSig}#${evSig}`;
+  const dynSig = `dyn:${isDynamicPlannerScene(scene) ? 1 : 0}:${scene.formation?.steps?.length ?? 0}`;
+  return `${scene.objects.length}|${scene.events.length}|${dynSig}|${objSig}#${evSig}`;
 }
 
 const _pedPlanCache = new WeakMap<Scene3D, CachedPedPlanEntry>();
@@ -16874,6 +16876,165 @@ function expandVerifiedExplanatoryRelations(rawScene: Scene3D): { scene: Scene3D
 }
 
 /**
+ * Xây dựng `PedagogicalConstructionPlan` trực tiếp 1:1 từ `scene.formation.steps` do Dynamic Planner / PresentationStepGraph
+ * phát hành (`diagnostics.dynamic_planner_used === true`), tuyệt đối không gộp hay phá vỡ cấu trúc bước đã chứng minh.
+ */
+function buildDynamicPresentationPlan(scene: Scene3D, rawScene: Scene3D): PedagogicalConstructionPlan {
+  const byId = new Map(scene.objects.map((o) => [o.id, o]));
+  const fSteps = scene.formation?.steps ?? [];
+  const stepIndexByObject = new Map<string, number>();
+  const dagEdges: PedagogicalDagEdge[] = [];
+
+  const steps: PedagogicalStepItem[] = fSteps.map((fst, idx) => {
+    const rawEventIdx = scene.events.findIndex((ev) => ev.step_index === fst.step_index);
+    const anchor = rawEventIdx >= 0 ? rawEventIdx : Math.min(idx, Math.max(0, scene.events.length - 1));
+    const ev = scene.events[anchor];
+
+    const created = fst.created_ids ?? [];
+    const readouts = fst.readout_ids ?? [];
+    const focused = fst.focus_ids ?? [];
+    const highlighted = fst.highlighted_ids ?? [];
+    const reused = fst.reused_ids ?? fst.depends_on ?? [];
+
+    const targetIds = [
+      ...new Set([
+        ...created,
+        ...readouts,
+        ...(created.length === 0 && readouts.length === 0 ? [...focused, ...highlighted] : []),
+      ]),
+    ];
+    const prerequisiteIds = [...new Set(reused)];
+    const visibleIds = [...new Set([...(fst.visible_ids ?? []), ...readouts])];
+
+    let epistemicCategory: PedagogicalEpistemicCategory = "constructed";
+    let stepRole: PedagogicalStepRole = "construct_geometry";
+    if (idx === 0) {
+      epistemicCategory = "given";
+      stepRole = "identify_given";
+    } else if (fst.semantic_kind === "FINAL_RESULT" || readouts.length > 0 || ev?.semantic_kind === "FINAL_RESULT") {
+      epistemicCategory = "conclusion";
+      stepRole = "conclude_and_calculate";
+    } else if (
+      targetIds.some((id) => {
+        const obj = byId.get(id);
+        return Boolean(
+          obj
+          && (obj.display_group?.includes("auxiliary")
+            || obj.origin === "derived" && (obj.producer?.includes("project") || obj.producer?.includes("circumcenter") || obj.producer?.includes("perp"))),
+        );
+      })
+    ) {
+      epistemicCategory = "auxiliary";
+      stepRole = "identify_auxiliary";
+    } else if (
+      targetIds.some((id) => {
+        const obj = byId.get(id);
+        return Boolean(obj && (obj.type === "section" || obj.producer?.startsWith("section.") || obj.producer?.includes("intersect")));
+      })
+    ) {
+      epistemicCategory = "derived";
+      stepRole = "construct_intersection_or_section";
+    } else if (highlighted.length > 0 && created.length === 0 && readouts.length === 0) {
+      epistemicCategory = "derived";
+      stepRole = "deduce_relation";
+    }
+
+    const title = (fst.learner_text || ev?.learner_text || ev?.explanation || `Bước ${idx + 1}`).trim();
+    const stepProvenance: CanonicalMathProvenance =
+      epistemicCategory === "given" ? "GIVEN" : "DERIVED_VERIFIED";
+    const asText = (v: unknown): string => {
+      if (typeof v === "string") return v.trim();
+      if (Array.isArray(v)) {
+        return v
+          .filter((x): x is string => typeof x === "string" && x.trim().length > 0)
+          .join("; ")
+          .trim();
+      }
+      return "";
+    };
+    const whatText = asText(fst.step_summary?.what) || title;
+    const stepGoal = resolveStepGoalKind(scene, anchor, {
+      stepRole,
+      epistemicCategory,
+      targetIds,
+      title,
+      operation: whatText,
+    });
+    const premise = (
+      asText(fst.step_summary?.validity)
+      || (idx === 0
+        ? "Các đối tượng ban đầu xuất phát từ giả thiết đã kiểm chứng của đề bài."
+        : "Suy ra trực tiếp từ các đối tượng và chứng chỉ hình học ở bước trước.")
+    );
+    const nextUseText = asText(fst.step_summary?.next_use);
+    const resultText = asText(fst.step_summary?.result);
+    const subtitle = nextUseText || resultText;
+    const detailedEvidence = [
+      asText(fst.step_summary?.validity),
+      resultText,
+      ...(fst.preconditions ?? []),
+      ...(fst.verification_refs ?? []),
+    ].filter((x): x is string => typeof x === "string" && x.trim().length > 0);
+
+    const linkedParents = new Set<number>();
+    for (const pid of prerequisiteIds) {
+      const parentIdx = stepIndexByObject.get(pid);
+      if (parentIdx !== undefined && parentIdx < idx && !linkedParents.has(parentIdx)) {
+        linkedParents.add(parentIdx);
+        dagEdges.push({ from: parentIdx, to: idx, reason: "prerequisite_object" });
+      }
+    }
+    if (idx > 0 && linkedParents.size === 0) {
+      dagEdges.push({ from: idx - 1, to: idx, reason: "sequence" });
+    }
+    for (const tid of targetIds) {
+      if (!stepIndexByObject.has(tid)) {
+        stepIndexByObject.set(tid, idx);
+      }
+    }
+
+    const fallbackNarration: PedagogicalStepNarration = {
+      actionTitle: title,
+      conciseRationale: premise,
+      detailedEvidence: detailedEvidence.length > 0 ? detailedEvidence : [title],
+    };
+
+    const item: PedagogicalStepItem = {
+      index: idx,
+      startAnchor: anchor,
+      anchor,
+      label: title,
+      title,
+      subtitle,
+      targetIds,
+      prerequisiteIds,
+      operation: whatText,
+      premise,
+      visibleIds,
+      epistemicCategory,
+      categoryLabel: PEDAGOGICAL_CATEGORY_LABELS[epistemicCategory],
+      stepRole,
+      stepRoleLabel: PEDAGOGICAL_STEP_ROLE_LABELS[stepRole],
+      stepGoal,
+      stepGoalLabel: STEP_GOAL_LABELS_INTERNAL[stepGoal],
+      provenance: stepProvenance,
+      narration: fallbackNarration,
+    };
+    return item;
+  });
+
+  const goalCompletion = buildGoalCompletionSummary(scene, steps);
+  const outScene = rawScene === scene ? scene : scene;
+  return {
+    scene: outScene,
+    steps,
+    dagEdges,
+    reordered: false,
+    goalCompletion,
+  };
+}
+
+/**
  * Xây dựng kế hoạch dựng hình sư phạm tổng quát dựa trên đồ thị phụ thuộc tôpô (DAG, §3):
  * - Tách biệt thứ tự thực thi của Engine/Planner với thứ tự giảng dạy cho học sinh:
  *   không có đối tượng nào xuất hiện hoặc được sử dụng trước khi các đối tượng tiên quyết (đáy, khối mang cạnh,
@@ -16914,7 +17075,7 @@ export function buildPedagogicalConstructionPlan(
     : rawScene.objects;
   const { objects: normObjs, changed: didNormalizeCurvedApex } = normalizeCurvedApexObjects(filteredObjs);
   const normIdSet = new Set(normObjs.map((o) => o.id));
-  const hasStaleFormation = Boolean(
+  const hasStaleFormation = !isDynamicPlannerScene(rawScene) && Boolean(
     rawScene.formation
     && rawScene.events.some(
       (ev, k) =>
@@ -16948,6 +17109,18 @@ export function buildPedagogicalConstructionPlan(
           }
         : rawExactOrigin,
     );
+  }
+
+  if (isDynamicPlannerScene(cleanInput) && (cleanInput.formation?.steps?.length ?? 0) >= 2) {
+    const dynPlan = buildDynamicPresentationPlan(cleanInput, rawScene);
+    targetCache.set(rawScene, { plan: dynPlan, hybrid: currentHybrid, sig: rawSig });
+    if (cleanInput !== rawScene) {
+      targetCache.set(cleanInput, { plan: dynPlan, hybrid: currentHybrid, sig: sceneCacheSignature(cleanInput) });
+    }
+    if (rawExactOrigin !== rawScene && !hadSubEntities && rawExactOrigin.events.length === rawScene.events.length) {
+      targetCache.set(rawExactOrigin, { plan: dynPlan, hybrid: currentHybrid, sig: sceneCacheSignature(rawExactOrigin) });
+    }
+    return dynPlan;
   }
 
   if (cleanInput.events.length === 0) {

@@ -1,0 +1,46 @@
+{
+  "schema_version": "session2-model2-artifact-compatibility-audit/1",
+  "generated_at": "2026-11-30T13:39:53.645794+00:00",
+  "artifact_path": "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-v3_s1.json",
+  "artifact_sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa",
+  "schema_version_in_artifact": "construction-policy-artifact/1",
+  "feature_schema_in_artifact": "construction-policy-features/1",
+  "model_id": "axo-construction-policy@v3_s1",
+  "has_explicit_feature_dim_key": false,
+  "feature_dim_key_value": null,
+  "actual_input_feature_dim": 69,
+  "weight_vector_w_len": 69,
+  "scalar_intercept_b": 6.004475536644593e-12,
+  "parameter_count_reported": 70,
+  "prior_figure_reconciliation": {
+    "reported_70_confusion": "parameter_count is 70 (= 69 weights + 1 scalar bias intercept b), NOT 70 input features.",
+    "reported_null_explanation": "artifact JSON omits top-level 'feature_dim' key, so .get('feature_dim') returned None/null.",
+    "reported_68_explanation": "Wave 2 regression prose miscounted 68 instead of len(feature_names)=69."
+  },
+  "feature_group_breakdown": {
+    "op_prefix": 23,
+    "cat_prefix": 6,
+    "goal_prefix": 14,
+    "rel_prefix": 10,
+    "scalar_features": 16
+  },
+  "artifact_operator_contract": "dd2bb4efebf760a4",
+  "current_operator_contract": "a6dd514b48a50638",
+  "current_feature_dim": 86,
+  "validation_result": {
+    "load_failed_closed": true,
+    "error_code": "INCOMPATIBLE_FEATURE_SCHEMA",
+    "error_detail": "construction-policy-features/1"
+  },
+  "fallback_runtime_verification": {
+    "probe_case_id": "S4-01",
+    "trained_policy_loaded": false,
+    "load_failure": "INCOMPATIBLE_FEATURE_SCHEMA",
+    "planner_status": "GOAL_VERIFIED",
+    "answer_matches_m0": true,
+    "graph_sha256_matches_m0": true,
+    "answer": "a√3"
+  },
+  "requires_offline_retrain_after_integration": true,
+  "weights_modified_or_padded": false
+}

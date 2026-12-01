@@ -1,0 +1,48 @@
+{
+  "schema_version": "session2-fresh-structural-evaluation-manifest/1",
+  "generated_at": "2026-11-30T19:12:13.038569+00:00",
+  "research_subject_commit": "092e05d007d6cf8d7724ec8297524be6956b3fa0",
+  "evaluation_track": "STRUCTURED_PLANNER_EVALUATION",
+  "strictly_separated_from_vietnamese_benchmark": true,
+  "provenance": "Synthetic structural generator over 11 non-unit / non-orthogonal coordinate families (F22..F32), disjoint from historical 701 and Vi-138 (NOT external teacher-authored benchmark).",
+  "dataset_sha256": "0053bfc9703e2731d70ef65d183e5bcfd8f9825376b65e8c7ab751a5b807647c",
+  "splits_manifest_sha256": "2e3114d5314ef38f00f623d1855952b03a059d96693fa5e55be9699d231a8be4",
+  "totals": {
+    "total_fresh_problems": 144,
+    "positive_fresh_problems": 132,
+    "negative_fresh_probes": 12,
+    "negative_refused": 12,
+    "families_covered": 11,
+    "distinct_structural_groups_positive": 44,
+    "fresh_dev": {
+      "problems": 66,
+      "structural_groups": 22,
+      "rankable_decision_states": 95,
+      "difficulty_tiers": {
+        "hard": 29,
+        "easy": 14,
+        "medium": 23
+      }
+    },
+    "fresh_final_held_out": {
+      "problems": 66,
+      "structural_groups": 22,
+      "rankable_decision_states": 89,
+      "difficulty_tiers": {
+        "hard": 28,
+        "medium": 22,
+        "easy": 16
+      }
+    }
+  },
+  "leakage_and_overlap_audit": {
+    "shared_problem_ids_with_historical_701": 0,
+    "shared_structural_groups_with_historical_701": 0,
+    "shared_solid_instances_with_historical_701": 0,
+    "shared_root_state_sigs_with_historical_701": 0,
+    "shared_root_state_sigs_dev_vs_held_out": 0,
+    "shared_structural_groups_dev_vs_held_out": 0,
+    "vietnamese_138_text_overlap": 0,
+    "ZERO_LEAKAGE_VERIFIED": true
+  }
+}

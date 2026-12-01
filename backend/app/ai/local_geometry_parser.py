@@ -1654,9 +1654,9 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
                 builder._primary_notation = not_str
                 mapped_fact = True
 
-    # 1d. Tetrahedron: "Cho (hình|khối) tứ diện (đều )?OABC" or the apex-dotted "tứ diện O.ABC" (/13)
+    # 1d. Tetrahedron: "Cho (hình|khối) tứ diện (đều|vuông)? OABC" or the apex-dotted "tứ diện O.ABC" (/13)
     m_tet = re.search(
-        rf"(?P<lead>{_SOLID_LEAD}\s+)?(?P<core>(?:(?:hình|khối)\s+)?tứ\s+diện(?:\s+(?P<reg>đều))?\s+(?P<pts>{_PT}\.{_PTS3}|{_PTS4}))(?![\w'.])",
+        rf"(?P<lead>{_SOLID_LEAD}\s+)?(?P<core>(?:(?:hình|khối)\s+)?tứ\s+diện(?:\s+(?P<reg>đều)|(?P<vuong>\s+vuông))?\s+(?P<pts>{_PT}\.{_PTS3}|{_PTS4}))(?![\w'.])",
         ctext_norm,
         re.IGNORECASE | re.UNICODE,
     )
@@ -1676,7 +1676,12 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         builder._primary_solid_id = sid
         builder._primary_solid_type = "pyramid"
         builder._primary_notation = not_str
-        if m_tet.group("reg"):
+        if m_tet.group("vuong"):
+            for la, lb in (([pts[0], pts[1]], [pts[0], pts[2]]), ([pts[0], pts[1]], [pts[0], pts[3]]), ([pts[0], pts[2]], [pts[0], pts[3]])):
+                builder.premises.append(
+                    {"kind": "perpendicular_lines", "args": {"line1": la, "line2": lb}, "quote": q_solid, "solid_id": sid}
+                )
+        elif m_tet.group("reg"):
             m_side = re.search(
                 rf"cạnh\s+(?:bằng\s+|là\s+|=\s*)?(?P<val>{_VAL}){_OPT_LEN_UNIT_TAIL}",
                 ctext_norm,
@@ -1980,7 +1985,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
 
     # 1h. Inscribed / Circumscribed Spheres (`Gọi (S) là mặt cầu ...`, `Gọi I là tâm mặt cầu nội tiếp ...`)
     for m_sph_rel in re.finditer(
-        rf"Gọi\s+\((?P<name>{_PT})\)\s+là\s+mặt\s+cầu(?:\s+có\s+tâm\s+(?P<center>{_PT}))?\s+(?P<rel>ngoại\s+tiếp|nội\s+tiếp)\s+(?:hình\s+chóp|khối\s+chóp|hình\s+lập\s+phương|khối\s+lập\s+phương|hình\s+lăng\s+trụ|lăng\s+trụ)\s+(?P<target>{_PT}\.{_PTS3_6}|{_PTS3_6}\.{_PTS3_6})",
+        rf"Gọi\s+\((?P<name>{_PT})\)\s+là\s+mặt\s+cầu(?:\s+có\s+tâm\s+(?P<center>{_PT}))?\s+(?P<rel>ngoại\s+tiếp|nội\s+tiếp)\s+(?:hình\s+chóp|khối\s+chóp|hình\s+lập\s+phương|khối\s+lập\s+phương|hình\s+lăng\s+trụ|khối\s+lăng\s+trụ|lăng\s+trụ|hình\s+hộp(?:\s+chữ\s+nhật)?|khối\s+hộp(?:\s+chữ\s+nhật)?|tứ\s+diện(?:\s+(?:đều|vuông))?)\s+(?P<target>{_PT}\.{_PTS3_6}|{_PTS3_6}\.{_PTS3_6}|{_PTS4})",
         ctext_norm,
         re.IGNORECASE | re.UNICODE,
     ):
@@ -1988,7 +1993,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         sname = f"({m_sph_rel.group('name')})"
         rel_kind = "circumscribes" if "ngoại" in m_sph_rel.group("rel").lower() else "inscribed_in"
         target_not = m_sph_rel.group("target")
-        target_sid = next((s["solid_id"] for s in builder.solids if s["notation"] == target_not), builder._primary_solid_id)
+        target_sid = next((s["solid_id"] for s in builder.solids if s["notation"].replace(".", "") == target_not.replace(".", "")), builder._primary_solid_id)
         sph_sid = f"sph_{len(builder.solids)}"
         sph_spec: dict[str, Any] = {
             "solid_id": sph_sid,
@@ -2005,7 +2010,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         mapped_fact = True
 
     for m_sph_ctr in re.finditer(
-        rf"Gọi\s+(?P<center>{_PT})\s+là\s+tâm\s+mặt\s+cầu\s+(?P<rel>ngoại\s+tiếp|nội\s+tiếp)\s+(?:hình\s+chóp|khối\s+chóp|hình\s+lập\s+phương|hình\s+lăng\s+trụ|lăng\s+trụ)\s+(?P<target>{_PT}\.{_PTS3_6}|{_PTS3_6}\.{_PTS3_6})",
+        rf"Gọi\s+(?P<center>{_PT})\s+là\s+tâm\s+mặt\s+cầu\s+(?P<rel>ngoại\s+tiếp|nội\s+tiếp)\s+(?:hình\s+chóp|khối\s+chóp|hình\s+lập\s+phương|khối\s+lập\s+phương|hình\s+lăng\s+trụ|khối\s+lăng\s+trụ|lăng\s+trụ|hình\s+hộp(?:\s+chữ\s+nhật)?|khối\s+hộp(?:\s+chữ\s+nhật)?|tứ\s+diện(?:\s+(?:đều|vuông))?)\s+(?P<target>{_PT}\.{_PTS3_6}|{_PTS3_6}\.{_PTS3_6}|{_PTS4})",
         ctext_norm,
         re.IGNORECASE | re.UNICODE,
     ):
@@ -2013,7 +2018,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         cname = m_sph_ctr.group("center")
         rel_kind = "circumscribes" if "ngoại" in m_sph_ctr.group("rel").lower() else "inscribed_in"
         target_not = m_sph_ctr.group("target")
-        target_sid = next((s["solid_id"] for s in builder.solids if s["notation"] == target_not), builder._primary_solid_id)
+        target_sid = next((s["solid_id"] for s in builder.solids if s["notation"].replace(".", "") == target_not.replace(".", "")), builder._primary_solid_id)
         sph_sid = f"sph_{len(builder.solids)}"
         builder.solids.append(
             {
@@ -4552,22 +4557,62 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
             builder.math_goals.append(goal_entry)
         mapped_goal = True
 
-    # 7f. Volume goals:
-    # Supports single or compound ("Tính diện tích mặt cầu (S1), diện tích mặt cầu (S2) và thể tích khối lập phương ABCD.A'B'C'D'")
+    # 7f. Volume / Sphere goals:
+    # Supports single, compound, and direct "bán kính / diện tích / thể tích (của) (hình|khối|mặt) cầu ngoại tiếp ..."
+    _SPH_HOST_PAT = (
+        rf"(?:(?:hình|khối)\s+(?:chóp|lăng\s+trụ(?:\s+(?:đứng|tam\s+giác|tứ\s+giác|lục\s+giác|chữ\s+nhật))*|"
+        rf"lập\s+phương|hộp(?:\s+chữ\s+nhật)?)|tứ\s+diện(?:\s+(?:đều|vuông))?)"
+        rf"(?:\s+(?P<hnot>{_PT}\.{_PTS3_6}|{_PTS3_6}\.{_PTS3_6}|{_PTS4})|\s+đã\s+cho)?"
+    )
+
+    def _ensure_rel_sphere(sname: str | None, rel_word: str | None, host_not: str | None, q_full: str) -> tuple[str, str]:
+        if sname and sname in builder._sphere_by_notation:
+            return sname, builder._sphere_by_notation[sname]
+        if rel_word:
+            rel_kind = "circumscribes" if "ngoại" in rel_word.lower() else "inscribed_in"
+            host_sid = builder._primary_solid_id or "s"
+            if host_not:
+                matched_host = next(
+                    (s["solid_id"] for s in builder.solids if s.get("solid_type") != "sphere" and str(s.get("notation") or "").replace(".", "") == host_not.replace(".", "")),
+                    None,
+                )
+                if matched_host:
+                    host_sid = matched_host
+            existing_sph = next(
+                (s for s in builder.solids if s.get("solid_type") == "sphere" and s.get(rel_kind) == host_sid),
+                None,
+            )
+            if existing_sph is not None:
+                return existing_sph["notation"], existing_sph["solid_id"]
+            sph_sid = f"sph_{len(builder.solids)}"
+            builder.solids.append(
+                {
+                    "solid_id": sph_sid,
+                    "solid_type": "sphere",
+                    "notation": "()",
+                    rel_kind: host_sid,
+                    "quote": q_full,
+                }
+            )
+            builder._sphere_by_notation["()"] = sph_sid
+            return "()", sph_sid
+        if builder._sphere_by_notation:
+            return next(iter(builder._sphere_by_notation.items()))
+        return "I", "sph"
+
     for m_sph_area in re.finditer(
-        rf"diện\s+tích\s+mặt\s+cầu\s+(?P<sname>\({_PT}\))",
+        rf"diện\s+tích(?:\s+của)?\s+(?:hình|khối|mặt)\s+cầu(?:\s+(?P<sname>\({_PT}\))|\s+(?P<rel>ngoại\s+tiếp|nội\s+tiếp)\s+{_SPH_HOST_PAT})",
         ctext_norm,
         re.IGNORECASE | re.UNICODE,
     ):
-        sname = m_sph_area.group("sname")
-        sph_sid = builder._sphere_by_notation.get(sname, "sph")
         q_spa = _clean_quote(raw, ca, cb)
+        target_tok, sph_sid = _ensure_rel_sphere(m_sph_area.group("sname"), m_sph_area.groupdict().get("rel"), m_sph_area.groupdict().get("hnot"), q_spa)
         builder.math_goals.append(
             {
                 "goal_id": f"q{len(builder.math_goals) + 1}",
                 "kind": "measurement",
                 "goal_type": "area",
-                "target": {"solid": sname},
+                "target": {"solid": target_tok},
                 "solid_id": sph_sid,
                 "quote": q_spa,
             }
@@ -4575,20 +4620,12 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         mapped_goal = True
 
     for m_sph_rad in re.finditer(
-        rf"bán\s+kính\s+mặt\s+cầu(?:\s+(?:nội\s+tiếp|ngoại\s+tiếp)\s+(?:hình\s+chóp|khối\s+chóp|hình\s+lăng\s+trụ|hình\s+lập\s+phương)\s+{_PT}\.{_PTS3_6}|\s+(?P<sname>\({_PT}\)))",
+        rf"bán\s+kính(?:\s+của)?\s+(?:hình|khối|mặt)\s+cầu(?:\s+(?P<rel>ngoại\s+tiếp|nội\s+tiếp)\s+{_SPH_HOST_PAT}|\s+(?P<sname>\({_PT}\)))",
         ctext_norm,
         re.IGNORECASE | re.UNICODE,
     ):
-        sname = m_sph_rad.group("sname")
-        if sname and sname in builder._sphere_by_notation:
-            sph_sid = builder._sphere_by_notation[sname]
-            target_tok = sname
-        elif builder._sphere_by_notation:
-            target_tok, sph_sid = next(iter(builder._sphere_by_notation.items()))
-        else:
-            sph_sid = "sph"
-            target_tok = sname or "I"
         q_rad = _clean_quote(raw, ca, cb)
+        target_tok, sph_sid = _ensure_rel_sphere(m_sph_rad.group("sname"), m_sph_rad.groupdict().get("rel"), m_sph_rad.groupdict().get("hnot"), q_rad)
         builder.math_goals.append(
             {
                 "goal_id": f"q{len(builder.math_goals) + 1}",
@@ -4617,7 +4654,16 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
                 continue
         not_v = m_vol.group("not")
         k_v = m_vol.group("kind").lower()
-        if "cầu" in k_v and not_v and not_v in builder._sphere_by_notation:
+        tail_v = ctext_norm[m_vol.end("full") :]
+        m_sph_rel_v = (
+            re.match(rf"\s+(?P<rel>ngoại\s+tiếp|nội\s+tiếp)\s+{_SPH_HOST_PAT}", tail_v, re.IGNORECASE | re.UNICODE)
+            if "cầu" in k_v
+            else None
+        )
+        if "cầu" in k_v and m_sph_rel_v is not None:
+            q_sv = _clean_quote(raw, ca, cb)
+            _, sid_v = _ensure_rel_sphere(None, m_sph_rel_v.group("rel"), m_sph_rel_v.groupdict().get("hnot"), q_sv)
+        elif "cầu" in k_v and not_v and not_v in builder._sphere_by_notation:
             sid_v = builder._sphere_by_notation[not_v]
         elif not_v:
             sid_v = next(
@@ -4666,7 +4712,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         is_noun_phrase = not m_vol.group("full").lower().startswith("tính")
         q_v = (
             _clean_quote(raw, ca, cb)
-            if (is_multi_in_clause or is_noun_phrase)
+            if (is_multi_in_clause or is_noun_phrase or m_sph_rel_v is not None)
             else _clean_quote(raw, ca + m_vol.start("full"), ca + m_vol.end("full"))
         )
         builder.math_goals.append(
@@ -5038,6 +5084,36 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         )
         clause.classification = CLAUSE_MAPPED_GOAL
         return
+
+    # - Bracketed dihedral angle goal: "Tính (số đo) góc nhị diện [S, BC, A]"
+    for m_ang_dh in re.finditer(
+        rf"(?P<full>(?:(?:Tính|Tìm|Xác\s+định)\s+)?(?:số\s+đo\s+(?:của\s+)?)?góc\s+nhị\s+diện\s+\[\s*(?P<pa>{_PT})\s*,\s*(?P<edge>{_PTS2})\s*,\s*(?P<pb>{_PT})\s*\])",
+        ctext_norm,
+        re.IGNORECASE | re.UNICODE,
+    ):
+        if any(a <= m_ang_dh.start("full") < b for a, b in angle_spans):
+            continue
+        if re.match(rf"^\s*(?:=|bằng|là)\s*{_VAL}", ctext_norm[m_ang_dh.end("full"):], re.IGNORECASE | re.UNICODE):
+            continue
+        pa_dh = m_ang_dh.group("pa").strip()
+        edge_dh = _split_pts(m_ang_dh.group("edge"))
+        pb_dh = m_ang_dh.group("pb").strip()
+        if len(edge_dh) == 2 and len({pa_dh, *edge_dh}) == 3 and len({pb_dh, *edge_dh}) == 3:
+            q_dh = _clean_quote(raw, ca + m_ang_dh.start("full"), ca + m_ang_dh.end("full"))
+            req_deg_dh = bool(re.search(r"\b(?:theo|bằng|tính\s+bằng)\s+(?:đơn\s+vị(?:\s+góc)?\s+)?độ\b", m_ang_dh.group("full"), re.IGNORECASE))
+            angle_spans.append((m_ang_dh.start("full"), m_ang_dh.end("full")))
+            builder.math_goals.append(
+                {
+                    "goal_id": f"q{len(builder.math_goals) + 1}",
+                    "kind": "measurement",
+                    "goal_type": "angle",
+                    "target": {"plane1": [pa_dh, *edge_dh], "plane2": [pb_dh, *edge_dh]},
+                    "solid_id": builder._primary_solid_id,
+                    "quote": q_dh,
+                    **({"requested_unit": "deg"} if req_deg_dh else {}),
+                }
+            )
+            mapped_goal = True
 
     # - Angle between line(s) (named or with described endpoints via A3/NC-D2_E1) and plane(s):
     for m_ang in re.finditer(

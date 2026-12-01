@@ -1,0 +1,111 @@
+{
+  "schema_version": "session2-experience-data-readiness/1",
+  "generated_at": "2026-11-30T13:39:56.395325+00:00",
+  "prior_wave2_unpersisted_audit": {
+    "reported_rows": 1331,
+    "limitation": "Wave 2 used a single shared ExperienceLog and exported with constant case_id='session2_96_suite', problem_category='mixed_9_categories', goal_kind='multi_goal', and did not persist the JSONL file to disk."
+  },
+  "reconciled_per_case_attributed_dataset": {
+    "jsonl_path": "docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/receipts/experience_trajectories_96_attributed.jsonl",
+    "jsonl_sha256": "5dc382c4fbf78b9cd6c2f1c87abc4d2b08c4b262b35fb5e527ee9d4960beba53",
+    "total_records": 1451,
+    "independent_positive_cases_with_records": 76,
+    "problem_categories_covered": [
+      "angles_dihedral",
+      "circumscribed_spheres",
+      "dynamic_sections",
+      "parallel_skew_distances",
+      "plane_intersections",
+      "polyhedra_distances",
+      "slice1",
+      "slice2",
+      "slice3",
+      "slice4",
+      "solid_volume",
+      "triangle_centers"
+    ],
+    "goal_kinds_covered": [
+      "angle_line_plane",
+      "angle_lines",
+      "angle_plane_plane",
+      "circumscribed_sphere_radius",
+      "circumscribed_sphere_surface_area",
+      "circumscribed_sphere_volume",
+      "construct_intersection_line",
+      "construct_section",
+      "distance_planes",
+      "distance_point_plane",
+      "distance_skew_lines",
+      "section_area",
+      "segment_length",
+      "solid_volume"
+    ],
+    "unique_states": 403,
+    "unique_actions": 239,
+    "verified_terminal_outcomes": 214,
+    "unsuccessful_or_non_terminal_transitions": 1237,
+    "outcome_breakdown": {
+      "CHILD": 1200,
+      "DUPLICATE": 207,
+      "INVALID": 42,
+      "NOT_EVALUATED": 2
+    },
+    "duplicate_case_state_action_rows": 0,
+    "feature_vector_dim": 86,
+    "all_features_finite_and_86d": true,
+    "operator_coverage_count": 21,
+    "operators_observed": [
+      "op.circumscribed_sphere_polyhedron",
+      "op.common_perpendicular_skew_lines",
+      "op.connect_segment",
+      "op.construct_dihedral_linear_angle",
+      "op.deduce_line_perp_plane_two_lines",
+      "op.intersect_line_plane",
+      "op.intersect_planes",
+      "op.line_parallel_through_point",
+      "op.line_perp_plane_through_point",
+      "op.line_through_points",
+      "op.midpoint_segment",
+      "op.plane_through_line_parallel_line",
+      "op.plane_through_point_parallel_two_lines",
+      "op.plane_through_point_perp_line",
+      "op.plane_through_three_points",
+      "op.polyhedron_plane_section",
+      "op.project_point_to_line",
+      "op.project_point_to_plane",
+      "op.triangle_centroid",
+      "op.triangle_circumcenter",
+      "op.triangle_orthocenter"
+    ],
+    "goal_kind_coverage_count": 14,
+    "goal_kinds_observed": [
+      "angle_line_plane",
+      "angle_lines",
+      "angle_plane_plane",
+      "circumscribed_sphere_radius",
+      "circumscribed_sphere_surface_area",
+      "circumscribed_sphere_volume",
+      "construct_intersection_line",
+      "construct_section",
+      "distance_planes",
+      "distance_point_plane",
+      "distance_skew_lines",
+      "section_area",
+      "segment_length",
+      "solid_volume"
+    ],
+    "source_classification": "AUTHOR_CONSTRUCTED_INTERNAL_BENCHMARK_SYNTHETIC_TRACE",
+    "operator_contract_hash": "a6dd514b48a50638",
+    "wave1_verified_planning_traces_rows": 73
+  },
+  "leakage_and_split_governance": {
+    "cross_arm_shared_problem_warning": "Any future multi-arm logging shares underlying geometry problems across arms; trajectory-level random split would leak problem identity.",
+    "recommended_split_method": "GroupShuffleSplit / StratifiedGroupKFold grouped by (problem_family, canonical_base_solid_template, goal_kind)."
+  },
+  "readiness_distinctions": {
+    "TRACEABLE_EXPERIENCE_DATASET": "YES (persisted per-case attributed 14-field JSONL with SHA-256 receipt)",
+    "QUALITY_LABELED_DATASET": "YES (86-dim finite features + exact kernel terminal outcome + operator contract hash)",
+    "OFFLINE_RESEARCH_EXPLORATION_ELIGIBLE": "YES",
+    "TRAIN_AND_GENERALIZATION_EVIDENCE_READY": "NO_INSUFFICIENT_VOLUME_AND_NON_BLIND_79_POSITIVE_CASES"
+  }
+}
