@@ -1,72 +1,116 @@
 {
   "schema_version": "axo-final-full-t3-report/1",
-  "generated_at_utc": "2026-12-01T08:24:00Z",
+  "generated_at_utc": "2026-12-01T11:02:00Z",
   "campaign": "LOCAL-NATIVE ARCHITECTURE FINALIZATION & LEARNED CONSTRUCTION POLICY ADOPTION",
-  "status": "AWAITING_STEP_21_OWNER_MODEL2_PROMOTION_DECISION_BEFORE_CANDIDATE_165_FREEZE",
-  "candidate_165_frozen": false,
-  "final_full_t3_executed_on_frozen_165": false,
+  "status": "FINAL_FULL_T3_PASS_ON_FROZEN_CANDIDATE_165",
+  "candidate_165_frozen": true,
+  "freeze_target_commit": "584548dc0b33cc68f8c6612331741ff6a404d80c",
+  "freeze_manifest_commit": "5f6ffdfa7",
+  "final_full_t3_executed_on_frozen_165": true,
   "external_ai_calls": 0,
   "allow_live_ai": "0",
-  "note_on_truthfulness": "Full T3 over the frozen Candidate 165 subject cannot run until Owner resolves Step 21 (Option 1 Runtime-Adaptive V5 default vs Option 2 M0 default) and Steps 22-23 freeze Candidate 165. Below are the verified pre-Step-21 targeted and subsystem acceptance receipts executed during Phases A-M on WT3.",
-  "pre_gate_verified_receipts": {
-    "phase_a_baseline_164": {
-      "lock_cache_identity_verify": "PASS (CACHE_VERSION=164)",
-      "freeze_verify_historical": "PASS",
-      "baseline_commit": "6da4aeb102e5df69a2df8800e71670e9afd71032",
-      "rollback_tag": "rollback-pre-165-6da4aeb10"
+  "product_code_diff_between_freeze_and_t3_run2": 0,
+  "step_24_final_full_t3_receipts": {
+    "freeze_and_cache_identity_gates": {
+      "lock_cache_identity_verify": "PASS (CACHE_VERSION=165, 1ed4c7570bd4b95c...)",
+      "freeze_verify": "PASS (153 files, f8423d2a749ff48c...)",
+      "freeze_verify_historical": "PASS (commit 584548dc0, git_head_provenance=True)",
+      "archived_candidate_164_verify_historical": "PASS (commit 26c3e8672, 152 files)",
+      "evaluation_candidate_and_docs_pytest": "86 passed (7ffcbaa9e) -> 89 passed w/ test_current_state_identity.py (e22083487)"
     },
-    "phase_b_c_gemini_removal": {
-      "commit": "f00231a4a",
-      "pytest_collect_only": "15828/15837 collected (9 deselected), 0 errors",
-      "decommissioning_and_geometry_suites": "75 passed, 0 failed",
-      "batch_a_runtime_and_ingest": "85 passed across 4 suites + 6 passed (20/20 unified input cases)",
-      "frontend_admin_and_workspace_vitest": "8 passed",
-      "ast_and_source_gemini_scan": "0 forbidden imports, 0 Google API URLs, 0 key reads"
+    "backend_full_pytest_run_1_disclosed": {
+      "commit": "7ffcbaa9e",
+      "result": "15837 passed, 6 failed, 8 skipped, 9 deselected, 13 xfailed in 2172.92s",
+      "zero_product_bugs_in_backend_app": true,
+      "root_cause_of_6_failures": [
+        "1 expected pre-docs-sync failure: tests/test_current_state_identity.py still saw CACHE_VERSION **164** in docs/CURRENT_STATE.md before Step 25 sync",
+        "4 legacy pre-f00231a4a Gemini-removal test assertions in backend/tests/ not previously executed by full 15k suite (test_nlu_extraction_evaluation.py live_provider, test_image_first_local_ocr.py LiveVisionDisabledError, test_multi_problem_segmentation.py x2 LiveVisionDisabledError, test_local_first_image_ingestion_e2e.py _goi_provider patch instead of _LOCAL_OCR_BOUNDARY)",
+        "Resolved purely in test/docs files via commits 982a5601e and e22083487 with ZERO changes to frozen backend/app/ or Candidate 165 product hash"
+      ]
     },
-    "phase_d_model1_ablation_and_residuals": {
-      "commit": "47742a9f7",
-      "d144_tier3": "100/100 positive (ln_064, ln_082, ln_094, ln_099 closed), 44/44 negative safe refusal, 0 wrong-served",
-      "lfa_nf_12_tier3": "12/12 positive, 0 wrong-served",
-      "slm_v9_unseen_40_stratified": "30/30 positive, 10/10 negative, 0 wrong-served",
-      "prospective_28": "20/20 positive, 8/8 negative, 0 wrong-served"
-    },
-    "phase_e_f_g_model2_and_step_quality": {
-      "commit": "8a87bec5e",
-      "model2_v5_evidence_audit_424": "394/424 solved across dev/frozen_internal_holdout/structural_holdout; 30 unsolved classified cleanly",
-      "prospective_75": {
-        "Arm_A_M0": "72/75 solved, fp_exp_mean=6.375, full_p95=200.458ms, 41/41 multi-plan",
-        "Arm_B_V5_Full": "73/75 solved, 14/58/0 fp wins, full_p95=274.828ms (+37.1%)",
-        "Arm_C_Runtime_Adaptive_V5": "72/75 solved, 14/58/0 fp wins (sign_p=0.000122), fp_exp_mean=4.292 (-32.7%), full_p95=208.532ms (+4.0%), 41/41 multi-plan preserved, 100% answer invariant, 0 L0-L4 failures"
+    "backend_full_pytest_run_2_clean_tree": {
+      "commit": "e22083487",
+      "working_tree_clean": true,
+      "env": {
+        "ALGOSIM_DISABLE_DOTENV": "1",
+        "ALLOW_LIVE_AI": "0",
+        "GEMINI_API_KEY": ""
       },
-      "s2_48": "Arm_C 34/34 positive, 14/14 negative, 14/14 multi-plan preserved, 0 wrong-served",
-      "bridged_d144_dc_and_lfa12": "Arm_C 50/63 solved in construction bridge scope, 26 bridged_text_skipped_before_planner (20 D144_DC + 6 LFA12), 0 wrong-served",
-      "construction_step_quality": "5/5 goal-sensitivity pairs passed, 116/116 Scene3D scenes passed all 11 invariants",
-      "decision": "MODEL2_V5_SELECTIVE_ADOPTION_READY (Arm_C_Runtime_Adaptive_V5)"
+      "result": "15843 passed, 8 skipped, 9 deselected, 13 xfailed, 0 failed in 2245.18s",
+      "exit_code": 0
     },
-    "phase_h_corrective_learning_lifecycle": {
-      "commit": "cfa0aa99d",
-      "isolated_retraining_smoke": "loss 0.554492 -> 0.000701, 69-dim schema fail-closed, V5 rollback verified, 0 mutation of AxoV9/V5",
-      "pytest": "18 passed (test_verified_corrective_learning_lifecycle.py + test_cache_identity.py)"
+    "frontend_vitest_and_build": {
+      "vitest_pre_docs_sync_disclosed": "197/198 files (2336/2337) in 121.81s; sole failure src/code-index-sync.test.ts required indexing verify-offline-browser-acceptance.mjs in docs/CODE_INDEX.md",
+      "vitest_post_docs_sync_final": "198 passed (198), 2337 passed (2337) in 142.53s (exit 0)",
+      "npm_run_build": "vite v6.4.6 built in 5.61s (exit 0)"
     },
-    "phase_i_j_runtime_concurrency_and_offline_browser": {
-      "commit": "03e5f6c05",
-      "profile_b_8_of_8_passed": true,
-      "windows_m0": "parser+dc p95=514.65ms (32/32), slm+dc p95=5666.93ms (30/30), cache_hit 16/16",
-      "windows_adaptive_v5": "parser+dc p95=599.19ms (32/32, 64 m2 calls), slm+dc p95=8594.23ms (30/30), cache_hit 16/16",
-      "linux_4c_4g_netnone_m0": "parser+dc p95=742.45ms (32/32), slm+dc p95=7474.06ms (30/30), cache_hit 16/16",
-      "linux_4c_4g_netnone_adaptive_v5": "parser+dc p95=624.84ms (32/32, 64 m2 calls), slm+dc p95=7148.91ms (30/30), cache_hit 16/16, cgroup_peak_mb=1265.4",
-      "concurrency_c1_to_c32": "0 HTTP 500, 0 HTTP 429, 0 wrong-served, student_isolation_ok=true, recovery 200/200",
-      "frontend_build_and_vitest": "npm run build 7.85s + 2 Vitest files 11/11 passed",
-      "offline_playwright_e2e": "19/19 flows PASS, ext_cdn=0, ext_ai=0, blocked=0, Flows 17-18 PDF/DOCX 200, Flow 19 image-no-OCR 503 LOCAL_ONLY_CLOUD_VISION_DISABLED"
+    "post_freeze_offline_playwright_e2e": {
+      "artifact": "OFFLINE_BROWSER_ACCEPTANCE.json",
+      "flows_passed": "19/19",
+      "external_cdn_calls": 0,
+      "external_ai_calls": 0,
+      "blocked_external_requests": 0,
+      "total_browser_requests": 88,
+      "page_errors_count": 0,
+      "console_errors_before_expected_503_flows": 0,
+      "console_errors_total_expected_503": 3,
+      "console_errors_root_cause": "All 3 console errors are Chromium HTTP 503 network log messages from intentional negative tests: 1 in flow_16_expected_503_banner and 2 in flow_19_expected_503_image_no_ocr (/api/image/extract + /api/input/prepare). Flows 1-15 have 0 console errors.",
+      "flow_02_model2_policy": {
+        "mode": "trained_policy",
+        "loaded": true,
+        "load_failure": null,
+        "model_id": "axo-construction-policy@v5",
+        "artifact_sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+        "policy_calls": 2,
+        "switch_or_fallback": "SWITCH_TO_M0_AFTER_FIRST_PLAN",
+        "m0_restart": false
+      }
     },
-    "phase_k_l_artifacts_and_traces": {
-      "commit": "beb4e4751",
-      "artifact_readiness": "phase_k_passed=true, backup/restore PASS, EXTERNAL_BACKUP_NOT_CONFIGURED, base_hf_local_dir=MISSING, v9_trainer_state=MISSING, 5/5 fault/rollback drills passed, Docker restart/recreate drill passed",
-      "scientific_traces": "12/12 Prospective-75 categories x 19 fields + Integrated Gradients m=32, 100% L0-L4 passed"
+    "deterministic_demo_and_artifact_drills": {
+      "replay_demo_cases": "DEMO_REPLAY_PASS=5/5, REDUCED_CHAIN_CASES=1/1 (0 API calls)",
+      "manage_model_artifacts_verify_backup_restore": "PASS (all 4 SHA-256 verified, originals_modified=false, temp_dir_cleaned=true, external_backup_status=EXTERNAL_BACKUP_NOT_CONFIGURED, V3_S1 fail-closed)"
     },
-    "phase_m_publication_safety": {
+    "unoverridden_default_profile_b_and_docker": {
+      "zero_manual_axo_or_route_env_overrides": true,
+      "windows_default_http": {
+        "cache_version": "165",
+        "warmup_model2_policy_mode": "trained_policy",
+        "warmup_model2_loaded": true,
+        "parser_plus_dc_32": "32/32 served, 32/32 EQUIVALENT, p50=159.05ms, p95=586.44ms (<=850ms PASS), m2_calls=64, switch_after_first_plan=24, 0 wrong",
+        "cache_hit_16": "16/16 hits, p50=48.13ms, p95=55.92ms",
+        "model1_plus_dc_30": "30/30 served, 30 SLM invoked, cold_first=7980.25ms, warm p50=5070.98ms, p95=5646.93ms (<=10000ms PASS)",
+        "phase_i_windows_slm_dc_overhead_disclosure": "Pre-freeze Phase I run measured Windows Adaptive V5 SLM+DC p95=8594.23ms vs M0 5666.93ms under host contention; both are disclosed honestly and both pass Profile B <=10000ms.",
+        "rollback_off_parity": "ln_004 with AXO_MODEL2_ADVISOR_MODE=off -> policy_calls=0, mode=off, exact answer matches default (32/3 a^3)",
+        "stall_switch_observed": "P75_47_mg_rtri under default effective_advisor_mode(None)==trained_policy -> policy_calls=24, m0_restart=true, switch_or_fallback=SWITCH_TO_M0_ON_STALL, SEARCH_RESOURCE_LIMIT"
+      },
+      "linux_docker_default_http": {
+        "image": "axo-backend-c165:model1",
+        "base_production_image": "axo-backend-c165:prod (clean --no-cache build, 0 Gemini SDKs in 35 pip packages, libgomp1 14.2.0-19 verified)",
+        "container_spec": "--rm --cpus=4 --memory=4g --network none (GGUF mounted read-only at /models/Qwen3-0.6B-AxoV9-Q4_K_M.gguf)",
+        "cache_version": "165",
+        "gemini_sdk_packages": 0,
+        "pip_packages_count": 35,
+        "libgomp1": "install ok installed 14.2.0-19",
+        "warmup_model2_policy_mode": "trained_policy",
+        "warmup_model2_loaded": true,
+        "parser_plus_dc_32": "32/32 served, 32/32 EQUIVALENT, p50=164.95ms, p95=589.72ms (<=750ms PASS), m2_calls=64, switch_after_first_plan=24, 0 wrong",
+        "cache_hit_16": "16/16 hits, p50=44.07ms, p95=74.41ms",
+        "model1_plus_dc_30": "30/30 served, 30 SLM invoked, cold_first=13327.87ms, warm p50=6118.21ms, p95=6872.83ms (<=11000ms PASS)",
+        "cgroup_peak_mb": 1323.8,
+        "leftover_wt3_containers": 0,
+        "leftover_llama_server_processes": 0
+      }
+    },
+    "publication_safety_boundary": {
       "campaign_range_6da4aeb10_to_head": "PASS (0 violations)",
-      "head_and_main_range": "BLOCKED (336 pending_exception lines on --head; 39 PENDING_OWNER_DECISION in publication_exceptions.json)"
+      "head_main_and_origin_main": "BLOCKED (39 PENDING_OWNER_DECISION in publication_exceptions.json [17 OWNER_APPROVED_ON_ORIGIN_MAIN, 10 PENDING_ON_ORIGIN_MAIN, 12 BRANCH_ONLY] + historical blob 32ee88c2 in 11f3e633)"
     }
+  },
+  "pre_freeze_campaign_evidence": {
+    "phase_d_model1_ablation": "D-144 100/100+44/44, lfa_nf_12 12/12, SLM_V9_UNSEEN_40_STRATIFIED 30/30+10/10, Prospective-28 20/20+8/8, 0 wrong-served",
+    "phase_e_f_g_model2_and_step_quality": "V5 audit 394/424; Prospective-75 Arm C 72/75 (14/58/0 fp wins, sign_p=0.000122, fp_exp -32.7%, full_p95 +4.0%, 41/41 multi-plan, 100% invariant; unsolved: P75_23_int_mid_sq, P75_34_proj_cuboid_foot, P75_47_mg_rtri); S2_48 34/34+14/14; Bridged 50/63 (26 skips + 13 unsolved ln_057..ln_063 & lfa_nf_04..09); Scene3D 5/5 goal pairs + 116/116 scenes",
+    "phase_h_corrective_lifecycle": "loss 0.554492->0.000701, 69-dim rejected fail-closed, 0 mutation of AxoV9/V5, 18/18 pytest PASS",
+    "phase_i_concurrency_c1_to_c32": "0 HTTP 500, 0 HTTP 429, 0 wrong-served, student_isolation_ok=true, recovery 200/200",
+    "phase_k_l_artifacts_and_traces": "artifact_readiness PASS incl. Docker restart/recreate; 12x19-field traces + IG m=32 + 100% L0-L4"
   }
 }

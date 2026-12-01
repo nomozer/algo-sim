@@ -1,39 +1,47 @@
-# Agent Handoff State — Step 21 Owner Decision Checkpoint
+# Agent Handoff State — Candidate 165 Finalized & Ready for Owner Release Security / Merge Decisions
 
 - **Campaign:** `LOCAL-NATIVE ARCHITECTURE FINALIZATION & LEARNED CONSTRUCTION POLICY ADOPTION`
 - **Repository Root (Worktree):** `.superpowers/worktrees/simulation-intent-slm-recovery` (WT3 ONLY)
 - **Branch:** `feat/axo-coordinated-hybrid-integration`
 - **Baseline & Rollback:** `6da4aeb10` · tag `rollback-pre-165-6da4aeb10`
-- **Status:** Steps `1`–`20` complete and verified; **PAUSED at Step 21 Owner Model 2 Adoption Decision Checkpoint**. Steps `22`–`25` await Owner response.
+- **Status:** **Steps 1–25 COMPLETE (`CANDIDATE 165 FROZEN & FINAL FULL T3 PASS`)**. **HOLDING BEFORE MERGE/PUSH** (`PUBLICATION_READY = BLOCKED` pending Owner security disposition; zero auto-merge, zero auto-push).
 
 ---
 
-## 1. Committed Phase History on WT3 (Above `6da4aeb10`)
+## 1. Committed Campaign Lineage Above `6da4aeb10`
 
-1. `f00231a4a` — Phases A, B, C, E (`baseline_164`, Gemini removal, cloud route retirement, local compatibility, architecture spec, Model 2 V5 evidence audit)
-2. `47742a9f7` — Phase D (`LOCAL_MODEL1_QUALITY_REPORT.json` — `D-144` `100/100` + `44/44`, `SLM_V9_UNSEEN_40_STRATIFIED` `30/30` + `10/10`, `Prospective-28` `20/20` + `8/8`, `lfa_nf_12` `12/12`, `0` wrong-served)
-3. `8a87bec5e` — Phases F & G (`MODEL2_ADOPTION_DECISION.json` `SELECTIVE_ADOPTION_READY` via `Arm_C_Runtime_Adaptive_V5`, `CONSTRUCTION_STEP_QUALITY_REPORT.json` `5/5` pairs + `116/116` Scene3D 11-invariant pass, reserved-point fix)
-4. `cfa0aa99d` — Phase H (`verified_corrective_lifecycle.py` + `VERIFIED_CORRECTIVE_LEARNING_LIFECYCLE.md` + `18` pytest pass)
-5. `03e5f6c05` — Phases I & J (`LOCAL_RUNTIME_ACCEPTANCE.json` `8/8` Profile B pass on Windows & Linux Docker `--cpus=4 --memory=4g --network none` + `c=1..32` concurrency; `OFFLINE_BROWSER_ACCEPTANCE.json` `19/19` flows pass, `ext_cdn=0`, `ext_ai=0`)
-6. `beb4e4751` — Phases K & L (`MODEL_ARTIFACT_READINESS_REPORT.json` `phase_k_passed=true` incl. Docker restart/recreate; `SCIENTIFIC_CONSTRUCTION_METHOD_SPEC.md`; `CONSTRUCTION_EXECUTION_TRACES.json` `12` x 19-field traces + IG `m=32`; `SCIENTIFIC_REPRODUCIBILITY_REPORT.md`)
-7. Step E commit (immediately following) — Phase M (`PUBLICATION_OWNER_DECISION_PACKAGE.md`) + Step 21 Owner Gate Deliverables (`#20`–`#25`).
+1. `f00231a4a` — Phases B, C, E (`gemini.py` deleted, cloud routes fail-closed HTTP `503 INVALID_HYBRID_ROUTE_MODE`, `LocalImageOcrBoundary`, `MODEL2_V5_EVIDENCE_AUDIT.json`)
+2. `47742a9f7` — Phase D (`D-144 100/100 + 44/44`, `lfa_nf_12 12/12`, `Unseen-40 30/30 + 10/10`, `Prospective-28 20/20 + 8/8`, `0` wrong-served)
+3. `8a87bec5e` — Phases F & G (`Arm_C_Runtime_Adaptive_V5` gate sweep + `CONSTRUCTION_STEP_QUALITY_REPORT.json` `5/5` pairs + `116/116` Scene3D 11 invariants)
+4. `cfa0aa99d` — Phase H (`verified_corrective_lifecycle.py` + `18` pytest pass)
+5. `03e5f6c05` — Phases I & J (`LOCAL_RUNTIME_ACCEPTANCE.json` `8/8` Profile B + `c=1..32` concurrency; `OFFLINE_BROWSER_ACCEPTANCE.json` `19/19`, `ext_cdn=0`, `ext_ai=0`)
+6. `beb4e4751` — Phases K & L (`MODEL_ARTIFACT_READINESS_REPORT.json` + Docker restart/recreate; `12` x 19-field traces + IG `m=32`)
+7. `1a1efe88d` — Phase M & Step 21 Owner Gate Deliverables
+8. `18c13ccb1` — Step 22 (`Arm_C_Runtime_Adaptive_V5` source default promotion, `CACHE_VERSION = "165"`, `backend/Dockerfile` `libgomp1`, clean Docker images `axo-backend-c165:prod` / `axo-backend-c165:model1`)
+9. `215a243e7` — Step 23 Archive (`archive/prior-EVALUATION_CANDIDATE-164.json`)
+10. `584548dc0` / `5f6ffdfa7` / `7ffcbaa9e` — Candidate 165 clean freeze (`153` product files `f8423d2a749ff48c`, `CACHE_VERSION="165"`) + `needle3_worker.py` core diff test pin
+11. `982a5601e` — Legacy pre-`f00231a4a` vision/live test alignment (`backend/tests/` + `manage_model_artifacts.py`) after disclosing Full T3 Run #1 (`15,837/6`)
+12. `e22083487` — Pre-Run-2 canonical docs sync (`CURRENT_STATE **165**`, `CODE_INDEX` `verify-offline-browser-acceptance.mjs`) + `#19 PUBLICATION_OWNER_DECISION_PACKAGE.md`
+13. Step 25 final commit (immediately following) — Final Full T3 Run #2 (`15,843 passed, 0 failed`), `#20`–`#25`, `run.json`, and top-line doc receipts
 
 ---
 
-## 2. Step 21 Owner Decision Required
+## 2. Final Readiness Summary
 
-- **Option 1 (Recommended — Selective Default Promotion):** Set default construction policy to `Arm_C_Runtime_Adaptive_V5` (`AXO_MODEL2_ADVISOR_MODE="trained_policy"`, `AXO_MODEL2_POLICY_PATH="app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json"`, `AXO_MODEL2_POLICY_SHA256="bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb"`, `AXO_MODEL2_POLICY_FIRST_PLAN_ONLY="1"`, `AXO_MODEL2_POLICY_STALL_EXPANSIONS="24"`, `AXO_MODEL2_POLICY_SHARE_OPERATOR_RESULTS="1"`).
-- **Option 2 (Conservative):** Keep deterministic `M0` (`AXO_MODEL2_ADVISOR_MODE="off"`) as default, retaining Model 2 `V5` as pinned opt-in.
+- `GEMINI_RUNTIME_REMOVAL_COMPLETE = YES`
+- `LOCAL_NATIVE_ENGINEERING_READY = YES`
+- `MODEL2_V5_SELECTIVE_ADOPTION_READY = PROMOTED_DEFAULT_IN_CANDIDATE_165`
+- `SCIENTIFIC_REPRODUCIBILITY_READY = INTERNAL_REPRODUCIBILITY_YES_EXTERNAL_H1_NOT_MEASURED`
+- `PUBLICATION_READY = BLOCKED` (`39` `PENDING_OWNER_DECISION` + historical blob `32ee88c2`)
+- `PRODUCTION_RELEASE_READY = BLOCKED`
 
 ---
 
-## 3. Exact Resume Plan for Steps 22–25 (After Owner Decides)
+## 3. Immediate Next Owner & Session 2 Handoff Items
 
-1. **Step 22 (Final Configuration):** Apply Option 1 or Option 2 runtime default configuration cleanly in backend config/defaults, update tests verifying default `AXO_MODEL2_ADVISOR_MODE`, and bump `CACHE_VERSION = "165"`.
-2. **Step 23 (Candidate/Cache Finalization):**
-   - Run `backend/scripts/lock_cache_identity.py` (writes `CACHE_VERSION 165` lock pair).
-   - Archive Candidate 164 `docs/evaluation/semantic-benchmark/EVALUATION_CANDIDATE.json` -> `docs/evaluation/geometry/runs/local-native-finalization-learned-policy-adoption/archive/prior-EVALUATION_CANDIDATE-164.json`.
-   - Run `backend/scripts/freeze_evaluation_candidate.py --freeze` to create Candidate 165 and verify historical freezes (`--verify-historical`).
-   - Run `backend/scripts/refresh_pending_templates.py` **only once** if template snapshot refresh is required.
-3. **Step 24 (Final Full T3):** Execute complete T3 verification on the frozen Candidate 165 subject (full backend pytest, frontend Vitest + `npm run build`, Playwright E2E + WebGL, local-only acceptance, Model 2 runtime check, Linux Docker `--network none`, dependency audit, `lock_cache_identity.py --verify`, `check_publication_safety.py --range 6da4aeb10..HEAD`), and update `FINAL_FULL_T3_REPORT.json` & `FINAL_CANDIDATE_IDENTITY.json`.
-4. **Step 25 (Final Docs Sync & Handoff):** Update canonical docs (`docs/CURRENT_STATE.md`, `docs/AI_CONTEXT_BUNDLE.md` <= 300 lines, `docs/CODE_INDEX.md`, `docs/OPEN_ISSUES.md`, `docs/ROADMAP.md`, `docs/EVIDENCE_INDEX.md`, run `run.json`) preserving all `test_docs_information_architecture.py` invariants without touching historical evidence or auto-merging/pushing.
+1. **Owner Release Security Disposition ([PUBLICATION_OWNER_DECISION_PACKAGE.md](PUBLICATION_OWNER_DECISION_PACKAGE.md)):** Review the `39` pending exceptions (`17` already owner-approved on `origin/main` `07c7a705c`, `10` pending on `origin/main` incl. `backend/.env.example`, `12` branch-only logs) and historical blob `32ee88c2` (`run_linux_arm.sh` in `11f3e633`) before authorizing merge/push via the Section 5 runbook.
+2. **External Ops:** Configure off-host artifact backup (`EXTERNAL_BACKUP_NOT_CONFIGURED`); verify production deployment image includes `libgomp1` (`axo-backend-c165:prod`).
+3. **Session 2 Geometry Capability Backlog (Unchanged in Candidate 165):**
+   - `Bridged_D144_DC_and_LFA12` (`50/63` solved): `26` pre-planner bridge skips (`BRIDGE_QUOTE_NOT_IN_SOURCE` ×18, `BRIDGE_UNGROUNDED_VALUE` ×4, `BRIDGE_SOURCE_PREMISE_UNREAD` ×2, `NO_LOCAL_PAYLOAD` ×1, `BRIDGE_CONDITIONAL_CLAUSE` ×1) and `13` planner unsolved (`ln_057..ln_063` `orthogonal_projections` `MISSING_PRECONDITION`; `lfa_nf_04..09` curved cone/cylinder/sphere outside polyhedral planner domain, already served via Route D).
+   - `Prospective-75` (`72/75` solved under `Arm C`): `P75_23_int_mid_sq` (`NO_PLAN_FOUND_WITHIN_BUDGET`/`UNVERIFIED_CONSTRUCTION`), `P75_34_proj_cuboid_foot` (`NO_PLAN_FOUND_WITHIN_BUDGET`), and `P75_47_mg_rtri` (`SEARCH_RESOURCE_LIMIT` after stalling at 24 expansions -> `SWITCH_TO_M0_ON_STALL`).
+4. **Independent Pedagogical Validation:** Execute preregistered external `H-1` study (`EXTERNAL_INDEPENDENT_VALIDATION = NOT_MEASURED`).

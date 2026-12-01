@@ -1,17 +1,23 @@
 {
   "schema_version": "axo-final-default-adoption-decision-matrix/1",
-  "generated_at_utc": "2026-12-01T08:24:00Z",
+  "generated_at_utc": "2026-12-01T11:02:00Z",
   "campaign": "LOCAL-NATIVE ARCHITECTURE FINALIZATION & LEARNED CONSTRUCTION POLICY ADOPTION",
+  "owner_step_21_decision": "Option 1 Approved: Selective Default Promotion using Arm_C_Runtime_Adaptive_V5 (Arm_B_V5_Full rejected)",
   "external_ai_calls": 0,
-  "active_config_on_head_before_step_21": {
+  "active_config_on_head_after_step_22": {
     "HYBRID_ROUTE_MODE": "local-only-scoped",
     "AXO_DYNAMIC_CONSTRUCTION_MODE": "experimental",
     "AXO_CONSTRUCTION_SEARCH_ENGINE": "optimized",
     "AXO_CONSTRUCTION_EXECUTION": "process",
-    "AXO_MODEL2_ADVISOR_MODE": "off",
+    "AXO_MODEL2_ADVISOR_MODE": "trained_policy",
+    "AXO_MODEL2_POLICY_PATH": "app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json",
+    "AXO_MODEL2_POLICY_SHA256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+    "AXO_MODEL2_POLICY_FIRST_PLAN_ONLY": "1",
+    "AXO_MODEL2_POLICY_STALL_EXPANSIONS": "24",
+    "AXO_MODEL2_POLICY_SHARE_OPERATOR_RESULTS": "1",
     "AXO_CONSTRUCTION_ROUTES": "off",
     "ALLOW_LIVE_AI": "UNSET (default 0 / disabled)",
-    "CACHE_VERSION": "164"
+    "CACHE_VERSION": "165"
   },
   "component_decisions": {
     "gemini": {
@@ -57,12 +63,12 @@
       ]
     },
     "model2": {
-      "selected_status": "MODEL2_V5_SELECTIVE_ADOPTION_READY",
+      "selected_status": "PROMOTED_DEFAULT_IN_CANDIDATE_165",
       "MODEL2_V5_FULL_ADOPTION_READY": false,
-      "MODEL2_V5_SELECTIVE_ADOPTION_READY": true,
+      "MODEL2_V5_SELECTIVE_ADOPTION_READY": "PROMOTED_DEFAULT_IN_CANDIDATE_165",
       "MODEL2_V5_OPT_IN_ONLY": false,
-      "recommended_runtime_arm": "Arm_C_Runtime_Adaptive_V5",
-      "recommended_env_configuration": {
+      "promoted_runtime_arm": "Arm_C_Runtime_Adaptive_V5",
+      "active_default_env_configuration": {
         "AXO_MODEL2_ADVISOR_MODE": "trained_policy",
         "AXO_MODEL2_POLICY_PATH": "app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json",
         "AXO_MODEL2_POLICY_SHA256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
@@ -70,9 +76,9 @@
         "AXO_MODEL2_POLICY_STALL_EXPANSIONS": "24",
         "AXO_MODEL2_POLICY_SHARE_OPERATOR_RESULTS": "1"
       },
+      "m0_fallback_preserved": true,
       "why_not_full_unconditional_default": "Arm_B_V5_Full incurred full-bundle p95 latency 274.828 ms (+37.1% vs M0 200.458 ms) on Prospective-75 (755.889 ms vs 449.515 ms on m0_fast) and 646.809 ms vs 267.881 ms on S2_48, failing the preregistered <= +20% / m0_fast latency non-inferiority gate.",
-      "why_selective_runtime_adaptive_ready": "Arm_C_Runtime_Adaptive_V5 passed Gate 1 safety (0 wrong-served, 0 L0-L4 failures, 14/14 S2 negative safety, 100% answer invariance), Gate 2 multi-plan preservation (41/41 on Prospective-75, 14/14 on S2_48, 15/15 on Bridged_D144_DC_and_LFA12), and Gate 3 benefit+latency (14 wins / 58 ties / 0 losses on first-plan expansions, sign_p=0.000122, fp_exp_mean 4.292 vs M0 6.375 [-32.7%], full_p95 208.532 ms [+4.0%], Profile B runtime PASS on both Windows and 4-CPU Linux).",
-      "default_switch_requires_owner_decision": true,
+      "why_selective_runtime_adaptive_promoted": "Arm_C_Runtime_Adaptive_V5 passed Gate 1 safety (0 wrong-served, 0 L0-L4 failures, 14/14 S2 negative safety, 100% answer invariance), Gate 2 multi-plan preservation (41/41 on Prospective-75, 14/14 on S2_48, 15/15 on Bridged_D144_DC_and_LFA12), and Gate 3 benefit+latency (14 wins / 58 ties / 0 losses on first-plan expansions, sign_p=0.000122, fp_exp_mean 4.292 vs M0 6.375 [-32.7%], full_p95 208.532 ms [+4.0%], un-overridden Profile B PASS on both Windows and 4-CPU Linux Docker axo-backend-c165:model1).",
       "evidence_refs": [
         "MODEL2_V5_EVIDENCE_AUDIT.json",
         "MODEL2_DEFAULT_ADOPTION_PREREGISTRATION.md",
@@ -94,15 +100,15 @@
       ]
     },
     "production": {
-      "ENGINEERING_CANDIDATE_READY": "AWAITING_STEP_21_OWNER_DECISION_FOR_165_FREEZE",
+      "ENGINEERING_CANDIDATE_READY": "YES (Candidate 165 Frozen 584548dc0/5f6ffdfa7 & Full T3 Run #2 PASS 0 failed)",
       "PUBLICATION_READY": "BLOCKED",
       "PRODUCTION_RELEASE_READY": "BLOCKED"
     }
   },
   "six_readiness_flags": {
     "GEMINI_RUNTIME_REMOVAL_COMPLETE": "YES",
-    "LOCAL_NATIVE_ENGINEERING_READY": "YES_PRE_FREEZE_AWAITING_STEP_21_DECISION_AND_STEP_24_FULL_T3",
-    "MODEL2_V5_DEFAULT_ADOPTION_READY": "SELECTIVE_ADOPTION_READY_AWAITING_OWNER_APPROVAL (FULL=NO, SELECTIVE_ARM_C=YES)",
+    "LOCAL_NATIVE_ENGINEERING_READY": "YES",
+    "MODEL2_V5_SELECTIVE_ADOPTION_READY": "PROMOTED_DEFAULT_IN_CANDIDATE_165",
     "SCIENTIFIC_REPRODUCIBILITY_READY": "INTERNAL_REPRODUCIBILITY_YES_EXTERNAL_H1_NOT_MEASURED",
     "PUBLICATION_READY": "BLOCKED",
     "PRODUCTION_RELEASE_READY": "BLOCKED"

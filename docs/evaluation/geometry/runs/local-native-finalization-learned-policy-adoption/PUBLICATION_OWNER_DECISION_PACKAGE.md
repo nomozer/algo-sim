@@ -1,8 +1,8 @@
 # Publication Owner Decision Package (`local-native-finalization-learned-policy-adoption`)
 
-- **Generated (UTC):** `2026-12-01T10:16:47Z`
+- **Generated (UTC):** `2026-12-01T11:08:51Z`
 - **Campaign:** `LOCAL-NATIVE ARCHITECTURE FINALIZATION & LEARNED CONSTRUCTION POLICY ADOPTION`
-- **Current WT3 HEAD:** `982a5601ef94bff8d5e5690039db3fb86806522c` (baseline `6da4aeb10`, Candidate 165 frozen at `584548dc0` / `5f6ffdfa7`)
+- **Current WT3 HEAD:** `e22083487d7b16a0db25f19602408c808df40922` (baseline `6da4aeb10`, Candidate 165 frozen at `584548dc0` / `5f6ffdfa7`)
 - **Gate Policy:** Zero auto-approval by automation; zero Git history rewrite; raw secrets redacted (`0` emitted here).
 - **Overall Verdict:** **`PUBLICATION_READY = BLOCKED`** (`PENDING_OWNER_DECISION` on historical exceptions and legacy history items).
 
@@ -12,10 +12,10 @@
 
 | Scope | Scanner Command | Objects / Msg Scanned | Violations | Pending Exception Lines | Verdict |
 |---|---|---|---:|---:|---|
-| **Campaign Changes Only** | `--range 6da4aeb10..HEAD` | `SUMMARY scanned=175 messages=13 violations=0 pending_exception=0 verdict=PASS` | **0** | **0** | **PASS** |
+| **Campaign Changes Only** | `--range 6da4aeb10..HEAD` | `SUMMARY scanned=184 messages=14 violations=0 pending_exception=0 verdict=PASS` | **0** | **0** | **PASS** |
 | **Full HEAD Tree** | `--head` | `SUMMARY scanned=35499 messages=0 violations=336 pending_exception=336 verdict=BLOCKED` | 336 | 336 | **BLOCKED** |
-| **Cumulative Branch vs `main`** | `--range main..HEAD` | `SUMMARY scanned=1950 messages=177 violations=241 pending_exception=240 verdict=BLOCKED` | 241 | 240 | **BLOCKED** |
-| **Cumulative Branch vs `origin/main`** | `--range origin/main..HEAD` | `SUMMARY scanned=1950 messages=177 violations=241 pending_exception=240 verdict=BLOCKED` | 241 | 240 | **BLOCKED** |
+| **Cumulative Branch vs `main`** | `--range main..HEAD` | `SUMMARY scanned=1959 messages=178 violations=241 pending_exception=240 verdict=BLOCKED` | 241 | 240 | **BLOCKED** |
+| **Cumulative Branch vs `origin/main`** | `--range origin/main..HEAD` | `SUMMARY scanned=1959 messages=178 violations=241 pending_exception=240 verdict=BLOCKED` | 241 | 240 | **BLOCKED** |
 
 > Campaign range cleanliness (`--range 6da4aeb10..HEAD` = PASS) does **not** override `HEAD`, `main..HEAD`, or `origin/main..HEAD` publication blockers.
 
@@ -107,7 +107,7 @@
 
 ## 4. Branch Diff Summary (`git diff --stat main...HEAD`, Read-Only)
 
-- **Summary Line:** ` 1575 files changed, 749457 insertions(+), 2925 deletions(-)`
+- **Summary Line:** ` 1575 files changed, 749639 insertions(+), 2925 deletions(-)`
 - **Remote Push / Merge / Production Deploy:** **BLOCKED** (`PUBLICATION_READY = BLOCKED`) pending Owner disposition of the 39 pending exception entries and historical blob `32ee88c2`.
 
 ---
