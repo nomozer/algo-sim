@@ -15,7 +15,7 @@
    "scope": "HISTORY_ONLY",
    "first_commit": "77f7aaf7ae027e2ff7b6bc9f14aee38a785ce6fb",
    "first_commit_date": "2026-10-23T11:43:40+07:00",
-   "already_public_on_origin_main": false,
+   "already_public_on_origin_main": true,
    "owner_decision": "PENDING_OWNER_DECISION"
   },
   {
@@ -46,7 +46,9 @@
    "first_commit": "b38ef482b5424c82b0c5d7f1e8a5e8ca25e872b2",
    "first_commit_date": "2026-08-13T15:36:16+07:00",
    "already_public_on_origin_main": true,
-   "owner_decision": "PENDING_OWNER_DECISION"
+   "owner_decision": "APPROVED_BY_USER",
+   "verification": "docs/evaluation/geometry/runs/candidate-166-freeze-final-release-gate/OWNER_RELEASE_DECISION_LEDGER.json",
+   "owner_go": "FINAL RELEASE EXECUTION (2026-12-02) Phase B1 Option A1 conditional approval: exact path/blob/sha256/rule/scope verified; 0 real credentials; 0 unredacted host username or PII."
   },
   {
    "path": "backend/tests/geometry/test_docs_information_architecture.py",
@@ -61,7 +63,9 @@
    "first_commit": "34c36872d70245a8f294e4ca9cbf5a975990914a",
    "first_commit_date": "2026-09-22T14:03:20+07:00",
    "already_public_on_origin_main": true,
-   "owner_decision": "PENDING_OWNER_DECISION"
+   "owner_decision": "APPROVED_BY_USER",
+   "verification": "docs/evaluation/geometry/runs/candidate-166-freeze-final-release-gate/OWNER_RELEASE_DECISION_LEDGER.json",
+   "owner_go": "FINAL RELEASE EXECUTION (2026-12-02) Phase B1 Option A1 conditional approval: exact path/blob/sha256/rule/scope verified; 0 real credentials; 0 unredacted host username or PII."
   },
   {
    "path": "backend/tests/geometry/test_multicase_benchmark.py",
@@ -76,7 +80,9 @@
    "first_commit": "1f0b645f48526f7e7ca3f52ba2935d2620effcb2",
    "first_commit_date": "2026-09-21T14:09:19+07:00",
    "already_public_on_origin_main": true,
-   "owner_decision": "PENDING_OWNER_DECISION"
+   "owner_decision": "APPROVED_BY_USER",
+   "verification": "docs/evaluation/geometry/runs/candidate-166-freeze-final-release-gate/OWNER_RELEASE_DECISION_LEDGER.json",
+   "owner_go": "FINAL RELEASE EXECUTION (2026-12-02) Phase B1 Option A1 conditional approval: exact path/blob/sha256/rule/scope verified; 0 real credentials; 0 unredacted host username or PII."
   },
   {
    "path": "backend/tests/geometry/test_structured_relation_analyze_live_runner.py",
@@ -91,7 +97,9 @@
    "first_commit": "44d5244d856a83ecef10e9b4c00515ad149ba15b",
    "first_commit_date": "2026-09-21T08:13:59+07:00",
    "already_public_on_origin_main": true,
-   "owner_decision": "PENDING_OWNER_DECISION"
+   "owner_decision": "APPROVED_BY_USER",
+   "verification": "docs/evaluation/geometry/runs/candidate-166-freeze-final-release-gate/OWNER_RELEASE_DECISION_LEDGER.json",
+   "owner_go": "FINAL RELEASE EXECUTION (2026-12-02) Phase B1 Option A1 conditional approval: exact path/blob/sha256/rule/scope verified; 0 real credentials; 0 unredacted host username or PII."
   },
   {
    "path": "backend/tests/geometry/test_structured_relation_revalidation.py",
@@ -106,7 +114,9 @@
    "first_commit": "616397697d8d7cb9ca6d3fa4cedd909abee24006",
    "first_commit_date": "2026-09-21T13:19:47+07:00",
    "already_public_on_origin_main": true,
-   "owner_decision": "PENDING_OWNER_DECISION"
+   "owner_decision": "APPROVED_BY_USER",
+   "verification": "docs/evaluation/geometry/runs/candidate-166-freeze-final-release-gate/OWNER_RELEASE_DECISION_LEDGER.json",
+   "owner_go": "FINAL RELEASE EXECUTION (2026-12-02) Phase B1 Option A1 conditional approval: exact path/blob/sha256/rule/scope verified; 0 real credentials; 0 unredacted host username or PII."
   },
   {
    "path": "backend/tests/test_auth_api.py",
@@ -121,7 +131,9 @@
    "first_commit": "b38ef482b5424c82b0c5d7f1e8a5e8ca25e872b2",
    "first_commit_date": "2026-08-13T15:36:16+07:00",
    "already_public_on_origin_main": true,
-   "owner_decision": "PENDING_OWNER_DECISION"
+   "owner_decision": "APPROVED_BY_USER",
+   "verification": "docs/evaluation/geometry/runs/candidate-166-freeze-final-release-gate/OWNER_RELEASE_DECISION_LEDGER.json",
+   "owner_go": "FINAL RELEASE EXECUTION (2026-12-02) Phase B1 Option A1 conditional approval: exact path/blob/sha256/rule/scope verified; 0 real credentials; 0 unredacted host username or PII."
   },
   {
    "path": "backend/tests/test_curved_acceptance_manifest.py",
@@ -136,7 +148,9 @@
    "first_commit": "67e11671ea059cd9ee931857f4ba2869e4367050",
    "first_commit_date": "2026-10-08T03:35:19+07:00",
    "already_public_on_origin_main": true,
-   "owner_decision": "PENDING_OWNER_DECISION"
+   "owner_decision": "APPROVED_BY_USER",
+   "verification": "docs/evaluation/geometry/runs/candidate-166-freeze-final-release-gate/OWNER_RELEASE_DECISION_LEDGER.json",
+   "owner_go": "FINAL RELEASE EXECUTION (2026-12-02) Phase B1 Option A1 conditional approval: exact path/blob/sha256/rule/scope verified; 0 real credentials; 0 unredacted host username or PII."
   },
   {
    "path": "backend/tests/test_dev_backend_launcher.py",
@@ -151,7 +165,9 @@
    "first_commit": "a532f96ace06bb2ec277c571ffc00d95e214c94e",
    "first_commit_date": "2026-09-16T11:17:33+07:00",
    "already_public_on_origin_main": true,
-   "owner_decision": "PENDING_OWNER_DECISION"
+   "owner_decision": "APPROVED_BY_USER",
+   "verification": "docs/evaluation/geometry/runs/candidate-166-freeze-final-release-gate/OWNER_RELEASE_DECISION_LEDGER.json",
+   "owner_go": "FINAL RELEASE EXECUTION (2026-12-02) Phase B1 Option A1 conditional approval: exact path/blob/sha256/rule/scope verified; 0 real credentials; 0 unredacted host username or PII."
   },
   {
    "path": "docs/evaluation/geometry/photo-problem-to-scene/docker-backend-dev-auto-refresh/SECRET_SCAN.json",
@@ -865,7 +881,9 @@
    "first_commit_date": "2026-11-27T15:02:50+07:00",
    "already_public_on_origin_main": false,
    "audit": "run final-main-sync-release-candidate HISTORICAL_LOG_PUBLICATION_SECURITY_AUDIT.json: traceback frames + redacted dev paths only; no secret, credential, email, account name, DB URL or learner data",
-   "owner_decision": "PENDING_OWNER_DECISION"
+   "owner_decision": "APPROVED_BY_USER",
+   "verification": "docs/evaluation/geometry/runs/candidate-166-freeze-final-release-gate/OWNER_RELEASE_DECISION_LEDGER.json",
+   "owner_go": "FINAL RELEASE EXECUTION (2026-12-02) Phase B1 Option A1 conditional approval: exact path/blob/sha256/rule/scope verified; 0 real credentials; 0 unredacted host username or PII."
   },
   {
    "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-3/stderr.log",
@@ -881,7 +899,9 @@
    "first_commit_date": "2026-11-27T15:02:50+07:00",
    "already_public_on_origin_main": false,
    "audit": "run final-main-sync-release-candidate HISTORICAL_LOG_PUBLICATION_SECURITY_AUDIT.json: traceback frames + redacted dev paths only; no secret, credential, email, account name, DB URL or learner data",
-   "owner_decision": "PENDING_OWNER_DECISION"
+   "owner_decision": "APPROVED_BY_USER",
+   "verification": "docs/evaluation/geometry/runs/candidate-166-freeze-final-release-gate/OWNER_RELEASE_DECISION_LEDGER.json",
+   "owner_go": "FINAL RELEASE EXECUTION (2026-12-02) Phase B1 Option A1 conditional approval: exact path/blob/sha256/rule/scope verified; 0 real credentials; 0 unredacted host username or PII."
   },
   {
    "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-4/stderr.log",
@@ -897,7 +917,9 @@
    "first_commit_date": "2026-11-27T15:02:50+07:00",
    "already_public_on_origin_main": false,
    "audit": "run final-main-sync-release-candidate HISTORICAL_LOG_PUBLICATION_SECURITY_AUDIT.json: traceback frames + redacted dev paths only; no secret, credential, email, account name, DB URL or learner data",
-   "owner_decision": "PENDING_OWNER_DECISION"
+   "owner_decision": "APPROVED_BY_USER",
+   "verification": "docs/evaluation/geometry/runs/candidate-166-freeze-final-release-gate/OWNER_RELEASE_DECISION_LEDGER.json",
+   "owner_go": "FINAL RELEASE EXECUTION (2026-12-02) Phase B1 Option A1 conditional approval: exact path/blob/sha256/rule/scope verified; 0 real credentials; 0 unredacted host username or PII."
   },
   {
    "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-5/stderr.log",
@@ -913,7 +935,9 @@
    "first_commit_date": "2026-11-27T15:02:50+07:00",
    "already_public_on_origin_main": false,
    "audit": "run final-main-sync-release-candidate HISTORICAL_LOG_PUBLICATION_SECURITY_AUDIT.json: traceback frames + redacted dev paths only; no secret, credential, email, account name, DB URL or learner data",
-   "owner_decision": "PENDING_OWNER_DECISION"
+   "owner_decision": "APPROVED_BY_USER",
+   "verification": "docs/evaluation/geometry/runs/candidate-166-freeze-final-release-gate/OWNER_RELEASE_DECISION_LEDGER.json",
+   "owner_go": "FINAL RELEASE EXECUTION (2026-12-02) Phase B1 Option A1 conditional approval: exact path/blob/sha256/rule/scope verified; 0 real credentials; 0 unredacted host username or PII."
   },
   {
    "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-1/stderr.log",
@@ -929,7 +953,9 @@
    "first_commit_date": "2026-11-27T15:02:50+07:00",
    "already_public_on_origin_main": false,
    "audit": "run final-main-sync-release-candidate HISTORICAL_LOG_PUBLICATION_SECURITY_AUDIT.json: traceback frames + redacted dev paths only; no secret, credential, email, account name, DB URL or learner data",
-   "owner_decision": "PENDING_OWNER_DECISION"
+   "owner_decision": "APPROVED_BY_USER",
+   "verification": "docs/evaluation/geometry/runs/candidate-166-freeze-final-release-gate/OWNER_RELEASE_DECISION_LEDGER.json",
+   "owner_go": "FINAL RELEASE EXECUTION (2026-12-02) Phase B1 Option A1 conditional approval: exact path/blob/sha256/rule/scope verified; 0 real credentials; 0 unredacted host username or PII."
   },
   {
    "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-2/stderr.log",
@@ -945,7 +971,9 @@
    "first_commit_date": "2026-11-27T15:02:50+07:00",
    "already_public_on_origin_main": false,
    "audit": "run final-main-sync-release-candidate HISTORICAL_LOG_PUBLICATION_SECURITY_AUDIT.json: traceback frames + redacted dev paths only; no secret, credential, email, account name, DB URL or learner data",
-   "owner_decision": "PENDING_OWNER_DECISION"
+   "owner_decision": "APPROVED_BY_USER",
+   "verification": "docs/evaluation/geometry/runs/candidate-166-freeze-final-release-gate/OWNER_RELEASE_DECISION_LEDGER.json",
+   "owner_go": "FINAL RELEASE EXECUTION (2026-12-02) Phase B1 Option A1 conditional approval: exact path/blob/sha256/rule/scope verified; 0 real credentials; 0 unredacted host username or PII."
   },
   {
    "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-3/stderr.log",
@@ -961,7 +989,9 @@
    "first_commit_date": "2026-11-27T15:02:50+07:00",
    "already_public_on_origin_main": false,
    "audit": "run final-main-sync-release-candidate HISTORICAL_LOG_PUBLICATION_SECURITY_AUDIT.json: traceback frames + redacted dev paths only; no secret, credential, email, account name, DB URL or learner data",
-   "owner_decision": "PENDING_OWNER_DECISION"
+   "owner_decision": "APPROVED_BY_USER",
+   "verification": "docs/evaluation/geometry/runs/candidate-166-freeze-final-release-gate/OWNER_RELEASE_DECISION_LEDGER.json",
+   "owner_go": "FINAL RELEASE EXECUTION (2026-12-02) Phase B1 Option A1 conditional approval: exact path/blob/sha256/rule/scope verified; 0 real credentials; 0 unredacted host username or PII."
   },
   {
    "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-4/stderr.log",
@@ -977,7 +1007,9 @@
    "first_commit_date": "2026-11-27T15:02:50+07:00",
    "already_public_on_origin_main": false,
    "audit": "run final-main-sync-release-candidate HISTORICAL_LOG_PUBLICATION_SECURITY_AUDIT.json: traceback frames + redacted dev paths only; no secret, credential, email, account name, DB URL or learner data",
-   "owner_decision": "PENDING_OWNER_DECISION"
+   "owner_decision": "APPROVED_BY_USER",
+   "verification": "docs/evaluation/geometry/runs/candidate-166-freeze-final-release-gate/OWNER_RELEASE_DECISION_LEDGER.json",
+   "owner_go": "FINAL RELEASE EXECUTION (2026-12-02) Phase B1 Option A1 conditional approval: exact path/blob/sha256/rule/scope verified; 0 real credentials; 0 unredacted host username or PII."
   },
   {
    "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-5/stderr.log",
@@ -993,7 +1025,9 @@
    "first_commit_date": "2026-11-27T15:02:50+07:00",
    "already_public_on_origin_main": false,
    "audit": "run final-main-sync-release-candidate HISTORICAL_LOG_PUBLICATION_SECURITY_AUDIT.json: traceback frames + redacted dev paths only; no secret, credential, email, account name, DB URL or learner data",
-   "owner_decision": "PENDING_OWNER_DECISION"
+   "owner_decision": "APPROVED_BY_USER",
+   "verification": "docs/evaluation/geometry/runs/candidate-166-freeze-final-release-gate/OWNER_RELEASE_DECISION_LEDGER.json",
+   "owner_go": "FINAL RELEASE EXECUTION (2026-12-02) Phase B1 Option A1 conditional approval: exact path/blob/sha256/rule/scope verified; 0 real credentials; 0 unredacted host username or PII."
   },
   {
    "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/receipts/full_t3_7f2291fc7.log",
@@ -1009,7 +1043,9 @@
    "first_commit_date": "2026-11-27T15:02:50+07:00",
    "already_public_on_origin_main": false,
    "audit": "run final-main-sync-release-candidate HISTORICAL_LOG_PUBLICATION_SECURITY_AUDIT.json: traceback frames + redacted dev paths only; no secret, credential, email, account name, DB URL or learner data",
-   "owner_decision": "PENDING_OWNER_DECISION"
+   "owner_decision": "APPROVED_BY_USER",
+   "verification": "docs/evaluation/geometry/runs/candidate-166-freeze-final-release-gate/OWNER_RELEASE_DECISION_LEDGER.json",
+   "owner_go": "FINAL RELEASE EXECUTION (2026-12-02) Phase B1 Option A1 conditional approval: exact path/blob/sha256/rule/scope verified; 0 real credentials; 0 unredacted host username or PII."
   },
   {
    "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/receipts/full_t3_7f2291fc7_INVALID_isolated_venv_deleted_mid_run.log",
@@ -1025,7 +1061,9 @@
    "first_commit_date": "2026-11-27T15:02:50+07:00",
    "already_public_on_origin_main": false,
    "audit": "run final-main-sync-release-candidate HISTORICAL_LOG_PUBLICATION_SECURITY_AUDIT.json: traceback frames + redacted dev paths only; no secret, credential, email, account name, DB URL or learner data",
-   "owner_decision": "PENDING_OWNER_DECISION"
+   "owner_decision": "APPROVED_BY_USER",
+   "verification": "docs/evaluation/geometry/runs/candidate-166-freeze-final-release-gate/OWNER_RELEASE_DECISION_LEDGER.json",
+   "owner_go": "FINAL RELEASE EXECUTION (2026-12-02) Phase B1 Option A1 conditional approval: exact path/blob/sha256/rule/scope verified; 0 real credentials; 0 unredacted host username or PII."
   },
   {
    "path": "docs/evaluation/geometry/runs/optimized-engine-production-hardening/receipts/full_t3_176c70cda.log",
@@ -1041,7 +1079,9 @@
    "first_commit_date": "2026-11-27T10:41:31+07:00",
    "already_public_on_origin_main": false,
    "audit": "run final-main-sync-release-candidate HISTORICAL_LOG_PUBLICATION_SECURITY_AUDIT.json: traceback frames + redacted dev paths only; no secret, credential, email, account name, DB URL or learner data",
-   "owner_decision": "PENDING_OWNER_DECISION"
+   "owner_decision": "APPROVED_BY_USER",
+   "verification": "docs/evaluation/geometry/runs/candidate-166-freeze-final-release-gate/OWNER_RELEASE_DECISION_LEDGER.json",
+   "owner_go": "FINAL RELEASE EXECUTION (2026-12-02) Phase B1 Option A1 conditional approval: exact path/blob/sha256/rule/scope verified; 0 real credentials; 0 unredacted host username or PII."
   },
   {
    "path": "docs/evaluation/geometry/runs/production-runtime-default-cutover/tools/run_linux_arm.sh",
@@ -1057,7 +1097,9 @@
    "first_commit_date": "2026-11-28T17:50:00+07:00",
    "already_public_on_origin_main": false,
    "audit": "Registered in candidate-166-freeze-final-release-gate (CANON-PUB-057): isolated Linux Docker acceptance script synthetic ADMIN_PASSWORD literal (removed at HEAD in 30a8a7eb2).",
-   "owner_decision": "PENDING_OWNER_DECISION"
+   "owner_decision": "APPROVED_BY_USER",
+   "verification": "docs/evaluation/geometry/runs/candidate-166-freeze-final-release-gate/OWNER_RELEASE_DECISION_LEDGER.json",
+   "owner_go": "FINAL RELEASE EXECUTION (2026-12-02) Phase B1 Option A1 conditional approval: exact path/blob/sha256/rule/scope verified; 0 real credentials; 0 unredacted host username or PII."
   }
  ]
 }

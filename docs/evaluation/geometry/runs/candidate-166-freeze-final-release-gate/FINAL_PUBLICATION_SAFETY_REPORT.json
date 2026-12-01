@@ -1,16 +1,18 @@
 {
   "schema_version": "axo-final-publication-safety-report/1",
-  "generated_at_utc": "2026-12-01T17:50:22Z",
-  "verdict": "BLOCKED",
-  "subject_commit": "7e15ba7a2668782e5f1654c82e6623b6617ec444",
+  "generated_at_utc": "2026-12-01T18:29:13Z",
+  "verdict": "PASS_INTENDED_PUSH_SCANS_2_HISTORICAL_PENDING_OWNER",
+  "PUBLICATION_READY": "BLOCKED",
+  "UNHANDLED_CREDENTIALS": 0,
+  "UNAPPROVED_BLOCKING_FINDINGS_ON_SCANNED_PUSH": 0,
+  "subject_commit": "779d5f679b70814ee4a4105c1a37d8a917f63cd9",
   "frozen_candidate_commit": "309657d2582f461ac9bc338ef44738702dd2bb8f",
-  "agent_auto_approvals_performed": 0,
   "publication_exceptions_file": "docs/evaluation/geometry/runs/publication-safety-remediation/publication_exceptions.json",
   "exceptions_summary": {
     "total_entries": 57,
     "by_owner_decision": {
-      "PENDING_OWNER_DECISION": 23,
-      "APPROVED_BY_USER": 34
+      "PENDING_OWNER_DECISION": 2,
+      "APPROVED_BY_USER": 55
     },
     "by_scope": {
       "HISTORY_ONLY": 20,
@@ -22,17 +24,38 @@
       "UNKNOWN_REQUIRES_OWNER": 1,
       "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER": 25
     },
-    "metadata_reconciliation_performed": [
-      "Corrected entry #02 (CANON-PUB-002, backend/.env.example blob fa87951a8d6b5c443af9c40bd0c064f0e85d9638): category SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER -> UNKNOWN_REQUIRES_OWNER, scope LEGACY_TIP_AND_HISTORY -> HISTORY_ONLY (already replaced on HEAD by 50b969b498).",
-      "Corrected entries #03..#10 (8 historical test/fixture blobs cleaned on HEAD) scope LEGACY_TIP_AND_HISTORY -> HISTORY_ONLY.",
-      "Updated 12 LEGACY_TIP_AND_HISTORY traceback log entries (#45..#56) and registered CANON-PUB-057 (run_linux_arm.sh::32ee88c2, HISTORY_ONLY, clean d8592c1160 on HEAD) as PENDING_OWNER_DECISION."
-    ]
+    "phase_b1_conditional_approvals_applied": 21,
+    "phase_b1_applied_indices": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57
+    ],
+    "phase_b1_win_path_holdout": "#01 geometry-dir-first-run-before-fixes.log::8a515fef0e15 (contains unredacted local Windows username; kept PENDING_OWNER_DECISION, already_public_on_origin_main corrected to true via 77f7aaf7a).",
+    "phase_b2_separate_holdout": "#02 CANON-PUB-002 backend/.env.example::fa87951a8d6b (kept PENDING_OWNER_DECISION + UNKNOWN_REQUIRES_OWNER awaiting Owner confirmation of 23-char lowercase 6x3 Vietnamese placeholder)."
   },
-  "scans_on_current_integration_tip": {
+  "scans_after_phase_b1_b2": {
     "range_c165_to_head_02d363bfb": {
-      "raw_summary": "SUMMARY scanned=62 messages=9 violations=0 pending_exception=0 verdict=PASS",
-      "scanned": 62,
-      "messages": 9,
+      "raw_summary": "SUMMARY scanned=82 messages=10 violations=0 pending_exception=0 verdict=PASS",
+      "scanned": 82,
+      "messages": 10,
       "violations": 0,
       "pending_exception": 0,
       "verdict": "PASS",
@@ -40,91 +63,50 @@
       "violation_breakdown": {}
     },
     "head": {
-      "raw_summary": "SUMMARY scanned=35941 messages=0 violations=240 pending_exception=240 verdict=BLOCKED",
-      "scanned": 35941,
+      "raw_summary": "SUMMARY scanned=35943 messages=0 violations=0 pending_exception=0 verdict=PASS",
+      "scanned": 35943,
       "messages": 0,
-      "violations": 240,
-      "pending_exception": 240,
-      "verdict": "BLOCKED",
-      "unique_rule_paths": 12,
-      "violation_breakdown": {
-        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-2/stderr.log": 20,
-        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-3/stderr.log": 20,
-        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-4/stderr.log": 20,
-        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-5/stderr.log": 20,
-        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-1/stderr.log": 20,
-        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-2/stderr.log": 20,
-        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-3/stderr.log": 20,
-        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-4/stderr.log": 20,
-        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-5/stderr.log": 20,
-        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/receipts/full_t3_7f2291fc7.log": 20,
-        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/receipts/full_t3_7f2291fc7_INVALID_isolated_venv_deleted_mid_run.log": 20,
-        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-production-hardening/receipts/full_t3_176c70cda.log": 20
-      }
+      "violations": 0,
+      "pending_exception": 0,
+      "verdict": "PASS",
+      "unique_rule_paths": 0,
+      "violation_breakdown": {}
     },
     "range_main_to_head_d5db916eb": {
-      "raw_summary": "SUMMARY scanned=2074 messages=190 violations=241 pending_exception=241 verdict=BLOCKED",
-      "scanned": 2074,
-      "messages": 190,
-      "violations": 241,
-      "pending_exception": 241,
-      "verdict": "BLOCKED",
-      "unique_rule_paths": 13,
-      "violation_breakdown": {
-        "HARDCODED_PASSWORD::docs/evaluation/geometry/runs/production-runtime-default-cutover/tools/run_linux_arm.sh": 1,
-        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-2/stderr.log": 20,
-        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-3/stderr.log": 20,
-        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-4/stderr.log": 20,
-        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-5/stderr.log": 20,
-        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-1/stderr.log": 20,
-        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-2/stderr.log": 20,
-        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-3/stderr.log": 20,
-        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-4/stderr.log": 20,
-        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-5/stderr.log": 20,
-        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/receipts/full_t3_7f2291fc7.log": 20,
-        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/receipts/full_t3_7f2291fc7_INVALID_isolated_venv_deleted_mid_run.log": 20,
-        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-production-hardening/receipts/full_t3_176c70cda.log": 20
-      }
+      "raw_summary": "SUMMARY scanned=2094 messages=191 violations=0 pending_exception=0 verdict=PASS",
+      "scanned": 2094,
+      "messages": 191,
+      "violations": 0,
+      "pending_exception": 0,
+      "verdict": "PASS",
+      "unique_rule_paths": 0,
+      "violation_breakdown": {}
     },
     "range_origin_main_to_head_eb46ce649": {
-      "raw_summary": "SUMMARY scanned=2122 messages=192 violations=241 pending_exception=241 verdict=BLOCKED",
-      "scanned": 2122,
-      "messages": 192,
-      "violations": 241,
-      "pending_exception": 241,
-      "verdict": "BLOCKED",
-      "unique_rule_paths": 13,
-      "violation_breakdown": {
-        "HARDCODED_PASSWORD::docs/evaluation/geometry/runs/production-runtime-default-cutover/tools/run_linux_arm.sh": 1,
-        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-2/stderr.log": 20,
-        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-3/stderr.log": 20,
-        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-4/stderr.log": 20,
-        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-5/stderr.log": 20,
-        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-1/stderr.log": 20,
-        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-2/stderr.log": 20,
-        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-3/stderr.log": 20,
-        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-4/stderr.log": 20,
-        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-5/stderr.log": 20,
-        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/receipts/full_t3_7f2291fc7.log": 20,
-        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/receipts/full_t3_7f2291fc7_INVALID_isolated_venv_deleted_mid_run.log": 20,
-        "PY_TRACEBACK::docs/evaluation/geometry/runs/optimized-engine-production-hardening/receipts/full_t3_176c70cda.log": 20
-      }
+      "raw_summary": "SUMMARY scanned=2142 messages=193 violations=0 pending_exception=0 verdict=PASS",
+      "scanned": 2142,
+      "messages": 193,
+      "violations": 0,
+      "pending_exception": 0,
+      "verdict": "PASS",
+      "unique_rule_paths": 0,
+      "violation_breakdown": {}
     }
   },
   "pending_owner_decision_items": [
     {
       "index_1based": 1,
-      "exception_id": "PUB-PENDING-001",
+      "exception_id": "CANON-PUB-001",
       "path": "docs/evaluation/geometry/runs/backend-hybrid-contract-unification/verification/geometry-dir-first-run-before-fixes.log",
       "blob": "8a515fef0e1537c03f8abcc2dc533e88704f164f",
-      "blob_sha256": "3f7586fbf91d8d9b8d059c635fdfb858d7ade4950b5337d66a06bf5afaa9cf69",
-      "blob_bytes": 39965,
+      "sha256": "3f7586fbf91d8d9b8d059c635fdfb858d7ade4950b5337d66a06bf5afaa9cf69",
       "scope": "HISTORY_ONLY",
       "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
       "rules": [
         "PY_TRACEBACK"
       ],
-      "already_public_on_origin_main": false,
+      "first_commit": "77f7aaf7ae027e2ff7b6bc9f14aee38a785ce6fb",
+      "already_public_on_origin_main": true,
       "head_blob": null,
       "head_matches_blob": false,
       "owner_decision": "PENDING_OWNER_DECISION"
@@ -134,372 +116,15 @@
       "exception_id": "CANON-PUB-002",
       "path": "backend/.env.example",
       "blob": "fa87951a8d6b5c443af9c40bd0c064f0e85d9638",
-      "blob_sha256": "c9a3508e38cf49fb13aa8e975b607b8b4854a391663624b7c372cce0b6f830a8",
-      "blob_bytes": 480,
+      "sha256": "c9a3508e38cf49fb13aa8e975b607b8b4854a391663624b7c372cce0b6f830a8",
       "scope": "HISTORY_ONLY",
       "category": "UNKNOWN_REQUIRES_OWNER",
       "rules": [
         "SECRET_ASSIGNMENT"
       ],
+      "first_commit": "0621910084d26b43de857f8dda230d4c8a2fe7a1",
       "already_public_on_origin_main": true,
       "head_blob": "50b969b498f0f86153114f0a355a6a03985ab457",
-      "head_matches_blob": false,
-      "owner_decision": "PENDING_OWNER_DECISION"
-    },
-    {
-      "index_1based": 3,
-      "exception_id": "PUB-PENDING-003",
-      "path": "backend/tests/conftest_classroom.py",
-      "blob": "1a16c593f14ec5c49c3d9eae52afb717e672fa05",
-      "blob_sha256": "fde1af1e16cc3e254f5bc53313b90b9bcc03987de7fbb76d3bc697181f0877d0",
-      "blob_bytes": 3504,
-      "scope": "HISTORY_ONLY",
-      "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
-      "rules": [
-        "HARDCODED_PASSWORD"
-      ],
-      "already_public_on_origin_main": true,
-      "head_blob": "bb690d280f33f348f80a082481dc02115c2c978f",
-      "head_matches_blob": false,
-      "owner_decision": "PENDING_OWNER_DECISION"
-    },
-    {
-      "index_1based": 4,
-      "exception_id": "PUB-PENDING-004",
-      "path": "backend/tests/geometry/test_docs_information_architecture.py",
-      "blob": "0fe9b1fd883e507856cf5ad227e19c382210f9b7",
-      "blob_sha256": "24abec8f85093eaa428099e90795321d6f6c7878e97d50076972a11a26f26624",
-      "blob_bytes": 19719,
-      "scope": "HISTORY_ONLY",
-      "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
-      "rules": [
-        "GOOGLE_API_KEY"
-      ],
-      "already_public_on_origin_main": true,
-      "head_blob": "4f81d2ed77733a339ffa1b738e648ab328b95c2c",
-      "head_matches_blob": false,
-      "owner_decision": "PENDING_OWNER_DECISION"
-    },
-    {
-      "index_1based": 5,
-      "exception_id": "PUB-PENDING-005",
-      "path": "backend/tests/geometry/test_multicase_benchmark.py",
-      "blob": "454e1f9ae10ee60dbca86fd71f6d74eb73bd9d77",
-      "blob_sha256": "270466d23ba2606b9800cbf35191b3ea7480353f2de023974675bbe82348cbac",
-      "blob_bytes": 23595,
-      "scope": "HISTORY_ONLY",
-      "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
-      "rules": [
-        "GOOGLE_API_KEY"
-      ],
-      "already_public_on_origin_main": true,
-      "head_blob": null,
-      "head_matches_blob": false,
-      "owner_decision": "PENDING_OWNER_DECISION"
-    },
-    {
-      "index_1based": 6,
-      "exception_id": "PUB-PENDING-006",
-      "path": "backend/tests/geometry/test_structured_relation_analyze_live_runner.py",
-      "blob": "59a92e47b766f9d75353eec1019f24d86cd64dc5",
-      "blob_sha256": "d10588dd87ebaf235bde9318c807e694e7c7e09d01efc3a797ec04ac95cf94f6",
-      "blob_bytes": 18888,
-      "scope": "HISTORY_ONLY",
-      "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
-      "rules": [
-        "GOOGLE_API_KEY"
-      ],
-      "already_public_on_origin_main": true,
-      "head_blob": null,
-      "head_matches_blob": false,
-      "owner_decision": "PENDING_OWNER_DECISION"
-    },
-    {
-      "index_1based": 7,
-      "exception_id": "PUB-PENDING-007",
-      "path": "backend/tests/geometry/test_structured_relation_revalidation.py",
-      "blob": "a46e4d510dfe483cf39732727a38c114a5637a41",
-      "blob_sha256": "91743a992e6c896633c8c9d18ad6e492cb8eff8445f9e42ee679064df8139610",
-      "blob_bytes": 15184,
-      "scope": "HISTORY_ONLY",
-      "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
-      "rules": [
-        "GOOGLE_API_KEY"
-      ],
-      "already_public_on_origin_main": true,
-      "head_blob": null,
-      "head_matches_blob": false,
-      "owner_decision": "PENDING_OWNER_DECISION"
-    },
-    {
-      "index_1based": 8,
-      "exception_id": "PUB-PENDING-008",
-      "path": "backend/tests/test_auth_api.py",
-      "blob": "60bbfa275bc62fbc30310b80134152dec02e48f5",
-      "blob_sha256": "fd383b1a6e87a461180cf1d76a419d2d7cc80a5b49c7fb9d00939c98d1acd540",
-      "blob_bytes": 10197,
-      "scope": "HISTORY_ONLY",
-      "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
-      "rules": [
-        "HARDCODED_PASSWORD"
-      ],
-      "already_public_on_origin_main": true,
-      "head_blob": "27678dadd93e33d21115907213f23e2353b2eb2e",
-      "head_matches_blob": false,
-      "owner_decision": "PENDING_OWNER_DECISION"
-    },
-    {
-      "index_1based": 9,
-      "exception_id": "PUB-PENDING-009",
-      "path": "backend/tests/test_curved_acceptance_manifest.py",
-      "blob": "a8143fce1ad21a3a90d737ec08a415e3ac01cd51",
-      "blob_sha256": "78628af245ea4ed811d3f9c4f7bee0204d5c943d5e85ec2412a12536ca3cbff7",
-      "blob_bytes": 20910,
-      "scope": "HISTORY_ONLY",
-      "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
-      "rules": [
-        "GOOGLE_API_KEY"
-      ],
-      "already_public_on_origin_main": true,
-      "head_blob": null,
-      "head_matches_blob": false,
-      "owner_decision": "PENDING_OWNER_DECISION"
-    },
-    {
-      "index_1based": 10,
-      "exception_id": "PUB-PENDING-010",
-      "path": "backend/tests/test_dev_backend_launcher.py",
-      "blob": "5aa9000c8647a4c9234fdc896de5b00c022f69e6",
-      "blob_sha256": "08c5f6e9ada5942b8ed5c85ae92cfb8215d54f7df9f513e8d9446025121deab0",
-      "blob_bytes": 23101,
-      "scope": "HISTORY_ONLY",
-      "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
-      "rules": [
-        "BEARER_TOKEN"
-      ],
-      "already_public_on_origin_main": true,
-      "head_blob": "73a63fb8bc078959519bc3420448a38d95033a16",
-      "head_matches_blob": false,
-      "owner_decision": "PENDING_OWNER_DECISION"
-    },
-    {
-      "index_1based": 45,
-      "exception_id": "PUB-PENDING-045",
-      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-2/stderr.log",
-      "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
-      "blob_sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
-      "blob_bytes": 3303,
-      "scope": "LEGACY_TIP_AND_HISTORY",
-      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
-      "rules": [
-        "PY_TRACEBACK"
-      ],
-      "already_public_on_origin_main": false,
-      "head_blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
-      "head_matches_blob": true,
-      "owner_decision": "PENDING_OWNER_DECISION"
-    },
-    {
-      "index_1based": 46,
-      "exception_id": "PUB-PENDING-046",
-      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-3/stderr.log",
-      "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
-      "blob_sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
-      "blob_bytes": 3303,
-      "scope": "LEGACY_TIP_AND_HISTORY",
-      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
-      "rules": [
-        "PY_TRACEBACK"
-      ],
-      "already_public_on_origin_main": false,
-      "head_blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
-      "head_matches_blob": true,
-      "owner_decision": "PENDING_OWNER_DECISION"
-    },
-    {
-      "index_1based": 47,
-      "exception_id": "PUB-PENDING-047",
-      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-4/stderr.log",
-      "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
-      "blob_sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
-      "blob_bytes": 3303,
-      "scope": "LEGACY_TIP_AND_HISTORY",
-      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
-      "rules": [
-        "PY_TRACEBACK"
-      ],
-      "already_public_on_origin_main": false,
-      "head_blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
-      "head_matches_blob": true,
-      "owner_decision": "PENDING_OWNER_DECISION"
-    },
-    {
-      "index_1based": 48,
-      "exception_id": "PUB-PENDING-048",
-      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-5/stderr.log",
-      "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
-      "blob_sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
-      "blob_bytes": 3303,
-      "scope": "LEGACY_TIP_AND_HISTORY",
-      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
-      "rules": [
-        "PY_TRACEBACK"
-      ],
-      "already_public_on_origin_main": false,
-      "head_blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
-      "head_matches_blob": true,
-      "owner_decision": "PENDING_OWNER_DECISION"
-    },
-    {
-      "index_1based": 49,
-      "exception_id": "PUB-PENDING-049",
-      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-1/stderr.log",
-      "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
-      "blob_sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
-      "blob_bytes": 3303,
-      "scope": "LEGACY_TIP_AND_HISTORY",
-      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
-      "rules": [
-        "PY_TRACEBACK"
-      ],
-      "already_public_on_origin_main": false,
-      "head_blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
-      "head_matches_blob": true,
-      "owner_decision": "PENDING_OWNER_DECISION"
-    },
-    {
-      "index_1based": 50,
-      "exception_id": "PUB-PENDING-050",
-      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-2/stderr.log",
-      "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
-      "blob_sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
-      "blob_bytes": 3303,
-      "scope": "LEGACY_TIP_AND_HISTORY",
-      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
-      "rules": [
-        "PY_TRACEBACK"
-      ],
-      "already_public_on_origin_main": false,
-      "head_blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
-      "head_matches_blob": true,
-      "owner_decision": "PENDING_OWNER_DECISION"
-    },
-    {
-      "index_1based": 51,
-      "exception_id": "PUB-PENDING-051",
-      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-3/stderr.log",
-      "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
-      "blob_sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
-      "blob_bytes": 3303,
-      "scope": "LEGACY_TIP_AND_HISTORY",
-      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
-      "rules": [
-        "PY_TRACEBACK"
-      ],
-      "already_public_on_origin_main": false,
-      "head_blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
-      "head_matches_blob": true,
-      "owner_decision": "PENDING_OWNER_DECISION"
-    },
-    {
-      "index_1based": 52,
-      "exception_id": "PUB-PENDING-052",
-      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-4/stderr.log",
-      "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
-      "blob_sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
-      "blob_bytes": 3303,
-      "scope": "LEGACY_TIP_AND_HISTORY",
-      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
-      "rules": [
-        "PY_TRACEBACK"
-      ],
-      "already_public_on_origin_main": false,
-      "head_blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
-      "head_matches_blob": true,
-      "owner_decision": "PENDING_OWNER_DECISION"
-    },
-    {
-      "index_1based": 53,
-      "exception_id": "PUB-PENDING-053",
-      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-5/stderr.log",
-      "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
-      "blob_sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
-      "blob_bytes": 3303,
-      "scope": "LEGACY_TIP_AND_HISTORY",
-      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
-      "rules": [
-        "PY_TRACEBACK"
-      ],
-      "already_public_on_origin_main": false,
-      "head_blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
-      "head_matches_blob": true,
-      "owner_decision": "PENDING_OWNER_DECISION"
-    },
-    {
-      "index_1based": 54,
-      "exception_id": "PUB-PENDING-054",
-      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/receipts/full_t3_7f2291fc7.log",
-      "blob": "7695d497e9c32db3615ac1c300ab91ee09b240b6",
-      "blob_sha256": "3e38fd402129cba003b4a0b1b0d253c9f9c35ee4ab8b36fbb2fc75c4331c5e61",
-      "blob_bytes": 102360,
-      "scope": "LEGACY_TIP_AND_HISTORY",
-      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
-      "rules": [
-        "PY_TRACEBACK"
-      ],
-      "already_public_on_origin_main": false,
-      "head_blob": "7695d497e9c32db3615ac1c300ab91ee09b240b6",
-      "head_matches_blob": true,
-      "owner_decision": "PENDING_OWNER_DECISION"
-    },
-    {
-      "index_1based": 55,
-      "exception_id": "PUB-PENDING-055",
-      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/receipts/full_t3_7f2291fc7_INVALID_isolated_venv_deleted_mid_run.log",
-      "blob": "adc1a36e1f0d716027723cd58957ba2a6f64bf5a",
-      "blob_sha256": "2c95dbfd10e97268f1b63bf159d7879030e47bc8dc6dea0ab6ea7218765cdb27",
-      "blob_bytes": 230783,
-      "scope": "LEGACY_TIP_AND_HISTORY",
-      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
-      "rules": [
-        "PY_TRACEBACK"
-      ],
-      "already_public_on_origin_main": false,
-      "head_blob": "adc1a36e1f0d716027723cd58957ba2a6f64bf5a",
-      "head_matches_blob": true,
-      "owner_decision": "PENDING_OWNER_DECISION"
-    },
-    {
-      "index_1based": 56,
-      "exception_id": "PUB-PENDING-056",
-      "path": "docs/evaluation/geometry/runs/optimized-engine-production-hardening/receipts/full_t3_176c70cda.log",
-      "blob": "4f7e019096048a945e13400f9037a932eeb94b31",
-      "blob_sha256": "0b316bd67b6cc796373716ced2f9eb82cc9fe302214a806254fa306d41920614",
-      "blob_bytes": 100934,
-      "scope": "LEGACY_TIP_AND_HISTORY",
-      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
-      "rules": [
-        "PY_TRACEBACK"
-      ],
-      "already_public_on_origin_main": false,
-      "head_blob": "4f7e019096048a945e13400f9037a932eeb94b31",
-      "head_matches_blob": true,
-      "owner_decision": "PENDING_OWNER_DECISION"
-    },
-    {
-      "index_1based": 57,
-      "exception_id": "CANON-PUB-057",
-      "path": "docs/evaluation/geometry/runs/production-runtime-default-cutover/tools/run_linux_arm.sh",
-      "blob": "32ee88c2b545aeaba570c755d04ff690fa432d96",
-      "blob_sha256": "4fba52bd37c0f7789008aea23f1a6cbfb0bfbf304f736e3440ce6858fdcf08c8",
-      "blob_bytes": 1889,
-      "scope": "HISTORY_ONLY",
-      "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
-      "rules": [
-        "HARDCODED_PASSWORD"
-      ],
-      "already_public_on_origin_main": false,
-      "head_blob": "d8592c1160fb4e2e08beade0d0beabce40de7701",
       "head_matches_blob": false,
       "owner_decision": "PENDING_OWNER_DECISION"
     }

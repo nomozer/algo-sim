@@ -6,17 +6,18 @@
   "cache_version": "166",
   "external_backup_verified": false,
   "external_backup_status": "EXTERNAL_BACKUP_NOT_CONFIGURED",
-  "backup_policy_resolved": false,
+  "backup_policy_resolved": true,
   "external_backup_policy_proposal": {
     "proposed_policy": "DECOUPLE_OFF_HOST_MODEL_BACKUP_FROM_GIT_PUBLICATION",
-    "owner_decision": "PENDING_OWNER_DECISION",
+    "owner_decision": "APPROVED_BY_USER",
     "upon_owner_approval_flags": {
       "EXTERNAL_BACKUP_VERIFIED": "NO",
       "EXTERNAL_BACKUP_STATUS": "EXTERNAL_BACKUP_NOT_CONFIGURED",
       "EXTERNAL_BACKUP_BLOCKS_GIT_PUBLICATION": "NO",
       "BACKUP_POLICY_RESOLVED": "YES"
     },
-    "note": "Owner approval of decoupling allows Git merge/push without checking model binaries into Git, and does NOT claim verified backup or waive production deployment."
+    "note": "Owner approval of decoupling allows Git merge/push without checking model binaries into Git, and does NOT claim verified backup or waive production deployment.",
+    "approved_by_owner_authorization": "FINAL RELEASE EXECUTION (2026-12-02) Phase C: Owner approved DECOUPLE_OFF_HOST_MODEL_BACKUP_FROM_GIT_PUBLICATION."
   },
   "originals_modified": false,
   "archive_actually_created_on_disk": false,
@@ -14759,5 +14760,6 @@
         "retraining_research"
       ]
     }
-  ]
+  ],
+  "external_backup_blocks_git_publication": false
 }

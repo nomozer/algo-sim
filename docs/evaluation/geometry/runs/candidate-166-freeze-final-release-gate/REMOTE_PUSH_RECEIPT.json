@@ -1,20 +1,24 @@
 {
   "schema_version": "axo-remote-push-receipt/1",
-  "generated_at_utc": "2026-12-01T17:50:22Z",
+  "generated_at_utc": "2026-12-01T18:29:13Z",
   "status": "NOT_EXECUTED",
   "REMOTE_MAIN_PUBLISHED": "NO",
   "PUBLICATION_READY": "BLOCKED",
-  "BACKUP_POLICY_RESOLVED": "NO",
+  "BACKUP_POLICY_RESOLVED": "YES",
+  "EXTERNAL_BACKUP_BLOCKS_GIT_PUBLICATION": "NO",
   "VERCEL_DEPLOYMENT_BOUNDARY_RESOLVED": "NO",
   "observed_origin_main": "eb46ce6492e4354e53b1b8cc526a3de67d6d02e7",
   "observed_local_main": "d5db916ebe3b5d919afa616beafeafb4c66497d2",
   "staged_candidate_166_commit": "309657d2582f461ac9bc338ef44738702dd2bb8f",
+  "intended_push_scan_verdicts": {
+    "head": "PASS (0 violations)",
+    "main..HEAD": "PASS (0 violations)",
+    "origin/main..HEAD": "PASS (0 violations)"
+  },
   "blocking_gates": [
-    "22 benign PENDING_OWNER_DECISION security entries (Checkpoint 1A)",
-    "1 UNKNOWN_REQUIRES_OWNER entry CANON-PUB-002 (Checkpoint 1B)",
-    "BACKUP_POLICY_RESOLVED = NO (C3 decoupling or verified external backup awaiting Owner)",
-    "MAIN_INTEGRATION_COMPLETE = NO (64 dirty items on local main + --no-ff merge awaiting Owner)",
+    "2 pre-origin/main historical registry entries awaiting Owner confirmation (#01 unredacted host username in venv log; #02 CANON-PUB-002 UNKNOWN_REQUIRES_OWNER)",
+    "MAIN_INTEGRATION_COMPLETE = NO (66 dirty items actively owned on main)",
     "POST_MERGE_FULL_T3_PASS = NOT_EXECUTED",
-    "VERCEL_DEPLOYMENT_BOUNDARY_RESOLVED = NO (hoclieu.tech auto-deploys on origin/main push while backend deferred)"
+    "VERCEL_DEPLOYMENT_BOUNDARY_RESOLVED = NO (hoclieu.tech auto-deploy on origin/main push; vercel CLI absent / gh unauthenticated)"
   ]
 }

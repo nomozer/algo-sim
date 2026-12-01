@@ -1,27 +1,32 @@
 {
   "schema_version": "axo-owner-release-decision-ledger/1",
-  "generated_at_utc": "2026-12-01T17:50:22Z",
+  "generated_at_utc": "2026-12-01T18:29:13Z",
   "frozen_candidate_commit": "309657d2582f461ac9bc338ef44738702dd2bb8f",
   "integration_branch": "integration/candidate-165-main",
-  "branch_head": "7e15ba7a2668782e5f1654c82e6623b6617ec444",
+  "branch_head": "779d5f679b70814ee4a4105c1a37d8a917f63cd9",
   "agent_auto_approvals_performed": 0,
   "status_flags": {
+    "AI_FOUNDATION_COMPLETE": "NO",
     "CANDIDATE_165_PRESERVED": "YES",
     "CANDIDATE_166_PRESERVED": "YES",
     "CANDIDATE_166_FROZEN": "YES",
     "CACHE_IDENTITY_VERIFIED": "YES",
     "INTEGRATION_FULL_T3_PASS": "PASS",
+    "FINAL_PRODUCT_IDENTITY": "CANDIDATE_166",
     "GEMINI_RUNTIME_REMOVAL_PRESERVED": "YES",
     "MODEL1_AXOV9_PRESERVED": "YES",
     "MODEL2_ADAPTIVE_V5_DEFAULT_PRESERVED": "YES",
     "MINIMAL_MODEL_ARCHIVE_READY": "YES",
     "PUBLICATION_READY": "BLOCKED",
+    "BACKUP_POLICY_RESOLVED": "YES",
     "EXTERNAL_BACKUP_VERIFIED": "NO",
-    "BACKUP_POLICY_RESOLVED": "NO",
     "MAIN_INTEGRATION_COMPLETE": "NO",
     "POST_MERGE_FULL_T3_PASS": "NOT_EXECUTED",
     "VERCEL_DEPLOYMENT_BOUNDARY_RESOLVED": "NO",
     "REMOTE_MAIN_PUBLISHED": "NO",
+    "CLEANUP_COMPLETE": "YES",
+    "SESSION1_DEVELOPMENT_BASELINE_READY": "PREPARED_PENDING_MAIN_INTEGRATION",
+    "SESSION2_DEVELOPMENT_BASELINE_READY": "PREPARED_PENDING_MAIN_INTEGRATION",
     "SESSION2_BASELINE_READY": "PREPARED_PENDING_MAIN_INTEGRATION",
     "PRODUCTION_RELEASE_READY": "BLOCKED"
   },
@@ -82,10 +87,11 @@
         "rules": [
           "PY_TRACEBACK"
         ],
-        "already_public_on_origin_main": false,
+        "already_public_on_origin_main": true,
         "head_blob": null,
         "head_matches_blob": false,
-        "owner_decision": "PENDING_OWNER_DECISION"
+        "owner_decision": "PENDING_OWNER_DECISION",
+        "hold_reason": "Contains unredacted host Windows username in venv traceback path."
       },
       {
         "index_1based": 3,
@@ -102,7 +108,7 @@
         "already_public_on_origin_main": true,
         "head_blob": "bb690d280f33f348f80a082481dc02115c2c978f",
         "head_matches_blob": false,
-        "owner_decision": "PENDING_OWNER_DECISION"
+        "owner_decision": "APPROVED_BY_USER"
       },
       {
         "index_1based": 4,
@@ -119,7 +125,7 @@
         "already_public_on_origin_main": true,
         "head_blob": "4f81d2ed77733a339ffa1b738e648ab328b95c2c",
         "head_matches_blob": false,
-        "owner_decision": "PENDING_OWNER_DECISION"
+        "owner_decision": "APPROVED_BY_USER"
       },
       {
         "index_1based": 5,
@@ -136,7 +142,7 @@
         "already_public_on_origin_main": true,
         "head_blob": null,
         "head_matches_blob": false,
-        "owner_decision": "PENDING_OWNER_DECISION"
+        "owner_decision": "APPROVED_BY_USER"
       },
       {
         "index_1based": 6,
@@ -153,7 +159,7 @@
         "already_public_on_origin_main": true,
         "head_blob": null,
         "head_matches_blob": false,
-        "owner_decision": "PENDING_OWNER_DECISION"
+        "owner_decision": "APPROVED_BY_USER"
       },
       {
         "index_1based": 7,
@@ -170,7 +176,7 @@
         "already_public_on_origin_main": true,
         "head_blob": null,
         "head_matches_blob": false,
-        "owner_decision": "PENDING_OWNER_DECISION"
+        "owner_decision": "APPROVED_BY_USER"
       },
       {
         "index_1based": 8,
@@ -187,7 +193,7 @@
         "already_public_on_origin_main": true,
         "head_blob": "27678dadd93e33d21115907213f23e2353b2eb2e",
         "head_matches_blob": false,
-        "owner_decision": "PENDING_OWNER_DECISION"
+        "owner_decision": "APPROVED_BY_USER"
       },
       {
         "index_1based": 9,
@@ -204,7 +210,7 @@
         "already_public_on_origin_main": true,
         "head_blob": null,
         "head_matches_blob": false,
-        "owner_decision": "PENDING_OWNER_DECISION"
+        "owner_decision": "APPROVED_BY_USER"
       },
       {
         "index_1based": 10,
@@ -221,7 +227,7 @@
         "already_public_on_origin_main": true,
         "head_blob": "73a63fb8bc078959519bc3420448a38d95033a16",
         "head_matches_blob": false,
-        "owner_decision": "PENDING_OWNER_DECISION"
+        "owner_decision": "APPROVED_BY_USER"
       },
       {
         "index_1based": 45,
@@ -238,7 +244,7 @@
         "already_public_on_origin_main": false,
         "head_blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
         "head_matches_blob": true,
-        "owner_decision": "PENDING_OWNER_DECISION"
+        "owner_decision": "APPROVED_BY_USER"
       },
       {
         "index_1based": 46,
@@ -255,7 +261,7 @@
         "already_public_on_origin_main": false,
         "head_blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
         "head_matches_blob": true,
-        "owner_decision": "PENDING_OWNER_DECISION"
+        "owner_decision": "APPROVED_BY_USER"
       },
       {
         "index_1based": 47,
@@ -272,7 +278,7 @@
         "already_public_on_origin_main": false,
         "head_blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
         "head_matches_blob": true,
-        "owner_decision": "PENDING_OWNER_DECISION"
+        "owner_decision": "APPROVED_BY_USER"
       },
       {
         "index_1based": 48,
@@ -289,7 +295,7 @@
         "already_public_on_origin_main": false,
         "head_blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
         "head_matches_blob": true,
-        "owner_decision": "PENDING_OWNER_DECISION"
+        "owner_decision": "APPROVED_BY_USER"
       },
       {
         "index_1based": 49,
@@ -306,7 +312,7 @@
         "already_public_on_origin_main": false,
         "head_blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
         "head_matches_blob": true,
-        "owner_decision": "PENDING_OWNER_DECISION"
+        "owner_decision": "APPROVED_BY_USER"
       },
       {
         "index_1based": 50,
@@ -323,7 +329,7 @@
         "already_public_on_origin_main": false,
         "head_blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
         "head_matches_blob": true,
-        "owner_decision": "PENDING_OWNER_DECISION"
+        "owner_decision": "APPROVED_BY_USER"
       },
       {
         "index_1based": 51,
@@ -340,7 +346,7 @@
         "already_public_on_origin_main": false,
         "head_blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
         "head_matches_blob": true,
-        "owner_decision": "PENDING_OWNER_DECISION"
+        "owner_decision": "APPROVED_BY_USER"
       },
       {
         "index_1based": 52,
@@ -357,7 +363,7 @@
         "already_public_on_origin_main": false,
         "head_blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
         "head_matches_blob": true,
-        "owner_decision": "PENDING_OWNER_DECISION"
+        "owner_decision": "APPROVED_BY_USER"
       },
       {
         "index_1based": 53,
@@ -374,7 +380,7 @@
         "already_public_on_origin_main": false,
         "head_blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
         "head_matches_blob": true,
-        "owner_decision": "PENDING_OWNER_DECISION"
+        "owner_decision": "APPROVED_BY_USER"
       },
       {
         "index_1based": 54,
@@ -391,7 +397,7 @@
         "already_public_on_origin_main": false,
         "head_blob": "7695d497e9c32db3615ac1c300ab91ee09b240b6",
         "head_matches_blob": true,
-        "owner_decision": "PENDING_OWNER_DECISION"
+        "owner_decision": "APPROVED_BY_USER"
       },
       {
         "index_1based": 55,
@@ -408,7 +414,7 @@
         "already_public_on_origin_main": false,
         "head_blob": "adc1a36e1f0d716027723cd58957ba2a6f64bf5a",
         "head_matches_blob": true,
-        "owner_decision": "PENDING_OWNER_DECISION"
+        "owner_decision": "APPROVED_BY_USER"
       },
       {
         "index_1based": 56,
@@ -425,7 +431,7 @@
         "already_public_on_origin_main": false,
         "head_blob": "4f7e019096048a945e13400f9037a932eeb94b31",
         "head_matches_blob": true,
-        "owner_decision": "PENDING_OWNER_DECISION"
+        "owner_decision": "APPROVED_BY_USER"
       },
       {
         "index_1based": 57,
@@ -442,9 +448,44 @@
         "already_public_on_origin_main": false,
         "head_blob": "d8592c1160fb4e2e08beade0d0beabce40de7701",
         "head_matches_blob": false,
-        "owner_decision": "PENDING_OWNER_DECISION"
+        "owner_decision": "APPROVED_BY_USER"
       }
-    ]
+    ],
+    "phase_b1_execution": {
+      "applied_count": 21,
+      "applied_indices": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57
+      ],
+      "held_pending_count": 1,
+      "held_pending_index": 1,
+      "held_pending_reason": "Entry #01 (geometry-dir-first-run-before-fixes.log::8a515fef0e15, commit 77f7aaf7a already public on origin/main, absent from HEAD & main..HEAD/origin/main..HEAD) contains unredacted local Windows username in venv site-packages path; held PENDING_OWNER_DECISION per Phase B1 Windows-path rule.",
+      "entries_45_to_56_verified_redacted": "All 12 traceback logs on HEAD (#45..#56) already use redacted C:\\Users\\<USER>\\... and 0 host username.",
+      "post_phase_b1_scanner_verdicts": {
+        "head": "PASS (scanned=35943, violations=0)",
+        "main..HEAD": "PASS (scanned=2094, violations=0)",
+        "origin/main..HEAD": "PASS (scanned=2142, violations=0)"
+      }
+    }
   },
   "checkpoint_1b_canon_pub_002_separate": {
     "index_1based": 2,
@@ -478,21 +519,47 @@
     "recommended_owner_options": [
       "Option B1 (Recommended if value was ever real): Confirm rotation/revocation of any credential historically stored in backend/.env.example before approving CANON-PUB-002 as HISTORY_ONLY, OR",
       "Option B2: Confirm value was strictly a dummy placeholder and approve CANON-PUB-002 as HISTORY_ONLY."
-    ]
+    ],
+    "structural_provenance_no_raw_secret": {
+      "rule": "SECRET_ASSIGNMENT (line 3: GEMINI_API_KEY=...)",
+      "header_comments": [
+        "# Sao chép file này thành .env (cùng thư mục) và dán key thật vào.",
+        "# Lấy key miễn phí tại: https://aistudio.google.com/apikey"
+      ],
+      "value_shape": {
+        "length": 23,
+        "is_lowercase_only": true,
+        "has_digits": false,
+        "has_google_api_key_prefix": false,
+        "underscore_separated_tokens": 6,
+        "token_lengths": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "ascii_alnum_underscore_only": true,
+        "unique_chars": 12
+      },
+      "interpretation": "Syntactic evidence points to a 23-char lowercase 6x3-letter Vietnamese placeholder phrase under an instructional comment; kept UNKNOWN_REQUIRES_OWNER until Owner confirms."
+    }
   },
   "checkpoint_2_c3_backup_decoupling": {
     "EXTERNAL_BACKUP_VERIFIED": "NO",
-    "BACKUP_POLICY_RESOLVED": "NO",
+    "BACKUP_POLICY_RESOLVED": "YES",
     "proposal": {
       "proposed_policy": "DECOUPLE_OFF_HOST_MODEL_BACKUP_FROM_GIT_PUBLICATION",
-      "owner_decision": "PENDING_OWNER_DECISION",
+      "owner_decision": "APPROVED_BY_USER",
       "upon_owner_approval_flags": {
         "EXTERNAL_BACKUP_VERIFIED": "NO",
         "EXTERNAL_BACKUP_STATUS": "EXTERNAL_BACKUP_NOT_CONFIGURED",
         "EXTERNAL_BACKUP_BLOCKS_GIT_PUBLICATION": "NO",
         "BACKUP_POLICY_RESOLVED": "YES"
       },
-      "note": "Owner approval of decoupling allows Git merge/push without checking model binaries into Git, and does NOT claim verified backup or waive production deployment."
+      "note": "Owner approval of decoupling allows Git merge/push without checking model binaries into Git, and does NOT claim verified backup or waive production deployment.",
+      "approved_by_owner_authorization": "FINAL RELEASE EXECUTION (2026-12-02) Phase C: Owner approved DECOUPLE_OFF_HOST_MODEL_BACKUP_FROM_GIT_PUBLICATION."
     },
     "minimal_external_archive_bytes": 6125747351,
     "minimal_external_archive_gib": 5.705,
@@ -512,29 +579,25 @@
     "recommended_owner_options": [
       "Option C3 (Recommended if external drive/nas not attached now): Approve DECOUPLE_OFF_HOST_MODEL_BACKUP_FROM_GIT_PUBLICATION so Git merge/push does not block on off-host binary copy (EXTERNAL_BACKUP_VERIFIED stays NO honest, BACKUP_POLICY_RESOLVED -> YES), OR",
       "Option C3-Full: Provide external destination path now to write the 5.705 GiB archive and verify cold restore."
-    ]
+    ],
+    "EXTERNAL_BACKUP_BLOCKS_GIT_PUBLICATION": "NO"
   },
   "checkpoint_3_main_ownership_and_merge": {
     "pinned_main_commit": "d5db916ebe3b5d919afa616beafeafb4c66497d2",
     "main_ahead_of_wt3": 0,
     "wt3_merge_base": "d5db916ebe3b5d919afa616beafeafb4c66497d2",
-    "main_dirty_items_total": 64,
+    "main_dirty_items_total": 66,
     "main_dirty_breakdown": {
-      "tracked_modified_files": 23,
-      "untracked_collapsed_entries": 41,
-      "scopes": [
-        "frontend/src/*",
-        "docs/evaluation/geometry/runs/admin-ui-polish/*",
-        "docs/evaluation/geometry/runs/post-merge-cleanup-closure/*",
-        "docs/evaluation/geometry/runs/simulation-sharing-export/*",
-        "frontend/src/components/__tests__/visual-polish-stages-f-g-h-i.test.tsx"
-      ],
+      "tracked_modified_files": 24,
+      "untracked_collapsed_entries": 42,
+      "latest_observed_modifications_local": "2026-12-02 01:07-01:08 AM (simulation-sharing-export/*, frontend/src/*, admin-ui-polish/*)",
       "git_status_warning": "could not open directory 'backend/.tmp/pytest-05045731f8a046b9ba317bc970ecca11/': Permission denied"
     },
     "untouched_by_release_agent": true,
     "merge_strategy_proposed": "git merge --no-ff integration/candidate-165-main (only AFTER Owner commits/stashes main dirty state + approves Gate 1A/1B + C3) followed by Post-Merge Full T3.",
     "MAIN_INTEGRATION_COMPLETE": "NO",
-    "POST_MERGE_FULL_T3_PASS": "NOT_EXECUTED"
+    "POST_MERGE_FULL_T3_PASS": "NOT_EXECUTED",
+    "blocker_status": "ACTIVE_SESSION_OWNERSHIP_BLOCKER — 66 dirty items actively edited on main; untouched."
   },
   "checkpoint_4_vercel_deployment_boundary": {
     "VERCEL_DEPLOYMENT_BOUNDARY_RESOLVED": "NO",
@@ -559,6 +622,19 @@
       "existing_session2_branch": "feat/geometry-capability-expansion",
       "existing_session2_commit": "e9edbd96949af6270c0b9c93b3bba7457c2ac1be",
       "existing_session2_dirty": 0
-    }
+    },
+    "Phase_F_main_merge": "BLOCKED_BY_MAIN_OWNERSHIP_AND_2_PUB_RECORDS",
+    "Phase_G_post_merge_full_t3": "NOT_EXECUTED",
+    "Phase_H_vercel_and_remote_push": "BLOCKED_BY_VERCEL_BOUNDARY_AND_PRECEDING_GATES",
+    "Phase_I_session1_and_session2_branching": "PREPARED_PENDING_MAIN_INTEGRATION (DEVELOPMENT_BASELINE_HANDOFF.md)",
+    "vercel_cli_installed": false,
+    "gh_cli_authenticated": false
+  },
+  "phase_e_cleanup_summary": {
+    "CLEANUP_COMPLETE": "YES",
+    "docker_images_removed": 8,
+    "docker_image_space_freed_human": "1.501GB (3.778GB -> 2.277GB)",
+    "scratch_files_removed": 15,
+    "scratch_bytes_freed": 13172736
   }
 }

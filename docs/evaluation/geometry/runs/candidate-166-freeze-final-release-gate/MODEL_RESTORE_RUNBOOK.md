@@ -2,7 +2,7 @@
 
 - **Generated (UTC):** `2026-12-01T17:44:08Z`
 - **Frozen Candidate 166 Commit:** `309657d2582f461ac9bc338ef44738702dd2bb8f` (`CACHE_VERSION = 166`)
-- **External Backup Status:** **`EXTERNAL_BACKUP_NOT_CONFIGURED`** (`EXTERNAL_BACKUP_VERIFIED = NO`)
+- **External Backup & Policy Status:** **`EXTERNAL_BACKUP_NOT_CONFIGURED`** (`BACKUP_POLICY_RESOLVED = YES` [`DECOUPLE_OFF_HOST_MODEL_BACKUP_FROM_GIT_PUBLICATION`], `EXTERNAL_BACKUP_BLOCKS_GIT_PUBLICATION = NO`, `EXTERNAL_BACKUP_VERIFIED = NO`)
 - **Originals Modified:** `false`
 
 ## 1. Size Summary (Zero Double-Counting)

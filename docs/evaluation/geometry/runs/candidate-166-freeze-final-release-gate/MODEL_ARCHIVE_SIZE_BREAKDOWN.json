@@ -76,5 +76,7 @@
     }
   },
   "actual_archive_bundle_bytes_on_disk": null,
-  "actual_archive_bundle_note": "Archive not written to external media because EXTERNAL_BACKUP_NOT_CONFIGURED."
+  "actual_archive_bundle_note": "Archive not written to external media because EXTERNAL_BACKUP_NOT_CONFIGURED.",
+  "backup_policy_resolved": true,
+  "external_backup_blocks_git_publication": false
 }

@@ -1,0 +1,167 @@
+{
+  "schema_version": "axo-release-cleanup-receipt/1",
+  "generated_at_utc": "2026-12-01T18:24:13Z",
+  "CLEANUP_COMPLETE": "YES",
+  "scope_policy": "Owned temporary release artifacts & unreferenced pre-C166 test images only; zero destructive git clean/reset, zero docker system/volume prune, zero model/evidence/other-session deletions.",
+  "resources_cleaned": {
+    "docker_images_removed_count": 8,
+    "docker_images_removed": [
+      "axo-backend-integ-165:model1",
+      "axo-backend-integ-165:base",
+      "axo-backend-c165:model1",
+      "axo-backend-c165:prod",
+      "wt3-p13-backend:model1",
+      "wt3-p13-backend:base",
+      "axo-backend:rc-eb9e7254e",
+      "axo-backend:worker-isolation-17db75025"
+    ],
+    "docker_disk_usage_before": {
+      "images_count": 17,
+      "images_active": 4,
+      "images_total_size_human": "3.778GB",
+      "images_reclaimable_human": "2.515GB",
+      "containers_count": 4,
+      "local_volumes_count": 124,
+      "build_cache_entries": 332
+    },
+    "docker_disk_usage_after": {
+      "images_count": 9,
+      "images_active": 4,
+      "images_total_size_human": "2.277GB",
+      "images_reclaimable_human": "1.066GB",
+      "containers_count": 4,
+      "local_volumes_count": 124,
+      "build_cache_entries": 332
+    },
+    "docker_net_image_space_freed_human": "1.501GB (3.778GB -> 2.277GB)",
+    "scratch_temp_files_removed_count": 15,
+    "scratch_temp_files_freed_bytes": 13172736,
+    "scratch_temp_items": [
+      {
+        "rel": "v12_live_acceptance.db",
+        "bytes": 6627328
+      },
+      {
+        "rel": "v13_live_accept.db",
+        "bytes": 6545408
+      },
+      {
+        "rel": "egress_proxy.err.log",
+        "bytes": 0
+      },
+      {
+        "rel": "mem_sampler.err.log",
+        "bytes": 0
+      },
+      {
+        "rel": "proxy_selfcheck.err.log",
+        "bytes": 0
+      },
+      {
+        "rel": "tcp_sampler.err.log",
+        "bytes": 0
+      },
+      {
+        "rel": "vite_preview.err.log",
+        "bytes": 0
+      },
+      {
+        "rel": "egress_proxy.out.log",
+        "bytes": 0
+      },
+      {
+        "rel": "mem_sampler.out.log",
+        "bytes": 0
+      },
+      {
+        "rel": "proxy_selfcheck.out.log",
+        "bytes": 0
+      },
+      {
+        "rel": "tcp_sampler.out.log",
+        "bytes": 0
+      },
+      {
+        "rel": "c166_full_t3/pub_check_head.json",
+        "bytes": 0
+      },
+      {
+        "rel": "c166_full_t3/pub_check_range_c165.json",
+        "bytes": 0
+      },
+      {
+        "rel": "c166_full_t3/pub_check_range_main.json",
+        "bytes": 0
+      },
+      {
+        "rel": "c166_full_t3/pub_check_range_origin.json",
+        "bytes": 0
+      }
+    ]
+  },
+  "resources_retained_and_reasons": {
+    "active_user_docker_services": [
+      {
+        "name": "algo-sim-backend-1",
+        "image": "algo-sim-backend",
+        "status": "Up 13 hours (healthy)",
+        "reason": "Active user/product Docker service."
+      },
+      {
+        "name": "algo-sim-db-1",
+        "image": "postgres:16-alpine",
+        "status": "Up 18 hours (healthy)",
+        "reason": "Active PostgreSQL service."
+      }
+    ],
+    "other_retained_docker_containers_and_images": [
+      {
+        "item": "polish-backend & polish-pg (Exited 0)",
+        "reason": "Owned by prior main/UI polish session; not owned by release task."
+      },
+      {
+        "item": "axo-backend-c166:model1 (655MB) & axo-backend-c166:base (478MB)",
+        "reason": "Active Candidate 166 Linux verification images retained for Post-Merge Full T3."
+      },
+      {
+        "item": "algo-sim-backend:latest, algo-sim-backend:polish-preview, postgres:16-alpine, algo-sim-thu-nghiem-tag:latest, untagged base layers (3), build cache (332), local volumes (124)",
+        "reason": "Preserved by no-prune policy / active container ancestry / shared layers."
+      }
+    ],
+    "local_model_and_research_store": {
+      "path": "%LOCALAPPDATA%\\axo-slm",
+      "status": "UNTOUCHED (12.718 GiB total, 5.705 GiB unique minimal archive)",
+      "reason": "Mandatory preservation of AxoV9, AxoV7 rollback, Adaptive V5, LoRAs, base HF checkpoint, datasets, traces."
+    },
+    "preserved_git_refs_and_worktrees": [
+      {
+        "ref": "feat/axo-coordinated-hybrid-integration",
+        "sha": "f55520fbdb832bc1c702c7704ae989bb83dc06cc"
+      },
+      {
+        "ref": "integration/candidate-165-main",
+        "sha": "WT3 integration branch"
+      },
+      {
+        "ref": "feat/geometry-capability-expansion",
+        "sha": "e9edbd96949af6270c0b9c93b3bba7457c2ac1be"
+      },
+      {
+        "ref": "rollback-pre-165-6da4aeb10",
+        "sha": "6da4aeb102e5df69a2df8800e71670e9afd71032"
+      }
+    ],
+    "wt3_superpowers_dir": {
+      "path": ".superpowers/",
+      "reason": "Retained conservatively (historical 11/17-11/21 wave logs + OS permission-protected pytest dirs); gitignored and does not affect tracked repo cleanliness."
+    },
+    "main_worktree_dirty_items": {
+      "path": "<MAIN_REPO_ROOT>",
+      "count": 66,
+      "reason": "OWNERSHIP_BLOCKER: 24 tracked modified + 42 untracked items actively edited at 2026-12-02 01:07-01:08 AM by another session."
+    }
+  },
+  "ownership_blockers": [
+    "main working tree (<MAIN_REPO_ROOT>) holds 66 dirty items owned by active session (simulation-sharing-export / admin-ui-polish)."
+  ]
+}
