@@ -1,18 +1,18 @@
 {
   "schema_version": "integrated-candidate-lineage/1",
-  "created_at_utc": "2026-12-01T08:45:58Z",
-  "creation_reason": "Operational final closure pre-signoff candidate reconciliation (source commit 3feba3e9d): adds fail-closed logout session handling across auth store, TopNav, LeftSidebar, and AdminWorkspaceView, completes AuthGateModal mustChangePassword/pending-verification/admin redirects, adds clearingAll lock on HistoryView clear trigger, and splits FG-01..FG-04 behavioral regression coverage. Zero measured_system and zero Core Evaluation files changed vs 1638c5354; CACHE_VERSION 158 unchanged; historical benchmark scores are NOT transferred.",
+  "created_at_utc": "2026-12-01T09:22:41Z",
+  "creation_reason": "Operational final closure release candidate reconciliation (source commit 67e44739c): adds P3.1 logout failure toast feedback across TopNav, LeftSidebar, and AdminWorkspaceView, P3.3 server state reconciliation via fetchServerHistory() on clear-all timeout/error in HistoryView, and P3 targeted tests after P1 exact publication exception clearance (a3b211370). Zero measured_system and zero Core Evaluation files changed vs 3feba3e9d; CACHE_VERSION 158 unchanged; historical benchmark scores are NOT transferred.",
   "historical_scores_transferred": false,
   "protected_prefix_policy_modified": false,
   "parent_integrated_candidate": {
-    "commit": "1638c535487623942ac6b4ba94d0397326ba0f59",
-    "governance_commit": "61fafbf6bc9ab54addd3ec8eaaceb0fc9e43f27f",
-    "product_commit_sha": "1638c535487623942ac6b4ba94d0397326ba0f59",
+    "commit": "3feba3e9df0275eeda212b6f1b84673717756faa",
+    "governance_commit": "066b7f06dc240ebae708bd8946dbf58261db7df8",
+    "product_commit_sha": "3feba3e9df0275eeda212b6f1b84673717756faa",
     "measured_system_tree_hash": "2b325f166687bca151de70e159b2b6ad71712cdcb8c4378655803e558422d9c5",
     "so_file": 133,
     "cache_version": "158",
-    "archive_path": "docs/evaluation/geometry/runs/operational-final-closure/prior-EVALUATION_CANDIDATE-1638c5354.json",
-    "archive_sha256": "3491937f1cd79cee8ef6b1f469cb6f5a2013162a81d2cdf4786971873f463abd"
+    "archive_path": "docs/evaluation/geometry/runs/operational-final-closure/prior-EVALUATION_CANDIDATE-3feba3e9d.json",
+    "archive_sha256": "c48049e5a6cdbdfc7da21f21edaedccc4da6f0d4c37375bca1c1e0b37e1f01d0"
   },
   "historical_benchmark_anchors": [
     {
@@ -50,13 +50,22 @@
       "archive_path": "docs/evaluation/geometry/runs/operational-final-closure/prior-EVALUATION_CANDIDATE-1638c5354.json",
       "archive_sha256": "3491937f1cd79cee8ef6b1f469cb6f5a2013162a81d2cdf4786971873f463abd",
       "role": "prior_operational_final_closure_stage_b_candidate"
+    },
+    {
+      "commit": "3feba3e9df0275eeda212b6f1b84673717756faa",
+      "manifest_commit": "066b7f06dc240ebae708bd8946dbf58261db7df8",
+      "product_commit_sha": "3feba3e9df0275eeda212b6f1b84673717756faa",
+      "measured_system_tree_hash": "2b325f166687bca151de70e159b2b6ad71712cdcb8c4378655803e558422d9c5",
+      "archive_path": "docs/evaluation/geometry/runs/operational-final-closure/prior-EVALUATION_CANDIDATE-3feba3e9d.json",
+      "archive_sha256": "c48049e5a6cdbdfc7da21f21edaedccc4da6f0d4c37375bca1c1e0b37e1f01d0",
+      "role": "prior_operational_final_closure_p8_candidate"
     }
   ],
   "integrated_candidate": {
     "manifest_path": "docs/evaluation/semantic-benchmark/EVALUATION_CANDIDATE.json",
-    "manifest_sha256": "c48049e5a6cdbdfc7da21f21edaedccc4da6f0d4c37375bca1c1e0b37e1f01d0",
-    "source_commit": "3feba3e9df0275eeda212b6f1b84673717756faa",
-    "product_commit_sha": "3feba3e9df0275eeda212b6f1b84673717756faa",
+    "manifest_sha256": "b7700e34f2e17c2524c2d735ae73e25068f8c5a508124d378d4da715b9186042",
+    "source_commit": "67e44739c48fa34e41200bc845cfb797b2ee1a89",
+    "product_commit_sha": "67e44739c48fa34e41200bc845cfb797b2ee1a89",
     "product_commit_rule": "product-paths-excluding-test-only/1",
     "measured_system_tree_hash": "2b325f166687bca151de70e159b2b6ad71712cdcb8c4378655803e558422d9c5",
     "so_file": 133,

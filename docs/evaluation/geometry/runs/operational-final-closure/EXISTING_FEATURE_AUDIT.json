@@ -1,19 +1,21 @@
 {
-  "schema_version": "operational-existing-feature-audit/3",
+  "schema_version": "operational-existing-feature-audit/4",
   "campaign": "operational-final-closure",
-  "stage": "Final Operational Sign-off & Release (Pre-P8 Checkpoint)",
+  "stage": "Final Release Execution & Operational Closure (Pre-Push Gate)",
   "audit_date_utc": "2026-12-01",
-  "product_commit_sha": "3feba3e9d",
+  "product_commit_sha": "67e44739c",
   "prior_audits": [
     "docs/evaluation/geometry/runs/operational-activation-release/EXISTING_FEATURE_AUDIT.json",
-    "docs/evaluation/geometry/runs/operational-final-closure/EXISTING_FEATURE_AUDIT.json@1638c5354"
+    "docs/evaluation/geometry/runs/operational-final-closure/EXISTING_FEATURE_AUDIT.json@1638c5354",
+    "docs/evaluation/geometry/runs/operational-final-closure/EXISTING_FEATURE_AUDIT.json@3feba3e9d"
   ],
   "scope_boundaries": {
     "in_scope": [
-      "Concept B (GeoPolyhedralAssemblySvg) integration on /verify-email & /activate with Login/Register/Recovery/Landing SVGs frozen",
-      "FG-01..FG-04 fixes across AccountSettingsModal, AuthGateModal, HistoryView/history.ts, TopNav, LeftSidebar, AdminWorkspaceView, auth.ts, and /account",
+      "Concept B (GeoPolyhedralAssemblySvg) integration on /verify-email & /activate with V16 sign-off and Authentication Design Freeze",
+      "P1 verified publication exception clearance (a3b211370) for synthetic test fixture blob f06775ef",
+      "FG-01..FG-04 plus P3.1 logout failure toast & P3.3 history clear-all timeout reconciliation (67e44739c)",
       "Full 20-item P3 existing product feature reconciliation",
-      "Resend configuration & budget accounting (1/4 smoke sent; #2-#4 awaiting P8 Owner authorization)",
+      "Resend configuration & budget accounting (1/4 smoke sent; #2-#4 authorized awaiting interactive OTP execution)",
       "Governance candidate reconciliation & publication safety"
     ],
     "excluded_out_of_scope": [
@@ -27,7 +29,9 @@
   },
   "design_integration": {
     "status": "WORKING",
-    "design_freeze_pending_v16": true,
+    "v16_status": "V16_VISUAL_ACCEPTANCE_COMPLETE",
+    "design_freeze_status": "AUTHENTICATION_DESIGN_FROZEN",
+    "acceptance_basis": "Owner approved Concept B & Authentication UI via delivered before/after & 11-viewport verification screenshots",
     "approved_concept": "Concept B — Polyhedral Assembly",
     "component": "GeoPolyhedralAssemblySvg",
     "file": "frontend/src/components/GeometricIllustrations.tsx",
@@ -97,7 +101,8 @@
       "title": "History Clear-All server synchronization, concurrency lock & failure rollback",
       "commits": [
         "1638c5354",
-        "3feba3e9d"
+        "3feba3e9d",
+        "67e44739c"
       ],
       "files": [
         "frontend/src/state/history.ts",
@@ -108,8 +113,8 @@
       "assertions": [
         "clearServerHistory() returns false on HTTP 503 and on rejected/timed-out network promise, true on HTTP 200",
         "HistoryView handleConfirmClearAll guards against concurrent DELETE requests via clearingAll lock",
-        "#btn-history-clear-init and confirm modal controls disable when empty or clearingAll",
-        "Local history is wiped ONLY after server confirms OK; failure renders #history-delete-error-banner"
+        "On HTTP/network failure, fetchServerHistory() reconciles actual server state: clears local store if server is already empty, or preserves local items with confirmed-remaining vs uncertain-connection feedback",
+        "#btn-history-clear-init and confirm modal controls disable when empty or clearingAll"
       ],
       "playwright_evidence": "Workspace + History flows pass zero console/page errors; backend DELETE /api/history verified in router.py:1518",
       "runtime_evidence": "Backend learning_history_entries schema live on PG revision c7e3a1f9d2b4",
@@ -120,7 +125,8 @@
       "title": "Fail-closed Logout across TopNav/LeftSidebar/Admin & /account quick actions",
       "commits": [
         "1638c5354",
-        "3feba3e9d"
+        "3feba3e9d",
+        "67e44739c"
       ],
       "files": [
         "frontend/src/state/auth.ts",
@@ -134,7 +140,7 @@
       "assertions": [
         "POST /api/auth/logout HTTP 500 or network error preserves authenticated user via /api/auth/me and returns false (no fake logged-out state)",
         "HTTP 200 or expired 401 refreshes to user=null and returns true",
-        "TopNav (#btn-acc-logout), LeftSidebar (#btn-sb-acc-logout), and AdminWorkspaceView (data-admin-acc-act='logout') gate intendedDestination/draft cleanup & guest redirect on `if (!ok) return`",
+        "TopNav (#btn-acc-logout), LeftSidebar (#btn-sb-acc-logout), and AdminWorkspaceView (data-admin-acc-act='logout') show error toast (#auth-logout-failed) and keep session when !ok, gating intendedDestination/draft cleanup & guest redirect on ok === true",
         "Landing bundle isolation preserved via dynamic import('./ProblemInput') and dynamic import('./landing/landing-geometry-data'); bundle-isolation.test.ts passes",
         "/account page exposes #btn-account-page-open-settings, conditional #btn-account-page-verify (non-admin unverified only), and #btn-account-page-go-home"
       ],
@@ -148,7 +154,7 @@
       "id": "P3-01",
       "feature": "Authentication",
       "status": "PARTIALLY_WORKING",
-      "details": "Login, Register, Logout fail-closed, Password/OTP security rules (row lock, cross-resend lockout), Admin dual-login, and UI/154-cell visual matrix are WORKING. Live Resend emails #2-#4 (verify-email, forgot-password, password_changed) and A14 Owner inbox confirmation for smoke #1 await P8 authorization; A17-TECH is PASS (9 pytest) while A17-LIVE is DEFERRED_BY_OWNER."
+      "details": "Login, Register, Logout fail-closed + error toast, Password/OTP security rules (row lock, cross-resend lockout), Admin dual-login, and V16 frozen UI/154-cell visual matrix are WORKING. Owner authorized live Resend emails #2-#4 (awaiting interactive browser OTP execution on localhost:3000) & A14 smoke inbox confirmation; A17-TECH is PASS (9 pytest) and A17-LIVE is DEFERRED_BY_OWNER."
     },
     {
       "id": "P3-02",
@@ -277,7 +283,8 @@
     "remaining_count": 3,
     "smoke_message_id": "01a22f29-d376-7be5-9d5a-58089dcedd40",
     "provider_status": "PROVIDER_ACCEPTED",
-    "inbox_confirmation_A14": "PENDING_OWNER_APPROVAL",
+    "inbox_confirmation_A14": "PENDING_OWNER_INTERACTION",
+    "owner_authorized_remaining_3": true,
     "target_student_email_exists_in_pg": false,
     "planned_remaining_allocation": [
       "#2 registration verification live E2E",
@@ -288,12 +295,13 @@
     "account_activation_live_A17_LIVE": "DEFERRED_BY_OWNER"
   },
   "verification_summary": {
-    "fresh_tsc_and_vite_build": "PASS (built in 5.80s, DIST_SECRET_MATCHES=0)",
+    "publication_safety_exception_commit": "a3b211370 (blob f06775ef verified harmless in P1.1)",
+    "fresh_tsc_and_vite_build": "PASS (built in 4.72s, DIST_SECRET_MATCHES=0, local entry assets index-CaWu0SsG.js / index-E1lBfNlD.css)",
     "fresh_vitest_targeted_6_suites": "PASS (6 files passed, 55 tests passed, 0 failed, 0 skipped)",
-    "fresh_vitest_full_suite": "PASS (200 files passed, 2359 passed, 0 failed, 0 skipped, --maxWorkers=2, 138.41s)",
+    "fresh_vitest_full_suite": "PASS (200 files passed, 2359 passed, 0 failed, 0 skipped, --maxWorkers=2, 106.72s)",
     "fresh_npm_audit_omit_dev": "PASS (found 0 vulnerabilities)",
     "fresh_playwright_product_functional_closure": "PASS (0 unexpected consoleErrors, 0 pageErrors, 10 page rows / 11 DB users, guest 0 vs admin 12 step edit pencils, logout session revoked)",
-    "fresh_backend_a17_tech_pytest": "PASS (9 passed in 7.20s on tests/test_admin_notifications_and_activation.py)",
-    "inherited_playwright_auth_11viewports": "PASS (154/154 visual, 17/17 interactions, 3/3 mock E2E, Auth layout/SVGs/CSS unchanged since verification)"
+    "inherited_backend_a17_tech_pytest": "PASS (9 passed in 7.20s on tests/test_admin_notifications_and_activation.py; Backend unchanged)",
+    "inherited_playwright_auth_11viewports": "PASS (154/154 visual, 17/17 interactions, 3/3 mock E2E, Auth layout/SVGs/CSS frozen)"
   }
 }
