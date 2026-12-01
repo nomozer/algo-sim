@@ -382,6 +382,77 @@ export function GeoRecoveryPrismSvg({ className }: { className?: string }) {
   );
 }
 
+/**
+ * Orthographic corner-beveled polyhedral assembly (Auth Verify Email & Account Activation):
+ * - Lower-left sloped wedge footing
+ * - Corner-beveled neutral primary cuboid with exposed triangular bevel recess
+ * - Lifted complementary blue corner tetrahedron aligned along vertical dashed construction guides
+ */
+export function GeoPolyhedralAssemblySvg({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="10 46 172 170"
+      width="172"
+      height="170"
+      fill="none"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {/* Lower-left sloped wedge footing */}
+      <path
+        className="axo-geo-edge-hidden"
+        d="M70.6 162.1 L42.3 154.9"
+        strokeLinecap="round"
+      />
+      <path
+        className="axo-geo-edge-solid"
+        d="M20.0 169.4 L48.3 176.6 M20.0 169.4 L42.3 154.9 M20.0 169.4 L48.3 152.9 M48.3 176.6 L70.6 162.1 M48.3 176.6 L48.3 152.9 M70.6 162.1 L70.6 138.3 M42.3 154.9 L70.6 138.3 M48.3 152.9 L70.6 138.3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+
+      {/* Corner-beveled primary neutral cuboid */}
+      <path
+        className="axo-geo-edge-hidden"
+        d="M83.8 186.8 L111.6 168.6 M111.6 168.6 L111.6 107.6 M111.6 168.6 L172.0 184.0"
+        strokeLinecap="round"
+      />
+      <path
+        className="axo-geo-edge-solid"
+        d="M83.8 186.8 L83.8 125.7 M83.8 186.8 L144.1 202.1 M83.8 125.7 L111.6 107.6 M83.8 125.7 L114.7 133.6 M111.6 107.6 L172.0 122.9 M114.7 133.6 L161.2 130.0 M114.7 133.6 L144.1 173.9 M161.2 130.0 L144.1 173.9 M161.2 130.0 L172.0 122.9 M144.1 173.9 L144.1 202.1 M144.1 202.1 L172.0 184.0 M172.0 184.0 L172.0 122.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+
+      {/* Vertical dashed alignment guides from bevel recess to lifted keystone */}
+      <path
+        className="axo-geo-accent-dashed"
+        d="M114.7 133.6 L115.1 63.5 M161.2 130.0 L161.6 59.9 M144.1 173.9 L144.5 103.8"
+        strokeLinecap="round"
+      />
+
+      {/* Complementary blue accent corner keystone */}
+      <path
+        className="axo-geo-fill-accent"
+        d="M144.5 71.0 L115.1 63.5 L161.6 59.9 Z"
+      />
+      <path
+        className="axo-geo-accent-solid"
+        d="M144.5 71.0 L115.1 63.5 M144.5 71.0 L161.6 59.9 M144.5 71.0 L144.5 103.8 M115.1 63.5 L161.6 59.9 M115.1 63.5 L144.5 103.8 M161.6 59.9 L144.5 103.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+
+      {/* Vertex construction anchors */}
+      <circle className="axo-geo-dot-accent" cx="144.5" cy="71.0" r="2.4" />
+      <circle className="axo-geo-dot-accent" cx="115.1" cy="63.5" r="2.0" />
+      <circle className="axo-geo-dot-accent" cx="144.1" cy="173.9" r="2.0" />
+      <circle className="axo-geo-dot-muted" cx="48.3" cy="152.9" r="1.9" />
+    </svg>
+  );
+}
+
 /** Shared contextual decorative geometry positioned in the bottom-right corner of Auth pages. */
 export function AuthGeometryBackdrop({ variant }: { variant: AuthGeometryVariant }) {
   return (
@@ -393,7 +464,7 @@ export function AuthGeometryBackdrop({ variant }: { variant: AuthGeometryVariant
       {variant === "login" && <GeoLoginAssemblySvg className="auth-geo-svg" />}
       {variant === "register" && <GeoBuildingBlocksSvg className="auth-geo-svg" />}
       {variant === "recovery" && <GeoRecoveryPrismSvg className="auth-geo-svg" />}
-      {variant === "verify" && <GeoSquarePyramidSvg className="auth-geo-svg" />}
+      {variant === "verify" && <GeoPolyhedralAssemblySvg className="auth-geo-svg" />}
     </div>
   );
 }

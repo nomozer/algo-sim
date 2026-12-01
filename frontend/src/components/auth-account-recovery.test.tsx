@@ -255,6 +255,23 @@ describe("Xác minh email và khôi phục mật khẩu", () => {
     expect(forgotGeoHtml).toContain('viewBox="10 46 172 170"');
     expect(forgotGeoHtml).not.toContain('r="68"');
 
+    // Verify & Activate share approved Concept B (GeoPolyhedralAssemblySvg, viewBox="10 46 172 170"), while Landing's GeoSquarePyramidSvg stays untouched
+    const verifyGeoHtml = renderToString(<AuthPageView mode="verify" />);
+    expect(verifyGeoHtml).toContain('data-auth-geo-variant="verify"');
+    expect(verifyGeoHtml).toContain('viewBox="10 46 172 170"');
+    expect(verifyGeoHtml).toContain("M144.5 71.0 L115.1 63.5 L161.6 59.9 Z");
+    expect(verifyGeoHtml).not.toContain('viewBox="24 22 152 146"');
+
+    const activateGeoHtml = renderToString(<AuthPageView mode="activate" />);
+    expect(activateGeoHtml).toContain('data-auth-geo-variant="verify"');
+    expect(activateGeoHtml).toContain('viewBox="10 46 172 170"');
+    expect(activateGeoHtml).toContain("M144.5 71.0 L115.1 63.5 L161.6 59.9 Z");
+
+    const geoModuleSrc = readFileSync(new URL("./GeometricIllustrations.tsx", import.meta.url), "utf8");
+    expect(geoModuleSrc).toContain("export function GeoPolyhedralAssemblySvg");
+    expect(geoModuleSrc).toContain('export function GeoSquarePyramidSvg');
+    expect(geoModuleSrc).toContain('viewBox="24 22 152 146"');
+
     // Countdown disabled text preserves readable AA contrast against global button:disabled opacity: 0.4
     expect(otpCss).toMatch(/\.auth-resend-btn:disabled\s*\{[^}]*opacity:\s*1;/s);
 
