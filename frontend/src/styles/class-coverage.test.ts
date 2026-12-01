@@ -28,6 +28,8 @@ const CSS =
   "\n" +
   readFileSync(fileURLToPath(new URL("./global.css", import.meta.url)), "utf-8") +
   "\n" +
+  readFileSync(fileURLToPath(new URL("./auth-otp.css", import.meta.url)), "utf-8") +
+  "\n" +
   readFileSync(fileURLToPath(new URL("../components/landing/landing.css", import.meta.url)), "utf-8");
 
 function walk(dir: string, out: string[] = []): string[] {

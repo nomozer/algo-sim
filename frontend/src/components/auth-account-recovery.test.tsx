@@ -97,18 +97,29 @@ describe("Xác minh email và khôi phục mật khẩu", () => {
     expect(inboxHtml).not.toContain('id="verify-error-banner"');
   });
 
-  it("verifyEmail gửi POST token và đánh dấu emailVerified; lỗi trả câu tiếng Việt của máy chủ", async () => {
+  it("verifyEmail hỗ trợ cả token liên kết lẫn OTP 6 chữ số và verifyRecoveryCode đọc Retry-After khi 429", async () => {
     useAuthStore.setState({ user: { ...STUDENT } });
-    const calls: Array<{ url: string; init?: RequestInit }> = [];
+    const calls: Array<{ url: string; body: Record<string, unknown>; init?: RequestInit }> = [];
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: string, init?: RequestInit) => {
-        calls.push({ url, init });
+        const body = init?.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : {};
+        calls.push({ url, body, init });
         if (url === "/api/auth/verify-email") {
-          const body = JSON.parse(String(init?.body));
-          return body.token === "tok-ok"
+          return body.token === "tok-ok" || body.code === "004219"
             ? json({ ok: true, verified: true })
             : json({ detail: "Liên kết xác minh email không hợp lệ, đã được dùng hoặc đã hết hạn." }, 400);
+        }
+        if (url === "/api/auth/verify-recovery-code") {
+          if (body.code === "429429") {
+            return new Response(
+              JSON.stringify({ detail: "Bạn thao tác quá nhanh. Vui lòng chờ một lát rồi thử lại." }),
+              { status: 429, headers: { "Content-Type": "application/json", "Retry-After": "33" } },
+            );
+          }
+          return body.code === "007312"
+            ? json({ ok: true, verified: true, resetToken: "grant-ok", expiresInSeconds: 600 })
+            : json({ detail: "Mã khôi phục không đúng hoặc đã hết hạn." }, 400);
         }
         if (url === "/api/auth/me") return json({ user: { ...STUDENT, emailVerified: true }, entitlement: null });
         throw new Error(`Unexpected URL: ${url}`);
@@ -116,12 +127,22 @@ describe("Xác minh email và khôi phục mật khẩu", () => {
     );
     const bad = await useAuthStore.getState().verifyEmail("tok-bad");
     expect(bad).toEqual({ ok: false, error: "Liên kết xác minh email không hợp lệ, đã được dùng hoặc đã hết hạn." });
-    const ok = await useAuthStore.getState().verifyEmail("tok-ok");
-    expect(ok.ok).toBe(true);
+    const okOtp = await useAuthStore.getState().verifyEmail({ code: "004219", email: STUDENT.email });
+    expect(okOtp.ok).toBe(true);
     expect(useAuthStore.getState().user?.emailVerified).toBe(true);
-    const verifyCall = calls.find((c) => c.url === "/api/auth/verify-email");
-    expect(verifyCall?.init?.method).toBe("POST");
-    expect(verifyCall?.init?.credentials).toBe("include");
+
+    const verifyCalls = calls.filter((c) => c.url === "/api/auth/verify-email");
+    expect(verifyCalls[0]?.init?.method).toBe("POST");
+    expect(verifyCalls[0]?.init?.credentials).toBe("include");
+    expect(verifyCalls[1]?.body).toEqual({ code: "004219", email: STUDENT.email });
+
+    const vrOk = await useAuthStore.getState().verifyRecoveryCode(STUDENT.email, "007312");
+    expect(vrOk).toEqual({ ok: true, resetToken: "grant-ok", expiresInSeconds: 600 });
+
+    const vr429 = await useAuthStore.getState().verifyRecoveryCode(STUDENT.email, "429429");
+    expect(vr429.ok).toBe(false);
+    expect(vr429.rateLimited).toBe(true);
+    expect(vr429.retryAfterSeconds).toBe(33);
   });
 
   it("resendVerification phân biệt queued / throttled / unavailable", async () => {
@@ -174,22 +195,40 @@ describe("Xác minh email và khôi phục mật khẩu", () => {
     expect(throttled.retryAfterSeconds).toBe(42);
   });
 
-  it("trang quên mật khẩu tự chuyển bước sau gửi thành công, đặt lại mật khẩu ẩn mã khi mở từ liên kết và AccountSettingsModal đồng nhất nút lưu", () => {
+  it("luồng Quên mật khẩu OTP tối giản không thanh tiến trình, tự chuyển về Đăng nhập + toast ở Reset/Activate/Verify và AccountSettingsModal đồng nhất", () => {
     const src = readFileSync(new URL("./AuthPageView.tsx", import.meta.url), "utf8");
+    const otpCss = readFileSync(new URL("../styles/auth-otp.css", import.meta.url), "utf8");
     const accModalSrc = readFileSync(new URL("./AccountSettingsModal.tsx", import.meta.url), "utf8");
     expect(src).toContain('meta.content = "no-referrer"');
     expect(src).toContain("window.history.replaceState(");
     expect(src).toContain('mode === "reset" ? "/reset" : mode === "activate" ? "/activate" : "/verify-email"');
     expect(src).toContain(
-      "Nếu địa chỉ email đủ điều kiện khôi phục tài khoản, bạn sẽ nhận được hướng dẫn đặt lại mật khẩu.",
+      "Nếu email đủ điều kiện khôi phục, bạn sẽ nhận được mã gồm 6 chữ số.",
     );
     expect(src).not.toContain("hướng dẫn đặt lại mật khẩu (hiệu lực 15 phút) sẽ được gửi");
-    expect(src).toContain('setForgotStep("sent")');
+    expect(src).not.toContain("auth-step-progress");
+    expect(src).not.toContain("auth-step-pill");
+    expect(src).not.toContain("data-forgot-progress-step");
+    expect(src).not.toContain("auth-step-email-pill");
+    expect(src).not.toContain("activate-link-ready-hint");
+    expect(src).not.toContain("reset-link-ready-hint");
+    expect(src).not.toContain("có thể bắt đầu bằng số 0");
+    expect(otpCss).not.toContain("auth-step-progress");
+    expect(otpCss).not.toContain("auth-step-pill");
+    expect(otpCss).toContain(".auth-resend-btn");
+    expect(src).toContain('setForgotStep("otp")');
+    expect(src).toContain('setForgotStep("new_password")');
+    expect(src).toContain("<VerificationCodeInput");
+    expect(src).toContain('helperText="Mã có hiệu lực trong 15 phút."');
     expect(src).toContain('id="forgot-sent-panel"');
+    expect(src).toContain('id="btn-forgot-verify-otp"');
     expect(src).toContain('id="btn-forgot-resend"');
+    expect(src).toContain("Không nhận được mã?");
     expect(src).toContain('id="btn-forgot-change-email"');
-    expect(src).toContain('id="reset-done-box"');
-    expect(src).toContain('id="btn-reset-done-login"');
+    expect(src).not.toContain("btn-forgot-have-token");
+    expect(src).toContain("auth-flow-reset-success");
+    expect(src).toContain("auth-flow-activate-success");
+    expect(src).toContain("auth-flow-verify-success");
     expect(src).toContain("tokenFromLink");
     // AccountSettingsModal Tab 2 preserves original neutral btn-admin-sm color while global.css aligns its height to 36px/40px
     expect(accModalSrc).toContain('className="btn-admin-sm"\n                  id="btn-submit-acc-pw"');
@@ -204,6 +243,57 @@ describe("Xác minh email và khôi phục mật khẩu", () => {
     expect(regHtml).toContain('viewBox="10 46 172 170"');
     expect(regHtml).not.toContain(">Axo</span>");
     expect(regHtml).toContain("axo-auth-card-enter");
+
+    // Login & Recovery share Register's orthographic 32/24 construction aesthetic (no legacy cube-section hex or lone sphere)
+    const loginHtml = renderToString(<AuthPageView mode="login" />);
+    expect(loginHtml).toContain('data-auth-geo-variant="login"');
+    expect(loginHtml).toContain('viewBox="10 46 172 170"');
+    expect(loginHtml).not.toContain('viewBox="56 6 248 248"');
+
+    const forgotGeoHtml = renderToString(<AuthPageView mode="forgot" initialEmailRecoveryAvailable={true} />);
+    expect(forgotGeoHtml).toContain('data-auth-geo-variant="recovery"');
+    expect(forgotGeoHtml).toContain('viewBox="10 46 172 170"');
+    expect(forgotGeoHtml).not.toContain('r="68"');
+
+    // Countdown disabled text preserves readable AA contrast against global button:disabled opacity: 0.4
+    expect(otpCss).toMatch(/\.auth-resend-btn:disabled\s*\{[^}]*opacity:\s*1;/s);
+
+    // Verify Inbox check mode renders plain email + 6-cell OTP + compact resend action (zero stepper/pill)
+    useAuthStore.setState({ user: { ...STUDENT, emailVerified: false }, lastVerificationStatus: "queued" });
+    syncStoreForSSR();
+    const verifyInboxHtml = renderToString(<AuthPageView mode="verify" />);
+    expect(verifyInboxHtml).toContain('id="verify-otp-input"');
+    expect(verifyInboxHtml).toContain('id="btn-verify-otp-submit"');
+    expect(verifyInboxHtml).toContain("auth-otp-email-text");
+    expect(verifyInboxHtml).toContain("auth-resend-btn");
+    expect(verifyInboxHtml).not.toContain("auth-step-progress");
+    expect(verifyInboxHtml).not.toContain("auth-step-email-pill");
+
+    // Forgot Step 2 OTP SSR check renders masked email + 6-cell OTP without stepper or neutral banner box
+    useAuthStore.setState({ user: null, lastVerificationStatus: null });
+    syncStoreForSSR();
+    const forgotOtpHtml = renderToString(
+      <AuthPageView mode="forgot" initialEmailRecoveryAvailable={true} initialForgotStep="otp" />,
+    );
+    expect(forgotOtpHtml).toContain('id="forgot-otp-input"');
+    expect(forgotOtpHtml).toContain('id="btn-forgot-verify-otp"');
+    expect(forgotOtpHtml).toContain("auth-resend-btn");
+    expect(forgotOtpHtml).not.toContain("auth-step-progress");
+    expect(forgotOtpHtml).not.toContain('id="forgot-feedback-banner"');
+
+    // Reset & Activate views omit premature ready hints & steppers
+    const forgotNewPwHtml = renderToString(
+      <AuthPageView mode="forgot" initialEmailRecoveryAvailable={true} initialForgotStep="new_password" />,
+    );
+    expect(forgotNewPwHtml).not.toContain('id="reset-link-ready-hint"');
+    expect(forgotNewPwHtml).not.toContain("auth-step-progress");
+
+    const resetLinkHtml = renderToString(<AuthPageView mode="reset" initialResetToken="tok-reset-1" />);
+    expect(resetLinkHtml).not.toContain('id="reset-link-ready-hint"');
+    expect(resetLinkHtml).not.toContain("auth-step-progress");
+
+    const actHtml = renderToString(<AuthPageView mode="activate" />);
+    expect(actHtml).not.toContain('id="activate-link-ready-hint"');
 
     // Shared motion tokens & Footer-aligned Auth text-link sweep + reduced-motion guard
     const tokensCss = readFileSync(new URL("../styles/tokens.css", import.meta.url), "utf8");

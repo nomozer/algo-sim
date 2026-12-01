@@ -116,12 +116,25 @@ interface AuthState {
     error?: string;
   }>;
   fetchRecoveryStatus: () => Promise<{ emailRecoveryAvailable: boolean }>;
+  verifyRecoveryCode: (
+    email: string,
+    code: string,
+  ) => Promise<{
+    ok: boolean;
+    resetToken?: string;
+    expiresInSeconds?: number;
+    rateLimited?: boolean;
+    retryAfterSeconds?: number;
+    error?: string;
+  }>;
   resetPassword: (
     token: string,
     newPassword: string,
     email?: string,
   ) => Promise<{ ok: boolean; updated?: boolean; error?: string }>;
-  verifyEmail: (token: string) => Promise<{ ok: boolean; error?: string }>;
+  verifyEmail: (
+    input: string | { token?: string; code?: string; email?: string },
+  ) => Promise<{ ok: boolean; rateLimited?: boolean; retryAfterSeconds?: number; error?: string }>;
   activateAccount: (
     token: string,
     newPassword: string,
@@ -317,6 +330,36 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     return { emailRecoveryAvailable: Boolean(body?.emailRecoveryAvailable) };
   },
 
+  verifyRecoveryCode: async (email, code) => {
+    set({ error: null });
+    const res = await fetch("/api/auth/verify-recovery-code", {
+      ...OPTS,
+      method: "POST",
+      body: JSON.stringify({ email, code }),
+    }).catch(() => null);
+    if (!res) {
+      return { ok: false, error: "Không kết nối được máy chủ." };
+    }
+    if (res.status === 429) {
+      const retryRaw = Number.parseInt(res.headers.get("Retry-After") || "", 10);
+      return {
+        ok: false,
+        rateLimited: true,
+        retryAfterSeconds: Number.isFinite(retryRaw) && retryRaw > 0 ? retryRaw : undefined,
+        error: await errorOf(res),
+      };
+    }
+    if (!res.ok) {
+      return { ok: false, error: await errorOf(res) };
+    }
+    const body = await res.json().catch(() => ({}));
+    return {
+      ok: Boolean(body?.ok ?? true),
+      resetToken: typeof body?.resetToken === "string" ? body.resetToken : undefined,
+      expiresInSeconds: typeof body?.expiresInSeconds === "number" ? body.expiresInSeconds : undefined,
+    };
+  },
+
   resetPassword: async (token, newPassword, email) => {
     set({ busy: true, error: null });
     const res = await fetch("/api/auth/reset-password", {
@@ -334,15 +377,32 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     return { ok: true, updated: Boolean(body.updated) };
   },
 
-  verifyEmail: async (token) => {
+  verifyEmail: async (input) => {
     set({ busy: true, error: null });
+    const payload = typeof input === "string" ? { token: input } : input;
     const res = await fetch("/api/auth/verify-email", {
       ...OPTS,
       method: "POST",
-      body: JSON.stringify({ token }),
+      body: JSON.stringify(payload),
     }).catch(() => null);
-    if (!res || !res.ok) {
-      const err = res ? await errorOf(res) : "Không kết nối được máy chủ.";
+    if (!res) {
+      const err = "Không kết nối được máy chủ.";
+      set({ busy: false, error: err });
+      return { ok: false, error: err };
+    }
+    if (res.status === 429) {
+      const retryRaw = Number.parseInt(res.headers.get("Retry-After") || "", 10);
+      const err = await errorOf(res);
+      set({ busy: false, error: err });
+      return {
+        ok: false,
+        rateLimited: true,
+        retryAfterSeconds: Number.isFinite(retryRaw) && retryRaw > 0 ? retryRaw : undefined,
+        error: err,
+      };
+    }
+    if (!res.ok) {
+      const err = await errorOf(res);
       set({ busy: false, error: err });
       return { ok: false, error: err };
     }

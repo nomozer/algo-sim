@@ -813,7 +813,9 @@ describe("Axo V2.7 Phase B — Header Logo, Homepage, Library & History (P3–P8
     expect(forgotDisabledHtml).not.toContain('id="forgot-email-input"');
     expect(forgotDisabledHtml).toContain('id="btn-forgot-to-login"');
 
-    const resetHtml = renderToString(<AuthPageView mode="reset" />);
+    const resetHtml = renderToString(
+      <AuthPageView mode="reset" initialResetToken="link-token" />,
+    );
     expect(resetHtml).toContain('id="view-reset"');
     expect(resetHtml).toContain('id="reset-pw-input"');
     expect(resetHtml).toContain('id="reset-pw-confirm-input"');

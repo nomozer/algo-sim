@@ -57,7 +57,7 @@ export function GeoSquarePyramidSvg({ className }: { className?: string }) {
   );
 }
 
-/** Orthographic sphere with equator ellipse, meridian and radius vector. */
+/** Orthographic sphere with equator ellipse, meridian and radius vector (Landing). */
 export function GeoSphereMeridianSvg({ className }: { className?: string }) {
   return (
     <svg
@@ -227,47 +227,157 @@ export function GeoSmallCubeSvg({ className }: { className?: string }) {
   );
 }
 
-/** Orthographic cube with midpoint regular hexagon cross-section (Auth Login). */
-export function GeoCubeSectionSvg({ className }: { className?: string }) {
+/**
+ * Orthographic architectural interlocking L-frame with sliding modular cube (Auth Login):
+ * - Neutral stepped plinth + rear upright structural pillar
+ * - Primary blue accent block sliding along horizontal dashed alignment rails
+ */
+export function GeoLoginAssemblySvg({ className }: { className?: string }) {
   return (
     <svg
       className={className}
-      viewBox="56 6 248 248"
-      width="248"
-      height="248"
+      viewBox="10 46 172 170"
+      width="172"
+      height="170"
       fill="none"
       aria-hidden="true"
       focusable="false"
     >
-      <path
-        className="axo-geo-fill-accent"
-        d="M113 40.8 L221.9 30.6 L288.9 119.8 L247 219.2 L138.1 229.4 L71.1 140.2 Z"
-      />
+      {/* Part 1: neutral low stepped plinth */}
       <path
         className="axo-geo-edge-hidden"
-        d="M154.9 157.9 L71.1 212.4 M154.9 157.9 L288.9 191.9 M154.9 157.9 L154.9 13.6"
+        d="M96.4 166.3 L66.1 186 M96.4 166.3 L167.6 184.4 M96.4 166.3 L96.4 141.7"
         strokeLinecap="round"
       />
       <path
         className="axo-geo-edge-solid"
-        d="M71.1 212.4 L205.1 246.4 L288.9 191.9 M71.1 68.1 L205.1 102.1 L288.9 47.6 L154.9 13.6 Z M71.1 212.4 L71.1 68.1 M205.1 246.4 L205.1 102.1 M288.9 191.9 L288.9 47.6"
+        d="M66.1 186 L137.3 204.1 L167.6 184.4 M66.1 161.4 L137.3 179.5 L167.6 159.8 L96.4 141.7 Z M66.1 186 L66.1 161.4 M137.3 204.1 L137.3 179.5 M167.6 184.4 L167.6 159.8"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
+
+      {/* Part 2: neutral rear upright structural pillar */}
+      <path
+        className="axo-geo-edge-hidden"
+        d="M132.9 151 L109.8 166.1 M132.9 151 L167.6 159.8 M132.9 151 L132.9 62"
+        strokeLinecap="round"
+      />
+      <path
+        className="axo-geo-edge-solid"
+        d="M109.8 166.1 L144.5 174.9 L167.6 159.8 M109.8 77 L144.5 85.9 L167.6 70.8 L132.9 62 Z M109.8 166.1 L109.8 77 M144.5 174.9 L144.5 85.9 M167.6 159.8 L167.6 70.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+
+      {/* Horizontal dashed +X alignment rails into the L-bay */}
       <path
         className="axo-geo-accent-dashed"
-        d="M221.9 30.6 L288.9 119.8 M247 219.2 L138.1 229.4 M71.1 140.2 L113 40.8"
+        d="M75.6 100.7 L131.2 114.8 M53.9 114.8 L109.5 128.9 M53.9 152.1 L109.5 166.3"
+        strokeLinecap="round"
+      />
+
+      {/* Part 3: primary blue accent modular block */}
+      <path
+        className="axo-geo-fill-accent"
+        d="M19.3 106 L53.9 114.8 L75.6 100.7 L40.9 91.9 Z"
+      />
+      <path
+        className="axo-geo-accent-dashed"
+        d="M40.9 129.2 L19.3 143.3 M40.9 129.2 L75.6 138 M40.9 129.2 L40.9 91.9"
         strokeLinecap="round"
       />
       <path
         className="axo-geo-accent-solid"
-        d="M113 40.8 L221.9 30.6 M288.9 119.8 L247 219.2 M138.1 229.4 L71.1 140.2"
+        d="M19.3 143.3 L53.9 152.1 L75.6 138 M19.3 106 L53.9 114.8 L75.6 100.7 L40.9 91.9 Z M19.3 143.3 L19.3 106 M53.9 152.1 L53.9 114.8 M75.6 138 L75.6 100.7"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle className="axo-geo-dot-accent" cx="113" cy="40.8" r="3" />
-      <circle className="axo-geo-dot-accent" cx="288.9" cy="119.8" r="3" />
-      <circle className="axo-geo-dot-accent" cx="138.1" cy="229.4" r="3" />
+
+      {/* Vertex construction anchors */}
+      <circle className="axo-geo-dot-accent" cx="53.9" cy="114.8" r="2.4" />
+      <circle className="axo-geo-dot-accent" cx="75.6" cy="100.7" r="2.1" />
+      <circle className="axo-geo-dot-accent" cx="109.5" cy="128.9" r="2" />
+      <circle className="axo-geo-dot-muted" cx="144.5" cy="85.9" r="2" />
+    </svg>
+  );
+}
+
+/**
+ * Orthographic reconstructing triangular prism with elevated accent cap (Auth Recovery):
+ * - Neutral lower-left companion reference block
+ * - Neutral right-center triangular base prism
+ * - Elevated blue accent triangular cap connected by dashed vertical reconstruction guides
+ */
+export function GeoRecoveryPrismSvg({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="10 46 172 170"
+      width="172"
+      height="170"
+      fill="none"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {/* Lower-left companion reference block */}
+      <path
+        className="axo-geo-edge-hidden"
+        d="M42 161.6 L19.5 176.3 M42 161.6 L78.1 170.8 M42 161.6 L42 132.9"
+        strokeLinecap="round"
+      />
+      <path
+        className="axo-geo-edge-solid"
+        d="M19.5 176.3 L55.6 185.4 L78.1 170.8 M19.5 147.6 L55.6 156.8 L78.1 142.1 L42 132.9 Z M19.5 176.3 L19.5 147.6 M55.6 185.4 L55.6 156.8 M78.1 170.8 L78.1 142.1"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+
+      {/* Neutral triangular base prism */}
+      <path
+        className="axo-geo-fill-accent"
+        d="M114.2 122.2 L166.9 142.1 L83.7 151.5 Z"
+      />
+      <path
+        className="axo-geo-edge-hidden"
+        d="M114.2 171.3 L166.9 191.2 M114.2 171.3 L83.7 200.7 M114.2 171.3 L114.2 122.2"
+        strokeLinecap="round"
+      />
+      <path
+        className="axo-geo-edge-solid"
+        d="M83.7 200.7 L166.9 191.2 M114.2 122.2 L166.9 142.1 L83.7 151.5 Z M83.7 200.7 L83.7 151.5 M166.9 191.2 L166.9 142.1"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+
+      {/* Vertical dashed reconstruction guides */}
+      <path
+        className="axo-geo-accent-dashed"
+        d="M114.2 88.5 L114.2 122.2 M166.9 108.3 L166.9 142.1 M83.7 117.8 L83.7 151.5"
+        strokeLinecap="round"
+      />
+
+      {/* Elevated blue accent triangular cap */}
+      <path
+        className="axo-geo-fill-accent"
+        d="M114.2 70.1 L166.9 89.9 L83.7 99.4 Z"
+      />
+      <path
+        className="axo-geo-accent-dashed"
+        d="M114.2 88.5 L166.9 108.3 M114.2 88.5 L83.7 117.8 M114.2 88.5 L114.2 70.1"
+        strokeLinecap="round"
+      />
+      <path
+        className="axo-geo-accent-solid"
+        d="M83.7 117.8 L166.9 108.3 M114.2 70.1 L166.9 89.9 L83.7 99.4 Z M83.7 117.8 L83.7 99.4 M166.9 108.3 L166.9 89.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+
+      {/* Vertex construction anchors */}
+      <circle className="axo-geo-dot-accent" cx="83.7" cy="99.4" r="2.4" />
+      <circle className="axo-geo-dot-accent" cx="166.9" cy="89.9" r="2.1" />
+      <circle className="axo-geo-dot-accent" cx="83.7" cy="151.5" r="2" />
+      <circle className="axo-geo-dot-muted" cx="55.6" cy="156.8" r="2" />
     </svg>
   );
 }
@@ -280,9 +390,9 @@ export function AuthGeometryBackdrop({ variant }: { variant: AuthGeometryVariant
       data-auth-geo-variant={variant}
       aria-hidden="true"
     >
-      {variant === "login" && <GeoCubeSectionSvg className="auth-geo-svg" />}
+      {variant === "login" && <GeoLoginAssemblySvg className="auth-geo-svg" />}
       {variant === "register" && <GeoBuildingBlocksSvg className="auth-geo-svg" />}
-      {variant === "recovery" && <GeoSphereMeridianSvg className="auth-geo-svg" />}
+      {variant === "recovery" && <GeoRecoveryPrismSvg className="auth-geo-svg" />}
       {variant === "verify" && <GeoSquarePyramidSvg className="auth-geo-svg" />}
     </div>
   );

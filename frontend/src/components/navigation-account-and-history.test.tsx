@@ -96,7 +96,9 @@ describe("Navigation Views, Error Localization & Library Controls", () => {
     expect(forgotAvailableHtml).toContain('id="form-forgot"');
     expect(forgotAvailableHtml).toContain('id="forgot-email-input"');
     expect(forgotAvailableHtml).toContain('id="btn-forgot-submit"');
-    expect(forgotAvailableHtml).toContain('id="btn-forgot-have-token"');
+    expect(forgotAvailableHtml).not.toContain("auth-step-progress");
+    expect(forgotAvailableHtml).not.toContain("data-forgot-progress-step");
+    expect(forgotAvailableHtml).not.toContain('id="btn-forgot-have-token"');
     expect(forgotAvailableHtml).not.toMatch(
       /<input[^>]*id="forgot-email-input"[^>]*disabled=""/,
     );
@@ -131,10 +133,19 @@ describe("Auth Reset Token & TopNav Account Popover Parity", () => {
     syncStoreForSSR();
   });
 
-  it("6. #view-reset yêu cầu ô nhập Mã khôi phục (#reset-token-input) và useAuthStore gửi đúng token tới /api/auth/reset-password", async () => {
-    const resetHtml = renderToString(<AuthPageView mode="reset" />);
-    expect(resetHtml).toContain('id="reset-token-input"');
-    expect(resetHtml).toContain("Mã khôi phục");
+  it("6. #view-reset hiển thị điều hướng khôi phục khi thiếu liên kết, giữ form mật khẩu khi có token và useAuthStore gửi đúng resetToken tới /api/auth/reset-password", async () => {
+    const resetMissingHtml = renderToString(<AuthPageView mode="reset" />);
+    expect(resetMissingHtml).toContain('id="reset-missing-link-box"');
+    expect(resetMissingHtml).toContain('id="btn-reset-goto-forgot"');
+    expect(resetMissingHtml).not.toContain('id="reset-token-input"');
+
+    const resetLinkHtml = renderToString(
+      <AuthPageView mode="reset" initialResetToken="tok-link-test" />,
+    );
+    expect(resetLinkHtml).toContain('id="reset-valid-box"');
+    expect(resetLinkHtml).toContain('id="reset-pw-input"');
+    expect(resetLinkHtml).toContain('id="reset-pw-confirm-input"');
+    expect(resetLinkHtml).not.toContain('id="reset-token-input"');
 
     const fetchMock = vi.fn().mockImplementation(async (url: string, init?: RequestInit) => {
       if (url === "/api/auth/forgot-password") {
