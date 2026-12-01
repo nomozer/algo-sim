@@ -760,6 +760,16 @@ class TestIntegratedCandidateLineageAndIsolation:
         / "integrated-security-release"
         / "logs"
     )
+    C165_ARCHIVE = (
+        ROOT
+        / "docs"
+        / "evaluation"
+        / "geometry"
+        / "runs"
+        / "candidate-166-freeze-final-release-gate"
+        / "archive"
+        / "prior-EVALUATION_CANDIDATE-165.json"
+    )
 
     def test_preserved_historical_4978ac01f_archive_is_byte_identical_and_verifies(self, tmp_path):
         fz = _freeze_module()
@@ -800,8 +810,9 @@ class TestIntegratedCandidateLineageAndIsolation:
         # 162 = Stage 2 independent component cutover (DC experimental M0 default, Phase E cached regex parity);
         # 163 = local-native-default-adoption (`HYBRID_ROUTE_MODE=local-only-scoped`, lowering/2, normalizer v4 closure);
         # 164 = coordinated-geometry-integration-learnable-policy (Session 1+2 merge, Phase D soundness, Model 2 V5 pin);
-        # 165 = local-native-finalization-learned-policy-adoption (Gemini removed, Step 21 Arm_C_Runtime_Adaptive_V5 default).
-        assert manifest["cache_version"] == CACHE_VERSION == "165"
+        # 165 = local-native-finalization-learned-policy-adoption (Gemini removed, Step 21 Arm_C_Runtime_Adaptive_V5 default);
+        # 166 = candidate-166-freeze-final-release-gate (integrated C165 + main d5db916eb, worker isolation & sharing/observability).
+        assert manifest["cache_version"] == CACHE_VERSION == "166"
 
         pre_main = json.loads(self.INTEGRATED_PRE_MAIN_ARCHIVE.read_text(encoding="utf-8"))
         assert pre_main["cache_version"] == "159" and pre_main["commit_ngan"] == "82f065dcd"
@@ -821,6 +832,16 @@ class TestIntegratedCandidateLineageAndIsolation:
         res = fz.verify_historical_candidate(CANDIDATE, check_git_provenance=True)
         assert res["verdict"] == "PASS", res
         assert res["provenance_matches_head"] is True
+
+        c165_res = fz.verify_historical_candidate(self.C165_ARCHIVE, check_git_provenance=True)
+        assert c165_res["verdict"] == "PASS", c165_res
+        assert c165_res["recorded_commit"] == "584548dc0b33cc68f8c6612331741ff6a404d80c"
+        assert c165_res["actual_historical_so_file"] == 153
+        assert (
+            c165_res["actual_historical_tree_hash"]
+            == "f8423d2a749ff48c671012ad7c38fefef973635c72d879f134032c5dd23cc31c"
+        )
+        assert c165_res["provenance_matches_head"] is True
 
     def test_historical_approval_and_pending_or_forged_templates_refused_on_integrated_runtime(self, monkeypatch):
         from scripts import run_s2_student_language_pilot as R
@@ -871,7 +892,7 @@ class TestIntegratedCandidateLineageAndIsolation:
         spec.loader.exec_module(lock_mod)
 
         real_lock = json.loads(lock_mod.KHOA.read_text(encoding="utf-8"))
-        assert real_lock["cache_version"] == CACHE_VERSION == "165"  # 158 pre-merge, 159 integrated, 160 local-first, 161 grounding v4, 162 Stage 2 DC cutover, 163 local-native, 164 coordinated integration + V5 pin, 165 Gemini removal + Adaptive V5 default
+        assert real_lock["cache_version"] == CACHE_VERSION == "166"  # 158 pre-merge, 159 integrated, 160 local-first, 161 grounding v4, 162 Stage 2 DC cutover, 163 local-native, 164 coordinated integration + V5 pin, 165 Gemini removal + Adaptive V5 default, 166 integrated release freeze
         tampered = tmp_path / "tampered.lock.json"
         tampered.write_text(
             json.dumps({**real_lock, "semantic_environment_hash": "f" * 64}),

@@ -860,7 +860,7 @@
     "PY_TRACEBACK"
    ],
    "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
-   "scope": "HISTORY_ONLY",
+   "scope": "LEGACY_TIP_AND_HISTORY",
    "first_commit": "00fd025e88ed10704cdfb1a31bc85cc90459f78c",
    "first_commit_date": "2026-11-27T15:02:50+07:00",
    "already_public_on_origin_main": false,
@@ -876,7 +876,7 @@
     "PY_TRACEBACK"
    ],
    "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
-   "scope": "HISTORY_ONLY",
+   "scope": "LEGACY_TIP_AND_HISTORY",
    "first_commit": "00fd025e88ed10704cdfb1a31bc85cc90459f78c",
    "first_commit_date": "2026-11-27T15:02:50+07:00",
    "already_public_on_origin_main": false,
@@ -892,7 +892,7 @@
     "PY_TRACEBACK"
    ],
    "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
-   "scope": "HISTORY_ONLY",
+   "scope": "LEGACY_TIP_AND_HISTORY",
    "first_commit": "00fd025e88ed10704cdfb1a31bc85cc90459f78c",
    "first_commit_date": "2026-11-27T15:02:50+07:00",
    "already_public_on_origin_main": false,
@@ -908,7 +908,7 @@
     "PY_TRACEBACK"
    ],
    "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
-   "scope": "HISTORY_ONLY",
+   "scope": "LEGACY_TIP_AND_HISTORY",
    "first_commit": "00fd025e88ed10704cdfb1a31bc85cc90459f78c",
    "first_commit_date": "2026-11-27T15:02:50+07:00",
    "already_public_on_origin_main": false,
@@ -924,7 +924,7 @@
     "PY_TRACEBACK"
    ],
    "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
-   "scope": "HISTORY_ONLY",
+   "scope": "LEGACY_TIP_AND_HISTORY",
    "first_commit": "00fd025e88ed10704cdfb1a31bc85cc90459f78c",
    "first_commit_date": "2026-11-27T15:02:50+07:00",
    "already_public_on_origin_main": false,
@@ -940,7 +940,7 @@
     "PY_TRACEBACK"
    ],
    "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
-   "scope": "HISTORY_ONLY",
+   "scope": "LEGACY_TIP_AND_HISTORY",
    "first_commit": "00fd025e88ed10704cdfb1a31bc85cc90459f78c",
    "first_commit_date": "2026-11-27T15:02:50+07:00",
    "already_public_on_origin_main": false,
@@ -956,7 +956,7 @@
     "PY_TRACEBACK"
    ],
    "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
-   "scope": "HISTORY_ONLY",
+   "scope": "LEGACY_TIP_AND_HISTORY",
    "first_commit": "00fd025e88ed10704cdfb1a31bc85cc90459f78c",
    "first_commit_date": "2026-11-27T15:02:50+07:00",
    "already_public_on_origin_main": false,
@@ -972,7 +972,7 @@
     "PY_TRACEBACK"
    ],
    "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
-   "scope": "HISTORY_ONLY",
+   "scope": "LEGACY_TIP_AND_HISTORY",
    "first_commit": "00fd025e88ed10704cdfb1a31bc85cc90459f78c",
    "first_commit_date": "2026-11-27T15:02:50+07:00",
    "already_public_on_origin_main": false,
@@ -988,7 +988,7 @@
     "PY_TRACEBACK"
    ],
    "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
-   "scope": "HISTORY_ONLY",
+   "scope": "LEGACY_TIP_AND_HISTORY",
    "first_commit": "00fd025e88ed10704cdfb1a31bc85cc90459f78c",
    "first_commit_date": "2026-11-27T15:02:50+07:00",
    "already_public_on_origin_main": false,
@@ -1004,7 +1004,7 @@
     "PY_TRACEBACK"
    ],
    "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
-   "scope": "HISTORY_ONLY",
+   "scope": "LEGACY_TIP_AND_HISTORY",
    "first_commit": "00fd025e88ed10704cdfb1a31bc85cc90459f78c",
    "first_commit_date": "2026-11-27T15:02:50+07:00",
    "already_public_on_origin_main": false,
@@ -1020,7 +1020,7 @@
     "PY_TRACEBACK"
    ],
    "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
-   "scope": "HISTORY_ONLY",
+   "scope": "LEGACY_TIP_AND_HISTORY",
    "first_commit": "00fd025e88ed10704cdfb1a31bc85cc90459f78c",
    "first_commit_date": "2026-11-27T15:02:50+07:00",
    "already_public_on_origin_main": false,
@@ -1036,11 +1036,27 @@
     "PY_TRACEBACK"
    ],
    "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
-   "scope": "HISTORY_ONLY",
+   "scope": "LEGACY_TIP_AND_HISTORY",
    "first_commit": "fe49da3158c10c1c2cfc727726ddbfa4f8d54034",
    "first_commit_date": "2026-11-27T10:41:31+07:00",
    "already_public_on_origin_main": false,
    "audit": "run final-main-sync-release-candidate HISTORICAL_LOG_PUBLICATION_SECURITY_AUDIT.json: traceback frames + redacted dev paths only; no secret, credential, email, account name, DB URL or learner data",
+   "owner_decision": "PENDING_OWNER_DECISION"
+  },
+  {
+   "path": "docs/evaluation/geometry/runs/production-runtime-default-cutover/tools/run_linux_arm.sh",
+   "blob": "32ee88c2b545aeaba570c755d04ff690fa432d96",
+   "sha256": "4fba52bd37c0f7789008aea23f1a6cbfb0bfbf304f736e3440ce6858fdcf08c8",
+   "bytes": 1889,
+   "rules": [
+    "HARDCODED_PASSWORD"
+   ],
+   "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+   "scope": "HISTORY_ONLY",
+   "first_commit": "11f3e6339cc2d5057948bdc2b8e544f10669b497",
+   "first_commit_date": "2026-11-28T17:50:00+07:00",
+   "already_public_on_origin_main": false,
+   "audit": "Registered in candidate-166-freeze-final-release-gate (CANON-PUB-057): isolated Linux Docker acceptance script synthetic ADMIN_PASSWORD literal (removed at HEAD in 30a8a7eb2).",
    "owner_decision": "PENDING_OWNER_DECISION"
   }
  ]
