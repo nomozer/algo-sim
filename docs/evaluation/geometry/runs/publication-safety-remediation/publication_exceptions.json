@@ -830,6 +830,26 @@
    "verification": "docs/evaluation/geometry/runs/operational-activation-release/PUBLICATION_SAFETY_DISPOSITION.json",
    "owner_go": "operational-activation-execution Decision 2 (2026-12-01): Owner approved exact synthetic unit-test fixture blob (cleaned forward in fc311b237, 0 real credentials, unused in runtime).",
    "owner_decision": "APPROVED_BY_USER"
+  },
+  {
+   "path": "frontend/src/components/navigation-account-and-history.test.tsx",
+   "blob": "f06775ef6880780e038bb5e604455c03e4dd23f6",
+   "sha256": "a7452dbdbf5c34b5e3f8f49e1f6533243a91dce0d711263e2a6c6db1f8d22a6e",
+   "bytes": 24245,
+   "rules": [
+    "HARDCODED_PASSWORD"
+   ],
+   "lines": [
+    419
+   ],
+   "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+   "scope": "HISTORY_ONLY",
+   "first_commit": "3feba3e9df0275eeda212b6f1b84673717756faa",
+   "first_commit_date": "2026-12-01T15:44:55+07:00",
+   "already_public_on_origin_main": false,
+   "verification": "Verified in operational-final-closure P1.1: unit-test mock string not used as runtime credential, 0 match against backend/.env, 0 PII/secrets, cleaned forward in 9e49e91d8.",
+   "owner_go": "operational-final-closure (2026-12-01): Owner approved Option B exact synthetic test-fixture blob after P1.1 harmlessness verification.",
+   "owner_decision": "APPROVED_BY_USER"
   }
  ]
 }
