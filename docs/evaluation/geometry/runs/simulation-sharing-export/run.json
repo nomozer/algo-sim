@@ -24,6 +24,19 @@
     "re_run_frontend_targeted_13_files": "13/13 files, 96/96 passed (--maxWorkers=1)",
     "re_run_ad1_and_vercel_404_smoke": "PASS (CWE-384 cookie rotation, DP-2 delete->reload->reopen->reload no resurrection, /s/:shareId 200, /api/* 404 resilience on all routes, 390x844 overflow 0px, 0 pageErrors, 0 /api/analyze)",
     "re_run_resend_config_check": "PASS (provider=resend, available=true, senderDomain=mail.hoclieu.tech, 0 emails sent, 1/4 budget preserved)",
+    "pushed_integration_commits": [
+      "39d8c9cbc",
+      "7693f3958",
+      "ed125dde2"
+    ],
+    "live_vercel_deployment": {
+      "commit_sha": "ed125dde20a51b6d2be389b912fc784a258169e4",
+      "github_status": "success",
+      "deployment_url": "https://vercel.com/pham-dung-s-projects/algo-sim/HAyaapPNxLx3yr1Yw7nGvxYqgpmc",
+      "html_js_asset": "/assets/index-BMd9uqKx.js",
+      "html_css_asset": "/assets/index-jLw02VIc.css",
+      "live_playwright_smoke": "PASS (11 samples, 3D canvas + toolbar dot, /api/health 404, /assets/nonexistent.js 404, /admin fail-closed, 390x844 overflow 0px, 0 pageErrors, 0 /api/analyze)"
+    },
     "physical_device_verification": "PHYSICAL_DEVICE_VERIFICATION — NOT RUN",
     "production_api_hoclieu_tech": "BLOCKED (PRODUCTION_BACKEND_NOT_DEPLOYED)"
   },

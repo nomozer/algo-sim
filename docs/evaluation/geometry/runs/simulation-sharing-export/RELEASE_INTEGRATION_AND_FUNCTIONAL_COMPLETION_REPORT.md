@@ -2,7 +2,7 @@
 
 - **Campaign:** `simulation-sharing-export` (Stages **A–AM** + **Release Integration & Functional Completion**)
 - **Date:** `2026-12-02`
-- **Repository Baseline Before Commits:** `2864d1fb58693e8dac55649ab5af25cd405be6ff` (`main == origin/main`, verified `0 0` via `git fetch origin` + `git rev-list`)
+- **Repository Baseline Before Commits:** `2864d1fb58693e8dac55649ab5af25cd405be6ff` -> **Pushed Integration Commits:** `39d8c9cbc` (Backend) -> `7693f3958` (Frontend) -> `ed125dde2` (Docs/Reports; full SHA `ed125dde20a51b6d2be389b912fc784a258169e4`), plus live Vercel verification receipt commit recorded on `main`
 - **Runtime Identity Preserved:** `CACHE_VERSION = "166"` (`lock_cache_identity.py --verify` **PASS**; `freeze_evaluation_candidate.py --verify-historical` **PASS** at `fa4a8f6dc` / `161` files)
 - **Alembic Target Head (Working Tree & Isolated PG16):** `a4d7e2b9c5f1` (`c7e3a1f9d2b4 -> e1b4c9d7a2f8 -> f2c9a4e8b1d3 -> a4d7e2b9c5f1`)
 - **Live `algo-sim-db-1` State:** **`c7e3a1f9d2b4` (UNTOUCHED SCHEMA, RESTORED TO STOPPED — `P24` BLOCKED PENDING OWNER AUTHORIZATION ON `DP-1`, `DP-3`, `DP-4`, `DP-5`)**
@@ -16,6 +16,10 @@
    - Cleared 4 stale `UU` index entries (`backend/tests/test_database_safety_closure.py`, `backend/tests/test_postgres_axo_history_migration.py`, `docs/CODE_INDEX.md`, `frontend/src/components/AdminWorkspaceView.tsx`) using mixed `git reset` without touching working tree edits (`CONFLICT_MARKER_HITS=0` across all modified/untracked campaign files).
 2. **Allowlisted Clean Commits on `main` (Verified Before & After Staging):**
    - Strict explicit `git add <file>` allowlists used (zero `git add .`/`-A`).
+   - Integration commits pushed cleanly (FF `2864d1fb5..ed125dde2`):
+     - Backend (`26` files): `39d8c9cbc` (`feat(sharing,library,auth): complete backend sharing, personal library, and auth hardening`)
+     - Frontend (`50` files): `7693f3958` (`feat(workspace,library,auth): complete frontend workspace, personal library, sharing, and auth flows`)
+     - Docs/Reports (`26` files): `ed125dde2` (`docs(release): publish release integration and functional completion report`, `ed125dde20a51b6d2be389b912fc784a258169e4`)
    - Protected out-of-scope paths preserved untouched:
      - `docs/evaluation/geometry/runs/admin-ui-polish/**`
      - `docs/evaluation/geometry/runs/post-merge-cleanup-closure/**`
@@ -84,8 +88,16 @@ Because `DP-1`, `DP-3`, `DP-4`, and `DP-5` remain pending Owner sign-off, live `
     3. Restore/migrate production DB with native `pg_dump -Fc` + `alembic/migration_preflight.py` + `alembic upgrade head` (`a4d7e2b9c5f1`).
     4. Attach TLS reverse proxy (`api.hoclieu.tech` or rewrite `/api/(.*)` in `frontend/vercel.json` to the production FastAPI HTTPS origin).
 
-### C.3 Post-Push Live `hoclieu.tech` Verification Receipt
-*(Pending Phase 6 `git push origin main` — updated immediately after live push & Playwright verification.)*
+### C.3 Post-Push Live `hoclieu.tech` Verification Receipt (`RE-RUN PASS`)
+- **Remote `origin/main` Pushed SHA:** `ed125dde20a51b6d2be389b912fc784a258169e4` (`2864d1fb5..ed125dde2`)
+- **GitHub Commit Status (`Vercel`):** `success` (`Deployment has completed` — `https://vercel.com/pham-dung-s-projects/algo-sim/HAyaapPNxLx3yr1Yw7nGvxYqgpmc`)
+- **Live Bundle Asset Match (`https://hoclieu.tech/`):** `/assets/index-BMd9uqKx.js` and `/assets/index-jLw02VIc.css` (exact match with local `frontend/dist/index.html`)
+- **Read-Only Non-Destructive Playwright Smoke on `https://hoclieu.tech` (`RE-RUN PASS`):**
+  - `/` (`homeOk: true`), `/login` (`loginOk: true`), `/library` (`11` sample cards visible), `/simulation/chop-thiet-dien-ba-diem` (`simulationCanvasOk: true`, toolbar `3D` pill -> toggle label checkbox -> `.tb-modified-dot` visible)
+  - `/api/health` -> `HTTP 404` (`PRODUCTION_BACKEND_NOT_DEPLOYED`); `/assets/nonexistent.js` -> `HTTP 404`
+  - `/admin` -> fail-closed (`adminFailClosed: true`, zero admin table leak)
+  - Mobile `390×844` horizontal overflow: `0px` (`mobile390OverflowPx: 0`)
+  - Console/Runtime errors & live AI calls: `pageErrors: []`, `analyzeRequests: 0`
 
 ---
 
