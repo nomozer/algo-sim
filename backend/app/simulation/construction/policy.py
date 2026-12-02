@@ -2176,10 +2176,13 @@ class PolicyGuide:
     multistep_adaptive_gate: bool = False
     calibrated_adaptive_gate: bool = False
     enforce_trained_domain_guard: bool = False
+    mixed_domain_mode: str = "permissive_legacy"  # "permissive_legacy" | "safe_fallback" | "selective_normalized"
     priority_mode: str = "cumulative_nll"
     score_temperature: float = 4.0
     local_offset_only: bool = False
     _trained_domain_cache: tuple[frozenset[str], frozenset[str]] | None = field(default=None, init=False, repr=False)
+    _trained_pairs_cache: frozenset[tuple[str, str]] | None = field(default=None, init=False, repr=False)
+    _invalid_domain_metadata: bool = field(default=False, init=False, repr=False)
     # Runtime breakdown & isolated per-search caches (prevent cross-request singleton mutation)
     skipped_calls: int = 0
     skip_reasons: dict[str, int] = field(default_factory=dict)
@@ -2238,23 +2241,62 @@ class PolicyGuide:
         return None
 
     def _resolve_trained_domain(self) -> tuple[frozenset[str], frozenset[str]] | None:
+        if self._invalid_domain_metadata:
+            return None
         if self._trained_domain_cache is not None:
             return self._trained_domain_cache
         art = getattr(self.policy, "artifact", None)
         if not isinstance(art, dict):
+            self._invalid_domain_metadata = True
             return None
+
+        if "trained_op_goal_pairs" in art:
+            pairs_raw = art.get("trained_op_goal_pairs")
+            if not isinstance(pairs_raw, (list, tuple)):
+                self._invalid_domain_metadata = True
+                return None
+            parsed_pairs: set[tuple[str, str]] = set()
+            for pair in pairs_raw:
+                if (
+                    not isinstance(pair, (list, tuple))
+                    or len(pair) != 2
+                    or not isinstance(pair[0], str)
+                    or not isinstance(pair[1], str)
+                    or not pair[0]
+                    or not pair[1]
+                ):
+                    self._invalid_domain_metadata = True
+                    return None
+                parsed_pairs.add((pair[0], pair[1]))
+            self._trained_pairs_cache = frozenset(parsed_pairs)
+
+        has_ops_key = "trained_ops" in art
+        has_goals_key = "trained_goals" in art
+        if has_ops_key or has_goals_key:
+            ops_raw = art.get("trained_ops")
+            goals_raw = art.get("trained_goals")
+            if (
+                not has_ops_key
+                or not has_goals_key
+                or not isinstance(ops_raw, (list, tuple))
+                or not isinstance(goals_raw, (list, tuple))
+                or not ops_raw
+                or not goals_raw
+                or not all(isinstance(x, str) and x for x in ops_raw)
+                or not all(isinstance(x, str) and x for x in goals_raw)
+            ):
+                self._invalid_domain_metadata = True
+                return None
+            self._trained_domain_cache = (frozenset(ops_raw), frozenset(goals_raw))
+            return self._trained_domain_cache
+
         schema = art.get("feature_schema")
         if schema == POLICY_FEATURE_SCHEMA:
             self._trained_domain_cache = (frozenset(V1_OP_SET), frozenset(V1_GOAL_SET))
             return self._trained_domain_cache
-        if isinstance(art.get("trained_ops"), (list, tuple)) and isinstance(art.get("trained_goals"), (list, tuple)):
-            self._trained_domain_cache = (
-                frozenset(str(x) for x in art["trained_ops"]),
-                frozenset(str(x) for x in art["trained_goals"]),
-            )
-            return self._trained_domain_cache
         fnames = art.get("feature_names")
-        if not isinstance(fnames, (list, tuple)):
+        if not isinstance(fnames, (list, tuple)) or not fnames or not all(isinstance(x, str) for x in fnames):
+            self._invalid_domain_metadata = True
             return None
         full_dim = V3_FEATURE_DIM if schema == POLICY_FEATURE_SCHEMA_V3 else V2_FEATURE_DIM
         active_indices: set[int] | None = None
@@ -2272,32 +2314,67 @@ class PolicyGuide:
         for idx, name in enumerate(fnames):
             if active_indices is not None and idx not in active_indices:
                 continue
-            if isinstance(name, str) and name.startswith("op="):
+            if name.startswith("op="):
                 ops.add(name[3:])
-            elif isinstance(name, str) and name.startswith("goal="):
+            elif name.startswith("goal="):
                 goals_set.add(name[5:])
         self._trained_domain_cache = (frozenset(ops), frozenset(goals_set))
         return self._trained_domain_cache
 
+    def _candidate_in_domain(
+        self,
+        cand: dict[str, Any],
+        goals: tuple[GoalSpec, ...],
+        trained_ops: frozenset[str],
+        trained_goals: frozenset[str],
+    ) -> bool:
+        op_id = cand.get("operator_id")
+        if not isinstance(op_id, str) or (trained_ops and op_id not in trained_ops):
+            return False
+        if self._trained_pairs_cache is not None:
+            cand_gk = cand.get("goal_kind")
+            if isinstance(cand_gk, str) and cand_gk:
+                return (op_id, cand_gk) in self._trained_pairs_cache
+            return any((op_id, g.goal_kind) in self._trained_pairs_cache for g in goals)
+        if trained_goals:
+            cand_gk = cand.get("goal_kind")
+            if isinstance(cand_gk, str) and cand_gk:
+                return cand_gk in trained_goals
+        return True
+
     def is_in_trained_domain(self, cands: list[dict[str, Any]], goals: tuple[GoalSpec, ...]) -> bool:
         domain = self._resolve_trained_domain()
-        if domain is None:
-            return True
+        if self._invalid_domain_metadata or domain is None:
+            return False
+        mode = str(self.mixed_domain_mode or "permissive_legacy")
+        if mode not in ("permissive_legacy", "safe_fallback", "selective_normalized"):
+            return False
         trained_ops, trained_goals = domain
         art = getattr(self.policy, "artifact", None)
-        explicit = isinstance(art, dict) and isinstance(art.get("trained_ops"), (list, tuple)) and isinstance(art.get("trained_goals"), (list, tuple))
-        if explicit:
+        explicit = isinstance(art, dict) and "trained_ops" in art and "trained_goals" in art
+        if explicit or mode == "safe_fallback":
             if trained_goals and any(g.goal_kind not in trained_goals for g in goals):
                 return False
-            if trained_ops and cands and all(isinstance(c.get("operator_id"), str) and c["operator_id"] not in trained_ops for c in cands):
-                return False
+            if cands:
+                per_cand = [self._candidate_in_domain(c, goals, trained_ops, trained_goals) for c in cands]
+                if mode == "safe_fallback":
+                    return all(per_cand)
+                return any(per_cand)
             return True
-        # When inferred from pruned feature_names (e.g., 83d subset where generic helpers were pruned out),
-        # require BOTH unseen goals AND zero trained candidate operators before triggering an OOD skip.
+        # Inferred from pruned feature_names (e.g., 83d subset where generic helpers were pruned out)
+        # under permissive_legacy / selective_normalized: preserve compatibility on partial op/goal overlap.
         goal_unseen = bool(trained_goals) and all(g.goal_kind not in trained_goals for g in goals)
-        ops_all_unseen = bool(trained_ops) and bool(cands) and all(
-            isinstance(c.get("operator_id"), str) and c["operator_id"] not in trained_ops for c in cands
-        )
+        if self._trained_pairs_cache is not None:
+            ops_all_unseen = bool(cands) and all(
+                not self._candidate_in_domain(c, goals, trained_ops, trained_goals) for c in cands
+            )
+            if mode == "selective_normalized" and cands:
+                if not any(self._candidate_in_domain(c, goals, trained_ops, trained_goals) for c in cands):
+                    return False
+        else:
+            ops_all_unseen = bool(trained_ops) and bool(cands) and all(
+                isinstance(c.get("operator_id"), str) and c["operator_id"] not in trained_ops for c in cands
+            )
         return not (goal_unseen and ops_all_unseen)
 
     def _scores_to_offsets(self, scores: Any, expected_len: int) -> list[float]:
@@ -2379,6 +2456,25 @@ class PolicyGuide:
             return None
         t0 = time.perf_counter()
         try:
+            score_cands = cands
+            in_domain_indices: list[int] | None = None
+            if (
+                self.enforce_trained_domain_guard
+                and str(self.mixed_domain_mode or "permissive_legacy") == "selective_normalized"
+            ):
+                domain = self._resolve_trained_domain()
+                art = getattr(self.policy, "artifact", None)
+                explicit = isinstance(art, dict) and "trained_ops" in art and "trained_goals" in art and not self._invalid_domain_metadata
+                if domain is not None and explicit and (not domain[1] or all(g.goal_kind in domain[1] for g in goals)):
+                    t_ops, t_goals = domain
+                    in_idx = [i for i, c in enumerate(cands) if self._candidate_in_domain(c, goals, t_ops, t_goals)]
+                    if 0 < len(in_idx) < len(cands):
+                        if len(in_idx) < 2:
+                            out = [0.0 for _ in cands]
+                            return out
+                        in_domain_indices = in_idx
+                        score_cands = [cands[i] for i in in_idx]
+
             fast_fn = getattr(self.policy, "score_candidates_fast", None)
             if self.fast_linear_scoring and getattr(self.policy, "_fast_hidden", 1) == 0 and fast_fn is not None:
                 ti = time.perf_counter()
@@ -2388,7 +2484,7 @@ class PolicyGuide:
                         chart_metric,
                         goals,
                         unmet_goals,
-                        cands,
+                        score_cands,
                         state_heuristic=state_heuristic,
                         goal_op_cache=goal_op_cache,
                         n_siblings=n_siblings,
@@ -2403,7 +2499,7 @@ class PolicyGuide:
                         chart_metric,
                         goals,
                         unmet_goals,
-                        cands,
+                        score_cands,
                         state_heuristic=state_heuristic,
                         goal_op_cache=goal_op_cache,
                         n_siblings=n_siblings,
@@ -2420,7 +2516,7 @@ class PolicyGuide:
                         chart_metric,
                         goals,
                         unmet_goals,
-                        cands,
+                        score_cands,
                         state_heuristic=state_heuristic,
                         goal_op_cache=goal_op_cache,
                         n_siblings=n_siblings,
@@ -2433,7 +2529,7 @@ class PolicyGuide:
                         chart_metric,
                         goals,
                         unmet_goals,
-                        cands,
+                        score_cands,
                         state_heuristic=state_heuristic,
                         goal_op_cache=goal_op_cache,
                         n_siblings=n_siblings,
@@ -2445,7 +2541,7 @@ class PolicyGuide:
                         chart_metric,
                         goals,
                         unmet_goals,
-                        cands,
+                        score_cands,
                         state_heuristic=state_heuristic,
                         goal_op_cache=goal_op_cache,
                         n_siblings=n_siblings,
@@ -2454,7 +2550,19 @@ class PolicyGuide:
                 ti = time.perf_counter()
                 scores = self.policy.score(feats)
                 self.inference_ms_total += (time.perf_counter() - ti) * 1000.0
-            out = self._scores_to_offsets(scores, len(cands))
+            if in_domain_indices is not None:
+                if not isinstance(scores, list) or len(scores) != len(in_domain_indices):
+                    raise PolicyLoadError("UNKNOWN_ACTION_IDS", "score vector does not align with in-domain candidate subset")
+                if not all(isinstance(s, (int, float)) and math.isfinite(s) for s in scores):
+                    raise PolicyLoadError("NON_FINITE_SCORES", "NaN/Inf policy score")
+                mean_s = sum(float(s) for s in scores) / len(scores)
+                norm_scores = [float(s) - mean_s for s in scores]
+                in_offsets = self._scores_to_offsets(norm_scores, len(in_domain_indices))
+                out = [0.0 for _ in cands]
+                for sub_i, orig_i in enumerate(in_domain_indices):
+                    out[orig_i] = in_offsets[sub_i]
+            else:
+                out = self._scores_to_offsets(scores, len(cands))
         except Exception as exc:  # fail closed to deterministic M0
             self.failures += 1
             if self.failures >= self.max_failures:
@@ -2486,6 +2594,7 @@ class PolicyGuide:
             "multistep_adaptive_gate": self.multistep_adaptive_gate,
             "calibrated_adaptive_gate": self.calibrated_adaptive_gate,
             "enforce_trained_domain_guard": self.enforce_trained_domain_guard,
+            "mixed_domain_mode": self.mixed_domain_mode,
             "priority_mode": self.priority_mode,
             "score_temperature": self.score_temperature,
             "local_offset_only": self.local_offset_only,
