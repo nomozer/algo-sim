@@ -2256,6 +2256,9 @@ class DynamicConstructionPlanner:
         first_plan_candidate_operators_evaluated: int | None = None
         first_plan_elapsed_ms: float | None = None
         first_plan_discovered_ms: float | None = None
+        first_plan_policy_calls: int | None = None
+        first_plan_policy_skipped_calls: int | None = None
+        first_plan_verification_ms: float | None = None
         plan_milestones: list[dict[str, Any]] = []
         phase_timings_ms: dict[str, float] = {
             "goal_match_ms": 0.0,
@@ -2286,6 +2289,15 @@ class DynamicConstructionPlanner:
         def _base_telemetry(timeout_hit: bool = False) -> dict[str, Any]:
             elapsed_ms = round((time.perf_counter() - t_start) * 1000.0, 3)
             peak_kib = _stop_mem()
+            total_pol_calls = policy_guide.calls if policy_guide is not None else 0
+            total_pol_skips = policy_guide.skipped_calls if policy_guide is not None else 0
+            fp_pol_calls = first_plan_policy_calls if first_plan_policy_calls is not None else total_pol_calls
+            fp_pol_skips = first_plan_policy_skipped_calls if first_plan_policy_skipped_calls is not None else total_pol_skips
+            fp_cand_ops = (
+                first_plan_candidate_operators_evaluated
+                if first_plan_candidate_operators_evaluated is not None
+                else candidate_ops_evaluated
+            )
             return {
                 "algorithm": "bounded_best_first_dependency_aware_search",
                 "mode": self.mode,
@@ -2304,6 +2316,14 @@ class DynamicConstructionPlanner:
                 "first_plan_candidate_operators_evaluated": first_plan_candidate_operators_evaluated,
                 "first_plan_elapsed_ms": first_plan_elapsed_ms,
                 "first_plan_discovered_ms": first_plan_discovered_ms,
+                "first_plan_verification_ms": first_plan_verification_ms,
+                "policy_calls_before_first_plan": fp_pol_calls,
+                "policy_calls_after_first_plan": (max(0, total_pol_calls - first_plan_policy_calls) if first_plan_policy_calls is not None else 0),
+                "policy_skipped_calls_before_first_plan": fp_pol_skips,
+                "policy_skipped_calls_after_first_plan": (max(0, total_pol_skips - first_plan_policy_skipped_calls) if first_plan_policy_skipped_calls is not None else 0),
+                "candidate_operators_evaluated_before_first_plan": fp_cand_ops,
+                "candidate_operators_evaluated_after_first_plan": (max(0, candidate_ops_evaluated - first_plan_candidate_operators_evaluated) if first_plan_candidate_operators_evaluated is not None else 0),
+                "post_first_plan_search_ms": (round(max(0.0, elapsed_ms - first_plan_elapsed_ms), 3) if first_plan_elapsed_ms is not None else 0.0),
                 "plan_milestones": list(plan_milestones),
                 **({"policy_guidance": policy_guide.telemetry()} if policy_guide is not None else {}),
                 **({"resource_guard": "structural", "structural_counters": dict(guard_stats)} if structural_guard else {}),
@@ -2547,10 +2567,12 @@ class DynamicConstructionPlanner:
                 if cfg.skip_duplicate_plan_verification and experience is None and _plan_footprint(pg) in seen_solution_sigs:
                     dup_verify_skipped += 1  # same footprint as a verified, collected plan: never served, never re-verified
                     continue
-                t_ver = time.perf_counter() if cfg.enable_phase_profiling else 0.0
+                t_ver = time.perf_counter()
                 report = verify_full_proof_and_scene(pg, frame.chart_metric, strict_node_replay=(self.mode == "v2"))
+                ver_ms_raw = (time.perf_counter() - t_ver) * 1000.0
                 if cfg.enable_phase_profiling:
-                    phase_timings_ms["exact_verify_ms"] += (time.perf_counter() - t_ver) * 1000.0
+                    phase_timings_ms["exact_verify_ms"] += ver_ms_raw
+                verify_ms_round = round(ver_ms_raw, 3)
                 if experience is not None:
                     from .graph import graph_sha256
 
@@ -2571,11 +2593,16 @@ class DynamicConstructionPlanner:
                         verified_ms = round((time.perf_counter() - t_start) * 1000.0, 3)
                         aux_count = len([o for o in pg.objects.values() if o.origin == "AUXILIARY_CONSTRUCTION"])
                         plan_num = len(collected_solutions) + 1
+                        pol_calls_now = policy_guide.calls if policy_guide is not None else 0
+                        pol_skips_now = policy_guide.skipped_calls if policy_guide is not None else 0
                         if plan_num == 1:
                             first_plan_expanded_states = expanded_states
                             first_plan_candidate_operators_evaluated = candidate_ops_evaluated
                             first_plan_elapsed_ms = verified_ms
                             first_plan_discovered_ms = discovered_ms
+                            first_plan_policy_calls = pol_calls_now
+                            first_plan_policy_skipped_calls = pol_skips_now
+                            first_plan_verification_ms = verify_ms_round
                         plan_milestones.append(
                             {
                                 "plan_index": plan_num,
@@ -2584,11 +2611,12 @@ class DynamicConstructionPlanner:
                                 "generated_candidates": generated_states,
                                 "discovered_ms": discovered_ms,
                                 "verified_ms": verified_ms,
+                                "verification_ms": verify_ms_round,
                                 "cost": round(cur.cost, 4),
                                 "depth": cur.depth,
                                 "aux_count": aux_count,
-                                "policy_calls": policy_guide.calls if policy_guide is not None else 0,
-                                "policy_skipped_calls": policy_guide.skipped_calls if policy_guide is not None else 0,
+                                "policy_calls": pol_calls_now,
+                                "policy_skipped_calls": pol_skips_now,
                             }
                         )
                         score_tuple = (
