@@ -2171,6 +2171,12 @@ class PolicyGuide:
     progress_min_expansions: int = 0
     aux_only_gate: bool = False
     multistep_adaptive_gate: bool = False
+    calibrated_adaptive_gate: bool = False
+    enforce_trained_domain_guard: bool = False
+    priority_mode: str = "cumulative_nll"
+    score_temperature: float = 4.0
+    local_offset_only: bool = False
+    _trained_domain_cache: tuple[frozenset[str], frozenset[str]] | None = field(default=None, init=False, repr=False)
     # Runtime breakdown & isolated per-search caches (prevent cross-request singleton mutation)
     skipped_calls: int = 0
     skip_reasons: dict[str, int] = field(default_factory=dict)
@@ -2215,11 +2221,99 @@ class PolicyGuide:
             return "SWITCH_TO_M0_ON_STALL"
         return None
 
+    def _resolve_trained_domain(self) -> tuple[frozenset[str], frozenset[str]] | None:
+        if self._trained_domain_cache is not None:
+            return self._trained_domain_cache
+        art = getattr(self.policy, "artifact", None)
+        if not isinstance(art, dict):
+            return None
+        schema = art.get("feature_schema")
+        if schema == POLICY_FEATURE_SCHEMA:
+            self._trained_domain_cache = (frozenset(V1_OP_SET), frozenset(V1_GOAL_SET))
+            return self._trained_domain_cache
+        if isinstance(art.get("trained_ops"), (list, tuple)) and isinstance(art.get("trained_goals"), (list, tuple)):
+            self._trained_domain_cache = (
+                frozenset(str(x) for x in art["trained_ops"]),
+                frozenset(str(x) for x in art["trained_goals"]),
+            )
+            return self._trained_domain_cache
+        fnames = art.get("feature_names")
+        if not isinstance(fnames, (list, tuple)):
+            return None
+        full_dim = V3_FEATURE_DIM if schema == POLICY_FEATURE_SCHEMA_V3 else V2_FEATURE_DIM
+        active_indices: set[int] | None = None
+        if len(fnames) >= full_dim:
+            arch = art.get("architecture") or {}
+            hidden = int(arch.get("hidden", 0) or 0)
+            weights = art.get("weights") or {}
+            if hidden == 0 and isinstance(weights.get("w"), (list, tuple)):
+                active_indices = {i for i, val in enumerate(weights["w"]) if float(val) != 0.0}
+            elif hidden > 0 and isinstance(weights.get("W1"), (list, tuple)):
+                w1 = weights["W1"]
+                active_indices = {i for i in range(len(fnames)) if any(i < len(row) and float(row[i]) != 0.0 for row in w1)}
+        ops: set[str] = set()
+        goals_set: set[str] = set()
+        for idx, name in enumerate(fnames):
+            if active_indices is not None and idx not in active_indices:
+                continue
+            if isinstance(name, str) and name.startswith("op="):
+                ops.add(name[3:])
+            elif isinstance(name, str) and name.startswith("goal="):
+                goals_set.add(name[5:])
+        self._trained_domain_cache = (frozenset(ops), frozenset(goals_set))
+        return self._trained_domain_cache
+
+    def is_in_trained_domain(self, cands: list[dict[str, Any]], goals: tuple[GoalSpec, ...]) -> bool:
+        domain = self._resolve_trained_domain()
+        if domain is None:
+            return True
+        trained_ops, trained_goals = domain
+        art = getattr(self.policy, "artifact", None)
+        explicit = isinstance(art, dict) and isinstance(art.get("trained_ops"), (list, tuple)) and isinstance(art.get("trained_goals"), (list, tuple))
+        if explicit:
+            if trained_goals and any(g.goal_kind not in trained_goals for g in goals):
+                return False
+            if trained_ops and cands and all(isinstance(c.get("operator_id"), str) and c["operator_id"] not in trained_ops for c in cands):
+                return False
+            return True
+        # When inferred from pruned feature_names (e.g., 83d subset where generic helpers were pruned out),
+        # require BOTH unseen goals AND zero trained candidate operators before triggering an OOD skip.
+        goal_unseen = bool(trained_goals) and all(g.goal_kind not in trained_goals for g in goals)
+        ops_all_unseen = bool(trained_ops) and bool(cands) and all(
+            isinstance(c.get("operator_id"), str) and c["operator_id"] not in trained_ops for c in cands
+        )
+        return not (goal_unseen and ops_all_unseen)
+
     def _scores_to_offsets(self, scores: Any, expected_len: int) -> list[float]:
         if not isinstance(scores, list) or len(scores) != expected_len:
             raise PolicyLoadError("UNKNOWN_ACTION_IDS", "score vector does not align with candidate set")
         if not all(isinstance(s, (int, float)) and math.isfinite(s) for s in scores):
             raise PolicyLoadError("NON_FINITE_SCORES", "NaN/Inf policy score")
+        mode = str(self.priority_mode or "cumulative_nll")
+        if mode == "bounded_local_margin":
+            temp = max(1e-6, float(self.score_temperature))
+            mx = max(scores)
+            return [self.beta * math.tanh((mx - s) / temp) for s in scores]
+        if mode == "rank_offset":
+            if expected_len <= 1:
+                return [0.0 for _ in scores]
+            order = sorted(range(expected_len), key=lambda idx: scores[idx], reverse=True)
+            ranks = [0] * expected_len
+            prev_s: float | None = None
+            cur_rank = 0
+            for pos, idx in enumerate(order):
+                if prev_s is None or abs(float(scores[idx]) - prev_s) > 1e-12:
+                    cur_rank = pos
+                    prev_s = float(scores[idx])
+                ranks[idx] = cur_rank
+            denom = float(expected_len - 1)
+            return [self.beta * (ranks[i] / denom) for i in range(expected_len)]
+        if mode == "tie_break_only":
+            temp = max(1e-6, float(self.score_temperature))
+            mx = max(scores)
+            return [1e-3 * self.beta * math.tanh((mx - s) / temp) for s in scores]
+        if mode != "cumulative_nll":
+            raise PolicyLoadError("INVALID_PRIORITY_MODE", mode)
         mx = max(scores)
         z = sum(math.exp(s - mx) for s in scores)
         return [self.beta * (math.log(z) - (s - mx)) for s in scores]
@@ -2263,6 +2357,9 @@ class PolicyGuide:
         if self.disabled_reason is not None or not cands:
             return None
         if not self.check_v1_domain_compatible(cands, goals):
+            return None
+        if self.enforce_trained_domain_guard and not self.is_in_trained_domain(cands, goals):
+            self.record_skip("out_of_trained_domain", 0.0)
             return None
         t0 = time.perf_counter()
         try:
@@ -2368,6 +2465,11 @@ class PolicyGuide:
             "skip_single_candidate": self.skip_single_candidate,
             "adaptive_post_filter": self.adaptive_post_filter,
             "multistep_adaptive_gate": self.multistep_adaptive_gate,
+            "calibrated_adaptive_gate": self.calibrated_adaptive_gate,
+            "enforce_trained_domain_guard": self.enforce_trained_domain_guard,
+            "priority_mode": self.priority_mode,
+            "score_temperature": self.score_temperature,
+            "local_offset_only": self.local_offset_only,
             "min_candidates": self.min_candidates,
             "m0_ambiguity_margin": self.m0_ambiguity_margin,
             "progress_min_expansions": self.progress_min_expansions,

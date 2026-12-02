@@ -79,6 +79,8 @@ class SearchBudget:
     prune_redundant_root_actions: bool = False
     # Retain reusable structural prerequisite candidates across unmet goals in multi-goal planning.
     enable_multigoal_prereq_sharing: bool = False
+    # Keep focusing one unmet goal at a time even after Plan 1 is found (prevents Cartesian fan-out for multi-plan multi-goal search).
+    preserve_multigoal_focus_across_plans: bool = False
     # Collect detailed per-phase millisecond counters and branching stats into telemetry.
     enable_phase_profiling: bool = False
 
@@ -102,6 +104,7 @@ class SearchBudget:
             "skip_duplicate_plan_verification",
             "prune_redundant_root_actions",
             "enable_multigoal_prereq_sharing",
+            "preserve_multigoal_focus_across_plans",
             "enable_phase_profiling",
         ):
             if getattr(self, k) != getattr(legacy, k):
@@ -2249,6 +2252,11 @@ class DynamicConstructionPlanner:
         branching_sum = 0
         max_queue_size = 1
         max_depth_reached = 0
+        first_plan_expanded_states: int | None = None
+        first_plan_candidate_operators_evaluated: int | None = None
+        first_plan_elapsed_ms: float | None = None
+        first_plan_discovered_ms: float | None = None
+        plan_milestones: list[dict[str, Any]] = []
         phase_timings_ms: dict[str, float] = {
             "goal_match_ms": 0.0,
             "graph_compile_ms": 0.0,
@@ -2292,6 +2300,11 @@ class DynamicConstructionPlanner:
                 "timeout_hit": timeout_hit,
                 "rejection_reasons": rejection_reasons[:20],
                 "advisory_telemetry": dict(advisory_telemetry),
+                "first_plan_expanded_states": first_plan_expanded_states,
+                "first_plan_candidate_operators_evaluated": first_plan_candidate_operators_evaluated,
+                "first_plan_elapsed_ms": first_plan_elapsed_ms,
+                "first_plan_discovered_ms": first_plan_discovered_ms,
+                "plan_milestones": list(plan_milestones),
                 **({"policy_guidance": policy_guide.telemetry()} if policy_guide is not None else {}),
                 **({"resource_guard": "structural", "structural_counters": dict(guard_stats)} if structural_guard else {}),
                 **({"operator_cache": {"hits": op_cache.get("__hits__", 0), "misses": op_cache.get("__misses__", 0)}} if op_cache is not None else {}),
@@ -2518,6 +2531,7 @@ class DynamicConstructionPlanner:
                 phase_timings_ms["goal_match_ms"] += (time.perf_counter() - t_gm) * 1000.0
 
             if not cur.pending and all(ev is not None for ev in goal_evals):
+                discovered_ms = round((time.perf_counter() - t_start) * 1000.0, 3)
                 eval_tuple = tuple(ev for ev in goal_evals if ev is not None)
                 p_idx = len(collected_solutions) + 1
                 t_gc = time.perf_counter() if cfg.enable_phase_profiling else 0.0
@@ -2554,9 +2568,32 @@ class DynamicConstructionPlanner:
                     substantive_sig = _plan_footprint(pg)
                     if substantive_sig not in seen_solution_sigs:
                         seen_solution_sigs.add(substantive_sig)
+                        verified_ms = round((time.perf_counter() - t_start) * 1000.0, 3)
+                        aux_count = len([o for o in pg.objects.values() if o.origin == "AUXILIARY_CONSTRUCTION"])
+                        plan_num = len(collected_solutions) + 1
+                        if plan_num == 1:
+                            first_plan_expanded_states = expanded_states
+                            first_plan_candidate_operators_evaluated = candidate_ops_evaluated
+                            first_plan_elapsed_ms = verified_ms
+                            first_plan_discovered_ms = discovered_ms
+                        plan_milestones.append(
+                            {
+                                "plan_index": plan_num,
+                                "expanded_states": expanded_states,
+                                "candidate_operators_evaluated": candidate_ops_evaluated,
+                                "generated_candidates": generated_states,
+                                "discovered_ms": discovered_ms,
+                                "verified_ms": verified_ms,
+                                "cost": round(cur.cost, 4),
+                                "depth": cur.depth,
+                                "aux_count": aux_count,
+                                "policy_calls": policy_guide.calls if policy_guide is not None else 0,
+                                "policy_skipped_calls": policy_guide.skipped_calls if policy_guide is not None else 0,
+                            }
+                        )
                         score_tuple = (
                             round(cur.cost, 4),
-                            len([o for o in pg.objects.values() if o.origin == "AUXILIARY_CONSTRUCTION"]),
+                            aux_count,
                             cur.depth,
                             len(pres.steps),
                             substantive_sig,
@@ -2637,7 +2674,11 @@ class DynamicConstructionPlanner:
                 if cur.pending and ag_list:
                     break
 
-            focus_single_unmet = len(active_goals) >= 2 and not cur.pending and not collected_solutions
+            focus_single_unmet = (
+                len(active_goals) >= 2
+                and not cur.pending
+                and (cfg.preserve_multigoal_focus_across_plans or not collected_solutions)
+            )
             primary_goal_idx: int | None = None
             if focus_single_unmet:
                 non_empty = [
@@ -2717,6 +2758,7 @@ class DynamicConstructionPlanner:
             post_filter_mode = guiding and experience is None and bool(
                 getattr(policy_guide, "adaptive_post_filter", False)
                 or getattr(policy_guide, "multistep_adaptive_gate", False)
+                or getattr(policy_guide, "calibrated_adaptive_gate", False)
             )
             if (guiding or experience is not None) and cands and not post_filter_mode:  # no feature work once guidance is off
                 if experience is not None:
@@ -2903,9 +2945,12 @@ class DynamicConstructionPlanner:
                     post_children.append((cand, nxt, nxt_sig, prio))
                 else:
                     if offsets is not None:
-                        path_nll[nxt_sig] = parent_nll + offsets[cand_idx]
-                        prio += path_nll[nxt_sig]
-                    elif guiding and parent_nll:
+                        if bool(getattr(policy_guide, "local_offset_only", False)):
+                            prio += offsets[cand_idx]
+                        else:
+                            path_nll[nxt_sig] = parent_nll + offsets[cand_idx]
+                            prio += path_nll[nxt_sig]
+                    elif guiding and parent_nll and not bool(getattr(policy_guide, "local_offset_only", False)):
                         path_nll[nxt_sig] = parent_nll
                         prio += parent_nll
                     heapq.heappush(frontier, (prio, nxt.depth, next(seq_counter), nxt_sig, nxt))
@@ -2916,10 +2961,27 @@ class DynamicConstructionPlanner:
                 prog_min = int(getattr(policy_guide, "progress_min_expansions", 0) or 0)
                 aux_gate = bool(getattr(policy_guide, "aux_only_gate", False))
                 ms_gate = bool(getattr(policy_guide, "multistep_adaptive_gate", False))
+                cal_gate = bool(getattr(policy_guide, "calibrated_adaptive_gate", False))
                 margin = getattr(policy_guide, "m0_ambiguity_margin", None)
+                domain_ok = True
+                if bool(getattr(policy_guide, "enforce_trained_domain_guard", False)):
+                    domain_fn = getattr(policy_guide, "is_in_trained_domain", None)
+                    if domain_fn is not None:
+                        domain_ok = bool(domain_fn([item[0] for item in post_children], goals))
                 skip_reason: str | None = None
-                if len(post_children) < min_cands:
+                if not domain_ok:
+                    skip_reason = "out_of_trained_domain"
+                elif len(post_children) < min_cands:
                     skip_reason = "below_min_valid_children"
+                elif cal_gate:
+                    # Calibrated adaptive gate: skip 1-step goal completion, else only skip clear large-margin M0 winners
+                    if len(active_goals) == 1 and not cur.pending and any((item[3] - item[1].cost) <= 1e-9 for item in post_children):
+                        skip_reason = "immediate_1step_goal_solved"
+                    elif len(active_goals) < 2:
+                        sorted_p = sorted(item[3] for item in post_children)
+                        eff_margin = float(margin) if margin is not None else 1.5
+                        if (sorted_p[1] - sorted_p[0]) > eff_margin:
+                            skip_reason = "m0_clear_winner"
                 elif ms_gate:
                     # Multi-step adaptive gate: skip 1-step goal completion, otherwise engage on multi-goal, close ties, or multi-binding ambiguity
                     if len(active_goals) == 1 and not cur.pending and any((item[3] - item[1].cost) <= 1e-9 for item in post_children):
@@ -2974,12 +3036,16 @@ class DynamicConstructionPlanner:
                         )
                     if cfg.enable_phase_profiling:
                         phase_timings_ms["policy_score_ms"] += (time.perf_counter() - t_ps2) * 1000.0
+                use_local_only = bool(getattr(policy_guide, "local_offset_only", False))
                 for p_i, (_, nxt_p, nsig_p, base_p) in enumerate(post_children):
                     prio_p = base_p
                     if post_offsets is not None:
-                        path_nll[nsig_p] = parent_nll + post_offsets[p_i]
-                        prio_p += path_nll[nsig_p]
-                    elif parent_nll:
+                        if use_local_only:
+                            prio_p += post_offsets[p_i]
+                        else:
+                            path_nll[nsig_p] = parent_nll + post_offsets[p_i]
+                            prio_p += path_nll[nsig_p]
+                    elif parent_nll and not use_local_only:
                         path_nll[nsig_p] = parent_nll
                         prio_p += parent_nll
                     heapq.heappush(frontier, (prio_p, nxt_p.depth, next(seq_counter), nsig_p, nxt_p))
