@@ -77,6 +77,8 @@ class SearchBudget:
     skip_duplicate_plan_verification: bool = False
     # Prune redundant root-level projections emitted after an auxiliary construction step.
     prune_redundant_root_actions: bool = False
+    # Retain reusable structural prerequisite candidates across unmet goals in multi-goal planning.
+    enable_multigoal_prereq_sharing: bool = False
     # Collect detailed per-phase millisecond counters and branching stats into telemetry.
     enable_phase_profiling: bool = False
 
@@ -99,6 +101,7 @@ class SearchBudget:
             "reuse_operator_results",
             "skip_duplicate_plan_verification",
             "prune_redundant_root_actions",
+            "enable_multigoal_prereq_sharing",
             "enable_phase_profiling",
         ):
             if getattr(self, k) != getattr(legacy, k):
@@ -2646,11 +2649,40 @@ class DynamicConstructionPlanner:
                     non_empty.sort(key=lambda item: (item[1], item[0]))
                     primary_goal_idx = non_empty[0][0]
 
+            _mg_reusable_ops = frozenset({
+                "op.project_point_to_plane",
+                "op.intersect_planes",
+                "op.triangle_circumcenter",
+                "op.line_perp_plane_through_point",
+                "op.midpoint_segment",
+            })
+            mg_extra_kept = 0
+            other_unmet_tokens_by_idx: dict[int, set[str]] = {}
+            if cfg.enable_multigoal_prereq_sharing and focus_single_unmet:
+                for u_idx, ug in enumerate(active_goals):
+                    toks_u: set[str] = set()
+                    for val in ug.operands.values():
+                        if isinstance(val, str):
+                            toks_u.add(cur.resolve_alias(val))
+                        elif isinstance(val, (list, tuple)):
+                            for item in val:
+                                if isinstance(item, str):
+                                    toks_u.add(cur.resolve_alias(item))
+                    other_unmet_tokens_by_idx[u_idx] = toks_u
+
             for g_i, (ag, ag_list) in enumerate(per_goal_cands):
                 for cand in ag_list:
                     ck = cand.pop("_ck")
                     in_vals = {cur.resolve_alias(str(v)) for v in cand["inputs"].values()}
                     is_shared = cand_goal_hits.get(ck, 0) >= 2 or any(operand_freq.get(v, 0) >= 2 for v in in_vals)
+                    if not is_shared and cfg.enable_multigoal_prereq_sharing and focus_single_unmet and g_i != primary_goal_idx and mg_extra_kept < 3:
+                        if cand["operator_id"] in _mg_reusable_ops and any(
+                            in_vals & toks_o
+                            for o_idx, toks_o in other_unmet_tokens_by_idx.items()
+                            if o_idx != g_i
+                        ):
+                            is_shared = True
+                            mg_extra_kept += 1
                     if is_shared:
                         cand["shared_multi_goal"] = True
                     if focus_single_unmet and primary_goal_idx is not None and g_i != primary_goal_idx and not is_shared:
@@ -2666,7 +2698,9 @@ class DynamicConstructionPlanner:
 
             feats: list[list[float]] = []
             offsets: list[float] | None = None
+            h_cur: float | None = None
             warmup_k = int(getattr(policy_guide, "warmup_m0_expansions", 0) or 0) if policy_guide is not None else 0
+            parent_nll = path_nll.get(sig, 0.0)
             guiding = (
                 policy_guide is not None
                 and policy_guide.disabled_reason is None
@@ -2674,16 +2708,26 @@ class DynamicConstructionPlanner:
             )
             if guiding and cands and hasattr(policy_guide, "check_v1_domain_compatible") and not policy_guide.check_v1_domain_compatible(cands, goals):
                 guiding = False
-            post_filter_mode = guiding and experience is None and bool(getattr(policy_guide, "adaptive_post_filter", False))
+                parent_nll = 0.0
+                if not guidance_rekeyed:
+                    frontier = [(st.cost + _compute_heuristic(st, goals), d, s, sg, st) for _, d, s, sg, st in frontier]
+                    heapq.heapify(frontier)
+                    path_nll.clear()
+                    guidance_rekeyed = True
+            post_filter_mode = guiding and experience is None and bool(
+                getattr(policy_guide, "adaptive_post_filter", False)
+                or getattr(policy_guide, "multistep_adaptive_gate", False)
+            )
             if (guiding or experience is not None) and cands and not post_filter_mode:  # no feature work once guidance is off
                 if experience is not None:
-                    from .policy import candidate_features_batch, candidate_features_v2_batch
+                    from .policy import candidate_features_batch, candidate_features_v2_batch, candidate_features_v3_batch
 
                     t_pf = time.perf_counter() if cfg.enable_phase_profiling else 0.0
                     h_cur = _compute_heuristic(cur, goals)
+                    use_v3_exp = bool(getattr(experience, "use_v3_features", False))
                     use_v2_exp = bool(getattr(experience, "use_v2_features", False))
-                    feats = (
-                        candidate_features_v2_batch(
+                    if use_v3_exp:
+                        feats = candidate_features_v3_batch(
                             cur,
                             frame.chart_metric,
                             goals,
@@ -2692,8 +2736,8 @@ class DynamicConstructionPlanner:
                             state_heuristic=h_cur,
                             goal_op_cache=goal_op_cache,
                         )
-                        if use_v2_exp
-                        else candidate_features_batch(
+                    elif use_v2_exp:
+                        feats = candidate_features_v2_batch(
                             cur,
                             frame.chart_metric,
                             goals,
@@ -2702,7 +2746,16 @@ class DynamicConstructionPlanner:
                             state_heuristic=h_cur,
                             goal_op_cache=goal_op_cache,
                         )
-                    )
+                    else:
+                        feats = candidate_features_batch(
+                            cur,
+                            frame.chart_metric,
+                            goals,
+                            unmet_goals,
+                            cands,
+                            state_heuristic=h_cur,
+                            goal_op_cache=goal_op_cache,
+                        )
                     if cfg.enable_phase_profiling:
                         phase_timings_ms["policy_feature_ms"] += (time.perf_counter() - t_pf) * 1000.0
                     if guiding:
@@ -2718,23 +2771,48 @@ class DynamicConstructionPlanner:
                 elif getattr(policy_guide, "fast_linear_scoring", False):
                     t_ps = time.perf_counter() if cfg.enable_phase_profiling else 0.0
                     h_cur = _compute_heuristic(cur, goals)
-                    offsets = policy_guide.offsets_for_candidates(
-                        cur,
-                        frame.chart_metric,
-                        goals,
-                        unmet_goals,
-                        cands,
-                        state_heuristic=h_cur,
-                        goal_op_cache=goal_op_cache,
-                    )
+                    try:
+                        offsets = policy_guide.offsets_for_candidates(
+                            cur,
+                            frame.chart_metric,
+                            goals,
+                            unmet_goals,
+                            cands,
+                            state_heuristic=h_cur,
+                            goal_op_cache=goal_op_cache,
+                            state_sig=sig,
+                            pts=pts,
+                        )
+                    except TypeError:
+                        offsets = policy_guide.offsets_for_candidates(
+                            cur,
+                            frame.chart_metric,
+                            goals,
+                            unmet_goals,
+                            cands,
+                            state_heuristic=h_cur,
+                            goal_op_cache=goal_op_cache,
+                        )
                     if cfg.enable_phase_profiling:
                         phase_timings_ms["policy_score_ms"] += (time.perf_counter() - t_ps) * 1000.0
                 else:
-                    from .policy import candidate_features_batch, candidate_features_v2_batch
+                    from .policy import candidate_features_batch, candidate_features_v2_batch, candidate_features_v3_batch
 
                     t_pf = time.perf_counter() if cfg.enable_phase_profiling else 0.0
                     h_cur = _compute_heuristic(cur, goals)
-                    if getattr(policy_guide, "is_v2_schema", lambda: False)():
+                    if getattr(policy_guide, "is_v3_schema", lambda: False)():
+                        cols = getattr(policy_guide.policy, "_v2_cols", None) or None
+                        feats = candidate_features_v3_batch(
+                            cur,
+                            frame.chart_metric,
+                            goals,
+                            unmet_goals,
+                            cands,
+                            state_heuristic=h_cur,
+                            goal_op_cache=goal_op_cache,
+                            active_cols=cols,
+                        )
+                    elif getattr(policy_guide, "is_v2_schema", lambda: False)():
                         cols = getattr(policy_guide.policy, "_v2_cols", None) or None
                         feats = candidate_features_v2_batch(
                             cur,
@@ -2755,7 +2833,6 @@ class DynamicConstructionPlanner:
                     if cfg.enable_phase_profiling:
                         phase_timings_ms["policy_score_ms"] += (time.perf_counter() - t_ps) * 1000.0
             outcomes: list[dict[str, Any]] = [{"outcome": "NOT_EVALUATED"} for _ in cands]
-            parent_nll = path_nll.get(sig, 0.0)
             post_children: list[tuple[dict[str, Any], PlannerSearchState, str, float]] = []
 
             for cand_idx, cand in enumerate(cands):
@@ -2838,10 +2915,21 @@ class DynamicConstructionPlanner:
                 min_cands = max(2, int(getattr(policy_guide, "min_candidates", 1) or 1))
                 prog_min = int(getattr(policy_guide, "progress_min_expansions", 0) or 0)
                 aux_gate = bool(getattr(policy_guide, "aux_only_gate", False))
+                ms_gate = bool(getattr(policy_guide, "multistep_adaptive_gate", False))
                 margin = getattr(policy_guide, "m0_ambiguity_margin", None)
                 skip_reason: str | None = None
                 if len(post_children) < min_cands:
                     skip_reason = "below_min_valid_children"
+                elif ms_gate:
+                    # Multi-step adaptive gate: skip 1-step goal completion, otherwise engage on multi-goal, close ties, or multi-binding ambiguity
+                    if len(active_goals) == 1 and not cur.pending and any((item[3] - item[1].cost) <= 1e-9 for item in post_children):
+                        skip_reason = "immediate_1step_goal_solved"
+                    elif len(active_goals) < 2:
+                        sorted_p = sorted(item[3] for item in post_children)
+                        has_multi_bind_tie = len({item[0]["operator_id"] for item in post_children}) < len(post_children) and (sorted_p[1] - sorted_p[0]) <= 0.5
+                        eff_margin = float(margin) if margin is not None else 0.35
+                        if not has_multi_bind_tie and (sorted_p[1] - sorted_p[0]) > eff_margin:
+                            skip_reason = "m0_clear_winner"
                 elif expanded_states < prog_min:
                     skip_reason = "progress_min_expansions"
                 elif aux_gate and not any(item[0].get("origin") == "AUXILIARY_CONSTRUCTION" for item in post_children):
@@ -2859,16 +2947,31 @@ class DynamicConstructionPlanner:
                 else:
                     policy_guide.gate_ms_total += gate_ms
                     t_ps2 = time.perf_counter() if cfg.enable_phase_profiling else 0.0
-                    post_offsets = policy_guide.offsets_for_candidates(
-                        cur,
-                        frame.chart_metric,
-                        goals,
-                        unmet_goals,
-                        [item[0] for item in post_children],
-                        state_heuristic=_compute_heuristic(cur, goals),
-                        goal_op_cache=goal_op_cache,
-                        n_siblings=len(post_children),
-                    )
+                    eff_h_cur = h_cur if h_cur is not None else _compute_heuristic(cur, goals)
+                    try:
+                        post_offsets = policy_guide.offsets_for_candidates(
+                            cur,
+                            frame.chart_metric,
+                            goals,
+                            unmet_goals,
+                            [item[0] for item in post_children],
+                            state_heuristic=eff_h_cur,
+                            goal_op_cache=goal_op_cache,
+                            n_siblings=len(post_children),
+                            state_sig=sig,
+                            pts=pts,
+                        )
+                    except TypeError:
+                        post_offsets = policy_guide.offsets_for_candidates(
+                            cur,
+                            frame.chart_metric,
+                            goals,
+                            unmet_goals,
+                            [item[0] for item in post_children],
+                            state_heuristic=eff_h_cur,
+                            goal_op_cache=goal_op_cache,
+                            n_siblings=len(post_children),
+                        )
                     if cfg.enable_phase_profiling:
                         phase_timings_ms["policy_score_ms"] += (time.perf_counter() - t_ps2) * 1000.0
                 for p_i, (_, nxt_p, nsig_p, base_p) in enumerate(post_children):

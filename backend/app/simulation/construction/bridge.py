@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import re
 from typing import Any
+import unicodedata
 
 from app.simulation.geometry_functions import planner, registry
 from app.simulation.geometry_functions.typed_fact_next_bridge import bridge_v2
@@ -16,6 +18,181 @@ from .state import (
     build_initial_frame,
 )
 
+
+
+_BRIDGE_BENIGN_TAIL_RE = re.compile(
+    r"\b(?:không|chưa|đừng|chớ)\s+cần\s+(?:tính(?:\s+toán)?|tìm|giải|chứng\s+minh)\b",
+    re.IGNORECASE | re.UNICODE,
+)
+_BRIDGE_CONDITIONAL_RE = re.compile(
+    r"\b(?:nếu|giả\s+sử|giả\s+thiết\s+rằng|giả\s+định|trong\s+trường\s+hợp|xét\s+trường\s+hợp|"
+    r"với\s+điều\s+kiện|trừ\s+khi|hễ|thay\s+đổi|coi\s+như)\b"
+    r"|\bkhi(?!\s+(?:đó|(?:bị\s+|đã\s+)?cắt|bỏ|loại\s+bỏ|lấy\s+đi|dựng|quay|chiếu))\b",
+    re.IGNORECASE | re.UNICODE,
+)
+_BRIDGE_NEGATED_RE = re.compile(
+    r"\b(?:không|chẳng|chưa)\s+(?:hề\s+)?(?:(?:đôi\s+một|từng\s+đôi(?:\s+một)?|cùng|hoàn\s+toàn|hẳn|đều|nhất\s+thiết)\s+)*"
+    r"(?:vuông\s+góc|⊥|vuông|cắt|song\s+song|∥|bằng|đều|cân|trùng|thuộc|nằm\s+trong|dài|là\b)"
+    r"|\bkhông\s+đúng(?:\s+(?:là|rằng))?\b"
+    r"|\bkhông\s+phải(?:\s+(?:là|rằng))?(?:\s+(?:cả|mọi|tất\s+cả))?\b"
+    r"|\bsai\s+khi\s+(?:nói|cho)\s+rằng\b|\bvô\s+l[ií]\b|\blà\s+(?:điều\s+)?sai\b"
+    r"|\b(?:chưa\s+chắc|đừng|chớ|không\s+bao\s+giờ|không\s+thể|không\s+còn|đâu\s+có)\b",
+    re.IGNORECASE | re.UNICODE,
+)
+_BRIDGE_YES_NO_RE = re.compile(
+    r"(?:\bcó\s+phải\b|\bphải\s+chăng\b|\bliệu\b|\bkiểm\s+tra\s+xem\b|"
+    r"\b(?:phải|hay|đúng)\s+không\s*(?:\?|$)|\bhay\s+chưa\s*(?:\?|$)|"
+    r"\bcó\b[^.!?;]{1,100}\b(?:không|chưa)\s*(?:\?|$))",
+    re.IGNORECASE | re.UNICODE,
+)
+_BRIDGE_PROOF_RE = re.compile(
+    r"(?:^\s*(?:(?:câu|bài)\s+\d+\s*[:.)]\s*|[a-d][.)]\s*)?cm\s*:\s*\S)|"
+    r"\b(?:chứng\s+minh(?:\s+rằng)?|chứng\s+tỏ(?:\s+rằng)?|cmr|c\s*/\s*m(?:\s+rằng)?|chỉ\s+ra(?:\s+rằng)?|"
+    r"giải\s+thích|kiểm\s+chứng|vì\s+sao|tại\s+sao)\b",
+    re.IGNORECASE | re.UNICODE,
+)
+_BRIDGE_MIXEDCASE_WORD_RE = re.compile(r"\b[A-ZÀ-Ỹ][a-zà-ỹ]+\b", re.UNICODE)
+_BRIDGE_GEOM_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9'])(?:[A-Z][0-9]*'*(?:\.[A-Z0-9']+|[A-Z0-9']*))(?![A-Za-z0-9'])")
+_BRIDGE_ATOM_RE = re.compile(r"[A-Z][0-9]*'*")
+_BRIDGE_QTY_RE = re.compile(
+    r"(?<![A-Za-zÀ-Ỹà-ỹ0-9_])(?:\d+(?:[.,/]\d+)?(?:\s*(?:cm|dm|mm|m|a[²³]?|°))?(?:\s*√\s*\d+)?|[a-z]?√\s*\d+)(?![A-Za-zÀ-Ỹà-ỹ0-9_])",
+    re.IGNORECASE | re.UNICODE,
+)
+_BRIDGE_BINDING_RE = re.compile(
+    r"(?<![A-Za-z0-9'])((?:[A-Z][0-9]*'*){1,4})\s*=\s*([^\s,.;:!?]+)"
+)
+_BRIDGE_GOAL_CLAUSE_RE = re.compile(r"\b(?:tính|hãy\s+tính|tìm|hãy\s+tìm|xác\s+định|chứng\s+minh|cmr)\b", re.IGNORECASE | re.UNICODE)
+_BRIDGE_GOAL_FAMILIES: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("insphere", re.compile(r"\b(?:mặt\s+cầu\s+nội\s+tiếp|hình\s+cầu\s+nội\s+tiếp)\b", re.IGNORECASE | re.UNICODE)),
+    ("circumsphere", re.compile(r"\b(?:mặt\s+cầu\s+ngoại\s+tiếp|hình\s+cầu\s+ngoại\s+tiếp)\b", re.IGNORECASE | re.UNICODE)),
+    ("sphere_plane_section", re.compile(r"\b(?:thiết\s+diện|cắt\s+mặt\s+cầu|cắt\s+hình\s+(?:nón|trụ)|mặt\s+phẳng\s+cắt)\b", re.IGNORECASE | re.UNICODE)),
+    ("volume", re.compile(r"\bthể\s+tích\b", re.IGNORECASE | re.UNICODE)),
+    ("surface_area", re.compile(r"\b(?:diện\s+tích\s+(?:xung\s+quanh|toàn\s+phần)|diện\s+tích)\b", re.IGNORECASE | re.UNICODE)),
+    ("distance", re.compile(r"\bkhoảng\s+cách\b", re.IGNORECASE | re.UNICODE)),
+    ("angle", re.compile(r"\bgóc\b", re.IGNORECASE | re.UNICODE)),
+    ("length", re.compile(r"\b(?:độ\s+dài|bán\s+kính|đường\s+cao)\b", re.IGNORECASE | re.UNICODE)),
+)
+
+
+def _norm_canonical_surface(text: str) -> str:
+    s = unicodedata.normalize("NFC", text or "")
+    s = re.sub(r"(\d+)\s*độ\b", r"\1°", s, flags=re.IGNORECASE | re.UNICODE)
+    s = re.sub(r"\bcăn\s+bậc\s+hai\s+(?:của\s+)?(\d+)", r"√\1", s, flags=re.IGNORECASE | re.UNICODE)
+    s = re.sub(r"\bcăn\s*(\d+)", r"√\1", s, flags=re.IGNORECASE | re.UNICODE)
+    s = s.replace("a^2", "a²").replace("a^3", "a³")
+    s = re.sub(r"\s*=\s*", "=", s)
+    s = re.sub(r"\s+", " ", s).strip()
+    return s
+
+
+def _polarity_flags(s: str) -> tuple[bool, bool, bool, bool]:
+    cleaned = _BRIDGE_BENIGN_TAIL_RE.sub(" ", s or "")
+    return (
+        bool(_BRIDGE_CONDITIONAL_RE.search(cleaned)),
+        bool(_BRIDGE_NEGATED_RE.search(cleaned)),
+        bool(_BRIDGE_YES_NO_RE.search(cleaned)),
+        bool(_BRIDGE_PROOF_RE.search(cleaned)),
+    )
+
+
+def _extract_qty_and_bindings(s: str) -> tuple[set[str], dict[str, set[str]]]:
+    qtys = {re.sub(r"\s+", "", m.group(0)).lower().replace(",", ".") for m in _BRIDGE_QTY_RE.finditer(s)}
+    binds: dict[str, set[str]] = {}
+    for m in _BRIDGE_BINDING_RE.finditer(s):
+        ent = m.group(1)
+        val = re.sub(r"\s+", "", m.group(2)).lower().replace(",", ".").rstrip(".")
+        atoms = _BRIDGE_ATOM_RE.findall(ent)
+        key = "|".join(sorted(atoms)) if len(atoms) == 2 else ent
+        binds.setdefault(key, set()).add(val)
+    return qtys, binds
+
+
+def _extract_geom_atoms_and_tokens(s: str) -> tuple[set[str], set[str]]:
+    # Mask TitleCase prose words so only geometric point/solid identifiers remain.
+    masked = _BRIDGE_MIXEDCASE_WORD_RE.sub(" ", s)
+    tokens = set(_BRIDGE_GEOM_TOKEN_RE.findall(masked))
+    atoms: set[str] = set()
+    for tok in tokens:
+        atoms.update(_BRIDGE_ATOM_RE.findall(tok))
+    return atoms, tokens
+
+
+def _goal_clause_tokens(s: str) -> set[str]:
+    out: set[str] = set()
+    for cl in re.split(r"[.!?;]+", s):
+        if _BRIDGE_GOAL_CLAUSE_RE.search(cl):
+            atoms, toks = _extract_geom_atoms_and_tokens(cl)
+            out.update(atoms)
+            for tok in toks:
+                if len(tok) <= 6 and "." not in tok:
+                    # Normalize 2-vertex segment order for equivalence (KF == FK), keep exact token too.
+                    pa = _BRIDGE_ATOM_RE.findall(tok)
+                    if len(pa) == 2:
+                        out.add("SEG:" + "|".join(sorted(pa)))
+    return out
+
+
+def _goal_family_set(s: str) -> set[str]:
+    fams: set[str] = set()
+    for name, pat in _BRIDGE_GOAL_FAMILIES:
+        if pat.search(s):
+            fams.add(name)
+    # Remove redundant sub-matches when specific sphere/section goal is present
+    if "insphere" in fams or "circumsphere" in fams or "sphere_plane_section" in fams:
+        fams.discard("length")
+        fams.discard("volume")
+        fams.discard("surface_area")
+    return fams
+
+
+def _verify_bridge_canonical_alignment(problem_text: str, canonical_text: str) -> tuple[bool, str | None]:
+    """Verify purely from text provenance that canonicalization altered neither polarity, values, units, entities, nor goal semantics."""
+    raw_norm = _norm_canonical_surface(problem_text)
+    can_norm = _norm_canonical_surface(canonical_text)
+    if not can_norm:
+        return False, "EMPTY_CANONICAL_SOURCE"
+    if raw_norm == can_norm:
+        return True, None
+
+    r_flags = _polarity_flags(raw_norm)
+    c_flags = _polarity_flags(can_norm)
+    if r_flags != c_flags or any(r_flags):
+        return False, "POLARITY_OR_CONDITIONAL_DRIFT"
+
+    r_qtys, r_binds = _extract_qty_and_bindings(raw_norm)
+    c_qtys, c_binds = _extract_qty_and_bindings(can_norm)
+    if r_qtys != c_qtys:
+        return False, f"QUANTITY_OR_UNIT_DRIFT:{sorted(r_qtys)}!={sorted(c_qtys)}"
+    for ent, r_vals in r_binds.items():
+        if ent in c_binds and c_binds[ent] != r_vals:
+            return False, f"ENTITY_BINDING_DRIFT:{ent}"
+
+    r_atoms, _ = _extract_geom_atoms_and_tokens(raw_norm)
+    c_atoms, _ = _extract_geom_atoms_and_tokens(can_norm)
+    low_raw = raw_norm.lower()
+    allowed_derived: set[str] = set()
+    if "trọng tâm" in low_raw:
+        allowed_derived.add("G")
+    if any(k in low_raw for k in ("tâm", "giao điểm")):
+        allowed_derived.add("O")
+    if any(k in low_raw for k in ("trung điểm", "hình chiếu", "đường cao")):
+        allowed_derived.update({"I", "H", "M"})
+    extra_atoms = c_atoms - r_atoms - allowed_derived
+    if extra_atoms:
+        return False, f"ENTITY_ATOM_INTRODUCED:{sorted(extra_atoms)}"
+
+    r_goal_toks = _goal_clause_tokens(raw_norm)
+    c_goal_toks = _goal_clause_tokens(can_norm)
+    missing_goal_toks = r_goal_toks - c_goal_toks
+    if missing_goal_toks:
+        return False, f"GOAL_ENTITY_DRIFT:{sorted(missing_goal_toks)}"
+
+    r_gfam = _goal_family_set(raw_norm)
+    c_gfam = _goal_family_set(can_norm)
+    if r_gfam and c_gfam and r_gfam != c_gfam:
+        return False, f"GOAL_SEMANTIC_DRIFT:{sorted(r_gfam)}!={sorted(c_gfam)}"
+
+    return True, None
 
 
 @dataclass(frozen=True)
@@ -75,10 +252,25 @@ def bridge_verified_facts_to_construction_input(
             has_a = any("a" in str(f.get("value") or "") for f in facts if isinstance(f, dict) and f.get("kind") == "length")
             frame_lu = goal_lu = "a" if has_a else "1"
 
+    has_can = isinstance(verified_canonical_source, str) and bool(verified_canonical_source.strip())
+    if has_can:
+        align_ok, align_reason = _verify_bridge_canonical_alignment(problem_text, verified_canonical_source or "")
+        if not align_ok:
+            return VerifiedBridgeOutcome(
+                VERIFIED_INPUT_BRIDGE_VERSION,
+                False,
+                "REFUSED",
+                "UNSAFE_CANONICAL_PROVENANCE",
+                f"Canonical source rejected by bridge provenance alignment ({align_reason}).",
+                None,
+                None,
+                (),
+                provenance=provenance_meta,
+            )
     prov_ok = bool(provenance_meta.get("safety_verified", True)) if isinstance(provenance_meta, dict) else True
     source_text = (
         verified_canonical_source
-        if (isinstance(verified_canonical_source, str) and verified_canonical_source.strip() and prov_ok)
+        if (has_can and prov_ok)
         else problem_text
     )
 

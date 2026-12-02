@@ -99,6 +99,10 @@ class CurvedSectionWitness:
     major_dir: Vec3 | None = None
     minor_dir: Vec3 | None = None
     polygon_vertices: tuple[Vec3, ...] | None = None
+    chord_midpoint: Vec3 | None = None
+    apex_or_top_foot: Vec3 | None = None
+    chord_dir: Vec3 | None = None
+    half_chord_sq: Fraction | None = None
 
 
 def _fmt_frac(val: Fraction) -> str:
@@ -278,6 +282,10 @@ def serialize_exact_value(val: Any) -> dict[str, Any]:
             "major_dir": vec3_to_rational_list(val.major_dir) if val.major_dir is not None else None,
             "minor_dir": vec3_to_rational_list(val.minor_dir) if val.minor_dir is not None else None,
             "polygon_vertices": [vec3_to_rational_list(v) for v in val.polygon_vertices] if val.polygon_vertices is not None else None,
+            "chord_midpoint": vec3_to_rational_list(val.chord_midpoint) if val.chord_midpoint is not None else None,
+            "apex_or_top_foot": vec3_to_rational_list(val.apex_or_top_foot) if val.apex_or_top_foot is not None else None,
+            "chord_dir": vec3_to_rational_list(val.chord_dir) if val.chord_dir is not None else None,
+            "half_chord_sq": _fmt_frac(val.half_chord_sq) if val.half_chord_sq is not None else None,
         }
     if isinstance(val, tuple) and all(isinstance(x, Vec3) for x in val):
         return {"kind": "polygon3", "vertices": [vec3_to_rational_list(x) for x in val]}

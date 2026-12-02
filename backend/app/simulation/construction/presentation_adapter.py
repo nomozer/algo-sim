@@ -238,6 +238,18 @@ def _scene_object_from_construction_obj(
             base["render"] = "non_visual"
             base["vertices"] = []
             base["vertex_ids"] = None
+            if (
+                val.half_chord_sq is not None
+                and val.chord_midpoint is not None
+                and val.chord_dir is not None
+            ):
+                base["exact_radical_witness"] = {
+                    "chord_midpoint": vec3_to_rational_list(val.chord_midpoint),
+                    "apex_or_top_foot": vec3_to_rational_list(val.apex_or_top_foot) if val.apex_or_top_foot is not None else None,
+                    "chord_dir": vec3_to_rational_list(val.chord_dir),
+                    "half_chord_sq": _fmt_frac(val.half_chord_sq),
+                    "algebraic_field": f"Q(sqrt({_fmt_frac(val.half_chord_sq)}))",
+                }
         if val.area_sq is not None:
             base["area_sq"] = _fmt_frac(val.area_sq)
     elif obj.object_kind == "quantity":

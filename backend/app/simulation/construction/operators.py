@@ -1394,7 +1394,8 @@ def _exec_curved_solid_plane_section(inputs: dict[str, Any], params: dict[str, A
             foot1 = K.project_point_onto_plane(solid.apex_or_top, pl)
         w = u.cross(n)
         ww = w.dot(w)
-        lam = _exact_rational_sqrt(Fraction(r2 - d_sq, ww)) if ww > 0 else None
+        h_sq = Fraction(r2 - d_sq, ww) if ww > 0 else None
+        lam = _exact_rational_sqrt(h_sq) if h_sq is not None else None
         poly_verts = (foot0 - w.scale(lam), foot0 + w.scale(lam), foot1 + w.scale(lam), foot1 - w.scale(lam)) if lam is not None else None
         sec_w = CurvedSectionWitness(
             solid_kind="cylinder",
@@ -1404,6 +1405,10 @@ def _exec_curved_solid_plane_section(inputs: dict[str, Any], params: dict[str, A
             area_sq=area_sq,
             is_pi_multiple=False,
             polygon_vertices=poly_verts,
+            chord_midpoint=foot0,
+            apex_or_top_foot=foot1,
+            chord_dir=w if ww > 0 else None,
+            half_chord_sq=h_sq,
         )
     elif cs_w.kind == "cone" and pl.signed_eval(cs_w.apex_or_top) == 0:
         if u.cross(n).is_zero():
@@ -1421,10 +1426,13 @@ def _exec_curved_solid_plane_section(inputs: dict[str, Any], params: dict[str, A
         v_rad = u.cross(w)
         nv = n.dot(v_rad)
         poly_verts = None
+        m_chord = None
+        h_sq = None
         if nv != 0 and ww > 0:
             t_mid = Fraction(-pl.signed_eval(solid.anchor), nv)
             m_chord = solid.anchor + v_rad.scale(t_mid)
-            lam = _exact_rational_sqrt(Fraction(r2 - d_chord_sq, ww))
+            h_sq = Fraction(r2 - d_chord_sq, ww)
+            lam = _exact_rational_sqrt(h_sq)
             if lam is not None:
                 poly_verts = (solid.apex_or_top, m_chord - w.scale(lam), m_chord + w.scale(lam))
         sec_w = CurvedSectionWitness(
@@ -1434,6 +1442,10 @@ def _exec_curved_solid_plane_section(inputs: dict[str, Any], params: dict[str, A
             area_sq=area_sq,
             is_pi_multiple=False,
             polygon_vertices=poly_verts,
+            chord_midpoint=m_chord,
+            apex_or_top_foot=solid.apex_or_top,
+            chord_dir=w if ww > 0 else None,
+            half_chord_sq=h_sq,
         )
     elif u.cross(n).is_zero():
         try:
