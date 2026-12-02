@@ -198,6 +198,322 @@ def validate_model1_experience(record: Mapping[str, Any]) -> None:
             raise CorrectiveLifecycleError("Detected unredacted PII in record claiming dataset_eligibility=True")
 
 
+def _structural_text_fingerprint(text: str) -> str:
+    """Order-and-vertex-normalized structural fingerprint for leak detection."""
+    s = re.sub(r"\b[A-Z][0-9]*'*(?:\.[A-Z0-9']+|[A-Z0-9']*)\b", "VTX", text or "")
+    s = re.sub(r"\b\d+(?:[.,/]\d+)?a?\b", "NUM", s)
+    toks = re.findall(r"[^\W_]+", s.lower())
+    return hashlib.sha256(" ".join(toks).encode("utf-8")).hexdigest()[:24]
+
+
+def _classify_model1_failure(
+    predicted: Mapping[str, Any] | None,
+    corrected: Mapping[str, Any],
+    *,
+    error_hint: str | None = None,
+) -> str:
+    hint = str(error_hint or "").upper()
+    if not predicted:
+        return "UNHANDLED_VIETNAMESE_PHRASING" if "UNPARSED" in hint or "PHRAS" in hint else "QUANTITY_BINDING_FAILURE"
+    p_prems = predicted.get("premises") or []
+    for pr in p_prems:
+        if isinstance(pr, dict) and pr.get("kind") == "perpendicular_line_plane":
+            args = pr.get("args") or {}
+            if set(args.get("line") or ()) <= set(args.get("plane") or ()):
+                return "MODEL_HALLUCINATION"
+    if "HALLUCINAT" in hint or "LINE_LIES_IN_PLANE" in hint:
+        return "MODEL_HALLUCINATION"
+    if "UNGROUNDED_VALUE" in hint or "VALUE" in hint:
+        return "QUANTITY_BINDING_FAILURE"
+    p_goals = [str((g or {}).get("goal_type") or "") for g in (predicted.get("math_goals") or [])]
+    c_goals = [str((g or {}).get("goal_type") or "") for g in (corrected.get("math_goals") or [])]
+    if p_goals != c_goals or "OBJECT_MISMATCH" in hint or "NOT_ASKED" in hint:
+        return "GOAL_IDENTIFICATION_FAILURE"
+    if len(p_prems) < len(corrected.get("premises") or []) or "SOURCE_PREMISE_UNREAD" in hint:
+        return "RELATION_EXTRACTION_FAILURE"
+    p_ents = {str((s or {}).get("notation") or "") for s in (predicted.get("solids") or [])}
+    c_ents = {str((s or {}).get("notation") or "") for s in (corrected.get("solids") or [])}
+    if p_ents != c_ents:
+        return "ENTITY_EXTRACTION_FAILURE"
+    return "GROUNDED_CORRECTION"
+
+
+def capture_and_verify_model1_experience(
+    *,
+    case_id: str,
+    source_kind: str,
+    problem_text: str,
+    candidate_corrected_output: Mapping[str, Any] | None,
+    model_version: str = "qwen3-0.6b-axo-v9-q4_k_m",
+    predicted_structured_output: Mapping[str, Any] | None = None,
+    failure_category_override: str | None = None,
+    error_hint: str | None = None,
+    privacy_classification: str = "SYNTHETIC_NO_PII",
+) -> dict[str, Any]:
+    """End-to-end verified Model 1 corrective capture:
+
+    Problem Input -> Prediction -> Semantic Validation -> Attribution -> Candidate Correction ->
+    Exact Source-Gate + Kernel Verification (`run_typed_fact_next_v2_route`) -> Fail-Closed 8-Field Record.
+    """
+    from app.ai.adapter4_route import ADAPTER_V4_VERSION, SOURCE_GATE_AUTHORITY, run_typed_fact_next_v2_route
+    from app.ai.local_slm_extractor import _normalize_transport_payload, to_wire_typed_fact_next_v2
+
+    pii_found = contains_pii(problem_text) or contains_pii(candidate_corrected_output or {}) or contains_pii(predicted_structured_output or {})
+    eff_privacy = "REJECTED_CONTAINS_PII" if pii_found else privacy_classification
+
+    verified_payload: dict[str, Any] | None = None
+    verified_answers: dict[str, Any] = {}
+    ver_code: str | None = None
+    ver_status = "UNVERIFIED_CANDIDATE"
+
+    if isinstance(candidate_corrected_output, Mapping) and candidate_corrected_output:
+        try:
+            wire_cand = dict(candidate_corrected_output)
+            if "problem_text" not in wire_cand:
+                wire_cand["problem_text"] = problem_text
+            if "schema_version" not in wire_cand:
+                wire_cand = to_wire_typed_fact_next_v2(wire_cand)
+            canon_cand = _normalize_transport_payload(wire_cand)
+            canon_cand["problem_text"] = wire_cand.get("problem_text") or problem_text
+            route_res = run_typed_fact_next_v2_route(canon_cand)
+            if route_res.status == "SERVED" and isinstance(route_res.answers, dict) and route_res.answers and not pii_found:
+                verified_payload = canon_cand
+                verified_answers = dict(route_res.answers)
+                ver_status = "SOURCE_GATE_AND_KERNEL_VERIFIED"
+            else:
+                ver_status = "VERIFICATION_REJECTED"
+                ver_code = str(route_res.code or "SOURCE_GATE_OR_KERNEL_REFUSED")
+        except Exception as exc:
+            ver_status = "VERIFICATION_REJECTED"
+            ver_code = f"VALIDATION_ERROR:{type(exc).__name__}"
+    else:
+        ver_status = "VERIFICATION_REJECTED"
+        ver_code = "EMPTY_CORRECTION_CANDIDATE"
+
+    eff_cat = failure_category_override or _classify_model1_failure(
+        predicted_structured_output,
+        verified_payload or (dict(candidate_corrected_output) if isinstance(candidate_corrected_output, Mapping) else {}),
+        error_hint=error_hint,
+    )
+    prob_sha = hashlib.sha256((problem_text or "").encode("utf-8")).hexdigest()
+    struct_fp = _structural_text_fingerprint(problem_text)
+
+    prov_bundle = {
+        "case_id": case_id,
+        "source_kind": source_kind,
+        "structural_fingerprint": struct_fp,
+        "problem_sha256": prob_sha,
+        "source_gate_authority": SOURCE_GATE_AUTHORITY,
+        "adapter_version": ADAPTER_V4_VERSION,
+        "verification_code": ver_code,
+        "verified_kernel_answers": verified_answers,
+    }
+    record = build_model1_experience(
+        model_version=model_version,
+        input_provenance=prov_bundle,
+        predicted_structured_output=dict(predicted_structured_output or {}),
+        verified_corrected_output=verified_payload,
+        failure_category=eff_cat,
+        verification_status=ver_status,
+        privacy_classification=eff_privacy,
+        dataset_eligibility=(ver_status == "SOURCE_GATE_AND_KERNEL_VERIFIED" and not pii_found),
+    )
+    validate_model1_experience(record)
+    return {
+        "record": record,
+        "correction_provenance": {
+            "experience_sha256": canonical_sha256(record),
+            "source_gate_and_kernel_verified": ver_status == "SOURCE_GATE_AND_KERNEL_VERIFIED",
+            "verification_code": ver_code,
+            "verified_kernel_answers": verified_answers,
+            "structural_fingerprint": struct_fp,
+            "problem_sha256": prob_sha,
+        },
+    }
+
+
+def _strip_accents_ds(s: str) -> str:
+    import unicodedata
+    s = unicodedata.normalize("NFD", s or "")
+    return "".join(ch for ch in s if unicodedata.category(ch) != "Mn").replace("đ", "d").replace("Đ", "D")
+
+
+def _norm_key_ds(s: str) -> str:
+    return re.sub(r"\s+", " ", _strip_accents_ds(s).lower()).strip()
+
+
+def _skel_tokens_ds(s: str) -> set[str]:
+    s = _strip_accents_ds(s)
+    s = re.sub(r"\b[A-Z][0-9]*'*(?:\.[A-Z0-9']+|[A-Z0-9']*)\b", "VTX", s)
+    s = re.sub(r"\b\d+(?:[.,/]\d+)?a?\b", "NUM", s)
+    return {t for t in re.findall(r"[a-z0-9_]+", s.lower()) if t}
+
+
+def audit_model1_datasets(
+    *,
+    dataset_dir: Path,
+    corrective_records: Sequence[Mapping[str, Any]] = (),
+    holdout_texts_by_suite: Mapping[str, Sequence[tuple[str, str]]] | None = None,
+) -> dict[str, Any]:
+    """Run 10-dimension Dataset Quality Audit on train_v9, val_v9, and curated corrective records."""
+    from collections import Counter
+
+    split_reports: dict[str, Any] = {}
+    all_norms: dict[str, str] = {}
+    all_skels: list[tuple[str, set[str]]] = []
+
+    for split_name in ("train_v9.jsonl", "val_v9.jsonl"):
+        fp = dataset_dir / split_name
+        rows = [json.loads(ln) for ln in fp.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        valid_schema = 0
+        dup_norms = 0
+        seen_split_norms: set[str] = set()
+        vertex_counts: Counter[str] = Counter()
+        solid_types: Counter[str] = Counter()
+        prem_kinds: Counter[str] = Counter()
+        goal_types: Counter[str] = Counter()
+        multi_goal_count = 0
+        neg_count = 0
+        pos_count = 0
+        clause_counts: list[int] = []
+        char_lengths: list[int] = []
+        inplane_perplp_in_gold = 0
+        inconsistent_label_count = 0
+        primed_count = 0
+        unprimed_count = 0
+
+        for idx, r in enumerate(rows):
+            msgs = r.get("messages") or []
+            user_txt = ""
+            asst_txt = ""
+            for m in msgs:
+                if m.get("role") == "user":
+                    user_txt = str(m.get("content") or "")
+                elif m.get("role") == "assistant":
+                    asst_txt = str(m.get("content") or "")
+            raw_prob = str(r.get("source_text") or r.get("raw_text") or r.get("problem_text") or "")
+            if not raw_prob and "Mệnh đề cần trích xuất:\n" in user_txt:
+                part = user_txt.split("Mệnh đề cần trích xuất:\n", 1)[1].split("\nSolids:", 1)[0]
+                clause_lines = [ln for ln in part.splitlines() if ln.strip()]
+                clause_counts.append(len(clause_lines))
+                raw_prob = " ".join(re.sub(r"^\[\d+\]\s*", "", ln) for ln in clause_lines).strip()
+            else:
+                clause_counts.append(max(1, raw_prob.count(".") + raw_prob.count(",")))
+            char_lengths.append(len(raw_prob))
+
+            nk = _norm_key_ds(raw_prob)
+            if nk in seen_split_norms:
+                dup_norms += 1
+            seen_split_norms.add(nk)
+            all_norms.setdefault(nk, f"{split_name}:{idx}")
+            all_skels.append((f"{split_name}:{idx}", _skel_tokens_ds(raw_prob)))
+
+            for vt in re.findall(r"\b([A-Z][0-9]*'?)(?![A-Za-zÀ-Ỹà-ỹ])", raw_prob):
+                vertex_counts[vt] += 1
+                if "'" in vt:
+                    primed_count += 1
+                else:
+                    unprimed_count += 1
+
+            try:
+                obj = json.loads(asst_txt)
+                if isinstance(obj, dict) and {"s", "r", "g", "u"} <= set(obj.keys()):
+                    valid_schema += 1
+                    sol = obj.get("s")
+                    if isinstance(sol, list) and len(sol) >= 2:
+                        solid_types[str(sol[1])] += 1
+                    rels = obj.get("r") or []
+                    goals = obj.get("g") or []
+                    unres = obj.get("u") or []
+                    for rel in rels:
+                        if isinstance(rel, dict):
+                            pk = str(rel.get("p") or "")
+                            prem_kinds[pk] += 1
+                            if pk == "perp_lp":
+                                la = set(re.findall(r"[A-Z][0-9]*'?", str(rel.get("a") or "")))
+                                pb = set(re.findall(r"[A-Z][0-9]*'?", str(rel.get("b") or "")))
+                                if la and pb and la <= pb:
+                                    inplane_perplp_in_gold += 1
+                    for g in goals:
+                        if isinstance(g, dict):
+                            goal_types[str(g.get("t") or "")] += 1
+                    if len(goals) >= 2:
+                        multi_goal_count += 1
+                    if unres:
+                        neg_count += 1
+                    else:
+                        pos_count += 1
+                    if bool(goals) and bool(unres):
+                        inconsistent_label_count += 1
+            except Exception:
+                pass
+
+        n = max(1, len(rows))
+        sorted_c = sorted(clause_counts)
+        sorted_ch = sorted(char_lengths)
+        split_reports[split_name] = {
+            "count": len(rows),
+            "1_schema_validity_rate": round(valid_schema / n, 4),
+            "2_intra_split_duplicate_count": dup_norms,
+            "3_vertex_naming_distribution": {
+                "top_10_vertices": vertex_counts.most_common(10),
+                "distinct_vertex_tokens": len(vertex_counts),
+                "primed_vs_unprimed_ratio": round(primed_count / max(1, unprimed_count), 4),
+            },
+            "4_solid_family_balance": dict(solid_types),
+            "5_premise_family_balance": dict(prem_kinds.most_common()),
+            "6_goal_family_balance": {**dict(goal_types.most_common()), "multi_goal_records": multi_goal_count},
+            "7_negative_vs_positive_balance": {"positive": pos_count, "negative_unresolved": neg_count, "negative_share": round(neg_count / n, 4)},
+            "8_clause_and_length_distribution": {
+                "clause_count_p50": sorted_c[len(sorted_c) // 2],
+                "clause_count_p95": sorted_c[min(len(sorted_c) - 1, int(0.95 * len(sorted_c)))],
+                "char_len_p50": sorted_ch[len(sorted_ch) // 2],
+                "char_len_p95": sorted_ch[min(len(sorted_ch) - 1, int(0.95 * len(sorted_ch)))],
+            },
+            "9_label_consistency": {
+                "both_goal_and_unresolved": inconsistent_label_count,
+                "inplane_perplp_in_gold": inplane_perplp_in_gold,
+            },
+        }
+
+    # Cross-split train vs val overlap
+    train_norms = {k for k, v in all_norms.items() if v.startswith("train_v9")}
+    val_norms = {k for k, v in all_norms.items() if v.startswith("val_v9")}
+    cross_overlap = len(train_norms & val_norms)
+
+    # Benchmark leakage audit across provided suites + corrective records
+    leakage_report: dict[str, Any] = {}
+    for suite_name, pairs in (holdout_texts_by_suite or {}).items():
+        exact_hits = 0
+        skel_ge_85 = 0
+        for _cid, txt in pairs:
+            nk = _norm_key_ds(txt)
+            if nk in all_norms:
+                exact_hits += 1
+            sk = _skel_tokens_ds(txt)
+            best = max(((len(sk & tsk) / len(sk | tsk)) if (sk and tsk) else 0.0 for _, tsk in all_skels), default=0.0)
+            if best >= 0.85:
+                skel_ge_85 += 1
+        leakage_report[suite_name] = {
+            "n_cases": len(pairs),
+            "exact_normalized_overlaps_vs_v9_train_val": exact_hits,
+            "skel_jaccard_ge_0_85_vs_v9_train_val": skel_ge_85,
+        }
+
+    corr_eligible = sum(1 for r in corrective_records if r.get("dataset_eligibility") is True)
+    return {
+        "schema_version": "axo-model1-dataset-quality-audit/1",
+        "splits": split_reports,
+        "train_val_exact_overlap": cross_overlap,
+        "corrective_curated_summary": {
+            "total_records": len(corrective_records),
+            "eligible_records": corr_eligible,
+            "rejected_records": len(corrective_records) - corr_eligible,
+        },
+        "10_benchmark_leakage": leakage_report,
+    }
+
+
 def classify_model2_action_outcome(
     *,
     explored: bool,

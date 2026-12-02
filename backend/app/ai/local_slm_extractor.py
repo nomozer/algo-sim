@@ -12,6 +12,7 @@ schema validation, and parser-conflict checks:
 
 from __future__ import annotations
 
+from collections import OrderedDict
 from dataclasses import dataclass, field
 import hashlib
 import json
@@ -56,7 +57,9 @@ from app.ai.local_slm_runtime import (
     build_local_slm_cache_identity,
     get_shared_local_slm_extraction_cache,
     get_shared_local_slm_runtime,
+    resolve_default_ctx_size,
     resolve_local_slm_model_spec,
+    resolve_runtime_profile,
 )
 from app.ai.slm_verified_normalizer import (
     SLM_VERIFIED_NORMALIZER_V1_VERSION,
@@ -90,6 +93,33 @@ SLM_GROUNDING_ENVELOPE_VERSION = "slm-grounding-envelope/3"
 SLM_GROUNDING_ENVELOPE_V9_VERSION = "slm-grounding-envelope/4"
 DEFAULT_COMPACT_SLM_MAX_TOKENS = 320
 DEFAULT_COMPACT_SLM_CTX_SIZE = 2048
+
+_GRAMMAR_LRU_MAX_ENTRIES = 256
+_GRAMMAR_LRU_CACHE: OrderedDict[tuple[Any, ...], str] = OrderedDict()
+_GRAMMAR_LRU_LOCK = threading.Lock()
+_GRAMMAR_LRU_STATS: dict[str, int] = {"hits": 0, "misses": 0}
+
+
+def resolve_compact_slm_ctx_size() -> int:
+    if str(os.getenv("LOCAL_SLM_CTX_SIZE") or "").strip():
+        return resolve_default_ctx_size()
+    return 1536 if resolve_runtime_profile() == "b2" else DEFAULT_COMPACT_SLM_CTX_SIZE
+
+
+def get_grammar_cache_stats() -> dict[str, int]:
+    with _GRAMMAR_LRU_LOCK:
+        return {
+            "size": len(_GRAMMAR_LRU_CACHE),
+            "hits": int(_GRAMMAR_LRU_STATS["hits"]),
+            "misses": int(_GRAMMAR_LRU_STATS["misses"]),
+        }
+
+
+def clear_grammar_cache() -> None:
+    with _GRAMMAR_LRU_LOCK:
+        _GRAMMAR_LRU_CACHE.clear()
+        _GRAMMAR_LRU_STATS["hits"] = 0
+        _GRAMMAR_LRU_STATS["misses"] = 0
 
 SUPPORTED_SLM_STRATEGIES = ("compact_clause", "compact_clause_per_clause", "minimal_ops", "direct_wire")
 DEFAULT_LOCAL_SLM_STRATEGY = "compact_clause"
@@ -154,6 +184,14 @@ _GOAL_VERB_RE = re.compile(
 )
 _STRICT_GOAL_ASK_RE = re.compile(
     r"(?:\b(?:tính(?!\s+chất)|tìm|xác\s+định|hỏi|bao\s+nhiêu|bằng\s+mấy)\b|\?)",
+    re.IGNORECASE | re.UNICODE,
+)
+_METRIC_ASK_IN_CLAUSE_RE = re.compile(
+    r"\b(?:tính(?!\s+chất)|tìm|xác\s+định|bao\s+nhiêu|bằng\s+mấy)\b",
+    re.IGNORECASE | re.UNICODE,
+)
+_NON_METRIC_GOAL_CLAUSE_RE = re.compile(
+    r"(?:\b(?:chứng\s+minh|chứng\s+tỏ|cmr|liệu)\b|\bcó\b[^.?!\n]{1,140}\bkhông\s*\??\s*$)",
     re.IGNORECASE | re.UNICODE,
 )
 
@@ -1839,6 +1877,54 @@ def build_compact_grammar_for_context(
     allow_sim_carrier: bool = False,
 ) -> str:
     """Build a per-problem, clause-scoped, arity-safe whitespace-free GBNF grammar over exact source literals."""
+    if resolve_runtime_profile() != "b2":
+        return _build_compact_grammar_for_context_uncached(
+            ctx,
+            clause_subset=clause_subset,
+            closure_mode=closure_mode,
+            allow_sim_carrier=allow_sim_carrier,
+        )
+    active_clauses = clause_subset if clause_subset is not None else ctx.clauses
+    cache_key = (
+        str(closure_mode),
+        bool(allow_sim_carrier),
+        _b1_closure_enabled(),
+        bool(SIM_ONLY_UNRESOLVED_WITHOUT_FACTS),
+        ctx.working_text,
+        tuple((c.clause_id, c.start, c.end, c.text) for c in active_clauses),
+        tuple((e.kind, e.label, e.vertices, e.clause_ids, e.solid_subtype, e.is_regular_solid) for e in ctx.entities),
+        tuple((q.raw_token, q.canon_expr, q.implied_unit, q.clause_ids) for q in ctx.quantities),
+    )
+    with _GRAMMAR_LRU_LOCK:
+        cached = _GRAMMAR_LRU_CACHE.get(cache_key)
+        if cached is not None:
+            _GRAMMAR_LRU_CACHE.move_to_end(cache_key)
+            _GRAMMAR_LRU_STATS["hits"] += 1
+            return cached
+    grammar = _build_compact_grammar_for_context_uncached(
+        ctx,
+        clause_subset=clause_subset,
+        closure_mode=closure_mode,
+        allow_sim_carrier=allow_sim_carrier,
+    )
+    with _GRAMMAR_LRU_LOCK:
+        if cache_key not in _GRAMMAR_LRU_CACHE:
+            _GRAMMAR_LRU_STATS["misses"] += 1
+        _GRAMMAR_LRU_CACHE[cache_key] = grammar
+        _GRAMMAR_LRU_CACHE.move_to_end(cache_key)
+        while len(_GRAMMAR_LRU_CACHE) > _GRAMMAR_LRU_MAX_ENTRIES:
+            _GRAMMAR_LRU_CACHE.popitem(last=False)
+    return grammar
+
+
+def _build_compact_grammar_for_context_uncached(
+    ctx: "CompactClauseContext",
+    *,
+    clause_subset: list[IndexedClause] | None = None,
+    closure_mode: str = DEFAULT_CLOSURE_MODE,
+    allow_sim_carrier: bool = False,
+) -> str:
+    """Uncached GBNF builder for `build_compact_grammar_for_context`."""
     use_v7 = closure_mode != "v6"
     use_v9 = closure_mode == V9_CLOSURE_MODE
     active_clauses = clause_subset if clause_subset is not None else ctx.clauses
@@ -2115,8 +2201,23 @@ def build_compact_grammar_for_context(
                 else _cue("perpendicular_line_plane")
             )
             if c_polys and perp_lp_ok:
-                lines.append(rf'{pfx}perplp ::= "{{\"c\":{cid},\"p\":\"perp_lp\",\"a\":" {pfx}seg ",\"b\":" {pfx}poly "}}"')
-                c_rels.append(f"{pfx}perplp")
+                lp_pairs = (
+                    [
+                        rf'"\"{s}\",\"b\":\"{p}\""'
+                        for s in c_segs
+                        for p in c_polys
+                        if not set(re.findall(r"[A-Z][0-9]*'*", s)).issubset(set(re.findall(r"[A-Z][0-9]*'*", p)))
+                    ]
+                    if _b1_closure_enabled()
+                    else []
+                )
+                if lp_pairs and len(lp_pairs) <= 16:
+                    lines.append(f"{pfx}lppair ::= " + " | ".join(lp_pairs))
+                    lines.append(rf'{pfx}perplp ::= "{{\"c\":{cid},\"p\":\"perp_lp\",\"a\":" {pfx}lppair "}}"')
+                    c_rels.append(f"{pfx}perplp")
+                elif lp_pairs or not _b1_closure_enabled():
+                    lines.append(rf'{pfx}perplp ::= "{{\"c\":{cid},\"p\":\"perp_lp\",\"a\":" {pfx}seg ",\"b\":" {pfx}poly "}}"')
+                    c_rels.append(f"{pfx}perplp")
             if len(c_segs) >= 2:
                 pair_ll_preds: list[str] = []
                 if _cue("perpendicular_lines"):
@@ -2212,10 +2313,20 @@ def build_compact_grammar_for_context(
                 if _cue(k)
             )
             k_max = min(6, max(2, raw_qty_occ + struct_cues))
-            seq_expr = f"relc{cid}"
-            for _ in range(k_max - 1):
-                seq_expr = f'relc{cid} ("," {seq_expr})?'
-            lines.append(f"rseq{cid} ::= {seq_expr}")
+            require_reg_and_facep = (
+                _b1_closure_enabled()
+                and use_v9
+                and f"{pfx}regp" in c_rels
+                and f"{pfx}facep" in c_rels
+                and ("mặt bên" in clow or "nằm trong mặt phẳng" in clow)
+            )
+            if require_reg_and_facep:
+                lines.append(f"rseq{cid} ::= {pfx}regp \",\" {pfx}facep (\",\" relc{cid})?")
+            else:
+                seq_expr = f"relc{cid}"
+                for _ in range(k_max - 1):
+                    seq_expr = f'relc{cid} ("," {seq_expr})?'
+                lines.append(f"rseq{cid} ::= {seq_expr}")
             rel_clause_rules.append((cid, f"rseq{cid}"))
 
     solid_cids = {c for se in all_solids for c in se.clause_ids}
@@ -2271,11 +2382,18 @@ def build_compact_grammar_for_context(
         lines.append('rellistall ::= ""')
 
     # 3. Goal-clause scoped goal rules (goalc{cid})
-    marked_goal_clauses = [cl for cl in active_clauses if _GOAL_VERB_RE.search(cl.text)]
+    def _is_non_metric_clause(text: str) -> bool:
+        return bool(_b1_closure_enabled() and _NON_METRIC_GOAL_CLAUSE_RE.search(text) and not _METRIC_ASK_IN_CLAUSE_RE.search(text))
+
+    has_non_metric_goal_clause = any(_is_non_metric_clause(cl.text) for cl in active_clauses)
+    marked_goal_clauses = [
+        cl for cl in active_clauses
+        if _GOAL_VERB_RE.search(cl.text) and not _is_non_metric_clause(cl.text)
+    ]
     # /11: a simulation-only source has NO goal clause (a show request is not a metric question); the root below then
     # admits facts with `g:[]`, so the model is never forced to invent a metric goal or report the clause ambiguous.
-    sim_only = clause_subset is None and not marked_goal_clauses and is_simulation_only_source(ctx)
-    if clause_subset is None and not marked_goal_clauses and not sim_only:
+    sim_only = clause_subset is None and not marked_goal_clauses and not has_non_metric_goal_clause and is_simulation_only_source(ctx)
+    if clause_subset is None and not marked_goal_clauses and not sim_only and not has_non_metric_goal_clause:
         marked_goal_clauses = [cl for cl in active_clauses if _GOAL_MARKERS_RE.search(cl.text)] or list(active_clauses)
 
     all_solid_lbls = [e.label for e in all_solids]
@@ -2311,13 +2429,14 @@ def build_compact_grammar_for_context(
 
         g_alts: list[str] = []
         has_dist_cue_g = any(w in glow for w in ("khoảng cách", "cách ", "k/c", "chiều cao", "đường cao"))
+        dist_between_only = _b1_closure_enabled() and has_dist_cue_g and ("giữa" in glow or "chéo nhau" in glow) and not any(w in glow for w in ("từ ", "đến", "tới"))
         if all_solid_lbls:
             lines.append(rf'{gpfx}vol ::= "{{\"c\":{cid},\"t\":\"vol\",\"tgt\":" {gpfx}sol "}}"')
             g_alts.append(f"{gpfx}vol")
-        if g_pts and g_polys and (not use_v9 or has_dist_cue_g):
+        if g_pts and g_polys and (not use_v9 or has_dist_cue_g) and not dist_between_only:
             lines.append(rf'{gpfx}dpp ::= "{{\"c\":{cid},\"t\":\"dist_pt_plane\",\"a\":" {gpfx}pt ",\"b\":" {gpfx}poly "}}"')
             g_alts.append(f"{gpfx}dpp")
-        if g_pts and g_segs and (not use_v9 or has_dist_cue_g):
+        if g_pts and g_segs and (not use_v9 or has_dist_cue_g) and not dist_between_only:
             lines.append(rf'{gpfx}dpl ::= "{{\"c\":{cid},\"t\":\"dist_pt_line\",\"a\":" {gpfx}pt ",\"b\":" {gpfx}seg "}}"')
             g_alts.append(f"{gpfx}dpl")
         if g_segs:
@@ -2542,7 +2661,8 @@ def build_compact_clause_context(
                     and len(lpts) >= 1
                     and len(rpts) >= 1
                     and (
-                        subtype in ("cube", "box")
+                        (subtype == "cube" and (not _b1_closure_enabled() or not re.search(r"\b[A-Z][0-9]*'?[A-Z][0-9']*'?\s*=", ctext)))
+                        or subtype == "box"
                         or (is_reg and "cạnh bên" in clow)
                         or any(w in clow for w in ("tất cả các cạnh", "tất cả cạnh", "mọi cạnh", "chiều cao", "đường cao"))
                     )
@@ -3045,10 +3165,10 @@ def _expand_compact_relation(
             plane = _solid_base_vertices(solid_info)
         if len(line) != 2 or len(plane) < 3:
             return [], "INVALID_PREMISE_ARGS:perpendicular_line_plane"
+        if _b1_closure_enabled() and set(line).issubset(set(plane)):
+            return [], "INVALID_PREMISE_ARGS:line_lies_in_plane"
         # In v7, filter out spurious right-prism lateral-edge perp_lp when clause has no explicit "vuông góc"/"⊥"
         if use_v7 and not any(w in clow for w in ("vuông góc", "⊥", "đường cao")):
-            if set(line).issubset(set(plane)):
-                return [], "INVALID_PREMISE_ARGS:line_lies_in_plane"
             if solid_info and solid_info.get("solid_type") == "prism" and any(w in clow for w in ("đứng", "đều", "hộp chữ nhật", "lập phương")):
                 return [], "PREDICATE_CUE_MISSING:perpendicular_line_plane"
         q_str = _select_source_gate_quote(
@@ -3488,6 +3608,10 @@ def _expand_compact_relation(
     return out_premises, None
 
 
+def _b1_closure_enabled() -> bool:
+    return str(os.getenv("LOCAL_SLM_B1_CLOSURE", "1")).strip().lower() not in ("0", "false", "no", "off")
+
+
 def _convert_compact_goal(
     goal: dict[str, Any],
     idx: int,
@@ -3499,6 +3623,14 @@ def _convert_compact_goal(
     v5_gtype = _COMPACT_GOAL_CODES.get(gcode)
     if v5_gtype is None:
         return None, f"UNSUPPORTED_GOAL_TYPE:{gcode}"
+    if (
+        _b1_closure_enabled()
+        and isinstance(cid, int)
+        and 0 <= cid < len(ctx.clauses)
+        and _NON_METRIC_GOAL_CLAUSE_RE.search(ctx.clauses[cid].text)
+        and not _METRIC_ASK_IN_CLAUSE_RE.search(ctx.clauses[cid].text)
+    ):
+        return None, f"NON_METRIC_GOAL_CLAUSE:clause_{cid}"
 
     ordered_goal_clauses: list[IndexedClause] = []
     if isinstance(cid, int) and 0 <= cid < len(ctx.clauses):
@@ -4558,6 +4690,7 @@ def run_local_slm_extraction(
             clause_context_ms = round((time.perf_counter() - t_ctx0) * 1000.0, 3)
             prep_ms = round((time.perf_counter() - t_prep0) * 1000.0, 3)
             eff_max_tok = max_tokens or (DEFAULT_V9_SLM_MAX_TOKENS if is_v9_mode else DEFAULT_COMPACT_SLM_MAX_TOKENS)
+            eff_ctx_size = resolve_compact_slm_ctx_size()
 
             t_pb0 = time.perf_counter()
             grammar_build_ms = 0.0
@@ -4581,7 +4714,7 @@ def run_local_slm_extraction(
                         schema_name="compact_clause_loose",
                         cache_prompt=cache_prompt,
                         model_key=spec.model_key,
-                        ctx_size=DEFAULT_COMPACT_SLM_CTX_SIZE,
+                        ctx_size=eff_ctx_size,
                         max_tokens=eff_max_tok,
                         threads=threads,
                         allow_download=allow_download,
@@ -4594,7 +4727,7 @@ def run_local_slm_extraction(
                         grammar=dyn_grammar,
                         cache_prompt=cache_prompt,
                         model_key=spec.model_key,
-                        ctx_size=DEFAULT_COMPACT_SLM_CTX_SIZE,
+                        ctx_size=eff_ctx_size,
                         max_tokens=eff_max_tok,
                         threads=threads,
                         allow_download=allow_download,
@@ -4623,7 +4756,7 @@ def run_local_slm_extraction(
                         grammar=dyn_grammar,
                         cache_prompt=cache_prompt,
                         model_key=spec.model_key,
-                        ctx_size=DEFAULT_COMPACT_SLM_CTX_SIZE,
+                        ctx_size=eff_ctx_size,
                         max_tokens=eff_max_tok,
                         threads=threads,
                         allow_download=allow_download,
@@ -4693,7 +4826,7 @@ def run_local_slm_extraction(
                     grammar=dyn_grammar,
                     cache_prompt=cache_prompt,
                     model_key=spec.model_key,
-                    ctx_size=DEFAULT_COMPACT_SLM_CTX_SIZE,
+                    ctx_size=eff_ctx_size,
                     max_tokens=eff_max_tok,
                     threads=threads,
                     allow_download=allow_download,
@@ -4821,7 +4954,7 @@ def run_local_slm_extraction(
                 "top_k": 1,
                 "seed": 42,
                 "max_tokens": eff_max_tok,
-                "ctx_size": DEFAULT_COMPACT_SLM_CTX_SIZE,
+                "ctx_size": eff_ctx_size,
                 "grammar_mode": eff_grammar_mode,
             }
             envelope = {
@@ -5173,11 +5306,14 @@ __all__ = [
     "build_compact_clause_context",
     "build_compact_grammar_for_context",
     "classify_multi_goal_status",
+    "clear_grammar_cache",
     "compute_local_slm_capability_identity",
     "detect_prompt_injection",
     "extract_geometry_points",
+    "get_grammar_cache_stats",
     "index_source_clauses",
     "is_value_grounded_in_clause",
+    "resolve_compact_slm_ctx_size",
     "resolve_local_slm_strategy",
     "run_local_slm_extraction",
     "select_clean_quote",

@@ -53,6 +53,13 @@ DEFAULT_LOCAL_SLM_STARTUP_TIMEOUT_S = 45.0
 DEFAULT_LOCAL_SLM_MAX_QUEUE = 4
 DEFAULT_LOCAL_ROUTE_DEADLINE_S = 30.0
 
+DEFAULT_LOCAL_SLM_RUNTIME_PROFILE = "b2"
+SUPPORTED_LOCAL_SLM_RUNTIME_PROFILES = ("b0", "b2")
+B2_LOCAL_SLM_CTX_SIZE = 1536
+B2_LOCAL_SLM_THREADS = 6
+B2_LOCAL_SLM_MAX_QUEUE = 16
+B2_LOCAL_ROUTE_DEADLINE_S = 45.0
+
 _THINK_BLOCK_RE = re.compile(r"<think>.*?</think>\s*", re.DOTALL)
 _SHA256_STAT_CACHE: dict[str, tuple[int, int, str]] = {}
 _SHA256_CACHE_LOCK = threading.Lock()
@@ -398,6 +405,24 @@ def _detect_effective_cpu_limit() -> int:
     return max(1, host_cpus)
 
 
+def resolve_runtime_profile(profile: str | None = None) -> str:
+    raw = str(
+        profile
+        if profile is not None
+        else os.getenv("LOCAL_SLM_RUNTIME_PROFILE") or DEFAULT_LOCAL_SLM_RUNTIME_PROFILE
+    ).strip().lower()
+    if raw in SUPPORTED_LOCAL_SLM_RUNTIME_PROFILES:
+        return raw
+    return DEFAULT_LOCAL_SLM_RUNTIME_PROFILE
+
+
+def resolve_default_ctx_size(ctx_size: int | None = None) -> int:
+    if ctx_size is not None and ctx_size > 0:
+        return int(ctx_size)
+    base = B2_LOCAL_SLM_CTX_SIZE if resolve_runtime_profile() == "b2" else DEFAULT_LOCAL_SLM_CTX_SIZE
+    return _env_pos_int("LOCAL_SLM_CTX_SIZE", base, min_val=512, max_val=8192)
+
+
 def resolve_default_threads(threads: int | None = None) -> int:
     if threads is not None and threads > 0:
         return int(threads)
@@ -406,7 +431,8 @@ def resolve_default_threads(threads: int | None = None) -> int:
         val = int(raw)
         if 1 <= val <= 128:
             return val
-    return max(1, min(DEFAULT_LOCAL_SLM_THREADS, _detect_effective_cpu_limit()))
+    cap = B2_LOCAL_SLM_THREADS if resolve_runtime_profile() == "b2" else DEFAULT_LOCAL_SLM_THREADS
+    return max(1, min(cap, _detect_effective_cpu_limit()))
 
 
 def resolve_default_request_timeout_s(timeout_s: float | None = None) -> float:
@@ -424,7 +450,8 @@ def resolve_default_startup_timeout_s(timeout_s: float | None = None) -> float:
 def resolve_default_max_queue(max_queue: int | None = None) -> int:
     if max_queue is not None and max_queue > 0:
         return int(max_queue)
-    return _env_pos_int("LOCAL_SLM_MAX_QUEUE", DEFAULT_LOCAL_SLM_MAX_QUEUE, min_val=1, max_val=64)
+    base = B2_LOCAL_SLM_MAX_QUEUE if resolve_runtime_profile() == "b2" else DEFAULT_LOCAL_SLM_MAX_QUEUE
+    return _env_pos_int("LOCAL_SLM_MAX_QUEUE", base, min_val=1, max_val=64)
 
 
 def resolve_default_batch_size(batch_size: int | None = None) -> int:
@@ -448,7 +475,8 @@ def resolve_default_parallel_slots(parallel_slots: int | None = None) -> int:
 def resolve_default_local_route_deadline_s(deadline_s: float | None = None) -> float:
     if deadline_s is not None and deadline_s > 0:
         return float(deadline_s)
-    return _env_pos_float("LOCAL_ROUTE_DEADLINE_S", DEFAULT_LOCAL_ROUTE_DEADLINE_S)
+    base = B2_LOCAL_ROUTE_DEADLINE_S if resolve_runtime_profile() == "b2" else DEFAULT_LOCAL_ROUTE_DEADLINE_S
+    return _env_pos_float("LOCAL_ROUTE_DEADLINE_S", base)
 
 
 def _compute_sha256(path: Path, *, force_rehash: bool = False) -> str:
@@ -1085,7 +1113,7 @@ class LocalSlmRuntime:
         *,
         cache_dir: str | Path | None = None,
         allow_download: bool | None = None,
-        ctx_size: int = DEFAULT_LOCAL_SLM_CTX_SIZE,
+        ctx_size: int | None = None,
         max_tokens: int = DEFAULT_LOCAL_SLM_MAX_TOKENS,
         threads: int | None = None,
         request_timeout_s: float | None = None,
@@ -1099,7 +1127,10 @@ class LocalSlmRuntime:
         if allow_download is None:
             allow_download = os.getenv("LOCAL_SLM_AUTO_DOWNLOAD") == "1"
         self.allow_download = bool(allow_download)
-        self.ctx_size = int(ctx_size)
+        self._explicit_ctx_size = int(ctx_size) if (ctx_size is not None and ctx_size > 0) else None
+        self._explicit_threads = int(threads) if (threads is not None and threads > 0) else None
+        self._explicit_max_queue = int(max_queue) if (max_queue is not None and max_queue > 0) else None
+        self.ctx_size = resolve_default_ctx_size(ctx_size)
         self.max_tokens = int(max_tokens)
         self.threads = resolve_default_threads(threads)
         self.request_timeout_s = resolve_default_request_timeout_s(request_timeout_s)
@@ -1121,6 +1152,7 @@ class LocalSlmRuntime:
         self._active_model_key: str | None = None
         self._active_ctx_size: int | None = None
         self._active_threads: int | None = None
+        self._active_runtime_profile: str | None = None
         self._provisioned: ProvisionedLocalSlm | None = None
         self._last_load_ms: float = 0.0
         self._last_log_path: Path | None = None
@@ -1273,6 +1305,7 @@ class LocalSlmRuntime:
         self._active_model_key = None
         self._active_ctx_size = None
         self._active_threads = None
+        self._active_runtime_profile = None
         if proc is not None:
             try:
                 if proc.poll() is None:
@@ -1328,6 +1361,7 @@ class LocalSlmRuntime:
             self._stop_server_locked()
             restarted = True
 
+        eff_profile = resolve_runtime_profile()
         if (
             self._proc is not None
             and self._proc.poll() is None
@@ -1335,6 +1369,7 @@ class LocalSlmRuntime:
             and self._active_model_key == spec.model_key
             and self._active_ctx_size == ctx_size
             and self._active_threads == threads
+            and self._active_runtime_profile == eff_profile
         ):
             self._provisioned = provisioned
             return provisioned, self._port, 0.0, restarted
@@ -1378,6 +1413,8 @@ class LocalSlmRuntime:
         ]
         if spec.supports_thinking:
             cmd.extend(["--reasoning", "off"])
+        if eff_profile == "b2":
+            cmd.extend(["--no-slots"])
 
         creationflags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
         started = time.perf_counter()
@@ -1403,6 +1440,7 @@ class LocalSlmRuntime:
         self._active_model_key = spec.model_key
         self._active_ctx_size = ctx_size
         self._active_threads = threads
+        self._active_runtime_profile = eff_profile
         self._provisioned = provisioned
 
         deadline = started + self.startup_timeout_s
@@ -1467,10 +1505,19 @@ class LocalSlmRuntime:
         repeat_penalty: float | None = None,
         allow_download: bool | None = None,
     ) -> LocalSlmInferenceResult:
-        eff_ctx = int(ctx_size or self.ctx_size)
+        eff_ctx = int(
+            ctx_size
+            or (self._explicit_ctx_size if self._explicit_ctx_size is not None else resolve_default_ctx_size())
+        )
         eff_max_tokens = int(max_tokens or self.max_tokens)
-        eff_threads = int(threads or self.threads)
+        eff_threads = int(
+            threads
+            or (self._explicit_threads if self._explicit_threads is not None else resolve_default_threads())
+        )
         eff_timeout = float(timeout_s or self.request_timeout_s)
+        eff_max_queue = (
+            self._explicit_max_queue if self._explicit_max_queue is not None else resolve_default_max_queue()
+        )
         eff_allow_dl = self.allow_download if allow_download is None else bool(allow_download)
 
         if deadline_monotonic is not None:
@@ -1483,10 +1530,10 @@ class LocalSlmRuntime:
                 )
 
         with self._queue_lock:
-            if self._pending_count >= self.max_queue:
+            if self._pending_count >= eff_max_queue:
                 raise LocalSlmRuntimeError(
                     "LOCAL_SLM_BUSY",
-                    f"Local SLM queue limit reached (max_queue={self.max_queue}).",
+                    f"Local SLM queue limit reached (max_queue={eff_max_queue}).",
                     status_code=503,
                 )
             self._pending_count += 1
@@ -1632,6 +1679,9 @@ class LocalSlmRuntime:
             "cache_prompt": bool(cache_prompt),
             "stream": False,
         }
+        if resolve_runtime_profile() == "b2" and float(temperature) <= 0.0:
+            payload["samplers"] = ["top_k"]
+            payload["top_k"] = 1
         if repeat_penalty is not None:
             payload["repeat_penalty"] = float(repeat_penalty)
         if provisioned.model_spec.supports_thinking:
@@ -1875,6 +1925,10 @@ atexit.register(shutdown_global_local_slm_runtimes)
 
 __all__ = [
     "ACTIVE_MODEL_STATE_FILENAME",
+    "B2_LOCAL_ROUTE_DEADLINE_S",
+    "B2_LOCAL_SLM_CTX_SIZE",
+    "B2_LOCAL_SLM_MAX_QUEUE",
+    "B2_LOCAL_SLM_THREADS",
     "COMPARATOR_LOCAL_SLM_MODEL_KEY",
     "DEFAULT_LOCAL_ROUTE_DEADLINE_S",
     "DEFAULT_LOCAL_SLM_BATCH_SIZE",
@@ -1884,6 +1938,7 @@ __all__ = [
     "DEFAULT_LOCAL_SLM_MODEL_KEY",
     "DEFAULT_LOCAL_SLM_PARALLEL_SLOTS",
     "DEFAULT_LOCAL_SLM_REQUEST_TIMEOUT_S",
+    "DEFAULT_LOCAL_SLM_RUNTIME_PROFILE",
     "DEFAULT_LOCAL_SLM_STARTUP_TIMEOUT_S",
     "DEFAULT_LOCAL_SLM_THREADS",
     "DEFAULT_LOCAL_SLM_UBATCH_SIZE",
@@ -1903,6 +1958,7 @@ __all__ = [
     "LocalSlmRuntime",
     "LocalSlmRuntimeError",
     "ProvisionedLocalSlm",
+    "SUPPORTED_LOCAL_SLM_RUNTIME_PROFILES",
     "V9_LOCAL_SLM_MODEL_KEY",
     "build_local_slm_cache_identity",
     "compute_model1_semantic_fingerprint",
@@ -1913,6 +1969,7 @@ __all__ = [
     "model1_semantic_fingerprint_components",
     "read_active_local_slm_model_key",
     "resolve_default_batch_size",
+    "resolve_default_ctx_size",
     "resolve_default_local_route_deadline_s",
     "resolve_default_max_queue",
     "resolve_default_parallel_slots",
@@ -1923,6 +1980,7 @@ __all__ = [
     "resolve_llama_cpp_runtime_spec",
     "resolve_local_slm_cache_dir",
     "resolve_local_slm_model_spec",
+    "resolve_runtime_profile",
     "shutdown_global_local_slm_runtimes",
     "write_active_local_slm_model_key",
 ]
