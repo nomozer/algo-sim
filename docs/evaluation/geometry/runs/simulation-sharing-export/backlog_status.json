@@ -1,0 +1,170 @@
+{
+  "schema_version": "campaign-backlog-status/1",
+  "generated_at": "2026-12-02",
+  "campaign": "simulation-sharing-export",
+  "stage": "Release Integration & Functional Completion",
+  "repository_head": "2864d1fb58693e8dac55649ab5af25cd405be6ff",
+  "origin_main_head": "2864d1fb58693e8dac55649ab5af25cd405be6ff",
+  "allowed_statuses": [
+    "DONE",
+    "PARTIAL",
+    "PENDING",
+    "BLOCKED",
+    "DEFERRED",
+    "PENDING_OWNER_DECISION"
+  ],
+  "classification_dimensions": [
+    "implemented_and_accepted",
+    "implemented_pending_acceptance",
+    "implemented_in_other_worktree",
+    "not_implemented",
+    "pending_owner_decision",
+    "pending_infra_deployment"
+  ],
+  "items": [
+    {
+      "id": "simulation-sharing-export",
+      "title": "Simulation Sharing, Export & Workspace/Mobile Interaction Finalization",
+      "status": "PARTIAL",
+      "classification": "implemented_pending_acceptance",
+      "scope": "in_scope_current_campaign",
+      "evidence": [
+        "Baseline reconciled at 2864d1fb5 (Candidate 166 merge c97313f49 + CRLF test normalization), CACHE_VERSION = 166, Alembic head a4d7e2b9c5f1",
+        "Stages AK1-AK3, AL1-AL5 & AM1-AM5 INHERITED EVIDENCE on frozen dist plus Release Integration RE-RUN PASS: fixed P0-1 401 SESSION_INVALID, P0-2 deferred verify/OTP flow, P0-3 CORS headers, P1-1 DP-2 skipHistoryRecord no-resurrection, P1-2 mustChangePassword recovery guard, P1-3 sharing read lock, Auth CWE-384 session rotation, rate-limited change-password, forced reset session/token revocation, verify-email suspended/pending_activation block, docker-compose .env precedence & ALGOSIM_OTP_SECRET documentation",
+        "RE-RUN PASS (Release Integration): Backend 11-file pytest (167 passed + test_auth_account_recovery 45/45), PG16 -m postgres (6 passed), isolated PG16 native pg_dump -Fc / pg_restore + upgrade head a4d7e2b9c5f1 + alembic check + rollback c7e3a1f9d2b4 (SHA_MATCH=True, ROLLBACK_EXACT_MATCH=True), Frontend tsc --noEmit + npm run build (index-BMd9uqKx.js), targeted 13-file Vitest (96/96), live AD1 + Vercel-404 Playwright smoke (0 pageErrors, 0 /api/analyze)",
+        "INHERITED EVIDENCE: AK-AM full 210/210 Vitest (2,402/2,402), 20-viewport + 3-browser Chromium/Firefox/WebKit + 30-cycle GC (domNodesDelta=0, listenersDelta=0); AG-AH 1,860s classroom soak (geometriesDelta=0, texturesDelta=0) & 17-file SQLite (208 passed)",
+        "Honest boundary: PHYSICAL_DEVICE_VERIFICATION — NOT RUN; NATIVE_PG_DUMP_RESTORE_VERIFICATION — RE-RUN PASS; PRODUCTION_BACKEND_NOT_DEPLOYED (hoclieu.tech/api/* 404)"
+      ],
+      "remaining_gates": [
+        "Owner sign-off on DP-1, DP-3, DP-4, DP-5 & P24 live algo-sim-db-1 cutover (c7e3a1f9d2b4 -> a4d7e2b9c5f1)",
+        "Production VPS/Managed PG16 backend provisioning (hoclieu.tech/api/*)",
+        "Physical hardware check (HW-01..HW-04) & Resend live confirmation (A14-A16, A17-LIVE)"
+      ]
+    },
+    {
+      "id": "personal-library-saved-simulations",
+      "title": "Authenticated Multi-Device Personal Library (saved_simulations, LRU exemption & DP-1..DP-5)",
+      "status": "PARTIAL",
+      "classification": "pending_owner_decision",
+      "scope": "in_scope_current_campaign",
+      "design_proposal": "docs/evaluation/geometry/runs/simulation-sharing-export/PERSONAL_LIBRARY_POLICY_DECISIONS.md",
+      "evidence": [
+        "DP-2 DECIDED BY OWNER (Principles 1, 2, 3, 4, 9) + P1-1 reopen-no-resurrect skipHistoryRecord RE-RUN PASS in Vitest & live AD1 Playwright",
+        "Native pg_dump -Fc (203,403 B, SHA-256 9B4E135B55C755245E38F940CB7B3B39933ADC00FE183453B17DC2625EDCDA20) + isolated PG16 restore/upgrade/check/rollback RE-RUN PASS; PG16 -m postgres concurrency & migration tests 6/6 RE-RUN PASS",
+        "Live algo-sim-db-1 schema remains untouched at c7e3a1f9d2b4 (restored to Stopped)"
+      ],
+      "remaining_gates": [
+        "Owner sign-off on DP-1, DP-3, DP-4, DP-5 prior to P24 live DB migration"
+      ]
+    },
+    {
+      "id": "admin-ui-polish",
+      "title": "Admin UI Polish, Security Closure & Phase C.1 Governance",
+      "status": "PARTIAL",
+      "classification": "implemented_and_accepted",
+      "scope": "prior_campaign_reconciled",
+      "evidence": [
+        "Code & Alembic migration c7e3a1f9d2b4 integrated in main; post-edit SQLite & PG16 tests PASS"
+      ],
+      "remaining_gates": [
+        "Owner policy decisions D1 and D2 if stricter enforcement is desired before full production backend launch"
+      ]
+    },
+    {
+      "id": "notification-persistence",
+      "title": "Admin Notification Center Persistence (admin_notification_states)",
+      "status": "PARTIAL",
+      "classification": "pending_infra_deployment",
+      "scope": "out_of_scope_preserved_no_mutation",
+      "evidence": [
+        "Table admin_notification_states and endpoints implemented in backend/app/accounts/router.py and migration c7e3a1f9d2b4"
+      ],
+      "remaining_gates": [
+        "Production backend deployment (https://hoclieu.tech/api/* currently 404)"
+      ]
+    },
+    {
+      "id": "csv-activation-invitation",
+      "title": "Admin CSV Import & Account Activation Invitation Workflow (A17)",
+      "status": "PARTIAL",
+      "classification": "pending_owner_decision",
+      "scope": "out_of_scope_preserved_no_mutation",
+      "evidence": [
+        "A17-TECH verified in backend/tests/test_admin_notifications_and_activation.py",
+        "A17-LIVE deferred by Owner email budget (Resend quota preserved at 1/4)"
+      ],
+      "remaining_gates": [
+        "Owner authorization for live Resend batch/activation email test (outside 4-email budget)"
+      ]
+    },
+    {
+      "id": "authentication-and-resend-live",
+      "title": "Authentication Freeze (V16) & Live Resend E2E Confirmation (A04, A13-A16)",
+      "status": "PARTIAL",
+      "classification": "pending_owner_decision",
+      "scope": "out_of_scope_preserved_no_mutation",
+      "evidence": [
+        "A04 Auth UI & Concept B V16 frozen and verified",
+        "A13 Resend Provider smoke email #1 accepted (quota 1/4 preserved across Stages L-AD)"
+      ],
+      "remaining_gates": [
+        "Owner confirmation of Smoke #1 inbox receipt (A14)",
+        "Owner live browser registration + password reset using remaining 3/4 Resend quota (A15, A16)"
+      ]
+    },
+    {
+      "id": "landing-page",
+      "title": "Axo Landing Page & Public Sample Catalog (11 Samples)",
+      "status": "DONE",
+      "classification": "implemented_and_accepted",
+      "scope": "out_of_scope_preserved_no_mutation",
+      "evidence": [
+        "AD3 confirmed 0 eager Three.js/PDF preloads in dist/index.html and 0 route chunk leaks on / and /library"
+      ],
+      "remaining_gates": []
+    },
+    {
+      "id": "production-deployment-frontend-vercel",
+      "title": "Frontend Production Deployment (Vercel https://hoclieu.tech)",
+      "status": "PARTIAL",
+      "classification": "implemented_pending_acceptance",
+      "scope": "gated_on_p23_p25",
+      "evidence": [
+        "Stage E-AD working tree changes remain local pending P23 acceptance and P25 authorized commit/push"
+      ],
+      "remaining_gates": [
+        "P23 Owner Acceptance + P25 authorized git push origin main"
+      ]
+    },
+    {
+      "id": "production-deployment-backend-https",
+      "title": "Backend HTTPS API & VPS Production Deployment (hoclieu.tech/api/*)",
+      "status": "BLOCKED",
+      "classification": "pending_infra_deployment",
+      "scope": "out_of_scope_deferred",
+      "evidence": [
+        "Production backend deployment remains blocked pending VPS / managed PostgreSQL provisioning"
+      ],
+      "remaining_gates": [
+        "VPS / managed PostgreSQL infrastructure provisioning"
+      ]
+    },
+    {
+      "id": "parallel-research-worktrees",
+      "title": "Core Geometry Research Worktrees (Model 1 / Model 2 / Local-First / Text Capability)",
+      "status": "PARTIAL",
+      "classification": "implemented_in_other_worktree",
+      "scope": "out_of_scope_strictly_isolated",
+      "evidence": [
+        "feat/geometry-model2-development at 981aa629a (.superpowers/worktrees/geometry-model2-development)",
+        "feat/local-first-geometry-understanding at 38c6efbdb (.superpowers/worktrees/local-first-geometry-understanding)",
+        "feat/model1-development-optimization at 105e70e3b (.superpowers/worktrees/model1-development-optimization)",
+        "feat/model1-text-capability-performance at c05c1c886 (.superpowers/worktrees/model1-text-capability-performance)",
+        "All 4 worktrees preserved untouched; core simulation/AI protected paths untouched"
+      ],
+      "remaining_gates": [
+        "Independent completion & sequential governance per BACKEND_CORE_HANDOFF.md"
+      ]
+    }
+  ]
+}

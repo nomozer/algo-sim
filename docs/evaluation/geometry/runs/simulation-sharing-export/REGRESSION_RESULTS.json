@@ -1,0 +1,278 @@
+{
+  "run_id": "simulation-sharing-export",
+  "stage": "AK-AM",
+  "git_baseline_commit": "2864d1fb58693e8dac55649ab5af25cd405be6ff",
+  "alembic_head": "a4d7e2b9c5f1",
+  "cache_version": "166",
+  "verdict": "P23_OWNER_ACCEPTANCE_PENDING",
+  "frontend": {
+    "evidence_class": "RE-RUN PASS",
+    "scope": "Frontend-only AK-AM changes in SimulationWorkspace.tsx, global.css, simulation-action-controls.test.tsx, geometry-toolbar-interactions.test.tsx (frozen build + headless Vitest post-final-edit).",
+    "tsc_no_emit": {
+      "evidence_class": "RE-RUN PASS",
+      "command": "npx tsc --noEmit",
+      "exit_code": 0
+    },
+    "vite_build_frozen": {
+      "evidence_class": "RE-RUN PASS",
+      "command": "npx vite build",
+      "exit_code": 0,
+      "bundle": {
+        "modules_transformed": 142,
+        "index_html_bytes": 659,
+        "dist_asset_files": 28,
+        "dist_tree_entries": 30,
+        "total_assets_bytes": 6278330,
+        "total_assets_gzip_bytes": 2019338,
+        "matches_localhost_3001": true,
+        "live_css_has_tb_modified_dot": true,
+        "live_css_has_action_btn_before": true,
+        "key_assets": {
+          "index-moHsdDq8.js": {
+            "bytes": 541888,
+            "gzip_bytes": 155028
+          },
+          "index-jLw02VIc.css": {
+            "bytes": 67736,
+            "gzip_bytes": 11562
+          },
+          "load-app-styles-BLkrfNpg.css": {
+            "bytes": 415196,
+            "gzip_bytes": 65623
+          },
+          "LeftSidebar-Bfc0aY0Z.js": {
+            "bytes": 44438,
+            "gzip_bytes": 12144
+          },
+          "WorkspaceTabBar-D2V10We_.js": {
+            "bytes": 8845,
+            "gzip_bytes": 3326
+          },
+          "LibraryView-DSwTgCzJ.js": {
+            "bytes": 66841,
+            "gzip_bytes": 16698
+          },
+          "SimulationWorkspace-CC059r6m.js": {
+            "bytes": 926088,
+            "gzip_bytes": 281790
+          },
+          "vendor-three-DHULwKLh.js": {
+            "bytes": 568241,
+            "gzip_bytes": 141704
+          },
+          "pdf-AVAxhmeW.js": {
+            "bytes": 501336,
+            "gzip_bytes": 149260
+          },
+          "pdf.worker.min-CIqJB0yW.mjs": {
+            "bytes": 1271915,
+            "gzip_bytes": 378377
+          },
+          "AdminWorkspaceView-I037a7O7.js": {
+            "bytes": 175280,
+            "gzip_bytes": 40435
+          }
+        }
+      }
+    },
+    "npm_audit_omit_dev": {
+      "evidence_class": "RE-RUN PASS",
+      "command": "npm audit --omit=dev --json",
+      "vulnerabilities_total": 0,
+      "prod_dependencies": 18,
+      "total_dependencies": 179
+    },
+    "code_index_sync": {
+      "evidence_class": "RE-RUN PASS",
+      "command": "npx vitest run src/code-index-sync.test.ts --maxWorkers=1",
+      "files_passed": 1,
+      "files_total": 1,
+      "tests_passed": 3,
+      "tests_total": 3
+    },
+    "geometry_toolbar_3x_consecutive": {
+      "evidence_class": "RE-RUN PASS",
+      "command": "npx vitest run src/components/__tests__/geometry-toolbar-interactions.test.tsx --maxWorkers=1 (x3)",
+      "runs": [
+        {
+          "run": 1,
+          "passed": 4,
+          "failed": 0,
+          "duration_s": 19.88
+        },
+        {
+          "run": 2,
+          "passed": 4,
+          "failed": 0,
+          "duration_s": 18.51
+        },
+        {
+          "run": 3,
+          "passed": 4,
+          "failed": 0,
+          "duration_s": 17.97
+        }
+      ]
+    },
+    "targeted_6file_ak_am": {
+      "evidence_class": "RE-RUN PASS",
+      "command": "npx vitest run src/components/__tests__/simulation-action-controls.test.tsx src/components/__tests__/management-menu-shortcuts.test.tsx src/components/__tests__/simulation-viewport-responsive.test.tsx src/components/__tests__/phase-b-views.test.tsx src/components/__tests__/axo-runtime-recovery.test.tsx src/components/__tests__/simulation-error-recovery.test.tsx --maxWorkers=2",
+      "files_passed": 6,
+      "files_total": 6,
+      "tests_passed": 49,
+      "tests_total": 49,
+      "duration_s": 26.49
+    },
+    "full_vitest_parallel": {
+      "evidence_class": "RE-RUN PASS",
+      "command": "npx vitest run --maxWorkers=2",
+      "files_passed": 210,
+      "files_total": 210,
+      "tests_passed": 2402,
+      "tests_total": 2402,
+      "failed": 0,
+      "duration_s": 197.28
+    },
+    "full_vitest_serial": {
+      "evidence_class": "RE-RUN PASS",
+      "command": "npx vitest run --maxWorkers=1",
+      "files_passed": 210,
+      "files_total": 210,
+      "tests_passed": 2402,
+      "tests_total": 2402,
+      "failed": 0,
+      "duration_s": 345.54
+    }
+  },
+  "backend": {
+    "backend_modified_in_ai_aj": false,
+    "re_run_targeted_library_and_sharing_stage_aj": {
+      "status": "RE-RUN PASS",
+      "command": "cd backend ; .venv\\Scripts\\python.exe -m pytest tests/test_personal_library.py tests/test_simulation_sharing.py -q",
+      "exit_code": 0,
+      "passed": 18,
+      "failed": 0,
+      "warnings": 3,
+      "duration_seconds": 73.92,
+      "evidence_class": "INHERITED EVIDENCE (AI-AJ)"
+    },
+    "targeted_17file_sqlite_union": {
+      "evidence_class": "INHERITED EVIDENCE (AG-AH)",
+      "command": "cd backend ; .venv\\Scripts\\python.exe -m pytest tests/test_auth_api.py tests/test_auth_account_recovery.py tests/test_auth_otp_security.py tests/test_account_lifecycle_regression.py tests/test_admin_bulk_actions.py tests/test_admin_notifications_and_activation.py tests/test_v28_admin_account.py tests/test_analysis_usage_ledger.py tests/test_guest_trial.py tests/test_kdf_cost.py tests/test_learning_history_api.py tests/test_simulation_sharing.py tests/test_migration_drift.py tests/test_deployment_security.py tests/test_db_ownership.py tests/test_database_safety_closure.py tests/test_personal_library.py -q",
+      "exit_code": 0,
+      "passed": 208,
+      "deselected": 1,
+      "failed": 0,
+      "warnings": 3,
+      "duration_seconds": 855.74
+    },
+    "postgres_4file_m_postgres": {
+      "evidence_class": "INHERITED EVIDENCE (AG-AH)",
+      "command": "cd backend ; Remove-Item Env:TEST_POSTGRES_URL -ErrorAction SilentlyContinue ; .venv\\Scripts\\python.exe -m pytest -m postgres tests/test_postgres_integration.py tests/test_postgres_axo_history_migration.py tests/test_database_safety_closure.py tests/test_personal_library_concurrency_pg.py -q",
+      "exit_code": 0,
+      "passed": 10,
+      "deselected": 9,
+      "failed": 0,
+      "warnings": 2,
+      "duration_seconds": 204.14
+    },
+    "pg16_migration_rehearsal": {
+      "evidence_class": "INHERITED EVIDENCE (AG-AH)",
+      "command": ".venv\\Scripts\\python.exe scratch/run_af_migration_rehearsal.py",
+      "exit_code": 0,
+      "status": "PASS",
+      "upgraded_chain": [
+        "c7e3a1f9d2b4",
+        "e1b4c9d7a2f8",
+        "f2c9a4e8b1d3",
+        "a4d7e2b9c5f1"
+      ],
+      "alembic_check_after_upgrade": true,
+      "alembic_check_after_reupgrade": true,
+      "preserved_tables_sha256_parity": "9/9",
+      "native_pg_dump_restore_verdict": "NATIVE_PG_DUMP_RESTORE_VERIFICATION — NOT RUN"
+    },
+    "ak_am_backend_changes": 0,
+    "ak_am_evidence_classification": "INHERITED EVIDENCE (0 backend/geometry files modified in AK-AM)",
+    "classroom_soak_31m": {
+      "evidence_class": "INHERITED EVIDENCE (AG-AH)",
+      "duration_s": 1860,
+      "status": "PASS",
+      "reason_not_rerun": "No backend, database schema, or WebGL core changes occurred in AI-AJ or AK-AM."
+    }
+  },
+  "browser_verification": {
+    "evidence_class": "RE-RUN PASS",
+    "target_url": "http://localhost:3001",
+    "backend_api": "http://127.0.0.1:8011/api/health",
+    "dev_server_vite": "http://localhost:3000",
+    "analyze_api_calls": 0,
+    "page_errors": 0,
+    "console_errors": 0,
+    "screenshots_inspected": 18,
+    "viewport_matrix_20": {
+      "total": 20,
+      "passed": 20,
+      "all_zero_overflow_clip_overlap": true
+    },
+    "zoom_and_reduced_motion": {
+      "zoom_125_pass": true,
+      "zoom_150_pass": true,
+      "reduced_motion_transition": {
+        "beforeTransition": "1e-05s",
+        "btnTransition": "1e-05s"
+      }
+    },
+    "cross_browser_ak_am": {
+      "evidence_class": "RE-RUN PASS",
+      "ad1_database": "PG 16.6 localhost:5439/algosim_accept (re-seeded cleanly after teardown)",
+      "engines": [
+        {
+          "engine": "chromium",
+          "version": "151.0.7922.34",
+          "status": "PASS",
+          "webglSupported": true,
+          "analyzeCalls": 0,
+          "pageErrors": 0
+        },
+        {
+          "engine": "firefox",
+          "version": "153.0",
+          "status": "PASS",
+          "webglSupported": true,
+          "analyzeCalls": 0,
+          "pageErrors": 0
+        },
+        {
+          "engine": "webkit",
+          "version": "26.5",
+          "status": "PASS",
+          "webglSupported": true,
+          "analyzeCalls": 0,
+          "pageErrors": 0
+        }
+      ]
+    },
+    "stress_and_sidebar_sync": {
+      "evidence_class": "RE-RUN PASS",
+      "sidebar_sync_all": true,
+      "phase1_playwright_cycles": 30,
+      "phase1_webgl_recoveries": 5,
+      "phase2_in_app_cycles": 30,
+      "dom_nodes_delta_app_gc": 0,
+      "listeners_delta_app_gc": 0,
+      "resize_10_delta": {
+        "nodes": 0,
+        "listeners": 0
+      },
+      "toasts_count": 0,
+      "page_errors": 0,
+      "console_errors": 0,
+      "analyze_api_calls": 0
+    },
+    "explicit_not_run": [
+      "PHYSICAL_DEVICE_VERIFICATION — NOT RUN",
+      "NATIVE_PG_DUMP_RESTORE_VERIFICATION — NOT RUN"
+    ]
+  }
+}

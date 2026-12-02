@@ -1,0 +1,66 @@
+{
+  "schema_version": "provisional-candidate-report/1",
+  "campaign": "simulation-sharing-export",
+  "stage": "AC-AD",
+  "measured_at": "2026-12-02T11:20:00+07:00",
+  "git_head": "2864d1fb58693e8dac55649ab5af25cd405be6ff",
+  "cache_version": "166",
+  "freeze_script_verify_historical": {
+    "command": "backend\\.venv\\Scripts\\python.exe backend\\scripts\\freeze_evaluation_candidate.py --verify-historical",
+    "exit_code": 0,
+    "verdict": "HISTORICAL_CANDIDATE_MATCHES_COMMIT_FA4A8F6DC",
+    "historical_commit": "fa4a8f6dc",
+    "measured_system_files_at_fa4a8f6dc": 161,
+    "measured_system_tree_hash_prefix": "fa81ee0b86a86211",
+    "git_head_provenance": true,
+    "re_sealed": false,
+    "sealed_state_preserved": "NOT_MUTATED",
+    "scope_note": "Verifies historical freeze snapshot integrity at recorded commit fa4a8f6dc only; working tree includes Personal Library, sharing, and UI polish changes without touching core simulation/AI kernel."
+  },
+  "protected_paths_verification": {
+    "backend_app_simulation_modified": 0,
+    "backend_app_ai_modified": 0,
+    "frontend_src_simulations_domains_semantic_modified": 0,
+    "frontend_src_data_advanced_geometry_samples_modified": 0,
+    "evaluation_candidate_json_modified": 0,
+    "parallel_worktrees_modified": 0,
+    "parallel_worktrees_verified_heads": {
+      "feat/geometry-model2-development": "2864d1fb5",
+      "feat/local-first-geometry-understanding": "38c6efbdb",
+      "feat/model1-development-optimization": "2864d1fb5",
+      "feat/model1-text-capability-performance": "c05c1c886"
+    },
+    "frozen_historical_campaign_reports_modified": 0
+  },
+  "product_paths_touched_under_backend_app_library_and_accounts": [
+    "backend/app/library/__init__.py",
+    "backend/app/library/catalog.py",
+    "backend/app/library/router.py",
+    "backend/app/library/service.py",
+    "backend/app/persistence/library_models.py",
+    "backend/app/persistence/db.py",
+    "backend/app/accounts/router.py",
+    "backend/app/sharing/router.py",
+    "backend/app/sharing/service.py",
+    "backend/app/main.py"
+  ],
+  "presentation_files_touched_under_geometry": {
+    "paths": [
+      "frontend/src/simulations/domains/geometry/scene3d-semantic-policy.ts",
+      "frontend/src/simulations/domains/geometry/scene3d-view.tsx",
+      "frontend/src/simulations/domains/geometry/simulation-error-recovery.test.tsx"
+    ],
+    "note": "Changes strictly cover Stage G/I2/I3/Q1/S1/Z1 presentation, WebGL recovery wrapper centering, netDay rimSegMap disposal & __geo3d_pool_stats telemetry, and unit tests; 0 edits to semantic solver/core kernel or sample fixtures."
+  },
+  "environment_state": {
+    "live_db_container": "algo-sim-db-1",
+    "live_alembic_version": "c7e3a1f9d2b4",
+    "live_db_migrated": false,
+    "ad1_acceptance_pg16_port": 5439,
+    "ad1_acceptance_alembic_version": "f2c9a4e8b1d3",
+    "resend_campaign_emails_sent": 0,
+    "resend_quota": "1/4",
+    "local_frontend_url": "http://localhost:3000",
+    "local_acceptance_url": "http://localhost:3001"
+  }
+}

@@ -1,6 +1,6 @@
 {
   "baseUrl": "http://localhost:3000",
-  "verifiedAt": "2026-12-01T12:06:54.669Z",
+  "verifiedAt": "2026-12-02T14:06:21.023Z",
   "pageErrors": [],
   "navigationBackForward": {
     "urlAfterFirst": "/simulation/pyramid-three-point-section",
@@ -234,5 +234,2984 @@
       "height": 44
     },
     "badgeOverlapsMoreBtn": false
+  },
+  "visualPolishStagesEK": {
+    "verifiedAt": "2026-12-01T21:11:00+07:00",
+    "baseUrl": "http://localhost:3000",
+    "repositoryHead": "d5db916ebe3b5d919afa616beafeafb4c66497d2",
+    "workingTreeUncommittedStageEK": true,
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "analyzeCallsDuringTabNavAndRecovery": 0,
+    "viewportsTestedCount": 14,
+    "viewportOverflowsCount": 0,
+    "badgeActionBarOverlapsCount": 0,
+    "mobileTouchTargetPx": 44,
+    "desktopActionBtnPx": 36,
+    "zoom125Overflow": false,
+    "zoom150Overflow": false,
+    "reducedMotionMatch": true,
+    "fullscreenToastCheck": {
+      "hasFullscreenElement": true,
+      "stackInsideFs": true,
+      "toastTop": 62,
+      "actionBarBottom": 52
+    },
+    "quickPreview": {
+      "maxStepsInWindow": 5,
+      "excerptScrollHeightPx": 177,
+      "excerptClientHeightPx": 35,
+      "popWidthPx": 292,
+      "popHeightPx": 352
+    },
+    "tabOverflow": {
+      "tabCount": 8,
+      "stripScrollWidthPx": 1914,
+      "stripClientWidthPx": 1046
+    },
+    "bundlePostStagesEK": {
+      "modulesTransformed": 322,
+      "buildDurationSec": 6.44,
+      "initialEntryJs": {
+        "file": "dist/assets/index-BuyBRLuo.js",
+        "sizeKB": 508.97,
+        "gzipKB": 148.54,
+        "stageDBaselineKB": 507.32,
+        "stageDBaselineGzipKB": 148.06,
+        "pdfDepsInInitialChunk": 0
+      },
+      "workspaceJs": {
+        "file": "dist/assets/SimulationWorkspace-DS_TyJY1.js",
+        "sizeKB": 903.43,
+        "gzipKB": 276.88
+      },
+      "lazyDocPdfChunk": {
+        "file": "dist/assets/simulation-document-export-F3pL3gQB.js",
+        "sizeKB": 1160.83,
+        "gzipKB": 514.05,
+        "stageDBaselineKB": 1156.81
+      },
+      "appStylesCss": {
+        "file": "dist/assets/load-app-styles-DzBhlyOF.css",
+        "sizeKB": 405.45,
+        "gzipKB": 64.54
+      }
+    },
+    "exports": {
+      "cubeHexagonPdfBytes": 51146,
+      "cubeHexagonPdfPages": 3,
+      "shortTangentSpherePdfBytes": 56111,
+      "shortTangentSpherePdfPages": 2,
+      "longMultistepPdfBytes": 52693,
+      "longMultistepPdfPages": 3
+    },
+    "screenshotsCaptured": 29
+  },
+  "workspaceMobileStagesLU": {
+    "verifiedAt": "2026-12-01T17:51:33.887Z",
+    "baseUrl": "http://localhost:3000",
+    "repositoryHead": "d5db916ebe3b5d919afa616beafeafb4c66497d2",
+    "summary": {
+      "all16ViewportsPassed": true,
+      "zoomPassed": true,
+      "actionBarAndMenuPassed": true,
+      "desktopStudyDockToolsTogglePassed": true,
+      "fullscreenPassed": true,
+      "emptyStateAndSidebarSyncPassed": true,
+      "mobileBottomSheetPassed": true,
+      "mobileToolbarDragPassed": true,
+      "orientationAndReducedMotionPassed": true,
+      "all11CatalogSamplesPassed": true,
+      "webglRecoveryCenteredPassed": true,
+      "analyzeRequestsCount": 0,
+      "consoleErrorCountNormalFlows": 0,
+      "consoleErrorCountWebglLossPhase": 0,
+      "pageErrorCount": 0,
+      "screenshotsCount": 23
+    },
+    "viewports16": [
+      {
+        "viewport": "320x568",
+        "touch": true,
+        "overflowX": false,
+        "sheetSnap": "closed",
+        "isSheetMode": true,
+        "canvasSize": "320x532",
+        "issues": [],
+        "pass": true
+      },
+      {
+        "viewport": "360x800",
+        "touch": true,
+        "overflowX": false,
+        "sheetSnap": "closed",
+        "isSheetMode": true,
+        "canvasSize": "360x764",
+        "issues": [],
+        "pass": true
+      },
+      {
+        "viewport": "375x812",
+        "touch": true,
+        "overflowX": false,
+        "sheetSnap": "closed",
+        "isSheetMode": true,
+        "canvasSize": "375x776",
+        "issues": [],
+        "pass": true
+      },
+      {
+        "viewport": "390x844",
+        "touch": true,
+        "overflowX": false,
+        "sheetSnap": "closed",
+        "isSheetMode": true,
+        "canvasSize": "390x808",
+        "issues": [],
+        "pass": true
+      },
+      {
+        "viewport": "430x932",
+        "touch": true,
+        "overflowX": false,
+        "sheetSnap": "closed",
+        "isSheetMode": true,
+        "canvasSize": "430x896",
+        "issues": [],
+        "pass": true
+      },
+      {
+        "viewport": "640x960",
+        "touch": true,
+        "overflowX": false,
+        "sheetSnap": "closed",
+        "isSheetMode": true,
+        "canvasSize": "640x922",
+        "issues": [],
+        "pass": true
+      },
+      {
+        "viewport": "768x1024",
+        "touch": true,
+        "overflowX": false,
+        "sheetSnap": "closed",
+        "isSheetMode": true,
+        "canvasSize": "768x986",
+        "issues": [],
+        "pass": true
+      },
+      {
+        "viewport": "820x1180",
+        "touch": true,
+        "overflowX": false,
+        "sheetSnap": "partial",
+        "isSheetMode": true,
+        "canvasSize": "820x802",
+        "issues": [],
+        "pass": true
+      },
+      {
+        "viewport": "900x700",
+        "touch": false,
+        "overflowX": false,
+        "sheetSnap": "desktop",
+        "isSheetMode": false,
+        "canvasSize": "580x662",
+        "issues": [],
+        "pass": true
+      },
+      {
+        "viewport": "1024x768",
+        "touch": false,
+        "overflowX": false,
+        "sheetSnap": "desktop",
+        "isSheetMode": false,
+        "canvasSize": "704x730",
+        "issues": [],
+        "pass": true
+      },
+      {
+        "viewport": "1280x720",
+        "touch": false,
+        "overflowX": false,
+        "sheetSnap": "desktop",
+        "isSheetMode": false,
+        "canvasSize": "673x682",
+        "issues": [],
+        "pass": true
+      },
+      {
+        "viewport": "1280x800",
+        "touch": false,
+        "overflowX": false,
+        "sheetSnap": "desktop",
+        "isSheetMode": false,
+        "canvasSize": "673x762",
+        "issues": [],
+        "pass": true
+      },
+      {
+        "viewport": "1366x768",
+        "touch": false,
+        "overflowX": false,
+        "sheetSnap": "desktop",
+        "isSheetMode": false,
+        "canvasSize": "735x730",
+        "issues": [],
+        "pass": true
+      },
+      {
+        "viewport": "1440x900",
+        "touch": false,
+        "overflowX": false,
+        "sheetSnap": "desktop",
+        "isSheetMode": false,
+        "canvasSize": "809x862",
+        "issues": [],
+        "pass": true
+      },
+      {
+        "viewport": "1600x900",
+        "touch": false,
+        "overflowX": false,
+        "sheetSnap": "desktop",
+        "isSheetMode": false,
+        "canvasSize": "969x862",
+        "issues": [],
+        "pass": true
+      },
+      {
+        "viewport": "1920x1080",
+        "touch": false,
+        "overflowX": false,
+        "sheetSnap": "desktop",
+        "isSheetMode": false,
+        "canvasSize": "1289x1042",
+        "issues": [],
+        "pass": true
+      }
+    ],
+    "zoomChecks": [
+      {
+        "label": "125%_from_1280x800",
+        "viewport": "1024x640",
+        "dpr": 1.25,
+        "overflowX": false,
+        "issues": [],
+        "pass": true
+      },
+      {
+        "label": "150%_from_1440x900",
+        "viewport": "960x600",
+        "dpr": 1.5,
+        "overflowX": false,
+        "issues": [],
+        "pass": true
+      }
+    ],
+    "actionBarAndMenu": {
+      "sampleActionBarButtons": [
+        {
+          "id": "btn-sim-more",
+          "label": "Quản lý bài toán"
+        },
+        {
+          "id": "btn-sim-share",
+          "label": "Chia sẻ mô phỏng"
+        }
+      ],
+      "sampleActionBarPass": true,
+      "sampleMenuItems": [
+        "Ghim"
+      ],
+      "sampleMenuPass": true,
+      "personalMenuItems": [
+        {
+          "id": "btn-ws-manage-pin",
+          "text": "Ghim",
+          "isDanger": false
+        },
+        {
+          "id": "btn-ws-manage-rename",
+          "text": "Đổi tên",
+          "isDanger": false
+        },
+        {
+          "id": "btn-ws-manage-delete",
+          "text": "Xóa",
+          "isDanger": true
+        }
+      ],
+      "personalMenuPass": true,
+      "renamePass": true,
+      "deletePass": true
+    },
+    "desktopStudyDockToolsToggle": {
+      "initialCollapsed": false,
+      "afterToggle1Collapsed": true,
+      "studyBtnPressed1": "false",
+      "afterToggle2Collapsed": false,
+      "studyBtnPressed2": "true",
+      "pass": true
+    },
+    "emptyStateAndSidebarSync": {
+      "initialEmptyWorkspaceRendered": true,
+      "emptyVisibleOnDirectWorkspaceRoute": true,
+      "emptyTitleText": "Chưa có mô phỏng",
+      "emptyCenterOffsets": {
+        "deltaX": 0,
+        "deltaY": 70
+      },
+      "staleSidebarCurrentAfterClose": 0,
+      "staleSidebarCurrentCount": 0,
+      "deletedItemEmptySyncPass": true,
+      "pass": true,
+      "mobileEmptyCenter": {
+        "deltaX": 0,
+        "deltaY": 57
+      }
+    },
+    "mobileAndTabletInteractions": {
+      "snapInitial": "closed",
+      "snapAfterBadge": "partial",
+      "scrolledDockInsidePartial": {
+        "before": 782,
+        "after": 140,
+        "scrollHeight": 1054,
+        "clientHeight": 272
+      },
+      "snapAfterScroll": "partial",
+      "snapExpanded": "expanded",
+      "snapAfterClose": "closed",
+      "snapAfterHeaderDragUp": "expanded",
+      "snapAfterOrbitDrag": "closed",
+      "pass": true
+    },
+    "mobileToolbarDrag": {
+      "gripVisible": true,
+      "draggedPosBeforeReload": "{\"rx\":1,\"ry\":0.8735955056179775}",
+      "restoredPosAfterReload": "{\"rx\":1,\"ry\":0.8735955056179775}",
+      "clampedBoundsOk": true,
+      "resetClearedStorage": true,
+      "pass": true
+    },
+    "orientationAndReducedMotion": {
+      "landscape844x390Pass": true,
+      "landscapeIssues": [],
+      "reducedMotionSnapPartial": "partial",
+      "reducedMotionOverflowX": false,
+      "pass": true
+    },
+    "fullscreenCheck": {
+      "fullscreenElementActive": true,
+      "dockCollapsedOnFullscreen": true,
+      "pass": true,
+      "headlessNote": "Chromium headless granted requestFullscreen()."
+    },
+    "catalog11SamplesLifecycle": [
+      {
+        "index": 0,
+        "title": "Thiết diện hình chóp S.ABCD cắt bởi mặt phẳng (MNP)",
+        "firstFrameMs": 1431,
+        "frameStats": {
+          "medianMs": 16.7,
+          "p95Ms": 16.7
+        },
+        "canvasDims": {
+          "width": 673,
+          "height": 762
+        },
+        "pass": true
+      },
+      {
+        "index": 1,
+        "title": "Thiết diện lục giác đều của hình lập phương ABCD.A'B'C'D'",
+        "firstFrameMs": 576,
+        "frameStats": {
+          "medianMs": 16.7,
+          "p95Ms": 16.8
+        },
+        "canvasDims": {
+          "width": 673,
+          "height": 762
+        },
+        "pass": true
+      },
+      {
+        "index": 2,
+        "title": "Khoảng cách từ điểm A đến mặt phẳng nghiêng (SBC)",
+        "firstFrameMs": 498,
+        "frameStats": {
+          "medianMs": 16.7,
+          "p95Ms": 16.8
+        },
+        "canvasDims": {
+          "width": 673,
+          "height": 762
+        },
+        "pass": true
+      },
+      {
+        "index": 3,
+        "title": "Góc nhị diện [S, BC, A] giữa hai mặt phẳng (SBC) và (ABC)",
+        "firstFrameMs": 520,
+        "frameStats": {
+          "medianMs": 16.7,
+          "p95Ms": 16.8
+        },
+        "canvasDims": {
+          "width": 673,
+          "height": 762
+        },
+        "pass": true
+      },
+      {
+        "index": 4,
+        "title": "Đoạn vuông góc chung và khoảng cách giữa hai đường chéo nhau SC và BD",
+        "firstFrameMs": 483,
+        "frameStats": {
+          "medianMs": 16.7,
+          "p95Ms": 16.8
+        },
+        "canvasDims": {
+          "width": 673,
+          "height": 762
+        },
+        "pass": true
+      },
+      {
+        "index": 5,
+        "title": "Thiết diện ngũ giác của lăng trụ đứng ABC.A'B'C' cắt bởi mặt phẳng (NPQ)",
+        "firstFrameMs": 597,
+        "frameStats": {
+          "medianMs": 16.7,
+          "p95Ms": 16.8
+        },
+        "canvasDims": {
+          "width": 673,
+          "height": 762
+        },
+        "pass": true
+      },
+      {
+        "index": 6,
+        "title": "Mặt cầu (S) cắt bởi mặt phẳng (P) theo giao tuyến đường tròn",
+        "firstFrameMs": 516,
+        "frameStats": {
+          "medianMs": 16.7,
+          "p95Ms": 16.8
+        },
+        "canvasDims": {
+          "width": 673,
+          "height": 762
+        },
+        "pass": true
+      },
+      {
+        "index": 7,
+        "title": "Giao điểm M của đường thẳng d và mặt phẳng (P) trong Oxyz",
+        "firstFrameMs": 438,
+        "frameStats": {
+          "medianMs": 16.7,
+          "p95Ms": 16.7
+        },
+        "canvasDims": {
+          "width": 673,
+          "height": 762
+        },
+        "pass": true
+      },
+      {
+        "index": 8,
+        "title": "Mặt phẳng tiếp diện (P) tiếp xúc với mặt cầu (S) tại tiếp điểm A",
+        "firstFrameMs": 491,
+        "frameStats": {
+          "medianMs": 16.7,
+          "p95Ms": 16.8
+        },
+        "canvasDims": {
+          "width": 673,
+          "height": 762
+        },
+        "pass": true
+      },
+      {
+        "index": 9,
+        "title": "Hình nón cắt bởi mặt phẳng (P) song song với mặt phẳng đáy",
+        "firstFrameMs": 549,
+        "frameStats": {
+          "medianMs": 16.7,
+          "p95Ms": 16.8
+        },
+        "canvasDims": {
+          "width": 673,
+          "height": 762
+        },
+        "pass": true
+      },
+      {
+        "index": 10,
+        "title": "Hình chóp S.ABCD và mặt cầu ngoại tiếp (S) tâm I",
+        "firstFrameMs": 647,
+        "frameStats": {
+          "medianMs": 16.7,
+          "p95Ms": 16.8
+        },
+        "canvasDims": {
+          "width": 673,
+          "height": 762
+        },
+        "pass": true
+      }
+    ],
+    "webglRecovery": {
+      "desktop1280x800": {
+        "viewport": "1280x800",
+        "usedWebglLoseContextExtension": true,
+        "geomCheck": {
+          "stageWidth": 673,
+          "stageHeight": 762,
+          "cardWidth": 340,
+          "cardHeight": 186,
+          "deltaCenterX": 0,
+          "deltaCenterY": 0
+        },
+        "pass": true
+      },
+      "mobile390x844": {
+        "viewport": "390x844",
+        "usedWebglLoseContextExtension": true,
+        "geomCheck": {
+          "stageWidth": 390,
+          "stageHeight": 477,
+          "cardWidth": 340,
+          "cardHeight": 186,
+          "deltaCenterX": 0,
+          "deltaCenterY": 0
+        },
+        "pass": true
+      }
+    },
+    "stageS3RealPg16BrowserE2E": {
+      "quotaPersistedAfterF5": {
+        "studentDailyLimit": 22,
+        "teacherDailyLimit": 95
+      },
+      "duplicateUserStatus": 400,
+      "duplicateUserSuccessToasts": 0,
+      "invalidSettingsStatus": 422,
+      "sharedMobile390Status": 200,
+      "sharedRobotsHeader": "noindex, nofollow",
+      "sharedMoreMenuCount": 0,
+      "sharedAnalyzeCalls": 0,
+      "postRevokeReloadStatus": 410,
+      "postRevokeErrorCode": "SHARE_REVOKED"
+    },
+    "bundlePostStagesLU": {
+      "modulesTransformed": 138,
+      "buildDurationSec": 8.77,
+      "initialEntryJs": "dist/assets/index-DtF20uZp.js (510.21 kB / gzip 148.75 kB)",
+      "eagerPdfOrThreePreloadsInIndexHtml": 0,
+      "lazyWorkspaceChunk": "dist/assets/SimulationWorkspace-DOVbs51W.js (912.69 kB / gzip 279.54 kB)",
+      "lazyPdfChunk": "dist/assets/pdf-AVAxhmeW.js (501.34 kB / gzip 150.11 kB)",
+      "lazyPdfWorkerChunk": "dist/assets/pdf.worker.min-CIqJB0yW.mjs (1271.92 kB)",
+      "lazyThreeChunk": "dist/assets/vendor-three-DHULwKLh.js (568.24 kB / gzip 143.15 kB)"
+    },
+    "screenshotsCapturedCount": 25,
+    "screenshot24Status": "PENDING_OWNER_DECISION / NOT_APPLICABLE"
+  },
+  "stagesVtoAB": {
+    "verifiedAt": "2026-12-02T03:40:43+07:00",
+    "baseUrl": "http://localhost:3000",
+    "y2EmptyCenter": {
+      "desktop": {
+        "deltaX": 0,
+        "deltaY": 0,
+        "padBottom": "0px"
+      },
+      "mobile": {
+        "deltaX": 0,
+        "deltaY": 0
+      }
+    },
+    "y3Grid": {
+      "dpr1": "28px 28px",
+      "dpr2": "28px 28px"
+    },
+    "stageWMenuAndShortcuts": "PASSED",
+    "y1BottomSheet": {
+      "scrollTop": 453,
+      "offsetTopVsScroller": 116.1875
+    },
+    "responsive16ViewportsPassed": 16,
+    "z1TimedSoak": {
+      "elapsedMs": 51110,
+      "samplesVerified": 11,
+      "extraSpaSwitchCycles": 16,
+      "poolStats": {
+        "creations": 1,
+        "reuses": 31,
+        "discards": 0,
+        "activeMounts": 1,
+        "maxConcurrentMounts": 1
+      },
+      "heapDeltaBytes": 0,
+      "webglRecovery": {
+        "supported": true,
+        "frameSeq": 1,
+        "settled": true
+      }
+    },
+    "stageZ3Pg16BrowserE2E": {
+      "status": "PASSED",
+      "headRevision": "f2c9a4e8b1d3",
+      "previousRevision": "e1b4c9d7a2f8",
+      "driftCheck": "PASSED_0_DRIFT",
+      "downgradeReupgradeCycle": "PASSED",
+      "lruHistoryLength": 30,
+      "reclaimedHistoryCount": 1,
+      "capLimitEnforced": 2,
+      "status409ToastVerified": true,
+      "adminS3QuotaPersisted": {
+        "studentDailyRequests": "22",
+        "teacherDailyRequests": "95"
+      },
+      "duplicateUserStatus": 400,
+      "invalidUserStatus": 400,
+      "adminDeleteUserZeroOrphans": true,
+      "liveDbUntouchedVersion": "c7e3a1f9d2b4"
+    },
+    "screenshotsCapturedAndInspected": 30,
+    "playwrightTracesRecorded": 8,
+    "pageErrors": 0,
+    "analyzeCalls": 0,
+    "physicalDeviceVerification": "NOT_RUN"
+  },
+  "stagesACtoAD": {
+    "verifiedAt": "2026-12-02T11:20:00+07:00",
+    "baseUrl": "http://localhost:3001",
+    "gitHead": "2864d1fb58693e8dac55649ab5af25cd405be6ff",
+    "cacheVersion": "166",
+    "alembicHead": "f2c9a4e8b1d3",
+    "ad3BundleAudit": {
+      "totalAssetFiles": 23,
+      "initialJsBytes": 522886,
+      "initialCssBytes": 65059,
+      "vendorThreeBytes": 568241,
+      "pdfChunkBytes": 501336,
+      "pdfWorkerBytes": 1271915,
+      "workspaceChunkBytes": 922452,
+      "eagerLeaksInIndexHtml": [],
+      "routeLoadedHeavyLeaks": {
+        "landing": [],
+        "login": [],
+        "library": []
+      }
+    },
+    "ad3TimingsMsN5": {
+      "cold": {
+        "landingInteractiveMedian": 837.8,
+        "loginInteractiveMedian": 550.5,
+        "libraryReadyMedian": 1150.1,
+        "workspaceCanvasReadyMedian": 926.5
+      },
+      "warm": {
+        "landingInteractiveMedian": 493.8,
+        "loginInteractiveMedian": 512.7,
+        "libraryReadyMedian": 1068.8,
+        "workspaceCanvasReadyMedian": 943.7
+      }
+    },
+    "ad4Matrix": {
+      "viewportsTested": 16,
+      "viewportsPassed": 16,
+      "overflowOrOverlapFailures": 0,
+      "touch44pxAuditPass": true,
+      "landscapeMoreMenuFitsViewport": true,
+      "zoom125OverflowX": false,
+      "zoom150OverflowX": false,
+      "reducedMotionTransitionDuration": "1e-05s",
+      "fullscreenEnteredAndRestored": true,
+      "studentAnalyzeCalls": 0,
+      "studentLeakedRevokedSecret": false,
+      "studentAuthGateCancelSaved": false,
+      "libraryXRobotsTag": "noindex, nofollow",
+      "dp2FourDistinctStatesVerified": true,
+      "screenshotsInspected": 17,
+      "tracesRecorded": 3
+    },
+    "ad2ClassroomSoak": {
+      "status": "PASS",
+      "baselineSeconds": 60.4,
+      "soakElapsedSeconds": 1860.6,
+      "sameSpaDocument": true,
+      "totalCyclesCompleted": 75,
+      "poolCreations": 1,
+      "poolReuses": 83,
+      "poolDiscards": 0,
+      "maxConcurrentMounts": 1,
+      "geometriesDelta": 0,
+      "texturesDelta": 0,
+      "liveDomNodesT5ToFinal": 560,
+      "cdpDomNodesT5ToFinal": 757,
+      "cdpHeapUsedBytesStart": 19447032,
+      "cdpHeapUsedBytesT30": 25943796,
+      "cdpHeapUsedBytesFinal": 25866068,
+      "cdpJsEventListenersStartToFinal": [
+        290,
+        384
+      ],
+      "soakConsoleErrorCount": 0,
+      "soakPageErrorCount": 0,
+      "webglRecoveryOk": true,
+      "recoveredCanvasVisible": true
+    },
+    "ad54MigrationRehearsal": {
+      "status": "PASS",
+      "postgresVersion": "16.6",
+      "preflightExitCode": 0,
+      "upgradedChain": [
+        "c7e3a1f9d2b4",
+        "e1b4c9d7a2f8",
+        "f2c9a4e8b1d3"
+      ],
+      "alembicCheckZeroDrift": true,
+      "downgradeReupgradeCheck": true,
+      "preservedTableSha256ParityCount": 9,
+      "nativePgDumpPsqlTested": false
+    },
+    "physicalDeviceVerification": "NOT_RUN"
+  },
+  "stagesAGtoAH": {
+    "verifiedAt": "2026-12-02T17:51:15+07:00",
+    "baseUrl": "http://localhost:3001",
+    "gitHead": "2864d1fb58693e8dac55649ab5af25cd405be6ff",
+    "cacheVersion": "166",
+    "alembicHead": "a4d7e2b9c5f1",
+    "ah4BundleAudit": {
+      "totalAssetFiles": 30,
+      "indexHtmlBytes": 659,
+      "initialJsBytes": 541888,
+      "initialJsGzipBytes": 155034,
+      "initialCssBytes": 67566,
+      "initialCssGzipBytes": 11528,
+      "libraryJsBytes": 66841,
+      "libraryJsGzipBytes": 16697,
+      "workspaceChunkBytes": 924102,
+      "workspaceChunkGzipBytes": 281357,
+      "vendorThreeBytes": 568241,
+      "vendorThreeGzipBytes": 141704,
+      "pdfChunkBytes": 501336,
+      "pdfChunkGzipBytes": 149260,
+      "pdfWorkerBytes": 1271915,
+      "pdfWorkerGzipBytes": 378377,
+      "adminChunkBytes": 175280,
+      "adminChunkGzipBytes": 40438,
+      "routeLoadedHeavyLeaks": {
+        "landing": [],
+        "login": [],
+        "library": []
+      }
+    },
+    "ah4TimingsMsN5": {
+      "cold": {
+        "landingInteractiveMedian": 772.3,
+        "loginInteractiveMedian": 651.4,
+        "libraryReadyMedian": 1187.0,
+        "workspaceCanvasReadyMedian": 1147.6
+      },
+      "warm": {
+        "landingInteractiveMedian": 455.3,
+        "loginInteractiveMedian": 475.1,
+        "libraryReadyMedian": 1233.4,
+        "workspaceCanvasReadyMedian": 1172.3
+      }
+    },
+    "ah3MatrixAndCamera": {
+      "viewportsTested": 20,
+      "viewportsPassed": 20,
+      "overflowOrOverlapFailures": 0,
+      "allViewportsFitCleanly": true,
+      "zoom150_1920FitsCleanly": true,
+      "zoom150_1440FitsCleanly": true,
+      "zoom125_1280FitsCleanly": true,
+      "landscape844FitsCleanly": true,
+      "landscape568FitsCleanly": true,
+      "userOrbitPreservedResize": true,
+      "userOrbitPreservedStep": true,
+      "toolbarDefaultCollapsed": true,
+      "mobile320AutoHide3d": true,
+      "keyboardNavigationPass": true,
+      "touchToolbarDragCameraUnmoved": true,
+      "reducedMotionPass": true,
+      "fullscreenProbeEntered": true,
+      "screenshotsInspected": 24,
+      "tracesRecorded": 4
+    },
+    "ah32CrossBrowser": {
+      "chromium": {
+        "version": "151.0.7922.34",
+        "status": "PASS",
+        "webglSupported": true,
+        "pageErrors": 0,
+        "analyzeCalls": 0
+      },
+      "firefox": {
+        "version": "153.0",
+        "status": "PASS",
+        "webglSupported": true,
+        "pageErrors": 0,
+        "analyzeCalls": 0
+      },
+      "webkit": {
+        "version": "26.5",
+        "status": "PASS",
+        "webglSupported": true,
+        "pageErrors": 0,
+        "analyzeCalls": 0
+      },
+      "physicalDeviceVerification": "PHYSICAL_DEVICE_VERIFICATION — NOT RUN"
+    },
+    "ag2Ag3Ag5Ag6": {
+      "analyzeCalls": 0,
+      "errorStatesFramelessPass": true,
+      "webglUnsupportedRetryButtonHidden": true,
+      "zeroRecoveryToast": true,
+      "zeroDeleteSuccessToast": true,
+      "zeroUnsaveSuccessToast": true,
+      "unsaveHttp500RollbackPass": true,
+      "adminValidSaveToastPass": true,
+      "wsPrismStepCounter": "Bước 11/11",
+      "crossBrowserSavedSteps": [
+        "Đã thu hồi",
+        "12 bước dựng 3D",
+        "11 bước dựng 3D",
+        "12 bước dựng 3D"
+      ],
+      "historyDeleteModalTitle": "Xóa khỏi lịch sử?",
+      "postDeleteLibraryAndSharePreserved": true
+    },
+    "ah4Cdp25": {
+      "listenersDelta5To25": 0,
+      "domNodesDelta5To25": 0,
+      "heapDelta5To25Bytes": 2595204
+    },
+    "ah4ClassroomSoak31Min": {
+      "status": "PASS",
+      "elapsedSeconds": 1860,
+      "sameSpaDocument": true,
+      "analyzeApiCalls": 0,
+      "totalCyclesCompleted": 75,
+      "poolCreations": 1,
+      "poolReusesStartToFinal": [
+        1,
+        83
+      ],
+      "poolDiscards": 0,
+      "geometriesDelta": 0,
+      "texturesDelta": 0,
+      "cdpDomNodesT5ToFinal": 753,
+      "cdpJsEventListenersT5ToFinal": 301,
+      "cdpHeapUsedBytesT0": 19557276,
+      "cdpHeapUsedBytesT30": 25699372,
+      "cdpHeapUsedBytesFinal": 25583368,
+      "heapDeltaBytesT0ToFinal": 6026092,
+      "soakConsoleErrorCount": 0,
+      "soakPageErrorCount": 0,
+      "webglRecoveryOk": true,
+      "recoveredCanvasVisible": true,
+      "zeroRecoveryToast": true
+    },
+    "ah5FrozenRegressions": {
+      "tscNoEmitExit": 0,
+      "npmAuditVulns": 0,
+      "codeIndexSync": "3/3 PASS",
+      "toolbar3x": "3/3 PASS x3",
+      "vitestFullFiles": "210/210",
+      "vitestFullTests": "2401/2401",
+      "backendSqlite17Files": "208 passed, 1 deselected, 3 warnings",
+      "backendPg16_4Files": "10 passed, 9 deselected, 2 warnings",
+      "pg16MigrationRehearsalStatus": "PASS",
+      "nativePgDumpRestoreVerdict": "NATIVE_PG_DUMP_RESTORE_VERIFICATION — NOT RUN"
+    }
+  },
+  "stagesAItoAJ": {
+    "verifiedAt": "2026-12-02T12:38:20Z",
+    "baseUrl": "http://localhost:3001",
+    "gitHead": "2864d1fb58693e8dac55649ab5af25cd405be6ff",
+    "cacheVersion": "166",
+    "alembicHead": "a4d7e2b9c5f1",
+    "aj4BundleAudit": {
+      "totalAssetFiles": 28,
+      "indexHtmlBytes": 659,
+      "totalAssetsBytes": 6275287,
+      "totalAssetsGzipBytes": 2018745,
+      "initialJsBytes": 541888,
+      "initialJsGzipBytes": 155030,
+      "initialCssBytes": 67736,
+      "initialCssGzipBytes": 11562,
+      "appStylesCssBytes": 414005,
+      "appStylesCssGzipBytes": 65413,
+      "leftSidebarJsBytes": 44438,
+      "leftSidebarJsGzipBytes": 12146,
+      "workspaceTabBarJsBytes": 8845,
+      "workspaceTabBarJsGzipBytes": 3328,
+      "libraryJsBytes": 66841,
+      "libraryJsGzipBytes": 16699,
+      "workspaceChunkBytes": 924236,
+      "workspaceChunkGzipBytes": 281389,
+      "vendorThreeBytes": 568241,
+      "vendorThreeGzipBytes": 141704,
+      "pdfChunkBytes": 501336,
+      "pdfChunkGzipBytes": 149260,
+      "pdfWorkerBytes": 1271915,
+      "pdfWorkerGzipBytes": 378377,
+      "adminChunkBytes": 175280,
+      "adminChunkGzipBytes": 40440,
+      "routeLoadedHeavyLeaks": {
+        "landing": [],
+        "login": [],
+        "library": []
+      }
+    },
+    "aj4TimingsMsN5": {
+      "cold": {
+        "landingInteractiveMedian": 751.1,
+        "loginInteractiveMedian": 677.3,
+        "libraryReadyMedian": 1184.9,
+        "workspaceCanvasReadyMedian": 1084.7
+      },
+      "warm": {
+        "landingInteractiveMedian": 438.2,
+        "loginInteractiveMedian": 483.1,
+        "libraryReadyMedian": 1262.8,
+        "workspaceCanvasReadyMedian": 1076.0
+      }
+    },
+    "ai3BeforeAfterMenusAndLibraryErrorTabBar": {
+      "mobile320WsBefore": {
+        "w": 228,
+        "h": 240,
+        "stageCoveragePct": 32.76
+      },
+      "mobile320WsAfter": {
+        "w": 190.6,
+        "h": 228,
+        "stageCoveragePct": 26.01,
+        "minItemH": 44,
+        "contained": true
+      },
+      "mobile390WsBefore": {
+        "w": 228,
+        "h": 240,
+        "stageCoveragePct": 17.58
+      },
+      "mobile390WsAfter": {
+        "w": 190.6,
+        "h": 228,
+        "stageCoveragePct": 13.96,
+        "minItemH": 44,
+        "contained": true
+      },
+      "mobile390SidebarBefore": {
+        "w": 179.4,
+        "h": 194,
+        "borderRadius": "12px"
+      },
+      "mobile390SidebarAfter": {
+        "w": 160.8,
+        "h": 184,
+        "borderRadius": "9px",
+        "minItemH": 44,
+        "contained": true
+      },
+      "landscape568WsBefore": {
+        "w": 228,
+        "h": 214,
+        "bottomClipObserved": true
+      },
+      "landscape568WsAfter": {
+        "w": 197.4,
+        "h": 224,
+        "scrollHeight": 224,
+        "lastItemVisibleWithoutClip": true,
+        "minItemH": 44
+      },
+      "tablet768WsBefore": {
+        "w": 228,
+        "h": 240,
+        "stageCoveragePct": 7.29
+      },
+      "tablet768WsAfter": {
+        "w": 199.4,
+        "h": 228,
+        "stageCoveragePct": 6.05,
+        "minItemH": 44
+      },
+      "tablet768KeyboardHintsVisible": {
+        "w": 221.8,
+        "h": 228,
+        "hintsVisible": true,
+        "hintRightAlignedPx": 748
+      },
+      "libraryNormalRect": {
+        "mainW": 1169,
+        "headerW": 1169,
+        "headerTop": 0
+      },
+      "libraryErrorBefore": {
+        "mainW": 920,
+        "headerW": 872,
+        "headerTop": 28
+      },
+      "libraryErrorAfter": {
+        "mainW": 1169,
+        "headerW": 1169,
+        "headerTop": 0,
+        "headerOverflow": false
+      }
+    },
+    "aj2MatrixZoomAndTabBar": {
+      "viewportsTested": 20,
+      "viewportsPassed": 20,
+      "overflowOrOverlapFailures": 0,
+      "touch44PassAllViewports": true,
+      "zoom125_1280FitsCleanly": true,
+      "zoom150_1440FitsCleanly": true,
+      "mouseClickFocusVisible": false,
+      "keyboardArrowFocusVisible": true,
+      "reducedMotionTransition": "1e-05s",
+      "fullscreenEntered": true,
+      "multiTabOverflow11Tabs": {
+        "overflowing": true,
+        "activeInStripView": true,
+        "backMovedLeftAndFwdReturnedRight": true,
+        "addTabOpenedComposer": true,
+        "closeTabKeptValidActiveTab": true
+      },
+      "beforeScreenshotsInspected": 6,
+      "afterScreenshotsInspected": 18
+    },
+    "aj2CrossBrowser": {
+      "chromium": {
+        "version": "151.0.7922.34",
+        "status": "PASS",
+        "webglSupported": true,
+        "pageErrors": 0,
+        "analyzeCalls": 0
+      },
+      "firefox": {
+        "version": "153.0",
+        "status": "PASS",
+        "webglSupported": true,
+        "pageErrors": 0,
+        "analyzeCalls": 0
+      },
+      "webkit": {
+        "version": "26.5",
+        "status": "PASS",
+        "webglSupported": true,
+        "pageErrors": 0,
+        "analyzeCalls": 0
+      },
+      "physicalDeviceVerification": "PHYSICAL_DEVICE_VERIFICATION — NOT RUN"
+    },
+    "aj4StressInAppGc": {
+      "inAppGcCyclesCompleted": 30,
+      "webglRecoveryCycles": 5,
+      "appBaselineCdp": {
+        "documents": 2,
+        "nodes": 4042,
+        "jsEventListeners": 543
+      },
+      "appFinalCdp": {
+        "documents": 2,
+        "nodes": 4042,
+        "jsEventListeners": 543
+      },
+      "domNodesDeltaAppGc": 0,
+      "listenersDeltaAppGc": 0,
+      "toastsCount": 0,
+      "pageErrorCount": 0
+    },
+    "aj5FrozenRegressions": {
+      "tscNoEmitExit": 0,
+      "npmAuditVulns": 0,
+      "codeIndexSync": "3/3 PASS (47ms)",
+      "toolbar3x": "PASS x3 (10.814s, 10.000s, 9.911s)",
+      "vitestFullFiles": "210/210",
+      "vitestFullTests": "2401/2401 (124.56s)",
+      "targetedBackendLibrarySharing": "18 passed, 3 warnings (73.92s)",
+      "inheritedFromAgAh": {
+        "backendSqlite17Files": "208 passed, 1 deselected, 3 warnings",
+        "backendPg16_4Files": "10 passed, 9 deselected, 2 warnings",
+        "pg16MigrationRehearsalStatus": "PASS (9/9 SHA-256)",
+        "classroomSoak31Min": "PASS (1860s, 75 cycles, geometriesDelta=0, texturesDelta=0)",
+        "nativePgDumpRestoreVerdict": "NATIVE_PG_DUMP_RESTORE_VERIFICATION — NOT RUN"
+      }
+    }
+  },
+  "stagesAKtoAM": {
+    "stage": "AK-AM",
+    "verifiedAt": "2026-12-02T14:06:21.023Z",
+    "verdict": "P23_OWNER_ACCEPTANCE_PENDING",
+    "tabBarAudit": "TABBAR — VERIFIED, NO CHANGE REQUIRED",
+    "beforeBaseline": {
+      "capturedAt": "2026-12-02T13:27:15.910Z",
+      "desktopModifiedPill": {
+        "pillText": "Công cụ3D",
+        "hasBlueModifiedDot": false,
+        "pillW": 150.8
+      },
+      "mobile390MoreBg": "rgba(15, 23, 42, 0.06)",
+      "mobile390MoreRect": {
+        "l": 294,
+        "t": 52,
+        "r": 338,
+        "b": 96,
+        "w": 44,
+        "h": 44
+      },
+      "tablet768MoreBg": "rgba(15, 23, 42, 0.06)",
+      "tablet768MoreRect": {
+        "l": 672,
+        "t": 52,
+        "r": 716,
+        "b": 96,
+        "w": 44,
+        "h": 44
+      }
+    },
+    "ak2ActionSurfaceAfter": {
+      "mobile390": {
+        "hitbox": {
+          "w": 44,
+          "h": 44
+        },
+        "visualPlateBefore": {
+          "w": 30,
+          "h": 30,
+          "radius": "7px",
+          "moreActiveBg": "rgba(15, 23, 42, 0.08)",
+          "sharePressedBg": "rgba(15, 23, 42, 0.11)"
+        },
+        "ownBg": "rgba(0, 0, 0, 0)",
+        "centerDeltaX": 0,
+        "centerDeltaY": 0,
+        "menuClipped": false
+      },
+      "tablet768": {
+        "hitbox": {
+          "w": 44,
+          "h": 44
+        },
+        "visualPlateBefore": {
+          "w": 32,
+          "h": 32,
+          "radius": "8px",
+          "moreActiveBg": "rgba(15, 23, 42, 0.08)"
+        },
+        "ownBg": "rgba(0, 0, 0, 0)",
+        "centerDeltaX": 0,
+        "centerDeltaY": 0,
+        "menuClipped": false
+      },
+      "desktop1440": {
+        "hitbox": {
+          "w": 30,
+          "h": 30
+        },
+        "visualPlateBefore": {
+          "w": 30,
+          "h": 30,
+          "radius": "6px"
+        },
+        "centerDeltaX": 0,
+        "centerDeltaY": 0
+      }
+    },
+    "alToolbarSemanticLifecycle": {
+      "defaultCollapsed": {
+        "dataModified": "false",
+        "pillText": "Công cụ3D",
+        "has3dTag": true,
+        "modDotCount": 0,
+        "pillWidthPx": 150.8
+      },
+      "transientActionsRemainDefault": {
+        "afterDragModified": "false",
+        "afterOrbitZoomModified": "false",
+        "afterStepModified": "false",
+        "displayPopOpenOnly": {
+          "dataModified": "false",
+          "displayPopOpenClass": true,
+          "displayPopDirty": false,
+          "displayPopBg": "rgba(246, 245, 244, 1)"
+        },
+        "geoPopOpenOnly": {
+          "dataModified": "false",
+          "geoPopOpenClass": true,
+          "geoPopDirty": false,
+          "geoPopBg": "rgb(246, 245, 244)"
+        }
+      },
+      "singleChangeCollapsed": {
+        "dataModified": "true",
+        "pillText": "Công cụ",
+        "has3dTag": false,
+        "modDotCount": 1,
+        "modDotBg": "rgb(0, 117, 222)",
+        "modDotW": 7,
+        "modDotH": 7,
+        "hasPreservedDotsId": false,
+        "pillWidthPx": 150.8
+      },
+      "multiChangeCollapsed": {
+        "dataModified": "true",
+        "xrayActive": true,
+        "displayPopDirty": true,
+        "geoPopDirty": true,
+        "displayPopDotBg": "rgb(0, 117, 222)",
+        "geoPopDotBg": "rgb(0, 117, 222)",
+        "modDotCount": 1,
+        "has3dTag": false,
+        "pillWidthPx": 150.8
+      },
+      "fullRevertCollapsed": {
+        "dataModified": "false",
+        "pillText": "Công cụ3D",
+        "has3dTag": true,
+        "modDotCount": 0,
+        "pillWidthPx": 150.8
+      },
+      "oxyzSceneDefault": {
+        "initialModified": "false",
+        "initialHas3d": true,
+        "oxyzAxesCheckedInitially": true,
+        "axesOffModified": "true",
+        "axesOffDotCount": 1,
+        "axesRevertedModified": "false",
+        "axesRevertedHas3d": true
+      },
+      "tabIsolation": {
+        "prismModified": "false",
+        "sidebarCurrentOnPrism": null,
+        "cubeBackModified": "true",
+        "sidebarCurrentBackOnCube": null,
+        "cubeAfterReloadModified": "true",
+        "afterCloseAll": {
+          "pathname": "/app",
+          "remainingTabs": 1,
+          "composerVisible": true
+        }
+      },
+      "fullscreen": {
+        "attempted": true,
+        "state": {
+          "fullscreenEnabled": true,
+          "fullscreenActive": true
+        },
+        "metrics": {
+          "vw": 1440,
+          "vh": 900,
+          "horizontalOverflow": false,
+          "headerOverflow": false,
+          "headerOverlap": true,
+          "more": {
+            "rect": {
+              "l": 1372,
+              "t": 6,
+              "r": 1402,
+              "b": 36,
+              "w": 30,
+              "h": 30
+            },
+            "ownBg": "rgba(0, 0, 0, 0)",
+            "beforeContent": "\"\"",
+            "beforeW": 30,
+            "beforeH": 30,
+            "beforeBg": "rgba(0, 0, 0, 0)",
+            "beforeRadius": "6px",
+            "svgRect": {
+              "l": 1378.5,
+              "t": 12.5,
+              "r": 1395.5,
+              "b": 29.5,
+              "w": 17,
+              "h": 17
+            },
+            "centerDeltaX": 0,
+            "centerDeltaY": 0,
+            "isActive": false,
+            "focusVisible": false
+          },
+          "share": {
+            "rect": {
+              "l": 1404,
+              "t": 6,
+              "r": 1434,
+              "b": 36,
+              "w": 30,
+              "h": 30
+            },
+            "ownBg": "rgba(0, 0, 0, 0)",
+            "beforeContent": "\"\"",
+            "beforeW": 30,
+            "beforeH": 30,
+            "beforeBg": "rgba(0, 0, 0, 0)",
+            "beforeRadius": "6px",
+            "svgRect": {
+              "l": 1410.5,
+              "t": 12.5,
+              "r": 1427.5,
+              "b": 29.5,
+              "w": 17,
+              "h": 17
+            },
+            "centerDeltaX": 0,
+            "centerDeltaY": 0,
+            "isActive": false,
+            "focusVisible": false
+          },
+          "moreToShareGap": 2,
+          "badgeToMoreGap": null,
+          "menuRect": null,
+          "menuClipped": false,
+          "toolbar": {
+            "present": true,
+            "isCollapsed": true,
+            "dataModified": "true",
+            "expandAriaLabel": "Mở rộng công cụ 3D (đang có thiết lập khác mặc định)",
+            "expandTitle": "Mở rộng thanh công cụ 3D (đang có thiết lập khác mặc định)",
+            "pillRect": {
+              "l": 1275.2,
+              "t": 846,
+              "r": 1426,
+              "b": 886,
+              "w": 150.8,
+              "h": 40
+            },
+            "tbRect": {
+              "l": 1275.2,
+              "t": 846,
+              "r": 1426,
+              "b": 886,
+              "w": 150.8,
+              "h": 40
+            },
+            "pillText": "Công cụ",
+            "has3dTag": false,
+            "modDotCount": 1,
+            "modDotBg": "rgb(0, 117, 222)",
+            "modDotW": 7,
+            "modDotH": 7,
+            "hasPreservedDotsId": false,
+            "pDotCount": 0,
+            "overlapWithCapsule": false,
+            "playbackToToolbarGap": 1035.9,
+            "capRect": {
+              "l": 14,
+              "t": 846,
+              "r": 239.3,
+              "b": 886,
+              "w": 225.3,
+              "h": 40
+            },
+            "xrayPressed": "true",
+            "xrayActive": true,
+            "displayPopOpenClass": false,
+            "displayPopActiveClass": false,
+            "displayPopDirty": false,
+            "displayPopBg": "rgba(0, 0, 0, 0)",
+            "displayPopDotBg": "rgba(0, 0, 0, 0)",
+            "geoPopOpenClass": false,
+            "geoPopActiveClass": false,
+            "geoPopDirty": false,
+            "geoPopBg": "rgba(0, 0, 0, 0)",
+            "geoPopDotBg": "rgba(0, 0, 0, 0)"
+          }
+        }
+      },
+      "webglRecovery": {
+        "afterWebglRecovery": {
+          "vw": 1440,
+          "vh": 900,
+          "horizontalOverflow": false,
+          "headerOverflow": false,
+          "headerOverlap": false,
+          "more": {
+            "rect": {
+              "l": 1012,
+              "t": 44,
+              "r": 1042,
+              "b": 74,
+              "w": 30,
+              "h": 30
+            },
+            "ownBg": "rgba(0, 0, 0, 0)",
+            "beforeContent": "\"\"",
+            "beforeW": 30,
+            "beforeH": 30,
+            "beforeBg": "rgba(0, 0, 0, 0)",
+            "beforeRadius": "6px",
+            "svgRect": {
+              "l": 1018.5,
+              "t": 50.5,
+              "r": 1035.5,
+              "b": 67.5,
+              "w": 17,
+              "h": 17
+            },
+            "centerDeltaX": 0,
+            "centerDeltaY": 0,
+            "isActive": false,
+            "focusVisible": false
+          },
+          "share": {
+            "rect": {
+              "l": 1044,
+              "t": 44,
+              "r": 1074,
+              "b": 74,
+              "w": 30,
+              "h": 30
+            },
+            "ownBg": "rgba(0, 0, 0, 0)",
+            "beforeContent": "\"\"",
+            "beforeW": 30,
+            "beforeH": 30,
+            "beforeBg": "rgba(0, 0, 0, 0)",
+            "beforeRadius": "6px",
+            "svgRect": {
+              "l": 1050.5,
+              "t": 50.5,
+              "r": 1067.5,
+              "b": 67.5,
+              "w": 17,
+              "h": 17
+            },
+            "centerDeltaX": 0,
+            "centerDeltaY": 0,
+            "isActive": false,
+            "focusVisible": false
+          },
+          "moreToShareGap": 2,
+          "badgeToMoreGap": null,
+          "menuRect": null,
+          "menuClipped": false,
+          "toolbar": {
+            "present": true,
+            "isCollapsed": true,
+            "dataModified": "true",
+            "expandAriaLabel": "Mở rộng công cụ 3D (đang có thiết lập khác mặc định)",
+            "expandTitle": "Mở rộng thanh công cụ 3D (đang có thiết lập khác mặc định)",
+            "pillRect": {
+              "l": 915.2,
+              "t": 848,
+              "r": 1066,
+              "b": 886,
+              "w": 150.8,
+              "h": 38
+            },
+            "tbRect": {
+              "l": 915.2,
+              "t": 848,
+              "r": 1066,
+              "b": 886,
+              "w": 150.8,
+              "h": 38
+            },
+            "pillText": "Công cụ",
+            "has3dTag": false,
+            "modDotCount": 1,
+            "modDotBg": "rgb(0, 117, 222)",
+            "modDotW": 7,
+            "modDotH": 7,
+            "hasPreservedDotsId": false,
+            "pDotCount": 0,
+            "overlapWithCapsule": false,
+            "playbackToToolbarGap": 410.9,
+            "capRect": {
+              "l": 285,
+              "t": 848,
+              "r": 504.3,
+              "b": 886,
+              "w": 219.3,
+              "h": 38
+            },
+            "xrayPressed": "true",
+            "xrayActive": true,
+            "displayPopOpenClass": false,
+            "displayPopActiveClass": false,
+            "displayPopDirty": false,
+            "displayPopBg": "rgba(0, 0, 0, 0)",
+            "displayPopDotBg": "rgba(0, 0, 0, 0)",
+            "geoPopOpenClass": false,
+            "geoPopActiveClass": false,
+            "geoPopDirty": false,
+            "geoPopBg": "rgba(0, 0, 0, 0)",
+            "geoPopDotBg": "rgba(0, 0, 0, 0)"
+          }
+        },
+        "toastsCount": 0
+      },
+      "zeroUnintendedToasts": true
+    },
+    "am3TestsAndBundle": {
+      "bundleAudit": {
+        "modules_transformed": 142,
+        "index_html_bytes": 659,
+        "dist_asset_files": 28,
+        "dist_tree_entries": 30,
+        "total_assets_bytes": 6278330,
+        "total_assets_gzip_bytes": 2019338,
+        "matches_localhost_3001": true,
+        "live_css_has_tb_modified_dot": true,
+        "live_css_has_action_btn_before": true,
+        "key_assets": {
+          "index-moHsdDq8.js": {
+            "bytes": 541888,
+            "gzip_bytes": 155028
+          },
+          "index-jLw02VIc.css": {
+            "bytes": 67736,
+            "gzip_bytes": 11562
+          },
+          "load-app-styles-BLkrfNpg.css": {
+            "bytes": 415196,
+            "gzip_bytes": 65623
+          },
+          "LeftSidebar-Bfc0aY0Z.js": {
+            "bytes": 44438,
+            "gzip_bytes": 12144
+          },
+          "WorkspaceTabBar-D2V10We_.js": {
+            "bytes": 8845,
+            "gzip_bytes": 3326
+          },
+          "LibraryView-DSwTgCzJ.js": {
+            "bytes": 66841,
+            "gzip_bytes": 16698
+          },
+          "SimulationWorkspace-CC059r6m.js": {
+            "bytes": 926088,
+            "gzip_bytes": 281790
+          },
+          "vendor-three-DHULwKLh.js": {
+            "bytes": 568241,
+            "gzip_bytes": 141704
+          },
+          "pdf-AVAxhmeW.js": {
+            "bytes": 501336,
+            "gzip_bytes": 149260
+          },
+          "pdf.worker.min-CIqJB0yW.mjs": {
+            "bytes": 1271915,
+            "gzip_bytes": 378377
+          },
+          "AdminWorkspaceView-I037a7O7.js": {
+            "bytes": 175280,
+            "gzip_bytes": 40435
+          }
+        }
+      },
+      "routeChunkIsolation": {
+        "landing_loaded_heavy": [],
+        "login_loaded_heavy": [],
+        "library_loaded_heavy": []
+      },
+      "cold_n5": {
+        "landing_interactive": {
+          "samples_ms": [
+            1100.5,
+            849,
+            840,
+            855.5,
+            875.5
+          ],
+          "median_ms": 855.5,
+          "p95_ms": 1100.5
+        },
+        "login_interactive": {
+          "samples_ms": [
+            529.1,
+            611.5,
+            676.7,
+            654.7,
+            569.8
+          ],
+          "median_ms": 611.5,
+          "p95_ms": 676.7
+        },
+        "library_ready": {
+          "samples_ms": [
+            2208.9,
+            1372.7,
+            1299.8,
+            1205,
+            1212.6
+          ],
+          "median_ms": 1299.8,
+          "p95_ms": 2208.9
+        },
+        "workspace_canvas_ready": {
+          "samples_ms": [
+            1660.2,
+            1309.3,
+            1245.8,
+            1251.9,
+            1224.7
+          ],
+          "median_ms": 1251.9,
+          "p95_ms": 1660.2
+        }
+      },
+      "warm_n5": {
+        "landing_interactive": {
+          "samples_ms": [
+            524,
+            458.2,
+            499.9,
+            448.4,
+            435.3
+          ],
+          "median_ms": 458.2,
+          "p95_ms": 524
+        },
+        "login_interactive": {
+          "samples_ms": [
+            431.5,
+            656,
+            507,
+            681.6,
+            672.5
+          ],
+          "median_ms": 656,
+          "p95_ms": 681.6
+        },
+        "library_ready": {
+          "samples_ms": [
+            1304.2,
+            1177.5,
+            1250.8,
+            1180.6,
+            1166.8
+          ],
+          "median_ms": 1180.6,
+          "p95_ms": 1304.2
+        },
+        "workspace_canvas_ready": {
+          "samples_ms": [
+            1124.1,
+            1108.5,
+            1066.6,
+            1064.5,
+            1117.8
+          ],
+          "median_ms": 1108.5,
+          "p95_ms": 1124.1
+        }
+      },
+      "npmAuditProd": {
+        "vulnerabilities": {
+          "info": 0,
+          "low": 0,
+          "moderate": 0,
+          "high": 0,
+          "critical": 0,
+          "total": 0
+        },
+        "dependencies": {
+          "prod": 18,
+          "dev": 150,
+          "optional": 65,
+          "peer": 0,
+          "peerOptional": 0,
+          "total": 179
+        }
+      },
+      "vitest": {
+        "codeIndexSync": "1/1 files, 3/3 tests PASS",
+        "geometryToolbar3xSerial": [
+          "4/4 PASS (19.88s)",
+          "4/4 PASS (18.51s)",
+          "4/4 PASS (17.97s)"
+        ],
+        "targeted6File": "6/6 files, 49/49 tests PASS (26.49s)",
+        "fullParallel": "210/210 files, 2402/2402 tests PASS (197.28s)",
+        "fullSerial": "210/210 files, 2402/2402 tests PASS (345.54s)"
+      }
+    },
+    "am4ViewportMatrix20": [
+      {
+        "label": "mobile-320x568",
+        "width": 320,
+        "height": 568,
+        "touch": true,
+        "moreHitbox": {
+          "w": 44,
+          "h": 44
+        },
+        "moreBeforeSize": {
+          "w": 30,
+          "h": 30,
+          "bg": "rgba(15, 23, 42, 0.08)"
+        },
+        "shareHitbox": {
+          "w": 44,
+          "h": 44
+        },
+        "shareBeforeSize": {
+          "w": 30,
+          "h": 30
+        },
+        "toolbarDefaultW": 102.9,
+        "toolbarModifiedW": 114.9,
+        "toolbarLayoutShiftPx": 12,
+        "modDotCount": 1,
+        "has3dWhenModified": false,
+        "playbackToToolbarGapDefault": 45.2,
+        "playbackToToolbarGapModified": 33.2,
+        "tbOverlapWithCapsule": false,
+        "horizontalOverflow": false,
+        "menuClipped": false,
+        "headerOverlap": false
+      },
+      {
+        "label": "mobile-360x640",
+        "width": 360,
+        "height": 640,
+        "touch": true,
+        "moreHitbox": {
+          "w": 44,
+          "h": 44
+        },
+        "moreBeforeSize": {
+          "w": 30,
+          "h": 30,
+          "bg": "rgba(15, 23, 42, 0.08)"
+        },
+        "shareHitbox": {
+          "w": 44,
+          "h": 44
+        },
+        "shareBeforeSize": {
+          "w": 30,
+          "h": 30
+        },
+        "toolbarDefaultW": 110.8,
+        "toolbarModifiedW": 123.8,
+        "toolbarLayoutShiftPx": 13,
+        "modDotCount": 1,
+        "has3dWhenModified": false,
+        "playbackToToolbarGapDefault": 30.9,
+        "playbackToToolbarGapModified": 17.9,
+        "tbOverlapWithCapsule": false,
+        "horizontalOverflow": false,
+        "menuClipped": false,
+        "headerOverlap": false
+      },
+      {
+        "label": "mobile-360x800",
+        "width": 360,
+        "height": 800,
+        "touch": true,
+        "moreHitbox": {
+          "w": 44,
+          "h": 44
+        },
+        "moreBeforeSize": {
+          "w": 30,
+          "h": 30,
+          "bg": "rgba(15, 23, 42, 0.08)"
+        },
+        "shareHitbox": {
+          "w": 44,
+          "h": 44
+        },
+        "shareBeforeSize": {
+          "w": 30,
+          "h": 30
+        },
+        "toolbarDefaultW": 110.8,
+        "toolbarModifiedW": 123.8,
+        "toolbarLayoutShiftPx": 13,
+        "modDotCount": 1,
+        "has3dWhenModified": false,
+        "playbackToToolbarGapDefault": 30.9,
+        "playbackToToolbarGapModified": 17.9,
+        "tbOverlapWithCapsule": false,
+        "horizontalOverflow": false,
+        "menuClipped": false,
+        "headerOverlap": false
+      },
+      {
+        "label": "mobile-375x667",
+        "width": 375,
+        "height": 667,
+        "touch": true,
+        "moreHitbox": {
+          "w": 44,
+          "h": 44
+        },
+        "moreBeforeSize": {
+          "w": 30,
+          "h": 30,
+          "bg": "rgba(15, 23, 42, 0.08)"
+        },
+        "shareHitbox": {
+          "w": 44,
+          "h": 44
+        },
+        "shareBeforeSize": {
+          "w": 30,
+          "h": 30
+        },
+        "toolbarDefaultW": 141.8,
+        "toolbarModifiedW": 141.8,
+        "toolbarLayoutShiftPx": 0,
+        "modDotCount": 1,
+        "has3dWhenModified": false,
+        "playbackToToolbarGapDefault": 14.9,
+        "playbackToToolbarGapModified": 14.9,
+        "tbOverlapWithCapsule": false,
+        "horizontalOverflow": false,
+        "menuClipped": false,
+        "headerOverlap": false
+      },
+      {
+        "label": "mobile-390x844",
+        "width": 390,
+        "height": 844,
+        "touch": true,
+        "moreHitbox": {
+          "w": 44,
+          "h": 44
+        },
+        "moreBeforeSize": {
+          "w": 30,
+          "h": 30,
+          "bg": "rgba(15, 23, 42, 0.08)"
+        },
+        "shareHitbox": {
+          "w": 44,
+          "h": 44
+        },
+        "shareBeforeSize": {
+          "w": 30,
+          "h": 30
+        },
+        "toolbarDefaultW": 141.8,
+        "toolbarModifiedW": 141.8,
+        "toolbarLayoutShiftPx": 0,
+        "modDotCount": 1,
+        "has3dWhenModified": false,
+        "playbackToToolbarGapDefault": 29.9,
+        "playbackToToolbarGapModified": 29.9,
+        "tbOverlapWithCapsule": false,
+        "horizontalOverflow": false,
+        "menuClipped": false,
+        "headerOverlap": false
+      },
+      {
+        "label": "mobile-414x896",
+        "width": 414,
+        "height": 896,
+        "touch": true,
+        "moreHitbox": {
+          "w": 44,
+          "h": 44
+        },
+        "moreBeforeSize": {
+          "w": 30,
+          "h": 30,
+          "bg": "rgba(15, 23, 42, 0.08)"
+        },
+        "shareHitbox": {
+          "w": 44,
+          "h": 44
+        },
+        "shareBeforeSize": {
+          "w": 30,
+          "h": 30
+        },
+        "toolbarDefaultW": 141.8,
+        "toolbarModifiedW": 141.8,
+        "toolbarLayoutShiftPx": 0,
+        "modDotCount": 1,
+        "has3dWhenModified": false,
+        "playbackToToolbarGapDefault": 53.9,
+        "playbackToToolbarGapModified": 53.9,
+        "tbOverlapWithCapsule": false,
+        "horizontalOverflow": false,
+        "menuClipped": false,
+        "headerOverlap": false
+      },
+      {
+        "label": "mobile-430x932",
+        "width": 430,
+        "height": 932,
+        "touch": true,
+        "moreHitbox": {
+          "w": 44,
+          "h": 44
+        },
+        "moreBeforeSize": {
+          "w": 30,
+          "h": 30,
+          "bg": "rgba(15, 23, 42, 0.08)"
+        },
+        "shareHitbox": {
+          "w": 44,
+          "h": 44
+        },
+        "shareBeforeSize": {
+          "w": 30,
+          "h": 30
+        },
+        "toolbarDefaultW": 141.8,
+        "toolbarModifiedW": 141.8,
+        "toolbarLayoutShiftPx": 0,
+        "modDotCount": 1,
+        "has3dWhenModified": false,
+        "playbackToToolbarGapDefault": 69.9,
+        "playbackToToolbarGapModified": 69.9,
+        "tbOverlapWithCapsule": false,
+        "horizontalOverflow": false,
+        "menuClipped": false,
+        "headerOverlap": false
+      },
+      {
+        "label": "mobile-480x854",
+        "width": 480,
+        "height": 854,
+        "touch": true,
+        "moreHitbox": {
+          "w": 44,
+          "h": 44
+        },
+        "moreBeforeSize": {
+          "w": 30,
+          "h": 30,
+          "bg": "rgba(15, 23, 42, 0.08)"
+        },
+        "shareHitbox": {
+          "w": 44,
+          "h": 44
+        },
+        "shareBeforeSize": {
+          "w": 30,
+          "h": 30
+        },
+        "toolbarDefaultW": 143.8,
+        "toolbarModifiedW": 143.8,
+        "toolbarLayoutShiftPx": 0,
+        "modDotCount": 1,
+        "has3dWhenModified": false,
+        "playbackToToolbarGapDefault": 106.9,
+        "playbackToToolbarGapModified": 106.9,
+        "tbOverlapWithCapsule": false,
+        "horizontalOverflow": false,
+        "menuClipped": false,
+        "headerOverlap": false
+      },
+      {
+        "label": "landscape-568x320",
+        "width": 568,
+        "height": 320,
+        "touch": true,
+        "moreHitbox": {
+          "w": 44,
+          "h": 44
+        },
+        "moreBeforeSize": {
+          "w": 32,
+          "h": 32,
+          "bg": "rgba(15, 23, 42, 0.08)"
+        },
+        "shareHitbox": {
+          "w": 44,
+          "h": 44
+        },
+        "shareBeforeSize": {
+          "w": 32,
+          "h": 32
+        },
+        "toolbarDefaultW": 150.8,
+        "toolbarModifiedW": 150.8,
+        "toolbarLayoutShiftPx": 0,
+        "modDotCount": 1,
+        "has3dWhenModified": false,
+        "playbackToToolbarGapDefault": 169.9,
+        "playbackToToolbarGapModified": 169.9,
+        "tbOverlapWithCapsule": false,
+        "horizontalOverflow": false,
+        "menuClipped": false,
+        "headerOverlap": false
+      },
+      {
+        "label": "landscape-640x360",
+        "width": 640,
+        "height": 360,
+        "touch": true,
+        "moreHitbox": {
+          "w": 44,
+          "h": 44
+        },
+        "moreBeforeSize": {
+          "w": 32,
+          "h": 32,
+          "bg": "rgba(15, 23, 42, 0.08)"
+        },
+        "shareHitbox": {
+          "w": 44,
+          "h": 44
+        },
+        "shareBeforeSize": {
+          "w": 32,
+          "h": 32
+        },
+        "toolbarDefaultW": 150.8,
+        "toolbarModifiedW": 150.8,
+        "toolbarLayoutShiftPx": 0,
+        "modDotCount": 1,
+        "has3dWhenModified": false,
+        "playbackToToolbarGapDefault": 241.9,
+        "playbackToToolbarGapModified": 241.9,
+        "tbOverlapWithCapsule": false,
+        "horizontalOverflow": false,
+        "menuClipped": false,
+        "headerOverlap": false
+      },
+      {
+        "label": "landscape-844x390",
+        "width": 844,
+        "height": 390,
+        "touch": true,
+        "moreHitbox": {
+          "w": 44,
+          "h": 44
+        },
+        "moreBeforeSize": {
+          "w": 32,
+          "h": 32,
+          "bg": "rgba(15, 23, 42, 0.08)"
+        },
+        "shareHitbox": {
+          "w": 44,
+          "h": 44
+        },
+        "shareBeforeSize": {
+          "w": 32,
+          "h": 32
+        },
+        "toolbarDefaultW": 150.8,
+        "toolbarModifiedW": 150.8,
+        "toolbarLayoutShiftPx": 0,
+        "modDotCount": 1,
+        "has3dWhenModified": false,
+        "playbackToToolbarGapDefault": 445.9,
+        "playbackToToolbarGapModified": 445.9,
+        "tbOverlapWithCapsule": false,
+        "horizontalOverflow": false,
+        "menuClipped": false,
+        "headerOverlap": false
+      },
+      {
+        "label": "tablet-768x1024",
+        "width": 768,
+        "height": 1024,
+        "touch": true,
+        "moreHitbox": {
+          "w": 44,
+          "h": 44
+        },
+        "moreBeforeSize": {
+          "w": 32,
+          "h": 32,
+          "bg": "rgba(15, 23, 42, 0.08)"
+        },
+        "shareHitbox": {
+          "w": 44,
+          "h": 44
+        },
+        "shareBeforeSize": {
+          "w": 32,
+          "h": 32
+        },
+        "toolbarDefaultW": 150.8,
+        "toolbarModifiedW": 150.8,
+        "toolbarLayoutShiftPx": 0,
+        "modDotCount": 1,
+        "has3dWhenModified": false,
+        "playbackToToolbarGapDefault": 369.9,
+        "playbackToToolbarGapModified": 369.9,
+        "tbOverlapWithCapsule": false,
+        "horizontalOverflow": false,
+        "menuClipped": false,
+        "headerOverlap": false
+      },
+      {
+        "label": "tablet-820x1180",
+        "width": 820,
+        "height": 1180,
+        "touch": true,
+        "moreHitbox": {
+          "w": 44,
+          "h": 44
+        },
+        "moreBeforeSize": {
+          "w": 32,
+          "h": 32,
+          "bg": "rgba(15, 23, 42, 0.08)"
+        },
+        "shareHitbox": {
+          "w": 44,
+          "h": 44
+        },
+        "shareBeforeSize": {
+          "w": 32,
+          "h": 32
+        },
+        "toolbarDefaultW": 150.8,
+        "toolbarModifiedW": 150.8,
+        "toolbarLayoutShiftPx": 0,
+        "modDotCount": 1,
+        "has3dWhenModified": false,
+        "playbackToToolbarGapDefault": 421.9,
+        "playbackToToolbarGapModified": 421.9,
+        "tbOverlapWithCapsule": false,
+        "horizontalOverflow": false,
+        "menuClipped": false,
+        "headerOverlap": false
+      },
+      {
+        "label": "tablet-900x1200",
+        "width": 900,
+        "height": 1200,
+        "touch": false,
+        "moreHitbox": {
+          "w": 30,
+          "h": 30
+        },
+        "moreBeforeSize": {
+          "w": 30,
+          "h": 30,
+          "bg": "rgba(15, 23, 42, 0.06)"
+        },
+        "shareHitbox": {
+          "w": 30,
+          "h": 30
+        },
+        "shareBeforeSize": {
+          "w": 30,
+          "h": 30
+        },
+        "toolbarDefaultW": 150.8,
+        "toolbarModifiedW": 150.8,
+        "toolbarLayoutShiftPx": 0,
+        "modDotCount": 1,
+        "has3dWhenModified": false,
+        "playbackToToolbarGapDefault": 495.9,
+        "playbackToToolbarGapModified": 495.9,
+        "tbOverlapWithCapsule": false,
+        "horizontalOverflow": false,
+        "menuClipped": false,
+        "headerOverlap": false
+      },
+      {
+        "label": "tablet-1024x768",
+        "width": 1024,
+        "height": 768,
+        "touch": false,
+        "moreHitbox": {
+          "w": 30,
+          "h": 30
+        },
+        "moreBeforeSize": {
+          "w": 30,
+          "h": 30,
+          "bg": "rgba(15, 23, 42, 0.06)"
+        },
+        "shareHitbox": {
+          "w": 30,
+          "h": 30
+        },
+        "shareBeforeSize": {
+          "w": 30,
+          "h": 30
+        },
+        "toolbarDefaultW": 150.8,
+        "toolbarModifiedW": 150.8,
+        "toolbarLayoutShiftPx": 0,
+        "modDotCount": 1,
+        "has3dWhenModified": false,
+        "playbackToToolbarGapDefault": 305.9,
+        "playbackToToolbarGapModified": 305.9,
+        "tbOverlapWithCapsule": false,
+        "horizontalOverflow": false,
+        "menuClipped": false,
+        "headerOverlap": false
+      },
+      {
+        "label": "tablet-1024x1366",
+        "width": 1024,
+        "height": 1366,
+        "touch": false,
+        "moreHitbox": {
+          "w": 30,
+          "h": 30
+        },
+        "moreBeforeSize": {
+          "w": 30,
+          "h": 30,
+          "bg": "rgba(15, 23, 42, 0.06)"
+        },
+        "shareHitbox": {
+          "w": 30,
+          "h": 30
+        },
+        "shareBeforeSize": {
+          "w": 30,
+          "h": 30
+        },
+        "toolbarDefaultW": 150.8,
+        "toolbarModifiedW": 150.8,
+        "toolbarLayoutShiftPx": 0,
+        "modDotCount": 1,
+        "has3dWhenModified": false,
+        "playbackToToolbarGapDefault": 305.9,
+        "playbackToToolbarGapModified": 305.9,
+        "tbOverlapWithCapsule": false,
+        "horizontalOverflow": false,
+        "menuClipped": false,
+        "headerOverlap": false
+      },
+      {
+        "label": "desktop-1280x800",
+        "width": 1280,
+        "height": 800,
+        "touch": false,
+        "moreHitbox": {
+          "w": 30,
+          "h": 30
+        },
+        "moreBeforeSize": {
+          "w": 30,
+          "h": 30,
+          "bg": "rgba(15, 23, 42, 0.06)"
+        },
+        "shareHitbox": {
+          "w": 30,
+          "h": 30
+        },
+        "shareBeforeSize": {
+          "w": 30,
+          "h": 30
+        },
+        "toolbarDefaultW": 150.8,
+        "toolbarModifiedW": 150.8,
+        "toolbarLayoutShiftPx": 0,
+        "modDotCount": 1,
+        "has3dWhenModified": false,
+        "playbackToToolbarGapDefault": 274.9,
+        "playbackToToolbarGapModified": 274.9,
+        "tbOverlapWithCapsule": false,
+        "horizontalOverflow": false,
+        "menuClipped": false,
+        "headerOverlap": false
+      },
+      {
+        "label": "desktop-1366x768",
+        "width": 1366,
+        "height": 768,
+        "touch": false,
+        "moreHitbox": {
+          "w": 30,
+          "h": 30
+        },
+        "moreBeforeSize": {
+          "w": 30,
+          "h": 30,
+          "bg": "rgba(15, 23, 42, 0.06)"
+        },
+        "shareHitbox": {
+          "w": 30,
+          "h": 30
+        },
+        "shareBeforeSize": {
+          "w": 30,
+          "h": 30
+        },
+        "toolbarDefaultW": 150.8,
+        "toolbarModifiedW": 150.8,
+        "toolbarLayoutShiftPx": 0,
+        "modDotCount": 1,
+        "has3dWhenModified": false,
+        "playbackToToolbarGapDefault": 336.9,
+        "playbackToToolbarGapModified": 336.9,
+        "tbOverlapWithCapsule": false,
+        "horizontalOverflow": false,
+        "menuClipped": false,
+        "headerOverlap": false
+      },
+      {
+        "label": "desktop-1440x900",
+        "width": 1440,
+        "height": 900,
+        "touch": false,
+        "moreHitbox": {
+          "w": 30,
+          "h": 30
+        },
+        "moreBeforeSize": {
+          "w": 30,
+          "h": 30,
+          "bg": "rgba(15, 23, 42, 0.06)"
+        },
+        "shareHitbox": {
+          "w": 30,
+          "h": 30
+        },
+        "shareBeforeSize": {
+          "w": 30,
+          "h": 30
+        },
+        "toolbarDefaultW": 150.8,
+        "toolbarModifiedW": 150.8,
+        "toolbarLayoutShiftPx": 0,
+        "modDotCount": 1,
+        "has3dWhenModified": false,
+        "playbackToToolbarGapDefault": 410.9,
+        "playbackToToolbarGapModified": 410.9,
+        "tbOverlapWithCapsule": false,
+        "horizontalOverflow": false,
+        "menuClipped": false,
+        "headerOverlap": false
+      },
+      {
+        "label": "desktop-1920x1080",
+        "width": 1920,
+        "height": 1080,
+        "touch": false,
+        "moreHitbox": {
+          "w": 30,
+          "h": 30
+        },
+        "moreBeforeSize": {
+          "w": 30,
+          "h": 30,
+          "bg": "rgba(15, 23, 42, 0.06)"
+        },
+        "shareHitbox": {
+          "w": 30,
+          "h": 30
+        },
+        "shareBeforeSize": {
+          "w": 30,
+          "h": 30
+        },
+        "toolbarDefaultW": 150.8,
+        "toolbarModifiedW": 150.8,
+        "toolbarLayoutShiftPx": 0,
+        "modDotCount": 1,
+        "has3dWhenModified": false,
+        "playbackToToolbarGapDefault": 884.9,
+        "playbackToToolbarGapModified": 884.9,
+        "tbOverlapWithCapsule": false,
+        "horizontalOverflow": false,
+        "menuClipped": false,
+        "headerOverlap": false
+      }
+    ],
+    "zoomAndReducedMotion": {
+      "zoom125_1152x720": {
+        "vw": 1152,
+        "vh": 720,
+        "horizontalOverflow": false,
+        "headerOverflow": false,
+        "headerOverlap": false,
+        "more": {
+          "rect": {
+            "l": 748,
+            "t": 44,
+            "r": 778,
+            "b": 74,
+            "w": 30,
+            "h": 30
+          },
+          "ownBg": "rgba(0, 0, 0, 0)",
+          "beforeContent": "\"\"",
+          "beforeW": 30,
+          "beforeH": 30,
+          "beforeBg": "rgba(15, 23, 42, 0.06)",
+          "beforeRadius": "6px",
+          "svgRect": {
+            "l": 754.5,
+            "t": 50.5,
+            "r": 771.5,
+            "b": 67.5,
+            "w": 17,
+            "h": 17
+          },
+          "centerDeltaX": 0,
+          "centerDeltaY": 0,
+          "isActive": true,
+          "focusVisible": false
+        },
+        "share": {
+          "rect": {
+            "l": 780,
+            "t": 44,
+            "r": 810,
+            "b": 74,
+            "w": 30,
+            "h": 30
+          },
+          "ownBg": "rgba(0, 0, 0, 0)",
+          "beforeContent": "\"\"",
+          "beforeW": 30,
+          "beforeH": 30,
+          "beforeBg": "rgba(0, 0, 0, 0)",
+          "beforeRadius": "6px",
+          "svgRect": {
+            "l": 786.5,
+            "t": 50.5,
+            "r": 803.5,
+            "b": 67.5,
+            "w": 17,
+            "h": 17
+          },
+          "centerDeltaX": 0,
+          "centerDeltaY": 0,
+          "isActive": false,
+          "focusVisible": false
+        },
+        "moreToShareGap": 2,
+        "badgeToMoreGap": null,
+        "menuRect": {
+          "l": 582,
+          "t": 78,
+          "r": 810,
+          "b": 232,
+          "w": 228,
+          "h": 154
+        },
+        "menuClipped": false,
+        "toolbar": {
+          "present": true,
+          "isCollapsed": true,
+          "dataModified": "true",
+          "expandAriaLabel": "Mở rộng công cụ 3D (đang có thiết lập khác mặc định)",
+          "expandTitle": "Mở rộng thanh công cụ 3D (đang có thiết lập khác mặc định)",
+          "pillRect": {
+            "l": 662.2,
+            "t": 674,
+            "r": 806,
+            "b": 710,
+            "w": 143.8,
+            "h": 36
+          },
+          "tbRect": {
+            "l": 662.2,
+            "t": 674,
+            "r": 806,
+            "b": 710,
+            "w": 143.8,
+            "h": 36
+          },
+          "pillText": "Công cụ",
+          "has3dTag": false,
+          "modDotCount": 1,
+          "modDotBg": "rgb(0, 117, 222)",
+          "modDotW": 7,
+          "modDotH": 7,
+          "hasPreservedDotsId": false,
+          "pDotCount": 0,
+          "overlapWithCapsule": false,
+          "playbackToToolbarGap": 171.9,
+          "capRect": {
+            "l": 281,
+            "t": 674,
+            "r": 490.3,
+            "b": 710,
+            "w": 209.3,
+            "h": 36
+          },
+          "xrayPressed": "true",
+          "xrayActive": true,
+          "displayPopOpenClass": false,
+          "displayPopActiveClass": false,
+          "displayPopDirty": false,
+          "displayPopBg": "rgba(0, 0, 0, 0)",
+          "displayPopDotBg": "rgba(0, 0, 0, 0)",
+          "geoPopOpenClass": false,
+          "geoPopActiveClass": false,
+          "geoPopDirty": false,
+          "geoPopBg": "rgba(0, 0, 0, 0)",
+          "geoPopDotBg": "rgba(0, 0, 0, 0)"
+        }
+      },
+      "zoom150_960x600": {
+        "vw": 960,
+        "vh": 600,
+        "horizontalOverflow": false,
+        "headerOverflow": false,
+        "headerOverlap": false,
+        "more": {
+          "rect": {
+            "l": 572,
+            "t": 44,
+            "r": 602,
+            "b": 74,
+            "w": 30,
+            "h": 30
+          },
+          "ownBg": "rgba(0, 0, 0, 0)",
+          "beforeContent": "\"\"",
+          "beforeW": 30,
+          "beforeH": 30,
+          "beforeBg": "rgba(15, 23, 42, 0.06)",
+          "beforeRadius": "6px",
+          "svgRect": {
+            "l": 578.5,
+            "t": 50.5,
+            "r": 595.5,
+            "b": 67.5,
+            "w": 17,
+            "h": 17
+          },
+          "centerDeltaX": 0,
+          "centerDeltaY": 0,
+          "isActive": true,
+          "focusVisible": false
+        },
+        "share": {
+          "rect": {
+            "l": 604,
+            "t": 44,
+            "r": 634,
+            "b": 74,
+            "w": 30,
+            "h": 30
+          },
+          "ownBg": "rgba(0, 0, 0, 0)",
+          "beforeContent": "\"\"",
+          "beforeW": 30,
+          "beforeH": 30,
+          "beforeBg": "rgba(0, 0, 0, 0)",
+          "beforeRadius": "6px",
+          "svgRect": {
+            "l": 610.5,
+            "t": 50.5,
+            "r": 627.5,
+            "b": 67.5,
+            "w": 17,
+            "h": 17
+          },
+          "centerDeltaX": 0,
+          "centerDeltaY": 0,
+          "isActive": false,
+          "focusVisible": false
+        },
+        "moreToShareGap": 2,
+        "badgeToMoreGap": null,
+        "menuRect": {
+          "l": 406,
+          "t": 78,
+          "r": 634,
+          "b": 232,
+          "w": 228,
+          "h": 154
+        },
+        "menuClipped": false,
+        "toolbar": {
+          "present": true,
+          "isCollapsed": true,
+          "dataModified": "true",
+          "expandAriaLabel": "Mở rộng công cụ 3D (đang có thiết lập khác mặc định)",
+          "expandTitle": "Mở rộng thanh công cụ 3D (đang có thiết lập khác mặc định)",
+          "pillRect": {
+            "l": 475.2,
+            "t": 548,
+            "r": 626,
+            "b": 586,
+            "w": 150.8,
+            "h": 38
+          },
+          "tbRect": {
+            "l": 475.2,
+            "t": 548,
+            "r": 626,
+            "b": 586,
+            "w": 150.8,
+            "h": 38
+          },
+          "pillText": "Công cụ",
+          "has3dTag": false,
+          "modDotCount": 1,
+          "modDotBg": "rgb(0, 117, 222)",
+          "modDotW": 7,
+          "modDotH": 7,
+          "hasPreservedDotsId": false,
+          "pDotCount": 0,
+          "overlapWithCapsule": false,
+          "playbackToToolbarGap": 241.9,
+          "capRect": {
+            "l": 14,
+            "t": 548,
+            "r": 233.3,
+            "b": 586,
+            "w": 219.3,
+            "h": 38
+          },
+          "xrayPressed": "true",
+          "xrayActive": true,
+          "displayPopOpenClass": false,
+          "displayPopActiveClass": false,
+          "displayPopDirty": false,
+          "displayPopBg": "rgba(0, 0, 0, 0)",
+          "displayPopDotBg": "rgba(0, 0, 0, 0)",
+          "geoPopOpenClass": false,
+          "geoPopActiveClass": false,
+          "geoPopDirty": false,
+          "geoPopBg": "rgba(0, 0, 0, 0)",
+          "geoPopDotBg": "rgba(0, 0, 0, 0)"
+        }
+      },
+      "prefersReducedMotion": {
+        "beforeTransition": "1e-05s",
+        "btnTransition": "1e-05s"
+      }
+    },
+    "crossBrowser": {
+      "timestamp_iso": "2026-12-02T14:04:54.645Z",
+      "physicalDeviceVerification": "PHYSICAL_DEVICE_VERIFICATION — NOT RUN",
+      "results": [
+        {
+          "engine": "chromium",
+          "version": "151.0.7922.34",
+          "status": "PASS",
+          "webglSupported": true,
+          "analyzeCalls": 0,
+          "pageErrors": [],
+          "checks": {
+            "loginV16": true,
+            "semanticToolbar": {
+              "defState": {
+                "glOk": true,
+                "collapsed": true,
+                "dataModified": "false",
+                "has3d": true,
+                "dotCount": 0
+              },
+              "popNeutral": true,
+              "afterTransientModified": "false",
+              "expandedModified": {
+                "xrayActive": true,
+                "displayDirty": true,
+                "geoDirty": true,
+                "geoPopOpenNeutral": true
+              },
+              "collapsedModified": {
+                "dataModified": "true",
+                "dotCount": 1,
+                "has3d": false,
+                "dotBg": "rgb(0, 117, 222)",
+                "hasPreservedDots": false
+              },
+              "webglPreserved": {
+                "dotStillVisible": true,
+                "zeroToasts": true
+              },
+              "revertedState": {
+                "dataModified": "false",
+                "has3d": true,
+                "dotCount": 0
+              }
+            },
+            "ak2MobileActionSurface": {
+              "mobileResting": {
+                "moreRect": {
+                  "w": 44,
+                  "h": 44,
+                  "x": 294
+                },
+                "shareRect": {
+                  "w": 44,
+                  "h": 44,
+                  "x": 340
+                }
+              },
+              "mobileMoreActive": {
+                "moreX": 294,
+                "ownBg": "rgba(0, 0, 0, 0)",
+                "beforeW": 30,
+                "beforeH": 30,
+                "beforeBg": "rgba(15, 23, 42, 0.06)",
+                "menuContained": true,
+                "minItemH": 44
+              },
+              "mobileSharePressed": {
+                "shareX": 340,
+                "ownBg": "rgba(0, 0, 0, 0)",
+                "beforeW": 30,
+                "beforeH": 30,
+                "beforeBg": "rgba(15, 23, 42, 0.11)"
+              },
+              "zeroShiftMore": true,
+              "zeroShiftShare": true
+            },
+            "bookmarkRollback": true,
+            "sidebarDelAndNonCascading": {
+              "zeroDeleteBeforeConfirm": true,
+              "zeroSuccessToast": true,
+              "shareLinkPreserved": true
+            },
+            "libraryErrorFullWidthTabBar": {
+              "hasErrorText": true,
+              "mainW": 1009,
+              "headerW": 1009,
+              "headerTop": 0,
+              "fullWidthMatch": true
+            }
+          },
+          "blocker": null
+        },
+        {
+          "engine": "firefox",
+          "version": "153.0",
+          "status": "PASS",
+          "webglSupported": true,
+          "analyzeCalls": 0,
+          "pageErrors": [],
+          "checks": {
+            "loginV16": true,
+            "semanticToolbar": {
+              "defState": {
+                "glOk": true,
+                "collapsed": true,
+                "dataModified": "false",
+                "has3d": true,
+                "dotCount": 0
+              },
+              "popNeutral": true,
+              "afterTransientModified": "false",
+              "expandedModified": {
+                "xrayActive": true,
+                "displayDirty": true,
+                "geoDirty": true,
+                "geoPopOpenNeutral": true
+              },
+              "collapsedModified": {
+                "dataModified": "true",
+                "dotCount": 1,
+                "has3d": false,
+                "dotBg": "rgb(0, 117, 222)",
+                "hasPreservedDots": false
+              },
+              "webglPreserved": {
+                "dotStillVisible": true,
+                "zeroToasts": true
+              },
+              "revertedState": {
+                "dataModified": "false",
+                "has3d": true,
+                "dotCount": 0
+              }
+            },
+            "ak2MobileActionSurface": {
+              "mobileResting": {
+                "moreRect": {
+                  "w": 44,
+                  "h": 44,
+                  "x": 294
+                },
+                "shareRect": {
+                  "w": 44,
+                  "h": 44,
+                  "x": 340
+                }
+              },
+              "mobileMoreActive": {
+                "moreX": 294,
+                "ownBg": "rgba(0, 0, 0, 0)",
+                "beforeW": 30,
+                "beforeH": 30,
+                "beforeBg": "rgba(15, 23, 42, 0.06)",
+                "menuContained": true,
+                "minItemH": 44
+              },
+              "mobileSharePressed": {
+                "shareX": 340,
+                "ownBg": "rgba(0, 0, 0, 0)",
+                "beforeW": 30,
+                "beforeH": 30,
+                "beforeBg": "rgba(15, 23, 42, 0.11)"
+              },
+              "zeroShiftMore": true,
+              "zeroShiftShare": true
+            },
+            "bookmarkRollback": true,
+            "sidebarDelAndNonCascading": {
+              "zeroDeleteBeforeConfirm": true,
+              "zeroSuccessToast": true,
+              "shareLinkPreserved": true
+            },
+            "libraryErrorFullWidthTabBar": {
+              "hasErrorText": true,
+              "mainW": 1009,
+              "headerW": 1009,
+              "headerTop": 0,
+              "fullWidthMatch": true
+            }
+          },
+          "blocker": null
+        },
+        {
+          "engine": "webkit",
+          "version": "26.5",
+          "status": "PASS",
+          "webglSupported": true,
+          "analyzeCalls": 0,
+          "pageErrors": [],
+          "checks": {
+            "loginV16": true,
+            "semanticToolbar": {
+              "defState": {
+                "glOk": true,
+                "collapsed": true,
+                "dataModified": "false",
+                "has3d": true,
+                "dotCount": 0
+              },
+              "popNeutral": true,
+              "afterTransientModified": "false",
+              "expandedModified": {
+                "xrayActive": true,
+                "displayDirty": true,
+                "geoDirty": true,
+                "geoPopOpenNeutral": true
+              },
+              "collapsedModified": {
+                "dataModified": "true",
+                "dotCount": 1,
+                "has3d": false,
+                "dotBg": "rgb(0, 117, 222)",
+                "hasPreservedDots": false
+              },
+              "webglPreserved": {
+                "dotStillVisible": true,
+                "zeroToasts": true
+              },
+              "revertedState": {
+                "dataModified": "false",
+                "has3d": true,
+                "dotCount": 0
+              }
+            },
+            "ak2MobileActionSurface": {
+              "mobileResting": {
+                "moreRect": {
+                  "w": 44,
+                  "h": 44,
+                  "x": 294
+                },
+                "shareRect": {
+                  "w": 44,
+                  "h": 44,
+                  "x": 340
+                }
+              },
+              "mobileMoreActive": {
+                "moreX": 294,
+                "ownBg": "rgba(0, 0, 0, 0)",
+                "beforeW": 30,
+                "beforeH": 30,
+                "beforeBg": "rgba(15, 23, 42, 0.06)",
+                "menuContained": true,
+                "minItemH": 44
+              },
+              "mobileSharePressed": {
+                "shareX": 340,
+                "ownBg": "rgba(0, 0, 0, 0)",
+                "beforeW": 30,
+                "beforeH": 30,
+                "beforeBg": "rgba(15, 23, 42, 0.11)"
+              },
+              "zeroShiftMore": true,
+              "zeroShiftShare": true
+            },
+            "bookmarkRollback": true,
+            "sidebarDelAndNonCascading": {
+              "zeroDeleteBeforeConfirm": true,
+              "zeroSuccessToast": true,
+              "shareLinkPreserved": true
+            },
+            "libraryErrorFullWidthTabBar": {
+              "hasErrorText": true,
+              "mainW": 1009,
+              "headerW": 1009,
+              "headerTop": 0,
+              "fullWidthMatch": true
+            }
+          },
+          "blocker": null
+        }
+      ]
+    },
+    "stressAndSidebarSync": {
+      "verifiedAt": "2026-12-02T14:06:21.023Z",
+      "sidebarSync": {
+        "cubeKey": "stu-personal-cube-hist",
+        "prismKey": "stu-personal-prism-hist",
+        "sidebarSyncOnCube": "stu-personal-cube-hist",
+        "sidebarSyncOnPrism": "stu-personal-prism-hist",
+        "sidebarSyncAfterBack": "stu-personal-cube-hist",
+        "sidebarSyncAfterFwd": "stu-personal-prism-hist",
+        "allSynced": true
+      },
+      "phase1PlaywrightCycles": 30,
+      "phase1WebglRecoveries": 5,
+      "phase1ToastsCount": 0,
+      "phase2InAppCycles": 30,
+      "appBaselineCdp": {
+        "documents": 2,
+        "nodes": 776,
+        "jsEventListeners": 433
+      },
+      "appFinalCdp": {
+        "documents": 2,
+        "nodes": 776,
+        "jsEventListeners": 433
+      },
+      "domNodesDeltaAppGc": 0,
+      "listenersDeltaAppGc": 0,
+      "resize10BaselineCdp": {
+        "documents": 2,
+        "nodes": 776,
+        "jsEventListeners": 433
+      },
+      "resize10FinalCdp": {
+        "documents": 2,
+        "nodes": 776,
+        "jsEventListeners": 433
+      },
+      "resize10Delta": {
+        "nodes": 0,
+        "listeners": 0
+      },
+      "toastsCount": 0,
+      "toastsObserved": [],
+      "pageErrorCount": 0,
+      "pageErrors": [],
+      "consoleErrorCount": 0,
+      "consoleErrors": [],
+      "analyzeApiCalls": 0
+    },
+    "explicitNotRun": [
+      "PHYSICAL_DEVICE_VERIFICATION — NOT RUN",
+      "NATIVE_PG_DUMP_RESTORE_VERIFICATION — NOT RUN"
+    ]
   }
 }

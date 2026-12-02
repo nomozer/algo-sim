@@ -1,0 +1,334 @@
+{
+  "stage": "AF3.2",
+  "status": "PASS",
+  "soak_target_minutes": 31,
+  "elapsed_seconds": 1860,
+  "same_spa_document": true,
+  "analyze_api_calls": 0,
+  "telemetry_method": "Chromium --enable-precise-memory-info + CDP HeapProfiler.collectGarbage + Performance.getMetrics (JSHeapUsedSize, Nodes, JSEventListeners) + __geo3d_runtime_metrics + __geo3d_pool_stats",
+  "baseline_60s": {
+    "start": {
+      "label": "baseline_0s",
+      "elapsed_seconds": 0,
+      "timestamp_iso": "2026-12-02T07:18:10.414Z",
+      "cdp_js_heap_used_bytes": 16156372,
+      "cdp_dom_nodes": 676,
+      "cdp_js_event_listeners": 289,
+      "perf_memory_used_bytes": 19364322,
+      "same_spa_document": true,
+      "runtime_metrics": {
+        "topLevelObjects": 20,
+        "meshCount": 44,
+        "lineCount": 102,
+        "geometries": 126,
+        "textures": 1,
+        "renderCalls": 133,
+        "renderTriangles": 4885
+      },
+      "pool_stats": {
+        "creations": 1,
+        "reuses": 0,
+        "discards": 0,
+        "activeMounts": 1,
+        "maxConcurrentMounts": 1
+      },
+      "dom_all_elements": 488,
+      "stage_canvases": 1,
+      "total_canvases": 1,
+      "url": "/simulation/pyramid-three-point-section"
+    },
+    "end": {
+      "label": "baseline_60s",
+      "elapsed_seconds": 60,
+      "timestamp_iso": "2026-12-02T07:19:10.401Z",
+      "cdp_js_heap_used_bytes": 19616768,
+      "cdp_dom_nodes": 676,
+      "cdp_js_event_listeners": 289,
+      "perf_memory_used_bytes": 22829810,
+      "same_spa_document": true,
+      "runtime_metrics": {
+        "topLevelObjects": 20,
+        "meshCount": 46,
+        "lineCount": 22,
+        "geometries": 128,
+        "textures": 1,
+        "renderCalls": 53,
+        "renderTriangles": 4885
+      },
+      "pool_stats": {
+        "creations": 1,
+        "reuses": 0,
+        "discards": 0,
+        "activeMounts": 1,
+        "maxConcurrentMounts": 1
+      },
+      "dom_all_elements": 488,
+      "stage_canvases": 1,
+      "total_canvases": 1,
+      "url": "/simulation/pyramid-three-point-section"
+    },
+    "heapDeltaBytes": 3460396,
+    "jsEventListenersDelta": 0
+  },
+  "heapDeltaBytes": 6011016,
+  "perfMemoryDeltaBytes": 6174988,
+  "geometriesDelta": 0,
+  "texturesDelta": 0,
+  "domNodesDelta": 77,
+  "jsEventListenersDelta": 12,
+  "totalCyclesCompleted": 73,
+  "soakConsoleErrorCount": 0,
+  "soakPageErrorCount": 0,
+  "soakConsoleErrors": [],
+  "soakPageErrors": [],
+  "recoveryConsoleErrors": [],
+  "recoveryPageErrors": [],
+  "webglRecovery": {
+    "ok": true,
+    "isLostAfterRestore": true,
+    "recoveredCanvasVisible": true,
+    "screenshot": "C:\\Users\\Bunny\\.gemini\\antigravity\\brain\\3ba1bc28-3827-46b6-a83d-0650e27cc27d\\ae_af_screenshots\\24-renderer-recovery-post-soak.png"
+  },
+  "checkpoints": [
+    {
+      "label": "t0",
+      "elapsed_seconds": 0,
+      "timestamp_iso": "2026-12-02T07:19:10.884Z",
+      "cdp_js_heap_used_bytes": 19559640,
+      "cdp_dom_nodes": 676,
+      "cdp_js_event_listeners": 289,
+      "perf_memory_used_bytes": 22767113,
+      "same_spa_document": true,
+      "runtime_metrics": {
+        "topLevelObjects": 20,
+        "meshCount": 44,
+        "lineCount": 102,
+        "geometries": 126,
+        "textures": 1,
+        "renderCalls": 133,
+        "renderTriangles": 4885
+      },
+      "pool_stats": {
+        "creations": 1,
+        "reuses": 1,
+        "discards": 0,
+        "activeMounts": 1,
+        "maxConcurrentMounts": 1
+      },
+      "dom_all_elements": 488,
+      "stage_canvases": 1,
+      "total_canvases": 1,
+      "url": "/simulation/pyramid-three-point-section"
+    },
+    {
+      "label": "t5",
+      "elapsed_seconds": 300,
+      "timestamp_iso": "2026-12-02T07:24:11.142Z",
+      "cdp_js_heap_used_bytes": 23709296,
+      "cdp_dom_nodes": 753,
+      "cdp_js_event_listeners": 301,
+      "perf_memory_used_bytes": 27080741,
+      "same_spa_document": true,
+      "runtime_metrics": {
+        "topLevelObjects": 20,
+        "meshCount": 44,
+        "lineCount": 102,
+        "geometries": 126,
+        "textures": 1,
+        "renderCalls": 133,
+        "renderTriangles": 4885
+      },
+      "pool_stats": {
+        "creations": 1,
+        "reuses": 14,
+        "discards": 0,
+        "activeMounts": 1,
+        "maxConcurrentMounts": 1
+      },
+      "dom_all_elements": 556,
+      "stage_canvases": 1,
+      "total_canvases": 1,
+      "url": "/simulation/pyramid-three-point-section"
+    },
+    {
+      "label": "t10",
+      "elapsed_seconds": 600,
+      "timestamp_iso": "2026-12-02T07:29:11.126Z",
+      "cdp_js_heap_used_bytes": 24107604,
+      "cdp_dom_nodes": 753,
+      "cdp_js_event_listeners": 301,
+      "perf_memory_used_bytes": 27479049,
+      "same_spa_document": true,
+      "runtime_metrics": {
+        "topLevelObjects": 20,
+        "meshCount": 44,
+        "lineCount": 102,
+        "geometries": 126,
+        "textures": 1,
+        "renderCalls": 133,
+        "renderTriangles": 4885
+      },
+      "pool_stats": {
+        "creations": 1,
+        "reuses": 27,
+        "discards": 0,
+        "activeMounts": 1,
+        "maxConcurrentMounts": 1
+      },
+      "dom_all_elements": 556,
+      "stage_canvases": 1,
+      "total_canvases": 1,
+      "url": "/simulation/pyramid-three-point-section"
+    },
+    {
+      "label": "t15",
+      "elapsed_seconds": 926,
+      "timestamp_iso": "2026-12-02T07:34:36.852Z",
+      "cdp_js_heap_used_bytes": 24358132,
+      "cdp_dom_nodes": 753,
+      "cdp_js_event_listeners": 301,
+      "perf_memory_used_bytes": 27729691,
+      "same_spa_document": true,
+      "runtime_metrics": {
+        "topLevelObjects": 20,
+        "meshCount": 44,
+        "lineCount": 102,
+        "geometries": 126,
+        "textures": 1,
+        "renderCalls": 133,
+        "renderTriangles": 4885
+      },
+      "pool_stats": {
+        "creations": 1,
+        "reuses": 40,
+        "discards": 0,
+        "activeMounts": 1,
+        "maxConcurrentMounts": 1
+      },
+      "dom_all_elements": 556,
+      "stage_canvases": 1,
+      "total_canvases": 1,
+      "url": "/simulation/pyramid-three-point-section"
+    },
+    {
+      "label": "t20",
+      "elapsed_seconds": 1201,
+      "timestamp_iso": "2026-12-02T07:39:11.199Z",
+      "cdp_js_heap_used_bytes": 25166416,
+      "cdp_dom_nodes": 753,
+      "cdp_js_event_listeners": 301,
+      "perf_memory_used_bytes": 28537861,
+      "same_spa_document": true,
+      "runtime_metrics": {
+        "topLevelObjects": 20,
+        "meshCount": 44,
+        "lineCount": 102,
+        "geometries": 126,
+        "textures": 1,
+        "renderCalls": 133,
+        "renderTriangles": 4885
+      },
+      "pool_stats": {
+        "creations": 1,
+        "reuses": 52,
+        "discards": 0,
+        "activeMounts": 1,
+        "maxConcurrentMounts": 1
+      },
+      "dom_all_elements": 556,
+      "stage_canvases": 1,
+      "total_canvases": 1,
+      "url": "/simulation/pyramid-three-point-section"
+    },
+    {
+      "label": "t25",
+      "elapsed_seconds": 1525,
+      "timestamp_iso": "2026-12-02T07:44:35.734Z",
+      "cdp_js_heap_used_bytes": 25426972,
+      "cdp_dom_nodes": 753,
+      "cdp_js_event_listeners": 301,
+      "perf_memory_used_bytes": 28798531,
+      "same_spa_document": true,
+      "runtime_metrics": {
+        "topLevelObjects": 20,
+        "meshCount": 44,
+        "lineCount": 102,
+        "geometries": 126,
+        "textures": 1,
+        "renderCalls": 133,
+        "renderTriangles": 4885
+      },
+      "pool_stats": {
+        "creations": 1,
+        "reuses": 65,
+        "discards": 0,
+        "activeMounts": 1,
+        "maxConcurrentMounts": 1
+      },
+      "dom_all_elements": 556,
+      "stage_canvases": 1,
+      "total_canvases": 1,
+      "url": "/simulation/pyramid-three-point-section"
+    },
+    {
+      "label": "t30",
+      "elapsed_seconds": 1800,
+      "timestamp_iso": "2026-12-02T07:49:11.111Z",
+      "cdp_js_heap_used_bytes": 25488516,
+      "cdp_dom_nodes": 753,
+      "cdp_js_event_listeners": 301,
+      "perf_memory_used_bytes": 28859961,
+      "same_spa_document": true,
+      "runtime_metrics": {
+        "topLevelObjects": 20,
+        "meshCount": 44,
+        "lineCount": 102,
+        "geometries": 126,
+        "textures": 1,
+        "renderCalls": 133,
+        "renderTriangles": 4885
+      },
+      "pool_stats": {
+        "creations": 1,
+        "reuses": 77,
+        "discards": 0,
+        "activeMounts": 1,
+        "maxConcurrentMounts": 1
+      },
+      "dom_all_elements": 556,
+      "stage_canvases": 1,
+      "total_canvases": 1,
+      "url": "/simulation/pyramid-three-point-section"
+    },
+    {
+      "label": "t_final",
+      "elapsed_seconds": 1860,
+      "timestamp_iso": "2026-12-02T07:50:11.116Z",
+      "cdp_js_heap_used_bytes": 25570656,
+      "cdp_dom_nodes": 753,
+      "cdp_js_event_listeners": 301,
+      "perf_memory_used_bytes": 28942101,
+      "same_spa_document": true,
+      "runtime_metrics": {
+        "topLevelObjects": 20,
+        "meshCount": 44,
+        "lineCount": 102,
+        "geometries": 126,
+        "textures": 1,
+        "renderCalls": 133,
+        "renderTriangles": 4885
+      },
+      "pool_stats": {
+        "creations": 1,
+        "reuses": 81,
+        "discards": 0,
+        "activeMounts": 1,
+        "maxConcurrentMounts": 1
+      },
+      "dom_all_elements": 556,
+      "stage_canvases": 1,
+      "total_canvases": 1,
+      "url": "/simulation/pyramid-three-point-section"
+    }
+  ]
+}

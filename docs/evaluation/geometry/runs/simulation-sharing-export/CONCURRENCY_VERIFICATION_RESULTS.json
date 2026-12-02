@@ -1,0 +1,51 @@
+{
+  "run_id": "simulation-sharing-export",
+  "stage": "AF3.3 / AC5",
+  "title": "PostgreSQL 16.6 Concurrency, Lock Ordering, At-Rest Privacy & Non-Cascading DP-2 Verification",
+  "postgres_version": "PostgreSQL 16.6 (portable binaries at .superpowers/pgsql16/pgsql/bin)",
+  "alembic_head": "a4d7e2b9c5f1",
+  "test_suites": [
+    {
+      "command": ".\\.venv\\Scripts\\python.exe -m pytest -m postgres tests/test_postgres_integration.py tests/test_postgres_axo_history_migration.py tests/test_database_safety_closure.py tests/test_personal_library_concurrency_pg.py -v",
+      "passed": 10,
+      "failed": 0,
+      "deselected": 9,
+      "skipped": 0,
+      "warnings": 2,
+      "duration_seconds": 133.54,
+      "tests": [
+        "tests/test_postgres_integration.py::test_postgres_migrate_persist_reconnect",
+        "tests/test_postgres_integration.py::test_postgres_admin_audit_log_32bit_and_schema_guard",
+        "tests/test_postgres_integration.py::test_postgres_upgrade_rehearsal_c7e3a1f9d2b4_to_sharing",
+        "tests/test_postgres_axo_history_migration.py::test_axo_migrations_and_history_api_on_postgres",
+        "tests/test_database_safety_closure.py::test_b4_postgres16_full_matrix_and_mid_migration_atomic_rollback",
+        "tests/test_personal_library_concurrency_pg.py::test_ac5_headers_solid_family_inference_and_cross_account_isolation",
+        "tests/test_personal_library_concurrency_pg.py::test_ac5_controlled_save_vs_revoke_race_and_admin_teacher_delete_at_rest_scrub",
+        "tests/test_personal_library_concurrency_pg.py::test_ac5_save_unsave_vs_lru_delete_and_rename_reopen_races",
+        "tests/test_personal_library_concurrency_pg.py::test_ac5_capacity_99_100_101_duplicate_retry_and_admin_delete_race",
+        "tests/test_personal_library_concurrency_pg.py::test_af3_new_dp2_history_delete_concurrency_matrix"
+      ]
+    },
+    {
+      "command": ".\\.venv\\Scripts\\python.exe -m pytest tests/test_auth_api.py tests/test_auth_account_recovery.py tests/test_auth_otp_security.py tests/test_account_lifecycle_regression.py tests/test_admin_bulk_actions.py tests/test_admin_notifications_and_activation.py tests/test_v28_admin_account.py tests/test_analysis_usage_ledger.py tests/test_guest_trial.py tests/test_kdf_cost.py tests/test_learning_history_api.py tests/test_simulation_sharing.py tests/test_migration_drift.py tests/test_deployment_security.py tests/test_db_ownership.py tests/test_database_safety_closure.py tests/test_personal_library.py -q",
+      "passed": 204,
+      "failed": 0,
+      "deselected": 1,
+      "skipped": 0,
+      "warnings": 3,
+      "duration_seconds": 672.12
+    }
+  ],
+  "verified_scenarios": [
+    "No-cache and search-engine exclusion headers on /api/library/saved*: Cache-Control no-store, Pragma no-cache, X-Robots-Tag noindex, nofollow, X-Content-Type-Options nosniff",
+    "AE6 solid_family 7-family inference (cube, prism, pyramid, sphere, cylinder, cone, neutral) including explicit lap phuong / cube-coordinate precedence over PRISM_LIKE and shared snapshot fallback",
+    "Cross-account isolation (404/403 IDOR prevention on saved item read/open/unsave and non-owner share/history saves)",
+    "Save vs Revoke race with FOR SHARE / FOR UPDATE serialization: either cleanly 410 SHARE_REVOKED or 201 followed by atomic scrub leaving zero non-empty title_snapshot, simulation_id, or share snapshot data at rest in saved_simulations",
+    "Admin delete Teacher cleanup (delete_shares_for_user scrubs saved_simulations references in ascending id lock order before deleting share rows -> zero title/metadata leaks at rest on Student's library)",
+    "Save/Unsave vs History LRU 30-item pruning under lock_user_for_library_mutation: saved or hidden referenced personal_history stays protected and unreferenced rows are reclaimed cleanly",
+    "AE1 / New DP-2 Non-Cascading History Deletion & PG16.6 Concurrency (test_af3_new_dp2_history_delete_concurrency_matrix): history delete sets history_hidden_at when saved/shared references exist, hides history from GET /api/history, preserves SavedSimulation + active SharedSimulation, reuses hidden key on re-save, and hard-deletes hidden rows when saved/share references clear without 40P01 deadlocks",
+    "DP-4 Capacity 99 -> 100 concurrent barrier (strictly 1x 201 and 1x 409 LIBRARY_LIMIT_REACHED), 101st save 409 without auto-eviction, idempotent duplicate 200 alreadySaved=true, unavailable/revoked card consuming slot until explicitly removed (unsave frees slot -> 201), independent per-user limits",
+    "Parallel 4-thread duplicate save idempotency (strictly 1 DB row) and transient pre-commit OperationalError retry recovery",
+    "Admin delete Student concurrently with Student history/library mutations: lock hierarchy users -> shared_simulations -> saved_simulations + lock_user_for_library_mutation active-user check returns 401/404 with zero 40P01 deadlocks, zero 5xx IntegrityError, and zero orphan rows"
+  ]
+}
