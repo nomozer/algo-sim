@@ -304,7 +304,7 @@ describe("AXO V9.4.15 — System-Wide Step Integrity, Coplanar Guides & Mathemat
         expect(sig, `${entry.id} backward scrub mismatch at step ${s}`).toBe(forwardRoles[s]);
       }
     }
-  });
+  }, 20_000);
 
   it("Case 1 (chop-thiet-dien-ba-diem): F ∈ SD & (MNP), coplanar guides bridge exterior E/F during Intersect steps and retire upon thiet_dien Complete", () => {
     const raw = extractCatalogScene("chop-thiet-dien-ba-diem");

@@ -938,10 +938,10 @@ class GlobalBudgetLedger:
 
 
 def _pilot_budget(approval: dict[str, Any], global_budget: GlobalBudgetLedger | None = None):
-    from app.ai import gemini
+    from app.ai import api_budget
     from app.ai.telemetry import usage_report
 
-    class TwoTierBudget(gemini.ApiBudget):
+    class TwoTierBudget(api_budget.ApiBudget):
         def __init__(self) -> None:
             super().__init__(max_api_calls=int(approval["max_requests"]))
             self.spent_before_arm = 0.0
@@ -968,7 +968,7 @@ def _pilot_budget(approval: dict[str, Any], global_budget: GlobalBudgetLedger | 
                 self.http_requests -= 1                     # blocked before wire send: 0 bytes left the process
                 self._pending_request_counted = False
             self.aborted, self.stop_reason = True, reason
-            raise gemini.BudgetExceeded(message)
+            raise api_budget.BudgetExceeded(message)
 
         def reserve(self, ceiling: float) -> None:
             pilot_projected = self.spent_before_arm + self.arm_upper() + ceiling
@@ -982,11 +982,11 @@ def _pilot_budget(approval: dict[str, Any], global_budget: GlobalBudgetLedger | 
         def note_request(self, is_retry: bool) -> None:
             if global_budget is not None and global_budget.requests_used + self.http_requests + 1 > global_budget.max_requests:
                 self.aborted, self.stop_reason = True, "GLOBAL_REQUEST_CAP"
-                raise gemini.BudgetExceeded("the next request would exceed global max_requests")
+                raise api_budget.BudgetExceeded("the next request would exceed global max_requests")
             try:
                 super().note_request(is_retry)
                 self._pending_request_counted = True
-            except gemini.BudgetExceeded:
+            except api_budget.BudgetExceeded:
                 self.stop_reason = self.stop_reason or "REQUEST_CAP"
                 raise
 
@@ -996,13 +996,12 @@ def _pilot_budget(approval: dict[str, Any], global_budget: GlobalBudgetLedger | 
 def _guard_pilot_sends(budget, approval: dict[str, Any], *, identity: dict[str, str], corpus_path: Path,
                        approval_path: Path | None = None, expected_approval_sha: str | None = None):
     import httpx
-    from app.ai import gemini
 
     sync_post, async_post = httpx.post, httpx.AsyncClient.post
     expected_url = f"https://generativelanguage.googleapis.com/v1beta/models/{approval['model']}:generateContent"
 
     def preflight_each_request(url: str, payload: Any) -> None:
-        if url != expected_url or gemini.MODEL != approval["model"]:
+        if url != expected_url or DELEGATED_AUTHORIZED_MODEL != approval["model"]:
             budget.abort_before_send("UNAUTHORIZED_ENDPOINT_OR_MODEL", "endpoint or model differs from approved model")
         if runtime_identity() != identity:
             budget.abort_before_send("IDENTITY_CHANGED", "runtime identity changed before request")
@@ -1059,8 +1058,7 @@ def evaluate(corpus_path: Path, out_path: Path, approval: dict[str, Any] | None,
     """`approval is None` ⇒ gold replay; otherwise live under the approved terms, re-checked against the exact corpus
     bytes run (the Owner decision and the environment are checked by `authorize_live`, the CLI's only live entry, and
     `live_transport` refuses every send unless ALLOW_LIVE_AI=1). Rows are flushed as they complete into a new file (never overwritten); a stop is reported, never hidden."""
-    from app.ai import gemini
-    from app.ai.function_calling import ProviderHTTPError
+    from app.ai import api_budget
     from app.ai.telemetry import reset_usage, usage_report
     from app.ai.typed_fact_next_extraction import ReplayExtractor, TransportExtractor
 
@@ -1090,7 +1088,7 @@ def evaluate(corpus_path: Path, out_path: Path, approval: dict[str, Any] | None,
           "corpus_sha256": sha256_bytes(corpus_bytes),
           "runtime_identity": identity})
     budget = _pilot_budget(approval, global_budget) if live else None
-    gemini.set_budget(budget)
+    api_budget.set_budget(budget)
     undo_guard = (_guard_pilot_sends(budget, approval, identity=identity, corpus_path=corpus_path,
                                      approval_path=approval_path, expected_approval_sha=expected_approval_sha)
                   if live else (lambda: None))
@@ -1123,8 +1121,9 @@ def evaluate(corpus_path: Path, out_path: Path, approval: dict[str, Any] | None,
                         nonlocal provider_http_stop
                         try:
                             return inner_send(req)
-                        except ProviderHTTPError as http_err:
-                            provider_http_stop = _classify_provider_http_stop(http_err.status_code, http_err.body)
+                        except Exception as http_err:
+                            if hasattr(http_err, "status_code") and hasattr(http_err, "body"):
+                                provider_http_stop = _classify_provider_http_stop(http_err.status_code, http_err.body)
                             raise
 
                     extractor = TransportExtractor(tracked_send)
@@ -1191,7 +1190,7 @@ def evaluate(corpus_path: Path, out_path: Path, approval: dict[str, Any] | None,
         if in_arm and budget is not None:
             spent += budget.arm_upper()
         undo_guard()
-        gemini.set_budget(None)
+        api_budget.set_budget(None)
         if global_budget is not None and budget is not None:
             global_budget.finish_pilot(study, budget.http_requests, spent)
         score = _score([{"case_id": r["case_id"], "expected": r["expected"],
@@ -1310,7 +1309,6 @@ def run_delegated_c21_suite(
     """C21 automatic sequence: Preflight -> Paid-Project Gate -> K-1 -> S-2 -> R-1 under two-tier caps. A later
     campaign (`campaign_id`) may run a canary (`only_case_ids`) and then the full suite reusing the canary rows
     (`reuse_rows_from`) under the canary's carried ledger (`carry_ledger`)."""
-    from app.ai import gemini
     from app.ai.route_policy import route_policy_snapshot
 
     repo_cwd = git_cwd or BACKEND.parent
@@ -1318,7 +1316,7 @@ def run_delegated_c21_suite(
     if tuple(specs) != DELEGATED_SUITE_ORDER:
         raise LiveRefused(f"delegated suite order must be {DELEGATED_SUITE_ORDER}")
     ident = runtime_identity()
-    if ident["model"] != DELEGATED_AUTHORIZED_MODEL or gemini.MODEL != DELEGATED_AUTHORIZED_MODEL:
+    if ident["model"] != DELEGATED_AUTHORIZED_MODEL:
         raise LiveRefused(f"runtime model is not {DELEGATED_AUTHORIZED_MODEL}")
     if route_policy_snapshot({}).default_route_mode != "HYBRID":
         raise LiveRefused("production default mode is not HYBRID")

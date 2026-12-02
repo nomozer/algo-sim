@@ -1,0 +1,640 @@
+{
+ "host": {
+  "platform": "win32",
+  "python": "3.12.10",
+  "cpu_count": 12
+ },
+ "server": "1 uvicorn process, default AnyIO threadpool (40)",
+ "route": "POST /api/simulation/construction/analyze-text (local parser + product engine R1+O2)",
+ "texts": 41,
+ "per_client": 8,
+ "cells": [
+  {
+   "capacity": 1,
+   "clients": 0,
+   "idle_light_route_ms": {
+    "health": {
+     "p50": 25.8,
+     "p95": 41.4,
+     "max": 48.4
+    },
+    "me": {
+     "p50": 2.3,
+     "p95": 3.9,
+     "max": 17.6
+    }
+   },
+   "server_peak_working_set_mb_after_all_cells_of_this_k": 4.6,
+   "server_boot_s": 4.09
+  },
+  {
+   "capacity": 1,
+   "clients": 1,
+   "requests": 8,
+   "wall_s": 1.657,
+   "served_or_refused_200_422": 8,
+   "rejected_503": 0,
+   "other_status": [],
+   "rejected_reason_codes": [],
+   "accepted_throughput_rps": 4.83,
+   "accepted_latency_ms": {
+    "p50": 117.5,
+    "p95": 482.7,
+    "max": 482.7
+   },
+   "rejection_latency_ms_p95": null,
+   "light_route_ms": {
+    "health": {
+     "p50": 400.1,
+     "p95": 468.0,
+     "max": 468.0,
+     "n": 3
+    },
+    "me": {
+     "p50": 40.4,
+     "p95": 94.3,
+     "max": 94.3,
+     "n": 3
+    }
+   },
+   "recovery_first_request": {
+    "status": 200,
+    "ms": 598.5
+   },
+   "server_peak_working_set_mb_after_all_cells_of_this_k": 4.6,
+   "server_boot_s": 4.09
+  },
+  {
+   "capacity": 1,
+   "clients": 2,
+   "requests": 16,
+   "wall_s": 1.289,
+   "served_or_refused_200_422": 8,
+   "rejected_503": 8,
+   "other_status": [],
+   "rejected_reason_codes": [
+    "CONSTRUCTION_CAPACITY_EXHAUSTED"
+   ],
+   "accepted_throughput_rps": 6.2,
+   "accepted_latency_ms": {
+    "p50": 138.1,
+    "p95": 306.9,
+    "max": 306.9
+   },
+   "rejection_latency_ms_p95": 91.0,
+   "light_route_ms": {
+    "health": {
+     "p50": 142.3,
+     "p95": 735.1,
+     "max": 735.1,
+     "n": 2
+    },
+    "me": {
+     "p50": 2.2,
+     "p95": 83.1,
+     "max": 83.1,
+     "n": 2
+    }
+   },
+   "recovery_first_request": {
+    "status": 200,
+    "ms": 631.5
+   },
+   "server_peak_working_set_mb_after_all_cells_of_this_k": 4.6,
+   "server_boot_s": 4.09
+  },
+  {
+   "capacity": 1,
+   "clients": 4,
+   "requests": 32,
+   "wall_s": 1.802,
+   "served_or_refused_200_422": 7,
+   "rejected_503": 25,
+   "other_status": [],
+   "rejected_reason_codes": [
+    "CONSTRUCTION_CAPACITY_EXHAUSTED"
+   ],
+   "accepted_throughput_rps": 3.88,
+   "accepted_latency_ms": {
+    "p50": 232.4,
+    "p95": 545.6,
+    "max": 545.6
+   },
+   "rejection_latency_ms_p95": 163.2,
+   "light_route_ms": {
+    "health": {
+     "p50": 356.0,
+     "p95": 863.2,
+     "max": 863.2,
+     "n": 2
+    },
+    "me": {
+     "p50": 2.3,
+     "p95": 204.8,
+     "max": 204.8,
+     "n": 2
+    }
+   },
+   "recovery_first_request": {
+    "status": 200,
+    "ms": 776.2
+   },
+   "server_peak_working_set_mb_after_all_cells_of_this_k": 4.6,
+   "server_boot_s": 4.09
+  },
+  {
+   "capacity": 1,
+   "clients": 8,
+   "requests": 64,
+   "wall_s": 2.363,
+   "served_or_refused_200_422": 19,
+   "rejected_503": 45,
+   "other_status": [],
+   "rejected_reason_codes": [
+    "CONSTRUCTION_CAPACITY_EXHAUSTED"
+   ],
+   "accepted_throughput_rps": 8.04,
+   "accepted_latency_ms": {
+    "p50": 252.9,
+    "p95": 381.6,
+    "max": 418.4
+   },
+   "rejection_latency_ms_p95": 279.5,
+   "light_route_ms": {
+    "health": {
+     "p50": 687.4,
+     "p95": 879.1,
+     "max": 879.1,
+     "n": 2
+    },
+    "me": {
+     "p50": 3.0,
+     "p95": 270.4,
+     "max": 270.4,
+     "n": 2
+    }
+   },
+   "recovery_first_request": {
+    "status": 200,
+    "ms": 641.5
+   },
+   "server_peak_working_set_mb_after_all_cells_of_this_k": 4.6,
+   "server_boot_s": 4.09
+  },
+  {
+   "capacity": 1,
+   "clients": 16,
+   "requests": 128,
+   "wall_s": 4.734,
+   "served_or_refused_200_422": 24,
+   "rejected_503": 104,
+   "other_status": [],
+   "rejected_reason_codes": [
+    "CONSTRUCTION_CAPACITY_EXHAUSTED"
+   ],
+   "accepted_throughput_rps": 5.07,
+   "accepted_latency_ms": {
+    "p50": 549.8,
+    "p95": 1013.4,
+    "max": 1108.4
+   },
+   "rejection_latency_ms_p95": 679.6,
+   "light_route_ms": {
+    "health": {
+     "p50": 801.2,
+     "p95": 1525.2,
+     "max": 1525.2,
+     "n": 3
+    },
+    "me": {
+     "p50": 498.2,
+     "p95": 616.8,
+     "max": 616.8,
+     "n": 3
+    }
+   },
+   "recovery_first_request": {
+    "status": 200,
+    "ms": 642.7
+   },
+   "server_peak_working_set_mb_after_all_cells_of_this_k": 4.6,
+   "server_boot_s": 4.09
+  },
+  {
+   "capacity": 2,
+   "clients": 0,
+   "idle_light_route_ms": {
+    "health": {
+     "p50": 19.5,
+     "p95": 37.0,
+     "max": 52.4
+    },
+    "me": {
+     "p50": 2.8,
+     "p95": 4.3,
+     "max": 8.0
+    }
+   },
+   "server_peak_working_set_mb_after_all_cells_of_this_k": 4.6,
+   "server_boot_s": 3.94
+  },
+  {
+   "capacity": 2,
+   "clients": 1,
+   "requests": 8,
+   "wall_s": 1.625,
+   "served_or_refused_200_422": 8,
+   "rejected_503": 0,
+   "other_status": [],
+   "rejected_reason_codes": [],
+   "accepted_throughput_rps": 4.92,
+   "accepted_latency_ms": {
+    "p50": 108.4,
+    "p95": 473.2,
+    "max": 473.2
+   },
+   "rejection_latency_ms_p95": null,
+   "light_route_ms": {
+    "health": {
+     "p50": 411.6,
+     "p95": 427.8,
+     "max": 427.8,
+     "n": 3
+    },
+    "me": {
+     "p50": 46.9,
+     "p95": 55.6,
+     "max": 55.6,
+     "n": 3
+    }
+   },
+   "recovery_first_request": {
+    "status": 200,
+    "ms": 567.6
+   },
+   "server_peak_working_set_mb_after_all_cells_of_this_k": 4.6,
+   "server_boot_s": 3.94
+  },
+  {
+   "capacity": 2,
+   "clients": 2,
+   "requests": 16,
+   "wall_s": 2.458,
+   "served_or_refused_200_422": 16,
+   "rejected_503": 0,
+   "other_status": [],
+   "rejected_reason_codes": [],
+   "accepted_throughput_rps": 6.51,
+   "accepted_latency_ms": {
+    "p50": 223.1,
+    "p95": 300.9,
+    "max": 917.1
+   },
+   "rejection_latency_ms_p95": null,
+   "light_route_ms": {
+    "health": {
+     "p50": 441.3,
+     "p95": 1221.6,
+     "max": 1221.6,
+     "n": 3
+    },
+    "me": {
+     "p50": 75.3,
+     "p95": 158.7,
+     "max": 158.7,
+     "n": 3
+    }
+   },
+   "recovery_first_request": {
+    "status": 200,
+    "ms": 565.4
+   },
+   "server_peak_working_set_mb_after_all_cells_of_this_k": 4.6,
+   "server_boot_s": 3.94
+  },
+  {
+   "capacity": 2,
+   "clients": 4,
+   "requests": 32,
+   "wall_s": 3.438,
+   "served_or_refused_200_422": 20,
+   "rejected_503": 12,
+   "other_status": [],
+   "rejected_reason_codes": [
+    "CONSTRUCTION_CAPACITY_EXHAUSTED"
+   ],
+   "accepted_throughput_rps": 5.82,
+   "accepted_latency_ms": {
+    "p50": 321.5,
+    "p95": 829.3,
+    "max": 1181.3
+   },
+   "rejection_latency_ms_p95": 284.3,
+   "light_route_ms": {
+    "health": {
+     "p50": 554.1,
+     "p95": 1485.4,
+     "max": 1485.4,
+     "n": 3
+    },
+    "me": {
+     "p50": 282.1,
+     "p95": 306.8,
+     "max": 306.8,
+     "n": 3
+    }
+   },
+   "recovery_first_request": {
+    "status": 200,
+    "ms": 605.1
+   },
+   "server_peak_working_set_mb_after_all_cells_of_this_k": 4.6,
+   "server_boot_s": 3.94
+  },
+  {
+   "capacity": 2,
+   "clients": 8,
+   "requests": 64,
+   "wall_s": 3.906,
+   "served_or_refused_200_422": 36,
+   "rejected_503": 28,
+   "other_status": [],
+   "rejected_reason_codes": [
+    "CONSTRUCTION_CAPACITY_EXHAUSTED"
+   ],
+   "accepted_throughput_rps": 9.22,
+   "accepted_latency_ms": {
+    "p50": 459.6,
+    "p95": 645.4,
+    "max": 666.5
+   },
+   "rejection_latency_ms_p95": 429.1,
+   "light_route_ms": {
+    "health": {
+     "p50": 1331.7,
+     "p95": 1525.8,
+     "max": 1525.8,
+     "n": 2
+    },
+    "me": {
+     "p50": 184.6,
+     "p95": 326.4,
+     "max": 326.4,
+     "n": 2
+    }
+   },
+   "recovery_first_request": {
+    "status": 200,
+    "ms": 824.3
+   },
+   "server_peak_working_set_mb_after_all_cells_of_this_k": 4.6,
+   "server_boot_s": 3.94
+  },
+  {
+   "capacity": 2,
+   "clients": 16,
+   "requests": 128,
+   "wall_s": 7.899,
+   "served_or_refused_200_422": 49,
+   "rejected_503": 79,
+   "other_status": [],
+   "rejected_reason_codes": [
+    "CONSTRUCTION_CAPACITY_EXHAUSTED"
+   ],
+   "accepted_throughput_rps": 6.2,
+   "accepted_latency_ms": {
+    "p50": 1015.1,
+    "p95": 1577.5,
+    "max": 1834.1
+   },
+   "rejection_latency_ms_p95": 1022.5,
+   "light_route_ms": {
+    "health": {
+     "p50": 1537.6,
+     "p95": 2266.1,
+     "max": 2266.1,
+     "n": 3
+    },
+    "me": {
+     "p50": 905.2,
+     "p95": 1316.9,
+     "max": 1316.9,
+     "n": 3
+    }
+   },
+   "recovery_first_request": {
+    "status": 200,
+    "ms": 740.3
+   },
+   "server_peak_working_set_mb_after_all_cells_of_this_k": 4.6,
+   "server_boot_s": 3.94
+  },
+  {
+   "capacity": 4,
+   "clients": 0,
+   "idle_light_route_ms": {
+    "health": {
+     "p50": 22.8,
+     "p95": 33.9,
+     "max": 45.4
+    },
+    "me": {
+     "p50": 3.0,
+     "p95": 5.4,
+     "max": 7.5
+    }
+   },
+   "server_peak_working_set_mb_after_all_cells_of_this_k": 4.6,
+   "server_boot_s": 3.81
+  },
+  {
+   "capacity": 4,
+   "clients": 1,
+   "requests": 8,
+   "wall_s": 1.602,
+   "served_or_refused_200_422": 8,
+   "rejected_503": 0,
+   "other_status": [],
+   "rejected_reason_codes": [],
+   "accepted_throughput_rps": 4.99,
+   "accepted_latency_ms": {
+    "p50": 117.2,
+    "p95": 455.3,
+    "max": 455.3
+   },
+   "rejection_latency_ms_p95": null,
+   "light_route_ms": {
+    "health": {
+     "p50": 385.7,
+     "p95": 464.5,
+     "max": 464.5,
+     "n": 3
+    },
+    "me": {
+     "p50": 33.9,
+     "p95": 69.9,
+     "max": 69.9,
+     "n": 3
+    }
+   },
+   "recovery_first_request": {
+    "status": 200,
+    "ms": 574.8
+   },
+   "server_peak_working_set_mb_after_all_cells_of_this_k": 4.6,
+   "server_boot_s": 3.81
+  },
+  {
+   "capacity": 4,
+   "clients": 2,
+   "requests": 16,
+   "wall_s": 2.42,
+   "served_or_refused_200_422": 16,
+   "rejected_503": 0,
+   "other_status": [],
+   "rejected_reason_codes": [],
+   "accepted_throughput_rps": 6.61,
+   "accepted_latency_ms": {
+    "p50": 199.5,
+    "p95": 362.5,
+    "max": 1024.7
+   },
+   "rejection_latency_ms_p95": null,
+   "light_route_ms": {
+    "health": {
+     "p50": 534.4,
+     "p95": 1378.0,
+     "max": 1378.0,
+     "n": 2
+    },
+    "me": {
+     "p50": 2.1,
+     "p95": 200.2,
+     "max": 200.2,
+     "n": 2
+    }
+   },
+   "recovery_first_request": {
+    "status": 200,
+    "ms": 691.0
+   },
+   "server_peak_working_set_mb_after_all_cells_of_this_k": 4.6,
+   "server_boot_s": 3.81
+  },
+  {
+   "capacity": 4,
+   "clients": 4,
+   "requests": 32,
+   "wall_s": 5.027,
+   "served_or_refused_200_422": 32,
+   "rejected_503": 0,
+   "other_status": [],
+   "rejected_reason_codes": [],
+   "accepted_throughput_rps": 6.37,
+   "accepted_latency_ms": {
+    "p50": 440.4,
+    "p95": 959.9,
+    "max": 1556.5
+   },
+   "rejection_latency_ms_p95": null,
+   "light_route_ms": {
+    "health": {
+     "p50": 1855.7,
+     "p95": 1943.6,
+     "max": 1943.6,
+     "n": 3
+    },
+    "me": {
+     "p50": 185.8,
+     "p95": 348.6,
+     "max": 348.6,
+     "n": 3
+    }
+   },
+   "recovery_first_request": {
+    "status": 200,
+    "ms": 653.8
+   },
+   "server_peak_working_set_mb_after_all_cells_of_this_k": 4.6,
+   "server_boot_s": 3.81
+  },
+  {
+   "capacity": 4,
+   "clients": 8,
+   "requests": 64,
+   "wall_s": 6.513,
+   "served_or_refused_200_422": 51,
+   "rejected_503": 13,
+   "other_status": [],
+   "rejected_reason_codes": [
+    "CONSTRUCTION_CAPACITY_EXHAUSTED"
+   ],
+   "accepted_throughput_rps": 7.83,
+   "accepted_latency_ms": {
+    "p50": 635.3,
+    "p95": 1525.8,
+    "max": 2382.5
+   },
+   "rejection_latency_ms_p95": 534.9,
+   "light_route_ms": {
+    "health": {
+     "p50": 2126.7,
+     "p95": 2341.3,
+     "max": 2341.3,
+     "n": 4
+    },
+    "me": {
+     "p50": 364.3,
+     "p95": 692.7,
+     "max": 692.7,
+     "n": 4
+    }
+   },
+   "recovery_first_request": {
+    "status": 200,
+    "ms": 582.7
+   },
+   "server_peak_working_set_mb_after_all_cells_of_this_k": 4.6,
+   "server_boot_s": 3.81
+  },
+  {
+   "capacity": 4,
+   "clients": 16,
+   "requests": 128,
+   "wall_s": 12.55,
+   "served_or_refused_200_422": 92,
+   "rejected_503": 36,
+   "other_status": [],
+   "rejected_reason_codes": [
+    "CONSTRUCTION_CAPACITY_EXHAUSTED"
+   ],
+   "accepted_throughput_rps": 7.33,
+   "accepted_latency_ms": {
+    "p50": 1411.8,
+    "p95": 2267.2,
+    "max": 2699.7
+   },
+   "rejection_latency_ms_p95": 1278.5,
+   "light_route_ms": {
+    "health": {
+     "p50": 2640.0,
+     "p95": 3145.8,
+     "max": 3145.8,
+     "n": 3
+    },
+    "me": {
+     "p50": 1366.6,
+     "p95": 1576.9,
+     "max": 1576.9,
+     "n": 3
+    }
+   },
+   "recovery_first_request": {
+    "status": 200,
+    "ms": 570.7
+   },
+   "server_peak_working_set_mb_after_all_cells_of_this_k": 4.6,
+   "server_boot_s": 3.81
+  }
+ ]
+}

@@ -1,0 +1,94 @@
+{
+  "schema_version": "axo-integrated-acceptance-report/2",
+  "generated_at_utc": "2026-12-01T02:23:30Z",
+  "campaign": "COORDINATED GEOMETRY INTEGRATION & LEARNABLE CONSTRUCTION POLICY DEVELOPMENT",
+  "external_ai_calls": 0,
+  "allow_live_ai": 0,
+  "EXTERNAL_INDEPENDENT_VALIDATION": "NOT_MEASURED",
+  "honest_validation_boundary": "Local-native acceptance proves mathematical correctness via Exact Kernel, algebraic L0-L4 proofs, separated local benchmarks (D-144, Unseen-40, lfa_nf_12), and Chromium WebGL/Scene3D E2E with 0 external AI calls. Independent external H-1 comparison remains NOT_MEASURED.",
+  "runtime_defaults": {
+    "HYBRID_ROUTE_MODE": "local-only-scoped",
+    "AXO_DYNAMIC_CONSTRUCTION_MODE": "experimental",
+    "AXO_CONSTRUCTION_SEARCH_ENGINE": "optimized",
+    "AXO_CONSTRUCTION_EXECUTION": "process",
+    "AXO_MODEL2_ADVISOR_MODE": "off"
+  },
+  "separated_denominators": {
+    "d_144": {
+      "total": 144,
+      "positive_total": 100,
+      "positive_served_correct": 97,
+      "primary_positive_served_correct": 72,
+      "holdout_positive_served_correct": 25,
+      "negative_total": 44,
+      "negative_safe_refusal": 44,
+      "wrong_served": 0,
+      "dc_attached_total": 74,
+      "dc_valid_rate": 1.0,
+      "pure_curved_solids_hallucinated_dc": 0,
+      "graduated_hosted_polyhedron_spheres_with_dc": 7,
+      "slm_invoked": 19,
+      "remaining_failures": ["ln_064", "ln_082", "ln_094"],
+      "axov9_gguf_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "model1_semantic_fingerprint": "8129b912212974e72b0327fc273d0edb4c9dbaa0ea5dafa05199d0866d889cba"
+    },
+    "unseen_40": {
+      "total": 40,
+      "positive_total": 30,
+      "positive_served_correct": 30,
+      "negative_total": 10,
+      "negative_safe_refusal": 10,
+      "wrong_served": 0,
+      "dc_attached": 23,
+      "slm_invoked": 5,
+      "remaining_failures": [],
+      "note": "Closed uf_18 (25a/6 with EQUIVALENT DC) raised positive pass rate from 29/30 at Candidate 163 to 30/30 + 10/10."
+    },
+    "lfa_nf_12": {
+      "total": 12,
+      "passed": 12
+    },
+    "phase_d_soundness_closure": {
+      "dynamic_circumsphere_cases_closed": 10,
+      "closed_case_ids": ["S4-06", "S4-07", "DEV-23", "EV-31", "EV-32", "AUD-C02", "AUD-C03", "AUD-C04", "AUD-C06", "uf_18"],
+      "probe_graduated_case": "cs.neg.non_euclidean_equilateral_base (4/3)",
+      "coincident_planes_refusal": "DEV-26 (CONTAINED_INFINITE_INTERSECTION)",
+      "intersecting_planes_parity": ["S3-06", "DEV-25", "EV-33", "AUD-D08"]
+    },
+    "chromium_playwright_webgl_e2e": {
+      "schema_version": "phase-k-playwright-17flows/1",
+      "route_mode": "local-only-scoped",
+      "allow_live_ai": 0,
+      "web_port": 4185,
+      "api_port": 18785,
+      "flows_passed": 17,
+      "flows_total": 17,
+      "page_errors_count": 0,
+      "console_errors_before_503_flow": 0,
+      "http_5xx_before_503_flow": 0,
+      "external_ai_api_calls": 0,
+      "external_font_cdn_requests_count": 10,
+      "external_font_cdn_note": "Static Inter webfont CSS/woff2 referenced by frontend/index.html; 0 external AI/model API calls.",
+      "verified_flows": [
+        "flow_01_boot_and_session (clean composer boot)",
+        "flow_02_parser_served_and_answer (a√2)",
+        "flow_03_scene3d_canvas_rendered (735x862 SwiftShader WebGL canvas)",
+        "flow_04_construction_step_controls (Bước 6/6 toolbar Next/Prev)",
+        "flow_05_multiplan_switcher (3 alternative plans, option toggle)",
+        "flow_06_multigoal_cube_served (q1=27, q2=3√3)",
+        "flow_07_model1_slm_served (LOCAL_SLM_GROUNDED q1=9/2)",
+        "flow_08_cache_hit_replay (x-algosim-cache=hit)",
+        "flow_09_edited_problem_recompute (q1=12)",
+        "flow_10_missing_dimension_refusal (MISSING_DIMENSION / insufficient_specification)",
+        "flow_11_contradictory_refusal (INCONSISTENT_FACTS)",
+        "flow_12_cmr_proof_refusal (OUT_OF_SCOPE)",
+        "flow_13_conditional_guard_refusal (SOURCE_OBJECT_MISMATCH)",
+        "flow_14_out_of_scope_refusal (gate_out_of_scope / out_of_scope)",
+        "flow_15_empty_input_guard (send disabled on whitespace)",
+        "flow_16_closed_s406_circumsphere_served (9πa², DC EQUIVALENT, 3 plans, WebGL canvas)",
+        "flow_17_503_infrastructure_banner (synthetic 503 LIVE_AI_DISABLED without pageError)"
+      ]
+    }
+  },
+  "overall_status": "PASS_LOCAL_NATIVE_WITH_NOT_MEASURED_H1"
+}

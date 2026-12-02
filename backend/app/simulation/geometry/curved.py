@@ -52,7 +52,7 @@ mã nói *"khối hỏng"*.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from fractions import Fraction
 from typing import Any, Callable, Optional, Sequence
 
@@ -350,6 +350,7 @@ class CurvedSolid:
     #: không có liên kết với đề. Cột này là thứ `simulation_state` đọc để đánh
     #: dấu `presentation_only`, nên nó phải nói đúng nguồn gốc.
     pose_canonical: bool = False
+    _radius_sq_cache: Fraction = field(init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
         kc = KHOI_CONG.get(self.kind)
@@ -395,6 +396,14 @@ class CurvedSolid:
                 raise GeometryError(
                     ERR_KHOI_CONG_HONG,
                     f"{kc.danh_tu.lower()} chỉ cần tâm và một điểm trên mặt")
+            r_sq = self.radius_sq_khai if self.radius_sq_khai is not None else _m.dot(
+                self.rim_point - self.anchor, self.rim_point - self.anchor  # type: ignore[operator]
+            )
+            if r_sq <= 0:
+                raise GeometryError(
+                    ERR_BAN_KINH_NGOAI_MIEN,
+                    f"{kc.danh_tu.lower()}: bán kính² = {r_sq} phải dương")
+            object.__setattr__(self, "_radius_sq_cache", r_sq)
             return
         # Trục do ĐÚNG MỘT trong hai xác định: một điểm thứ hai đã dựng, hoặc
         # một chiều cao vô hướng truy được về đề. Cho cả hai là mở đường cho
@@ -405,6 +414,10 @@ class CurvedSolid:
                 f"{kc.danh_tu.lower()}: trục phải do ĐÚNG MỘT trong hai xác "
                 f"định — {kc.vai_dinh}, hoặc chiều cao khai thẳng")
         if self.apex_or_top is None:
+            r_sq = self.radius_sq_khai if self.radius_sq_khai is not None else _m.dot(
+                self.rim_point - self.anchor, self.rim_point - self.anchor  # type: ignore[operator]
+            )
+            object.__setattr__(self, "_radius_sq_cache", r_sq)
             return
         truc = self.apex_or_top - self.anchor
         # ② TRỤC KHÔNG SUY BIẾN — chiều cao 0 thì không có khối.
@@ -421,11 +434,15 @@ class CurvedSolid:
         #    Khai bằng bán kính thì bất biến này KHÔNG áp được và cũng không
         #    cần: không có điểm vành nào để lệch. Mặt đáy vẫn xác định duy nhất
         #    bởi (tâm ⊥ trục), y như trước.
-        if self.rim_point is not None and (self.rim_point - self.anchor).dot(truc) != 0:
+        if self.rim_point is not None and _m.dot(self.rim_point - self.anchor, truc) != 0:
             raise GeometryError(
                 ERR_KHOI_CONG_HONG,
                 f"{kc.danh_tu.lower()}: điểm trên vành KHÔNG nằm trong mặt đáy "
                 "— nó phải vuông góc với trục tại tâm đáy")
+        r_sq = self.radius_sq_khai if self.radius_sq_khai is not None else _m.dot(
+            self.rim_point - self.anchor, self.rim_point - self.anchor  # type: ignore[operator]
+        )
+        object.__setattr__(self, "_radius_sq_cache", r_sq)
 
     # ── tham số DẪN XUẤT, chính xác, không lưu trùng ──────────────────────
     @property
@@ -440,10 +457,7 @@ class CurvedSolid:
         đẻ ra hai đường tính — đó là điều kiện để `KHOI_CONG` vẫn là thẩm quyền
         duy nhất và không tầng nào mọc `if rim_point else`.
         """
-        if self.radius_sq_khai is not None:
-            return self.radius_sq_khai
-        v = self.rim_point - self.anchor
-        return v.dot(v)
+        return self._radius_sq_cache
 
     @property
     def truc(self) -> Vec3:
@@ -627,6 +641,7 @@ def intersect_plane_curved(s: CurvedSolid, pl: Plane3) -> Circle3:
     Mọi thứ khác **từ chối có mã**. Không xấp xỉ, không trả một đa giác gần
     đúng, không mượn mã lỗi của đa diện.
     """
+    _m.require_euclidean("intersect_plane_curved")
     if s.kind == "ball":
         return _giao_cau(s, pl)
     return _giao_tron_xoay(s, pl)
@@ -1039,6 +1054,7 @@ def intersect_plane_curved_ellipse(s: CurvedSolid, pl: Plane3) -> Ellipse3:
 
     So bằng bình phương ở cả hai đầu, nên chiều cao vô tỉ vẫn kiểm được.
     """
+    _m.require_euclidean("intersect_plane_curved_ellipse")
     kc = s.loai
     if s.kind == "cone":
         return _elip_non(s, pl)

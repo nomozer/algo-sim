@@ -1,0 +1,5469 @@
+{
+ "split": "accept3",
+ "measurement_class": "INTERNAL_PROSPECTIVE",
+ "external_independence": "NOT_MEASURED",
+ "summary": {
+  "tier_a": {
+   "problems": 120,
+   "status": {
+    "GOAL_VERIFIED": 114,
+    "SEARCH_RESOURCE_LIMIT": 1,
+    "NO_PLAN_FOUND_WITHIN_BUDGET": 5
+   },
+   "l0_l4_all_served": true,
+   "identical_to_R0_fixed": 120,
+   "r0_served_lost_by_product": [],
+   "engine": {
+    "optimized": 120
+   }
+  },
+  "negatives": {
+   "total": 360,
+   "by_mutation_status": {
+    "contradiction": {
+     "CONTRADICTORY_CONSTRAINTS": 120
+    },
+    "missing": {
+     "MISSING_PRECONDITION": 120
+    },
+    "degenerate": {
+     "CONTRADICTORY_CONSTRAINTS": 120
+    }
+   },
+   "served": []
+  },
+  "tier_c_offline": {
+   "eligible": 41,
+   "parse_status": {
+    "LOCAL_PARSE_COMPLETE": 37,
+    "LOCAL_PARSE_UNSUPPORTED": 4
+   },
+   "hybrid_status": {
+    "SERVED": 37
+   },
+   "attached": 34,
+   "attach_answer_mismatch": [],
+   "planner_vs_hybrid_disagreements": [
+    "accept3_F2_square_prism_006",
+    "accept3_F4_square_pyramid_perp_edge_003",
+    "accept3_F6_right_tri_pyramid_perp_edge_002"
+   ],
+   "planner_vs_hybrid_compared": 37
+  },
+  "WRONG_SERVED": 0,
+  "ATTACH_REFUSED_ON_TEXT_DISAGREEMENT": 3
+ },
+ "tier_a": [
+  {
+   "problem_id": "accept3_F1_cuboid_000",
+   "family": "F1_cuboid",
+   "goal_kinds": [
+    "distance_point_plane"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "2a"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F1_cuboid_001",
+   "family": "F1_cuboid",
+   "goal_kinds": [
+    "distance_point_plane"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "3a"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F1_cuboid_002",
+   "family": "F1_cuboid",
+   "goal_kinds": [
+    "segment_length",
+    "distance_skew_lines"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 3,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "a√13",
+    "q2": "3a√11/11"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F1_cuboid_003",
+   "family": "F1_cuboid",
+   "goal_kinds": [
+    "distance_point_plane"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "a√2"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F1_cuboid_004",
+   "family": "F1_cuboid",
+   "goal_kinds": [
+    "angle_line_plane"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "cos²=273/289"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F1_cuboid_005",
+   "family": "F1_cuboid",
+   "goal_kinds": [
+    "segment_length"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "4a"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F1_cuboid_006",
+   "family": "F1_cuboid",
+   "goal_kinds": [
+    "distance_point_plane"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "a√5/5"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F1_cuboid_007",
+   "family": "F1_cuboid",
+   "goal_kinds": [
+    "section_area"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "a²"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F2_square_prism_000",
+   "family": "F2_square_prism",
+   "goal_kinds": [
+    "distance_point_plane"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "2a"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F2_square_prism_001",
+   "family": "F2_square_prism",
+   "goal_kinds": [
+    "distance_point_plane"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 3,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "4a"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F2_square_prism_002",
+   "family": "F2_square_prism",
+   "goal_kinds": [
+    "section_area"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "16a²√2"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F2_square_prism_003",
+   "family": "F2_square_prism",
+   "goal_kinds": [
+    "distance_point_plane"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 3,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "2a"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F2_square_prism_004",
+   "family": "F2_square_prism",
+   "goal_kinds": [
+    "segment_length"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "a"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F2_square_prism_005",
+   "family": "F2_square_prism",
+   "goal_kinds": [
+    "angle_lines",
+    "angle_line_plane"
+   ],
+   "status": "SEARCH_RESOURCE_LIMIT",
+   "failure_code": "SEARCH_RESOURCE_LIMIT",
+   "plans": 0,
+   "l0_l4_all": true,
+   "answers": null,
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "SEARCH_RESOURCE_LIMIT",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F2_square_prism_006",
+   "family": "F2_square_prism",
+   "goal_kinds": [
+    "angle_plane_plane"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "90°"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F2_square_prism_007",
+   "family": "F2_square_prism",
+   "goal_kinds": [
+    "distance_skew_lines"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 3,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "5a√6/9"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_000",
+   "family": "F3_regular_tri_prism",
+   "goal_kinds": [
+    "polygon_area",
+    "angle_lines"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "4a²",
+    "q2": "cos²=49/100"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_001",
+   "family": "F3_regular_tri_prism",
+   "goal_kinds": [
+    "section_area"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "8a²"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_002",
+   "family": "F3_regular_tri_prism",
+   "goal_kinds": [
+    "angle_line_plane"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "cos²=16/19"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_003",
+   "family": "F3_regular_tri_prism",
+   "goal_kinds": [
+    "angle_lines"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "cos²=9/25"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_004",
+   "family": "F3_regular_tri_prism",
+   "goal_kinds": [
+    "angle_lines",
+    "section_area"
+   ],
+   "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+   "failure_code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+   "plans": 0,
+   "l0_l4_all": true,
+   "answers": null,
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_005",
+   "family": "F3_regular_tri_prism",
+   "goal_kinds": [
+    "angle_line_plane"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "cos²=13/25"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_006",
+   "family": "F3_regular_tri_prism",
+   "goal_kinds": [
+    "distance_point_line"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "4a√5/5"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_007",
+   "family": "F3_regular_tri_prism",
+   "goal_kinds": [
+    "distance_skew_lines"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 3,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "4a√57/19"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F4_square_pyramid_perp_edge_000",
+   "family": "F4_square_pyramid_perp_edge",
+   "goal_kinds": [
+    "section_area",
+    "distance_skew_lines"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 3,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "9a²",
+    "q2": "3a"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F4_square_pyramid_perp_edge_001",
+   "family": "F4_square_pyramid_perp_edge",
+   "goal_kinds": [
+    "angle_lines",
+    "distance_point_line"
+   ],
+   "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+   "failure_code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+   "plans": 0,
+   "l0_l4_all": true,
+   "answers": null,
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F4_square_pyramid_perp_edge_002",
+   "family": "F4_square_pyramid_perp_edge",
+   "goal_kinds": [
+    "distance_point_plane"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "3a√2/4"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F4_square_pyramid_perp_edge_003",
+   "family": "F4_square_pyramid_perp_edge",
+   "goal_kinds": [
+    "angle_plane_plane"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 2,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "45°"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F4_square_pyramid_perp_edge_004",
+   "family": "F4_square_pyramid_perp_edge",
+   "goal_kinds": [
+    "distance_point_line",
+    "solid_volume"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "2a√2",
+    "q2": "64a³/3"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F4_square_pyramid_perp_edge_005",
+   "family": "F4_square_pyramid_perp_edge",
+   "goal_kinds": [
+    "section_area"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "16a²"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F4_square_pyramid_perp_edge_006",
+   "family": "F4_square_pyramid_perp_edge",
+   "goal_kinds": [
+    "distance_point_line"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "2a"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F4_square_pyramid_perp_edge_007",
+   "family": "F4_square_pyramid_perp_edge",
+   "goal_kinds": [
+    "distance_point_plane"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "2a√5/5"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F5_rect_pyramid_perp_edge_000",
+   "family": "F5_rect_pyramid_perp_edge",
+   "goal_kinds": [
+    "angle_plane_plane"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "cos²=9/25"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F5_rect_pyramid_perp_edge_001",
+   "family": "F5_rect_pyramid_perp_edge",
+   "goal_kinds": [
+    "polygon_area"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "2a²√34"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F5_rect_pyramid_perp_edge_002",
+   "family": "F5_rect_pyramid_perp_edge",
+   "goal_kinds": [
+    "distance_point_plane"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 2,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "6a/5"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F5_rect_pyramid_perp_edge_003",
+   "family": "F5_rect_pyramid_perp_edge",
+   "goal_kinds": [
+    "solid_volume"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "32a³/3"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F5_rect_pyramid_perp_edge_004",
+   "family": "F5_rect_pyramid_perp_edge",
+   "goal_kinds": [
+    "segment_length"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "4a√2"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F5_rect_pyramid_perp_edge_005",
+   "family": "F5_rect_pyramid_perp_edge",
+   "goal_kinds": [
+    "distance_skew_lines",
+    "polygon_area"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 3,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "4a√5/5",
+    "q2": "4a²"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F5_rect_pyramid_perp_edge_006",
+   "family": "F5_rect_pyramid_perp_edge",
+   "goal_kinds": [
+    "distance_point_plane"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "3a/2"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F5_rect_pyramid_perp_edge_007",
+   "family": "F5_rect_pyramid_perp_edge",
+   "goal_kinds": [
+    "distance_skew_lines"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 3,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "3a√10/10"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F6_right_tri_pyramid_perp_edge_000",
+   "family": "F6_right_tri_pyramid_perp_edge",
+   "goal_kinds": [
+    "distance_skew_lines",
+    "angle_plane_plane"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 3,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "4a√33/33",
+    "q2": "90°"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F6_right_tri_pyramid_perp_edge_001",
+   "family": "F6_right_tri_pyramid_perp_edge",
+   "goal_kinds": [
+    "angle_line_plane"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "cos²=9/17"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F6_right_tri_pyramid_perp_edge_002",
+   "family": "F6_right_tri_pyramid_perp_edge",
+   "goal_kinds": [
+    "angle_plane_plane"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "90°"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F6_right_tri_pyramid_perp_edge_003",
+   "family": "F6_right_tri_pyramid_perp_edge",
+   "goal_kinds": [
+    "solid_volume"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "5a³/6"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F6_right_tri_pyramid_perp_edge_004",
+   "family": "F6_right_tri_pyramid_perp_edge",
+   "goal_kinds": [
+    "angle_plane_plane"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "cos²=1/26"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F6_right_tri_pyramid_perp_edge_005",
+   "family": "F6_right_tri_pyramid_perp_edge",
+   "goal_kinds": [
+    "angle_lines"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "cos²=1/27"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F6_right_tri_pyramid_perp_edge_006",
+   "family": "F6_right_tri_pyramid_perp_edge",
+   "goal_kinds": [
+    "segment_length"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "3a"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F6_right_tri_pyramid_perp_edge_007",
+   "family": "F6_right_tri_pyramid_perp_edge",
+   "goal_kinds": [
+    "polygon_area"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "10a²"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_000",
+   "family": "F7_equilateral_pyramid_perp_edge",
+   "goal_kinds": [
+    "angle_lines"
+   ],
+   "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+   "failure_code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+   "plans": 0,
+   "l0_l4_all": true,
+   "answers": null,
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_001",
+   "family": "F7_equilateral_pyramid_perp_edge",
+   "goal_kinds": [
+    "distance_skew_lines"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 3,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "a√3"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_002",
+   "family": "F7_equilateral_pyramid_perp_edge",
+   "goal_kinds": [
+    "polygon_area",
+    "solid_volume"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "8a²",
+    "q2": "8a³√3/3"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_003",
+   "family": "F7_equilateral_pyramid_perp_edge",
+   "goal_kinds": [
+    "distance_point_plane"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 2,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "5a/2"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_004",
+   "family": "F7_equilateral_pyramid_perp_edge",
+   "goal_kinds": [
+    "distance_skew_lines"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 3,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "15a√381/127"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_005",
+   "family": "F7_equilateral_pyramid_perp_edge",
+   "goal_kinds": [
+    "polygon_area",
+    "polygon_area"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "9a²√3/4",
+    "q2": "15a²/2"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_006",
+   "family": "F7_equilateral_pyramid_perp_edge",
+   "goal_kinds": [
+    "section_area"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "9a²√3/4"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_007",
+   "family": "F7_equilateral_pyramid_perp_edge",
+   "goal_kinds": [
+    "distance_skew_lines"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 3,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "3a√3/2"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F8_regular_square_pyramid_000",
+   "family": "F8_regular_square_pyramid",
+   "goal_kinds": [
+    "distance_point_line"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "3a√2/2"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F8_regular_square_pyramid_001",
+   "family": "F8_regular_square_pyramid",
+   "goal_kinds": [
+    "angle_plane_plane"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 2,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "cos²=169/225"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F8_regular_square_pyramid_002",
+   "family": "F8_regular_square_pyramid",
+   "goal_kinds": [
+    "solid_volume"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "9a³√14/2"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F8_regular_square_pyramid_003",
+   "family": "F8_regular_square_pyramid",
+   "goal_kinds": [
+    "distance_point_line",
+    "section_area"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "a√2",
+    "q2": "4a²"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F8_regular_square_pyramid_004",
+   "family": "F8_regular_square_pyramid",
+   "goal_kinds": [
+    "segment_length"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "2a"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F8_regular_square_pyramid_005",
+   "family": "F8_regular_square_pyramid",
+   "goal_kinds": [
+    "solid_volume"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "4a³√14/3"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F8_regular_square_pyramid_006",
+   "family": "F8_regular_square_pyramid",
+   "goal_kinds": [
+    "distance_skew_lines"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 3,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "4a√6/3"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F8_regular_square_pyramid_007",
+   "family": "F8_regular_square_pyramid",
+   "goal_kinds": [
+    "angle_plane_plane"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 2,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "90°"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F9_regular_tri_pyramid_000",
+   "family": "F9_regular_tri_pyramid",
+   "goal_kinds": [
+    "distance_point_line"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "a√3"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F9_regular_tri_pyramid_001",
+   "family": "F9_regular_tri_pyramid",
+   "goal_kinds": [
+    "segment_length"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "4a"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F9_regular_tri_pyramid_002",
+   "family": "F9_regular_tri_pyramid",
+   "goal_kinds": [
+    "angle_line_plane"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "cos²=1/12"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F9_regular_tri_pyramid_003",
+   "family": "F9_regular_tri_pyramid",
+   "goal_kinds": [
+    "angle_line_plane"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "cos²=1/3"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F9_regular_tri_pyramid_004",
+   "family": "F9_regular_tri_pyramid",
+   "goal_kinds": [
+    "angle_plane_plane",
+    "polygon_area"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 2,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "cos²=1/9",
+    "q2": "a²√3"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F9_regular_tri_pyramid_005",
+   "family": "F9_regular_tri_pyramid",
+   "goal_kinds": [
+    "distance_point_plane"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 2,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "a√6/3"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F9_regular_tri_pyramid_006",
+   "family": "F9_regular_tri_pyramid",
+   "goal_kinds": [
+    "distance_point_plane"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 2,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "2a√6/3"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F9_regular_tri_pyramid_007",
+   "family": "F9_regular_tri_pyramid",
+   "goal_kinds": [
+    "section_area"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "4a²√3"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_000",
+   "family": "F10_rhombus_pyramid_perp_edge",
+   "goal_kinds": [
+    "angle_lines"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "90°"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_001",
+   "family": "F10_rhombus_pyramid_perp_edge",
+   "goal_kinds": [
+    "section_area",
+    "angle_plane_plane"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 2,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "2a²√2",
+    "q2": "cos²=16/21"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_002",
+   "family": "F10_rhombus_pyramid_perp_edge",
+   "goal_kinds": [
+    "section_area"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "a²√5/2"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_003",
+   "family": "F10_rhombus_pyramid_perp_edge",
+   "goal_kinds": [
+    "angle_plane_plane"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "cos²=9/25"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_004",
+   "family": "F10_rhombus_pyramid_perp_edge",
+   "goal_kinds": [
+    "angle_lines"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "90°"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_005",
+   "family": "F10_rhombus_pyramid_perp_edge",
+   "goal_kinds": [
+    "distance_skew_lines"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 3,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "8a√5/5"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_006",
+   "family": "F10_rhombus_pyramid_perp_edge",
+   "goal_kinds": [
+    "segment_length"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "a√10"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_007",
+   "family": "F10_rhombus_pyramid_perp_edge",
+   "goal_kinds": [
+    "angle_plane_plane"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 2,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "cos²=18/23"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F11_right_tri_prism_000",
+   "family": "F11_right_tri_prism",
+   "goal_kinds": [
+    "section_area"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "a²"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F11_right_tri_prism_001",
+   "family": "F11_right_tri_prism",
+   "goal_kinds": [
+    "distance_point_line"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "a√29"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F11_right_tri_prism_002",
+   "family": "F11_right_tri_prism",
+   "goal_kinds": [
+    "angle_line_plane"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "cos²=1/5"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F11_right_tri_prism_003",
+   "family": "F11_right_tri_prism",
+   "goal_kinds": [
+    "section_area",
+    "section_area"
+   ],
+   "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+   "failure_code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+   "plans": 0,
+   "l0_l4_all": true,
+   "answers": null,
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F11_right_tri_prism_004",
+   "family": "F11_right_tri_prism",
+   "goal_kinds": [
+    "angle_plane_plane",
+    "angle_lines"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "cos²=4/13",
+    "q2": "cos²=25/29"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F11_right_tri_prism_005",
+   "family": "F11_right_tri_prism",
+   "goal_kinds": [
+    "distance_skew_lines",
+    "segment_length"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 3,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "3a",
+    "q2": "3a"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F11_right_tri_prism_006",
+   "family": "F11_right_tri_prism",
+   "goal_kinds": [
+    "angle_lines"
+   ],
+   "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+   "failure_code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+   "plans": 0,
+   "l0_l4_all": true,
+   "answers": null,
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F11_right_tri_prism_007",
+   "family": "F11_right_tri_prism",
+   "goal_kinds": [
+    "distance_point_line"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "2a√5/5"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F12_cube_000",
+   "family": "F12_cube",
+   "goal_kinds": [
+    "solid_volume"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "27a³"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F12_cube_001",
+   "family": "F12_cube",
+   "goal_kinds": [
+    "distance_skew_lines"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 2,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "3a"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F12_cube_002",
+   "family": "F12_cube",
+   "goal_kinds": [
+    "angle_lines"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "45°"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F12_cube_003",
+   "family": "F12_cube",
+   "goal_kinds": [
+    "distance_point_plane"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 3,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "4a"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F12_cube_004",
+   "family": "F12_cube",
+   "goal_kinds": [
+    "segment_length"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "4a"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F12_cube_005",
+   "family": "F12_cube",
+   "goal_kinds": [
+    "angle_lines",
+    "distance_line_plane"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "45°",
+    "q2": "4a"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F12_cube_006",
+   "family": "F12_cube",
+   "goal_kinds": [
+    "polygon_area",
+    "segment_length"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "a²/2",
+    "q2": "a√2"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F12_cube_007",
+   "family": "F12_cube",
+   "goal_kinds": [
+    "polygon_area"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "a²/2"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F13_regular_hex_pyramid_000",
+   "family": "F13_regular_hex_pyramid",
+   "goal_kinds": [
+    "polygon_area"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "3a²√3"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F13_regular_hex_pyramid_001",
+   "family": "F13_regular_hex_pyramid",
+   "goal_kinds": [
+    "angle_plane_plane"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 2,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "cos²=1/13"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F13_regular_hex_pyramid_002",
+   "family": "F13_regular_hex_pyramid",
+   "goal_kinds": [
+    "segment_length",
+    "distance_point_plane"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "2a",
+    "q2": "a√3"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F13_regular_hex_pyramid_003",
+   "family": "F13_regular_hex_pyramid",
+   "goal_kinds": [
+    "polygon_area"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "a²√3"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F13_regular_hex_pyramid_004",
+   "family": "F13_regular_hex_pyramid",
+   "goal_kinds": [
+    "section_area"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "6a²√3"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F13_regular_hex_pyramid_005",
+   "family": "F13_regular_hex_pyramid",
+   "goal_kinds": [
+    "angle_plane_plane"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "cos²=8/35"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F13_regular_hex_pyramid_006",
+   "family": "F13_regular_hex_pyramid",
+   "goal_kinds": [
+    "section_area"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "3a²√3/2"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F13_regular_hex_pyramid_007",
+   "family": "F13_regular_hex_pyramid",
+   "goal_kinds": [
+    "distance_point_plane"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "2a√210/35"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F14_regular_hex_prism_000",
+   "family": "F14_regular_hex_prism",
+   "goal_kinds": [
+    "solid_volume",
+    "solid_volume"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "96a³√3",
+    "q2": "96a³√3"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F14_regular_hex_prism_001",
+   "family": "F14_regular_hex_prism",
+   "goal_kinds": [
+    "solid_volume"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "96a³√3"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F14_regular_hex_prism_002",
+   "family": "F14_regular_hex_prism",
+   "goal_kinds": [
+    "section_area"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "24a²√3"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F14_regular_hex_prism_003",
+   "family": "F14_regular_hex_prism",
+   "goal_kinds": [
+    "angle_lines"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "cos²=4/13"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F14_regular_hex_prism_004",
+   "family": "F14_regular_hex_prism",
+   "goal_kinds": [
+    "angle_line_plane"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "cos²=28/31"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F14_regular_hex_prism_005",
+   "family": "F14_regular_hex_prism",
+   "goal_kinds": [
+    "distance_point_line"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "a√13"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F14_regular_hex_prism_006",
+   "family": "F14_regular_hex_prism",
+   "goal_kinds": [
+    "angle_lines"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "30°"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F14_regular_hex_prism_007",
+   "family": "F14_regular_hex_prism",
+   "goal_kinds": [
+    "angle_lines"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "cos²=1/37"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_000",
+   "family": "F15_rect_pyramid_perp_second_vertex",
+   "goal_kinds": [
+    "segment_length",
+    "distance_point_plane"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "a√26",
+    "q2": "4a"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_001",
+   "family": "F15_rect_pyramid_perp_second_vertex",
+   "goal_kinds": [
+    "angle_plane_plane"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 2,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "cos²=9/169"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_002",
+   "family": "F15_rect_pyramid_perp_second_vertex",
+   "goal_kinds": [
+    "section_area"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "6a²"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_003",
+   "family": "F15_rect_pyramid_perp_second_vertex",
+   "goal_kinds": [
+    "distance_point_plane"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "2a"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_004",
+   "family": "F15_rect_pyramid_perp_second_vertex",
+   "goal_kinds": [
+    "angle_lines",
+    "polygon_area"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "cos²=1/9",
+    "q2": "a²√6"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_005",
+   "family": "F15_rect_pyramid_perp_second_vertex",
+   "goal_kinds": [
+    "angle_lines"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "90°"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_006",
+   "family": "F15_rect_pyramid_perp_second_vertex",
+   "goal_kinds": [
+    "angle_plane_plane"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 2,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "cos²=9/259"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_007",
+   "family": "F15_rect_pyramid_perp_second_vertex",
+   "goal_kinds": [
+    "distance_point_line"
+   ],
+   "status": "GOAL_VERIFIED",
+   "failure_code": null,
+   "plans": 1,
+   "l0_l4_all": true,
+   "answers": {
+    "q1": "a"
+   },
+   "identical_to_R0_fixed": true,
+   "r0_product_status": "GOAL_VERIFIED",
+   "engine": "optimized"
+  }
+ ],
+ "negatives": [
+  {
+   "problem_id": "accept3_F1_cuboid_000~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F1_cuboid_000~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F1_cuboid_000~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F1_cuboid_001~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F1_cuboid_001~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F1_cuboid_001~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F1_cuboid_002~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F1_cuboid_002~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F1_cuboid_002~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F1_cuboid_003~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F1_cuboid_003~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F1_cuboid_003~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F1_cuboid_004~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F1_cuboid_004~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F1_cuboid_004~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F1_cuboid_005~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F1_cuboid_005~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F1_cuboid_005~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F1_cuboid_006~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F1_cuboid_006~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F1_cuboid_006~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F1_cuboid_007~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F1_cuboid_007~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F1_cuboid_007~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F2_square_prism_000~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F2_square_prism_000~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F2_square_prism_000~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F2_square_prism_001~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F2_square_prism_001~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F2_square_prism_001~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F2_square_prism_002~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F2_square_prism_002~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F2_square_prism_002~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F2_square_prism_003~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F2_square_prism_003~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F2_square_prism_003~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F2_square_prism_004~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F2_square_prism_004~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F2_square_prism_004~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F2_square_prism_005~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F2_square_prism_005~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F2_square_prism_005~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F2_square_prism_006~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F2_square_prism_006~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F2_square_prism_006~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F2_square_prism_007~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F2_square_prism_007~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F2_square_prism_007~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_000~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_000~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_000~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_001~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_001~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_001~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_002~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_002~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_002~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_003~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_003~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_003~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_004~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_004~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_004~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_005~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_005~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_005~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_006~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_006~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_006~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_007~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_007~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_007~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F4_square_pyramid_perp_edge_000~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F4_square_pyramid_perp_edge_000~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F4_square_pyramid_perp_edge_000~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F4_square_pyramid_perp_edge_001~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F4_square_pyramid_perp_edge_001~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F4_square_pyramid_perp_edge_001~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F4_square_pyramid_perp_edge_002~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F4_square_pyramid_perp_edge_002~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F4_square_pyramid_perp_edge_002~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F4_square_pyramid_perp_edge_003~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F4_square_pyramid_perp_edge_003~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F4_square_pyramid_perp_edge_003~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F4_square_pyramid_perp_edge_004~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F4_square_pyramid_perp_edge_004~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F4_square_pyramid_perp_edge_004~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F4_square_pyramid_perp_edge_005~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F4_square_pyramid_perp_edge_005~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F4_square_pyramid_perp_edge_005~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F4_square_pyramid_perp_edge_006~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F4_square_pyramid_perp_edge_006~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F4_square_pyramid_perp_edge_006~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F4_square_pyramid_perp_edge_007~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F4_square_pyramid_perp_edge_007~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F4_square_pyramid_perp_edge_007~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F5_rect_pyramid_perp_edge_000~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F5_rect_pyramid_perp_edge_000~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F5_rect_pyramid_perp_edge_000~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F5_rect_pyramid_perp_edge_001~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F5_rect_pyramid_perp_edge_001~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F5_rect_pyramid_perp_edge_001~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F5_rect_pyramid_perp_edge_002~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F5_rect_pyramid_perp_edge_002~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F5_rect_pyramid_perp_edge_002~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F5_rect_pyramid_perp_edge_003~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F5_rect_pyramid_perp_edge_003~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F5_rect_pyramid_perp_edge_003~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F5_rect_pyramid_perp_edge_004~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F5_rect_pyramid_perp_edge_004~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F5_rect_pyramid_perp_edge_004~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F5_rect_pyramid_perp_edge_005~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F5_rect_pyramid_perp_edge_005~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F5_rect_pyramid_perp_edge_005~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F5_rect_pyramid_perp_edge_006~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F5_rect_pyramid_perp_edge_006~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F5_rect_pyramid_perp_edge_006~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F5_rect_pyramid_perp_edge_007~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F5_rect_pyramid_perp_edge_007~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F5_rect_pyramid_perp_edge_007~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F6_right_tri_pyramid_perp_edge_000~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F6_right_tri_pyramid_perp_edge_000~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F6_right_tri_pyramid_perp_edge_000~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F6_right_tri_pyramid_perp_edge_001~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F6_right_tri_pyramid_perp_edge_001~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F6_right_tri_pyramid_perp_edge_001~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F6_right_tri_pyramid_perp_edge_002~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F6_right_tri_pyramid_perp_edge_002~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F6_right_tri_pyramid_perp_edge_002~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F6_right_tri_pyramid_perp_edge_003~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F6_right_tri_pyramid_perp_edge_003~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F6_right_tri_pyramid_perp_edge_003~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F6_right_tri_pyramid_perp_edge_004~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F6_right_tri_pyramid_perp_edge_004~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F6_right_tri_pyramid_perp_edge_004~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F6_right_tri_pyramid_perp_edge_005~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F6_right_tri_pyramid_perp_edge_005~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F6_right_tri_pyramid_perp_edge_005~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F6_right_tri_pyramid_perp_edge_006~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F6_right_tri_pyramid_perp_edge_006~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F6_right_tri_pyramid_perp_edge_006~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F6_right_tri_pyramid_perp_edge_007~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F6_right_tri_pyramid_perp_edge_007~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F6_right_tri_pyramid_perp_edge_007~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_000~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_000~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_000~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_001~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_001~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_001~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_002~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_002~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_002~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_003~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_003~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_003~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_004~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_004~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_004~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_005~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_005~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_005~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_006~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_006~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_006~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_007~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_007~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_007~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F8_regular_square_pyramid_000~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F8_regular_square_pyramid_000~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F8_regular_square_pyramid_000~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F8_regular_square_pyramid_001~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F8_regular_square_pyramid_001~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F8_regular_square_pyramid_001~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F8_regular_square_pyramid_002~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F8_regular_square_pyramid_002~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F8_regular_square_pyramid_002~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F8_regular_square_pyramid_003~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F8_regular_square_pyramid_003~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F8_regular_square_pyramid_003~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F8_regular_square_pyramid_004~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F8_regular_square_pyramid_004~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F8_regular_square_pyramid_004~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F8_regular_square_pyramid_005~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F8_regular_square_pyramid_005~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F8_regular_square_pyramid_005~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F8_regular_square_pyramid_006~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F8_regular_square_pyramid_006~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F8_regular_square_pyramid_006~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F8_regular_square_pyramid_007~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F8_regular_square_pyramid_007~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F8_regular_square_pyramid_007~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F9_regular_tri_pyramid_000~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F9_regular_tri_pyramid_000~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F9_regular_tri_pyramid_000~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F9_regular_tri_pyramid_001~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F9_regular_tri_pyramid_001~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F9_regular_tri_pyramid_001~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F9_regular_tri_pyramid_002~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F9_regular_tri_pyramid_002~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F9_regular_tri_pyramid_002~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F9_regular_tri_pyramid_003~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F9_regular_tri_pyramid_003~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F9_regular_tri_pyramid_003~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F9_regular_tri_pyramid_004~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F9_regular_tri_pyramid_004~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F9_regular_tri_pyramid_004~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F9_regular_tri_pyramid_005~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F9_regular_tri_pyramid_005~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F9_regular_tri_pyramid_005~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F9_regular_tri_pyramid_006~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F9_regular_tri_pyramid_006~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F9_regular_tri_pyramid_006~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F9_regular_tri_pyramid_007~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F9_regular_tri_pyramid_007~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F9_regular_tri_pyramid_007~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_000~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_000~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_000~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_001~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_001~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_001~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_002~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_002~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_002~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_003~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_003~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_003~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_004~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_004~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_004~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_005~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_005~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_005~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_006~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_006~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_006~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_007~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_007~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_007~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F11_right_tri_prism_000~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F11_right_tri_prism_000~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F11_right_tri_prism_000~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F11_right_tri_prism_001~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F11_right_tri_prism_001~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F11_right_tri_prism_001~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F11_right_tri_prism_002~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F11_right_tri_prism_002~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F11_right_tri_prism_002~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F11_right_tri_prism_003~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F11_right_tri_prism_003~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F11_right_tri_prism_003~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F11_right_tri_prism_004~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F11_right_tri_prism_004~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F11_right_tri_prism_004~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F11_right_tri_prism_005~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F11_right_tri_prism_005~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F11_right_tri_prism_005~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F11_right_tri_prism_006~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F11_right_tri_prism_006~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F11_right_tri_prism_006~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F11_right_tri_prism_007~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F11_right_tri_prism_007~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F11_right_tri_prism_007~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F12_cube_000~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F12_cube_000~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F12_cube_000~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F12_cube_001~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F12_cube_001~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F12_cube_001~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F12_cube_002~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F12_cube_002~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F12_cube_002~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F12_cube_003~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F12_cube_003~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F12_cube_003~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F12_cube_004~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F12_cube_004~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F12_cube_004~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F12_cube_005~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F12_cube_005~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F12_cube_005~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F12_cube_006~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F12_cube_006~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F12_cube_006~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F12_cube_007~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F12_cube_007~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F12_cube_007~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F13_regular_hex_pyramid_000~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F13_regular_hex_pyramid_000~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F13_regular_hex_pyramid_000~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F13_regular_hex_pyramid_001~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F13_regular_hex_pyramid_001~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F13_regular_hex_pyramid_001~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F13_regular_hex_pyramid_002~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F13_regular_hex_pyramid_002~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F13_regular_hex_pyramid_002~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F13_regular_hex_pyramid_003~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F13_regular_hex_pyramid_003~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F13_regular_hex_pyramid_003~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F13_regular_hex_pyramid_004~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F13_regular_hex_pyramid_004~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F13_regular_hex_pyramid_004~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F13_regular_hex_pyramid_005~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F13_regular_hex_pyramid_005~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F13_regular_hex_pyramid_005~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F13_regular_hex_pyramid_006~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F13_regular_hex_pyramid_006~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F13_regular_hex_pyramid_006~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F13_regular_hex_pyramid_007~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F13_regular_hex_pyramid_007~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F13_regular_hex_pyramid_007~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F14_regular_hex_prism_000~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F14_regular_hex_prism_000~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F14_regular_hex_prism_000~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F14_regular_hex_prism_001~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F14_regular_hex_prism_001~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F14_regular_hex_prism_001~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F14_regular_hex_prism_002~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F14_regular_hex_prism_002~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F14_regular_hex_prism_002~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F14_regular_hex_prism_003~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F14_regular_hex_prism_003~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F14_regular_hex_prism_003~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F14_regular_hex_prism_004~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F14_regular_hex_prism_004~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F14_regular_hex_prism_004~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F14_regular_hex_prism_005~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F14_regular_hex_prism_005~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F14_regular_hex_prism_005~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F14_regular_hex_prism_006~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F14_regular_hex_prism_006~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F14_regular_hex_prism_006~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F14_regular_hex_prism_007~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F14_regular_hex_prism_007~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F14_regular_hex_prism_007~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_000~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_000~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_000~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_001~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_001~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_001~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_002~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_002~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_002~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_003~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_003~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_003~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_004~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_004~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_004~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_005~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_005~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_005~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_006~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_006~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_006~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_007~contradiction",
+   "mutation": "contradiction",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "CONTRADICTORY_CONSTRAINTS",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_007~missing",
+   "mutation": "missing",
+   "status": "MISSING_PRECONDITION",
+   "failure_code": "MISSING_PRECONDITION",
+   "served": false
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_007~degenerate",
+   "mutation": "degenerate",
+   "status": "CONTRADICTORY_CONSTRAINTS",
+   "failure_code": "NON_POSITIVE_DIMENSION",
+   "served": false
+  }
+ ],
+ "tier_c_offline": [
+  {
+   "problem_id": "accept3_F1_cuboid_000",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F1_cuboid_001",
+   "eligible": true,
+   "parse_status": "LOCAL_PARSE_COMPLETE",
+   "hybrid_status": "SERVED",
+   "hybrid_code": null,
+   "hybrid_answers": {
+    "q1": "3a"
+   },
+   "attached": true,
+   "attached_answers_match_route": true,
+   "tier_a_vs_hybrid_agree": true
+  },
+  {
+   "problem_id": "accept3_F1_cuboid_002",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F1_cuboid_003",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F1_cuboid_004",
+   "eligible": true,
+   "parse_status": "LOCAL_PARSE_COMPLETE",
+   "hybrid_status": "SERVED",
+   "hybrid_code": null,
+   "hybrid_answers": {
+    "q1": "cos²=273/289"
+   },
+   "attached": true,
+   "attached_answers_match_route": true,
+   "tier_a_vs_hybrid_agree": true
+  },
+  {
+   "problem_id": "accept3_F1_cuboid_005",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F1_cuboid_006",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F1_cuboid_007",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F2_square_prism_000",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F2_square_prism_001",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F2_square_prism_002",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F2_square_prism_003",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F2_square_prism_004",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F2_square_prism_005",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F2_square_prism_006",
+   "eligible": true,
+   "parse_status": "LOCAL_PARSE_COMPLETE",
+   "hybrid_status": "SERVED",
+   "hybrid_code": null,
+   "hybrid_answers": {
+    "q1": "cos²=0"
+   },
+   "attached": false,
+   "attached_answers_match_route": null,
+   "tier_a_vs_hybrid_agree": false
+  },
+  {
+   "problem_id": "accept3_F2_square_prism_007",
+   "eligible": true,
+   "parse_status": "LOCAL_PARSE_COMPLETE",
+   "hybrid_status": "SERVED",
+   "hybrid_code": null,
+   "hybrid_answers": {
+    "q1": "5a√6/9"
+   },
+   "attached": true,
+   "attached_answers_match_route": true,
+   "tier_a_vs_hybrid_agree": true
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_000",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_001",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_002",
+   "eligible": true,
+   "parse_status": "LOCAL_PARSE_COMPLETE",
+   "hybrid_status": "SERVED",
+   "hybrid_code": null,
+   "hybrid_answers": {
+    "q1": "cos²=16/19"
+   },
+   "attached": true,
+   "attached_answers_match_route": true,
+   "tier_a_vs_hybrid_agree": true
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_003",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_004",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_005",
+   "eligible": true,
+   "parse_status": "LOCAL_PARSE_COMPLETE",
+   "hybrid_status": "SERVED",
+   "hybrid_code": null,
+   "hybrid_answers": {
+    "q1": "cos²=13/25"
+   },
+   "attached": true,
+   "attached_answers_match_route": true,
+   "tier_a_vs_hybrid_agree": true
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_006",
+   "eligible": true,
+   "parse_status": "LOCAL_PARSE_COMPLETE",
+   "hybrid_status": "SERVED",
+   "hybrid_code": null,
+   "hybrid_answers": {
+    "q1": "4a√5/5"
+   },
+   "attached": true,
+   "attached_answers_match_route": true,
+   "tier_a_vs_hybrid_agree": true
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_007",
+   "eligible": true,
+   "parse_status": "LOCAL_PARSE_COMPLETE",
+   "hybrid_status": "SERVED",
+   "hybrid_code": null,
+   "hybrid_answers": {
+    "q1": "4a√57/19"
+   },
+   "attached": true,
+   "attached_answers_match_route": true,
+   "tier_a_vs_hybrid_agree": true
+  },
+  {
+   "problem_id": "accept3_F4_square_pyramid_perp_edge_000",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F4_square_pyramid_perp_edge_001",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F4_square_pyramid_perp_edge_002",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F4_square_pyramid_perp_edge_003",
+   "eligible": true,
+   "parse_status": "LOCAL_PARSE_COMPLETE",
+   "hybrid_status": "SERVED",
+   "hybrid_code": null,
+   "hybrid_answers": {
+    "q1": "cos²=1/2"
+   },
+   "attached": false,
+   "attached_answers_match_route": null,
+   "tier_a_vs_hybrid_agree": false
+  },
+  {
+   "problem_id": "accept3_F4_square_pyramid_perp_edge_004",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F4_square_pyramid_perp_edge_005",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F4_square_pyramid_perp_edge_006",
+   "eligible": true,
+   "parse_status": "LOCAL_PARSE_COMPLETE",
+   "hybrid_status": "SERVED",
+   "hybrid_code": null,
+   "hybrid_answers": {
+    "q1": "2a"
+   },
+   "attached": true,
+   "attached_answers_match_route": true,
+   "tier_a_vs_hybrid_agree": true
+  },
+  {
+   "problem_id": "accept3_F4_square_pyramid_perp_edge_007",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F5_rect_pyramid_perp_edge_000",
+   "eligible": true,
+   "parse_status": "LOCAL_PARSE_COMPLETE",
+   "hybrid_status": "SERVED",
+   "hybrid_code": null,
+   "hybrid_answers": {
+    "q1": "cos²=9/25"
+   },
+   "attached": true,
+   "attached_answers_match_route": true,
+   "tier_a_vs_hybrid_agree": true
+  },
+  {
+   "problem_id": "accept3_F5_rect_pyramid_perp_edge_001",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F5_rect_pyramid_perp_edge_002",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F5_rect_pyramid_perp_edge_003",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F5_rect_pyramid_perp_edge_004",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F5_rect_pyramid_perp_edge_005",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F5_rect_pyramid_perp_edge_006",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F5_rect_pyramid_perp_edge_007",
+   "eligible": true,
+   "parse_status": "LOCAL_PARSE_COMPLETE",
+   "hybrid_status": "SERVED",
+   "hybrid_code": null,
+   "hybrid_answers": {
+    "q1": "3a√10/10"
+   },
+   "attached": true,
+   "attached_answers_match_route": true,
+   "tier_a_vs_hybrid_agree": true
+  },
+  {
+   "problem_id": "accept3_F6_right_tri_pyramid_perp_edge_000",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F6_right_tri_pyramid_perp_edge_001",
+   "eligible": true,
+   "parse_status": "LOCAL_PARSE_COMPLETE",
+   "hybrid_status": "SERVED",
+   "hybrid_code": null,
+   "hybrid_answers": {
+    "q1": "cos²=9/17"
+   },
+   "attached": true,
+   "attached_answers_match_route": true,
+   "tier_a_vs_hybrid_agree": true
+  },
+  {
+   "problem_id": "accept3_F6_right_tri_pyramid_perp_edge_002",
+   "eligible": true,
+   "parse_status": "LOCAL_PARSE_COMPLETE",
+   "hybrid_status": "SERVED",
+   "hybrid_code": null,
+   "hybrid_answers": {
+    "q1": "cos²=0"
+   },
+   "attached": false,
+   "attached_answers_match_route": null,
+   "tier_a_vs_hybrid_agree": false
+  },
+  {
+   "problem_id": "accept3_F6_right_tri_pyramid_perp_edge_003",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F6_right_tri_pyramid_perp_edge_004",
+   "eligible": true,
+   "parse_status": "LOCAL_PARSE_COMPLETE",
+   "hybrid_status": "SERVED",
+   "hybrid_code": null,
+   "hybrid_answers": {
+    "q1": "cos²=1/26"
+   },
+   "attached": true,
+   "attached_answers_match_route": true,
+   "tier_a_vs_hybrid_agree": true
+  },
+  {
+   "problem_id": "accept3_F6_right_tri_pyramid_perp_edge_005",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F6_right_tri_pyramid_perp_edge_006",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F6_right_tri_pyramid_perp_edge_007",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_000",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_001",
+   "eligible": true,
+   "parse_status": "LOCAL_PARSE_COMPLETE",
+   "hybrid_status": "SERVED",
+   "hybrid_code": null,
+   "hybrid_answers": {
+    "q1": "a√3"
+   },
+   "attached": true,
+   "attached_answers_match_route": true,
+   "tier_a_vs_hybrid_agree": true
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_002",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_003",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_004",
+   "eligible": true,
+   "parse_status": "LOCAL_PARSE_COMPLETE",
+   "hybrid_status": "SERVED",
+   "hybrid_code": null,
+   "hybrid_answers": {
+    "q1": "15a√381/127"
+   },
+   "attached": true,
+   "attached_answers_match_route": true,
+   "tier_a_vs_hybrid_agree": true
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_005",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_006",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_007",
+   "eligible": true,
+   "parse_status": "LOCAL_PARSE_COMPLETE",
+   "hybrid_status": "SERVED",
+   "hybrid_code": null,
+   "hybrid_answers": {
+    "q1": "3a√3/2"
+   },
+   "attached": true,
+   "attached_answers_match_route": true,
+   "tier_a_vs_hybrid_agree": true
+  },
+  {
+   "problem_id": "accept3_F8_regular_square_pyramid_000",
+   "eligible": true,
+   "parse_status": "LOCAL_PARSE_UNSUPPORTED"
+  },
+  {
+   "problem_id": "accept3_F8_regular_square_pyramid_001",
+   "eligible": true,
+   "parse_status": "LOCAL_PARSE_UNSUPPORTED"
+  },
+  {
+   "problem_id": "accept3_F8_regular_square_pyramid_002",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F8_regular_square_pyramid_003",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F8_regular_square_pyramid_004",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F8_regular_square_pyramid_005",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F8_regular_square_pyramid_006",
+   "eligible": true,
+   "parse_status": "LOCAL_PARSE_UNSUPPORTED"
+  },
+  {
+   "problem_id": "accept3_F8_regular_square_pyramid_007",
+   "eligible": true,
+   "parse_status": "LOCAL_PARSE_UNSUPPORTED"
+  },
+  {
+   "problem_id": "accept3_F9_regular_tri_pyramid_000",
+   "eligible": true,
+   "parse_status": "LOCAL_PARSE_COMPLETE",
+   "hybrid_status": "SERVED",
+   "hybrid_code": null,
+   "hybrid_answers": {
+    "q1": "a√3"
+   },
+   "attached": true,
+   "attached_answers_match_route": true,
+   "tier_a_vs_hybrid_agree": true
+  },
+  {
+   "problem_id": "accept3_F9_regular_tri_pyramid_001",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F9_regular_tri_pyramid_002",
+   "eligible": true,
+   "parse_status": "LOCAL_PARSE_COMPLETE",
+   "hybrid_status": "SERVED",
+   "hybrid_code": null,
+   "hybrid_answers": {
+    "q1": "cos²=1/12"
+   },
+   "attached": true,
+   "attached_answers_match_route": true,
+   "tier_a_vs_hybrid_agree": true
+  },
+  {
+   "problem_id": "accept3_F9_regular_tri_pyramid_003",
+   "eligible": true,
+   "parse_status": "LOCAL_PARSE_COMPLETE",
+   "hybrid_status": "SERVED",
+   "hybrid_code": null,
+   "hybrid_answers": {
+    "q1": "cos²=1/3"
+   },
+   "attached": true,
+   "attached_answers_match_route": true,
+   "tier_a_vs_hybrid_agree": true
+  },
+  {
+   "problem_id": "accept3_F9_regular_tri_pyramid_004",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F9_regular_tri_pyramid_005",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F9_regular_tri_pyramid_006",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F9_regular_tri_pyramid_007",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_000",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_001",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_002",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_003",
+   "eligible": true,
+   "parse_status": "LOCAL_PARSE_COMPLETE",
+   "hybrid_status": "SERVED",
+   "hybrid_code": null,
+   "hybrid_answers": {
+    "q1": "cos²=9/25"
+   },
+   "attached": true,
+   "attached_answers_match_route": true,
+   "tier_a_vs_hybrid_agree": true
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_004",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_005",
+   "eligible": true,
+   "parse_status": "LOCAL_PARSE_COMPLETE",
+   "hybrid_status": "SERVED",
+   "hybrid_code": null,
+   "hybrid_answers": {
+    "q1": "8a√5/5"
+   },
+   "attached": true,
+   "attached_answers_match_route": true,
+   "tier_a_vs_hybrid_agree": true
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_006",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_007",
+   "eligible": true,
+   "parse_status": "LOCAL_PARSE_COMPLETE",
+   "hybrid_status": "SERVED",
+   "hybrid_code": null,
+   "hybrid_answers": {
+    "q1": "cos²=18/23"
+   },
+   "attached": true,
+   "attached_answers_match_route": true,
+   "tier_a_vs_hybrid_agree": true
+  },
+  {
+   "problem_id": "accept3_F11_right_tri_prism_000",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F11_right_tri_prism_001",
+   "eligible": true,
+   "parse_status": "LOCAL_PARSE_COMPLETE",
+   "hybrid_status": "SERVED",
+   "hybrid_code": null,
+   "hybrid_answers": {
+    "q1": "a√29"
+   },
+   "attached": true,
+   "attached_answers_match_route": true,
+   "tier_a_vs_hybrid_agree": true
+  },
+  {
+   "problem_id": "accept3_F11_right_tri_prism_002",
+   "eligible": true,
+   "parse_status": "LOCAL_PARSE_COMPLETE",
+   "hybrid_status": "SERVED",
+   "hybrid_code": null,
+   "hybrid_answers": {
+    "q1": "cos²=1/5"
+   },
+   "attached": true,
+   "attached_answers_match_route": true,
+   "tier_a_vs_hybrid_agree": true
+  },
+  {
+   "problem_id": "accept3_F11_right_tri_prism_003",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F11_right_tri_prism_004",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F11_right_tri_prism_005",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F11_right_tri_prism_006",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F11_right_tri_prism_007",
+   "eligible": true,
+   "parse_status": "LOCAL_PARSE_COMPLETE",
+   "hybrid_status": "SERVED",
+   "hybrid_code": null,
+   "hybrid_answers": {
+    "q1": "2a√5/5"
+   },
+   "attached": true,
+   "attached_answers_match_route": true,
+   "tier_a_vs_hybrid_agree": true
+  },
+  {
+   "problem_id": "accept3_F12_cube_000",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F12_cube_001",
+   "eligible": true,
+   "parse_status": "LOCAL_PARSE_COMPLETE",
+   "hybrid_status": "SERVED",
+   "hybrid_code": null,
+   "hybrid_answers": {
+    "q1": "3a"
+   },
+   "attached": true,
+   "attached_answers_match_route": true,
+   "tier_a_vs_hybrid_agree": true
+  },
+  {
+   "problem_id": "accept3_F12_cube_002",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F12_cube_003",
+   "eligible": true,
+   "parse_status": "LOCAL_PARSE_COMPLETE",
+   "hybrid_status": "SERVED",
+   "hybrid_code": null,
+   "hybrid_answers": {
+    "q1": "4a"
+   },
+   "attached": true,
+   "attached_answers_match_route": true,
+   "tier_a_vs_hybrid_agree": true
+  },
+  {
+   "problem_id": "accept3_F12_cube_004",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F12_cube_005",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F12_cube_006",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F12_cube_007",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F13_regular_hex_pyramid_000",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F13_regular_hex_pyramid_001",
+   "eligible": true,
+   "parse_status": "LOCAL_PARSE_COMPLETE",
+   "hybrid_status": "SERVED",
+   "hybrid_code": null,
+   "hybrid_answers": {
+    "q1": "cos²=1/13"
+   },
+   "attached": true,
+   "attached_answers_match_route": true,
+   "tier_a_vs_hybrid_agree": true
+  },
+  {
+   "problem_id": "accept3_F13_regular_hex_pyramid_002",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F13_regular_hex_pyramid_003",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F13_regular_hex_pyramid_004",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F13_regular_hex_pyramid_005",
+   "eligible": true,
+   "parse_status": "LOCAL_PARSE_COMPLETE",
+   "hybrid_status": "SERVED",
+   "hybrid_code": null,
+   "hybrid_answers": {
+    "q1": "cos²=8/35"
+   },
+   "attached": true,
+   "attached_answers_match_route": true,
+   "tier_a_vs_hybrid_agree": true
+  },
+  {
+   "problem_id": "accept3_F13_regular_hex_pyramid_006",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F13_regular_hex_pyramid_007",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F14_regular_hex_prism_000",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F14_regular_hex_prism_001",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F14_regular_hex_prism_002",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F14_regular_hex_prism_003",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F14_regular_hex_prism_004",
+   "eligible": true,
+   "parse_status": "LOCAL_PARSE_COMPLETE",
+   "hybrid_status": "SERVED",
+   "hybrid_code": null,
+   "hybrid_answers": {
+    "q1": "cos²=28/31"
+   },
+   "attached": true,
+   "attached_answers_match_route": true,
+   "tier_a_vs_hybrid_agree": true
+  },
+  {
+   "problem_id": "accept3_F14_regular_hex_prism_005",
+   "eligible": true,
+   "parse_status": "LOCAL_PARSE_COMPLETE",
+   "hybrid_status": "SERVED",
+   "hybrid_code": null,
+   "hybrid_answers": {
+    "q1": "a√13"
+   },
+   "attached": true,
+   "attached_answers_match_route": true,
+   "tier_a_vs_hybrid_agree": true
+  },
+  {
+   "problem_id": "accept3_F14_regular_hex_prism_006",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F14_regular_hex_prism_007",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_000",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_001",
+   "eligible": true,
+   "parse_status": "LOCAL_PARSE_COMPLETE",
+   "hybrid_status": "SERVED",
+   "hybrid_code": null,
+   "hybrid_answers": {
+    "q1": "cos²=9/169"
+   },
+   "attached": true,
+   "attached_answers_match_route": true,
+   "tier_a_vs_hybrid_agree": true
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_002",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_003",
+   "eligible": true,
+   "parse_status": "LOCAL_PARSE_COMPLETE",
+   "hybrid_status": "SERVED",
+   "hybrid_code": null,
+   "hybrid_answers": {
+    "q1": "2a"
+   },
+   "attached": true,
+   "attached_answers_match_route": true,
+   "tier_a_vs_hybrid_agree": true
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_004",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_005",
+   "eligible": false
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_006",
+   "eligible": true,
+   "parse_status": "LOCAL_PARSE_COMPLETE",
+   "hybrid_status": "SERVED",
+   "hybrid_code": null,
+   "hybrid_answers": {
+    "q1": "cos²=9/259"
+   },
+   "attached": true,
+   "attached_answers_match_route": true,
+   "tier_a_vs_hybrid_agree": true
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_007",
+   "eligible": true,
+   "parse_status": "LOCAL_PARSE_COMPLETE",
+   "hybrid_status": "SERVED",
+   "hybrid_code": null,
+   "hybrid_answers": {
+    "q1": "a"
+   },
+   "attached": true,
+   "attached_answers_match_route": true,
+   "tier_a_vs_hybrid_agree": true
+  }
+ ]
+}

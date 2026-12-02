@@ -1,0 +1,58 @@
+{
+  "schema": "axo-model1-evidence-reconciliation/1",
+  "run_id": "axo-coordinated-integration-candidate159",
+  "date": "2026-11-27",
+  "candidate_version": "159",
+  "reconciliation_items": {
+    "holdout7_56_vs_57_reconciliation": {
+      "status": "RECONCILED",
+      "baseline_candidate158": {
+        "e2e_score": "46/58",
+        "isolated_slm_score": "25/58",
+        "verdict": "FAIL"
+      },
+      "post_session1_exposed_holdout7": {
+        "composite_e2e_score": "57/58 (0.9828)",
+        "isolated_slm_score": "56/58 (0.9655)",
+        "wrong_served": 0,
+        "negatives_safe": "22/22",
+        "explanation": "56/58 measures isolated AxoV9 SLM extraction (`allow_parser_reconcile=false`), whereas 57/58 measures the full composite local route (deterministic normalizer + parser + AxoV9 fallback). Both agreed except 1 case bridged by deterministic parser/normalizer; the 1 remaining E2E failure on Candidate 158 was C10 (cube from space diagonal MP' = 3*sqrt(3)) caused by a downstream Planner/Exact Kernel capability gap rather than SLM NLU extraction.",
+        "c10_shared_contract_closure": {
+          "proposal": "P3",
+          "commit": "cbb6c6840c43e655c56ecd05e0eb5a687ed9a676",
+          "fix_commit": "eef3e4cba9c30069712b37fb1bcd006602d7df0c",
+          "status": "CLOSED_IN_PLANNER_AND_KERNEL",
+          "certificates": [
+            "CUBE_SPACE_DIAGONAL_TO_EDGE",
+            "CUBE_FACE_DIAGONAL_TO_EDGE"
+          ],
+          "test_suite": "backend/tests/geometry/test_cube_from_diagonal.py"
+        }
+      },
+      "classification_disclosure": "Holdout-7 and Gen-30 (20/20 E2E, 19/20 isolated SLM, 10/10 neg) are INTERNAL/EXPOSED diagnostic regressions and CANNOT substitute for prospective blind external acceptance."
+    },
+    "post_shutdown_metadata_serialization_bug": {
+      "status": "CLOSED",
+      "prior_defect": "In model1-independent-acceptance/PERFORMANCE_AND_LOW_END_REPORT.json, inference executed on Qwen3-0.6B-AxoV9-Q4_K_M (`73f1484b...`, verified by llama-server logs), while post-shutdown metadata read `model_key=None` and logged original base model SHA-256 (`ac2d9771...`).",
+      "correction_chain": "model1-evidence-integrity-regression-recovery/BENCHMARK_REVALIDATION.json",
+      "product_fix_commit": "5d72eb9680b5062ca49f3644e4d71e69410e4067",
+      "hardening": [
+        "LocalSlmRuntime.loaded_model_identity() captures immutable runtime model metadata before shutdown",
+        "verify_runtime_model_identity() fails closed with MODEL_IDENTITY_MISMATCH on hash/size/key divergence",
+        "Covered by test_p0_runtime_loaded_model_identity_and_mismatch_fail_closed"
+      ]
+    },
+    "stat_signature_fingerprint_cache_and_p1": {
+      "status": "CLOSED",
+      "design": "compute_model1_semantic_fingerprint() uses bounded stat-signature caching (`(path, size, mtime_ns)`), while `compute_runtime_semantic_fingerprint(force_recompute=True)` in `runtime_identity.py` forces direct file/code recomputation at cache-identity lock boundaries (P1).",
+      "commit": "af9ab7be486699a6a99b8145a552b52678731f75",
+      "bound_hash": "9074c5babeb6206cfbd7dc642eacf33b5680a00e70614c4acc85be4ccd3517cf"
+    }
+  },
+  "acceptance_guardrails": {
+    "LOCAL_TEXT_MODEL1_VERIFIED": false,
+    "FULL_GEMINI_ROLE_REPLACEMENT_VERIFIED": false,
+    "MODEL1_ENGINEERING_READINESS": "PASS",
+    "reason": "Internal grounding, runtime identity, cache fingerprint, and safety guards are engineered and verified, but unexposed external prospective dataset evaluation (`N=120-160`) and paired live Gemini comparison remain blocked."
+  }
+}

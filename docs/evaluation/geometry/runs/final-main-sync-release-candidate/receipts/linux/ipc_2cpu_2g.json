@@ -1,0 +1,310 @@
+{
+ "schema": "construction-ipc-exactness/1",
+ "jobs": 37,
+ "identical": 37,
+ "worker_cold_start_ms": 1956.3,
+ "ipc_overhead_ms": {
+  "p50": 1.5,
+  "p95": 36.1,
+  "max": 101.2,
+  "n": 37
+ },
+ "rows": [
+  {
+   "problem": "Cho hình hộp chữ nhật RXZJ.R'X'Z'J', RX = 3a, RJ = 2a, RR' =",
+   "status": "VERIFIED",
+   "identical": true,
+   "inline_ms": 417.3,
+   "process_ms": 490.2,
+   "result_bytes": 8378
+  },
+  {
+   "problem": "Cho hình hộp chữ nhật UCFZ.U'C'F'Z', UC = a, UZ = 4a, UU' = ",
+   "status": "VERIFIED",
+   "identical": true,
+   "inline_ms": 60.2,
+   "process_ms": 61.7,
+   "result_bytes": 14425
+  },
+  {
+   "problem": "Cho lăng trụ đứng FPUB.F'P'U'B', đáy FPUB là hình vuông, FP ",
+   "status": "VERIFIED",
+   "identical": true,
+   "inline_ms": 49.8,
+   "process_ms": 47.3,
+   "result_bytes": 12436
+  },
+  {
+   "problem": "Cho lăng trụ đứng FPUB.F'P'U'B', đáy FPUB là hình vuông, FP ",
+   "status": "VERIFIED",
+   "identical": true,
+   "inline_ms": 72.2,
+   "process_ms": 63.3,
+   "result_bytes": 30927
+  },
+  {
+   "problem": "Cho lăng trụ tam giác đều DCP.D'C'P', DC = 2a, DD' = 4a. Tín",
+   "status": "VERIFIED",
+   "identical": true,
+   "inline_ms": 33.5,
+   "process_ms": 36.3,
+   "result_bytes": 13381
+  },
+  {
+   "problem": "Cho lăng trụ tam giác đều XBJ.X'B'J', XB = 4a, XX' = 3a. Tín",
+   "status": "VERIFIED",
+   "identical": true,
+   "inline_ms": 157.2,
+   "process_ms": 157.3,
+   "result_bytes": 12922
+  },
+  {
+   "problem": "Cho lăng trụ tam giác đều LAD.L'A'D', LA = 2a, LL' = 4a. Tín",
+   "status": "VERIFIED",
+   "identical": true,
+   "inline_ms": 25.7,
+   "process_ms": 28.6,
+   "result_bytes": 9088
+  },
+  {
+   "problem": "Cho lăng trụ tam giác đều LAD.L'A'D', LA = 2a, LL' = 4a. Tín",
+   "status": "VERIFIED",
+   "identical": true,
+   "inline_ms": 55.7,
+   "process_ms": 51.7,
+   "result_bytes": 27511
+  },
+  {
+   "problem": "Cho hình chóp S.BJRP, đáy BJRP là hình vuông, BJ = 4a, SB vu",
+   "status": "VERIFIED",
+   "identical": true,
+   "inline_ms": 57.5,
+   "process_ms": 63.0,
+   "result_bytes": 17004
+  },
+  {
+   "problem": "Cho hình chóp S.PFCY, đáy PFCY là hình vuông, PF = 4a, SP vu",
+   "status": "VERIFIED",
+   "identical": true,
+   "inline_ms": 58.9,
+   "process_ms": 33.9,
+   "result_bytes": 7504
+  },
+  {
+   "problem": "Cho hình chóp S.ZYCP, đáy ZYCP là hình chữ nhật, ZY = 3a, ZP",
+   "status": "VERIFIED",
+   "identical": true,
+   "inline_ms": 48.9,
+   "process_ms": 50.5,
+   "result_bytes": 8302
+  },
+  {
+   "problem": "Cho hình chóp S.AYXR, đáy AYXR là hình chữ nhật, AY = 2a, AR",
+   "status": "VERIFIED",
+   "identical": true,
+   "inline_ms": 57.6,
+   "process_ms": 93.6,
+   "result_bytes": 23313
+  },
+  {
+   "problem": "Cho hình chóp S.LUC, đáy LUC vuông tại U, LU = a, UC = 4a, S",
+   "status": "VERIFIED",
+   "identical": true,
+   "inline_ms": 67.3,
+   "process_ms": 75.6,
+   "result_bytes": 10659
+  },
+  {
+   "problem": "Cho hình chóp S.LUC, đáy LUC vuông tại U, LU = a, UC = 4a, S",
+   "status": "VERIFIED",
+   "identical": true,
+   "inline_ms": 45.6,
+   "process_ms": 47.7,
+   "result_bytes": 8441
+  },
+  {
+   "problem": "Cho hình chóp S.CQY, đáy CQY vuông tại Q, CQ = a, QY = a, SC",
+   "status": "VERIFIED",
+   "identical": true,
+   "inline_ms": 64.5,
+   "process_ms": 73.9,
+   "result_bytes": 8053
+  },
+  {
+   "problem": "Cho hình chóp W.UFB, đáy UFB là tam giác đều, UF = 4a, WU vu",
+   "status": "VERIFIED",
+   "identical": true,
+   "inline_ms": 66.3,
+   "process_ms": 67.7,
+   "result_bytes": 23389
+  },
+  {
+   "problem": "Cho hình chóp V.YDZ, đáy YDZ là tam giác đều, YD = 3a, VY vu",
+   "status": "VERIFIED",
+   "identical": true,
+   "inline_ms": 83.3,
+   "process_ms": 55.2,
+   "result_bytes": 23841
+  },
+  {
+   "problem": "Cho hình chóp S.BAU, đáy BAU là tam giác đều, BA = 3a, SB vu",
+   "status": "VERIFIED",
+   "identical": true,
+   "inline_ms": 51.2,
+   "process_ms": 51.0,
+   "result_bytes": 22886
+  },
+  {
+   "problem": "Cho hình chóp tam giác đều V.YDA, cạnh đáy 2a, cạnh bên 4a. ",
+   "status": "VERIFIED",
+   "identical": true,
+   "inline_ms": 37.3,
+   "process_ms": 38.5,
+   "result_bytes": 8083
+  },
+  {
+   "problem": "Cho hình chóp tam giác đều V.YDA, cạnh đáy 2a, cạnh bên 4a. ",
+   "status": "VERIFIED",
+   "identical": true,
+   "inline_ms": 197.6,
+   "process_ms": 194.6,
+   "result_bytes": 10802
+  },
+  {
+   "problem": "Cho hình chóp tam giác đều W.QPL, cạnh đáy 2a, cạnh bên 2a. ",
+   "status": "VERIFIED",
+   "identical": true,
+   "inline_ms": 193.9,
+   "process_ms": 192.9,
+   "result_bytes": 10796
+  },
+  {
+   "problem": "Cho hình chóp W.ZRFQ, đáy ZRFQ là hình thoi, ZF = 4a, RQ = 8",
+   "status": "VERIFIED",
+   "identical": true,
+   "inline_ms": 50.6,
+   "process_ms": 50.9,
+   "result_bytes": 8906
+  },
+  {
+   "problem": "Cho hình chóp W.ZRFQ, đáy ZRFQ là hình thoi, ZF = 4a, RQ = 8",
+   "status": "VERIFIED",
+   "identical": true,
+   "inline_ms": 51.0,
+   "process_ms": 55.2,
+   "result_bytes": 23202
+  },
+  {
+   "problem": "Cho hình chóp V.CYUJ, đáy CYUJ là hình thoi, CU = 6a, YJ = 2",
+   "status": "VERIFIED",
+   "identical": true,
+   "inline_ms": 58.1,
+   "process_ms": 56.3,
+   "result_bytes": 18840
+  },
+  {
+   "problem": "Cho lăng trụ đứng BAX.B'A'X', đáy BAX vuông tại A, BA = a, A",
+   "status": "VERIFIED",
+   "identical": true,
+   "inline_ms": 109.6,
+   "process_ms": 117.0,
+   "result_bytes": 8087
+  },
+  {
+   "problem": "Cho lăng trụ đứng BAX.B'A'X', đáy BAX vuông tại A, BA = a, A",
+   "status": "VERIFIED",
+   "identical": true,
+   "inline_ms": 366.0,
+   "process_ms": 467.2,
+   "result_bytes": 8205
+  },
+  {
+   "problem": "Cho lăng trụ đứng ULP.U'L'P', đáy ULP vuông tại L, UL = 2a, ",
+   "status": "VERIFIED",
+   "identical": true,
+   "inline_ms": 29.7,
+   "process_ms": 34.9,
+   "result_bytes": 9051
+  },
+  {
+   "problem": "Cho hình lập phương RAUF.R'A'U'F', RA = 3a, RR' = 3a. Tính k",
+   "status": "VERIFIED",
+   "identical": true,
+   "inline_ms": 84.3,
+   "process_ms": 80.8,
+   "result_bytes": 15312
+  },
+  {
+   "problem": "Cho hình lập phương FXCR.F'X'C'R', FX = 4a, FF' = 4a. Tính k",
+   "status": "VERIFIED",
+   "identical": true,
+   "inline_ms": 148.8,
+   "process_ms": 169.1,
+   "result_bytes": 25820
+  },
+  {
+   "problem": "Cho hình chóp lục giác đều S.FDJYBC, cạnh đáy 2a, cạnh bên 4",
+   "status": "VERIFIED",
+   "identical": true,
+   "inline_ms": 79.3,
+   "process_ms": 86.1,
+   "result_bytes": 24920
+  },
+  {
+   "problem": "Cho hình chóp lục giác đều W.FXBDCJ, cạnh đáy a, cạnh bên 3a",
+   "status": "VERIFIED",
+   "identical": true,
+   "inline_ms": 58.7,
+   "process_ms": 45.3,
+   "result_bytes": 10843
+  },
+  {
+   "problem": "Cho lăng trụ lục giác đều JYDQUX.J'Y'D'Q'U'X', JY = 3a, JJ' ",
+   "status": "VERIFIED",
+   "identical": true,
+   "inline_ms": 44.9,
+   "process_ms": 47.2,
+   "result_bytes": 15346
+  },
+  {
+   "problem": "Cho lăng trụ lục giác đều JYDQUX.J'Y'D'Q'U'X', JY = 3a, JJ' ",
+   "status": "VERIFIED",
+   "identical": true,
+   "inline_ms": 42.4,
+   "process_ms": 37.8,
+   "result_bytes": 9927
+  },
+  {
+   "problem": "Cho hình chóp W.UPXR, đáy UPXR là hình chữ nhật, UP = a, UR ",
+   "status": "VERIFIED",
+   "identical": true,
+   "inline_ms": 56.8,
+   "process_ms": 65.6,
+   "result_bytes": 22846
+  },
+  {
+   "problem": "Cho hình chóp W.XZBJ, đáy XZBJ là hình chữ nhật, XZ = a, XJ ",
+   "status": "VERIFIED",
+   "identical": true,
+   "inline_ms": 26.6,
+   "process_ms": 26.3,
+   "result_bytes": 6238
+  },
+  {
+   "problem": "Cho hình chóp S.AFLC, đáy AFLC là hình chữ nhật, AF = 3a, AC",
+   "status": "VERIFIED",
+   "identical": true,
+   "inline_ms": 57.2,
+   "process_ms": 61.9,
+   "result_bytes": 22763
+  },
+  {
+   "problem": "Cho hình chóp S.AFLC, đáy AFLC là hình chữ nhật, AF = 3a, AC",
+   "status": "VERIFIED",
+   "identical": true,
+   "inline_ms": 36.9,
+   "process_ms": 36.2,
+   "result_bytes": 7495
+  }
+ ]
+}

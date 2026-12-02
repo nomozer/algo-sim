@@ -1,0 +1,8 @@
+{
+  "schema_version": "axo-post-merge-full-t3-report/1",
+  "generated_at_utc": "2026-12-01T14:35:37Z",
+  "status": "NOT_EXECUTED",
+  "post_merge_full_t3_pass": "NOT_EXECUTED",
+  "reason": "MAIN_MERGE_NOT_AUTHORIZED — awaiting Owner security resolution, Candidate 166 freeze decision, main worktree ownership cleanup (59 dirty entries), and Phase H merge GO.",
+  "non_substitution_clause": "Staged integration branch checks on integration/candidate-165-main do NOT substitute for authoritative post-merge Full T3 on main."
+}

@@ -1,0 +1,116 @@
+{
+  "schema_version": "axo-final-default-adoption-decision-matrix/1",
+  "generated_at_utc": "2026-12-01T11:02:00Z",
+  "campaign": "LOCAL-NATIVE ARCHITECTURE FINALIZATION & LEARNED CONSTRUCTION POLICY ADOPTION",
+  "owner_step_21_decision": "Option 1 Approved: Selective Default Promotion using Arm_C_Runtime_Adaptive_V5 (Arm_B_V5_Full rejected)",
+  "external_ai_calls": 0,
+  "active_config_on_head_after_step_22": {
+    "HYBRID_ROUTE_MODE": "local-only-scoped",
+    "AXO_DYNAMIC_CONSTRUCTION_MODE": "experimental",
+    "AXO_CONSTRUCTION_SEARCH_ENGINE": "optimized",
+    "AXO_CONSTRUCTION_EXECUTION": "process",
+    "AXO_MODEL2_ADVISOR_MODE": "trained_policy",
+    "AXO_MODEL2_POLICY_PATH": "app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json",
+    "AXO_MODEL2_POLICY_SHA256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+    "AXO_MODEL2_POLICY_FIRST_PLAN_ONLY": "1",
+    "AXO_MODEL2_POLICY_STALL_EXPANSIONS": "24",
+    "AXO_MODEL2_POLICY_SHARE_OPERATOR_RESULTS": "1",
+    "AXO_CONSTRUCTION_ROUTES": "off",
+    "ALLOW_LIVE_AI": "UNSET (default 0 / disabled)",
+    "CACHE_VERSION": "165"
+  },
+  "component_decisions": {
+    "gemini": {
+      "GEMINI_RUNTIME_REMOVAL_COMPLETE": true,
+      "GEMINI_PRODUCTION_DEPENDENCIES_REMOVED": true,
+      "LEGACY_GEMINI_HISTORY_PRESERVED": true,
+      "evidence_refs": [
+        "GEMINI_DEPENDENCY_INVENTORY.json",
+        "GEMINI_RUNTIME_REMOVAL_REPORT.md",
+        "OFFLINE_BROWSER_ACCEPTANCE.json"
+      ],
+      "details": {
+        "active_gemini_runtime_dependencies": 0,
+        "gemini_sdk_packages": 0,
+        "retired_route_modes": [
+          "live",
+          "local-first",
+          "local-shadow",
+          "off"
+        ],
+        "retired_route_http_status": 503,
+        "retired_route_reason_code": "INVALID_HYBRID_ROUTE_MODE"
+      }
+    },
+    "model1": {
+      "MODEL1_AXOV9_PRESERVED": true,
+      "LOCAL_NATIVE_TEXT_UNDERSTANDING_READY": true,
+      "retraining_executed": false,
+      "retraining_justified": false,
+      "artifact": {
+        "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+        "sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+        "size_bytes": 396704736
+      },
+      "benchmark_summary": {
+        "D-144": "100/100 positive served, 44/44 negative safe refusal, 0 wrong-served",
+        "SLM_V9_UNSEEN_40_STRATIFIED": "30/30 positive served, 10/10 negative safe refusal, 0 wrong-served",
+        "Prospective-28": "20/20 positive served, 8/8 negative safe refusal, 0 wrong-served",
+        "lfa_nf_12": "12/12 positive served, 0 wrong-served"
+      },
+      "evidence_refs": [
+        "LOCAL_MODEL1_QUALITY_REPORT.json"
+      ]
+    },
+    "model2": {
+      "selected_status": "PROMOTED_DEFAULT_IN_CANDIDATE_165",
+      "MODEL2_V5_FULL_ADOPTION_READY": false,
+      "MODEL2_V5_SELECTIVE_ADOPTION_READY": "PROMOTED_DEFAULT_IN_CANDIDATE_165",
+      "MODEL2_V5_OPT_IN_ONLY": false,
+      "promoted_runtime_arm": "Arm_C_Runtime_Adaptive_V5",
+      "active_default_env_configuration": {
+        "AXO_MODEL2_ADVISOR_MODE": "trained_policy",
+        "AXO_MODEL2_POLICY_PATH": "app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json",
+        "AXO_MODEL2_POLICY_SHA256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+        "AXO_MODEL2_POLICY_FIRST_PLAN_ONLY": "1",
+        "AXO_MODEL2_POLICY_STALL_EXPANSIONS": "24",
+        "AXO_MODEL2_POLICY_SHARE_OPERATOR_RESULTS": "1"
+      },
+      "m0_fallback_preserved": true,
+      "why_not_full_unconditional_default": "Arm_B_V5_Full incurred full-bundle p95 latency 274.828 ms (+37.1% vs M0 200.458 ms) on Prospective-75 (755.889 ms vs 449.515 ms on m0_fast) and 646.809 ms vs 267.881 ms on S2_48, failing the preregistered <= +20% / m0_fast latency non-inferiority gate.",
+      "why_selective_runtime_adaptive_promoted": "Arm_C_Runtime_Adaptive_V5 passed Gate 1 safety (0 wrong-served, 0 L0-L4 failures, 14/14 S2 negative safety, 100% answer invariance), Gate 2 multi-plan preservation (41/41 on Prospective-75, 14/14 on S2_48, 15/15 on Bridged_D144_DC_and_LFA12), and Gate 3 benefit+latency (14 wins / 58 ties / 0 losses on first-plan expansions, sign_p=0.000122, fp_exp_mean 4.292 vs M0 6.375 [-32.7%], full_p95 208.532 ms [+4.0%], un-overridden Profile B PASS on both Windows and 4-CPU Linux Docker axo-backend-c165:model1).",
+      "evidence_refs": [
+        "MODEL2_V5_EVIDENCE_AUDIT.json",
+        "MODEL2_DEFAULT_ADOPTION_PREREGISTRATION.md",
+        "MODEL2_DEFAULT_ADOPTION_EVALUATION.json",
+        "MODEL2_MULTIPLAN_PRESERVATION_REPORT.json",
+        "MODEL2_ADOPTION_DECISION.json"
+      ]
+    },
+    "dynamic_construction": {
+      "DYNAMIC_CONSTRUCTION_DEFAULT_PRESERVED": true,
+      "CONSTRUCTION_STEP_QUALITY_ACCEPTED": true,
+      "search_engine_default": "optimized",
+      "goal_sensitivity_pairs_passed": "5/5",
+      "scene3d_11_invariants_passed": "116/116",
+      "scientific_traces_19_fields_passed": "12/12",
+      "evidence_refs": [
+        "CONSTRUCTION_STEP_QUALITY_REPORT.json",
+        "CONSTRUCTION_EXECUTION_TRACES.json"
+      ]
+    },
+    "production": {
+      "ENGINEERING_CANDIDATE_READY": "YES (Candidate 165 Frozen 584548dc0/5f6ffdfa7 & Full T3 Run #2 PASS 0 failed)",
+      "PUBLICATION_READY": "BLOCKED",
+      "PRODUCTION_RELEASE_READY": "BLOCKED"
+    }
+  },
+  "six_readiness_flags": {
+    "GEMINI_RUNTIME_REMOVAL_COMPLETE": "YES",
+    "LOCAL_NATIVE_ENGINEERING_READY": "YES",
+    "MODEL2_V5_SELECTIVE_ADOPTION_READY": "PROMOTED_DEFAULT_IN_CANDIDATE_165",
+    "SCIENTIFIC_REPRODUCIBILITY_READY": "INTERNAL_REPRODUCIBILITY_YES_EXTERNAL_H1_NOT_MEASURED",
+    "PUBLICATION_READY": "BLOCKED",
+    "PRODUCTION_RELEASE_READY": "BLOCKED"
+  }
+}

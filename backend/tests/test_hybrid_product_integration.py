@@ -22,7 +22,6 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
 from app import main as main_module
-from app.ai import gemini
 from app.ai import hybrid_offline as H
 from app.ai import typed_fact_next_extraction as E
 from app.main import _cache_key, app
@@ -97,15 +96,15 @@ def staging_env(tmp_path, monkeypatch):
     yield prism, contradict, corpus_path
 
 
-def test_default_hybrid_route_mode_is_live_and_off_or_unknown_is_invalid(monkeypatch):
+def test_default_hybrid_route_mode_is_local_only_scoped_and_off_or_unknown_is_invalid(monkeypatch):
     monkeypatch.delenv("HYBRID_ROUTE_MODE", raising=False)
-    assert main_module.hybrid_route_mode() == "live"
+    assert main_module.hybrid_route_mode() == "local-only-scoped"
     for invalid_mode in ("off", "unexpected-mode"):
         monkeypatch.setenv("HYBRID_ROUTE_MODE", invalid_mode)
         assert main_module.hybrid_route_mode() == "invalid"
     monkeypatch.delenv("HYBRID_ROUTE_MODE", raising=False)
     ident = runtime_identity()
-    assert ident["hybrid_route"]["mode"] == "live"
+    assert ident["hybrid_route"]["mode"] == "local-only-scoped"
     assert ident["hybrid_route"]["enabled"] is True
     assert ident["hybrid_route"]["adapter_version"] == "hybrid-simulation-adapter/4" 
 
@@ -179,143 +178,72 @@ def test_staging_replay_refuses_direct_image_before_vision_ingestion(staging_env
     assert res.json()["reason_code"] == "IMAGE_DIRECT_UNSUPPORTED"
 
 
-def test_live_mode_requires_allow_live_ai_and_api_key_without_fallback(staging_env, monkeypatch):
+@pytest.mark.parametrize("retired_mode", ["live", "local-first", "local-shadow"])
+def test_retired_cloud_modes_fail_closed_without_secret_leak(staging_env, monkeypatch, retired_mode):
     prism, _, _ = staging_env
-    monkeypatch.setenv("HYBRID_ROUTE_MODE", "live")
-
-    # 1. Explicit ALLOW_LIVE_AI=0 kill-switch -> 503 LIVE_AI_DISABLED even if GEMINI_API_KEY is present
+    monkeypatch.setenv("HYBRID_ROUTE_MODE", retired_mode)
     monkeypatch.setenv("GEMINI_API_KEY", SECRET_KEY)
-    monkeypatch.setenv("ALLOW_LIVE_AI", "0")
-    r1 = _post(prism["problem_text"])
-    assert r1.status_code == 503
-    assert r1.json()["reason_code"] == "LIVE_AI_DISABLED"
-    assert r1.json()["failure_kind"] == "INFRASTRUCTURE_FAILURE"
-    assert SECRET_KEY not in r1.text
-
-    # 2. Default product mode (no opt-in ALLOW_LIVE_AI flag required) with GEMINI_API_KEY missing -> 503 MISSING_API_KEY
-    monkeypatch.delenv("ALLOW_LIVE_AI", raising=False)
-    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
-    r2 = _post(prism["problem_text"])
-    assert r2.status_code == 503
-    assert r2.json()["reason_code"] == "MISSING_API_KEY"
-    assert r2.json()["failure_kind"] == "INFRASTRUCTURE_FAILURE"
-
-
-def test_live_mode_domain_gate_runs_before_provider_and_serves_certified_response_with_cache_invalidation(
-    staging_env, monkeypatch
-):
-    prism, _, _ = staging_env
-    monkeypatch.setenv("HYBRID_ROUTE_MODE", "live")
     monkeypatch.setenv("ALLOW_LIVE_AI", "1")
-    monkeypatch.setenv("GEMINI_API_KEY", SECRET_KEY)
-    monkeypatch.setenv("GEMINI_MODEL", "gemini-2.5-flash")
-
-    sent_requests: list[dict] = []
-
-    def fake_live_transport(api_key: str, model: str | None = None, timeout_seconds: float = 60.0, **_kw):
-        assert api_key == SECRET_KEY
-        def _send(payload: dict) -> dict:
-            sent_requests.append({"model": model, "payload": payload})
-            return _gemini_ok_body(prism)
-        return _send
-
-    monkeypatch.setattr(H, "_live_provider_transport", fake_live_transport)
-
-    # Out-of-scope domain rejected with 0 provider requests
-    oos = _post("Viết chương trình sắp xếp mảng tăng dần bằng thuật toán QuickSort.")
-    assert oos.status_code == 200
-    assert oos.json()["failure_category"] == "out_of_scope"
-    assert len(sent_requests) == 0
-
-    # First geometry request -> provider called once, certified /4 SERVED, cached
-    r_miss = _post(prism["problem_text"])
-    assert r_miss.status_code == 200 and r_miss.headers["x-algosim-cache"] == "miss"
-    assert len(sent_requests) == 1
-    body = r_miss.json()
-    assert body["schema_version"] == "hybrid-route-d-simulation/4"
-    assert body["route_d"]["status"] == "SERVED"
-    assert body["route_d"]["extraction_mode"] == "LIVE_GEMINI_STRUCTURED"
-    assert body["route_d"]["extraction_model"] == "gemini-2.5-flash"
-    assert body["route_d"]["answer_exact"]["q"]["coef"] == "12"
-    assert SECRET_KEY not in r_miss.text
-
-    # Repeat -> cache hit, 0 new provider requests
-    r_hit = _post(prism["problem_text"])
-    assert r_hit.status_code == 200 and r_hit.headers["x-algosim-cache"] == "hit"
-    assert len(sent_requests) == 1
-
-    # Model change -> cache invalidated (miss)
-    monkeypatch.setenv("GEMINI_MODEL", "gemini-2.5-pro")
-    r_model = _post(prism["problem_text"])
-    assert r_model.status_code == 200 and r_model.headers["x-algosim-cache"] == "miss"
-    assert r_model.json()["route_d"]["extraction_model"] == "gemini-2.5-pro"
-    assert len(sent_requests) == 2
-
-    # Extraction surface fingerprint change -> cache invalidated (miss)
-    real_fp = E.typed_fact_next_surface_fingerprint
-    monkeypatch.setattr(E, "typed_fact_next_surface_fingerprint", lambda: real_fp() + "-v2")
-    r_surface = _post(prism["problem_text"])
-    assert r_surface.status_code == 200 and r_surface.headers["x-algosim-cache"] == "miss"
-    assert len(sent_requests) == 3
-
-
-@pytest.mark.parametrize(
-    "fault_body,raises_exc,expected_status,expected_code",
-    [
-        (None, RuntimeError(f"Connection failed with key {SECRET_KEY}"), 502, "PROVIDER_ERROR"),
-        ({"candidates": []}, None, 502, "NO_CANDIDATE"),
-        ({"promptFeedback": {"blockReason": "SAFETY"}, "candidates": []}, None, 502, "PROVIDER_BLOCKED"),
-        ({"candidates": [{"finishReason": "MAX_TOKENS", "content": {"parts": [{"text": "{"}]}}]}, None, 502, "RESPONSE_TRUNCATED"),
-        ({"candidates": [{"finishReason": "STOP", "content": {"parts": [{"text": "not-json"}]}}]}, None, 502, "JSON_INVALID"),
-    ],
-)
-def test_live_mode_provider_and_schema_faults_map_to_sanitized_infrastructure_errors_and_never_cache(
-    staging_env, monkeypatch, fault_body, raises_exc, expected_status, expected_code
-):
-    prism, _, _ = staging_env
-    monkeypatch.setenv("HYBRID_ROUTE_MODE", "live")
-    monkeypatch.setenv("ALLOW_LIVE_AI", "1")
-    monkeypatch.setenv("GEMINI_API_KEY", SECRET_KEY)
-
-    def faulty_transport(api_key: str, model: str | None = None, timeout_seconds: float = 60.0, **_kw):
-        def _send(_payload: dict) -> dict:
-            if raises_exc is not None:
-                raise raises_exc
-            return fault_body
-        return _send
-
-    monkeypatch.setattr(H, "_live_provider_transport", faulty_transport)
     res = _post(prism["problem_text"])
-    assert res.status_code == expected_status
+    assert res.status_code == 503
     assert res.headers["cache-control"] == "no-store"
     body = res.json()
-    assert body["reason_code"] == expected_code
+    assert body["reason_code"] == "INVALID_HYBRID_ROUTE_MODE"
     assert body["failure_kind"] == "INFRASTRUCTURE_FAILURE"
     assert "route_d" not in body
     assert SECRET_KEY not in res.text
-    assert "RuntimeError" not in res.text
-    assert "Traceback" not in res.text
 
 
-def test_live_mode_deadline_maps_to_504_and_rollback_to_off_restores_llm_only(staging_env, monkeypatch):
+def test_local_only_scoped_domain_gate_runs_before_extraction_and_caches(staging_env, monkeypatch):
     prism, _, _ = staging_env
-    monkeypatch.setenv("HYBRID_ROUTE_MODE", "live")
-    monkeypatch.setenv("ALLOW_LIVE_AI", "1")
+    monkeypatch.delenv("HYBRID_ROUTE_MODE", raising=False)
     monkeypatch.setenv("GEMINI_API_KEY", SECRET_KEY)
 
-    clock = iter(range(0, 10_000, 500))
-    monkeypatch.setattr(H, "perf_counter", lambda: next(clock))
-    monkeypatch.setattr(H, "_live_provider_transport", lambda *a, **k: (lambda _p: _gemini_ok_body(prism)))
-    res_timeout = _post(prism["problem_text"])
-    assert res_timeout.status_code == 504
-    assert res_timeout.json()["reason_code"] == "HYBRID_DEADLINE_EXCEEDED"
-    assert res_timeout.json()["failure_kind"] == "INFRASTRUCTURE_FAILURE"
+    oos = _post("Viết chương trình sắp xếp mảng tăng dần bằng thuật toán QuickSort.")
+    assert oos.status_code == 200
+    assert oos.json()["failure_category"] == "out_of_scope"
 
-    # Setting `HYBRID_ROUTE_MODE=off` fails closed with 503 INVALID_HYBRID_ROUTE_MODE (no LLM_ONLY fallback)
-    ident_live = runtime_identity()
-    assert ident_live["hybrid_route"]["mode"] == "live"
-    assert ident_live["hybrid_route"]["enabled"] is True
-    assert SECRET_KEY not in json.dumps(ident_live, ensure_ascii=False)
+    r_miss = _post(prism["problem_text"])
+    assert r_miss.status_code == 200 and r_miss.headers["x-algosim-cache"] == "miss"
+    body = r_miss.json()
+    assert body["schema_version"] == "hybrid-route-d-simulation/4"
+    assert body["route_d"]["status"] == "SERVED"
+    assert body["route_d"]["answer_exact"]["q1"]["coef"] == "12"
+    assert SECRET_KEY not in r_miss.text
+
+    r_hit = _post(prism["problem_text"])
+    assert r_hit.status_code == 200 and r_hit.headers["x-algosim-cache"] == "hit"
+
+
+@pytest.mark.parametrize(
+    "code,expected_status",
+    [
+        ("PROVIDER_ERROR", 502),
+        ("NO_CANDIDATE", 502),
+        ("PROVIDER_BLOCKED", 502),
+        ("RESPONSE_TRUNCATED", 502),
+        ("JSON_INVALID", 502),
+        ("HYBRID_DEADLINE_EXCEEDED", 504),
+    ],
+)
+def test_infrastructure_fault_codes_map_to_sanitized_http_errors(code, expected_status):
+    resp = main_module._hybrid_infra_error(code, local_only=True)
+    assert resp.status_code == expected_status
+    assert resp.headers["cache-control"] == "no-store"
+    body = json.loads(resp.body.decode("utf-8"))
+    assert body["reason_code"] == code
+    assert body["failure_kind"] == "INFRASTRUCTURE_FAILURE"
+    assert "route_d" not in body
+    assert "Traceback" not in resp.body.decode("utf-8")
+
+
+def test_rollback_to_off_and_runtime_identity_without_gemini_fields(staging_env, monkeypatch):
+    prism, _, _ = staging_env
+    monkeypatch.delenv("HYBRID_ROUTE_MODE", raising=False)
+    ident = runtime_identity()
+    assert "local_slm_model" in ident
+    assert "gemini_model" not in ident
+    assert SECRET_KEY not in json.dumps(ident, ensure_ascii=False)
 
     monkeypatch.setenv("HYBRID_ROUTE_MODE", "off")
     res_off = _post(prism["problem_text"])
@@ -336,91 +264,8 @@ def test_staging_replay_serves_and_refuses_all_16_scope_classes():
     assert len({f["category"] for f in fe_fixtures}) == 16
 
 
-@pytest.mark.parametrize("bad_timeout", ["nan", "inf", "-5", "0", "not-a-number"])
-def test_live_mode_non_finite_timeout_env_never_crashes_500(staging_env, monkeypatch, bad_timeout):
-    prism, _, _ = staging_env
-    monkeypatch.setenv("HYBRID_ROUTE_MODE", "live")
-    monkeypatch.setenv("ALLOW_LIVE_AI", "1")
-    monkeypatch.setenv("GEMINI_API_KEY", SECRET_KEY)
-    monkeypatch.setenv("HYBRID_LIVE_TIMEOUT_SECONDS", bad_timeout)
-    monkeypatch.setenv("HYBRID_LIVE_DEADLINE_SECONDS", bad_timeout)
-
-    seen_timeouts: list[tuple[float, float | None]] = []
-
-    def capture_transport(api_key: str, model: str | None = None, timeout_seconds: float = 60.0, *, deadline_seconds: float | None = None, **_kw):
-        seen_timeouts.append((timeout_seconds, deadline_seconds))
-        return lambda _p: _gemini_ok_body(prism)
-
-    monkeypatch.setattr(H, "_live_provider_transport", capture_transport)
-    res = _post(prism["problem_text"])
-    assert res.status_code == 200
-    assert res.json()["route_d"]["status"] == "SERVED"
-    assert seen_timeouts == [(60.0, 180.0)]
-
-
-def test_live_transport_upstream_httpx_timeout_maps_to_504_and_respects_deadline_and_budget(staging_env, monkeypatch):
-    import httpx
-
-    prism, _, _ = staging_env
-    monkeypatch.setenv("HYBRID_ROUTE_MODE", "live")
-    monkeypatch.setenv("ALLOW_LIVE_AI", "1")
-    monkeypatch.setenv("GEMINI_API_KEY", SECRET_KEY)
-    monkeypatch.setenv("GEMINI_MODEL", "   ")  # empty/whitespace normalizes to gemini-2.5-flash
-    monkeypatch.setenv("HYBRID_LIVE_TIMEOUT_SECONDS", "2.0")
-    monkeypatch.setenv("HYBRID_LIVE_DEADLINE_SECONDS", "2.5")
-
-    # 1. Upstream httpx.ReadTimeout maps to HTTP 504 HYBRID_DEADLINE_EXCEEDED (not 502) and halts before backoff overruns deadline
-    timeout_calls: list[tuple[str, float]] = []
-
-    def always_timeout_post(url: str, **kwargs):
-        timeout_calls.append((url, float(kwargs.get("timeout", 0.0))))
-        raise httpx.ReadTimeout(f"Upstream read timed out with key {SECRET_KEY}")
-
-    monkeypatch.setattr(httpx, "post", always_timeout_post)
-    r_504 = _post(prism["problem_text"])
-    assert r_504.status_code == 504
-    body_504 = r_504.json()
-    assert body_504["reason_code"] == "HYBRID_DEADLINE_EXCEEDED"
-    assert body_504["failure_kind"] == "INFRASTRUCTURE_FAILURE"
-    assert SECRET_KEY not in r_504.text
-    # With deadline=2.5s and first backoff=1.0s, at most 2 attempts run before remaining budget <= next backoff (2.0s)
-    assert 1 <= len(timeout_calls) <= 2
-    assert all(url.endswith("/models/gemini-2.5-flash:generateContent") for url, _ in timeout_calls)
-
-    # 2. Transient HTTP 503 -> 200 counts 1 logical call + 1 retry request in ApiBudget and normalizes GEMINI_MODEL=""
-    monkeypatch.setenv("HYBRID_LIVE_TIMEOUT_SECONDS", "10.0")
-    monkeypatch.setenv("HYBRID_LIVE_DEADLINE_SECONDS", "30.0")
-    budget = gemini.ApiBudget(max_api_calls=5, max_logical_calls=5)
-    monkeypatch.setattr(gemini, "BUDGET", budget)
-    monkeypatch.setattr(gemini, "BACKOFF_BASE_SECONDS", 0.001)
-    attempts = [0]
-
-    class FakeResp:
-        def __init__(self, status_code: int, payload: dict):
-            self.status_code = status_code
-            self._payload = payload
-
-        def json(self):
-            return self._payload
-
-    def transient_then_ok(url: str, **kwargs):
-        attempts[0] += 1
-        assert url.endswith("/models/gemini-2.5-flash:generateContent")
-        if attempts[0] == 1:
-            return FakeResp(503, {"error": {"message": "overloaded"}})
-        return FakeResp(200, _gemini_ok_body(prism))
-
-    monkeypatch.setattr(httpx, "post", transient_then_ok)
-    r_ok = _post(prism["problem_text"])
-    assert r_ok.status_code == 200
-    assert r_ok.json()["route_d"]["status"] == "SERVED"
-    assert r_ok.json()["route_d"]["extraction_model"] == "gemini-2.5-flash"
-    assert budget.logical_calls == 1
-    assert budget.http_requests == 2
-    assert budget.retry_requests == 1
-    assert budget.transient_hits == 1
-    ident = runtime_identity()
-    assert ident["hybrid_route"]["gemini_model"] == "gemini-2.5-flash"
+# Removed test_live_mode_non_finite_timeout_env and test_live_transport_upstream_httpx_timeout
+# as cloud live transport was decommissioned in local-native architecture.
 
 
 def test_staging_replay_corpus_is_memoized_and_copies_single_entry(staging_env, monkeypatch):

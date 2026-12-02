@@ -1,0 +1,156 @@
+{
+  "schema_version": "session2-dynamic-generation-preservation/2",
+  "generated_at": "2026-11-30T18:57:53.862640+00:00",
+  "research_subject_commit": "4066441fea770e5cdc5b2b2a7ff2082737f0b83a",
+  "DYNAMIC_GENERATION_PRESERVATION": "PRESERVED",
+  "STATIC_TEMPLATE_REGRESSION": "NONE",
+  "checks_passed": 10,
+  "checks_total": 10,
+  "checks": [
+    {
+      "id": "E01_goal_change_same_solid",
+      "passed": true,
+      "metrics": {
+        "lp": {
+          "total_proof_nodes": 14,
+          "non_given_proof_nodes": 2,
+          "operator_calls": 2,
+          "deductive_nodes": 0,
+          "presentation_steps": 3,
+          "visual_objects": 14
+        },
+        "pp": {
+          "total_proof_nodes": 14,
+          "non_given_proof_nodes": 4,
+          "operator_calls": 4,
+          "deductive_nodes": 0,
+          "presentation_steps": 5,
+          "visual_objects": 16
+        }
+      }
+    },
+    {
+      "id": "E02_add_midpoint_reuse",
+      "passed": true,
+      "metrics": {
+        "total_proof_nodes": 9,
+        "non_given_proof_nodes": 3,
+        "operator_calls": 3,
+        "deductive_nodes": 0,
+        "presentation_steps": 4,
+        "visual_objects": 10
+      }
+    },
+    {
+      "id": "E03_remove_center_O_dynamic_circumcenter",
+      "passed": true,
+      "metrics": {
+        "without_O": {
+          "total_proof_nodes": 14,
+          "non_given_proof_nodes": 6,
+          "operator_calls": 6,
+          "deductive_nodes": 0,
+          "presentation_steps": 8,
+          "visual_objects": 14
+        },
+        "with_O": {
+          "total_proof_nodes": 14,
+          "non_given_proof_nodes": 6,
+          "operator_calls": 6,
+          "deductive_nodes": 0,
+          "presentation_steps": 8,
+          "visual_objects": 14
+        }
+      }
+    },
+    {
+      "id": "E04_metric_parameter_change",
+      "passed": true,
+      "metrics": {
+        "total_proof_nodes": 10,
+        "non_given_proof_nodes": 2,
+        "operator_calls": 2,
+        "deductive_nodes": 0,
+        "presentation_steps": 3,
+        "visual_objects": 10
+      }
+    },
+    {
+      "id": "E05_oblique_gram_metric_projection",
+      "passed": true,
+      "metrics": {
+        "oblique_dir": "Vec3(x=Fraction(7, 3), y=Fraction(4, 3), z=Fraction(0, 1))"
+      }
+    },
+    {
+      "id": "E06_vertex_relabeling_invariance",
+      "passed": true,
+      "metrics": {
+        "total_proof_nodes": 14,
+        "non_given_proof_nodes": 6,
+        "operator_calls": 6,
+        "deductive_nodes": 0,
+        "presentation_steps": 8,
+        "visual_objects": 14
+      }
+    },
+    {
+      "id": "E07_altitude_vertex_swap",
+      "passed": true,
+      "metrics": {
+        "SA": {
+          "total_proof_nodes": 10,
+          "non_given_proof_nodes": 2,
+          "operator_calls": 2,
+          "deductive_nodes": 0,
+          "presentation_steps": 3,
+          "visual_objects": 10
+        },
+        "SB": {
+          "total_proof_nodes": 10,
+          "non_given_proof_nodes": 2,
+          "operator_calls": 2,
+          "deductive_nodes": 0,
+          "presentation_steps": 3,
+          "visual_objects": 10
+        }
+      }
+    },
+    {
+      "id": "E08_section_existence_boundary",
+      "passed": true,
+      "metrics": {
+        "total_proof_nodes": 15,
+        "non_given_proof_nodes": 6,
+        "operator_calls": 6,
+        "deductive_nodes": 0,
+        "presentation_steps": 9,
+        "visual_objects": 18
+      }
+    },
+    {
+      "id": "E09_equilateral_radical_polygon_area_recovery",
+      "passed": true,
+      "metrics": {
+        "total_proof_nodes": 9,
+        "non_given_proof_nodes": 1,
+        "operator_calls": 1,
+        "deductive_nodes": 0,
+        "presentation_steps": 2,
+        "visual_objects": 9
+      }
+    },
+    {
+      "id": "E10_multiplan_alternative_exploration",
+      "passed": true,
+      "metrics": {
+        "total_proof_nodes": 13,
+        "non_given_proof_nodes": 3,
+        "operator_calls": 3,
+        "deductive_nodes": 0,
+        "presentation_steps": 6,
+        "visual_objects": 15
+      }
+    }
+  ]
+}

@@ -489,7 +489,7 @@ def test_version_constants_surface_fingerprints_and_historical_receipt_preservat
     # 128 -> 129 (sphere-sample-source-authority): mặt phẳng cắt khối cong (đường tròn/elip giao) mang vai CONSTRUCT_CUTTING_OBJECT thay CONSTRUCT_AUXILIARY_GEOMETRY trong envelope phục vụ; row v128 thật vẫn HIT (runs/sphere-sample-source-authority/cache/decision.json).
     from tests.cache_policy import assert_cache_policy_at_least
     assert_cache_policy_at_least(129)
-    assert main_module.hybrid_route_mode() == "live"
+    assert main_module.hybrid_route_mode() == "local-only-scoped"
     assert RESPONSE_CONTRACT == "flat"
     assert not (ROOT / "backend/app/ai/pipeline.py").exists()
     assert not (ROOT / "backend/app/simulation/geometry_compiler").exists()

@@ -1,0 +1,53 @@
+{
+  "schema_version": "axo-final-publication-safety-report/1",
+  "generated_at_utc": "2026-12-01T14:35:37Z",
+  "verified_on_commit": "d5aacc0d12cfc23824071b44a9c9fc65b7f42f85",
+  "current_integration_commit": "b1fda9e30b4b722fa80774cf8b4b1922463cdcdb",
+  "publication_ready": false,
+  "publication_status": "BLOCKED",
+  "ranges": {
+    "head_full_tree": {
+      "scanned": 35909,
+      "messages": 0,
+      "violations": 240,
+      "pending_exception": 240,
+      "verdict": "BLOCKED"
+    },
+    "main_d5db916eb_to_head": {
+      "scanned": 2019,
+      "messages": 183,
+      "violations": 241,
+      "pending_exception": 240,
+      "verdict": "BLOCKED"
+    },
+    "origin_main_eb46ce649_to_head": {
+      "scanned": 2067,
+      "messages": 185,
+      "violations": 241,
+      "pending_exception": 240,
+      "verdict": "BLOCKED"
+    },
+    "candidate165_merge_parent_02d363bfb_p2_to_head": {
+      "scanned": 647,
+      "messages": 74,
+      "violations": 0,
+      "pending_exception": 0,
+      "verdict": "PASS"
+    },
+    "stage3_02d363bfb_to_head": {
+      "scanned": 11,
+      "messages": 2,
+      "violations": 0,
+      "pending_exception": 0,
+      "verdict": "PASS"
+    }
+  },
+  "remaining_pending_owner_items": {
+    "pending_owner_decision_records": 22,
+    "unregistered_historical_blobs": 1,
+    "critical_verification_required": "CANON-PUB-002 (aliases PUB-002/PUB-016): backend/.env.example::fa87951a8d6b5c443af9c40bd0c064f0e85d9638 (already_public_on_origin_main=true, cleaned on HEAD, requires Owner verification & rotation if ever live).",
+    "synthetic_test_fixtures_count": 8,
+    "traceback_logs_count": 13,
+    "unregistered_historical_blob": "CANON-PUB-057: docs/evaluation/geometry/runs/production-runtime-default-cutover/tools/run_linux_arm.sh::32ee88c2b545aeaba570c755d04ff690fa432d96 (sha256=4fba52bd..., 1889 B, cleaned on HEAD)."
+  }
+}

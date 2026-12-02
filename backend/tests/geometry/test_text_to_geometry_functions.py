@@ -183,15 +183,12 @@ def test_moi_ham_co_tu_khoa_vi_tu_hoac_la_ham_so_lieu():
 
 
 # ── không lùi ngầm về LLM_ONLY, không gọi provider ─────────────────────────
-def test_route_d_khong_phu_thuoc_pipeline_cu(monkeypatch):
+def test_route_d_khong_phu_thuoc_pipeline_cu():
     from pathlib import Path
-    from app.ai import gemini
 
-    def cam(*_a, **_k):
-        raise AssertionError("không được gọi call_gemini")
-
-    monkeypatch.setattr(gemini, "call_gemini", cam)
-    assert not (Path(gemini.__file__).resolve().parent / "pipeline.py").exists()
+    ai_dir = Path(FR.__file__).resolve().parent
+    assert not (ai_dir / "pipeline.py").exists()
+    assert not (ai_dir / "gemini.py").exists()
 
 
 def _nhap(f: Path) -> set[str]:

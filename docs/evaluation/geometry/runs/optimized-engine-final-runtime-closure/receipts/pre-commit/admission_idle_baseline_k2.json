@@ -1,0 +1,107 @@
+{
+ "host": {
+  "platform": "win32",
+  "python": "3.12.10",
+  "cpu_count": 12
+ },
+ "server": "1 uvicorn process, default AnyIO threadpool (40)",
+ "route": "POST /api/simulation/construction/analyze-text (local parser + product engine R1+O2)",
+ "texts": 41,
+ "per_client": 8,
+ "cells": [
+  {
+   "capacity": 2,
+   "clients": 0,
+   "idle_light_route_ms": {
+    "health": {
+     "p50": 23.0,
+     "p95": 28.3,
+     "max": 32.1
+    },
+    "me": {
+     "p50": 3.2,
+     "p95": 4.1,
+     "max": 8.6
+    }
+   },
+   "server_peak_working_set_mb_after_all_cells_of_this_k": 4.6,
+   "server_boot_s": 4.13
+  },
+  {
+   "capacity": 2,
+   "clients": 2,
+   "requests": 16,
+   "wall_s": 3.105,
+   "served_or_refused_200_422": 16,
+   "rejected_503": 0,
+   "other_status": [],
+   "rejected_reason_codes": [],
+   "accepted_throughput_rps": 5.15,
+   "accepted_latency_ms": {
+    "p50": 253.3,
+    "p95": 576.9,
+    "max": 913.8
+   },
+   "rejection_latency_ms_p95": null,
+   "light_route_ms": {
+    "health": {
+     "p50": 842.4,
+     "p95": 1010.4,
+     "max": 1010.4,
+     "n": 3
+    },
+    "me": {
+     "p50": 131.4,
+     "p95": 310.1,
+     "max": 310.1,
+     "n": 3
+    }
+   },
+   "recovery_first_request": {
+    "status": 200,
+    "ms": 912.7
+   },
+   "server_peak_working_set_mb_after_all_cells_of_this_k": 4.6,
+   "server_boot_s": 4.13
+  },
+  {
+   "capacity": 2,
+   "clients": 8,
+   "requests": 64,
+   "wall_s": 5.006,
+   "served_or_refused_200_422": 29,
+   "rejected_503": 35,
+   "other_status": [],
+   "rejected_reason_codes": [
+    "CONSTRUCTION_CAPACITY_EXHAUSTED"
+   ],
+   "accepted_throughput_rps": 5.79,
+   "accepted_latency_ms": {
+    "p50": 632.9,
+    "p95": 856.0,
+    "max": 1374.3
+   },
+   "rejection_latency_ms_p95": 555.1,
+   "light_route_ms": {
+    "health": {
+     "p50": 1571.5,
+     "p95": 1727.2,
+     "max": 1727.2,
+     "n": 3
+    },
+    "me": {
+     "p50": 187.7,
+     "p95": 586.6,
+     "max": 586.6,
+     "n": 3
+    }
+   },
+   "recovery_first_request": {
+    "status": 200,
+    "ms": 740.3
+   },
+   "server_peak_working_set_mb_after_all_cells_of_this_k": 4.6,
+   "server_boot_s": 4.13
+  }
+ ]
+}

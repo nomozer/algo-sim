@@ -1,0 +1,64 @@
+{
+  "schema_version": "session2-regression-receipts/1",
+  "generated_at": "2026-11-30T19:46:30+07:00",
+  "env": {
+    "ALLOW_LIVE_AI": "0",
+    "PYTHONIOENCODING": "utf-8",
+    "ports_bound": 0
+  },
+  "suites": {
+    "core_session2_and_regressions_12_files": {
+      "passed": 173,
+      "failed": 0,
+      "duration_s": 36.22,
+      "files": [
+        "backend/tests/geometry/test_slice1_polyhedral_and_triangle_centers.py",
+        "backend/tests/geometry/test_slice2_section_and_intersection_dynamic.py",
+        "backend/tests/geometry/test_slice3_projection_parallel_planes_dihedral.py",
+        "backend/tests/geometry/test_slice4_circumscribed_sphere_dynamic.py",
+        "backend/tests/geometry/test_answer_equivalence.py",
+        "backend/tests/geometry/test_construction_search_engine.py",
+        "backend/tests/geometry/test_construction_policy.py",
+        "backend/tests/geometry/test_session2_model2_compatibility.py",
+        "backend/tests/geometry/test_session2_soundness_and_maturation.py",
+        "backend/tests/geometry/test_scene3d_learner_labels.py",
+        "backend/tests/geometry/test_construction_learner_text_primes.py",
+        "backend/tests/geometry/test_verified_construction_graph_and_planner.py"
+      ]
+    },
+    "test_dynamic_analyze_hook": {
+      "unfiltered_run": {
+        "passed": 227,
+        "failed": 3,
+        "notes": "All 3 failures occur in test_shipped_model2_artifact_is_pinned_and_resolves_from_any_cwd and test_hook_runs_the_server_trained_policy[inline/process] where locked v3_s1.json (68-dim) is safely rejected with INCOMPATIBLE_FEATURE_SCHEMA due to Wave 1 FEATURE_DIM=86 expansion."
+      },
+      "filtered_hook_regressions": {
+        "passed": 13,
+        "deselected": 3,
+        "failed": 0,
+        "duration_s": 5.97
+      }
+    },
+    "frontend_vitest_and_vite_build": {
+      "vitest_files": [
+        "frontend/src/code-index-sync.test.ts",
+        "frontend/src/simulations/domains/geometry/scene3d-session2-dynamic-expansion.test.tsx"
+      ],
+      "vitest_passed": 7,
+      "vitest_failed": 0,
+      "vite_build_cmd": "npm run build",
+      "vite_build_passed": true,
+      "vite_build_duration_s": 8.04
+    },
+    "isolated_headless_playwright_scene3d": {
+      "script": "docs/evaluation/geometry/runs/geometry-construction-soundness-maturation/tools/verify_scene3d_playwright_isolated.mjs",
+      "cases_passed": 5,
+      "cases_failed": 0,
+      "ports_bound": 0,
+      "localhost_contacted": false,
+      "machine_id_leaks": 0,
+      "page_errors": 0,
+      "console_errors": 0
+    }
+  }
+}

@@ -5,6 +5,7 @@ from copy import deepcopy
 from dataclasses import dataclass
 import hashlib
 import json
+import os
 import re
 from typing import Any, Callable, Mapping, Protocol
 
@@ -55,7 +56,9 @@ class ReplayExtractor:
 TYPED_FACT_NEXT_SYSTEM_INSTRUCTION = (
     "Chỉ trích dữ kiện theo lược đồ typed-fact-next/2 (schema_version='typed-fact-next/2'); chép nguyên văn từng ký tự "
     "của problem_text và mọi quote từ đề gốc (kể cả khi đề gõ nhầm chính tả; không diễn đạt lại, không tự sửa chữ, "
-    "không thêm/bớt khoảng trắng). length_unit là 'a' nếu độ dài trong đề chứa tham số a, ngược lại là '1'. "
+    "không thêm/bớt khoảng trắng). length_unit là 'a' nếu độ dài trong đề chứa tham số a, ngược lại là '1'; KỂ CẢ KHI "
+    "length_unit='a', mọi giá trị độ dài/cạnh/bán kính/chiều cao ('value=2a', 'side=2a', 'value=a√3', 'radius=3a', "
+    "'height=4a') PHẢI GIỮ NGUYÊN CHỮ 'a' y như trong quote gốc, TUYỆT ĐỐI KHÔNG bỏ 'a' thành số trần ('2', '3'). "
     "Không tính toán, không chọn phép dựng, không sinh toạ độ hoặc mã. Không biến mệnh đề phủ định, điều kiện "
     "('nếu … thì') hay mệnh đề yêu cầu chứng minh thành premises.\n"
     "Quy ước chuỗi khoá=giá_trị trên wire: các mảng args, operands, target, params, constraints và vertex_bindings là "
@@ -63,10 +66,13 @@ TYPED_FACT_NEXT_SYSTEM_INSTRUCTION = (
     "hoặc 'khoá=P1,P2,...' phân tách bằng dấu phẩy cho danh sách nhãn điểm (ví dụ 'vertices=A,B,C,D', 'line=S,A', "
     "'segment=S,@o1'); bỏ qua các trường tuỳ chọn không dùng (không điền chuỗi rỗng).\n"
     "1. solids: solid_type thuộc {pyramid, prism, cylinder, cone, sphere, cone_frustum}. pyramid ghi notation dạng "
-    "Đỉnh.Đáy (S.ABC, S.ABCD; tứ diện ABCD ghi A.BCD); prism ghi Đáy1.Đáy2 (ABC.A'B'C', ABCD.A'B'C'D'); khối tròn xoay "
-    "không đặt tên ghi notation='()' (tham số center, apex_or_top, rim_point, radius, height, circumscribes, inscribed_in "
-    "ghi vào solids.params dạng 'radius=2', 'circumscribes=s1'; vertex_bindings chỉ dùng khi nhiều khối khác tên đỉnh "
-    "chung dạng 'local=canonical').\n"
+    "Đỉnh.Đáy (S.ABC, S.ABCD; tứ diện ABCD ghi A.BCD); prism ghi Đáy1.Đáy2 (ABC.A'B'C', ABCD.A'B'C'D'); hình nón/trụ/cầu: "
+    "nếu đề CÓ tên như (N), (T), (S), S.O, O.O', O thì BẮT BUỘC chép nguyên văn notation='(N)' / '(T)' / '(S)' / 'S.O', "
+    "CHỈ ghi notation='()' khi đề KHÔNG đặt tên ký hiệu (vd mặt cầu ngoại tiếp/nội tiếp không tên). Tham số "
+    "center, apex_or_top, rim_point, radius, height, circumscribes, inscribed_in ghi vào solids.params dạng "
+    "'radius=3a', 'height=4a', 'circumscribes=s1'; mặt cầu ngoại tiếp/nội tiếp chỉ ghi 'circumscribes=s1' hoặc "
+    "'inscribed_in=s1' trong params (KHÔNG đặt radius/height vào mặt cầu ngoại tiếp/nội tiếp); nón/trụ/cầu độc lập ghi "
+    "quote bao trọn câu khai khối và bán kính/chiều cao; vertex_bindings chỉ dùng khi nhiều khối khác tên đỉnh chung dạng 'local=canonical'.\n"
     "2. premises (gán solid_id của khối chứa giả thiết; mọi quote trong premises PHẢI chứa cả từ khoá vị từ hình học lẫn "
     "tên các đỉnh/khối liên quan): chỉ dùng kind chuẩn và đúng khoá trong args: "
     "regular_pyramid ['apex=S','base=A,B,C,...']; "
@@ -77,9 +83,9 @@ TYPED_FACT_NEXT_SYSTEM_INSTRUCTION = (
     "premise này, KHÔNG tách thành segment_length 'cạnh 2'); "
     "rectangle ['vertices=A,B,C,D'] (chỉ khi đề nêu hình chữ nhật); "
     "right_angle ['vertex=A','rays=B,C'] (vertex là đỉnh góc vuông, rays là 2 điểm trên 2 cạnh góc vuông); "
-    "segment_length ['segment=S,A','value=2'] (dùng cho mọi độ dài cạnh/đoạn có tên 2 mút như SA=2, AA'=5, MM'=5 — không ghi "
+    "segment_length ['segment=S,A','value=2a'] (dùng cho mọi độ dài cạnh/đoạn có tên 2 mút như SA=2a, AA'=5, MM'=5 — không ghi "
     "thành height); "
-    "height ['value=2', tuỳ chọn 'solid=s1'] (chỉ khi đề nêu chữ chiều cao/đường cao bằng số mà không ghi theo đoạn 2 mút); "
+    "height ['value=2a', tuỳ chọn 'solid=s1'] (chỉ khi đề nêu chữ chiều cao/đường cao bằng số mà không ghi theo đoạn 2 mút); "
     "equal_length ['segment_a=S,A','segment_b=S,B']; "
     "perpendicular_line_plane ['line=S,A','plane=A,B,C,...'] (dùng cho 'SA vuông góc (ABCD)'); "
     "perpendicular_lines ['line1=S,A','line2=B,C']; "
@@ -126,8 +132,10 @@ TYPED_FACT_NEXT_SYSTEM_INSTRUCTION = (
     "goal_type thuộc {distance, angle, volume, area, lateral_area, radius}; độ dài đoạn thẳng dùng goal_type='distance' "
     "với target=['segment=S,@o1']; khoảng cách điểm–mặt/đường dùng target=['point=@h1','plane=S,C,D'] hoặc "
     "['point=@h1','line=S,C']; góc dùng target=['line=A,@m1','plane=A,B,C,D'] hoặc ['line1=...','line2=...']; "
-    "thể tích khối dùng target=['solid_id=s1']; diện tích thiết diện dùng target=['section_id=sec1']; diện tích đa giác "
-    "dùng target=['polygon=A,B,@m1'].\n"
+    "thể tích khối dùng target=['solid=s1'] (hoặc ['solid_id=s1']); BÁN KÍNH mặt cầu (radius), DIỆN TÍCH XUNG QUANH "
+    "hình nón/hình trụ (lateral_area), và DIỆN TÍCH mặt cầu / DIỆN TÍCH TOÀN PHẦN hình nón/hình trụ (area) BẮT BUỘC dùng "
+    "target=['solid=<solid_id>'] (TUYỆT ĐỐI KHÔNG ghi ['solid_id=...'] cho radius/lateral_area/area); "
+    "bán kính/diện tích thiết diện dùng target=['section_id=sec1']; diện tích đa giác dùng target=['polygon=A,B,@m1'].\n"
     "6. unresolved: chỉ dùng cho mệnh đề không thể biểu diễn trung thực vào lược đồ mà không đoán — mơ hồ nhiều cách "
     "hiểu (kind='ambiguous'), thiếu toán hạng/tên đỉnh/kích thước bắt buộc (kind='missing_operand'), thuật ngữ lạ "
     "(kind='unrecognized_term'), hoặc khái niệm ngoài lược đồ như toạ độ Oxyz, hình chóp cụt đa diện, cực trị min/max, "
@@ -939,6 +947,128 @@ def _repair_unresolved_clarifications(out: dict[str, Any], text: str) -> None:
     out["math_goals"] = kept_mgs
 
 
+_CURVED_NOTATION_BY_TYPE = {
+    "cone": re.compile(r"(?:hình|khối)\s+nón\s+(?P<not>\([A-Z][0-9]*'*\))"),
+    "cylinder": re.compile(r"(?:hình|khối)\s+trụ\s+(?P<not>\([A-Z][0-9]*'*\))"),
+    "sphere": re.compile(r"(?:mặt|khối)\s+cầu\s+(?P<not>\([A-Z][0-9]*'*\))"),
+}
+_A_LENGTH_TOKEN_RE = re.compile(
+    r"(?<![A-Za-z0-9'])(?:\d+(?:\.\d+)?a(?:\s*√\d+)?(?:/\d+)?|a√\d+(?:/\d+)?|\d*√\d+a(?:/\d+)?)(?![A-Za-z0-9'])"
+)
+
+
+def _strip_a_unit(tok: str) -> str:
+    compact = re.sub(r"\s+", "", tok)
+    if compact.startswith("a√"):
+        return compact[1:]
+    return re.sub(r"a", "", compact)
+
+
+def _restore_symbolic_unit_a(out: dict[str, Any], text: str) -> None:
+    """Restore stripped `'a'` on verbatim length quantities when `length_unit == 'a'` and quote unambiguously proves `<v>a`."""
+    if out.get("length_unit") != "a":
+        return
+
+    def _try_restore(val: Any, quote: str) -> Any:
+        if not isinstance(val, str) or not quote or quote not in text:
+            return val
+        raw = re.sub(r"\s+", "", val.strip())
+        if not raw or "a" in raw or not re.fullmatch(r"(?:\d+(?:\.\d+)?|\d*√\d+)(?:/\d+)?", raw):
+            return val
+        # Refuse repair if bare numeric value itself appears after a quantifier in quote (prevents masking wrong_value).
+        if re.search(rf"(?:=|cạnh|bằng|cao|kính)\s*{re.escape(raw)}(?![0-9a-zA-Z'√/])", quote):
+            return val
+        cands = sorted({
+            re.sub(r"\s+", "", m.group(0))
+            for m in _A_LENGTH_TOKEN_RE.finditer(quote)
+            if _strip_a_unit(m.group(0)) == raw
+        })
+        return cands[0] if len(cands) == 1 else val
+
+    for s in out.get("solids") or ():
+        if not isinstance(s, dict):
+            continue
+        q = str(s.get("quote") or "")
+        for fld in ("radius", "height"):
+            if fld in s:
+                s[fld] = _try_restore(s[fld], q)
+
+    for p in out.get("premises") or ():
+        if not isinstance(p, dict):
+            continue
+        kind = p.get("kind")
+        args = p.get("args")
+        q = str(p.get("quote") or "")
+        if not isinstance(args, dict):
+            continue
+        if kind in ("regular_polygon", "base_is_square", "base_is_equilateral_triangle", "base_is_regular_polygon", "rhombus"):
+            if "side" in args:
+                args["side"] = _try_restore(args["side"], q)
+        elif kind in ("segment_length", "height"):
+            if "value" in args:
+                args["value"] = _try_restore(args["value"], q)
+
+
+_WHOLE_CURVED_GOAL_KEYWORDS: dict[tuple[str, str], tuple[str, ...]] = {
+    ("radius", "sphere"): ("bán kính",),
+    ("lateral_area", "cone"): ("xung quanh",),
+    ("lateral_area", "cylinder"): ("xung quanh",),
+    ("area", "sphere"): ("mặt cầu", "khối cầu"),
+    ("area", "cone"): ("toàn phần",),
+    ("area", "cylinder"): ("toàn phần",),
+}
+
+
+def _repair_curved_solid_wire_shapes(out: dict[str, Any], text: str) -> None:
+    """W1 + W2 wire closure: recover named standalone curved notation and whole-solid target={'solid': sid}."""
+    solids = [s for s in out.get("solids") or () if isinstance(s, dict) and isinstance(s.get("solid_id"), str)]
+    by_id = {s["solid_id"]: s for s in solids}
+
+    # W2: standalone cone/cylinder/sphere with missing/unparenthesized notation when quote/text names (N)/(T)/(S)
+    for s in solids:
+        stype = s.get("solid_type")
+        if stype not in _CURVED_NOTATION_BY_TYPE or s.get("circumscribes") or s.get("inscribed_in"):
+            continue
+        cur_not = str(s.get("notation") or "").strip()
+        if cur_not != "()" and not re.fullmatch(r"[A-Z][0-9]*'*", cur_not):
+            continue
+        q = str(s.get("quote") or "")
+        pat = _CURVED_NOTATION_BY_TYPE[stype]
+        found = sorted({m.group("not") for m in pat.finditer(q)}) if q in text else []
+        if not found and sum(1 for o in solids if o.get("solid_type") == stype and not o.get("circumscribes") and not o.get("inscribed_in")) == 1:
+            found = sorted({m.group("not") for m in pat.finditer(text)})
+        if len(found) == 1 and (cur_not == "()" or found[0] == f"({cur_not})"):
+            s["notation"] = found[0]
+
+    # W1: whole-solid curved/sphere measurement goals (`radius`, `lateral_area`, `area`) -> target={'solid': sid}
+    for mg in out.get("math_goals") or ():
+        if not isinstance(mg, dict) or mg.get("kind") != "measurement":
+            continue
+        gtype = mg.get("goal_type")
+        if gtype not in ("radius", "lateral_area", "area"):
+            continue
+        tgt = mg.get("target")
+        if isinstance(tgt, dict) and set(tgt) == {"solid_id"} and isinstance(tgt.get("solid_id"), str):
+            sid = tgt["solid_id"].strip()
+        elif tgt == {} and isinstance(mg.get("solid_id"), str):
+            sid = mg["solid_id"].strip()
+        else:
+            continue
+        solid = by_id.get(sid)
+        if solid is None:
+            continue
+        stype = solid.get("solid_type")
+        mg_q = str(mg.get("quote") or "")
+        low = mg_q.lower()
+        if not mg_q or mg_q not in text or "thiết diện" in low:
+            continue
+        if gtype == "area" and ("xung quanh" in low or "đáy" in low):
+            continue
+        req_kws = _WHOLE_CURVED_GOAL_KEYWORDS.get((str(gtype), str(stype)))
+        if req_kws and any(kw in low for kw in req_kws):
+            mg["target"] = {"solid": sid}
+
+
 def _repair_observed_wire_shapes(out: dict[str, Any]) -> dict[str, Any]:
     text = out.get("problem_text")
     if not isinstance(text, str):
@@ -948,6 +1078,8 @@ def _repair_observed_wire_shapes(out: dict[str, Any]) -> dict[str, Any]:
     _named_described_points_to_premises(out, single)
     _repair_square_premises(out, text)
     _repair_restated_premises(out, text, single)
+    _repair_curved_solid_wire_shapes(out, text)
+    _restore_symbolic_unit_a(out, text)
     _repair_simulation_goal_target_refs(out)
     _repair_unresolved_clarifications(out, text)
     return out
@@ -995,7 +1127,10 @@ class TransportExtractor:
             raise _TuChoiAI("HYBRID_DEADLINE_EXCEEDED", "transport timed out") from None
         except Exception:
             raise _TuChoiAI("PROVIDER_ERROR", "transport failed") from None
-        return _normalize_transport_payload(parse_response(body, {}))
+        parsed_wire = parse_response(body, {})
+        if os.getenv('AXO_CAPTURE_WIRE_DIAGNOSTICS') == '1':
+            self.last_wire_diagnostic = summarize_wire_payload_shape(parsed_wire)
+        return _normalize_transport_payload(parsed_wire)
 
 
 def _occurrences(source_text: str, quote: str) -> tuple[tuple[int, int], ...]:
@@ -1043,9 +1178,14 @@ def extract_typed_fact_next_v2(problem_text: str, extractor: Extractor) -> Extra
 
     Semantic completeness and geometry verification belong to the existing /4 route's Registry gate.
     """
-    diagnostics = {"validation": "NOT_VALIDATED", "semantic_gate": "NOT_EXECUTED"}
+    diagnostics: dict[str, Any] = {"validation": "NOT_VALIDATED", "semantic_gate": "NOT_EXECUTED"}
+    capture_diag = os.getenv("AXO_CAPTURE_WIRE_DIAGNOSTICS") == "1"
+    raw: Any = None
     try:
         raw = extractor.extract(problem_text)
+        if capture_diag:
+            pre_diag = getattr(extractor, "last_wire_diagnostic", None) or summarize_wire_payload_shape(raw)
+            diagnostics["wire_diagnostic"] = pre_diag
         if raw is None:
             return ExtractionResult(None, "NO_RECORDED_EXTRACTION", diagnostics)
         if not isinstance(raw, dict) or raw.get("schema_version") != TYPED_FACT_NEXT_V2_SCHEMA_VERSION:
@@ -1059,8 +1199,55 @@ def extract_typed_fact_next_v2(problem_text: str, extractor: Extractor) -> Extra
         payload = parse_typed_fact_next_v2(raw).model_copy(update={"problem_text": problem_text})
         _check_premise_roles(payload, problem_text)
     except (TypedFactNextValidationError, _TuChoiAI) as exc:
+        if capture_diag and 'wire_diagnostic' not in diagnostics:
+            pre_diag = getattr(extractor, 'last_wire_diagnostic', None) or (summarize_wire_payload_shape(raw) if raw is not None else None)
+            if pre_diag is not None:
+                diagnostics['wire_diagnostic'] = pre_diag
         return ExtractionResult(None, exc.code, diagnostics)
     except Exception:
         return ExtractionResult(None, "EXTRACTOR_INTERNAL_ERROR", diagnostics)
     diagnostics["validation"] = "SCHEMA_AND_SOURCE_IDENTITY/QUOTE_VALID"
     return ExtractionResult(payload, None, diagnostics, references)
+
+
+# ── Proposal P2: Sanitized Pre-Normalize Wire Structure Diagnostics (`ALLOW_LIVE_AI=0` safe) ─────────────────────────
+_SENSITIVE_WIRE_KEYS = frozenset({"api_key", "apikey", "x-goog-api-key", "authorization", "token", "secret", "password"})
+
+
+def summarize_wire_payload_shape(raw_wire: Any, *, max_depth: int = 5) -> dict[str, Any]:
+    """Build a secret-free structural summary of parsed wire JSON BEFORE `_normalize_wire_payload`.
+
+    Captures key names, container lengths, enum/kind tags, and quote byte-lengths (never raw user prose or credentials)
+    so L4/L5 transport/schema failures can be diagnosed from fixtures or an approved bounded capture without relaxing
+    `parse_typed_fact_next_v2` or `Source Gate`.
+    """
+    def _walk(val: Any, depth: int) -> Any:
+        if depth <= 0:
+            return f"<{type(val).__name__}>"
+        if val is None or isinstance(val, bool):
+            return val
+        if isinstance(val, (int, float)):
+            return type(val).__name__
+        if isinstance(val, str):
+            return f"str(len={len(val)})"
+        if isinstance(val, list):
+            return {"type": "list", "len": len(val), "sample": [_walk(x, depth - 1) for x in val[:4]]}
+        if isinstance(val, dict):
+            out_d: dict[str, Any] = {}
+            for k, v in list(val.items())[:24]:
+                ks = str(k)
+                if ks.lower() in _SENSITIVE_WIRE_KEYS:
+                    out_d[ks] = "<REDACTED>"
+                elif ks in ("kind", "schema_version", "solid_type", "plane_kind", "goal_type", "nlu_class", "style_role"):
+                    out_d[ks] = v if isinstance(v, str) and len(v) <= 64 else f"str(len={len(str(v))})"
+                else:
+                    out_d[ks] = _walk(v, depth - 1)
+            return out_d
+        return f"<{type(val).__name__}>"
+
+    return {
+        "diagnostic_schema": "typed-fact-next-wire-diagnostic/1",
+        "live_capture_status": "BLOCKED_LIVE_CAPTURE_APPROVAL" if os.getenv("ALLOW_LIVE_AI") == "0" else "LIVE_CAPTURE_ELIGIBLE",
+        "root_type": type(raw_wire).__name__,
+        "shape": _walk(raw_wire, max_depth),
+    }

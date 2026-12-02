@@ -1,0 +1,26 @@
+{
+  "schema": "axo-correction-note/1",
+  "run_id": "production-runtime-default-cutover",
+  "target_artifact": "docs/evaluation/geometry/runs/production-runtime-default-cutover/TARGETED_LIVE_PRODUCT_ACCEPTANCE.json",
+  "target_sha256": "53bfdaffbf82729c9062fc3133ab6b90752578db1b0050dacdd713345c2f1c36",
+  "target_bytes_modified": false,
+  "issue": "gates.zero_wrong_served reported false even though 0 served responses produced an incorrect answer.",
+  "root_cause": "backend/scripts/run_targeted_live_product_acceptance.py line 935 evaluated `(r in smoke_rows and not r.get('answer_correct'))` without checking `r.get('served')`. In direct_live_rollback_smoke, tg_lp_ip3l04 returned http_status=200, served=false (safe refusal) and answer_correct=false under HYBRID_ROUTE_MODE=live.",
+  "audited_counts": {
+    "manifest_rows_total": 80,
+    "smoke_rows_total": 3,
+    "total_requests": 83,
+    "manifest_wrong_served": 0,
+    "smoke_served_wrong_answer": 0,
+    "smoke_unserved_refusal": 1,
+    "smoke_unserved_case_id": "tg_lp_ip3l04",
+    "true_wrong_served_total": 0
+  },
+  "verdict_impact": {
+    "WRONG_SERVED": "PASS (0/83 served responses gave a wrong answer)",
+    "direct_live_smoke_all_ok": "FAIL unchanged (2/3 served; tg_lp_ip3l04 refused under HYBRID_ROUTE_MODE=live)",
+    "natural_fallback_recovery_ge_0_75": "FAIL unchanged (0/20 recovered)",
+    "integrated_positive_rate_ge_0_95": "FAIL unchanged (40/60 served)"
+  },
+  "runner_fix": "Updated run_targeted_live_product_acceptance.py wrong_total expression to require `r.get('served')` on smoke_rows without altering the immutable live measurement artifact."
+}

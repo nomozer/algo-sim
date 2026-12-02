@@ -304,31 +304,31 @@ def test_adapter_khong_du_du_kien_va_ngoai_pham_vi_la_tu_choi_co_ma():
 
 def test_transport_live_bi_khoa_khi_khong_bat_cong(monkeypatch):
     monkeypatch.delenv("ALLOW_LIVE_AI", raising=False)
+    assert not hasattr(FC, "live_transport")
     with pytest.raises(FC.LiveAIDisabled):
-        FC.live_transport("FAKEKEY-NOT-USED")(FC.build_request("đề"))
+        FC.run_ai_function_route("đề")
 
 
 def test_adapter_khong_nhap_pipeline_hay_provider_o_dau_module():
     import sys
     from pathlib import Path
-    from app.ai import gemini
 
     dau = set(sys.modules)
     from app.ai import function_route as FR  # noqa: F401
-    assert not (Path(gemini.__file__).resolve().parent / "pipeline.py").exists()
+    ai_dir = Path(FC.__file__).resolve().parent
+    assert not (ai_dir / "pipeline.py").exists()
+    assert not (ai_dir / "gemini.py").exists()
     moi = set(sys.modules) - dau
     assert not {m for m in moi if m and (m.startswith("app.ai.gemini") or m == "app.main")}
 
 
 def test_adapter_khong_lui_ve_llm_only(monkeypatch):
-    from app.ai import gemini
+    from pathlib import Path
 
-    assert not (Path(gemini.__file__).resolve().parent / "pipeline.py").exists()
+    ai_dir = Path(FC.__file__).resolve().parent
+    assert not (ai_dir / "pipeline.py").exists()
+    assert not (ai_dir / "gemini.py").exists()
 
-    def cam(*a, **k):
-        raise AssertionError("đã chạm đường LLM_ONLY/provider")
-
-    monkeypatch.setattr(gemini, "call_gemini", cam)
     for c in list(PARA.values()) + list(EXP.values()):
         FC.run_ai_function_route(c["text"], _Gia(_phan_hoi(c["calls"])))
         FC.run_ai_function_route(c["text"], _Gia({"candidates": []}))

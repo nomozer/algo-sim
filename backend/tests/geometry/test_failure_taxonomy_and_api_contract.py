@@ -316,6 +316,8 @@ def test_contradictory_constraints_state_and_preview_isolation():
 # ── 4. Phase 2 API 503 Contract: MISSING_API_KEY vs LIVE_AI_DISABLED & HYBRID_LOCAL_FIRST=1 ─────────────────────────
 
 def test_local_first_partial_parse_with_allow_live_ai_1_and_no_key_reports_missing_api_key(analyze_client, monkeypatch):
+    import json
+
     monkeypatch.setenv("HYBRID_ROUTE_MODE", "local-first")
     monkeypatch.setenv("ALLOW_LIVE_AI", "1")
     monkeypatch.setenv("GEMINI_API_KEY", "")
@@ -325,8 +327,17 @@ def test_local_first_partial_parse_with_allow_live_ai_1_and_no_key_reports_missi
     )
     res = analyze_client.post("/api/analyze", json={"input": {"type": "text", "content": partial_text}})
     assert res.status_code == 503
-    body = res.json()
-    assert body["reason_code"] == "MISSING_API_KEY"
+    retired_body = res.json()
+    assert retired_body["reason_code"] == "INVALID_HYBRID_ROUTE_MODE"
+    assert retired_body["failure_kind"] == "INFRASTRUCTURE_FAILURE"
+    assert retired_body["taxonomy_class"] == "INFRASTRUCTURE_UNAVAILABLE"
+
+    outcome = route_text_input(partial_text, allow_live_ai=False)
+    local_diag = outcome.response["route_d"]["local_diagnostics"]
+    infra_resp = M._hybrid_infra_error("LIVE_AI_DISABLED", local_diag)
+    assert infra_resp.status_code == 503
+    body = json.loads(infra_resp.body.decode("utf-8"))
+    assert body["reason_code"] == "LIVE_AI_DISABLED"
     assert body["failure_kind"] == "INFRASTRUCTURE_FAILURE"
     assert body["taxonomy_class"] == "INFRASTRUCTURE_UNAVAILABLE"
     lu = body["local_understanding"]
@@ -338,7 +349,19 @@ def test_local_first_partial_parse_with_allow_live_ai_1_and_no_key_reports_missi
 
 def test_live_mode_with_hybrid_local_first_1_serves_local_complete_when_allow_live_ai_0(analyze_client, monkeypatch):
     monkeypatch.setenv("HYBRID_ROUTE_MODE", "live")
-    monkeypatch.setenv("HYBRID_LOCAL_FIRST", "1")
+    retired = analyze_client.post(
+        "/api/analyze",
+        json={
+            "input": {
+                "type": "text",
+                "content": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh a, SA vuông góc với mặt phẳng đáy và SA = a. Tính thể tích khối chóp S.ABCD.",
+            }
+        },
+    )
+    assert retired.status_code == 503
+    assert retired.json()["reason_code"] == "INVALID_HYBRID_ROUTE_MODE"
+
+    monkeypatch.delenv("HYBRID_ROUTE_MODE", raising=False)
     monkeypatch.setenv("ALLOW_LIVE_AI", "0")
     monkeypatch.setenv("GEMINI_API_KEY", "")
     complete_text = (

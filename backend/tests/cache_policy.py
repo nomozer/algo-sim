@@ -10,11 +10,11 @@ from __future__ import annotations
 
 
 def assert_cache_policy_at_least(introduced: str | int) -> None:
-    """The live Route D policy is `CACHE_VERSION:route-d` and `CACHE_VERSION >= introduced`."""
+    """The live Route D policy matches `CACHE_VERSION:route-d<dyn_suffix>` and `CACHE_VERSION >= introduced`."""
     from app import main as M
 
     assert int(M.CACHE_VERSION) >= int(introduced), (M.CACHE_VERSION, introduced)
-    assert M.ROUTE_D_CACHE_POLICY == f"{M.CACHE_VERSION}:route-d"
+    assert M._effective_route_d_cache_policy() == f"{M.CACHE_VERSION}:route-d{M._dynamic_cache_policy_suffix()}"
 
 
 def assert_route_d_row_misses(old_policy: str) -> None:
@@ -39,6 +39,7 @@ def assert_route_d_row_misses(old_policy: str) -> None:
     def row(policy):
         return SimpleNamespace(policy_version=policy, dsl_version=next(iter(M.SUPPORTED_VERSIONS)))
 
-    assert M._cache_lookup(_Session(row(old_policy)), "k", M.ROUTE_D_CACHE_POLICY) is None
-    live = row(M.ROUTE_D_CACHE_POLICY)
-    assert M._cache_lookup(_Session(live), "k", M.ROUTE_D_CACHE_POLICY) is live
+    eff = M._effective_route_d_cache_policy()
+    assert M._cache_lookup(_Session(row(old_policy)), "k", eff) is None
+    live = row(eff)
+    assert M._cache_lookup(_Session(live), "k", eff) is live

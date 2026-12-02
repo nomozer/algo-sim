@@ -118,32 +118,42 @@ def _cuboid_payload(
     }
 
 
-def _install_transport_map(monkeypatch: pytest.MonkeyPatch, by_text: dict[str, dict[str, Any]], calls: list[str]) -> None:
-    def _fake_live_transport(api_key: str, *, model: str | None = None, timeout_seconds: float = 60.0, **_kw):
-        assert api_key, "live_transport must never be called without an API key"
+def _install_replay_corpus(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    by_text: dict[str, dict[str, Any]],
+    calls: list[str],
+    *,
+    filename: str = "replay_corpus.json",
+) -> Path:
+    corpus_file = tmp_path / filename
+    corpus_file.write_text(
+        json.dumps({"schema": HO.LOCAL_REPLAY_SCHEMA, "outputs": by_text}, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("HYBRID_ROUTE_MODE", "staging-replay")
+    monkeypatch.setenv("HYBRID_REPLAY_CORPUS", str(corpus_file))
+    orig_extract = HO.extract_typed_fact_next_v2
 
-        def _send_once(request: dict[str, Any], **_send_kw) -> dict[str, Any]:
-            user_text = request["contents"][0]["parts"][0]["text"]
-            for prob, payload in by_text.items():
-                if prob in user_text:
-                    calls.append(prob)
-                    return _gemini_wire_body(payload)
-            raise AssertionError(f"Unexpected problem in offline transport stub: {user_text!r}")
+    def _spy_extract(*args: Any, **kwargs: Any):
+        problem_text = args[0] if args else kwargs.get("problem_text", "")
+        calls.append(problem_text)
+        return orig_extract(*args, **kwargs)
 
-        return _send_once
-
-    monkeypatch.setattr(FC, "live_transport", _fake_live_transport)
+    monkeypatch.setattr(HO, "extract_typed_fact_next_v2", _spy_extract)
+    return corpus_file
 
 
-def test_default_analyze_route_call_graph_and_retired_legacy_absence(monkeypatch: pytest.MonkeyPatch):
+def test_default_analyze_route_call_graph_and_retired_legacy_absence(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
     """`POST /api/analyze` defaults to Hybrid `/4`, traverses every Hybrid stage, and preserves Scene3D + continuity."""
     monkeypatch.delenv("HYBRID_ROUTE_MODE", raising=False)
-    monkeypatch.delenv("ALLOW_LIVE_AI", raising=False)
-    monkeypatch.setenv("GEMINI_API_KEY", "unit-test-offline-stub-key")
+    monkeypatch.setenv("ALLOW_LIVE_AI", "0")
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
 
     from tests.cache_policy import assert_cache_policy_at_least
     assert_cache_policy_at_least(132)
-    assert M.hybrid_route_mode() == "live"
+    assert M.hybrid_route_mode() == "local-only-scoped"
+    assert not hasattr(FC, "live_transport")
 
     # Physical retirement & module-closure checks
     assert not (APP_DIR / "ai" / "pipeline.py").exists()
@@ -191,7 +201,10 @@ def test_default_analyze_route_call_graph_and_retired_legacy_absence(monkeypatch
         ],
     )
     transport_calls: list[str] = []
-    _install_transport_map(monkeypatch, {text: payload}, transport_calls)
+    _install_replay_corpus(monkeypatch, tmp_path, {text: payload}, transport_calls, filename="call_graph_replay.json")
+    with M.SessionLocal() as session:
+        session.query(SimulationCache).filter_by(problem_text=text).delete()
+        session.commit()
 
     from tests.route_client import sign_in
     with TestClient(M.app) as client:
@@ -218,7 +231,7 @@ def test_default_analyze_route_call_graph_and_retired_legacy_absence(monkeypatch
     assert body["route_d"]["status"] == "SERVED"
     assert body["route_d"]["adapter_version"] == "hybrid-simulation-adapter/4"
     assert body["route_d"]["schema_version"] == "hybrid-route-d-simulation/4"
-    assert body["route_d"]["extraction_mode"] == "LIVE_GEMINI_STRUCTURED"
+    assert body["route_d"]["extraction_mode"] == "REPLAY_STAGING_SIMULATED"
     env = body["envelope"]
     assert env["status"] == "ok"
     assert "210" in json.dumps(body["route_d"], ensure_ascii=False)
@@ -246,9 +259,8 @@ def test_api_analyze_11_scenarios_cache_isolation_and_fail_closed_modes(monkeypa
     """Covers all 11 `POST /api/analyze` scenarios (`§V.B`), two-way cache isolation, and `off` rejection (`§VI`)."""
     from tests.geometry.test_final_backend_product_completion import _c26_row
 
-    monkeypatch.delenv("ALLOW_LIVE_AI", raising=False)
-    monkeypatch.delenv("HYBRID_ROUTE_MODE", raising=False)
-    monkeypatch.setenv("GEMINI_API_KEY", "unit-test-offline-stub-key")
+    monkeypatch.setenv("ALLOW_LIVE_AI", "0")
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
 
     # 1. Valid constrained-section pyramid (`K-A01`)
     pyr_case, pyr_row = _c26_row("k1-live.jsonl", "K-A01")
@@ -353,8 +365,9 @@ def test_api_analyze_11_scenarios_cache_isolation_and_fail_closed_modes(monkeypa
     )
 
     transport_calls: list[str] = []
-    _install_transport_map(
+    main_corpus_file = _install_replay_corpus(
         monkeypatch,
+        tmp_path,
         {
             valid_pyr_text: valid_pyr_payload,
             missing_text: missing_payload,
@@ -364,7 +377,12 @@ def test_api_analyze_11_scenarios_cache_isolation_and_fail_closed_modes(monkeypa
             multi_text: multi_payload,
         },
         transport_calls,
+        filename="main_scenarios_replay.json",
     )
+    with M.SessionLocal() as session:
+        for ptxt in (valid_pyr_text, missing_text, contradict_text, sim_only_text, calc_text, multi_text):
+            session.query(SimulationCache).filter_by(problem_text=ptxt).delete()
+        session.commit()
 
     from tests.route_client import sign_in
     with TestClient(M.app) as client:
@@ -401,7 +419,8 @@ def test_api_analyze_11_scenarios_cache_isolation_and_fail_closed_modes(monkeypa
         assert len(r5.json()["envelope"]["scene3d"]["formation"]["steps"]) >= 1
 
         # (6) Calculation goal + (10) Cache miss -> hit + two-way cache isolation
-        live_plan = HO.prepare_live_hybrid(calc_text, model=HO.resolve_hybrid_gemini_model())
+        live_plan = HO.prepare_staging_replay(calc_text, str(main_corpus_file))
+        assert live_plan is not None and live_plan.cache_key is not None
         # Seed a legacy 131:route-d entry under the SAME key idea (different key in DB, or even forced same cache_key with old policy_version)
         poison_resp = {"route_d": {"status": "SERVED", "poisoned": True}, "envelope": {"status": "ok"}}
         with M.SessionLocal() as session:
@@ -443,7 +462,7 @@ def test_api_analyze_11_scenarios_cache_isolation_and_fail_closed_modes(monkeypa
         answers_str = json.dumps(r7.json()["route_d"], ensure_ascii=False)
         assert "36" in answers_str and "7" in answers_str
 
-        # (11) Staging replay + two-way isolation vs live cache
+        # (11) Staging replay + cache isolation vs local-only-scoped
         corpus_file = tmp_path / "staging_replay.json"
         corpus_file.write_text(
             json.dumps({"schema": HO.LOCAL_REPLAY_SCHEMA, "outputs": {calc_text: calc_payload}}, ensure_ascii=False),
@@ -452,7 +471,8 @@ def test_api_analyze_11_scenarios_cache_isolation_and_fail_closed_modes(monkeypa
         monkeypatch.setenv("HYBRID_ROUTE_MODE", "staging-replay")
         monkeypatch.setenv("HYBRID_REPLAY_CORPUS", str(corpus_file))
         replay_plan = HO.prepare_staging_replay(calc_text, str(corpus_file))
-        assert replay_plan is not None and replay_plan.cache_key != live_plan.cache_key
+        local_v9_plan = HO.prepare_local_slm_v9_hybrid(calc_text, mode_tag="local-only-scoped")
+        assert replay_plan is not None and replay_plan.cache_key != local_v9_plan.cache_key
         with M.SessionLocal() as session:
             session.query(SimulationCache).filter_by(key=replay_plan.cache_key).delete()
             session.commit()
@@ -460,10 +480,10 @@ def test_api_analyze_11_scenarios_cache_isolation_and_fail_closed_modes(monkeypa
         before_replay = len(transport_calls)
         r11_ok = client.post("/api/analyze", json={"input": {"type": "text", "content": calc_text}})
         assert r11_ok.status_code == 200
-        assert r11_ok.headers.get("X-Algosim-Cache") == "miss"  # Did NOT hit live cache!
+        assert r11_ok.headers.get("X-Algosim-Cache") == "miss"
         assert r11_ok.json()["route_d"]["status"] == "SERVED"
-        assert r11_ok.json()["route_d"].get("extraction_mode") != "LIVE_GEMINI_STRUCTURED"
-        assert len(transport_calls) == before_replay
+        assert r11_ok.json()["route_d"].get("extraction_mode") == "REPLAY_STAGING_SIMULATED"
+        assert len(transport_calls) == before_replay + 1
 
         r11_unrecorded = client.post(
             "/api/analyze",
@@ -478,43 +498,35 @@ def test_api_analyze_11_scenarios_cache_isolation_and_fail_closed_modes(monkeypa
         assert r11_nocorpus.status_code == 503
         assert r11_nocorpus.json()["reason_code"] == "STAGING_CORPUS_UNAVAILABLE"
 
-        # (9) Missing API key in live mode -> 503 MISSING_API_KEY, no fallback
-        monkeypatch.setenv("HYBRID_ROUTE_MODE", "live")
-        monkeypatch.setenv("GEMINI_API_KEY", "")
-        unrecorded_live_text = "Cho hình chóp S.ABC có SA = 11, AB = 12, AC = 13. Tính thể tích S.ABC."
-        r9 = client.post("/api/analyze", json={"input": {"type": "text", "content": unrecorded_live_text}})
-        assert r9.status_code == 503
-        assert r9.json()["reason_code"] == "MISSING_API_KEY"
+        # (9) Retired cloud modes (`live`, `local-first`, `local-shadow`, `off`) fail closed with 503 INVALID_HYBRID_ROUTE_MODE
+        for retired_mode in ("live", "local-first", "local-shadow", "off"):
+            monkeypatch.setenv("HYBRID_ROUTE_MODE", retired_mode)
+            r_ret = client.post("/api/analyze", json={"input": {"type": "text", "content": calc_text}})
+            assert r_ret.status_code == 503
+            assert r_ret.json()["reason_code"] == "INVALID_HYBRID_ROUTE_MODE"
 
-        # (8) Provider error (502) & timeout (504) in live mode -> technical error, no fallback, not cached
-        monkeypatch.setenv("GEMINI_API_KEY", "unit-test-offline-stub-key")
+        # (8) Local SLM runtime error (503) & timeout (504) in default `local-only-scoped` mode -> technical error, no cache
+        from app.ai.local_slm_runtime import LocalSlmRuntimeError
 
-        def _failing_transport(*_a, **_kw):
-            def _boom(_req, **_skw):
-                raise FC.ProviderHTTPError(500, "upstream error")
+        monkeypatch.delenv("HYBRID_ROUTE_MODE", raising=False)
+        monkeypatch.delenv("HYBRID_REPLAY_CORPUS", raising=False)
+        partial_local_text = (
+            "Cho hình chóp S.ABC có SA vuông góc với đáy, tam giác ABC đều cạnh a, chu vi tam giác SAB bằng 5a. "
+            "Tính thể tích khối chóp S.ABC."
+        )
 
-            return _boom
+        def _raise_unavailable(*_a, **_kw):
+            raise LocalSlmRuntimeError("MODEL_RUNTIME_UNAVAILABLE", "simulated runtime down")
 
-        monkeypatch.setattr(FC, "live_transport", _failing_transport)
-        r8_err = client.post("/api/analyze", json={"input": {"type": "text", "content": unrecorded_live_text}})
-        assert r8_err.status_code == 502
-        assert r8_err.json()["reason_code"] == "PROVIDER_ERROR"
+        monkeypatch.setattr("app.ai.local_slm_extractor.run_local_slm_extraction", _raise_unavailable)
+        r8_err = client.post("/api/analyze", json={"input": {"type": "text", "content": partial_local_text}})
+        assert r8_err.status_code == 503
+        assert r8_err.json()["reason_code"] == "MODEL_RUNTIME_UNAVAILABLE"
 
-        def _timeout_transport(*_a, **_kw):
-            def _slow(_req, **_skw):
-                raise httpx.ReadTimeout("timed out")
+        def _raise_timeout(*_a, **_kw):
+            raise LocalSlmRuntimeError("LOCAL_SLM_TIMEOUT", "simulated timeout", status_code=504)
 
-            return _slow
-
-        monkeypatch.setenv("HYBRID_LIVE_TIMEOUT_SECONDS", "0.05")
-        monkeypatch.setenv("HYBRID_LIVE_DEADLINE_SECONDS", "0.08")
-        monkeypatch.setattr(FC, "live_transport", _timeout_transport)
-        r8_to = client.post("/api/analyze", json={"input": {"type": "text", "content": unrecorded_live_text}})
+        monkeypatch.setattr("app.ai.local_slm_extractor.run_local_slm_extraction", _raise_timeout)
+        r8_to = client.post("/api/analyze", json={"input": {"type": "text", "content": partial_local_text}})
         assert r8_to.status_code == 504
-        assert r8_to.json()["reason_code"] == "HYBRID_DEADLINE_EXCEEDED"
-
-        # Invalid / legacy `off` mode -> 503 INVALID_HYBRID_ROUTE_MODE (never rolls back to LLM_ONLY)
-        monkeypatch.setenv("HYBRID_ROUTE_MODE", "off")
-        r_off = client.post("/api/analyze", json={"input": {"type": "text", "content": calc_text}})
-        assert r_off.status_code == 503
-        assert r_off.json()["reason_code"] == "INVALID_HYBRID_ROUTE_MODE"
+        assert r8_to.json()["reason_code"] == "LOCAL_SLM_TIMEOUT"

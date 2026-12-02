@@ -46,10 +46,12 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError, field_validator
 
-from app.ai.gemini import MODEL, BudgetExceeded, call_gemini, load_skill
-from app.ai.telemetry import stage_scope
+from app.ai.api_budget import BudgetExceeded  # noqa: F401
+from app.ai.skill_loader import load_skill
 from app.ingestion.image import NormalizedImage
 from app.simulation.semantic_program.domain_profile import DOMAIN_HINH_HOC, detect_domain
+
+LOCAL_VISION_BOUNDARY_ID = "local-ocr-boundary/1"
 
 #: Tên skill đọc ảnh. Giữ tên `transcribe` — đó là danh tính prompt đã có trong
 #: `runtime_identity.skill_fingerprint`, không đẻ skill thứ hai cho cùng việc.
@@ -404,7 +406,7 @@ def semantic_prompt_version() -> str:
 
 def vision_identity(cache_version: str | None) -> dict:
     return {
-        "vision_model_identity": MODEL,
+        "vision_model_identity": LOCAL_VISION_BOUNDARY_ID,
         "vision_prompt_version": _bam(load_skill(VISION_PROMPT_SKILL)),
         "vision_schema_version": VISION_SCHEMA_IDENTITY,
         "semantic_prompt_version": semantic_prompt_version(),
@@ -573,27 +575,33 @@ class ExtractionResult:
         }
 
 
+class LocalImageOcrBoundary:
+    """Minimal fail-closed local OCR extension boundary (`None` by default; 0 cloud calls, 0 fake OCR)."""
+
+    def extract_text(self, image: NormalizedImage) -> str | None:  # pragma: no cover - optional hook
+        return None
+
+
+_LOCAL_OCR_BOUNDARY: LocalImageOcrBoundary | None = None
+
+
 async def _goi_provider(image: NormalizedImage, api_key: str) -> ImageProblemExtraction:
     global _dang_chay
     if _dang_chay >= MAX_CONCURRENT_VISION_CALLS:
         raise VisionBusy("Đã chạm trần lượt đọc ảnh đồng thời.")
     _dang_chay += 1
     try:
-        with stage_scope("transcribe"):
-            raw = await call_gemini(
-                api_key,
-                load_skill(VISION_PROMPT_SKILL),
-                VISION_USER_TEXT,
-                response_schema=VISION_TRANSPORT_SCHEMA,  # hậu kiểm vẫn là Pydantic đầy đủ
-                temperature=0.0,
-                image={"mime_type": image.mime_type, "data": image.base64()},
-                max_attempts=VISION_MAX_ATTEMPTS,
-                timeout_seconds=VISION_TIMEOUT_SECONDS,
-            )
+        if _LOCAL_OCR_BOUNDARY is None:
+            raise VisionUnavailable("Chế độ local-native không sử dụng dịch vụ đọc ảnh đám mây.")
+        raw = _LOCAL_OCR_BOUNDARY.extract_text(image)
+        if not raw:
+            raise VisionUnavailable("Bộ đọc ảnh cục bộ không khả dụng.")
+    except VisionUnavailable:
+        raise
     except BudgetExceeded:
         raise
-    except Exception as err:  # noqa: BLE001 — mọi lỗi provider quy về MỘT loại, không lộ chi tiết
-        raise VisionUnavailable("Provider đọc ảnh không phản hồi.") from err
+    except Exception as err:  # noqa: BLE001
+        raise VisionUnavailable("Bộ đọc ảnh cục bộ gặp lỗi khi xử lý ảnh.") from err
     finally:
         _dang_chay -= 1
     return parse_extraction(raw)

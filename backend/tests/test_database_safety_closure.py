@@ -302,7 +302,7 @@ def test_b4_8_unapproved_destructive_migrations_and_downgrades_blocked(tmp_path:
         '''"""bad drop"""
 from alembic import op
 revision = "deadbeef0001"
-down_revision = "c7e3a1f9d2b4"
+down_revision = "e1b4c9d7a2f8"
 branch_labels = None
 depends_on = None
 def upgrade():
@@ -346,7 +346,7 @@ def downgrade():
     with eng.connect() as conn:
         assert "auth_sessions" in set(inspect(eng).get_table_names())
         assert conn.execute(text("SELECT COUNT(*) FROM users WHERE email = 'keep@algosim.edu.vn'")).scalar_one() == 1
-        assert conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == "c7e3a1f9d2b4"
+        assert conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == "e1b4c9d7a2f8"
     eng.dispose()
 
 
@@ -477,7 +477,7 @@ def test_b4_postgres16_full_matrix_and_mid_migration_atomic_rollback(pg_containe
     assert _run_alembic(work, ini, env, "upgrade", "head").returncode == 0
     assert _run_alembic(work, ini, env, "check").returncode == 0
     with eng.connect() as conn:
-        assert conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == "c7e3a1f9d2b4"
+        assert conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == "e1b4c9d7a2f8"
         for t, exp in pg_digests.items():
             assert _table_digest(conn, t) == exp, f"PG {t} mutated on upgrade head!"
 
@@ -488,7 +488,7 @@ def test_b4_postgres16_full_matrix_and_mid_migration_atomic_rollback(pg_containe
 from alembic import op
 import sqlalchemy as sa
 revision = "cafe0002"
-down_revision = "c7e3a1f9d2b4"
+down_revision = "e1b4c9d7a2f8"
 branch_labels = None
 depends_on = None
 def upgrade():
@@ -509,7 +509,7 @@ def downgrade():
     assert "mid_crash_tmp" not in set(insp.get_table_names())
     assert "mid_crash_col" not in {c["name"] for c in insp.get_columns("step_edit_sessions")}
     with eng.connect() as conn:
-        assert conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == "c7e3a1f9d2b4"
+        assert conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == "e1b4c9d7a2f8"
         for t, exp in pg_digests.items():
             assert _table_digest(conn, t) == exp
 
@@ -523,7 +523,7 @@ def downgrade():
         '''"""bad drop"""
 from alembic import op
 revision = "badpg0003"
-down_revision = "c7e3a1f9d2b4"
+down_revision = "e1b4c9d7a2f8"
 branch_labels = None
 depends_on = None
 def upgrade():

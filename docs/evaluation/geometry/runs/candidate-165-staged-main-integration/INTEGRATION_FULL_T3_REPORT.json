@@ -1,0 +1,270 @@
+{
+  "schema_version": "axo-integration-full-t3-report/1",
+  "generated_at_utc": "2026-12-01T14:35:37Z",
+  "subject": {
+    "branch": "integration/candidate-165-main",
+    "merge_commit": "02d363bfb4c4eb04cf0f1d730ac143d5350b1f24",
+    "stage3_commit": "821536370a6269920b84edc798b6e09369585aca",
+    "product_commit": "d5aacc0d12cfc23824071b44a9c9fc65b7f42f85",
+    "final_integration_commit": "b1fda9e30b4b722fa80774cf8b4b1922463cdcdb"
+  },
+  "overall_flag": "NO (FUNCTIONAL_PASS_PRE_FREEZE_LOCK_DRIFT_EXPECTED)",
+  "phase_f3_bridged_rerun_verification": {
+    "report_source": "BRIDGED_D144_DC_AND_LFA12_RERUN.json (verified on stage3 commit 821536370, unchanged in product d5aacc0d1)",
+    "bridged_count": 88,
+    "bridge_skipped": [
+      {
+        "suite": "D144_DC",
+        "case_id": "ln_099",
+        "reason": "BRIDGE_CONDITIONAL_CLAUSE"
+      }
+    ],
+    "arm_c_solved": 73,
+    "arm_c_solve_rate": 0.8295,
+    "arm_c_wrong_served": 0,
+    "arm_c_exact_answer_invariance_vs_m0": "73/73",
+    "arm_c_lost_vs_m0": [],
+    "arm_c_total_policy_calls": 127,
+    "arm_c_multiplan_preserved": 25,
+    "arm_c_full_bundle_mean_ms": 68.475,
+    "arm_a_m0_full_bundle_mean_ms": 71.745
+  },
+  "checks": {
+    "check01_backend_full_pytest_on_821536370": {
+      "command": "pytest backend/tests -m 'not postgres' -q --tb=short",
+      "passed": 15905,
+      "failed": 27,
+      "skipped": 8,
+      "deselected": 10,
+      "xfailed": 13,
+      "duration_s": 2429.42,
+      "failure_classification": {
+        "expected_pre_freeze_c165_lock_or_freeze_drift": 21,
+        "opt_in_external_evidence_marker_overridden_by_m_flag": 1,
+        "fixed_in_d5aacc0d1_model2_advisor_import_isolation": 2,
+        "fixed_in_d5aacc0d1_stale_main_alembic_c7e3a1f9d2b4_tests": 3
+      },
+      "delta_reverify_on_d5aacc0d1": "70 passed, 4 deselected in 134.17s + Check 14 235 passed in 459.59s (0 failures)"
+    },
+    "check02_frontend_vitest_on_821536370": {
+      "note": "0 frontend/ edits since 821536370",
+      "windows_autocrlf_run": {
+        "files_passed": 206,
+        "files_failed": 1,
+        "tests_passed": 2379,
+        "tests_failed": 1,
+        "duration_s": 142.79
+      },
+      "sole_failure_cause": "auth-account-recovery.test.tsx:234 substring '\\n' check against AccountSettingsModal.tsx checked out CRLF on Windows (index LF); isolated LF re-check passed 8/8 (1/1 file, 1.30s) -> 207/207 (2,380/2,380), then cleanly restored checkout."
+    },
+    "check03_frontend_tsc_and_vite_build_on_821536370": {
+      "status": "PASS",
+      "tsc_exit": 0,
+      "vite_build_s": 7.73
+    },
+    "check04_demo_replay_on_d5aacc0d1": {
+      "status": "PASS",
+      "demo_replay_pass": "5/5",
+      "reduced_chain_cases": "1/1"
+    },
+    "check05_crash_surface_on_d5aacc0d1": {
+      "status": "PASS",
+      "boundary_matches": "6/6",
+      "unhandled_500": 0
+    },
+    "check06_07_16_playwright_webgl_admin_sharing_export_on_821536370": {
+      "status": "PASS",
+      "ext_cdn_count": 0,
+      "ext_ai_count": 0,
+      "health_boot": {
+        "routeMode": "local-only-scoped",
+        "localSlmReady": true,
+        "localSlmModel": "qwen3-0.6b-axo-v9-q4_k_m"
+      },
+      "admin_ui": {
+        "rendered": true,
+        "local_only_chip_present": true,
+        "external_ai_removed_meta_present": true,
+        "gemini_mentioned": false
+      },
+      "canvas": {
+        "hasCanvas": true,
+        "width": 809,
+        "height": 862,
+        "pixelWidth": 809,
+        "pixelHeight": 862,
+        "stepsCount": 7,
+        "hasNaNText": false,
+        "counterBefore": "Bước 7/7"
+      },
+      "counter_after_step_click": "Bước 1/7",
+      "export": {
+        "png_bytes": 38666,
+        "pdf_bytes": 49354
+      },
+      "sharing": {
+        "share_url_pathname": "/s/vq3O9vd9JYzd-wKCKPVxbG1GoLbumpjj",
+        "readonly_tag": "CHỈ XEM",
+        "guest_analyze_calls": 0,
+        "owner_analyze_calls": 1
+      },
+      "page_errors": [],
+      "console_errors": []
+    },
+    "check08_model_artifact_backup_restore_on_821536370": {
+      "status": "PASS",
+      "local_drill": "PASS",
+      "originals_modified": false
+    },
+    "check09_default_runtime_http_on_d5aacc0d1": {
+      "status": "PASS",
+      "effective_defaults": {
+        "HYBRID_ROUTE_MODE": "local-only-scoped",
+        "AXO_DYNAMIC_CONSTRUCTION_MODE": "experimental",
+        "AXO_CONSTRUCTION_SEARCH_ENGINE": "optimized",
+        "AXO_CONSTRUCTION_EXECUTION": "process",
+        "AXO_MODEL2_ADVISOR_MODE": "trained_policy",
+        "AXO_CONSTRUCTION_ROUTES": "off",
+        "first_plan_only": true,
+        "stall_expansions": 24,
+        "share_operator_results": true,
+        "policy_path": "app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json",
+        "policy_sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+        "runtime_identity_hybrid_mode": "local-only-scoped",
+        "gemini_in_sys_modules": false
+      },
+      "routes_off_status": {
+        "POST_/api/simulation/construction/plan": 404
+      },
+      "parser_plus_dc_p95_ms": 390.71,
+      "model1_plus_dc_p95_ms": 7564.49,
+      "adaptive_v5_runtime_tel": {
+        "mode": "trained_policy",
+        "loaded": true,
+        "load_failure": null,
+        "model_id": "axo-construction-policy@v5",
+        "artifact_sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+        "policy_calls": 2,
+        "switch_or_fallback": "SWITCH_TO_M0_AFTER_FIRST_PLAN",
+        "m0_restart": false
+      },
+      "stall_threshold_drill": {
+        "case_id": "P75_47_mg_rtri",
+        "stall_expansions_tested": 24,
+        "telemetry": {
+          "mode": "trained_policy",
+          "loaded": true,
+          "load_failure": null,
+          "model_id": "axo-construction-policy@v5",
+          "artifact_sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+          "policy_calls": 24,
+          "switch_or_fallback": "SWITCH_TO_M0_ON_STALL",
+          "m0_restart": true
+        }
+      },
+      "sha256_mismatch_fail_closed": {
+        "guide_is_none": true,
+        "load_error": "CHECKSUM_MISMATCH"
+      },
+      "external_calls": 0
+    },
+    "check10_linux_docker_4c4g_netnone": {
+      "status": "PASS",
+      "image": "axo-backend-integ-165:model1 (rebuilt from d5aacc0d1 product)",
+      "container_cgroup": {
+        "cpu_count_visible": 12,
+        "cgroup_cpu_max": "400000 100000",
+        "cgroup_memory_max": 4294967296,
+        "cgroup_memory_peak_mib": 1293.71,
+        "network_none_verified": true
+      },
+      "effective_defaults": {
+        "hybrid_route_mode": "local-only-scoped",
+        "trained_policy": {
+          "configured": true,
+          "raw_path": "app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json",
+          "resolved_path": "/app/app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json",
+          "sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+          "beta_str": "0.5",
+          "first_plan_only": true,
+          "stall_expansions": 24,
+          "warmup_m0_expansions": 0,
+          "share_operator_results": true,
+          "restart_on_exhaustion": true
+        },
+        "health_routeMode": "local-only-scoped",
+        "health_localSlmReady": true,
+        "health_localSlmModel": "qwen3-0.6b-axo-v9-q4_k_m",
+        "runtime_identity_mode": null,
+        "gemini_modules_loaded": []
+      },
+      "parser_plus_dc_all_p95_ms": 373.64,
+      "parser_plus_dc_warm_p95_ms": 241.72,
+      "cold_first_slm_ms": 14126.93,
+      "model1_plus_dc_warm_served_p95_ms": 6482.01,
+      "model1_plus_dc_rows_count": 3,
+      "llama_pids_after_shutdown": []
+    },
+    "check11_cache_lock_and_candidate_freeze_verify_on_d5aacc0d1": {
+      "status": "EXPECTED_PRE_FREEZE_FAIL",
+      "lock_cache_identity_exit": 1,
+      "freeze_verify_exit": 1,
+      "note": "Intentional until Owner authorizes Candidate 166 freeze and CACHE_VERSION bump."
+    },
+    "check12_historical_candidate_verify_on_d5aacc0d1": {
+      "status": "PASS",
+      "exit_code": 0,
+      "provenance_matches_head": true,
+      "expected_tree_hash": "f8423d2a749ff48c671012ad7c38fefef973635c72d879f134032c5dd23cc31c"
+    },
+    "check13_publication_safety_on_d5aacc0d1": {
+      "status": "BLOCKED",
+      "head": {
+        "scanned": 35909,
+        "messages": 0,
+        "violations": 240,
+        "pending_exception": 240,
+        "verdict": "BLOCKED"
+      },
+      "d5db916eb_to_head": {
+        "scanned": 2019,
+        "messages": 183,
+        "violations": 241,
+        "pending_exception": 240,
+        "verdict": "BLOCKED"
+      },
+      "eb46ce649_to_head": {
+        "scanned": 2067,
+        "messages": 185,
+        "violations": 241,
+        "pending_exception": 240,
+        "verdict": "BLOCKED"
+      },
+      "02d363bfb_p2_to_head": {
+        "scanned": 647,
+        "messages": 74,
+        "violations": 0,
+        "pending_exception": 0,
+        "verdict": "PASS"
+      },
+      "02d363bfb_to_head": {
+        "scanned": 11,
+        "messages": 2,
+        "violations": 0,
+        "pending_exception": 0,
+        "verdict": "PASS"
+      }
+    },
+    "check14_auth_authz_sharing_db_worker_isolation_on_d5aacc0d1": {
+      "status": "PASS",
+      "passed": 235,
+      "deselected": 6,
+      "duration_s": 459.59
+    },
+    "check15_postgres_migrations_and_pytest": {
+      "status": "PASS",
+      "check15a_disposable_pg16_alembic_cli": "PASS (head=e1b4c9d7a2f8, alembic check clean, downgrade c7e3a1f9d2b4 & re-upgrade e1b4c9d7a2f8)",
+      "check15b_pytest_m_postgres_on_b1fda9e30": "10 passed, 15953 deselected in 163.09s (exit=0)"
+    }
+  }
+}

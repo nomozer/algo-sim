@@ -1,0 +1,71 @@
+{
+  "schema": "axo-session-isolation-audit/1",
+  "generated_at_utc": "2026-11-30T19:22:00Z",
+  "run_id": "local-native-default-adoption",
+  "status": "PASS",
+  "session2_isolation_verdict": "VERIFIED_ZERO_OVERLAP",
+  "session1_worktree": {
+    "path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\simulation-intent-slm-recovery",
+    "branch": "feat/axo-coordinated-hybrid-integration",
+    "start_base": "0ce3514a38f1c36048e791fca03ba141345f115d",
+    "product_commit_sha": "b12be1a31a06cb74abf3bcdf7daa6342ad7c0224",
+    "freeze_commit_sha": "e10fa4c5a328dd581c8b43793931124d8914494e",
+    "commits_on_wt3": [
+      "812f6e739f2b3b6135a04803dddeeb15c25b83cb",
+      "7051fab2058c5f2d0459f9af2fd0ee689186f0d2",
+      "b12be1a31a06cb74abf3bcdf7daa6342ad7c0224",
+      "e10fa4c5a328dd581c8b43793931124d8914494e"
+    ]
+  },
+  "main_branch_isolation": {
+    "touched_or_merged_by_wt3": false,
+    "main_head_at_start": "bc7a43436a3ac6065a1e9f21087ffaf6dcc3e200",
+    "main_head_observed_mid_run": "5b1ebeddbe470f559aa2108dceb63f7cd1da27d2",
+    "main_head_observed_end_run": "094709b324756852ac8f3fa00ef0d244319061d7",
+    "note": "External owner/parallel ops advanced main independently; WT3 never checked out, modified, or merged main."
+  },
+  "session2_isolation": {
+    "session2_worktree": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\dynamic-construction-planner-model2",
+    "session2_branch": "feat/geometry-capability-expansion",
+    "common_merge_base": "492fb758ca2e041961bb477b2ca345353c657588",
+    "pinned_handoff_commit": "115c057c4a274efb0d0bf9b4a14bf26981133091",
+    "pinned_handoff_changed_files_count": 83,
+    "pinned_handoff_overlap_files": [],
+    "pinned_handoff_overlap_count": 0,
+    "observed_live_session2_head": "092e05d00",
+    "observed_live_session2_changed_files_count": 145,
+    "observed_live_session2_overlap_files": [],
+    "observed_live_session2_overlap_count": 0,
+    "protected_session2_paths_untouched_by_wt3": [
+      "backend/app/simulation/construction/**",
+      "backend/app/ai/local_geometry_parser.py",
+      "backend/app/simulation/geometry_functions/registry.py",
+      "docs/CODE_INDEX.md",
+      "docs/evaluation/geometry/runs/geometry-capability-expansion/**",
+      "docs/evaluation/geometry/runs/geometry-construction-soundness-maturation/**",
+      "docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/**",
+      "frontend/src/simulations/domains/geometry/scene3d-session2-dynamic-expansion.test.tsx"
+    ]
+  },
+  "runtime_and_container_isolation": {
+    "linux_benchmark_network_mode": "--network none",
+    "temporary_wt3_containers_or_images_leftover": 0,
+    "wt3_images_built_and_removed": [
+      "wt3-ln-backend:base",
+      "wt3-ln-backend:model1"
+    ],
+    "sibling_containers_observed": {
+      "during_phase_h_drills": [
+        "polish-backend (Up 7 hours (healthy))",
+        "polish-pg (Up 7 hours)"
+      ],
+      "at_end_of_phase_o": [
+        "algo-sim-backend-1 (Up 20 minutes (healthy))",
+        "algo-sim-db-1 (Up 23 minutes (healthy))"
+      ]
+    },
+    "owner_personal_dotenv_modified": false,
+    "external_ai_api_calls": 0,
+    "remote_pushes": 0
+  }
+}

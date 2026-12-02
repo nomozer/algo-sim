@@ -1,0 +1,337 @@
+{
+  "schema": "axo-integrated-performance-profile/1",
+  "run_id": "axo-coordinated-integration-candidate159",
+  "generated_at_utc": "2026-11-27T03:42:37Z",
+  "allow_live_ai": 0,
+  "external_ai_calls": 0,
+  "instant_response_claim": false,
+  "slm_invocation_frequency_reference": {
+    "combined_110_cases_rate": 0.1273,
+    "positive_78_cases_rate": 0.0385,
+    "deterministic_first_share_on_positive": 0.9615
+  },
+  "configurations": {
+    "1_m1_off_m2_off_deterministic": {
+      "end_to_end_ms": {
+        "n": 11,
+        "p50_ms": 27.96,
+        "p95_ms": 82.404,
+        "p99_ms": 82.404,
+        "max_ms": 82.404,
+        "mean_ms": 34.396
+      },
+      "time_to_first_verified_scene3d_ms": {
+        "n": 11,
+        "p50_ms": 27.96,
+        "p95_ms": 82.404,
+        "p99_ms": 82.404,
+        "max_ms": 82.404,
+        "mean_ms": 34.396
+      },
+      "python_rss_mib": 110.2,
+      "python_peak_rss_mib": 110.27,
+      "timeout_rate": 0.0
+    },
+    "2_m1_only_axov9_6t": {
+      "cold_startup_and_first_request_ms": 8967.82,
+      "warm_end_to_end_ms": {
+        "n": 6,
+        "p50_ms": 4075.983,
+        "p95_ms": 8274.833,
+        "p99_ms": 8274.833,
+        "max_ms": 8274.833,
+        "mean_ms": 4688.946
+      },
+      "time_to_first_verified_scene3d_ms": {
+        "n": 6,
+        "p50_ms": 4075.983,
+        "p95_ms": 8274.833,
+        "p99_ms": 8274.833,
+        "max_ms": 8274.833,
+        "mean_ms": 4688.946
+      },
+      "queue_wait_ms": {
+        "n": 6,
+        "p50_ms": 0.007,
+        "p95_ms": 0.017,
+        "p99_ms": 0.017,
+        "max_ms": 0.017,
+        "mean_ms": 0.01
+      },
+      "llama_server_rss_mib": 901.66,
+      "llama_server_peak_rss_mib": 901.68,
+      "python_rss_mib": 111.58,
+      "combined_rss_mib": 1013.24,
+      "timeout_rate": 0.0
+    },
+    "3_m2_only_dynamic_planner_plus_needle3": {
+      "needle3_cold_startup_and_first_rank_ms": 2294.369,
+      "time_to_first_verified_scene3d_ms": {
+        "n": 8,
+        "p50_ms": 37.91,
+        "p95_ms": 112.694,
+        "p99_ms": 112.694,
+        "max_ms": 112.694,
+        "mean_ms": 46.063
+      },
+      "time_to_complete_construction_plan_ms": {
+        "n": 8,
+        "p50_ms": 753.338,
+        "p95_ms": 2391.524,
+        "p99_ms": 2391.524,
+        "max_ms": 2391.524,
+        "mean_ms": 1073.268
+      },
+      "model2_additional_latency_ms": {
+        "n": 8,
+        "p50_ms": 356.171,
+        "p95_ms": 1185.195,
+        "p99_ms": 1185.195,
+        "max_ms": 1185.195,
+        "mean_ms": 539.116
+      },
+      "needle3_worker_rss_mib": 4.12,
+      "needle3_worker_peak_rss_mib": 4.18,
+      "python_rss_mib": 113.02,
+      "combined_rss_mib": 117.14,
+      "timeout_rate": 0.0
+    },
+    "4_sequential_m1_then_dynamic_then_m2": {
+      "time_to_first_verified_scene3d_ms": {
+        "n": 6,
+        "p50_ms": 3537.598,
+        "p95_ms": 4987.047,
+        "p99_ms": 4987.047,
+        "max_ms": 4987.047,
+        "mean_ms": 3735.198
+      },
+      "time_to_complete_construction_plan_ms": {
+        "n": 6,
+        "p50_ms": 5384.043,
+        "p95_ms": 6155.046,
+        "p99_ms": 6155.046,
+        "max_ms": 6155.046,
+        "mean_ms": 5347.26
+      },
+      "end_to_end_ms": {
+        "n": 6,
+        "p50_ms": 5384.043,
+        "p95_ms": 6155.046,
+        "p99_ms": 6155.046,
+        "max_ms": 6155.046,
+        "mean_ms": 5347.26
+      },
+      "model2_additional_latency_ms": {
+        "n": 6,
+        "p50_ms": 267.584,
+        "p95_ms": 626.366,
+        "p99_ms": 626.366,
+        "max_ms": 626.366,
+        "mean_ms": 244.166
+      },
+      "timeout_rate": 0.0
+    },
+    "5_dual_resident_memory_footprint": {
+      "both_runtimes_resident_simultaneously": true,
+      "python_backend_rss_mib": 114.66,
+      "python_backend_peak_rss_mib": 115.02,
+      "model1_llama_server_rss_mib": 901.59,
+      "model1_llama_server_peak_rss_mib": 901.59,
+      "model2_needle3_worker_rss_mib": 4.09,
+      "model2_needle3_worker_peak_rss_mib": 4.18,
+      "combined_working_set_mib": 1020.34,
+      "combined_peak_working_set_mib": 1020.79
+    },
+    "6_concurrent_requests_and_deadline_enforcement": {
+      "configured_constants": {
+        "DEFAULT_LOCAL_ROUTE_DEADLINE_S": 30.0,
+        "DEFAULT_LOCAL_SLM_REQUEST_TIMEOUT_S": 45.0,
+        "DEFAULT_LOCAL_SLM_MAX_QUEUE": 4,
+        "parallel_slots": 1
+      },
+      "historical_direct_runtime_c4_12req_reconciliation": {
+        "why_p95_exceeded_30s_without_timeout": "BENCHMARK_REVALIDATION.json called run_local_slm_extraction() directly with max_queue=16 and request_timeout_s=45.0s (no route deadline_monotonic), so 3 queued waves of 4 behind parallel_slots=1 completed in 34.4-39.8s with 0 timeouts. That direct runtime benchmark bypassed the 30.0s product route deadline.",
+        "direct_runtime_threads6_c4_p95_ms": 34401.2,
+        "direct_runtime_threads8_c4_p95_ms": 36985.3
+      },
+      "product_route_c4_8req_with_30s_deadline": {
+        "wall_elapsed_s": 50.362,
+        "throughput_req_per_s": 0.159,
+        "timeout_count": 0,
+        "timeout_rate": 0.0,
+        "end_to_end_ms": {
+          "n": 8,
+          "p50_ms": 21710.294,
+          "p95_ms": 29993.043,
+          "p99_ms": 29993.043,
+          "max_ms": 29993.043,
+          "mean_ms": 19011.049
+        },
+        "rows": [
+          {
+            "idx": 0,
+            "case_id": "SLM01_holdout7_G08",
+            "status": "REFUSED",
+            "code": "SOURCE_PREMISE_UNREAD",
+            "elapsed_ms": 9553.604
+          },
+          {
+            "idx": 1,
+            "case_id": "SLM02_holdout7_C10_cube_diag",
+            "status": "SERVED",
+            "code": null,
+            "elapsed_ms": 3423.173
+          },
+          {
+            "idx": 2,
+            "case_id": "SLM03_cube_face_diag_colloquial",
+            "status": "SERVED",
+            "code": null,
+            "elapsed_ms": 12847.782
+          },
+          {
+            "idx": 3,
+            "case_id": "SLM01_holdout7_G08",
+            "status": "REFUSED",
+            "code": "SOURCE_PREMISE_UNREAD",
+            "elapsed_ms": 21236.295
+          },
+          {
+            "idx": 4,
+            "case_id": "SLM02_holdout7_C10_cube_diag",
+            "status": "SERVED",
+            "code": null,
+            "elapsed_ms": 23732.866
+          },
+          {
+            "idx": 5,
+            "case_id": "SLM03_cube_face_diag_colloquial",
+            "status": "SERVED",
+            "code": null,
+            "elapsed_ms": 22184.293
+          },
+          {
+            "idx": 6,
+            "case_id": "SLM01_holdout7_G08",
+            "status": "REFUSED",
+            "code": "SOURCE_PREMISE_UNREAD",
+            "elapsed_ms": 29993.043
+          },
+          {
+            "idx": 7,
+            "case_id": "SLM02_holdout7_C10_cube_diag",
+            "status": "SERVED",
+            "code": null,
+            "elapsed_ms": 29117.338
+          }
+        ]
+      },
+      "product_route_c7_simultaneous_burst_admission_and_deadline": {
+        "wall_elapsed_s": 21.749,
+        "busy_rejected_503_count": 3,
+        "deadline_timeout_504_count": 0,
+        "served_count": 2,
+        "max_elapsed_ms": 21687.396,
+        "end_to_end_ms": {
+          "n": 7,
+          "p50_ms": 8164.667,
+          "p95_ms": 21687.396,
+          "p99_ms": 21687.396,
+          "max_ms": 21687.396,
+          "mean_ms": 8576.178
+        },
+        "rows": [
+          {
+            "idx": 0,
+            "case_id": "SLM01_holdout7_G08",
+            "status": "REFUSED",
+            "code": "SOURCE_PREMISE_UNREAD",
+            "elapsed_ms": 8164.667
+          },
+          {
+            "idx": 1,
+            "case_id": "SLM02_holdout7_C10_cube_diag",
+            "status": "REFUSED",
+            "code": "LOCAL_SLM_BUSY",
+            "elapsed_ms": 112.249
+          },
+          {
+            "idx": 2,
+            "case_id": "SLM03_cube_face_diag_colloquial",
+            "status": "SERVED",
+            "code": null,
+            "elapsed_ms": 12685.803
+          },
+          {
+            "idx": 3,
+            "case_id": "SLM01_holdout7_G08",
+            "status": "REFUSED",
+            "code": "SOURCE_PREMISE_UNREAD",
+            "elapsed_ms": 17261.255
+          },
+          {
+            "idx": 4,
+            "case_id": "SLM02_holdout7_C10_cube_diag",
+            "status": "SERVED",
+            "code": null,
+            "elapsed_ms": 21687.396
+          },
+          {
+            "idx": 5,
+            "case_id": "SLM03_cube_face_diag_colloquial",
+            "status": "REFUSED",
+            "code": "LOCAL_SLM_BUSY",
+            "elapsed_ms": 54.364
+          },
+          {
+            "idx": 6,
+            "case_id": "SLM01_holdout7_G08",
+            "status": "REFUSED",
+            "code": "LOCAL_SLM_BUSY",
+            "elapsed_ms": 67.514
+          }
+        ]
+      }
+    }
+  },
+  "load_unload_vs_resident_cost_audit": {
+    "model1_axov9_spawn_infer_shutdown_cycle_ms": {
+      "n": 2,
+      "p50_ms": 14144.758,
+      "p95_ms": 16932.286,
+      "p99_ms": 16932.286,
+      "max_ms": 16932.286,
+      "mean_ms": 14144.758
+    },
+    "model1_axov9_warm_resident_ms": {
+      "n": 6,
+      "p50_ms": 4075.983,
+      "p95_ms": 8274.833,
+      "p99_ms": 8274.833,
+      "max_ms": 8274.833,
+      "mean_ms": 4688.946
+    },
+    "model2_needle3_spawn_infer_shutdown_cycle_ms": {
+      "n": 2,
+      "p50_ms": 3893.709,
+      "p95_ms": 5093.826,
+      "p99_ms": 5093.826,
+      "max_ms": 5093.826,
+      "mean_ms": 3893.709
+    },
+    "model2_needle3_warm_resident_ms": {
+      "n": 8,
+      "p50_ms": 356.171,
+      "p95_ms": 1185.195,
+      "p99_ms": 1185.195,
+      "max_ms": 1185.195,
+      "mean_ms": 539.116
+    },
+    "policy_conclusion": "Unloading after every request adds ~1.5-2.5s cold load penalty per Model 1 call and ~0.8-1.5s spawn/init penalty per Needle 3 call. Keep Model 1 lazy-loaded + resident with idle TTL when local SLM mode is enabled, and keep Model 2 DISABLED by default (M0/M5 deterministic needs 0 MB)."
+  },
+  "low_end_and_linux_targets": {
+    "windows_2_thread_constrained_p50_ms_reference": 7870.5,
+    "physical_4_8_gib_ram_device": "NOT_MEASURED",
+    "linux_native_or_container_runtime": "NOT_MEASURED"
+  }
+}

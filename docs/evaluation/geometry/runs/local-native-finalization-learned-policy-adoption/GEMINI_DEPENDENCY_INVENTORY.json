@@ -1,0 +1,416 @@
+{
+  "schema_version": "axo-gemini-dependency-inventory/1",
+  "generated_at_utc": "2026-12-01T04:36:00Z",
+  "repository": ".",
+  "branch": "feat/axo-coordinated-hybrid-integration",
+  "baseline_head_sha": "6da4aeb102e5df69a2df8800e71670e9afd71032",
+  "classification_legend": [
+    "REMOVE_ACTIVE_RUNTIME",
+    "EXTRACT_PROVIDER_INDEPENDENT_UTILITY",
+    "REPLACE_WITH_LOCAL_FAIL_CLOSED",
+    "MIGRATE_TEST",
+    "UPDATE_ACTIVE_DOC",
+    "PRESERVE_HISTORICAL_EVIDENCE",
+    "PRESERVE_OFFLINE_REPLAY_COMPAT",
+    "CLEAN_CONFIG_TEMPLATE"
+  ],
+  "package_dependencies": {
+    "file": "backend/requirements.txt",
+    "google_generativeai_present": false,
+    "google_genai_present": false,
+    "gemini_sdk_packages": [],
+    "http_client_package": "httpx (kept for internal/ASGI tests and Resend mailer; zero Gemini transport calls remain post-removal)"
+  },
+  "runtime_modules_and_configs": [
+    {
+      "path": "backend/app/ai/gemini.py",
+      "category": "REMOVE_ACTIVE_RUNTIME",
+      "gemini_symbols": [
+        "MODEL (os.getenv('GEMINI_MODEL', 'gemini-2.5-flash'))",
+        "call_gemini (https://generativelanguage.googleapis.com/v1beta/models/...)",
+        "_sanitize_gemini_schema",
+        "_co_tham_chieu",
+        "TRANSIENT_STATUS / MAX_ATTEMPTS / BACKOFF_BASE_SECONDS"
+      ],
+      "provider_independent_utilities_to_extract": [
+        "SKILLS_DIR / _skill_cache / load_skill -> backend/app/ai/skill_loader.py",
+        "ApiBudget / BudgetExceeded / BUDGET / set_budget / MAX_ATTEMPTS -> backend/app/ai/api_budget.py"
+      ],
+      "action": "Extract provider-independent skill loader and offline ApiBudget accounting utilities cleanly, then delete backend/app/ai/gemini.py."
+    },
+    {
+      "path": "backend/app/ai/function_calling.py",
+      "category": "REMOVE_ACTIVE_RUNTIME",
+      "gemini_symbols": [
+        "live_transport (https://generativelanguage.googleapis.com/v1beta/models/...)",
+        "ProviderHTTPError",
+        "from app.ai import gemini"
+      ],
+      "preserved_offline_utilities": [
+        "build_request",
+        "parse_response",
+        "run_ai_function_route (offline injected fake transport tests)"
+      ],
+      "action": "Remove live_transport and ProviderHTTPError completely; keep offline function-route utilities with zero network/Gemini imports."
+    },
+    {
+      "path": "backend/app/ai/hybrid_offline.py",
+      "category": "REMOVE_ACTIVE_RUNTIME",
+      "gemini_symbols": [
+        "resolve_hybrid_gemini_model",
+        "_live_provider_transport",
+        "LiveHybridRun / prepare_live_hybrid",
+        "LocalFirstHybridRun / prepare_local_first_hybrid",
+        "LocalShadowHybridRun / prepare_local_shadow_hybrid",
+        "hybrid_route_identity['gemini_model']",
+        "local_slm_ready_status live/local-first/local-shadow branches"
+      ],
+      "action": "Delete all live/cloud Gemini transport and hybrid prepare classes; preserve staging-replay (PRESERVE_OFFLINE_REPLAY_COMPAT), local-slm, and local-only-scoped/offline-lab/local-only-general runners."
+    },
+    {
+      "path": "backend/app/main.py",
+      "category": "REPLACE_WITH_LOCAL_FAIL_CLOSED",
+      "gemini_symbols": [
+        "MISSING_KEY_MSG",
+        "HYBRID_ROUTE_MODES members: live, local-first, local-shadow",
+        "_analyze_hybrid_route calls to prepare_live_hybrid / prepare_local_first_hybrid / prepare_local_shadow_hybrid / resolve_hybrid_gemini_model",
+        "health() GEMINI_API_KEY check (hasKey)",
+        "_analyze_once / image_extract / input_prepare GEMINI_API_KEY checks",
+        "_cong_luot_thu AccountRole(user.role) pre-existing admin ValueError bug"
+      ],
+      "action": "Retire live/local-first/local-shadow (fail closed HTTP 503 INVALID_HYBRID_ROUTE_MODE); default HYBRID_ROUTE_MODE='local-only-scoped'; set hasKey=False and local-native aiAvailable in /api/health; fix _cong_luot_thu admin role crash; fail closed locally on image extract/prepare."
+    },
+    {
+      "path": "backend/app/ai/adaptive_input_router.py",
+      "category": "REPLACE_WITH_LOCAL_FAIL_CLOSED",
+      "gemini_symbols": [
+        "LocalFirstHybridExtractor fallback_extractor cloud call",
+        "route_text_input cloud fallback_extractor branch",
+        "route_image_or_scanned_page cloud VLM call branches"
+      ],
+      "action": "Remove cloud Gemini/VLM execution branches so total_provider_calls == 0; preserve deterministic Parser -> Curved/Sphere Lowering -> Normalizer v4 -> Local SLM AxoV9 and Local OCR gate cleanly."
+    },
+    {
+      "path": "backend/app/ingestion/image_extraction.py",
+      "category": "REPLACE_WITH_LOCAL_FAIL_CLOSED",
+      "gemini_symbols": [
+        "from app.ai.gemini import MODEL, BudgetExceeded, call_gemini, load_skill",
+        "_goi_provider calling call_gemini",
+        "vision_identity using gemini MODEL"
+      ],
+      "action": "Import load_skill from app.ai.skill_loader; remove call_gemini and cloud vision invocation; add LocalImageOcrBoundary fail-closed local stub (None by default, zero fake OCR)."
+    },
+    {
+      "path": "backend/app/ingestion/unified_input.py",
+      "category": "REPLACE_WITH_LOCAL_FAIL_CLOSED",
+      "gemini_symbols": [
+        "MissingVisionKeyError ('Thiếu GEMINI_API_KEY...')",
+        "_require_vision_key cloud key branch",
+        "extract_problem_from_image cloud fallback branches"
+      ],
+      "action": "Always fail closed with LocalOnlyCloudVisionDisabledError on raster image / scanned PDF inputs while preserving 100% digital PDF (pymupdf) and DOCX+OMML (python-docx + lxml) deterministic extraction."
+    },
+    {
+      "path": "backend/app/ingestion/input.py",
+      "category": "REPLACE_WITH_LOCAL_FAIL_CLOSED",
+      "gemini_symbols": [
+        "docstring references to Gemini Vision",
+        "__NEED_KEY__ missing key branch for image input"
+      ],
+      "action": "Fail closed locally with clean IngestError for direct image input without requesting GEMINI_API_KEY."
+    },
+    {
+      "path": "backend/app/runtime_identity.py",
+      "category": "EXTRACT_PROVIDER_INDEPENDENT_UTILITY",
+      "gemini_symbols": [
+        "from app.ai import gemini in skill_fingerprint()",
+        "\"gemini_model\": os.getenv(\"GEMINI_MODEL\", \"gemini-2.5-flash\") in runtime_identity()"
+      ],
+      "action": "Use app.ai.skill_loader in skill_fingerprint(); replace gemini_model in runtime_identity with local model identity (preserve runtime_doctor compatibility)."
+    },
+    {
+      "path": "backend/app/accounts/router.py",
+      "category": "REPLACE_WITH_LOCAL_FAIL_CLOSED",
+      "gemini_symbols": [
+        "_configured_gemini_model_id() (GEMINI_MODEL / gemini-2.5-flash)",
+        "admin_overview() GEMINI_API_KEY check"
+      ],
+      "action": "Replace _configured_gemini_model_id with local AxoV9 runtime helper and derive admin overview AI readiness from local_slm_ready_status (0 GEMINI_API_KEY/GEMINI_MODEL reads)."
+    },
+    {
+      "path": "frontend/src/components/AdminWorkspaceView.tsx",
+      "category": "REPLACE_WITH_LOCAL_FAIL_CLOSED",
+      "gemini_symbols": [
+        "line 2538: 'Ghi nhận tự động khi phát sinh lượt gọi Gemini trực tuyến'",
+        "line 2566: configuredModelId || 'gemini-2.5-flash'",
+        "line 5570: 'Chưa cấu hình GEMINI_API_KEY trên máy chủ...'"
+      ],
+      "action": "Update admin dashboard copy and default model label to reflect local AxoV9 / offline-native status without GEMINI_API_KEY or Gemini wording."
+    },
+    {
+      "path": "docker-compose.yml",
+      "category": "CLEAN_CONFIG_TEMPLATE",
+      "gemini_symbols": [
+        "GEMINI_MODEL env block and comment lines 55-61, 69, 93"
+      ],
+      "action": "Remove GEMINI_MODEL and GEMINI_API_KEY references; document HYBRID_ROUTE_MODE=local-only-scoped."
+    },
+    {
+      "path": "backend/.env.example",
+      "category": "CLEAN_CONFIG_TEMPLATE",
+      "gemini_symbols": [
+        "GEMINI_API_KEY",
+        "GEMINI_MODEL",
+        "ALLOW_LIVE_AI live/local-first opt-in instructions"
+      ],
+      "action": "Remove GEMINI_API_KEY, GEMINI_MODEL, and live/local-first instructions; configure local-only-scoped defaults safely."
+    },
+    {
+      "path": "backend/app/ai/telemetry.py",
+      "category": "EXTRACT_PROVIDER_INDEPENDENT_UTILITY",
+      "gemini_symbols": [
+        "ContextVar name 'gemini_stage' and comments referencing Gemini usageMetadata"
+      ],
+      "action": "Keep lightweight local stage/request counter API intact (used by accounts/router telemetry middleware), update comments cleanly without breaking tests."
+    }
+  ],
+  "test_files_to_migrate": [
+    {
+      "path": "backend/tests/test_gemini.py",
+      "category": "MIGRATE_TEST",
+      "reason": "Direct unit test of removed app.ai.gemini.call_gemini; migrate ApiBudget tests to app.ai.api_budget and assert app.ai.gemini absence."
+    },
+    {
+      "path": "backend/tests/test_gemini_model_config.py",
+      "category": "MIGRATE_TEST",
+      "reason": "Direct test of removed GEMINI_MODEL in app.ai.gemini; migrate/replace with guard proving GEMINI_MODEL is not active runtime identity and local AxoV9 model identity is wired."
+    },
+    {
+      "path": "backend/tests/test_prompt_fingerprint.py",
+      "category": "MIGRATE_TEST",
+      "reason": "Imports SKILLS_DIR/_skill_cache/load_skill from app.ai.gemini; repoint to app.ai.skill_loader."
+    },
+    {
+      "path": "backend/tests/test_prompt_size_guard.py",
+      "category": "MIGRATE_TEST",
+      "reason": "Imports SKILLS_DIR from app.ai.gemini; repoint to app.ai.skill_loader."
+    },
+    {
+      "path": "backend/tests/test_api.py",
+      "category": "MIGRATE_TEST",
+      "reason": "Imports SKILLS_DIR/load_skill from app.ai.gemini and sets HYBRID_ROUTE_MODE=live in several tests; migrate to app.ai.skill_loader and local-only-scoped / retired-503 assertions."
+    },
+    {
+      "path": "backend/tests/test_hybrid_product_integration.py",
+      "category": "MIGRATE_TEST",
+      "reason": "Tests HYBRID_ROUTE_MODE=live & _live_provider_transport; migrate to test local-only-scoped, staging-replay, and 503 retirement of live/local-first/local-shadow."
+    },
+    {
+      "path": "backend/tests/test_hybrid_live_timeout_runtime.py",
+      "category": "MIGRATE_TEST",
+      "reason": "Tests _live_provider_transport timeouts in HYBRID_ROUTE_MODE=live; convert to verify retired live mode fails closed HTTP 503 and local SLM timeout contract."
+    },
+    {
+      "path": "backend/tests/test_image_extract_api.py",
+      "category": "MIGRATE_TEST",
+      "reason": "Tests HYBRID_ROUTE_MODE=live cloud image extract & mock gemini.httpx; update to verify local fail-closed behavior and keep digital/validation checks."
+    },
+    {
+      "path": "backend/tests/test_image_extraction.py",
+      "category": "MIGRATE_TEST",
+      "reason": "Mocks gemini.call_gemini and tests extract_problem_from_image; update to mock LocalImageOcrBoundary / local fail-closed contract while preserving pydantic schema & provenance guard tests."
+    },
+    {
+      "path": "backend/tests/test_vision_transport_schema.py",
+      "category": "MIGRATE_TEST",
+      "reason": "Imports app.ai.gemini to mock httpx for vision extraction; preserve schema validation checks while asserting local fail-closed cloud-vision removal."
+    },
+    {
+      "path": "backend/tests/test_vision_diagram_only_provenance_guard.py",
+      "category": "MIGRATE_TEST",
+      "reason": "Patches gemini.call_gemini under HYBRID_ROUTE_MODE=live; update to test provenance guard directly / via local boundary."
+    },
+    {
+      "path": "backend/tests/test_image_extract_role_gate.py",
+      "category": "MIGRATE_TEST",
+      "reason": "Sets HYBRID_ROUTE_MODE=live; verify role/session/admin gates cleanly under local-native runtime."
+    },
+    {
+      "path": "backend/tests/test_unified_input_20_cases.py",
+      "category": "MIGRATE_TEST",
+      "reason": "Sets HYBRID_ROUTE_MODE=live for cloud image prepare cases; preserve digital PDF/DOCX cases 100% and expect deterministic local fail-closed on raster/scanned cases."
+    },
+    {
+      "path": "backend/tests/test_multi_image_prepare.py",
+      "category": "MIGRATE_TEST",
+      "reason": "Sets HYBRID_ROUTE_MODE=live; update cloud vision expectations to deterministic local fail-closed while preserving CV band/region selection tests."
+    },
+    {
+      "path": "backend/tests/test_learner_messages.py",
+      "category": "MIGRATE_TEST",
+      "reason": "Sets HYBRID_ROUTE_MODE=live for missing key message check; update to verify local-only refusal messages."
+    },
+    {
+      "path": "backend/tests/test_guest_trial.py",
+      "category": "MIGRATE_TEST",
+      "reason": "Tests missing key on HYBRID_ROUTE_MODE=live; update to verify guest trial quota gating works under local-only-scoped without API key."
+    },
+    {
+      "path": "backend/tests/test_cache_identity.py",
+      "category": "MIGRATE_TEST",
+      "reason": "Imports gemini for prompt skill cache test; repoint to skill_loader."
+    },
+    {
+      "path": "backend/tests/test_cache_candidate_163_invalidation.py",
+      "category": "MIGRATE_TEST",
+      "reason": "Contains HYBRID_ROUTE_MODE=live explicit preservation check; update to verify local-only-scoped/staging-replay isolation and retired mode 503."
+    },
+    {
+      "path": "backend/tests/test_cache_candidate_164_invalidation.py",
+      "category": "MIGRATE_TEST",
+      "reason": "Contains HYBRID_ROUTE_MODE=live explicit preservation check; update to verify local-only-scoped/staging-replay isolation and retired mode 503."
+    },
+    {
+      "path": "backend/tests/test_curved_acceptance_threshold.py",
+      "category": "MIGRATE_TEST",
+      "reason": "Imports app.ai.gemini.MODEL; remove dependency on removed module."
+    },
+    {
+      "path": "backend/tests/test_model1_replacement_audit.py",
+      "category": "MIGRATE_TEST",
+      "reason": "Imports app.ai.gemini for MODEL/mocking; update to remove app.ai.gemini dependency."
+    },
+    {
+      "path": "backend/tests/test_token_telemetry_wiring.py",
+      "category": "MIGRATE_TEST",
+      "reason": "Imports app.ai.gemini; test telemetry module directly."
+    },
+    {
+      "path": "backend/tests/test_paired_route_evaluation.py",
+      "category": "MIGRATE_TEST",
+      "reason": "Imports app.ai.gemini; repoint ApiBudget/BudgetExceeded to app.ai.api_budget and skip/mock offline checks cleanly."
+    },
+    {
+      "path": "backend/tests/geometry/test_counter_decomposition.py",
+      "category": "MIGRATE_TEST",
+      "reason": "Imports ApiBudget from app.ai.gemini; repoint to app.ai.api_budget."
+    },
+    {
+      "path": "backend/tests/geometry/test_paired_live_safe_budget.py",
+      "category": "MIGRATE_TEST",
+      "reason": "Imports app.ai.gemini; repoint to app.ai.api_budget / remove removed runtime dependency."
+    },
+    {
+      "path": "backend/tests/geometry/test_ai_function_route.py",
+      "category": "MIGRATE_TEST",
+      "reason": "References app.ai.gemini in import guard test."
+    },
+    {
+      "path": "backend/tests/geometry/test_text_to_geometry_functions.py",
+      "category": "MIGRATE_TEST",
+      "reason": "References app.ai.gemini in import guard test."
+    },
+    {
+      "path": "backend/tests/geometry/test_hybrid_cutover_verification.py",
+      "category": "MIGRATE_TEST",
+      "reason": "Uses HYBRID_ROUTE_MODE=live with monkeypatched _live_provider_transport; migrate HTTP route checks to staging-replay / local-only-scoped and offline route tests."
+    },
+    {
+      "path": "backend/tests/geometry/test_hybrid_compiler_selection.py",
+      "category": "MIGRATE_TEST",
+      "reason": "Imports app.ai.gemini in route selection checks; migrate away from removed module."
+    },
+    {
+      "path": "backend/tests/geometry/test_local_only_product_and_network_isolation.py",
+      "category": "MIGRATE_TEST",
+      "reason": "Tests HYBRID_ROUTE_MODE=local-shadow non-blocking behavior; update local-shadow expectation to HTTP 503 INVALID_HYBRID_ROUTE_MODE."
+    },
+    {
+      "path": "backend/tests/geometry/test_failure_taxonomy_and_api_contract.py",
+      "category": "MIGRATE_TEST",
+      "reason": "Asserts local-first / live behavior on lines 319, 340; migrate to local-only-scoped + retired mode 503."
+    },
+    {
+      "path": "backend/tests/geometry/test_adaptive_input_router.py",
+      "category": "MIGRATE_TEST",
+      "reason": "Tests HYBRID_ROUTE_MODE=local-first on line 244; update HTTP route assertions to local-only-scoped."
+    },
+    {
+      "path": "backend/tests/geometry/test_grounded_vietnamese_understanding.py",
+      "category": "MIGRATE_TEST",
+      "reason": "Sets local-first / live on lines 189, 223; migrate to local-only-scoped / retired mode 503."
+    },
+    {
+      "path": "backend/tests/geometry/test_student_ready_geometry.py",
+      "category": "MIGRATE_TEST",
+      "reason": "Sets live / local-first on lines 78, 361, 431; migrate to local-only-scoped / staging-replay."
+    },
+    {
+      "path": "backend/tests/geometry/test_planner_autonomous_composition.py",
+      "category": "MIGRATE_TEST",
+      "reason": "Sets local-first on line 707; migrate to local-only-scoped."
+    },
+    {
+      "path": "backend/tests/geometry/test_real_world_input_verified_simulation.py",
+      "category": "MIGRATE_TEST",
+      "reason": "Sets local-first on line 290; migrate to local-only-scoped."
+    },
+    {
+      "path": "backend/tests/geometry/test_undotted_prism_scene3d_topology.py",
+      "category": "MIGRATE_TEST",
+      "reason": "Sets local-first on line 97; migrate to local-only-scoped."
+    },
+    {
+      "path": "backend/tests/geometry/test_unified_understanding_ocr_planning.py",
+      "category": "MIGRATE_TEST",
+      "reason": "Sets local-first on line 396; migrate to local-only-scoped."
+    },
+    {
+      "path": "backend/tests/semantic_program/test_domain_string.py",
+      "category": "MIGRATE_TEST",
+      "reason": "Imports SKILLS_DIR from app.ai.gemini on line 107; repoint to app.ai.skill_loader."
+    },
+    {
+      "path": "backend/tests/semantic_program/test_section_provenance_normalization.py",
+      "category": "MIGRATE_TEST",
+      "reason": "Imports app.ai.gemini on line 41; remove dependency on removed module."
+    },
+    {
+      "path": "backend/tests/semantic_program/test_visual_obligation_gate.py",
+      "category": "MIGRATE_TEST",
+      "reason": "Imports app.ai.gemini on line 51; remove dependency on removed module."
+    },
+    {
+      "path": "backend/tests/semantic_program/test_evaluation_candidate.py",
+      "category": "MIGRATE_TEST",
+      "reason": "Asserts backend/app/ai/gemini.py is in _measured_system_files(); update required module list to skill_loader.py, api_budget.py, local_slm_runtime.py, local_geometry_parser.py."
+    },
+    {
+      "path": "backend/tests/test_cache_*_invalidation.py (multiple files using local-first)",
+      "category": "MIGRATE_TEST",
+      "reason": "Older cache invalidation suites setting HYBRID_ROUTE_MODE=local-first; update to local-only-scoped or staging-replay where exercising cache keys."
+    },
+    {
+      "path": "frontend/src/components/photo-problem-flow.test.ts",
+      "category": "MIGRATE_TEST",
+      "reason": "Preserves secret-free error mapping test on HTTP 503; also verify LOCAL_ONLY_CLOUD_VISION_DISABLED clean UX message."
+    },
+    {
+      "path": "frontend/src/components/workspace-layout-and-controls.test.tsx",
+      "category": "MIGRATE_TEST",
+      "reason": "Replace gemini-2.5-flash fixture/expectation with local AxoV9 model identifier and assert gemini-2.5-flash is absent."
+    }
+  ],
+  "historical_and_docs_classification": [
+    {
+      "path": "docs/architecture/*, docs/CURRENT_STATE.md, docs/AI_CONTEXT_BUNDLE.md, docs/CODE_INDEX.md, docs/OPEN_ISSUES.md, docs/ROADMAP.md, docs/EVIDENCE_INDEX.md",
+      "category": "UPDATE_ACTIVE_DOC",
+      "note": "Synchronized carefully at Step 23 to reflect zero Gemini runtime architecture, local-native defaults, and Candidate 165."
+    },
+    {
+      "path": "docs/evaluation/geometry/runs/* (historical runs up through Candidate 164), backend/scripts/policies/thesis_final_acceptance_policy.json, backend/scripts/* archived historical eval scripts",
+      "category": "PRESERVE_HISTORICAL_EVIDENCE",
+      "note": "Historical research artifacts, candidate manifests, and offline replay datasets are preserved byte-for-byte intact without touching evidence bytes."
+    }
+  ]
+}

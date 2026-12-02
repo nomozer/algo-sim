@@ -1,0 +1,55 @@
+{
+ "schema": "axo-worker-admission-deadline/1",
+ "admission_version": "construction-admission/1 (unchanged semantics, + execute/execute_async)",
+ "boundary": {
+  "single_controller": "admission.controller() per API process",
+  "paths": {
+   "/api/simulation/construction/plan": "execute_async -> worker",
+   "/api/simulation/construction/analyze-text": "execute_async -> worker",
+   "/api/simulation/construction/step/select": "worker + slot only for a model-backed advisor; deterministic selector inline without a slot (no search)",
+   "/api/analyze hook": "execute -> worker",
+   "experimental adapter run_with_dynamic_construction_mode": "admission.run inline (scripts/tests only, no route calls it)"
+  },
+  "nested": "a worker is in_admitted_search() (IN_WORKER), so analyze-text's Adapter /4 pairing never starts a second search"
+ },
+ "slot_lifecycle": {
+  "acquire": "try_acquire before submit, never blocks",
+  "release": "future done-callback: job finished in the worker, or cancelled before it started",
+  "not_released_on": [
+   "caller wait timeout (DeadlineExceeded)",
+   "HTTP client disconnect / coroutine cancellation"
+  ],
+  "queue": "none: pool size = capacity, so the executor holds at most one job per worker"
+ },
+ "capacity": {
+  "default": 2,
+  "env": "AXO_CONSTRUCTION_MAX_ACTIVE_SEARCHES",
+  "scope": "per API process = per pool; N uvicorn workers => N x capacity construction processes"
+ },
+ "deadline": {
+  "default_ms": 10000,
+  "env": "AXO_CONSTRUCTION_DEADLINE_MS (50..300000)",
+  "covers": "scheduling + IPC + search + L0-L4 + bundle + return transport (caller-side wait)",
+  "inner": "planner cooperative wall clock SearchBudget.max_wall_clock_ms = 2000 per search (checked per expansion)",
+  "hard_kill": "NONE (would break other in-flight jobs of the executor)",
+  "fallback": "none: no inline retry, so the deadline is never reset",
+  "inline_mode": "no caller wait timeout (old semantics)"
+ },
+ "overload_semantics": {
+  "route": "503 CONSTRUCTION_CAPACITY_EXHAUSTED, Retry-After: 1, Cache-Control: no-store",
+  "route_deadline": "504 SEARCH_TIMEOUT (no-store)",
+  "route_worker_death": "503 CONSTRUCTION_WORKER_FAILURE",
+  "hook": "Hybrid served, envelope.dynamic_construction = DEFERRED, response not cached; transient codes: CONSTRUCTION_CAPACITY_EXHAUSTED, SEARCH_TIMEOUT, DYNAMIC_CONSTRUCTION_FAULT, CONSTRUCTION_WORKER_FAILURE, CONSTRUCTION_WORKER_INVALID_OUTPUT"
+ },
+ "measured": {
+  "benchmark_N16_process2_5xx_reasons": [
+   "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+  ],
+  "recovery_after_each_cell": [
+   200
+  ],
+  "deadline_misses_in_benchmark": "0 (no 504 in any cell)",
+  "admission_leak": "none: recovery request after every cell 200; pytest checks active == 0 after crash, timeout, cancellation and bad output"
+ },
+ "transient_cache_recovery_http": "test_dynamic_analyze_hook.py: overload -> Hybrid served + DEFERRED, not cached -> retry attaches plans -> cached row with plans (real /api/analyze, staging-replay, registered student; runs in process mode by default)"
+}

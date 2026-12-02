@@ -1,0 +1,2113 @@
+{
+  "schema_version": "axo-publication-exception-reconciliation/1",
+  "generated_at_utc": "2026-12-01T11:54:53Z",
+  "head_commit": "a52dbc20c2d980ae4e91206166cb301bf1c765c3",
+  "exceptions_registry_path": "docs/evaluation/geometry/runs/publication-safety-remediation/publication_exceptions.json",
+  "origin_main_approval_commit": "07c7a705c",
+  "counts_summary": {
+    "wt3_registry_total_entries": 53,
+    "previously_approved_in_wt3": 14,
+    "synced_exact_approvals_from_07c7a705c": 17,
+    "total_approved_now_in_wt3_registry": 31,
+    "remaining_pending_in_wt3_registry": 22,
+    "remaining_pending_present_on_origin_main": 9,
+    "remaining_pending_branch_only_traceback_logs": 12,
+    "unregistered_historical_blob_findings": 1,
+    "origin_main_only_approved_entries": 3
+  },
+  "remaining_pending_by_classification": {
+    "UNKNOWN_REQUIRES_OWNER": [
+      "PUB-002"
+    ],
+    "SYNTHETIC_TEST_CREDENTIAL_PENDING": [
+      "PUB-003",
+      "PUB-004",
+      "PUB-005",
+      "PUB-006",
+      "PUB-007",
+      "PUB-008",
+      "PUB-009",
+      "PUB-010",
+      "PUB-HIST-32ee88c2"
+    ],
+    "NON_SECRET_FALSE_POSITIVE_PENDING": [
+      "PUB-001",
+      "PUB-042",
+      "PUB-043",
+      "PUB-044",
+      "PUB-045",
+      "PUB-046",
+      "PUB-047",
+      "PUB-048",
+      "PUB-049",
+      "PUB-050",
+      "PUB-051",
+      "PUB-052",
+      "PUB-053"
+    ]
+  },
+  "findings": [
+    {
+      "finding_id": "PUB-001",
+      "path": "docs/evaluation/geometry/runs/backend-hybrid-contract-unification/verification/geometry-dir-first-run-before-fixes.log",
+      "blob": "8a515fef0e1537c03f8abcc2dc533e88704f164f",
+      "sha256": "3f7586fbf91d8d9b8d059c635fdfb858d7ade4950b5337d66a06bf5afaa9cf69",
+      "bytes": 39965,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "introduced_commit": "77f7aaf7ae027e2ff7b6bc9f14aee38a785ce6fb",
+      "introduced_date": "2026-10-23T11:43:40+07:00",
+      "head_history_scope": "HISTORY_ONLY (REMOVED_ON_HEAD)",
+      "registry_scope_field": "HISTORY_ONLY",
+      "already_public_on_origin_main": false,
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "supporting_evidence": {
+        "hits_in_blob": 5,
+        "hit_lines": [
+          561,
+          562,
+          564,
+          566,
+          569
+        ],
+        "head_file_exists": false,
+        "head_hits_count": 0,
+        "matches_host_dotenv": false,
+        "emails_in_blob": []
+      },
+      "existing_approval_status": "PENDING_OWNER_DECISION (origin/main: PENDING_OWNER_DECISION)",
+      "recommended_disposition": "PROPOSE_EXACT_SCOPED_EXCEPTION",
+      "remaining_risk": "NEGLIGIBLE (Pytest/runtime stderr log traceback frame only, 0 secret rules, 0 personal PII)"
+    },
+    {
+      "finding_id": "PUB-002",
+      "path": "backend/.env.example",
+      "blob": "fa87951a8d6b5c443af9c40bd0c064f0e85d9638",
+      "sha256": "c9a3508e38cf49fb13aa8e975b607b8b4854a391663624b7c372cce0b6f830a8",
+      "bytes": 480,
+      "triggered_rules": [
+        "SECRET_ASSIGNMENT"
+      ],
+      "introduced_commit": "0621910084d26b43de857f8dda230d4c8a2fe7a1",
+      "introduced_date": "2026-07-13T01:18:52+07:00",
+      "head_history_scope": "HISTORY_ONLY (HEAD_REMEDIATED)",
+      "registry_scope_field": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "classification": "UNKNOWN_REQUIRES_OWNER",
+      "supporting_evidence": {
+        "hits_in_blob": 1,
+        "hit_lines": [
+          3
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 0,
+        "matches_host_dotenv": false,
+        "emails_in_blob": [],
+        "key_name": "GEMINI_API_KEY",
+        "line_number": 3,
+        "value_length": 23,
+        "has_underscore": true,
+        "has_placeholder_cue": false,
+        "total_lines": 8,
+        "head_remediated_commit": "18c13ccb11d8f342f56a3789f761064a78f4e6d6"
+      },
+      "existing_approval_status": "PENDING_OWNER_DECISION (origin/main: PENDING_OWNER_DECISION)",
+      "recommended_disposition": "REQUIRES_OWNER_VERIFICATION",
+      "remaining_risk": "MEDIUM_TO_HIGH_IF_EVER_LIVE (public on origin/main since initial commit 062191008; conditional REVOKE_OR_ROTATE_CREDENTIAL if ever active)"
+    },
+    {
+      "finding_id": "PUB-003",
+      "path": "backend/tests/conftest_classroom.py",
+      "blob": "1a16c593f14ec5c49c3d9eae52afb717e672fa05",
+      "sha256": "fde1af1e16cc3e254f5bc53313b90b9bcc03987de7fbb76d3bc697181f0877d0",
+      "bytes": 3504,
+      "triggered_rules": [
+        "HARDCODED_PASSWORD"
+      ],
+      "introduced_commit": "b38ef482b5424c82b0c5d7f1e8a5e8ca25e872b2",
+      "introduced_date": "2026-08-13T15:36:16+07:00",
+      "head_history_scope": "HISTORY_ONLY (HEAD_REMEDIATED)",
+      "registry_scope_field": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "classification": "SYNTHETIC_TEST_CREDENTIAL",
+      "supporting_evidence": {
+        "hits_in_blob": 1,
+        "hit_lines": [
+          24
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 0,
+        "matches_host_dotenv": false,
+        "emails_in_blob": []
+      },
+      "existing_approval_status": "PENDING_OWNER_DECISION (origin/main: PENDING_OWNER_DECISION)",
+      "recommended_disposition": "PROPOSE_EXACT_SCOPED_EXCEPTION",
+      "remaining_risk": "LOW (synthetic test vector in backend/tests/, 0 match to host .env, already public on origin/main, 0 hits on WT3 HEAD)"
+    },
+    {
+      "finding_id": "PUB-004",
+      "path": "backend/tests/geometry/test_docs_information_architecture.py",
+      "blob": "0fe9b1fd883e507856cf5ad227e19c382210f9b7",
+      "sha256": "24abec8f85093eaa428099e90795321d6f6c7878e97d50076972a11a26f26624",
+      "bytes": 19719,
+      "triggered_rules": [
+        "GOOGLE_API_KEY"
+      ],
+      "introduced_commit": "34c36872d70245a8f294e4ca9cbf5a975990914a",
+      "introduced_date": "2026-09-22T14:03:20+07:00",
+      "head_history_scope": "HISTORY_ONLY (HEAD_REMEDIATED)",
+      "registry_scope_field": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "classification": "SYNTHETIC_TEST_CREDENTIAL",
+      "supporting_evidence": {
+        "hits_in_blob": 1,
+        "hit_lines": [
+          392
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 0,
+        "matches_host_dotenv": false,
+        "emails_in_blob": []
+      },
+      "existing_approval_status": "PENDING_OWNER_DECISION (origin/main: PENDING_OWNER_DECISION)",
+      "recommended_disposition": "PROPOSE_EXACT_SCOPED_EXCEPTION",
+      "remaining_risk": "LOW (synthetic test vector in backend/tests/, 0 match to host .env, already public on origin/main, 0 hits on WT3 HEAD)"
+    },
+    {
+      "finding_id": "PUB-005",
+      "path": "backend/tests/geometry/test_multicase_benchmark.py",
+      "blob": "454e1f9ae10ee60dbca86fd71f6d74eb73bd9d77",
+      "sha256": "270466d23ba2606b9800cbf35191b3ea7480353f2de023974675bbe82348cbac",
+      "bytes": 23595,
+      "triggered_rules": [
+        "GOOGLE_API_KEY"
+      ],
+      "introduced_commit": "1f0b645f48526f7e7ca3f52ba2935d2620effcb2",
+      "introduced_date": "2026-09-21T14:09:19+07:00",
+      "head_history_scope": "HISTORY_ONLY (REMOVED_ON_HEAD)",
+      "registry_scope_field": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "classification": "SYNTHETIC_TEST_CREDENTIAL",
+      "supporting_evidence": {
+        "hits_in_blob": 1,
+        "hit_lines": [
+          40
+        ],
+        "head_file_exists": false,
+        "head_hits_count": 0,
+        "matches_host_dotenv": false,
+        "emails_in_blob": []
+      },
+      "existing_approval_status": "PENDING_OWNER_DECISION (origin/main: PENDING_OWNER_DECISION)",
+      "recommended_disposition": "PROPOSE_EXACT_SCOPED_EXCEPTION",
+      "remaining_risk": "LOW (synthetic test vector in backend/tests/, 0 match to host .env, already public on origin/main, 0 hits on WT3 HEAD)"
+    },
+    {
+      "finding_id": "PUB-006",
+      "path": "backend/tests/geometry/test_structured_relation_analyze_live_runner.py",
+      "blob": "59a92e47b766f9d75353eec1019f24d86cd64dc5",
+      "sha256": "d10588dd87ebaf235bde9318c807e694e7c7e09d01efc3a797ec04ac95cf94f6",
+      "bytes": 18888,
+      "triggered_rules": [
+        "GOOGLE_API_KEY"
+      ],
+      "introduced_commit": "44d5244d856a83ecef10e9b4c00515ad149ba15b",
+      "introduced_date": "2026-09-21T08:13:59+07:00",
+      "head_history_scope": "HISTORY_ONLY (REMOVED_ON_HEAD)",
+      "registry_scope_field": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "classification": "SYNTHETIC_TEST_CREDENTIAL",
+      "supporting_evidence": {
+        "hits_in_blob": 1,
+        "hit_lines": [
+          36
+        ],
+        "head_file_exists": false,
+        "head_hits_count": 0,
+        "matches_host_dotenv": false,
+        "emails_in_blob": []
+      },
+      "existing_approval_status": "PENDING_OWNER_DECISION (origin/main: PENDING_OWNER_DECISION)",
+      "recommended_disposition": "PROPOSE_EXACT_SCOPED_EXCEPTION",
+      "remaining_risk": "LOW (synthetic test vector in backend/tests/, 0 match to host .env, already public on origin/main, 0 hits on WT3 HEAD)"
+    },
+    {
+      "finding_id": "PUB-007",
+      "path": "backend/tests/geometry/test_structured_relation_revalidation.py",
+      "blob": "a46e4d510dfe483cf39732727a38c114a5637a41",
+      "sha256": "91743a992e6c896633c8c9d18ad6e492cb8eff8445f9e42ee679064df8139610",
+      "bytes": 15184,
+      "triggered_rules": [
+        "GOOGLE_API_KEY"
+      ],
+      "introduced_commit": "616397697d8d7cb9ca6d3fa4cedd909abee24006",
+      "introduced_date": "2026-09-21T13:19:47+07:00",
+      "head_history_scope": "HISTORY_ONLY (REMOVED_ON_HEAD)",
+      "registry_scope_field": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "classification": "SYNTHETIC_TEST_CREDENTIAL",
+      "supporting_evidence": {
+        "hits_in_blob": 1,
+        "hit_lines": [
+          38
+        ],
+        "head_file_exists": false,
+        "head_hits_count": 0,
+        "matches_host_dotenv": false,
+        "emails_in_blob": []
+      },
+      "existing_approval_status": "PENDING_OWNER_DECISION (origin/main: PENDING_OWNER_DECISION)",
+      "recommended_disposition": "PROPOSE_EXACT_SCOPED_EXCEPTION",
+      "remaining_risk": "LOW (synthetic test vector in backend/tests/, 0 match to host .env, already public on origin/main, 0 hits on WT3 HEAD)"
+    },
+    {
+      "finding_id": "PUB-008",
+      "path": "backend/tests/test_auth_api.py",
+      "blob": "60bbfa275bc62fbc30310b80134152dec02e48f5",
+      "sha256": "fd383b1a6e87a461180cf1d76a419d2d7cc80a5b49c7fb9d00939c98d1acd540",
+      "bytes": 10197,
+      "triggered_rules": [
+        "HARDCODED_PASSWORD"
+      ],
+      "introduced_commit": "b38ef482b5424c82b0c5d7f1e8a5e8ca25e872b2",
+      "introduced_date": "2026-08-13T15:36:16+07:00",
+      "head_history_scope": "HISTORY_ONLY (HEAD_REMEDIATED)",
+      "registry_scope_field": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "classification": "SYNTHETIC_TEST_CREDENTIAL",
+      "supporting_evidence": {
+        "hits_in_blob": 1,
+        "hit_lines": [
+          197
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 0,
+        "matches_host_dotenv": false,
+        "emails_in_blob": [
+          "An@Lop.Test",
+          "an@lop.test",
+          "co@lop.test",
+          "gian@lop.test",
+          "khong-co@lop.test"
+        ]
+      },
+      "existing_approval_status": "PENDING_OWNER_DECISION (origin/main: PENDING_OWNER_DECISION)",
+      "recommended_disposition": "PROPOSE_EXACT_SCOPED_EXCEPTION",
+      "remaining_risk": "LOW (synthetic test vector in backend/tests/, 0 match to host .env, already public on origin/main, 0 hits on WT3 HEAD)"
+    },
+    {
+      "finding_id": "PUB-009",
+      "path": "backend/tests/test_curved_acceptance_manifest.py",
+      "blob": "a8143fce1ad21a3a90d737ec08a415e3ac01cd51",
+      "sha256": "78628af245ea4ed811d3f9c4f7bee0204d5c943d5e85ec2412a12536ca3cbff7",
+      "bytes": 20910,
+      "triggered_rules": [
+        "GOOGLE_API_KEY"
+      ],
+      "introduced_commit": "67e11671ea059cd9ee931857f4ba2869e4367050",
+      "introduced_date": "2026-10-08T03:35:19+07:00",
+      "head_history_scope": "HISTORY_ONLY (REMOVED_ON_HEAD)",
+      "registry_scope_field": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "classification": "SYNTHETIC_TEST_CREDENTIAL",
+      "supporting_evidence": {
+        "hits_in_blob": 1,
+        "hit_lines": [
+          433
+        ],
+        "head_file_exists": false,
+        "head_hits_count": 0,
+        "matches_host_dotenv": false,
+        "emails_in_blob": []
+      },
+      "existing_approval_status": "PENDING_OWNER_DECISION (origin/main: PENDING_OWNER_DECISION)",
+      "recommended_disposition": "PROPOSE_EXACT_SCOPED_EXCEPTION",
+      "remaining_risk": "LOW (synthetic test vector in backend/tests/, 0 match to host .env, already public on origin/main, 0 hits on WT3 HEAD)"
+    },
+    {
+      "finding_id": "PUB-010",
+      "path": "backend/tests/test_dev_backend_launcher.py",
+      "blob": "5aa9000c8647a4c9234fdc896de5b00c022f69e6",
+      "sha256": "08c5f6e9ada5942b8ed5c85ae92cfb8215d54f7df9f513e8d9446025121deab0",
+      "bytes": 23101,
+      "triggered_rules": [
+        "BEARER_TOKEN"
+      ],
+      "introduced_commit": "a532f96ace06bb2ec277c571ffc00d95e214c94e",
+      "introduced_date": "2026-09-16T11:17:33+07:00",
+      "head_history_scope": "HISTORY_ONLY (HEAD_REMEDIATED)",
+      "registry_scope_field": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "classification": "SYNTHETIC_TEST_CREDENTIAL",
+      "supporting_evidence": {
+        "hits_in_blob": 1,
+        "hit_lines": [
+          313
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 0,
+        "matches_host_dotenv": false,
+        "emails_in_blob": []
+      },
+      "existing_approval_status": "PENDING_OWNER_DECISION (origin/main: PENDING_OWNER_DECISION)",
+      "recommended_disposition": "PROPOSE_EXACT_SCOPED_EXCEPTION",
+      "remaining_risk": "LOW (synthetic test vector in backend/tests/, 0 match to host .env, already public on origin/main, 0 hits on WT3 HEAD)"
+    },
+    {
+      "finding_id": "PUB-011",
+      "path": "docs/evaluation/geometry/photo-problem-to-scene/docker-backend-dev-auto-refresh/SECRET_SCAN.json",
+      "blob": "d2a4702cf8725937a31a6526fba4779e8c5c5d8f",
+      "sha256": "4d7f5d8bf348518b7fefe25b5445c6909da7b948569acc76ba3d83f71f6b1207",
+      "bytes": 1461,
+      "triggered_rules": [
+        "BEARER_TOKEN"
+      ],
+      "introduced_commit": "e6ca857c7f9c1853795e2a1555fcb8e7febc5ef4",
+      "introduced_date": "2026-09-16T11:37:13+07:00",
+      "head_history_scope": "WT3_HEAD_AND_HISTORY",
+      "registry_scope_field": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "classification": "SYNTHETIC_TEST_CREDENTIAL",
+      "supporting_evidence": {
+        "hits_in_blob": 1,
+        "hit_lines": [
+          10
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 1,
+        "matches_host_dotenv": false,
+        "emails_in_blob": [],
+        "owner_go": "operational-activation-execution Decision 3 (2026-12-01): Owner approved verified historical HEAD exception (already public on origin/main, 0 real credentials, 0 PII).",
+        "verification_ref": "docs/evaluation/geometry/runs/operational-activation-release/PUBLICATION_SAFETY_DISPOSITION.json"
+      },
+      "existing_approval_status": "SYNCED_EXACT_APPROVAL_FROM_ORIGIN_MAIN_07c7a705c",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL",
+      "remaining_risk": "LOW (already public on origin/main, exact blob SHA-256 & rule pinned)"
+    },
+    {
+      "finding_id": "PUB-012",
+      "path": "docs/evaluation/geometry/runs/classroom-band-fit/diagnostics/attempts/a1_9284202d/fixtures_9284202d.log",
+      "blob": "d7292aabe06ecb5768df9ed2fcc34f1787ee26bf",
+      "sha256": "a42395690d60849cf47b5ddf0d4003da7999a1133bd974c86e2ef732c1545471",
+      "bytes": 3678,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "introduced_commit": "6a1801e787753726dab3f043f73896e366d832b4",
+      "introduced_date": "2026-10-09T12:17:42+07:00",
+      "head_history_scope": "WT3_HEAD_AND_HISTORY",
+      "registry_scope_field": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "supporting_evidence": {
+        "hits_in_blob": 17,
+        "hit_lines": [
+          5,
+          6,
+          8,
+          11,
+          14,
+          17,
+          19,
+          22,
+          25,
+          28,
+          30,
+          32,
+          35,
+          40,
+          41,
+          42,
+          43
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 17,
+        "matches_host_dotenv": false,
+        "emails_in_blob": [],
+        "owner_go": "operational-activation-execution Decision 3 (2026-12-01): Owner approved verified historical HEAD exception (already public on origin/main, 0 real credentials, 0 PII).",
+        "verification_ref": "docs/evaluation/geometry/runs/operational-activation-release/PUBLICATION_SAFETY_DISPOSITION.json"
+      },
+      "existing_approval_status": "SYNCED_EXACT_APPROVAL_FROM_ORIGIN_MAIN_07c7a705c",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL",
+      "remaining_risk": "LOW (already public on origin/main, exact blob SHA-256 & rule pinned)"
+    },
+    {
+      "finding_id": "PUB-013",
+      "path": "docs/evaluation/geometry/runs/cuboid-final-review/results/logs/PRE_FREEZE_FULL_BACKEND_fac2769e.log",
+      "blob": "a23e7b70d84805215767383d492aa7c032e581f0",
+      "sha256": "8fc139e2aa2dd2ccae4156f5189ddfce737cf3fbadc6ec4bee1c5fa4c3b60ac2",
+      "bytes": 26911,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "introduced_commit": "a1c53cdbf9cd35667f0e1d918584e880a67daab3",
+      "introduced_date": "2026-10-05T09:28:23+07:00",
+      "head_history_scope": "WT3_HEAD_AND_HISTORY",
+      "registry_scope_field": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "supporting_evidence": {
+        "hits_in_blob": 5,
+        "hit_lines": [
+          391,
+          392,
+          394,
+          396,
+          399
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 5,
+        "matches_host_dotenv": false,
+        "emails_in_blob": [],
+        "owner_go": "operational-activation-execution Decision 3 (2026-12-01): Owner approved verified historical HEAD exception (already public on origin/main, 0 real credentials, 0 PII).",
+        "verification_ref": "docs/evaluation/geometry/runs/operational-activation-release/PUBLICATION_SAFETY_DISPOSITION.json"
+      },
+      "existing_approval_status": "SYNCED_EXACT_APPROVAL_FROM_ORIGIN_MAIN_07c7a705c",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL",
+      "remaining_risk": "LOW (already public on origin/main, exact blob SHA-256 & rule pinned)"
+    },
+    {
+      "finding_id": "PUB-014",
+      "path": "docs/evaluation/geometry/runs/exact-dimensions/diagnostics/attempt2/evidence_fe83c46e.log",
+      "blob": "6df0a514e7d23a47a271e1a70a62b0742104fe03",
+      "sha256": "b6bc78bc932704a3b6c2a26a3b7eb7618c624212020f8cc107d02955360b66bb",
+      "bytes": 2082,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "introduced_commit": "d51db4e20daa1a764659fa7304498008aeea303c",
+      "introduced_date": "2026-10-08T02:23:31+07:00",
+      "head_history_scope": "WT3_HEAD_AND_HISTORY",
+      "registry_scope_field": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "supporting_evidence": {
+        "hits_in_blob": 6,
+        "hit_lines": [
+          3,
+          4,
+          7,
+          10,
+          13,
+          16
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 6,
+        "matches_host_dotenv": false,
+        "emails_in_blob": [],
+        "owner_go": "operational-activation-execution Decision 3 (2026-12-01): Owner approved verified historical HEAD exception (already public on origin/main, 0 real credentials, 0 PII).",
+        "verification_ref": "docs/evaluation/geometry/runs/operational-activation-release/PUBLICATION_SAFETY_DISPOSITION.json"
+      },
+      "existing_approval_status": "SYNCED_EXACT_APPROVAL_FROM_ORIGIN_MAIN_07c7a705c",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL",
+      "remaining_risk": "LOW (already public on origin/main, exact blob SHA-256 & rule pinned)"
+    },
+    {
+      "finding_id": "PUB-015",
+      "path": "docs/evaluation/geometry/runs/regular-square-pyramid-w01/diagnostics/logs/PRE_FREEZE_FULL_BACKEND_ad7172ab.log",
+      "blob": "47af91536e077d9d1547d296c9a753d9cd2669f4",
+      "sha256": "4d518094cd18ee8b17eebc0c456df13c00b617bb99aba560c4f1fbf177a56b19",
+      "bytes": 25132,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "introduced_commit": "b5cf450320ae920242660c3c695b18916b06f912",
+      "introduced_date": "2026-10-06T00:29:49+07:00",
+      "head_history_scope": "WT3_HEAD_AND_HISTORY",
+      "registry_scope_field": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "supporting_evidence": {
+        "hits_in_blob": 5,
+        "hit_lines": [
+          370,
+          371,
+          373,
+          375,
+          378
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 5,
+        "matches_host_dotenv": false,
+        "emails_in_blob": [],
+        "owner_go": "operational-activation-execution Decision 3 (2026-12-01): Owner approved verified historical HEAD exception (already public on origin/main, 0 real credentials, 0 PII).",
+        "verification_ref": "docs/evaluation/geometry/runs/operational-activation-release/PUBLICATION_SAFETY_DISPOSITION.json"
+      },
+      "existing_approval_status": "SYNCED_EXACT_APPROVAL_FROM_ORIGIN_MAIN_07c7a705c",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL",
+      "remaining_risk": "LOW (already public on origin/main, exact blob SHA-256 & rule pinned)"
+    },
+    {
+      "finding_id": "PUB-016",
+      "path": "docs/evaluation/geometry/runs/regular-square-pyramid-w01/diagnostics/logs/PRE_FREEZE_FULL_BACKEND_de5b2331.log",
+      "blob": "ccb887b79d6ba4d866e4e632d5a82ccbf379256d",
+      "sha256": "9c593850b33b80b0f00410d9b783b545c289ced70625a3fedcd5655493312a73",
+      "bytes": 30944,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "introduced_commit": "5aaf11eec2b88f15054f454ce4b1706893bb15c1",
+      "introduced_date": "2026-10-05T19:55:05+07:00",
+      "head_history_scope": "WT3_HEAD_AND_HISTORY",
+      "registry_scope_field": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "supporting_evidence": {
+        "hits_in_blob": 5,
+        "hit_lines": [
+          463,
+          464,
+          466,
+          468,
+          471
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 5,
+        "matches_host_dotenv": false,
+        "emails_in_blob": [],
+        "owner_go": "operational-activation-execution Decision 3 (2026-12-01): Owner approved verified historical HEAD exception (already public on origin/main, 0 real credentials, 0 PII).",
+        "verification_ref": "docs/evaluation/geometry/runs/operational-activation-release/PUBLICATION_SAFETY_DISPOSITION.json"
+      },
+      "existing_approval_status": "SYNCED_EXACT_APPROVAL_FROM_ORIGIN_MAIN_07c7a705c",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL",
+      "remaining_risk": "LOW (already public on origin/main, exact blob SHA-256 & rule pinned)"
+    },
+    {
+      "finding_id": "PUB-017",
+      "path": "docs/evaluation/geometry/runs/regular-square-pyramid-w03/diagnostics/attempts/attempt1_47941832/EVIDENCE_BUILDER_47941832.log",
+      "blob": "20d5ae68087878c7718a692c2c7e30c3120e3312",
+      "sha256": "74db71d5d7bd7004d2f6ea252c54a1f6b3cfe093d58dd94a60a648c89fd7dbef",
+      "bytes": 2163,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "introduced_commit": "a5d233ce4e635b0228f04af55aa04f3407d4a8d8",
+      "introduced_date": "2026-10-06T10:18:45+07:00",
+      "head_history_scope": "WT3_HEAD_AND_HISTORY",
+      "registry_scope_field": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "supporting_evidence": {
+        "hits_in_blob": 6,
+        "hit_lines": [
+          3,
+          4,
+          7,
+          10,
+          13,
+          16
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 6,
+        "matches_host_dotenv": false,
+        "emails_in_blob": [],
+        "owner_go": "operational-activation-execution Decision 3 (2026-12-01): Owner approved verified historical HEAD exception (already public on origin/main, 0 real credentials, 0 PII).",
+        "verification_ref": "docs/evaluation/geometry/runs/operational-activation-release/PUBLICATION_SAFETY_DISPOSITION.json"
+      },
+      "existing_approval_status": "SYNCED_EXACT_APPROVAL_FROM_ORIGIN_MAIN_07c7a705c",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL",
+      "remaining_risk": "LOW (already public on origin/main, exact blob SHA-256 & rule pinned)"
+    },
+    {
+      "finding_id": "PUB-018",
+      "path": "docs/evaluation/geometry/runs/regular-square-pyramid-w03/diagnostics/attempts/attempt1_47941832/OCCLUSION_47941832.log",
+      "blob": "02896a3708eb5478f491b3199c36b13c102fc5f0",
+      "sha256": "2737be093c65f3f389308ab229205d613afbccc216935bb4c24daf533b3dcba4",
+      "bytes": 2328,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "introduced_commit": "a5d233ce4e635b0228f04af55aa04f3407d4a8d8",
+      "introduced_date": "2026-10-06T10:18:45+07:00",
+      "head_history_scope": "WT3_HEAD_AND_HISTORY",
+      "registry_scope_field": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "supporting_evidence": {
+        "hits_in_blob": 6,
+        "hit_lines": [
+          3,
+          4,
+          7,
+          10,
+          13,
+          16
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 6,
+        "matches_host_dotenv": false,
+        "emails_in_blob": [],
+        "owner_go": "operational-activation-execution Decision 3 (2026-12-01): Owner approved verified historical HEAD exception (already public on origin/main, 0 real credentials, 0 PII).",
+        "verification_ref": "docs/evaluation/geometry/runs/operational-activation-release/PUBLICATION_SAFETY_DISPOSITION.json"
+      },
+      "existing_approval_status": "SYNCED_EXACT_APPROVAL_FROM_ORIGIN_MAIN_07c7a705c",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL",
+      "remaining_risk": "LOW (already public on origin/main, exact blob SHA-256 & rule pinned)"
+    },
+    {
+      "finding_id": "PUB-019",
+      "path": "docs/evaluation/geometry/runs/regular-triangular-pyramid-w01/diagnostics/attempts/attempt2_1bb11018/EVIDENCE_BUILDER_1bb11018.log",
+      "blob": "2dfd119fcf7e4ba0538bec63f4bde93043c4db9f",
+      "sha256": "231f0de37e1da8f97d93015c72ff63a083814570e8e36139727c84eb36f5a5d3",
+      "bytes": 1776,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "introduced_commit": "c08a1eed9dbd62820a09bb41af3d3b9561dab3ab",
+      "introduced_date": "2026-10-07T20:37:03+07:00",
+      "head_history_scope": "WT3_HEAD_AND_HISTORY",
+      "registry_scope_field": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "supporting_evidence": {
+        "hits_in_blob": 5,
+        "hit_lines": [
+          3,
+          4,
+          7,
+          10,
+          13
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 5,
+        "matches_host_dotenv": false,
+        "emails_in_blob": [],
+        "owner_go": "operational-activation-execution Decision 3 (2026-12-01): Owner approved verified historical HEAD exception (already public on origin/main, 0 real credentials, 0 PII).",
+        "verification_ref": "docs/evaluation/geometry/runs/operational-activation-release/PUBLICATION_SAFETY_DISPOSITION.json"
+      },
+      "existing_approval_status": "SYNCED_EXACT_APPROVAL_FROM_ORIGIN_MAIN_07c7a705c",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL",
+      "remaining_risk": "LOW (already public on origin/main, exact blob SHA-256 & rule pinned)"
+    },
+    {
+      "finding_id": "PUB-020",
+      "path": "docs/evaluation/geometry/runs/shared-ask-grammar-safety/evidence-reconciliation-55c657b8/green-55c657b8/suite6-full-geometry-regression-55c657b8.txt",
+      "blob": "ccc702fb263fac60220ea0545e7d680a41ef359d",
+      "sha256": "38fc9c959b0d8a06bda59a48e973f30dba1d67156347d9836ac1db4d5ccd3068",
+      "bytes": 15345,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "introduced_commit": "ae53195639ffd5b75f2ebc26269a9ed2f6d8916f",
+      "introduced_date": "2026-10-16T02:29:47+07:00",
+      "head_history_scope": "WT3_HEAD_AND_HISTORY",
+      "registry_scope_field": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "supporting_evidence": {
+        "hits_in_blob": 5,
+        "hit_lines": [
+          184,
+          185,
+          187,
+          189,
+          192
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 5,
+        "matches_host_dotenv": false,
+        "emails_in_blob": [],
+        "owner_go": "operational-activation-execution Decision 3 (2026-12-01): Owner approved verified historical HEAD exception (already public on origin/main, 0 real credentials, 0 PII).",
+        "verification_ref": "docs/evaluation/geometry/runs/operational-activation-release/PUBLICATION_SAFETY_DISPOSITION.json"
+      },
+      "existing_approval_status": "SYNCED_EXACT_APPROVAL_FROM_ORIGIN_MAIN_07c7a705c",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL",
+      "remaining_risk": "LOW (already public on origin/main, exact blob SHA-256 & rule pinned)"
+    },
+    {
+      "finding_id": "PUB-021",
+      "path": "docs/evaluation/geometry/runs/shared-ask-grammar-safety/verification/suite6-full-geometry-regression.txt",
+      "blob": "2f84e90aee91079f1c695952a27d65336e7fe59b",
+      "sha256": "38b788d71b68459cd5aafb61f65f1018b1963ebb50a76ef780b45b17c81aa88a",
+      "bytes": 24859,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "introduced_commit": "34a04eaf7e9cbaf70d5c8741e3fb155fa7fd65e7",
+      "introduced_date": "2026-10-16T00:39:22+07:00",
+      "head_history_scope": "WT3_HEAD_AND_HISTORY",
+      "registry_scope_field": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "supporting_evidence": {
+        "hits_in_blob": 5,
+        "hit_lines": [
+          358,
+          359,
+          361,
+          363,
+          366
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 5,
+        "matches_host_dotenv": false,
+        "emails_in_blob": [],
+        "owner_go": "operational-activation-execution Decision 3 (2026-12-01): Owner approved verified historical HEAD exception (already public on origin/main, 0 real credentials, 0 PII).",
+        "verification_ref": "docs/evaluation/geometry/runs/operational-activation-release/PUBLICATION_SAFETY_DISPOSITION.json"
+      },
+      "existing_approval_status": "SYNCED_EXACT_APPROVAL_FROM_ORIGIN_MAIN_07c7a705c",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL",
+      "remaining_risk": "LOW (already public on origin/main, exact blob SHA-256 & rule pinned)"
+    },
+    {
+      "finding_id": "PUB-022",
+      "path": "docs/evaluation/geometry/runs/w15-assumption-closure/diagnostics/logs/PONYTAIL_FULL_SUITE.log",
+      "blob": "05bac6a4c20ac19bfe96b45df224f23ddb7a1c2c",
+      "sha256": "a0f962ffd4f09e7ad51cc4d714af408604806d704c6b6907ffd92da70d09e9b4",
+      "bytes": 16686,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "introduced_commit": "5a54bfc6888ce1fd7ab4c4ee705a251973a1473e",
+      "introduced_date": "2026-10-03T12:49:43+07:00",
+      "head_history_scope": "WT3_HEAD_AND_HISTORY",
+      "registry_scope_field": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "supporting_evidence": {
+        "hits_in_blob": 5,
+        "hit_lines": [
+          168,
+          169,
+          171,
+          173,
+          176
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 5,
+        "matches_host_dotenv": false,
+        "emails_in_blob": [],
+        "owner_go": "operational-activation-execution Decision 3 (2026-12-01): Owner approved verified historical HEAD exception (already public on origin/main, 0 real credentials, 0 PII).",
+        "verification_ref": "docs/evaluation/geometry/runs/operational-activation-release/PUBLICATION_SAFETY_DISPOSITION.json"
+      },
+      "existing_approval_status": "SYNCED_EXACT_APPROVAL_FROM_ORIGIN_MAIN_07c7a705c",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL",
+      "remaining_risk": "LOW (already public on origin/main, exact blob SHA-256 & rule pinned)"
+    },
+    {
+      "finding_id": "PUB-023",
+      "path": "docs/evaluation/geometry/runs/w16-premerge-closure/diagnostics/logs/PRE_FREEZE_FULL_BACKEND_cd3a0efa_FULL_OUTPUT.log",
+      "blob": "03215c3a8a64beb86198d7455be364dbad4c14d0",
+      "sha256": "8510da4b9de2024461e2129a2ad1deea2500393cfdf3cd4f953e17990b4cdf8b",
+      "bytes": 10958,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "introduced_commit": "705970dd83f267a17da87e5f18906eee829ad955",
+      "introduced_date": "2026-10-03T19:16:17+07:00",
+      "head_history_scope": "WT3_HEAD_AND_HISTORY",
+      "registry_scope_field": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "supporting_evidence": {
+        "hits_in_blob": 5,
+        "hit_lines": [
+          105,
+          106,
+          108,
+          110,
+          113
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 5,
+        "matches_host_dotenv": false,
+        "emails_in_blob": [],
+        "owner_go": "operational-activation-execution Decision 3 (2026-12-01): Owner approved verified historical HEAD exception (already public on origin/main, 0 real credentials, 0 PII).",
+        "verification_ref": "docs/evaluation/geometry/runs/operational-activation-release/PUBLICATION_SAFETY_DISPOSITION.json"
+      },
+      "existing_approval_status": "SYNCED_EXACT_APPROVAL_FROM_ORIGIN_MAIN_07c7a705c",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL",
+      "remaining_risk": "LOW (already public on origin/main, exact blob SHA-256 & rule pinned)"
+    },
+    {
+      "finding_id": "PUB-024",
+      "path": "docs/evaluation/geometry/runs/w17-operation-annotations/diagnostics/logs/PRE_FREEZE_FULL_BACKEND_d3817d5f.log",
+      "blob": "96204c6fdf0dbfc6c348377b8f3e837fa41ff9dd",
+      "sha256": "62315eb8aa54b4e4e976dca399e02e12ebf78004a5571fed13e69d7efc8c17a2",
+      "bytes": 16193,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "introduced_commit": "781c14e50327d12aa864426391898f7976442567",
+      "introduced_date": "2026-10-04T10:33:39+07:00",
+      "head_history_scope": "WT3_HEAD_AND_HISTORY",
+      "registry_scope_field": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "supporting_evidence": {
+        "hits_in_blob": 5,
+        "hit_lines": [
+          163,
+          164,
+          166,
+          168,
+          171
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 5,
+        "matches_host_dotenv": false,
+        "emails_in_blob": [],
+        "owner_go": "operational-activation-execution Decision 3 (2026-12-01): Owner approved verified historical HEAD exception (already public on origin/main, 0 real credentials, 0 PII).",
+        "verification_ref": "docs/evaluation/geometry/runs/operational-activation-release/PUBLICATION_SAFETY_DISPOSITION.json"
+      },
+      "existing_approval_status": "SYNCED_EXACT_APPROVAL_FROM_ORIGIN_MAIN_07c7a705c",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL",
+      "remaining_risk": "LOW (already public on origin/main, exact blob SHA-256 & rule pinned)"
+    },
+    {
+      "finding_id": "PUB-025",
+      "path": "docs/evaluation/geometry/runs/w17-operation-annotations/diagnostics/logs/PRE_FREEZE_FULL_BACKEND_fadfd10e.log",
+      "blob": "441c021a5f49b37b8e599492326c274a41875dd6",
+      "sha256": "2391ddef08d76f4ffde70a14a20a64afdee7d499697e152e916190f7aeb80f01",
+      "bytes": 14456,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "introduced_commit": "a20b76f1415c486a083cbfdb0af1d66c534f4d2e",
+      "introduced_date": "2026-10-04T10:09:15+07:00",
+      "head_history_scope": "WT3_HEAD_AND_HISTORY",
+      "registry_scope_field": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "supporting_evidence": {
+        "hits_in_blob": 5,
+        "hit_lines": [
+          156,
+          157,
+          159,
+          161,
+          164
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 5,
+        "matches_host_dotenv": false,
+        "emails_in_blob": [],
+        "owner_go": "operational-activation-execution Decision 3 (2026-12-01): Owner approved verified historical HEAD exception (already public on origin/main, 0 real credentials, 0 PII).",
+        "verification_ref": "docs/evaluation/geometry/runs/operational-activation-release/PUBLICATION_SAFETY_DISPOSITION.json"
+      },
+      "existing_approval_status": "SYNCED_EXACT_APPROVAL_FROM_ORIGIN_MAIN_07c7a705c",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL",
+      "remaining_risk": "LOW (already public on origin/main, exact blob SHA-256 & rule pinned)"
+    },
+    {
+      "finding_id": "PUB-026",
+      "path": "docs/evaluation/geometry/runs/w18-binding-focus/diagnostics/logs/PRE_FREEZE_FULL_BACKEND_7a06ee47.log",
+      "blob": "7aff35e760ae4092b275d689b23e4a4707358b56",
+      "sha256": "e1c50bfe6f343b3b91c5041a87e1598f6f39362e037e79334386d299b96208d6",
+      "bytes": 36157,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "introduced_commit": "8caa8307bbd26e8e2b006d1b45d70b51efccc86f",
+      "introduced_date": "2026-10-04T16:09:35+07:00",
+      "head_history_scope": "WT3_HEAD_AND_HISTORY",
+      "registry_scope_field": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "supporting_evidence": {
+        "hits_in_blob": 5,
+        "hit_lines": [
+          564,
+          565,
+          567,
+          569,
+          572
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 5,
+        "matches_host_dotenv": false,
+        "emails_in_blob": [],
+        "owner_go": "operational-activation-execution Decision 3 (2026-12-01): Owner approved verified historical HEAD exception (already public on origin/main, 0 real credentials, 0 PII).",
+        "verification_ref": "docs/evaluation/geometry/runs/operational-activation-release/PUBLICATION_SAFETY_DISPOSITION.json"
+      },
+      "existing_approval_status": "SYNCED_EXACT_APPROVAL_FROM_ORIGIN_MAIN_07c7a705c",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL",
+      "remaining_risk": "LOW (already public on origin/main, exact blob SHA-256 & rule pinned)"
+    },
+    {
+      "finding_id": "PUB-027",
+      "path": "docs/evaluation/geometry/runs/w20-cleanup-premerge/results/logs/PRE_FREEZE_FULL_BACKEND_8b6a1a3a.log",
+      "blob": "75ddf8886741c3e659b279c2c5e5599d9435af7a",
+      "sha256": "81f79933c6efb45ea00b78163c8e34e10ad2f4a075bf8c64ed175522b31461ba",
+      "bytes": 21871,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "introduced_commit": "c43862daf0460575fe7a066b64acd5e1c3a8d0df",
+      "introduced_date": "2026-10-04T22:52:48+07:00",
+      "head_history_scope": "WT3_HEAD_AND_HISTORY",
+      "registry_scope_field": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "supporting_evidence": {
+        "hits_in_blob": 5,
+        "hit_lines": [
+          351,
+          352,
+          354,
+          356,
+          359
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 5,
+        "matches_host_dotenv": false,
+        "emails_in_blob": [],
+        "owner_go": "operational-activation-execution Decision 3 (2026-12-01): Owner approved verified historical HEAD exception (already public on origin/main, 0 real credentials, 0 PII).",
+        "verification_ref": "docs/evaluation/geometry/runs/operational-activation-release/PUBLICATION_SAFETY_DISPOSITION.json"
+      },
+      "existing_approval_status": "SYNCED_EXACT_APPROVAL_FROM_ORIGIN_MAIN_07c7a705c",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL",
+      "remaining_risk": "LOW (already public on origin/main, exact blob SHA-256 & rule pinned)"
+    },
+    {
+      "finding_id": "PUB-028",
+      "path": "docs/evaluation/geometry/runs/hybrid-v2-w3-f2-ratio-projection-language-grounding/closed-input-contract/source-grammar-adjudication/gate-d-full-backend-pytest.log",
+      "blob": "395896a0a850d77fab2be0062023d01154c2b9ef",
+      "sha256": "1f9bb9a8c9054df6e500e8dd227d3c33b99b01ba07fc1819404dc626acc2205e",
+      "bytes": 24497,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "introduced_commit": "1490e3cd7d15363efce9b55319dce623cd0e23f4",
+      "introduced_date": "2026-10-30T01:09:21+07:00",
+      "head_history_scope": "WT3_HEAD_AND_HISTORY",
+      "registry_scope_field": "HISTORY_AND_TIP",
+      "already_public_on_origin_main": false,
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "supporting_evidence": {
+        "hits_in_blob": 5,
+        "hit_lines": [
+          281,
+          282,
+          284,
+          286,
+          289
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 5,
+        "matches_host_dotenv": false,
+        "emails_in_blob": [],
+        "owner_go": "HYBRID_V2_W3_F2_PUBLICATION_EXCEPTION_AND_FINAL_VERIFICATION (2026-10-30): Owner accepted the local-path disclosure for exactly this blob; the approval value is written by the Owner, not by the agent.",
+        "verification_ref": "docs/evaluation/geometry/runs/hybrid-v2-w3-f2-ratio-projection-language-grounding/closed-input-contract/cic-d1-contract-recovery/target-grammar-identity-recovery/f7-narrow-recovery/publication-exception-verification.json"
+      },
+      "existing_approval_status": "APPROVED_IN_WT3_AND_MAIN",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL",
+      "remaining_risk": "LOW (already public on origin/main, exact blob SHA-256 & rule pinned)"
+    },
+    {
+      "finding_id": "PUB-029",
+      "path": "docs/evaluation/geometry/runs/hybrid-v2-w3-f2-ratio-projection-language-grounding/closed-input-contract/source-grammar-adjudication/gate-d-pre-patch-5e44d5da-identity-12.log",
+      "blob": "21a012bb06690aeb64cfd87ab97c4e2f35aa9d7a",
+      "sha256": "c17f5fa89524ab4b778a1bff5b8f11885e8f21a6c7a486918edcfc871185dac5",
+      "bytes": 2981,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "introduced_commit": "1490e3cd7d15363efce9b55319dce623cd0e23f4",
+      "introduced_date": "2026-10-30T01:09:21+07:00",
+      "head_history_scope": "WT3_HEAD_AND_HISTORY",
+      "registry_scope_field": "HISTORY_AND_TIP",
+      "already_public_on_origin_main": false,
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "supporting_evidence": {
+        "hits_in_blob": 5,
+        "hit_lines": [
+          6,
+          7,
+          9,
+          11,
+          14
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 5,
+        "matches_host_dotenv": false,
+        "emails_in_blob": [],
+        "owner_go": "HYBRID_V2_W3_F2_PUBLICATION_EXCEPTION_AND_FINAL_VERIFICATION (2026-10-30): Owner accepted the local-path disclosure for exactly this blob; the approval value is written by the Owner, not by the agent.",
+        "verification_ref": "docs/evaluation/geometry/runs/hybrid-v2-w3-f2-ratio-projection-language-grounding/closed-input-contract/cic-d1-contract-recovery/target-grammar-identity-recovery/f7-narrow-recovery/publication-exception-verification.json"
+      },
+      "existing_approval_status": "APPROVED_IN_WT3_AND_MAIN",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL",
+      "remaining_risk": "LOW (already public on origin/main, exact blob SHA-256 & rule pinned)"
+    },
+    {
+      "finding_id": "PUB-030",
+      "path": "backend/tests/geometry/test_docs_information_architecture.py",
+      "blob": "24d45cd6304f1194340c27e043c402fca1762052",
+      "sha256": "b74ee7c7a077f189574389acd714cb8faf9f76b3502b1b22c4c25b0898a4512d",
+      "bytes": 20710,
+      "triggered_rules": [
+        "GOOGLE_API_KEY"
+      ],
+      "introduced_commit": "039fa606",
+      "introduced_date": "2026-10-30",
+      "head_history_scope": "HISTORY_ONLY (HEAD_REMEDIATED)",
+      "registry_scope_field": "HISTORY_ONLY",
+      "already_public_on_origin_main": false,
+      "classification": "SYNTHETIC_TEST_CREDENTIAL",
+      "supporting_evidence": {
+        "hits_in_blob": 1,
+        "hit_lines": [
+          396
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 0,
+        "matches_host_dotenv": false,
+        "emails_in_blob": [],
+        "owner_go": "ALGOSIM_W4_END_TO_END_GEOMETRY_AND_PEDAGOGICAL_SIMULATION: the approval value is written by the Owner, not by the agent.",
+        "verification_ref": "docs/evaluation/geometry/runs/geometry-generalization-and-pedagogical-construction/publication-assessment.md: the only finding is line 396, the deliberately fake key of test_fi_14_secret_leak_rejected — byte-identical to the line already on origin/main (blob 0f726dfb, line 395); the file at the tip no longer carries the literal (00d09f3b)."
+      },
+      "existing_approval_status": "APPROVED_IN_WT3_AND_MAIN",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL",
+      "remaining_risk": "LOW (already public on origin/main, exact blob SHA-256 & rule pinned)"
+    },
+    {
+      "finding_id": "PUB-031",
+      "path": "docs/evaluation/geometry/runs/axo-hybrid-compositional-geometry-language-grounded-simulation/tools/live_browser_acceptance_v12.mjs",
+      "blob": "96a3c8df4664cdb0b7204ac7b2ff2a7a612dd1a0",
+      "sha256": "e4e1c4cf4c21a3647adc1e077ae01e063c74323344154921c4138843b81fae4f",
+      "bytes": 20247,
+      "triggered_rules": [
+        "HARDCODED_PASSWORD"
+      ],
+      "introduced_commit": "4f4162d87f8f77388d21c8065f4b0bfd67cb648c",
+      "introduced_date": "2026-11-20T14:00:15+07:00",
+      "head_history_scope": "HISTORY_ONLY (HEAD_REMEDIATED)",
+      "registry_scope_field": "HISTORY_ONLY",
+      "already_public_on_origin_main": false,
+      "classification": "SYNTHETIC_TEST_CREDENTIAL",
+      "supporting_evidence": {
+        "hits_in_blob": 1,
+        "hit_lines": [
+          127
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 0,
+        "matches_host_dotenv": false,
+        "emails_in_blob": [],
+        "owner_go": "AXO_HYBRID_20 D4 (2026-11-22): the approval value is written by the Owner, not by the agent.",
+        "verification_ref": null
+      },
+      "existing_approval_status": "APPROVED_IN_WT3_AND_MAIN",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL",
+      "remaining_risk": "LOW (already public on origin/main, exact blob SHA-256 & rule pinned)"
+    },
+    {
+      "finding_id": "PUB-032",
+      "path": "docs/evaluation/geometry/runs/axo-hybrid-compositional-geometry-language-grounded-simulation/tools/v12_ui_scenarios.mjs",
+      "blob": "ddaf213df8575a7a60528667f8113998e0a9ac22",
+      "sha256": "445e1a2297b0158b8718d272069805c708344f1a852d5c910f5760b47e497ba2",
+      "bytes": 19458,
+      "triggered_rules": [
+        "HARDCODED_PASSWORD"
+      ],
+      "introduced_commit": "4f4162d87f8f77388d21c8065f4b0bfd67cb648c",
+      "introduced_date": "2026-11-20T14:00:15+07:00",
+      "head_history_scope": "HISTORY_ONLY (HEAD_REMEDIATED)",
+      "registry_scope_field": "HISTORY_ONLY",
+      "already_public_on_origin_main": false,
+      "classification": "SYNTHETIC_TEST_CREDENTIAL",
+      "supporting_evidence": {
+        "hits_in_blob": 1,
+        "hit_lines": [
+          103
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 0,
+        "matches_host_dotenv": false,
+        "emails_in_blob": [],
+        "owner_go": "AXO_HYBRID_20 D4 (2026-11-22): the approval value is written by the Owner, not by the agent.",
+        "verification_ref": null
+      },
+      "existing_approval_status": "APPROVED_IN_WT3_AND_MAIN",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL",
+      "remaining_risk": "LOW (already public on origin/main, exact blob SHA-256 & rule pinned)"
+    },
+    {
+      "finding_id": "PUB-033",
+      "path": "docs/evaluation/geometry/runs/axo-hybrid-local-only-3d-simulation-live-acceptance-cutover/tools/live_browser_acceptance.mjs",
+      "blob": "f2202864bf03abb56b5dc5823c4eb74b1bb9757a",
+      "sha256": "1161be4a8979b77ed5a08c6c7338c7c5f5c4d6962cd38936fb096b87b0e2337a",
+      "bytes": 14010,
+      "triggered_rules": [
+        "HARDCODED_PASSWORD"
+      ],
+      "introduced_commit": "451a590406180dfdee7647c16fcbde7581d2a78d",
+      "introduced_date": "2026-11-19T21:05:41+07:00",
+      "head_history_scope": "WT3_HEAD_AND_HISTORY",
+      "registry_scope_field": "HISTORY_AND_TIP",
+      "already_public_on_origin_main": false,
+      "classification": "SYNTHETIC_TEST_CREDENTIAL",
+      "supporting_evidence": {
+        "hits_in_blob": 1,
+        "hit_lines": [
+          85
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 1,
+        "matches_host_dotenv": false,
+        "emails_in_blob": [],
+        "owner_go": "AXO_HYBRID_20 D4 (2026-11-22): the approval value is written by the Owner, not by the agent.",
+        "verification_ref": null
+      },
+      "existing_approval_status": "APPROVED_IN_WT3_AND_MAIN",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL",
+      "remaining_risk": "LOW (already public on origin/main, exact blob SHA-256 & rule pinned)"
+    },
+    {
+      "finding_id": "PUB-034",
+      "path": "docs/evaluation/geometry/runs/axo-hybrid-local-only-3d-simulation-live-acceptance-cutover/tools/ui_runtime_scenarios.mjs",
+      "blob": "da99da429278812cfec0f2201d484cab9eda5f3c",
+      "sha256": "66d759a81e51f2fa163d4f353528dc45ce68cb67581bcb6ca1bc07f1d29383a5",
+      "bytes": 15740,
+      "triggered_rules": [
+        "HARDCODED_PASSWORD"
+      ],
+      "introduced_commit": "28badc70bd8f7934732bf543896ee59098e315ee",
+      "introduced_date": "2026-11-19T22:53:55+07:00",
+      "head_history_scope": "WT3_HEAD_AND_HISTORY",
+      "registry_scope_field": "HISTORY_AND_TIP",
+      "already_public_on_origin_main": false,
+      "classification": "SYNTHETIC_TEST_CREDENTIAL",
+      "supporting_evidence": {
+        "hits_in_blob": 1,
+        "hit_lines": [
+          43
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 1,
+        "matches_host_dotenv": false,
+        "emails_in_blob": [],
+        "owner_go": "AXO_HYBRID_20 D4 (2026-11-22): the approval value is written by the Owner, not by the agent.",
+        "verification_ref": null
+      },
+      "existing_approval_status": "APPROVED_IN_WT3_AND_MAIN",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL",
+      "remaining_risk": "LOW (already public on origin/main, exact blob SHA-256 & rule pinned)"
+    },
+    {
+      "finding_id": "PUB-035",
+      "path": "docs/evaluation/geometry/runs/axo-hybrid-simulation-intent-generalization-grounded-slm-recovery/tools/live_browser_acceptance.mjs",
+      "blob": "f2202864bf03abb56b5dc5823c4eb74b1bb9757a",
+      "sha256": "1161be4a8979b77ed5a08c6c7338c7c5f5c4d6962cd38936fb096b87b0e2337a",
+      "bytes": 14010,
+      "triggered_rules": [
+        "HARDCODED_PASSWORD"
+      ],
+      "introduced_commit": "5d0e86dad52ed65de3ed55ef635943c796e4f425",
+      "introduced_date": "2026-11-19T23:38:02+07:00",
+      "head_history_scope": "WT3_HEAD_AND_HISTORY",
+      "registry_scope_field": "HISTORY_AND_TIP",
+      "already_public_on_origin_main": false,
+      "classification": "SYNTHETIC_TEST_CREDENTIAL",
+      "supporting_evidence": {
+        "hits_in_blob": 1,
+        "hit_lines": [
+          85
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 1,
+        "matches_host_dotenv": false,
+        "emails_in_blob": [],
+        "owner_go": "AXO_HYBRID_20 D4 (2026-11-22): the approval value is written by the Owner, not by the agent.",
+        "verification_ref": null
+      },
+      "existing_approval_status": "APPROVED_IN_WT3_AND_MAIN",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL",
+      "remaining_risk": "LOW (already public on origin/main, exact blob SHA-256 & rule pinned)"
+    },
+    {
+      "finding_id": "PUB-036",
+      "path": "docs/evaluation/geometry/runs/axo-hybrid-simulation-intent-generalization-grounded-slm-recovery/tools/ui_runtime_scenarios.mjs",
+      "blob": "da99da429278812cfec0f2201d484cab9eda5f3c",
+      "sha256": "66d759a81e51f2fa163d4f353528dc45ce68cb67581bcb6ca1bc07f1d29383a5",
+      "bytes": 15740,
+      "triggered_rules": [
+        "HARDCODED_PASSWORD"
+      ],
+      "introduced_commit": "31c209a8e02c7f92e1c9b8a6e0322015a3546497",
+      "introduced_date": "2026-11-20T09:55:46+07:00",
+      "head_history_scope": "WT3_HEAD_AND_HISTORY",
+      "registry_scope_field": "HISTORY_AND_TIP",
+      "already_public_on_origin_main": false,
+      "classification": "SYNTHETIC_TEST_CREDENTIAL",
+      "supporting_evidence": {
+        "hits_in_blob": 1,
+        "hit_lines": [
+          43
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 1,
+        "matches_host_dotenv": false,
+        "emails_in_blob": [],
+        "owner_go": "AXO_HYBRID_20 D4 (2026-11-22): the approval value is written by the Owner, not by the agent.",
+        "verification_ref": null
+      },
+      "existing_approval_status": "APPROVED_IN_WT3_AND_MAIN",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL",
+      "remaining_risk": "LOW (already public on origin/main, exact blob SHA-256 & rule pinned)"
+    },
+    {
+      "finding_id": "PUB-037",
+      "path": "docs/evaluation/geometry/runs/axo-hybrid-simulation-intent-generalization-grounded-slm-recovery/tools/v11_ui_scenarios.mjs",
+      "blob": "0af29711bc85e2795ae3454ae8a38dfaf322b127",
+      "sha256": "ab492653a1117bd1115a25ca91ad3b4204e42b8664ff92a255f24fc7725120fb",
+      "bytes": 16032,
+      "triggered_rules": [
+        "HARDCODED_PASSWORD"
+      ],
+      "introduced_commit": "547423291538e4c839b2743dd4b1c4216d67d594",
+      "introduced_date": "2026-11-20T10:32:47+07:00",
+      "head_history_scope": "WT3_HEAD_AND_HISTORY",
+      "registry_scope_field": "HISTORY_AND_TIP",
+      "already_public_on_origin_main": false,
+      "classification": "SYNTHETIC_TEST_CREDENTIAL",
+      "supporting_evidence": {
+        "hits_in_blob": 1,
+        "hit_lines": [
+          54
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 1,
+        "matches_host_dotenv": false,
+        "emails_in_blob": [],
+        "owner_go": "AXO_HYBRID_20 D4 (2026-11-22): the approval value is written by the Owner, not by the agent.",
+        "verification_ref": null
+      },
+      "existing_approval_status": "APPROVED_IN_WT3_AND_MAIN",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL",
+      "remaining_risk": "LOW (already public on origin/main, exact blob SHA-256 & rule pinned)"
+    },
+    {
+      "finding_id": "PUB-038",
+      "path": "docs/evaluation/geometry/runs/axo-hybrid-simulation-intent-generalization-grounded-slm-recovery/tools/v11_ui_scenarios.mjs",
+      "blob": "4edcd6e823e04613932fb6788c1cd91461349f73",
+      "sha256": "6d3b71d0c7ee7018b86195cb0c7d35684b6e00d96cd5f67f279c30f43afc9f15",
+      "bytes": 15618,
+      "triggered_rules": [
+        "HARDCODED_PASSWORD"
+      ],
+      "introduced_commit": "31e6b47c90087229346be010111d790fa9a5e4cb",
+      "introduced_date": "2026-11-20T10:20:41+07:00",
+      "head_history_scope": "HISTORY_ONLY",
+      "registry_scope_field": "HISTORY_ONLY",
+      "already_public_on_origin_main": false,
+      "classification": "SYNTHETIC_TEST_CREDENTIAL",
+      "supporting_evidence": {
+        "hits_in_blob": 1,
+        "hit_lines": [
+          51
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 1,
+        "matches_host_dotenv": false,
+        "emails_in_blob": [],
+        "owner_go": "AXO_HYBRID_20 D4 (2026-11-22): the approval value is written by the Owner, not by the agent.",
+        "verification_ref": null
+      },
+      "existing_approval_status": "APPROVED_IN_WT3_AND_MAIN",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL",
+      "remaining_risk": "LOW (already public on origin/main, exact blob SHA-256 & rule pinned)"
+    },
+    {
+      "finding_id": "PUB-039",
+      "path": "docs/evaluation/geometry/runs/axo-hybrid-simulation-intent-generalization-grounded-slm-recovery/tools/v11_ui_scenarios.mjs",
+      "blob": "5f478beb28b1070cbd0d2269b4476101521e15e3",
+      "sha256": "966255f457d6c8d4c70df934da0c15d82ee260f8d079c7819a789d9c8c97e65f",
+      "bytes": 15206,
+      "triggered_rules": [
+        "HARDCODED_PASSWORD"
+      ],
+      "introduced_commit": "2f48fe43e85643f47b50519cca876255993df6b8",
+      "introduced_date": "2026-11-20T10:09:00+07:00",
+      "head_history_scope": "HISTORY_ONLY",
+      "registry_scope_field": "HISTORY_ONLY",
+      "already_public_on_origin_main": false,
+      "classification": "SYNTHETIC_TEST_CREDENTIAL",
+      "supporting_evidence": {
+        "hits_in_blob": 1,
+        "hit_lines": [
+          51
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 1,
+        "matches_host_dotenv": false,
+        "emails_in_blob": [],
+        "owner_go": "AXO_HYBRID_20 D4 (2026-11-22): the approval value is written by the Owner, not by the agent.",
+        "verification_ref": null
+      },
+      "existing_approval_status": "APPROVED_IN_WT3_AND_MAIN",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL",
+      "remaining_risk": "LOW (already public on origin/main, exact blob SHA-256 & rule pinned)"
+    },
+    {
+      "finding_id": "PUB-040",
+      "path": "docs/evaluation/geometry/runs/axo-hybrid-simulation-intent-generalization-grounded-slm-recovery/tools/v17_pointer_probe.mjs",
+      "blob": "8bee72ff728052bce223e30c39682696e1cb035e",
+      "sha256": "30aae5bf81d8c0b503369a969acf987459f9b49a12e0dd41dbb340ccd550cff5",
+      "bytes": 7015,
+      "triggered_rules": [
+        "HARDCODED_PASSWORD"
+      ],
+      "introduced_commit": "b15fd9e92ff037d51d63c93241ed3f2a24acd3b0",
+      "introduced_date": "2026-11-20T09:40:44+07:00",
+      "head_history_scope": "WT3_HEAD_AND_HISTORY",
+      "registry_scope_field": "HISTORY_AND_TIP",
+      "already_public_on_origin_main": false,
+      "classification": "SYNTHETIC_TEST_CREDENTIAL",
+      "supporting_evidence": {
+        "hits_in_blob": 2,
+        "hit_lines": [
+          41,
+          75
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 2,
+        "matches_host_dotenv": false,
+        "emails_in_blob": [],
+        "owner_go": "AXO_HYBRID_20 D4 (2026-11-22): the approval value is written by the Owner, not by the agent.",
+        "verification_ref": null
+      },
+      "existing_approval_status": "APPROVED_IN_WT3_AND_MAIN",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL",
+      "remaining_risk": "LOW (already public on origin/main, exact blob SHA-256 & rule pinned)"
+    },
+    {
+      "finding_id": "PUB-041",
+      "path": "docs/evaluation/geometry/runs/semantic-to-scene3d-verified-simulation/tools/browser_simulation_e2e.mjs",
+      "blob": "2bfce9c8e306ca707141c41806e1fac31623c2e9",
+      "sha256": "75a685edde68459fa308794bb6e5d7d6abc543fef61874669e0277dc0acab6c0",
+      "bytes": 14640,
+      "triggered_rules": [
+        "HARDCODED_PASSWORD"
+      ],
+      "introduced_commit": "fe835d424672203fc72fedeb786e9ad22457704b",
+      "introduced_date": "2026-11-13T13:31:23+07:00",
+      "head_history_scope": "HISTORY_ONLY (HEAD_REMEDIATED)",
+      "registry_scope_field": "HISTORY_ONLY",
+      "already_public_on_origin_main": false,
+      "classification": "SYNTHETIC_TEST_CREDENTIAL",
+      "supporting_evidence": {
+        "hits_in_blob": 1,
+        "hit_lines": [
+          178
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 0,
+        "matches_host_dotenv": false,
+        "emails_in_blob": [],
+        "owner_go": "AXO_HYBRID_20 D4 (2026-11-22): the approval value is written by the Owner, not by the agent.",
+        "verification_ref": null
+      },
+      "existing_approval_status": "APPROVED_IN_WT3_AND_MAIN",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL",
+      "remaining_risk": "LOW (already public on origin/main, exact blob SHA-256 & rule pinned)"
+    },
+    {
+      "finding_id": "PUB-042",
+      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-2/stderr.log",
+      "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+      "bytes": 3303,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "introduced_commit": "00fd025e88ed10704cdfb1a31bc85cc90459f78c",
+      "introduced_date": "2026-11-27T15:02:50+07:00",
+      "head_history_scope": "WT3_HEAD_AND_HISTORY",
+      "registry_scope_field": "HISTORY_ONLY",
+      "already_public_on_origin_main": false,
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "supporting_evidence": {
+        "hits_in_blob": 20,
+        "hit_lines": [
+          2,
+          3,
+          4,
+          6,
+          9,
+          12,
+          15,
+          18,
+          20,
+          22,
+          25,
+          28,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          39
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 20,
+        "matches_host_dotenv": false,
+        "emails_in_blob": []
+      },
+      "existing_approval_status": "PENDING_OWNER_DECISION (origin/main: NOT_IN_ORIGIN_MAIN)",
+      "recommended_disposition": "PROPOSE_EXACT_SCOPED_EXCEPTION",
+      "remaining_risk": "NEGLIGIBLE (Pytest/runtime stderr log traceback frame only, 0 secret rules, 0 personal PII)"
+    },
+    {
+      "finding_id": "PUB-043",
+      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-3/stderr.log",
+      "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+      "bytes": 3303,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "introduced_commit": "00fd025e88ed10704cdfb1a31bc85cc90459f78c",
+      "introduced_date": "2026-11-27T15:02:50+07:00",
+      "head_history_scope": "WT3_HEAD_AND_HISTORY",
+      "registry_scope_field": "HISTORY_ONLY",
+      "already_public_on_origin_main": false,
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "supporting_evidence": {
+        "hits_in_blob": 20,
+        "hit_lines": [
+          2,
+          3,
+          4,
+          6,
+          9,
+          12,
+          15,
+          18,
+          20,
+          22,
+          25,
+          28,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          39
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 20,
+        "matches_host_dotenv": false,
+        "emails_in_blob": []
+      },
+      "existing_approval_status": "PENDING_OWNER_DECISION (origin/main: NOT_IN_ORIGIN_MAIN)",
+      "recommended_disposition": "PROPOSE_EXACT_SCOPED_EXCEPTION",
+      "remaining_risk": "NEGLIGIBLE (Pytest/runtime stderr log traceback frame only, 0 secret rules, 0 personal PII)"
+    },
+    {
+      "finding_id": "PUB-044",
+      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-4/stderr.log",
+      "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+      "bytes": 3303,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "introduced_commit": "00fd025e88ed10704cdfb1a31bc85cc90459f78c",
+      "introduced_date": "2026-11-27T15:02:50+07:00",
+      "head_history_scope": "WT3_HEAD_AND_HISTORY",
+      "registry_scope_field": "HISTORY_ONLY",
+      "already_public_on_origin_main": false,
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "supporting_evidence": {
+        "hits_in_blob": 20,
+        "hit_lines": [
+          2,
+          3,
+          4,
+          6,
+          9,
+          12,
+          15,
+          18,
+          20,
+          22,
+          25,
+          28,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          39
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 20,
+        "matches_host_dotenv": false,
+        "emails_in_blob": []
+      },
+      "existing_approval_status": "PENDING_OWNER_DECISION (origin/main: NOT_IN_ORIGIN_MAIN)",
+      "recommended_disposition": "PROPOSE_EXACT_SCOPED_EXCEPTION",
+      "remaining_risk": "NEGLIGIBLE (Pytest/runtime stderr log traceback frame only, 0 secret rules, 0 personal PII)"
+    },
+    {
+      "finding_id": "PUB-045",
+      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-5/stderr.log",
+      "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+      "bytes": 3303,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "introduced_commit": "00fd025e88ed10704cdfb1a31bc85cc90459f78c",
+      "introduced_date": "2026-11-27T15:02:50+07:00",
+      "head_history_scope": "WT3_HEAD_AND_HISTORY",
+      "registry_scope_field": "HISTORY_ONLY",
+      "already_public_on_origin_main": false,
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "supporting_evidence": {
+        "hits_in_blob": 20,
+        "hit_lines": [
+          2,
+          3,
+          4,
+          6,
+          9,
+          12,
+          15,
+          18,
+          20,
+          22,
+          25,
+          28,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          39
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 20,
+        "matches_host_dotenv": false,
+        "emails_in_blob": []
+      },
+      "existing_approval_status": "PENDING_OWNER_DECISION (origin/main: NOT_IN_ORIGIN_MAIN)",
+      "recommended_disposition": "PROPOSE_EXACT_SCOPED_EXCEPTION",
+      "remaining_risk": "NEGLIGIBLE (Pytest/runtime stderr log traceback frame only, 0 secret rules, 0 personal PII)"
+    },
+    {
+      "finding_id": "PUB-046",
+      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-1/stderr.log",
+      "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+      "bytes": 3303,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "introduced_commit": "00fd025e88ed10704cdfb1a31bc85cc90459f78c",
+      "introduced_date": "2026-11-27T15:02:50+07:00",
+      "head_history_scope": "WT3_HEAD_AND_HISTORY",
+      "registry_scope_field": "HISTORY_ONLY",
+      "already_public_on_origin_main": false,
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "supporting_evidence": {
+        "hits_in_blob": 20,
+        "hit_lines": [
+          2,
+          3,
+          4,
+          6,
+          9,
+          12,
+          15,
+          18,
+          20,
+          22,
+          25,
+          28,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          39
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 20,
+        "matches_host_dotenv": false,
+        "emails_in_blob": []
+      },
+      "existing_approval_status": "PENDING_OWNER_DECISION (origin/main: NOT_IN_ORIGIN_MAIN)",
+      "recommended_disposition": "PROPOSE_EXACT_SCOPED_EXCEPTION",
+      "remaining_risk": "NEGLIGIBLE (Pytest/runtime stderr log traceback frame only, 0 secret rules, 0 personal PII)"
+    },
+    {
+      "finding_id": "PUB-047",
+      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-2/stderr.log",
+      "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+      "bytes": 3303,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "introduced_commit": "00fd025e88ed10704cdfb1a31bc85cc90459f78c",
+      "introduced_date": "2026-11-27T15:02:50+07:00",
+      "head_history_scope": "WT3_HEAD_AND_HISTORY",
+      "registry_scope_field": "HISTORY_ONLY",
+      "already_public_on_origin_main": false,
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "supporting_evidence": {
+        "hits_in_blob": 20,
+        "hit_lines": [
+          2,
+          3,
+          4,
+          6,
+          9,
+          12,
+          15,
+          18,
+          20,
+          22,
+          25,
+          28,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          39
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 20,
+        "matches_host_dotenv": false,
+        "emails_in_blob": []
+      },
+      "existing_approval_status": "PENDING_OWNER_DECISION (origin/main: NOT_IN_ORIGIN_MAIN)",
+      "recommended_disposition": "PROPOSE_EXACT_SCOPED_EXCEPTION",
+      "remaining_risk": "NEGLIGIBLE (Pytest/runtime stderr log traceback frame only, 0 secret rules, 0 personal PII)"
+    },
+    {
+      "finding_id": "PUB-048",
+      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-3/stderr.log",
+      "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+      "bytes": 3303,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "introduced_commit": "00fd025e88ed10704cdfb1a31bc85cc90459f78c",
+      "introduced_date": "2026-11-27T15:02:50+07:00",
+      "head_history_scope": "WT3_HEAD_AND_HISTORY",
+      "registry_scope_field": "HISTORY_ONLY",
+      "already_public_on_origin_main": false,
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "supporting_evidence": {
+        "hits_in_blob": 20,
+        "hit_lines": [
+          2,
+          3,
+          4,
+          6,
+          9,
+          12,
+          15,
+          18,
+          20,
+          22,
+          25,
+          28,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          39
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 20,
+        "matches_host_dotenv": false,
+        "emails_in_blob": []
+      },
+      "existing_approval_status": "PENDING_OWNER_DECISION (origin/main: NOT_IN_ORIGIN_MAIN)",
+      "recommended_disposition": "PROPOSE_EXACT_SCOPED_EXCEPTION",
+      "remaining_risk": "NEGLIGIBLE (Pytest/runtime stderr log traceback frame only, 0 secret rules, 0 personal PII)"
+    },
+    {
+      "finding_id": "PUB-049",
+      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-4/stderr.log",
+      "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+      "bytes": 3303,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "introduced_commit": "00fd025e88ed10704cdfb1a31bc85cc90459f78c",
+      "introduced_date": "2026-11-27T15:02:50+07:00",
+      "head_history_scope": "WT3_HEAD_AND_HISTORY",
+      "registry_scope_field": "HISTORY_ONLY",
+      "already_public_on_origin_main": false,
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "supporting_evidence": {
+        "hits_in_blob": 20,
+        "hit_lines": [
+          2,
+          3,
+          4,
+          6,
+          9,
+          12,
+          15,
+          18,
+          20,
+          22,
+          25,
+          28,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          39
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 20,
+        "matches_host_dotenv": false,
+        "emails_in_blob": []
+      },
+      "existing_approval_status": "PENDING_OWNER_DECISION (origin/main: NOT_IN_ORIGIN_MAIN)",
+      "recommended_disposition": "PROPOSE_EXACT_SCOPED_EXCEPTION",
+      "remaining_risk": "NEGLIGIBLE (Pytest/runtime stderr log traceback frame only, 0 secret rules, 0 personal PII)"
+    },
+    {
+      "finding_id": "PUB-050",
+      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-5/stderr.log",
+      "blob": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+      "bytes": 3303,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "introduced_commit": "00fd025e88ed10704cdfb1a31bc85cc90459f78c",
+      "introduced_date": "2026-11-27T15:02:50+07:00",
+      "head_history_scope": "WT3_HEAD_AND_HISTORY",
+      "registry_scope_field": "HISTORY_ONLY",
+      "already_public_on_origin_main": false,
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "supporting_evidence": {
+        "hits_in_blob": 20,
+        "hit_lines": [
+          2,
+          3,
+          4,
+          6,
+          9,
+          12,
+          15,
+          18,
+          20,
+          22,
+          25,
+          28,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          39
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 20,
+        "matches_host_dotenv": false,
+        "emails_in_blob": []
+      },
+      "existing_approval_status": "PENDING_OWNER_DECISION (origin/main: NOT_IN_ORIGIN_MAIN)",
+      "recommended_disposition": "PROPOSE_EXACT_SCOPED_EXCEPTION",
+      "remaining_risk": "NEGLIGIBLE (Pytest/runtime stderr log traceback frame only, 0 secret rules, 0 personal PII)"
+    },
+    {
+      "finding_id": "PUB-051",
+      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/receipts/full_t3_7f2291fc7.log",
+      "blob": "7695d497e9c32db3615ac1c300ab91ee09b240b6",
+      "sha256": "3e38fd402129cba003b4a0b1b0d253c9f9c35ee4ab8b36fbb2fc75c4331c5e61",
+      "bytes": 102360,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "introduced_commit": "00fd025e88ed10704cdfb1a31bc85cc90459f78c",
+      "introduced_date": "2026-11-27T15:02:50+07:00",
+      "head_history_scope": "WT3_HEAD_AND_HISTORY",
+      "registry_scope_field": "HISTORY_ONLY",
+      "already_public_on_origin_main": false,
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "supporting_evidence": {
+        "hits_in_blob": 20,
+        "hit_lines": [
+          955,
+          956,
+          958,
+          960,
+          963,
+          975,
+          976,
+          978,
+          980,
+          983,
+          995,
+          996,
+          998,
+          1000,
+          1003,
+          1015,
+          1016,
+          1018,
+          1020,
+          1023
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 20,
+        "matches_host_dotenv": false,
+        "emails_in_blob": []
+      },
+      "existing_approval_status": "PENDING_OWNER_DECISION (origin/main: NOT_IN_ORIGIN_MAIN)",
+      "recommended_disposition": "PROPOSE_EXACT_SCOPED_EXCEPTION",
+      "remaining_risk": "NEGLIGIBLE (Pytest/runtime stderr log traceback frame only, 0 secret rules, 0 personal PII)"
+    },
+    {
+      "finding_id": "PUB-052",
+      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/receipts/full_t3_7f2291fc7_INVALID_isolated_venv_deleted_mid_run.log",
+      "blob": "adc1a36e1f0d716027723cd58957ba2a6f64bf5a",
+      "sha256": "2c95dbfd10e97268f1b63bf159d7879030e47bc8dc6dea0ab6ea7218765cdb27",
+      "bytes": 230783,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "introduced_commit": "00fd025e88ed10704cdfb1a31bc85cc90459f78c",
+      "introduced_date": "2026-11-27T15:02:50+07:00",
+      "head_history_scope": "WT3_HEAD_AND_HISTORY",
+      "registry_scope_field": "HISTORY_ONLY",
+      "already_public_on_origin_main": false,
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "supporting_evidence": {
+        "hits_in_blob": 20,
+        "hit_lines": [
+          2981,
+          2982,
+          2984,
+          2986,
+          2989,
+          3001,
+          3002,
+          3004,
+          3006,
+          3009,
+          3021,
+          3022,
+          3024,
+          3026,
+          3029,
+          3041,
+          3042,
+          3044,
+          3046,
+          3049
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 20,
+        "matches_host_dotenv": false,
+        "emails_in_blob": []
+      },
+      "existing_approval_status": "PENDING_OWNER_DECISION (origin/main: NOT_IN_ORIGIN_MAIN)",
+      "recommended_disposition": "PROPOSE_EXACT_SCOPED_EXCEPTION",
+      "remaining_risk": "NEGLIGIBLE (Pytest/runtime stderr log traceback frame only, 0 secret rules, 0 personal PII)"
+    },
+    {
+      "finding_id": "PUB-053",
+      "path": "docs/evaluation/geometry/runs/optimized-engine-production-hardening/receipts/full_t3_176c70cda.log",
+      "blob": "4f7e019096048a945e13400f9037a932eeb94b31",
+      "sha256": "0b316bd67b6cc796373716ced2f9eb82cc9fe302214a806254fa306d41920614",
+      "bytes": 100934,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "introduced_commit": "fe49da3158c10c1c2cfc727726ddbfa4f8d54034",
+      "introduced_date": "2026-11-27T10:41:31+07:00",
+      "head_history_scope": "WT3_HEAD_AND_HISTORY",
+      "registry_scope_field": "HISTORY_ONLY",
+      "already_public_on_origin_main": false,
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "supporting_evidence": {
+        "hits_in_blob": 20,
+        "hit_lines": [
+          950,
+          951,
+          953,
+          955,
+          958,
+          970,
+          971,
+          973,
+          975,
+          978,
+          990,
+          991,
+          993,
+          995,
+          998,
+          1010,
+          1011,
+          1013,
+          1015,
+          1018
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 20,
+        "matches_host_dotenv": false,
+        "emails_in_blob": []
+      },
+      "existing_approval_status": "PENDING_OWNER_DECISION (origin/main: NOT_IN_ORIGIN_MAIN)",
+      "recommended_disposition": "PROPOSE_EXACT_SCOPED_EXCEPTION",
+      "remaining_risk": "NEGLIGIBLE (Pytest/runtime stderr log traceback frame only, 0 secret rules, 0 personal PII)"
+    },
+    {
+      "finding_id": "PUB-HIST-32ee88c2",
+      "path": "docs/evaluation/geometry/runs/production-runtime-default-cutover/tools/run_linux_arm.sh",
+      "blob": "32ee88c2b545aeaba570c755d04ff690fa432d96",
+      "sha256": "4fba52bd37c0f7789008aea23f1a6cbfb0bfbf304f736e3440ce6858fdcf08c8",
+      "bytes": 1889,
+      "triggered_rules": [
+        "HARDCODED_PASSWORD"
+      ],
+      "introduced_commit": "11f3e6339cc2d5057948bdc2b8e544f10669b497",
+      "introduced_date": "2026-11-30T19:03:00+07:00",
+      "head_history_scope": "HISTORY_ONLY (HEAD_REMEDIATED_IN_30a8a7eb2)",
+      "registry_scope_field": "PROPOSED_HISTORY_ONLY",
+      "already_public_on_origin_main": false,
+      "classification": "SYNTHETIC_TEST_CREDENTIAL",
+      "supporting_evidence": {
+        "hits_in_blob": 1,
+        "hit_lines": [
+          16
+        ],
+        "head_file_exists": true,
+        "head_hits_count": 0,
+        "matches_host_dotenv": false,
+        "context": "Ephemeral Docker --network none smoke container with sqlite:////tmp/axo.db and linux-acceptance@example.invalid; 0 live use.",
+        "head_remediation_commit": "30a8a7eb2d4bc605b3a903a27879303865f94b27"
+      },
+      "existing_approval_status": "UNREGISTERED_BLOCKER (in 6da4aeb10..HEAD excluded before takeover, present in origin/main..HEAD & main..HEAD)",
+      "recommended_disposition": "PROPOSE_EXACT_SCOPED_EXCEPTION",
+      "remaining_risk": "LOW (throwaway isolated test container password, HEAD already remediated, exact HISTORY_ONLY scope proposed; no history rewrite needed)"
+    }
+  ],
+  "origin_main_only_approvals": [
+    {
+      "origin_main_only_id": "OM-ONLY-10",
+      "path": "backend/tests/test_d2_db_session_and_cache_opt.py",
+      "blob": "e54d592fab8848a9df9a715c7e459328cfce3385",
+      "sha256": "28a3be44dfc23b14cd3154b86bde3eb2244893ba97436acd1859197510b7266f",
+      "bytes": 8924,
+      "rules": [
+        "HARDCODED_PASSWORD"
+      ],
+      "scope": "HISTORY_ONLY",
+      "owner_decision": "APPROVED_BY_USER",
+      "owner_go": "operational-activation-execution Decision 2 (2026-12-01): Owner approved exact synthetic unit-test fixture blob (cleaned forward in fc311b237, 0 real credentials, unused in runtime).",
+      "verification": "docs/evaluation/geometry/runs/operational-activation-release/PUBLICATION_SAFETY_DISPOSITION.json",
+      "present_in_wt3_history": false,
+      "merge_note": "Must be preserved in publication_exceptions.json when merging main and WT3."
+    },
+    {
+      "origin_main_only_id": "OM-ONLY-11",
+      "path": "backend/tests/test_d2_single_flight.py",
+      "blob": "326ec938d885667ce01f7063187e7ce55bb1a4ce",
+      "sha256": "5801e2118d4282f249bd93b4a966ae0c4b054b9a38447b376a1b8f0624b94671",
+      "bytes": 19042,
+      "rules": [
+        "HARDCODED_PASSWORD"
+      ],
+      "scope": "HISTORY_ONLY",
+      "owner_decision": "APPROVED_BY_USER",
+      "owner_go": "operational-activation-execution Decision 2 (2026-12-01): Owner approved exact synthetic unit-test fixture blob (cleaned forward in fc311b237, 0 real credentials, unused in runtime).",
+      "verification": "docs/evaluation/geometry/runs/operational-activation-release/PUBLICATION_SAFETY_DISPOSITION.json",
+      "present_in_wt3_history": false,
+      "merge_note": "Must be preserved in publication_exceptions.json when merging main and WT3."
+    },
+    {
+      "origin_main_only_id": "OM-ONLY-44",
+      "path": "frontend/src/components/navigation-account-and-history.test.tsx",
+      "blob": "f06775ef6880780e038bb5e604455c03e4dd23f6",
+      "sha256": "a7452dbdbf5c34b5e3f8f49e1f6533243a91dce0d711263e2a6c6db1f8d22a6e",
+      "bytes": 24245,
+      "rules": [
+        "HARDCODED_PASSWORD"
+      ],
+      "scope": "HISTORY_ONLY",
+      "owner_decision": "APPROVED_BY_USER",
+      "owner_go": "operational-final-closure (2026-12-01): Owner approved Option B exact synthetic test-fixture blob after P1.1 harmlessness verification.",
+      "verification": "Verified in operational-final-closure P1.1: unit-test mock string not used as runtime credential, 0 match against backend/.env, 0 PII/secrets, cleaned forward in 9e49e91d8.",
+      "present_in_wt3_history": false,
+      "merge_note": "Must be preserved in publication_exceptions.json when merging main and WT3."
+    }
+  ],
+  "scanner_summary_after_17_sync": {
+    "campaign_range_6da4aeb10_HEAD": {
+      "command": "python backend/scripts/check_publication_safety.py --range 6da4aeb10..HEAD",
+      "exit_code": 0,
+      "elapsed_s": 1.26,
+      "summary_line": "SUMMARY scanned=194 messages=15 violations=0 pending_exception=0 verdict=PASS",
+      "total_violation_lines": 0,
+      "pending_exception_lines": 0,
+      "unexcepted_violation_lines": 0,
+      "unexcepted_violations": [],
+      "verdict": "PASS"
+    },
+    "head_tree": {
+      "command": "python backend/scripts/check_publication_safety.py --head",
+      "exit_code": 1,
+      "elapsed_s": 211.87,
+      "summary_line": "SUMMARY scanned=35499 messages=0 violations=240 pending_exception=240 verdict=BLOCKED",
+      "total_violation_lines": 240,
+      "pending_exception_lines": 240,
+      "unexcepted_violation_lines": 0,
+      "unexcepted_violations": [],
+      "verdict": "BLOCKED"
+    },
+    "range_main_HEAD": {
+      "command": "python backend/scripts/check_publication_safety.py --range main..HEAD",
+      "exit_code": 1,
+      "elapsed_s": 12.88,
+      "summary_line": "SUMMARY scanned=1969 messages=179 violations=241 pending_exception=240 verdict=BLOCKED",
+      "total_violation_lines": 241,
+      "pending_exception_lines": 240,
+      "unexcepted_violation_lines": 1,
+      "unexcepted_violations": [
+        "VIOLATION rule=HARDCODED_PASSWORD path=docs/evaluation/geometry/runs/production-runtime-default-cutover/tools/run_linux_arm.sh blob=32ee88c2b545aeaba570c755d04ff690fa432d96 line=16"
+      ],
+      "verdict": "BLOCKED"
+    },
+    "range_origin_main_HEAD": {
+      "command": "python backend/scripts/check_publication_safety.py --range origin/main..HEAD",
+      "exit_code": 1,
+      "elapsed_s": 12.11,
+      "summary_line": "SUMMARY scanned=1969 messages=179 violations=241 pending_exception=240 verdict=BLOCKED",
+      "total_violation_lines": 241,
+      "pending_exception_lines": 240,
+      "unexcepted_violation_lines": 1,
+      "unexcepted_violations": [
+        "VIOLATION rule=HARDCODED_PASSWORD path=docs/evaluation/geometry/runs/production-runtime-default-cutover/tools/run_linux_arm.sh blob=32ee88c2b545aeaba570c755d04ff690fa432d96 line=16"
+      ],
+      "verdict": "BLOCKED"
+    }
+  }
+}

@@ -331,7 +331,7 @@ def test_E1_cau_hinh_repo_HIEN_TAI_la_alias_troi(nguong):
     `max_output_tokens` ở dạng số hoặc `None`. Artifact 1.1 không được biến
     thành không đọc nổi chỉ vì 1.2 đổi hình dạng.
     """
-    from app.ai.gemini import MODEL
+    MODEL = "gemini-2.5-flash"
 
     chua_cho_limited = json.loads(json.dumps(nguong))
     chua_cho_limited["model_identity_policy"][

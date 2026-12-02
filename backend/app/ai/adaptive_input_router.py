@@ -306,13 +306,22 @@ def build_local_first_cache_identity(
     extraction_route: str,
     model: str | None = None,
     local_parse_status: str | None = None,
+    model1_semantic_fingerprint: str | None = None,
 ) -> tuple[str, dict[str, Any]]:
-    """Compute a deterministic cache key incorporating parser version, router version, extraction route, and Hybrid `/4` surface."""
+    """Compute a deterministic cache key incorporating parser version, router version, semantic fingerprint, extraction route, and Hybrid `/4` surface."""
+    from app.ai.local_slm_runtime import compute_model1_semantic_fingerprint
+
     norm_text = normalize_problem_text(problem_text)
+    eff_m1_fp = (
+        str(model1_semantic_fingerprint)
+        if model1_semantic_fingerprint is not None
+        else compute_model1_semantic_fingerprint()
+    )
     metadata = {
         "route": "HYBRID_V4_LOCAL_FIRST",
         "router_version": ADAPTIVE_INPUT_ROUTER_VERSION,
         "parser_version": LOCAL_GEOMETRY_PARSER_VERSION,
+        "model1_semantic_fingerprint": eff_m1_fp,
         "extraction_route": extraction_route,
         "local_parse_status": local_parse_status or "UNKNOWN",
         "model": (model or "none") if extraction_route != "LOCAL_DETERMINISTIC_PARSER" else "none",
@@ -350,9 +359,7 @@ class LocalFirstHybridExtractor(Extractor):
         self.used_fallback: bool = False
 
     def _is_fallback_allowed(self) -> bool:
-        if self._allow_live_ai is not None:
-            return self._allow_live_ai
-        return os.environ.get("ALLOW_LIVE_AI", "1") != "0"
+        return bool(self._allow_live_ai is True and self.fallback_extractor is not None)
 
     def extract(self, problem_text: str) -> dict[str, Any] | None:
         local_res = (
@@ -445,12 +452,16 @@ def route_text_input(
     t_total0 = time.perf_counter()
     norm_text = strip_trailing_multiple_choice_options(normalize_problem_text(problem_text))
     local_res = parse_geometry_problem_locally(norm_text)
+    if local_res.status in (LOCAL_PARSE_PARTIAL, LOCAL_PARSE_UNSUPPORTED) and local_res.reason_code != "GATE_OUT_OF_SCOPE":
+        from app.ai.local_curved_sphere_lowering import try_lower_curved_or_hosted_sphere_locally
+
+        lowered = try_lower_curved_or_hosted_sphere_locally(norm_text, local_res)
+        if lowered is not None:
+            local_res = lowered
     local_ms = local_res.parse_latency_ms
     eff_policy = policy if policy is not None else hybrid_offline_policy({"HYBRID_ROUTE_D_PREVIEW": "1"})
 
-    is_fallback_allowed = (
-        allow_live_ai if allow_live_ai is not None else (os.environ.get("ALLOW_LIVE_AI", "1") != "0")
-    )
+    is_fallback_allowed = bool(allow_live_ai is True and fallback_extractor is not None)
 
     # Case 1: Out-of-scope non-geometry rejected at local domain gate (`0` AI calls)
     if local_res.status == LOCAL_PARSE_UNSUPPORTED and local_res.reason_code == "GATE_OUT_OF_SCOPE":
@@ -605,13 +616,25 @@ def route_text_input(
 
     # Case 3: Local parser returned LOCAL_PARSE_PARTIAL or LOCAL_PARSE_UNSUPPORTED -> AI Fallback or Fail-Closed
     if fallback_extractor is not None and is_fallback_allowed:
+        from app.ai.slm_verified_normalizer import normalize_for_slm_grounding
+
+        ai_text = norm_text
+        v4_norm_fb = normalize_for_slm_grounding(norm_text, normalizer_version="v4")
+        if (
+            v4_norm_fb.changed
+            and any(s.rule_id.startswith("VN05_") for s in v4_norm_fb.steps)
+            and not v4_norm_fb.typo_detected
+            and not v4_norm_fb.ambiguity_flags
+            and _verify_canonical_against_original_source(norm_text, v4_norm_fb)[0]
+        ):
+            ai_text = v4_norm_fb.canonical_text
         lf_ext = LocalFirstHybridExtractor(
             fallback_extractor=fallback_extractor,
             allow_live_ai=True,
             precomputed_local=local_res,
         )
         t_hyb0 = time.perf_counter()
-        hyb_out = run_hybrid_offline(norm_text, lf_ext, policy=eff_policy, timeout_seconds=timeout_seconds)
+        hyb_out = run_hybrid_offline(ai_text, lf_ext, policy=eff_policy, timeout_seconds=timeout_seconds)
         hyb_total_ms = (time.perf_counter() - t_hyb0) * 1000.0
         ai_ms = lf_ext.typed_fact_ai_ms
         hyb_exec_ms = max(0.0, hyb_total_ms - ai_ms)
@@ -1665,6 +1688,11 @@ def is_local_parse_semantically_complete(local_res: LocalParseResult) -> bool:
     )
 
 
+_NORMALIZER_RECOVERABLE_GATE_CODES: frozenset[str] = frozenset({
+    "CONDITIONAL_CLAUSE",
+})
+
+
 def _should_escalate_to_compact_slm(
     det: AdaptiveRouteOutcome,
     norm_text: str,
@@ -1786,7 +1814,7 @@ def route_text_input_local_slm(
     previous_vision_calls: int = 0,
     previous_vision_ms: float = 0.0,
     policy: RoutePolicy | None = None,
-    timeout_seconds: float = 30.0,
+    timeout_seconds: float | None = None,
 ) -> AdaptiveRouteOutcome:
     """Local-first router with local sub-1B SLM fallback (`external_ai_calls = 0`)."""
     from app.ai.local_slm_extractor import (
@@ -1804,18 +1832,22 @@ def route_text_input_local_slm(
         LOCAL_SLM_CACHE_NAMESPACE,
         LOCAL_SLM_RUNTIME_VERSION,
         LocalSlmRuntimeError,
+        compute_model1_semantic_fingerprint,
+        resolve_default_local_route_deadline_s,
         resolve_local_slm_model_spec,
     )
-    from app.ai.slm_verified_normalizer import normalize_for_slm_grounding
+    from app.ai.slm_verified_normalizer import detect_ambiguous_typos, normalize_for_slm_grounding
 
     spec = resolve_local_slm_model_spec(model_key)
     eff_strategy = resolve_local_slm_strategy(strategy)
     eff_policy = policy or hybrid_offline_policy({"HYBRID_ROUTE_D_PREVIEW": "1"})
-    is_v9_closure = str(closure_mode or "").strip().lower() == V9_CLOSURE_MODE or str(normalizer_version or "").strip().lower() in ("v3", "3", "slm-verified-normalizer/3")
+    is_v9_closure = str(closure_mode or "").strip().lower() == V9_CLOSURE_MODE or str(normalizer_version or "").strip().lower() in ("v3", "3", "slm-verified-normalizer/3", "v4", "4", "slm-verified-normalizer/4")
     eff_closure_arg = V9_CLOSURE_MODE if (is_v9_closure and not closure_mode) else closure_mode
-    eff_norm_arg = "v3" if (is_v9_closure and not normalizer_version) else normalizer_version
+    eff_norm_arg = "v4" if (is_v9_closure and not normalizer_version) else normalizer_version
+    eff_deadline_s = resolve_default_local_route_deadline_s(timeout_seconds)
 
     t0 = time.perf_counter()
+    deadline_at = t0 + eff_deadline_s
     if is_v9_closure:
         inj = detect_prompt_injection(problem_text or "")
         if inj is not None:
@@ -1862,9 +1894,11 @@ def route_text_input_local_slm(
             )
 
     v3_norm = None
+    eff_norm_ver = str(eff_norm_arg or "v4")
     if is_v9_closure and use_verified_normalizer is not False:
-        v3_norm = normalize_for_slm_grounding(problem_text or "", normalizer_version=str(eff_norm_arg or "v3"))
-        if v3_norm.typo_detected:
+        fast_typo_flags = detect_ambiguous_typos(problem_text or "", normalizer_version=eff_norm_ver)
+        if fast_typo_flags:
+            v3_norm = normalize_for_slm_grounding(problem_text or "", normalizer_version=eff_norm_ver)
             tel_typo = AdaptiveRouteTelemetry(
                 router_version=ADAPTIVE_INPUT_ROUTER_VERSION,
                 parser_version=LOCAL_GEOMETRY_PARSER_VERSION,
@@ -1915,13 +1949,28 @@ def route_text_input_local_slm(
         previous_vision_ms=previous_vision_ms,
         model=f"local-slm:{spec.model_key}",
         policy=eff_policy,
-        timeout_seconds=timeout_seconds,
+        timeout_seconds=max(0.05, deadline_at - time.perf_counter()),
     )
     cleaned_input = normalize_problem_text(strip_trailing_multiple_choice_options(problem_text))
-    if eff_strategy in ("minimal_ops", "direct_wire"):
-        if det.telemetry.chosen_route != "FAIL_CLOSED_LIVE_AI_DISABLED":
-            return det
-    elif not _should_escalate_to_compact_slm(det, cleaned_input):
+    det_refusal_code = str((((det.response or {}).get("route_d") or {}).get("refusal") or {}).get("code") or "")
+    need_slm = (
+        det.telemetry.chosen_route == "FAIL_CLOSED_LIVE_AI_DISABLED"
+        if eff_strategy in ("minimal_ops", "direct_wire")
+        else _should_escalate_to_compact_slm(det, cleaned_input)
+    )
+    maybe_v4_recoverable = bool(
+        is_v9_closure
+        and use_verified_normalizer is not False
+        and det.status == "REFUSED"
+        and det_refusal_code in _NORMALIZER_RECOVERABLE_GATE_CODES
+    )
+    if not need_slm and not maybe_v4_recoverable:
+        return det
+
+    if is_v9_closure and use_verified_normalizer is not False:
+        v3_norm = normalize_for_slm_grounding(problem_text or "", normalizer_version=eff_norm_ver)
+    recoverable_via_v4 = bool(maybe_v4_recoverable and v3_norm is not None and v3_norm.changed)
+    if not need_slm and not recoverable_via_v4:
         return det
 
     if is_v9_closure and v3_norm is not None and v3_norm.changed and v3_norm.canonical_text != cleaned_input:
@@ -1977,7 +2026,7 @@ def route_text_input_local_slm(
             previous_vision_ms=previous_vision_ms,
             model=f"local-slm:{spec.model_key}",
             policy=eff_policy,
-            timeout_seconds=timeout_seconds,
+            timeout_seconds=max(0.05, deadline_at - time.perf_counter()),
         )
         if det_v3.telemetry.chosen_route != "FAIL_CLOSED_LIVE_AI_DISABLED" and not _should_escalate_to_compact_slm(det_v3, v3_norm.canonical_text):
             if det_v3.status == "SERVED":
@@ -2020,6 +2069,13 @@ def route_text_input_local_slm(
     cov_dict = local_res.source_coverage.to_dict()
 
     try:
+        rem_for_slm = deadline_at - time.perf_counter()
+        if rem_for_slm <= 0.05:
+            raise LocalSlmRuntimeError(
+                "LOCAL_SLM_TIMEOUT",
+                f"Local route deadline ({eff_deadline_s:.1f}s) exhausted before SLM extraction.",
+                status_code=504,
+            )
         slm_res = run_local_slm_extraction(
             norm_text,
             model_key=spec.model_key,
@@ -2034,6 +2090,9 @@ def route_text_input_local_slm(
             grammar_mode=grammar_mode,
             use_cache=use_cache,
             cache_prompt=cache_prompt,
+            timeout_s=rem_for_slm,
+            deadline_monotonic=deadline_at,
+            precomputed_norm=v3_norm if is_v9_closure else None,
         )
     except LocalSlmRuntimeError as exc:
         total_ms = (time.perf_counter() - t0) * 1000.0 + previous_vision_ms
@@ -2071,7 +2130,7 @@ def route_text_input_local_slm(
                 "local_parser_version": LOCAL_GEOMETRY_PARSER_VERSION,
                 "adaptive_router_version": ADAPTIVE_INPUT_ROUTER_VERSION,
                 "adaptive_telemetry": tel_err.to_dict(),
-                "refusal": {"code": exc.reason_code, "reason_code": exc.reason_code},
+                "refusal": {"code": exc.reason_code, "reason_code": exc.reason_code, "status_code": exc.status_code},
             },
             "envelope": {
                 "status": "refused",
@@ -2083,6 +2142,7 @@ def route_text_input_local_slm(
             "schema": "adaptive-input-route-receipt/1",
             "status": "REFUSED",
             "code": exc.reason_code,
+            "status_code": exc.status_code,
             "failure_kind": "TECHNICAL_FAILURE",
             "adaptive_telemetry": tel_err.to_dict(),
         }
@@ -2101,6 +2161,7 @@ def route_text_input_local_slm(
         "route": ("HYBRID_V9_LOCAL_SLM" if is_v9_closure else LOCAL_SLM_CACHE_NAMESPACE) if is_v6_compact else "HYBRID_V5_LOCAL_SLM",
         "router_version": ADAPTIVE_INPUT_ROUTER_VERSION,
         "parser_version": LOCAL_GEOMETRY_PARSER_VERSION,
+        "model1_semantic_fingerprint": compute_model1_semantic_fingerprint(),
         "runtime_version": LOCAL_SLM_RUNTIME_VERSION,
         "extractor_version": LOCAL_SLM_EXTRACTOR_V9_VERSION if is_v9_closure else LOCAL_SLM_EXTRACTOR_VERSION,
         "schema_version": SLM_COMPACT_SCHEMA_VERSION if is_v6_compact else eff_strategy,
@@ -2198,11 +2259,12 @@ def route_text_input_local_slm(
         )
 
     t_hyb0 = time.perf_counter()
+    rem_for_hyb = max(0.05, deadline_at - t_hyb0)
     hyb_out = run_hybrid_offline(
         slm_res.norm_text,
         ReplayExtractor({slm_res.norm_text: slm_res.canonical_payload}),
         policy=eff_policy,
-        timeout_seconds=timeout_seconds,
+        timeout_seconds=rem_for_hyb,
     )
     hyb_exec_ms = (time.perf_counter() - t_hyb0) * 1000.0
     total_ms = (time.perf_counter() - t0) * 1000.0 + previous_vision_ms

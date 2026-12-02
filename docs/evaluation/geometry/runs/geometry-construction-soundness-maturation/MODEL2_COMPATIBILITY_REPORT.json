@@ -1,0 +1,27 @@
+{
+  "schema_version": "session2-model2-compatibility/1",
+  "generated_at": "2026-11-30T12:46:13.193617+00:00",
+  "policy_artifact": "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-v3_s1.json",
+  "policy_sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa",
+  "policy_artifact_feature_dim": null,
+  "current_feature_dim": 86,
+  "goal_kinds_count": 20,
+  "operator_ids_count": 29,
+  "witness_relations_count": 14,
+  "policy_guide_version": "policy-guided-best-first/1",
+  "default_search_engine": "optimized",
+  "available_search_engines": [
+    "legacy",
+    "legacy-r1",
+    "optimized",
+    "optimized-o1",
+    "optimized-s2"
+  ],
+  "m0_fallback_advisor": "deterministic_baseline_m0",
+  "m5_ranker_advisor": "pedagogical_feature_ranker_m5",
+  "default_effective_advisor_mode": "off",
+  "v3_s1_load_attempt_status": "REJECTED_SAFE_FALLBACK_TO_M0",
+  "v3_s1_reject_reason": "INCOMPATIBLE_FEATURE_SCHEMA",
+  "v3_s1_guide_returned": false,
+  "retraining_performed": false
+}

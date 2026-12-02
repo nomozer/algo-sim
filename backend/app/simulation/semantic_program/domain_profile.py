@@ -287,9 +287,12 @@ _MANH_DANH_TU_KHOI = (
     "khối cầu", "khối nón", "khối trụ",
 )
 
-# A bare mathematical solid noun requires its full apex/base notation.
+# A bare mathematical solid noun requires its full apex/base notation (pyramid S.ABCD) or prism notation
+# (run local-first-cutover-acceptance: "lập phương ABCD.A'B'C'D' cạnh 6" without "hình"/"khối").
 _NAMED_PYRAMID = re.compile(
-    r"(?<![\w'])(?i:ch[oó]p)\s+[A-Z]\d*'?\.(?:[A-Z]\d*'?){3,6}(?![\w'.])"
+    r"(?<![\w'])(?i:ch[oó]p)(?:\s+(?i:(?:tam|t[uứ]|ng[uũ]|l[uụ]c)\s+gi[aá]c))?(?:\s+(?i:[đd][eề]u))?\s+[A-Z]\d*'?\.(?:[A-Z]\d*'?){3,6}(?![\w'.])"
+    r"|(?<![\w'])(?i:l[aậ]p\s+ph[uư][oơ]ng)\s+(?:[A-Z]\d*'?){4}\.(?:[A-Z]\d*'?){4}(?![\w'.])"
+    r"|(?<![\w'])(?i:h[oộ]p\s+ch[uữ]\s+nh[aậ]t)\s+(?:[A-Z]\d*'?){3,6}\.(?:[A-Z]\d*'?){3,6}(?![\w'.])"
 )
 
 
@@ -647,6 +650,8 @@ def detect_domain(text: str) -> str:
     """
     if not text:
         return DOMAIN_NGOAI_PHAM_VI
+    # Phrases are matched as substrings: "hình  hộp" (two spaces) used to miss "hình hộp" and refuse a valid problem.
+    text = re.sub(r"\s+", " ", text)
     t = text.lower()
     # /12 (A2): controlled diacritic-free detection ONLY when no Vietnamese diacritics appear;
     # accented inputs keep the exact untouched matching path below.

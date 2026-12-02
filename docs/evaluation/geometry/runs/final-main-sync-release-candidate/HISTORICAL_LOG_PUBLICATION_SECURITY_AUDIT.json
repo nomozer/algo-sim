@@ -1,0 +1,322 @@
+{
+ "schema": "axo-historical-log-publication-audit/1",
+ "audited_rev": "31b3352cb",
+ "release_range": "origin/main (3cdc68cc3)..HEAD",
+ "method": "git blob contents (not the working tree) scanned locally with category regexes; values never printed; no external service",
+ "files": 12,
+ "py_traceback_hits": 240,
+ "found": {
+  "secrets_api_keys_tokens": 0,
+  "credentials": 0,
+  "emails": 0,
+  "local_account_name": 0,
+  "db_connection_strings": 0,
+  "jwt_or_session_cookies": 0,
+  "learner_or_student_data": 0,
+  "deployment_hosts": 0
+ },
+ "risk": "LOW: raw Python tracebacks (Pillow import failure while the shared venv was damaged; pytest frames) with redacted local paths",
+ "why_keep": "they are the frozen evidence of the INFRASTRUCTURE failures and the INVALID Full T3 attempt classified in runs optimized-engine-production-hardening and optimized-engine-final-runtime-closure; deleting them in a new commit would not remove them from history and would break the evidence chain",
+ "recommendation": "PASS_WITH_AUTHORIZED_SCOPED_EXCEPTION after the owner approves the 12 PENDING entries (SCOPED_PUBLICATION_EXCEPTION_PROPOSAL.md); no credential rotation needed",
+ "rows": [
+  {
+   "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-2/stderr.log",
+   "blob_sha1": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+   "sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+   "bytes": 3303,
+   "lines": 44,
+   "introduced_by": "00fd025e8",
+   "publication_gate_hits": {
+    "PY_TRACEBACK": 20
+   },
+   "categories_found": {
+    "absolute_windows_path": 12
+   },
+   "classification": {
+    "absolute_windows_path": "developer paths; local account name already redacted to <user> (0 account-name hits)",
+    "absolute_posix_home_path": "same paths in /Users/<user>/ form (redacted)",
+    "env_var_assignment_secretish": "pytest source context `monkeypatch.setenv(...)` with test placeholders (no real value)",
+    "ip_address_non_loopback": "X.509 OID fragments 1.3.6.1 / 5.5.7.3, not network addresses",
+    "private_url_non_localhost": "public documentation hosts docs.pytest.org, rollupjs.org and Starlette's `testserver`",
+    "vietnamese_problem_text_or_payload": "test-case geometry problem text from the repository's own fixtures; no learner data"
+   },
+   "private_url_hosts": []
+  },
+  {
+   "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-3/stderr.log",
+   "blob_sha1": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+   "sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+   "bytes": 3303,
+   "lines": 44,
+   "introduced_by": "00fd025e8",
+   "publication_gate_hits": {
+    "PY_TRACEBACK": 20
+   },
+   "categories_found": {
+    "absolute_windows_path": 12
+   },
+   "classification": {
+    "absolute_windows_path": "developer paths; local account name already redacted to <user> (0 account-name hits)",
+    "absolute_posix_home_path": "same paths in /Users/<user>/ form (redacted)",
+    "env_var_assignment_secretish": "pytest source context `monkeypatch.setenv(...)` with test placeholders (no real value)",
+    "ip_address_non_loopback": "X.509 OID fragments 1.3.6.1 / 5.5.7.3, not network addresses",
+    "private_url_non_localhost": "public documentation hosts docs.pytest.org, rollupjs.org and Starlette's `testserver`",
+    "vietnamese_problem_text_or_payload": "test-case geometry problem text from the repository's own fixtures; no learner data"
+   },
+   "private_url_hosts": []
+  },
+  {
+   "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-4/stderr.log",
+   "blob_sha1": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+   "sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+   "bytes": 3303,
+   "lines": 44,
+   "introduced_by": "00fd025e8",
+   "publication_gate_hits": {
+    "PY_TRACEBACK": 20
+   },
+   "categories_found": {
+    "absolute_windows_path": 12
+   },
+   "classification": {
+    "absolute_windows_path": "developer paths; local account name already redacted to <user> (0 account-name hits)",
+    "absolute_posix_home_path": "same paths in /Users/<user>/ form (redacted)",
+    "env_var_assignment_secretish": "pytest source context `monkeypatch.setenv(...)` with test placeholders (no real value)",
+    "ip_address_non_loopback": "X.509 OID fragments 1.3.6.1 / 5.5.7.3, not network addresses",
+    "private_url_non_localhost": "public documentation hosts docs.pytest.org, rollupjs.org and Starlette's `testserver`",
+    "vietnamese_problem_text_or_payload": "test-case geometry problem text from the repository's own fixtures; no learner data"
+   },
+   "private_url_hosts": []
+  },
+  {
+   "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-5/stderr.log",
+   "blob_sha1": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+   "sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+   "bytes": 3303,
+   "lines": 44,
+   "introduced_by": "00fd025e8",
+   "publication_gate_hits": {
+    "PY_TRACEBACK": 20
+   },
+   "categories_found": {
+    "absolute_windows_path": 12
+   },
+   "classification": {
+    "absolute_windows_path": "developer paths; local account name already redacted to <user> (0 account-name hits)",
+    "absolute_posix_home_path": "same paths in /Users/<user>/ form (redacted)",
+    "env_var_assignment_secretish": "pytest source context `monkeypatch.setenv(...)` with test placeholders (no real value)",
+    "ip_address_non_loopback": "X.509 OID fragments 1.3.6.1 / 5.5.7.3, not network addresses",
+    "private_url_non_localhost": "public documentation hosts docs.pytest.org, rollupjs.org and Starlette's `testserver`",
+    "vietnamese_problem_text_or_payload": "test-case geometry problem text from the repository's own fixtures; no learner data"
+   },
+   "private_url_hosts": []
+  },
+  {
+   "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-1/stderr.log",
+   "blob_sha1": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+   "sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+   "bytes": 3303,
+   "lines": 44,
+   "introduced_by": "00fd025e8",
+   "publication_gate_hits": {
+    "PY_TRACEBACK": 20
+   },
+   "categories_found": {
+    "absolute_windows_path": 12
+   },
+   "classification": {
+    "absolute_windows_path": "developer paths; local account name already redacted to <user> (0 account-name hits)",
+    "absolute_posix_home_path": "same paths in /Users/<user>/ form (redacted)",
+    "env_var_assignment_secretish": "pytest source context `monkeypatch.setenv(...)` with test placeholders (no real value)",
+    "ip_address_non_loopback": "X.509 OID fragments 1.3.6.1 / 5.5.7.3, not network addresses",
+    "private_url_non_localhost": "public documentation hosts docs.pytest.org, rollupjs.org and Starlette's `testserver`",
+    "vietnamese_problem_text_or_payload": "test-case geometry problem text from the repository's own fixtures; no learner data"
+   },
+   "private_url_hosts": []
+  },
+  {
+   "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-2/stderr.log",
+   "blob_sha1": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+   "sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+   "bytes": 3303,
+   "lines": 44,
+   "introduced_by": "00fd025e8",
+   "publication_gate_hits": {
+    "PY_TRACEBACK": 20
+   },
+   "categories_found": {
+    "absolute_windows_path": 12
+   },
+   "classification": {
+    "absolute_windows_path": "developer paths; local account name already redacted to <user> (0 account-name hits)",
+    "absolute_posix_home_path": "same paths in /Users/<user>/ form (redacted)",
+    "env_var_assignment_secretish": "pytest source context `monkeypatch.setenv(...)` with test placeholders (no real value)",
+    "ip_address_non_loopback": "X.509 OID fragments 1.3.6.1 / 5.5.7.3, not network addresses",
+    "private_url_non_localhost": "public documentation hosts docs.pytest.org, rollupjs.org and Starlette's `testserver`",
+    "vietnamese_problem_text_or_payload": "test-case geometry problem text from the repository's own fixtures; no learner data"
+   },
+   "private_url_hosts": []
+  },
+  {
+   "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-3/stderr.log",
+   "blob_sha1": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+   "sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+   "bytes": 3303,
+   "lines": 44,
+   "introduced_by": "00fd025e8",
+   "publication_gate_hits": {
+    "PY_TRACEBACK": 20
+   },
+   "categories_found": {
+    "absolute_windows_path": 12
+   },
+   "classification": {
+    "absolute_windows_path": "developer paths; local account name already redacted to <user> (0 account-name hits)",
+    "absolute_posix_home_path": "same paths in /Users/<user>/ form (redacted)",
+    "env_var_assignment_secretish": "pytest source context `monkeypatch.setenv(...)` with test placeholders (no real value)",
+    "ip_address_non_loopback": "X.509 OID fragments 1.3.6.1 / 5.5.7.3, not network addresses",
+    "private_url_non_localhost": "public documentation hosts docs.pytest.org, rollupjs.org and Starlette's `testserver`",
+    "vietnamese_problem_text_or_payload": "test-case geometry problem text from the repository's own fixtures; no learner data"
+   },
+   "private_url_hosts": []
+  },
+  {
+   "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-4/stderr.log",
+   "blob_sha1": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+   "sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+   "bytes": 3303,
+   "lines": 44,
+   "introduced_by": "00fd025e8",
+   "publication_gate_hits": {
+    "PY_TRACEBACK": 20
+   },
+   "categories_found": {
+    "absolute_windows_path": 12
+   },
+   "classification": {
+    "absolute_windows_path": "developer paths; local account name already redacted to <user> (0 account-name hits)",
+    "absolute_posix_home_path": "same paths in /Users/<user>/ form (redacted)",
+    "env_var_assignment_secretish": "pytest source context `monkeypatch.setenv(...)` with test placeholders (no real value)",
+    "ip_address_non_loopback": "X.509 OID fragments 1.3.6.1 / 5.5.7.3, not network addresses",
+    "private_url_non_localhost": "public documentation hosts docs.pytest.org, rollupjs.org and Starlette's `testserver`",
+    "vietnamese_problem_text_or_payload": "test-case geometry problem text from the repository's own fixtures; no learner data"
+   },
+   "private_url_hosts": []
+  },
+  {
+   "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-5/stderr.log",
+   "blob_sha1": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+   "sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+   "bytes": 3303,
+   "lines": 44,
+   "introduced_by": "00fd025e8",
+   "publication_gate_hits": {
+    "PY_TRACEBACK": 20
+   },
+   "categories_found": {
+    "absolute_windows_path": 12
+   },
+   "classification": {
+    "absolute_windows_path": "developer paths; local account name already redacted to <user> (0 account-name hits)",
+    "absolute_posix_home_path": "same paths in /Users/<user>/ form (redacted)",
+    "env_var_assignment_secretish": "pytest source context `monkeypatch.setenv(...)` with test placeholders (no real value)",
+    "ip_address_non_loopback": "X.509 OID fragments 1.3.6.1 / 5.5.7.3, not network addresses",
+    "private_url_non_localhost": "public documentation hosts docs.pytest.org, rollupjs.org and Starlette's `testserver`",
+    "vietnamese_problem_text_or_payload": "test-case geometry problem text from the repository's own fixtures; no learner data"
+   },
+   "private_url_hosts": []
+  },
+  {
+   "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/receipts/full_t3_7f2291fc7.log",
+   "blob_sha1": "7695d497e9c32db3615ac1c300ab91ee09b240b6",
+   "sha256": "3e38fd402129cba003b4a0b1b0d253c9f9c35ee4ab8b36fbb2fc75c4331c5e61",
+   "bytes": 102360,
+   "lines": 1378,
+   "introduced_by": "00fd025e8",
+   "publication_gate_hits": {
+    "PY_TRACEBACK": 20
+   },
+   "categories_found": {
+    "absolute_windows_path": 26,
+    "absolute_posix_home_path": 30,
+    "env_var_assignment_secretish": 5,
+    "private_url_non_localhost": 6,
+    "vietnamese_problem_text_or_payload": 1
+   },
+   "classification": {
+    "absolute_windows_path": "developer paths; local account name already redacted to <user> (0 account-name hits)",
+    "absolute_posix_home_path": "same paths in /Users/<user>/ form (redacted)",
+    "env_var_assignment_secretish": "pytest source context `monkeypatch.setenv(...)` with test placeholders (no real value)",
+    "ip_address_non_loopback": "X.509 OID fragments 1.3.6.1 / 5.5.7.3, not network addresses",
+    "private_url_non_localhost": "public documentation hosts docs.pytest.org, rollupjs.org and Starlette's `testserver`",
+    "vietnamese_problem_text_or_payload": "test-case geometry problem text from the repository's own fixtures; no learner data"
+   },
+   "private_url_hosts": [
+    "docs.pytest.org",
+    "rollupjs.org"
+   ]
+  },
+  {
+   "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/receipts/full_t3_7f2291fc7_INVALID_isolated_venv_deleted_mid_run.log",
+   "blob_sha1": "adc1a36e1f0d716027723cd58957ba2a6f64bf5a",
+   "sha256": "2c95dbfd10e97268f1b63bf159d7879030e47bc8dc6dea0ab6ea7218765cdb27",
+   "bytes": 230783,
+   "lines": 3466,
+   "introduced_by": "00fd025e8",
+   "publication_gate_hits": {
+    "PY_TRACEBACK": 20
+   },
+   "categories_found": {
+    "absolute_windows_path": 202,
+    "absolute_posix_home_path": 100,
+    "env_var_assignment_secretish": 18,
+    "ip_address_non_loopback": 10,
+    "private_url_non_localhost": 7,
+    "vietnamese_problem_text_or_payload": 7
+   },
+   "classification": {
+    "absolute_windows_path": "developer paths; local account name already redacted to <user> (0 account-name hits)",
+    "absolute_posix_home_path": "same paths in /Users/<user>/ form (redacted)",
+    "env_var_assignment_secretish": "pytest source context `monkeypatch.setenv(...)` with test placeholders (no real value)",
+    "ip_address_non_loopback": "X.509 OID fragments 1.3.6.1 / 5.5.7.3, not network addresses",
+    "private_url_non_localhost": "public documentation hosts docs.pytest.org, rollupjs.org and Starlette's `testserver`",
+    "vietnamese_problem_text_or_payload": "test-case geometry problem text from the repository's own fixtures; no learner data"
+   },
+   "private_url_hosts": [
+    "docs.pytest.org",
+    "rollupjs.org",
+    "testserver"
+   ]
+  },
+  {
+   "path": "docs/evaluation/geometry/runs/optimized-engine-production-hardening/receipts/full_t3_176c70cda.log",
+   "blob_sha1": "4f7e019096048a945e13400f9037a932eeb94b31",
+   "sha256": "0b316bd67b6cc796373716ced2f9eb82cc9fe302214a806254fa306d41920614",
+   "bytes": 100934,
+   "lines": 1373,
+   "introduced_by": "fe49da315",
+   "publication_gate_hits": {
+    "PY_TRACEBACK": 20
+   },
+   "categories_found": {
+    "absolute_windows_path": 24,
+    "absolute_posix_home_path": 29,
+    "env_var_assignment_secretish": 5,
+    "private_url_non_localhost": 6,
+    "vietnamese_problem_text_or_payload": 1
+   },
+   "classification": {
+    "absolute_windows_path": "developer paths; local account name already redacted to <user> (0 account-name hits)",
+    "absolute_posix_home_path": "same paths in /Users/<user>/ form (redacted)",
+    "env_var_assignment_secretish": "pytest source context `monkeypatch.setenv(...)` with test placeholders (no real value)",
+    "ip_address_non_loopback": "X.509 OID fragments 1.3.6.1 / 5.5.7.3, not network addresses",
+    "private_url_non_localhost": "public documentation hosts docs.pytest.org, rollupjs.org and Starlette's `testserver`",
+    "vietnamese_problem_text_or_payload": "test-case geometry problem text from the repository's own fixtures; no learner data"
+   },
+   "private_url_hosts": [
+    "docs.pytest.org",
+    "rollupjs.org"
+   ]
+  }
+ ]
+}

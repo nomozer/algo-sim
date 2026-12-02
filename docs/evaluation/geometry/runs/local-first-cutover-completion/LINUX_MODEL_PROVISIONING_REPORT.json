@@ -1,0 +1,84 @@
+{
+  "schema": "axo-linux-model-provisioning-report/1",
+  "tested_at_utc": "2026-11-30T14:11:51.046276Z",
+  "docker_image": "wt3-p13-backend:model1",
+  "resource_profile": {
+    "cpus": 4,
+    "memory": "4g",
+    "LOCAL_SLM_THREADS": 4,
+    "network": "none"
+  },
+  "persistent_mount_layout": {
+    "/opt/axo/storage": "host-backed persistent dir mounted read-only (:ro)",
+    "/opt/axo/storage/logs": "writable log submount (:rw)"
+  },
+  "provisioned_hashes": {
+    "v9_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+    "v7_sha256": "36e784d135627225e0b9c11b097c9a36222ee1e0e3f6f1d6116cc3060ac5e148",
+    "m2_sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa",
+    "linux_archive_sha256": "84a3de67737ca598ebda239d475d21518e794db9dcf327f418b18487bd8b0261"
+  },
+  "initial_run": {
+    "platform": "ubuntu-x64",
+    "slm_v9_ok": true,
+    "slm_v9_model_sha": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+    "dc_m0_status": "SERVED",
+    "dc_m0_answer": {
+      "q1": "32a³/3"
+    },
+    "dc_m0_attached": null,
+    "dc_m2_status": "SERVED",
+    "dc_m2_answer": {
+      "q1": "32a³/3"
+    },
+    "m2_model_id": "axo-construction-policy@v3_s1",
+    "rollback_v7_sha": "36e784d135627225e0b9c11b097c9a36222ee1e0e3f6f1d6116cc3060ac5e148"
+  },
+  "after_restart": {
+    "platform": "ubuntu-x64",
+    "slm_v9_ok": true,
+    "slm_v9_model_sha": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+    "dc_m0_status": "SERVED",
+    "dc_m0_answer": {
+      "q1": "32a³/3"
+    },
+    "dc_m0_attached": null,
+    "dc_m2_status": "SERVED",
+    "dc_m2_answer": {
+      "q1": "32a³/3"
+    },
+    "m2_model_id": "axo-construction-policy@v3_s1",
+    "rollback_v7_sha": "36e784d135627225e0b9c11b097c9a36222ee1e0e3f6f1d6116cc3060ac5e148"
+  },
+  "after_recreate": {
+    "platform": "ubuntu-x64",
+    "slm_v9_ok": true,
+    "slm_v9_model_sha": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+    "dc_m0_status": "SERVED",
+    "dc_m0_answer": {
+      "q1": "32a³/3"
+    },
+    "dc_m0_attached": null,
+    "dc_m2_status": "SERVED",
+    "dc_m2_answer": {
+      "q1": "32a³/3"
+    },
+    "m2_model_id": "axo-construction-policy@v3_s1",
+    "rollback_v7_sha": "36e784d135627225e0b9c11b097c9a36222ee1e0e3f6f1d6116cc3060ac5e148"
+  },
+  "output_consistency_after_restart_and_recreate": true,
+  "fault_and_rollback_checks": {
+    "missing_m1": "MODEL_RUNTIME_UNAVAILABLE",
+    "corrupt_m1": "MODEL_CHECKSUM_MISMATCH",
+    "wrong_pin_m2": "CHECKSUM_MISMATCH",
+    "corrupt_m2": "CHECKSUM_MISMATCH",
+    "malformed_m2": "CORRUPTED_WEIGHTS",
+    "incompatible_m2": "INCOMPATIBLE_OPERATOR_CONTRACT"
+  },
+  "leaked_processes_before_rm": 0,
+  "sibling_containers_untouched": [
+    "polish-backend",
+    "polish-pg"
+  ],
+  "vps_production_caveat": "Docker acceptance confirms clean container provisioning & persistent mount recovery ONLY; live VPS deployment acceptance remains NOT_DEPLOYED."
+}

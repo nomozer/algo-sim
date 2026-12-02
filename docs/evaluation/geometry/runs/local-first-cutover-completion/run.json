@@ -1,0 +1,116 @@
+{
+  "schema": "axo-run/1",
+  "wave_id": "AXO_LOCAL_FIRST_CUTOVER_COMPLETION",
+  "run_id": "local-first-cutover-completion",
+  "date": "2026-11-30",
+  "branch": "feat/axo-coordinated-hybrid-integration",
+  "worktree": ".superpowers/worktrees/simulation-intent-slm-recovery",
+  "baseline_head": "0ce3514a38f1c36048e791fca03ba141345f115d",
+  "candidate_162_baseline": {
+    "product_commit": "d4c7ff68f36bfbb0799f2300bb5d92144fd0497c",
+    "freeze_subject": "051da8416b6ec5b626b5488168f63bbab5e0f9ca",
+    "full_t3_subject": "1a3acf8213d8135dfb067eaa7ad83e6e34706597",
+    "measured_system_files": 150,
+    "tree_hash": "3e7b6cd9e08d9fccd09195b37c764166cdbb5038ecc5e3d9b1e4f28be0dc26a7",
+    "cache_version": "162"
+  },
+  "session2_isolation": {
+    "session2_branch": "feat/geometry-capability-expansion",
+    "merge_base": "492fb758ca2e041961bb477b2ca345353c657588",
+    "session2_head_at_preflight": "acd618e49d5716d09f6ee7d27be48af5035d73b0",
+    "shared_file_overlap_count": 0
+  },
+  "allow_live_ai": "0",
+  "external_ai_calls": 0,
+  "source_defaults_status": "HELD_AT_LIVE_PENDING_PHASE_K_CHECKPOINT",
+  "report": "FINAL_MASTER_REPORT.md",
+  "status": "AWAITING_OWNER_PHASE_K_LIVE_APPROVAL",
+  "live_calls_executed": 0,
+  "deliverable_count_excluding_run_json": 21,
+  "deliverables": {
+    "AGENT_HANDOFF_STATE.md": {
+      "bytes": 3614,
+      "sha256": "82a40148b6a680f0a8de6ebec6830fa894d3ae920d47a2c117c857f7a2c5235c"
+    },
+    "BASELINE_162_VERIFICATION.json": {
+      "bytes": 4917,
+      "sha256": "b5f7db13d22f8ae94515635db115fec5f395e16600c4bee1f615b4443fedb1b2"
+    },
+    "CONSTRUCTION_EXECUTION_TRACES.json": {
+      "bytes": 284361,
+      "sha256": "6ef5e01e05fc0eb45839268ff736b6bd0008c1101278b579424625a5615d4c0a"
+    },
+    "CONSTRUCTION_METHOD_EXECUTION_EVIDENCE.md": {
+      "bytes": 10091,
+      "sha256": "b508a9119e1a311f78a350ec0a01cb0590d13dbc7b203c938f5206d0198db2ce"
+    },
+    "FINAL_DEFAULT_ADOPTION_DECISION_MATRIX.json": {
+      "bytes": 4037,
+      "sha256": "ce07df49669137f58cb877e66787bb0f0bc57d4e6ea55221c159680e03dcd9af"
+    },
+    "FINAL_MASTER_REPORT.md": {
+      "bytes": 16199,
+      "sha256": "d7b060a47a1f274bd54f9fe7eaf3f6a2ed98969e71fd1c01773b1650990ac73a"
+    },
+    "LINUX_MODEL_PROVISIONING_REPORT.json": {
+      "bytes": 3061,
+      "sha256": "171e46741e8dc5ebc9234dd7f6f985aaef7e2c9095752a55b07731c51f0ea45f"
+    },
+    "LIVE_FALLBACK_ROOT_CAUSE_MATRIX.json": {
+      "bytes": 19166,
+      "sha256": "06da02174b4f3ca9d409f958ef9ffe5ea23c76c3c75e1e46cbacb2337dd0af66"
+    },
+    "LOCAL_FIRST_ACCEPTANCE_MANIFEST.json": {
+      "bytes": 136466,
+      "sha256": "348133907893d0a0b37697e764eb51360362045c11ba26265f1347d94deca196"
+    },
+    "LOCAL_FIRST_ACCEPTANCE_PREREGISTRATION.md": {
+      "bytes": 4212,
+      "sha256": "3a17dc5bcdb1eaa7ffe661a3296438e20f7549984901a102cd9a219577ac3897"
+    },
+    "LOCAL_FIRST_OFFLINE_ACCEPTANCE.json": {
+      "bytes": 2867,
+      "sha256": "6e03aab9f6c6a4d6f3077c4db497ac422e6993fd3cade58901f2a018bfa50354"
+    },
+    "MODEL2_FEATURE_AND_POLICY_SPEC.md": {
+      "bytes": 6387,
+      "sha256": "f6575412b4e079fa7bd560867b5a1ad50746d9e576f454613697d342bd913188"
+    },
+    "MODEL_ARTIFACT_INVENTORY.json": {
+      "bytes": 24132,
+      "sha256": "bb8daba12757c901193d6317fd7114f782b3a5f2347c74bc2c09963f2675043d"
+    },
+    "MODEL_BACKUP_RESTORE_REPORT.json": {
+      "bytes": 1029,
+      "sha256": "00777c44bbda0b32d08b842e8d69bdd7d46c31d2695f16f70d4de0027cb4cebc"
+    },
+    "PRODUCT_GEOMETRY_SCOPE_CONTRACT.md": {
+      "bytes": 7506,
+      "sha256": "90a88777c7e9228715bda6ab202357fb26b01c8d66f7c65ab0531403dd244841"
+    },
+    "PUBLICATION_OWNER_DECISION_PACKAGE.md": {
+      "bytes": 6448,
+      "sha256": "a294ef65473e7b7263e363cad8e964288aa40a4093ddd3332b930a5787799ddd"
+    },
+    "SCIENTIFIC_REPRODUCIBILITY_HANDOFF.md": {
+      "bytes": 3740,
+      "sha256": "e4b7f08a53700062b0cf15af65a4d04f90429fbcc26dbdedaa3c779d81ffe9f9"
+    },
+    "SESSION2_CONTRACT_HANDOFF.md": {
+      "bytes": 4250,
+      "sha256": "ab0a8f35c0282eef16ff38724b1f6cf37e259238cb4218d01c4bd694fb21b64c"
+    },
+    "TYPED_FACT_CONTRACT_CLOSURE_REPORT.md": {
+      "bytes": 5752,
+      "sha256": "35aa037cd4faae871a5cd041fe3970ac6078fd6ca865a24769f3d1230b3fed02"
+    },
+    "UNIFIED_MODEL_ARTIFACT_MANIFEST.json": {
+      "bytes": 63022,
+      "sha256": "7981e4e79b86772412a4d05c9b989b41ac040c940e59474227b09313c1cca6c1"
+    },
+    "VPS_MODEL_STORAGE_GUIDE.md": {
+      "bytes": 3258,
+      "sha256": "3543b5622f0aa14ec62532f2307ad53a6e41fc03174485a2cb41d600e1ca4d1e"
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+ "schema": "axo-run/1",
+ "wave_id": "AXO_LOCAL_FIRST_CUTOVER_ACCEPTANCE",
+ "run_id": "local-first-cutover-acceptance",
+ "date": "2026-11-28",
+ "branch": "feat/axo-coordinated-hybrid-integration",
+ "worktree": ".superpowers/worktrees/simulation-intent-slm-recovery",
+ "base_commit": "55045940f",
+ "main_merged_in": "7a9dc97bc (merge 7134b2915)",
+ "code_commits": ["7a2aa8411", "dc7e22b82", "62aaf265d"],
+ "freeze_commit": "38cf91953",
+ "full_t3_subject": "ffb1f9d84",
+ "cache_version": {"before": "159", "after": "160", "decision": "owner, 2026-11-28"},
+ "external_ai_calls": 0,
+ "measurement_class": "INTERNAL_PROSPECTIVE_PREREGISTERED (two sets) + EXPOSED_REGRESSION (first set after fix)",
+ "held_out_claim": "post-fix confirmation set written after the fix and before its first run (4a4263d96); same author ⇒ not independent",
+ "evaluator_independence": "gold from an authoring script that imports no product code + independent scene_oracle.py; corpus author = implementing agent",
+ "flags_after_run": {"HYBRID_ROUTE_MODE": "live (default, owner)", "AXO_DYNAMIC_CONSTRUCTION_MODE": "off (owner)", "AXO_MODEL2_ADVISOR_MODE": "off", "AXO_CONSTRUCTION_SEARCH_ENGINE": "optimized", "AXO_CONSTRUCTION_ROUTES": "off"},
+ "owner_decisions": {"cache": "bump to 160", "route_default": "keep live", "dynamic_construction": "keep off, ready", "main_sync": "merge main, freeze, T3"},
+ "verdict": {
+  "LOCAL_MODEL1": "LOCAL_MODEL1_NOT_READY (default); safety PASS",
+  "GEMINI": "GEMINI_PARTIAL_ROLE_REPLACEMENT",
+  "DYNAMIC_CONSTRUCTION": "DYNAMIC_CONSTRUCTION_DEFAULT_CANDIDATE_READY (flag off)",
+  "MODEL2": "OPTIMIZED_M0_PREFERRED · MODEL2_V3_EXPERIMENTAL",
+  "FULL_PRODUCT_GATE": "FULL_PRODUCT_GATE_PASS",
+  "MAIN_MERGE_READINESS": "NOT_READY (publication BLOCKED, owner merge decision)",
+  "PRODUCTION": "NOT_DEPLOYED / NOT_ENABLED"
+ },
+ "report": "FINAL_MASTER_REPORT.md"
+}

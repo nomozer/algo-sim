@@ -1,0 +1,226 @@
+{
+  "schema_version": "model2-controller-diagnostics/1",
+  "evidence_class": "POST_HOC_DIAGNOSTIC_NOT_A_SCORE (test3 already exposed by the locked Phase 9 evaluation)",
+  "external_ai_calls": 0,
+  "artifact": {
+    "path": "app/simulation/construction/policy_artifacts/axo-construction-policy-v3_s1.json",
+    "sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa"
+  },
+  "k0_semantics_test3": {
+    "problems": 120,
+    "problems_with_more_policy_calls_at_k0_than_k1": 92,
+    "problems_solved_in_one_expansion": 11,
+    "of_which_policy_called": 0,
+    "policy_calls_total_k0": 362,
+    "policy_calls_total_k1": 310,
+    "verdict": "UNEXPECTED",
+    "verdict_note": "The automatic verdict 'UNEXPECTED' used an over-strict rule (every called problem must have more calls at k=0 than at k=1); trajectories diverge after the first expansion, so counts can tie or invert."
+  },
+  "multiplan_test3": {
+    "setting": "max_plans=3, max_expanded_states=120 (as phase9 multiplan_budget_safety), 5 interleaved reps",
+    "per_rep_pooled_p95_ms": {
+      "M0_optimized": [
+        263.363,
+        260.708,
+        291.955,
+        347.646,
+        335.256
+      ],
+      "G_adaptive_cstar": [
+        471.747,
+        439.338,
+        387.692,
+        431.45,
+        492.695
+      ]
+    },
+    "median_of_rep_p95_ms": {
+      "M0_optimized": 291.955,
+      "G_adaptive_cstar": 439.338
+    },
+    "per_problem_median_p95_ms": {
+      "M0_optimized": 282.963,
+      "G_adaptive_cstar": 412.587
+    },
+    "per_problem_median_p50_ms": {
+      "M0_optimized": 9.481,
+      "G_adaptive_cstar": 13.816
+    },
+    "mean_expanded_states": {
+      "M0_optimized": 20.525,
+      "G_adaptive_cstar": 20.525
+    },
+    "problems_where_g_expands_more": 0,
+    "problems_where_g_expands_less": 0,
+    "g_m0_restarts": 3,
+    "plans_total": {
+      "M0_optimized": 143,
+      "G_adaptive_cstar": 143
+    },
+    "answer_mismatch": 0,
+    "top10_slower_under_g": [
+      {
+        "problem_id": "test3_F18_right_trapezoid_prism_right_001",
+        "family": "F18_right_trapezoid_prism_right",
+        "delta_ms": 469.997,
+        "m0_ms": 282.963,
+        "g_ms": 752.96,
+        "m0_expanded": 107,
+        "g_expanded": 107,
+        "m0_plans": 0,
+        "g_plans": 0,
+        "g_m0_restart": true
+      },
+      {
+        "problem_id": "test3_F16_rhombus_prism_right_038",
+        "family": "F16_rhombus_prism_right",
+        "delta_ms": 285.759,
+        "m0_ms": 280.466,
+        "g_ms": 566.225,
+        "m0_expanded": 120,
+        "g_expanded": 120,
+        "m0_plans": 0,
+        "g_plans": 0,
+        "g_m0_restart": true
+      },
+      {
+        "problem_id": "test3_F18_right_trapezoid_prism_right_013",
+        "family": "F18_right_trapezoid_prism_right",
+        "delta_ms": 194.162,
+        "m0_ms": 223.956,
+        "g_ms": 418.117,
+        "m0_expanded": 120,
+        "g_expanded": 120,
+        "m0_plans": 1,
+        "g_plans": 1,
+        "g_m0_restart": false
+      },
+      {
+        "problem_id": "test3_F16_rhombus_prism_right_037",
+        "family": "F16_rhombus_prism_right",
+        "delta_ms": 120.287,
+        "m0_ms": 335.07,
+        "g_ms": 455.358,
+        "m0_expanded": 120,
+        "g_expanded": 120,
+        "m0_plans": 1,
+        "g_plans": 1,
+        "g_m0_restart": false
+      },
+      {
+        "problem_id": "test3_F18_right_trapezoid_prism_right_014",
+        "family": "F18_right_trapezoid_prism_right",
+        "delta_ms": 117.723,
+        "m0_ms": 321.615,
+        "g_ms": 439.338,
+        "m0_expanded": 120,
+        "g_expanded": 120,
+        "m0_plans": 1,
+        "g_plans": 1,
+        "g_m0_restart": false
+      },
+      {
+        "problem_id": "test3_F16_rhombus_prism_right_022",
+        "family": "F16_rhombus_prism_right",
+        "delta_ms": 116.64,
+        "m0_ms": 288.694,
+        "g_ms": 405.334,
+        "m0_expanded": 120,
+        "g_expanded": 120,
+        "m0_plans": 1,
+        "g_plans": 1,
+        "g_m0_restart": false
+      },
+      {
+        "problem_id": "test3_F16_rhombus_prism_right_027",
+        "family": "F16_rhombus_prism_right",
+        "delta_ms": 113.121,
+        "m0_ms": 267.423,
+        "g_ms": 380.544,
+        "m0_expanded": 120,
+        "g_expanded": 120,
+        "m0_plans": 1,
+        "g_plans": 1,
+        "g_m0_restart": false
+      },
+      {
+        "problem_id": "test3_F18_right_trapezoid_prism_right_011",
+        "family": "F18_right_trapezoid_prism_right",
+        "delta_ms": 109.653,
+        "m0_ms": 441.138,
+        "g_ms": 550.791,
+        "m0_expanded": 119,
+        "g_expanded": 119,
+        "m0_plans": 1,
+        "g_plans": 1,
+        "g_m0_restart": false
+      },
+      {
+        "problem_id": "test3_F17_right_trapezoid_pyramid_perp_edge_011",
+        "family": "F17_right_trapezoid_pyramid_perp_edge",
+        "delta_ms": 98.97,
+        "m0_ms": 205.867,
+        "g_ms": 304.836,
+        "m0_expanded": 88,
+        "g_expanded": 88,
+        "m0_plans": 3,
+        "g_plans": 3,
+        "g_m0_restart": false
+      },
+      {
+        "problem_id": "test3_F17_right_trapezoid_pyramid_perp_edge_033",
+        "family": "F17_right_trapezoid_pyramid_perp_edge",
+        "delta_ms": 76.1,
+        "m0_ms": 336.487,
+        "g_ms": 412.587,
+        "m0_expanded": 120,
+        "g_expanded": 120,
+        "m0_plans": 1,
+        "g_plans": 1,
+        "g_m0_restart": false
+      }
+    ],
+    "mechanism": "Identical expansions and plans per problem; extra wall time = policy feature/scoring on the guided phase of budget-bound searches (stall switch at 24 expansions, no expansion saved) plus a full M0 re-run on 3 searches the guided phase could not solve (top-2 tail rows)."
+  },
+  "product_set_hook_path": {
+    "off": {
+      "problems": 222,
+      "solved": 213,
+      "plans_total": 264,
+      "l0_l4_all": true,
+      "p50_ms": 5.279,
+      "p95_ms": 530.466,
+      "mean_ms": 89.637,
+      "policy_calls_total": 0,
+      "artifact_loaded_all": null,
+      "m0_restarts": 0
+    },
+    "trained_policy": {
+      "problems": 222,
+      "solved": 213,
+      "plans_total": 264,
+      "l0_l4_all": true,
+      "p50_ms": 7.15,
+      "p95_ms": 584.47,
+      "mean_ms": 103.405,
+      "policy_calls_total": 197,
+      "artifact_loaded_all": true,
+      "m0_restarts": 0
+    },
+    "answer_mismatch": 0,
+    "lost_vs_off": 0,
+    "p50_ratio": 1.3544,
+    "p95_ratio": 1.1018
+  },
+  "elapsed_s": 365.8,
+  "k0_semantics_test3_recheck": {
+    "called_at_k0": 109,
+    "more_calls_at_k0_than_k1": 92,
+    "equal": 5,
+    "fewer": 12,
+    "policy_calls_total_k0": 362,
+    "policy_calls_total_k1": 310,
+    "planner_rule": "planner.py: guiding requires expanded_states > warmup_k and expanded_states is incremented before children are scored, so k=0 scores the children of expansion 1",
+    "verdict": "K0_IS_ALWAYS_GUIDED_NO_M0_WARMUP"
+  }
+}

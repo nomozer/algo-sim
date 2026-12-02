@@ -26,12 +26,11 @@ import hashlib
 import io
 import json
 
-import httpx
 import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from app.ai import gemini
+from app.ai.skill_loader import load_skill
 from app.ingestion import image_extraction as ie
 from app.ingestion.image import normalize_image
 
@@ -166,23 +165,17 @@ def test_08_VUOT_so_phan_tu_van_bi_Pydantic_tu_choi(thay):
     assert _ma_loi(json.dumps(_ban_ghi(**thay))) == "VISION_OUTPUT_VALIDATION_FAILED"
 
 
-def test_09_request_Gemini_THAT_SU_mang_luoc_do_gui_o_bien_HTTP(monkeypatch):
-    than: list[dict] = []
+def test_09_local_boundary_nhan_luoc_do_va_skill_sach(monkeypatch):
+    class _FakeBoundary(ie.LocalImageOcrBoundary):
+        def extract_text(self, image):
+            return json.dumps(_ban_ghi(), ensure_ascii=False)
 
-    def tra(req: httpx.Request) -> httpx.Response:
-        than.append(json.loads(req.content))
-        return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": json.dumps(_ban_ghi())}]}}]})
-
-    goc = httpx.AsyncClient
-    monkeypatch.setattr(gemini.httpx, "AsyncClient",
-                        lambda *a, **k: goc(*a, **{**k, "transport": httpx.MockTransport(tra)}))
+    monkeypatch.setattr(ie, "_LOCAL_OCR_BOUNDARY", _FakeBoundary())
     kq = asyncio.run(ie.extract_problem_from_image(_anh(), "khoa-gia", cache_version=None))
-    assert kq.assessment.status == "ready_for_review" and len(than) == 1
-    cfg = than[0]["generationConfig"]
-    assert cfg["responseMimeType"] == "application/json"
-    assert cfg["responseSchema"] == gemini._sanitize_gemini_schema(ie.VISION_TRANSPORT_SCHEMA)
-    assert _gioi_han(cfg["responseSchema"]) == {}
-    assert than[0]["systemInstruction"]["parts"][0]["text"] == gemini.load_skill(ie.VISION_PROMPT_SKILL)
+    assert kq.assessment.status == "ready_for_review"
+    assert "$ref" not in json.dumps(ie.VISION_TRANSPORT_SCHEMA)
+    assert _gioi_han(ie.VISION_TRANSPORT_SCHEMA) == {}
+    assert load_skill(ie.VISION_PROMPT_SKILL).strip()
 
 
 def test_10_parser_dung_model_Pydantic_DAY_DU_ca_voi_gioi_han_KHONG_co_trong_luoc_do():
@@ -197,23 +190,21 @@ def test_11_phan_hoi_sai_mang_ma_VISION_OUTPUT_VALIDATION_FAILED(monkeypatch):
     assert ie.VisionContractError.code == "VISION_OUTPUT_VALIDATION_FAILED"
     assert _ma_loi("không phải json") == "VISION_OUTPUT_VALIDATION_FAILED"
 
-    async def gia(*a, **k):
-        return json.dumps(_ban_ghi(confidence=7))
+    class _BadBoundary(ie.LocalImageOcrBoundary):
+        def extract_text(self, image):
+            return json.dumps(_ban_ghi(confidence=7))
 
-    monkeypatch.setattr(ie, "call_gemini", gia)
+    monkeypatch.setattr(ie, "_LOCAL_OCR_BOUNDARY", _BadBoundary())
     with pytest.raises(ie.VisionContractError) as exc:
         asyncio.run(ie.extract_problem_from_image(_anh(), "khoa-gia", cache_version=None))
     assert exc.value.code == "VISION_OUTPUT_VALIDATION_FAILED"
 
 
-def test_12_loi_hau_kiem_KHONG_BAO_GIO_la_tu_choi_an_toan(monkeypatch):
-    """Tuyến API: 502 kèm mã hậu kiểm — không có `assessment` nào mang status `rejected`."""
+def test_12_endpoint_image_extract_fail_closed_503_local_only(monkeypatch):
+    """Tuyến API `/api/image/extract` từ chối an toàn 503 LOCAL_ONLY_CLOUD_VISION_DISABLED."""
     from app import main
 
-    async def gia(*a, **k):
-        return json.dumps(_ban_ghi(named_points=[f"P{i}" for i in range(81)]))
-
-    monkeypatch.setattr(ie, "call_gemini", gia)
+    monkeypatch.setenv("HYBRID_ROUTE_MODE", "local-only-scoped")
     monkeypatch.setenv("GEMINI_API_KEY", "khoa-gia")
     buf = io.BytesIO()
     Image.new("RGB", (40, 30), (255, 255, 255)).save(buf, format="PNG")
@@ -222,9 +213,9 @@ def test_12_loi_hau_kiem_KHONG_BAO_GIO_la_tu_choi_an_toan(monkeypatch):
     from tests.route_client import route_client
     r = route_client(main.app).post("/api/image/extract", json={
         "content": base64.b64encode(buf.getvalue()).decode(), "mime_type": "image/png"})
-    assert r.status_code == 502, r.text
+    assert r.status_code == 503, r.text
     body = r.json()
-    assert body["reason_code"] == "VISION_OUTPUT_VALIDATION_FAILED"
+    assert body["reason_code"] == "LOCAL_ONLY_CLOUD_VISION_DISABLED"
     assert "assessment" not in body and body.get("status") != "ok"
 
 
@@ -260,8 +251,9 @@ def test_15_chi_bo_TU_KHOA__khong_bo_TRUONG_trung_ten_khong_doi_type_required_en
     assert ie.VISION_TRANSPORT_SCHEMA == bo(ie.VISION_RESPONSE_SCHEMA)
 
 
-def test_16_luoc_do_gui_di_qua_bo_loc_Gemini_NGUYEN_VEN():
-    assert gemini._sanitize_gemini_schema(ie.VISION_TRANSPORT_SCHEMA) == ie.VISION_TRANSPORT_SCHEMA
+def test_16_luoc_do_gui_di_khong_chua_ref_va_giu_properties():
+    assert "$ref" not in json.dumps(ie.VISION_TRANSPORT_SCHEMA)
+    assert set(ie.VISION_TRANSPORT_SCHEMA["properties"]) == set(ie.VISION_RESPONSE_SCHEMA["properties"])
 
 
 def test_17_danh_tinh_va_khoa_cache_DOI_THEO_luoc_do_gui():

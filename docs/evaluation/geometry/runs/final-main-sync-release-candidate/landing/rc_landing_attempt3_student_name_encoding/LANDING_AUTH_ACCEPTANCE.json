@@ -1,0 +1,224 @@
+{
+  "runAt": "2026-11-27T15:18:51.055Z",
+  "baseUrl": "http://127.0.0.1:4180",
+  "cutover": {
+    "directAbout": {
+      "pathname": "/about",
+      "search": "",
+      "heroHeading": "Hình học không gian,dễ hình dung hơn.",
+      "hasAbout": true,
+      "hasHow": true,
+      "hasSamples": true,
+      "hasFooter": true,
+      "headerZones": {
+        "logo": true,
+        "navCount": 3,
+        "library": true,
+        "ctaText": "Bắt đầu"
+      }
+    },
+    "afterLegacyPreview": {
+      "pathname": "/about",
+      "search": "",
+      "hasHero": true
+    },
+    "afterLegacyAlias": {
+      "pathname": "/about",
+      "search": "",
+      "hasHero": true
+    },
+    "pass": true
+  },
+  "interactions": {
+    "desktop": {
+      "defAbout": {
+        "bg": "rgb(246, 245, 244)",
+        "shadow": "none",
+        "transform": "none",
+        "w": 163.3,
+        "h": 46,
+        "x": 291.1,
+        "y": 442.5
+      },
+      "hovAbout": {
+        "bg": "color(srgb 0.906824 0.903137 0.899451)",
+        "shadow": "rgba(49, 48, 46, 0.18) 0px 6px 14px -6px, rgba(49, 48, 46, 0.06) 0px 1px 2px 0px",
+        "transform": "matrix(1, 0, 0, 1, 0, -2)",
+        "w": 163.3,
+        "h": 46,
+        "x": 291.1,
+        "y": 440.5
+      },
+      "leaveAbout": {
+        "bg": "rgb(246, 245, 244)",
+        "shadow": "none",
+        "transform": "none",
+        "w": 163.3,
+        "h": 46,
+        "x": 291.1,
+        "y": 442.5
+      },
+      "focusAbout": {
+        "active": true,
+        "focusVisible": true,
+        "outlineStyle": "solid"
+      },
+      "parallaxMoved": true,
+      "heroTabSwitchOk": true,
+      "backToTopWorks": true,
+      "pass": true
+    },
+    "reducedMotion": {
+      "transform": "none",
+      "shadow": "none",
+      "pass": true
+    },
+    "mobileDrawer": {
+      "drawerState": {
+        "overflowX": 0,
+        "libBorderTopColor": "rgba(0, 0, 0, 0)",
+        "hasAccount": false
+      },
+      "scrollAfterClose": {
+        "closed": true,
+        "y": 340
+      },
+      "pass": true
+    }
+  },
+  "responsive": [
+    {
+      "viewport": "1920x1080",
+      "overflowX": 0,
+      "imgCount": 7,
+      "brokenImgs": 0,
+      "howStepsHidden": 0,
+      "ctaOverlap": false,
+      "heroOverlap": false,
+      "ctaAboutH": 46,
+      "pass": true
+    },
+    {
+      "viewport": "1440x900",
+      "overflowX": 0,
+      "imgCount": 7,
+      "brokenImgs": 0,
+      "howStepsHidden": 0,
+      "ctaOverlap": false,
+      "heroOverlap": false,
+      "ctaAboutH": 46,
+      "pass": true
+    },
+    {
+      "viewport": "1366x768",
+      "overflowX": 0,
+      "imgCount": 7,
+      "brokenImgs": 0,
+      "howStepsHidden": 0,
+      "ctaOverlap": false,
+      "heroOverlap": false,
+      "ctaAboutH": 46,
+      "pass": true
+    },
+    {
+      "viewport": "768x1024",
+      "overflowX": 0,
+      "imgCount": 7,
+      "brokenImgs": 0,
+      "howStepsHidden": 0,
+      "ctaOverlap": false,
+      "heroOverlap": false,
+      "ctaAboutH": 46,
+      "pass": true
+    },
+    {
+      "viewport": "390x844",
+      "overflowX": 0,
+      "imgCount": 7,
+      "brokenImgs": 0,
+      "howStepsHidden": 0,
+      "ctaOverlap": false,
+      "heroOverlap": false,
+      "ctaAboutH": 44,
+      "pass": true
+    },
+    {
+      "viewport": "375x812",
+      "overflowX": 0,
+      "imgCount": 7,
+      "brokenImgs": 0,
+      "howStepsHidden": 0,
+      "ctaOverlap": false,
+      "heroOverlap": false,
+      "ctaAboutH": 44,
+      "pass": true
+    },
+    {
+      "viewport": "320x700",
+      "overflowX": 0,
+      "imgCount": 7,
+      "brokenImgs": 0,
+      "howStepsHidden": 0,
+      "ctaOverlap": false,
+      "heroOverlap": false,
+      "ctaAboutH": 44,
+      "pass": true
+    }
+  ],
+  "authRegression": {
+    "loginLabel": "Email hoặc tên đăng nhập",
+    "forgotHasFakeForm": false,
+    "publicAdminRegStatus": 403,
+    "studentLoginPath": "/app",
+    "studentReloadOk": false,
+    "studentOnLanding": {
+      "hasAvatar": false,
+      "hasName": false,
+      "cta": "Vào ứng dụng"
+    },
+    "studentAdminApiStatus": 403,
+    "postLogout": {
+      "pathname": "/app",
+      "hasGuestBtn": true,
+      "leakedName": false,
+      "historyStatus": 401
+    },
+    "backAfterLogoutSafe": {
+      "hasUserBtn": false,
+      "leakedName": false
+    },
+    "pass": false
+  },
+  "adminAuthAndRbac": {
+    "guestAdminApiStatus": 401,
+    "byUsernameState": {
+      "pathname": "/admin",
+      "hasDeniedView": false,
+      "userId": 1,
+      "role": "admin",
+      "username": "admin",
+      "email": "rc-admin@example.test",
+      "overviewStatus": 200
+    },
+    "adminOnLandingNoAvatar": true,
+    "afterAdminLogoutStatus": 401,
+    "byEmailState": {
+      "pathname": "/admin",
+      "userId": 1,
+      "role": "admin",
+      "email": "rc-admin@example.test",
+      "overviewStatus": 200
+    },
+    "sameSingleAccount": true,
+    "pass": true
+  },
+  "screenshots": [
+    "D:\\tmp\\rc_landing\\shots\\cutover-about-default-1440.png",
+    "D:\\tmp\\rc_landing\\shots\\cutover-mobile-drawer-390.png",
+    "D:\\tmp\\rc_landing\\shots\\cutover-login-identifier-1440.png",
+    "D:\\tmp\\rc_landing\\shots\\cutover-admin-console-1440.png"
+  ],
+  "unexpectedConsoleErrors": [],
+  "pageErrors": [],
+  "server5xx": []
+}

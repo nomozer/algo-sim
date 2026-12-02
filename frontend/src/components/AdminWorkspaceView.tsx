@@ -4543,7 +4543,7 @@ export function AdminWorkspaceView({
                       <div className="admin-kpi-sub">
                         {overviewStats.tokensMeasured
                           ? `Đầu vào: ${(overviewStats.inputTokens7d ?? 0).toLocaleString("vi-VN")} · Đầu ra: ${(overviewStats.outputTokens7d ?? 0).toLocaleString("vi-VN")}${overviewStats.thoughtsTokens7d ? ` · Suy luận: ${overviewStats.thoughtsTokens7d.toLocaleString("vi-VN")}` : ""}`
-                          : "Ghi nhận tự động khi phát sinh lượt gọi AI trực tuyến"}
+                          : "Ghi nhận tự động khi xử lý đề hình học trên máy"}
                       </div>
                     </div>
                   </div>
@@ -7893,8 +7893,9 @@ export function AdminWorkspaceView({
                             <div className="service-info-head">
                               <span className="service-info-lbl">Dịch vụ AI bên ngoài</span>
                               <span className="service-info-meta">
-                                {extProvider}
-                                {extModel ? ` · Model: ${extModel}` : " · Chưa cấu hình tên model"}
+                                {isLocalOnly
+                                  ? "Đã gỡ khỏi runtime (Local-native)"
+                                  : `${extProvider}${extModel ? ` · Model: ${extModel}` : " · Chưa cấu hình tên model"}`}
                               </span>
                             </div>
                             <span className={`role-chip ${extChipCls}`}>{extChipLabel}</span>

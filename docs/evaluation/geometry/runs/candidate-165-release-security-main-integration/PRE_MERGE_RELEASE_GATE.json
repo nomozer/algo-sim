@@ -1,0 +1,190 @@
+{
+  "schema_version": "axo-pre-merge-release-gate/1",
+  "generated_at_utc": "2026-12-01T11:57:24Z",
+  "overall_pre_merge_gate": "BLOCKED",
+  "merge_authorization": "NOT_AUTHORIZED",
+  "owner_merge_checkpoint_summary": {
+    "CANDIDATE_165_ENGINEERING_READY": "YES",
+    "PUBLICATION_READY": "BLOCKED",
+    "MERGE_SOURCE_COMMIT": "a52dbc20c2d980ae4e91206166cb301bf1c765c3",
+    "MERGE_TARGET_COMMIT": "eb46ce6492e4354e53b1b8cc526a3de67d6d02e7",
+    "COMMON_MERGE_BASE": "7a9dc97bce9118127a933b13cddc2d251e9b5dda",
+    "EXPECTED_CONFLICT_SURFACES": [
+      "backend/app/accounts/router.py",
+      "backend/app/ai/local_geometry_parser.py",
+      "backend/app/main.py",
+      "backend/app/simulation/step_edit_router.py",
+      "backend/tests/geometry/test_docs_information_architecture.py",
+      "backend/tests/semantic_program/test_evaluation_candidate.py",
+      "docs/CODE_INDEX.md",
+      "docs/evaluation/geometry/runs/hybrid-master-backend-replacement/k1-owner-approval.template.json",
+      "docs/evaluation/geometry/runs/hybrid-master-backend-replacement/r1-owner-approval.template.json",
+      "docs/evaluation/geometry/runs/hybrid-master-backend-replacement/s2-owner-approval.template.json",
+      "docs/evaluation/geometry/runs/publication-safety-remediation/publication_exceptions.json",
+      "docs/evaluation/semantic-benchmark/EVALUATION_CANDIDATE.json",
+      "frontend/src/components/AdminWorkspaceView.tsx"
+    ],
+    "ROLLBACK_REFERENCE": "rollback-pre-165-6da4aeb10",
+    "PLANNED_PRE_MERGE_BRANCH": "backup/pre-c165-merge",
+    "EXTERNAL_BACKUP_STATUS": "EXTERNAL_BACKUP_NOT_CONFIGURED"
+  },
+  "mandatory_section_xix_checks": {
+    "wt3_clean_before_run_docs": true,
+    "main_worktree_clean": false,
+    "ownership_conflict_absent": false,
+    "candidate_165_freeze_verify": "PASS",
+    "historical_freezes_verify": "PASS",
+    "cache_identity_verify": "PASS",
+    "model1_artifact_match": true,
+    "model2_artifact_match": true,
+    "gemini_runtime_removal_preserved": true,
+    "adaptive_v5_default_preserved": true,
+    "publication_scanner_head": "BLOCKED",
+    "publication_scanner_origin_main_head": "BLOCKED",
+    "publication_scanner_campaign_range": "PASS",
+    "zero_unhandled_credentials": false,
+    "rollback_references_present": true,
+    "clear_merge_plan_present": true
+  },
+  "blocking_conditions": [
+    {
+      "blocker_id": "BLK-SEC-01",
+      "type": "PUBLICATION_BLOCKED",
+      "detail": "head_tree=BLOCKED (240 pending lines), origin/main..HEAD=BLOCKED (241 violation lines incl. 22 PENDING_OWNER_DECISION incl. backend/.env.example fa87951a8d + unregistered 32ee88c2)."
+    },
+    {
+      "blocker_id": "BLK-OWN-02",
+      "type": "MAIN_WORKTREE_DIRTY_OWNERSHIP_CONFLICT",
+      "detail": "main worktree at <REPO_ROOT> has 61 uncommitted modified/untracked entries from active simulation-sharing-export & admin-ui-polish work; WT3 agent must NOT touch or resolve main's working tree."
+    },
+    {
+      "blocker_id": "BLK-DIV-03",
+      "type": "BRANCH_DIVERGENCE_AND_13_CONFLICTS",
+      "detail": "179 commits WT3 ahead / 69 commits main ahead since 7a9dc97bc; 13 merge-tree conflicts requiring manual semantic reconciliation (no -X ours/-X theirs) + post-merge Section XXIII reassessment."
+    },
+    {
+      "blocker_id": "BLK-BKP-04",
+      "type": "EXTERNAL_BACKUP_NOT_CONFIGURED",
+      "detail": "No Owner-supplied off-host destination for 8.036 GiB model artifacts yet (or separate Owner waiver separating Git integration from external backup)."
+    },
+    {
+      "blocker_id": "BLK-AUTH-05",
+      "type": "MISSING_OWNER_MERGE_AND_PUSH_AUTHORIZATION",
+      "detail": "Step 21 Model 2 V5 default approval does NOT authorize merge to main, push to origin/main, or production deploy."
+    }
+  ],
+  "cicd_auto_deploy_warning": {
+    "vercel_auto_deploy_on_main_push": false,
+    "source_doc": "docs/architecture/VERCEL_FRONTEND_DEPLOYMENT_RUNBOOK.md",
+    "warning": "Pushing to origin/main automatically triggers a Vercel production frontend build/deploy for project hoclieu.tech (Root Directory: frontend, Production Branch: main). Because this mission does NOT authorize production deployment, Owner must explicitly confirm/hold Vercel auto-deploy before any future push authorization."
+  },
+  "section_xx_divergence_compatibility": {
+    "1_existing_publication_approvals": "17 matching Owner approvals synced from 07c7a705c into WT3; 3 main-only approvals (e54d592fab, 326ec938d8, f06775ef68) must be preserved during future merge.",
+    "2_cache_version": "main=158 vs WT3=165 (165:route-d:dyn:3e9d4e050e75). Future merged main adopts CACHE_VERSION=165 cleanly.",
+    "3_runtime_configuration": "WT3 removes Gemini runtime (local-only-scoped, Arm_C_Runtime_Adaptive_V5 default). Note: main still has backend/app/ai/gemini.py & live routing -> merge MUST retain WT3's Gemini removal while keeping main's non-Gemini hardening.",
+    "4_model_artifact_paths": "WT3 adds backend/app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json (bd190eae...) & v3_s1; main has neither.",
+    "5_backend_contracts": "main adds backend/app/observability/{pipeline_profiler.py,single_flight.py}, Phase D.2 perf in registry.py (c8a36bdd7) & parser (84a2675a2); WT3 adds construction/ & typed_fact_next local-native removal. Semantic Identity Warning: merging main's changes in backend/app/main.py, local_geometry_parser.py, registry.py, step_edit_router.py, accounts/router.py will change post-merge measured_system tree hash relative to standalone Candidate 165 -> requires Section XXIII post-merge verification & Full T3 on merged main without mutating historical Candidate 165.",
+    "6_frontend_contracts": "main adds complete auth-otp, AdminWorkspaceView overhaul, simulation-prefetch, responsive polish, and HAS uncommitted simulation-sharing-export work in main worktree (ownership conflict).",
+    "7_database_migrations": "main has new committed migration backend/alembic/versions/c7e3a1f9d2b4_admin_notifications_and_activation_meta.py (WT3 does NOT); main dirty worktree also has uncommitted e1b4c9d7a2f8_add_shared_simulations_table.py.",
+    "8_deployment_configuration": "WT3 adds libgomp1 in backend/Dockerfile, updates docker-compose.yml, removes Google Fonts CDN (ext_cdn=0); BOTH main and WT3 share frontend/vercel.json auto-deploy risk.",
+    "9_authentication_and_authorization": "main hardens single-admin invariants, recovery tokens, logout toast, and RBAC on step_edit_router.py (bdae69438); WT3 fixes AccountRole('admin') on image/extract.",
+    "10_usage_ledger": "No conflict expected once WT3 _cong_luot_thu fix integrates alongside main's single-admin/telemetry updates.",
+    "11_shared_documentation": "CODE_INDEX.md + template files overlap; canonical docs require union reconciliation."
+  },
+  "expected_conflict_resolutions": [
+    {
+      "path": "backend/app/accounts/router.py",
+      "main_change": "Single-admin, Resend/32-bit audit, admin overview telemetry, RBAC/recovery lifecycle",
+      "wt3_change": "AccountRole('admin') fix in _cong_luot_thu & local-native image auth check",
+      "resolution_rule": "Preserve BOTH main's accounts hardening and WT3's AccountRole/local-native guard"
+    },
+    {
+      "path": "backend/app/ai/local_geometry_parser.py",
+      "main_change": "84a2675a2 precompile static regex patterns & remove dynamic compiles",
+      "wt3_change": "Local-native NLU normalizer v4 / parser expansions for D-144 100/100",
+      "resolution_rule": "Carry forward BOTH parser regex precompilation performance gains and WT3 NLU accuracy rules"
+    },
+    {
+      "path": "backend/app/main.py",
+      "main_change": "fc311b237, bc7a43436 single-flight, 3941753d3 DB cache-hit perf, 0b9f8039a pipeline profiler, CACHE_VERSION=158",
+      "wt3_change": "Local-only fail-closed 503 routing, CACHE_VERSION=165, Arm C Model 2 V5 default suffix, Gemini removal",
+      "resolution_rule": "Preserve WT3 CACHE_VERSION=165 & local-only-scoped 503 routing + integrate main single-flight/DB perf/profiler cleanly"
+    },
+    {
+      "path": "backend/app/simulation/step_edit_router.py",
+      "main_change": "bdae69438 RBAC restriction on construction step edit to teachers/administrators",
+      "wt3_change": "Dynamic construction router wiring & safety",
+      "resolution_rule": "Preserve main RBAC enforcement together with WT3 construction router contract"
+    },
+    {
+      "path": "backend/tests/geometry/test_docs_information_architecture.py",
+      "main_change": "5 insertions / 2 deletions",
+      "wt3_change": "12 insertions / 4 deletions",
+      "resolution_rule": "Reconcile both doc test pins after canonical doc sync"
+    },
+    {
+      "path": "backend/tests/semantic_program/test_evaluation_candidate.py",
+      "main_change": "Main D.2 133-file pin update",
+      "wt3_change": "Candidate 165 153-file freeze pin & historical tests",
+      "resolution_rule": "Reconcile to post-merge verified candidate identity (never overwrite historical C165)"
+    },
+    {
+      "path": "docs/CODE_INDEX.md",
+      "main_change": "observability modules added",
+      "wt3_change": "construction + verifier + offline browser scripts added",
+      "resolution_rule": "Keep union of both main observability and WT3 local-native/construction paths"
+    },
+    {
+      "path": "docs/evaluation/geometry/runs/hybrid-master-backend-replacement/k1-owner-approval.template.json",
+      "main_change": "Main candidate template refresh",
+      "wt3_change": "C165 pending template refresh (PENDING_OWNER_DECISION)",
+      "resolution_rule": "Refresh once on merged tree preserving PENDING_OWNER_DECISION"
+    },
+    {
+      "path": "docs/evaluation/geometry/runs/hybrid-master-backend-replacement/r1-owner-approval.template.json",
+      "main_change": "Main candidate template refresh",
+      "wt3_change": "C165 pending template refresh (PENDING_OWNER_DECISION)",
+      "resolution_rule": "Refresh once on merged tree preserving PENDING_OWNER_DECISION"
+    },
+    {
+      "path": "docs/evaluation/geometry/runs/hybrid-master-backend-replacement/s2-owner-approval.template.json",
+      "main_change": "Main candidate template refresh",
+      "wt3_change": "C165 pending template refresh (PENDING_OWNER_DECISION)",
+      "resolution_rule": "Refresh once on merged tree preserving PENDING_OWNER_DECISION"
+    },
+    {
+      "path": "docs/evaluation/geometry/runs/publication-safety-remediation/publication_exceptions.json",
+      "main_change": "33 APPROVED_BY_USER incl. 3 main-only synthetic test approvals (07c7a705c, a3b211370)",
+      "wt3_change": "31 APPROVED_BY_USER (incl. 17 synced from 07c7a705c) + 12 branch-only PENDING + 10 other PENDING",
+      "resolution_rule": "Merge JSON entry union preserving ALL Owner approvals from both sides (incl. OM-ONLY-01..03) and all approved Owner decisions"
+    },
+    {
+      "path": "docs/evaluation/semantic-benchmark/EVALUATION_CANDIDATE.json",
+      "main_change": "Main D.2 CACHE_VERSION 158 freeze (133 files)",
+      "wt3_change": "Candidate 165 CACHE_VERSION 165 freeze (153 files)",
+      "resolution_rule": "Preserve historical Candidate 165 archive; evaluate post-merge measured_system identity cleanly per Section XXIII"
+    },
+    {
+      "path": "frontend/src/components/AdminWorkspaceView.tsx",
+      "main_change": "Full admin UI polish & functional closure (+3900/-1534)",
+      "wt3_change": "3-line local-native/construction UI update",
+      "resolution_rule": "Preserve main's complete AdminWorkspaceView overhaul and re-apply WT3's 3-line adjustment carefully"
+    }
+  ],
+  "local_path_cleanup_pending_decision": {
+    "count": 1,
+    "paths": [
+      "backend/app/simulation/construction/model2_advisor.py"
+    ],
+    "items": [
+      {
+        "path": "backend/app/simulation/construction/model2_advisor.py",
+        "lines": [
+          789,
+          790
+        ],
+        "detail": "Default Needle3 experimental paths (DEFAULT_NEEDLE3_PYTHON, DEFAULT_NEEDLE3_WEIGHTS) reference developer Windows user-profile path; frozen in Candidate 165 (`153` measured files), intentionally NOT modified during release closure to preserve freeze integrity; recommended for env-rel/LOCALAPPDATA cleanup in Session 2 post-merge."
+      }
+    ]
+  }
+}

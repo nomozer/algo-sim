@@ -938,16 +938,14 @@ def finalize_analysis_usage(r: UsageReservation, served: bool) -> None:
                        r.ledger_id, served)
 
 
-def _configured_gemini_model_id() -> str:
-    env_override = os.getenv("GEMINI_MODEL", "").strip()
-    if env_override:
-        return env_override
+def _configured_local_model_id() -> str:
     try:
-        from ..ai import gemini as gemini_mod
+        from ..ai.local_slm_runtime import resolve_local_slm_model_spec
 
-        return str(getattr(gemini_mod, "MODEL", "gemini-2.5-flash") or "gemini-2.5-flash")
+        spec = resolve_local_slm_model_spec(os.getenv("LOCAL_SLM_MODEL") or "v9-active")
+        return str(getattr(spec, "model_id", None) or getattr(spec, "model_key", "qwen3-0.6b-axo-v9-q4_k_m"))
     except Exception:
-        return "gemini-2.5-flash"
+        return "qwen3-0.6b-axo-v9-q4_k_m"
 
 
 def _sum_usage_snapshot(snapshot: dict[str, dict[str, int]] | None) -> dict[str, int]:
@@ -1053,7 +1051,7 @@ def record_analyze_telemetry(
                 role=role_str,
                 outcome=outcome,
                 cached=cached,
-                model_id=_configured_gemini_model_id(),
+                model_id=_configured_local_model_id(),
                 latency_ms=max(0, int(latency_ms)),
                 tokens_measured=tokens_measured,
                 input_tokens=input_tok if tokens_measured else 0,
@@ -2362,33 +2360,35 @@ def admin_overview(caller: Caller = Depends(get_caller)):
     student_count = len(student_users)
     teacher_count = len(teacher_users)
     admin_count = len(admin_users)
-    ai_configured = bool(os.getenv("GEMINI_API_KEY", "").strip())
-    allow_live_ai = os.getenv("ALLOW_LIVE_AI", "1").strip() != "0"
-    configured_model_id = _configured_gemini_model_id()
-    route_mode_env = os.getenv("HYBRID_ROUTE_MODE", "live").strip().lower() or "live"
+    allow_live_ai = False
+    route_mode_env = "local-only-scoped"
+    configured_model_id = _configured_local_model_id()
+    ai_configured = False
     local_slm_ready: bool | None = None
     runtime_diagnostics: dict[str, Any] = {
         "hybridRouteMode": route_mode_env,
         "extractionMode": None,
         "extractionBackend": None,
-        "localOnlyMode": False,
+        "localOnlyMode": True,
         "localParserVersion": None,
         "localParserAvailable": False,
-        "localSlmModel": None,
+        "localSlmModel": configured_model_id,
         "localSlmProvisioned": False,
         "localSlmLoaded": False,
         "engineVersion": None,
         "plannerVersion": None,
         "registryVersion": None,
-        "externalAiProvider": "gemini",
-        "externalAiModel": configured_model_id,
-        "externalAiConfigured": ai_configured,
-        "allowLiveAi": allow_live_ai,
+        "externalAiProvider": None,
+        "externalAiModel": None,
+        "externalAiConfigured": False,
+        "allowLiveAi": False,
     }
     try:
         from ..ai.hybrid_offline import hybrid_route_identity, local_slm_ready_status
         from ..ai import local_slm_runtime as _slm_rt
+        from ..main import hybrid_route_mode
 
+        route_mode_env = hybrid_route_mode()
         local_stat = local_slm_ready_status(os.environ, route_mode_env)
         hybrid_id = hybrid_route_identity(route_mode_env, os.environ)
         existing_rt = getattr(_slm_rt, "_GLOBAL_RUNTIME", None)
@@ -2397,6 +2397,8 @@ def admin_overview(caller: Caller = Depends(get_caller)):
         )
         local_only_mode = bool(hybrid_id.get("local_only"))
         local_slm_ready = bool(local_stat.get("localSlmReady"))
+        ai_configured = local_slm_ready or route_mode_env == "staging-replay"
+        configured_model_id = str(local_stat.get("localSlmModel") or _configured_local_model_id())
         runtime_diagnostics = {
             "hybridRouteMode": str(hybrid_id.get("mode") or route_mode_env),
             "extractionMode": hybrid_id.get("extraction_mode"),
@@ -2410,10 +2412,10 @@ def admin_overview(caller: Caller = Depends(get_caller)):
             "engineVersion": hybrid_id.get("engine_version"),
             "plannerVersion": hybrid_id.get("planner_version"),
             "registryVersion": hybrid_id.get("registry_version"),
-            "externalAiProvider": None if local_only_mode else "gemini",
-            "externalAiModel": None if local_only_mode else str(hybrid_id.get("gemini_model") or configured_model_id),
-            "externalAiConfigured": ai_configured,
-            "allowLiveAi": allow_live_ai,
+            "externalAiProvider": None,
+            "externalAiModel": None,
+            "externalAiConfigured": False,
+            "allowLiveAi": False,
         }
     except Exception:
         local_slm_ready = None

@@ -1,0 +1,23 @@
+{
+ "schema_version": "scene3d-real-user-flow/2",
+ "script": "frontend/scripts/verify-session2-dynamic-construction-e2e.mjs (unchanged in this run)",
+ "backend": "live uvicorn app.main:app, ALLOW_LIVE_AI=0, HYBRID_ROUTE_MODE=live, AXO_DYNAMIC_CONSTRUCTION_MODE=off",
+ "frontend": "fresh npm run build (tsc -b && vite build), dist served to Chromium via Playwright",
+ "modes": {
+  "default_off": {"env": "AXO_MODEL2_ADVISOR_MODE=off, search engine legacy", "receipt": "e2e-default-off/", "flows": "8/8"},
+  "optimized_v3_cstar": {
+   "env": "AXO_CONSTRUCTION_SEARCH_ENGINE=optimized, trained_policy, AXO_MODEL2_POLICY_PATH=models/v3_s1.json, SHA256 pin e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa, FIRST_PLAN_ONLY=1, STALL_EXPANSIONS=20, RESTART=0",
+   "receipt": "e2e-optimized-v3-cstar/",
+   "flows": "8/8",
+   "policy_loaded": true,
+   "model_id": "axo-construction-policy@v3_s1",
+   "policy_calls": 2,
+   "policy_failures": 0,
+   "guidance_switch": "SWITCH_TO_M0_AFTER_FIRST_PLAN",
+   "deterministic_restart": false
+  }
+ },
+ "attempts": "Each mode was run 3 times. Attempt 1 of each mode ran inside a chained command right after the dist build; both exited before writing a report, and their output was not captured (UNDIAGNOSED). Attempts 2 and 3 of each mode were captured and passed 8/8. The receipts in this directory are from attempt 2; attempt 3 logs are in the session scratchpad.",
+ "observed": "Both modes serve a√2 with 3 verified plans for d(SA, BD). Step progression, play/pause, keyboard plan switching with step reset, camera orbit/zoom/reset, /step/select 422 security gate, fail-closed MISSING_PRECONDITION / CONTRADICTORY_CONSTRAINTS and /api/analyze → 503 LIVE_AI_DISABLED all pass. Scene3D only receives plans that passed L0–L4.",
+ "gates": {"SCENE3D_DYNAMIC_STEPS_GATE": "PASS (2/2 captured runs per mode; 1 undiagnosed early exit per mode)", "CONSTRUCTION_ENDPOINT_E2E": "PASS"}
+}

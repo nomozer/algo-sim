@@ -1,0 +1,95 @@
+{
+  "schema_version": "tier-c-offline-browser/1",
+  "tier": "C-offline (real /api/analyze, staging-replay extraction from local-parser payloads, dynamic hook experimental)",
+  "started_at": "2026-11-27T15:15:38.595Z",
+  "backend_boot_ms": 4237,
+  "page_errors": [],
+  "console_errors": [],
+  "cases": [
+    {
+      "text_chars": 138,
+      "http_status": 200,
+      "route_d_status": "SERVED",
+      "answers": {
+        "q1": "2a√5/5"
+      },
+      "plans_attached": 2,
+      "answer_agreement": "EQUIVALENT",
+      "machine_id_leaks": [],
+      "ms": {
+        "submit_to_response": 403,
+        "submit_to_canvas": 711,
+        "submit_to_plan_switcher": 716,
+        "submit_to_usable": 734
+      }
+    },
+    {
+      "text_chars": 121,
+      "http_status": 200,
+      "route_d_status": "SERVED",
+      "answers": {
+        "q1": "a√2"
+      },
+      "plans_attached": 3,
+      "answer_agreement": "EQUIVALENT",
+      "machine_id_leaks": [],
+      "ms": {
+        "submit_to_response": 308,
+        "submit_to_canvas": 564,
+        "submit_to_plan_switcher": 569,
+        "submit_to_usable": 576
+      }
+    },
+    {
+      "text_chars": 122,
+      "http_status": 200,
+      "route_d_status": "SERVED",
+      "answers": {
+        "q1": "cos²=0"
+      },
+      "plans_attached": 1,
+      "answer_agreement": "EQUIVALENT",
+      "machine_id_leaks": [],
+      "ms": {
+        "submit_to_response": 163,
+        "submit_to_canvas": 428,
+        "submit_to_plan_switcher": 428,
+        "submit_to_usable": 430
+      }
+    },
+    {
+      "text_chars": 128,
+      "http_status": 200,
+      "route_d_status": "SERVED",
+      "answers": {
+        "q1": "cos²=1/2"
+      },
+      "plans_attached": 2,
+      "answer_agreement": "EQUIVALENT",
+      "machine_id_leaks": [],
+      "ms": {
+        "submit_to_response": 359,
+        "submit_to_canvas": 513,
+        "submit_to_plan_switcher": 520,
+        "submit_to_usable": 526
+      }
+    },
+    {
+      "text_chars": 130,
+      "http_status": 200,
+      "route_d_status": "SERVED",
+      "answers": {
+        "q1": "cos²=0"
+      },
+      "plans_attached": 1,
+      "answer_agreement": "EQUIVALENT",
+      "machine_id_leaks": [],
+      "ms": {
+        "submit_to_response": 286,
+        "submit_to_canvas": 451,
+        "submit_to_plan_switcher": 451,
+        "submit_to_usable": 453
+      }
+    }
+  ]
+}

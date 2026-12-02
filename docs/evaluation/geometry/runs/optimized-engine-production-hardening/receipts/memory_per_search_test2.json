@@ -1,0 +1,40 @@
+{
+ "splits": [
+  "test2"
+ ],
+ "budget": "full bundle, fixed expansion budget (no clock)",
+ "arms": {
+  "R0_legacy": {
+   "p50_kib": 133.7,
+   "p95_kib": 4376.6,
+   "max_kib": 7882.6,
+   "max_problem": "test2_F14_regular_hex_prism_010",
+   "max_problem_status": "GOAL_VERIFIED",
+   "max_problem_cache_entries": null
+  },
+  "R1": {
+   "p50_kib": 137.1,
+   "p95_kib": 4370.9,
+   "max_kib": 7799.0,
+   "max_problem": "test2_F14_regular_hex_prism_021",
+   "max_problem_status": "SEARCH_RESOURCE_LIMIT",
+   "max_problem_cache_entries": null
+  },
+  "R1_O2": {
+   "p50_kib": 145.7,
+   "p95_kib": 4147.5,
+   "max_kib": 7823.2,
+   "max_problem": "test2_F14_regular_hex_prism_000",
+   "max_problem_status": "GOAL_VERIFIED",
+   "max_problem_cache_entries": 25
+  },
+  "R1_O1_O2": {
+   "p50_kib": 145.7,
+   "p95_kib": 4125.1,
+   "max_kib": 7730.4,
+   "max_problem": "test2_F14_regular_hex_prism_010",
+   "max_problem_status": "GOAL_VERIFIED",
+   "max_problem_cache_entries": 29
+  }
+ }
+}

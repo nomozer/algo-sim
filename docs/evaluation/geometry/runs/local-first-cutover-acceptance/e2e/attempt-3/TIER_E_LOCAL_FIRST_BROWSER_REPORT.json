@@ -1,0 +1,147 @@
+{
+  "schema_version": "tier-e-local-first-browser/1",
+  "tier": "E (real /api/analyze, HYBRID_ROUTE_MODE=local-only-scoped: parser / verified normalizer / real local Model 1, no Gemini key, dynamic hook experimental)",
+  "started_at": "2026-11-28T02:34:35.697Z",
+  "backend_boot_ms": 4833,
+  "page_errors": [],
+  "console_errors": [],
+  "cases": [
+    {
+      "text_chars": 115,
+      "http_status": 200,
+      "route_d_status": "SERVED",
+      "answers": {
+        "q1": "26"
+      },
+      "plans_attached": 1,
+      "answer_agreement": "EQUIVALENT",
+      "machine_id_leaks": [],
+      "ms": {
+        "submit_to_response": 8913,
+        "submit_to_canvas": 9523,
+        "submit_to_plan_switcher": 9523,
+        "submit_to_usable": 9548
+      }
+    },
+    {
+      "text_chars": 115,
+      "http_status": 200,
+      "route_d_status": "SERVED",
+      "answers": {
+        "q1": "36"
+      },
+      "plans_attached": 0,
+      "answer_agreement": null,
+      "machine_id_leaks": [],
+      "ms": {
+        "submit_to_response": 6367,
+        "submit_to_canvas": 6572,
+        "submit_to_plan_switcher": 6572,
+        "submit_to_usable": 6577
+      }
+    },
+    {
+      "text_chars": 90,
+      "http_status": 200,
+      "route_d_status": "SERVED",
+      "answers": {
+        "q1": "2√2"
+      },
+      "plans_attached": 3,
+      "answer_agreement": "EQUIVALENT",
+      "machine_id_leaks": [],
+      "ms": {
+        "submit_to_response": 332,
+        "submit_to_canvas": 611,
+        "submit_to_plan_switcher": 614,
+        "submit_to_usable": 616
+      }
+    },
+    {
+      "text_chars": 118,
+      "http_status": 200,
+      "route_d_status": "SERVED",
+      "answers": {
+        "q1": "3√7"
+      },
+      "plans_attached": 1,
+      "answer_agreement": "EQUIVALENT",
+      "machine_id_leaks": [],
+      "ms": {
+        "submit_to_response": 290,
+        "submit_to_canvas": 490,
+        "submit_to_plan_switcher": 490,
+        "submit_to_usable": 505
+      }
+    },
+    {
+      "text_chars": 98,
+      "http_status": 200,
+      "route_d_status": "SERVED",
+      "answers": {
+        "q1": "cos²=3/4"
+      },
+      "plans_attached": 2,
+      "answer_agreement": "EQUIVALENT",
+      "machine_id_leaks": [],
+      "ms": {
+        "submit_to_response": 510,
+        "submit_to_canvas": 794,
+        "submit_to_plan_switcher": 801,
+        "submit_to_usable": 807
+      }
+    },
+    {
+      "text_chars": 140,
+      "http_status": 200,
+      "route_d_status": "SERVED",
+      "answers": {
+        "q1": "3"
+      },
+      "plans_attached": 2,
+      "answer_agreement": "EQUIVALENT",
+      "machine_id_leaks": [],
+      "ms": {
+        "submit_to_response": 465,
+        "submit_to_canvas": 669,
+        "submit_to_plan_switcher": 672,
+        "submit_to_usable": 680
+      }
+    },
+    {
+      "text_chars": 125,
+      "http_status": 200,
+      "route_d_status": "SERVED",
+      "answers": {
+        "q1": "10",
+        "q2": "8√2"
+      },
+      "plans_attached": 1,
+      "answer_agreement": "EQUIVALENT",
+      "machine_id_leaks": [],
+      "ms": {
+        "submit_to_response": 412,
+        "submit_to_canvas": 613,
+        "submit_to_plan_switcher": 613,
+        "submit_to_usable": 621
+      }
+    },
+    {
+      "text_chars": 117,
+      "http_status": 200,
+      "route_d_status": "SERVED",
+      "answers": {
+        "q1": "3"
+      },
+      "plans_attached": 2,
+      "answer_agreement": "EQUIVALENT",
+      "machine_id_leaks": [],
+      "ms": {
+        "submit_to_response": 534,
+        "submit_to_canvas": 713,
+        "submit_to_plan_switcher": 716,
+        "submit_to_usable": 720
+      }
+    }
+  ]
+}

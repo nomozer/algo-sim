@@ -1,0 +1,17 @@
+{
+  "schema_version": "axo-remote-push-receipt/1",
+  "generated_at_utc": "2026-12-01T14:35:37Z",
+  "remote_main_published": false,
+  "status": "NOT_AUTHORIZED",
+  "origin_url": "https://github.com/nomozer/algo-sim.git",
+  "origin_main_sha": "eb46ce6492e4354e53b1b8cc526a3de67d6d02e7",
+  "local_main_sha": "d5db916ebe3b5d919afa616beafeafb4c66497d2",
+  "main_worktree_dirty_entries_count": 59,
+  "vercel_deployment_boundary": {
+    "VERCEL_DEPLOYMENT_BOUNDARY_RESOLVED": false,
+    "vercel_cli_installed": false,
+    "dot_vercel_present": false,
+    "contradiction_note": "Prior candidate-165-release-security-main-integration JSON reported vercel_auto_deploy_on_main_push=false while its own warning block and docs/architecture/VERCEL_FRONTEND_DEPLOYMENT_RUNBOOK.md warn that `git push origin main` triggers automatic Vercel production deploy for project `hoclieu.tech`. Because live Vercel dashboard Git/Auto-Deploy settings cannot be verified offline, this boundary stays UNRESOLVED.",
+    "required_owner_action": "Verify live Vercel dashboard settings for `hoclieu.tech` and confirm hold/coordination before authorizing any future `git push origin main`."
+  }
+}

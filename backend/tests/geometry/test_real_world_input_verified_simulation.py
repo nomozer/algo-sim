@@ -25,7 +25,7 @@ from PIL import Image, ImageDraw
 
 from app import main as M
 from app.ai import adaptive_input_router as AIR
-from app.ai.hybrid_offline import prepare_local_first_hybrid, resolve_hybrid_gemini_model
+from app.ai.hybrid_offline import prepare_local_slm_v9_hybrid
 from app.ingestion import local_ocr as LO
 from app.ingestion import local_ocr_worker as LW
 from app.ingestion import ocr_reconcile as OR
@@ -256,8 +256,8 @@ def test_confirmation_provenance_edited_cache_key_and_144_invalidation(monkeypat
     assert prov_edited["counted_as_unmodified_auto_ocr"] is False
 
     # 2. Distinct confirmed versions produce distinct Route D cache keys and distinct verified scenes/answers.
-    k_draft = prepare_local_first_hybrid(draft_text, model=resolve_hybrid_gemini_model()).cache_key
-    k_edit = prepare_local_first_hybrid(confirmed_edited_text, model=resolve_hybrid_gemini_model()).cache_key
+    k_draft = prepare_local_slm_v9_hybrid(draft_text, mode_tag="local-only-scoped").cache_key
+    k_edit = prepare_local_slm_v9_hybrid(confirmed_edited_text, mode_tag="local-only-scoped").cache_key
     assert k_draft != k_edit
 
     # 3. Stale 143:route-d SQLite row MUST miss and rebuild under 144:route-d.
@@ -287,7 +287,7 @@ def test_confirmation_provenance_edited_cache_key_and_144_invalidation(monkeypat
         )
         s.commit()
 
-    monkeypatch.setenv("HYBRID_ROUTE_MODE", "local-first")
+    monkeypatch.delenv("HYBRID_ROUTE_MODE", raising=False)
     monkeypatch.setenv("ALLOW_LIVE_AI", "0")
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     try:

@@ -1,0 +1,392 @@
+{
+  "schema_version": "axo-publication-payload-audit/1",
+  "generated_at_utc": "2026-12-01T11:54:53Z",
+  "head_commit": "a52dbc20c2d980ae4e91206166cb301bf1c765c3",
+  "diff_scopes": {
+    "origin_main_to_HEAD": {
+      "shortstat": "1972 files changed, 753989 insertions(+), 57138 deletions(-)",
+      "changed_files_count": 1972,
+      "unique_new_blobs": 1716,
+      "total_uncompressed_blob_bytes": 116320311,
+      "total_uncompressed_blob_mib": 110.93
+    },
+    "main_triple_dot_HEAD": {
+      "shortstat": "1575 files changed, 749710 insertions(+), 2925 deletions(-)"
+    }
+  },
+  "hosting_and_git_lfs_assessment": {
+    "largest_single_blob": {
+      "size_bytes": 1302509,
+      "size_mib": 1.242,
+      "blob": "dfdd93980ee5910491d2015731e49042033aeb74",
+      "path": "docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/receipts/experience_trajectories_96_attributed.jsonl"
+    },
+    "top_20_largest_blobs": [
+      {
+        "size_bytes": 1302509,
+        "size_mib": 1.242,
+        "blob": "dfdd93980ee5910491d2015731e49042033aeb74",
+        "path": "docs/evaluation/geometry/runs/session2-final-evidence-reconciliation/receipts/experience_trajectories_96_attributed.jsonl"
+      },
+      {
+        "size_bytes": 1108031,
+        "size_mib": 1.057,
+        "blob": "c02b3906dd967e0c4bd4fbc71342dc52561e156d",
+        "path": "frontend/src/simulations/domains/geometry/scene3d-semantic-policy.ts"
+      },
+      {
+        "size_bytes": 1020705,
+        "size_mib": 0.973,
+        "blob": "040dd3dba7bbf9605e4a3e5d530758a1c5be383c",
+        "path": "docs/CODE_INDEX.md"
+      },
+      {
+        "size_bytes": 1018201,
+        "size_mib": 0.971,
+        "blob": "5065d2a4cecb160a64d26904566df896d97ba519",
+        "path": "docs/CODE_INDEX.md"
+      },
+      {
+        "size_bytes": 1016850,
+        "size_mib": 0.97,
+        "blob": "82de7dcf9e900dc2dcfacc6141ab676eba47dcc4",
+        "path": "docs/CODE_INDEX.md"
+      },
+      {
+        "size_bytes": 1015772,
+        "size_mib": 0.969,
+        "blob": "e6b5d9bd90617436d5df2d766ac8f048b3e87139",
+        "path": "docs/CODE_INDEX.md"
+      },
+      {
+        "size_bytes": 1015069,
+        "size_mib": 0.968,
+        "blob": "6cbbab8e50556bde6db03fad866208d6c205b3d0",
+        "path": "docs/CODE_INDEX.md"
+      },
+      {
+        "size_bytes": 1013991,
+        "size_mib": 0.967,
+        "blob": "9be97366ad29864ade75496f7d5877abbeecf720",
+        "path": "docs/CODE_INDEX.md"
+      },
+      {
+        "size_bytes": 1012896,
+        "size_mib": 0.966,
+        "blob": "4ee1ed777d77d839373c54665d0482bfb80428cb",
+        "path": "docs/CODE_INDEX.md"
+      },
+      {
+        "size_bytes": 1011983,
+        "size_mib": 0.965,
+        "blob": "79a0700533c0c9c4cc7882e1a8eac6d8f06e3071",
+        "path": "docs/CODE_INDEX.md"
+      },
+      {
+        "size_bytes": 1011392,
+        "size_mib": 0.965,
+        "blob": "601328dadaa1f0ce8c365dabe37b2bdd2eb6765a",
+        "path": "docs/CODE_INDEX.md"
+      },
+      {
+        "size_bytes": 1010773,
+        "size_mib": 0.964,
+        "blob": "45abe0e153fcc516e35ed00526d76fe20b0be3bf",
+        "path": "docs/CODE_INDEX.md"
+      },
+      {
+        "size_bytes": 1010242,
+        "size_mib": 0.963,
+        "blob": "c414552ace346f0930c44d6407422fd2ebf747ae",
+        "path": "docs/CODE_INDEX.md"
+      },
+      {
+        "size_bytes": 1009628,
+        "size_mib": 0.963,
+        "blob": "a291bb8c1a0022ab1d3d0e7de69a8bede3a7249d",
+        "path": "docs/CODE_INDEX.md"
+      },
+      {
+        "size_bytes": 1009225,
+        "size_mib": 0.962,
+        "blob": "58651862bc74010e161b39026b76822602d81d67",
+        "path": "docs/CODE_INDEX.md"
+      },
+      {
+        "size_bytes": 1007821,
+        "size_mib": 0.961,
+        "blob": "229f5290504ce5955d71682bae884886f62cf8c7",
+        "path": "docs/CODE_INDEX.md"
+      },
+      {
+        "size_bytes": 1005665,
+        "size_mib": 0.959,
+        "blob": "0aa5da2d62c841b1bcc1b5100ea006995a6d8cbb",
+        "path": "docs/CODE_INDEX.md"
+      },
+      {
+        "size_bytes": 1003749,
+        "size_mib": 0.957,
+        "blob": "69e1c77fc940a42547a8bc299253558aedfbbbe0",
+        "path": "docs/CODE_INDEX.md"
+      },
+      {
+        "size_bytes": 1002282,
+        "size_mib": 0.956,
+        "blob": "cc252ba0da544ed5ebbfd4ad7a850b7f65d7b587",
+        "path": "docs/CODE_INDEX.md"
+      },
+      {
+        "size_bytes": 1002055,
+        "size_mib": 0.956,
+        "blob": "a15173f2fcae12ac02b3c22c702adcf22808cc1c",
+        "path": "docs/CODE_INDEX.md"
+      }
+    ],
+    "github_warning_limit_bytes": 52428800,
+    "github_hard_limit_bytes": 104857600,
+    "exceeds_or_approaches_limit": false,
+    "git_lfs_required": false,
+    "git_lfs_enabled_by_agent": false,
+    "top_extensions_by_bytes": [
+      {
+        "ext": ".md",
+        "count": 301,
+        "bytes": 63102936,
+        "mib": 60.18
+      },
+      {
+        "ext": ".py",
+        "count": 512,
+        "bytes": 25577475,
+        "mib": 24.39
+      },
+      {
+        "ext": ".json",
+        "count": 726,
+        "bytes": 18794266,
+        "mib": 17.92
+      },
+      {
+        "ext": ".jsonl",
+        "count": 12,
+        "bytes": 2411057,
+        "mib": 2.3
+      },
+      {
+        "ext": ".png",
+        "count": 16,
+        "bytes": 2073693,
+        "mib": 1.98
+      },
+      {
+        "ext": ".ts",
+        "count": 5,
+        "bytes": 1307479,
+        "mib": 1.25
+      },
+      {
+        "ext": ".tsx",
+        "count": 21,
+        "bytes": 1134705,
+        "mib": 1.08
+      },
+      {
+        "ext": ".log",
+        "count": 78,
+        "bytes": 888159,
+        "mib": 0.85
+      },
+      {
+        "ext": ".css",
+        "count": 1,
+        "bytes": 539225,
+        "mib": 0.51
+      },
+      {
+        "ext": ".mjs",
+        "count": 19,
+        "bytes": 432240,
+        "mib": 0.41
+      },
+      {
+        "ext": ".yml",
+        "count": 3,
+        "bytes": 16953,
+        "mib": 0.02
+      },
+      {
+        "ext": ".example",
+        "count": 3,
+        "bytes": 11738,
+        "mib": 0.01
+      },
+      {
+        "ext": ".ps1",
+        "count": 1,
+        "bytes": 8605,
+        "mib": 0.01
+      },
+      {
+        "ext": "(no_ext)",
+        "count": 4,
+        "bytes": 4688,
+        "mib": 0.0
+      },
+      {
+        "ext": ".sh",
+        "count": 3,
+        "bytes": 4537,
+        "mib": 0.0
+      }
+    ]
+  },
+  "prohibited_artifact_checks": {
+    "tracked_but_gitignored_files": [],
+    "binary_model_weights_or_archives_or_dbs_in_diff": [],
+    "docker_images_in_git": 0,
+    "model1_gguf_weights_in_git": false,
+    "local_runtime_cache_in_git": false
+  },
+  "nine_category_classification_origin_main_to_HEAD": {
+    "PRODUCT_SOURCE": {
+      "count": 175,
+      "samples": [
+        ".gitattributes",
+        "backend/.env.example",
+        "backend/Dockerfile",
+        "backend/Dockerfile.model1",
+        "backend/alembic/versions/c7e3a1f9d2b4_admin_notifications_and_activation_meta.py",
+        "backend/app/accounts/email_templates.py",
+        "backend/app/accounts/mailer.py",
+        "backend/app/accounts/policy.py",
+        "backend/app/accounts/router.py",
+        "backend/app/accounts/service.py",
+        "backend/app/accounts/tokens.py",
+        "backend/app/ai/_cached_regex.py",
+        "backend/app/ai/adapter4_route.py",
+        "backend/app/ai/adaptive_input_router.py",
+        "backend/app/ai/api_budget.py"
+      ]
+    },
+    "REQUIRED_RUNTIME_ARTIFACT": {
+      "count": 2,
+      "paths": [
+        "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-v3_s1.json",
+        "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json"
+      ],
+      "note": "Shipped Model 2 V5 policy JSON (35.8 KiB) + preserved legacy fail-closed V3_S1 JSON (6.5 KiB); no binary weights."
+    },
+    "RESEARCH_REPRODUCIBILITY_EVIDENCE": {
+      "count": 1032,
+      "samples": [
+        "backend/scripts/audit_publication_security_reaudit.py",
+        "backend/scripts/benchmark_model2_advisors.py",
+        "backend/scripts/benchmark_model2_fair_comparison.py",
+        "backend/scripts/phase9_model2_research.py",
+        "docs/evaluation/geometry/runs/axo-coordinated-integration-candidate159/CACHE_AND_FREEZE_INTEGRITY.json",
+        "docs/evaluation/geometry/runs/axo-coordinated-integration-candidate159/CANDIDATE_FINAL_IDENTITY.json",
+        "docs/evaluation/geometry/runs/axo-coordinated-integration-candidate159/FINAL_INTEGRATION_REPORT.md",
+        "docs/evaluation/geometry/runs/axo-coordinated-integration-candidate159/FULL_T3_REGRESSION_RECEIPTS.json",
+        "docs/evaluation/geometry/runs/axo-coordinated-integration-candidate159/INDEPENDENT_ACCEPTANCE_STATUS.json",
+        "docs/evaluation/geometry/runs/axo-coordinated-integration-candidate159/INTEGRATED_ARCHITECTURE_REPORT.md"
+      ],
+      "note": "Includes Candidate 160-165 reports, Prospective-75, Prospective-24, 12 Scientific Execution Traces, experience_trajectories_96_attributed.jsonl (1.24 MiB), datasets & benchmark harnesses."
+    },
+    "HISTORICAL_EVIDENCE": {
+      "count": 613,
+      "samples": [
+        "docs/evaluation/geometry/runs/admin-ui-functional-closure/FINAL_ACCEPTANCE_REPORT.md",
+        "docs/evaluation/geometry/runs/admin-ui-functional-closure/RUN.json",
+        "docs/evaluation/geometry/runs/admin-ui-functional-closure/candidate_lineage.json",
+        "docs/evaluation/geometry/runs/admin-ui-functional-closure/docker_provenance_receipt.json",
+        "docs/evaluation/geometry/runs/admin-ui-functional-closure/e2e_closure_receipt.json",
+        "docs/evaluation/geometry/runs/admin-ui-functional-closure/production_verification.json",
+        "docs/evaluation/geometry/runs/admin-ui-functional-closure/screenshots/after/accounts_desktop_1440.png",
+        "docs/evaluation/geometry/runs/admin-ui-functional-closure/screenshots/after/accounts_mobile_390.png",
+        "docs/evaluation/geometry/runs/admin-ui-functional-closure/screenshots/after/analytics_desktop_1440.png",
+        "docs/evaluation/geometry/runs/admin-ui-functional-closure/screenshots/after/audit_desktop_1440.png"
+      ],
+      "note": "Preserves Candidate 160-165 history, Gemini benchmark history, Model 1 V7/V9 & Model 2 V1-V5 reports, negative results, and deleted/moved older docs."
+    },
+    "REQUIRED_TEST_FIXTURE": {
+      "count": 149,
+      "samples": [
+        "backend/tests/cache_policy.py",
+        "backend/tests/geometry/test_adaptive_input_router.py",
+        "backend/tests/geometry/test_ai_function_route.py",
+        "backend/tests/geometry/test_answer_equivalence.py",
+        "backend/tests/geometry/test_construction_admission.py",
+        "backend/tests/geometry/test_construction_goal_sensitivity_and_scene3d_quality.py",
+        "backend/tests/geometry/test_construction_import_side_effects.py",
+        "backend/tests/geometry/test_construction_learner_text_primes.py",
+        "backend/tests/geometry/test_construction_policy.py",
+        "backend/tests/geometry/test_construction_registry_and_hn11.py"
+      ]
+    },
+    "GENERATED_REDUNDANT_ARTIFACT": {
+      "count": 0,
+      "note": "No temporary cache/build outputs tracked; historical INVALID_ log in optimized-engine-final-runtime-closure kept intentionally under HISTORICAL_EVIDENCE per audit provenance rule."
+    },
+    "PRIVATE_OR_SENSITIVE_DATA": {
+      "count": 0,
+      "real_personal_pii_emails": 0,
+      "distinct_synthetic_or_project_emails_scanned": 63,
+      "sample_domains_verified_synthetic": [
+        "example.test",
+        "algosim.edu.vn",
+        "axo.edu.vn",
+        "truong.edu.vn",
+        "hoclieu.tech",
+        "vidu.vn",
+        "thpt-chu-van-an.edu.vn (test fixture)"
+      ]
+    },
+    "LOCAL_ONLY_ARTIFACT": {
+      "count": 0,
+      "note": "All GGUFs, HuggingFace base weights, LoRA safetensors, llama.cpp binaries/archives, and model2-policy research stores stay strictly outside Git under %LOCALAPPDATA%\\axo-slm."
+    },
+    "REQUIRES_OWNER_DECISION": {
+      "count": 1,
+      "paths": [
+        "backend/app/simulation/construction/model2_advisor.py"
+      ],
+      "items": [
+        {
+          "path": "backend/app/simulation/construction/model2_advisor.py",
+          "lines": [
+            789,
+            790
+          ],
+          "detail": "Default Needle3 experimental paths (DEFAULT_NEEDLE3_PYTHON, DEFAULT_NEEDLE3_WEIGHTS) reference developer Windows user-profile path; frozen in Candidate 165 (`153` measured files), intentionally NOT modified during release closure to preserve freeze integrity; recommended for env-rel/LOCALAPPDATA cleanup in Session 2 post-merge."
+        }
+      ]
+    }
+  },
+  "local_machine_path_disclosure": {
+    "total_files_with_local_machine_path_strings": 230,
+    "product_and_script_files_outside_docs": {
+      "backend/app/simulation/construction/model2_advisor.py": 2,
+      "backend/scripts/audit_publication_security_reaudit.py": 1,
+      "backend/scripts/benchmark_model2_advisors.py": 4,
+      "backend/scripts/benchmark_model2_fair_comparison.py": 3,
+      "backend/scripts/phase9_model2_research.py": 1
+    },
+    "docs_evaluation_files_count": 225,
+    "assessment": "No credentials in local machine path references; frozen Candidate 165 source file model2_advisor.py:789-790 deferred for Owner disposition post-merge so freeze tree_hash remains intact. Research scripts & historical reports preserved without mass doc rewrite."
+  },
+  "third_party_license_check": {
+    "license_files_outside_docs_in_diff": [],
+    "model1_base_weights_license": "Qwen3-0.6B Apache-2.0 (kept outside Git in %LOCALAPPDATA%\\axo-slm\\base_hf\\Qwen3-0.6B\\LICENSE; Model 1 Q4_K_M GGUFs kept outside Git).",
+    "model2_v5_policy_license": "AXO original JSON artifact (backend/app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json); stdlib inference only."
+  },
+  "historical_research_preservation_verified": {
+    "candidate_160_to_165_evidence": true,
+    "model1_v7_v9_results": true,
+    "model2_v1_to_v5_results": true,
+    "corrective_learning_datasets_and_negative_results": true,
+    "gemini_benchmark_history_preserved_without_runtime_dep": true,
+    "scientific_execution_traces_12": true,
+    "independent_h1_validation_protocol": true
+  }
+}

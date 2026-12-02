@@ -1,0 +1,1336 @@
+{
+  "schema_version": "axo-exact-publication-disposition-ledger/1",
+  "generated_at_utc": "2026-12-01T14:35:37Z",
+  "integration_commit": "b1fda9e30b4b722fa80774cf8b4b1922463cdcdb",
+  "auto_approvals_performed": 0,
+  "summary": {
+    "total_canonical_entries": 57,
+    "owner_decision_counts": {
+      "PENDING_OWNER_DECISION": 22,
+      "APPROVED_BY_USER": 34,
+      "UNREGISTERED_REQUIRES_OWNER_DECISION": 1
+    },
+    "approval_provenance_counts": {
+      "PENDING_OWNER_DECISION": 22,
+      "SYNCED_EXACT_FROM_ORIGIN_MAIN_07C7A705C": 19,
+      "PRE_EXISTING_WT3_APPROVED": 14,
+      "PRESERVED_FROM_MAIN_D5DB916EB": 1,
+      "UNREGISTERED_HISTORICAL_BLOB": 1
+    },
+    "classification_counts": {
+      "NON_SECRET_FALSE_POSITIVE": 31,
+      "UNKNOWN_REQUIRES_OWNER": 1,
+      "SYNTHETIC_TEST_CREDENTIAL": 21,
+      "APPROVED_IN_REGISTRY": 3,
+      "SYNTHETIC_TEST_CREDENTIAL_PENDING": 1
+    },
+    "alias_reconciliation_note": "CANON-PUB-002 (backend/.env.example::fa87951a8d6b5c443af9c40bd0c064f0e85d9638, sha256=c9a3508e38cf49fb13aa8e975b607b8b4854a391663624b7c372cce0b6f830a8) unifies legacy aliases PUB-002 and PUB-016 into one canonical record; remains PENDING_OWNER_DECISION with classification UNKNOWN_REQUIRES_OWNER."
+  },
+  "records": [
+    {
+      "canonical_key": "docs/evaluation/geometry/runs/backend-hybrid-contract-unification/verification/geometry-dir-first-run-before-fixes.log::8a515fef0e1537c03f8abcc2dc533e88704f164f",
+      "canonical_id": "CANON-PUB-001",
+      "path": "docs/evaluation/geometry/runs/backend-hybrid-contract-unification/verification/geometry-dir-first-run-before-fixes.log",
+      "full_git_blob_hash": "8a515fef0e1537c03f8abcc2dc533e88704f164f",
+      "content_sha256": "3f7586fbf91d8d9b8d059c635fdfb858d7ade4950b5337d66a06bf5afaa9cf69",
+      "size_bytes": 39965,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+      "exception_scope": "HISTORY_ONLY",
+      "already_public_on_origin_main": false,
+      "first_commit": "77f7aaf7ae027e2ff7b6bc9f14aee38a785ce6fb",
+      "first_commit_date": "2026-10-23T11:43:40+07:00",
+      "owner_decision": "PENDING_OWNER_DECISION",
+      "approval_provenance": "PENDING_OWNER_DECISION",
+      "legacy_finding_id_aliases": [
+        "PUB-001"
+      ],
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "recommended_disposition": "PROPOSE_EXACT_SCOPED_EXCEPTION"
+    },
+    {
+      "canonical_key": "backend/.env.example::fa87951a8d6b5c443af9c40bd0c064f0e85d9638",
+      "canonical_id": "CANON-PUB-002",
+      "path": "backend/.env.example",
+      "full_git_blob_hash": "fa87951a8d6b5c443af9c40bd0c064f0e85d9638",
+      "content_sha256": "c9a3508e38cf49fb13aa8e975b607b8b4854a391663624b7c372cce0b6f830a8",
+      "size_bytes": 480,
+      "triggered_rules": [
+        "SECRET_ASSIGNMENT"
+      ],
+      "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+      "exception_scope": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "first_commit": "0621910084d26b43de857f8dda230d4c8a2fe7a1",
+      "first_commit_date": "2026-07-13T01:18:52+07:00",
+      "owner_decision": "PENDING_OWNER_DECISION",
+      "approval_provenance": "PENDING_OWNER_DECISION",
+      "legacy_finding_id_aliases": [
+        "PUB-002",
+        "PUB-016"
+      ],
+      "classification": "UNKNOWN_REQUIRES_OWNER",
+      "recommended_disposition": "REQUIRES_OWNER_VERIFICATION"
+    },
+    {
+      "canonical_key": "backend/tests/conftest_classroom.py::1a16c593f14ec5c49c3d9eae52afb717e672fa05",
+      "canonical_id": "CANON-PUB-003",
+      "path": "backend/tests/conftest_classroom.py",
+      "full_git_blob_hash": "1a16c593f14ec5c49c3d9eae52afb717e672fa05",
+      "content_sha256": "fde1af1e16cc3e254f5bc53313b90b9bcc03987de7fbb76d3bc697181f0877d0",
+      "size_bytes": 3504,
+      "triggered_rules": [
+        "HARDCODED_PASSWORD"
+      ],
+      "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+      "exception_scope": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "first_commit": "b38ef482b5424c82b0c5d7f1e8a5e8ca25e872b2",
+      "first_commit_date": "2026-08-13T15:36:16+07:00",
+      "owner_decision": "PENDING_OWNER_DECISION",
+      "approval_provenance": "PENDING_OWNER_DECISION",
+      "legacy_finding_id_aliases": [
+        "PUB-003"
+      ],
+      "classification": "SYNTHETIC_TEST_CREDENTIAL",
+      "recommended_disposition": "PROPOSE_EXACT_SCOPED_EXCEPTION"
+    },
+    {
+      "canonical_key": "backend/tests/geometry/test_docs_information_architecture.py::0fe9b1fd883e507856cf5ad227e19c382210f9b7",
+      "canonical_id": "CANON-PUB-004",
+      "path": "backend/tests/geometry/test_docs_information_architecture.py",
+      "full_git_blob_hash": "0fe9b1fd883e507856cf5ad227e19c382210f9b7",
+      "content_sha256": "24abec8f85093eaa428099e90795321d6f6c7878e97d50076972a11a26f26624",
+      "size_bytes": 19719,
+      "triggered_rules": [
+        "GOOGLE_API_KEY"
+      ],
+      "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+      "exception_scope": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "first_commit": "34c36872d70245a8f294e4ca9cbf5a975990914a",
+      "first_commit_date": "2026-09-22T14:03:20+07:00",
+      "owner_decision": "PENDING_OWNER_DECISION",
+      "approval_provenance": "PENDING_OWNER_DECISION",
+      "legacy_finding_id_aliases": [
+        "PUB-004"
+      ],
+      "classification": "SYNTHETIC_TEST_CREDENTIAL",
+      "recommended_disposition": "PROPOSE_EXACT_SCOPED_EXCEPTION"
+    },
+    {
+      "canonical_key": "backend/tests/geometry/test_multicase_benchmark.py::454e1f9ae10ee60dbca86fd71f6d74eb73bd9d77",
+      "canonical_id": "CANON-PUB-005",
+      "path": "backend/tests/geometry/test_multicase_benchmark.py",
+      "full_git_blob_hash": "454e1f9ae10ee60dbca86fd71f6d74eb73bd9d77",
+      "content_sha256": "270466d23ba2606b9800cbf35191b3ea7480353f2de023974675bbe82348cbac",
+      "size_bytes": 23595,
+      "triggered_rules": [
+        "GOOGLE_API_KEY"
+      ],
+      "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+      "exception_scope": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "first_commit": "1f0b645f48526f7e7ca3f52ba2935d2620effcb2",
+      "first_commit_date": "2026-09-21T14:09:19+07:00",
+      "owner_decision": "PENDING_OWNER_DECISION",
+      "approval_provenance": "PENDING_OWNER_DECISION",
+      "legacy_finding_id_aliases": [
+        "PUB-005"
+      ],
+      "classification": "SYNTHETIC_TEST_CREDENTIAL",
+      "recommended_disposition": "PROPOSE_EXACT_SCOPED_EXCEPTION"
+    },
+    {
+      "canonical_key": "backend/tests/geometry/test_structured_relation_analyze_live_runner.py::59a92e47b766f9d75353eec1019f24d86cd64dc5",
+      "canonical_id": "CANON-PUB-006",
+      "path": "backend/tests/geometry/test_structured_relation_analyze_live_runner.py",
+      "full_git_blob_hash": "59a92e47b766f9d75353eec1019f24d86cd64dc5",
+      "content_sha256": "d10588dd87ebaf235bde9318c807e694e7c7e09d01efc3a797ec04ac95cf94f6",
+      "size_bytes": 18888,
+      "triggered_rules": [
+        "GOOGLE_API_KEY"
+      ],
+      "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+      "exception_scope": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "first_commit": "44d5244d856a83ecef10e9b4c00515ad149ba15b",
+      "first_commit_date": "2026-09-21T08:13:59+07:00",
+      "owner_decision": "PENDING_OWNER_DECISION",
+      "approval_provenance": "PENDING_OWNER_DECISION",
+      "legacy_finding_id_aliases": [
+        "PUB-006"
+      ],
+      "classification": "SYNTHETIC_TEST_CREDENTIAL",
+      "recommended_disposition": "PROPOSE_EXACT_SCOPED_EXCEPTION"
+    },
+    {
+      "canonical_key": "backend/tests/geometry/test_structured_relation_revalidation.py::a46e4d510dfe483cf39732727a38c114a5637a41",
+      "canonical_id": "CANON-PUB-007",
+      "path": "backend/tests/geometry/test_structured_relation_revalidation.py",
+      "full_git_blob_hash": "a46e4d510dfe483cf39732727a38c114a5637a41",
+      "content_sha256": "91743a992e6c896633c8c9d18ad6e492cb8eff8445f9e42ee679064df8139610",
+      "size_bytes": 15184,
+      "triggered_rules": [
+        "GOOGLE_API_KEY"
+      ],
+      "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+      "exception_scope": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "first_commit": "616397697d8d7cb9ca6d3fa4cedd909abee24006",
+      "first_commit_date": "2026-09-21T13:19:47+07:00",
+      "owner_decision": "PENDING_OWNER_DECISION",
+      "approval_provenance": "PENDING_OWNER_DECISION",
+      "legacy_finding_id_aliases": [
+        "PUB-007"
+      ],
+      "classification": "SYNTHETIC_TEST_CREDENTIAL",
+      "recommended_disposition": "PROPOSE_EXACT_SCOPED_EXCEPTION"
+    },
+    {
+      "canonical_key": "backend/tests/test_auth_api.py::60bbfa275bc62fbc30310b80134152dec02e48f5",
+      "canonical_id": "CANON-PUB-008",
+      "path": "backend/tests/test_auth_api.py",
+      "full_git_blob_hash": "60bbfa275bc62fbc30310b80134152dec02e48f5",
+      "content_sha256": "fd383b1a6e87a461180cf1d76a419d2d7cc80a5b49c7fb9d00939c98d1acd540",
+      "size_bytes": 10197,
+      "triggered_rules": [
+        "HARDCODED_PASSWORD"
+      ],
+      "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+      "exception_scope": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "first_commit": "b38ef482b5424c82b0c5d7f1e8a5e8ca25e872b2",
+      "first_commit_date": "2026-08-13T15:36:16+07:00",
+      "owner_decision": "PENDING_OWNER_DECISION",
+      "approval_provenance": "PENDING_OWNER_DECISION",
+      "legacy_finding_id_aliases": [
+        "PUB-008"
+      ],
+      "classification": "SYNTHETIC_TEST_CREDENTIAL",
+      "recommended_disposition": "PROPOSE_EXACT_SCOPED_EXCEPTION"
+    },
+    {
+      "canonical_key": "backend/tests/test_curved_acceptance_manifest.py::a8143fce1ad21a3a90d737ec08a415e3ac01cd51",
+      "canonical_id": "CANON-PUB-009",
+      "path": "backend/tests/test_curved_acceptance_manifest.py",
+      "full_git_blob_hash": "a8143fce1ad21a3a90d737ec08a415e3ac01cd51",
+      "content_sha256": "78628af245ea4ed811d3f9c4f7bee0204d5c943d5e85ec2412a12536ca3cbff7",
+      "size_bytes": 20910,
+      "triggered_rules": [
+        "GOOGLE_API_KEY"
+      ],
+      "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+      "exception_scope": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "first_commit": "67e11671ea059cd9ee931857f4ba2869e4367050",
+      "first_commit_date": "2026-10-08T03:35:19+07:00",
+      "owner_decision": "PENDING_OWNER_DECISION",
+      "approval_provenance": "PENDING_OWNER_DECISION",
+      "legacy_finding_id_aliases": [
+        "PUB-009"
+      ],
+      "classification": "SYNTHETIC_TEST_CREDENTIAL",
+      "recommended_disposition": "PROPOSE_EXACT_SCOPED_EXCEPTION"
+    },
+    {
+      "canonical_key": "backend/tests/test_dev_backend_launcher.py::5aa9000c8647a4c9234fdc896de5b00c022f69e6",
+      "canonical_id": "CANON-PUB-010",
+      "path": "backend/tests/test_dev_backend_launcher.py",
+      "full_git_blob_hash": "5aa9000c8647a4c9234fdc896de5b00c022f69e6",
+      "content_sha256": "08c5f6e9ada5942b8ed5c85ae92cfb8215d54f7df9f513e8d9446025121deab0",
+      "size_bytes": 23101,
+      "triggered_rules": [
+        "BEARER_TOKEN"
+      ],
+      "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+      "exception_scope": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "first_commit": "a532f96ace06bb2ec277c571ffc00d95e214c94e",
+      "first_commit_date": "2026-09-16T11:17:33+07:00",
+      "owner_decision": "PENDING_OWNER_DECISION",
+      "approval_provenance": "PENDING_OWNER_DECISION",
+      "legacy_finding_id_aliases": [
+        "PUB-010"
+      ],
+      "classification": "SYNTHETIC_TEST_CREDENTIAL",
+      "recommended_disposition": "PROPOSE_EXACT_SCOPED_EXCEPTION"
+    },
+    {
+      "canonical_key": "docs/evaluation/geometry/photo-problem-to-scene/docker-backend-dev-auto-refresh/SECRET_SCAN.json::d2a4702cf8725937a31a6526fba4779e8c5c5d8f",
+      "canonical_id": "CANON-PUB-011",
+      "path": "docs/evaluation/geometry/photo-problem-to-scene/docker-backend-dev-auto-refresh/SECRET_SCAN.json",
+      "full_git_blob_hash": "d2a4702cf8725937a31a6526fba4779e8c5c5d8f",
+      "content_sha256": "4d7f5d8bf348518b7fefe25b5445c6909da7b948569acc76ba3d83f71f6b1207",
+      "size_bytes": 1461,
+      "triggered_rules": [
+        "BEARER_TOKEN"
+      ],
+      "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+      "exception_scope": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "first_commit": "e6ca857c7f9c1853795e2a1555fcb8e7febc5ef4",
+      "first_commit_date": "2026-09-16T11:37:13+07:00",
+      "owner_decision": "APPROVED_BY_USER",
+      "approval_provenance": "SYNCED_EXACT_FROM_ORIGIN_MAIN_07C7A705C",
+      "legacy_finding_id_aliases": [
+        "PUB-011"
+      ],
+      "classification": "SYNTHETIC_TEST_CREDENTIAL",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL"
+    },
+    {
+      "canonical_key": "docs/evaluation/geometry/runs/classroom-band-fit/diagnostics/attempts/a1_9284202d/fixtures_9284202d.log::d7292aabe06ecb5768df9ed2fcc34f1787ee26bf",
+      "canonical_id": "CANON-PUB-012",
+      "path": "docs/evaluation/geometry/runs/classroom-band-fit/diagnostics/attempts/a1_9284202d/fixtures_9284202d.log",
+      "full_git_blob_hash": "d7292aabe06ecb5768df9ed2fcc34f1787ee26bf",
+      "content_sha256": "a42395690d60849cf47b5ddf0d4003da7999a1133bd974c86e2ef732c1545471",
+      "size_bytes": 3678,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+      "exception_scope": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "first_commit": "6a1801e787753726dab3f043f73896e366d832b4",
+      "first_commit_date": "2026-10-09T12:17:42+07:00",
+      "owner_decision": "APPROVED_BY_USER",
+      "approval_provenance": "SYNCED_EXACT_FROM_ORIGIN_MAIN_07C7A705C",
+      "legacy_finding_id_aliases": [
+        "PUB-012"
+      ],
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL"
+    },
+    {
+      "canonical_key": "docs/evaluation/geometry/runs/cuboid-final-review/results/logs/PRE_FREEZE_FULL_BACKEND_fac2769e.log::a23e7b70d84805215767383d492aa7c032e581f0",
+      "canonical_id": "CANON-PUB-013",
+      "path": "docs/evaluation/geometry/runs/cuboid-final-review/results/logs/PRE_FREEZE_FULL_BACKEND_fac2769e.log",
+      "full_git_blob_hash": "a23e7b70d84805215767383d492aa7c032e581f0",
+      "content_sha256": "8fc139e2aa2dd2ccae4156f5189ddfce737cf3fbadc6ec4bee1c5fa4c3b60ac2",
+      "size_bytes": 26911,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+      "exception_scope": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "first_commit": "a1c53cdbf9cd35667f0e1d918584e880a67daab3",
+      "first_commit_date": "2026-10-05T09:28:23+07:00",
+      "owner_decision": "APPROVED_BY_USER",
+      "approval_provenance": "SYNCED_EXACT_FROM_ORIGIN_MAIN_07C7A705C",
+      "legacy_finding_id_aliases": [
+        "PUB-013"
+      ],
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL"
+    },
+    {
+      "canonical_key": "docs/evaluation/geometry/runs/exact-dimensions/diagnostics/attempt2/evidence_fe83c46e.log::6df0a514e7d23a47a271e1a70a62b0742104fe03",
+      "canonical_id": "CANON-PUB-014",
+      "path": "docs/evaluation/geometry/runs/exact-dimensions/diagnostics/attempt2/evidence_fe83c46e.log",
+      "full_git_blob_hash": "6df0a514e7d23a47a271e1a70a62b0742104fe03",
+      "content_sha256": "b6bc78bc932704a3b6c2a26a3b7eb7618c624212020f8cc107d02955360b66bb",
+      "size_bytes": 2082,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+      "exception_scope": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "first_commit": "d51db4e20daa1a764659fa7304498008aeea303c",
+      "first_commit_date": "2026-10-08T02:23:31+07:00",
+      "owner_decision": "APPROVED_BY_USER",
+      "approval_provenance": "SYNCED_EXACT_FROM_ORIGIN_MAIN_07C7A705C",
+      "legacy_finding_id_aliases": [
+        "PUB-014"
+      ],
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL"
+    },
+    {
+      "canonical_key": "docs/evaluation/geometry/runs/regular-square-pyramid-w01/diagnostics/logs/PRE_FREEZE_FULL_BACKEND_ad7172ab.log::47af91536e077d9d1547d296c9a753d9cd2669f4",
+      "canonical_id": "CANON-PUB-015",
+      "path": "docs/evaluation/geometry/runs/regular-square-pyramid-w01/diagnostics/logs/PRE_FREEZE_FULL_BACKEND_ad7172ab.log",
+      "full_git_blob_hash": "47af91536e077d9d1547d296c9a753d9cd2669f4",
+      "content_sha256": "4d518094cd18ee8b17eebc0c456df13c00b617bb99aba560c4f1fbf177a56b19",
+      "size_bytes": 25132,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+      "exception_scope": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "first_commit": "b5cf450320ae920242660c3c695b18916b06f912",
+      "first_commit_date": "2026-10-06T00:29:49+07:00",
+      "owner_decision": "APPROVED_BY_USER",
+      "approval_provenance": "SYNCED_EXACT_FROM_ORIGIN_MAIN_07C7A705C",
+      "legacy_finding_id_aliases": [
+        "PUB-015"
+      ],
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL"
+    },
+    {
+      "canonical_key": "docs/evaluation/geometry/runs/regular-square-pyramid-w01/diagnostics/logs/PRE_FREEZE_FULL_BACKEND_de5b2331.log::ccb887b79d6ba4d866e4e632d5a82ccbf379256d",
+      "canonical_id": "CANON-PUB-016",
+      "path": "docs/evaluation/geometry/runs/regular-square-pyramid-w01/diagnostics/logs/PRE_FREEZE_FULL_BACKEND_de5b2331.log",
+      "full_git_blob_hash": "ccb887b79d6ba4d866e4e632d5a82ccbf379256d",
+      "content_sha256": "9c593850b33b80b0f00410d9b783b545c289ced70625a3fedcd5655493312a73",
+      "size_bytes": 30944,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+      "exception_scope": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "first_commit": "5aaf11eec2b88f15054f454ce4b1706893bb15c1",
+      "first_commit_date": "2026-10-05T19:55:05+07:00",
+      "owner_decision": "APPROVED_BY_USER",
+      "approval_provenance": "SYNCED_EXACT_FROM_ORIGIN_MAIN_07C7A705C",
+      "legacy_finding_id_aliases": [
+        "PUB-016"
+      ],
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL"
+    },
+    {
+      "canonical_key": "docs/evaluation/geometry/runs/regular-square-pyramid-w03/diagnostics/attempts/attempt1_47941832/EVIDENCE_BUILDER_47941832.log::20d5ae68087878c7718a692c2c7e30c3120e3312",
+      "canonical_id": "CANON-PUB-017",
+      "path": "docs/evaluation/geometry/runs/regular-square-pyramid-w03/diagnostics/attempts/attempt1_47941832/EVIDENCE_BUILDER_47941832.log",
+      "full_git_blob_hash": "20d5ae68087878c7718a692c2c7e30c3120e3312",
+      "content_sha256": "74db71d5d7bd7004d2f6ea252c54a1f6b3cfe093d58dd94a60a648c89fd7dbef",
+      "size_bytes": 2163,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+      "exception_scope": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "first_commit": "a5d233ce4e635b0228f04af55aa04f3407d4a8d8",
+      "first_commit_date": "2026-10-06T10:18:45+07:00",
+      "owner_decision": "APPROVED_BY_USER",
+      "approval_provenance": "SYNCED_EXACT_FROM_ORIGIN_MAIN_07C7A705C",
+      "legacy_finding_id_aliases": [
+        "PUB-017"
+      ],
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL"
+    },
+    {
+      "canonical_key": "docs/evaluation/geometry/runs/regular-square-pyramid-w03/diagnostics/attempts/attempt1_47941832/OCCLUSION_47941832.log::02896a3708eb5478f491b3199c36b13c102fc5f0",
+      "canonical_id": "CANON-PUB-018",
+      "path": "docs/evaluation/geometry/runs/regular-square-pyramid-w03/diagnostics/attempts/attempt1_47941832/OCCLUSION_47941832.log",
+      "full_git_blob_hash": "02896a3708eb5478f491b3199c36b13c102fc5f0",
+      "content_sha256": "2737be093c65f3f389308ab229205d613afbccc216935bb4c24daf533b3dcba4",
+      "size_bytes": 2328,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+      "exception_scope": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "first_commit": "a5d233ce4e635b0228f04af55aa04f3407d4a8d8",
+      "first_commit_date": "2026-10-06T10:18:45+07:00",
+      "owner_decision": "APPROVED_BY_USER",
+      "approval_provenance": "SYNCED_EXACT_FROM_ORIGIN_MAIN_07C7A705C",
+      "legacy_finding_id_aliases": [
+        "PUB-018"
+      ],
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL"
+    },
+    {
+      "canonical_key": "docs/evaluation/geometry/runs/regular-triangular-pyramid-w01/diagnostics/attempts/attempt2_1bb11018/EVIDENCE_BUILDER_1bb11018.log::2dfd119fcf7e4ba0538bec63f4bde93043c4db9f",
+      "canonical_id": "CANON-PUB-019",
+      "path": "docs/evaluation/geometry/runs/regular-triangular-pyramid-w01/diagnostics/attempts/attempt2_1bb11018/EVIDENCE_BUILDER_1bb11018.log",
+      "full_git_blob_hash": "2dfd119fcf7e4ba0538bec63f4bde93043c4db9f",
+      "content_sha256": "231f0de37e1da8f97d93015c72ff63a083814570e8e36139727c84eb36f5a5d3",
+      "size_bytes": 1776,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+      "exception_scope": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "first_commit": "c08a1eed9dbd62820a09bb41af3d3b9561dab3ab",
+      "first_commit_date": "2026-10-07T20:37:03+07:00",
+      "owner_decision": "APPROVED_BY_USER",
+      "approval_provenance": "SYNCED_EXACT_FROM_ORIGIN_MAIN_07C7A705C",
+      "legacy_finding_id_aliases": [
+        "PUB-019"
+      ],
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL"
+    },
+    {
+      "canonical_key": "docs/evaluation/geometry/runs/shared-ask-grammar-safety/evidence-reconciliation-55c657b8/green-55c657b8/suite6-full-geometry-regression-55c657b8.txt::ccc702fb263fac60220ea0545e7d680a41ef359d",
+      "canonical_id": "CANON-PUB-020",
+      "path": "docs/evaluation/geometry/runs/shared-ask-grammar-safety/evidence-reconciliation-55c657b8/green-55c657b8/suite6-full-geometry-regression-55c657b8.txt",
+      "full_git_blob_hash": "ccc702fb263fac60220ea0545e7d680a41ef359d",
+      "content_sha256": "38fc9c959b0d8a06bda59a48e973f30dba1d67156347d9836ac1db4d5ccd3068",
+      "size_bytes": 15345,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+      "exception_scope": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "first_commit": "ae53195639ffd5b75f2ebc26269a9ed2f6d8916f",
+      "first_commit_date": "2026-10-16T02:29:47+07:00",
+      "owner_decision": "APPROVED_BY_USER",
+      "approval_provenance": "SYNCED_EXACT_FROM_ORIGIN_MAIN_07C7A705C",
+      "legacy_finding_id_aliases": [
+        "PUB-020"
+      ],
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL"
+    },
+    {
+      "canonical_key": "docs/evaluation/geometry/runs/shared-ask-grammar-safety/verification/suite6-full-geometry-regression.txt::2f84e90aee91079f1c695952a27d65336e7fe59b",
+      "canonical_id": "CANON-PUB-021",
+      "path": "docs/evaluation/geometry/runs/shared-ask-grammar-safety/verification/suite6-full-geometry-regression.txt",
+      "full_git_blob_hash": "2f84e90aee91079f1c695952a27d65336e7fe59b",
+      "content_sha256": "38b788d71b68459cd5aafb61f65f1018b1963ebb50a76ef780b45b17c81aa88a",
+      "size_bytes": 24859,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+      "exception_scope": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "first_commit": "34a04eaf7e9cbaf70d5c8741e3fb155fa7fd65e7",
+      "first_commit_date": "2026-10-16T00:39:22+07:00",
+      "owner_decision": "APPROVED_BY_USER",
+      "approval_provenance": "SYNCED_EXACT_FROM_ORIGIN_MAIN_07C7A705C",
+      "legacy_finding_id_aliases": [
+        "PUB-021"
+      ],
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL"
+    },
+    {
+      "canonical_key": "docs/evaluation/geometry/runs/w15-assumption-closure/diagnostics/logs/PONYTAIL_FULL_SUITE.log::05bac6a4c20ac19bfe96b45df224f23ddb7a1c2c",
+      "canonical_id": "CANON-PUB-022",
+      "path": "docs/evaluation/geometry/runs/w15-assumption-closure/diagnostics/logs/PONYTAIL_FULL_SUITE.log",
+      "full_git_blob_hash": "05bac6a4c20ac19bfe96b45df224f23ddb7a1c2c",
+      "content_sha256": "a0f962ffd4f09e7ad51cc4d714af408604806d704c6b6907ffd92da70d09e9b4",
+      "size_bytes": 16686,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+      "exception_scope": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "first_commit": "5a54bfc6888ce1fd7ab4c4ee705a251973a1473e",
+      "first_commit_date": "2026-10-03T12:49:43+07:00",
+      "owner_decision": "APPROVED_BY_USER",
+      "approval_provenance": "SYNCED_EXACT_FROM_ORIGIN_MAIN_07C7A705C",
+      "legacy_finding_id_aliases": [
+        "PUB-022"
+      ],
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL"
+    },
+    {
+      "canonical_key": "docs/evaluation/geometry/runs/w16-premerge-closure/diagnostics/logs/PRE_FREEZE_FULL_BACKEND_cd3a0efa_FULL_OUTPUT.log::03215c3a8a64beb86198d7455be364dbad4c14d0",
+      "canonical_id": "CANON-PUB-023",
+      "path": "docs/evaluation/geometry/runs/w16-premerge-closure/diagnostics/logs/PRE_FREEZE_FULL_BACKEND_cd3a0efa_FULL_OUTPUT.log",
+      "full_git_blob_hash": "03215c3a8a64beb86198d7455be364dbad4c14d0",
+      "content_sha256": "8510da4b9de2024461e2129a2ad1deea2500393cfdf3cd4f953e17990b4cdf8b",
+      "size_bytes": 10958,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+      "exception_scope": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "first_commit": "705970dd83f267a17da87e5f18906eee829ad955",
+      "first_commit_date": "2026-10-03T19:16:17+07:00",
+      "owner_decision": "APPROVED_BY_USER",
+      "approval_provenance": "SYNCED_EXACT_FROM_ORIGIN_MAIN_07C7A705C",
+      "legacy_finding_id_aliases": [
+        "PUB-023"
+      ],
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL"
+    },
+    {
+      "canonical_key": "docs/evaluation/geometry/runs/w17-operation-annotations/diagnostics/logs/PRE_FREEZE_FULL_BACKEND_d3817d5f.log::96204c6fdf0dbfc6c348377b8f3e837fa41ff9dd",
+      "canonical_id": "CANON-PUB-024",
+      "path": "docs/evaluation/geometry/runs/w17-operation-annotations/diagnostics/logs/PRE_FREEZE_FULL_BACKEND_d3817d5f.log",
+      "full_git_blob_hash": "96204c6fdf0dbfc6c348377b8f3e837fa41ff9dd",
+      "content_sha256": "62315eb8aa54b4e4e976dca399e02e12ebf78004a5571fed13e69d7efc8c17a2",
+      "size_bytes": 16193,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+      "exception_scope": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "first_commit": "781c14e50327d12aa864426391898f7976442567",
+      "first_commit_date": "2026-10-04T10:33:39+07:00",
+      "owner_decision": "APPROVED_BY_USER",
+      "approval_provenance": "SYNCED_EXACT_FROM_ORIGIN_MAIN_07C7A705C",
+      "legacy_finding_id_aliases": [
+        "PUB-024"
+      ],
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL"
+    },
+    {
+      "canonical_key": "docs/evaluation/geometry/runs/w17-operation-annotations/diagnostics/logs/PRE_FREEZE_FULL_BACKEND_fadfd10e.log::441c021a5f49b37b8e599492326c274a41875dd6",
+      "canonical_id": "CANON-PUB-025",
+      "path": "docs/evaluation/geometry/runs/w17-operation-annotations/diagnostics/logs/PRE_FREEZE_FULL_BACKEND_fadfd10e.log",
+      "full_git_blob_hash": "441c021a5f49b37b8e599492326c274a41875dd6",
+      "content_sha256": "2391ddef08d76f4ffde70a14a20a64afdee7d499697e152e916190f7aeb80f01",
+      "size_bytes": 14456,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+      "exception_scope": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "first_commit": "a20b76f1415c486a083cbfdb0af1d66c534f4d2e",
+      "first_commit_date": "2026-10-04T10:09:15+07:00",
+      "owner_decision": "APPROVED_BY_USER",
+      "approval_provenance": "SYNCED_EXACT_FROM_ORIGIN_MAIN_07C7A705C",
+      "legacy_finding_id_aliases": [
+        "PUB-025"
+      ],
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL"
+    },
+    {
+      "canonical_key": "docs/evaluation/geometry/runs/w18-binding-focus/diagnostics/logs/PRE_FREEZE_FULL_BACKEND_7a06ee47.log::7aff35e760ae4092b275d689b23e4a4707358b56",
+      "canonical_id": "CANON-PUB-026",
+      "path": "docs/evaluation/geometry/runs/w18-binding-focus/diagnostics/logs/PRE_FREEZE_FULL_BACKEND_7a06ee47.log",
+      "full_git_blob_hash": "7aff35e760ae4092b275d689b23e4a4707358b56",
+      "content_sha256": "e1c50bfe6f343b3b91c5041a87e1598f6f39362e037e79334386d299b96208d6",
+      "size_bytes": 36157,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+      "exception_scope": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "first_commit": "8caa8307bbd26e8e2b006d1b45d70b51efccc86f",
+      "first_commit_date": "2026-10-04T16:09:35+07:00",
+      "owner_decision": "APPROVED_BY_USER",
+      "approval_provenance": "SYNCED_EXACT_FROM_ORIGIN_MAIN_07C7A705C",
+      "legacy_finding_id_aliases": [
+        "PUB-026"
+      ],
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL"
+    },
+    {
+      "canonical_key": "docs/evaluation/geometry/runs/w20-cleanup-premerge/results/logs/PRE_FREEZE_FULL_BACKEND_8b6a1a3a.log::75ddf8886741c3e659b279c2c5e5599d9435af7a",
+      "canonical_id": "CANON-PUB-027",
+      "path": "docs/evaluation/geometry/runs/w20-cleanup-premerge/results/logs/PRE_FREEZE_FULL_BACKEND_8b6a1a3a.log",
+      "full_git_blob_hash": "75ddf8886741c3e659b279c2c5e5599d9435af7a",
+      "content_sha256": "81f79933c6efb45ea00b78163c8e34e10ad2f4a075bf8c64ed175522b31461ba",
+      "size_bytes": 21871,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+      "exception_scope": "LEGACY_TIP_AND_HISTORY",
+      "already_public_on_origin_main": true,
+      "first_commit": "c43862daf0460575fe7a066b64acd5e1c3a8d0df",
+      "first_commit_date": "2026-10-04T22:52:48+07:00",
+      "owner_decision": "APPROVED_BY_USER",
+      "approval_provenance": "SYNCED_EXACT_FROM_ORIGIN_MAIN_07C7A705C",
+      "legacy_finding_id_aliases": [
+        "PUB-027"
+      ],
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL"
+    },
+    {
+      "canonical_key": "docs/evaluation/geometry/runs/hybrid-v2-w3-f2-ratio-projection-language-grounding/closed-input-contract/source-grammar-adjudication/gate-d-full-backend-pytest.log::395896a0a850d77fab2be0062023d01154c2b9ef",
+      "canonical_id": "CANON-PUB-028",
+      "path": "docs/evaluation/geometry/runs/hybrid-v2-w3-f2-ratio-projection-language-grounding/closed-input-contract/source-grammar-adjudication/gate-d-full-backend-pytest.log",
+      "full_git_blob_hash": "395896a0a850d77fab2be0062023d01154c2b9ef",
+      "content_sha256": "1f9bb9a8c9054df6e500e8dd227d3c33b99b01ba07fc1819404dc626acc2205e",
+      "size_bytes": 24497,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+      "exception_scope": "HISTORY_AND_TIP",
+      "already_public_on_origin_main": false,
+      "first_commit": "1490e3cd7d15363efce9b55319dce623cd0e23f4",
+      "first_commit_date": "2026-10-30T01:09:21+07:00",
+      "owner_decision": "APPROVED_BY_USER",
+      "approval_provenance": "PRE_EXISTING_WT3_APPROVED",
+      "legacy_finding_id_aliases": [
+        "PUB-028"
+      ],
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL"
+    },
+    {
+      "canonical_key": "docs/evaluation/geometry/runs/hybrid-v2-w3-f2-ratio-projection-language-grounding/closed-input-contract/source-grammar-adjudication/gate-d-pre-patch-5e44d5da-identity-12.log::21a012bb06690aeb64cfd87ab97c4e2f35aa9d7a",
+      "canonical_id": "CANON-PUB-029",
+      "path": "docs/evaluation/geometry/runs/hybrid-v2-w3-f2-ratio-projection-language-grounding/closed-input-contract/source-grammar-adjudication/gate-d-pre-patch-5e44d5da-identity-12.log",
+      "full_git_blob_hash": "21a012bb06690aeb64cfd87ab97c4e2f35aa9d7a",
+      "content_sha256": "c17f5fa89524ab4b778a1bff5b8f11885e8f21a6c7a486918edcfc871185dac5",
+      "size_bytes": 2981,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+      "exception_scope": "HISTORY_AND_TIP",
+      "already_public_on_origin_main": false,
+      "first_commit": "1490e3cd7d15363efce9b55319dce623cd0e23f4",
+      "first_commit_date": "2026-10-30T01:09:21+07:00",
+      "owner_decision": "APPROVED_BY_USER",
+      "approval_provenance": "PRE_EXISTING_WT3_APPROVED",
+      "legacy_finding_id_aliases": [
+        "PUB-029"
+      ],
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL"
+    },
+    {
+      "canonical_key": "backend/tests/geometry/test_docs_information_architecture.py::24d45cd6304f1194340c27e043c402fca1762052",
+      "canonical_id": "CANON-PUB-030",
+      "path": "backend/tests/geometry/test_docs_information_architecture.py",
+      "full_git_blob_hash": "24d45cd6304f1194340c27e043c402fca1762052",
+      "content_sha256": "b74ee7c7a077f189574389acd714cb8faf9f76b3502b1b22c4c25b0898a4512d",
+      "size_bytes": 20710,
+      "triggered_rules": [
+        "GOOGLE_API_KEY"
+      ],
+      "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+      "exception_scope": "HISTORY_ONLY",
+      "already_public_on_origin_main": false,
+      "first_commit": "039fa606",
+      "first_commit_date": "2026-10-30",
+      "owner_decision": "APPROVED_BY_USER",
+      "approval_provenance": "PRE_EXISTING_WT3_APPROVED",
+      "legacy_finding_id_aliases": [
+        "PUB-030"
+      ],
+      "classification": "SYNTHETIC_TEST_CREDENTIAL",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL"
+    },
+    {
+      "canonical_key": "docs/evaluation/geometry/runs/axo-hybrid-compositional-geometry-language-grounded-simulation/tools/live_browser_acceptance_v12.mjs::96a3c8df4664cdb0b7204ac7b2ff2a7a612dd1a0",
+      "canonical_id": "CANON-PUB-031",
+      "path": "docs/evaluation/geometry/runs/axo-hybrid-compositional-geometry-language-grounded-simulation/tools/live_browser_acceptance_v12.mjs",
+      "full_git_blob_hash": "96a3c8df4664cdb0b7204ac7b2ff2a7a612dd1a0",
+      "content_sha256": "e4e1c4cf4c21a3647adc1e077ae01e063c74323344154921c4138843b81fae4f",
+      "size_bytes": 20247,
+      "triggered_rules": [
+        "HARDCODED_PASSWORD"
+      ],
+      "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+      "exception_scope": "HISTORY_ONLY",
+      "already_public_on_origin_main": false,
+      "first_commit": "4f4162d87f8f77388d21c8065f4b0bfd67cb648c",
+      "first_commit_date": "2026-11-20T14:00:15+07:00",
+      "owner_decision": "APPROVED_BY_USER",
+      "approval_provenance": "PRE_EXISTING_WT3_APPROVED",
+      "legacy_finding_id_aliases": [
+        "PUB-031"
+      ],
+      "classification": "SYNTHETIC_TEST_CREDENTIAL",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL"
+    },
+    {
+      "canonical_key": "docs/evaluation/geometry/runs/axo-hybrid-compositional-geometry-language-grounded-simulation/tools/v12_ui_scenarios.mjs::ddaf213df8575a7a60528667f8113998e0a9ac22",
+      "canonical_id": "CANON-PUB-032",
+      "path": "docs/evaluation/geometry/runs/axo-hybrid-compositional-geometry-language-grounded-simulation/tools/v12_ui_scenarios.mjs",
+      "full_git_blob_hash": "ddaf213df8575a7a60528667f8113998e0a9ac22",
+      "content_sha256": "445e1a2297b0158b8718d272069805c708344f1a852d5c910f5760b47e497ba2",
+      "size_bytes": 19458,
+      "triggered_rules": [
+        "HARDCODED_PASSWORD"
+      ],
+      "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+      "exception_scope": "HISTORY_ONLY",
+      "already_public_on_origin_main": false,
+      "first_commit": "4f4162d87f8f77388d21c8065f4b0bfd67cb648c",
+      "first_commit_date": "2026-11-20T14:00:15+07:00",
+      "owner_decision": "APPROVED_BY_USER",
+      "approval_provenance": "PRE_EXISTING_WT3_APPROVED",
+      "legacy_finding_id_aliases": [
+        "PUB-032"
+      ],
+      "classification": "SYNTHETIC_TEST_CREDENTIAL",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL"
+    },
+    {
+      "canonical_key": "docs/evaluation/geometry/runs/axo-hybrid-local-only-3d-simulation-live-acceptance-cutover/tools/live_browser_acceptance.mjs::f2202864bf03abb56b5dc5823c4eb74b1bb9757a",
+      "canonical_id": "CANON-PUB-033",
+      "path": "docs/evaluation/geometry/runs/axo-hybrid-local-only-3d-simulation-live-acceptance-cutover/tools/live_browser_acceptance.mjs",
+      "full_git_blob_hash": "f2202864bf03abb56b5dc5823c4eb74b1bb9757a",
+      "content_sha256": "1161be4a8979b77ed5a08c6c7338c7c5f5c4d6962cd38936fb096b87b0e2337a",
+      "size_bytes": 14010,
+      "triggered_rules": [
+        "HARDCODED_PASSWORD"
+      ],
+      "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+      "exception_scope": "HISTORY_AND_TIP",
+      "already_public_on_origin_main": false,
+      "first_commit": "451a590406180dfdee7647c16fcbde7581d2a78d",
+      "first_commit_date": "2026-11-19T21:05:41+07:00",
+      "owner_decision": "APPROVED_BY_USER",
+      "approval_provenance": "PRE_EXISTING_WT3_APPROVED",
+      "legacy_finding_id_aliases": [
+        "PUB-033"
+      ],
+      "classification": "SYNTHETIC_TEST_CREDENTIAL",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL"
+    },
+    {
+      "canonical_key": "docs/evaluation/geometry/runs/axo-hybrid-local-only-3d-simulation-live-acceptance-cutover/tools/ui_runtime_scenarios.mjs::da99da429278812cfec0f2201d484cab9eda5f3c",
+      "canonical_id": "CANON-PUB-034",
+      "path": "docs/evaluation/geometry/runs/axo-hybrid-local-only-3d-simulation-live-acceptance-cutover/tools/ui_runtime_scenarios.mjs",
+      "full_git_blob_hash": "da99da429278812cfec0f2201d484cab9eda5f3c",
+      "content_sha256": "66d759a81e51f2fa163d4f353528dc45ce68cb67581bcb6ca1bc07f1d29383a5",
+      "size_bytes": 15740,
+      "triggered_rules": [
+        "HARDCODED_PASSWORD"
+      ],
+      "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+      "exception_scope": "HISTORY_AND_TIP",
+      "already_public_on_origin_main": false,
+      "first_commit": "28badc70bd8f7934732bf543896ee59098e315ee",
+      "first_commit_date": "2026-11-19T22:53:55+07:00",
+      "owner_decision": "APPROVED_BY_USER",
+      "approval_provenance": "PRE_EXISTING_WT3_APPROVED",
+      "legacy_finding_id_aliases": [
+        "PUB-034"
+      ],
+      "classification": "SYNTHETIC_TEST_CREDENTIAL",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL"
+    },
+    {
+      "canonical_key": "docs/evaluation/geometry/runs/axo-hybrid-simulation-intent-generalization-grounded-slm-recovery/tools/live_browser_acceptance.mjs::f2202864bf03abb56b5dc5823c4eb74b1bb9757a",
+      "canonical_id": "CANON-PUB-035",
+      "path": "docs/evaluation/geometry/runs/axo-hybrid-simulation-intent-generalization-grounded-slm-recovery/tools/live_browser_acceptance.mjs",
+      "full_git_blob_hash": "f2202864bf03abb56b5dc5823c4eb74b1bb9757a",
+      "content_sha256": "1161be4a8979b77ed5a08c6c7338c7c5f5c4d6962cd38936fb096b87b0e2337a",
+      "size_bytes": 14010,
+      "triggered_rules": [
+        "HARDCODED_PASSWORD"
+      ],
+      "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+      "exception_scope": "HISTORY_AND_TIP",
+      "already_public_on_origin_main": false,
+      "first_commit": "5d0e86dad52ed65de3ed55ef635943c796e4f425",
+      "first_commit_date": "2026-11-19T23:38:02+07:00",
+      "owner_decision": "APPROVED_BY_USER",
+      "approval_provenance": "PRE_EXISTING_WT3_APPROVED",
+      "legacy_finding_id_aliases": [
+        "PUB-035"
+      ],
+      "classification": "SYNTHETIC_TEST_CREDENTIAL",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL"
+    },
+    {
+      "canonical_key": "docs/evaluation/geometry/runs/axo-hybrid-simulation-intent-generalization-grounded-slm-recovery/tools/ui_runtime_scenarios.mjs::da99da429278812cfec0f2201d484cab9eda5f3c",
+      "canonical_id": "CANON-PUB-036",
+      "path": "docs/evaluation/geometry/runs/axo-hybrid-simulation-intent-generalization-grounded-slm-recovery/tools/ui_runtime_scenarios.mjs",
+      "full_git_blob_hash": "da99da429278812cfec0f2201d484cab9eda5f3c",
+      "content_sha256": "66d759a81e51f2fa163d4f353528dc45ce68cb67581bcb6ca1bc07f1d29383a5",
+      "size_bytes": 15740,
+      "triggered_rules": [
+        "HARDCODED_PASSWORD"
+      ],
+      "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+      "exception_scope": "HISTORY_AND_TIP",
+      "already_public_on_origin_main": false,
+      "first_commit": "31c209a8e02c7f92e1c9b8a6e0322015a3546497",
+      "first_commit_date": "2026-11-20T09:55:46+07:00",
+      "owner_decision": "APPROVED_BY_USER",
+      "approval_provenance": "PRE_EXISTING_WT3_APPROVED",
+      "legacy_finding_id_aliases": [
+        "PUB-036"
+      ],
+      "classification": "SYNTHETIC_TEST_CREDENTIAL",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL"
+    },
+    {
+      "canonical_key": "docs/evaluation/geometry/runs/axo-hybrid-simulation-intent-generalization-grounded-slm-recovery/tools/v11_ui_scenarios.mjs::0af29711bc85e2795ae3454ae8a38dfaf322b127",
+      "canonical_id": "CANON-PUB-037",
+      "path": "docs/evaluation/geometry/runs/axo-hybrid-simulation-intent-generalization-grounded-slm-recovery/tools/v11_ui_scenarios.mjs",
+      "full_git_blob_hash": "0af29711bc85e2795ae3454ae8a38dfaf322b127",
+      "content_sha256": "ab492653a1117bd1115a25ca91ad3b4204e42b8664ff92a255f24fc7725120fb",
+      "size_bytes": 16032,
+      "triggered_rules": [
+        "HARDCODED_PASSWORD"
+      ],
+      "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+      "exception_scope": "HISTORY_AND_TIP",
+      "already_public_on_origin_main": false,
+      "first_commit": "547423291538e4c839b2743dd4b1c4216d67d594",
+      "first_commit_date": "2026-11-20T10:32:47+07:00",
+      "owner_decision": "APPROVED_BY_USER",
+      "approval_provenance": "PRE_EXISTING_WT3_APPROVED",
+      "legacy_finding_id_aliases": [
+        "PUB-037"
+      ],
+      "classification": "SYNTHETIC_TEST_CREDENTIAL",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL"
+    },
+    {
+      "canonical_key": "docs/evaluation/geometry/runs/axo-hybrid-simulation-intent-generalization-grounded-slm-recovery/tools/v11_ui_scenarios.mjs::4edcd6e823e04613932fb6788c1cd91461349f73",
+      "canonical_id": "CANON-PUB-038",
+      "path": "docs/evaluation/geometry/runs/axo-hybrid-simulation-intent-generalization-grounded-slm-recovery/tools/v11_ui_scenarios.mjs",
+      "full_git_blob_hash": "4edcd6e823e04613932fb6788c1cd91461349f73",
+      "content_sha256": "6d3b71d0c7ee7018b86195cb0c7d35684b6e00d96cd5f67f279c30f43afc9f15",
+      "size_bytes": 15618,
+      "triggered_rules": [
+        "HARDCODED_PASSWORD"
+      ],
+      "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+      "exception_scope": "HISTORY_ONLY",
+      "already_public_on_origin_main": false,
+      "first_commit": "31e6b47c90087229346be010111d790fa9a5e4cb",
+      "first_commit_date": "2026-11-20T10:20:41+07:00",
+      "owner_decision": "APPROVED_BY_USER",
+      "approval_provenance": "PRE_EXISTING_WT3_APPROVED",
+      "legacy_finding_id_aliases": [
+        "PUB-038"
+      ],
+      "classification": "SYNTHETIC_TEST_CREDENTIAL",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL"
+    },
+    {
+      "canonical_key": "docs/evaluation/geometry/runs/axo-hybrid-simulation-intent-generalization-grounded-slm-recovery/tools/v11_ui_scenarios.mjs::5f478beb28b1070cbd0d2269b4476101521e15e3",
+      "canonical_id": "CANON-PUB-039",
+      "path": "docs/evaluation/geometry/runs/axo-hybrid-simulation-intent-generalization-grounded-slm-recovery/tools/v11_ui_scenarios.mjs",
+      "full_git_blob_hash": "5f478beb28b1070cbd0d2269b4476101521e15e3",
+      "content_sha256": "966255f457d6c8d4c70df934da0c15d82ee260f8d079c7819a789d9c8c97e65f",
+      "size_bytes": 15206,
+      "triggered_rules": [
+        "HARDCODED_PASSWORD"
+      ],
+      "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+      "exception_scope": "HISTORY_ONLY",
+      "already_public_on_origin_main": false,
+      "first_commit": "2f48fe43e85643f47b50519cca876255993df6b8",
+      "first_commit_date": "2026-11-20T10:09:00+07:00",
+      "owner_decision": "APPROVED_BY_USER",
+      "approval_provenance": "PRE_EXISTING_WT3_APPROVED",
+      "legacy_finding_id_aliases": [
+        "PUB-039"
+      ],
+      "classification": "SYNTHETIC_TEST_CREDENTIAL",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL"
+    },
+    {
+      "canonical_key": "docs/evaluation/geometry/runs/axo-hybrid-simulation-intent-generalization-grounded-slm-recovery/tools/v17_pointer_probe.mjs::8bee72ff728052bce223e30c39682696e1cb035e",
+      "canonical_id": "CANON-PUB-040",
+      "path": "docs/evaluation/geometry/runs/axo-hybrid-simulation-intent-generalization-grounded-slm-recovery/tools/v17_pointer_probe.mjs",
+      "full_git_blob_hash": "8bee72ff728052bce223e30c39682696e1cb035e",
+      "content_sha256": "30aae5bf81d8c0b503369a969acf987459f9b49a12e0dd41dbb340ccd550cff5",
+      "size_bytes": 7015,
+      "triggered_rules": [
+        "HARDCODED_PASSWORD"
+      ],
+      "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+      "exception_scope": "HISTORY_AND_TIP",
+      "already_public_on_origin_main": false,
+      "first_commit": "b15fd9e92ff037d51d63c93241ed3f2a24acd3b0",
+      "first_commit_date": "2026-11-20T09:40:44+07:00",
+      "owner_decision": "APPROVED_BY_USER",
+      "approval_provenance": "PRE_EXISTING_WT3_APPROVED",
+      "legacy_finding_id_aliases": [
+        "PUB-040"
+      ],
+      "classification": "SYNTHETIC_TEST_CREDENTIAL",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL"
+    },
+    {
+      "canonical_key": "docs/evaluation/geometry/runs/semantic-to-scene3d-verified-simulation/tools/browser_simulation_e2e.mjs::2bfce9c8e306ca707141c41806e1fac31623c2e9",
+      "canonical_id": "CANON-PUB-041",
+      "path": "docs/evaluation/geometry/runs/semantic-to-scene3d-verified-simulation/tools/browser_simulation_e2e.mjs",
+      "full_git_blob_hash": "2bfce9c8e306ca707141c41806e1fac31623c2e9",
+      "content_sha256": "75a685edde68459fa308794bb6e5d7d6abc543fef61874669e0277dc0acab6c0",
+      "size_bytes": 14640,
+      "triggered_rules": [
+        "HARDCODED_PASSWORD"
+      ],
+      "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+      "exception_scope": "HISTORY_ONLY",
+      "already_public_on_origin_main": false,
+      "first_commit": "fe835d424672203fc72fedeb786e9ad22457704b",
+      "first_commit_date": "2026-11-13T13:31:23+07:00",
+      "owner_decision": "APPROVED_BY_USER",
+      "approval_provenance": "PRE_EXISTING_WT3_APPROVED",
+      "legacy_finding_id_aliases": [
+        "PUB-041"
+      ],
+      "classification": "SYNTHETIC_TEST_CREDENTIAL",
+      "recommended_disposition": "REUSE_EXISTING_EXACT_APPROVAL"
+    },
+    {
+      "canonical_key": "backend/tests/test_d2_db_session_and_cache_opt.py::e54d592fab8848a9df9a715c7e459328cfce3385",
+      "canonical_id": "CANON-PUB-042",
+      "path": "backend/tests/test_d2_db_session_and_cache_opt.py",
+      "full_git_blob_hash": "e54d592fab8848a9df9a715c7e459328cfce3385",
+      "content_sha256": "28a3be44dfc23b14cd3154b86bde3eb2244893ba97436acd1859197510b7266f",
+      "size_bytes": 8924,
+      "triggered_rules": [
+        "HARDCODED_PASSWORD"
+      ],
+      "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+      "exception_scope": "HISTORY_ONLY",
+      "already_public_on_origin_main": false,
+      "first_commit": "3941753d39f3da606b455d11950157a333e10351",
+      "first_commit_date": "2026-11-30T22:03:09+07:00",
+      "owner_decision": "APPROVED_BY_USER",
+      "approval_provenance": "SYNCED_EXACT_FROM_ORIGIN_MAIN_07C7A705C",
+      "legacy_finding_id_aliases": [],
+      "classification": "APPROVED_IN_REGISTRY",
+      "recommended_disposition": "KEEP_APPROVED"
+    },
+    {
+      "canonical_key": "backend/tests/test_d2_single_flight.py::326ec938d885667ce01f7063187e7ce55bb1a4ce",
+      "canonical_id": "CANON-PUB-043",
+      "path": "backend/tests/test_d2_single_flight.py",
+      "full_git_blob_hash": "326ec938d885667ce01f7063187e7ce55bb1a4ce",
+      "content_sha256": "5801e2118d4282f249bd93b4a966ae0c4b054b9a38447b376a1b8f0624b94671",
+      "size_bytes": 19042,
+      "triggered_rules": [
+        "HARDCODED_PASSWORD"
+      ],
+      "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+      "exception_scope": "HISTORY_ONLY",
+      "already_public_on_origin_main": false,
+      "first_commit": "bc7a43436a3ac6065a1e9f21087ffaf6dcc3e200",
+      "first_commit_date": "2026-11-30T22:05:48+07:00",
+      "owner_decision": "APPROVED_BY_USER",
+      "approval_provenance": "SYNCED_EXACT_FROM_ORIGIN_MAIN_07C7A705C",
+      "legacy_finding_id_aliases": [],
+      "classification": "APPROVED_IN_REGISTRY",
+      "recommended_disposition": "KEEP_APPROVED"
+    },
+    {
+      "canonical_key": "frontend/src/components/navigation-account-and-history.test.tsx::f06775ef6880780e038bb5e604455c03e4dd23f6",
+      "canonical_id": "CANON-PUB-044",
+      "path": "frontend/src/components/navigation-account-and-history.test.tsx",
+      "full_git_blob_hash": "f06775ef6880780e038bb5e604455c03e4dd23f6",
+      "content_sha256": "a7452dbdbf5c34b5e3f8f49e1f6533243a91dce0d711263e2a6c6db1f8d22a6e",
+      "size_bytes": 24245,
+      "triggered_rules": [
+        "HARDCODED_PASSWORD"
+      ],
+      "category": "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER",
+      "exception_scope": "HISTORY_ONLY",
+      "already_public_on_origin_main": false,
+      "first_commit": "3feba3e9df0275eeda212b6f1b84673717756faa",
+      "first_commit_date": "2026-12-01T15:44:55+07:00",
+      "owner_decision": "APPROVED_BY_USER",
+      "approval_provenance": "PRESERVED_FROM_MAIN_D5DB916EB",
+      "legacy_finding_id_aliases": [],
+      "classification": "APPROVED_IN_REGISTRY",
+      "recommended_disposition": "KEEP_APPROVED"
+    },
+    {
+      "canonical_key": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-2/stderr.log::6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "canonical_id": "CANON-PUB-045",
+      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-2/stderr.log",
+      "full_git_blob_hash": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "content_sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+      "size_bytes": 3303,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+      "exception_scope": "HISTORY_ONLY",
+      "already_public_on_origin_main": false,
+      "first_commit": "00fd025e88ed10704cdfb1a31bc85cc90459f78c",
+      "first_commit_date": "2026-11-27T15:02:50+07:00",
+      "owner_decision": "PENDING_OWNER_DECISION",
+      "approval_provenance": "PENDING_OWNER_DECISION",
+      "legacy_finding_id_aliases": [
+        "PUB-042"
+      ],
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "recommended_disposition": "PROPOSE_EXACT_SCOPED_EXCEPTION"
+    },
+    {
+      "canonical_key": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-3/stderr.log::6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "canonical_id": "CANON-PUB-046",
+      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-3/stderr.log",
+      "full_git_blob_hash": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "content_sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+      "size_bytes": 3303,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+      "exception_scope": "HISTORY_ONLY",
+      "already_public_on_origin_main": false,
+      "first_commit": "00fd025e88ed10704cdfb1a31bc85cc90459f78c",
+      "first_commit_date": "2026-11-27T15:02:50+07:00",
+      "owner_decision": "PENDING_OWNER_DECISION",
+      "approval_provenance": "PENDING_OWNER_DECISION",
+      "legacy_finding_id_aliases": [
+        "PUB-043"
+      ],
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "recommended_disposition": "PROPOSE_EXACT_SCOPED_EXCEPTION"
+    },
+    {
+      "canonical_key": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-4/stderr.log::6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "canonical_id": "CANON-PUB-047",
+      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-4/stderr.log",
+      "full_git_blob_hash": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "content_sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+      "size_bytes": 3303,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+      "exception_scope": "HISTORY_ONLY",
+      "already_public_on_origin_main": false,
+      "first_commit": "00fd025e88ed10704cdfb1a31bc85cc90459f78c",
+      "first_commit_date": "2026-11-27T15:02:50+07:00",
+      "owner_decision": "PENDING_OWNER_DECISION",
+      "approval_provenance": "PENDING_OWNER_DECISION",
+      "legacy_finding_id_aliases": [
+        "PUB-044"
+      ],
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "recommended_disposition": "PROPOSE_EXACT_SCOPED_EXCEPTION"
+    },
+    {
+      "canonical_key": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-5/stderr.log::6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "canonical_id": "CANON-PUB-048",
+      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-5/stderr.log",
+      "full_git_blob_hash": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "content_sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+      "size_bytes": 3303,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+      "exception_scope": "HISTORY_ONLY",
+      "already_public_on_origin_main": false,
+      "first_commit": "00fd025e88ed10704cdfb1a31bc85cc90459f78c",
+      "first_commit_date": "2026-11-27T15:02:50+07:00",
+      "owner_decision": "PENDING_OWNER_DECISION",
+      "approval_provenance": "PENDING_OWNER_DECISION",
+      "legacy_finding_id_aliases": [
+        "PUB-045"
+      ],
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "recommended_disposition": "PROPOSE_EXACT_SCOPED_EXCEPTION"
+    },
+    {
+      "canonical_key": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-1/stderr.log::6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "canonical_id": "CANON-PUB-049",
+      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-1/stderr.log",
+      "full_git_blob_hash": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "content_sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+      "size_bytes": 3303,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+      "exception_scope": "HISTORY_ONLY",
+      "already_public_on_origin_main": false,
+      "first_commit": "00fd025e88ed10704cdfb1a31bc85cc90459f78c",
+      "first_commit_date": "2026-11-27T15:02:50+07:00",
+      "owner_decision": "PENDING_OWNER_DECISION",
+      "approval_provenance": "PENDING_OWNER_DECISION",
+      "legacy_finding_id_aliases": [
+        "PUB-046"
+      ],
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "recommended_disposition": "PROPOSE_EXACT_SCOPED_EXCEPTION"
+    },
+    {
+      "canonical_key": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-2/stderr.log::6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "canonical_id": "CANON-PUB-050",
+      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-2/stderr.log",
+      "full_git_blob_hash": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "content_sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+      "size_bytes": 3303,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+      "exception_scope": "HISTORY_ONLY",
+      "already_public_on_origin_main": false,
+      "first_commit": "00fd025e88ed10704cdfb1a31bc85cc90459f78c",
+      "first_commit_date": "2026-11-27T15:02:50+07:00",
+      "owner_decision": "PENDING_OWNER_DECISION",
+      "approval_provenance": "PENDING_OWNER_DECISION",
+      "legacy_finding_id_aliases": [
+        "PUB-047"
+      ],
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "recommended_disposition": "PROPOSE_EXACT_SCOPED_EXCEPTION"
+    },
+    {
+      "canonical_key": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-3/stderr.log::6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "canonical_id": "CANON-PUB-051",
+      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-3/stderr.log",
+      "full_git_blob_hash": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "content_sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+      "size_bytes": 3303,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+      "exception_scope": "HISTORY_ONLY",
+      "already_public_on_origin_main": false,
+      "first_commit": "00fd025e88ed10704cdfb1a31bc85cc90459f78c",
+      "first_commit_date": "2026-11-27T15:02:50+07:00",
+      "owner_decision": "PENDING_OWNER_DECISION",
+      "approval_provenance": "PENDING_OWNER_DECISION",
+      "legacy_finding_id_aliases": [
+        "PUB-048"
+      ],
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "recommended_disposition": "PROPOSE_EXACT_SCOPED_EXCEPTION"
+    },
+    {
+      "canonical_key": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-4/stderr.log::6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "canonical_id": "CANON-PUB-052",
+      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-4/stderr.log",
+      "full_git_blob_hash": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "content_sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+      "size_bytes": 3303,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+      "exception_scope": "HISTORY_ONLY",
+      "already_public_on_origin_main": false,
+      "first_commit": "00fd025e88ed10704cdfb1a31bc85cc90459f78c",
+      "first_commit_date": "2026-11-27T15:02:50+07:00",
+      "owner_decision": "PENDING_OWNER_DECISION",
+      "approval_provenance": "PENDING_OWNER_DECISION",
+      "legacy_finding_id_aliases": [
+        "PUB-049"
+      ],
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "recommended_disposition": "PROPOSE_EXACT_SCOPED_EXCEPTION"
+    },
+    {
+      "canonical_key": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-5/stderr.log::6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "canonical_id": "CANON-PUB-053",
+      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-5/stderr.log",
+      "full_git_blob_hash": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+      "content_sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+      "size_bytes": 3303,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+      "exception_scope": "HISTORY_ONLY",
+      "already_public_on_origin_main": false,
+      "first_commit": "00fd025e88ed10704cdfb1a31bc85cc90459f78c",
+      "first_commit_date": "2026-11-27T15:02:50+07:00",
+      "owner_decision": "PENDING_OWNER_DECISION",
+      "approval_provenance": "PENDING_OWNER_DECISION",
+      "legacy_finding_id_aliases": [
+        "PUB-050"
+      ],
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "recommended_disposition": "PROPOSE_EXACT_SCOPED_EXCEPTION"
+    },
+    {
+      "canonical_key": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/receipts/full_t3_7f2291fc7.log::7695d497e9c32db3615ac1c300ab91ee09b240b6",
+      "canonical_id": "CANON-PUB-054",
+      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/receipts/full_t3_7f2291fc7.log",
+      "full_git_blob_hash": "7695d497e9c32db3615ac1c300ab91ee09b240b6",
+      "content_sha256": "3e38fd402129cba003b4a0b1b0d253c9f9c35ee4ab8b36fbb2fc75c4331c5e61",
+      "size_bytes": 102360,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+      "exception_scope": "HISTORY_ONLY",
+      "already_public_on_origin_main": false,
+      "first_commit": "00fd025e88ed10704cdfb1a31bc85cc90459f78c",
+      "first_commit_date": "2026-11-27T15:02:50+07:00",
+      "owner_decision": "PENDING_OWNER_DECISION",
+      "approval_provenance": "PENDING_OWNER_DECISION",
+      "legacy_finding_id_aliases": [
+        "PUB-051"
+      ],
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "recommended_disposition": "PROPOSE_EXACT_SCOPED_EXCEPTION"
+    },
+    {
+      "canonical_key": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/receipts/full_t3_7f2291fc7_INVALID_isolated_venv_deleted_mid_run.log::adc1a36e1f0d716027723cd58957ba2a6f64bf5a",
+      "canonical_id": "CANON-PUB-055",
+      "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/receipts/full_t3_7f2291fc7_INVALID_isolated_venv_deleted_mid_run.log",
+      "full_git_blob_hash": "adc1a36e1f0d716027723cd58957ba2a6f64bf5a",
+      "content_sha256": "2c95dbfd10e97268f1b63bf159d7879030e47bc8dc6dea0ab6ea7218765cdb27",
+      "size_bytes": 230783,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+      "exception_scope": "HISTORY_ONLY",
+      "already_public_on_origin_main": false,
+      "first_commit": "00fd025e88ed10704cdfb1a31bc85cc90459f78c",
+      "first_commit_date": "2026-11-27T15:02:50+07:00",
+      "owner_decision": "PENDING_OWNER_DECISION",
+      "approval_provenance": "PENDING_OWNER_DECISION",
+      "legacy_finding_id_aliases": [
+        "PUB-052"
+      ],
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "recommended_disposition": "PROPOSE_EXACT_SCOPED_EXCEPTION"
+    },
+    {
+      "canonical_key": "docs/evaluation/geometry/runs/optimized-engine-production-hardening/receipts/full_t3_176c70cda.log::4f7e019096048a945e13400f9037a932eeb94b31",
+      "canonical_id": "CANON-PUB-056",
+      "path": "docs/evaluation/geometry/runs/optimized-engine-production-hardening/receipts/full_t3_176c70cda.log",
+      "full_git_blob_hash": "4f7e019096048a945e13400f9037a932eeb94b31",
+      "content_sha256": "0b316bd67b6cc796373716ced2f9eb82cc9fe302214a806254fa306d41920614",
+      "size_bytes": 100934,
+      "triggered_rules": [
+        "PY_TRACEBACK"
+      ],
+      "category": "RAW_PYTHON_TRACEBACK_IN_LOG",
+      "exception_scope": "HISTORY_ONLY",
+      "already_public_on_origin_main": false,
+      "first_commit": "fe49da3158c10c1c2cfc727726ddbfa4f8d54034",
+      "first_commit_date": "2026-11-27T10:41:31+07:00",
+      "owner_decision": "PENDING_OWNER_DECISION",
+      "approval_provenance": "PENDING_OWNER_DECISION",
+      "legacy_finding_id_aliases": [
+        "PUB-053"
+      ],
+      "classification": "NON_SECRET_FALSE_POSITIVE",
+      "recommended_disposition": "PROPOSE_EXACT_SCOPED_EXCEPTION"
+    },
+    {
+      "canonical_key": "docs/evaluation/geometry/runs/production-runtime-default-cutover/tools/run_linux_arm.sh::32ee88c2b545aeaba570c755d04ff690fa432d96",
+      "canonical_id": "CANON-PUB-057-UNREGISTERED",
+      "path": "docs/evaluation/geometry/runs/production-runtime-default-cutover/tools/run_linux_arm.sh",
+      "full_git_blob_hash": "32ee88c2b545aeaba570c755d04ff690fa432d96",
+      "content_sha256": "4fba52bd37c0f7789008aea23f1a6cbfb0bfbf304f736e3440ce6858fdcf08c8",
+      "size_bytes": 1889,
+      "triggered_rules": [
+        "HARDCODED_PASSWORD"
+      ],
+      "category": "synthetic_test_credential_history_only",
+      "exception_scope": "NOT_YET_REGISTERED (PROPOSED_HISTORY_ONLY)",
+      "already_public_on_origin_main": false,
+      "first_commit": "11f3e633",
+      "owner_decision": "UNREGISTERED_REQUIRES_OWNER_DECISION",
+      "approval_provenance": "UNREGISTERED_HISTORICAL_BLOB",
+      "legacy_finding_id_aliases": [
+        "PUB-HIST-32ee88c2"
+      ],
+      "classification": "SYNTHETIC_TEST_CREDENTIAL_PENDING",
+      "recommended_disposition": "PROPOSE_EXACT_SCOPED_EXCEPTION (scope=HISTORY_ONLY)"
+    }
+  ]
+}

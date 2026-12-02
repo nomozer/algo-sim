@@ -1,0 +1,137 @@
+{
+  "schema": "axo-model1-independence-audit/1",
+  "manifest_path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\simulation-intent-slm-recovery\\docs\\evaluation\\geometry\\runs\\local-first-cutover-acceptance\\inputs\\postfix_confirmation_manifest.json",
+  "manifest_sha256": "2635609758f64e3674e5d2a098412ff5307523bc2eaf73056e5dd2589d5ed946",
+  "prior_manifest_files_scanned": 8570,
+  "prior_unique_entries": 6972,
+  "total_cases_audited": 104,
+  "exact_normalized_overlaps": {
+    "count": 1,
+    "case_ids": [
+      "N4M02"
+    ]
+  },
+  "diacritic_free_overlaps": {
+    "count": 2,
+    "case_ids": [
+      "P4D02",
+      "N4M02"
+    ]
+  },
+  "structural_skeleton_clones": {
+    "count": 17,
+    "matches": [
+      {
+        "case_id": "P4T01",
+        "skeleton": "cho hinh chop p<num>.p<num>p<num>p<num>p<num> co day p<num>p<num>p<num>p<num> la hinh vuong canh <num>, p<num>p<num> vuo",
+        "matched_prior_sample": "Cho hình chop S.ABCD có đáy ABCD là hình vuông cạnh 2, SA vuông góc với mặt phẳng (ABCD) và SA = 2. "
+      },
+      {
+        "case_id": "P4T03",
+        "skeleton": "cho hinh lap phuong p<num>p<num>p<num>p<num>.p<num>p<num>p<num>p<num> co canh bang <num>. tinh do dai duong cheo p<num>p",
+        "matched_prior_sample": "Cho hình lập phương ABCD.A'B'C'D' có cạnh bằng 5. Tính độ dài đường chéo AC'."
+      },
+      {
+        "case_id": "P4T05",
+        "skeleton": "cho hinh hop chu nhat p<num>p<num>p<num>p<num>.p<num>p<num>p<num>p<num> co p<num>p<num> = <num>, p<num>p<num> = <num>, p",
+        "matched_prior_sample": "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 0, AD = 4, AA' = 5. Tính thể tích khối hộp chữ nhật ABCD"
+      },
+      {
+        "case_id": "P4T06",
+        "skeleton": "cho hinh chop tam giac deu p<num>.p<num>p<num>p<num> co canh day bang <num> va chieu cao bang <num>. tinh the tich khoi ",
+        "matched_prior_sample": "Cho hình chóp tam giác đều S.ABC có cạnh đáy bằng 6 và chiều cao bằng 2. Tính thể tích khối chóp S.A"
+      },
+      {
+        "case_id": "P4T07",
+        "skeleton": "cho tu dien p<num>p<num>p<num>p<num> co p<num>p<num>, p<num>p<num>, p<num>p<num> doi mot vuong goc, p<num>p<num> = <num>",
+        "matched_prior_sample": "Cho tứ diện ABCD có AB, AC, AD đôi một vuông góc, AB = 2, AC = 3, AD = 6. Tính khoảng cách từ A đến "
+      },
+      {
+        "case_id": "P4W06",
+        "skeleton": "cho tu dien deu p<num>p<num>p<num>p<num> co canh bang <num>. tinh khoang cach tu p<num> den mat phang (p<num>p<num>p<num",
+        "matched_prior_sample": "Cho tứ diện đều ABCD có cạnh bằng 6. Tính khoảng cách từ A đến mặt phẳng (BCD)."
+      },
+      {
+        "case_id": "P4I02",
+        "skeleton": "cho hinh lap phuong p<num>p<num>p<num>p<num>.p<num>p<num>p<num>p<num> canh <num>. goi p<num> la trung diem cua p<num>p<n",
+        "matched_prior_sample": "Cho hình lập phương MNPQ.M'N'P'Q' cạnh 4. Gọi I là trung điểm của NN'. Tính độ dài đoạn Q'I."
+      },
+      {
+        "case_id": "P4I09",
+        "skeleton": "cho hinh lap phuong p<num>p<num>p<num>p<num>.p<num>p<num>p<num>p<num> canh <num>. goi p<num> la tam cua hinh vuong p<num",
+        "matched_prior_sample": "Cho hình lập phương ABCD.A'B'C'D' cạnh 4. Gọi O là tâm của hình vuông ABCD. Tính độ dài đoạn A'O."
+      },
+      {
+        "case_id": "P4D02",
+        "skeleton": "cho hinh hop chu nhat p<num>p<num>p<num>p<num>.p<num>p<num>p<num>p<num> co p<num>p<num> = <num>, p<num>p<num> = <num>, p",
+        "matched_prior_sample": "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 0, AD = 4, AA' = 5. Tính thể tích khối hộp chữ nhật ABCD"
+      },
+      {
+        "case_id": "P4X01",
+        "skeleton": "cho hinh chop p<num>.p<num>p<num>p<num>p<num> co day p<num>p<num>p<num>p<num> la hinh vuong canh <num>, p<num>p<num> vuo",
+        "matched_prior_sample": "Cho hình chop S.ABCD có đáy ABCD là hình vuông cạnh 2, SA vuông góc với mặt phẳng (ABCD) và SA = 2. "
+      },
+      {
+        "case_id": "P4X02",
+        "skeleton": "cho hinh chop p<num>.p<num>p<num>p<num> co day p<num>p<num>p<num> la tam giac vuong tai p<num>, p<num>p<num> = <num>, p<",
+        "matched_prior_sample": "Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B, AB = 3, BC = 4, SA vuông góc với mặt phẳng ("
+      },
+      {
+        "case_id": "P4X03",
+        "skeleton": "cho hinh lang tru dung p<num>p<num>p<num>.p<num>p<num>p<num> co day p<num>p<num>p<num> la tam giac deu canh <num> va p<n",
+        "matched_prior_sample": "Cho hình lăng trụ đứng ABC.A'B'C' có đáy ABC là tam giác đều cạnh 4 và AA' = 6. Tính thể tích khối l"
+      },
+      {
+        "case_id": "P4X04",
+        "skeleton": "cho hinh hop chu nhat p<num>p<num>p<num>p<num>.p<num>p<num>p<num>p<num> voi p<num>p<num> = <num>, p<num>p<num> = <num>, ",
+        "matched_prior_sample": "Cho hình hộp chữ nhật ABCD.EFGH với AB = 3, AD = 2, AE = 5. Tính thể tích khối hộp ABCD.EFGH."
+      },
+      {
+        "case_id": "P4X06",
+        "skeleton": "cho tu dien p<num>p<num>p<num>p<num> co p<num>p<num> vuong goc voi mat phang (p<num>p<num>p<num>), tam giac p<num>p<num>",
+        "matched_prior_sample": "Cho tứ diện ABCD có DA vuông góc với mặt phẳng (ABC), tam giác ABC vuông tại A, AB = 3, AC = 4, DA ="
+      },
+      {
+        "case_id": "P4X09",
+        "skeleton": "cho hinh lap phuong p<num>p<num>p<num>p<num>.p<num>p<num>p<num>p<num> canh <num>. tinh khoang cach giua hai duong thang ",
+        "matched_prior_sample": "Cho hình lập phương ABCD.A'B'C'D' cạnh 4. Tính khoảng cách giữa hai đường thẳng AA' và BD."
+      },
+      {
+        "case_id": "N4M02",
+        "skeleton": "cho hinh hop chu nhat p<num>p<num>p<num>p<num>.p<num>p<num>p<num>p<num> co p<num>p<num> = <num> va p<num>p<num> = <num>.",
+        "matched_prior_sample": "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 2 và AD = 3. Tính thể tích khối hộp."
+      },
+      {
+        "case_id": "N4C02",
+        "skeleton": "cho hinh lap phuong p<num>p<num>p<num>p<num>.p<num>p<num>p<num>p<num> co p<num>p<num> = <num> va p<num>p<num> = <num>. t",
+        "matched_prior_sample": "Cho hình lập phương ABCD.A'B'C'D' có AB = 2 và AA' = 3. Tính thể tích khối lập phương."
+      }
+    ]
+  },
+  "high_4gram_similarity_ge_0_65": {
+    "count": 4,
+    "matches": [
+      {
+        "case_id": "P4I02",
+        "jaccard_4gram": 0.68,
+        "prior_sample": "Cho hình lập phương ABCD.A'B'C'D' cạnh 2. Gọi M là trung điểm của BB'. Tính độ d"
+      },
+      {
+        "case_id": "P4D02",
+        "jaccard_4gram": 1.0,
+        "prior_sample": "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 3, AD = 4, AA' = 5. Tính thể tích kh"
+      },
+      {
+        "case_id": "N4M02",
+        "jaccard_4gram": 1.0,
+        "prior_sample": "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 2 và AD = 3. Tính thể tích khối hộp."
+      },
+      {
+        "case_id": "N4O02",
+        "jaccard_4gram": 1.0,
+        "prior_sample": "Tính đạo hàm của hàm số y = x³ - 3x + 1."
+      }
+    ]
+  },
+  "max_4gram_jaccard": 1.0
+}

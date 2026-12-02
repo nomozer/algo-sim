@@ -1,0 +1,5594 @@
+{
+ "schema": "construction-worker-benchmark/1",
+ "host": {
+  "platform": "win32",
+  "python": "3.12.10",
+  "cpu_count": 12,
+  "in_container": false
+ },
+ "server": "1 uvicorn process per arm; default AnyIO threadpool",
+ "route": "POST /api/simulation/construction/analyze-text",
+ "texts": 41,
+ "per_client": 8,
+ "reps": 5,
+ "arms": [
+  {
+   "arm": "inline:2",
+   "execution": "inline",
+   "capacity": 2,
+   "cells": [
+    {
+     "clients": 1,
+     "requests": 8,
+     "wall_s": 1.662,
+     "served_200": 8,
+     "refused_422": 0,
+     "infra_5xx": 0,
+     "infra_by_status_reason": [],
+     "other_status": [],
+     "accepted_throughput_rps": 4.81,
+     "accepted_latency_ms": {
+      "p50": 120.1,
+      "p95": 446.5,
+      "max": 446.5,
+      "n": 8
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 461.0,
+       "p95": 518.7,
+       "max": 518.7,
+       "n": 3
+      },
+      "me": {
+       "p50": 4.2,
+       "p95": 71.3,
+       "max": 71.3,
+       "n": 3
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 580.4
+     },
+     "served_answers": [
+      "3a",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289"
+     ],
+     "rep": 1
+    },
+    {
+     "clients": 2,
+     "requests": 16,
+     "wall_s": 2.357,
+     "served_200": 16,
+     "refused_422": 0,
+     "infra_5xx": 0,
+     "infra_by_status_reason": [],
+     "other_status": [],
+     "accepted_throughput_rps": 6.79,
+     "accepted_latency_ms": {
+      "p50": 202.6,
+      "p95": 251.1,
+      "max": 930.2,
+      "n": 16
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 305.3,
+       "p95": 597.8,
+       "max": 597.8,
+       "n": 5
+      },
+      "me": {
+       "p50": 123.8,
+       "p95": 178.1,
+       "max": 178.1,
+       "n": 5
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 576.8
+     },
+     "served_answers": [
+      "2a",
+      "3a",
+      "3a√10/10",
+      "45°",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "a√3",
+      "cos²=1/26",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289",
+      "cos²=9/17",
+      "cos²=9/25"
+     ],
+     "rep": 1
+    },
+    {
+     "clients": 4,
+     "requests": 32,
+     "wall_s": 3.476,
+     "served_200": 21,
+     "refused_422": 0,
+     "infra_5xx": 11,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 6.04,
+     "accepted_latency_ms": {
+      "p50": 381.1,
+      "p95": 727.3,
+      "max": 815.1,
+      "n": 21
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 940.2,
+       "p95": 1791.7,
+       "max": 1791.7,
+       "n": 2
+      },
+      "me": {
+       "p50": 61.2,
+       "p95": 293.4,
+       "max": 293.4,
+       "n": 2
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 566.4
+     },
+     "served_answers": [
+      "15a√381/127",
+      "2a√5/5",
+      "3a",
+      "3a√10/10",
+      "3a√2/2",
+      "45°",
+      "4a√5/5",
+      "4a√6/3",
+      "a√29",
+      "a√3",
+      "cos²=1/12",
+      "cos²=1/26",
+      "cos²=1/3",
+      "cos²=1/5",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=169/225",
+      "cos²=18/23",
+      "cos²=9/17",
+      "cos²=9/25"
+     ],
+     "rep": 1
+    },
+    {
+     "clients": 8,
+     "requests": 64,
+     "wall_s": 4.416,
+     "served_200": 29,
+     "refused_422": 0,
+     "infra_5xx": 35,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 6.57,
+     "accepted_latency_ms": {
+      "p50": 518.3,
+      "p95": 991.9,
+      "max": 1170.0,
+      "n": 29
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 1353.3,
+       "p95": 1678.5,
+       "max": 1678.5,
+       "n": 3
+      },
+      "me": {
+       "p50": 323.9,
+       "p95": 408.5,
+       "max": 408.5,
+       "n": 3
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 545.9
+     },
+     "served_answers": [
+      "15a√381/127",
+      "2a",
+      "3a√10/10",
+      "3a√2/2",
+      "3a√3/2",
+      "45°",
+      "4a",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "a√29",
+      "a√3",
+      "cos²=1/12",
+      "cos²=1/13",
+      "cos²=1/26",
+      "cos²=1/3",
+      "cos²=1/5",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=18/23",
+      "cos²=273/289",
+      "cos²=9/17",
+      "cos²=9/25",
+      "cos²=9/259"
+     ],
+     "rep": 1
+    },
+    {
+     "clients": 16,
+     "requests": 128,
+     "wall_s": 8.001,
+     "served_200": 53,
+     "refused_422": 0,
+     "infra_5xx": 75,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 6.62,
+     "accepted_latency_ms": {
+      "p50": 941.7,
+      "p95": 1387.4,
+      "max": 1694.3,
+      "n": 53
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 1768.2,
+       "p95": 2292.5,
+       "max": 2292.5,
+       "n": 3
+      },
+      "me": {
+       "p50": 648.1,
+       "p95": 1016.1,
+       "max": 1016.1,
+       "n": 3
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 1011.0
+     },
+     "served_answers": [
+      "15a√381/127",
+      "2a",
+      "2a√5/5",
+      "3a",
+      "3a√2/2",
+      "3a√3/2",
+      "45°",
+      "4a",
+      "4a√5/5",
+      "4a√57/19",
+      "4a√6/3",
+      "5a√6/9",
+      "8a√5/5",
+      "90°",
+      "a",
+      "a√13",
+      "a√3",
+      "cos²=1/12",
+      "cos²=1/13",
+      "cos²=1/26",
+      "cos²=1/3",
+      "cos²=1/5",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=169/225",
+      "cos²=18/23",
+      "cos²=273/289",
+      "cos²=9/169",
+      "cos²=9/17",
+      "cos²=9/25",
+      "cos²=9/259"
+     ],
+     "rep": 1
+    },
+    {
+     "clients": 1,
+     "requests": 8,
+     "wall_s": 1.669,
+     "served_200": 8,
+     "refused_422": 0,
+     "infra_5xx": 0,
+     "infra_by_status_reason": [],
+     "other_status": [],
+     "accepted_throughput_rps": 4.79,
+     "accepted_latency_ms": {
+      "p50": 106.9,
+      "p95": 644.1,
+      "max": 644.1,
+      "n": 8
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 249.6,
+       "p95": 711.5,
+       "max": 711.5,
+       "n": 3
+      },
+      "me": {
+       "p50": 56.2,
+       "p95": 199.9,
+       "max": 199.9,
+       "n": 3
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 560.8
+     },
+     "served_answers": [
+      "3a",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289"
+     ],
+     "rep": 2
+    },
+    {
+     "clients": 2,
+     "requests": 16,
+     "wall_s": 2.952,
+     "served_200": 16,
+     "refused_422": 0,
+     "infra_5xx": 0,
+     "infra_by_status_reason": [],
+     "other_status": [],
+     "accepted_throughput_rps": 5.42,
+     "accepted_latency_ms": {
+      "p50": 237.2,
+      "p95": 379.6,
+      "max": 1599.9,
+      "n": 16
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 617.1,
+       "p95": 1511.8,
+       "max": 1511.8,
+       "n": 3
+      },
+      "me": {
+       "p50": 85.8,
+       "p95": 91.1,
+       "max": 91.1,
+       "n": 3
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 643.0
+     },
+     "served_answers": [
+      "2a",
+      "3a",
+      "3a√10/10",
+      "45°",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "a√3",
+      "cos²=1/26",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289",
+      "cos²=9/17",
+      "cos²=9/25"
+     ],
+     "rep": 2
+    },
+    {
+     "clients": 4,
+     "requests": 32,
+     "wall_s": 3.315,
+     "served_200": 19,
+     "refused_422": 0,
+     "infra_5xx": 13,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 5.73,
+     "accepted_latency_ms": {
+      "p50": 342.1,
+      "p95": 998.4,
+      "max": 1151.3,
+      "n": 19
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 607.3,
+       "p95": 1782.9,
+       "max": 1782.9,
+       "n": 2
+      },
+      "me": {
+       "p50": 165.9,
+       "p95": 337.6,
+       "max": 337.6,
+       "n": 2
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 693.2
+     },
+     "served_answers": [
+      "2a",
+      "2a√5/5",
+      "3a",
+      "3a√10/10",
+      "45°",
+      "4a√6/3",
+      "5a√6/9",
+      "8a√5/5",
+      "90°",
+      "a√29",
+      "a√3",
+      "cos²=1/12",
+      "cos²=1/3",
+      "cos²=1/5",
+      "cos²=273/289",
+      "cos²=9/25"
+     ],
+     "rep": 2
+    },
+    {
+     "clients": 8,
+     "requests": 64,
+     "wall_s": 4.165,
+     "served_200": 30,
+     "refused_422": 0,
+     "infra_5xx": 34,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 7.2,
+     "accepted_latency_ms": {
+      "p50": 502.8,
+      "p95": 792.0,
+      "max": 1342.3,
+      "n": 30
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 843.3,
+       "p95": 1476.4,
+       "max": 1476.4,
+       "n": 3
+      },
+      "me": {
+       "p50": 405.9,
+       "p95": 565.2,
+       "max": 565.2,
+       "n": 3
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 755.6
+     },
+     "served_answers": [
+      "15a√381/127",
+      "2a",
+      "3a",
+      "3a√10/10",
+      "3a√2/2",
+      "3a√3/2",
+      "45°",
+      "4a",
+      "4a√5/5",
+      "4a√57/19",
+      "4a√6/3",
+      "8a√5/5",
+      "90°",
+      "a√3",
+      "cos²=1/12",
+      "cos²=169/225",
+      "cos²=273/289",
+      "cos²=28/31",
+      "cos²=9/17",
+      "cos²=9/25"
+     ],
+     "rep": 2
+    },
+    {
+     "clients": 16,
+     "requests": 128,
+     "wall_s": 6.913,
+     "served_200": 44,
+     "refused_422": 0,
+     "infra_5xx": 84,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 6.36,
+     "accepted_latency_ms": {
+      "p50": 821.7,
+      "p95": 1128.9,
+      "max": 1535.7,
+      "n": 44
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 1516.0,
+       "p95": 1528.7,
+       "max": 1528.7,
+       "n": 4
+      },
+      "me": {
+       "p50": 694.5,
+       "p95": 921.9,
+       "max": 921.9,
+       "n": 4
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 1299.3
+     },
+     "served_answers": [
+      "2a",
+      "2a√5/5",
+      "3a",
+      "3a√10/10",
+      "3a√2/2",
+      "3a√3/2",
+      "4a√57/19",
+      "4a√6/3",
+      "8a√5/5",
+      "90°",
+      "a",
+      "a√13",
+      "a√29",
+      "a√3",
+      "cos²=1/13",
+      "cos²=1/3",
+      "cos²=1/5",
+      "cos²=13/25",
+      "cos²=169/225",
+      "cos²=273/289",
+      "cos²=28/31",
+      "cos²=8/35",
+      "cos²=9/169",
+      "cos²=9/17",
+      "cos²=9/25",
+      "cos²=9/259"
+     ],
+     "rep": 2
+    },
+    {
+     "clients": 1,
+     "requests": 8,
+     "wall_s": 2.82,
+     "served_200": 8,
+     "refused_422": 0,
+     "infra_5xx": 0,
+     "infra_by_status_reason": [],
+     "other_status": [],
+     "accepted_throughput_rps": 2.84,
+     "accepted_latency_ms": {
+      "p50": 181.6,
+      "p95": 972.5,
+      "max": 972.5,
+      "n": 8
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 286.4,
+       "p95": 447.1,
+       "max": 447.1,
+       "n": 6
+      },
+      "me": {
+       "p50": 84.1,
+       "p95": 286.7,
+       "max": 286.7,
+       "n": 6
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 950.5
+     },
+     "served_answers": [
+      "3a",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289"
+     ],
+     "rep": 3
+    },
+    {
+     "clients": 2,
+     "requests": 16,
+     "wall_s": 2.712,
+     "served_200": 16,
+     "refused_422": 0,
+     "infra_5xx": 0,
+     "infra_by_status_reason": [],
+     "other_status": [],
+     "accepted_throughput_rps": 5.9,
+     "accepted_latency_ms": {
+      "p50": 226.9,
+      "p95": 560.7,
+      "max": 655.0,
+      "n": 16
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 652.1,
+       "p95": 863.4,
+       "max": 863.4,
+       "n": 3
+      },
+      "me": {
+       "p50": 182.1,
+       "p95": 340.7,
+       "max": 340.7,
+       "n": 3
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 943.6
+     },
+     "served_answers": [
+      "2a",
+      "3a",
+      "3a√10/10",
+      "45°",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "a√3",
+      "cos²=1/26",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289",
+      "cos²=9/17",
+      "cos²=9/25"
+     ],
+     "rep": 3
+    },
+    {
+     "clients": 4,
+     "requests": 32,
+     "wall_s": 4.979,
+     "served_200": 20,
+     "refused_422": 0,
+     "infra_5xx": 12,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 4.02,
+     "accepted_latency_ms": {
+      "p50": 472.0,
+      "p95": 1056.5,
+      "max": 1391.5,
+      "n": 20
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 825.5,
+       "p95": 2231.3,
+       "max": 2231.3,
+       "n": 4
+      },
+      "me": {
+       "p50": 83.9,
+       "p95": 588.5,
+       "max": 588.5,
+       "n": 4
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 1285.5
+     },
+     "served_answers": [
+      "15a√381/127",
+      "2a√5/5",
+      "3a",
+      "3a√10/10",
+      "3a√2/2",
+      "45°",
+      "4a√6/3",
+      "90°",
+      "a√29",
+      "a√3",
+      "cos²=1/26",
+      "cos²=1/3",
+      "cos²=1/5",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=169/225",
+      "cos²=18/23",
+      "cos²=9/25"
+     ],
+     "rep": 3
+    },
+    {
+     "clients": 8,
+     "requests": 64,
+     "wall_s": 5.422,
+     "served_200": 26,
+     "refused_422": 0,
+     "infra_5xx": 38,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 4.79,
+     "accepted_latency_ms": {
+      "p50": 521.8,
+      "p95": 1539.9,
+      "max": 1640.2,
+      "n": 26
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 251.9,
+       "p95": 1614.3,
+       "max": 1614.3,
+       "n": 6
+      },
+      "me": {
+       "p50": 19.8,
+       "p95": 555.6,
+       "max": 555.6,
+       "n": 6
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 935.4
+     },
+     "served_answers": [
+      "15a√381/127",
+      "2a",
+      "2a√5/5",
+      "3a",
+      "3a√10/10",
+      "4a",
+      "4a√5/5",
+      "4a√6/3",
+      "5a√6/9",
+      "8a√5/5",
+      "90°",
+      "a√3",
+      "cos²=1/26",
+      "cos²=1/3",
+      "cos²=1/5",
+      "cos²=169/225",
+      "cos²=18/23",
+      "cos²=273/289",
+      "cos²=28/31",
+      "cos²=9/169",
+      "cos²=9/17",
+      "cos²=9/25"
+     ],
+     "rep": 3
+    },
+    {
+     "clients": 16,
+     "requests": 128,
+     "wall_s": 9.792,
+     "served_200": 40,
+     "refused_422": 0,
+     "infra_5xx": 88,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 4.09,
+     "accepted_latency_ms": {
+      "p50": 1360.9,
+      "p95": 2728.2,
+      "max": 2782.9,
+      "n": 40
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 1851.2,
+       "p95": 3213.1,
+       "max": 3213.1,
+       "n": 3
+      },
+      "me": {
+       "p50": 808.5,
+       "p95": 1128.3,
+       "max": 1128.3,
+       "n": 3
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 1013.1
+     },
+     "served_answers": [
+      "15a√381/127",
+      "2a",
+      "3a",
+      "3a√10/10",
+      "3a√2/2",
+      "3a√3/2",
+      "45°",
+      "4a",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "a",
+      "a√29",
+      "a√3",
+      "cos²=1/12",
+      "cos²=1/26",
+      "cos²=1/3",
+      "cos²=16/19",
+      "cos²=169/225",
+      "cos²=9/17",
+      "cos²=9/25"
+     ],
+     "rep": 3
+    },
+    {
+     "clients": 1,
+     "requests": 8,
+     "wall_s": 2.483,
+     "served_200": 8,
+     "refused_422": 0,
+     "infra_5xx": 0,
+     "infra_by_status_reason": [],
+     "other_status": [],
+     "accepted_throughput_rps": 3.22,
+     "accepted_latency_ms": {
+      "p50": 188.2,
+      "p95": 814.8,
+      "max": 814.8,
+      "n": 8
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 366.7,
+       "p95": 582.9,
+       "max": 582.9,
+       "n": 5
+      },
+      "me": {
+       "p50": 27.6,
+       "p95": 194.2,
+       "max": 194.2,
+       "n": 5
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 835.4
+     },
+     "served_answers": [
+      "3a",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289"
+     ],
+     "rep": 4
+    },
+    {
+     "clients": 2,
+     "requests": 16,
+     "wall_s": 3.744,
+     "served_200": 16,
+     "refused_422": 0,
+     "infra_5xx": 0,
+     "infra_by_status_reason": [],
+     "other_status": [],
+     "accepted_throughput_rps": 4.27,
+     "accepted_latency_ms": {
+      "p50": 282.6,
+      "p95": 432.0,
+      "max": 1952.9,
+      "n": 16
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 1055.5,
+       "p95": 1169.2,
+       "max": 1169.2,
+       "n": 4
+      },
+      "me": {
+       "p50": 144.4,
+       "p95": 280.4,
+       "max": 280.4,
+       "n": 4
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 919.2
+     },
+     "served_answers": [
+      "2a",
+      "3a",
+      "3a√10/10",
+      "45°",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "a√3",
+      "cos²=1/26",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289",
+      "cos²=9/17",
+      "cos²=9/25"
+     ],
+     "rep": 4
+    },
+    {
+     "clients": 4,
+     "requests": 32,
+     "wall_s": 4.523,
+     "served_200": 18,
+     "refused_422": 0,
+     "infra_5xx": 14,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 3.98,
+     "accepted_latency_ms": {
+      "p50": 542.4,
+      "p95": 826.4,
+      "max": 1119.0,
+      "n": 18
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 1653.7,
+       "p95": 2027.7,
+       "max": 2027.7,
+       "n": 2
+      },
+      "me": {
+       "p50": 5.7,
+       "p95": 396.3,
+       "max": 396.3,
+       "n": 2
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 931.5
+     },
+     "served_answers": [
+      "2a√5/5",
+      "3a",
+      "3a√3/2",
+      "45°",
+      "4a√6/3",
+      "5a√6/9",
+      "8a√5/5",
+      "90°",
+      "a√3",
+      "cos²=1/12",
+      "cos²=1/26",
+      "cos²=1/3",
+      "cos²=1/5",
+      "cos²=169/225",
+      "cos²=273/289",
+      "cos²=9/25"
+     ],
+     "rep": 4
+    },
+    {
+     "clients": 8,
+     "requests": 64,
+     "wall_s": 6.318,
+     "served_200": 29,
+     "refused_422": 0,
+     "infra_5xx": 35,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 4.59,
+     "accepted_latency_ms": {
+      "p50": 746.5,
+      "p95": 1144.0,
+      "max": 1721.7,
+      "n": 29
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 1526.3,
+       "p95": 2017.9,
+       "max": 2017.9,
+       "n": 3
+      },
+      "me": {
+       "p50": 501.0,
+       "p95": 885.6,
+       "max": 885.6,
+       "n": 3
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 944.0
+     },
+     "served_answers": [
+      "15a√381/127",
+      "2a",
+      "3a",
+      "3a√10/10",
+      "4a",
+      "4a√5/5",
+      "4a√57/19",
+      "4a√6/3",
+      "5a√6/9",
+      "90°",
+      "a",
+      "a√13",
+      "cos²=1/13",
+      "cos²=1/3",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=169/225",
+      "cos²=273/289",
+      "cos²=28/31",
+      "cos²=8/35",
+      "cos²=9/169",
+      "cos²=9/25"
+     ],
+     "rep": 4
+    },
+    {
+     "clients": 16,
+     "requests": 128,
+     "wall_s": 10.245,
+     "served_200": 49,
+     "refused_422": 0,
+     "infra_5xx": 79,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 4.78,
+     "accepted_latency_ms": {
+      "p50": 1243.4,
+      "p95": 1820.8,
+      "max": 2086.9,
+      "n": 49
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 2008.6,
+       "p95": 2413.4,
+       "max": 2413.4,
+       "n": 4
+      },
+      "me": {
+       "p50": 1240.1,
+       "p95": 1283.8,
+       "max": 1283.8,
+       "n": 4
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 844.4
+     },
+     "served_answers": [
+      "15a√381/127",
+      "2a",
+      "2a√5/5",
+      "3a",
+      "3a√2/2",
+      "4a",
+      "4a√5/5",
+      "4a√57/19",
+      "4a√6/3",
+      "5a√6/9",
+      "8a√5/5",
+      "90°",
+      "a",
+      "a√29",
+      "a√3",
+      "cos²=1/12",
+      "cos²=1/13",
+      "cos²=1/26",
+      "cos²=1/3",
+      "cos²=1/5",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=28/31",
+      "cos²=9/17",
+      "cos²=9/25",
+      "cos²=9/259"
+     ],
+     "rep": 4
+    },
+    {
+     "clients": 1,
+     "requests": 8,
+     "wall_s": 2.437,
+     "served_200": 8,
+     "refused_422": 0,
+     "infra_5xx": 0,
+     "infra_by_status_reason": [],
+     "other_status": [],
+     "accepted_throughput_rps": 3.28,
+     "accepted_latency_ms": {
+      "p50": 174.9,
+      "p95": 853.8,
+      "max": 853.8,
+      "n": 8
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 445.7,
+       "p95": 609.6,
+       "max": 609.6,
+       "n": 5
+      },
+      "me": {
+       "p50": 8.8,
+       "p95": 94.0,
+       "max": 94.0,
+       "n": 5
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 1004.6
+     },
+     "served_answers": [
+      "3a",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289"
+     ],
+     "rep": 5
+    },
+    {
+     "clients": 2,
+     "requests": 16,
+     "wall_s": 3.892,
+     "served_200": 16,
+     "refused_422": 0,
+     "infra_5xx": 0,
+     "infra_by_status_reason": [],
+     "other_status": [],
+     "accepted_throughput_rps": 4.11,
+     "accepted_latency_ms": {
+      "p50": 286.2,
+      "p95": 474.9,
+      "max": 1665.0,
+      "n": 16
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 306.2,
+       "p95": 1260.9,
+       "max": 1260.9,
+       "n": 6
+      },
+      "me": {
+       "p50": 30.6,
+       "p95": 402.4,
+       "max": 402.4,
+       "n": 6
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 910.2
+     },
+     "served_answers": [
+      "2a",
+      "3a",
+      "3a√10/10",
+      "45°",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "a√3",
+      "cos²=1/26",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289",
+      "cos²=9/17",
+      "cos²=9/25"
+     ],
+     "rep": 5
+    },
+    {
+     "clients": 4,
+     "requests": 32,
+     "wall_s": 4.916,
+     "served_200": 17,
+     "refused_422": 0,
+     "infra_5xx": 15,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 3.46,
+     "accepted_latency_ms": {
+      "p50": 507.6,
+      "p95": 1187.8,
+      "max": 1960.1,
+      "n": 17
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 1433.7,
+       "p95": 1790.6,
+       "max": 1790.6,
+       "n": 3
+      },
+      "me": {
+       "p50": 229.2,
+       "p95": 336.2,
+       "max": 336.2,
+       "n": 3
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 945.2
+     },
+     "served_answers": [
+      "2a√5/5",
+      "3a",
+      "3a√3/2",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "8a√5/5",
+      "90°",
+      "a√29",
+      "a√3",
+      "cos²=1/3",
+      "cos²=1/5",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=169/225"
+     ],
+     "rep": 5
+    },
+    {
+     "clients": 8,
+     "requests": 64,
+     "wall_s": 4.859,
+     "served_200": 28,
+     "refused_422": 0,
+     "infra_5xx": 36,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 5.76,
+     "accepted_latency_ms": {
+      "p50": 573.3,
+      "p95": 961.3,
+      "max": 1395.5,
+      "n": 28
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 1415.0,
+       "p95": 1434.2,
+       "max": 1434.2,
+       "n": 3
+      },
+      "me": {
+       "p50": 481.7,
+       "p95": 693.1,
+       "max": 693.1,
+       "n": 3
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 550.0
+     },
+     "served_answers": [
+      "15a√381/127",
+      "2a",
+      "2a√5/5",
+      "3a",
+      "3a√10/10",
+      "3a√2/2",
+      "3a√3/2",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "8a√5/5",
+      "90°",
+      "a",
+      "a√13",
+      "a√29",
+      "a√3",
+      "cos²=1/12",
+      "cos²=1/13",
+      "cos²=1/26",
+      "cos²=1/3",
+      "cos²=1/5",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=18/23",
+      "cos²=28/31",
+      "cos²=8/35",
+      "cos²=9/169"
+     ],
+     "rep": 5
+    },
+    {
+     "clients": 16,
+     "requests": 128,
+     "wall_s": 7.161,
+     "served_200": 44,
+     "refused_422": 0,
+     "infra_5xx": 84,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 6.14,
+     "accepted_latency_ms": {
+      "p50": 895.7,
+      "p95": 1252.7,
+      "max": 1396.0,
+      "n": 44
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 1238.3,
+       "p95": 2092.0,
+       "max": 2092.0,
+       "n": 3
+      },
+      "me": {
+       "p50": 815.8,
+       "p95": 999.5,
+       "max": 999.5,
+       "n": 3
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 541.0
+     },
+     "served_answers": [
+      "2a",
+      "2a√5/5",
+      "3a",
+      "3a√10/10",
+      "3a√2/2",
+      "45°",
+      "4a",
+      "4a√5/5",
+      "4a√57/19",
+      "4a√6/3",
+      "5a√6/9",
+      "90°",
+      "a",
+      "a√29",
+      "a√3",
+      "cos²=1/12",
+      "cos²=1/13",
+      "cos²=1/26",
+      "cos²=1/3",
+      "cos²=1/5",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=169/225",
+      "cos²=18/23",
+      "cos²=273/289",
+      "cos²=28/31",
+      "cos²=9/169",
+      "cos²=9/17",
+      "cos²=9/25",
+      "cos²=9/259"
+     ],
+     "rep": 5
+    }
+   ],
+   "boot_to_health_s": 3.8,
+   "idle_tree": {
+    "processes": 2,
+    "ws_sum_mb": 105.8,
+    "per_process_ws_mb": [
+     4.5,
+     101.3
+    ]
+   },
+   "first_construction_request": {
+    "status": 200,
+    "ms": 1283.1
+   },
+   "idle_light_route_ms": {
+    "health": {
+     "p50": 24.2,
+     "p95": 35.4,
+     "max": 45.4,
+     "n": 60
+    },
+    "me": {
+     "p50": 2.7,
+     "p95": 3.7,
+     "max": 8.9,
+     "n": 60
+    }
+   },
+   "memory": {
+    "sampled_tree_peak_ws_mb": 135.7,
+    "sampled_tree_peak_pss_mb": null,
+    "max_processes_seen": 2,
+    "end_tree_processes": 2,
+    "per_process_peak_mb": [
+     131.2,
+     4.6
+    ],
+    "sum_of_per_process_peaks_mb_upper_bound": 135.8,
+    "cgroup_peak_mb": null
+   },
+   "cpu_s_tree": 122.71,
+   "after_terminate_survivors": [
+    15476
+   ]
+  },
+  {
+   "arm": "process:1",
+   "execution": "process",
+   "capacity": 1,
+   "cells": [
+    {
+     "clients": 1,
+     "requests": 8,
+     "wall_s": 1.622,
+     "served_200": 8,
+     "refused_422": 0,
+     "infra_5xx": 0,
+     "infra_by_status_reason": [],
+     "other_status": [],
+     "accepted_throughput_rps": 4.93,
+     "accepted_latency_ms": {
+      "p50": 121.5,
+      "p95": 436.9,
+      "max": 436.9,
+      "n": 8
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 13.2,
+       "p95": 16.4,
+       "max": 18.7,
+       "n": 37
+      },
+      "me": {
+       "p50": 2.9,
+       "p95": 4.1,
+       "max": 5.4,
+       "n": 37
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 552.2
+     },
+     "served_answers": [
+      "3a",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289"
+     ],
+     "rep": 1
+    },
+    {
+     "clients": 2,
+     "requests": 16,
+     "wall_s": 1.535,
+     "served_200": 8,
+     "refused_422": 0,
+     "infra_5xx": 8,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 5.21,
+     "accepted_latency_ms": {
+      "p50": 123.7,
+      "p95": 475.9,
+      "max": 475.9,
+      "n": 8
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 13.3,
+       "p95": 20.9,
+       "max": 35.1,
+       "n": 33
+      },
+      "me": {
+       "p50": 2.7,
+       "p95": 4.7,
+       "max": 6.7,
+       "n": 33
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 560.4
+     },
+     "served_answers": [
+      "3a",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289"
+     ],
+     "rep": 1
+    },
+    {
+     "clients": 4,
+     "requests": 32,
+     "wall_s": 1.757,
+     "served_200": 8,
+     "refused_422": 0,
+     "infra_5xx": 24,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 4.55,
+     "accepted_latency_ms": {
+      "p50": 104.0,
+      "p95": 585.0,
+      "max": 585.0,
+      "n": 8
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 15.0,
+       "p95": 20.4,
+       "max": 94.5,
+       "n": 33
+      },
+      "me": {
+       "p50": 3.5,
+       "p95": 5.0,
+       "max": 6.2,
+       "n": 33
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 574.1
+     },
+     "served_answers": [
+      "3a",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289"
+     ],
+     "rep": 1
+    },
+    {
+     "clients": 8,
+     "requests": 64,
+     "wall_s": 1.615,
+     "served_200": 8,
+     "refused_422": 0,
+     "infra_5xx": 56,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 4.95,
+     "accepted_latency_ms": {
+      "p50": 130.9,
+      "p95": 251.1,
+      "max": 251.1,
+      "n": 8
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 14.4,
+       "p95": 48.7,
+       "max": 61.7,
+       "n": 27
+      },
+      "me": {
+       "p50": 3.0,
+       "p95": 5.4,
+       "max": 16.2,
+       "n": 27
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 607.2
+     },
+     "served_answers": [
+      "15a√381/127",
+      "3a√2/2",
+      "3a√3/2",
+      "4a√6/3",
+      "90°",
+      "a√3",
+      "cos²=1/12",
+      "cos²=169/225"
+     ],
+     "rep": 1
+    },
+    {
+     "clients": 16,
+     "requests": 128,
+     "wall_s": 2.502,
+     "served_200": 9,
+     "refused_422": 0,
+     "infra_5xx": 119,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 3.6,
+     "accepted_latency_ms": {
+      "p50": 173.5,
+      "p95": 346.7,
+      "max": 346.7,
+      "n": 9
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 13.2,
+       "p95": 41.2,
+       "max": 43.2,
+       "n": 45
+      },
+      "me": {
+       "p50": 2.8,
+       "p95": 6.6,
+       "max": 12.7,
+       "n": 45
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 561.7
+     },
+     "served_answers": [
+      "8a√5/5",
+      "a√29",
+      "a√3",
+      "cos²=1/12",
+      "cos²=1/3",
+      "cos²=1/5",
+      "cos²=18/23",
+      "cos²=9/25",
+      "cos²=9/259"
+     ],
+     "rep": 1
+    },
+    {
+     "clients": 1,
+     "requests": 8,
+     "wall_s": 1.867,
+     "served_200": 8,
+     "refused_422": 0,
+     "infra_5xx": 0,
+     "infra_by_status_reason": [],
+     "other_status": [],
+     "accepted_throughput_rps": 4.28,
+     "accepted_latency_ms": {
+      "p50": 168.9,
+      "p95": 641.7,
+      "max": 641.7,
+      "n": 8
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 17.0,
+       "p95": 22.5,
+       "max": 24.1,
+       "n": 39
+      },
+      "me": {
+       "p50": 3.6,
+       "p95": 5.6,
+       "max": 6.1,
+       "n": 39
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 593.8
+     },
+     "served_answers": [
+      "3a",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289"
+     ],
+     "rep": 2
+    },
+    {
+     "clients": 2,
+     "requests": 16,
+     "wall_s": 1.534,
+     "served_200": 8,
+     "refused_422": 0,
+     "infra_5xx": 8,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 5.22,
+     "accepted_latency_ms": {
+      "p50": 112.7,
+      "p95": 488.8,
+      "max": 488.8,
+      "n": 8
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 13.1,
+       "p95": 18.1,
+       "max": 20.3,
+       "n": 34
+      },
+      "me": {
+       "p50": 2.7,
+       "p95": 4.4,
+       "max": 5.3,
+       "n": 34
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 646.5
+     },
+     "served_answers": [
+      "3a",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289"
+     ],
+     "rep": 2
+    },
+    {
+     "clients": 4,
+     "requests": 32,
+     "wall_s": 1.161,
+     "served_200": 8,
+     "refused_422": 0,
+     "infra_5xx": 24,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 6.89,
+     "accepted_latency_ms": {
+      "p50": 105.7,
+      "p95": 114.1,
+      "max": 114.1,
+      "n": 8
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 13.0,
+       "p95": 24.1,
+       "max": 36.6,
+       "n": 22
+      },
+      "me": {
+       "p50": 2.7,
+       "p95": 5.4,
+       "max": 5.4,
+       "n": 22
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 588.2
+     },
+     "served_answers": [
+      "2a",
+      "3a√10/10",
+      "45°",
+      "90°",
+      "a√3",
+      "cos²=1/26",
+      "cos²=9/17",
+      "cos²=9/25"
+     ],
+     "rep": 2
+    },
+    {
+     "clients": 8,
+     "requests": 64,
+     "wall_s": 1.606,
+     "served_200": 8,
+     "refused_422": 0,
+     "infra_5xx": 56,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 4.98,
+     "accepted_latency_ms": {
+      "p50": 111.6,
+      "p95": 244.0,
+      "max": 244.0,
+      "n": 8
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 15.8,
+       "p95": 24.3,
+       "max": 73.3,
+       "n": 25
+      },
+      "me": {
+       "p50": 3.3,
+       "p95": 6.2,
+       "max": 22.7,
+       "n": 25
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 627.2
+     },
+     "served_answers": [
+      "15a√381/127",
+      "3a√2/2",
+      "3a√3/2",
+      "4a√6/3",
+      "90°",
+      "a√3",
+      "cos²=1/12",
+      "cos²=169/225"
+     ],
+     "rep": 2
+    },
+    {
+     "clients": 16,
+     "requests": 128,
+     "wall_s": 1.763,
+     "served_200": 5,
+     "refused_422": 0,
+     "infra_5xx": 123,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 2.84,
+     "accepted_latency_ms": {
+      "p50": 174.5,
+      "p95": 388.7,
+      "max": 388.7,
+      "n": 5
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 15.6,
+       "p95": 47.9,
+       "max": 63.9,
+       "n": 20
+      },
+      "me": {
+       "p50": 3.8,
+       "p95": 15.5,
+       "max": 21.5,
+       "n": 20
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 541.3
+     },
+     "served_answers": [
+      "2a√5/5",
+      "a",
+      "a√29",
+      "cos²=1/26",
+      "cos²=1/5"
+     ],
+     "rep": 2
+    },
+    {
+     "clients": 1,
+     "requests": 8,
+     "wall_s": 1.488,
+     "served_200": 8,
+     "refused_422": 0,
+     "infra_5xx": 0,
+     "infra_by_status_reason": [],
+     "other_status": [],
+     "accepted_throughput_rps": 5.38,
+     "accepted_latency_ms": {
+      "p50": 112.4,
+      "p95": 485.1,
+      "max": 485.1,
+      "n": 8
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 13.5,
+       "p95": 18.8,
+       "max": 27.6,
+       "n": 34
+      },
+      "me": {
+       "p50": 2.7,
+       "p95": 4.1,
+       "max": 6.9,
+       "n": 34
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 595.5
+     },
+     "served_answers": [
+      "3a",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289"
+     ],
+     "rep": 3
+    },
+    {
+     "clients": 2,
+     "requests": 16,
+     "wall_s": 0.932,
+     "served_200": 8,
+     "refused_422": 0,
+     "infra_5xx": 8,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 8.59,
+     "accepted_latency_ms": {
+      "p50": 84.7,
+      "p95": 91.2,
+      "max": 91.2,
+      "n": 8
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 12.7,
+       "p95": 15.7,
+       "max": 18.1,
+       "n": 19
+      },
+      "me": {
+       "p50": 2.7,
+       "p95": 4.5,
+       "max": 4.8,
+       "n": 19
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 579.8
+     },
+     "served_answers": [
+      "2a",
+      "3a√10/10",
+      "45°",
+      "90°",
+      "a√3",
+      "cos²=1/26",
+      "cos²=9/17",
+      "cos²=9/25"
+     ],
+     "rep": 3
+    },
+    {
+     "clients": 4,
+     "requests": 32,
+     "wall_s": 1.303,
+     "served_200": 8,
+     "refused_422": 0,
+     "infra_5xx": 24,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 6.14,
+     "accepted_latency_ms": {
+      "p50": 94.3,
+      "p95": 266.0,
+      "max": 266.0,
+      "n": 8
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 13.0,
+       "p95": 17.1,
+       "max": 39.4,
+       "n": 23
+      },
+      "me": {
+       "p50": 2.8,
+       "p95": 3.8,
+       "max": 7.1,
+       "n": 23
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 569.9
+     },
+     "served_answers": [
+      "15a√381/127",
+      "3a√2/2",
+      "3a√3/2",
+      "4a√6/3",
+      "90°",
+      "a√3",
+      "cos²=1/12",
+      "cos²=169/225"
+     ],
+     "rep": 3
+    },
+    {
+     "clients": 8,
+     "requests": 64,
+     "wall_s": 1.081,
+     "served_200": 3,
+     "refused_422": 0,
+     "infra_5xx": 61,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 2.77,
+     "accepted_latency_ms": {
+      "p50": 183.3,
+      "p95": 335.3,
+      "max": 335.3,
+      "n": 3
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 19.3,
+       "p95": 66.0,
+       "max": 66.0,
+       "n": 11
+      },
+      "me": {
+       "p50": 4.1,
+       "p95": 29.5,
+       "max": 29.5,
+       "n": 11
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 635.5
+     },
+     "served_answers": [
+      "45°",
+      "4a√5/5",
+      "cos²=13/25"
+     ],
+     "rep": 3
+    },
+    {
+     "clients": 16,
+     "requests": 128,
+     "wall_s": 2.008,
+     "served_200": 8,
+     "refused_422": 0,
+     "infra_5xx": 120,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 3.98,
+     "accepted_latency_ms": {
+      "p50": 106.9,
+      "p95": 471.2,
+      "max": 471.2,
+      "n": 8
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 13.2,
+       "p95": 49.3,
+       "max": 68.4,
+       "n": 30
+      },
+      "me": {
+       "p50": 2.8,
+       "p95": 8.5,
+       "max": 31.7,
+       "n": 30
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 672.0
+     },
+     "served_answers": [
+      "3a",
+      "4a√5/5",
+      "5a√6/9",
+      "90°",
+      "a",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289"
+     ],
+     "rep": 3
+    },
+    {
+     "clients": 1,
+     "requests": 8,
+     "wall_s": 1.567,
+     "served_200": 8,
+     "refused_422": 0,
+     "infra_5xx": 0,
+     "infra_by_status_reason": [],
+     "other_status": [],
+     "accepted_throughput_rps": 5.11,
+     "accepted_latency_ms": {
+      "p50": 112.5,
+      "p95": 446.9,
+      "max": 446.9,
+      "n": 8
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 13.4,
+       "p95": 19.3,
+       "max": 25.5,
+       "n": 34
+      },
+      "me": {
+       "p50": 3.1,
+       "p95": 5.6,
+       "max": 6.5,
+       "n": 34
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 573.2
+     },
+     "served_answers": [
+      "3a",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289"
+     ],
+     "rep": 4
+    },
+    {
+     "clients": 2,
+     "requests": 16,
+     "wall_s": 1.572,
+     "served_200": 8,
+     "refused_422": 0,
+     "infra_5xx": 8,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 5.09,
+     "accepted_latency_ms": {
+      "p50": 105.6,
+      "p95": 482.6,
+      "max": 482.6,
+      "n": 8
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 13.4,
+       "p95": 23.9,
+       "max": 31.5,
+       "n": 34
+      },
+      "me": {
+       "p50": 3.0,
+       "p95": 4.6,
+       "max": 7.3,
+       "n": 34
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 581.3
+     },
+     "served_answers": [
+      "3a",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289"
+     ],
+     "rep": 4
+    },
+    {
+     "clients": 4,
+     "requests": 32,
+     "wall_s": 1.239,
+     "served_200": 8,
+     "refused_422": 0,
+     "infra_5xx": 24,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 6.46,
+     "accepted_latency_ms": {
+      "p50": 95.9,
+      "p95": 123.0,
+      "max": 123.0,
+      "n": 8
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 14.8,
+       "p95": 24.5,
+       "max": 36.3,
+       "n": 20
+      },
+      "me": {
+       "p50": 2.9,
+       "p95": 4.4,
+       "max": 6.7,
+       "n": 20
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 599.8
+     },
+     "served_answers": [
+      "2a",
+      "3a√10/10",
+      "45°",
+      "90°",
+      "a√3",
+      "cos²=1/26",
+      "cos²=9/17",
+      "cos²=9/25"
+     ],
+     "rep": 4
+    },
+    {
+     "clients": 8,
+     "requests": 64,
+     "wall_s": 1.135,
+     "served_200": 8,
+     "refused_422": 0,
+     "infra_5xx": 56,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 7.05,
+     "accepted_latency_ms": {
+      "p50": 80.8,
+      "p95": 111.6,
+      "max": 111.6,
+      "n": 8
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 12.6,
+       "p95": 15.0,
+       "max": 50.0,
+       "n": 16
+      },
+      "me": {
+       "p50": 2.5,
+       "p95": 3.7,
+       "max": 17.0,
+       "n": 16
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 583.8
+     },
+     "served_answers": [
+      "2a",
+      "3a√10/10",
+      "45°",
+      "90°",
+      "a√3",
+      "cos²=1/26",
+      "cos²=9/17",
+      "cos²=9/25"
+     ],
+     "rep": 4
+    },
+    {
+     "clients": 16,
+     "requests": 128,
+     "wall_s": 2.229,
+     "served_200": 8,
+     "refused_422": 0,
+     "infra_5xx": 120,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 3.59,
+     "accepted_latency_ms": {
+      "p50": 114.0,
+      "p95": 711.1,
+      "max": 711.1,
+      "n": 8
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 13.5,
+       "p95": 31.5,
+       "max": 100.7,
+       "n": 36
+      },
+      "me": {
+       "p50": 3.0,
+       "p95": 6.3,
+       "max": 19.2,
+       "n": 36
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 618.5
+     },
+     "served_answers": [
+      "2a",
+      "4a",
+      "a√13",
+      "cos²=1/13",
+      "cos²=28/31",
+      "cos²=8/35",
+      "cos²=9/169",
+      "cos²=9/259"
+     ],
+     "rep": 4
+    },
+    {
+     "clients": 1,
+     "requests": 8,
+     "wall_s": 1.441,
+     "served_200": 8,
+     "refused_422": 0,
+     "infra_5xx": 0,
+     "infra_by_status_reason": [],
+     "other_status": [],
+     "accepted_throughput_rps": 5.55,
+     "accepted_latency_ms": {
+      "p50": 92.7,
+      "p95": 450.8,
+      "max": 450.8,
+      "n": 8
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 12.9,
+       "p95": 18.6,
+       "max": 24.7,
+       "n": 33
+      },
+      "me": {
+       "p50": 2.8,
+       "p95": 5.1,
+       "max": 6.3,
+       "n": 33
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 635.4
+     },
+     "served_answers": [
+      "3a",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289"
+     ],
+     "rep": 5
+    },
+    {
+     "clients": 2,
+     "requests": 16,
+     "wall_s": 1.4,
+     "served_200": 8,
+     "refused_422": 0,
+     "infra_5xx": 8,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 5.71,
+     "accepted_latency_ms": {
+      "p50": 95.4,
+      "p95": 438.6,
+      "max": 438.6,
+      "n": 8
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 12.3,
+       "p95": 19.0,
+       "max": 24.0,
+       "n": 31
+      },
+      "me": {
+       "p50": 2.6,
+       "p95": 3.7,
+       "max": 4.0,
+       "n": 31
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 563.0
+     },
+     "served_answers": [
+      "3a",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289"
+     ],
+     "rep": 5
+    },
+    {
+     "clients": 4,
+     "requests": 32,
+     "wall_s": 1.149,
+     "served_200": 8,
+     "refused_422": 0,
+     "infra_5xx": 24,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 6.96,
+     "accepted_latency_ms": {
+      "p50": 94.9,
+      "p95": 135.1,
+      "max": 135.1,
+      "n": 8
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 14.4,
+       "p95": 24.6,
+       "max": 31.5,
+       "n": 20
+      },
+      "me": {
+       "p50": 2.9,
+       "p95": 5.8,
+       "max": 7.9,
+       "n": 20
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 521.5
+     },
+     "served_answers": [
+      "2a",
+      "3a√10/10",
+      "45°",
+      "90°",
+      "a√3",
+      "cos²=1/26",
+      "cos²=9/17",
+      "cos²=9/25"
+     ],
+     "rep": 5
+    },
+    {
+     "clients": 8,
+     "requests": 64,
+     "wall_s": 0.78,
+     "served_200": 2,
+     "refused_422": 0,
+     "infra_5xx": 62,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 2.56,
+     "accepted_latency_ms": {
+      "p50": 123.1,
+      "p95": 202.8,
+      "max": 202.8,
+      "n": 2
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 60.5,
+       "p95": 72.1,
+       "max": 72.1,
+       "n": 4
+      },
+      "me": {
+       "p50": 16.5,
+       "p95": 16.6,
+       "max": 16.6,
+       "n": 4
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 613.3
+     },
+     "served_answers": [
+      "15a√381/127",
+      "4a√5/5"
+     ],
+     "rep": 5
+    },
+    {
+     "clients": 16,
+     "requests": 128,
+     "wall_s": 1.02,
+     "served_200": 2,
+     "refused_422": 0,
+     "infra_5xx": 126,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 1.96,
+     "accepted_latency_ms": {
+      "p50": 146.4,
+      "p95": 181.0,
+      "max": 181.0,
+      "n": 2
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 44.2,
+       "p95": 67.8,
+       "max": 67.8,
+       "n": 4
+      },
+      "me": {
+       "p50": 8.5,
+       "p95": 22.4,
+       "max": 22.4,
+       "n": 4
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 557.1
+     },
+     "served_answers": [
+      "4a√57/19",
+      "cos²=9/259"
+     ],
+     "rep": 5
+    }
+   ],
+   "boot_to_health_s": 3.73,
+   "idle_tree": {
+    "processes": 3,
+    "ws_sum_mb": 123.8,
+    "per_process_ws_mb": [
+     4.5,
+     16.4,
+     102.9
+    ]
+   },
+   "first_construction_request": {
+    "status": 200,
+    "ms": 2688.7
+   },
+   "idle_light_route_ms": {
+    "health": {
+     "p50": 24.7,
+     "p95": 43.8,
+     "max": 46.5,
+     "n": 60
+    },
+    "me": {
+     "p50": 2.6,
+     "p95": 6.3,
+     "max": 19.2,
+     "n": 60
+    }
+   },
+   "memory": {
+    "sampled_tree_peak_ws_mb": 200.0,
+    "sampled_tree_peak_pss_mb": null,
+    "max_processes_seen": 3,
+    "end_tree_processes": 3,
+    "per_process_peak_mb": [
+     111.2,
+     87.3,
+     4.7
+    ],
+    "sum_of_per_process_peaks_mb_upper_bound": 203.2,
+    "cgroup_peak_mb": null
+   },
+   "cpu_s_tree": 55.34,
+   "after_terminate_survivors": [
+    18940,
+    12128,
+    20000
+   ]
+  },
+  {
+   "arm": "process:2",
+   "execution": "process",
+   "capacity": 2,
+   "cells": [
+    {
+     "clients": 1,
+     "requests": 8,
+     "wall_s": 3.492,
+     "served_200": 8,
+     "refused_422": 0,
+     "infra_5xx": 0,
+     "infra_by_status_reason": [],
+     "other_status": [],
+     "accepted_throughput_rps": 2.29,
+     "accepted_latency_ms": {
+      "p50": 115.8,
+      "p95": 2399.9,
+      "max": 2399.9,
+      "n": 8
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 12.4,
+       "p95": 16.1,
+       "max": 65.1,
+       "n": 89
+      },
+      "me": {
+       "p50": 2.6,
+       "p95": 3.7,
+       "max": 4.2,
+       "n": 89
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 599.1
+     },
+     "served_answers": [
+      "3a",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289"
+     ],
+     "rep": 1
+    },
+    {
+     "clients": 2,
+     "requests": 16,
+     "wall_s": 1.524,
+     "served_200": 16,
+     "refused_422": 0,
+     "infra_5xx": 0,
+     "infra_by_status_reason": [],
+     "other_status": [],
+     "accepted_throughput_rps": 10.5,
+     "accepted_latency_ms": {
+      "p50": 100.3,
+      "p95": 208.0,
+      "max": 489.4,
+      "n": 16
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 12.5,
+       "p95": 19.4,
+       "max": 24.2,
+       "n": 34
+      },
+      "me": {
+       "p50": 2.6,
+       "p95": 5.4,
+       "max": 9.2,
+       "n": 34
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 524.9
+     },
+     "served_answers": [
+      "2a",
+      "3a",
+      "3a√10/10",
+      "45°",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "a√3",
+      "cos²=1/26",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289",
+      "cos²=9/17",
+      "cos²=9/25"
+     ],
+     "rep": 1
+    },
+    {
+     "clients": 4,
+     "requests": 32,
+     "wall_s": 1.348,
+     "served_200": 16,
+     "refused_422": 0,
+     "infra_5xx": 16,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 11.87,
+     "accepted_latency_ms": {
+      "p50": 109.2,
+      "p95": 142.9,
+      "max": 241.5,
+      "n": 16
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 14.1,
+       "p95": 22.0,
+       "max": 22.7,
+       "n": 27
+      },
+      "me": {
+       "p50": 2.9,
+       "p95": 4.5,
+       "max": 5.5,
+       "n": 27
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 571.4
+     },
+     "served_answers": [
+      "15a√381/127",
+      "2a",
+      "3a√10/10",
+      "3a√2/2",
+      "3a√3/2",
+      "45°",
+      "4a√6/3",
+      "90°",
+      "a√3",
+      "cos²=1/12",
+      "cos²=1/26",
+      "cos²=169/225",
+      "cos²=9/17",
+      "cos²=9/25"
+     ],
+     "rep": 1
+    },
+    {
+     "clients": 8,
+     "requests": 64,
+     "wall_s": 1.876,
+     "served_200": 16,
+     "refused_422": 0,
+     "infra_5xx": 48,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 8.53,
+     "accepted_latency_ms": {
+      "p50": 104.9,
+      "p95": 295.3,
+      "max": 563.3,
+      "n": 16
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 15.0,
+       "p95": 26.1,
+       "max": 54.2,
+       "n": 34
+      },
+      "me": {
+       "p50": 3.1,
+       "p95": 5.9,
+       "max": 9.9,
+       "n": 34
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 551.3
+     },
+     "served_answers": [
+      "15a√381/127",
+      "3a",
+      "3a√2/2",
+      "3a√3/2",
+      "4a√5/5",
+      "4a√6/3",
+      "5a√6/9",
+      "90°",
+      "a",
+      "a√3",
+      "cos²=1/12",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=169/225",
+      "cos²=273/289"
+     ],
+     "rep": 1
+    },
+    {
+     "clients": 16,
+     "requests": 128,
+     "wall_s": 2.24,
+     "served_200": 16,
+     "refused_422": 0,
+     "infra_5xx": 112,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 7.14,
+     "accepted_latency_ms": {
+      "p50": 110.3,
+      "p95": 419.5,
+      "max": 513.8,
+      "n": 16
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 13.8,
+       "p95": 21.1,
+       "max": 52.7,
+       "n": 34
+      },
+      "me": {
+       "p50": 2.8,
+       "p95": 5.0,
+       "max": 9.3,
+       "n": 34
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 516.1
+     },
+     "served_answers": [
+      "2a√5/5",
+      "3a",
+      "5a√6/9",
+      "8a√5/5",
+      "90°",
+      "a",
+      "a√29",
+      "cos²=1/3",
+      "cos²=1/5",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=18/23",
+      "cos²=273/289",
+      "cos²=9/25",
+      "cos²=9/259"
+     ],
+     "rep": 1
+    },
+    {
+     "clients": 1,
+     "requests": 8,
+     "wall_s": 1.672,
+     "served_200": 8,
+     "refused_422": 0,
+     "infra_5xx": 0,
+     "infra_by_status_reason": [],
+     "other_status": [],
+     "accepted_throughput_rps": 4.79,
+     "accepted_latency_ms": {
+      "p50": 162.5,
+      "p95": 438.9,
+      "max": 438.9,
+      "n": 8
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 15.5,
+       "p95": 24.6,
+       "max": 33.7,
+       "n": 36
+      },
+      "me": {
+       "p50": 3.0,
+       "p95": 6.6,
+       "max": 7.3,
+       "n": 36
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 604.8
+     },
+     "served_answers": [
+      "3a",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289"
+     ],
+     "rep": 2
+    },
+    {
+     "clients": 2,
+     "requests": 16,
+     "wall_s": 1.416,
+     "served_200": 16,
+     "refused_422": 0,
+     "infra_5xx": 0,
+     "infra_by_status_reason": [],
+     "other_status": [],
+     "accepted_throughput_rps": 11.3,
+     "accepted_latency_ms": {
+      "p50": 86.1,
+      "p95": 196.7,
+      "max": 460.1,
+      "n": 16
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 12.4,
+       "p95": 16.5,
+       "max": 21.1,
+       "n": 32
+      },
+      "me": {
+       "p50": 2.6,
+       "p95": 3.6,
+       "max": 5.0,
+       "n": 32
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 606.4
+     },
+     "served_answers": [
+      "2a",
+      "3a",
+      "3a√10/10",
+      "45°",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "a√3",
+      "cos²=1/26",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289",
+      "cos²=9/17",
+      "cos²=9/25"
+     ],
+     "rep": 2
+    },
+    {
+     "clients": 4,
+     "requests": 32,
+     "wall_s": 1.827,
+     "served_200": 16,
+     "refused_422": 0,
+     "infra_5xx": 16,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 8.76,
+     "accepted_latency_ms": {
+      "p50": 103.5,
+      "p95": 334.4,
+      "max": 356.2,
+      "n": 16
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 13.7,
+       "p95": 19.0,
+       "max": 20.1,
+       "n": 39
+      },
+      "me": {
+       "p50": 2.7,
+       "p95": 4.7,
+       "max": 5.9,
+       "n": 39
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 635.4
+     },
+     "served_answers": [
+      "15a√381/127",
+      "2a√5/5",
+      "3a",
+      "3a√2/2",
+      "3a√3/2",
+      "4a√6/3",
+      "8a√5/5",
+      "90°",
+      "a√29",
+      "a√3",
+      "cos²=1/12",
+      "cos²=1/3",
+      "cos²=1/5",
+      "cos²=169/225",
+      "cos²=18/23",
+      "cos²=9/25"
+     ],
+     "rep": 2
+    },
+    {
+     "clients": 8,
+     "requests": 64,
+     "wall_s": 1.838,
+     "served_200": 15,
+     "refused_422": 0,
+     "infra_5xx": 49,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 8.16,
+     "accepted_latency_ms": {
+      "p50": 132.7,
+      "p95": 249.7,
+      "max": 333.3,
+      "n": 15
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 16.5,
+       "p95": 36.4,
+       "max": 48.9,
+       "n": 28
+      },
+      "me": {
+       "p50": 3.5,
+       "p95": 12.3,
+       "max": 102.5,
+       "n": 28
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 584.6
+     },
+     "served_answers": [
+      "3a√2/2",
+      "3a√3/2",
+      "4a√5/5",
+      "4a√57/19",
+      "4a√6/3",
+      "5a√6/9",
+      "90°",
+      "a",
+      "a√3",
+      "cos²=1/12",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=169/225"
+     ],
+     "rep": 2
+    },
+    {
+     "clients": 16,
+     "requests": 128,
+     "wall_s": 2.1,
+     "served_200": 16,
+     "refused_422": 0,
+     "infra_5xx": 112,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 7.62,
+     "accepted_latency_ms": {
+      "p50": 125.6,
+      "p95": 356.2,
+      "max": 357.6,
+      "n": 16
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 14.2,
+       "p95": 19.9,
+       "max": 52.3,
+       "n": 31
+      },
+      "me": {
+       "p50": 2.9,
+       "p95": 5.5,
+       "max": 11.0,
+       "n": 31
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 689.7
+     },
+     "served_answers": [
+      "2a",
+      "2a√5/5",
+      "3a",
+      "4a",
+      "8a√5/5",
+      "a√13",
+      "a√29",
+      "cos²=1/13",
+      "cos²=1/3",
+      "cos²=1/5",
+      "cos²=18/23",
+      "cos²=28/31",
+      "cos²=8/35",
+      "cos²=9/169",
+      "cos²=9/25",
+      "cos²=9/259"
+     ],
+     "rep": 2
+    },
+    {
+     "clients": 1,
+     "requests": 8,
+     "wall_s": 1.558,
+     "served_200": 8,
+     "refused_422": 0,
+     "infra_5xx": 0,
+     "infra_by_status_reason": [],
+     "other_status": [],
+     "accepted_throughput_rps": 5.13,
+     "accepted_latency_ms": {
+      "p50": 139.6,
+      "p95": 419.5,
+      "max": 419.5,
+      "n": 8
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 13.9,
+       "p95": 19.7,
+       "max": 22.4,
+       "n": 35
+      },
+      "me": {
+       "p50": 3.3,
+       "p95": 5.7,
+       "max": 6.5,
+       "n": 35
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 649.6
+     },
+     "served_answers": [
+      "3a",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289"
+     ],
+     "rep": 3
+    },
+    {
+     "clients": 2,
+     "requests": 16,
+     "wall_s": 1.486,
+     "served_200": 16,
+     "refused_422": 0,
+     "infra_5xx": 0,
+     "infra_by_status_reason": [],
+     "other_status": [],
+     "accepted_throughput_rps": 10.77,
+     "accepted_latency_ms": {
+      "p50": 95.7,
+      "p95": 233.8,
+      "max": 394.3,
+      "n": 16
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 13.8,
+       "p95": 17.5,
+       "max": 18.3,
+       "n": 33
+      },
+      "me": {
+       "p50": 2.9,
+       "p95": 4.1,
+       "max": 4.6,
+       "n": 33
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 586.1
+     },
+     "served_answers": [
+      "2a",
+      "3a",
+      "3a√10/10",
+      "45°",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "a√3",
+      "cos²=1/26",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289",
+      "cos²=9/17",
+      "cos²=9/25"
+     ],
+     "rep": 3
+    },
+    {
+     "clients": 4,
+     "requests": 32,
+     "wall_s": 2.078,
+     "served_200": 16,
+     "refused_422": 0,
+     "infra_5xx": 16,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 7.7,
+     "accepted_latency_ms": {
+      "p50": 102.5,
+      "p95": 405.0,
+      "max": 455.9,
+      "n": 16
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 16.4,
+       "p95": 24.4,
+       "max": 27.1,
+       "n": 42
+      },
+      "me": {
+       "p50": 3.1,
+       "p95": 5.8,
+       "max": 19.3,
+       "n": 42
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 561.7
+     },
+     "served_answers": [
+      "15a√381/127",
+      "2a√5/5",
+      "3a",
+      "3a√2/2",
+      "3a√3/2",
+      "4a√6/3",
+      "8a√5/5",
+      "90°",
+      "a√29",
+      "a√3",
+      "cos²=1/12",
+      "cos²=1/3",
+      "cos²=1/5",
+      "cos²=169/225",
+      "cos²=18/23",
+      "cos²=9/25"
+     ],
+     "rep": 3
+    },
+    {
+     "clients": 8,
+     "requests": 64,
+     "wall_s": 1.982,
+     "served_200": 16,
+     "refused_422": 0,
+     "infra_5xx": 48,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 8.07,
+     "accepted_latency_ms": {
+      "p50": 114.9,
+      "p95": 334.5,
+      "max": 554.1,
+      "n": 16
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 13.6,
+       "p95": 23.5,
+       "max": 38.3,
+       "n": 38
+      },
+      "me": {
+       "p50": 2.8,
+       "p95": 5.4,
+       "max": 8.9,
+       "n": 38
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 571.5
+     },
+     "served_answers": [
+      "2a",
+      "2a√5/5",
+      "3a",
+      "3a√10/10",
+      "45°",
+      "8a√5/5",
+      "90°",
+      "a√29",
+      "a√3",
+      "cos²=1/26",
+      "cos²=1/3",
+      "cos²=1/5",
+      "cos²=18/23",
+      "cos²=9/17",
+      "cos²=9/25"
+     ],
+     "rep": 3
+    },
+    {
+     "clients": 16,
+     "requests": 128,
+     "wall_s": 1.714,
+     "served_200": 16,
+     "refused_422": 0,
+     "infra_5xx": 112,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 9.34,
+     "accepted_latency_ms": {
+      "p50": 100.5,
+      "p95": 207.4,
+      "max": 251.1,
+      "n": 16
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 15.9,
+       "p95": 35.1,
+       "max": 46.2,
+       "n": 21
+      },
+      "me": {
+       "p50": 2.8,
+       "p95": 10.2,
+       "max": 16.1,
+       "n": 21
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 563.4
+     },
+     "served_answers": [
+      "15a√381/127",
+      "2a",
+      "3a",
+      "3a√2/2",
+      "3a√3/2",
+      "4a",
+      "4a√6/3",
+      "90°",
+      "a√13",
+      "a√3",
+      "cos²=1/13",
+      "cos²=169/225",
+      "cos²=28/31",
+      "cos²=8/35",
+      "cos²=9/169",
+      "cos²=9/259"
+     ],
+     "rep": 3
+    },
+    {
+     "clients": 1,
+     "requests": 8,
+     "wall_s": 1.861,
+     "served_200": 8,
+     "refused_422": 0,
+     "infra_5xx": 0,
+     "infra_by_status_reason": [],
+     "other_status": [],
+     "accepted_throughput_rps": 4.3,
+     "accepted_latency_ms": {
+      "p50": 150.1,
+      "p95": 543.6,
+      "max": 543.6,
+      "n": 8
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 15.8,
+       "p95": 25.7,
+       "max": 27.8,
+       "n": 39
+      },
+      "me": {
+       "p50": 3.1,
+       "p95": 5.6,
+       "max": 6.6,
+       "n": 39
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 611.3
+     },
+     "served_answers": [
+      "3a",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289"
+     ],
+     "rep": 4
+    },
+    {
+     "clients": 2,
+     "requests": 16,
+     "wall_s": 1.535,
+     "served_200": 16,
+     "refused_422": 0,
+     "infra_5xx": 0,
+     "infra_by_status_reason": [],
+     "other_status": [],
+     "accepted_throughput_rps": 10.42,
+     "accepted_latency_ms": {
+      "p50": 100.5,
+      "p95": 201.6,
+      "max": 483.9,
+      "n": 16
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 13.7,
+       "p95": 17.0,
+       "max": 19.6,
+       "n": 34
+      },
+      "me": {
+       "p50": 2.9,
+       "p95": 4.7,
+       "max": 5.2,
+       "n": 34
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 555.9
+     },
+     "served_answers": [
+      "2a",
+      "3a",
+      "3a√10/10",
+      "45°",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "a√3",
+      "cos²=1/26",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289",
+      "cos²=9/17",
+      "cos²=9/25"
+     ],
+     "rep": 4
+    },
+    {
+     "clients": 4,
+     "requests": 32,
+     "wall_s": 1.764,
+     "served_200": 16,
+     "refused_422": 0,
+     "infra_5xx": 16,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 9.07,
+     "accepted_latency_ms": {
+      "p50": 111.7,
+      "p95": 300.7,
+      "max": 416.2,
+      "n": 16
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 15.1,
+       "p95": 25.9,
+       "max": 27.3,
+       "n": 35
+      },
+      "me": {
+       "p50": 3.0,
+       "p95": 5.3,
+       "max": 6.6,
+       "n": 35
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 736.9
+     },
+     "served_answers": [
+      "15a√381/127",
+      "2a√5/5",
+      "3a",
+      "3a√2/2",
+      "3a√3/2",
+      "4a√6/3",
+      "8a√5/5",
+      "90°",
+      "a√29",
+      "a√3",
+      "cos²=1/12",
+      "cos²=1/3",
+      "cos²=1/5",
+      "cos²=169/225",
+      "cos²=18/23",
+      "cos²=9/25"
+     ],
+     "rep": 4
+    },
+    {
+     "clients": 8,
+     "requests": 64,
+     "wall_s": 1.243,
+     "served_200": 16,
+     "refused_422": 0,
+     "infra_5xx": 48,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 12.87,
+     "accepted_latency_ms": {
+      "p50": 88.3,
+      "p95": 117.8,
+      "max": 134.8,
+      "n": 16
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 13.4,
+       "p95": 16.1,
+       "max": 38.6,
+       "n": 19
+      },
+      "me": {
+       "p50": 3.1,
+       "p95": 7.8,
+       "max": 11.8,
+       "n": 19
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 776.5
+     },
+     "served_answers": [
+      "2a",
+      "3a√10/10",
+      "45°",
+      "4a√57/19",
+      "90°",
+      "a√3",
+      "cos²=1/26",
+      "cos²=9/17",
+      "cos²=9/25"
+     ],
+     "rep": 4
+    },
+    {
+     "clients": 16,
+     "requests": 128,
+     "wall_s": 2.273,
+     "served_200": 16,
+     "refused_422": 0,
+     "infra_5xx": 112,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 7.04,
+     "accepted_latency_ms": {
+      "p50": 116.4,
+      "p95": 401.4,
+      "max": 473.3,
+      "n": 16
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 13.6,
+       "p95": 63.3,
+       "max": 118.3,
+       "n": 32
+      },
+      "me": {
+       "p50": 3.1,
+       "p95": 6.5,
+       "max": 27.2,
+       "n": 32
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 794.0
+     },
+     "served_answers": [
+      "15a√381/127",
+      "2a√5/5",
+      "3a",
+      "3a√2/2",
+      "3a√3/2",
+      "4a",
+      "4a√6/3",
+      "8a√5/5",
+      "90°",
+      "a√29",
+      "a√3",
+      "cos²=1/3",
+      "cos²=1/5",
+      "cos²=169/225",
+      "cos²=18/23",
+      "cos²=9/25"
+     ],
+     "rep": 4
+    },
+    {
+     "clients": 1,
+     "requests": 8,
+     "wall_s": 1.438,
+     "served_200": 8,
+     "refused_422": 0,
+     "infra_5xx": 0,
+     "infra_by_status_reason": [],
+     "other_status": [],
+     "accepted_throughput_rps": 5.56,
+     "accepted_latency_ms": {
+      "p50": 102.8,
+      "p95": 444.5,
+      "max": 444.5,
+      "n": 8
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 13.2,
+       "p95": 17.0,
+       "max": 19.6,
+       "n": 32
+      },
+      "me": {
+       "p50": 2.7,
+       "p95": 3.9,
+       "max": 5.8,
+       "n": 32
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 555.7
+     },
+     "served_answers": [
+      "3a",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289"
+     ],
+     "rep": 5
+    },
+    {
+     "clients": 2,
+     "requests": 16,
+     "wall_s": 1.527,
+     "served_200": 16,
+     "refused_422": 0,
+     "infra_5xx": 0,
+     "infra_by_status_reason": [],
+     "other_status": [],
+     "accepted_throughput_rps": 10.48,
+     "accepted_latency_ms": {
+      "p50": 88.0,
+      "p95": 187.6,
+      "max": 566.6,
+      "n": 16
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 12.6,
+       "p95": 18.5,
+       "max": 19.6,
+       "n": 34
+      },
+      "me": {
+       "p50": 2.7,
+       "p95": 4.5,
+       "max": 6.2,
+       "n": 34
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 608.0
+     },
+     "served_answers": [
+      "2a",
+      "3a",
+      "3a√10/10",
+      "45°",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "a√3",
+      "cos²=1/26",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289",
+      "cos²=9/17",
+      "cos²=9/25"
+     ],
+     "rep": 5
+    },
+    {
+     "clients": 4,
+     "requests": 32,
+     "wall_s": 1.885,
+     "served_200": 16,
+     "refused_422": 0,
+     "infra_5xx": 16,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 8.49,
+     "accepted_latency_ms": {
+      "p50": 122.0,
+      "p95": 318.9,
+      "max": 416.6,
+      "n": 16
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 14.7,
+       "p95": 20.5,
+       "max": 33.3,
+       "n": 38
+      },
+      "me": {
+       "p50": 3.1,
+       "p95": 5.4,
+       "max": 6.5,
+       "n": 38
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 548.3
+     },
+     "served_answers": [
+      "15a√381/127",
+      "2a√5/5",
+      "3a",
+      "3a√2/2",
+      "3a√3/2",
+      "4a√6/3",
+      "8a√5/5",
+      "90°",
+      "a√29",
+      "a√3",
+      "cos²=1/12",
+      "cos²=1/3",
+      "cos²=1/5",
+      "cos²=169/225",
+      "cos²=18/23",
+      "cos²=9/25"
+     ],
+     "rep": 5
+    },
+    {
+     "clients": 8,
+     "requests": 64,
+     "wall_s": 2.182,
+     "served_200": 16,
+     "refused_422": 0,
+     "infra_5xx": 48,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 7.33,
+     "accepted_latency_ms": {
+      "p50": 132.4,
+      "p95": 219.8,
+      "max": 897.5,
+      "n": 16
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 16.4,
+       "p95": 27.1,
+       "max": 80.2,
+       "n": 37
+      },
+      "me": {
+       "p50": 3.5,
+       "p95": 10.2,
+       "max": 45.4,
+       "n": 37
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 590.8
+     },
+     "served_answers": [
+      "2a",
+      "3a",
+      "3a√10/10",
+      "45°",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "a√3",
+      "cos²=1/26",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289",
+      "cos²=9/17",
+      "cos²=9/25"
+     ],
+     "rep": 5
+    },
+    {
+     "clients": 16,
+     "requests": 128,
+     "wall_s": 2.568,
+     "served_200": 14,
+     "refused_422": 0,
+     "infra_5xx": 114,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 5.45,
+     "accepted_latency_ms": {
+      "p50": 148.3,
+      "p95": 517.6,
+      "max": 547.7,
+      "n": 14
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 17.0,
+       "p95": 30.7,
+       "max": 80.3,
+       "n": 36
+      },
+      "me": {
+       "p50": 3.8,
+       "p95": 16.4,
+       "max": 31.9,
+       "n": 36
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 569.9
+     },
+     "served_answers": [
+      "2a√5/5",
+      "3a",
+      "4a√6/3",
+      "8a√5/5",
+      "90°",
+      "a√29",
+      "a√3",
+      "cos²=1/12",
+      "cos²=1/3",
+      "cos²=1/5",
+      "cos²=16/19",
+      "cos²=18/23",
+      "cos²=9/25",
+      "cos²=9/259"
+     ],
+     "rep": 5
+    }
+   ],
+   "boot_to_health_s": 3.79,
+   "idle_tree": {
+    "processes": 4,
+    "ws_sum_mb": 139.3,
+    "per_process_ws_mb": [
+     4.5,
+     16.6,
+     16.6,
+     101.6
+    ]
+   },
+   "first_construction_request": {
+    "status": 200,
+    "ms": 2455.6
+   },
+   "idle_light_route_ms": {
+    "health": {
+     "p50": 29.2,
+     "p95": 43.6,
+     "max": 45.6,
+     "n": 60
+    },
+    "me": {
+     "p50": 2.4,
+     "p95": 3.3,
+     "max": 14.0,
+     "n": 60
+    }
+   },
+   "memory": {
+    "sampled_tree_peak_ws_mb": 279.9,
+    "sampled_tree_peak_pss_mb": null,
+    "max_processes_seen": 4,
+    "end_tree_processes": 4,
+    "per_process_peak_mb": [
+     112.6,
+     87.2,
+     84.3,
+     4.7
+    ],
+    "sum_of_per_process_peaks_mb_upper_bound": 288.8,
+    "cgroup_peak_mb": null
+   },
+   "cpu_s_tree": 86.18,
+   "after_terminate_survivors": [
+    21540,
+    18688,
+    19024,
+    6352
+   ]
+  },
+  {
+   "arm": "process:4",
+   "execution": "process",
+   "capacity": 4,
+   "cells": [
+    {
+     "clients": 1,
+     "requests": 8,
+     "wall_s": 8.342,
+     "served_200": 8,
+     "refused_422": 0,
+     "infra_5xx": 0,
+     "infra_by_status_reason": [],
+     "other_status": [],
+     "accepted_throughput_rps": 0.96,
+     "accepted_latency_ms": {
+      "p50": 224.3,
+      "p95": 2629.1,
+      "max": 2629.1,
+      "n": 8
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 14.1,
+       "p95": 18.5,
+       "max": 58.2,
+       "n": 212
+      },
+      "me": {
+       "p50": 3.1,
+       "p95": 4.2,
+       "max": 4.9,
+       "n": 212
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 584.2
+     },
+     "served_answers": [
+      "3a",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289"
+     ],
+     "rep": 1
+    },
+    {
+     "clients": 2,
+     "requests": 16,
+     "wall_s": 1.881,
+     "served_200": 16,
+     "refused_422": 0,
+     "infra_5xx": 0,
+     "infra_by_status_reason": [],
+     "other_status": [],
+     "accepted_throughput_rps": 8.51,
+     "accepted_latency_ms": {
+      "p50": 123.9,
+      "p95": 288.0,
+      "max": 540.9,
+      "n": 16
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 14.0,
+       "p95": 18.9,
+       "max": 19.9,
+       "n": 42
+      },
+      "me": {
+       "p50": 2.8,
+       "p95": 5.0,
+       "max": 5.6,
+       "n": 42
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 635.6
+     },
+     "served_answers": [
+      "2a",
+      "3a",
+      "3a√10/10",
+      "45°",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "a√3",
+      "cos²=1/26",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289",
+      "cos²=9/17",
+      "cos²=9/25"
+     ],
+     "rep": 1
+    },
+    {
+     "clients": 4,
+     "requests": 32,
+     "wall_s": 2.425,
+     "served_200": 32,
+     "refused_422": 0,
+     "infra_5xx": 0,
+     "infra_by_status_reason": [],
+     "other_status": [],
+     "accepted_throughput_rps": 13.19,
+     "accepted_latency_ms": {
+      "p50": 150.0,
+      "p95": 435.1,
+      "max": 797.9,
+      "n": 32
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 17.0,
+       "p95": 23.1,
+       "max": 26.6,
+       "n": 45
+      },
+      "me": {
+       "p50": 3.7,
+       "p95": 6.3,
+       "max": 7.6,
+       "n": 45
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 638.4
+     },
+     "served_answers": [
+      "15a√381/127",
+      "2a",
+      "2a√5/5",
+      "3a",
+      "3a√10/10",
+      "3a√2/2",
+      "3a√3/2",
+      "45°",
+      "4a√5/5",
+      "4a√57/19",
+      "4a√6/3",
+      "5a√6/9",
+      "8a√5/5",
+      "90°",
+      "a√29",
+      "a√3",
+      "cos²=1/12",
+      "cos²=1/26",
+      "cos²=1/3",
+      "cos²=1/5",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=169/225",
+      "cos²=18/23",
+      "cos²=273/289",
+      "cos²=9/17",
+      "cos²=9/25"
+     ],
+     "rep": 1
+    },
+    {
+     "clients": 8,
+     "requests": 64,
+     "wall_s": 2.161,
+     "served_200": 32,
+     "refused_422": 0,
+     "infra_5xx": 32,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 14.81,
+     "accepted_latency_ms": {
+      "p50": 131.6,
+      "p95": 343.3,
+      "max": 619.0,
+      "n": 32
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 16.6,
+       "p95": 22.8,
+       "max": 48.6,
+       "n": 39
+      },
+      "me": {
+       "p50": 3.4,
+       "p95": 8.4,
+       "max": 10.7,
+       "n": 39
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 740.9
+     },
+     "served_answers": [
+      "15a√381/127",
+      "2a",
+      "3a",
+      "3a√10/10",
+      "3a√2/2",
+      "3a√3/2",
+      "45°",
+      "4a√5/5",
+      "4a√57/19",
+      "4a√6/3",
+      "5a√6/9",
+      "90°",
+      "a",
+      "a√3",
+      "cos²=1/12",
+      "cos²=1/26",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=169/225",
+      "cos²=273/289",
+      "cos²=9/17",
+      "cos²=9/25"
+     ],
+     "rep": 1
+    },
+    {
+     "clients": 16,
+     "requests": 128,
+     "wall_s": 2.633,
+     "served_200": 24,
+     "refused_422": 0,
+     "infra_5xx": 104,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 9.11,
+     "accepted_latency_ms": {
+      "p50": 124.2,
+      "p95": 412.3,
+      "max": 425.6,
+      "n": 24
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 14.8,
+       "p95": 29.7,
+       "max": 61.9,
+       "n": 46
+      },
+      "me": {
+       "p50": 3.0,
+       "p95": 13.3,
+       "max": 21.1,
+       "n": 46
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 588.0
+     },
+     "served_answers": [
+      "2a",
+      "2a√5/5",
+      "3a√10/10",
+      "4a",
+      "4a√5/5",
+      "8a√5/5",
+      "90°",
+      "a",
+      "a√13",
+      "a√29",
+      "a√3",
+      "cos²=1/12",
+      "cos²=1/13",
+      "cos²=1/26",
+      "cos²=1/3",
+      "cos²=1/5",
+      "cos²=18/23",
+      "cos²=28/31",
+      "cos²=8/35",
+      "cos²=9/169",
+      "cos²=9/17",
+      "cos²=9/25",
+      "cos²=9/259"
+     ],
+     "rep": 1
+    },
+    {
+     "clients": 1,
+     "requests": 8,
+     "wall_s": 1.605,
+     "served_200": 8,
+     "refused_422": 0,
+     "infra_5xx": 0,
+     "infra_by_status_reason": [],
+     "other_status": [],
+     "accepted_throughput_rps": 4.98,
+     "accepted_latency_ms": {
+      "p50": 123.7,
+      "p95": 474.1,
+      "max": 474.1,
+      "n": 8
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 15.5,
+       "p95": 22.4,
+       "max": 23.0,
+       "n": 34
+      },
+      "me": {
+       "p50": 3.2,
+       "p95": 5.4,
+       "max": 6.3,
+       "n": 34
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 769.8
+     },
+     "served_answers": [
+      "3a",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289"
+     ],
+     "rep": 2
+    },
+    {
+     "clients": 2,
+     "requests": 16,
+     "wall_s": 1.952,
+     "served_200": 16,
+     "refused_422": 0,
+     "infra_5xx": 0,
+     "infra_by_status_reason": [],
+     "other_status": [],
+     "accepted_throughput_rps": 8.19,
+     "accepted_latency_ms": {
+      "p50": 121.7,
+      "p95": 257.4,
+      "max": 707.7,
+      "n": 16
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 17.2,
+       "p95": 22.2,
+       "max": 25.2,
+       "n": 39
+      },
+      "me": {
+       "p50": 4.1,
+       "p95": 5.3,
+       "max": 6.0,
+       "n": 39
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 710.7
+     },
+     "served_answers": [
+      "2a",
+      "3a",
+      "3a√10/10",
+      "45°",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "a√3",
+      "cos²=1/26",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289",
+      "cos²=9/17",
+      "cos²=9/25"
+     ],
+     "rep": 2
+    },
+    {
+     "clients": 4,
+     "requests": 32,
+     "wall_s": 2.661,
+     "served_200": 32,
+     "refused_422": 0,
+     "infra_5xx": 0,
+     "infra_by_status_reason": [],
+     "other_status": [],
+     "accepted_throughput_rps": 12.03,
+     "accepted_latency_ms": {
+      "p50": 157.6,
+      "p95": 553.0,
+      "max": 723.7,
+      "n": 32
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 20.0,
+       "p95": 28.2,
+       "max": 32.0,
+       "n": 48
+      },
+      "me": {
+       "p50": 4.3,
+       "p95": 7.3,
+       "max": 14.5,
+       "n": 48
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 637.4
+     },
+     "served_answers": [
+      "15a√381/127",
+      "2a",
+      "2a√5/5",
+      "3a",
+      "3a√10/10",
+      "3a√2/2",
+      "3a√3/2",
+      "45°",
+      "4a√5/5",
+      "4a√57/19",
+      "4a√6/3",
+      "5a√6/9",
+      "8a√5/5",
+      "90°",
+      "a√29",
+      "a√3",
+      "cos²=1/12",
+      "cos²=1/26",
+      "cos²=1/3",
+      "cos²=1/5",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=169/225",
+      "cos²=18/23",
+      "cos²=273/289",
+      "cos²=9/17",
+      "cos²=9/25"
+     ],
+     "rep": 2
+    },
+    {
+     "clients": 8,
+     "requests": 64,
+     "wall_s": 2.253,
+     "served_200": 32,
+     "refused_422": 0,
+     "infra_5xx": 32,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 14.2,
+     "accepted_latency_ms": {
+      "p50": 130.7,
+      "p95": 438.2,
+      "max": 619.2,
+      "n": 32
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 17.0,
+       "p95": 22.5,
+       "max": 42.9,
+       "n": 41
+      },
+      "me": {
+       "p50": 3.4,
+       "p95": 4.5,
+       "max": 17.7,
+       "n": 41
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 635.1
+     },
+     "served_answers": [
+      "2a",
+      "2a√5/5",
+      "3a",
+      "4a",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "8a√5/5",
+      "90°",
+      "a",
+      "a√13",
+      "a√29",
+      "cos²=1/13",
+      "cos²=1/3",
+      "cos²=1/5",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=18/23",
+      "cos²=273/289",
+      "cos²=28/31",
+      "cos²=8/35",
+      "cos²=9/169",
+      "cos²=9/25",
+      "cos²=9/259"
+     ],
+     "rep": 2
+    },
+    {
+     "clients": 16,
+     "requests": 128,
+     "wall_s": 1.887,
+     "served_200": 17,
+     "refused_422": 0,
+     "infra_5xx": 111,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 9.01,
+     "accepted_latency_ms": {
+      "p50": 156.2,
+      "p95": 619.0,
+      "max": 627.6,
+      "n": 17
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 20.9,
+       "p95": 58.9,
+       "max": 60.0,
+       "n": 24
+      },
+      "me": {
+       "p50": 4.1,
+       "p95": 12.7,
+       "max": 18.9,
+       "n": 24
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 654.8
+     },
+     "served_answers": [
+      "2a",
+      "2a√5/5",
+      "3a",
+      "4a",
+      "4a√5/5",
+      "90°",
+      "a",
+      "a√13",
+      "a√29",
+      "cos²=1/5",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=9/169",
+      "cos²=9/259"
+     ],
+     "rep": 2
+    },
+    {
+     "clients": 1,
+     "requests": 8,
+     "wall_s": 1.76,
+     "served_200": 8,
+     "refused_422": 0,
+     "infra_5xx": 0,
+     "infra_by_status_reason": [],
+     "other_status": [],
+     "accepted_throughput_rps": 4.54,
+     "accepted_latency_ms": {
+      "p50": 141.9,
+      "p95": 473.4,
+      "max": 473.4,
+      "n": 8
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 15.2,
+       "p95": 19.9,
+       "max": 21.9,
+       "n": 39
+      },
+      "me": {
+       "p50": 3.1,
+       "p95": 4.7,
+       "max": 7.7,
+       "n": 39
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 673.2
+     },
+     "served_answers": [
+      "3a",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289"
+     ],
+     "rep": 3
+    },
+    {
+     "clients": 2,
+     "requests": 16,
+     "wall_s": 1.577,
+     "served_200": 16,
+     "refused_422": 0,
+     "infra_5xx": 0,
+     "infra_by_status_reason": [],
+     "other_status": [],
+     "accepted_throughput_rps": 10.15,
+     "accepted_latency_ms": {
+      "p50": 104.3,
+      "p95": 202.7,
+      "max": 519.5,
+      "n": 16
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 14.6,
+       "p95": 18.3,
+       "max": 18.9,
+       "n": 33
+      },
+      "me": {
+       "p50": 3.1,
+       "p95": 4.7,
+       "max": 5.4,
+       "n": 33
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 707.5
+     },
+     "served_answers": [
+      "2a",
+      "3a",
+      "3a√10/10",
+      "45°",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "a√3",
+      "cos²=1/26",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289",
+      "cos²=9/17",
+      "cos²=9/25"
+     ],
+     "rep": 3
+    },
+    {
+     "clients": 4,
+     "requests": 32,
+     "wall_s": 2.455,
+     "served_200": 32,
+     "refused_422": 0,
+     "infra_5xx": 0,
+     "infra_by_status_reason": [],
+     "other_status": [],
+     "accepted_throughput_rps": 13.03,
+     "accepted_latency_ms": {
+      "p50": 160.3,
+      "p95": 450.7,
+      "max": 1076.2,
+      "n": 32
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 18.8,
+       "p95": 32.7,
+       "max": 153.1,
+       "n": 44
+      },
+      "me": {
+       "p50": 3.9,
+       "p95": 7.0,
+       "max": 9.2,
+       "n": 44
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 599.8
+     },
+     "served_answers": [
+      "15a√381/127",
+      "2a",
+      "2a√5/5",
+      "3a",
+      "3a√10/10",
+      "3a√2/2",
+      "3a√3/2",
+      "45°",
+      "4a√5/5",
+      "4a√57/19",
+      "4a√6/3",
+      "5a√6/9",
+      "8a√5/5",
+      "90°",
+      "a√29",
+      "a√3",
+      "cos²=1/12",
+      "cos²=1/26",
+      "cos²=1/3",
+      "cos²=1/5",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=169/225",
+      "cos²=18/23",
+      "cos²=273/289",
+      "cos²=9/17",
+      "cos²=9/25"
+     ],
+     "rep": 3
+    },
+    {
+     "clients": 8,
+     "requests": 64,
+     "wall_s": 2.021,
+     "served_200": 32,
+     "refused_422": 0,
+     "infra_5xx": 32,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 15.84,
+     "accepted_latency_ms": {
+      "p50": 119.1,
+      "p95": 356.0,
+      "max": 447.6,
+      "n": 32
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 16.0,
+       "p95": 24.2,
+       "max": 100.0,
+       "n": 34
+      },
+      "me": {
+       "p50": 3.2,
+       "p95": 5.1,
+       "max": 9.1,
+       "n": 34
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 587.1
+     },
+     "served_answers": [
+      "15a√381/127",
+      "2a",
+      "2a√5/5",
+      "3a",
+      "3a√10/10",
+      "3a√2/2",
+      "3a√3/2",
+      "45°",
+      "4a",
+      "4a√6/3",
+      "8a√5/5",
+      "90°",
+      "a√13",
+      "a√29",
+      "a√3",
+      "cos²=1/13",
+      "cos²=1/26",
+      "cos²=1/3",
+      "cos²=1/5",
+      "cos²=169/225",
+      "cos²=18/23",
+      "cos²=28/31",
+      "cos²=8/35",
+      "cos²=9/169",
+      "cos²=9/17",
+      "cos²=9/25",
+      "cos²=9/259"
+     ],
+     "rep": 3
+    },
+    {
+     "clients": 16,
+     "requests": 128,
+     "wall_s": 3.028,
+     "served_200": 36,
+     "refused_422": 0,
+     "infra_5xx": 92,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 11.89,
+     "accepted_latency_ms": {
+      "p50": 148.6,
+      "p95": 473.7,
+      "max": 787.1,
+      "n": 36
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 17.0,
+       "p95": 32.8,
+       "max": 56.8,
+       "n": 52
+      },
+      "me": {
+       "p50": 3.6,
+       "p95": 6.8,
+       "max": 9.6,
+       "n": 52
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 589.4
+     },
+     "served_answers": [
+      "15a√381/127",
+      "2a",
+      "3a",
+      "3a√2/2",
+      "3a√3/2",
+      "4a",
+      "4a√5/5",
+      "4a√6/3",
+      "5a√6/9",
+      "8a√5/5",
+      "90°",
+      "a",
+      "a√13",
+      "a√29",
+      "a√3",
+      "cos²=1/12",
+      "cos²=1/13",
+      "cos²=1/3",
+      "cos²=1/5",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=169/225",
+      "cos²=18/23",
+      "cos²=273/289",
+      "cos²=28/31",
+      "cos²=8/35",
+      "cos²=9/169",
+      "cos²=9/25",
+      "cos²=9/259"
+     ],
+     "rep": 3
+    },
+    {
+     "clients": 1,
+     "requests": 8,
+     "wall_s": 1.583,
+     "served_200": 8,
+     "refused_422": 0,
+     "infra_5xx": 0,
+     "infra_by_status_reason": [],
+     "other_status": [],
+     "accepted_throughput_rps": 5.05,
+     "accepted_latency_ms": {
+      "p50": 104.1,
+      "p95": 518.6,
+      "max": 518.6,
+      "n": 8
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 13.9,
+       "p95": 20.6,
+       "max": 25.7,
+       "n": 35
+      },
+      "me": {
+       "p50": 3.2,
+       "p95": 5.2,
+       "max": 5.5,
+       "n": 35
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 716.2
+     },
+     "served_answers": [
+      "3a",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289"
+     ],
+     "rep": 4
+    },
+    {
+     "clients": 2,
+     "requests": 16,
+     "wall_s": 2.013,
+     "served_200": 16,
+     "refused_422": 0,
+     "infra_5xx": 0,
+     "infra_by_status_reason": [],
+     "other_status": [],
+     "accepted_throughput_rps": 7.95,
+     "accepted_latency_ms": {
+      "p50": 110.7,
+      "p95": 233.7,
+      "max": 726.3,
+      "n": 16
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 16.4,
+       "p95": 22.7,
+       "max": 32.5,
+       "n": 41
+      },
+      "me": {
+       "p50": 3.3,
+       "p95": 7.4,
+       "max": 14.1,
+       "n": 41
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 803.0
+     },
+     "served_answers": [
+      "2a",
+      "3a",
+      "3a√10/10",
+      "45°",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "a√3",
+      "cos²=1/26",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289",
+      "cos²=9/17",
+      "cos²=9/25"
+     ],
+     "rep": 4
+    },
+    {
+     "clients": 4,
+     "requests": 32,
+     "wall_s": 2.234,
+     "served_200": 32,
+     "refused_422": 0,
+     "infra_5xx": 0,
+     "infra_by_status_reason": [],
+     "other_status": [],
+     "accepted_throughput_rps": 14.32,
+     "accepted_latency_ms": {
+      "p50": 133.0,
+      "p95": 423.1,
+      "max": 639.7,
+      "n": 32
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 16.7,
+       "p95": 21.3,
+       "max": 86.3,
+       "n": 43
+      },
+      "me": {
+       "p50": 3.6,
+       "p95": 4.8,
+       "max": 6.4,
+       "n": 43
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 626.1
+     },
+     "served_answers": [
+      "15a√381/127",
+      "2a",
+      "2a√5/5",
+      "3a",
+      "3a√10/10",
+      "3a√2/2",
+      "3a√3/2",
+      "45°",
+      "4a√5/5",
+      "4a√57/19",
+      "4a√6/3",
+      "5a√6/9",
+      "8a√5/5",
+      "90°",
+      "a√29",
+      "a√3",
+      "cos²=1/12",
+      "cos²=1/26",
+      "cos²=1/3",
+      "cos²=1/5",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=169/225",
+      "cos²=18/23",
+      "cos²=273/289",
+      "cos²=9/17",
+      "cos²=9/25"
+     ],
+     "rep": 4
+    },
+    {
+     "clients": 8,
+     "requests": 64,
+     "wall_s": 1.977,
+     "served_200": 32,
+     "refused_422": 0,
+     "infra_5xx": 32,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 16.18,
+     "accepted_latency_ms": {
+      "p50": 129.6,
+      "p95": 187.2,
+      "max": 553.0,
+      "n": 32
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 20.1,
+       "p95": 27.1,
+       "max": 44.9,
+       "n": 30
+      },
+      "me": {
+       "p50": 4.2,
+       "p95": 8.7,
+       "max": 9.4,
+       "n": 30
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 722.1
+     },
+     "served_answers": [
+      "15a√381/127",
+      "2a",
+      "3a√10/10",
+      "3a√2/2",
+      "3a√3/2",
+      "45°",
+      "4a√57/19",
+      "4a√6/3",
+      "90°",
+      "a√3",
+      "cos²=1/12",
+      "cos²=1/26",
+      "cos²=169/225",
+      "cos²=9/17",
+      "cos²=9/25"
+     ],
+     "rep": 4
+    },
+    {
+     "clients": 16,
+     "requests": 128,
+     "wall_s": 2.588,
+     "served_200": 28,
+     "refused_422": 0,
+     "infra_5xx": 100,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 10.82,
+     "accepted_latency_ms": {
+      "p50": 118.3,
+      "p95": 486.6,
+      "max": 613.3,
+      "n": 28
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 15.9,
+       "p95": 38.0,
+       "max": 38.3,
+       "n": 44
+      },
+      "me": {
+       "p50": 3.3,
+       "p95": 10.8,
+       "max": 19.5,
+       "n": 44
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 734.0
+     },
+     "served_answers": [
+      "2a",
+      "2a√5/5",
+      "3a",
+      "4a",
+      "4a√5/5",
+      "8a√5/5",
+      "a√13",
+      "a√29",
+      "a√3",
+      "cos²=1/12",
+      "cos²=1/13",
+      "cos²=1/3",
+      "cos²=1/5",
+      "cos²=18/23",
+      "cos²=28/31",
+      "cos²=8/35",
+      "cos²=9/169",
+      "cos²=9/25",
+      "cos²=9/259"
+     ],
+     "rep": 4
+    },
+    {
+     "clients": 1,
+     "requests": 8,
+     "wall_s": 1.652,
+     "served_200": 8,
+     "refused_422": 0,
+     "infra_5xx": 0,
+     "infra_by_status_reason": [],
+     "other_status": [],
+     "accepted_throughput_rps": 4.84,
+     "accepted_latency_ms": {
+      "p50": 106.5,
+      "p95": 598.7,
+      "max": 598.7,
+      "n": 8
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 15.2,
+       "p95": 20.5,
+       "max": 23.4,
+       "n": 36
+      },
+      "me": {
+       "p50": 3.3,
+       "p95": 4.3,
+       "max": 5.7,
+       "n": 36
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 628.3
+     },
+     "served_answers": [
+      "3a",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289"
+     ],
+     "rep": 5
+    },
+    {
+     "clients": 2,
+     "requests": 16,
+     "wall_s": 1.772,
+     "served_200": 16,
+     "refused_422": 0,
+     "infra_5xx": 0,
+     "infra_by_status_reason": [],
+     "other_status": [],
+     "accepted_throughput_rps": 9.03,
+     "accepted_latency_ms": {
+      "p50": 105.8,
+      "p95": 239.9,
+      "max": 548.0,
+      "n": 16
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 14.6,
+       "p95": 17.8,
+       "max": 18.5,
+       "n": 37
+      },
+      "me": {
+       "p50": 2.9,
+       "p95": 4.4,
+       "max": 5.0,
+       "n": 37
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 737.5
+     },
+     "served_answers": [
+      "2a",
+      "3a",
+      "3a√10/10",
+      "45°",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "a√3",
+      "cos²=1/26",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289",
+      "cos²=9/17",
+      "cos²=9/25"
+     ],
+     "rep": 5
+    },
+    {
+     "clients": 4,
+     "requests": 32,
+     "wall_s": 2.399,
+     "served_200": 32,
+     "refused_422": 0,
+     "infra_5xx": 0,
+     "infra_by_status_reason": [],
+     "other_status": [],
+     "accepted_throughput_rps": 13.34,
+     "accepted_latency_ms": {
+      "p50": 148.8,
+      "p95": 516.4,
+      "max": 950.5,
+      "n": 32
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 18.2,
+       "p95": 34.0,
+       "max": 89.9,
+       "n": 42
+      },
+      "me": {
+       "p50": 4.1,
+       "p95": 5.7,
+       "max": 14.1,
+       "n": 42
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 608.2
+     },
+     "served_answers": [
+      "15a√381/127",
+      "2a",
+      "2a√5/5",
+      "3a",
+      "3a√10/10",
+      "3a√2/2",
+      "3a√3/2",
+      "45°",
+      "4a√5/5",
+      "4a√57/19",
+      "4a√6/3",
+      "5a√6/9",
+      "8a√5/5",
+      "90°",
+      "a√29",
+      "a√3",
+      "cos²=1/12",
+      "cos²=1/26",
+      "cos²=1/3",
+      "cos²=1/5",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=169/225",
+      "cos²=18/23",
+      "cos²=273/289",
+      "cos²=9/17",
+      "cos²=9/25"
+     ],
+     "rep": 5
+    },
+    {
+     "clients": 8,
+     "requests": 64,
+     "wall_s": 2.112,
+     "served_200": 32,
+     "refused_422": 0,
+     "infra_5xx": 32,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 15.15,
+     "accepted_latency_ms": {
+      "p50": 139.3,
+      "p95": 271.2,
+      "max": 377.8,
+      "n": 32
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 17.2,
+       "p95": 26.8,
+       "max": 58.2,
+       "n": 39
+      },
+      "me": {
+       "p50": 3.2,
+       "p95": 5.4,
+       "max": 13.3,
+       "n": 39
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 661.3
+     },
+     "served_answers": [
+      "15a√381/127",
+      "2a",
+      "2a√5/5",
+      "3a",
+      "3a√10/10",
+      "3a√2/2",
+      "3a√3/2",
+      "45°",
+      "4a√57/19",
+      "4a√6/3",
+      "8a√5/5",
+      "90°",
+      "a√29",
+      "a√3",
+      "cos²=1/12",
+      "cos²=1/26",
+      "cos²=1/3",
+      "cos²=1/5",
+      "cos²=169/225",
+      "cos²=18/23",
+      "cos²=9/17",
+      "cos²=9/25"
+     ],
+     "rep": 5
+    },
+    {
+     "clients": 16,
+     "requests": 128,
+     "wall_s": 2.76,
+     "served_200": 26,
+     "refused_422": 0,
+     "infra_5xx": 102,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 9.42,
+     "accepted_latency_ms": {
+      "p50": 117.5,
+      "p95": 540.4,
+      "max": 901.9,
+      "n": 26
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 14.5,
+       "p95": 38.1,
+       "max": 49.0,
+       "n": 49
+      },
+      "me": {
+       "p50": 3.3,
+       "p95": 5.7,
+       "max": 7.2,
+       "n": 49
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 591.4
+     },
+     "served_answers": [
+      "2a",
+      "2a√5/5",
+      "3a",
+      "4a",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "a",
+      "a√13",
+      "a√29",
+      "cos²=1/13",
+      "cos²=1/5",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289",
+      "cos²=28/31",
+      "cos²=8/35",
+      "cos²=9/169",
+      "cos²=9/259"
+     ],
+     "rep": 5
+    }
+   ],
+   "boot_to_health_s": 4.33,
+   "idle_tree": {
+    "processes": 6,
+    "ws_sum_mb": 172.4,
+    "per_process_ws_mb": [
+     4.5,
+     16.5,
+     16.6,
+     16.6,
+     16.6,
+     101.6
+    ]
+   },
+   "first_construction_request": {
+    "status": 200,
+    "ms": 2683.4
+   },
+   "idle_light_route_ms": {
+    "health": {
+     "p50": 24.4,
+     "p95": 32.5,
+     "max": 44.1,
+     "n": 60
+    },
+    "me": {
+     "p50": 2.9,
+     "p95": 3.9,
+     "max": 7.4,
+     "n": 60
+    }
+   },
+   "memory": {
+    "sampled_tree_peak_ws_mb": 443.1,
+    "sampled_tree_peak_pss_mb": null,
+    "max_processes_seen": 6,
+    "end_tree_processes": 6,
+    "per_process_peak_mb": [
+     110.5,
+     86.6,
+     86.1,
+     85.2,
+     83.4,
+     4.7
+    ],
+    "sum_of_per_process_peaks_mb_upper_bound": 456.5,
+    "cgroup_peak_mb": null
+   },
+   "cpu_s_tree": 144.05,
+   "after_terminate_survivors": [
+    19040,
+    3476,
+    2092,
+    21956,
+    4760,
+    1096
+   ]
+  }
+ ]
+}

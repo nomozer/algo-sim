@@ -1,0 +1,348 @@
+{"arm": "inline:2", "rep": 1, "n": 1, "health_p95": 321.6, "acc_p50": 247.6, "5xx": 0}
+{"arm": "inline:2", "rep": 1, "n": 4, "health_p95": 781.9, "acc_p50": 602.2, "5xx": 16}
+{"arm": "inline:2", "rep": 1, "n": 16, "health_p95": 1469.3, "acc_p50": 766.0, "5xx": 117}
+{"arm": "inline:2", "rep": 2, "n": 1, "health_p95": 487.7, "acc_p50": 105.4, "5xx": 0}
+{"arm": "inline:2", "rep": 2, "n": 4, "health_p95": 471.7, "acc_p50": 211.6, "5xx": 19}
+{"arm": "inline:2", "rep": 2, "n": 16, "health_p95": 932.1, "acc_p50": 485.9, "5xx": 115}
+{"arm": "inline:2", "rep": 3, "n": 1, "health_p95": 251.9, "acc_p50": 129.3, "5xx": 0}
+{"arm": "inline:2", "rep": 3, "n": 4, "health_p95": 687.1, "acc_p50": 284.8, "5xx": 17}
+{"arm": "inline:2", "rep": 3, "n": 16, "health_p95": 845.9, "acc_p50": 386.4, "5xx": 113}
+{"arm": "process:2", "rep": 1, "n": 1, "health_p95": 23.1, "acc_p50": 132.0, "5xx": 0}
+{"arm": "process:2", "rep": 1, "n": 4, "health_p95": 24.1, "acc_p50": 146.5, "5xx": 16}
+{"arm": "process:2", "rep": 1, "n": 16, "health_p95": 16.7, "acc_p50": 148.3, "5xx": 114}
+{"arm": "process:2", "rep": 2, "n": 1, "health_p95": 13.3, "acc_p50": 99.7, "5xx": 0}
+{"arm": "process:2", "rep": 2, "n": 4, "health_p95": 22.3, "acc_p50": 110.1, "5xx": 16}
+{"arm": "process:2", "rep": 2, "n": 16, "health_p95": 16.5, "acc_p50": 106.3, "5xx": 117}
+{"arm": "process:2", "rep": 3, "n": 1, "health_p95": 13.2, "acc_p50": 104.6, "5xx": 0}
+{"arm": "process:2", "rep": 3, "n": 4, "health_p95": 16.4, "acc_p50": 117.3, "5xx": 16}
+{"arm": "process:2", "rep": 3, "n": 16, "health_p95": 18.5, "acc_p50": 125.3, "5xx": 118}
+{"arm": "process:4", "rep": 1, "n": 1, "health_p95": 14.6, "acc_p50": 262.8, "5xx": 0}
+{"arm": "process:4", "rep": 1, "n": 4, "health_p95": 25.6, "acc_p50": 181.8, "5xx": 0}
+{"arm": "process:4", "rep": 1, "n": 16, "health_p95": 30.5, "acc_p50": 155.9, "5xx": 106}
+{"arm": "process:4", "rep": 2, "n": 1, "health_p95": 13.7, "acc_p50": 117.3, "5xx": 0}
+{"arm": "process:4", "rep": 2, "n": 4, "health_p95": 29.7, "acc_p50": 152.8, "5xx": 0}
+{"arm": "process:4", "rep": 2, "n": 16, "health_p95": 32.2, "acc_p50": 141.7, "5xx": 102}
+{"arm": "process:4", "rep": 3, "n": 1, "health_p95": 13.1, "acc_p50": 101.4, "5xx": 0}
+{"arm": "process:4", "rep": 3, "n": 4, "health_p95": 17.7, "acc_p50": 127.8, "5xx": 0}
+{"arm": "process:4", "rep": 3, "n": 16, "health_p95": 29.0, "acc_p50": 137.0, "5xx": 105}
+{
+ "schema": "construction-worker-benchmark/1",
+ "host": {
+  "platform": "linux",
+  "python": "3.12.16",
+  "cpu_count": 12,
+  "in_container": true
+ },
+ "server": "1 uvicorn process per arm; default AnyIO threadpool",
+ "route": "POST /api/simulation/construction/analyze-text",
+ "texts": 41,
+ "per_client": 8,
+ "reps": 3,
+ "arms": [
+  {
+   "arm": "inline:2",
+   "execution": "inline",
+   "capacity": 2,
+   "cells": [
+    {
+     "clients": 1,
+     "requests": 8,
+     "wall_s": 3.209,
+     "served_200": 8,
+     "refused_422": 0,
+     "infra_5xx": 0,
+     "infra_by_status_reason": [],
+     "other_status": [],
+     "accepted_throughput_rps": 2.49,
+     "accepted_latency_ms": {
+      "p50": 247.6,
+      "p95": 1133.2,
+      "max": 1133.2,
+      "n": 8
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 179.7,
+       "p95": 321.6,
+       "max": 325.0,
+       "n": 12
+      },
+      "me": {
+       "p50": 46.3,
+       "p95": 72.3,
+       "max": 104.4,
+       "n": 12
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 803.3
+     },
+     "served_answers": [
+      "3a",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289"
+     ],
+     "rep": 1
+    },
+    {
+     "clients": 4,
+     "requests": 32,
+     "wall_s": 5.978,
+     "served_200": 16,
+     "refused_422": 0,
+     "infra_5xx": 16,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 2.68,
+     "accepted_latency_ms": {
+      "p50": 602.2,
+      "p95": 1364.1,
+      "max": 1727.3,
+      "n": 16
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 667.9,
+       "p95": 781.9,
+       "max": 781.9,
+       "n": 8
+      },
+      "me": {
+       "p50": 160.4,
+       "p95": 451.2,
+       "max": 451.2,
+       "n": 8
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 968.8
+     },
+     "served_answers": [
+      "15a√381/127",
+      "3a",
+      "3a√2/2",
+      "3a√3/2",
+      "4a√5/5",
+      "4a√57/19",
+      "4a√6/3",
+      "5a√6/9",
+      "90°",
+      "a√3",
+      "cos²=1/12",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=169/225",
+      "cos²=273/289"
+     ],
+     "rep": 1
+    },
+    {
+     "clients": 16,
+     "requests": 128,
+     "wall_s": 3.991,
+     "served_200": 11,
+     "refused_422": 0,
+     "infra_5xx": 117,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 2.76,
+     "accepted_latency_ms": {
+      "p50": 766.0,
+      "p95": 2393.9,
+      "max": 2393.9,
+      "n": 11
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 504.5,
+       "p95": 1469.3,
+       "max": 1469.3,
+       "n": 4
+      },
+      "me": {
+       "p50": 472.5,
+       "p95": 501.8,
+       "max": 501.8,
+       "n": 4
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 1201.5
+     },
+     "served_answers": [
+      "15a√381/127",
+      "3a",
+      "45°",
+      "4a√5/5",
+      "90°",
+      "cos²=1/26",
+      "cos²=18/23",
+      "cos²=8/35"
+     ],
+     "rep": 1
+    },
+    {
+     "clients": 1,
+     "requests": 8,
+     "wall_s": 2.09,
+     "served_200": 8,
+     "refused_422": 0,
+     "infra_5xx": 0,
+     "infra_by_status_reason": [],
+     "other_status": [],
+     "accepted_throughput_rps": 3.83,
+     "accepted_latency_ms": {
+      "p50": 105.4,
+      "p95": 1278.6,
+      "max": 1278.6,
+      "n": 8
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 167.3,
+       "p95": 487.7,
+       "max": 487.7,
+       "n": 8
+      },
+      "me": {
+       "p50": 38.0,
+       "p95": 77.7,
+       "max": 77.7,
+       "n": 8
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 409.8
+     },
+     "served_answers": [
+      "3a",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=273/289"
+     ],
+     "rep": 2
+    },
+    {
+     "clients": 4,
+     "requests": 32,
+     "wall_s": 2.106,
+     "served_200": 13,
+     "refused_422": 0,
+     "infra_5xx": 19,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 6.17,
+     "accepted_latency_ms": {
+      "p50": 211.6,
+      "p95": 417.9,
+      "max": 967.3,
+      "n": 13
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 117.8,
+       "p95": 471.7,
+       "max": 471.7,
+       "n": 6
+      },
+      "me": {
+       "p50": 46.1,
+       "p95": 370.1,
+       "max": 370.1,
+       "n": 6
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 465.6
+     },
+     "served_answers": [
+      "15a√381/127",
+      "3a",
+      "4a√5/5",
+      "4a√57/19",
+      "5a√6/9",
+      "90°",
+      "a√3",
+      "cos²=1/12",
+      "cos²=13/25",
+      "cos²=16/19",
+      "cos²=18/23",
+      "cos²=273/289"
+     ],
+     "rep": 2
+    },
+    {
+     "clients": 16,
+     "requests": 128,
+     "wall_s": 2.545,
+     "served_200": 13,
+     "refused_422": 0,
+     "infra_5xx": 115,
+     "infra_by_status_reason": [
+      "503:CONSTRUCTION_CAPACITY_EXHAUSTED"
+     ],
+     "other_status": [],
+     "accepted_throughput_rps": 5.11,
+     "accepted_latency_ms": {
+      "p50": 485.9,
+      "p95": 803.0,
+      "max": 938.7,
+      "n": 13
+     },
+     "light_route_ms": {
+      "health": {
+       "p50": 749.5,
+       "p95": 932.1,
+       "max": 932.1,
+       "n": 4
+      },
+      "me": {
+       "p50": 101.7,
+       "p95": 295.4,
+       "max": 295.4,
+       "n": 4
+      }
+     },
+     "recovery_first_request": {
+      "status": 200,
+      "ms": 405.2
+     },
+     "served_answers": [
+      "2a",
+      "3a",
+      "3a√10/10",
+      "4a",
+      "90°",
+      "a√29",
+      "cos²=1/13",
+      "cos²=1/5",
+      "cos²=16/19",
+      "cos²=8/35",
+      "cos²=9/25"
+     ],
+     "rep": 2
+    },
+    {
+     "clients": 1,
+     "reques
+…

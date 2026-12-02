@@ -928,15 +928,15 @@ def exec_construct_curved_solid(
     LOẠI**; tầng này chỉ đọc tên và chuyển tiếp. Nhân đôi chúng ra đây là dựng
     một bản luật thứ hai sẽ trôi.
     """
-    # exact-dimensions: khối cong định nghĩa bằng bán kính Euclid — trong khung có metric dẫn xuất thì từ chối.
     from ..geometry.metric import require_euclidean
-    require_euclidean("a curved solid")
     kc = CV.KHOI_CONG.get(node.curved_kind)
     if kc is None:
         raise GeometryError(
             CV.ERR_LOAI_KHOI_LA,
             f"loại khối cong '{node.curved_kind}' không có trong "
             f"{sorted(CV.KHOI_CONG)}")
+    if kc.co_truc:
+        require_euclidean("an axial curved solid")
     # POSE — của ĐỀ, hay của hệ quy chiếu?
     #
     # `anchor` vắng mặt ⇒ đề không đặt tên điểm nào ⇒ dùng gốc canonical. Điểm

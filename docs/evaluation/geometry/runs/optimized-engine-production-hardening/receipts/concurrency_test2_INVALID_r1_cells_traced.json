@@ -1,0 +1,270 @@
+{
+ "host": {
+  "platform": "win32",
+  "python": "3.12.10",
+  "cpu_count": 12
+ },
+ "splits": [
+  "test2"
+ ],
+ "repeat": 1,
+ "budget": "full bundle, product clock (SearchBudget defaults)",
+ "note": "each cell runs in a fresh child process; peak working set is per process; aggregate_peak_traced_kib = Python allocations of all concurrent searches (R1 cells only; R0 toggles tracing itself)",
+ "cells": [
+  {
+   "arm": "R0_legacy",
+   "threads": 1,
+   "admission": null,
+   "requests": 120,
+   "wall_s": 32.21,
+   "throughput_rps": 3.73,
+   "latency_ms": {
+    "p50": 42.4,
+    "p95": 2008.7,
+    "max": 2027.6
+   },
+   "statuses": {
+    "GOAL_VERIFIED": 112,
+    "VERIFICATION_FAILED": 1,
+    "NO_PLAN_FOUND_WITHIN_BUDGET": 6,
+    "SEARCH_RESOURCE_LIMIT": 1
+   },
+   "served_sequentially_but_not_under_load": 0,
+   "peak_working_set_mb": {
+    "before": 69.2,
+    "after": 70.7
+   },
+   "aggregate_peak_traced_kib": null,
+   "searches_with_blind_memory_guard": 0
+  },
+  {
+   "arm": "R0_legacy",
+   "threads": 2,
+   "admission": null,
+   "requests": 120,
+   "wall_s": 25.216,
+   "throughput_rps": 4.76,
+   "latency_ms": {
+    "p50": 95.8,
+    "p95": 2013.1,
+    "max": 2135.9
+   },
+   "statuses": {
+    "GOAL_VERIFIED": 112,
+    "VERIFICATION_FAILED": 1,
+    "NO_PLAN_FOUND_WITHIN_BUDGET": 6,
+    "SEARCH_TIMEOUT": 1
+   },
+   "served_sequentially_but_not_under_load": 0,
+   "peak_working_set_mb": {
+    "before": 68.6,
+    "after": 68.6
+   },
+   "aggregate_peak_traced_kib": null,
+   "searches_with_blind_memory_guard": 4
+  },
+  {
+   "arm": "R0_legacy",
+   "threads": 4,
+   "admission": null,
+   "requests": 120,
+   "wall_s": 18.147,
+   "throughput_rps": 6.61,
+   "latency_ms": {
+    "p50": 219.6,
+    "p95": 2055.7,
+    "max": 2205.2
+   },
+   "statuses": {
+    "GOAL_VERIFIED": 109,
+    "SEARCH_TIMEOUT": 5,
+    "NO_PLAN_FOUND_WITHIN_BUDGET": 6
+   },
+   "served_sequentially_but_not_under_load": 3,
+   "peak_working_set_mb": {
+    "before": 68.1,
+    "after": 68.1
+   },
+   "aggregate_peak_traced_kib": null,
+   "searches_with_blind_memory_guard": 5
+  },
+  {
+   "arm": "R0_legacy",
+   "threads": 8,
+   "admission": null,
+   "requests": 120,
+   "wall_s": 12.358,
+   "throughput_rps": 9.71,
+   "latency_ms": {
+    "p50": 415.8,
+    "p95": 2185.7,
+    "max": 2311.6
+   },
+   "statuses": {
+    "GOAL_VERIFIED": 109,
+    "SEARCH_TIMEOUT": 6,
+    "NO_PLAN_FOUND_WITHIN_BUDGET": 5
+   },
+   "served_sequentially_but_not_under_load": 3,
+   "peak_working_set_mb": {
+    "before": 68.5,
+    "after": 68.5
+   },
+   "aggregate_peak_traced_kib": null,
+   "searches_with_blind_memory_guard": 10
+  },
+  {
+   "arm": "R1_O1_O2",
+   "threads": 1,
+   "admission": null,
+   "requests": 120,
+   "wall_s": 29.561,
+   "throughput_rps": 4.06,
+   "latency_ms": {
+    "p50": 49.3,
+    "p95": 1736.0,
+    "max": 2016.2
+   },
+   "statuses": {
+    "GOAL_VERIFIED": 112,
+    "VERIFICATION_FAILED": 1,
+    "NO_PLAN_FOUND_WITHIN_BUDGET": 6,
+    "SEARCH_RESOURCE_LIMIT": 1
+   },
+   "served_sequentially_but_not_under_load": 0,
+   "peak_working_set_mb": {
+    "before": 80.0,
+    "after": 97.5
+   },
+   "aggregate_peak_traced_kib": 23541.9
+  },
+  {
+   "arm": "R1_O1_O2",
+   "threads": 2,
+   "admission": null,
+   "requests": 120,
+   "wall_s": 22.795,
+   "throughput_rps": 5.26,
+   "latency_ms": {
+    "p50": 125.9,
+    "p95": 2005.6,
+    "max": 2086.3
+   },
+   "statuses": {
+    "GOAL_VERIFIED": 112,
+    "VERIFICATION_FAILED": 1,
+    "NO_PLAN_FOUND_WITHIN_BUDGET": 6,
+    "SEARCH_TIMEOUT": 1
+   },
+   "served_sequentially_but_not_under_load": 0,
+   "peak_working_set_mb": {
+    "before": 80.2,
+    "after": 85.0
+   },
+   "aggregate_peak_traced_kib": 13935.1
+  },
+  {
+   "arm": "R1_O1_O2",
+   "threads": 4,
+   "admission": null,
+   "requests": 120,
+   "wall_s": 16.97,
+   "throughput_rps": 7.07,
+   "latency_ms": {
+    "p50": 188.5,
+    "p95": 2044.1,
+    "max": 2188.8
+   },
+   "statuses": {
+    "GOAL_VERIFIED": 111,
+    "VERIFICATION_FAILED": 1,
+    "NO_PLAN_FOUND_WITHIN_BUDGET": 5,
+    "SEARCH_TIMEOUT": 3
+   },
+   "served_sequentially_but_not_under_load": 1,
+   "peak_working_set_mb": {
+    "before": 79.9,
+    "after": 82.0
+   },
+   "aggregate_peak_traced_kib": 6548.5
+  },
+  {
+   "arm": "R1_O1_O2",
+   "threads": 8,
+   "admission": null,
+   "requests": 120,
+   "wall_s": 12.274,
+   "throughput_rps": 9.78,
+   "latency_ms": {
+    "p50": 380.9,
+    "p95": 2065.4,
+    "max": 2313.2
+   },
+   "statuses": {
+    "GOAL_VERIFIED": 109,
+    "SEARCH_TIMEOUT": 6,
+    "NO_PLAN_FOUND_WITHIN_BUDGET": 5
+   },
+   "served_sequentially_but_not_under_load": 3,
+   "peak_working_set_mb": {
+    "before": 79.7,
+    "after": 81.8
+   },
+   "aggregate_peak_traced_kib": 4584.0
+  },
+  {
+   "arm": "R1_O1_O2",
+   "threads": 8,
+   "admission": {
+    "k": 2,
+    "wait_ms": 2000.0
+   },
+   "requests": 120,
+   "wall_s": 28.679,
+   "throughput_rps": 4.18,
+   "latency_ms": {
+    "p50": 2009.7,
+    "p95": 2014.9,
+    "max": 2064.5
+   },
+   "statuses": {
+    "GOAL_VERIFIED": 11,
+    "ADMISSION_REJECTED": 108,
+    "VERIFICATION_FAILED": 1
+   },
+   "served_sequentially_but_not_under_load": 101,
+   "peak_working_set_mb": {
+    "before": 79.8,
+    "after": 81.6
+   },
+   "aggregate_peak_traced_kib": 2224.5
+  },
+  {
+   "arm": "R1_O1_O2",
+   "threads": 8,
+   "admission": {
+    "k": 1,
+    "wait_ms": 2000.0
+   },
+   "requests": 120,
+   "wall_s": 28.706,
+   "throughput_rps": 4.18,
+   "latency_ms": {
+    "p50": 2008.1,
+    "p95": 2027.2,
+    "max": 2078.7
+   },
+   "statuses": {
+    "GOAL_VERIFIED": 9,
+    "ADMISSION_REJECTED": 110,
+    "VERIFICATION_FAILED": 1
+   },
+   "served_sequentially_but_not_under_load": 103,
+   "peak_working_set_mb": {
+    "before": 79.4,
+    "after": 81.8
+   },
+   "aggregate_peak_traced_kib": 1803.3
+  }
+ ]
+}

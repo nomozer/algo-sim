@@ -156,7 +156,7 @@ def test_api_provider_error_than_thien_khong_lo_traceback(monkeypatch, co_key):
     assert res.status_code == 503
     body = res.json()
     assert _sach(body["error"]), f"lộ token kỹ thuật: {body['error']}"
-    assert body["reason_code"] == "LIVE_AI_DISABLED"
+    assert body["reason_code"] == "INVALID_HYBRID_ROUTE_MODE"
 
 
 # ── W17 · §15.3 · lời từ chối theo NGUYÊN NHÂN có cấu trúc ───────────────────────────────

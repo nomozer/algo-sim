@@ -1,0 +1,4 @@
+{"run":"lifecycle_2cpu_2g","cpus":"2","memory":"2g","exit":0}
+{"run":"ipc_2cpu_2g","cpus":"2","memory":"2g","exit":0}
+{"run":"load_2cpu_2g_k1","cpus":"2","memory":"2g","exit":0}
+{"run":"load_4cpu_4g_k2","cpus":"4","memory":"4g","exit":0}

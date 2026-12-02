@@ -116,16 +116,7 @@ def live_provider(inp: dict[str, Any], mode: str, approval_file: Path | None) ->
     approval = json.loads(Path(approval_file).read_bytes())
     if approval.get("decision") != "HUMAN_APPROVED_LIVE_EXECUTION" or approval.get("identities", {}).get(mode) != identity(inp, mode):
         raise PilotStopped("LIVE_NOT_AUTHORIZED")
-    from app.ai.function_calling import live_transport
-
-    class LiveProvider:
-        is_live = True
-        current = None
-
-        def send(self, payload: dict[str, Any], timeout_seconds: float) -> dict[str, Any]:
-            # Existing transport: key in header, ALLOW_LIVE_AI re-checked, one attempt, timeout owned here.
-            return live_transport(os.environ["GEMINI_API_KEY"], model=MODEL, timeout_seconds=timeout_seconds)(payload)
-    return LiveProvider()
+    raise PilotStopped("LIVE_NOT_AUTHORIZED: cloud Gemini transport retired in local-native runtime")
 
 
 def model_ok(version: Any) -> bool:
@@ -165,7 +156,6 @@ def run_gold(inp: dict[str, Any]) -> list[dict[str, Any]]:
 def run_eval(inp: dict[str, Any], mode: str, provider: Any, out_dir: Path, *, resume: bool = False,
              secrets: tuple[str, ...] = ()) -> dict[str, Any]:
     from app.ai import fact_extraction as fx
-    from app.ai.function_calling import ProviderHTTPError
     live = bool(getattr(provider, "is_live", False))
     out_dir, limits, ident, planned = Path(out_dir).resolve(), caps_for(inp["protocol"], mode), identity(inp, mode), schedule(inp, mode)
     path = out_dir / "manifest.json"
@@ -215,14 +205,15 @@ def run_eval(inp: dict[str, Any], mode: str, provider: Any, out_dir: Path, *, re
             t0 = time.perf_counter()
             try:
                 body = provider.send(payload, TIMEOUT_SECONDS)
-            except ProviderHTTPError as e:
-                rec["http_status"], body = e.status_code, e.body
-            except Exception as e:  # noqa: BLE001 — timeout/transport: recorded, never retried
-                name = type(e).__name__
-                rec["infra"] = "TIMEOUT" if "Timeout" in name else "LIVE_AI_DISABLED" if name == "LiveAIDisabled" else "PROVIDER_ERROR"
-                if rec["infra"] == "LIVE_AI_DISABLED":
-                    stop = rec["infra"]
-                raise
+            except Exception as e:  # noqa: BLE001 — HTTP error object or timeout/transport
+                if hasattr(e, "status_code") and hasattr(e, "body"):
+                    rec["http_status"], body = e.status_code, e.body
+                else:
+                    name = type(e).__name__
+                    rec["infra"] = "TIMEOUT" if "Timeout" in name else "LIVE_AI_DISABLED" if name == "LiveAIDisabled" else "PROVIDER_ERROR"
+                    if rec["infra"] == "LIVE_AI_DISABLED":
+                        stop = rec["infra"]
+                    raise
             finally:
                 rec["latency_seconds"] = round(time.perf_counter() - t0, 3)
             clean, leaked = redact(body, secrets)

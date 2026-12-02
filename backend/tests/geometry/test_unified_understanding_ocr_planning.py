@@ -25,7 +25,7 @@ from app import main as M
 from app.ai import adaptive_input_router as AIR
 from app.ai import fact_extraction, function_calling
 from app.ai.adapter4_route import run_typed_fact_next_v2_route
-from app.ai.hybrid_offline import prepare_local_first_hybrid, resolve_hybrid_gemini_model
+from app.ai.hybrid_offline import prepare_local_slm_v9_hybrid
 from app.ai.local_geometry_parser import LOCAL_PARSE_COMPLETE, parse_geometry_problem_locally
 from app.ingestion import local_ocr as LO
 from app.ingestion import local_ocr_route as LR
@@ -72,7 +72,7 @@ def test_stream_a_locked_surfaces_preserved():
     assert function_calling.surface_fingerprint() == "7ea511a6e3828c9adcc8402aa2d7d6b1d433e67a01ec4329c3009c46af652b25"
     assert fact_extraction.surface_fingerprint("flat") == "485d3834db8b18cfdb24143bfbb14deb8f5b7a9d74cb612d48db8c08252e507a"
     assert fact_extraction.surface_fingerprint("v3") == "4bff35bbf690a9973b2b7834019b908d507bbbb4277928e36d12dcff657e226f"
-    assert typed_fact_next_surface_fingerprint() == "33197a45e0620d94a669047b47907479d1e7f07b1dc76e7c6abd75ada7a6df14"
+    assert typed_fact_next_surface_fingerprint() == "958f0a2f68a412a4bb1cb5c9c190d295c23ec04e6594d479f84fbb36bb72adc2"
 
 
 def test_stream_a_nested_described_depth_bound():
@@ -366,7 +366,7 @@ def test_stream_c_mode_a_and_cache_143_invalidation(monkeypatch):
     assert validate_construction_continuity(out_trig.response["envelope"]["scene3d"]) == []
 
     # Stale 142:route-d row must miss and rebuild under 143:route-d
-    key = prepare_local_first_hybrid(trig_txt, model=resolve_hybrid_gemini_model()).cache_key
+    key = prepare_local_slm_v9_hybrid(trig_txt, mode_tag="local-only-scoped").cache_key
     stale_env = {
         "schema_version": next(iter(M.SUPPORTED_VERSIONS)),
         "envelope": {
@@ -393,7 +393,7 @@ def test_stream_c_mode_a_and_cache_143_invalidation(monkeypatch):
         )
         s.commit()
 
-    monkeypatch.setenv("HYBRID_ROUTE_MODE", "local-first")
+    monkeypatch.delenv("HYBRID_ROUTE_MODE", raising=False)
     monkeypatch.setenv("ALLOW_LIVE_AI", "0")
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     try:

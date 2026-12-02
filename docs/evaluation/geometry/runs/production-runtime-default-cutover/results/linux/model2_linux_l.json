@@ -1,0 +1,147 @@
+{
+  "schema": "axo-model2-p2-linux-l/1",
+  "platform": "linux",
+  "cases_count": 20,
+  "reps": 2,
+  "arms": {
+    "M0": {
+      "arm": "M0",
+      "requests": 40,
+      "served_ok": 40,
+      "attached_ok": 40,
+      "equivalent_ok": 40,
+      "model2_loaded_count": 0,
+      "model2_calls_total": 0,
+      "searches_with_policy_calls": 0,
+      "m0_restarts": 0,
+      "load_failures": [],
+      "http_ms": {
+        "n": 40,
+        "p50": 116.985,
+        "p95": 409.814,
+        "max": 443.441,
+        "mean": 198.884
+      },
+      "dyn_elapsed_ms": {
+        "n": 40,
+        "p50": 26.075,
+        "p95": 333.807,
+        "max": 361.819,
+        "mean": 111.361
+      },
+      "dyn_work_ms": {
+        "n": 40,
+        "p50": 24.436,
+        "p95": 330.414,
+        "max": 359.301,
+        "mean": 109.449
+      },
+      "netguard_entries": 0
+    },
+    "V2_k8": {
+      "arm": "V2_k8",
+      "requests": 40,
+      "served_ok": 40,
+      "attached_ok": 40,
+      "equivalent_ok": 40,
+      "model2_loaded_count": 40,
+      "model2_calls_total": 62,
+      "searches_with_policy_calls": 8,
+      "m0_restarts": 0,
+      "load_failures": [],
+      "http_ms": {
+        "n": 40,
+        "p50": 116.616,
+        "p95": 402.113,
+        "max": 426.411,
+        "mean": 194.06
+      },
+      "dyn_elapsed_ms": {
+        "n": 40,
+        "p50": 25.824,
+        "p95": 309.501,
+        "max": 353.046,
+        "mean": 108.403
+      },
+      "dyn_work_ms": {
+        "n": 40,
+        "p50": 24.093,
+        "p95": 307.738,
+        "max": 351.174,
+        "mean": 106.535
+      },
+      "netguard_entries": 0
+    }
+  },
+  "comparison": {
+    "answer_mismatch_count": 0,
+    "answer_mismatch_keys": [],
+    "http_p50_ratio_v2_over_m0": 0.9968,
+    "http_p95_ratio_v2_over_m0": 0.9812,
+    "dyn_elapsed_p50_ratio": 0.9904,
+    "dyn_elapsed_p95_ratio": 0.9272
+  },
+  "answers_sample": {
+    "P3T17": {
+      "q1": "cos²=25/169"
+    },
+    "P3W07": {
+      "q1": "cos²=3/4"
+    },
+    "P3W08": {
+      "q1": "cos²=2/3"
+    },
+    "P3G11": {
+      "q2": "2√6/3",
+      "q1": "2√2/3"
+    },
+    "IP3T01": {
+      "q1": "32"
+    },
+    "IP3T03": {
+      "q1": "16"
+    },
+    "IP3T05": {
+      "q1": "10"
+    },
+    "IP3T07": {
+      "q1": "4√3"
+    },
+    "IP3S01": {
+      "q1": "4"
+    },
+    "IP3S02": {
+      "q1": "15a³"
+    },
+    "IP3S03": {
+      "q1": "112/3"
+    },
+    "IP3S05": {
+      "q1": "72"
+    },
+    "IP3T02": {
+      "q1": "15a³"
+    },
+    "IP3T04": {
+      "q1": "20a³"
+    },
+    "IP3T06": {
+      "q1": "6a³"
+    },
+    "IP3T08": {
+      "q1": "2a³√3"
+    },
+    "IP3T09": {
+      "q1": "16√41/3"
+    },
+    "IP3T10": {
+      "q1": "2a√210/15"
+    },
+    "IP3T11": {
+      "q1": "6√39"
+    },
+    "IP3T12": {
+      "q1": "2a√69/3"
+    }
+  }
+}

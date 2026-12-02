@@ -233,7 +233,7 @@ def test_p7_http_stampede_multi_user_isolation_and_single_compute(monkeypatch):
     from app.persistence.classroom_models import AdminAnalysisTelemetry, UserAccountMeta
     from app.persistence.db import SessionLocal, SimulationCache
 
-    monkeypatch.setenv("HYBRID_ROUTE_MODE", "local-first")
+    monkeypatch.setenv("HYBRID_ROUTE_MODE", "local-only-scoped")
     monkeypatch.setenv("ALLOW_LIVE_AI", "0")
 
     problem = (
@@ -248,11 +248,11 @@ def test_p7_http_stampede_multi_user_isolation_and_single_compute(monkeypatch):
     tok_a, uid_a = _create_user_and_token("sf_user_a@test.local", "teacher", custom_limit=50)
     tok_b, uid_b = _create_user_and_token("sf_user_b@test.local", "student", custom_limit=50)
 
-    real_prepare = hybrid_offline.prepare_local_first_hybrid
+    real_prepare = hybrid_offline.prepare_local_slm_v9_hybrid
     run_calls = 0
 
-    def _tracked_prepare(text, *, model=None):
-        plan = real_prepare(text, model=model)
+    def _tracked_prepare(text, *, mode_tag="local-only-scoped", model_key=None, strategy=None):
+        plan = real_prepare(text, mode_tag=mode_tag, model_key=model_key, strategy=strategy)
         orig_run = plan.run
 
         class _WrappedPlan:
@@ -267,7 +267,7 @@ def test_p7_http_stampede_multi_user_isolation_and_single_compute(monkeypatch):
 
         return _WrappedPlan()
 
-    monkeypatch.setattr(hybrid_offline, "prepare_local_first_hybrid", _tracked_prepare)
+    monkeypatch.setattr(hybrid_offline, "prepare_local_slm_v9_hybrid", _tracked_prepare)
 
     async def _fire():
         transport = httpx.ASGITransport(app=fastapi_app)
@@ -313,7 +313,7 @@ def test_p7_http_revoked_and_quota_exhausted_followers_blocked_before_single_fli
     from app.persistence.classroom_models import UserAccountMeta
     from app.persistence.db import SessionLocal, SimulationCache
 
-    monkeypatch.setenv("HYBRID_ROUTE_MODE", "local-first")
+    monkeypatch.setenv("HYBRID_ROUTE_MODE", "local-only-scoped")
     monkeypatch.setenv("ALLOW_LIVE_AI", "0")
 
     problem = (
@@ -336,10 +336,10 @@ def test_p7_http_revoked_and_quota_exhausted_followers_blocked_before_single_fli
         meta_ex.usage_date = time.strftime("%Y-%m-%d", time.gmtime())
         db.commit()
 
-    real_prepare = hybrid_offline.prepare_local_first_hybrid
+    real_prepare = hybrid_offline.prepare_local_slm_v9_hybrid
 
-    def _slow_prepare(text, *, model=None):
-        plan = real_prepare(text, model=model)
+    def _slow_prepare(text, *, mode_tag="local-only-scoped", model_key=None, strategy=None):
+        plan = real_prepare(text, mode_tag=mode_tag, model_key=model_key, strategy=strategy)
         orig_run = plan.run
 
         class _WrappedPlan:
@@ -352,7 +352,7 @@ def test_p7_http_revoked_and_quota_exhausted_followers_blocked_before_single_fli
 
         return _WrappedPlan()
 
-    monkeypatch.setattr(hybrid_offline, "prepare_local_first_hybrid", _slow_prepare)
+    monkeypatch.setattr(hybrid_offline, "prepare_local_slm_v9_hybrid", _slow_prepare)
 
     async def _fire():
         transport = httpx.ASGITransport(app=fastapi_app)
@@ -397,7 +397,7 @@ def test_p7_http_refusal_never_cached_and_refunds_every_caller(monkeypatch):
     from app.persistence.classroom_models import UserAccountMeta
     from app.persistence.db import SessionLocal, SimulationCache
 
-    monkeypatch.setenv("HYBRID_ROUTE_MODE", "local-first")
+    monkeypatch.setenv("HYBRID_ROUTE_MODE", "local-only-scoped")
     monkeypatch.setenv("ALLOW_LIVE_AI", "0")
 
     # Missing height -> deterministic REFUSED (not cached!)
@@ -408,11 +408,11 @@ def test_p7_http_refusal_never_cached_and_refunds_every_caller(monkeypatch):
     tok_1, uid_1 = _create_user_and_token("sf_refuse_1@test.local", "student", custom_limit=10)
     tok_2, uid_2 = _create_user_and_token("sf_refuse_2@test.local", "student", custom_limit=10)
 
-    real_prepare = hybrid_offline.prepare_local_first_hybrid
+    real_prepare = hybrid_offline.prepare_local_slm_v9_hybrid
     run_calls = 0
 
-    def _tracked_prepare(text, *, model=None):
-        plan = real_prepare(text, model=model)
+    def _tracked_prepare(text, *, mode_tag="local-only-scoped", model_key=None, strategy=None):
+        plan = real_prepare(text, mode_tag=mode_tag, model_key=model_key, strategy=strategy)
         orig_run = plan.run
 
         class _WrappedPlan:
@@ -427,7 +427,7 @@ def test_p7_http_refusal_never_cached_and_refunds_every_caller(monkeypatch):
 
         return _WrappedPlan()
 
-    monkeypatch.setattr(hybrid_offline, "prepare_local_first_hybrid", _tracked_prepare)
+    monkeypatch.setattr(hybrid_offline, "prepare_local_slm_v9_hybrid", _tracked_prepare)
 
     async def _fire():
         transport = httpx.ASGITransport(app=fastapi_app)

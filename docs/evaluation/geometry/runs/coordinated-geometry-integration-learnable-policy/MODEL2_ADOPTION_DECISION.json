@@ -1,0 +1,17 @@
+{
+  "schema_version": "axo-model2-adoption-decision/1",
+  "generated_at_utc": "2026-12-01T01:54:41Z",
+  "pinned_artifact": "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json",
+  "pinned_sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+  "historical_v3_s1_preserved": true,
+  "source_default_advisor_mode": "off",
+  "decision": "PIN_V5_OPT_IN_KEEP_M0_OPTIMIZED_DEFAULT_OFF",
+  "criteria_checks": {
+    "exact_answer_invariance_100_percent": true,
+    "zero_l0_l4_failures": true,
+    "dev_mean_expansion_delta": -6.3429,
+    "frozen_internal_holdout_mean_expansion_delta": -1.8532,
+    "structural_holdout_mean_expansion_delta": -2.5318
+  },
+  "rationale": "Corrective Model 2 V5 (v5_corr1_mlp16_s3) cuts first-plan expansions materially on unseen internal families with 100% answer invariance and 0 L0-L4 failures, and is pinned at `axo-construction-policy-v5.json` for opt-in `AXO_MODEL2_ADVISOR_MODE=trained_policy` and reproducible research traces. However, `AXO_MODEL2_ADVISOR_MODE` remains `off` (deterministic `optimized` M0) as product source default per preregistered fail-safe policy so production CPU paths keep zero neural-advisor dependency unless explicitly enabled."
+}

@@ -1,0 +1,61 @@
+{
+  "takeover_range_4154fbff1_HEAD": {
+    "exit_code": 0,
+    "summary_line": "SUMMARY scanned=65 messages=15 violations=0 pending_exception=0 verdict=PASS",
+    "unexcepted_violation_count": 0,
+    "unexcepted_violations": [],
+    "first_10_lines": [
+      "SUMMARY scanned=65 messages=15 violations=0 pending_exception=0 verdict=PASS"
+    ]
+  },
+  "campaign_range_05afc3d5d_HEAD": {
+    "exit_code": 1,
+    "summary_line": "SUMMARY scanned=80 messages=20 violations=1 pending_exception=0 verdict=BLOCKED",
+    "unexcepted_violation_count": 1,
+    "unexcepted_violations": [
+      "VIOLATION rule=HARDCODED_PASSWORD path=docs/evaluation/geometry/runs/production-runtime-default-cutover/tools/run_linux_arm.sh blob=32ee88c2b545aeaba570c755d04ff690fa432d96 line=16"
+    ],
+    "first_10_lines": [
+      "VIOLATION rule=HARDCODED_PASSWORD path=docs/evaluation/geometry/runs/production-runtime-default-cutover/tools/run_linux_arm.sh blob=32ee88c2b545aeaba570c755d04ff690fa432d96 line=16",
+      "SUMMARY scanned=80 messages=20 violations=1 pending_exception=0 verdict=BLOCKED"
+    ]
+  },
+  "origin_main_HEAD": {
+    "exit_code": 1,
+    "summary_line": "SUMMARY scanned=1331 messages=125 violations=241 pending_exception=240 verdict=BLOCKED",
+    "unexcepted_violation_count": 1,
+    "unexcepted_violations": [
+      "VIOLATION rule=HARDCODED_PASSWORD path=docs/evaluation/geometry/runs/production-runtime-default-cutover/tools/run_linux_arm.sh blob=32ee88c2b545aeaba570c755d04ff690fa432d96 line=16"
+    ],
+    "first_10_lines": [
+      "VIOLATION rule=PY_TRACEBACK path=docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-2/stderr.log blob=6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41 line=2 exception=PENDING_OWNER_DECISION",
+      "VIOLATION rule=PY_TRACEBACK path=docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-2/stderr.log blob=6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41 line=3 exception=PENDING_OWNER_DECISION",
+      "VIOLATION rule=PY_TRACEBACK path=docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-2/stderr.log blob=6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41 line=4 exception=PENDING_OWNER_DECISION",
+      "VIOLATION rule=PY_TRACEBACK path=docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-2/stderr.log blob=6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41 line=6 exception=PENDING_OWNER_DECISION",
+      "VIOLATION rule=PY_TRACEBACK path=docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-2/stderr.log blob=6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41 line=9 exception=PENDING_OWNER_DECISION",
+      "VIOLATION rule=PY_TRACEBACK path=docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-2/stderr.log blob=6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41 line=12 exception=PENDING_OWNER_DECISION",
+      "VIOLATION rule=PY_TRACEBACK path=docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-2/stderr.log blob=6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41 line=15 exception=PENDING_OWNER_DECISION",
+      "VIOLATION rule=PY_TRACEBACK path=docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-2/stderr.log blob=6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41 line=18 exception=PENDING_OWNER_DECISION",
+      "VIOLATION rule=PY_TRACEBACK path=docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-2/stderr.log blob=6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41 line=20 exception=PENDING_OWNER_DECISION",
+      "VIOLATION rule=PY_TRACEBACK path=docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-2/stderr.log blob=6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41 line=22 exception=PENDING_OWNER_DECISION"
+    ]
+  },
+  "head_tree": {
+    "exit_code": 1,
+    "summary_line": "SUMMARY scanned=35182 messages=0 violations=336 pending_exception=336 verdict=BLOCKED",
+    "unexcepted_violation_count": 0,
+    "unexcepted_violations": [],
+    "first_10_lines": [
+      "VIOLATION rule=BEARER_TOKEN path=docs/evaluation/geometry/photo-problem-to-scene/docker-backend-dev-auto-refresh/SECRET_SCAN.json blob=d2a4702cf8725937a31a6526fba4779e8c5c5d8f line=10 exception=PENDING_OWNER_DECISION",
+      "VIOLATION rule=PY_TRACEBACK path=docs/evaluation/geometry/runs/classroom-band-fit/diagnostics/attempts/a1_9284202d/fixtures_9284202d.log blob=d7292aabe06ecb5768df9ed2fcc34f1787ee26bf line=5 exception=PENDING_OWNER_DECISION",
+      "VIOLATION rule=PY_TRACEBACK path=docs/evaluation/geometry/runs/classroom-band-fit/diagnostics/attempts/a1_9284202d/fixtures_9284202d.log blob=d7292aabe06ecb5768df9ed2fcc34f1787ee26bf line=6 exception=PENDING_OWNER_DECISION",
+      "VIOLATION rule=PY_TRACEBACK path=docs/evaluation/geometry/runs/classroom-band-fit/diagnostics/attempts/a1_9284202d/fixtures_9284202d.log blob=d7292aabe06ecb5768df9ed2fcc34f1787ee26bf line=8 exception=PENDING_OWNER_DECISION",
+      "VIOLATION rule=PY_TRACEBACK path=docs/evaluation/geometry/runs/classroom-band-fit/diagnostics/attempts/a1_9284202d/fixtures_9284202d.log blob=d7292aabe06ecb5768df9ed2fcc34f1787ee26bf line=11 exception=PENDING_OWNER_DECISION",
+      "VIOLATION rule=PY_TRACEBACK path=docs/evaluation/geometry/runs/classroom-band-fit/diagnostics/attempts/a1_9284202d/fixtures_9284202d.log blob=d7292aabe06ecb5768df9ed2fcc34f1787ee26bf line=14 exception=PENDING_OWNER_DECISION",
+      "VIOLATION rule=PY_TRACEBACK path=docs/evaluation/geometry/runs/classroom-band-fit/diagnostics/attempts/a1_9284202d/fixtures_9284202d.log blob=d7292aabe06ecb5768df9ed2fcc34f1787ee26bf line=17 exception=PENDING_OWNER_DECISION",
+      "VIOLATION rule=PY_TRACEBACK path=docs/evaluation/geometry/runs/classroom-band-fit/diagnostics/attempts/a1_9284202d/fixtures_9284202d.log blob=d7292aabe06ecb5768df9ed2fcc34f1787ee26bf line=19 exception=PENDING_OWNER_DECISION",
+      "VIOLATION rule=PY_TRACEBACK path=docs/evaluation/geometry/runs/classroom-band-fit/diagnostics/attempts/a1_9284202d/fixtures_9284202d.log blob=d7292aabe06ecb5768df9ed2fcc34f1787ee26bf line=22 exception=PENDING_OWNER_DECISION",
+      "VIOLATION rule=PY_TRACEBACK path=docs/evaluation/geometry/runs/classroom-band-fit/diagnostics/attempts/a1_9284202d/fixtures_9284202d.log blob=d7292aabe06ecb5768df9ed2fcc34f1787ee26bf line=25 exception=PENDING_OWNER_DECISION"
+    ]
+  }
+}

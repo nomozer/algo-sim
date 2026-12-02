@@ -241,7 +241,7 @@ def test_i2_local_ocr_gate_remains_diagnostic_only_and_detects_symbol_mismatch()
 
 
 def test_api_analyze_local_first_mode_serves_scene3d_with_zero_ai_calls(monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setenv("HYBRID_ROUTE_MODE", "local-first")
+    monkeypatch.delenv("HYBRID_ROUTE_MODE", raising=False)
     monkeypatch.setenv("ALLOW_LIVE_AI", "0")
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
 
@@ -275,7 +275,7 @@ def test_api_analyze_local_first_mode_serves_scene3d_with_zero_ai_calls(monkeypa
     k2, _ = build_local_first_cache_identity(
         text,
         extraction_route="AI_TYPED_FACT_FALLBACK",
-        model="gemini-2.5-flash",
+        model="axov9-alt",
         local_parse_status=LOCAL_PARSE_PARTIAL,
     )
     assert k1 != k2

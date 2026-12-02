@@ -1,0 +1,78 @@
+{
+ "schema": "construction-worker-lifecycle/1",
+ "platform": "win32",
+ "steps": [
+  {
+   "step": "warm_start",
+   "boot_to_health_s": 11.14,
+   "workers": 2,
+   "tree": 4
+  },
+  {
+   "step": "first_request",
+   "status": 200,
+   "answer": "3a",
+   "ms": 2414.1
+  },
+  {
+   "step": "after_idle_worker_killed",
+   "status": 200,
+   "answer": "3a",
+   "ms": 3741.7,
+   "workers": 1
+  },
+  {
+   "step": "worker_killed_during_jobs",
+   "results": [
+    {
+     "status": 200,
+     "reason_or_answer": "3a",
+     "ms": 1586.9
+    },
+    {
+     "status": 200,
+     "reason_or_answer": "3a",
+     "ms": 2444.3
+    }
+   ]
+  },
+  {
+   "step": "recovery_request",
+   "status": 200,
+   "answer": "3a",
+   "ms": 3692.3,
+   "workers": 1
+  },
+  {
+   "step": "health_after_faults",
+   "status": 200
+  },
+  {
+   "step": "graceful_stop",
+   "signal": "CTRL_BREAK_EVENT",
+   "launcher_exited": true,
+   "tree_before": [
+    "9560:uvicorn",
+    "5080:uvicorn",
+    "16264:worker"
+   ],
+   "alive_after_s": {
+    "1.5": [],
+    "5.0": [],
+    "15.0": []
+   }
+  },
+  {
+   "step": "api_interpreter_hard_killed",
+   "workers": [
+    17356,
+    2768
+   ],
+   "workers_alive_after_s": {
+    "1.0": [],
+    "5.0": [],
+    "15.0": []
+   }
+  }
+ ]
+}

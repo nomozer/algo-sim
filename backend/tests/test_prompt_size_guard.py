@@ -6,7 +6,7 @@ còn tuyến chính Hybrid `/4` dùng `typed_fact_next_extraction.INSTRUCTION`.
 """
 
 from app.ai import typed_fact_next_extraction as TFN
-from app.ai.gemini import SKILLS_DIR
+from app.ai.skill_loader import SKILLS_DIR
 
 BUDGET_BYTES: dict[str, int] = {
     "transcribe.md": 1970,

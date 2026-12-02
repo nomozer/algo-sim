@@ -1,0 +1,45 @@
+{
+ "summary": {
+  "problems": 748,
+  "splits": [
+   "train",
+   "dev",
+   "test",
+   "dev2",
+   "test2",
+   "exposed"
+  ],
+  "first": {
+   "replays": 709,
+   "failed": 19,
+   "dup_footprint_passed": 0,
+   "dup_footprint_failed": 0,
+   "failed_codes": {
+    "DUPLICATE_GEOMETRIC_CONSTRUCTION": 13,
+    "UNVERIFIED_CONSTRUCTION": 6
+   },
+   "problems_with_divergence_point": [],
+   "problems_where_derived_bits_exceed_input_bits": 100,
+   "max_input_bits": 8,
+   "max_bits_seen": 16
+  },
+  "full": {
+   "replays": 4082,
+   "failed": 779,
+   "dup_footprint_passed": 2377,
+   "dup_footprint_failed": 4,
+   "failed_codes": {
+    "DUPLICATE_GEOMETRIC_CONSTRUCTION": 664,
+    "UNVERIFIED_CONSTRUCTION": 107,
+    "MISSING_PRECONDITION": 8
+   },
+   "problems_with_divergence_point": [
+    "dev2_F12_cube_026"
+   ],
+   "problems_where_derived_bits_exceed_input_bits": 113,
+   "max_input_bits": 8,
+   "max_bits_seen": 16
+  }
+ },
+ "rows": null
+}

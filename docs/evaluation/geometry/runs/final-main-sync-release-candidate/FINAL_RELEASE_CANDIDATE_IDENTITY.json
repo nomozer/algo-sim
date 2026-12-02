@@ -1,0 +1,30 @@
+{
+ "schema": "axo-final-release-candidate-identity/1",
+ "branch": "feat/axo-coordinated-hybrid-integration",
+ "worktree": ".superpowers/worktrees/simulation-intent-slm-recovery",
+ "contains": {
+  "main": "9809ece5c (merge 4aad4bd84)",
+  "session1": "c05c1c886",
+  "session2": "00fd025e8 (merge 1a7d0d408)",
+  "worker_isolation": "09647c0d7 … e7fe3f0e1"
+ },
+ "origin_main_at_audit": "9809ece5c",
+ "candidate": {
+  "cache_version": "159",
+  "freeze_commit": "b0bb8e8fa",
+  "frozen_at_commit": "7910681a2",
+  "product_commit_sha": "4aad4bd84c4e6022ff65c6a077414d25717b4b85",
+  "measured_system_files": 145,
+  "measured_system_tree_hash": "39950c4f6a357cedd9aa87f5a93ea2ca90e75f2b1c1e6d8bb8581317b6365f89",
+  "semantic_environment_hash": "5de9df7937cab1f2…",
+  "full_t3_subject": "eb9e7254e",
+  "full_t3": "FULL_PRODUCT_GATE_PASS"
+ },
+ "historical_freezes_preserved": {
+  "candidate_159_pre_main": "6cf9a0802 (145 files, tree c7adfc72…) — archive/wt3-EVALUATION_CANDIDATE-6cf9a0802.json",
+  "main_candidate_158": "ebe257fbf (127 files, tree 92f8e24d…) — archive/main-EVALUATION_CANDIDATE-473cb68de.json",
+  "historical_4978ac01f": "runs/integrated-security-release/prior-EVALUATION_CANDIDATE-4978ac01f.json (verify-historical PASS in T3)"
+ },
+ "c21_templates": "PENDING_OWNER_DECISION, paid_project_confirmed false (rebound 31b3352cb)",
+ "head_at_report": "1f998ca7b"
+}

@@ -1,0 +1,78 @@
+{
+ "schema": "construction-worker-lifecycle/1",
+ "platform": "linux",
+ "steps": [
+  {
+   "step": "warm_start",
+   "boot_to_health_s": 4.82,
+   "workers": 2,
+   "tree": 4
+  },
+  {
+   "step": "first_request",
+   "status": 200,
+   "answer": "3a",
+   "ms": 1202.3
+  },
+  {
+   "step": "after_idle_worker_killed",
+   "status": 200,
+   "answer": "3a",
+   "ms": 2415.1,
+   "workers": 1
+  },
+  {
+   "step": "worker_killed_during_jobs",
+   "results": [
+    {
+     "status": 200,
+     "reason_or_answer": "3a",
+     "ms": 493.7
+    },
+    {
+     "status": 503,
+     "reason_or_answer": "CONSTRUCTION_WORKER_FAILURE",
+     "ms": 494.8
+    }
+   ]
+  },
+  {
+   "step": "recovery_request",
+   "status": 200,
+   "answer": "3a",
+   "ms": 2497.5,
+   "workers": 1
+  },
+  {
+   "step": "health_after_faults",
+   "status": 200
+  },
+  {
+   "step": "graceful_stop",
+   "signal": "SIGTERM",
+   "launcher_exited": true,
+   "tree_before": [
+    "7:uvicorn",
+    "30:worker",
+    "9:/usr/local/bin/python -c from multiprocessing.resource_track"
+   ],
+   "alive_after_s": {
+    "1.5": [],
+    "5.0": [],
+    "15.0": []
+   }
+  },
+  {
+   "step": "api_interpreter_hard_killed",
+   "workers": [
+    40,
+    37
+   ],
+   "workers_alive_after_s": {
+    "1.0": [],
+    "5.0": [],
+    "15.0": []
+   }
+  }
+ ]
+}

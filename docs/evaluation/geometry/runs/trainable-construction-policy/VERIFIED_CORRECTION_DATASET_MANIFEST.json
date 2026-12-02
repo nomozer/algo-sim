@@ -1,0 +1,27 @@
+{
+ "measurement_class": "INTERNAL_PROSPECTIVE",
+ "external_ai_calls": 0,
+ "allow_live_ai": "0",
+ "generator": "backend/scripts/construction_policy_pipeline.py",
+ "data_root": "%LOCALAPPDATA%/axo-slm/model2-policy (outside git)",
+ "name": "corrections_v1",
+ "sha256": "fba8ebbb7ffacd774ca6ba48b24287588a9ed57fda7be641bdcc04799b73d810",
+ "source_split": "dev",
+ "corrected_model": "axo-construction-policy@v1",
+ "verified_corrective_states": 154,
+ "problems": 27,
+ "families": [
+  "F6_right_tri_pyramid_perp_edge",
+  "F8_regular_square_pyramid"
+ ],
+ "correction_classes": {
+  "B_VERIFIED_DETOUR_RANKED_FIRST": 91,
+  "B_VALID_BUT_UNHELPFUL_RANKED_FIRST": 35,
+  "D_BUDGET_EXHAUSTED_UNPROVEN": 1,
+  "A_INVALID_ACTION_RANKED_FIRST": 28
+ },
+ "no_verified_correction_problems": 0,
+ "relabelled_longer_continuations": 172,
+ "provenance": "verified_correction (labels from union of M0 + V1 bounded search trees; every PREFERRED child reaches a kernel-verified solution)",
+ "frozen_test_used": false
+}

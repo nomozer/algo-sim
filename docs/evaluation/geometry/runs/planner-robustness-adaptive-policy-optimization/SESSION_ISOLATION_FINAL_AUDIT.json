@@ -1,0 +1,52 @@
+{
+  "schema_version": "session2-isolation-final-audit/1",
+  "generated_at": "2026-11-30T19:35:12.297121+00:00",
+  "worktree_session2": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\dynamic-construction-planner-model2",
+  "branch_session2": "feat/geometry-capability-expansion",
+  "wt2_head_end": "092e05d007d6cf8d7724ec8297524be6956b3fa0",
+  "wt2_head_tree": "1c3ec81cae0eecbf6f4d7469b3c2f3867b5454d0",
+  "commit_1_closure": "4066441fea770e5cdc5b2b2a7ff2082737f0b83a",
+  "commit_2_optimization": "092e05d007d6cf8d7724ec8297524be6956b3fa0",
+  "worktree_session1": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\simulation-intent-slm-recovery",
+  "branch_session1": "feat/axo-coordinated-hybrid-integration",
+  "wt3_head_at_start": "e10fa4c5a328dd581c8b43793931124d8914494e",
+  "wt3_head_observed_end": "e545fa129366c18318a7d0c1259e1c518c6646e0",
+  "wt3_moved_externally_by_session1": true,
+  "wt3_untouched_by_session2": true,
+  "main_repo_head_observed_untouched": "094709b324756852ac8f3fa00ef0d244319061d7",
+  "merge_base_wt3_wt2": "492fb758ca2e041961bb477b2ca345353c657588",
+  "wt2_changed_files_from_merge_base": 145,
+  "wt3_changed_files_from_merge_base": 138,
+  "overlap_files_count": 3,
+  "overlap_files": [
+    "backend/app/simulation/construction/integration.py",
+    "backend/tests/geometry/test_dynamic_construction_runtime.py",
+    "docs/CODE_INDEX.md"
+  ],
+  "expected_locked_overlap_files": [
+    "backend/app/simulation/construction/integration.py",
+    "backend/tests/geometry/test_dynamic_construction_runtime.py",
+    "docs/CODE_INDEX.md"
+  ],
+  "zero_new_overlap": true,
+  "code_changes_since_baseline_1daf45bd5": [
+    "backend/app/simulation/construction/operators.py",
+    "backend/app/simulation/construction/planner.py",
+    "backend/app/simulation/construction/policy.py",
+    "backend/tests/geometry/test_session2_planner_robustness_and_adaptive_policy.py"
+  ],
+  "strict_ownership_preserved": true,
+  "v3_s1_artifact_sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa",
+  "v3_s1_untouched": true,
+  "previous_archive_sha256": "c98958e16c924caa75b152139e8d22874623b1aa49f7add07b3caed9c6da90b5",
+  "previous_archive_untouched": true,
+  "current_campaign_archive": {
+    "path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\archives\\session2-planner-robustness-adaptive-policy\\session2_planner_robustness_adaptive_policy_bundle.zip",
+    "size_bytes": 1473166,
+    "member_count": 34,
+    "sha256": "ed66e06261409d3d3664cae59da2eafcdd2d85b476d9d2c5122e8632aece39d8",
+    "zip_testzip_bad_member": null,
+    "recoverable": true
+  },
+  "SESSION_ISOLATION": "PASS_ZERO_NEW_OVERLAP"
+}

@@ -1,0 +1,29 @@
+{
+  "schema": "axo-model-backup-restore-report/1",
+  "tested_at_utc": "2026-11-30T13:45:21.653343Z",
+  "external_backup_status": "EXTERNAL_BACKUP_NOT_CONFIGURED",
+  "local_backup_restore_drill": "PASS",
+  "originals_modified": false,
+  "temp_dir_cleaned": true,
+  "restored_sha256_verified": {
+    "model1_v9": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+    "model1_v7": "36e784d135627225e0b9c11b097c9a36222ee1e0e3f6f1d6116cc3060ac5e148",
+    "model2_v3_s1": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa"
+  },
+  "model1_restored_smoke": {
+    "ok": true,
+    "results": null
+  },
+  "model1_rollback_drill": {
+    "rolled_back_to": "qwen3-0.6b-axo-v7-q4_k_m",
+    "reactivated": "qwen3-0.6b-axo-v9-q4_k_m"
+  },
+  "model2_restored_loader_and_score": {
+    "model_id": "axo-construction-policy@v3_s1",
+    "file_sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa",
+    "sample_scores": [
+      -1.758191,
+      -0.996088
+    ]
+  }
+}

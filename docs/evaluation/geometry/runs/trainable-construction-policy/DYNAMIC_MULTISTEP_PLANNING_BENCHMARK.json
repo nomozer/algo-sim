@@ -1,0 +1,720 @@
+{
+ "measurement_class": "INTERNAL_PROSPECTIVE",
+ "external_ai_calls": 0,
+ "allow_live_ai": "0",
+ "generator": "backend/scripts/construction_policy_pipeline.py",
+ "data_root": "%LOCALAPPDATA%/axo-slm/model2-policy (outside git)",
+ "tasks": {
+  "A_next_action_isolated": "isolated.json top1/top2 on labelled states",
+  "C_invalid_action": "invalid_ranked_first (isolated) + kernel rejection (search)",
+  "D_multistep_completion": "first_plan_solved / full_budget_solved",
+  "E_recovery_from_wrong_actions": "arm v2_negated (negated V2 weights) with deterministic fallback",
+  "F_unseen_families": "test split",
+  "G_auxiliary_efficiency": "aux_mean / plan_steps_mean",
+  "H_search_budget": "first_plan_expansions + tight_budget_solved",
+  "I_fallback": "full_budget_deterministic_fallbacks + raw_policy counts"
+ },
+ "arms_not_run_in_search": {
+  "M5_feature_ranker": "NOT_APPLICABLE — interface ranks finished plans / presentation steps (model2_advisor.PedagogicalFeatureRankerAdvisor); no search-time candidate interface",
+  "Needle3_cactus": "NOT_RUN_IN_SEARCH — same presentation-step interface; measured 311.6 ms warm per decision (MODEL2_FAIR_COMPARISON.json) × mean 2.5–3 decisions/plan + 1 per expansion would dominate latency",
+  "Needle3_finetuned": "NOT_RUN — NEEDLE3_TRAINING_FEASIBILITY = UNSUPPORTED_OR_NOT_VERIFIED"
+ },
+ "guided_search": {
+  "dev": {
+   "m0": {
+    "problems": 80,
+    "first_plan_solved": 79,
+    "first_plan_expansions_total": 224,
+    "first_plan_expansions_mean": 2.835,
+    "tight_budget_solved": {
+     "2": 50,
+     "3": 66,
+     "4": 73,
+     "6": 75,
+     "8": 77,
+     "12": 77
+    },
+    "full_budget_solved": 79,
+    "full_budget_solved_raw_policy_no_fallback": 79,
+    "full_budget_deterministic_fallbacks": 0,
+    "full_ms_p50": 54.83,
+    "full_ms_p95": 3877.27,
+    "full_plans_total": 107,
+    "full_expansions_total": 1790,
+    "plan_steps_mean": 3.076,
+    "aux_mean": 1.329,
+    "l0_l4_all": true,
+    "fallback_count": 0
+   },
+   "v1": {
+    "problems": 80,
+    "first_plan_solved": 79,
+    "first_plan_expansions_total": 196,
+    "first_plan_expansions_mean": 2.481,
+    "tight_budget_solved": {
+     "2": 51,
+     "3": 64,
+     "4": 71,
+     "6": 77,
+     "8": 79,
+     "12": 79
+    },
+    "full_budget_solved": 79,
+    "full_budget_solved_raw_policy_no_fallback": 79,
+    "full_budget_deterministic_fallbacks": 1,
+    "full_ms_p50": 90.63,
+    "full_ms_p95": 4988.51,
+    "full_plans_total": 107,
+    "full_expansions_total": 1832,
+    "plan_steps_mean": 3.177,
+    "aux_mean": 1.342,
+    "l0_l4_all": true,
+    "fallback_count": 0,
+    "paired_vs_baseline": {
+     "paired_problems": 79,
+     "wins_fewer_expansions": 9,
+     "ties": 60,
+     "losses_more_expansions": 10,
+     "mean_expansion_delta": -0.354,
+     "bootstrap95_mean_delta": [
+      -1.013,
+      0.152
+     ],
+     "baseline_solved_but_arm_failed": 0,
+     "baseline_full_solved_but_arm_full_failed": 0,
+     "baseline_full_solved_but_raw_policy_failed": 0,
+     "answer_mismatch_vs_baseline": 0
+    }
+   },
+   "v2": {
+    "problems": 80,
+    "first_plan_solved": 79,
+    "first_plan_expansions_total": 178,
+    "first_plan_expansions_mean": 2.253,
+    "tight_budget_solved": {
+     "2": 51,
+     "3": 71,
+     "4": 77,
+     "6": 79,
+     "8": 79,
+     "12": 79
+    },
+    "full_budget_solved": 79,
+    "full_budget_solved_raw_policy_no_fallback": 79,
+    "full_budget_deterministic_fallbacks": 1,
+    "full_ms_p50": 72.03,
+    "full_ms_p95": 6271.76,
+    "full_plans_total": 107,
+    "full_expansions_total": 1886,
+    "plan_steps_mean": 3.076,
+    "aux_mean": 1.329,
+    "l0_l4_all": true,
+    "fallback_count": 0,
+    "paired_vs_baseline": {
+     "paired_problems": 79,
+     "wins_fewer_expansions": 9,
+     "ties": 70,
+     "losses_more_expansions": 0,
+     "mean_expansion_delta": -0.582,
+     "bootstrap95_mean_delta": [
+      -1.228,
+      -0.114
+     ],
+     "baseline_solved_but_arm_failed": 0,
+     "baseline_full_solved_but_arm_full_failed": 0,
+     "baseline_full_solved_but_raw_policy_failed": 0,
+     "answer_mismatch_vs_baseline": 0
+    }
+   },
+   "v2_ctg": {
+    "problems": 80,
+    "first_plan_solved": 79,
+    "first_plan_expansions_total": 178,
+    "first_plan_expansions_mean": 2.253,
+    "tight_budget_solved": {
+     "2": 51,
+     "3": 71,
+     "4": 77,
+     "6": 79,
+     "8": 79,
+     "12": 79
+    },
+    "full_budget_solved": 79,
+    "full_budget_solved_raw_policy_no_fallback": 79,
+    "full_budget_deterministic_fallbacks": 1,
+    "full_ms_p50": 85.22,
+    "full_ms_p95": 5259.25,
+    "full_plans_total": 107,
+    "full_expansions_total": 1886,
+    "plan_steps_mean": 3.076,
+    "aux_mean": 1.329,
+    "l0_l4_all": true,
+    "fallback_count": 0,
+    "paired_vs_baseline": {
+     "paired_problems": 79,
+     "wins_fewer_expansions": 9,
+     "ties": 70,
+     "losses_more_expansions": 0,
+     "mean_expansion_delta": -0.582,
+     "bootstrap95_mean_delta": [
+      -1.228,
+      -0.114
+     ],
+     "baseline_solved_but_arm_failed": 0,
+     "baseline_full_solved_but_arm_full_failed": 0,
+     "baseline_full_solved_but_raw_policy_failed": 0,
+     "answer_mismatch_vs_baseline": 0
+    }
+   },
+   "v2_datactl": {
+    "problems": 80,
+    "first_plan_solved": 79,
+    "first_plan_expansions_total": 196,
+    "first_plan_expansions_mean": 2.481,
+    "tight_budget_solved": {
+     "2": 51,
+     "3": 64,
+     "4": 71,
+     "6": 77,
+     "8": 79,
+     "12": 79
+    },
+    "full_budget_solved": 79,
+    "full_budget_solved_raw_policy_no_fallback": 79,
+    "full_budget_deterministic_fallbacks": 1,
+    "full_ms_p50": 80.52,
+    "full_ms_p95": 6172.36,
+    "full_plans_total": 107,
+    "full_expansions_total": 1856,
+    "plan_steps_mean": 3.177,
+    "aux_mean": 1.342,
+    "l0_l4_all": true,
+    "fallback_count": 0,
+    "paired_vs_baseline": {
+     "paired_problems": 79,
+     "wins_fewer_expansions": 9,
+     "ties": 60,
+     "losses_more_expansions": 10,
+     "mean_expansion_delta": -0.354,
+     "bootstrap95_mean_delta": [
+      -1.013,
+      0.152
+     ],
+     "baseline_solved_but_arm_failed": 0,
+     "baseline_full_solved_but_arm_full_failed": 0,
+     "baseline_full_solved_but_raw_policy_failed": 0,
+     "answer_mismatch_vs_baseline": 0
+    }
+   }
+  },
+  "test": {
+   "m0": {
+    "problems": 120,
+    "first_plan_solved": 115,
+    "first_plan_expansions_total": 339,
+    "first_plan_expansions_mean": 2.948,
+    "tight_budget_solved": {
+     "2": 65,
+     "3": 92,
+     "4": 100,
+     "6": 109,
+     "8": 112,
+     "12": 114
+    },
+    "full_budget_solved": 116,
+    "full_budget_solved_raw_policy_no_fallback": 116,
+    "full_budget_deterministic_fallbacks": 0,
+    "full_ms_p50": 106.68,
+    "full_ms_p95": 3235.65,
+    "full_plans_total": 164,
+    "full_expansions_total": 2166,
+    "plan_steps_mean": 3.435,
+    "aux_mean": 1.826,
+    "l0_l4_all": true,
+    "fallback_count": 0
+   },
+   "v1": {
+    "problems": 120,
+    "first_plan_solved": 115,
+    "first_plan_expansions_total": 334,
+    "first_plan_expansions_mean": 2.904,
+    "tight_budget_solved": {
+     "2": 67,
+     "3": 86,
+     "4": 92,
+     "6": 109,
+     "8": 114,
+     "12": 115
+    },
+    "full_budget_solved": 116,
+    "full_budget_solved_raw_policy_no_fallback": 116,
+    "full_budget_deterministic_fallbacks": 4,
+    "full_ms_p50": 108.41,
+    "full_ms_p95": 4372.26,
+    "full_plans_total": 164,
+    "full_expansions_total": 2330,
+    "plan_steps_mean": 3.635,
+    "aux_mean": 1.887,
+    "l0_l4_all": true,
+    "fallback_count": 0,
+    "paired_vs_baseline": {
+     "paired_problems": 115,
+     "wins_fewer_expansions": 13,
+     "ties": 85,
+     "losses_more_expansions": 17,
+     "mean_expansion_delta": -0.043,
+     "bootstrap95_mean_delta": [
+      -0.313,
+      0.2
+     ],
+     "baseline_solved_but_arm_failed": 0,
+     "baseline_full_solved_but_arm_full_failed": 0,
+     "baseline_full_solved_but_raw_policy_failed": 0,
+     "answer_mismatch_vs_baseline": 0
+    }
+   },
+   "v2": {
+    "problems": 120,
+    "first_plan_solved": 115,
+    "first_plan_expansions_total": 298,
+    "first_plan_expansions_mean": 2.591,
+    "tight_budget_solved": {
+     "2": 67,
+     "3": 98,
+     "4": 104,
+     "6": 114,
+     "8": 115,
+     "12": 115
+    },
+    "full_budget_solved": 116,
+    "full_budget_solved_raw_policy_no_fallback": 115,
+    "full_budget_deterministic_fallbacks": 5,
+    "full_ms_p50": 110.83,
+    "full_ms_p95": 3997.54,
+    "full_plans_total": 164,
+    "full_expansions_total": 2511,
+    "plan_steps_mean": 3.435,
+    "aux_mean": 1.826,
+    "l0_l4_all": true,
+    "fallback_count": 0,
+    "paired_vs_baseline": {
+     "paired_problems": 115,
+     "wins_fewer_expansions": 14,
+     "ties": 101,
+     "losses_more_expansions": 0,
+     "mean_expansion_delta": -0.357,
+     "bootstrap95_mean_delta": [
+      -0.635,
+      -0.148
+     ],
+     "baseline_solved_but_arm_failed": 0,
+     "baseline_full_solved_but_arm_full_failed": 0,
+     "baseline_full_solved_but_raw_policy_failed": 1,
+     "answer_mismatch_vs_baseline": 0
+    }
+   },
+   "v2_ctg": {
+    "problems": 120,
+    "first_plan_solved": 115,
+    "first_plan_expansions_total": 293,
+    "first_plan_expansions_mean": 2.548,
+    "tight_budget_solved": {
+     "2": 67,
+     "3": 98,
+     "4": 106,
+     "6": 114,
+     "8": 115,
+     "12": 115
+    },
+    "full_budget_solved": 116,
+    "full_budget_solved_raw_policy_no_fallback": 115,
+    "full_budget_deterministic_fallbacks": 5,
+    "full_ms_p50": 101.86,
+    "full_ms_p95": 4198.88,
+    "full_plans_total": 164,
+    "full_expansions_total": 2546,
+    "plan_steps_mean": 3.435,
+    "aux_mean": 1.826,
+    "l0_l4_all": true,
+    "fallback_count": 0,
+    "paired_vs_baseline": {
+     "paired_problems": 115,
+     "wins_fewer_expansions": 18,
+     "ties": 97,
+     "losses_more_expansions": 0,
+     "mean_expansion_delta": -0.4,
+     "bootstrap95_mean_delta": [
+      -0.687,
+      -0.183
+     ],
+     "baseline_solved_but_arm_failed": 0,
+     "baseline_full_solved_but_arm_full_failed": 0,
+     "baseline_full_solved_but_raw_policy_failed": 1,
+     "answer_mismatch_vs_baseline": 0
+    }
+   },
+   "v2_datactl": {
+    "problems": 120,
+    "first_plan_solved": 115,
+    "first_plan_expansions_total": 334,
+    "first_plan_expansions_mean": 2.904,
+    "tight_budget_solved": {
+     "2": 67,
+     "3": 87,
+     "4": 92,
+     "6": 109,
+     "8": 114,
+     "12": 115
+    },
+    "full_budget_solved": 116,
+    "full_budget_solved_raw_policy_no_fallback": 116,
+    "full_budget_deterministic_fallbacks": 4,
+    "full_ms_p50": 117.7,
+    "full_ms_p95": 4408.74,
+    "full_plans_total": 164,
+    "full_expansions_total": 2308,
+    "plan_steps_mean": 3.635,
+    "aux_mean": 1.887,
+    "l0_l4_all": true,
+    "fallback_count": 0,
+    "paired_vs_baseline": {
+     "paired_problems": 115,
+     "wins_fewer_expansions": 13,
+     "ties": 87,
+     "losses_more_expansions": 15,
+     "mean_expansion_delta": -0.043,
+     "bootstrap95_mean_delta": [
+      -0.304,
+      0.183
+     ],
+     "baseline_solved_but_arm_failed": 0,
+     "baseline_full_solved_but_arm_full_failed": 0,
+     "baseline_full_solved_but_raw_policy_failed": 0,
+     "answer_mismatch_vs_baseline": 0
+    }
+   },
+   "v2_negated": {
+    "problems": 120,
+    "first_plan_solved": 115,
+    "first_plan_expansions_total": 567,
+    "first_plan_expansions_mean": 4.93,
+    "tight_budget_solved": {
+     "2": 37,
+     "3": 59,
+     "4": 78,
+     "6": 101,
+     "8": 108,
+     "12": 112
+    },
+    "full_budget_solved": 116,
+    "full_budget_solved_raw_policy_no_fallback": 115,
+    "full_budget_deterministic_fallbacks": 5,
+    "full_ms_p50": 110.55,
+    "full_ms_p95": 3278.5,
+    "full_plans_total": 162,
+    "full_expansions_total": 2153,
+    "plan_steps_mean": 3.652,
+    "aux_mean": 1.852,
+    "l0_l4_all": true,
+    "fallback_count": 0,
+    "paired_vs_baseline": {
+     "paired_problems": 114,
+     "wins_fewer_expansions": 0,
+     "ties": 51,
+     "losses_more_expansions": 63,
+     "mean_expansion_delta": 1.518,
+     "bootstrap95_mean_delta": [
+      0.833,
+      2.526
+     ],
+     "baseline_solved_but_arm_failed": 1,
+     "baseline_full_solved_but_arm_full_failed": 0,
+     "baseline_full_solved_but_raw_policy_failed": 1,
+     "answer_mismatch_vs_baseline": 0
+    }
+   }
+  }
+ },
+ "exposed_suites": {
+  "m0": {
+   "exposed_v1_benchmark_mode_v1": {
+    "suite": "exposed_v1_benchmark_mode_v1",
+    "total": 40,
+    "passed": 40,
+    "positive_passed": 33,
+    "positive_total": 33,
+    "negative_passed": 7,
+    "negative_total": 7,
+    "status_counts": {
+     "GOAL_VERIFIED": 33,
+     "MISSING_PRECONDITION": 2,
+     "CONTRADICTORY_CONSTRAINTS": 4,
+     "UNSUPPORTED_OPERATOR": 1
+    },
+    "all_solved_l0_l4_verified": true,
+    "all_solved_presentation_valid": true,
+    "multiplan_cases_found": 15,
+    "all_multiplan_invariant": true,
+    "latency_p50_ms": 28.235,
+    "latency_p95_ms": 185.237,
+    "latency_max_ms": 450.208
+   },
+   "exposed_v1_benchmark_mode_v2": {
+    "suite": "exposed_v1_benchmark_mode_v2",
+    "total": 40,
+    "passed": 37,
+    "positive_passed": 33,
+    "positive_total": 33,
+    "negative_passed": 4,
+    "negative_total": 7,
+    "status_counts": {
+     "GOAL_VERIFIED": 33,
+     "MISSING_PRECONDITION": 2,
+     "DEGENERATE_CONSTRUCTION": 3,
+     "CONTRADICTORY_CONSTRAINTS": 1,
+     "UNSUPPORTED_OPERATOR": 1
+    },
+    "all_solved_l0_l4_verified": true,
+    "all_solved_presentation_valid": true,
+    "multiplan_cases_found": 14,
+    "all_multiplan_invariant": true,
+    "latency_p50_ms": 43.292,
+    "latency_p95_ms": 351.701,
+    "latency_max_ms": 611.41
+   },
+   "exposed_v2_holdout": {
+    "suite": "exposed_v2_holdout",
+    "total": 60,
+    "passed": 60,
+    "positive_passed": 44,
+    "positive_total": 44,
+    "negative_passed": 16,
+    "negative_total": 16,
+    "status_counts": {
+     "GOAL_VERIFIED": 44,
+     "MISSING_PRECONDITION": 4,
+     "DEGENERATE_CONSTRUCTION": 4,
+     "CONTRADICTORY_CONSTRAINTS": 4,
+     "UNSUPPORTED_OPERATOR": 4
+    },
+    "all_solved_l0_l4_verified": true,
+    "all_solved_presentation_valid": true,
+    "multiplan_cases_found": 15,
+    "all_multiplan_invariant": true,
+    "latency_p50_ms": 35.322,
+    "latency_p95_ms": 698.186,
+    "latency_max_ms": 2026.388
+   },
+   "prospective_s2_benchmark": {
+    "suite": "prospective_s2_benchmark",
+    "total": 48,
+    "passed": 48,
+    "positive_passed": 34,
+    "positive_total": 34,
+    "negative_passed": 14,
+    "negative_total": 14,
+    "status_counts": {
+     "GOAL_VERIFIED": 34,
+     "MISSING_PRECONDITION": 4,
+     "DEGENERATE_CONSTRUCTION": 4,
+     "CONTRADICTORY_CONSTRAINTS": 3,
+     "UNSUPPORTED_OPERATOR": 3
+    },
+    "all_solved_l0_l4_verified": true,
+    "all_solved_presentation_valid": true,
+    "multiplan_cases_found": 9,
+    "all_multiplan_invariant": true,
+    "latency_p50_ms": 44.803,
+    "latency_p95_ms": 2029.212,
+    "latency_max_ms": 2074.319
+   }
+  },
+  "v1": {
+   "exposed_v1_benchmark_mode_v1": {
+    "suite": "exposed_v1_benchmark_mode_v1",
+    "total": 40,
+    "passed": 40,
+    "positive_passed": 33,
+    "positive_total": 33,
+    "negative_passed": 7,
+    "negative_total": 7,
+    "status_counts": {
+     "GOAL_VERIFIED": 33,
+     "MISSING_PRECONDITION": 2,
+     "CONTRADICTORY_CONSTRAINTS": 4,
+     "UNSUPPORTED_OPERATOR": 1
+    },
+    "all_solved_l0_l4_verified": true,
+    "all_solved_presentation_valid": true,
+    "multiplan_cases_found": 15,
+    "all_multiplan_invariant": true,
+    "latency_p50_ms": 25.852,
+    "latency_p95_ms": 199.581,
+    "latency_max_ms": 398.717
+   },
+   "exposed_v1_benchmark_mode_v2": {
+    "suite": "exposed_v1_benchmark_mode_v2",
+    "total": 40,
+    "passed": 37,
+    "positive_passed": 33,
+    "positive_total": 33,
+    "negative_passed": 4,
+    "negative_total": 7,
+    "status_counts": {
+     "GOAL_VERIFIED": 33,
+     "MISSING_PRECONDITION": 2,
+     "DEGENERATE_CONSTRUCTION": 3,
+     "CONTRADICTORY_CONSTRAINTS": 1,
+     "UNSUPPORTED_OPERATOR": 1
+    },
+    "all_solved_l0_l4_verified": true,
+    "all_solved_presentation_valid": true,
+    "multiplan_cases_found": 14,
+    "all_multiplan_invariant": true,
+    "latency_p50_ms": 39.464,
+    "latency_p95_ms": 378.555,
+    "latency_max_ms": 802.196
+   },
+   "exposed_v2_holdout": {
+    "suite": "exposed_v2_holdout",
+    "total": 60,
+    "passed": 60,
+    "positive_passed": 44,
+    "positive_total": 44,
+    "negative_passed": 16,
+    "negative_total": 16,
+    "status_counts": {
+     "GOAL_VERIFIED": 44,
+     "MISSING_PRECONDITION": 4,
+     "DEGENERATE_CONSTRUCTION": 4,
+     "CONTRADICTORY_CONSTRAINTS": 4,
+     "UNSUPPORTED_OPERATOR": 4
+    },
+    "all_solved_l0_l4_verified": true,
+    "all_solved_presentation_valid": true,
+    "multiplan_cases_found": 15,
+    "all_multiplan_invariant": true,
+    "latency_p50_ms": 41.098,
+    "latency_p95_ms": 1043.323,
+    "latency_max_ms": 2041.418
+   },
+   "prospective_s2_benchmark": {
+    "suite": "prospective_s2_benchmark",
+    "total": 48,
+    "passed": 48,
+    "positive_passed": 34,
+    "positive_total": 34,
+    "negative_passed": 14,
+    "negative_total": 14,
+    "status_counts": {
+     "GOAL_VERIFIED": 34,
+     "MISSING_PRECONDITION": 4,
+     "DEGENERATE_CONSTRUCTION": 4,
+     "CONTRADICTORY_CONSTRAINTS": 3,
+     "UNSUPPORTED_OPERATOR": 3
+    },
+    "all_solved_l0_l4_verified": true,
+    "all_solved_presentation_valid": true,
+    "multiplan_cases_found": 9,
+    "all_multiplan_invariant": true,
+    "latency_p50_ms": 45.401,
+    "latency_p95_ms": 2032.767,
+    "latency_max_ms": 2078.622
+   }
+  },
+  "v2": {
+   "exposed_v1_benchmark_mode_v1": {
+    "suite": "exposed_v1_benchmark_mode_v1",
+    "total": 40,
+    "passed": 40,
+    "positive_passed": 33,
+    "positive_total": 33,
+    "negative_passed": 7,
+    "negative_total": 7,
+    "status_counts": {
+     "GOAL_VERIFIED": 33,
+     "MISSING_PRECONDITION": 2,
+     "CONTRADICTORY_CONSTRAINTS": 4,
+     "UNSUPPORTED_OPERATOR": 1
+    },
+    "all_solved_l0_l4_verified": true,
+    "all_solved_presentation_valid": true,
+    "multiplan_cases_found": 15,
+    "all_multiplan_invariant": true,
+    "latency_p50_ms": 44.793,
+    "latency_p95_ms": 396.293,
+    "latency_max_ms": 871.689
+   },
+   "exposed_v1_benchmark_mode_v2": {
+    "suite": "exposed_v1_benchmark_mode_v2",
+    "total": 40,
+    "passed": 37,
+    "positive_passed": 33,
+    "positive_total": 33,
+    "negative_passed": 4,
+    "negative_total": 7,
+    "status_counts": {
+     "GOAL_VERIFIED": 33,
+     "MISSING_PRECONDITION": 2,
+     "DEGENERATE_CONSTRUCTION": 3,
+     "CONTRADICTORY_CONSTRAINTS": 1,
+     "UNSUPPORTED_OPERATOR": 1
+    },
+    "all_solved_l0_l4_verified": true,
+    "all_solved_presentation_valid": true,
+    "multiplan_cases_found": 14,
+    "all_multiplan_invariant": true,
+    "latency_p50_ms": 75.746,
+    "latency_p95_ms": 548.738,
+    "latency_max_ms": 1130.152
+   },
+   "exposed_v2_holdout": {
+    "suite": "exposed_v2_holdout",
+    "total": 60,
+    "passed": 60,
+    "positive_passed": 44,
+    "positive_total": 44,
+    "negative_passed": 16,
+    "negative_total": 16,
+    "status_counts": {
+     "GOAL_VERIFIED": 44,
+     "MISSING_PRECONDITION": 4,
+     "DEGENERATE_CONSTRUCTION": 4,
+     "CONTRADICTORY_CONSTRAINTS": 4,
+     "UNSUPPORTED_OPERATOR": 4
+    },
+    "all_solved_l0_l4_verified": true,
+    "all_solved_presentation_valid": true,
+    "multiplan_cases_found": 14,
+    "all_multiplan_invariant": true,
+    "latency_p50_ms": 53.763,
+    "latency_p95_ms": 1114.258,
+    "latency_max_ms": 2048.995
+   },
+   "prospective_s2_benchmark": {
+    "suite": "prospective_s2_benchmark",
+    "total": 48,
+    "passed": 48,
+    "positive_passed": 34,
+    "positive_total": 34,
+    "negative_passed": 14,
+    "negative_total": 14,
+    "status_counts": {
+     "GOAL_VERIFIED": 34,
+     "MISSING_PRECONDITION": 4,
+     "DEGENERATE_CONSTRUCTION": 4,
+     "CONTRADICTORY_CONSTRAINTS": 3,
+     "UNSUPPORTED_OPERATOR": 3
+    },
+    "all_solved_l0_l4_verified": true,
+    "all_solved_presentation_valid": true,
+    "multiplan_cases_found": 9,
+    "all_multiplan_invariant": true,
+    "latency_p50_ms": 57.1,
+    "latency_p95_ms": 2045.799,
+    "latency_max_ms": 2047.426
+   }
+  }
+ },
+ "beta": 0.5
+}

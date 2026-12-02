@@ -1,0 +1,44 @@
+{
+ "measurement_class": "INTERNAL_PROSPECTIVE",
+ "external_ai_calls": 0,
+ "allow_live_ai": "0",
+ "scripts": [
+  "backend/scripts/construction_search_benchmark.py",
+  "backend/scripts/construction_policy_pipeline.py"
+ ],
+ "data_root": "%LOCALAPPDATA%/axo-slm/model2-policy (outside git)",
+ "corrections": {
+  "name": "corrections_v2",
+  "sha256": "863a51142b687b4024f8d841b927520a773733a32f81d09ec4d2fb179d0a4939",
+  "states": 117,
+  "problems": 30,
+  "families": {
+   "F11_right_tri_prism": 48,
+   "F12_cube": 25,
+   "F15_rect_pyramid_perp_second_vertex": 44
+  },
+  "classes": {
+   "B_VALID_BUT_UNHELPFUL_RANKED_FIRST": 96,
+   "B_VERIFIED_DETOUR_RANKED_FIRST": 17,
+   "D_BUDGET_EXHAUSTED_UNPROVEN": 4,
+   "A_INVALID_ACTION_RANKED_FIRST": 4
+  },
+  "relabelled_longer_continuations": 28,
+  "no_verified_correction": 0,
+  "source_model": "axo-construction-policy@v2",
+  "provenance": "verified_correction; labels from the union of M0 + V2 bounded search trees on dev2"
+ },
+ "data_matched_control": {
+  "name": "control_v3",
+  "sha256": "d54a3bc100d4beaa4e8aed328e9d0aa5738da99f46d22c015441b9aa406fad4e",
+  "states": 117,
+  "families": {
+   "F11_right_tri_prism": 48,
+   "F12_cube": 25,
+   "F15_rect_pyramid_perp_second_vertex": 44
+  },
+  "overlap_with_corrections_state_sigs": 41,
+  "selection": "uniform seeded sample of rankable dev2 states, stratified to the corrections' family counts; not selected by V2 errors"
+ },
+ "frozen_test2_used": false
+}

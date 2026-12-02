@@ -1,0 +1,71 @@
+{
+  "schema_version": "axo-final-publication-safety-report/1",
+  "generated_at_utc": "2026-12-01T18:53:24Z",
+  "verdict": "PASS",
+  "PUBLICATION_READY": "PASS",
+  "UNHANDLED_CREDENTIALS": 0,
+  "UNAPPROVED_BLOCKING_FINDINGS": 0,
+  "subject_commit": "cb2ceb74bdbaf0165ef3b6951f9e0d5ad43f050c",
+  "frozen_candidate_commit": "309657d2582f461ac9bc338ef44738702dd2bb8f",
+  "publication_exceptions_file": "docs/evaluation/geometry/runs/publication-safety-remediation/publication_exceptions.json",
+  "exceptions_summary": {
+    "total_entries": 57,
+    "by_owner_decision": {
+      "APPROVED_BY_USER": 57
+    },
+    "by_scope": {
+      "HISTORY_ONLY": 20,
+      "LEGACY_TIP_AND_HISTORY": 29,
+      "HISTORY_AND_TIP": 8
+    },
+    "by_category": {
+      "RAW_PYTHON_TRACEBACK_IN_LOG": 31,
+      "SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER": 26
+    },
+    "phase_a1_closure": "CANON-PUB-001 (#01 geometry-dir-first-run-before-fixes.log::8a515fef0e15) approved HISTORY_ONLY per Owner authorization (confirmed already in origin/main, absent on HEAD, contains only Owner's Windows username, 0 credentials, 0 other-user PII).",
+    "phase_a2_closure": "CANON-PUB-002 (#02 backend/.env.example::fa87951a8d6b) approved HISTORY_ONLY / SYNTHETIC_TEST_VECTOR_OR_PLACEHOLDER per Owner conditional authorization after semantic provenance proved value in Initial commit 062191008 is a pure 6-word Vietnamese instructional placeholder phrase (0 randomness, sanitized on HEAD)."
+  },
+  "scans_after_phase_a_closure": {
+    "range_c165_to_head_02d363bfb": {
+      "raw_summary": "SUMMARY scanned=103 messages=11 violations=0 pending_exception=0 verdict=PASS",
+      "scanned": 103,
+      "messages": 11,
+      "violations": 0,
+      "pending_exception": 0,
+      "verdict": "PASS",
+      "unique_rule_paths": 0,
+      "violation_breakdown": {}
+    },
+    "head": {
+      "raw_summary": "SUMMARY scanned=35945 messages=0 violations=0 pending_exception=0 verdict=PASS",
+      "scanned": 35945,
+      "messages": 0,
+      "violations": 0,
+      "pending_exception": 0,
+      "verdict": "PASS",
+      "unique_rule_paths": 0,
+      "violation_breakdown": {}
+    },
+    "range_main_to_head_d5db916eb": {
+      "raw_summary": "SUMMARY scanned=2115 messages=192 violations=0 pending_exception=0 verdict=PASS",
+      "scanned": 2115,
+      "messages": 192,
+      "violations": 0,
+      "pending_exception": 0,
+      "verdict": "PASS",
+      "unique_rule_paths": 0,
+      "violation_breakdown": {}
+    },
+    "range_origin_main_to_head_eb46ce649": {
+      "raw_summary": "SUMMARY scanned=2163 messages=194 violations=0 pending_exception=0 verdict=PASS",
+      "scanned": 2163,
+      "messages": 194,
+      "violations": 0,
+      "pending_exception": 0,
+      "verdict": "PASS",
+      "unique_rule_paths": 0,
+      "violation_breakdown": {}
+    }
+  },
+  "pending_owner_decision_items": []
+}

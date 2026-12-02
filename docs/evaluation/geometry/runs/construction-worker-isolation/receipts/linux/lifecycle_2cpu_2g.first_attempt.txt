@@ -1,0 +1,7 @@
+First Linux lifecycle attempt (2 CPU / 2 GiB), exit 1. Raw log kept outside git (publication gate: no raw traceback frames, AGENTS.md §4); sha256 of the raw log: d8c2526cc65bd6ec91d5fd0e603d44b348f05adccf73ecf3c455a3593747ec5a.
+Steps printed before the failure:
+{"step": "warm_start", "boot_to_health_s": 7.4, "workers": 2, "tree": 4}
+{"step": "first_request", "status": 200, "answer": "3a", "ms": 1224.4}
+{"step": "graceful_stop", "signal": "SIGTERM", "launcher_exited": true, "tree_before": ["7:uvicorn", "13:worker", "10:worker", "9:/usr/local/bin/python -c from multiprocessing.resource_track"], "alive_after_s": {"1.5": [], "5.0": [], "15.0": []}}
+Failure: the harness's _kill() ran subprocess(['kill', '-9', pid]); the slim product image has no kill binary => FileNotFoundError: [Errno 2] No such file or directory: 'kill'
+Fixed: _kill uses os.kill on POSIX; rerun = lifecycle_2cpu_2g.json.

@@ -389,23 +389,38 @@ def test_13_multiple_geometry_solutions_sign_enumeration() -> None:
 
 
 # 14. Weak-device performance & memory bounds
-def test_14_weak_device_performance_and_memory_stability_50_requests() -> None:
+def test_14_weak_device_performance_and_memory_stability_50_requests(monkeypatch: pytest.MonkeyPatch) -> None:
     text = (
         "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4, "
         "SA vuông góc với mặt phẳng (ABCD) và SA = 3. Tính thể tích khối chóp S.ABCD."
     )
-    # 1. Latency across 50 requests without tracemalloc hook overhead
-    latencies_ms: list[float] = []
+    # 1a. Historical parser-only latency gate (DC=off) without tracemalloc hook overhead
+    monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "off")
+    latencies_off_ms: list[float] = []
     for _ in range(50):
         t0 = time.perf_counter()
         out = route_text_input(text, allow_live_ai=False)
-        latencies_ms.append((time.perf_counter() - t0) * 1000.0)
+        latencies_off_ms.append((time.perf_counter() - t0) * 1000.0)
         assert out.status == "SERVED"
-    latencies_ms.sort()
-    p50_ms = latencies_ms[len(latencies_ms) // 2]
-    assert p50_ms < 50.0
+    latencies_off_ms.sort()
+    p50_off_ms = latencies_off_ms[len(latencies_off_ms) // 2]
+    assert p50_off_ms < 50.0
 
-    # 2. Memory stability across 50 repeated requests
+    # 1b. Candidate 162 source default latency (DC=experimental Optimized M0 process worker)
+    monkeypatch.delenv("AXO_DYNAMIC_CONSTRUCTION_MODE", raising=False)
+    latencies_exp_ms: list[float] = []
+    last_out = None
+    for _ in range(50):
+        t0 = time.perf_counter()
+        last_out = route_text_input(text, allow_live_ai=False)
+        latencies_exp_ms.append((time.perf_counter() - t0) * 1000.0)
+        assert last_out.status == "SERVED"
+    latencies_exp_ms.sort()
+    p50_exp_ms = latencies_exp_ms[len(latencies_exp_ms) // 2]
+    assert p50_exp_ms < 350.0
+    assert (last_out.response or {}).get("envelope", {}).get("alternative_plans")
+
+    # 2. Memory stability across 50 repeated requests under source default
     tracemalloc.start()
     for _ in range(50):
         out = route_text_input(text, allow_live_ai=False)

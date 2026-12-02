@@ -1,0 +1,620 @@
+{
+ "measurement_class": "INTERNAL_PROSPECTIVE",
+ "external_ai_calls": 0,
+ "allow_live_ai": "0",
+ "generator": "backend/scripts/construction_policy_pipeline.py",
+ "data_root": "%LOCALAPPDATA%/axo-slm/model2-policy (outside git)",
+ "model": "axo-construction-policy@v1",
+ "split": "dev",
+ "sources": [
+  "dev__m0",
+  "dev__v1"
+ ],
+ "correction_dataset": "corrections_v1",
+ "correction_dataset_sha256": "fba8ebbb7ffacd774ca6ba48b24287588a9ed57fda7be641bdcc04799b73d810",
+ "verified_corrective_states": 154,
+ "problems_with_failure_signal_but_NO_VERIFIED_CORRECTION": 0,
+ "taxonomy": {
+  "B_VERIFIED_DETOUR_RANKED_FIRST": 91,
+  "B_VALID_BUT_UNHELPFUL_RANKED_FIRST": 35,
+  "D_BUDGET_EXHAUSTED_UNPROVEN": 1,
+  "A_INVALID_ACTION_RANKED_FIRST": 28
+ },
+ "signal_counts": {
+  "EXCESSIVE_SEARCH_EXPANSION": 10,
+  "TIGHT_BUDGET_REGRESSION": 10,
+  "UNNECESSARY_AUXILIARY_CONSTRUCTION": 1
+ },
+ "per_problem": [
+  {
+   "problem_id": "dev_F6_right_tri_pyramid_perp_edge_000",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F6_right_tri_pyramid_perp_edge_001",
+   "class": "ELIGIBLE",
+   "misranked_states": 2,
+   "signals": [
+    "EXCESSIVE_SEARCH_EXPANSION",
+    "TIGHT_BUDGET_REGRESSION"
+   ],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev_F6_right_tri_pyramid_perp_edge_002",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F6_right_tri_pyramid_perp_edge_003",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F6_right_tri_pyramid_perp_edge_004",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F6_right_tri_pyramid_perp_edge_005",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F6_right_tri_pyramid_perp_edge_006",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F6_right_tri_pyramid_perp_edge_007",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F6_right_tri_pyramid_perp_edge_008",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F6_right_tri_pyramid_perp_edge_009",
+   "class": "ELIGIBLE",
+   "misranked_states": 1,
+   "signals": [
+    "EXCESSIVE_SEARCH_EXPANSION",
+    "TIGHT_BUDGET_REGRESSION"
+   ],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev_F6_right_tri_pyramid_perp_edge_010",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F6_right_tri_pyramid_perp_edge_011",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F6_right_tri_pyramid_perp_edge_012",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F6_right_tri_pyramid_perp_edge_013",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F6_right_tri_pyramid_perp_edge_014",
+   "class": "ELIGIBLE",
+   "misranked_states": 1,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev_F6_right_tri_pyramid_perp_edge_015",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F6_right_tri_pyramid_perp_edge_016",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F6_right_tri_pyramid_perp_edge_017",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F6_right_tri_pyramid_perp_edge_018",
+   "class": "D_BUDGET_EXHAUSTED_UNPROVEN",
+   "attributable_to_model2": false,
+   "signals": []
+  },
+  {
+   "problem_id": "dev_F6_right_tri_pyramid_perp_edge_019",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F6_right_tri_pyramid_perp_edge_020",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F6_right_tri_pyramid_perp_edge_021",
+   "class": "ELIGIBLE",
+   "misranked_states": 3,
+   "signals": [
+    "EXCESSIVE_SEARCH_EXPANSION",
+    "TIGHT_BUDGET_REGRESSION"
+   ],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev_F6_right_tri_pyramid_perp_edge_022",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F6_right_tri_pyramid_perp_edge_023",
+   "class": "ELIGIBLE",
+   "misranked_states": 1,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev_F6_right_tri_pyramid_perp_edge_024",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F6_right_tri_pyramid_perp_edge_025",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F6_right_tri_pyramid_perp_edge_026",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F6_right_tri_pyramid_perp_edge_027",
+   "class": "ELIGIBLE",
+   "misranked_states": 3,
+   "signals": [
+    "EXCESSIVE_SEARCH_EXPANSION",
+    "TIGHT_BUDGET_REGRESSION"
+   ],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev_F6_right_tri_pyramid_perp_edge_028",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F6_right_tri_pyramid_perp_edge_029",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F6_right_tri_pyramid_perp_edge_030",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F6_right_tri_pyramid_perp_edge_031",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F6_right_tri_pyramid_perp_edge_032",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F6_right_tri_pyramid_perp_edge_033",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F6_right_tri_pyramid_perp_edge_034",
+   "class": "ELIGIBLE",
+   "misranked_states": 1,
+   "signals": [
+    "EXCESSIVE_SEARCH_EXPANSION",
+    "TIGHT_BUDGET_REGRESSION"
+   ],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev_F6_right_tri_pyramid_perp_edge_035",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F6_right_tri_pyramid_perp_edge_036",
+   "class": "ELIGIBLE",
+   "misranked_states": 2,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev_F6_right_tri_pyramid_perp_edge_037",
+   "class": "ELIGIBLE",
+   "misranked_states": 1,
+   "signals": [
+    "EXCESSIVE_SEARCH_EXPANSION",
+    "TIGHT_BUDGET_REGRESSION"
+   ],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev_F6_right_tri_pyramid_perp_edge_038",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F6_right_tri_pyramid_perp_edge_039",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F8_regular_square_pyramid_000",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F8_regular_square_pyramid_001",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F8_regular_square_pyramid_002",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F8_regular_square_pyramid_003",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F8_regular_square_pyramid_004",
+   "class": "ELIGIBLE",
+   "misranked_states": 1,
+   "signals": [
+    "EXCESSIVE_SEARCH_EXPANSION",
+    "TIGHT_BUDGET_REGRESSION"
+   ],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev_F8_regular_square_pyramid_005",
+   "class": "ELIGIBLE",
+   "misranked_states": 4,
+   "signals": [
+    "EXCESSIVE_SEARCH_EXPANSION",
+    "TIGHT_BUDGET_REGRESSION",
+    "UNNECESSARY_AUXILIARY_CONSTRUCTION"
+   ],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev_F8_regular_square_pyramid_006",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F8_regular_square_pyramid_007",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F8_regular_square_pyramid_008",
+   "class": "ELIGIBLE",
+   "misranked_states": 2,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev_F8_regular_square_pyramid_009",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F8_regular_square_pyramid_010",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F8_regular_square_pyramid_011",
+   "class": "ELIGIBLE",
+   "misranked_states": 20,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev_F8_regular_square_pyramid_012",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F8_regular_square_pyramid_013",
+   "class": "ELIGIBLE",
+   "misranked_states": 3,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev_F8_regular_square_pyramid_014",
+   "class": "ELIGIBLE",
+   "misranked_states": 2,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev_F8_regular_square_pyramid_015",
+   "class": "ELIGIBLE",
+   "misranked_states": 18,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev_F8_regular_square_pyramid_016",
+   "class": "ELIGIBLE",
+   "misranked_states": 18,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev_F8_regular_square_pyramid_017",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F8_regular_square_pyramid_018",
+   "class": "ELIGIBLE",
+   "misranked_states": 1,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev_F8_regular_square_pyramid_019",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F8_regular_square_pyramid_020",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F8_regular_square_pyramid_021",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F8_regular_square_pyramid_022",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F8_regular_square_pyramid_023",
+   "class": "ELIGIBLE",
+   "misranked_states": 20,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev_F8_regular_square_pyramid_024",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F8_regular_square_pyramid_025",
+   "class": "ELIGIBLE",
+   "misranked_states": 2,
+   "signals": [
+    "EXCESSIVE_SEARCH_EXPANSION",
+    "TIGHT_BUDGET_REGRESSION"
+   ],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev_F8_regular_square_pyramid_026",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F8_regular_square_pyramid_027",
+   "class": "ELIGIBLE",
+   "misranked_states": 3,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev_F8_regular_square_pyramid_028",
+   "class": "ELIGIBLE",
+   "misranked_states": 1,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev_F8_regular_square_pyramid_029",
+   "class": "ELIGIBLE",
+   "misranked_states": 10,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev_F8_regular_square_pyramid_030",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F8_regular_square_pyramid_031",
+   "class": "ELIGIBLE",
+   "misranked_states": 1,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev_F8_regular_square_pyramid_032",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F8_regular_square_pyramid_033",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F8_regular_square_pyramid_034",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F8_regular_square_pyramid_035",
+   "class": "ELIGIBLE",
+   "misranked_states": 1,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev_F8_regular_square_pyramid_036",
+   "class": "ELIGIBLE",
+   "misranked_states": 1,
+   "signals": [
+    "EXCESSIVE_SEARCH_EXPANSION",
+    "TIGHT_BUDGET_REGRESSION"
+   ],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev_F8_regular_square_pyramid_037",
+   "class": "ELIGIBLE",
+   "misranked_states": 31,
+   "signals": [],
+   "attributable_to_model2": true
+  },
+  {
+   "problem_id": "dev_F8_regular_square_pyramid_038",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  },
+  {
+   "problem_id": "dev_F8_regular_square_pyramid_039",
+   "class": "ELIGIBLE",
+   "misranked_states": 0,
+   "signals": [],
+   "attributable_to_model2": false
+  }
+ ]
+}

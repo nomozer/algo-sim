@@ -1,0 +1,630 @@
+{
+  "schema_version": "frontend-browser-acceptance/1",
+  "execution_mode": "ZERO_PORT_OFFLINE_PLAYWRIGHT_MOCKED_API",
+  "not_live_http_product_acceptance": true,
+  "total_cases": 15,
+  "passed_cases": 15,
+  "failed_cases": [],
+  "all_cases_passed": true,
+  "mobile_390x844_acceptance": "PASS",
+  "viewports": [
+    {
+      "viewport": "desktop_1366x768",
+      "width": 1366,
+      "height": 768,
+      "page_errors": [],
+      "new_problem_btn_box": {
+        "x": 602,
+        "y": 5.5,
+        "width": 26,
+        "height": 26
+      },
+      "new_problem_tap_target_ge_32": false,
+      "new_problem_tap_opened_composer": true,
+      "switcher_visible": true,
+      "horizontal_overflow_px": 0
+    },
+    {
+      "viewport": "tablet_768x1024",
+      "width": 768,
+      "height": 1024,
+      "page_errors": [],
+      "new_problem_btn_box": {
+        "x": 365,
+        "y": 2.5,
+        "width": 32,
+        "height": 32
+      },
+      "new_problem_tap_target_ge_32": true,
+      "new_problem_tap_opened_composer": true,
+      "switcher_visible": true,
+      "horizontal_overflow_px": 0
+    },
+    {
+      "viewport": "mobile_390x844",
+      "width": 390,
+      "height": 844,
+      "page_errors": [],
+      "new_problem_btn_box": {
+        "x": 280.796875,
+        "y": 1.5,
+        "width": 32,
+        "height": 32
+      },
+      "new_problem_tap_target_ge_32": true,
+      "new_problem_tap_opened_composer": true,
+      "switcher_visible": true,
+      "horizontal_overflow_px": 0
+    }
+  ],
+  "cases": [
+    {
+      "id": "cs_rect",
+      "passed": true,
+      "page_errors": [],
+      "console_errors": [],
+      "plans": [
+        {
+          "plan_index": 0,
+          "method_label": "Trục đáy & trung trực SC",
+          "badge_text": "Cách 1 (Trục đáy & trung trực SC) · 8 bước · 4 phụ",
+          "expected_steps": 8,
+          "stepper_total": 8,
+          "dock_steps_count": 8,
+          "badge_steps": 8,
+          "delta": 0,
+          "canvas_size": [
+            1289,
+            1042
+          ],
+          "machine_leak": false,
+          "doubled_noun": false
+        },
+        {
+          "plan_index": 1,
+          "method_label": "Trục đáy & trung trực SA",
+          "badge_text": "Cách 2 (Trục đáy & trung trực SA) · 9 bước · 5 phụ",
+          "expected_steps": 9,
+          "stepper_total": 9,
+          "dock_steps_count": 9,
+          "badge_steps": 9,
+          "delta": 0,
+          "canvas_size": [
+            1289,
+            1042
+          ],
+          "machine_leak": false,
+          "doubled_noun": false
+        },
+        {
+          "plan_index": 2,
+          "method_label": "Trục đáy & trung trực SB",
+          "badge_text": "Cách 3 (Trục đáy & trung trực SB) · 9 bước · 5 phụ",
+          "expected_steps": 9,
+          "stepper_total": 9,
+          "dock_steps_count": 9,
+          "badge_steps": 9,
+          "delta": 0,
+          "canvas_size": [
+            1289,
+            1042
+          ],
+          "machine_leak": false,
+          "doubled_noun": false
+        }
+      ]
+    },
+    {
+      "id": "sec_mnp",
+      "passed": true,
+      "page_errors": [],
+      "console_errors": [],
+      "plans": [
+        {
+          "plan_index": 0,
+          "method_label": "Giao tuyến từng mặt & thiết diện",
+          "badge_text": "",
+          "expected_steps": 9,
+          "stepper_total": 9,
+          "dock_steps_count": 9,
+          "badge_steps": 9,
+          "delta": 0,
+          "canvas_size": [
+            1289,
+            1042
+          ],
+          "machine_leak": false,
+          "doubled_noun": false
+        }
+      ]
+    },
+    {
+      "id": "sec_par2",
+      "passed": true,
+      "page_errors": [],
+      "console_errors": [],
+      "plans": [
+        {
+          "plan_index": 0,
+          "method_label": "Giao tuyến từng mặt & thiết diện",
+          "badge_text": "",
+          "expected_steps": 7,
+          "stepper_total": 7,
+          "dock_steps_count": 7,
+          "badge_steps": 7,
+          "delta": 0,
+          "canvas_size": [
+            1289,
+            1042
+          ],
+          "machine_leak": false,
+          "doubled_noun": false
+        }
+      ]
+    },
+    {
+      "id": "dpl_3p",
+      "passed": true,
+      "page_errors": [],
+      "console_errors": [],
+      "plans": [
+        {
+          "plan_index": 0,
+          "method_label": "Hạ đường vuông góc trực tiếp xuống đường",
+          "badge_text": "Cách 1 (Hạ đường vuông góc trực tiếp xuống đường) · 3 bước · 3 phụ",
+          "expected_steps": 3,
+          "stepper_total": 3,
+          "dock_steps_count": 3,
+          "badge_steps": 3,
+          "delta": 0,
+          "canvas_size": [
+            1289,
+            1042
+          ],
+          "machine_leak": false,
+          "doubled_noun": false
+        },
+        {
+          "plan_index": 1,
+          "method_label": "Hình chiếu qua mặt phẳng phụ & chứng nhận vuông góc",
+          "badge_text": "Cách 2 (Hình chiếu qua mặt phẳng phụ & chứng nhận vuông góc) · 4 bước · 3 phụ",
+          "expected_steps": 4,
+          "stepper_total": 4,
+          "dock_steps_count": 4,
+          "badge_steps": 4,
+          "delta": 0,
+          "canvas_size": [
+            1289,
+            1042
+          ],
+          "machine_leak": false,
+          "doubled_noun": false
+        }
+      ]
+    },
+    {
+      "id": "dihedral_perp",
+      "passed": true,
+      "page_errors": [],
+      "console_errors": [],
+      "plans": [
+        {
+          "plan_index": 0,
+          "method_label": "Góc phẳng nhị diện tại giao tuyến",
+          "badge_text": "Cách 1 (Góc phẳng nhị diện tại giao tuyến) · 5 bước · 3 phụ",
+          "expected_steps": 5,
+          "stepper_total": 5,
+          "dock_steps_count": 5,
+          "badge_steps": 5,
+          "delta": 0,
+          "canvas_size": [
+            1289,
+            1042
+          ],
+          "machine_leak": false,
+          "doubled_noun": false
+        },
+        {
+          "plan_index": 1,
+          "method_label": "Chứng minh vuông góc bằng hai đường cắt nhau",
+          "badge_text": "Cách 2 (Chứng minh vuông góc bằng hai đường cắt nhau) · 7 bước · 4 phụ",
+          "expected_steps": 7,
+          "stepper_total": 7,
+          "dock_steps_count": 7,
+          "badge_steps": 7,
+          "delta": 0,
+          "canvas_size": [
+            1289,
+            1042
+          ],
+          "machine_leak": false,
+          "doubled_noun": false
+        },
+        {
+          "plan_index": 2,
+          "method_label": "Góc phẳng nhị diện tại giao tuyến (phương án 3)",
+          "badge_text": "Cách 3 (Góc phẳng nhị diện tại giao tuyến (phương án 3)) · 6 bước · 5 phụ",
+          "expected_steps": 6,
+          "stepper_total": 6,
+          "dock_steps_count": 6,
+          "badge_steps": 6,
+          "delta": 0,
+          "canvas_size": [
+            1289,
+            1042
+          ],
+          "machine_leak": false,
+          "doubled_noun": false
+        }
+      ]
+    },
+    {
+      "id": "skew_cube",
+      "passed": true,
+      "page_errors": [],
+      "console_errors": [],
+      "plans": [
+        {
+          "plan_index": 0,
+          "method_label": "Đoạn vuông góc chung trực tiếp",
+          "badge_text": "Cách 1 (Đoạn vuông góc chung trực tiếp) · 4 bước · 3 phụ",
+          "expected_steps": 4,
+          "stepper_total": 4,
+          "dock_steps_count": 4,
+          "badge_steps": 4,
+          "delta": 0,
+          "canvas_size": [
+            1289,
+            1042
+          ],
+          "machine_leak": false,
+          "doubled_noun": false
+        },
+        {
+          "plan_index": 1,
+          "method_label": "Mặt phẳng phụ chứa AA' ∥ BD",
+          "badge_text": "Cách 2 (Mặt phẳng phụ chứa AA' ∥ BD) · 5 bước · 4 phụ",
+          "expected_steps": 5,
+          "stepper_total": 5,
+          "dock_steps_count": 5,
+          "badge_steps": 5,
+          "delta": 0,
+          "canvas_size": [
+            1289,
+            1042
+          ],
+          "machine_leak": false,
+          "doubled_noun": false
+        },
+        {
+          "plan_index": 2,
+          "method_label": "Mặt phẳng phụ chứa BD ∥ AA'",
+          "badge_text": "Cách 3 (Mặt phẳng phụ chứa BD ∥ AA') · 5 bước · 4 phụ",
+          "expected_steps": 5,
+          "stepper_total": 5,
+          "dock_steps_count": 5,
+          "badge_steps": 5,
+          "delta": 0,
+          "canvas_size": [
+            1289,
+            1042
+          ],
+          "machine_leak": false,
+          "doubled_noun": false
+        }
+      ]
+    },
+    {
+      "id": "inter_trap",
+      "passed": true,
+      "page_errors": [],
+      "console_errors": [],
+      "plans": [
+        {
+          "plan_index": 0,
+          "method_label": "Xác định giao tuyến hai mặt phẳng",
+          "badge_text": "",
+          "expected_steps": 3,
+          "stepper_total": 3,
+          "dock_steps_count": 3,
+          "badge_steps": 3,
+          "delta": 0,
+          "canvas_size": [
+            1289,
+            1042
+          ],
+          "machine_leak": false,
+          "doubled_noun": false
+        }
+      ]
+    },
+    {
+      "id": "par_planes",
+      "passed": true,
+      "page_errors": [],
+      "console_errors": [],
+      "plans": [
+        {
+          "plan_index": 0,
+          "method_label": "Đường cao & hình chiếu vuông góc xuống mặt",
+          "badge_text": "Cách 1 (Đường cao & hình chiếu vuông góc xuống mặt) · 5 bước · 3 phụ",
+          "expected_steps": 5,
+          "stepper_total": 5,
+          "dock_steps_count": 5,
+          "badge_steps": 5,
+          "delta": 0,
+          "canvas_size": [
+            1289,
+            1042
+          ],
+          "machine_leak": false,
+          "doubled_noun": false
+        },
+        {
+          "plan_index": 1,
+          "method_label": "Đường cao & hình chiếu vuông góc xuống mặt (phương án 2)",
+          "badge_text": "Cách 2 (Đường cao & hình chiếu vuông góc xuống mặt (phương án 2)) · 5 bước · 3 phụ",
+          "expected_steps": 5,
+          "stepper_total": 5,
+          "dock_steps_count": 5,
+          "badge_steps": 5,
+          "delta": 0,
+          "canvas_size": [
+            1289,
+            1042
+          ],
+          "machine_leak": false,
+          "doubled_noun": false
+        },
+        {
+          "plan_index": 2,
+          "method_label": "Đường cao & hình chiếu vuông góc xuống mặt (phương án 3)",
+          "badge_text": "Cách 3 (Đường cao & hình chiếu vuông góc xuống mặt (phương án 3)) · 5 bước · 3 phụ",
+          "expected_steps": 5,
+          "stepper_total": 5,
+          "dock_steps_count": 5,
+          "badge_steps": 5,
+          "delta": 0,
+          "canvas_size": [
+            1289,
+            1042
+          ],
+          "machine_leak": false,
+          "doubled_noun": false
+        }
+      ]
+    },
+    {
+      "id": "ang_sc",
+      "passed": true,
+      "page_errors": [],
+      "console_errors": [],
+      "plans": [
+        {
+          "plan_index": 0,
+          "method_label": "Suy luận trực tiếp từ giả thiết",
+          "badge_text": "",
+          "expected_steps": 3,
+          "stepper_total": 3,
+          "dock_steps_count": 3,
+          "badge_steps": 3,
+          "delta": 0,
+          "canvas_size": [
+            1289,
+            1042
+          ],
+          "machine_leak": false,
+          "doubled_noun": false
+        }
+      ]
+    },
+    {
+      "id": "vol_prism",
+      "passed": true,
+      "page_errors": [],
+      "console_errors": [],
+      "plans": [
+        {
+          "plan_index": 0,
+          "method_label": "Đường cao & hình chiếu vuông góc xuống mặt",
+          "badge_text": "",
+          "expected_steps": 3,
+          "stepper_total": 3,
+          "dock_steps_count": 3,
+          "badge_steps": 3,
+          "delta": 0,
+          "canvas_size": [
+            1289,
+            1042
+          ],
+          "machine_leak": false,
+          "doubled_noun": false
+        }
+      ]
+    },
+    {
+      "id": "vol_sabc",
+      "passed": true,
+      "page_errors": [],
+      "console_errors": [],
+      "plans": [
+        {
+          "plan_index": 0,
+          "method_label": "Suy luận trực tiếp từ giả thiết",
+          "badge_text": "",
+          "expected_steps": 2,
+          "stepper_total": 2,
+          "dock_steps_count": 2,
+          "badge_steps": 2,
+          "delta": 0,
+          "canvas_size": [
+            1289,
+            1042
+          ],
+          "machine_leak": false,
+          "doubled_noun": false
+        }
+      ]
+    },
+    {
+      "id": "dpp_prism",
+      "passed": true,
+      "page_errors": [],
+      "console_errors": [],
+      "plans": [
+        {
+          "plan_index": 0,
+          "method_label": "Đường cao & hình chiếu vuông góc xuống mặt",
+          "badge_text": "",
+          "expected_steps": 4,
+          "stepper_total": 4,
+          "dock_steps_count": 4,
+          "badge_steps": 4,
+          "delta": 0,
+          "canvas_size": [
+            1289,
+            1042
+          ],
+          "machine_leak": false,
+          "doubled_noun": false
+        }
+      ]
+    },
+    {
+      "id": "dpp_pyr",
+      "passed": true,
+      "page_errors": [],
+      "console_errors": [],
+      "plans": [
+        {
+          "plan_index": 0,
+          "method_label": "Đường cao & hình chiếu vuông góc xuống mặt",
+          "badge_text": "Cách 1 (Đường cao & hình chiếu vuông góc xuống mặt) · 4 bước · 3 phụ",
+          "expected_steps": 4,
+          "stepper_total": 4,
+          "dock_steps_count": 4,
+          "badge_steps": 4,
+          "delta": 0,
+          "canvas_size": [
+            1289,
+            1042
+          ],
+          "machine_leak": false,
+          "doubled_noun": false
+        },
+        {
+          "plan_index": 1,
+          "method_label": "Chứng minh vuông góc bằng hai đường cắt nhau",
+          "badge_text": "Cách 2 (Chứng minh vuông góc bằng hai đường cắt nhau) · 9 bước · 8 phụ",
+          "expected_steps": 9,
+          "stepper_total": 9,
+          "dock_steps_count": 9,
+          "badge_steps": 9,
+          "delta": 0,
+          "canvas_size": [
+            1289,
+            1042
+          ],
+          "machine_leak": false,
+          "doubled_noun": false
+        },
+        {
+          "plan_index": 2,
+          "method_label": "Chứng minh vuông góc bằng hai đường cắt nhau (phương án 3)",
+          "badge_text": "Cách 3 (Chứng minh vuông góc bằng hai đường cắt nhau (phương án 3)) · 9 bước · 8 phụ",
+          "expected_steps": 9,
+          "stepper_total": 9,
+          "dock_steps_count": 9,
+          "badge_steps": 9,
+          "delta": 0,
+          "canvas_size": [
+            1289,
+            1042
+          ],
+          "machine_leak": false,
+          "doubled_noun": false
+        }
+      ]
+    },
+    {
+      "id": "ang_lp",
+      "passed": true,
+      "page_errors": [],
+      "console_errors": [],
+      "plans": [
+        {
+          "plan_index": 0,
+          "method_label": "Suy luận trực tiếp từ giả thiết",
+          "badge_text": "",
+          "expected_steps": 3,
+          "stepper_total": 3,
+          "dock_steps_count": 3,
+          "badge_steps": 3,
+          "delta": 0,
+          "canvas_size": [
+            1289,
+            1042
+          ],
+          "machine_leak": false,
+          "doubled_noun": false
+        }
+      ]
+    },
+    {
+      "id": "cs_sq_mid",
+      "passed": true,
+      "page_errors": [],
+      "console_errors": [],
+      "plans": [
+        {
+          "plan_index": 0,
+          "method_label": "Trục đáy & trung trực SD",
+          "badge_text": "Cách 1 (Trục đáy & trung trực SD) · 9 bước · 4 phụ",
+          "expected_steps": 9,
+          "stepper_total": 9,
+          "dock_steps_count": 9,
+          "badge_steps": 9,
+          "delta": 0,
+          "canvas_size": [
+            1289,
+            1042
+          ],
+          "machine_leak": false,
+          "doubled_noun": false
+        },
+        {
+          "plan_index": 1,
+          "method_label": "Trục đáy & trung trực SA",
+          "badge_text": "Cách 2 (Trục đáy & trung trực SA) · 9 bước · 5 phụ",
+          "expected_steps": 9,
+          "stepper_total": 9,
+          "dock_steps_count": 9,
+          "badge_steps": 9,
+          "delta": 0,
+          "canvas_size": [
+            1289,
+            1042
+          ],
+          "machine_leak": false,
+          "doubled_noun": false
+        },
+        {
+          "plan_index": 2,
+          "method_label": "Trục đáy & trung trực SB",
+          "badge_text": "Cách 3 (Trục đáy & trung trực SB) · 9 bước · 5 phụ",
+          "expected_steps": 9,
+          "stepper_total": 9,
+          "dock_steps_count": 9,
+          "badge_steps": 9,
+          "delta": 0,
+          "canvas_size": [
+            1289,
+            1042
+          ],
+          "machine_leak": false,
+          "doubled_noun": false
+        }
+      ]
+    }
+  ]
+}

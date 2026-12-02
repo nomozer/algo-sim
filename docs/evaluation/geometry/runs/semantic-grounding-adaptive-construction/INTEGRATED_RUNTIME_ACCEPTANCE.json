@@ -1,0 +1,216 @@
+{
+  "schema_version": "integrated-runtime-acceptance/1",
+  "timestamp_utc": "2026-11-28T07:26:22Z",
+  "allow_live_ai": "0",
+  "external_ai_calls": 0,
+  "all_gates_passed": true,
+  "elapsed_s": 77.18,
+  "part_a_inproc_runtime_invariants": {
+    "zero_double_invocation_passed": true,
+    "slm_router_calls_seq": [
+      1,
+      2
+    ],
+    "answer_identity_off_vs_experimental": {
+      "matched": 6,
+      "total": 6
+    },
+    "transient_skip_non_caching": {
+      "cache_header_on_skip": "none",
+      "retry_miss_and_attached": true
+    },
+    "model2_fault_fallback_ok": true
+  },
+  "part_b_http_mixed_workload": {
+    "port": 18765,
+    "boot_ms": 4050.44,
+    "requests_total": 19,
+    "http_500_count": 0,
+    "outcome_mismatches": 0,
+    "dynamic_attached_count": 10,
+    "netguard_blocked_external_calls": 0,
+    "p50_ms": 336.52,
+    "p95_ms": 547.53,
+    "sample_results": [
+      {
+        "tag": "slm_tetra",
+        "http_status": 200,
+        "expected_served": true,
+        "actual_served": true,
+        "reason_code": null,
+        "dyn_attached": true,
+        "dyn_agreement": "EQUIVALENT",
+        "ms": 9813.3
+      },
+      {
+        "tag": "parser_pyr",
+        "http_status": 200,
+        "expected_served": true,
+        "actual_served": true,
+        "reason_code": null,
+        "dyn_attached": true,
+        "dyn_agreement": "EQUIVALENT",
+        "ms": 391.17
+      },
+      {
+        "tag": "parser_mid_ang",
+        "http_status": 200,
+        "expected_served": true,
+        "actual_served": true,
+        "reason_code": null,
+        "dyn_attached": true,
+        "dyn_agreement": "EQUIVALENT",
+        "ms": 532.44
+      },
+      {
+        "tag": "slm_tetra",
+        "http_status": 200,
+        "expected_served": true,
+        "actual_served": true,
+        "reason_code": null,
+        "dyn_attached": true,
+        "dyn_agreement": "EQUIVALENT",
+        "ms": 336.52
+      },
+      {
+        "tag": "neg_missing_dim",
+        "http_status": 200,
+        "expected_served": false,
+        "actual_served": false,
+        "reason_code": "MISSING_DIMENSION",
+        "dyn_attached": false,
+        "dyn_agreement": null,
+        "ms": 547.53
+      },
+      {
+        "tag": "neg_cmr_proof",
+        "http_status": 200,
+        "expected_served": false,
+        "actual_served": false,
+        "reason_code": "OUT_OF_SCOPE",
+        "dyn_attached": false,
+        "dyn_agreement": null,
+        "ms": 419.12
+      }
+    ]
+  },
+  "part_c_linux_docker_cpu_benchmarks": {
+    "image": "wt3-accept-backend:phase10",
+    "port": 18800,
+    "model1_in_linux_container": "NOT_MEASURED (local llama.cpp runtime on disk is WIN_ONLY b12470-win-cpu-x64)",
+    "cpu_profiles": {
+      "cpus_2": {
+        "container": "wt3-accept-cpu2",
+        "boot_ms": 5415.11,
+        "requests": 10,
+        "served": 10,
+        "attached": 10,
+        "equivalent": 10,
+        "p50_ms": 173.42,
+        "p95_ms": 602.22
+      },
+      "cpus_4": {
+        "container": "wt3-accept-cpu4",
+        "boot_ms": 4880.89,
+        "requests": 10,
+        "served": 10,
+        "attached": 10,
+        "equivalent": 10,
+        "p50_ms": 200.01,
+        "p95_ms": 495.5
+      }
+    }
+  },
+  "part_d_playwright_16_flows": {
+    "schema_version": "phase10-playwright-16flows/1",
+    "web_port": 4180,
+    "api_port": 18765,
+    "flows_passed": 16,
+    "flows_total": 16,
+    "page_errors_count": 0,
+    "console_errors_before_503_flow": 0,
+    "flows": {
+      "flow_01_boot_and_session": {
+        "passed": true
+      },
+      "flow_02_parser_served_and_answer": {
+        "passed": true,
+        "answer": {
+          "q1": "a√2"
+        }
+      },
+      "flow_03_scene3d_canvas_rendered": {
+        "passed": true,
+        "width": 735,
+        "height": 862
+      },
+      "flow_04_construction_step_controls": {
+        "passed": true,
+        "toolbar": "Bước 2/2"
+      },
+      "flow_05_multiplan_switcher": {
+        "passed": true,
+        "plans": 3
+      },
+      "flow_06_multigoal_cube_served": {
+        "passed": true,
+        "answers": {
+          "q2": "3√3",
+          "q1": "27"
+        }
+      },
+      "flow_07_model1_slm_served": {
+        "passed": true,
+        "mode": "LOCAL_SLM_GROUNDED",
+        "answers": {
+          "q1": "9/2"
+        }
+      },
+      "flow_08_cache_hit_replay": {
+        "passed": true,
+        "cache_header": "hit"
+      },
+      "flow_09_edited_problem_recompute": {
+        "passed": true,
+        "answers": {
+          "q1": "12"
+        }
+      },
+      "flow_10_missing_dimension_refusal": {
+        "passed": true,
+        "reason": "MISSING_DIMENSION",
+        "cat": "insufficient_specification"
+      },
+      "flow_11_contradictory_refusal": {
+        "passed": true,
+        "reason": "INCONSISTENT_FACTS"
+      },
+      "flow_12_cmr_proof_refusal": {
+        "passed": true,
+        "reason": "OUT_OF_SCOPE"
+      },
+      "flow_13_conditional_guard_refusal": {
+        "passed": true,
+        "reason": "SOURCE_OBJECT_MISMATCH"
+      },
+      "flow_14_out_of_scope_refusal": {
+        "passed": true,
+        "error_code": "gate_out_of_scope",
+        "failure_category": "out_of_scope"
+      },
+      "flow_15_empty_input_guard": {
+        "passed": true,
+        "ready_count": 0
+      },
+      "flow_16_503_infrastructure_banner": {
+        "passed": true,
+        "status": 503,
+        "reason_code": "LIVE_AI_DISABLED"
+      }
+    }
+  },
+  "cleanup_verification": {
+    "leftover_llama_server_exe": 0,
+    "leftover_wt3_containers": []
+  }
+}

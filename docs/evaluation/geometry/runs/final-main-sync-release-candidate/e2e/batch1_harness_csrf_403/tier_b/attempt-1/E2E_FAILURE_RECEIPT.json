@@ -1,0 +1,18 @@
+{
+  "schema_version": "real-user-flow-e2e-failure/1",
+  "started_at": "2026-11-27T15:12:35.387Z",
+  "failed_at": "2026-11-27T15:12:51.850Z",
+  "model2_advisor_mode": "off",
+  "backend_boot_ms": 6640,
+  "backend_boot_timeout_ms": 90000,
+  "backend_exit_code": null,
+  "flows_passed_before_failure": [],
+  "error": "AssertionError [ERR_ASSERTION]: Student registration failed with HTTP 403\n    at main (file:///D:/Documents/projects/algo-sim/.superpowers/worktrees/simulation-intent-slm-recovery/frontend/scripts/verify-session2-dynamic-construction-e2e.mjs:231:5)\n    at runNextTicks (node:internal/process/task_queues:65:5)\n    at process.processImmediate (node:internal/timers:541:9)",
+  "page_errors": [],
+  "console_errors": [
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+  ],
+  "backend_stderr_tail": "INFO:     Started server process [64212]\r\nINFO:     Waiting for application startup.\r\nINFO:     Application startup complete.\r\nINFO:     Uvicorn running on http://127.0.0.1:58599 (Press CTRL+C to quit)\r\n",
+  "backend_stdout_tail": "INFO:     127.0.0.1:58641 - \"GET /openapi.json HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:56347 - \"GET /api/auth/me HTTP/1.1\" 200 OK\r\nINFO:     127.0.0.1:56347 - \"POST /api/auth/register HTTP/1.1\" 403 Forbidden\r\n",
+  "screenshot": "D:\\tmp\\rc_e2e\\tier_b\\attempt-1\\E2E_FAILURE_SCREENSHOT.png"
+}

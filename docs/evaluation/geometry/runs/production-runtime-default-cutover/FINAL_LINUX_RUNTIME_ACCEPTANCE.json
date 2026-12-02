@@ -1,0 +1,105 @@
+{
+  "schema": "axo-final-linux-runtime-acceptance/1",
+  "run_id": "production-runtime-default-cutover",
+  "container_profile": {
+    "image": "wt3-p13-backend:model1",
+    "network": "none",
+    "cpus": 4,
+    "memory_limit_bytes": 4294967296,
+    "local_slm_threads": 4,
+    "local_slm_model": "v9-active",
+    "gguf_file": "Qwen3-0.6B-AxoV9-Q4_K_M.gguf",
+    "platform": "ubuntu-x64",
+    "mount_overlay": "WT3 Candidate 162 backend/app mounted read-only at /app/app"
+  },
+  "checks": {
+    "source_defaults_and_rollback_probe": {
+      "artifact": "results/linux/c162-default-probe.json",
+      "env_overrides": "none (ALLOW_LIVE_AI=0 only)",
+      "cache_version": "162",
+      "hybrid_route_mode_default": "live",
+      "dynamic_construction_default": "experimental",
+      "construction_execution_default": "process",
+      "construction_search_engine_default": "optimized",
+      "model2_advisor_default": "off",
+      "construction_routes_status": 404,
+      "live_default_allow_live_0": "503 LIVE_AI_DISABLED",
+      "staging_replay_dc_default_attached_plans": 2,
+      "staging_replay_dc_default_agreement": "EQUIVALENT",
+      "rollback_dc_off_served_without_plans": true,
+      "netguard_entries": 0,
+      "status": "PASS"
+    },
+    "ip3_188_with_unoverridden_dc_experimental": {
+      "artifact": "results/linux/c162-p4-t4-default-dc.json",
+      "env_overrides": "HYBRID_ROUTE_MODE=local-first, ALLOW_LIVE_AI=0 (AXO_DYNAMIC_CONSTRUCTION_MODE and AXO_MODEL2_ADVISOR_MODE un-overridden)",
+      "positives_verified": 140,
+      "positives_total": 140,
+      "adjudicated_wrong_served": 0,
+      "raw_ip3_manifest_wrong_served_ids": [
+        "IP3NM11"
+      ],
+      "negatives_refused": 43,
+      "negatives_total": 44,
+      "dynamic_construction_attached": 133,
+      "dynamic_construction_equivalent": 133,
+      "multi_plan_attached": 23,
+      "model1_inferences_rep1": 16,
+      "slm_extraction_cache_hits_hit_pass": 16,
+      "route_hits_counted_as_model1": 0,
+      "latency_profile_b_ms": {
+        "parser_plus_dc_miss": {
+          "n": 140,
+          "p50": 160.3,
+          "p95": 549.5,
+          "max": 1226.5,
+          "mean": 233.3,
+          "budget_p95_ms": 750.0,
+          "pass": true
+        },
+        "model1_plus_dc_warm_miss": {
+          "n": 15,
+          "p50": 3266.6,
+          "p95": 4164.2,
+          "max": 4538.4,
+          "mean": 3008.6,
+          "budget_p95_ms": 11000.0,
+          "pass": true
+        },
+        "model1_cold_ms": 10961.4
+      },
+      "concurrency_4_clients_20_requests": {
+        "wall_s": 60.6,
+        "http_5xx": 2,
+        "http_5xx_details": [
+          "IP3NC10 (503 LIVE_AI_DISABLED after 31280.1ms SLM queue wait -> fallback with ALLOW_LIVE_AI=0)",
+          "IP3NA01 (503 LIVE_AI_DISABLED after 30064.9ms SLM queue wait -> fallback with ALLOW_LIVE_AI=0)"
+        ],
+        "outcome_mismatch_vs_rep1": 0,
+        "attached": 11
+      },
+      "fault_llama_kill_recovery": {
+        "killed_pids": [
+          171
+        ],
+        "recovered_after_kill": 2,
+        "llama_running_after": 1
+      },
+      "cgroup_memory_peak_mib": 1222.5,
+      "memory_budget_mib": 2048.0,
+      "netguard_entries": 0,
+      "llama_left_after_shutdown": 0,
+      "status": "PASS"
+    }
+  },
+  "historical_linux_comparisons_preserved": {
+    "p4_4vcpu_dc_off_baseline": "results/linux/p4-t4-post-e-dc-off.json (parser DC-off p95=144.96ms <= 500ms PASS)",
+    "p2_2vcpu_dc_off_and_on": "results/linux/p2-t2.json (2 vCPU FAIL Model1 p95=10566.8ms & 4/20 concurrent 503; not recommended for deployment)"
+  },
+  "deployment_scope_disclaimer": [
+    "Docker --cpus=4 --memory=4g acceptance does NOT equal external VPS production acceptance.",
+    "4 vCPU performance varies across VPS providers.",
+    "Backend container memory (1222.5 MiB peak) excludes PostgreSQL, reverse proxy, and host OS overhead."
+  ],
+  "overall_verdict": "PASS_LINUX_P4_SOURCE_DEFAULT_AND_LOCAL_FIRST_PROFILE"
+}

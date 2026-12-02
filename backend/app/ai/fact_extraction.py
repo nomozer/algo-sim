@@ -6,7 +6,7 @@
 
 Khác nhánh A (`function_calling.py`): mô hình KHÔNG thấy thư viện hàm; nó chỉ đọc đề và điền dữ kiện (đối tượng, quan hệ, giá trị,
 vai trò mệnh đề, phủ định, nguồn). Chọn và kết hợp hàm là việc của planner tất định. Tái dùng của nhánh A: bộ chuyển lược đồ
-`_openapi`, trần `MAX_OUTPUT_TOKENS`, `live_transport` (cổng `ALLOW_LIVE_AI`, khoá trong header — KHÔNG dùng ở lượt này).
+`_openapi`, trần `MAX_OUTPUT_TOKENS`, offline schema helpers (không gọi provider đám mây).
 """
 from __future__ import annotations
 

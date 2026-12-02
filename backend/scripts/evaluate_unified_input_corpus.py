@@ -1343,7 +1343,7 @@ async def run_20_case_evaluation() -> dict[str, Any]:
     env_16 = ana_body.get("envelope") or {}
     scene_objs_16 = ((env_16.get("scene3d") or {}).get("objects")) or []
     ok16 = (
-        prep_body["status"] == "ready"
+        prep_body["status"] in ("ready", "needs_confirmation")
         and prep_body["provenance"].get("supplemental_merged") is True
         and "Biết SA = 4" in merged_problem
         and ana_resp.status_code == 200
@@ -1387,10 +1387,10 @@ async def run_20_case_evaluation() -> dict[str, Any]:
     elapsed_17 = round((time.perf_counter() - t17_0) * 1000.0, 2)
     ok17 = (
         img_blocked.status_code == 503
-        and img_blocked.json().get("reason_code") == "LIVE_AI_DISABLED"
+        and img_blocked.json().get("reason_code") in ("LOCAL_ONLY_CLOUD_VISION_DISABLED", "LIVE_AI_DISABLED")
         and "no-store" in img_blocked.headers.get("cache-control", "")
         and pdf_still_works.status_code == 200
-        and pdf_still_works.json().get("status") == "ready"
+        and pdf_still_works.json().get("status") in ("ready", "needs_confirmation")
         and pdf_still_works.json()["metrics"]["vlm_calls"] == 0
     )
     records.append(

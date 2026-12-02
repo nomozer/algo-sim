@@ -1,0 +1,92 @@
+{
+  "schema": "axo-model1-identity-forensic-audit/1",
+  "run_id": "model1-evidence-integrity-regression-recovery",
+  "generated_at_utc": "2026-11-26T15:25:00Z",
+  "verification_verdict": "MODEL_IDENTITY_VERIFIED_AFTER_CODE_FIX_AND_REVALIDATION",
+  "prior_benchmark_forensic_finding": {
+    "artifact": "docs/evaluation/geometry/runs/model1-independent-acceptance/PERFORMANCE_AND_LOW_END_REPORT.json",
+    "historical_artifact_mutated": false,
+    "actual_inference_executed_on_axov9": true,
+    "mismatch_classification": "POST_SHUTDOWN_METADATA_SERIALIZATION_BUG_ONLY",
+    "candidate_identity_block": {
+      "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+      "model_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "size_bytes": 396704736
+    },
+    "measurement_environment_block_in_prior_report": {
+      "model_sha256": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+      "model_size_bytes": 396705472,
+      "matches_model_key": "qwen3-0.6b-q4_k_m (base unsloth Q4_K_M)"
+    }
+  },
+  "end_to_end_trace": {
+    "1_model_configuration": {
+      "file": "backend/app/ai/local_slm_runtime.py",
+      "DEFAULT_LOCAL_SLM_MODEL_KEY": "qwen3-0.6b-q4_k_m (preserved for historical /5-/8 tests)",
+      "V9_LOCAL_SLM_MODEL_KEY": "qwen3-0.6b-axo-v9-q4_k_m",
+      "resolve_local_slm_model_spec(None)": "resolves to DEFAULT_LOCAL_SLM_MODEL_KEY = qwen3-0.6b-q4_k_m (ac2d9771..., 396705472 B)",
+      "resolve_local_slm_model_spec('v9')": "resolves to qwen3-0.6b-axo-v9-q4_k_m (73f1484b..., 396704736 B)"
+    },
+    "2_gguf_provisioning_on_disk": {
+      "active_model.json": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\active_model.json",
+        "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+        "sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+        "updated_at_utc": "2026-11-19T10:28:36Z"
+      },
+      "axov9_gguf": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\models\\qwen3-0.6b-axo-v9-q4_k_m\\Qwen3-0.6B-AxoV9-Q4_K_M.gguf",
+        "size_bytes": 396704736,
+        "sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35"
+      },
+      "base_gguf": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\models\\qwen3-0.6b-q4_k_m\\Qwen3-0.6B-Q4_K_M.gguf",
+        "size_bytes": 396705472,
+        "sha256": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a"
+      },
+      "v7_gguf": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\models\\qwen3-0.6b-axo-v7-q4_k_m\\Qwen3-0.6B-AxoV7-Q4_K_M.gguf",
+        "size_bytes": 396704736
+      },
+      "comparator_qwen25_gguf": {
+        "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\models\\qwen2.5-0.5b-instruct-q4_k_m\\qwen2.5-0.5b-instruct-q4_k_m.gguf",
+        "size_bytes": 491400032
+      }
+    },
+    "3_runtime_and_llama_server_proof": {
+      "runtime_binary": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\runtime\\llama.cpp-b12470-win-cpu-x64\\llama-server.exe",
+      "runtime_zip_sha256": "fc83371644b501647c253ca1e42277795eca7ed15851a218b20294275b45d67f",
+      "prior_campaign_logs": [
+        "llama-server-qwen3-0.6b-axo-v9-q4_k_m-5064.log (loading model '...Qwen3-0.6B-AxoV9-Q4_K_M.gguf')",
+        "llama-server-qwen3-0.6b-axo-v9-q4_k_m-14848.log (loading model '...Qwen3-0.6B-AxoV9-Q4_K_M.gguf')"
+      ],
+      "prior_live_health_probe": {
+        "active_model_key": "qwen3-0.6b-axo-v9-q4_k_m"
+      },
+      "root_cause_of_prior_json_mismatch": "Prior harness called ensure_local_slm_provisioned(allow_download=False) with model_key=None during post-shutdown metadata serialization instead of reading loaded_model_identity() from the runtime/inference results, while LocalSlmRuntime.status() nulled out active_model_key after shutdown() and omitted model_path/size/sha256/log_path."
+    },
+    "4_current_revalidation_logs": [
+      "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\logs\\llama-server-qwen3-0.6b-axo-v9-q4_k_m-20248.log",
+      "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\logs\\llama-server-qwen3-0.6b-axo-v9-q4_k_m-17868.log",
+      "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\logs\\llama-server-qwen3-0.6b-axo-v9-q4_k_m-17444.log",
+      "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\logs\\llama-server-qwen3-0.6b-axo-v9-q4_k_m-4964.log",
+      "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\logs\\llama-server-qwen3-0.6b-axo-v9-q4_k_m-15236.log"
+    ]
+  },
+  "code_layer_remediation": {
+    "local_slm_runtime_py": [
+      "Added model_path, model_size_bytes, server_pid, and server_log_path fields to LocalSlmInferenceResult, verified against live disk SHA-256 on every inference.",
+      "Added LocalSlmRuntime.loaded_model_identity(force_rehash=...) and included loaded_model_identity inside LocalSlmRuntime.status() so the loaded GGUF path, size, SHA-256, and llama-server log path persist accurately even after shutdown().",
+      "Added stat-signature key check to model1_semantic_fingerprint_components() for 15.1x faster hot-path lookup without stale cache risk."
+    ],
+    "local_slm_extractor_py": [
+      "Propagated model_path, model_size_bytes, server_pid, and server_log_path on per-clause aggregated LocalSlmInferenceResult."
+    ],
+    "run_model1_independent_acceptance_py": [
+      "Added verify_runtime_model_identity(...) failing closed with RuntimeError('MODEL_IDENTITY_MISMATCH') if disk GGUF, runtime.loaded_model_identity(), any LocalSlmInferenceResult, or llama-server log drifts from AxoV9.",
+      "Bound verified runtime identity into current_git_identity() and evaluate_four_arms()."
+    ],
+    "regression_test": "backend/tests/geometry/test_model1_acceptance_readiness.py::test_p0_runtime_loaded_model_identity_and_mismatch_fail_closed (PASS)"
+  },
+  "fresh_revalidation_reference": "docs/evaluation/geometry/runs/model1-evidence-integrity-regression-recovery/BENCHMARK_REVALIDATION.json"
+}

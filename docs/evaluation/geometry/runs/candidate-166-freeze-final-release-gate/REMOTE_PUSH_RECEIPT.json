@@ -1,0 +1,24 @@
+{
+  "schema_version": "axo-remote-push-receipt/1",
+  "generated_at_utc": "2026-12-01T18:53:24Z",
+  "status": "NOT_EXECUTED",
+  "REMOTE_MAIN_PUBLISHED": "NO",
+  "PUBLICATION_READY": "PASS",
+  "BACKUP_POLICY_RESOLVED": "YES",
+  "EXTERNAL_BACKUP_BLOCKS_GIT_PUBLICATION": "NO",
+  "VERCEL_DEPLOYMENT_BOUNDARY_RESOLVED": "NO",
+  "observed_origin_main": "eb46ce6492e4354e53b1b8cc526a3de67d6d02e7",
+  "observed_local_main": "d5db916ebe3b5d919afa616beafeafb4c66497d2",
+  "staged_candidate_166_commit": "309657d2582f461ac9bc338ef44738702dd2bb8f",
+  "intended_push_scan_verdicts": {
+    "02d363bfb..HEAD": "PASS (0 violations)",
+    "head": "PASS (0 violations)",
+    "main..HEAD": "PASS (0 violations)",
+    "origin/main..HEAD": "PASS (0 violations)"
+  },
+  "blocking_gates": [
+    "MAIN_INTEGRATION_COMPLETE = NO (66 dirty items owned by active session on main)",
+    "POST_MERGE_FULL_T3_PASS = NOT_EXECUTED",
+    "VERCEL_DEPLOYMENT_BOUNDARY_RESOLVED = NO (hoclieu.tech auto-deploy setting requires Owner dashboard verification; vercel CLI absent / gh unauthenticated)"
+  ]
+}

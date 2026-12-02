@@ -1,0 +1,82 @@
+{
+  "schema_version": "axo-model-archive-size-breakdown/1",
+  "generated_at_utc": "2026-12-01T17:44:08Z",
+  "external_backup_verified": false,
+  "external_backup_status": "EXTERNAL_BACKUP_NOT_CONFIGURED",
+  "originals_modified": false,
+  "source_full_local_cache_bytes": 13655827822,
+  "source_full_local_cache_gib": 12.718,
+  "shipped_repo_policy_bytes": 42376,
+  "prior_c165_curated_package_bytes": 8628366458,
+  "prior_c165_curated_package_gib": 8.036,
+  "package_disjoint_sizes_no_double_counting": {
+    "runtime_package_bytes": 445549375,
+    "runtime_package_mib": 424.91,
+    "rollback_package_bytes": 793410208,
+    "rollback_package_mib": 756.65,
+    "research_and_retraining_package_bytes": 4886830144,
+    "research_and_retraining_package_gib": 4.551
+  },
+  "unique_minimal_archive_total_bytes": 6125789727,
+  "unique_minimal_archive_total_gib": 5.705,
+  "unique_external_offhost_archive_bytes": 6125747351,
+  "unique_external_offhost_archive_gib": 5.705,
+  "optional_if_merged_fp16_verified_regenerable_bytes": 3741472048,
+  "optional_if_merged_fp16_verified_regenerable_gib": 3.485,
+  "excluded_totals": {
+    "regenerable_artifacts_bytes": 7413036247,
+    "regenerable_artifacts_gib": 6.904,
+    "verified_duplicates_bytes": 112830299,
+    "verified_duplicates_mib": 107.6,
+    "ephemeral_caches_bytes": 4213925,
+    "ephemeral_caches_mib": 4.02
+  },
+  "unknown_artifacts_count": 0,
+  "unknown_artifacts_bytes": 0,
+  "by_classification": {
+    "RUNTIME_REQUIRED": {
+      "file_count": 5,
+      "bytes": 445549375,
+      "gib": 0.415
+    },
+    "ROLLBACK_REQUIRED": {
+      "file_count": 2,
+      "bytes": 793410208,
+      "gib": 0.7389
+    },
+    "RETRAINING_REQUIRED": {
+      "file_count": 398,
+      "bytes": 4180230900,
+      "gib": 3.8931
+    },
+    "RESEARCH_EVIDENCE_REQUIRED": {
+      "file_count": 163,
+      "bytes": 706599244,
+      "gib": 0.6581
+    },
+    "REGENERABLE_ARTIFACT": {
+      "file_count": 24508,
+      "bytes": 7413036247,
+      "gib": 6.9039
+    },
+    "VERIFIED_DUPLICATE": {
+      "file_count": 35,
+      "bytes": 112830299,
+      "gib": 0.1051
+    },
+    "EPHEMERAL_CACHE": {
+      "file_count": 359,
+      "bytes": 4213925,
+      "gib": 0.0039
+    },
+    "UNKNOWN_REQUIRES_REVIEW": {
+      "file_count": 0,
+      "bytes": 0,
+      "gib": 0.0
+    }
+  },
+  "actual_archive_bundle_bytes_on_disk": null,
+  "actual_archive_bundle_note": "Archive not written to external media because EXTERNAL_BACKUP_NOT_CONFIGURED.",
+  "backup_policy_resolved": true,
+  "external_backup_blocks_git_publication": false
+}

@@ -1,0 +1,150 @@
+{
+  "schema_version": "axo-model2-multiplan-preservation-report/1",
+  "generated_at_utc": "2026-12-01T06:45:08Z",
+  "max_plans": 3,
+  "suites": {
+    "Prospective_75": {
+      "Arm_A_M0": {
+        "total_positive": 75,
+        "solved_count": 72,
+        "plans_total": 140,
+        "multiplan_cases_gte2": 41,
+        "m0_multiplan_cases_preserved": 41,
+        "m0_multiplan_cases_total": 41,
+        "lost_multiplan_cases": [],
+        "min_expected_multiplan_met": 10,
+        "min_expected_multiplan_total": 10,
+        "all_multiplan_switching_valid": true,
+        "all_scene3d_bundles_valid": true,
+        "all_plans_answer_invariant": true,
+        "mean_distinct_operator_signatures": 1.944
+      },
+      "Arm_B_V5_Full": {
+        "total_positive": 75,
+        "solved_count": 73,
+        "plans_total": 143,
+        "multiplan_cases_gte2": 42,
+        "m0_multiplan_cases_preserved": 41,
+        "m0_multiplan_cases_total": 41,
+        "lost_multiplan_cases": [],
+        "min_expected_multiplan_met": 10,
+        "min_expected_multiplan_total": 10,
+        "all_multiplan_switching_valid": true,
+        "all_scene3d_bundles_valid": true,
+        "all_plans_answer_invariant": true,
+        "mean_distinct_operator_signatures": 1.959
+      },
+      "Arm_C_Runtime_Adaptive_V5": {
+        "total_positive": 75,
+        "solved_count": 72,
+        "plans_total": 140,
+        "multiplan_cases_gte2": 41,
+        "m0_multiplan_cases_preserved": 41,
+        "m0_multiplan_cases_total": 41,
+        "lost_multiplan_cases": [],
+        "min_expected_multiplan_met": 10,
+        "min_expected_multiplan_total": 10,
+        "all_multiplan_switching_valid": true,
+        "all_scene3d_bundles_valid": true,
+        "all_plans_answer_invariant": true,
+        "mean_distinct_operator_signatures": 1.944
+      }
+    },
+    "S2_48": {
+      "Arm_A_M0": {
+        "total_positive": 34,
+        "solved_count": 34,
+        "plans_total": 57,
+        "multiplan_cases_gte2": 14,
+        "m0_multiplan_cases_preserved": 14,
+        "m0_multiplan_cases_total": 14,
+        "lost_multiplan_cases": [],
+        "min_expected_multiplan_met": 6,
+        "min_expected_multiplan_total": 6,
+        "all_multiplan_switching_valid": true,
+        "all_scene3d_bundles_valid": true,
+        "all_plans_answer_invariant": true,
+        "mean_distinct_operator_signatures": 1.676
+      },
+      "Arm_B_V5_Full": {
+        "total_positive": 34,
+        "solved_count": 34,
+        "plans_total": 59,
+        "multiplan_cases_gte2": 15,
+        "m0_multiplan_cases_preserved": 14,
+        "m0_multiplan_cases_total": 14,
+        "lost_multiplan_cases": [],
+        "min_expected_multiplan_met": 6,
+        "min_expected_multiplan_total": 6,
+        "all_multiplan_switching_valid": true,
+        "all_scene3d_bundles_valid": true,
+        "all_plans_answer_invariant": true,
+        "mean_distinct_operator_signatures": 1.735
+      },
+      "Arm_C_Runtime_Adaptive_V5": {
+        "total_positive": 34,
+        "solved_count": 34,
+        "plans_total": 57,
+        "multiplan_cases_gte2": 14,
+        "m0_multiplan_cases_preserved": 14,
+        "m0_multiplan_cases_total": 14,
+        "lost_multiplan_cases": [],
+        "min_expected_multiplan_met": 6,
+        "min_expected_multiplan_total": 6,
+        "all_multiplan_switching_valid": true,
+        "all_scene3d_bundles_valid": true,
+        "all_plans_answer_invariant": true,
+        "mean_distinct_operator_signatures": 1.676
+      }
+    },
+    "Bridged_D144_DC_and_LFA12": {
+      "Arm_A_M0": {
+        "total_positive": 63,
+        "solved_count": 50,
+        "plans_total": 68,
+        "multiplan_cases_gte2": 15,
+        "m0_multiplan_cases_preserved": 15,
+        "m0_multiplan_cases_total": 15,
+        "lost_multiplan_cases": [],
+        "min_expected_multiplan_met": 0,
+        "min_expected_multiplan_total": 0,
+        "all_multiplan_switching_valid": true,
+        "all_scene3d_bundles_valid": true,
+        "all_plans_answer_invariant": true,
+        "mean_distinct_operator_signatures": 1.36
+      },
+      "Arm_B_V5_Full": {
+        "total_positive": 63,
+        "solved_count": 50,
+        "plans_total": 72,
+        "multiplan_cases_gte2": 17,
+        "m0_multiplan_cases_preserved": 15,
+        "m0_multiplan_cases_total": 15,
+        "lost_multiplan_cases": [],
+        "min_expected_multiplan_met": 0,
+        "min_expected_multiplan_total": 0,
+        "all_multiplan_switching_valid": true,
+        "all_scene3d_bundles_valid": true,
+        "all_plans_answer_invariant": true,
+        "mean_distinct_operator_signatures": 1.44
+      },
+      "Arm_C_Runtime_Adaptive_V5": {
+        "total_positive": 63,
+        "solved_count": 50,
+        "plans_total": 68,
+        "multiplan_cases_gte2": 15,
+        "m0_multiplan_cases_preserved": 15,
+        "m0_multiplan_cases_total": 15,
+        "lost_multiplan_cases": [],
+        "min_expected_multiplan_met": 0,
+        "min_expected_multiplan_total": 0,
+        "all_multiplan_switching_valid": true,
+        "all_scene3d_bundles_valid": true,
+        "all_plans_answer_invariant": true,
+        "mean_distinct_operator_signatures": 1.36
+      }
+    }
+  },
+  "gate2_passed_arm_b": true,
+  "gate2_passed_arm_c": true
+}

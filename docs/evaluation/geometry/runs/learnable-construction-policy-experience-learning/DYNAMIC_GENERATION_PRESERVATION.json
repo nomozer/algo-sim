@@ -1,0 +1,139 @@
+{
+  "schema_version": "session2-dynamic-generation-preservation/1",
+  "generated_at": "2026-11-30T17:31:31.096699+00:00",
+  "research_subject_commit": "b1ccecd70110267b97b54c3dd386a2977572286b",
+  "DYNAMIC_GENERATION_PRESERVATION": "PRESERVED",
+  "STATIC_TEMPLATE_REGRESSION": "NONE",
+  "checks_passed": 8,
+  "checks_total": 8,
+  "checks": [
+    {
+      "id": "D1_goal_change_same_solid",
+      "passed": true,
+      "evidence": {
+        "lp_answer": "cos²=1/5",
+        "pp_answer": "cos²=1/9",
+        "lp_ops": [
+          "op.line_through_points(a=A',b=B)",
+          "op.project_point_to_plane(plane=day_ABCD,point=A')"
+        ],
+        "pp_ops": [
+          "op.plane_through_three_points(a=A',b=B,c=D)",
+          "op.intersect_planes(plane1=mp_target_1,plane2=day_ABCD)",
+          "op.construct_dihedral_linear_angle(edge=delta_inter,plane1=mp_target_1,plane2=day_ABCD)"
+        ]
+      }
+    },
+    {
+      "id": "D2_add_premise_midpoint_reuse",
+      "passed": true,
+      "evidence": {
+        "reused_outputs": {
+          "foot": "M"
+        }
+      }
+    },
+    {
+      "id": "D3_remove_premise_forces_dynamic_circumcenter",
+      "passed": true,
+      "evidence": {
+        "without_O_uses_circumcenter": true,
+        "with_O_uses_circumcenter": false
+      }
+    },
+    {
+      "id": "D4_metric_parameter_change",
+      "passed": true,
+      "evidence": {
+        "sa_a_answer": "cos²=2/3",
+        "sa_3a_answer": "cos²=2/11"
+      }
+    },
+    {
+      "id": "D5_oblique_gram_metric_projection",
+      "passed": true,
+      "evidence": {
+        "eye_dir": "Vec3(x=Fraction(1, 1), y=Fraction(2, 1), z=Fraction(0, 1))",
+        "oblique_dir": "Vec3(x=Fraction(1, 1), y=Fraction(2, 1), z=Fraction(0, 1))",
+        "verification_evidence": {
+          "p1_on_plane": {
+            "signed_eval": "0",
+            "point_on_plane_dist_sq": "0"
+          },
+          "p2_on_plane": {
+            "signed_eval": "0",
+            "point_on_plane_dist_sq": "0"
+          },
+          "projection_direction_perp_plane": true,
+          "proj_line_in_plane": true,
+          "sin_sq_input_line_plane": "18/25",
+          "sin_sq_proj_plane": "0"
+        }
+      }
+    },
+    {
+      "id": "D6_vertex_renaming_feature_and_answer_invariance",
+      "passed": true,
+      "evidence": {
+        "orig_answer": "a√3",
+        "renamed_answer": "a√3",
+        "feature_multisets_equal": true
+      }
+    },
+    {
+      "id": "D7_projection_anchor_reuse_and_l4",
+      "passed": true,
+      "evidence": {
+        "l4_passed": true,
+        "phases": [
+          "line_projection_anchors",
+          "line_projection_construct"
+        ]
+      }
+    },
+    {
+      "id": "D8_multi_plan_diversity_skew_and_dihedral",
+      "passed": true,
+      "evidence": {
+        "skew_plan_count": 3,
+        "skew_classes": [
+          "primary_verified_method",
+          "different_mathematical_method",
+          "different_mathematical_method"
+        ],
+        "dihedral_labels": [
+          "Góc phẳng nhị diện tại giao tuyến",
+          "Chứng minh vuông góc bằng hai đường cắt nhau",
+          "Hạ đường cao tới giao tuyến & dựng góc nhị diện"
+        ],
+        "cs_rect_classes": [
+          "primary_verified_method",
+          "alternative_operator_chain",
+          "symmetric_construction_variant"
+        ]
+      }
+    }
+  ],
+  "composite_operator_decomposition_summary": {
+    "op.common_perpendicular_skew_lines_phases": [
+      "skew_check",
+      "common_perp_feet",
+      "common_perp_segment"
+    ],
+    "op.common_perpendicular_skew_lines_foot_reuse_text": "Xác định hai chân đường vuông góc chung: tái sử dụng điểm A ∈ AA' và dựng điểm P2 ∈ BD.",
+    "op.project_line_to_plane_phases": [
+      "line_projection_anchors",
+      "line_projection_construct"
+    ],
+    "dihedral_perp_labels": [
+      "Góc phẳng nhị diện tại giao tuyến",
+      "Chứng minh vuông góc bằng hai đường cắt nhau",
+      "Hạ đường cao tới giao tuyến & dựng góc nhị diện"
+    ],
+    "cs_rect_alternative_classifications": [
+      "primary_verified_method",
+      "alternative_operator_chain",
+      "symmetric_construction_variant"
+    ]
+  }
+}

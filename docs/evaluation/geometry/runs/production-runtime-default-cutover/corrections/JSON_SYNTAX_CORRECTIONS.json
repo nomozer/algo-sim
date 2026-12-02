@@ -1,0 +1,24 @@
+{
+ "schema": "axo-json-syntax-corrections/1",
+ "originals_left_unchanged": true,
+ "corrections": [
+  {
+   "original_path": "docs/evaluation/geometry/runs/semantic-grounding-adaptive-construction/FULL_T3_REPORT.json",
+   "original_git_blob": "dace8f3b92813ab59bd47306d269fc428886b6d1",
+   "original_sha256_raw": "e06f00183e673b28e6a2c37e3f859136b62f96bbd31a54b1412f04cf31174b19",
+   "defect": "invalid JSON: unescaped backslashes in Windows paths (the Bash tool collapsed doubled backslashes in a heredoc)",
+   "corrected_copy": "docs/evaluation/geometry/runs/production-runtime-default-cutover/corrections/semantic-grounding-adaptive-construction__FULL_T3_REPORT.json",
+   "values_changed": false,
+   "only_change": "every backslash written as an escaped backslash so a JSON parser reads the intended string"
+  },
+  {
+   "original_path": "docs/evaluation/geometry/runs/local-first-cutover-acceptance/INTEGRATED_FULL_T3_REPORT.json",
+   "original_git_blob": "ecaddcea104d0f404752f4b09648fc4521d9b2f1",
+   "original_sha256_raw": "2d1b859868b0a23463e20680769bb3e6c5a0eeb64074e03ebdfbb47ad99a7a13",
+   "defect": "invalid JSON: unescaped backslashes in Windows paths (the Bash tool collapsed doubled backslashes in a heredoc)",
+   "corrected_copy": "docs/evaluation/geometry/runs/production-runtime-default-cutover/corrections/local-first-cutover-acceptance__INTEGRATED_FULL_T3_REPORT.json",
+   "values_changed": false,
+   "only_change": "every backslash written as an escaped backslash so a JSON parser reads the intended string"
+  }
+ ]
+}

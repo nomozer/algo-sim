@@ -1,0 +1,277 @@
+{
+ "host": {
+  "platform": "win32",
+  "python": "3.12.10",
+  "cpu_count": 12
+ },
+ "splits": [
+  "test2"
+ ],
+ "repeat": 1,
+ "budget": "full bundle, product clock (SearchBudget defaults)",
+ "note": "each cell runs in a fresh child process; peak working set is per process; aggregate_peak_traced_kib = Python allocations of all concurrent searches (R1 cells only; R0 toggles tracing itself)",
+ "cells": [
+  {
+   "arm": "R0_legacy",
+   "threads": 1,
+   "instrumented_tracemalloc": false,
+   "admission": null,
+   "requests": 120,
+   "wall_s": 34.814,
+   "throughput_rps": 3.45,
+   "latency_ms": {
+    "p50": 46.4,
+    "p95": 2010.9,
+    "max": 2028.8
+   },
+   "statuses": {
+    "GOAL_VERIFIED": 112,
+    "VERIFICATION_FAILED": 1,
+    "NO_PLAN_FOUND_WITHIN_BUDGET": 6,
+    "SEARCH_TIMEOUT": 1
+   },
+   "served_sequentially_but_not_under_load": 0,
+   "peak_working_set_mb": {
+    "before": 67.9,
+    "after": 70.1
+   },
+   "aggregate_peak_traced_kib": null,
+   "searches_with_blind_memory_guard": 0
+  },
+  {
+   "arm": "R0_legacy",
+   "threads": 2,
+   "instrumented_tracemalloc": false,
+   "admission": null,
+   "requests": 120,
+   "wall_s": 26.207,
+   "throughput_rps": 4.58,
+   "latency_ms": {
+    "p50": 102.0,
+    "p95": 2012.8,
+    "max": 2081.3
+   },
+   "statuses": {
+    "GOAL_VERIFIED": 112,
+    "VERIFICATION_FAILED": 1,
+    "NO_PLAN_FOUND_WITHIN_BUDGET": 6,
+    "SEARCH_TIMEOUT": 1
+   },
+   "served_sequentially_but_not_under_load": 0,
+   "peak_working_set_mb": {
+    "before": 68.4,
+    "after": 68.4
+   },
+   "aggregate_peak_traced_kib": null,
+   "searches_with_blind_memory_guard": 1
+  },
+  {
+   "arm": "R0_legacy",
+   "threads": 4,
+   "instrumented_tracemalloc": false,
+   "admission": null,
+   "requests": 120,
+   "wall_s": 17.256,
+   "throughput_rps": 6.95,
+   "latency_ms": {
+    "p50": 180.6,
+    "p95": 2051.9,
+    "max": 2300.2
+   },
+   "statuses": {
+    "GOAL_VERIFIED": 109,
+    "VERIFICATION_FAILED": 1,
+    "SEARCH_TIMEOUT": 5,
+    "NO_PLAN_FOUND_WITHIN_BUDGET": 5
+   },
+   "served_sequentially_but_not_under_load": 3,
+   "peak_working_set_mb": {
+    "before": 67.4,
+    "after": 67.4
+   },
+   "aggregate_peak_traced_kib": null,
+   "searches_with_blind_memory_guard": 3
+  },
+  {
+   "arm": "R0_legacy",
+   "threads": 8,
+   "instrumented_tracemalloc": false,
+   "admission": null,
+   "requests": 120,
+   "wall_s": 11.667,
+   "throughput_rps": 10.29,
+   "latency_ms": {
+    "p50": 343.8,
+    "p95": 2122.2,
+    "max": 2322.1
+   },
+   "statuses": {
+    "GOAL_VERIFIED": 109,
+    "SEARCH_TIMEOUT": 7,
+    "NO_PLAN_FOUND_WITHIN_BUDGET": 4
+   },
+   "served_sequentially_but_not_under_load": 3,
+   "peak_working_set_mb": {
+    "before": 68.2,
+    "after": 68.2
+   },
+   "aggregate_peak_traced_kib": null,
+   "searches_with_blind_memory_guard": 15
+  },
+  {
+   "arm": "R1_O2",
+   "threads": 1,
+   "instrumented_tracemalloc": false,
+   "admission": null,
+   "requests": 120,
+   "wall_s": 6.297,
+   "throughput_rps": 19.06,
+   "latency_ms": {
+    "p50": 9.8,
+    "p95": 355.4,
+    "max": 486.1
+   },
+   "statuses": {
+    "GOAL_VERIFIED": 112,
+    "VERIFICATION_FAILED": 1,
+    "NO_PLAN_FOUND_WITHIN_BUDGET": 6,
+    "SEARCH_RESOURCE_LIMIT": 1
+   },
+   "served_sequentially_but_not_under_load": 0,
+   "peak_working_set_mb": {
+    "before": 76.9,
+    "after": 82.0
+   },
+   "aggregate_peak_traced_kib": null
+  },
+  {
+   "arm": "R1_O2",
+   "threads": 2,
+   "instrumented_tracemalloc": false,
+   "admission": null,
+   "requests": 120,
+   "wall_s": 5.981,
+   "throughput_rps": 20.06,
+   "latency_ms": {
+    "p50": 11.7,
+    "p95": 654.7,
+    "max": 1017.7
+   },
+   "statuses": {
+    "GOAL_VERIFIED": 112,
+    "VERIFICATION_FAILED": 1,
+    "NO_PLAN_FOUND_WITHIN_BUDGET": 6,
+    "SEARCH_RESOURCE_LIMIT": 1
+   },
+   "served_sequentially_but_not_under_load": 0,
+   "peak_working_set_mb": {
+    "before": 77.1,
+    "after": 80.4
+   },
+   "aggregate_peak_traced_kib": null
+  },
+  {
+   "arm": "R1_O2",
+   "threads": 4,
+   "instrumented_tracemalloc": false,
+   "admission": null,
+   "requests": 120,
+   "wall_s": 6.159,
+   "throughput_rps": 19.48,
+   "latency_ms": {
+    "p50": 21.9,
+    "p95": 1143.8,
+    "max": 1906.6
+   },
+   "statuses": {
+    "GOAL_VERIFIED": 112,
+    "VERIFICATION_FAILED": 1,
+    "NO_PLAN_FOUND_WITHIN_BUDGET": 6,
+    "SEARCH_RESOURCE_LIMIT": 1
+   },
+   "served_sequentially_but_not_under_load": 0,
+   "peak_working_set_mb": {
+    "before": 77.2,
+    "after": 96.6
+   },
+   "aggregate_peak_traced_kib": null
+  },
+  {
+   "arm": "R1_O2",
+   "threads": 8,
+   "instrumented_tracemalloc": false,
+   "admission": null,
+   "requests": 120,
+   "wall_s": 5.493,
+   "throughput_rps": 21.85,
+   "latency_ms": {
+    "p50": 44.8,
+    "p95": 1827.7,
+    "max": 2053.3
+   },
+   "statuses": {
+    "GOAL_VERIFIED": 112,
+    "VERIFICATION_FAILED": 1,
+    "NO_PLAN_FOUND_WITHIN_BUDGET": 6,
+    "SEARCH_RESOURCE_LIMIT": 1
+   },
+   "served_sequentially_but_not_under_load": 0,
+   "peak_working_set_mb": {
+    "before": 76.8,
+    "after": 88.7
+   },
+   "aggregate_peak_traced_kib": null
+  },
+  {
+   "arm": "R1_O2",
+   "threads": 1,
+   "instrumented_tracemalloc": true,
+   "admission": null,
+   "requests": 120,
+   "wall_s": 34.461,
+   "throughput_rps": 3.48,
+   "latency_ms": {
+    "p50": 62.1,
+    "p95": 2001.2,
+    "max": 2025.0
+   },
+   "statuses": {
+    "GOAL_VERIFIED": 112,
+    "VERIFICATION_FAILED": 1,
+    "NO_PLAN_FOUND_WITHIN_BUDGET": 6,
+    "SEARCH_RESOURCE_LIMIT": 1
+   },
+   "served_sequentially_but_not_under_load": 0,
+   "peak_working_set_mb": {
+    "before": 77.0,
+    "after": 103.4
+   },
+   "aggregate_peak_traced_kib": 28202.9
+  },
+  {
+   "arm": "R1_O2",
+   "threads": 8,
+   "instrumented_tracemalloc": true,
+   "admission": null,
+   "requests": 120,
+   "wall_s": 13.917,
+   "throughput_rps": 8.62,
+   "latency_ms": {
+    "p50": 431.1,
+    "p95": 2173.0,
+    "max": 2395.9
+   },
+   "statuses": {
+    "GOAL_VERIFIED": 108,
+    "SEARCH_TIMEOUT": 7,
+    "NO_PLAN_FOUND_WITHIN_BUDGET": 5
+   },
+   "served_sequentially_but_not_under_load": 4,
+   "peak_working_set_mb": {
+    "before": 77.2,
+    "after": 77.2
+   },
+   "aggregate_peak_traced_kib": 4771.5
+  }
+ ]
+}

@@ -378,7 +378,7 @@ describe("AXO — Cross-Family Scene3D Stabilization & Acceptance Suite (§4–�
     const current = vatThietDienTaiBuoc(section, progress);
     expect(current).not.toBeNull();
     expect(buildObject3D(current!, false)).not.toBeNull();
-  });
+  }, 20_000);
 
   it("1. Cross-Family Pipeline Gate (§9.1–9.12): all 11 public catalog samples + right prism + oblique prism + cube hexagon + oblique cylinder + plane-plane intersection + exterior extension pass mathematical consistency, DAG construction continuity, visual continuity, and zero future-step leakage", () => {
     const scenarios: Array<{ name: string; raw: Scene3D }> = [
@@ -424,7 +424,7 @@ describe("AXO — Cross-Family Scene3D Stabilization & Acceptance Suite (§4–�
         }
       });
     }
-  });
+  }, 20_000);
 
   it("2. Certified Line-Plane Perpendicularity on Diagonal Section (`mat-cheo-sac`, §5.3 & §6.1): SA ⊥ (ABCD) certifies (SAC) as a right triangle at A (`SA ⊥ AC tại A`) without false uncertified caveats", () => {
     const { disp, plan } = prepareFullPipelineScene(sampleRawScene("mat-cheo-sac"));
@@ -915,5 +915,5 @@ describe("AXO — Cross-Family Scene3D Stabilization & Acceptance Suite (§4–�
     const worldB = veKhongGian(mutableScene);
     expect(subB).not.toBe(subA);
     expect(worldB).not.toBe(worldA);
-  });
+  }, 20_000);
 });

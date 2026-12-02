@@ -1,0 +1,709 @@
+{
+  "schema": "axo-local-first-routing-acceptance/1",
+  "head_commit": "9a1d31a29ea7bddbada18644b7aa6092131934c4",
+  "contract_note": "With ALLOW_LIVE_AI=0 and local AxoV9 available, LocalFirstHybridRun runs the full local chain (parser -> v4 normalizer -> parser -> AxoV9 -> grounding -> Source Gate) and returns structured local verdicts as HTTP 200 outcomes (SERVED or 200 REFUSED) instead of 503 LIVE_AI_DISABLED; legacy UX tests explicitly pin the local-SLM-unavailable (503 LIVE_AI_DISABLED) branch.",
+  "unit_matrix_results": {
+    "file": "backend/tests/geometry/test_local_first_full_chain_routing.py",
+    "tests": {
+      "test_local_first_matrix_a_served_short_circuits": "PASSED",
+      "test_local_first_matrix_b_capability_gap_falls_back_once": "PASSED",
+      "test_local_first_matrix_c_missing_dimension_does_not_call_provider": "PASSED",
+      "test_local_first_matrix_d_inconsistent_facts_does_not_call_provider": "PASSED",
+      "test_local_first_matrix_e_out_of_scope_does_not_call_provider": "PASSED",
+      "test_local_first_matrix_f_local_runtime_error_with_key_falls_back_once": "PASSED",
+      "test_local_first_matrix_g_runtime_error_raised_live_disabled_uses_legacy_parser_only": "PASSED",
+      "test_local_first_matrix_g2_infra_error_outcome_live_disabled_uses_legacy_parser_only": "PASSED",
+      "test_local_first_matrix_h_cache_key_tracks_normalizer_model_validator_identity": "PASSED",
+      "test_local_first_matrix_i_grounding_rejected_ambiguous_fact_falls_back": "PASSED",
+      "test_local_first_matrix_j_security_refused_never_calls_provider": "PASSED",
+      "test_local_first_matrix_k_capability_gap_live_disabled_returns_local_refusal": "PASSED"
+    }
+  },
+  "expected_until_phase12_refreeze": [
+    {
+      "test": "tests/test_cache_dimension_trig_invalidation.py::test_route_d_cache_policy_tracks_cache_version_140_and_lockfile",
+      "reason": "semantic_environment_hash() hashes model1_semantic_fingerprint(), which intentionally moved in Phase 3 (db0e1f0cf) prior to Phase 12 CACHE_VERSION/lockfile refreeze."
+    },
+    {
+      "test": "tests/docs/test_docs_information_architecture.py::test_inv_20_candidate_and_cache_verify_only",
+      "reason": "Candidate/cache verification remains un-refrozen at CACHE_VERSION=160 until Phase 12 after owner decision."
+    }
+  ],
+  "phase2_exposed_38_summary": {
+    "total": 38,
+    "served": 37,
+    "refused": 1,
+    "rows": [
+      {
+        "http_status_equivalent": 200,
+        "status": "SERVED",
+        "reason_code": null,
+        "failure_category": null,
+        "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "slm_invoked": false,
+        "provider_calls": 0,
+        "answers": {
+          "q1": "√6"
+        },
+        "case_id": "P3W13",
+        "cohort": "first_set",
+        "elapsed_ms": 1182.11
+      },
+      {
+        "http_status_equivalent": 200,
+        "status": "SERVED",
+        "reason_code": null,
+        "failure_category": null,
+        "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "slm_invoked": false,
+        "provider_calls": 0,
+        "answers": {
+          "q1": "4"
+        },
+        "case_id": "P3N01",
+        "cohort": "first_set",
+        "elapsed_ms": 203.41
+      },
+      {
+        "http_status_equivalent": 200,
+        "status": "SERVED",
+        "reason_code": null,
+        "failure_category": null,
+        "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "slm_invoked": false,
+        "provider_calls": 0,
+        "answers": {
+          "q1": "18"
+        },
+        "case_id": "P3N02",
+        "cohort": "first_set",
+        "elapsed_ms": 112.3
+      },
+      {
+        "http_status_equivalent": 200,
+        "status": "SERVED",
+        "reason_code": null,
+        "failure_category": null,
+        "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "slm_invoked": false,
+        "provider_calls": 0,
+        "answers": {
+          "q1": "6√3"
+        },
+        "case_id": "P3N03",
+        "cohort": "first_set",
+        "elapsed_ms": 141.63
+      },
+      {
+        "http_status_equivalent": 200,
+        "status": "SERVED",
+        "reason_code": null,
+        "failure_category": null,
+        "extraction_mode": "LOCAL_SLM_GROUNDED",
+        "chosen_route": "LOCAL_SLM_FALLBACK",
+        "slm_invoked": true,
+        "provider_calls": 0,
+        "answers": {
+          "q1": "112"
+        },
+        "case_id": "P3N04",
+        "cohort": "first_set",
+        "elapsed_ms": 13440.53
+      },
+      {
+        "http_status_equivalent": 200,
+        "status": "SERVED",
+        "reason_code": null,
+        "failure_category": null,
+        "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "slm_invoked": false,
+        "provider_calls": 0,
+        "answers": {
+          "q1": "cos²=1/2"
+        },
+        "case_id": "P3N05",
+        "cohort": "first_set",
+        "elapsed_ms": 109.19
+      },
+      {
+        "http_status_equivalent": 200,
+        "status": "SERVED",
+        "reason_code": null,
+        "failure_category": null,
+        "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "slm_invoked": false,
+        "provider_calls": 0,
+        "answers": {
+          "q1": "12"
+        },
+        "case_id": "P3N08",
+        "cohort": "first_set",
+        "elapsed_ms": 114.75
+      },
+      {
+        "http_status_equivalent": 200,
+        "status": "SERVED",
+        "reason_code": null,
+        "failure_category": null,
+        "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "slm_invoked": false,
+        "provider_calls": 0,
+        "answers": {
+          "q1": "64/3"
+        },
+        "case_id": "P3N09",
+        "cohort": "first_set",
+        "elapsed_ms": 114.52
+      },
+      {
+        "http_status_equivalent": 200,
+        "status": "SERVED",
+        "reason_code": null,
+        "failure_category": null,
+        "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "slm_invoked": false,
+        "provider_calls": 0,
+        "answers": {
+          "q1": "3√2/2"
+        },
+        "case_id": "P3N10",
+        "cohort": "first_set",
+        "elapsed_ms": 99.85
+      },
+      {
+        "http_status_equivalent": 200,
+        "status": "SERVED",
+        "reason_code": null,
+        "failure_category": null,
+        "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "slm_invoked": false,
+        "provider_calls": 0,
+        "answers": {
+          "q1": "cos²=3/4"
+        },
+        "case_id": "P3N11",
+        "cohort": "first_set",
+        "elapsed_ms": 81.73
+      },
+      {
+        "http_status_equivalent": 200,
+        "status": "SERVED",
+        "reason_code": null,
+        "failure_category": null,
+        "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "slm_invoked": false,
+        "provider_calls": 0,
+        "answers": {
+          "q1": "13"
+        },
+        "case_id": "P3N12",
+        "cohort": "first_set",
+        "elapsed_ms": 101.48
+      },
+      {
+        "http_status_equivalent": 200,
+        "status": "SERVED",
+        "reason_code": null,
+        "failure_category": null,
+        "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "slm_invoked": false,
+        "provider_calls": 0,
+        "answers": {
+          "q1": "30"
+        },
+        "case_id": "P3N13",
+        "cohort": "first_set",
+        "elapsed_ms": 116.29
+      },
+      {
+        "http_status_equivalent": 200,
+        "status": "SERVED",
+        "reason_code": null,
+        "failure_category": null,
+        "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "slm_invoked": false,
+        "provider_calls": 0,
+        "answers": {
+          "q1": "4a³/3"
+        },
+        "case_id": "P3N14",
+        "cohort": "first_set",
+        "elapsed_ms": 75.24
+      },
+      {
+        "http_status_equivalent": 200,
+        "status": "SERVED",
+        "reason_code": null,
+        "failure_category": null,
+        "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "slm_invoked": false,
+        "provider_calls": 0,
+        "answers": {
+          "q1": "3"
+        },
+        "case_id": "P3N17",
+        "cohort": "first_set",
+        "elapsed_ms": 60.61
+      },
+      {
+        "http_status_equivalent": 200,
+        "status": "SERVED",
+        "reason_code": null,
+        "failure_category": null,
+        "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "slm_invoked": false,
+        "provider_calls": 0,
+        "answers": {
+          "q1": "cos²=1/4"
+        },
+        "case_id": "P3N19",
+        "cohort": "first_set",
+        "elapsed_ms": 99.52
+      },
+      {
+        "http_status_equivalent": 200,
+        "status": "SERVED",
+        "reason_code": null,
+        "failure_category": null,
+        "extraction_mode": "LOCAL_SLM_GROUNDED",
+        "chosen_route": "LOCAL_SLM_FALLBACK",
+        "slm_invoked": true,
+        "provider_calls": 0,
+        "answers": {
+          "q1": "6"
+        },
+        "case_id": "P3M03",
+        "cohort": "first_set",
+        "elapsed_ms": 5403.72
+      },
+      {
+        "http_status_equivalent": 200,
+        "status": "REFUSED",
+        "reason_code": "UNGROUNDED_VALUE",
+        "failure_category": "verification_gap",
+        "extraction_mode": "LOCAL_SLM_GROUNDED",
+        "chosen_route": "LOCAL_SLM_FALLBACK",
+        "slm_invoked": true,
+        "provider_calls": 0,
+        "answers": null,
+        "case_id": "P3M10",
+        "cohort": "first_set",
+        "elapsed_ms": 3674.77
+      },
+      {
+        "http_status_equivalent": 200,
+        "status": "SERVED",
+        "reason_code": null,
+        "failure_category": null,
+        "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "slm_invoked": false,
+        "provider_calls": 0,
+        "answers": {
+          "q1": "10",
+          "q2": "8√2"
+        },
+        "case_id": "P3G01",
+        "cohort": "first_set",
+        "elapsed_ms": 118.79
+      },
+      {
+        "http_status_equivalent": 200,
+        "status": "SERVED",
+        "reason_code": null,
+        "failure_category": null,
+        "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "slm_invoked": false,
+        "provider_calls": 0,
+        "answers": {
+          "q2": "cos²=1/2",
+          "q1": "5√2"
+        },
+        "case_id": "P3G09",
+        "cohort": "first_set",
+        "elapsed_ms": 132.3
+      },
+      {
+        "http_status_equivalent": 200,
+        "status": "SERVED",
+        "reason_code": null,
+        "failure_category": null,
+        "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "slm_invoked": false,
+        "provider_calls": 0,
+        "answers": {
+          "q2": "2√6/3",
+          "q1": "2√2/3"
+        },
+        "case_id": "P3G11",
+        "cohort": "first_set",
+        "elapsed_ms": 144.69
+      },
+      {
+        "http_status_equivalent": 200,
+        "status": "SERVED",
+        "reason_code": null,
+        "failure_category": null,
+        "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "slm_invoked": false,
+        "provider_calls": 0,
+        "answers": {
+          "q2": "5",
+          "q3": "√41",
+          "q1": "8"
+        },
+        "case_id": "P3G12",
+        "cohort": "first_set",
+        "elapsed_ms": 246.5
+      },
+      {
+        "http_status_equivalent": 200,
+        "status": "SERVED",
+        "reason_code": null,
+        "failure_category": null,
+        "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "slm_invoked": false,
+        "provider_calls": 0,
+        "answers": {
+          "q1": "1"
+        },
+        "case_id": "P3D03",
+        "cohort": "first_set",
+        "elapsed_ms": 915.98
+      },
+      {
+        "http_status_equivalent": 200,
+        "status": "SERVED",
+        "reason_code": null,
+        "failure_category": null,
+        "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "slm_invoked": false,
+        "provider_calls": 0,
+        "answers": {
+          "q1": "9/2"
+        },
+        "case_id": "P3D04",
+        "cohort": "first_set",
+        "elapsed_ms": 128.35
+      },
+      {
+        "http_status_equivalent": 200,
+        "status": "SERVED",
+        "reason_code": null,
+        "failure_category": null,
+        "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "slm_invoked": false,
+        "provider_calls": 0,
+        "answers": {
+          "q1": "3"
+        },
+        "case_id": "P3D05",
+        "cohort": "first_set",
+        "elapsed_ms": 64.17
+      },
+      {
+        "http_status_equivalent": 200,
+        "status": "SERVED",
+        "reason_code": null,
+        "failure_category": null,
+        "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "slm_invoked": false,
+        "provider_calls": 0,
+        "answers": {
+          "q1": "27"
+        },
+        "case_id": "P3D10",
+        "cohort": "first_set",
+        "elapsed_ms": 105.99
+      },
+      {
+        "http_status_equivalent": 200,
+        "status": "SERVED",
+        "reason_code": null,
+        "failure_category": null,
+        "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "slm_invoked": false,
+        "provider_calls": 0,
+        "answers": {
+          "q1": "9√2/4"
+        },
+        "case_id": "P3D11",
+        "cohort": "first_set",
+        "elapsed_ms": 854.28
+      },
+      {
+        "http_status_equivalent": 200,
+        "status": "SERVED",
+        "reason_code": null,
+        "failure_category": null,
+        "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "slm_invoked": false,
+        "provider_calls": 0,
+        "answers": {
+          "q1": "cos²=2/5"
+        },
+        "case_id": "P3D12",
+        "cohort": "first_set",
+        "elapsed_ms": 275.58
+      },
+      {
+        "http_status_equivalent": 200,
+        "status": "SERVED",
+        "reason_code": null,
+        "failure_category": null,
+        "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "slm_invoked": false,
+        "provider_calls": 0,
+        "answers": {
+          "q1": "7"
+        },
+        "case_id": "P4N03",
+        "cohort": "postfix_set",
+        "elapsed_ms": 117.66
+      },
+      {
+        "http_status_equivalent": 200,
+        "status": "SERVED",
+        "reason_code": null,
+        "failure_category": null,
+        "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "slm_invoked": false,
+        "provider_calls": 0,
+        "answers": {},
+        "case_id": "P4N06",
+        "cohort": "postfix_set",
+        "elapsed_ms": 62.98
+      },
+      {
+        "http_status_equivalent": 200,
+        "status": "SERVED",
+        "reason_code": null,
+        "failure_category": null,
+        "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "slm_invoked": false,
+        "provider_calls": 0,
+        "answers": {
+          "q1": "cos²=3/4"
+        },
+        "case_id": "P4N08",
+        "cohort": "postfix_set",
+        "elapsed_ms": 91.69
+      },
+      {
+        "http_status_equivalent": 200,
+        "status": "SERVED",
+        "reason_code": null,
+        "failure_category": null,
+        "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "slm_invoked": false,
+        "provider_calls": 0,
+        "answers": {
+          "q1": "120"
+        },
+        "case_id": "P4N11",
+        "cohort": "postfix_set",
+        "elapsed_ms": 128.14
+      },
+      {
+        "http_status_equivalent": 200,
+        "status": "SERVED",
+        "reason_code": null,
+        "failure_category": null,
+        "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "slm_invoked": false,
+        "provider_calls": 0,
+        "answers": {
+          "q1": "13"
+        },
+        "case_id": "P4N12",
+        "cohort": "postfix_set",
+        "elapsed_ms": 78.88
+      },
+      {
+        "http_status_equivalent": 200,
+        "status": "SERVED",
+        "reason_code": null,
+        "failure_category": null,
+        "extraction_mode": "LOCAL_SLM_GROUNDED",
+        "chosen_route": "LOCAL_SLM_FALLBACK",
+        "slm_invoked": true,
+        "provider_calls": 0,
+        "answers": {
+          "q1": "48"
+        },
+        "case_id": "P4N13",
+        "cohort": "postfix_set",
+        "elapsed_ms": 4870.65
+      },
+      {
+        "http_status_equivalent": 200,
+        "status": "SERVED",
+        "reason_code": null,
+        "failure_category": null,
+        "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "slm_invoked": false,
+        "provider_calls": 0,
+        "answers": {
+          "q1": "3"
+        },
+        "case_id": "P4N18",
+        "cohort": "postfix_set",
+        "elapsed_ms": 117.84
+      },
+      {
+        "http_status_equivalent": 200,
+        "status": "SERVED",
+        "reason_code": null,
+        "failure_category": null,
+        "extraction_mode": "LOCAL_SLM_GROUNDED",
+        "chosen_route": "LOCAL_SLM_FALLBACK",
+        "slm_invoked": true,
+        "provider_calls": 0,
+        "answers": {
+          "q1": "5√3"
+        },
+        "case_id": "P4M07",
+        "cohort": "postfix_set",
+        "elapsed_ms": 2565.67
+      },
+      {
+        "http_status_equivalent": 200,
+        "status": "SERVED",
+        "reason_code": null,
+        "failure_category": null,
+        "extraction_mode": "LOCAL_SLM_GROUNDED",
+        "chosen_route": "LOCAL_SLM_FALLBACK",
+        "slm_invoked": true,
+        "provider_calls": 0,
+        "answers": {
+          "q1": "√6"
+        },
+        "case_id": "P4I09",
+        "cohort": "postfix_set",
+        "elapsed_ms": 5151.34
+      },
+      {
+        "http_status_equivalent": 200,
+        "status": "SERVED",
+        "reason_code": null,
+        "failure_category": null,
+        "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "slm_invoked": false,
+        "provider_calls": 0,
+        "answers": {
+          "q1": "8√3"
+        },
+        "case_id": "P4D10",
+        "cohort": "postfix_set",
+        "elapsed_ms": 93.54
+      },
+      {
+        "http_status_equivalent": 200,
+        "status": "SERVED",
+        "reason_code": null,
+        "failure_category": null,
+        "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "slm_invoked": false,
+        "provider_calls": 0,
+        "answers": {
+          "q1": "4"
+        },
+        "case_id": "P4X06",
+        "cohort": "postfix_set",
+        "elapsed_ms": 98.62
+      }
+    ]
+  },
+  "extra_refusal_probes": [
+    {
+      "http_status_equivalent": 200,
+      "status": "REFUSED",
+      "reason_code": "UNDERDETERMINED_POINT",
+      "failure_category": "insufficient_specification",
+      "extraction_mode": "LOCAL_SLM_GROUNDED",
+      "chosen_route": "LOCAL_SLM_FALLBACK",
+      "slm_invoked": true,
+      "provider_calls": 0,
+      "answers": null,
+      "probe_id": "vmmu_r491",
+      "text": "Câu 36: Cho hình lăng trụ ABC.A'B'C' có đáy ABC là tam giác vuông tại A, AB = a, AC = 2a (tham khảo hình bên). Hình chiếu vuông góc của A' lên mặt phẳng (ABC) là điểm I thuộc cạnh BC. Khoảng cách từ A tới mặt phẳng (A'BC) bằng",
+      "elapsed_ms": 6318.14
+    },
+    {
+      "http_status_equivalent": 200,
+      "status": "REFUSED",
+      "reason_code": "SOURCE_PREMISE_UNREAD",
+      "failure_category": "verification_gap",
+      "extraction_mode": "LOCAL_SLM_GROUNDED",
+      "chosen_route": "LOCAL_SLM_FALLBACK",
+      "slm_invoked": true,
+      "provider_calls": 0,
+      "answers": null,
+      "probe_id": "gvu_partial_sym_point",
+      "text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh a, SA vuông góc với đáy, SA = a. Gọi M là điểm đối xứng của A qua đường thẳng BC. Tính khoảng cách từ M đến (SBD).",
+      "elapsed_ms": 6072.5
+    },
+    {
+      "http_status_equivalent": 200,
+      "status": "REFUSED",
+      "reason_code": "NOT_ASKED_IN_SOURCE",
+      "failure_category": "verification_gap",
+      "extraction_mode": "LOCAL_SLM_GROUNDED",
+      "chosen_route": "LOCAL_SLM_FALLBACK",
+      "slm_invoked": true,
+      "provider_calls": 0,
+      "answers": null,
+      "probe_id": "gvu_partial_unknown_goal",
+      "text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh a, SA vuông góc với đáy, SA = a. Tính tổng bình phương các cạnh.",
+      "elapsed_ms": 5147.48
+    },
+    {
+      "http_status_equivalent": 200,
+      "status": "REFUSED",
+      "reason_code": "UNGROUNDED_VALUE",
+      "failure_category": "verification_gap",
+      "extraction_mode": "LOCAL_SLM_GROUNDED",
+      "chosen_route": "LOCAL_SLM_FALLBACK",
+      "slm_invoked": true,
+      "provider_calls": 0,
+      "answers": null,
+      "probe_id": "gvu_partial_unread_premise",
+      "text": "Cho hình chóp S.ABC có SA vuông góc với đáy, tam giác ABC đều cạnh a, chu vi tam giác SAB bằng 5. Tính thể tích khối chóp S.ABC.",
+      "elapsed_ms": 4993.0
+    }
+  ],
+  "provider_transport_calls": 0,
+  "netguard_blocked_external_calls": 0,
+  "leftover_servers": 0
+}

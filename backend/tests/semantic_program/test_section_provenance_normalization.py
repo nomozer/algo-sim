@@ -38,7 +38,6 @@ import json
 
 import pytest
 
-from app.ai import gemini
 from app.simulation.semantic_program import section_provenance as SP
 from app.simulation.semantic_program import validator as V
 from app.simulation.semantic_program.analyze_contract import build_request_contract
@@ -69,11 +68,6 @@ P1_PROG = P1["semantic_program"][0]
 DINH_THIET_DIEN = [["0", "0", "3"], ["3", "0", "3"], ["3", "3", "3"], ["0", "3", "3"]]
 
 TEN_THO = ("S.ABCD", "alpha_plane", "area_T", "the_volume_sabcd", "dist_S_BD")
-
-
-@pytest.fixture(autouse=True)
-def _khong_cho_backoff(monkeypatch):
-    monkeypatch.setattr(gemini, "BACKOFF_BASE_SECONDS", 0.0)
 
 
 # ══ dựng fixture ════════════════════════════════════════════════════════════

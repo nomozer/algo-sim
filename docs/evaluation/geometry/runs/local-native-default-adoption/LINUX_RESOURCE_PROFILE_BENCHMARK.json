@@ -1,0 +1,769 @@
+{
+  "schema": "axo-linux-resource-profile-benchmark/1",
+  "tested_at_utc": "2026-11-30T17:03:22.616249Z",
+  "docker_image": "wt3-ln-backend:model1",
+  "network_isolation": "--network none",
+  "external_ai_calls": 0,
+  "profiles": [
+    {
+      "profile_id": "2c_2g",
+      "cpus": "2",
+      "memory_limit": "2g",
+      "network": "none",
+      "status": "PASS",
+      "boot_ready_ms": 9472.8,
+      "cgroup_cpu_max": "200000 100000",
+      "cgroup_memory_max_bytes": "2147483648",
+      "resolved_llama_threads": 2,
+      "v9_checksum_verified": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "llama_absent_on_parser_only": true,
+      "cold_parser_ms": 1048.69,
+      "cold_slm_e2e_ms": 19684.82,
+      "llama_server_load_ms": 5766.72,
+      "warm_parser_dc_ms": {
+        "n": 4,
+        "p50_ms": 297.88,
+        "p95_ms": 519.45,
+        "p99_ms": 519.45,
+        "max_ms": 519.45
+      },
+      "warm_slm_dc_ms": {
+        "n": 3,
+        "p50_ms": 5830.25,
+        "p95_ms": 5913.5,
+        "p99_ms": 5913.5,
+        "max_ms": 5913.5
+      },
+      "served_correct": "9/9",
+      "wrong_served": 0,
+      "external_ai_calls": 0,
+      "cgroup_memory_peak_mib": 1254.09,
+      "cgroup_memory_current_mib": 1245.34,
+      "proc_total_rss_before_mib": 385.56,
+      "proc_total_rss_after_mib": 1316.37,
+      "proc_total_hwm_after_mib": 1324.01,
+      "cpu_time_ms": 64235.19,
+      "zombie_processes": 0,
+      "llama_processes_active": 1,
+      "oom_killed": false,
+      "rows": [
+        {
+          "id": "ln_001",
+          "kind": "parser_cold",
+          "http": 200,
+          "status": "SERVED",
+          "oracle_match": true,
+          "elapsed_ms": 1048.69,
+          "tps": null,
+          "model_key": null,
+          "dc_attached": true
+        },
+        {
+          "id": "ln_002",
+          "kind": "parser_warm",
+          "http": 200,
+          "status": "SERVED",
+          "oracle_match": true,
+          "elapsed_ms": 245.18,
+          "tps": null,
+          "model_key": null,
+          "dc_attached": true
+        },
+        {
+          "id": "ln_003",
+          "kind": "parser_warm",
+          "http": 200,
+          "status": "SERVED",
+          "oracle_match": true,
+          "elapsed_ms": 186.96,
+          "tps": null,
+          "model_key": null,
+          "dc_attached": true
+        },
+        {
+          "id": "ln_004",
+          "kind": "parser_warm",
+          "http": 200,
+          "status": "SERVED",
+          "oracle_match": true,
+          "elapsed_ms": 519.45,
+          "tps": null,
+          "model_key": null,
+          "dc_attached": true
+        },
+        {
+          "id": "ln_005",
+          "kind": "parser_warm",
+          "http": 200,
+          "status": "SERVED",
+          "oracle_match": true,
+          "elapsed_ms": 350.57,
+          "tps": null,
+          "model_key": null,
+          "dc_attached": true
+        },
+        {
+          "id": "tg_m1_oabc_perp",
+          "kind": "slm_cold",
+          "http": 200,
+          "status": "SERVED",
+          "oracle_match": true,
+          "elapsed_ms": 19684.82,
+          "tps": 16.28,
+          "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+          "dc_attached": true
+        },
+        {
+          "id": "tg_m1_v7h_p1_04",
+          "kind": "slm_warm",
+          "http": 200,
+          "status": "SERVED",
+          "oracle_match": true,
+          "elapsed_ms": 5830.25,
+          "tps": 16.82,
+          "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+          "dc_attached": true
+        },
+        {
+          "id": "tg_m1_v7h_p1_05",
+          "kind": "slm_warm",
+          "http": 200,
+          "status": "SERVED",
+          "oracle_match": true,
+          "elapsed_ms": 5363.26,
+          "tps": 17.66,
+          "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+          "dc_attached": true
+        },
+        {
+          "id": "tg_m1_v7h_p1_06",
+          "kind": "slm_warm",
+          "http": 200,
+          "status": "SERVED",
+          "oracle_match": true,
+          "elapsed_ms": 5913.5,
+          "tps": 16.95,
+          "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+          "dc_attached": true
+        }
+      ]
+    },
+    {
+      "profile_id": "2c_4g",
+      "cpus": "2",
+      "memory_limit": "4g",
+      "network": "none",
+      "status": "PASS",
+      "boot_ready_ms": 9707.05,
+      "cgroup_cpu_max": "200000 100000",
+      "cgroup_memory_max_bytes": "4294967296",
+      "resolved_llama_threads": 2,
+      "v9_checksum_verified": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "llama_absent_on_parser_only": true,
+      "cold_parser_ms": 1157.27,
+      "cold_slm_e2e_ms": 16239.36,
+      "llama_server_load_ms": 5767.83,
+      "warm_parser_dc_ms": {
+        "n": 4,
+        "p50_ms": 298.98,
+        "p95_ms": 518.2,
+        "p99_ms": 518.2,
+        "max_ms": 518.2
+      },
+      "warm_slm_dc_ms": {
+        "n": 3,
+        "p50_ms": 4218.34,
+        "p95_ms": 5190.44,
+        "p99_ms": 5190.44,
+        "max_ms": 5190.44
+      },
+      "served_correct": "9/9",
+      "wrong_served": 0,
+      "external_ai_calls": 0,
+      "cgroup_memory_peak_mib": 1256.33,
+      "cgroup_memory_current_mib": 1245.43,
+      "proc_total_rss_before_mib": 387.25,
+      "proc_total_rss_after_mib": 1317.34,
+      "proc_total_hwm_after_mib": 1325.5,
+      "cpu_time_ms": 50636.66,
+      "zombie_processes": 0,
+      "llama_processes_active": 1,
+      "oom_killed": false,
+      "rows": [
+        {
+          "id": "ln_001",
+          "kind": "parser_cold",
+          "http": 200,
+          "status": "SERVED",
+          "oracle_match": true,
+          "elapsed_ms": 1157.27,
+          "tps": null,
+          "model_key": null,
+          "dc_attached": true
+        },
+        {
+          "id": "ln_002",
+          "kind": "parser_warm",
+          "http": 200,
+          "status": "SERVED",
+          "oracle_match": true,
+          "elapsed_ms": 233.75,
+          "tps": null,
+          "model_key": null,
+          "dc_attached": true
+        },
+        {
+          "id": "ln_003",
+          "kind": "parser_warm",
+          "http": 200,
+          "status": "SERVED",
+          "oracle_match": true,
+          "elapsed_ms": 163.49,
+          "tps": null,
+          "model_key": null,
+          "dc_attached": true
+        },
+        {
+          "id": "ln_004",
+          "kind": "parser_warm",
+          "http": 200,
+          "status": "SERVED",
+          "oracle_match": true,
+          "elapsed_ms": 518.2,
+          "tps": null,
+          "model_key": null,
+          "dc_attached": true
+        },
+        {
+          "id": "ln_005",
+          "kind": "parser_warm",
+          "http": 200,
+          "status": "SERVED",
+          "oracle_match": true,
+          "elapsed_ms": 364.2,
+          "tps": null,
+          "model_key": null,
+          "dc_attached": true
+        },
+        {
+          "id": "tg_m1_oabc_perp",
+          "kind": "slm_cold",
+          "http": 200,
+          "status": "SERVED",
+          "oracle_match": true,
+          "elapsed_ms": 16239.36,
+          "tps": 23.71,
+          "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+          "dc_attached": true
+        },
+        {
+          "id": "tg_m1_v7h_p1_04",
+          "kind": "slm_warm",
+          "http": 200,
+          "status": "SERVED",
+          "oracle_match": true,
+          "elapsed_ms": 4218.34,
+          "tps": 23.75,
+          "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+          "dc_attached": true
+        },
+        {
+          "id": "tg_m1_v7h_p1_05",
+          "kind": "slm_warm",
+          "http": 200,
+          "status": "SERVED",
+          "oracle_match": true,
+          "elapsed_ms": 4186.75,
+          "tps": 23.13,
+          "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+          "dc_attached": true
+        },
+        {
+          "id": "tg_m1_v7h_p1_06",
+          "kind": "slm_warm",
+          "http": 200,
+          "status": "SERVED",
+          "oracle_match": true,
+          "elapsed_ms": 5190.44,
+          "tps": 19.61,
+          "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+          "dc_attached": true
+        }
+      ]
+    },
+    {
+      "profile_id": "4c_4g",
+      "cpus": "4",
+      "memory_limit": "4g",
+      "network": "none",
+      "status": "PASS",
+      "boot_ready_ms": 9281.71,
+      "cgroup_cpu_max": "400000 100000",
+      "cgroup_memory_max_bytes": "4294967296",
+      "resolved_llama_threads": 4,
+      "v9_checksum_verified": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "llama_absent_on_parser_only": true,
+      "cold_parser_ms": 1092.04,
+      "cold_slm_e2e_ms": 14093.36,
+      "llama_server_load_ms": 5357.67,
+      "warm_parser_dc_ms": {
+        "n": 4,
+        "p50_ms": 252.25,
+        "p95_ms": 474.39,
+        "p99_ms": 474.39,
+        "max_ms": 474.39
+      },
+      "warm_slm_dc_ms": {
+        "n": 3,
+        "p50_ms": 3816.01,
+        "p95_ms": 4303.96,
+        "p99_ms": 4303.96,
+        "max_ms": 4303.96
+      },
+      "served_correct": "9/9",
+      "wrong_served": 0,
+      "external_ai_calls": 0,
+      "cgroup_memory_peak_mib": 1268.11,
+      "cgroup_memory_current_mib": 1257.18,
+      "proc_total_rss_before_mib": 387.03,
+      "proc_total_rss_after_mib": 1329.43,
+      "proc_total_hwm_after_mib": 1337.72,
+      "cpu_time_ms": 80739.69,
+      "zombie_processes": 0,
+      "llama_processes_active": 1,
+      "oom_killed": false,
+      "rows": [
+        {
+          "id": "ln_001",
+          "kind": "parser_cold",
+          "http": 200,
+          "status": "SERVED",
+          "oracle_match": true,
+          "elapsed_ms": 1092.04,
+          "tps": null,
+          "model_key": null,
+          "dc_attached": true
+        },
+        {
+          "id": "ln_002",
+          "kind": "parser_warm",
+          "http": 200,
+          "status": "SERVED",
+          "oracle_match": true,
+          "elapsed_ms": 191.06,
+          "tps": null,
+          "model_key": null,
+          "dc_attached": true
+        },
+        {
+          "id": "ln_003",
+          "kind": "parser_warm",
+          "http": 200,
+          "status": "SERVED",
+          "oracle_match": true,
+          "elapsed_ms": 124.58,
+          "tps": null,
+          "model_key": null,
+          "dc_attached": true
+        },
+        {
+          "id": "ln_004",
+          "kind": "parser_warm",
+          "http": 200,
+          "status": "SERVED",
+          "oracle_match": true,
+          "elapsed_ms": 474.39,
+          "tps": null,
+          "model_key": null,
+          "dc_attached": true
+        },
+        {
+          "id": "ln_005",
+          "kind": "parser_warm",
+          "http": 200,
+          "status": "SERVED",
+          "oracle_match": true,
+          "elapsed_ms": 313.45,
+          "tps": null,
+          "model_key": null,
+          "dc_attached": true
+        },
+        {
+          "id": "tg_m1_oabc_perp",
+          "kind": "slm_cold",
+          "http": 200,
+          "status": "SERVED",
+          "oracle_match": true,
+          "elapsed_ms": 14093.36,
+          "tps": 25.47,
+          "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+          "dc_attached": true
+        },
+        {
+          "id": "tg_m1_v7h_p1_04",
+          "kind": "slm_warm",
+          "http": 200,
+          "status": "SERVED",
+          "oracle_match": true,
+          "elapsed_ms": 4303.96,
+          "tps": 23.15,
+          "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+          "dc_attached": true
+        },
+        {
+          "id": "tg_m1_v7h_p1_05",
+          "kind": "slm_warm",
+          "http": 200,
+          "status": "SERVED",
+          "oracle_match": true,
+          "elapsed_ms": 3633.21,
+          "tps": 26.58,
+          "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+          "dc_attached": true
+        },
+        {
+          "id": "tg_m1_v7h_p1_06",
+          "kind": "slm_warm",
+          "http": 200,
+          "status": "SERVED",
+          "oracle_match": true,
+          "elapsed_ms": 3816.01,
+          "tps": 26.73,
+          "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+          "dc_attached": true
+        }
+      ]
+    },
+    {
+      "profile_id": "4c_8g",
+      "cpus": "4",
+      "memory_limit": "8g",
+      "network": "none",
+      "status": "PASS",
+      "boot_ready_ms": 8659.56,
+      "cgroup_cpu_max": "400000 100000",
+      "cgroup_memory_max_bytes": "8589934592",
+      "resolved_llama_threads": 4,
+      "v9_checksum_verified": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "llama_absent_on_parser_only": true,
+      "cold_parser_ms": 981.47,
+      "cold_slm_e2e_ms": 12203.46,
+      "llama_server_load_ms": 4154.42,
+      "warm_parser_dc_ms": {
+        "n": 4,
+        "p50_ms": 273.38,
+        "p95_ms": 485.66,
+        "p99_ms": 485.66,
+        "max_ms": 485.66
+      },
+      "warm_slm_dc_ms": {
+        "n": 3,
+        "p50_ms": 3209.8,
+        "p95_ms": 3339.4,
+        "p99_ms": 3339.4,
+        "max_ms": 3339.4
+      },
+      "served_correct": "9/9",
+      "wrong_served": 0,
+      "external_ai_calls": 0,
+      "cgroup_memory_peak_mib": 866.99,
+      "cgroup_memory_current_mib": 866.99,
+      "proc_total_rss_before_mib": 386.26,
+      "proc_total_rss_after_mib": 1317.31,
+      "proc_total_hwm_after_mib": 1325.69,
+      "cpu_time_ms": 70105.56,
+      "zombie_processes": 0,
+      "llama_processes_active": 1,
+      "oom_killed": false,
+      "rows": [
+        {
+          "id": "ln_001",
+          "kind": "parser_cold",
+          "http": 200,
+          "status": "SERVED",
+          "oracle_match": true,
+          "elapsed_ms": 981.47,
+          "tps": null,
+          "model_key": null,
+          "dc_attached": true
+        },
+        {
+          "id": "ln_002",
+          "kind": "parser_warm",
+          "http": 200,
+          "status": "SERVED",
+          "oracle_match": true,
+          "elapsed_ms": 183.53,
+          "tps": null,
+          "model_key": null,
+          "dc_attached": true
+        },
+        {
+          "id": "ln_003",
+          "kind": "parser_warm",
+          "http": 200,
+          "status": "SERVED",
+          "oracle_match": true,
+          "elapsed_ms": 131.67,
+          "tps": null,
+          "model_key": null,
+          "dc_attached": true
+        },
+        {
+          "id": "ln_004",
+          "kind": "parser_warm",
+          "http": 200,
+          "status": "SERVED",
+          "oracle_match": true,
+          "elapsed_ms": 485.66,
+          "tps": null,
+          "model_key": null,
+          "dc_attached": true
+        },
+        {
+          "id": "ln_005",
+          "kind": "parser_warm",
+          "http": 200,
+          "status": "SERVED",
+          "oracle_match": true,
+          "elapsed_ms": 363.24,
+          "tps": null,
+          "model_key": null,
+          "dc_attached": true
+        },
+        {
+          "id": "tg_m1_oabc_perp",
+          "kind": "slm_cold",
+          "http": 200,
+          "status": "SERVED",
+          "oracle_match": true,
+          "elapsed_ms": 12203.46,
+          "tps": 30.13,
+          "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+          "dc_attached": true
+        },
+        {
+          "id": "tg_m1_v7h_p1_04",
+          "kind": "slm_warm",
+          "http": 200,
+          "status": "SERVED",
+          "oracle_match": true,
+          "elapsed_ms": 3033.32,
+          "tps": 33.62,
+          "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+          "dc_attached": true
+        },
+        {
+          "id": "tg_m1_v7h_p1_05",
+          "kind": "slm_warm",
+          "http": 200,
+          "status": "SERVED",
+          "oracle_match": true,
+          "elapsed_ms": 3209.8,
+          "tps": 30.21,
+          "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+          "dc_attached": true
+        },
+        {
+          "id": "tg_m1_v7h_p1_06",
+          "kind": "slm_warm",
+          "http": 200,
+          "status": "SERVED",
+          "oracle_match": true,
+          "elapsed_ms": 3339.4,
+          "tps": 31.17,
+          "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+          "dc_attached": true
+        }
+      ]
+    }
+  ],
+  "lifecycle_and_fault_drills": {
+    "restart_4c4g": {
+      "passed": true,
+      "zombies": 0,
+      "results": [
+        {
+          "id": "ln_001",
+          "kind": "parser_cold",
+          "http_status": 200,
+          "cache_control": "no-store",
+          "x_cache": "hit",
+          "route_d_status": "SERVED",
+          "answers": {
+            "q1": "48a³"
+          },
+          "reason_code": null,
+          "provider_calls": 0,
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "model_key": null,
+          "server_load_time_ms": null,
+          "tokens_per_sec": null,
+          "dc_attached": true,
+          "elapsed_ms": 86.83,
+          "llama_count_after": 0,
+          "rss_total_after_mib": 358.6
+        },
+        {
+          "id": "tg_m1_oabc_perp",
+          "kind": "slm_cold",
+          "http_status": 200,
+          "cache_control": "no-store",
+          "x_cache": "hit",
+          "route_d_status": "SERVED",
+          "answers": {
+            "q1": "9/2"
+          },
+          "reason_code": null,
+          "provider_calls": 0,
+          "extraction_mode": "LOCAL_SLM_GROUNDED",
+          "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+          "server_load_time_ms": 5357.67,
+          "tokens_per_sec": 25.47,
+          "dc_attached": true,
+          "elapsed_ms": 49.41,
+          "llama_count_after": 0,
+          "rss_total_after_mib": 359.35
+        }
+      ]
+    },
+    "recreate_4c4g": {
+      "passed": true,
+      "results": [
+        {
+          "id": "ln_001",
+          "kind": "parser_cold",
+          "http_status": 200,
+          "cache_control": "no-store",
+          "x_cache": "miss",
+          "route_d_status": "SERVED",
+          "answers": {
+            "q1": "48a³"
+          },
+          "reason_code": null,
+          "provider_calls": 0,
+          "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+          "model_key": null,
+          "server_load_time_ms": null,
+          "tokens_per_sec": null,
+          "dc_attached": true,
+          "elapsed_ms": 914.43,
+          "llama_count_after": 0,
+          "rss_total_after_mib": 406.65
+        },
+        {
+          "id": "tg_m1_oabc_perp",
+          "kind": "slm_cold",
+          "http_status": 200,
+          "cache_control": "no-store",
+          "x_cache": "miss",
+          "route_d_status": "SERVED",
+          "answers": {
+            "q1": "9/2"
+          },
+          "reason_code": null,
+          "provider_calls": 0,
+          "extraction_mode": "LOCAL_SLM_GROUNDED",
+          "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+          "server_load_time_ms": 4847.71,
+          "tokens_per_sec": 30.7,
+          "dc_attached": true,
+          "elapsed_ms": 12401.19,
+          "llama_count_after": 1,
+          "rss_total_after_mib": 1308.19
+        }
+      ]
+    },
+    "rollback_v9_v7_v9": {
+      "passed": true,
+      "steps": [
+        "qwen3-0.6b-axo-v9-q4_k_m",
+        "qwen3-0.6b-axo-v7-q4_k_m",
+        "qwen3-0.6b-axo-v9-q4_k_m"
+      ],
+      "post_reactivate_slm_probe": {
+        "id": "slm",
+        "http_status": 200,
+        "cache_control": "no-store",
+        "route_d_status": "SERVED",
+        "answers": {
+          "q1": "9/2"
+        },
+        "reason_code": null,
+        "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+        "elapsed_ms": 15851.17
+      }
+    },
+    "missing_gguf_4c4g": {
+      "passed": true,
+      "parser": {
+        "id": "parser",
+        "http_status": 200,
+        "cache_control": "no-store",
+        "route_d_status": "SERVED",
+        "answers": {
+          "q1": "48a³"
+        },
+        "reason_code": null,
+        "model_key": null,
+        "elapsed_ms": 881.2
+      },
+      "slm": {
+        "id": "slm",
+        "http_status": 503,
+        "cache_control": "no-store",
+        "route_d_status": null,
+        "answers": null,
+        "reason_code": "MODEL_RUNTIME_UNAVAILABLE",
+        "failure_kind": "INFRASTRUCTURE_FAILURE",
+        "elapsed_ms": 152.98
+      }
+    },
+    "corrupt_gguf_4c4g": {
+      "passed": true,
+      "parser": {
+        "id": "parser",
+        "http_status": 200,
+        "cache_control": "no-store",
+        "route_d_status": "SERVED",
+        "answers": {
+          "q1": "48a³"
+        },
+        "reason_code": null,
+        "model_key": null,
+        "elapsed_ms": 893.57
+      },
+      "slm": {
+        "id": "slm",
+        "http_status": 503,
+        "cache_control": "no-store",
+        "route_d_status": null,
+        "answers": null,
+        "reason_code": "MODEL_CHECKSUM_MISMATCH",
+        "failure_kind": "INFRASTRUCTURE_FAILURE",
+        "elapsed_ms": 122.62
+      }
+    }
+  },
+  "owner_stage2_profile_b_linux_4c4g": {
+    "parser_plus_dc_linux_p95_le_750_ms": {
+      "threshold": 750.0,
+      "measured": 474.39,
+      "passed": true
+    },
+    "model1_plus_dc_linux_p95_le_11000_ms": {
+      "threshold": 11000.0,
+      "measured": 4303.96,
+      "passed": true
+    }
+  },
+  "hardware_recommendation": {
+    "verified_minimum_safe_spec": "2c_2g",
+    "recommended_multi_user_spec": "4c_4g minimum / 4c_8g recommended for classroom bursts",
+    "note": "Docker --cpus/--memory on Docker Desktop Linux VM measures cgroup enforcement on local host; actual VPS latency depends on dedicated vCPU bandwidth and RAM speed."
+  },
+  "sibling_containers_untouched": {
+    "polish-backend": "Up 6 hours (healthy)",
+    "polish-pg": "Up 6 hours"
+  }
+}

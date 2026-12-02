@@ -1,0 +1,21 @@
+{
+ "schema": "axo-lfca-full-t3/1",
+ "subject_commit": "ffb1f9d84",
+ "working_tree_clean": true,
+ "cache_version": "160",
+ "freeze_commit": "38cf91953",
+ "command": "PowerShell, cwd D:\...\frontend: npm run build; node scripts/full-gate.mjs (ALGO_SIM_PYTHON=D:\tmp\claude-rc-venv\Scripts\python.exe)",
+ "environment": {"ALLOW_LIVE_AI": "unset by the gate (offline guards active)", "external_ai_calls": 0},
+ "verdict": "FULL_PRODUCT_GATE_PASS",
+ "exit_code": 0,
+ "total_seconds": 1582.0,
+ "stages": {
+  "pytest": {"passed": 15566, "failed": 0, "skipped": 8, "deselected": 9, "xfailed": 12, "seconds": 1436.34},
+  "vitest": {"files": "196/196", "tests": "2329/2329"},
+  "build": "PASS",
+  "thesis_demo_replay": "5/5",
+  "demo_crash_surface": "PASS"
+ },
+ "log": {"path": "D:/tmp/lfca/t3_full_gate.log (outside the repository)", "sha256": "a6e77059ca49d67528f33b6a3e5f9105f1b864ffab04216f10c08e983b41b5da"},
+ "not_covered_by_t3": "frontend/scripts/*.node-test.mjs harnesses; browser gates; Model 1 acceptance (Tier D/E are separate evidence in this run)"
+}

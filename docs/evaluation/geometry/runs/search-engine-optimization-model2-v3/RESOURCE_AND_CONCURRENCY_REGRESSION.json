@@ -1,0 +1,71 @@
+{
+ "measurement_class": "INTERNAL_PROSPECTIVE",
+ "external_ai_calls": 0,
+ "allow_live_ai": "0",
+ "scripts": [
+  "backend/scripts/construction_search_benchmark.py",
+  "backend/scripts/construction_policy_pipeline.py"
+ ],
+ "data_root": "%LOCALAPPDATA%/axo-slm/model2-policy (outside git)",
+ "limit_frontier": {
+  "status": "SEARCH_RESOURCE_LIMIT",
+  "plans": 0,
+  "detail": "Exceeded structural resource bound: frontier 6 > 3.",
+  "violation": "frontier 6 > 3",
+  "recovery_status": "GOAL_VERIFIED"
+ },
+ "limit_state_objects": {
+  "status": "SEARCH_RESOURCE_LIMIT",
+  "plans": 0,
+  "detail": "Exceeded structural resource bound: state objects 30 > 20.",
+  "violation": "state objects 30 > 20",
+  "recovery_status": "GOAL_VERIFIED"
+ },
+ "limit_coordinate_bits": {
+  "status": "SEARCH_RESOURCE_LIMIT",
+  "plans": 0,
+  "detail": "Exceeded structural resource bound: exact coordinate 6 bits > 1.",
+  "violation": "exact coordinate 6 bits > 1",
+  "recovery_status": "GOAL_VERIFIED"
+ },
+ "explosion_pressure_8_heaviest_test2": {
+  "statuses": [
+   "GOAL_VERIFIED",
+   "GOAL_VERIFIED",
+   "GOAL_VERIFIED",
+   "GOAL_VERIFIED",
+   "GOAL_VERIFIED",
+   "VERIFICATION_FAILED",
+   "GOAL_VERIFIED",
+   "GOAL_VERIFIED"
+  ],
+  "worst_counters": {
+   "max_frontier_seen": 86,
+   "max_objects_seen": 42,
+   "max_coordinate_bits_seen": 12
+  },
+  "bounds": {
+   "max_frontier_states": 600,
+   "max_state_objects": 256,
+   "max_coordinate_bits": 4096
+  }
+ },
+ "expired_request_deadline": "SEARCH_TIMEOUT",
+ "concurrency_legacy_tracemalloc": {
+  "rounds": 3,
+  "threads": 4,
+  "output_mismatch_vs_sequential": 0,
+  "searches_with_blind_memory_guard": 7
+ },
+ "concurrency_structural": {
+  "rounds": 3,
+  "threads": 4,
+  "output_mismatch_vs_sequential": 0,
+  "global_state": "none"
+ },
+ "structural_leaves_external_tracing_running": true,
+ "repeated_200_requests_peak_rss_mb": {
+  "before": 56.1,
+  "after": 59.7
+ }
+}

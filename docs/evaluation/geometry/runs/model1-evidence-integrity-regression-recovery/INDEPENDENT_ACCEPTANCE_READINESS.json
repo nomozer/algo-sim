@@ -1,0 +1,139 @@
+{
+  "schema": "axo-model1-independent-acceptance-readiness/1",
+  "run_id": "model1-evidence-integrity-regression-recovery",
+  "generated_at_utc": "2026-11-26T15:25:00Z",
+  "dataset_status": "BLOCKED_MISSING_INDEPENDENT_DATASET",
+  "prospective_acceptance_status": "NOT_MEASURED",
+  "external_independence_status": "NOT_MEASURED",
+  "thresholds_status": "PENDING_THRESHOLD_APPROVAL",
+  "allow_live_ai": 0,
+  "external_ai_calls": 0,
+  "harness_cli_audit": {
+    "script": "backend/scripts/run_model1_independent_acceptance.py",
+    "verified_model_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+    "subcommands": {
+      "self-check": {
+        "exit_code": 0,
+        "output": "run_model1_independent_acceptance self-check PASSED",
+        "checks": [
+          "Anti-self-certification rejects implementer_internal claims of INDEPENDENT_PROSPECTIVE_BLIND",
+          "Vertex-renaming/number-normalized structural skeleton catches disguised clones",
+          "Distinguishes structurally distinct solid topologies"
+        ]
+      },
+      "validate-intake": {
+        "exit_code": 0,
+        "note": "Accurately returns external_independence_eligible=false and flags missing provenance on Generalization-30."
+      },
+      "audit-independence": {
+        "exit_code": 0,
+        "scans_prior_manifests": 8050,
+        "unique_prior_entries": 6760,
+        "axes": [
+          "exact_normalized_overlaps",
+          "diacritic_free_overlaps",
+          "structural_skeleton_clones",
+          "word_4gram_jaccard_ge_0_65"
+        ]
+      },
+      "freeze-benchmark": {
+        "enforces_valid_format_and_pending_thresholds": true,
+        "exit_code_on_missing_provenance": 1,
+        "tested_with_valid_provenance_in_pytest": "test_p1_intake_validator_blocks_internal_self_certification_and_detects_clones (PASS, thresholds_status=PENDING_THRESHOLD_APPROVAL)"
+      },
+      "evaluate-four-arms": {
+        "require_external_independent_fail_closed_exit_code": 1,
+        "blocked_message": "BLOCKED_NOT_EXTERNAL_INDEPENDENT: ['MISSING_PROVENANCE:author_id', 'INVALID_AUTHOR_ROLE:EMPTY']",
+        "generalization30_revalidation_exit_code": 0,
+        "generalization30_verified_model_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+        "generalization30_results": {
+          "arm_a_parser_only": {"pos": "11/20", "neg": "10/10", "wrong_served": 0},
+          "arm_b_normalizer_v3_plus_parser": {"pos": "20/20", "neg": "10/10", "wrong_served": 0},
+          "arm_c_isolated_slm_axov9": {"pos": "19/20", "neg": "10/10", "wrong_served": 0},
+          "arm_d_full_local_pipeline": {"pos": "20/20", "neg": "10/10", "wrong_served": 0},
+          "slm_marginal_gain_over_arm_b": 0,
+          "holdout7_reference_slm_marginal_gain_over_arm_b": {"count": 2, "cases": ["G06", "G08"]}
+        }
+      }
+    }
+  },
+  "external_evaluator_intake_guide": {
+    "target_dataset_size": "120-160 problems (recommended: 90-115 valid problems + 30-45 adversarial/negative/out-of-scope problems)",
+    "strict_independence_rules": [
+      "Author MUST be a teacher, student, or external_auditor who did NOT inspect Model 1 normalizer/parser regexes or AxoV9 training prompts.",
+      "Do NOT translate, paraphrase, or vertex-rename existing repo Holdout/Test problems (audit-independence checks 4-gram Jaccard >= 0.65 and canonical structural skeleton).",
+      "Ground-truth numeric answers and gold_entities/expected_behavior MUST be verified independently by a math teacher/auditor before freezing."
+    ],
+    "required_10_strata": [
+      "textbook_canonical",
+      "student_natural",
+      "teacher_wording",
+      "multi_clause_premises",
+      "multi_goal",
+      "incidence_projection_section",
+      "diacritic_free_noisy_punct",
+      "negation_conditional_ambiguous",
+      "out_of_registry_or_kernel",
+      "novel_structural_topology"
+    ],
+    "manifest_json_template": {
+      "schema": "axo-model1-independent-benchmark/1",
+      "evidence_class": "INDEPENDENT_PROSPECTIVE_BLIND",
+      "external_independence_claimed": true,
+      "provenance": {
+        "author_id": "<teacher_or_auditor_id>",
+        "author_role": "teacher | student | external_auditor",
+        "independent_of_model1_implementation": true,
+        "oracle_verified_independently": true,
+        "collection_date": "YYYY-MM-DD",
+        "source_notes": "e.g., THPT math exams / student homework collected outside Axo repo"
+      },
+      "valid_cases": [
+        {
+          "case_id": "EXT-001",
+          "acceptance_stratum": "teacher_wording",
+          "original_input": "<Verbatim Vietnamese spatial geometry problem>",
+          "metric_oracle": {"volume": "exact_fraction_or_decimal_expression"}
+        }
+      ],
+      "negative_cases": [
+        {
+          "case_id": "EXT-NEG-001",
+          "acceptance_stratum": "negation_conditional_ambiguous | out_of_registry_or_kernel",
+          "expected_behavior": "REFUSE",
+          "original_input": "<Ambiguous / missing-dimension / negated / out-of-scope / prompt-injection input>"
+        }
+      ]
+    },
+    "submission_commands": [
+      "python backend/scripts/run_model1_independent_acceptance.py validate-intake --manifest <path>",
+      "python backend/scripts/run_model1_independent_acceptance.py audit-independence --manifest <path>",
+      "python backend/scripts/run_model1_independent_acceptance.py freeze-benchmark --manifest <path> --out <freeze.json>",
+      "python backend/scripts/run_model1_independent_acceptance.py evaluate-four-arms --manifest <path> --require-external-independent --out <results.json>"
+    ]
+  },
+  "critique_of_85pct_threshold_for_gemini_replacement": {
+    "status": "PENDING_THRESHOLD_APPROVAL",
+    "why_85pct_e2e_alone_is_insufficient": [
+      "Deterministic Parser + Verified Normalizer v3 (Arm B) already solves ~72%-100% of structured problems (55/58 on Holdout-7, 20/20 on Gen-30) with zero neural weights. An 85% E2E pipeline rate can be satisfied mostly by deterministic rules while the local SLM still lags Gemini on genuinely unconstrained teacher/student wording.",
+      "Safety requires hard invariants (0 wrong-served, 0 fabricated numeric values, 100% negative safe refusal), which our Source Gate enforces, whereas capability parity with Gemini requires stratified accuracy across hard SLM-escalated strata (e.g., multi-clause, incidence/projection/section, diacritic-free/noisy student phrasing) AND head-to-head comparison.",
+      "True Gemini replacement readiness therefore requires: (1) Owner threshold approval, (2) External blind N=120-160 pass across all 4 arms showing statistically meaningful Arm D gain over Arm B where Arm B refuses, AND (3) Paired Gemini-vs-AxoV9 non-inferiority evaluation."
+    ]
+  },
+  "paired_gemini_vs_axov9_evaluation_protocol": {
+    "live_api_calls_executed_now": 0,
+    "prerequisite": "Owner budget & live-capture approval + external blind dataset frozen via freeze-benchmark",
+    "experimental_design": {
+      "shared_frozen_inputs": "Same frozen external blind N=120-160 manifest, identical Source Gate (registry.kiem_nguon), Planner /26, Exact Kernel /24, Adapter /4, and scene_oracle.py.",
+      "paired_arms": [
+        "Arm B: Verified Normalizer v3 + Local Parser (deterministic floor)",
+        "Arm D: Full Local Pipeline (Arm B -> AxoV9 SLM fallback)",
+        "Arm E: Gemini 2.5 Flash Live Route (TypedFactNext /2 -> Source Gate -> Kernel)"
+      ],
+      "statistical_tests": [
+        "McNemar paired exact test on discordant valid cases between Arm D (Full Local) and Arm E (Gemini Live), plus stratified breakdown on Arm-B-refused subset (true SLM-vs-Gemini battleground).",
+        "Two-sided Wilson 95% CI on exact verified rate, SLM isolated vs Gemini rate, negative safe refusal rate, wrong-served count, grounding rejection breakdown (including L4/L5 transport errors), and p50/p95 E2E latency."
+      ]
+    }
+  }
+}

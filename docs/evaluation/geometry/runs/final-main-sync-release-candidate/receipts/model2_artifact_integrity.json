@@ -1,0 +1,97 @@
+{
+ "checked": 13,
+ "match": 13,
+ "rows": [
+  {
+   "version": "v1",
+   "expected": "f4885ed2ef1e8857ad26e24c35fb1ba673d6baa2ed762f89a28e8f6e73b27446",
+   "actual": "f4885ed2ef1e8857ad26e24c35fb1ba673d6baa2ed762f89a28e8f6e73b27446",
+   "match": true,
+   "status": "SUPERSEDED"
+  },
+  {
+   "version": "v2",
+   "expected": "c1a8c25fe9eab87fb850491716dc5a6a91b2dbc0364cc371dfc230593fef9f85",
+   "actual": "c1a8c25fe9eab87fb850491716dc5a6a91b2dbc0364cc371dfc230593fef9f85",
+   "match": true,
+   "status": "RETAINED_REFERENCE"
+  },
+  {
+   "version": "v2_ctg",
+   "expected": "cbaab9e253dbe8caf19e8ea491dd529c6040231b3231cf2b5365ada73cea1717",
+   "actual": "cbaab9e253dbe8caf19e8ea491dd529c6040231b3231cf2b5365ada73cea1717",
+   "match": true,
+   "status": "ABLATION"
+  },
+  {
+   "version": "v2_datactl",
+   "expected": "35c181f638415c14121b1bad435f5dac37aeaac2658267927a3dc7501026b44f",
+   "actual": "35c181f638415c14121b1bad435f5dac37aeaac2658267927a3dc7501026b44f",
+   "match": true,
+   "status": "ABLATION"
+  },
+  {
+   "version": "v2_negated",
+   "expected": "b167ddc7866874a213ee460f2c8e6e633b1991dc0d49f5df0176cbe8ebcb222f",
+   "actual": "b167ddc7866874a213ee460f2c8e6e633b1991dc0d49f5df0176cbe8ebcb222f",
+   "match": true,
+   "status": "TEST_FIXTURE"
+  },
+  {
+   "version": "v3_s1",
+   "expected": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa",
+   "actual": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa",
+   "match": true,
+   "status": "V3_EXPERIMENTAL_CANDIDATE"
+  },
+  {
+   "version": "v3_s2",
+   "expected": "78b93009f12184d4e2585cd3860b1666b6766531db0c1b77d4c558779b1d131e",
+   "actual": "78b93009f12184d4e2585cd3860b1666b6766531db0c1b77d4c558779b1d131e",
+   "match": true,
+   "status": "SEED_STABILITY_ONLY"
+  },
+  {
+   "version": "v3_s3",
+   "expected": "7021dadc707511a2d9dc1b1508e3984d7c489fb017187ad9882e458a9ba9c352",
+   "actual": "7021dadc707511a2d9dc1b1508e3984d7c489fb017187ad9882e458a9ba9c352",
+   "match": true,
+   "status": "SEED_STABILITY_ONLY"
+  },
+  {
+   "version": "v3ctl_s1",
+   "expected": "2f1b89358b499cfbda3b624940ac2c637fa709773acf3902842fa80b3eb8631b",
+   "actual": "2f1b89358b499cfbda3b624940ac2c637fa709773acf3902842fa80b3eb8631b",
+   "match": true,
+   "status": "CONTROL"
+  },
+  {
+   "version": "v3ctl_s2",
+   "expected": "dafc9cf8ba87203204ca47a46beaa691bd37837328758a6cbe37f93308ffa8df",
+   "actual": "dafc9cf8ba87203204ca47a46beaa691bd37837328758a6cbe37f93308ffa8df",
+   "match": true,
+   "status": "CONTROL"
+  },
+  {
+   "version": "v3ctl_s3",
+   "expected": "44b2aa456f6427115a867e3d6d74b027b002956a0aa38ed252c719d6d4ed97e1",
+   "actual": "44b2aa456f6427115a867e3d6d74b027b002956a0aa38ed252c719d6d4ed97e1",
+   "match": true,
+   "status": "CONTROL"
+  },
+  {
+   "version": "v3_ctg",
+   "expected": "091c726589f34a73ec5c2caf59e9f9f5388806d381f4d9b2920805a689d16121",
+   "actual": "091c726589f34a73ec5c2caf59e9f9f5388806d381f4d9b2920805a689d16121",
+   "match": true,
+   "status": "SECONDARY_ABLATION_NOT_A_CANDIDATE"
+  },
+  {
+   "version": "g1",
+   "expected": "691cb25b33986d9d59c5f259e97d635435cb2386503c77f2e9a5c03cfd47f001",
+   "actual": "691cb25b33986d9d59c5f259e97d635435cb2386503c77f2e9a5c03cfd47f001",
+   "match": true,
+   "status": null
+  }
+ ]
+}

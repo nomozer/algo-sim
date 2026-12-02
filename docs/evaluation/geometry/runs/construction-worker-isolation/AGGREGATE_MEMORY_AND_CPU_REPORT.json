@@ -1,0 +1,98 @@
+{
+ "schema": "axo-aggregate-memory-cpu/1",
+ "method": "sampled from outside the server: every 250 ms the whole server process tree (venv launcher, API interpreter, workers, resource tracker) is enumerated and its working sets summed; per-process PEAK working set read at the end; CPU = user+kernel seconds of the tree",
+ "windows_09647c0d7": {
+  "inline:2": {
+   "idle_tree": {
+    "processes": 2,
+    "ws_sum_mb": 105.8,
+    "per_process_ws_mb": [
+     4.5,
+     101.3
+    ]
+   },
+   "sampled_tree_peak_ws_mb": 135.7,
+   "per_process_peak_mb": [
+    131.2,
+    4.6
+   ],
+   "sum_of_peaks_upper_bound_mb": 135.8,
+   "cpu_s_tree_whole_arm": 122.71,
+   "boot_to_health_s": 3.8
+  },
+  "process:1": {
+   "idle_tree": {
+    "processes": 3,
+    "ws_sum_mb": 123.8,
+    "per_process_ws_mb": [
+     4.5,
+     16.4,
+     102.9
+    ]
+   },
+   "sampled_tree_peak_ws_mb": 200.0,
+   "per_process_peak_mb": [
+    111.2,
+    87.3,
+    4.7
+   ],
+   "sum_of_peaks_upper_bound_mb": 203.2,
+   "cpu_s_tree_whole_arm": 55.34,
+   "boot_to_health_s": 3.73
+  },
+  "process:2": {
+   "idle_tree": {
+    "processes": 4,
+    "ws_sum_mb": 139.3,
+    "per_process_ws_mb": [
+     4.5,
+     16.6,
+     16.6,
+     101.6
+    ]
+   },
+   "sampled_tree_peak_ws_mb": 279.9,
+   "per_process_peak_mb": [
+    112.6,
+    87.2,
+    84.3,
+    4.7
+   ],
+   "sum_of_peaks_upper_bound_mb": 288.8,
+   "cpu_s_tree_whole_arm": 86.18,
+   "boot_to_health_s": 3.79
+  },
+  "process:4": {
+   "idle_tree": {
+    "processes": 6,
+    "ws_sum_mb": 172.4,
+    "per_process_ws_mb": [
+     4.5,
+     16.5,
+     16.6,
+     16.6,
+     16.6,
+     101.6
+    ]
+   },
+   "sampled_tree_peak_ws_mb": 443.1,
+   "per_process_peak_mb": [
+    110.5,
+    86.6,
+    86.1,
+    85.2,
+    83.4,
+    4.7
+   ],
+   "sum_of_peaks_upper_bound_mb": 456.5,
+   "cpu_s_tree_whole_arm": 144.05,
+   "boot_to_health_s": 4.33
+  }
+ },
+ "reading": "the ~4.6 MB process is the uv venv launcher (the previous run read only its PID); one idle worker is ~84-87 MB peak; the API interpreter ~110-131 MB",
+ "model1_resident_memory": "NOT_MEASURED here (Model 1 runtime not started in this workload; Candidate 159 measured 1,020 MiB dual-resident working set, INTEGRATED_PERFORMANCE_PROFILE.json); a worker never imports a model runtime (test)",
+ "model2_resident_memory": "V3 is a 70-parameter stdlib policy loaded only when enabled (smoke: MODEL2_V3_PRESERVATION_REPORT.json); not measured separately",
+ "ipc_buffers": "not separately measurable; included in the worker / API working sets",
+ "linux": "LINUX_WORKER_RUNTIME_ACCEPTANCE.json",
+ "cpu_note": "cpu_s_tree is summed over different amounts of accepted work per arm (process arms serve fewer requests per cell by client design); compare per accepted request only with that caveat"
+}

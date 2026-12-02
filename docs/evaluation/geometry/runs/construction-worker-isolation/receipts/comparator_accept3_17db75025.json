@@ -1,0 +1,864 @@
+{
+ "split": "accept3",
+ "comparator": "exact-answer-equivalence/2",
+ "pairs": 59,
+ "verdicts": {
+  "EQUIVALENT": 59
+ },
+ "verdict_vs_numeric_cross_check_contradictions": [],
+ "false_equivalence_probes": {
+  "total": 96,
+  "false_equivalence": 0,
+  "by_kind": {
+   "value_x2": {
+    "n": 35,
+    "equivalent": 0
+   },
+   "dimension_change": {
+    "n": 35,
+    "equivalent": 0
+   },
+   "cos2_shift": {
+    "n": 24,
+    "equivalent": 0
+   },
+   "supplementary_angle": {
+    "n": 2,
+    "equivalent": 0
+   }
+  }
+ },
+ "comparator_latency_ms": {
+  "p50": 0.24,
+  "p95": 0.548,
+  "max": 3.488
+ },
+ "rows": [
+  {
+   "problem_id": "accept3_F1_cuboid_001",
+   "plan": 1,
+   "family": "distance_point_plane",
+   "verdict": "EQUIVALENT",
+   "reason": "EXACT_EQUAL",
+   "hybrid": {
+    "q1": "3a"
+   },
+   "planner": {
+    "q1": "3a"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F1_cuboid_004",
+   "plan": 1,
+   "family": "angle_line_plane",
+   "verdict": "EQUIVALENT",
+   "reason": "EQUAL_COS2_ON_0_90",
+   "hybrid": {
+    "q1": "cos²=273/289"
+   },
+   "planner": {
+    "q1": "cos²=273/289"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F2_square_prism_006",
+   "plan": 1,
+   "family": "angle_plane_plane",
+   "verdict": "EQUIVALENT",
+   "reason": "EQUAL_COS2_ON_0_90",
+   "hybrid": {
+    "q1": "cos²=0"
+   },
+   "planner": {
+    "q1": "90°"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F2_square_prism_007",
+   "plan": 1,
+   "family": "distance_skew_lines",
+   "verdict": "EQUIVALENT",
+   "reason": "EXACT_EQUAL",
+   "hybrid": {
+    "q1": "5a√6/9"
+   },
+   "planner": {
+    "q1": "5a√6/9"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F2_square_prism_007",
+   "plan": 2,
+   "family": "distance_skew_lines",
+   "verdict": "EQUIVALENT",
+   "reason": "EXACT_EQUAL",
+   "hybrid": {
+    "q1": "5a√6/9"
+   },
+   "planner": {
+    "q1": "5a√6/9"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F2_square_prism_007",
+   "plan": 3,
+   "family": "distance_skew_lines",
+   "verdict": "EQUIVALENT",
+   "reason": "EXACT_EQUAL",
+   "hybrid": {
+    "q1": "5a√6/9"
+   },
+   "planner": {
+    "q1": "5a√6/9"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_002",
+   "plan": 1,
+   "family": "angle_line_plane",
+   "verdict": "EQUIVALENT",
+   "reason": "EQUAL_COS2_ON_0_90",
+   "hybrid": {
+    "q1": "cos²=16/19"
+   },
+   "planner": {
+    "q1": "cos²=16/19"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_005",
+   "plan": 1,
+   "family": "angle_line_plane",
+   "verdict": "EQUIVALENT",
+   "reason": "EQUAL_COS2_ON_0_90",
+   "hybrid": {
+    "q1": "cos²=13/25"
+   },
+   "planner": {
+    "q1": "cos²=13/25"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_006",
+   "plan": 1,
+   "family": "distance_point_line",
+   "verdict": "EQUIVALENT",
+   "reason": "EXACT_EQUAL",
+   "hybrid": {
+    "q1": "4a√5/5"
+   },
+   "planner": {
+    "q1": "4a√5/5"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_007",
+   "plan": 1,
+   "family": "distance_skew_lines",
+   "verdict": "EQUIVALENT",
+   "reason": "EXACT_EQUAL",
+   "hybrid": {
+    "q1": "4a√57/19"
+   },
+   "planner": {
+    "q1": "4a√57/19"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_007",
+   "plan": 2,
+   "family": "distance_skew_lines",
+   "verdict": "EQUIVALENT",
+   "reason": "EXACT_EQUAL",
+   "hybrid": {
+    "q1": "4a√57/19"
+   },
+   "planner": {
+    "q1": "4a√57/19"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F3_regular_tri_prism_007",
+   "plan": 3,
+   "family": "distance_skew_lines",
+   "verdict": "EQUIVALENT",
+   "reason": "EXACT_EQUAL",
+   "hybrid": {
+    "q1": "4a√57/19"
+   },
+   "planner": {
+    "q1": "4a√57/19"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F4_square_pyramid_perp_edge_003",
+   "plan": 1,
+   "family": "angle_plane_plane",
+   "verdict": "EQUIVALENT",
+   "reason": "EQUAL_COS2_ON_0_90",
+   "hybrid": {
+    "q1": "cos²=1/2"
+   },
+   "planner": {
+    "q1": "45°"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F4_square_pyramid_perp_edge_003",
+   "plan": 2,
+   "family": "angle_plane_plane",
+   "verdict": "EQUIVALENT",
+   "reason": "EQUAL_COS2_ON_0_90",
+   "hybrid": {
+    "q1": "cos²=1/2"
+   },
+   "planner": {
+    "q1": "45°"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F4_square_pyramid_perp_edge_006",
+   "plan": 1,
+   "family": "distance_point_line",
+   "verdict": "EQUIVALENT",
+   "reason": "EXACT_EQUAL",
+   "hybrid": {
+    "q1": "2a"
+   },
+   "planner": {
+    "q1": "2a"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F5_rect_pyramid_perp_edge_000",
+   "plan": 1,
+   "family": "angle_plane_plane",
+   "verdict": "EQUIVALENT",
+   "reason": "EQUAL_COS2_ON_0_90",
+   "hybrid": {
+    "q1": "cos²=9/25"
+   },
+   "planner": {
+    "q1": "cos²=9/25"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F5_rect_pyramid_perp_edge_007",
+   "plan": 1,
+   "family": "distance_skew_lines",
+   "verdict": "EQUIVALENT",
+   "reason": "EXACT_EQUAL",
+   "hybrid": {
+    "q1": "3a√10/10"
+   },
+   "planner": {
+    "q1": "3a√10/10"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F5_rect_pyramid_perp_edge_007",
+   "plan": 2,
+   "family": "distance_skew_lines",
+   "verdict": "EQUIVALENT",
+   "reason": "EXACT_EQUAL",
+   "hybrid": {
+    "q1": "3a√10/10"
+   },
+   "planner": {
+    "q1": "3a√10/10"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F5_rect_pyramid_perp_edge_007",
+   "plan": 3,
+   "family": "distance_skew_lines",
+   "verdict": "EQUIVALENT",
+   "reason": "EXACT_EQUAL",
+   "hybrid": {
+    "q1": "3a√10/10"
+   },
+   "planner": {
+    "q1": "3a√10/10"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F6_right_tri_pyramid_perp_edge_001",
+   "plan": 1,
+   "family": "angle_line_plane",
+   "verdict": "EQUIVALENT",
+   "reason": "EQUAL_COS2_ON_0_90",
+   "hybrid": {
+    "q1": "cos²=9/17"
+   },
+   "planner": {
+    "q1": "cos²=9/17"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F6_right_tri_pyramid_perp_edge_002",
+   "plan": 1,
+   "family": "angle_plane_plane",
+   "verdict": "EQUIVALENT",
+   "reason": "EQUAL_COS2_ON_0_90",
+   "hybrid": {
+    "q1": "cos²=0"
+   },
+   "planner": {
+    "q1": "90°"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F6_right_tri_pyramid_perp_edge_004",
+   "plan": 1,
+   "family": "angle_plane_plane",
+   "verdict": "EQUIVALENT",
+   "reason": "EQUAL_COS2_ON_0_90",
+   "hybrid": {
+    "q1": "cos²=1/26"
+   },
+   "planner": {
+    "q1": "cos²=1/26"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_001",
+   "plan": 1,
+   "family": "distance_skew_lines",
+   "verdict": "EQUIVALENT",
+   "reason": "EXACT_EQUAL",
+   "hybrid": {
+    "q1": "a√3"
+   },
+   "planner": {
+    "q1": "a√3"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_001",
+   "plan": 2,
+   "family": "distance_skew_lines",
+   "verdict": "EQUIVALENT",
+   "reason": "EXACT_EQUAL",
+   "hybrid": {
+    "q1": "a√3"
+   },
+   "planner": {
+    "q1": "a√3"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_001",
+   "plan": 3,
+   "family": "distance_skew_lines",
+   "verdict": "EQUIVALENT",
+   "reason": "EXACT_EQUAL",
+   "hybrid": {
+    "q1": "a√3"
+   },
+   "planner": {
+    "q1": "a√3"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_004",
+   "plan": 1,
+   "family": "distance_skew_lines",
+   "verdict": "EQUIVALENT",
+   "reason": "EXACT_EQUAL",
+   "hybrid": {
+    "q1": "15a√381/127"
+   },
+   "planner": {
+    "q1": "15a√381/127"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_004",
+   "plan": 2,
+   "family": "distance_skew_lines",
+   "verdict": "EQUIVALENT",
+   "reason": "EXACT_EQUAL",
+   "hybrid": {
+    "q1": "15a√381/127"
+   },
+   "planner": {
+    "q1": "15a√381/127"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_004",
+   "plan": 3,
+   "family": "distance_skew_lines",
+   "verdict": "EQUIVALENT",
+   "reason": "EXACT_EQUAL",
+   "hybrid": {
+    "q1": "15a√381/127"
+   },
+   "planner": {
+    "q1": "15a√381/127"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_007",
+   "plan": 1,
+   "family": "distance_skew_lines",
+   "verdict": "EQUIVALENT",
+   "reason": "EXACT_EQUAL",
+   "hybrid": {
+    "q1": "3a√3/2"
+   },
+   "planner": {
+    "q1": "3a√3/2"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_007",
+   "plan": 2,
+   "family": "distance_skew_lines",
+   "verdict": "EQUIVALENT",
+   "reason": "EXACT_EQUAL",
+   "hybrid": {
+    "q1": "3a√3/2"
+   },
+   "planner": {
+    "q1": "3a√3/2"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F7_equilateral_pyramid_perp_edge_007",
+   "plan": 3,
+   "family": "distance_skew_lines",
+   "verdict": "EQUIVALENT",
+   "reason": "EXACT_EQUAL",
+   "hybrid": {
+    "q1": "3a√3/2"
+   },
+   "planner": {
+    "q1": "3a√3/2"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F9_regular_tri_pyramid_000",
+   "plan": 1,
+   "family": "distance_point_line",
+   "verdict": "EQUIVALENT",
+   "reason": "EXACT_EQUAL",
+   "hybrid": {
+    "q1": "a√3"
+   },
+   "planner": {
+    "q1": "a√3"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F9_regular_tri_pyramid_002",
+   "plan": 1,
+   "family": "angle_line_plane",
+   "verdict": "EQUIVALENT",
+   "reason": "EQUAL_COS2_ON_0_90",
+   "hybrid": {
+    "q1": "cos²=1/12"
+   },
+   "planner": {
+    "q1": "cos²=1/12"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F9_regular_tri_pyramid_003",
+   "plan": 1,
+   "family": "angle_line_plane",
+   "verdict": "EQUIVALENT",
+   "reason": "EQUAL_COS2_ON_0_90",
+   "hybrid": {
+    "q1": "cos²=1/3"
+   },
+   "planner": {
+    "q1": "cos²=1/3"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_003",
+   "plan": 1,
+   "family": "angle_plane_plane",
+   "verdict": "EQUIVALENT",
+   "reason": "EQUAL_COS2_ON_0_90",
+   "hybrid": {
+    "q1": "cos²=9/25"
+   },
+   "planner": {
+    "q1": "cos²=9/25"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_005",
+   "plan": 1,
+   "family": "distance_skew_lines",
+   "verdict": "EQUIVALENT",
+   "reason": "EXACT_EQUAL",
+   "hybrid": {
+    "q1": "8a√5/5"
+   },
+   "planner": {
+    "q1": "8a√5/5"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_005",
+   "plan": 2,
+   "family": "distance_skew_lines",
+   "verdict": "EQUIVALENT",
+   "reason": "EXACT_EQUAL",
+   "hybrid": {
+    "q1": "8a√5/5"
+   },
+   "planner": {
+    "q1": "8a√5/5"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_005",
+   "plan": 3,
+   "family": "distance_skew_lines",
+   "verdict": "EQUIVALENT",
+   "reason": "EXACT_EQUAL",
+   "hybrid": {
+    "q1": "8a√5/5"
+   },
+   "planner": {
+    "q1": "8a√5/5"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_007",
+   "plan": 1,
+   "family": "angle_plane_plane",
+   "verdict": "EQUIVALENT",
+   "reason": "EQUAL_COS2_ON_0_90",
+   "hybrid": {
+    "q1": "cos²=18/23"
+   },
+   "planner": {
+    "q1": "cos²=18/23"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F10_rhombus_pyramid_perp_edge_007",
+   "plan": 2,
+   "family": "angle_plane_plane",
+   "verdict": "EQUIVALENT",
+   "reason": "EQUAL_COS2_ON_0_90",
+   "hybrid": {
+    "q1": "cos²=18/23"
+   },
+   "planner": {
+    "q1": "cos²=18/23"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F11_right_tri_prism_001",
+   "plan": 1,
+   "family": "distance_point_line",
+   "verdict": "EQUIVALENT",
+   "reason": "EXACT_EQUAL",
+   "hybrid": {
+    "q1": "a√29"
+   },
+   "planner": {
+    "q1": "a√29"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F11_right_tri_prism_002",
+   "plan": 1,
+   "family": "angle_line_plane",
+   "verdict": "EQUIVALENT",
+   "reason": "EQUAL_COS2_ON_0_90",
+   "hybrid": {
+    "q1": "cos²=1/5"
+   },
+   "planner": {
+    "q1": "cos²=1/5"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F11_right_tri_prism_007",
+   "plan": 1,
+   "family": "distance_point_line",
+   "verdict": "EQUIVALENT",
+   "reason": "EXACT_EQUAL",
+   "hybrid": {
+    "q1": "2a√5/5"
+   },
+   "planner": {
+    "q1": "2a√5/5"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F12_cube_001",
+   "plan": 1,
+   "family": "distance_skew_lines",
+   "verdict": "EQUIVALENT",
+   "reason": "EXACT_EQUAL",
+   "hybrid": {
+    "q1": "3a"
+   },
+   "planner": {
+    "q1": "3a"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F12_cube_001",
+   "plan": 2,
+   "family": "distance_skew_lines",
+   "verdict": "EQUIVALENT",
+   "reason": "EXACT_EQUAL",
+   "hybrid": {
+    "q1": "3a"
+   },
+   "planner": {
+    "q1": "3a"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F12_cube_003",
+   "plan": 1,
+   "family": "distance_point_plane",
+   "verdict": "EQUIVALENT",
+   "reason": "EXACT_EQUAL",
+   "hybrid": {
+    "q1": "4a"
+   },
+   "planner": {
+    "q1": "4a"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F12_cube_003",
+   "plan": 2,
+   "family": "distance_point_plane",
+   "verdict": "EQUIVALENT",
+   "reason": "EXACT_EQUAL",
+   "hybrid": {
+    "q1": "4a"
+   },
+   "planner": {
+    "q1": "4a"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F12_cube_003",
+   "plan": 3,
+   "family": "distance_point_plane",
+   "verdict": "EQUIVALENT",
+   "reason": "EXACT_EQUAL",
+   "hybrid": {
+    "q1": "4a"
+   },
+   "planner": {
+    "q1": "4a"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F13_regular_hex_pyramid_001",
+   "plan": 1,
+   "family": "angle_plane_plane",
+   "verdict": "EQUIVALENT",
+   "reason": "EQUAL_COS2_ON_0_90",
+   "hybrid": {
+    "q1": "cos²=1/13"
+   },
+   "planner": {
+    "q1": "cos²=1/13"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F13_regular_hex_pyramid_001",
+   "plan": 2,
+   "family": "angle_plane_plane",
+   "verdict": "EQUIVALENT",
+   "reason": "EQUAL_COS2_ON_0_90",
+   "hybrid": {
+    "q1": "cos²=1/13"
+   },
+   "planner": {
+    "q1": "cos²=1/13"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F13_regular_hex_pyramid_005",
+   "plan": 1,
+   "family": "angle_plane_plane",
+   "verdict": "EQUIVALENT",
+   "reason": "EQUAL_COS2_ON_0_90",
+   "hybrid": {
+    "q1": "cos²=8/35"
+   },
+   "planner": {
+    "q1": "cos²=8/35"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F14_regular_hex_prism_004",
+   "plan": 1,
+   "family": "angle_line_plane",
+   "verdict": "EQUIVALENT",
+   "reason": "EQUAL_COS2_ON_0_90",
+   "hybrid": {
+    "q1": "cos²=28/31"
+   },
+   "planner": {
+    "q1": "cos²=28/31"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F14_regular_hex_prism_005",
+   "plan": 1,
+   "family": "distance_point_line",
+   "verdict": "EQUIVALENT",
+   "reason": "EXACT_EQUAL",
+   "hybrid": {
+    "q1": "a√13"
+   },
+   "planner": {
+    "q1": "a√13"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_001",
+   "plan": 1,
+   "family": "angle_plane_plane",
+   "verdict": "EQUIVALENT",
+   "reason": "EQUAL_COS2_ON_0_90",
+   "hybrid": {
+    "q1": "cos²=9/169"
+   },
+   "planner": {
+    "q1": "cos²=9/169"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_001",
+   "plan": 2,
+   "family": "angle_plane_plane",
+   "verdict": "EQUIVALENT",
+   "reason": "EQUAL_COS2_ON_0_90",
+   "hybrid": {
+    "q1": "cos²=9/169"
+   },
+   "planner": {
+    "q1": "cos²=9/169"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_003",
+   "plan": 1,
+   "family": "distance_point_plane",
+   "verdict": "EQUIVALENT",
+   "reason": "EXACT_EQUAL",
+   "hybrid": {
+    "q1": "2a"
+   },
+   "planner": {
+    "q1": "2a"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_006",
+   "plan": 1,
+   "family": "angle_plane_plane",
+   "verdict": "EQUIVALENT",
+   "reason": "EQUAL_COS2_ON_0_90",
+   "hybrid": {
+    "q1": "cos²=9/259"
+   },
+   "planner": {
+    "q1": "cos²=9/259"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_006",
+   "plan": 2,
+   "family": "angle_plane_plane",
+   "verdict": "EQUIVALENT",
+   "reason": "EQUAL_COS2_ON_0_90",
+   "hybrid": {
+    "q1": "cos²=9/259"
+   },
+   "planner": {
+    "q1": "cos²=9/259"
+   },
+   "numeric_cross_check_agrees": true
+  },
+  {
+   "problem_id": "accept3_F15_rect_pyramid_perp_second_vertex_007",
+   "plan": 1,
+   "family": "distance_point_line",
+   "verdict": "EQUIVALENT",
+   "reason": "EXACT_EQUAL",
+   "hybrid": {
+    "q1": "a"
+   },
+   "planner": {
+    "q1": "a"
+   },
+   "numeric_cross_check_agrees": true
+  }
+ ]
+}

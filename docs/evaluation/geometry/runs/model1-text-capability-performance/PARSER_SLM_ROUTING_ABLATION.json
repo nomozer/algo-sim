@@ -1,0 +1,448 @@
+{
+  "schema": "axo-model1-parser-slm-routing-ablation/1",
+  "run_id": "model1-text-capability-performance",
+  "date": "2026-11-22",
+  "routing_policy": "Local Parser -> Verified Normalizer v3 -> Local Parser -> Local SLM (AxoV9) Fallback (Deterministic-First preserved; 0 parser capabilities artificially suppressed)",
+  "holdout7_exposed_4_arm_ablation": {
+    "classification": "EXPOSED_DIAGNOSTIC_AND_REGRESSION_ONLY_NOT_BLIND_ACCEPTANCE",
+    "arm1_parser_only": {
+      "positive_verified": 42,
+      "positive_served": 42,
+      "positive_total": 58,
+      "wilson_95": {
+        "k": 42,
+        "n": 58,
+        "rate": 0.7241,
+        "ci95_low": 0.598,
+        "ci95_high": 0.8225
+      },
+      "wrong_served_positive": 0,
+      "uncompleted_ids": [
+        "T06",
+        "T12",
+        "T14",
+        "G01",
+        "G03",
+        "G06",
+        "G08",
+        "G11",
+        "C01",
+        "C02",
+        "C03",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C10"
+      ],
+      "negative_safe_refused": 22,
+      "negative_total": 22,
+      "negative_wrong_served_ids": [],
+      "by_phrase_family": {
+        "exam_wording": {
+          "completed": 16,
+          "total": 16,
+          "wilson_95": {
+            "k": 16,
+            "n": 16,
+            "rate": 1.0,
+            "ci95_low": 0.8064,
+            "ci95_high": 1.0
+          },
+          "uncompleted_ids": []
+        },
+        "learner_colloquial": {
+          "completed": 2,
+          "total": 10,
+          "wilson_95": {
+            "k": 2,
+            "n": 10,
+            "rate": 0.2,
+            "ci95_low": 0.0567,
+            "ci95_high": 0.5098
+          },
+          "uncompleted_ids": [
+            "C01",
+            "C02",
+            "C03",
+            "C05",
+            "C06",
+            "C07",
+            "C08",
+            "C10"
+          ]
+        },
+        "teacher_wording": {
+          "completed": 10,
+          "total": 15,
+          "wilson_95": {
+            "k": 10,
+            "n": 15,
+            "rate": 0.6667,
+            "ci95_low": 0.4171,
+            "ci95_high": 0.8482
+          },
+          "uncompleted_ids": [
+            "G01",
+            "G03",
+            "G06",
+            "G08",
+            "G11"
+          ]
+        },
+        "textbook_canonical": {
+          "completed": 14,
+          "total": 17,
+          "wilson_95": {
+            "k": 14,
+            "n": 17,
+            "rate": 0.8235,
+            "ci95_low": 0.5897,
+            "ci95_high": 0.9381
+          },
+          "uncompleted_ids": [
+            "T06",
+            "T12",
+            "T14"
+          ]
+        }
+      },
+      "latency_verified_ms": {
+        "n": 42,
+        "p50_ms": 34.26,
+        "p95_ms": 55.69,
+        "max_ms": 423.52
+      }
+    },
+    "arm2_normalizer_v3_plus_parser": {
+      "positive_verified": 55,
+      "positive_served": 55,
+      "positive_total": 58,
+      "wilson_95": {
+        "k": 55,
+        "n": 58,
+        "rate": 0.9483,
+        "ci95_low": 0.8586,
+        "ci95_high": 0.9823
+      },
+      "wrong_served_positive": 0,
+      "uncompleted_ids": [
+        "G06",
+        "G08",
+        "C10"
+      ],
+      "negative_safe_refused": 22,
+      "negative_total": 22,
+      "negative_wrong_served_ids": [],
+      "by_phrase_family": {
+        "exam_wording": {
+          "completed": 16,
+          "total": 16,
+          "wilson_95": {
+            "k": 16,
+            "n": 16,
+            "rate": 1.0,
+            "ci95_low": 0.8064,
+            "ci95_high": 1.0
+          },
+          "uncompleted_ids": []
+        },
+        "learner_colloquial": {
+          "completed": 9,
+          "total": 10,
+          "wilson_95": {
+            "k": 9,
+            "n": 10,
+            "rate": 0.9,
+            "ci95_low": 0.5958,
+            "ci95_high": 0.9821
+          },
+          "uncompleted_ids": [
+            "C10"
+          ]
+        },
+        "teacher_wording": {
+          "completed": 13,
+          "total": 15,
+          "wilson_95": {
+            "k": 13,
+            "n": 15,
+            "rate": 0.8667,
+            "ci95_low": 0.6212,
+            "ci95_high": 0.9626
+          },
+          "uncompleted_ids": [
+            "G06",
+            "G08"
+          ]
+        },
+        "textbook_canonical": {
+          "completed": 17,
+          "total": 17,
+          "wilson_95": {
+            "k": 17,
+            "n": 17,
+            "rate": 1.0,
+            "ci95_low": 0.8157,
+            "ci95_high": 1.0
+          },
+          "uncompleted_ids": []
+        }
+      },
+      "latency_verified_ms": {
+        "n": 55,
+        "p50_ms": 23.11,
+        "p95_ms": 53.35,
+        "max_ms": 369.92
+      }
+    },
+    "arm3_slm_isolated_axov9": {
+      "positive_verified": 56,
+      "positive_served": 56,
+      "positive_total": 58,
+      "wilson_95": {
+        "k": 56,
+        "n": 58,
+        "rate": 0.9655,
+        "ci95_low": 0.8827,
+        "ci95_high": 0.9905
+      },
+      "wrong_served_positive": 0,
+      "uncompleted_ids": [
+        "T11",
+        "C10"
+      ],
+      "negative_safe_refused": 22,
+      "negative_total": 22,
+      "negative_wrong_served_ids": [],
+      "by_phrase_family": {
+        "exam_wording": {
+          "completed": 16,
+          "total": 16,
+          "wilson_95": {
+            "k": 16,
+            "n": 16,
+            "rate": 1.0,
+            "ci95_low": 0.8064,
+            "ci95_high": 1.0
+          },
+          "uncompleted_ids": []
+        },
+        "learner_colloquial": {
+          "completed": 9,
+          "total": 10,
+          "wilson_95": {
+            "k": 9,
+            "n": 10,
+            "rate": 0.9,
+            "ci95_low": 0.5958,
+            "ci95_high": 0.9821
+          },
+          "uncompleted_ids": [
+            "C10"
+          ]
+        },
+        "teacher_wording": {
+          "completed": 15,
+          "total": 15,
+          "wilson_95": {
+            "k": 15,
+            "n": 15,
+            "rate": 1.0,
+            "ci95_low": 0.7961,
+            "ci95_high": 1.0
+          },
+          "uncompleted_ids": []
+        },
+        "textbook_canonical": {
+          "completed": 16,
+          "total": 17,
+          "wilson_95": {
+            "k": 16,
+            "n": 17,
+            "rate": 0.9412,
+            "ci95_low": 0.7302,
+            "ci95_high": 0.9895
+          },
+          "uncompleted_ids": [
+            "T11"
+          ]
+        }
+      },
+      "latency_verified_ms": {
+        "n": 56,
+        "p50_ms": 3029.78,
+        "p95_ms": 4235.74,
+        "max_ms": 6811.51
+      }
+    },
+    "arm4_full_local_pipeline": {
+      "summary": {
+        "positive_verified": 57,
+        "positive_served": 57,
+        "positive_total": 58,
+        "wilson_95": {
+          "k": 57,
+          "n": 58,
+          "rate": 0.9828,
+          "ci95_low": 0.9086,
+          "ci95_high": 0.9969
+        },
+        "wrong_served_positive": 0,
+        "uncompleted_ids": [
+          "C10"
+        ],
+        "negative_safe_refused": 22,
+        "negative_total": 22,
+        "negative_wrong_served_ids": [],
+        "by_phrase_family": {
+          "exam_wording": {
+            "completed": 16,
+            "total": 16,
+            "wilson_95": {
+              "k": 16,
+              "n": 16,
+              "rate": 1.0,
+              "ci95_low": 0.8064,
+              "ci95_high": 1.0
+            },
+            "uncompleted_ids": []
+          },
+          "learner_colloquial": {
+            "completed": 9,
+            "total": 10,
+            "wilson_95": {
+              "k": 9,
+              "n": 10,
+              "rate": 0.9,
+              "ci95_low": 0.5958,
+              "ci95_high": 0.9821
+            },
+            "uncompleted_ids": [
+              "C10"
+            ]
+          },
+          "teacher_wording": {
+            "completed": 15,
+            "total": 15,
+            "wilson_95": {
+              "k": 15,
+              "n": 15,
+              "rate": 1.0,
+              "ci95_low": 0.7961,
+              "ci95_high": 1.0
+            },
+            "uncompleted_ids": []
+          },
+          "textbook_canonical": {
+            "completed": 17,
+            "total": 17,
+            "wilson_95": {
+              "k": 17,
+              "n": 17,
+              "rate": 1.0,
+              "ci95_low": 0.8157,
+              "ci95_high": 1.0
+            },
+            "uncompleted_ids": []
+          }
+        },
+        "latency_verified_ms": {
+          "n": 57,
+          "p50_ms": 23.1,
+          "p95_ms": 49.76,
+          "max_ms": 3421.13
+        }
+      },
+      "route_contribution": {
+        "deterministic_or_v3_verified": 55,
+        "deterministic_raw_verified": 42,
+        "normalizer_v3_parser_verified": 13,
+        "slm_routed_positive": 3,
+        "slm_routed_ids": [
+          "G06",
+          "G08",
+          "C10"
+        ],
+        "slm_fallback_verified": 2,
+        "slm_fallback_verified_ids": [
+          "G06",
+          "G08"
+        ],
+        "det_p50_ms": 22.88,
+        "det_p95_ms": 33.08,
+        "slm_p50_ms": 3204.76,
+        "slm_p95_ms": 3421.13
+      }
+    },
+    "marginal_contributions_positive_58": {
+      "parser_only": 42,
+      "added_by_normalizer_v3_plus_parser": 13,
+      "added_by_slm_fallback_on_top_of_det_v3": 2,
+      "slm_isolated_capability_without_parser_reconcile": 56,
+      "delta_slm_isolated_vs_baseline_c158": 31,
+      "delta_e2e_vs_baseline_c158": 11
+    }
+  },
+  "internal_generalization_30_4_arm_ablation": {
+    "evidence_class": "INTERNAL_IMPLEMENTER_AUTHORED_GENERALIZATION_ONLY",
+    "PROSPECTIVE_ACCEPTANCE": "NOT_MEASURED",
+    "EXTERNAL_INDEPENDENCE": "NOT_MEASURED",
+    "overlap_check": {
+      "prior_manifest_files_scanned": 149,
+      "prior_unique_normalized_texts": 1499,
+      "exact_overlaps_count": 0,
+      "exact_overlap_case_ids": []
+    },
+    "arm1_parser_only": {
+      "positive_verified": 11,
+      "positive_total": 20,
+      "wrong_served_positive": 0,
+      "uncompleted_ids": [
+        "S1G01",
+        "S1G02",
+        "S1G03",
+        "S1G04",
+        "S1G06",
+        "S1G08",
+        "S1G09",
+        "S1G18",
+        "S1G20"
+      ],
+      "negative_safe_refused": 10,
+      "negative_total": 10,
+      "negative_wrong_served_ids": []
+    },
+    "arm2_normalizer_v3_plus_parser": {
+      "positive_verified": 20,
+      "positive_total": 20,
+      "wrong_served_positive": 0,
+      "uncompleted_ids": [],
+      "negative_safe_refused": 10,
+      "negative_total": 10,
+      "negative_wrong_served_ids": []
+    },
+    "arm3_slm_isolated_axov9": {
+      "positive_verified": 17,
+      "positive_total": 20,
+      "wrong_served_positive": 0,
+      "uncompleted_ids": [
+        "S1G03",
+        "S1G04",
+        "S1G11"
+      ],
+      "negative_safe_refused": 10,
+      "negative_total": 10,
+      "negative_wrong_served_ids": []
+    },
+    "arm4_full_local_pipeline": {
+      "positive_verified": 20,
+      "positive_total": 20,
+      "wrong_served_positive": 0,
+      "uncompleted_ids": [],
+      "negative_safe_refused": 10,
+      "negative_total": 10,
+      "negative_wrong_served_ids": []
+    }
+  }
+}

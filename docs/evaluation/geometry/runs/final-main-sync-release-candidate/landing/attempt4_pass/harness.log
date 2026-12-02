@@ -1,0 +1,19 @@
+=== FINAL CUTOVER & ADMIN ACCEPTANCE ===
+  [PASS] GATE_A_B_cutover
+  [PASS] interactions_desktop
+  [PASS] interactions_reducedMotion
+  [PASS] interactions_mobileDrawer
+  [PASS] responsive_1920x1080
+  [PASS] responsive_1440x900
+  [PASS] responsive_1366x768
+  [PASS] responsive_768x1024
+  [PASS] responsive_390x844
+  [PASS] responsive_375x812
+  [PASS] responsive_320x700
+  [PASS] GATE_D_authRegression
+  [PASS] GATE_C_adminAuthAndRbac
+  [PASS] zeroUnexpectedConsoleErrors
+  [PASS] zeroPageErrors
+  [PASS] zeroServer5xx
+Report JSON: D:\tmp\rc_landing\LANDING_AUTH_ACCEPTANCE.json
+harness exit 0

@@ -1,0 +1,32 @@
+# syntax=docker/dockerfile:1.6
+# Model 1 (local SLM) layer on top of the UNCHANGED backend image (`backend/Dockerfile`).
+#
+# The pinned Linux llama.cpp runtime (`local_slm_runtime.LLAMA_CPP_LINUX_X64_RUNTIME_SPEC`: b12470 ubuntu-x64, MIT,
+# 23,536,192 B, SHA-256 84a3de67…0261) comes from a named build context, so the build needs no network, and is
+# re-checked here and extracted by the product's own extractor (path-traversal / symlink checks + provision manifest).
+# The 397 MB GGUF is NOT in the image or in Git: mount it read-only and point LOCAL_SLM_MODEL_PATH at it; the runtime
+# verifies its size and SHA-256 before the first inference.
+#
+#   docker build -t axo-backend:base backend
+#   docker build -f backend/Dockerfile.model1 --build-arg BASE_IMAGE=axo-backend:base \
+#       --build-context llama=<dir holding llama-b12470-bin-ubuntu-x64.tar.gz> -t axo-backend:model1 backend
+#   docker run -v <dir with Qwen3-0.6B-AxoV9-Q4_K_M.gguf>:/models:ro ... axo-backend:model1
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+
+USER root
+# libgomp: OpenMP runtime the ubuntu-x64 llama.cpp CPU backends link against.
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/*
+
+ENV LOCAL_SLM_CACHE_DIR=/opt/axo-slm
+COPY --from=llama llama-b12470-bin-ubuntu-x64.tar.gz /opt/axo-slm/archives/llama-b12470-bin-ubuntu-x64.tar.gz
+RUN echo "84a3de67737ca598ebda239d475d21518e794db9dcf327f418b18487bd8b0261  /opt/axo-slm/archives/llama-b12470-bin-ubuntu-x64.tar.gz" | sha256sum -c - \
+ && chown -R app:app /opt/axo-slm
+
+USER app
+# Extract with the product code (same checks as a runtime provision) and fail the build if the server cannot start.
+RUN python -c "from pathlib import Path; from app.ai import local_slm_runtime as R; s = R.resolve_llama_cpp_runtime_spec('linux'); \
+exe = R._safe_extract_runtime_archive(Path('/opt/axo-slm/archives') / s.asset_name, Path('/opt/axo-slm/runtime') / f'llama.cpp-{s.release_tag}-{s.platform_key}', s); print(exe)" \
+ && /opt/axo-slm/runtime/llama.cpp-b12470-ubuntu-x64/llama-b12470/llama-server --version
+
+ENV LOCAL_SLM_MODEL_PATH=/models/Qwen3-0.6B-AxoV9-Q4_K_M.gguf

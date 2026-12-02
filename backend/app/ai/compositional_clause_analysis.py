@@ -258,6 +258,13 @@ _DIACRITIC_PHRASE_MAP: tuple[tuple[str, str], ...] = (
     ("hinh chu nhat", "hình chữ nhật"),
     ("hinh thoi", "hình thoi"),
     ("hinh binh hanh", "hình bình hành"),
+    ("vuong can tai", "vuông cân tại"),
+    ("vuong can", "vuông cân"),
+    ("vuong tai", "vuông tại"),
+    ("can tai", "cân tại"),
+    ("deu canh", "đều cạnh"),
+    ("goc vuong", "góc vuông"),
+    ("day vuong", "đáy vuông"),
     ("vuong goc", "vuông góc"),
     ("song song", "song song"),
     ("doi mot", "đôi một"),
@@ -285,6 +292,10 @@ _DIACRITIC_PHRASE_MAP: tuple[tuple[str, str], ...] = (
     ("bieu dien", "biểu diễn"),
     ("hien thi", "hiển thị"),
     ("khong can tinh", "không cần tính"),
+    ("khong can", "không cần"),
+    ("can tinh", "cần tính"),
+    ("can tim", "cần tìm"),
+    ("can ve", "cần vẽ"),
     ("khong vuong goc", "không vuông góc"),
     ("khong song song", "không song song"),
     ("khong ve", "không vẽ"),
@@ -294,11 +305,17 @@ _DIACRITIC_PHRASE_MAP: tuple[tuple[str, str], ...] = (
     ("tinh dien tich", "tính diện tích"),
     ("dien tich", "diện tích"),
     ("tinh khoang cach", "tính khoảng cách"),
+    ("khoang cach giua", "khoảng cách giữa"),
     ("khoang cach", "khoảng cách"),
+    ("hai diem", "hai điểm"),
     ("tinh do dai", "tính độ dài"),
     ("do dai", "độ dài"),
     ("tinh goc", "tính góc"),
     ("giua", "giữa"),
+    ("bao nhieu", "bao nhiêu"),
+    ("bang may", "bằng mấy"),
+    ("cua no", "của nó"),
+    ("giup minh", "giúp mình"),
     ("khoi chop", "khối chóp"),
     ("khoi lang tru", "khối lăng trụ"),
     ("khoi lap phuong", "khối lập phương"),
@@ -350,10 +367,51 @@ _DIACRITIC_TOKEN_MAP: dict[str, str] = {
     "them": "thêm",
     "xem": "xem",
     "em": "em",
+    "minh": "mình",
+    "ban": "bạn",
+    "nhe": "nhé",
+    "nha": "nha",
     "nay": "này",
     "cau": "câu",
     "bai": "bài",
 }
+
+
+_DIACRITIC_PHRASE_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = tuple(
+    (re.compile(rf"(?<![a-zA-Z0-9']){re.escape(ascii_p)}(?![a-zA-Z0-9'])"), vi_p)
+    for ascii_p, vi_p in _DIACRITIC_PHRASE_MAP
+)
+
+_SOLID_CUES: tuple[str, ...] = (
+    "hinh chop", "khoi chop", "tu dien", "lang tru", "lap phuong",
+    "hop chu nhat", "tu giac", "tam giac", "hinh vuong", "hinh chu nhat",
+)
+_REL_CUES: tuple[str, ...] = (
+    "vuong goc", "song song", "doi mot", "trung diem", "trong tam",
+    "canh day", "mat day", "the tich", "khoang cach",
+)
+_SOLID_CUE_PATTERNS: tuple[re.Pattern[str], ...] = tuple(
+    re.compile(rf"(?<!\w){re.escape(c)}(?!\w)") for c in _SOLID_CUES
+)
+_REL_CUE_PATTERNS: tuple[re.Pattern[str], ...] = tuple(
+    re.compile(rf"(?<!\w){re.escape(c)}(?!\w)") for c in _REL_CUES
+)
+_ASCII_TUPLE_CUE_RE = re.compile(r"(?<![A-Z])[A-Z][0-9']*(?:\.[A-Z][0-9']*|[A-Z]{2,4})(?![a-z])")
+_MULTI_SPACE_RE = re.compile(r"\s+")
+_DELTA_TRI_RE = re.compile(r"[Δ∆△]\s*(?=[A-Z]{3}\b)")
+_WORD_TOK_RE = re.compile(r"\b([a-zA-Z]+)\b")
+_TU_AFTER_PT_RE = re.compile(r"^\s+(?:[A-Z][0-9']*|\([^)]+\)|diem|điểm|duong|đường)\b")
+_TU_DEN_TOI_RE = re.compile(r"\b(?:den|đến|toi|tới)\b", re.IGNORECASE)
+_SEMI_LIST_PREV_RE = re.compile(r"(?<![a-zà-ỹ])(?:[A-Z][0-9']*)+$")
+_SEMI_LIST_NEXT_RE = re.compile(r"^\s*(?:[A-Z][0-9']*)+(?:\s*(?:[,;.]|\b(?i:và|lần\s+lượt)\b)|\s*$)")
+_DECL_KW_RE = re.compile(r"\b(?:cho|gọi|biết|hình|khối|lăng\s+trụ|tứ\s+diện|lập\s+phương|hộp)\b", re.IGNORECASE)
+_DECL_REL_RE = re.compile(r"[=⊥∥]|\b(?:vuông|song\s+song|trung\s+điểm|trọng\s+tâm|đều|cân|cạnh|góc|chiều\s+cao|độ\s+dài)\b", re.IGNORECASE)
+_ENTITY_HINT_RE = re.compile(r"(?<![A-Za-zÀ-ỹ0-9_'])[A-Z][0-9']*(?![a-zà-ỹ])")
+_COMP_GOAL_PREFIX_RE = re.compile(
+    r"^\s*(?:(?:em|mình|tôi|tớ|bạn)\s+)?(?:hãy\s+)?(?:xác\s+định|tìm)\s*$",
+    re.IGNORECASE | re.UNICODE,
+)
+_SIM_META_KW_RE = re.compile(r"\b(?:vẽ|dựng|mô\s+phỏng|biểu\s+diễn|hiển\s+thị)\b", re.IGNORECASE)
 
 
 def _has_vietnamese_diacritics(text: str) -> bool:
@@ -367,17 +425,12 @@ def _looks_like_diacritic_free_geometry(text: str) -> tuple[bool, bool]:
     """Return `(should_project, decoy_blocked)` conservatively."""
     if not text or _has_vietnamese_diacritics(text):
         return (False, False)
-    low = " " + re.sub(r"\s+", " ", text.lower()) + " "
+    low = " " + _MULTI_SPACE_RE.sub(" ", text.lower()) + " "
     if _NON_GEOMETRY_ASCII_DECOY_RE.search(low):
         return (False, True)
-    solid_cues = (
-        "hinh chop", "khoi chop", "tu dien", "lang tru", "lap phuong",
-        "hop chu nhat", "tu giac", "tam giac", "hinh vuong", "hinh chu nhat",
-    )
-    rel_cues = ("vuong goc", "song song", "doi mot", "trung diem", "trong tam", "canh day", "mat day", "the tich", "khoang cach")
-    has_tuple = bool(re.search(r"(?<![A-Z])[A-Z][0-9']*(?:\.[A-Z][0-9']*|[A-Z]{2,4})(?![a-z])", text))
-    has_solid = any(re.search(rf"(?<!\w){re.escape(c)}(?!\w)", low) for c in solid_cues)
-    has_rel = any(re.search(rf"(?<!\w){re.escape(c)}(?!\w)", low) for c in rel_cues)
+    has_tuple = bool(_ASCII_TUPLE_CUE_RE.search(text))
+    has_solid = any(p.search(low) for p in _SOLID_CUE_PATTERNS)
+    has_rel = any(p.search(low) for p in _REL_CUE_PATTERNS)
     if (has_solid and (has_tuple or has_rel)) or (has_rel and has_tuple):
         return (True, False)
     return (False, False)
@@ -453,7 +506,7 @@ def _apply_span_preserving_char_norm(raw_text: str) -> SpanMappedText:
     cur_chars = list(norm_str)
     cur_starts = list(starts)
     cur_ends = list(ends)
-    for m in reversed(list(re.finditer(r"[Δ∆△]\s*(?=[A-Z]{3}\b)", "".join(cur_chars)))):
+    for m in reversed(list(_DELTA_TRI_RE.finditer("".join(cur_chars)))):
         replace_range(cur_chars, cur_starts, cur_ends, m.start(), m.end(), "tam giác ")
 
     norm_final = "".join(cur_chars)
@@ -498,8 +551,7 @@ def _project_diacritic_free(mapped: SpanMappedText) -> SpanMappedText:
     low_now = text_now.lower()
     claimed = [False] * len(chars)
     replacements: list[tuple[int, int, str]] = []
-    for ascii_p, vi_p in _DIACRITIC_PHRASE_MAP:
-        pat = re.compile(rf"(?<![a-zA-Z0-9']){re.escape(ascii_p)}(?![a-zA-Z0-9'])")
+    for pat, vi_p in _DIACRITIC_PHRASE_PATTERNS:
         for m in pat.finditer(low_now):
             a, b = m.start(), m.end()
             if any(claimed[k] for k in range(a, b)):
@@ -523,7 +575,7 @@ def _project_diacritic_free(mapped: SpanMappedText) -> SpanMappedText:
     # 2. Disambiguate remaining single lowercase tokens (`tu` -> `từ` vs `tứ`; single-word tokens)
     text_now = "".join(chars)
     token_reps: list[tuple[int, int, str]] = []
-    for m in re.finditer(r"\b([a-zA-Z]+)\b", text_now):
+    for m in _WORD_TOK_RE.finditer(text_now):
         tok = m.group(1)
         if tok.isupper():
             continue  # geometry vertex/segment/letter variable (`S`, `A`, `AB`, `O`, ...)
@@ -536,10 +588,10 @@ def _project_diacritic_free(mapped: SpanMappedText) -> SpanMappedText:
         if low_tok == "tu":
             # "tu A den ..." or "tu diem ..." -> "từ"
             after = text_now[b : b + 35]
-            if re.match(r"^\s+(?:[A-Z][0-9']*|\([^)]+\)|diem|điểm|duong|đường)\b", after):
+            if _TU_AFTER_PT_RE.match(after):
                 vi_tok = "từ"
             else:
-                vi_tok = "từ" if re.search(r"\b(?:den|đến|toi|tới)\b", after, re.IGNORECASE) else "tứ"
+                vi_tok = "từ" if _TU_DEN_TOI_RE.search(after) else "tứ"
         elif low_tok in _DIACRITIC_TOKEN_MAP:
             vi_tok = _DIACRITIC_TOKEN_MAP[low_tok]
         else:
@@ -589,10 +641,7 @@ def _split_top_sentences(text: str) -> list[tuple[int, int]]:
         if ch in "?!\n":
             bounds.append(i + 1)
         elif ch == ";":
-            if re.search(r"(?<![a-zà-ỹ])(?:[A-Z][0-9']*)+$", text[:i].rstrip()) and re.match(
-                r"^\s*(?:[A-Z][0-9']*)+(?:\s*(?:[,;.]|\b(?i:và|lần\s+lượt)\b)|\s*$)",
-                text[i + 1 :],
-            ):
+            if _SEMI_LIST_PREV_RE.search(text[:i].rstrip()) and _SEMI_LIST_NEXT_RE.match(text[i + 1 :]):
                 continue
             bounds.append(i + 1)
         elif ch == ".":
@@ -651,8 +700,8 @@ def _classify_atomic_clause(seg_text: str) -> tuple[str, str, str | None]:
     if STANDALONE_SIM_CLAUSE_RE.match(s):
         return (ROLE_SIMULATION_REQUEST, "standalone_simulation", None)
 
-    if re.search(r"\b(?:cho|gọi|biết|hình|khối|lăng\s+trụ|tứ\s+diện|lập\s+phương|hộp)\b", s, re.IGNORECASE):
-        if re.search(r"[=⊥∥]|\b(?:vuông|song\s+song|trung\s+điểm|trọng\s+tâm|đều|cân|cạnh|góc|chiều\s+cao|độ\s+dài)\b", s, re.IGNORECASE):
+    if _DECL_KW_RE.search(s):
+        if _DECL_REL_RE.search(s):
             return (ROLE_OBJECT_DECLARATION, "declaration_with_constraints", None)
         return (ROLE_OBJECT_DECLARATION, "declaration", None)
 
@@ -673,7 +722,7 @@ def analyze_compositional_geometry(problem_text: str) -> CompositionalAnalysisRe
         if ta >= tb:
             return
         oa, ob = mapped.orig_span(ta, tb)
-        ents = tuple(dict.fromkeys(re.findall(r"(?<![A-Za-zÀ-ỹ0-9_'])[A-Z][0-9']*(?![a-zà-ỹ])", ntext[ta:tb])))
+        ents = tuple(dict.fromkeys(_ENTITY_HINT_RE.findall(ntext[ta:tb])))
         clauses.append(
             CompositionalClause(
                 clause_id=cid,
@@ -747,7 +796,10 @@ def analyze_compositional_geometry(problem_text: str) -> CompositionalAnalysisRe
             continue
 
         # 5. Split trailing measurement goal inside sentence ("Vẽ hình ... và tính thể tích ...")
+        # Guard: never split compound single-metric goal verbs ("Hãy xác định và tính góc...")
         m_goal = _TRAILING_GOAL_SPLIT_RE.search(seg)
+        if m_goal and _COMP_GOAL_PREFIX_RE.match(seg[: m_goal.start()]):
+            m_goal = None
         goal_a = cur_a + m_goal.end() if m_goal else -1
         goal_b = cur_b if m_goal else -1
         body_a = cur_a
@@ -794,7 +846,7 @@ def analyze_compositional_geometry(problem_text: str) -> CompositionalAnalysisRe
     has_sim = any(
         c.role == ROLE_SIMULATION_REQUEST
         or (c.role == ROLE_VISUALIZATION_REQUEST and c.subkind == "named_object_visualization")
-        or (c.role == ROLE_NEGATED_REQUEST and c.subkind == "meta_no_calc" and bool(re.search(r"\b(?:vẽ|dựng|mô\s+phỏng|biểu\s+diễn|hiển\s+thị)\b", c.norm_text, re.IGNORECASE)))
+        or (c.role == ROLE_NEGATED_REQUEST and c.subkind == "meta_no_calc" and bool(_SIM_META_KW_RE.search(c.norm_text)))
         for c in clauses
     )
     has_meas = any(c.role == ROLE_MEASUREMENT_REQUEST for c in clauses)

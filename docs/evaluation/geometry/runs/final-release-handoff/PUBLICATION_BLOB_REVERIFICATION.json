@@ -1,0 +1,244 @@
+{
+ "schema": "axo-publication-blob-reverification/1",
+ "release_range": "origin/main (9809ece5c)..HEAD (ff67c0333)",
+ "scanner_summary": "SUMMARY scanned=1048 messages=64 violations=240 pending_exception=240 verdict=BLOCKED",
+ "paths": 12,
+ "distinct_blobs": 4,
+ "hits": 240,
+ "rules": [
+  "PY_TRACEBACK"
+ ],
+ "duplicate_exception_keys": [],
+ "hash_method": "sha256 of `git cat-file blob <sha1>` stdout bytes (no text decoding, no newline conversion)",
+ "all_checks_pass": true,
+ "rows": [
+  {
+   "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-2/stderr.log",
+   "blob_sha1": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+   "raw_blob_sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+   "bytes": 3303,
+   "git_object_type": "blob",
+   "blob_is_HEAD_tree_entry": true,
+   "hits_by_rule": {
+    "PY_TRACEBACK": 20
+   },
+   "exception_entries": 1,
+   "exception_sha256_matches_raw": true,
+   "exception_rules": [
+    "PY_TRACEBACK"
+   ],
+   "exception_owner_decision": "PENDING_OWNER_DECISION",
+   "audit_sha256_matches_raw": true,
+   "proposal_sha256_matches_raw": true
+  },
+  {
+   "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-3/stderr.log",
+   "blob_sha1": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+   "raw_blob_sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+   "bytes": 3303,
+   "git_object_type": "blob",
+   "blob_is_HEAD_tree_entry": true,
+   "hits_by_rule": {
+    "PY_TRACEBACK": 20
+   },
+   "exception_entries": 1,
+   "exception_sha256_matches_raw": true,
+   "exception_rules": [
+    "PY_TRACEBACK"
+   ],
+   "exception_owner_decision": "PENDING_OWNER_DECISION",
+   "audit_sha256_matches_raw": true,
+   "proposal_sha256_matches_raw": true
+  },
+  {
+   "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-4/stderr.log",
+   "blob_sha1": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+   "raw_blob_sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+   "bytes": 3303,
+   "git_object_type": "blob",
+   "blob_is_HEAD_tree_entry": true,
+   "hits_by_rule": {
+    "PY_TRACEBACK": 20
+   },
+   "exception_entries": 1,
+   "exception_sha256_matches_raw": true,
+   "exception_rules": [
+    "PY_TRACEBACK"
+   ],
+   "exception_owner_decision": "PENDING_OWNER_DECISION",
+   "audit_sha256_matches_raw": true,
+   "proposal_sha256_matches_raw": true
+  },
+  {
+   "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_b_v3_cstar/attempt-5/stderr.log",
+   "blob_sha1": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+   "raw_blob_sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+   "bytes": 3303,
+   "git_object_type": "blob",
+   "blob_is_HEAD_tree_entry": true,
+   "hits_by_rule": {
+    "PY_TRACEBACK": 20
+   },
+   "exception_entries": 1,
+   "exception_sha256_matches_raw": true,
+   "exception_rules": [
+    "PY_TRACEBACK"
+   ],
+   "exception_owner_decision": "PENDING_OWNER_DECISION",
+   "audit_sha256_matches_raw": true,
+   "proposal_sha256_matches_raw": true
+  },
+  {
+   "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-1/stderr.log",
+   "blob_sha1": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+   "raw_blob_sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+   "bytes": 3303,
+   "git_object_type": "blob",
+   "blob_is_HEAD_tree_entry": true,
+   "hits_by_rule": {
+    "PY_TRACEBACK": 20
+   },
+   "exception_entries": 1,
+   "exception_sha256_matches_raw": true,
+   "exception_rules": [
+    "PY_TRACEBACK"
+   ],
+   "exception_owner_decision": "PENDING_OWNER_DECISION",
+   "audit_sha256_matches_raw": true,
+   "proposal_sha256_matches_raw": true
+  },
+  {
+   "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-2/stderr.log",
+   "blob_sha1": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+   "raw_blob_sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+   "bytes": 3303,
+   "git_object_type": "blob",
+   "blob_is_HEAD_tree_entry": true,
+   "hits_by_rule": {
+    "PY_TRACEBACK": 20
+   },
+   "exception_entries": 1,
+   "exception_sha256_matches_raw": true,
+   "exception_rules": [
+    "PY_TRACEBACK"
+   ],
+   "exception_owner_decision": "PENDING_OWNER_DECISION",
+   "audit_sha256_matches_raw": true,
+   "proposal_sha256_matches_raw": true
+  },
+  {
+   "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-3/stderr.log",
+   "blob_sha1": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+   "raw_blob_sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+   "bytes": 3303,
+   "git_object_type": "blob",
+   "blob_is_HEAD_tree_entry": true,
+   "hits_by_rule": {
+    "PY_TRACEBACK": 20
+   },
+   "exception_entries": 1,
+   "exception_sha256_matches_raw": true,
+   "exception_rules": [
+    "PY_TRACEBACK"
+   ],
+   "exception_owner_decision": "PENDING_OWNER_DECISION",
+   "audit_sha256_matches_raw": true,
+   "proposal_sha256_matches_raw": true
+  },
+  {
+   "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-4/stderr.log",
+   "blob_sha1": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+   "raw_blob_sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+   "bytes": 3303,
+   "git_object_type": "blob",
+   "blob_is_HEAD_tree_entry": true,
+   "hits_by_rule": {
+    "PY_TRACEBACK": 20
+   },
+   "exception_entries": 1,
+   "exception_sha256_matches_raw": true,
+   "exception_rules": [
+    "PY_TRACEBACK"
+   ],
+   "exception_owner_decision": "PENDING_OWNER_DECISION",
+   "audit_sha256_matches_raw": true,
+   "proposal_sha256_matches_raw": true
+  },
+  {
+   "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/e2e/candidate-98072b993/tier_c_offline/attempt-5/stderr.log",
+   "blob_sha1": "6d0f7e1eb6a9cd68f0ead443434b9d2ec292ad41",
+   "raw_blob_sha256": "c23dcfdc469e9fe8dbdd8ff71097dba7361d3456d5f0acf17286e938e6840fd2",
+   "bytes": 3303,
+   "git_object_type": "blob",
+   "blob_is_HEAD_tree_entry": true,
+   "hits_by_rule": {
+    "PY_TRACEBACK": 20
+   },
+   "exception_entries": 1,
+   "exception_sha256_matches_raw": true,
+   "exception_rules": [
+    "PY_TRACEBACK"
+   ],
+   "exception_owner_decision": "PENDING_OWNER_DECISION",
+   "audit_sha256_matches_raw": true,
+   "proposal_sha256_matches_raw": true
+  },
+  {
+   "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/receipts/full_t3_7f2291fc7.log",
+   "blob_sha1": "7695d497e9c32db3615ac1c300ab91ee09b240b6",
+   "raw_blob_sha256": "3e38fd402129cba003b4a0b1b0d253c9f9c35ee4ab8b36fbb2fc75c4331c5e61",
+   "bytes": 102360,
+   "git_object_type": "blob",
+   "blob_is_HEAD_tree_entry": true,
+   "hits_by_rule": {
+    "PY_TRACEBACK": 20
+   },
+   "exception_entries": 1,
+   "exception_sha256_matches_raw": true,
+   "exception_rules": [
+    "PY_TRACEBACK"
+   ],
+   "exception_owner_decision": "PENDING_OWNER_DECISION",
+   "audit_sha256_matches_raw": true,
+   "proposal_sha256_matches_raw": true
+  },
+  {
+   "path": "docs/evaluation/geometry/runs/optimized-engine-final-runtime-closure/receipts/full_t3_7f2291fc7_INVALID_isolated_venv_deleted_mid_run.log",
+   "blob_sha1": "adc1a36e1f0d716027723cd58957ba2a6f64bf5a",
+   "raw_blob_sha256": "2c95dbfd10e97268f1b63bf159d7879030e47bc8dc6dea0ab6ea7218765cdb27",
+   "bytes": 230783,
+   "git_object_type": "blob",
+   "blob_is_HEAD_tree_entry": true,
+   "hits_by_rule": {
+    "PY_TRACEBACK": 20
+   },
+   "exception_entries": 1,
+   "exception_sha256_matches_raw": true,
+   "exception_rules": [
+    "PY_TRACEBACK"
+   ],
+   "exception_owner_decision": "PENDING_OWNER_DECISION",
+   "audit_sha256_matches_raw": true,
+   "proposal_sha256_matches_raw": true
+  },
+  {
+   "path": "docs/evaluation/geometry/runs/optimized-engine-production-hardening/receipts/full_t3_176c70cda.log",
+   "blob_sha1": "4f7e019096048a945e13400f9037a932eeb94b31",
+   "raw_blob_sha256": "0b316bd67b6cc796373716ced2f9eb82cc9fe302214a806254fa306d41920614",
+   "bytes": 100934,
+   "git_object_type": "blob",
+   "blob_is_HEAD_tree_entry": true,
+   "hits_by_rule": {
+    "PY_TRACEBACK": 20
+   },
+   "exception_entries": 1,
+   "exception_sha256_matches_raw": true,
+   "exception_rules": [
+    "PY_TRACEBACK"
+   ],
+   "exception_owner_decision": "PENDING_OWNER_DECISION",
+   "audit_sha256_matches_raw": true,
+   "proposal_sha256_matches_raw": true
+  }
+ ]
+}

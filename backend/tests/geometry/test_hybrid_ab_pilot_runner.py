@@ -211,22 +211,17 @@ def test_live_gate_requires_explicit_matching_approval_before_transport(monkeypa
         P.live_provider(P.PilotMode.SMOKE_AB, None)
 
 
-def test_approved_live_factory_uses_existing_transport_without_network(monkeypatch, tmp_path):
+def test_approved_live_factory_refuses_cloud_runtime_when_retired(monkeypatch, tmp_path):
     from app.ai import function_calling as fc
+    assert not hasattr(fc, "live_transport")
     monkeypatch.setenv("ALLOW_LIVE_AI", "1")
     monkeypatch.setenv("GEMINI_API_KEY", "fake-test-key")
-    received = {}
-    def factory(api_key, model=None, timeout_seconds=60):
-        received.update(key=api_key, model=model, timeout=timeout_seconds)
-        return lambda payload: {"fake": True}
-    monkeypatch.setattr(fc, "live_transport", factory)
     identity = P.measurement_identity(P.load_locked_inputs(P.PilotMode.SMOKE_AB), P.CAPS[P.PilotMode.SMOKE_AB])
     monkeypatch.setattr(P, "frozen_identity", lambda mode: identity)
     approval = tmp_path / "approval.json"
     approval.write_text(json.dumps({"decision": "HUMAN_APPROVED_LIVE_EXECUTION", "identity": identity}), encoding="utf8")
-    provider = P.live_provider(P.PilotMode.SMOKE_AB, approval)
-    assert provider.send("A", {}, 60) == {"fake": True}
-    assert received == {"key": "fake-test-key", "model": "gemini-2.5-flash", "timeout": 60}
+    with pytest.raises(P.PilotStopped, match="retired"):
+        P.live_provider(P.PilotMode.SMOKE_AB, approval)
 
 
 def test_redaction_handles_secret_in_json_keys_before_writing(tmp_path):
@@ -548,18 +543,23 @@ def test_sealed_geometry_units_and_checker_obligations_are_enforced(defect):
 
 @pytest.mark.parametrize("leak", [False, True])
 def test_real_transport_http_error_preserves_redacted_body_status_and_known_usage(tmp_path, monkeypatch, leak):
-    import httpx
-    from app.ai.function_calling import live_transport
-    monkeypatch.setenv("ALLOW_LIVE_AI", "1")
+    class _FakeHTTPError(RuntimeError):
+        def __init__(self, status_code: int, body: dict) -> None:
+            super().__init__(f"HTTP {status_code}")
+            self.status_code = status_code
+            self.body = body
+
     body = Fake().send("B", {}, 60)
     body["error"] = {"code": 429, "message": "fake-key must be redacted" if leak else "fake HTTP limit"}
-    monkeypatch.setattr(httpx, "post", lambda *a, **k: httpx.Response(429, json=body))
+
     class MockHTTPProvider:
         is_live = False
         calls = 0
+
         def send(self, arm, payload, timeout_seconds):
             self.calls += 1
-            return live_transport("fake-key", timeout_seconds=timeout_seconds)(payload)
+            raise _FakeHTTPError(429, body)
+
     fake = MockHTTPProvider()
     result = P.run_pilot(P.PilotMode.SMOKE_AB, fake, tmp_path, secrets=("fake-key",))
     assert len(result["rows"]) == fake.calls == 1

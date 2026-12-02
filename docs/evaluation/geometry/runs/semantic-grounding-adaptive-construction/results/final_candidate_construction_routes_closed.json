@@ -1,0 +1,7 @@
+{
+  "schema": "axo-phase12-construction-routes-closed/1",
+  "config": "CANDIDATE_CONFIGURATION.env (AXO_CONSTRUCTION_ROUTES=off)",
+  "mounted_construction_paths": [],
+  "post_status": {"/api/construction/plan": 404, "/api/construction/analyze-text": 404, "/api/construction/step/select": 404},
+  "method": "in-process TestClient, throwaway SQLite, ALLOW_LIVE_AI=0, no Gemini key"
+}

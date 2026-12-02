@@ -1,0 +1,9 @@
+{
+  "schema": "axo-ip3-contamination-audit/1",
+  "exposed_corpora_checked": 8,
+  "unique_exposed_texts_indexed": 761,
+  "ip3_total_cases": 188,
+  "ip3_internal_duplicates": 0,
+  "ip3_exact_exposed_overlaps": 0,
+  "status": "CLEAN_ZERO_EXACT_OVERLAP"
+}

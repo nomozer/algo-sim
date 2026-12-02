@@ -1142,3 +1142,8 @@ def feedback_status_endpoint(
     actor, owner_scope = _require_step_editor_actor(db, algosim_session)
     effective_scope = None if actor.role == "admin" else owner_scope
     return get_feedback_system_status(db, owner_scope=effective_scope)
+
+
+from app.simulation.construction.router import router as construction_router  # noqa: E402
+
+router.include_router(construction_router)

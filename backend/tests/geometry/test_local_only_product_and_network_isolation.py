@@ -87,7 +87,7 @@ def _cleanup_runtime():
 
 def test_default_route_remains_live_and_general_cutover_is_gated(monkeypatch):
     monkeypatch.delenv("HYBRID_ROUTE_MODE", raising=False)
-    assert M.hybrid_route_mode() == "live"
+    assert M.hybrid_route_mode() == "local-only-scoped"
     from tests.cache_policy import assert_cache_policy_at_least
     assert_cache_policy_at_least(145)
 
@@ -226,9 +226,7 @@ def test_local_only_scoped_network_isolation_and_cloud_vision_block(monkeypatch)
 
 
 def test_local_shadow_mode_keeps_live_authoritative(monkeypatch):
-    import json
-    from app.ai.local_geometry_parser import parse_geometry_problem_locally
-    from app.ai.typed_fact_next_extraction import to_wire_typed_fact_next_v2
+    assert not hasattr(HO, "_live_provider_transport")
 
     monkeypatch.setenv("HYBRID_ROUTE_MODE", "local-shadow")
     monkeypatch.setenv("ALLOW_LIVE_AI", "1")
@@ -238,21 +236,13 @@ def test_local_shadow_mode_keeps_live_authoritative(monkeypatch):
         "Cho hình chóp S.ABC có đáy ABC là tam giác đều cạnh a, "
         "SA vuông góc với (ABC) và SA=2a. Tính thể tích khối chóp S.ABC."
     )
-    canon = parse_geometry_problem_locally(txt).payload
-    assert canon is not None
-    wire_dict = to_wire_typed_fact_next_v2(canon)
-    gemini_http_envelope = {
-        "candidates": [{"content": {"parts": [{"text": json.dumps(wire_dict, ensure_ascii=False)}]}}]
-    }
-    monkeypatch.setattr(HO, "_live_provider_transport", lambda *a, **kw: (lambda req: gemini_http_envelope))
     client = route_client(M.app)
     r = client.post("/api/analyze", json={"input": {"type": "text", "content": txt}})
-    assert r.status_code == 200
+    assert r.status_code == 503
     body = r.json()
-    assert body["route_d"]["status"] == "SERVED"
-    assert body["route_d"]["answers"]["q1"] == "a³√3/6"
-    assert body["route_d"]["local_shadow"]["slm_status"] == "SERVED"
-    assert body["route_d"]["local_shadow"]["agreed_with_live"] is True
+    assert body["reason_code"] == "INVALID_HYBRID_ROUTE_MODE"
+    assert body["failure_kind"] == "INFRASTRUCTURE_FAILURE"
+    assert "fake-shadow-key" not in r.text
 
 
 def test_all_10_vietnamese_ux_states_clean():

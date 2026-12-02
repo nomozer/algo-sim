@@ -109,8 +109,8 @@ def test_two_option_groups_in_one_region_ask_the_learner_to_choose(monkeypatch):
     try:
         chosen = _prepare(monkeypatch, sig, sel="page~band-2")
         assert chosen["status"] != "needs_selection"
-    except U.LiveVisionDisabledError:
-        pass                                   # the chosen band went on to reading (OCR stubbed off, live vision off)
+    except U.LocalOnlyCloudVisionDisabledError:
+        pass                                   # the chosen band went on to reading (OCR stubbed off, cloud vision retired)
     assert cut == [(0, 700, 1200, 1400)]       # exactly the chosen problem's band, nothing of the other
 
 
@@ -121,12 +121,12 @@ def test_side_by_side_groups_ask_for_a_tighter_photo_never_send_the_page(monkeyp
 
 
 def test_one_problem_with_one_option_group_is_not_interrupted(monkeypatch):
-    from app.ingestion.unified_input import LiveVisionDisabledError
+    from app.ingestion.unified_input import LocalOnlyCloudVisionDisabledError
     sig = {"headers": 1, "option_groups": 1, "groups": [], "bands": None, "height": 1400}
     try:
         r = _prepare(monkeypatch, sig)
-    except LiveVisionDisabledError:
-        return                     # passed segmentation and reached the reading step (OCR stubbed off, live vision off)
+    except LocalOnlyCloudVisionDisabledError:
+        return                     # passed segmentation and reached the reading step (OCR stubbed off, cloud vision retired)
     assert r["reason_code"] not in ("AMBIGUOUS_PROBLEM_BOUNDARIES",) and not any("~band-" in c["candidate_id"] for c in r["candidates"])
 
 

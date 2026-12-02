@@ -136,36 +136,21 @@ def _bam(x: str) -> str:
 def skill_fingerprint() -> dict:
     """Vân tay prompt — ĐO THỨ TIẾN TRÌNH ĐANG GIỮ, không phải thứ trên đĩa.
 
-    ─── VÌ SAO PHÂN BIỆT NÀY LÀ TOÀN BỘ GIÁ TRỊ CỦA HÀM ────────────────────
-
-    `gemini.load_skill()` cache nội dung `.md` **trong tiến trình**. Sửa một
-    prompt rồi gửi đề mà quên restart thì backend vẫn gửi cho LLM bản CŨ, và
-    không gì báo. `runtime_doctor` trước bản này chỉ *cảnh báo bằng lời* về ca
-    ấy — nó so `git_sha`, `CACHE_VERSION`, catalog hash, và cả ba đều KHỚP khi
-    prompt cũ đang được dùng, vì cả ba đều không đọc file `.md` nào.
-
-    Nếu hàm này đọc lại file trên đĩa để băm, nó sẽ báo "khớp" trong đúng cái ca
-    nó sinh ra để bắt. Nên:
+    `skill_loader.load_skill()` cache nội dung `.md` **trong tiến trình**. Sửa một
+    prompt mà quên restart thì tiến trình vẫn giữ bản cũ:
 
         tren_dia    băm MỌI file `skills/*.md` hiện có
-        da_nap      băm nội dung `_skill_cache` — thứ THẬT SỰ gửi đi
+        da_nap      băm nội dung `_skill_cache` — thứ TIẾN TRÌNH ĐANG GIỮ
         cu          skill nào đã nạp mà khác đĩa  ⇒ CẦN RESTART
-
-    `da_nap` rỗng ở một tiến trình vừa khởi động là ĐÚNG, không phải lỗi: chưa
-    lượt nào chạy thì chưa prompt nào bị giữ, và khi ấy không có gì cũ được.
-
-    `grammar_card` đi kèm vì nó cũng là bề mặt prompt: nó SINH TỪ `contract.py`
-    và ghép vào user message, nên đổi một model Pydantic là đổi thứ LLM đọc —
-    mà không file `.md` nào bị sửa. Đó là ca dễ quên nhất.
     """
-    from app.ai import gemini
+    from app.ai import skill_loader
 
     tren_dia = {
         f.stem: _bam(f.read_text(encoding="utf-8"))
-        for f in sorted(gemini.SKILLS_DIR.glob("*.md"))
+        for f in sorted(skill_loader.SKILLS_DIR.glob("*.md"))
     }
     da_nap = {ten: _bam(noi_dung)
-              for ten, noi_dung in sorted(gemini._skill_cache.items())}
+              for ten, noi_dung in sorted(skill_loader._skill_cache.items())}
     cu = sorted(t for t, h in da_nap.items() if tren_dia.get(t) != h)
 
     try:
@@ -260,6 +245,44 @@ def semantic_environment_fingerprint() -> dict:
     def _bam_json(x) -> str:
         return _bam(json.dumps(x, ensure_ascii=False, sort_keys=True))
 
+    from app.ai.local_slm_runtime import (
+        compute_model1_semantic_fingerprint,
+        resolve_local_slm_model_spec,
+    )
+
+    m1_spec = resolve_local_slm_model_spec(os.getenv("LOCAL_SLM_MODEL") or "v9-active")
+    m1_semantic_fp = compute_model1_semantic_fingerprint(force_recompute=True)
+
+    dyn_surface: dict[str, str] = {"mode": "off", "advisor_mode": "off", "integration_version": "none"}
+    try:
+        from app.simulation.construction.integration import (
+            INTEGRATION_ADAPTER_VERSION,
+            resolve_dynamic_construction_mode,
+        )
+        from app.simulation.construction.model2_advisor import resolve_model2_advisor_mode
+        from app.simulation.construction.policy import (
+            DEFAULT_SEARCH_ENGINE,
+            SEARCH_ENGINES,
+            operator_contract_hash,
+            trained_policy_cache_identity,
+        )
+
+        eff_dyn_mode = resolve_dynamic_construction_mode()
+        eff_adv_mode = resolve_model2_advisor_mode() if eff_dyn_mode != "off" else "off"
+        eff_engine = (os.getenv("AXO_CONSTRUCTION_SEARCH_ENGINE") or DEFAULT_SEARCH_ENGINE).strip().lower()
+        if eff_engine not in SEARCH_ENGINES:
+            eff_engine = DEFAULT_SEARCH_ENGINE
+        dyn_surface = {
+            "mode": eff_dyn_mode,
+            "advisor_mode": eff_adv_mode,
+            "search_engine": eff_engine,
+            "trained_policy_identity": trained_policy_cache_identity() if eff_dyn_mode != "off" else "",
+            "integration_version": INTEGRATION_ADAPTER_VERSION,
+            "operator_contract_hash": operator_contract_hash(),
+        }
+    except ImportError:
+        pass
+
     hybrid_surface = {
         "registry_version": registry.REGISTRY_VERSION,
         "planner_version": planner.PLANNER_VERSION,
@@ -270,6 +293,9 @@ def semantic_environment_fingerprint() -> dict:
         "local_parser_version": LOCAL_GEOMETRY_PARSER_VERSION,
         "adaptive_router_version": ADAPTIVE_INPUT_ROUTER_VERSION,
         "trig_construction_certificate_version": TRIG_CONSTRUCTION_CERTIFICATE_VERSION,
+        "model1_semantic_fingerprint": m1_semantic_fp,
+        "model1_default_sha256": m1_spec.sha256,
+        "dynamic_construction_surface": dyn_surface,
     }
 
     return {
@@ -280,6 +306,8 @@ def semantic_environment_fingerprint() -> dict:
         "analyze_schema": _bam_json([analyze_schema_for("hinh_hoc")]),
         "capability": stable_capability_hash(),
         "typed_fact_next_surface": typed_fact_next_surface_fingerprint(),
+        "model1_semantic_fingerprint": m1_semantic_fp,
+        "dynamic_construction_surface": _bam_json(dyn_surface),
         "hybrid_route_surface": _bam_json(hybrid_surface),
     }
 
@@ -325,7 +353,7 @@ def runtime_identity() -> dict:
         "stable_capability_hash": stable_capability_hash(),
         "skills": skill_fingerprint(),
         "semantic_telemetry": os.getenv("SEMANTIC_TELEMETRY", "0"),
-        "gemini_model": os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
+        "local_slm_model": hybrid_rt.get("local_slm_model_key") or "qwen3-0.6b-axo-v9-q4_k_m",
         "dev_reload": os.getenv("DEV_RELOAD", "0"),
         "simulation_id": "generic.semantic_program",
         "expressions": sorted(kn["bieu_thuc"]),

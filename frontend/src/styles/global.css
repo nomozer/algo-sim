@@ -9319,7 +9319,8 @@ body:has(.app-root.la-tap-trung) {
   align-items: center;
   gap: 8px;
   min-width: 0;
-  flex-shrink: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
 }
 
 .axo-brand {
@@ -20596,9 +20597,9 @@ body:has(.app-root.la-tap-trung) {
   }
 
   .ws-axo-header .ws-tab-add-btn {
-    width: 26px;
-    height: 26px;
-    min-height: 26px;
+    width: 32px;
+    height: 32px;
+    min-height: 32px;
     padding: 0;
   }
 
@@ -20821,9 +20822,9 @@ body:has(.app-root.la-tap-trung) {
   }
 
   .ws-axo-header .ws-tab-add-btn {
-    width: 26px;
-    height: 26px;
-    min-height: 26px;
+    width: 32px;
+    height: 32px;
+    min-height: 32px;
     padding: 0;
   }
 

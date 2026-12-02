@@ -33,6 +33,8 @@ import { recoverCatalogScene3D } from "../data/offline-catalog";
 import { GEOMETRY_SAMPLES } from "../data/geometry-samples";
 import { HomeView } from "./HomeView";
 import { ShareSimulationDialog } from "./ShareSimulationDialog";
+import { ConstructionPlanSwitcher } from "./ConstructionPlanSwitcher";
+import { extractValidAlternativePlans, type VerifiedAlternativePlan } from "../simulations/domains/geometry/construction-plan-bundle";
 import {
   IconCheck,
   IconClose,
@@ -252,6 +254,7 @@ export function AxoWorkspaceV62({
   onFocus,
   hybrid,
   routeDSimulation,
+  alternativePlans,
   initialStep,
   initialSelectedId = null,
   initialDockCollapsed,
@@ -272,6 +275,7 @@ export function AxoWorkspaceV62({
   onFocus?: (selectedId: string | null, action: string) => void;
   hybrid?: HybridPreviewView | null;
   routeDSimulation?: RouteDSimulationSummary | null;
+  alternativePlans?: VerifiedAlternativePlan[] | null;
   initialStep?: number;
   initialSelectedId?: string | null;
   initialDockCollapsed?: boolean;
@@ -402,7 +406,18 @@ export function AxoWorkspaceV62({
   const hasActiveEditedScene = Boolean(
     !readOnlyShared && editedSceneState && editedSceneState.sessionId === activeEditSessionId,
   );
-  const sceneKhung = hasActiveEditedScene ? editedSceneState!.scene : propSceneKhung;
+  const validPlans = useMemo(
+    () => extractValidAlternativePlans(alternativePlans),
+    [alternativePlans],
+  );
+  const [activePlanIndex, setActivePlanIndex] = useState(0);
+  const pendingPlanStepResetRef = useRef(false);
+  useEffect(() => {
+    setActivePlanIndex(0);
+  }, [propSceneKhung, alternativePlans]);
+  const sceneKhung = hasActiveEditedScene
+    ? editedSceneState!.scene
+    : (validPlans[activePlanIndex]?.scene3d ?? propSceneKhung);
   const activeStepOverrides = readOnlyShared
     ? (sharedMeta?.stepOverrides ?? {})
     : hasActiveEditedScene
@@ -1129,6 +1144,14 @@ export function AxoWorkspaceV62({
       return { ...prevState, current_step: anchored, selected_id: nextSelected };
     });
   };
+
+  useEffect(() => {
+    if (!pendingPlanStepResetRef.current) return;
+    pendingPlanStepResetRef.current = false;
+    const firstAnchor = dsBuoc[0]?.anchor ?? anchorOfGeometryStep(day, 0);
+    setTt((prevState) => ({ ...prevState, current_step: firstAnchor, selected_id: null }));
+    setDangPhat(false);
+  }, [activePlanIndex, dsBuoc, day]);
 
   useEffect(() => {
     if (!dangPhat) return undefined;
@@ -3489,6 +3512,22 @@ export function AxoWorkspaceV62({
                   {`Bước ${buocHinh + 1}/${tong}`}
                 </span>
               </div>
+              {!hasActiveEditedScene && validPlans.length >= 2 && (
+                <div style={{ padding: "4px 0 8px 0" }}>
+                  <ConstructionPlanSwitcher
+                    plans={validPlans}
+                    activePlanIndex={activePlanIndex}
+                    onSelectPlan={(idx) => {
+                      pendingPlanStepResetRef.current = true;
+                      setActivePlanIndex(idx);
+                      setTt((prevState) => ({ ...prevState, current_step: 0, selected_id: null }));
+                      setDangPhat(false);
+                      setExpandedEvidenceStep(null);
+                    }}
+                    compact
+                  />
+                </div>
+              )}
                 <>
                   <ul
                     ref={stepsListRef}
@@ -4515,6 +4554,10 @@ export function SimulationWorkspace() {
         routeDSimulation={
           (active.envelope as { route_d_simulation?: RouteDSimulationSummary | null })
             .route_d_simulation
+        }
+        alternativePlans={
+          (active.envelope as { alternative_plans?: VerifiedAlternativePlan[] | null })
+            .alternative_plans ?? null
         }
       />
     );
