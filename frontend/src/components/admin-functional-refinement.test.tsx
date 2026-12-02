@@ -293,11 +293,11 @@ describe("AdminWorkspaceView — Functional Refinement & Honesty Gates", () => {
     const src = readFileSync(
       new URL("./AdminWorkspaceView.tsx", import.meta.url),
       "utf8",
-    );
+    ).replace(/\r\n/g, "\n");
     const css = readFileSync(
       new URL("../styles/global.css", import.meta.url),
       "utf8",
-    );
+    ).replace(/\r\n/g, "\n");
     expect(src).not.toContain("fallback to local update in offline preview");
     expect(src).not.toContain("fallback in offline preview");
     expect(src).not.toContain("ignore in offline preview");
@@ -320,11 +320,11 @@ describe("AdminWorkspaceView — Functional Refinement & Honesty Gates", () => {
     const shellBaseCss = readFileSync(
       new URL("../styles/shell-base.css", import.meta.url),
       "utf8",
-    );
+    ).replace(/\r\n/g, "\n");
     const accModalSrc = readFileSync(
       new URL("./AccountSettingsModal.tsx", import.meta.url),
       "utf8",
-    );
+    ).replace(/\r\n/g, "\n");
     // Delete refinement + strict design preservation for Quota & Details & Account Settings & Search/Filter & Toast
     expect(src).not.toContain("Phạm vi đối tượng");
     expect(src).not.toContain("siêu dữ liệu hồ sơ");
@@ -456,7 +456,7 @@ describe("AdminWorkspaceView — Functional Refinement & Honesty Gates", () => {
     expect(scope.eligibleActivation.map((u) => u.id)).toEqual([2]);
 
     // Honest CSV download initiation wording + explicit activation buttons + SR unread semantics
-    const src = readFileSync(new URL("./AdminWorkspaceView.tsx", import.meta.url), "utf8");
+    const src = readFileSync(new URL("./AdminWorkspaceView.tsx", import.meta.url), "utf8").replace(/\r\n/g, "\n");
     const css = readFileSync(new URL("../styles/global.css", import.meta.url), "utf8").replace(/\r\n/g, "\n");
     expect(src).toContain("Đã bắt đầu tải xuống tệp");
     expect(src).toContain('id="btn-bulk-result-send-activation"');
