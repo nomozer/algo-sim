@@ -12,6 +12,7 @@ Weights are frozen at load time (no online learning). Training is offline in
 """
 from __future__ import annotations
 
+import collections
 import hashlib
 import json
 import math
@@ -21,6 +22,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from app.simulation.geometry import exact as E
 from app.simulation.geometry import measure as MS
 from app.simulation.geometry import metric as M
 
@@ -438,6 +440,538 @@ def action_id(cand: dict[str, Any]) -> str:
     raw = f"{cand['operator_id']}|{sorted((k, str(v)) for k, v in cand['inputs'].items())}|{cand.get('pending_id')}"
     return "act_" + hashlib.sha256(raw.encode("utf-8")).hexdigest()[:12]
 
+# ---------------------------------------------------------------------------------------------
+# V2 NextGen Feature Schema (`construction-policy-features/2`, 133-dim & validated subsets)
+# ---------------------------------------------------------------------------------------------
+
+POLICY_FEATURE_SCHEMA_V2 = "construction-policy-features/2"
+V2_OPERATOR_IDS: tuple[str, ...] = CYCLE3_OPERATOR_IDS
+V2_OP_CATEGORIES: tuple[str, ...] = tuple(sorted({s.category for s in OPERATOR_SPECS.values()}))
+V2_GOAL_KINDS: tuple[str, ...] = CYCLE3_GOAL_KINDS
+V2_WITNESS_RELATIONS: tuple[str, ...] = tuple(
+    sorted(
+        set(WITNESS_RELATIONS)
+        | {
+            "inscribed_sphere_witness",
+            "sphere_plane_circle_witness",
+            "sphere_plane_tangent_witness",
+            "curved_section_witness",
+        }
+    )
+)
+
+V2_GOAL_REL_CONTRACTS: dict[str, frozenset[str]] = {
+    "point_distance": frozenset(),
+    "segment_length": frozenset(),
+    "distance_point_line": frozenset({"perp_point_line_witness"}),
+    "distance_point_plane": frozenset({"perp_point_plane_witness", "perp_line_plane"}),
+    "distance_line_plane": frozenset({"distance_transfer_line_to_point", "perp_point_plane_witness"}),
+    "distance_planes": frozenset({"perp_point_plane_witness", "perp_line_plane"}),
+    "distance_skew_lines": frozenset({"common_perpendicular_witness", "parallel_line_plane", "perp_point_plane_witness"}),
+    "angle_lines": frozenset({"parallel_lines", "intersecting_lines_witness"}),
+    "angle_line_plane": frozenset({"line_plane_intersection_witness", "perp_point_plane_witness", "line_plane_projection_witness"}),
+    "angle_plane_plane": frozenset({"planes_intersection_line", "dihedral_linear_angle_witness", "perp_point_line_witness"}),
+    "polygon_area": frozenset(),
+    "solid_volume": frozenset({"perp_point_plane_witness"}),
+    "construct_section": frozenset({"section_of_solid_plane"}),
+    "section_area": frozenset({"section_of_solid_plane"}),
+    "circumscribed_sphere_radius": frozenset({"triangle_circumcenter_witness", "perp_line_plane", "circumscribed_sphere_witness"}),
+    "circumscribed_sphere_surface_area": frozenset({"triangle_circumcenter_witness", "perp_line_plane", "circumscribed_sphere_witness"}),
+    "circumscribed_sphere_volume": frozenset({"triangle_circumcenter_witness", "perp_line_plane", "circumscribed_sphere_witness"}),
+    "inscribed_sphere_radius": frozenset({"inscribed_sphere_witness"}),
+    "inscribed_sphere_surface_area": frozenset({"inscribed_sphere_witness"}),
+    "inscribed_sphere_volume": frozenset({"inscribed_sphere_witness"}),
+    "sphere_plane_section_radius": frozenset({"sphere_plane_circle_witness"}),
+    "sphere_plane_section_area": frozenset({"sphere_plane_circle_witness"}),
+    "sphere_plane_section_circumference": frozenset({"sphere_plane_circle_witness"}),
+    "construct_sphere_plane_circle": frozenset({"sphere_plane_circle_witness"}),
+    "sphere_plane_tangent_point": frozenset({"sphere_plane_tangent_witness", "perp_point_plane_witness"}),
+    "curved_section_area": frozenset({"curved_section_witness"}),
+    "construct_curved_section": frozenset({"curved_section_witness"}),
+    "construct_intersection_line": frozenset({"planes_intersection_line"}),
+    "construct_point": frozenset(),
+    "unsupported_goal": frozenset(),
+}
+
+V2_BASE_CAND_SCALARS: tuple[str, ...] = (
+    "origin_aux",
+    "is_pending",
+    "n_inputs",
+    "inputs_goal_operand",
+    "inputs_goal_operand_frac",
+    "inputs_from_aux",
+    "inputs_from_derived",
+    "inputs_from_last_step",
+    "op_uses_in_lineage",
+)
+V2_STATE_SCALARS: tuple[str, ...] = (
+    "depth",
+    "aux_count",
+    "pending_count",
+    "unmet_goals",
+    "goal_count",
+    "state_heuristic",
+    "log_siblings",
+)
+V2_G1_NAMES: tuple[str, ...] = (
+    "g1_all_inputs_goal_operand",
+    "g1_cand_rel_overlaps_unmet_goal",
+    "g1_inputs_on_target_plane_frac",
+    "g1_inputs_on_target_line_frac",
+    "g1_inputs_already_perp_goal",
+    "g1_apex_base_bridge_binding",
+)
+V2_G2_NAMES: tuple[str, ...] = (
+    "g2_bound_inputs_perp_degree",
+    "g2_bound_inputs_incidence_degree",
+    "g2_inputs_pairwise_related",
+    "g2_inputs_canonical_use_count",
+    "g2_novel_rel_for_inputs",
+    "g2_same_op_sibling_count",
+    "g2_bound_inputs_rel_degree",
+    "g2_slot0_rel_deg_diff",
+    "g2_slot0_perp_deg_diff",
+    "g2_slot0_perp_lp_diff",
+    "g2_slot0_on_plane_diff",
+)
+V2_G3_NAMES: tuple[str, ...] = (
+    "g3_inputs_max_birth_depth",
+    "g3_inputs_mean_birth_depth",
+    "g3_top_pending_exact_match",
+    "g3_canonical_input_tuple_unseen",
+    "g3_inputs_share_derived_parent",
+    "g3_slot0_birth_depth_diff",
+)
+V2_G4_NAMES: tuple[str, ...] = (
+    "g4_op_estimated_cost_norm",
+    "g4_aux_budget_impact",
+    "g4_remaining_depth_frac",
+    "g4_uniform_sibling_prior",
+    "g4_shared_unmet_goals_count",
+    "g4_unmet_goals_ratio",
+)
+
+V2_FEATURE_NAMES: tuple[str, ...] = (
+    *(f"op={o}" for o in V2_OPERATOR_IDS),
+    *(f"cat={c}" for c in V2_OP_CATEGORIES),
+    *(f"goal={g}" for g in V2_GOAL_KINDS),
+    *V2_BASE_CAND_SCALARS,
+    *V2_STATE_SCALARS,
+    *(f"rel={r}" for r in V2_WITNESS_RELATIONS),
+    *V2_G1_NAMES,
+    *V2_G2_NAMES,
+    *V2_G3_NAMES,
+    *V2_G4_NAMES,
+)
+V2_FEATURE_DIM = len(V2_FEATURE_NAMES)
+V2_FEATURE_INDEX: dict[str, int] = {name: i for i, name in enumerate(V2_FEATURE_NAMES)}
+
+_V2_OP_IDX: dict[str, int] = {o: i for i, o in enumerate(V2_OPERATOR_IDS)}
+_V2_CAT_IDX: dict[str, int] = {c: i for i, c in enumerate(V2_OP_CATEGORIES)}
+_V2_GK_IDX: dict[str, int] = {g: i for i, g in enumerate(V2_GOAL_KINDS)}
+_V2_REL_IDX: dict[str, int] = {r: i for i, r in enumerate(V2_WITNESS_RELATIONS)}
+_V2_CAT_OFF = len(V2_OPERATOR_IDS)
+_V2_GK_OFF = _V2_CAT_OFF + len(V2_OP_CATEGORIES)
+_V2_BASE_PREFIX_LEN = _V2_GK_OFF + len(V2_GOAL_KINDS)
+_V2_STATE_SCALAR_IDX = _V2_BASE_PREFIX_LEN + len(V2_BASE_CAND_SCALARS)
+_V2_REL_BASE_IDX = _V2_STATE_SCALAR_IDX + len(V2_STATE_SCALARS)
+_V2_G1_BASE = _V2_REL_BASE_IDX + len(V2_WITNESS_RELATIONS)
+_V2_G2_BASE = _V2_G1_BASE + len(V2_G1_NAMES)
+_V2_G3_BASE = _V2_G2_BASE + len(V2_G2_NAMES)
+_V2_G4_BASE = _V2_G3_BASE + len(V2_G3_NAMES)
+
+
+def operator_contract_hash_v2() -> str:
+    """Identity of Cycle 3 / V2 33-operator, 30-goal action space."""
+    payload = {
+        "operators": [
+            [oid, OPERATOR_SPECS[oid].category, list(OPERATOR_SPECS[oid].input_types), list(OPERATOR_SPECS[oid].output_types)]
+            for oid in V2_OPERATOR_IDS
+        ],
+        "goal_kinds": list(V2_GOAL_KINDS),
+    }
+    return hashlib.sha256(json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()[:16]
+
+
+def _safe_plane_key_pts(pvals: list[Any]) -> str | None:
+    from .objects import canonical_plane_key
+
+    try:
+        return canonical_plane_key(E.Plane3.through(pvals[0], pvals[1], pvals[2]))
+    except Exception:
+        return None
+
+
+def _safe_line_key_pts(pvals: list[Any]) -> str | None:
+    from .objects import canonical_line_key
+
+    try:
+        return canonical_line_key(E.Line3.through(pvals[0], pvals[1]))
+    except Exception:
+        return None
+
+
+def _compute_v2_goal_targets(
+    state: Any,
+    chart_metric: M.Metric,
+    goals: tuple[GoalSpec, ...],
+    unmet_goals: list[GoalSpec],
+    pts: dict[str, Any],
+) -> tuple[frozenset[str], frozenset[str], frozenset[str]]:
+    objs = state.objects
+    resolve = state.resolve_alias
+    tpl: set[str] = set()
+    tln: set[str] = set()
+    urel: set[str] = set()
+    with M.using(chart_metric):
+        for ug in (unmet_goals or list(goals)):
+            urel.update(V2_GOAL_REL_CONTRACTS.get(ug.goal_kind, frozenset()))
+            for k in ("plane", "plane1", "plane2", "base"):
+                ref = ug.operands.get(k)
+                if isinstance(ref, str) and resolve(ref) in objs and objs[resolve(ref)].object_kind == "plane3":
+                    tpl.add(objs[resolve(ref)].canonical_geom_key)
+                elif isinstance(ref, (list, tuple)) and len(ref) >= 3:
+                    pvals = [pts.get(resolve(x)) for x in ref[:3] if isinstance(x, str)]
+                    if len(pvals) == 3 and all(p is not None for p in pvals):
+                        pk = _safe_plane_key_pts(pvals)
+                        if pk:
+                            tpl.add(pk)
+            for k in ("line", "line1", "line2"):
+                ref = ug.operands.get(k)
+                if isinstance(ref, str) and resolve(ref) in objs and objs[resolve(ref)].object_kind == "line3":
+                    tln.add(objs[resolve(ref)].canonical_geom_key)
+                elif isinstance(ref, (list, tuple)) and len(ref) == 2:
+                    pvals = [pts.get(resolve(x)) for x in ref if isinstance(x, str)]
+                    if len(pvals) == 2 and all(p is not None for p in pvals):
+                        lk = _safe_line_key_pts(pvals)
+                        if lk:
+                            tln.add(lk)
+    return frozenset(tpl), frozenset(tln), frozenset(urel)
+
+
+def _compute_v2_state_topology(
+    state: Any,
+    *,
+    need_nodes: bool = True,
+) -> dict[str, Any]:
+    objs = state.objects
+    resolve = state.resolve_alias
+    perp_deg: dict[str, int] = collections.Counter()
+    perp_lp_deg: dict[str, int] = collections.Counter()
+    inc_deg: dict[str, int] = collections.Counter()
+    rel_pairs_by_ck: dict[str, set[str]] = collections.defaultdict(set)
+    rel_kinds_by_ck: dict[str, set[str]] = collections.defaultdict(set)
+    on_plane_pairs: set[tuple[str, str]] = set()
+    on_line_pairs: set[tuple[str, str]] = set()
+    perp_pairs: set[tuple[str, str]] = set()
+    rel_kinds_present: set[str] = set()
+
+    for rk, rops in state.relations:
+        rel_kinds_present.add(rk)
+        for ok in rops:
+            rel_kinds_by_ck[ok].add(rk)
+        for i in range(len(rops)):
+            for j in range(i + 1, len(rops)):
+                rel_pairs_by_ck[rops[i]].add(rops[j])
+                rel_pairs_by_ck[rops[j]].add(rops[i])
+        if rk.startswith("perp_"):
+            for ok in rops:
+                perp_deg[ok] += 1
+            if rk == "perp_line_plane":
+                for ok in rops:
+                    perp_lp_deg[ok] += 1
+            if len(rops) >= 2:
+                perp_pairs.add((rops[0], rops[1]))
+                perp_pairs.add((rops[1], rops[0]))
+        if rk in ("point_on_line", "point_on_plane", "line_in_plane"):
+            for ok in rops:
+                inc_deg[ok] += 1
+            if rk in ("point_on_plane", "line_in_plane") and len(rops) >= 2:
+                on_plane_pairs.add((rops[0], rops[1]))
+            elif rk == "point_on_line" and len(rops) >= 2:
+                on_line_pairs.add((rops[0], rops[1]))
+    on_pl_deg = collections.Counter(ck for ck, _plk in on_plane_pairs)
+
+    node_depth_by_oid: dict[str, int] = {}
+    node_use_by_ck: dict[str, int] = collections.Counter()
+    seen_op_input_cks: set[tuple[str, tuple[str, ...]]] = set()
+    if need_nodes:
+        for nd in state.nodes:
+            nd_d = 0 if nd.node_type == "GIVEN" else max((node_depth_by_oid.get(i, 0) for i in nd.input_object_ids), default=0) + 1
+            for ooid in nd.output_objects:
+                node_depth_by_oid[ooid] = nd_d
+            if nd.node_type != "GIVEN" and nd.producing_operation_id:
+                in_cks_n = tuple(sorted(objs[resolve(i)].canonical_geom_key for i in nd.input_object_ids if resolve(i) in objs))
+                seen_op_input_cks.add((nd.producing_operation_id, in_cks_n))
+            for i in nd.input_object_ids:
+                ri = resolve(i)
+                if ri in objs:
+                    node_use_by_ck[objs[ri].canonical_geom_key] += 1
+
+    return {
+        "rel_kinds_present": rel_kinds_present,
+        "perp_deg": perp_deg,
+        "perp_lp_deg": perp_lp_deg,
+        "inc_deg": inc_deg,
+        "on_pl_deg": on_pl_deg,
+        "rel_pairs_by_ck": rel_pairs_by_ck,
+        "rel_kinds_by_ck": rel_kinds_by_ck,
+        "on_plane_pairs": on_plane_pairs,
+        "on_line_pairs": on_line_pairs,
+        "perp_pairs": perp_pairs,
+        "node_depth_by_oid": node_depth_by_oid,
+        "node_use_by_ck": node_use_by_ck,
+        "seen_op_input_cks": seen_op_input_cks,
+    }
+
+
+def _compute_v2_unmet_goal_matcher(
+    state: Any,
+    unmet_goals: list[GoalSpec],
+    pts: dict[str, Any],
+    chart_metric: M.Metric,
+    goal_op_cache: dict[Any, bool] | None,
+) -> dict[str, list[tuple[frozenset[str], tuple[tuple[str, tuple[Any, ...]], ...]]]]:
+    by_gk: dict[str, list[Any]] = collections.defaultdict(list)
+    for ug in unmet_goals:
+        by_gk[ug.goal_kind].append(_prepare_goal_operand_matcher(state, ug, pts, chart_metric, goal_op_cache))
+    return by_gk
+
+
+def candidate_features_v2_batch(
+    state: Any,
+    chart_metric: M.Metric,
+    goals: tuple[GoalSpec, ...],
+    unmet_goals: list[GoalSpec],
+    cands: list[dict[str, Any]],
+    *,
+    state_heuristic: float,
+    goal_op_cache: dict[Any, bool] | None = None,
+    n_siblings: int | None = None,
+    active_cols: tuple[int, ...] | None = None,
+) -> list[list[float]]:
+    """Compute strictly pre-execution, vertex-label & metric-chart invariant `construction-policy-features/2` vectors (133 dims or slice)."""
+    if not cands:
+        return []
+    objs = state.objects
+    pts = {oid: o.exact_value for oid, o in objs.items() if o.object_kind == "point3"}
+    resolve = state.resolve_alias
+    topo = _compute_v2_state_topology(state, need_nodes=True)
+    target_plane_keys, target_line_keys, unmet_rel_targets = _compute_v2_goal_targets(
+        state, chart_metric, goals, unmet_goals, pts
+    )
+    target_both_keys = target_plane_keys | target_line_keys
+
+    last_nid = state.nodes[-1].node_id if state.nodes else None
+    last_node_map = state.last_node_by_object
+    op_counts = _count_op_uses(state.lineage)
+    sib_n = len(cands) if n_siblings is None else n_siblings
+    rel_tail = [1.0 if r in topo["rel_kinds_present"] else 0.0 for r in V2_WITNESS_RELATIONS]
+    state_scalars = (
+        min(state.depth, 20) / 10.0,
+        min(state.aux_count, 10) / 5.0,
+        min(len(state.pending), 5) / 5.0,
+        float(len(unmet_goals)),
+        float(len(goals)),
+        min(state_heuristic, 6.0) / 3.0,
+        math.log1p(sib_n),
+    )
+
+    op_sib_counts = collections.Counter(c["operator_id"] for c in cands)
+    goal_first = goals[0] if goals else None
+    goal_prepared: dict[Any, tuple[frozenset[str], tuple[tuple[str, tuple[Any, ...]], ...]]] = {}
+    unmet_preps = [_prepare_goal_operand_matcher(state, ug, pts, chart_metric, goal_op_cache) for ug in unmet_goals]
+    state_goal_memo: dict[tuple[Any, str], bool] = {}
+
+    perp_deg = topo["perp_deg"]
+    perp_lp_deg = topo["perp_lp_deg"]
+    inc_deg = topo["inc_deg"]
+    on_pl_deg = topo["on_pl_deg"]
+    rel_pairs_by_ck = topo["rel_pairs_by_ck"]
+    rel_kinds_by_ck = topo["rel_kinds_by_ck"]
+    on_plane_pairs = topo["on_plane_pairs"]
+    on_line_pairs = topo["on_line_pairs"]
+    perp_pairs = topo["perp_pairs"]
+    node_depth_by_oid = topo["node_depth_by_oid"]
+    node_use_by_ck = topo["node_use_by_ck"]
+    seen_op_input_cks = topo["seen_op_input_cks"]
+
+    top_pending_id = state.pending[0].req_id if state.pending else None
+    n_cands_f = float(max(1, len(cands)))
+    rem_d_frac = max(0, 8 - state.depth) / 8.0
+    sib_prior = 1.0 / n_cands_f
+    unmet_ratio = len(unmet_goals) / float(max(1, len(goals)))
+
+    out: list[list[float]] = []
+    for cand in cands:
+        op = cand["operator_id"]
+        spec = OPERATOR_SPECS.get(op)
+        gk = cand.get("goal_kind")
+        prep = goal_prepared.get(gk)
+        if prep is None:
+            gen_goal = next((g for g in goals if g.goal_kind == gk), goal_first)
+            prep = _prepare_goal_operand_matcher(state, gen_goal, pts, chart_metric, goal_op_cache)
+            goal_prepared[gk] = prep
+
+        # Fixed slot ordering guarantees canonical vertex-label permutation invariance
+        slot_items = [(k, resolve(v)) for k, v in sorted(cand["inputs"].items()) if isinstance(v, str)]
+        all_inputs = [oid for _, oid in slot_items]
+        in_oids = [oid for oid in all_inputs if oid in objs]
+        in_cks = [objs[oid].canonical_geom_key for oid in in_oids]
+        n_base = len(all_inputs)
+        n_in_div = max(1, len(in_oids))
+
+        n_goal = 0
+        n_aux = 0
+        n_der = 0
+        n_last = 0
+        has_given = False
+        for oid in all_inputs:
+            key = (gk, oid)
+            is_g = state_goal_memo.get(key)
+            obj = objs.get(oid)
+            if is_g is None:
+                is_g = _match_goal_operand(obj, oid, prep, chart_metric, goal_op_cache)
+                state_goal_memo[key] = is_g
+            if is_g:
+                n_goal += 1
+            if obj is not None:
+                orig = obj.origin
+                if orig == "AUXILIARY_CONSTRUCTION":
+                    n_aux += 1
+                elif orig == "DERIVED_OBJECT":
+                    n_der += 1
+                elif orig == "GIVEN_OBJECT":
+                    has_given = True
+            if last_nid is not None and last_node_map.get(oid) == last_nid:
+                n_last += 1
+
+        vec = [0.0] * _V2_BASE_PREFIX_LEN
+        oi = _V2_OP_IDX.get(op)
+        if oi is not None:
+            vec[oi] = 1.0
+        if spec is not None:
+            ci = _V2_CAT_IDX.get(spec.category)
+            if ci is not None:
+                vec[_V2_CAT_OFF + ci] = 1.0
+        gi = _V2_GK_IDX.get(gk) if isinstance(gk, str) else None
+        if gi is not None:
+            vec[_V2_GK_OFF + gi] = 1.0
+
+        is_aux_orig = cand.get("origin") == "AUXILIARY_CONSTRUCTION"
+        op_uses = op_counts.get(op, 0)
+        vec.extend((
+            1.0 if is_aux_orig else 0.0,
+            1.0 if cand.get("pending_id") else 0.0,
+            n_base / 4.0,
+            n_goal / 4.0,
+            (n_goal / n_base) if n_base else 0.0,
+            n_aux / 4.0,
+            n_der / 4.0,
+            n_last / 4.0,
+            min(op_uses, 4) / 4.0,
+        ))
+        vec.extend(state_scalars)
+        vec.extend(rel_tail)
+
+        # G1 Goal-Conditioned
+        derived_rels = set(spec.derived_relationships) if spec else set()
+        g1_all_goal = 1.0 if (in_oids and n_goal == len(in_oids)) else 0.0
+        g1_rel_overlap = 1.0 if (derived_rels & unmet_rel_targets) else 0.0
+        n_on_pl = sum(1 for ck in in_cks if any((ck, tplk) in on_plane_pairs or ck == tplk for tplk in target_plane_keys))
+        n_on_ln = sum(1 for ck in in_cks if any((ck, tlnk) in on_line_pairs or ck == tlnk for tlnk in target_line_keys))
+        g1_on_pl_frac = n_on_pl / n_in_div
+        g1_on_ln_frac = n_on_ln / n_in_div
+        g1_already_perp = 1.0 if any((ck, tk) in perp_pairs for ck in in_cks for tk in target_both_keys) else 0.0
+        g1_bridge = 1.0 if (0 < n_goal < len(in_oids) and has_given) else 0.0
+
+        # G2 Structural Topology & Canonical Slot Asymmetry
+        g2_perp_deg = min(6, sum(perp_deg[ck] for ck in in_cks)) / 6.0
+        g2_inc_deg = min(12, sum(inc_deg[ck] for ck in in_cks)) / 12.0
+        g2_pair_rel = 1.0 if any(in_cks[j] in rel_pairs_by_ck[in_cks[i]] for i in range(len(in_cks)) for j in range(i + 1, len(in_cks))) else 0.0
+        g2_use_cnt = min(6.0, sum(node_use_by_ck[ck] for ck in in_cks) / n_in_div) / 6.0
+        g2_novel_rel = 1.0 if (derived_rels and not all(any(rk in rel_kinds_by_ck[ck] for ck in in_cks) for rk in derived_rels)) else 0.0
+        g2_sib_same_op = min(12, op_sib_counts[op]) / 12.0
+        g2_rel_deg = min(30, sum(len(rel_pairs_by_ck[ck]) for ck in in_cks)) / 30.0
+        if len(in_cks) >= 2:
+            ck0, ck1 = in_cks[0], in_cks[1]
+            g2_s0_rel = max(-1.0, min(1.0, (len(rel_pairs_by_ck[ck0]) - len(rel_pairs_by_ck[ck1])) / 12.0))
+            g2_s0_perp = max(-1.0, min(1.0, (perp_deg[ck0] - perp_deg[ck1]) / 6.0))
+            g2_s0_plp = max(-1.0, min(1.0, (perp_lp_deg[ck0] - perp_lp_deg[ck1]) / 4.0))
+            g2_s0_onpl = max(-1.0, min(1.0, (on_pl_deg[ck0] - on_pl_deg[ck1]) / 6.0))
+        else:
+            g2_s0_rel = g2_s0_perp = g2_s0_plp = g2_s0_onpl = 0.0
+
+        # G3 Construction DAG Dependency
+        b_depths = [node_depth_by_oid.get(oid, 0) for oid in in_oids]
+        g3_max_d = min(8, max(b_depths, default=0)) / 8.0
+        g3_mean_d = min(8.0, sum(b_depths) / n_in_div) / 8.0
+        g3_top_pend = 1.0 if (top_pending_id is not None and cand.get("pending_id") == top_pending_id) else 0.0
+        g3_unseen_tuple = 0.0 if (op, tuple(sorted(in_cks))) in seen_op_input_cks else 1.0
+        sup_parents = [objs[oid].supporting_node_id for oid in in_oids if objs[oid].origin != "GIVEN_OBJECT" and objs[oid].supporting_node_id]
+        g3_shared_parent = 1.0 if len(sup_parents) >= 2 and len(sup_parents) > len(set(sup_parents)) else 0.0
+        g3_s0_depth = max(-1.0, min(1.0, (b_depths[0] - b_depths[1]) / 8.0)) if len(b_depths) >= 2 else 0.0
+
+        # G4 Cost, Budget & Multi-Goal Coordination
+        est_c = spec.estimated_cost if spec else 1.0
+        g4_cost = min(3.0, est_c) / 3.0
+        g4_aux = min(6, state.aux_count + 1) / 6.0 if is_aux_orig else 0.0
+        shared_hits = 0
+        if len(unmet_preps) >= 2:
+            for up in unmet_preps:
+                if any(_match_goal_operand(objs[oid], oid, up, chart_metric, goal_op_cache) for oid in in_oids):
+                    shared_hits += 1
+        elif cand.get("shared_multi_goal"):
+            shared_hits = 2
+        g4_shared_goals = min(3, shared_hits) / 3.0
+
+        vec.extend((
+            g1_all_goal, g1_rel_overlap, g1_on_pl_frac, g1_on_ln_frac, g1_already_perp, g1_bridge,
+            g2_perp_deg, g2_inc_deg, g2_pair_rel, g2_use_cnt, g2_novel_rel, g2_sib_same_op,
+            g2_rel_deg, g2_s0_rel, g2_s0_perp, g2_s0_plp, g2_s0_onpl,
+            g3_max_d, g3_mean_d, g3_top_pend, g3_unseen_tuple, g3_shared_parent, g3_s0_depth,
+            g4_cost, g4_aux, rem_d_frac, sib_prior, g4_shared_goals, unmet_ratio,
+        ))
+        out.append([vec[i] for i in active_cols] if active_cols is not None else vec)
+    return out
+
+
+def build_v2_feature_manifest() -> list[dict[str, Any]]:
+    """Return metadata catalog for all 133 `construction-policy-features/2` dimensions."""
+    entries: list[dict[str, Any]] = []
+    for idx, name in enumerate(V2_FEATURE_NAMES):
+        if idx < _V2_CAT_OFF:
+            grp, lvl, metric_dep = "v2_op_onehot", "candidate", False
+        elif idx < _V2_GK_OFF:
+            grp, lvl, metric_dep = "v2_cat_onehot", "candidate", False
+        elif idx < _V2_BASE_PREFIX_LEN:
+            grp, lvl, metric_dep = "v2_goal_onehot", "state_goal", False
+        elif idx < _V2_STATE_SCALAR_IDX:
+            grp, lvl, metric_dep = "v2_cand_scalars", "candidate", name in ("inputs_goal_operand", "inputs_goal_operand_frac")
+        elif idx < _V2_REL_BASE_IDX:
+            grp, lvl, metric_dep = "v2_state_scalars", "state", name == "state_heuristic"
+        elif idx < _V2_G1_BASE:
+            grp, lvl, metric_dep = "v2_witness_rel", "state", False
+        elif idx < _V2_G2_BASE:
+            grp, lvl, metric_dep = "G1_goal_conditioned", "candidate", name == "g1_all_inputs_goal_operand"
+        elif idx < _V2_G3_BASE:
+            grp, lvl, metric_dep = "G2_structural_topology", "candidate", False
+        elif idx < _V2_G4_BASE:
+            grp, lvl, metric_dep = "G3_dag_dependency", "candidate", False
+        else:
+            grp, lvl, metric_dep = "G4_cost_and_multigoal", "state_candidate", False
+        entries.append({
+            "index": idx,
+            "name": name,
+            "group": grp,
+            "level": lvl,
+            "available_pre_execution": True,
+            "metric_dependent": metric_dep,
+            "vertex_label_invariant": True,
+        })
+    return entries
+
+
 
 # ---------------------------------------------------------------------------------------------
 # Artifact runtime
@@ -472,13 +1006,25 @@ def mlp_forward(arch: dict[str, Any], weights: dict[str, Any], x: list[float]) -
 
 @dataclass
 class ConstructionPolicy:
-    """Frozen, validated policy artifact. Construct via `load_policy_artifact`."""
+    """Frozen, validated policy artifact (V1 86-dim or V2 133-dim/subset). Construct via `load_policy_artifact`."""
 
     artifact: dict[str, Any]
     file_sha256: str
     _fast_hidden: int = field(init=False, repr=False, default=0)
+    _is_v2: bool = field(init=False, repr=False, default=False)
+    _expected_dim: int = field(init=False, repr=False, default=FEATURE_DIM)
+    _v2_cols: tuple[int, ...] = field(init=False, repr=False, default_factory=tuple)
     _lin_w: list[float] = field(init=False, repr=False, default_factory=list)
     _lin_b: float = field(init=False, repr=False, default=0.0)
+    _v2_full_lin_w: list[float] = field(init=False, repr=False, default_factory=list)
+    _v2_nz_cols: frozenset[int] = field(init=False, repr=False, default_factory=frozenset)
+    _v2_need_g1_targets: bool = field(init=False, repr=False, default=False)
+    _v2_need_g2_topo: bool = field(init=False, repr=False, default=False)
+    _v2_need_g3_nodes: bool = field(init=False, repr=False, default=False)
+    _v2_need_goal_match: bool = field(init=False, repr=False, default=False)
+    _v2_need_multigoal_hits: bool = field(init=False, repr=False, default=False)
+    _goal_target_cache: dict[tuple[Any, ...], Any] = field(init=False, repr=False, default_factory=dict)
+    _state_topo_cache: dict[tuple[Any, ...], Any] = field(init=False, repr=False, default_factory=dict)
     _W1_s: list[list[float]] = field(init=False, repr=False, default_factory=list)
     _b1_s: list[float] = field(init=False, repr=False, default_factory=list)
     _w2: list[float] = field(init=False, repr=False, default_factory=list)
@@ -491,9 +1037,34 @@ class ConstructionPolicy:
         mean, std = norm["mean"], norm["std"]
         inv_std = [1.0 / s for s in std]
         self._fast_hidden = int(arch["hidden"])
+        self._is_v2 = self.artifact.get("feature_schema") == POLICY_FEATURE_SCHEMA_V2
+        if self._is_v2:
+            fnames = list(self.artifact["feature_names"])
+            self._v2_cols = tuple(V2_FEATURE_INDEX[n] for n in fnames)
+            self._expected_dim = len(self._v2_cols)
+        else:
+            self._v2_cols = ()
+            self._expected_dim = FEATURE_DIM
+
         if self._fast_hidden == 0:
             self._lin_w = [wi * inv_s for wi, inv_s in zip(w["w"], inv_std)]
             self._lin_b = float(w["b"]) - sum(wi * m * inv_s for wi, m, inv_s in zip(w["w"], mean, inv_std))
+            if self._is_v2:
+                full_w = [0.0] * V2_FEATURE_DIM
+                for col_i, wi_s in zip(self._v2_cols, self._lin_w):
+                    full_w[col_i] = wi_s
+                self._v2_full_lin_w = full_w
+                nz = frozenset(i for i, v in enumerate(full_w) if v != 0.0)
+                self._v2_nz_cols = nz
+                self._v2_need_g1_targets = bool(nz & {_V2_G1_BASE + 1, _V2_G1_BASE + 2, _V2_G1_BASE + 3, _V2_G1_BASE + 4})
+                self._v2_need_g2_topo = bool(nz & set(range(_V2_G2_BASE, _V2_G3_BASE)))
+                self._v2_need_g3_nodes = bool(
+                    nz & {_V2_G2_BASE + 3, _V2_G3_BASE, _V2_G3_BASE + 1, _V2_G3_BASE + 3, _V2_G3_BASE + 5}
+                )
+                self._v2_need_goal_match = bool(
+                    nz & {_V2_BASE_PREFIX_LEN + 3, _V2_BASE_PREFIX_LEN + 4, _V2_G1_BASE, _V2_G1_BASE + 5}
+                )
+                self._v2_need_multigoal_hits = (_V2_G4_BASE + 4) in nz
         else:
             self._W1_s = [[wi * inv_s for wi, inv_s in zip(row, inv_std)] for row in w["W1"]]
             self._b1_s = [
@@ -502,6 +1073,8 @@ class ConstructionPolicy:
             ]
             self._w2 = list(w["w2"])
             self._b2 = float(w["b2"])
+        self._goal_target_cache = {}
+        self._state_topo_cache = {}
 
     @property
     def model_id(self) -> str:
@@ -510,6 +1083,48 @@ class ConstructionPolicy:
     def score(self, feats: list[list[float]]) -> list[float]:
         out: list[float] = []
         tanh = math.tanh
+        if self._is_v2:
+            exp_sub = self._expected_dim
+            cols = self._v2_cols
+            if self._fast_hidden == 0:
+                fw, lb, lw = self._v2_full_lin_w, self._lin_b, self._lin_w
+                for f in feats:
+                    lf = len(f)
+                    if lf == V2_FEATURE_DIM:
+                        s = lb
+                        for ci in cols:
+                            vi = f[ci]
+                            if vi:
+                                s += fw[ci] * vi
+                        out.append(s)
+                    elif lf == exp_sub:
+                        s = lb
+                        for wi, vi in zip(lw, f):
+                            if vi:
+                                s += wi * vi
+                        out.append(s)
+                    else:
+                        raise PolicyLoadError("INCOMPATIBLE_FEATURE_SCHEMA", f"feature dim {lf} not in ({V2_FEATURE_DIM}, {exp_sub})")
+                return out
+            w1_s, b1_s, w2, b2 = self._W1_s, self._b1_s, self._w2, self._b2
+            for f in feats:
+                lf = len(f)
+                if lf == V2_FEATURE_DIM:
+                    fv = [f[ci] for ci in cols]
+                elif lf == exp_sub:
+                    fv = f
+                else:
+                    raise PolicyLoadError("INCOMPATIBLE_FEATURE_SCHEMA", f"feature dim {lf} not in ({V2_FEATURE_DIM}, {exp_sub})")
+                s = b2
+                for row, bj, w2j in zip(w1_s, b1_s, w2):
+                    z = bj
+                    for wi, vi in zip(row, fv):
+                        if vi:
+                            z += wi * vi
+                    s += w2j * tanh(z)
+                out.append(s)
+            return out
+
         if self._fast_hidden == 0:
             lw, lb = self._lin_w, self._lin_b
             for f in feats:
@@ -535,6 +1150,299 @@ class ConstructionPolicy:
             out.append(s)
         return out
 
+    def _score_v2_candidates_fast(
+        self,
+        state: Any,
+        chart_metric: M.Metric,
+        goals: tuple[GoalSpec, ...],
+        unmet_goals: list[GoalSpec],
+        cands: list[dict[str, Any]],
+        *,
+        state_heuristic: float,
+        goal_op_cache: dict[Any, bool] | None = None,
+        n_siblings: int | None = None,
+    ) -> list[float]:
+        if self._fast_hidden != 0:
+            feats = candidate_features_v2_batch(
+                state,
+                chart_metric,
+                goals,
+                unmet_goals,
+                cands,
+                state_heuristic=state_heuristic,
+                goal_op_cache=goal_op_cache,
+                n_siblings=n_siblings,
+                active_cols=self._v2_cols,
+            )
+            return self.score(feats)
+
+        fw = self._v2_full_lin_w
+        sib_n = len(cands) if n_siblings is None else n_siblings
+        si = _V2_STATE_SCALAR_IDX
+        n_cands_f = float(max(1, len(cands)))
+        g4b = _V2_G4_BASE
+        state_base = (
+            self._lin_b
+            + fw[si] * (min(state.depth, 20) / 10.0)
+            + fw[si + 1] * (min(state.aux_count, 10) / 5.0)
+            + fw[si + 2] * (min(len(state.pending), 5) / 5.0)
+            + fw[si + 3] * float(len(unmet_goals))
+            + fw[si + 4] * float(len(goals))
+            + fw[si + 5] * (min(state_heuristic, 6.0) / 3.0)
+            + fw[si + 6] * math.log1p(sib_n)
+            + fw[g4b + 2] * (max(0, 8 - state.depth) / 8.0)
+            + fw[g4b + 3] * (1.0 / n_cands_f)
+            + fw[g4b + 5] * (len(unmet_goals) / float(max(1, len(goals))))
+        )
+
+        need_full_topo = self._v2_need_g1_targets or self._v2_need_g2_topo or bool(fw[_V2_G3_BASE + 3])
+        if need_full_topo:
+            s_key = (state.canonical_state_signature(), len(state.relations), len(state.nodes), len(state.objects), self._v2_need_g3_nodes)
+            topo = self._state_topo_cache.get(s_key)
+            if topo is None:
+                topo = _compute_v2_state_topology(state, need_nodes=self._v2_need_g3_nodes)
+                if len(self._state_topo_cache) >= 64:
+                    self._state_topo_cache.clear()
+                self._state_topo_cache[s_key] = topo
+            rel_kinds_present = topo["rel_kinds_present"]
+        else:
+            topo = None
+            rel_kinds_present = {r[0] for r in state.relations}
+
+        rb = _V2_REL_BASE_IDX
+        for rk in rel_kinds_present:
+            ri = _V2_REL_IDX.get(rk)
+            if ri is not None and fw[rb + ri]:
+                state_base += fw[rb + ri]
+
+        objs = state.objects
+        resolve = state.resolve_alias
+        pts = {oid: o.exact_value for oid, o in objs.items() if o.object_kind == "point3"}
+        last_nid = state.nodes[-1].node_id if state.nodes else None
+        last_node_map = state.last_node_by_object
+        op_counts = _count_op_uses(state.lineage)
+        goal_first = goals[0] if goals else None
+        goal_prepared: dict[Any, tuple[frozenset[str], tuple[tuple[str, tuple[Any, ...]], ...]]] = {}
+        state_goal_memo: dict[tuple[Any, str], bool] = {}
+
+        if self._v2_need_g1_targets:
+            ug_list = unmet_goals or list(goals)
+            sig_items = []
+            for ug in ug_list:
+                ref_cks = []
+                for k in ("plane", "plane1", "plane2", "base", "line", "line1", "line2"):
+                    rv = ug.operands.get(k)
+                    if isinstance(rv, str):
+                        r_oid = resolve(rv)
+                        ref_cks.append((k, objs[r_oid].canonical_geom_key if r_oid in objs else r_oid))
+                    elif isinstance(rv, (list, tuple)):
+                        ref_cks.append((k, tuple(objs[resolve(x)].canonical_geom_key if (isinstance(x, str) and resolve(x) in objs) else str(x) for x in rv)))
+                sig_items.append((ug.goal_kind, tuple(ref_cks)))
+            g_key = (chart_metric.g, tuple(sig_items))
+            tgt = self._goal_target_cache.get(g_key)
+            if tgt is None:
+                tgt = _compute_v2_goal_targets(state, chart_metric, goals, unmet_goals, pts)
+                if len(self._goal_target_cache) >= 64:
+                    self._goal_target_cache.clear()
+                self._goal_target_cache[g_key] = tgt
+            target_plane_keys, target_line_keys, unmet_rel_targets = tgt
+        else:
+            target_plane_keys = frozenset()
+            target_line_keys = frozenset()
+            unmet_rel_targets = frozenset()
+        target_both_keys = (target_plane_keys | target_line_keys) if fw[_V2_G1_BASE + 4] else frozenset()
+
+        unmet_preps = (
+            [_prepare_goal_operand_matcher(state, ug, pts, chart_metric, goal_op_cache) for ug in unmet_goals]
+            if (self._v2_need_multigoal_hits and len(unmet_goals) >= 2)
+            else ()
+        )
+
+        top_pending_id = state.pending[0].req_id if state.pending else None
+        op_sib_counts = collections.Counter(c["operator_id"] for c in cands) if fw[_V2_G2_BASE + 5] else None
+        need_in_cks = need_full_topo
+
+        if topo is not None:
+            perp_deg = topo["perp_deg"]
+            perp_lp_deg = topo["perp_lp_deg"]
+            inc_deg = topo["inc_deg"]
+            on_pl_deg = topo["on_pl_deg"]
+            rel_pairs_by_ck = topo["rel_pairs_by_ck"]
+            rel_kinds_by_ck = topo["rel_kinds_by_ck"]
+            on_plane_pairs = topo["on_plane_pairs"]
+            on_line_pairs = topo["on_line_pairs"]
+            perp_pairs = topo["perp_pairs"]
+            node_depth_by_oid = topo["node_depth_by_oid"]
+            node_use_by_ck = topo["node_use_by_ck"]
+            seen_op_input_cks = topo["seen_op_input_cks"]
+        else:
+            perp_deg = perp_lp_deg = inc_deg = on_pl_deg = {}
+            rel_pairs_by_ck = rel_kinds_by_ck = {}
+            on_plane_pairs = on_line_pairs = perp_pairs = seen_op_input_cks = frozenset()
+            node_depth_by_oid = node_use_by_ck = {}
+
+        c_idx = _V2_BASE_PREFIX_LEN
+        w_aux_orig, w_pend, w_nin, w_ngoal, w_gfrac, w_naux, w_nder, w_nlast, w_opuse = fw[c_idx:c_idx + 9]
+        g1b, g2b, g3b = _V2_G1_BASE, _V2_G2_BASE, _V2_G3_BASE
+        need_in_cks_calc = need_in_cks or bool(fw[g3b + 3])
+
+        out: list[float] = []
+        for cand in cands:
+            op = cand["operator_id"]
+            spec = OPERATOR_SPECS.get(op)
+            gk = cand.get("goal_kind")
+
+            s = state_base
+            oi = _V2_OP_IDX.get(op)
+            if oi is not None:
+                s += fw[oi]
+            if spec is not None:
+                ci = _V2_CAT_IDX.get(spec.category)
+                if ci is not None:
+                    s += fw[_V2_CAT_OFF + ci]
+            gi = _V2_GK_IDX.get(gk) if isinstance(gk, str) else None
+            if gi is not None:
+                s += fw[_V2_GK_OFF + gi]
+
+            is_aux_orig = cand.get("origin") == "AUXILIARY_CONSTRUCTION"
+            if is_aux_orig:
+                s += w_aux_orig
+            pend_id = cand.get("pending_id")
+            if pend_id:
+                s += w_pend
+            op_uses = op_counts.get(op, 0)
+            if op_uses and w_opuse:
+                s += w_opuse * (min(op_uses, 4) / 4.0)
+
+            derived_rels = set(spec.derived_relationships) if spec else set()
+            if fw[g1b + 1] and derived_rels and (derived_rels & unmet_rel_targets):
+                s += fw[g1b + 1]
+            if op_sib_counts is not None and fw[g2b + 5]:
+                s += fw[g2b + 5] * (min(12, op_sib_counts[op]) / 12.0)
+            if fw[g3b + 2] and top_pending_id is not None and pend_id == top_pending_id:
+                s += fw[g3b + 2]
+            if fw[g4b]:
+                s += fw[g4b] * (min(3.0, spec.estimated_cost if spec else 1.0) / 3.0)
+            if fw[g4b + 1] and is_aux_orig:
+                s += fw[g4b + 1] * (min(6, state.aux_count + 1) / 6.0)
+
+            slot_items = [(k, resolve(v)) for k, v in sorted(cand["inputs"].items()) if isinstance(v, str)]
+            all_inputs = [oid for _, oid in slot_items]
+            in_oids = [oid for oid in all_inputs if oid in objs]
+            n_base = len(all_inputs)
+            n_in_div = max(1, len(in_oids))
+
+            if self._v2_need_goal_match:
+                prep = goal_prepared.get(gk)
+                if prep is None:
+                    gen_goal = next((g for g in goals if g.goal_kind == gk), goal_first)
+                    prep = _prepare_goal_operand_matcher(state, gen_goal, pts, chart_metric, goal_op_cache)
+                    goal_prepared[gk] = prep
+            else:
+                prep = None
+
+            n_goal = n_aux = n_der = n_last = 0
+            has_given = False
+            for oid in all_inputs:
+                obj = objs.get(oid)
+                if prep is not None:
+                    key = (gk, oid)
+                    is_g = state_goal_memo.get(key)
+                    if is_g is None:
+                        is_g = _match_goal_operand(obj, oid, prep, chart_metric, goal_op_cache)
+                        state_goal_memo[key] = is_g
+                    if is_g:
+                        n_goal += 1
+                if obj is not None:
+                    orig = obj.origin
+                    if orig == "AUXILIARY_CONSTRUCTION":
+                        n_aux += 1
+                    elif orig == "DERIVED_OBJECT":
+                        n_der += 1
+                    elif orig == "GIVEN_OBJECT":
+                        has_given = True
+                if last_nid is not None and last_node_map.get(oid) == last_nid:
+                    n_last += 1
+
+            if n_base:
+                s += w_nin * (n_base / 4.0)
+                if n_goal:
+                    s += w_ngoal * (n_goal / 4.0) + w_gfrac * (n_goal / n_base)
+                if n_aux:
+                    s += w_naux * (n_aux / 4.0)
+                if n_der:
+                    s += w_nder * (n_der / 4.0)
+                if n_last:
+                    s += w_nlast * (n_last / 4.0)
+
+            if fw[g1b] and in_oids and n_goal == len(in_oids):
+                s += fw[g1b]
+            if fw[g1b + 5] and 0 < n_goal < len(in_oids) and has_given:
+                s += fw[g1b + 5]
+
+            if self._v2_need_multigoal_hits:
+                shared_hits = 0
+                if unmet_preps:
+                    for up in unmet_preps:
+                        if any(_match_goal_operand(objs[oid], oid, up, chart_metric, goal_op_cache) for oid in in_oids):
+                            shared_hits += 1
+                elif cand.get("shared_multi_goal"):
+                    shared_hits = 2
+                if shared_hits:
+                    s += fw[g4b + 4] * (min(3, shared_hits) / 3.0)
+
+            if need_in_cks_calc:
+                in_cks = [objs[oid].canonical_geom_key for oid in in_oids]
+                if fw[g1b + 2]:
+                    n_on_pl = sum(1 for ck in in_cks if any((ck, tplk) in on_plane_pairs or ck == tplk for tplk in target_plane_keys))
+                    if n_on_pl:
+                        s += fw[g1b + 2] * (n_on_pl / n_in_div)
+                if fw[g1b + 3]:
+                    n_on_ln = sum(1 for ck in in_cks if any((ck, tlnk) in on_line_pairs or ck == tlnk for tlnk in target_line_keys))
+                    if n_on_ln:
+                        s += fw[g1b + 3] * (n_on_ln / n_in_div)
+                if fw[g1b + 4] and any((ck, tk) in perp_pairs for ck in in_cks for tk in target_both_keys):
+                    s += fw[g1b + 4]
+                if fw[g2b]:
+                    s += fw[g2b] * (min(6, sum(perp_deg[ck] for ck in in_cks)) / 6.0)
+                if fw[g2b + 1]:
+                    s += fw[g2b + 1] * (min(12, sum(inc_deg[ck] for ck in in_cks)) / 12.0)
+                if fw[g2b + 2] and any(in_cks[j] in rel_pairs_by_ck[in_cks[i]] for i in range(len(in_cks)) for j in range(i + 1, len(in_cks))):
+                    s += fw[g2b + 2]
+                if fw[g2b + 3]:
+                    s += fw[g2b + 3] * (min(6.0, sum(node_use_by_ck[ck] for ck in in_cks) / n_in_div) / 6.0)
+                if fw[g2b + 4] and derived_rels and not all(any(rk in rel_kinds_by_ck[ck] for ck in in_cks) for rk in derived_rels):
+                    s += fw[g2b + 4]
+                if fw[g2b + 6]:
+                    s += fw[g2b + 6] * (min(30, sum(len(rel_pairs_by_ck[ck]) for ck in in_cks)) / 30.0)
+                if len(in_cks) >= 2:
+                    ck0, ck1 = in_cks[0], in_cks[1]
+                    if fw[g2b + 7]:
+                        s += fw[g2b + 7] * max(-1.0, min(1.0, (len(rel_pairs_by_ck[ck0]) - len(rel_pairs_by_ck[ck1])) / 12.0))
+                    if fw[g2b + 8]:
+                        s += fw[g2b + 8] * max(-1.0, min(1.0, (perp_deg[ck0] - perp_deg[ck1]) / 6.0))
+                    if fw[g2b + 9]:
+                        s += fw[g2b + 9] * max(-1.0, min(1.0, (perp_lp_deg[ck0] - perp_lp_deg[ck1]) / 4.0))
+                    if fw[g2b + 10]:
+                        s += fw[g2b + 10] * max(-1.0, min(1.0, (on_pl_deg[ck0] - on_pl_deg[ck1]) / 6.0))
+                if fw[g3b + 3] and (op, tuple(sorted(in_cks))) not in seen_op_input_cks:
+                    s += fw[g3b + 3]
+
+            if fw[g3b] or fw[g3b + 1] or fw[g3b + 5]:
+                b_depths = [node_depth_by_oid.get(oid, 0) for oid in in_oids]
+                if fw[g3b] and b_depths:
+                    s += fw[g3b] * (min(8, max(b_depths)) / 8.0)
+                if fw[g3b + 1] and b_depths:
+                    s += fw[g3b + 1] * (min(8.0, sum(b_depths) / n_in_div) / 8.0)
+                if fw[g3b + 5] and len(b_depths) >= 2:
+                    s += fw[g3b + 5] * max(-1.0, min(1.0, (b_depths[0] - b_depths[1]) / 8.0))
+            if fw[g3b + 4]:
+                sup_parents = [objs[oid].supporting_node_id for oid in in_oids if objs[oid].origin != "GIVEN_OBJECT" and objs[oid].supporting_node_id]
+                if len(sup_parents) >= 2 and len(sup_parents) > len(set(sup_parents)):
+                    s += fw[g3b + 4]
+            out.append(s)
+        return out
+
     def score_candidates_fast(
         self,
         state: Any,
@@ -547,9 +1455,20 @@ class ConstructionPolicy:
         goal_op_cache: dict[Any, bool] | None = None,
         n_siblings: int | None = None,
     ) -> list[float]:
-        """Sparse linear scoring directly from state/candidate attributes (zero 86-dim list allocation)."""
+        """Sparse linear scoring directly from state/candidate attributes (zero dense list allocation)."""
         if not cands:
             return []
+        if self._is_v2:
+            return self._score_v2_candidates_fast(
+                state,
+                chart_metric,
+                goals,
+                unmet_goals,
+                cands,
+                state_heuristic=state_heuristic,
+                goal_op_cache=goal_op_cache,
+                n_siblings=n_siblings,
+            )
         if self._fast_hidden != 0:
             feats = candidate_features_batch(
                 state,
@@ -679,17 +1598,29 @@ class ConstructionPolicy:
 def validate_policy_artifact(art: dict[str, Any]) -> None:
     if not isinstance(art, dict) or art.get("schema_version") != POLICY_ARTIFACT_SCHEMA:
         raise PolicyLoadError("INCOMPATIBLE_ARTIFACT_SCHEMA", str(art.get("schema_version") if isinstance(art, dict) else type(art)))
-    if art.get("feature_schema") != POLICY_FEATURE_SCHEMA or list(art.get("feature_names") or []) != list(FEATURE_NAMES):
-        raise PolicyLoadError("INCOMPATIBLE_FEATURE_SCHEMA", str(art.get("feature_schema")))
-    if art.get("operator_contract") != operator_contract_hash():
-        raise PolicyLoadError("INCOMPATIBLE_OPERATOR_CONTRACT", f"{art.get('operator_contract')} != {operator_contract_hash()}")
+    fschema = art.get("feature_schema")
+    fnames = list(art.get("feature_names") or [])
+    if fschema == POLICY_FEATURE_SCHEMA:
+        if fnames != list(FEATURE_NAMES):
+            raise PolicyLoadError("INCOMPATIBLE_FEATURE_SCHEMA", str(fschema))
+        if art.get("operator_contract") != operator_contract_hash():
+            raise PolicyLoadError("INCOMPATIBLE_OPERATOR_CONTRACT", f"{art.get('operator_contract')} != {operator_contract_hash()}")
+        d = FEATURE_DIM
+    elif fschema == POLICY_FEATURE_SCHEMA_V2:
+        if not fnames or len(set(fnames)) != len(fnames) or any(n not in V2_FEATURE_INDEX for n in fnames):
+            raise PolicyLoadError("INCOMPATIBLE_FEATURE_SCHEMA", f"invalid V2 feature_names in {fschema}")
+        if art.get("operator_contract") != operator_contract_hash_v2():
+            raise PolicyLoadError("INCOMPATIBLE_OPERATOR_CONTRACT", f"{art.get('operator_contract')} != {operator_contract_hash_v2()}")
+        d = len(fnames)
+    else:
+        raise PolicyLoadError("INCOMPATIBLE_FEATURE_SCHEMA", str(fschema))
     for k in ("architecture", "normalization", "weights", "weights_sha256", "model_id", "model_version"):
         if k not in art:
             raise PolicyLoadError("CORRUPTED_WEIGHTS", f"missing {k}")
     if weights_payload_sha256(art) != art["weights_sha256"]:
         raise PolicyLoadError("CHECKSUM_MISMATCH", "weights payload sha256 does not match recorded weights_sha256")
     arch, w, norm = art["architecture"], art["weights"], art["normalization"]
-    d, h = FEATURE_DIM, int(arch.get("hidden", -1))
+    h = int(arch.get("hidden", -1))
     ok = _finite_matrix(norm.get("mean"), d, None) and _finite_matrix(norm.get("std"), d, None) and all(s > 0 for s in norm["std"])
     if h == 0:
         ok = ok and _finite_matrix(w.get("w"), d, None) and isinstance(w.get("b"), (int, float)) and math.isfinite(w["b"])
@@ -976,6 +1907,10 @@ class PolicyGuide:
         self.skip_reasons[reason] = self.skip_reasons.get(reason, 0) + 1
         self.gate_ms_total += gate_ms
 
+    def is_v2_schema(self) -> bool:
+        art = getattr(self.policy, "artifact", None)
+        return isinstance(art, dict) and art.get("feature_schema") == POLICY_FEATURE_SCHEMA_V2
+
     def check_v1_domain_compatible(self, cands: list[dict[str, Any]], goals: tuple[GoalSpec, ...]) -> bool:
         art = getattr(self.policy, "artifact", None)
         if isinstance(art, dict) and art.get("feature_schema") == POLICY_FEATURE_SCHEMA:
@@ -1060,16 +1995,30 @@ class PolicyGuide:
                 self.inference_ms_total += (time.perf_counter() - ti) * 1000.0
             else:
                 tf = time.perf_counter()
-                feats = candidate_features_batch(
-                    state,
-                    chart_metric,
-                    goals,
-                    unmet_goals,
-                    cands,
-                    state_heuristic=state_heuristic,
-                    goal_op_cache=goal_op_cache,
-                    n_siblings=n_siblings,
-                )
+                if self.is_v2_schema():
+                    cols = getattr(self.policy, "_v2_cols", None) or None
+                    feats = candidate_features_v2_batch(
+                        state,
+                        chart_metric,
+                        goals,
+                        unmet_goals,
+                        cands,
+                        state_heuristic=state_heuristic,
+                        goal_op_cache=goal_op_cache,
+                        n_siblings=n_siblings,
+                        active_cols=cols,
+                    )
+                else:
+                    feats = candidate_features_batch(
+                        state,
+                        chart_metric,
+                        goals,
+                        unmet_goals,
+                        cands,
+                        state_heuristic=state_heuristic,
+                        goal_op_cache=goal_op_cache,
+                        n_siblings=n_siblings,
+                    )
                 self.feature_ms_total += (time.perf_counter() - tf) * 1000.0
                 ti = time.perf_counter()
                 scores = self.policy.score(feats)
@@ -1154,6 +2103,7 @@ class ExperienceLog:
     """Per-expansion decision records + verified solution receipts for one planner search."""
 
     max_expansions: int = 2000
+    use_v2_features: bool = False
     expansions: list[dict[str, Any]] = field(default_factory=list)
     solutions: list[dict[str, Any]] = field(default_factory=list)
     truncated: bool = False

@@ -2251,6 +2251,9 @@ class DynamicConstructionPlanner:
             "graph_compile_ms": 0.0,
             "exact_verify_ms": 0.0,
             "candidate_gen_ms": 0.0,
+            "policy_gate_ms": 0.0,
+            "policy_feature_ms": 0.0,
+            "policy_score_ms": 0.0,
             "operator_exec_ms": 0.0,
             "canonical_sig_ms": 0.0,
             "duplicate_detect_ms": 0.0,
@@ -2674,23 +2677,46 @@ class DynamicConstructionPlanner:
             post_filter_mode = guiding and experience is None and bool(getattr(policy_guide, "adaptive_post_filter", False))
             if (guiding or experience is not None) and cands and not post_filter_mode:  # no feature work once guidance is off
                 if experience is not None:
-                    from .policy import candidate_features_batch
+                    from .policy import candidate_features_batch, candidate_features_v2_batch
 
+                    t_pf = time.perf_counter() if cfg.enable_phase_profiling else 0.0
                     h_cur = _compute_heuristic(cur, goals)
-                    feats = candidate_features_batch(
-                        cur,
-                        frame.chart_metric,
-                        goals,
-                        unmet_goals,
-                        cands,
-                        state_heuristic=h_cur,
-                        goal_op_cache=goal_op_cache,
+                    use_v2_exp = bool(getattr(experience, "use_v2_features", False))
+                    feats = (
+                        candidate_features_v2_batch(
+                            cur,
+                            frame.chart_metric,
+                            goals,
+                            unmet_goals,
+                            cands,
+                            state_heuristic=h_cur,
+                            goal_op_cache=goal_op_cache,
+                        )
+                        if use_v2_exp
+                        else candidate_features_batch(
+                            cur,
+                            frame.chart_metric,
+                            goals,
+                            unmet_goals,
+                            cands,
+                            state_heuristic=h_cur,
+                            goal_op_cache=goal_op_cache,
+                        )
                     )
+                    if cfg.enable_phase_profiling:
+                        phase_timings_ms["policy_feature_ms"] += (time.perf_counter() - t_pf) * 1000.0
                     if guiding:
+                        t_ps = time.perf_counter() if cfg.enable_phase_profiling else 0.0
                         offsets = policy_guide.offsets(feats)
+                        if cfg.enable_phase_profiling:
+                            phase_timings_ms["policy_score_ms"] += (time.perf_counter() - t_ps) * 1000.0
                 elif getattr(policy_guide, "skip_single_candidate", False) and len(cands) < 2:
+                    t_pg = time.perf_counter() if cfg.enable_phase_profiling else 0.0
                     policy_guide.record_skip("single_candidate", 0.0)
+                    if cfg.enable_phase_profiling:
+                        phase_timings_ms["policy_gate_ms"] += (time.perf_counter() - t_pg) * 1000.0
                 elif getattr(policy_guide, "fast_linear_scoring", False):
+                    t_ps = time.perf_counter() if cfg.enable_phase_profiling else 0.0
                     h_cur = _compute_heuristic(cur, goals)
                     offsets = policy_guide.offsets_for_candidates(
                         cur,
@@ -2701,12 +2727,33 @@ class DynamicConstructionPlanner:
                         state_heuristic=h_cur,
                         goal_op_cache=goal_op_cache,
                     )
+                    if cfg.enable_phase_profiling:
+                        phase_timings_ms["policy_score_ms"] += (time.perf_counter() - t_ps) * 1000.0
                 else:
-                    from .policy import candidate_features_batch
+                    from .policy import candidate_features_batch, candidate_features_v2_batch
 
+                    t_pf = time.perf_counter() if cfg.enable_phase_profiling else 0.0
                     h_cur = _compute_heuristic(cur, goals)
-                    feats = candidate_features_batch(cur, frame.chart_metric, goals, unmet_goals, cands, state_heuristic=h_cur)
+                    if getattr(policy_guide, "is_v2_schema", lambda: False)():
+                        cols = getattr(policy_guide.policy, "_v2_cols", None) or None
+                        feats = candidate_features_v2_batch(
+                            cur,
+                            frame.chart_metric,
+                            goals,
+                            unmet_goals,
+                            cands,
+                            state_heuristic=h_cur,
+                            goal_op_cache=goal_op_cache,
+                            active_cols=cols,
+                        )
+                    else:
+                        feats = candidate_features_batch(cur, frame.chart_metric, goals, unmet_goals, cands, state_heuristic=h_cur)
+                    t_ps = time.perf_counter() if cfg.enable_phase_profiling else 0.0
+                    if cfg.enable_phase_profiling:
+                        phase_timings_ms["policy_feature_ms"] += (t_ps - t_pf) * 1000.0
                     offsets = policy_guide.offsets(feats)
+                    if cfg.enable_phase_profiling:
+                        phase_timings_ms["policy_score_ms"] += (time.perf_counter() - t_ps) * 1000.0
             outcomes: list[dict[str, Any]] = [{"outcome": "NOT_EVALUATED"} for _ in cands]
             parent_nll = path_nll.get(sig, 0.0)
             post_children: list[tuple[dict[str, Any], PlannerSearchState, str, float]] = []
@@ -2805,10 +2852,13 @@ class DynamicConstructionPlanner:
                         skip_reason = "m0_clear_winner"
                 gate_ms = (time.perf_counter() - t_gate0) * 1000.0
                 post_offsets: list[float] | None = None
+                if cfg.enable_phase_profiling:
+                    phase_timings_ms["policy_gate_ms"] += gate_ms
                 if skip_reason is not None:
                     policy_guide.record_skip(skip_reason, gate_ms)
                 else:
                     policy_guide.gate_ms_total += gate_ms
+                    t_ps2 = time.perf_counter() if cfg.enable_phase_profiling else 0.0
                     post_offsets = policy_guide.offsets_for_candidates(
                         cur,
                         frame.chart_metric,
@@ -2819,6 +2869,8 @@ class DynamicConstructionPlanner:
                         goal_op_cache=goal_op_cache,
                         n_siblings=len(post_children),
                     )
+                    if cfg.enable_phase_profiling:
+                        phase_timings_ms["policy_score_ms"] += (time.perf_counter() - t_ps2) * 1000.0
                 for p_i, (_, nxt_p, nsig_p, base_p) in enumerate(post_children):
                     prio_p = base_p
                     if post_offsets is not None:
