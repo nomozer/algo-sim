@@ -6,6 +6,8 @@ import re
 from typing import Any
 
 from app.simulation.geometry import exact as E
+from app.simulation.geometry import measure as MS
+from app.simulation.geometry import metric as M
 from app.simulation.geometry import section as S
 from app.simulation.geometry_functions import certificates, construction_continuity
 
@@ -49,6 +51,7 @@ def _scene_object_from_construction_obj(
     obj: ConstructionObject,
     proof_graph: ConstructionProofGraph,
     points_rat_map: dict[str, list[Any]],
+    chart_metric: M.Metric | None = None,
 ) -> dict[str, Any]:
     nid = obj.supporting_node_id
     node = proof_graph.node_map().get(nid) if nid else None
@@ -184,22 +187,57 @@ def _scene_object_from_construction_obj(
         base["curved_part"] = val.kind
         base["anchor"] = vec3_to_rational_list(val.anchor)
         base["apex_or_top"] = vec3_to_rational_list(val.apex_or_top)
+        base["rim_point"] = None
         base["radius_sq"] = _fmt_frac(val.radius_sq)
+        with M.using(chart_metric):
+            base["height_sq"] = _fmt_frac(MS.distance_sq(val.anchor, val.apex_or_top))
     elif obj.object_kind == "curved_section3" and isinstance(val, CurvedSectionWitness):
-        base["type"] = "section"
-        base["render"] = "curved_section"
         base["solid_kind"] = val.solid_kind
         base["section_type"] = val.section_type
-        if val.center is not None:
+        if (
+            val.section_type == "CIRCLE_PERP_AXIS"
+            and val.center is not None
+            and val.normal is not None
+            and val.radius_sq is not None
+        ):
+            base["type"] = "circle3"
+            base["render"] = "circle"
+            base["surface_role"] = "SECTION_REGION"
             base["center"] = vec3_to_rational_list(val.center)
-        if val.normal is not None:
             base["normal"] = vec3_to_rational_list(val.normal)
-        if val.radius_sq is not None:
             base["radius_sq"] = _fmt_frac(val.radius_sq)
-        if val.semi_major_sq is not None:
+        elif (
+            val.section_type == "ELLIPSE_OBLIQUE_INTERIOR"
+            and val.center is not None
+            and val.normal is not None
+            and val.major_dir is not None
+            and val.minor_dir is not None
+            and val.semi_major_sq is not None
+            and val.semi_minor_sq is not None
+        ):
+            base["type"] = "ellipse3"
+            base["render"] = "ellipse"
+            base["surface_role"] = "SECTION_REGION"
+            base["center"] = vec3_to_rational_list(val.center)
+            base["normal"] = vec3_to_rational_list(val.normal)
+            base["major_dir"] = vec3_to_rational_list(val.major_dir)
+            base["minor_dir"] = vec3_to_rational_list(val.minor_dir)
             base["semi_major_sq"] = _fmt_frac(val.semi_major_sq)
-        if val.semi_minor_sq is not None:
             base["semi_minor_sq"] = _fmt_frac(val.semi_minor_sq)
+        elif val.polygon_vertices is not None and len(val.polygon_vertices) >= 3:
+            base["type"] = "section"
+            base["render"] = "polygon"
+            base["surface_role"] = "SECTION_REGION"
+            base["polygon"] = [vec3_to_rational_list(v) for v in val.polygon_vertices]
+            base["closed"] = True
+            base["steps"] = []
+            base["vertex_sources"] = []
+            base["shape_class"] = "SECTION_POLYGON"
+        else:
+            base["type"] = "polygon3"
+            base["render"] = "non_visual"
+            base["vertices"] = []
+            base["vertex_ids"] = None
         if val.area_sq is not None:
             base["area_sq"] = _fmt_frac(val.area_sq)
     elif obj.object_kind == "quantity":
@@ -232,7 +270,7 @@ def compile_proof_graph_to_scene3d(
     included_ids: set[str] = set()
     for pid, pt in sorted(frame.points.items()):
         if pid in proof_graph.objects and proof_graph.objects[pid].origin == "GIVEN_OBJECT":
-            scene_objs.append(_scene_object_from_construction_obj(proof_graph.objects[pid], proof_graph, points_rat_map))
+            scene_objs.append(_scene_object_from_construction_obj(proof_graph.objects[pid], proof_graph, points_rat_map, frame.chart_metric))
             included_ids.add(pid)
         elif pid not in proof_graph.objects:
             frame_pt_obj = ConstructionObject(
@@ -245,12 +283,12 @@ def compile_proof_graph_to_scene3d(
                 source_fact_refs=frame.source_fact_refs.get("solid", ("s1",)),
                 supporting_node_id=None,
             )
-            scene_objs.append(_scene_object_from_construction_obj(frame_pt_obj, proof_graph, points_rat_map))
+            scene_objs.append(_scene_object_from_construction_obj(frame_pt_obj, proof_graph, points_rat_map, frame.chart_metric))
             included_ids.add(pid)
 
     if frame.polyhedron is not None and "solid_main" not in included_ids:
         if "solid_main" in proof_graph.objects and proof_graph.objects["solid_main"].origin == "GIVEN_OBJECT":
-            scene_objs.append(_scene_object_from_construction_obj(proof_graph.objects["solid_main"], proof_graph, points_rat_map))
+            scene_objs.append(_scene_object_from_construction_obj(proof_graph.objects["solid_main"], proof_graph, points_rat_map, frame.chart_metric))
             included_ids.add("solid_main")
         elif "solid_main" not in proof_graph.objects:
             frame_solid_obj = ConstructionObject(
@@ -264,21 +302,21 @@ def compile_proof_graph_to_scene3d(
                 supporting_node_id=None,
                 metadata={"vertex_ids": sorted(frame.points.keys())},
             )
-            scene_objs.append(_scene_object_from_construction_obj(frame_solid_obj, proof_graph, points_rat_map))
+            scene_objs.append(_scene_object_from_construction_obj(frame_solid_obj, proof_graph, points_rat_map, frame.chart_metric))
             included_ids.add("solid_main")
 
     for oid, obj in sorted(proof_graph.objects.items()):
-        if oid not in included_ids and obj.origin == "GIVEN_OBJECT" and obj.object_kind in ("point3", "solid", "segment3"):
-            scene_objs.append(_scene_object_from_construction_obj(obj, proof_graph, points_rat_map))
+        if oid not in included_ids and obj.origin == "GIVEN_OBJECT" and obj.object_kind in ("point3", "solid", "segment3", "curved_solid3", "sphere3"):
+            scene_objs.append(_scene_object_from_construction_obj(obj, proof_graph, points_rat_map, frame.chart_metric))
             included_ids.add(oid)
     for node in proof_graph.nodes:
         for oid in node.output_objects:
             if oid in proof_graph.objects and oid not in included_ids and proof_graph.objects[oid].object_kind != "relation":
-                scene_objs.append(_scene_object_from_construction_obj(proof_graph.objects[oid], proof_graph, points_rat_map))
+                scene_objs.append(_scene_object_from_construction_obj(proof_graph.objects[oid], proof_graph, points_rat_map, frame.chart_metric))
                 included_ids.add(oid)
     for oid, obj in sorted(proof_graph.objects.items()):
         if oid not in included_ids and obj.object_kind != "relation":
-            scene_objs.append(_scene_object_from_construction_obj(obj, proof_graph, points_rat_map))
+            scene_objs.append(_scene_object_from_construction_obj(obj, proof_graph, points_rat_map, frame.chart_metric))
             included_ids.add(oid)
 
     base_names = learner_display_names(proof_graph, reserved_points=tuple(frame.points))
@@ -390,7 +428,7 @@ def compile_proof_graph_to_scene3d(
     given_init_ids = [
         o["id"]
         for o in scene_objs
-        if o["origin"] == "given" and o["type"] in ("point3", "solid", "segment3")
+        if o["origin"] == "given" and o["type"] in ("point3", "solid", "segment3", "curved_solid")
     ]
     extra_given_ids = [
         o["id"]
@@ -420,7 +458,7 @@ def compile_proof_graph_to_scene3d(
             "coordinate_frame_id": construction_continuity.CANONICAL_COORDINATE_FRAME_ID,
             "visible_ids": list(cumulative_visible),
             "readout_ids": [],
-            "focus_ids": [oid for oid in given_init_ids if obj_map[oid]["type"] in ("point3", "solid")][:6],
+            "focus_ids": [oid for oid in given_init_ids if obj_map[oid]["type"] in ("point3", "solid", "curved_solid")][:6],
             "depends_on": [],
             "visible_prerequisites": [],
             "preconditions": ["frame:canonical_chart_v1", "source_gate:verified"],

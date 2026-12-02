@@ -96,6 +96,9 @@ class CurvedSectionWitness:
     semi_minor_sq: Fraction | None = None
     area_sq: Fraction | None = None
     is_pi_multiple: bool = False
+    major_dir: Vec3 | None = None
+    minor_dir: Vec3 | None = None
+    polygon_vertices: tuple[Vec3, ...] | None = None
 
 
 def _fmt_frac(val: Fraction) -> str:
@@ -272,6 +275,9 @@ def serialize_exact_value(val: Any) -> dict[str, Any]:
             "semi_minor_sq": _fmt_frac(val.semi_minor_sq) if val.semi_minor_sq is not None else None,
             "area_sq": _fmt_frac(val.area_sq) if val.area_sq is not None else None,
             "is_pi_multiple": val.is_pi_multiple,
+            "major_dir": vec3_to_rational_list(val.major_dir) if val.major_dir is not None else None,
+            "minor_dir": vec3_to_rational_list(val.minor_dir) if val.minor_dir is not None else None,
+            "polygon_vertices": [vec3_to_rational_list(v) for v in val.polygon_vertices] if val.polygon_vertices is not None else None,
         }
     if isinstance(val, tuple) and all(isinstance(x, Vec3) for x in val):
         return {"kind": "polygon3", "vertices": [vec3_to_rational_list(x) for x in val]}

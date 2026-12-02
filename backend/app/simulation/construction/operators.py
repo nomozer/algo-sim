@@ -1351,6 +1351,19 @@ def _is_euclidean_metric_or_none(m: M.Metric | None) -> bool:
     return m.g == eye
 
 
+def _exact_rational_sqrt(q: Fraction) -> Fraction | None:
+    if q < 0:
+        return None
+    if q == 0:
+        return Fraction(0)
+    rad = R.sqrt_rational(q)
+    if isinstance(rad, Fraction):
+        return rad
+    if isinstance(rad, R.Radical) and rad.can == 1:
+        return Fraction(rad.he)
+    return None
+
+
 def _exec_curved_solid_plane_section(inputs: dict[str, Any], params: dict[str, Any], m: M.Metric | None) -> dict[str, Any]:
     cs_w = inputs.get("curved_solid")
     pl = inputs.get("plane")
@@ -1376,7 +1389,22 @@ def _exec_curved_solid_plane_section(inputs: dict[str, Any], params: dict[str, A
         if d_sq == r2:
             raise VerificationError("DEGENERATE_TANGENT_GENERATRIX", "L2", "Plane is tangent to cylinder along a single generatrix line.")
         area_sq = Fraction(4) * solid.height_sq * (r2 - d_sq)
-        sec_w = CurvedSectionWitness(solid_kind="cylinder", section_type="RECTANGLE_PARALLEL_TO_AXIS", area_sq=area_sq, is_pi_multiple=False)
+        with M.using(m):
+            foot0 = K.project_point_onto_plane(solid.anchor, pl)
+            foot1 = K.project_point_onto_plane(solid.apex_or_top, pl)
+        w = u.cross(n)
+        ww = w.dot(w)
+        lam = _exact_rational_sqrt(Fraction(r2 - d_sq, ww)) if ww > 0 else None
+        poly_verts = (foot0 - w.scale(lam), foot0 + w.scale(lam), foot1 + w.scale(lam), foot1 - w.scale(lam)) if lam is not None else None
+        sec_w = CurvedSectionWitness(
+            solid_kind="cylinder",
+            section_type="RECTANGLE_PARALLEL_TO_AXIS",
+            center=(foot0 + foot1).scale(Fraction(1, 2)),
+            normal=pl.normal,
+            area_sq=area_sq,
+            is_pi_multiple=False,
+            polygon_vertices=poly_verts,
+        )
     elif cs_w.kind == "cone" and pl.signed_eval(cs_w.apex_or_top) == 0:
         if u.cross(n).is_zero():
             raise VerificationError("DEGENERATE_POINT_SECTION", "L2", "Plane only meets finite cone at its apex point.")
@@ -1388,7 +1416,25 @@ def _exec_curved_solid_plane_section(inputs: dict[str, Any], params: dict[str, A
         if d_chord_sq == r2:
             raise VerificationError("DEGENERATE_TANGENT_GENERATRIX", "L2", "Plane through apex is tangent along one generatrix.")
         area_sq = (r2 - d_chord_sq) * (solid.height_sq + d_chord_sq)
-        sec_w = CurvedSectionWitness(solid_kind="cone", section_type="ISOSCELES_TRIANGLE_THROUGH_APEX", area_sq=area_sq, is_pi_multiple=False)
+        w = u.cross(n)
+        ww = w.dot(w)
+        v_rad = u.cross(w)
+        nv = n.dot(v_rad)
+        poly_verts = None
+        if nv != 0 and ww > 0:
+            t_mid = Fraction(-pl.signed_eval(solid.anchor), nv)
+            m_chord = solid.anchor + v_rad.scale(t_mid)
+            lam = _exact_rational_sqrt(Fraction(r2 - d_chord_sq, ww))
+            if lam is not None:
+                poly_verts = (solid.apex_or_top, m_chord - w.scale(lam), m_chord + w.scale(lam))
+        sec_w = CurvedSectionWitness(
+            solid_kind="cone",
+            section_type="ISOSCELES_TRIANGLE_THROUGH_APEX",
+            normal=pl.normal,
+            area_sq=area_sq,
+            is_pi_multiple=False,
+            polygon_vertices=poly_verts,
+        )
     elif u.cross(n).is_zero():
         try:
             circ = CV.intersect_plane_curved(solid, pl)
@@ -1425,6 +1471,8 @@ def _exec_curved_solid_plane_section(inputs: dict[str, Any], params: dict[str, A
             semi_minor_sq=el.semi_minor_sq,
             area_sq=el.semi_major_sq * el.semi_minor_sq,
             is_pi_multiple=True,
+            major_dir=el.major_dir,
+            minor_dir=el.minor_dir,
         )
 
     csk = canonical_curved_solid_key(cs_w.kind, cs_w.anchor, cs_w.apex_or_top, cs_w.radius_sq)

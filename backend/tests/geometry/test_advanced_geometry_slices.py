@@ -300,13 +300,18 @@ def test_h2_finite_cone_cylinder_sections_and_fail_closed_conics() -> None:
     # Cylinder R=5, H=12 -> z in [0, 12]
     cyl = CurvedSolidWitness("cylinder", E.Point3.of(0, 0, 0), E.Point3.of(0, 0, 12), Fraction(25))
     # 1. Cylinder parallel rectangle at x=3 -> chord = 2*sqrt(25-9)=8, H=12 -> Area = 96a²
-    r_rect = pl.plan(frame=_make_curved_frame("H2_CYL_RECT", cyl, (E.Point3.of(3, 0, 0), E.Point3.of(3, 1, 0), E.Point3.of(3, 0, 1))), goal_specs=(GoalSpec("curved_section_area", {"curved_solid": "cs_0", "plane": "pl_cut"}, "a"),), budget=b)
+    fr_rect = _make_curved_frame("H2_CYL_RECT", cyl, (E.Point3.of(3, 0, 0), E.Point3.of(3, 1, 0), E.Point3.of(3, 0, 1)))
+    r_rect = pl.plan(frame=fr_rect, goal_specs=(GoalSpec("curved_section_area", {"curved_solid": "cs_0", "plane": "pl_cut"}, "a"),), budget=b)
     assert r_rect.status == "GOAL_VERIFIED" and r_rect.best_plan.answer == "96a²"
+    sc_rect = compile_proof_graph_to_scene3d(fr_rect, r_rect.best_plan.proof_graph, r_rect.best_plan.presentation_graph)
+    assert verify_full_proof_and_scene(r_rect.best_plan.proof_graph, _EYE, scene3d=sc_rect, strict_node_replay=True).passed
 
     # 2. Cylinder interior oblique ellipse through (0,0,6) with normal (3,0,4): b=5, a=5/(4/5)=25/4 -> Area = π*5*(25/4) = 125πa²/4
-    r_el = pl.plan(frame=_make_curved_frame("H2_CYL_EL", cyl, (E.Point3.of(0, 0, 6), E.Point3.of(4, 0, 3), E.Point3.of(0, 1, 6))), goal_specs=(GoalSpec("curved_section_area", {"curved_solid": "cs_0", "plane": "pl_cut"}, "a"),), budget=b)
+    fr_el = _make_curved_frame("H2_CYL_EL", cyl, (E.Point3.of(0, 0, 6), E.Point3.of(4, 0, 3), E.Point3.of(0, 1, 6)))
+    r_el = pl.plan(frame=fr_el, goal_specs=(GoalSpec("curved_section_area", {"curved_solid": "cs_0", "plane": "pl_cut"}, "a"),), budget=b)
     assert r_el.status == "GOAL_VERIFIED" and r_el.best_plan.answer == "125πa²/4"
-    assert verify_full_proof_and_scene(r_el.best_plan.proof_graph, _EYE, strict_node_replay=True).passed
+    sc_el = compile_proof_graph_to_scene3d(fr_el, r_el.best_plan.proof_graph, r_el.best_plan.presentation_graph)
+    assert verify_full_proof_and_scene(r_el.best_plan.proof_graph, _EYE, scene3d=sc_el, strict_node_replay=True).passed
 
     # 3. Cylinder clipped oblique ellipse hitting z=0 cap (through (0,0,1) normal (3,0,4)) -> fail closed!
     r_clip = pl.plan(frame=_make_curved_frame("H2_CYL_CLIP", cyl, (E.Point3.of(0, 0, 1), E.Point3.of(4, 0, -2), E.Point3.of(0, 1, 1))), goal_specs=(GoalSpec("curved_section_area", {"curved_solid": "cs_0", "plane": "pl_cut"}, "a"),), budget=b)
@@ -315,12 +320,18 @@ def test_h2_finite_cone_cylinder_sections_and_fail_closed_conics() -> None:
     # Cone R=5, H=12 (base z=0, apex=(0,0,12))
     cone = CurvedSolidWitness("cone", E.Point3.of(0, 0, 0), E.Point3.of(0, 0, 12), Fraction(25))
     # 4. Cone parallel base circle at z=6 -> r = 5/2 -> Area = 25πa²/4
-    r_cc = pl.plan(frame=_make_curved_frame("H2_CONE_CIRC", cone, (E.Point3.of(0, 0, 6), E.Point3.of(1, 0, 6), E.Point3.of(0, 1, 6))), goal_specs=(GoalSpec("curved_section_area", {"curved_solid": "cs_0", "plane": "pl_cut"}, "a"),), budget=b)
+    fr_cc = _make_curved_frame("H2_CONE_CIRC", cone, (E.Point3.of(0, 0, 6), E.Point3.of(1, 0, 6), E.Point3.of(0, 1, 6)))
+    r_cc = pl.plan(frame=fr_cc, goal_specs=(GoalSpec("curved_section_area", {"curved_solid": "cs_0", "plane": "pl_cut"}, "a"),), budget=b)
     assert r_cc.status == "GOAL_VERIFIED" and r_cc.best_plan.answer == "25πa²/4"
+    sc_cc = compile_proof_graph_to_scene3d(fr_cc, r_cc.best_plan.proof_graph, r_cc.best_plan.presentation_graph)
+    assert verify_full_proof_and_scene(r_cc.best_plan.proof_graph, _EYE, scene3d=sc_cc, strict_node_replay=True).passed
 
     # 5. Cone apex isosceles triangle through apex(0,0,12), (3,4,0), (3,-4,0): base chord = 8, slant = sqrt(3^2+12^2) = sqrt(153) = 3*sqrt(17) -> Area = 4 * 3*sqrt(17) = 12a²√17
-    r_ct = pl.plan(frame=_make_curved_frame("H2_CONE_TRI", cone, (E.Point3.of(0, 0, 12), E.Point3.of(3, 4, 0), E.Point3.of(3, -4, 0))), goal_specs=(GoalSpec("curved_section_area", {"curved_solid": "cs_0", "plane": "pl_cut"}, "a"),), budget=b)
+    fr_ct = _make_curved_frame("H2_CONE_TRI", cone, (E.Point3.of(0, 0, 12), E.Point3.of(3, 4, 0), E.Point3.of(3, -4, 0)))
+    r_ct = pl.plan(frame=fr_ct, goal_specs=(GoalSpec("curved_section_area", {"curved_solid": "cs_0", "plane": "pl_cut"}, "a"),), budget=b)
     assert r_ct.status == "GOAL_VERIFIED" and r_ct.best_plan.answer == "12a²√17"
+    sc_ct = compile_proof_graph_to_scene3d(fr_ct, r_ct.best_plan.proof_graph, r_ct.best_plan.presentation_graph)
+    assert verify_full_proof_and_scene(r_ct.best_plan.proof_graph, _EYE, scene3d=sc_ct, strict_node_replay=True).passed
 
     # 6. Cone open hyperbola (x = 2) -> fail-closed UNSUPPORTED_CLIPPED_OR_OPEN_CONIC
     r_hyp = pl.plan(frame=_make_curved_frame("H2_CONE_HYP", cone, (E.Point3.of(2, 0, 0), E.Point3.of(2, 1, 0), E.Point3.of(2, 0, 1))), goal_specs=(GoalSpec("curved_section_area", {"curved_solid": "cs_0", "plane": "pl_cut"}, "a"),), budget=b)
