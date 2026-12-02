@@ -7,7 +7,7 @@ import re
 import secrets
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.persistence.db import _now
@@ -77,6 +77,14 @@ def create_or_get_active_share(
     edit_session_id: str | None,
     snapshot: dict[str, Any] | None,
 ) -> tuple[dict[str, Any], bool]:
+    from app.library.service import lock_user_for_library_mutation
+
+    if not lock_user_for_library_mutation(db, owner_user_id):
+        raise SnapshotValidationError(
+            "SESSION_INVALID",
+            "Tài khoản hoặc phiên đăng nhập không còn hợp lệ.",
+            status_code=401,
+        )
     clean_key = normalize_source_key(
         source_key,
         fallback_history_key=source_history_key,
@@ -132,9 +140,14 @@ def revoke_share(db: Session, *, owner_user_id: int, share_id: str) -> tuple[str
     if not _SHARE_ID_RE.fullmatch(clean_id):
         return "not_found", {"detail": "Không tìm thấy liên kết chia sẻ."}
 
-    row = db.execute(
-        select(SharedSimulation).where(SharedSimulation.share_id == clean_id)
-    ).scalar_one_or_none()
+    from app.library.service import lock_user_for_library_mutation, scrub_saved_references_for_revoked_shares
+
+    if not lock_user_for_library_mutation(db, owner_user_id):
+        return "unauthorized", {"detail": "Tài khoản hoặc phiên đăng nhập không còn hợp lệ."}
+    stmt = select(SharedSimulation).where(SharedSimulation.share_id == clean_id)
+    if db.get_bind().dialect.name != "sqlite":
+        stmt = stmt.with_for_update()
+    row = db.execute(stmt).scalar_one_or_none()
     if row is None:
         return "not_found", {"detail": "Không tìm thấy liên kết chia sẻ."}
     if row.owner_user_id != owner_user_id:
@@ -144,6 +157,7 @@ def revoke_share(db: Session, *, owner_user_id: int, share_id: str) -> tuple[str
         row.access_state = "revoked"
         row.revoked_at = _now()
         db.flush()
+        scrub_saved_references_for_revoked_shares(db, [row.share_id])
 
     return "ok", {
         "ok": True,
@@ -160,9 +174,10 @@ def read_public_share(db: Session, *, share_id: str) -> tuple[str, dict[str, Any
     if not _SHARE_ID_RE.fullmatch(clean_id):
         return "not_found", {"errorCode": "SHARE_NOT_FOUND", "detail": "Liên kết chia sẻ không tồn tại."}
 
-    row = db.execute(
-        select(SharedSimulation).where(SharedSimulation.share_id == clean_id)
-    ).scalar_one_or_none()
+    stmt = select(SharedSimulation).where(SharedSimulation.share_id == clean_id)
+    if db.get_bind().dialect.name != "sqlite":
+        stmt = stmt.with_for_update(read=True)
+    row = db.execute(stmt).scalar_one_or_none()
     if row is None:
         return "not_found", {"errorCode": "SHARE_NOT_FOUND", "detail": "Liên kết chia sẻ không tồn tại."}
 
@@ -208,47 +223,75 @@ def revoke_shares_for_source(db: Session, owner_user_id: int, source_history_key
     clean_hist = (source_history_key or "").strip()
     if not clean_hist:
         return 0
-    rows = db.execute(
-        select(SharedSimulation).where(
+    stmt = (
+        select(SharedSimulation)
+        .where(
             SharedSimulation.owner_user_id == owner_user_id,
-            SharedSimulation.source_history_key == clean_hist,
+            or_(
+                SharedSimulation.source_history_key == clean_hist,
+                SharedSimulation.source_key == f"history:{clean_hist}",
+            ),
             SharedSimulation.access_state == "public_link",
         )
-    ).scalars().all()
+        .order_by(SharedSimulation.id.asc())
+    )
+    if db.get_bind().dialect.name != "sqlite":
+        stmt = stmt.with_for_update()
+    rows = db.execute(stmt).scalars().all()
     if not rows:
         return 0
+    from app.library.service import scrub_saved_references_for_revoked_shares
+
     now = _now()
     for r in rows:
         r.access_state = "revoked"
         r.revoked_at = now
     db.flush()
+    scrub_saved_references_for_revoked_shares(db, [r.share_id for r in rows])
     return len(rows)
 
 
 def revoke_history_shares_for_user(db: Session, owner_user_id: int) -> int:
-    rows = db.execute(
-        select(SharedSimulation).where(
+    stmt = (
+        select(SharedSimulation)
+        .where(
             SharedSimulation.owner_user_id == owner_user_id,
             SharedSimulation.source_history_key.is_not(None),
             SharedSimulation.access_state == "public_link",
         )
-    ).scalars().all()
+        .order_by(SharedSimulation.id.asc())
+    )
+    if db.get_bind().dialect.name != "sqlite":
+        stmt = stmt.with_for_update()
+    rows = db.execute(stmt).scalars().all()
     if not rows:
         return 0
+    from app.library.service import scrub_saved_references_for_revoked_shares
+
     now = _now()
     for r in rows:
         r.access_state = "revoked"
         r.revoked_at = now
     db.flush()
+    scrub_saved_references_for_revoked_shares(db, [r.share_id for r in rows])
     return len(rows)
 
 
 def delete_shares_for_user(db: Session, owner_user_id: int) -> int:
-    rows = db.execute(
-        select(SharedSimulation).where(SharedSimulation.owner_user_id == owner_user_id)
-    ).scalars().all()
+    stmt = (
+        select(SharedSimulation)
+        .where(SharedSimulation.owner_user_id == owner_user_id)
+        .order_by(SharedSimulation.id.asc())
+    )
+    if db.get_bind().dialect.name != "sqlite":
+        stmt = stmt.with_for_update()
+    rows = db.execute(stmt).scalars().all()
     if not rows:
         return 0
+    from app.library.service import scrub_saved_references_for_revoked_shares
+
+    # Scrub other users' saved snapshots pointing to this user's shares before deleting (DP-1 at rest).
+    scrub_saved_references_for_revoked_shares(db, [r.share_id for r in rows])
     for r in rows:
         db.delete(r)
     db.flush()

@@ -51,13 +51,20 @@ def api_get_share_state(
     return _json_response(200, state)
 
 
+async def _read_share_body(request: Request) -> bytes:
+    """Read raw request body on the event loop before entering sync worker threadpool."""
+    return await request.body()
+
+
 @router.post("")
-async def api_create_share(request: Request, caller: Caller = Depends(get_caller)):
+def api_create_share(
+    request: Request,
+    raw_bytes: bytes = Depends(_read_share_body),
+    caller: Caller = Depends(get_caller),
+):
     """Create or idempotently return an active read-only snapshot share link owned by the caller."""
     user = caller.require_user()
     _consume_auth_rate_limit("share_mutate", request, f"u:{user.id}")
-
-    raw_bytes = await request.body()
     if len(raw_bytes) > MAX_SHARE_SNAPSHOT_BYTES + 32_768:
         return _json_response(
             413,
@@ -144,6 +151,8 @@ def api_revoke_share(share_id: str, request: Request, caller: Caller = Depends(g
     status_kind, payload = revoke_share(caller.db, owner_user_id=user.id, share_id=share_id)
     if status_kind == "ok":
         return _json_response(200, payload)
+    if status_kind == "unauthorized":
+        raise HTTPException(401, detail=payload["detail"])
     if status_kind == "forbidden":
         raise HTTPException(403, detail=payload["detail"])
     return _json_response(404, payload)

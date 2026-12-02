@@ -11,7 +11,10 @@ from __future__ import annotations
 
 import threading
 from datetime import datetime as real_dt, timezone as tz
+from pathlib import Path
 
+from alembic.config import Config
+from alembic.script import ScriptDirectory
 import pytest
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
@@ -19,10 +22,15 @@ from sqlalchemy.orm import sessionmaker
 from tests.test_postgres_integration import _alembic, pg_container  # noqa: F401 — shared throw-away container
 
 pytestmark = pytest.mark.postgres
-MAIN_HEAD, AXO_HEAD = "a1c7e4b90d52", "e1b4c9d7a2f8"
+_BACKEND_DIR = Path(__file__).resolve().parents[1]
+_ALEMBIC_CFG = Config(str(_BACKEND_DIR / "alembic.ini"))
+_ALEMBIC_CFG.set_main_option("script_location", str(_BACKEND_DIR / "alembic"))
+MAIN_HEAD = "a1c7e4b90d52"
+AXO_HEAD = ScriptDirectory.from_config(_ALEMBIC_CFG).get_current_head()
 AXO_TABLES = {"learning_history_entries", "user_account_meta", "admin_system_settings", "admin_audit_logs",
               "admin_analysis_telemetry", "analysis_usage_ledger", "admin_notification_states",
-              "step_edit_sessions", "step_edit_revisions", "step_edit_feedback", "shared_simulations"}
+              "step_edit_sessions", "step_edit_revisions", "step_edit_feedback",
+              "shared_simulations", "saved_simulations"}
 
 
 def _payload(key: str, title: str) -> dict:
@@ -71,9 +79,17 @@ def test_axo_migrations_and_history_api_on_postgres(pg_container, monkeypatch): 
         cons = {r[0]: r[1] for r in c.execute(text(
             "select conname, contype from pg_constraint where conrelid = 'learning_history_entries'::regclass"))}
         idx = {r[0] for r in c.execute(text("select indexname from pg_indexes where tablename = 'learning_history_entries'"))}
+        saved_cons = {r[0]: r[1] for r in c.execute(text(
+            "select conname, contype from pg_constraint where conrelid = 'saved_simulations'::regclass"))}
+        saved_idx = {r[0] for r in c.execute(text("select indexname from pg_indexes where tablename = 'saved_simulations'"))}
+        shared_cons = {r[0]: r[1] for r in c.execute(text(
+            "select conname, contype from pg_constraint where conrelid = 'shared_simulations'::regclass"))}
     assert AXO_TABLES <= _tables(engine)
     assert cons.get("uq_learning_history_per_user") == "u" and "f" in cons.values(), cons
     assert {"ix_learning_history_entries_user_id", "ix_learning_history_entries_history_key"} <= idx, idx
+    assert saved_cons.get("uq_saved_sim_user_source") == "u" and "f" in saved_cons.values(), saved_cons
+    assert {"ix_saved_sim_user_id", "ix_saved_sim_user_updated", "ix_saved_sim_source"} <= saved_idx, saved_idx
+    assert "f" in shared_cons.values(), shared_cons
 
     # ── HTTP API on Postgres ──
     import app.accounts.router as router_mod

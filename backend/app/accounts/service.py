@@ -81,16 +81,16 @@ def load_session(session, token: str | None, *, touch: bool = True) -> AuthSessi
 
 
 def attach_user(session, auth: AuthSession, user: User) -> None:
-    """Gắn danh tính vào phiên ĐANG CÓ thay vì mở phiên mới.
+    """Gắn danh tính vào phiên ĐANG CÓ và xoay vòng token chống session fixation.
 
-    Vì sao quan trọng: `guest_trials_used` nằm trên chính hàng này. Mở phiên
-    mới lúc đăng nhập sẽ vứt bỏ lượt thử đã dùng, và một người chỉ cần đăng
-    nhập rồi đăng xuất là lại có lượt mới (đúng lỗ mà bài kiểm tiêm lỗi #1
-    canh). Giữ hàng, đổi chủ.
+    `guest_trials_used` nằm trên chính hàng này nên giữ nguyên hàng và đổi
+    `token` mật mã mới để token trước khi đăng nhập không còn hiệu lực.
     """
+    auth.token = secrets.token_urlsafe(32)[:64]
     auth.user_id = user.id
     auth.expires_at = _now() + SESSION_TTL
     auth.last_seen_at = _now()
+    session.flush()
 
 
 def end_session(session, token: str | None) -> None:

@@ -51,7 +51,7 @@ from ..persistence.classroom_models import (
     User,
     UserAccountMeta,
 )
-from ..persistence.db import Base, SessionLocal, SimulationCache, db_dialect, sqlite_owns_schema
+from ..persistence.db import Base, SessionLocal, SimulationCache, _now, db_dialect, sqlite_owns_schema
 from .passwords import WeakPasswordError, check_password_policy
 from . import email_templates, mailer, policy, tokens
 from .policy import (
@@ -1182,6 +1182,7 @@ def register(
     verification_status = _queue_verification_email(caller.db, user, background_tasks)
     auth = _ensure_session(caller.db, caller.auth, response, request=request)
     service.attach_user(caller.db, auth, user)
+    set_session_cookie(response, auth.token, request=request)
     caller.user = user
     payload = _me_payload(caller, auth)
     payload["verification"] = {"status": verification_status}
@@ -1260,6 +1261,7 @@ def login(
                 ver_status = _queue_verification_email(caller.db, user, background_tasks)
     auth = _ensure_session(caller.db, caller.auth, response, request=request)
     service.attach_user(caller.db, auth, user)
+    set_session_cookie(response, auth.token, request=request)
     caller.user = user
     payload = _me_payload(caller, auth)
     payload["verification"] = {
@@ -1286,11 +1288,16 @@ def logout(request: Request, response: Response, caller: Caller = Depends(get_ca
 
 @router.post("/auth/password")
 def change_password(
-    body: PasswordBody, background_tasks: BackgroundTasks, caller: Caller = Depends(get_caller)
+    body: PasswordBody,
+    request: Request,
+    background_tasks: BackgroundTasks,
+    caller: Caller = Depends(get_caller),
 ):
     user = caller.require_user()
+    _consume_auth_rate_limit("change_password", request, user.email)
     if service.authenticate(caller.db, email=user.email, password=body.currentPassword) is None:
         raise HTTPException(400, "Mật khẩu hiện tại không đúng.")
+    _clear_auth_rate_limit("change_password", request, user.email)
     try:
         service.set_password(caller.db, user, body.newPassword)
     except WeakPasswordError as exc:
@@ -1381,11 +1388,15 @@ def list_learning_history(caller: Caller = Depends(get_caller)):
     rows = (
         caller.db.execute(
             select(LearningHistoryEntry)
-            .where(LearningHistoryEntry.user_id == user.id)
+            .where(
+                LearningHistoryEntry.user_id == user.id,
+                LearningHistoryEntry.history_hidden_at.is_(None),
+            )
             .order_by(
                 LearningHistoryEntry.last_viewed_at.desc(),
                 LearningHistoryEntry.id.desc(),
             )
+            .limit(_MAX_HISTORY_PER_USER)
         )
         .scalars()
         .all()
@@ -1398,7 +1409,11 @@ def upsert_learning_history(
     body: UpsertHistoryBody, caller: Caller = Depends(get_caller)
 ):
     """Ghi hoặc cập nhật một mục lịch sử tự học gắn với tài khoản hiện tại."""
+    from app.library.service import lock_user_for_library_mutation, prune_unreferenced_history_lru
+
     user = caller.require_user()
+    if not lock_user_for_library_mutation(caller.db, user.id):
+        raise HTTPException(401, "Tài khoản hoặc phiên đăng nhập không còn hợp lệ.")
     now = _view_time(caller.db, user.id)
     visual_mode = "3d" if body.visualMode == "3d" else "2d"
     env_json = json.dumps(body.envelope, ensure_ascii=False)
@@ -1411,6 +1426,7 @@ def upsert_learning_history(
     ).scalar_one_or_none()
 
     if existing is not None:
+        was_hidden = existing.history_hidden_at is not None
         existing.title = body.title.strip() or existing.title
         if body.sampleId is not None:
             existing.sample_id = body.sampleId
@@ -1425,7 +1441,10 @@ def upsert_learning_history(
         existing.visual_mode = visual_mode
         existing.updated_at = now
         existing.last_viewed_at = now
+        existing.history_hidden_at = None
         caller.db.flush()
+        if was_hidden:
+            prune_unreferenced_history_lru(caller.db, user.id, _MAX_HISTORY_PER_USER)
         return {"item": _history_public(existing)}
 
     row = LearningHistoryEntry(
@@ -1447,20 +1466,7 @@ def upsert_learning_history(
     caller.db.add(row)
     caller.db.flush()
 
-    all_rows = (
-        caller.db.execute(
-            select(LearningHistoryEntry)
-            .where(LearningHistoryEntry.user_id == user.id)
-            .order_by(
-                LearningHistoryEntry.last_viewed_at.desc(),
-                LearningHistoryEntry.id.desc(),
-            )
-        )
-        .scalars()
-        .all()
-    )
-    for overflow in all_rows[_MAX_HISTORY_PER_USER:]:
-        caller.db.delete(overflow)
+    prune_unreferenced_history_lru(caller.db, user.id, _MAX_HISTORY_PER_USER)
 
     return {"item": _history_public(row)}
 
@@ -1472,11 +1478,16 @@ def touch_learning_history(
     caller: Caller = Depends(get_caller),
 ):
     """Cập nhật bước dựng / chế độ xem của một mục lịch sử thuộc người dùng hiện tại."""
+    from app.library.service import lock_user_for_library_mutation
+
     user = caller.require_user()
+    if not lock_user_for_library_mutation(caller.db, user.id):
+        raise HTTPException(401, "Tài khoản hoặc phiên đăng nhập không còn hợp lệ.")
     row = caller.db.execute(
         select(LearningHistoryEntry).where(
             LearningHistoryEntry.user_id == user.id,
             LearningHistoryEntry.history_key == history_key,
+            LearningHistoryEntry.history_hidden_at.is_(None),
         )
     ).scalar_one_or_none()
     if row is None:
@@ -1499,42 +1510,88 @@ def touch_learning_history(
 def delete_learning_history_item(
     history_key: str, caller: Caller = Depends(get_caller)
 ):
-    """Xóa một mục lịch sử tự học của người dùng hiện tại."""
-    from app.sharing.service import revoke_shares_for_source
+    """Xóa một mục khỏi lịch sử tự học cá nhân (DP-2: không xóa Personal Library hay thu hồi share)."""
+    from app.library.service import (
+        has_saved_simulations_table,
+        lock_user_for_library_mutation,
+    )
+    from app.persistence.library_models import SavedSimulation
 
     user = caller.require_user()
+    if not lock_user_for_library_mutation(caller.db, user.id):
+        raise HTTPException(401, "Tài khoản hoặc phiên đăng nhập không còn hợp lệ.")
     row = caller.db.execute(
         select(LearningHistoryEntry).where(
             LearningHistoryEntry.user_id == user.id,
             LearningHistoryEntry.history_key == history_key,
+            LearningHistoryEntry.history_hidden_at.is_(None),
         )
     ).scalar_one_or_none()
     if row is None:
         raise HTTPException(404, "Không tìm thấy mục lịch sử.")
-    revoke_shares_for_source(caller.db, user.id, history_key)
-    caller.db.delete(row)
+
+    is_saved = False
+    if has_saved_simulations_table(caller.db):
+        is_saved = (
+            caller.db.execute(
+                select(SavedSimulation.id).where(
+                    SavedSimulation.user_id == user.id,
+                    SavedSimulation.source_kind == "personal_history",
+                    SavedSimulation.source_ref == history_key,
+                )
+            ).first()
+            is not None
+        )
+    if is_saved:
+        row.history_hidden_at = _now()
+    else:
+        caller.db.delete(row)
+    caller.db.flush()
     return {"ok": True}
 
 
 @router.delete("/history")
 def clear_learning_history(caller: Caller = Depends(get_caller)):
-    """Xóa toàn bộ lịch sử tự học của người dùng hiện tại."""
-    from app.sharing.service import revoke_history_shares_for_user
+    """Xóa toàn bộ mục hiển thị khỏi lịch sử tự học cá nhân (bảo toàn Personal Library & active shares)."""
+    from app.library.service import (
+        has_saved_simulations_table,
+        lock_user_for_library_mutation,
+    )
+    from app.persistence.library_models import SavedSimulation
 
     user = caller.require_user()
+    if not lock_user_for_library_mutation(caller.db, user.id):
+        raise HTTPException(401, "Tài khoản hoặc phiên đăng nhập không còn hợp lệ.")
     rows = (
         caller.db.execute(
             select(LearningHistoryEntry).where(
-                LearningHistoryEntry.user_id == user.id
+                LearningHistoryEntry.user_id == user.id,
+                LearningHistoryEntry.history_hidden_at.is_(None),
             )
         )
         .scalars()
         .all()
     )
-    revoke_history_shares_for_user(caller.db, user.id)
+    saved_keys: set[str] = set()
+    if has_saved_simulations_table(caller.db):
+        saved_keys = set(
+            caller.db.execute(
+                select(SavedSimulation.source_ref).where(
+                    SavedSimulation.user_id == user.id,
+                    SavedSimulation.source_kind == "personal_history",
+                )
+            )
+            .scalars()
+            .all()
+        )
     count = len(rows)
+    now = _now()
     for r in rows:
-        caller.db.delete(r)
+        if r.history_key in saved_keys:
+            r.history_hidden_at = now
+        else:
+            caller.db.delete(r)
+    caller.db.flush()
     return {"ok": True, "deleted": count}
 
 
@@ -1727,7 +1784,10 @@ def _csv_safe_cell(value: Any) -> str:
 
 @router.patch("/auth/profile")
 def update_profile(
-    body: UpdateProfileBody, response: Response, caller: Caller = Depends(get_caller)
+    body: UpdateProfileBody,
+    request: Request,
+    response: Response,
+    caller: Caller = Depends(get_caller),
 ):
     user = caller.require_user()
     clean_name = body.displayName.strip()
@@ -1747,7 +1807,7 @@ def update_profile(
         meta_row.subject = body.subject.strip()[:120]
     meta_row.updated_at = datetime.now(timezone.utc)
     caller.db.flush()
-    auth = _ensure_session(caller.db, caller.auth, response)
+    auth = _ensure_session(caller.db, caller.auth, response, request=request)
     return _me_payload(caller, auth)
 
 
@@ -1943,7 +2003,19 @@ def reset_password(
         except WeakPasswordError as exc:
             raise HTTPException(400, str(exc)) from exc
         caller.user.must_change_password = False
+        keep_id = caller.auth.id if caller.auth is not None else None
+        stmt = delete(AuthSession).where(AuthSession.user_id == caller.user.id)
+        if keep_id is not None:
+            stmt = stmt.where(AuthSession.id != keep_id)
+        caller.db.execute(stmt)
+        _ensure_admin_tables(caller.db)
+        tokens.revoke_password_reset_artifacts(caller.db, caller.user.id)
+        meta_row = _get_user_meta_row(caller.db, caller.user.id)
+        if meta_row is not None:
+            meta_row.password_reset_requested_at = None
         caller.db.flush()
+        _security_log.info("password_changed user_id=%s forced=true", caller.user.id)
+        _queue_password_changed_email(caller.user, background_tasks)
         return {"ok": True, "updated": True}
 
     raise HTTPException(
@@ -2220,7 +2292,13 @@ def verify_email(body: VerifyEmailBody, request: Request, caller: Caller = Depen
         _consume_auth_rate_limit("verify_email", request)
         rec = tokens.consume_token(caller.db, raw_token, purpose=tokens.PURPOSE_EMAIL_VERIFICATION)
         user = caller.db.get(User, int(rec.user_id)) if rec is not None else None
-        if rec is None or user is None or rec.email != user.email:
+        meta_row = _get_user_meta_row(caller.db, user.id) if user is not None else None
+        if (
+            rec is None
+            or user is None
+            or rec.email != user.email
+            or (meta_row is not None and meta_row.status in ("suspended", "pending_activation"))
+        ):
             raise HTTPException(400, _INVALID_VERIFY_TOKEN)
         tokens.mark_email_verified(caller.db, user, method="email_link")
         tokens.revoke_email_verification_artifacts(caller.db, user.id)
@@ -2259,10 +2337,16 @@ def verify_email(body: VerifyEmailBody, request: Request, caller: Caller = Depen
                 "Mã xác minh phải gồm đúng 6 chữ số." if caller.user is not None else _INVALID_VERIFY_OTP,
             )
 
-        if target_user is None or target_user.role == "admin":
+        target_meta = _get_user_meta_row(caller.db, target_user.id) if target_user is not None else None
+        if (
+            target_user is None
+            or target_user.role == "admin"
+            or (target_meta is not None and target_meta.status in ("suspended", "pending_activation"))
+        ):
             tokens.dummy_otp_compare()
             raise HTTPException(400, _INVALID_VERIFY_OTP)
 
+        _lock_user_for_recovery(caller.db, target_user.id)
         rec, otp_status = tokens.verify_and_consume_otp(
             caller.db,
             user=target_user,
@@ -2326,7 +2410,15 @@ def admin_overview(caller: Caller = Depends(get_caller)):
         ev.user_id: ev.email
         for ev in caller.db.execute(select(EmailVerification)).scalars().all()
     }
-    history_rows = caller.db.execute(select(LearningHistoryEntry)).scalars().all()
+    history_rows = (
+        caller.db.execute(
+            select(LearningHistoryEntry).where(
+                LearningHistoryEntry.history_hidden_at.is_(None)
+            )
+        )
+        .scalars()
+        .all()
+    )
     cache_rows = caller.db.execute(select(SimulationCache)).scalars().all()
     telemetry_rows = (
         caller.db.execute(
@@ -2870,6 +2962,7 @@ def admin_update_user(
 
 def _delete_user_records(db, u: User) -> tuple[str, str]:
     """Xóa sạch dữ liệu gắn với một tài khoản (cùng chính sách cho xóa đơn và xóa hàng loạt)."""
+    from app.library.service import delete_saved_simulations_for_user
     from app.sharing.service import delete_shares_for_user
 
     target_email = u.email
@@ -2878,10 +2971,12 @@ def _delete_user_records(db, u: User) -> tuple[str, str]:
     _ensure_admin_tables(db)
     _revoke_user_sessions(db, uid)
     tokens.delete_user_auth_records(db, uid)
+    # Lock/scrub/delete shares before caller's saved_simulations (matches users -> shares -> saved lock order).
+    delete_shares_for_user(db, uid)
+    delete_saved_simulations_for_user(db, uid)
     db.execute(delete(AdminNotificationState).where(AdminNotificationState.admin_user_id == uid))
     db.execute(delete(UserAccountMeta).where(UserAccountMeta.user_id == uid))
     db.execute(delete(LearningHistoryEntry).where(LearningHistoryEntry.user_id == uid))
-    delete_shares_for_user(db, uid)
     db.delete(u)
     return target_email, target_name
 
@@ -2889,7 +2984,10 @@ def _delete_user_records(db, u: User) -> tuple[str, str]:
 @router.delete("/admin/users/{user_id}")
 def admin_delete_user(user_id: int, caller: Caller = Depends(get_caller)):
     admin_user = caller.require_admin()
-    u = caller.db.get(User, user_id)
+    stmt = select(User).where(User.id == user_id)
+    if caller.db.get_bind().dialect.name != "sqlite":
+        stmt = stmt.with_for_update()
+    u = caller.db.execute(stmt).scalar_one_or_none()
     if u is None:
         raise HTTPException(404, "Không tìm thấy người dùng.")
     if u.id == admin_user.id or u.role == "admin":

@@ -650,3 +650,42 @@ class TestEmailSmokeTestScript:
         assert out["deliveryVerified"] is False
         assert "deliveryNote" in out and "Resend Dashboard" in out["deliveryNote"]
 
+    def test_forced_reset_revokes_other_sessions_and_verify_blocks_suspended(self, api, outbox):
+        c1 = new_client(api)
+        assert register(c1, email="forced.reset@example.test", name="Forced Reset").status_code == 200
+        verify_otp = re.search(r"\b(\d{6})\b", outbox.of("verify_email")[-1].text).group(1)
+        c2 = new_client(api)
+        assert login(c2, email="forced.reset@example.test", password=TEST_PASSWORD).status_code == 200
+
+        with accounts_router.SessionLocal() as db:
+            u = db.execute(select(User).where(User.email == "forced.reset@example.test")).scalar_one()
+            u.must_change_password = True
+            db.commit()
+
+        r_reset = c1.post("/api/auth/reset-password", json={"token": "", "newPassword": NEW_PASSWORD})
+        assert r_reset.status_code == 200
+        assert c1.get("/api/auth/me").json()["user"]["mustChangePassword"] is False
+        # Other session c2 must be revoked on forced password change
+        assert c2.get("/api/auth/me").json()["user"] is None
+
+        # Suspended account cannot complete verify-email link or OTP
+        c_susp = new_client(api)
+        assert register(c_susp, email="susp.verify@example.test", name="Susp Verify").status_code == 200
+        susp_msg = outbox.of("verify_email")[-1]
+        susp_link_tok = param(susp_msg, "token")
+        susp_otp = re.search(r"\b(\d{6})\b", susp_msg.text).group(1)
+        with accounts_router.SessionLocal() as db:
+            su = db.execute(select(User).where(User.email == "susp.verify@example.test")).scalar_one()
+            from app.persistence.classroom_models import UserAccountMeta
+
+            meta = db.execute(select(UserAccountMeta).where(UserAccountMeta.user_id == su.id)).scalar_one_or_none()
+            if meta is None:
+                db.add(UserAccountMeta(user_id=su.id, status="suspended"))
+            else:
+                meta.status = "suspended"
+            db.commit()
+
+        assert new_client(api).post("/api/auth/verify-email", json={"token": susp_link_tok}).status_code == 400
+        assert new_client(api).post("/api/auth/verify-email", json={"email": "susp.verify@example.test", "code": susp_otp}).status_code == 400
+        assert verify_otp != ""
+

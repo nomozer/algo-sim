@@ -385,10 +385,14 @@ class TestSimulationSharingContract:
         concurrent_id = teacher.get("/api/shares/state?sourceKey=concurrent:case1").json()["shareId"]
         assert concurrent_id is not None
 
-        # Deleting source history item immediately revokes linked share!
+        # Deleting source history item removes it from history WITHOUT revoking active share links (DP-2 AE1)
         assert teacher.delete(f"/api/history/{hist_key}").status_code == 200
-        assert guest.get(f"/api/shares/{share_id}").status_code == 410
+        assert guest.get(f"/api/shares/{share_id}").status_code == 200
         assert guest.get(f"/api/shares/{concurrent_id}").status_code == 200
+
+        # Explicit share revocation returns 410 SHARE_REVOKED for guests
+        assert teacher.delete(f"/api/shares/{share_id}").status_code == 200
+        assert guest.get(f"/api/shares/{share_id}").status_code == 410
 
         # Deleting owning user via Admin cleans up remaining shares cleanly (zero HTTP 409 IntegrityError!)
         del_user_res = admin_client.delete(f"/api/admin/users/{teacher_id}")
@@ -454,3 +458,40 @@ class TestSimulationSharingContract:
         rehearsal_engine = create_engine(db_url, connect_args={"check_same_thread": False})
         assert "shared_simulations" in inspect(rehearsal_engine).get_table_names()
         rehearsal_engine.dispose()
+
+    def test_snapshot_preserves_validated_step_count(self, api):
+        owner = api
+        guest = new_client(api)
+        assert register(owner, email="steps.share@example.test", name="GV StepCount").status_code in (200, 201)
+        _verify_user("steps.share@example.test", role="teacher")
+        assert login(owner, email="steps.share@example.test").status_code == 200
+
+        # Explicit positive client stepCount is persisted and returned in snapshot
+        snap = _sample_snapshot(stepCount=11)
+        res = owner.post("/api/shares", json={"sourceKey": "history:hist_step_11", "snapshot": snap})
+        assert res.status_code == 201
+        sid = res.json()["shareId"]
+        pub_snap = guest.get(f"/api/shares/{sid}").json()["snapshot"]
+        assert pub_snap["stepCount"] == 11
+
+        # Boolean or out-of-range stepCount is ignored gracefully without breaking share creation
+        bad_snap = _sample_snapshot(stepCount=True)
+        res2 = owner.post("/api/shares", json={"sourceKey": "history:hist_step_bool", "snapshot": bad_snap})
+        assert res2.status_code == 201
+        pub_snap2 = guest.get(f"/api/shares/{res2.json()['shareId']}").json()["snapshot"]
+        assert "stepCount" not in pub_snap2
+
+    def test_create_share_invalid_session_returns_401_not_500(self, api, monkeypatch):
+        from app.library import service as library_service
+
+        assert register(api, email="invalid.sess@example.test", name="GV Invalid").status_code in (200, 201)
+        _verify_user("invalid.sess@example.test", role="teacher")
+        assert login(api, email="invalid.sess@example.test").status_code == 200
+
+        monkeypatch.setattr(library_service, "lock_user_for_library_mutation", lambda db, uid: False)
+        res = api.post(
+            "/api/shares",
+            json={"sourceKey": "history:hist_invalid_sess", "snapshot": _sample_snapshot()},
+        )
+        assert res.status_code == 401
+        assert res.json()["errorCode"] == "SESSION_INVALID"

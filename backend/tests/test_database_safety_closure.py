@@ -295,14 +295,24 @@ def test_b4_8_unapproved_destructive_migrations_and_downgrades_blocked(tmp_path:
     db_url = f"sqlite:///{(tmp_path / 'destr_block.db').as_posix()}"
     work, ini, env = _stage_alembic_workspace(tmp_path, db_url, "destr_w")
     assert _run_alembic(work, ini, env, "upgrade", "head").returncode == 0
+    eng = create_engine(db_url)
+    with eng.begin() as conn:
+        current_head = conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
+        conn.execute(
+            text(
+                "INSERT INTO users (email, display_name, password_hash, role, must_change_password, created_at) "
+                "VALUES ('keep@algosim.edu.vn', 'Keep', 'h', 'student', 0, CURRENT_TIMESTAMP)"
+            )
+        )
+    assert current_head and current_head != "e437149641fa"
 
     # Inject a future destructive revision on top of the current head inside isolated tmp workdir
     bad_rev = work / "alembic" / "versions" / "deadbeef0001_bad_drop.py"
     bad_rev.write_text(
-        '''"""bad drop"""
+        f'''"""bad drop"""
 from alembic import op
 revision = "deadbeef0001"
-down_revision = "e1b4c9d7a2f8"
+down_revision = "{current_head}"
 branch_labels = None
 depends_on = None
 def upgrade():
@@ -314,15 +324,6 @@ def downgrade():
 ''',
         encoding="utf-8",
     )
-
-    eng = create_engine(db_url)
-    with eng.begin() as conn:
-        conn.execute(
-            text(
-                "INSERT INTO users (email, display_name, password_hash, role, must_change_password, created_at) "
-                "VALUES ('keep@algosim.edu.vn', 'Keep', 'h', 'student', 0, CURRENT_TIMESTAMP)"
-            )
-        )
 
     # 1) Even with backup+approval env vars set, --startup MUST refuse destructive migrations
     env_with_override = {
@@ -346,7 +347,7 @@ def downgrade():
     with eng.connect() as conn:
         assert "auth_sessions" in set(inspect(eng).get_table_names())
         assert conn.execute(text("SELECT COUNT(*) FROM users WHERE email = 'keep@algosim.edu.vn'")).scalar_one() == 1
-        assert conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == "e1b4c9d7a2f8"
+        assert conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == current_head
     eng.dispose()
 
 
@@ -477,18 +478,19 @@ def test_b4_postgres16_full_matrix_and_mid_migration_atomic_rollback(pg_containe
     assert _run_alembic(work, ini, env, "upgrade", "head").returncode == 0
     assert _run_alembic(work, ini, env, "check").returncode == 0
     with eng.connect() as conn:
-        assert conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == "e1b4c9d7a2f8"
+        current_head = conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
+        assert current_head and current_head != "e437149641fa"
         for t, exp in pg_digests.items():
             assert _table_digest(conn, t) == exp, f"PG {t} mutated on upgrade head!"
 
     # Scenario 6: Mid-migration failure injection on PG 16 transactional DDL
     crash_rev = work / "alembic" / "versions" / "cafe0002_mid_crash.py"
     crash_rev.write_text(
-        '''"""mid crash"""
+        f'''"""mid crash"""
 from alembic import op
 import sqlalchemy as sa
 revision = "cafe0002"
-down_revision = "e1b4c9d7a2f8"
+down_revision = "{current_head}"
 branch_labels = None
 depends_on = None
 def upgrade():
@@ -509,7 +511,7 @@ def downgrade():
     assert "mid_crash_tmp" not in set(insp.get_table_names())
     assert "mid_crash_col" not in {c["name"] for c in insp.get_columns("step_edit_sessions")}
     with eng.connect() as conn:
-        assert conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == "e1b4c9d7a2f8"
+        assert conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == current_head
         for t, exp in pg_digests.items():
             assert _table_digest(conn, t) == exp
 
@@ -520,10 +522,10 @@ def downgrade():
     # Scenario 8 on PG 16: destructive revision blocked by --startup and env.py
     bad_pg = work / "alembic" / "versions" / "badpg0003_drop.py"
     bad_pg.write_text(
-        '''"""bad drop"""
+        f'''"""bad drop"""
 from alembic import op
 revision = "badpg0003"
-down_revision = "e1b4c9d7a2f8"
+down_revision = "{current_head}"
 branch_labels = None
 depends_on = None
 def upgrade():

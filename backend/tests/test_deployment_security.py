@@ -394,3 +394,17 @@ class TestCsrfAndProxyTrustDefense:
             )
         assert len(accounts_router._AUTH_RATE_BUCKETS) <= 12
 
+    def test_cors_preflight_allows_idempotency_and_client_session_headers(self, api):
+        r_pre = api.options(
+            "/api/analyze",
+            headers={
+                "Origin": "https://hoclieu.tech",
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "Content-Type, Idempotency-Key, X-Axo-Client-Session",
+            },
+        )
+        assert r_pre.status_code == 200
+        allowed = (r_pre.headers.get("access-control-allow-headers") or "").lower()
+        assert "idempotency-key" in allowed
+        assert "x-axo-client-session" in allowed
+

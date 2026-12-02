@@ -20,7 +20,7 @@ from pathlib import Path
 from alembic import context
 
 from app.persistence.db import DATABASE_URL, IS_SQLITE, Base, engine
-from app.persistence import classroom_models, sharing_models, step_edit_models  # noqa: F401
+from app.persistence import classroom_models, library_models, sharing_models, step_edit_models  # noqa: F401
 
 _PREFLIGHT_PATH = Path(__file__).resolve().with_name("migration_preflight.py")
 _PREFLIGHT_SPEC = importlib.util.spec_from_file_location("_axo_migration_preflight", _PREFLIGHT_PATH)

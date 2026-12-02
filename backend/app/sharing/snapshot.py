@@ -366,6 +366,22 @@ def build_and_validate_snapshot_for_user(
 
     presentation = _sanitize_presentation(client_data.get("presentation"))
 
+    resolved_step_count: int | None = None
+    raw_client_steps = client_data.get("stepCount")
+    if (
+        isinstance(raw_client_steps, int)
+        and not isinstance(raw_client_steps, bool)
+        and 1 <= raw_client_steps <= MAX_SCENE_EVENTS
+    ):
+        resolved_step_count = raw_client_steps
+    elif (
+        hist_row is not None
+        and isinstance(hist_row.step_count, int)
+        and not isinstance(hist_row.step_count, bool)
+        and 1 <= hist_row.step_count <= MAX_SCENE_EVENTS
+    ):
+        resolved_step_count = hist_row.step_count
+
     canonical: dict[str, Any] = {
         "schemaVersion": SHARE_SNAPSHOT_SCHEMA_VERSION,
         "title": title,
@@ -374,6 +390,8 @@ def build_and_validate_snapshot_for_user(
         "domain": domain,
         "scene3d": scene3d,
     }
+    if resolved_step_count is not None:
+        canonical["stepCount"] = resolved_step_count
     if hybrid_view:
         canonical["hybridView"] = hybrid_view
     if route_d_sim:

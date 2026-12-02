@@ -95,6 +95,7 @@ class LearningHistoryEntry(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_now)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=_now)
     last_viewed_at: Mapped[datetime] = mapped_column(DateTime, default=_now)
+    history_hidden_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True, default=None)
 
 
 class UserAccountMeta(Base):

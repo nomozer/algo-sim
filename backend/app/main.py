@@ -138,7 +138,13 @@ app.add_middleware(
     allow_origins=_CORS_ORIGINS,
     allow_credentials=_CORS_ALLOW_CREDENTIALS,
     allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
-    allow_headers=["Content-Type", "X-AlgoSim-Preview-Token", "X-Attempt-Id"],
+    allow_headers=[
+        "Content-Type",
+        "X-AlgoSim-Preview-Token",
+        "X-Attempt-Id",
+        "Idempotency-Key",
+        "X-Axo-Client-Session",
+    ],
 )
 
 
@@ -1416,7 +1422,7 @@ def diagnostics_semantic(request_id: str | None = None, n: int = 5):
     return {"bat": True, "ban_ghi": lan_gan_nhat(n)}
 
 
-def _cong_luot_thu(algosim_session: str | None) -> JSONResponse | None:
+def _cong_luot_thu(algosim_session: str | None, request: Request | None = None) -> JSONResponse | None:
     """Cổng lượt dùng thử (M18) — CHUNG cho `/api/analyze` và `/api/image/extract`.
 
     Đọc ảnh cũng tiêu một lượt gọi provider, nên khách đã hết lượt không được
@@ -1430,7 +1436,7 @@ def _cong_luot_thu(algosim_session: str | None) -> JSONResponse | None:
             session.commit()
             refused = JSONResponse(status_code=SESSION_REQUIRED[0], content=SESSION_REQUIRED[1],
                                    headers={"Cache-Control": "no-store"})
-            set_session_cookie(refused, token)
+            set_session_cookie(refused, token, request=request)
             return refused
         if auth is not None and auth.user_id is not None:
             user = session.get(AccountUser, auth.user_id)
@@ -1794,7 +1800,7 @@ async def analyze(body: AnalyzeBody, request: Request, algosim_session: str | No
     phục vụ được phát lại nguyên văn, không tiêu lượt lần hai."""
     key = request.headers.get(idempotency.HEADER)
     return await idempotency.run_once(key, algosim_session, body.model_dump_json(),
-                                      lambda: _analyze_counted(body, algosim_session, key))
+                                      lambda: _analyze_counted(body, algosim_session, key, request=request))
 
 
 def _served(resp: Any) -> bool:
@@ -1806,7 +1812,13 @@ def _served(resp: Any) -> bool:
         return False
 
 
-async def _analyze_counted(body: AnalyzeBody, algosim_session: str | None, attempt_key: str | None):
+async def _analyze_counted(
+    body: AnalyzeBody,
+    algosim_session: str | None,
+    attempt_key: str | None,
+    *,
+    request: Request | None = None,
+):
     """Usage ledger around one execution: reserve (gate + atomic counter) BEFORE any provider work, then charge when
     SERVED or release + refund otherwise (`app/accounts/router.py`). A ledger failure answers 503 and runs nothing."""
     from starlette.concurrency import run_in_threadpool
@@ -1820,7 +1832,7 @@ async def _analyze_counted(body: AnalyzeBody, algosim_session: str | None, attem
     if isinstance(res, tuple):
         refused = JSONResponse(status_code=res[0], content=res[1], headers={"Cache-Control": "no-store"})
         if len(res) == 3:                     # session_required: the issued guest session rides on this refusal
-            set_session_cookie(refused, res[2])
+            set_session_cookie(refused, res[2], request=request)
         return refused
     bg_meta = _analyze_bg_meta.get()
     if bg_meta is not None:
@@ -1891,10 +1903,10 @@ async def _analyze_once(body: AnalyzeBody, algosim_session: str | None):
 
 @app.post("/api/image/extract")
 async def image_extract(
-    body: ImageExtractBody, algosim_session: str | None = Cookie(default=None)
+    body: ImageExtractBody, request: Request, algosim_session: str | None = Cookie(default=None)
 ):
     """TẦNG A: xác thực ảnh và từ chối an toàn ở chế độ local-native (không gọi dịch vụ đọc ảnh đám mây)."""
-    chan = _cong_luot_thu(algosim_session)
+    chan = _cong_luot_thu(algosim_session, request=request)
     if chan is not None:
         return chan
     try:
@@ -1907,7 +1919,7 @@ async def image_extract(
 
 @app.post("/api/input/prepare")
 async def input_prepare(
-    body: InputPrepareBody, algosim_session: str | None = Cookie(default=None)
+    body: InputPrepareBody, request: Request, algosim_session: str | None = Cookie(default=None)
 ):
     """Chuẩn bị đầu vào thống nhất sau khi học sinh bấm 'Dựng hình' (Ảnh · PDF · DOCX · Văn bản kèm tệp).
 
@@ -1917,7 +1929,7 @@ async def input_prepare(
     from starlette.concurrency import run_in_threadpool
 
     # SQLite may wait for another response's transaction cleanup on this event loop.
-    chan = await run_in_threadpool(_cong_luot_thu, algosim_session)
+    chan = await run_in_threadpool(_cong_luot_thu, algosim_session, request)
     if chan is not None:
         return chan
 
@@ -2015,4 +2027,9 @@ app.include_router(step_edit_router)
 from app.sharing import router as sharing_router  # noqa: E402
 
 app.include_router(sharing_router)
+
+# ── Authenticated Personal Library (`library_router`) ────────────────────────
+from app.library import router as library_router  # noqa: E402
+
+app.include_router(library_router)
 

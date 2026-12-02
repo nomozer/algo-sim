@@ -664,3 +664,51 @@ class TestAdminUsernameEmailVaBaoMat:
         assert c.post("/api/auth/login", json={"identifier": "admin", "password": NEW_TEST_PASSWORD + "-never-auto"}).status_code == 401
         with accounts_router.SessionLocal() as db:
             assert db.execute(select(User).where(User.role == "admin")).scalars().all() == []
+
+    def test_session_token_rotates_on_register_and_login_cwe384(self, api):
+        c = new_client(api)
+        assert c.get("/api/auth/me").status_code == 200
+        guest_tok = c.cookies.get("algosim_session")
+        assert guest_tok
+
+        r_reg = register(c, email="rotate.cwe384@axo.edu.vn", name="Rotate User")
+        assert r_reg.status_code == 200
+        reg_tok = c.cookies.get("algosim_session")
+        assert reg_tok and reg_tok != guest_tok
+
+        # Fixate / replay pre-auth token -> rejected after rotation
+        old_client = new_client(api)
+        old_client.cookies.set("algosim_session", guest_tok)
+        assert old_client.get("/api/auth/me").json()["user"] is None
+
+        assert c.post("/api/auth/logout").status_code == 200
+        assert c.get("/api/auth/me").status_code == 200
+        pre_login_tok = c.cookies.get("algosim_session")
+        assert pre_login_tok
+
+        r_login = login(c, email="rotate.cwe384@axo.edu.vn")
+        assert r_login.status_code == 200
+        post_login_tok = c.cookies.get("algosim_session")
+        assert post_login_tok and post_login_tok != pre_login_tok
+
+        stale_client = new_client(api)
+        stale_client.cookies.set("algosim_session", pre_login_tok)
+        assert stale_client.get("/api/auth/me").json()["user"] is None
+
+    def test_change_password_rate_limit(self, api, monkeypatch):
+        c = new_client(api)
+        assert register(c, email="pw.ratelimit@axo.edu.vn", name="PW Rate").status_code == 200
+        monkeypatch.setenv("AUTH_RATE_LIMIT_MAX_ATTEMPTS", "2")
+        monkeypatch.setenv("AUTH_RATE_LIMIT_WINDOW_SECONDS", "60")
+        wrong_pw = TEST_PASSWORD + "-wrong"
+        for _ in range(2):
+            r = c.post(
+                "/api/auth/password",
+                json={"currentPassword": wrong_pw, "newPassword": NEW_TEST_PASSWORD},
+            )
+            assert r.status_code == 400
+        r_blk = c.post(
+            "/api/auth/password",
+            json={"currentPassword": TEST_PASSWORD, "newPassword": NEW_TEST_PASSWORD},
+        )
+        assert r_blk.status_code == 429
