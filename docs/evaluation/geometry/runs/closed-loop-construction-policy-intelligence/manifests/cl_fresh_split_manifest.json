@@ -1,0 +1,36 @@
+{
+  "schema_version": "cl-fresh-split-manifest/1",
+  "locked_before_evaluation": true,
+  "generated_at": "2026-12-02T13:34:52.468220+00:00",
+  "splits_file": "D:\\tmp\\axo-session2-closed-loop\\splits\\cl_fresh_splits.json",
+  "splits_file_sha256": "303c2e2d18ff0aee57e131e9d125019e03ff700f2e222e88ec9a68ed51849399",
+  "zero_overlap_verified_against": [
+    "ms_splits (ms_dev, ms_final_eval, ms_structural_holdout)",
+    "v6_structured_problems_701",
+    "Prospective_75",
+    "S2_48",
+    "Bridged_D144_DC_and_LFA12",
+    "cl_dev_ext",
+    "cl_onpolicy_counterfactual_264"
+  ],
+  "splits": {
+    "cl_fresh_final_eval": {
+      "count": 100,
+      "positives": 90,
+      "negatives": 6,
+      "unsupported_guards": 4,
+      "multi_goal": 26,
+      "split_sha256": "8d3232562791a4857a4fd2b928b3013a21697fa363cc9fc485ecc930e778cc74"
+    },
+    "cl_fresh_hard_diagnostic": {
+      "count": 42,
+      "multi_goal": 34,
+      "split_sha256": "369cb2c45ba08b717fc044facfef29ae0ebce499df0859d54d756980811aaf31"
+    },
+    "cl_fresh_structural_holdout": {
+      "count": 35,
+      "multi_goal": 14,
+      "split_sha256": "bcf0275f2332cf088a8d830266308d05f5bf7d76817e69b1d9a75c79119a719c"
+    }
+  }
+}

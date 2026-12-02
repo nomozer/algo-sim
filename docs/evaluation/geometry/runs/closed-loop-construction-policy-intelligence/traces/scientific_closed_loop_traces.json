@@ -1,0 +1,1059 @@
+{
+  "schema_version": "scientific-closed-loop-traces/1",
+  "generated_at": "2026-12-02T14:45:33.843268+00:00",
+  "allow_live_ai": "0",
+  "traces": {
+    "1_successful_guidance": {
+      "case_id": "CLHD_RPR_033",
+      "goal_kinds": [
+        "distance_skew_lines",
+        "distance_planes"
+      ],
+      "M0_deterministic_opt_mp3": {
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "first_plan_expanded_states": 36,
+        "total_expanded_states": 68,
+        "candidate_operators_evaluated": 184,
+        "first_plan_elapsed_ms": 80.243,
+        "search_ms": 141.514,
+        "policy_calls": 0,
+        "policy_skipped_calls": 0,
+        "skip_reasons": {},
+        "fallback": null,
+        "answers": {
+          "q1": "1683a√68179/68179",
+          "q2": "17a"
+        },
+        "plan_lineages": [
+          [
+            "op.plane_through_three_points(a=P,b=Q,c=R)",
+            "op.plane_through_three_points(a=P',b=Q',c=R')",
+            "op.project_point_to_plane(plane=mp_target_1,point=P')",
+            "op.line_through_points(a=P',b=Q)",
+            "op.line_through_points(a=P,b=R)",
+            "op.common_perpendicular_skew_lines(line1=dt_target_1,line2=dt_target_2)"
+          ],
+          [
+            "op.line_through_points(a=P',b=Q)",
+            "op.line_through_points(a=P,b=R)",
+            "op.common_perpendicular_skew_lines(line1=dt_target_1,line2=dt_target_2)",
+            "op.plane_through_three_points(a=P,b=Q,c=R)",
+            "op.plane_through_three_points(a=P',b=Q',c=R')",
+            "op.project_point_to_plane(plane=mp_target_1,point=Q')"
+          ],
+          [
+            "op.line_through_points(a=P',b=Q)",
+            "op.line_through_points(a=P,b=R)",
+            "op.common_perpendicular_skew_lines(line1=dt_target_1,line2=dt_target_2)",
+            "op.plane_through_three_points(a=P,b=Q,c=R)",
+            "op.plane_through_three_points(a=P',b=Q',c=R')",
+            "op.project_point_to_plane(plane=mp_target_2,point=P2_perp)"
+          ]
+        ],
+        "plan1_steps_vi": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "Arm_C_V5_mp3": {
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "first_plan_expanded_states": 14,
+        "total_expanded_states": 73,
+        "candidate_operators_evaluated": 200,
+        "first_plan_elapsed_ms": 43.61,
+        "search_ms": 191.008,
+        "policy_calls": 13,
+        "policy_skipped_calls": 0,
+        "skip_reasons": {},
+        "fallback": null,
+        "answers": {
+          "q1": "1683a√68179/68179",
+          "q2": "17a"
+        },
+        "plan_lineages": [
+          [
+            "op.plane_through_three_points(a=P,b=Q,c=R)",
+            "op.plane_through_three_points(a=P',b=Q',c=R')",
+            "op.project_point_to_plane(plane=mp_target_1,point=P')",
+            "op.line_through_points(a=P',b=Q)",
+            "op.line_through_points(a=P,b=R)",
+            "op.common_perpendicular_skew_lines(line1=dt_target_1,line2=dt_target_2)"
+          ],
+          [
+            "op.plane_through_three_points(a=P,b=Q,c=R)",
+            "op.plane_through_three_points(a=P',b=Q',c=R')",
+            "op.line_through_points(a=P',b=Q)",
+            "op.project_point_to_plane(plane=mp_target_1,point=Q')",
+            "op.line_through_points(a=P,b=R)",
+            "op.common_perpendicular_skew_lines(line1=dt_target_1,line2=dt_target_2)"
+          ],
+          [
+            "op.line_through_points(a=P',b=Q)",
+            "op.line_through_points(a=P,b=R)",
+            "op.common_perpendicular_skew_lines(line1=dt_target_1,line2=dt_target_2)",
+            "op.plane_through_three_points(a=P,b=Q,c=R)",
+            "op.plane_through_three_points(a=P',b=Q',c=R')",
+            "op.project_point_to_plane(plane=mp_target_2,point=P2_perp)"
+          ]
+        ],
+        "plan1_steps_vi": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "Selected_MS_V1_Integrated_mp3": {
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "first_plan_expanded_states": 12,
+        "total_expanded_states": 23,
+        "candidate_operators_evaluated": 53,
+        "first_plan_elapsed_ms": 39.834,
+        "search_ms": 72.325,
+        "policy_calls": 9,
+        "policy_skipped_calls": 9,
+        "skip_reasons": {
+          "below_min_valid_children": 6,
+          "immediate_1step_goal_solved": 3
+        },
+        "fallback": null,
+        "answers": {
+          "q1": "1683a√68179/68179",
+          "q2": "17a"
+        },
+        "plan_lineages": [
+          [
+            "op.line_through_points(a=P',b=Q)",
+            "op.line_through_points(a=P,b=R)",
+            "op.common_perpendicular_skew_lines(line1=dt_target_1,line2=dt_target_2)",
+            "op.plane_through_three_points(a=P',b=Q',c=R')",
+            "op.plane_through_three_points(a=P,b=Q,c=R)",
+            "op.project_point_to_plane(plane=mp_target_1,point=P')"
+          ],
+          [
+            "op.line_through_points(a=P',b=Q)",
+            "op.line_through_points(a=P,b=R)",
+            "op.common_perpendicular_skew_lines(line1=dt_target_1,line2=dt_target_2)",
+            "op.plane_through_three_points(a=P',b=Q',c=R')",
+            "op.plane_through_three_points(a=P,b=Q,c=R)",
+            "op.project_point_to_plane(plane=mp_target_1,point=Q')"
+          ],
+          [
+            "op.line_through_points(a=P',b=Q)",
+            "op.line_through_points(a=P,b=R)",
+            "op.common_perpendicular_skew_lines(line1=dt_target_1,line2=dt_target_2)",
+            "op.plane_through_three_points(a=P',b=Q',c=R')",
+            "op.plane_through_three_points(a=P,b=Q,c=R)",
+            "op.project_point_to_plane(plane=mp_target_2,point=P2_perp)"
+          ]
+        ],
+        "plan1_steps_vi": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "DomainAware_93d_Integrated_mp3": {
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "first_plan_expanded_states": 10,
+        "total_expanded_states": 35,
+        "candidate_operators_evaluated": 94,
+        "first_plan_elapsed_ms": 37.331,
+        "search_ms": 101.233,
+        "policy_calls": 16,
+        "policy_skipped_calls": 11,
+        "skip_reasons": {
+          "below_min_valid_children": 6,
+          "immediate_1step_goal_solved": 5
+        },
+        "fallback": null,
+        "answers": {
+          "q1": "1683a√68179/68179",
+          "q2": "17a"
+        },
+        "plan_lineages": [
+          [
+            "op.plane_through_three_points(a=P',b=Q',c=R')",
+            "op.line_through_points(a=P,b=R)",
+            "op.line_through_points(a=P',b=Q)",
+            "op.common_perpendicular_skew_lines(line1=dt_target_1,line2=dt_target_2)",
+            "op.plane_through_three_points(a=P,b=Q,c=R)",
+            "op.project_point_to_plane(plane=mp_target_1,point=P')"
+          ],
+          [
+            "op.plane_through_three_points(a=P',b=Q',c=R')",
+            "op.line_through_points(a=P,b=R)",
+            "op.line_through_points(a=P',b=Q)",
+            "op.common_perpendicular_skew_lines(line1=dt_target_1,line2=dt_target_2)",
+            "op.plane_through_three_points(a=P,b=Q,c=R)",
+            "op.project_point_to_plane(plane=mp_target_1,point=Q')"
+          ],
+          [
+            "op.plane_through_three_points(a=P',b=Q',c=R')",
+            "op.line_through_points(a=P,b=R)",
+            "op.line_through_points(a=P',b=Q)",
+            "op.common_perpendicular_skew_lines(line1=dt_target_1,line2=dt_target_2)",
+            "op.plane_through_three_points(a=P,b=Q,c=R)",
+            "op.project_point_to_plane(plane=mp_target_2,point=P2_perp)"
+          ]
+        ],
+        "plan1_steps_vi": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      }
+    },
+    "2_policy_disagreement": {
+      "case_id": "ms_final_eval_F9_regular_tri_pyramid_003",
+      "candidate_count": 4,
+      "candidates": [
+        {
+          "idx": 0,
+          "operator_id": "op.project_point_to_plane",
+          "inputs": {
+            "point": "P",
+            "plane": "mat_VUC"
+          }
+        },
+        {
+          "idx": 1,
+          "operator_id": "op.project_point_to_line",
+          "inputs": {
+            "point": "P",
+            "line": "ln_U_C"
+          }
+        },
+        {
+          "idx": 2,
+          "operator_id": "op.project_point_to_line",
+          "inputs": {
+            "point": "P",
+            "line": "ln_V_C"
+          }
+        },
+        {
+          "idx": 3,
+          "operator_id": "op.project_point_to_line",
+          "inputs": {
+            "point": "P",
+            "line": "ln_V_U"
+          }
+        }
+      ],
+      "offsets": {
+        "V5": [
+          1.7049477009702725,
+          0.5661076269119445,
+          0.5661076269119445,
+          0.5661076269119445
+        ],
+        "MS_V1": [
+          4.358864564334221e-06,
+          9.865674058257316,
+          9.865674058257316,
+          9.865674058257316
+        ],
+        "DomainAware_93d": [
+          0.0,
+          28.580659749180086,
+          28.580659749180086,
+          28.580659749180086
+        ]
+      },
+      "top1_choice": {
+        "V5": 1,
+        "MS_V1": 0,
+        "DomainAware_93d": 0
+      }
+    },
+    "3_meaningful_trajectory_divergence": {
+      "case_id": "ms_final_eval_F19_rhombus_pyramid_perp_second_vertex_004",
+      "M0_mp1": {
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "first_plan_expanded_states": 7,
+        "total_expanded_states": 7,
+        "candidate_operators_evaluated": 12,
+        "first_plan_elapsed_ms": 28.867,
+        "search_ms": 28.905,
+        "policy_calls": 0,
+        "policy_skipped_calls": 0,
+        "skip_reasons": {},
+        "fallback": null,
+        "answers": {
+          "q1": "cos²=949/1525"
+        },
+        "plan_lineages": [
+          [
+            "op.project_point_to_plane(plane=mat_WAJ,point=L)",
+            "op.connect_segment(a=J,b=H_L)"
+          ]
+        ],
+        "plan1_steps_vi": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "MS_V1_legacy_cumul_mp1": {
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "first_plan_expanded_states": 7,
+        "total_expanded_states": 7,
+        "candidate_operators_evaluated": 12,
+        "first_plan_elapsed_ms": 25.277,
+        "search_ms": 25.339,
+        "policy_calls": 0,
+        "policy_skipped_calls": 5,
+        "skip_reasons": {
+          "immediate_1step_goal_solved": 3,
+          "below_min_valid_children": 2
+        },
+        "fallback": null,
+        "answers": {
+          "q1": "cos²=949/1525"
+        },
+        "plan_lineages": [
+          [
+            "op.project_point_to_plane(plane=mat_WAJ,point=L)",
+            "op.connect_segment(a=J,b=H_L)"
+          ]
+        ],
+        "plan1_steps_vi": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "Selected_MS_V1_Integrated_mp1": {
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "first_plan_expanded_states": 7,
+        "total_expanded_states": 7,
+        "candidate_operators_evaluated": 12,
+        "first_plan_elapsed_ms": 29.347,
+        "search_ms": 29.421,
+        "policy_calls": 0,
+        "policy_skipped_calls": 5,
+        "skip_reasons": {
+          "immediate_1step_goal_solved": 3,
+          "below_min_valid_children": 2
+        },
+        "fallback": null,
+        "answers": {
+          "q1": "cos²=949/1525"
+        },
+        "plan_lineages": [
+          [
+            "op.project_point_to_plane(plane=mat_WAJ,point=L)",
+            "op.connect_segment(a=J,b=H_L)"
+          ]
+        ],
+        "plan1_steps_vi": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "multigoal_divergence_case_id": "MS_SH_F25_oblique_rect_prism_01",
+      "multigoal_Arm_C_V5_mp3": {
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "first_plan_expanded_states": 13,
+        "total_expanded_states": 71,
+        "candidate_operators_evaluated": 197,
+        "first_plan_elapsed_ms": 45.303,
+        "search_ms": 161.667,
+        "policy_calls": 12,
+        "policy_skipped_calls": 0,
+        "skip_reasons": {},
+        "fallback": null,
+        "answers": {
+          "q1": "16a√17/17",
+          "q2": "4a"
+        },
+        "plan_lineages": [
+          [
+            "op.line_through_points(a=A',b=B)",
+            "op.line_through_points(a=C,b=D)",
+            "op.common_perpendicular_skew_lines(line1=dt_target_1,line2=dt_target_2)",
+            "op.plane_through_three_points(a=A,b=B,c=C)",
+            "op.plane_through_three_points(a=A',b=B',c=C')",
+            "op.project_point_to_plane(plane=mp_target_2,point=A)"
+          ],
+          [
+            "op.plane_through_three_points(a=A,b=B,c=C)",
+            "op.plane_through_three_points(a=A',b=B',c=C')",
+            "op.project_point_to_plane(plane=mp_target_1,point=A')",
+            "op.line_through_points(a=A',b=B)",
+            "op.line_through_points(a=C,b=D)",
+            "op.common_perpendicular_skew_lines(line1=dt_target_1,line2=dt_target_2)"
+          ],
+          [
+            "op.plane_through_three_points(a=A,b=B,c=C)",
+            "op.plane_through_three_points(a=A',b=B',c=C')",
+            "op.line_through_points(a=A',b=B)",
+            "op.project_point_to_plane(plane=mp_target_1,point=B')",
+            "op.line_through_points(a=C,b=D)",
+            "op.common_perpendicular_skew_lines(line1=dt_target_1,line2=dt_target_2)"
+          ]
+        ],
+        "plan1_steps_vi": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "multigoal_MS_V1_legacy_mp3": {
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "first_plan_expanded_states": 10,
+        "total_expanded_states": 73,
+        "candidate_operators_evaluated": 201,
+        "first_plan_elapsed_ms": 42.637,
+        "search_ms": 149.28,
+        "policy_calls": 6,
+        "policy_skipped_calls": 3,
+        "skip_reasons": {
+          "below_min_valid_children": 2,
+          "immediate_1step_goal_solved": 1
+        },
+        "fallback": null,
+        "answers": {
+          "q1": "16a√17/17",
+          "q2": "4a"
+        },
+        "plan_lineages": [
+          [
+            "op.line_through_points(a=A',b=B)",
+            "op.line_through_points(a=C,b=D)",
+            "op.common_perpendicular_skew_lines(line1=dt_target_1,line2=dt_target_2)",
+            "op.plane_through_three_points(a=A,b=B,c=C)",
+            "op.plane_through_three_points(a=A',b=B',c=C')",
+            "op.project_point_to_plane(plane=mp_target_2,point=A)"
+          ],
+          [
+            "op.line_through_points(a=A',b=B)",
+            "op.line_through_points(a=C,b=D)",
+            "op.common_perpendicular_skew_lines(line1=dt_target_1,line2=dt_target_2)",
+            "op.plane_through_three_points(a=A,b=B,c=C)",
+            "op.plane_through_three_points(a=A',b=B',c=C')",
+            "op.project_point_to_plane(plane=mp_target_1,point=A')"
+          ],
+          [
+            "op.line_through_points(a=A',b=B)",
+            "op.line_through_points(a=C,b=D)",
+            "op.common_perpendicular_skew_lines(line1=dt_target_1,line2=dt_target_2)",
+            "op.plane_through_three_points(a=A,b=B,c=C)",
+            "op.plane_through_three_points(a=A',b=B',c=C')",
+            "op.project_point_to_plane(plane=mp_target_1,point=B')"
+          ]
+        ],
+        "plan1_steps_vi": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "multigoal_Selected_MS_V1_Integrated_mp3": {
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "first_plan_expanded_states": 10,
+        "total_expanded_states": 31,
+        "candidate_operators_evaluated": 73,
+        "first_plan_elapsed_ms": 37.999,
+        "search_ms": 87.17,
+        "policy_calls": 13,
+        "policy_skipped_calls": 11,
+        "skip_reasons": {
+          "below_min_valid_children": 8,
+          "immediate_1step_goal_solved": 3
+        },
+        "fallback": null,
+        "answers": {
+          "q1": "16a√17/17",
+          "q2": "4a"
+        },
+        "plan_lineages": [
+          [
+            "op.line_through_points(a=A',b=B)",
+            "op.line_through_points(a=C,b=D)",
+            "op.common_perpendicular_skew_lines(line1=dt_target_1,line2=dt_target_2)",
+            "op.plane_through_three_points(a=A,b=B,c=C)",
+            "op.plane_through_three_points(a=A',b=B',c=C')",
+            "op.project_point_to_plane(plane=mp_target_2,point=A)"
+          ],
+          [
+            "op.line_through_points(a=A',b=B)",
+            "op.line_through_points(a=C,b=D)",
+            "op.common_perpendicular_skew_lines(line1=dt_target_1,line2=dt_target_2)",
+            "op.plane_through_three_points(a=A,b=B,c=C)",
+            "op.plane_through_three_points(a=A',b=B',c=C')",
+            "op.project_point_to_plane(plane=mp_target_1,point=A')"
+          ],
+          [
+            "op.line_through_points(a=A',b=B)",
+            "op.line_through_points(a=C,b=D)",
+            "op.common_perpendicular_skew_lines(line1=dt_target_1,line2=dt_target_2)",
+            "op.plane_through_three_points(a=A,b=B,c=C)",
+            "op.plane_through_three_points(a=A',b=B',c=C')",
+            "op.project_point_to_plane(plane=mp_target_1,point=B')"
+          ]
+        ],
+        "plan1_steps_vi": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "paired_divergence_summary": null
+    },
+    "4_verified_counterfactual_intervention": {
+      "source_receipt": "receipts/counterfactual_interventions.json",
+      "summary": [
+        {
+          "case_id": "MS_SH_F25_oblique_rect_prism_00",
+          "max_plans": 3,
+          "baseline_v5_exp": 10,
+          "baseline_ms_v1_exp": 14,
+          "baseline_ms_v1_plans": 2,
+          "intervention_preserve_multigoal_focus_exp": 10,
+          "intervention_preserve_multigoal_focus_cand_eval": 11,
+          "intervention_preserve_multigoal_focus_plans": 2,
+          "exp_delta_vs_v5_after_intervention": 0
+        },
+        {
+          "case_id": "MS_SH_F25_oblique_rect_prism_01",
+          "max_plans": 3,
+          "baseline_v5_exp": 71,
+          "baseline_ms_v1_exp": 73,
+          "baseline_ms_v1_plans": 3,
+          "intervention_preserve_multigoal_focus_exp": 63,
+          "intervention_preserve_multigoal_focus_cand_eval": 171,
+          "intervention_preserve_multigoal_focus_plans": 3,
+          "exp_delta_vs_v5_after_intervention": -8
+        }
+      ]
+    },
+    "5_multigoal_prerequisite_sharing": {
+      "case_id": "ms_final_eval_MG_F18_right_trapezoid_prism_right_008",
+      "goal_kinds": [
+        "angle_plane_plane",
+        "solid_volume"
+      ],
+      "Arm_C_V5_mp3": {
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "first_plan_expanded_states": 7,
+        "total_expanded_states": 138,
+        "candidate_operators_evaluated": 600,
+        "first_plan_elapsed_ms": 47.483,
+        "search_ms": 636.422,
+        "policy_calls": 6,
+        "policy_skipped_calls": 0,
+        "skip_reasons": {},
+        "fallback": null,
+        "answers": {
+          "q1": "cos²=1/21",
+          "q2": "32a³"
+        },
+        "plan_lineages": [
+          [
+            "op.plane_through_three_points(a=Z',b=D,c=C)",
+            "op.intersect_planes(plane1=mp_target_1,plane2=day_ZDCB)",
+            "op.project_point_to_plane(plane=day_ZDCB,point=Z')",
+            "op.construct_dihedral_linear_angle(edge=ln_D_C,plane1=mp_target_1,plane2=day_ZDCB)"
+          ]
+        ],
+        "plan1_steps_vi": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "MS_V1_legacy_mp3": {
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "first_plan_expanded_states": 5,
+        "total_expanded_states": 138,
+        "candidate_operators_evaluated": 600,
+        "first_plan_elapsed_ms": 30.047,
+        "search_ms": 766.088,
+        "policy_calls": 1,
+        "policy_skipped_calls": 3,
+        "skip_reasons": {
+          "below_min_valid_children": 2,
+          "immediate_1step_goal_solved": 1
+        },
+        "fallback": null,
+        "answers": {
+          "q1": "cos²=1/21",
+          "q2": "32a³"
+        },
+        "plan_lineages": [
+          [
+            "op.project_point_to_plane(plane=day_ZDCB,point=Z')",
+            "op.plane_through_three_points(a=Z',b=D,c=C)",
+            "op.intersect_planes(plane1=mp_target_1,plane2=day_ZDCB)",
+            "op.construct_dihedral_linear_angle(edge=ln_D_C,plane1=mp_target_1,plane2=day_ZDCB)"
+          ]
+        ],
+        "plan1_steps_vi": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "Selected_MS_V1_Integrated_mp3": {
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "first_plan_expanded_states": 5,
+        "total_expanded_states": 9,
+        "candidate_operators_evaluated": 14,
+        "first_plan_elapsed_ms": 35.318,
+        "search_ms": 84.462,
+        "policy_calls": 1,
+        "policy_skipped_calls": 5,
+        "skip_reasons": {
+          "below_min_valid_children": 2,
+          "immediate_1step_goal_solved": 3
+        },
+        "fallback": null,
+        "answers": {
+          "q1": "cos²=1/21",
+          "q2": "32a³"
+        },
+        "plan_lineages": [
+          [
+            "op.project_point_to_plane(plane=day_ZDCB,point=Z')",
+            "op.plane_through_three_points(a=Z',b=D,c=C)",
+            "op.intersect_planes(plane1=mp_target_1,plane2=day_ZDCB)",
+            "op.construct_dihedral_linear_angle(edge=ln_D_C,plane1=mp_target_1,plane2=day_ZDCB)"
+          ],
+          [
+            "op.project_point_to_plane(plane=day_ZDCB,point=Z')",
+            "op.plane_through_three_points(a=Z',b=D,c=C)",
+            "op.intersect_planes(plane1=mp_target_1,plane2=day_ZDCB)",
+            "op.project_point_to_line(line=ln_D_C,point=Z')",
+            "op.plane_through_three_points(a=Z,b=Z',c=M_Z'_edge)",
+            "op.deduce_line_perp_plane_two_lines(line=ln_D_C,planar_line1=ln_Z'_M_edge,planar_line2=ln_Z_Z',plane=pl_orth_ZZ'M_Z'_edge)"
+          ],
+          [
+            "op.project_point_to_plane(plane=day_ZDCB,point=Z')",
+            "op.plane_through_three_points(a=Z',b=D,c=C)",
+            "op.intersect_planes(plane1=mp_target_1,plane2=day_ZDCB)",
+            "op.project_point_to_line(line=ln_D_C,point=Z')",
+            "op.construct_dihedral_linear_angle(edge=ln_D_C,plane1=mp_target_1,plane2=day_ZDCB,vertex=M_Z'_edge)"
+          ]
+        ],
+        "plan1_steps_vi": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      }
+    },
+    "6_rare_operator_domain": {
+      "H1_sphere_plane": {
+        "case_id": "CLFE_H1_01",
+        "trace": {
+          "status": "GOAL_VERIFIED",
+          "plans_count": 1,
+          "first_plan_expanded_states": 2,
+          "total_expanded_states": 2,
+          "candidate_operators_evaluated": 1,
+          "first_plan_elapsed_ms": 3.948,
+          "search_ms": 3.995,
+          "policy_calls": 0,
+          "policy_skipped_calls": 1,
+          "skip_reasons": {
+            "out_of_trained_domain": 1
+          },
+          "fallback": null,
+          "answers": {
+            "q1": "12a"
+          },
+          "plan_lineages": [
+            [
+              "op.sphere_plane_intersection(plane=pl_cut,sphere=sph_0)"
+            ]
+          ],
+          "plan1_steps_vi": [
+            null,
+            null,
+            null
+          ]
+        }
+      },
+      "H2_curved_solid": {
+        "case_id": "CLFE_H2_01",
+        "trace": {
+          "status": "GOAL_VERIFIED",
+          "plans_count": 1,
+          "first_plan_expanded_states": 2,
+          "total_expanded_states": 2,
+          "candidate_operators_evaluated": 1,
+          "first_plan_elapsed_ms": 2.911,
+          "search_ms": 2.977,
+          "policy_calls": 0,
+          "policy_skipped_calls": 1,
+          "skip_reasons": {
+            "out_of_trained_domain": 1
+          },
+          "fallback": null,
+          "answers": {
+            "q1": "120a²"
+          },
+          "plan_lineages": [
+            [
+              "op.curved_solid_plane_section(curved_solid=cs_0,plane=pl_cut)"
+            ]
+          ],
+          "plan1_steps_vi": [
+            null,
+            null,
+            null
+          ]
+        }
+      },
+      "H3_insphere": {
+        "case_id": "CLFE_H3_00",
+        "trace": {
+          "status": "GOAL_VERIFIED",
+          "plans_count": 1,
+          "first_plan_expanded_states": 2,
+          "total_expanded_states": 2,
+          "candidate_operators_evaluated": 1,
+          "first_plan_elapsed_ms": 7.978,
+          "search_ms": 8.056,
+          "policy_calls": 0,
+          "policy_skipped_calls": 1,
+          "skip_reasons": {
+            "out_of_trained_domain": 1
+          },
+          "fallback": null,
+          "answers": {
+            "q1": "15a/4"
+          },
+          "plan_lineages": [
+            [
+              "op.inscribed_sphere_polyhedron(solid=solid_main)"
+            ]
+          ],
+          "plan1_steps_vi": [
+            null,
+            null,
+            null
+          ]
+        }
+      }
+    },
+    "7_failure_or_budget_case": {
+      "note": "Honest negative closed-loop regression trace: single-goal multi-plan (mp=3) post-Plan-1 policy interference drops plans 3 -> 1 under first_plan_only=False with MS-V1, motivating single-goal first_plan_only=True scoping.",
+      "case_id": "P75_70_m0_regtri_vol",
+      "M0_legacy_mp3": {
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "first_plan_expanded_states": 2,
+        "total_expanded_states": 165,
+        "candidate_operators_evaluated": 534,
+        "first_plan_elapsed_ms": 9.722,
+        "search_ms": 642.09,
+        "policy_calls": 0,
+        "policy_skipped_calls": 0,
+        "skip_reasons": {},
+        "fallback": null,
+        "answers": {
+          "q1": "18a³√2"
+        },
+        "plan_lineages": [
+          [
+            "op.project_point_to_plane(plane=day_EFG,point=W)"
+          ],
+          [
+            "op.project_point_to_line(line=ln_F_G,point=W)",
+            "op.line_through_points(a=E,b=M_W)",
+            "op.plane_through_three_points(a=E,b=W,c=M_W)",
+            "op.deduce_line_perp_plane_two_lines(line=ln_F_G,planar_line1=ln_W_M,planar_line2=ln_W_E,plane=pl_EWM_W)",
+            "op.project_point_to_line(line=ln_E_M_W,point=W)",
+            "op.deduce_line_perp_plane_two_lines(anchor_on_plane=O,line=ln_W_K,planar_line1=ln_F_G,planar_line2=ln_E_M_W,plane=day_EFG)"
+          ],
+          [
+            "op.project_point_to_line(line=ln_E_F,point=W)",
+            "op.line_through_points(a=G,b=M_W)",
+            "op.plane_through_three_points(a=G,b=W,c=M_W)",
+            "op.deduce_line_perp_plane_two_lines(line=ln_E_F,planar_line1=ln_W_M,planar_line2=ln_W_G,plane=pl_GWM_W)",
+            "op.project_point_to_line(line=ln_G_M_W,point=W)",
+            "op.deduce_line_perp_plane_two_lines(anchor_on_plane=O,line=ln_W_K,planar_line1=ln_E_F,planar_line2=ln_G_M_W,plane=day_EFG)"
+          ]
+        ],
+        "plan1_steps_vi": [
+          null,
+          null,
+          null
+        ]
+      },
+      "Arm_C_V5_mp3": {
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "first_plan_expanded_states": 2,
+        "total_expanded_states": 165,
+        "candidate_operators_evaluated": 534,
+        "first_plan_elapsed_ms": 12.965,
+        "search_ms": 394.649,
+        "policy_calls": 1,
+        "policy_skipped_calls": 0,
+        "skip_reasons": {},
+        "fallback": null,
+        "answers": {
+          "q1": "18a³√2"
+        },
+        "plan_lineages": [
+          [
+            "op.project_point_to_plane(plane=day_EFG,point=W)"
+          ],
+          [
+            "op.project_point_to_line(line=ln_F_G,point=W)",
+            "op.line_through_points(a=E,b=M_W)",
+            "op.plane_through_three_points(a=E,b=W,c=M_W)",
+            "op.deduce_line_perp_plane_two_lines(line=ln_F_G,planar_line1=ln_W_M,planar_line2=ln_W_E,plane=pl_EWM_W)",
+            "op.project_point_to_line(line=ln_E_M_W,point=W)",
+            "op.deduce_line_perp_plane_two_lines(anchor_on_plane=O,line=ln_W_K,planar_line1=ln_F_G,planar_line2=ln_E_M_W,plane=day_EFG)"
+          ],
+          [
+            "op.project_point_to_line(line=ln_E_F,point=W)",
+            "op.line_through_points(a=G,b=M_W)",
+            "op.plane_through_three_points(a=G,b=W,c=M_W)",
+            "op.deduce_line_perp_plane_two_lines(line=ln_E_F,planar_line1=ln_W_M,planar_line2=ln_W_G,plane=pl_GWM_W)",
+            "op.project_point_to_line(line=ln_G_M_W,point=W)",
+            "op.deduce_line_perp_plane_two_lines(anchor_on_plane=O,line=ln_W_K,planar_line1=ln_E_F,planar_line2=ln_G_M_W,plane=day_EFG)"
+          ]
+        ],
+        "plan1_steps_vi": [
+          null,
+          null,
+          null
+        ]
+      },
+      "Selected_MS_V1_Integrated_mp3": {
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "first_plan_expanded_states": 2,
+        "total_expanded_states": 167,
+        "candidate_operators_evaluated": 600,
+        "first_plan_elapsed_ms": 11.744,
+        "search_ms": 591.001,
+        "policy_calls": 130,
+        "policy_skipped_calls": 20,
+        "skip_reasons": {
+          "immediate_1step_goal_solved": 1,
+          "below_min_valid_children": 19
+        },
+        "fallback": null,
+        "answers": {
+          "q1": "18a³√2"
+        },
+        "plan_lineages": [
+          [
+            "op.project_point_to_plane(plane=day_EFG,point=W)"
+          ]
+        ],
+        "plan1_steps_vi": [
+          null,
+          null,
+          null
+        ]
+      },
+      "DomainAware_93d_Integrated_mp3": {
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "first_plan_expanded_states": 2,
+        "total_expanded_states": 156,
+        "candidate_operators_evaluated": 444,
+        "first_plan_elapsed_ms": 9.709,
+        "search_ms": 439.559,
+        "policy_calls": 87,
+        "policy_skipped_calls": 36,
+        "skip_reasons": {
+          "immediate_1step_goal_solved": 1,
+          "below_min_valid_children": 35
+        },
+        "fallback": null,
+        "answers": {
+          "q1": "18a³√2"
+        },
+        "plan_lineages": [
+          [
+            "op.project_point_to_plane(plane=day_EFG,point=W)"
+          ],
+          [
+            "op.project_point_to_line(line=ln_F_G,point=W)",
+            "op.plane_through_three_points(a=E,b=W,c=M_W)",
+            "op.line_through_points(a=E,b=M_W)",
+            "op.deduce_line_perp_plane_two_lines(line=ln_F_G,planar_line1=ln_W_M,planar_line2=ln_W_E,plane=pl_EWM_W)",
+            "op.project_point_to_line(line=ln_E_M_W,point=W)",
+            "op.deduce_line_perp_plane_two_lines(anchor_on_plane=O,line=ln_W_K,planar_line1=ln_F_G,planar_line2=ln_E_M_W,plane=day_EFG)"
+          ],
+          [
+            "op.project_point_to_line(line=ln_E_F,point=W)",
+            "op.plane_through_three_points(a=G,b=W,c=M_W)",
+            "op.line_through_points(a=G,b=M_W)",
+            "op.deduce_line_perp_plane_two_lines(line=ln_E_F,planar_line1=ln_W_M,planar_line2=ln_W_G,plane=pl_GWM_W)",
+            "op.project_point_to_line(line=ln_G_M_W,point=W)",
+            "op.deduce_line_perp_plane_two_lines(anchor_on_plane=O,line=ln_W_K,planar_line1=ln_E_F,planar_line2=ln_G_M_W,plane=day_EFG)"
+          ]
+        ],
+        "plan1_steps_vi": [
+          null,
+          null,
+          null
+        ]
+      }
+    },
+    "8_safe_fallback": {
+      "tight_budget_m0_fallback": {
+        "status": "SEARCH_RESOURCE_LIMIT",
+        "plans_count": 0,
+        "first_plan_expanded_states": null,
+        "total_expanded_states": 2,
+        "candidate_operators_evaluated": 7,
+        "first_plan_elapsed_ms": null,
+        "search_ms": 3.99,
+        "policy_calls": 2,
+        "policy_skipped_calls": 0,
+        "skip_reasons": {},
+        "fallback": {
+          "reason": "GUIDED_SEARCH_EXHAUSTED_BUDGET",
+          "guided_status": "SEARCH_RESOURCE_LIMIT",
+          "guided_expanded_states": 2,
+          "guide": {
+            "guide_version": "policy-guided-best-first/1",
+            "model_id": "axo-construction-policy-ms@1-candidate",
+            "beta": 0.75,
+            "first_plan_only": false,
+            "stall_expansions": 36,
+            "warmup_m0_expansions": 0,
+            "fast_linear_scoring": true,
+            "skip_single_candidate": true,
+            "adaptive_post_filter": false,
+            "multistep_adaptive_gate": false,
+            "calibrated_adaptive_gate": true,
+            "enforce_trained_domain_guard": true,
+            "priority_mode": "cumulative_nll",
+            "score_temperature": 4.0,
+            "local_offset_only": true,
+            "min_candidates": 2,
+            "m0_ambiguity_margin": 1.5,
+            "progress_min_expansions": 0,
+            "aux_only_gate": false,
+            "calls": 2,
+            "skipped_calls": 0,
+            "skip_reasons": {},
+            "failures": 0,
+            "fallback_reason": null,
+            "policy_ms_total": 2.012,
+            "gate_ms_total": 0.045,
+            "feature_ms_total": 0.0,
+            "inference_ms_total": 1.982,
+            "fused_extract_and_score_ms_total": 1.982
+          }
+        },
+        "answers": {},
+        "plan_lineages": [],
+        "plan1_steps_vi": []
+      },
+      "negative_refusal_preserved": {
+        "case_id": "CLFE_NEG_H1_DISJOINT",
+        "trace": {
+          "status": "DEGENERATE_CONSTRUCTION",
+          "plans_count": 0,
+          "first_plan_expanded_states": null,
+          "total_expanded_states": 1,
+          "candidate_operators_evaluated": 0,
+          "first_plan_elapsed_ms": null,
+          "search_ms": 0.305,
+          "policy_calls": 0,
+          "policy_skipped_calls": 0,
+          "skip_reasons": {},
+          "fallback": null,
+          "answers": {},
+          "plan_lineages": [],
+          "plan1_steps_vi": []
+        }
+      }
+    }
+  }
+}

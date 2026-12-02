@@ -1,0 +1,27 @@
+{
+  "schema_version": "domain-coverage-manifest/1",
+  "generated_at_utc": "2026-12-02T11:47:57.752730+00:00",
+  "inventory_counts": {
+    "total_operators": 33,
+    "operators_emitted_or_in_source": 29,
+    "operators_in_verified_trajectories": 28,
+    "operators_in_ms_dev_rankable": 13,
+    "operators_meaningful_alt_ms_dev": 13,
+    "operators_in_ms_v1_83d": 13,
+    "operators_reliable_learned_domain": 12,
+    "total_implemented_goal_kinds": 29,
+    "goals_verified_in_pools": 27,
+    "goals_with_learned_policy_eval": 17,
+    "goals_in_ms_v1_83d": 9
+  },
+  "dropped_58_summary": {
+    "other_operators_zero_var_in_ms_dev": 9,
+    "rare_domain_h1_h2_h3_operators": 4,
+    "auxiliary_and_pending_or_intersection_operators": 7,
+    "structural_scalars_zero_var_in_ms_dev": 6,
+    "single_choice_or_variant_goals_zero_var_in_ms_dev": 8,
+    "rare_domain_h1_h2_h3_goals": 10,
+    "other_goals": 3,
+    "witness_relations_absent_in_ms_dev": 11
+  }
+}
