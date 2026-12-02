@@ -1,10 +1,10 @@
-# Session 2 Baseline & Geometry Handoff (Candidate 166 Frozen)
+# Session 2 Baseline & Geometry + Model 2 Handoff (Candidate 166 Frozen)
 
-- **Generated (UTC):** `2026-12-01T17:50:22Z`
-- **Status:** **`PREPARED_PENDING_MAIN_INTEGRATION`** (`Phase K NOT_AUTHORIZED` until `main` merge, Post-Merge Full T3, and `git push origin main` complete)
+- **Generated (UTC):** `2026-12-01T17:50:22Z` (SS2 ownership aligned `2026-12-02`)
+- **Status:** Prepared for merged `main` -> `.superpowers/worktrees/geometry-model2-development` (`feat/geometry-model2-development`, baseline `Adaptive V5`).
 - **Frozen Candidate 166 Integration Commit:** `309657d2582f461ac9bc338ef44738702dd2bb8f` (`CACHE_VERSION = 166`, `integration/candidate-165-main`)
-- **Existing Session 2 Worktree (Untouched):** `.superpowers/worktrees/dynamic-construction-planner-model2` (`feat/geometry-capability-expansion` @ `e9edbd96949af6270c0b9c93b3bba7457c2ac1be`, `dirty=0`).
-- **Workflow Rule:** After Checkpoints 1–5 close (`git push origin main` complete), open **`feat/geometry-capability-expansion-next`** from published `main`.
+- **Existing Session 2 Release Worktree (Preserved until remote publication):** `.superpowers/worktrees/dynamic-construction-planner-model2` (`feat/geometry-capability-expansion` @ `e9edbd96949af6270c0b9c93b3bba7457c2ac1be`, `dirty=0`).
+- **Workflow Rule:** Create `.superpowers/worktrees/geometry-model2-development` (`feat/geometry-model2-development`) from published `main` (or from Post-Merge Full T3 verified local `main` labeled `LOCAL_VERIFIED_NOT_PUBLISHED` if Vercel blocks push). Scope covers **Geometry & Model 2 Development** (`Adaptive V5`, Model 2 training & policy features, Geometry Operators, Registry, Exact Kernel, Dynamic Construction Planner, Auxiliary constructions, Multi-goal / Multi-plan quality, `Scene3D`, Search performance & resource efficiency). SS2 does **not** modify Model 1 weights (`AxoV9`) or inference runtime.
 
 ## 1. Source-Verified Runtime Geometry Inventory (`309657d25`)
 

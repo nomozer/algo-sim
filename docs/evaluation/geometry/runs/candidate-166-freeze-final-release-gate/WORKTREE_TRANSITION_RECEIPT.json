@@ -27,15 +27,19 @@
   ],
   "planned_new_worktrees_from_published_main": [
     {
-      "session": "Session 1 (AI Development & Optimization)",
-      "path": ".superpowers/worktrees/ai-development-optimization",
-      "branch": "feat/ai-development-optimization",
+      "session": "Session 1 (Model 1 Development & Optimization)",
+      "baseline": "AxoV9 (qwen3-0.6b-axo-v9-q4_k_m)",
+      "path": ".superpowers/worktrees/model1-development-optimization",
+      "branch": "feat/model1-development-optimization",
+      "local_verified_not_published_fallback_allowed": true,
       "created": false
     },
     {
-      "session": "Session 2 (Geometry Capability Expansion)",
-      "path": ".superpowers/worktrees/geometry-capability-expansion",
-      "branch": "feat/geometry-capability-expansion-next",
+      "session": "Session 2 (Geometry & Model 2 Development)",
+      "baseline": "Adaptive V5 (Arm_C_Runtime_Adaptive_V5)",
+      "path": ".superpowers/worktrees/geometry-model2-development",
+      "branch": "feat/geometry-model2-development",
+      "local_verified_not_published_fallback_allowed": true,
       "created": false
     }
   ],
