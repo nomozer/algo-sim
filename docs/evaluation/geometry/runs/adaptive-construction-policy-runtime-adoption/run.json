@@ -1,0 +1,141 @@
+{
+  "schema": "axo-run/1",
+  "wave_id": "SESSION2_ADAPTIVE_CONSTRUCTION_POLICY_RUNTIME_ADOPTION",
+  "run_id": "adaptive-construction-policy-runtime-adoption",
+  "date": "2026-12-03",
+  "branch": "feat/geometry-model2-development",
+  "worktree": ".superpowers/worktrees/geometry-model2-development",
+  "baseline_head": "981aa629a342fa711f8beebe43c7922327edd3ba",
+  "c166_base_head": "2864d1fb58693e8dac55649ab5af25cd405be6ff",
+  "code_and_test_head_before_deliverables": "264d9a9cac7f0014e41732d6186f589cfd217bab",
+  "commit_history": [
+    "47d47b5a5 (Cycle 0: Phase-B4 telemetry and Option B evaluation)",
+    "6ac9b28cb (Cycle 1: Option C goal-scoped guidance and dev selection)",
+    "489e489f5 (Cycle 2: Domain guard, zero-diff adapter and Cycle 2 audits)",
+    "264d9a9ca (Cycle 3: Fresh splits, matched eval, 15-category suite and AGV validation)"
+  ],
+  "allow_live_ai": "0",
+  "external_ai_calls": 0,
+  "report": "FINAL_MASTER_REPORT.md",
+  "status": "SESSION2_ADAPTIVE_POLICY_RUNTIME_ADOPTION_REVIEW",
+  "decisions": {},
+  "verdict_tokens": [],
+  "default_runtime_recommendation": "CURRENT_ADAPTIVE_V5_REMAINS_PREFERRED",
+  "recommended_opt_in_candidate": "Arm_C_MS_V1_scoped_OptionB",
+  "backup_opt_in_candidate": "Arm_D_93d_scoped_OptionB_cap8",
+  "blockers": [],
+  "external_inputs": {
+    "ad_fresh_splits_sha256": "834f3abbcbf02a194d5e4914ee6e718ff09e55f1c9a1198285faffd132fa2fa3",
+    "evaluation_lock_sha256": "3e1f9c9be07231d1c5fd7ca8a0a3b472373d99702fe3bf23526af73dfd1b5a9d",
+    "matched_eval_raw_per_case_sha256": "f3694e909439baa316460862a7aa7ef1f1b553485162d76325d3d70b0bd4a3cd"
+  },
+  "host_monitoring_summary": {
+    "idle_host_qualified": false,
+    "max_cpu_load_pct": 94.0,
+    "mean_cpu_load_pct": 60.2,
+    "ss1_llama_server_detected": true
+  },
+  "preserved_shipped_artifacts": {
+    "axo-construction-policy-v5.json": {
+      "sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+      "bytes": 35804
+    },
+    "axo-construction-policy-v6-candidate.json": {
+      "sha256": "28baddba4813624b97af3da409aa3845bb91f97b6dafa5946ec82ebe56e5ecf0",
+      "bytes": 10466
+    },
+    "axo-construction-policy-ms-v1-candidate.json": {
+      "sha256": "e0c2a816fc2bcbbb6a20d38ddd2d30634bcf53dc6c15bdd665b608426d4db294",
+      "bytes": 9862
+    },
+    "Arm6_DomainAware_SearchAware.json": {
+      "sha256": "1c11896dff4ec722280f39a39b80080742073810a4d364d67d1cb60751ff1f9f",
+      "bytes": 12043
+    }
+  },
+  "epistemic_boundaries": [
+    "BEST_FOUND_UNDER_DEFINED_BUDGET",
+    "EXTERNAL_PEDAGOGICAL_VALIDATION=NOT_MEASURED",
+    "INDEPENDENT_H1_VALIDATION=NOT_MEASURED",
+    "PRODUCTION_DEPLOYMENT_VERIFIED=NO"
+  ],
+  "deliverable_count_excluding_run_json_and_sums": 19,
+  "deliverables": {
+    "AUTOMATED_GEOMETRY_VALIDATION.json": {
+      "sha256": "48834c1b9ff7f95b522ce292d99d2e040eb879f8fa458eb723c064cdd8345678",
+      "bytes": 67296
+    },
+    "BASELINE_AND_OWNERSHIP_RECEIPT.json": {
+      "sha256": "404c663c9e07ccedf205ed142f02ec7c160790ee55d7c174ab94dfabb6c7ce2f",
+      "bytes": 14804
+    },
+    "DETERMINISTIC_PLANNER_UPGRADE_EVALUATION.json": {
+      "sha256": "da88606ae70a4aa4c5caddd39ea40c528c08027a08404e3de1f2e54d241aaeb6",
+      "bytes": 66515
+    },
+    "DOMAIN_COVERAGE_AND_TARGETED_LEARNING_REPORT.json": {
+      "sha256": "5baa7df04da37d84559465e5c5d784913dc3eb7e39372be4590f21efc53a1e06",
+      "bytes": 41530
+    },
+    "FINAL_MASTER_REPORT.md": {
+      "sha256": "1c47950611f1410aed9a36cdb69f274d8a2b2591c0472874b251e58fa240dd37",
+      "bytes": 36174
+    },
+    "GOAL_SCOPED_AND_STAGE_AWARE_GUIDANCE_REPORT.md": {
+      "sha256": "711a7fc7692b3814dbf1cef41f1d716ee97c41522ce33173a1571bdc21e4314e",
+      "bytes": 2730
+    },
+    "manifests/controller_and_artifact_manifest.json": {
+      "sha256": "ca410819f1f7df66b550b2704c2f31e59518139e120eef9f7a7d2988a1dce51a",
+      "bytes": 6299
+    },
+    "manifests/evaluation_lock_manifest.json": {
+      "sha256": "3e1f9c9be07231d1c5fd7ca8a0a3b472373d99702fe3bf23526af73dfd1b5a9d",
+      "bytes": 1415
+    },
+    "manifests/fresh_splits_manifest.json": {
+      "sha256": "fdfeaee4ba96bbcbc40bfe5d07c3b607d49e37423f00265f88580767ae9ea94f",
+      "bytes": 1811
+    },
+    "manifests/preregistered_adoption_gates.json": {
+      "sha256": "18e5f80e8fc35b5e97ed7f32b70bc757368ad419ea672b22f3019e80bc56e157",
+      "bytes": 1213
+    },
+    "MATCHED_RUNTIME_AND_MULTIPLAN_PERFORMANCE.json": {
+      "sha256": "7f3c3756b908d5dc32191c41d4a3bded1ae8cc06ed879c4a3d18facd537bd205",
+      "bytes": 608007
+    },
+    "MODEL2_ADOPTION_DECISION.json": {
+      "sha256": "1d0ff96e93e9ececeed6011a2a5bb2bfbb2b0d383a6b56e509b9bb271afbddab",
+      "bytes": 29301
+    },
+    "MODEL2_CANDIDATE_SELECTION.json": {
+      "sha256": "93aa01d3c44607ea4bc966559113677cf4aa9b59832cd8c436708bcbaa91434a",
+      "bytes": 247324
+    },
+    "MULTIPLAN_REGRESSION_CLOSURE.json": {
+      "sha256": "21f71bb86bf6d510da041211cc0e012363edc14b3ca6148d9e1bfc0b03171ddf",
+      "bytes": 70783
+    },
+    "PRODUCT_PATH_PARITY_AND_BUNDLE_EFFICIENCY.json": {
+      "sha256": "e5818d4f17bef832f7a823d5e39f23f5bafa900026de574f8e8ac2b409d2c455",
+      "bytes": 37944
+    },
+    "receipts/cycle0_comparator_repro_receipt.json": {
+      "sha256": "3d19cd2e3f7087da5ffb9281520e6cbd5ab522cb061a355e6c7223b3065be909",
+      "bytes": 19528
+    },
+    "receipts/matched_eval_per_case_summary.json": {
+      "sha256": "59b4adf25665f9090a7778ef802e7a651b785df191531c52d623f038404bbb24",
+      "bytes": 804190
+    },
+    "SESSION2_INTEGRATION_HANDOFF.md": {
+      "sha256": "6b5a70969671e8d0d1bc0dea3ed23c6b143f21337872f1e26c7a597283457cad",
+      "bytes": 11139
+    },
+    "traces/scientific_adaptive_adoption_traces.json": {
+      "sha256": "576dc458f08c3d02941123ba0d91a43bfa1dd700ef677698c824450ec6952525",
+      "bytes": 56051
+    }
+  }
+}

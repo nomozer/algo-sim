@@ -1,0 +1,1342 @@
+{
+  "schema_version": "scientific-adaptive-adoption-traces/1",
+  "generated_at_utc": "2026-12-02T18:20:11.516731+00:00",
+  "allow_live_ai": "0",
+  "splits_sha256": "834f3abbcbf02a194d5e4914ee6e718ff09e55f1c9a1198285faffd132fa2fa3",
+  "epistemic_note": "Strictly distinguishes symbolic proof_graph, search_trace, learned action preference, and construction reuse proxies.",
+  "classes": {
+    "1_single_goal_success": {
+      "description": "Fresh simple single-goal construction verified end-to-end with 0 post-Plan-1 policy calls under Option C.",
+      "M0": {
+        "case_id": "AD_REP_SIMPLE_RPYR_00",
+        "goal_kinds": [
+          "solid_volume"
+        ],
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "plans_count": 1,
+        "first_plan_expanded_states": 3,
+        "total_expanded_states": 3,
+        "candidate_operators_evaluated": 2,
+        "policy_calls_before_p1": 0,
+        "policy_calls_after_p1": 0,
+        "policy_skipped_calls": 0,
+        "skip_reasons": {},
+        "disabled_reason": null,
+        "fallback": null,
+        "answers": [
+          "1001a³/3"
+        ],
+        "plan_footprints": [
+          "('op.plane_through_three_points', 'op.project_point_to_plane')::('ln(p=0,0,0|d=0,0,1)', 'pl(0,0,1,0)', 'seg(pt(0,0,0);pt(0,0,13))')"
+        ],
+        "plan1_aux_count": 0,
+        "plan1_reused_aux_count": 0,
+        "plan1_steps_vi": [
+          "",
+          "",
+          "",
+          ""
+        ]
+      },
+      "Arm_C_MS_V1_OptionC_B": {
+        "case_id": "AD_REP_SIMPLE_RPYR_00",
+        "goal_kinds": [
+          "solid_volume"
+        ],
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "plans_count": 1,
+        "first_plan_expanded_states": 3,
+        "total_expanded_states": 3,
+        "candidate_operators_evaluated": 2,
+        "policy_calls_before_p1": 0,
+        "policy_calls_after_p1": 0,
+        "policy_skipped_calls": 2,
+        "skip_reasons": {
+          "below_min_valid_children": 2
+        },
+        "disabled_reason": null,
+        "fallback": null,
+        "answers": [
+          "1001a³/3"
+        ],
+        "plan_footprints": [
+          "('op.plane_through_three_points', 'op.project_point_to_plane')::('ln(p=0,0,0|d=0,0,1)', 'pl(0,0,1,0)', 'seg(pt(0,0,0);pt(0,0,13))')"
+        ],
+        "plan1_aux_count": 0,
+        "plan1_reused_aux_count": 0,
+        "plan1_steps_vi": [
+          "",
+          "",
+          "",
+          ""
+        ]
+      },
+      "Arm_D_93d_OptionC_B_cap8": {
+        "case_id": "AD_REP_SIMPLE_RPYR_00",
+        "goal_kinds": [
+          "solid_volume"
+        ],
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "plans_count": 1,
+        "first_plan_expanded_states": 3,
+        "total_expanded_states": 3,
+        "candidate_operators_evaluated": 2,
+        "policy_calls_before_p1": 0,
+        "policy_calls_after_p1": 0,
+        "policy_skipped_calls": 2,
+        "skip_reasons": {
+          "below_min_valid_children": 2
+        },
+        "disabled_reason": null,
+        "fallback": null,
+        "answers": [
+          "1001a³/3"
+        ],
+        "plan_footprints": [
+          "('op.plane_through_three_points', 'op.project_point_to_plane')::('ln(p=0,0,0|d=0,0,1)', 'pl(0,0,1,0)', 'seg(pt(0,0,0);pt(0,0,13))')"
+        ],
+        "plan1_aux_count": 0,
+        "plan1_reused_aux_count": 0,
+        "plan1_steps_vi": [
+          "",
+          "",
+          "",
+          ""
+        ]
+      }
+    },
+    "2_complex_single_goal_alternatives": {
+      "description": "Fresh complex single-goal case yielding 3 verified alternative plans while Option C cuts off guidance cleanly after Plan 1.",
+      "M0": {
+        "case_id": "AD_REP_CMPLX_DIH_00",
+        "goal_kinds": [
+          "angle_plane_plane"
+        ],
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "plans_count": 3,
+        "first_plan_expanded_states": 6,
+        "total_expanded_states": 13,
+        "candidate_operators_evaluated": 16,
+        "policy_calls_before_p1": 0,
+        "policy_calls_after_p1": 0,
+        "policy_skipped_calls": 0,
+        "skip_reasons": {},
+        "disabled_reason": null,
+        "fallback": null,
+        "answers": [
+          "90°",
+          "90°",
+          "90°"
+        ],
+        "plan_footprints": [
+          "('op.construct_dihedral_linear_angle', 'op.intersect_planes', 'op.plane_through_three_points', 'op.plane_through_three_points')::('ln(p=0,0,0|d=0,0,1)', 'ln(p=0,0,0|d=0,1,0)', 'ln(p=0,0,0|d=1,0,0)', 'pl(0,0,1,0)', 'pl(0,1,0,0)', 'pl(1,0,0,0)')",
+          "('op.construct_dihedral_linear_angle', 'op.intersect_planes', 'op.plane_through_three_points', 'op.plane_through_three_points', 'op.project_point_to_line')::('ln(p=0,0,0|d=0,0,1)', 'ln(p=0,0,0|d=0,1,0)', 'ln(p=0,0,0|d=1,0,0)', 'pl(0,0,1,0)', 'pl(0,1,0,0)', 'pl(1,0,0,0)', 'seg(pt(0,0,0);pt(0,0,11))')",
+          "('op.construct_dihedral_linear_angle', 'op.intersect_planes', 'op.plane_through_three_points', 'op.plane_through_three_points', 'op.plane_through_three_points', 'op.project_point_to_line')::('ln(p=0,0,0|d=0,0,1)', 'ln(p=0,0,0|d=0,1,0)', 'ln(p=0,0,0|d=1,0,0)', 'pl(0,0,1,0)', 'pl(0,1,0,0)', 'pl(1,0,0,0)', 'seg(pt(0,0,0);pt(0,0,11))')"
+        ],
+        "plan1_aux_count": 3,
+        "plan1_reused_aux_count": 0,
+        "plan1_steps_vi": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      },
+      "Arm_A_V5_shipped": {
+        "case_id": "AD_REP_CMPLX_DIH_00",
+        "goal_kinds": [
+          "angle_plane_plane"
+        ],
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "plans_count": 3,
+        "first_plan_expanded_states": 6,
+        "total_expanded_states": 13,
+        "candidate_operators_evaluated": 16,
+        "policy_calls_before_p1": 5,
+        "policy_calls_after_p1": 0,
+        "policy_skipped_calls": 0,
+        "skip_reasons": {},
+        "disabled_reason": "SWITCH_TO_M0_AFTER_FIRST_PLAN",
+        "fallback": null,
+        "answers": [
+          "90°",
+          "90°",
+          "90°"
+        ],
+        "plan_footprints": [
+          "('op.construct_dihedral_linear_angle', 'op.intersect_planes', 'op.plane_through_three_points', 'op.plane_through_three_points')::('ln(p=0,0,0|d=0,0,1)', 'ln(p=0,0,0|d=0,1,0)', 'ln(p=0,0,0|d=1,0,0)', 'pl(0,0,1,0)', 'pl(0,1,0,0)', 'pl(1,0,0,0)')",
+          "('op.construct_dihedral_linear_angle', 'op.intersect_planes', 'op.plane_through_three_points', 'op.plane_through_three_points', 'op.project_point_to_line')::('ln(p=0,0,0|d=0,0,1)', 'ln(p=0,0,0|d=0,1,0)', 'ln(p=0,0,0|d=1,0,0)', 'pl(0,0,1,0)', 'pl(0,1,0,0)', 'pl(1,0,0,0)', 'seg(pt(0,0,0);pt(0,0,11))')",
+          "('op.construct_dihedral_linear_angle', 'op.intersect_planes', 'op.plane_through_three_points', 'op.plane_through_three_points', 'op.plane_through_three_points', 'op.project_point_to_line')::('ln(p=0,0,0|d=0,0,1)', 'ln(p=0,0,0|d=0,1,0)', 'ln(p=0,0,0|d=1,0,0)', 'pl(0,0,1,0)', 'pl(0,1,0,0)', 'pl(1,0,0,0)', 'seg(pt(0,0,0);pt(0,0,11))')"
+        ],
+        "plan1_aux_count": 3,
+        "plan1_reused_aux_count": 0,
+        "plan1_steps_vi": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      },
+      "Arm_C_MS_V1_OptionC_B": {
+        "case_id": "AD_REP_CMPLX_DIH_00",
+        "goal_kinds": [
+          "angle_plane_plane"
+        ],
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "plans_count": 3,
+        "first_plan_expanded_states": 6,
+        "total_expanded_states": 13,
+        "candidate_operators_evaluated": 16,
+        "policy_calls_before_p1": 1,
+        "policy_calls_after_p1": 0,
+        "policy_skipped_calls": 3,
+        "skip_reasons": {
+          "below_min_valid_children": 2,
+          "immediate_1step_goal_solved": 1
+        },
+        "disabled_reason": "SWITCH_TO_M0_AFTER_FIRST_PLAN",
+        "fallback": null,
+        "answers": [
+          "90°",
+          "90°",
+          "90°"
+        ],
+        "plan_footprints": [
+          "('op.construct_dihedral_linear_angle', 'op.intersect_planes', 'op.plane_through_three_points', 'op.plane_through_three_points')::('ln(p=0,0,0|d=0,0,1)', 'ln(p=0,0,0|d=0,1,0)', 'ln(p=0,0,0|d=1,0,0)', 'pl(0,0,1,0)', 'pl(0,1,0,0)', 'pl(1,0,0,0)')",
+          "('op.construct_dihedral_linear_angle', 'op.intersect_planes', 'op.plane_through_three_points', 'op.plane_through_three_points', 'op.project_point_to_line')::('ln(p=0,0,0|d=0,0,1)', 'ln(p=0,0,0|d=0,1,0)', 'ln(p=0,0,0|d=1,0,0)', 'pl(0,0,1,0)', 'pl(0,1,0,0)', 'pl(1,0,0,0)', 'seg(pt(0,0,0);pt(0,0,11))')",
+          "('op.construct_dihedral_linear_angle', 'op.intersect_planes', 'op.plane_through_three_points', 'op.plane_through_three_points', 'op.plane_through_three_points', 'op.project_point_to_line')::('ln(p=0,0,0|d=0,0,1)', 'ln(p=0,0,0|d=0,1,0)', 'ln(p=0,0,0|d=1,0,0)', 'pl(0,0,1,0)', 'pl(0,1,0,0)', 'pl(1,0,0,0)', 'seg(pt(0,0,0);pt(0,0,11))')"
+        ],
+        "plan1_aux_count": 3,
+        "plan1_reused_aux_count": 0,
+        "plan1_steps_vi": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      }
+    },
+    "3_multigoal_prerequisite_reuse": {
+      "description": "Multi-goal coupled problem where goal-scoped continuation + Option B preserves verified multi-goal plans and reuses shared auxiliary constructions.",
+      "M0": {
+        "case_id": "AD_REP_MG_DIH_VOL_00",
+        "goal_kinds": [
+          "angle_plane_plane",
+          "solid_volume"
+        ],
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "plans_count": 3,
+        "first_plan_expanded_states": 12,
+        "total_expanded_states": 35,
+        "candidate_operators_evaluated": 53,
+        "policy_calls_before_p1": 0,
+        "policy_calls_after_p1": 0,
+        "policy_skipped_calls": 0,
+        "skip_reasons": {},
+        "disabled_reason": null,
+        "fallback": null,
+        "answers": [
+          "90°",
+          "90°",
+          "90°"
+        ],
+        "plan_footprints": [
+          "('op.construct_dihedral_linear_angle', 'op.intersect_planes', 'op.plane_through_three_points', 'op.plane_through_three_points', 'op.project_point_to_plane')::('ln(p=0,0,0|d=0,0,1)', 'ln(p=0,0,0|d=0,1,0)', 'ln(p=0,0,0|d=1,0,0)', 'pl(0,0,1,0)', 'pl(0,1,0,0)', 'pl(1,0,0,0)', 'seg(pt(0,0,0);pt(0,0,13))')",
+          "('op.construct_dihedral_linear_angle', 'op.intersect_planes', 'op.plane_through_three_points', 'op.plane_through_three_points', 'op.project_point_to_line', 'op.project_point_to_plane')::('ln(p=0,0,0|d=0,0,1)', 'ln(p=0,0,0|d=0,1,0)', 'ln(p=0,0,0|d=1,0,0)', 'pl(0,0,1,0)', 'pl(0,1,0,0)', 'pl(1,0,0,0)', 'seg(pt(0,0,0);pt(0,0,13))')",
+          "('op.construct_dihedral_linear_angle', 'op.intersect_planes', 'op.plane_through_three_points', 'op.plane_through_three_points', 'op.plane_through_three_points', 'op.project_point_to_line', 'op.project_point_to_plane')::('ln(p=0,0,0|d=0,0,1)', 'ln(p=0,0,0|d=0,1,0)', 'ln(p=0,0,0|d=1,0,0)', 'pl(0,0,1,0)', 'pl(0,1,0,0)', 'pl(1,0,0,0)', 'seg(pt(0,0,0);pt(0,0,13))')"
+        ],
+        "plan1_aux_count": 2,
+        "plan1_reused_aux_count": 0,
+        "plan1_steps_vi": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      },
+      "Arm_A_V5_shipped": {
+        "case_id": "AD_REP_MG_DIH_VOL_00",
+        "goal_kinds": [
+          "angle_plane_plane",
+          "solid_volume"
+        ],
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "plans_count": 3,
+        "first_plan_expanded_states": 10,
+        "total_expanded_states": 35,
+        "candidate_operators_evaluated": 53,
+        "policy_calls_before_p1": 9,
+        "policy_calls_after_p1": 0,
+        "policy_skipped_calls": 0,
+        "skip_reasons": {},
+        "disabled_reason": "SWITCH_TO_M0_AFTER_FIRST_PLAN",
+        "fallback": null,
+        "answers": [
+          "90°",
+          "90°",
+          "90°"
+        ],
+        "plan_footprints": [
+          "('op.construct_dihedral_linear_angle', 'op.intersect_planes', 'op.plane_through_three_points', 'op.plane_through_three_points', 'op.project_point_to_plane')::('ln(p=0,0,0|d=0,0,1)', 'ln(p=0,0,0|d=0,1,0)', 'ln(p=0,0,0|d=1,0,0)', 'pl(0,0,1,0)', 'pl(0,1,0,0)', 'pl(1,0,0,0)', 'seg(pt(0,0,0);pt(0,0,13))')",
+          "('op.construct_dihedral_linear_angle', 'op.intersect_planes', 'op.plane_through_three_points', 'op.plane_through_three_points', 'op.project_point_to_line', 'op.project_point_to_plane')::('ln(p=0,0,0|d=0,0,1)', 'ln(p=0,0,0|d=0,1,0)', 'ln(p=0,0,0|d=1,0,0)', 'pl(0,0,1,0)', 'pl(0,1,0,0)', 'pl(1,0,0,0)', 'seg(pt(0,0,0);pt(0,0,13))')",
+          "('op.construct_dihedral_linear_angle', 'op.intersect_planes', 'op.plane_through_three_points', 'op.plane_through_three_points', 'op.plane_through_three_points', 'op.project_point_to_line', 'op.project_point_to_plane')::('ln(p=0,0,0|d=0,0,1)', 'ln(p=0,0,0|d=0,1,0)', 'ln(p=0,0,0|d=1,0,0)', 'pl(0,0,1,0)', 'pl(0,1,0,0)', 'pl(1,0,0,0)', 'seg(pt(0,0,0);pt(0,0,13))')"
+        ],
+        "plan1_aux_count": 3,
+        "plan1_reused_aux_count": 0,
+        "plan1_steps_vi": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      },
+      "Arm_D_93d_OptionC_B_cap8": {
+        "case_id": "AD_REP_MG_DIH_VOL_00",
+        "goal_kinds": [
+          "angle_plane_plane",
+          "solid_volume"
+        ],
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "plans_count": 3,
+        "first_plan_expanded_states": 10,
+        "total_expanded_states": 20,
+        "candidate_operators_evaluated": 26,
+        "policy_calls_before_p1": 2,
+        "policy_calls_after_p1": 0,
+        "policy_skipped_calls": 12,
+        "skip_reasons": {
+          "below_min_valid_children": 7,
+          "immediate_1step_goal_solved": 5
+        },
+        "disabled_reason": null,
+        "fallback": null,
+        "answers": [
+          "90°",
+          "90°",
+          "90°"
+        ],
+        "plan_footprints": [
+          "('op.construct_dihedral_linear_angle', 'op.intersect_planes', 'op.plane_through_three_points', 'op.plane_through_three_points', 'op.project_point_to_plane')::('ln(p=0,0,0|d=0,0,1)', 'ln(p=0,0,0|d=0,1,0)', 'ln(p=0,0,0|d=1,0,0)', 'pl(0,0,1,0)', 'pl(0,1,0,0)', 'pl(1,0,0,0)', 'seg(pt(0,0,0);pt(0,0,13))')",
+          "('op.construct_dihedral_linear_angle', 'op.intersect_planes', 'op.plane_through_three_points', 'op.plane_through_three_points', 'op.project_point_to_line', 'op.project_point_to_plane')::('ln(p=0,0,0|d=0,0,1)', 'ln(p=0,0,0|d=0,1,0)', 'ln(p=0,0,0|d=1,0,0)', 'pl(0,0,1,0)', 'pl(0,1,0,0)', 'pl(1,0,0,0)', 'seg(pt(0,0,0);pt(0,0,13))')",
+          "('op.construct_dihedral_linear_angle', 'op.intersect_planes', 'op.plane_through_three_points', 'op.plane_through_three_points', 'op.plane_through_three_points', 'op.project_point_to_plane')::('ln(p=0,0,0|d=0,0,1)', 'ln(p=0,0,0|d=0,1,0)', 'ln(p=0,0,0|d=1,0,0)', 'pl(0,0,1,0)', 'pl(0,1,0,0)', 'pl(1,0,0,0)', 'seg(pt(0,0,0);pt(0,0,13))')"
+        ],
+        "plan1_aux_count": 2,
+        "plan1_reused_aux_count": 0,
+        "plan1_steps_vi": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      }
+    },
+    "4_policy_assisted_search": {
+      "description": "Hard unseen problem from ad_fresh_hard showing search expansion reduction under learned guidance vs V5 shipped.",
+      "M0": {
+        "case_id": "AD_HARD_MG_PR4_SKEWVOL_00",
+        "goal_kinds": [
+          "distance_skew_lines",
+          "solid_volume"
+        ],
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "plans_count": 3,
+        "first_plan_expanded_states": 21,
+        "total_expanded_states": 90,
+        "candidate_operators_evaluated": 272,
+        "policy_calls_before_p1": 0,
+        "policy_calls_after_p1": 0,
+        "policy_skipped_calls": 0,
+        "skip_reasons": {},
+        "disabled_reason": null,
+        "fallback": null,
+        "answers": [
+          "899a√1802/1802",
+          "899a√1802/1802",
+          "899a√1802/1802"
+        ],
+        "plan_footprints": [
+          "('op.common_perpendicular_skew_lines', 'op.line_through_points', 'op.line_through_points', 'op.plane_through_three_points', 'op.project_point_to_plane')::('ln(p=0,0,0|d=0,0,1)', 'ln(p=0,0,0|d=1,0,0)', 'ln(p=0,0,31|d=1,29/23,-31/23)', 'ln(p=22103/1802,0,0|d=0,1,29/31)', 'pl(0,0,1,0)', 'pt(22103/1802,0,0)', 'pt(22103/1802,27869/1802,26071/1802)', 'seg(pt(0,0,0);pt(0,0,31))', 'seg(pt(22103/1802,0,0);pt(22103/1802,27869/1802,26071/1802))')",
+          "('op.common_perpendicular_skew_lines', 'op.line_through_points', 'op.line_through_points', 'op.plane_through_three_points', 'op.project_point_to_line', 'op.project_point_to_plane')::('ln(p=0,0,0|d=0,0,1)', 'ln(p=0,0,0|d=1,0,0)', 'ln(p=0,0,31|d=1,29/23,-31/23)', 'ln(p=22103/1802,0,0|d=0,1,29/31)', 'pl(0,0,1,0)', 'pt(22103/1802,0,0)', 'pt(22103/1802,27869/1802,26071/1802)', 'seg(pt(0,0,0);pt(0,0,31))', 'seg(pt(22103/1802,0,0);pt(22103/1802,27869/1802,26071/1802))')",
+          "('op.line_through_points', 'op.line_through_points', 'op.plane_through_line_parallel_line', 'op.plane_through_three_points', 'op.project_point_to_plane', 'op.project_point_to_plane')::('ln(p=0,0,0|d=0,0,1)', 'ln(p=0,0,0|d=1,0,0)', 'ln(p=0,0,31|d=0,1,29/31)', 'ln(p=0,0,31|d=1,29/23,-31/23)', 'pl(0,0,1,0)', 'pl(0,1,29/31,0)', 'pt(0,-27869/1802,29791/1802)', 'seg(pt(0,-27869/1802,29791/1802);pt(0,0,31))', 'seg(pt(0,0,0);pt(0,0,31))')"
+        ],
+        "plan1_aux_count": 4,
+        "plan1_reused_aux_count": 0,
+        "plan1_steps_vi": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      },
+      "Arm_A_V5_shipped": {
+        "case_id": "AD_HARD_MG_PR4_SKEWVOL_00",
+        "goal_kinds": [
+          "distance_skew_lines",
+          "solid_volume"
+        ],
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "plans_count": 3,
+        "first_plan_expanded_states": 9,
+        "total_expanded_states": 90,
+        "candidate_operators_evaluated": 275,
+        "policy_calls_before_p1": 8,
+        "policy_calls_after_p1": 0,
+        "policy_skipped_calls": 0,
+        "skip_reasons": {},
+        "disabled_reason": "SWITCH_TO_M0_AFTER_FIRST_PLAN",
+        "fallback": null,
+        "answers": [
+          "899a√1802/1802",
+          "899a√1802/1802",
+          "899a√1802/1802"
+        ],
+        "plan_footprints": [
+          "('op.common_perpendicular_skew_lines', 'op.line_through_points', 'op.line_through_points', 'op.plane_through_three_points', 'op.project_point_to_plane')::('ln(p=0,0,0|d=0,0,1)', 'ln(p=0,0,0|d=1,0,0)', 'ln(p=0,0,31|d=1,29/23,-31/23)', 'ln(p=22103/1802,0,0|d=0,1,29/31)', 'pl(0,0,1,0)', 'pt(22103/1802,0,0)', 'pt(22103/1802,27869/1802,26071/1802)', 'seg(pt(0,0,0);pt(0,0,31))', 'seg(pt(22103/1802,0,0);pt(22103/1802,27869/1802,26071/1802))')",
+          "('op.common_perpendicular_skew_lines', 'op.line_through_points', 'op.line_through_points', 'op.plane_through_three_points', 'op.project_point_to_line', 'op.project_point_to_plane')::('ln(p=0,0,0|d=0,0,1)', 'ln(p=0,0,0|d=1,0,0)', 'ln(p=0,0,31|d=1,29/23,-31/23)', 'ln(p=22103/1802,0,0|d=0,1,29/31)', 'pl(0,0,1,0)', 'pt(22103/1802,0,0)', 'pt(22103/1802,27869/1802,26071/1802)', 'seg(pt(0,0,0);pt(0,0,31))', 'seg(pt(22103/1802,0,0);pt(22103/1802,27869/1802,26071/1802))')",
+          "('op.line_through_points', 'op.line_through_points', 'op.plane_through_line_parallel_line', 'op.plane_through_three_points', 'op.project_point_to_plane', 'op.project_point_to_plane')::('ln(p=0,0,0|d=0,0,1)', 'ln(p=0,0,0|d=1,0,0)', 'ln(p=0,0,31|d=0,1,29/31)', 'ln(p=0,0,31|d=1,29/23,-31/23)', 'pl(0,0,1,0)', 'pl(0,1,29/31,0)', 'pt(0,-27869/1802,29791/1802)', 'seg(pt(0,-27869/1802,29791/1802);pt(0,0,31))', 'seg(pt(0,0,0);pt(0,0,31))')"
+        ],
+        "plan1_aux_count": 4,
+        "plan1_reused_aux_count": 0,
+        "plan1_steps_vi": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      },
+      "Arm_C_MS_V1_OptionC_B": {
+        "case_id": "AD_HARD_MG_PR4_SKEWVOL_00",
+        "goal_kinds": [
+          "distance_skew_lines",
+          "solid_volume"
+        ],
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "plans_count": 3,
+        "first_plan_expanded_states": 7,
+        "total_expanded_states": 19,
+        "candidate_operators_evaluated": 36,
+        "policy_calls_before_p1": 4,
+        "policy_calls_after_p1": 1,
+        "policy_skipped_calls": 6,
+        "skip_reasons": {
+          "immediate_1step_goal_solved": 4,
+          "below_min_valid_children": 2
+        },
+        "disabled_reason": null,
+        "fallback": null,
+        "answers": [
+          "899a√1802/1802",
+          "899a√1802/1802",
+          "899a√1802/1802"
+        ],
+        "plan_footprints": [
+          "('op.common_perpendicular_skew_lines', 'op.line_through_points', 'op.line_through_points', 'op.plane_through_three_points', 'op.project_point_to_plane')::('ln(p=0,0,0|d=0,0,1)', 'ln(p=0,0,0|d=1,0,0)', 'ln(p=0,0,31|d=1,29/23,-31/23)', 'ln(p=22103/1802,0,0|d=0,1,29/31)', 'pl(0,0,1,0)', 'pt(22103/1802,0,0)', 'pt(22103/1802,27869/1802,26071/1802)', 'seg(pt(0,0,0);pt(0,0,31))', 'seg(pt(22103/1802,0,0);pt(22103/1802,27869/1802,26071/1802))')",
+          "('op.line_through_points', 'op.line_through_points', 'op.plane_through_line_parallel_line', 'op.plane_through_three_points', 'op.project_point_to_plane', 'op.project_point_to_plane')::('ln(p=0,0,0|d=0,0,1)', 'ln(p=0,0,0|d=0,1,29/31)', 'ln(p=0,0,0|d=1,0,0)', 'ln(p=0,0,31|d=1,29/23,-31/23)', 'pl(0,0,1,0)', 'pl(0,1,29/31,-29)', 'pt(0,27869/1802,26071/1802)', 'seg(pt(0,0,0);pt(0,0,31))', 'seg(pt(0,0,0);pt(0,27869/1802,26071/1802))')",
+          "('op.line_through_points', 'op.line_through_points', 'op.plane_through_line_parallel_line', 'op.plane_through_three_points', 'op.project_point_to_plane', 'op.project_point_to_plane')::('ln(p=0,0,0|d=0,0,1)', 'ln(p=0,0,0|d=1,0,0)', 'ln(p=0,0,31|d=0,1,29/31)', 'ln(p=0,0,31|d=1,29/23,-31/23)', 'pl(0,0,1,0)', 'pl(0,1,29/31,0)', 'pt(0,-27869/1802,29791/1802)', 'seg(pt(0,-27869/1802,29791/1802);pt(0,0,31))', 'seg(pt(0,0,0);pt(0,0,31))')"
+        ],
+        "plan1_aux_count": 4,
+        "plan1_reused_aux_count": 0,
+        "plan1_steps_vi": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      },
+      "Arm_D_93d_OptionC_B_cap8": {
+        "case_id": "AD_HARD_MG_PR4_SKEWVOL_00",
+        "goal_kinds": [
+          "distance_skew_lines",
+          "solid_volume"
+        ],
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "plans_count": 3,
+        "first_plan_expanded_states": 9,
+        "total_expanded_states": 26,
+        "candidate_operators_evaluated": 46,
+        "policy_calls_before_p1": 3,
+        "policy_calls_after_p1": 0,
+        "policy_skipped_calls": 15,
+        "skip_reasons": {
+          "below_min_valid_children": 7,
+          "immediate_1step_goal_solved": 8
+        },
+        "disabled_reason": null,
+        "fallback": null,
+        "answers": [
+          "899a√1802/1802",
+          "899a√1802/1802",
+          "899a√1802/1802"
+        ],
+        "plan_footprints": [
+          "('op.common_perpendicular_skew_lines', 'op.line_through_points', 'op.line_through_points', 'op.plane_through_three_points', 'op.project_point_to_plane')::('ln(p=0,0,0|d=0,0,1)', 'ln(p=0,0,0|d=1,0,0)', 'ln(p=0,0,31|d=1,29/23,-31/23)', 'ln(p=22103/1802,0,0|d=0,1,29/31)', 'pl(0,0,1,0)', 'pt(22103/1802,0,0)', 'pt(22103/1802,27869/1802,26071/1802)', 'seg(pt(0,0,0);pt(0,0,31))', 'seg(pt(22103/1802,0,0);pt(22103/1802,27869/1802,26071/1802))')",
+          "('op.common_perpendicular_skew_lines', 'op.line_through_points', 'op.line_through_points', 'op.plane_through_three_points', 'op.project_point_to_line', 'op.project_point_to_plane')::('ln(p=0,0,0|d=0,0,1)', 'ln(p=0,0,0|d=1,0,0)', 'ln(p=0,0,31|d=1,29/23,-31/23)', 'ln(p=22103/1802,0,0|d=0,1,29/31)', 'pl(0,0,1,0)', 'pt(22103/1802,0,0)', 'pt(22103/1802,27869/1802,26071/1802)', 'seg(pt(0,0,0);pt(0,0,31))', 'seg(pt(22103/1802,0,0);pt(22103/1802,27869/1802,26071/1802))')",
+          "('op.line_through_points', 'op.line_through_points', 'op.plane_through_line_parallel_line', 'op.plane_through_three_points', 'op.project_point_to_plane', 'op.project_point_to_plane')::('ln(p=0,0,0|d=0,0,1)', 'ln(p=0,0,0|d=1,0,0)', 'ln(p=0,0,31|d=0,1,29/31)', 'ln(p=0,0,31|d=1,29/23,-31/23)', 'pl(0,0,1,0)', 'pl(0,1,29/31,0)', 'pt(0,-27869/1802,29791/1802)', 'seg(pt(0,-27869/1802,29791/1802);pt(0,0,31))', 'seg(pt(0,0,0);pt(0,0,31))')"
+        ],
+        "plan1_aux_count": 4,
+        "plan1_reused_aux_count": 0,
+        "plan1_steps_vi": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      }
+    },
+    "5_policy_skip_decisions": {
+      "description": "Calibrated gate & single-candidate skip decisions avoiding unnecessary Model 2 inference overhead while preserving proof verification.",
+      "Arm_C_single_goal_skip_after_p1": {
+        "case_id": "AD_REP_CMPLX_DIH_00",
+        "goal_kinds": [
+          "angle_plane_plane"
+        ],
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "plans_count": 3,
+        "first_plan_expanded_states": 6,
+        "total_expanded_states": 13,
+        "candidate_operators_evaluated": 16,
+        "policy_calls_before_p1": 1,
+        "policy_calls_after_p1": 0,
+        "policy_skipped_calls": 3,
+        "skip_reasons": {
+          "below_min_valid_children": 2,
+          "immediate_1step_goal_solved": 1
+        },
+        "disabled_reason": "SWITCH_TO_M0_AFTER_FIRST_PLAN",
+        "fallback": null,
+        "answers": [
+          "90°",
+          "90°",
+          "90°"
+        ],
+        "plan_footprints": [
+          "('op.construct_dihedral_linear_angle', 'op.intersect_planes', 'op.plane_through_three_points', 'op.plane_through_three_points')::('ln(p=0,0,0|d=0,0,1)', 'ln(p=0,0,0|d=0,1,0)', 'ln(p=0,0,0|d=1,0,0)', 'pl(0,0,1,0)', 'pl(0,1,0,0)', 'pl(1,0,0,0)')",
+          "('op.construct_dihedral_linear_angle', 'op.intersect_planes', 'op.plane_through_three_points', 'op.plane_through_three_points', 'op.project_point_to_line')::('ln(p=0,0,0|d=0,0,1)', 'ln(p=0,0,0|d=0,1,0)', 'ln(p=0,0,0|d=1,0,0)', 'pl(0,0,1,0)', 'pl(0,1,0,0)', 'pl(1,0,0,0)', 'seg(pt(0,0,0);pt(0,0,11))')",
+          "('op.construct_dihedral_linear_angle', 'op.intersect_planes', 'op.plane_through_three_points', 'op.plane_through_three_points', 'op.plane_through_three_points', 'op.project_point_to_line')::('ln(p=0,0,0|d=0,0,1)', 'ln(p=0,0,0|d=0,1,0)', 'ln(p=0,0,0|d=1,0,0)', 'pl(0,0,1,0)', 'pl(0,1,0,0)', 'pl(1,0,0,0)', 'seg(pt(0,0,0);pt(0,0,11))')"
+        ],
+        "plan1_aux_count": 3,
+        "plan1_reused_aux_count": 0,
+        "plan1_steps_vi": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      },
+      "Arm_D_multigoal_cap8": {
+        "case_id": "AD_HARD_MG_PR4_SKEWVOL_00",
+        "goal_kinds": [
+          "distance_skew_lines",
+          "solid_volume"
+        ],
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "plans_count": 3,
+        "first_plan_expanded_states": 9,
+        "total_expanded_states": 26,
+        "candidate_operators_evaluated": 46,
+        "policy_calls_before_p1": 3,
+        "policy_calls_after_p1": 0,
+        "policy_skipped_calls": 15,
+        "skip_reasons": {
+          "below_min_valid_children": 7,
+          "immediate_1step_goal_solved": 8
+        },
+        "disabled_reason": null,
+        "fallback": null,
+        "answers": [
+          "899a√1802/1802",
+          "899a√1802/1802",
+          "899a√1802/1802"
+        ],
+        "plan_footprints": [
+          "('op.common_perpendicular_skew_lines', 'op.line_through_points', 'op.line_through_points', 'op.plane_through_three_points', 'op.project_point_to_plane')::('ln(p=0,0,0|d=0,0,1)', 'ln(p=0,0,0|d=1,0,0)', 'ln(p=0,0,31|d=1,29/23,-31/23)', 'ln(p=22103/1802,0,0|d=0,1,29/31)', 'pl(0,0,1,0)', 'pt(22103/1802,0,0)', 'pt(22103/1802,27869/1802,26071/1802)', 'seg(pt(0,0,0);pt(0,0,31))', 'seg(pt(22103/1802,0,0);pt(22103/1802,27869/1802,26071/1802))')",
+          "('op.common_perpendicular_skew_lines', 'op.line_through_points', 'op.line_through_points', 'op.plane_through_three_points', 'op.project_point_to_line', 'op.project_point_to_plane')::('ln(p=0,0,0|d=0,0,1)', 'ln(p=0,0,0|d=1,0,0)', 'ln(p=0,0,31|d=1,29/23,-31/23)', 'ln(p=22103/1802,0,0|d=0,1,29/31)', 'pl(0,0,1,0)', 'pt(22103/1802,0,0)', 'pt(22103/1802,27869/1802,26071/1802)', 'seg(pt(0,0,0);pt(0,0,31))', 'seg(pt(22103/1802,0,0);pt(22103/1802,27869/1802,26071/1802))')",
+          "('op.line_through_points', 'op.line_through_points', 'op.plane_through_line_parallel_line', 'op.plane_through_three_points', 'op.project_point_to_plane', 'op.project_point_to_plane')::('ln(p=0,0,0|d=0,0,1)', 'ln(p=0,0,0|d=1,0,0)', 'ln(p=0,0,31|d=0,1,29/31)', 'ln(p=0,0,31|d=1,29/23,-31/23)', 'pl(0,0,1,0)', 'pl(0,1,29/31,0)', 'pt(0,-27869/1802,29791/1802)', 'seg(pt(0,-27869/1802,29791/1802);pt(0,0,31))', 'seg(pt(0,0,0);pt(0,0,31))')"
+        ],
+        "plan1_aux_count": 4,
+        "plan1_reused_aux_count": 0,
+        "plan1_steps_vi": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      }
+    },
+    "6_out_of_domain_fallback": {
+      "description": "Hardened Domain Guard handling on rare H1/H2/H3 & mixed-domain unseen states: safe skip/fallback without corrupting M0 exact authority.",
+      "rare_domain_93d": {
+        "case_id": "AD_REP_H1_SEC_00",
+        "goal_kinds": [
+          "sphere_plane_section_radius"
+        ],
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "plans_count": 1,
+        "first_plan_expanded_states": 2,
+        "total_expanded_states": 2,
+        "candidate_operators_evaluated": 1,
+        "policy_calls_before_p1": 0,
+        "policy_calls_after_p1": 0,
+        "policy_skipped_calls": 1,
+        "skip_reasons": {
+          "out_of_trained_domain": 1
+        },
+        "disabled_reason": null,
+        "fallback": null,
+        "answers": [
+          "8a"
+        ],
+        "plan_footprints": [
+          "('op.sphere_plane_intersection',)::('circ(c=pt(3,5,13)|n=0,0,1|r2=64)',)"
+        ],
+        "plan1_aux_count": 0,
+        "plan1_reused_aux_count": 0,
+        "plan1_steps_vi": [
+          "",
+          "",
+          ""
+        ]
+      },
+      "mixed_domain_safe_fallback": {
+        "case_id": "AD_REP_MIXED_INTDP_00",
+        "goal_kinds": [
+          "distance_point_plane",
+          "construct_intersection_line"
+        ],
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "plans_count": 1,
+        "first_plan_expanded_states": 10,
+        "total_expanded_states": 15,
+        "candidate_operators_evaluated": 25,
+        "policy_calls_before_p1": 3,
+        "policy_calls_after_p1": 0,
+        "policy_skipped_calls": 7,
+        "skip_reasons": {
+          "below_min_valid_children": 7
+        },
+        "disabled_reason": null,
+        "fallback": null,
+        "answers": [
+          "119a√2/26"
+        ],
+        "plan_footprints": [
+          "('op.intersect_planes', 'op.plane_through_three_points', 'op.plane_through_three_points', 'op.plane_through_three_points', 'op.project_point_to_plane')::('ln(p=0,0,0|d=1,0,0)', 'ln(p=0,0,0|d=1,0,7/17)', 'pl(0,0,1,0)', 'pl(0,1,0,0)', 'pl(1,0,7/17,-7)', 'pt(2023/338,0,833/338)', 'seg(pt(0,0,0);pt(2023/338,0,833/338))')"
+        ],
+        "plan1_aux_count": 3,
+        "plan1_reused_aux_count": 0,
+        "plan1_steps_vi": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      },
+      "mixed_domain_selective_normalized": {
+        "case_id": "AD_REP_MIXED_INTDP_00",
+        "goal_kinds": [
+          "distance_point_plane",
+          "construct_intersection_line"
+        ],
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "plans_count": 1,
+        "first_plan_expanded_states": 10,
+        "total_expanded_states": 15,
+        "candidate_operators_evaluated": 25,
+        "policy_calls_before_p1": 3,
+        "policy_calls_after_p1": 0,
+        "policy_skipped_calls": 7,
+        "skip_reasons": {
+          "below_min_valid_children": 7
+        },
+        "disabled_reason": null,
+        "fallback": null,
+        "answers": [
+          "119a√2/26"
+        ],
+        "plan_footprints": [
+          "('op.intersect_planes', 'op.plane_through_three_points', 'op.plane_through_three_points', 'op.plane_through_three_points', 'op.project_point_to_plane')::('ln(p=0,0,0|d=1,0,0)', 'ln(p=0,0,0|d=1,0,7/17)', 'pl(0,0,1,0)', 'pl(0,1,0,0)', 'pl(1,0,7/17,-7)', 'pt(2023/338,0,833/338)', 'seg(pt(0,0,0);pt(2023/338,0,833/338))')"
+        ],
+        "plan1_aux_count": 3,
+        "plan1_reused_aux_count": 0,
+        "plan1_steps_vi": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      },
+      "tight_budget_m0_fallback": {
+        "case_id": "AD_HARD_MG_PR4_SKEWVOL_00",
+        "goal_kinds": [
+          "distance_skew_lines",
+          "solid_volume"
+        ],
+        "status": "SEARCH_RESOURCE_LIMIT",
+        "failure_code": "SEARCH_RESOURCE_LIMIT",
+        "plans_count": 0,
+        "first_plan_expanded_states": null,
+        "total_expanded_states": 2,
+        "candidate_operators_evaluated": 5,
+        "policy_calls_before_p1": 0,
+        "policy_calls_after_p1": 0,
+        "policy_skipped_calls": 0,
+        "skip_reasons": {},
+        "disabled_reason": null,
+        "fallback": {
+          "reason": "GUIDED_SEARCH_EXHAUSTED_BUDGET",
+          "guided_status": "SEARCH_RESOURCE_LIMIT",
+          "guided_expanded_states": 2,
+          "guide": {
+            "guide_version": "policy-guided-best-first/1",
+            "model_id": "axo-construction-policy-ms@1-candidate",
+            "beta": 0.75,
+            "first_plan_only": false,
+            "goal_scoped_first_plan_only": true,
+            "rekey_frontier_on_stop": true,
+            "post_first_plan_max_calls": null,
+            "stall_expansions": 36,
+            "warmup_m0_expansions": 0,
+            "fast_linear_scoring": true,
+            "skip_single_candidate": true,
+            "adaptive_post_filter": false,
+            "multistep_adaptive_gate": false,
+            "calibrated_adaptive_gate": true,
+            "enforce_trained_domain_guard": true,
+            "mixed_domain_mode": "permissive_legacy",
+            "priority_mode": "cumulative_nll",
+            "score_temperature": 4.0,
+            "local_offset_only": true,
+            "min_candidates": 2,
+            "m0_ambiguity_margin": 1.5,
+            "progress_min_expansions": 0,
+            "aux_only_gate": false,
+            "calls": 2,
+            "skipped_calls": 0,
+            "skip_reasons": {},
+            "failures": 0,
+            "fallback_reason": null,
+            "policy_ms_total": 1.899,
+            "gate_ms_total": 0.075,
+            "feature_ms_total": 0.0,
+            "inference_ms_total": 1.856,
+            "fused_extract_and_score_ms_total": 1.856
+          }
+        },
+        "answers": [],
+        "plan_footprints": [],
+        "plan1_aux_count": 0,
+        "plan1_reused_aux_count": 0,
+        "plan1_steps_vi": []
+      }
+    },
+    "7_post_first_plan_regression_closure": {
+      "description": "P75_70_m0_regtri_vol regression closure: legacy guide-all drops 3->1 plan at cand=600, whereas Option C closes cleanly to 3/3 plans with 0 post-Plan-1 calls.",
+      "M0": {
+        "case_id": "P75_70_m0_regtri_vol",
+        "goal_kinds": [
+          "solid_volume"
+        ],
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "plans_count": 3,
+        "first_plan_expanded_states": 2,
+        "total_expanded_states": 165,
+        "candidate_operators_evaluated": 534,
+        "policy_calls_before_p1": 0,
+        "policy_calls_after_p1": 0,
+        "policy_skipped_calls": 0,
+        "skip_reasons": {},
+        "disabled_reason": null,
+        "fallback": null,
+        "answers": [
+          "18a³√2",
+          "18a³√2",
+          "18a³√2"
+        ],
+        "plan_footprints": [
+          "('op.project_point_to_plane',)::('ln(p=1/3,1/3,0|d=0,0,1)', 'seg(pt(1/3,1/3,0);pt(1/3,1/3,1))')",
+          "('op.deduce_line_perp_plane_two_lines', 'op.deduce_line_perp_plane_two_lines', 'op.line_through_points', 'op.plane_through_three_points', 'op.project_point_to_line', 'op.project_point_to_line')::('ln(p=0,0,0|d=1,1,0)', 'ln(p=0,0,3|d=1,1,-6)', 'ln(p=1/3,1/3,0|d=0,0,1)', 'pl(1,-1,0,0)', 'pt(1/2,1/2,0)', 'seg(pt(1/2,1/2,0);pt(1/3,1/3,1))', 'seg(pt(1/3,1/3,0);pt(1/3,1/3,1))')",
+          "('op.deduce_line_perp_plane_two_lines', 'op.deduce_line_perp_plane_two_lines', 'op.line_through_points', 'op.plane_through_three_points', 'op.project_point_to_line', 'op.project_point_to_line')::('ln(p=0,1,0|d=1,-2,0)', 'ln(p=0,1,3|d=1,-2,-6)', 'ln(p=1/3,1/3,0|d=0,0,1)', 'pl(1,1/2,0,-1/2)', 'pt(1/2,0,0)', 'seg(pt(1/2,0,0);pt(1/3,1/3,1))', 'seg(pt(1/3,1/3,0);pt(1/3,1/3,1))')"
+        ],
+        "plan1_aux_count": 0,
+        "plan1_reused_aux_count": 0,
+        "plan1_steps_vi": [
+          "",
+          "",
+          ""
+        ]
+      },
+      "Ctrl_MS_V1_guide_all_regressed": {
+        "case_id": "P75_70_m0_regtri_vol",
+        "goal_kinds": [
+          "solid_volume"
+        ],
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "plans_count": 1,
+        "first_plan_expanded_states": 2,
+        "total_expanded_states": 167,
+        "candidate_operators_evaluated": 600,
+        "policy_calls_before_p1": 0,
+        "policy_calls_after_p1": 130,
+        "policy_skipped_calls": 20,
+        "skip_reasons": {
+          "immediate_1step_goal_solved": 1,
+          "below_min_valid_children": 19
+        },
+        "disabled_reason": null,
+        "fallback": null,
+        "answers": [
+          "18a³√2"
+        ],
+        "plan_footprints": [
+          "('op.project_point_to_plane',)::('ln(p=1/3,1/3,0|d=0,0,1)', 'seg(pt(1/3,1/3,0);pt(1/3,1/3,1))')"
+        ],
+        "plan1_aux_count": 0,
+        "plan1_reused_aux_count": 0,
+        "plan1_steps_vi": [
+          "",
+          "",
+          ""
+        ]
+      },
+      "Arm_C_OptionC_closed_3plans": {
+        "case_id": "P75_70_m0_regtri_vol",
+        "goal_kinds": [
+          "solid_volume"
+        ],
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "plans_count": 3,
+        "first_plan_expanded_states": 2,
+        "total_expanded_states": 165,
+        "candidate_operators_evaluated": 534,
+        "policy_calls_before_p1": 0,
+        "policy_calls_after_p1": 0,
+        "policy_skipped_calls": 1,
+        "skip_reasons": {
+          "immediate_1step_goal_solved": 1
+        },
+        "disabled_reason": "SWITCH_TO_M0_AFTER_FIRST_PLAN",
+        "fallback": null,
+        "answers": [
+          "18a³√2",
+          "18a³√2",
+          "18a³√2"
+        ],
+        "plan_footprints": [
+          "('op.project_point_to_plane',)::('ln(p=1/3,1/3,0|d=0,0,1)', 'seg(pt(1/3,1/3,0);pt(1/3,1/3,1))')",
+          "('op.deduce_line_perp_plane_two_lines', 'op.deduce_line_perp_plane_two_lines', 'op.line_through_points', 'op.plane_through_three_points', 'op.project_point_to_line', 'op.project_point_to_line')::('ln(p=0,0,0|d=1,1,0)', 'ln(p=0,0,3|d=1,1,-6)', 'ln(p=1/3,1/3,0|d=0,0,1)', 'pl(1,-1,0,0)', 'pt(1/2,1/2,0)', 'seg(pt(1/2,1/2,0);pt(1/3,1/3,1))', 'seg(pt(1/3,1/3,0);pt(1/3,1/3,1))')",
+          "('op.deduce_line_perp_plane_two_lines', 'op.deduce_line_perp_plane_two_lines', 'op.line_through_points', 'op.plane_through_three_points', 'op.project_point_to_line', 'op.project_point_to_line')::('ln(p=0,1,0|d=1,-2,0)', 'ln(p=0,1,3|d=1,-2,-6)', 'ln(p=1/3,1/3,0|d=0,0,1)', 'pl(1,1/2,0,-1/2)', 'pt(1/2,0,0)', 'seg(pt(1/2,0,0);pt(1/3,1/3,1))', 'seg(pt(1/3,1/3,0);pt(1/3,1/3,1))')"
+        ],
+        "plan1_aux_count": 0,
+        "plan1_reused_aux_count": 0,
+        "plan1_steps_vi": [
+          "",
+          "",
+          ""
+        ]
+      },
+      "Arm_D_OptionC_closed_3plans": {
+        "case_id": "P75_70_m0_regtri_vol",
+        "goal_kinds": [
+          "solid_volume"
+        ],
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "plans_count": 3,
+        "first_plan_expanded_states": 2,
+        "total_expanded_states": 165,
+        "candidate_operators_evaluated": 534,
+        "policy_calls_before_p1": 0,
+        "policy_calls_after_p1": 0,
+        "policy_skipped_calls": 1,
+        "skip_reasons": {
+          "immediate_1step_goal_solved": 1
+        },
+        "disabled_reason": "SWITCH_TO_M0_AFTER_FIRST_PLAN",
+        "fallback": null,
+        "answers": [
+          "18a³√2",
+          "18a³√2",
+          "18a³√2"
+        ],
+        "plan_footprints": [
+          "('op.project_point_to_plane',)::('ln(p=1/3,1/3,0|d=0,0,1)', 'seg(pt(1/3,1/3,0);pt(1/3,1/3,1))')",
+          "('op.deduce_line_perp_plane_two_lines', 'op.deduce_line_perp_plane_two_lines', 'op.line_through_points', 'op.plane_through_three_points', 'op.project_point_to_line', 'op.project_point_to_line')::('ln(p=0,0,0|d=1,1,0)', 'ln(p=0,0,3|d=1,1,-6)', 'ln(p=1/3,1/3,0|d=0,0,1)', 'pl(1,-1,0,0)', 'pt(1/2,1/2,0)', 'seg(pt(1/2,1/2,0);pt(1/3,1/3,1))', 'seg(pt(1/3,1/3,0);pt(1/3,1/3,1))')",
+          "('op.deduce_line_perp_plane_two_lines', 'op.deduce_line_perp_plane_two_lines', 'op.line_through_points', 'op.plane_through_three_points', 'op.project_point_to_line', 'op.project_point_to_line')::('ln(p=0,1,0|d=1,-2,0)', 'ln(p=0,1,3|d=1,-2,-6)', 'ln(p=1/3,1/3,0|d=0,0,1)', 'pl(1,1/2,0,-1/2)', 'pt(1/2,0,0)', 'seg(pt(1/2,0,0);pt(1/3,1/3,1))', 'seg(pt(1/3,1/3,0);pt(1/3,1/3,1))')"
+        ],
+        "plan1_aux_count": 0,
+        "plan1_reused_aux_count": 0,
+        "plan1_steps_vi": [
+          "",
+          "",
+          ""
+        ]
+      }
+    },
+    "8_negative_results": {
+      "description": "Honest negative results: (a) Option B standalone regression summary from Cycle 0; (b) worst fresh counterfactual expansion regression case if any.",
+      "option_b_standalone_verdict": "DETERMINISTIC_PLANNER_UPGRADE_NOT_READY",
+      "option_b_standalone_deltas": {
+        "unique_multigoal_cases_v5_summary": {
+          "total": 187,
+          "exp_improved_cases": 32,
+          "exp_tied_cases": 142,
+          "exp_increased_cases": 13,
+          "top_5_wins_v5": [
+            {
+              "cohort": "ms_dev",
+              "case_id": "ms_dev_F8_regular_square_pyramid_005",
+              "exp_delta": -26,
+              "cand_ops_delta": -53,
+              "plan_delta": 0,
+              "legacy_exp": 147,
+              "opt_b_exp": 121,
+              "legacy_plans": 1,
+              "opt_b_plans": 1
+            },
+            {
+              "cohort": "ms_dev",
+              "case_id": "ms_dev_F16_rhombus_prism_right_001",
+              "exp_delta": -14,
+              "cand_ops_delta": -84,
+              "plan_delta": 0,
+              "legacy_exp": 146,
+              "opt_b_exp": 132,
+              "legacy_plans": 3,
+              "opt_b_plans": 3
+            },
+            {
+              "cohort": "Prospective_75",
+              "case_id": "P75_49_mg_regtri_prism",
+              "exp_delta": -11,
+              "cand_ops_delta": -22,
+              "plan_delta": 0,
+              "legacy_exp": 32,
+              "opt_b_exp": 21,
+              "legacy_plans": 3,
+              "opt_b_plans": 3
+            },
+            {
+              "cohort": "Multi_goal_cohort",
+              "case_id": "ms_final_eval_F19_rhombus_pyramid_perp_second_vertex_000",
+              "exp_delta": -10,
+              "cand_ops_delta": -20,
+              "plan_delta": 0,
+              "legacy_exp": 55,
+              "opt_b_exp": 45,
+              "legacy_plans": 2,
+              "opt_b_plans": 2
+            },
+            {
+              "cohort": "Multi_goal_cohort",
+              "case_id": "MS_SH_F25_oblique_rect_prism_01",
+              "exp_delta": -8,
+              "cand_ops_delta": -26,
+              "plan_delta": 0,
+              "legacy_exp": 71,
+              "opt_b_exp": 63,
+              "legacy_plans": 3,
+              "opt_b_plans": 3
+            }
+          ],
+          "top_5_exp_increases_v5": [
+            {
+              "cohort": "Prospective_75",
+              "case_id": "P75_46_mg_cuboid",
+              "exp_delta": 29,
+              "cand_ops_delta": 0,
+              "plan_delta": 0,
+              "legacy_exp": 113,
+              "opt_b_exp": 142,
+              "legacy_plans": 1,
+              "opt_b_plans": 1
+            },
+            {
+              "cohort": "Multi_goal_cohort",
+              "case_id": "ms_final_eval_MG_F18_right_trapezoid_prism_right_008",
+              "exp_delta": 10,
+              "cand_ops_delta": 0,
+              "plan_delta": 0,
+              "legacy_exp": 138,
+              "opt_b_exp": 148,
+              "legacy_plans": 1,
+              "opt_b_plans": 1
+            },
+            {
+              "cohort": "Multi_goal_cohort",
+              "case_id": "ms_final_eval_F13_regular_hex_pyramid_001",
+              "exp_delta": 9,
+              "cand_ops_delta": 0,
+              "plan_delta": 0,
+              "legacy_exp": 141,
+              "opt_b_exp": 150,
+              "legacy_plans": 1,
+              "opt_b_plans": 1
+            },
+            {
+              "cohort": "ms_dev",
+              "case_id": "ms_dev_F8_regular_square_pyramid_001",
+              "exp_delta": 7,
+              "cand_ops_delta": 0,
+              "plan_delta": 0,
+              "legacy_exp": 106,
+              "opt_b_exp": 113,
+              "legacy_plans": 1,
+              "opt_b_plans": 1
+            },
+            {
+              "cohort": "Multi_goal_cohort",
+              "case_id": "ms_final_eval_MG_F9_regular_tri_pyramid_005",
+              "exp_delta": 6,
+              "cand_ops_delta": 0,
+              "plan_delta": 0,
+              "legacy_exp": 111,
+              "opt_b_exp": 117,
+              "legacy_plans": 1,
+              "opt_b_plans": 1
+            }
+          ]
+        },
+        "p75_46_mg_cuboid_diagnostic": {
+          "m0_exp_delta": 20,
+          "v5_exp_delta": 29
+        }
+      },
+      "counterfactual_case_id": "AD_HARD_MG_PR3_DISTVOL_00",
+      "Arm_A_V5_shipped": {
+        "case_id": "AD_HARD_MG_PR3_DISTVOL_00",
+        "goal_kinds": [
+          "distance_planes",
+          "solid_volume"
+        ],
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "plans_count": 3,
+        "first_plan_expanded_states": 4,
+        "total_expanded_states": 10,
+        "candidate_operators_evaluated": 12,
+        "policy_calls_before_p1": 3,
+        "policy_calls_after_p1": 0,
+        "policy_skipped_calls": 0,
+        "skip_reasons": {},
+        "disabled_reason": "SWITCH_TO_M0_AFTER_FIRST_PLAN",
+        "fallback": null,
+        "answers": [
+          "31a",
+          "31a",
+          "31a"
+        ],
+        "plan_footprints": [
+          "('op.plane_through_three_points', 'op.plane_through_three_points', 'op.project_point_to_plane')::('ln(p=0,0,0|d=0,0,1)', 'pl(0,0,1,-31)', 'pl(0,0,1,0)', 'seg(pt(0,0,0);pt(0,0,31))')",
+          "('op.plane_through_three_points', 'op.plane_through_three_points', 'op.project_point_to_plane')::('ln(p=23,0,0|d=0,0,1)', 'pl(0,0,1,-31)', 'pl(0,0,1,0)', 'seg(pt(23,0,0);pt(23,0,31))')",
+          "('op.plane_through_three_points', 'op.plane_through_three_points', 'op.project_point_to_plane', 'op.project_point_to_plane')::('ln(p=0,0,0|d=0,0,1)', 'pl(0,0,1,-31)', 'pl(0,0,1,0)', 'seg(pt(0,0,0);pt(0,0,31))')"
+        ],
+        "plan1_aux_count": 0,
+        "plan1_reused_aux_count": 0,
+        "plan1_steps_vi": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      },
+      "Arm_C_MS_V1_OptionC_B": {
+        "case_id": "AD_HARD_MG_PR3_DISTVOL_00",
+        "goal_kinds": [
+          "distance_planes",
+          "solid_volume"
+        ],
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "plans_count": 3,
+        "first_plan_expanded_states": 4,
+        "total_expanded_states": 10,
+        "candidate_operators_evaluated": 12,
+        "policy_calls_before_p1": 2,
+        "policy_calls_after_p1": 1,
+        "policy_skipped_calls": 2,
+        "skip_reasons": {
+          "below_min_valid_children": 2
+        },
+        "disabled_reason": null,
+        "fallback": null,
+        "answers": [
+          "31a",
+          "31a",
+          "31a"
+        ],
+        "plan_footprints": [
+          "('op.plane_through_three_points', 'op.plane_through_three_points', 'op.project_point_to_plane')::('ln(p=0,0,0|d=0,0,1)', 'pl(0,0,1,-31)', 'pl(0,0,1,0)', 'seg(pt(0,0,0);pt(0,0,31))')",
+          "('op.plane_through_three_points', 'op.plane_through_three_points', 'op.project_point_to_plane')::('ln(p=23,0,0|d=0,0,1)', 'pl(0,0,1,-31)', 'pl(0,0,1,0)', 'seg(pt(23,0,0);pt(23,0,31))')",
+          "('op.plane_through_three_points', 'op.plane_through_three_points', 'op.project_point_to_plane', 'op.project_point_to_plane')::('ln(p=0,0,0|d=0,0,1)', 'pl(0,0,1,-31)', 'pl(0,0,1,0)', 'seg(pt(0,0,0);pt(0,0,31))')"
+        ],
+        "plan1_aux_count": 0,
+        "plan1_reused_aux_count": 0,
+        "plan1_steps_vi": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      },
+      "Arm_D_93d_OptionC_B_cap8": {
+        "case_id": "AD_HARD_MG_PR3_DISTVOL_00",
+        "goal_kinds": [
+          "distance_planes",
+          "solid_volume"
+        ],
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "plans_count": 3,
+        "first_plan_expanded_states": 4,
+        "total_expanded_states": 10,
+        "candidate_operators_evaluated": 12,
+        "policy_calls_before_p1": 2,
+        "policy_calls_after_p1": 1,
+        "policy_skipped_calls": 2,
+        "skip_reasons": {
+          "below_min_valid_children": 2
+        },
+        "disabled_reason": null,
+        "fallback": null,
+        "answers": [
+          "31a",
+          "31a",
+          "31a"
+        ],
+        "plan_footprints": [
+          "('op.plane_through_three_points', 'op.plane_through_three_points', 'op.project_point_to_plane')::('ln(p=0,0,0|d=0,0,1)', 'pl(0,0,1,-31)', 'pl(0,0,1,0)', 'seg(pt(0,0,0);pt(0,0,31))')",
+          "('op.plane_through_three_points', 'op.plane_through_three_points', 'op.project_point_to_plane')::('ln(p=23,0,0|d=0,0,1)', 'pl(0,0,1,-31)', 'pl(0,0,1,0)', 'seg(pt(23,0,0);pt(23,0,31))')",
+          "('op.plane_through_three_points', 'op.plane_through_three_points', 'op.project_point_to_plane', 'op.project_point_to_plane')::('ln(p=0,0,0|d=0,0,1)', 'pl(0,0,1,-31)', 'pl(0,0,1,0)', 'seg(pt(0,0,0);pt(0,0,31))')"
+        ],
+        "plan1_aux_count": 0,
+        "plan1_reused_aux_count": 0,
+        "plan1_steps_vi": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      }
+    },
+    "9_independent_structural_generalization": {
+      "description": "Unseen ad_fresh_structural_holdout problem (oblique shear / anisotropic Gram metric) verifying zero wrong-served and structural invariance.",
+      "M0": {
+        "case_id": "AD_SH_SHEAR_PR_00",
+        "goal_kinds": [
+          "distance_point_plane"
+        ],
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "plans_count": 1,
+        "first_plan_expanded_states": 3,
+        "total_expanded_states": 3,
+        "candidate_operators_evaluated": 2,
+        "policy_calls_before_p1": 0,
+        "policy_calls_after_p1": 0,
+        "policy_skipped_calls": 0,
+        "skip_reasons": {},
+        "disabled_reason": null,
+        "fallback": null,
+        "answers": [
+          "299a√21794/3846"
+        ],
+        "plan_footprints": [
+          "('op.plane_through_three_points', 'op.project_point_to_plane')::('ln(p=0,145/17,-1746/391|d=1,8/17,97/391)', 'pl(1,8/17,97/391,-13)', 'pt(90775/11538,70565/5769,-29003/11538)', 'seg(pt(18,17,0);pt(90775/11538,70565/5769,-29003/11538))')"
+        ],
+        "plan1_aux_count": 3,
+        "plan1_reused_aux_count": 0,
+        "plan1_steps_vi": [
+          "",
+          "",
+          "",
+          ""
+        ]
+      },
+      "Arm_A_V5_shipped": {
+        "case_id": "AD_SH_SHEAR_PR_00",
+        "goal_kinds": [
+          "distance_point_plane"
+        ],
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "plans_count": 1,
+        "first_plan_expanded_states": 3,
+        "total_expanded_states": 3,
+        "candidate_operators_evaluated": 2,
+        "policy_calls_before_p1": 2,
+        "policy_calls_after_p1": 0,
+        "policy_skipped_calls": 0,
+        "skip_reasons": {},
+        "disabled_reason": null,
+        "fallback": null,
+        "answers": [
+          "299a√21794/3846"
+        ],
+        "plan_footprints": [
+          "('op.plane_through_three_points', 'op.project_point_to_plane')::('ln(p=0,145/17,-1746/391|d=1,8/17,97/391)', 'pl(1,8/17,97/391,-13)', 'pt(90775/11538,70565/5769,-29003/11538)', 'seg(pt(18,17,0);pt(90775/11538,70565/5769,-29003/11538))')"
+        ],
+        "plan1_aux_count": 3,
+        "plan1_reused_aux_count": 0,
+        "plan1_steps_vi": [
+          "",
+          "",
+          "",
+          ""
+        ]
+      },
+      "Arm_C_MS_V1_OptionC_B": {
+        "case_id": "AD_SH_SHEAR_PR_00",
+        "goal_kinds": [
+          "distance_point_plane"
+        ],
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "plans_count": 1,
+        "first_plan_expanded_states": 3,
+        "total_expanded_states": 3,
+        "candidate_operators_evaluated": 2,
+        "policy_calls_before_p1": 0,
+        "policy_calls_after_p1": 0,
+        "policy_skipped_calls": 2,
+        "skip_reasons": {
+          "below_min_valid_children": 2
+        },
+        "disabled_reason": null,
+        "fallback": null,
+        "answers": [
+          "299a√21794/3846"
+        ],
+        "plan_footprints": [
+          "('op.plane_through_three_points', 'op.project_point_to_plane')::('ln(p=0,145/17,-1746/391|d=1,8/17,97/391)', 'pl(1,8/17,97/391,-13)', 'pt(90775/11538,70565/5769,-29003/11538)', 'seg(pt(18,17,0);pt(90775/11538,70565/5769,-29003/11538))')"
+        ],
+        "plan1_aux_count": 3,
+        "plan1_reused_aux_count": 0,
+        "plan1_steps_vi": [
+          "",
+          "",
+          "",
+          ""
+        ]
+      },
+      "Arm_D_93d_OptionC_B_cap8": {
+        "case_id": "AD_SH_SHEAR_PR_00",
+        "goal_kinds": [
+          "distance_point_plane"
+        ],
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "plans_count": 1,
+        "first_plan_expanded_states": 3,
+        "total_expanded_states": 3,
+        "candidate_operators_evaluated": 2,
+        "policy_calls_before_p1": 0,
+        "policy_calls_after_p1": 0,
+        "policy_skipped_calls": 2,
+        "skip_reasons": {
+          "below_min_valid_children": 2
+        },
+        "disabled_reason": null,
+        "fallback": null,
+        "answers": [
+          "299a√21794/3846"
+        ],
+        "plan_footprints": [
+          "('op.plane_through_three_points', 'op.project_point_to_plane')::('ln(p=0,145/17,-1746/391|d=1,8/17,97/391)', 'pl(1,8/17,97/391,-13)', 'pt(90775/11538,70565/5769,-29003/11538)', 'seg(pt(18,17,0);pt(90775/11538,70565/5769,-29003/11538))')"
+        ],
+        "plan1_aux_count": 3,
+        "plan1_reused_aux_count": 0,
+        "plan1_steps_vi": [
+          "",
+          "",
+          "",
+          ""
+        ]
+      }
+    }
+  }
+}

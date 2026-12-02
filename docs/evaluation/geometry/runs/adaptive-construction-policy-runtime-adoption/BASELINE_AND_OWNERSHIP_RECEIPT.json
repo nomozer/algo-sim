@@ -1,0 +1,318 @@
+{
+  "schema_version": "baseline-and-ownership-receipt/2",
+  "run_id": "adaptive-construction-policy-runtime-adoption",
+  "generated_at_utc": "2026-12-02T15:39:22.040027+00:00",
+  "elapsed_s": 17.42,
+  "git_state": {
+    "ss2_worktree": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-development",
+    "ss2_branch": "feat/geometry-model2-development",
+    "ss2_head": "981aa629a342fa711f8beebe43c7922327edd3ba",
+    "ss2_status_entries_during_step0": [
+      "M backend/app/simulation/construction/planner.py",
+      "?? backend/scripts/verify_adaptive_adoption_baseline.py",
+      "?? docs/evaluation/geometry/runs/adaptive-construction-policy-runtime-adoption/"
+    ],
+    "ancestry_verified": {
+      "prev_closed_loop_handoff_is_ancestor": true,
+      "prev_closed_loop_code_is_ancestor": true,
+      "prev_multistep_handoff_is_ancestor": true,
+      "integrated_c166_main_is_ancestor": true,
+      "frozen_c166_is_ancestor": true
+    },
+    "main_worktree": "D:\\Documents\\projects\\algo-sim",
+    "main_head": "2864d1fb58693e8dac55649ab5af25cd405be6ff",
+    "main_dirty_count": 129,
+    "ss1_worktree": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\model1-development-optimization",
+    "ss1_head": "105e70e3bbf4f4248839d65b4131dda5af238802",
+    "ss1_dirty_count": 13,
+    "ss1_recent_commits": [
+      "105e70e3b docs(evaluation): record Session 1 Model 1 Phase 1 deliverables and run manifest",
+      "a3c42baed feat(model1): Phase 1 B1 semantic closure, B2 runtime profile, and corrective learning",
+      "2864d1fb5 Merge CRLF test normalization for Windows worktrees into main"
+    ],
+    "active_worktrees": [
+      "D:/Documents/projects/algo-sim                                                            2864d1fb5 [main]",
+      "D:/Documents/projects/algo-sim/.superpowers/worktrees/geometry-model2-development         981aa629a [feat/geometry-model2-development]",
+      "D:/Documents/projects/algo-sim/.superpowers/worktrees/local-first-geometry-understanding  38c6efbdb [feat/local-first-geometry-understanding]",
+      "D:/Documents/projects/algo-sim/.superpowers/worktrees/model1-development-optimization     105e70e3b [feat/model1-development-optimization]",
+      "D:/Documents/projects/algo-sim/.superpowers/worktrees/model1-text-capability-performance  c05c1c886 [feat/model1-text-capability-performance]"
+    ]
+  },
+  "artifacts": {
+    "V5_default": {
+      "path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-development\\backend\\app\\simulation\\construction\\policy_artifacts\\axo-construction-policy-v5.json",
+      "exists": true,
+      "bytes": 35804,
+      "sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+      "expected_sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+      "sha256_match": true,
+      "model_id": "axo-construction-policy",
+      "feature_schema": "construction-policy-features/1",
+      "feature_dim": 86,
+      "operator_contract": "a6dd514b48a50638",
+      "hidden": 16,
+      "trained_ops_count": 0,
+      "trained_goals_count": 0
+    },
+    "V6_candidate": {
+      "path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-development\\backend\\app\\simulation\\construction\\policy_artifacts\\axo-construction-policy-v6-candidate.json",
+      "exists": true,
+      "bytes": 10466,
+      "sha256": "28baddba4813624b97af3da409aa3845bb91f97b6dafa5946ec82ebe56e5ecf0",
+      "expected_sha256": "28baddba4813624b97af3da409aa3845bb91f97b6dafa5946ec82ebe56e5ecf0",
+      "sha256_match": true,
+      "model_id": "axo-construction-policy",
+      "feature_schema": "construction-policy-features/2",
+      "feature_dim": 130,
+      "operator_contract": "be5d09cbf387319c",
+      "hidden": 0,
+      "trained_ops_count": 0,
+      "trained_goals_count": 0
+    },
+    "MS_V1_candidate": {
+      "path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-development\\backend\\app\\simulation\\construction\\policy_artifacts\\axo-construction-policy-ms-v1-candidate.json",
+      "exists": true,
+      "bytes": 9862,
+      "sha256": "e0c2a816fc2bcbbb6a20d38ddd2d30634bcf53dc6c15bdd665b608426d4db294",
+      "expected_sha256": "e0c2a816fc2bcbbb6a20d38ddd2d30634bcf53dc6c15bdd665b608426d4db294",
+      "sha256_match": true,
+      "model_id": "axo-construction-policy-ms",
+      "feature_schema": "construction-policy-features/3",
+      "feature_dim": 83,
+      "operator_contract": "be5d09cbf387319c",
+      "hidden": 0,
+      "trained_ops_count": 0,
+      "trained_goals_count": 0
+    },
+    "DomainAware_93d_tmp": {
+      "path": "D:\\tmp\\axo-session2-closed-loop\\checkpoints\\Arm6_DomainAware_SearchAware.json",
+      "exists": true,
+      "bytes": 12043,
+      "sha256": "1c11896dff4ec722280f39a39b80080742073810a4d364d67d1cb60751ff1f9f",
+      "expected_sha256": "1c11896dff4ec722280f39a39b80080742073810a4d364d67d1cb60751ff1f9f",
+      "sha256_match": true,
+      "model_id": "axo-construction-policy-cl",
+      "feature_schema": "construction-policy-features/3",
+      "feature_dim": 93,
+      "operator_contract": "be5d09cbf387319c",
+      "hidden": 0,
+      "trained_ops_count": 16,
+      "trained_goals_count": 15
+    },
+    "DomainAware_93d_archive": {
+      "path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\archives\\session2-closed-loop-construction-policy-intelligence\\data\\checkpoints\\Arm6_DomainAware_SearchAware.json",
+      "exists": true,
+      "bytes": 12043,
+      "sha256": "1c11896dff4ec722280f39a39b80080742073810a4d364d67d1cb60751ff1f9f",
+      "expected_sha256": "1c11896dff4ec722280f39a39b80080742073810a4d364d67d1cb60751ff1f9f",
+      "sha256_match": true,
+      "model_id": "axo-construction-policy-cl",
+      "feature_schema": "construction-policy-features/3",
+      "feature_dim": 93,
+      "operator_contract": "be5d09cbf387319c",
+      "hidden": 0,
+      "trained_ops_count": 16,
+      "trained_goals_count": 15
+    },
+    "AxoV9_GGUF": {
+      "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\models\\qwen3-0.6b-axo-v9-q4_k_m\\Qwen3-0.6B-AxoV9-Q4_K_M.gguf",
+      "exists": true,
+      "bytes": 396704736,
+      "sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "expected_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "sha256_match": true
+    }
+  },
+  "portable_agv_harness": {
+    "path": "D:\\tmp\\axo-session2-automated-geometry-validation\\harness\\quality_and_scene3d.py",
+    "exists": true,
+    "sha256": "abf66943847c74b202adb76d19ecac7f54f4558c7109326886e37cc2f0dab2ae"
+  },
+  "source_verified_inventory": {
+    "construction_operators_count": 33,
+    "goal_enum_total_count": 30,
+    "implemented_goal_kinds_count": 29,
+    "unsupported_guard_entries": [
+      "unsupported_goal"
+    ],
+    "v1_operator_contract_hash": "a6dd514b48a50638",
+    "v2_operator_contract_hash": "be5d09cbf387319c",
+    "registry_version": "geometry-functions/33",
+    "registry_entries_count": 64,
+    "cache_version": "166",
+    "route_d_cache_policy": "166:route-d:dyn:3e9d4e050e75",
+    "allow_live_ai": "0"
+  },
+  "ownership_boundaries": {
+    "ss2_owned": [
+      "backend/app/simulation/construction/{planner.py,policy.py,presentation_adapter.py,objects.py,operators.py,state.py,verifier.py,graph.py}",
+      "backend/scripts/*",
+      "backend/tests/geometry/*",
+      "docs/evaluation/geometry/runs/adaptive-construction-policy-runtime-adoption/*"
+    ],
+    "forbidden_untouched": [
+      "MAIN (D:/Documents/projects/algo-sim)",
+      "SS1 (.superpowers/worktrees/model1-development-optimization)",
+      "backend/app/ai/**",
+      "backend/app/simulation/geometry_functions/registry.py",
+      "backend/app/simulation/construction/integration.py",
+      "frontend/**",
+      "backend/cache_identity.lock.json",
+      "docs/evaluation/semantic-benchmark/EVALUATION_CANDIDATE.json",
+      "prior policy_artifacts json bytes",
+      "prior runs & archives"
+    ]
+  },
+  "host_environment": {
+    "gpu": [
+      {
+        "Name": "SudoMaker Virtual Display Adapter",
+        "AdapterRAM": null
+      },
+      {
+        "Name": "NVIDIA GeForce GTX 1650",
+        "AdapterRAM": 4293918720
+      },
+      {
+        "Name": "Intel(R) UHD Graphics",
+        "AdapterRAM": 1073741824
+      }
+    ],
+    "free_ram_mb": 3396.9,
+    "total_ram_mb": 16163.3,
+    "cpu_avg_pct": 90.0,
+    "cpu_max_pct": 100.0,
+    "concurrent_processes": [
+      {
+        "ProcessId": 15024,
+        "Name": "node.exe",
+        "Cmd": "\"C:\\Program Files\\nodejs\\\\node.exe\"  \"C:\\Program Files\\nodejs\\\\node_modules\\npm\\bin\\npx-cli.js\" -y mcp-remote https://stitch.googleapis.com/"
+      },
+      {
+        "ProcessId": 15072,
+        "Name": "node.exe",
+        "Cmd": "\"C:\\Program Files\\nodejs\\\\node.exe\"  \"C:\\Program Files\\nodejs\\\\node_modules\\npm\\bin\\npx-cli.js\" -y rea-agents@6.8.0 mcp"
+      },
+      {
+        "ProcessId": 4772,
+        "Name": "node.exe",
+        "Cmd": "\"node\"   \"C:\\Users\\Bunny\\AppData\\Local\\npm-cache\\_npx\\705d23756ff7dacc\\node_modules\\.bin\\\\..\\mcp-remote\\dist\\proxy.js\" https://stitch.google"
+      },
+      {
+        "ProcessId": 988,
+        "Name": "node.exe",
+        "Cmd": "\"node\"   \"C:\\Users\\Bunny\\AppData\\Local\\npm-cache\\_npx\\da7caeae9db9c589\\node_modules\\.bin\\\\..\\rea-agents\\scripts\\rea.mjs\" mcp"
+      },
+      {
+        "ProcessId": 8772,
+        "Name": "node.exe",
+        "Cmd": "\"C:\\Program Files\\nodejs\\node.exe\" \"C:\\Program Files\\nodejs/node_modules/npm/bin/npx-cli.js\" vite --port 3000 --strictPort"
+      },
+      {
+        "ProcessId": 1996,
+        "Name": "node.exe",
+        "Cmd": "\"node\"   \"D:\\Documents\\projects\\algo-sim\\frontend\\node_modules\\.bin\\\\..\\vite\\bin\\vite.js\" --port 3000 --strictPort"
+      },
+      {
+        "ProcessId": 11872,
+        "Name": "python.exe",
+        "Cmd": "\"D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe\" -u backend/scripts/evaluate_model1_phase2_runtime.py"
+      },
+      {
+        "ProcessId": 12020,
+        "Name": "python.exe",
+        "Cmd": "\"C:\\Users\\Bunny\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -u backend/scripts/evaluate_model1_phase2_runtime.py"
+      },
+      {
+        "ProcessId": 10556,
+        "Name": "python.exe",
+        "Cmd": "\"C:\\Users\\Bunny\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" \"-c\" \"from multiprocessing.spawn import spawn_main; spawn_main(parent_pi"
+      },
+      {
+        "ProcessId": 6224,
+        "Name": "python.exe",
+        "Cmd": "\"C:\\Users\\Bunny\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" \"-c\" \"from multiprocessing.spawn import spawn_main; spawn_main(parent_pi"
+      },
+      {
+        "ProcessId": 12844,
+        "Name": "python.exe",
+        "Cmd": "\"D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe\" -m pytest tests/test_auth_api.py tests/test_auth_account_recovery.py tests"
+      },
+      {
+        "ProcessId": 7792,
+        "Name": "python.exe",
+        "Cmd": "\"C:\\Users\\Bunny\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m pytest tests/test_auth_api.py tests/test_auth_account_recovery.py tes"
+      },
+      {
+        "ProcessId": 5732,
+        "Name": "llama-server.exe",
+        "Cmd": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\runtime\\llama.cpp-b12470-win-cpu-x64\\llama-server.exe -m C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\models\\qw"
+      },
+      {
+        "ProcessId": 17844,
+        "Name": "python.exe",
+        "Cmd": "\"D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe\" C:\\Users\\Bunny\\.gemini\\antigravity\\brain\\3ba1bc28-3827-46b6-a83d-0650e27cc"
+      },
+      {
+        "ProcessId": 7836,
+        "Name": "python.exe",
+        "Cmd": "\"C:\\Users\\Bunny\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" C:\\Users\\Bunny\\.gemini\\antigravity\\brain\\3ba1bc28-3827-46b6-a83d-0650e27"
+      },
+      {
+        "ProcessId": 13496,
+        "Name": "python.exe",
+        "Cmd": "D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8011"
+      },
+      {
+        "ProcessId": 10376,
+        "Name": "python.exe",
+        "Cmd": "\"C:\\Users\\Bunny\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m uvicorn app.main:app --host 127.0.0.1 --port 8011"
+      },
+      {
+        "ProcessId": 13272,
+        "Name": "python.exe",
+        "Cmd": "\"C:\\Users\\Bunny\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" \"-c\" \"from multiprocessing.spawn import spawn_main; spawn_main(parent_pi"
+      },
+      {
+        "ProcessId": 12736,
+        "Name": "python.exe",
+        "Cmd": "\"C:\\Users\\Bunny\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" \"-c\" \"from multiprocessing.spawn import spawn_main; spawn_main(parent_pi"
+      },
+      {
+        "ProcessId": 5580,
+        "Name": "python.exe",
+        "Cmd": "\"D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe\" D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-deve"
+      },
+      {
+        "ProcessId": 6900,
+        "Name": "python.exe",
+        "Cmd": "\"C:\\Users\\Bunny\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-de"
+      },
+      {
+        "ProcessId": 9796,
+        "Name": "python.exe",
+        "Cmd": "\"C:\\Users\\Bunny\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" \"-c\" \"from multiprocessing.spawn import spawn_main; spawn_main(parent_pi"
+      },
+      {
+        "ProcessId": 5164,
+        "Name": "python.exe",
+        "Cmd": "\"C:\\Users\\Bunny\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" \"-c\" \"from multiprocessing.spawn import spawn_main; spawn_main(parent_pi"
+      }
+    ],
+    "cpu_samples": [
+      60,
+      100,
+      100,
+      100
+    ]
+  },
+  "prior_archive_integrity": {
+    "path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\archives\\session2-closed-loop-construction-policy-intelligence",
+    "bundle_path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\archives\\session2-closed-loop-construction-policy-intelligence\\geometry-model2-development.bundle",
+    "total_files": 51,
+    "matched_files": 51,
+    "mismatches": [],
+    "bundle_verify_ok": true,
+    "verified": true
+  }
+}

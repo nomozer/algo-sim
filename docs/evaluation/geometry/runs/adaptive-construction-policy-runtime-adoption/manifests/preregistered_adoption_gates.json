@@ -1,0 +1,32 @@
+{
+  "schema_version": "preregistered-adoption-gates/1",
+  "locked_at_utc": "2026-12-02T17:22:53.893033+00:00",
+  "m1_mathematical_correctness": {
+    "wrong_served_max": 0,
+    "new_false_acceptance_max": 0,
+    "new_false_refusal_max": 0
+  },
+  "m2_multiplan_preservation": {
+    "prospective_75_min_plans": 144,
+    "p75_70_required_plans": 3,
+    "unexplained_per_case_plan_loss_max": 0
+  },
+  "m3_search_intelligence": {
+    "ad_fresh_hard_first_plan_exp_reduction_target_pct": 10.0,
+    "comparator": "Arm_A_V5_shipped"
+  },
+  "m4_runtime_non_inferiority": {
+    "idle_host_cpu_max_pct": 15.0,
+    "representative_first_plan_p95_max_degradation_pct": 5.0,
+    "representative_complete_bundle_p95_max_degradation_pct": 5.0,
+    "critical_cohort_p95_max_degradation_pct": 10.0,
+    "statistical_decision_rule": "Non-inferiority requires BOTH idle-host CPU <= 15% continuously AND upper 95% paired/cluster-bootstrap CI of latency ratio within preregistered margin with 0 plan loss."
+  },
+  "m5_resource_efficiency": {
+    "no_cross_request_cache_leak": true,
+    "zero_unbounded_rss_growth": true
+  },
+  "m6_domain_safety": {
+    "fail_closed_ood_and_corrupt_metadata": true
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "schema_version": "fresh-splits-manifest/1",
+  "locked_at_utc": "2026-12-02T17:22:53.893033+00:00",
+  "splits_path": "D:\\tmp\\axo-session2-adaptive-adoption\\splits\\ad_fresh_splits.json",
+  "splits_sha256": "834f3abbcbf02a194d5e4914ee6e718ff09e55f1c9a1198285faffd132fa2fa3",
+  "counts": {
+    "ad_fresh_representative": 100,
+    "ad_fresh_hard": 42,
+    "ad_fresh_structural_holdout": 35
+  },
+  "representative_workload_breakdown": {
+    "simple_single_goal": 16,
+    "complex_single_goal_multiplan": 18,
+    "multi_goal": 20,
+    "symmetric_construction": 10,
+    "deep_prerequisite_chain": 10,
+    "rare_geometry_domain": 8,
+    "mixed_domain_decision": 8,
+    "negative_case": 7,
+    "valid_unsupported": 3
+  },
+  "representative_positives": 90,
+  "representative_negatives_and_unsupported": 10,
+  "hard_families": {
+    "AD_HARD_RECT_PYR": 6,
+    "AD_HARD_RECT_PRISM": 6,
+    "AD_HARD_RECT_PRISM_VOL": 6,
+    "AD_HARD_TRI_PYR": 6,
+    "AD_HARD_TRI_PRISM": 6,
+    "AD_HARD_RECT_PRISM_SG": 6,
+    "AD_HARD_RECT_PYR_SG": 6
+  },
+  "structural_holdout_families": {
+    "AD_SH_OBL_SHEAR_PRISM": 9,
+    "AD_SH_OBL_TRAP_PYR": 9,
+    "AD_SH_ANISO_GRAM_534": 9,
+    "AD_SH_OBL_TRI_PRISM": 8
+  },
+  "historical_12_datasets_checked": {
+    "Prospective_75": 75,
+    "S2_48": 48,
+    "Bridged_D144_DC_and_LFA12": 88,
+    "Multi_goal_cohort": 57,
+    "ms_final_eval": 105,
+    "ms_structural_holdout": 36,
+    "ms_dev": 123,
+    "cl_fresh_final_eval": 100,
+    "cl_fresh_hard_diagnostic": 42,
+    "cl_fresh_structural_holdout": 35,
+    "Vietnamese_138": 138,
+    "Historical_701": 701
+  },
+  "zero_overlap_proof": {
+    "case_id_overlap_across_splits_and_hist": 0,
+    "exact_geom_goal_sig_overlap": 0,
+    "normalized_scale_translation_sig_overlap": 0
+  }
+}
