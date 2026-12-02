@@ -1,5 +1,6 @@
 import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
+import { hienBieuThucDaiLuong, type Scene3D } from "../simulations/domains/geometry/scene3d-model";
 import { sanitizeExportFilename, triggerBrowserDownload } from "./simulation-export";
 
 export interface SimulationPdfStepItem {
@@ -14,6 +15,13 @@ export interface SimulationPdfObjectGroup {
   readonly items: readonly string[];
 }
 
+export interface SimulationPdfVerifiedResult {
+  readonly id: string;
+  readonly label: string;
+  readonly expression: string;
+  readonly quantityKind?: string;
+}
+
 export interface SimulationPdfExportInput {
   readonly title: string;
   readonly problemStatement: string;
@@ -22,6 +30,8 @@ export interface SimulationPdfExportInput {
   readonly imageHeight?: number;
   readonly steps: readonly SimulationPdfStepItem[];
   readonly objectGroups?: readonly SimulationPdfObjectGroup[];
+  readonly verifiedResults?: readonly SimulationPdfVerifiedResult[];
+  readonly scopeNote?: string;
   readonly readOnlyShared?: boolean;
   readonly fontBuffers?: {
     readonly regular: ArrayBuffer;
@@ -48,7 +58,6 @@ const COLOR_INK = rgb(0.11, 0.106, 0.102);
 const COLOR_SECONDARY = rgb(0.28, 0.275, 0.255);
 const COLOR_MUTED = rgb(0.45, 0.44, 0.41);
 const COLOR_HAIRLINE = rgb(0.88, 0.87, 0.84);
-const COLOR_SURFACE = rgb(0.978, 0.976, 0.968);
 const COLOR_ACCENT = rgb(0.17, 0.47, 0.36);
 
 let cachedFontBuffersPromise: Promise<{ regular: ArrayBuffer; bold: ArrayBuffer }> | null = null;
@@ -297,6 +306,180 @@ function wrapTextToLines(
   return lines;
 }
 
+/**
+ * Trích xuất các đại lượng số học đã được nhân hình học chứng thực từ `Scene3D`.
+ * Tự động loại bỏ nhân chứng kiểm tra vuông góc nội bộ (`angle_cos_sq == 0`),
+ * đối tượng phụ không mang tính khẳng định, và mọi chuỗi rò rỉ vector.
+ */
+export function extractVerifiedPdfQuantities(
+  scene: Scene3D | null | undefined,
+): SimulationPdfVerifiedResult[] {
+  if (!scene) return [];
+  const results: SimulationPdfVerifiedResult[] = [];
+  const seenIds = new Set<string>();
+  const seenDisplayKeys = new Set<string>();
+
+  const tryPushQuantity = (candidate: {
+    id: string;
+    label?: string | null;
+    display_label?: string | null;
+    notation?: string | null;
+    reference?: string | null;
+    producer?: string | null;
+    semantic_role?: string | null;
+    display_role?: string | null;
+    authoritative?: boolean | null;
+    perpendicular_witness?: unknown;
+    symbolic?: string | null;
+    exact?: Scene3D["objects"][number]["exact"];
+    value?: string | null;
+    measured_quantity?: Scene3D["objects"][number]["measured_quantity"];
+  }) => {
+    if (!candidate.id || seenIds.has(candidate.id)) return;
+    if (candidate.authoritative === false) return;
+    if (candidate.semantic_role === "AUXILIARY_CONSTRUCTION") return;
+    if (candidate.display_role === "witness") return;
+    if (candidate.perpendicular_witness) return;
+
+    const mq = candidate.measured_quantity;
+    const kind = mq?.quantity_kind ?? "";
+    const producer = candidate.producer ?? mq?.producer ?? "";
+    const rawVal =
+      mq?.value !== undefined && mq?.value !== null
+        ? String(mq.value).trim()
+        : typeof candidate.value === "string"
+          ? candidate.value.trim()
+          : "";
+
+    // Loại bỏ nhân chứng vuông góc nội bộ (`measure.angle_cos_sq` có giá trị `"0"`).
+    if (
+      (producer === "measure.angle_cos_sq" || kind === "angle_cos_sq") &&
+      (rawVal === "0" || rawVal === "0.0")
+    ) {
+      return;
+    }
+
+    const formattedRaw = hienBieuThucDaiLuong({
+      symbolic: candidate.symbolic ?? undefined,
+      value: candidate.value ?? undefined,
+      exact: candidate.exact,
+      measured_quantity: candidate.measured_quantity,
+    });
+    if (!formattedRaw) return;
+    const formattedVal = normalizeMathForPdfText(formattedRaw);
+    if (!formattedVal || formattedVal === "?") return;
+
+    const rawLabel = (
+      candidate.display_label ||
+      candidate.label ||
+      candidate.notation ||
+      candidate.reference ||
+      candidate.id
+    )
+      .replace(/\s*\(chỉ đọc\)\s*/gi, "")
+      .trim();
+    const label = normalizeMathForPdfText(rawLabel) || normalizeMathForPdfText(candidate.id);
+    const cleanNotation = normalizeMathForPdfText(
+      (candidate.notation || "").replace(/\s*\(chỉ đọc\)\s*/gi, "").trim(),
+    );
+    const expression =
+      cleanNotation && !label.includes(cleanNotation)
+        ? `${cleanNotation} = ${formattedVal}`
+        : formattedVal;
+
+    const dedupKey = `${label.toLowerCase()}|${expression.toLowerCase()}`;
+    if (seenDisplayKeys.has(dedupKey)) return;
+
+    seenIds.add(candidate.id);
+    seenDisplayKeys.add(dedupKey);
+    results.push({
+      id: candidate.id,
+      label,
+      expression,
+      ...(kind ? { quantityKind: kind } : {}),
+    });
+  };
+
+  for (const obj of scene.objects ?? []) {
+    const isQuantity =
+      obj.type === "quantity" ||
+      (Boolean(obj.measured_quantity) && Boolean(obj.producer?.startsWith("measure.")));
+    if (!isQuantity) continue;
+    tryPushQuantity(obj);
+  }
+
+  for (const ev of scene.events ?? []) {
+    if (ev.action !== "MEASURE" || !ev.measured_quantity) continue;
+    const id = ev.object || ev.measured_quantity.subject_ids?.[0] || "";
+    if (!id || seenIds.has(id)) continue;
+    tryPushQuantity({
+      id,
+      display_label: ev.display_label,
+      label: ev.display_label || ev.explanation,
+      producer: ev.measured_quantity.producer,
+      measured_quantity: ev.measured_quantity,
+      value:
+        ev.measured_quantity.value !== undefined && ev.measured_quantity.value !== null
+          ? String(ev.measured_quantity.value)
+          : undefined,
+      exact: ev.measured_quantity.exact ?? undefined,
+    });
+  }
+
+  return results;
+}
+
+/**
+ * Khử trùng lặp bằng chứng trong mỗi bước dựng hình, gom gọn các dòng giao tuyến
+ * đơn lẻ bị lặp lại khi đã có câu tổng hợp `"Giao tuyến trên từng mặt: ..."`.
+ */
+export function deduplicateStepEvidence(evidence: readonly string[] | undefined): string[] {
+  if (!evidence || evidence.length === 0) return [];
+  const normalized: string[] = [];
+  const seen = new Set<string>();
+  let comprehensiveFacesBody = "";
+
+  for (const raw of evidence) {
+    const clean = normalizeMathForPdfText(raw).replace(/\s+/g, " ").trim();
+    if (!clean) continue;
+    const key = clean.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    normalized.push(clean);
+    const summaryMatch = /^Giao tuyến trên từng mặt:\s*(.+)$/iu.exec(clean);
+    if (summaryMatch?.[1]) {
+      comprehensiveFacesBody = summaryMatch[1].toLowerCase();
+    }
+  }
+
+  if (!comprehensiveFacesBody) return normalized;
+
+  return normalized.filter((item) => {
+    if (/^Giao tuyến trên từng mặt:/iu.test(item)) return true;
+    const perFaceMatch = /^(?:Giao tuyến (?:với|trên)|Trên) mặt\s+([^:]+):\s*(.+)$/iu.exec(item);
+    if (perFaceMatch) {
+      const faceToken = perFaceMatch[1]!.replace(/^[()]+|[()]+$/g, "").trim().toLowerCase();
+      const segToken = perFaceMatch[2]!.replace(/[.\s]+$/g, "").trim().toLowerCase();
+      if (faceToken && segToken && comprehensiveFacesBody.includes(faceToken) && comprehensiveFacesBody.includes(segToken)) {
+        return false;
+      }
+    }
+    const proceduralFaceMatch = /^Trên mặt\s+\(?([^,)]+)\)?,\s*nối\s+(\S+)\s+với\s+([^.\s]+)\.?$/iu.exec(item);
+    if (proceduralFaceMatch) {
+      const faceToken = proceduralFaceMatch[1]!.trim().toLowerCase();
+      const p1 = proceduralFaceMatch[2]!.trim().toLowerCase();
+      const p2 = proceduralFaceMatch[3]!.trim().toLowerCase();
+      const hasSeg =
+        comprehensiveFacesBody.includes(`${p1}${p2}`)
+        || comprehensiveFacesBody.includes(`${p2}${p1}`);
+      if (faceToken && hasSeg && comprehensiveFacesBody.includes(faceToken)) {
+        return false;
+      }
+    }
+    return true;
+  });
+}
+
 export async function buildSimulationPdfBytes(
   input: SimulationPdfExportInput,
 ): Promise<GeneratedSimulationPdfResult> {
@@ -446,12 +629,13 @@ export async function buildSimulationPdfBytes(
   // ── 3. HÌNH MINH HỌA HOÀN CHỈNH ────────────────────────────────────────────
   const natW = Math.max(1, input.imageWidth || embeddedImage.width || 1200);
   const natH = Math.max(1, input.imageHeight || embeddedImage.height || 800);
-  const maxImgW = CONTENT_WIDTH - 16;
-  const maxImgH = 290;
+  const framePad = 10;
+  const maxImgW = CONTENT_WIDTH - framePad * 2;
+  const maxImgH = 300;
   const imgScale = Math.min(maxImgW / natW, maxImgH / natH, 1);
   const drawW = Math.round(natW * imgScale);
   const drawH = Math.round(natH * imgScale);
-  const boxH = drawH + 16;
+  const boxH = drawH + framePad * 2;
 
   drawSectionHeading("Hình minh họa 3D hoàn chỉnh", boxH + 18);
   ensureSpace(boxH + 18);
@@ -461,13 +645,13 @@ export async function buildSimulationPdfBytes(
     y: cursorY - boxH,
     width: CONTENT_WIDTH,
     height: boxH,
-    color: COLOR_SURFACE,
+    color: COLOR_BG,
     borderColor: COLOR_HAIRLINE,
-    borderWidth: 0.85,
+    borderWidth: 0.75,
   });
   page.drawImage(embeddedImage, {
     x: MARGIN_X + (CONTENT_WIDTH - drawW) / 2,
-    y: cursorY - boxH + 8,
+    y: cursorY - boxH + framePad,
     width: drawW,
     height: drawH,
   });
@@ -487,7 +671,7 @@ export async function buildSimulationPdfBytes(
 
   // ── 4. CÁC BƯỚC DỰNG HÌNH ──────────────────────────────────────────────────
   if (input.steps.length > 0) {
-    drawSectionHeading(`Các bước dựng hình (${input.steps.length} bước)`, 38);
+    drawSectionHeading(`Các bước dựng hình (${input.steps.length} bước)`, 48);
     for (const step of input.steps) {
       const stepHeaderRaw = `Bước ${step.stepNumber}. ${normalizeMathForPdfText(step.title)}`;
       const stepHeaderLines = wrapTextToLines(
@@ -501,14 +685,19 @@ export async function buildSimulationPdfBytes(
       const descLines = descRaw
         ? wrapTextToLines(descRaw, regularFont, 9.8, CONTENT_WIDTH - 12, sanitizeRegular)
         : [];
-      const evidenceLinesList = (step.evidence ?? [])
-        .map((ev) => normalizeMathForPdfText(ev))
-        .filter(Boolean)
-        .map((ev) => wrapTextToLines(`• ${ev}`, regularFont, 9.3, CONTENT_WIDTH - 16, sanitizeRegular));
+      const dedupedEvidence = deduplicateStepEvidence(step.evidence);
+      const evidenceLinesList = dedupedEvidence.map((ev) =>
+        wrapTextToLines(`• ${ev}`, regularFont, 9.3, CONTENT_WIDTH - 16, sanitizeRegular),
+      );
 
       const minStepBlock =
         stepHeaderLines.length * 14.5 + (descLines.length > 0 ? 14 : 0) + 6;
-      ensureSpace(Math.min(minStepBlock, 84));
+      const totalStepHeight =
+        stepHeaderLines.length * 14.5
+        + descLines.length * 14
+        + evidenceLinesList.reduce((sum, lines) => sum + lines.length * 13.2, 0)
+        + 8;
+      ensureSpace(totalStepHeight <= 135 ? totalStepHeight : Math.min(minStepBlock, 84));
 
       drawLines(stepHeaderLines, {
         font: boldFont,
@@ -541,10 +730,102 @@ export async function buildSimulationPdfBytes(
     }
   }
 
+  // ── 4B. ĐẠI LƯỢNG ĐÃ XÁC THỰC & PHẠM VI TÀI LIỆU ───────────────────────────
+  const verifiedResults = (input.verifiedResults ?? []).filter(
+    (r) => Boolean(r.expression?.trim()),
+  );
+  if (verifiedResults.length > 0) {
+    drawSectionHeading("Đại lượng đã xác thực từ mô phỏng", 40);
+    for (const vr of verifiedResults) {
+      const cleanLabel = normalizeMathForPdfText(vr.label);
+      const cleanExpr = normalizeMathForPdfText(vr.expression);
+      const lineRaw =
+        cleanLabel && !cleanExpr.startsWith(cleanLabel)
+          ? `• ${cleanLabel}: ${cleanExpr}`
+          : `• ${cleanExpr}`;
+      const vrLines = wrapTextToLines(
+        lineRaw,
+        regularFont,
+        9.8,
+        CONTENT_WIDTH - 10,
+        sanitizeRegular,
+      );
+      ensureSpace(vrLines.length * 14.2 + 4);
+      drawLines(vrLines, {
+        font: regularFont,
+        size: 9.8,
+        lineHeight: 14.2,
+        x: MARGIN_X + 8,
+        color: COLOR_INK,
+      });
+    }
+    const scopeText = normalizeMathForPdfText(
+      input.scopeNote
+        || "Lưu ý phạm vi: Bảng tổng hợp chỉ liệt kê các đại lượng số học đã được nhân hình học chính xác của phiên mô phỏng này xác nhận.",
+    );
+    if (scopeText) {
+      cursorY -= 3;
+      const scopeLines = wrapTextToLines(
+        scopeText,
+        regularFont,
+        8.8,
+        CONTENT_WIDTH,
+        sanitizeRegular,
+      );
+      ensureSpace(scopeLines.length * 12.8 + 6);
+      drawLines(scopeLines, {
+        font: regularFont,
+        size: 8.8,
+        lineHeight: 12.8,
+        x: MARGIN_X,
+        color: COLOR_MUTED,
+      });
+      cursorY -= 4;
+    }
+  } else {
+    const scopeText = normalizeMathForPdfText(
+      input.scopeNote
+        || "Phạm vi tài liệu: Phiên mô phỏng này tập trung trình bày dựng hình và quan hệ hình học; không có phép đo số học phát sinh từ đề bài.",
+    );
+    if (scopeText) {
+      cursorY -= 4;
+      const scopeLines = wrapTextToLines(
+        scopeText,
+        regularFont,
+        8.8,
+        CONTENT_WIDTH,
+        sanitizeRegular,
+      );
+      ensureSpace(scopeLines.length * 12.8 + 8);
+      drawLines(scopeLines, {
+        font: regularFont,
+        size: 8.8,
+        lineHeight: 12.8,
+        x: MARGIN_X,
+        color: COLOR_MUTED,
+      });
+      cursorY -= 6;
+    }
+  }
+
   // ── 5. ĐỐI TƯỢNG & NHẬN XÉT ĐÃ XÁC THỰC ──────────────────────────────────
-  const validGroups = (input.objectGroups ?? []).filter((g) => g.items.length > 0);
+  const validGroups = (input.objectGroups ?? [])
+    .map((g) => {
+      const seenItem = new Set<string>();
+      const uniqueItems: string[] = [];
+      for (const raw of g.items) {
+        const cleanItem = normalizeMathForPdfText(raw).replace(/\s+/g, " ").trim();
+        if (!cleanItem) continue;
+        const key = cleanItem.toLowerCase();
+        if (seenItem.has(key)) continue;
+        seenItem.add(key);
+        uniqueItems.push(cleanItem);
+      }
+      return { heading: g.heading, items: uniqueItems };
+    })
+    .filter((g) => g.items.length > 0);
   if (validGroups.length > 0) {
-    drawSectionHeading("Đối tượng và nhận xét hình học", 36);
+    drawSectionHeading("Đối tượng và nhận xét hình học", 44);
     for (const grp of validGroups) {
       const grpHeadingLines = wrapTextToLines(
         normalizeMathForPdfText(grp.heading),
@@ -553,7 +834,19 @@ export async function buildSimulationPdfBytes(
         CONTENT_WIDTH,
         sanitizeBold,
       );
-      ensureSpace(grpHeadingLines.length * 14 + 16);
+      const wrappedItems = grp.items.map((cleanItem) =>
+        wrapTextToLines(
+          `• ${cleanItem}`,
+          regularFont,
+          9.4,
+          CONTENT_WIDTH - 12,
+          sanitizeRegular,
+        ),
+      );
+      const headingH = grpHeadingLines.length * 14;
+      const itemsH = wrappedItems.reduce((sum, ls) => sum + ls.length * 13.5, 0);
+      const totalGroupHeight = headingH + itemsH + 6;
+      ensureSpace(totalGroupHeight <= 145 ? totalGroupHeight : headingH + 28);
       drawLines(grpHeadingLines, {
         font: boldFont,
         size: 9.8,
@@ -561,16 +854,7 @@ export async function buildSimulationPdfBytes(
         x: MARGIN_X,
         color: COLOR_INK,
       });
-      for (const item of grp.items) {
-        const cleanItem = normalizeMathForPdfText(item);
-        if (!cleanItem) continue;
-        const itemLines = wrapTextToLines(
-          `• ${cleanItem}`,
-          regularFont,
-          9.4,
-          CONTENT_WIDTH - 12,
-          sanitizeRegular,
-        );
+      for (const itemLines of wrappedItems) {
         drawLines(itemLines, {
           font: regularFont,
           size: 9.4,

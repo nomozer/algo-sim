@@ -1715,3 +1715,40 @@ export function computeSmartLocateCamera(input: SmartLocateInput): SmartLocateRe
   return bestResult ?? fallback("no_valid_locate_candidate", "Không tìm thấy hướng nhìn hợp lệ cho đối tượng.");
 }
 
+/**
+ * Tính hệ số lùi camera dọc theo tia nhìn hiện tại khi thu nhỏ khung vẽ / bật zoom / Bottom Sheet
+ * làm hình chiếu hoặc nhãn đỉnh chạm gần mép vùng hiển thị hoặc thanh điều khiển dưới đáy.
+ * Trả `1` nếu mọi điểm đã nằm gọn trong vùng an toàn; giữ nguyên góc nhìn, tâm xoay và dữ liệu hình học.
+ */
+export function tinhHeSoThuNhoKhungKhiTran(
+  projectedNdcPts: readonly { x: number; y: number }[],
+  bounds: { width: number; height: number; paTopRel?: number | null },
+): number {
+  const w = Number.isFinite(bounds.width) && bounds.width > 0 ? bounds.width : 0;
+  const h = Number.isFinite(bounds.height) && bounds.height > 0 ? bounds.height : 0;
+  if (projectedNdcPts.length === 0 || w <= 0 || h <= 0) return 1;
+
+  const padX = Math.min(26, w * 0.10);
+  const padTop = h >= 240 ? 26 : Math.max(12, h * 0.10);
+  const paTop = bounds.paTopRel;
+  const safeBottomPx =
+    typeof paTop === "number" && Number.isFinite(paTop) && paTop > padTop + 36 && paTop < h
+      ? paTop - Math.min(18, Math.max(8, h * 0.06))
+      : h - (h >= 240 ? 28 : Math.max(14, h * 0.10));
+
+  const xMax = Math.max(0.45, Math.min(0.92, 1 - (2 * padX) / w));
+  const xMin = -xMax;
+  const yMax = Math.max(0.35, Math.min(0.92, 1 - (2 * padTop) / h));
+  const yMin = Math.min(-0.10, Math.max(-0.92, 1 - (2 * safeBottomPx) / h));
+
+  let maxRatio = 1;
+  for (const pt of projectedNdcPts) {
+    if (!Number.isFinite(pt.x) || !Number.isFinite(pt.y)) continue;
+    const rx = pt.x >= 0 ? pt.x / xMax : (-pt.x) / (-xMin);
+    const ry = pt.y >= 0 ? pt.y / yMax : (-pt.y) / (-yMin);
+    maxRatio = Math.max(maxRatio, rx, ry);
+  }
+  if (maxRatio <= 1.001) return 1;
+  return Math.min(2.8, Math.max(1.03, maxRatio * 1.06));
+}
+

@@ -3,109 +3,34 @@ import {
   resolveSampleMetaByRouteToken,
 } from "../../data/sample-catalog-meta";
 import { useAuthStore, type AuthUser } from "../../state/auth";
+import {
+  AXO_INTENDED_DESTINATION_KEY,
+  clearIntendedDestination,
+  consumeIntendedDestination,
+  intendedDestinationFromReturnPath,
+  peekIntendedDestination,
+  sanitizeSafeInAppReturnTarget,
+  saveIntendedDestination,
+  type IntendedDestination,
+  type IntendedDestinationKind,
+} from "../../state/auth-navigation-context";
 import { historyStore } from "../../state/history";
+import { normalizeSavedSourceRef, usePersonalLibraryStore } from "../../state/library";
 import { useAppStore } from "../../state/store";
 import { shouldPrefetchOnIntent } from "../../utils/lazy-with-retry";
+import { useToastStore } from "../TopNav";
 
-export const AXO_INTENDED_DESTINATION_KEY = "axo_intended_destination_v1";
-const INTENDED_DEST_TTL_MS = 30 * 60 * 1000;
-
-export type IntendedDestinationKind = "home" | "workspace" | "library" | "sample" | "admin";
-
-export interface IntendedDestination {
-  readonly kind: IntendedDestinationKind;
-  readonly sampleId?: string;
-  readonly preferActive?: boolean;
-  readonly createdAt: number;
-}
-
-let inMemoryIntendedDestination: IntendedDestination | null = null;
-
-function readSessionStorage(): Storage | null {
-  if (typeof window === "undefined") return null;
-  try {
-    return window.sessionStorage ?? null;
-  } catch {
-    return null;
-  }
-}
-
-const VALID_INTENDED_DEST_KINDS: ReadonlySet<string> = new Set([
-  "home",
-  "workspace",
-  "library",
-  "sample",
-  "admin",
-]);
-
-function isSafeSampleId(value: unknown): value is string {
-  return typeof value === "string" && /^[a-z0-9][a-z0-9-_]{0,79}$/i.test(value);
-}
-
-function isIntendedDestinationFresh(dest: IntendedDestination | null): dest is IntendedDestination {
-  if (!dest || typeof dest !== "object") return false;
-  if (!VALID_INTENDED_DEST_KINDS.has(dest.kind)) return false;
-  if (dest.sampleId !== undefined && !isSafeSampleId(dest.sampleId)) return false;
-  if (typeof dest.createdAt !== "number" || !Number.isFinite(dest.createdAt)) return false;
-  return Date.now() - dest.createdAt <= INTENDED_DEST_TTL_MS;
-}
-
-export function saveIntendedDestination(
-  dest: Omit<IntendedDestination, "createdAt"> & { createdAt?: number },
-): void {
-  const normalized: IntendedDestination = {
-    kind: dest.kind,
-    sampleId: dest.sampleId,
-    preferActive: dest.preferActive,
-    createdAt: dest.createdAt ?? Date.now(),
-  };
-  inMemoryIntendedDestination = normalized;
-  const ss = readSessionStorage();
-  if (!ss) return;
-  try {
-    ss.setItem(AXO_INTENDED_DESTINATION_KEY, JSON.stringify(normalized));
-  } catch {
-    /* bỏ qua nếu trình duyệt chặn sessionStorage */
-  }
-}
-
-export function peekIntendedDestination(): IntendedDestination | null {
-  if (isIntendedDestinationFresh(inMemoryIntendedDestination)) {
-    return inMemoryIntendedDestination;
-  }
-  const ss = readSessionStorage();
-  if (!ss) return null;
-  try {
-    const raw = ss.getItem(AXO_INTENDED_DESTINATION_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as IntendedDestination;
-    if (!isIntendedDestinationFresh(parsed)) {
-      clearIntendedDestination();
-      return null;
-    }
-    inMemoryIntendedDestination = parsed;
-    return parsed;
-  } catch {
-    return null;
-  }
-}
-
-export function clearIntendedDestination(): void {
-  inMemoryIntendedDestination = null;
-  const ss = readSessionStorage();
-  if (!ss) return;
-  try {
-    ss.removeItem(AXO_INTENDED_DESTINATION_KEY);
-  } catch {
-    /* bỏ qua nếu trình duyệt chặn sessionStorage */
-  }
-}
-
-export function consumeIntendedDestination(): IntendedDestination | null {
-  const pending = peekIntendedDestination();
-  clearIntendedDestination();
-  return pending;
-}
+export {
+  AXO_INTENDED_DESTINATION_KEY,
+  clearIntendedDestination,
+  consumeIntendedDestination,
+  intendedDestinationFromReturnPath,
+  peekIntendedDestination,
+  sanitizeSafeInAppReturnTarget,
+  saveIntendedDestination,
+  type IntendedDestination,
+  type IntendedDestinationKind,
+};
 
 export function resetIntendedDestinationForTests(): void {
   clearIntendedDestination();
@@ -133,11 +58,16 @@ export function applyIntendedDestination(dest: IntendedDestination, user: AuthUs
   const store = useAppStore.getState();
   store.setGuestEnteredApp(true);
 
-  if (user.role === "admin" || dest.kind === "admin") {
+  if (dest.kind === "admin") {
     if (user.role === "admin") {
+      store.setPendingOpenShareDialog(false);
       store.setView("admin");
       return true;
     }
+    store.setPendingOpenShareDialog(false);
+    store.goHome();
+    restoreSavedDraftIfEmpty();
+    return true;
   }
 
   if (dest.kind === "sample" && dest.sampleId) {
@@ -149,25 +79,212 @@ export function applyIntendedDestination(dest: IntendedDestination, user: AuthUs
       } else {
         void store.openSampleById(meta.id);
       }
+      store.setPendingOpenShareDialog(Boolean(dest.openShareDialog));
       return true;
+    }
+    store.setPendingOpenShareDialog(false);
+    store.openLibrary();
+    return true;
+  }
+
+  if (dest.kind === "shared" && dest.shareId) {
+    store.setPendingOpenShareDialog(Boolean(dest.openShareDialog));
+    void store.openSharedSnapshot(dest.shareId);
+    return true;
+  }
+
+  if (dest.kind === "library") {
+    store.setPendingOpenShareDialog(false);
+    if (dest.libraryTab === "samples" || dest.libraryTab === "saved") {
+      store.setLibraryUiState({ activeTab: dest.libraryTab });
     }
     store.openLibrary();
     return true;
   }
 
-  if (dest.kind === "library") {
-    store.openLibrary();
-    return true;
+  if (dest.kind === "workspace") {
+    if (dest.activeTabId && store.workspaceTabs.some((t) => t.id === dest.activeTabId)) {
+      store.activateWorkspaceTab(dest.activeTabId);
+      store.setPendingOpenShareDialog(Boolean(dest.openShareDialog));
+      return true;
+    }
+    if (dest.preferActive && store.active !== null) {
+      store.setView("workspace");
+      store.setPendingOpenShareDialog(Boolean(dest.openShareDialog));
+      return true;
+    }
+    if (dest.openShareDialog && (store.active !== null || store.workspaceTabs.length > 0)) {
+      store.setView("workspace");
+      store.setPendingOpenShareDialog(true);
+      return true;
+    }
+    if (dest.openShareDialog) {
+      store.setPendingOpenShareDialog(true);
+      return true;
+    }
   }
 
-  if (dest.kind === "workspace" && dest.preferActive && store.active !== null) {
-    store.setView("workspace");
-    return true;
-  }
-
+  store.setPendingOpenShareDialog(false);
   store.goHome();
   restoreSavedDraftIfEmpty();
   return true;
+}
+
+let inFlightPostAuthPromise: Promise<void> | null = null;
+
+function waitForSharedViewerSettlement(targetShareId: string, timeoutMs = 5000): Promise<void> {
+  const cur = useAppStore.getState();
+  if (
+    cur.view !== "shared" ||
+    cur.activeShareId !== targetShareId ||
+    (cur.sharedViewerStatus !== "loading" && cur.sharedViewerStatus !== "idle")
+  ) {
+    return Promise.resolve();
+  }
+  return new Promise<void>((resolve) => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      unsub();
+      clearTimeout(timer);
+      resolve();
+    };
+    const timer = setTimeout(finish, timeoutMs);
+    const unsub = useAppStore.subscribe((st) => {
+      if (
+        st.view !== "shared" ||
+        st.activeShareId !== targetShareId ||
+        (st.sharedViewerStatus !== "loading" && st.sharedViewerStatus !== "idle")
+      ) {
+        finish();
+      }
+    });
+  });
+}
+
+/**
+ * Single authoritative post-authentication coordinator: eliminates double-consume
+ * races between AuthPageView submit handlers and App session observers, awaits async
+ * target hydration (sample / shared link), re-verifies eligibility & ownership, and
+ * commits `pendingAuthSave` strictly once without stale/fake success toasts.
+ */
+export function executePostAuthRestorationAndPendingSave(
+  user: AuthUser | null,
+  options?: { allowDeferredVerify?: boolean },
+): Promise<void> {
+  if (!user) return Promise.resolve();
+  if (inFlightPostAuthPromise) {
+    return inFlightPostAuthPromise;
+  }
+
+  const run = (async () => {
+    const authSnapshot = useAuthStore.getState();
+    const needsAuthStep =
+      user.mustChangePassword ||
+      user.status === "suspended" ||
+      user.status === "pending_activation" ||
+      (!options?.allowDeferredVerify &&
+        user.role !== "admin" &&
+        !user.emailVerified &&
+        (authSnapshot.lastVerificationStatus === "queued" ||
+          authSnapshot.lastVerificationStatus === "pending"));
+    if (needsAuthStep) {
+      return;
+    }
+
+    const pendingSave = usePersonalLibraryStore.getState().consumePendingAuthSave();
+    const pendingDest = consumeIntendedDestination();
+
+    if (pendingDest) {
+      applyIntendedDestination(pendingDest, user);
+    } else {
+      const liveView = useAppStore.getState().view;
+      if (liveView === "login" || liveView === "register" || liveView === "verify") {
+        if (user.role === "admin") {
+          useAppStore.getState().setView("admin");
+        } else {
+          useAppStore.getState().setGuestEnteredApp(true);
+          useAppStore.getState().goHome();
+          restoreSavedDraftIfEmpty();
+        }
+      } else {
+        restoreSavedDraftIfEmpty();
+      }
+    }
+
+    void usePersonalLibraryStore.getState().fetchSavedLibrary({ silent: true });
+
+    const ineligibleForSave =
+      user.mustChangePassword ||
+      user.status === "suspended" ||
+      user.status === "pending_activation" ||
+      (!options?.allowDeferredVerify &&
+        user.role !== "admin" &&
+        !user.emailVerified &&
+        (authSnapshot.lastVerificationStatus === "queued" ||
+          authSnapshot.lastVerificationStatus === "pending"));
+    if (!pendingSave || ineligibleForSave) {
+      return;
+    }
+    if (pendingSave.originUserId != null && pendingSave.originUserId !== user.id) {
+      return;
+    }
+
+    if (pendingSave.sourceKind === "public_sample") {
+      await useAppStore.getState().waitForPendingSampleLoad();
+    } else if (pendingSave.sourceKind === "shared_link") {
+      await waitForSharedViewerSettlement(pendingSave.sourceRef);
+    }
+
+    const latestUser = useAuthStore.getState().user;
+    if (!latestUser || latestUser.id !== user.id) return;
+
+    const curState = useAppStore.getState();
+    if (pendingSave.sourceKind === "shared_link") {
+      if (curState.view !== "shared" || curState.activeShareId !== pendingSave.sourceRef) {
+        return;
+      }
+      if (curState.sharedViewerStatus === "revoked") {
+        useToastStore.getState().showToast({
+          id: "library-save-toast",
+          tone: "error",
+          title: "Không thể lưu mô phỏng",
+          description: "Liên kết chia sẻ đã bị chủ sở hữu thu hồi.",
+        });
+        return;
+      }
+      if (curState.sharedViewerStatus !== "ready") {
+        return;
+      }
+    } else if (pendingSave.sourceKind === "public_sample") {
+      const currentSampleRef = curState.activeSampleId
+        ? normalizeSavedSourceRef("public_sample", curState.activeSampleId)
+        : "";
+      if (curState.view !== "workspace" || currentSampleRef !== pendingSave.sourceRef) {
+        return;
+      }
+    } else if (pendingSave.sourceKind === "personal_history") {
+      if (curState.view !== "workspace" || curState.activeHistoryId !== pendingSave.sourceRef) {
+        return;
+      }
+    }
+
+    const out = await usePersonalLibraryStore.getState().saveSimulationIdempotent(pendingSave);
+    if (out.toastTitle) {
+      useToastStore.getState().showToast({
+        id: "library-save-toast",
+        tone: out.toastTone ?? (out.ok ? "success" : "error"),
+        title: out.toastTitle,
+        description: out.toastDescription,
+      });
+    }
+  })().finally(() => {
+    inFlightPostAuthPromise = null;
+  });
+
+  inFlightPostAuthPromise = run;
+  return run;
 }
 
 export interface EnterWorkspaceOptions {

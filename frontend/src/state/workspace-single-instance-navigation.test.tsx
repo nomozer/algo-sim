@@ -201,7 +201,12 @@ describe("Workspace Single-Instance Navigation & Snapshot Preservation", () => {
     next = useAppStore.getState();
     expect(next.view).toBe("library");
     expect(next.libraryTabOpen).toBe(true);
-    expect(next.libraryUiState).toEqual({ search: "Oxyz", category: "Oxyz", scrollTop: 320 });
+    expect(next.libraryUiState).toEqual({
+      search: "Oxyz",
+      category: "Oxyz",
+      scrollTop: 320,
+      activeTab: "samples",
+    });
     expect(next.workspaceTabs.every((t) => t.kind === "simulation" || t.kind === "draft")).toBe(
       true,
     );
@@ -223,7 +228,12 @@ describe("Workspace Single-Instance Navigation & Snapshot Preservation", () => {
     useAppStore.getState().closeWorkspaceTab(LIBRARY_TAB_ID);
     next = useAppStore.getState();
     expect(next.libraryTabOpen).toBe(false);
-    expect(next.libraryUiState).toEqual({ search: "", category: "all", scrollTop: 0 });
+    expect(next.libraryUiState).toEqual({
+      search: "",
+      category: "all",
+      scrollTop: 0,
+      activeTab: "samples",
+    });
     expect(next.view).toBe("workspace");
     expect(next.activeSampleId).toBe(sAbcdSample.id);
 

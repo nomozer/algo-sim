@@ -74,6 +74,14 @@ describe("Stage B · Simulation Sharing UI, Read-only Viewer & Routing", () => {
           useAppStore.getState().reset();
         };
         window.__resolveRoute = resolveLocationRoute;
+        window.__readAppViewAndDest = () => {
+          const raw = window.sessionStorage.getItem("axo_intended_destination_v1");
+          const parsed = raw ? JSON.parse(raw) : null;
+          return {
+            view: useAppStore.getState().view,
+            openShareDialog: Boolean(parsed?.openShareDialog),
+          };
+        };
 
         createRoot(document.getElementById("root")).render(React.createElement(TestApp));
       `;
@@ -285,11 +293,16 @@ describe("Stage B · Simulation Sharing UI, Read-only Viewer & Routing", () => {
         expect(pubUrlVal).toContain("http://axo.test/simulation/");
         expect(shareCalls.length).toBe(0);
 
-        // 2. Guest user on non-library simulation -> Private + AuthGate button
+        // 2. Guest user on non-library simulation -> Private -> "Đăng nhập để chia sẻ" routes to /login (no legacy AuthGate popup)
         await page.evaluate(() => (window as any).__setTestMode("dialog-user"));
         await page.waitForSelector("#btn-share-open-auth-gate", { timeout: 3000 });
         await page.click("#btn-share-open-auth-gate");
-        expect(await page.evaluate(() => (window as any).__openAuthGateCalls)).toEqual(["login"]);
+        expect(await page.evaluate(() => (window as any).__openAuthGateCalls)).toEqual([]);
+        const shareLoginRoute = await page.evaluate(() => {
+          const st = (window as any).__readAppViewAndDest?.() ?? null;
+          return st;
+        });
+        expect(shareLoginRoute).toMatchObject({ view: "login", openShareDialog: true });
 
         // 3. Authenticated Owner -> Private -> Create -> Copy fallback + Clipboard OK -> Confirm Revoke
         await page.evaluate(() => {

@@ -53,10 +53,16 @@ interface Props {
   onCatch?: (loi: Error) => void;
   /** Tín hiệu thông báo lên shell ngoài khi boundary tự phục hồi (HMR) hoặc thử lại thành công. */
   onRecover?: () => void;
+  /** Chạy trước mỗi lần tự phục hồi hoặc thử lại (vd: xoá cache lazy chunk lỗi). */
+  onBeforeRetry?: () => void;
+  /** Xác định lỗi có khả năng tự phục hồi hay không (mặc định true). */
+  isRecoverable?: (loi: Error) => boolean;
   /** Số lần tự động thử khôi phục tối đa (mặc định 0 — tắt với boundary cấp trang). */
   autoRetryMax?: number;
   /** Độ trễ trước khi tự động thử khôi phục (ms). */
   autoRetryDelayMs?: number;
+  /** Độ trễ trước khi hiện trạng thái đang khôi phục nhẹ (ms, mặc định 260ms). */
+  recoveringIndicatorDelayMs?: number;
   /**
    * Giao diện thay thế. Nhận `thuLai` để dựng nút phục hồi.
    *
@@ -70,6 +76,7 @@ interface Props {
       readonly canRetry: boolean;
       readonly retryCount: number;
       readonly isAutoRetrying: boolean;
+      readonly showRecoveringIndicator: boolean;
     },
   ) => ReactNode;
 }
@@ -82,6 +89,8 @@ interface State {
   soLanThuLai?: number;
   /** Số lần đã tự phục hồi theo tín hiệu cập nhật mã (Vite HMR) trên cùng một `resetKey`. */
   hmrEpoch?: number;
+  /** Chỉ bật khi quá trình tự khôi phục vượt ngưỡng trễ cho phép. */
+  hienDangKhoiPhuc?: boolean;
 }
 
 export interface ErrorBoundaryRecoverySignal {
@@ -96,11 +105,20 @@ export class ErrorBoundary extends Component<Props, State> {
   state: State = { hong: false, soLanThuLai: 0, hmrEpoch: 0 };
   private _mounted = false;
   private _autoRetryTimer: ReturnType<typeof setTimeout> | null = null;
+  private _recoveringTimer: ReturnType<typeof setTimeout> | null = null;
+  private _lastError: Error | null = null;
 
   private _clearAutoRetryTimer(): void {
     if (this._autoRetryTimer !== null) {
       clearTimeout(this._autoRetryTimer);
       this._autoRetryTimer = null;
+    }
+  }
+
+  private _clearRecoveringTimer(): void {
+    if (this._recoveringTimer !== null) {
+      clearTimeout(this._recoveringTimer);
+      this._recoveringTimer = null;
     }
   }
 
@@ -182,12 +200,17 @@ export class ErrorBoundary extends Component<Props, State> {
   override componentDidUpdate(prevProps: Props): void {
     if (prevProps.resetKey !== this.props.resetKey || !this.state.hong) {
       this._clearAutoRetryTimer();
+      this._clearRecoveringTimer();
+      if (!this.state.hong && this.state.hienDangKhoiPhuc) {
+        this.setState({ hienDangKhoiPhuc: false });
+      }
     }
   }
 
   override componentWillUnmount(): void {
     this._mounted = false;
     this._clearAutoRetryTimer();
+    this._clearRecoveringTimer();
     const hot = (import.meta as unknown as {
       hot?: {
         off?: (event: string, cb: () => void) => void;
@@ -197,6 +220,7 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(loi: Error, tin: ErrorInfo): void {
+    this._lastError = loi;
     /* GIỮ QUAN SÁT ĐƯỢC. Nuốt im lặng thì boundary biến một trang trắng thành
      * một lỗi không ai biết — tệ hơn, vì trang trắng ít ra còn kêu.
      *
@@ -210,17 +234,34 @@ export class ErrorBoundary extends Component<Props, State> {
     const autoRetryMax = this.props.autoRetryMax ?? 0;
     const retryCount = this.state.soLanThuLai ?? 0;
     const hidden = typeof document !== "undefined" && document.visibilityState === "hidden";
-    if (autoRetryMax > 0 && retryCount < autoRetryMax && !hidden && this._autoRetryTimer === null) {
+    const recoverable = this.props.isRecoverable ? this.props.isRecoverable(loi) : true;
+    if (autoRetryMax > 0 && retryCount < autoRetryMax && recoverable && !hidden && this._autoRetryTimer === null) {
       const expectedKhoa = this.props.resetKey;
-      const delay = Math.max(0, this.props.autoRetryDelayMs ?? 180);
+      const baseDelay = Math.max(0, this.props.autoRetryDelayMs ?? 180);
+      const delay = retryCount > 0 ? Math.min(2000, baseDelay * Math.pow(2, retryCount)) : baseDelay;
+      const indicatorDelay = Math.max(0, this.props.recoveringIndicatorDelayMs ?? 260);
+      if (delay > indicatorDelay && this._recoveringTimer === null) {
+        this._recoveringTimer = setTimeout(() => {
+          this._recoveringTimer = null;
+          if (this._mounted && this.state.hong && this.props.resetKey === expectedKhoa) {
+            this.setState({ hienDangKhoiPhuc: true });
+          }
+        }, indicatorDelay);
+      }
       this._autoRetryTimer = setTimeout(() => {
         this._autoRetryTimer = null;
+        this._clearRecoveringTimer();
         const hiddenNow = typeof document !== "undefined" && document.visibilityState === "hidden";
         if (!this._mounted || !this.state.hong || this.props.resetKey !== expectedKhoa || hiddenNow) {
           return;
         }
+        this.props.onBeforeRetry?.();
         this.setState(
-          (prev) => ({ hong: false, soLanThuLai: (prev.soLanThuLai ?? 0) + 1 }),
+          (prev) => ({
+            hong: false,
+            soLanThuLai: (prev.soLanThuLai ?? 0) + 1,
+            hienDangKhoiPhuc: false,
+          }),
           () => {
             this.props.onRecover?.();
           },
@@ -233,19 +274,24 @@ export class ErrorBoundary extends Component<Props, State> {
     if (!this.state.hong) return this.props.children;
     const retryCount = this.state.soLanThuLai ?? 0;
     const maxAuto = this.props.autoRetryMax ?? 0;
-    const canRetry = retryCount < Math.max(1, maxAuto);
+    const recoverable = this._lastError && this.props.isRecoverable ? this.props.isRecoverable(this._lastError) : true;
+    const canRetry = recoverable && retryCount < Math.max(1, maxAuto);
     const isAutoRetrying =
+      recoverable &&
       maxAuto > 0 &&
       retryCount < maxAuto &&
       (typeof document === "undefined" || document.visibilityState !== "hidden");
+    const showRecoveringIndicator = Boolean(isAutoRetrying && this.state.hienDangKhoiPhuc);
     return this.props.fallback(
       () => {
         this._clearAutoRetryTimer();
-        this.setState({ hong: false, soLanThuLai: retryCount + 1 }, () => {
+        this._clearRecoveringTimer();
+        this.props.onBeforeRetry?.();
+        this.setState({ hong: false, soLanThuLai: retryCount + 1, hienDangKhoiPhuc: false }, () => {
           this.props.onRecover?.();
         });
       },
-      { canRetry, retryCount, isAutoRetrying },
+      { canRetry, retryCount, isAutoRetrying, showRecoveringIndicator },
     );
   }
 }

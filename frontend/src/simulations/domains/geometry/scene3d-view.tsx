@@ -78,7 +78,7 @@ import {
 import {
   type KhungNhin, type LoaiKhoiTamXoay, type LocateObjectKind, type OccluderSphereMesh, type OccluderTriangleMesh, type SmartLocateStatus, type TamXoayOnDinh, type VungAnToanNdc,
   chonHuongNhin, computeSmartLocateCamera, hopBaoCuaDiem, huongLenHienThi, khungAnToanCanDoiTam, khungNhinQuanhTam,
-  khungNhinSuPham, khungNhinVua, tiLeHinhChieu, tinhTamXoayTuKhoi, khoangGanToiThieu, khoangTuaTheoHuong,
+  khungNhinSuPham, khungNhinVua, tiLeHinhChieu, tinhHeSoThuNhoKhungKhiTran, tinhTamXoayTuKhoi, khoangGanToiThieu, khoangTuaTheoHuong,
 } from "./scene3d-camera";
 import { MAU_VAI_TRO, PHONG_CACH_SCENE3D, vaiTroKhoi, vaiTroMien, type VaiTroKhoi } from "./scene3d-roles";
 import {
@@ -163,13 +163,55 @@ import {
  */
 
 export const GEOMETRY_WEBGL_FALLBACK =
-  "Không khởi tạo được chế độ 3D trên thiết bị này (WebGL không khả dụng). " +
-  "Các bước dựng vẫn đọc được đầy đủ trong ngăn Học tập.";
+  "Trình duyệt hoặc thiết bị hiện chưa hỗ trợ WebGL để hiển thị mô hình 3D.";
 
 let _webglRendererFactoryOverride: (() => THREE.WebGLRenderer | null) | null = null;
 let _sharedWebGLRenderer: THREE.WebGLRenderer | null = null;
 let _sharedGetContextFn: unknown = null;
 let _sharedWebGLRendererInUse = false;
+const _poolStats = {
+  creations: 0,
+  reuses: 0,
+  discards: 0,
+  activeMounts: 0,
+  maxConcurrentMounts: 0,
+};
+
+function publishPoolStats(): void {
+  if (typeof window !== "undefined") {
+    (window as any).__geo3d_pool_stats = { ..._poolStats };
+  }
+}
+
+/** Kiểm tra hỗ trợ WebGL thực tế (hoặc override test) mà không làm rò rỉ ngữ cảnh GPU. */
+export function isBrowserWebGLSupported(): boolean {
+  if (_webglRendererFactoryOverride) return true;
+  if (typeof window === "undefined" || typeof document === "undefined") return false;
+  const hasCtor =
+    typeof (window as unknown as { WebGLRenderingContext?: unknown }).WebGLRenderingContext !== "undefined" ||
+    typeof (window as unknown as { WebGL2RenderingContext?: unknown }).WebGL2RenderingContext !== "undefined";
+  if (!hasCtor) return false;
+  try {
+    const probeCanvas = document.createElement("canvas");
+    const gl =
+      probeCanvas.getContext("webgl2") ||
+      probeCanvas.getContext("webgl") ||
+      probeCanvas.getContext("experimental-webgl");
+    if (!gl) return false;
+    const loseExt = (gl as WebGLRenderingContext).getExtension?.("WEBGL_lose_context") as
+      | { loseContext?: () => void }
+      | null
+      | undefined;
+    try {
+      loseExt?.loseContext?.();
+    } catch {
+      // Ignore cleanup error on probe context
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 function discardSharedWebGLRenderer(): void {
   if (_sharedWebGLRenderer) {
@@ -181,6 +223,8 @@ function discardSharedWebGLRenderer(): void {
     _sharedWebGLRenderer = null;
     _sharedGetContextFn = null;
     _sharedWebGLRendererInUse = false;
+    _poolStats.discards += 1;
+    publishPoolStats();
   }
 }
 
@@ -204,16 +248,29 @@ export function tryCreateWebGLRenderer(): THREE.WebGLRenderer | null {
 }
 
 function acquireSceneWebGLRenderer(): { renderer: THREE.WebGLRenderer; pooled: boolean } | null {
+  const trackMount = () => {
+    _poolStats.activeMounts += 1;
+    if (_poolStats.activeMounts > _poolStats.maxConcurrentMounts) {
+      _poolStats.maxConcurrentMounts = _poolStats.activeMounts;
+    }
+    publishPoolStats();
+  };
   if (_webglRendererFactoryOverride) {
     const custom = tryCreateWebGLRenderer();
-    return custom ? { renderer: custom, pooled: false } : null;
+    if (!custom) return null;
+    _poolStats.creations += 1;
+    trackMount();
+    return { renderer: custom, pooled: false };
   }
   const curGetContext =
     typeof HTMLCanvasElement !== "undefined" ? HTMLCanvasElement.prototype.getContext : null;
   if (_sharedWebGLRenderer) {
     if (_sharedWebGLRendererInUse) {
       const unpooled = tryCreateWebGLRenderer();
-      return unpooled ? { renderer: unpooled, pooled: false } : null;
+      if (!unpooled) return null;
+      _poolStats.creations += 1;
+      trackMount();
+      return { renderer: unpooled, pooled: false };
     }
     const gl = _sharedWebGLRenderer.getContext?.();
     const isLost = Boolean(gl && typeof gl.isContextLost === "function" && gl.isContextLost());
@@ -221,6 +278,8 @@ function acquireSceneWebGLRenderer(): { renderer: THREE.WebGLRenderer; pooled: b
       discardSharedWebGLRenderer();
     } else {
       _sharedWebGLRendererInUse = true;
+      _poolStats.reuses += 1;
+      trackMount();
       try {
         _sharedWebGLRenderer.setScissorTest?.(false);
         _sharedWebGLRenderer.clear?.(true, true, true);
@@ -235,6 +294,8 @@ function acquireSceneWebGLRenderer(): { renderer: THREE.WebGLRenderer; pooled: b
   _sharedWebGLRenderer = fresh;
   _sharedGetContextFn = curGetContext;
   _sharedWebGLRendererInUse = true;
+  _poolStats.creations += 1;
+  trackMount();
   return { renderer: fresh, pooled: true };
 }
 
@@ -243,6 +304,7 @@ function releaseSceneWebGLRenderer(
   pooled: boolean,
   contextLost: boolean,
 ): void {
+  _poolStats.activeMounts = Math.max(0, _poolStats.activeMounts - 1);
   try {
     renderer.renderLists?.dispose?.();
   } catch {
@@ -255,11 +317,26 @@ function releaseSceneWebGLRenderer(
       _sharedWebGLRendererInUse = false;
     }
     renderer.dispose();
+    if (!pooled && !contextLost) {
+      try {
+        const gl = renderer.getContext?.();
+        const loseExt = gl?.getExtension?.("WEBGL_lose_context") as
+          | { loseContext?: () => void }
+          | null
+          | undefined;
+        loseExt?.loseContext?.();
+      } catch {
+        // Ignore extension cleanup failure on fallback unpooled context
+      }
+    }
+    _poolStats.discards += 1;
+    publishPoolStats();
     return;
   }
   if (_sharedWebGLRenderer === renderer) {
     _sharedWebGLRendererInUse = false;
   }
+  publishPoolStats();
 }
 
 const MAU = { ...PHONG_CACH_SCENE3D.colors, highlight: MAU_VAI_TRO.moi_dung };
@@ -3487,6 +3564,8 @@ export interface SceneCameraPose {
 export interface Scene3DCaptureOptions {
   readonly backgroundColor?: string;
   readonly maxDimension?: number;
+  readonly trimWhitespace?: boolean;
+  readonly trimPaddingPx?: number;
 }
 
 export interface Scene3DCaptureResult {
@@ -3539,10 +3618,13 @@ interface Props {
   webglFallbackNode?: ReactNode;
   webglRecoveringNode?: ReactNode;
   onWebglFailure?: (failed: boolean) => void;
+  onWebglRecovered?: (elapsedMs: number) => void;
+  onFirstFrameRendered?: () => void;
   onWebglLifecycleChange?: (state: {
     phase: WebglLifecyclePhase;
     attempt: number;
     maxAttempts: number;
+    reason?: "webgl_context_lost" | "webgl_unavailable" | "render_crash";
   }) => void;
   initialCameraPose?: SceneCameraPose | null;
   sceneIdentityKey?: string | null;
@@ -4793,7 +4875,7 @@ export function Scene3DWorkspace({
   shellShown = true, planeShown = true, sectionShown = true, axesShown = false,
   shellOpacityPct, planeOpacityPct,
   rightAnglesShown = true, dashedHiddenShown = true,
-  webglFallbackNode, webglRecoveringNode, onWebglFailure, onWebglLifecycleChange,
+  webglFallbackNode, webglRecoveringNode, onWebglFailure, onWebglRecovered, onFirstFrameRendered, onWebglLifecycleChange,
   initialCameraPose, sceneIdentityKey = null, onCameraPoseChange,
   relationHighlightIds = null,
   locateRequest = null,
@@ -4803,6 +4885,8 @@ export function Scene3DWorkspace({
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<THREE.Group | null>(null);
+  const netDayRef = useRef<THREE.Group | null>(null);
+  const lastNetDaySceneKeyRef = useRef<string | null>(sceneIdentityKey);
   const veRef = useRef<(() => void) | null>(null);
   const commitRenderDirtyRef = useRef(false);
   const scheduleCommitRender = () => {
@@ -4818,12 +4902,17 @@ export function Scene3DWorkspace({
   onCameraPoseChangeRef.current = onCameraPoseChange;
   const onWebglFailureRef = useRef(onWebglFailure);
   onWebglFailureRef.current = onWebglFailure;
+  const onWebglRecoveredRef = useRef(onWebglRecovered);
+  onWebglRecoveredRef.current = onWebglRecovered;
+  const onFirstFrameRenderedRef = useRef(onFirstFrameRendered);
+  onFirstFrameRenderedRef.current = onFirstFrameRendered;
   const onWebglLifecycleChangeRef = useRef(onWebglLifecycleChange);
   onWebglLifecycleChangeRef.current = onWebglLifecycleChange;
   const lastEmittedLifecycleRef = useRef<{
     phase: WebglLifecyclePhase;
     attempt: number;
     maxAttempts: number;
+    reason?: "webgl_context_lost" | "webgl_unavailable" | "render_crash";
   } | null>(null);
   const onLocateFeedbackRef = useRef(onLocateFeedback);
   onLocateFeedbackRef.current = onLocateFeedback;
@@ -4891,6 +4980,9 @@ export function Scene3DWorkspace({
   const webglRestoreCountRef = useRef(0);
   const webglInitRetryCountRef = useRef(0);
   const webglTerminalLatchedRef = useRef(false);
+  const webglFailureReasonRef = useRef<"webgl_context_lost" | "webgl_unavailable" | "render_crash">("webgl_context_lost");
+  const recoveryStartedAtRef = useRef<number | null>(null);
+  const pendingRecoveredElapsedRef = useRef<number | null>(null);
   const recoveringSceneRef = useRef<Scene3D | null>(null);
   const prevSceneForRecoveryRef = useRef(scene);
   const webglFailed = webglPhase === "failed";
@@ -4904,6 +4996,9 @@ export function Scene3DWorkspace({
     prevSceneForRecoveryRef.current = scene;
     webglRestoreCountRef.current = 0;
     webglInitRetryCountRef.current = 0;
+    webglFailureReasonRef.current = "webgl_context_lost";
+    recoveryStartedAtRef.current = null;
+    pendingRecoveredElapsedRef.current = null;
     if (
       webglPhase !== "healthy" ||
       webglTerminalLatchedRef.current ||
@@ -4919,16 +5014,15 @@ export function Scene3DWorkspace({
     onWebglFailureRef.current?.(webglFailed);
   }, [webglFailed]);
   useEffect(() => {
-    const attempt =
-      webglPhase === "recovering"
-        ? Math.max(webglRestoreCountRef.current, webglInitRetryCountRef.current)
-        : webglRestoreCountRef.current;
+    const attempt = Math.max(webglRestoreCountRef.current, webglInitRetryCountRef.current);
+    const reason = webglFailureReasonRef.current;
     const prev = lastEmittedLifecycleRef.current;
     if (
       prev &&
       prev.phase === webglPhase &&
       prev.attempt === attempt &&
-      prev.maxAttempts === MAX_WEBGL_AUTO_RESTORES
+      prev.maxAttempts === MAX_WEBGL_AUTO_RESTORES &&
+      prev.reason === reason
     ) {
       return;
     }
@@ -4936,6 +5030,7 @@ export function Scene3DWorkspace({
       phase: webglPhase,
       attempt,
       maxAttempts: MAX_WEBGL_AUTO_RESTORES,
+      reason,
     };
     lastEmittedLifecycleRef.current = next;
     onWebglLifecycleChangeRef.current?.(next);
@@ -5329,9 +5424,22 @@ export function Scene3DWorkspace({
     if (!container) return;
     const acquired = acquireSceneWebGLRenderer();
     if (!acquired) {
+      if (!isBrowserWebGLSupported()) {
+        recoveringSceneRef.current = null;
+        webglFailureReasonRef.current = "webgl_unavailable";
+        recoveryStartedAtRef.current = null;
+        pendingRecoveredElapsedRef.current = null;
+        webglTerminalLatchedRef.current = true;
+        setWebglPhase("failed");
+        return;
+      }
       const hidden = typeof document !== "undefined" && document.visibilityState === "hidden";
       if (webglInitRetryCountRef.current < MAX_WEBGL_AUTO_RESTORES && !hidden) {
         webglInitRetryCountRef.current += 1;
+        webglFailureReasonRef.current = "webgl_context_lost";
+        if (recoveryStartedAtRef.current === null) {
+          recoveryStartedAtRef.current = Date.now();
+        }
         const retryScene = sceneRef.current;
         recoveringSceneRef.current = retryScene;
         setWebglPhase("recovering");
@@ -5346,17 +5454,26 @@ export function Scene3DWorkspace({
         };
       }
       recoveringSceneRef.current = null;
+      webglFailureReasonRef.current = "webgl_context_lost";
+      recoveryStartedAtRef.current = null;
+      pendingRecoveredElapsedRef.current = null;
       webglTerminalLatchedRef.current = true;
       setWebglPhase("failed");
       return;
     }
     recoveringSceneRef.current = null;
-    if (webglInitRetryCountRef.current > 0) {
+    if (recoveryStartedAtRef.current !== null) {
+      pendingRecoveredElapsedRef.current = Math.max(0, Date.now() - recoveryStartedAtRef.current);
+      recoveryStartedAtRef.current = null;
+    }
+    if (webglInitRetryCountRef.current > 0 || webglPhase !== "healthy") {
       webglInitRetryCountRef.current = 0;
       setWebglPhase("healthy");
     }
     const { renderer, pooled: isPooledRenderer } = acquired;
     let contextLostObserved = false;
+    let notifiedFirstFrame = false;
+    let renderCrashRetryTimer: ReturnType<typeof setTimeout> | null = null;
     const scene3 = new THREE.Scene();
     const cam = new THREE.PerspectiveCamera(50, 1, 0.1, 200);
     /* ─── TRỤC LÊN LÀ Z, VÀ PHẢI ĐẶT TRƯỚC `OrbitControls` ─────────────────
@@ -5404,8 +5521,11 @@ export function Scene3DWorkspace({
     const netDay = new THREE.Group();
     netDay.name = "net_day_man_hinh";
     scene3.add(netDay);
+    netDayRef.current = netDay;
 
+    container.appendChild(renderer.domElement);
     const dieuKhien = new OrbitControls(cam, renderer.domElement);
+    const controlsRoot = renderer.domElement.getRootNode();
     dieuKhien.enableDamping = true;
     dieuKhien.dampingFactor = 0.08;
     dieuKhien.screenSpacePanning = true;
@@ -5420,7 +5540,6 @@ export function Scene3DWorkspace({
     dieuKhien.maxAzimuthAngle = Infinity;
     dieuKhien.minPolarAngle = 0.005;
     dieuKhien.maxPolarAngle = Math.PI - 0.005;
-    container.appendChild(renderer.domElement);
 
     let song = true;
     let restoreTimeoutId: ReturnType<typeof setTimeout> | null = null;
@@ -5479,12 +5598,30 @@ export function Scene3DWorkspace({
         clearTimeout(restoreTimeoutId);
         restoreTimeoutId = null;
       }
+      if (renderCrashRetryTimer !== null) {
+        clearTimeout(renderCrashRetryTimer);
+        renderCrashRetryTimer = null;
+      }
       if (typeof document !== "undefined" && document.visibilityState === "hidden") {
         return;
       }
       restoreTimeoutId = setTimeout(() => {
         restoreTimeoutId = null;
         awaitingContextRestore = false;
+        const isHidden = typeof document !== "undefined" && document.visibilityState === "hidden";
+        if (
+          !webglTerminalLatchedRef.current
+          && webglRestoreCountRef.current < MAX_WEBGL_AUTO_RESTORES
+          && !isHidden
+        ) {
+          webglRestoreCountRef.current += 1;
+          discardSharedWebGLRenderer();
+          setWebglEpoch((n) => n + 1);
+          return;
+        }
+        webglFailureReasonRef.current = "webgl_context_lost";
+        recoveryStartedAtRef.current = null;
+        pendingRecoveredElapsedRef.current = null;
         webglTerminalLatchedRef.current = true;
         setWebglPhase("failed");
       }, WEBGL_RESTORE_TIMEOUT_MS);
@@ -5569,6 +5706,7 @@ export function Scene3DWorkspace({
         disposeScene3DObject(group);
       }
       const isHidden = typeof document !== "undefined" && document.visibilityState === "hidden";
+      webglFailureReasonRef.current = "webgl_context_lost";
       if (
         webglTerminalLatchedRef.current
         || webglRestoreCountRef.current >= MAX_WEBGL_AUTO_RESTORES
@@ -5576,12 +5714,17 @@ export function Scene3DWorkspace({
       ) {
         awaitingContextRestore = false;
         recoveringSceneRef.current = null;
+        recoveryStartedAtRef.current = null;
+        pendingRecoveredElapsedRef.current = null;
         webglTerminalLatchedRef.current = true;
         setWebglPhase("failed");
         return;
       }
       awaitingContextRestore = true;
       recoveringSceneRef.current = sceneRef.current;
+      if (recoveryStartedAtRef.current === null) {
+        recoveryStartedAtRef.current = Date.now();
+      }
       setWebglPhase("recovering");
       armRestoreTimeout();
     };
@@ -5592,12 +5735,20 @@ export function Scene3DWorkspace({
         clearTimeout(restoreTimeoutId);
         restoreTimeoutId = null;
       }
+      if (renderCrashRetryTimer !== null) {
+        clearTimeout(renderCrashRetryTimer);
+        renderCrashRetryTimer = null;
+      }
       if (webglTerminalLatchedRef.current || webglRestoreCountRef.current >= MAX_WEBGL_AUTO_RESTORES) {
         webglTerminalLatchedRef.current = true;
         setWebglPhase("failed");
         return;
       }
       webglRestoreCountRef.current += 1;
+      if (recoveryStartedAtRef.current !== null) {
+        pendingRecoveredElapsedRef.current = Math.max(0, Date.now() - recoveryStartedAtRef.current);
+        recoveryStartedAtRef.current = null;
+      }
       setWebglPhase("healthy");
       setWebglEpoch((n) => n + 1);
     };
@@ -6585,28 +6736,87 @@ export function Scene3DWorkspace({
       }
       const anTam = [...fatSummary.sourceLines, ...fatSummary.sourceRimObjects];
       for (const l of anTam) l.visible = false;
-      renderer.render(scene3, cam);
-      if (typeof window !== "undefined") {
-        let meshCount = 0;
-        let lineCount = 0;
-        scene3.traverse((node) => {
-          if ((node as THREE.Mesh).isMesh) meshCount += 1;
-          if ((node as THREE.Line).isLine) lineCount += 1;
-        });
-        (window as any).__geo3d_runtime_metrics = {
-          topLevelObjects: goc.children.length,
-          meshCount,
-          lineCount,
-          geometries: renderer.info?.memory?.geometries ?? 0,
-          textures: renderer.info?.memory?.textures ?? 0,
-          renderCalls: renderer.info?.render?.calls ?? 0,
-          renderTriangles: renderer.info?.render?.triangles ?? 0,
-        };
+      try {
+        renderer.render(scene3, cam);
+        if (typeof window !== "undefined") {
+          let meshCount = 0;
+          let lineCount = 0;
+          scene3.traverse((node) => {
+            if ((node as THREE.Mesh).isMesh) meshCount += 1;
+            if ((node as THREE.Line).isLine) lineCount += 1;
+          });
+          (window as any).__geo3d_runtime_metrics = {
+            topLevelObjects: goc.children.length,
+            meshCount,
+            lineCount,
+            geometries: renderer.info?.memory?.geometries ?? 0,
+            textures: renderer.info?.memory?.textures ?? 0,
+            renderCalls: renderer.info?.render?.calls ?? 0,
+            renderTriangles: renderer.info?.render?.triangles ?? 0,
+          };
+        }
+      } catch (renderErr) {
+        undoHover();
+        for (const l of anTam) l.visible = true;
+        if (warmGroup) scene3.remove(warmGroup);
+        // eslint-disable-next-line no-console
+        console.error("[Scene3DWorkspace:render]", renderErr);
+        song = false;
+        contextLostObserved = true;
+        if (rafId !== 0) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        webglFailureReasonRef.current = "render_crash";
+        const isHiddenNow = typeof document !== "undefined" && document.visibilityState === "hidden";
+        if (
+          !webglTerminalLatchedRef.current
+          && webglRestoreCountRef.current < MAX_WEBGL_AUTO_RESTORES
+          && !isHiddenNow
+        ) {
+          webglRestoreCountRef.current += 1;
+          if (recoveryStartedAtRef.current === null) {
+            recoveryStartedAtRef.current = Date.now();
+          }
+          recoveringSceneRef.current = sceneRef.current;
+          setWebglPhase("recovering");
+          const retryScene = sceneRef.current;
+          if (renderCrashRetryTimer === null) {
+            renderCrashRetryTimer = setTimeout(() => {
+              renderCrashRetryTimer = null;
+              const hiddenLater = typeof document !== "undefined" && document.visibilityState === "hidden";
+              if (!webglTerminalLatchedRef.current && !hiddenLater && sceneRef.current === retryScene) {
+                setWebglEpoch((n) => n + 1);
+              }
+            }, 180);
+          }
+        } else {
+          recoveringSceneRef.current = null;
+          recoveryStartedAtRef.current = null;
+          pendingRecoveredElapsedRef.current = null;
+          webglTerminalLatchedRef.current = true;
+          setWebglPhase("failed");
+        }
+        return false;
       }
       undoHover();
       for (const l of anTam) l.visible = true;
       if (warmGroup) scene3.remove(warmGroup);
       chieuNhan();
+      if (typeof window !== "undefined") {
+        (window as any).__geo3d_render_frame_seq =
+          ((window as any).__geo3d_render_frame_seq ?? 0) + 1;
+        (window as any).__geo3d_render_settled = !isAnimationActive(controlsMoved);
+      }
+      if (!notifiedFirstFrame) {
+        notifiedFirstFrame = true;
+        onFirstFrameRenderedRef.current?.();
+      }
+      if (pendingRecoveredElapsedRef.current !== null) {
+        const recoveredElapsedMs = pendingRecoveredElapsedRef.current;
+        pendingRecoveredElapsedRef.current = null;
+        onWebglRecoveredRef.current?.(recoveredElapsedMs);
+      }
       return controlsMoved;
     };
     const vong = () => {
@@ -6682,6 +6892,7 @@ export function Scene3DWorkspace({
         const outCanvas = document.createElement("canvas");
         outCanvas.width = targetW;
         outCanvas.height = targetH;
+        let cropCanvas: HTMLCanvasElement | null = null;
         try {
           const ctx = outCanvas.getContext("2d");
           if (!ctx) {
@@ -6780,9 +6991,90 @@ export function Scene3DWorkspace({
           paintLayer(nhanMpRef.current);
           paintLayer(soDoRef.current);
 
-          const dataUrl = outCanvas.toDataURL("image/png");
+          let finalCanvas: HTMLCanvasElement = outCanvas;
+          let finalW = targetW;
+          let finalH = targetH;
+
+          if (opts?.trimWhitespace) {
+            try {
+              const imgData = ctx.getImageData(0, 0, targetW, targetH);
+              const { data } = imgData;
+              const bgR = data[0] ?? 255;
+              const bgG = data[1] ?? 255;
+              const bgB = data[2] ?? 255;
+              const diffThreshold = 12;
+
+              let minX = targetW;
+              let minY = targetH;
+              let maxX = -1;
+              let maxY = -1;
+
+              for (let y = 0; y < targetH; y += 1) {
+                const rowOffset = y * targetW * 4;
+                for (let x = 0; x < targetW; x += 1) {
+                  const idx = rowOffset + x * 4;
+                  const a = data[idx + 3] ?? 255;
+                  if (a <= 8) continue;
+                  const dr = Math.abs((data[idx] ?? bgR) - bgR);
+                  const dg = Math.abs((data[idx + 1] ?? bgG) - bgG);
+                  const db = Math.abs((data[idx + 2] ?? bgB) - bgB);
+                  if (dr > diffThreshold || dg > diffThreshold || db > diffThreshold) {
+                    if (x < minX) minX = x;
+                    if (x > maxX) maxX = x;
+                    if (y < minY) minY = y;
+                    if (y > maxY) maxY = y;
+                  }
+                }
+              }
+
+              if (maxX > minX && maxY > minY) {
+                const srcX = Math.max(0, minX - 2);
+                const srcY = Math.max(0, minY - 2);
+                const srcR = Math.min(targetW, maxX + 3);
+                const srcB = Math.min(targetH, maxY + 3);
+                const srcCropW = srcR - srcX;
+                const srcCropH = srcB - srcY;
+                if (srcCropW >= 16 && srcCropH >= 16) {
+                  const pad =
+                    typeof opts.trimPaddingPx === "number" && Number.isFinite(opts.trimPaddingPx)
+                      ? Math.max(8, Math.round(opts.trimPaddingPx))
+                      : Math.max(22, Math.min(40, Math.round(Math.max(srcCropW, srcCropH) * 0.05)));
+                  const cropW = srcCropW + pad * 2;
+                  const cropH = srcCropH + pad * 2;
+                  if (cropW < targetW - 8 || cropH < targetH - 8) {
+                    cropCanvas = document.createElement("canvas");
+                    cropCanvas.width = cropW;
+                    cropCanvas.height = cropH;
+                    const cropCtx = cropCanvas.getContext("2d");
+                    if (cropCtx) {
+                      cropCtx.fillStyle = `rgb(${bgR}, ${bgG}, ${bgB})`;
+                      cropCtx.fillRect(0, 0, cropW, cropH);
+                      cropCtx.drawImage(
+                        outCanvas,
+                        srcX,
+                        srcY,
+                        srcCropW,
+                        srcCropH,
+                        pad,
+                        pad,
+                        srcCropW,
+                        srcCropH,
+                      );
+                      finalCanvas = cropCanvas;
+                      finalW = cropW;
+                      finalH = cropH;
+                    }
+                  }
+                }
+              }
+            } catch {
+              // Fallback cleanly to uncropped canvas on readback failure
+            }
+          }
+
+          const dataUrl = finalCanvas.toDataURL("image/png");
           const blob = await new Promise<Blob>((resolve, reject) => {
-            outCanvas.toBlob((b) => {
+            finalCanvas.toBlob((b) => {
               if (b) {
                 resolve(b);
                 return;
@@ -6803,13 +7095,17 @@ export function Scene3DWorkspace({
           return {
             blob,
             dataUrl,
-            width: targetW,
-            height: targetH,
+            width: finalW,
+            height: finalH,
             mimeType: "image/png",
           };
         } finally {
           outCanvas.width = 0;
           outCanvas.height = 0;
+          if (cropCanvas) {
+            cropCanvas.width = 0;
+            cropCanvas.height = 0;
+          }
         }
       },
     };
@@ -6946,18 +7242,25 @@ export function Scene3DWorkspace({
       const { infoTam, diem } = tinhTamVaDiemCanh();
       if (!infoTam || diem.length === 0) return;
       cam.updateMatrixWorld(true);
+      const w = Math.max(1, renderer.domElement.clientWidth || container.clientWidth || 640);
+      const h = Math.max(1, renderer.domElement.clientHeight || container.clientHeight || 420);
+      const cRect = container.getBoundingClientRect();
+      const paEl = typeof document !== "undefined" ? document.getElementById("playback-pa-box") : null;
+      const paRect = paEl?.getBoundingClientRect();
+      const paTopRel =
+        paRect && paRect.height > 0 && cRect.height > 0 ? paRect.top - cRect.top : null;
       const tmp = new THREE.Vector3();
-      let maxAbsNdc = 0;
+      const projectedNdcPts: { x: number; y: number }[] = [];
       for (const p of diem) {
         tmp.set(p[0], p[1], p[2]).project(cam);
         if (tmp.z < 1 && Number.isFinite(tmp.x) && Number.isFinite(tmp.y)) {
-          maxAbsNdc = Math.max(maxAbsNdc, Math.abs(tmp.x), Math.abs(tmp.y));
+          projectedNdcPts.push({ x: tmp.x, y: tmp.y });
         }
       }
-      if (maxAbsNdc <= 0.96) return;
+      const scale = tinhHeSoThuNhoKhungKhiTran(projectedNdcPts, { width: w, height: h, paTopRel });
+      if (scale <= 1.001) return;
       const ray = cam.position.clone().sub(dieuKhien.target);
       if (ray.lengthSq() <= 1e-8) return;
-      const scale = Math.min(1.6, Math.max(1.02, maxAbsNdc / 0.92));
       dangDatKhungTuDong = true;
       try {
         cam.position.copy(dieuKhien.target).addScaledVector(ray, scale);
@@ -7545,6 +7848,10 @@ export function Scene3DWorkspace({
         clearTimeout(restoreTimeoutId);
         restoreTimeoutId = null;
       }
+      if (renderCrashRetryTimer !== null) {
+        clearTimeout(renderCrashRetryTimer);
+        renderCrashRetryTimer = null;
+      }
       if (typeof document !== "undefined") {
         document.removeEventListener("visibilitychange", xuLyDoiTrangThaiTab);
       }
@@ -7570,11 +7877,25 @@ export function Scene3DWorkspace({
       window.removeEventListener("resize", xuLyDoiCoKhung);
       roKhung?.disconnect();
       moPanel?.disconnect();
+      const ctrlAny = dieuKhien as OrbitControls & {
+        _interceptControlDown?: EventListenerOrEventListenerObject;
+        _interceptControlUp?: EventListenerOrEventListenerObject;
+      };
+      const curControlsRoot = renderer.domElement.getRootNode();
       dieuKhien.dispose();
+      if (curControlsRoot !== controlsRoot) {
+        if (ctrlAny._interceptControlDown) {
+          controlsRoot.removeEventListener("keydown", ctrlAny._interceptControlDown, { capture: true });
+        }
+        if (ctrlAny._interceptControlUp) {
+          controlsRoot.removeEventListener("keyup", ctrlAny._interceptControlUp, { capture: true });
+        }
+      }
       const warmHold = scene3.userData.warmHoldGroup as THREE.Group | undefined;
       if (warmHold) disposeScene3DObject(warmHold);
       for (const group of [goc, nhanChung, luoi, truc, netDay]) disposeScene3DObject(group);
       trucRef.current = null;
+      netDayRef.current = null;
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
       }
@@ -7643,6 +7964,10 @@ export function Scene3DWorkspace({
           "__geo3d_relation_highlight_ids",
           "__geo3d_locate_state",
           "__geo3d_runtime_metrics",
+          "__geo3d_render_frame_seq",
+          "__geo3d_render_settled",
+          "__geo3d_certified_right_angle_ids",
+          "__geo3d_step_goal",
         ]) {
           delete (window as any)[k];
         }
@@ -7861,6 +8186,14 @@ export function Scene3DWorkspace({
   useEffect(() => {
     const goc = rootRef.current;
     if (!goc) return;
+    if (lastNetDaySceneKeyRef.current !== sceneIdentityKey && netDayRef.current) {
+      disposeScene3DObject(netDayRef.current);
+      for (const con of [...netDayRef.current.children]) {
+        netDayRef.current.remove(con);
+      }
+      netDayRef.current.userData = {};
+      lastNetDaySceneKeyRef.current = sceneIdentityKey;
+    }
     goc.quaternion.copy(qHienThi);
     nhanChungRef.current?.quaternion.copy(qHienThi);
     goc.userData.spanPoolsWarmed = false;
@@ -9003,7 +9336,9 @@ export function Scene3DWorkspace({
   return (
     <div className="geo3d" data-webgl-phase={webglPhase}>
       {webglPhase === "failed" ? (
-        webglFallbackNode ?? <p className="geo3d-fallback">{GEOMETRY_WEBGL_FALLBACK}</p>
+        <div className="geo3d-recovery-center-wrap">
+          {webglFallbackNode ?? <p className="geo3d-fallback">{GEOMETRY_WEBGL_FALLBACK}</p>}
+        </div>
       ) : (
         <>
           <div
@@ -9105,7 +9440,7 @@ export function Scene3DWorkspace({
             <div className="geo3d-recovering-overlay">
               {webglRecoveringNode ?? (
                 <p className="geo3d-fallback" role="status" aria-live="polite">
-                  Đang khôi phục mô phỏng
+                  Đang khôi phục mô hình 3D…
                 </p>
               )}
             </div>

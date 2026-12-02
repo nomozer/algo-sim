@@ -109,6 +109,7 @@ export function SharedSimulationView() {
       sharedMeta={{
         shareId: record.shareId,
         stepOverrides: snap.stepOverrides,
+        cameraPose: snap.presentation?.cameraPose ?? null,
       }}
     />
   );

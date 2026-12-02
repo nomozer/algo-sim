@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useAuthStore } from "../state/auth";
+import { usePersonalLibraryStore } from "../state/library";
 import { useAppStore } from "../state/store";
 import { useToastStore } from "./TopNav";
 import { IconAxoLogo } from "./icons";
 import { AuthGeometryBackdrop, type AuthGeometryVariant } from "./GeometricIllustrations";
 import {
-  applyIntendedDestination,
   clearIntendedDestination,
-  consumeIntendedDestination,
-  restoreSavedDraftIfEmpty,
+  executePostAuthRestorationAndPendingSave,
 } from "./landing/landing-geometry-data";
 import { AuthInfoIcon, AuthInlineAlertIcon, PwToggleButton } from "./auth-shared";
 import { VerificationCodeInput, type OtpInputStatus } from "./VerificationCodeInput";
@@ -139,7 +138,7 @@ export function AuthPageView({
   const [tokenFromLink] = useState(() =>
     Boolean(initialResetToken !== undefined ? initialResetToken : readQueryToken("reset_token")),
   );
-  const [verifyToken] = useState(() => (mode === "verify" ? readQueryToken("token") : ""));
+  const [verifyToken, setVerifyToken] = useState(() => (mode === "verify" ? readQueryToken("token") : ""));
   const [activateToken] = useState(() => (mode === "activate" ? readQueryToken("token") : ""));
   const [activatePw, setActivatePw] = useState("");
   const [activatePwConfirm, setActivatePwConfirm] = useState("");
@@ -342,21 +341,7 @@ export function AuthPageView({
         setView("verify");
         return;
       }
-      const pending = consumeIntendedDestination();
-      if (pending) {
-        applyIntendedDestination(pending, currentUser);
-      } else {
-        const curView = useAppStore.getState().view;
-        if (curView === "login" || curView === "register") {
-          if (currentUser.role === "admin") {
-            setView("admin");
-          } else {
-            useAppStore.getState().setGuestEnteredApp(true);
-            goHome();
-            restoreSavedDraftIfEmpty();
-          }
-        }
-      }
+      void executePostAuthRestorationAndPendingSave(currentUser);
     } else if (currentErr) {
       setLoginBanner({ tone: "warn", text: currentErr });
     }
@@ -423,17 +408,7 @@ export function AuthPageView({
         setView("verify");
         return;
       }
-      const pending = consumeIntendedDestination();
-      if (pending) {
-        applyIntendedDestination(pending, currentUser);
-      } else {
-        const curView = useAppStore.getState().view;
-        if (curView === "login" || curView === "register") {
-          useAppStore.getState().setGuestEnteredApp(true);
-          goHome();
-          restoreSavedDraftIfEmpty();
-        }
-      }
+      void executePostAuthRestorationAndPendingSave(currentUser);
     } else if (ok && !currentUser) {
       setRegPw("");
       setRegPwConfirm("");
@@ -569,10 +544,12 @@ export function AuthPageView({
       return;
     }
     setResetErrors({});
-    const targetEmail = (emailOverride ?? authResetEmail) || undefined;
+    const targetEmail =
+      (emailOverride ?? (tokenFromLink ? undefined : authResetEmail)) || undefined;
     const res = await resetPassword(cleanToken, resetPw, targetEmail);
     if (res.ok) {
       const wasForcedChange = Boolean(useAuthStore.getState().user?.mustChangePassword);
+      setAuthResetEmail("");
       setResetToken("");
       setResetPw("");
       setResetPwConfirm("");
@@ -618,8 +595,14 @@ export function AuthPageView({
 
   const handleAuthBrandExit = () => {
     clearError();
-    if (!useAuthStore.getState().user) {
+    const curUser = useAuthStore.getState().user;
+    if (curUser?.mustChangePassword) {
+      return;
+    }
+    if (!curUser) {
       clearIntendedDestination();
+      usePersonalLibraryStore.getState().setPendingAuthSave(null);
+      useAppStore.getState().setPendingOpenShareDialog(false);
       useAppStore.getState().setGuestEnteredApp(false);
       useAppStore.getState().openLanding();
       return;
@@ -1354,21 +1337,17 @@ export function AuthPageView({
   }
 
   if (mode === "verify") {
-    const continueAfterVerify = () => {
+    const continueAfterVerify = (allowDeferred = false) => {
       const current = useAuthStore.getState().user;
       if (!current) {
         setView("login");
-      } else if (current.role === "admin") {
-        setView("admin");
       } else {
-        const pending = consumeIntendedDestination();
-        if (pending) {
-          applyIntendedDestination(pending, current);
-        } else {
-          useAppStore.getState().setGuestEnteredApp(true);
-          goHome();
-          restoreSavedDraftIfEmpty();
+        if (allowDeferred) {
+          useAuthStore.setState({ lastVerificationStatus: null });
         }
+        void executePostAuthRestorationAndPendingSave(current, {
+          allowDeferredVerify: allowDeferred,
+        });
       }
     };
     const handleVerifyLink = async () => {
@@ -1433,6 +1412,9 @@ export function AuthPageView({
       setVerifyResetTrigger((c) => c + 1);
       const res = await resendVerification();
       if (res.status === "queued") {
+        setVerifyToken("");
+        setVerifyState("idle");
+        setVerifyMessage("");
         setVerifyCooldown(60);
         setResendNote(null);
         requestAnimationFrame(() => focusById("verify-otp-input"));
@@ -1483,7 +1465,7 @@ export function AuthPageView({
                   <div className="auth-feedback-banner neutral visible" id="verify-success-banner" role="status">
                     <span>Xác minh thành công. Bạn có thể dùng email này để khôi phục mật khẩu khi cần.</span>
                   </div>
-                  <button type="button" className="btn-auth-submit" id="btn-verify-continue" onClick={continueAfterVerify}>
+                  <button type="button" className="btn-auth-submit" id="btn-verify-continue" onClick={() => continueAfterVerify(true)}>
                     <span>{user ? "Tiếp tục vào Axo" : "Đăng nhập"}</span>
                   </button>
                 </>
@@ -1565,7 +1547,7 @@ export function AuthPageView({
                       type="button"
                       className="btn-text-link"
                       id="btn-verify-continue"
-                      onClick={continueAfterVerify}
+                      onClick={() => continueAfterVerify(true)}
                     >
                       Để sau, tiếp tục vào Axo →
                     </button>
@@ -1607,7 +1589,7 @@ export function AuthPageView({
                       </span>
                     </button>
                   ) : (
-                    <button type="button" className="btn-auth-submit" id="btn-verify-continue" onClick={continueAfterVerify}>
+                    <button type="button" className="btn-auth-submit" id="btn-verify-continue" onClick={() => continueAfterVerify(true)}>
                       <span>{user ? "Tiếp tục vào Axo" : "Đăng nhập"}</span>
                     </button>
                   )}

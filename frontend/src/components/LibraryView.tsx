@@ -5,14 +5,26 @@ import {
   LIBRARY_CATEGORY_ORDER,
   problemTextForSample,
   publicCatalogMeta,
+  sampleMetaById,
+  resolveSampleMetaByRouteToken,
   type LibraryCategory,
   type SampleCatalogMeta,
 } from "../data/sample-catalog-meta";
 import { preloadSampleGroup } from "../data/sample-loader";
-import type { Domain } from "../simulations/types";
+import type { Domain, SimulationEnvelope } from "../simulations/types";
+import { useAuthStore } from "../state/auth";
+import { triggerAuthRouteRedirect } from "../state/auth-navigation-context";
+import { historyStore } from "../state/history";
+import {
+  usePersonalLibraryStore,
+  type SavedSimulationItem,
+} from "../state/library";
 import { resolveEffectiveWorkspaceTabs, useAppStore } from "../state/store";
 import { findMatchingOpenSimulationTab } from "../state/workspace-tab-identity";
 import { CatalogSamplePreview } from "./CatalogSamplePreview";
+import { IconLibrary, IconUnlink } from "./icons";
+import { IconBookmarkAction } from "./management-menu-utils";
+import { useToastStore } from "./TopNav";
 import { WorkspaceTabBar } from "./WorkspaceTabBar";
 import { GeometryFamilyIcon, normalizeGeometryFamily } from "./geometry2d/family-icons";
 
@@ -59,19 +71,46 @@ export function LibraryView({
   initialSearch,
   initialCategory,
   initialCategoryMenuOpen = false,
+  initialTab,
 }: {
   initialSearch?: string;
   initialCategory?: LibraryCategory;
   initialCategoryMenuOpen?: boolean;
+  initialTab?: "samples" | "saved";
 } = {}) {
   const openSampleById = useAppStore((s) => s.openSampleById);
   const activateWorkspaceTab = useAppStore((s) => s.activateWorkspaceTab);
+  const loadEnvelope = useAppStore((s) => s.loadEnvelope);
+  const goToStep = useAppStore((s) => s.goToStep);
+  const setVisualMode = useAppStore((s) => s.setVisualMode);
+  const openSharedSnapshot = useAppStore((s) => s.openSharedSnapshot);
   const libraryTabOpen = useAppStore((s) => s.libraryTabOpen);
   const libraryUiState = useAppStore((s) => s.libraryUiState);
   const setLibraryUiState = useAppStore((s) => s.setLibraryUiState);
+
+  const authUser = useAuthStore((s) => s.user);
+  const savedItems = usePersonalLibraryStore((s) => s.items);
+  const savedStatus = usePersonalLibraryStore((s) => s.status);
+  const savedHasFetched = usePersonalLibraryStore((s) => s.hasFetched);
+  const savedErrorMessage = usePersonalLibraryStore((s) => s.errorMessage);
+  const fetchSavedLibrary = usePersonalLibraryStore((s) => s.fetchSavedLibrary);
+  const unsaveById = usePersonalLibraryStore((s) => s.unsaveById);
+  const openSavedSimulation = usePersonalLibraryStore((s) => s.openSavedSimulation);
+  const setPendingAuthSave = usePersonalLibraryStore((s) => s.setPendingAuthSave);
+  const pendingLibraryKeys = usePersonalLibraryStore((s) => s.pendingKeys);
+
+  const [activeLibTab, setActiveLibTabState] = useState<"samples" | "saved">(
+    () => initialTab ?? libraryUiState.activeTab ?? "samples",
+  );
+  const setActiveLibTab = (next: "samples" | "saved") => {
+    setActiveLibTabState(next);
+    setLibraryUiState({ activeTab: next });
+  };
+  const [openingSavedId, setOpeningSavedId] = useState<number | null>(null);
   const [query, setQueryState] = useState<string>(
     initialSearch !== undefined ? initialSearch : libraryUiState.search,
   );
+  const [savedQuery, setSavedQuery] = useState<string>("");
   const [activeCat, setActiveCatState] = useState<LibraryCategory>(
     initialCategory !== undefined
       ? initialCategory
@@ -80,6 +119,23 @@ export function LibraryView({
   const [menuOpen, setMenuOpen] = useState(initialCategoryMenuOpen);
   const dropdownWrapRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const samplesTabRef = useRef<HTMLButtonElement>(null);
+  const savedTabRef = useRef<HTMLButtonElement>(null);
+  const pendingTabFocusRef = useRef<"samples" | "saved" | null>(null);
+
+  useEffect(() => {
+    if (pendingTabFocusRef.current === activeLibTab) {
+      pendingTabFocusRef.current = null;
+      const target = activeLibTab === "samples" ? samplesTabRef.current : savedTabRef.current;
+      target?.focus();
+    }
+  }, [activeLibTab]);
+
+  useEffect(() => {
+    if (initialTab === undefined && activeLibTab !== libraryUiState.activeTab) {
+      setActiveLibTabState(libraryUiState.activeTab);
+    }
+  }, [initialTab, libraryUiState.activeTab]);
 
   useEffect(() => {
     if (initialSearch === undefined && query !== libraryUiState.search) {
@@ -194,6 +250,8 @@ export function LibraryView({
 
   const trimmedQuery = query.trim();
   const normalizedQuery = trimmedQuery.toLowerCase();
+  const trimmedSavedQuery = savedQuery.trim();
+  const normalizedSavedQuery = trimmedSavedQuery.toLowerCase();
 
   const matchesQuery = (entry: SampleCatalogMeta): boolean => {
     if (!normalizedQuery) return true;
@@ -215,7 +273,160 @@ export function LibraryView({
     return catMatch && matchesQuery(entry);
   });
 
+  useEffect(() => {
+    if (activeLibTab === "saved" && authUser && savedStatus !== "loading") {
+      void fetchSavedLibrary({ silent: savedStatus === "ready" });
+    }
+  }, [activeLibTab, authUser?.id]);
+
   const activeCatName = activeCat === "all" ? "Tất cả" : activeCat;
+
+  const filteredSavedItems = useMemo(() => {
+    if (!normalizedSavedQuery) return savedItems;
+    return savedItems.filter((item) => {
+      if (item.availability !== "available") return false;
+      const sourceLabel =
+        item.sourceKind === "shared_link"
+          ? "được chia sẻ"
+          : item.sourceKind === "public_sample"
+            ? "bài mẫu"
+            : "cá nhân";
+      return `${item.title} ${sourceLabel}`.toLowerCase().includes(normalizedSavedQuery);
+    });
+  }, [savedItems, normalizedSavedQuery]);
+
+  const showLibraryToolbar =
+    activeLibTab === "samples" ||
+    (Boolean(authUser) && savedStatus === "ready" && savedItems.length > 0);
+  const activeQuery = activeLibTab === "saved" ? savedQuery : query;
+  const activeTrimmedQuery = activeLibTab === "saved" ? trimmedSavedQuery : trimmedQuery;
+  const setActiveQuery = activeLibTab === "saved" ? setSavedQuery : setQuery;
+
+  const handleLibraryTabKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (
+      e.key !== "ArrowLeft" &&
+      e.key !== "ArrowRight" &&
+      e.key !== "Home" &&
+      e.key !== "End"
+    ) {
+      return;
+    }
+    e.preventDefault();
+    let nextTab: "samples" | "saved" = activeLibTab;
+    if (e.key === "Home") {
+      nextTab = "samples";
+    } else if (e.key === "End") {
+      nextTab = "saved";
+    } else {
+      nextTab = activeLibTab === "samples" ? "saved" : "samples";
+    }
+    if (nextTab === activeLibTab) {
+      if (nextTab === "samples") samplesTabRef.current?.focus();
+      else savedTabRef.current?.focus();
+      return;
+    }
+    pendingTabFocusRef.current = nextTab;
+    setActiveLibTab(nextTab);
+  };
+
+  const handleOpenSavedItem = async (item: SavedSimulationItem) => {
+    if (!item.canOpen || item.availability !== "available" || openingSavedId === item.id) return;
+    if (item.sourceKind === "public_sample") {
+      const sampleMeta =
+        (item.sampleId ? sampleMetaById(item.sampleId) : null) ??
+        (item.sourceRef ? resolveSampleMetaByRouteToken(item.sourceRef) : null);
+      if (sampleMeta) {
+        openSample(sampleMeta);
+        return;
+      }
+    }
+    setOpeningSavedId(item.id);
+    try {
+      const out = await openSavedSimulation(item.id);
+      if (!out.ok) {
+        useToastStore.getState().showToast({
+          id: "lib-open-saved-error",
+          tone: out.status === "revoked" || out.status === "deleted" ? "warning" : "error",
+          title:
+            out.status === "revoked" || out.status === "deleted"
+              ? "Mô phỏng không còn khả dụng"
+              : "Không thể mở mô phỏng đã lưu",
+          description: out.errorMessage,
+          durationMs: 4000,
+        });
+        return;
+      }
+      if (out.status === "shared_link" && out.shareId) {
+        void openSharedSnapshot(out.shareId);
+        return;
+      }
+      if (out.status === "public_sample" && (out.sampleId || out.slug)) {
+        const meta =
+          (out.sampleId ? sampleMetaById(out.sampleId) : null) ??
+          (out.slug ? resolveSampleMetaByRouteToken(out.slug) : null);
+        if (meta) openSample(meta);
+        return;
+      }
+      if (out.status === "personal_history" && out.historyItem) {
+        const h = out.historyItem;
+        const inVisibleHistory = historyStore.list().some((x) => x.id === h.id);
+        loadEnvelope(
+          h.envelope as unknown as SimulationEnvelope,
+          undefined,
+          h.originalInput ?? undefined,
+          h.id,
+          { skipHistoryRecord: !inVisibleHistory },
+        );
+        if (useAppStore.getState().active) {
+          if (typeof h.lastCursor === "number" && h.lastCursor > 0) {
+            goToStep(h.lastCursor);
+          }
+          if (h.visualMode) {
+            setVisualMode(h.visualMode);
+          }
+        }
+      }
+    } finally {
+      setOpeningSavedId((prev) => (prev === item.id ? null : prev));
+    }
+  };
+
+  const handleUnsaveCard = async (
+    item: SavedSimulationItem,
+    idx: number,
+    listBefore: readonly SavedSimulationItem[],
+    viaKeyboard: boolean,
+  ) => {
+    const out = await unsaveById(item.id);
+    if (out.ok && typeof document !== "undefined") {
+      if (viaKeyboard) {
+        const remaining = listBefore.filter((x) => x.id !== item.id);
+        const nextCandidate = remaining[Math.min(idx, remaining.length - 1)] ?? null;
+        window.requestAnimationFrame(() => {
+          if (nextCandidate) {
+            const nextBtn =
+              document.getElementById(`btn-lib-open-${nextCandidate.id}`) ??
+              document.getElementById(`btn-lib-unsave-${nextCandidate.id}`);
+            nextBtn?.focus();
+            return;
+          }
+          const fallbackTarget =
+            document.getElementById("btn-lib-saved-clear-search") ??
+            document.getElementById("lib-tab-saved");
+          fallbackTarget?.focus();
+        });
+      }
+      return;
+    }
+    if (out.toastTitle) {
+      useToastStore.getState().showToast({
+        id: "lib-unsave-toast",
+        tone: out.toastTone ?? "error",
+        title: out.toastTitle,
+        description: out.toastDescription,
+      });
+    }
+  };
 
   const openSample = (entry: SampleCatalogMeta) => {
     const state = useAppStore.getState();
@@ -262,6 +473,45 @@ export function LibraryView({
         </p>
       </div>
 
+      <div
+        className="lib-tabs-bar"
+        role="tablist"
+        aria-label="Phân loại thư viện mô phỏng"
+        onKeyDown={handleLibraryTabKeyDown}
+      >
+        <button
+          ref={samplesTabRef}
+          type="button"
+          id="lib-tab-samples"
+          role="tab"
+          tabIndex={activeLibTab === "samples" ? 0 : -1}
+          aria-selected={activeLibTab === "samples"}
+          aria-controls="library-samples-panel"
+          className={`lib-tab-btn${activeLibTab === "samples" ? " is-active" : ""}`}
+          onClick={() => setActiveLibTab("samples")}
+        >
+          <span>Bài mẫu</span>
+          <span className="lib-tab-count">{entries.length}</span>
+        </button>
+        <button
+          ref={savedTabRef}
+          type="button"
+          id="lib-tab-saved"
+          role="tab"
+          tabIndex={activeLibTab === "saved" ? 0 : -1}
+          aria-selected={activeLibTab === "saved"}
+          aria-controls="library-saved-panel"
+          className={`lib-tab-btn${activeLibTab === "saved" ? " is-active" : ""}`}
+          onClick={() => setActiveLibTab("saved")}
+        >
+          <span>Đã lưu</span>
+          {authUser && savedStatus === "ready" && (
+            <span className="lib-tab-count" id="lib-saved-count">{savedItems.length}</span>
+          )}
+        </button>
+      </div>
+
+      {showLibraryToolbar && (
       <div className="lib-toolbar">
         <div className="lib-search-wrap">
           <svg
@@ -279,28 +529,33 @@ export function LibraryView({
             type="search"
             id="library-search-input"
             className="lib-search-input"
-            placeholder="Tìm bài mô phỏng..."
-            aria-label="Tìm kiếm bài mô phỏng"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            placeholder={
+              activeLibTab === "saved" ? "Tìm mô phỏng đã lưu..." : "Tìm bài mô phỏng..."
+            }
+            aria-label={
+              activeLibTab === "saved" ? "Tìm kiếm mô phỏng đã lưu" : "Tìm kiếm bài mô phỏng"
+            }
+            value={activeQuery}
+            onChange={(e) => setActiveQuery(e.target.value)}
           />
           <button
             type="button"
-            className={`lib-search-clear${trimmedQuery ? " visible" : ""}`}
+            className={`lib-search-clear${activeTrimmedQuery ? " visible" : ""}`}
             id="btn-library-search-clear"
             title="Xóa từ khóa tìm kiếm"
             aria-label="Xóa từ khóa tìm kiếm"
-            onClick={() => setQuery("")}
+            onClick={() => setActiveQuery("")}
           >
             ×
           </button>
         </div>
 
-        <div
-          className={`lib-cat-dropdown-wrap${menuOpen ? " is-open" : ""}`}
-          id="library-category-dropdown-wrap"
-          ref={dropdownWrapRef}
-        >
+        {activeLibTab === "samples" && (
+          <div
+            className={`lib-cat-dropdown-wrap${menuOpen ? " is-open" : ""}`}
+            id="library-category-dropdown-wrap"
+            ref={dropdownWrapRef}
+          >
           <button
             type="button"
             className={`btn-lib-cat-dropdown lib-cat-dropdown-btn${menuOpen ? " is-open" : ""}`}
@@ -389,76 +644,289 @@ export function LibraryView({
             })}
           </div>
         </div>
-      </div>
-
-      <div className="lib-filter-meta-row" id="library-filter-meta-row">
-        <span className="lib-filter-count page-sub-desc" id="library-count-readout">
-          {`${filtered.length} bài mô phỏng phù hợp`}
-        </span>
-        {activeCat !== "all" ? (
-          <button
-            type="button"
-            className="btn-lib-filter-clear"
-            id="btn-library-filter-clear"
-            aria-label={`Bỏ lọc ${activeCatName}`}
-            onClick={() => setActiveCat("all")}
-          >
-            <span>{`Bỏ lọc: ${activeCatName}`}</span>
-            <span aria-hidden="true">×</span>
-          </button>
-        ) : null}
-      </div>
-
-      <div className="lib-cards-grid" id="library-cards-grid">
-        {filtered.length === 0 ? (
-          <div className="lib-empty-state">
-            {trimmedQuery ? (
-              <>Không tìm thấy bài mô phỏng nào khớp từ khóa &ldquo;{trimmedQuery}&rdquo;.</>
-            ) : (
-              "Chưa có bài mô phỏng nào trong nhóm hình này."
-            )}
-          </div>
-        ) : (
-          filtered.map((entry) => {
-            const cat = geometryShapeLabel(entry.id);
-            const desc =
-              problemTextForSample(entry.id) ||
-              entry.description ||
-              entry.title;
-            const stepCount = entry.stepCount;
-            return (
-              <article
-                key={entry.id}
-                className="lib-card"
-                data-lib-prob={entry.id}
-                data-canonical-slug={entry.slug}
-                role="button"
-                tabIndex={0}
-                onMouseEnter={() => preloadSampleGroup(entry.id)}
-                onFocus={() => preloadSampleGroup(entry.id)}
-                onClick={() => openSample(entry)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    openSample(entry);
-                  }
-                }}
-              >
-                <div className="lib-card-thumb" aria-hidden="true">
-                  <CatalogSamplePreview sampleId={entry.id} category={cat} />
-                </div>
-                <span className="lib-card-cat">{cat}</span>
-                <h3 className="lib-card-title">{entry.title}</h3>
-                <p className="lib-card-desc">{desc}</p>
-                <div className="lib-card-foot">
-                  <span>{stepCount} bước dựng 3D</span>
-                  <span>Mở mô phỏng →</span>
-                </div>
-              </article>
-            );
-          })
         )}
       </div>
+      )}
+
+      {activeLibTab === "samples" ? (
+        <div id="library-samples-panel" role="tabpanel" aria-labelledby="lib-tab-samples">
+          <div className="lib-filter-meta-row" id="library-filter-meta-row">
+            <span className="lib-filter-count page-sub-desc" id="library-count-readout">
+              {`${filtered.length} bài mô phỏng phù hợp`}
+            </span>
+            {activeCat !== "all" ? (
+              <button
+                type="button"
+                className="btn-lib-filter-clear"
+                id="btn-library-filter-clear"
+                aria-label={`Bỏ lọc ${activeCatName}`}
+                onClick={() => setActiveCat("all")}
+              >
+                <span>{`Bỏ lọc: ${activeCatName}`}</span>
+                <span aria-hidden="true">×</span>
+              </button>
+            ) : null}
+          </div>
+
+          <div className="lib-cards-grid" id="library-cards-grid">
+            {filtered.length === 0 ? (
+              <div className="lib-empty-state">
+                {trimmedQuery ? (
+                  <>Không tìm thấy bài mô phỏng nào khớp từ khóa &ldquo;{trimmedQuery}&rdquo;.</>
+                ) : (
+                  "Chưa có bài mô phỏng nào trong nhóm hình này."
+                )}
+              </div>
+            ) : (
+              filtered.map((entry) => {
+                const cat = geometryShapeLabel(entry.id);
+                const desc =
+                  problemTextForSample(entry.id) ||
+                  entry.description ||
+                  entry.title;
+                const stepCount = entry.stepCount;
+                return (
+                  <article
+                    key={entry.id}
+                    className="lib-card"
+                    data-lib-prob={entry.id}
+                    data-canonical-slug={entry.slug}
+                    role="button"
+                    tabIndex={0}
+                    onMouseEnter={() => preloadSampleGroup(entry.id)}
+                    onFocus={() => preloadSampleGroup(entry.id)}
+                    onClick={() => openSample(entry)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        openSample(entry);
+                      }
+                    }}
+                  >
+                    <div className="lib-card-thumb" aria-hidden="true">
+                      <CatalogSamplePreview sampleId={entry.id} category={cat} />
+                    </div>
+                    <span className="lib-card-cat">{cat}</span>
+                    <h3 className="lib-card-title">{entry.title}</h3>
+                    <p className="lib-card-desc">{desc}</p>
+                    <div className="lib-card-foot">
+                      <span>{stepCount} bước dựng 3D</span>
+                      <span>Mở mô phỏng →</span>
+                    </div>
+                  </article>
+                );
+              })
+            )}
+          </div>
+        </div>
+      ) : (
+        <div id="library-saved-panel" role="tabpanel" aria-labelledby="lib-tab-saved">
+          {!authUser ? (
+            <div className="lib-saved-state-box" id="library-saved-guest">
+              <div className="lib-saved-state-icon" aria-hidden="true">
+                <IconBookmarkAction />
+              </div>
+              <h2 className="lib-saved-state-title">Chưa có mô phỏng đã lưu</h2>
+              <p className="lib-saved-state-desc">
+                Đăng nhập để lưu những mô phỏng bạn muốn xem lại và ôn tập đồng bộ trên mọi thiết bị.
+              </p>
+              <button
+                type="button"
+                id="btn-lib-saved-login"
+                className="lib-saved-state-btn"
+                onClick={() => {
+                  setPendingAuthSave(null);
+                  setLibraryUiState({ activeTab: "saved" });
+                  triggerAuthRouteRedirect("login", {
+                    kind: "library",
+                    libraryTab: "saved",
+                  });
+                }}
+              >
+                Đăng nhập
+              </button>
+            </div>
+          ) : savedStatus === "loading" || (savedStatus === "idle" && !savedHasFetched) ? (
+            <div className="lib-saved-state-box" id="library-saved-loading" role="status" aria-live="polite">
+              <span className="axo-viewer-recovery-spinner lib-saved-spinner" aria-hidden="true" />
+              <p className="lib-saved-state-desc">Đang tải danh sách mô phỏng đã lưu…</p>
+            </div>
+          ) : savedStatus === "unavailable" ? (
+            <div className="lib-saved-state-box" id="library-saved-unavailable" role="status">
+              <span className="axo-local-error-icon" aria-hidden="true">
+                <IconLibrary size={28} strokeWidth={1.65} />
+              </span>
+              <h2 className="lib-saved-state-title">Thư viện đã lưu tạm thời chưa khả dụng</h2>
+              <p className="lib-saved-state-desc">
+                {savedErrorMessage ?? "Máy chủ hiện tại chưa bật lưu trữ thư viện cá nhân."}
+              </p>
+              <button
+                type="button"
+                id="btn-lib-saved-retry"
+                className="axo-global-error-btn axo-global-error-btn-primary"
+                onClick={() => void fetchSavedLibrary()}
+              >
+                Thử lại
+              </button>
+            </div>
+          ) : savedStatus === "error" ? (
+            <div className="lib-saved-state-box" id="library-saved-error" role="alert">
+              <span className="axo-local-error-icon" aria-hidden="true">
+                <IconLibrary size={28} strokeWidth={1.65} />
+              </span>
+              <h2 className="lib-saved-state-title">Không thể tải thư viện</h2>
+              <p className="lib-saved-state-desc">
+                {savedErrorMessage ?? "Đã xảy ra sự cố khi tải thư viện mô phỏng."}
+              </p>
+              <button
+                type="button"
+                id="btn-lib-saved-retry"
+                className="axo-global-error-btn axo-global-error-btn-primary"
+                onClick={() => void fetchSavedLibrary()}
+              >
+                Thử lại
+              </button>
+            </div>
+          ) : savedItems.length === 0 ? (
+            <div className="lib-saved-state-box" id="library-saved-empty">
+              <div className="lib-saved-state-icon" aria-hidden="true">
+                <IconBookmarkAction />
+              </div>
+              <h2 className="lib-saved-state-title">Chưa có mô phỏng đã lưu</h2>
+              <p className="lib-saved-state-desc">
+                Lưu những mô phỏng bạn muốn xem lại và ôn tập.
+              </p>
+            </div>
+          ) : filteredSavedItems.length === 0 ? (
+            <div className="lib-empty-state" id="library-saved-search-empty">
+              <p className="lib-empty-text">
+                Không tìm thấy mô phỏng đã lưu nào khớp từ khóa &ldquo;{trimmedSavedQuery}&rdquo;.
+              </p>
+              <div className="lib-empty-actions">
+                <button
+                  type="button"
+                  id="btn-lib-saved-clear-search"
+                  className="lib-card-unsave-btn"
+                  onClick={() => setSavedQuery("")}
+                >
+                  Xóa tìm kiếm
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="lib-cards-grid" id="library-saved-grid">
+              {filteredSavedItems.map((item, idx) => {
+                const isAvailable = item.availability === "available" && item.canOpen;
+                const isBusy =
+                  openingSavedId === item.id || Boolean(pendingLibraryKeys[`id:${item.id}`]);
+                const sampleMeta =
+                  isAvailable && item.sourceKind === "public_sample"
+                    ? (item.sampleId ? sampleMetaById(item.sampleId) : null) ??
+                      (item.sourceRef ? resolveSampleMetaByRouteToken(item.sourceRef) : null)
+                    : null;
+                const sourceLabel = !isAvailable
+                  ? "Không khả dụng"
+                  : item.sourceKind === "shared_link"
+                    ? "Được chia sẻ"
+                    : item.sourceKind === "public_sample"
+                      ? sampleMeta
+                        ? geometryShapeLabel(sampleMeta.id)
+                        : "Bài mẫu"
+                      : "Cá nhân";
+                const descText = !isAvailable
+                  ? item.availability === "revoked"
+                    ? "Liên kết chia sẻ đã bị chủ sở hữu thu hồi."
+                    : "Mô phỏng gốc không còn tồn tại."
+                  : item.sourceKind === "shared_link"
+                    ? "Mô phỏng chỉ xem được chia sẻ — mở lại các bước dựng 3D để ôn tập."
+                    : item.sourceKind === "public_sample" && sampleMeta
+                      ? problemTextForSample(sampleMeta.id) || sampleMeta.description || sampleMeta.title
+                      : "Bài toán cá nhân đã lưu từ không gian làm việc của bạn.";
+                const unavailableFootLabel =
+                  item.availability === "revoked" ? "Đã thu hồi" : "Không còn khả dụng";
+
+                return (
+                  <article
+                    key={item.id}
+                    className={`lib-card lib-card-saved${!isAvailable ? " is-unavailable" : ""}`}
+                    data-saved-id={item.id}
+                    data-saved-kind={item.sourceKind}
+                    data-saved-availability={item.availability}
+                  >
+                    {isAvailable && (
+                      <button
+                        type="button"
+                        id={`btn-lib-open-${item.id}`}
+                        className="lib-card-open-trigger"
+                        aria-label={`Mở ${item.title}`}
+                        disabled={isBusy}
+                        onClick={() => void handleOpenSavedItem(item)}
+                      />
+                    )}
+                    <div className="lib-card-thumb-wrap">
+                      <div className="lib-card-thumb" aria-hidden="true">
+                        {!isAvailable ? (
+                          <div className="lib-card-unavailable-thumb">
+                            <IconUnlink size={32} strokeWidth={1.6} />
+                          </div>
+                        ) : sampleMeta ? (
+                          <CatalogSamplePreview
+                            sampleId={sampleMeta.id}
+                            category={geometryShapeLabel(sampleMeta.id)}
+                          />
+                        ) : (
+                          <div className="lib-card-saved-thumb">
+                            <GeometryFamilyIcon
+                              family={normalizeGeometryFamily(item.solidFamily ?? "")}
+                              size={34}
+                            />
+                          </div>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        id={`btn-lib-unsave-${item.id}`}
+                        className="lib-card-bookmark-btn"
+                        title="Bỏ lưu"
+                        aria-label={`Bỏ lưu ${item.title}`}
+                        aria-pressed={true}
+                        data-saved-bookmark=""
+                        disabled={isBusy}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          void handleUnsaveCard(
+                            item,
+                            idx,
+                            filteredSavedItems,
+                            e.detail === 0,
+                          );
+                        }}
+                      >
+                        <IconBookmarkAction saved={true} solid={true} />
+                      </button>
+                    </div>
+                    <span className="lib-card-cat">{sourceLabel}</span>
+                    <h3 className="lib-card-title">{item.title}</h3>
+                    <p className="lib-card-desc">{descText}</p>
+                    <div className="lib-card-foot">
+                      {isAvailable ? (
+                        <>
+                          <span>
+                            {item.stepCount > 0 ? `${item.stepCount} bước dựng 3D` : "Mô phỏng 3D"}
+                          </span>
+                          <span className="lib-card-open-cta">Mở →</span>
+                        </>
+                      ) : (
+                        <span className="lib-card-unavailable-status">{unavailableFootLabel}</span>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
     </div>
     </>
   );

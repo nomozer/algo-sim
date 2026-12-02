@@ -194,4 +194,58 @@ describe("HAI MỨC, và mỗi mức có việc riêng", () => {
     // Nó không thể giữ điều hướng — điều hướng chính là thứ vừa vỡ.
     expect(app).toContain("window.location.reload()");
   });
+
+  it("AE3: ErrorBoundary gọi onBeforeRetry, tôn trọng isRecoverable, cô lập sidebar/library và AppRoot dùng AxoGlobalErrorState không đóng khung", () => {
+    let beforeRetryCount = 0;
+    let nhan: (() => void) | null = null;
+    const b = new ErrorBoundary({
+      mien: "test-ae3",
+      autoRetryMax: 1,
+      onBeforeRetry: () => {
+        beforeRetryCount += 1;
+      },
+      isRecoverable: (e) => !e.message.includes("fatal"),
+      children: <Ném />,
+      fallback: (thuLai, meta) => {
+        nhan = thuLai;
+        return (
+          <div
+            data-can-retry={String(meta.canRetry)}
+            data-auto-retrying={String(meta.isAutoRetrying)}
+            data-show-indicator={String(meta.showRecoveringIndicator)}
+          />
+        );
+      },
+    });
+    b.setState = ((f: unknown) => {
+      (b as unknown as { state: State }).state = { ...b.state, ...(f as object) };
+    }) as typeof b.setState;
+    b.componentDidCatch(new Error("transient chunk error"), { componentStack: "at X" } as never);
+    b.state = { hong: true, soLanThuLai: 0 };
+    const recoveringRender = renderToString(<>{b.render()}</>);
+    expect(recoveringRender).toContain('data-can-retry="true"');
+    expect(recoveringRender).toContain('data-auto-retrying="true"');
+    expect(recoveringRender).toContain('data-show-indicator="false"');
+    nhan!();
+    expect(beforeRetryCount).toBe(1);
+    expect(b.state.hong).toBe(false);
+
+    // Non-recoverable error skips auto-retry
+    b.componentDidCatch(new Error("fatal schema mismatch"), { componentStack: "at X" } as never);
+    b.state = { hong: true, soLanThuLai: 0 };
+    const fatalRender = renderToString(<>{b.render()}</>);
+    expect(fatalRender).toContain('data-can-retry="false"');
+    expect(fatalRender).toContain('data-auto-retrying="false"');
+
+    // Shell isolation boundaries + AppRoot Light Mode UI assertions
+    expect(app).toContain('mien="sidebar"');
+    expect(app).toContain('mien="library"');
+    expect(app).toContain("onBeforeRetry={resetFailedLazyChunks}");
+    expect(app).toContain("Không thể hiển thị nội dung");
+    expect(app).toContain("Đã xảy ra sự cố khi tải giao diện.");
+    expect(app).toContain("Đang khôi phục giao diện...");
+    expect(app).toContain("activeShareId");
+    expect(app).toContain("activeTabId");
+    expect(app).toContain('active.envelope?.domain !== "geometry"');
+  });
 });

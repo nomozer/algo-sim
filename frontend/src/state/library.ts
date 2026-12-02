@@ -1,0 +1,779 @@
+import { create } from "zustand";
+import {
+  resolveSampleMetaByRouteToken,
+  sampleMetaByHistoryId,
+  sampleMetaById,
+  stepCountOfEnvelopeLite,
+} from "../data/sample-catalog-meta";
+import {
+  AXO_PENDING_AUTH_SAVE_KEY,
+  PENDING_AUTH_SAVE_TTL_MS,
+  triggerAuthRouteRedirect,
+} from "./auth-navigation-context";
+import { historyStore, upsertServerHistory } from "./history";
+import { useAuthStore } from "./auth";
+
+export type SavedSourceKind = "public_sample" | "personal_history" | "shared_link";
+export type SavedAvailability = "available" | "revoked" | "source_deleted";
+
+export interface SavedSimulationItem {
+  id: number;
+  sourceKind: SavedSourceKind;
+  sourceRef: string | null;
+  sampleId: string | null;
+  title: string;
+  simulationId: string;
+  solidFamily: string | null;
+  stepCount: number;
+  availability: SavedAvailability;
+  canOpen: boolean;
+  savedAt: string | null;
+  updatedAt: string | null;
+}
+
+export interface PendingLibrarySave {
+  sourceKind: SavedSourceKind;
+  sourceRef: string;
+  title?: string;
+  stepCount?: number;
+  createdAt?: number;
+  originUserId?: number | null;
+  localHistorySnapshot?: ReturnType<typeof historyStore.list>[number] | null;
+}
+
+function getPendingSaveStorage(): Storage | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.sessionStorage ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export function writePersistedPendingAuthSave(pending: PendingLibrarySave | null): void {
+  const ss = getPendingSaveStorage();
+  if (!ss) return;
+  try {
+    if (!pending) {
+      ss.removeItem(AXO_PENDING_AUTH_SAVE_KEY);
+      return;
+    }
+    const cleanRef = normalizeSavedSourceRef(pending.sourceKind, pending.sourceRef);
+    if (!cleanRef || !SOURCE_KINDS_CLIENT.has(pending.sourceKind)) return;
+    ss.setItem(
+      AXO_PENDING_AUTH_SAVE_KEY,
+      JSON.stringify({
+        sourceKind: pending.sourceKind,
+        sourceRef: cleanRef,
+        ...(pending.title ? { title: pending.title.slice(0, 240) } : {}),
+        ...(typeof pending.stepCount === "number" && Number.isInteger(pending.stepCount) && pending.stepCount > 0
+          ? { stepCount: pending.stepCount }
+          : {}),
+        createdAt: pending.createdAt ?? Date.now(),
+        originUserId: pending.originUserId ?? null,
+        ...(pending.localHistorySnapshot
+          ? { localHistorySnapshot: pending.localHistorySnapshot }
+          : {}),
+      }),
+    );
+  } catch {
+    /* bỏ qua nếu trình duyệt chặn sessionStorage */
+  }
+}
+
+const SOURCE_KINDS_CLIENT = new Set<SavedSourceKind>([
+  "public_sample",
+  "personal_history",
+  "shared_link",
+]);
+
+export function readPersistedPendingAuthSave(): PendingLibrarySave | null {
+  const ss = getPendingSaveStorage();
+  if (!ss) return null;
+  try {
+    const raw = ss.getItem(AXO_PENDING_AUTH_SAVE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    if (!parsed || typeof parsed !== "object") {
+      ss.removeItem(AXO_PENDING_AUTH_SAVE_KEY);
+      return null;
+    }
+    const kind = parsed.sourceKind;
+    const ref = typeof parsed.sourceRef === "string" ? parsed.sourceRef.trim() : "";
+    const createdAt = typeof parsed.createdAt === "number" ? parsed.createdAt : 0;
+    if (
+      typeof kind !== "string" ||
+      !SOURCE_KINDS_CLIENT.has(kind as SavedSourceKind) ||
+      !ref ||
+      ref.length > 128 ||
+      !Number.isFinite(createdAt) ||
+      Date.now() - createdAt > PENDING_AUTH_SAVE_TTL_MS
+    ) {
+      ss.removeItem(AXO_PENDING_AUTH_SAVE_KEY);
+      return null;
+    }
+    return {
+      sourceKind: kind as SavedSourceKind,
+      sourceRef: normalizeSavedSourceRef(kind as SavedSourceKind, ref),
+      title: typeof parsed.title === "string" ? parsed.title : undefined,
+      stepCount:
+        typeof parsed.stepCount === "number" &&
+        Number.isInteger(parsed.stepCount) &&
+        parsed.stepCount > 0
+          ? parsed.stepCount
+          : undefined,
+      createdAt,
+      originUserId:
+        typeof parsed.originUserId === "number" && Number.isInteger(parsed.originUserId)
+          ? parsed.originUserId
+          : null,
+      localHistorySnapshot:
+        parsed.localHistorySnapshot && typeof parsed.localHistorySnapshot === "object"
+          ? (parsed.localHistorySnapshot as PendingLibrarySave["localHistorySnapshot"])
+          : null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export interface SaveToggleOutcome {
+  ok: boolean;
+  status:
+    | "saved"
+    | "unsaved"
+    | "auth_required"
+    | "limit_reached"
+    | "revoked"
+    | "unavailable"
+    | "busy"
+    | "error";
+  toastTone?: "success" | "info" | "warning" | "error";
+  toastTitle?: string;
+  toastDescription?: string;
+}
+
+export interface OpenSavedOutcome {
+  ok: boolean;
+  status: "public_sample" | "personal_history" | "shared_link" | "revoked" | "deleted" | "error";
+  slug?: string;
+  sampleId?: string;
+  shareId?: string;
+  historyItem?: {
+    id: string;
+    sampleId?: string | null;
+    title: string;
+    simulationId: string;
+    domain: string;
+    envelope: Record<string, unknown>;
+    originalInput?: string | null;
+    lastCursor: number;
+    stepCount: number;
+    visualMode: "2d" | "3d";
+  };
+  errorMessage?: string;
+}
+
+export function normalizeSavedSourceRef(
+  sourceKind: SavedSourceKind,
+  rawRef: string | null | undefined,
+): string {
+  const clean = (rawRef ?? "").trim();
+  if (!clean) return "";
+  if (sourceKind === "public_sample") {
+    const byToken = resolveSampleMetaByRouteToken(clean) ?? sampleMetaById(clean) ?? sampleMetaByHistoryId(clean);
+    if (byToken && byToken.visibility === "public") {
+      return byToken.slug;
+    }
+  }
+  return clean;
+}
+
+export function librarySourceKey(sourceKind: SavedSourceKind, sourceRef: string): string {
+  return `${sourceKind}:${normalizeSavedSourceRef(sourceKind, sourceRef)}`;
+}
+
+interface PersonalLibraryState {
+  items: SavedSimulationItem[];
+  status: "idle" | "loading" | "ready" | "error" | "unavailable";
+  hasFetched: boolean;
+  errorMessage: string | null;
+  maxItems: number;
+  pendingKeys: Record<string, boolean>;
+  pendingAuthSave: PendingLibrarySave | null;
+
+  fetchSavedLibrary: (opts?: { silent?: boolean }) => Promise<void>;
+  toggleSaveSimulation: (req: {
+    sourceKind: SavedSourceKind;
+    sourceRef: string;
+    title?: string;
+    stepCount?: number;
+  }) => Promise<SaveToggleOutcome>;
+  saveSimulationIdempotent: (req: PendingLibrarySave) => Promise<SaveToggleOutcome>;
+  unsaveById: (savedId: number) => Promise<SaveToggleOutcome>;
+  openSavedSimulation: (savedId: number) => Promise<OpenSavedOutcome>;
+  setPendingAuthSave: (pending: PendingLibrarySave | null) => void;
+  consumePendingAuthSave: () => PendingLibrarySave | null;
+  resetLibraryState: () => void;
+}
+
+export const usePersonalLibraryStore = create<PersonalLibraryState>((set, get) => ({
+  items: [],
+  status: "idle",
+  hasFetched: false,
+  errorMessage: null,
+  maxItems: 100,
+  pendingKeys: {},
+  pendingAuthSave: readPersistedPendingAuthSave(),
+
+  setPendingAuthSave: (pending) => {
+    const normalized = pending
+      ? {
+          ...pending,
+          createdAt: pending.createdAt ?? Date.now(),
+          originUserId: pending.originUserId ?? null,
+        }
+      : null;
+    writePersistedPendingAuthSave(normalized);
+    set({ pendingAuthSave: normalized });
+  },
+
+  consumePendingAuthSave: () => {
+    const cur = get().pendingAuthSave ?? readPersistedPendingAuthSave();
+    writePersistedPendingAuthSave(null);
+    if (get().pendingAuthSave !== null) {
+      set({ pendingAuthSave: null });
+    }
+    if (!cur) return null;
+    if (
+      typeof cur.createdAt === "number" &&
+      Date.now() - cur.createdAt > PENDING_AUTH_SAVE_TTL_MS
+    ) {
+      return null;
+    }
+    return cur;
+  },
+
+  resetLibraryState: () => {
+    writePersistedPendingAuthSave(null);
+    set({
+      items: [],
+      status: "idle",
+      hasFetched: false,
+      errorMessage: null,
+      pendingKeys: {},
+      pendingAuthSave: null,
+    });
+  },
+
+  fetchSavedLibrary: async (opts) => {
+    const user = useAuthStore.getState().user;
+    if (!user) {
+      set({ items: [], status: "idle", hasFetched: false, errorMessage: null });
+      return;
+    }
+    if (!opts?.silent || (!get().hasFetched && get().status === "idle")) {
+      set({ status: "loading", errorMessage: null });
+    }
+    try {
+      const res = await fetch("/api/library/saved?limit=200&offset=0", {
+        method: "GET",
+        credentials: "include",
+      });
+      if (res.status === 401) {
+        set({ items: [], status: "idle", hasFetched: false, errorMessage: null });
+        return;
+      }
+      const body = await res.json().catch(() => ({}));
+      if (res.status === 503 && body?.errorCode === "LIBRARY_UNAVAILABLE") {
+        set({
+          items: [],
+          status: "unavailable",
+          hasFetched: true,
+          errorMessage:
+            typeof body?.detail === "string"
+              ? body.detail
+              : "Thư viện cá nhân cần cập nhật cơ sở dữ liệu trước khi sử dụng.",
+        });
+        return;
+      }
+      if (!res.ok) {
+        set({
+          status: "error",
+          hasFetched: true,
+          errorMessage:
+            typeof body?.detail === "string" ? body.detail : "Không thể tải danh sách mô phỏng đã lưu.",
+        });
+        return;
+      }
+      const nextItems = Array.isArray(body?.items) ? (body.items as SavedSimulationItem[]) : [];
+      const nextMax =
+        typeof body?.maxItems === "number" && body.maxItems > 0 ? body.maxItems : get().maxItems;
+      set({
+        items: nextItems,
+        maxItems: nextMax,
+        status: "ready",
+        hasFetched: true,
+        errorMessage: null,
+      });
+    } catch {
+      set({
+        status: "error",
+        hasFetched: true,
+        errorMessage: "Không kết nối được máy chủ để tải danh sách đã lưu.",
+      });
+    }
+  },
+
+  toggleSaveSimulation: async ({ sourceKind, sourceRef, title, stepCount }) => {
+    const normalizedRef = normalizeSavedSourceRef(sourceKind, sourceRef);
+    if (!normalizedRef) {
+      return { ok: false, status: "error", toastTone: "error", toastTitle: "Không thể lưu mô phỏng" };
+    }
+    const key = librarySourceKey(sourceKind, normalizedRef);
+
+    const auth = useAuthStore.getState();
+    if (!auth.user) {
+      const localHistorySnapshot =
+        sourceKind === "personal_history"
+          ? historyStore.list().find((h) => h.id === normalizedRef) ?? null
+          : null;
+      const pendingPayload: PendingLibrarySave = {
+        sourceKind,
+        sourceRef: normalizedRef,
+        title,
+        ...(typeof stepCount === "number" && Number.isInteger(stepCount) && stepCount > 0
+          ? { stepCount }
+          : {}),
+        createdAt: Date.now(),
+        originUserId: null,
+        localHistorySnapshot,
+      };
+      get().setPendingAuthSave(pendingPayload);
+      triggerAuthRouteRedirect("login");
+      return { ok: false, status: "auth_required" };
+    }
+
+    if (get().pendingKeys[key]) {
+      return { ok: false, status: "busy" };
+    }
+
+    const existing = get().items.find(
+      (item) =>
+        item.availability === "available" &&
+        librarySourceKey(item.sourceKind, item.sourceRef ?? "") === key,
+    );
+
+    set((s) => ({ pendingKeys: { ...s.pendingKeys, [key]: true } }));
+    try {
+      if (existing) {
+        const res = await fetch(`/api/library/saved/${existing.id}`, {
+          method: "DELETE",
+          credentials: "include",
+        }).catch(() => null);
+        if (!res) {
+          return {
+            ok: false,
+            status: "error",
+            toastTone: "error",
+            toastTitle: "Không thể bỏ lưu mô phỏng",
+          };
+        }
+        const body = await res.json().catch(() => ({}));
+        if (res.status === 503 && body?.errorCode === "LIBRARY_UNAVAILABLE") {
+          set({ status: "unavailable" });
+          return {
+            ok: false,
+            status: "unavailable",
+            toastTone: "warning",
+            toastTitle: "Thư viện đã lưu tạm thời chưa khả dụng",
+          };
+        }
+        if (res.status === 404) {
+          set((s) => ({
+            items: s.items.filter((item) => item.id !== existing.id),
+          }));
+          return {
+            ok: true,
+            status: "unsaved",
+          };
+        }
+        if (!res.ok) {
+          return {
+            ok: false,
+            status: "error",
+            toastTone: "error",
+            toastTitle: "Không thể bỏ lưu mô phỏng",
+          };
+        }
+        set((s) => ({
+          items: s.items.filter((item) => item.id !== existing.id),
+        }));
+        return {
+          ok: true,
+          status: "unsaved",
+        };
+      }
+
+      return await commitSavePost({
+        sourceKind,
+        normalizedRef,
+        key,
+        stepCount,
+        localHistorySnapshot:
+          sourceKind === "personal_history"
+            ? historyStore.list().find((h) => h.id === normalizedRef) ?? null
+            : null,
+        alreadySavedToast: "Đã lưu vào thư viện",
+        set,
+      });
+    } finally {
+      set((s) => {
+        const nextPending = { ...s.pendingKeys };
+        delete nextPending[key];
+        return { pendingKeys: nextPending };
+      });
+    }
+  },
+
+  saveSimulationIdempotent: async ({ sourceKind, sourceRef, stepCount, localHistorySnapshot }) => {
+    const normalizedRef = normalizeSavedSourceRef(sourceKind, sourceRef);
+    if (!normalizedRef) {
+      return { ok: false, status: "error", toastTone: "error", toastTitle: "Không thể lưu mô phỏng" };
+    }
+    const auth = useAuthStore.getState();
+    if (!auth.user) {
+      return { ok: false, status: "auth_required" };
+    }
+    const key = librarySourceKey(sourceKind, normalizedRef);
+    if (get().pendingKeys[key]) {
+      return { ok: false, status: "busy" };
+    }
+    set((s) => ({ pendingKeys: { ...s.pendingKeys, [key]: true } }));
+    try {
+      return await commitSavePost({
+        sourceKind,
+        normalizedRef,
+        key,
+        stepCount,
+        localHistorySnapshot:
+          sourceKind === "personal_history"
+            ? historyStore.list().find((h) => h.id === normalizedRef) ?? localHistorySnapshot ?? null
+            : null,
+        alreadySavedToast: "Mô phỏng đã có trong thư viện",
+        set,
+      });
+    } finally {
+      set((s) => {
+        const nextPending = { ...s.pendingKeys };
+        delete nextPending[key];
+        return { pendingKeys: nextPending };
+      });
+    }
+  },
+
+  unsaveById: async (savedId) => {
+    const key = `id:${savedId}`;
+    if (get().pendingKeys[key]) {
+      return { ok: false, status: "busy" };
+    }
+    const prevItems = get().items;
+    const removedIdx = prevItems.findIndex((item) => item.id === savedId);
+    const removedItem = removedIdx >= 0 ? prevItems[removedIdx]! : null;
+    const rollbackItem = () => {
+      if (!removedItem) return;
+      set((s) => {
+        if (s.items.some((item) => item.id === savedId)) return s;
+        const next = [...s.items];
+        const insertAt = Math.min(Math.max(0, removedIdx), next.length);
+        next.splice(insertAt, 0, removedItem);
+        return { items: next };
+      });
+    };
+    set((s) => ({
+      items: s.items.filter((item) => item.id !== savedId),
+      pendingKeys: { ...s.pendingKeys, [key]: true },
+    }));
+    try {
+      const res = await fetch(`/api/library/saved/${savedId}`, {
+        method: "DELETE",
+        credentials: "include",
+      }).catch(() => null);
+      if (!res) {
+        rollbackItem();
+        return {
+          ok: false,
+          status: "error",
+          toastTone: "error",
+          toastTitle: "Không thể bỏ lưu mô phỏng",
+        };
+      }
+      if (res.status === 404) {
+        return {
+          ok: true,
+          status: "unsaved",
+        };
+      }
+      if (!res.ok) {
+        rollbackItem();
+        const body = await res.json().catch(() => ({}));
+        return {
+          ok: false,
+          status: res.status === 503 ? "unavailable" : "error",
+          toastTone: "error",
+          toastTitle: "Không thể bỏ lưu mô phỏng",
+          toastDescription: typeof body?.detail === "string" ? body.detail : undefined,
+        };
+      }
+      return {
+        ok: true,
+        status: "unsaved",
+      };
+    } finally {
+      set((s) => {
+        const nextPending = { ...s.pendingKeys };
+        delete nextPending[key];
+        return { pendingKeys: nextPending };
+      });
+    }
+  },
+
+  openSavedSimulation: async (savedId) => {
+    try {
+      const res = await fetch(`/api/library/saved/${savedId}/open`, {
+        method: "GET",
+        credentials: "include",
+      });
+      const body = await res.json().catch(() => ({}));
+      if (res.status === 410 && body?.errorCode === "SHARE_REVOKED") {
+        set((s) => ({
+          items: s.items.map((item) =>
+            item.id === savedId
+              ? {
+                  ...item,
+                  title: "Mô phỏng không còn khả dụng",
+                  solidFamily: null,
+                  stepCount: 0,
+                  sourceRef: null,
+                  availability: "revoked",
+                  canOpen: false,
+                }
+              : item,
+          ),
+        }));
+        return {
+          ok: false,
+          status: "revoked",
+          errorMessage:
+            typeof body?.detail === "string"
+              ? body.detail
+              : "Liên kết chia sẻ này đã bị chủ sở hữu thu hồi.",
+        };
+      }
+      if (res.status === 404) {
+        set((s) => ({
+          items: s.items.map((item) =>
+            item.id === savedId
+              ? {
+                  ...item,
+                  title: "Mô phỏng không còn khả dụng",
+                  solidFamily: null,
+                  stepCount: 0,
+                  sourceRef: null,
+                  availability: "source_deleted",
+                  canOpen: false,
+                }
+              : item,
+          ),
+        }));
+        return {
+          ok: false,
+          status: "deleted",
+          errorMessage:
+            typeof body?.detail === "string" ? body.detail : "Mô phỏng không còn khả dụng.",
+        };
+      }
+      if (!res.ok) {
+        return {
+          ok: false,
+          status: "error",
+          errorMessage:
+            typeof body?.detail === "string" ? body.detail : "Không thể mở mô phỏng đã lưu.",
+        };
+      }
+      if (body?.sourceKind === "public_sample") {
+        return {
+          ok: true,
+          status: "public_sample",
+          slug: typeof body.slug === "string" ? body.slug : undefined,
+          sampleId: typeof body.sampleId === "string" ? body.sampleId : undefined,
+        };
+      }
+      if (body?.sourceKind === "shared_link") {
+        return {
+          ok: true,
+          status: "shared_link",
+          shareId: typeof body.shareId === "string" ? body.shareId : undefined,
+        };
+      }
+      if (body?.sourceKind === "personal_history" && body?.item) {
+        return {
+          ok: true,
+          status: "personal_history",
+          historyItem: body.item,
+        };
+      }
+      return {
+        ok: false,
+        status: "error",
+        errorMessage: "Dữ liệu mô phỏng đã lưu không hợp lệ.",
+      };
+    } catch {
+      return {
+        ok: false,
+        status: "error",
+        errorMessage: "Không kết nối được máy chủ để mở mô phỏng đã lưu.",
+      };
+    }
+  },
+}));
+
+export function isSavedSimulationInStore(
+  items: readonly SavedSimulationItem[],
+  sourceKind: SavedSourceKind,
+  sourceRef: string | null | undefined,
+): boolean {
+  const clean = normalizeSavedSourceRef(sourceKind, sourceRef);
+  if (!clean) return false;
+  const key = librarySourceKey(sourceKind, clean);
+  return items.some(
+    (item) =>
+      item.availability === "available" &&
+      librarySourceKey(item.sourceKind, item.sourceRef ?? "") === key,
+  );
+}
+
+async function commitSavePost(params: {
+  sourceKind: SavedSourceKind;
+  normalizedRef: string;
+  key: string;
+  stepCount?: number;
+  localHistorySnapshot: ReturnType<typeof historyStore.list>[number] | null;
+  alreadySavedToast: string;
+  set: (
+    partial:
+      | Partial<PersonalLibraryState>
+      | ((s: PersonalLibraryState) => Partial<PersonalLibraryState>),
+  ) => void;
+}): Promise<SaveToggleOutcome> {
+  const {
+    sourceKind,
+    normalizedRef,
+    key,
+    stepCount,
+    localHistorySnapshot,
+    alreadySavedToast,
+    set,
+  } = params;
+  const resolvedStepCount =
+    typeof stepCount === "number" && Number.isInteger(stepCount) && stepCount > 0
+      ? stepCount
+      : undefined;
+  // Flush personal_history to `/api/history` first (0 analyze calls).
+  let historySynced = true;
+  if (sourceKind === "personal_history" && localHistorySnapshot) {
+    historySynced = await upsertServerHistory(localHistorySnapshot, {
+      stepCount: resolvedStepCount ?? stepCountOfEnvelopeLite(localHistorySnapshot.envelope),
+    }).catch(() => false);
+  }
+
+  const res = await fetch("/api/library/saved", {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      sourceKind,
+      sourceRef: normalizedRef,
+      ...(resolvedStepCount ? { stepCount: resolvedStepCount } : {}),
+    }),
+  }).catch(() => null);
+
+  if (!res) {
+    return {
+      ok: false,
+      status: "error",
+      toastTone: "error",
+      toastTitle: "Không thể lưu mô phỏng",
+    };
+  }
+  const body = await res.json().catch(() => ({}));
+  if (res.status === 409 && body?.errorCode === "LIBRARY_LIMIT_REACHED") {
+    return {
+      ok: false,
+      status: "limit_reached",
+      toastTone: "warning",
+      toastTitle: "Thư viện đã đạt giới hạn lưu",
+      toastDescription:
+        typeof body?.detail === "string" ? body.detail : undefined,
+    };
+  }
+  if (res.status === 410 && body?.errorCode === "SHARE_REVOKED") {
+    return {
+      ok: false,
+      status: "revoked",
+      toastTone: "error",
+      toastTitle: "Không thể lưu mô phỏng",
+      toastDescription: "Liên kết chia sẻ đã bị chủ sở hữu thu hồi.",
+    };
+  }
+  if (res.status === 503 && body?.errorCode === "LIBRARY_UNAVAILABLE") {
+    set({ status: "unavailable" });
+    return {
+      ok: false,
+      status: "unavailable",
+      toastTone: "warning",
+      toastTitle: "Thư viện đã lưu tạm thời chưa khả dụng",
+      toastDescription:
+        typeof body?.detail === "string" ? body.detail : undefined,
+    };
+  }
+  if (!res.ok || !body?.item) {
+    const syncDesc =
+      res.status === 404 && !historySynced
+        ? "Không thể đồng bộ mô phỏng lên máy chủ trước khi lưu. Vui lòng thử lại."
+        : typeof body?.detail === "string"
+          ? body.detail
+          : undefined;
+    return {
+      ok: false,
+      status: "error",
+      toastTone: "error",
+      toastTitle: "Không thể lưu mô phỏng",
+      toastDescription: syncDesc,
+    };
+  }
+  const savedItem = body.item as SavedSimulationItem;
+  set((s) => {
+    const filtered = s.items.filter(
+      (it) =>
+        it.id !== savedItem.id &&
+        librarySourceKey(it.sourceKind, it.sourceRef ?? "") !== key,
+    );
+    return {
+      items: [savedItem, ...filtered],
+      status: s.hasFetched && s.status === "idle" ? "ready" : s.status,
+    };
+  });
+  return {
+    ok: true,
+    status: "saved",
+    toastTone: body?.alreadySaved ? "info" : "success",
+    toastTitle: body?.alreadySaved ? alreadySavedToast : "Đã lưu vào thư viện",
+  };
+}
+
+useAuthStore.subscribe((state, prev) => {
+  if (prev.authGate !== null && state.authGate === null && !state.user) {
+    usePersonalLibraryStore.getState().setPendingAuthSave(null);
+  }
+});

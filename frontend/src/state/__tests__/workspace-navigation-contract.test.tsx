@@ -8,10 +8,17 @@ import { __resetHistoryForTest, historyStore } from "../history";
 import {
   canWorkspaceGoBack,
   canWorkspaceGoForward,
+  resolveEffectiveWorkspaceTabs,
   useAppStore,
   WORKSPACE_SESSION_STORAGE_KEY,
 } from "../store";
-import { DRAFT_TAB_ID, LIBRARY_TAB_ID } from "../workspace-tab-identity";
+import {
+  buildProjectedWorkspaceTabs,
+  DRAFT_TAB_ID,
+  LIBRARY_RESOURCE_KEY,
+  LIBRARY_TAB_ID,
+  resolveAdjacentProjectedTabs,
+} from "../workspace-tab-identity";
 
 registerAllSimulations();
 
@@ -222,5 +229,76 @@ describe("P2 · Workspace TabBar Back/Forward Navigation Contract", () => {
     useAppStore.getState().workspaceGoForward();
     expect(useAppStore.getState().view).toBe("workspace");
     expect(useAppStore.getState().activeTabId).toBe(`tab-sample-${sampleA.id}`);
+  });
+
+  it("Stage F1 Requirement Change: TabBar #btn-ws-back / #btn-ws-forward switch adjacent tabs in left-to-right visual display order without wrap-around", () => {
+    useAppStore.getState().openLibrary();
+    useAppStore.getState().loadEnvelope(cloneEnvelope(sampleA.envelope), sampleA.id);
+    useAppStore.getState().loadEnvelope(cloneEnvelope(sampleB.envelope), sampleB.id);
+    const tabA = `tab-sample-${sampleA.id}`;
+    const tabB = `tab-sample-${sampleB.id}`;
+
+    const readAdj = () => {
+      const state = useAppStore.getState();
+      const { tabs, activeTabId: resolvedId } = resolveEffectiveWorkspaceTabs(state);
+      const projected = buildProjectedWorkspaceTabs(tabs, state.libraryTabOpen);
+      const activeKey =
+        state.view === "library"
+          ? projected.find((t) => t.kind === "library")?.resourceKey ?? LIBRARY_RESOURCE_KEY
+          : projected.find((t) => t.kind !== "library" && t.id === resolvedId)?.resourceKey ?? null;
+      return {
+        projected,
+        ...resolveAdjacentProjectedTabs(projected, activeKey),
+      };
+    };
+
+    // Initial order: [Library, SampleA, SampleB] with SampleB active (rightmost)
+    let adj = readAdj();
+    expect(adj.projected.map((t) => t.id)).toEqual([LIBRARY_TAB_ID, tabA, tabB]);
+    expect(adj.activeIndex).toBe(2);
+    expect(adj.prevTab?.id).toBe(tabA);
+    expect(adj.nextTab).toBeNull();
+
+    syncStoreForSSR();
+    let barHtml = renderToString(<WorkspaceTabBar />);
+    expect(barHtml).not.toMatch(/<button[^>]*id="btn-ws-back"[^>]*disabled/);
+    expect(barHtml).toMatch(/<button[^>]*id="btn-ws-forward"[^>]*disabled/);
+
+    // Switch left -> SampleA (middle: both ‹ and › enabled)
+    useAppStore.getState().activateWorkspaceTab(adj.prevTab!.id);
+    adj = readAdj();
+    expect(adj.activeIndex).toBe(1);
+    expect(adj.prevTab?.id).toBe(LIBRARY_TAB_ID);
+    expect(adj.nextTab?.id).toBe(tabB);
+
+    syncStoreForSSR();
+    barHtml = renderToString(<WorkspaceTabBar />);
+    expect(barHtml).not.toMatch(/<button[^>]*id="btn-ws-back"[^>]*disabled/);
+    expect(barHtml).not.toMatch(/<button[^>]*id="btn-ws-forward"[^>]*disabled/);
+
+    // Switch left -> Library (leftmost: ‹ disabled, › enabled)
+    useAppStore.getState().openLibrary();
+    adj = readAdj();
+    expect(adj.activeIndex).toBe(0);
+    expect(adj.prevTab).toBeNull();
+    expect(adj.nextTab?.id).toBe(tabA);
+
+    syncStoreForSSR();
+    barHtml = renderToString(<WorkspaceTabBar />);
+    expect(barHtml).toMatch(/<button[^>]*id="btn-ws-back"[^>]*disabled/);
+    expect(barHtml).not.toMatch(/<button[^>]*id="btn-ws-forward"[^>]*disabled/);
+
+    // Close middle tab SampleA while viewing Library -> adjacency updates cleanly Library <-> SampleB
+    useAppStore.getState().closeWorkspaceTab(tabA);
+    adj = readAdj();
+    expect(adj.projected.map((t) => t.id)).toEqual([LIBRARY_TAB_ID, tabB]);
+    expect(adj.prevTab).toBeNull();
+    expect(adj.nextTab?.id).toBe(tabB);
+
+    // Step right to SampleB -> no wrap-around at right end
+    useAppStore.getState().activateWorkspaceTab(tabB);
+    adj = readAdj();
+    expect(adj.prevTab?.id).toBe(LIBRARY_TAB_ID);
+    expect(adj.nextTab).toBeNull();
   });
 });

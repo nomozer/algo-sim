@@ -7,7 +7,8 @@ import { renderReadyHtml } from "../test-source";
 import * as THREE from "three";
 import * as ts from "typescript";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import App, { AppRoot } from "../App";
+import App, { AppRoot, AxoGlobalErrorState, AxoLibraryErrorState } from "../App";
+import { useToastStore } from "./TopNav";
 import { offlineCatalog, publicCatalog } from "../data/offline-catalog";
 import { AxoClientError, analyzeViaServer } from "../llm/client";
 import { registerAllSimulations } from "../simulations";
@@ -314,7 +315,7 @@ describe("AXO Master Continuation §4–§6: Root-Cause Runtime Recovery, Fault 
           canvasCount: 1,
         });
 
-        // 3) Crash persistently on problem key B (exceeding 2 retries -> terminal "failed"), then switch to key C WITH IDENTICAL `SHARED_SCENE` REF (`MINOR-R2-2`)
+        // 3) Crash persistently on problem key B (exceeding 2 retries -> terminal "failed" with manual retry/back), recover manually when fault disarms, then verify key C switch clears fault (`MINOR-R2-2`)
         await page.evaluate(() => {
           const w = window as unknown as {
             __resetHarnessRoot: () => void;
@@ -326,7 +327,28 @@ describe("AXO Master Continuation §4–§6: Root-Cause Runtime Recovery, Fault 
         await page.clock.fastForward(600);
         await page.waitForSelector('[data-viewer-recovery-phase="failed"]', { timeout: 3000 });
         expect(await page.locator("#playback-pa-box").count()).toBe(0);
-        expect(await page.locator(".axo-viewer-recovery-retry").count()).toBe(0);
+        expect(await page.locator("#btn-viewer-recovery-retry").count()).toBe(1);
+        expect(await page.locator("#btn-viewer-recovery-back").count()).toBe(0);
+
+        // Verify clicking manual "Thử lại" actually restores the canvas when fault clears
+        await page.evaluate(() => {
+          (window as unknown as { __armViewerCrash: boolean }).__armViewerCrash = false;
+        });
+        await page.click("#btn-viewer-recovery-retry");
+        await page.waitForSelector("#playback-pa-box", { timeout: 3000 });
+        expect(await page.locator('[data-viewer-fault="render_crash"]').count()).toBe(0);
+
+        // Re-arm persistent crash on key B and switch directly to key C WITH IDENTICAL `SHARED_SCENE` REF (`MINOR-R2-2`)
+        await page.evaluate(() => {
+          const w = window as unknown as {
+            __resetHarnessRoot: () => void;
+            __mountWorkspace: (k: string, t: boolean) => void;
+          };
+          w.__resetHarnessRoot();
+          w.__mountWorkspace("sample:thiet-dien-chop:b", true);
+        });
+        await page.clock.fastForward(600);
+        await page.waitForSelector('[data-viewer-recovery-phase="failed"]', { timeout: 3000 });
 
         await page.evaluate(() => {
           (window as unknown as { __mountWorkspace: (k: string, t: boolean) => void }).__mountWorkspace(
@@ -354,7 +376,7 @@ describe("AXO Master Continuation §4–§6: Root-Cause Runtime Recovery, Fault 
     45_000,
   );
 
-  it("3. Category B, §6.1, GPU/Window Hygiene & Responsive Stacking: renders minimalist 'Đang khôi phục mô phỏng', enforces WebGL/RAF/window cleanup in AST, disposes Sprite CanvasTextures, and stacks stage controls cleanly across <= 860px & <= 480px", () => {
+  it("3. Category B, §6.1, GPU/Window Hygiene & Responsive Stacking: renders minimalist Light Mode recovery copy, enforces WebGL/RAF/window cleanup in AST, disposes Sprite CanvasTextures, and stacks stage controls cleanly across <= 860px & <= 480px", () => {
     const recoveringHtml = renderToString(
       <AxoViewerRecoverySurface
         state={{
@@ -365,12 +387,28 @@ describe("AXO Master Continuation §4–§6: Root-Cause Runtime Recovery, Fault 
         }}
       />,
     );
-    expect(recoveringHtml).toContain("Đang khôi phục mô phỏng");
+    expect(recoveringHtml).toContain("Đang khôi phục mô hình 3D");
     expect(recoveringHtml).toContain('aria-live="polite"');
     expect(recoveringHtml).toContain('data-viewer-recovery-phase="recovering"');
+    expect(recoveringHtml).not.toContain('id="btn-viewer-recovery-retry"');
     expect(recoveringHtml).not.toContain('data-error-kind="not_found"');
     const visibleTextOnly = recoveringHtml.replace(/<svg[\s\S]*?<\/svg>/gu, "");
     expect(visibleTextOnly).not.toContain("404");
+
+    const unsupportedHtml = renderToString(
+      <AxoViewerRecoverySurface
+        state={{
+          phase: "failed",
+          reason: "webgl_unavailable",
+          attempt: 0,
+          maxAttempts: 0,
+          onBack: { onClick: () => {} },
+        }}
+      />,
+    );
+    expect(unsupportedHtml).toContain("Không thể hiển thị mô hình 3D");
+    expect(unsupportedHtml).not.toContain('id="btn-viewer-recovery-retry"');
+    expect(unsupportedHtml).toContain('id="btn-viewer-recovery-back"');
 
     const sample = offlineCatalog().find((s) => s.id === "cau-cat-mat-phang") ?? publicCatalog()[0]!;
     const scene = (sample.envelope as unknown as { scene3d: Scene3D }).scene3d;
@@ -550,7 +588,8 @@ describe("AXO Master Continuation §4–§6: Root-Cause Runtime Recovery, Fault 
     expect(contradictionHtml).toContain('id="ws-dock"');
     expect(contradictionHtml).toContain('id="dock-prob-statement"');
     expect(contradictionHtml).toContain('id="ws-sim-action-bar"');
-    expect(contradictionHtml).toContain('id="btn-sim-info"');
+    expect(contradictionHtml).toContain('id="btn-sim-share"');
+    expect(contradictionHtml).not.toContain('id="btn-sim-info"');
     expect(contradictionHtml).not.toContain('id="dock-steps-ul"');
     expect(contradictionHtml).not.toContain("Mâu thuẫn dữ kiện");
     expect(contradictionHtml).not.toContain('id="dock-trigger-badge"');
@@ -849,5 +888,147 @@ describe("AXO Master Continuation §4–§6: Root-Cause Runtime Recovery, Fault 
         nowMs: 2_000_200,
       }),
     ).toBeNull();
+  });
+
+  it("7. AE3 & AE4: frameless Global Error UI, Study Dock boundary isolation, silent 3D recovery & toast deduplication", () => {
+    const recoveringHiddenHtml = renderToString(
+      <AxoGlobalErrorState
+        canRetry={true}
+        isAutoRetrying={true}
+        showRecoveringIndicator={false}
+        onRetry={() => {}}
+      />,
+    );
+    expect(recoveringHiddenHtml).toContain('class="axo-global-error"');
+    expect(recoveringHiddenHtml).not.toContain("Đang khôi phục giao diện...");
+
+    const recoveringDelayedHtml = renderToString(
+      <AxoGlobalErrorState
+        canRetry={true}
+        isAutoRetrying={true}
+        showRecoveringIndicator={true}
+        onRetry={() => {}}
+      />,
+    );
+    expect(recoveringDelayedHtml).toContain("Đang khôi phục giao diện...");
+
+    const terminalNoBackHtml = renderToString(
+      <AxoGlobalErrorState
+        canRetry={false}
+        backTarget={null}
+        onRetry={() => {}}
+      />,
+    );
+    expect(terminalNoBackHtml).toContain("Không thể hiển thị nội dung");
+    expect(terminalNoBackHtml).toContain("Đã xảy ra sự cố khi tải giao diện.");
+    expect(terminalNoBackHtml).toContain('id="btn-global-error-retry"');
+    expect(terminalNoBackHtml).not.toContain('id="btn-global-error-back"');
+    expect(terminalNoBackHtml).not.toContain("Ứng dụng gặp lỗi hiển thị");
+
+    const terminalWithBackHtml = renderToString(
+      <AxoGlobalErrorState
+        canRetry={true}
+        backTarget={{ kind: "home" }}
+        onRetry={() => {}}
+        onBack={() => {}}
+      />,
+    );
+    expect(terminalWithBackHtml).toContain('id="btn-global-error-back"');
+    expect(terminalWithBackHtml).toContain("Quay lại");
+
+    // AE3 Study Dock local isolation + AE4 silent 3D recovery + no redundant pin/rename/duplicate-share toasts
+    const wsSrc = readFileSync(new URL("./SimulationWorkspace.tsx", import.meta.url), "utf8");
+    const sbSrc = readFileSync(new URL("./LeftSidebar.tsx", import.meta.url), "utf8");
+    const shareSrc = readFileSync(new URL("./ShareSimulationDialog.tsx", import.meta.url), "utf8");
+    const shellCss = readFileSync(new URL("../styles/shell-base.css", import.meta.url), "utf8");
+
+    expect(wsSrc).toContain('mien="study-dock"');
+    expect(wsSrc).not.toContain("Đã khôi phục mô hình 3D");
+    expect(wsSrc).not.toContain("Đã đổi tên bài toán");
+    expect(wsSrc).not.toContain("Đã ghim bài toán");
+    expect(sbSrc).not.toContain("Đã ghim bài toán");
+    expect(shareSrc).not.toContain("Chưa sao chép tự động được liên kết");
+    expect(shareSrc).not.toContain("Không thể bật chia sẻ mô phỏng");
+    expect(shareSrc).not.toContain("Không thể thu hồi liên kết chia sẻ");
+    expect(shellCss).toContain(".axo-global-error");
+
+    // AE4 Toast durations: standard info/success = 3200ms, action = 5000ms, error/warning = 6000ms
+    useToastStore.getState().clearToasts();
+    const idStd = useToastStore.getState().showToast({ tone: "success", title: "Đã lưu vào thư viện" });
+    const idAct = useToastStore.getState().showToast({
+      tone: "success",
+      title: "Đã bật chia sẻ",
+      action: { label: "Sao chép", onClick: () => {} },
+    });
+    const idErr = useToastStore.getState().showToast({ tone: "error", title: "Lỗi" });
+    const toasts = useToastStore.getState().toasts;
+    expect(toasts.find((t) => t.id === idStd)?.durationMs).toBe(3200);
+    expect(toasts.find((t) => t.id === idAct)?.durationMs).toBe(5000);
+    expect(toasts.find((t) => t.id === idErr)?.durationMs).toBe(6000);
+    useToastStore.getState().clearToasts();
+  });
+
+  it("8. AG2 & AG3: centered Library Error State, concise Simulation Error copy, bounded backoff & Silent Success toast policy", () => {
+    // AG2.2 AxoLibraryErrorState renders frameless, centered inside content area, with icon & primary #0075de CTA copy
+    const libErrHtml = renderToString(
+      <AxoLibraryErrorState
+        isAutoRetrying={false}
+        showRecoveringIndicator={false}
+        onRetry={() => {}}
+      />,
+    );
+    expect(libErrHtml).toContain("is-library-error");
+    expect(libErrHtml).toContain('data-illustration="axo-library-error"');
+    expect(libErrHtml).toContain("Không thể tải thư viện");
+    expect(libErrHtml).not.toContain("Không thể hiển thị thư viện");
+    expect(libErrHtml).toContain("Đã xảy ra sự cố khi tải thư viện mô phỏng.");
+    expect(libErrHtml).toContain('id="btn-library-error-retry"');
+    expect(libErrHtml).toContain("axo-global-error-btn-primary");
+    expect(libErrHtml).toContain("Thử lại");
+
+    // AG2.3 AxoViewerRecoverySurface concise copy
+    const viewerErrHtml = renderToString(
+      <AxoViewerRecoverySurface
+        state={{
+          phase: "failed",
+          reason: "webgl_context_lost",
+          attempt: 2,
+          maxAttempts: 2,
+          onRetry: () => {},
+          onBack: { onClick: () => {} },
+        }}
+      />,
+    );
+    expect(viewerErrHtml).toContain("Không thể hiển thị mô hình 3D");
+    expect(viewerErrHtml).toContain("Đã xảy ra sự cố khi hiển thị mô hình.");
+    expect(viewerErrHtml).toContain('id="btn-viewer-recovery-retry"');
+    expect(viewerErrHtml).toContain('id="btn-viewer-recovery-back"');
+
+    // AG2.5 ErrorBoundary exponential backoff source contract
+    const ebSrc = readFileSync(new URL("./ErrorBoundary.tsx", import.meta.url), "utf8");
+    expect(ebSrc).toContain("Math.pow(2, retryCount)");
+
+    // AG3.2 Silent Success source contract across Workspace, Sidebar, Library, and Store
+    const wsSrc = readFileSync(new URL("./SimulationWorkspace.tsx", import.meta.url), "utf8");
+    const sbSrc = readFileSync(new URL("./LeftSidebar.tsx", import.meta.url), "utf8");
+    const libViewSrc = readFileSync(new URL("./LibraryView.tsx", import.meta.url), "utf8");
+    const libStoreSrc = readFileSync(new URL("../state/library.ts", import.meta.url), "utf8");
+    const appSrc = readFileSync(new URL("../App.tsx", import.meta.url), "utf8");
+    const shellCss = readFileSync(new URL("../styles/shell-base.css", import.meta.url), "utf8");
+
+    expect(wsSrc).not.toContain("Đã xóa bài toán");
+    expect(sbSrc).not.toContain("Đã xóa bài toán");
+    expect(libViewSrc).not.toContain("Đã bỏ lưu khỏi thư viện");
+    expect(libStoreSrc).not.toContain("Đã bỏ lưu khỏi thư viện");
+    expect(appSrc).toContain("AxoLibraryErrorState");
+    expect(shellCss).toContain("is-library-error");
+    expect(shellCss).toContain("var(--primary, #0075de)");
+
+    // AI5: Library Error fallback keeps full-width shell container (max-width: none; padding: 0) via CSS :has() contract
+    const globalCss = readFileSync(new URL("../styles/global.css", import.meta.url), "utf8");
+    expect(shellCss).toContain(".app-single:has(> .axo-header.ws-axo-header)");
+    expect(shellCss).toContain(".app-single:has(> .axo-local-error-slot)");
+    expect(globalCss).toContain(".app-single:has(> .axo-header.ws-axo-header)");
+    expect(globalCss).toContain(".app-single:has(> .axo-local-error-slot)");
   });
 });

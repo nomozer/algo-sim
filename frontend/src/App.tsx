@@ -4,13 +4,12 @@ import {
   canonicalPathForView,
   resolveLocationRoute,
 } from "./components/AxoErrorExperience";
-import { ErrorBoundary, ErrorFallback } from "./components/ErrorBoundary";
-import { IconPanel } from "./components/icons";
+import { ErrorBoundary } from "./components/ErrorBoundary";
+import { IconLibrary, IconPanel } from "./components/icons";
 import { LandingView } from "./components/LandingView";
 import {
-  applyIntendedDestination,
   clearIntendedDestination,
-  consumeIntendedDestination,
+  executePostAuthRestorationAndPendingSave,
   peekIntendedDestination,
   restoreSavedDraftIfEmpty,
   saveIntendedDestination,
@@ -30,6 +29,7 @@ import { recoverCatalogScene3DAsync } from "./data/sample-loader";
 import { hopLeScene3D } from "./simulations/domains/geometry/scene3d-model";
 import { useAppStore } from "./state/store";
 import { useAuthStore } from "./state/auth";
+import { usePersonalLibraryStore } from "./state/library";
 import { LIBRARY_TAB_ID } from "./state/workspace-tab-identity";
 import { isChunkLoadError, lazyWithRetry, resetFailedLazyChunks } from "./utils/lazy-with-retry";
 import {
@@ -53,9 +53,6 @@ const LazyAccountSettingsModal = lazyWithRetry(
 );
 const LazyAdminWorkspaceView = lazyWithRetry(
   () => Promise.all([ensureAppStylesLoaded(), import("./components/AdminWorkspaceView")]).then(([, m]) => m),
-);
-const LazyAuthGate = lazyWithRetry(
-  () => Promise.all([ensureAppStylesLoaded(), import("./components/AuthGateModal")]).then(([, m]) => m),
 );
 const LazyAuthPageView = lazyWithRetry(
   () => Promise.all([ensureAppStylesLoaded(), import("./components/AuthPageView")]).then(([, m]) => m),
@@ -254,7 +251,6 @@ export default function App() {
   const workspaceTabs = useAppStore((s) => s.workspaceTabs);
   const activeTabId = useAppStore((s) => s.activeTabId);
   const navHistoryMode = useAppStore((s) => s.navHistoryMode);
-  const unsupported = useAppStore((s) => s.unsupported);
   const activeSampleId = useAppStore((s) => s.activeSampleId);
   const activeHistoryId = useAppStore((s) => s.activeHistoryId);
   const activeShareId = useAppStore((s) => s.activeShareId);
@@ -273,19 +269,24 @@ export default function App() {
   const leftRailMobileOpen = useAppStore((s) => s.leftRailMobileOpen);
   const accountModalOpen = useAppStore((s) => s.accountModalOpen);
   const loadingSampleId = useAppStore((s) => s.loadingSampleId);
+  const libraryTabOpen = useAppStore((s) => s.libraryTabOpen);
+  const libraryUiState = useAppStore((s) => s.libraryUiState);
 
   const user = useAuthStore((s) => s.user);
   const authResolved = useAuthStore((s) => s.resolved);
-  const authGateMode = useAuthStore((s) => s.authGate);
   const isPopStateSyncRef = useRef(false);
   const hasHydratedLocationRef = useRef(false);
   const prevBroadcastUserIdRef = useRef<number | null | undefined>(undefined);
   const prevSessionUserIdRef = useRef<number | null | undefined>(undefined);
+  const lastLibraryFocusSyncRef = useRef(0);
   const prevViewForAuthRef = useRef(view);
   const lastNonAuthDestRef = useRef<{
-    kind: "home" | "workspace" | "library" | "sample";
+    kind: "home" | "workspace" | "library" | "sample" | "shared";
     sampleId?: string;
+    shareId?: string;
     preferActive?: boolean;
+    libraryTab?: "samples" | "saved";
+    activeTabId?: string;
   } | null>(null);
   const [crashedResetKey, setCrashedResetKey] = useState<string | null>(null);
   const [crashedIsChunkError, setCrashedIsChunkError] = useState(false);
@@ -363,6 +364,13 @@ export default function App() {
     const handleFocusOrVisibility = () => {
       if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
       void reconcileAuthSession();
+      if (useAuthStore.getState().user !== null) {
+        const now = Date.now();
+        if (now - lastLibraryFocusSyncRef.current >= 10_000) {
+          lastLibraryFocusSyncRef.current = now;
+          void usePersonalLibraryStore.getState().fetchSavedLibrary({ silent: true });
+        }
+      }
     };
     const handleStorageSync = (e: StorageEvent) => {
       if (e.key !== AXO_AUTH_SYNC_STORAGE_KEY || !e.newValue) return;
@@ -536,19 +544,39 @@ export default function App() {
 
   useEffect(() => {
     if (view === "library") {
-      lastNonAuthDestRef.current = { kind: "library" };
+      lastNonAuthDestRef.current = {
+        kind: "library",
+        libraryTab: libraryUiState.activeTab,
+      };
+    } else if (view === "shared" && activeShareId) {
+      lastNonAuthDestRef.current = { kind: "shared", shareId: activeShareId };
     } else if (view === "workspace") {
       if (activeSampleId) {
-        lastNonAuthDestRef.current = { kind: "sample", sampleId: activeSampleId };
-      } else if (active !== null) {
-        lastNonAuthDestRef.current = { kind: "workspace", preferActive: true };
+        lastNonAuthDestRef.current = {
+          kind: "sample",
+          sampleId: activeSampleId,
+          ...(activeTabId ? { activeTabId } : {}),
+        };
+      } else {
+        lastNonAuthDestRef.current = {
+          kind: "workspace",
+          preferActive: true,
+          ...(activeTabId ? { activeTabId } : {}),
+        };
       }
     } else if (view === "home" && (guestEnteredApp || Boolean(user))) {
       lastNonAuthDestRef.current = { kind: "home" };
     }
-  }, [view, activeSampleId, active, guestEnteredApp, user]);
+  }, [view, activeShareId, activeSampleId, activeTabId, libraryUiState.activeTab, active, guestEnteredApp, user]);
 
   useEffect(() => {
+    if (authResolved && user) {
+      void usePersonalLibraryStore.getState().fetchSavedLibrary({ silent: true });
+    }
+  }, [authResolved, user?.id]);
+
+  useEffect(() => {
+    const AUTH_FLOW_VIEWS = new Set(["login", "register", "forgot", "reset", "verify", "activate"]);
     const prevView = prevViewForAuthRef.current;
     prevViewForAuthRef.current = view;
     if ((view === "login" || view === "register") && prevView !== view) {
@@ -556,8 +584,14 @@ export default function App() {
         saveIntendedDestination(lastNonAuthDestRef.current);
       }
     }
-    if (view === "landing" && (prevView === "login" || prevView === "register") && !user) {
+    if (
+      AUTH_FLOW_VIEWS.has(prevView) &&
+      !AUTH_FLOW_VIEWS.has(view) &&
+      !useAuthStore.getState().user
+    ) {
       clearIntendedDestination();
+      usePersonalLibraryStore.getState().setPendingAuthSave(null);
+      useAppStore.getState().setPendingOpenShareDialog(false);
     }
     if (!authResolved || prevView === view) return;
     if (prevView === "landing" || view === "landing") {
@@ -575,16 +609,12 @@ export default function App() {
     prevSessionUserIdRef.current = curUserId;
 
     if (prevUserId === null && user !== null) {
-      const pending = consumeIntendedDestination();
-      if (pending) {
-        applyIntendedDestination(pending, user);
-      } else {
-        restoreSavedDraftIfEmpty();
-      }
+      void executePostAuthRestorationAndPendingSave(user);
     } else if (prevUserId !== null && user === null) {
       clearIntendedDestination();
+      usePersonalLibraryStore.getState().resetLibraryState();
       const liveView = useAppStore.getState().view;
-      if (liveView === "admin" || liveView === "account") {
+      if (liveView === "admin" || liveView === "account" || liveView === "history") {
         useAppStore.getState().enterGuestWorkspaceAfterLogout();
       } else if (liveView === "home" || liveView === "workspace") {
         useAppStore.getState().enterGuestWorkspaceAfterLogout();
@@ -596,21 +626,20 @@ export default function App() {
     }
   }, [user, view, setView]);
 
-  // §D2 — Người dùng đã đăng nhập truy cập /login hoặc /register được điều hướng hợp lý về Workspace (/app hoặc /admin).
+  // §D2 — Người dùng đã đăng nhập truy cập /login hoặc /register được điều hướng hợp lý về Workspace (/app hoặc /admin);
+  // khách chưa đăng nhập truy cập /account được chuyển tới /login.
   useEffect(() => {
-    if (!authResolved || !user) return;
+    if (!authResolved) return;
     const liveView = useAppStore.getState().view;
-    if (liveView !== "login" && liveView !== "register") return;
-    const pending = consumeIntendedDestination();
-    if (pending) {
-      applyIntendedDestination(pending, user);
-    } else if (user.role === "admin") {
-      setView("admin");
-    } else {
-      useAppStore.getState().setGuestEnteredApp(true);
-      useAppStore.getState().goHome();
-      restoreSavedDraftIfEmpty();
+    if (!user) {
+      if (liveView === "account") {
+        saveIntendedDestination({ kind: "home", originUserId: null });
+        setView("login");
+      }
+      return;
     }
+    if (liveView !== "login" && liveView !== "register") return;
+    void executePostAuthRestorationAndPendingSave(user);
   }, [authResolved, user, view, setView]);
 
   // Browser tab: "Axo" on the home page, "<page> | Axo" elsewhere (the 3D workspace is named by its role).
@@ -694,7 +723,7 @@ export default function App() {
 
   const inWorkspace =
     view === "workspace" &&
-    (active !== null || unsupported !== null || workspaceTabs.length > 0) &&
+    !(loadingSampleId !== null && active === null) &&
     routeFailure === null;
   const isDraftWorkspaceTab =
     inWorkspace && activeTabId === "tab-draft-new" && workspaceTabs.some((t) => t.id === "tab-draft-new");
@@ -890,7 +919,7 @@ export default function App() {
         onOpenLibrary={() => openLibrary()}
       />
     )
-    : effectiveAuthView !== null ? <LazyAuthPageView mode={effectiveAuthView} />
+    : effectiveAuthView !== null ? <LazyAuthPageView key={effectiveAuthView} mode={effectiveAuthView} />
     : isAdminPage ? <LazyAdminWorkspaceView />
     : isLandingPage ? <LandingView />
     : view === "home" && initialPreHydrationRoute?.kind === "shared_snapshot" ? (
@@ -905,7 +934,40 @@ export default function App() {
         <LazyHomeView />
       </>
     )
-    : view === "library" ? <LazyLibraryView />
+    : view === "library" ? (
+      <ErrorBoundary
+        mien="library"
+        resetKey={`library|${user?.id ?? "guest"}`}
+        autoRetryMax={1}
+        recoveringIndicatorDelayMs={260}
+        onBeforeRetry={resetFailedLazyChunks}
+        fallback={(thuLai, { canRetry, isAutoRetrying, showRecoveringIndicator }) => (
+          <>
+            {libraryTabOpen ? (
+              <ErrorBoundary mien="library-tabbar" fallback={() => null}>
+                <Suspense fallback={null}>
+                  <LazyWorkspaceTabBar fallbackTitle="Thư viện mô phỏng" />
+                </Suspense>
+              </ErrorBoundary>
+            ) : null}
+            <AxoLibraryErrorState
+              isAutoRetrying={isAutoRetrying}
+              showRecoveringIndicator={showRecoveringIndicator}
+              onRetry={() => {
+                resetFailedLazyChunks();
+                if (canRetry) {
+                  thuLai();
+                  return;
+                }
+                window.location.reload();
+              }}
+            />
+          </>
+        )}
+      >
+        <LazyLibraryView />
+      </ErrorBoundary>
+    )
     : view === "workspace" && loadingSampleId ? <RouteLoadingFallback label="Đang tải mô phỏng hình học 3D..." />
     : view === "account" && user ? (
       <section className="page-stack" aria-label="Cài đặt tài khoản">
@@ -983,9 +1045,44 @@ export default function App() {
       className={`app-root${user ? " is-authed" : ""}${!isStandaloneShell ? " has-left-sidebar" : ""}${leftRailMobileOpen ? " is-mobile-sidebar-open" : ""}${canvasFirst ? " la-tap-trung" : ""}${isAuthPage ? " is-auth-page" : ""}${isAdminPage ? " is-page-admin" : ""}${isLandingPage ? " is-page-landing" : ""}`}
     >
       {!isStandaloneShell && (
-        <Suspense fallback={<div className="axo-left-sidebar-slot" aria-hidden="true" />}>
-          <LazyLeftSidebar />
-        </Suspense>
+        <ErrorBoundary
+          mien="sidebar"
+          resetKey={`${view}|${user?.id ?? "guest"}`}
+          autoRetryMax={1}
+          recoveringIndicatorDelayMs={260}
+          onBeforeRetry={resetFailedLazyChunks}
+          fallback={(thuLai, { canRetry, isAutoRetrying, showRecoveringIndicator }) => (
+            <aside className="axo-left-sidebar-slot axo-local-error-slot" aria-label="Thanh điều hướng" role="alert">
+              {isAutoRetrying ? (
+                showRecoveringIndicator ? (
+                  <p className="axo-global-error-recovering">Đang khôi phục giao diện...</p>
+                ) : null
+              ) : (
+                <>
+                  <p className="axo-global-error-desc">Không tải được thanh điều hướng.</p>
+                  <button
+                    type="button"
+                    className="axo-global-error-btn axo-global-error-btn-secondary"
+                    onClick={() => {
+                      resetFailedLazyChunks();
+                      if (canRetry) {
+                        thuLai();
+                        return;
+                      }
+                      window.location.reload();
+                    }}
+                  >
+                    Thử lại
+                  </button>
+                </>
+              )}
+            </aside>
+          )}
+        >
+          <Suspense fallback={<div className="axo-left-sidebar-slot" aria-hidden="true" />}>
+            <LazyLeftSidebar />
+          </Suspense>
+        </ErrorBoundary>
       )}
       <div className="app-main">
         {/* W05 · CHẾ ĐỘ TẬP TRUNG: cảnh 3D lấp trang — thanh trên toàn cục (đăng nhập/đăng ký, điều hướng, «Giải
@@ -1060,7 +1157,7 @@ export default function App() {
                   </button>
                 </div>
               </div>
-            ) : inWorkspace && active !== null && active.envelope.domain !== "geometry" && !mainBoundaryCrashed && (
+            ) : inWorkspace && active !== null && active.envelope?.domain !== "geometry" && !mainBoundaryCrashed && (
               <>
                 <button className="btn-utility" onClick={goHome}
                   title="Phân tích một đề khác (bài đang xem được lưu vào Lịch sử)">
@@ -1091,7 +1188,10 @@ export default function App() {
             `resetKey` theo bài đang mở: mở bài khác ⇒ quên lỗi cũ. */}
         <ErrorBoundary
           mien="main"
-          resetKey={`${view}|${activeHistoryId ?? activeSampleId ?? ""}|${active?.envelope?.simulation_id ?? ""}|${active?.envelope?.title ?? ""}`}
+          resetKey={`${view}|${activeShareId ?? ""}|${activeTabId ?? ""}|${activeHistoryId ?? activeSampleId ?? ""}|${active?.envelope?.simulation_id ?? ""}|${active?.envelope?.title ?? ""}`}
+          autoRetryMax={1}
+          recoveringIndicatorDelayMs={260}
+          onBeforeRetry={resetFailedLazyChunks}
           onCatch={(err) => {
             setCrashedResetKey(mainResetKey);
             setCrashedIsChunkError(isChunkLoadError(err));
@@ -1100,7 +1200,16 @@ export default function App() {
             setCrashedResetKey(null);
             setCrashedIsChunkError(false);
           }}
-          fallback={(thuLai, { canRetry }) => (
+          fallback={(thuLai, { canRetry, isAutoRetrying, showRecoveringIndicator }) =>
+            isAutoRetrying ? (
+              <main className="app-single">
+                {showRecoveringIndicator ? (
+                  <div className="axo-local-error-slot" role="status" aria-live="polite">
+                    <p className="axo-global-error-recovering">Đang khôi phục giao diện...</p>
+                  </div>
+                ) : null}
+              </main>
+            ) : (
             <main className="app-single">
               <AxoErrorExperience
                 kind="render_failure"
@@ -1127,22 +1236,25 @@ export default function App() {
                   thuLai();
                 }}
                 onSecondaryRetry={
-                  canRetry
+                  canRetry || crashedIsChunkError
                     ? () => {
-                        if (crashedIsChunkError && typeof window !== "undefined") {
-                          window.location.reload();
-                          return;
-                        }
                         setCrashedResetKey(null);
                         setCrashedIsChunkError(false);
                         resetFailedLazyChunks();
-                        thuLai();
+                        if (canRetry) {
+                          thuLai();
+                          return;
+                        }
+                        if (typeof window !== "undefined") {
+                          window.location.reload();
+                        }
                       }
                     : undefined
                 }
               />
             </main>
-          )}
+            )
+          }
         >
         <Suspense fallback={<main className={`app-single${isStandaloneShell ? " is-standalone-main" : ""}`}><RouteLoadingFallback label={routeLoadingLabel} /></main>}>
         {inWorkspace ? (
@@ -1180,11 +1292,6 @@ export default function App() {
           <LazyAccountSettingsModal />
         </Suspense>
       )}
-      {authGateMode !== null && (
-        <Suspense fallback={null}>
-          <LazyAuthGate />
-        </Suspense>
-      )}
       <ToastContainer />
       <AxoScrollbar />
     </div>
@@ -1205,6 +1312,150 @@ export default function App() {
  * Không dựng một trang lỗi lớn: một câu, một nút tải lại. Fallback càng nhiều
  * thứ thì càng nhiều thứ ném được trong chính lưới cuối.
  */
+function getSafeGlobalBackTarget(): { kind: "back" | "home" } | null {
+  if (typeof window === "undefined") return null;
+  const currentPath = window.location.pathname || "/";
+  const normalizedPath =
+    currentPath.length > 1 && currentPath.endsWith("/")
+      ? currentPath.slice(0, -1)
+      : currentPath;
+  let sameOriginReferrerDiffPath = false;
+  try {
+    if (typeof document !== "undefined" && document.referrer) {
+      const refUrl = new URL(document.referrer, window.location.origin);
+      const refPath =
+        refUrl.pathname.length > 1 && refUrl.pathname.endsWith("/")
+          ? refUrl.pathname.slice(0, -1)
+          : refUrl.pathname || "/";
+      if (refUrl.origin === window.location.origin && refPath !== normalizedPath) {
+        sameOriginReferrerDiffPath = true;
+      }
+    }
+  } catch {
+    sameOriginReferrerDiffPath = false;
+  }
+  if ((window.history?.length ?? 0) > 1 && sameOriginReferrerDiffPath) {
+    return { kind: "back" };
+  }
+  if (normalizedPath !== "/" && normalizedPath !== "/gioi-thieu") {
+    return { kind: "home" };
+  }
+  return null;
+}
+
+export function AxoLibraryErrorState({
+  isAutoRetrying = false,
+  showRecoveringIndicator = false,
+  onRetry,
+}: {
+  isAutoRetrying?: boolean;
+  showRecoveringIndicator?: boolean;
+  onRetry: () => void;
+}) {
+  return (
+    <div
+      className="axo-local-error-slot is-library-error"
+      role={isAutoRetrying ? "status" : "alert"}
+      aria-live="polite"
+    >
+      {isAutoRetrying ? (
+        showRecoveringIndicator ? (
+          <p className="axo-global-error-recovering">Đang khôi phục giao diện...</p>
+        ) : null
+      ) : (
+        <>
+          <span className="axo-local-error-icon" data-illustration="axo-library-error" aria-hidden="true">
+            <IconLibrary size={28} strokeWidth={1.65} />
+          </span>
+          <h2 className="axo-global-error-title">Không thể tải thư viện</h2>
+          <p className="axo-global-error-desc">Đã xảy ra sự cố khi tải thư viện mô phỏng.</p>
+          <div className="axo-global-error-actions">
+            <button
+              type="button"
+              id="btn-library-error-retry"
+              className="axo-global-error-btn axo-global-error-btn-primary"
+              onClick={onRetry}
+            >
+              Thử lại
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+export function AxoGlobalErrorState({
+  canRetry,
+  isAutoRetrying = false,
+  showRecoveringIndicator = false,
+  backTarget,
+  onRetry,
+  onBack,
+}: {
+  canRetry: boolean;
+  isAutoRetrying?: boolean;
+  showRecoveringIndicator?: boolean;
+  backTarget?: { kind: "back" | "home" } | null;
+  onRetry: () => void;
+  onBack?: () => void;
+}) {
+  if (isAutoRetrying) {
+    return (
+      <div className="axo-global-error" role="status" aria-live="polite">
+        {showRecoveringIndicator ? (
+          <p className="axo-global-error-recovering">Đang khôi phục giao diện...</p>
+        ) : null}
+      </div>
+    );
+  }
+  return (
+    <div className="axo-global-error" role="alert">
+      <div className="axo-global-error-inner">
+        <span className="axo-global-error-icon" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            width="24"
+            height="24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.65"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M12 3 4.5 7.25v9.5L12 21l7.5-4.25v-9.5L12 3Z" />
+            <path d="M12 8.75v4.5" />
+            <circle cx="12" cy="16.25" r="0.6" fill="currentColor" stroke="none" />
+          </svg>
+        </span>
+        <h1 className="axo-global-error-title">Không thể hiển thị nội dung</h1>
+        <p className="axo-global-error-desc">Đã xảy ra sự cố khi tải giao diện.</p>
+        <div className="axo-global-error-actions">
+          <button
+            type="button"
+            id="btn-global-error-retry"
+            className="axo-global-error-btn axo-global-error-btn-primary"
+            onClick={onRetry}
+          >
+            Thử lại
+          </button>
+          {backTarget && onBack && (
+            <button
+              type="button"
+              id="btn-global-error-back"
+              className="axo-global-error-btn axo-global-error-btn-secondary"
+              onClick={onBack}
+            >
+              Quay lại
+            </button>
+          )}
+        </div>
+        {!canRetry && <span className="sr-only">Đã vượt quá số lần tự phục hồi</span>}
+      </div>
+    </div>
+  );
+}
+
 export function AppRoot() {
   const [rootLocationKey, setRootLocationKey] = useState(() =>
     typeof window !== "undefined"
@@ -1227,21 +1478,40 @@ export function AppRoot() {
     <ErrorBoundary
       mien="root"
       resetKey={rootLocationKey}
-      fallback={(thuLai, { canRetry }) => (
-        <div className="loi-chan-goc" role="alert">
-          <ErrorFallback
-            loiNhan="Ứng dụng gặp lỗi hiển thị. Hãy tải lại trang."
-            hanhDong={canRetry ? "Khôi phục giao diện" : "Tải lại trang"}
-            onHanhDong={() => {
+      autoRetryMax={1}
+      recoveringIndicatorDelayMs={260}
+      onBeforeRetry={resetFailedLazyChunks}
+      fallback={(thuLai, { canRetry, isAutoRetrying, showRecoveringIndicator }) => {
+        const backTarget = getSafeGlobalBackTarget();
+        return (
+          <AxoGlobalErrorState
+            canRetry={canRetry}
+            isAutoRetrying={isAutoRetrying}
+            showRecoveringIndicator={showRecoveringIndicator}
+            backTarget={backTarget}
+            onRetry={() => {
+              resetFailedLazyChunks();
               if (canRetry) {
                 thuLai();
                 return;
               }
               window.location.reload();
             }}
+            onBack={
+              backTarget
+                ? () => {
+                    resetFailedLazyChunks();
+                    if (backTarget.kind === "back") {
+                      window.history.back();
+                    } else {
+                      window.location.assign("/");
+                    }
+                  }
+                : undefined
+            }
           />
-        </div>
-      )}
+        );
+      }}
     >
       <App />
     </ErrorBoundary>

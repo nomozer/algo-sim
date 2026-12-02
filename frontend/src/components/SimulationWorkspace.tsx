@@ -7,6 +7,7 @@ import {
   useState,
   type ComponentType,
   type CSSProperties,
+  type FormEvent as ReactFormEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { DOMAIN_BADGE, headerSubtitle } from "./header-identity";
@@ -27,26 +28,38 @@ import {
   resolveEffectiveWorkspaceTabs,
   useAppStore,
 } from "../state/store";
+import {
+  isSavedSimulationInStore,
+  usePersonalLibraryStore,
+  type SavedSourceKind,
+} from "../state/library";
 import { displayBrand } from "../branding";
-import { historyStore, touchServerHistory } from "../state/history";
+import { historyIdOf, historyStore, touchServerHistory } from "../state/history";
 import { recoverCatalogScene3D } from "../data/offline-catalog";
+import {
+  sampleMetaByHistoryId,
+  sampleMetaById,
+} from "../data/sample-catalog-meta";
 import { GEOMETRY_SAMPLES } from "../data/geometry-samples";
 import { HomeView } from "./HomeView";
 import { ShareSimulationDialog } from "./ShareSimulationDialog";
 import { ConstructionPlanSwitcher } from "./ConstructionPlanSwitcher";
 import { extractValidAlternativePlans, type VerifiedAlternativePlan } from "../simulations/domains/geometry/construction-plan-bundle";
 import {
-  IconCheck,
-  IconClose,
   IconConstructionInfo,
-  IconFileDoc,
-  IconImage,
   IconMoreHorizontal,
   IconShareTray,
 } from "./icons";
+import {
+  handleManagementMenuKeyDown,
+  IconBookmarkAction,
+  IconPinAction,
+  IconRenameAction,
+  IconTrashAction,
+} from "./management-menu-utils";
 import { IconSidebarCollapsedTrigger } from "./LeftSidebar";
 import { WorkspaceTabBar } from "./WorkspaceTabBar";
-import { TEN_TRANG } from "./TopNav";
+import { TEN_TRANG, useToastStore } from "./TopNav";
 import { SimulationInspector } from "./SimulationInspector";
 import { AxoScrollbar } from "./AxoScrollbar";
 import { canEditConstructionSteps, useAuthStore } from "../state/auth";
@@ -132,15 +145,14 @@ import {
 } from "../simulations/domains/geometry/scene3d-subentities";
 import { AxoErrorExperience } from "./AxoErrorExperience";
 import { ErrorBoundary } from "./ErrorBoundary";
+import { resetFailedLazyChunks } from "../utils/lazy-with-retry";
 import {
-  GEOMETRY_WEBGL_FALLBACK,
   MathDisplay,
   Scene3DWorkspace,
   type Scene3DExportHandle,
   type SceneCameraPose,
   type WebglLifecyclePhase,
 } from "../simulations/domains/geometry/scene3d-view";
-import { exportSimulationPng } from "../utils/simulation-export";
 import {
   loadLearnerRecoverySnapshot,
   saveLearnerRecoverySnapshot,
@@ -179,6 +191,11 @@ export interface ViewerRecoveryState {
   reason: "webgl_context_lost" | "webgl_unavailable" | "render_crash";
   attempt: number;
   maxAttempts: number;
+  onRetry?: () => void;
+  onBack?: {
+    label?: string;
+    onClick: () => void;
+  } | null;
 }
 
 const EMPTY_SAFE_SCENE: Scene3D = Object.freeze({
@@ -193,15 +210,14 @@ export function AxoViewerRecoverySurface({
   state: ViewerRecoveryState;
 }) {
   const isRecovering = state.phase === "recovering";
-  const title = isRecovering ? "Đang khôi phục mô phỏng" : "Khung 3D tạm gián đoạn";
+  const canRetry = !isRecovering && state.reason !== "webgl_unavailable" && Boolean(state.onRetry);
+  const title = isRecovering ? "Đang khôi phục mô hình 3D…" : "Không thể hiển thị mô hình 3D";
   const detail = isRecovering
-    ? "Khung vẽ không gian đang khởi tạo lại trong khi đề bài và các bước dựng vẫn được giữ nguyên."
+    ? "Đang tự động khởi tạo lại khung hiển thị."
     : state.reason === "webgl_unavailable"
-      ? GEOMETRY_WEBGL_FALLBACK
-      : "Không thể tự khôi phục khung vẽ 3D sau các lần thử an toàn; em vẫn đọc được đề bài và các bước dựng bên cạnh.";
-  const statusText = isRecovering
-    ? `Đang khôi phục ngữ cảnh dựng hình (lần ${Math.max(1, state.attempt)}/${Math.max(1, state.maxAttempts)})…`
-    : "Đã dừng tự động thử lại để tránh lặp lỗi.";
+      ? "Trình duyệt hiện chưa hỗ trợ WebGL nên chưa thể hiển thị mô hình 3D."
+      : "Đã xảy ra sự cố khi hiển thị mô hình.";
+  const showRetryStatus = isRecovering && state.attempt > 1;
 
   return (
     <div
@@ -212,37 +228,253 @@ export function AxoViewerRecoverySurface({
       data-viewer-fault={state.reason}
     >
       <div className="axo-viewer-recovery-glyph" aria-hidden="true">
-        <svg viewBox="0 0 40 40" fill="none">
-          <polygon
-            points="20,5 34,13 34,27 20,35 6,27 6,13"
-            stroke="currentColor"
-            strokeWidth="1.4"
-            strokeLinejoin="round"
-          />
-          <polyline
-            points="6,13 20,21 34,13"
-            stroke="currentColor"
-            strokeWidth="1.25"
-            strokeLinejoin="round"
-            opacity="0.72"
-          />
-          <line
-            x1="20"
-            y1="21"
-            x2="20"
-            y2="35"
-            stroke="currentColor"
-            strokeWidth="1.25"
-            strokeDasharray="2.5 2.5"
-            opacity="0.65"
-          />
-        </svg>
+        {isRecovering ? (
+          <span className="axo-viewer-recovery-spinner" />
+        ) : (
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none">
+            <polygon
+              points="12,3 20,7.5 20,16.5 12,21 4,16.5 4,7.5"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinejoin="round"
+            />
+            <polyline
+              points="4,7.5 12,12 20,7.5"
+              stroke="currentColor"
+              strokeWidth="1.35"
+              strokeLinejoin="round"
+              opacity="0.72"
+            />
+            <line
+              x1="12"
+              y1="12"
+              x2="12"
+              y2="21"
+              stroke="currentColor"
+              strokeWidth="1.35"
+              strokeDasharray="2 2"
+              opacity="0.72"
+            />
+          </svg>
+        )}
       </div>
       <h3 className="axo-viewer-recovery-title">{title}</h3>
       <p className="axo-viewer-recovery-desc">{detail}</p>
-      <p className="axo-viewer-recovery-status">{statusText}</p>
+      {showRetryStatus && (
+        <p className="axo-viewer-recovery-status">
+          {`Đang thử lại lần ${state.attempt}/${Math.max(1, state.maxAttempts)}`}
+        </p>
+      )}
+      {!isRecovering && (canRetry || state.onBack) && (
+        <div className="axo-viewer-recovery-actions">
+          {canRetry && state.onRetry && (
+            <button
+              type="button"
+              id="btn-viewer-recovery-retry"
+              className="btn-primary axo-viewer-recovery-retry"
+              onClick={state.onRetry}
+            >
+              Thử lại
+            </button>
+          )}
+          {state.onBack && (
+            <button
+              type="button"
+              id="btn-viewer-recovery-back"
+              className="axo-viewer-recovery-back"
+              onClick={state.onBack.onClick}
+            >
+              {state.onBack.label || "Quay lại"}
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
+}
+
+const TOOLBAR_POS_STORAGE_KEY = "axo:toolbar-pos:v1";
+const TOOLBAR_COLLAPSED_STORAGE_KEY = "axo:toolbar-collapsed:v1";
+const EMPTY_READONLY_TABS: readonly never[] = [];
+
+export const DEFAULT_SHELL_OPACITY_PCT = 12;
+export const DEFAULT_PLANE_OPACITY_PCT = 8;
+
+export interface ToolbarDisplayState {
+  readonly xray: boolean;
+  readonly showShell: boolean;
+  readonly showVertexLabels: boolean;
+  readonly showDimensionLabels: boolean;
+  readonly showPlane: boolean;
+  readonly showSection: boolean;
+  readonly hinhPhu: boolean;
+  readonly showAxes: boolean;
+  readonly luoi: boolean;
+  readonly showRightAngles: boolean;
+  readonly showDashedHidden: boolean;
+  readonly shellOpacityPct: number;
+  readonly planeOpacityPct: number;
+}
+
+export interface ToolbarSemanticState {
+  readonly isXrayModified: boolean;
+  readonly isDisplayOptsModified: boolean;
+  readonly isGeoParamsModified: boolean;
+  readonly hasModifiedSettings: boolean;
+}
+
+export function deriveToolbarSemanticState(
+  state: ToolbarDisplayState,
+  defaultShowAxes: boolean,
+): ToolbarSemanticState {
+  const isXrayModified = state.xray !== false;
+  const isDisplayOptsModified =
+    state.showShell !== true ||
+    state.showVertexLabels !== true ||
+    state.showDimensionLabels !== true ||
+    state.showPlane !== true ||
+    state.showSection !== true ||
+    state.hinhPhu !== false ||
+    state.showAxes !== defaultShowAxes ||
+    state.luoi !== true ||
+    state.showRightAngles !== true ||
+    state.showDashedHidden !== true;
+  const isGeoParamsModified =
+    state.shellOpacityPct !== DEFAULT_SHELL_OPACITY_PCT ||
+    state.planeOpacityPct !== DEFAULT_PLANE_OPACITY_PCT;
+  return {
+    isXrayModified,
+    isDisplayOptsModified,
+    isGeoParamsModified,
+    hasModifiedSettings: isXrayModified || isDisplayOptsModified || isGeoParamsModified,
+  };
+}
+
+type SheetSnap = "closed" | "partial" | "expanded";
+type ToolbarRatioPos = { rx: number; ry: number };
+
+function computeIsSheetMode(w: number, h: number): boolean {
+  return w < 760 || (w < 960 && h > w) || (w < 1000 && h < 500);
+}
+
+function computeSheetSnapHeights(bodyH: number): { partialPx: number; expandedPx: number } {
+  const safeH = Math.max(240, bodyH);
+  const maxPartial = Math.max(150, safeH - 175);
+  const partialPx = Math.round(Math.max(150, Math.min(340, maxPartial, safeH * 0.41)));
+  const expandedPx = Math.round(
+    Math.min(safeH - 8, Math.max(partialPx + 40, Math.min(safeH - 12, Math.max(240, safeH * 0.86)))),
+  );
+  return {
+    partialPx: Math.min(partialPx, safeH - 12),
+    expandedPx,
+  };
+}
+
+function readSavedToolbarRatio(): ToolbarRatioPos | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.sessionStorage.getItem(TOOLBAR_POS_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<ToolbarRatioPos>;
+    if (
+      typeof parsed.rx === "number" &&
+      Number.isFinite(parsed.rx) &&
+      typeof parsed.ry === "number" &&
+      Number.isFinite(parsed.ry)
+    ) {
+      return {
+        rx: Math.max(0, Math.min(1, parsed.rx)),
+        ry: Math.max(0, Math.min(1, parsed.ry)),
+      };
+    }
+  } catch {
+    /* bỏ qua khi sessionStorage bị chặn */
+  }
+  return null;
+}
+
+function writeSavedToolbarRatio(ratio: ToolbarRatioPos | null): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (!ratio) {
+      window.sessionStorage.removeItem(TOOLBAR_POS_STORAGE_KEY);
+    } else {
+      window.sessionStorage.setItem(TOOLBAR_POS_STORAGE_KEY, JSON.stringify(ratio));
+    }
+  } catch {
+    /* bỏ qua khi sessionStorage bị chặn */
+  }
+}
+
+function readSavedToolbarCollapsed(): boolean | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.sessionStorage.getItem(TOOLBAR_COLLAPSED_STORAGE_KEY);
+    if (raw === "true") return true;
+    if (raw === "false") return false;
+  } catch {
+    /* bỏ qua khi sessionStorage bị chặn */
+  }
+  return null;
+}
+
+function writeSavedToolbarCollapsed(collapsed: boolean): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.setItem(TOOLBAR_COLLAPSED_STORAGE_KEY, collapsed ? "true" : "false");
+  } catch {
+    /* bỏ qua khi sessionStorage bị chặn */
+  }
+}
+
+function computeToolbarBounds(
+  stageEl: HTMLElement,
+  toolbarW: number,
+  toolbarH: number,
+  candidateX: number,
+): { minX: number; maxX: number; minY: number; maxY: number } {
+  const sRect = stageEl.getBoundingClientRect();
+  const margin = sRect.width <= 480 ? 8 : 10;
+  const minX = margin;
+  const maxX = Math.max(minX, sRect.width - toolbarW - margin);
+  const clampedX = Math.max(minX, Math.min(maxX, candidateX));
+
+  let minY = margin;
+  let maxY = Math.max(minY, sRect.height - toolbarH - margin);
+
+  const topSelectors = ["#ws-sim-action-bar", "#canvas-mobile-prob-badge"];
+  for (const sel of topSelectors) {
+    const el = stageEl.querySelector<HTMLElement>(sel);
+    if (!el || typeof window !== "undefined" && window.getComputedStyle(el).display === "none") {
+      continue;
+    }
+    const r = el.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) continue;
+    const oLeft = r.left - sRect.left;
+    const oRight = r.right - sRect.left;
+    const oBottom = r.bottom - sRect.top;
+    if (clampedX < oRight + 6 && clampedX + toolbarW > oLeft - 6) {
+      minY = Math.max(minY, Math.round(oBottom + 6));
+    }
+  }
+
+  const pbEl = stageEl.querySelector<HTMLElement>("#playback-pa-capsule");
+  if (pbEl && (typeof window === "undefined" || window.getComputedStyle(pbEl).display !== "none")) {
+    const pr = pbEl.getBoundingClientRect();
+    if (pr.width > 0 && pr.height > 0) {
+      const pLeft = pr.left - sRect.left;
+      const pRight = pr.right - sRect.left;
+      const pTop = pr.top - sRect.top;
+      if (clampedX < pRight + 6 && clampedX + toolbarW > pLeft - 6) {
+        maxY = Math.min(maxY, Math.round(pTop - toolbarH - 6));
+      }
+    }
+  }
+
+  if (maxY < minY) {
+    maxY = minY;
+  }
+  return { minX, maxX, minY, maxY };
 }
 
 export function AxoWorkspaceV62({
@@ -258,7 +490,7 @@ export function AxoWorkspaceV62({
   initialStep,
   initialSelectedId = null,
   initialDockCollapsed,
-  initialTbCollapsed = false,
+  initialTbCollapsed,
   initialDisplayPopOpen = false,
   initialGeoCustomOpen = false,
   initialPaExpanded = false,
@@ -292,22 +524,120 @@ export function AxoWorkspaceV62({
   sharedMeta?: {
     shareId: string;
     stepOverrides?: Record<string, string>;
+    cameraPose?: SceneCameraPose | null;
   } | null;
 }) {
   const activeHistoryId = useAppStore((s) => (readOnlyShared ? null : s.activeHistoryId));
   const activeSampleId = useAppStore((s) => (readOnlyShared ? null : s.activeSampleId));
+  const workspaceTabs = useAppStore((s) =>
+    readOnlyShared ? EMPTY_READONLY_TABS : s.workspaceTabs,
+  );
+  const activeTabId = useAppStore((s) => (readOnlyShared ? null : s.activeTabId));
+  const storeActive = useAppStore((s) => (readOnlyShared ? null : s.active));
+  const problemMetaVersion = useAppStore((s) => s.problemMetaVersion);
+  const togglePinProblem = useAppStore((s) => s.togglePinProblem);
+  const renameProblem = useAppStore((s) => s.renameProblem);
+  const deleteProblem = useAppStore((s) => s.deleteProblem);
+  const hasInAppNavigation = useAppStore((s) => (readOnlyShared ? false : s.hasInAppNavigation));
+  const workspaceGoBack = useAppStore((s) => s.workspaceGoBack);
   const authUser = useAuthStore((s) => s.user);
   const storeCanEditSteps = useAuthStore(canEditConstructionSteps);
   const canEditSteps = !readOnlyShared && storeCanEditSteps;
 
+  const activeTab = useMemo(
+    () => (readOnlyShared ? null : workspaceTabs.find((t) => t.id === activeTabId) ?? null),
+    [readOnlyShared, workspaceTabs, activeTabId],
+  );
+  const canonicalProblemId = useMemo(() => {
+    if (readOnlyShared) return null;
+    if (activeHistoryId) return activeHistoryId;
+    if (activeTab?.historyId) return activeTab.historyId;
+    if (storeActive?.envelope) return historyIdOf(storeActive.envelope);
+    if (activeSampleId) {
+      return sampleMetaById(activeSampleId)?.historyId ?? null;
+    }
+    return null;
+  }, [readOnlyShared, activeHistoryId, activeTab, storeActive, activeSampleId]);
+  const isPublicSample = useMemo(() => {
+    if (readOnlyShared) return false;
+    if (activeSampleId || activeTab?.sampleId) return true;
+    if (!canonicalProblemId) return false;
+    const sampleMeta = sampleMetaByHistoryId(canonicalProblemId);
+    if (!sampleMeta) return false;
+    const histRecord = historyStore.list().find((h) => h.id === canonicalProblemId);
+    return !histRecord?.originalInput;
+  }, [readOnlyShared, activeSampleId, activeTab, canonicalProblemId]);
+  const isPinnedProblem = useMemo(
+    () => Boolean(canonicalProblemId && historyStore.getMeta(canonicalProblemId)?.pinned),
+    [canonicalProblemId, problemMetaVersion],
+  );
+  const canPinProblem = !readOnlyShared && Boolean(canonicalProblemId);
+  const canRenameProblem = !readOnlyShared && !isPublicSample && Boolean(canonicalProblemId);
+  const canDeleteProblem = !readOnlyShared && Boolean(canonicalProblemId);
+  const savedLibraryItems = usePersonalLibraryStore((s) => s.items);
+  const toggleSaveSimulation = usePersonalLibraryStore((s) => s.toggleSaveSimulation);
+  const saveSourceTarget = useMemo<{
+    sourceKind: SavedSourceKind;
+    sourceRef: string;
+    title: string;
+    stepCount?: number;
+  } | null>(() => {
+    const cleanTitle = (tieuDe ?? "").trim() || "Mô phỏng hình học 3D";
+    if (readOnlyShared) {
+      return sharedMeta?.shareId
+        ? { sourceKind: "shared_link", sourceRef: sharedMeta.shareId, title: cleanTitle }
+        : null;
+    }
+    if (isPublicSample) {
+      const sampleMeta =
+        (activeSampleId ? sampleMetaById(activeSampleId) : null) ??
+        (activeTab?.sampleId ? sampleMetaById(activeTab.sampleId) : null) ??
+        (canonicalProblemId ? sampleMetaByHistoryId(canonicalProblemId) : null);
+      if (sampleMeta && sampleMeta.visibility === "public") {
+        return {
+          sourceKind: "public_sample",
+          sourceRef: sampleMeta.slug,
+          title: sampleMeta.title,
+          stepCount: sampleMeta.stepCount,
+        };
+      }
+      return null;
+    }
+    if (canonicalProblemId) {
+      return {
+        sourceKind: "personal_history",
+        sourceRef: canonicalProblemId,
+        title: cleanTitle,
+      };
+    }
+    return null;
+  }, [readOnlyShared, sharedMeta?.shareId, isPublicSample, activeSampleId, activeTab?.sampleId, canonicalProblemId, tieuDe]);
+  const canSaveProblem = Boolean(saveSourceTarget);
+  const isSavedProblem = useMemo(
+    () =>
+      saveSourceTarget
+        ? isSavedSimulationInStore(
+            savedLibraryItems,
+            saveSourceTarget.sourceKind,
+            saveSourceTarget.sourceRef,
+          )
+        : false,
+    [savedLibraryItems, saveSourceTarget],
+  );
+  const canToggleStudyInfo = true;
+  const canShowMoreMenu =
+    canPinProblem || canRenameProblem || canSaveProblem || canToggleStudyInfo || canDeleteProblem;
+
   const problemSnapshotKey = useMemo(() => {
-    if (readOnlyShared) return "";
+    if (readOnlyShared) {
+      return sharedMeta?.shareId ? `shared:${sharedMeta.shareId}` : "";
+    }
     if (activeSampleId) return `sample:${activeSampleId}`;
     if (activeHistoryId) return `history:${activeHistoryId}`;
     const cleanTitle = (tieuDe ?? "").trim().slice(0, 64);
     const cleanStatement = (de ?? "").trim().slice(0, 80);
     return cleanTitle || cleanStatement ? `inline:${cleanTitle}|${cleanStatement}` : "";
-  }, [readOnlyShared, activeSampleId, activeHistoryId, tieuDe, de]);
+  }, [readOnlyShared, sharedMeta?.shareId, activeSampleId, activeHistoryId, tieuDe, de]);
 
   const activeEditSessionId = useMemo(
     () =>
@@ -484,6 +814,16 @@ export function AxoWorkspaceV62({
   const day = scene;
   const dsBuoc = pedPlan.steps;
   const tong = Math.max(1, dsBuoc.length);
+
+  const lastSyncedStepKeyRef = useRef<string>("");
+  useEffect(() => {
+    if (readOnlyShared || invalidSceneReason || !activeHistoryId || tong <= 0) return;
+    if (useAuthStore.getState().user === null) return;
+    const syncKey = `${activeHistoryId}:${tong}`;
+    if (lastSyncedStepKeyRef.current === syncKey) return;
+    lastSyncedStepKeyRef.current = syncKey;
+    void touchServerHistory(activeHistoryId, { stepCount: tong });
+  }, [readOnlyShared, invalidSceneReason, activeHistoryId, tong]);
 
   const resolveStepDisplayMeta = (b: (typeof dsBuoc)[number]) => {
     const fallbackDisplay = moTaBuocDungHienThi(day, b);
@@ -663,272 +1003,197 @@ export function AxoWorkspaceV62({
   const [showRightAngles, setShowRightAngles] = useState(() => initialRecoveredSnapshot?.display.showRightAngles ?? true);
   const [showDashedHidden, setShowDashedHidden] = useState(() => initialRecoveredSnapshot?.display.showDashedHidden ?? true);
 
-  const [shellOpacityPct, setShellOpacityPct] = useState(() => initialRecoveredSnapshot?.display.shellOpacityPct ?? 12);
-  const [planeOpacityPct, setPlaneOpacityPct] = useState(() => initialRecoveredSnapshot?.display.planeOpacityPct ?? 8);
-  const isGeoParamsDirty = shellOpacityPct !== 12 || planeOpacityPct !== 8;
+  const [shellOpacityPct, setShellOpacityPct] = useState(
+    () => initialRecoveredSnapshot?.display.shellOpacityPct ?? DEFAULT_SHELL_OPACITY_PCT,
+  );
+  const [planeOpacityPct, setPlaneOpacityPct] = useState(
+    () => initialRecoveredSnapshot?.display.planeOpacityPct ?? DEFAULT_PLANE_OPACITY_PCT,
+  );
+  const defaultShowAxes = useMemo(() => isExplicitOxyzCoordinateScene(day), [day]);
+  const toolbarSemantic = deriveToolbarSemanticState(
+    {
+      xray,
+      showShell,
+      showVertexLabels,
+      showDimensionLabels,
+      showPlane,
+      showSection,
+      hinhPhu,
+      showAxes,
+      luoi,
+      showRightAngles,
+      showDashedHidden,
+      shellOpacityPct,
+      planeOpacityPct,
+    },
+    defaultShowAxes,
+  );
 
   const [dockCollapsed, setDockCollapsed] = useState(
     () => initialDockCollapsed ?? initialRecoveredSnapshot?.dockCollapsed ?? false,
   );
+  const [isSheetMode, setIsSheetMode] = useState(() =>
+    typeof window !== "undefined"
+      ? computeIsSheetMode(window.innerWidth, window.innerHeight)
+      : false,
+  );
+  const [wsBodyHeightPx, setWsBodyHeightPx] = useState(() =>
+    typeof window !== "undefined" ? Math.max(320, window.innerHeight - 40) : 760,
+  );
+  const [sheetSnap, setSheetSnap] = useState<SheetSnap>(() =>
+    initialDockCollapsed === false
+      ? "partial"
+      : initialRecoveredSnapshot?.sheetSnap ?? "closed",
+  );
+  const [sheetDragHeightPx, setSheetDragHeightPx] = useState<number | null>(null);
+  const [isSheetDragging, setIsSheetDragging] = useState(false);
+  const [isFullscreenStage, setIsFullscreenStage] = useState(false);
+  const preFullscreenDockCollapsedRef = useRef<boolean>(false);
+  const prevSheetSnapRef = useRef<SheetSnap>(sheetSnap);
+  const wasSheetModeRef = useRef<boolean>(isSheetMode);
+
   const [paExpanded, setPaExpanded] = useState(initialPaExpanded);
-  const [tbCollapsed, setTbCollapsed] = useState(initialTbCollapsed);
+  const [tbCollapsed, setTbCollapsed] = useState<boolean>(() => {
+    if (initialDisplayPopOpen || initialGeoCustomOpen) return false;
+    if (initialTbCollapsed !== undefined) return initialTbCollapsed;
+    return readSavedToolbarCollapsed() ?? true;
+  });
   const [compactStage, setCompactStage] = useState(false);
   const prevCompactStageRef = useRef<boolean | null>(null);
+  const [showCompact3dTag, setShowCompact3dTag] = useState(true);
+  const showCompact3dTagRef = useRef(true);
   const [displayPopOpen, setDisplayPopOpen] = useState(initialDisplayPopOpen);
   const [expandedEvidenceStep, setExpandedEvidenceStep] = useState<number | null>(null);
   const [geoCustomOpen, setGeoCustomOpen] = useState(initialGeoCustomOpen);
   const [tbPos, setTbPos] = useState<{ x: number; y: number } | null>(null);
+  const tbPosRef = useRef<{ x: number; y: number } | null>(null);
+  tbPosRef.current = tbPos;
+  const tbRatioRef = useRef<ToolbarRatioPos | null>(readSavedToolbarRatio());
+  const wasDraggingToolbarRef = useRef(false);
   const [tbDragging, setTbDragging] = useState(false);
   const [geoCustomPos, setGeoCustomPos] = useState<{ x: number; y: number } | null>(null);
   const [geoCustomDragging, setGeoCustomDragging] = useState(false);
   const [moreEntitiesOpen, setMoreEntitiesOpen] = useState(false);
   const [savedCameraPose, setSavedCameraPose] = useState<SceneCameraPose | null>(
-    () => initialRecoveredSnapshot?.camera ?? null,
+    () => initialRecoveredSnapshot?.camera ?? (readOnlyShared ? sharedMeta?.cameraPose ?? null : null),
   );
   const latestCameraPoseRef = useRef<SceneCameraPose | null>(initialRecoveredSnapshot?.camera ?? null);
 
+  const wsBodyRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLElement>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
   const geoCustomPopRef = useRef<HTMLDivElement>(null);
   const stepsListRef = useRef<HTMLUListElement>(null);
   const dockScrollRef = useRef<HTMLDivElement>(null);
 
-  const [infoPreviewOpen, setInfoPreviewOpen] = useState(false);
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const [shareDialogOpen, setShareDialogOpen] = useState(false);
-  const [exportBusyKind, setExportBusyKind] = useState<"png" | "pdf" | null>(null);
-  const [exportFeedback, setExportFeedback] = useState<{
-    kind: "error" | "ok";
-    message: string;
+  const pendingOpenShareDialog = useAppStore((s) => s.pendingOpenShareDialog);
+  const consumePendingOpenShareDialog = useAppStore((s) => s.consumePendingOpenShareDialog);
+  useEffect(() => {
+    if (!pendingOpenShareDialog || !authUser || invalidSceneReason !== null) return;
+    if (consumePendingOpenShareDialog()) {
+      setShareDialogOpen(true);
+    }
+  }, [pendingOpenShareDialog, authUser, invalidSceneReason, consumePendingOpenShareDialog]);
+  const [wsRenameModal, setWsRenameModal] = useState<{
+    canonicalId: string;
+    draftTitle: string;
+    error: string | null;
   } | null>(null);
+  const [wsDeleteModal, setWsDeleteModal] = useState<{
+    canonicalId: string;
+    title: string;
+    deleting: boolean;
+    error: string | null;
+  } | null>(null);
+  const wsRenameInputRef = useRef<HTMLInputElement>(null);
   const sceneExportRef = useRef<Scene3DExportHandle | null>(null);
   const actionBarRef = useRef<HTMLDivElement>(null);
-  const infoBtnRef = useRef<HTMLButtonElement>(null);
   const moreBtnRef = useRef<HTMLButtonElement>(null);
   const shareBtnRef = useRef<HTMLButtonElement>(null);
-  const infoPreviewRef = useRef<HTMLDivElement>(null);
+  const moreOpenedByKeyboardRef = useRef(false);
+  const shareOpenedByKeyboardRef = useRef(false);
   const moreMenuRef = useRef<HTMLDivElement>(null);
-  const previewOpenTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const previewCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const sheetDragCleanupRef = useRef<(() => void) | null>(null);
+  const sheetTouchScrollDragCleanupRef = useRef<(() => void) | null>(null);
 
-  const clearPreviewTimers = useCallback(() => {
-    if (previewOpenTimerRef.current !== null) {
-      clearTimeout(previewOpenTimerRef.current);
-      previewOpenTimerRef.current = null;
-    }
-    if (previewCloseTimerRef.current !== null) {
-      clearTimeout(previewCloseTimerRef.current);
-      previewCloseTimerRef.current = null;
-    }
+  const sheetMetrics = useMemo(
+    () => computeSheetSnapHeights(wsBodyHeightPx),
+    [wsBodyHeightPx],
+  );
+  const isStudyInfoOpen = isSheetMode ? sheetSnap !== "closed" : !dockCollapsed;
+  const sheetOpenOriginRef = useRef<"badge" | "menu" | null>(null);
+  const userManuallyScrolledSheetRef = useRef(false);
+  const lastProgrammaticScrollAtRef = useRef(0);
+
+  const setDockScrollTopProgrammatic = useCallback((el: HTMLElement, nextTop: number) => {
+    lastProgrammaticScrollAtRef.current = Date.now();
+    el.scrollTop = Math.max(0, nextTop);
   }, []);
 
-  const closeInfoPreviewNow = useCallback(() => {
-    clearPreviewTimers();
-    setInfoPreviewOpen(false);
-  }, [clearPreviewTimers]);
-
-  useEffect(() => {
-    if (!exportFeedback || exportFeedback.kind !== "ok" || typeof window === "undefined") {
-      return undefined;
-    }
-    const timer = window.setTimeout(() => {
-      setExportFeedback(null);
-    }, 4500);
-    return () => window.clearTimeout(timer);
-  }, [exportFeedback]);
-
-  const handleExportPng = async () => {
-    if (exportBusyKind !== null) return;
-    const handle = sceneExportRef.current;
-    if (!handle) {
-      setExportFeedback({
-        kind: "error",
-        message: "Khung mô phỏng 3D chưa sẵn sàng để xuất hình ảnh PNG.",
-      });
-      return;
-    }
-    const wasPlaying = dangPhat;
-    if (wasPlaying) {
-      setDangPhat(false);
-    }
-    setExportFeedback(null);
-    setExportBusyKind("png");
-    try {
-      await exportSimulationPng({
-        handle,
-        title: problemTitleText,
-        backgroundColor: "#FBFBF9",
-      });
+  const handleToggleStudyInfo = useCallback(
+    (origin: "badge" | "menu" = "menu") => {
       setMoreMenuOpen(false);
-      setExportFeedback({
-        kind: "ok",
-        message: "Đã tải xuống hình ảnh PNG của mô phỏng.",
-      });
-    } catch (err) {
-      setExportFeedback({
-        kind: "error",
-        message: err instanceof Error ? err.message : "Không thể xuất hình ảnh PNG.",
-      });
-    } finally {
-      if (wasPlaying) {
-        setDangPhat(true);
-      }
-      setExportBusyKind(null);
-    }
-  };
-
-  const handleExportPdf = async () => {
-    if (exportBusyKind !== null) return;
-    const handle = sceneExportRef.current;
-    if (!handle) {
-      setExportFeedback({
-        kind: "error",
-        message: "Khung mô phỏng 3D chưa sẵn sàng để xuất tài liệu PDF.",
-      });
-      return;
-    }
-    const prevStepAnchor = tt.current_step;
-    const prevSelectedId = tt.selected_id;
-    const prevPlaying = dangPhat;
-    const finalAnchor = dsBuoc[dsBuoc.length - 1]?.anchor ?? buocHien;
-    const didSwitchStep = prevStepAnchor !== finalAnchor || prevSelectedId !== null;
-
-    setExportFeedback(null);
-    setExportBusyKind("pdf");
-    if (prevPlaying) {
-      setDangPhat(false);
-    }
-
-    try {
-      let capture;
-      try {
-        if (didSwitchStep) {
-          setTt((prev) => ({
-            ...prev,
-            current_step: finalAnchor,
-            selected_id: null,
-          }));
-          await new Promise<void>((resolve) => {
-            requestAnimationFrame(() =>
-              requestAnimationFrame(() => window.setTimeout(resolve, 160)),
-            );
-          });
-        }
-        capture = await handle.captureImage({
-          backgroundColor: "#FFFFFF",
-          maxDimension: 1800,
-        });
-      } finally {
-        if (didSwitchStep) {
-          setTt((prev) => ({
-            ...prev,
-            current_step: prevStepAnchor,
-            selected_id: prevSelectedId,
-          }));
-        }
-        if (prevPlaying) {
-          setDangPhat(true);
-        }
-      }
-
-      const imageBytes = new Uint8Array(await capture.blob.arrayBuffer());
-      const stepsForPdf = dsBuoc.map((b, idx) => {
-        const { tieuDeBuoc, stepNarration } = resolveStepDisplayMeta(b);
-        return {
-          stepNumber: idx + 1,
-          title: tieuDeBuoc,
-          description: stepNarration.conciseRationale,
-          evidence: stepNarration.detailedEvidence,
-        };
-      });
-
-      const finalGroups = buildStepEntityGroups(day, finalAnchor, {
-        hiddenAuxIds: anPhu,
-        hiddenAnswerIds: dapAnAn,
-        selectedId: null,
-        steps: dsBuoc,
-      });
-      const formatGroupItems = (
-        items: typeof finalGroups.primary,
-      ): string[] =>
-        items.slice(0, 12).map((item) => {
-          const tip = item.fullTooltip?.trim();
-          if (tip && tip !== item.shortLabel && !tip.startsWith(item.shortLabel)) {
-            return `${item.shortLabel}: ${tip}`;
+      setShareDialogOpen(false);
+      if (isSheetMode) {
+        setSheetDragHeightPx(null);
+        setSheetSnap((prev) => {
+          if (prev === "closed") {
+            sheetOpenOriginRef.current = origin;
+            userManuallyScrolledSheetRef.current = false;
+            return "partial";
           }
-          if (tip && tip.length > item.shortLabel.length + 2) {
-            return tip;
-          }
-          return item.shortLabel;
+          sheetOpenOriginRef.current = null;
+          return "closed";
         });
-
-      const objectGroups = [
-        { heading: "Đối tượng chính", items: formatGroupItems(finalGroups.primary) },
-        { heading: "Ngữ cảnh hình học", items: formatGroupItems(finalGroups.context) },
-        { heading: "Đối tượng khác", items: formatGroupItems(finalGroups.other) },
-      ].filter((g) => g.items.length > 0);
-
-      const { exportSimulationPdf } = await import("../utils/simulation-document-export");
-      await exportSimulationPdf({
-        title: problemTitleText,
-        problemStatement: problemStatementText,
-        imageBytes,
-        imageWidth: capture.width,
-        imageHeight: capture.height,
-        steps: stepsForPdf,
-        objectGroups,
-        readOnlyShared,
-      });
-
-      setMoreMenuOpen(false);
-      setExportFeedback({
-        kind: "ok",
-        message: "Đã xuất tài liệu PDF hoàn chỉnh.",
-      });
-    } catch (err) {
-      setExportFeedback({
-        kind: "error",
-        message: err instanceof Error ? err.message : "Không thể xuất tài liệu PDF.",
-      });
-    } finally {
-      setExportBusyKind(null);
-    }
-  };
-
-  const scheduleInfoPreviewOpen = useCallback(() => {
-    if (!dockCollapsed || moreMenuOpen || shareDialogOpen) return;
-    clearPreviewTimers();
-    previewOpenTimerRef.current = setTimeout(() => {
-      previewOpenTimerRef.current = null;
-      setInfoPreviewOpen(true);
-    }, 140);
-  }, [clearPreviewTimers, dockCollapsed, moreMenuOpen, shareDialogOpen]);
-
-  const scheduleInfoPreviewClose = useCallback(() => {
-    if (previewOpenTimerRef.current !== null) {
-      clearTimeout(previewOpenTimerRef.current);
-      previewOpenTimerRef.current = null;
-    }
-    if (previewCloseTimerRef.current !== null) {
-      clearTimeout(previewCloseTimerRef.current);
-    }
-    previewCloseTimerRef.current = setTimeout(() => {
-      previewCloseTimerRef.current = null;
-      setInfoPreviewOpen(false);
-    }, 190);
-  }, []);
+        return;
+      }
+      setDockCollapsed((prev) => !prev);
+    },
+    [isSheetMode],
+  );
 
   useEffect(() => {
-    if (!dockCollapsed) {
-      closeInfoPreviewNow();
-    }
-  }, [dockCollapsed, closeInfoPreviewNow]);
+    if (!moreMenuOpen) return undefined;
+    const id = window.requestAnimationFrame(() => {
+      moreMenuRef.current
+        ?.querySelector<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')
+        ?.focus();
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, [moreMenuOpen]);
 
   useEffect(() => {
-    return () => {
-      clearPreviewTimers();
+    if (wsRenameModal) {
+      const id = window.requestAnimationFrame(() => {
+        wsRenameInputRef.current?.focus();
+        wsRenameInputRef.current?.select();
+      });
+      return () => window.cancelAnimationFrame(id);
+    }
+    return undefined;
+  }, [wsRenameModal !== null]);
+
+  useEffect(() => {
+    if (typeof document === "undefined") return undefined;
+    const onFullscreenChange = () => {
+      const activeFs = Boolean(document.fullscreenElement);
+      setIsFullscreenStage(activeFs);
+      if (activeFs) {
+        if (!isSheetMode) {
+          preFullscreenDockCollapsedRef.current = dockCollapsed;
+          setDockCollapsed(true);
+        } else {
+          setSheetSnap("closed");
+        }
+      } else if (!isSheetMode) {
+        setDockCollapsed(preFullscreenDockCollapsedRef.current);
+      }
     };
-  }, [clearPreviewTimers]);
+    document.addEventListener("fullscreenchange", onFullscreenChange);
+    return () => document.removeEventListener("fullscreenchange", onFullscreenChange);
+  }, [isSheetMode, dockCollapsed]);
 
   const [stageWebglFailed, setStageWebglFailed] = useState(false);
   const [viewerBoundaryCrashed, setViewerBoundaryCrashed] = useState(false);
@@ -939,11 +1204,14 @@ export function AxoWorkspaceV62({
     phase: WebglLifecyclePhase;
     attempt: number;
     maxAttempts: number;
-  }>({ phase: "healthy", attempt: 0, maxAttempts: 2 });
+    reason?: "webgl_context_lost" | "webgl_unavailable" | "render_crash";
+  }>({ phase: "healthy", attempt: 0, maxAttempts: 2, reason: "webgl_context_lost" });
   const webglLifecycleRef = useRef(webglLifecycle);
   webglLifecycleRef.current = webglLifecycle;
   const [webglStageAttempt, setWebglStageAttempt] = useState(0);
   const [viewerMountGen, setViewerMountGen] = useState(0);
+  const boundaryRecoveryStartedAtRef = useRef<number | null>(null);
+  const pendingBoundaryRecoveredMsRef = useRef<number | null>(null);
   const simulationError = useMemo(
     () =>
       classifySimulationError({
@@ -1052,8 +1320,12 @@ export function AxoWorkspaceV62({
       if (initialDockCollapsed === undefined && snap) {
         setDockCollapsed(snap.dockCollapsed);
       }
-      setSavedCameraPose(snap?.camera ?? null);
+      setSavedCameraPose(snap?.camera ?? (readOnlyShared ? sharedMeta?.cameraPose ?? null : null));
       setGeoCustomPos(null);
+      setMoreMenuOpen(false);
+      setWsRenameModal(null);
+      setWsDeleteModal(null);
+      setSheetDragHeightPx(null);
       setMoreEntitiesOpen(false);
       setExpandedEvidenceStep(null);
       setRelationActiveForId(restoredRelationId);
@@ -1068,6 +1340,13 @@ export function AxoWorkspaceV62({
       setViewerBoundaryCrashed(false);
       setWebglLifecycle({ phase: "healthy", attempt: 0, maxAttempts: 2 });
       setWebglStageAttempt(0);
+      if (!initialDisplayPopOpen && !initialGeoCustomOpen) {
+        if (initialTbCollapsed !== undefined) {
+          setTbCollapsed(initialTbCollapsed);
+        } else {
+          setTbCollapsed(readSavedToolbarCollapsed() ?? true);
+        }
+      }
     }
   }
 
@@ -1076,6 +1355,8 @@ export function AxoWorkspaceV62({
       isInitialResetSyncRef.current = false;
       return;
     }
+    boundaryRecoveryStartedAtRef.current = null;
+    pendingBoundaryRecoveredMsRef.current = null;
     setViewerBoundaryCrashed(false);
     setStageWebglFailed(false);
   }, [problemSnapshotKey, webglStageAttempt]);
@@ -1117,6 +1398,53 @@ export function AxoWorkspaceV62({
       state.setTabStepProgress(resolvedId, buocHinh + 1, tong);
     }
   }, [buocHinh, tong, problemSnapshotKey]);
+
+  // Stage Y1: Định vị cuộn MỘT LẦN khi mở Bottom Sheet trên mobile/tablet hẹp (sau khi layout sheet mở xong)
+  // - Mở qua nhãn Đề bài (#canvas-mobile-prob-badge): scrollTop = 0 để lộ trọn ĐỀ BÀI.
+  // - Mở qua menu (⋯): căn đầu bước đang active vào vùng nhìn thấy, không cắt xén tiêu đề bước.
+  useEffect(() => {
+    const wasClosed = prevSheetSnapRef.current === "closed";
+    prevSheetSnapRef.current = sheetSnap;
+    if (!isSheetMode || !wasClosed || sheetSnap === "closed") return undefined;
+    const origin = sheetOpenOriginRef.current ?? "menu";
+    sheetOpenOriginRef.current = null;
+    let raf1 = 0;
+    let raf2 = 0;
+    let attempts = 0;
+    const alignSheetOnce = () => {
+      const scrollArea = dockScrollRef.current;
+      if (!scrollArea) return;
+      if (scrollArea.clientHeight < 60 && attempts < 12) {
+        attempts += 1;
+        raf2 = window.requestAnimationFrame(alignSheetOnce);
+        return;
+      }
+      if (scrollArea.clientHeight < 60 || userManuallyScrolledSheetRef.current) return;
+      if (origin === "badge") {
+        setDockScrollTopProgrammatic(scrollArea, 0);
+        return;
+      }
+      const ul = stepsListRef.current;
+      const activeRow = ul?.querySelector<HTMLElement>(".step-row.is-active");
+      if (!activeRow) return;
+      const r = activeRow.getBoundingClientRect();
+      const c = scrollArea.getBoundingClientRect();
+      if (r.height > 0 && c.height > 0 && (r.top < c.top || r.bottom > c.bottom)) {
+        // Luôn ưu tiên căn phần đầu bước active thay vì căn đáy để không bao giờ xén tiêu đề bước
+        setDockScrollTopProgrammatic(
+          scrollArea,
+          scrollArea.scrollTop + (r.top - c.top) - 8,
+        );
+      }
+    };
+    raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(alignSheetOnce);
+    });
+    return () => {
+      window.cancelAnimationFrame(raf1);
+      window.cancelAnimationFrame(raf2);
+    };
+  }, [isSheetMode, sheetSnap]);
 
   const persistStepProgress = (anchorStep: number) => {
     if (!activeHistoryId) return;
@@ -1176,42 +1504,39 @@ export function AxoWorkspaceV62({
     return () => clearInterval(timer);
   }, [dangPhat, cuoi, giamChuyenDong, stageControlsInteractive, day, dsBuoc]);
 
-  const lastStepScrollContextRef = useRef<{
-    key: string | null | undefined;
-    step: number;
-    total: number;
-    sceneRef: Scene3D;
-  }>({
+  const lastStepScrollContextRef = useRef<{ key: string | null | undefined; step: number; total: number; sceneRef: Scene3D }>({
     key: problemSnapshotKey,
     step: buocHinh,
     total: tong,
     sceneRef: scene,
   });
 
-  // Cuộn mục bước đang active vào vùng nhìn thấy của Study Dock khi đổi bước dựng hoặc dựng lại cảnh
-  // (giữ scrollTop = 0 khi mới mở bài để phần ĐỀ BÀI ở đầu Study Dock luôn hiển thị trọn vẹn)
+  // Cuộn mục bước active vào Study Dock (giữ scrollTop = 0 khi mới mở bài)
   useEffect(() => {
     const prev = lastStepScrollContextRef.current;
     lastStepScrollContextRef.current = { key: problemSnapshotKey, step: buocHinh, total: tong, sceneRef: scene };
     const ul = stepsListRef.current;
-    const scrollArea = dockScrollRef.current ?? ul?.closest<HTMLElement>(".dock-scroll") ?? null;
+    const sc = dockScrollRef.current ?? ul?.closest<HTMLElement>(".dock-scroll") ?? null;
     if (prev.key !== problemSnapshotKey) {
-      if (scrollArea) scrollArea.scrollTop = 0;
+      userManuallyScrolledSheetRef.current = false;
+      if (sc) setDockScrollTopProgrammatic(sc, 0);
       return;
     }
+    if (!isStudyInfoOpen) return;
     if (prev.step === buocHinh && prev.total === tong && prev.sceneRef === scene) return;
-    if (!ul || !scrollArea) return;
-    const activeRow = ul.querySelector<HTMLElement>(".step-row.is-active");
-    if (!activeRow) return;
-    const r = activeRow.getBoundingClientRect();
-    const c = scrollArea.getBoundingClientRect();
+    if (prev.step !== buocHinh) userManuallyScrolledSheetRef.current = false;
+    if (userManuallyScrolledSheetRef.current || !ul || !sc || sc.clientHeight < 60) return;
+    const row = ul.querySelector<HTMLElement>(".step-row.is-active");
+    if (!row) return;
+    const r = row.getBoundingClientRect();
+    const c = sc.getBoundingClientRect();
     if (r.height <= 0 || c.height <= 0) return;
-    if (r.top < c.top) {
-      scrollArea.scrollTop += r.top - c.top - 8;
+    if (r.top < c.top || (r.bottom > c.bottom && r.height > c.height - 16)) {
+      setDockScrollTopProgrammatic(sc, sc.scrollTop + (r.top - c.top) - 8);
     } else if (r.bottom > c.bottom) {
-      scrollArea.scrollTop += r.bottom - c.bottom + 8;
+      setDockScrollTopProgrammatic(sc, sc.scrollTop + (r.bottom - c.bottom + 8));
     }
-  }, [buocHinh, problemSnapshotKey, tong, scene]);
+  }, [buocHinh, problemSnapshotKey, tong, scene, isStudyInfoOpen]);
 
   // Cuộn thẻ thông tin đối tượng (.context-object-card) vào vùng nhìn thấy của Study Dock khi chọn đối tượng (nhất là trên mobile)
   useEffect(() => {
@@ -1230,7 +1555,7 @@ export function AxoWorkspaceV62({
     }
   }, [tt.selected_id]);
 
-  // Đóng popover hiển thị khi bấm ra ngoài hoặc nhấn phím tắt (bảng Tùy chỉnh hình giữ mở khi xoay 3D, chỉ đóng qua nút × / nút bật-tắt / thu gọn toolbar / Esc theo chuẩn HTML V2.7)
+  // Đóng popover/menu/sheet khi bấm ra ngoài hoặc nhấn phím tắt (bảng Tùy chỉnh hình giữ mở khi xoay 3D)
   useEffect(() => {
     const onPointerDown = (e: PointerEvent) => {
       const targetNode = e.target as Node;
@@ -1241,14 +1566,6 @@ export function AxoWorkspaceV62({
         !(moreBtnRef.current && moreBtnRef.current.contains(targetNode))
       ) {
         setMoreMenuOpen(false);
-      }
-      if (
-        infoPreviewOpen &&
-        infoPreviewRef.current &&
-        !infoPreviewRef.current.contains(targetNode) &&
-        !(infoBtnRef.current && infoBtnRef.current.contains(targetNode))
-      ) {
-        closeInfoPreviewNow();
       }
       if (displayPopOpen && toolbarRef.current && !toolbarRef.current.contains(targetNode)) {
         setDisplayPopOpen(false);
@@ -1265,6 +1582,7 @@ export function AxoWorkspaceV62({
       }
     };
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.isComposing || e.keyCode === 229) return;
       const target = e.target as HTMLElement | null;
       if (
         target instanceof HTMLInputElement ||
@@ -1272,6 +1590,11 @@ export function AxoWorkspaceV62({
         target?.isContentEditable
       ) {
         if (e.key === "Escape") {
+          if (wsRenameModal) {
+            setWsRenameModal(null);
+            requestAnimationFrame(() => moreBtnRef.current?.focus());
+            return;
+          }
           if (shareDialogOpen) {
             setShareDialogOpen(false);
             requestAnimationFrame(() => shareBtnRef.current?.focus());
@@ -1280,12 +1603,6 @@ export function AxoWorkspaceV62({
           if (moreMenuOpen) {
             setMoreMenuOpen(false);
             requestAnimationFrame(() => moreBtnRef.current?.focus());
-            return;
-          }
-          if (infoPreviewOpen) {
-            const insidePreview = Boolean(infoPreviewRef.current?.contains(target));
-            closeInfoPreviewNow();
-            if (insidePreview) requestAnimationFrame(() => infoBtnRef.current?.focus());
             return;
           }
           if (geoCustomOpen) {
@@ -1299,25 +1616,36 @@ export function AxoWorkspaceV62({
         }
         return;
       }
-      if (e.key === "Escape" && (shareDialogOpen || moreMenuOpen || infoPreviewOpen)) {
-        if (shareDialogOpen) {
+      if (
+        e.key === "Escape" &&
+        (wsDeleteModal || wsRenameModal || shareDialogOpen || moreMenuOpen)
+      ) {
+        if (wsDeleteModal) {
+          if (!wsDeleteModal.deleting) {
+            setWsDeleteModal(null);
+            requestAnimationFrame(() => moreBtnRef.current?.focus());
+          }
+        } else if (wsRenameModal) {
+          setWsRenameModal(null);
+          requestAnimationFrame(() => moreBtnRef.current?.focus());
+        } else if (shareDialogOpen) {
           setShareDialogOpen(false);
           requestAnimationFrame(() => shareBtnRef.current?.focus());
         } else if (moreMenuOpen) {
           setMoreMenuOpen(false);
           requestAnimationFrame(() => moreBtnRef.current?.focus());
-        } else if (infoPreviewOpen) {
-          const insidePreview = Boolean(target && infoPreviewRef.current?.contains(target));
-          closeInfoPreviewNow();
-          if (insidePreview) requestAnimationFrame(() => infoBtnRef.current?.focus());
         }
         return;
       }
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === "Escape") {
         if (geoCustomOpen) {
           setGeoCustomOpen(false);
         } else if (displayPopOpen) {
           setDisplayPopOpen(false);
+        } else if (isSheetMode && sheetSnap !== "closed") {
+          setSheetDragHeightPx(null);
+          setSheetSnap("closed");
         } else if (compactStage && !tbCollapsed) {
           setTbCollapsed(true);
           requestAnimationFrame(() => {
@@ -1352,12 +1680,14 @@ export function AxoWorkspaceV62({
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [
+    wsDeleteModal,
+    wsRenameModal,
     shareDialogOpen,
     moreMenuOpen,
-    infoPreviewOpen,
-    closeInfoPreviewNow,
     displayPopOpen,
     geoCustomOpen,
+    isSheetMode,
+    sheetSnap,
     compactStage,
     tbCollapsed,
     tt.selected_id,
@@ -1386,6 +1716,7 @@ export function AxoWorkspaceV62({
         selectedId: safeId,
         dockCollapsed,
         mobileViewMode: dockCollapsed ? "stage_expanded" : "dock_open",
+        sheetSnap,
         display: {
           showShell,
           showVertexLabels,
@@ -1487,6 +1818,7 @@ export function AxoWorkspaceV62({
       selectedId: tt.selected_id,
       dockCollapsed,
       mobileViewMode: dockCollapsed ? "stage_expanded" : "dock_open",
+      sheetSnap,
       display: {
         showShell,
         showVertexLabels,
@@ -1512,6 +1844,7 @@ export function AxoWorkspaceV62({
     buocHinh,
     tt.selected_id,
     dockCollapsed,
+    sheetSnap,
     showShell,
     showVertexLabels,
     showPlane,
@@ -1665,14 +1998,20 @@ export function AxoWorkspaceV62({
   };
 
   const handleWebglLifecycleChange = useCallback(
-    (lc: { phase: WebglLifecyclePhase; attempt: number; maxAttempts: number }) => {
+    (lc: {
+      phase: WebglLifecyclePhase;
+      attempt: number;
+      maxAttempts: number;
+      reason?: "webgl_context_lost" | "webgl_unavailable" | "render_crash";
+    }) => {
       if (lc.phase === "recovering") {
         setSavedCameraPose((prev) => latestCameraPoseRef.current ?? prev);
       }
       setWebglLifecycle((prev) =>
         prev.phase === lc.phase &&
         prev.attempt === lc.attempt &&
-        prev.maxAttempts === lc.maxAttempts
+        prev.maxAttempts === lc.maxAttempts &&
+        prev.reason === lc.reason
           ? prev
           : lc,
       );
@@ -1680,9 +2019,45 @@ export function AxoWorkspaceV62({
     [],
   );
 
+  const handleSceneRecoveredToast = useCallback((_elapsedMs: number) => {
+    // AE4: Tự khôi phục cảnh 3D thầm lặng — chỉ ghi nhận nội bộ, không bật toast.
+  }, []);
+
+  const handleFirstFrameRendered = useCallback(() => {
+    const pendingMs = pendingBoundaryRecoveredMsRef.current;
+    if (pendingMs !== null) {
+      pendingBoundaryRecoveredMsRef.current = null;
+      handleSceneRecoveredToast(pendingMs);
+    }
+  }, [handleSceneRecoveredToast]);
+
+  const recoveryBackAction = useMemo(() => {
+    if (quayLai) return quayLai;
+    if (hasInAppNavigation) {
+      return { nhan: "Quay lại", onClick: workspaceGoBack };
+    }
+    return null;
+  }, [quayLai, hasInAppNavigation, workspaceGoBack]);
+
+  const handleManualWebglRetry = useCallback(() => {
+    boundaryRecoveryStartedAtRef.current = Date.now();
+    setSavedCameraPose((prev) => latestCameraPoseRef.current ?? prev);
+    setStageWebglFailed(false);
+    setViewerBoundaryCrashed(false);
+    setWebglLifecycle({
+      phase: "recovering",
+      attempt: 1,
+      maxAttempts: 2,
+      reason: "webgl_context_lost",
+    });
+    setWebglStageAttempt((n) => n + 1);
+  }, []);
+
   const handleResetView = () => {
     setTt((s) => showAll(clearIsolate(s)));
     setTbPos(null);
+    tbRatioRef.current = null;
+    writeSavedToolbarRatio(null);
     setGeoCustomPos(null);
     latestCameraPoseRef.current = null;
     setSavedCameraPose(null);
@@ -1691,26 +2066,50 @@ export function AxoWorkspaceV62({
     setFitToken((n) => n + 1);
   };
 
-  // Tự động điều chỉnh (re-clamp) vị trí bảng Tùy chỉnh hình và Floating Toolbar khi đổi kích thước viewport hoặc thu gọn/mở lại Study Dock
+  // Tự động nhận diện Desktop Dock / Bottom Sheet theo vùng chứa #ws-body và re-clamp vị trí công cụ nổi
   useEffect(() => {
     const clampPositionsToStage = () => {
+      const bodyEl = wsBodyRef.current;
+      if (bodyEl) {
+        const bRect = bodyEl.getBoundingClientRect();
+        if (bRect.width > 0 && bRect.height > 0) {
+          setWsBodyHeightPx(Math.round(bRect.height));
+          const nextIsSheet = computeIsSheetMode(bRect.width, bRect.height);
+          if (wasSheetModeRef.current !== nextIsSheet) {
+            wasSheetModeRef.current = nextIsSheet;
+            setIsSheetMode(nextIsSheet);
+            setSheetDragHeightPx(null);
+            if (!nextIsSheet) {
+              setDockCollapsed((prev) => (sheetSnap !== "closed" ? false : prev));
+            } else {
+              setSheetSnap("closed");
+            }
+          }
+        }
+      }
+
       const stageEl = stageRef.current;
       if (!stageEl) return;
       const sRect = stageEl.getBoundingClientRect();
       if (sRect.width <= 0 || sRect.height <= 0) return;
+
+      const paCapsuleEl = stageEl.querySelector<HTMLElement>("#playback-pa-capsule");
+      const paCapsuleWidth = paCapsuleEl ? paCapsuleEl.getBoundingClientRect().width : 0;
+      const remainingToolbarWidth =
+        paCapsuleWidth > 0 ? sRect.width - paCapsuleWidth - 36 : sRect.width - 216;
+      const nextShowCompact3dTag = remainingToolbarWidth >= 134;
+      if (showCompact3dTagRef.current !== nextShowCompact3dTag) {
+        showCompact3dTagRef.current = nextShowCompact3dTag;
+        setShowCompact3dTag(nextShowCompact3dTag);
+      }
 
       const nextCompact = sRect.width <= 450;
       if (prevCompactStageRef.current !== nextCompact) {
         const wasNull = prevCompactStageRef.current === null;
         prevCompactStageRef.current = nextCompact;
         setCompactStage(nextCompact);
-        if (nextCompact) {
-          setTbPos(null);
-          if (!initialDisplayPopOpen && !initialGeoCustomOpen && (!wasNull || !initialTbCollapsed)) {
-            setTbCollapsed(true);
-          }
-        } else if (!wasNull) {
-          setTbCollapsed(false);
+        if (nextCompact && !wasNull && !initialDisplayPopOpen && !initialGeoCustomOpen) {
+          setTbCollapsed(true);
         }
       }
 
@@ -1729,42 +2128,73 @@ export function AxoWorkspaceV62({
         return { x: nx, y: ny };
       });
 
-      setTbPos((prev) => {
-        if (!prev) return null;
-        const tbEl = toolbarRef.current;
-        const tbRect = tbEl?.getBoundingClientRect();
-        const w = tbRect && tbRect.width > 0 ? tbRect.width : 210;
-        const h = tbRect && tbRect.height > 0 ? tbRect.height : 40;
-        const margin = sRect.width <= 480 ? 8 : 10;
-        const maxX = Math.max(margin, sRect.width - w - margin);
-        const maxY = Math.max(margin, sRect.height - h - margin);
-        const nx = Math.round(Math.max(margin, Math.min(maxX, prev.x)));
-        const ny = Math.round(Math.max(margin, Math.min(maxY, prev.y)));
-        if (nx === prev.x && ny === prev.y) return prev;
-        return { x: nx, y: ny };
-      });
+      const tbEl = toolbarRef.current;
+      if (tbEl && (tbRatioRef.current !== null || tbPosRef.current !== null)) {
+        const tbRect = tbEl.getBoundingClientRect();
+        const w = tbRect.width > 0 ? tbRect.width : 210;
+        const h = tbRect.height > 0 ? tbRect.height : 40;
+        if (tbRatioRef.current !== null) {
+          const baseX = tbPosRef.current?.x ?? Math.round(sRect.width * tbRatioRef.current.rx);
+          const bounds = computeToolbarBounds(stageEl, w, h, baseX);
+          const nx = Math.round(bounds.minX + tbRatioRef.current.rx * (bounds.maxX - bounds.minX));
+          const xAware = computeToolbarBounds(stageEl, w, h, nx);
+          const ny = Math.round(xAware.minY + tbRatioRef.current.ry * (xAware.maxY - xAware.minY));
+          const finalNx = Math.round(Math.max(xAware.minX, Math.min(xAware.maxX, nx)));
+          const finalNy = Math.round(Math.max(xAware.minY, Math.min(xAware.maxY, ny)));
+          setTbPos((prev) =>
+            prev && prev.x === finalNx && prev.y === finalNy ? prev : { x: finalNx, y: finalNy },
+          );
+        } else {
+          setTbPos((prev) => {
+            if (!prev) return null;
+            const bounds = computeToolbarBounds(stageEl, w, h, prev.x);
+            const nx = Math.round(Math.max(bounds.minX, Math.min(bounds.maxX, prev.x)));
+            const ny = Math.round(Math.max(bounds.minY, Math.min(bounds.maxY, prev.y)));
+            return prev.x === nx && prev.y === ny ? prev : { x: nx, y: ny };
+          });
+        }
+      }
     };
 
     clampPositionsToStage();
-    const timer = setTimeout(clampPositionsToStage, 220);
+    const timer = setTimeout(clampPositionsToStage, 120);
     window.addEventListener("resize", clampPositionsToStage);
+    window.addEventListener("orientationchange", clampPositionsToStage);
     let ro: ResizeObserver | null = null;
-    if (typeof ResizeObserver !== "undefined" && stageRef.current) {
+    if (typeof ResizeObserver !== "undefined") {
       ro = new ResizeObserver(() => clampPositionsToStage());
-      ro.observe(stageRef.current);
+      if (wsBodyRef.current) ro.observe(wsBodyRef.current);
+      if (stageRef.current) {
+        ro.observe(stageRef.current);
+        const paCapsule = stageRef.current.querySelector("#playback-pa-capsule");
+        if (paCapsule) ro.observe(paCapsule);
+      }
     }
     return () => {
       clearTimeout(timer);
       window.removeEventListener("resize", clampPositionsToStage);
+      window.removeEventListener("orientationchange", clampPositionsToStage);
       ro?.disconnect();
     };
-  }, [dockCollapsed, geoCustomOpen, tbCollapsed]);
+  }, [
+    dockCollapsed,
+    sheetSnap,
+    isSheetMode,
+    geoCustomOpen,
+    tbCollapsed,
+    displayPopOpen,
+    isFullscreenStage,
+    activeTabId,
+  ]);
 
   useEffect(() => {
     if (viewerUnavailable) {
       setDockCollapsed(false);
+      if (isSheetMode) {
+        setSheetSnap((prev) => (prev === "closed" ? "partial" : prev));
+      }
     }
-  }, [viewerUnavailable]);
+  }, [viewerUnavailable, isSheetMode]);
 
   const handleResetDisplayOpts = () => {
     setShowShell(true);
@@ -1781,12 +2211,13 @@ export function AxoWorkspaceV62({
   };
 
   const handleResetGeoCustom = () => {
-    setShellOpacityPct(12);
-    setPlaneOpacityPct(8);
+    setShellOpacityPct(DEFAULT_SHELL_OPACITY_PCT);
+    setPlaneOpacityPct(DEFAULT_PLANE_OPACITY_PCT);
   };
 
   const toolbarDragCleanupRef = useRef<(() => void) | null>(null);
   const geoCustomDragCleanupRef = useRef<(() => void) | null>(null);
+  const activeToolbarPointerRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (!stageControlsInteractive) {
@@ -1799,52 +2230,253 @@ export function AxoWorkspaceV62({
     return () => {
       toolbarDragCleanupRef.current?.();
       geoCustomDragCleanupRef.current?.();
+      sheetDragCleanupRef.current?.();
+      sheetTouchScrollDragCleanupRef.current?.();
     };
   }, []);
 
+  const handleResetToolbarPosition = () => {
+    setTbPos(null);
+    tbRatioRef.current = null;
+    writeSavedToolbarRatio(null);
+  };
+
   const handleToolbarDragStart = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (activeToolbarPointerRef.current !== null && activeToolbarPointerRef.current !== e.pointerId) {
+      return;
+    }
     if (!stageRef.current || !toolbarRef.current) return;
     toolbarDragCleanupRef.current?.();
     e.preventDefault();
     e.stopPropagation();
+
+    const pointerId = e.pointerId;
+    activeToolbarPointerRef.current = pointerId;
     const stageRect = stageRef.current.getBoundingClientRect();
     const tbRect = toolbarRef.current.getBoundingClientRect();
     const startX = e.clientX;
     const startY = e.clientY;
     const origLeft = tbRect.left - stageRect.left;
     const origTop = tbRect.top - stageRect.top;
-    setTbDragging(true);
+    let movedPastThreshold = false;
+    let lastBounds = computeToolbarBounds(
+      stageRef.current,
+      tbRect.width || 200,
+      tbRect.height || 38,
+      origLeft,
+    );
+    let lastPos: { x: number; y: number } | null = null;
 
     const onMove = (ev: PointerEvent) => {
+      if (ev.pointerId !== pointerId) return;
       if (!stageRef.current || !toolbarRef.current) return;
-      const sRect = stageRef.current.getBoundingClientRect();
-      const tRect = toolbarRef.current.getBoundingClientRect();
       const dx = ev.clientX - startX;
       const dy = ev.clientY - startY;
-      const margin = sRect.width <= 480 ? 8 : 10;
-      const nextX = Math.max(
-        margin,
-        Math.min(Math.max(margin, sRect.width - tRect.width - margin), origLeft + dx),
-      );
-      const nextY = Math.max(
-        margin,
-        Math.min(Math.max(margin, sRect.height - tRect.height - margin), origTop + dy),
-      );
-      setTbPos({ x: Math.round(nextX), y: Math.round(nextY) });
+      if (!movedPastThreshold) {
+        if (Math.hypot(dx, dy) < 5) return;
+        movedPastThreshold = true;
+        wasDraggingToolbarRef.current = true;
+        setTbDragging(true);
+      }
+      const tRect = toolbarRef.current.getBoundingClientRect();
+      const rawX = origLeft + dx;
+      const bounds = computeToolbarBounds(stageRef.current, tRect.width, tRect.height, rawX);
+      const nextX = Math.round(Math.max(bounds.minX, Math.min(bounds.maxX, rawX)));
+      const refined = computeToolbarBounds(stageRef.current, tRect.width, tRect.height, nextX);
+      const nextY = Math.round(Math.max(refined.minY, Math.min(refined.maxY, origTop + dy)));
+      lastBounds = refined;
+      lastPos = { x: nextX, y: nextY };
+      setTbPos(lastPos);
     };
 
-    const onUp = () => {
+    const cleanup = (ev?: PointerEvent) => {
+      if (ev && ev.pointerId !== pointerId) return;
+      activeToolbarPointerRef.current = null;
       toolbarDragCleanupRef.current = null;
       setTbDragging(false);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
-      window.removeEventListener("pointercancel", onUp);
+      window.removeEventListener("pointercancel", onCancel);
+      if (movedPastThreshold && lastPos) {
+        const spanX = Math.max(1, lastBounds.maxX - lastBounds.minX);
+        const spanY = Math.max(1, lastBounds.maxY - lastBounds.minY);
+        const ratio: ToolbarRatioPos = {
+          rx: Math.max(0, Math.min(1, (lastPos.x - lastBounds.minX) / spanX)),
+          ry: Math.max(0, Math.min(1, (lastPos.y - lastBounds.minY) / spanY)),
+        };
+        tbRatioRef.current = ratio;
+        writeSavedToolbarRatio(ratio);
+        window.setTimeout(() => {
+          wasDraggingToolbarRef.current = false;
+        }, 40);
+      } else {
+        wasDraggingToolbarRef.current = false;
+      }
     };
 
-    toolbarDragCleanupRef.current = onUp;
+    const onUp = (ev: PointerEvent) => cleanup(ev);
+    const onCancel = (ev: PointerEvent) => cleanup(ev);
+
+    toolbarDragCleanupRef.current = () => cleanup();
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
-    window.addEventListener("pointercancel", onUp);
+    window.addEventListener("pointercancel", onCancel);
+  };
+
+  const startBottomSheetPointerDrag = useCallback(
+    (startClientY: number, pointerId: number) => {
+      if (!isSheetMode) return;
+      sheetDragCleanupRef.current?.();
+      const baseH =
+        sheetDragHeightPx ??
+        (sheetSnap === "expanded"
+          ? sheetMetrics.expandedPx
+          : sheetSnap === "partial"
+            ? sheetMetrics.partialPx
+            : 0);
+      let prevY = startClientY;
+      let prevT = Date.now();
+      let lastVy = 0;
+      let currentH = baseH;
+      setIsSheetDragging(true);
+      setSheetDragHeightPx(baseH);
+
+      const onMove = (ev: PointerEvent) => {
+        if (ev.pointerId !== pointerId) return;
+        const dy = ev.clientY - startClientY;
+        const clamped = Math.round(Math.max(0, Math.min(sheetMetrics.expandedPx, baseH - dy)));
+        const now = Date.now();
+        const dt = Math.max(8, now - prevT);
+        lastVy = (ev.clientY - prevY) / dt;
+        prevY = ev.clientY;
+        prevT = now;
+        currentH = clamped;
+        setSheetDragHeightPx(clamped);
+      };
+
+      const finish = (cancelled: boolean) => {
+        sheetDragCleanupRef.current = null;
+        setIsSheetDragging(false);
+        setSheetDragHeightPx(null);
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        window.removeEventListener("pointercancel", onCancel);
+        if (cancelled) return;
+        let nextSnap: SheetSnap = sheetSnap;
+        if (lastVy > 0.45) {
+          nextSnap = currentH > sheetMetrics.partialPx + 30 ? "partial" : "closed";
+        } else if (lastVy < -0.45) {
+          nextSnap = "expanded";
+        } else if (currentH < sheetMetrics.partialPx * 0.48) {
+          nextSnap = "closed";
+        } else if (currentH < (sheetMetrics.partialPx + sheetMetrics.expandedPx) * 0.52) {
+          nextSnap = "partial";
+        } else {
+          nextSnap = "expanded";
+        }
+        setSheetSnap(nextSnap);
+      };
+
+      const onUp = (ev: PointerEvent) => {
+        if (ev.pointerId !== pointerId) return;
+        finish(false);
+      };
+      const onCancel = (ev: PointerEvent) => {
+        if (ev.pointerId !== pointerId) return;
+        finish(true);
+      };
+
+      sheetDragCleanupRef.current = () => finish(true);
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+      window.addEventListener("pointercancel", onCancel);
+    },
+    [isSheetMode, sheetDragHeightPx, sheetSnap, sheetMetrics],
+  );
+
+  const handleSheetHeaderPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const target = e.target as HTMLElement | null;
+    if (target?.closest("button")) return;
+    if (!isSheetMode) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    startBottomSheetPointerDrag(e.clientY, e.pointerId);
+  };
+
+  const handleDockScrollPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    e.stopPropagation();
+    if (!isSheetMode || sheetSnap === "closed") return;
+    const scrollEl = dockScrollRef.current;
+    if (!scrollEl || scrollEl.scrollTop > 1) return;
+    sheetTouchScrollDragCleanupRef.current?.();
+    const pointerId = e.pointerId;
+    const startX = e.clientX;
+    const startY = e.clientY;
+
+    const cleanup = () => {
+      sheetTouchScrollDragCleanupRef.current = null;
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", cleanup);
+      window.removeEventListener("pointercancel", cleanup);
+    };
+
+    const onMove = (ev: PointerEvent) => {
+      if (ev.pointerId !== pointerId) return;
+      const dx = ev.clientX - startX;
+      const dy = ev.clientY - startY;
+      if (dy < -4 || (scrollEl.scrollTop > 1)) {
+        cleanup();
+        return;
+      }
+      if (dy > 14 && Math.abs(dy) > Math.abs(dx) * 1.4 && scrollEl.scrollTop <= 1) {
+        cleanup();
+        startBottomSheetPointerDrag(ev.clientY, pointerId);
+      }
+    };
+
+    sheetTouchScrollDragCleanupRef.current = cleanup;
+    window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("pointerup", cleanup);
+    window.addEventListener("pointercancel", cleanup);
+  };
+
+  const handleWsSubmitRename = (e: ReactFormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!wsRenameModal) return;
+    const trimmed = wsRenameModal.draftTitle.trim();
+    if (!trimmed) {
+      setWsRenameModal({
+        ...wsRenameModal,
+        error: "Tên bài toán không được để trống.",
+      });
+      return;
+    }
+    const ok = renameProblem(wsRenameModal.canonicalId, trimmed);
+    if (ok) {
+      setWsRenameModal(null);
+    } else {
+      setWsRenameModal({
+        ...wsRenameModal,
+        error: "Không thể đổi tên bài toán này.",
+      });
+    }
+  };
+
+  const handleWsConfirmDelete = async () => {
+    if (!wsDeleteModal || wsDeleteModal.deleting) return;
+    setWsDeleteModal({ ...wsDeleteModal, deleting: true, error: null });
+    const res = await deleteProblem(wsDeleteModal.canonicalId);
+    if (!res.ok) {
+      setWsDeleteModal({
+        ...wsDeleteModal,
+        deleting: false,
+        error: res.error ?? "Không thể xóa bài toán lúc này.",
+      });
+      return;
+    }
+    setWsDeleteModal(null);
   };
 
   const handleGeoCustomDragStart = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -1952,6 +2584,18 @@ export function AxoWorkspaceV62({
           ? "Bản ghi này chưa đính kèm nội dung đề bài."
           : "Theo dõi mô hình hình học không gian theo từng bước dựng.");
   const nhanMucHienThi = ["Quan", "sát"].join(" ");
+  const activeSheetHeightPx = isSheetMode
+    ? (sheetDragHeightPx !== null
+        ? sheetDragHeightPx
+        : sheetSnap === "expanded"
+          ? sheetMetrics.expandedPx
+          : sheetSnap === "partial"
+            ? sheetMetrics.partialPx
+            : 0)
+    : 0;
+  const wsBodyStyle = isSheetMode
+    ? ({ "--ws-sheet-h": `${activeSheetHeightPx}px` } as CSSProperties)
+    : undefined;
 
   return (
     <section
@@ -1962,16 +2606,21 @@ export function AxoWorkspaceV62({
       {/* ── WORKSPACE HEADER (COMPACT TAB BAR) ────────────────────────────── */}
       <WorkspaceTabBar fallbackTitle={problemTitleText} />
 
-      {/* ── WORKSPACE BODY V6.2 (3D STAGE + UNIFIED STUDY DOCK) ───────────── */}
+      {/* ── WORKSPACE BODY V6.2 (3D STAGE + UNIFIED STUDY DOCK / MOBILE BOTTOM SHEET) ── */}
       <div
-        className={`axo-body${dockCollapsed ? " dock-collapsed is-dock-collapsed" : ""}`}
+        ref={wsBodyRef}
+        className={`axo-body${isSheetMode ? " is-sheet-mode" : dockCollapsed ? " dock-collapsed is-dock-collapsed" : ""}${
+          isSheetMode && sheetSnap === "closed" && sheetDragHeightPx === null ? " dock-collapsed is-dock-collapsed" : ""
+        }${isSheetDragging ? " is-sheet-dragging" : ""}`}
         id="ws-body"
+        data-sheet-snap={isSheetMode ? sheetSnap : "desktop"}
+        style={wsBodyStyle}
       >
         <main
           ref={stageRef}
-          className={`stage-3d${dockCollapsed ? " is-dock-collapsed" : ""}${
+          className={`stage-3d${!isStudyInfoOpen ? " is-dock-collapsed" : ""}${
             tbCollapsed ? " is-tb-collapsed" : ""
-          }${compactStage ? " is-compact-stage" : ""}`}
+          }${compactStage ? " is-compact-stage" : ""}${isSheetMode ? " is-sheet-mode" : ""}`}
           id="stage-3d-box"
         >
           <div
@@ -2042,19 +2691,43 @@ export function AxoWorkspaceV62({
                 autoRetryMax={2}
                 autoRetryDelayMs={180}
                 onCatch={() => {
+                  if (boundaryRecoveryStartedAtRef.current === null) {
+                    boundaryRecoveryStartedAtRef.current = Date.now();
+                  }
                   setSavedCameraPose((prev) => latestCameraPoseRef.current ?? prev);
                   setViewerBoundaryCrashed(true);
                 }}
-                onRecover={() => setViewerBoundaryCrashed(false)}
-                fallback={(_thuLai, { retryCount, isAutoRetrying }) => (
-                  <AxoViewerRecoverySurface
-                    state={{
-                      phase: isAutoRetrying ? "recovering" : "failed",
-                      reason: "render_crash",
-                      attempt: isAutoRetrying ? retryCount + 1 : retryCount,
-                      maxAttempts: 2,
-                    }}
-                  />
+                onRecover={() => {
+                  if (boundaryRecoveryStartedAtRef.current !== null) {
+                    pendingBoundaryRecoveredMsRef.current = Math.max(
+                      0,
+                      Date.now() - boundaryRecoveryStartedAtRef.current,
+                    );
+                    boundaryRecoveryStartedAtRef.current = null;
+                  }
+                  setViewerBoundaryCrashed(false);
+                }}
+                fallback={(thuLai, { retryCount, isAutoRetrying }) => (
+                  <div className="geo3d-recovery-center-wrap">
+                    <AxoViewerRecoverySurface
+                      state={{
+                        phase: isAutoRetrying ? "recovering" : "failed",
+                        reason: "render_crash",
+                        attempt: isAutoRetrying ? retryCount + 1 : retryCount,
+                        maxAttempts: 2,
+                        onRetry: isAutoRetrying
+                          ? undefined
+                          : () => {
+                              boundaryRecoveryStartedAtRef.current = Date.now();
+                              setSavedCameraPose((prev) => latestCameraPoseRef.current ?? prev);
+                              thuLai();
+                            },
+                        onBack: recoveryBackAction
+                          ? { label: recoveryBackAction.nhan, onClick: recoveryBackAction.onClick }
+                          : null,
+                      }}
+                    />
+                  </div>
                 )}
               >
                 <Scene3DWorkspace
@@ -2107,6 +2780,7 @@ export function AxoWorkspaceV62({
                           selectedId: tt.selected_id,
                           dockCollapsed,
                           mobileViewMode: dockCollapsed ? "stage_expanded" : "dock_open",
+                          sheetSnap,
                           display: {
                             showShell,
                             showVertexLabels,
@@ -2129,12 +2803,14 @@ export function AxoWorkspaceV62({
                       }
                     }}
                     onWebglFailure={setStageWebglFailed}
+                    onWebglRecovered={handleSceneRecoveredToast}
+                    onFirstFrameRendered={handleFirstFrameRendered}
                     onWebglLifecycleChange={handleWebglLifecycleChange}
                     webglRecoveringNode={
                       <AxoViewerRecoverySurface
                         state={{
                           phase: "recovering",
-                          reason: "webgl_context_lost",
+                          reason: webglLifecycle.reason ?? "webgl_context_lost",
                           attempt: Math.max(1, webglLifecycle.attempt),
                           maxAttempts: webglLifecycle.maxAttempts,
                         }}
@@ -2144,9 +2820,19 @@ export function AxoWorkspaceV62({
                       <AxoViewerRecoverySurface
                         state={{
                           phase: "failed",
-                          reason: webglLifecycle.attempt > 0 ? "webgl_context_lost" : "webgl_unavailable",
+                          reason:
+                            webglLifecycle.reason === "webgl_unavailable" || webglLifecycle.attempt === 0
+                              ? "webgl_unavailable"
+                              : webglLifecycle.reason ?? "webgl_context_lost",
                           attempt: webglLifecycle.attempt,
                           maxAttempts: webglLifecycle.maxAttempts,
+                          onRetry:
+                            webglLifecycle.reason !== "webgl_unavailable" && webglLifecycle.attempt > 0
+                              ? handleManualWebglRetry
+                              : undefined,
+                          onBack: recoveryBackAction
+                            ? { label: recoveryBackAction.nhan, onClick: recoveryBackAction.onClick }
+                            : null,
                         }}
                       />
                     }
@@ -2155,24 +2841,18 @@ export function AxoWorkspaceV62({
             )}
           </div>
 
-          {/* Mobile compact problem badge when Study Dock is collapsed */}
-          <div
+          {/* Tappable top-left problem badge in sheet mode */}
+          <button
+            type="button"
             className={`canvas-mobile-prob-badge${
-              dockCollapsed ? " is-dock-collapsed-badge" : ""
-            }`}
+              !isStudyInfoOpen ? " is-dock-collapsed-badge" : ""
+            }${isSheetMode && sheetSnap !== "expanded" ? " is-sheet-trigger" : ""}`}
             id="canvas-mobile-prob-badge"
-            role="button"
-            tabIndex={0}
-            title="Nhấn để mở Đề bài & Các bước dựng"
-            onClick={() => {
-              setDockCollapsed(false);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                setDockCollapsed(false);
-              }
-            }}
+            title={isStudyInfoOpen ? "Đóng thông tin dựng hình" : "Mở thông tin dựng hình"}
+            aria-label={isStudyInfoOpen ? "Đóng thông tin dựng hình" : "Mở thông tin dựng hình"}
+            aria-expanded={isStudyInfoOpen}
+            aria-controls="ws-dock"
+            onClick={() => handleToggleStudyInfo("badge")}
           >
             <svg
               width="14"
@@ -2190,9 +2870,9 @@ export function AxoWorkspaceV62({
               <polyline points="14 2 14 8 20 8" />
             </svg>
             <span id="canvas-mobile-prob-text">{`Đề: ${problemTitleText}`}</span>
-          </div>
+          </button>
 
-          {/* Top-right monochrome action bar + transient popovers (all inside stage-3d-box for Fullscreen parity) */}
+          {/* Top-right compact 2-icon monochrome action bar + management menu */}
           <div
             ref={actionBarRef}
             className="ws-sim-action-bar"
@@ -2201,25 +2881,34 @@ export function AxoWorkspaceV62({
             aria-label="Hành động mô phỏng"
             data-che-khung=""
           >
-            <button
-              ref={moreBtnRef}
-              type="button"
-              id="btn-sim-more"
-              className={`ws-sim-action-btn${moreMenuOpen ? " is-active" : ""}`}
-              title="Tùy chọn xuất mô phỏng"
-              aria-label="Tùy chọn xuất mô phỏng"
-              aria-haspopup="menu"
-              aria-expanded={moreMenuOpen}
-              aria-controls={moreMenuOpen ? "ws-more-menu" : undefined}
-              onClick={() => {
-                clearPreviewTimers();
-                setInfoPreviewOpen(false);
-                setShareDialogOpen(false);
-                setMoreMenuOpen((prev) => !prev);
-              }}
-            >
-              <IconMoreHorizontal size={19} strokeWidth={1.85} />
-            </button>
+            {canShowMoreMenu && (
+              <button
+                ref={moreBtnRef}
+                type="button"
+                id="btn-sim-more"
+                className={`ws-sim-action-btn${moreMenuOpen ? " is-active" : ""}`}
+                title="Quản lý bài toán"
+                aria-label="Quản lý bài toán"
+                aria-haspopup="menu"
+                aria-expanded={moreMenuOpen}
+                aria-controls={moreMenuOpen ? "ws-more-menu" : undefined}
+                onPointerDown={() => {
+                  moreOpenedByKeyboardRef.current = false;
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " " || e.key === "ArrowDown") {
+                    moreOpenedByKeyboardRef.current = true;
+                  }
+                }}
+                onClick={(e) => {
+                  moreOpenedByKeyboardRef.current = e.detail === 0;
+                  setShareDialogOpen(false);
+                  setMoreMenuOpen((prev) => !prev);
+                }}
+              >
+                <IconMoreHorizontal size={17} strokeWidth={1.85} />
+              </button>
+            )}
 
             <button
               ref={shareBtnRef}
@@ -2231,194 +2920,312 @@ export function AxoWorkspaceV62({
               aria-haspopup="dialog"
               aria-expanded={shareDialogOpen}
               aria-controls={shareDialogOpen ? "ws-share-dialog" : undefined}
-              onClick={() => {
-                clearPreviewTimers();
-                setInfoPreviewOpen(false);
+              onPointerDown={() => {
+                shareOpenedByKeyboardRef.current = false;
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  shareOpenedByKeyboardRef.current = true;
+                }
+              }}
+              onClick={(e) => {
+                shareOpenedByKeyboardRef.current = e.detail === 0;
                 setMoreMenuOpen(false);
                 setShareDialogOpen((prev) => !prev);
               }}
             >
-              <IconShareTray size={19} strokeWidth={1.85} />
-            </button>
-
-            <button
-              ref={infoBtnRef}
-              type="button"
-              id="btn-sim-info"
-              className={`ws-sim-action-btn${!dockCollapsed || infoPreviewOpen ? " is-active" : ""}`}
-              title={dockCollapsed ? "Thông tin dựng hình" : "Đóng bảng thông tin dựng hình"}
-              aria-label={dockCollapsed ? "Mở bảng thông tin dựng hình" : "Đóng bảng thông tin dựng hình"}
-              aria-expanded={!dockCollapsed}
-              aria-controls="ws-dock"
-              onPointerEnter={(e) => {
-                if (e.pointerType !== "mouse") return;
-                scheduleInfoPreviewOpen();
-              }}
-              onPointerLeave={(e) => {
-                if (e.pointerType !== "mouse") return;
-                scheduleInfoPreviewClose();
-              }}
-              onClick={() => {
-                closeInfoPreviewNow();
-                setMoreMenuOpen(false);
-                setShareDialogOpen(false);
-                setDockCollapsed((prev) => !prev);
-              }}
-            >
-              <IconConstructionInfo size={19} strokeWidth={1.85} />
+              <IconShareTray size={17} strokeWidth={1.85} />
             </button>
           </div>
 
-          {/* Floating quick-preview popover on desktop hover when Study Dock is collapsed */}
-          {dockCollapsed && infoPreviewOpen && !moreMenuOpen && !shareDialogOpen && (
-            <div
-              ref={infoPreviewRef}
-              id="ws-info-preview-popover"
-              className="ws-info-preview-popover"
-              role="region"
-              aria-label="Xem nhanh thông tin dựng hình"
-              data-che-khung=""
-              onPointerEnter={(e) => {
-                if (e.pointerType !== "mouse") return;
-                clearPreviewTimers();
-              }}
-              onPointerLeave={(e) => {
-                if (e.pointerType !== "mouse") return;
-                scheduleInfoPreviewClose();
-              }}
-            >
-              <div className="ws-info-preview-head">
-                <span className="ws-info-preview-heading">Thông tin dựng hình</span>
-                <span className="ws-info-preview-counter" id="ws-info-preview-counter">
-                  {invalidSceneReason !== null || !mathVerification.valid ? "—" : `${buocHinh + 1}/${tong}`}
-                </span>
+          {/* Notion Light Mode Problem Management Menu (zero dividers, zero group titles, red only on Delete) */}
+          {moreMenuOpen && canShowMoreMenu && (() => {
+            const handleMenuPin = () => {
+              if (!canPinProblem || !canonicalProblemId) return;
+              togglePinProblem(canonicalProblemId);
+              setMoreMenuOpen(false);
+            };
+            const handleMenuRename = () => {
+              if (!canRenameProblem || !canonicalProblemId) return;
+              setMoreMenuOpen(false);
+              setWsRenameModal({
+                canonicalId: canonicalProblemId,
+                draftTitle: problemTitleText,
+                error: null,
+              });
+            };
+            const handleMenuSave = () => {
+              if (!saveSourceTarget) return;
+              setMoreMenuOpen(false);
+              void toggleSaveSimulation({
+                ...saveSourceTarget,
+                stepCount: saveSourceTarget.stepCount ?? tong,
+              }).then((res) => {
+                if (res.toastTitle) {
+                  useToastStore.getState().showToast({
+                    id: "ws-problem-save",
+                    tone: res.toastTone ?? (res.ok ? "success" : "error"),
+                    title: res.toastTitle,
+                    description: res.toastDescription,
+                    durationMs: 3200,
+                  });
+                }
+              });
+            };
+            const handleMenuStudyInfo = () => {
+              handleToggleStudyInfo("menu");
+            };
+            const handleMenuDelete = () => {
+              if (!canDeleteProblem || !canonicalProblemId) return;
+              setMoreMenuOpen(false);
+              setWsDeleteModal({
+                canonicalId: canonicalProblemId,
+                title: problemTitleText,
+                deleting: false,
+                error: null,
+              });
+            };
+
+            return (
+              <div
+                ref={moreMenuRef}
+                id="ws-more-menu"
+                className="ws-more-menu"
+                role="menu"
+                aria-label="Quản lý bài toán"
+                data-che-khung=""
+                onKeyDown={(e) =>
+                  handleManagementMenuKeyDown(e, {
+                    menuRef: moreMenuRef,
+                    onClose: () => setMoreMenuOpen(false),
+                    restoreFocusEl: moreBtnRef.current,
+                    shortcuts: {
+                      p: canPinProblem && canonicalProblemId ? handleMenuPin : undefined,
+                      r: canRenameProblem && canonicalProblemId ? handleMenuRename : undefined,
+                      s: canSaveProblem ? handleMenuSave : undefined,
+                      i: canToggleStudyInfo ? handleMenuStudyInfo : undefined,
+                      delete: canDeleteProblem && canonicalProblemId ? handleMenuDelete : undefined,
+                    },
+                  })
+                }
+              >
+                {canPinProblem && canonicalProblemId && (
+                  <button
+                    type="button"
+                    id="btn-ws-manage-pin"
+                    className="ws-more-menu-item"
+                    role="menuitem"
+                    aria-keyshortcuts="P"
+                    onClick={handleMenuPin}
+                  >
+                    <IconPinAction pinned={isPinnedProblem} />
+                    <span>{isPinnedProblem ? "Bỏ ghim" : "Ghim"}</span>
+                    <span className="axo-menu-kbd-hint" aria-hidden="true">P</span>
+                  </button>
+                )}
+
+                {canRenameProblem && canonicalProblemId && (
+                  <button
+                    type="button"
+                    id="btn-ws-manage-rename"
+                    className="ws-more-menu-item"
+                    role="menuitem"
+                    aria-keyshortcuts="R"
+                    onClick={handleMenuRename}
+                  >
+                    <IconRenameAction />
+                    <span>Đổi tên</span>
+                    <span className="axo-menu-kbd-hint" aria-hidden="true">R</span>
+                  </button>
+                )}
+
+                {canSaveProblem && (
+                  <button
+                    type="button"
+                    id="btn-ws-manage-save"
+                    className="ws-more-menu-item"
+                    role="menuitem"
+                    aria-keyshortcuts="S"
+                    onClick={handleMenuSave}
+                  >
+                    <IconBookmarkAction saved={isSavedProblem} />
+                    <span>{isSavedProblem ? "Bỏ lưu khỏi thư viện" : "Lưu vào thư viện"}</span>
+                    <span className="axo-menu-kbd-hint" aria-hidden="true">S</span>
+                  </button>
+                )}
+
+                {canToggleStudyInfo && (
+                  <button
+                    type="button"
+                    id="btn-ws-manage-study-info"
+                    className="ws-more-menu-item"
+                    role="menuitem"
+                    aria-keyshortcuts="I"
+                    aria-expanded={isStudyInfoOpen}
+                    aria-controls="ws-dock"
+                    onClick={handleMenuStudyInfo}
+                  >
+                    <IconConstructionInfo size={15} strokeWidth={1.75} />
+                    <span>{isStudyInfoOpen ? "Ẩn thông tin dựng hình" : "Hiện thông tin dựng hình"}</span>
+                    <span className="axo-menu-kbd-hint" aria-hidden="true">I</span>
+                  </button>
+                )}
+
+                {canDeleteProblem && canonicalProblemId && (
+                  <button
+                    type="button"
+                    id="btn-ws-manage-delete"
+                    className="ws-more-menu-item is-danger"
+                    role="menuitem"
+                    aria-keyshortcuts="Delete"
+                    onClick={handleMenuDelete}
+                  >
+                    <IconTrashAction />
+                    <span>Xóa</span>
+                    <span className="axo-menu-kbd-hint" aria-hidden="true">Del</span>
+                  </button>
+                )}
               </div>
+            );
+          })()}
 
-              {problemStatementText && (
-                <p className="ws-info-preview-excerpt" id="ws-info-preview-excerpt">
-                  <MathDisplay text={problemStatementText} />
-                </p>
-              )}
-
-              {!shouldOmitDockConstructionSteps(simulationError) && dsBuoc.length > 0 && (
-                <ul className="ws-info-preview-steps" id="ws-info-preview-steps" aria-label="Danh sách các bước dựng">
-                  {dsBuoc.map((b) => {
-                    const { tieuDeBuoc, stepNarration } = resolveStepDisplayMeta(b);
-                    const isActiveStep = b.index === buocHinh;
-                    return (
-                      <li key={b.index} className="ws-info-preview-step-item">
-                        <button
-                          type="button"
-                          className={`ws-info-preview-step-btn${isActiveStep ? " is-active" : ""}`}
-                          aria-current={isActiveStep ? "step" : undefined}
-                          onClick={() => {
-                            setDangPhat(false);
-                            setStep(b.anchor);
-                          }}
-                        >
-                          <span className="ws-info-preview-step-num">{`${b.index + 1}.`}</span>
-                          <span className="ws-info-preview-step-body">
-                            <span className="ws-info-preview-step-title">
-                              <MathDisplay text={tieuDeBuoc} />
-                            </span>
-                            {isActiveStep && stepNarration.conciseRationale && (
-                              <span className="ws-info-preview-step-desc">
-                                <MathDisplay text={stepNarration.conciseRationale} />
-                              </span>
-                            )}
-                          </span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-
-              {invalidSceneReason === null && mathVerification.valid && entityGroups.primary.length > 0 && (
-                <div className="ws-info-preview-entities" aria-label="Đối tượng liên quan tại bước hiện tại">
-                  <span className="ws-info-preview-entities-label">Đối tượng chính:</span>
-                  <div className="ws-info-preview-entities-list">
-                    {entityGroups.primary.slice(0, 4).map((item) => (
-                      <span key={item.id} className="ws-info-preview-entity-chip">
-                        {item.shortLabel}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* More menu (Xuất hình ảnh PNG / Xuất tài liệu PDF) */}
-          {moreMenuOpen && (
+          {/* Rename modal from Workspace Management Menu */}
+          {wsRenameModal && (
             <div
-              ref={moreMenuRef}
-              id="ws-more-menu"
-              className="ws-more-menu"
-              role="menu"
-              aria-label="Tùy chọn xuất mô phỏng"
-              data-che-khung=""
-              onKeyDown={(e) => {
-                const items = Array.from(
-                  moreMenuRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled)') ?? [],
-                );
-                if (items.length === 0) return;
-                const curIdx = items.indexOf(document.activeElement as HTMLButtonElement);
-                if (e.key === "ArrowDown") {
-                  e.preventDefault();
-                  items[(curIdx + 1) % items.length]?.focus();
-                } else if (e.key === "ArrowUp") {
-                  e.preventDefault();
-                  items[(curIdx - 1 + items.length) % items.length]?.focus();
-                } else if (e.key === "Home") {
-                  e.preventDefault();
-                  items[0]?.focus();
-                } else if (e.key === "End") {
-                  e.preventDefault();
-                  items[items.length - 1]?.focus();
-                } else if (e.key === "Tab") {
-                  setMoreMenuOpen(false);
+              id="ws-manage-rename-backdrop"
+              className="ws-manage-modal-backdrop"
+              onMouseDown={(e) => {
+                if (e.target === e.currentTarget) {
+                  setWsRenameModal(null);
+                  requestAnimationFrame(() => moreBtnRef.current?.focus());
                 }
               }}
             >
-              <button
-                type="button"
-                id="btn-export-png"
-                className="ws-more-menu-item"
-                role="menuitem"
-                disabled={exportBusyKind !== null}
-                onClick={() => void handleExportPng()}
+              <form
+                id="ws-manage-rename-modal"
+                className="sb-manage-modal"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="ws-rename-modal-title"
+                onSubmit={handleWsSubmitRename}
               >
-                <IconImage size={16} strokeWidth={1.85} />
-                <span>{exportBusyKind === "png" ? "Đang xuất PNG…" : "Xuất hình ảnh PNG"}</span>
-              </button>
-              <button
-                type="button"
-                id="btn-export-pdf"
-                className="ws-more-menu-item"
-                role="menuitem"
-                disabled={exportBusyKind !== null}
-                onClick={() => void handleExportPdf()}
-              >
-                <IconFileDoc size={16} strokeWidth={1.85} />
-                <span>{exportBusyKind === "pdf" ? "Đang xuất PDF…" : "Xuất tài liệu PDF"}</span>
-              </button>
-              {exportFeedback && (
-                <div
-                  className={`ws-more-menu-feedback${exportFeedback.kind === "error" ? " is-error" : " is-ok"}`}
-                  role="status"
-                  aria-live="polite"
-                >
-                  {exportFeedback.kind === "ok" ? <IconCheck size={14} /> : null}
-                  <span>{exportFeedback.message}</span>
+                <h3 id="ws-rename-modal-title" className="sb-manage-modal-title">
+                  Đổi tên bài toán
+                </h3>
+                <p className="sb-manage-modal-desc">
+                  Tên hiển thị mới sẽ được đồng bộ trên thanh bên, thanh tab và Workspace (không làm thay đổi đề gốc hay mô hình 3D).
+                </p>
+                <input
+                  ref={wsRenameInputRef}
+                  id="ws-rename-input"
+                  className="sb-manage-modal-input"
+                  type="text"
+                  value={wsRenameModal.draftTitle}
+                  onChange={(e) =>
+                    setWsRenameModal({
+                      ...wsRenameModal,
+                      draftTitle: e.target.value,
+                      error: null,
+                    })
+                  }
+                  placeholder="Nhập tên bài toán..."
+                  aria-label="Tên bài toán mới"
+                  autoComplete="off"
+                />
+                {wsRenameModal.error && (
+                  <p id="ws-rename-error" className="sb-manage-modal-error" role="alert">
+                    {wsRenameModal.error}
+                  </p>
+                )}
+                <div className="sb-manage-modal-actions">
+                  <button
+                    type="button"
+                    id="btn-ws-cancel-rename"
+                    className="sb-manage-btn-cancel"
+                    onClick={(e) => {
+                      setWsRenameModal(null);
+                      if (e.detail === 0 || moreOpenedByKeyboardRef.current) {
+                        requestAnimationFrame(() => moreBtnRef.current?.focus());
+                      }
+                    }}
+                  >
+                    Hủy
+                  </button>
+                  <button
+                    type="submit"
+                    id="btn-ws-confirm-rename"
+                    className="sb-manage-btn-primary"
+                    disabled={wsRenameModal.draftTitle.trim().length === 0}
+                  >
+                    Lưu tên mới
+                  </button>
                 </div>
-              )}
+              </form>
+            </div>
+          )}
+
+          {/* Delete confirmation modal from Workspace Management Menu */}
+          {wsDeleteModal && (
+            <div
+              id="ws-manage-delete-backdrop"
+              className="ws-manage-modal-backdrop"
+              onMouseDown={(e) => {
+                if (e.target === e.currentTarget && !wsDeleteModal.deleting) {
+                  setWsDeleteModal(null);
+                }
+              }}
+            >
+              <div
+                id="ws-manage-delete-modal"
+                className="sb-manage-modal"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="ws-delete-modal-title"
+              >
+                <h3 id="ws-delete-modal-title" className="sb-manage-modal-title">
+                  Xóa khỏi lịch sử?
+                </h3>
+                <p className="sb-manage-modal-desc">
+                  Bài toán <strong>“{wsDeleteModal.title}”</strong> sẽ được xóa khỏi lịch sử của bạn. Mô phỏng đã lưu và liên kết chia sẻ không bị ảnh hưởng. Tab đang mở của bài toán này cũng sẽ được đóng.
+                </p>
+                {wsDeleteModal.error && (
+                  <p id="ws-delete-error" className="sb-manage-modal-error" role="alert">
+                    {wsDeleteModal.error}
+                  </p>
+                )}
+                <div className="sb-manage-modal-actions">
+                  <button
+                    type="button"
+                    id="btn-ws-cancel-delete"
+                    className="sb-manage-btn-cancel"
+                    disabled={wsDeleteModal.deleting}
+                    onClick={(e) => {
+                      setWsDeleteModal(null);
+                      if (e.detail === 0 || moreOpenedByKeyboardRef.current) {
+                        requestAnimationFrame(() => moreBtnRef.current?.focus());
+                      }
+                    }}
+                  >
+                    Hủy
+                  </button>
+                  <button
+                    type="button"
+                    id="btn-ws-confirm-delete"
+                    className="sb-manage-btn-danger"
+                    disabled={wsDeleteModal.deleting}
+                    onClick={() => void handleWsConfirmDelete()}
+                  >
+                    {wsDeleteModal.deleting ? "Đang xóa..." : "Xóa"}
+                  </button>
+                </div>
+              </div>
             </div>
           )}
 
           {/* Share dialog host (inside stage-3d-box for Fullscreen support) */}
           <ShareSimulationDialog
             open={shareDialogOpen}
+            openedByKeyboard={shareOpenedByKeyboardRef.current}
             onClose={() => setShareDialogOpen(false)}
             returnFocusEl={shareBtnRef.current}
             title={problemTitleText}
@@ -2432,38 +3239,11 @@ export function AxoWorkspaceV62({
             editSessionId={activeEditSessionId}
             stepOverrides={activeStepOverrides}
             currentStepIndex={buocHinh}
+            displayedStepCount={tong}
             cameraPose={latestCameraPoseRef.current}
             readOnlyShared={readOnlyShared}
             sharedShareId={sharedMeta?.shareId ?? null}
           />
-
-          {exportFeedback && (
-            <div
-              id="ws-stage-export-toast"
-              className={`ws-stage-export-toast${exportFeedback.kind === "error" ? " is-error" : " is-ok"}`}
-              role="status"
-              aria-live="polite"
-            >
-              {exportFeedback.kind === "ok" ? <IconCheck size={14} /> : null}
-              <span>{exportFeedback.message}</span>
-              <button
-                type="button"
-                id="btn-dismiss-export-toast"
-                aria-label="Đóng thông báo xuất"
-                onClick={() => setExportFeedback(null)}
-                style={{
-                  border: "none",
-                  background: "transparent",
-                  color: "inherit",
-                  padding: "2px",
-                  display: "inline-flex",
-                  cursor: "pointer",
-                }}
-              >
-                <IconClose size={13} strokeWidth={2} />
-              </button>
-            </div>
-          )}
 
           {/* ── PLAYBACK P-A CAPSULE (BOTTOM-LEFT OF STAGE) ───────────────── */}
           {stageControlsInteractive && (
@@ -2656,6 +3436,7 @@ export function AxoWorkspaceV62({
             }${tbDragging ? " is-dragging" : ""}`}
             id="floating-toolbar-3d"
             data-che-khung=""
+            data-toolbar-modified={toolbarSemantic.hasModifiedSettings ? "true" : "false"}
             style={
               tbPos
                 ? {
@@ -2788,8 +3569,13 @@ export function AxoWorkspaceV62({
               <div
                 className="tb-drag-grip"
                 id="tb-drag-grip-collapsed"
-                title="Kéo để di chuyển"
+                title="Kéo để di chuyển · Nhấn đúp để đặt lại vị trí"
+                aria-label="Kéo để di chuyển thanh công cụ"
                 onPointerDown={handleToolbarDragStart}
+                onDoubleClick={(e) => {
+                  e.stopPropagation();
+                  handleResetToolbarPosition();
+                }}
               >
                 <svg viewBox="0 0 10 14" fill="currentColor" aria-hidden="true">
                   <circle cx="3" cy="2.5" r="1.2" />
@@ -2804,11 +3590,24 @@ export function AxoWorkspaceV62({
                 type="button"
                 className="tb-expand-btn"
                 id="btn-tb-expand"
-                title="Mở rộng thanh công cụ 3D"
-                aria-label="Mở rộng công cụ 3D"
+                title={
+                  toolbarSemantic.hasModifiedSettings
+                    ? "Mở rộng thanh công cụ 3D (đang có thiết lập khác mặc định)"
+                    : "Mở rộng thanh công cụ 3D"
+                }
+                aria-label={
+                  toolbarSemantic.hasModifiedSettings
+                    ? "Mở rộng công cụ 3D (đang có thiết lập khác mặc định)"
+                    : "Mở rộng công cụ 3D"
+                }
                 aria-expanded={!tbCollapsed}
                 aria-controls="toolbar-3d-expanded"
-                onClick={() => setTbCollapsed(false)}
+                data-toolbar-modified={toolbarSemantic.hasModifiedSettings ? "true" : "false"}
+                onClick={() => {
+                  if (wasDraggingToolbarRef.current) return;
+                  setTbCollapsed(false);
+                  writeSavedToolbarCollapsed(false);
+                }}
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -2823,26 +3622,20 @@ export function AxoWorkspaceV62({
                   <circle cx="12" cy="12" r="2.5" />
                 </svg>
                 <span>Công cụ</span>
-                <span className="preserved-dots" id="tb-preserved-dots">
-                  {!xray && !showAxes && !isGeoParamsDirty && (
-                    <span className="tb-compact-3d-tag">3D</span>
-                  )}
+                {(showCompact3dTag || toolbarSemantic.hasModifiedSettings) && (
                   <span
-                    className={`p-dot dot-blue${xray ? " is-on" : ""}`}
-                    id="p-dot-xray"
-                    title="X-ray đang bật"
-                  />
-                  <span
-                    className={`p-dot dot-green${showAxes ? " is-on" : ""}`}
-                    id="p-dot-axes"
-                    title="Trục Oxyz đang bật"
-                  />
-                  <span
-                    className={`p-dot dot-blue${isGeoParamsDirty ? " is-on" : ""}`}
-                    id="p-dot-geo-custom"
-                    title="Tùy chỉnh hình đang áp dụng"
-                  />
-                </span>
+                    className={`tb-compact-status-slot${
+                      !showCompact3dTag && toolbarSemantic.hasModifiedSettings ? " is-narrow-dot" : ""
+                    }`}
+                    aria-hidden="true"
+                  >
+                    {toolbarSemantic.hasModifiedSettings ? (
+                      <span className="tb-modified-dot" />
+                    ) : (
+                      <span className="tb-compact-3d-tag">3D</span>
+                    )}
+                  </span>
+                )}
               </button>
             </div>
 
@@ -2856,8 +3649,13 @@ export function AxoWorkspaceV62({
               <div
                 className="tb-drag-grip"
                 id="tb-drag-grip"
-                title="Kéo để di chuyển thanh công cụ 3D"
+                title="Kéo để di chuyển thanh công cụ 3D · Nhấn đúp để đặt lại vị trí"
+                aria-label="Kéo để di chuyển thanh công cụ 3D"
                 onPointerDown={handleToolbarDragStart}
+                onDoubleClick={(e) => {
+                  e.stopPropagation();
+                  handleResetToolbarPosition();
+                }}
               >
                 <svg
                   viewBox="0 0 10 14"
@@ -2910,12 +3708,23 @@ export function AxoWorkspaceV62({
 
               <button
                 type="button"
-                className={`tb-btn${displayPopOpen ? " is-active" : ""}`}
+                className={`tb-btn${displayPopOpen ? " is-pop-open" : ""}${
+                  toolbarSemantic.isDisplayOptsModified ? " is-dirty" : ""
+                }`}
                 id="btn-display-pop"
-                title="Tùy chọn hiển thị lớp 3D"
+                title={
+                  toolbarSemantic.isDisplayOptsModified
+                    ? "Tùy chọn hiển thị lớp 3D (đang có thiết lập khác mặc định)"
+                    : "Tùy chọn hiển thị lớp 3D"
+                }
                 data-tooltip="Tùy chọn hiển thị lớp 3D"
-                aria-label="Tùy chọn hiển thị"
+                aria-label={
+                  toolbarSemantic.isDisplayOptsModified
+                    ? "Tùy chọn hiển thị (đang có thiết lập khác mặc định)"
+                    : "Tùy chọn hiển thị"
+                }
                 aria-expanded={displayPopOpen}
+                data-modified={toolbarSemantic.isDisplayOptsModified ? "true" : "false"}
                 onClick={() => {
                   setGeoCustomOpen(false);
                   setDisplayPopOpen((v) => !v);
@@ -2933,15 +3742,25 @@ export function AxoWorkspaceV62({
 
               <button
                 type="button"
-                className={`tb-btn${geoCustomOpen ? " is-active" : ""}${
-                  isGeoParamsDirty ? " is-dirty" : ""
+                className={`tb-btn${geoCustomOpen ? " is-pop-open" : ""}${
+                  toolbarSemantic.isGeoParamsModified ? " is-dirty" : ""
                 }`}
                 id="btn-geo-custom-pop"
-                title="Tùy chỉnh hình"
+                title={
+                  toolbarSemantic.isGeoParamsModified
+                    ? "Tùy chỉnh hình (đang có thiết lập khác mặc định)"
+                    : "Tùy chỉnh hình"
+                }
                 data-tooltip="Tùy chỉnh hình"
-                aria-label="Tùy chỉnh hình"
+                aria-label={
+                  toolbarSemantic.isGeoParamsModified
+                    ? "Tùy chỉnh hình (đang có thiết lập khác mặc định)"
+                    : "Tùy chỉnh hình"
+                }
                 aria-expanded={geoCustomOpen}
+                data-modified={toolbarSemantic.isGeoParamsModified ? "true" : "false"}
                 onClick={() => {
+                  if (wasDraggingToolbarRef.current) return;
                   setDisplayPopOpen(false);
                   setGeoCustomOpen((v) => !v);
                 }}
@@ -2974,6 +3793,7 @@ export function AxoWorkspaceV62({
                   setDisplayPopOpen(false);
                   setGeoCustomOpen(false);
                   setTbCollapsed(true);
+                  writeSavedToolbarCollapsed(true);
                 }}
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -3039,7 +3859,7 @@ export function AxoWorkspaceV62({
                   className="geo-custom-reset-btn"
                   id="btn-reset-geo-custom"
                   title="Khôi phục thông số mặc định của đề bài"
-                  disabled={!isGeoParamsDirty}
+                  disabled={!toolbarSemantic.isGeoParamsModified}
                   onClick={handleResetGeoCustom}
                 >
                   <span>Đặt lại</span>
@@ -3132,26 +3952,116 @@ export function AxoWorkspaceV62({
           )}
         </main>
 
-        {/* ── RIGHT / BOTTOM: UNIFIED STUDY DOCK (#ws-dock) ───────────────── */}
+        {/* ── RIGHT / MOBILE BOTTOM SHEET: UNIFIED STUDY DOCK (#ws-dock) ── */}
         <aside
-          className={`study-dock${dockCollapsed ? " is-collapsed" : ""}`}
+          className={`study-dock${!isStudyInfoOpen ? " is-collapsed" : ""}${
+            isSheetMode ? " is-sheet-mode" : ""
+          }`}
           id="ws-dock"
+          data-sheet-snap={isSheetMode ? sheetSnap : "desktop"}
           aria-label="Khung học tập: Đề bài và Các bước dựng hình"
+          aria-hidden={isSheetMode ? sheetSnap === "closed" && sheetDragHeightPx === null : dockCollapsed}
+          onPointerDown={(e) => e.stopPropagation()}
+          onWheel={(e) => e.stopPropagation()}
         >
-          {/* Mobile compact problem bar (hiển thị trên <=820px khi tiêu đề trên header ẩn) */}
-          <div className="dock-mobile-prob-bar" id="dock-mobile-prob-bar">
-            <svg
-              className="dock-mobile-prob-icon"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
+          {isSheetMode && (
+            <div
+              className="ws-sheet-header"
+              id="ws-sheet-header"
+              onPointerDown={handleSheetHeaderPointerDown}
             >
-              <path d="M12 2 4 6.5v11L12 22l8-4.5v-11L12 2Z" />
-            </svg>
-            <span className="dock-mobile-prob-text" id="dock-mobile-prob-title">{problemTitleText}</span>
-          </div>
+              <div className="ws-sheet-handle-row">
+                <span className="ws-sheet-handle" aria-hidden="true" />
+              </div>
+              <div className="ws-sheet-title-row">
+                <span className="ws-sheet-title" id="ws-sheet-title">{problemTitleText}</span>
+                <div className="ws-sheet-header-actions">
+                  <button
+                    type="button"
+                    id="btn-sheet-toggle-expand"
+                    className="ws-sheet-action-btn"
+                    title={sheetSnap === "expanded" ? "Thu gọn một phần" : "Mở rộng thông tin dựng hình"}
+                    aria-label={sheetSnap === "expanded" ? "Thu gọn một phần" : "Mở rộng thông tin dựng hình"}
+                    aria-expanded={sheetSnap === "expanded"}
+                    onClick={() => {
+                      setSheetDragHeightPx(null);
+                      setSheetSnap((prev) => (prev === "expanded" ? "partial" : "expanded"));
+                    }}
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      {sheetSnap === "expanded" ? (
+                        <path d="m6 9 6 6 6-6" />
+                      ) : (
+                        <path d="m18 15-6-6-6 6" />
+                      )}
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    id="btn-sheet-close"
+                    className="ws-sheet-action-btn"
+                    title="Đóng thông tin dựng hình"
+                    aria-label="Đóng thông tin dựng hình"
+                    onClick={() => {
+                      setSheetDragHeightPx(null);
+                      setSheetSnap("closed");
+                    }}
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <line x1="18" y1="6" x2="6" y2="18" />
+                      <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
 
           <div className="dock-scroll-wrap">
-            <div className="dock-scroll axo-custom-scroll" ref={dockScrollRef}>
+            <ErrorBoundary
+              mien="study-dock"
+              resetKey={`${canonicalProblemId ?? ""}|${activeTabId ?? ""}|${buocHien}`}
+              autoRetryMax={1}
+              recoveringIndicatorDelayMs={260}
+              onBeforeRetry={resetFailedLazyChunks}
+              fallback={(thuLai, { canRetry, isAutoRetrying, showRecoveringIndicator }) => (
+                <div className="axo-local-error-slot" role="alert">
+                  {isAutoRetrying ? (
+                    showRecoveringIndicator ? (
+                      <p className="axo-global-error-recovering">Đang khôi phục giao diện...</p>
+                    ) : null
+                  ) : (
+                    <>
+                      <p className="axo-global-error-desc">Không thể hiển thị bảng thông tin dựng hình.</p>
+                      <button
+                        type="button"
+                        className="axo-global-error-btn axo-global-error-btn-secondary"
+                        onClick={() => {
+                          resetFailedLazyChunks();
+                          if (canRetry) {
+                            thuLai();
+                            return;
+                          }
+                          window.location.reload();
+                        }}
+                      >
+                        Thử lại
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
+            >
+            <div
+              className="dock-scroll axo-custom-scroll"
+              ref={dockScrollRef}
+              onPointerDown={handleDockScrollPointerDown}
+              onScroll={() => {
+                if (Date.now() - lastProgrammaticScrollAtRef.current > 120) {
+                  userManuallyScrolledSheetRef.current = true;
+                }
+              }}
+            >
             {/* SECTION A: ĐỀ BÀI */}
             <div className="dock-section">
               <div className="dock-sec-head">
@@ -3912,6 +4822,7 @@ export function AxoWorkspaceV62({
               </div>
             )}
           </div>
+          </ErrorBoundary>
           <AxoScrollbar targetRef={dockScrollRef} />
         </div>
       </aside>
@@ -4429,6 +5340,11 @@ export function SimulationWorkspace() {
   const active = useAppStore((s) => s.active);
   const activeSampleId = useAppStore((s) => s.activeSampleId);
   const unsupported = useAppStore((s) => s.unsupported);
+  const loadingSampleId = useAppStore((s) => s.loadingSampleId);
+  const sampleLoadError = useAppStore((s) => s.sampleLoadError);
+  const analyzing = useAppStore((s) => s.analyzing);
+  const analysisError = useAppStore((s) => s.analysisError);
+  const clientFailure = useAppStore((s) => s.clientFailure);
   const playing = useAppStore((s) => s.playing);
   const dispatch = useAppStore((s) => s.dispatch);
   const visualMode = useAppStore((s) => s.visualMode);
@@ -4478,14 +5394,81 @@ export function SimulationWorkspace() {
     );
   }
 
+  if (loadingSampleId && !active) {
+    return (
+      <div className="ws-empty-state ws-stage-loading-state" id="ws-loading-state" role="status" aria-live="polite">
+        <span className="axo-viewer-recovery-spinner" aria-hidden="true" />
+        <p className="ws-empty-state-title">Đang tải mô phỏng hình học 3D…</p>
+        <p className="ws-empty-state-desc">Vui lòng chờ trong giây lát để khởi tạo dữ liệu không gian.</p>
+      </div>
+    );
+  }
+
+  if (analyzing && !active) {
+    return (
+      <div className="ws-empty-state ws-stage-loading-state" id="ws-processing-state" role="status" aria-live="polite">
+        <span className="axo-viewer-recovery-spinner" aria-hidden="true" />
+        <p className="ws-empty-state-title">Đang phân tích đề bài…</p>
+        <p className="ws-empty-state-desc">Hệ thống đang kiểm chứng dữ kiện và dựng mô hình hình học.</p>
+      </div>
+    );
+  }
+
+  if (!active && (sampleLoadError || analysisError || clientFailure)) {
+    const store = useAppStore.getState();
+    return (
+      <div className="ws-invalid-scene-wrap" id="ws-state-error-wrap">
+        <AxoErrorExperience
+          kind={clientFailure?.kind === "network" || sampleLoadError ? "network_failure" : "unsupported_simulation"}
+          variant="stage"
+          title={sampleLoadError ? "Không tải được mô phỏng" : "Không thể mở mô phỏng"}
+          detail={sampleLoadError ?? analysisError ?? clientFailure?.message ?? "Dữ liệu mô phỏng chưa sẵn sàng."}
+          hasBackHistory={hasInAppNavigation}
+          onBack={() => store.escapeFromError()}
+          onGoHome={() => store.goHome()}
+          onOpenLibrary={() => store.openLibrary()}
+        />
+      </div>
+    );
+  }
+
   if (!active) {
     return (
-      <div className="empty-state" style={{ margin: "auto 0" }}>
-        <p style={{ fontSize: 40, marginBottom: "var(--sp-sm)" }}>⧉</p>
-        <p>
-          Nhập một bài toán rồi bấm <strong>Phân tích đề bằng AI</strong>,
-          <br />
-          hoặc chọn một bài trong <strong>danh mục mô phỏng</strong> bên trái.
+      <div className="ws-empty-state" id="ws-empty-state" role="status">
+        <svg
+          className="ws-empty-state-icon"
+          viewBox="0 0 40 40"
+          width="40"
+          height="40"
+          fill="none"
+          aria-hidden="true"
+        >
+          <polygon
+            points="20,4 34,12 34,28 20,36 6,28 6,12"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinejoin="round"
+          />
+          <polyline
+            points="6,12 20,20 34,12"
+            stroke="currentColor"
+            strokeWidth="1.35"
+            strokeDasharray="3 2.5"
+            strokeLinejoin="round"
+          />
+          <line
+            x1="20"
+            y1="20"
+            x2="20"
+            y2="36"
+            stroke="currentColor"
+            strokeWidth="1.35"
+            strokeDasharray="3 2.5"
+          />
+        </svg>
+        <p className="ws-empty-state-title">Chưa có mô phỏng</p>
+        <p className="ws-empty-state-desc">
+          Tạo bài toán mới hoặc chọn một bài trong thư viện mô phỏng.
         </p>
       </div>
     );

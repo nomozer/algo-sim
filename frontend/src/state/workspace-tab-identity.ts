@@ -307,3 +307,50 @@ export function buildProjectedWorkspaceTabs<T extends WorkspaceTabIdentityShape>
 
   return projected;
 }
+
+export interface AdjacentProjectedTabsResult<T extends { readonly resourceKey: string }> {
+  readonly activeIndex: number;
+  readonly prevTab: T | null;
+  readonly nextTab: T | null;
+  readonly canSwitchLeft: boolean;
+  readonly canSwitchRight: boolean;
+}
+
+/**
+ * Xác định tab liền kề bên trái / bên phải theo đúng thứ tự hiển thị trên TabBar (Stage F1).
+ * Không chuyển vòng từ tab cuối về tab đầu và vô hiệu hóa ở hai đầu hoặc khi thiếu tab hợp lệ.
+ */
+export function resolveAdjacentProjectedTabs<T extends { readonly resourceKey: string }>(
+  displayedTabs: readonly T[],
+  activeResourceKey: string | null | undefined,
+): AdjacentProjectedTabsResult<T> {
+  if (!activeResourceKey || displayedTabs.length === 0) {
+    return {
+      activeIndex: -1,
+      prevTab: null,
+      nextTab: null,
+      canSwitchLeft: false,
+      canSwitchRight: false,
+    };
+  }
+  const activeIndex = displayedTabs.findIndex((t) => t.resourceKey === activeResourceKey);
+  if (activeIndex < 0) {
+    return {
+      activeIndex: -1,
+      prevTab: null,
+      nextTab: null,
+      canSwitchLeft: false,
+      canSwitchRight: false,
+    };
+  }
+  const prevTab = activeIndex > 0 ? (displayedTabs[activeIndex - 1] ?? null) : null;
+  const nextTab =
+    activeIndex < displayedTabs.length - 1 ? (displayedTabs[activeIndex + 1] ?? null) : null;
+  return {
+    activeIndex,
+    prevTab,
+    nextTab,
+    canSwitchLeft: prevTab !== null,
+    canSwitchRight: nextTab !== null,
+  };
+}

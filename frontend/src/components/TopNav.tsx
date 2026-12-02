@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { create } from "zustand";
 import { useAppStore, type AppView } from "../state/store";
 import { useAuthStore } from "../state/auth";
@@ -33,7 +34,13 @@ import {
 
 /* ── Toast Store & ToastContainer (Axo V2.7) ─────────────────────────────── */
 
-export type ToastTone = "info" | "error" | "success" | "warning";
+export type ToastTone = "info" | "error" | "success" | "warning" | "loading";
+
+export interface ToastAction {
+  readonly label: string;
+  readonly onClick: () => void;
+  readonly dismissOnClick?: boolean;
+}
 
 export interface ToastItem {
   id: string;
@@ -41,6 +48,8 @@ export interface ToastItem {
   title: string;
   description?: string;
   durationMs?: number;
+  action?: ToastAction;
+  dismissible?: boolean;
 }
 
 interface ToastState {
@@ -56,6 +65,22 @@ const toastTimers = new Map<string, ReturnType<typeof setTimeout>>();
 const toastTimingMeta = new Map<string, { remainingMs: number; startedAt: number }>();
 let toastCounter = 0;
 
+function clearToastTimer(id: string): void {
+  const existingTimer = toastTimers.get(id);
+  if (existingTimer) {
+    clearTimeout(existingTimer);
+    toastTimers.delete(id);
+  }
+  toastTimingMeta.delete(id);
+}
+
+function defaultDurationForTone(tone: ToastTone, hasAction = false): number {
+  if (tone === "loading") return 0;
+  if (tone === "error" || tone === "warning") return 6000;
+  if (hasAction) return 5000;
+  return 3200;
+}
+
 export const useToastStore = create<ToastState>((set, get) => ({
   toasts: [],
   showToast: (input) => {
@@ -65,26 +90,27 @@ export const useToastStore = create<ToastState>((set, get) => ({
           (t) =>
             t.tone === input.tone &&
             t.title === input.title &&
-            (t.description ?? "") === (input.description ?? ""),
+            (t.description ?? "") === (input.description ?? "") &&
+            (t.action?.label ?? "") === (input.action?.label ?? ""),
         )
       : undefined;
     const id = input.id ?? duplicate?.id ?? `toast-${++toastCounter}`;
-    const durationMs = input.durationMs ?? 5200;
+    const rawDuration = input.durationMs ?? defaultDurationForTone(input.tone, Boolean(input.action));
+    const durationMs = Number.isFinite(rawDuration) && rawDuration > 0 ? rawDuration : 0;
+    const dismissible = input.dismissible ?? input.tone !== "loading";
     const item: ToastItem = {
       id,
       tone: input.tone,
       title: input.title,
       description: input.description,
       durationMs,
+      action: input.action,
+      dismissible,
     };
 
-    const existingTimer = toastTimers.get(id);
-    if (existingTimer) {
-      clearTimeout(existingTimer);
-      toastTimers.delete(id);
-    }
-    toastTimingMeta.delete(id);
+    clearToastTimer(id);
 
+    const evictedIds: string[] = [];
     set((state) => {
       const idx = state.toasts.findIndex((t) => t.id === id);
       if (idx >= 0) {
@@ -92,8 +118,17 @@ export const useToastStore = create<ToastState>((set, get) => ({
         next[idx] = item;
         return { toasts: next };
       }
-      return { toasts: [...state.toasts, item].slice(-3) };
+      const appended = [...state.toasts, item];
+      if (appended.length > 3) {
+        for (const dropped of appended.slice(0, appended.length - 3)) {
+          evictedIds.push(dropped.id);
+        }
+      }
+      return { toasts: appended.slice(-3) };
     });
+    for (const droppedId of evictedIds) {
+      clearToastTimer(droppedId);
+    }
 
     if (durationMs > 0) {
       toastTimingMeta.set(id, { remainingMs: durationMs, startedAt: Date.now() });
@@ -116,7 +151,7 @@ export const useToastStore = create<ToastState>((set, get) => ({
     if (meta) {
       const elapsed = Math.max(0, Date.now() - meta.startedAt);
       toastTimingMeta.set(id, {
-        remainingMs: Math.max(1800, meta.remainingMs - elapsed),
+        remainingMs: Math.max(1200, meta.remainingMs - elapsed),
         startedAt: Date.now(),
       });
     }
@@ -135,12 +170,7 @@ export const useToastStore = create<ToastState>((set, get) => ({
     toastTimers.set(id, timer);
   },
   dismissToast: (id) => {
-    const timer = toastTimers.get(id);
-    if (timer) {
-      clearTimeout(timer);
-      toastTimers.delete(id);
-    }
-    toastTimingMeta.delete(id);
+    clearToastTimer(id);
     set((state) => ({
       toasts: state.toasts.filter((t) => t.id !== id),
     }));
@@ -156,9 +186,12 @@ export const useToastStore = create<ToastState>((set, get) => ({
 }));
 
 function ToastIcon({ tone }: { tone: ToastTone }) {
-  if (tone === "error" || tone === "warning") return <IconAlert size={16} />;
-  if (tone === "success") return <IconCheck size={16} />;
-  return <IconInfo size={16} />;
+  if (tone === "loading") {
+    return <span className="axo-composer-toast-spinner" aria-hidden="true" />;
+  }
+  if (tone === "error" || tone === "warning") return <IconAlert size={15} />;
+  if (tone === "success") return <IconCheck size={15} />;
+  return <IconInfo size={15} />;
 }
 
 export function ToastContainer() {
@@ -167,6 +200,20 @@ export function ToastContainer() {
   const resumeToast = useToastStore((s) => s.resumeToast);
   const dismissToast = useToastStore((s) => s.dismissToast);
   const stackRef = useRef<HTMLDivElement | null>(null);
+  const [fullscreenTarget, setFullscreenTarget] = useState<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (typeof document === "undefined") return undefined;
+    const syncFullscreen = () => {
+      const fsEl = document.fullscreenElement;
+      setFullscreenTarget(fsEl instanceof HTMLElement ? fsEl : null);
+    };
+    syncFullscreen();
+    document.addEventListener("fullscreenchange", syncFullscreen);
+    return () => {
+      document.removeEventListener("fullscreenchange", syncFullscreen);
+    };
+  }, []);
 
   useEffect(() => {
     if (typeof document === "undefined") return;
@@ -193,45 +240,105 @@ export function ToastContainer() {
 
   if (toasts.length === 0) return null;
 
-  return (
-    <div ref={stackRef} className="axo-toast-stack" aria-live="polite" aria-atomic="false">
-      {toasts.map((t) => (
-        <div
-          key={t.id}
-          className="axo-composer-toast visible"
-          data-toast-id={t.id}
-          data-toast-tone={t.tone}
-          role={t.tone === "error" ? "alert" : "status"}
-          aria-atomic="true"
-          onMouseEnter={() => pauseToast(t.id)}
-          onMouseLeave={() => resumeToast(t.id)}
-          onFocus={() => pauseToast(t.id)}
-          onBlur={() => resumeToast(t.id)}
-        >
-          <div className="axo-composer-toast-main">
-            <span className="axo-composer-toast-icon-wrap" aria-hidden="true">
-              <ToastIcon tone={t.tone} />
-            </span>
-            <div className="axo-composer-toast-copy">
-              <div className="axo-composer-toast-title">{t.title}</div>
-              {t.description && (
-                <div className="axo-composer-toast-desc">{t.description}</div>
-              )}
-            </div>
-          </div>
-          <button
-            type="button"
-            className="axo-composer-toast-close"
-            onClick={() => dismissToast(t.id)}
-            aria-label="Đóng thông báo"
-            title="Đóng thông báo"
+  const stackNode = (
+    <div
+      ref={stackRef}
+      className={`axo-toast-stack${fullscreenTarget ? " is-fullscreen" : ""}`}
+      aria-live="polite"
+      aria-atomic="false"
+    >
+      {toasts.map((t) => {
+        const hasDescription = Boolean(t.description && t.description.trim().length > 0);
+        const canDismiss = t.dismissible !== false;
+        return (
+          <div
+            key={t.id}
+            className="axo-composer-toast visible"
+            data-toast-id={t.id}
+            data-toast-tone={t.tone}
+            role={t.tone === "error" ? "alert" : "status"}
+            aria-atomic="true"
+            data-has-description={hasDescription ? "true" : undefined}
+            data-has-action={t.action ? "true" : undefined}
+            onMouseEnter={() => pauseToast(t.id)}
+            onMouseLeave={() => resumeToast(t.id)}
+            onFocus={() => pauseToast(t.id)}
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                resumeToast(t.id);
+              }
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Escape" && canDismiss) {
+                e.stopPropagation();
+                dismissToast(t.id);
+              }
+            }}
           >
-            <IconClose size={14} />
-          </button>
-        </div>
-      ))}
+            <div className="axo-composer-toast-main">
+              <span className="axo-composer-toast-icon-wrap" aria-hidden="true">
+                <ToastIcon tone={t.tone} />
+              </span>
+              <div className="axo-composer-toast-copy">
+                <div className="axo-composer-toast-row">
+                  <span className="axo-composer-toast-title">{t.title}</span>
+                  {t.action && !hasDescription && (
+                    <button
+                      type="button"
+                      className="axo-composer-toast-action"
+                      onClick={() => {
+                        t.action!.onClick();
+                        if (t.action!.dismissOnClick !== false) {
+                          dismissToast(t.id);
+                        }
+                      }}
+                    >
+                      {t.action.label}
+                    </button>
+                  )}
+                </div>
+                {hasDescription && (
+                  <div className="axo-composer-toast-desc-row">
+                    <span className="axo-composer-toast-desc">{t.description}</span>
+                    {t.action && (
+                      <button
+                        type="button"
+                        className="axo-composer-toast-action"
+                        onClick={() => {
+                          t.action!.onClick();
+                          if (t.action!.dismissOnClick !== false) {
+                            dismissToast(t.id);
+                          }
+                        }}
+                      >
+                        {t.action.label}
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+            {canDismiss && (
+              <button
+                type="button"
+                className="axo-composer-toast-close"
+                onClick={() => dismissToast(t.id)}
+                aria-label="Đóng thông báo"
+                title="Đóng thông báo"
+              >
+                <IconClose size={13} />
+              </button>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
+
+  if (fullscreenTarget) {
+    return createPortal(stackNode, fullscreenTarget);
+  }
+  return stackNode;
 }
 
 /* ── Chuông thông báo (NotificationDropdown) ─────────────────────────────── */
@@ -392,9 +499,10 @@ export function itemsForRole(_role?: "student" | "teacher" | "admin"): Item[] {
 }
 
 function getInitials(displayName: string): string {
-  const parts = displayName.trim().split(/\s+/).filter(Boolean);
+  const clean = String(displayName ?? "").trim();
+  const parts = clean.split(/\s+/).filter(Boolean);
   if (parts.length === 0) return "A";
-  const last = parts[parts.length - 1] || displayName.trim();
+  const last = parts[parts.length - 1] || clean;
   return last.charAt(0).toUpperCase();
 }
 

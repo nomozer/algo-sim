@@ -3,6 +3,7 @@ import { useAppStore } from "../state/store";
 import { displayBrand } from "../branding";
 import { prefetchSimulationWorkspaceChunks } from "../utils/simulation-prefetch";
 import { useAuthStore } from "../state/auth";
+import { triggerAuthRouteRedirect } from "../state/auth-navigation-context";
 import { historyStore, newAttemptId } from "../state/history";
 import { useToastStore } from "./TopNav";
 import {
@@ -2842,14 +2843,20 @@ export function ProblemInput({
             <button
               type="button"
               className="btn-primary"
-              onClick={() => useAuthStore.getState().openAuthGate("register")}
+              onClick={() => {
+                historyStore.writeDraftText(useAppStore.getState().problemText);
+                triggerAuthRouteRedirect("register");
+              }}
             >
               Tạo tài khoản
             </button>
             <button
               type="button"
               className="btn-utility"
-              onClick={() => useAuthStore.getState().openAuthGate("login")}
+              onClick={() => {
+                historyStore.writeDraftText(useAppStore.getState().problemText);
+                triggerAuthRouteRedirect("login");
+              }}
             >
               Đăng nhập
             </button>

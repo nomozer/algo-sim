@@ -126,18 +126,30 @@ describe("Simulation Error Classification & Bounded Recovery (AXO Reliability)",
       expect(setStateSpy).toHaveBeenCalledTimes(1);
       expect(boundary.state.soLanThuLai).toBe(1);
 
-      // Throw #2 -> retry #2 scheduled
+      // Throw #2 -> retry #2 uses AG2 bounded exponential backoff (180 * 2^1 = 360ms)
+      // and reveals recovering indicator at indicatorDelay (260ms) while keeping retryCount=1 until 360ms
       boundary.state = { ...boundary.state, hong: true };
       boundary.componentDidCatch(new Error("Crash 2"), { componentStack: "" } as never);
       vi.advanceTimersByTime(180);
+      expect(setStateSpy).toHaveBeenCalledTimes(1);
+      expect(boundary.state.soLanThuLai).toBe(1);
+
+      vi.advanceTimersByTime(80);
       expect(setStateSpy).toHaveBeenCalledTimes(2);
+      expect(boundary.state.hienDangKhoiPhuc).toBe(true);
+      expect(boundary.state.soLanThuLai).toBe(1);
+
+      vi.advanceTimersByTime(100);
+      expect(setStateSpy).toHaveBeenCalledTimes(3);
       expect(boundary.state.soLanThuLai).toBe(2);
+      expect(boundary.state.hong).toBe(false);
+      expect(boundary.state.hienDangKhoiPhuc).toBe(false);
 
       // Throw #3 -> cap reached (soLanThuLai === 2 >= autoRetryMax), no further retry scheduled
       boundary.state = { ...boundary.state, hong: true };
       boundary.componentDidCatch(new Error("Crash 3"), { componentStack: "" } as never);
       vi.advanceTimersByTime(2000);
-      expect(setStateSpy).toHaveBeenCalledTimes(2);
+      expect(setStateSpy).toHaveBeenCalledTimes(3);
 
       // Tab/resetKey switch cancels pending timer before it fires
       boundary.state = { hong: true, khoa: "sample:b|0", soLanThuLai: 0, hmrEpoch: 0 };
@@ -152,14 +164,14 @@ describe("Simulation Error Classification & Bounded Recovery (AXO Reliability)",
       };
       boundary.componentDidUpdate({ ...boundary.props, resetKey: "sample:b|0" });
       vi.advanceTimersByTime(500);
-      expect(setStateSpy).toHaveBeenCalledTimes(2);
+      expect(setStateSpy).toHaveBeenCalledTimes(3);
 
       // Unmount cancels pending timer cleanly
       boundary.state = { hong: true, khoa: "sample:c|0", soLanThuLai: 0, hmrEpoch: 0 };
       boundary.componentDidCatch(new Error("Crash C"), { componentStack: "" } as never);
       boundary.componentWillUnmount();
       vi.advanceTimersByTime(500);
-      expect(setStateSpy).toHaveBeenCalledTimes(2);
+      expect(setStateSpy).toHaveBeenCalledTimes(3);
     } finally {
       consoleSpy.mockRestore();
     }
@@ -362,7 +374,7 @@ describe("Simulation Error Classification & Bounded Recovery (AXO Reliability)",
         );
         expect(loopCountAfterRestore).toBeLessThanOrEqual(2);
 
-        // 2) Persistent init failure -> capped at initial + 2 retries (total 3 initCalls), settles cleanly at "failed" without retry button
+        // 2) Persistent init failure -> capped at initial + 2 retries (total 3 initCalls), settles cleanly at "failed" with manual retry button
         await page.evaluate(() => {
           const w = window as unknown as {
             __unmount: () => void;
@@ -375,11 +387,18 @@ describe("Simulation Error Classification & Bounded Recovery (AXO Reliability)",
         });
         await page.clock.fastForward(1200);
         await page.waitForSelector('[data-viewer-recovery-phase="failed"]', { timeout: 3000 });
-        expect(await page.locator(".axo-viewer-recovery-retry").count()).toBe(0);
+        expect(await page.locator("#btn-viewer-recovery-retry").count()).toBe(1);
         const initCallsWhenCapped = await page.evaluate(
           () => (window as unknown as { __recoveryMetrics: { initCalls: number } }).__recoveryMetrics.initCalls,
         );
         expect(initCallsWhenCapped).toBe(3);
+
+        // Manual "Thử lại" click triggers controlled recovery once failures clear
+        await page.evaluate(() => {
+          (window as unknown as { __setFailInitCount: (n: number) => void }).__setFailInitCount(0);
+        });
+        await page.click("#btn-viewer-recovery-retry");
+        await page.waitForSelector(".geo3d-canvas canvas", { timeout: 3000 });
 
         // 3) Tab / scene switch mid-retry cancels old timer and succeeds cleanly on scene B
         await page.evaluate(() => {

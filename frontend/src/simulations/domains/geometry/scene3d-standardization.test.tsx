@@ -152,7 +152,7 @@ describe("Scene3D Standardization — Semantic Colors, Oxyz, Symbols, Steps & 7 
       "oxyz-giao-diem-duong-mat",
     ]);
 
-    // SimulationWorkspace SSR: bật chấm trục #p-dot-axes.is-on cho bài Oxyz và tắt cho bài tổng hợp
+    // SimulationWorkspace SSR: bật checkbox trục #chk-axes cho bài Oxyz và tắt cho bài tổng hợp (không dùng #p-dot-axes)
     const oxyzSample = sampleById("oxyz-giao-diem-duong-mat");
     const oxyzHtml = renderToString(
       <AxoWorkspaceV62
@@ -163,7 +163,8 @@ describe("Scene3D Standardization — Semantic Colors, Oxyz, Symbols, Steps & 7 
         initialDisplayPopOpen
       />,
     );
-    expect(oxyzHtml).toMatch(/<span[^>]*class="[^"]*is-on[^"]*"[^>]*id="p-dot-axes"/);
+    expect(oxyzHtml).toMatch(/<input[^>]*id="chk-axes"[^>]*checked=""/);
+    expect(oxyzHtml).not.toContain('id="p-dot-axes"');
 
     const synthSample = sampleById("chop-thiet-dien-ba-diem");
     const synthHtml = renderToString(
@@ -175,7 +176,8 @@ describe("Scene3D Standardization — Semantic Colors, Oxyz, Symbols, Steps & 7 
         initialDisplayPopOpen
       />,
     );
-    expect(synthHtml).not.toMatch(/<span[^>]*class="[^"]*is-on[^"]*"[^>]*id="p-dot-axes"/);
+    expect(synthHtml).not.toMatch(/<input[^>]*id="chk-axes"[^>]*checked=""/);
+    expect(synthHtml).not.toContain('id="p-dot-axes"');
 
     // dungTrucOxyzSuPham tạo đủ 3 mũi tên dương Ox, Oy, Oz, nhãn x, y, z tách biệt và không làm đổi framing
     const anchorPts = [

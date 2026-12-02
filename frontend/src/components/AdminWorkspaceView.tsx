@@ -687,6 +687,7 @@ export function AdminAccountsPaginationBar({
   currentPage,
   pageSizeOpen,
   selectedCount = 0,
+  unavailableLabel,
   onClearSelection,
   onTogglePageSize,
   onSelectPageSize,
@@ -697,6 +698,7 @@ export function AdminAccountsPaginationBar({
   currentPage: number;
   pageSizeOpen: boolean;
   selectedCount?: number;
+  unavailableLabel?: string;
   onClearSelection?: () => void;
   onTogglePageSize: (e: React.MouseEvent<HTMLButtonElement>) => void;
   onSelectPageSize: (size: number) => void;
@@ -714,7 +716,7 @@ export function AdminAccountsPaginationBar({
     <div className="admin-pagination-bar" id="admin-accounts-pagination">
       <div className="admin-pagination-info" id="admin-pagination-summary">
         {totalItems === 0 ? (
-          "0 tài khoản"
+          unavailableLabel || "0 tài khoản"
         ) : (
           <>
             <strong>
@@ -1167,15 +1169,30 @@ export function AdminWorkspaceView({
   >>>({});
 
   const showToastMsg = useCallback((msg: string, tone: ToastTone = "info") => {
+    const clean = msg.trim();
+    let title = clean;
+    let description: string | undefined;
+    const dotSepIdx = clean.indexOf(" · ");
+    if (dotSepIdx > 0 && clean.length - dotSepIdx > 6) {
+      title = clean.slice(0, dotSepIdx).trim();
+      description = clean.slice(dotSepIdx + 3).trim();
+    } else if (clean.length > 68) {
+      const sentenceMatch = /^([^.!?]+[.!?])\s+(.+)$/u.exec(clean);
+      if (sentenceMatch && sentenceMatch[1] && sentenceMatch[2]) {
+        title = sentenceMatch[1].trim();
+        description = sentenceMatch[2].trim();
+      }
+    }
     useToastStore.getState().showToast({
       tone,
-      title: msg,
-      durationMs: tone === "error" ? 6500 : 4500,
+      title,
+      description,
+      durationMs: tone === "error" ? 6000 : 4500,
     });
   }, []);
 
-  const fetchAdminUsers = useCallback(async () => {
-    if (!user || user.role !== "admin") return;
+  const fetchAdminUsers = useCallback(async (): Promise<boolean> => {
+    if (!user || user.role !== "admin") return false;
     setOverviewLoading(true);
     try {
       const r = await fetch("/api/admin/overview", { credentials: "include" });
@@ -1184,7 +1201,7 @@ export function AdminWorkspaceView({
           "Phiên quản trị đã hết hạn hoặc không còn hợp lệ. Vui lòng đăng nhập lại để tiếp tục.",
         );
         void useAuthStore.getState().refresh();
-        return;
+        return false;
       }
       if (!r.ok) {
         const msg = await extractAdminServerError(
@@ -1192,7 +1209,7 @@ export function AdminWorkspaceView({
           `Không thể tải dữ liệu quản trị (HTTP ${r.status}).`,
         );
         setOverviewError(msg);
-        return;
+        return false;
       }
       const body = (await r.json()) as {
         users?: Array<{
@@ -1475,8 +1492,10 @@ export function AdminWorkspaceView({
       }
       setOverviewError(null);
       setOverviewLoaded(true);
+      return true;
     } catch {
       setOverviewError("Không kết nối được tới máy chủ quản trị. Vui lòng kiểm tra và thử lại.");
+      return false;
     } finally {
       setOverviewLoading(false);
     }
@@ -1672,6 +1691,22 @@ export function AdminWorkspaceView({
   const pendingTeachers = users.filter((u) => u.status === "pending_teacher");
   const pendingActivationCount = users.filter((u) => u.status === "pending_activation").length;
   const lockedCount = users.filter((u) => u.status === "locked").length;
+  const showLoadErrPlaceholder = Boolean(overviewError && !overviewLoaded);
+
+  const notifyAfterAdminRefresh = (
+    refreshed: boolean,
+    successMsg: string,
+    successTone: ToastTone = "success",
+  ) => {
+    if (!refreshed && successTone !== "error") {
+      showToastMsg(
+        "Đã lưu thay đổi trên máy chủ, nhưng chưa tải lại được dữ liệu mới nhất. Nhấn Thử lại để đồng bộ.",
+        "warning",
+      );
+      return;
+    }
+    showToastMsg(successMsg, successTone);
+  };
 
   const effectiveNotifications: AdminNotificationsPayload = useMemo(() => {
     if (serverNotifications) {
@@ -1721,14 +1756,21 @@ export function AdminWorkspaceView({
       const body = (await r.json().catch(() => ({}))) as {
         notifications?: AdminNotificationsPayload;
       };
+      let refreshed = true;
       if (body.notifications) {
         setServerNotifications(body.notifications);
       } else {
-        await fetchAdminUsers();
+        refreshed = await fetchAdminUsers();
       }
       setNotifItemMenuKey(null);
       if (!opts?.silentSuccess && action === "dismiss") {
-        showToastMsg("Đã ẩn thông báo khỏi danh sách (hồ sơ chờ duyệt vẫn giữ nguyên).", "info");
+        notifyAfterAdminRefresh(
+          refreshed,
+          "Đã ẩn thông báo khỏi danh sách (hồ sơ chờ duyệt vẫn giữ nguyên).",
+          "info",
+        );
+      } else if (!refreshed) {
+        notifyAfterAdminRefresh(false, "", "info");
       }
     } catch {
       showToastMsg("Không kết nối được máy chủ để cập nhật thông báo.", "error");
@@ -1762,13 +1804,18 @@ export function AdminWorkspaceView({
       const body = (await r.json().catch(() => ({}))) as {
         notifications?: AdminNotificationsPayload;
       };
+      let refreshed = true;
       if (body.notifications) {
         setServerNotifications(body.notifications);
       } else {
-        await fetchAdminUsers();
+        refreshed = await fetchAdminUsers();
       }
       setNotifItemMenuKey(null);
-      showToastMsg("Đã đánh dấu tất cả thông báo hiện có là đã đọc.", "info");
+      notifyAfterAdminRefresh(
+        refreshed,
+        "Đã đánh dấu tất cả thông báo hiện có là đã đọc.",
+        "info",
+      );
     } catch {
       showToastMsg("Không kết nối được máy chủ để cập nhật thông báo.", "error");
     } finally {
@@ -2189,8 +2236,8 @@ export function AdminWorkspaceView({
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      await fetchAdminUsers();
-      showToastMsg(`Đã bắt đầu tải xuống tệp ${filename}.`, "info");
+      const refreshed = await fetchAdminUsers();
+      notifyAfterAdminRefresh(refreshed, `Đã bắt đầu tải xuống tệp ${filename}.`, "info");
     } catch {
       showToastMsg("Không kết nối được máy chủ để xuất tệp CSV.", "error");
     }
@@ -2234,7 +2281,7 @@ export function AdminWorkspaceView({
             message?: string;
           };
           setSelectedAccountIds([]);
-          await fetchAdminUsers();
+          const refreshed = await fetchAdminUsers();
           closeConfirmModal();
           const acceptedN = Number(body.acceptedCount) || 0;
           const failedN = Number(body.failedCount) || 0;
@@ -2246,7 +2293,8 @@ export function AdminWorkspaceView({
               : acceptedN === 0 && (failedN > 0 || unavailableN > 0)
                 ? "error"
                 : "warning";
-          showToastMsg(
+          notifyAfterAdminRefresh(
+            refreshed,
             body.message || `Nhà cung cấp email đã chấp nhận gửi lời mời kích hoạt cho ${acceptedN} tài khoản.`,
             tone,
           );
@@ -2283,9 +2331,10 @@ export function AdminWorkspaceView({
           setDetailUser(null);
         }
         setSelectedAccountIds([]);
-        await fetchAdminUsers();
+        const refreshed = await fetchAdminUsers();
         closeConfirmModal();
-        showToastMsg(
+        notifyAfterAdminRefresh(
+          refreshed,
           body.message ||
             `Đã xử lý thành công ${body.processedCount ?? userIds.length} tài khoản.`,
           "success",
@@ -2309,8 +2358,9 @@ export function AdminWorkspaceView({
           return;
         }
         const body = (await r.json().catch(() => ({}))) as { message?: string };
-        await fetchAdminUsers();
-        showToastMsg(
+        const refreshed = await fetchAdminUsers();
+        notifyAfterAdminRefresh(
+          refreshed,
           body.message ||
             `Nhà cung cấp email đã chấp nhận gửi lời mời kích hoạt tới ${targetUser.email}.`,
           "success",
@@ -2330,8 +2380,9 @@ export function AdminWorkspaceView({
           showToastMsg(errMsg, "error");
           return;
         }
-        await fetchAdminUsers();
-        showToastMsg(
+        const refreshed = await fetchAdminUsers();
+        notifyAfterAdminRefresh(
+          refreshed,
           nextRole === "teacher"
             ? `Đã cấp quyền Giáo viên cho ${targetUser.name} (${targetUser.email}).`
             : `Đã chuyển ${targetUser.name} (${targetUser.email}) về vai trò Học sinh.`,
@@ -2351,8 +2402,9 @@ export function AdminWorkspaceView({
           showToastMsg(errMsg, "error");
           return;
         }
-        await fetchAdminUsers();
-        showToastMsg(
+        const refreshed = await fetchAdminUsers();
+        notifyAfterAdminRefresh(
+          refreshed,
           `${isLock ? "Đã khóa tạm thời" : "Đã mở khóa"} tài khoản ${targetUser.name}.`,
           "success",
         );
@@ -2371,8 +2423,12 @@ export function AdminWorkspaceView({
           setDetailUser(null);
         }
         setSelectedAccountIds((prev) => prev.filter((id) => id !== String(targetUser.id)));
-        await fetchAdminUsers();
-        showToastMsg(`Đã xóa tài khoản ${targetUser.name} (${targetUser.email}).`, "success");
+        const refreshed = await fetchAdminUsers();
+        notifyAfterAdminRefresh(
+          refreshed,
+          `Đã xóa tài khoản ${targetUser.name} (${targetUser.email}).`,
+          "success",
+        );
       } else if (type === "reset_password") {
         const r = await fetch(`/api/admin/users/${targetUser.id}`, {
           method: "PATCH",
@@ -2386,8 +2442,9 @@ export function AdminWorkspaceView({
           showToastMsg(errMsg, "error");
           return;
         }
-        await fetchAdminUsers();
-        showToastMsg(
+        const refreshed = await fetchAdminUsers();
+        notifyAfterAdminRefresh(
+          refreshed,
           `Đã ghi nhận yêu cầu bắt buộc đổi mật khẩu cho ${targetUser.name} ở lần đăng nhập kế tiếp.`,
           "info",
         );
@@ -2436,13 +2493,17 @@ export function AdminWorkspaceView({
         setCreateUserErr(msg);
         return;
       }
-      await fetchAdminUsers();
+      const refreshed = await fetchAdminUsers();
       setCreateUserOpen(false);
       setNewUserName("");
       setNewUserEmail("");
       setNewUserSchool("");
       setNewUserNote("");
-      showToastMsg(`Đã tạo tài khoản ${nm} (${em}) · Trạng thái: Chờ kích hoạt.`, "success");
+      notifyAfterAdminRefresh(
+        refreshed,
+        `Đã tạo tài khoản ${nm} (${em}) · Trạng thái: Chờ kích hoạt.`,
+        "success",
+      );
     } catch {
       setCreateUserErr("Không kết nối được máy chủ để tạo tài khoản.");
     } finally {
@@ -3621,7 +3682,6 @@ export function AdminWorkspaceView({
                   </div>
 
                   {(() => {
-                    const showLoadErrPlaceholder = Boolean(overviewError && !overviewLoaded);
                     const rt = overviewStats.runtimeDiagnostics;
                     const dialectLabel =
                       overviewStats.databaseDialect === "postgresql"
@@ -3769,7 +3829,7 @@ export function AdminWorkspaceView({
                     <div className="admin-panel-head">
                       <div>
                         <h2 className="admin-panel-title">
-                          Yêu cầu chờ cấp quyền Giáo viên ({pendingTeachers.length})
+                          Yêu cầu chờ cấp quyền Giáo viên ({showLoadErrPlaceholder ? "—" : pendingTeachers.length})
                         </h2>
                         <div className="admin-panel-sub">
                           Mặc định sắp xếp yêu cầu cũ nhất trước để xử lý theo thứ tự gửi.
@@ -3786,7 +3846,9 @@ export function AdminWorkspaceView({
                     </div>
                     {pendingTeachers.length === 0 ? (
                       <div className="lib-empty-state admin-empty-inline">
-                        Hiện không có yêu cầu cấp quyền Giáo viên nào đang chờ xử lý.
+                        {showLoadErrPlaceholder
+                          ? "Không tải được dữ liệu yêu cầu từ máy chủ."
+                          : "Hiện không có yêu cầu cấp quyền Giáo viên nào đang chờ xử lý."}
                       </div>
                     ) : (
                       <div className="admin-table-wrap">
@@ -4132,7 +4194,9 @@ export function AdminWorkspaceView({
                                     </span>
                                     <span>{opt.label}</span>
                                   </span>
-                                  <span className="admin-filter-count-pill">{opt.count}</span>
+                                  <span className="admin-filter-count-pill">
+                                    {showLoadErrPlaceholder ? "—" : opt.count}
+                                  </span>
                                 </button>
                               ))}
                             </div>
@@ -4177,7 +4241,9 @@ export function AdminWorkspaceView({
                                     </span>
                                     <span>{opt.label}</span>
                                   </span>
-                                  <span className="admin-filter-count-pill">{opt.count}</span>
+                                  <span className="admin-filter-count-pill">
+                                    {showLoadErrPlaceholder ? "—" : opt.count}
+                                  </span>
                                 </button>
                               ))}
                             </div>
@@ -4185,7 +4251,13 @@ export function AdminWorkspaceView({
 
                           <div className="admin-filter-pop-foot">
                             <span className="admin-filter-match-txt">
-                              Khớp <strong>{totalFiltered}</strong> / {totalUsersCount} tài khoản
+                              {showLoadErrPlaceholder ? (
+                                "Không có dữ liệu máy chủ"
+                              ) : (
+                                <>
+                                  Khớp <strong>{totalFiltered}</strong> / {totalUsersCount} tài khoản
+                                </>
+                              )}
                             </span>
                             <button
                               type="button"
@@ -4300,8 +4372,12 @@ export function AdminWorkspaceView({
                             <tr>
                               <td colSpan={7} className="admin-table-empty">
                                 <div className="admin-empty-reset-wrap">
-                                  <span>Không tìm thấy tài khoản nào phù hợp với bộ lọc hiện tại.</span>
-                                  {(searchQuery.trim() || roleFilter !== "all" || statusFilter !== "all") && (
+                                  <span>
+                                    {showLoadErrPlaceholder
+                                      ? "Không tải được danh sách tài khoản từ máy chủ."
+                                      : "Không tìm thấy tài khoản nào phù hợp với bộ lọc hiện tại."}
+                                  </span>
+                                  {!showLoadErrPlaceholder && (searchQuery.trim() || roleFilter !== "all" || statusFilter !== "all") && (
                                     <button
                                       type="button"
                                       className="btn-admin-sm"
@@ -4449,6 +4525,7 @@ export function AdminWorkspaceView({
                       currentPage={safePage}
                       pageSizeOpen={pageSizeOpen}
                       selectedCount={selectedUsers.length}
+                      unavailableLabel={showLoadErrPlaceholder ? "Không có dữ liệu máy chủ" : undefined}
                       onClearSelection={() => setSelectedAccountIds([])}
                       onTogglePageSize={(e) => {
                         e.stopPropagation();
@@ -4480,15 +4557,17 @@ export function AdminWorkspaceView({
                       <div className="admin-kpi-lbl">
                         <span>Tổng yêu cầu (7 ngày)</span>
                       </div>
-                      <div className="admin-kpi-val">
-                        {overviewStats.analyses7d.toLocaleString("vi-VN")}
+                      <div className={`admin-kpi-val${showLoadErrPlaceholder ? " is-empty-dash" : ""}`}>
+                        {showLoadErrPlaceholder ? "—" : overviewStats.analyses7d.toLocaleString("vi-VN")}
                       </div>
                       <div className="admin-kpi-sub">
-                        {overviewStats.analyses7d > 0
-                          ? overviewStats.cached7d > 0
-                            ? `${overviewStats.cached7d.toLocaleString("vi-VN")} lượt phục vụ từ bộ nhớ đệm`
-                            : "Tổng yêu cầu phân tích trong 7 ngày qua"
-                          : "Chưa phát sinh lượt phân tích trong 7 ngày qua"}
+                        {showLoadErrPlaceholder
+                          ? "Không có dữ liệu máy chủ"
+                          : overviewStats.analyses7d > 0
+                            ? overviewStats.cached7d > 0
+                              ? `${overviewStats.cached7d.toLocaleString("vi-VN")} lượt phục vụ từ bộ nhớ đệm`
+                              : "Tổng yêu cầu phân tích trong 7 ngày qua"
+                            : "Chưa phát sinh lượt phân tích trong 7 ngày qua"}
                       </div>
                     </div>
 
@@ -4497,9 +4576,9 @@ export function AdminWorkspaceView({
                         <span>Tỷ lệ xử lý thành công</span>
                       </div>
                       <div
-                        className={`admin-kpi-val${overviewStats.analyses7d > 0 ? "" : " is-empty-dash"}`}
+                        className={`admin-kpi-val${!showLoadErrPlaceholder && overviewStats.analyses7d > 0 ? "" : " is-empty-dash"}`}
                       >
-                        {overviewStats.analyses7d > 0
+                        {!showLoadErrPlaceholder && overviewStats.analyses7d > 0
                           ? `${((overviewStats.succeeded7d / overviewStats.analyses7d) * 100).toLocaleString(
                               "vi-VN",
                               { maximumFractionDigits: 1 },
@@ -4507,9 +4586,11 @@ export function AdminWorkspaceView({
                           : "—"}
                       </div>
                       <div className="admin-kpi-sub">
-                        {overviewStats.analyses7d > 0
-                          ? `${overviewStats.succeeded7d.toLocaleString("vi-VN")} thành công · ${overviewStats.refused7d.toLocaleString("vi-VN")} từ chối an toàn${overviewStats.failed7d > 0 ? ` · ${overviewStats.failed7d.toLocaleString("vi-VN")} lỗi xử lý` : ""}`
-                          : "Chưa có mẫu đánh giá trong 7 ngày qua"}
+                        {showLoadErrPlaceholder
+                          ? "Không có dữ liệu máy chủ"
+                          : overviewStats.analyses7d > 0
+                            ? `${overviewStats.succeeded7d.toLocaleString("vi-VN")} thành công · ${overviewStats.refused7d.toLocaleString("vi-VN")} từ chối an toàn${overviewStats.failed7d > 0 ? ` · ${overviewStats.failed7d.toLocaleString("vi-VN")} lỗi xử lý` : ""}`
+                            : "Chưa có mẫu đánh giá trong 7 ngày qua"}
                       </div>
                     </div>
 
@@ -4518,14 +4599,16 @@ export function AdminWorkspaceView({
                         <span>Thời gian phản hồi TB</span>
                       </div>
                       <div
-                        className={`admin-kpi-val${overviewStats.avgLatency7dMs !== null ? "" : " is-empty-dash"}`}
+                        className={`admin-kpi-val${!showLoadErrPlaceholder && overviewStats.avgLatency7dMs !== null ? "" : " is-empty-dash"}`}
                       >
-                        {formatAdminLatency(overviewStats.avgLatency7dMs) ?? "—"}
+                        {showLoadErrPlaceholder ? "—" : (formatAdminLatency(overviewStats.avgLatency7dMs) ?? "—")}
                       </div>
                       <div className="admin-kpi-sub">
-                        {overviewStats.avgLatency7dMs !== null
-                          ? "Trung bình mỗi yêu cầu trong 7 ngày qua"
-                          : "Chưa có mẫu đo thời gian phản hồi"}
+                        {showLoadErrPlaceholder
+                          ? "Không có dữ liệu máy chủ"
+                          : overviewStats.avgLatency7dMs !== null
+                            ? "Trung bình mỗi yêu cầu trong 7 ngày qua"
+                            : "Chưa có mẫu đo thời gian phản hồi"}
                       </div>
                     </div>
 
@@ -4534,16 +4617,20 @@ export function AdminWorkspaceView({
                         <span>Token tiêu thụ (7 ngày)</span>
                       </div>
                       <div
-                        className={`admin-kpi-val${overviewStats.tokensMeasured && overviewStats.totalTokens7d !== null ? "" : " is-empty-metric"}`}
+                        className={`admin-kpi-val${showLoadErrPlaceholder ? " is-empty-dash" : overviewStats.tokensMeasured && overviewStats.totalTokens7d !== null ? "" : " is-empty-metric"}`}
                       >
-                        {overviewStats.tokensMeasured && overviewStats.totalTokens7d !== null
-                          ? `${overviewStats.totalTokens7d.toLocaleString("vi-VN")} tokens`
-                          : "Chưa có dữ liệu"}
+                        {showLoadErrPlaceholder
+                          ? "—"
+                          : overviewStats.tokensMeasured && overviewStats.totalTokens7d !== null
+                            ? `${overviewStats.totalTokens7d.toLocaleString("vi-VN")} tokens`
+                            : "Chưa có dữ liệu"}
                       </div>
                       <div className="admin-kpi-sub">
-                        {overviewStats.tokensMeasured
-                          ? `Đầu vào: ${(overviewStats.inputTokens7d ?? 0).toLocaleString("vi-VN")} · Đầu ra: ${(overviewStats.outputTokens7d ?? 0).toLocaleString("vi-VN")}${overviewStats.thoughtsTokens7d ? ` · Suy luận: ${overviewStats.thoughtsTokens7d.toLocaleString("vi-VN")}` : ""}`
-                          : "Ghi nhận tự động khi xử lý đề hình học trên máy"}
+                        {showLoadErrPlaceholder
+                          ? "Không có dữ liệu máy chủ"
+                          : overviewStats.tokensMeasured
+                            ? `Đầu vào: ${(overviewStats.inputTokens7d ?? 0).toLocaleString("vi-VN")} · Đầu ra: ${(overviewStats.outputTokens7d ?? 0).toLocaleString("vi-VN")}${overviewStats.thoughtsTokens7d ? ` · Suy luận: ${overviewStats.thoughtsTokens7d.toLocaleString("vi-VN")}` : ""}`
+                            : "Ghi nhận tự động khi xử lý đề hình học trên máy"}
                       </div>
                     </div>
                   </div>
@@ -4576,7 +4663,9 @@ export function AdminWorkspaceView({
                           id="admin-analytics-chart-empty"
                           role="status"
                         >
-                          Chưa có hoạt động phân tích trong 7 ngày qua.
+                          {showLoadErrPlaceholder
+                            ? "Không tải được dữ liệu thống kê từ máy chủ."
+                            : "Chưa có hoạt động phân tích trong 7 ngày qua."}
                         </div>
                       ) : (
                         <>
@@ -4892,8 +4981,14 @@ export function AdminWorkspaceView({
                   <div className="admin-panel-card">
                     <div className="admin-audit-meta-row" id="admin-audit-meta-row">
                       <span>
-                        Tổng cộng <strong>{auditLogs.length}</strong> bản ghi · Mặc định hiển thị{" "}
-                        <strong>hoạt động mới nhất trước</strong>
+                        {showLoadErrPlaceholder ? (
+                          "Không có dữ liệu máy chủ"
+                        ) : (
+                          <>
+                            Tổng cộng <strong>{auditLogs.length}</strong> bản ghi · Mặc định hiển thị{" "}
+                            <strong>hoạt động mới nhất trước</strong>
+                          </>
+                        )}
                       </span>
                       <span>Nhấn vào tiêu đề cột để đổi chiều sắp xếp</span>
                     </div>
@@ -4912,7 +5007,9 @@ export function AdminWorkspaceView({
                           {sortedAuditLogs.length === 0 ? (
                             <tr>
                               <td colSpan={5} className="admin-table-empty">
-                                Chưa ghi nhận thao tác quản trị nào.
+                                {showLoadErrPlaceholder
+                                  ? "Không tải được nhật ký quản trị từ máy chủ."
+                                  : "Chưa ghi nhận thao tác quản trị nào."}
                               </td>
                             </tr>
                           ) : (
@@ -6987,7 +7084,7 @@ export function AdminWorkspaceView({
                                 return;
                               }
 
-                              await fetchAdminUsers();
+                              const refreshed = await fetchAdminUsers();
                               const totalFailed = bulkRows.length - createdCount;
                               setBulkResult({
                                 totalRecords: bulkRows.length,
@@ -7005,7 +7102,8 @@ export function AdminWorkspaceView({
                                   "warning",
                                 );
                               } else {
-                                showToastMsg(
+                                notifyAfterAdminRefresh(
+                                  refreshed,
                                   `Đã nhập thành công ${createdCount}/${bulkRows.length} tài khoản Học sinh (Chờ kích hoạt).`,
                                   "success",
                                 );
@@ -7149,7 +7247,7 @@ export function AdminWorkspaceView({
                             const fail = Number(body.failedCount) || 0;
                             const unavail = Number(body.unavailableCount) || 0;
                             const elig = Number(body.eligibleCount) || bulkResult.createdUserIds.length;
-                            await fetchAdminUsers();
+                            const refreshed = await fetchAdminUsers();
                             const toneKey: "success" | "warn" | "danger" =
                               acc > 0 && fail === 0 && unavail === 0
                                 ? "success"
@@ -7169,7 +7267,8 @@ export function AdminWorkspaceView({
                                   }
                                 : prev,
                             );
-                            showToastMsg(
+                            notifyAfterAdminRefresh(
+                              refreshed,
                               body.message ||
                                 `Nhà cung cấp email đã chấp nhận gửi lời mời kích hoạt (${acc}/${elig}).`,
                               toastTone,
@@ -7270,9 +7369,10 @@ export function AdminWorkspaceView({
                   }
                   const body = (await r.json().catch(() => ({}))) as { message?: string };
                   setSelectedAccountIds([]);
-                  await fetchAdminUsers();
+                  const refreshed = await fetchAdminUsers();
                   closeQuotaModal();
-                  showToastMsg(
+                  notifyAfterAdminRefresh(
+                    refreshed,
                     body.message ||
                       `Đã đưa ${targets.length} tài khoản về hạn mức mặc định theo vai trò.`,
                     "success",
@@ -7295,9 +7395,10 @@ export function AdminWorkspaceView({
                     setQuotaInputErr(errMsg);
                     return;
                   }
-                  await fetchAdminUsers();
+                  const refreshed = await fetchAdminUsers();
                   closeQuotaModal();
-                  showToastMsg(
+                  notifyAfterAdminRefresh(
+                    refreshed,
                     `Đã đưa tài khoản ${firstUser.name} về hạn mức mặc định theo vai trò.`,
                     "success",
                   );
@@ -7343,9 +7444,10 @@ export function AdminWorkspaceView({
                   }
                   const body = (await r.json().catch(() => ({}))) as { message?: string };
                   setSelectedAccountIds([]);
-                  await fetchAdminUsers();
+                  const refreshed = await fetchAdminUsers();
                   closeQuotaModal();
-                  showToastMsg(
+                  notifyAfterAdminRefresh(
+                    refreshed,
                     body.message ||
                       `Đã cập nhật hạn mức ${nextLim} lượt/ngày cho ${targets.length} tài khoản.`,
                     "success",
@@ -7365,9 +7467,10 @@ export function AdminWorkspaceView({
                     setQuotaInputErr(errMsg);
                     return;
                   }
-                  await fetchAdminUsers();
+                  const refreshed = await fetchAdminUsers();
                   closeQuotaModal();
-                  showToastMsg(
+                  notifyAfterAdminRefresh(
+                    refreshed,
                     `Đã lưu hạn mức ${nextLim} lượt/ngày cho ${firstUser.name} (${firstUser.email}).`,
                     "success",
                   );
@@ -7662,6 +7765,24 @@ export function AdminWorkspaceView({
                       </div>
                     </div>
 
+                    {showLoadErrPlaceholder && (
+                      <div className="admin-load-error-banner" id="settings-quota-load-error" role="alert">
+                        <div className="admin-load-error-copy">
+                          <strong>Không tải được cấu hình hạn mức từ máy chủ.</strong>
+                          <span>{overviewError}</span>
+                        </div>
+                        <button
+                          type="button"
+                          className="btn-admin-sm"
+                          id="btn-settings-retry-overview"
+                          disabled={overviewLoading}
+                          onClick={() => void fetchAdminUsers()}
+                        >
+                          {overviewLoading ? "Đang thử lại..." : "Thử lại"}
+                        </button>
+                      </div>
+                    )}
+
                     <table
                       className="settings-compare-table"
                       id="settings-quota-compare-table"
@@ -7697,7 +7818,13 @@ export function AdminWorkspaceView({
                                 className="quota-num-input"
                                 min={1}
                                 max={100}
-                                value={numDrafts.studentDailyRequests ?? String(quotaDraft.studentDailyRequests)}
+                                disabled={showLoadErrPlaceholder}
+                                value={
+                                  showLoadErrPlaceholder
+                                    ? ""
+                                    : (numDrafts.studentDailyRequests ?? String(quotaDraft.studentDailyRequests))
+                                }
+                                placeholder={showLoadErrPlaceholder ? "—" : undefined}
                                 onChange={(e) => {
                                   const raw = e.target.value;
                                   setNumDrafts((prev) => ({ ...prev, studentDailyRequests: raw }));
@@ -7724,7 +7851,13 @@ export function AdminWorkspaceView({
                                 className="quota-num-input"
                                 min={5}
                                 max={500}
-                                value={numDrafts.teacherDailyRequests ?? String(quotaDraft.teacherDailyRequests)}
+                                disabled={showLoadErrPlaceholder}
+                                value={
+                                  showLoadErrPlaceholder
+                                    ? ""
+                                    : (numDrafts.teacherDailyRequests ?? String(quotaDraft.teacherDailyRequests))
+                                }
+                                placeholder={showLoadErrPlaceholder ? "—" : undefined}
                                 onChange={(e) => {
                                   const raw = e.target.value;
                                   setNumDrafts((prev) => ({ ...prev, teacherDailyRequests: raw }));
@@ -8007,9 +8140,9 @@ export function AdminWorkspaceView({
                   type="button"
                   className="btn-settings-save sys-foot-btn"
                   id="btn-save-quota-config"
-                  disabled={!isSysDraftDirty || sysSaving}
+                  disabled={!isSysDraftDirty || sysSaving || showLoadErrPlaceholder}
                   onClick={async () => {
-                    if (sysSaving) return;
+                    if (sysSaving || showLoadErrPlaceholder) return;
                     setSysSaving(true);
                     try {
                       const r = await fetch("/api/admin/settings", {
@@ -8029,11 +8162,15 @@ export function AdminWorkspaceView({
                         showToastMsg(errMsg, "error");
                         return;
                       }
-                      await fetchAdminUsers();
+                      const refreshed = await fetchAdminUsers();
                       setNumDrafts({});
                       setSysSettingsOpen(false);
                       setSysDiscardConfirmOpen(false);
-                      showToastMsg("Đã lưu cấu hình hạn mức sử dụng mặc định.", "success");
+                      notifyAfterAdminRefresh(
+                        refreshed,
+                        "Đã lưu cấu hình hạn mức sử dụng mặc định.",
+                        "success",
+                      );
                     } catch {
                       showToastMsg(
                         "Không kết nối được máy chủ để lưu cấu hình hạn mức hệ thống.",

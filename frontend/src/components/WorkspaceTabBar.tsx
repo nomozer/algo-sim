@@ -9,8 +9,6 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import {
-  canWorkspaceGoBack,
-  canWorkspaceGoForward,
   resolveEffectiveWorkspaceTabs,
   resolveWorkspaceTabGeometryFamily,
   useAppStore,
@@ -19,6 +17,8 @@ import {
   buildProjectedWorkspaceTabs,
   LIBRARY_RESOURCE_KEY,
   LIBRARY_TAB_ID,
+  resolveAdjacentProjectedTabs,
+  type ProjectedWorkspaceTab,
 } from "../state/workspace-tab-identity";
 import { GeometryFamilyIcon } from "./family-icons";
 import { IconSidebarCollapsedTrigger } from "./LeftSidebar";
@@ -55,14 +55,11 @@ export function WorkspaceTabBar({ fallbackTitle }: WorkspaceTabBarProps) {
   const activeHistoryId = useAppStore((s) => s.activeHistoryId);
   const leftRailMobileOpen = useAppStore((s) => s.leftRailMobileOpen);
   const libraryTabOpen = useAppStore((s) => s.libraryTabOpen);
-  const workspaceNavStack = useAppStore((s) => s.workspaceNavStack);
-  const workspaceNavIndex = useAppStore((s) => s.workspaceNavIndex);
   const activateWorkspaceTab = useAppStore((s) => s.activateWorkspaceTab);
   const closeWorkspaceTab = useAppStore((s) => s.closeWorkspaceTab);
   const openDraftWorkspaceTab = useAppStore((s) => s.openDraftWorkspaceTab);
   const openLibrary = useAppStore((s) => s.openLibrary);
-  const workspaceGoBack = useAppStore((s) => s.workspaceGoBack);
-  const workspaceGoForward = useAppStore((s) => s.workspaceGoForward);
+  const goHome = useAppStore((s) => s.goHome);
 
   const stripRef = useRef<HTMLDivElement>(null);
   const tabElsRef = useRef<Map<string, HTMLDivElement>>(new Map());
@@ -92,6 +89,19 @@ export function WorkspaceTabBar({ fallbackTitle }: WorkspaceTabBarProps) {
     Boolean(fallbackTitle) &&
     (projectedTabs.length === 0 || (isComposerView && !hasProjectedDraftTab));
 
+  const displayedTabs: ProjectedWorkspaceTab[] =
+    showFallbackComposerTab && fallbackTitle
+      ? [
+          ...projectedTabs,
+          {
+            id: "__composer_fallback__",
+            kind: "draft",
+            resourceKey: "__composer_fallback__",
+            title: fallbackTitle,
+          },
+        ]
+      : projectedTabs;
+
   const activeResourceKey =
     view === "library"
       ? projectedTabs.find((t) => t.kind === "library")?.resourceKey ?? LIBRARY_RESOURCE_KEY
@@ -100,22 +110,8 @@ export function WorkspaceTabBar({ fallbackTitle }: WorkspaceTabBarProps) {
           (showFallbackComposerTab ? "__composer_fallback__" : null)
         : projectedTabs.find((t) => t.kind !== "library" && t.id === resolvedActiveTabId)?.resourceKey ?? null;
 
-  const canGoBack = canWorkspaceGoBack({
-    view,
-    activeTabId: resolvedActiveTabId,
-    workspaceTabs: effectiveTabs,
-    libraryTabOpen,
-    workspaceNavStack,
-    workspaceNavIndex,
-  });
-  const canGoForward = canWorkspaceGoForward({
-    view,
-    activeTabId: resolvedActiveTabId,
-    workspaceTabs: effectiveTabs,
-    libraryTabOpen,
-    workspaceNavStack,
-    workspaceNavIndex,
-  });
+  const { prevTab, nextTab, canSwitchLeft, canSwitchRight } =
+    resolveAdjacentProjectedTabs(displayedTabs, activeResourceKey);
 
   const setTabRef = useCallback((resourceKey: string, el: HTMLDivElement | null) => {
     if (el) {
@@ -200,20 +196,21 @@ export function WorkspaceTabBar({ fallbackTitle }: WorkspaceTabBarProps) {
     };
   }, [activeResourceKey, ensureTabVisibleInStrip]);
 
+  const projectedTabKeys = projectedTabs.map((t) => t.resourceKey).join("\0");
+
   useEffect(() => {
     if (!tooltip) {
-      setTooltipCoords(null);
       return;
     }
     const stillExists = projectedTabs.some((t) => t.resourceKey === tooltip.resourceKey);
     if (!stillExists) {
       setTooltip(null);
     }
-  }, [projectedTabs, tooltip]);
+  }, [projectedTabKeys, tooltip]);
 
   useEffect(() => {
     if (!tooltip || typeof window === "undefined") {
-      setTooltipCoords(null);
+      setTooltipCoords((prev) => (prev === null ? prev : null));
       return;
     }
     const vw = window.innerWidth || 1280;
@@ -269,11 +266,24 @@ export function WorkspaceTabBar({ fallbackTitle }: WorkspaceTabBarProps) {
 
   const activateProjectedTab = (id: string, kind: "library" | "simulation" | "draft") => {
     setTooltip(null);
+    if (id === "__composer_fallback__") {
+      goHome();
+      return;
+    }
     if (kind === "library" || id === LIBRARY_TAB_ID) {
       openLibrary();
       return;
     }
     activateWorkspaceTab(id);
+  };
+
+  const switchToAdjacentTab = (target: ProjectedWorkspaceTab | null) => {
+    if (!target) return;
+    activateProjectedTab(target.id, target.kind);
+    const targetEl = tabElsRef.current.get(target.resourceKey);
+    if (targetEl) {
+      ensureTabVisibleInStrip(targetEl);
+    }
   };
 
   const handleOpenNewTab = () => {
@@ -362,15 +372,15 @@ export function WorkspaceTabBar({ fallbackTitle }: WorkspaceTabBarProps) {
         <IconSidebarCollapsedTrigger />
       </button>
 
-      <div className="ws-tabbar-nav" role="group" aria-label="Điều hướng lịch sử">
+      <div className="ws-tabbar-nav" role="group" aria-label="Chuyển đổi tab đang mở">
         <button
           type="button"
           className="ws-nav-arrow-btn btn-ws-back"
           id="btn-ws-back"
-          disabled={!canGoBack}
-          title="Quay lại"
-          aria-label="Quay lại"
-          onClick={workspaceGoBack}
+          disabled={!canSwitchLeft}
+          title={prevTab ? `Tab bên trái: ${prevTab.title}` : "Không có tab bên trái"}
+          aria-label="Chuyển sang tab bên trái"
+          onClick={() => switchToAdjacentTab(prevTab)}
         >
           <svg
             viewBox="0 0 16 16"
@@ -390,10 +400,10 @@ export function WorkspaceTabBar({ fallbackTitle }: WorkspaceTabBarProps) {
           type="button"
           className="ws-nav-arrow-btn btn-ws-forward"
           id="btn-ws-forward"
-          disabled={!canGoForward}
-          title="Tiếp theo"
-          aria-label="Tiếp theo"
-          onClick={workspaceGoForward}
+          disabled={!canSwitchRight}
+          title={nextTab ? `Tab bên phải: ${nextTab.title}` : "Không có tab bên phải"}
+          aria-label="Chuyển sang tab bên phải"
+          onClick={() => switchToAdjacentTab(nextTab)}
         >
           <IconChevronRight size={13} />
         </button>

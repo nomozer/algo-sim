@@ -450,6 +450,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     if (!res.ok) return { ok: false, error: await errorOf(res) };
     const body = await res.json().catch(() => ({}));
     const status = typeof body?.status === "string" ? (body.status as VerificationStatus) : undefined;
+    if (status === "already_verified") {
+      set((s) => ({
+        user: s.user ? { ...s.user, emailVerified: true } : s.user,
+        lastVerificationStatus: "verified",
+      }));
+    }
     return { ok: Boolean(body?.ok), status };
   },
 

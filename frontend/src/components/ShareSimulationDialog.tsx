@@ -6,6 +6,8 @@ import type {
 } from "../simulations/domains/geometry/scene3d-model";
 import type { SceneCameraPose } from "../simulations/domains/geometry/scene3d-view";
 import { useAuthStore } from "../state/auth";
+import { triggerAuthRouteRedirect } from "../state/auth-navigation-context";
+import { usePersonalLibraryStore } from "../state/library";
 import {
   buildClientSnapshotPayload,
   buildPublicLibraryShareUrl,
@@ -17,9 +19,11 @@ import {
   type OwnerShareState,
 } from "../state/sharing";
 import { IconCheck, IconClose, IconCopy } from "./icons";
+import { useToastStore } from "./TopNav";
 
 export interface ShareSimulationDialogProps {
   readonly open: boolean;
+  readonly openedByKeyboard?: boolean;
   readonly onClose: () => void;
   readonly returnFocusEl?: HTMLButtonElement | null;
   readonly title: string;
@@ -33,6 +37,7 @@ export interface ShareSimulationDialogProps {
   readonly editSessionId: string | null;
   readonly stepOverrides?: Record<string, string>;
   readonly currentStepIndex: number;
+  readonly displayedStepCount?: number;
   readonly cameraPose: SceneCameraPose | null;
   readonly readOnlyShared?: boolean;
   readonly sharedShareId?: string | null;
@@ -67,6 +72,7 @@ async function copyShareUrlWithFallback(
 
 export function ShareSimulationDialog({
   open,
+  openedByKeyboard = false,
   onClose,
   returnFocusEl,
   title,
@@ -80,12 +86,12 @@ export function ShareSimulationDialog({
   editSessionId,
   stepOverrides,
   currentStepIndex,
+  displayedStepCount,
   cameraPose,
   readOnlyShared = false,
   sharedShareId = null,
 }: ShareSimulationDialogProps) {
   const authUser = useAuthStore((s) => s.user);
-  const openAuthGate = useAuthStore((s) => s.openAuthGate);
 
   const isPublicLibraryDirect = Boolean(
     !readOnlyShared && activeSampleId && !hasActiveEditedScene,
@@ -124,12 +130,12 @@ export function ShareSimulationDialog({
   const linkInputRef = useRef<HTMLInputElement>(null);
   const reqSeqRef = useRef(0);
 
-  const handleClose = () => {
+  const handleClose = (restoreKeyboardFocus = false) => {
     setConfirmingRevoke(false);
     setFeedback(null);
     setCopiedNow(false);
     onClose();
-    if (returnFocusEl) {
+    if (restoreKeyboardFocus && returnFocusEl) {
       requestAnimationFrame(() => returnFocusEl.focus());
     }
   };
@@ -141,7 +147,9 @@ export function ShareSimulationDialog({
       setCopiedNow(false);
       return;
     }
-    requestAnimationFrame(() => closeBtnRef.current?.focus());
+    if (openedByKeyboard) {
+      requestAnimationFrame(() => closeBtnRef.current?.focus());
+    }
 
     if (readOnlyShared || isPublicLibraryDirect || !authUser) {
       setLoadingState(false);
@@ -179,6 +187,12 @@ export function ShareSimulationDialog({
     if (res.status === "copied") {
       setCopiedNow(true);
       setFeedback({ kind: "info", message: res.message });
+      useToastStore.getState().showToast({
+        id: "ws-share-feedback",
+        tone: "success",
+        title: "Đã sao chép liên kết",
+        durationMs: 3600,
+      });
     } else {
       setCopiedNow(false);
       setFeedback({ kind: "info", message: res.message });
@@ -195,6 +209,7 @@ export function ShareSimulationDialog({
         title,
         problemStatement,
         scene3d: scene,
+        stepCount: displayedStepCount,
         hybridView: hybrid,
         routeDSimulation,
         stepOverrides,
@@ -213,6 +228,20 @@ export function ShareSimulationDialog({
         setShareState(res.data);
         setBackendUnavailable(null);
         setConfirmingRevoke(false);
+        const createdUrl = res.data.shareId ? buildShareLinkUrl(res.data.shareId) : "";
+        useToastStore.getState().showToast({
+          id: "ws-share-feedback",
+          tone: "success",
+          title: "Đã bật chia sẻ mô phỏng",
+          action: createdUrl
+            ? {
+                label: "Sao chép",
+                onClick: () => {
+                  void handleCopy(createdUrl);
+                },
+              }
+            : undefined,
+        });
       } else if (res.kind === "unavailable") {
         setBackendUnavailable(res.message);
       } else {
@@ -234,9 +263,16 @@ export function ShareSimulationDialog({
       if (res.ok) {
         setShareState(res.data);
         setConfirmingRevoke(false);
+        void usePersonalLibraryStore.getState().fetchSavedLibrary({ silent: true });
         setFeedback({
           kind: "info",
           message: "Đã thu hồi liên kết cũ. Liên kết trước đây không còn truy cập được.",
+        });
+        useToastStore.getState().showToast({
+          id: "ws-share-feedback",
+          tone: "info",
+          title: "Đã tắt chia sẻ mô phỏng",
+          durationMs: 3200,
         });
       } else {
         setFeedback({ kind: "error", message: res.message });
@@ -252,7 +288,7 @@ export function ShareSimulationDialog({
       id="ws-share-dialog-backdrop"
       data-che-khung=""
       onClick={(e) => {
-        if (e.target === e.currentTarget) handleClose();
+        if (e.target === e.currentTarget) handleClose(false);
       }}
     >
       <div
@@ -272,7 +308,7 @@ export function ShareSimulationDialog({
             id="btn-share-dialog-close"
             className="ws-share-dialog-close"
             aria-label="Đóng hộp thoại chia sẻ"
-            onClick={handleClose}
+            onClick={(e) => handleClose(e.detail === 0)}
           >
             <IconClose size={16} strokeWidth={1.9} />
           </button>
@@ -358,7 +394,7 @@ export function ShareSimulationDialog({
                   className="ws-share-primary-btn"
                   onClick={() => {
                     onClose();
-                    openAuthGate("login");
+                    triggerAuthRouteRedirect("login", { openShareDialog: true });
                   }}
                 >
                   Đăng nhập để chia sẻ

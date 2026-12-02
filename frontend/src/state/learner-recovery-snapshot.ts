@@ -22,6 +22,7 @@ const MAX_SNAPSHOT_CHARS = 12288;
 const MAX_STORED_PROBLEMS = 12;
 
 export type MobileViewMode = "dock_open" | "stage_expanded";
+export type PersistedSheetSnap = "closed" | "partial" | "expanded";
 
 export interface LearnerDisplaySnapshot {
   showShell: boolean;
@@ -50,6 +51,7 @@ export interface LearnerRecoverySnapshotInput {
   selectedId: string | null;
   dockCollapsed: boolean;
   mobileViewMode: MobileViewMode;
+  sheetSnap?: PersistedSheetSnap;
   display: LearnerDisplaySnapshot;
   camera: LearnerCameraSnapshot | null;
   relationActiveForId?: string | null;
@@ -197,6 +199,9 @@ function parseSingleSnapshotEntry(
     selectedId: typeof rec.selectedId === "string" && rec.selectedId.trim() ? rec.selectedId : null,
     dockCollapsed: Boolean(rec.dockCollapsed),
     mobileViewMode: rec.mobileViewMode === "stage_expanded" ? "stage_expanded" : "dock_open",
+    ...(rec.sheetSnap === "closed" || rec.sheetSnap === "partial" || rec.sheetSnap === "expanded"
+      ? { sheetSnap: rec.sheetSnap }
+      : {}),
     display,
     camera: sanitizeCameraSnapshot(rec.camera),
     ...(rec.relationActiveForId === null
@@ -273,6 +278,9 @@ export function saveLearnerRecoverySnapshot(
         : null,
     dockCollapsed: Boolean(input.dockCollapsed),
     mobileViewMode: input.mobileViewMode === "stage_expanded" ? "stage_expanded" : "dock_open",
+    ...(input.sheetSnap === "closed" || input.sheetSnap === "partial" || input.sheetSnap === "expanded"
+      ? { sheetSnap: input.sheetSnap }
+      : {}),
     display,
     camera: sanitizeCameraSnapshot(input.camera),
     ...(input.relationActiveForId === null

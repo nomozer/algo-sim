@@ -17,6 +17,7 @@ import {
   resolveGeometrySampleIdMeta as resolveGeometrySampleId,
   resolveSampleMetaByRouteToken,
   sampleMetaByHistoryId,
+  sampleMetaById,
 } from "../data/sample-catalog-meta";
 import {
   loadSampleById,
@@ -25,6 +26,15 @@ import {
 import type { AxoClientError, ClientFailureContract } from "../llm/client";
 import { getSimulation } from "../simulations/registry";
 import { useAuthStore } from "./auth";
+import {
+  clearIntendedDestination,
+  intendedDestinationFromReturnPath,
+  registerAuthRouteRedirectHandler,
+  saveIntendedDestination,
+  type IntendedDestination,
+} from "./auth-navigation-context";
+import { clearLearnerRecoverySnapshot } from "./learner-recovery-snapshot";
+import { usePersonalLibraryStore } from "./library";
 import {
   clearServerHistory,
   deleteServerHistoryItem,
@@ -592,12 +602,14 @@ export interface LibraryUiState {
   readonly search: string;
   readonly category: string;
   readonly scrollTop: number;
+  readonly activeTab: "samples" | "saved";
 }
 
 const DEFAULT_LIBRARY_UI_STATE: LibraryUiState = {
   search: "",
   category: "all",
   scrollTop: 0,
+  activeTab: "samples",
 };
 
 export const WORKSPACE_SESSION_STORAGE_KEY = "algosim.workspace_tabs_session.v1";
@@ -652,6 +664,7 @@ function sanitizeLibraryUiState(raw: unknown): LibraryUiState {
     search: typeof rec.search === "string" ? rec.search.slice(0, 240) : "",
     category: typeof rec.category === "string" && rec.category.trim() ? rec.category.trim() : "all",
     scrollTop: Number.isFinite(scrollRaw) && scrollRaw > 0 ? scrollRaw : 0,
+    activeTab: rec.activeTab === "saved" ? "saved" : "samples",
   };
 }
 
@@ -907,6 +920,8 @@ export function buildUnifiedProblemList(params: {
   readonly processingRecords?: Readonly<Record<string, ProblemProcessingRecord>>;
   readonly analyzing?: boolean;
   readonly activeProblemText?: string;
+  readonly hasActiveSimulation?: boolean;
+  readonly loadingSampleId?: string | null;
 }): UnifiedSidebarProblemItem[] {
   const {
     effectiveTabs,
@@ -917,6 +932,8 @@ export function buildUnifiedProblemList(params: {
     processingRecords = {},
     analyzing = false,
     activeProblemText = "",
+    hasActiveSimulation = true,
+    loadingSampleId = null,
   } = params;
 
   const historyById = new Map<string, HistoryItem>();
@@ -1021,7 +1038,10 @@ export function buildUnifiedProblemList(params: {
       problemStatement,
       geometryFamily,
       isOpenInTab: true,
-      isCurrentActiveTab: view === "workspace" && tab.id === effectiveActiveTabId,
+      isCurrentActiveTab:
+        view === "workspace" &&
+        tab.id === effectiveActiveTabId &&
+        (hasActiveSimulation || (loadingSampleId !== null && tab.sampleId === loadingSampleId)),
       isInHistory: historyItem !== null,
       openTab: tab,
       historyItem,
@@ -1312,7 +1332,13 @@ interface AppState {
   escapeFromError: () => AppView;
   /** `originalInput`: đề gốc (text đã chuẩn hoá) — lưu vào lịch sử nếu có. */
   /** `recordId`: ID lần học (lần gửi mới từ `newAttemptId`, hoặc bản ghi đang mở lại) — xem `historyStore.record`. */
-  loadEnvelope: (env: SimulationEnvelope, sampleId?: string, originalInput?: string, recordId?: string) => void;
+  loadEnvelope: (
+    env: SimulationEnvelope,
+    sampleId?: string,
+    originalInput?: string,
+    recordId?: string,
+    options?: { skipHistoryRecord?: boolean },
+  ) => void;
   loadUnsupported: (u: AnalysisUnsupported, attemptId?: string, statement?: string) => void;
   clearUnsupported: () => void;
 
@@ -1445,6 +1471,9 @@ interface AppState {
   sharedViewerStatus: SharedViewerStatus;
   sharedViewerRecord: PublicSharedSimulationRecord | null;
   sharedViewerError: string | null;
+  pendingOpenShareDialog: boolean;
+  setPendingOpenShareDialog: (open: boolean) => void;
+  consumePendingOpenShareDialog: () => boolean;
   openSharedSnapshot: (
     shareId: string,
     opts?: { readonly replaceHistory?: boolean },
@@ -1498,6 +1527,13 @@ export const useAppStore = create<AppState>((set, get) => {
     sharedViewerStatus: "idle",
     sharedViewerRecord: null,
     sharedViewerError: null,
+    pendingOpenShareDialog: false,
+    setPendingOpenShareDialog: (open) => set({ pendingOpenShareDialog: open }),
+    consumePendingOpenShareDialog: () => {
+      const cur = get().pendingOpenShareDialog;
+      if (cur) set({ pendingOpenShareDialog: false });
+      return cur;
+    },
     view: "home",
     returnView: "home",
     history: historyStore.list(),
@@ -1981,8 +2017,7 @@ export const useAppStore = create<AppState>((set, get) => {
         return { ok: false, error: "Không xác định được bài toán cần xóa." };
       }
       const isLoggedIn = useAuthStore.getState().user !== null;
-      const existsInHistory = historyStore.list().some((x) => x.id === canonicalId);
-      if (isLoggedIn && existsInHistory && canonicalId !== "tab-draft-new") {
+      if (isLoggedIn && canonicalId !== "tab-draft-new") {
         const deletedRemote = await deleteServerHistoryItem(canonicalId);
         if (!deletedRemote) {
           return {
@@ -1993,8 +2028,19 @@ export const useAppStore = create<AppState>((set, get) => {
       }
       historyStore.remove(canonicalId);
 
-      // Nếu bài toán đang mở ở bất kỳ tab nào trong Workspace, đóng tab đó để không trỏ tới dữ liệu đã xóa
+      // Xóa khỏi lịch sử cá nhân KHÔNG xóa Personal Library và KHÔNG thu hồi liên kết chia sẻ.
+      // Nếu bài toán đang mở ở bất kỳ tab nào trong Workspace, đóng tab đó để không trỏ tới mục vừa xóa.
       const curState = get();
+      const wasOnWorkspace = curState.view === "workspace";
+      const activeMatchesDeleted =
+        curState.active !== null &&
+        (curState.activeHistoryId === canonicalId ||
+          curState.activeTabId === canonicalId ||
+          historyIdOf(curState.active.envelope) === canonicalId ||
+          Boolean(
+            curState.activeSampleId &&
+              sampleMetaById(curState.activeSampleId)?.historyId === canonicalId,
+          ));
       const { tabs: effectiveTabs } = resolveEffectiveWorkspaceTabs({
         workspaceTabs: curState.workspaceTabs,
         activeTabId: curState.activeTabId,
@@ -2004,6 +2050,7 @@ export const useAppStore = create<AppState>((set, get) => {
       });
       const matchingTabs = effectiveTabs.filter((t) => {
         if (t.id === canonicalId || t.historyId === canonicalId) return true;
+        if (t.sampleId && sampleMetaById(t.sampleId)?.historyId === canonicalId) return true;
         if (t.kind === "simulation" && t.active) {
           return historyIdOf(t.active.envelope) === canonicalId;
         }
@@ -2013,6 +2060,13 @@ export const useAppStore = create<AppState>((set, get) => {
         get().closeWorkspaceTab(tab.id);
       }
 
+      const afterClose = get();
+      const shouldShowWorkspaceEmpty =
+        wasOnWorkspace &&
+        activeMatchesDeleted &&
+        afterClose.workspaceTabs.length === 0 &&
+        !afterClose.libraryTabOpen;
+
       set((s) => {
         const nextRecords = { ...s.problemProcessingRecords };
         delete nextRecords[canonicalId];
@@ -2021,14 +2075,30 @@ export const useAppStore = create<AppState>((set, get) => {
           history: historyStore.list(),
           problemProcessingRecords: nextRecords,
           problemMetaVersion: s.problemMetaVersion + 1,
+          ...(shouldShowWorkspaceEmpty
+            ? {
+                view: "workspace" as AppView,
+                active: null,
+                activeTabId: null,
+                activeSampleId: null,
+                activeHistoryId: null,
+                unsupported: null,
+                analysisError: null,
+                clientFailure: null,
+                routeFailure: null,
+                playing: false,
+              }
+            : {}),
         };
       });
+      persistWorkspaceSessionSnapshot(get());
       return { ok: true };
     },
     setGuestEnteredApp: (entered) => set({ guestEnteredApp: entered }),
 
     enterGuestWorkspaceAfterLogout: () => {
       clearWorkspaceSessionSnapshot();
+      clearLearnerRecoverySnapshot();
       historyStore.clear();
       if (typeof window !== "undefined") {
         try {
@@ -2045,6 +2115,7 @@ export const useAppStore = create<AppState>((set, get) => {
         activeTabId: null,
         activeHistoryId: null,
         activeSampleId: null,
+        pendingOpenShareDialog: false,
         history: [],
         problemProcessingRecords: {},
         problemText: "",
@@ -2534,22 +2605,39 @@ export const useAppStore = create<AppState>((set, get) => {
           persistWorkspaceSessionSnapshot(get());
         } else {
           set((s) => ({
-            view: "home",
+            view: "workspace",
+            guestEnteredApp: true,
+            active: null,
+            activeTabId: null,
+            activeSampleId: null,
+            activeHistoryId: null,
             routeFailure: null,
+            navHistoryMode: "replace",
             hasInAppNavigation: hadNav,
-            validRouteStack: pushSafeRoute(s.validRouteStack, "home"),
+            validRouteStack: pushSafeRoute(s.validRouteStack, "workspace"),
           }));
-          if (typeof window !== "undefined" && typeof window.history?.replaceState === "function") {
-            try {
-              window.history.replaceState({ axoView: "home", sampleId: null }, "", "/");
-            } catch {
-              /* bỏ qua nếu môi trường kiểm thử chặn replaceState */
-            }
-          }
         }
         return;
       }
       const nextView = decision.view;
+      if ((nextView === "login" || nextView === "register") && search) {
+        const sp = new URLSearchParams(search);
+        const rawReturn = sp.get("returnTo") ?? sp.get("next") ?? sp.get("redirect");
+        if (rawReturn !== null) {
+          const parsedDest = intendedDestinationFromReturnPath(rawReturn);
+          if (parsedDest) {
+            saveIntendedDestination(parsedDest);
+          } else {
+            clearIntendedDestination();
+          }
+        }
+      }
+      const requestedLibTab =
+        nextView === "library" && search
+          ? new URLSearchParams(search).get("tab") === "saved"
+            ? "saved"
+            : null
+          : null;
       set((s) => {
         const syncedTabs = syncCurrentTabInList(
           s.workspaceTabs,
@@ -2577,6 +2665,9 @@ export const useAppStore = create<AppState>((set, get) => {
         return {
           view: nextView,
           libraryTabOpen: nextView === "library" ? true : s.libraryTabOpen,
+          ...(requestedLibTab
+            ? { libraryUiState: { ...s.libraryUiState, activeTab: requestedLibTab } }
+            : {}),
           guestEnteredApp: pathname === "/app" || pathname === "/home",
           workspaceTabs: syncedTabs,
           routeFailure: null,
@@ -2655,7 +2746,7 @@ export const useAppStore = create<AppState>((set, get) => {
     },
 
 
-    loadEnvelope: (envIn, sampleId, originalInput, recordId) => {
+    loadEnvelope: (envIn, sampleId, originalInput, recordId, options) => {
       // «Đề bài» = đề người học đã gửi, đóng dấu vào envelope để mọi lối mở lại (Lịch sử, Thư viện, bài giao) mang theo
       // (main 928fb880). Mở bài mẫu TƯỜNG MINH không bao giờ đóng dấu; envelope đã mang đề đóng dấu (vd bài giao) là
       // một lần gửi với đề ấy, không phải bài mẫu.
@@ -2759,11 +2850,16 @@ export const useAppStore = create<AppState>((set, get) => {
       //  - một lần gửi (có đề) trùng chương trình với bài mẫu vẫn là lần gửi: khoá bản ghi, URL, snapshot UI và đề
       //    là của chính nó (`historyStore.record` khoá theo `submissionIdOf`).
       // Mở bài mẫu tường minh không bao giờ ghi vào bản ghi lần học được truyền kèm.
-      const item = historyStore.record(savedEnvelope, statementInput, sampleId ? undefined : recordId);
-      if (useAuthStore.getState().user !== null) {
+      const item = options?.skipHistoryRecord
+        ? {
+            id: expectedHistoryId,
+            title: savedEnvelope.title?.trim() || "Mô phỏng 3D",
+          }
+        : historyStore.record(savedEnvelope, statementInput, sampleId ? undefined : recordId);
+      if (!options?.skipHistoryRecord && useAuthStore.getState().user !== null) {
         const hasScene3d = Boolean((env as { scene3d?: unknown }).scene3d);
         const stepCount = hasScene3d ? 0 : (mod.timeline ? mod.timeline.stepCount(initialState) : 0);
-        void upsertServerHistory(item, { sampleId: resolvedSampleId, stepCount });
+        void upsertServerHistory(item as HistoryItem, { sampleId: resolvedSampleId, stepCount });
       }
       const resolvedTitle = item.title?.trim() || env.title?.trim() || "Mô phỏng 3D";
       const activeEnv =
@@ -2876,7 +2972,7 @@ export const useAppStore = create<AppState>((set, get) => {
           returnView: safeReturnView,
           hasInAppNavigation: true,
           validRouteStack: pushSafeRoute(s.validRouteStack, safeReturnView),
-          history: historyStore.list(),
+          history: options?.skipHistoryRecord ? s.history : historyStore.list(),
           activeHistoryId: item.id,
         };
       });
@@ -3127,11 +3223,16 @@ export const useAppStore = create<AppState>((set, get) => {
             patch.scrollTop !== undefined
               ? Math.max(0, Number(patch.scrollTop) || 0)
               : s.libraryUiState.scrollTop,
+          activeTab:
+            patch.activeTab === "samples" || patch.activeTab === "saved"
+              ? patch.activeTab
+              : s.libraryUiState.activeTab,
         };
         if (
           next.search === s.libraryUiState.search &&
           next.category === s.libraryUiState.category &&
-          next.scrollTop === s.libraryUiState.scrollTop
+          next.scrollTop === s.libraryUiState.scrollTop &&
+          next.activeTab === s.libraryUiState.activeTab
         ) {
           return s;
         }
@@ -3195,16 +3296,43 @@ export const useAppStore = create<AppState>((set, get) => {
           s.activeHistoryId,
           s.problemText,
         );
+        const targetTab =
+          view === "workspace"
+            ? ((s.activeTabId ? syncedTabs.find((t) => t.id === s.activeTabId) : undefined) ??
+               syncedTabs.find((t) => t.kind === "simulation" && t.active !== null) ??
+               null)
+            : null;
+        const resolvedTabId = targetTab?.id ?? s.activeTabId;
+        const restoredActive =
+          view === "workspace" && !s.active && targetTab?.kind === "simulation"
+            ? (targetTab.active ?? s.active)
+            : s.active;
+        const restoredSampleId =
+          view === "workspace" && !s.active && targetTab?.kind === "simulation"
+            ? targetTab.sampleId
+            : s.activeSampleId;
+        const restoredHistoryId =
+          view === "workspace" && !s.active && targetTab?.kind === "simulation"
+            ? targetTab.historyId
+            : s.activeHistoryId;
         const nav =
           view === "not_found"
             ? { stack: s.workspaceNavStack, index: s.workspaceNavIndex }
             : pushWorkspaceNav(s.workspaceNavStack, s.workspaceNavIndex, {
                 view,
-                tabId: view === "workspace" ? s.activeTabId : null,
+                tabId: view === "workspace" ? resolvedTabId : null,
               }, SAFE_ESCAPE_VIEWS.has(view) ? view : s.returnView);
         return {
           view,
           workspaceTabs: syncedTabs,
+          activeTabId: view === "workspace" ? resolvedTabId : s.activeTabId,
+          ...(view === "workspace"
+            ? {
+                active: restoredActive,
+                activeSampleId: restoredSampleId,
+                activeHistoryId: restoredHistoryId,
+              }
+            : {}),
           workspaceNavStack: nav.stack,
           workspaceNavIndex: nav.index,
           navHistoryMode: "push",
@@ -3306,6 +3434,24 @@ export const useAppStore = create<AppState>((set, get) => {
     },
 
     removeHistoryItem: (id) => {
+      const curState = get();
+      const { tabs: effectiveTabs } = resolveEffectiveWorkspaceTabs({
+        workspaceTabs: curState.workspaceTabs,
+        activeTabId: curState.activeTabId,
+        active: curState.active,
+        activeSampleId: curState.activeSampleId,
+        activeHistoryId: curState.activeHistoryId,
+      });
+      const matchingTabs = effectiveTabs.filter((t) => {
+        if (t.id === id || t.historyId === id) return true;
+        if (t.kind === "simulation" && t.active) {
+          return historyIdOf(t.active.envelope) === id;
+        }
+        return false;
+      });
+      for (const tab of matchingTabs) {
+        get().closeWorkspaceTab(tab.id);
+      }
       historyStore.remove(id);
       set((s) => {
         const nextRecords = { ...s.problemProcessingRecords };
@@ -3522,6 +3668,9 @@ export const useAppStore = create<AppState>((set, get) => {
           view: "workspace",
           workspaceTabs: nextTabs,
           activeTabId: draftId,
+          active: null,
+          activeSampleId: null,
+          activeHistoryId: null,
           workspaceNavStack: nav.stack,
           workspaceNavIndex: nav.index,
           navHistoryMode: "push",
@@ -3556,6 +3705,7 @@ export const useAppStore = create<AppState>((set, get) => {
         );
         const target = baseTabs.find((t) => t.id === tabId);
         if (!target) return {};
+        if (target.kind === "simulation" && !target.active) return {};
         const nav = pushWorkspaceNav(s.workspaceNavStack, s.workspaceNavIndex, {
           view: "workspace",
           tabId: target.id,
@@ -3583,7 +3733,7 @@ export const useAppStore = create<AppState>((set, get) => {
           workspaceNavStack: nav.stack,
           workspaceNavIndex: nav.index,
           navHistoryMode: "push",
-          active: target.active ?? s.active,
+          active: target.active,
           activeSampleId: target.sampleId,
           activeHistoryId: target.historyId,
           unsupported: null,
@@ -3683,6 +3833,9 @@ export const useAppStore = create<AppState>((set, get) => {
               returnView: safeReturnView,
               workspaceTabs: baseTabs,
               activeTabId: nextTab.id,
+              active: null,
+              activeSampleId: null,
+              activeHistoryId: null,
               problemText: nextTab.draftText ?? "",
               workspaceNavStack: navAfter.stack,
               workspaceNavIndex: navAfter.index,
@@ -3837,6 +3990,9 @@ export const useAppStore = create<AppState>((set, get) => {
             view: "workspace",
             workspaceTabs: remainingTabs,
             activeTabId: nextTab.id,
+            active: null,
+            activeSampleId: null,
+            activeHistoryId: null,
             problemText: nextTab.draftText ?? "",
             workspaceNavStack: navAfter.stack,
             workspaceNavIndex: navAfter.index,
@@ -4073,6 +4229,8 @@ export const useAppStore = create<AppState>((set, get) => {
       const nextTabs: WorkspaceTabItem[] = [...baseTabs];
       const seenKeys = new Set<string>(nextTabs.map((t) => getWorkspaceTabResourceKey(t)));
       const historyItems = historyStore.list();
+      let pendingSampleReloadId: string | null = null;
+      const snapshotDesiredActiveId = snapshot.activeWorkspaceTabId ?? snapshot.activeTabId;
 
       for (const entry of snapshot.tabs) {
         if (entry.kind === "draft") {
@@ -4096,7 +4254,15 @@ export const useAppStore = create<AppState>((set, get) => {
           ? historyItems.find((x) => x.id === entry.historyId)
           : undefined;
         const rawEnv = histItem?.envelope ?? getCachedSampleEnvelope(entry.sampleId) ?? null;
-        if (!rawEnv) continue;
+        if (!rawEnv) {
+          if (
+            entry.sampleId &&
+            (entry.id === snapshotDesiredActiveId || !pendingSampleReloadId)
+          ) {
+            pendingSampleReloadId = entry.sampleId;
+          }
+          continue;
+        }
 
         const inferredSampleMeta =
           !entry.sampleId && histItem && !histItem.originalInput
@@ -4268,6 +4434,14 @@ export const useAppStore = create<AppState>((set, get) => {
         };
       });
       persistWorkspaceSessionSnapshot(get());
+      if (
+        snapshot.view === "workspace" &&
+        !get().active &&
+        !get().loadingSampleId &&
+        pendingSampleReloadId
+      ) {
+        void get().openSampleById(pendingSampleReloadId, { replaceHistory: true });
+      }
     },
 
     openSharedSnapshot: async (shareId, opts) => {
@@ -4364,6 +4538,7 @@ export const useAppStore = create<AppState>((set, get) => {
         sharedViewerStatus: "idle",
         sharedViewerRecord: null,
         sharedViewerError: null,
+        pendingOpenShareDialog: false,
         view: "home",
         activeHistoryId: null,
         history: historyStore.list(),
@@ -4372,13 +4547,74 @@ export const useAppStore = create<AppState>((set, get) => {
   };
 });
 
-/* Đồng bộ lịch sử theo tài khoản khi trạng thái đăng nhập thay đổi. */
+registerAuthRouteRedirectHandler((mode, overrides) => {
+  const s = useAppStore.getState();
+  const originUserId = useAuthStore.getState().user?.id ?? null;
+  let baseDest: Omit<IntendedDestination, "createdAt">;
+  if (overrides?.kind) {
+    baseDest = {
+      kind: overrides.kind,
+      ...(overrides.sampleId ? { sampleId: overrides.sampleId } : {}),
+      ...(overrides.shareId ? { shareId: overrides.shareId } : {}),
+      ...(overrides.preferActive !== undefined ? { preferActive: overrides.preferActive } : {}),
+      ...(overrides.libraryTab ? { libraryTab: overrides.libraryTab } : {}),
+      ...(overrides.activeTabId ? { activeTabId: overrides.activeTabId } : {}),
+      ...(overrides.openShareDialog !== undefined ? { openShareDialog: overrides.openShareDialog } : {}),
+      originUserId,
+    };
+  } else if (s.view === "shared" && s.activeShareId) {
+    baseDest = {
+      kind: "shared",
+      shareId: s.activeShareId,
+      ...(overrides?.openShareDialog !== undefined ? { openShareDialog: overrides.openShareDialog } : {}),
+      originUserId,
+    };
+  } else if (s.view === "library") {
+    baseDest = {
+      kind: "library",
+      libraryTab: overrides?.libraryTab ?? s.libraryUiState.activeTab,
+      originUserId,
+    };
+  } else if (s.view === "workspace") {
+    if (s.activeSampleId) {
+      baseDest = {
+        kind: "sample",
+        sampleId: s.activeSampleId,
+        ...(s.activeTabId ? { activeTabId: s.activeTabId } : {}),
+        ...(overrides?.openShareDialog !== undefined ? { openShareDialog: overrides.openShareDialog } : {}),
+        originUserId,
+      };
+    } else {
+      baseDest = {
+        kind: "workspace",
+        preferActive: true,
+        ...(s.activeTabId ? { activeTabId: s.activeTabId } : {}),
+        ...(overrides?.openShareDialog !== undefined ? { openShareDialog: overrides.openShareDialog } : {}),
+        originUserId,
+      };
+    }
+  } else if (s.view === "home") {
+    baseDest = {
+      kind: "home",
+      ...(overrides?.openShareDialog !== undefined ? { openShareDialog: overrides.openShareDialog } : {}),
+      originUserId,
+    };
+  } else {
+    baseDest = { kind: "home", originUserId };
+  }
+  saveIntendedDestination(baseDest);
+  s.setView(mode);
+});
+
+/* Đồng bộ lịch sử theo tài khoản khi trạng thái đăng nhập thay đổi (bao gồm chuyển trực tiếp Account A -> Account B). */
 useAuthStore.subscribe((state, prevState) => {
   const prevId = prevState.user?.id ?? null;
   const nextId = state.user?.id ?? null;
   if (prevId === nextId) return;
   if (nextId === null) {
     clearWorkspaceSessionSnapshot();
+    clearLearnerRecoverySnapshot();
+    clearIntendedDestination();
     historyStore.clear();
     if (typeof window !== "undefined") {
       try {
@@ -4393,6 +4629,7 @@ useAuthStore.subscribe((state, prevState) => {
       activeTabId: null,
       activeHistoryId: null,
       activeSampleId: null,
+      pendingOpenShareDialog: false,
       history: [],
       problemProcessingRecords: {},
       problemText: "",
@@ -4412,6 +4649,32 @@ useAuthStore.subscribe((state, prevState) => {
       validRouteStack: ["home"],
     });
     return;
+  }
+  if (prevId !== null && prevId !== nextId) {
+    clearWorkspaceSessionSnapshot();
+    clearLearnerRecoverySnapshot();
+    historyStore.clear();
+    usePersonalLibraryStore.getState().resetLibraryState();
+    useAppStore.setState({
+      active: null,
+      workspaceTabs: [],
+      activeTabId: null,
+      activeHistoryId: null,
+      activeSampleId: null,
+      pendingOpenShareDialog: false,
+      history: [],
+      problemProcessingRecords: {},
+      problemText: "",
+      lastAnalyzedStatement: "",
+      unsupported: null,
+      analysisError: null,
+      clientFailure: null,
+      routeFailure: null,
+      playing: false,
+      analyzing: false,
+      accountModalOpen: false,
+      tabStepProgress: {},
+    });
   }
   void fetchServerHistory().then((items) => {
     if (items === null) return;

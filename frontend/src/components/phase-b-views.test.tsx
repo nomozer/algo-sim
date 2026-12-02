@@ -338,7 +338,8 @@ describe("Axo V2.7 Phase B — Header Logo, Homepage, Library & History (P3–P8
     expect(wsHtml).toContain('id="ws-sim-action-bar"');
     expect(wsHtml).toContain('id="btn-sim-more"');
     expect(wsHtml).toContain('id="btn-sim-share"');
-    expect(wsHtml).toContain('id="btn-sim-info"');
+    expect(wsHtml).not.toContain('id="btn-sim-info"');
+    expect(wsHtml).not.toContain('id="btn-tb-study-dock"');
     expect(wsHtml).not.toContain('id="btn-reopen-dock-capsule"');
     expect(wsHtml).not.toContain('id="dock-trigger-badge"');
 
@@ -371,7 +372,9 @@ describe("Axo V2.7 Phase B — Header Logo, Homepage, Library & History (P3–P8
     expect(wsHtml).toContain('id="btn-reset-display-opts"');
     expect(wsHtml).toContain('id="toolbar-3d-collapsed"');
     expect(wsHtml).toContain('id="btn-tb-expand"');
-    expect(wsHtml).toContain('id="tb-preserved-dots"');
+    expect(wsHtml).toContain('class="tb-compact-3d-tag"');
+    expect(wsHtml).not.toContain('id="tb-preserved-dots"');
+    expect(wsHtml).not.toContain('id="p-dot-xray"');
     expect(wsHtml).toContain('id="toolbar-3d-expanded"');
     expect(wsHtml).toContain('id="tb-drag-grip"');
     expect(wsHtml).toContain('id="btn-xray"');
@@ -568,13 +571,16 @@ describe("Axo V2.7 Phase B — Header Logo, Homepage, Library & History (P3–P8
     expect(useAppStore.getState().activeTabId).toBeNull();
     expect(useAppStore.getState().active).toBeNull();
 
-    // Kiểm tra vào thẳng URL /simulation/<slug> vẫn luôn có gốc Trang chủ trong workspaceNavStack để nút ‹ không bị khóa
+    // Stage F1: #btn-ws-back / #btn-ws-forward chuyển tab theo thứ tự hiển thị trái→phải trong strip,
+    // tách biệt khỏi browser/store workspaceNavStack; khi mở trực tiếp 1 tab qua /simulation/<slug> thì
+    // cả hai mũi tên tab strip đều disabled, còn workspaceGoBack() vẫn đưa về Trang chủ.
     useAppStore.getState().syncLocationRoute(`/simulation/${sample1.id}`);
     syncStoreForSSR();
     expect(useAppStore.getState().view).toBe("workspace");
     expect(useAppStore.getState().workspaceNavIndex).toBeGreaterThan(0);
     const directUrlHtml = renderToString(<SimulationWorkspace />);
-    expect(directUrlHtml).not.toMatch(/<button[^>]*id="btn-ws-back"[^>]*disabled/);
+    expect(directUrlHtml).toMatch(/<button[^>]*id="btn-ws-back"[^>]*disabled/);
+    expect(directUrlHtml).toMatch(/<button[^>]*id="btn-ws-forward"[^>]*disabled/);
     useAppStore.getState().workspaceGoBack();
     expect(useAppStore.getState().view).toBe("home");
   });
@@ -604,7 +610,7 @@ describe("Axo V2.7 Phase B — Header Logo, Homepage, Library & History (P3–P8
     expect(wsOpenGeoHtml).toContain('id="btn-close-geo-custom"');
     expect(wsOpenGeoHtml).toContain('id="slider-shell-opacity"');
     expect(wsOpenGeoHtml).toContain('id="slider-plane-opacity"');
-    expect(wsOpenGeoHtml).toContain('id="p-dot-geo-custom"');
+    expect(wsOpenGeoHtml).not.toContain('id="p-dot-geo-custom"');
 
     // Kiểm tra scene Mặt cầu nhận diện đúng chip "Mặt cầu"
     const sphereSample = catalog.find((s) => s.id.includes("sphere") || s.title.toLowerCase().includes("cầu"));
@@ -731,9 +737,12 @@ describe("Axo V2.7 Phase B — Header Logo, Homepage, Library & History (P3–P8
     expect(finalWsHtml).not.toContain('id="btn-explode"');
   });
 
-  it("Phase C.4 · P1–P3: Chuẩn hoá Playback Play/Pause, nút mở lại Study Dock (‹ Học tập) và các nút điều khiển theo HTML V2.7", () => {
+  it("Phase C.4 · P1–P3: Chuẩn hoá Playback Play/Pause, nút mở lại Study Dock (Thông tin dựng hình) và các nút điều khiển theo HTML V2.7", () => {
     const catalog = publicCatalog(); void catalog;
     const sample = offlineCatalog().find((s) => s.id === "thiet-dien-chop") ?? catalog[0];
+    useAppStore.getState().reset();
+    useAppStore.setState({ activeHistoryId: `hist-${sample.id}`, activeSampleId: sample.id });
+    syncStoreForSSR();
     const scene = withSubEntities(
       veKhongGian((sample.envelope as unknown as { scene3d: Scene3D }).scene3d),
     );
@@ -751,11 +760,12 @@ describe("Axo V2.7 Phase B — Header Logo, Homepage, Library & History (P3–P8
     expect(wsHtml).toContain('id="pa-play-icon"');
     expect(wsHtml).toContain('points="6 4 20 12 6 20 6 4"');
 
-    // P2: Nhóm hành động góc trên phải thống nhất (#ws-sim-action-bar: More -> Share -> Construction Info), loại bỏ capsule Học tập & nút Thu gọn cũ
+    // P2: Nhóm hành động góc trên phải thống nhất (#ws-sim-action-bar: More -> Share), Thông tin dựng hình chuyển sang Toolbar
     expect(wsHtml).toContain('id="ws-sim-action-bar"');
     expect(wsHtml).toContain('id="btn-sim-more"');
     expect(wsHtml).toContain('id="btn-sim-share"');
-    expect(wsHtml).toContain('id="btn-sim-info"');
+    expect(wsHtml).not.toContain('id="btn-sim-info"');
+    expect(wsHtml).not.toContain('id="btn-tb-study-dock"');
     expect(wsHtml).not.toContain('id="btn-reopen-dock-capsule"');
     expect(wsHtml).not.toContain('id="dock-trigger-badge"');
 
@@ -2133,7 +2143,8 @@ describe("Axo V2.7 Phase B — Header Logo, Homepage, Library & History (P3–P8
 
     // 3. V9.1 Phase 2 & 3 — 4 Geometry Families camera framing & resize preservation
     expect(scene3dViewSrc).toContain("daGiacNghienCuuRaw.length >= 3 ? daGiacNghienCuuRaw : neoGonMp");
-    expect(scene3dViewSrc).toContain("if (maxAbsNdc <= 0.96) return;");
+    expect(scene3dViewSrc).toContain("tinhHeSoThuNhoKhungKhiTran");
+    expect(scene3dViewSrc).toContain("if (userAdjustedCamera) return;");
 
     const targetSampleIds = [
       "chop-thiet-dien-ba-diem",

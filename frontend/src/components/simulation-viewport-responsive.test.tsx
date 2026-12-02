@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { GEOMETRY_SAMPLES } from "../data/geometry-samples";
 import { registerAllSimulations } from "../simulations";
 import type { Scene3D } from "../simulations/domains/geometry/scene3d-model";
+import { tinhHeSoThuNhoKhungKhiTran } from "../simulations/domains/geometry/scene3d-camera";
 import { AxoWorkspaceV62 } from "./SimulationWorkspace";
 
 registerAllSimulations();
@@ -41,8 +42,10 @@ describe("Phase C.2 & C.3 — Simulation Viewport Responsive, Mobile Nav, Settin
     expect(GLOBAL_CSS).toContain("@container stage-3d (max-width: 450px)");
     expect(GLOBAL_CSS).toContain("@container stage-3d (max-width: 359px)");
     expect(GLOBAL_CSS).toContain("@container stage-3d (max-width: 275px)");
-    // Compact stage hides redundant "3D" tag & expands 3D tools cleanly above the bottom playback row
-    expect(GLOBAL_CSS).toMatch(/\.tb-compact-3d-tag\s*\{\s*display:\s*none;/);
+    // AE5: Do NOT unconditionally hide .tb-compact-3d-tag on <=450px or render colored dots; expand 3D tools cleanly above Playback
+    expect(GLOBAL_CSS).not.toMatch(/\.tb-compact-3d-tag\s*\{\s*display:\s*none;/);
+    expect(GLOBAL_CSS).not.toContain(".preserved-dots");
+    expect(GLOBAL_CSS).not.toContain(".p-dot");
     expect(GLOBAL_CSS).toMatch(
       /\.toolbar-3d-floating:not\(\.is-collapsed\):not\(\.is-custom-pos\)\s*\{[^}]*bottom:\s*calc\(var\(--axo-stage-ctrl-inset,\s*8px\)\s*\+\s*var\(--axo-stage-ctrl-h,\s*36px\)\s*\+\s*8px\);/s,
     );
@@ -54,7 +57,7 @@ describe("Phase C.2 & C.3 — Simulation Viewport Responsive, Mobile Nav, Settin
     );
   });
 
-  it("renders accessible counter aria-label, compact 3D tag span, and aria-expanded on #btn-tb-expand while preserving all legacy IDs", () => {
+  it("renders accessible counter aria-label, compact 3D tag span without colored dots, and aria-expanded on #btn-tb-expand while preserving all legacy IDs", () => {
     const scene = structuredClone((sample17.envelope as unknown as { scene3d: Scene3D }).scene3d);
     const html = renderToString(
       <AxoWorkspaceV62 scene={scene} de={sample17.problemText} tieuDe={sample17.envelope.title} />,
@@ -65,16 +68,57 @@ describe("Phase C.2 & C.3 — Simulation Viewport Responsive, Mobile Nav, Settin
     expect(html).toContain('class="pa-step-prefix"');
     expect(html).toContain('id="btn-tb-expand"');
     expect(html).toContain('aria-controls="toolbar-3d-expanded"');
-    expect(html).toContain('aria-expanded="true"');
+    expect(html).toContain('aria-expanded="false"');
+    expect(html).toContain("toolbar-3d-collapsed-pill is-visible");
+    // AE5 / AG4.1: Collapsed pill shows "Công cụ 3D" directly without #tb-preserved-dots or #p-dot-* colored dots
     expect(html).toContain('class="tb-compact-3d-tag"');
+    expect(html).not.toContain('id="tb-preserved-dots"');
+    expect(html).not.toContain('id="p-dot-xray"');
+
+    const idleHtml = renderToString(
+      <AxoWorkspaceV62
+        scene={scene}
+        de={sample17.problemText}
+        tieuDe={sample17.envelope.title}
+        initialDockCollapsed={true}
+      />,
+    );
+    expect(idleHtml).toContain('class="tb-compact-3d-tag"');
   });
 
-  it("wires container-width compact auto-collapse and Escape/outside dismissal inside the existing stage ResizeObserver without adding duplicate observers", () => {
+  it("wires container-width compact detection, dynamic 3D tag measurement, explicit-preference persistence, never auto-expanding on resize, and safe camera resize guard", () => {
     expect(WORKSPACE_SRC).toContain("const nextCompact = sRect.width <= 450;");
+    expect(WORKSPACE_SRC).toContain("showCompact3dTag");
+    expect(WORKSPACE_SRC).toContain("readSavedToolbarCollapsed");
+    expect(WORKSPACE_SRC).toContain("writeSavedToolbarCollapsed");
     expect(WORKSPACE_SRC).toContain("else if (compactStage && !tbCollapsed)");
+    // AG4.1: ResizeObserver block must NEVER auto-expand toolbar (`setTbCollapsed(false)`)
+    const roBlockStart = WORKSPACE_SRC.indexOf("const clampPositionsToStage");
+    const roBlockEnd = WORKSPACE_SRC.indexOf("setGeoCustomPos((prev)");
+    const roToolbarBlock = WORKSPACE_SRC.slice(roBlockStart, roBlockEnd);
+    expect(roToolbarBlock).not.toContain("setTbCollapsed(false)");
     // Ensure no observer bloat
     const roMatches = WORKSPACE_SRC.match(/new ResizeObserver\(/g) ?? [];
     expect(roMatches.length).toBeLessThanOrEqual(2);
+
+    // AG4.4: camera overflow helper pulls back cleanly when bottom vertex encroaches #playback-pa-box, without scaling when well inside safe bounds
+    const fitsScale = tinhHeSoThuNhoKhungKhiTran(
+      [
+        { x: -0.4, y: 0.45 },
+        { x: 0.4, y: -0.25 },
+      ],
+      { width: 673, height: 682, paTopRel: 630 },
+    );
+    expect(fitsScale).toBe(1);
+
+    const overflowScale = tinhHeSoThuNhoKhungKhiTran(
+      [
+        { x: 0, y: 0.35 },
+        { x: 0, y: -0.58 },
+      ],
+      { width: 844, height: 194, paTopRel: 142 },
+    );
+    expect(overflowScale).toBeGreaterThan(1.1);
   });
 
   it("P3: uses the standard IconSettings gear artwork inside Workspace Avatar menu instead of the sun-ray SVG", () => {

@@ -39,6 +39,7 @@ export interface SharedSimulationSnapshotPayload {
   readonly simulationId: string;
   readonly domain: string;
   readonly scene3d: Scene3D;
+  readonly stepCount?: number;
   readonly hybridView?: HybridPreviewView;
   readonly routeDSimulation?: RouteDSimulationSummary;
   readonly stepOverrides?: Record<string, string>;
@@ -119,6 +120,7 @@ export function buildClientSnapshotPayload(params: {
   readonly title: string;
   readonly problemStatement: string;
   readonly scene3d: Scene3D;
+  readonly stepCount?: number;
   readonly hybridView?: HybridPreviewView | null;
   readonly routeDSimulation?: RouteDSimulationSummary | null;
   readonly stepOverrides?: Record<string, string>;
@@ -151,6 +153,9 @@ export function buildClientSnapshotPayload(params: {
     simulationId: "geometry-3d",
     domain: "geometry",
     scene3d: params.scene3d,
+    ...(typeof params.stepCount === "number" && Number.isInteger(params.stepCount) && params.stepCount > 0
+      ? { stepCount: params.stepCount }
+      : {}),
     ...(params.hybridView ? { hybridView: params.hybridView } : {}),
     ...(params.routeDSimulation ? { routeDSimulation: params.routeDSimulation } : {}),
     ...(params.stepOverrides && Object.keys(params.stepOverrides).length > 0

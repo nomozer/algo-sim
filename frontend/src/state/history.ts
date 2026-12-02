@@ -959,9 +959,9 @@ export async function fetchServerHistory(): Promise<HistoryItem[] | null> {
 export async function upsertServerHistory(
   item: HistoryItem,
   opts?: { sampleId?: string | null; stepCount?: number },
-): Promise<void> {
+): Promise<boolean> {
   try {
-    await fetch("/api/history", {
+    const res = await fetch("/api/history", {
       method: "POST",
       credentials: "include",
       headers: { "Content-Type": "application/json" },
@@ -978,8 +978,10 @@ export async function upsertServerHistory(
         visualMode: item.visualMode ?? "3d",
       }),
     });
+    return res.ok;
   } catch {
     /* mạng lỗi → giữ bản cục bộ */
+    return false;
   }
 }
 

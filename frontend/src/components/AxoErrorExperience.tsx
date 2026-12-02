@@ -39,6 +39,7 @@ const STATIC_PATH_TO_VIEW: Readonly<Record<string, Exclude<AppView, "not_found">
   "/forgot": "forgot",
   "/forgot-password": "forgot",
   "/reset": "reset",
+  "/reset-password": "reset",
   "/verify-email": "verify",
   "/activate": "activate",
   "/admin": "admin",
@@ -194,9 +195,8 @@ const ERROR_COPY_BY_KIND: Readonly<Record<AxoErrorKind, ErrorCopyPreset>> = {
       "Đường dẫn em vừa mở không khớp với không gian học hay bài mô phỏng nào hiện có.",
   },
   render_failure: {
-    title: "Khung dựng hình 3D tạm thời không thể hiển thị",
-    description:
-      "Quá trình vẽ mô hình không gian gặp sự cố hiển thị trên thiết bị hoặc trình duyệt hiện tại. Thanh điều hướng và dữ liệu phiên học của em vẫn được giữ nguyên.",
+    title: "Không thể hiển thị mô hình 3D",
+    description: "Đã xảy ra sự cố khi hiển thị mô hình.",
   },
   unsupported_simulation: {
     title: "Chưa thể dựng mô hình 3D đã kiểm chứng cho nội dung này",
@@ -256,37 +256,24 @@ function Illustration404Polyhedron() {
 function IllustrationRenderInterrupted() {
   return (
     <svg
-      className="axo-error-svg"
+      className="axo-error-svg is-compact-render"
       data-illustration="axo-render-interrupted"
-      viewBox="0 0 280 160"
+      viewBox="0 0 40 40"
+      width="40"
+      height="40"
       fill="none"
       role="img"
-      aria-label="Minh họa khung dựng hình 3D tạm dừng hiển thị"
+      aria-label="Biểu tượng khung dựng hình 3D gặp gián đoạn"
     >
-      <path
-        d="M56 28 H224 V136 H56 Z M96 116 L140 98 L184 116"
-        stroke="#a39e98"
-        strokeWidth="1.4"
-        strokeDasharray="5 4"
-        strokeLinecap="round"
+      <polygon
+        points="20,4 34,12 34,28 20,36 6,28 6,12"
+        stroke="currentColor"
+        strokeWidth="1.6"
         strokeLinejoin="round"
       />
-      <path
-        d="M96 116 L140 50 L184 116 M96 116 L140 130 L184 116"
-        stroke="#31302e"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <g className="axo-error-svg-float">
-        <path
-          d="M78 86 H202"
-          stroke="#0075de"
-          strokeWidth="1.8"
-          strokeDasharray="8 5"
-          strokeLinecap="round"
-        />
-      </g>
+      <line x1="6" y1="12" x2="20" y2="20" stroke="currentColor" strokeWidth="1.4" strokeDasharray="3 2.5" />
+      <line x1="34" y1="12" x2="20" y2="20" stroke="currentColor" strokeWidth="1.4" strokeDasharray="3 2.5" />
+      <line x1="20" y1="20" x2="20" y2="36" stroke="currentColor" strokeWidth="1.4" />
     </svg>
   );
 }
@@ -412,13 +399,14 @@ export function AxoErrorExperience({
   onGoHome,
   onOpenLibrary,
   onSecondaryRetry,
-  secondaryRetryLabel = "Thử dựng lại khung nhìn",
+  secondaryRetryLabel = "Thử lại",
 }: AxoErrorExperienceProps) {
   const preset = ERROR_COPY_BY_KIND[kind];
   const resolvedTitle = title ?? preset.title;
   const resolvedDetail = detail ?? preset.description;
   const showBackPrimary = hasBackHistory && Boolean(onBack);
   const primaryHomeHandler = onGoHome ?? onBack;
+  const preferRetryPrimary = kind === "render_failure" && Boolean(onSecondaryRetry);
 
   return (
     <section
@@ -455,71 +443,116 @@ export function AxoErrorExperience({
 
           {variant === "page" && (
             <div className="axo-error-actions" aria-label="Điều hướng khôi phục">
-              {showBackPrimary ? (
-                <button
-                  type="button"
-                  className="btn-primary axo-error-btn-primary"
-                  data-error-action="back"
-                  onClick={onBack}
-                >
-                  <svg
-                    className="axo-error-btn-icon"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M19 12H5" />
-                    <path d="m12 19-7-7 7-7" />
-                  </svg>
-                  <span>{backLabel}</span>
-                </button>
-              ) : (
-                primaryHomeHandler && (
+              {preferRetryPrimary ? (
+                <>
                   <button
                     type="button"
                     className="btn-primary axo-error-btn-primary"
-                    data-error-action="home"
-                    onClick={primaryHomeHandler}
+                    data-error-action="retry"
+                    onClick={onSecondaryRetry}
                   >
-                    <span>{homeLabel}</span>
+                    <span>{secondaryRetryLabel}</span>
                   </button>
-                )
-              )}
-
-              {onSecondaryRetry ? (
-                <button
-                  type="button"
-                  className="axo-error-btn-secondary"
-                  data-error-action="secondary-retry"
-                  onClick={onSecondaryRetry}
-                >
-                  <span>{secondaryRetryLabel}</span>
-                </button>
-              ) : onOpenLibrary ? (
-                <button
-                  type="button"
-                  className="axo-error-btn-secondary"
-                  data-error-action="library"
-                  onClick={onOpenLibrary}
-                >
-                  <span>{libraryLabel}</span>
-                </button>
+                  {showBackPrimary ? (
+                    <button
+                      type="button"
+                      className="axo-error-btn-secondary"
+                      data-error-action="back"
+                      onClick={onBack}
+                    >
+                      <span>{backLabel}</span>
+                    </button>
+                  ) : onOpenLibrary ? (
+                    <button
+                      type="button"
+                      className="axo-error-btn-secondary"
+                      data-error-action="library"
+                      onClick={onOpenLibrary}
+                    >
+                      <span>{libraryLabel}</span>
+                    </button>
+                  ) : (
+                    primaryHomeHandler && (
+                      <button
+                        type="button"
+                        className="axo-error-btn-secondary"
+                        data-error-action="home"
+                        onClick={primaryHomeHandler}
+                      >
+                        <span>{homeLabel}</span>
+                      </button>
+                    )
+                  )}
+                </>
               ) : (
-                showBackPrimary &&
-                onGoHome && (
-                  <button
-                    type="button"
-                    className="axo-error-btn-secondary"
-                    data-error-action="home"
-                    onClick={onGoHome}
-                  >
-                    <span>{homeLabel}</span>
-                  </button>
-                )
+                <>
+                  {showBackPrimary ? (
+                    <button
+                      type="button"
+                      className="btn-primary axo-error-btn-primary"
+                      data-error-action="back"
+                      onClick={onBack}
+                    >
+                      <svg
+                        className="axo-error-btn-icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M19 12H5" />
+                        <path d="m12 19-7-7 7-7" />
+                      </svg>
+                      <span>{backLabel}</span>
+                    </button>
+                  ) : (
+                    primaryHomeHandler && (
+                      <button
+                        type="button"
+                        className="btn-primary axo-error-btn-primary"
+                        data-error-action="home"
+                        onClick={primaryHomeHandler}
+                      >
+                        <span>{homeLabel}</span>
+                      </button>
+                    )
+                  )}
+
+                  {onSecondaryRetry ? (
+                    <button
+                      type="button"
+                      className="axo-error-btn-secondary"
+                      data-error-action="secondary-retry"
+                      onClick={onSecondaryRetry}
+                    >
+                      <span>{secondaryRetryLabel}</span>
+                    </button>
+                  ) : onOpenLibrary ? (
+                    <button
+                      type="button"
+                      className="axo-error-btn-secondary"
+                      data-error-action="library"
+                      onClick={onOpenLibrary}
+                    >
+                      <span>{libraryLabel}</span>
+                    </button>
+                  ) : (
+                    showBackPrimary &&
+                    onGoHome && (
+                      <button
+                        type="button"
+                        className="axo-error-btn-secondary"
+                        data-error-action="home"
+                        onClick={onGoHome}
+                      >
+                        <span>{homeLabel}</span>
+                      </button>
+                    )
+                  )}
+                </>
               )}
             </div>
           )}

@@ -1,7 +1,14 @@
 import type { ReactNode } from "react";
 import { GEO2D_TOKENS } from "./primitives";
 
-export type GeometryFamilyId = "pyramid" | "sphere" | "cylinder" | "cone" | "neutral";
+export type GeometryFamilyId =
+  | "pyramid"
+  | "cube"
+  | "prism"
+  | "sphere"
+  | "cylinder"
+  | "cone"
+  | "neutral";
 
 export interface FamilyIconDefinition {
   id: GeometryFamilyId;
@@ -10,7 +17,7 @@ export interface FamilyIconDefinition {
 }
 
 /**
- * Tầng A (§5): Bộ 4 icon Họ Hình Học (Hình chóp, Mặt cầu, Hình trụ, Hình nón) + 1 icon trung tính.
+ * Tầng A (§5): Bộ icon Họ Hình Học (Hình chóp, Hình lập phương, Hình lăng trụ, Mặt cầu, Hình trụ, Hình nón) + trung tính.
  * Thiết kế trong hệ khung chuẩn `24×24`:
  * - Đường nét rõ, cân đối, nhận diện ngay ở kích thước nhỏ (14px–24px) lẫn thumbnail fallback.
  * - Không chữ, không ký hiệu điểm, không biến icon thành ảnh chụp Scene3D thu nhỏ.
@@ -63,6 +70,117 @@ export const GEOMETRY_FAMILY_ICONS: Readonly<Record<GeometryFamilyId, FamilyIcon
             y1="3"
             x2="13.2"
             y2="20.5"
+            stroke={GEO2D_TOKENS.ink}
+            strokeWidth="1.55"
+            strokeLinecap="round"
+          />
+        </>
+      ),
+    },
+    cube: {
+      id: "cube",
+      labelVi: "Hình lập phương",
+      renderGlyph: () => (
+        <>
+          <polygon
+            points="12,3 4.5,7.3 4.5,16.5 12,20.8 19.5,16.5 19.5,7.3"
+            fill={GEO2D_TOKENS.shellFill}
+          />
+          <polygon
+            points="4.5,16.5 12,12.2 19.5,16.5 12,20.8"
+            fill={GEO2D_TOKENS.baseFill}
+          />
+          {/* Các cạnh khuất phía sau */}
+          <polyline
+            points="12,3 12,12.2 4.5,16.5"
+            fill="none"
+            stroke={GEO2D_TOKENS.hiddenEdge}
+            strokeWidth="1.2"
+            strokeDasharray="2.2,1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <line
+            x1="12"
+            y1="12.2"
+            x2="19.5"
+            y2="16.5"
+            stroke={GEO2D_TOKENS.hiddenEdge}
+            strokeWidth="1.2"
+            strokeDasharray="2.2,1.8"
+            strokeLinecap="round"
+          />
+          {/* Các cạnh nhìn thấy */}
+          <polygon
+            points="12,3 4.5,7.3 4.5,16.5 12,20.8 19.5,16.5 19.5,7.3"
+            fill="none"
+            stroke={GEO2D_TOKENS.ink}
+            strokeWidth="1.65"
+            strokeLinejoin="round"
+          />
+          <polyline
+            points="4.5,7.3 12,11.6 19.5,7.3"
+            fill="none"
+            stroke={GEO2D_TOKENS.ink}
+            strokeWidth="1.5"
+            strokeLinejoin="round"
+          />
+          <line
+            x1="12"
+            y1="11.6"
+            x2="12"
+            y2="20.8"
+            stroke={GEO2D_TOKENS.ink}
+            strokeWidth="1.55"
+            strokeLinecap="round"
+          />
+        </>
+      ),
+    },
+    prism: {
+      id: "prism",
+      labelVi: "Hình lăng trụ",
+      renderGlyph: () => (
+        <>
+          <polygon
+            points="4.8,5.4 19.2,5.4 19.2,16.0 12,20.4 4.8,16.0"
+            fill={GEO2D_TOKENS.shellFill}
+          />
+          <polygon
+            points="4.8,5.4 19.2,5.4 12,9.8"
+            fill={GEO2D_TOKENS.baseFill}
+          />
+          {/* Cạnh đáy dưới phía sau (nét đứt) */}
+          <line
+            x1="4.8"
+            y1="16.0"
+            x2="19.2"
+            y2="16.0"
+            stroke={GEO2D_TOKENS.hiddenEdge}
+            strokeWidth="1.2"
+            strokeDasharray="2.2,1.8"
+            strokeLinecap="round"
+          />
+          {/* Mặt đáy trên tam giác & ba cạnh bên lăng trụ đứng */}
+          <polygon
+            points="4.8,5.4 19.2,5.4 12,9.8"
+            fill="none"
+            stroke={GEO2D_TOKENS.ink}
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+          />
+          <polyline
+            points="4.8,5.4 4.8,16.0 12,20.4 19.2,16.0 19.2,5.4"
+            fill="none"
+            stroke={GEO2D_TOKENS.ink}
+            strokeWidth="1.65"
+            strokeLinejoin="round"
+          />
+          <line
+            x1="12"
+            y1="9.8"
+            x2="12"
+            y2="20.4"
             stroke={GEO2D_TOKENS.ink}
             strokeWidth="1.55"
             strokeLinecap="round"
@@ -218,10 +336,16 @@ export const GEOMETRY_FAMILY_ICONS: Readonly<Record<GeometryFamilyId, FamilyIcon
 export function familyIdFromCategoryLabel(category?: string | null): GeometryFamilyId {
   if (!category) return "neutral";
   const norm = category.trim().toLowerCase();
-  if (norm === "hình chóp" || norm === "pyramid" || norm === "prism" || norm === "hình lăng trụ") {
+  if (norm === "cube" || norm === "hình lập phương") {
+    return "cube";
+  }
+  if (norm === "prism" || norm === "hình lăng trụ" || norm === "hình hộp") {
+    return "prism";
+  }
+  if (norm === "hình chóp" || norm === "pyramid" || norm === "tứ diện") {
     return "pyramid";
   }
-  if (norm === "mặt cầu" || norm === "khối cầu" || norm === "sphere") {
+  if (norm === "mặt cầu" || norm === "hình cầu" || norm === "khối cầu" || norm === "sphere") {
     return "sphere";
   }
   if (norm === "hình trụ" || norm === "khối trụ" || norm === "cylinder") {

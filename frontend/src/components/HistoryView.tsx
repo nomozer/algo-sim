@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useAuthStore } from "../state/auth";
 import {
   clearServerHistory,
-  deleteServerHistoryItem,
   fetchServerHistory,
   historyStore,
   type HistoryItem,
@@ -82,6 +81,13 @@ export function HistoryView({
         }
       }
       historyStore.clear();
+      const simTabIds = useAppStore
+        .getState()
+        .workspaceTabs.filter((t) => t.kind === "simulation")
+        .map((t) => t.id);
+      for (const tabId of simTabIds) {
+        useAppStore.getState().closeWorkspaceTab(tabId);
+      }
       useAppStore.setState({ history: [], problemProcessingRecords: {} });
     } finally {
       setClearingAll(false);
@@ -106,18 +112,14 @@ export function HistoryView({
         return;
       }
 
-      if (useAuthStore.getState().user !== null) {
-        const ok = await deleteServerHistoryItem(targetId);
-        if (!ok) {
-          setDeletingId(null);
-          setPendingDeleteId(null);
-          setDeleteError("Không thể xóa mục lịch sử lúc này. Vui lòng thử lại.");
-          return;
-        }
+      const res = await useAppStore.getState().deleteProblem(targetId);
+      if (!res.ok) {
+        setDeletingId(null);
+        setPendingDeleteId(null);
+        setDeleteError(res.error ?? "Không thể xóa mục lịch sử lúc này. Vui lòng thử lại.");
+        return;
       }
 
-      historyStore.remove(targetId);
-      useAppStore.setState({ history: historyStore.list() });
       setDeletingId(null);
       setPendingDeleteId(null);
     } catch {

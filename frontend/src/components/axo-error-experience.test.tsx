@@ -74,16 +74,16 @@ describe("AXO Error Experience & Unbreakable Escape Navigation (§7–§8)", () 
     expect(html).not.toContain("<canvas");
   });
 
-  it("2. Simulation Render Failure: ErrorBoundary bắt lỗi render Scene3D, khôi phục thanh điều hướng trên cùng và ưu tiên nút 'Quay lại' thay vì 'Thử lại'", () => {
+  it("2. Simulation Render Failure: ErrorBoundary bắt lỗi render Scene3D, khôi phục thanh điều hướng, ưu tiên 'Thử lại' khi khả giải và ẩn khi không thể phục hồi", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
     const sample = publicCatalog()[0]!;
     useAppStore.getState().openLibrary();
     useAppStore.getState().loadEnvelope(sample.envelope, sample.id);
     expect(useAppStore.getState().view).toBe("workspace");
 
-    // Khi ErrorBoundary mien="main" bắt lỗi render trong workspace 3D:
-    // 1) App nhận tín hiệu mainBoundaryCrashed để khôi phục <header class="nav-bar"> bên ngoài vùng crash
-    // 2) Fallback render Category B (render_failure), KHÔNG giả mạo 404, KHÔNG lộ stack trace, KHÔNG đặt 'Thử lại' làm btn-primary
+    // Khi ErrorBoundary mien="main" bắt lỗi render khả giải trong workspace 3D:
+    // - Thử lại là nút chính (.btn-primary), Quay lại là nút phụ (.axo-error-btn-secondary)
+    // - Nội dung tinh gọn: "Đã xảy ra sự cố khi hiển thị mô hình."
     let retried = false;
     const fallbackHtml = renderToString(
       <AxoErrorExperience
@@ -98,10 +98,23 @@ describe("AXO Error Experience & Unbreakable Escape Navigation (§7–§8)", () 
     );
     expect(fallbackHtml).toContain('data-error-kind="render_failure"');
     expect(fallbackHtml).toContain('data-illustration="axo-render-interrupted"');
+    expect(fallbackHtml).toContain("Không thể hiển thị mô hình 3D");
+    expect(fallbackHtml).toContain("Đã xảy ra sự cố khi hiển thị mô hình.");
     expect(fallbackHtml).not.toContain("404");
-    expect(fallbackHtml).toMatch(/class="[^"]*btn-primary[^"]*"[^>]*>[\s\S]*?Quay lại/);
-    expect(fallbackHtml).not.toMatch(/class="[^"]*btn-primary[^"]*"[^>]*>[\s\S]*?Thử lại/);
+    expect(fallbackHtml).toMatch(/class="[^"]*btn-primary[^"]*"[^>]*>[\s\S]*?Thử lại/);
+    expect(fallbackHtml).toMatch(/class="axo-error-btn-secondary"[^>]*>[\s\S]*?Quay lại/);
     expect(retried).toBe(false);
+
+    // Khi lỗi không thể tự phục hồi (không có onSecondaryRetry): không hiện nút Thử lại, chỉ giữ lối thoát Quay lại
+    const nonRecoverableHtml = renderToString(
+      <AxoErrorExperience
+        kind="render_failure"
+        onBack={() => {}}
+        onGoHome={() => {}}
+      />,
+    );
+    expect(nonRecoverableHtml).not.toContain("Thử lại");
+    expect(nonRecoverableHtml).toMatch(/class="[^"]*btn-primary[^"]*"[^>]*>[\s\S]*?Quay lại/);
 
     // Kiểm tra ErrorBoundary gọi onCatch khi bắt ngoại lệ nhưng không lộ chi tiết kỹ thuật ra UI
     let caughtCount = 0;

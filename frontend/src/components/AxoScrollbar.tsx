@@ -29,6 +29,18 @@ export function AxoScrollbar({ targetRef, className = "" }: AxoScrollbarProps) {
   const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dragStartRef = useRef<{ startY: number; startScrollTop: number } | null>(null);
   const isDraggingRef = useRef(false);
+  const dragCleanupRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    return () => {
+      dragCleanupRef.current?.();
+      dragCleanupRef.current = null;
+      if (hideTimerRef.current) {
+        clearTimeout(hideTimerRef.current);
+        hideTimerRef.current = null;
+      }
+    };
+  }, []);
 
   const getScrollMetrics = useCallback(() => {
     if (targetRef && targetRef.current) {
@@ -162,18 +174,27 @@ export function AxoScrollbar({ targetRef, className = "" }: AxoScrollbarProps) {
       }
     };
 
+    const cleanupDragListeners = () => {
+      window.removeEventListener("mousemove", onMouseMove);
+      window.removeEventListener("mouseup", onMouseUp);
+      if (dragCleanupRef.current === cleanupDragListeners) {
+        dragCleanupRef.current = null;
+      }
+    };
+
     const onMouseUp = () => {
       isDraggingRef.current = false;
       dragStartRef.current = null;
       setDragging(false);
-      window.removeEventListener("mousemove", onMouseMove);
-      window.removeEventListener("mouseup", onMouseUp);
+      cleanupDragListeners();
 
       hideTimerRef.current = setTimeout(() => {
         setVisible(false);
       }, 800);
     };
 
+    dragCleanupRef.current?.();
+    dragCleanupRef.current = cleanupDragListeners;
     window.addEventListener("mousemove", onMouseMove);
     window.addEventListener("mouseup", onMouseUp);
   };

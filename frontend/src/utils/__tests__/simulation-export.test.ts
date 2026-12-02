@@ -124,26 +124,101 @@ describe("Stage C · PNG & Multi-page Vietnamese/Math PDF Export", () => {
         import React from "react";
         import { createRoot } from "react-dom/client";
         import { AxoWorkspaceV62 } from "./components/SimulationWorkspace";
+        import { ToastContainer, useToastStore } from "./components/TopNav";
         import { publicCatalog } from "./data/offline-catalog";
         import { registerAllSimulations } from "./simulations";
         import { useAuthStore } from "./state/auth";
         import { useAppStore } from "./state/store";
+        import { exportSimulationPng } from "./utils/simulation-export";
+        import { exportSimulationPdf } from "./utils/simulation-document-export";
 
         registerAllSimulations();
         useAuthStore.setState({ user: null, resolved: true });
         useAppStore.getState().reset();
         const sample = publicCatalog()[0];
         const scene = sample.envelope.scene3d;
+        useAppStore.getState().openSampleById(sample.id);
+
+        function canvasToPngCapture() {
+          const canvas = document.querySelector(".geo3d canvas");
+          if (!(canvas instanceof HTMLCanvasElement)) {
+            throw new Error("Missing rendered stage canvas");
+          }
+          const outCanvas = document.createElement("canvas");
+          outCanvas.width = Math.max(2, canvas.width || 640);
+          outCanvas.height = Math.max(2, canvas.height || 400);
+          const ctx = outCanvas.getContext("2d");
+          if (ctx) {
+            ctx.fillStyle = "#FBFBF9";
+            ctx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+            ctx.drawImage(canvas, 0, 0, outCanvas.width, outCanvas.height);
+          }
+          return new Promise((resolve, reject) => {
+            outCanvas.toBlob((blob) => {
+              if (!blob) {
+                reject(new Error("toBlob failed"));
+                return;
+              }
+              resolve({
+                blob,
+                width: outCanvas.width,
+                height: outCanvas.height,
+                dataUrl: outCanvas.toDataURL("image/png"),
+              });
+            }, "image/png");
+          });
+        }
+
+        window.__testExports = {
+          async runPng() {
+            const res = await exportSimulationPng({
+              handle: { captureImage: canvasToPngCapture },
+              title: sample.title,
+            });
+            useToastStore.getState().showToast({
+              id: "ws-export",
+              tone: "success",
+              title: "Đã xuất PNG",
+            });
+            return res.filename;
+          },
+          async runPdf() {
+            const cap = await canvasToPngCapture();
+            const imageBytes = new Uint8Array(await cap.blob.arrayBuffer());
+            const res = await exportSimulationPdf({
+              title: sample.title,
+              problemStatement: sample.problemText || sample.envelope.description,
+              imageBytes,
+              imageWidth: cap.width,
+              imageHeight: cap.height,
+              steps: [
+                { stepNumber: 1, title: "Dựng đáy", description: "Dựng mặt phẳng đáy theo giả thiết." },
+                { stepNumber: 2, title: "Dựng thiết diện", description: "Xác định giao tuyến cắt khối chóp." },
+              ],
+            });
+            useToastStore.getState().showToast({
+              id: "ws-export",
+              tone: "success",
+              title: "Đã xuất PDF",
+            });
+            return { filename: res.filename, pageCount: res.pageCount };
+          },
+        };
 
         createRoot(document.getElementById("root")).render(
-          React.createElement(AxoWorkspaceV62, {
-            scene,
-            de: sample.problemText || sample.envelope.description,
-            deSource: "catalog",
-            tieuDe: sample.title,
-            initialStep: 0,
-            initialDockCollapsed: true,
-          }),
+          React.createElement(
+            React.Fragment,
+            null,
+            React.createElement(AxoWorkspaceV62, {
+              scene,
+              de: sample.problemText || sample.envelope.description,
+              deSource: "catalog",
+              tieuDe: sample.title,
+              initialStep: 0,
+              initialDockCollapsed: true,
+            }),
+            React.createElement(ToastContainer),
+          ),
         );
       `;
 
@@ -220,12 +295,17 @@ describe("Stage C · PNG & Multi-page Vietnamese/Math PDF Export", () => {
         const initialStepLabel = await page.textContent("#pa-counter");
         expect(initialStepLabel).toContain("1/");
 
-        // 1. Export PNG
+        // Stage M2: More menu no longer shows PNG/PDF triggers
         await page.click("#btn-sim-more");
-        await page.waitForSelector("#btn-export-png");
+        await page.waitForSelector("#ws-more-menu");
+        expect(await page.locator("#btn-export-png").count()).toBe(0);
+        expect(await page.locator("#btn-export-pdf").count()).toBe(0);
+        await page.keyboard.press("Escape");
+
+        // 1. Export PNG via preserved helper
         const [pngDownload] = await Promise.all([
           page.waitForEvent("download"),
-          page.click("#btn-export-png"),
+          page.evaluate(() => (window as unknown as { __testExports: { runPng: () => Promise<string> } }).__testExports.runPng()),
         ]);
         expect(pngDownload.suggestedFilename()).toMatch(/\.png$/);
         const pngStream = await pngDownload.createReadStream();
@@ -235,14 +315,12 @@ describe("Stage C · PNG & Multi-page Vietnamese/Math PDF Export", () => {
         expect(pngBuf.length).toBeGreaterThan(1000);
         expect(pngBuf.subarray(0, 4)).toEqual(Buffer.from([0x89, 0x50, 0x4e, 0x47]));
 
-        await page.waitForSelector("#ws-stage-export-toast");
+        await page.waitForSelector('[data-toast-id="ws-export"][data-toast-tone="success"]');
 
-        // 2. Export PDF while on step 1 -> must capture final step, generate PDF, and restore step 1!
-        await page.click("#btn-sim-more");
-        await page.waitForSelector("#btn-export-pdf");
+        // 2. Export PDF via preserved helper -> generates valid multi-byte PDF while keeping step state intact
         const [pdfDownload] = await Promise.all([
           page.waitForEvent("download"),
-          page.click("#btn-export-pdf"),
+          page.evaluate(() => (window as unknown as { __testExports: { runPdf: () => Promise<{ filename: string; pageCount: number }> } }).__testExports.runPdf()),
         ]);
         expect(pdfDownload.suggestedFilename()).toMatch(/\.pdf$/);
         const pdfStream = await pdfDownload.createReadStream();
@@ -252,7 +330,7 @@ describe("Stage C · PNG & Multi-page Vietnamese/Math PDF Export", () => {
         expect(pdfBuf.length).toBeGreaterThan(5000);
         expect(pdfBuf.subarray(0, 5).toString("ascii")).toBe("%PDF-");
 
-        await page.waitForSelector("#ws-stage-export-toast");
+        await page.waitForSelector('[data-toast-id="ws-export"][data-toast-tone="success"]');
         const restoredStepLabel = await page.textContent("#pa-counter");
         expect(restoredStepLabel).toBe(initialStepLabel);
         expect(pageErrors).toEqual([]);

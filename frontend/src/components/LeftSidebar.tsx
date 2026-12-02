@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   publicCatalogMeta,
+  sampleMetaByHistoryId,
+  sampleMetaById,
   stepCountOfEnvelopeLite,
 } from "../data/sample-catalog-meta";
 import {
@@ -9,10 +11,22 @@ import {
   type GeometrySolidFamily,
 } from "./family-icons";
 import { IconSettings, IconSidebarPanel } from "./icons";
+import {
+  handleManagementMenuKeyDown,
+  IconBookmarkAction,
+  IconPinAction,
+  IconRenameAction,
+  IconTrashAction,
+} from "./management-menu-utils";
 import { useToastStore } from "./TopNav";
 import { clearSavedDraftAttachments } from "./ProblemInput";
 import { useAuthStore } from "../state/auth";
 import { historyStore } from "../state/history";
+import {
+  isSavedSimulationInStore,
+  usePersonalLibraryStore,
+  type SavedSourceKind,
+} from "../state/library";
 import { clearIntendedDestination } from "./landing/landing-geometry-data";
 import { loadLearnerRecoverySnapshot } from "../state/learner-recovery-snapshot";
 import {
@@ -84,7 +98,8 @@ function formatUnifiedProblemSubtitle(
 }
 
 function getInitials(displayName: string): string {
-  const parts = displayName.trim().split(/\s+/).filter(Boolean);
+  const clean = String(displayName ?? "").trim();
+  const parts = clean.split(/\s+/).filter(Boolean);
   if (parts.length === 0) return "AX";
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   const first = parts[0]?.[0] ?? "";
@@ -277,6 +292,7 @@ export function LeftSidebar() {
   const active = useAppStore((s) => s.active);
   const activeSampleId = useAppStore((s) => s.activeSampleId);
   const activeHistoryId = useAppStore((s) => s.activeHistoryId);
+  const loadingSampleId = useAppStore((s) => s.loadingSampleId);
   const history = useAppStore((s) => s.history);
   const tabStepProgress = useAppStore((s) => s.tabStepProgress);
   const problemMetaVersion = useAppStore((s) => s.problemMetaVersion);
@@ -321,6 +337,8 @@ export function LeftSidebar() {
     (s) => (s as { authResolved?: boolean }).authResolved ?? s.resolved,
   );
   const logout = useAuthStore((s) => s.logout);
+  const savedLibraryItems = usePersonalLibraryStore((s) => s.items);
+  const toggleSaveSimulation = usePersonalLibraryStore((s) => s.toggleSaveSimulation);
 
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [filterMenuOpen, setFilterMenuOpen] = useState(false);
@@ -347,6 +365,7 @@ export function LeftSidebar() {
   const filterBtnRef = useRef<HTMLButtonElement | null>(null);
   const filterPopoverRef = useRef<HTMLDivElement | null>(null);
   const actionMenuPopoverRef = useRef<HTMLDivElement | null>(null);
+  const actionMenuTriggerRef = useRef<HTMLButtonElement | null>(null);
   const renameInputRef = useRef<HTMLInputElement | null>(null);
 
   const hoverOpenTimerRef = useRef<number | null>(null);
@@ -450,16 +469,19 @@ export function LeftSidebar() {
         if (renameModalState) {
           e.preventDefault();
           setRenameModalState(null);
+          requestAnimationFrame(() => actionMenuTriggerRef.current?.focus());
           return;
         }
         if (deleteModalState && !deleteModalState.deleting) {
           e.preventDefault();
           setDeleteModalState(null);
+          requestAnimationFrame(() => actionMenuTriggerRef.current?.focus());
           return;
         }
         if (actionMenuState) {
           e.preventDefault();
           setActionMenuState(null);
+          requestAnimationFrame(() => actionMenuTriggerRef.current?.focus());
           return;
         }
         if (filterMenuOpen) {
@@ -703,6 +725,8 @@ export function LeftSidebar() {
         processingRecords: problemProcessingRecords,
         analyzing,
         activeProblemText: problemText,
+        hasActiveSimulation: active !== null,
+        loadingSampleId,
       }),
     [
       effectiveTabs,
@@ -713,6 +737,8 @@ export function LeftSidebar() {
       problemProcessingRecords,
       analyzing,
       problemText,
+      active,
+      loadingSampleId,
     ],
   );
 
@@ -727,6 +753,8 @@ export function LeftSidebar() {
         processingRecords: problemProcessingRecords,
         analyzing,
         activeProblemText: problemText,
+        hasActiveSimulation: active !== null,
+        loadingSampleId,
       }),
     [
       effectiveTabs,
@@ -738,6 +766,8 @@ export function LeftSidebar() {
       problemProcessingRecords,
       analyzing,
       problemText,
+      active,
+      loadingSampleId,
     ],
   );
 
@@ -830,6 +860,16 @@ export function LeftSidebar() {
         : null,
     [actionMenuState, allUnifiedItems, unifiedSidebarItems],
   );
+
+  useEffect(() => {
+    if (!actionMenuState || !activeActionMenuItem || typeof window === "undefined") return;
+    const id = window.requestAnimationFrame(() => {
+      actionMenuPopoverRef.current
+        ?.querySelector<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')
+        ?.focus();
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, [actionMenuState, activeActionMenuItem]);
 
   const closeMobileIfOpen = useCallback(() => {
     if (leftRailMobileOpen) {
@@ -1004,15 +1044,17 @@ export function LeftSidebar() {
   ) => {
     e.stopPropagation();
     setFilterMenuOpen(false);
+    actionMenuTriggerRef.current = e.currentTarget;
     if (actionMenuState?.canonicalId === item.canonicalId) {
       setActionMenuState(null);
       return;
     }
     const btnRect = e.currentTarget.getBoundingClientRect();
-    const menuWidth = 176;
-    const menuHeight = 128;
     const vw = typeof window !== "undefined" ? window.innerWidth : 1440;
     const vh = typeof window !== "undefined" ? window.innerHeight : 900;
+    const isCompactViewport = vw <= 768;
+    const menuWidth = isCompactViewport ? 196 : 232;
+    const menuHeight = isCompactViewport ? 188 : 168;
     const rawLeft = Math.round(btnRect.left - 4);
     const left =
       rawLeft + menuWidth > vw - 8
@@ -1020,9 +1062,11 @@ export function LeftSidebar() {
         : Math.max(8, rawLeft);
     const spaceBelow = vh - btnRect.bottom - 10;
     const shouldFlipUp = spaceBelow < menuHeight && btnRect.top >= menuHeight + 10;
-    const top = shouldFlipUp
-      ? Math.max(8, Math.round(btnRect.top - menuHeight - 4))
+    const rawTop = shouldFlipUp
+      ? Math.round(btnRect.top - menuHeight - 4)
       : Math.round(btnRect.bottom + 4);
+    const maxTop = Math.max(8, vh - Math.min(menuHeight, vh - 16) - 8);
+    const top = Math.max(8, Math.min(rawTop, maxTop));
     setActionMenuState({
       canonicalId: item.canonicalId,
       top,
@@ -1821,85 +1865,190 @@ export function LeftSidebar() {
         </div>
       )}
 
-      {/* V7 PHASE 2 — PROBLEM MANAGEMENT 3-DOT MENU POPOVER (Opens below ⋮, extends right) */}
-      {actionMenuState && activeActionMenuItem && (
-        <div
-          ref={actionMenuPopoverRef}
-          id="sb-problem-action-menu"
-          className="sb-action-menu-popover"
-          role="menu"
-          aria-label={`Quản lý ${activeActionMenuItem.title}`}
-          data-placement={actionMenuState.placement}
-          style={{
-            top: `${actionMenuState.top}px`,
-            left: `${actionMenuState.left}px`,
-          }}
-          onMouseEnter={handlePanelMouseEnter}
-          onMouseLeave={handlePreviewZoneMouseLeave}
-        >
-          <button
-            type="button"
-            id="menu-action-pin"
-            role="menuitem"
-            className="sb-action-menu-item"
-            onClick={(e) => {
-              e.stopPropagation();
-              togglePinProblem(activeActionMenuItem.canonicalId);
-              setActionMenuState(null);
-            }}
-          >
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M9.5 2.5l4 4-1.5 1.5-2.5-.5-2.5 2.5.5 2.5-1.5 1.5-3-3-3 3M6.5 9.5l-3-3 1.5-1.5 2.5.5 2.5-2.5-.5-2.5z" />
-            </svg>
-            <span>{activeActionMenuItem.pinned ? "Bỏ ghim" : "Ghim"}</span>
-          </button>
+      {/* V7 PHASE 2 — UNIFIED PROBLEM MANAGEMENT 3-DOT MENU POPOVER (zero dividers, Notion style, scoped P/R/S) */}
+      {actionMenuState && activeActionMenuItem && (() => {
+        const sampleIdFromTab = activeActionMenuItem.openTab?.sampleId ?? null;
+        const matchedSampleMeta =
+          (sampleIdFromTab ? sampleMetaById(sampleIdFromTab) : null) ??
+          (!activeActionMenuItem.historyItem?.originalInput
+            ? sampleMetaByHistoryId(activeActionMenuItem.canonicalId)
+            : null);
+        const isPublicSampleItem = Boolean(
+          matchedSampleMeta &&
+            matchedSampleMeta.visibility === "public" &&
+            !activeActionMenuItem.historyItem?.originalInput,
+        );
+        const saveTarget: { sourceKind: SavedSourceKind; sourceRef: string; title: string } | null =
+          isPublicSampleItem && matchedSampleMeta
+            ? {
+                sourceKind: "public_sample",
+                sourceRef: matchedSampleMeta.slug,
+                title: matchedSampleMeta.title,
+              }
+            : activeActionMenuItem.kind === "simulation" &&
+                (activeActionMenuItem.isInHistory ||
+                  Boolean(activeActionMenuItem.historyItem?.id) ||
+                  Boolean(activeActionMenuItem.openTab?.historyId))
+              ? {
+                  sourceKind: "personal_history",
+                  sourceRef:
+                    activeActionMenuItem.historyItem?.id ??
+                    activeActionMenuItem.openTab?.historyId ??
+                    activeActionMenuItem.canonicalId,
+                  title: activeActionMenuItem.title,
+                }
+              : null;
+        const canPinItem = activeActionMenuItem.kind === "simulation";
+        const canRenameItem = activeActionMenuItem.kind === "simulation" && !isPublicSampleItem;
+        const canSaveItem = Boolean(saveTarget);
+        const canDeleteItem = activeActionMenuItem.canonicalId !== "tab-draft-new";
+        const isSavedItem = saveTarget
+          ? isSavedSimulationInStore(savedLibraryItems, saveTarget.sourceKind, saveTarget.sourceRef)
+          : false;
 
-          <button
-            type="button"
-            id="menu-action-rename"
-            role="menuitem"
-            className="sb-action-menu-item"
-            onClick={(e) => {
-              e.stopPropagation();
-              setRenameModalState({
-                canonicalId: activeActionMenuItem.canonicalId,
-                currentTitle: activeActionMenuItem.title,
-                draftTitle: activeActionMenuItem.title,
-                error: null,
+        const handlePin = () => {
+          if (!canPinItem) return;
+          togglePinProblem(activeActionMenuItem.canonicalId);
+          setActionMenuState(null);
+        };
+        const handleRename = () => {
+          if (!canRenameItem) return;
+          setRenameModalState({
+            canonicalId: activeActionMenuItem.canonicalId,
+            currentTitle: activeActionMenuItem.title,
+            draftTitle: activeActionMenuItem.title,
+            error: null,
+          });
+          setActionMenuState(null);
+        };
+        const handleSave = () => {
+          if (!saveTarget) return;
+          setActionMenuState(null);
+          void toggleSaveSimulation(saveTarget).then((res) => {
+            if (res.toastTitle) {
+              useToastStore.getState().showToast({
+                id: "sb-problem-save",
+                tone: res.toastTone ?? (res.ok ? "success" : "error"),
+                title: res.toastTitle,
+                description: res.toastDescription,
+                durationMs: 3200,
               });
-              setActionMenuState(null);
-            }}
-          >
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M11.2 2.5l2.3 2.3-8.3 8.3-3 .7.7-3 8.3-8.3z" />
-            </svg>
-            <span>Đổi tên</span>
-          </button>
+            }
+          });
+        };
+        const handleDelete = () => {
+          if (!canDeleteItem) return;
+          setDeleteModalState({
+            item: activeActionMenuItem,
+            deleting: false,
+            error: null,
+          });
+          setActionMenuState(null);
+        };
 
-          <div className="sb-action-menu-sep" role="separator" />
-
-          <button
-            type="button"
-            id="menu-action-delete"
-            role="menuitem"
-            className="sb-action-menu-item is-danger"
-            onClick={(e) => {
-              e.stopPropagation();
-              setDeleteModalState({
-                item: activeActionMenuItem,
-                deleting: false,
-                error: null,
-              });
-              setActionMenuState(null);
+        return (
+          <div
+            ref={actionMenuPopoverRef}
+            id="sb-problem-action-menu"
+            className="sb-action-menu-popover"
+            role="menu"
+            aria-label={`Quản lý ${activeActionMenuItem.title}`}
+            data-placement={actionMenuState.placement}
+            style={{
+              top: `${actionMenuState.top}px`,
+              left: `${actionMenuState.left}px`,
+              maxHeight: `${Math.max(96, (typeof window !== "undefined" ? window.innerHeight : 900) - actionMenuState.top - 8)}px`,
             }}
+            onMouseEnter={handlePanelMouseEnter}
+            onMouseLeave={handlePreviewZoneMouseLeave}
+            onKeyDown={(e) =>
+              handleManagementMenuKeyDown(e, {
+                menuRef: actionMenuPopoverRef,
+                onClose: () => setActionMenuState(null),
+                restoreFocusEl: actionMenuTriggerRef.current,
+                shortcuts: {
+                  p: canPinItem ? handlePin : undefined,
+                  r: canRenameItem ? handleRename : undefined,
+                  s: canSaveItem ? handleSave : undefined,
+                  delete: canDeleteItem ? handleDelete : undefined,
+                },
+              })
+            }
           >
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M3 4.2h10M6.2 4.2V2.8h3.6v1.4M4.3 4.2l.6 9a1.2 1.2 0 0 0 1.2 1.1h3.8a1.2 1.2 0 0 0 1.2-1.1l.6-9" />
-            </svg>
-            <span>Xóa</span>
-          </button>
-        </div>
-      )}
+            {canPinItem && (
+              <button
+                type="button"
+                id="menu-action-pin"
+                role="menuitem"
+                aria-keyshortcuts="P"
+                className="sb-action-menu-item"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handlePin();
+                }}
+              >
+                <IconPinAction pinned={activeActionMenuItem.pinned} />
+                <span>{activeActionMenuItem.pinned ? "Bỏ ghim" : "Ghim"}</span>
+                <span className="axo-menu-kbd-hint" aria-hidden="true">P</span>
+              </button>
+            )}
+
+            {canRenameItem && (
+              <button
+                type="button"
+                id="menu-action-rename"
+                role="menuitem"
+                aria-keyshortcuts="R"
+                className="sb-action-menu-item"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleRename();
+                }}
+              >
+                <IconRenameAction />
+                <span>Đổi tên</span>
+                <span className="axo-menu-kbd-hint" aria-hidden="true">R</span>
+              </button>
+            )}
+
+            {canSaveItem && (
+              <button
+                type="button"
+                id="menu-action-save"
+                role="menuitem"
+                aria-keyshortcuts="S"
+                className="sb-action-menu-item"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleSave();
+                }}
+              >
+                <IconBookmarkAction saved={isSavedItem} />
+                <span>{isSavedItem ? "Bỏ lưu khỏi thư viện" : "Lưu vào thư viện"}</span>
+                <span className="axo-menu-kbd-hint" aria-hidden="true">S</span>
+              </button>
+            )}
+
+            {canDeleteItem && (
+              <button
+                type="button"
+                id="menu-action-delete"
+                role="menuitem"
+                aria-keyshortcuts="Delete"
+                className="sb-action-menu-item is-danger"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleDelete();
+                }}
+              >
+                <IconTrashAction />
+                <span>Xóa</span>
+                <span className="axo-menu-kbd-hint" aria-hidden="true">Del</span>
+              </button>
+            )}
+          </div>
+        );
+      })()}
 
       {/* V5 PHASE 7.2 — RENAME PROBLEM MODAL */}
       {renameModalState && (
@@ -1989,12 +2138,12 @@ export function LeftSidebar() {
             aria-labelledby="sb-delete-modal-title"
           >
             <h3 id="sb-delete-modal-title" className="sb-manage-modal-title">
-              Xóa bài toán này?
+              Xóa khỏi lịch sử?
             </h3>
             <p className="sb-manage-modal-desc">
-              Bạn sắp xóa <strong>“{deleteModalState.item.title}”</strong> khỏi danh sách bài toán cá nhân và lịch sử học tập.
+              Bài toán <strong>“{deleteModalState.item.title}”</strong> sẽ được xóa khỏi lịch sử của bạn. Mô phỏng đã lưu và liên kết chia sẻ không bị ảnh hưởng.
               {deleteModalState.item.isOpenInTab
-                ? " Tab đang mở của bài toán này trong Workspace cũng sẽ được đóng."
+                ? " Tab đang mở của bài toán này cũng sẽ được đóng."
                 : ""}
             </p>
             {deleteModalState.error && (
@@ -2019,7 +2168,7 @@ export function LeftSidebar() {
                 disabled={deleteModalState.deleting}
                 onClick={() => void handleConfirmDelete()}
               >
-                {deleteModalState.deleting ? "Đang xóa..." : "Xóa bài toán"}
+                {deleteModalState.deleting ? "Đang xóa..." : "Xóa"}
               </button>
             </div>
           </div>
