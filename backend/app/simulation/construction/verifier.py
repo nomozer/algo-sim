@@ -26,9 +26,15 @@ from .graph import (
 )
 from .objects import (
     ConstructionObject,
+    Circle3Witness,
+    CurvedSectionWitness,
+    CurvedSolidWitness,
     SphereWitness,
     _fmt_frac,
     _json_safe,
+    canonical_circle_key,
+    canonical_curved_section_key,
+    canonical_curved_solid_key,
     canonical_line_key,
     canonical_plane_key,
     canonical_point_key,
@@ -322,6 +328,12 @@ def _recompute_canonical_key(obj: ConstructionObject) -> str:
         return canonical_polygon_key(tuple(val), kind="poly")
     if k == "sphere3" and isinstance(val, SphereWitness):
         return canonical_sphere_key(val.center, val.radius_sq)
+    if k == "circle3" and isinstance(val, Circle3Witness):
+        return canonical_circle_key(val.center, val.radius_sq, val.normal)
+    if k == "curved_solid3" and isinstance(val, CurvedSolidWitness):
+        return canonical_curved_solid_key(val.kind, val.anchor, val.apex_or_top, val.radius_sq)
+    if k == "curved_section3" and isinstance(val, CurvedSectionWitness):
+        return canonical_curved_section_key(val)
     return obj.canonical_geom_key
 
 
@@ -384,6 +396,12 @@ def _same_exact_value(a: Any, b: Any) -> bool:
         return canonical_polygon_key(a.polygon, kind="sec") == canonical_polygon_key(b.polygon, kind="sec")
     if isinstance(a, SphereWitness) and isinstance(b, SphereWitness):
         return canonical_sphere_key(a.center, a.radius_sq) == canonical_sphere_key(b.center, b.radius_sq)
+    if isinstance(a, Circle3Witness) and isinstance(b, Circle3Witness):
+        return canonical_circle_key(a.center, a.radius_sq, a.normal) == canonical_circle_key(b.center, b.radius_sq, b.normal)
+    if isinstance(a, CurvedSolidWitness) and isinstance(b, CurvedSolidWitness):
+        return canonical_curved_solid_key(a.kind, a.anchor, a.apex_or_top, a.radius_sq) == canonical_curved_solid_key(b.kind, b.anchor, b.apex_or_top, b.radius_sq)
+    if isinstance(a, CurvedSectionWitness) and isinstance(b, CurvedSectionWitness):
+        return canonical_curved_section_key(a) == canonical_curved_section_key(b)
     return a == b
 
 
@@ -661,6 +679,9 @@ def verify_full_proof_and_scene(
                     secs_c = {oid: obj.exact_value for oid, obj in closure_objs.items() if obj.object_kind == "section"}
                     solids_c = {oid: obj.exact_value for oid, obj in closure_objs.items() if obj.object_kind == "solid"}
                     spheres_c = {oid: obj.exact_value for oid, obj in closure_objs.items() if obj.object_kind == "sphere3"}
+                    circles_c = {oid: obj.exact_value for oid, obj in closure_objs.items() if obj.object_kind == "circle3"}
+                    curved_solids_c = {oid: obj.exact_value for oid, obj in closure_objs.items() if obj.object_kind == "curved_solid3"}
+                    curved_secs_c = {oid: obj.exact_value for oid, obj in closure_objs.items() if obj.object_kind == "curved_section3"}
                     key_to_ids_c: dict[str, list[str]] = {}
                     for oid, obj in sorted(closure_objs.items()):
                         key_to_ids_c.setdefault(obj.canonical_geom_key, []).append(oid)
@@ -678,6 +699,9 @@ def verify_full_proof_and_scene(
                         sections_by_id=secs_c,
                         solids_by_id=solids_c,
                         spheres_by_id=spheres_c,
+                        circles_by_id=circles_c,
+                        curved_solids_by_id=curved_solids_c,
+                        curved_sections_by_id=curved_secs_c,
                         relations=closure_rels,
                         key_to_ids=key_to_ids_c,
                         chart_metric=chart_metric,

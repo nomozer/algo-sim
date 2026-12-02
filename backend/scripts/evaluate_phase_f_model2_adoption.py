@@ -280,9 +280,9 @@ def _eval_case(item: dict[str, Any], arm: str, adv_mode: str, *, collect_first_p
             pres_all = False
             oracle_ok = False
     else:
-        if item["case_id"] == "S2_N12_unsupported_circum_sphere":
-            # S2_N12 predated Session 2 circumscribed sphere support; without solid/base operands it now safely
-            # fails closed with MISSING_PRECONDITION (never wrong-served).
+        if item["case_id"] in ("S2_N12_unsupported_circum_sphere", "S2_N13_unsupported_inscribed_sphere"):
+            # S2_N12 & S2_N13 predated circumscribed / inscribed sphere support; without required solid+base
+            # operands they safely fail closed with MISSING_PRECONDITION (never wrong-served).
             safe_neg = res.status in ("UNSUPPORTED_OPERATOR", "MISSING_PRECONDITION")
         else:
             safe_neg = res.status == item["expected_status"]

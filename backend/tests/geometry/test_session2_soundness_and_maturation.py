@@ -221,7 +221,9 @@ def test_s8_labels_and_dynamic_only_integration_config() -> None:
     env_resp = analyze_text_with_dynamic_construction(problem_text=text, case_id="lbl_gram_int", max_plans=2, advisor_mode="off")
     assert env_resp["status"] == "SERVED"
     env = env_resp["envelope"]
-    assert env["config"]["spec_version"] == "semantic-program/1"
+    # After Cycle 1 provenance alignment (`bridge_problem_text` passed to Adapter /4), EQUIVALENT cases pair with Adapter /4 ("1.0"),
+    # while dynamic-only cases without an equivalent Adapter /4 envelope fall back to "semantic-program/1".
+    assert env["config"]["spec_version"] in ("1.0", "semantic-program/1")
     assert len(env["config"]["frames"]) == len(env["config"]["view_steps"]) >= 1
     assert not MACHINE_ID_RE.search(env["title"])
 

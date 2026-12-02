@@ -31,8 +31,67 @@ POLICY_ARTIFACT_SCHEMA = "construction-policy-artifact/1"
 EXPERIENCE_SCHEMA = "construction-policy-experience/1"
 POLICY_GUIDE_VERSION = "policy-guided-best-first/1"
 
-OPERATOR_IDS: tuple[str, ...] = tuple(sorted(OPERATOR_SPECS))
-GOAL_KINDS: tuple[str, ...] = tuple(sorted(SUPPORTED_GOAL_KINDS))
+V1_OPERATOR_IDS: tuple[str, ...] = (
+    "op.circumscribed_sphere_polyhedron",
+    "op.common_perpendicular_skew_lines",
+    "op.connect_segment",
+    "op.construct_dihedral_linear_angle",
+    "op.deduce_line_perp_plane_two_lines",
+    "op.deduce_parallel_line_plane_transfer",
+    "op.deduce_planar_perp_from_perp_plane",
+    "op.divide_segment_ratio",
+    "op.intersect_coplanar_lines",
+    "op.intersect_line_plane",
+    "op.intersect_planes",
+    "op.line_parallel_through_point",
+    "op.line_perp_plane_through_point",
+    "op.line_through_points",
+    "op.midpoint_segment",
+    "op.plane_through_line_parallel_line",
+    "op.plane_through_point_parallel_plane",
+    "op.plane_through_point_parallel_two_lines",
+    "op.plane_through_point_perp_line",
+    "op.plane_through_three_points",
+    "op.point_reflection",
+    "op.polyhedron_plane_section",
+    "op.project_line_to_plane",
+    "op.project_point_to_line",
+    "op.project_point_to_plane",
+    "op.translate_point_by_vector",
+    "op.triangle_centroid",
+    "op.triangle_circumcenter",
+    "op.triangle_orthocenter",
+)
+V1_GOAL_KINDS: tuple[str, ...] = (
+    "angle_line_plane",
+    "angle_lines",
+    "angle_plane_plane",
+    "circumscribed_sphere_radius",
+    "circumscribed_sphere_surface_area",
+    "circumscribed_sphere_volume",
+    "construct_intersection_line",
+    "construct_point",
+    "construct_section",
+    "distance_line_plane",
+    "distance_planes",
+    "distance_point_line",
+    "distance_point_plane",
+    "distance_skew_lines",
+    "point_distance",
+    "polygon_area",
+    "section_area",
+    "segment_length",
+    "solid_volume",
+    "unsupported_goal",
+)
+V1_OP_SET = frozenset(V1_OPERATOR_IDS)
+V1_GOAL_SET = frozenset(V1_GOAL_KINDS)
+V1_OPERATOR_COUNT = len(V1_OPERATOR_IDS)
+V1_GOAL_COUNT = len(V1_GOAL_KINDS)
+OPERATOR_IDS: tuple[str, ...] = V1_OPERATOR_IDS
+GOAL_KINDS: tuple[str, ...] = V1_GOAL_KINDS
+CYCLE3_OPERATOR_IDS: tuple[str, ...] = tuple(sorted(OPERATOR_SPECS))
+CYCLE3_GOAL_KINDS: tuple[str, ...] = tuple(sorted(SUPPORTED_GOAL_KINDS))
 OP_CATEGORIES: tuple[str, ...] = ("line", "plane", "point", "relation", "section", "segment", "sphere")
 WITNESS_RELATIONS: tuple[str, ...] = (
     "circumscribed_sphere_witness",
@@ -917,6 +976,18 @@ class PolicyGuide:
         self.skip_reasons[reason] = self.skip_reasons.get(reason, 0) + 1
         self.gate_ms_total += gate_ms
 
+    def check_v1_domain_compatible(self, cands: list[dict[str, Any]], goals: tuple[GoalSpec, ...]) -> bool:
+        art = getattr(self.policy, "artifact", None)
+        if isinstance(art, dict) and art.get("feature_schema") == POLICY_FEATURE_SCHEMA:
+            if any(
+                c.get("operator_id") not in V1_OP_SET
+                or (isinstance(c.get("goal_kind"), str) and c["goal_kind"] not in V1_GOAL_SET)
+                for c in cands
+            ) or any(g.goal_kind not in V1_GOAL_SET for g in goals):
+                self.record_skip("out_of_v1_action_domain", 0.0)
+                return False
+        return True
+
     def switch_reason(self, expanded_states: int, solutions: int) -> str | None:
         if self.first_plan_only and solutions >= 1:
             return "SWITCH_TO_M0_AFTER_FIRST_PLAN"
@@ -968,6 +1039,8 @@ class PolicyGuide:
         n_siblings: int | None = None,
     ) -> list[float] | None:
         if self.disabled_reason is not None or not cands:
+            return None
+        if not self.check_v1_domain_compatible(cands, goals):
             return None
         t0 = time.perf_counter()
         try:

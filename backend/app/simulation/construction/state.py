@@ -27,13 +27,17 @@ from .graph import (
 )
 from .objects import (
     ConstructionObject,
+    CurvedSolidWitness,
+    SphereWitness,
     _fmt_frac,
     _json_safe,
+    canonical_curved_solid_key,
     canonical_line_key,
     canonical_plane_key,
     canonical_point_key,
     canonical_polygon_key,
     canonical_segment_key,
+    canonical_sphere_key,
     vec3_to_rational_list,
 )
 from .operators import GoalSpec
@@ -72,6 +76,8 @@ class InitialGeometryFrame:
     pending_constructions: tuple[PendingConstruction, ...]
     error_code: str | None = None
     error_detail: str | None = None
+    spheres: Mapping[str, SphereWitness] = field(default_factory=dict)
+    curved_solids: Mapping[str, CurvedSolidWitness] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -810,6 +816,76 @@ def make_initial_search_state(frame: InitialGeometryFrame) -> PlannerSearchState
             )
         )
         last_node_by_obj[plid] = nid
+
+    for sp_id, sph in sorted((frame.spheres or {}).items()):
+        spk = canonical_sphere_key(sph.center, sph.radius_sq)
+        _reg_key(spk, sp_id)
+        nid = f"n_given_{sp_id}"
+        objects[sp_id] = ConstructionObject(
+            object_id=sp_id,
+            object_kind="sphere3",
+            origin="GIVEN_OBJECT",
+            canonical_geom_key=spk,
+            label=f"Mặt cầu {sp_id}",
+            exact_value=sph,
+            source_fact_refs=("s1",),
+            supporting_node_id=nid,
+        )
+        nodes.append(
+            ConstructionNode(
+                node_id=nid,
+                node_type="GIVEN",
+                geometric_object_type="sphere3",
+                object_refs=(sp_id,),
+                geometry_context={"canonical_key": spk},
+                source_fact_refs=("s1",),
+                producing_operation_id=None,
+                input_object_ids=(),
+                preconditions=("source_gate:verified",),
+                derived_constraints=(),
+                output_objects=(sp_id,),
+                dependency_ids=(),
+                verification_status="VERIFIED",
+                verification_evidence={"given_sphere": True},
+                exact_computation_ref="construction.SphereWitness",
+            )
+        )
+        last_node_by_obj[sp_id] = nid
+
+    for cs_id, csw in sorted((frame.curved_solids or {}).items()):
+        csk = canonical_curved_solid_key(csw.kind, csw.anchor, csw.apex_or_top, csw.radius_sq)
+        _reg_key(csk, cs_id)
+        nid = f"n_given_{cs_id}"
+        objects[cs_id] = ConstructionObject(
+            object_id=cs_id,
+            object_kind="curved_solid3",
+            origin="GIVEN_OBJECT",
+            canonical_geom_key=csk,
+            label=f"Khối {csw.kind} {cs_id}",
+            exact_value=csw,
+            source_fact_refs=("s1",),
+            supporting_node_id=nid,
+        )
+        nodes.append(
+            ConstructionNode(
+                node_id=nid,
+                node_type="GIVEN",
+                geometric_object_type="curved_solid3",
+                object_refs=(cs_id,),
+                geometry_context={"canonical_key": csk},
+                source_fact_refs=("s1",),
+                producing_operation_id=None,
+                input_object_ids=(),
+                preconditions=("source_gate:verified",),
+                derived_constraints=(),
+                output_objects=(cs_id,),
+                dependency_ids=(),
+                verification_status="VERIFIED",
+                verification_evidence={"given_curved_solid": True},
+                exact_computation_ref="construction.CurvedSolidWitness",
+            )
+        )
+        last_node_by_obj[cs_id] = nid
 
     for r_kind, r_ops, sym in frame.given_relations:
         ops = tuple(sorted(r_ops)) if sym else tuple(r_ops)

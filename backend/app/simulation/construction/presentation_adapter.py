@@ -16,7 +16,7 @@ from .graph import (
     derive_section_constituents,
     learner_display_names,
 )
-from .objects import ConstructionObject, vec3_to_rational_list
+from .objects import Circle3Witness, ConstructionObject, CurvedSectionWitness, CurvedSolidWitness, _fmt_frac, vec3_to_rational_list
 from .state import InitialGeometryFrame
 from .verifier import VerificationReport, verify_full_proof_and_scene
 
@@ -160,15 +160,48 @@ def _scene_object_from_construction_obj(
         base["render"] = "curved_solid"
         base["curved_kind"] = "ball"
         base["curved_part"] = "ball"
+        base["sphere_kind"] = getattr(val, "sphere_kind", "circumscribed")
         base["anchor"] = vec3_to_rational_list(val.center)
         base["apex_or_top"] = None
         base["rim_point"] = vec3_to_rational_list(val.rim_point)
-        base["radius_sq"] = f"{val.radius_sq.numerator}" if val.radius_sq.denominator == 1 else f"{val.radius_sq.numerator}/{val.radius_sq.denominator}"
+        base["radius_sq"] = _fmt_frac(val.radius_sq)
         base["height_sq"] = "0"
         base["occludes_edges"] = False
         base["formation_requirements"] = ["CLOSE_SOLID"]
         if "solid_main" in proof_graph.objects and "solid_main" not in base["depends"]:
             base["depends"].append("solid_main")
+    elif obj.object_kind == "circle3" and isinstance(val, Circle3Witness):
+        base["type"] = "circle3"
+        base["render"] = "circle"
+        base["center"] = vec3_to_rational_list(val.center)
+        base["normal"] = vec3_to_rational_list(val.normal)
+        base["radius_sq"] = _fmt_frac(val.radius_sq)
+        base["shape_class"] = "SPHERE_PLANE_CIRCLE"
+    elif obj.object_kind == "curved_solid3" and isinstance(val, CurvedSolidWitness):
+        base["type"] = "curved_solid"
+        base["render"] = "curved_solid"
+        base["curved_kind"] = val.kind
+        base["curved_part"] = val.kind
+        base["anchor"] = vec3_to_rational_list(val.anchor)
+        base["apex_or_top"] = vec3_to_rational_list(val.apex_or_top)
+        base["radius_sq"] = _fmt_frac(val.radius_sq)
+    elif obj.object_kind == "curved_section3" and isinstance(val, CurvedSectionWitness):
+        base["type"] = "section"
+        base["render"] = "curved_section"
+        base["solid_kind"] = val.solid_kind
+        base["section_type"] = val.section_type
+        if val.center is not None:
+            base["center"] = vec3_to_rational_list(val.center)
+        if val.normal is not None:
+            base["normal"] = vec3_to_rational_list(val.normal)
+        if val.radius_sq is not None:
+            base["radius_sq"] = _fmt_frac(val.radius_sq)
+        if val.semi_major_sq is not None:
+            base["semi_major_sq"] = _fmt_frac(val.semi_major_sq)
+        if val.semi_minor_sq is not None:
+            base["semi_minor_sq"] = _fmt_frac(val.semi_minor_sq)
+        if val.area_sq is not None:
+            base["area_sq"] = _fmt_frac(val.area_sq)
     elif obj.object_kind == "quantity":
         base["render"] = "readout"
         ex = val if isinstance(val, dict) else {"text": str(val), "coef": str(val), "dim": 0, "unit": ""}

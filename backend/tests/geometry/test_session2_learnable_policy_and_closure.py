@@ -84,7 +84,8 @@ def _solve_text(text: str, cid: str, *, max_plans: int = 3):
 # ---------------------------------------------------------------------------
 def test_model2_contract_constants_preserved() -> None:
     assert P.FEATURE_DIM == 86
-    assert len(OPERATOR_SPECS) == 29
+    assert P.V1_OPERATOR_COUNT == 29
+    assert len(OPERATOR_SPECS) >= 29
     assert len(P.OPERATOR_IDS) == 29
     assert P.operator_contract_hash() == "a6dd514b48a50638"
 

@@ -113,6 +113,14 @@ def bridge_verified_facts_to_construction_input(
         and c["args"].get("circumscribes")
         for c in kh.calls
     )
+    has_inscribed_sphere = any(
+        isinstance(c, dict)
+        and c.get("fn") == "curved_solid"
+        and isinstance(c.get("args"), dict)
+        and c["args"].get("kind") == "sphere"
+        and c["args"].get("inscribed_in")
+        for c in kh.calls
+    )
 
     stype = str(solid_fact.get("solid_type") or "pyramid")
     raw_solid = str(solid_fact.get("solid") or "")
@@ -411,6 +419,14 @@ def bridge_verified_facts_to_construction_input(
                         "ask_curved_volume": "circumscribed_sphere_volume",
                     }
                     goal_specs.append(GoalSpec(gk_sph_map[ask_fn], {"solid": solid_spec["solid_name"], "base": list(solid_spec["base_vertices"])}, goal_lu))
+                    continue
+                if has_inscribed_sphere and ask_fn in ("ask_radius", "ask_surface_area", "ask_curved_volume") and len(solid_spec.get("base_vertices") or ()) >= 3:
+                    gk_ins_map = {
+                        "ask_radius": "inscribed_sphere_radius",
+                        "ask_surface_area": "inscribed_sphere_surface_area",
+                        "ask_curved_volume": "inscribed_sphere_volume",
+                    }
+                    goal_specs.append(GoalSpec(gk_ins_map[ask_fn], {"solid": solid_spec["solid_name"], "base": list(solid_spec["base_vertices"])}, goal_lu))
                     continue
                 gs = _fact_to_goal(f, solid_spec, point_distance_semantics=point_distance_semantics, length_unit=goal_lu)
                 if isinstance(matched_ask, dict):

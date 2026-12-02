@@ -301,7 +301,7 @@ def _identity(family: str, operands: Any, *, hyb_ctx: dict[str, Any] | None = No
         sv = _canon_solid_volume(operands)
         if sv is not None:
             return sv
-    if family.startswith("circumscribed_sphere_"):
+    if family.startswith("circumscribed_sphere_") or family.startswith("inscribed_sphere_"):
         s_raw = operands.get("solid")
         if isinstance(s_raw, str) and s_raw.strip():
             toks = tuple(sorted(re.findall(r"[A-Z][0-9]*'?", s_raw.strip().replace("′", "'"))))
@@ -428,6 +428,7 @@ def compare_answers(*, hybrid_calls: Any, hybrid_exact: Any, planner_goals: Any)
     # a foot IT constructed and verified: that exact pair (same X, two-label line) is the point–line distance goal.
     feet = {}
     sphere_hosts = {}
+    inscribed_hosts = {}
     for c in hybrid_calls:
         a = c.get("args") if isinstance(c, dict) and c.get("fn") == "orthogonal_projection_line" else None
         if isinstance(a, dict) and _label(a.get("image")) and _label(a.get("point")) and _canon_operand(a.get("line"))[0] == "line":
@@ -436,6 +437,8 @@ def compare_answers(*, hybrid_calls: Any, hybrid_exact: Any, planner_goals: Any)
             ca = c["args"]
             if ca.get("solid") and ca.get("circumscribes"):
                 sphere_hosts[str(ca["solid"])] = str(ca["circumscribes"])
+            elif ca.get("solid") and ca.get("inscribed_in"):
+                inscribed_hosts[str(ca["solid"])] = str(ca["inscribed_in"])
     hyb_ctx = _build_hybrid_provenance_context(hybrid_calls)
     hyb: dict[Any, tuple[str, Any]] = {}
     for c in hybrid_calls:
@@ -445,8 +448,12 @@ def compare_answers(*, hybrid_calls: Any, hybrid_exact: Any, planner_goals: Any)
         c_args = c.get("args")
         if fam and fam.startswith("circumscribed_sphere_") and isinstance(c_args, dict):
             sol_tok = c_args.get("solid")
-            host_tok = sphere_hosts.get(str(sol_tok)) if sol_tok is not None else None
-            c_args = {"solid": host_tok} if host_tok else c_args
+            if sol_tok is not None and str(sol_tok) in inscribed_hosts:
+                fam = fam.replace("circumscribed_sphere_", "inscribed_sphere_", 1)
+                c_args = {"solid": inscribed_hosts[str(sol_tok)]}
+            else:
+                host_tok = sphere_hosts.get(str(sol_tok)) if sol_tok is not None else None
+                c_args = {"solid": host_tok} if host_tok else c_args
         ident = _identity(fam, c_args, hyb_ctx=hyb_ctx) if fam else None
         seg = (c.get("args") or {}).get("segment") if c["fn"] == "ask_length" and isinstance(c.get("args"), dict) else None
         if isinstance(seg, list) and len(seg) == 2:

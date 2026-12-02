@@ -1287,6 +1287,21 @@ def _friendly_learner_text(
         sph = out_objs[0] if out_objs else ""
         return _normalize_vi_math_prose(f"Xác định mặt cầu ngoại tiếp {sym(sph)} có tâm {sym(ctr)} đi qua mọi đỉnh của khối đa diện.")
 
+    if op_id == "op.inscribed_sphere_polyhedron":
+        return _normalize_vi_math_prose("Xác định tâm mặt cầu nội tiếp cách đều tất cả các mặt của khối đa diện và tiếp xúc bên trong từng mặt.")
+
+    if op_id == "op.sphere_plane_intersection":
+        pl = inputs_dict.get("plane") or (in_ids[1] if len(in_ids) > 1 else "")
+        return _normalize_vi_math_prose(f"Hạ hình chiếu từ tâm mặt cầu xuống {sym(pl)} và áp dụng hệ thức Pitago để xác định đường tròn giao tuyến.")
+
+    if op_id == "op.sphere_plane_tangency":
+        pl = inputs_dict.get("plane") or (in_ids[1] if len(in_ids) > 1 else "")
+        return _normalize_vi_math_prose(f"Kiểm chứng khoảng cách từ tâm mặt cầu tới {sym(pl)} bằng đúng bán kính và xác định tiếp điểm.")
+
+    if op_id == "op.curved_solid_plane_section":
+        pl = inputs_dict.get("plane") or (in_ids[1] if len(in_ids) > 1 else "")
+        return _normalize_vi_math_prose(f"Xác định thiết diện của mặt phẳng {sym(pl)} cắt khối tròn xoay hữu hạn.")
+
     hinted = _safe_hint()
     if hinted:
         return hinted

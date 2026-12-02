@@ -23,12 +23,16 @@ from .graph import (
     project_to_presentation_graph,
 )
 from .objects import (
+    Circle3Witness,
     ConstructionObject,
+    CurvedSectionWitness,
+    CurvedSolidWitness,
     _json_safe,
     canonical_line_key,
     canonical_plane_key,
     canonical_point_key,
     canonical_segment_key,
+    canonical_sphere_key,
 )
 from .operators import (
     OPERATOR_SPECS,
@@ -331,12 +335,21 @@ def _apply_candidate_step(
         "bisector_plane": "plane3",
         "section": "section",
         "sphere": "sphere3",
+        "circle": "circle3",
+        "curved_section": "curved_section3",
     }
 
     for slot, val in out_exact.items():
         ckey = out_canonical_keys[slot]
         existing_ids = new_key_to_ids.get(ckey, [])
-        okind = kind_map.get(slot, "point3")
+        if isinstance(val, CurvedSectionWitness):
+            okind = "curved_section3"
+        elif isinstance(val, Circle3Witness):
+            okind = "circle3"
+        elif isinstance(val, CurvedSolidWitness):
+            okind = "curved_solid3"
+        else:
+            okind = kind_map.get(slot, "point3")
         reusable = next((eid for eid in existing_ids if eid in new_objects and new_objects[eid].object_kind == okind), None)
         base_lbl = overrides.get(slot)
         if reusable is not None:
@@ -350,7 +363,7 @@ def _apply_candidate_step(
             continue
 
         if not base_lbl:
-            prefix = {"point3": "AuxP", "segment3": "aux_seg", "line3": "aux_ln", "plane3": "aux_pl", "section": "sec", "sphere3": "sph"}.get(okind, "aux")
+            prefix = {"point3": "AuxP", "segment3": "aux_seg", "line3": "aux_ln", "plane3": "aux_pl", "section": "sec", "sphere3": "sph", "circle3": "circ", "curved_solid3": "csolid", "curved_section3": "csec"}.get(okind, "aux")
             idx_num = 1
             while f"{prefix}_{idx_num}" in new_objects:
                 idx_num += 1
@@ -1616,6 +1629,121 @@ def _generate_candidates(
                                                     )
                             break
 
+    if gk in ("inscribed_sphere_radius", "inscribed_sphere_surface_area", "inscribed_sphere_volume"):
+        if "solid_main" in state.objects and not any(r[0] == "inscribed_sphere_witness" for r in state.relations):
+            candidates.append(
+                {
+                    "operator_id": "op.inscribed_sphere_polyhedron",
+                    "inputs": {"solid": "solid_main"},
+                    "params": {},
+                    "overrides": {
+                        "center": "I_in" if "I_in" not in pts else None,
+                        "sphere": "sph_in" if "sph_in" not in state.objects else None,
+                    },
+                    "pending_id": None,
+                    "origin": "DERIVED_OBJECT",
+                    "hint": "Tìm tâm I_in cách đều mọi mặt của khối đa diện và xác định mặt cầu nội tiếp",
+                }
+            )
+
+    if gk in (
+        "sphere_plane_section_radius",
+        "sphere_plane_section_area",
+        "sphere_plane_section_circumference",
+        "construct_sphere_plane_circle",
+        "sphere_plane_tangent_point",
+    ):
+        spheres_map = {oid: o.exact_value for oid, o in state.objects.items() if o.object_kind == "sphere3"}
+        sph_id: str | None = None
+        if isinstance(ops.get("sphere"), str):
+            r_sp = _al(ops["sphere"])
+            if r_sp in spheres_map:
+                sph_id = r_sp
+        elif spheres_map:
+            sph_id = next(iter(sorted(spheres_map)))
+        if sph_id is None and ops.get("sphere_kind") == "inscribed" and "solid_main" in state.objects:
+            candidates.append(
+                {
+                    "operator_id": "op.inscribed_sphere_polyhedron",
+                    "inputs": {"solid": "solid_main"},
+                    "params": {},
+                    "overrides": {"center": "I_in" if "I_in" not in pts else None, "sphere": "sph_in" if "sph_in" not in state.objects else None},
+                    "pending_id": None,
+                    "origin": "DERIVED_OBJECT",
+                    "hint": "Dựng mặt cầu nội tiếp trước khi xét giao hoặc tiếp xúc với mặt phẳng",
+                }
+            )
+        if sph_id is not None and target_pl_id is not None:
+            sph_w = spheres_map[sph_id]
+            pl_w = pls[target_pl_id]
+            with M.using(frame.chart_metric):
+                d_sq = MS.distance_sq_point_plane(sph_w.center, pl_w)
+                foot_pt = None
+                if d_sq <= sph_w.radius_sq:
+                    from app.simulation.geometry import kernel as K_mod
+                    foot_pt = K_mod.project_point_onto_plane(sph_w.center, pl_w)
+            existing_foot = next((pid for pid in state.key_to_ids.get(canonical_point_key(foot_pt), ()) if pid in pts), None) if foot_pt is not None else None
+            if d_sq > sph_w.radius_sq:
+                if reject_notes is not None:
+                    reject_notes.append(("DEGENERATE_DISJOINT_NO_INTERSECTION", "Mặt phẳng không cắt và không tiếp xúc mặt cầu (d > R)."))
+            elif gk == "sphere_plane_tangent_point":
+                if d_sq != sph_w.radius_sq:
+                    if reject_notes is not None:
+                        reject_notes.append(("IMPOSSIBLE_TANGENCY", "Khoảng cách từ tâm mặt cầu tới mặt phẳng không bằng bán kính (d != R)."))
+                else:
+                    foot_lbl = existing_foot or ("T_tan" if "T_tan" not in pts else None)
+                    candidates.append(
+                        {
+                            "operator_id": "op.sphere_plane_tangency",
+                            "inputs": {"sphere": sph_id, "plane": target_pl_id},
+                            "params": {},
+                            "overrides": {
+                                "foot": foot_lbl,
+                                "segment": f"seg_{sph_id}_tan" if f"seg_{sph_id}_tan" not in state.objects else None,
+                                "line": f"ln_{sph_id}_tan" if f"ln_{sph_id}_tan" not in state.objects else None,
+                            },
+                            "pending_id": None,
+                            "origin": "DERIVED_OBJECT",
+                            "hint": f"Kiểm chứng d(tâm, {target_pl_id}) = R và xác định tiếp điểm trên {target_pl_id}",
+                        }
+                    )
+            else:
+                if d_sq == sph_w.radius_sq:
+                    if reject_notes is not None:
+                        reject_notes.append(("DEGENERATE_TANGENCY_NOT_CIRCLE", "Mặt phẳng tiếp xúc mặt cầu tại một điểm, không tạo đường tròn giao tuyến."))
+                else:
+                    foot_lbl = existing_foot or ("H_sph" if "H_sph" not in pts else None)
+                    candidates.append(
+                        {
+                            "operator_id": "op.sphere_plane_intersection",
+                            "inputs": {"sphere": sph_id, "plane": target_pl_id},
+                            "params": {},
+                            "overrides": {
+                                "foot": foot_lbl,
+                                "circle": "circ_sec" if "circ_sec" not in state.objects else None,
+                            },
+                            "pending_id": None,
+                            "origin": "DERIVED_OBJECT",
+                            "hint": f"Hạ hình chiếu từ tâm mặt cầu xuống {target_pl_id} và dựng đường tròn giao tuyến",
+                        }
+                    )
+
+    if gk in ("curved_section_area", "construct_curved_section"):
+        c_solids = {oid: o.exact_value for oid, o in state.objects.items() if o.object_kind == "curved_solid3"}
+        cs_id = _al(ops.get("curved_solid")) if isinstance(ops.get("curved_solid"), str) else (next(iter(sorted(c_solids)), None))
+        if cs_id in c_solids and target_pl_id is not None:
+            candidates.append(
+                {
+                    "operator_id": "op.curved_solid_plane_section",
+                    "inputs": {"curved_solid": cs_id, "plane": target_pl_id},
+                    "params": {},
+                    "overrides": {"section": "csec_1" if "csec_1" not in state.objects else None},
+                    "pending_id": None,
+                    "origin": "DERIVED_OBJECT",
+                    "hint": f"Cắt mặt {cs_id} bởi mặt phẳng {target_pl_id} trong miền hữu hạn chính xác",
+                }
+            )
+
     return candidates
 
 
@@ -1692,6 +1820,14 @@ def _compute_goal_heuristic(state: PlannerSearchState, goal_spec: GoalSpec) -> f
                 return 0.7
             return 1.5
         return 1.5 if not any(r[0] == "planes_intersection_line" for r in state.relations) else 0.7
+    if gk in ("curved_section_area", "construct_curved_section"):
+        return 0.0 if any(r[0] == "curved_section_witness" for r in state.relations) else 1.0
+    if gk in ("inscribed_sphere_radius", "inscribed_sphere_surface_area", "inscribed_sphere_volume"):
+        return 0.0 if any(r[0] == "inscribed_sphere_witness" for r in state.relations) else 1.0
+    if gk in ("sphere_plane_section_radius", "sphere_plane_section_area", "sphere_plane_section_circumference", "construct_sphere_plane_circle"):
+        return 0.0 if any(r[0] == "sphere_plane_circle_witness" for r in state.relations) else 1.0
+    if gk == "sphere_plane_tangent_point":
+        return 0.0 if any(r[0] == "sphere_plane_tangent_witness" for r in state.relations) else 1.0
     if gk in ("section_area", "construct_section"):
         pl_k, _ = _resolve_goal_plane_key(state, ops.get("plane"))
         if pl_k and any(r[0] == "section_of_solid_plane" and len(r[1]) >= 1 and pl_k in r[1] for r in state.relations):
@@ -1918,7 +2054,7 @@ def _goal_missing_operand_reason(frame: InitialGeometryFrame, goal_specs: tuple[
                         return err
             else:
                 return "solid_volume goal requires either apex or top_vertices."
-        elif gk in ("circumscribed_sphere_radius", "circumscribed_sphere_surface_area", "circumscribed_sphere_volume"):
+        elif gk in ("circumscribed_sphere_radius", "circumscribed_sphere_surface_area", "circumscribed_sphere_volume", "inscribed_sphere_radius", "inscribed_sphere_surface_area", "inscribed_sphere_volume"):
             base = ops.get("base") or ()
             if len(base) < 3:
                 return f"{gk} goal requires at least 3 base vertices."
@@ -1926,6 +2062,22 @@ def _goal_missing_operand_reason(frame: InitialGeometryFrame, goal_specs: tuple[
                 err = _check_pt(x, "base")
                 if err:
                     return err
+        elif gk in ("sphere_plane_section_radius", "sphere_plane_section_area", "sphere_plane_section_circumference", "construct_sphere_plane_circle", "sphere_plane_tangent_point"):
+            ref_pl = ops.get("plane")
+            if isinstance(ref_pl, list):
+                for x in ref_pl:
+                    if isinstance(x, str) and x not in known_pts:
+                        return f"Operand {x!r} in 'plane' is missing."
+            elif isinstance(ref_pl, str) and ref_pl not in known_all:
+                return f"Operand 'plane'={ref_pl!r} is missing."
+        elif gk in ("curved_section_area", "construct_curved_section"):
+            ref_pl = ops.get("plane")
+            if isinstance(ref_pl, list):
+                for x in ref_pl:
+                    if isinstance(x, str) and x not in known_pts:
+                        return f"Operand {x!r} in 'plane' is missing."
+            elif isinstance(ref_pl, str) and ref_pl not in known_all:
+                return f"Operand 'plane'={ref_pl!r} is missing."
     return None
 
 
@@ -2332,6 +2484,9 @@ class DynamicConstructionPlanner:
             goal_evals: list[dict[str, Any] | None] = []
             unmet_goals: list[GoalSpec] = []
             spheres_ = {oid: o.exact_value for oid, o in cur.objects.items() if o.object_kind == "sphere3"}
+            circles_ = {oid: o.exact_value for oid, o in cur.objects.items() if o.object_kind == "circle3"}
+            curved_solids_ = {oid: o.exact_value for oid, o in cur.objects.items() if o.object_kind == "curved_solid3"}
+            curved_secs_ = {oid: o.exact_value for oid, o in cur.objects.items() if o.object_kind == "curved_section3"}
             for gs in goals:
                 ev = evaluate_goal_if_witnessed(
                     gs,
@@ -2342,6 +2497,9 @@ class DynamicConstructionPlanner:
                     sections_by_id=secs,
                     solids_by_id=sols,
                     spheres_by_id=spheres_,
+                    circles_by_id=circles_,
+                    curved_solids_by_id=curved_solids_,
+                    curved_sections_by_id=curved_secs_,
                     relations=set(cur.relations),
                     key_to_ids={k: list(v) for k, v in cur.key_to_ids.items()},
                     chart_metric=frame.chart_metric,
@@ -2511,6 +2669,8 @@ class DynamicConstructionPlanner:
                 and policy_guide.disabled_reason is None
                 and expanded_states > warmup_k
             )
+            if guiding and cands and hasattr(policy_guide, "check_v1_domain_compatible") and not policy_guide.check_v1_domain_compatible(cands, goals):
+                guiding = False
             post_filter_mode = guiding and experience is None and bool(getattr(policy_guide, "adaptive_post_filter", False))
             if (guiding or experience is not None) and cands and not post_filter_mode:  # no feature work once guidance is off
                 if experience is not None:
@@ -2742,15 +2902,18 @@ class DynamicConstructionPlanner:
             term_status = "DEGENERATE_CONSTRUCTION" if self.mode == "v2" else "CONTRADICTORY_CONSTRAINTS"
             fail_code = last_reject_code
             fail_detail = last_reject_detail
-        elif last_reject_code == "IMPOSSIBLE_PERPENDICULARITY":
+        elif last_reject_code in ("IMPOSSIBLE_PERPENDICULARITY", "IMPOSSIBLE_TANGENCY"):
             term_status = "VERIFICATION_FAILED"
             fail_code = last_reject_code
             fail_detail = last_reject_detail
-        elif last_reject_code == "NO_CIRCUMSCRIBED_SPHERE":
+        elif last_reject_code in ("NO_CIRCUMSCRIBED_SPHERE", "NO_INSCRIBED_SPHERE"):
             term_status = "CONTRADICTORY_CONSTRAINTS"
-            fail_code = "NO_CIRCUMSCRIBED_SPHERE"
+            fail_code = last_reject_code
             fail_detail = last_reject_detail
-        elif last_reject_code == "UNSUPPORTED_OPERATOR":
+        elif last_reject_code in ("UNSUPPORTED_OPERATOR", "EXACT_DOMAIN_EXCEEDED", "UNSUPPORTED_CLIPPED_OR_OPEN_CONIC"):
+            term_status = "UNSUPPORTED_OPERATOR"
+            fail_code = last_reject_code
+            fail_detail = last_reject_detail
             term_status = "UNSUPPORTED_OPERATOR"
             fail_code = last_reject_code
             fail_detail = last_reject_detail
