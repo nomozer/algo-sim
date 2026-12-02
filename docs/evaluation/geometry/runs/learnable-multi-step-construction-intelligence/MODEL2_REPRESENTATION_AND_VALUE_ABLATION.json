@@ -1,0 +1,941 @@
+{
+  "schema_version": "model2-representation-and-value-ablation/1",
+  "generated_at_utc": "2026-12-02T09:17:51.911381+00:00",
+  "split_boundary": "STRICTLY ms_dev (123 problems / 109 counterfactual groups) + read-only VC57 collision audit; ms_final_eval & ms_structural_holdout UNTOUCHED",
+  "ms_dev_v2_reextract_max_abs_diff": 0.0,
+  "ms_dev_v1_domain_groups": 109,
+  "ms_dev_total_groups": 109,
+  "compact_v3_selection": {
+    "v3_full_dim": 141,
+    "v3_compact_dim": 83,
+    "strict_target_lt_130": true,
+    "dropped_count": 58,
+    "dropped_features": {
+      "op=op.circumscribed_sphere_polyhedron": "zero_variance_on_ms_dev",
+      "op=op.curved_solid_plane_section": "zero_variance_on_ms_dev",
+      "op=op.deduce_parallel_line_plane_transfer": "zero_variance_on_ms_dev",
+      "op=op.deduce_planar_perp_from_perp_plane": "zero_variance_on_ms_dev",
+      "op=op.divide_segment_ratio": "zero_variance_on_ms_dev",
+      "op=op.inscribed_sphere_polyhedron": "zero_variance_on_ms_dev",
+      "op=op.intersect_coplanar_lines": "zero_variance_on_ms_dev",
+      "op=op.intersect_line_plane": "zero_variance_on_ms_dev",
+      "op=op.line_through_points": "zero_variance_on_ms_dev",
+      "op=op.plane_through_point_parallel_plane": "zero_variance_on_ms_dev",
+      "op=op.plane_through_point_parallel_two_lines": "zero_variance_on_ms_dev",
+      "op=op.plane_through_point_perp_line": "zero_variance_on_ms_dev",
+      "op=op.point_reflection": "zero_variance_on_ms_dev",
+      "op=op.polyhedron_plane_section": "zero_variance_on_ms_dev",
+      "op=op.project_line_to_plane": "zero_variance_on_ms_dev",
+      "op=op.sphere_plane_intersection": "zero_variance_on_ms_dev",
+      "op=op.sphere_plane_tangency": "zero_variance_on_ms_dev",
+      "op=op.translate_point_by_vector": "zero_variance_on_ms_dev",
+      "op=op.triangle_centroid": "zero_variance_on_ms_dev",
+      "op=op.triangle_orthocenter": "zero_variance_on_ms_dev",
+      "cat=section": "zero_variance_on_ms_dev",
+      "cat=sphere": "zero_variance_on_ms_dev",
+      "goal=circumscribed_sphere_surface_area": "zero_variance_on_ms_dev",
+      "goal=circumscribed_sphere_volume": "zero_variance_on_ms_dev",
+      "goal=construct_curved_section": "zero_variance_on_ms_dev",
+      "goal=construct_intersection_line": "zero_variance_on_ms_dev",
+      "goal=construct_point": "zero_variance_on_ms_dev",
+      "goal=construct_section": "zero_variance_on_ms_dev",
+      "goal=construct_sphere_plane_circle": "zero_variance_on_ms_dev",
+      "goal=curved_section_area": "zero_variance_on_ms_dev",
+      "goal=distance_line_plane": "zero_variance_on_ms_dev",
+      "goal=distance_planes": "zero_variance_on_ms_dev",
+      "goal=inscribed_sphere_radius": "zero_variance_on_ms_dev",
+      "goal=inscribed_sphere_surface_area": "zero_variance_on_ms_dev",
+      "goal=inscribed_sphere_volume": "zero_variance_on_ms_dev",
+      "goal=point_distance": "zero_variance_on_ms_dev",
+      "goal=polygon_area": "zero_variance_on_ms_dev",
+      "goal=section_area": "zero_variance_on_ms_dev",
+      "goal=sphere_plane_section_area": "zero_variance_on_ms_dev",
+      "goal=sphere_plane_section_circumference": "zero_variance_on_ms_dev",
+      "goal=sphere_plane_section_radius": "zero_variance_on_ms_dev",
+      "goal=sphere_plane_tangent_point": "zero_variance_on_ms_dev",
+      "goal=unsupported_goal": "zero_variance_on_ms_dev",
+      "is_pending": "zero_variance_on_ms_dev",
+      "pending_count": "zero_variance_on_ms_dev",
+      "rel=circumscribed_sphere_witness": "zero_variance_on_ms_dev",
+      "rel=curved_section_witness": "zero_variance_on_ms_dev",
+      "rel=dihedral_linear_angle_witness": "zero_variance_on_ms_dev",
+      "rel=distance_transfer_line_to_point": "zero_variance_on_ms_dev",
+      "rel=inscribed_sphere_witness": "zero_variance_on_ms_dev",
+      "rel=line_plane_intersection_witness": "zero_variance_on_ms_dev",
+      "rel=line_plane_projection_witness": "zero_variance_on_ms_dev",
+      "rel=section_of_solid_plane": "zero_variance_on_ms_dev",
+      "rel=sphere_plane_circle_witness": "zero_variance_on_ms_dev",
+      "rel=sphere_plane_tangent_witness": "zero_variance_on_ms_dev",
+      "rel=triangle_orthocenter_witness": "zero_variance_on_ms_dev",
+      "g3_top_pending_exact_match": "zero_variance_on_ms_dev",
+      "g3_inputs_share_derived_parent": "zero_variance_on_ms_dev"
+    },
+    "kept_feature_names": [
+      "op=op.common_perpendicular_skew_lines",
+      "op=op.connect_segment",
+      "op=op.construct_dihedral_linear_angle",
+      "op=op.deduce_line_perp_plane_two_lines",
+      "op=op.intersect_planes",
+      "op=op.line_parallel_through_point",
+      "op=op.line_perp_plane_through_point",
+      "op=op.midpoint_segment",
+      "op=op.plane_through_line_parallel_line",
+      "op=op.plane_through_three_points",
+      "op=op.project_point_to_line",
+      "op=op.project_point_to_plane",
+      "op=op.triangle_circumcenter",
+      "cat=line",
+      "cat=plane",
+      "cat=point",
+      "cat=relation",
+      "cat=segment",
+      "goal=angle_line_plane",
+      "goal=angle_lines",
+      "goal=angle_plane_plane",
+      "goal=circumscribed_sphere_radius",
+      "goal=distance_point_line",
+      "goal=distance_point_plane",
+      "goal=distance_skew_lines",
+      "goal=segment_length",
+      "goal=solid_volume",
+      "origin_aux",
+      "n_inputs",
+      "inputs_goal_operand",
+      "inputs_goal_operand_frac",
+      "inputs_from_aux",
+      "inputs_from_derived",
+      "inputs_from_last_step",
+      "op_uses_in_lineage",
+      "depth",
+      "aux_count",
+      "unmet_goals",
+      "goal_count",
+      "state_heuristic",
+      "log_siblings",
+      "rel=common_perpendicular_witness",
+      "rel=parallel_line_plane",
+      "rel=perp_line_plane",
+      "rel=perp_point_line_witness",
+      "rel=perp_point_plane_witness",
+      "rel=planes_intersection_line",
+      "rel=triangle_circumcenter_witness",
+      "g1_all_inputs_goal_operand",
+      "g1_cand_rel_overlaps_unmet_goal",
+      "g1_inputs_on_target_plane_frac",
+      "g1_inputs_on_target_line_frac",
+      "g1_inputs_already_perp_goal",
+      "g1_apex_base_bridge_binding",
+      "g2_bound_inputs_perp_degree",
+      "g2_bound_inputs_incidence_degree",
+      "g2_inputs_pairwise_related",
+      "g2_inputs_canonical_use_count",
+      "g2_novel_rel_for_inputs",
+      "g2_same_op_sibling_count",
+      "g2_bound_inputs_rel_degree",
+      "g2_slot0_rel_deg_diff",
+      "g2_slot0_perp_deg_diff",
+      "g2_slot0_perp_lp_diff",
+      "g2_slot0_on_plane_diff",
+      "g3_inputs_max_birth_depth",
+      "g3_inputs_mean_birth_depth",
+      "g3_canonical_input_tuple_unseen",
+      "g3_slot0_birth_depth_diff",
+      "g4_op_estimated_cost_norm",
+      "g4_aux_budget_impact",
+      "g4_remaining_depth_frac",
+      "g4_uniform_sibling_prior",
+      "g4_shared_unmet_goals_count",
+      "g4_unmet_goals_ratio",
+      "v3_cand_enables_unmet_goal_prereq",
+      "v3_seg_gram_right_angle_subtended_frac",
+      "v3_seg_midpoint_on_aux_line",
+      "v3_shared_unmet_goal_prereq_score",
+      "v3_reuses_verified_perp_or_parallel",
+      "v3_cand_redundant_with_state",
+      "v3_unmet_prereq_gap_norm",
+      "v3_cand_multi_goal_bridge"
+    ]
+  },
+  "vc57_collision_resolution": {
+    "V1_86d": {
+      "feature_dim": 86,
+      "groups": 57,
+      "collision_pairs": 58,
+      "symmetry_same_op_equal_cost": 45,
+      "same_outcome_benign": 0,
+      "outcome_conflict_pairs": 13,
+      "same_op_binding_conflict_pairs": 13,
+      "cross_op_conflict_pairs": 0,
+      "cost_only_conflict_pairs": 0,
+      "bayes_top1_ceiling": 0.921053,
+      "conflict_examples": [
+        {
+          "problem_id": "S2P_F3_regular_tri_prism_05_00",
+          "depth": 3,
+          "op_a": "op.plane_through_line_parallel_line",
+          "op_b": "op.plane_through_line_parallel_line",
+          "slots_a": {},
+          "slots_b": {}
+        },
+        {
+          "problem_id": "S2P_F6_right_tri_pyramid_perp_edge_01_03",
+          "depth": 2,
+          "op_a": "op.midpoint_segment",
+          "op_b": "op.midpoint_segment",
+          "slots_a": {},
+          "slots_b": {}
+        },
+        {
+          "problem_id": "S2P_F6_right_tri_pyramid_perp_edge_01_03",
+          "depth": 2,
+          "op_a": "op.midpoint_segment",
+          "op_b": "op.midpoint_segment",
+          "slots_a": {},
+          "slots_b": {}
+        },
+        {
+          "problem_id": "S2P_F6_right_tri_pyramid_perp_edge_06_00",
+          "depth": 2,
+          "op_a": "op.midpoint_segment",
+          "op_b": "op.midpoint_segment",
+          "slots_a": {},
+          "slots_b": {}
+        },
+        {
+          "problem_id": "S2P_F6_right_tri_pyramid_perp_edge_06_00",
+          "depth": 2,
+          "op_a": "op.midpoint_segment",
+          "op_b": "op.midpoint_segment",
+          "slots_a": {},
+          "slots_b": {}
+        }
+      ]
+    },
+    "V2_Base_104d": {
+      "feature_dim": 104,
+      "groups": 57,
+      "collision_pairs": 58,
+      "symmetry_same_op_equal_cost": 45,
+      "same_outcome_benign": 0,
+      "outcome_conflict_pairs": 13,
+      "same_op_binding_conflict_pairs": 13,
+      "cross_op_conflict_pairs": 0,
+      "cost_only_conflict_pairs": 0,
+      "bayes_top1_ceiling": 0.921053,
+      "conflict_examples": [
+        {
+          "problem_id": "S2P_F3_regular_tri_prism_05_00",
+          "depth": 3,
+          "op_a": "op.plane_through_line_parallel_line",
+          "op_b": "op.plane_through_line_parallel_line",
+          "slots_a": {},
+          "slots_b": {}
+        },
+        {
+          "problem_id": "S2P_F6_right_tri_pyramid_perp_edge_01_03",
+          "depth": 2,
+          "op_a": "op.midpoint_segment",
+          "op_b": "op.midpoint_segment",
+          "slots_a": {},
+          "slots_b": {}
+        },
+        {
+          "problem_id": "S2P_F6_right_tri_pyramid_perp_edge_01_03",
+          "depth": 2,
+          "op_a": "op.midpoint_segment",
+          "op_b": "op.midpoint_segment",
+          "slots_a": {},
+          "slots_b": {}
+        },
+        {
+          "problem_id": "S2P_F6_right_tri_pyramid_perp_edge_06_00",
+          "depth": 2,
+          "op_a": "op.midpoint_segment",
+          "op_b": "op.midpoint_segment",
+          "slots_a": {},
+          "slots_b": {}
+        },
+        {
+          "problem_id": "S2P_F6_right_tri_pyramid_perp_edge_06_00",
+          "depth": 2,
+          "op_a": "op.midpoint_segment",
+          "op_b": "op.midpoint_segment",
+          "slots_a": {},
+          "slots_b": {}
+        }
+      ]
+    },
+    "V2_Compact_130d": {
+      "feature_dim": 130,
+      "groups": 57,
+      "collision_pairs": 27,
+      "symmetry_same_op_equal_cost": 25,
+      "same_outcome_benign": 0,
+      "outcome_conflict_pairs": 2,
+      "same_op_binding_conflict_pairs": 2,
+      "cross_op_conflict_pairs": 0,
+      "cost_only_conflict_pairs": 0,
+      "bayes_top1_ceiling": 0.982456,
+      "conflict_examples": [
+        {
+          "problem_id": "S2P_F6_right_tri_pyramid_perp_edge_01_03",
+          "depth": 2,
+          "op_a": "op.midpoint_segment",
+          "op_b": "op.midpoint_segment",
+          "slots_a": {},
+          "slots_b": {}
+        },
+        {
+          "problem_id": "S2P_F6_right_tri_pyramid_perp_edge_06_00",
+          "depth": 2,
+          "op_a": "op.midpoint_segment",
+          "op_b": "op.midpoint_segment",
+          "slots_a": {},
+          "slots_b": {}
+        }
+      ]
+    },
+    "V2_Full_133d": {
+      "feature_dim": 133,
+      "groups": 57,
+      "collision_pairs": 27,
+      "symmetry_same_op_equal_cost": 25,
+      "same_outcome_benign": 0,
+      "outcome_conflict_pairs": 2,
+      "same_op_binding_conflict_pairs": 2,
+      "cross_op_conflict_pairs": 0,
+      "cost_only_conflict_pairs": 0,
+      "bayes_top1_ceiling": 0.982456,
+      "conflict_examples": [
+        {
+          "problem_id": "S2P_F6_right_tri_pyramid_perp_edge_01_03",
+          "depth": 2,
+          "op_a": "op.midpoint_segment",
+          "op_b": "op.midpoint_segment",
+          "slots_a": {},
+          "slots_b": {}
+        },
+        {
+          "problem_id": "S2P_F6_right_tri_pyramid_perp_edge_06_00",
+          "depth": 2,
+          "op_a": "op.midpoint_segment",
+          "op_b": "op.midpoint_segment",
+          "slots_a": {},
+          "slots_b": {}
+        }
+      ]
+    },
+    "V3_Compact": {
+      "feature_dim": 83,
+      "groups": 57,
+      "collision_pairs": 25,
+      "symmetry_same_op_equal_cost": 25,
+      "same_outcome_benign": 0,
+      "outcome_conflict_pairs": 0,
+      "same_op_binding_conflict_pairs": 0,
+      "cross_op_conflict_pairs": 0,
+      "cost_only_conflict_pairs": 0,
+      "bayes_top1_ceiling": 1.0,
+      "conflict_examples": []
+    },
+    "V3_Full_141d": {
+      "feature_dim": 141,
+      "groups": 57,
+      "collision_pairs": 25,
+      "symmetry_same_op_equal_cost": 25,
+      "same_outcome_benign": 0,
+      "outcome_conflict_pairs": 0,
+      "same_op_binding_conflict_pairs": 0,
+      "cross_op_conflict_pairs": 0,
+      "cost_only_conflict_pairs": 0,
+      "bayes_top1_ceiling": 1.0,
+      "conflict_examples": []
+    }
+  },
+  "ms_dev_collision_taxonomy": {
+    "V1_86d": {
+      "feature_dim": 86,
+      "groups": 109,
+      "collision_pairs": 196,
+      "symmetry_same_op_equal_cost": 92,
+      "same_outcome_benign": 0,
+      "outcome_conflict_pairs": 12,
+      "same_op_binding_conflict_pairs": 12,
+      "cross_op_conflict_pairs": 0,
+      "cost_only_conflict_pairs": 92,
+      "bayes_top1_ceiling": 0.963303,
+      "conflict_examples": [
+        {
+          "problem_id": "ms_dev_F4_square_pyramid_perp_edge_002",
+          "depth": 2,
+          "op_a": "op.midpoint_segment",
+          "op_b": "op.midpoint_segment",
+          "slots_a": {
+            "a": "W",
+            "b": "J"
+          },
+          "slots_b": {
+            "a": "W",
+            "b": "L"
+          }
+        },
+        {
+          "problem_id": "ms_dev_F4_square_pyramid_perp_edge_002",
+          "depth": 2,
+          "op_a": "op.midpoint_segment",
+          "op_b": "op.midpoint_segment",
+          "slots_a": {
+            "a": "W",
+            "b": "J"
+          },
+          "slots_b": {
+            "a": "W",
+            "b": "U"
+          }
+        },
+        {
+          "problem_id": "ms_dev_F5_rect_pyramid_perp_edge_006",
+          "depth": 2,
+          "op_a": "op.midpoint_segment",
+          "op_b": "op.midpoint_segment",
+          "slots_a": {
+            "a": "W",
+            "b": "J"
+          },
+          "slots_b": {
+            "a": "W",
+            "b": "Y"
+          }
+        },
+        {
+          "problem_id": "ms_dev_F5_rect_pyramid_perp_edge_006",
+          "depth": 2,
+          "op_a": "op.midpoint_segment",
+          "op_b": "op.midpoint_segment",
+          "slots_a": {
+            "a": "W",
+            "b": "P"
+          },
+          "slots_b": {
+            "a": "W",
+            "b": "Y"
+          }
+        },
+        {
+          "problem_id": "ms_dev_F6_right_tri_pyramid_perp_edge_002",
+          "depth": 2,
+          "op_a": "op.midpoint_segment",
+          "op_b": "op.midpoint_segment",
+          "slots_a": {
+            "a": "W",
+            "b": "C"
+          },
+          "slots_b": {
+            "a": "W",
+            "b": "U"
+          }
+        }
+      ]
+    },
+    "V2_Base_104d": {
+      "feature_dim": 104,
+      "groups": 109,
+      "collision_pairs": 196,
+      "symmetry_same_op_equal_cost": 92,
+      "same_outcome_benign": 0,
+      "outcome_conflict_pairs": 12,
+      "same_op_binding_conflict_pairs": 12,
+      "cross_op_conflict_pairs": 0,
+      "cost_only_conflict_pairs": 92,
+      "bayes_top1_ceiling": 0.963303,
+      "conflict_examples": [
+        {
+          "problem_id": "ms_dev_F4_square_pyramid_perp_edge_002",
+          "depth": 2,
+          "op_a": "op.midpoint_segment",
+          "op_b": "op.midpoint_segment",
+          "slots_a": {
+            "a": "W",
+            "b": "J"
+          },
+          "slots_b": {
+            "a": "W",
+            "b": "L"
+          }
+        },
+        {
+          "problem_id": "ms_dev_F4_square_pyramid_perp_edge_002",
+          "depth": 2,
+          "op_a": "op.midpoint_segment",
+          "op_b": "op.midpoint_segment",
+          "slots_a": {
+            "a": "W",
+            "b": "J"
+          },
+          "slots_b": {
+            "a": "W",
+            "b": "U"
+          }
+        },
+        {
+          "problem_id": "ms_dev_F5_rect_pyramid_perp_edge_006",
+          "depth": 2,
+          "op_a": "op.midpoint_segment",
+          "op_b": "op.midpoint_segment",
+          "slots_a": {
+            "a": "W",
+            "b": "J"
+          },
+          "slots_b": {
+            "a": "W",
+            "b": "Y"
+          }
+        },
+        {
+          "problem_id": "ms_dev_F5_rect_pyramid_perp_edge_006",
+          "depth": 2,
+          "op_a": "op.midpoint_segment",
+          "op_b": "op.midpoint_segment",
+          "slots_a": {
+            "a": "W",
+            "b": "P"
+          },
+          "slots_b": {
+            "a": "W",
+            "b": "Y"
+          }
+        },
+        {
+          "problem_id": "ms_dev_F6_right_tri_pyramid_perp_edge_002",
+          "depth": 2,
+          "op_a": "op.midpoint_segment",
+          "op_b": "op.midpoint_segment",
+          "slots_a": {
+            "a": "W",
+            "b": "C"
+          },
+          "slots_b": {
+            "a": "W",
+            "b": "U"
+          }
+        }
+      ]
+    },
+    "V2_Compact_130d": {
+      "feature_dim": 130,
+      "groups": 109,
+      "collision_pairs": 149,
+      "symmetry_same_op_equal_cost": 78,
+      "same_outcome_benign": 0,
+      "outcome_conflict_pairs": 4,
+      "same_op_binding_conflict_pairs": 4,
+      "cross_op_conflict_pairs": 0,
+      "cost_only_conflict_pairs": 67,
+      "bayes_top1_ceiling": 0.981651,
+      "conflict_examples": [
+        {
+          "problem_id": "ms_dev_F5_rect_pyramid_perp_edge_006",
+          "depth": 2,
+          "op_a": "op.midpoint_segment",
+          "op_b": "op.midpoint_segment",
+          "slots_a": {
+            "a": "W",
+            "b": "J"
+          },
+          "slots_b": {
+            "a": "W",
+            "b": "Y"
+          }
+        },
+        {
+          "problem_id": "ms_dev_F6_right_tri_pyramid_perp_edge_002",
+          "depth": 2,
+          "op_a": "op.midpoint_segment",
+          "op_b": "op.midpoint_segment",
+          "slots_a": {
+            "a": "W",
+            "b": "C"
+          },
+          "slots_b": {
+            "a": "W",
+            "b": "Y"
+          }
+        },
+        {
+          "problem_id": "ms_dev_F6_right_tri_pyramid_perp_edge_007",
+          "depth": 2,
+          "op_a": "op.midpoint_segment",
+          "op_b": "op.midpoint_segment",
+          "slots_a": {
+            "a": "V",
+            "b": "P"
+          },
+          "slots_b": {
+            "a": "V",
+            "b": "U"
+          }
+        },
+        {
+          "problem_id": "ms_dev_MG_F4_square_pyramid_perp_edge_010",
+          "depth": 2,
+          "op_a": "op.midpoint_segment",
+          "op_b": "op.midpoint_segment",
+          "slots_a": {
+            "a": "V",
+            "b": "A"
+          },
+          "slots_b": {
+            "a": "V",
+            "b": "B"
+          }
+        }
+      ]
+    },
+    "V2_Full_133d": {
+      "feature_dim": 133,
+      "groups": 109,
+      "collision_pairs": 149,
+      "symmetry_same_op_equal_cost": 78,
+      "same_outcome_benign": 0,
+      "outcome_conflict_pairs": 4,
+      "same_op_binding_conflict_pairs": 4,
+      "cross_op_conflict_pairs": 0,
+      "cost_only_conflict_pairs": 67,
+      "bayes_top1_ceiling": 0.981651,
+      "conflict_examples": [
+        {
+          "problem_id": "ms_dev_F5_rect_pyramid_perp_edge_006",
+          "depth": 2,
+          "op_a": "op.midpoint_segment",
+          "op_b": "op.midpoint_segment",
+          "slots_a": {
+            "a": "W",
+            "b": "J"
+          },
+          "slots_b": {
+            "a": "W",
+            "b": "Y"
+          }
+        },
+        {
+          "problem_id": "ms_dev_F6_right_tri_pyramid_perp_edge_002",
+          "depth": 2,
+          "op_a": "op.midpoint_segment",
+          "op_b": "op.midpoint_segment",
+          "slots_a": {
+            "a": "W",
+            "b": "C"
+          },
+          "slots_b": {
+            "a": "W",
+            "b": "Y"
+          }
+        },
+        {
+          "problem_id": "ms_dev_F6_right_tri_pyramid_perp_edge_007",
+          "depth": 2,
+          "op_a": "op.midpoint_segment",
+          "op_b": "op.midpoint_segment",
+          "slots_a": {
+            "a": "V",
+            "b": "P"
+          },
+          "slots_b": {
+            "a": "V",
+            "b": "U"
+          }
+        },
+        {
+          "problem_id": "ms_dev_MG_F4_square_pyramid_perp_edge_010",
+          "depth": 2,
+          "op_a": "op.midpoint_segment",
+          "op_b": "op.midpoint_segment",
+          "slots_a": {
+            "a": "V",
+            "b": "A"
+          },
+          "slots_b": {
+            "a": "V",
+            "b": "B"
+          }
+        }
+      ]
+    },
+    "V3_Compact": {
+      "feature_dim": 83,
+      "groups": 109,
+      "collision_pairs": 145,
+      "symmetry_same_op_equal_cost": 78,
+      "same_outcome_benign": 0,
+      "outcome_conflict_pairs": 0,
+      "same_op_binding_conflict_pairs": 0,
+      "cross_op_conflict_pairs": 0,
+      "cost_only_conflict_pairs": 67,
+      "bayes_top1_ceiling": 1.0,
+      "conflict_examples": []
+    },
+    "V3_Full_141d": {
+      "feature_dim": 141,
+      "groups": 109,
+      "collision_pairs": 145,
+      "symmetry_same_op_equal_cost": 78,
+      "same_outcome_benign": 0,
+      "outcome_conflict_pairs": 0,
+      "same_op_binding_conflict_pairs": 0,
+      "cross_op_conflict_pairs": 0,
+      "cost_only_conflict_pairs": 67,
+      "bayes_top1_ceiling": 1.0,
+      "conflict_examples": []
+    }
+  },
+  "representation_and_architecture_ablation": {
+    "M0_ListOrder": {
+      "feature_dim": 0,
+      "architecture": "deterministic_m0",
+      "oof_5fold_family_grouped": {
+        "groups": 109,
+        "top1": 0.7064,
+        "hard_m0_suboptimal_groups": 32,
+        "hard_m0_suboptimal_top1": 0.0,
+        "pairwise_acc": 0.7796,
+        "mrr": 0.8486,
+        "mean_chosen_obj_ratio": 1.024
+      },
+      "closed_loop_ms_dev": {
+        "n": 123,
+        "solved": 121,
+        "verified": 121,
+        "fp_exp_sum": 3935,
+        "fp_exp_mean": 31.9919,
+        "tot_exp_sum": 3935,
+        "cand_eval_sum": 11999,
+        "mean_ops": 12.281,
+        "mean_aux": 1.2975,
+        "mg_shared_aux_sum": 0,
+        "mg_shared_intermed_nodes_sum": 15,
+        "p50_ms": 28.226,
+        "p95_ms": 623.121,
+        "policy_calls": 0,
+        "policy_skipped_calls": 0,
+        "fused_policy_ms_total": 0.0
+      }
+    },
+    "V1_86d_Linear": {
+      "feature_dim": 86,
+      "architecture": "linear",
+      "oof_5fold_family_grouped": {
+        "groups": 109,
+        "top1": 0.9358,
+        "hard_m0_suboptimal_groups": 32,
+        "hard_m0_suboptimal_top1": 0.7812,
+        "pairwise_acc": 0.9489,
+        "mrr": 0.9664,
+        "mean_chosen_obj_ratio": 1.0107
+      },
+      "closed_loop_ms_dev": {
+        "n": 123,
+        "solved": 123,
+        "verified": 123,
+        "fp_exp_sum": 3898,
+        "fp_exp_mean": 31.6911,
+        "tot_exp_sum": 3898,
+        "cand_eval_sum": 12238,
+        "mean_ops": 12.374,
+        "mean_aux": 1.3415,
+        "mg_shared_aux_sum": 0,
+        "mg_shared_intermed_nodes_sum": 17,
+        "p50_ms": 20.908,
+        "p95_ms": 462.945,
+        "policy_calls": 122,
+        "policy_skipped_calls": 213,
+        "fused_policy_ms_total": 24.798
+      }
+    },
+    "V2_Base_104d_Linear": {
+      "feature_dim": 104,
+      "architecture": "linear",
+      "oof_5fold_family_grouped": {
+        "groups": 109,
+        "top1": 0.9358,
+        "hard_m0_suboptimal_groups": 32,
+        "hard_m0_suboptimal_top1": 0.7812,
+        "pairwise_acc": 0.9489,
+        "mrr": 0.9664,
+        "mean_chosen_obj_ratio": 1.0107
+      },
+      "closed_loop_ms_dev": {
+        "n": 123,
+        "solved": 123,
+        "verified": 123,
+        "fp_exp_sum": 3898,
+        "fp_exp_mean": 31.6911,
+        "tot_exp_sum": 3898,
+        "cand_eval_sum": 12238,
+        "mean_ops": 12.374,
+        "mean_aux": 1.3415,
+        "mg_shared_aux_sum": 0,
+        "mg_shared_intermed_nodes_sum": 17,
+        "p50_ms": 21.75,
+        "p95_ms": 417.043,
+        "policy_calls": 122,
+        "policy_skipped_calls": 213,
+        "fused_policy_ms_total": 23.235
+      }
+    },
+    "V2_Compact_130d_Linear": {
+      "feature_dim": 130,
+      "architecture": "linear",
+      "oof_5fold_family_grouped": {
+        "groups": 109,
+        "top1": 0.945,
+        "hard_m0_suboptimal_groups": 32,
+        "hard_m0_suboptimal_top1": 0.8125,
+        "pairwise_acc": 0.9744,
+        "mrr": 0.9725,
+        "mean_chosen_obj_ratio": 1.0073
+      },
+      "closed_loop_ms_dev": {
+        "n": 123,
+        "solved": 123,
+        "verified": 123,
+        "fp_exp_sum": 3896,
+        "fp_exp_mean": 31.6748,
+        "tot_exp_sum": 3896,
+        "cand_eval_sum": 12238,
+        "mean_ops": 12.3659,
+        "mean_aux": 1.3415,
+        "mg_shared_aux_sum": 0,
+        "mg_shared_intermed_nodes_sum": 17,
+        "p50_ms": 28.013,
+        "p95_ms": 534.015,
+        "policy_calls": 115,
+        "policy_skipped_calls": 187,
+        "fused_policy_ms_total": 87.315
+      }
+    },
+    "V2_Full_133d_Linear": {
+      "feature_dim": 133,
+      "architecture": "linear",
+      "oof_5fold_family_grouped": {
+        "groups": 109,
+        "top1": 0.9541,
+        "hard_m0_suboptimal_groups": 32,
+        "hard_m0_suboptimal_top1": 0.8438,
+        "pairwise_acc": 0.9776,
+        "mrr": 0.9771,
+        "mean_chosen_obj_ratio": 1.0073
+      },
+      "closed_loop_ms_dev": {
+        "n": 123,
+        "solved": 123,
+        "verified": 123,
+        "fp_exp_sum": 3896,
+        "fp_exp_mean": 31.6748,
+        "tot_exp_sum": 3896,
+        "cand_eval_sum": 12238,
+        "mean_ops": 12.3659,
+        "mean_aux": 1.3415,
+        "mg_shared_aux_sum": 0,
+        "mg_shared_intermed_nodes_sum": 17,
+        "p50_ms": 21.652,
+        "p95_ms": 435.089,
+        "policy_calls": 115,
+        "policy_skipped_calls": 187,
+        "fused_policy_ms_total": 69.83
+      }
+    },
+    "V3_Compact_Linear": {
+      "feature_dim": 83,
+      "architecture": "linear",
+      "oof_5fold_family_grouped": {
+        "groups": 109,
+        "top1": 0.9908,
+        "hard_m0_suboptimal_groups": 32,
+        "hard_m0_suboptimal_top1": 0.9688,
+        "pairwise_acc": 0.9968,
+        "mrr": 0.9954,
+        "mean_chosen_obj_ratio": 1.0001
+      },
+      "closed_loop_ms_dev": {
+        "n": 123,
+        "solved": 123,
+        "verified": 123,
+        "fp_exp_sum": 3898,
+        "fp_exp_mean": 31.6911,
+        "tot_exp_sum": 3898,
+        "cand_eval_sum": 12238,
+        "mean_ops": 12.3659,
+        "mean_aux": 1.3415,
+        "mg_shared_aux_sum": 0,
+        "mg_shared_intermed_nodes_sum": 17,
+        "p50_ms": 24.922,
+        "p95_ms": 454.372,
+        "policy_calls": 115,
+        "policy_skipped_calls": 169,
+        "fused_policy_ms_total": 89.992
+      }
+    },
+    "V3_Full_141d_Linear": {
+      "feature_dim": 141,
+      "architecture": "linear",
+      "oof_5fold_family_grouped": {
+        "groups": 109,
+        "top1": 0.9908,
+        "hard_m0_suboptimal_groups": 32,
+        "hard_m0_suboptimal_top1": 0.9688,
+        "pairwise_acc": 0.9968,
+        "mrr": 0.9954,
+        "mean_chosen_obj_ratio": 1.0001
+      },
+      "closed_loop_ms_dev": {
+        "n": 123,
+        "solved": 123,
+        "verified": 123,
+        "fp_exp_sum": 3898,
+        "fp_exp_mean": 31.6911,
+        "tot_exp_sum": 3898,
+        "cand_eval_sum": 12238,
+        "mean_ops": 12.3659,
+        "mean_aux": 1.3415,
+        "mg_shared_aux_sum": 0,
+        "mg_shared_intermed_nodes_sum": 17,
+        "p50_ms": 22.773,
+        "p95_ms": 436.519,
+        "policy_calls": 115,
+        "policy_skipped_calls": 169,
+        "fused_policy_ms_total": 92.382
+      }
+    },
+    "V3_Compact_MLP16": {
+      "feature_dim": 83,
+      "architecture": "mlp_tanh_16",
+      "oof_5fold_family_grouped": {
+        "groups": 109,
+        "top1": 0.9358,
+        "hard_m0_suboptimal_groups": 32,
+        "hard_m0_suboptimal_top1": 0.875,
+        "pairwise_acc": 0.9712,
+        "mrr": 0.9664,
+        "mean_chosen_obj_ratio": 1.0139
+      },
+      "closed_loop_ms_dev": {
+        "n": 123,
+        "solved": 123,
+        "verified": 123,
+        "fp_exp_sum": 3900,
+        "fp_exp_mean": 31.7073,
+        "tot_exp_sum": 3900,
+        "cand_eval_sum": 12238,
+        "mean_ops": 12.374,
+        "mean_aux": 1.3415,
+        "mg_shared_aux_sum": 0,
+        "mg_shared_intermed_nodes_sum": 17,
+        "p50_ms": 25.689,
+        "p95_ms": 420.387,
+        "policy_calls": 133,
+        "policy_skipped_calls": 169,
+        "fused_policy_ms_total": 0.0
+      }
+    }
+  }
+}

@@ -1,0 +1,1446 @@
+{
+  "schema_version": "ms-v1-feature-manifest/1",
+  "feature_schema": "construction-policy-features/3",
+  "full_v3_manifest": [
+    {
+      "index": 0,
+      "name": "op=op.circumscribed_sphere_polyhedron",
+      "group": "v2_op_onehot",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 1,
+      "name": "op=op.common_perpendicular_skew_lines",
+      "group": "v2_op_onehot",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 2,
+      "name": "op=op.connect_segment",
+      "group": "v2_op_onehot",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 3,
+      "name": "op=op.construct_dihedral_linear_angle",
+      "group": "v2_op_onehot",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 4,
+      "name": "op=op.curved_solid_plane_section",
+      "group": "v2_op_onehot",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 5,
+      "name": "op=op.deduce_line_perp_plane_two_lines",
+      "group": "v2_op_onehot",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 6,
+      "name": "op=op.deduce_parallel_line_plane_transfer",
+      "group": "v2_op_onehot",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 7,
+      "name": "op=op.deduce_planar_perp_from_perp_plane",
+      "group": "v2_op_onehot",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 8,
+      "name": "op=op.divide_segment_ratio",
+      "group": "v2_op_onehot",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 9,
+      "name": "op=op.inscribed_sphere_polyhedron",
+      "group": "v2_op_onehot",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 10,
+      "name": "op=op.intersect_coplanar_lines",
+      "group": "v2_op_onehot",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 11,
+      "name": "op=op.intersect_line_plane",
+      "group": "v2_op_onehot",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 12,
+      "name": "op=op.intersect_planes",
+      "group": "v2_op_onehot",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 13,
+      "name": "op=op.line_parallel_through_point",
+      "group": "v2_op_onehot",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 14,
+      "name": "op=op.line_perp_plane_through_point",
+      "group": "v2_op_onehot",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 15,
+      "name": "op=op.line_through_points",
+      "group": "v2_op_onehot",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 16,
+      "name": "op=op.midpoint_segment",
+      "group": "v2_op_onehot",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 17,
+      "name": "op=op.plane_through_line_parallel_line",
+      "group": "v2_op_onehot",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 18,
+      "name": "op=op.plane_through_point_parallel_plane",
+      "group": "v2_op_onehot",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 19,
+      "name": "op=op.plane_through_point_parallel_two_lines",
+      "group": "v2_op_onehot",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 20,
+      "name": "op=op.plane_through_point_perp_line",
+      "group": "v2_op_onehot",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 21,
+      "name": "op=op.plane_through_three_points",
+      "group": "v2_op_onehot",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 22,
+      "name": "op=op.point_reflection",
+      "group": "v2_op_onehot",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 23,
+      "name": "op=op.polyhedron_plane_section",
+      "group": "v2_op_onehot",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 24,
+      "name": "op=op.project_line_to_plane",
+      "group": "v2_op_onehot",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 25,
+      "name": "op=op.project_point_to_line",
+      "group": "v2_op_onehot",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 26,
+      "name": "op=op.project_point_to_plane",
+      "group": "v2_op_onehot",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 27,
+      "name": "op=op.sphere_plane_intersection",
+      "group": "v2_op_onehot",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 28,
+      "name": "op=op.sphere_plane_tangency",
+      "group": "v2_op_onehot",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 29,
+      "name": "op=op.translate_point_by_vector",
+      "group": "v2_op_onehot",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 30,
+      "name": "op=op.triangle_centroid",
+      "group": "v2_op_onehot",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 31,
+      "name": "op=op.triangle_circumcenter",
+      "group": "v2_op_onehot",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 32,
+      "name": "op=op.triangle_orthocenter",
+      "group": "v2_op_onehot",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 33,
+      "name": "cat=line",
+      "group": "v2_cat_onehot",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 34,
+      "name": "cat=plane",
+      "group": "v2_cat_onehot",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 35,
+      "name": "cat=point",
+      "group": "v2_cat_onehot",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 36,
+      "name": "cat=relation",
+      "group": "v2_cat_onehot",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 37,
+      "name": "cat=section",
+      "group": "v2_cat_onehot",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 38,
+      "name": "cat=segment",
+      "group": "v2_cat_onehot",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 39,
+      "name": "cat=sphere",
+      "group": "v2_cat_onehot",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 40,
+      "name": "goal=angle_line_plane",
+      "group": "v2_goal_onehot",
+      "level": "state_goal",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 41,
+      "name": "goal=angle_lines",
+      "group": "v2_goal_onehot",
+      "level": "state_goal",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 42,
+      "name": "goal=angle_plane_plane",
+      "group": "v2_goal_onehot",
+      "level": "state_goal",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 43,
+      "name": "goal=circumscribed_sphere_radius",
+      "group": "v2_goal_onehot",
+      "level": "state_goal",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 44,
+      "name": "goal=circumscribed_sphere_surface_area",
+      "group": "v2_goal_onehot",
+      "level": "state_goal",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 45,
+      "name": "goal=circumscribed_sphere_volume",
+      "group": "v2_goal_onehot",
+      "level": "state_goal",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 46,
+      "name": "goal=construct_curved_section",
+      "group": "v2_goal_onehot",
+      "level": "state_goal",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 47,
+      "name": "goal=construct_intersection_line",
+      "group": "v2_goal_onehot",
+      "level": "state_goal",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 48,
+      "name": "goal=construct_point",
+      "group": "v2_goal_onehot",
+      "level": "state_goal",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 49,
+      "name": "goal=construct_section",
+      "group": "v2_goal_onehot",
+      "level": "state_goal",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 50,
+      "name": "goal=construct_sphere_plane_circle",
+      "group": "v2_goal_onehot",
+      "level": "state_goal",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 51,
+      "name": "goal=curved_section_area",
+      "group": "v2_goal_onehot",
+      "level": "state_goal",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 52,
+      "name": "goal=distance_line_plane",
+      "group": "v2_goal_onehot",
+      "level": "state_goal",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 53,
+      "name": "goal=distance_planes",
+      "group": "v2_goal_onehot",
+      "level": "state_goal",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 54,
+      "name": "goal=distance_point_line",
+      "group": "v2_goal_onehot",
+      "level": "state_goal",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 55,
+      "name": "goal=distance_point_plane",
+      "group": "v2_goal_onehot",
+      "level": "state_goal",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 56,
+      "name": "goal=distance_skew_lines",
+      "group": "v2_goal_onehot",
+      "level": "state_goal",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 57,
+      "name": "goal=inscribed_sphere_radius",
+      "group": "v2_goal_onehot",
+      "level": "state_goal",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 58,
+      "name": "goal=inscribed_sphere_surface_area",
+      "group": "v2_goal_onehot",
+      "level": "state_goal",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 59,
+      "name": "goal=inscribed_sphere_volume",
+      "group": "v2_goal_onehot",
+      "level": "state_goal",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 60,
+      "name": "goal=point_distance",
+      "group": "v2_goal_onehot",
+      "level": "state_goal",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 61,
+      "name": "goal=polygon_area",
+      "group": "v2_goal_onehot",
+      "level": "state_goal",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 62,
+      "name": "goal=section_area",
+      "group": "v2_goal_onehot",
+      "level": "state_goal",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 63,
+      "name": "goal=segment_length",
+      "group": "v2_goal_onehot",
+      "level": "state_goal",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 64,
+      "name": "goal=solid_volume",
+      "group": "v2_goal_onehot",
+      "level": "state_goal",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 65,
+      "name": "goal=sphere_plane_section_area",
+      "group": "v2_goal_onehot",
+      "level": "state_goal",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 66,
+      "name": "goal=sphere_plane_section_circumference",
+      "group": "v2_goal_onehot",
+      "level": "state_goal",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 67,
+      "name": "goal=sphere_plane_section_radius",
+      "group": "v2_goal_onehot",
+      "level": "state_goal",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 68,
+      "name": "goal=sphere_plane_tangent_point",
+      "group": "v2_goal_onehot",
+      "level": "state_goal",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 69,
+      "name": "goal=unsupported_goal",
+      "group": "v2_goal_onehot",
+      "level": "state_goal",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 70,
+      "name": "origin_aux",
+      "group": "v2_cand_scalars",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 71,
+      "name": "is_pending",
+      "group": "v2_cand_scalars",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 72,
+      "name": "n_inputs",
+      "group": "v2_cand_scalars",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 73,
+      "name": "inputs_goal_operand",
+      "group": "v2_cand_scalars",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": true,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 74,
+      "name": "inputs_goal_operand_frac",
+      "group": "v2_cand_scalars",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": true,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 75,
+      "name": "inputs_from_aux",
+      "group": "v2_cand_scalars",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 76,
+      "name": "inputs_from_derived",
+      "group": "v2_cand_scalars",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 77,
+      "name": "inputs_from_last_step",
+      "group": "v2_cand_scalars",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 78,
+      "name": "op_uses_in_lineage",
+      "group": "v2_cand_scalars",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 79,
+      "name": "depth",
+      "group": "v2_state_scalars",
+      "level": "state",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 80,
+      "name": "aux_count",
+      "group": "v2_state_scalars",
+      "level": "state",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 81,
+      "name": "pending_count",
+      "group": "v2_state_scalars",
+      "level": "state",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 82,
+      "name": "unmet_goals",
+      "group": "v2_state_scalars",
+      "level": "state",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 83,
+      "name": "goal_count",
+      "group": "v2_state_scalars",
+      "level": "state",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 84,
+      "name": "state_heuristic",
+      "group": "v2_state_scalars",
+      "level": "state",
+      "available_pre_execution": true,
+      "metric_dependent": true,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 85,
+      "name": "log_siblings",
+      "group": "v2_state_scalars",
+      "level": "state",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 86,
+      "name": "rel=circumscribed_sphere_witness",
+      "group": "v2_witness_rel",
+      "level": "state",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 87,
+      "name": "rel=common_perpendicular_witness",
+      "group": "v2_witness_rel",
+      "level": "state",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 88,
+      "name": "rel=curved_section_witness",
+      "group": "v2_witness_rel",
+      "level": "state",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 89,
+      "name": "rel=dihedral_linear_angle_witness",
+      "group": "v2_witness_rel",
+      "level": "state",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 90,
+      "name": "rel=distance_transfer_line_to_point",
+      "group": "v2_witness_rel",
+      "level": "state",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 91,
+      "name": "rel=inscribed_sphere_witness",
+      "group": "v2_witness_rel",
+      "level": "state",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 92,
+      "name": "rel=line_plane_intersection_witness",
+      "group": "v2_witness_rel",
+      "level": "state",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 93,
+      "name": "rel=line_plane_projection_witness",
+      "group": "v2_witness_rel",
+      "level": "state",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 94,
+      "name": "rel=parallel_line_plane",
+      "group": "v2_witness_rel",
+      "level": "state",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 95,
+      "name": "rel=perp_line_plane",
+      "group": "v2_witness_rel",
+      "level": "state",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 96,
+      "name": "rel=perp_point_line_witness",
+      "group": "v2_witness_rel",
+      "level": "state",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 97,
+      "name": "rel=perp_point_plane_witness",
+      "group": "v2_witness_rel",
+      "level": "state",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 98,
+      "name": "rel=planes_intersection_line",
+      "group": "v2_witness_rel",
+      "level": "state",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 99,
+      "name": "rel=section_of_solid_plane",
+      "group": "v2_witness_rel",
+      "level": "state",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 100,
+      "name": "rel=sphere_plane_circle_witness",
+      "group": "v2_witness_rel",
+      "level": "state",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 101,
+      "name": "rel=sphere_plane_tangent_witness",
+      "group": "v2_witness_rel",
+      "level": "state",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 102,
+      "name": "rel=triangle_circumcenter_witness",
+      "group": "v2_witness_rel",
+      "level": "state",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 103,
+      "name": "rel=triangle_orthocenter_witness",
+      "group": "v2_witness_rel",
+      "level": "state",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 104,
+      "name": "g1_all_inputs_goal_operand",
+      "group": "G1_goal_conditioned",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": true,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 105,
+      "name": "g1_cand_rel_overlaps_unmet_goal",
+      "group": "G1_goal_conditioned",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 106,
+      "name": "g1_inputs_on_target_plane_frac",
+      "group": "G1_goal_conditioned",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 107,
+      "name": "g1_inputs_on_target_line_frac",
+      "group": "G1_goal_conditioned",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 108,
+      "name": "g1_inputs_already_perp_goal",
+      "group": "G1_goal_conditioned",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 109,
+      "name": "g1_apex_base_bridge_binding",
+      "group": "G1_goal_conditioned",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 110,
+      "name": "g2_bound_inputs_perp_degree",
+      "group": "G2_structural_topology",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 111,
+      "name": "g2_bound_inputs_incidence_degree",
+      "group": "G2_structural_topology",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 112,
+      "name": "g2_inputs_pairwise_related",
+      "group": "G2_structural_topology",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 113,
+      "name": "g2_inputs_canonical_use_count",
+      "group": "G2_structural_topology",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 114,
+      "name": "g2_novel_rel_for_inputs",
+      "group": "G2_structural_topology",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 115,
+      "name": "g2_same_op_sibling_count",
+      "group": "G2_structural_topology",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 116,
+      "name": "g2_bound_inputs_rel_degree",
+      "group": "G2_structural_topology",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 117,
+      "name": "g2_slot0_rel_deg_diff",
+      "group": "G2_structural_topology",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 118,
+      "name": "g2_slot0_perp_deg_diff",
+      "group": "G2_structural_topology",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 119,
+      "name": "g2_slot0_perp_lp_diff",
+      "group": "G2_structural_topology",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 120,
+      "name": "g2_slot0_on_plane_diff",
+      "group": "G2_structural_topology",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 121,
+      "name": "g3_inputs_max_birth_depth",
+      "group": "G3_dag_dependency",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 122,
+      "name": "g3_inputs_mean_birth_depth",
+      "group": "G3_dag_dependency",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 123,
+      "name": "g3_top_pending_exact_match",
+      "group": "G3_dag_dependency",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 124,
+      "name": "g3_canonical_input_tuple_unseen",
+      "group": "G3_dag_dependency",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 125,
+      "name": "g3_inputs_share_derived_parent",
+      "group": "G3_dag_dependency",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 126,
+      "name": "g3_slot0_birth_depth_diff",
+      "group": "G3_dag_dependency",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 127,
+      "name": "g4_op_estimated_cost_norm",
+      "group": "G4_cost_and_multigoal",
+      "level": "state_candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 128,
+      "name": "g4_aux_budget_impact",
+      "group": "G4_cost_and_multigoal",
+      "level": "state_candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 129,
+      "name": "g4_remaining_depth_frac",
+      "group": "G4_cost_and_multigoal",
+      "level": "state_candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 130,
+      "name": "g4_uniform_sibling_prior",
+      "group": "G4_cost_and_multigoal",
+      "level": "state_candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 131,
+      "name": "g4_shared_unmet_goals_count",
+      "group": "G4_cost_and_multigoal",
+      "level": "state_candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 132,
+      "name": "g4_unmet_goals_ratio",
+      "group": "G4_cost_and_multigoal",
+      "level": "state_candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 133,
+      "name": "v3_cand_enables_unmet_goal_prereq",
+      "group": "G5_long_horizon_and_metric_incidence",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 134,
+      "name": "v3_seg_gram_right_angle_subtended_frac",
+      "group": "G5_long_horizon_and_metric_incidence",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": true,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 135,
+      "name": "v3_seg_midpoint_on_aux_line",
+      "group": "G5_long_horizon_and_metric_incidence",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": true,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 136,
+      "name": "v3_shared_unmet_goal_prereq_score",
+      "group": "G5_long_horizon_and_metric_incidence",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": true,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 137,
+      "name": "v3_reuses_verified_perp_or_parallel",
+      "group": "G5_long_horizon_and_metric_incidence",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 138,
+      "name": "v3_cand_redundant_with_state",
+      "group": "G5_long_horizon_and_metric_incidence",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 139,
+      "name": "v3_unmet_prereq_gap_norm",
+      "group": "G5_long_horizon_and_metric_incidence",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": false,
+      "vertex_label_invariant": true
+    },
+    {
+      "index": 140,
+      "name": "v3_cand_multi_goal_bridge",
+      "group": "G5_long_horizon_and_metric_incidence",
+      "level": "candidate",
+      "available_pre_execution": true,
+      "metric_dependent": true,
+      "vertex_label_invariant": true
+    }
+  ],
+  "compact_v3_indices": [
+    1,
+    2,
+    3,
+    5,
+    12,
+    13,
+    14,
+    16,
+    17,
+    21,
+    25,
+    26,
+    31,
+    33,
+    34,
+    35,
+    36,
+    38,
+    40,
+    41,
+    42,
+    43,
+    54,
+    55,
+    56,
+    63,
+    64,
+    70,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    82,
+    83,
+    84,
+    85,
+    87,
+    94,
+    95,
+    96,
+    97,
+    98,
+    102,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121,
+    122,
+    124,
+    126,
+    127,
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    137,
+    138,
+    139,
+    140
+  ],
+  "compact_v3_names": [
+    "op=op.common_perpendicular_skew_lines",
+    "op=op.connect_segment",
+    "op=op.construct_dihedral_linear_angle",
+    "op=op.deduce_line_perp_plane_two_lines",
+    "op=op.intersect_planes",
+    "op=op.line_parallel_through_point",
+    "op=op.line_perp_plane_through_point",
+    "op=op.midpoint_segment",
+    "op=op.plane_through_line_parallel_line",
+    "op=op.plane_through_three_points",
+    "op=op.project_point_to_line",
+    "op=op.project_point_to_plane",
+    "op=op.triangle_circumcenter",
+    "cat=line",
+    "cat=plane",
+    "cat=point",
+    "cat=relation",
+    "cat=segment",
+    "goal=angle_line_plane",
+    "goal=angle_lines",
+    "goal=angle_plane_plane",
+    "goal=circumscribed_sphere_radius",
+    "goal=distance_point_line",
+    "goal=distance_point_plane",
+    "goal=distance_skew_lines",
+    "goal=segment_length",
+    "goal=solid_volume",
+    "origin_aux",
+    "n_inputs",
+    "inputs_goal_operand",
+    "inputs_goal_operand_frac",
+    "inputs_from_aux",
+    "inputs_from_derived",
+    "inputs_from_last_step",
+    "op_uses_in_lineage",
+    "depth",
+    "aux_count",
+    "unmet_goals",
+    "goal_count",
+    "state_heuristic",
+    "log_siblings",
+    "rel=common_perpendicular_witness",
+    "rel=parallel_line_plane",
+    "rel=perp_line_plane",
+    "rel=perp_point_line_witness",
+    "rel=perp_point_plane_witness",
+    "rel=planes_intersection_line",
+    "rel=triangle_circumcenter_witness",
+    "g1_all_inputs_goal_operand",
+    "g1_cand_rel_overlaps_unmet_goal",
+    "g1_inputs_on_target_plane_frac",
+    "g1_inputs_on_target_line_frac",
+    "g1_inputs_already_perp_goal",
+    "g1_apex_base_bridge_binding",
+    "g2_bound_inputs_perp_degree",
+    "g2_bound_inputs_incidence_degree",
+    "g2_inputs_pairwise_related",
+    "g2_inputs_canonical_use_count",
+    "g2_novel_rel_for_inputs",
+    "g2_same_op_sibling_count",
+    "g2_bound_inputs_rel_degree",
+    "g2_slot0_rel_deg_diff",
+    "g2_slot0_perp_deg_diff",
+    "g2_slot0_perp_lp_diff",
+    "g2_slot0_on_plane_diff",
+    "g3_inputs_max_birth_depth",
+    "g3_inputs_mean_birth_depth",
+    "g3_canonical_input_tuple_unseen",
+    "g3_slot0_birth_depth_diff",
+    "g4_op_estimated_cost_norm",
+    "g4_aux_budget_impact",
+    "g4_remaining_depth_frac",
+    "g4_uniform_sibling_prior",
+    "g4_shared_unmet_goals_count",
+    "g4_unmet_goals_ratio",
+    "v3_cand_enables_unmet_goal_prereq",
+    "v3_seg_gram_right_angle_subtended_frac",
+    "v3_seg_midpoint_on_aux_line",
+    "v3_shared_unmet_goal_prereq_score",
+    "v3_reuses_verified_perp_or_parallel",
+    "v3_cand_redundant_with_state",
+    "v3_unmet_prereq_gap_norm",
+    "v3_cand_multi_goal_bridge"
+  ],
+  "compact_v3_dim": 83
+}
