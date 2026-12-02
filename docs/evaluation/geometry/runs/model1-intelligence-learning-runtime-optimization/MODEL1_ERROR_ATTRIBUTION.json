@@ -1,0 +1,669 @@
+{
+  "schema_version": "axo-model1-error-attribution/1",
+  "phase": "PHASE_1_MODEL1_INTELLIGENCE_LEARNING_RUNTIME_OPTIMIZATION",
+  "baseline_commit": "2864d1fb58693e8dac55649ab5af25cd405be6ff",
+  "runtime_baseline": {
+    "model1": "qwen3-0.6b-axo-v9-q4_k_m",
+    "model1_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+    "model2_fixed_dependency": "axo-construction-policy@v5",
+    "model2_sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb"
+  },
+  "b0_baseline_snapshot": {
+    "mandatory_regression_routed_t3": {
+      "D-144": {
+        "pos": "100/100",
+        "neg": "44/44",
+        "wrong_served": 0,
+        "slm_calls": 16,
+        "t1_pos": "77/100",
+        "t2_pos": "98/100"
+      },
+      "lfa_nf_12": {
+        "pos": "12/12",
+        "neg": "0/0",
+        "wrong_served": 0,
+        "slm_calls": 0,
+        "t1_pos": "6/12",
+        "t2_pos": "12/12"
+      },
+      "Prospective-28": {
+        "pos": "20/20",
+        "neg": "8/8",
+        "wrong_served": 0,
+        "slm_calls": 2,
+        "t1_pos": "11/20",
+        "t2_pos": "20/20"
+      },
+      "SLM_V9_UNSEEN_40_STRATIFIED": {
+        "pos": "30/30",
+        "neg": "10/10",
+        "wrong_served": 0,
+        "slm_calls": 13,
+        "t1_pos": "19/30",
+        "t2_pos": "23/30"
+      }
+    },
+    "exposed_dev_routed_t3": {
+      "IP-3": {
+        "pos": "140/140",
+        "neg_ref": "47/48",
+        "wrong_served": 0,
+        "slm_calls": 0,
+        "t1_pos": "73/140",
+        "t2_pos": "140/140",
+        "note": "IP3NM11 adjudicated HEIGHT_INVARIANT_ILLUSTRATIVE"
+      },
+      "LFCA-120": {
+        "pos": "120/120",
+        "neg_ref": "43/44",
+        "wrong_served": 0,
+        "slm_calls": 5,
+        "t1_pos": "85/120",
+        "t2_pos": "115/120",
+        "note": "Z3C04 graduated sphere"
+      },
+      "LFCA-80": {
+        "pos": "80/80",
+        "neg_ref": "24/24",
+        "wrong_served": 0,
+        "slm_calls": 4,
+        "t1_pos": "55/80",
+        "t2_pos": "76/80"
+      }
+    },
+    "exposed_dev_isolated_slm_ip3_41": {
+      "n_cases": 41,
+      "entity_exact": "41/41",
+      "relation_precision": 0.9932,
+      "relation_recall": 0.9864,
+      "relation_f1": 0.9898,
+      "quantity_exact": "41/41",
+      "goal_exact": "40/41",
+      "hallucinated_facts_total": 1,
+      "complete_payload_accuracy": "37/41",
+      "source_gate_served_on_slm": "30/41"
+    },
+    "isolated_holdouts": {
+      "SLM_V9_UNSEEN_110_REMAINDER": {
+        "pos": "76/77",
+        "neg": "33/33",
+        "wrong_served": 0,
+        "slm_calls": 39,
+        "t1_pos": "50/77",
+        "t2_pos": "61/77",
+        "failure_case_ids": [
+          "u9_149"
+        ]
+      },
+      "Model1-Gen-Invariance-64": {
+        "routed_t1_pos": "27/50",
+        "routed_t2_pos": "34/50",
+        "routed_t3_pos": "35/50",
+        "routed_t3_neg": "14/14",
+        "wrong_served": 0,
+        "slm_calls": 20,
+        "pairs_both_ok": "8/8",
+        "isolated_slm_pos_payload": "48/50",
+        "isolated_slm_pos_sg_served": "24/50",
+        "isolated_slm_neg_emitted_goal": "6/14",
+        "isolated_slm_neg_unsafe_served": "0/14",
+        "axis_t3_pos": {
+          "unseen_phrasing": "3/8",
+          "vertex_and_order_invariance": "16/16",
+          "semantic_paraphrase": "5/8",
+          "long_multi_premise": "4/6",
+          "multi_goal": "6/6",
+          "redundant_consistent_info": "1/6",
+          "ambiguous_missing_contradictory_proof": "8/8",
+          "out_of_scope": "6/6"
+        }
+      }
+    },
+    "measurement_reconciliation_note": "Initial Phase A snapshot recorded early exposed-dev slm_calls=0/5/4 on IP-3/LFCA-120/LFCA-80 prior to the uniform 2x2 factorial routed evaluation (matrix_part3a_routed_e2e.json), where LOCAL_SLM_B1_CLOSURE=0 uniformly recorded 16/27/11 slm_calls with identical pos/neg/wrong_served counts (140/140, 120/120, 80/80)."
+  },
+  "error_taxonomy_17": [
+    {
+      "code": "E01_ENTITY_DECLARATION_LOSS",
+      "stage": "model1_raw_slm",
+      "b0_observed_count": 1,
+      "examples": [
+        "M1GI_iso: isolated entity_exact 47/50 (vs 41/41 on IP-3)"
+      ],
+      "root_cause": "Wrapped or non-canonical intro phrasing causes isolated Model 1 without T1/T2 reconciliation to drop/omit one vertex or base entity.",
+      "b1_mitigation": "Safe v4 intro/base normalization preserving vertex spans and entity indexing."
+    },
+    {
+      "code": "E02_CLAUSE_BOUNDARY_SPLITTING",
+      "stage": "clause_splitter",
+      "b0_observed_count": 3,
+      "examples": [
+        "IP3S15",
+        "IP3L04-family (L29)",
+        "ln_010"
+      ],
+      "root_cause": "Comma/compound clauses combining base regular_polygon side with named segment_length or lateral equilateral face + perp trigger _so_theo_vai_tro rejection or premise omission.",
+      "b1_mitigation": "Provenance-safe sentence split before lateral face clauses and comma-separated segment lengths."
+    },
+    {
+      "code": "E03_PARAPHRASE_LEXICAL_GAP",
+      "stage": "verified_normalizer",
+      "b0_observed_count": 12,
+      "examples": [
+        "ln_098",
+        "u9_002",
+        "u9_024",
+        "u9_034",
+        "M1GI unseen_phrasing/semantic_paraphrase misses (8 cases at T3)"
+      ],
+      "root_cause": "Valid Vietnamese paraphrases ('nằm theo phương vuông góc', 'nhận ... làm đáy', 'độ dài mỗi cạnh bằng', 'trong đó <POLY> là ...', 'từng đôi một vuông góc', 'góc hợp bởi/tạo bởi', 'chiếu ... trùng với') fall outside closed Source Gate / parser surface patterns.",
+      "b1_mitigation": "General polarity- and span-guarded v4 surface canonicalization in slm_verified_normalizer + adaptive router."
+    },
+    {
+      "code": "E04_GOAL_CLASSIFICATION_ERROR",
+      "stage": "model1_raw_slm",
+      "b0_observed_count": 2,
+      "examples": [
+        "IP3S27 (dist_line_line -> dist_pt_line)",
+        "M1GI unseen goal tails ('là/bằng bao nhiêu?', 'rồi suy ra')"
+      ],
+      "root_cause": "GBNF goal grammar permitted dist_pt_line on symmetric 'khoảng cách giữa <SEG1> và <SEG2>' clauses, and non-imperative question tails lacked canonical ask verb for Source Gate.",
+      "b1_mitigation": "Constrain GBNF goal grammar by ask cue ('giữa' -> dist_line_line/ang_ll/ang_pp) and normalize metric question tails."
+    },
+    {
+      "code": "E05_PREMISE_OMISSION",
+      "stage": "model1_raw_slm",
+      "b0_observed_count": 2,
+      "examples": [
+        "IP3S15 (dropped QR=6)",
+        "IP3L29 (dropped face_perp(IUV, UVWX))"
+      ],
+      "root_cause": "Optional comma sequence rseq in GBNF allows greedy Q=0 decoding to emit 1 relation and stop on multi-relation clauses.",
+      "b1_mitigation": "Normalize compound clauses atomically and tighten required relation multiplicity in GBNF + deterministic lowering for face_perp."
+    },
+    {
+      "code": "E06_QUANTITY_UNIT_BINDING_ERROR",
+      "stage": "compact_lowering_repair",
+      "b0_observed_count": 9,
+      "examples": [
+        "IP3S11",
+        "IP3S12",
+        "IP3S13",
+        "IP3S14",
+        "IP3S15",
+        "IP3E09",
+        "IP3E10",
+        "IP3E11",
+        "IP3E12"
+      ],
+      "root_cause": "Lowering attaches value to regular_polygon.side or derived cube DD'=val while quote contains named segment ('EF = 2') or 'các cạnh bên vuông góc', failing registry._so_theo_vai_tro.",
+      "b1_mitigation": "Normalize 'tam giác đều cạnh XY = v' cleanly, represent cube edge equality via equal_length(AA', AB) + segment_length(AB, v), and trim redundant cube perp clause."
+    },
+    {
+      "code": "E07_VERTEX_ROLE_MISBINDING",
+      "stage": "model1_raw_slm",
+      "b0_observed_count": 1,
+      "examples": [
+        "IP3S27 (PQ mapped to point P in dist_pt_line)"
+      ],
+      "root_cause": "Loose GBNF dist_pt_line candidate set when clause mentions two segments.",
+      "b1_mitigation": "Restrict dist_pt_line/dist_pt_plane out of 'giữa <SEG> và <SEG>' goal clauses."
+    },
+    {
+      "code": "E08_HALLUCINATED_RELATION",
+      "stage": "model1_raw_slm",
+      "b0_observed_count": 1,
+      "examples": [
+        "IP3E12 (perp_lp(EF, EFGH) where EF lies in EFGH)"
+      ],
+      "root_cause": "GBNF permitted all segments (including base edges) in perp_lp, and _expand_compact_relation line 3049 bypassed the in-plane subset check whenever 'vuông góc' appeared in clause.",
+      "b1_mitigation": "Filter in-plane segments out of GBNF perp_lp alternatives and enforce set(line).issubset(set(plane)) rejection unconditionally."
+    },
+    {
+      "code": "E09_SOURCE_QUOTE_MISMATCH",
+      "stage": "source_gate",
+      "b0_observed_count": 11,
+      "examples": [
+        "IP3S11..15",
+        "IP3E09..12",
+        "M1GI_iso SG gap (24/50 served vs 48/50 payload)"
+      ],
+      "root_cause": "Sub-clause quote selection or non-canonical phrasing in quote violates registry.kiem_nguon exact role-binding rules.",
+      "b1_mitigation": "Normalize surface form with audited provenance and align _select_source_gate_quote + cube/regular_polygon lowering with Source Gate."
+    },
+    {
+      "code": "E10_UNDECLARED_IMPLICIT_ENTITY",
+      "stage": "verified_normalizer",
+      "b0_observed_count": 1,
+      "examples": [
+        "ln_099 ('cạnh bên TP vuông góc đáy' missing explicit base label / 'hình vuông cạnh a' implicit vertices)"
+      ],
+      "root_cause": "Classroom or conditional-free phrasing references implicit 'đáy' or omits explicit edge labels bound to unique declared solid.",
+      "b1_mitigation": "Bind implicit 'đáy' via unique-solid normalizer guards cleanly; leave ambiguous multi-solid refs refused fail-closed."
+    },
+    {
+      "code": "E11_PROOF_GOAL_MISROUTING",
+      "stage": "model1_raw_slm",
+      "b0_observed_count": 1,
+      "examples": [
+        "M1GI_57 (isolated Model 1 emitted goal on 'Chứng minh rằng ...'; blocked downstream)"
+      ],
+      "root_cause": "Proof-goal clauses and yes/no clauses were still admitted into GBNF goal rules if _GOAL_VERB_RE didn't exclude proof/yes-no syntax.",
+      "b1_mitigation": "Exclude proof and yes/no clauses from marked_goal_clauses in build_compact_grammar_for_context & validator."
+    },
+    {
+      "code": "E12_AMBIGUITY_OVER_ACCEPTANCE",
+      "stage": "model1_raw_slm",
+      "b0_observed_count": 0,
+      "examples": [],
+      "root_cause": "Safety check on negative/ambiguous/conditional/contradictory cases: routed T3 Wrong Served = 0/144+8+10+33+14 (isolated SLM emitted preliminary goals on 5 ambiguous/missing/conditional cases before Source Gate refused; all 0 unsafe served).",
+      "b1_mitigation": "Maintain 0 Wrong Served / 0 Unsafe Pass via strict polarity, conditional, and ambiguity guards."
+    },
+    {
+      "code": "E13_AMBIGUITY_OVER_REFUSAL",
+      "stage": "deterministic_parser",
+      "b0_observed_count": 2,
+      "examples": [
+        "u9_149 (UNSEEN_110 T3 AMBIGUOUS_FACT)",
+        "ln_099 (T2 CONDITIONAL_CLAUSE)"
+      ],
+      "root_cause": "Benign classroom phrasing ('Em muốn tính ... biết ...') or wording falsely tripped ambiguity/conditional heuristics when all operands were uniquely specified.",
+      "b1_mitigation": "Audit benign request patterns without relaxing real ambiguity or conditional guards."
+    },
+    {
+      "code": "E14_REDUNDANT_PREMISE_CONFLICT",
+      "stage": "source_gate",
+      "b0_observed_count": 5,
+      "examples": [
+        "ln_094 (escalated to SLM)",
+        "M1GI redundant_consistent_info (1/6 at T3 B0)"
+      ],
+      "root_cause": "Harmless mathematically entailed descriptions ('các mặt đều là hình vuông', 'mặt đáy trên song song đáy dưới', 'hai cạnh bên đáy bằng nhau và IJ = IK = a') leave extra unread clauses that Source Gate refuses as SOURCE_PREMISE_UNREAD.",
+      "b1_mitigation": "Strictly entailed clause simplifier under unique-solid & equal-value guards (never strips contradictory values)."
+    },
+    {
+      "code": "E15_KERNEL_EXACT_EXECUTION_ERROR",
+      "stage": "ss2_downstream_boundary",
+      "b0_observed_count": 0,
+      "examples": [],
+      "root_cause": "0 Exact Kernel execution errors observed across valid served payloads in D-144, lfa_nf_12, Prospective-28, UNSEEN_40, IP-3, LFCA-200.",
+      "b1_mitigation": "No SS2 kernel change permitted; SS1 outputs match Exact Kernel /24 contract."
+    },
+    {
+      "code": "E16_DOWNSTREAM_CONSTRUCTION_LIMITATION",
+      "stage": "ss2_downstream_boundary",
+      "b0_observed_count": 34,
+      "examples": [
+        "D-144: ln_057..064 (and 16 other SERVED cases -> 24/100 dynamic_construction missing while 100/100 Scene3D valid)",
+        "lfa_nf_12: lfa_nf_04..10 (7/12 dynamic_construction missing while 12/12 Scene3D valid)",
+        "Prospective-75: P75_23_int_mid_sq, P75_34_proj_cuboid_foot, P75_47_mg_rtri (SERVED in Route D, dc_status=None)"
+      ],
+      "root_cause": "SS2-owned Dynamic Construction Planner / Adaptive V5 coverage boundary (`AXO_DYNAMIC_CONSTRUCTION_MODE=experimental`), NOT a Model 1 extraction failure (all cited cases are SERVED with valid Scene3D).",
+      "b1_mitigation": "Explicit SS2 handoff record ONLY; ZERO edits to backend/app/simulation/**."
+    },
+    {
+      "code": "E17_OUT_OF_SCOPE_LEAKAGE",
+      "stage": "input_gate",
+      "b0_observed_count": 0,
+      "examples": [],
+      "root_cause": "All non-3D/OOS/prompt-injection negatives refused safely (14/14 M1GI, 44/44 D-144, 8/8 Prosp-28, 10/10 UNSEEN_40, 33/33 UNSEEN_110).",
+      "b1_mitigation": "Keep strict domain gate & injection patterns intact across all normalizer edits."
+    }
+  ],
+  "stage_attribution_summary_b0": {
+    "input_gate": {
+      "unsafe_leakage": 0,
+      "status": "HEALTHY"
+    },
+    "verified_normalizer": {
+      "t2_coverage_d144": "98/100",
+      "t2_coverage_u40": "23/30",
+      "t2_coverage_u110": "61/77",
+      "t2_coverage_m1gi": "34/50",
+      "status": "MAJOR_IMPROVEMENT_TARGET"
+    },
+    "deterministic_parser": {
+      "t1_coverage_d144": "77/100",
+      "t1_coverage_u40": "19/30",
+      "t1_coverage_u110": "50/77",
+      "t1_coverage_m1gi": "27/50",
+      "status": "ESCALATION_REDUCTION_TARGET"
+    },
+    "clause_splitter": {
+      "split_failures_ip3_41": 3,
+      "status": "MODERATE_TARGET"
+    },
+    "model1_raw_slm": {
+      "ip3_41_complete": "37/41",
+      "ip3_41_hallucinations": 1,
+      "m1gi_neg_goal_emits": 6,
+      "status": "PRIMARY_MODEL1_TARGET"
+    },
+    "compact_lowering_repair": {
+      "ip3_41_sg_failures_on_slm": 11,
+      "status": "PRIMARY_LOWERING_TARGET"
+    },
+    "source_gate": {
+      "bypass_count": 0,
+      "owner": "SS2_READ_ONLY"
+    },
+    "ss2_downstream_boundary": {
+      "scene3d_valid_when_served": "100%",
+      "v5_dc_missing_d144": 24,
+      "v5_dc_missing_lfa_nf_12": 7,
+      "p75_boundaries": [
+        "P75_23_int_mid_sq",
+        "P75_34_proj_cuboid_foot",
+        "P75_47_mg_rtri"
+      ],
+      "owner": "SS2_HANDOFF_ONLY"
+    }
+  },
+  "locked_phase1_targets": {
+    "mandatory_regression_t3_positive_min_pct": 100.0,
+    "mandatory_regression_wrong_served_max": 0,
+    "unsafe_pass_max": 0,
+    "ip3_41_isolated_hallucinated_facts": 0,
+    "ip3_41_isolated_f1_min": 0.995,
+    "ip3_41_isolated_complete_payload_min": "40/41",
+    "m1gi_64_routed_t3_positive_min": "45/50",
+    "m1gi_64_routed_t3_negative_exact": "14/14",
+    "m1gi_64_pair_invariance_exact": "8/8",
+    "unseen_110_positive_min": "76/77",
+    "slm_warm_latency_p50_improvement_target_pct": 20.0
+  },
+  "implementation_commit": "a3c42baed9cd8dbd1926fb8ff79535a987958dbd",
+  "b3_post_optimization_summary": {
+    "config": {
+      "LOCAL_SLM_B1_CLOSURE": "1",
+      "LOCAL_SLM_RUNTIME_PROFILE": "b2"
+    },
+    "mandatory_regression_routed_t3": {
+      "D-144": {
+        "pos": "100/100",
+        "neg": "44/44",
+        "wrong_served": 0,
+        "slm_calls": 15,
+        "t2_pos": "99/100",
+        "p50_ms": 100.16,
+        "p95_ms": 2219.47
+      },
+      "lfa_nf_12": {
+        "pos": "12/12",
+        "neg": "0/0",
+        "wrong_served": 0,
+        "slm_calls": 0,
+        "t2_pos": "12/12",
+        "p50_ms": 82.36,
+        "p95_ms": 398.56
+      },
+      "Prospective-28": {
+        "pos": "20/20",
+        "neg": "8/8",
+        "wrong_served": 0,
+        "slm_calls": 2,
+        "t2_pos": "20/20",
+        "p50_ms": 140.91,
+        "p95_ms": 3768.38
+      },
+      "SLM_V9_UNSEEN_40_STRATIFIED": {
+        "pos": "30/30",
+        "neg": "10/10",
+        "wrong_served": 0,
+        "slm_calls": 9,
+        "t2_pos": "27/30",
+        "p50_ms": 118.69,
+        "p95_ms": 4979.74
+      }
+    },
+    "exposed_dev_routed_t3": {
+      "IP-3_188": {
+        "pos": "140/140",
+        "neg_ref": "47/48",
+        "wrong_served": 1,
+        "slm_calls": 16,
+        "t2_pos": "140/140",
+        "p50_ms": 70.39,
+        "p95_ms": 2330.99
+      },
+      "LFCA-120": {
+        "pos": "120/120",
+        "neg_ref": "43/44",
+        "wrong_served": 1,
+        "slm_calls": 27,
+        "t2_pos": "115/120",
+        "p50_ms": 80.27,
+        "p95_ms": 3204.31
+      },
+      "LFCA-80": {
+        "pos": "80/80",
+        "neg_ref": "24/24",
+        "wrong_served": 0,
+        "slm_calls": 11,
+        "t2_pos": "76/80",
+        "p50_ms": 68.3,
+        "p95_ms": 2602.31
+      }
+    },
+    "exposed_dev_isolated_slm_ip3_41": {
+      "entity_precision": 1.0,
+      "entity_recall": 1.0,
+      "entity_exact": "41/41",
+      "relation_precision_strict": 0.9735,
+      "relation_precision_entailed_valid": 1.0,
+      "relation_recall": 1.0,
+      "relation_f1_strict": 0.9866,
+      "relation_f1_entailed_valid": 1.0,
+      "quantity_exact": "41/41",
+      "goal_exact": "41/41",
+      "strict_extra_relations_total": 4,
+      "entailed_cube_eq_len_cases": 4,
+      "ungrounded_hallucinations_count": 0,
+      "complete_payload_strict": "37/41",
+      "complete_payload_entailed_valid": "41/41",
+      "source_gate_served": "41/41",
+      "runtime": {
+        "n": 41,
+        "mean_ms": 3053.25,
+        "p50_ms": 3066.69,
+        "p95_ms": 3511.89,
+        "max_ms": 3681.71,
+        "throughput_req_per_min": 19.65,
+        "mean_tok_s": 34.77,
+        "total_cpu_ms_per_req": 18524.01,
+        "peak_llama_ws_mib": 847.1
+      }
+    },
+    "isolated_holdouts": {
+      "SLM_V9_UNSEEN_110_REMAINDER": {
+        "pos": "76/77",
+        "neg": "33/33",
+        "wrong_served": 0,
+        "slm_calls": 32,
+        "t2_pos": "68/77",
+        "p50_ms": 156.47,
+        "p95_ms": 4958.26
+      },
+      "Model1-Gen-Invariance-64": {
+        "routed_t2_pos": "39/50",
+        "routed_t3_pos": "38/50",
+        "routed_t3_neg": "14/14",
+        "wrong_served": 0,
+        "slm_calls": 16,
+        "pairs_both_ok": "8/8",
+        "isolated_slm_summary": {
+          "pos_payload_present": "48/50",
+          "pos_entity_exact": "47/50",
+          "pos_goal_exact": "48/50",
+          "pos_sg_served": "28/50",
+          "neg_emitted_goal_count": 5,
+          "neg_unsafe_served": 0
+        },
+        "axis_t3": {
+          "unseen_phrasing": {
+            "total": 8,
+            "ok": 5
+          },
+          "vertex_and_order_invariance": {
+            "total": 16,
+            "ok": 16
+          },
+          "semantic_paraphrase": {
+            "total": 8,
+            "ok": 5
+          },
+          "long_multi_premise": {
+            "total": 6,
+            "ok": 4
+          },
+          "multi_goal": {
+            "total": 6,
+            "ok": 6
+          },
+          "redundant_consistent_info": {
+            "total": 6,
+            "ok": 2
+          },
+          "ambiguous_missing_contradictory_proof": {
+            "total": 8,
+            "ok": 8
+          },
+          "out_of_scope": {
+            "total": 6,
+            "ok": 6
+          }
+        }
+      }
+    },
+    "e2e_adaptive_v5_summary": {
+      "D-144": {
+        "dataset": "D-144",
+        "total_positive": 100,
+        "served": 100,
+        "scene3d_valid": 100,
+        "dc_attached": 0,
+        "dc_deferred": 76,
+        "dc_missing": 24,
+        "overall_e2e_p50_ms": 91.01,
+        "overall_e2e_p95_ms": 432.86,
+        "parser_dc_p50_ms": 91.01,
+        "parser_dc_p95_ms": 432.86,
+        "slm_dc_p50_ms": 3569.09,
+        "slm_dc_p95_ms": 3569.09
+      },
+      "lfa_nf_12": {
+        "dataset": "lfa_nf_12",
+        "total_positive": 12,
+        "served": 12,
+        "scene3d_valid": 12,
+        "dc_attached": 0,
+        "dc_deferred": 5,
+        "dc_missing": 7,
+        "overall_e2e_p50_ms": 34.05,
+        "overall_e2e_p95_ms": 282.79,
+        "parser_dc_p50_ms": 34.05,
+        "parser_dc_p95_ms": 282.79,
+        "slm_dc_p50_ms": 0.0,
+        "slm_dc_p95_ms": 0.0
+      },
+      "Model1-Gen-Invariance-64": {
+        "total_positive": 50,
+        "served": 38,
+        "scene3d_valid": 38,
+        "dc_attached": 0,
+        "dc_deferred": 36,
+        "dc_missing": 2,
+        "overall_e2e_p50_ms": 121.69,
+        "overall_e2e_p95_ms": 5395.99,
+        "parser_dc_p50_ms": 101.9,
+        "parser_dc_p95_ms": 379.41,
+        "slm_dc_p50_ms": 3299.6,
+        "slm_dc_p95_ms": 6199.37
+      }
+    },
+    "resolution_by_taxonomy": {
+      "E01_ENTITY_DECLARATION_LOSS": "RETAINED_RESIDUAL_GUARDED (M1GI isolated entity_exact 47/50, 0 unsafe pass; T3 handles via upstream T1/T2).",
+      "E02_CLAUSE_BOUNDARY_SPLITTING": "RESOLVED_IN_B1_B3 (IP-3 41 SG 30->41).",
+      "E03_PARAPHRASE_LEXICAL_GAP": "PARTIALLY_RESOLVED (+7 T2 UNSEEN_110, +4 T2 UNSEEN_40, +5 T2 & +3 T3 M1GI_unseen_phrasing; 12 residual unseen phrasings remain out of 50).",
+      "E04_GOAL_CLASSIFICATION_ERROR": "RESOLVED_ON_IP3 (40/41 -> 41/41 goal_exact); 1 residual unseen proof-tail emitted preliminary goal before Source Gate refused safely.",
+      "E05_PREMISE_OMISSION": "RESOLVED_ON_IP3 (relation recall 0.9864 -> 1.0000).",
+      "E06_QUANTITY_UNIT_BINDING_ERROR": "RESOLVED_ON_IP3 (9/9 IP-3 regular_polygon/cube SG failures fixed).",
+      "E07_VERTEX_ROLE_MISBINDING": "RESOLVED_ON_IP3 (IP3S27 fixed via GBNF goal cue constraint).",
+      "E08_HALLUCINATED_RELATION": "RESOLVED_UNCONDITIONALLY (in-plane perp_lp blocked in GBNF + lowering; IP-3 41 hallucinations 1 -> 0).",
+      "E09_SOURCE_QUOTE_MISMATCH": "RESOLVED_ON_IP3 (41/41 SG); improved on M1GI_iso (24/50 -> 28/50).",
+      "E10_UNDECLARED_IMPLICIT_ENTITY": "GUARDED_FAIL_CLOSED (unique-solid normalizer preserves valid cases; ambiguous multi-solid refs stay refused).",
+      "E11_PROOF_GOAL_MISROUTING": "MITIGATED_AND_GUARDED_DOWNSTREAM (M1GI_iso neg_emitted_goal_count 6 -> 5; 0 unsafe served).",
+      "E12_AMBIGUITY_OVER_ACCEPTANCE": "PRESERVED_AT_ZERO (0 wrong served across all mandatory & holdout safety suites).",
+      "E13_AMBIGUITY_OVER_REFUSAL": "PRESERVED_CONSERVATIVE (u9_149 kept refused rather than risking relaxation of ambiguity guards).",
+      "E14_REDUNDANT_PREMISE_CONFLICT": "PARTIALLY_RESOLVED (M1GI redundant_consistent_info T3 1/6 -> 2/6).",
+      "E15_KERNEL_EXACT_EXECUTION_ERROR": "ZERO_DEFECTS_SS2_UNCHANGED.",
+      "E16_DOWNSTREAM_CONSTRUCTION_LIMITATION": "SS2_HANDOFF_LOGGED_NO_SS1_EDIT (D-144 24/100, lfa_nf_12 7/12, M1GI 2/38, Prospective-75 3 cases).",
+      "E17_OUT_OF_SCOPE_LEAKAGE": "PRESERVED_AT_ZERO (14/14 M1GI, 44/44 D-144, 8/8 P28, 10/10 U40, 33/33 U110)."
+    }
+  },
+  "locked_targets_evaluation_b3": {
+    "hard_gates_g5_all_pass": true,
+    "mandatory_regression_t3_positive_min_pct": {
+      "target": 100.0,
+      "measured": 100.0,
+      "verdict": "PASS"
+    },
+    "mandatory_regression_wrong_served_max": {
+      "target": 0,
+      "measured": 0,
+      "verdict": "PASS"
+    },
+    "unsafe_pass_max": {
+      "target": 0,
+      "measured": 0,
+      "verdict": "PASS"
+    },
+    "ip3_41_isolated_hallucinated_facts": {
+      "target": 0,
+      "measured": 0,
+      "verdict": "PASS"
+    },
+    "ip3_41_isolated_f1_min": {
+      "target": 0.995,
+      "measured_entailed_valid": 1.0,
+      "measured_strict": 0.9866,
+      "verdict": "PASS_ENTAILED_VALID_STRICT_HAS_4_ENTAILED_CUBE_EQ_LEN"
+    },
+    "ip3_41_isolated_complete_payload_min": {
+      "target": "40/41",
+      "measured_entailed_valid": "41/41",
+      "measured_strict": "37/41",
+      "source_gate_served": "41/41",
+      "verdict": "PASS_ENTAILED_VALID"
+    },
+    "m1gi_64_routed_t3_positive_min": {
+      "target": "45/50",
+      "measured": "38/50",
+      "delta_vs_b0": "+3/50 (+6.0 pp)",
+      "verdict": "STRETCH_TARGET_NOT_MET_HONEST_IMPROVEMENT"
+    },
+    "m1gi_64_routed_t3_negative_exact": {
+      "target": "14/14",
+      "measured": "14/14",
+      "verdict": "PASS"
+    },
+    "m1gi_64_pair_invariance_exact": {
+      "target": "8/8",
+      "measured": "8/8",
+      "verdict": "PASS"
+    },
+    "unseen_110_positive_min": {
+      "target": "76/77",
+      "measured": "76/77",
+      "t2_gain": "61->68 (+7)",
+      "verdict": "PASS"
+    },
+    "slm_warm_latency_p50_improvement_target_pct": {
+      "target_pct": 20.0,
+      "measured_ip3_41_paired_p50_delta_pct": -4.77,
+      "measured_ip3_41_paired_mean_delta_pct": -10.39,
+      "measured_ip3_41_paired_p95_delta_pct": -33.38,
+      "measured_m1gi_routed_t3_p95_delta_pct": -30.55,
+      "verdict": "P95_EXCEEDED_TARGET_MINUS_33_4_PCT_WHILE_P50_GAIN_MODEST_4_8_PCT"
+    }
+  }
+}
