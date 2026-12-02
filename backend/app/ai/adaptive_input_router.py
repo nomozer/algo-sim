@@ -1835,6 +1835,7 @@ def route_text_input_local_slm(
         compute_model1_semantic_fingerprint,
         resolve_default_local_route_deadline_s,
         resolve_local_slm_model_spec,
+        resolve_p2_closure_enabled,
     )
     from app.ai.slm_verified_normalizer import detect_ambiguous_typos, normalize_for_slm_grounding
 
@@ -1958,21 +1959,39 @@ def route_text_input_local_slm(
         if eff_strategy in ("minimal_ops", "direct_wire")
         else _should_escalate_to_compact_slm(det, cleaned_input)
     )
+    p2_ambig_check = bool(
+        resolve_p2_closure_enabled()
+        and is_v9_closure
+        and use_verified_normalizer is not False
+        and det.status == "REFUSED"
+        and det_refusal_code == "AMBIGUOUS_FACT"
+        and not need_slm
+    )
     maybe_v4_recoverable = bool(
         is_v9_closure
         and use_verified_normalizer is not False
         and det.status == "REFUSED"
-        and det_refusal_code in _NORMALIZER_RECOVERABLE_GATE_CODES
+        and (det_refusal_code in _NORMALIZER_RECOVERABLE_GATE_CODES or p2_ambig_check)
     )
     if not need_slm and not maybe_v4_recoverable:
         return det
 
     if is_v9_closure and use_verified_normalizer is not False:
         v3_norm = normalize_for_slm_grounding(problem_text or "", normalizer_version=eff_norm_ver)
+    if p2_ambig_check:
+        has_entailed_cleanup = bool(
+            v3_norm is not None
+            and v3_norm.changed
+            and any(getattr(st, "scope", None) == "ENTAILED_REDUNDANT" for st in getattr(v3_norm, "steps", ()))
+        )
+        if not has_entailed_cleanup:
+            return det
     recoverable_via_v4 = bool(maybe_v4_recoverable and v3_norm is not None and v3_norm.changed)
     if not need_slm and not recoverable_via_v4:
         return det
 
+    precomp_local_res: LocalParseResult | None = det.local_parse_result
+    precomp_local_text: str = cleaned_input
     if is_v9_closure and v3_norm is not None and v3_norm.changed and v3_norm.canonical_text != cleaned_input:
         ok_src_v3, err_src_v3 = _verify_canonical_against_original_source(problem_text, v3_norm)
         if not ok_src_v3:
@@ -2028,6 +2047,9 @@ def route_text_input_local_slm(
             policy=eff_policy,
             timeout_seconds=max(0.05, deadline_at - time.perf_counter()),
         )
+        if det_v3.local_parse_result is not None:
+            precomp_local_res = det_v3.local_parse_result
+            precomp_local_text = v3_norm.canonical_text
         if det_v3.telemetry.chosen_route != "FAIL_CLOSED_LIVE_AI_DISABLED" and not _should_escalate_to_compact_slm(det_v3, v3_norm.canonical_text):
             if det_v3.status == "SERVED":
                 ok_det_v3, err_det_v3 = _verify_canonical_against_original_source(problem_text, v3_norm, det_v3)
@@ -2093,6 +2115,7 @@ def route_text_input_local_slm(
             timeout_s=rem_for_slm,
             deadline_monotonic=deadline_at,
             precomputed_norm=v3_norm if is_v9_closure else None,
+            precomputed_local_res=precomp_local_res if (precomp_local_res is not None and norm_text == precomp_local_text) else None,
         )
     except LocalSlmRuntimeError as exc:
         total_ms = (time.perf_counter() - t0) * 1000.0 + previous_vision_ms

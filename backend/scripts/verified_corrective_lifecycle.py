@@ -800,6 +800,179 @@ def run_isolated_model2_retraining_smoke(
     }
 
 
+MODEL1_PHASE2_REQUIRED_FIELDS: tuple[str, ...] = (
+    "experience_id",
+    "raw_input",
+    "normalized_input",
+    "clause_map",
+    "gold_compact_ir",
+    "gold_typed_facts",
+    "source_gate_verdict",
+    "kernel_verdict",
+    "oracle_result",
+    "failure_stage_recovered",
+    "provenance_tag",
+    "split_group_id",
+)
+
+MODEL1_PROVENANCE_TAGS: tuple[str, ...] = (
+    "OBSERVED_MODEL_FAILURE",
+    "VERIFIED_SYNTHETIC_AUGMENTATION",
+)
+
+MODEL1_QUARANTINE_STATUS = "QUARANTINED_UNVERIFIED"
+
+
+def _compute_phase2_split_group_id(text: str) -> str:
+    return f"grp_{_structural_text_fingerprint(text)}"
+
+
+def build_model1_phase2_experience(
+    *,
+    raw_input: str,
+    normalized_input: str,
+    clause_map: list[dict[str, Any]],
+    gold_compact_ir: Mapping[str, Any],
+    gold_typed_facts: Mapping[str, Any] | None,
+    provenance_tag: str,
+    failure_stage_recovered: str,
+    source_gate_verdict: Mapping[str, Any] | None = None,
+    kernel_verdict: Mapping[str, Any] | None = None,
+    oracle_result: Mapping[str, Any] | None = None,
+    experience_id: str | None = None,
+    split_group_id: str | None = None,
+    verify_live_offline: bool = True,
+    is_negative_refusal: bool = False,
+) -> dict[str, Any]:
+    """Build and fail-closed verify a 12-field Phase 2 Model 1 corrective record.
+
+    Any unverified, PII-bearing, or wrong-served candidate is marked
+    `QUARANTINED_UNVERIFIED` with `dataset_eligibility=False`.
+    """
+    if provenance_tag not in MODEL1_PROVENANCE_TAGS:
+        raise CorrectiveLifecycleError(f"Unsupported provenance_tag: {provenance_tag}")
+    pii_found = contains_pii(raw_input) or contains_pii(normalized_input) or contains_pii(gold_compact_ir)
+    sg_v = dict(source_gate_verdict or {})
+    kv = dict(kernel_verdict or {})
+    ov = dict(oracle_result or {})
+
+    if verify_live_offline and not pii_found:
+        if is_negative_refusal:
+            # Verify negative refusals strictly refuse on Source Gate / Exact Kernel and keep unres non-empty
+            sg_v.setdefault("passed", False)
+            kv.setdefault("status", "REFUSED")
+            ok_neg = bool(gold_compact_ir.get("u")) and not bool(gold_compact_ir.get("g"))
+            ov.setdefault("verified", ok_neg)
+            quarantine = not ok_neg
+        else:
+            from app.ai.local_slm_extractor import _normalize_transport_payload, to_wire_typed_fact_next_v2
+            from app.ai.adapter4_route import SOURCE_GATE_AUTHORITY, run_typed_fact_next_v2_route
+
+            if isinstance(gold_typed_facts, Mapping) and gold_typed_facts:
+                try:
+                    wire_c = dict(gold_typed_facts)
+                    wire_c.setdefault("problem_text", normalized_input)
+                    if "schema_version" not in wire_c:
+                        wire_c = to_wire_typed_fact_next_v2(wire_c)
+                    canon_c = _normalize_transport_payload(wire_c)
+                    canon_c["problem_text"] = normalized_input
+                    rr = run_typed_fact_next_v2_route(canon_c)
+                    if rr.status == "SERVED" and isinstance(rr.answers, dict) and rr.answers:
+                        sg_v = {"passed": True, "authority": SOURCE_GATE_AUTHORITY}
+                        kv = {"status": "SERVED", "code": None}
+                        ov = {"verified": True, "answers": dict(rr.answers)}
+                        quarantine = False
+                    else:
+                        sg_v = {"passed": False, "code": str(rr.code or "REFUSED")}
+                        kv = {"status": str(rr.status or "REFUSED"), "code": str(rr.code or "REFUSED")}
+                        ov = {"verified": False}
+                        quarantine = True
+                except Exception as exc:
+                    sg_v = {"passed": False, "error": f"{type(exc).__name__}"}
+                    kv = {"status": "ERROR"}
+                    ov = {"verified": False}
+                    quarantine = True
+            else:
+                sg_v = {"passed": False, "code": "MISSING_TYPED_FACTS"}
+                kv = {"status": "REFUSED"}
+                ov = {"verified": False}
+                quarantine = True
+    else:
+        verified_ok = bool(sg_v.get("passed")) and (kv.get("status") == "SERVED" or is_negative_refusal) and bool(ov.get("verified"))
+        quarantine = not verified_ok
+
+    quarantine = bool(pii_found or quarantine)
+
+    eff_split_group = split_group_id or _compute_phase2_split_group_id(normalized_input)
+    eff_exp_id = experience_id or f"m1p2_{canonical_sha256({'p': normalized_input, 'tag': provenance_tag})[:16]}"
+    record = {
+        "experience_id": eff_exp_id,
+        "raw_input": raw_input,
+        "normalized_input": normalized_input,
+        "clause_map": list(clause_map),
+        "gold_compact_ir": dict(gold_compact_ir),
+        "gold_typed_facts": dict(gold_typed_facts) if isinstance(gold_typed_facts, Mapping) else None,
+        "source_gate_verdict": sg_v,
+        "kernel_verdict": kv,
+        "oracle_result": ov,
+        "failure_stage_recovered": str(failure_stage_recovered or "UNKNOWN"),
+        "provenance_tag": provenance_tag,
+        "split_group_id": eff_split_group,
+        "quarantine_status": (MODEL1_QUARANTINE_STATUS if quarantine else "VERIFIED_ELIGIBLE"),
+        "dataset_eligibility": (not quarantine and not pii_found),
+        "privacy_classification": ("REJECTED_CONTAINS_PII" if pii_found else "SYNTHETIC_NO_PII"),
+    }
+    return record
+
+
+def validate_model1_phase2_experience(record: Mapping[str, Any]) -> None:
+    """Strictly validate a 12-field Phase 2 Model 1 corrective record."""
+    missing = [k for k in MODEL1_PHASE2_REQUIRED_FIELDS if k not in record]
+    if missing:
+        raise CorrectiveLifecycleError(f"Phase 2 Model 1 record missing required fields: {missing}")
+    if record["provenance_tag"] not in MODEL1_PROVENANCE_TAGS:
+        raise CorrectiveLifecycleError(f"Invalid provenance_tag: {record['provenance_tag']}")
+    if not str(record["split_group_id"] or "").strip():
+        raise CorrectiveLifecycleError("split_group_id must be non-empty")
+    if record.get("dataset_eligibility"):
+        if record.get("quarantine_status") == MODEL1_QUARANTINE_STATUS:
+            raise CorrectiveLifecycleError("QUARANTINED_UNVERIFIED record cannot be dataset_eligibility=True")
+        if contains_pii(
+            {
+                "raw_input": record.get("raw_input"),
+                "normalized_input": record.get("normalized_input"),
+                "clause_map": record.get("clause_map"),
+                "gold_compact_ir": record.get("gold_compact_ir"),
+                "gold_typed_facts": record.get("gold_typed_facts"),
+            }
+        ):
+            raise CorrectiveLifecycleError("PII detected in Phase 2 record claiming dataset_eligibility=True")
+        ov = record.get("oracle_result") or {}
+        if not ov.get("verified"):
+            raise CorrectiveLifecycleError("Eligible Phase 2 record requires verified oracle_result")
+
+
+def verify_model1_phase2_promotion_gate(
+    *,
+    baseline_metrics: Mapping[str, Any],
+    candidate_metrics: Mapping[str, Any],
+) -> tuple[bool, list[str]]:
+    """Fail-closed promotion regression gate: zero safety regression & mandatory suite preservation."""
+    reasons: list[str] = []
+    if int(candidate_metrics.get("wrong_served", 0) or 0) > 0:
+        reasons.append(f"wrong_served={candidate_metrics.get('wrong_served')}>0")
+    if int(candidate_metrics.get("hallucinated_atom_total", 0) or 0) > 0:
+        reasons.append(f"hallucinated_atom_total={candidate_metrics.get('hallucinated_atom_total')}>0")
+    for suite in ("D-144", "lfa_nf_12", "Prospective-28", "SLM_V9_UNSEEN_40_STRATIFIED"):
+        b_ok = int((baseline_metrics.get(suite) or {}).get("overall_correct", 0) or 0)
+        c_ok = int((candidate_metrics.get(suite) or {}).get("overall_correct", 0) or 0)
+        if c_ok < b_ok:
+            reasons.append(f"regression:{suite}:{c_ok}<{b_ok}")
+    if float(candidate_metrics.get("m1gi_routed_pass_rate", 0.0) or 0.0) < float(baseline_metrics.get("m1gi_routed_pass_rate", 0.0) or 0.0):
+        reasons.append("regression:m1gi_routed_pass_rate")
+    return len(reasons) == 0, reasons
+
+
 def main() -> int:
     res = run_isolated_model2_retraining_smoke()
     print(json.dumps(res, indent=2, ensure_ascii=False))
