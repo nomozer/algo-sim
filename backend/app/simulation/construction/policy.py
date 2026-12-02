@@ -2159,6 +2159,9 @@ class PolicyGuide:
     total_ms: float = 0.0
     # Search-controller options (default = V2 behaviour: guide the whole search).
     first_plan_only: bool = False  # after the first verified plan, alternatives are searched in M0 order
+    goal_scoped_first_plan_only: bool = False  # stop guiding after Plan 1 only for single-goal problems (len(goals) == 1)
+    rekey_frontier_on_stop: bool = True  # when guidance stops, re-key existing frontier entries back to M0 priorities
+    post_first_plan_max_calls: int | None = None  # optional cap on post-Plan-1 policy calls before switching to M0
     stall_expansions: int | None = None  # no verified plan after N expansions ⇒ continue the SAME search in M0 order
     warmup_m0_expansions: int = 0  # M0-first k-escalation: 0 policy overhead on first k expansions; guides >= k+1 if unsolved
     share_operator_results: bool = False  # the M0 re-run after an exhausted guided search reuses its operator memo
@@ -2214,9 +2217,22 @@ class PolicyGuide:
                 return False
         return True
 
-    def switch_reason(self, expanded_states: int, solutions: int) -> str | None:
-        if self.first_plan_only and solutions >= 1:
+    def switch_reason(
+        self,
+        expanded_states: int,
+        solutions: int,
+        *,
+        goal_count: int | None = None,
+        post_first_plan_calls: int = 0,
+    ) -> str | None:
+        if (self.first_plan_only or (self.goal_scoped_first_plan_only and goal_count == 1)) and solutions >= 1:
             return "SWITCH_TO_M0_AFTER_FIRST_PLAN"
+        if (
+            self.post_first_plan_max_calls is not None
+            and solutions >= 1
+            and post_first_plan_calls >= self.post_first_plan_max_calls
+        ):
+            return "SWITCH_TO_M0_POST_PLAN_BUDGET"
         if self.stall_expansions is not None and solutions == 0 and expanded_states >= self.stall_expansions:
             return "SWITCH_TO_M0_ON_STALL"
         return None
@@ -2459,6 +2475,9 @@ class PolicyGuide:
             "model_id": getattr(self.policy, "model_id", type(self.policy).__name__),
             "beta": self.beta,
             "first_plan_only": self.first_plan_only,
+            "goal_scoped_first_plan_only": self.goal_scoped_first_plan_only,
+            "rekey_frontier_on_stop": self.rekey_frontier_on_stop,
+            "post_first_plan_max_calls": self.post_first_plan_max_calls,
             "stall_expansions": self.stall_expansions,
             "warmup_m0_expansions": self.warmup_m0_expansions,
             "fast_linear_scoring": self.fast_linear_scoring,

@@ -2485,13 +2485,31 @@ class DynamicConstructionPlanner:
 
             if policy_guide is not None and not guidance_rekeyed:
                 switch = getattr(policy_guide, "switch_reason", None)
-                why = switch(expanded_states, len(collected_solutions)) if switch is not None else None
+                post_p1_calls = (
+                    max(0, policy_guide.calls - first_plan_policy_calls)
+                    if first_plan_policy_calls is not None
+                    else 0
+                )
+                if switch is not None:
+                    try:
+                        why = switch(
+                            expanded_states,
+                            len(collected_solutions),
+                            goal_count=len(goals),
+                            post_first_plan_calls=post_p1_calls,
+                        )
+                    except TypeError:
+                        why = switch(expanded_states, len(collected_solutions))
+                else:
+                    why = None
                 if why is not None and policy_guide.disabled_reason is None:
                     policy_guide.disabled_reason = why
                 if policy_guide.disabled_reason is not None:
-                    # Guidance is off from here on: re-key the frontier to plain M0 priorities.
-                    frontier = [(st.cost + _compute_heuristic(st, goals), d, s, sg, st) for _, d, s, sg, st in frontier]
-                    heapq.heapify(frontier)
+                    if bool(getattr(policy_guide, "rekey_frontier_on_stop", True)):
+                        # Guidance is off from here on: re-key the frontier to plain M0 priorities.
+                        frontier = [(st.cost + _compute_heuristic(st, goals), d, s, sg, st) for _, d, s, sg, st in frontier]
+                        heapq.heapify(frontier)
+                        path_nll.clear()
                     guidance_rekeyed = True
 
             if cfg.enable_phase_profiling:
