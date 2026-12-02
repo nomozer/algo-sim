@@ -142,7 +142,7 @@ def _set_arm_env(arm: str) -> str:
     os.environ["AXO_MODEL2_POLICY_SHA256"] = V5_SHA256
     if arm == "Arm_B_V5_Full":
         os.environ["AXO_MODEL2_POLICY_FIRST_PLAN_ONLY"] = "0"
-        os.environ.pop("AXO_MODEL2_POLICY_STALL_EXPANSIONS", None)
+        os.environ["AXO_MODEL2_POLICY_STALL_EXPANSIONS"] = "0"
         os.environ["AXO_MODEL2_POLICY_SHARE_OPERATOR_RESULTS"] = "0"
     elif arm == "Arm_C_Runtime_Adaptive_V5":
         os.environ["AXO_MODEL2_POLICY_FIRST_PLAN_ONLY"] = "1"
@@ -154,27 +154,43 @@ def _set_arm_env(arm: str) -> str:
 
 
 def _verify_unconfigured_fail_closed(sample_case: dict[str, Any]) -> dict[str, Any]:
-    for k in ("AXO_MODEL2_POLICY_PATH", "AXO_MODEL2_POLICY_SHA256"):
-        os.environ.pop(k, None)
     os.environ["AXO_MODEL2_ADVISOR_MODE"] = "trained_policy"
+    os.environ["AXO_MODEL2_POLICY_PATH"] = ""
+    os.environ.pop("AXO_MODEL2_POLICY_SHA256", None)
     dp = DynamicConstructionPlanner(mode="v2")
     fr = sample_case["frame"]
     goals = sample_case["goal_specs"]
     res_unconf = plan_for_advisor_mode(dp, effective_advisor_mode("trained_policy"), frame=fr, goal_specs=goals, budget=SearchBudget(max_plans=3))
     m2 = res_unconf.telemetry.get("model2_policy") or {}
     res_m0 = plan_for_advisor_mode(dp, effective_advisor_mode("off"), frame=fr, goal_specs=goals, budget=SearchBudget(max_plans=3))
+
+    os.environ["AXO_MODEL2_POLICY_PATH"] = str(V5_ABS_PATH)
+    os.environ["AXO_MODEL2_POLICY_SHA256"] = "0" * 64
+    res_bad_sha = plan_for_advisor_mode(dp, effective_advisor_mode("trained_policy"), frame=fr, goal_specs=goals, budget=SearchBudget(max_plans=3))
+    m2_bad = res_bad_sha.telemetry.get("model2_policy") or {}
+
     return {
         "case_id": sample_case["case_id"],
         "status": res_unconf.status,
         "loaded": m2.get("loaded"),
         "load_failure": m2.get("load_failure"),
+        "bad_sha_loaded": m2_bad.get("loaded"),
+        "bad_sha_load_failure": m2_bad.get("load_failure"),
         "safe_m0_fallback_matched": (
             res_unconf.status == "GOAL_VERIFIED"
             and res_unconf.best_plan is not None
             and res_m0.best_plan is not None
             and res_unconf.best_plan.answers == res_m0.best_plan.answers
+            and res_bad_sha.status == "GOAL_VERIFIED"
+            and res_bad_sha.best_plan is not None
+            and res_bad_sha.best_plan.answers == res_m0.best_plan.answers
         ),
-        "verified": m2.get("loaded") is False and m2.get("load_failure") == "MODEL_ARTIFACT_NOT_CONFIGURED",
+        "verified": (
+            m2.get("loaded") is False
+            and m2.get("load_failure") == "MODEL_ARTIFACT_NOT_CONFIGURED"
+            and m2_bad.get("loaded") is False
+            and m2_bad.get("load_failure") == "CHECKSUM_MISMATCH"
+        ),
     }
 
 
@@ -545,8 +561,22 @@ def _load_bridged_text_items() -> tuple[list[dict[str, Any]], list[dict[str, Any
             bridge_skipped.append({"suite": src, "case_id": cid, "reason": "NO_LOCAL_PAYLOAD"})
             continue
         br = bridge_verified_facts_to_construction_input(case_id=cid, problem_text=txt_for_bridge, raw_facts_payload=facts)
+        fact_quotes = [
+            {"id": ft.get("id"), "kind": ft.get("kind"), "quotes": ft.get("quotes") or ([ft.get("quote")] if ft.get("quote") else [])}
+            for ft in (facts.get("facts") or facts.get("premises") or [])
+            if isinstance(ft, dict)
+        ]
+        prov_rec = {
+            "raw_source": prompt,
+            "normalized_source": norm_src if isinstance(norm_src, str) and norm_src.strip() else None,
+            "verified_facts_schema": facts.get("schema") or facts.get("schema_version") if isinstance(facts, dict) else None,
+            "source_quote": fact_quotes,
+            "provenance": norm_prov if isinstance(norm_prov, dict) else None,
+            "bridge_contract": getattr(br, "bridge_version", "verified-typed-facts-bridge/1"),
+            "actual_planner_input": txt_for_bridge,
+        }
         if not br.accepted or br.frame is None or not br.goal_specs:
-            bridge_skipped.append({"suite": src, "case_id": cid, "reason": f"BRIDGE_{br.source_gate_code}"})
+            bridge_skipped.append({"suite": src, "case_id": cid, "reason": f"BRIDGE_{br.source_gate_code}", "provenance_record": prov_rec})
             continue
         items.append({
             "suite_tag": src,
@@ -557,6 +587,7 @@ def _load_bridged_text_items() -> tuple[list[dict[str, Any]], list[dict[str, Any
             "goal_specs": br.goal_specs,
             "oracle_answers": exp,
             "min_expected_plans": 1,
+            "provenance_record": prov_rec,
         })
     LSR.shutdown_global_local_slm_runtimes()
     return items, bridge_skipped
@@ -778,6 +809,25 @@ def main(argv: list[str] | None = None) -> int:
         },
         "v5_pin": {"path": f"backend/{V5_REL_PATH}", "sha256": V5_SHA256},
     }
+
+    if args.out_dir is not None:
+        prov_rows = [
+            {
+                "suite_tag": it.get("suite_tag"),
+                "case_id": it.get("case_id"),
+                "category": it.get("category"),
+                "provenance_record": it.get("provenance_record"),
+            }
+            for it in bridged_items
+        ]
+        per_case_doc = {
+            "schema_version": "axo-model2-per-case-diagnostics/1",
+            "generated_at_utc": now_utc,
+            "bridged_provenance": prov_rows,
+            "bridge_skipped": bridge_skipped,
+            "raw_results": raw_results,
+        }
+        (out_dir / "PER_CASE_DIAGNOSTICS.json").write_text(json.dumps(per_case_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 
     (out_dir / OUT_EVAL.name).write_text(json.dumps(eval_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     (out_dir / OUT_MULTI.name).write_text(json.dumps(multi_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")

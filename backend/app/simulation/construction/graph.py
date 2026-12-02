@@ -1086,12 +1086,20 @@ def _friendly_learner_text(
         return _normalize_vi_math_prose(f"Xác định trọng tâm {sym(out)} của tam giác {pts3} (giao điểm các đường trung tuyến).")
 
     if op_id == "op.triangle_circumcenter":
+        out = out_objs[0] if out_objs else ""
+        out_sym = sym(out)
+        pts3 = "".join(sym(x) for x in in_ids[:3])
         hinted = _safe_hint()
         if hinted and "tam giác đáy" not in hinted:
+            if out_sym and not MACHINE_ID_RE.search(out_sym):
+                if out_sym in hinted:
+                    return hinted
+                if hinted.startswith("Xác định tâm đường tròn"):
+                    rewritten = hinted.replace("Xác định tâm đường tròn", f"Xác định {out_sym} là tâm đường tròn", 1)
+                    return _normalize_vi_math_prose(rewritten)
+                return _normalize_vi_math_prose(f"Xác định {out_sym}: {hinted}")
             return hinted
-        pts3 = "".join(sym(x) for x in in_ids[:3])
-        out = out_objs[0] if out_objs else ""
-        return _normalize_vi_math_prose(f"Xác định {sym(out)} là tâm đường tròn ngoại tiếp chứa {pts3} để làm chân trục ngoại tiếp.")
+        return _normalize_vi_math_prose(f"Xác định {out_sym} là tâm đường tròn ngoại tiếp chứa {pts3} để làm chân trục ngoại tiếp.")
 
     if op_id == "op.triangle_orthocenter":
         pts3 = "".join(sym(x) for x in in_ids[:3])
@@ -1227,9 +1235,27 @@ def _friendly_learner_text(
         p1 = inputs_dict.get("plane1") or (in_ids[0] if len(in_ids) > 0 else "")
         p2 = inputs_dict.get("plane2") or (in_ids[1] if len(in_ids) > 1 else "")
         edge = inputs_dict.get("edge") or (in_ids[2] if len(in_ids) > 2 else "")
+        out_syms: list[str] = []
+        for oid in out_objs:
+            s_out = sym(oid)
+            if s_out and not MACHINE_ID_RE.search(s_out) and s_out not in out_syms:
+                out_syms.append(s_out)
+        out_clause = (
+            f"tia {out_syms[0]} và mặt phẳng góc nhị diện {out_syms[1]}"
+            if len(out_syms) >= 2
+            else (out_syms[0] if out_syms else "hai tia vuông góc")
+        )
         vtx = (ctx.get("params") or {}).get("vertex") or inputs_dict.get("vertex")
         if isinstance(vtx, str) and (allowed_ids is None or vtx in allowed_ids):
+            if out_syms:
+                return _normalize_vi_math_prose(
+                    f"Tại điểm {sym(vtx)} thuộc giao tuyến {sym(edge)}, dựng {out_clause} (hai tia cùng vuông góc với {sym(edge)} trong {sym(p1)} và {sym(p2)}) để xác định góc phẳng nhị diện."
+                )
             return _normalize_vi_math_prose(f"Tại điểm {sym(vtx)} thuộc giao tuyến {sym(edge)}, dựng hai tia vuông góc với {sym(edge)} nằm trong {sym(p1)} và {sym(p2)} để xác định góc phẳng nhị diện.")
+        if out_syms:
+            return _normalize_vi_math_prose(
+                f"Dựng {out_clause} từ hai tia trong {sym(p1)} và {sym(p2)} cùng vuông góc với giao tuyến {sym(edge)} để xác định góc phẳng nhị diện."
+            )
         return _normalize_vi_math_prose(f"Dựng hai tia trong {sym(p1)} và {sym(p2)} cùng vuông góc với giao tuyến {sym(edge)} để xác định góc phẳng nhị diện.")
 
     if op_id == "op.deduce_line_perp_plane_two_lines":

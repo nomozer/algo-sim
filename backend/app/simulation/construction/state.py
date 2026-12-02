@@ -296,6 +296,7 @@ def build_initial_frame(
     chart_premises: list[dict[str, Any]],
     pending_constructions: list[PendingConstruction] | None = None,
     typed_fact_next_payload: dict[str, Any] | None = None,
+    layout_premises: list[dict[str, Any]] | None = None,
     length_unit: str = "a",
 ) -> InitialGeometryFrame:
     """Build exact `InitialGeometryFrame` strictly from premise facts via `engine.dung_tu_loi_goi` (zero goal leakage)."""
@@ -361,7 +362,8 @@ def build_initial_frame(
                 error_detail=str(exc),
             )
     else:
-        facts_list = [dict(solid_spec_to_typed_fact(solid_spec)), *chart_premises]
+        eff_layout = layout_premises if layout_premises is not None else chart_premises
+        facts_list = [dict(solid_spec_to_typed_fact(solid_spec)), *eff_layout]
         p_txt = problem_text.strip() or (". ".join(dict.fromkeys(str(q) for f in facts_list for q in (f.get("quotes") or ()) if q)) + ".")
         try:
             kh = planner.lap_ke_hoach({"schema": "typed-facts/2", "facts": facts_list}, p_txt)
@@ -435,8 +437,8 @@ def build_initial_frame(
             error_detail=str(exc),
         )
 
-    pts: dict[str, E.Point3] = {k: E.Vec3(Fraction(v[0]), Fraction(v[1]), Fraction(v[2])) for k, v in kq.points.items()}
-    metric_err = _check_explicit_edge_contradictions(chart_premises, pts, chart_m)
+    pts_all: dict[str, E.Point3] = {k: E.Vec3(Fraction(v[0]), Fraction(v[1]), Fraction(v[2])) for k, v in kq.points.items()}
+    metric_err = _check_explicit_edge_contradictions(chart_premises, pts_all, chart_m)
     if metric_err is not None:
         return InitialGeometryFrame(
             case_id=case_id,
@@ -444,7 +446,7 @@ def build_initial_frame(
             length_unit=kq.length_unit or length_unit,
             chart_metric=chart_m,
             chart_metric_strs=tuple(tuple(_fmt_frac(x) for x in r) for r in chart_m.g),
-            points=pts,
+            points=pts_all,
             lines={},
             segments={},
             planes={},
@@ -456,7 +458,19 @@ def build_initial_frame(
             error_detail=metric_err[1],
         )
 
-    poly, edges, faces = _extract_solid_polyhedron(solid_spec, pts)
+    solid_vert_set: set[str] = set()
+    if solid_spec.get("apex"):
+        solid_vert_set.add(str(solid_spec["apex"]))
+    solid_vert_set.update(str(v) for v in (solid_spec.get("base_vertices") or ()))
+    solid_vert_set.update(str(v) for v in (solid_spec.get("top_vertices") or ()))
+    pending_point_outs = {
+        p.output_label
+        for p in pending
+        if p.output_label and p.operator_id not in ("op.line_through_points", "op.plane_through_three_points", "op.plane_through_point_parallel_plane", "op.plane_through_point_perp_line", "op.plane_through_point_parallel_two_lines")
+    }
+    pts: dict[str, E.Point3] = {k: v for k, v in pts_all.items() if k in solid_vert_set or k not in pending_point_outs}
+
+    poly, edges, faces = _extract_solid_polyhedron(solid_spec, pts_all)
     segs: dict[str, E.Segment3] = {}
     lines: dict[str, E.Line3] = {}
     planes: dict[str, E.Plane3] = {}
@@ -547,6 +561,18 @@ def build_initial_frame(
                         ln2 = E.Line3.through(pts[pb[0]], pts[pb[1]])
                         if M.dot(ln.direction, ln2.direction) == 0:
                             rels.append(("perp_lines", (lk, canonical_line_key(ln2)), True))
+            elif p.get("kind") == "projection":
+                src = p.get("point")
+                img = p.get("at")
+                pl_pts = p.get("points") or ()
+                if src in pts and img in pts and len(pl_pts) >= 3 and all(x in pts for x in pl_pts[:3]) and src != img:
+                    pl = E.Plane3.through(pts[pl_pts[0]], pts[pl_pts[1]], pts[pl_pts[2]])
+                    diff = pts[src] - pts[img]
+                    if pl.signed_eval(pts[img]) == 0 and pl.signed_eval(pts[src]) != 0 and not diff.is_zero() and M.plane_covector(diff).cross(pl.normal).is_zero():
+                        plk = canonical_plane_key(pl)
+                        ln_si = E.Line3.through(pts[src], pts[img])
+                        rels.append(("perp_line_plane", (canonical_line_key(ln_si), plk), False))
+                        rels.append(("perp_point_plane_witness", (canonical_point_key(pts[src]), plk, canonical_point_key(pts[img])), False))
 
     return InitialGeometryFrame(
         case_id=case_id,
@@ -843,6 +869,23 @@ def materialize_proof_graph_from_state(
         for rel, nid in state.relation_node_ids.items():
             if all(part in witness_keys for part in rel[1]):
                 dep_ids.append(nid)
+        operand_obj_ids: list[str] = []
+
+        def _walk_operands(val: Any) -> None:
+            if isinstance(val, str):
+                r_oid = state.resolve_alias(val)
+                if r_oid in state.objects:
+                    if state.last_node_by_object.get(r_oid):
+                        dep_ids.append(state.last_node_by_object[r_oid])
+                    operand_obj_ids.append(r_oid)
+            elif isinstance(val, dict):
+                for item in val.values():
+                    _walk_operands(item)
+            elif isinstance(val, (list, tuple)):
+                for item in val:
+                    _walk_operands(item)
+
+        _walk_operands(gs.operands)
         dep_ids = [did for did in dict.fromkeys(dep_ids) if did]
 
         extra_objects[qty_id] = ConstructionObject(
@@ -885,7 +928,14 @@ def materialize_proof_graph_from_state(
                 source_fact_refs=(),
                 producing_operation_id=f"goal.{gs.goal_kind}",
                 registry_function_id=None,
-                input_object_ids=tuple(oid for wk in witness_keys for oid in state.key_to_ids.get(wk, ())[:1]),
+                input_object_ids=tuple(
+                    dict.fromkeys(
+                        [
+                            *(oid for wk in witness_keys for oid in state.key_to_ids.get(wk, ())[:1]),
+                            *operand_obj_ids,
+                        ]
+                    )
+                ),
                 preconditions=(f"verified_witness({gs.goal_kind})",),
                 derived_constraints=(f"answer={ge['answer']}",),
                 output_objects=(qty_id,),

@@ -29,6 +29,7 @@ class VerifiedBridgeOutcome:
     goal_spec: GoalSpec | None
     goal_specs: tuple[GoalSpec, ...] = ()
     baseline_calls: tuple[dict[str, Any], ...] = ()
+    provenance: dict[str, Any] | None = None
 
 
 def bridge_verified_facts_to_construction_input(
@@ -37,6 +38,8 @@ def bridge_verified_facts_to_construction_input(
     problem_text: str,
     raw_facts_payload: Any,
     point_distance_semantics: bool = False,
+    verified_canonical_source: str | None = None,
+    provenance_meta: dict[str, Any] | None = None,
 ) -> VerifiedBridgeOutcome:
     """Translate verified `typed-facts/2` or `typed-fact-next/2` without bypassing `Source Gate`."""
     # `/api/analyze` hands the validated `TypedFactNextPayloadV2` MODEL (tests and the opt-in routes a dict); `bridge_v2`
@@ -72,18 +75,25 @@ def bridge_verified_facts_to_construction_input(
             has_a = any("a" in str(f.get("value") or "") for f in facts if isinstance(f, dict) and f.get("kind") == "length")
             frame_lu = goal_lu = "a" if has_a else "1"
 
+    prov_ok = bool(provenance_meta.get("safety_verified", True)) if isinstance(provenance_meta, dict) else True
+    source_text = (
+        verified_canonical_source
+        if (isinstance(verified_canonical_source, str) and verified_canonical_source.strip() and prov_ok)
+        else problem_text
+    )
+
     try:
-        kh = planner.lap_ke_hoach({"schema": "typed-facts/2", "facts": facts}, problem_text)
+        kh = planner.lap_ke_hoach({"schema": "typed-facts/2", "facts": facts}, source_text)
     except Exception as exc:
         code = str(getattr(exc, "code", None) or "PLANNER_REFUSED")
-        return VerifiedBridgeOutcome(VERIFIED_INPUT_BRIDGE_VERSION, False, "REFUSED", code, str(exc), None, None, ())
+        return VerifiedBridgeOutcome(VERIFIED_INPUT_BRIDGE_VERSION, False, "REFUSED", code, str(exc), None, None, (), provenance=provenance_meta)
 
     # Strictly run Source Gate (`registry.kiem_nguon`) FIRST
     try:
         ke_hoach = registry.doc_ke_hoach({"calls": kh.calls})
         registry.kiem_nguon(
             ke_hoach,
-            problem_text,
+            source_text,
             auxiliary=tuple(kh.auxiliary),
         )
     except registry.TuChoi as exc:
@@ -130,6 +140,7 @@ def bridge_verified_facts_to_construction_input(
             solid_spec["base_vertices"] = vtoks[1:]
 
     chart_premises: list[dict[str, Any]] = []
+    layout_premises: list[dict[str, Any]] = []
     pending: list[PendingConstruction] = []
     goal_specs: list[GoalSpec] = []
     seq = 0
@@ -413,6 +424,7 @@ def bridge_verified_facts_to_construction_input(
             continue
         if kind in ("polygon_shape", "right_angle", "equal_lengths", "length", "perpendicular", "altitude", "vertex_angle", "line_plane_angle", "dihedral_angle", "face_perpendicular_base", "plane_plane_angle", "line_line_angle", "height", "polygon_area", "solid_volume", "perpendicular_lines", "parallel"):
             chart_premises.append(f)
+            layout_premises.append(f)
         elif kind == "projection" and not f.get("curved_part"):
             src = f.get("point")
             img = f.get("at")
@@ -421,6 +433,7 @@ def bridge_verified_facts_to_construction_input(
             apex_set = {solid_spec.get("apex"), *(solid_spec.get("top_vertices") or ())}
             if src and img and pts and src in apex_set and base_set and set(pts) == base_set:
                 chart_premises.append(f)
+                layout_premises.append(f)
             elif src and img and len(pts) == 2:
                 seq += 1
                 ln_id = f"ln_{pts[0]}_{pts[1]}"
@@ -432,6 +445,8 @@ def bridge_verified_facts_to_construction_input(
                 pending.append(PendingConstruction(f"pend_{seq}_pl", "op.plane_through_three_points", pl_id, {"a": pts[0], "b": pts[1], "c": pts[2]}))
                 pending.append(PendingConstruction(f"pend_{seq}", "op.project_point_to_plane", str(img), {"point": str(src), "plane": pl_id}, description=str((f.get("quotes") or [""])[0])))
         elif kind == "point_def":
+            if role != "question":
+                layout_premises.append(f)
             pk = f.get("point_kind")
             lbl = str(f.get("point") or "")
             seq += 1
@@ -458,10 +473,14 @@ def bridge_verified_facts_to_construction_input(
                 pending.append(PendingConstruction(f"pend_{seq}_pl", "op.plane_through_three_points", pl_id, {"a": pb[0], "b": pb[1], "c": pb[2]}))
                 pending.append(PendingConstruction(f"pend_{seq}", "op.intersect_line_plane", lbl, {"line": la_id, "plane": pl_id}, description=str((f.get("quotes") or [""])[0])))
         elif kind == "segment_ratio":
+            if role != "question":
+                layout_premises.append(f)
             seq += 1
             pa, pb = list(f.get("points_a") or ()), list(f.get("points_b") or ())
             pending.append(PendingConstruction(f"pend_{seq}", "op.divide_segment_ratio", pa[1], {"a": pb[0], "b": pb[1]}, params={"ratio": str(f.get("value") or "1/2")}, description=str((f.get("quotes") or [""])[0])))
         elif kind == "point_reflection":
+            if role != "question":
+                layout_premises.append(f)
             seq += 1
             lbl = str(f.get("at") or "")
             pt = str(f.get("point") or "")
@@ -555,15 +574,40 @@ def bridge_verified_facts_to_construction_input(
     if not goal_specs:
         return VerifiedBridgeOutcome(VERIFIED_INPUT_BRIDGE_VERSION, False, "REFUSED", "MISSING_GOAL", "No supported question fact found.", None, None, (), tuple(kh.calls))
 
-    premise_quotes = [solid_spec["quote"], *(q for cp in chart_premises for q in (cp.get("quotes") or ()) if q)]
-    premise_only_text = _merge_premise_spans(problem_text, premise_quotes)
+    dedup_pending: list[PendingConstruction] = []
+    seen_pend_idx: dict[tuple[Any, ...], int] = {}
+    for p_item in pending:
+        pk_key = (
+            p_item.operator_id,
+            p_item.output_label,
+            tuple(sorted((str(k), repr(v)) for k, v in p_item.input_refs.items())),
+            tuple(sorted((str(k), repr(v)) for k, v in p_item.params.items())),
+        )
+        if pk_key in seen_pend_idx:
+            prev_idx = seen_pend_idx[pk_key]
+            if len(p_item.description or "") > len(dedup_pending[prev_idx].description or ""):
+                dedup_pending[prev_idx] = PendingConstruction(
+                    dedup_pending[prev_idx].req_id,
+                    dedup_pending[prev_idx].operator_id,
+                    dedup_pending[prev_idx].output_label,
+                    dedup_pending[prev_idx].input_refs,
+                    dedup_pending[prev_idx].params,
+                    description=p_item.description,
+                )
+        else:
+            seen_pend_idx[pk_key] = len(dedup_pending)
+            dedup_pending.append(p_item)
+
+    premise_quotes = [solid_spec["quote"], *(q for lp in layout_premises for q in (lp.get("quotes") or ()) if q)]
+    premise_only_text = _merge_premise_spans(source_text, premise_quotes)
 
     frame = build_initial_frame(
         case_id=case_id,
         problem_text=premise_only_text,
         solid_spec=solid_spec,
         chart_premises=chart_premises,
-        pending_constructions=pending,
+        pending_constructions=dedup_pending,
+        layout_premises=layout_premises,
         length_unit=frame_lu,
     )
     return VerifiedBridgeOutcome(
@@ -576,6 +620,7 @@ def bridge_verified_facts_to_construction_input(
         goal_specs[0],
         tuple(goal_specs),
         tuple(kh.calls),
+        provenance=provenance_meta,
     )
 
 

@@ -424,10 +424,20 @@ def analyze_text_with_dynamic_construction(
             "elapsed_ms": 0.0,
         }
 
+    from app.ai.adaptive_input_router import _verify_canonical_against_original_source
     from app.ai.slm_verified_normalizer import normalize_for_slm_grounding
 
     v3_norm = normalize_for_slm_grounding(clean_text, normalizer_version="v4")
-    parse_text = v3_norm.canonical_text if (not v3_norm.typo_detected and v3_norm.changed) else clean_text
+    orig_safe, orig_reason = _verify_canonical_against_original_source(clean_text, v3_norm)
+    can_use_norm = bool(v3_norm.changed and not v3_norm.typo_detected and orig_safe)
+    parse_text = v3_norm.canonical_text if can_use_norm else clean_text
+    normalizer_provenance = {
+        "normalizer_version": "v4",
+        "changed": bool(v3_norm.changed),
+        "safety_verified": bool(orig_safe),
+        "rejection_reason": orig_reason,
+        "canonical_text": parse_text if can_use_norm else None,
+    }
     parsed = parse_geometry_problem_locally(parse_text)
     raw_facts_payload: dict[str, Any] | None = (
         parsed.payload if parsed.status == "LOCAL_PARSE_COMPLETE" and isinstance(parsed.payload, dict) else None
@@ -480,8 +490,10 @@ def analyze_text_with_dynamic_construction(
 
     bridge_res = bridge_verified_facts_to_construction_input(
         case_id=cid,
-        problem_text=bridge_problem_text,
+        problem_text=clean_text,
         raw_facts_payload=raw_facts_payload,
+        verified_canonical_source=bridge_problem_text if bridge_problem_text != clean_text else None,
+        provenance_meta=normalizer_provenance,
     )
     if not bridge_res.accepted or bridge_res.frame is None or not bridge_res.goal_specs:
         return {
@@ -583,7 +595,7 @@ def analyze_text_with_dynamic_construction(
     if not kq_a4.ai.get("source_sha256"):
         kq_a4.ai["source_sha256"] = sha256(clean_text.encode("utf-8")).hexdigest()
         kq_a4.route_d = deepcopy(adapter4_route._phong_bi(kq_a4))
-    resp_a4 = adapter4_route.build_adapter4_response(kq_a4, clean_text)
+    resp_a4 = adapter4_route.build_adapter4_response(kq_a4, bridge_problem_text)
 
     # Pair with the Adapter /4 envelope only when it shows the SAME answers; otherwise serve the planner's own scene.
     if (isinstance(resp_a4.get("envelope"), dict) and resp_a4["envelope"].get("status") == "ok"
@@ -657,6 +669,7 @@ def analyze_text_with_dynamic_construction(
         "initial_observation": obs.to_dict(),
         "envelope": envelope_out,
         "route_d": route_d_out,
+        "normalizer_provenance": normalizer_provenance,
         "telemetry": res.telemetry,
         "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 3),
     }

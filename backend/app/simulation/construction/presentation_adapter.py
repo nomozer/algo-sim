@@ -739,7 +739,26 @@ def _infer_plan_method_label(
     elif "op.deduce_planar_perp_from_perp_plane" in ops:
         base_lbl = "Định lý ba đường vuông góc"
     elif "op.deduce_line_perp_plane_two_lines" in ops:
-        base_lbl = "Chứng minh vuông góc bằng hai đường cắt nhau"
+        dnodes = op_nodes["op.deduce_line_perp_plane_two_lines"]
+        nd_last = dnodes[-1]
+        ctx_last = (nd_last.geometry_context or {}).get("inputs") or {}
+        ln = ctx_last.get("line") or (nd_last.input_object_ids[0] if nd_last.input_object_ids else "")
+        l1 = ctx_last.get("planar_line1") or (nd_last.input_object_ids[1] if len(nd_last.input_object_ids) > 1 else "")
+        l2 = ctx_last.get("planar_line2") or (nd_last.input_object_ids[2] if len(nd_last.input_object_ids) > 2 else "")
+        pl = ctx_last.get("plane") or (nd_last.input_object_ids[3] if len(nd_last.input_object_ids) > 3 else "")
+        if len(dnodes) >= 2:
+            ctx_aux = (dnodes[0].geometry_context or {}).get("inputs") or {}
+            aux_pl = ctx_aux.get("plane") or (dnodes[0].input_object_ids[3] if len(dnodes[0].input_object_ids) > 3 else "")
+            if ln and pl and aux_pl:
+                base_lbl = f"Chứng minh {sym(ln)} ⟂ {sym(pl)} qua mp phụ {sym(aux_pl)}"
+            elif ln and pl and l1 and l2:
+                base_lbl = f"Chứng minh {sym(ln)} ⟂ {sym(pl)} qua {sym(l1)}, {sym(l2)}"
+            else:
+                base_lbl = "Chứng minh vuông góc bằng hai đường cắt nhau"
+        elif ln and pl and l1 and l2:
+            base_lbl = f"Chứng minh {sym(ln)} ⟂ {sym(pl)} qua {sym(l1)}, {sym(l2)}"
+        else:
+            base_lbl = "Chứng minh vuông góc bằng hai đường cắt nhau"
     elif "op.project_point_to_plane" in ops and "op.project_point_to_line" in ops:
         base_lbl = "Hình chiếu qua mặt phẳng phụ & chứng nhận vuông góc"
     elif "op.project_line_to_plane" in ops:
@@ -759,7 +778,25 @@ def _infer_plan_method_label(
 
     lbl = base_lbl
     if lbl in seen_labels:
-        lbl = f"{base_lbl} (phương án {rank})"
+        # Attempt semantic disambiguation via distinct derived/auxiliary object symbols before rank suffix
+        derived_syms: list[str] = []
+        for nd in reversed(proof_graph.nodes):
+            if nd.node_type in ("GIVEN", "VERIFICATION", "GOAL"):
+                continue
+            for oid in nd.output_objects:
+                obj = proof_graph.objects.get(oid)
+                if obj is None or obj.object_kind in ("point3", "segment3"):
+                    continue
+                s_oid = sym(oid)
+                if s_oid and s_oid not in lbl and s_oid not in derived_syms:
+                    derived_syms.append(s_oid)
+        for cand_sym in derived_syms:
+            alt_lbl = f"{base_lbl} qua {cand_sym}"
+            if alt_lbl not in seen_labels:
+                lbl = alt_lbl
+                break
+        if lbl in seen_labels:
+            lbl = f"{base_lbl} (phương án {rank})"
     seen_labels.add(lbl)
     return lbl
 
