@@ -1,0 +1,140 @@
+{
+  "schema_version": "baseline-ownership-receipt/2",
+  "generated_at_utc": "2026-12-03T13:56:07.959086+00:00",
+  "run_id": "model2-integration-runtime-qualification",
+  "allow_live_ai": "0",
+  "git_worktrees": {
+    "MAIN": {
+      "path": "D:\\Documents\\projects\\algo-sim",
+      "branch": "main",
+      "head": "753745ebfba4bd09d0d09c0a9ae6b91e45329b0c",
+      "dirty_count": 81,
+      "c166_is_ancestor": true,
+      "in_progress_ops": [],
+      "backend_app_changed_since_c166": [
+        "backend/app/accounts/router.py",
+        "backend/app/accounts/service.py",
+        "backend/app/library/__init__.py",
+        "backend/app/library/catalog.py",
+        "backend/app/library/router.py",
+        "backend/app/library/service.py",
+        "backend/app/main.py",
+        "backend/app/persistence/classroom_models.py",
+        "backend/app/persistence/db.py",
+        "backend/app/persistence/library_models.py",
+        "backend/app/sharing/router.py",
+        "backend/app/sharing/service.py",
+        "backend/app/sharing/snapshot.py"
+      ]
+    },
+    "SS1": {
+      "path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\model1-development-optimization",
+      "branch": "feat/model1-development-optimization",
+      "head": "9a7fa854978cf1dd5d4150bd39315b1e4947e19a",
+      "dirty_count": 0,
+      "c166_is_ancestor": true,
+      "in_progress_ops": [],
+      "backend_app_changed_since_c166": [
+        "backend/app/ai/adaptive_input_router.py",
+        "backend/app/ai/local_slm_extractor.py",
+        "backend/app/ai/local_slm_runtime.py",
+        "backend/app/ai/slm_verified_normalizer.py"
+      ]
+    },
+    "SS2": {
+      "path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-development",
+      "branch": "feat/geometry-model2-development",
+      "head": "ec392caf098251bc85d1916aaf5f69b8ebe2e332",
+      "dirty_count": 1,
+      "c166_is_ancestor": true,
+      "in_progress_ops": [],
+      "backend_app_changed_since_c166": [
+        "backend/app/simulation/construction/answer_equivalence.py",
+        "backend/app/simulation/construction/bridge.py",
+        "backend/app/simulation/construction/graph.py",
+        "backend/app/simulation/construction/integration.py",
+        "backend/app/simulation/construction/objects.py",
+        "backend/app/simulation/construction/operators.py",
+        "backend/app/simulation/construction/planner.py",
+        "backend/app/simulation/construction/policy.py",
+        "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-ms-v1-candidate.json",
+        "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-v6-candidate.json",
+        "backend/app/simulation/construction/presentation_adapter.py",
+        "backend/app/simulation/construction/state.py",
+        "backend/app/simulation/construction/verifier.py"
+      ]
+    }
+  },
+  "cross_session_file_overlaps": {
+    "ss1_vs_ss2_backend_app": [],
+    "main_vs_ss2_backend_app": [],
+    "cache_identity_lock_ss2_sha256": "d4dc7b4cfc5deeb12eb6ab51643f0ae5f842e659eac794f81196434a2f3460ba",
+    "cache_identity_lock_ss1_sha256": "740577af22363fde705a0328edf5ec66d857419a4523137b683e24d52668ed76",
+    "cache_identity_lock_diverged_between_ss1_and_ss2": true
+  },
+  "shared_contract_versions": {
+    "cache_version": "166",
+    "semantic_environment_hash": "e47b13a2da5acda475f5abbfe8fb825956b01614997d909098d4d965423f6521",
+    "registry_version": "geometry-functions/33",
+    "default_search_engine": "optimized",
+    "default_advisor_mode": "trained_policy"
+  },
+  "previous_evidence_verification": {
+    "prev_run_dir": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-development\\docs\\evaluation\\geometry\\runs\\adaptive-construction-policy-runtime-adoption",
+    "prev_run_checksums_total": 20,
+    "prev_run_checksums_bad": [],
+    "prev_archive_dir": "D:\\Documents\\projects\\algo-sim\\.superpowers\\archives\\session2-adaptive-construction-policy-runtime-adoption",
+    "prev_archive_checksums_total": 49,
+    "prev_archive_checksums_bad": []
+  },
+  "preserved_policy_artifacts": {
+    "V5": {
+      "path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-development\\backend\\app\\simulation\\construction\\policy_artifacts\\axo-construction-policy-v5.json",
+      "bytes": 35804,
+      "sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+      "matches_expected": true
+    },
+    "V6": {
+      "path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-development\\backend\\app\\simulation\\construction\\policy_artifacts\\axo-construction-policy-v6-candidate.json",
+      "bytes": 10466,
+      "sha256": "28baddba4813624b97af3da409aa3845bb91f97b6dafa5946ec82ebe56e5ecf0",
+      "matches_expected": true
+    },
+    "MS_V1": {
+      "path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-development\\backend\\app\\simulation\\construction\\policy_artifacts\\axo-construction-policy-ms-v1-candidate.json",
+      "bytes": 9862,
+      "sha256": "e0c2a816fc2bcbbb6a20d38ddd2d30634bcf53dc6c15bdd665b608426d4db294",
+      "matches_expected": true
+    },
+    "DomainAware_93d": {
+      "path": "D:\\tmp\\axo-session2-closed-loop\\checkpoints\\Arm6_DomainAware_SearchAware.json",
+      "bytes": 12043,
+      "sha256": "1c11896dff4ec722280f39a39b80080742073810a4d364d67d1cb60751ff1f9f",
+      "matches_expected": true
+    }
+  },
+  "ownership_boundaries": {
+    "ss2_owned_code": [
+      "backend/app/simulation/construction/policy.py",
+      "backend/app/simulation/construction/planner.py",
+      "backend/app/simulation/construction/presentation_adapter.py",
+      "backend/app/simulation/construction/operators.py",
+      "backend/app/simulation/construction/verifier.py",
+      "backend/app/simulation/construction/bridge.py",
+      "backend/app/simulation/construction/graph.py",
+      "backend/app/simulation/construction/objects.py",
+      "backend/app/simulation/construction/state.py",
+      "backend/app/simulation/construction/answer_equivalence.py"
+    ],
+    "shared_or_ss1_readonly_without_coordination": [
+      "backend/app/ai/**",
+      "backend/app/simulation/geometry_functions/registry.py",
+      "backend/app/simulation/construction/integration.py",
+      "frontend/**",
+      "backend/cache_identity.lock.json",
+      "docs/evaluation/semantic-benchmark/EVALUATION_CANDIDATE.json"
+    ]
+  },
+  "docker_linux_profile_available": false,
+  "linux_profile_status": "TARGET_LINUX_PROFILE_NOT_MEASURED"
+}
