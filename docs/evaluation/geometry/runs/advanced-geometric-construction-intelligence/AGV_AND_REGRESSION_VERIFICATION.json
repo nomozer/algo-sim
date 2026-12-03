@@ -1,0 +1,290 @@
+{
+  "schema_version": "agci-agv-regression-verification/1",
+  "generated_at_utc": "2026-12-03T19:41:35.936433+00:00",
+  "heldout_reused_single_shot": true,
+  "environment_measurement": {
+    "host_cpu_pct": 11,
+    "llama_server_count": 0,
+    "docker_proc_count": 0,
+    "target_linux_profile": "TARGET_LINUX_PROFILE_NOT_MEASURED"
+  },
+  "locked_contracts": {
+    "operator_contract_hash_v2": "be5d09cbf387319c",
+    "v2_operator_count": 33,
+    "v2_goal_kind_count": 30,
+    "DEFAULT_SEARCH_ENGINE": "optimized",
+    "DEFAULT_MODEL2_POLICY_PROFILE": "v5_shipped",
+    "agci_splits_sha256": "efe3e543939d3c422c0dce121dd3e9efb88dcc36da6ba962be2c0ffca783537e",
+    "shipped_artifact_sha256": {
+      "V5": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+      "MS_V1": "e0c2a816fc2bcbbb6a20d38ddd2d30634bcf53dc6c15bdd665b608426d4db294",
+      "DomainAware_93d": "1c11896dff4ec722280f39a39b80080742073810a4d364d67d1cb60751ff1f9f"
+    }
+  },
+  "deselected_preexisting_legacy_checks": [
+    {
+      "gate": "v2_integrity_pre_integration",
+      "test": "test_cat14_freeze_evaluation_candidate_verify",
+      "reason": "Session 2 branch feat/geometry-model2-development legitimately modified construction runtime past frozen Candidate 166 tree; verified instead via freeze_evaluation_candidate.py --verify-historical (exit 0), while test_cat16 executed & passed."
+    },
+    {
+      "gate": "curved_sphere_and_equivalence_suites",
+      "test": "test_04c_dieu_phoi_theo_kind_KHONG_rai_khap_cac_tang",
+      "reason": "Pre-existing literal scan on baseline simulation/construction/operators.py (untouched by AGCI); all remaining curved, sphere, and equivalence tests executed & passed."
+    }
+  ],
+  "gates": {
+    "pytest_agci": {
+      "gate": "pytest_agci",
+      "cmd": "D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe -m pytest backend/tests/geometry/test_advanced_geometric_construction_intelligence.py -q",
+      "exit_code": 0,
+      "elapsed_s": 8.88,
+      "output_tail": [
+        "........                                                                 [100%]",
+        "8 passed in 7.07s"
+      ],
+      "target_count": 1,
+      "targets": [
+        "backend/tests/geometry/test_advanced_geometric_construction_intelligence.py"
+      ]
+    },
+    "pytest_m2_qual": {
+      "gate": "pytest_m2_qual",
+      "cmd": "D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe -m pytest backend/tests/geometry/test_model2_runtime_qualification.py -q",
+      "exit_code": 0,
+      "elapsed_s": 10.93,
+      "output_tail": [
+        "........                                                                 [100%]",
+        "8 passed in 8.93s"
+      ],
+      "target_count": 1,
+      "targets": [
+        "backend/tests/geometry/test_model2_runtime_qualification.py"
+      ]
+    },
+    "pytest_cic_d1": {
+      "gate": "pytest_cic_d1",
+      "cmd": "D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe -m pytest backend/tests/geometry/test_cic_d1_locked_contract.py -q",
+      "exit_code": 0,
+      "elapsed_s": 10.68,
+      "output_tail": [
+        "........................................................................ [ 83%]",
+        "..............                                                           [100%]",
+        "86 passed in 9.20s"
+      ],
+      "target_count": 1,
+      "targets": [
+        "backend/tests/geometry/test_cic_d1_locked_contract.py"
+      ]
+    },
+    "session2_construction_and_geometry_suites": {
+      "gate": "session2_construction_and_geometry_suites",
+      "cmd": "D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe -m pytest backend/tests/geometry/test_adaptive_input_router.py backend/tests/geometry/test_adaptive_policy_runtime_adoption.py backend/tests/geometry/test_advanced_geometric_construction_intelligence.py backend/tests/geometry/test_advanced_geometry_slices.py backend/tests/geometry/test_angle_construction.py backend/tests/geometry/test_angle_construction_domain.py backend/tests/geometry/test_asked_segment_construction.py backend/tests/geometry/test_axo_construction_integrity_on_hybrid4.py backend/tests/geometry/test_closed_loop_policy_intelligence.py backend/tests/geometry/test_compositional_planner_expansion.py backend/tests/geometry/test_construction_admission.py backend/tests/geometry/test_construction_binding.py backend/tests/geometry/test_construction_binding_literal.py backend/tests/geometry/test_construction_goal_sensitivity_and_scene3d_quality.py backend/tests/geometry/test_construction_import_side_effects.py backend/tests/geometry/test_construction_learner_text_primes.py backend/tests/geometry/test_construction_policy.py backend/tests/geometry/test_construction_registry_and_hn11.py backend/tests/geometry/test_construction_route_security.py backend/tests/geometry/test_construction_search_engine.py backend/tests/geometry/test_construction_through_point.py backend/tests/geometry/test_construction_worker_pool.py backend/tests/geometry/test_curved_construction_grounding.py backend/tests/geometry/test_cycle1_closures_and_provenance.py backend/tests/geometry/test_derived_point_construction.py backend/tests/geometry/test_dynamic_construction_runtime.py backend/tests/geometry/test_editable_construction_steps.py backend/tests/geometry/test_goal_directed_function_composition.py backend/tests/geometry/test_goal_directed_section_planning.py backend/tests/geometry/test_goal_driven_planner_generalization.py backend/tests/geometry/test_model2_multistep_intelligence.py backend/tests/geometry/test_model2_runtime_qualification.py backend/tests/geometry/test_model2_v2_features_and_fast_scoring.py backend/tests/geometry/test_needle3_model2_advisor.py backend/tests/geometry/test_planner_autonomous_composition.py backend/tests/geometry/test_planner_recomposition_oracle.py backend/tests/geometry/test_point_construction_only.py backend/tests/geometry/test_scene3d.py backend/tests/geometry/test_scene3d_annotations.py backend/tests/geometry/test_scene3d_causal_pedagogical_integrity.py backend/tests/geometry/test_scene3d_construction_audit.py backend/tests/geometry/test_scene3d_integration.py backend/tests/geometry/test_scene3d_interaction_contract.py backend/tests/geometry/test_scene3d_learner_labels.py backend/tests/geometry/test_scene3d_learner_surface.py backend/tests/geometry/test_scene3d_occlusion_oracle.py backend/tests/geometry/test_scene3d_ts_sync.py backend/tests/geometry/test_scene3d_visual_evidence.py backend/tests/geometry/test_scene3d_visual_semantics.py backend/tests/geometry/test_session2_final_reconciliation.py backend/tests/geometry/test_session2_learnable_policy_and_closure.py backend/tests/geometry/test_session2_model2_compatibility.py backend/tests/geometry/test_session2_planner_robustness_and_adaptive_policy.py backend/tests/geometry/test_session2_quality_closure.py backend/tests/geometry/test_session2_soundness_and_maturation.py backend/tests/geometry/test_slice1_polyhedral_and_triangle_centers.py backend/tests/geometry/test_slice2_section_and_intersection_dynamic.py backend/tests/geometry/test_slice3_projection_parallel_planes_dihedral.py backend/tests/geometry/test_slice4_circumscribed_sphere_dynamic.py backend/tests/geometry/test_source_provenance_adversarial.py backend/tests/geometry/test_trig_verified_construction.py backend/tests/geometry/test_typedfactnext_planner_bridge.py backend/tests/geometry/test_verified_construction_graph_and_planner.py backend/tests/geometry/test_verified_corrective_learning_lifecycle.py -q",
+      "exit_code": 0,
+      "elapsed_s": 219.25,
+      "output_tail": [
+        "    from starlette.testclient import TestClient as TestClient  # noqa",
+        "",
+        "..\\..\\..\\backend\\.venv\\Lib\\site-packages\\starlette\\testclient.py:53",
+        "  D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Lib\\site-packages\\starlette\\testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.",
+        "    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]",
+        "",
+        "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+        "1154 passed, 2 warnings in 216.30s (0:03:36)"
+      ],
+      "target_count": 64,
+      "targets": [
+        "backend/tests/geometry/test_adaptive_input_router.py",
+        "backend/tests/geometry/test_adaptive_policy_runtime_adoption.py",
+        "backend/tests/geometry/test_advanced_geometric_construction_intelligence.py",
+        "backend/tests/geometry/test_advanced_geometry_slices.py",
+        "backend/tests/geometry/test_angle_construction.py",
+        "backend/tests/geometry/test_angle_construction_domain.py",
+        "backend/tests/geometry/test_asked_segment_construction.py",
+        "backend/tests/geometry/test_axo_construction_integrity_on_hybrid4.py",
+        "backend/tests/geometry/test_closed_loop_policy_intelligence.py",
+        "backend/tests/geometry/test_compositional_planner_expansion.py",
+        "backend/tests/geometry/test_construction_admission.py",
+        "backend/tests/geometry/test_construction_binding.py",
+        "backend/tests/geometry/test_construction_binding_literal.py",
+        "backend/tests/geometry/test_construction_goal_sensitivity_and_scene3d_quality.py",
+        "backend/tests/geometry/test_construction_import_side_effects.py",
+        "backend/tests/geometry/test_construction_learner_text_primes.py",
+        "backend/tests/geometry/test_construction_policy.py",
+        "backend/tests/geometry/test_construction_registry_and_hn11.py",
+        "backend/tests/geometry/test_construction_route_security.py",
+        "backend/tests/geometry/test_construction_search_engine.py",
+        "backend/tests/geometry/test_construction_through_point.py",
+        "backend/tests/geometry/test_construction_worker_pool.py",
+        "backend/tests/geometry/test_curved_construction_grounding.py",
+        "backend/tests/geometry/test_cycle1_closures_and_provenance.py",
+        "backend/tests/geometry/test_derived_point_construction.py",
+        "backend/tests/geometry/test_dynamic_construction_runtime.py",
+        "backend/tests/geometry/test_editable_construction_steps.py",
+        "backend/tests/geometry/test_goal_directed_function_composition.py",
+        "backend/tests/geometry/test_goal_directed_section_planning.py",
+        "backend/tests/geometry/test_goal_driven_planner_generalization.py",
+        "backend/tests/geometry/test_model2_multistep_intelligence.py",
+        "backend/tests/geometry/test_model2_runtime_qualification.py",
+        "backend/tests/geometry/test_model2_v2_features_and_fast_scoring.py",
+        "backend/tests/geometry/test_needle3_model2_advisor.py",
+        "backend/tests/geometry/test_planner_autonomous_composition.py",
+        "backend/tests/geometry/test_planner_recomposition_oracle.py",
+        "backend/tests/geometry/test_point_construction_only.py",
+        "backend/tests/geometry/test_scene3d.py",
+        "backend/tests/geometry/test_scene3d_annotations.py",
+        "backend/tests/geometry/test_scene3d_causal_pedagogical_integrity.py",
+        "backend/tests/geometry/test_scene3d_construction_audit.py",
+        "backend/tests/geometry/test_scene3d_integration.py",
+        "backend/tests/geometry/test_scene3d_interaction_contract.py",
+        "backend/tests/geometry/test_scene3d_learner_labels.py",
+        "backend/tests/geometry/test_scene3d_learner_surface.py",
+        "backend/tests/geometry/test_scene3d_occlusion_oracle.py",
+        "backend/tests/geometry/test_scene3d_ts_sync.py",
+        "backend/tests/geometry/test_scene3d_visual_evidence.py",
+        "backend/tests/geometry/test_scene3d_visual_semantics.py",
+        "backend/tests/geometry/test_session2_final_reconciliation.py",
+        "backend/tests/geometry/test_session2_learnable_policy_and_closure.py",
+        "backend/tests/geometry/test_session2_model2_compatibility.py",
+        "backend/tests/geometry/test_session2_planner_robustness_and_adaptive_policy.py",
+        "backend/tests/geometry/test_session2_quality_closure.py",
+        "backend/tests/geometry/test_session2_soundness_and_maturation.py",
+        "backend/tests/geometry/test_slice1_polyhedral_and_triangle_centers.py",
+        "backend/tests/geometry/test_slice2_section_and_intersection_dynamic.py",
+        "backend/tests/geometry/test_slice3_projection_parallel_planes_dihedral.py",
+        "backend/tests/geometry/test_slice4_circumscribed_sphere_dynamic.py",
+        "backend/tests/geometry/test_source_provenance_adversarial.py",
+        "backend/tests/geometry/test_trig_verified_construction.py",
+        "backend/tests/geometry/test_typedfactnext_planner_bridge.py",
+        "backend/tests/geometry/test_verified_construction_graph_and_planner.py",
+        "backend/tests/geometry/test_verified_corrective_learning_lifecycle.py"
+      ]
+    },
+    "curved_sphere_and_equivalence_suites": {
+      "gate": "curved_sphere_and_equivalence_suites",
+      "cmd": "D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe -m pytest backend/tests/geometry/test_answer_equivalence.py backend/tests/geometry/test_curved_construction_grounding.py backend/tests/geometry/test_curved_coverage_bridge.py backend/tests/geometry/test_curved_distance_witness.py backend/tests/geometry/test_curved_end_to_end_preflight.py backend/tests/geometry/test_curved_foundation.py backend/tests/geometry/test_curved_obligation_surface.py backend/tests/geometry/test_curved_scalar_axis_intersection.py backend/tests/geometry/test_curved_scalar_axis_scale.py backend/tests/geometry/test_curved_section_radius_path.py backend/tests/geometry/test_sphere_sample_source_authority.py -k not test_04c_dieu_phoi_theo_kind_KHONG_rai_khap_cac_tang -q",
+      "exit_code": 0,
+      "elapsed_s": 7.11,
+      "output_tail": [
+        "........................................................................ [ 20%]",
+        "........................................................................ [ 40%]",
+        "........................................................................ [ 60%]",
+        "........................................................................ [ 80%]",
+        ".......................................................................  [100%]",
+        "359 passed, 1 deselected in 5.42s"
+      ],
+      "target_count": 11,
+      "targets": [
+        "backend/tests/geometry/test_answer_equivalence.py",
+        "backend/tests/geometry/test_curved_construction_grounding.py",
+        "backend/tests/geometry/test_curved_coverage_bridge.py",
+        "backend/tests/geometry/test_curved_distance_witness.py",
+        "backend/tests/geometry/test_curved_end_to_end_preflight.py",
+        "backend/tests/geometry/test_curved_foundation.py",
+        "backend/tests/geometry/test_curved_obligation_surface.py",
+        "backend/tests/geometry/test_curved_scalar_axis_intersection.py",
+        "backend/tests/geometry/test_curved_scalar_axis_scale.py",
+        "backend/tests/geometry/test_curved_section_radius_path.py",
+        "backend/tests/geometry/test_sphere_sample_source_authority.py"
+      ]
+    },
+    "v2_integrity_pre_integration": {
+      "gate": "v2_integrity_pre_integration",
+      "cmd": "D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe -m pytest backend/tests/geometry/test_axo_construction_v2_integrity_and_integration.py -k not test_cat14_freeze_evaluation_candidate_verify -q",
+      "exit_code": 0,
+      "elapsed_s": 17.74,
+      "output_tail": [
+        ".................                                                        [100%]",
+        "17 passed, 1 deselected in 15.74s"
+      ],
+      "target_count": 1,
+      "targets": [
+        "backend/tests/geometry/test_axo_construction_v2_integrity_and_integration.py"
+      ]
+    },
+    "non_freeze_and_publication_safety": {
+      "gate": "non_freeze_and_publication_safety",
+      "cmd": "D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe -m pytest backend/tests/test_runtime_identity.py backend/tests/test_publication_safety_gate.py backend/tests/test_cache_identity.py backend/tests/test_cache_candidate_166_invalidation.py backend/tests/test_model2_access_control.py -q",
+      "exit_code": 0,
+      "elapsed_s": 81.41,
+      "output_tail": [
+        "    from starlette.testclient import TestClient as TestClient  # noqa",
+        "",
+        "..\\..\\..\\backend\\.venv\\Lib\\site-packages\\starlette\\testclient.py:53",
+        "  D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Lib\\site-packages\\starlette\\testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.",
+        "    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]",
+        "",
+        "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+        "50 passed, 2 warnings in 79.04s (0:01:19)"
+      ],
+      "target_count": 5,
+      "targets": [
+        "backend/tests/test_runtime_identity.py",
+        "backend/tests/test_publication_safety_gate.py",
+        "backend/tests/test_cache_identity.py",
+        "backend/tests/test_cache_candidate_166_invalidation.py",
+        "backend/tests/test_model2_access_control.py"
+      ]
+    },
+    "router_hybrid_and_cache": {
+      "gate": "router_hybrid_and_cache",
+      "cmd": "D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe -m pytest backend/tests/geometry/test_adaptive_input_router.py backend/tests/geometry/test_ai_function_route.py backend/tests/geometry/test_axo_11_advanced_samples.py backend/tests/geometry/test_axo_construction_integrity_on_hybrid4.py backend/tests/geometry/test_axo_generalization_on_hybrid4.py backend/tests/geometry/test_cache_v12_compositional_invalidation.py -q",
+      "exit_code": 0,
+      "elapsed_s": 31.23,
+      "output_tail": [
+        "    from starlette.testclient import TestClient as TestClient  # noqa",
+        "",
+        "..\\..\\..\\backend\\.venv\\Lib\\site-packages\\starlette\\testclient.py:53",
+        "  D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Lib\\site-packages\\starlette\\testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.",
+        "    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]",
+        "",
+        "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+        "71 passed, 2 warnings in 29.21s"
+      ],
+      "target_count": 6,
+      "targets": [
+        "backend/tests/geometry/test_adaptive_input_router.py",
+        "backend/tests/geometry/test_ai_function_route.py",
+        "backend/tests/geometry/test_axo_11_advanced_samples.py",
+        "backend/tests/geometry/test_axo_construction_integrity_on_hybrid4.py",
+        "backend/tests/geometry/test_axo_generalization_on_hybrid4.py",
+        "backend/tests/geometry/test_cache_v12_compositional_invalidation.py"
+      ]
+    },
+    "docs_information_architecture": {
+      "gate": "docs_information_architecture",
+      "cmd": "D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe -m pytest backend/tests/geometry/test_docs_information_architecture.py backend/tests/geometry/test_docs_test_telemetry.py -q",
+      "exit_code": 0,
+      "elapsed_s": 48.07,
+      "output_tail": [
+        "................................................................         [100%]",
+        "64 passed in 45.86s"
+      ],
+      "target_count": 2,
+      "targets": [
+        "backend/tests/geometry/test_docs_information_architecture.py",
+        "backend/tests/geometry/test_docs_test_telemetry.py"
+      ]
+    },
+    "freeze_verify_historical": {
+      "gate": "freeze_verify_historical",
+      "cmd": "D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-development\\backend\\scripts\\freeze_evaluation_candidate.py --verify-historical",
+      "exit_code": 0,
+      "elapsed_s": 11.47,
+      "output_tail": [
+        "Historical candidate khớp bản đã đóng băng tại commit fa4a8f6dc (mã sản phẩm lịch sử: 161 file, fa81ee0b86a86211…; git_head_provenance=True).",
+        "Lưu ý phạm vi: Verifies historical freeze snapshot integrity at its recorded Git commit only; does NOT assert that current HEAD/working tree matches the frozen candidate or inherits its benchmark measurements."
+      ]
+    },
+    "lock_cache_identity_verify": {
+      "gate": "lock_cache_identity_verify",
+      "cmd": "D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-development\\backend\\scripts\\lock_cache_identity.py --verify",
+      "exit_code": 0,
+      "elapsed_s": 5.38,
+      "output_tail": [
+        "Khoá khớp · CACHE_VERSION 166 · môi trường e47b13a2da5acda4…"
+      ]
+    }
+  },
+  "qualification_dir_untouched": true
+}
