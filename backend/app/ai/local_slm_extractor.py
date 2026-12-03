@@ -52,16 +52,19 @@ from app.ai.local_slm_runtime import (
     LOCAL_SLM_CACHE_V9_NAMESPACE,
     LOCAL_SLM_RUNTIME_V9_VERSION,
     LOCAL_SLM_RUNTIME_VERSION,
+    P3_ADAPTIVE_CTX_LADDER,
     LocalSlmInferenceResult,
     LocalSlmRuntime,
     LocalSlmRuntimeError,
     build_local_slm_cache_identity,
     get_shared_local_slm_extraction_cache,
     get_shared_local_slm_runtime,
+    resolve_adaptive_inference_budget,
     resolve_default_ctx_size,
     resolve_local_slm_model_spec,
     resolve_local_slm_wire_format,
     resolve_p2_closure_enabled,
+    resolve_p3_expansion_enabled,
     resolve_runtime_profile,
 )
 from app.ai.slm_verified_normalizer import (
@@ -107,7 +110,7 @@ _GRAMMAR_LRU_STATS: dict[str, int] = {"hits": 0, "misses": 0}
 def resolve_compact_slm_ctx_size() -> int:
     if str(os.getenv("LOCAL_SLM_CTX_SIZE") or "").strip():
         return resolve_default_ctx_size()
-    return 1536 if resolve_runtime_profile() in ("b2", "p2") else DEFAULT_COMPACT_SLM_CTX_SIZE
+    return 1536 if resolve_runtime_profile() in ("b2", "p2", "p3") else DEFAULT_COMPACT_SLM_CTX_SIZE
 
 
 def get_grammar_cache_stats() -> dict[str, int]:
@@ -1321,22 +1324,22 @@ def _convert_goal(
             if is_solid_height_goal and not all(tok in extract_geometry_points(ctext) for tok in [pt, *plane]):
                 quote_tokens = ["chiều cao"] if "chiều cao" in ctext.lower() else ["đường cao"]
             else:
-                quote_tokens = [pt, *plane]
+                quote_tokens = [pt, *plane, "".join(plane)]
         elif pt and len(line) == 2:
             target = {"point": pt, "line": line}
-            quote_tokens = [pt, *line]
+            quote_tokens = [pt, *line, "".join(line)]
         elif len(line) == 2 and len(line2) == 2:
             target = {"line1": line, "line2": line2}
-            quote_tokens = [*line, *line2]
+            quote_tokens = [*line, *line2, "".join(line), "".join(line2)]
         elif len(line) == 2 and len(plane) >= 3:
             target = {"line": line, "plane": plane}
-            quote_tokens = [*line, *plane]
+            quote_tokens = [*line, *plane, "".join(line), "".join(plane)]
         elif len(plane) >= 3 and len(plane2) >= 3:
             target = {"plane1": plane, "plane2": plane2}
-            quote_tokens = [*plane, *plane2]
+            quote_tokens = [*plane, *plane2, "".join(plane), "".join(plane2)]
         elif len(seg) == 2:
             target = {"segment": seg}
-            quote_tokens = list(seg)
+            quote_tokens = [*seg, "".join(seg)]
         else:
             return None, "INVALID_DISTANCE_GOAL_TARGET"
         mg: dict[str, Any] = {
@@ -1824,6 +1827,8 @@ _COMPACT_GOAL_CODES: dict[str, str] = {
     "dist_pt_plane": "distance",
     "dist_pt_line": "distance",
     "dist_line_line": "distance",
+    "dist_line_plane": "distance",
+    "dist_planes": "distance",
     "ang": "angle",
     "ang_lp": "angle",
     "ang_ll": "angle",
@@ -1868,11 +1873,13 @@ relpairqty ::= "{\"c\":" cid ",\"p\":" ppairqty ",\"a\":" tok ",\"b\":" tok ",\"
 ppairqty ::= "\"ang_lp\"" | "\"ang_pp\"" | "\"dihed\"" | "\"ang_ll\"" | "\"ratio\""
 relvtxqty ::= "{\"c\":" cid ",\"p\":\"ang_vtx\",\"a\":" tok ",\"pt\":" tok ",\"q\":" tok "}"
 rellist ::= "" | relitem ("," relitem)*
-goalitem ::= goalvol | goaldistptpl | goaldistptln | goaldistll | goallen | goalarea | goalanglp | goalangpp | goalangll | goallratio | goalaratio
+goalitem ::= goalvol | goaldistptpl | goaldistptln | goaldistll | goaldistlp | goaldistplpl | goallen | goalarea | goalanglp | goalangpp | goalangll | goallratio | goalaratio
 goalvol ::= "{\"c\":" cid ",\"t\":\"vol\",\"tgt\":" tok "}"
 goaldistptpl ::= "{\"c\":" cid ",\"t\":\"dist_pt_plane\",\"a\":" tok ",\"b\":" tok "}"
 goaldistptln ::= "{\"c\":" cid ",\"t\":\"dist_pt_line\",\"a\":" tok ",\"b\":" tok "}"
 goaldistll ::= "{\"c\":" cid ",\"t\":\"dist_line_line\",\"a\":" tok ",\"b\":" tok "}"
+goaldistlp ::= "{\"c\":" cid ",\"t\":\"dist_line_plane\",\"a\":" tok ",\"b\":" tok "}"
+goaldistplpl ::= "{\"c\":" cid ",\"t\":\"dist_planes\",\"a\":" tok ",\"b\":" tok "}"
 goallen ::= "{\"c\":" cid ",\"t\":\"len\",\"a\":" tok "}"
 goalarea ::= "{\"c\":" cid ",\"t\":\"area\",\"a\":" tok "}"
 goalanglp ::= "{\"c\":" cid ",\"t\":\"ang_lp\",\"a\":" tok ",\"b\":" tok "}"
@@ -1912,11 +1919,13 @@ relpairqty ::= "[" cid "," ppairqty "," tok "," tok "," tok "]"
 ppairqty ::= "\"ang_lp\"" | "\"ang_pp\"" | "\"dihed\"" | "\"ang_ll\"" | "\"ratio\""
 relvtxqty ::= "[" cid ",\"ang_vtx\"," tok "," tok "," tok "]"
 rellist ::= "" | relitem ("," relitem)*
-goalitem ::= goalvol | goaldistptpl | goaldistptln | goaldistll | goallen | goalarea | goalanglp | goalangpp | goalangll | goallratio | goalaratio
+goalitem ::= goalvol | goaldistptpl | goaldistptln | goaldistll | goaldistlp | goaldistplpl | goallen | goalarea | goalanglp | goalangpp | goalangll | goallratio | goalaratio
 goalvol ::= "[" cid ",\"vol\"," tok "]"
 goaldistptpl ::= "[" cid ",\"dist_pt_plane\"," tok "," tok "]"
 goaldistptln ::= "[" cid ",\"dist_pt_line\"," tok "," tok "]"
 goaldistll ::= "[" cid ",\"dist_line_line\"," tok "," tok "]"
+goaldistlp ::= "[" cid ",\"dist_line_plane\"," tok "," tok "]"
+goaldistplpl ::= "[" cid ",\"dist_planes\"," tok "," tok "]"
 goallen ::= "[" cid ",\"len\"," tok "]"
 goalarea ::= "[" cid ",\"area\"," tok "]"
 goalanglp ::= "[" cid ",\"ang_lp\"," tok "," tok "]"
@@ -2118,7 +2127,7 @@ def build_compact_grammar_for_context(
 ) -> str:
     """Build a per-problem, clause-scoped, arity-safe whitespace-free GBNF grammar over exact source literals."""
     eff_wf = "compact_tuple_v10" if str(wire_format).strip().lower() == "compact_tuple_v10" else "v9_dict"
-    if resolve_runtime_profile() not in ("b2", "p2"):
+    if resolve_runtime_profile() not in ("b2", "p2", "p3"):
         return _build_compact_grammar_for_context_uncached(
             ctx,
             clause_subset=clause_subset,
@@ -2133,6 +2142,7 @@ def build_compact_grammar_for_context(
         bool(allow_sim_carrier),
         _b1_closure_enabled(),
         bool(resolve_p2_closure_enabled()),
+        bool(resolve_p3_expansion_enabled()),
         bool(SIM_ONLY_UNRESOLVED_WITHOUT_FACTS),
         ctx.working_text,
         tuple((c.clause_id, c.start, c.end, c.text) for c in active_clauses),
@@ -2843,62 +2853,120 @@ def _build_compact_grammar_for_context_uncached(
         g_alts: list[str] = []
         has_dist_cue_g = any(w in glow for w in ("khoảng cách", "cách ", "k/c", "chiều cao", "đường cao"))
         dist_between_only = _b1_closure_enabled() and has_dist_cue_g and ("giữa" in glow or "chéo nhau" in glow) and not any(w in glow for w in ("từ ", "đến", "tới"))
-        if all_solid_lbls:
-            lines.append(
-                rf'{gpfx}vol ::= "[{cid},\"vol\"," {gpfx}sol "]"'
-                if is_t10
-                else rf'{gpfx}vol ::= "{{\"c\":{cid},\"t\":\"vol\",\"tgt\":" {gpfx}sol "}}"'
-            )
-            g_alts.append(f"{gpfx}vol")
-        if g_pts and g_polys and (not use_v9 or has_dist_cue_g) and not dist_between_only:
-            lines.append(
-                rf'{gpfx}dpp ::= "[{cid},\"dist_pt_plane\"," {gpfx}pt "," {gpfx}poly "]"'
-                if is_t10
-                else rf'{gpfx}dpp ::= "{{\"c\":{cid},\"t\":\"dist_pt_plane\",\"a\":" {gpfx}pt ",\"b\":" {gpfx}poly "}}"'
-            )
-            g_alts.append(f"{gpfx}dpp")
-        if g_pts and g_segs and (not use_v9 or has_dist_cue_g) and not dist_between_only:
-            lines.append(
-                rf'{gpfx}dpl ::= "[{cid},\"dist_pt_line\"," {gpfx}pt "," {gpfx}seg "]"'
-                if is_t10
-                else rf'{gpfx}dpl ::= "{{\"c\":{cid},\"t\":\"dist_pt_line\",\"a\":" {gpfx}pt ",\"b\":" {gpfx}seg "}}"'
-            )
-            g_alts.append(f"{gpfx}dpl")
-        if g_segs:
-            if len(g_segs) >= 2:
+        p3_goal_filter = bool(use_v9 and resolve_p3_expansion_enabled())
+        has_vol_cue_g = ("thể tích" in glow) or bool(re.search(r"\bv\s*[_(\[]", glow))
+        has_area_cue_g = any(w in glow for w in ("diện tích", "thiết diện", "xung quanh", "toàn phần"))
+        has_ang_cue_g = any(w in glow for w in ("góc", "sin", "cos", "côsin", "tan", "tang", "cot", "nhị diện", "tạo với", "hợp với"))
+        has_ratio_cue_g = any(w in glow for w in ("tỉ số", "tỷ số", "tỉ lệ", "tỷ lệ"))
+        has_len_cue_g = (
+            any(w in glow for w in ("độ dài", "đoạn", "cạnh", "đường chéo", "chiều cao", "đường cao", "chu vi", "bằng bao nhiêu", "là bao nhiêu", "bằng mấy"))
+            and not has_dist_cue_g
+            and not has_vol_cue_g
+            and not has_area_cue_g
+            and not has_ang_cue_g
+            and "bán kính" not in glow
+            and "giao tuyến" not in glow
+            and not has_ratio_cue_g
+        )
+        specific_goal_cue_g = any((has_vol_cue_g, has_dist_cue_g, has_area_cue_g, has_ang_cue_g, has_ratio_cue_g, has_len_cue_g))
+
+        def _append_goal_alts(*, enforce_cues: bool) -> None:
+            if all_solid_lbls and (not enforce_cues or has_vol_cue_g):
                 lines.append(
-                    rf'{gpfx}pll ::= "[{cid}," ("\"dist_line_line\"" | "\"ang_ll\"" | "\"lratio\"") "," {gpfx}seg "," {gpfx}seg "]"'
+                    rf'{gpfx}vol ::= "[{cid},\"vol\"," {gpfx}sol "]"'
                     if is_t10
-                    else rf'{gpfx}pll ::= "{{\"c\":{cid},\"t\":" ("\"dist_line_line\"" | "\"ang_ll\"" | "\"lratio\"") ",\"a\":" {gpfx}seg ",\"b\":" {gpfx}seg "}}"'
+                    else rf'{gpfx}vol ::= "{{\"c\":{cid},\"t\":\"vol\",\"tgt\":" {gpfx}sol "}}"'
                 )
-                g_alts.append(f"{gpfx}pll")
-            lines.append(
-                rf'{gpfx}len ::= "[{cid},\"len\"," {gpfx}seg "]"'
-                if is_t10
-                else rf'{gpfx}len ::= "{{\"c\":{cid},\"t\":\"len\",\"a\":" {gpfx}seg "}}"'
-            )
-            g_alts.append(f"{gpfx}len")
+                g_alts.append(f"{gpfx}vol")
+            if g_pts and g_polys and (not use_v9 or has_dist_cue_g) and not dist_between_only:
+                lines.append(
+                    rf'{gpfx}dpp ::= "[{cid},\"dist_pt_plane\"," {gpfx}pt "," {gpfx}poly "]"'
+                    if is_t10
+                    else rf'{gpfx}dpp ::= "{{\"c\":{cid},\"t\":\"dist_pt_plane\",\"a\":" {gpfx}pt ",\"b\":" {gpfx}poly "}}"'
+                )
+                g_alts.append(f"{gpfx}dpp")
+            if g_pts and g_segs and (not use_v9 or has_dist_cue_g) and not dist_between_only:
+                lines.append(
+                    rf'{gpfx}dpl ::= "[{cid},\"dist_pt_line\"," {gpfx}pt "," {gpfx}seg "]"'
+                    if is_t10
+                    else rf'{gpfx}dpl ::= "{{\"c\":{cid},\"t\":\"dist_pt_line\",\"a\":" {gpfx}pt ",\"b\":" {gpfx}seg "}}"'
+                )
+                g_alts.append(f"{gpfx}dpl")
+            if p3_goal_filter and g_segs and g_polys and has_dist_cue_g and not dist_between_only:
+                lines.append(
+                    rf'{gpfx}dlp ::= "[{cid},\"dist_line_plane\"," {gpfx}seg "," {gpfx}poly "]"'
+                    if is_t10
+                    else rf'{gpfx}dlp ::= "{{\"c\":{cid},\"t\":\"dist_line_plane\",\"a\":" {gpfx}seg ",\"b\":" {gpfx}poly "}}"'
+                )
+                g_alts.append(f"{gpfx}dlp")
+            if p3_goal_filter and len(g_polys) >= 2 and has_dist_cue_g:
+                lines.append(
+                    rf'{gpfx}dplpl ::= "[{cid},\"dist_planes\"," {gpfx}poly "," {gpfx}poly "]"'
+                    if is_t10
+                    else rf'{gpfx}dplpl ::= "{{\"c\":{cid},\"t\":\"dist_planes\",\"a\":" {gpfx}poly ",\"b\":" {gpfx}poly "}}"'
+                )
+                g_alts.append(f"{gpfx}dplpl")
+            if g_segs:
+                if len(g_segs) >= 2 and (not enforce_cues or has_dist_cue_g or has_ang_cue_g or has_ratio_cue_g):
+                    if enforce_cues:
+                        seg_ops: list[str] = []
+                        if has_dist_cue_g:
+                            seg_ops.append('"\\"dist_line_line\\""')
+                        if has_ang_cue_g:
+                            seg_ops.append('"\\"ang_ll\\""')
+                        if has_ratio_cue_g:
+                            seg_ops.append('"\\"lratio\\""')
+                        seg_op_union = "(" + " | ".join(seg_ops) + ")"
+                    else:
+                        seg_op_union = '("\\"dist_line_line\\"" | "\\"ang_ll\\"" | "\\"lratio\\"")'
+                    lines.append(
+                        rf'{gpfx}pll ::= "[{cid}," {seg_op_union} "," {gpfx}seg "," {gpfx}seg "]"'
+                        if is_t10
+                        else rf'{gpfx}pll ::= "{{\"c\":{cid},\"t\":" {seg_op_union} ",\"a\":" {gpfx}seg ",\"b\":" {gpfx}seg "}}"'
+                    )
+                    g_alts.append(f"{gpfx}pll")
+                if not enforce_cues or has_len_cue_g:
+                    lines.append(
+                        rf'{gpfx}len ::= "[{cid},\"len\"," {gpfx}seg "]"'
+                        if is_t10
+                        else rf'{gpfx}len ::= "{{\"c\":{cid},\"t\":\"len\",\"a\":" {gpfx}seg "}}"'
+                    )
+                    g_alts.append(f"{gpfx}len")
+                if g_polys and (not enforce_cues or has_ang_cue_g):
+                    lines.append(
+                        rf'{gpfx}alp ::= "[{cid},\"ang_lp\"," {gpfx}seg "," {gpfx}poly "]"'
+                        if is_t10
+                        else rf'{gpfx}alp ::= "{{\"c\":{cid},\"t\":\"ang_lp\",\"a\":" {gpfx}seg ",\"b\":" {gpfx}poly "}}"'
+                    )
+                    g_alts.append(f"{gpfx}alp")
             if g_polys:
-                lines.append(
-                    rf'{gpfx}alp ::= "[{cid},\"ang_lp\"," {gpfx}seg "," {gpfx}poly "]"'
-                    if is_t10
-                    else rf'{gpfx}alp ::= "{{\"c\":{cid},\"t\":\"ang_lp\",\"a\":" {gpfx}seg ",\"b\":" {gpfx}poly "}}"'
-                )
-                g_alts.append(f"{gpfx}alp")
-        if g_polys:
-            lines.append(
-                rf'{gpfx}area ::= "[{cid},\"area\"," {gpfx}poly "]"'
-                if is_t10
-                else rf'{gpfx}area ::= "{{\"c\":{cid},\"t\":\"area\",\"a\":" {gpfx}poly "}}"'
-            )
-            g_alts.append(f"{gpfx}area")
-            if len(g_polys) >= 2:
-                lines.append(
-                    rf'{gpfx}ppp ::= "[{cid}," ("\"ang_pp\"" | "\"aratio\"") "," {gpfx}poly "," {gpfx}poly "]"'
-                    if is_t10
-                    else rf'{gpfx}ppp ::= "{{\"c\":{cid},\"t\":" ("\"ang_pp\"" | "\"aratio\"") ",\"a\":" {gpfx}poly ",\"b\":" {gpfx}poly "}}"'
-                )
-                g_alts.append(f"{gpfx}ppp")
+                if not enforce_cues or has_area_cue_g:
+                    lines.append(
+                        rf'{gpfx}area ::= "[{cid},\"area\"," {gpfx}poly "]"'
+                        if is_t10
+                        else rf'{gpfx}area ::= "{{\"c\":{cid},\"t\":\"area\",\"a\":" {gpfx}poly "}}"'
+                    )
+                    g_alts.append(f"{gpfx}area")
+                if len(g_polys) >= 2 and (not enforce_cues or has_ang_cue_g or has_ratio_cue_g):
+                    if enforce_cues:
+                        ply_ops: list[str] = []
+                        if has_ang_cue_g:
+                            ply_ops.append('"\\"ang_pp\\""')
+                        if has_ratio_cue_g:
+                            ply_ops.append('"\\"aratio\\""')
+                        ply_op_union = "(" + " | ".join(ply_ops) + ")"
+                    else:
+                        ply_op_union = '("\\"ang_pp\\"" | "\\"aratio\\"")'
+                    lines.append(
+                        rf'{gpfx}ppp ::= "[{cid}," {ply_op_union} "," {gpfx}poly "," {gpfx}poly "]"'
+                        if is_t10
+                        else rf'{gpfx}ppp ::= "{{\"c\":{cid},\"t\":" {ply_op_union} ",\"a\":" {gpfx}poly ",\"b\":" {gpfx}poly "}}"'
+                    )
+                    g_alts.append(f"{gpfx}ppp")
+
+        _append_goal_alts(enforce_cues=bool(p3_goal_filter and specific_goal_cue_g))
+        if p3_goal_filter and not g_alts:
+            _append_goal_alts(enforce_cues=False)
 
         if g_alts:
             lines.append(f"goalc{cid} ::= " + " | ".join(g_alts))
@@ -4189,6 +4257,9 @@ def _convert_compact_goal(
     elif gcode in ("ang_lp", "dist_line_plane"):
         pref_a = ("seg", "poly", "point")
         pref_b = ("poly", "seg", "point")
+    elif gcode == "dist_planes":
+        pref_a = ("poly", "seg", "point")
+        pref_b = ("poly", "seg", "point")
     elif gcode in ("dist_pt_plane", "dist_pt_line"):
         pref_a = ("point", "seg", "poly")
 
@@ -4625,6 +4696,101 @@ def validate_and_lower_compact_clause(
                         premises.append({"kind": "perpendicular_lines", "args": {"line1": la, "line2": lb}, "quote": q_pp, "solid_id": solid_info["solid_id"]})
                         accepted_ops.append({"kind": "perpendicular_lines", "clause_id": cl_pp.clause_id})
 
+    # Phase 3 deterministic regression guards (`AxoV10` failure classes & edge recovery; P3-gated)
+    if resolve_p3_expansion_enabled() and solid_info is not None:
+        sid_g = solid_info["solid_id"]
+        solid_base_g = _solid_base_vertices(solid_info)
+        solid_base_set = set(solid_base_g)
+        solid_top_set: set[str] = set()
+        if solid_info.get("solid_type") in ("prism", "cube", "rectangular_box") and "." in str(solid_info.get("notation") or ""):
+            _, _top_part = str(solid_info["notation"]).split(".", 1)
+            solid_top_set = set(re.findall(r"[A-Z][0-9]*'*", _top_part))
+
+        repaired_prems: list[dict[str, Any]] = []
+        for p in premises:
+            if p.get("kind") == "face_perpendicular_base":
+                pargs = dict(p.get("args") or {})
+                f_pts = [str(x).strip() for x in (pargs.get("face") or [])]
+                b_pts = [str(x).strip() for x in (pargs.get("base") or [])]
+                if solid_base_set and solid_top_set and (
+                    (set(f_pts) == solid_base_set and set(b_pts) == solid_top_set)
+                    or (set(f_pts) == solid_top_set and set(b_pts) == solid_base_set)
+                ):
+                    rejected_ops.append({"op": "face_perpendicular_base", "reason": "PARALLEL_BASE_SELF_PERP_GUARD"})
+                    continue
+                if solid_base_set and set(f_pts) == solid_base_set and len(b_pts) >= 3 and set(b_pts) != solid_base_set:
+                    p = {**p, "args": {**pargs, "face": b_pts, "base": f_pts}}
+            repaired_prems.append(p)
+        premises = repaired_prems
+
+        if not any(p.get("kind") == "height" for p in premises):
+            for cl_h in ctx.clauses:
+                if _CONDITIONAL_MARKER_RE.search(cl_h.text) or _NEGATED_SPAN_RE.search(cl_h.text):
+                    continue
+                m_hc = re.search(
+                    r"(?i:\bchiều\s+cao(?:\s+của\s+(?:hình|khối)\s+[^,.;!?=]+?)?(?:\s+(?:bằng|là))?\s*(?:=\s*)?)([^\s,.;!?]+)",
+                    cl_h.text,
+                )
+                if not m_hc:
+                    continue
+                raw_hv = m_hc.group(1).strip().rstrip(".,;:")
+                if re.match(r"^[A-Z][0-9]*'?[A-Z]", raw_hv):
+                    continue
+                ok_h, gval_h = is_value_grounded_in_clause(raw_hv, cl_h.text, allow_unit_default_a=True)
+                if not ok_h:
+                    continue
+                if any(
+                    (
+                        p.get("kind") in ("perpendicular_line_plane", "altitude")
+                        and (str(p.get("quote") or "") in cl_h.text or cl_h.text in str(p.get("quote") or ""))
+                    )
+                    or _normalize_scalar_str(str((p.get("args") or {}).get("value") or "")) == gval_h
+                    for p in premises
+                ):
+                    continue
+                premises.append(
+                    {
+                        "kind": "height",
+                        "args": {"value": gval_h},
+                        "quote": m_hc.group(0).strip().rstrip(".,;:"),
+                        "solid_id": sid_g,
+                    }
+                )
+                accepted_ops.append({"kind": "height", "clause_id": cl_h.clause_id})
+                break
+
+        existing_seg_keys = {
+            frozenset(str(x).strip() for x in ((p.get("args") or {}).get("segment") or []))
+            for p in premises
+            if p.get("kind") == "segment_length"
+        }
+        all_pts_work = extract_geometry_points(ctx.working_text)
+        for cl_d in ctx.clauses:
+            if _CONDITIONAL_MARKER_RE.search(cl_d.text) or _NEGATED_SPAN_RE.search(cl_d.text):
+                continue
+            for m_diag in re.finditer(
+                r"(?i:\bđường\s+chéo\s+(?P<seg>[A-Z][0-9]*'?[A-Z][0-9]*'?)\s*(?:=|bằng|là)\s*(?P<val>[^\s,.;!?]+))",
+                cl_d.text,
+            ):
+                d_pts = re.findall(r"[A-Z][0-9]*'*", m_diag.group("seg"))
+                if len(d_pts) != 2 or d_pts[0] == d_pts[1] or not all(pt in all_pts_work for pt in d_pts):
+                    continue
+                if frozenset(d_pts) in existing_seg_keys:
+                    continue
+                raw_dv = m_diag.group("val").strip().rstrip(".,;:")
+                ok_d, gval_d = is_value_grounded_in_clause(raw_dv, cl_d.text, allow_unit_default_a=True)
+                if ok_d:
+                    premises.append(
+                        {
+                            "kind": "segment_length",
+                            "args": {"segment": d_pts, "value": gval_d},
+                            "quote": m_diag.group(0).strip().rstrip(".,;:"),
+                            "solid_id": sid_g,
+                        }
+                    )
+                    existing_seg_keys.add(frozenset(d_pts))
+                    accepted_ops.append({"kind": "segment_length", "clause_id": cl_d.clause_id})
+
     # Reconcile verified Local Parser premises from normalized working text when full parse succeeded cleanly (`v7`)
     if allow_parser_reconcile and use_v7 and ctx.local_parser_status == LOCAL_PARSE_COMPLETE and ctx.local_parser_payload and not rejected_ops and not raw_slm_json.get("u"):
         lp_prems = [dict(p) for p in (ctx.local_parser_payload.get("premises") or ()) if isinstance(p, dict)]
@@ -4960,6 +5126,8 @@ def _compact_grounding_policy_version(
         suffix += "|apr=0"
     if resolve_p2_closure_enabled():
         suffix += "|p2c=1"
+    if resolve_p3_expansion_enabled():
+        suffix += "|p3e=1"
     if wire_format == "compact_tuple_v10":
         suffix += "|wf=compact_tuple_v10"
     return f"{val_ver}|norm={norm_id}|closure={closure_mode}{suffix}"
@@ -5275,9 +5443,44 @@ def run_local_slm_extraction(
             prep_ms = round((time.perf_counter() - t_prep0) * 1000.0, 3)
             eff_max_tok = max_tokens or (DEFAULT_V9_SLM_MAX_TOKENS if is_v9_mode else DEFAULT_COMPACT_SLM_MAX_TOKENS)
             eff_ctx_size = resolve_compact_slm_ctx_size()
-            if resolve_p2_closure_enabled() and len(ctx.clauses) >= 7:
+            if resolve_runtime_profile() == "p3":
+                goal_hint_count = sum(
+                    1
+                    for c in ctx.clauses
+                    if re.search(r"\b(?:tính|tìm|xác\s+định|hỏi|bao\s+nhiêu|bằng\s+mấy)\b", c.text, re.IGNORECASE)
+                )
+                eff_ctx_size, eff_max_tok = resolve_adaptive_inference_budget(
+                    clause_count=len(ctx.clauses),
+                    text_chars=len(working_text),
+                    goal_count=goal_hint_count,
+                    relation_hint_count=len(ctx.quantities),
+                    base_ctx_size=eff_ctx_size,
+                    base_max_tokens=max_tokens,
+                    profile="p3",
+                )
+            elif resolve_p2_closure_enabled() and len(ctx.clauses) >= 7:
                 eff_ctx_size = max(eff_ctx_size, 2048)
                 eff_max_tok = max(int(eff_max_tok), 384)
+
+            def _infer_with_adaptive_ctx(**call_kw: Any) -> LocalSlmInferenceResult:
+                cur_ctx = int(call_kw.pop("ctx_size"))
+                ladder = P3_ADAPTIVE_CTX_LADDER if (resolve_runtime_profile() == "p3" or resolve_p3_expansion_enabled()) else ()
+                while True:
+                    try:
+                        return eff_runtime.chat_completion_json(ctx_size=cur_ctx, **call_kw)
+                    except LocalSlmRuntimeError as exc:
+                        if exc.reason_code != "LOCAL_SLM_CONTEXT_OVERFLOW":
+                            raise
+                        next_steps = [step for step in ladder if int(step) > cur_ctx]
+                        if not next_steps:
+                            raise LocalSlmRuntimeError(
+                                "LOCAL_SLM_CONTEXT_OVERFLOW",
+                                f"Local SLM context ceiling exhausted (max_ctx={cur_ctx}): {exc}",
+                                status_code=422,
+                            ) from exc
+                        if deadline_monotonic is not None and (deadline_monotonic - time.perf_counter()) <= 0.5:
+                            raise
+                        cur_ctx = int(next_steps[0])
 
             t_pb0 = time.perf_counter()
             grammar_build_ms = 0.0
@@ -5300,7 +5503,7 @@ def run_local_slm_extraction(
                 )
                 grammar_build_ms = round((time.perf_counter() - t_gb0) * 1000.0, 3)
                 if eff_grammar_mode == "retry_on_invalid":
-                    inf_res = eff_runtime.chat_completion_json(
+                    inf_res = _infer_with_adaptive_ctx(
                         messages=messages,
                         json_schema={"type": "object"},
                         schema_name="compact_clause_loose",
@@ -5314,7 +5517,7 @@ def run_local_slm_extraction(
                     )
                     raw_merged = inf_res.parsed_json
                 else:
-                    inf_res = eff_runtime.chat_completion_json(
+                    inf_res = _infer_with_adaptive_ctx(
                         messages=messages,
                         grammar=dyn_grammar,
                         cache_prompt=cache_prompt,
@@ -5345,7 +5548,7 @@ def run_local_slm_extraction(
                     t_gb0 = time.perf_counter()
                     dyn_grammar = build_compact_grammar_for_context(ctx, clause_subset=[cl], closure_mode=eff_closure, wire_format=eff_wire_format)
                     grammar_build_ms += (time.perf_counter() - t_gb0) * 1000.0
-                    inf_i = eff_runtime.chat_completion_json(
+                    inf_i = _infer_with_adaptive_ctx(
                         messages=messages,
                         grammar=dyn_grammar,
                         cache_prompt=cache_prompt,
@@ -5415,7 +5618,7 @@ def run_local_slm_extraction(
                 and val_diag.get("grounding_status") != "REFUSED_UNRESOLVABLE"
             ):
                 t_ret0 = time.perf_counter()
-                inf_retry = eff_runtime.chat_completion_json(
+                inf_retry = _infer_with_adaptive_ctx(
                     messages=messages,
                     grammar=dyn_grammar,
                     cache_prompt=cache_prompt,

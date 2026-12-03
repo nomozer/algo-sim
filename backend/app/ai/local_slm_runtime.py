@@ -42,6 +42,7 @@ DEFAULT_LOCAL_SLM_MODEL_KEY = "qwen3-0.6b-q4_k_m"
 FINETUNED_LOCAL_SLM_MODEL_KEY = "qwen3-0.6b-axo-v7-q4_k_m"
 V9_LOCAL_SLM_MODEL_KEY = "qwen3-0.6b-axo-v9-q4_k_m"
 V10_EXPERIMENTAL_MODEL_KEY = "qwen3-0.6b-axo-v10-q4_k_m"
+V10R_EXPERIMENTAL_MODEL_KEY = "qwen3-0.6b-axo-v10r-q4_k_m"
 COMPARATOR_LOCAL_SLM_MODEL_KEY = "qwen2.5-0.5b-instruct-q4_k_m"
 DEFAULT_LOCAL_SLM_CTX_SIZE = 2048
 DEFAULT_LOCAL_SLM_MAX_TOKENS = 512
@@ -55,13 +56,15 @@ DEFAULT_LOCAL_SLM_MAX_QUEUE = 4
 DEFAULT_LOCAL_ROUTE_DEADLINE_S = 30.0
 
 DEFAULT_LOCAL_SLM_RUNTIME_PROFILE = "b2"
-SUPPORTED_LOCAL_SLM_RUNTIME_PROFILES = ("b0", "b2", "p2")
+SUPPORTED_LOCAL_SLM_RUNTIME_PROFILES = ("b0", "b2", "p2", "p3")
 B2_LOCAL_SLM_CTX_SIZE = 1536
 B2_LOCAL_SLM_THREADS = 6
 B2_LOCAL_SLM_MAX_QUEUE = 16
 B2_LOCAL_ROUTE_DEADLINE_S = 45.0
 P2_LOCAL_SLM_MAX_QUEUE_DEFAULT = 8
 P2_LOCAL_SLM_MAX_QUEUE_CONSTRAINED = 4
+P3_ADAPTIVE_CTX_LADDER = (1536, 2048, 3072)
+P3_ADAPTIVE_N_PREDICT_LADDER = (192, 256, 384, 512)
 SUPPORTED_LOCAL_SLM_WIRE_FORMATS = ("v9_dict", "compact_tuple_v10")
 DEFAULT_LOCAL_SLM_WIRE_FORMAT = "v9_dict"
 
@@ -87,6 +90,54 @@ def resolve_p2_closure_enabled(p2_closure: bool | None = None) -> bool:
     return str(os.getenv("LOCAL_SLM_P2_CLOSURE", "1")).strip().lower() not in ("0", "false", "no", "off")
 
 
+def resolve_p3_expansion_enabled(p3_expansion: bool | None = None) -> bool:
+    if p3_expansion is not None:
+        return bool(p3_expansion)
+    return str(os.getenv("LOCAL_SLM_P3_EXPANSION", "1")).strip().lower() not in ("0", "false", "no", "off")
+
+
+def resolve_adaptive_inference_budget(
+    *,
+    clause_count: int = 0,
+    text_chars: int = 0,
+    goal_count: int = 0,
+    relation_hint_count: int = 0,
+    base_ctx_size: int | None = None,
+    base_max_tokens: int | None = None,
+    profile: str | None = None,
+) -> tuple[int, int]:
+    """Compute complexity-aware `(ctx_size, max_tokens)` for local SLM extraction."""
+    eff_prof = resolve_runtime_profile(profile)
+    explicit_ctx = str(os.getenv("LOCAL_SLM_CTX_SIZE") or "").strip()
+    ctx = int(base_ctx_size) if (base_ctx_size is not None and int(base_ctx_size) > 0) else resolve_default_ctx_size()
+    tok = int(base_max_tokens) if (base_max_tokens is not None and int(base_max_tokens) > 0) else int(DEFAULT_LOCAL_SLM_MAX_TOKENS)
+    if eff_prof == "p3":
+        if not explicit_ctx:
+            if clause_count >= 12 or text_chars >= 780 or (clause_count >= 9 and goal_count >= 3):
+                ctx = max(ctx, 3072)
+            elif clause_count >= 7 or text_chars >= 380 or goal_count >= 2:
+                ctx = max(ctx, 2048)
+            else:
+                ctx = max(ctx, 1536)
+        if clause_count >= 12 or goal_count >= 3 or text_chars >= 780 or relation_hint_count >= 8:
+            adaptive_tok = 512
+        elif clause_count >= 7 or goal_count >= 2 or text_chars >= 380 or relation_hint_count >= 5:
+            adaptive_tok = 384
+        elif clause_count <= 3 and goal_count <= 1 and text_chars <= 220 and relation_hint_count <= 3:
+            adaptive_tok = 192
+        else:
+            adaptive_tok = 256
+        if base_max_tokens is not None and int(base_max_tokens) > 0:
+            tok = max(int(base_max_tokens), adaptive_tok) if clause_count >= 7 or goal_count >= 2 else int(base_max_tokens)
+        else:
+            tok = adaptive_tok
+    elif resolve_p2_closure_enabled() and clause_count >= 7:
+        if not explicit_ctx:
+            ctx = max(ctx, 2048)
+        tok = max(tok, 384)
+    return int(ctx), int(tok)
+
+
 def resolve_local_slm_wire_format(wire_format: str | None = None, *, model_key: str | None = None) -> str:
     """Resolve compact wire format (`v9_dict` default; auto `compact_tuple_v10` for experimental AxoV10)."""
     explicit = str(wire_format if wire_format is not None else (os.getenv("LOCAL_SLM_WIRE_FORMAT") or "")).strip().lower()
@@ -97,19 +148,29 @@ def resolve_local_slm_wire_format(wire_format: str | None = None, *, model_key: 
     if explicit in ("v9", "dict"):
         return "v9_dict"
     req_model = str(model_key or os.getenv("LOCAL_SLM_MODEL") or "v9-active").strip().lower()
-    if req_model in {"v10", "axo-v10", "v10-exp", V10_EXPERIMENTAL_MODEL_KEY}:
+    if req_model in {
+        "v10",
+        "axo-v10",
+        "v10-exp",
+        V10_EXPERIMENTAL_MODEL_KEY,
+        "v10r",
+        "axo-v10r",
+        "v10r-exp",
+        V10R_EXPERIMENTAL_MODEL_KEY,
+    }:
         return "compact_tuple_v10"
     try:
         eff_key = resolve_local_slm_model_spec(req_model).model_key
     except LocalSlmRuntimeError:
         eff_key = req_model
-    return "compact_tuple_v10" if eff_key == V10_EXPERIMENTAL_MODEL_KEY else DEFAULT_LOCAL_SLM_WIRE_FORMAT
+    return "compact_tuple_v10" if eff_key in {V10_EXPERIMENTAL_MODEL_KEY, V10R_EXPERIMENTAL_MODEL_KEY} else DEFAULT_LOCAL_SLM_WIRE_FORMAT
 
 
 def effective_model1_semantic_config(*, model_key: str | None = None, force_rehash: bool = False) -> dict[str, Any]:
     """Canonical path-free dict of all Model 1 runtime/env knobs and weights affecting extraction output."""
     b1 = str(os.getenv("LOCAL_SLM_B1_CLOSURE", "1")).strip().lower() not in ("0", "false", "no", "off")
     p2 = resolve_p2_closure_enabled()
+    p3 = resolve_p3_expansion_enabled()
     prof = resolve_runtime_profile()
     ctx_ovr = str(os.getenv("LOCAL_SLM_CTX_SIZE") or "").strip()
     eff_ctx = resolve_default_ctx_size()
@@ -138,6 +199,7 @@ def effective_model1_semantic_config(*, model_key: str | None = None, force_reha
     return {
         "b1_closure": b1,
         "p2_closure": p2,
+        "p3_expansion": p3,
         "runtime_profile": prof,
         "ctx_size_override": ctx_ovr,
         "effective_default_ctx_size": eff_ctx,
@@ -386,11 +448,11 @@ def write_active_local_slm_model_key(
     return target
 
 
-def _load_experimental_v10_spec() -> LocalSlmModelSpec | None:
-    """Load an optional on-disk experimental AxoV10 model spec without altering shipped LOCAL_SLM_MODELS."""
+def _load_experimental_model_spec(model_key: str) -> LocalSlmModelSpec | None:
+    """Load an optional on-disk experimental model spec without altering shipped LOCAL_SLM_MODELS."""
     env_spec = str(os.getenv("LOCAL_SLM_EXPERIMENTAL_MODEL_SPEC") or "").strip()
     candidates = [Path(env_spec).expanduser()] if env_spec else [
-        resolve_local_slm_cache_dir() / "models" / V10_EXPERIMENTAL_MODEL_KEY / "model_spec.json"
+        resolve_local_slm_cache_dir() / "models" / model_key / "model_spec.json"
     ]
     for p in candidates:
         if not p.is_file():
@@ -419,6 +481,11 @@ def _load_experimental_v10_spec() -> LocalSlmModelSpec | None:
     return None
 
 
+def _load_experimental_v10_spec() -> LocalSlmModelSpec | None:
+    """Load an optional on-disk experimental AxoV10 model spec without altering shipped LOCAL_SLM_MODELS."""
+    return _load_experimental_model_spec(V10_EXPERIMENTAL_MODEL_KEY)
+
+
 def resolve_local_slm_model_spec(model_key: str | None = None) -> LocalSlmModelSpec:
     raw = str(model_key or os.getenv("LOCAL_SLM_MODEL") or "").strip().lower()
     if raw in {"", "default", "primary"}:
@@ -430,10 +497,15 @@ def resolve_local_slm_model_spec(model_key: str | None = None) -> LocalSlmModelS
     elif raw in {"active", "v9-active"}:
         raw = read_active_local_slm_model_key() or V9_LOCAL_SLM_MODEL_KEY
     elif raw in {"v10", "axo-v10", "v10-exp", V10_EXPERIMENTAL_MODEL_KEY}:
-        exp_spec = _load_experimental_v10_spec()
+        exp_spec = _load_experimental_model_spec(V10_EXPERIMENTAL_MODEL_KEY)
         if exp_spec is not None:
             return exp_spec
         raw = V10_EXPERIMENTAL_MODEL_KEY
+    elif raw in {"v10r", "axo-v10r", "v10r-exp", V10R_EXPERIMENTAL_MODEL_KEY}:
+        exp_spec = _load_experimental_model_spec(V10R_EXPERIMENTAL_MODEL_KEY)
+        if exp_spec is not None:
+            return exp_spec
+        raw = V10R_EXPERIMENTAL_MODEL_KEY
     elif raw == "comparator":
         raw = COMPARATOR_LOCAL_SLM_MODEL_KEY
     spec = LOCAL_SLM_MODELS.get(raw)
@@ -526,7 +598,7 @@ def resolve_runtime_profile(profile: str | None = None) -> str:
 def resolve_default_ctx_size(ctx_size: int | None = None) -> int:
     if ctx_size is not None and ctx_size > 0:
         return int(ctx_size)
-    base = B2_LOCAL_SLM_CTX_SIZE if resolve_runtime_profile() in ("b2", "p2") else DEFAULT_LOCAL_SLM_CTX_SIZE
+    base = B2_LOCAL_SLM_CTX_SIZE if resolve_runtime_profile() in ("b2", "p2", "p3") else DEFAULT_LOCAL_SLM_CTX_SIZE
     return _env_pos_int("LOCAL_SLM_CTX_SIZE", base, min_val=512, max_val=8192)
 
 
@@ -538,7 +610,7 @@ def resolve_default_threads(threads: int | None = None) -> int:
         val = int(raw)
         if 1 <= val <= 128:
             return val
-    cap = B2_LOCAL_SLM_THREADS if resolve_runtime_profile() in ("b2", "p2") else DEFAULT_LOCAL_SLM_THREADS
+    cap = B2_LOCAL_SLM_THREADS if resolve_runtime_profile() in ("b2", "p2", "p3") else DEFAULT_LOCAL_SLM_THREADS
     return max(1, min(cap, _detect_effective_cpu_limit()))
 
 
@@ -558,7 +630,7 @@ def resolve_default_max_queue(max_queue: int | None = None) -> int:
     if max_queue is not None and max_queue > 0:
         return int(max_queue)
     prof = resolve_runtime_profile()
-    if prof == "p2":
+    if prof in ("p2", "p3"):
         base = P2_LOCAL_SLM_MAX_QUEUE_CONSTRAINED if _detect_effective_cpu_limit() <= 4 else P2_LOCAL_SLM_MAX_QUEUE_DEFAULT
     elif prof == "b2":
         base = B2_LOCAL_SLM_MAX_QUEUE
@@ -588,7 +660,7 @@ def resolve_default_parallel_slots(parallel_slots: int | None = None) -> int:
 def resolve_default_local_route_deadline_s(deadline_s: float | None = None) -> float:
     if deadline_s is not None and deadline_s > 0:
         return float(deadline_s)
-    base = B2_LOCAL_ROUTE_DEADLINE_S if resolve_runtime_profile() in ("b2", "p2") else DEFAULT_LOCAL_ROUTE_DEADLINE_S
+    base = B2_LOCAL_ROUTE_DEADLINE_S if resolve_runtime_profile() in ("b2", "p2", "p3") else DEFAULT_LOCAL_ROUTE_DEADLINE_S
     return _env_pos_float("LOCAL_ROUTE_DEADLINE_S", base)
 
 
@@ -1486,7 +1558,7 @@ class LocalSlmRuntime:
         eff_profile = resolve_runtime_profile()
         ctx_ok = (
             self._active_ctx_size is not None and self._active_ctx_size >= ctx_size
-            if eff_profile == "p2"
+            if eff_profile in ("p2", "p3")
             else self._active_ctx_size == ctx_size
         )
         if (
@@ -1540,7 +1612,7 @@ class LocalSlmRuntime:
         ]
         if spec.supports_thinking:
             cmd.extend(["--reasoning", "off"])
-        if eff_profile in ("b2", "p2"):
+        if eff_profile in ("b2", "p2", "p3"):
             cmd.extend(["--no-slots"])
 
         creationflags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
@@ -1713,7 +1785,7 @@ class LocalSlmRuntime:
                 )
 
         eff_profile = resolve_runtime_profile()
-        deadline_admission = eff_profile == "p2" and os.getenv("LOCAL_SLM_DEADLINE_ADMISSION", "1").strip() != "0"
+        deadline_admission = eff_profile in ("p2", "p3") and os.getenv("LOCAL_SLM_DEADLINE_ADMISSION", "1").strip() != "0"
 
         with self._queue_lock:
             if self._pending_count >= eff_max_queue:
@@ -1894,7 +1966,7 @@ class LocalSlmRuntime:
             "cache_prompt": bool(cache_prompt),
             "stream": False,
         }
-        if resolve_runtime_profile() in ("b2", "p2") and float(temperature) <= 0.0:
+        if resolve_runtime_profile() in ("b2", "p2", "p3") and float(temperature) <= 0.0:
             payload["samplers"] = ["top_k"]
             payload["top_k"] = 1
         if repeat_penalty is not None:
@@ -1942,6 +2014,17 @@ class LocalSlmRuntime:
         infer_ms = round((time.perf_counter() - infer_start) * 1000.0, 2)
         resp_text = resp_bytes.decode("utf-8", errors="replace")
         if resp_status >= 400:
+            low_err = resp_text.lower()
+            if resp_status == 400 and (
+                "exceed_context_size" in low_err
+                or "context size" in low_err
+                or "n_ctx" in low_err
+            ):
+                raise LocalSlmRuntimeError(
+                    "LOCAL_SLM_CONTEXT_OVERFLOW",
+                    f"llama-server context size {eff_ctx_active} exceeded: {resp_text[:300]}",
+                    status_code=422,
+                )
             raise LocalSlmRuntimeError(
                 "LOCAL_SLM_RESPONSE_INVALID",
                 f"llama-server returned HTTP {resp_status}: {resp_text[:300]}",
@@ -2174,8 +2257,11 @@ __all__ = [
     "LocalSlmRuntimeError",
     "P2_LOCAL_SLM_MAX_QUEUE_CONSTRAINED",
     "P2_LOCAL_SLM_MAX_QUEUE_DEFAULT",
+    "P3_ADAPTIVE_CTX_LADDER",
+    "P3_ADAPTIVE_N_PREDICT_LADDER",
     "ProvisionedLocalSlm",
     "SUPPORTED_LOCAL_SLM_RUNTIME_PROFILES",
+    "V10R_EXPERIMENTAL_MODEL_KEY",
     "V10_EXPERIMENTAL_MODEL_KEY",
     "V9_LOCAL_SLM_MODEL_KEY",
     "build_local_slm_cache_identity",
@@ -2187,6 +2273,7 @@ __all__ = [
     "get_shared_local_slm_runtime",
     "model1_semantic_fingerprint_components",
     "read_active_local_slm_model_key",
+    "resolve_adaptive_inference_budget",
     "resolve_default_batch_size",
     "resolve_default_ctx_size",
     "resolve_default_local_route_deadline_s",
@@ -2200,6 +2287,7 @@ __all__ = [
     "resolve_local_slm_cache_dir",
     "resolve_local_slm_model_spec",
     "resolve_p2_closure_enabled",
+    "resolve_p3_expansion_enabled",
     "resolve_runtime_profile",
     "shutdown_global_local_slm_runtimes",
     "write_active_local_slm_model_key",

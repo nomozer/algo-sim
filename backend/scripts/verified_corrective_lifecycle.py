@@ -973,6 +973,146 @@ def verify_model1_phase2_promotion_gate(
     return len(reasons) == 0, reasons
 
 
+MODEL1_PHASE3_CORRECTION_CLASSES: tuple[str, ...] = (
+    "surface_normalization_gap",
+    "entity_capability_gap",
+    "quantity_extraction_gap",
+    "relation_composition_gap",
+    "goal_extraction_gap",
+    "context_budget_overflow",
+    "wrong_served_or_hallucination_guard",
+)
+
+MODEL1_PHASE3_PROVENANCE_TAGS: tuple[str, ...] = (
+    "OBSERVED_MODEL_FAILURE",
+    "SYNTHETIC_VERIFIED_AUGMENTATION",
+    "QUARANTINED",
+)
+
+MODEL1_PHASE3_REQUIRED_FIELDS: tuple[str, ...] = MODEL1_PHASE2_REQUIRED_FIELDS + (
+    "correction_class",
+    "capability_tags",
+    "source_run_id",
+    "contract_status",
+    "dataset_eligibility",
+)
+
+
+def build_model1_phase3_experience(
+    *,
+    raw_input: str,
+    normalized_input: str,
+    clause_map: list[dict[str, Any]],
+    gold_compact_ir: Mapping[str, Any],
+    gold_typed_facts: Mapping[str, Any] | None,
+    provenance_tag: str,
+    failure_stage_recovered: str,
+    correction_class: str,
+    capability_tags: list[str] | tuple[str, ...],
+    source_run_id: str,
+    contract_status: str = "VERIFIED",
+    source_gate_verdict: Mapping[str, Any] | None = None,
+    kernel_verdict: Mapping[str, Any] | None = None,
+    oracle_result: Mapping[str, Any] | None = None,
+    experience_id: str | None = None,
+    split_group_id: str | None = None,
+    verify_live_offline: bool = True,
+    is_negative_refusal: bool = False,
+) -> dict[str, Any]:
+    """Build a Phase 3 corrective learning record with 7-class taxonomy, capability tags, and strict provenance separation."""
+    if correction_class not in MODEL1_PHASE3_CORRECTION_CLASSES:
+        raise CorrectiveLifecycleError(f"Unsupported Phase 3 correction_class: {correction_class}")
+    if provenance_tag not in MODEL1_PHASE3_PROVENANCE_TAGS:
+        raise CorrectiveLifecycleError(f"Unsupported Phase 3 provenance_tag: {provenance_tag}")
+    tags = [str(t).strip() for t in capability_tags if str(t).strip()]
+    if not tags:
+        raise CorrectiveLifecycleError("Phase 3 experience requires at least one non-empty capability tag")
+    if not str(source_run_id or "").strip():
+        raise CorrectiveLifecycleError("Phase 3 experience requires non-empty source_run_id")
+
+    if provenance_tag == "QUARANTINED":
+        p2_tag = "OBSERVED_MODEL_FAILURE"
+        rec = build_model1_phase2_experience(
+            raw_input=raw_input,
+            normalized_input=normalized_input,
+            clause_map=clause_map,
+            gold_compact_ir=gold_compact_ir,
+            gold_typed_facts=gold_typed_facts,
+            provenance_tag=p2_tag,
+            failure_stage_recovered=failure_stage_recovered,
+            source_gate_verdict=source_gate_verdict or {"ok": False, "code": "QUARANTINED"},
+            kernel_verdict=kernel_verdict or {"status": "REFUSED", "reason_code": "QUARANTINED"},
+            oracle_result=oracle_result,
+            experience_id=experience_id,
+            split_group_id=split_group_id,
+            verify_live_offline=False,
+            is_negative_refusal=is_negative_refusal,
+        )
+        eligible = False
+    else:
+        p2_tag = (
+            "OBSERVED_MODEL_FAILURE"
+            if provenance_tag == "OBSERVED_MODEL_FAILURE"
+            else "VERIFIED_SYNTHETIC_AUGMENTATION"
+        )
+        rec = build_model1_phase2_experience(
+            raw_input=raw_input,
+            normalized_input=normalized_input,
+            clause_map=clause_map,
+            gold_compact_ir=gold_compact_ir,
+            gold_typed_facts=gold_typed_facts,
+            provenance_tag=p2_tag,
+            failure_stage_recovered=failure_stage_recovered,
+            source_gate_verdict=source_gate_verdict,
+            kernel_verdict=kernel_verdict,
+            oracle_result=oracle_result,
+            experience_id=experience_id,
+            split_group_id=split_group_id,
+            verify_live_offline=verify_live_offline,
+            is_negative_refusal=is_negative_refusal,
+        )
+        sgv = rec.get("source_gate_verdict") or {}
+        sg_ok = bool(sgv.get("passed") or sgv.get("ok"))
+        k_status = str((rec.get("kernel_verdict") or {}).get("status") or "").upper()
+        eligible = bool(rec.get("dataset_eligibility", False)) and (
+            (k_status in ("REFUSED", "REFUSED_EXPECTED")) if is_negative_refusal else (sg_ok and k_status == "SERVED")
+        )
+
+    rec["provenance_tag"] = provenance_tag
+    rec["correction_class"] = correction_class
+    rec["capability_tags"] = tags
+    rec["source_run_id"] = str(source_run_id).strip()
+    rec["contract_status"] = str(contract_status).strip()
+    rec["dataset_eligibility"] = bool(eligible)
+    validate_model1_phase3_experience(rec)
+    return rec
+
+
+def validate_model1_phase3_experience(record: Mapping[str, Any]) -> None:
+    """Validate Phase 3 corrective learning record invariants without weakening Phase 1/2 checks."""
+    missing = [f for f in MODEL1_PHASE3_REQUIRED_FIELDS if f not in record]
+    if missing:
+        raise CorrectiveLifecycleError(f"Missing Phase 3 required fields: {missing}")
+    if record["provenance_tag"] not in MODEL1_PHASE3_PROVENANCE_TAGS:
+        raise CorrectiveLifecycleError(f"Invalid Phase 3 provenance_tag: {record['provenance_tag']}")
+    if record["correction_class"] not in MODEL1_PHASE3_CORRECTION_CLASSES:
+        raise CorrectiveLifecycleError(f"Invalid Phase 3 correction_class: {record['correction_class']}")
+    tags = record.get("capability_tags")
+    if not isinstance(tags, list) or not tags or not all(isinstance(t, str) and t.strip() for t in tags):
+        raise CorrectiveLifecycleError("Phase 3 capability_tags must be a non-empty list of strings")
+    if not isinstance(record.get("source_run_id"), str) or not record["source_run_id"].strip():
+        raise CorrectiveLifecycleError("Phase 3 source_run_id must be a non-empty string")
+    if record["provenance_tag"] == "QUARANTINED" and record["dataset_eligibility"] is not False:
+        raise CorrectiveLifecycleError("QUARANTINED Phase 3 records cannot set dataset_eligibility=True")
+
+    shadow = dict(record)
+    if shadow["provenance_tag"] == "SYNTHETIC_VERIFIED_AUGMENTATION":
+        shadow["provenance_tag"] = "VERIFIED_SYNTHETIC_AUGMENTATION"
+    elif shadow["provenance_tag"] == "QUARANTINED":
+        shadow["provenance_tag"] = "OBSERVED_MODEL_FAILURE"
+    validate_model1_phase2_experience(shadow)
+
+
 def main() -> int:
     res = run_isolated_model2_retraining_smoke()
     print(json.dumps(res, indent=2, ensure_ascii=False))
