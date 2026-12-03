@@ -2452,6 +2452,8 @@ class DynamicConstructionPlanner:
             "duplicate_detect_ms": 0.0,
         }
         rejection_reasons: list[str] = []
+        goal_domain_exceeded_detail: str | None = None
+        step_domain_exceeded_detail: str | None = None
         visited_sigs: dict[str, int] = {}
         advisory_telemetry: dict[str, Any] = {"advisor_used": False, "fallback_used": False}
 
@@ -2725,23 +2727,33 @@ class DynamicConstructionPlanner:
             curved_solids_ = {oid: o.exact_value for oid, o in cur.objects.items() if o.object_kind == "curved_solid3"}
             curved_secs_ = {oid: o.exact_value for oid, o in cur.objects.items() if o.object_kind == "curved_section3"}
             for gs in goals:
-                ev = evaluate_goal_if_witnessed(
-                    gs,
-                    points_by_id=pts,
-                    lines_by_id=lns,
-                    planes_by_id=pls,
-                    segments_by_id=segs,
-                    sections_by_id=secs,
-                    solids_by_id=sols,
-                    spheres_by_id=spheres_,
-                    circles_by_id=circles_,
-                    curved_solids_by_id=curved_solids_,
-                    curved_sections_by_id=curved_secs_,
-                    relations=cur.relations,
-                    key_to_ids=cur.key_to_ids,
-                    chart_metric=frame.chart_metric,
-                    label_aliases=cur.label_aliases,
-                )
+                try:
+                    ev = evaluate_goal_if_witnessed(
+                        gs,
+                        points_by_id=pts,
+                        lines_by_id=lns,
+                        planes_by_id=pls,
+                        segments_by_id=segs,
+                        sections_by_id=secs,
+                        solids_by_id=sols,
+                        spheres_by_id=spheres_,
+                        circles_by_id=circles_,
+                        curved_solids_by_id=curved_solids_,
+                        curved_sections_by_id=curved_secs_,
+                        relations=cur.relations,
+                        key_to_ids=cur.key_to_ids,
+                        chart_metric=frame.chart_metric,
+                        label_aliases=cur.label_aliases,
+                    )
+                except R.RadicalDomainError as exc:
+                    ev = None
+                    err_msg = str(exc)
+                    last_reject_code = "EXACT_DOMAIN_EXCEEDED"
+                    last_reject_detail = err_msg
+                    if goal_domain_exceeded_detail is None:
+                        goal_domain_exceeded_detail = err_msg
+                    if not any(r.startswith("EXACT_DOMAIN_EXCEEDED:") for r in rejection_reasons):
+                        rejection_reasons.append(f"EXACT_DOMAIN_EXCEEDED: {err_msg[:120]}")
                 goal_evals.append(ev)
                 if ev is None:
                     unmet_goals.append(gs)
@@ -3146,6 +3158,19 @@ class DynamicConstructionPlanner:
                         rejection_reasons.append(f"{exc.code}: {exc.detail[:120]}")
                     outcomes[cand_idx] = {"outcome": "INVALID", "code": exc.code}
                     continue
+                except R.RadicalDomainError as exc:
+                    if cfg.enable_phase_profiling:
+                        phase_timings_ms["operator_exec_ms"] += (time.perf_counter() - t_op) * 1000.0
+                    pruned_states += 1
+                    err_msg = str(exc)
+                    last_reject_code = "EXACT_DOMAIN_EXCEEDED"
+                    last_reject_detail = err_msg
+                    if step_domain_exceeded_detail is None:
+                        step_domain_exceeded_detail = err_msg
+                    if not any(r.startswith("EXACT_DOMAIN_EXCEEDED:") for r in rejection_reasons):
+                        rejection_reasons.append(f"EXACT_DOMAIN_EXCEEDED: {err_msg[:120]}")
+                    outcomes[cand_idx] = {"outcome": "INVALID", "code": "EXACT_DOMAIN_EXCEEDED"}
+                    continue
                 if cfg.enable_phase_profiling:
                     phase_timings_ms["operator_exec_ms"] += (time.perf_counter() - t_op) * 1000.0
                 if nxt is None:
@@ -3358,7 +3383,11 @@ class DynamicConstructionPlanner:
                 telemetry=_base_telemetry(),
             )
 
-        if last_reject_code and last_reject_code.startswith("DEGENERATE_"):
+        if goal_domain_exceeded_detail is not None:
+            term_status = "UNSUPPORTED_OPERATOR"
+            fail_code = "EXACT_DOMAIN_EXCEEDED"
+            fail_detail = goal_domain_exceeded_detail
+        elif last_reject_code and last_reject_code.startswith("DEGENERATE_"):
             term_status = "DEGENERATE_CONSTRUCTION" if self.mode == "v2" else "CONTRADICTORY_CONSTRAINTS"
             fail_code = last_reject_code
             fail_detail = last_reject_detail
@@ -3374,15 +3403,16 @@ class DynamicConstructionPlanner:
             term_status = "UNSUPPORTED_OPERATOR"
             fail_code = last_reject_code
             fail_detail = last_reject_detail
-            term_status = "UNSUPPORTED_OPERATOR"
-            fail_code = last_reject_code
-            fail_detail = last_reject_detail
         else:
             missing_reason = _goal_missing_operand_reason(frame, goals)
             if missing_reason is not None:
                 term_status = "MISSING_PRECONDITION"
                 fail_code = "MISSING_PRECONDITION"
                 fail_detail = missing_reason
+            elif step_domain_exceeded_detail is not None:
+                term_status = "UNSUPPORTED_OPERATOR"
+                fail_code = "EXACT_DOMAIN_EXCEEDED"
+                fail_detail = step_domain_exceeded_detail
             else:
                 term_status = "NO_PLAN_FOUND_WITHIN_BUDGET"
                 fail_code = last_reject_code or "NO_PLAN_FOUND_WITHIN_BUDGET"

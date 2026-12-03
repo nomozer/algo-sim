@@ -332,3 +332,39 @@ def test_policy_v4_schema_fast_parity_and_f5_invariances() -> None:
         guide = P.PolicyGuide(policy=pol, beta=0.75, fast_linear_scoring=True, enforce_trained_domain_guard=True)
         offs = guide.offsets_for_candidates(st0, fr0.chart_metric, gs0, list(gs0), cands0, state_heuristic=1.8)
         assert offs is not None and len(offs) == len(cands0)
+
+
+def test_radical_domain_exceeded_fails_closed_cleanly() -> None:
+    """Goal/operator RadicalDomainError overflows must fail closed as EXACT_DOMAIN_EXCEEDED."""
+    prob_txt = "Cho hình chóp K.EFGH có đáy là hình chữ nhật EFGH, EF = 1000001a, FG = 1000003a, KE = 1000007a, KE ⊥ (EFG)."
+    ss = {
+        "solid_name": "K.EFGH",
+        "solid_type": "pyramid",
+        "apex": "K",
+        "base_vertices": ["E", "F", "G", "H"],
+        "quote": "Cho hình chóp K.EFGH có đáy là hình chữ nhật EFGH",
+    }
+    cps = [
+        {"id": "p_sq", "role": "premise", "kind": "polygon_shape", "shape": "rectangle", "points": ["E", "F", "G", "H"], "quotes": ["đáy là hình chữ nhật EFGH"]},
+        {"id": "p_e1", "role": "premise", "kind": "length", "measure": "segment", "points": ["E", "F"], "value": "1000001a", "quotes": ["EF = 1000001a"]},
+        {"id": "p_e2", "role": "premise", "kind": "length", "measure": "segment", "points": ["F", "G"], "value": "1000003a", "quotes": ["FG = 1000003a"]},
+        {"id": "p_h", "role": "premise", "kind": "length", "measure": "segment", "points": ["K", "E"], "value": "1000007a", "quotes": ["KE = 1000007a"]},
+        {"id": "p_perp", "role": "premise", "kind": "perpendicular", "points_a": ["K", "E"], "points_b": ["E", "F", "G"], "quotes": ["KE ⊥ (EFG)"]},
+    ]
+    fr = build_initial_frame(
+        case_id="TEST_RADICAL_DOMAIN_OVERFLOW",
+        problem_text=prob_txt,
+        solid_spec=ss,
+        chart_premises=cps,
+        length_unit="a",
+    )
+    planner = DynamicConstructionPlanner(mode="v2")
+    res = planner.plan(
+        frame=fr,
+        goal_specs=(GoalSpec("circumscribed_sphere_radius", {"base": ["E", "F", "G", "H"], "apex": "K"}, "a"),),
+        budget=SearchBudget(max_plans=1, max_depth=6, max_expanded_states=100, max_candidate_operators=300, max_wall_clock_ms=1000.0, **P.SEARCH_ENGINES["optimized"]),
+    )
+    assert res.status == "UNSUPPORTED_OPERATOR"
+    assert res.failure_code == "EXACT_DOMAIN_EXCEEDED"
+    assert not res.plans
+

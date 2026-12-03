@@ -690,23 +690,29 @@ def verify_full_proof_and_scene(
                         operands=dict(gn.geometry_context["operands"]),
                         length_unit=str(gn.geometry_context.get("length_unit") or proof_graph.length_unit or "a"),
                     )
-                    re_eval = evaluate_goal_if_witnessed(
-                        gs,
-                        points_by_id=pts_c,
-                        lines_by_id=lns_c,
-                        planes_by_id=pls_c,
-                        segments_by_id=segs_c,
-                        sections_by_id=secs_c,
-                        solids_by_id=solids_c,
-                        spheres_by_id=spheres_c,
-                        circles_by_id=circles_c,
-                        curved_solids_by_id=curved_solids_c,
-                        curved_sections_by_id=curved_secs_c,
-                        relations=closure_rels,
-                        key_to_ids=key_to_ids_c,
-                        chart_metric=chart_metric,
-                        label_aliases=dict(gn.geometry_context.get("label_aliases") or {}),
-                    )
+                    try:
+                        re_eval = evaluate_goal_if_witnessed(
+                            gs,
+                            points_by_id=pts_c,
+                            lines_by_id=lns_c,
+                            planes_by_id=pls_c,
+                            segments_by_id=segs_c,
+                            sections_by_id=secs_c,
+                            solids_by_id=solids_c,
+                            spheres_by_id=spheres_c,
+                            circles_by_id=circles_c,
+                            curved_solids_by_id=curved_solids_c,
+                            curved_sections_by_id=curved_secs_c,
+                            relations=closure_rels,
+                            key_to_ids=key_to_ids_c,
+                            chart_metric=chart_metric,
+                            label_aliases=dict(gn.geometry_context.get("label_aliases") or {}),
+                        )
+                    except R.RadicalDomainError as exc:
+                        l3_ok = False
+                        l3_fail_code = "EXACT_DOMAIN_EXCEEDED"
+                        l3_detail = f"Goal {gn.node_id!r} independent L3 witness replay exceeded exact radical domain: {exc}"
+                        break
                     if re_eval is None or re_eval.get("answer") != gn.geometry_context.get("answer"):
                         l3_ok = False
                         l3_detail = (
