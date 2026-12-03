@@ -28,6 +28,11 @@ from app.simulation.geometry import measure as MS
 from app.simulation.geometry import metric as M
 
 from .operators import OPERATOR_SPECS, SUPPORTED_GOAL_KINDS, GoalSpec
+from .prerequisites import (
+    GROUP_G6_PREREQ_FEATURE_NAMES,
+    build_prerequisite_plan_for_goals,
+    extract_prereq_compositional_features,
+)
 
 POLICY_FEATURE_SCHEMA = "construction-policy-features/1"
 POLICY_ARTIFACT_SCHEMA = "construction-policy-artifact/1"
@@ -1160,6 +1165,75 @@ def build_v3_feature_manifest() -> list[dict[str, Any]]:
     return entries
 
 
+# ---------------------------------------------------------------------------------------------
+# V4 feature schema: construction-policy-features/4 (V3 141 + G6 prerequisite composition 10 = 151)
+# + ID-free V4_RELATIONAL view (88 dims excluding `op=*` and `goal=*`)
+# ---------------------------------------------------------------------------------------------
+
+POLICY_FEATURE_SCHEMA_V4 = "construction-policy-features/4"
+V4_G6_NAMES: tuple[str, ...] = GROUP_G6_PREREQ_FEATURE_NAMES
+V4_FEATURE_NAMES: tuple[str, ...] = (*V3_FEATURE_NAMES, *V4_G6_NAMES)
+V4_FEATURE_DIM = len(V4_FEATURE_NAMES)
+V4_FEATURE_INDEX: dict[str, int] = {name: i for i, name in enumerate(V4_FEATURE_NAMES)}
+_V4_G6_BASE = V3_FEATURE_DIM
+V4_RELATIONAL_FEATURE_NAMES: tuple[str, ...] = tuple(
+    name for name in V4_FEATURE_NAMES if not name.startswith("op=") and not name.startswith("goal=")
+)
+V4_RELATIONAL_FEATURE_INDEX: dict[str, int] = {name: i for i, name in enumerate(V4_RELATIONAL_FEATURE_NAMES)}
+
+
+def candidate_features_v4_batch(
+    state: Any,
+    chart_metric: M.Metric,
+    goals: tuple[GoalSpec, ...],
+    unmet_goals: list[GoalSpec],
+    cands: list[dict[str, Any]],
+    *,
+    state_heuristic: float,
+    goal_op_cache: dict[Any, bool] | None = None,
+    n_siblings: int | None = None,
+    active_cols: tuple[int, ...] | None = None,
+) -> list[list[float]]:
+    """Compute strictly pre-execution, label-invariant `construction-policy-features/4` vectors (151 full or subset)."""
+    if not cands:
+        return []
+    v3_vecs = candidate_features_v3_batch(
+        state,
+        chart_metric,
+        goals,
+        unmet_goals,
+        cands,
+        state_heuristic=state_heuristic,
+        goal_op_cache=goal_op_cache,
+        n_siblings=n_siblings,
+        active_cols=None,
+    )
+    active_g = tuple(unmet_goals) if unmet_goals else goals
+    prereq_plan = build_prerequisite_plan_for_goals(state, active_g)
+    out: list[list[float]] = []
+    for cand, v3 in zip(cands, v3_vecs):
+        g6 = extract_prereq_compositional_features(state, cand, active_g, prereq_plan)
+        full = v3 + g6
+        out.append([full[i] for i in active_cols] if active_cols is not None else full)
+    return out
+
+
+def build_v4_feature_manifest() -> list[dict[str, Any]]:
+    """Return metadata catalog for all 151 `construction-policy-features/4` dimensions."""
+    entries = build_v3_feature_manifest()
+    for offset, name in enumerate(V4_G6_NAMES):
+        entries.append({
+            "index": _V4_G6_BASE + offset,
+            "name": name,
+            "group": "G6_prerequisite_and_compositional",
+            "level": "candidate",
+            "available_pre_execution": True,
+            "metric_dependent": False,
+            "vertex_label_invariant": True,
+        })
+    return entries
+
+
 
 # ---------------------------------------------------------------------------------------------
 # Artifact runtime
@@ -1194,13 +1268,14 @@ def mlp_forward(arch: dict[str, Any], weights: dict[str, Any], x: list[float]) -
 
 @dataclass
 class ConstructionPolicy:
-    """Frozen, validated policy artifact (V1 86-dim, V2 133-dim/subset, or V3 141-dim/subset). Construct via `load_policy_artifact`."""
+    """Frozen, validated policy artifact (V1 86d, V2 133d, V3 141d, or V4 151d/subset). Construct via `load_policy_artifact`."""
 
     artifact: dict[str, Any]
     file_sha256: str
     _fast_hidden: int = field(init=False, repr=False, default=0)
     _is_v2: bool = field(init=False, repr=False, default=False)
     _is_v3: bool = field(init=False, repr=False, default=False)
+    _is_v4: bool = field(init=False, repr=False, default=False)
     _is_v2_or_v3: bool = field(init=False, repr=False, default=False)
     _expected_dim: int = field(init=False, repr=False, default=FEATURE_DIM)
     _full_schema_dim: int = field(init=False, repr=False, default=FEATURE_DIM)
@@ -1216,6 +1291,8 @@ class ConstructionPolicy:
     _v2_need_multigoal_hits: bool = field(init=False, repr=False, default=False)
     _v3_need_g5: bool = field(init=False, repr=False, default=False)
     _v3_g5_flags: tuple[bool, ...] = field(init=False, repr=False, default=(False,) * 8)
+    _v4_need_g6: bool = field(init=False, repr=False, default=False)
+    _v4_g6_flags: tuple[bool, ...] = field(init=False, repr=False, default=(False,) * 10)
     _goal_target_cache: dict[tuple[Any, ...], Any] = field(init=False, repr=False, default_factory=dict)
     _state_topo_cache: dict[tuple[Any, ...], Any] = field(init=False, repr=False, default_factory=dict)
     _W1_s: list[list[float]] = field(init=False, repr=False, default_factory=list)
@@ -1233,8 +1310,14 @@ class ConstructionPolicy:
         fschema = self.artifact.get("feature_schema")
         self._is_v2 = fschema == POLICY_FEATURE_SCHEMA_V2
         self._is_v3 = fschema == POLICY_FEATURE_SCHEMA_V3
-        self._is_v2_or_v3 = self._is_v2 or self._is_v3
-        if self._is_v3:
+        self._is_v4 = fschema == POLICY_FEATURE_SCHEMA_V4
+        self._is_v2_or_v3 = self._is_v2 or self._is_v3 or self._is_v4
+        if self._is_v4:
+            fnames = list(self.artifact["feature_names"])
+            self._v2_cols = tuple(V4_FEATURE_INDEX[n] for n in fnames)
+            self._expected_dim = len(self._v2_cols)
+            self._full_schema_dim = V4_FEATURE_DIM
+        elif self._is_v3:
             fnames = list(self.artifact["feature_names"])
             self._v2_cols = tuple(V3_FEATURE_INDEX[n] for n in fnames)
             self._expected_dim = len(self._v2_cols)
@@ -1259,8 +1342,10 @@ class ConstructionPolicy:
                 self._v2_full_lin_w = full_w
                 nz = frozenset(i for i, v in enumerate(full_w) if v != 0.0)
                 self._v2_nz_cols = nz
-                self._v3_g5_flags = tuple((_V3_G5_BASE + i) in nz for i in range(8)) if self._is_v3 else (False,) * 8
+                self._v3_g5_flags = tuple((_V3_G5_BASE + i) in nz for i in range(8)) if (self._is_v3 or self._is_v4) else (False,) * 8
                 self._v3_need_g5 = any(self._v3_g5_flags)
+                self._v4_g6_flags = tuple((_V4_G6_BASE + i) in nz for i in range(10)) if self._is_v4 else (False,) * 10
+                self._v4_need_g6 = any(self._v4_g6_flags)
                 self._v2_need_g1_targets = bool(nz & {_V2_G1_BASE + 1, _V2_G1_BASE + 2, _V2_G1_BASE + 3, _V2_G1_BASE + 4, _V3_G5_BASE, _V3_G5_BASE + 6})
                 self._v2_need_g2_topo = bool(nz & (set(range(_V2_G2_BASE, _V2_G3_BASE)) | {_V3_G5_BASE + 4, _V3_G5_BASE + 5}))
                 self._v2_need_g3_nodes = bool(
@@ -1373,7 +1458,11 @@ class ConstructionPolicy:
         goal_target_cache: dict[tuple[Any, ...], Any] | None = None,
     ) -> list[float]:
         if self._fast_hidden != 0:
-            fn_batch = candidate_features_v3_batch if self._is_v3 else candidate_features_v2_batch
+            fn_batch = (
+                candidate_features_v4_batch
+                if self._is_v4
+                else (candidate_features_v3_batch if self._is_v3 else candidate_features_v2_batch)
+            )
             feats = fn_batch(
                 state,
                 chart_metric,
@@ -1519,6 +1608,12 @@ class ConstructionPolicy:
         w_aux_orig, w_pend, w_nin, w_ngoal, w_gfrac, w_naux, w_nder, w_nlast, w_opuse = fw[c_idx:c_idx + 9]
         g1b, g2b, g3b = _V2_G1_BASE, _V2_G2_BASE, _V2_G3_BASE
         need_in_cks_calc = need_in_cks or bool(fw[g3b + 3])
+        prereq_plan_v4 = (
+            build_prerequisite_plan_for_goals(state, tuple(unmet_goals) if unmet_goals else goals)
+            if self._v4_need_g6
+            else None
+        )
+        prereq_goals_v4 = tuple(unmet_goals) if unmet_goals else goals
 
         out: list[float] = []
         for cand in cands:
@@ -1695,6 +1790,11 @@ class ConstructionPolicy:
                 for off_i, v_i in enumerate(v3_vals):
                     if v_i and off_i != 6:  # gap_norm (off_i=6) already added to state_base
                         s += fw[_V3_G5_BASE + off_i] * v_i
+            if prereq_plan_v4 is not None:
+                v4_vals = extract_prereq_compositional_features(state, cand, prereq_goals_v4, prereq_plan_v4)
+                for off_i, v_i in enumerate(v4_vals):
+                    if v_i:
+                        s += fw[_V4_G6_BASE + off_i] * v_i
             out.append(s)
         return out
 
@@ -1884,6 +1984,12 @@ def validate_policy_artifact(art: dict[str, Any]) -> None:
     elif fschema == POLICY_FEATURE_SCHEMA_V3:
         if not fnames or len(set(fnames)) != len(fnames) or any(n not in V3_FEATURE_INDEX for n in fnames):
             raise PolicyLoadError("INCOMPATIBLE_FEATURE_SCHEMA", f"invalid V3 feature_names in {fschema}")
+        if art.get("operator_contract") != operator_contract_hash_v2():
+            raise PolicyLoadError("INCOMPATIBLE_OPERATOR_CONTRACT", f"{art.get('operator_contract')} != {operator_contract_hash_v2()}")
+        d = len(fnames)
+    elif fschema == POLICY_FEATURE_SCHEMA_V4:
+        if not fnames or len(set(fnames)) != len(fnames) or any(n not in V4_FEATURE_INDEX for n in fnames):
+            raise PolicyLoadError("INCOMPATIBLE_FEATURE_SCHEMA", f"invalid V4 feature_names in {fschema}")
         if art.get("operator_contract") != operator_contract_hash_v2():
             raise PolicyLoadError("INCOMPATIBLE_OPERATOR_CONTRACT", f"{art.get('operator_contract')} != {operator_contract_hash_v2()}")
         d = len(fnames)
@@ -2436,6 +2542,10 @@ class PolicyGuide:
         art = getattr(self.policy, "artifact", None)
         return isinstance(art, dict) and art.get("feature_schema") == POLICY_FEATURE_SCHEMA_V3
 
+    def is_v4_schema(self) -> bool:
+        art = getattr(self.policy, "artifact", None)
+        return isinstance(art, dict) and art.get("feature_schema") == POLICY_FEATURE_SCHEMA_V4
+
     def check_v1_domain_compatible(self, cands: list[dict[str, Any]], goals: tuple[GoalSpec, ...]) -> bool:
         art = getattr(self.policy, "artifact", None)
         if isinstance(art, dict) and art.get("feature_schema") == POLICY_FEATURE_SCHEMA:
@@ -2528,7 +2638,11 @@ class PolicyGuide:
         if not isinstance(fnames, (list, tuple)) or not fnames or not all(isinstance(x, str) for x in fnames):
             self._invalid_domain_metadata = True
             return None
-        full_dim = V3_FEATURE_DIM if schema == POLICY_FEATURE_SCHEMA_V3 else V2_FEATURE_DIM
+        full_dim = (
+            V4_FEATURE_DIM
+            if schema == POLICY_FEATURE_SCHEMA_V4
+            else (V3_FEATURE_DIM if schema == POLICY_FEATURE_SCHEMA_V3 else V2_FEATURE_DIM)
+        )
         active_indices: set[int] | None = None
         if len(fnames) >= full_dim:
             arch = art.get("architecture") or {}
@@ -2739,7 +2853,20 @@ class PolicyGuide:
                 self.inference_ms_total += dt_fast
             else:
                 tf = time.perf_counter()
-                if self.is_v3_schema():
+                if self.is_v4_schema():
+                    cols = getattr(self.policy, "_v2_cols", None) or None
+                    feats = candidate_features_v4_batch(
+                        state,
+                        chart_metric,
+                        goals,
+                        unmet_goals,
+                        score_cands,
+                        state_heuristic=state_heuristic,
+                        goal_op_cache=goal_op_cache,
+                        n_siblings=n_siblings,
+                        active_cols=cols,
+                    )
+                elif self.is_v3_schema():
                     cols = getattr(self.policy, "_v2_cols", None) or None
                     feats = candidate_features_v3_batch(
                         state,

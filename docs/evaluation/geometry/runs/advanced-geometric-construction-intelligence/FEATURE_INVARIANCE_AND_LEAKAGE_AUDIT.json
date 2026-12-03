@@ -1,0 +1,397 @@
+{
+  "schema_version": "agci-feature-invariance-audit/1",
+  "generated_at_utc": "2026-12-03T18:19:37.148251+00:00",
+  "held_out_eval_untouched": true,
+  "v4_feature_dim": 151,
+  "v4_relational_dim": 88,
+  "manifest_count": 151,
+  "pre_execution_leak_count": 0,
+  "vertex_label_violation_count": 0,
+  "states_audited": 18,
+  "max_rename_abs_diff": 0.0,
+  "max_scale_k3_abs_diff": 0.0,
+  "max_permutation_abs_diff": 0.0,
+  "max_fast_linear_parity_abs_diff": 1.1102230246251565e-16,
+  "f5_all_invariances_passed": true,
+  "collision_resolution_audit": {
+    "agci_train": {
+      "V3_141d": {
+        "feature_dim": 141,
+        "groups": 87,
+        "collision_pairs": 34,
+        "symmetry_same_op_equal_cost": 30,
+        "same_outcome_benign": 0,
+        "outcome_conflict_pairs": 4,
+        "same_op_binding_conflict_pairs": 4,
+        "cross_op_conflict_pairs": 0,
+        "cost_only_conflict_pairs": 0,
+        "bayes_top1_ceiling": 0.977011,
+        "conflict_examples": [
+          {
+            "problem_id": "AGCI_TR_TPY_051",
+            "depth": 0,
+            "op_a": "op.plane_through_three_points",
+            "op_b": "op.plane_through_three_points",
+            "slots_a": {
+              "a": "T",
+              "b": "V",
+              "c": "W"
+            },
+            "slots_b": {
+              "a": "U",
+              "b": "V",
+              "c": "W"
+            }
+          },
+          {
+            "problem_id": "AGCI_TR_TPY_055",
+            "depth": 0,
+            "op_a": "op.plane_through_three_points",
+            "op_b": "op.plane_through_three_points",
+            "slots_a": {
+              "a": "T",
+              "b": "V",
+              "c": "W"
+            },
+            "slots_b": {
+              "a": "U",
+              "b": "V",
+              "c": "W"
+            }
+          },
+          {
+            "problem_id": "AGCI_TR_TPY_059",
+            "depth": 0,
+            "op_a": "op.plane_through_three_points",
+            "op_b": "op.plane_through_three_points",
+            "slots_a": {
+              "a": "T",
+              "b": "V",
+              "c": "W"
+            },
+            "slots_b": {
+              "a": "U",
+              "b": "V",
+              "c": "W"
+            }
+          },
+          {
+            "problem_id": "AGCI_TR_TPY_063",
+            "depth": 0,
+            "op_a": "op.plane_through_three_points",
+            "op_b": "op.plane_through_three_points",
+            "slots_a": {
+              "a": "T",
+              "b": "V",
+              "c": "W"
+            },
+            "slots_b": {
+              "a": "U",
+              "b": "V",
+              "c": "W"
+            }
+          }
+        ]
+      },
+      "V4_RELATIONAL_88d": {
+        "feature_dim": 88,
+        "groups": 87,
+        "collision_pairs": 41,
+        "symmetry_same_op_equal_cost": 30,
+        "same_outcome_benign": 0,
+        "outcome_conflict_pairs": 11,
+        "same_op_binding_conflict_pairs": 11,
+        "cross_op_conflict_pairs": 0,
+        "cost_only_conflict_pairs": 0,
+        "bayes_top1_ceiling": 0.936782,
+        "conflict_examples": [
+          {
+            "problem_id": "AGCI_TR_RPYR_008",
+            "depth": 0,
+            "op_a": "op.plane_through_three_points",
+            "op_b": "op.plane_through_three_points",
+            "slots_a": {
+              "a": "K",
+              "b": "F",
+              "c": "G"
+            },
+            "slots_b": {
+              "a": "E",
+              "b": "F",
+              "c": "G"
+            }
+          },
+          {
+            "problem_id": "AGCI_TR_RPYR_018",
+            "depth": 0,
+            "op_a": "op.plane_through_three_points",
+            "op_b": "op.plane_through_three_points",
+            "slots_a": {
+              "a": "K",
+              "b": "F",
+              "c": "G"
+            },
+            "slots_b": {
+              "a": "E",
+              "b": "F",
+              "c": "G"
+            }
+          },
+          {
+            "problem_id": "AGCI_TR_RPYR_028",
+            "depth": 0,
+            "op_a": "op.plane_through_three_points",
+            "op_b": "op.plane_through_three_points",
+            "slots_a": {
+              "a": "K",
+              "b": "F",
+              "c": "G"
+            },
+            "slots_b": {
+              "a": "E",
+              "b": "F",
+              "c": "G"
+            }
+          },
+          {
+            "problem_id": "AGCI_TR_RPR_036",
+            "depth": 0,
+            "op_a": "op.plane_through_three_points",
+            "op_b": "op.plane_through_three_points",
+            "slots_a": {
+              "a": "P'",
+              "b": "Q",
+              "c": "S"
+            },
+            "slots_b": {
+              "a": "P",
+              "b": "Q",
+              "c": "R"
+            }
+          },
+          {
+            "problem_id": "AGCI_TR_RPR_038",
+            "depth": 0,
+            "op_a": "op.plane_through_three_points",
+            "op_b": "op.plane_through_three_points",
+            "slots_a": {
+              "a": "P'",
+              "b": "Q",
+              "c": "S"
+            },
+            "slots_b": {
+              "a": "P",
+              "b": "Q",
+              "c": "R"
+            }
+          }
+        ]
+      },
+      "V4_FULL_151d": {
+        "feature_dim": 151,
+        "groups": 87,
+        "collision_pairs": 34,
+        "symmetry_same_op_equal_cost": 30,
+        "same_outcome_benign": 0,
+        "outcome_conflict_pairs": 4,
+        "same_op_binding_conflict_pairs": 4,
+        "cross_op_conflict_pairs": 0,
+        "cost_only_conflict_pairs": 0,
+        "bayes_top1_ceiling": 0.977011,
+        "conflict_examples": [
+          {
+            "problem_id": "AGCI_TR_TPY_051",
+            "depth": 0,
+            "op_a": "op.plane_through_three_points",
+            "op_b": "op.plane_through_three_points",
+            "slots_a": {
+              "a": "T",
+              "b": "V",
+              "c": "W"
+            },
+            "slots_b": {
+              "a": "U",
+              "b": "V",
+              "c": "W"
+            }
+          },
+          {
+            "problem_id": "AGCI_TR_TPY_055",
+            "depth": 0,
+            "op_a": "op.plane_through_three_points",
+            "op_b": "op.plane_through_three_points",
+            "slots_a": {
+              "a": "T",
+              "b": "V",
+              "c": "W"
+            },
+            "slots_b": {
+              "a": "U",
+              "b": "V",
+              "c": "W"
+            }
+          },
+          {
+            "problem_id": "AGCI_TR_TPY_059",
+            "depth": 0,
+            "op_a": "op.plane_through_three_points",
+            "op_b": "op.plane_through_three_points",
+            "slots_a": {
+              "a": "T",
+              "b": "V",
+              "c": "W"
+            },
+            "slots_b": {
+              "a": "U",
+              "b": "V",
+              "c": "W"
+            }
+          },
+          {
+            "problem_id": "AGCI_TR_TPY_063",
+            "depth": 0,
+            "op_a": "op.plane_through_three_points",
+            "op_b": "op.plane_through_three_points",
+            "slots_a": {
+              "a": "T",
+              "b": "V",
+              "c": "W"
+            },
+            "slots_b": {
+              "a": "U",
+              "b": "V",
+              "c": "W"
+            }
+          }
+        ]
+      }
+    },
+    "agci_dev": {
+      "V3_141d": {
+        "feature_dim": 141,
+        "groups": 33,
+        "collision_pairs": 8,
+        "symmetry_same_op_equal_cost": 8,
+        "same_outcome_benign": 0,
+        "outcome_conflict_pairs": 0,
+        "same_op_binding_conflict_pairs": 0,
+        "cross_op_conflict_pairs": 0,
+        "cost_only_conflict_pairs": 0,
+        "bayes_top1_ceiling": 1.0,
+        "conflict_examples": []
+      },
+      "V4_RELATIONAL_88d": {
+        "feature_dim": 88,
+        "groups": 33,
+        "collision_pairs": 26,
+        "symmetry_same_op_equal_cost": 8,
+        "same_outcome_benign": 0,
+        "outcome_conflict_pairs": 18,
+        "same_op_binding_conflict_pairs": 18,
+        "cross_op_conflict_pairs": 0,
+        "cost_only_conflict_pairs": 0,
+        "bayes_top1_ceiling": 0.787879,
+        "conflict_examples": [
+          {
+            "problem_id": "AGCI_DEV_RPYR_04",
+            "depth": 0,
+            "op_a": "op.plane_through_three_points",
+            "op_b": "op.plane_through_three_points",
+            "slots_a": {
+              "a": "K",
+              "b": "F",
+              "c": "G"
+            },
+            "slots_b": {
+              "a": "E",
+              "b": "F",
+              "c": "G"
+            }
+          },
+          {
+            "problem_id": "AGCI_DEV_RPR_00",
+            "depth": 0,
+            "op_a": "op.plane_through_three_points",
+            "op_b": "op.plane_through_three_points",
+            "slots_a": {
+              "a": "P'",
+              "b": "Q",
+              "c": "S"
+            },
+            "slots_b": {
+              "a": "P",
+              "b": "Q",
+              "c": "R"
+            }
+          },
+          {
+            "problem_id": "AGCI_DEV_RPR_01",
+            "depth": 0,
+            "op_a": "op.plane_through_three_points",
+            "op_b": "op.plane_through_three_points",
+            "slots_a": {
+              "a": "P'",
+              "b": "Q",
+              "c": "S"
+            },
+            "slots_b": {
+              "a": "P",
+              "b": "Q",
+              "c": "R"
+            }
+          },
+          {
+            "problem_id": "AGCI_DEV_RPR_02",
+            "depth": 0,
+            "op_a": "op.plane_through_three_points",
+            "op_b": "op.plane_through_three_points",
+            "slots_a": {
+              "a": "P'",
+              "b": "Q",
+              "c": "S"
+            },
+            "slots_b": {
+              "a": "P",
+              "b": "Q",
+              "c": "R"
+            }
+          },
+          {
+            "problem_id": "AGCI_DEV_RPR_03",
+            "depth": 0,
+            "op_a": "op.plane_through_three_points",
+            "op_b": "op.plane_through_three_points",
+            "slots_a": {
+              "a": "P'",
+              "b": "Q",
+              "c": "S"
+            },
+            "slots_b": {
+              "a": "P",
+              "b": "Q",
+              "c": "R"
+            }
+          }
+        ]
+      },
+      "V4_FULL_151d": {
+        "feature_dim": 151,
+        "groups": 33,
+        "collision_pairs": 8,
+        "symmetry_same_op_equal_cost": 8,
+        "same_outcome_benign": 0,
+        "outcome_conflict_pairs": 0,
+        "same_op_binding_conflict_pairs": 0,
+        "cross_op_conflict_pairs": 0,
+        "cost_only_conflict_pairs": 0,
+        "bayes_top1_ceiling": 1.0,
+        "conflict_examples": []
+      }
+    },
+    "ms_dev_f3_regular_tri_prism": {
+      "V3_141d": {},
+      "V4_RELATIONAL_88d": {},
+      "V4_FULL_151d": {}
+    }
+  }
+}

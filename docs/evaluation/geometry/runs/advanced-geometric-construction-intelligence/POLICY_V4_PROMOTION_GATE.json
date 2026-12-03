@@ -1,0 +1,87 @@
+{
+  "schema_version": "agci-policy-v4-promotion-gate/1",
+  "generated_at_utc": "2026-12-03T18:20:38.709707+00:00",
+  "held_out_eval_untouched": true,
+  "best_candidate": {
+    "arm": "V3_full141_linear_pair_prereq",
+    "model_key": "V3_full141_linear_pair",
+    "checkpoint_path": "D:\\tmp\\axo-session2-advanced-construction\\checkpoints\\V3_full141_linear_pair.json",
+    "file_sha256": "db13eaf088c44520a9c20bb0bece512856320e3da47086a1b39c014aff8121cd",
+    "metrics_agci_dev": {
+      "positive_total": 40,
+      "positive_solved": 40,
+      "negative_total": 0,
+      "negative_refused": 0,
+      "false_served": [],
+      "plans_total": 83,
+      "mean_expanded": 12.43,
+      "median_expanded": 10.0,
+      "wall_p95_ms": 45.087,
+      "outer_wall_ms": 1075.76,
+      "replay_checked": 40,
+      "replay_pass": 40,
+      "unsolved_positives": []
+    }
+  },
+  "baselines_agci_dev": {
+    "M0_optimized_prereq": {
+      "positive_total": 40,
+      "positive_solved": 40,
+      "negative_total": 0,
+      "negative_refused": 0,
+      "false_served": [],
+      "plans_total": 83,
+      "mean_expanded": 13.8,
+      "median_expanded": 10.0,
+      "wall_p95_ms": 40.139,
+      "outer_wall_ms": 1030.16,
+      "replay_checked": 40,
+      "replay_pass": 40,
+      "unsolved_positives": []
+    },
+    "Frozen_MS_V1_prereq": {
+      "positive_total": 40,
+      "positive_solved": 40,
+      "negative_total": 0,
+      "negative_refused": 0,
+      "false_served": [],
+      "plans_total": 83,
+      "mean_expanded": 13.22,
+      "median_expanded": 10.0,
+      "wall_p95_ms": 44.373,
+      "outer_wall_ms": 1027.06,
+      "replay_checked": 0,
+      "replay_pass": 0,
+      "unsolved_positives": []
+    },
+    "Frozen_DomainAware_93d_prereq": {
+      "positive_total": 40,
+      "positive_solved": 40,
+      "negative_total": 0,
+      "negative_refused": 0,
+      "false_served": [],
+      "plans_total": 83,
+      "mean_expanded": 12.4,
+      "median_expanded": 10.0,
+      "wall_p95_ms": 39.453,
+      "outer_wall_ms": 916.15,
+      "replay_checked": 0,
+      "replay_pass": 0,
+      "unsolved_positives": []
+    }
+  },
+  "gate_checks": {
+    "f5_invariances_and_zero_leakage": true,
+    "beats_m0_solve_and_plans": true,
+    "reduces_exp_vs_m0_at_least_5pct": true,
+    "strictly_beats_ms_v1_and_93d_mean_exp": false,
+    "latency_p95_within_1_15x": true,
+    "zero_forgetting_across_4_controls": true
+  },
+  "verdict": "NO_REPRODUCIBLE_LEARNING_GAIN",
+  "product_defaults_unchanged": {
+    "DEFAULT_SEARCH_ENGINE": "optimized",
+    "DEFAULT_MODEL2_POLICY_PROFILE": "v5_shipped",
+    "operator_contract_hash_v2": "be5d09cbf387319c"
+  }
+}

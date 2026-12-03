@@ -238,3 +238,97 @@ def test_proof_simplification_h2_render_approx_and_bundle_cache() -> None:
     assert sobj["render"] == "non_visual"
     assert "exact_radical_witness" in sobj
     assert sobj["certified_render_approximation"]["render_only_approximate"] is True
+
+
+def test_policy_v4_schema_fast_parity_and_f5_invariances() -> None:
+    from app.simulation.construction.planner import _generate_candidates
+
+    assert P.V4_FEATURE_DIM == 151
+    assert len(P.V4_RELATIONAL_FEATURE_NAMES) == 88
+    manifest = P.build_v4_feature_manifest()
+    assert len(manifest) == 151
+    assert all(m["available_pre_execution"] and m["vertex_label_invariant"] for m in manifest)
+
+    fr0 = _make_rect_pyr_frame()
+    st0 = make_initial_search_state(fr0)
+    gs0 = (GoalSpec("distance_point_plane", {"point": "E", "plane": ["K", "F", "G"]}, "a"),)
+    cands0 = _generate_candidates(st0, fr0, gs0[0], enable_advanced_compositions=True)
+    assert len(cands0) >= 2
+    f_full0 = P.candidate_features_v4_batch(st0, fr0.chart_metric, gs0, list(gs0), cands0, state_heuristic=1.8)
+    rel_cols = tuple(P.V4_FEATURE_INDEX[n] for n in P.V4_RELATIONAL_FEATURE_NAMES)
+    f_rel0 = P.candidate_features_v4_batch(st0, fr0.chart_metric, gs0, list(gs0), cands0, state_heuristic=1.8, active_cols=rel_cols)
+    assert len(f_full0) == len(cands0)
+    assert all(len(v) == 151 for v in f_full0)
+    assert all(len(v) == 88 for v in f_rel0)
+
+    # F5a: Candidate permutation equivariance
+    perm_idx = list(reversed(range(len(cands0))))
+    cands_perm = [cands0[i] for i in perm_idx]
+    f_perm = P.candidate_features_v4_batch(st0, fr0.chart_metric, gs0, list(gs0), cands_perm, state_heuristic=1.8)
+    for pi, orig_i in enumerate(perm_idx):
+        assert max(abs(a - b) for a, b in zip(f_perm[pi], f_full0[orig_i])) == 0.0
+
+    # F5b: Uniform scaling k=3 & vertex rename invariance on custom_frame
+    prob_ren = "Cho hình chóp P.Q1Q2Q3Q4 có đáy là hình chữ nhật Q1Q2Q3Q4, Q1Q2 = 6a, Q2Q3 = 8a, PQ1 = 10a, PQ1 ⊥ (Q1Q2Q3)."
+    ss_ren = {"solid_name": "P.Q1Q2Q3Q4", "solid_type": "pyramid", "apex": "P", "base_vertices": ["Q1", "Q2", "Q3", "Q4"], "quote": "Cho hình chóp P.Q1Q2Q3Q4 có đáy là hình chữ nhật Q1Q2Q3Q4"}
+    cps_ren = [
+        {"id": "p_sq", "role": "premise", "kind": "polygon_shape", "shape": "rectangle", "points": ["Q1", "Q2", "Q3", "Q4"], "quotes": ["đáy là hình chữ nhật Q1Q2Q3Q4"]},
+        {"id": "p_e1", "role": "premise", "kind": "length", "measure": "segment", "points": ["Q1", "Q2"], "value": "6a", "quotes": ["Q1Q2 = 6a"]},
+        {"id": "p_e2", "role": "premise", "kind": "length", "measure": "segment", "points": ["Q2", "Q3"], "value": "8a", "quotes": ["Q2Q3 = 8a"]},
+        {"id": "p_h", "role": "premise", "kind": "length", "measure": "segment", "points": ["P", "Q1"], "value": "10a", "quotes": ["PQ1 = 10a"]},
+        {"id": "p_perp", "role": "premise", "kind": "perpendicular", "points_a": ["P", "Q1"], "points_b": ["Q1", "Q2", "Q3"], "quotes": ["PQ1 ⊥ (Q1Q2Q3)"]},
+    ]
+    fr_ren = build_initial_frame(case_id="TEST_REN", problem_text=prob_ren, solid_spec=ss_ren, chart_premises=cps_ren, length_unit="a")
+    st_ren = make_initial_search_state(fr_ren)
+    gs_ren = (GoalSpec("distance_point_plane", {"point": "Q1", "plane": ["P", "Q2", "Q3"]}, "a"),)
+    vmap = {"K": "P", "E": "Q1", "F": "Q2", "G": "Q3", "H": "Q4", "mat_KFG": "mat_PQ2Q3", "ln_F_G": "ln_Q2_Q3"}
+    cands_ren_mapped = [
+        {
+            **c,
+            "inputs": {k: ([vmap.get(x, x) for x in v] if isinstance(v, list) else vmap.get(v, v)) for k, v in c["inputs"].items()},
+        }
+        for c in cands0
+    ]
+    f_ren = P.candidate_features_v4_batch(st_ren, fr_ren.chart_metric, gs_ren, list(gs_ren), cands_ren_mapped, state_heuristic=1.8)
+    assert len(f_ren) == len(f_full0)
+    assert max(abs(a - b) for r0, rren in zip(f_full0, f_ren) for a, b in zip(r0, rren)) <= 1e-12
+
+    prob_sc = "Cho hình chóp K.EFGH có đáy là hình chữ nhật EFGH, EF = 18a, FG = 24a, KE = 30a, KE ⊥ (EFG)."
+    cps_sc = [
+        {"id": "p_sq", "role": "premise", "kind": "polygon_shape", "shape": "rectangle", "points": ["E", "F", "G", "H"], "quotes": ["đáy là hình chữ nhật EFGH"]},
+        {"id": "p_e1", "role": "premise", "kind": "length", "measure": "segment", "points": ["E", "F"], "value": "18a", "quotes": ["EF = 18a"]},
+        {"id": "p_e2", "role": "premise", "kind": "length", "measure": "segment", "points": ["F", "G"], "value": "24a", "quotes": ["FG = 24a"]},
+        {"id": "p_h", "role": "premise", "kind": "length", "measure": "segment", "points": ["K", "E"], "value": "30a", "quotes": ["KE = 30a"]},
+        {"id": "p_perp", "role": "premise", "kind": "perpendicular", "points_a": ["K", "E"], "points_b": ["E", "F", "G"], "quotes": ["KE ⊥ (EFG)"]},
+    ]
+    ss_sc = {"solid_name": "K.EFGH", "solid_type": "pyramid", "apex": "K", "base_vertices": ["E", "F", "G", "H"], "quote": "Cho hình chóp K.EFGH có đáy là hình chữ nhật EFGH"}
+    fr_sc = build_initial_frame(case_id="TEST_SC3", problem_text=prob_sc, solid_spec=ss_sc, chart_premises=cps_sc, length_unit="a")
+    st_sc = make_initial_search_state(fr_sc)
+    cands_sc = _generate_candidates(st_sc, fr_sc, gs0[0], enable_advanced_compositions=True)
+    f_sc = P.candidate_features_v4_batch(st_sc, fr_sc.chart_metric, gs0, list(gs0), cands_sc, state_heuristic=1.8)
+    assert max(abs(a - b) for r0, rsc in zip(f_full0, f_sc) for a, b in zip(r0, rsc)) <= 1e-12
+
+    # Build V4 Linear & V4 Relational artifacts -> fast linear scoring vs batch exact parity
+    for schema_tag, fnames, fmat in (("v4_full", list(P.V4_FEATURE_NAMES), f_full0), ("v4_rel", list(P.V4_RELATIONAL_FEATURE_NAMES), f_rel0)):
+        d = len(fnames)
+        w = [0.05 * ((i % 7) - 3) for i in range(d)]
+        art = {
+            "schema_version": P.POLICY_ARTIFACT_SCHEMA,
+            "model_id": f"test-{schema_tag}",
+            "model_version": "0.1",
+            "feature_schema": P.POLICY_FEATURE_SCHEMA_V4,
+            "feature_names": fnames,
+            "operator_contract": P.operator_contract_hash_v2(),
+            "architecture": {"hidden": 0},
+            "normalization": {"mean": [0.1] * d, "std": [1.5] * d},
+            "weights": {"b": 0.25, "w": w},
+        }
+        art["weights_sha256"] = P.weights_payload_sha256(art)
+        P.validate_policy_artifact(art)
+        pol = P.ConstructionPolicy(artifact=art, file_sha256=art["weights_sha256"])
+        batch_scores = pol.score(fmat)
+        fast_scores = pol.score_candidates_fast(st0, fr0.chart_metric, gs0, list(gs0), cands0, state_heuristic=1.8)
+        assert max(abs(a - b) for a, b in zip(batch_scores, fast_scores)) <= 1e-12
+        guide = P.PolicyGuide(policy=pol, beta=0.75, fast_linear_scoring=True, enforce_trained_domain_guard=True)
+        offs = guide.offsets_for_candidates(st0, fr0.chart_metric, gs0, list(gs0), cands0, state_heuristic=1.8)
+        assert offs is not None and len(offs) == len(cands0)
