@@ -1956,28 +1956,145 @@ DEFAULT_MODEL2_POLICY_FIRST_PLAN_ONLY = True
 DEFAULT_MODEL2_POLICY_STALL_EXPANSIONS = 24
 DEFAULT_MODEL2_POLICY_SHARE_OPERATOR_RESULTS = True
 
+MS_V1_MODEL2_POLICY_PATH = "app/simulation/construction/policy_artifacts/axo-construction-policy-ms-v1-candidate.json"
+MS_V1_MODEL2_POLICY_SHA256 = "e0c2a816fc2bcbbb6a20d38ddd2d30634bcf53dc6c15bdd665b608426d4db294"
+DOMAIN_AWARE_93D_MODEL2_POLICY_SHA256 = "1c11896dff4ec722280f39a39b80080742073810a4d364d67d1cb60751ff1f9f"
+DEFAULT_MODEL2_POLICY_PROFILE = "v5_shipped"
+
+MODEL2_POLICY_PROFILES: dict[str, dict[str, Any]] = {
+    "v5_shipped": {
+        "default_path": DEFAULT_MODEL2_POLICY_PATH,
+        "default_sha256": DEFAULT_MODEL2_POLICY_SHA256,
+        "requires_explicit_artifact_env": False,
+        "beta": DEFAULT_MODEL2_POLICY_BETA,
+        "first_plan_only": DEFAULT_MODEL2_POLICY_FIRST_PLAN_ONLY,
+        "goal_scoped_first_plan_only": False,
+        "rekey_frontier_on_stop": True,
+        "post_first_plan_max_calls": None,
+        "stall_expansions": DEFAULT_MODEL2_POLICY_STALL_EXPANSIONS,
+        "warmup_m0_expansions": 0,
+        "share_operator_results": DEFAULT_MODEL2_POLICY_SHARE_OPERATOR_RESULTS,
+        "restart_on_exhaustion": True,
+        "fast_linear_scoring": False,
+        "skip_single_candidate": False,
+        "local_offset_only": False,
+        "calibrated_adaptive_gate": False,
+        "min_candidates": 1,
+        "m0_ambiguity_margin": None,
+        "enforce_trained_domain_guard": False,
+        "mixed_domain_mode": "permissive_legacy",
+        "preserve_multigoal_focus_across_plans": False,
+    },
+    "ms_v1_scoped": {
+        "default_path": MS_V1_MODEL2_POLICY_PATH,
+        "default_sha256": MS_V1_MODEL2_POLICY_SHA256,
+        "requires_explicit_artifact_env": False,
+        "beta": 0.75,
+        "first_plan_only": False,
+        "goal_scoped_first_plan_only": True,
+        "rekey_frontier_on_stop": True,
+        "post_first_plan_max_calls": None,
+        "stall_expansions": 36,
+        "warmup_m0_expansions": 0,
+        "share_operator_results": True,
+        "restart_on_exhaustion": True,
+        "fast_linear_scoring": True,
+        "skip_single_candidate": True,
+        "local_offset_only": True,
+        "calibrated_adaptive_gate": True,
+        "min_candidates": 2,
+        "m0_ambiguity_margin": 1.5,
+        "enforce_trained_domain_guard": True,
+        "mixed_domain_mode": "selective_normalized",
+        "preserve_multigoal_focus_across_plans": True,
+    },
+    "domain_aware_93d_scoped_cap8": {
+        "default_path": None,
+        "default_sha256": DOMAIN_AWARE_93D_MODEL2_POLICY_SHA256,
+        "requires_explicit_artifact_env": True,
+        "beta": 0.75,
+        "first_plan_only": False,
+        "goal_scoped_first_plan_only": True,
+        "rekey_frontier_on_stop": True,
+        "post_first_plan_max_calls": 8,
+        "stall_expansions": 36,
+        "warmup_m0_expansions": 0,
+        "share_operator_results": True,
+        "restart_on_exhaustion": True,
+        "fast_linear_scoring": True,
+        "skip_single_candidate": True,
+        "local_offset_only": True,
+        "calibrated_adaptive_gate": True,
+        "min_candidates": 2,
+        "m0_ambiguity_margin": 1.5,
+        "enforce_trained_domain_guard": True,
+        "mixed_domain_mode": "safe_fallback",
+        "preserve_multigoal_focus_across_plans": True,
+    },
+}
+
 
 def effective_trained_policy_config() -> dict[str, Any]:
-    """Resolve effective Step 21 Option 1 (`Arm_C_Runtime_Adaptive_V5`) pin + controller config from env."""
+    """Resolve effective Model 2 pin + controller config from env (explicit opt-in profiles; V5 default unchanged)."""
+    raw_profile = os.getenv("AXO_MODEL2_POLICY_PROFILE")
+    profile = DEFAULT_MODEL2_POLICY_PROFILE if (raw_profile is None or not raw_profile.strip()) else raw_profile.strip().lower()
+    if profile not in MODEL2_POLICY_PROFILES:
+        return {
+            "configured": False,
+            "invalid_profile_reason": "INVALID_POLICY_PROFILE",
+            "profile": profile,
+            "raw_path": None,
+            "resolved_path": None,
+            "sha256": None,
+            "beta_str": "0.5",
+            "first_plan_only": True,
+            "goal_scoped_first_plan_only": False,
+            "rekey_frontier_on_stop": True,
+            "post_first_plan_max_calls": None,
+            "stall_expansions": DEFAULT_MODEL2_POLICY_STALL_EXPANSIONS,
+            "warmup_m0_expansions": 0,
+            "share_operator_results": DEFAULT_MODEL2_POLICY_SHARE_OPERATOR_RESULTS,
+            "restart_on_exhaustion": True,
+            "fast_linear_scoring": False,
+            "skip_single_candidate": False,
+            "local_offset_only": False,
+            "calibrated_adaptive_gate": False,
+            "min_candidates": 1,
+            "m0_ambiguity_margin": None,
+            "enforce_trained_domain_guard": False,
+            "mixed_domain_mode": "permissive_legacy",
+            "preserve_multigoal_focus_across_plans": False,
+        }
+
+    prof = MODEL2_POLICY_PROFILES[profile]
+    prof_default_path = prof["default_path"]
+    prof_default_sha = prof["default_sha256"]
+
     raw_path = os.getenv("AXO_MODEL2_POLICY_PATH")
     raw_pin = os.getenv("AXO_MODEL2_POLICY_SHA256")
     configured = True
     path: str | None = None
     pin: str | None = None
-    if raw_path is None and raw_pin is None:
-        path, pin = DEFAULT_MODEL2_POLICY_PATH, DEFAULT_MODEL2_POLICY_SHA256
+    if prof["requires_explicit_artifact_env"]:
+        if raw_path is None or not raw_path.strip() or raw_pin is None or not raw_pin.strip():
+            configured = False
+        else:
+            path = raw_path.strip()
+            pin = raw_pin.strip()
+    elif raw_path is None and raw_pin is None:
+        path, pin = prof_default_path, prof_default_sha
     elif (raw_path is not None and not raw_path.strip()) or (raw_pin is not None and not raw_pin.strip()):
         configured = False
     elif raw_path is not None:
         path = raw_path.strip()
         if raw_pin is not None:
             pin = raw_pin.strip()
-        elif path == DEFAULT_MODEL2_POLICY_PATH:
-            pin = DEFAULT_MODEL2_POLICY_SHA256
+        elif path == prof_default_path:
+            pin = prof_default_sha
         else:
             configured = False
     else:
-        path = DEFAULT_MODEL2_POLICY_PATH
+        path = prof_default_path
         pin = raw_pin.strip() if raw_pin is not None else None
 
     if configured and path and not Path(path).is_absolute():
@@ -1986,55 +2103,91 @@ def effective_trained_policy_config() -> dict[str, Any]:
         resolved_path = path
 
     beta_raw = os.getenv("AXO_MODEL2_POLICY_BETA")
-    beta_str = str(DEFAULT_MODEL2_POLICY_BETA) if (beta_raw is None or not beta_raw.strip()) else beta_raw.strip()
+    beta_str = str(prof["beta"]) if (beta_raw is None or not beta_raw.strip()) else beta_raw.strip()
 
     first_raw = os.getenv("AXO_MODEL2_POLICY_FIRST_PLAN_ONLY")
     first_plan_only = (
-        DEFAULT_MODEL2_POLICY_FIRST_PLAN_ONLY if first_raw is None else (first_raw.strip() == "1")
+        bool(prof["first_plan_only"]) if first_raw is None else (first_raw.strip() == "1")
     )
 
     stall_raw = os.getenv("AXO_MODEL2_POLICY_STALL_EXPANSIONS")
     if stall_raw is None:
-        stall_expansions: int | None = DEFAULT_MODEL2_POLICY_STALL_EXPANSIONS
+        stall_expansions: int | None = prof["stall_expansions"]
     else:
         s = stall_raw.strip()
         stall_expansions = int(s) if s.isdigit() and int(s) > 0 else None
 
     warm_raw = os.getenv("AXO_MODEL2_POLICY_WARMUP_EXPANSIONS")
-    warmup_m0_expansions = int(warm_raw.strip()) if warm_raw and warm_raw.strip().isdigit() else 0
+    warmup_m0_expansions = int(warm_raw.strip()) if warm_raw and warm_raw.strip().isdigit() else int(prof["warmup_m0_expansions"])
 
     share_raw = os.getenv("AXO_MODEL2_POLICY_SHARE_OPERATOR_RESULTS")
     share_operator_results = (
-        DEFAULT_MODEL2_POLICY_SHARE_OPERATOR_RESULTS if share_raw is None else (share_raw.strip() == "1")
+        bool(prof["share_operator_results"]) if share_raw is None else (share_raw.strip() == "1")
     )
     restart_raw = os.getenv("AXO_MODEL2_POLICY_RESTART")
-    restart_on_exhaustion = True if restart_raw is None else (restart_raw.strip() != "0")
+    restart_on_exhaustion = bool(prof["restart_on_exhaustion"]) if restart_raw is None else (restart_raw.strip() != "0")
 
     return {
         "configured": configured,
+        "invalid_profile_reason": None,
+        "profile": profile,
         "raw_path": path,
         "resolved_path": resolved_path,
         "sha256": pin,
         "beta_str": beta_str,
         "first_plan_only": first_plan_only,
+        "goal_scoped_first_plan_only": bool(prof["goal_scoped_first_plan_only"]),
+        "rekey_frontier_on_stop": bool(prof["rekey_frontier_on_stop"]),
+        "post_first_plan_max_calls": prof["post_first_plan_max_calls"],
         "stall_expansions": stall_expansions,
         "warmup_m0_expansions": warmup_m0_expansions,
         "share_operator_results": share_operator_results,
         "restart_on_exhaustion": restart_on_exhaustion,
+        "fast_linear_scoring": bool(prof["fast_linear_scoring"]),
+        "skip_single_candidate": bool(prof["skip_single_candidate"]),
+        "local_offset_only": bool(prof["local_offset_only"]),
+        "calibrated_adaptive_gate": bool(prof["calibrated_adaptive_gate"]),
+        "min_candidates": int(prof["min_candidates"]),
+        "m0_ambiguity_margin": prof["m0_ambiguity_margin"],
+        "enforce_trained_domain_guard": bool(prof["enforce_trained_domain_guard"]),
+        "mixed_domain_mode": str(prof["mixed_domain_mode"]),
+        "preserve_multigoal_focus_across_plans": bool(prof["preserve_multigoal_focus_across_plans"]),
     }
 
 
 def policy_guide_from_env() -> tuple["PolicyGuide | None", str | None]:
-    """Resolve pinned Model 2 `PolicyGuide` (default `Arm_C_Runtime_Adaptive_V5` V5 + controller pin).
-    Any missing/blank/tampered/incompatible fault ⇒ (None, reason): the caller runs the deterministic M0 planner."""
+    """Resolve pinned Model 2 `PolicyGuide` (default `v5_shipped`, or explicit opt-in profile).
+    Any missing/blank/tampered/incompatible/invalid-profile fault ⇒ (None, reason): caller runs deterministic M0."""
     cfg = effective_trained_policy_config()
+    if cfg.get("invalid_profile_reason"):
+        return None, str(cfg["invalid_profile_reason"])
     if not cfg["configured"] or not cfg["resolved_path"] or not cfg["sha256"]:
         return None, "MODEL_ARTIFACT_NOT_CONFIGURED"
     try:
         beta = float(cfg["beta_str"])
         if not math.isfinite(beta) or beta < 0:
             return None, "INVALID_POLICY_BETA"
-        return PolicyGuide(policy=_load_pinned_policy(cfg["resolved_path"], cfg["sha256"]), beta=beta), None
+        pol = _load_pinned_policy(cfg["resolved_path"], cfg["sha256"])
+        guide = PolicyGuide(
+            policy=pol,
+            beta=beta,
+            first_plan_only=bool(cfg["first_plan_only"]),
+            goal_scoped_first_plan_only=bool(cfg["goal_scoped_first_plan_only"]),
+            rekey_frontier_on_stop=bool(cfg["rekey_frontier_on_stop"]),
+            post_first_plan_max_calls=cfg["post_first_plan_max_calls"],
+            stall_expansions=cfg["stall_expansions"],
+            warmup_m0_expansions=int(cfg["warmup_m0_expansions"]),
+            share_operator_results=bool(cfg["share_operator_results"]),
+            fast_linear_scoring=bool(cfg["fast_linear_scoring"]),
+            skip_single_candidate=bool(cfg["skip_single_candidate"]),
+            local_offset_only=bool(cfg["local_offset_only"]),
+            calibrated_adaptive_gate=bool(cfg["calibrated_adaptive_gate"]),
+            min_candidates=int(cfg["min_candidates"]),
+            m0_ambiguity_margin=cfg["m0_ambiguity_margin"],
+            enforce_trained_domain_guard=bool(cfg["enforce_trained_domain_guard"]),
+            mixed_domain_mode=str(cfg["mixed_domain_mode"]),
+        )
+        return guide, None
     except PolicyLoadError as exc:
         return None, exc.code
     except ValueError:
@@ -2088,8 +2241,10 @@ _ENGINE_RESET = {
 def plan_for_advisor_mode(planner: Any, advisor_mode: str, **plan_kwargs: Any) -> Any:
     """Single entry used by the construction routes: `trained_policy` ⇒ guided search + M0 fallback.
 
-    Default controller (`Arm_C_Runtime_Adaptive_V5` when unset): `first_plan_only=1`, `stall_expansions=24`,
-    `share_operator_results=1`, `beta=0.5`, shipped V5 artifact (`bd190eae...479abb`)."""
+    Default profile (`v5_shipped` when `AXO_MODEL2_POLICY_PROFILE` unset): `first_plan_only=1`,
+    `stall_expansions=24`, `share_operator_results=1`, `beta=0.5`, shipped V5 artifact (`bd190eae...479abb`).
+    Explicit opt-in profile (`ms_v1_scoped`, `domain_aware_93d_scoped_cap8`) enables Option C controller,
+    Domain Guard, and coupled `preserve_multigoal_focus_across_plans=True` (only while guide is active)."""
     engine = _apply_search_engine_env(plan_kwargs)
     if advisor_mode != "trained_policy":
         res = planner.plan(**plan_kwargs)
@@ -2099,36 +2254,72 @@ def plan_for_advisor_mode(planner: Any, advisor_mode: str, **plan_kwargs: Any) -
     guide, reason = policy_guide_from_env()
     if guide is not None:
         guide.first_plan_only = bool(cfg["first_plan_only"])
+        guide.goal_scoped_first_plan_only = bool(cfg["goal_scoped_first_plan_only"])
+        guide.rekey_frontier_on_stop = bool(cfg["rekey_frontier_on_stop"])
+        guide.post_first_plan_max_calls = cfg["post_first_plan_max_calls"]
         guide.stall_expansions = cfg["stall_expansions"]
         guide.warmup_m0_expansions = int(cfg["warmup_m0_expansions"])
         guide.share_operator_results = bool(cfg["share_operator_results"])
+        if cfg["preserve_multigoal_focus_across_plans"]:
+            from dataclasses import replace
+
+            from .planner import SearchBudget
+
+            plan_kwargs["budget"] = replace(
+                plan_kwargs.get("budget") or SearchBudget(),
+                preserve_multigoal_focus_across_plans=True,
+            )
     if not cfg["restart_on_exhaustion"] and guide is not None:
         res = planner.plan(policy_guide=guide, **plan_kwargs)
     else:
         res = plan_with_policy_fallback(planner, policy_guide=guide, **plan_kwargs)
     res.telemetry["search_engine"] = engine
+    m0_restart = "policy_fallback" in res.telemetry
+    pg_tel = (res.telemetry.get("policy_fallback") or {}).get("guide") or res.telemetry.get("policy_guidance") or {}
+    disabled_reason = guide.disabled_reason if guide is not None else None
+    skipped_calls = int(pg_tel.get("skipped_calls") or 0)
+    if guide is None:
+        fb_class = "ARTIFACT_FALLBACK"
+    elif m0_restart:
+        fb_class = "FULL_REQUEST_M0_FALLBACK"
+    elif disabled_reason is not None and not str(disabled_reason).startswith("SWITCH_TO_M0"):
+        fb_class = "POLICY_DISABLED"
+    elif (disabled_reason is not None and str(disabled_reason).startswith("SWITCH_TO_M0")) or skipped_calls > 0:
+        fb_class = "PER_STATE_M0_FALLBACK"
+    else:
+        fb_class = "NONE"
+
     res.telemetry["model2_policy"] = {
         "mode": "trained_policy",
+        "profile": cfg["profile"],
         "loaded": guide is not None,
         "load_failure": reason,
         "model_id": guide.policy.model_id if guide is not None else None,
         "artifact_sha256": guide.policy.file_sha256 if guide is not None else None,
+        "feature_schema": (guide.policy.artifact.get("feature_schema") if guide is not None else None),
         "policy_calls": guide.calls if guide is not None else 0,
-        "switch_or_fallback": guide.disabled_reason if guide is not None else None,
-        "m0_restart": "policy_fallback" in res.telemetry,
+        "policy_calls_before_first_plan": int(res.telemetry.get("policy_calls_before_first_plan") or 0),
+        "policy_calls_after_first_plan": int(res.telemetry.get("policy_calls_after_first_plan") or 0),
+        "policy_skipped_calls": skipped_calls,
+        "skip_reasons": dict(pg_tel.get("skip_reasons") or {}),
+        "switch_or_fallback": disabled_reason,
+        "m0_restart": m0_restart,
+        "fallback_classification": fb_class,
+        "controller_effective": guide.telemetry() if guide is not None else None,
     }
     return res
 
 
 def trained_policy_cache_identity() -> str:
     """Everything of `trained_policy` that shapes the plans a search returns (effective artifact pin + controller),
-    or `""` when the server mode is not `trained_policy`. Part of the dynamic-construction cache namespace."""
+    or `""` when the server mode is not `trained_policy`. Part of the dynamic-construction cache namespace.
+    Exact byte-for-byte parity is preserved for default `v5_shipped`; opt-in profiles emit distinct namespaces."""
     from .model2_advisor import resolve_model2_advisor_mode
 
     if resolve_model2_advisor_mode(None) != "trained_policy":
         return ""
     cfg = effective_trained_policy_config()
-    pairs = (
+    pairs: list[tuple[str, str]] = [
         ("AXO_MODEL2_POLICY_SHA256", str(cfg["sha256"] or "")),
         ("AXO_MODEL2_POLICY_BETA", str(cfg["beta_str"])),
         ("AXO_MODEL2_POLICY_FIRST_PLAN_ONLY", "1" if cfg["first_plan_only"] else "0"),
@@ -2136,7 +2327,16 @@ def trained_policy_cache_identity() -> str:
         ("AXO_MODEL2_POLICY_WARMUP_EXPANSIONS", str(cfg["warmup_m0_expansions"])),
         ("AXO_MODEL2_POLICY_RESTART", "1" if cfg["restart_on_exhaustion"] else "0"),
         ("AXO_MODEL2_POLICY_SHARE_OPERATOR_RESULTS", "1" if cfg["share_operator_results"] else "0"),
-    )
+    ]
+    if cfg["profile"] != DEFAULT_MODEL2_POLICY_PROFILE or cfg.get("invalid_profile_reason"):
+        pairs.extend([
+            ("AXO_MODEL2_POLICY_PROFILE", str(cfg["profile"])),
+            ("GOAL_SCOPED_FIRST_PLAN_ONLY", "1" if cfg["goal_scoped_first_plan_only"] else "0"),
+            ("REKEY_FRONTIER_ON_STOP", "1" if cfg["rekey_frontier_on_stop"] else "0"),
+            ("POST_FIRST_PLAN_MAX_CALLS", str(cfg["post_first_plan_max_calls"] or "")),
+            ("MIXED_DOMAIN_MODE", str(cfg["mixed_domain_mode"])),
+            ("PRESERVE_MULTIGOAL_FOCUS", "1" if cfg["preserve_multigoal_focus_across_plans"] else "0"),
+        ])
     return "trained_policy|" + POLICY_GUIDE_VERSION + "|" + "|".join(f"{k}={v}" for k, v in pairs)
 
 
