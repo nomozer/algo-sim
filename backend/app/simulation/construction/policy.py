@@ -2305,7 +2305,11 @@ def plan_for_advisor_mode(planner: Any, advisor_mode: str, **plan_kwargs: Any) -
         "switch_or_fallback": disabled_reason,
         "m0_restart": m0_restart,
         "fallback_classification": fb_class,
-        "controller_effective": guide.telemetry() if guide is not None else None,
+        "controller_effective": (
+            {k: v for k, v in guide.telemetry().items() if not k.endswith("_ms_total")}
+            if guide is not None
+            else None
+        ),
     }
     return res
 
