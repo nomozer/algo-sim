@@ -1,0 +1,521 @@
+{
+  "schema_version": "agci-symbolic-prereq-report/1",
+  "generated_at_utc": "2026-12-03T18:12:05.665521+00:00",
+  "held_out_eval_untouched": true,
+  "contract_invariants": {
+    "operator_contract_hash_v2": "be5d09cbf387319c",
+    "default_search_engine": "optimized",
+    "default_model2_policy_profile": "v5_shipped"
+  },
+  "targeted_fixes": {
+    "MS_SH_F25_oblique_rect_prism_08": {
+      "before_m0": {
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "expanded": 6,
+        "wall_ms": 6.94,
+        "answer": "cos²=34/59",
+        "answer_exact": {
+          "text": "cos²=34/59",
+          "cos_sq": "34/59",
+          "dim": 0,
+          "unit": ""
+        },
+        "answers": {
+          "q1": "cos²=34/59"
+        },
+        "answers_exact": {
+          "q1": {
+            "text": "cos²=34/59",
+            "cos_sq": "34/59",
+            "dim": 0,
+            "unit": ""
+          }
+        },
+        "replay_ok": true
+      },
+      "after_optimized_prereq": {
+        "status": "GOAL_VERIFIED",
+        "plans_count": 2,
+        "expanded": 8,
+        "wall_ms": 13.693,
+        "answer": "cos²=34/59",
+        "answer_exact": {
+          "text": "cos²=34/59",
+          "cos_sq": "34/59",
+          "dim": 0,
+          "unit": ""
+        },
+        "answers": {
+          "q1": "cos²=34/59"
+        },
+        "answers_exact": {
+          "q1": {
+            "text": "cos²=34/59",
+            "cos_sq": "34/59",
+            "dim": 0,
+            "unit": ""
+          }
+        },
+        "replay_ok": true
+      }
+    },
+    "ms_final_eval_MG_F14_regular_hex_prism_001": {
+      "before_m0": {
+        "status": "SEARCH_RESOURCE_LIMIT",
+        "plans_count": 0,
+        "expanded": 73,
+        "wall_ms": 335.265,
+        "answer": null,
+        "answer_exact": null,
+        "answers": {},
+        "answers_exact": {},
+        "replay_ok": true
+      },
+      "after_optimized_prereq": {
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "expanded": 34,
+        "wall_ms": 167.141,
+        "answer": "cos²=1/13",
+        "answer_exact": {
+          "text": "cos²=1/13",
+          "cos_sq": "1/13",
+          "dim": 0,
+          "unit": ""
+        },
+        "answers": {
+          "q1": "cos²=1/13",
+          "q2": "9a³√3/2"
+        },
+        "answers_exact": {
+          "q1": {
+            "text": "cos²=1/13",
+            "cos_sq": "1/13",
+            "dim": 0,
+            "unit": ""
+          },
+          "q2": {
+            "text": "9a³√3/2",
+            "coef": "9√3/2",
+            "dim": 3,
+            "unit": "a"
+          }
+        },
+        "replay_ok": true
+      }
+    },
+    "MSEVAL_H2_CONE_EL_domain_boundary_preserved": {
+      "status": "UNSUPPORTED_OPERATOR",
+      "plans_count": 0,
+      "expanded": 1,
+      "wall_ms": 0.366,
+      "answer": null,
+      "answer_exact": null,
+      "answers": {},
+      "answers_exact": {},
+      "replay_ok": true
+    }
+  },
+  "regression_preservation": {
+    "Prospective_75": {
+      "M0": {
+        "positive_total": 75,
+        "positive_solved": 75,
+        "negative_total": 0,
+        "negative_refused": 0,
+        "false_served": [],
+        "plans_total": 142,
+        "mean_expanded": 21.03,
+        "median_expanded": 9,
+        "wall_p95_ms": 182.087,
+        "outer_wall_ms": 3218.36,
+        "replay_checked": 75,
+        "replay_pass": 75,
+        "unsolved_positives": []
+      },
+      "optimized_s2": {
+        "positive_total": 75,
+        "positive_solved": 75,
+        "negative_total": 0,
+        "negative_refused": 0,
+        "false_served": [],
+        "plans_total": 144,
+        "mean_expanded": 23.09,
+        "median_expanded": 9,
+        "wall_p95_ms": 263.617,
+        "outer_wall_ms": 3017.97,
+        "replay_checked": 75,
+        "replay_pass": 75,
+        "unsolved_positives": []
+      },
+      "optimized_prereq": {
+        "positive_total": 75,
+        "positive_solved": 75,
+        "negative_total": 0,
+        "negative_refused": 0,
+        "false_served": [],
+        "plans_total": 159,
+        "mean_expanded": 25.41,
+        "median_expanded": 11,
+        "wall_p95_ms": 274.011,
+        "outer_wall_ms": 4799.74,
+        "replay_checked": 75,
+        "replay_pass": 75,
+        "unsolved_positives": []
+      },
+      "V5": {
+        "positive_total": 75,
+        "positive_solved": 75,
+        "negative_total": 0,
+        "negative_refused": 0,
+        "false_served": [],
+        "plans_total": 144,
+        "mean_expanded": 23.09,
+        "median_expanded": 9,
+        "wall_p95_ms": 225.421,
+        "outer_wall_ms": 2829.29,
+        "replay_checked": 0,
+        "replay_pass": 0,
+        "unsolved_positives": []
+      }
+    },
+    "S2_48": {
+      "M0": {
+        "positive_total": 34,
+        "positive_solved": 34,
+        "negative_total": 14,
+        "negative_refused": 14,
+        "false_served": [],
+        "plans_total": 58,
+        "mean_expanded": 25.12,
+        "median_expanded": 7.5,
+        "wall_p95_ms": 343.686,
+        "outer_wall_ms": 1928.97,
+        "replay_checked": 34,
+        "replay_pass": 34,
+        "unsolved_positives": []
+      },
+      "optimized_prereq": {
+        "positive_total": 34,
+        "positive_solved": 34,
+        "negative_total": 14,
+        "negative_refused": 14,
+        "false_served": [],
+        "plans_total": 63,
+        "mean_expanded": 30.06,
+        "median_expanded": 9.5,
+        "wall_p95_ms": 499.965,
+        "outer_wall_ms": 2824.98,
+        "replay_checked": 34,
+        "replay_pass": 34,
+        "unsolved_positives": []
+      }
+    },
+    "ms_structural_holdout": {
+      "M0": {
+        "positive_total": 36,
+        "positive_solved": 36,
+        "negative_total": 0,
+        "negative_refused": 0,
+        "false_served": [],
+        "plans_total": 59,
+        "mean_expanded": 15.72,
+        "median_expanded": 8.5,
+        "wall_p95_ms": 84.234,
+        "outer_wall_ms": 879.43,
+        "replay_checked": 36,
+        "replay_pass": 36,
+        "unsolved_positives": []
+      },
+      "optimized_prereq": {
+        "positive_total": 36,
+        "positive_solved": 36,
+        "negative_total": 0,
+        "negative_refused": 0,
+        "false_served": [],
+        "plans_total": 72,
+        "mean_expanded": 20.75,
+        "median_expanded": 12.0,
+        "wall_p95_ms": 109.918,
+        "outer_wall_ms": 1207.06,
+        "replay_checked": 36,
+        "replay_pass": 36,
+        "unsolved_positives": []
+      }
+    },
+    "ms_final_eval": {
+      "M0": {
+        "positive_total": 105,
+        "positive_solved": 103,
+        "negative_total": 0,
+        "negative_refused": 0,
+        "false_served": [],
+        "plans_total": 177,
+        "mean_expanded": 22.62,
+        "median_expanded": 7,
+        "wall_p95_ms": 332.92,
+        "outer_wall_ms": 5354.06,
+        "replay_checked": 103,
+        "replay_pass": 103,
+        "unsolved_positives": [
+          {
+            "case_id": "ms_final_eval_MG_F14_regular_hex_prism_001",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "exp": 73,
+            "cand": null
+          },
+          {
+            "case_id": "MSEVAL_H2_CONE_EL",
+            "status": "UNSUPPORTED_OPERATOR",
+            "code": "UNSUPPORTED_CLIPPED_OR_OPEN_CONIC",
+            "exp": 1,
+            "cand": null
+          }
+        ]
+      },
+      "optimized_prereq": {
+        "positive_total": 105,
+        "positive_solved": 104,
+        "negative_total": 0,
+        "negative_refused": 0,
+        "false_served": [],
+        "plans_total": 217,
+        "mean_expanded": 26.28,
+        "median_expanded": 11.0,
+        "wall_p95_ms": 332.948,
+        "outer_wall_ms": 7535.4,
+        "replay_checked": 104,
+        "replay_pass": 104,
+        "unsolved_positives": [
+          {
+            "case_id": "MSEVAL_H2_CONE_EL",
+            "status": "UNSUPPORTED_OPERATOR",
+            "code": "UNSUPPORTED_CLIPPED_OR_OPEN_CONIC",
+            "exp": 1,
+            "cand": null
+          }
+        ]
+      }
+    },
+    "ad_fresh_representative": {
+      "optimized_prereq": {
+        "positive_total": 90,
+        "positive_solved": 90,
+        "negative_total": 10,
+        "negative_refused": 10,
+        "false_served": [],
+        "plans_total": 204,
+        "mean_expanded": 14.16,
+        "median_expanded": 10.0,
+        "wall_p95_ms": 50.533,
+        "outer_wall_ms": 2578.41,
+        "replay_checked": 90,
+        "replay_pass": 90,
+        "unsolved_positives": []
+      }
+    },
+    "ad_fresh_hard": {
+      "M0": {
+        "positive_total": 42,
+        "positive_solved": 42,
+        "negative_total": 0,
+        "negative_refused": 0,
+        "false_served": [],
+        "plans_total": 126,
+        "mean_expanded": 36.14,
+        "median_expanded": 13.0,
+        "wall_p95_ms": 120.255,
+        "outer_wall_ms": 2395.7,
+        "replay_checked": 0,
+        "replay_pass": 0,
+        "unsolved_positives": []
+      },
+      "optimized_s2": {
+        "positive_total": 42,
+        "positive_solved": 42,
+        "negative_total": 0,
+        "negative_refused": 0,
+        "false_served": [],
+        "plans_total": 126,
+        "mean_expanded": 36.14,
+        "median_expanded": 13.0,
+        "wall_p95_ms": 104.077,
+        "outer_wall_ms": 2127.82,
+        "replay_checked": 0,
+        "replay_pass": 0,
+        "unsolved_positives": []
+      },
+      "optimized_prereq": {
+        "positive_total": 42,
+        "positive_solved": 42,
+        "negative_total": 0,
+        "negative_refused": 0,
+        "false_served": [],
+        "plans_total": 126,
+        "mean_expanded": 37.29,
+        "median_expanded": 19.0,
+        "wall_p95_ms": 113.959,
+        "outer_wall_ms": 2729.88,
+        "replay_checked": 42,
+        "replay_pass": 42,
+        "unsolved_positives": []
+      }
+    }
+  },
+  "agci_train_before_after": {
+    "M0_optimized": {
+      "positive_total": 100,
+      "positive_solved": 100,
+      "negative_total": 0,
+      "negative_refused": 0,
+      "false_served": [],
+      "plans_total": 180,
+      "mean_expanded": 16.15,
+      "median_expanded": 12.0,
+      "wall_p95_ms": 93.97,
+      "outer_wall_ms": 2340.73,
+      "replay_checked": 0,
+      "replay_pass": 0,
+      "unsolved_positives": []
+    },
+    "M0_optimized_prereq": {
+      "positive_total": 100,
+      "positive_solved": 100,
+      "negative_total": 0,
+      "negative_refused": 0,
+      "false_served": [],
+      "plans_total": 193,
+      "mean_expanded": 16.29,
+      "median_expanded": 12.0,
+      "wall_p95_ms": 60.452,
+      "outer_wall_ms": 2675.09,
+      "replay_checked": 100,
+      "replay_pass": 100,
+      "unsolved_positives": []
+    }
+  },
+  "agci_dev_ablations": {
+    "M0_optimized": {
+      "positive_total": 40,
+      "positive_solved": 40,
+      "negative_total": 0,
+      "negative_refused": 0,
+      "false_served": [],
+      "plans_total": 69,
+      "mean_expanded": 12.32,
+      "median_expanded": 6.0,
+      "wall_p95_ms": 36.202,
+      "outer_wall_ms": 827.86,
+      "replay_checked": 40,
+      "replay_pass": 40,
+      "unsolved_positives": []
+    },
+    "M0_optimized_s2": {
+      "positive_total": 40,
+      "positive_solved": 40,
+      "negative_total": 0,
+      "negative_refused": 0,
+      "false_served": [],
+      "plans_total": 69,
+      "mean_expanded": 12.32,
+      "median_expanded": 6.0,
+      "wall_p95_ms": 36.896,
+      "outer_wall_ms": 837.76,
+      "replay_checked": 40,
+      "replay_pass": 40,
+      "unsolved_positives": []
+    },
+    "M0_optimized_prereq": {
+      "positive_total": 40,
+      "positive_solved": 40,
+      "negative_total": 0,
+      "negative_refused": 0,
+      "false_served": [],
+      "plans_total": 83,
+      "mean_expanded": 13.8,
+      "median_expanded": 10.0,
+      "wall_p95_ms": 46.131,
+      "outer_wall_ms": 1095.3,
+      "replay_checked": 40,
+      "replay_pass": 40,
+      "unsolved_positives": []
+    },
+    "M0_optimized_s2_prereq": {
+      "positive_total": 40,
+      "positive_solved": 40,
+      "negative_total": 0,
+      "negative_refused": 0,
+      "false_served": [],
+      "plans_total": 83,
+      "mean_expanded": 13.8,
+      "median_expanded": 10.0,
+      "wall_p95_ms": 45.979,
+      "outer_wall_ms": 1082.49,
+      "replay_checked": 40,
+      "replay_pass": 40,
+      "unsolved_positives": []
+    },
+    "V5_optimized": {
+      "positive_total": 40,
+      "positive_solved": 40,
+      "negative_total": 0,
+      "negative_refused": 0,
+      "false_served": [],
+      "plans_total": 69,
+      "mean_expanded": 12.78,
+      "median_expanded": 6.0,
+      "wall_p95_ms": 38.358,
+      "outer_wall_ms": 757.79,
+      "replay_checked": 0,
+      "replay_pass": 0,
+      "unsolved_positives": []
+    },
+    "MS_V1_optimized": {
+      "positive_total": 40,
+      "positive_solved": 40,
+      "negative_total": 0,
+      "negative_refused": 0,
+      "false_served": [],
+      "plans_total": 69,
+      "mean_expanded": 11.57,
+      "median_expanded": 6.0,
+      "wall_p95_ms": 35.904,
+      "outer_wall_ms": 737.58,
+      "replay_checked": 0,
+      "replay_pass": 0,
+      "unsolved_positives": []
+    },
+    "DomainAware_93d_optimized": {
+      "positive_total": 40,
+      "positive_solved": 40,
+      "negative_total": 0,
+      "negative_refused": 0,
+      "false_served": [],
+      "plans_total": 69,
+      "mean_expanded": 11.28,
+      "median_expanded": 6.0,
+      "wall_p95_ms": 35.13,
+      "outer_wall_ms": 736.03,
+      "replay_checked": 0,
+      "replay_pass": 0,
+      "unsolved_positives": []
+    },
+    "DomainAware_93d_prereq": {
+      "positive_total": 40,
+      "positive_solved": 40,
+      "negative_total": 0,
+      "negative_refused": 0,
+      "false_served": [],
+      "plans_total": 83,
+      "mean_expanded": 12.4,
+      "median_expanded": 10.0,
+      "wall_p95_ms": 40.611,
+      "outer_wall_ms": 925.76,
+      "replay_checked": 0,
+      "replay_pass": 0,
+      "unsolved_positives": []
+    }
+  }
+}

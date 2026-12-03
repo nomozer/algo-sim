@@ -2207,12 +2207,33 @@ SEARCH_ENGINES: dict[str, dict[str, Any]] = {
         "skip_duplicate_plan_verification": True,
         "prune_redundant_root_actions": True,
     },
+    "optimized-prereq": {
+        "resource_guard": "structural",
+        "reuse_operator_results": True,
+        "enable_prerequisite_intelligence": True,
+        "enable_advanced_compositions": True,
+        "enable_dependency_aware_heuristic": True,
+        "enable_multigoal_prereq_sharing": True,
+        "preserve_multigoal_focus_across_plans": True,
+    },
+    "optimized-s2-prereq": {
+        "resource_guard": "structural",
+        "reuse_operator_results": True,
+        "skip_duplicate_plan_verification": True,
+        "prune_redundant_root_actions": True,
+        "enable_prerequisite_intelligence": True,
+        "enable_advanced_compositions": True,
+        "enable_dependency_aware_heuristic": True,
+        "enable_multigoal_prereq_sharing": True,
+        "preserve_multigoal_focus_across_plans": True,
+    },
     "legacy-r1": {"resource_guard": "structural"},  # rollback without operator reuse, still concurrency-safe
     "legacy": {},  # R0 tracemalloc: process-global, BLIND under concurrent searches — single-request debugging only
 }
 DEFAULT_SEARCH_ENGINE = "optimized"
 OPTIMIZED_SEARCH_FLAGS = SEARCH_ENGINES["optimized-o1"]  # trajectory-preserving parity target (legacy == optimized-o1 on expanded_states)
 OPTIMIZED_S2_SEARCH_FLAGS = SEARCH_ENGINES["optimized-s2"]  # Session 2 pruned search flags (fewer expansions, same verified plans)
+OPTIMIZED_PREREQ_SEARCH_FLAGS = SEARCH_ENGINES["optimized-prereq"]
 
 
 def _apply_search_engine_env(plan_kwargs: dict[str, Any]) -> str:
@@ -2235,6 +2256,11 @@ _ENGINE_RESET = {
     "reuse_operator_results": False,
     "skip_duplicate_plan_verification": False,
     "prune_redundant_root_actions": False,
+    "enable_multigoal_prereq_sharing": False,
+    "preserve_multigoal_focus_across_plans": False,
+    "enable_prerequisite_intelligence": False,
+    "enable_advanced_compositions": False,
+    "enable_dependency_aware_heuristic": False,
 }
 
 

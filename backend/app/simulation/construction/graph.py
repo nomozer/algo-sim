@@ -1936,3 +1936,80 @@ def graph_sha256(graph: ConstructionProofGraph) -> str:
 
 def presentation_sha256(graph: PresentationStepGraph) -> str:
     return hashlib.sha256(serialize_presentation_graph(graph).encode("utf-8")).hexdigest()
+
+
+def simplify_proof_graph_preserving_dependencies(
+    graph: ConstructionProofGraph,
+) -> tuple[ConstructionProofGraph, dict[str, Any]]:
+    """Deterministically prune unused non-goal nodes while preserving every goal dependency & DAG validity."""
+    before_nodes = len(graph.nodes)
+    unused_ids = find_unused_nodes(graph)
+    dup_groups = detect_duplicate_constructions(graph)
+    pruned = prune_to_goal_closure(graph)
+    report_after = validate_construction_graph(pruned)
+    after_nodes = len(pruned.nodes)
+    kept_ids = {n.node_id for n in pruned.nodes}
+    removed_ids = tuple(n.node_id for n in graph.nodes if n.node_id not in kept_ids)
+    # Fail-safe fallback: never emit an invalid pruned graph
+    if not report_after.valid:
+        report_orig = validate_construction_graph(graph)
+        return graph, {
+            "simplified": False,
+            "before_nodes": before_nodes,
+            "after_nodes": before_nodes,
+            "removed_node_ids": (),
+            "unused_detected": unused_ids,
+            "duplicate_groups": dup_groups,
+            "valid_after": report_orig.valid,
+            "fallback_reason": "pruned_validation_failed",
+        }
+    return pruned, {
+        "simplified": after_nodes < before_nodes,
+        "before_nodes": before_nodes,
+        "after_nodes": after_nodes,
+        "removed_node_ids": removed_ids,
+        "unused_detected": unused_ids,
+        "duplicate_groups": dup_groups,
+        "valid_after": True,
+        "fallback_reason": None,
+    }
+
+
+def extract_proof_graph_explainability(graph: ConstructionProofGraph) -> dict[str, Any]:
+    """Extract structured, deterministic explainability metadata strictly from verified graph nodes."""
+    node_map = graph.node_map()
+    goal_nodes = [n for n in graph.nodes if n.node_type == "GOAL"]
+    const_nodes = [n for n in graph.nodes if n.node_type in ("CONSTRUCTION", "DERIVED_RELATION")]
+    given_nodes = [n for n in graph.nodes if n.node_type == "GIVEN"]
+
+    # Compute exact topological longest path depth in verified DAG
+    depths: dict[str, int] = {}
+    for nid in topological_order_safe(graph):
+        nd = node_map.get(nid)
+        if nd is None:
+            continue
+        par_depths = [depths[d] for d in nd.dependency_ids if d in depths]
+        depths[nid] = (max(par_depths) + 1) if par_depths else 0
+
+    ops_seq = [str(n.producing_operation_id) for n in const_nodes if n.producing_operation_id]
+    grounded_count = sum(1 for n in given_nodes if n.source_fact_refs)
+    unused_ids = find_unused_nodes(graph)
+    return {
+        "schema_version": "proof-explainability/1",
+        "graph_id": graph.graph_id,
+        "given_node_count": len(given_nodes),
+        "source_fact_grounded_given_count": grounded_count,
+        "construction_node_count": len(const_nodes),
+        "goal_node_count": len(goal_nodes),
+        "essential_max_depth": max(depths.values()) if depths else 0,
+        "operator_sequence": ops_seq,
+        "unused_node_ids": list(unused_ids),
+        "goal_answers": [
+            {
+                "goal_kind": (n.geometry_context or {}).get("goal_kind"),
+                "answer": (n.geometry_context or {}).get("answer"),
+                "supporting_deps": list(n.dependency_ids),
+            }
+            for n in goal_nodes
+        ],
+    }

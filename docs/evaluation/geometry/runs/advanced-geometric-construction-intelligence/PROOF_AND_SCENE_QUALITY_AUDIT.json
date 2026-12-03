@@ -1,0 +1,45 @@
+{
+  "schema_version": "agci-proof-scene-quality-audit/1",
+  "generated_at_utc": "2026-12-03T18:12:10.310513+00:00",
+  "optimized_s2_soundness_audit": {
+    "J1_exact_equivalence_and_replay": {
+      "mismatches": [],
+      "passed": true
+    },
+    "J2_multiplan_diversity_preservation": {
+      "p75_plans_m0": 142,
+      "p75_plans_s2": 144,
+      "p75_plan_losses": [],
+      "ad_hard_plans_m0": 126,
+      "ad_hard_plans_s2": 126,
+      "ad_hard_plan_losses": []
+    },
+    "J3_graph_simplification_h2_approx_bundle_cache": {
+      "simplification_and_explainability_verified": 8,
+      "bundle_cache_verified_cases": 8,
+      "bundle_cache_bit_identical": true
+    }
+  },
+  "verification_k1_to_k6": {
+    "K1_independent_oracle_discrepancies": [],
+    "K1_passed": true,
+    "K2_metamorphic_invariance": {
+      "tested": 12,
+      "passed": 12,
+      "failures": []
+    },
+    "K3_unsolved_counterexample_diagnosis": [],
+    "K4_strict_l0_l4_replay": {
+      "checked": 185,
+      "passed": 185
+    },
+    "K5_graph_and_proof_mutations": {
+      "total": 22,
+      "caught": 22
+    },
+    "K6_prerequisite_cycle_mutations": {
+      "total": 12,
+      "caught": 12
+    }
+  }
+}

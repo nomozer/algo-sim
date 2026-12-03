@@ -2,6 +2,8 @@
 """Scene3D compatibility adapter (`construction-scene3d-bridge/3`) and presentation step auditor."""
 from __future__ import annotations
 
+import copy
+import math
 import re
 from typing import Any
 
@@ -16,7 +18,9 @@ from .graph import (
     ConstructionProofGraph,
     PresentationStepGraph,
     derive_section_constituents,
+    graph_sha256,
     learner_display_names,
+    presentation_sha256,
 )
 from .objects import Circle3Witness, ConstructionObject, CurvedSectionWitness, CurvedSolidWitness, _fmt_frac, vec3_to_rational_list
 from .state import InitialGeometryFrame
@@ -262,6 +266,24 @@ def _scene_object_from_construction_obj(
                     "half_chord_sq": _fmt_frac(val.half_chord_sq),
                     "algebraic_field": f"Q(sqrt({_fmt_frac(val.half_chord_sq)}))",
                 }
+                if val.half_chord_sq > 0:
+                    d_len_sq = float(val.chord_dir.norm_sq())
+                    scale = math.sqrt(float(val.half_chord_sq) / d_len_sq) if d_len_sq > 0 else 0.0
+                    mx, my, mz = float(val.chord_midpoint.x), float(val.chord_midpoint.y), float(val.chord_midpoint.z)
+                    dx, dy, dz = float(val.chord_dir.x) * scale, float(val.chord_dir.y) * scale, float(val.chord_dir.z) * scale
+                    p_minus = [round(mx - dx, 6), round(my - dy, 6), round(mz - dz, 6)]
+                    p_plus = [round(mx + dx, 6), round(my + dy, 6), round(mz + dz, 6)]
+                    approx_poly = (
+                        [[round(float(val.apex_or_top_foot.x), 6), round(float(val.apex_or_top_foot.y), 6), round(float(val.apex_or_top_foot.z), 6)], p_minus, p_plus]
+                        if val.apex_or_top_foot is not None
+                        else [p_minus, p_plus]
+                    )
+                    base["certified_render_approximation"] = {
+                        "render_only_approximate": True,
+                        "derived_from_exact_witness": True,
+                        "endpoints_approx": [p_minus, p_plus],
+                        "polygon_approx": approx_poly,
+                    }
         if val.area_sq is not None:
             base["area_sq"] = _fmt_frac(val.area_sq)
     elif obj.object_kind == "quantity":
@@ -753,6 +775,14 @@ def _method_theorem_family(proof_graph: ConstructionProofGraph) -> str:
         return "dihedral_linear_rays_at_edge"
     if "op.circumscribed_sphere_polyhedron" in ops:
         return "circumscribed_sphere_axis_bisector"
+    if "op.plane_through_point_parallel_two_lines" in ops:
+        return "parallel_two_lines_plane_section"
+    if "op.plane_through_point_parallel_plane" in ops:
+        return "parallel_plane_section_or_distance"
+    if "op.plane_through_point_perp_line" in ops and ("op.intersect_line_plane" in ops or "op.intersect_planes" in ops):
+        return "perp_plane_cut_method"
+    if "op.triangle_orthocenter" in ops:
+        return "triangle_orthocenter_altitude"
     if "op.polyhedron_plane_section" in ops:
         return "polyhedron_plane_section"
     if "op.project_line_to_plane" in ops:
@@ -906,6 +936,9 @@ def _infer_plan_method_label(
     return lbl
 
 
+_BUNDLE_SCENE_CACHE: dict[tuple[str, str, str, str], dict[str, Any]] = {}
+
+
 def compile_multiplan_scene3d_bundle(
     frame: InitialGeometryFrame,
     plans: tuple[Any, ...],
@@ -914,8 +947,17 @@ def compile_multiplan_scene3d_bundle(
     plan_payloads = []
     seen_method_labels: set[str] = set()
     base_plan = plans[0] if plans else None
+    metric_sig = repr(frame.chart_metric_strs)
     for idx, p in enumerate(plans):
-        sc = compile_proof_graph_to_scene3d(frame, p.proof_graph, p.presentation_graph)
+        ckey = (graph_sha256(p.proof_graph), presentation_sha256(p.presentation_graph), metric_sig, str(frame.length_unit))
+        cached_sc = _BUNDLE_SCENE_CACHE.get(ckey)
+        if cached_sc is not None:
+            sc = copy.deepcopy(cached_sc)
+        else:
+            sc = compile_proof_graph_to_scene3d(frame, p.proof_graph, p.presentation_graph)
+            if len(_BUNDLE_SCENE_CACHE) >= 256:
+                _BUNDLE_SCENE_CACHE.pop(next(iter(_BUNDLE_SCENE_CACHE)))
+            _BUNDLE_SCENE_CACHE[ckey] = copy.deepcopy(sc)
         mlabel = _infer_plan_method_label(p.proof_graph, p.rank, seen_method_labels, reserved_points=tuple(frame.points))
         alt_cls = "primary_verified_method" if idx == 0 else classify_alternative_plan_pair(base_plan, p)
         if idx >= 2 and alt_cls != "different_mathematical_method":

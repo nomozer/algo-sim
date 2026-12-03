@@ -2168,20 +2168,20 @@ class GoalSpec:
 def evaluate_goal_if_witnessed(
     goal: GoalSpec,
     *,
-    points_by_id: dict[str, E.Point3],
-    lines_by_id: dict[str, E.Line3],
-    planes_by_id: dict[str, E.Plane3],
-    segments_by_id: dict[str, E.Segment3],
-    sections_by_id: dict[str, S.Section],
-    relations: set[tuple[str, tuple[str, ...]]],
-    key_to_ids: dict[str, list[str]],
+    points_by_id: Any,
+    lines_by_id: Any,
+    planes_by_id: Any,
+    segments_by_id: Any,
+    sections_by_id: Any,
+    relations: Any,
+    key_to_ids: Any,
     chart_metric: M.Metric | None,
-    solids_by_id: dict[str, S.Polyhedron] | None = None,
-    spheres_by_id: dict[str, SphereWitness] | None = None,
-    circles_by_id: dict[str, Circle3Witness] | None = None,
-    curved_solids_by_id: dict[str, CurvedSolidWitness] | None = None,
-    curved_sections_by_id: dict[str, CurvedSectionWitness] | None = None,
-    label_aliases: dict[str, str] | None = None,
+    solids_by_id: Any = None,
+    spheres_by_id: Any = None,
+    circles_by_id: Any = None,
+    curved_solids_by_id: Any = None,
+    curved_sections_by_id: Any = None,
+    label_aliases: Any = None,
 ) -> dict[str, Any] | None:
     """Return L3 exact verification dict ONLY when the full geometric witness exists in state; else `None`."""
 
@@ -2382,27 +2382,46 @@ def evaluate_goal_if_witnessed(
                     "answer_exact": {"text": "0", "coef": "0", "dim": 1, "unit": unit},
                 }
             feet = [rel[1][2] for rel in relations if rel[0] == "perp_point_line_witness" and rel[1][0] == pk and rel[1][1] == lnk]
-            if not feet:
-                return None
-            fk = feet[0]
-            foot_id = (key_to_ids.get(fk) or [None])[0]
-            if not foot_id or foot_id not in points_by_id:
-                return None
-            d2 = MS.distance_sq(p[1], points_by_id[foot_id])
-            if d2 != MS.distance_sq_point_line(p[1], ln):
-                return None
-            seg_k = canonical_segment_key(E.Segment3.between(p[1], points_by_id[foot_id]))
-            witness_keys = [pk, lnk, fk]
-            if any(canonical_segment_key(s) == seg_k for s in segments_by_id.values()):
-                witness_keys.append(seg_k)
-            ans = format_exact_unit_answer(MS.sqrt_rational(d2), unit=unit, dim=1)
-            return {
-                "witness_verified": True,
-                "witness_keys": witness_keys,
-                "witness_object_ids": [foot_id],
-                "answer": ans["text"],
-                "answer_exact": ans,
-            }
+            if feet:
+                fk = feet[0]
+                foot_id = (key_to_ids.get(fk) or [None])[0]
+                if foot_id and foot_id in points_by_id:
+                    d2 = MS.distance_sq(p[1], points_by_id[foot_id])
+                    if d2 == MS.distance_sq_point_line(p[1], ln):
+                        seg_k = canonical_segment_key(E.Segment3.between(p[1], points_by_id[foot_id]))
+                        witness_keys = [pk, lnk, fk]
+                        if any(canonical_segment_key(s) == seg_k for s in segments_by_id.values()):
+                            witness_keys.append(seg_k)
+                        ans = format_exact_unit_answer(MS.sqrt_rational(d2), unit=unit, dim=1)
+                        return {
+                            "witness_verified": True,
+                            "witness_keys": witness_keys,
+                            "witness_object_ids": [foot_id],
+                            "answer": ans["text"],
+                            "answer_exact": ans,
+                        }
+            # Additive compositional path: plane through P perpendicular to L intersecting L at foot F
+            perp_pls = [rel[1][1] for rel in relations if rel[0] == "perp_line_plane" and rel[1][0] == lnk and ("point_on_plane", (pk, rel[1][1])) in relations]
+            for pl_perp_k in perp_pls:
+                cand_fks = [rel[1][0] for rel in relations if rel[0] == "point_on_line" and rel[1][1] == lnk and ("point_on_plane", (rel[1][0], pl_perp_k)) in relations]
+                for fk in cand_fks:
+                    foot_id = (key_to_ids.get(fk) or [None])[0]
+                    if foot_id and foot_id in points_by_id and points_by_id[foot_id] != p[1]:
+                        d2 = MS.distance_sq(p[1], points_by_id[foot_id])
+                        if d2 == MS.distance_sq_point_line(p[1], ln):
+                            seg_k = canonical_segment_key(E.Segment3.between(p[1], points_by_id[foot_id]))
+                            witness_keys = [pk, lnk, pl_perp_k, fk]
+                            if any(canonical_segment_key(s) == seg_k for s in segments_by_id.values()):
+                                witness_keys.append(seg_k)
+                            ans = format_exact_unit_answer(MS.sqrt_rational(d2), unit=unit, dim=1)
+                            return {
+                                "witness_verified": True,
+                                "witness_keys": witness_keys,
+                                "witness_object_ids": [foot_id],
+                                "answer": ans["text"],
+                                "answer_exact": ans,
+                            }
+            return None
 
         if gk == "distance_line_plane":
             ln = _resolve_line(ops.get("line"))
@@ -2505,12 +2524,27 @@ def evaluate_goal_if_witnessed(
                         if matched_seg or matched_ln:
                             cos_sq = MS.cos_sq_line_plane(ln, pl)
                             ans = _format_angle_answer(cos_sq, mode=ops.get("output_mode", "cos_or_deg"))
-                            wkeys = [lnk, plk, meets[0], fk]
+                            wkeys = [lnk, plk, meets[0], src_pk, fk]
                             if matched_seg:
                                 wkeys.append(proj_seg_k)
                             if matched_ln:
                                 wkeys.append(proj_ln_k)
-                            return {"witness_verified": True, "witness_keys": wkeys, "answer": ans, "answer_exact": {"text": ans, "cos_sq": _fmt_frac(cos_sq), "dim": 0, "unit": ""}}
+                            w_oids = [oid for oid in (meet_id, src_id, foot_id) if oid]
+                            return {"witness_verified": True, "witness_keys": wkeys, "witness_object_ids": w_oids, "answer": ans, "answer_exact": {"text": ans, "cos_sq": _fmt_frac(cos_sq), "dim": 0, "unit": ""}}
+            proj_lns = [
+                rel[1][2]
+                for rel in relations
+                if rel[0] == "line_plane_projection_witness" and rel[1][0] == lnk and rel[1][1] == plk
+            ]
+            if meets and proj_lns:
+                cos_sq = MS.cos_sq_line_plane(ln, pl)
+                ans = _format_angle_answer(cos_sq, mode=ops.get("output_mode", "cos_or_deg"))
+                return {
+                    "witness_verified": True,
+                    "witness_keys": [lnk, plk, meets[0], proj_lns[0]],
+                    "answer": ans,
+                    "answer_exact": {"text": ans, "cos_sq": _fmt_frac(cos_sq), "dim": 0, "unit": ""},
+                }
             return None
 
         if gk == "angle_lines":
@@ -2575,6 +2609,20 @@ def evaluate_goal_if_witnessed(
                         if ("point_on_plane", (src_pk, plp_k)) in relations and ("point_on_plane", (fk, plp_k)) in relations:
                             ans = _format_angle_answer(cos_sq, mode=ops.get("output_mode", "cos_or_deg"))
                             return {"witness_verified": True, "witness_keys": [pk1, pk2, ek, src_pk, fk, plp_k], "answer": ans, "answer_exact": {"text": ans, "cos_sq": _fmt_frac(cos_sq), "dim": 0, "unit": ""}}
+                # Additive compositional path: two-face perpendicular plane intersection cut
+                for plp_k in plane_perps:
+                    pair1 = tuple(sorted((pk1, plp_k)))
+                    pair2 = tuple(sorted((pk2, plp_k)))
+                    r1s = [rel[1][2] for rel in relations if rel[0] == "planes_intersection_line" and tuple(sorted((rel[1][0], rel[1][1]))) == pair1]
+                    r2s = [rel[1][2] for rel in relations if rel[0] == "planes_intersection_line" and tuple(sorted((rel[1][0], rel[1][1]))) == pair2]
+                    if r1s and r2s:
+                        ans = _format_angle_answer(cos_sq, mode=ops.get("output_mode", "cos_or_deg"))
+                        return {
+                            "witness_verified": True,
+                            "witness_keys": [pk1, pk2, ek, plp_k, r1s[0], r2s[0]],
+                            "answer": ans,
+                            "answer_exact": {"text": ans, "cos_sq": _fmt_frac(cos_sq), "dim": 0, "unit": ""},
+                        }
             return None
 
         if gk == "polygon_area":
@@ -2783,8 +2831,8 @@ def evaluate_goal_if_witnessed(
                     r_ans = format_exact_unit_answer(MS.sqrt_rational(cw.radius_sq), unit=unit, dim=1)
                     ans_txt = f"circle:{r_ck}"
                     ans = {"text": ans_txt, "kind": "circle3", "circle_key": r_ck, "radius": r_ans}
-                    return {"witness_verified": True, "witness_keys": [r_plk, r_fk, r_ck], "answer": ans_txt, "answer_exact": ans}
-                return {"witness_verified": True, "witness_keys": [r_plk, r_fk, r_ck], "answer": ans["text"], "answer_exact": ans}
+                    return {"witness_verified": True, "witness_keys": [r_sk, r_plk, r_fk, r_ck], "answer": ans_txt, "answer_exact": ans}
+                return {"witness_verified": True, "witness_keys": [r_sk, r_plk, r_fk, r_ck], "answer": ans["text"], "answer_exact": ans}
             return None
 
         if gk == "sphere_plane_tangent_point":
@@ -2806,7 +2854,7 @@ def evaluate_goal_if_witnessed(
                     pt = points_by_id[foot_id]
                     return {
                         "witness_verified": True,
-                        "witness_keys": [r_plk, r_fk],
+                        "witness_keys": [r_sk, r_plk, r_fk],
                         "witness_object_ids": [foot_id],
                         "answer": f"{foot_id}",
                         "answer_exact": {"text": str(foot_id), "resolved_object_id": foot_id, "xyz": [str(pt.x), str(pt.y), str(pt.z)], "dim": 0, "unit": ""},
