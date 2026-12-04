@@ -123,7 +123,7 @@ def main() -> int:
     for k, v in sgcci_m["checkpoints"].items():
         up_p = UNPACK_DIR / "checkpoints" / Path(v["path"]).name
         pol = P.load_policy_artifact(up_p, expected_sha256=v["sha256"])
-        assert len(pol.feature_names) == int(v["dim"]) and pol.file_sha256 == v["sha256"]
+        assert len(pol.artifact["feature_names"]) == int(v["dim"]) and pol.artifact["feature_schema"] == v["feature_schema"] and pol.file_sha256 == v["sha256"]
         loaded_sgcci.append(pol.model_id)
         if k == "SGCCI_V6_CompactRel107_Linear":
             pol_v6_unpacked = pol
