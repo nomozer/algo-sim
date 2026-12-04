@@ -170,9 +170,37 @@ def _write_sha256sums() -> str:
     return _sha256_file(out_p)
 
 
+def _compute_invariants() -> dict[str, Any]:
+    receipt = json.loads((RUN_DIR / "BASELINE_AND_OWNERSHIP_RECEIPT.json").read_text(encoding="utf-8"))
+    main_expected = receipt["read_only_neighbors"]["main_head"]
+    main_head = _git_out(MAIN_REPO, "rev-parse", "HEAD")
+    main_untouched = bool(main_head and main_expected and main_head == main_expected)
+    return {
+        "default_search_engine": P.DEFAULT_SEARCH_ENGINE,
+        "default_model2_policy_profile": P.DEFAULT_MODEL2_POLICY_PROFILE,
+        "operator_contract_hash_v2": P.operator_contract_hash_v2(),
+        "cache_version": str(CACHE_VERSION),
+        "main_head": main_head,
+        "main_expected": main_expected,
+        "main_untouched": main_untouched,
+        "invariants_all_ok": (
+            P.DEFAULT_SEARCH_ENGINE == "optimized"
+            and P.DEFAULT_MODEL2_POLICY_PROFILE == "v5_shipped"
+            and P.operator_contract_hash_v2() == "be5d09cbf387319c"
+            and str(CACHE_VERSION) == "166"
+            and main_untouched
+        ),
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Cycle 4 fresh eval + Phase N AGV + consolidation")
     parser.add_argument("--refresh-manifests-only", action="store_true", help="Refresh run.json and SHA256SUMS.txt without re-running evals.")
+    parser.add_argument(
+        "--reverify-invariants-only",
+        action="store_true",
+        help="Re-verify exact MAIN HEAD invariant + freeze/cache-lock gates and refresh AGV JSON + SHA256SUMS.txt.",
+    )
     args = parser.parse_args()
 
     RUN_DIR.mkdir(parents=True, exist_ok=True)
@@ -183,6 +211,30 @@ def main() -> int:
         doc["updated_at_utc"] = datetime.now(timezone.utc).isoformat()
         run_p.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
         _write_sha256sums()
+        return 0
+
+    if args.reverify_invariants_only:
+        agv_p = RUN_DIR / "AUTOMATED_GEOMETRY_AND_REGRESSION_VALIDATION.json"
+        agv_doc = json.loads(agv_p.read_text(encoding="utf-8"))
+        gates = agv_doc["gates"]
+        gates["freeze_verify_historical"] = _run_cli(
+            "freeze_verify_historical",
+            [sys.executable, str(SCRIPTS_DIR / "freeze_evaluation_candidate.py"), "--verify-historical"],
+        )
+        gates["lock_cache_identity_verify"] = _run_cli(
+            "lock_cache_identity_verify",
+            [sys.executable, str(SCRIPTS_DIR / "lock_cache_identity.py"), "--verify"],
+        )
+        failed_gates = [k for k, g in gates.items() if g["exit_code"] != 0]
+        invariants = _compute_invariants()
+        agv_doc["generated_at_utc"] = datetime.now(timezone.utc).isoformat()
+        agv_doc["invariants"] = invariants
+        agv_doc["failed_gates"] = failed_gates
+        agv_doc["all_gates_passed"] = (len(failed_gates) == 0 and invariants["invariants_all_ok"])
+        agv_p.write_text(json.dumps(agv_doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        sha_sum = _write_sha256sums()
+        assert agv_doc["all_gates_passed"], f"Invariant reverification failed: {agv_doc}"
+        print(f"INVARIANTS REVERIFIED: main_head={invariants['main_head']} all_gates_passed={agv_doc['all_gates_passed']} SHA256SUMS={sha_sum[:16]}")
         return 0
 
     fresh_manifest = json.loads((MANIFESTS_DIR / "dcp_fresh_eval_manifest.json").read_text(encoding="utf-8"))
@@ -388,22 +440,7 @@ def main() -> int:
     }
     failed_gates = [k for k, g in all_gates.items() if g["exit_code"] != 0]
 
-    invariants = {
-        "default_search_engine": P.DEFAULT_SEARCH_ENGINE,
-        "default_model2_policy_profile": P.DEFAULT_MODEL2_POLICY_PROFILE,
-        "operator_contract_hash_v2": P.operator_contract_hash_v2(),
-        "cache_version": str(CACHE_VERSION),
-        "main_head": _git_out(MAIN_REPO, "rev-parse", "HEAD"),
-        "main_expected": "753745ebf205f0a214b3754a923295249435688f",
-        "main_untouched": _git_out(MAIN_REPO, "rev-parse", "HEAD").startswith("753745ebf"),
-        "invariants_all_ok": (
-            P.DEFAULT_SEARCH_ENGINE == "optimized"
-            and P.DEFAULT_MODEL2_POLICY_PROFILE == "v5_shipped"
-            and P.operator_contract_hash_v2() == "be5d09cbf387319c"
-            and str(CACHE_VERSION) == "166"
-            and _git_out(MAIN_REPO, "rev-parse", "HEAD").startswith("753745ebf")
-        ),
-    }
+    invariants = _compute_invariants()
 
     agv_report = {
         "schema_version": "dcp-agv-validation/1",

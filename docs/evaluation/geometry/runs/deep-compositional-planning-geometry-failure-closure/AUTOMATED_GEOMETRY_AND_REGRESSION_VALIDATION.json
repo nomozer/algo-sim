@@ -1,6 +1,6 @@
 {
   "schema_version": "dcp-agv-validation/1",
-  "generated_at_utc": "2026-12-04T02:33:45.083358+00:00",
+  "generated_at_utc": "2026-12-04T02:37:28.344888+00:00",
   "all_gates_passed": true,
   "failed_gates": [],
   "invariants": {
@@ -9,7 +9,7 @@
     "operator_contract_hash_v2": "be5d09cbf387319c",
     "cache_version": "166",
     "main_head": "753745ebfba4bd09d0d09c0a9ae6b91e45329b0c",
-    "main_expected": "753745ebf205f0a214b3754a923295249435688f",
+    "main_expected": "753745ebfba4bd09d0d09c0a9ae6b91e45329b0c",
     "main_untouched": true,
     "invariants_all_ok": true
   },
@@ -282,7 +282,7 @@
       "gate": "freeze_verify_historical",
       "cmd": "D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-development\\backend\\scripts\\freeze_evaluation_candidate.py --verify-historical",
       "exit_code": 0,
-      "elapsed_s": 6.75,
+      "elapsed_s": 6.43,
       "summary_line": "Lưu ý phạm vi: Verifies historical freeze snapshot integrity at its recorded Git commit only; does NOT assert that current HEAD/working tree matches the frozen candidate or inherits its benchmark measurements.",
       "output_tail": [
         "Historical candidate khớp bản đã đóng băng tại commit fa4a8f6dc (mã sản phẩm lịch sử: 161 file, fa81ee0b86a86211…; git_head_provenance=True).",
@@ -293,7 +293,7 @@
       "gate": "lock_cache_identity_verify",
       "cmd": "D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-development\\backend\\scripts\\lock_cache_identity.py --verify",
       "exit_code": 0,
-      "elapsed_s": 3.08,
+      "elapsed_s": 3.04,
       "summary_line": "Khoá khớp · CACHE_VERSION 166 · môi trường e47b13a2da5acda4…",
       "output_tail": [
         "Khoá khớp · CACHE_VERSION 166 · môi trường e47b13a2da5acda4…"
