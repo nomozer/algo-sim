@@ -842,6 +842,249 @@ def classify_alternative_plan_pair(base_plan: Any, alt_plan: Any) -> str:
     return "alternative_auxiliary_choice"
 
 
+_COMMUTATIVE_SLOTS_V2: dict[str, frozenset[str]] = {
+    "op.plane_through_three_points": frozenset(("a", "b", "c")),
+    "op.midpoint_segment": frozenset(("a", "b")),
+    "op.line_through_two_points": frozenset(("a", "b")),
+    "op.intersect_lines": frozenset(("line1", "line2")),
+    "op.intersect_planes": frozenset(("plane1", "plane2")),
+    "op.common_perpendicular_skew_lines": frozenset(("line1", "line2")),
+    "op.deduce_line_perp_plane_two_lines": frozenset(("line_a", "line_b")),
+}
+
+
+def _extract_method_dag_info(
+    plan_or_graph: Any,
+    goal_specs: tuple[Any, ...] | None = None,
+) -> dict[str, Any]:
+    """Build role-canonical, commutative-folded, topologically normalized DAG representation of a proof graph."""
+    import hashlib
+    import json
+
+    pg = getattr(plan_or_graph, "proof_graph", plan_or_graph)
+    fam = _method_theorem_family(pg)
+    objs = pg.objects
+
+    # 1. Collect role tags from GOAL nodes / goal_specs (invariant to vertex rename and commutative operand list order)
+    obj_goal_tags: dict[str, list[str]] = {oid: [] for oid in objs}
+    goal_kinds: list[str] = []
+    goal_nodes = [n for n in pg.nodes if n.node_type == "GOAL"]
+    if goal_nodes:
+        for gn in goal_nodes:
+            gk = str((gn.geometry_context or {}).get("goal_kind") or "")
+            goal_kinds.append(gk)
+            ops_map = (gn.geometry_context or {}).get("operands") or {}
+            for ok, ov in ops_map.items():
+                if isinstance(ov, str) and ov in obj_goal_tags:
+                    obj_goal_tags[ov].append(f"g:{gk}.{ok}")
+                elif isinstance(ov, (list, tuple)):
+                    for item in ov:
+                        if isinstance(item, str) and item in obj_goal_tags:
+                            obj_goal_tags[item].append(f"g:{gk}.{ok}[]")
+    elif goal_specs:
+        for gs in goal_specs:
+            gk = str(getattr(gs, "goal_kind", "") or "")
+            goal_kinds.append(gk)
+            for ok, ov in (getattr(gs, "operands", None) or {}).items():
+                if isinstance(ov, str) and ov in obj_goal_tags:
+                    obj_goal_tags[ov].append(f"g:{gk}.{ok}")
+                elif isinstance(ov, (list, tuple)):
+                    for item in ov:
+                        if isinstance(item, str) and item in obj_goal_tags:
+                            obj_goal_tags[item].append(f"g:{gk}.{ok}[]")
+
+    # 2. Identify active construction & derived-relation steps in node list order
+    active_nodes = [n for n in pg.nodes if n.node_type in ("CONSTRUCTION", "DERIVED_RELATION")]
+    given_oids = sorted(
+        oid for oid, o in objs.items() if getattr(o, "origin", "") == "GIVEN_OBJECT"
+    )
+    if not given_oids:
+        given_oids = sorted(
+            o_id
+            for n in pg.nodes
+            if n.node_type == "GIVEN"
+            for o_id in (n.output_objects or ())
+        )
+
+    def _norm_step_inputs(nd: Any) -> list[tuple[str, str]]:
+        op = str(nd.producing_operation_id or (nd.geometry_context or {}).get("relation_kind") or nd.node_type)
+        comm = _COMMUTATIVE_SLOTS_V2.get(op, frozenset())
+        ctx_in = (nd.geometry_context or {}).get("inputs")
+        if isinstance(ctx_in, dict) and ctx_in:
+            items: list[tuple[str, str]] = []
+            for sk, sv in ctx_in.items():
+                if isinstance(sv, str):
+                    items.append(("_sym" if sk in comm else str(sk), sv))
+            return items
+        return [(f"arg{i}", str(oid)) for i, oid in enumerate(nd.input_object_ids or ())]
+
+    # 3. 2-round structural role coloring for GIVEN objects (zero raw vertex names, zero coordinates)
+    colors: dict[str, Any] = {}
+    for oid in given_oids:
+        okind = getattr(objs.get(oid), "object_kind", "obj")
+        colors[oid] = (okind, tuple(sorted(obj_goal_tags.get(oid, ()))))
+    for _ in range(2):
+        nxt_colors: dict[str, Any] = {}
+        for oid in given_oids:
+            inc: list[tuple[str, str, tuple[str, ...]]] = []
+            for nd in active_nodes:
+                op = str(nd.producing_operation_id or (nd.geometry_context or {}).get("relation_kind") or "")
+                pairs = _norm_step_inputs(nd)
+                if any(v == oid for _, v in pairs):
+                    slots = tuple(sorted(sk for sk, v in pairs if v == oid))
+                    inc.append((str(nd.node_type), op, slots))
+            nxt_colors[oid] = (colors[oid], tuple(sorted(inc)))
+        colors = nxt_colors
+
+    # Bucket GIVEN objects by invariant structural role color
+    bucket_counts: dict[Any, int] = {}
+    given_canon: dict[str, str] = {}
+    sorted_buckets = sorted({c for c in colors.values()}, key=lambda x: json.dumps(x, sort_keys=True))
+    bucket_idx_map = {b: idx for idx, b in enumerate(sorted_buckets)}
+    for oid in given_oids:
+        bidx = bucket_idx_map[colors[oid]]
+        bucket_counts[bidx] = bucket_counts.get(bidx, 0) + 1
+        # Keep bucket ID without tying arbitrary congruent tie order across vertex renames when symmetric
+        given_canon[oid] = f"@g{bidx}"
+
+    # 4. Compute topological step depth & bottom-up canonical expressions for constructed/derived outputs
+    produced_by: dict[str, tuple[int, Any, str]] = {}
+    for s_idx, nd in enumerate(active_nodes):
+        slot_map = (nd.geometry_context or {}).get("slot_objects") or {}
+        rev_slot = {v: str(k) for k, v in slot_map.items()}
+        for oi, out_oid in enumerate(nd.output_objects or ()):
+            produced_by[out_oid] = (s_idx, nd, rev_slot.get(out_oid, f"out{oi}"))
+
+    memo_expr: dict[str, tuple[int, Any]] = {}
+
+    def _obj_expr(oid: str, stack: set[str] | None = None) -> tuple[int, Any]:
+        if oid in memo_expr:
+            return memo_expr[oid]
+        if oid in given_canon or oid not in produced_by:
+            res = (0, given_canon.get(oid, "@ext"))
+            memo_expr[oid] = res
+            return res
+        seen = stack if stack is not None else set()
+        if oid in seen:
+            return (0, "@cycle")
+        seen.add(oid)
+        _, nd, out_slot = produced_by[oid]
+        d, step_expr, _ = _node_expr(nd, seen)
+        seen.remove(oid)
+        res = (d, ("out", out_slot, step_expr))
+        memo_expr[oid] = res
+        return res
+
+    def _node_expr(nd: Any, seen: set[str] | None = None) -> tuple[int, Any, list[tuple[str, Any]]]:
+        op = str(nd.producing_operation_id or (nd.geometry_context or {}).get("relation_kind") or nd.node_type)
+        raw_pairs = _norm_step_inputs(nd)
+        norm_pairs: list[tuple[str, Any]] = []
+        max_d = 0
+        for sk, sv in raw_pairs:
+            dep_d, dep_e = _obj_expr(sv, seen)
+            max_d = max(max_d, dep_d)
+            norm_pairs.append((sk, dep_e))
+        # Commutative folding: sort pairs by (slot, canonical serialized operand expression)
+        norm_pairs_sorted = sorted(norm_pairs, key=lambda kv: (kv[0], json.dumps(kv[1], sort_keys=True)))
+        raw_params = (nd.geometry_context or {}).get("params") or {}
+        norm_params = sorted((str(pk), str(pv)) for pk, pv in raw_params.items() if "coord" not in str(pk).lower())
+        step_d = max_d + 1
+        step_expr = (str(nd.node_type), op, tuple(norm_pairs_sorted), tuple(norm_params))
+        return step_d, step_expr, raw_pairs
+
+    topo_layers: dict[int, list[Any]] = {}
+    seq_canon_ops: list[Any] = []
+    op_list: list[str] = []
+    for nd in active_nodes:
+        step_d, step_expr, raw_pairs = _node_expr(nd)
+        topo_layers.setdefault(step_d, []).append(step_expr)
+        op_id = str(nd.producing_operation_id or (nd.geometry_context or {}).get("relation_kind") or nd.node_type)
+        op_list.append(op_id)
+        # Sequential representation preserves step execution order + un-permuted slot names
+        raw_slot_items = []
+        ctx_in = (nd.geometry_context or {}).get("inputs")
+        if isinstance(ctx_in, dict) and ctx_in:
+            for rk, rv in sorted(ctx_in.items()):
+                if isinstance(rv, str):
+                    raw_slot_items.append((str(rk), _obj_expr(rv)[1]))
+        else:
+            raw_slot_items = [(f"arg{i}", _obj_expr(rv)[1]) for i, rv in enumerate(nd.input_object_ids or ())]
+        seq_canon_ops.append((str(nd.node_type), op_id, tuple(raw_slot_items)))
+
+    dag_repr = [
+        (d, sorted(layer_exprs, key=lambda e: json.dumps(e, sort_keys=True)))
+        for d, layer_exprs in sorted(topo_layers.items())
+    ]
+    roles_repr = sorted((k, v) for k, v in bucket_counts.items())
+    aux_objs = [o for o in objs.values() if getattr(o, "origin", "") == "AUXILIARY_CONSTRUCTION"]
+    aux_roles = sorted(
+        (str(getattr(o, "object_kind", "")), json.dumps(_obj_expr(oid)[1], sort_keys=True))
+        for oid, o in objs.items()
+        if getattr(o, "origin", "") == "AUXILIARY_CONSTRUCTION"
+    )
+    aux_geom_keys = tuple(sorted(str(o.canonical_geom_key) for o in aux_objs))
+
+    dag_hash = hashlib.sha256(json.dumps({"dag": dag_repr, "aux_roles": aux_roles}, sort_keys=True).encode("utf-8")).hexdigest()
+    roles_hash = hashlib.sha256(json.dumps(roles_repr, sort_keys=True).encode("utf-8")).hexdigest()
+    goals_str = ",".join(sorted(goal_kinds))
+    v2_sig = f"{fam}|aux={len(aux_objs)}|roles={roles_hash[:8]}|dag={dag_hash[:16]}|goals={goals_str}"
+    return {
+        "v2_sig": v2_sig,
+        "theorem_family": fam,
+        "aux_count": len(aux_objs),
+        "aux_geom_keys": aux_geom_keys,
+        "op_list": op_list,
+        "dag_repr": dag_repr,
+        "seq_canon_ops": seq_canon_ops,
+        "goal_kinds": tuple(sorted(goal_kinds)),
+    }
+
+
+def canonical_method_signature_v2(
+    plan_or_graph: Any,
+    goal_specs: tuple[Any, ...] | None = None,
+) -> str:
+    """DAG-topological, role-canonicalized, commutative-normalized method signature (v2)."""
+    return _extract_method_dag_info(plan_or_graph, goal_specs=goal_specs)["v2_sig"]
+
+
+def classify_method_equivalence(
+    plan_a: Any,
+    plan_b: Any,
+    goal_specs: tuple[Any, ...] | None = None,
+) -> tuple[str, dict[str, Any]]:
+    """Classify proof plan pair into IDENTICAL_CORE_METHOD, TRIVIAL_REORDERING, EQUIVALENT_AUXILIARY_PERMUTATION, or GENUINELY_DISTINCT_METHOD."""
+    from collections import Counter
+
+    info_a = _extract_method_dag_info(plan_a, goal_specs=goal_specs)
+    info_b = _extract_method_dag_info(plan_b, goal_specs=goal_specs)
+    dag_match = info_a["v2_sig"] == info_b["v2_sig"]
+    aux_geom_match = info_a["aux_geom_keys"] == info_b["aux_geom_keys"]
+    seq_match = info_a["seq_canon_ops"] == info_b["seq_canon_ops"]
+    same_ops_multiset = Counter(info_a["op_list"]) == Counter(info_b["op_list"])
+
+    if dag_match and aux_geom_match and seq_match:
+        label = "IDENTICAL_CORE_METHOD"
+    elif dag_match and aux_geom_match:
+        label = "TRIVIAL_REORDERING"
+    elif dag_match:
+        label = "EQUIVALENT_AUXILIARY_PERMUTATION"
+    else:
+        label = "GENUINELY_DISTINCT_METHOD"
+
+    details = {
+        "v2_sig_a": info_a["v2_sig"],
+        "v2_sig_b": info_b["v2_sig"],
+        "dag_match": dag_match,
+        "aux_geom_match": aux_geom_match,
+        "seq_match": seq_match,
+        "same_ops_multiset": same_ops_multiset,
+        "theorem_family_a": info_a["theorem_family"],
+        "theorem_family_b": info_b["theorem_family"],
+    }
+    return label, details
+
+
 def _infer_plan_method_label(
     proof_graph: ConstructionProofGraph,
     rank: int,

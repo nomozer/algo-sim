@@ -1,0 +1,76 @@
+{
+  "schema_version": "sgcci-candidate-lock-receipt/1",
+  "locked_at_utc": "2026-12-04T06:38:38.731335+00:00",
+  "locked_before_holdout_creation": true,
+  "selection_basis": "dev + structural transfer + ms_dev + dcp_fresh_140 composite (0 holdout cases exist)",
+  "dev_composite_all_pos": {
+    "Rel98_DataMatched_Control": 14.305,
+    "Frozen_Rel98_noguard": 14.0382,
+    "SGCCI_V6_CompactRel107_Linear": 14.7008,
+    "SGCCI_V6_CompactRel107_Linear_novelty": 14.6978,
+    "SGCCI_V6_CompactRel107_MLP16": 14.9475,
+    "SGCCI_V6_Diversity_Linear": 14.881,
+    "SGCCI_V6_Diversity_Linear_novelty": 14.7318
+  },
+  "primary_sgcci_candidate": "SGCCI_V6_CompactRel107_Linear_novelty",
+  "diversity_sgcci_candidate": "SGCCI_V6_CompactRel107_Linear_novelty",
+  "matched_control_arm": "Rel98_DataMatched_Control",
+  "frozen_baselines": [
+    "M0_deep_prereq",
+    "M0_deep_prereq_novelty",
+    "Frozen_MS_V1",
+    "Frozen_93d",
+    "Frozen_Rel98_noguard",
+    "Frozen_Rel98_noguard_novelty"
+  ],
+  "inference_knobs": {
+    "guide_kwargs": {
+      "beta": 0.75,
+      "first_plan_only": false,
+      "stall_expansions": 36,
+      "fast_linear_scoring": true,
+      "skip_single_candidate": true,
+      "local_offset_only": true,
+      "calibrated_adaptive_gate": true,
+      "min_candidates": 2,
+      "m0_ambiguity_margin": 1.5,
+      "enforce_trained_domain_guard": false
+    },
+    "engine": "optimized-deep-prereq",
+    "max_plans": 3
+  },
+  "checkpoints": {
+    "Rel98_DataMatched_Control": {
+      "path": "D:\\tmp\\axo-session2-sgcci\\checkpoints\\rel98_datamatched_control.json",
+      "sha256": "c197719c26c4bb5cf8887a7b3ced87f566e8becca86e5a86c17cad63abec4c2c",
+      "feature_schema": "construction-policy-features/5",
+      "dim": 98,
+      "hidden": 0,
+      "diversity_boost": 1.0
+    },
+    "SGCCI_V6_CompactRel107_Linear": {
+      "path": "D:\\tmp\\axo-session2-sgcci\\checkpoints\\sgcci_v6_compactrel107_linear.json",
+      "sha256": "f085336ca13e79f4e6cef3fa4e1729d78e9f0869e0cef1c18bbe4e16ba6df70c",
+      "feature_schema": "construction-policy-features/6",
+      "dim": 107,
+      "hidden": 0,
+      "diversity_boost": 1.0
+    },
+    "SGCCI_V6_CompactRel107_MLP16": {
+      "path": "D:\\tmp\\axo-session2-sgcci\\checkpoints\\sgcci_v6_compactrel107_mlp16.json",
+      "sha256": "c645555a51a35c4aa02d700d507785fa6526df5e1299a14d7db737e8b9934ff5",
+      "feature_schema": "construction-policy-features/6",
+      "dim": 107,
+      "hidden": 16,
+      "diversity_boost": 1.0
+    },
+    "SGCCI_V6_Diversity_Linear": {
+      "path": "D:\\tmp\\axo-session2-sgcci\\checkpoints\\sgcci_v6_diversity_linear.json",
+      "sha256": "cf453e840e933d79c52fa0e9f6745929d11b28b9bdbbaec016342c5a2b51616f",
+      "feature_schema": "construction-policy-features/6",
+      "dim": 107,
+      "hidden": 0,
+      "diversity_boost": 2.5
+    }
+  }
+}

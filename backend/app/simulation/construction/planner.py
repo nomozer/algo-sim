@@ -96,6 +96,7 @@ class SearchBudget:
     enable_advanced_compositions: bool = False
     enable_dependency_aware_heuristic: bool = False
     enable_lazy_pending_closure: bool = False
+    enable_method_novelty_continuation: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         out = {
@@ -124,6 +125,7 @@ class SearchBudget:
             "enable_advanced_compositions",
             "enable_dependency_aware_heuristic",
             "enable_lazy_pending_closure",
+            "enable_method_novelty_continuation",
         ):
             if getattr(self, k) != getattr(legacy, k):
                 out[k] = getattr(self, k)
@@ -3222,12 +3224,21 @@ class DynamicConstructionPlanner:
                 or getattr(active_guide, "calibrated_adaptive_gate", False)
             )
             v5_stage_ctx: dict[str, Any] | None = None
-            if guiding and cands and (getattr(active_guide, "is_v5_schema", lambda: False)() or getattr(active_guide, "is_v6_schema", lambda: False)() or getattr(active_guide, "confidence_mode", None) is not None):
+            novelty_acc_ops: dict[str, int] = {}
+            novelty_acc_aux_cks: frozenset[str] = frozenset()
+            novelty_acc_sigs_v2: frozenset[str] = frozenset()
+            need_stage_ctx = guiding and cands and (
+                getattr(active_guide, "is_v5_schema", lambda: False)()
+                or getattr(active_guide, "is_v6_schema", lambda: False)()
+                or getattr(active_guide, "confidence_mode", None) is not None
+            )
+            if (need_stage_ctx or (cfg.enable_method_novelty_continuation and collected_solutions)) and cands:
                 acc_ops: dict[str, int] = {}
                 acc_fams: frozenset[str] = frozenset()
                 acc_aux_cks: frozenset[str] = frozenset()
+                acc_sigs_v2: frozenset[str] = frozenset()
                 if collected_solutions:
-                    from .presentation_adapter import _method_theorem_family
+                    from .presentation_adapter import _method_theorem_family, canonical_method_signature_v2
 
                     for it_sol in collected_solutions:
                         for raw_op in it_sol[5]:
@@ -3240,15 +3251,22 @@ class DynamicConstructionPlanner:
                         for o in it_sol[1].objects.values()
                         if o.origin == "AUXILIARY_CONSTRUCTION"
                     )
-                v5_stage_ctx = {
-                    "solutions_found": len(collected_solutions),
-                    "max_plans": int(cfg.max_plans),
-                    "expanded_states": expanded_states,
-                    "max_expanded_states": int(cfg.max_expanded_states),
-                    "accepted_op_counts": acc_ops,
-                    "accepted_method_families": acc_fams,
-                    "accepted_aux_keys": acc_aux_cks,
-                }
+                    if cfg.enable_method_novelty_continuation:
+                        acc_sigs_v2 = frozenset(canonical_method_signature_v2(it_sol[1], goals) for it_sol in collected_solutions)
+                novelty_acc_ops = acc_ops
+                novelty_acc_aux_cks = acc_aux_cks
+                novelty_acc_sigs_v2 = acc_sigs_v2
+                if need_stage_ctx:
+                    v5_stage_ctx = {
+                        "solutions_found": len(collected_solutions),
+                        "max_plans": int(cfg.max_plans),
+                        "expanded_states": expanded_states,
+                        "max_expanded_states": int(cfg.max_expanded_states),
+                        "accepted_op_counts": acc_ops,
+                        "accepted_method_families": acc_fams,
+                        "accepted_aux_keys": acc_aux_cks,
+                        "accepted_method_signatures_v2": acc_sigs_v2,
+                    }
             if (guiding or experience is not None) and cands and not post_filter_mode:  # no feature work once guidance is off
                 if experience is not None:
                     from .policy import candidate_features_batch, candidate_features_v2_batch, candidate_features_v3_batch
@@ -3489,6 +3507,16 @@ class DynamicConstructionPlanner:
                 branching_sum += 1
                 outcomes[cand_idx] = {"outcome": "CHILD", "child_sig": nxt_sig}
                 prio = nxt.cost + _state_h(nxt, goals)
+                if cfg.enable_method_novelty_continuation and collected_solutions:
+                    nov_d = 0.0
+                    if str(cand.get("operator_id") or "") not in novelty_acc_ops:
+                        nov_d -= 0.45
+                    nxt_aux_cks = {
+                        o.canonical_geom_key for o in nxt.objects.values() if o.origin == "AUXILIARY_CONSTRUCTION"
+                    }
+                    if nxt_aux_cks - novelty_acc_aux_cks:
+                        nov_d -= 0.25
+                    prio += max(-0.65, nov_d)
                 if post_filter_mode:
                     post_children.append((cand, nxt, nxt_sig, prio))
                 else:

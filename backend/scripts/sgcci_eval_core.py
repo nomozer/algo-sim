@@ -402,6 +402,13 @@ def evaluate_case_sgcci(
         mean_plan_aux = round(sum(p_aux) / len(p_aux), 3)
         fams = {_method_theorem_family(p.proof_graph) for p in res.plans}
         distinct_method_count = len(fams)
+        from app.simulation.construction.presentation_adapter import canonical_method_signature_v2, classify_method_equivalence
+        sigs_v2 = {canonical_method_signature_v2(p.proof_graph, goal_specs) for p in res.plans}
+        distinct_method_count_v2 = len(sigs_v2)
+        v2_equiv_counts: dict[str, int] = {}
+        for p in res.plans[1:]:
+            v2_lbl, _ = classify_method_equivalence(res.plans[0], p, goal_specs=goal_specs)
+            v2_equiv_counts[v2_lbl] = v2_equiv_counts.get(v2_lbl, 0) + 1
         if measure_diversity and bundle is not None:
             for pd in bundle.get("plans") or ():
                 cls = str((pd.get("scene3d") or {}).get("diagnostics", {}).get("alternative_method_classification") or "unknown")
@@ -411,6 +418,9 @@ def evaluate_case_sgcci(
             for p in res.plans[1:]:
                 cls = classify_alternative_plan_pair(res.plans[0], p)
                 alt_cls_map[cls] = alt_cls_map.get(cls, 0) + 1
+    else:
+        distinct_method_count_v2 = 0
+        v2_equiv_counts = {}
 
     stage_a_calls = int(pg_tel.get("stage_a_calls", tel.get("policy_calls_before_first_plan") or 0))
     stage_b_calls = int(pg_tel.get("stage_b_calls", tel.get("policy_calls_after_first_plan") or 0))
@@ -449,6 +459,8 @@ def evaluate_case_sgcci(
         "mean_plan_steps": mean_plan_steps,
         "mean_plan_aux": mean_plan_aux,
         "distinct_method_count": distinct_method_count,
+        "distinct_method_count_v2": distinct_method_count_v2,
+        "v2_method_equivalence": v2_equiv_counts,
         "alternative_classifications": alt_cls_map,
         "stage_a_calls": stage_a_calls,
         "stage_b_calls": stage_b_calls,
