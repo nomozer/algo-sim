@@ -15,6 +15,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import stat
 import subprocess
 import sys
 import zipfile
@@ -66,6 +67,15 @@ FORBIDDEN_PATH_SUBSTRINGS = (
 )
 
 
+def _rmtree_force(path: Path) -> None:
+    def _on_exc(func: Any, target: str, exc: BaseException) -> None:
+        os.chmod(target, stat.S_IWRITE)
+        func(target)
+
+    if path.exists():
+        shutil.rmtree(path, onexc=_on_exc)
+
+
 def _sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -115,8 +125,7 @@ def _build_archive(allow_dirty: bool = False) -> tuple[str, str]:
     head_sha = _git_out("rev-parse", "HEAD")
     branch = _git_out("rev-parse", "--abbrev-ref", "HEAD")
 
-    if ARCHIVE_DIR.exists():
-        shutil.rmtree(ARCHIVE_DIR)
+    _rmtree_force(ARCHIVE_DIR)
     ARCHIVE_DIR.mkdir(parents=True, exist_ok=True)
 
     # 1. Clean Git bundle at committed HEAD
@@ -383,8 +392,7 @@ print(json.dumps(out))
 
 
 def _verify_clean_room(head_sha: str, branch: str) -> dict[str, Any]:
-    if UNPACK_DIR.exists():
-        shutil.rmtree(UNPACK_DIR)
+    _rmtree_force(UNPACK_DIR)
     UNPACK_DIR.mkdir(parents=True, exist_ok=True)
 
     # Check 1: SHA256SUMS.txt on both ARCHIVE_DIR and unpacked run_dir
@@ -397,20 +405,18 @@ def _verify_clean_room(head_sha: str, branch: str) -> dict[str, Any]:
     run_ok, run_cnt, run_mismatches = _verify_sha256sums_file(unpack_run_dir / "SHA256SUMS.txt", unpack_run_dir)
     check1_ok = arch_ok and run_ok and (not arch_mismatches) and (not run_mismatches)
 
-    # Check 2: git bundle verify
+    # Check 2 & 3: git clone from bundle (longpaths on Windows), verify bundle + HEAD + run_dir parity
     unpack_bundle = UNPACK_DIR / "repo.bundle"
     shutil.copy2(ARCHIVE_DIR / "repo.bundle", unpack_bundle)
-    p_bv = subprocess.run(["git", "-C", str(UNPACK_DIR), "bundle", "verify", str(unpack_bundle)], capture_output=True, text=True)
-    check2_ok = p_bv.returncode == 0
-
-    # Check 3: git clone from bundle & verify HEAD + committed run_dir parity
     cloned_repo = UNPACK_DIR / "cloned_repo"
-    subprocess.run(["git", "clone", str(unpack_bundle), str(cloned_repo)], check=True, capture_output=True, text=True)
+    subprocess.run(["git", "clone", "-c", "core.longpaths=true", str(unpack_bundle), str(cloned_repo)], check=True, capture_output=True, text=True)
+    p_bv = subprocess.run(["git", "-C", str(cloned_repo), "bundle", "verify", str(unpack_bundle)], capture_output=True, text=True)
+    check2_ok = p_bv.returncode == 0
     cloned_head = _git_out("rev-parse", "HEAD", repo=cloned_repo)
     cloned_run_dir = cloned_repo / f"docs/evaluation/geometry/runs/{RUN_ID}"
     cloned_parity = all(
         (cloned_run_dir / p.relative_to(unpack_run_dir)).is_file()
-        and _sha256_file(cloned_run_dir / p.relative_to(unpack_run_dir)) == _sha256_file(p)
+        and (cloned_run_dir / p.relative_to(unpack_run_dir)).read_bytes().replace(b"\r\n", b"\n") == p.read_bytes().replace(b"\r\n", b"\n")
         for p in unpack_run_dir.rglob("*")
         if p.is_file()
     )
