@@ -54,6 +54,7 @@ from .prerequisites import (
 )
 from .verifier import (
     VerificationError,
+    VerificationReplayCache,
     VerificationReport,
     verify_full_proof_and_scene,
 )
@@ -78,6 +79,8 @@ class SearchBudget:
     max_coordinate_bits: int = 4096
     # Reuse exact operator results inside ONE search (key = operator id + exact inputs + params; pure functions).
     reuse_operator_results: bool = False
+    # Opt-in ephemeral per-search L2 node algebraic operator replay cache (never global, never skips L0/L1/L3/L4).
+    reuse_verified_proof_fragments: bool = False
     # Do not re-verify a goal state whose plan footprint duplicates an already verified, collected plan (never served).
     skip_duplicate_plan_verification: bool = False
     # Prune redundant root-level projections emitted after an auxiliary construction step.
@@ -111,6 +114,7 @@ class SearchBudget:
             "max_state_objects",
             "max_coordinate_bits",
             "reuse_operator_results",
+            "reuse_verified_proof_fragments",
             "skip_duplicate_plan_verification",
             "prune_redundant_root_actions",
             "enable_multigoal_prereq_sharing",
@@ -2519,6 +2523,7 @@ class DynamicConstructionPlanner:
         op_cache: dict[Any, Any] | None = None
         if cfg.reuse_operator_results:
             op_cache = shared_op_cache if shared_op_cache is not None else {}
+        ver_cache: VerificationReplayCache | None = VerificationReplayCache() if cfg.reuse_verified_proof_fragments else None
         dup_verify_skipped = 0
         guidance_rekeyed = False
         active_guide = policy_guide
@@ -2610,6 +2615,7 @@ class DynamicConstructionPlanner:
                 **({"policy_guidance": policy_guide.telemetry()} if policy_guide is not None else {}),
                 **({"resource_guard": "structural", "structural_counters": dict(guard_stats)} if structural_guard else {}),
                 **({"operator_cache": {"hits": op_cache.get("__hits__", 0), "misses": op_cache.get("__misses__", 0)}} if op_cache is not None else {}),
+                **({"verification_cache": {"hits": ver_cache.hits, "misses": ver_cache.misses}} if ver_cache is not None else {}),
                 **({"duplicate_plan_verifications_skipped": dup_verify_skipped} if cfg.skip_duplicate_plan_verification else {}),
                 **(
                     {
@@ -2954,7 +2960,12 @@ class DynamicConstructionPlanner:
                     dup_verify_skipped += 1  # same footprint as a verified, collected plan: never served, never re-verified
                     continue
                 t_ver = time.perf_counter()
-                report = verify_full_proof_and_scene(pg, frame.chart_metric, strict_node_replay=(self.mode == "v2"))
+                report = verify_full_proof_and_scene(
+                    pg,
+                    frame.chart_metric,
+                    strict_node_replay=(self.mode == "v2"),
+                    replay_cache=ver_cache,
+                )
                 ver_ms_raw = (time.perf_counter() - t_ver) * 1000.0
                 if cfg.enable_phase_profiling:
                     phase_timings_ms["exact_verify_ms"] += ver_ms_raw

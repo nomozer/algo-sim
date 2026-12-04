@@ -278,7 +278,9 @@ def radical(he: Fraction | int, can: int, mu: int = 0) -> ExactNumber:
 
 
 def _extract_square_parts(n: int) -> tuple[int, int]:
-    """Factor integer ``n >= 1`` into ``(root, squarefree)`` with ``n == root**2 * squarefree``."""
+    """Factor integer ``n >= 1`` into ``(root, squarefree)`` with ``n == root**2 * squarefree`` and bounded cofactor."""
+    if n <= 0:
+        raise RadicalDomainError(f"căn thức phải dương, nhận {n}")
     r0 = math.isqrt(n)
     if r0 * r0 == n:
         return r0, 1
@@ -295,7 +297,7 @@ def _extract_square_parts(n: int) -> tuple[int, int]:
     if r_chk * r_chk == rem:
         return root * r_chk, sf
     d = 3
-    limit = 100_000
+    limit = 10_000 if n > MAX_RADICAND else 100_000
     while d * d <= rem and d <= limit:
         if rem % d == 0:
             rem //= d
@@ -304,11 +306,15 @@ def _extract_square_parts(n: int) -> tuple[int, int]:
                 root *= d
             else:
                 sf *= d
+                if sf > MAX_RADICAND:
+                    raise RadicalDomainError(f"căn thức vượt trần {MAX_RADICAND}")
             r_chk = math.isqrt(rem)
             if r_chk * r_chk == rem:
                 return root * r_chk, sf
         else:
             d += 2
+    if sf * rem > MAX_RADICAND:
+        raise RadicalDomainError(f"căn thức {n} vượt trần {MAX_RADICAND}")
     return root, sf * rem
 
 

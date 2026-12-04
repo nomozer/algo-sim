@@ -792,6 +792,29 @@ def _method_theorem_family(proof_graph: ConstructionProofGraph) -> str:
     return "direct_projection_or_formula"
 
 
+def canonical_method_signature(
+    proof_graph: ConstructionProofGraph,
+    goal_specs: tuple[Any, ...] | None = None,
+) -> str:
+    """Vertex-label-invariant and uniform-scale-invariant canonical signature of the proof method."""
+    fam = _method_theorem_family(proof_graph)
+    ops = sorted(
+        n.producing_operation_id
+        for n in proof_graph.nodes
+        if n.node_type == "CONSTRUCTION" and n.producing_operation_id
+    )
+    der_rels = sorted(
+        {
+            str(n.geometry_context.get("relation_kind") or n.producing_operation_id or "")
+            for n in proof_graph.nodes
+            if n.node_type == "DERIVED_RELATION"
+        }
+    )
+    aux_cnt = len([o for o in proof_graph.objects.values() if o.origin == "AUXILIARY_CONSTRUCTION"])
+    goal_kinds = sorted(str(getattr(g, "goal_kind", "") or "") for g in (goal_specs or ()))
+    return f"{fam}|aux={aux_cnt}|ops={','.join(ops)}|rels={','.join(der_rels)}|goals={','.join(goal_kinds)}"
+
+
 def classify_alternative_plan_pair(base_plan: Any, alt_plan: Any) -> str:
     """Truthfully classify why `alt_plan` differs from `base_plan` (no symmetric inflation)."""
     from collections import Counter
