@@ -1,0 +1,46 @@
+{
+  "schema_version": "sgcci-preregistered-protocol/1",
+  "generated_at_utc": "2026-12-04T05:41:09.887926+00:00",
+  "data_three_way_separation": {
+    "training_and_dev": [
+      "agci_train",
+      "ms_dev",
+      "agci_dev",
+      "dcp_fresh_140 (calibration/dev only in SGCCI)"
+    ],
+    "historical_diagnostic_regression": [
+      "agci_eval_240",
+      "amocl_fresh_146",
+      "Prospective_75",
+      "S2_48",
+      "ad_fresh_rep",
+      "ad_fresh_hard"
+    ],
+    "phase_b_confirmatory_rel98_locked": "rel98_confirmatory_eval_120 (strictly isolated from all development/calibration)",
+    "phase_j_final_structural_holdout": "sgcci_final_structural_eval (frozen prior to final eval; 0 overlap with all above)"
+  },
+  "hypotheses": {
+    "H1_relational_vs_id": "ID-free relational representations achieve stronger structural transfer on disjoint/compositional cohorts than ID-biased representations.",
+    "H2_graph_descriptors": "Pre-execution deterministic graph descriptors (G8) resolve representation distinctions missed by Rel98.",
+    "H3_confidence_selective_guidance": "Pre-decision confidence-aware selective guidance reduces harmful search losses vs Rel98 no-guard while preserving in-domain gains and 0 plan loss.",
+    "H4_verified_diversity": "Verified canonical_method_signature_v2 counterfactual supervision discovers more distinct mathematical methods than matched deterministic novelty M0.",
+    "H5_objective_interactions": "Stage x candidate-feature interactions (G9) shift relative action rankings across stages without additive cancellation.",
+    "H6_overhead_justified": "Feature/confidence/cache overhead remains justified by net wall-clock and resource savings."
+  },
+  "gates": {
+    "phase_b_rel98_confirmatory": {
+      "min_objective_gain_vs_m0": 0.1,
+      "max_latency_p95_ratio": 1.1,
+      "must_match_or_beat_strongest_frozen": false
+    },
+    "phase_l_structural_generalization": {
+      "min_objective_gain_vs_m0": 0.1,
+      "max_latency_p95_ratio": 1.1,
+      "must_match_or_beat_strongest_frozen": false
+    },
+    "phase_h_negative_case_target": {
+      "min_negative_reduction_vs_m0_deep": 0.3,
+      "zero_false_refusal_near_boundary": true
+    }
+  }
+}

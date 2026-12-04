@@ -1,0 +1,121 @@
+{
+  "schema_version": "sgcci-baseline-ownership-receipt/1",
+  "generated_at_utc": "2026-12-04T05:41:09.784207+00:00",
+  "run_id": "structural-generalization-confidence-aware-construction-intelligence",
+  "worktree": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-development",
+  "branch": "feat/geometry-model2-development",
+  "head_commit": "4cfda1aad0024a55fccd887db88caf3fda908569",
+  "ancestry_verified": {
+    "2864d1fb_cand166": true,
+    "548b851cc_qual_handoff": true,
+    "461e1fd4c_agci_handoff": true,
+    "4d589ed55_dcp_handoff": true,
+    "21d1b3547_amocl_holdout": true,
+    "4cfda1aad_amocl_handoff": true
+  },
+  "main_repo": {
+    "head": "753745ebfba4bd09d0d09c0a9ae6b91e45329b0c",
+    "expected": "753745ebfba4bd09d0d09c0a9ae6b91e45329b0c",
+    "untouched": true,
+    "dirty_lines": 107
+  },
+  "ss1_worktrees_live_read_only": {
+    "local-first-geometry-understanding": {
+      "path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\local-first-geometry-understanding",
+      "head": "38c6efbdb439723fbdb56d826677d16e69dada9b",
+      "dirty_count": 0,
+      "read_only_observed": true
+    },
+    "model1-development-optimization": {
+      "path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\model1-development-optimization",
+      "head": "eddee88bdc4b2c96c8a0561d2cdab9b37349c644",
+      "dirty_count": 18,
+      "read_only_observed": true
+    },
+    "model1-text-capability-performance": {
+      "path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\model1-text-capability-performance",
+      "head": "c05c1c8862c3e5941ed2c61efb3d15ae0b897a7f",
+      "dirty_count": 0,
+      "read_only_observed": true
+    }
+  },
+  "runtime_invariants": {
+    "DEFAULT_SEARCH_ENGINE": "optimized",
+    "DEFAULT_MODEL2_POLICY_PROFILE": "v5_shipped",
+    "operator_contract_hash_v2": "be5d09cbf387319c",
+    "CACHE_VERSION": "166",
+    "search_engines": [
+      "optimized",
+      "optimized-o1",
+      "optimized-s2",
+      "optimized-prereq",
+      "optimized-s2-prereq",
+      "optimized-deep-prereq",
+      "optimized-s2-deep-prereq",
+      "legacy-r1",
+      "legacy"
+    ],
+    "policy_profiles": [
+      "v5_shipped",
+      "ms_v1_scoped",
+      "domain_aware_93d_scoped_cap8"
+    ]
+  },
+  "geometry_inventory_from_source": {
+    "dynamic_construction_operators_count": 33,
+    "goal_enum_count": 30,
+    "implemented_goal_kinds_count": 29,
+    "unimplemented_goal_kinds": [
+      "unsupported_goal"
+    ],
+    "shared_registry_entries_count": 64,
+    "shared_registry_version": "geometry-functions/33"
+  },
+  "amocl_archive_verification": {
+    "archive_dir": "D:\\Documents\\projects\\algo-sim\\.superpowers\\archives\\session2-adaptive-multi-objective-construction-learning",
+    "zip_sha256": "1206c4e089b4ce4e52e8917e12151f4085b547c6d2b50ba607391380e2715358",
+    "bundle_sha256": "7e24b94fe3f9ab7c0375ed685450d970e3ec55774d1bb499beac4f242e952b89",
+    "bundle_verify_exit_code": 0,
+    "zip_sha256sums_verified": "24/24",
+    "amocl_fresh_146_sha256": "c5fcc50a6039a72f652071a31cba54c27b46bc1305d0b1354db650d46101eff6",
+    "checkpoints_loaded": {
+      "historical": 10,
+      "dcp": 4,
+      "amocl": 5
+    }
+  },
+  "memory_instrumentation_verification": {
+    "passed": true,
+    "alloc_mib": 16,
+    "delta_working_set_mib": 16.008,
+    "before": {
+      "status": "OK",
+      "working_set_mib": 95.07,
+      "peak_working_set_mib": 2980.582,
+      "private_mib": 79.398
+    },
+    "after": {
+      "status": "OK",
+      "working_set_mib": 111.078,
+      "peak_working_set_mib": 2980.582,
+      "private_mib": 95.438
+    }
+  },
+  "environment": {
+    "platform": "Windows-11-10.0.26100-SP0",
+    "logical_cpus": 12,
+    "host_counters": {
+      "status": "OK",
+      "t": 58168.5983328,
+      "idle": 4060396718750,
+      "kern": 4661960000000,
+      "user": 2318180000000,
+      "total_ram_gb": 15.784,
+      "avail_ram_gb": 5.103,
+      "memory_load_pct": 67
+    },
+    "docker_cli": "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.EXE",
+    "docker_daemon_ready": false,
+    "linux_target_profile_status": "TARGET_LINUX_PROFILE_NOT_MEASURED"
+  }
+}
