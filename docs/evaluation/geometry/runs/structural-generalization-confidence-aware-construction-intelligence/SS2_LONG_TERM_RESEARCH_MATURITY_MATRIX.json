@@ -1,0 +1,48 @@
+{
+  "schema_version": "ss2-maturity-matrix/2",
+  "generated_at_utc": "2026-12-04T08:08:16.951453+00:00",
+  "governance_flags": {
+    "BEST_FOUND_UNDER_DEFINED_BUDGET": true,
+    "EXTERNAL_PEDAGOGICAL_VALIDATION": "NOT_MEASURED",
+    "INDEPENDENT_H1_VALIDATION": "NOT_MEASURED",
+    "PRODUCTION_DEPLOYMENT_VERIFIED": "NO",
+    "SS2_RESEARCH_CAPABILITY_READY": true,
+    "SS2_STANDALONE_RUNTIME_QUALIFIED": false,
+    "SS2_INTEGRATION_HANDOFF_READY": true,
+    "INTEGRATED_SYSTEM_QUALIFIED": false
+  },
+  "dimensions": {
+    "mathematical_foundation": {
+      "status": "MATHEMATICALLY_VERIFIED_WITH_DOMAIN_BOUND",
+      "evidence": "Exact Fraction/Radical kernel with R.MAX_RADICAND bound, zero deselections in test_curved_foundation, 100% uncached L0-L4 + oracle replay (120/120 pos, 30/30 neg) and zero parity mismatches across 1870 cache hits."
+    },
+    "dynamic_planning": {
+      "status": "OPT_IN_DEVELOPMENT_READY",
+      "evidence": "Depth-0 certified impossibility rejection + select_adaptive_m0_engine_v2 cut negative expansions by 95.76%/95.53%/96.99% across prior suites and 96.74% (21.5->0.7) on Final Holdout, with 0 false refusals across Near_Boundary_Valid_13 & Final Near-Boundary 16/16."
+    },
+    "learned_guidance": {
+      "status": "RESEARCH_QUALIFIED_V5_DEFAULT_PRESERVED",
+      "evidence": "Frozen_Rel98_noguard independently confirmed on locked 120-case confirmatory suite (fp=7.75 vs M0=12.427 adj_p=0.011994; all_pos=12.781 vs M0=16.396 adj_p=0.028986). On 150-case Final Structural Holdout: Frozen_Rel98_noguard all_pos=13.075 vs V6_primary=13.725 vs Ctrl=13.433 vs M0=16.917. Default v5_shipped preserved."
+    },
+    "structural_generalization": {
+      "status": "CHARACTERIZED_ON_DISJOINT_STRATA",
+      "evidence": "V6 107d compact relational + G8/G9 zero-leakage (0 leaks across 130 states, 0.0 invariance diffs); improves agci_dev & multigoal holdout in Cycle 2 while holdout overall is 13.725 (fp=7.7) vs M0 16.917 (fp=12.583)."
+    },
+    "confidence_aware_intelligence": {
+      "status": "DIAGNOSTIC_CHARACTERIZED_NO_GAIN_OVER_NOGUARD",
+      "evidence": "ConfidenceSupportProfile + Platt calibration (53 cal cases, brier=0.00113, ece=0.02683); AMOCL-146 Rel98_noguard already had 0 losses (all_pos=12.742) while selective abstention increased all_pos to 12.8."
+    },
+    "alternative_method_intelligence": {
+      "status": "V2_EQUIVALENCE_VERIFIED_SEARCH_EFFICIENCY_CHARACTERIZED",
+      "evidence": "canonical_method_signature_v2 + 4-class classify_method_equivalence eliminates v1 0.9583 false-distinct rate down to 0.0 (32/32 exact match). Final Holdout multi-distinct v2 cases: M0_deep=68, M0_deep_nov=68, V6_nov=68."
+    },
+    "construction_quality": {
+      "status": "L5_AUDIT_GRADE_WITH_100PCT_REPLAY",
+      "evidence": "100% L0-L4 + Scene3D + independent oracle verification on all returned plans across every arm (120/120 solved positives, 0 false served on 30 negatives, 0 plans failed)."
+    },
+    "runtime": {
+      "status": "INCONCLUSIVE_PENDING_IDLE_HOST_AND_LINUX_DOCKER",
+      "evidence": "64-bit Win32 memory instrumentation verified (16.008 MiB on 16 MiB alloc); bounded cache AGCI-240 peak=105.281 MiB (29.009ms -> 27.827ms); host background CPU=26.68% (>15% -> IDLE_HOST_RUNTIME_CONFIRMATION_PENDING); Docker daemon down (TARGET_LINUX_PROFILE_NOT_MEASURED)."
+    }
+  }
+}

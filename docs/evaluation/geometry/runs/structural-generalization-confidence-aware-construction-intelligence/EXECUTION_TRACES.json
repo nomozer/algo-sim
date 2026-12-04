@@ -1,0 +1,4955 @@
+{
+  "schema_version": "sgcci-execution-traces/1",
+  "generated_at_utc": "2026-12-04T07:11:55.183480+00:00",
+  "trace_count": 14,
+  "traces": [
+    {
+      "trace_category": "01_unseen_structural_composition",
+      "description": "V6 compact relational novelty on unseen skew parallel height-transfer structure",
+      "case_id": "FIN_SKHT_RP_00",
+      "stratum": "final_skew_parallel_transfer",
+      "expected_positive": true,
+      "initial_verified_state": {
+        "points_count": 8,
+        "lines_count": 0,
+        "planes_count": 0,
+        "pending_count": 0,
+        "goals": [
+          {
+            "goal_kind": "distance_planes",
+            "operands": {
+              "plane1": [
+                "P",
+                "Q",
+                "R"
+              ],
+              "plane2": [
+                "P'",
+                "Q'",
+                "R'"
+              ]
+            }
+          },
+          {
+            "goal_kind": "distance_skew_lines",
+            "operands": {
+              "line1": [
+                "P'",
+                "R"
+              ],
+              "line2": [
+                "Q",
+                "S"
+              ]
+            }
+          }
+        ]
+      },
+      "root_candidate_actions": [
+        {
+          "index": 0,
+          "operator_id": "op.plane_through_three_points",
+          "goal_kind": "distance_planes",
+          "origin": "DERIVED_OBJECT",
+          "policy_score": 8.8302
+        },
+        {
+          "index": 1,
+          "operator_id": "op.plane_through_three_points",
+          "goal_kind": "distance_planes",
+          "origin": "DERIVED_OBJECT",
+          "policy_score": 8.8302
+        },
+        {
+          "index": 2,
+          "operator_id": "op.line_through_points",
+          "goal_kind": "distance_skew_lines",
+          "origin": "DERIVED_OBJECT",
+          "policy_score": 8.03
+        },
+        {
+          "index": 3,
+          "operator_id": "op.line_through_points",
+          "goal_kind": "distance_skew_lines",
+          "origin": "DERIVED_OBJECT",
+          "policy_score": 14.4068
+        }
+      ],
+      "decisions_and_telemetry": {
+        "engine_used": "optimized-deep-prereq",
+        "policy_id": "axo-sgcci-sgcci_v6_compactrel107_linear@c2",
+        "stage_a_calls": 12,
+        "stage_b_calls": 0,
+        "skipped_calls": 6,
+        "confidence_mode": null,
+        "confidence_decisions": 0,
+        "confidence_accepted": 0,
+        "confidence_abstained": 0,
+        "used_fallback": false,
+        "certified_early_rejection": false,
+        "certified_rejection_reason": null,
+        "reuse_verified_proof_fragments": false
+      },
+      "goal_completion_and_exact_verification": {
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "all_valid_l0_l4_and_oracle": true,
+        "plans_returned": 3,
+        "plans": [
+          {
+            "rank": 1,
+            "answers": {
+              "q1": "317a",
+              "q2": "20459497a√336634942/3029714478"
+            },
+            "method_family": "skew_common_perpendicular_direct",
+            "canonical_method_signature": "skew_common_perpendicular_direct|aux=7|ops=op.common_perpendicular_skew_lines,op.line_through_points,op.line_through_points,op.plane_through_three_points,op.plane_through_three_points,op.project_point_to_plane|rels=|goals=distance_planes,distance_skew_lines",
+            "canonical_method_signature_v2": "skew_common_perpendicular_direct|aux=7|roles=7fa72094|dag=d164313d98d46ec6|goals=distance_planes,distance_skew_lines",
+            "equivalence_v2_vs_plan1": "PRIMARY",
+            "operator_lineage": [
+              "op.plane_through_three_points(a=P,b=Q,c=R)",
+              "op.plane_through_three_points(a=P',b=Q',c=R')",
+              "op.project_point_to_plane(plane=mp_target_1,point=P')",
+              "op.line_through_points(a=Q,b=S)",
+              "op.line_through_points(a=P',b=R)",
+              "op.common_perpendicular_skew_lines(line1=dt_target_1,line2=dt_target_2)"
+            ],
+            "step_dependencies": [
+              {
+                "node_id": "n_step_1_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "P",
+                  "Q",
+                  "R"
+                ],
+                "outputs": [
+                  "mp_target_1"
+                ]
+              },
+              {
+                "node_id": "n_step_2_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "P'",
+                  "Q'",
+                  "R'"
+                ],
+                "outputs": [
+                  "mp_target_2"
+                ]
+              },
+              {
+                "node_id": "n_step_3_3_project_point_to_plane",
+                "op": "op.project_point_to_plane",
+                "inputs": [
+                  "P'",
+                  "mp_target_1"
+                ],
+                "outputs": [
+                  "H_P'",
+                  "seg_P'_H",
+                  "ln_P'_H"
+                ]
+              },
+              {
+                "node_id": "n_step_4_1_line_through_points",
+                "op": "op.line_through_points",
+                "inputs": [
+                  "Q",
+                  "S"
+                ],
+                "outputs": [
+                  "dt_target_2"
+                ]
+              },
+              {
+                "node_id": "n_step_5_0_line_through_points",
+                "op": "op.line_through_points",
+                "inputs": [
+                  "P'",
+                  "R"
+                ],
+                "outputs": [
+                  "dt_target_1"
+                ]
+              },
+              {
+                "node_id": "n_step_6_0_common_perpendicular_skew_lines",
+                "op": "op.common_perpendicular_skew_lines",
+                "inputs": [
+                  "dt_target_1",
+                  "dt_target_2"
+                ],
+                "outputs": [
+                  "P1_perp",
+                  "P2_perp",
+                  "seg_common_perp",
+                  "ln_common_perp"
+                ]
+              },
+              {
+                "node_id": "n_goal_3_1",
+                "op": "goal.distance_planes",
+                "inputs": [
+                  "mp_target_1",
+                  "mp_target_2",
+                  "P'",
+                  "H_P'",
+                  "P",
+                  "Q",
+                  "R",
+                  "Q'",
+                  "R'"
+                ],
+                "outputs": [
+                  "kq_goal_1"
+                ]
+              },
+              {
+                "node_id": "n_goal_3_2",
+                "op": "goal.distance_skew_lines",
+                "inputs": [
+                  "dt_target_1",
+                  "dt_target_2",
+                  "seg_common_perp",
+                  "P'",
+                  "R",
+                  "Q",
+                  "S"
+                ],
+                "outputs": [
+                  "kq_goal_2"
+                ]
+              }
+            ],
+            "l0_l4_passed": true
+          },
+          {
+            "rank": 2,
+            "answers": {
+              "q1": "317a",
+              "q2": "20459497a√336634942/3029714478"
+            },
+            "method_family": "skew_common_perpendicular_direct",
+            "canonical_method_signature": "skew_common_perpendicular_direct|aux=7|ops=op.common_perpendicular_skew_lines,op.line_through_points,op.line_through_points,op.plane_through_three_points,op.plane_through_three_points,op.project_point_to_plane|rels=|goals=distance_planes,distance_skew_lines",
+            "canonical_method_signature_v2": "skew_common_perpendicular_direct|aux=7|roles=7fa72094|dag=3cfae15af3c0b1cf|goals=distance_planes,distance_skew_lines",
+            "equivalence_v2_vs_plan1": "GENUINELY_DISTINCT_METHOD",
+            "operator_lineage": [
+              "op.plane_through_three_points(a=P,b=Q,c=R)",
+              "op.plane_through_three_points(a=P',b=Q',c=R')",
+              "op.project_point_to_plane(plane=mp_target_2,point=Q)",
+              "op.line_through_points(a=Q,b=S)",
+              "op.line_through_points(a=P',b=R)",
+              "op.common_perpendicular_skew_lines(line1=dt_target_1,line2=dt_target_2)"
+            ],
+            "step_dependencies": [
+              {
+                "node_id": "n_step_1_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "P",
+                  "Q",
+                  "R"
+                ],
+                "outputs": [
+                  "mp_target_1"
+                ]
+              },
+              {
+                "node_id": "n_step_2_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "P'",
+                  "Q'",
+                  "R'"
+                ],
+                "outputs": [
+                  "mp_target_2"
+                ]
+              },
+              {
+                "node_id": "n_step_3_1_project_point_to_plane",
+                "op": "op.project_point_to_plane",
+                "inputs": [
+                  "Q",
+                  "mp_target_2"
+                ],
+                "outputs": [
+                  "H_Q",
+                  "seg_Q_H",
+                  "ln_Q_H"
+                ]
+              },
+              {
+                "node_id": "n_step_4_1_line_through_points",
+                "op": "op.line_through_points",
+                "inputs": [
+                  "Q",
+                  "S"
+                ],
+                "outputs": [
+                  "dt_target_2"
+                ]
+              },
+              {
+                "node_id": "n_step_5_0_line_through_points",
+                "op": "op.line_through_points",
+                "inputs": [
+                  "P'",
+                  "R"
+                ],
+                "outputs": [
+                  "dt_target_1"
+                ]
+              },
+              {
+                "node_id": "n_step_6_0_common_perpendicular_skew_lines",
+                "op": "op.common_perpendicular_skew_lines",
+                "inputs": [
+                  "dt_target_1",
+                  "dt_target_2"
+                ],
+                "outputs": [
+                  "P1_perp",
+                  "P2_perp",
+                  "seg_common_perp",
+                  "ln_common_perp"
+                ]
+              },
+              {
+                "node_id": "n_goal_1_1",
+                "op": "goal.distance_planes",
+                "inputs": [
+                  "mp_target_1",
+                  "mp_target_2",
+                  "Q",
+                  "H_Q",
+                  "P",
+                  "R",
+                  "P'",
+                  "Q'",
+                  "R'"
+                ],
+                "outputs": [
+                  "kq_goal_1"
+                ]
+              },
+              {
+                "node_id": "n_goal_1_2",
+                "op": "goal.distance_skew_lines",
+                "inputs": [
+                  "dt_target_1",
+                  "dt_target_2",
+                  "seg_common_perp",
+                  "P'",
+                  "R",
+                  "Q",
+                  "S"
+                ],
+                "outputs": [
+                  "kq_goal_2"
+                ]
+              }
+            ],
+            "l0_l4_passed": true
+          },
+          {
+            "rank": 3,
+            "answers": {
+              "q1": "317a",
+              "q2": "20459497a√336634942/3029714478"
+            },
+            "method_family": "skew_common_perpendicular_direct",
+            "canonical_method_signature": "skew_common_perpendicular_direct|aux=7|ops=op.common_perpendicular_skew_lines,op.line_through_points,op.line_through_points,op.plane_through_three_points,op.plane_through_three_points,op.project_point_to_plane|rels=|goals=distance_planes,distance_skew_lines",
+            "canonical_method_signature_v2": "skew_common_perpendicular_direct|aux=7|roles=38d75233|dag=361b19bfdf1f8dba|goals=distance_planes,distance_skew_lines",
+            "equivalence_v2_vs_plan1": "GENUINELY_DISTINCT_METHOD",
+            "operator_lineage": [
+              "op.plane_through_three_points(a=P,b=Q,c=R)",
+              "op.plane_through_three_points(a=P',b=Q',c=R')",
+              "op.project_point_to_plane(plane=mp_target_1,point=Q')",
+              "op.line_through_points(a=Q,b=S)",
+              "op.line_through_points(a=P',b=R)",
+              "op.common_perpendicular_skew_lines(line1=dt_target_1,line2=dt_target_2)"
+            ],
+            "step_dependencies": [
+              {
+                "node_id": "n_step_1_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "P",
+                  "Q",
+                  "R"
+                ],
+                "outputs": [
+                  "mp_target_1"
+                ]
+              },
+              {
+                "node_id": "n_step_2_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "P'",
+                  "Q'",
+                  "R'"
+                ],
+                "outputs": [
+                  "mp_target_2"
+                ]
+              },
+              {
+                "node_id": "n_step_3_4_project_point_to_plane",
+                "op": "op.project_point_to_plane",
+                "inputs": [
+                  "Q'",
+                  "mp_target_1"
+                ],
+                "outputs": [
+                  "H_Q'",
+                  "seg_Q'_H",
+                  "ln_Q'_H"
+                ]
+              },
+              {
+                "node_id": "n_step_4_1_line_through_points",
+                "op": "op.line_through_points",
+                "inputs": [
+                  "Q",
+                  "S"
+                ],
+                "outputs": [
+                  "dt_target_2"
+                ]
+              },
+              {
+                "node_id": "n_step_5_0_line_through_points",
+                "op": "op.line_through_points",
+                "inputs": [
+                  "P'",
+                  "R"
+                ],
+                "outputs": [
+                  "dt_target_1"
+                ]
+              },
+              {
+                "node_id": "n_step_6_0_common_perpendicular_skew_lines",
+                "op": "op.common_perpendicular_skew_lines",
+                "inputs": [
+                  "dt_target_1",
+                  "dt_target_2"
+                ],
+                "outputs": [
+                  "P1_perp",
+                  "P2_perp",
+                  "seg_common_perp",
+                  "ln_common_perp"
+                ]
+              },
+              {
+                "node_id": "n_goal_2_1",
+                "op": "goal.distance_planes",
+                "inputs": [
+                  "mp_target_1",
+                  "mp_target_2",
+                  "Q'",
+                  "H_Q'",
+                  "P",
+                  "Q",
+                  "R",
+                  "P'",
+                  "R'"
+                ],
+                "outputs": [
+                  "kq_goal_1"
+                ]
+              },
+              {
+                "node_id": "n_goal_2_2",
+                "op": "goal.distance_skew_lines",
+                "inputs": [
+                  "dt_target_1",
+                  "dt_target_2",
+                  "seg_common_perp",
+                  "P'",
+                  "R",
+                  "Q",
+                  "S"
+                ],
+                "outputs": [
+                  "kq_goal_2"
+                ]
+              }
+            ],
+            "l0_l4_passed": true
+          }
+        ]
+      },
+      "search_and_resource_costs": {
+        "expanded_states": 22,
+        "first_plan_expanded_states": 20,
+        "candidate_operators_evaluated": 44,
+        "wall_ms": 59.275,
+        "exact_verify_ms": 0.0,
+        "ver_cache_hits": 0,
+        "ver_cache_misses": 0
+      }
+    },
+    {
+      "trace_category": "02_goal_prerequisite_reasoning",
+      "description": "M0 deep-prereq prerequisite inference on deep compositional auxiliary pyramid",
+      "case_id": "FIN_DEEP_CENT_00",
+      "stratum": "final_deep_compositional_aux",
+      "expected_positive": true,
+      "initial_verified_state": {
+        "points_count": 4,
+        "lines_count": 6,
+        "planes_count": 4,
+        "pending_count": 0,
+        "goals": [
+          {
+            "goal_kind": "distance_point_plane",
+            "operands": {
+              "point": "G_c",
+              "plane": [
+                "T",
+                "V",
+                "W"
+              ]
+            }
+          }
+        ]
+      },
+      "root_candidate_actions": [
+        {
+          "index": 0,
+          "operator_id": "op.midpoint_segment",
+          "goal_kind": "distance_point_plane",
+          "origin": "DERIVED_OBJECT",
+          "policy_score": null
+        }
+      ],
+      "decisions_and_telemetry": {
+        "engine_used": "optimized-deep-prereq",
+        "policy_id": "M0_deterministic",
+        "stage_a_calls": 0,
+        "stage_b_calls": 0,
+        "skipped_calls": 0,
+        "confidence_mode": "off",
+        "confidence_decisions": 0,
+        "confidence_accepted": 0,
+        "confidence_abstained": 0,
+        "used_fallback": false,
+        "certified_early_rejection": false,
+        "certified_rejection_reason": null,
+        "reuse_verified_proof_fragments": false
+      },
+      "goal_completion_and_exact_verification": {
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "all_valid_l0_l4_and_oracle": true,
+        "plans_returned": 1,
+        "plans": [
+          {
+            "rank": 1,
+            "answers": {
+              "q1": "4619387a√2149489571/12896937426"
+            },
+            "method_family": "direct_projection_or_formula",
+            "canonical_method_signature": "direct_projection_or_formula|aux=3|ops=op.midpoint_segment,op.project_point_to_plane,op.triangle_centroid|rels=|goals=distance_point_plane",
+            "canonical_method_signature_v2": "direct_projection_or_formula|aux=3|roles=9befdf42|dag=9de8585e3174b187|goals=distance_point_plane",
+            "equivalence_v2_vs_plan1": "PRIMARY",
+            "operator_lineage": [
+              "op.midpoint_segment(a=T,b=U)",
+              "op.triangle_centroid(a=M_1,b=V,c=W)",
+              "op.project_point_to_plane(plane=mat_TVW,point=G_c)"
+            ],
+            "step_dependencies": [
+              {
+                "node_id": "n_step_1_0_midpoint_segment",
+                "op": "op.midpoint_segment",
+                "inputs": [
+                  "T",
+                  "U"
+                ],
+                "outputs": [
+                  "M_1"
+                ]
+              },
+              {
+                "node_id": "n_step_2_0_triangle_centroid",
+                "op": "op.triangle_centroid",
+                "inputs": [
+                  "M_1",
+                  "V",
+                  "W"
+                ],
+                "outputs": [
+                  "G_c"
+                ]
+              },
+              {
+                "node_id": "n_step_3_0_project_point_to_plane",
+                "op": "op.project_point_to_plane",
+                "inputs": [
+                  "G_c",
+                  "mat_TVW"
+                ],
+                "outputs": [
+                  "H_G_c",
+                  "seg_G_c_H",
+                  "ln_G_c_H"
+                ]
+              },
+              {
+                "node_id": "n_goal_1",
+                "op": "goal.distance_point_plane",
+                "inputs": [
+                  "G_c",
+                  "mat_TVW",
+                  "H_G_c",
+                  "seg_G_c_H",
+                  "T",
+                  "V",
+                  "W"
+                ],
+                "outputs": [
+                  "kq_goal"
+                ]
+              }
+            ],
+            "l0_l4_passed": true
+          }
+        ]
+      },
+      "search_and_resource_costs": {
+        "expanded_states": 6,
+        "first_plan_expanded_states": 4,
+        "candidate_operators_evaluated": 5,
+        "wall_ms": 11.992,
+        "exact_verify_ms": 0.0,
+        "ver_cache_hits": 0,
+        "ver_cache_misses": 0
+      }
+    },
+    {
+      "trace_category": "03_learned_relational_transfer",
+      "description": "ID-free Frozen_Rel98_noguard transfer to sphere/dihedral holdout",
+      "case_id": "FIN_SPH_H3_00",
+      "stratum": "final_section_sphere_dihedral",
+      "expected_positive": true,
+      "initial_verified_state": {
+        "points_count": 5,
+        "lines_count": 0,
+        "planes_count": 0,
+        "pending_count": 0,
+        "goals": [
+          {
+            "goal_kind": "inscribed_sphere_radius",
+            "operands": {
+              "solid": "S.ABCD",
+              "base": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ]
+            }
+          }
+        ]
+      },
+      "root_candidate_actions": [
+        {
+          "index": 0,
+          "operator_id": "op.inscribed_sphere_polyhedron",
+          "goal_kind": "inscribed_sphere_radius",
+          "origin": "DERIVED_OBJECT",
+          "policy_score": null
+        }
+      ],
+      "decisions_and_telemetry": {
+        "engine_used": "optimized-deep-prereq",
+        "policy_id": "axo-amocl-unified_v5_rel98_linear@c2",
+        "stage_a_calls": 0,
+        "stage_b_calls": 0,
+        "skipped_calls": 1,
+        "confidence_mode": null,
+        "confidence_decisions": 0,
+        "confidence_accepted": 0,
+        "confidence_abstained": 0,
+        "used_fallback": false,
+        "certified_early_rejection": false,
+        "certified_rejection_reason": null,
+        "reuse_verified_proof_fragments": false
+      },
+      "goal_completion_and_exact_verification": {
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "all_valid_l0_l4_and_oracle": true,
+        "plans_returned": 1,
+        "plans": [
+          {
+            "rank": 1,
+            "answers": {
+              "q1": "595a/12"
+            },
+            "method_family": "direct_projection_or_formula",
+            "canonical_method_signature": "direct_projection_or_formula|aux=0|ops=op.inscribed_sphere_polyhedron|rels=|goals=inscribed_sphere_radius",
+            "canonical_method_signature_v2": "direct_projection_or_formula|aux=0|roles=d6745881|dag=26c12ae08ac68390|goals=inscribed_sphere_radius",
+            "equivalence_v2_vs_plan1": "PRIMARY",
+            "operator_lineage": [
+              "op.inscribed_sphere_polyhedron(solid=solid_main)"
+            ],
+            "step_dependencies": [
+              {
+                "node_id": "n_step_1_0_inscribed_sphere_polyhedron",
+                "op": "op.inscribed_sphere_polyhedron",
+                "inputs": [
+                  "solid_main"
+                ],
+                "outputs": [
+                  "I_in",
+                  "sph_in"
+                ]
+              },
+              {
+                "node_id": "n_goal_1",
+                "op": "goal.inscribed_sphere_radius",
+                "inputs": [
+                  "I_in",
+                  "sph_in",
+                  "A",
+                  "B",
+                  "C",
+                  "D"
+                ],
+                "outputs": [
+                  "kq_goal"
+                ]
+              }
+            ],
+            "l0_l4_passed": true
+          }
+        ]
+      },
+      "search_and_resource_costs": {
+        "expanded_states": 2,
+        "first_plan_expanded_states": 2,
+        "candidate_operators_evaluated": 1,
+        "wall_ms": 5.325,
+        "exact_verify_ms": 0.0,
+        "ver_cache_hits": 0,
+        "ver_cache_misses": 0
+      }
+    },
+    {
+      "trace_category": "04_helpful_learned_guidance",
+      "description": "Maximum expansion savings vs M0_deep on holdout case FIN_MG_PR_00",
+      "case_id": "FIN_MG_PR_00",
+      "stratum": "final_multi_goal_shared_prereq",
+      "expected_positive": true,
+      "initial_verified_state": {
+        "points_count": 8,
+        "lines_count": 0,
+        "planes_count": 0,
+        "pending_count": 0,
+        "goals": [
+          {
+            "goal_kind": "distance_skew_lines",
+            "operands": {
+              "line1": [
+                "P'",
+                "Q"
+              ],
+              "line2": [
+                "R",
+                "S"
+              ]
+            }
+          },
+          {
+            "goal_kind": "distance_planes",
+            "operands": {
+              "plane1": [
+                "P",
+                "Q",
+                "R"
+              ],
+              "plane2": [
+                "P'",
+                "Q'",
+                "R'"
+              ]
+            }
+          },
+          {
+            "goal_kind": "section_area",
+            "operands": {
+              "plane": [
+                "P'",
+                "Q",
+                "S"
+              ]
+            }
+          }
+        ]
+      },
+      "root_candidate_actions": [
+        {
+          "index": 0,
+          "operator_id": "op.line_through_points",
+          "goal_kind": "distance_skew_lines",
+          "origin": "DERIVED_OBJECT",
+          "policy_score": 16.2525
+        },
+        {
+          "index": 1,
+          "operator_id": "op.line_through_points",
+          "goal_kind": "distance_skew_lines",
+          "origin": "DERIVED_OBJECT",
+          "policy_score": 9.8757
+        },
+        {
+          "index": 2,
+          "operator_id": "op.plane_through_three_points",
+          "goal_kind": "distance_planes",
+          "origin": "DERIVED_OBJECT",
+          "policy_score": 11.4259
+        },
+        {
+          "index": 3,
+          "operator_id": "op.plane_through_three_points",
+          "goal_kind": "distance_planes",
+          "origin": "DERIVED_OBJECT",
+          "policy_score": 11.4259
+        },
+        {
+          "index": 4,
+          "operator_id": "op.plane_through_three_points",
+          "goal_kind": "section_area",
+          "origin": "DERIVED_OBJECT",
+          "policy_score": 11.4259
+        }
+      ],
+      "decisions_and_telemetry": {
+        "engine_used": "optimized-deep-prereq",
+        "policy_id": "axo-sgcci-sgcci_v6_compactrel107_linear@c2",
+        "stage_a_calls": 12,
+        "stage_b_calls": 0,
+        "skipped_calls": 14,
+        "confidence_mode": null,
+        "confidence_decisions": 0,
+        "confidence_accepted": 0,
+        "confidence_abstained": 0,
+        "used_fallback": false,
+        "certified_early_rejection": false,
+        "certified_rejection_reason": null,
+        "reuse_verified_proof_fragments": false
+      },
+      "goal_completion_and_exact_verification": {
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "all_valid_l0_l4_and_oracle": true,
+        "plans_returned": 3,
+        "plans": [
+          {
+            "rank": 1,
+            "answers": {
+              "q1": "541a",
+              "q2": "613a",
+              "q3": "a²√283163141139/2"
+            },
+            "method_family": "skew_common_perpendicular_direct",
+            "canonical_method_signature": "skew_common_perpendicular_direct|aux=4|ops=op.common_perpendicular_skew_lines,op.line_through_points,op.line_through_points,op.plane_through_three_points,op.plane_through_three_points,op.plane_through_three_points,op.polyhedron_plane_section,op.project_point_to_plane|rels=|goals=distance_planes,distance_skew_lines,section_area",
+            "canonical_method_signature_v2": "skew_common_perpendicular_direct|aux=4|roles=6a6ba96b|dag=988ff6145ada78ab|goals=distance_planes,distance_skew_lines,section_area",
+            "equivalence_v2_vs_plan1": "PRIMARY",
+            "operator_lineage": [
+              "op.plane_through_three_points(a=P,b=Q,c=R)",
+              "op.plane_through_three_points(a=P',b=Q',c=R')",
+              "op.project_point_to_plane(plane=mp_target_1,point=P')",
+              "op.line_through_points(a=P',b=Q)",
+              "op.line_through_points(a=R,b=S)",
+              "op.common_perpendicular_skew_lines(line1=dt_target_1,line2=dt_target_2)",
+              "op.plane_through_three_points(a=P',b=Q,c=S)",
+              "op.polyhedron_plane_section(plane=mp_target,solid=solid_main)"
+            ],
+            "step_dependencies": [
+              {
+                "node_id": "n_step_1_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "P",
+                  "Q",
+                  "R"
+                ],
+                "outputs": [
+                  "mp_target_1"
+                ]
+              },
+              {
+                "node_id": "n_step_2_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "P'",
+                  "Q'",
+                  "R'"
+                ],
+                "outputs": [
+                  "mp_target_2"
+                ]
+              },
+              {
+                "node_id": "n_step_3_3_project_point_to_plane",
+                "op": "op.project_point_to_plane",
+                "inputs": [
+                  "P'",
+                  "mp_target_1"
+                ],
+                "outputs": [
+                  "seg_P'_H",
+                  "ln_P'_H"
+                ]
+              },
+              {
+                "node_id": "n_step_4_0_line_through_points",
+                "op": "op.line_through_points",
+                "inputs": [
+                  "P'",
+                  "Q"
+                ],
+                "outputs": [
+                  "dt_target_1"
+                ]
+              },
+              {
+                "node_id": "n_step_5_0_line_through_points",
+                "op": "op.line_through_points",
+                "inputs": [
+                  "R",
+                  "S"
+                ],
+                "outputs": [
+                  "dt_target_2"
+                ]
+              },
+              {
+                "node_id": "n_step_6_0_common_perpendicular_skew_lines",
+                "op": "op.common_perpendicular_skew_lines",
+                "inputs": [
+                  "dt_target_1",
+                  "dt_target_2"
+                ],
+                "outputs": [
+                  "seg_common_perp",
+                  "ln_common_perp"
+                ]
+              },
+              {
+                "node_id": "n_step_7_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "P'",
+                  "Q",
+                  "S"
+                ],
+                "outputs": [
+                  "mp_target"
+                ]
+              },
+              {
+                "node_id": "n_step_8_0_polyhedron_plane_section",
+                "op": "op.polyhedron_plane_section",
+                "inputs": [
+                  "solid_main",
+                  "mp_target"
+                ],
+                "outputs": [
+                  "sec_goal"
+                ]
+              },
+              {
+                "node_id": "n_goal_2_1",
+                "op": "goal.distance_skew_lines",
+                "inputs": [
+                  "dt_target_1",
+                  "dt_target_2",
+                  "seg_common_perp",
+                  "P'",
+                  "Q",
+                  "R",
+                  "S"
+                ],
+                "outputs": [
+                  "kq_goal_1"
+                ]
+              },
+              {
+                "node_id": "n_goal_2_2",
+                "op": "goal.distance_planes",
+                "inputs": [
+                  "mp_target_1",
+                  "mp_target_2",
+                  "P'",
+                  "P",
+                  "Q",
+                  "R",
+                  "Q'",
+                  "R'"
+                ],
+                "outputs": [
+                  "kq_goal_2"
+                ]
+              },
+              {
+                "node_id": "n_goal_2_3",
+                "op": "goal.section_area",
+                "inputs": [
+                  "mp_target",
+                  "sec_goal",
+                  "P'",
+                  "Q",
+                  "S"
+                ],
+                "outputs": [
+                  "kq_goal_3"
+                ]
+              }
+            ],
+            "l0_l4_passed": true
+          },
+          {
+            "rank": 2,
+            "answers": {
+              "q1": "541a",
+              "q2": "613a",
+              "q3": "a²√283163141139/2"
+            },
+            "method_family": "skew_common_perpendicular_direct",
+            "canonical_method_signature": "skew_common_perpendicular_direct|aux=4|ops=op.common_perpendicular_skew_lines,op.line_through_points,op.line_through_points,op.plane_through_three_points,op.plane_through_three_points,op.plane_through_three_points,op.polyhedron_plane_section,op.project_point_to_plane|rels=|goals=distance_planes,distance_skew_lines,section_area",
+            "canonical_method_signature_v2": "skew_common_perpendicular_direct|aux=4|roles=70417c3f|dag=fae73097468ef726|goals=distance_planes,distance_skew_lines,section_area",
+            "equivalence_v2_vs_plan1": "GENUINELY_DISTINCT_METHOD",
+            "operator_lineage": [
+              "op.plane_through_three_points(a=P,b=Q,c=R)",
+              "op.plane_through_three_points(a=P',b=Q',c=R')",
+              "op.project_point_to_plane(plane=mp_target_1,point=Q')",
+              "op.line_through_points(a=R,b=S)",
+              "op.line_through_points(a=P',b=Q)",
+              "op.common_perpendicular_skew_lines(line1=dt_target_1,line2=dt_target_2)",
+              "op.plane_through_three_points(a=P',b=Q,c=S)",
+              "op.polyhedron_plane_section(plane=mp_target,solid=solid_main)"
+            ],
+            "step_dependencies": [
+              {
+                "node_id": "n_step_1_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "P",
+                  "Q",
+                  "R"
+                ],
+                "outputs": [
+                  "mp_target_1"
+                ]
+              },
+              {
+                "node_id": "n_step_2_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "P'",
+                  "Q'",
+                  "R'"
+                ],
+                "outputs": [
+                  "mp_target_2"
+                ]
+              },
+              {
+                "node_id": "n_step_3_4_project_point_to_plane",
+                "op": "op.project_point_to_plane",
+                "inputs": [
+                  "Q'",
+                  "mp_target_1"
+                ],
+                "outputs": [
+                  "seg_Q'_H",
+                  "ln_Q'_H"
+                ]
+              },
+              {
+                "node_id": "n_step_4_1_line_through_points",
+                "op": "op.line_through_points",
+                "inputs": [
+                  "R",
+                  "S"
+                ],
+                "outputs": [
+                  "dt_target_2"
+                ]
+              },
+              {
+                "node_id": "n_step_5_0_line_through_points",
+                "op": "op.line_through_points",
+                "inputs": [
+                  "P'",
+                  "Q"
+                ],
+                "outputs": [
+                  "dt_target_1"
+                ]
+              },
+              {
+                "node_id": "n_step_6_0_common_perpendicular_skew_lines",
+                "op": "op.common_perpendicular_skew_lines",
+                "inputs": [
+                  "dt_target_1",
+                  "dt_target_2"
+                ],
+                "outputs": [
+                  "seg_common_perp",
+                  "ln_common_perp"
+                ]
+              },
+              {
+                "node_id": "n_step_7_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "P'",
+                  "Q",
+                  "S"
+                ],
+                "outputs": [
+                  "mp_target"
+                ]
+              },
+              {
+                "node_id": "n_step_8_0_polyhedron_plane_section",
+                "op": "op.polyhedron_plane_section",
+                "inputs": [
+                  "solid_main",
+                  "mp_target"
+                ],
+                "outputs": [
+                  "sec_goal"
+                ]
+              },
+              {
+                "node_id": "n_goal_3_1",
+                "op": "goal.distance_skew_lines",
+                "inputs": [
+                  "dt_target_1",
+                  "dt_target_2",
+                  "seg_common_perp",
+                  "P'",
+                  "Q",
+                  "R",
+                  "S"
+                ],
+                "outputs": [
+                  "kq_goal_1"
+                ]
+              },
+              {
+                "node_id": "n_goal_3_2",
+                "op": "goal.distance_planes",
+                "inputs": [
+                  "mp_target_1",
+                  "mp_target_2",
+                  "Q'",
+                  "Q",
+                  "P",
+                  "R",
+                  "P'",
+                  "R'"
+                ],
+                "outputs": [
+                  "kq_goal_2"
+                ]
+              },
+              {
+                "node_id": "n_goal_3_3",
+                "op": "goal.section_area",
+                "inputs": [
+                  "mp_target",
+                  "sec_goal",
+                  "P'",
+                  "Q",
+                  "S"
+                ],
+                "outputs": [
+                  "kq_goal_3"
+                ]
+              }
+            ],
+            "l0_l4_passed": true
+          },
+          {
+            "rank": 3,
+            "answers": {
+              "q1": "541a",
+              "q2": "613a",
+              "q3": "a²√283163141139/2"
+            },
+            "method_family": "skew_common_perpendicular_direct",
+            "canonical_method_signature": "skew_common_perpendicular_direct|aux=4|ops=op.common_perpendicular_skew_lines,op.line_through_points,op.line_through_points,op.plane_through_three_points,op.plane_through_three_points,op.plane_through_three_points,op.polyhedron_plane_section,op.project_point_to_plane|rels=|goals=distance_planes,distance_skew_lines,section_area",
+            "canonical_method_signature_v2": "skew_common_perpendicular_direct|aux=4|roles=6a6ba96b|dag=b4a3715b79cf2c34|goals=distance_planes,distance_skew_lines,section_area",
+            "equivalence_v2_vs_plan1": "GENUINELY_DISTINCT_METHOD",
+            "operator_lineage": [
+              "op.plane_through_three_points(a=P,b=Q,c=R)",
+              "op.plane_through_three_points(a=P',b=Q',c=R')",
+              "op.project_point_to_plane(plane=mp_target_2,point=R)",
+              "op.line_through_points(a=P',b=Q)",
+              "op.line_through_points(a=R,b=S)",
+              "op.common_perpendicular_skew_lines(line1=dt_target_1,line2=dt_target_2)",
+              "op.plane_through_three_points(a=P',b=Q,c=S)",
+              "op.polyhedron_plane_section(plane=mp_target,solid=solid_main)"
+            ],
+            "step_dependencies": [
+              {
+                "node_id": "n_step_1_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "P",
+                  "Q",
+                  "R"
+                ],
+                "outputs": [
+                  "mp_target_1"
+                ]
+              },
+              {
+                "node_id": "n_step_2_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "P'",
+                  "Q'",
+                  "R'"
+                ],
+                "outputs": [
+                  "mp_target_2"
+                ]
+              },
+              {
+                "node_id": "n_step_3_2_project_point_to_plane",
+                "op": "op.project_point_to_plane",
+                "inputs": [
+                  "R",
+                  "mp_target_2"
+                ],
+                "outputs": [
+                  "seg_R_H",
+                  "ln_R_H"
+                ]
+              },
+              {
+                "node_id": "n_step_4_0_line_through_points",
+                "op": "op.line_through_points",
+                "inputs": [
+                  "P'",
+                  "Q"
+                ],
+                "outputs": [
+                  "dt_target_1"
+                ]
+              },
+              {
+                "node_id": "n_step_5_0_line_through_points",
+                "op": "op.line_through_points",
+                "inputs": [
+                  "R",
+                  "S"
+                ],
+                "outputs": [
+                  "dt_target_2"
+                ]
+              },
+              {
+                "node_id": "n_step_6_0_common_perpendicular_skew_lines",
+                "op": "op.common_perpendicular_skew_lines",
+                "inputs": [
+                  "dt_target_1",
+                  "dt_target_2"
+                ],
+                "outputs": [
+                  "seg_common_perp",
+                  "ln_common_perp"
+                ]
+              },
+              {
+                "node_id": "n_step_7_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "P'",
+                  "Q",
+                  "S"
+                ],
+                "outputs": [
+                  "mp_target"
+                ]
+              },
+              {
+                "node_id": "n_step_8_0_polyhedron_plane_section",
+                "op": "op.polyhedron_plane_section",
+                "inputs": [
+                  "solid_main",
+                  "mp_target"
+                ],
+                "outputs": [
+                  "sec_goal"
+                ]
+              },
+              {
+                "node_id": "n_goal_1_1",
+                "op": "goal.distance_skew_lines",
+                "inputs": [
+                  "dt_target_1",
+                  "dt_target_2",
+                  "seg_common_perp",
+                  "P'",
+                  "Q",
+                  "R",
+                  "S"
+                ],
+                "outputs": [
+                  "kq_goal_1"
+                ]
+              },
+              {
+                "node_id": "n_goal_1_2",
+                "op": "goal.distance_planes",
+                "inputs": [
+                  "mp_target_1",
+                  "mp_target_2",
+                  "R",
+                  "R'",
+                  "P",
+                  "Q",
+                  "P'",
+                  "Q'"
+                ],
+                "outputs": [
+                  "kq_goal_2"
+                ]
+              },
+              {
+                "node_id": "n_goal_1_3",
+                "op": "goal.section_area",
+                "inputs": [
+                  "mp_target",
+                  "sec_goal",
+                  "P'",
+                  "Q",
+                  "S"
+                ],
+                "outputs": [
+                  "kq_goal_3"
+                ]
+              }
+            ],
+            "l0_l4_passed": true
+          }
+        ]
+      },
+      "search_and_resource_costs": {
+        "expanded_states": 30,
+        "first_plan_expanded_states": 26,
+        "candidate_operators_evaluated": 52,
+        "wall_ms": 213.154,
+        "exact_verify_ms": 0.0,
+        "ver_cache_hits": 0,
+        "ver_cache_misses": 0
+      }
+    },
+    {
+      "trace_category": "05_harmful_learned_guidance",
+      "description": "Worst positive expansion delta on ID-biased Frozen_MS_V1 (FIN_MG_HEX_06)",
+      "case_id": "FIN_MG_HEX_06",
+      "stratum": "final_multi_goal_shared_prereq",
+      "expected_positive": true,
+      "initial_verified_state": {
+        "points_count": 12,
+        "lines_count": 0,
+        "planes_count": 0,
+        "pending_count": 0,
+        "goals": [
+          {
+            "goal_kind": "distance_planes",
+            "operands": {
+              "plane1": [
+                "A",
+                "B",
+                "C"
+              ],
+              "plane2": [
+                "A'",
+                "B'",
+                "C'"
+              ]
+            }
+          },
+          {
+            "goal_kind": "angle_plane_plane",
+            "operands": {
+              "plane1": [
+                "A'",
+                "B",
+                "F"
+              ],
+              "plane2": [
+                "A",
+                "B",
+                "C"
+              ]
+            }
+          },
+          {
+            "goal_kind": "solid_volume",
+            "operands": {
+              "base": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F"
+              ],
+              "top_vertices": [
+                "A'",
+                "B'",
+                "C'",
+                "D'",
+                "E'",
+                "F'"
+              ]
+            }
+          }
+        ]
+      },
+      "root_candidate_actions": [
+        {
+          "index": 0,
+          "operator_id": "op.plane_through_three_points",
+          "goal_kind": "distance_planes",
+          "origin": "DERIVED_OBJECT",
+          "policy_score": -18.477
+        },
+        {
+          "index": 1,
+          "operator_id": "op.plane_through_three_points",
+          "goal_kind": "distance_planes",
+          "origin": "DERIVED_OBJECT",
+          "policy_score": -18.477
+        },
+        {
+          "index": 2,
+          "operator_id": "op.plane_through_three_points",
+          "goal_kind": "angle_plane_plane",
+          "origin": "DERIVED_OBJECT",
+          "policy_score": -23.4148
+        }
+      ],
+      "decisions_and_telemetry": {
+        "engine_used": "optimized-deep-prereq",
+        "policy_id": "axo-construction-policy-ms@1-candidate",
+        "stage_a_calls": 3,
+        "stage_b_calls": 9,
+        "skipped_calls": 7,
+        "confidence_mode": null,
+        "confidence_decisions": 0,
+        "confidence_accepted": 0,
+        "confidence_abstained": 0,
+        "used_fallback": false,
+        "certified_early_rejection": false,
+        "certified_rejection_reason": null,
+        "reuse_verified_proof_fragments": false
+      },
+      "goal_completion_and_exact_verification": {
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "all_valid_l0_l4_and_oracle": true,
+        "plans_returned": 3,
+        "plans": [
+          {
+            "rank": 1,
+            "answers": {
+              "q1": "647a",
+              "q2": "cos²=343396/762005",
+              "q3": "2408773236a³"
+            },
+            "method_family": "dihedral_linear_rays_at_edge",
+            "canonical_method_signature": "dihedral_linear_rays_at_edge|aux=6|ops=op.construct_dihedral_linear_angle,op.intersect_planes,op.plane_through_three_points,op.plane_through_three_points,op.plane_through_three_points,op.project_point_to_plane|rels=|goals=angle_plane_plane,distance_planes,solid_volume",
+            "canonical_method_signature_v2": "dihedral_linear_rays_at_edge|aux=6|roles=cdbe69e2|dag=faa2a4544a3334f3|goals=angle_plane_plane,distance_planes,solid_volume",
+            "equivalence_v2_vs_plan1": "PRIMARY",
+            "operator_lineage": [
+              "op.plane_through_three_points(a=A,b=B,c=C)",
+              "op.project_point_to_plane(plane=mp_target_1,point=A')",
+              "op.plane_through_three_points(a=A',b=B,c=F)",
+              "op.intersect_planes(plane1=aux_pl_1,plane2=mp_target_1)",
+              "op.construct_dihedral_linear_angle(edge=delta_inter,plane1=aux_pl_1,plane2=mp_target_1)",
+              "op.plane_through_three_points(a=A',b=B',c=C')"
+            ],
+            "step_dependencies": [
+              {
+                "node_id": "n_step_1_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "A",
+                  "B",
+                  "C"
+                ],
+                "outputs": [
+                  "mp_target_1"
+                ]
+              },
+              {
+                "node_id": "n_step_2_1_project_point_to_plane",
+                "op": "op.project_point_to_plane",
+                "inputs": [
+                  "A'",
+                  "mp_target_1"
+                ],
+                "outputs": [
+                  "H_A'",
+                  "seg_A'_H",
+                  "ln_A'_H"
+                ]
+              },
+              {
+                "node_id": "n_step_3_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "A'",
+                  "B",
+                  "F"
+                ],
+                "outputs": [
+                  "aux_pl_1"
+                ]
+              },
+              {
+                "node_id": "n_step_4_0_intersect_planes",
+                "op": "op.intersect_planes",
+                "inputs": [
+                  "aux_pl_1",
+                  "mp_target_1"
+                ],
+                "outputs": [
+                  "delta_inter"
+                ]
+              },
+              {
+                "node_id": "n_step_5_0_construct_dihedral_linear_angle",
+                "op": "op.construct_dihedral_linear_angle",
+                "inputs": [
+                  "aux_pl_1",
+                  "mp_target_1",
+                  "delta_inter"
+                ],
+                "outputs": [
+                  "ray_p1",
+                  "ray_p2",
+                  "pl_dihedral"
+                ]
+              },
+              {
+                "node_id": "n_step_6_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "A'",
+                  "B'",
+                  "C'"
+                ],
+                "outputs": [
+                  "mp_target_2"
+                ]
+              },
+              {
+                "node_id": "n_goal_1_1",
+                "op": "goal.distance_planes",
+                "inputs": [
+                  "mp_target_1",
+                  "mp_target_2",
+                  "A'",
+                  "H_A'",
+                  "A",
+                  "B",
+                  "C",
+                  "B'",
+                  "C'"
+                ],
+                "outputs": [
+                  "kq_goal_1"
+                ]
+              },
+              {
+                "node_id": "n_goal_1_2",
+                "op": "goal.angle_plane_plane",
+                "inputs": [
+                  "mp_target_1",
+                  "aux_pl_1",
+                  "ray_p1",
+                  "ray_p2",
+                  "A'",
+                  "B",
+                  "F",
+                  "A",
+                  "C"
+                ],
+                "outputs": [
+                  "kq_goal_2"
+                ]
+              },
+              {
+                "node_id": "n_goal_1_3",
+                "op": "goal.solid_volume",
+                "inputs": [
+                  "A'",
+                  "mp_target_1",
+                  "H_A'",
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E",
+                  "F",
+                  "B'",
+                  "C'",
+                  "D'",
+                  "E'",
+                  "F'"
+                ],
+                "outputs": [
+                  "kq_goal_3"
+                ]
+              }
+            ],
+            "l0_l4_passed": true
+          },
+          {
+            "rank": 2,
+            "answers": {
+              "q1": "647a",
+              "q2": "cos²=343396/762005",
+              "q3": "2408773236a³"
+            },
+            "method_family": "dihedral_altitude_and_linear_rays",
+            "canonical_method_signature": "dihedral_altitude_and_linear_rays|aux=8|ops=op.construct_dihedral_linear_angle,op.intersect_planes,op.plane_through_three_points,op.plane_through_three_points,op.plane_through_three_points,op.project_point_to_line,op.project_point_to_plane|rels=|goals=angle_plane_plane,distance_planes,solid_volume",
+            "canonical_method_signature_v2": "dihedral_altitude_and_linear_rays|aux=8|roles=cdbe69e2|dag=5fead0d4a2ff3517|goals=angle_plane_plane,distance_planes,solid_volume",
+            "equivalence_v2_vs_plan1": "GENUINELY_DISTINCT_METHOD",
+            "operator_lineage": [
+              "op.plane_through_three_points(a=A,b=B,c=C)",
+              "op.project_point_to_plane(plane=mp_target_1,point=A')",
+              "op.plane_through_three_points(a=A',b=B,c=F)",
+              "op.intersect_planes(plane1=aux_pl_1,plane2=mp_target_1)",
+              "op.project_point_to_line(line=delta_inter,point=A')",
+              "op.line_through_points(a=A,b=A')",
+              "op.construct_dihedral_linear_angle(edge=delta_inter,plane1=aux_pl_1,plane2=mp_target_1,vertex=M_A'_edge)",
+              "op.plane_through_three_points(a=A',b=B',c=C')"
+            ],
+            "step_dependencies": [
+              {
+                "node_id": "n_step_1_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "A",
+                  "B",
+                  "C"
+                ],
+                "outputs": [
+                  "mp_target_1"
+                ]
+              },
+              {
+                "node_id": "n_step_2_1_project_point_to_plane",
+                "op": "op.project_point_to_plane",
+                "inputs": [
+                  "A'",
+                  "mp_target_1"
+                ],
+                "outputs": [
+                  "H_A'",
+                  "seg_A'_H",
+                  "ln_A'_H"
+                ]
+              },
+              {
+                "node_id": "n_step_3_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "A'",
+                  "B",
+                  "F"
+                ],
+                "outputs": [
+                  "aux_pl_1"
+                ]
+              },
+              {
+                "node_id": "n_step_4_0_intersect_planes",
+                "op": "op.intersect_planes",
+                "inputs": [
+                  "aux_pl_1",
+                  "mp_target_1"
+                ],
+                "outputs": [
+                  "delta_inter"
+                ]
+              },
+              {
+                "node_id": "n_step_5_1_project_point_to_line",
+                "op": "op.project_point_to_line",
+                "inputs": [
+                  "A'",
+                  "delta_inter"
+                ],
+                "outputs": [
+                  "M_A'_edge",
+                  "seg_A'_M_edge",
+                  "ln_A'_M_edge"
+                ]
+              },
+              {
+                "node_id": "n_step_7_0_construct_dihedral_linear_angle",
+                "op": "op.construct_dihedral_linear_angle",
+                "inputs": [
+                  "aux_pl_1",
+                  "mp_target_1",
+                  "delta_inter",
+                  "M_A'_edge"
+                ],
+                "outputs": [
+                  "ray_p2",
+                  "pl_dihedral"
+                ]
+              },
+              {
+                "node_id": "n_step_8_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "A'",
+                  "B'",
+                  "C'"
+                ],
+                "outputs": [
+                  "mp_target_2"
+                ]
+              },
+              {
+                "node_id": "n_goal_2_1",
+                "op": "goal.distance_planes",
+                "inputs": [
+                  "mp_target_1",
+                  "mp_target_2",
+                  "A'",
+                  "H_A'",
+                  "A",
+                  "B",
+                  "C",
+                  "B'",
+                  "C'"
+                ],
+                "outputs": [
+                  "kq_goal_1"
+                ]
+              },
+              {
+                "node_id": "n_goal_2_2",
+                "op": "goal.angle_plane_plane",
+                "inputs": [
+                  "mp_target_1",
+                  "aux_pl_1",
+                  "ln_A'_M_edge",
+                  "ray_p2",
+                  "A'",
+                  "B",
+                  "F",
+                  "A",
+                  "C"
+                ],
+                "outputs": [
+                  "kq_goal_2"
+                ]
+              },
+              {
+                "node_id": "n_goal_2_3",
+                "op": "goal.solid_volume",
+                "inputs": [
+                  "A'",
+                  "mp_target_1",
+                  "H_A'",
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E",
+                  "F",
+                  "B'",
+                  "C'",
+                  "D'",
+                  "E'",
+                  "F'"
+                ],
+                "outputs": [
+                  "kq_goal_3"
+                ]
+              }
+            ],
+            "l0_l4_passed": true
+          },
+          {
+            "rank": 3,
+            "answers": {
+              "q1": "647a",
+              "q2": "cos²=343396/762005",
+              "q3": "2408773236a³"
+            },
+            "method_family": "dihedral_altitude_and_linear_rays",
+            "canonical_method_signature": "dihedral_altitude_and_linear_rays|aux=8|ops=op.construct_dihedral_linear_angle,op.intersect_planes,op.plane_through_three_points,op.plane_through_three_points,op.plane_through_three_points,op.plane_through_three_points,op.project_point_to_line,op.project_point_to_plane|rels=|goals=angle_plane_plane,distance_planes,solid_volume",
+            "canonical_method_signature_v2": "dihedral_altitude_and_linear_rays|aux=8|roles=a3efab5c|dag=60019299715f9408|goals=angle_plane_plane,distance_planes,solid_volume",
+            "equivalence_v2_vs_plan1": "GENUINELY_DISTINCT_METHOD",
+            "operator_lineage": [
+              "op.plane_through_three_points(a=A,b=B,c=C)",
+              "op.project_point_to_plane(plane=mp_target_1,point=A')",
+              "op.plane_through_three_points(a=A',b=B,c=F)",
+              "op.intersect_planes(plane1=aux_pl_1,plane2=mp_target_1)",
+              "op.project_point_to_line(line=delta_inter,point=A')",
+              "op.plane_through_three_points(a=A,b=A',c=M_A'_edge)",
+              "op.construct_dihedral_linear_angle(edge=delta_inter,plane1=aux_pl_1,plane2=mp_target_1,vertex=M_A'_edge)",
+              "op.plane_through_three_points(a=A',b=B',c=C')"
+            ],
+            "step_dependencies": [
+              {
+                "node_id": "n_step_1_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "A",
+                  "B",
+                  "C"
+                ],
+                "outputs": [
+                  "mp_target_1"
+                ]
+              },
+              {
+                "node_id": "n_step_2_1_project_point_to_plane",
+                "op": "op.project_point_to_plane",
+                "inputs": [
+                  "A'",
+                  "mp_target_1"
+                ],
+                "outputs": [
+                  "H_A'",
+                  "seg_A'_H",
+                  "ln_A'_H"
+                ]
+              },
+              {
+                "node_id": "n_step_3_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "A'",
+                  "B",
+                  "F"
+                ],
+                "outputs": [
+                  "aux_pl_1"
+                ]
+              },
+              {
+                "node_id": "n_step_4_0_intersect_planes",
+                "op": "op.intersect_planes",
+                "inputs": [
+                  "aux_pl_1",
+                  "mp_target_1"
+                ],
+                "outputs": [
+                  "delta_inter"
+                ]
+              },
+              {
+                "node_id": "n_step_5_1_project_point_to_line",
+                "op": "op.project_point_to_line",
+                "inputs": [
+                  "A'",
+                  "delta_inter"
+                ],
+                "outputs": [
+                  "M_A'_edge",
+                  "seg_A'_M_edge",
+                  "ln_A'_M_edge"
+                ]
+              },
+              {
+                "node_id": "n_step_6_1_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "A",
+                  "A'",
+                  "M_A'_edge"
+                ],
+                "outputs": [
+                  "pl_orth_AA'M_A'_edge"
+                ]
+              },
+              {
+                "node_id": "n_step_7_0_construct_dihedral_linear_angle",
+                "op": "op.construct_dihedral_linear_angle",
+                "inputs": [
+                  "aux_pl_1",
+                  "mp_target_1",
+                  "delta_inter",
+                  "M_A'_edge"
+                ],
+                "outputs": [
+                  "ray_p2"
+                ]
+              },
+              {
+                "node_id": "n_step_8_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "A'",
+                  "B'",
+                  "C'"
+                ],
+                "outputs": [
+                  "mp_target_2"
+                ]
+              },
+              {
+                "node_id": "n_goal_3_1",
+                "op": "goal.distance_planes",
+                "inputs": [
+                  "mp_target_1",
+                  "mp_target_2",
+                  "A'",
+                  "H_A'",
+                  "A",
+                  "B",
+                  "C",
+                  "B'",
+                  "C'"
+                ],
+                "outputs": [
+                  "kq_goal_1"
+                ]
+              },
+              {
+                "node_id": "n_goal_3_2",
+                "op": "goal.angle_plane_plane",
+                "inputs": [
+                  "mp_target_1",
+                  "aux_pl_1",
+                  "ln_A'_M_edge",
+                  "ray_p2",
+                  "A'",
+                  "B",
+                  "F",
+                  "A",
+                  "C"
+                ],
+                "outputs": [
+                  "kq_goal_2"
+                ]
+              },
+              {
+                "node_id": "n_goal_3_3",
+                "op": "goal.solid_volume",
+                "inputs": [
+                  "A'",
+                  "mp_target_1",
+                  "H_A'",
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E",
+                  "F",
+                  "B'",
+                  "C'",
+                  "D'",
+                  "E'",
+                  "F'"
+                ],
+                "outputs": [
+                  "kq_goal_3"
+                ]
+              }
+            ],
+            "l0_l4_passed": true
+          }
+        ]
+      },
+      "search_and_resource_costs": {
+        "expanded_states": 36,
+        "first_plan_expanded_states": 7,
+        "candidate_operators_evaluated": 64,
+        "wall_ms": 225.362,
+        "exact_verify_ms": 0.0,
+        "ver_cache_hits": 0,
+        "ver_cache_misses": 0
+      }
+    },
+    {
+      "trace_category": "06_confidence_aware_fallback",
+      "description": "Calibrated Platt confidence gate on mixed H3 insphere case (abstain/fallback without losing solution)",
+      "case_id": "FIN_MIX_H3_00",
+      "stratum": "final_mixed_domain_gram_unseen",
+      "expected_positive": true,
+      "initial_verified_state": {
+        "points_count": 5,
+        "lines_count": 0,
+        "planes_count": 0,
+        "pending_count": 0,
+        "goals": [
+          {
+            "goal_kind": "inscribed_sphere_radius",
+            "operands": {
+              "solid": "S.ABCD",
+              "base": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ]
+            }
+          },
+          {
+            "goal_kind": "solid_volume",
+            "operands": {
+              "apex": "S",
+              "base": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ]
+            }
+          }
+        ]
+      },
+      "root_candidate_actions": [
+        {
+          "index": 0,
+          "operator_id": "op.inscribed_sphere_polyhedron",
+          "goal_kind": "inscribed_sphere_radius",
+          "origin": "DERIVED_OBJECT",
+          "policy_score": -43.8117
+        },
+        {
+          "index": 1,
+          "operator_id": "op.plane_through_three_points",
+          "goal_kind": "solid_volume",
+          "origin": "DERIVED_OBJECT",
+          "policy_score": -2.1453
+        }
+      ],
+      "decisions_and_telemetry": {
+        "engine_used": "optimized-deep-prereq",
+        "policy_id": "axo-amocl-unified_v5_rel98_linear@c2",
+        "stage_a_calls": 0,
+        "stage_b_calls": 0,
+        "skipped_calls": 3,
+        "confidence_mode": "calibrated_benefit",
+        "confidence_decisions": 0,
+        "confidence_accepted": 0,
+        "confidence_abstained": 0,
+        "used_fallback": false,
+        "certified_early_rejection": false,
+        "certified_rejection_reason": null,
+        "reuse_verified_proof_fragments": false
+      },
+      "goal_completion_and_exact_verification": {
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "all_valid_l0_l4_and_oracle": true,
+        "plans_returned": 1,
+        "plans": [
+          {
+            "rank": 1,
+            "answers": {
+              "q1": "1260a/19",
+              "q2": "4468800a³"
+            },
+            "method_family": "direct_projection_or_formula",
+            "canonical_method_signature": "direct_projection_or_formula|aux=3|ops=op.inscribed_sphere_polyhedron,op.plane_through_three_points,op.project_point_to_plane|rels=|goals=inscribed_sphere_radius,solid_volume",
+            "canonical_method_signature_v2": "direct_projection_or_formula|aux=3|roles=094a7f9a|dag=f23617afc74b54d4|goals=inscribed_sphere_radius,solid_volume",
+            "equivalence_v2_vs_plan1": "PRIMARY",
+            "operator_lineage": [
+              "op.inscribed_sphere_polyhedron(solid=solid_main)",
+              "op.plane_through_three_points(a=A,b=B,c=C)",
+              "op.project_point_to_plane(plane=mp_base,point=S)"
+            ],
+            "step_dependencies": [
+              {
+                "node_id": "n_step_1_0_inscribed_sphere_polyhedron",
+                "op": "op.inscribed_sphere_polyhedron",
+                "inputs": [
+                  "solid_main"
+                ],
+                "outputs": [
+                  "I_in",
+                  "sph_in"
+                ]
+              },
+              {
+                "node_id": "n_step_2_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "A",
+                  "B",
+                  "C"
+                ],
+                "outputs": [
+                  "mp_base"
+                ]
+              },
+              {
+                "node_id": "n_step_3_0_project_point_to_plane",
+                "op": "op.project_point_to_plane",
+                "inputs": [
+                  "S",
+                  "mp_base"
+                ],
+                "outputs": [
+                  "H_S",
+                  "seg_S_H",
+                  "ln_S_H"
+                ]
+              },
+              {
+                "node_id": "n_goal_1_1",
+                "op": "goal.inscribed_sphere_radius",
+                "inputs": [
+                  "I_in",
+                  "sph_in",
+                  "A",
+                  "B",
+                  "C",
+                  "D"
+                ],
+                "outputs": [
+                  "kq_goal_1"
+                ]
+              },
+              {
+                "node_id": "n_goal_1_2",
+                "op": "goal.solid_volume",
+                "inputs": [
+                  "S",
+                  "mp_base",
+                  "H_S",
+                  "A",
+                  "B",
+                  "C",
+                  "D"
+                ],
+                "outputs": [
+                  "kq_goal_2"
+                ]
+              }
+            ],
+            "l0_l4_passed": true
+          }
+        ]
+      },
+      "search_and_resource_costs": {
+        "expanded_states": 4,
+        "first_plan_expanded_states": 4,
+        "candidate_operators_evaluated": 3,
+        "wall_ms": 13.203,
+        "exact_verify_ms": 0.0,
+        "ver_cache_hits": 0,
+        "ver_cache_misses": 0
+      }
+    },
+    {
+      "trace_category": "07_mixed_domain_decision",
+      "description": "Gram-metric mixed-domain problem under safe_fallback vs noguard V6",
+      "case_id": "FIN_MIX_GRAM_00",
+      "stratum": "final_mixed_domain_gram_unseen",
+      "expected_positive": true,
+      "initial_verified_state": {
+        "points_count": 4,
+        "lines_count": 0,
+        "planes_count": 0,
+        "pending_count": 0,
+        "goals": [
+          {
+            "goal_kind": "distance_point_plane",
+            "operands": {
+              "point": "U",
+              "plane": [
+                "T",
+                "V",
+                "W"
+              ]
+            }
+          }
+        ]
+      },
+      "root_candidate_actions": [
+        {
+          "index": 0,
+          "operator_id": "op.plane_through_three_points",
+          "goal_kind": "distance_point_plane",
+          "origin": "DERIVED_OBJECT",
+          "policy_score": -0.1953
+        },
+        {
+          "index": 1,
+          "operator_id": "op.triangle_orthocenter",
+          "goal_kind": "distance_point_plane",
+          "origin": "AUXILIARY_CONSTRUCTION",
+          "policy_score": -3.6792
+        }
+      ],
+      "decisions_and_telemetry": {
+        "engine_used": "optimized-deep-prereq",
+        "policy_id": "axo-sgcci-sgcci_v6_compactrel107_linear@c2",
+        "stage_a_calls": 1,
+        "stage_b_calls": 0,
+        "skipped_calls": 2,
+        "confidence_mode": null,
+        "confidence_decisions": 0,
+        "confidence_accepted": 0,
+        "confidence_abstained": 0,
+        "used_fallback": false,
+        "certified_early_rejection": false,
+        "certified_rejection_reason": null,
+        "reuse_verified_proof_fragments": false
+      },
+      "goal_completion_and_exact_verification": {
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "all_valid_l0_l4_and_oracle": true,
+        "plans_returned": 1,
+        "plans": [
+          {
+            "rank": 1,
+            "answers": {
+              "q1": "513421a√52485646663/589726367"
+            },
+            "method_family": "direct_projection_or_formula",
+            "canonical_method_signature": "direct_projection_or_formula|aux=3|ops=op.plane_through_three_points,op.project_point_to_plane|rels=|goals=distance_point_plane",
+            "canonical_method_signature_v2": "direct_projection_or_formula|aux=3|roles=89eeaab0|dag=9834c1181d0eb8ea|goals=distance_point_plane",
+            "equivalence_v2_vs_plan1": "PRIMARY",
+            "operator_lineage": [
+              "op.plane_through_three_points(a=T,b=V,c=W)",
+              "op.project_point_to_plane(plane=mp_target,point=U)"
+            ],
+            "step_dependencies": [
+              {
+                "node_id": "n_step_1_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "T",
+                  "V",
+                  "W"
+                ],
+                "outputs": [
+                  "mp_target"
+                ]
+              },
+              {
+                "node_id": "n_step_2_0_project_point_to_plane",
+                "op": "op.project_point_to_plane",
+                "inputs": [
+                  "U",
+                  "mp_target"
+                ],
+                "outputs": [
+                  "H_U",
+                  "seg_U_H",
+                  "ln_U_H"
+                ]
+              },
+              {
+                "node_id": "n_goal_1",
+                "op": "goal.distance_point_plane",
+                "inputs": [
+                  "U",
+                  "mp_target",
+                  "H_U",
+                  "seg_U_H",
+                  "T",
+                  "V",
+                  "W"
+                ],
+                "outputs": [
+                  "kq_goal"
+                ]
+              }
+            ],
+            "l0_l4_passed": true
+          }
+        ]
+      },
+      "search_and_resource_costs": {
+        "expanded_states": 6,
+        "first_plan_expanded_states": 3,
+        "candidate_operators_evaluated": 6,
+        "wall_ms": 17.246,
+        "exact_verify_ms": 0.0,
+        "ver_cache_hits": 0,
+        "ver_cache_misses": 0
+      }
+    },
+    {
+      "trace_category": "08_stage_dependent_preference",
+      "description": "Multiplan search showing Stage-A discovery vs Stage-B continuation calls & G9 conditioning",
+      "case_id": "FIN_MPM_PYR_00",
+      "stratum": "final_multiplan_distinct_method",
+      "expected_positive": true,
+      "initial_verified_state": {
+        "points_count": 5,
+        "lines_count": 0,
+        "planes_count": 0,
+        "pending_count": 0,
+        "goals": [
+          {
+            "goal_kind": "distance_skew_lines",
+            "operands": {
+              "line1": [
+                "K",
+                "F"
+              ],
+              "line2": [
+                "E",
+                "G"
+              ]
+            }
+          }
+        ]
+      },
+      "root_candidate_actions": [
+        {
+          "index": 0,
+          "operator_id": "op.line_through_points",
+          "goal_kind": "distance_skew_lines",
+          "origin": "DERIVED_OBJECT",
+          "policy_score": 7.1108
+        },
+        {
+          "index": 1,
+          "operator_id": "op.line_through_points",
+          "goal_kind": "distance_skew_lines",
+          "origin": "DERIVED_OBJECT",
+          "policy_score": 13.4876
+        }
+      ],
+      "decisions_and_telemetry": {
+        "engine_used": "optimized-deep-prereq",
+        "policy_id": "axo-sgcci-sgcci_v6_compactrel107_linear@c2",
+        "stage_a_calls": 2,
+        "stage_b_calls": 2,
+        "skipped_calls": 1,
+        "confidence_mode": null,
+        "confidence_decisions": 0,
+        "confidence_accepted": 0,
+        "confidence_abstained": 0,
+        "used_fallback": false,
+        "certified_early_rejection": false,
+        "certified_rejection_reason": null,
+        "reuse_verified_proof_fragments": false
+      },
+      "goal_completion_and_exact_verification": {
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "all_valid_l0_l4_and_oracle": true,
+        "plans_returned": 3,
+        "plans": [
+          {
+            "rank": 1,
+            "answers": {
+              "q1": "17093327a√13497392643/13497392643"
+            },
+            "method_family": "skew_common_perpendicular_direct",
+            "canonical_method_signature": "skew_common_perpendicular_direct|aux=4|ops=op.common_perpendicular_skew_lines,op.line_through_points,op.line_through_points|rels=|goals=distance_skew_lines",
+            "canonical_method_signature_v2": "skew_common_perpendicular_direct|aux=4|roles=03ccbc66|dag=295372209fcdbc70|goals=distance_skew_lines",
+            "equivalence_v2_vs_plan1": "PRIMARY",
+            "operator_lineage": [
+              "op.line_through_points(a=E,b=G)",
+              "op.line_through_points(a=K,b=F)",
+              "op.common_perpendicular_skew_lines(line1=dt_target_1,line2=dt_target_2)"
+            ],
+            "step_dependencies": [
+              {
+                "node_id": "n_step_1_1_line_through_points",
+                "op": "op.line_through_points",
+                "inputs": [
+                  "E",
+                  "G"
+                ],
+                "outputs": [
+                  "dt_target_2"
+                ]
+              },
+              {
+                "node_id": "n_step_2_0_line_through_points",
+                "op": "op.line_through_points",
+                "inputs": [
+                  "K",
+                  "F"
+                ],
+                "outputs": [
+                  "dt_target_1"
+                ]
+              },
+              {
+                "node_id": "n_step_3_0_common_perpendicular_skew_lines",
+                "op": "op.common_perpendicular_skew_lines",
+                "inputs": [
+                  "dt_target_1",
+                  "dt_target_2"
+                ],
+                "outputs": [
+                  "P1_perp",
+                  "P2_perp",
+                  "seg_common_perp",
+                  "ln_common_perp"
+                ]
+              },
+              {
+                "node_id": "n_goal_1",
+                "op": "goal.distance_skew_lines",
+                "inputs": [
+                  "dt_target_1",
+                  "dt_target_2",
+                  "seg_common_perp",
+                  "K",
+                  "F",
+                  "E",
+                  "G"
+                ],
+                "outputs": [
+                  "kq_goal"
+                ]
+              }
+            ],
+            "l0_l4_passed": true
+          },
+          {
+            "rank": 2,
+            "answers": {
+              "q1": "17093327a√13497392643/13497392643"
+            },
+            "method_family": "parallel_two_lines_plane_section",
+            "canonical_method_signature": "parallel_two_lines_plane_section|aux=4|ops=op.line_through_points,op.line_through_points,op.plane_through_point_parallel_two_lines,op.project_point_to_plane|rels=|goals=distance_skew_lines",
+            "canonical_method_signature_v2": "parallel_two_lines_plane_section|aux=4|roles=03ccbc66|dag=3a08d53ce70eff2a|goals=distance_skew_lines",
+            "equivalence_v2_vs_plan1": "GENUINELY_DISTINCT_METHOD",
+            "operator_lineage": [
+              "op.line_through_points(a=E,b=G)",
+              "op.line_through_points(a=K,b=F)",
+              "op.plane_through_point_parallel_two_lines(line1=dt_target_1,line2=dt_target_2,point=E)",
+              "op.project_point_to_plane(plane=pl_p2l_E,point=F)"
+            ],
+            "step_dependencies": [
+              {
+                "node_id": "n_step_1_1_line_through_points",
+                "op": "op.line_through_points",
+                "inputs": [
+                  "E",
+                  "G"
+                ],
+                "outputs": [
+                  "dt_target_2"
+                ]
+              },
+              {
+                "node_id": "n_step_2_0_line_through_points",
+                "op": "op.line_through_points",
+                "inputs": [
+                  "K",
+                  "F"
+                ],
+                "outputs": [
+                  "dt_target_1"
+                ]
+              },
+              {
+                "node_id": "n_step_3_3_plane_through_point_parallel_two_lines",
+                "op": "op.plane_through_point_parallel_two_lines",
+                "inputs": [
+                  "E",
+                  "dt_target_1",
+                  "dt_target_2"
+                ],
+                "outputs": [
+                  "pl_p2l_E"
+                ]
+              },
+              {
+                "node_id": "n_step_4_1_project_point_to_plane",
+                "op": "op.project_point_to_plane",
+                "inputs": [
+                  "F",
+                  "pl_p2l_E"
+                ],
+                "outputs": [
+                  "H_F",
+                  "seg_F_H",
+                  "ln_F_H"
+                ]
+              },
+              {
+                "node_id": "n_goal_2",
+                "op": "goal.distance_skew_lines",
+                "inputs": [
+                  "dt_target_1",
+                  "dt_target_2",
+                  "pl_p2l_E",
+                  "F",
+                  "H_F",
+                  "K",
+                  "E",
+                  "G"
+                ],
+                "outputs": [
+                  "kq_goal"
+                ]
+              }
+            ],
+            "l0_l4_passed": true
+          },
+          {
+            "rank": 3,
+            "answers": {
+              "q1": "17093327a√13497392643/13497392643"
+            },
+            "method_family": "skew_parallel_plane_transfer",
+            "canonical_method_signature": "skew_parallel_plane_transfer|aux=4|ops=op.line_through_points,op.line_through_points,op.plane_through_line_parallel_line,op.project_point_to_plane|rels=|goals=distance_skew_lines",
+            "canonical_method_signature_v2": "skew_parallel_plane_transfer|aux=4|roles=03ccbc66|dag=b7b2ddac4eb7af44|goals=distance_skew_lines",
+            "equivalence_v2_vs_plan1": "GENUINELY_DISTINCT_METHOD",
+            "operator_lineage": [
+              "op.line_through_points(a=E,b=G)",
+              "op.line_through_points(a=K,b=F)",
+              "op.plane_through_line_parallel_line(host_line=dt_target_2,parallel_to_line=dt_target_1)",
+              "op.project_point_to_plane(plane=pl_par_skew_1,point=F)"
+            ],
+            "step_dependencies": [
+              {
+                "node_id": "n_step_1_1_line_through_points",
+                "op": "op.line_through_points",
+                "inputs": [
+                  "E",
+                  "G"
+                ],
+                "outputs": [
+                  "dt_target_2"
+                ]
+              },
+              {
+                "node_id": "n_step_2_0_line_through_points",
+                "op": "op.line_through_points",
+                "inputs": [
+                  "K",
+                  "F"
+                ],
+                "outputs": [
+                  "dt_target_1"
+                ]
+              },
+              {
+                "node_id": "n_step_3_1_plane_through_line_parallel_line",
+                "op": "op.plane_through_line_parallel_line",
+                "inputs": [
+                  "dt_target_2",
+                  "dt_target_1"
+                ],
+                "outputs": [
+                  "pl_par_skew_1"
+                ]
+              },
+              {
+                "node_id": "n_step_4_1_project_point_to_plane",
+                "op": "op.project_point_to_plane",
+                "inputs": [
+                  "F",
+                  "pl_par_skew_1"
+                ],
+                "outputs": [
+                  "H_F",
+                  "seg_F_H",
+                  "ln_F_H"
+                ]
+              },
+              {
+                "node_id": "n_goal_3",
+                "op": "goal.distance_skew_lines",
+                "inputs": [
+                  "dt_target_1",
+                  "dt_target_2",
+                  "pl_par_skew_1",
+                  "F",
+                  "H_F",
+                  "K",
+                  "E",
+                  "G"
+                ],
+                "outputs": [
+                  "kq_goal"
+                ]
+              }
+            ],
+            "l0_l4_passed": true
+          }
+        ]
+      },
+      "search_and_resource_costs": {
+        "expanded_states": 9,
+        "first_plan_expanded_states": 4,
+        "candidate_operators_evaluated": 14,
+        "wall_ms": 28.149,
+        "exact_verify_ms": 0.0,
+        "ver_cache_hits": 0,
+        "ver_cache_misses": 0
+      }
+    },
+    {
+      "trace_category": "09_alternative_method_discovery",
+      "description": "Multiple genuinely distinct mathematical methods verified via canonical_method_signature_v2",
+      "case_id": "FIN_MG_HEX_00",
+      "stratum": "final_multi_goal_shared_prereq",
+      "expected_positive": true,
+      "initial_verified_state": {
+        "points_count": 12,
+        "lines_count": 0,
+        "planes_count": 0,
+        "pending_count": 0,
+        "goals": [
+          {
+            "goal_kind": "distance_planes",
+            "operands": {
+              "plane1": [
+                "A",
+                "B",
+                "C"
+              ],
+              "plane2": [
+                "A'",
+                "B'",
+                "C'"
+              ]
+            }
+          },
+          {
+            "goal_kind": "angle_plane_plane",
+            "operands": {
+              "plane1": [
+                "A'",
+                "B",
+                "F"
+              ],
+              "plane2": [
+                "A",
+                "B",
+                "C"
+              ]
+            }
+          },
+          {
+            "goal_kind": "solid_volume",
+            "operands": {
+              "base": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F"
+              ],
+              "top_vertices": [
+                "A'",
+                "B'",
+                "C'",
+                "D'",
+                "E'",
+                "F'"
+              ]
+            }
+          }
+        ]
+      },
+      "root_candidate_actions": [
+        {
+          "index": 0,
+          "operator_id": "op.plane_through_three_points",
+          "goal_kind": "distance_planes",
+          "origin": "DERIVED_OBJECT",
+          "policy_score": 11.0297
+        },
+        {
+          "index": 1,
+          "operator_id": "op.plane_through_three_points",
+          "goal_kind": "distance_planes",
+          "origin": "DERIVED_OBJECT",
+          "policy_score": 11.0297
+        },
+        {
+          "index": 2,
+          "operator_id": "op.plane_through_three_points",
+          "goal_kind": "angle_plane_plane",
+          "origin": "DERIVED_OBJECT",
+          "policy_score": 11.0297
+        }
+      ],
+      "decisions_and_telemetry": {
+        "engine_used": "optimized-deep-prereq",
+        "policy_id": "axo-sgcci-sgcci_v6_compactrel107_linear@c2",
+        "stage_a_calls": 3,
+        "stage_b_calls": 4,
+        "skipped_calls": 7,
+        "confidence_mode": null,
+        "confidence_decisions": 0,
+        "confidence_accepted": 0,
+        "confidence_abstained": 0,
+        "used_fallback": false,
+        "certified_early_rejection": false,
+        "certified_rejection_reason": null,
+        "reuse_verified_proof_fragments": false
+      },
+      "goal_completion_and_exact_verification": {
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "all_valid_l0_l4_and_oracle": true,
+        "plans_returned": 3,
+        "plans": [
+          {
+            "rank": 1,
+            "answers": {
+              "q1": "613a",
+              "q2": "cos²=253009/628778",
+              "q3": "1861134204a³"
+            },
+            "method_family": "dihedral_linear_rays_at_edge",
+            "canonical_method_signature": "dihedral_linear_rays_at_edge|aux=3|ops=op.construct_dihedral_linear_angle,op.intersect_planes,op.plane_through_three_points,op.plane_through_three_points,op.plane_through_three_points,op.project_point_to_plane|rels=|goals=angle_plane_plane,distance_planes,solid_volume",
+            "canonical_method_signature_v2": "dihedral_linear_rays_at_edge|aux=3|roles=cdbe69e2|dag=2a849280fd2579ac|goals=angle_plane_plane,distance_planes,solid_volume",
+            "equivalence_v2_vs_plan1": "PRIMARY",
+            "operator_lineage": [
+              "op.plane_through_three_points(a=A,b=B,c=C)",
+              "op.project_point_to_plane(plane=mp_target_1,point=A')",
+              "op.plane_through_three_points(a=A',b=B,c=F)",
+              "op.intersect_planes(plane1=aux_pl_1,plane2=mp_target_1)",
+              "op.construct_dihedral_linear_angle(edge=delta_inter,plane1=aux_pl_1,plane2=mp_target_1)",
+              "op.plane_through_three_points(a=A',b=B',c=C')"
+            ],
+            "step_dependencies": [
+              {
+                "node_id": "n_step_1_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "A",
+                  "B",
+                  "C"
+                ],
+                "outputs": [
+                  "mp_target_1"
+                ]
+              },
+              {
+                "node_id": "n_step_2_1_project_point_to_plane",
+                "op": "op.project_point_to_plane",
+                "inputs": [
+                  "A'",
+                  "mp_target_1"
+                ],
+                "outputs": [
+                  "seg_A'_A",
+                  "ln_A'_A"
+                ]
+              },
+              {
+                "node_id": "n_step_3_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "A'",
+                  "B",
+                  "F"
+                ],
+                "outputs": [
+                  "aux_pl_1"
+                ]
+              },
+              {
+                "node_id": "n_step_4_0_intersect_planes",
+                "op": "op.intersect_planes",
+                "inputs": [
+                  "aux_pl_1",
+                  "mp_target_1"
+                ],
+                "outputs": [
+                  "delta_inter"
+                ]
+              },
+              {
+                "node_id": "n_step_5_0_construct_dihedral_linear_angle",
+                "op": "op.construct_dihedral_linear_angle",
+                "inputs": [
+                  "aux_pl_1",
+                  "mp_target_1",
+                  "delta_inter"
+                ],
+                "outputs": [
+                  "ray_p1",
+                  "ray_p2",
+                  "pl_dihedral"
+                ]
+              },
+              {
+                "node_id": "n_step_6_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "A'",
+                  "B'",
+                  "C'"
+                ],
+                "outputs": [
+                  "mp_target_2"
+                ]
+              },
+              {
+                "node_id": "n_goal_1_1",
+                "op": "goal.distance_planes",
+                "inputs": [
+                  "mp_target_1",
+                  "mp_target_2",
+                  "A'",
+                  "A",
+                  "B",
+                  "C",
+                  "B'",
+                  "C'"
+                ],
+                "outputs": [
+                  "kq_goal_1"
+                ]
+              },
+              {
+                "node_id": "n_goal_1_2",
+                "op": "goal.angle_plane_plane",
+                "inputs": [
+                  "mp_target_1",
+                  "aux_pl_1",
+                  "ray_p1",
+                  "ray_p2",
+                  "A'",
+                  "B",
+                  "F",
+                  "A",
+                  "C"
+                ],
+                "outputs": [
+                  "kq_goal_2"
+                ]
+              },
+              {
+                "node_id": "n_goal_1_3",
+                "op": "goal.solid_volume",
+                "inputs": [
+                  "A'",
+                  "mp_target_1",
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E",
+                  "F",
+                  "B'",
+                  "C'",
+                  "D'",
+                  "E'",
+                  "F'"
+                ],
+                "outputs": [
+                  "kq_goal_3"
+                ]
+              }
+            ],
+            "l0_l4_passed": true
+          },
+          {
+            "rank": 2,
+            "answers": {
+              "q1": "613a",
+              "q2": "cos²=253009/628778",
+              "q3": "1861134204a³"
+            },
+            "method_family": "dihedral_linear_rays_at_edge",
+            "canonical_method_signature": "dihedral_linear_rays_at_edge|aux=5|ops=op.construct_dihedral_linear_angle,op.intersect_planes,op.plane_through_three_points,op.plane_through_three_points,op.plane_through_three_points,op.project_point_to_plane|rels=|goals=angle_plane_plane,distance_planes,solid_volume",
+            "canonical_method_signature_v2": "dihedral_linear_rays_at_edge|aux=5|roles=ebae64f2|dag=87f5f404360594da|goals=angle_plane_plane,distance_planes,solid_volume",
+            "equivalence_v2_vs_plan1": "GENUINELY_DISTINCT_METHOD",
+            "operator_lineage": [
+              "op.plane_through_three_points(a=A,b=B,c=C)",
+              "op.plane_through_three_points(a=A',b=B',c=C')",
+              "op.project_point_to_plane(plane=mp_target_1,point=B')",
+              "op.plane_through_three_points(a=A',b=B,c=F)",
+              "op.intersect_planes(plane1=aux_pl_1,plane2=mp_target_1)",
+              "op.construct_dihedral_linear_angle(edge=delta_inter,plane1=aux_pl_1,plane2=mp_target_1)"
+            ],
+            "step_dependencies": [
+              {
+                "node_id": "n_step_1_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "A",
+                  "B",
+                  "C"
+                ],
+                "outputs": [
+                  "mp_target_1"
+                ]
+              },
+              {
+                "node_id": "n_step_2_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "A'",
+                  "B'",
+                  "C'"
+                ],
+                "outputs": [
+                  "mp_target_2"
+                ]
+              },
+              {
+                "node_id": "n_step_3_4_project_point_to_plane",
+                "op": "op.project_point_to_plane",
+                "inputs": [
+                  "B'",
+                  "mp_target_1"
+                ],
+                "outputs": [
+                  "seg_B'_H",
+                  "ln_B'_H"
+                ]
+              },
+              {
+                "node_id": "n_step_4_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "A'",
+                  "B",
+                  "F"
+                ],
+                "outputs": [
+                  "aux_pl_1"
+                ]
+              },
+              {
+                "node_id": "n_step_5_0_intersect_planes",
+                "op": "op.intersect_planes",
+                "inputs": [
+                  "aux_pl_1",
+                  "mp_target_1"
+                ],
+                "outputs": [
+                  "delta_inter"
+                ]
+              },
+              {
+                "node_id": "n_step_6_0_construct_dihedral_linear_angle",
+                "op": "op.construct_dihedral_linear_angle",
+                "inputs": [
+                  "aux_pl_1",
+                  "mp_target_1",
+                  "delta_inter"
+                ],
+                "outputs": [
+                  "ray_p1",
+                  "ray_p2",
+                  "pl_dihedral"
+                ]
+              },
+              {
+                "node_id": "n_goal_2_1",
+                "op": "goal.distance_planes",
+                "inputs": [
+                  "mp_target_1",
+                  "mp_target_2",
+                  "B'",
+                  "B",
+                  "A",
+                  "C",
+                  "A'",
+                  "C'"
+                ],
+                "outputs": [
+                  "kq_goal_1"
+                ]
+              },
+              {
+                "node_id": "n_goal_2_2",
+                "op": "goal.angle_plane_plane",
+                "inputs": [
+                  "mp_target_1",
+                  "aux_pl_1",
+                  "ray_p1",
+                  "ray_p2",
+                  "A'",
+                  "B",
+                  "F",
+                  "A",
+                  "C"
+                ],
+                "outputs": [
+                  "kq_goal_2"
+                ]
+              },
+              {
+                "node_id": "n_goal_2_3",
+                "op": "goal.solid_volume",
+                "inputs": [
+                  "B'",
+                  "mp_target_1",
+                  "B",
+                  "A",
+                  "C",
+                  "D",
+                  "E",
+                  "F",
+                  "A'",
+                  "C'",
+                  "D'",
+                  "E'",
+                  "F'"
+                ],
+                "outputs": [
+                  "kq_goal_3"
+                ]
+              }
+            ],
+            "l0_l4_passed": true
+          },
+          {
+            "rank": 3,
+            "answers": {
+              "q1": "613a",
+              "q2": "cos²=253009/628778",
+              "q3": "1861134204a³"
+            },
+            "method_family": "dihedral_altitude_and_linear_rays",
+            "canonical_method_signature": "dihedral_altitude_and_linear_rays|aux=7|ops=op.construct_dihedral_linear_angle,op.intersect_planes,op.plane_through_three_points,op.plane_through_three_points,op.plane_through_three_points,op.project_point_to_line,op.project_point_to_plane|rels=|goals=angle_plane_plane,distance_planes,solid_volume",
+            "canonical_method_signature_v2": "dihedral_altitude_and_linear_rays|aux=7|roles=ebae64f2|dag=de0c1b61f7a4b608|goals=angle_plane_plane,distance_planes,solid_volume",
+            "equivalence_v2_vs_plan1": "GENUINELY_DISTINCT_METHOD",
+            "operator_lineage": [
+              "op.plane_through_three_points(a=A,b=B,c=C)",
+              "op.plane_through_three_points(a=A',b=B',c=C')",
+              "op.project_point_to_plane(plane=mp_target_1,point=B')",
+              "op.plane_through_three_points(a=A',b=B,c=F)",
+              "op.intersect_planes(plane1=aux_pl_1,plane2=mp_target_1)",
+              "op.project_point_to_line(line=delta_inter,point=A')",
+              "op.construct_dihedral_linear_angle(edge=delta_inter,plane1=aux_pl_1,plane2=mp_target_1,vertex=M_A'_edge)"
+            ],
+            "step_dependencies": [
+              {
+                "node_id": "n_step_1_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "A",
+                  "B",
+                  "C"
+                ],
+                "outputs": [
+                  "mp_target_1"
+                ]
+              },
+              {
+                "node_id": "n_step_2_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "A'",
+                  "B'",
+                  "C'"
+                ],
+                "outputs": [
+                  "mp_target_2"
+                ]
+              },
+              {
+                "node_id": "n_step_3_4_project_point_to_plane",
+                "op": "op.project_point_to_plane",
+                "inputs": [
+                  "B'",
+                  "mp_target_1"
+                ],
+                "outputs": [
+                  "seg_B'_H",
+                  "ln_B'_H"
+                ]
+              },
+              {
+                "node_id": "n_step_4_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "A'",
+                  "B",
+                  "F"
+                ],
+                "outputs": [
+                  "aux_pl_1"
+                ]
+              },
+              {
+                "node_id": "n_step_5_0_intersect_planes",
+                "op": "op.intersect_planes",
+                "inputs": [
+                  "aux_pl_1",
+                  "mp_target_1"
+                ],
+                "outputs": [
+                  "delta_inter"
+                ]
+              },
+              {
+                "node_id": "n_step_6_1_project_point_to_line",
+                "op": "op.project_point_to_line",
+                "inputs": [
+                  "A'",
+                  "delta_inter"
+                ],
+                "outputs": [
+                  "M_A'_edge",
+                  "seg_A'_M_edge",
+                  "ln_A'_M_edge"
+                ]
+              },
+              {
+                "node_id": "n_step_7_0_construct_dihedral_linear_angle",
+                "op": "op.construct_dihedral_linear_angle",
+                "inputs": [
+                  "aux_pl_1",
+                  "mp_target_1",
+                  "delta_inter",
+                  "M_A'_edge"
+                ],
+                "outputs": [
+                  "ray_p2",
+                  "pl_dihedral"
+                ]
+              },
+              {
+                "node_id": "n_goal_3_1",
+                "op": "goal.distance_planes",
+                "inputs": [
+                  "mp_target_1",
+                  "mp_target_2",
+                  "B'",
+                  "B",
+                  "A",
+                  "C",
+                  "A'",
+                  "C'"
+                ],
+                "outputs": [
+                  "kq_goal_1"
+                ]
+              },
+              {
+                "node_id": "n_goal_3_2",
+                "op": "goal.angle_plane_plane",
+                "inputs": [
+                  "mp_target_1",
+                  "aux_pl_1",
+                  "ln_A'_M_edge",
+                  "ray_p2",
+                  "A'",
+                  "B",
+                  "F",
+                  "A",
+                  "C"
+                ],
+                "outputs": [
+                  "kq_goal_2"
+                ]
+              },
+              {
+                "node_id": "n_goal_3_3",
+                "op": "goal.solid_volume",
+                "inputs": [
+                  "B'",
+                  "mp_target_1",
+                  "B",
+                  "A",
+                  "C",
+                  "D",
+                  "E",
+                  "F",
+                  "A'",
+                  "C'",
+                  "D'",
+                  "E'",
+                  "F'"
+                ],
+                "outputs": [
+                  "kq_goal_3"
+                ]
+              }
+            ],
+            "l0_l4_passed": true
+          }
+        ]
+      },
+      "search_and_resource_costs": {
+        "expanded_states": 19,
+        "first_plan_expanded_states": 7,
+        "candidate_operators_evaluated": 32,
+        "wall_ms": 102.515,
+        "exact_verify_ms": 0.0,
+        "ver_cache_hits": 0,
+        "ver_cache_misses": 0
+      }
+    },
+    {
+      "trace_category": "10_certified_early_refusal",
+      "description": "Depth-0 algebraic impossibility certification on deferred contradictory op (0 states expanded)",
+      "case_id": "FIN_NEG_UPEND_00",
+      "stratum": "final_negative_structural_controls",
+      "expected_positive": false,
+      "initial_verified_state": {
+        "points_count": 5,
+        "lines_count": 8,
+        "planes_count": 5,
+        "pending_count": 0,
+        "goals": [
+          {
+            "goal_kind": "distance_point_plane",
+            "operands": {
+              "point": "M",
+              "plane": [
+                "E",
+                "F",
+                "G"
+              ]
+            }
+          }
+        ]
+      },
+      "root_candidate_actions": [
+        {
+          "index": 0,
+          "operator_id": "op.midpoint_segment",
+          "goal_kind": "distance_point_plane",
+          "origin": "DERIVED_OBJECT",
+          "policy_score": null
+        }
+      ],
+      "decisions_and_telemetry": {
+        "engine_used": "optimized-deep-prereq-certified",
+        "policy_id": "M0_deterministic",
+        "stage_a_calls": 0,
+        "stage_b_calls": 0,
+        "skipped_calls": 0,
+        "confidence_mode": "off",
+        "confidence_decisions": 0,
+        "confidence_accepted": 0,
+        "confidence_abstained": 0,
+        "used_fallback": false,
+        "certified_early_rejection": true,
+        "certified_rejection_reason": null,
+        "reuse_verified_proof_fragments": false
+      },
+      "goal_completion_and_exact_verification": {
+        "status": "DEGENERATE_CONSTRUCTION",
+        "failure_code": "DEGENERATE_COLLINEAR_POINTS",
+        "all_valid_l0_l4_and_oracle": true,
+        "plans_returned": 0,
+        "plans": []
+      },
+      "search_and_resource_costs": {
+        "expanded_states": 0,
+        "first_plan_expanded_states": null,
+        "candidate_operators_evaluated": 0,
+        "wall_ms": 1.012,
+        "exact_verify_ms": 0.0,
+        "ver_cache_hits": 0,
+        "ver_cache_misses": 0
+      }
+    },
+    {
+      "trace_category": "11_deep_valid_construction",
+      "description": "Near-boundary chained pending valid control solving with 0 false refusal under certified engine",
+      "case_id": "FIN_NB_PEND_00",
+      "stratum": "final_near_boundary_valid_controls",
+      "expected_positive": true,
+      "initial_verified_state": {
+        "points_count": 5,
+        "lines_count": 8,
+        "planes_count": 5,
+        "pending_count": 0,
+        "goals": [
+          {
+            "goal_kind": "distance_point_plane",
+            "operands": {
+              "point": "E",
+              "plane": [
+                "K",
+                "F",
+                "G"
+              ]
+            }
+          }
+        ]
+      },
+      "root_candidate_actions": [
+        {
+          "index": 0,
+          "operator_id": "op.midpoint_segment",
+          "goal_kind": "distance_point_plane",
+          "origin": "DERIVED_OBJECT",
+          "policy_score": null
+        }
+      ],
+      "decisions_and_telemetry": {
+        "engine_used": "optimized-deep-prereq-certified",
+        "policy_id": "M0_deterministic",
+        "stage_a_calls": 0,
+        "stage_b_calls": 0,
+        "skipped_calls": 0,
+        "confidence_mode": "off",
+        "confidence_decisions": 0,
+        "confidence_accepted": 0,
+        "confidence_abstained": 0,
+        "used_fallback": false,
+        "certified_early_rejection": false,
+        "certified_rejection_reason": null,
+        "reuse_verified_proof_fragments": false
+      },
+      "goal_completion_and_exact_verification": {
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "all_valid_l0_l4_and_oracle": true,
+        "plans_returned": 2,
+        "plans": [
+          {
+            "rank": 1,
+            "answers": {
+              "q1": "40363a√82490/82490"
+            },
+            "method_family": "direct_projection_or_formula",
+            "canonical_method_signature": "direct_projection_or_formula|aux=3|ops=op.project_point_to_plane|rels=|goals=distance_point_plane",
+            "canonical_method_signature_v2": "direct_projection_or_formula|aux=3|roles=ded2716e|dag=25ab253fd33ae62e|goals=distance_point_plane",
+            "equivalence_v2_vs_plan1": "PRIMARY",
+            "operator_lineage": [
+              "op.midpoint_segment(a=E,b=F)",
+              "op.midpoint_segment(a=M_EF,b=G)",
+              "op.project_point_to_plane(plane=mat_KFG,point=E)"
+            ],
+            "step_dependencies": [
+              {
+                "node_id": "n_step_3_0_project_point_to_plane",
+                "op": "op.project_point_to_plane",
+                "inputs": [
+                  "E",
+                  "mat_KFG"
+                ],
+                "outputs": [
+                  "H_E",
+                  "seg_E_H",
+                  "ln_E_H"
+                ]
+              },
+              {
+                "node_id": "n_goal_1",
+                "op": "goal.distance_point_plane",
+                "inputs": [
+                  "E",
+                  "mat_KFG",
+                  "H_E",
+                  "seg_E_H",
+                  "K",
+                  "F",
+                  "G"
+                ],
+                "outputs": [
+                  "kq_goal"
+                ]
+              }
+            ],
+            "l0_l4_passed": true
+          },
+          {
+            "rank": 2,
+            "answers": {
+              "q1": "40363a√82490/82490"
+            },
+            "method_family": "two_intersecting_lines_perp_plane",
+            "canonical_method_signature": "two_intersecting_lines_perp_plane|aux=3|ops=op.project_point_to_line|rels=op.deduce_line_perp_plane_two_lines|goals=distance_point_plane",
+            "canonical_method_signature_v2": "two_intersecting_lines_perp_plane|aux=3|roles=1fe514db|dag=dd19355e40838ba2|goals=distance_point_plane",
+            "equivalence_v2_vs_plan1": "GENUINELY_DISTINCT_METHOD",
+            "operator_lineage": [
+              "op.midpoint_segment(a=E,b=F)",
+              "op.midpoint_segment(a=M_EF,b=G)",
+              "op.project_point_to_line(line=line_FG,point=E)",
+              "op.deduce_line_perp_plane_two_lines(line=line_FG,planar_line1=line_EF,planar_line2=line_KE,plane=mat_KEF)",
+              "op.project_point_to_line(line=line_KF,point=E)",
+              "op.deduce_line_perp_plane_two_lines(anchor_on_plane=K_alt_E,line=ln_E_K,planar_line1=line_FG,planar_line2=line_KF,plane=mat_KFG)"
+            ],
+            "step_dependencies": [
+              {
+                "node_id": "n_step_4_1_deduce_line_perp_plane_two_lines",
+                "op": "op.deduce_line_perp_plane_two_lines",
+                "inputs": [
+                  "line_FG",
+                  "line_EF",
+                  "line_KE",
+                  "mat_KEF"
+                ],
+                "outputs": []
+              },
+              {
+                "node_id": "n_step_5_1_project_point_to_line",
+                "op": "op.project_point_to_line",
+                "inputs": [
+                  "E",
+                  "line_KF"
+                ],
+                "outputs": [
+                  "K_alt_E",
+                  "seg_E_K",
+                  "ln_E_K"
+                ]
+              },
+              {
+                "node_id": "n_step_6_0_deduce_line_perp_plane_two_lines",
+                "op": "op.deduce_line_perp_plane_two_lines",
+                "inputs": [
+                  "ln_E_K",
+                  "line_FG",
+                  "line_KF",
+                  "mat_KFG",
+                  "K_alt_E"
+                ],
+                "outputs": []
+              },
+              {
+                "node_id": "n_goal_2",
+                "op": "goal.distance_point_plane",
+                "inputs": [
+                  "E",
+                  "mat_KFG",
+                  "K_alt_E",
+                  "seg_E_K",
+                  "K",
+                  "F",
+                  "G"
+                ],
+                "outputs": [
+                  "kq_goal"
+                ]
+              }
+            ],
+            "l0_l4_passed": true
+          }
+        ]
+      },
+      "search_and_resource_costs": {
+        "expanded_states": 10,
+        "first_plan_expanded_states": 4,
+        "candidate_operators_evaluated": 9,
+        "wall_ms": 23.873,
+        "exact_verify_ms": 0.0,
+        "ver_cache_hits": 0,
+        "ver_cache_misses": 0
+      }
+    },
+    {
+      "trace_category": "12_verified_proof_reuse",
+      "description": "Ephemeral VerificationReplayCache L2 replay across multi-goal search plans",
+      "case_id": "FIN_MG_HEX_00",
+      "stratum": "final_multi_goal_shared_prereq",
+      "expected_positive": true,
+      "initial_verified_state": {
+        "points_count": 12,
+        "lines_count": 0,
+        "planes_count": 0,
+        "pending_count": 0,
+        "goals": [
+          {
+            "goal_kind": "distance_planes",
+            "operands": {
+              "plane1": [
+                "A",
+                "B",
+                "C"
+              ],
+              "plane2": [
+                "A'",
+                "B'",
+                "C'"
+              ]
+            }
+          },
+          {
+            "goal_kind": "angle_plane_plane",
+            "operands": {
+              "plane1": [
+                "A'",
+                "B",
+                "F"
+              ],
+              "plane2": [
+                "A",
+                "B",
+                "C"
+              ]
+            }
+          },
+          {
+            "goal_kind": "solid_volume",
+            "operands": {
+              "base": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F"
+              ],
+              "top_vertices": [
+                "A'",
+                "B'",
+                "C'",
+                "D'",
+                "E'",
+                "F'"
+              ]
+            }
+          }
+        ]
+      },
+      "root_candidate_actions": [
+        {
+          "index": 0,
+          "operator_id": "op.plane_through_three_points",
+          "goal_kind": "distance_planes",
+          "origin": "DERIVED_OBJECT",
+          "policy_score": null
+        },
+        {
+          "index": 1,
+          "operator_id": "op.plane_through_three_points",
+          "goal_kind": "distance_planes",
+          "origin": "DERIVED_OBJECT",
+          "policy_score": null
+        },
+        {
+          "index": 2,
+          "operator_id": "op.plane_through_three_points",
+          "goal_kind": "angle_plane_plane",
+          "origin": "DERIVED_OBJECT",
+          "policy_score": null
+        }
+      ],
+      "decisions_and_telemetry": {
+        "engine_used": "optimized-deep-prereq-certified",
+        "policy_id": "M0_deterministic",
+        "stage_a_calls": 0,
+        "stage_b_calls": 0,
+        "skipped_calls": 0,
+        "confidence_mode": "off",
+        "confidence_decisions": 0,
+        "confidence_accepted": 0,
+        "confidence_abstained": 0,
+        "used_fallback": false,
+        "certified_early_rejection": false,
+        "certified_rejection_reason": null,
+        "reuse_verified_proof_fragments": true
+      },
+      "goal_completion_and_exact_verification": {
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "all_valid_l0_l4_and_oracle": true,
+        "plans_returned": 3,
+        "plans": [
+          {
+            "rank": 1,
+            "answers": {
+              "q1": "613a",
+              "q2": "cos²=253009/628778",
+              "q3": "1861134204a³"
+            },
+            "method_family": "dihedral_linear_rays_at_edge",
+            "canonical_method_signature": "dihedral_linear_rays_at_edge|aux=3|ops=op.construct_dihedral_linear_angle,op.intersect_planes,op.plane_through_three_points,op.plane_through_three_points,op.plane_through_three_points,op.project_point_to_plane|rels=|goals=angle_plane_plane,distance_planes,solid_volume",
+            "canonical_method_signature_v2": "dihedral_linear_rays_at_edge|aux=3|roles=cdbe69e2|dag=2a849280fd2579ac|goals=angle_plane_plane,distance_planes,solid_volume",
+            "equivalence_v2_vs_plan1": "PRIMARY",
+            "operator_lineage": [
+              "op.plane_through_three_points(a=A,b=B,c=C)",
+              "op.project_point_to_plane(plane=mp_target_1,point=A')",
+              "op.plane_through_three_points(a=A',b=B,c=F)",
+              "op.intersect_planes(plane1=aux_pl_1,plane2=mp_target_1)",
+              "op.construct_dihedral_linear_angle(edge=delta_inter,plane1=aux_pl_1,plane2=mp_target_1)",
+              "op.plane_through_three_points(a=A',b=B',c=C')"
+            ],
+            "step_dependencies": [
+              {
+                "node_id": "n_step_1_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "A",
+                  "B",
+                  "C"
+                ],
+                "outputs": [
+                  "mp_target_1"
+                ]
+              },
+              {
+                "node_id": "n_step_2_0_project_point_to_plane",
+                "op": "op.project_point_to_plane",
+                "inputs": [
+                  "A'",
+                  "mp_target_1"
+                ],
+                "outputs": [
+                  "seg_A'_A",
+                  "ln_A'_A"
+                ]
+              },
+              {
+                "node_id": "n_step_3_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "A'",
+                  "B",
+                  "F"
+                ],
+                "outputs": [
+                  "aux_pl_1"
+                ]
+              },
+              {
+                "node_id": "n_step_4_0_intersect_planes",
+                "op": "op.intersect_planes",
+                "inputs": [
+                  "aux_pl_1",
+                  "mp_target_1"
+                ],
+                "outputs": [
+                  "delta_inter"
+                ]
+              },
+              {
+                "node_id": "n_step_5_0_construct_dihedral_linear_angle",
+                "op": "op.construct_dihedral_linear_angle",
+                "inputs": [
+                  "aux_pl_1",
+                  "mp_target_1",
+                  "delta_inter"
+                ],
+                "outputs": [
+                  "ray_p1",
+                  "ray_p2",
+                  "pl_dihedral"
+                ]
+              },
+              {
+                "node_id": "n_step_6_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "A'",
+                  "B'",
+                  "C'"
+                ],
+                "outputs": [
+                  "mp_target_2"
+                ]
+              },
+              {
+                "node_id": "n_goal_1_1",
+                "op": "goal.distance_planes",
+                "inputs": [
+                  "mp_target_1",
+                  "mp_target_2",
+                  "A'",
+                  "A",
+                  "B",
+                  "C",
+                  "B'",
+                  "C'"
+                ],
+                "outputs": [
+                  "kq_goal_1"
+                ]
+              },
+              {
+                "node_id": "n_goal_1_2",
+                "op": "goal.angle_plane_plane",
+                "inputs": [
+                  "mp_target_1",
+                  "aux_pl_1",
+                  "ray_p1",
+                  "ray_p2",
+                  "A'",
+                  "B",
+                  "F",
+                  "A",
+                  "C"
+                ],
+                "outputs": [
+                  "kq_goal_2"
+                ]
+              },
+              {
+                "node_id": "n_goal_1_3",
+                "op": "goal.solid_volume",
+                "inputs": [
+                  "A'",
+                  "mp_target_1",
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E",
+                  "F",
+                  "B'",
+                  "C'",
+                  "D'",
+                  "E'",
+                  "F'"
+                ],
+                "outputs": [
+                  "kq_goal_3"
+                ]
+              }
+            ],
+            "l0_l4_passed": true
+          },
+          {
+            "rank": 2,
+            "answers": {
+              "q1": "613a",
+              "q2": "cos²=253009/628778",
+              "q3": "1861134204a³"
+            },
+            "method_family": "dihedral_linear_rays_at_edge",
+            "canonical_method_signature": "dihedral_linear_rays_at_edge|aux=5|ops=op.construct_dihedral_linear_angle,op.intersect_planes,op.plane_through_three_points,op.plane_through_three_points,op.plane_through_three_points,op.project_point_to_plane|rels=|goals=angle_plane_plane,distance_planes,solid_volume",
+            "canonical_method_signature_v2": "dihedral_linear_rays_at_edge|aux=5|roles=ebae64f2|dag=87f5f404360594da|goals=angle_plane_plane,distance_planes,solid_volume",
+            "equivalence_v2_vs_plan1": "GENUINELY_DISTINCT_METHOD",
+            "operator_lineage": [
+              "op.plane_through_three_points(a=A,b=B,c=C)",
+              "op.plane_through_three_points(a=A',b=B',c=C')",
+              "op.project_point_to_plane(plane=mp_target_1,point=B')",
+              "op.plane_through_three_points(a=A',b=B,c=F)",
+              "op.intersect_planes(plane1=aux_pl_1,plane2=mp_target_1)",
+              "op.construct_dihedral_linear_angle(edge=delta_inter,plane1=aux_pl_1,plane2=mp_target_1)"
+            ],
+            "step_dependencies": [
+              {
+                "node_id": "n_step_1_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "A",
+                  "B",
+                  "C"
+                ],
+                "outputs": [
+                  "mp_target_1"
+                ]
+              },
+              {
+                "node_id": "n_step_2_1_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "A'",
+                  "B'",
+                  "C'"
+                ],
+                "outputs": [
+                  "mp_target_2"
+                ]
+              },
+              {
+                "node_id": "n_step_3_4_project_point_to_plane",
+                "op": "op.project_point_to_plane",
+                "inputs": [
+                  "B'",
+                  "mp_target_1"
+                ],
+                "outputs": [
+                  "seg_B'_H",
+                  "ln_B'_H"
+                ]
+              },
+              {
+                "node_id": "n_step_4_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "A'",
+                  "B",
+                  "F"
+                ],
+                "outputs": [
+                  "aux_pl_1"
+                ]
+              },
+              {
+                "node_id": "n_step_5_0_intersect_planes",
+                "op": "op.intersect_planes",
+                "inputs": [
+                  "aux_pl_1",
+                  "mp_target_1"
+                ],
+                "outputs": [
+                  "delta_inter"
+                ]
+              },
+              {
+                "node_id": "n_step_6_0_construct_dihedral_linear_angle",
+                "op": "op.construct_dihedral_linear_angle",
+                "inputs": [
+                  "aux_pl_1",
+                  "mp_target_1",
+                  "delta_inter"
+                ],
+                "outputs": [
+                  "ray_p1",
+                  "ray_p2",
+                  "pl_dihedral"
+                ]
+              },
+              {
+                "node_id": "n_goal_2_1",
+                "op": "goal.distance_planes",
+                "inputs": [
+                  "mp_target_1",
+                  "mp_target_2",
+                  "B'",
+                  "B",
+                  "A",
+                  "C",
+                  "A'",
+                  "C'"
+                ],
+                "outputs": [
+                  "kq_goal_1"
+                ]
+              },
+              {
+                "node_id": "n_goal_2_2",
+                "op": "goal.angle_plane_plane",
+                "inputs": [
+                  "mp_target_1",
+                  "aux_pl_1",
+                  "ray_p1",
+                  "ray_p2",
+                  "A'",
+                  "B",
+                  "F",
+                  "A",
+                  "C"
+                ],
+                "outputs": [
+                  "kq_goal_2"
+                ]
+              },
+              {
+                "node_id": "n_goal_2_3",
+                "op": "goal.solid_volume",
+                "inputs": [
+                  "B'",
+                  "mp_target_1",
+                  "B",
+                  "A",
+                  "C",
+                  "D",
+                  "E",
+                  "F",
+                  "A'",
+                  "C'",
+                  "D'",
+                  "E'",
+                  "F'"
+                ],
+                "outputs": [
+                  "kq_goal_3"
+                ]
+              }
+            ],
+            "l0_l4_passed": true
+          },
+          {
+            "rank": 3,
+            "answers": {
+              "q1": "613a",
+              "q2": "cos²=253009/628778",
+              "q3": "1861134204a³"
+            },
+            "method_family": "dihedral_altitude_and_linear_rays",
+            "canonical_method_signature": "dihedral_altitude_and_linear_rays|aux=5|ops=op.construct_dihedral_linear_angle,op.intersect_planes,op.plane_through_three_points,op.plane_through_three_points,op.plane_through_three_points,op.project_point_to_line,op.project_point_to_plane|rels=|goals=angle_plane_plane,distance_planes,solid_volume",
+            "canonical_method_signature_v2": "dihedral_altitude_and_linear_rays|aux=5|roles=cdbe69e2|dag=5b5b5c8ea594f2ba|goals=angle_plane_plane,distance_planes,solid_volume",
+            "equivalence_v2_vs_plan1": "GENUINELY_DISTINCT_METHOD",
+            "operator_lineage": [
+              "op.plane_through_three_points(a=A,b=B,c=C)",
+              "op.project_point_to_plane(plane=mp_target_1,point=A')",
+              "op.plane_through_three_points(a=A',b=B,c=F)",
+              "op.intersect_planes(plane1=aux_pl_1,plane2=mp_target_1)",
+              "op.project_point_to_line(line=delta_inter,point=A')",
+              "op.construct_dihedral_linear_angle(edge=delta_inter,plane1=aux_pl_1,plane2=mp_target_1,vertex=M_A'_edge)",
+              "op.plane_through_three_points(a=A',b=B',c=C')"
+            ],
+            "step_dependencies": [
+              {
+                "node_id": "n_step_1_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "A",
+                  "B",
+                  "C"
+                ],
+                "outputs": [
+                  "mp_target_1"
+                ]
+              },
+              {
+                "node_id": "n_step_2_0_project_point_to_plane",
+                "op": "op.project_point_to_plane",
+                "inputs": [
+                  "A'",
+                  "mp_target_1"
+                ],
+                "outputs": [
+                  "seg_A'_A",
+                  "ln_A'_A"
+                ]
+              },
+              {
+                "node_id": "n_step_3_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "A'",
+                  "B",
+                  "F"
+                ],
+                "outputs": [
+                  "aux_pl_1"
+                ]
+              },
+              {
+                "node_id": "n_step_4_0_intersect_planes",
+                "op": "op.intersect_planes",
+                "inputs": [
+                  "aux_pl_1",
+                  "mp_target_1"
+                ],
+                "outputs": [
+                  "delta_inter"
+                ]
+              },
+              {
+                "node_id": "n_step_5_1_project_point_to_line",
+                "op": "op.project_point_to_line",
+                "inputs": [
+                  "A'",
+                  "delta_inter"
+                ],
+                "outputs": [
+                  "M_A'_edge",
+                  "seg_A'_M_edge",
+                  "ln_A'_M_edge"
+                ]
+              },
+              {
+                "node_id": "n_step_6_0_construct_dihedral_linear_angle",
+                "op": "op.construct_dihedral_linear_angle",
+                "inputs": [
+                  "aux_pl_1",
+                  "mp_target_1",
+                  "delta_inter",
+                  "M_A'_edge"
+                ],
+                "outputs": [
+                  "ray_p2",
+                  "pl_dihedral"
+                ]
+              },
+              {
+                "node_id": "n_step_7_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "A'",
+                  "B'",
+                  "C'"
+                ],
+                "outputs": [
+                  "mp_target_2"
+                ]
+              },
+              {
+                "node_id": "n_goal_3_1",
+                "op": "goal.distance_planes",
+                "inputs": [
+                  "mp_target_1",
+                  "mp_target_2",
+                  "A'",
+                  "A",
+                  "B",
+                  "C",
+                  "B'",
+                  "C'"
+                ],
+                "outputs": [
+                  "kq_goal_1"
+                ]
+              },
+              {
+                "node_id": "n_goal_3_2",
+                "op": "goal.angle_plane_plane",
+                "inputs": [
+                  "mp_target_1",
+                  "aux_pl_1",
+                  "ln_A'_M_edge",
+                  "ray_p2",
+                  "A'",
+                  "B",
+                  "F",
+                  "A",
+                  "C"
+                ],
+                "outputs": [
+                  "kq_goal_2"
+                ]
+              },
+              {
+                "node_id": "n_goal_3_3",
+                "op": "goal.solid_volume",
+                "inputs": [
+                  "A'",
+                  "mp_target_1",
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E",
+                  "F",
+                  "B'",
+                  "C'",
+                  "D'",
+                  "E'",
+                  "F'"
+                ],
+                "outputs": [
+                  "kq_goal_3"
+                ]
+              }
+            ],
+            "l0_l4_passed": true
+          }
+        ]
+      },
+      "search_and_resource_costs": {
+        "expanded_states": 30,
+        "first_plan_expanded_states": 14,
+        "candidate_operators_evaluated": 63,
+        "wall_ms": 135.363,
+        "exact_verify_ms": 0.0,
+        "ver_cache_hits": 50,
+        "ver_cache_misses": 12
+      }
+    },
+    {
+      "trace_category": "13_all_plan_replay",
+      "description": "Uncached L0-L4 + Scene3D + oracle independent replay across all returned plans",
+      "case_id": "FIN_MPM_PYR_00",
+      "stratum": "final_multiplan_distinct_method",
+      "expected_positive": true,
+      "initial_verified_state": {
+        "points_count": 5,
+        "lines_count": 0,
+        "planes_count": 0,
+        "pending_count": 0,
+        "goals": [
+          {
+            "goal_kind": "distance_skew_lines",
+            "operands": {
+              "line1": [
+                "K",
+                "F"
+              ],
+              "line2": [
+                "E",
+                "G"
+              ]
+            }
+          }
+        ]
+      },
+      "root_candidate_actions": [
+        {
+          "index": 0,
+          "operator_id": "op.line_through_points",
+          "goal_kind": "distance_skew_lines",
+          "origin": "DERIVED_OBJECT",
+          "policy_score": null
+        },
+        {
+          "index": 1,
+          "operator_id": "op.line_through_points",
+          "goal_kind": "distance_skew_lines",
+          "origin": "DERIVED_OBJECT",
+          "policy_score": null
+        }
+      ],
+      "decisions_and_telemetry": {
+        "engine_used": "optimized-deep-prereq-certified",
+        "policy_id": "M0_deterministic",
+        "stage_a_calls": 0,
+        "stage_b_calls": 0,
+        "skipped_calls": 0,
+        "confidence_mode": "off",
+        "confidence_decisions": 0,
+        "confidence_accepted": 0,
+        "confidence_abstained": 0,
+        "used_fallback": false,
+        "certified_early_rejection": false,
+        "certified_rejection_reason": null,
+        "reuse_verified_proof_fragments": false
+      },
+      "goal_completion_and_exact_verification": {
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "all_valid_l0_l4_and_oracle": true,
+        "plans_returned": 3,
+        "plans": [
+          {
+            "rank": 1,
+            "answers": {
+              "q1": "17093327a√13497392643/13497392643"
+            },
+            "method_family": "skew_common_perpendicular_direct",
+            "canonical_method_signature": "skew_common_perpendicular_direct|aux=4|ops=op.common_perpendicular_skew_lines,op.line_through_points,op.line_through_points|rels=|goals=distance_skew_lines",
+            "canonical_method_signature_v2": "skew_common_perpendicular_direct|aux=4|roles=03ccbc66|dag=295372209fcdbc70|goals=distance_skew_lines",
+            "equivalence_v2_vs_plan1": "PRIMARY",
+            "operator_lineage": [
+              "op.line_through_points(a=K,b=F)",
+              "op.line_through_points(a=E,b=G)",
+              "op.common_perpendicular_skew_lines(line1=dt_target_1,line2=dt_target_2)"
+            ],
+            "step_dependencies": [
+              {
+                "node_id": "n_step_1_0_line_through_points",
+                "op": "op.line_through_points",
+                "inputs": [
+                  "K",
+                  "F"
+                ],
+                "outputs": [
+                  "dt_target_1"
+                ]
+              },
+              {
+                "node_id": "n_step_2_0_line_through_points",
+                "op": "op.line_through_points",
+                "inputs": [
+                  "E",
+                  "G"
+                ],
+                "outputs": [
+                  "dt_target_2"
+                ]
+              },
+              {
+                "node_id": "n_step_3_0_common_perpendicular_skew_lines",
+                "op": "op.common_perpendicular_skew_lines",
+                "inputs": [
+                  "dt_target_1",
+                  "dt_target_2"
+                ],
+                "outputs": [
+                  "P1_perp",
+                  "P2_perp",
+                  "seg_common_perp",
+                  "ln_common_perp"
+                ]
+              },
+              {
+                "node_id": "n_goal_1",
+                "op": "goal.distance_skew_lines",
+                "inputs": [
+                  "dt_target_1",
+                  "dt_target_2",
+                  "seg_common_perp",
+                  "K",
+                  "F",
+                  "E",
+                  "G"
+                ],
+                "outputs": [
+                  "kq_goal"
+                ]
+              }
+            ],
+            "l0_l4_passed": true
+          },
+          {
+            "rank": 2,
+            "answers": {
+              "q1": "17093327a√13497392643/13497392643"
+            },
+            "method_family": "parallel_two_lines_plane_section",
+            "canonical_method_signature": "parallel_two_lines_plane_section|aux=4|ops=op.line_through_points,op.line_through_points,op.plane_through_point_parallel_two_lines,op.project_point_to_plane|rels=|goals=distance_skew_lines",
+            "canonical_method_signature_v2": "parallel_two_lines_plane_section|aux=4|roles=03ccbc66|dag=3a08d53ce70eff2a|goals=distance_skew_lines",
+            "equivalence_v2_vs_plan1": "GENUINELY_DISTINCT_METHOD",
+            "operator_lineage": [
+              "op.line_through_points(a=K,b=F)",
+              "op.line_through_points(a=E,b=G)",
+              "op.plane_through_point_parallel_two_lines(line1=dt_target_1,line2=dt_target_2,point=E)",
+              "op.project_point_to_plane(plane=pl_p2l_E,point=F)"
+            ],
+            "step_dependencies": [
+              {
+                "node_id": "n_step_1_0_line_through_points",
+                "op": "op.line_through_points",
+                "inputs": [
+                  "K",
+                  "F"
+                ],
+                "outputs": [
+                  "dt_target_1"
+                ]
+              },
+              {
+                "node_id": "n_step_2_0_line_through_points",
+                "op": "op.line_through_points",
+                "inputs": [
+                  "E",
+                  "G"
+                ],
+                "outputs": [
+                  "dt_target_2"
+                ]
+              },
+              {
+                "node_id": "n_step_3_3_plane_through_point_parallel_two_lines",
+                "op": "op.plane_through_point_parallel_two_lines",
+                "inputs": [
+                  "E",
+                  "dt_target_1",
+                  "dt_target_2"
+                ],
+                "outputs": [
+                  "pl_p2l_E"
+                ]
+              },
+              {
+                "node_id": "n_step_4_1_project_point_to_plane",
+                "op": "op.project_point_to_plane",
+                "inputs": [
+                  "F",
+                  "pl_p2l_E"
+                ],
+                "outputs": [
+                  "H_F",
+                  "seg_F_H",
+                  "ln_F_H"
+                ]
+              },
+              {
+                "node_id": "n_goal_2",
+                "op": "goal.distance_skew_lines",
+                "inputs": [
+                  "dt_target_1",
+                  "dt_target_2",
+                  "pl_p2l_E",
+                  "F",
+                  "H_F",
+                  "K",
+                  "E",
+                  "G"
+                ],
+                "outputs": [
+                  "kq_goal"
+                ]
+              }
+            ],
+            "l0_l4_passed": true
+          },
+          {
+            "rank": 3,
+            "answers": {
+              "q1": "17093327a√13497392643/13497392643"
+            },
+            "method_family": "skew_parallel_plane_transfer",
+            "canonical_method_signature": "skew_parallel_plane_transfer|aux=4|ops=op.line_through_points,op.line_through_points,op.plane_through_line_parallel_line,op.project_point_to_plane|rels=|goals=distance_skew_lines",
+            "canonical_method_signature_v2": "skew_parallel_plane_transfer|aux=4|roles=03ccbc66|dag=b7b2ddac4eb7af44|goals=distance_skew_lines",
+            "equivalence_v2_vs_plan1": "GENUINELY_DISTINCT_METHOD",
+            "operator_lineage": [
+              "op.line_through_points(a=K,b=F)",
+              "op.line_through_points(a=E,b=G)",
+              "op.plane_through_line_parallel_line(host_line=dt_target_2,parallel_to_line=dt_target_1)",
+              "op.project_point_to_plane(plane=pl_par_skew_1,point=F)"
+            ],
+            "step_dependencies": [
+              {
+                "node_id": "n_step_1_0_line_through_points",
+                "op": "op.line_through_points",
+                "inputs": [
+                  "K",
+                  "F"
+                ],
+                "outputs": [
+                  "dt_target_1"
+                ]
+              },
+              {
+                "node_id": "n_step_2_0_line_through_points",
+                "op": "op.line_through_points",
+                "inputs": [
+                  "E",
+                  "G"
+                ],
+                "outputs": [
+                  "dt_target_2"
+                ]
+              },
+              {
+                "node_id": "n_step_3_1_plane_through_line_parallel_line",
+                "op": "op.plane_through_line_parallel_line",
+                "inputs": [
+                  "dt_target_2",
+                  "dt_target_1"
+                ],
+                "outputs": [
+                  "pl_par_skew_1"
+                ]
+              },
+              {
+                "node_id": "n_step_4_1_project_point_to_plane",
+                "op": "op.project_point_to_plane",
+                "inputs": [
+                  "F",
+                  "pl_par_skew_1"
+                ],
+                "outputs": [
+                  "H_F",
+                  "seg_F_H",
+                  "ln_F_H"
+                ]
+              },
+              {
+                "node_id": "n_goal_3",
+                "op": "goal.distance_skew_lines",
+                "inputs": [
+                  "dt_target_1",
+                  "dt_target_2",
+                  "pl_par_skew_1",
+                  "F",
+                  "H_F",
+                  "K",
+                  "E",
+                  "G"
+                ],
+                "outputs": [
+                  "kq_goal"
+                ]
+              }
+            ],
+            "l0_l4_passed": true
+          }
+        ]
+      },
+      "search_and_resource_costs": {
+        "expanded_states": 12,
+        "first_plan_expanded_states": 8,
+        "candidate_operators_evaluated": 23,
+        "wall_ms": 24.893,
+        "exact_verify_ms": 0.0,
+        "ver_cache_hits": 0,
+        "ver_cache_misses": 0
+      }
+    },
+    {
+      "trace_category": "14_failed_research_hypothesis",
+      "description": "Overly aggressive calibrated abstention (threshold=0.98) reverts valid Stage-A guidance on unseen multiplan without improving zero-loss baseline (H3 negative result)",
+      "case_id": "FIN_MG_HEX_00",
+      "stratum": "final_multi_goal_shared_prereq",
+      "expected_positive": true,
+      "initial_verified_state": {
+        "points_count": 12,
+        "lines_count": 0,
+        "planes_count": 0,
+        "pending_count": 0,
+        "goals": [
+          {
+            "goal_kind": "distance_planes",
+            "operands": {
+              "plane1": [
+                "A",
+                "B",
+                "C"
+              ],
+              "plane2": [
+                "A'",
+                "B'",
+                "C'"
+              ]
+            }
+          },
+          {
+            "goal_kind": "angle_plane_plane",
+            "operands": {
+              "plane1": [
+                "A'",
+                "B",
+                "F"
+              ],
+              "plane2": [
+                "A",
+                "B",
+                "C"
+              ]
+            }
+          },
+          {
+            "goal_kind": "solid_volume",
+            "operands": {
+              "base": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F"
+              ],
+              "top_vertices": [
+                "A'",
+                "B'",
+                "C'",
+                "D'",
+                "E'",
+                "F'"
+              ]
+            }
+          }
+        ]
+      },
+      "root_candidate_actions": [
+        {
+          "index": 0,
+          "operator_id": "op.plane_through_three_points",
+          "goal_kind": "distance_planes",
+          "origin": "DERIVED_OBJECT",
+          "policy_score": -0.4172
+        },
+        {
+          "index": 1,
+          "operator_id": "op.plane_through_three_points",
+          "goal_kind": "distance_planes",
+          "origin": "DERIVED_OBJECT",
+          "policy_score": -0.4172
+        },
+        {
+          "index": 2,
+          "operator_id": "op.plane_through_three_points",
+          "goal_kind": "angle_plane_plane",
+          "origin": "DERIVED_OBJECT",
+          "policy_score": -0.4172
+        }
+      ],
+      "decisions_and_telemetry": {
+        "engine_used": "optimized-deep-prereq",
+        "policy_id": "axo-amocl-unified_v5_rel98_linear@c2",
+        "stage_a_calls": 2,
+        "stage_b_calls": 3,
+        "skipped_calls": 10,
+        "confidence_mode": "calibrated_benefit",
+        "confidence_decisions": 7,
+        "confidence_accepted": 5,
+        "confidence_abstained": 2,
+        "used_fallback": false,
+        "certified_early_rejection": false,
+        "certified_rejection_reason": null,
+        "reuse_verified_proof_fragments": false
+      },
+      "goal_completion_and_exact_verification": {
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "all_valid_l0_l4_and_oracle": true,
+        "plans_returned": 3,
+        "plans": [
+          {
+            "rank": 1,
+            "answers": {
+              "q1": "613a",
+              "q2": "cos²=253009/628778",
+              "q3": "1861134204a³"
+            },
+            "method_family": "dihedral_linear_rays_at_edge",
+            "canonical_method_signature": "dihedral_linear_rays_at_edge|aux=3|ops=op.construct_dihedral_linear_angle,op.intersect_planes,op.plane_through_three_points,op.plane_through_three_points,op.plane_through_three_points,op.project_point_to_plane|rels=|goals=angle_plane_plane,distance_planes,solid_volume",
+            "canonical_method_signature_v2": "dihedral_linear_rays_at_edge|aux=3|roles=cdbe69e2|dag=2a849280fd2579ac|goals=angle_plane_plane,distance_planes,solid_volume",
+            "equivalence_v2_vs_plan1": "PRIMARY",
+            "operator_lineage": [
+              "op.plane_through_three_points(a=A,b=B,c=C)",
+              "op.project_point_to_plane(plane=mp_target_1,point=A')",
+              "op.plane_through_three_points(a=A',b=B,c=F)",
+              "op.intersect_planes(plane1=aux_pl_1,plane2=mp_target_1)",
+              "op.construct_dihedral_linear_angle(edge=delta_inter,plane1=aux_pl_1,plane2=mp_target_1)",
+              "op.plane_through_three_points(a=A',b=B',c=C')"
+            ],
+            "step_dependencies": [
+              {
+                "node_id": "n_step_1_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "A",
+                  "B",
+                  "C"
+                ],
+                "outputs": [
+                  "mp_target_1"
+                ]
+              },
+              {
+                "node_id": "n_step_2_1_project_point_to_plane",
+                "op": "op.project_point_to_plane",
+                "inputs": [
+                  "A'",
+                  "mp_target_1"
+                ],
+                "outputs": [
+                  "seg_A'_A",
+                  "ln_A'_A"
+                ]
+              },
+              {
+                "node_id": "n_step_3_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "A'",
+                  "B",
+                  "F"
+                ],
+                "outputs": [
+                  "aux_pl_1"
+                ]
+              },
+              {
+                "node_id": "n_step_4_0_intersect_planes",
+                "op": "op.intersect_planes",
+                "inputs": [
+                  "aux_pl_1",
+                  "mp_target_1"
+                ],
+                "outputs": [
+                  "delta_inter"
+                ]
+              },
+              {
+                "node_id": "n_step_5_0_construct_dihedral_linear_angle",
+                "op": "op.construct_dihedral_linear_angle",
+                "inputs": [
+                  "aux_pl_1",
+                  "mp_target_1",
+                  "delta_inter"
+                ],
+                "outputs": [
+                  "ray_p1",
+                  "ray_p2",
+                  "pl_dihedral"
+                ]
+              },
+              {
+                "node_id": "n_step_6_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "A'",
+                  "B'",
+                  "C'"
+                ],
+                "outputs": [
+                  "mp_target_2"
+                ]
+              },
+              {
+                "node_id": "n_goal_1_1",
+                "op": "goal.distance_planes",
+                "inputs": [
+                  "mp_target_1",
+                  "mp_target_2",
+                  "A'",
+                  "A",
+                  "B",
+                  "C",
+                  "B'",
+                  "C'"
+                ],
+                "outputs": [
+                  "kq_goal_1"
+                ]
+              },
+              {
+                "node_id": "n_goal_1_2",
+                "op": "goal.angle_plane_plane",
+                "inputs": [
+                  "mp_target_1",
+                  "aux_pl_1",
+                  "ray_p1",
+                  "ray_p2",
+                  "A'",
+                  "B",
+                  "F",
+                  "A",
+                  "C"
+                ],
+                "outputs": [
+                  "kq_goal_2"
+                ]
+              },
+              {
+                "node_id": "n_goal_1_3",
+                "op": "goal.solid_volume",
+                "inputs": [
+                  "A'",
+                  "mp_target_1",
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E",
+                  "F",
+                  "B'",
+                  "C'",
+                  "D'",
+                  "E'",
+                  "F'"
+                ],
+                "outputs": [
+                  "kq_goal_3"
+                ]
+              }
+            ],
+            "l0_l4_passed": true
+          },
+          {
+            "rank": 2,
+            "answers": {
+              "q1": "613a",
+              "q2": "cos²=253009/628778",
+              "q3": "1861134204a³"
+            },
+            "method_family": "dihedral_linear_rays_at_edge",
+            "canonical_method_signature": "dihedral_linear_rays_at_edge|aux=5|ops=op.construct_dihedral_linear_angle,op.intersect_planes,op.plane_through_three_points,op.plane_through_three_points,op.plane_through_three_points,op.project_point_to_plane|rels=|goals=angle_plane_plane,distance_planes,solid_volume",
+            "canonical_method_signature_v2": "dihedral_linear_rays_at_edge|aux=5|roles=ebae64f2|dag=87f5f404360594da|goals=angle_plane_plane,distance_planes,solid_volume",
+            "equivalence_v2_vs_plan1": "GENUINELY_DISTINCT_METHOD",
+            "operator_lineage": [
+              "op.plane_through_three_points(a=A,b=B,c=C)",
+              "op.plane_through_three_points(a=A',b=B',c=C')",
+              "op.project_point_to_plane(plane=mp_target_1,point=B')",
+              "op.plane_through_three_points(a=A',b=B,c=F)",
+              "op.intersect_planes(plane1=aux_pl_1,plane2=mp_target_1)",
+              "op.construct_dihedral_linear_angle(edge=delta_inter,plane1=aux_pl_1,plane2=mp_target_1)"
+            ],
+            "step_dependencies": [
+              {
+                "node_id": "n_step_1_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "A",
+                  "B",
+                  "C"
+                ],
+                "outputs": [
+                  "mp_target_1"
+                ]
+              },
+              {
+                "node_id": "n_step_2_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "A'",
+                  "B'",
+                  "C'"
+                ],
+                "outputs": [
+                  "mp_target_2"
+                ]
+              },
+              {
+                "node_id": "n_step_3_4_project_point_to_plane",
+                "op": "op.project_point_to_plane",
+                "inputs": [
+                  "B'",
+                  "mp_target_1"
+                ],
+                "outputs": [
+                  "seg_B'_H",
+                  "ln_B'_H"
+                ]
+              },
+              {
+                "node_id": "n_step_4_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "A'",
+                  "B",
+                  "F"
+                ],
+                "outputs": [
+                  "aux_pl_1"
+                ]
+              },
+              {
+                "node_id": "n_step_5_0_intersect_planes",
+                "op": "op.intersect_planes",
+                "inputs": [
+                  "aux_pl_1",
+                  "mp_target_1"
+                ],
+                "outputs": [
+                  "delta_inter"
+                ]
+              },
+              {
+                "node_id": "n_step_6_0_construct_dihedral_linear_angle",
+                "op": "op.construct_dihedral_linear_angle",
+                "inputs": [
+                  "aux_pl_1",
+                  "mp_target_1",
+                  "delta_inter"
+                ],
+                "outputs": [
+                  "ray_p1",
+                  "ray_p2",
+                  "pl_dihedral"
+                ]
+              },
+              {
+                "node_id": "n_goal_3_1",
+                "op": "goal.distance_planes",
+                "inputs": [
+                  "mp_target_1",
+                  "mp_target_2",
+                  "B'",
+                  "B",
+                  "A",
+                  "C",
+                  "A'",
+                  "C'"
+                ],
+                "outputs": [
+                  "kq_goal_1"
+                ]
+              },
+              {
+                "node_id": "n_goal_3_2",
+                "op": "goal.angle_plane_plane",
+                "inputs": [
+                  "mp_target_1",
+                  "aux_pl_1",
+                  "ray_p1",
+                  "ray_p2",
+                  "A'",
+                  "B",
+                  "F",
+                  "A",
+                  "C"
+                ],
+                "outputs": [
+                  "kq_goal_2"
+                ]
+              },
+              {
+                "node_id": "n_goal_3_3",
+                "op": "goal.solid_volume",
+                "inputs": [
+                  "B'",
+                  "mp_target_1",
+                  "B",
+                  "A",
+                  "C",
+                  "D",
+                  "E",
+                  "F",
+                  "A'",
+                  "C'",
+                  "D'",
+                  "E'",
+                  "F'"
+                ],
+                "outputs": [
+                  "kq_goal_3"
+                ]
+              }
+            ],
+            "l0_l4_passed": true
+          },
+          {
+            "rank": 3,
+            "answers": {
+              "q1": "613a",
+              "q2": "cos²=253009/628778",
+              "q3": "1861134204a³"
+            },
+            "method_family": "dihedral_altitude_and_linear_rays",
+            "canonical_method_signature": "dihedral_altitude_and_linear_rays|aux=5|ops=op.construct_dihedral_linear_angle,op.intersect_planes,op.plane_through_three_points,op.plane_through_three_points,op.plane_through_three_points,op.project_point_to_line,op.project_point_to_plane|rels=|goals=angle_plane_plane,distance_planes,solid_volume",
+            "canonical_method_signature_v2": "dihedral_altitude_and_linear_rays|aux=5|roles=cdbe69e2|dag=5b5b5c8ea594f2ba|goals=angle_plane_plane,distance_planes,solid_volume",
+            "equivalence_v2_vs_plan1": "GENUINELY_DISTINCT_METHOD",
+            "operator_lineage": [
+              "op.plane_through_three_points(a=A,b=B,c=C)",
+              "op.project_point_to_plane(plane=mp_target_1,point=A')",
+              "op.plane_through_three_points(a=A',b=B,c=F)",
+              "op.intersect_planes(plane1=aux_pl_1,plane2=mp_target_1)",
+              "op.project_point_to_line(line=delta_inter,point=A')",
+              "op.construct_dihedral_linear_angle(edge=delta_inter,plane1=aux_pl_1,plane2=mp_target_1,vertex=M_A'_edge)",
+              "op.plane_through_three_points(a=A',b=B',c=C')"
+            ],
+            "step_dependencies": [
+              {
+                "node_id": "n_step_1_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "A",
+                  "B",
+                  "C"
+                ],
+                "outputs": [
+                  "mp_target_1"
+                ]
+              },
+              {
+                "node_id": "n_step_2_1_project_point_to_plane",
+                "op": "op.project_point_to_plane",
+                "inputs": [
+                  "A'",
+                  "mp_target_1"
+                ],
+                "outputs": [
+                  "seg_A'_A",
+                  "ln_A'_A"
+                ]
+              },
+              {
+                "node_id": "n_step_3_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "A'",
+                  "B",
+                  "F"
+                ],
+                "outputs": [
+                  "aux_pl_1"
+                ]
+              },
+              {
+                "node_id": "n_step_4_0_intersect_planes",
+                "op": "op.intersect_planes",
+                "inputs": [
+                  "aux_pl_1",
+                  "mp_target_1"
+                ],
+                "outputs": [
+                  "delta_inter"
+                ]
+              },
+              {
+                "node_id": "n_step_5_1_project_point_to_line",
+                "op": "op.project_point_to_line",
+                "inputs": [
+                  "A'",
+                  "delta_inter"
+                ],
+                "outputs": [
+                  "M_A'_edge",
+                  "seg_A'_M_edge",
+                  "ln_A'_M_edge"
+                ]
+              },
+              {
+                "node_id": "n_step_6_0_construct_dihedral_linear_angle",
+                "op": "op.construct_dihedral_linear_angle",
+                "inputs": [
+                  "aux_pl_1",
+                  "mp_target_1",
+                  "delta_inter",
+                  "M_A'_edge"
+                ],
+                "outputs": [
+                  "ray_p2",
+                  "pl_dihedral"
+                ]
+              },
+              {
+                "node_id": "n_step_7_0_plane_through_three_points",
+                "op": "op.plane_through_three_points",
+                "inputs": [
+                  "A'",
+                  "B'",
+                  "C'"
+                ],
+                "outputs": [
+                  "mp_target_2"
+                ]
+              },
+              {
+                "node_id": "n_goal_2_1",
+                "op": "goal.distance_planes",
+                "inputs": [
+                  "mp_target_1",
+                  "mp_target_2",
+                  "A'",
+                  "A",
+                  "B",
+                  "C",
+                  "B'",
+                  "C'"
+                ],
+                "outputs": [
+                  "kq_goal_1"
+                ]
+              },
+              {
+                "node_id": "n_goal_2_2",
+                "op": "goal.angle_plane_plane",
+                "inputs": [
+                  "mp_target_1",
+                  "aux_pl_1",
+                  "ln_A'_M_edge",
+                  "ray_p2",
+                  "A'",
+                  "B",
+                  "F",
+                  "A",
+                  "C"
+                ],
+                "outputs": [
+                  "kq_goal_2"
+                ]
+              },
+              {
+                "node_id": "n_goal_2_3",
+                "op": "goal.solid_volume",
+                "inputs": [
+                  "A'",
+                  "mp_target_1",
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E",
+                  "F",
+                  "B'",
+                  "C'",
+                  "D'",
+                  "E'",
+                  "F'"
+                ],
+                "outputs": [
+                  "kq_goal_3"
+                ]
+              }
+            ],
+            "l0_l4_passed": true
+          }
+        ]
+      },
+      "search_and_resource_costs": {
+        "expanded_states": 19,
+        "first_plan_expanded_states": 7,
+        "candidate_operators_evaluated": 32,
+        "wall_ms": 99.145,
+        "exact_verify_ms": 0.0,
+        "ver_cache_hits": 0,
+        "ver_cache_misses": 0
+      }
+    }
+  ]
+}
