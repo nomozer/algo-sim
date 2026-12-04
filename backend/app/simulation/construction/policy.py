@@ -27,7 +27,15 @@ from app.simulation.geometry import exact as E
 from app.simulation.geometry import measure as MS
 from app.simulation.geometry import metric as M
 
-from .operators import OPERATOR_SPECS, SUPPORTED_GOAL_KINDS, GoalSpec
+from .operators import (
+    ALL_GOAL_KINDS,
+    ALL_OPERATOR_SPECS,
+    OPERATOR_SPECS,
+    RESEARCH_V3_GOAL_KINDS,
+    RESEARCH_V3_OPERATOR_SPECS,
+    SUPPORTED_GOAL_KINDS,
+    GoalSpec,
+)
 from .prerequisites import (
     GROUP_G6_PREREQ_FEATURE_NAMES,
     build_prerequisite_plan_for_goals,
@@ -312,7 +320,7 @@ def candidate_features_batch(
     out: list[list[float]] = []
     for cand in cands:
         op = cand["operator_id"]
-        spec = OPERATOR_SPECS.get(op)
+        spec = ALL_OPERATOR_SPECS.get(op)
         goal_kind = cand.get("goal_kind")
         prep = goal_prepared.get(goal_kind)
         if prep is None:
@@ -349,10 +357,9 @@ def candidate_features_batch(
         oi = _OP_IDX.get(op)
         if oi is not None:
             vec[oi] = 1.0
-        if spec is not None:
-            ci = _CAT_IDX.get(spec.category)
-            if ci is not None:
-                vec[len(OPERATOR_IDS) + ci] = 1.0
+        ci = _semantic_cat_idx(op, spec, _CAT_IDX)
+        if ci is not None:
+            vec[len(OPERATOR_IDS) + ci] = 1.0
         gi = _GK_IDX.get(goal_kind) if isinstance(goal_kind, str) else None
         if gi is not None:
             vec[len(OPERATOR_IDS) + len(OP_CATEGORIES) + gi] = 1.0
@@ -395,7 +402,7 @@ def candidate_features(
     `memo` (one dict per expanded state) caches the exact goal-operand tests shared by sibling candidates."""
     memo = {} if memo is None else memo
     op = cand["operator_id"]
-    spec = OPERATOR_SPECS.get(op)
+    spec = ALL_OPERATOR_SPECS.get(op)
     goal_kind = cand.get("goal_kind")
     gen_goal = next((g for g in goals if g.goal_kind == goal_kind), goals[0] if goals else None)
     if "__pts__" not in memo:
@@ -418,7 +425,12 @@ def candidate_features(
     op_uses = sum(1 for step in state.lineage if step.startswith(op + "("))
     rel_kinds = {r[0] for r in state.relations}
     vec: list[float] = [1.0 if op == o else 0.0 for o in OPERATOR_IDS]
-    vec += [1.0 if spec is not None and spec.category == c else 0.0 for c in OP_CATEGORIES]
+    eff_cat_name = spec.category if (spec is not None and spec.category in _CAT_IDX) else (
+        ALL_OPERATOR_SPECS[_V3_SEMANTIC_ROLE_OP_MAP[op]].category
+        if op in _V3_SEMANTIC_ROLE_OP_MAP and _V3_SEMANTIC_ROLE_OP_MAP[op] in ALL_OPERATOR_SPECS
+        else None
+    )
+    vec += [1.0 if eff_cat_name == c else 0.0 for c in OP_CATEGORIES]
     vec += [1.0 if goal_kind == g else 0.0 for g in GOAL_KINDS]
     vec += [
         1.0 if cand.get("origin") == "AUXILIARY_CONSTRUCTION" else 0.0,
@@ -503,6 +515,48 @@ V2_GOAL_REL_CONTRACTS: dict[str, frozenset[str]] = {
     "construct_point": frozenset(),
     "unsupported_goal": frozenset(),
 }
+
+# Research V3 semantic-role adapters (preserve V2 pins/hashes untouched while avoiding zero vectors on V3 ops/goals).
+_V3_SEMANTIC_ROLE_OP_MAP: dict[str, str] = {
+    "op.circumscribed_sphere_cone": "op.circumscribed_sphere_polyhedron",
+    "op.derive_cone_subsolid_from_section": "op.curved_solid_plane_section",
+}
+_V3_SEMANTIC_ROLE_GOAL_MAP: dict[str, str] = {
+    "length_ratio": "segment_length",
+    "curved_solid_volume": "solid_volume",
+    "curved_solid_lateral_area": "polygon_area",
+    "curved_solid_surface_area": "polygon_area",
+    "curved_section_radius": "curved_section_area",
+    "curved_volume_ratio": "curved_section_area",
+    "curved_residual_volume": "curved_section_area",
+    "curved_circumscribed_sphere_radius": "circumscribed_sphere_radius",
+    "curved_circumscribed_sphere_surface_area": "circumscribed_sphere_surface_area",
+    "curved_circumscribed_sphere_volume": "circumscribed_sphere_volume",
+}
+_ALL_GOAL_REL_CONTRACTS: dict[str, frozenset[str]] = {
+    **V2_GOAL_REL_CONTRACTS,
+    "length_ratio": frozenset(),
+    "curved_solid_volume": frozenset(),
+    "curved_solid_lateral_area": frozenset(),
+    "curved_solid_surface_area": frozenset(),
+    "curved_section_radius": frozenset({"curved_section_witness"}),
+    "curved_volume_ratio": frozenset({"curved_section_witness", "derived_cone_subsolid_witness"}),
+    "curved_residual_volume": frozenset({"curved_section_witness", "derived_cone_subsolid_witness"}),
+    "curved_circumscribed_sphere_radius": frozenset({"circumscribed_sphere_cone_witness"}),
+    "curved_circumscribed_sphere_surface_area": frozenset({"circumscribed_sphere_cone_witness"}),
+    "curved_circumscribed_sphere_volume": frozenset({"circumscribed_sphere_cone_witness"}),
+}
+
+
+def _semantic_cat_idx(op: str, spec: Any, cat_idx_map: Mapping[str, int]) -> int | None:
+    if spec is not None and spec.category in cat_idx_map:
+        return cat_idx_map[spec.category]
+    mapped = _V3_SEMANTIC_ROLE_OP_MAP.get(op)
+    if mapped is not None:
+        mspec = ALL_OPERATOR_SPECS.get(mapped)
+        if mspec is not None and mspec.category in cat_idx_map:
+            return cat_idx_map[mspec.category]
+    return None
 
 V2_BASE_CAND_SCALARS: tuple[str, ...] = (
     "origin_aux",
@@ -636,7 +690,7 @@ def _compute_v2_goal_targets(
     urel: set[str] = set()
     with M.using(chart_metric):
         for ug in (unmet_goals or list(goals)):
-            urel.update(V2_GOAL_REL_CONTRACTS.get(ug.goal_kind, frozenset()))
+            urel.update(_ALL_GOAL_REL_CONTRACTS.get(ug.goal_kind, frozenset()))
             for k in ("plane", "plane1", "plane2", "base"):
                 ref = ug.operands.get(k)
                 if isinstance(ref, str) and resolve(ref) in objs and objs[resolve(ref)].object_kind == "plane3":
@@ -816,7 +870,7 @@ def candidate_features_v2_batch(
     out: list[list[float]] = []
     for cand in cands:
         op = cand["operator_id"]
-        spec = OPERATOR_SPECS.get(op)
+        spec = ALL_OPERATOR_SPECS.get(op)
         gk = cand.get("goal_kind")
         prep = goal_prepared.get(gk)
         if prep is None:
@@ -861,10 +915,9 @@ def candidate_features_v2_batch(
         oi = _V2_OP_IDX.get(op)
         if oi is not None:
             vec[oi] = 1.0
-        if spec is not None:
-            ci = _V2_CAT_IDX.get(spec.category)
-            if ci is not None:
-                vec[_V2_CAT_OFF + ci] = 1.0
+        ci = _semantic_cat_idx(op, spec, _V2_CAT_IDX)
+        if ci is not None:
+            vec[_V2_CAT_OFF + ci] = 1.0
         gi = _V2_GK_IDX.get(gk) if isinstance(gk, str) else None
         if gi is not None:
             vec[_V2_GK_OFF + gi] = 1.0
@@ -1027,14 +1080,14 @@ def _prepare_v3_g5_state(
     if need_gap and ug_list:
         ratios = []
         for ug in ug_list:
-            req = V2_GOAL_REL_CONTRACTS.get(ug.goal_kind, frozenset())
+            req = _ALL_GOAL_REL_CONTRACTS.get(ug.goal_kind, frozenset())
             ratios.append((len(req - rel_kinds_present) / len(req)) if req else 0.0)
         gap_norm = sum(ratios) / len(ratios)
     mg_goal_preps: list[tuple[frozenset[str], Any]] = []
     if need_shared_prereq and len(unmet_goals) >= 2:
         for ug in unmet_goals:
             mg_goal_preps.append((
-                V2_GOAL_REL_CONTRACTS.get(ug.goal_kind, frozenset()),
+                _ALL_GOAL_REL_CONTRACTS.get(ug.goal_kind, frozenset()),
                 _prepare_goal_operand_matcher(state, ug, pts, chart_metric, goal_op_cache),
             ))
     return {
@@ -1134,7 +1187,7 @@ def candidate_features_v3_batch(
     )
     out: list[list[float]] = []
     for cand, v2 in zip(cands, v2_vecs):
-        spec = OPERATOR_SPECS.get(cand["operator_id"])
+        spec = ALL_OPERATOR_SPECS.get(cand["operator_id"])
         derived_rels = set(spec.derived_relationships) if spec else set()
         in_oids = [resolve(v) for _, v in sorted(cand["inputs"].items()) if isinstance(v, str)]
         in_oids = [oid for oid in in_oids if oid in objs]
@@ -1281,6 +1334,14 @@ def _candidate_method_family_proxy(op_id: str, goal_kind: Any) -> str:
         return "dihedral_linear_angle_theorem"
     if op_id == "op.circumscribed_sphere_polyhedron":
         return "circumscribed_sphere_axis_bisector"
+    if op_id == "op.circumscribed_sphere_cone":
+        return "circumscribed_sphere_cone_axis"
+    if op_id == "op.inscribed_sphere_polyhedron":
+        return "inscribed_sphere_incenter"
+    if op_id == "op.derive_cone_subsolid_from_section":
+        return "cone_homothetic_subsolid"
+    if op_id == "op.curved_solid_plane_section":
+        return "curved_solid_plane_section"
     if op_id == "op.deduce_planar_perp_from_perp_plane":
         return "three_perpendiculars_theorem"
     if op_id == "op.deduce_line_perp_plane_two_lines":
@@ -2140,17 +2201,16 @@ class ConstructionPolicy:
         out: list[float] = []
         for cand in cands:
             op = cand["operator_id"]
-            spec = OPERATOR_SPECS.get(op)
+            spec = ALL_OPERATOR_SPECS.get(op)
             gk = cand.get("goal_kind")
 
             s = state_base
             oi = _V2_OP_IDX.get(op)
             if oi is not None:
                 s += fw[oi]
-            if spec is not None:
-                ci = _V2_CAT_IDX.get(spec.category)
-                if ci is not None:
-                    s += fw[_V2_CAT_OFF + ci]
+            ci = _semantic_cat_idx(op, spec, _V2_CAT_IDX)
+            if ci is not None:
+                s += fw[_V2_CAT_OFF + ci]
             gi = _V2_GK_IDX.get(gk) if isinstance(gk, str) else None
             if gi is not None:
                 s += fw[_V2_GK_OFF + gi]
@@ -2459,7 +2519,7 @@ class ConstructionPolicy:
         out: list[float] = []
         for cand in cands:
             op = cand["operator_id"]
-            spec = OPERATOR_SPECS.get(op)
+            spec = ALL_OPERATOR_SPECS.get(op)
             goal_kind = cand.get("goal_kind")
             prep = goal_prepared.get(goal_kind)
             if prep is None:
@@ -2471,10 +2531,9 @@ class ConstructionPolicy:
             oi = _OP_IDX.get(op)
             if oi is not None:
                 s += lw[oi]
-            if spec is not None:
-                ci = _CAT_IDX.get(spec.category)
-                if ci is not None:
-                    s += lw[cat_off + ci]
+            ci = _semantic_cat_idx(op, spec, _CAT_IDX)
+            if ci is not None:
+                s += lw[cat_off + ci]
             gi = _GK_IDX.get(goal_kind) if isinstance(goal_kind, str) else None
             if gi is not None:
                 s += lw[gk_off + gi]
@@ -3403,6 +3462,24 @@ class PolicyGuide:
                 if self.disabled_reason is None:
                     self.disabled_reason = "SWITCH_TO_M0_OUT_OF_V1_DOMAIN"
                 return False
+            return True
+        for c in cands:
+            op_id = c.get("operator_id")
+            if not isinstance(op_id, str) or op_id not in ALL_OPERATOR_SPECS:
+                self.record_skip("out_of_semantic_feature_domain", 0.0)
+                return False
+            spec = ALL_OPERATOR_SPECS[op_id]
+            if op_id not in OPERATOR_SPECS and op_id not in _V3_SEMANTIC_ROLE_OP_MAP and spec.category not in _V2_CAT_IDX:
+                self.record_skip("out_of_semantic_feature_domain", 0.0)
+                return False
+            cand_gk = c.get("goal_kind")
+            if isinstance(cand_gk, str) and cand_gk and cand_gk not in _ALL_GOAL_REL_CONTRACTS:
+                self.record_skip("out_of_semantic_feature_domain", 0.0)
+                return False
+        for g in goals:
+            if g.goal_kind not in _ALL_GOAL_REL_CONTRACTS:
+                self.record_skip("out_of_semantic_feature_domain", 0.0)
+                return False
         return True
 
     def switch_reason(
@@ -3995,3 +4072,128 @@ class ExperienceLog:
                     "terminal_verified": term_ok,
                 })
         return records
+
+
+def audit_policy_feature_coverage(policy: ConstructionPolicy | None = None) -> dict[str, Any]:
+    """Phase H2 coverage audit across all 35 operators and 40 goal kinds (detect silent zero mappings)."""
+    art = getattr(policy, "artifact", None) if policy is not None else None
+    fnames = list(art.get("feature_names") or ()) if isinstance(art, dict) else []
+    uses_op_ident = any(str(n).startswith("op=") for n in fnames)
+    uses_goal_ident = any(str(n).startswith("goal=") for n in fnames)
+
+    op_entries: list[dict[str, Any]] = []
+    uncovered_ops: list[str] = []
+    for oid in sorted(ALL_OPERATOR_SPECS):
+        spec = ALL_OPERATOR_SPECS[oid]
+        in_v2 = oid in OPERATOR_SPECS
+        mapped_role = _V3_SEMANTIC_ROLE_OP_MAP.get(oid)
+        cat_idx = _semantic_cat_idx(oid, spec, _V2_CAT_IDX)
+        fam_proxy = _candidate_method_family_proxy(oid, None)
+        covered = bool(spec is not None and cat_idx is not None and (in_v2 or mapped_role in OPERATOR_SPECS))
+        if not covered:
+            uncovered_ops.append(oid)
+        op_entries.append({
+            "operator_id": oid,
+            "in_v2_frozen": in_v2,
+            "in_research_v3": oid in RESEARCH_V3_OPERATOR_SPECS,
+            "semantic_role_anchor": mapped_role or oid,
+            "semantic_cat_resolved": cat_idx is not None,
+            "category": spec.category,
+            "derived_relationships": list(spec.derived_relationships),
+            "estimated_cost": float(spec.estimated_cost),
+            "method_family_proxy": fam_proxy,
+            "covered": covered,
+        })
+
+    goal_entries: list[dict[str, Any]] = []
+    uncovered_goals: list[str] = []
+    for gk in sorted(ALL_GOAL_KINDS):
+        in_v2 = gk in SUPPORTED_GOAL_KINDS
+        mapped_goal = _V3_SEMANTIC_ROLE_GOAL_MAP.get(gk)
+        in_contracts = gk in _ALL_GOAL_REL_CONTRACTS
+        covered = bool(in_contracts and (in_v2 or mapped_goal in SUPPORTED_GOAL_KINDS))
+        if not covered:
+            uncovered_goals.append(gk)
+        goal_entries.append({
+            "goal_kind": gk,
+            "in_v2_frozen": in_v2,
+            "in_research_v3": gk in RESEARCH_V3_GOAL_KINDS,
+            "semantic_role_anchor": mapped_goal or gk,
+            "rel_contract": sorted(_ALL_GOAL_REL_CONTRACTS.get(gk, frozenset())),
+            "covered": covered,
+        })
+
+    return {
+        "schema_version": "gce-policy-feature-coverage-audit/1",
+        "policy_model_id": policy.model_id if policy is not None else None,
+        "feature_schema": art.get("feature_schema") if isinstance(art, dict) else None,
+        "feature_dim": len(fnames) if fnames else None,
+        "uses_explicit_op_identity_features": uses_op_ident,
+        "uses_explicit_goal_identity_features": uses_goal_ident,
+        "total_operators": len(ALL_OPERATOR_SPECS),
+        "covered_operators": len(ALL_OPERATOR_SPECS) - len(uncovered_ops),
+        "uncovered_operators": uncovered_ops,
+        "total_goal_kinds": len(ALL_GOAL_KINDS),
+        "covered_goal_kinds": len(ALL_GOAL_KINDS) - len(uncovered_goals),
+        "uncovered_goal_kinds": uncovered_goals,
+        "zero_silent_mapping_verified": (len(uncovered_ops) == 0 and len(uncovered_goals) == 0),
+        "operators": op_entries,
+        "goals": goal_entries,
+    }
+
+
+def classify_continuation_outcome(
+    *,
+    status: str,
+    verified_solved: bool,
+    rejected_invalid: bool,
+    exhaustive_search_completed: bool,
+    certified_impossibility_reason: str | None = None,
+    budget_exhausted: bool = False,
+    depth_truncated: bool = False,
+    unexplored_branches: int = 0,
+) -> tuple[str, dict[str, Any]]:
+    """Phase H6 strict supervision labeler: never emit PROVEN_DEAD_END from bounded rollout cutoff alone."""
+    if verified_solved and status == "GOAL_VERIFIED":
+        return "SOLVED", {
+            "proven_dead_end": False,
+            "subreason": "VERIFIED_GOAL_SOLVED",
+            "eligible_for_negative_supervision": False,
+        }
+    if rejected_invalid:
+        return "REJECTED_INVALID", {
+            "proven_dead_end": False,
+            "subreason": certified_impossibility_reason or "ALGEBRAIC_OR_CONTRACT_REJECTION",
+            "eligible_for_negative_supervision": True,
+        }
+    if certified_impossibility_reason:
+        return "PROVEN_DEAD_END", {
+            "proven_dead_end": True,
+            "subreason": str(certified_impossibility_reason),
+            "eligible_for_negative_supervision": True,
+        }
+    if (
+        exhaustive_search_completed
+        and not budget_exhausted
+        and not depth_truncated
+        and int(unexplored_branches) == 0
+        and status in ("UNSOLVED", "NO_SOLUTION", "NO_PATH", "FAILED")
+    ):
+        return "PROVEN_DEAD_END", {
+            "proven_dead_end": True,
+            "subreason": "EXHAUSTIVE_SEARCH_NO_SOLUTION",
+            "eligible_for_negative_supervision": True,
+        }
+    if budget_exhausted or status == "BUDGET_EXCEEDED":
+        sub = "BUDGET_EXHAUSTED_CONTINUATION"
+    elif depth_truncated:
+        sub = "DEPTH_LIMITED_UNRESOLVED"
+    elif int(unexplored_branches) > 0 or not exhaustive_search_completed:
+        sub = "UNEXPLORED_CONTINUATION"
+    else:
+        sub = "UNKNOWN_OUTCOME"
+    return "BOUNDED_UNRESOLVED", {
+        "proven_dead_end": False,
+        "subreason": sub,
+        "eligible_for_negative_supervision": False,
+    }

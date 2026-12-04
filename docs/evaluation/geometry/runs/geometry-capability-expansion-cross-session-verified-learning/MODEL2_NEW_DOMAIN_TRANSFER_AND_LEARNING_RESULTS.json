@@ -1,0 +1,2669 @@
+{
+  "schema_version": "gce-model2-new-domain-transfer-and-learning/1",
+  "generated_at_utc": "2026-12-04T14:05:35.938285+00:00",
+  "phase_h1_frozen_transfer_72_cases": {
+    "M0_deep_prereq_certified": {
+      "total_cases": 72,
+      "solved_valid": 72,
+      "mean_expanded": 27,
+      "by_stratum": {
+        "scalar_formula_aux0": {
+          "cases": 5,
+          "solved_valid": 5,
+          "mean_expanded": 1,
+          "cases_policy_invoked": 0,
+          "cases_policy_skipped_or_fallback": 0
+        },
+        "curved_derived_hosted_construction": {
+          "cases": 40,
+          "solved_valid": 40,
+          "mean_expanded": 37.45,
+          "cases_policy_invoked": 0,
+          "cases_policy_skipped_or_fallback": 0
+        },
+        "polyhedral_and_compat_construction": {
+          "cases": 27,
+          "solved_valid": 27,
+          "mean_expanded": 16.333,
+          "cases_policy_invoked": 0,
+          "cases_policy_skipped_or_fallback": 0
+        }
+      }
+    },
+    "Frozen_MS_V1": {
+      "total_cases": 72,
+      "solved_valid": 72,
+      "mean_expanded": 24.083,
+      "by_stratum": {
+        "scalar_formula_aux0": {
+          "cases": 5,
+          "solved_valid": 5,
+          "mean_expanded": 1,
+          "cases_policy_invoked": 0,
+          "cases_policy_skipped_or_fallback": 0
+        },
+        "curved_derived_hosted_construction": {
+          "cases": 40,
+          "solved_valid": 40,
+          "mean_expanded": 34.475,
+          "cases_policy_invoked": 12,
+          "cases_policy_skipped_or_fallback": 30
+        },
+        "polyhedral_and_compat_construction": {
+          "cases": 27,
+          "solved_valid": 27,
+          "mean_expanded": 12.963,
+          "cases_policy_invoked": 4,
+          "cases_policy_skipped_or_fallback": 19
+        }
+      }
+    },
+    "Frozen_93d": {
+      "total_cases": 72,
+      "solved_valid": 72,
+      "mean_expanded": 23.694,
+      "by_stratum": {
+        "scalar_formula_aux0": {
+          "cases": 5,
+          "solved_valid": 5,
+          "mean_expanded": 1,
+          "cases_policy_invoked": 0,
+          "cases_policy_skipped_or_fallback": 0
+        },
+        "curved_derived_hosted_construction": {
+          "cases": 40,
+          "solved_valid": 40,
+          "mean_expanded": 33.725,
+          "cases_policy_invoked": 12,
+          "cases_policy_skipped_or_fallback": 30
+        },
+        "polyhedral_and_compat_construction": {
+          "cases": 27,
+          "solved_valid": 27,
+          "mean_expanded": 13.037,
+          "cases_policy_invoked": 4,
+          "cases_policy_skipped_or_fallback": 19
+        }
+      }
+    },
+    "Frozen_Rel98_noguard": {
+      "total_cases": 72,
+      "solved_valid": 72,
+      "mean_expanded": 22.278,
+      "by_stratum": {
+        "scalar_formula_aux0": {
+          "cases": 5,
+          "solved_valid": 5,
+          "mean_expanded": 1,
+          "cases_policy_invoked": 0,
+          "cases_policy_skipped_or_fallback": 0
+        },
+        "curved_derived_hosted_construction": {
+          "cases": 40,
+          "solved_valid": 40,
+          "mean_expanded": 30.975,
+          "cases_policy_invoked": 13,
+          "cases_policy_skipped_or_fallback": 30
+        },
+        "polyhedral_and_compat_construction": {
+          "cases": 27,
+          "solved_valid": 27,
+          "mean_expanded": 13.333,
+          "cases_policy_invoked": 5,
+          "cases_policy_skipped_or_fallback": 19
+        }
+      }
+    },
+    "Frozen_SGCCI_V6_Rel107_noguard": {
+      "total_cases": 72,
+      "solved_valid": 72,
+      "mean_expanded": 21.306,
+      "by_stratum": {
+        "scalar_formula_aux0": {
+          "cases": 5,
+          "solved_valid": 5,
+          "mean_expanded": 1,
+          "cases_policy_invoked": 0,
+          "cases_policy_skipped_or_fallback": 0
+        },
+        "curved_derived_hosted_construction": {
+          "cases": 40,
+          "solved_valid": 40,
+          "mean_expanded": 29.5,
+          "cases_policy_invoked": 13,
+          "cases_policy_skipped_or_fallback": 30
+        },
+        "polyhedral_and_compat_construction": {
+          "cases": 27,
+          "solved_valid": 27,
+          "mean_expanded": 12.926,
+          "cases_policy_invoked": 5,
+          "cases_policy_skipped_or_fallback": 19
+        }
+      }
+    }
+  },
+  "phase_h2_feature_coverage_ref": "manifests/policy_feature_coverage_audit.json",
+  "phase_h3_transfer_attribution": {
+    "total_evaluated_cases": 72,
+    "scalar_formula_aux0_count": 5,
+    "curved_derived_hosted_multi_or_construction_count": 40,
+    "polyhedral_compat_count": 27,
+    "cases_where_frozen_rel98_changed_search_expansions": [
+      {
+        "case_id": "ENT_TETRAHEDRON",
+        "stratum": "curved_derived_hosted_construction",
+        "m0_exp": 148,
+        "rel98_exp": 28,
+        "delta": -120
+      },
+      {
+        "case_id": "ENT_OBLIQUE_PRISM",
+        "stratum": "curved_derived_hosted_construction",
+        "m0_exp": 146,
+        "rel98_exp": 65,
+        "delta": -81
+      },
+      {
+        "case_id": "REL_ORTHOCENTER_DESC",
+        "stratum": "curved_derived_hosted_construction",
+        "m0_exp": 124,
+        "rel98_exp": 66,
+        "delta": -58
+      },
+      {
+        "case_id": "ENT_OBLIQUE_PRISM",
+        "stratum": "polyhedral_and_compat_construction",
+        "m0_exp": 146,
+        "rel98_exp": 65,
+        "delta": -81
+      }
+    ],
+    "m0_symbolic_solved_rate": "72/72",
+    "frozen_rel98_solved_rate": "72/72",
+    "frozen_rel98_harmful_failures": 0
+  },
+  "phase_h4_h5_learning_opportunity_audit": {
+    "ss1_manifest_role_counts": {
+      "diagnostic-only": 69,
+      "evaluation-protected": 14,
+      "training-eligible": 12
+    },
+    "protected_and_diagnostic_excluded": 83,
+    "training_eligible_records_audited": 12,
+    "eligible_multi_action_decision_groups": 3,
+    "eligible_cases_detail": [
+      {
+        "case_id": "P4_VAR_BOX_3DIM_A",
+        "source_dataset": null,
+        "bridged": true,
+        "goal_kinds": [
+          "solid_volume"
+        ],
+        "distinct_root_candidates": 5,
+        "rel98_policy_calls": null
+      },
+      {
+        "case_id": "P4_VAR_PAIRWISE_TETRA",
+        "source_dataset": null,
+        "bridged": true,
+        "goal_kinds": [
+          "solid_volume"
+        ],
+        "distinct_root_candidates": 4,
+        "rel98_policy_calls": null
+      },
+      {
+        "case_id": "P4_VAR_QUESTION_FIRST_BIET",
+        "source_dataset": null,
+        "bridged": true,
+        "goal_kinds": [
+          "solid_volume",
+          "distance_point_plane"
+        ],
+        "distinct_root_candidates": 1,
+        "rel98_policy_calls": null
+      },
+      {
+        "case_id": "P4_VAR_PRISM_IMPLICIT_DAY",
+        "source_dataset": null,
+        "bridged": true,
+        "goal_kinds": [
+          "solid_volume"
+        ],
+        "distinct_root_candidates": 2,
+        "rel98_policy_calls": null
+      },
+      {
+        "case_id": "P4_SYN_C2_AXIS_POINT_SECTION",
+        "source_dataset": null,
+        "bridged": true,
+        "goal_kinds": [
+          "curved_section_area"
+        ],
+        "distinct_root_candidates": 1,
+        "rel98_policy_calls": null
+      },
+      {
+        "case_id": "P4_SYN_C2_AXIS_RATIO_FRUSTUM",
+        "source_dataset": null,
+        "bridged": true,
+        "goal_kinds": [
+          "curved_residual_volume"
+        ],
+        "distinct_root_candidates": 1,
+        "rel98_policy_calls": null
+      },
+      {
+        "case_id": "P4_SYN_C3_CONE_RIM_RADIUS_SEG",
+        "source_dataset": null,
+        "bridged": true,
+        "goal_kinds": [
+          "curved_solid_surface_area"
+        ],
+        "distinct_root_candidates": 0,
+        "rel98_policy_calls": null
+      },
+      {
+        "case_id": "P4_SYN_C3_CYL_LOWER_UPPER_RIM",
+        "source_dataset": null,
+        "bridged": true,
+        "goal_kinds": [
+          "curved_solid_volume"
+        ],
+        "distinct_root_candidates": 0,
+        "rel98_policy_calls": null
+      },
+      {
+        "case_id": "P4_SYN_C3_SPHERE_RIM_SECTION",
+        "source_dataset": null,
+        "bridged": true,
+        "goal_kinds": [
+          "sphere_plane_section_radius"
+        ],
+        "distinct_root_candidates": 1,
+        "rel98_policy_calls": null
+      },
+      {
+        "case_id": "P4_SYN_C4_CONE_CIRCUM_SPHERE_CENTER",
+        "source_dataset": null,
+        "bridged": true,
+        "goal_kinds": [
+          "curved_circumscribed_sphere_radius"
+        ],
+        "distinct_root_candidates": 1,
+        "rel98_policy_calls": null
+      },
+      {
+        "case_id": "P4_SYN_C4_CYL_CIRCUM_SPHERE_MULTIGOAL",
+        "source_dataset": null,
+        "bridged": true,
+        "goal_kinds": [
+          "curved_solid_volume",
+          "unsupported_goal"
+        ],
+        "distinct_root_candidates": 0,
+        "rel98_policy_calls": null
+      },
+      {
+        "case_id": "P4_SYN_C4_HOSTED_POLY_EXPLICIT_CENTER",
+        "source_dataset": null,
+        "bridged": true,
+        "goal_kinds": [
+          "circumscribed_sphere_radius"
+        ],
+        "distinct_root_candidates": 1,
+        "rel98_policy_calls": null
+      }
+    ]
+  },
+  "phase_h6_censored_supervision_audit_ref": "manifests/dead_end_and_counterfactual_audit.json",
+  "phase_h7_conditional_training_decision": {
+    "verdict": "FROZEN_POLICY_TRANSFER_SUFFICIENT",
+    "secondary_status": "INSUFFICIENT_NEW_LEARNING_EVIDENCE",
+    "new_checkpoint_created": false,
+    "rationale": "Frozen Rel98 solved 72/72 with 0 harmful failures and 35/35 operator + 40/40 goal semantic coverage, while non-protected training-eligible SS1 records yielded only 3 multi-action decision groups (scalar curved probes are single-action). Retraining on sparse or censored groups violates H5-H7 discipline."
+  },
+  "per_case_summary": {
+    "ENT_PYRAMID": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      }
+    },
+    "ENT_REGULAR_PYRAMID": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 1,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 1,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 1,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 1,
+        "used_fallback": false
+      }
+    },
+    "ENT_TETRAHEDRON": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 148,
+        "candidate_ops": 600,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 149,
+        "candidate_ops": 600,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 112,
+        "policy_skipped_calls_total": 21,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 166,
+        "candidate_ops": 578,
+        "plans_valid": 3,
+        "distinct_method_count_v2": 2,
+        "policy_calls_total": 95,
+        "policy_skipped_calls_total": 35,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 28,
+        "candidate_ops": 112,
+        "plans_valid": 3,
+        "distinct_method_count_v2": 2,
+        "policy_calls_total": 21,
+        "policy_skipped_calls_total": 4,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 24,
+        "candidate_ops": 94,
+        "plans_valid": 3,
+        "distinct_method_count_v2": 2,
+        "policy_calls_total": 18,
+        "policy_skipped_calls_total": 3,
+        "used_fallback": false
+      }
+    },
+    "ENT_RIGHT_PRISM": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 199,
+        "candidate_ops": 509,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 199,
+        "candidate_ops": 509,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 44,
+        "policy_skipped_calls_total": 45,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 199,
+        "candidate_ops": 509,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 46,
+        "policy_skipped_calls_total": 44,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 199,
+        "candidate_ops": 509,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 40,
+        "policy_skipped_calls_total": 52,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 199,
+        "candidate_ops": 509,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 48,
+        "policy_skipped_calls_total": 51,
+        "used_fallback": false
+      }
+    },
+    "ENT_OBLIQUE_PRISM": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 146,
+        "candidate_ops": 600,
+        "plans_valid": 2,
+        "distinct_method_count_v2": 2,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 55,
+        "candidate_ops": 215,
+        "plans_valid": 3,
+        "distinct_method_count_v2": 3,
+        "policy_calls_total": 15,
+        "policy_skipped_calls_total": 21,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 57,
+        "candidate_ops": 223,
+        "plans_valid": 3,
+        "distinct_method_count_v2": 3,
+        "policy_calls_total": 17,
+        "policy_skipped_calls_total": 21,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 65,
+        "candidate_ops": 259,
+        "plans_valid": 3,
+        "distinct_method_count_v2": 3,
+        "policy_calls_total": 25,
+        "policy_skipped_calls_total": 21,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 54,
+        "candidate_ops": 191,
+        "plans_valid": 3,
+        "distinct_method_count_v2": 3,
+        "policy_calls_total": 14,
+        "policy_skipped_calls_total": 21,
+        "used_fallback": false
+      }
+    },
+    "ENT_CUBE": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 247,
+        "candidate_ops": 600,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 247,
+        "candidate_ops": 600,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 12,
+        "policy_skipped_calls_total": 119,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 247,
+        "candidate_ops": 600,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 12,
+        "policy_skipped_calls_total": 119,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 247,
+        "candidate_ops": 600,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 12,
+        "policy_skipped_calls_total": 119,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 247,
+        "candidate_ops": 600,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 12,
+        "policy_skipped_calls_total": 119,
+        "used_fallback": false
+      }
+    },
+    "ENT_RECT_BOX": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 247,
+        "candidate_ops": 600,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 247,
+        "candidate_ops": 600,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 12,
+        "policy_skipped_calls_total": 119,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 247,
+        "candidate_ops": 600,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 12,
+        "policy_skipped_calls_total": 119,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 247,
+        "candidate_ops": 600,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 12,
+        "policy_skipped_calls_total": 119,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 247,
+        "candidate_ops": 600,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 12,
+        "policy_skipped_calls_total": 119,
+        "used_fallback": false
+      }
+    },
+    "ENT_CYLINDER_NAMED": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      }
+    },
+    "ENT_CONE_NAMED": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      }
+    },
+    "ENT_SPHERE_NAMED": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      }
+    },
+    "ENT_HOSTED_CIRCUM_SPHERE": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 14,
+        "candidate_ops": 13,
+        "plans_valid": 3,
+        "distinct_method_count_v2": 3,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 14,
+        "candidate_ops": 13,
+        "plans_valid": 3,
+        "distinct_method_count_v2": 3,
+        "policy_calls_total": 1,
+        "policy_skipped_calls_total": 10,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 14,
+        "candidate_ops": 13,
+        "plans_valid": 3,
+        "distinct_method_count_v2": 3,
+        "policy_calls_total": 1,
+        "policy_skipped_calls_total": 10,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 14,
+        "candidate_ops": 13,
+        "plans_valid": 3,
+        "distinct_method_count_v2": 3,
+        "policy_calls_total": 1,
+        "policy_skipped_calls_total": 10,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 14,
+        "candidate_ops": 13,
+        "plans_valid": 3,
+        "distinct_method_count_v2": 3,
+        "policy_calls_total": 1,
+        "policy_skipped_calls_total": 10,
+        "used_fallback": false
+      }
+    },
+    "ENT_HOSTED_INSCRIBED_SPHERE": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 1,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 1,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 1,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 1,
+        "used_fallback": false
+      }
+    },
+    "ENT_MULTI_SOLID": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      }
+    },
+    "BASE_RIGHT_TRAPEZOID": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      }
+    },
+    "BASE_RHOMBUS": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 3,
+        "candidate_ops": 2,
+        "plans_valid": 2,
+        "distinct_method_count_v2": 2,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 3,
+        "candidate_ops": 2,
+        "plans_valid": 2,
+        "distinct_method_count_v2": 2,
+        "policy_calls_total": 1,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 3,
+        "candidate_ops": 2,
+        "plans_valid": 2,
+        "distinct_method_count_v2": 2,
+        "policy_calls_total": 1,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 3,
+        "candidate_ops": 2,
+        "plans_valid": 2,
+        "distinct_method_count_v2": 2,
+        "policy_calls_total": 1,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 3,
+        "candidate_ops": 2,
+        "plans_valid": 2,
+        "distinct_method_count_v2": 2,
+        "policy_calls_total": 1,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      }
+    },
+    "BASE_PARALLELOGRAM": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      }
+    },
+    "BASE_ISOSCELES_TRAPEZOID": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      }
+    },
+    "QTY_DIHEDRAL": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      }
+    },
+    "QTY_FACE_AREA": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 247,
+        "candidate_ops": 600,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 247,
+        "candidate_ops": 600,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 12,
+        "policy_skipped_calls_total": 119,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 247,
+        "candidate_ops": 600,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 12,
+        "policy_skipped_calls_total": 119,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 247,
+        "candidate_ops": 600,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 12,
+        "policy_skipped_calls_total": 119,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 247,
+        "candidate_ops": 600,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 12,
+        "policy_skipped_calls_total": 119,
+        "used_fallback": false
+      }
+    },
+    "QTY_SOLID_VOLUME": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      }
+    },
+    "QTY_HEIGHT_STANDALONE": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 1,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 1,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 1,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 1,
+        "used_fallback": false
+      }
+    },
+    "QTY_SEGMENT_RATIO": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      }
+    },
+    "REL_POINT_REFLECTION": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 5,
+        "candidate_ops": 4,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 5,
+        "candidate_ops": 4,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 3,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 5,
+        "candidate_ops": 4,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 3,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 5,
+        "candidate_ops": 4,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 3,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 5,
+        "candidate_ops": 4,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 3,
+        "used_fallback": false
+      }
+    },
+    "REL_ORTHO_PROJ_LINE": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 3,
+        "candidate_ops": 2,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 3,
+        "candidate_ops": 2,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 2,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 3,
+        "candidate_ops": 2,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 2,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 3,
+        "candidate_ops": 2,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 2,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 3,
+        "candidate_ops": 2,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 2,
+        "used_fallback": false
+      }
+    },
+    "REL_ORTHOCENTER_DESC": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 124,
+        "candidate_ops": 600,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 95,
+        "candidate_ops": 357,
+        "plans_valid": 3,
+        "distinct_method_count_v2": 3,
+        "policy_calls_total": 80,
+        "policy_skipped_calls_total": 6,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 46,
+        "candidate_ops": 196,
+        "plans_valid": 3,
+        "distinct_method_count_v2": 3,
+        "policy_calls_total": 36,
+        "policy_skipped_calls_total": 6,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 66,
+        "candidate_ops": 260,
+        "plans_valid": 3,
+        "distinct_method_count_v2": 3,
+        "policy_calls_total": 59,
+        "policy_skipped_calls_total": 4,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 22,
+        "candidate_ops": 65,
+        "plans_valid": 3,
+        "distinct_method_count_v2": 3,
+        "policy_calls_total": 15,
+        "policy_skipped_calls_total": 4,
+        "used_fallback": false
+      }
+    },
+    "SEC_POLY_PAR_PLANE": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 4,
+        "candidate_ops": 3,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 4,
+        "candidate_ops": 3,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 3,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 4,
+        "candidate_ops": 3,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 3,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 4,
+        "candidate_ops": 3,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 3,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 4,
+        "candidate_ops": 3,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 3,
+        "used_fallback": false
+      }
+    },
+    "SEC_CURVED_AXIAL": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 1,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 1,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 1,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 1,
+        "used_fallback": false
+      }
+    },
+    "SEC_CONE_RATIO_SUBSOLID": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 5,
+        "candidate_ops": 4,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 5,
+        "candidate_ops": 4,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 4,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 5,
+        "candidate_ops": 4,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 4,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 5,
+        "candidate_ops": 4,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 4,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 5,
+        "candidate_ops": 4,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 4,
+        "used_fallback": false
+      }
+    },
+    "SEC_SPHERE_AT_DIST": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 1,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 1,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 1,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 1,
+        "used_fallback": false
+      }
+    },
+    "SEC_INTERSECTION_LINE": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 1,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 1,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 1,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 1,
+        "used_fallback": false
+      }
+    },
+    "GOAL_DIST_LINE_PLANE": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 6,
+        "candidate_ops": 5,
+        "plans_valid": 2,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 6,
+        "candidate_ops": 5,
+        "plans_valid": 2,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 4,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 6,
+        "candidate_ops": 5,
+        "plans_valid": 2,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 4,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 6,
+        "candidate_ops": 5,
+        "plans_valid": 2,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 1,
+        "policy_skipped_calls_total": 3,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 6,
+        "candidate_ops": 5,
+        "plans_valid": 2,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 1,
+        "policy_skipped_calls_total": 3,
+        "used_fallback": false
+      }
+    },
+    "GOAL_DIST_PLANES": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 6,
+        "candidate_ops": 5,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 6,
+        "candidate_ops": 5,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 1,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 6,
+        "candidate_ops": 5,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 1,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 6,
+        "candidate_ops": 5,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 1,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 6,
+        "candidate_ops": 5,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 1,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      }
+    },
+    "GOAL_LENGTH_RATIO": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 1,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 1,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 1,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 1,
+        "used_fallback": false
+      }
+    },
+    "GOAL_MULTI_3": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 22,
+        "candidate_ops": 25,
+        "plans_valid": 2,
+        "distinct_method_count_v2": 2,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 22,
+        "candidate_ops": 25,
+        "plans_valid": 2,
+        "distinct_method_count_v2": 2,
+        "policy_calls_total": 6,
+        "policy_skipped_calls_total": 6,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 22,
+        "candidate_ops": 25,
+        "plans_valid": 2,
+        "distinct_method_count_v2": 2,
+        "policy_calls_total": 5,
+        "policy_skipped_calls_total": 7,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 22,
+        "candidate_ops": 25,
+        "plans_valid": 2,
+        "distinct_method_count_v2": 2,
+        "policy_calls_total": 6,
+        "policy_skipped_calls_total": 6,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 22,
+        "candidate_ops": 25,
+        "plans_valid": 2,
+        "distinct_method_count_v2": 2,
+        "policy_calls_total": 6,
+        "policy_skipped_calls_total": 6,
+        "used_fallback": false
+      }
+    },
+    "GOAL_ANGLE_TRIG_COS": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 9,
+        "candidate_ops": 14,
+        "plans_valid": 3,
+        "distinct_method_count_v2": 3,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 9,
+        "candidate_ops": 14,
+        "plans_valid": 3,
+        "distinct_method_count_v2": 3,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 5,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 9,
+        "candidate_ops": 14,
+        "plans_valid": 3,
+        "distinct_method_count_v2": 3,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 5,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 9,
+        "candidate_ops": 14,
+        "plans_valid": 3,
+        "distinct_method_count_v2": 3,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 5,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 9,
+        "candidate_ops": 14,
+        "plans_valid": 3,
+        "distinct_method_count_v2": 3,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 5,
+        "used_fallback": false
+      }
+    },
+    "SEC_SPHERE_THROUGH_CENTER": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 1,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 1,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 1,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 1,
+        "used_fallback": false
+      }
+    },
+    "SEC_POLY_PERP_LINE": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 5,
+        "candidate_ops": 4,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 5,
+        "candidate_ops": 4,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 4,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 5,
+        "candidate_ops": 4,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 4,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 5,
+        "candidate_ops": 4,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 4,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 5,
+        "candidate_ops": 4,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 4,
+        "used_fallback": false
+      }
+    },
+    "GOAL_RESIDUAL_VOLUME": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 5,
+        "candidate_ops": 4,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 5,
+        "candidate_ops": 4,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 4,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 5,
+        "candidate_ops": 4,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 4,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 5,
+        "candidate_ops": 4,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 4,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 5,
+        "candidate_ops": 4,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 4,
+        "used_fallback": false
+      }
+    },
+    "SEC_CURVED_PARALLEL_DIST": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 4,
+        "candidate_ops": 3,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 4,
+        "candidate_ops": 3,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 3,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 4,
+        "candidate_ops": 3,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 3,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 4,
+        "candidate_ops": 3,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 3,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 4,
+        "candidate_ops": 3,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 3,
+        "used_fallback": false
+      }
+    },
+    "P4_C2_AXIS_POINT_SECTION": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 4,
+        "candidate_ops": 3,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 4,
+        "candidate_ops": 3,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 3,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 4,
+        "candidate_ops": 3,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 3,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 4,
+        "candidate_ops": 3,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 3,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 4,
+        "candidate_ops": 3,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 3,
+        "used_fallback": false
+      }
+    },
+    "P4_C2_AXIS_RATIO_FRUSTUM": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 5,
+        "candidate_ops": 4,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 5,
+        "candidate_ops": 4,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 4,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 5,
+        "candidate_ops": 4,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 4,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 5,
+        "candidate_ops": 4,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 4,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 5,
+        "candidate_ops": 4,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 4,
+        "used_fallback": false
+      }
+    },
+    "P4_C3_CONE_RIM_HEIGHT_RADIUS_SEG": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      }
+    },
+    "P4_C3_CYLINDER_RIM_HEIGHT_RADIUS_SEG": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 1,
+        "candidate_ops": 0,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      }
+    },
+    "P4_C4_CONE_CIRCUM_EXPLICIT_CENTER": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 1,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 1,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 1,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 2,
+        "candidate_ops": 1,
+        "plans_valid": 1,
+        "distinct_method_count_v2": 1,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 1,
+        "used_fallback": false
+      }
+    },
+    "P4_C4_HOSTED_POLY_EXPLICIT_CENTER": {
+      "M0_deep_prereq_certified": {
+        "solved_valid": true,
+        "expanded_states": 14,
+        "candidate_ops": 13,
+        "plans_valid": 3,
+        "distinct_method_count_v2": 3,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "used_fallback": false
+      },
+      "Frozen_MS_V1": {
+        "solved_valid": true,
+        "expanded_states": 14,
+        "candidate_ops": 13,
+        "plans_valid": 3,
+        "distinct_method_count_v2": 3,
+        "policy_calls_total": 1,
+        "policy_skipped_calls_total": 10,
+        "used_fallback": false
+      },
+      "Frozen_93d": {
+        "solved_valid": true,
+        "expanded_states": 14,
+        "candidate_ops": 13,
+        "plans_valid": 3,
+        "distinct_method_count_v2": 3,
+        "policy_calls_total": 1,
+        "policy_skipped_calls_total": 10,
+        "used_fallback": false
+      },
+      "Frozen_Rel98_noguard": {
+        "solved_valid": true,
+        "expanded_states": 14,
+        "candidate_ops": 13,
+        "plans_valid": 3,
+        "distinct_method_count_v2": 3,
+        "policy_calls_total": 1,
+        "policy_skipped_calls_total": 10,
+        "used_fallback": false
+      },
+      "Frozen_SGCCI_V6_Rel107_noguard": {
+        "solved_valid": true,
+        "expanded_states": 14,
+        "candidate_ops": 13,
+        "plans_valid": 3,
+        "distinct_method_count_v2": 3,
+        "policy_calls_total": 1,
+        "policy_skipped_calls_total": 10,
+        "used_fallback": false
+      }
+    }
+  }
+}

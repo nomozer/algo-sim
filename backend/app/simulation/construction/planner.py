@@ -944,56 +944,122 @@ def _certify_depth0_algebraic_impossibility(
         if not def_ok and def_code and def_code != "MISSING_PRECONDITION":
             return False, def_code, def_detail or "Given-only deferred pending premise is algebraically contradictory."
 
+    poly_objs = [o for o in init_state.objects.values() if o.object_kind == "solid"]
     if (
         frame.polyhedron is not None
         and not frame.pending_constructions
         and not frame.spheres
-        and "solid_main" in init_state.objects
+        and poly_objs
     ):
-        need_circum = any(
-            str(g.goal_kind) in ("circumscribed_sphere_radius", "circumscribed_sphere_surface_area", "circumscribed_sphere_volume")
+        from app.simulation.geometry import curved as CG
+
+        circum_goals = [
+            g for g in goals
+            if str(g.goal_kind) in ("circumscribed_sphere_radius", "circumscribed_sphere_surface_area", "circumscribed_sphere_volume")
             or (
                 str(g.goal_kind) in ("sphere_plane_section_radius", "sphere_plane_section_area", "sphere_plane_section_circumference", "construct_sphere_plane_circle", "sphere_plane_tangent_point")
                 and str((g.operands or {}).get("sphere_kind") or "") == "circumscribed"
             )
-            for g in goals
-        )
-        if need_circum and len(frame.polyhedron.vertices) >= 4:
-            from app.simulation.geometry import curved as CG
+        ]
+        for g in circum_goals:
+            gops = g.operands or {}
+            verts_val: tuple[E.Point3, ...] | None = None
+            raw_solid_ref = gops.get("solid")
+            if isinstance(raw_solid_ref, str):
+                r_oid = init_state.resolve_alias(raw_solid_ref)
+                sobj = init_state.objects.get(r_oid) or init_state.objects.get(f"solid_{raw_solid_ref}")
+                if sobj is not None and sobj.object_kind == "solid":
+                    verts_val = tuple(sobj.exact_value.vertices)
+            if verts_val is None and isinstance(gops.get("vertices"), (list, tuple)):
+                vlist = []
+                for vr in gops["vertices"]:
+                    v_oid = init_state.resolve_alias(str(vr))
+                    if v_oid in init_state.objects and init_state.objects[v_oid].object_kind == "point3":
+                        vlist.append(init_state.objects[v_oid].exact_value)
+                if len(vlist) >= 4:
+                    verts_val = tuple(vlist)
+            if verts_val is None and len(poly_objs) == 1 and "solid_main" in init_state.objects:
+                verts_val = tuple(init_state.objects["solid_main"].exact_value.vertices)
+            if verts_val is not None and len(verts_val) >= 4:
+                try:
+                    with M.using(frame.chart_metric):
+                        CG.circumscribed_sphere(verts_val)
+                except (E.GeometryError, VerificationError) as exc:
+                    ecode = getattr(exc, "code", None)
+                    if ecode in ("NO_CIRCUMSCRIBED_SPHERE", "DEGENERATE_SOLID", "NON_POSITIVE_DIMENSION"):
+                        return False, str(ecode), str(exc)
+                except Exception:
+                    pass
 
-            try:
-                with M.using(frame.chart_metric):
-                    CG.circumscribed_sphere(frame.polyhedron.vertices)
-            except (E.GeometryError, VerificationError) as exc:
-                ecode = getattr(exc, "code", None)
-                if ecode in ("NO_CIRCUMSCRIBED_SPHERE", "DEGENERATE_SOLID", "NON_POSITIVE_DIMENSION"):
-                    return False, str(ecode), str(exc)
-            except Exception:
-                pass
-
-        need_inscribed = any(
-            str(g.goal_kind) in ("inscribed_sphere_radius", "inscribed_sphere_surface_area", "inscribed_sphere_volume")
+        inscr_goals = [
+            g for g in goals
+            if str(g.goal_kind) in ("inscribed_sphere_radius", "inscribed_sphere_surface_area", "inscribed_sphere_volume")
             or (
                 str(g.goal_kind) in ("sphere_plane_section_radius", "sphere_plane_section_area", "sphere_plane_section_circumference", "construct_sphere_plane_circle", "sphere_plane_tangent_point")
                 and str((g.operands or {}).get("sphere_kind") or "") == "inscribed"
             )
-            for g in goals
-        )
-        if need_inscribed:
-            try:
-                with M.using(frame.chart_metric):
-                    execute_operator(
-                        "op.inscribed_sphere_polyhedron",
-                        {"solid": init_state.objects["solid_main"].exact_value},
-                        {},
-                        frame.chart_metric,
-                    )
-            except (VerificationError, E.GeometryError) as exc:
-                ecode = getattr(exc, "code", None)
-                if ecode in ("NO_INSCRIBED_SPHERE", "DEGENERATE_SOLID", "NON_POSITIVE_DIMENSION"):
-                    return False, str(ecode), str(exc)
-            except Exception:
-                pass
+        ]
+        for g in inscr_goals:
+            gops = g.operands or {}
+            sobj = None
+            raw_solid_ref = gops.get("solid")
+            if isinstance(raw_solid_ref, str):
+                r_oid = init_state.resolve_alias(raw_solid_ref)
+                cand_obj = init_state.objects.get(r_oid) or init_state.objects.get(f"solid_{raw_solid_ref}")
+                if cand_obj is not None and cand_obj.object_kind == "solid":
+                    sobj = cand_obj
+            if sobj is None and len(poly_objs) == 1 and "solid_main" in init_state.objects:
+                sobj = init_state.objects["solid_main"]
+            if sobj is not None:
+                try:
+                    with M.using(frame.chart_metric):
+                        execute_operator(
+                            "op.inscribed_sphere_polyhedron",
+                            {"solid": sobj.exact_value},
+                            {},
+                            frame.chart_metric,
+                        )
+                except (VerificationError, E.GeometryError) as exc:
+                    ecode = getattr(exc, "code", None)
+                    if ecode in ("NO_INSCRIBED_SPHERE", "DEGENERATE_SOLID", "NON_POSITIVE_DIMENSION"):
+                        return False, str(ecode), str(exc)
+                except Exception:
+                    pass
+
+    curved_objs = {oid: o for oid, o in init_state.objects.items() if o.object_kind == "curved_solid3"}
+    if curved_objs and not frame.pending_constructions:
+        for g in goals:
+            if str(g.goal_kind) in (
+                "curved_circumscribed_sphere_radius",
+                "curved_circumscribed_sphere_surface_area",
+                "curved_circumscribed_sphere_volume",
+            ):
+                gops = g.operands or {}
+                cs_obj = None
+                for key in ("curved_solid", "solid"):
+                    raw_ref = gops.get(key)
+                    if isinstance(raw_ref, str):
+                        r_oid = init_state.resolve_alias(raw_ref)
+                        if r_oid in curved_objs:
+                            cs_obj = curved_objs[r_oid]
+                            break
+                if cs_obj is None and len(curved_objs) == 1:
+                    cs_obj = next(iter(curved_objs.values()))
+                if cs_obj is not None:
+                    try:
+                        with M.using(frame.chart_metric):
+                            execute_operator(
+                                "op.circumscribed_sphere_cone",
+                                {"curved_solid": cs_obj.exact_value},
+                                {},
+                                frame.chart_metric,
+                            )
+                    except (VerificationError, E.GeometryError) as exc:
+                        ecode = getattr(exc, "code", None)
+                        if ecode in ("NO_CIRCUMSCRIBED_SPHERE", "NON_POSITIVE_DIMENSION", "DEGENERATE_SOLID", "MISSING_PRECONDITION"):
+                            return False, str(ecode), str(exc)
+                    except Exception:
+                        pass
 
     return True, None, None
 

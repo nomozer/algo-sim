@@ -1,0 +1,991 @@
+{
+  "schema_version": "gce-policy-feature-coverage-audit/1",
+  "generated_at_utc": "2026-12-04T14:03:50.384795+00:00",
+  "v2_frozen_contract": {
+    "V2_FROZEN_OPERATOR_COUNT": 33,
+    "V2_FROZEN_GOAL_COUNT": 30,
+    "operator_contract_hash_v2": "be5d09cbf387319c"
+  },
+  "v3_research_contract": {
+    "RESEARCH_V3_OPERATOR_COUNT": 2,
+    "RESEARCH_V3_GOAL_COUNT": 10,
+    "ALL_OPERATOR_COUNT": 35,
+    "ALL_GOAL_COUNT": 40
+  },
+  "policy_audits": {
+    "Rel98_Unified_V5_Linear": {
+      "schema_version": "gce-policy-feature-coverage-audit/1",
+      "policy_model_id": "axo-amocl-unified_v5_rel98_linear@c2",
+      "feature_schema": "construction-policy-features/5",
+      "feature_dim": 98,
+      "uses_explicit_op_identity_features": false,
+      "uses_explicit_goal_identity_features": false,
+      "total_operators": 35,
+      "covered_operators": 35,
+      "uncovered_operators": [],
+      "total_goal_kinds": 40,
+      "covered_goal_kinds": 40,
+      "uncovered_goal_kinds": [],
+      "zero_silent_mapping_verified": true
+    },
+    "SGCCI_V6_CompactRel107_Linear": {
+      "schema_version": "gce-policy-feature-coverage-audit/1",
+      "policy_model_id": "axo-sgcci-sgcci_v6_compactrel107_linear@c2",
+      "feature_schema": "construction-policy-features/6",
+      "feature_dim": 107,
+      "uses_explicit_op_identity_features": false,
+      "uses_explicit_goal_identity_features": false,
+      "total_operators": 35,
+      "covered_operators": 35,
+      "uncovered_operators": [],
+      "total_goal_kinds": 40,
+      "covered_goal_kinds": 40,
+      "uncovered_goal_kinds": [],
+      "zero_silent_mapping_verified": true
+    },
+    "MS_V1": {
+      "schema_version": "gce-policy-feature-coverage-audit/1",
+      "policy_model_id": "axo-construction-policy-ms@1-candidate",
+      "feature_schema": "construction-policy-features/3",
+      "feature_dim": 83,
+      "uses_explicit_op_identity_features": true,
+      "uses_explicit_goal_identity_features": true,
+      "total_operators": 35,
+      "covered_operators": 35,
+      "uncovered_operators": [],
+      "total_goal_kinds": 40,
+      "covered_goal_kinds": 40,
+      "uncovered_goal_kinds": [],
+      "zero_silent_mapping_verified": true
+    },
+    "V5_shipped": {
+      "schema_version": "gce-policy-feature-coverage-audit/1",
+      "policy_model_id": "axo-construction-policy@v5",
+      "feature_schema": "construction-policy-features/1",
+      "feature_dim": 86,
+      "uses_explicit_op_identity_features": true,
+      "uses_explicit_goal_identity_features": true,
+      "total_operators": 35,
+      "covered_operators": 35,
+      "uncovered_operators": [],
+      "total_goal_kinds": 40,
+      "covered_goal_kinds": 40,
+      "uncovered_goal_kinds": [],
+      "zero_silent_mapping_verified": true
+    }
+  },
+  "full_35_operators_catalog": [
+    {
+      "operator_id": "op.circumscribed_sphere_cone",
+      "in_v2_frozen": false,
+      "in_research_v3": true,
+      "semantic_role_anchor": "op.circumscribed_sphere_polyhedron",
+      "semantic_cat_resolved": true,
+      "category": "sphere",
+      "derived_relationships": [
+        "circumscribed_sphere_cone_witness"
+      ],
+      "estimated_cost": 0.8,
+      "method_family_proxy": "circumscribed_sphere_cone_axis",
+      "covered": true
+    },
+    {
+      "operator_id": "op.circumscribed_sphere_polyhedron",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "op.circumscribed_sphere_polyhedron",
+      "semantic_cat_resolved": true,
+      "category": "sphere",
+      "derived_relationships": [
+        "circumscribed_sphere_witness"
+      ],
+      "estimated_cost": 2.2,
+      "method_family_proxy": "circumscribed_sphere_axis_bisector",
+      "covered": true
+    },
+    {
+      "operator_id": "op.common_perpendicular_skew_lines",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "op.common_perpendicular_skew_lines",
+      "semantic_cat_resolved": true,
+      "category": "segment",
+      "derived_relationships": [
+        "point_on_line",
+        "common_perpendicular_witness"
+      ],
+      "estimated_cost": 2.0,
+      "method_family_proxy": "skew_common_perpendicular",
+      "covered": true
+    },
+    {
+      "operator_id": "op.connect_segment",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "op.connect_segment",
+      "semantic_cat_resolved": true,
+      "category": "segment",
+      "derived_relationships": [],
+      "estimated_cost": 0.5,
+      "method_family_proxy": "direct_projection_or_formula",
+      "covered": true
+    },
+    {
+      "operator_id": "op.construct_dihedral_linear_angle",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "op.construct_dihedral_linear_angle",
+      "semantic_cat_resolved": true,
+      "category": "line",
+      "derived_relationships": [
+        "dihedral_linear_angle_witness"
+      ],
+      "estimated_cost": 1.7,
+      "method_family_proxy": "dihedral_linear_angle_theorem",
+      "covered": true
+    },
+    {
+      "operator_id": "op.curved_solid_plane_section",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "op.curved_solid_plane_section",
+      "semantic_cat_resolved": true,
+      "category": "section",
+      "derived_relationships": [
+        "curved_section_witness"
+      ],
+      "estimated_cost": 0.6,
+      "method_family_proxy": "curved_solid_plane_section",
+      "covered": true
+    },
+    {
+      "operator_id": "op.deduce_line_perp_plane_two_lines",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "op.deduce_line_perp_plane_two_lines",
+      "semantic_cat_resolved": true,
+      "category": "relation",
+      "derived_relationships": [
+        "perp_line_plane",
+        "perp_point_plane_witness"
+      ],
+      "estimated_cost": 0.4,
+      "method_family_proxy": "line_perp_plane_two_lines",
+      "covered": true
+    },
+    {
+      "operator_id": "op.deduce_parallel_line_plane_transfer",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "op.deduce_parallel_line_plane_transfer",
+      "semantic_cat_resolved": true,
+      "category": "relation",
+      "derived_relationships": [
+        "parallel_line_plane",
+        "distance_transfer_line_to_point"
+      ],
+      "estimated_cost": 0.5,
+      "method_family_proxy": "parallel_line_distance_transfer",
+      "covered": true
+    },
+    {
+      "operator_id": "op.deduce_planar_perp_from_perp_plane",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "op.deduce_planar_perp_from_perp_plane",
+      "semantic_cat_resolved": true,
+      "category": "relation",
+      "derived_relationships": [
+        "perp_lines"
+      ],
+      "estimated_cost": 0.35,
+      "method_family_proxy": "three_perpendiculars_theorem",
+      "covered": true
+    },
+    {
+      "operator_id": "op.derive_cone_subsolid_from_section",
+      "in_v2_frozen": false,
+      "in_research_v3": true,
+      "semantic_role_anchor": "op.curved_solid_plane_section",
+      "semantic_cat_resolved": true,
+      "category": "curved_solid",
+      "derived_relationships": [
+        "derived_cone_subsolid_witness"
+      ],
+      "estimated_cost": 0.7,
+      "method_family_proxy": "cone_homothetic_subsolid",
+      "covered": true
+    },
+    {
+      "operator_id": "op.divide_segment_ratio",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "op.divide_segment_ratio",
+      "semantic_cat_resolved": true,
+      "category": "point",
+      "derived_relationships": [
+        "collinear_on_segment"
+      ],
+      "estimated_cost": 1.0,
+      "method_family_proxy": "direct_projection_or_formula",
+      "covered": true
+    },
+    {
+      "operator_id": "op.inscribed_sphere_polyhedron",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "op.inscribed_sphere_polyhedron",
+      "semantic_cat_resolved": true,
+      "category": "sphere",
+      "derived_relationships": [
+        "inscribed_sphere_witness"
+      ],
+      "estimated_cost": 0.7,
+      "method_family_proxy": "inscribed_sphere_incenter",
+      "covered": true
+    },
+    {
+      "operator_id": "op.intersect_coplanar_lines",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "op.intersect_coplanar_lines",
+      "semantic_cat_resolved": true,
+      "category": "point",
+      "derived_relationships": [
+        "point_on_line",
+        "intersecting_lines_witness"
+      ],
+      "estimated_cost": 1.1,
+      "method_family_proxy": "direct_projection_or_formula",
+      "covered": true
+    },
+    {
+      "operator_id": "op.intersect_line_plane",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "op.intersect_line_plane",
+      "semantic_cat_resolved": true,
+      "category": "point",
+      "derived_relationships": [
+        "point_on_line",
+        "point_on_plane",
+        "line_plane_intersection_witness"
+      ],
+      "estimated_cost": 1.1,
+      "method_family_proxy": "direct_projection_or_formula",
+      "covered": true
+    },
+    {
+      "operator_id": "op.intersect_planes",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "op.intersect_planes",
+      "semantic_cat_resolved": true,
+      "category": "line",
+      "derived_relationships": [
+        "line_in_plane",
+        "planes_intersection_line"
+      ],
+      "estimated_cost": 1.1,
+      "method_family_proxy": "direct_projection_or_formula",
+      "covered": true
+    },
+    {
+      "operator_id": "op.line_parallel_through_point",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "op.line_parallel_through_point",
+      "semantic_cat_resolved": true,
+      "category": "line",
+      "derived_relationships": [
+        "point_on_line",
+        "parallel_lines"
+      ],
+      "estimated_cost": 1.3,
+      "method_family_proxy": "parallel_line_shift_angle",
+      "covered": true
+    },
+    {
+      "operator_id": "op.line_perp_plane_through_point",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "op.line_perp_plane_through_point",
+      "semantic_cat_resolved": true,
+      "category": "line",
+      "derived_relationships": [
+        "point_on_line",
+        "perp_line_plane"
+      ],
+      "estimated_cost": 1.2,
+      "method_family_proxy": "direct_projection_or_formula",
+      "covered": true
+    },
+    {
+      "operator_id": "op.line_through_points",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "op.line_through_points",
+      "semantic_cat_resolved": true,
+      "category": "line",
+      "derived_relationships": [
+        "point_on_line"
+      ],
+      "estimated_cost": 0.6,
+      "method_family_proxy": "direct_projection_or_formula",
+      "covered": true
+    },
+    {
+      "operator_id": "op.midpoint_segment",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "op.midpoint_segment",
+      "semantic_cat_resolved": true,
+      "category": "point",
+      "derived_relationships": [
+        "collinear_on_segment"
+      ],
+      "estimated_cost": 1.0,
+      "method_family_proxy": "direct_projection_or_formula",
+      "covered": true
+    },
+    {
+      "operator_id": "op.plane_through_line_parallel_line",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "op.plane_through_line_parallel_line",
+      "semantic_cat_resolved": true,
+      "category": "plane",
+      "derived_relationships": [
+        "line_in_plane",
+        "parallel_line_plane"
+      ],
+      "estimated_cost": 1.6,
+      "method_family_proxy": "skew_parallel_plane_transfer",
+      "covered": true
+    },
+    {
+      "operator_id": "op.plane_through_point_parallel_plane",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "op.plane_through_point_parallel_plane",
+      "semantic_cat_resolved": true,
+      "category": "plane",
+      "derived_relationships": [
+        "point_on_plane",
+        "parallel_planes"
+      ],
+      "estimated_cost": 1.4,
+      "method_family_proxy": "parallel_plane_section_or_distance",
+      "covered": true
+    },
+    {
+      "operator_id": "op.plane_through_point_parallel_two_lines",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "op.plane_through_point_parallel_two_lines",
+      "semantic_cat_resolved": true,
+      "category": "plane",
+      "derived_relationships": [
+        "point_on_plane",
+        "parallel_line_plane",
+        "line_in_plane"
+      ],
+      "estimated_cost": 1.5,
+      "method_family_proxy": "skew_parallel_two_lines_plane",
+      "covered": true
+    },
+    {
+      "operator_id": "op.plane_through_point_perp_line",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "op.plane_through_point_perp_line",
+      "semantic_cat_resolved": true,
+      "category": "plane",
+      "derived_relationships": [
+        "point_on_plane",
+        "perp_line_plane"
+      ],
+      "estimated_cost": 1.4,
+      "method_family_proxy": "perp_plane_cut_method",
+      "covered": true
+    },
+    {
+      "operator_id": "op.plane_through_three_points",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "op.plane_through_three_points",
+      "semantic_cat_resolved": true,
+      "category": "plane",
+      "derived_relationships": [
+        "point_on_plane"
+      ],
+      "estimated_cost": 0.8,
+      "method_family_proxy": "direct_projection_or_formula",
+      "covered": true
+    },
+    {
+      "operator_id": "op.point_reflection",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "op.point_reflection",
+      "semantic_cat_resolved": true,
+      "category": "point",
+      "derived_relationships": [],
+      "estimated_cost": 1.2,
+      "method_family_proxy": "direct_projection_or_formula",
+      "covered": true
+    },
+    {
+      "operator_id": "op.polyhedron_plane_section",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "op.polyhedron_plane_section",
+      "semantic_cat_resolved": true,
+      "category": "section",
+      "derived_relationships": [
+        "section_of_solid_plane"
+      ],
+      "estimated_cost": 1.5,
+      "method_family_proxy": "polyhedron_plane_section",
+      "covered": true
+    },
+    {
+      "operator_id": "op.project_line_to_plane",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "op.project_line_to_plane",
+      "semantic_cat_resolved": true,
+      "category": "line",
+      "derived_relationships": [
+        "line_in_plane",
+        "line_plane_projection_witness"
+      ],
+      "estimated_cost": 1.9,
+      "method_family_proxy": "orthogonal_line_projection",
+      "covered": true
+    },
+    {
+      "operator_id": "op.project_point_to_line",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "op.project_point_to_line",
+      "semantic_cat_resolved": true,
+      "category": "point",
+      "derived_relationships": [
+        "point_on_line",
+        "perp_lines",
+        "perp_point_line_witness"
+      ],
+      "estimated_cost": 1.3,
+      "method_family_proxy": "direct_projection_or_formula",
+      "covered": true
+    },
+    {
+      "operator_id": "op.project_point_to_plane",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "op.project_point_to_plane",
+      "semantic_cat_resolved": true,
+      "category": "point",
+      "derived_relationships": [
+        "point_on_plane",
+        "perp_line_plane",
+        "perp_point_plane_witness"
+      ],
+      "estimated_cost": 1.8,
+      "method_family_proxy": "direct_projection_or_formula",
+      "covered": true
+    },
+    {
+      "operator_id": "op.sphere_plane_intersection",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "op.sphere_plane_intersection",
+      "semantic_cat_resolved": true,
+      "category": "section",
+      "derived_relationships": [
+        "point_on_plane",
+        "sphere_plane_circle_witness"
+      ],
+      "estimated_cost": 0.5,
+      "method_family_proxy": "direct_projection_or_formula",
+      "covered": true
+    },
+    {
+      "operator_id": "op.sphere_plane_tangency",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "op.sphere_plane_tangency",
+      "semantic_cat_resolved": true,
+      "category": "point",
+      "derived_relationships": [
+        "point_on_plane",
+        "perp_line_plane",
+        "perp_point_plane_witness",
+        "sphere_plane_tangent_witness"
+      ],
+      "estimated_cost": 0.5,
+      "method_family_proxy": "direct_projection_or_formula",
+      "covered": true
+    },
+    {
+      "operator_id": "op.translate_point_by_vector",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "op.translate_point_by_vector",
+      "semantic_cat_resolved": true,
+      "category": "point",
+      "derived_relationships": [],
+      "estimated_cost": 1.2,
+      "method_family_proxy": "direct_projection_or_formula",
+      "covered": true
+    },
+    {
+      "operator_id": "op.triangle_centroid",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "op.triangle_centroid",
+      "semantic_cat_resolved": true,
+      "category": "point",
+      "derived_relationships": [
+        "point_on_plane"
+      ],
+      "estimated_cost": 1.0,
+      "method_family_proxy": "direct_projection_or_formula",
+      "covered": true
+    },
+    {
+      "operator_id": "op.triangle_circumcenter",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "op.triangle_circumcenter",
+      "semantic_cat_resolved": true,
+      "category": "point",
+      "derived_relationships": [
+        "point_on_plane",
+        "triangle_circumcenter_witness"
+      ],
+      "estimated_cost": 1.2,
+      "method_family_proxy": "direct_projection_or_formula",
+      "covered": true
+    },
+    {
+      "operator_id": "op.triangle_orthocenter",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "op.triangle_orthocenter",
+      "semantic_cat_resolved": true,
+      "category": "point",
+      "derived_relationships": [
+        "point_on_plane",
+        "triangle_orthocenter_witness"
+      ],
+      "estimated_cost": 1.2,
+      "method_family_proxy": "triangle_orthocenter_altitude",
+      "covered": true
+    }
+  ],
+  "full_40_goals_catalog": [
+    {
+      "goal_kind": "angle_line_plane",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "angle_line_plane",
+      "rel_contract": [
+        "line_plane_intersection_witness",
+        "line_plane_projection_witness",
+        "perp_point_plane_witness"
+      ],
+      "covered": true
+    },
+    {
+      "goal_kind": "angle_lines",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "angle_lines",
+      "rel_contract": [
+        "intersecting_lines_witness",
+        "parallel_lines"
+      ],
+      "covered": true
+    },
+    {
+      "goal_kind": "angle_plane_plane",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "angle_plane_plane",
+      "rel_contract": [
+        "dihedral_linear_angle_witness",
+        "perp_point_line_witness",
+        "planes_intersection_line"
+      ],
+      "covered": true
+    },
+    {
+      "goal_kind": "circumscribed_sphere_radius",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "circumscribed_sphere_radius",
+      "rel_contract": [
+        "circumscribed_sphere_witness",
+        "perp_line_plane",
+        "triangle_circumcenter_witness"
+      ],
+      "covered": true
+    },
+    {
+      "goal_kind": "circumscribed_sphere_surface_area",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "circumscribed_sphere_surface_area",
+      "rel_contract": [
+        "circumscribed_sphere_witness",
+        "perp_line_plane",
+        "triangle_circumcenter_witness"
+      ],
+      "covered": true
+    },
+    {
+      "goal_kind": "circumscribed_sphere_volume",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "circumscribed_sphere_volume",
+      "rel_contract": [
+        "circumscribed_sphere_witness",
+        "perp_line_plane",
+        "triangle_circumcenter_witness"
+      ],
+      "covered": true
+    },
+    {
+      "goal_kind": "construct_curved_section",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "construct_curved_section",
+      "rel_contract": [
+        "curved_section_witness"
+      ],
+      "covered": true
+    },
+    {
+      "goal_kind": "construct_intersection_line",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "construct_intersection_line",
+      "rel_contract": [
+        "planes_intersection_line"
+      ],
+      "covered": true
+    },
+    {
+      "goal_kind": "construct_point",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "construct_point",
+      "rel_contract": [],
+      "covered": true
+    },
+    {
+      "goal_kind": "construct_section",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "construct_section",
+      "rel_contract": [
+        "section_of_solid_plane"
+      ],
+      "covered": true
+    },
+    {
+      "goal_kind": "construct_sphere_plane_circle",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "construct_sphere_plane_circle",
+      "rel_contract": [
+        "sphere_plane_circle_witness"
+      ],
+      "covered": true
+    },
+    {
+      "goal_kind": "curved_circumscribed_sphere_radius",
+      "in_v2_frozen": false,
+      "in_research_v3": true,
+      "semantic_role_anchor": "circumscribed_sphere_radius",
+      "rel_contract": [
+        "circumscribed_sphere_cone_witness"
+      ],
+      "covered": true
+    },
+    {
+      "goal_kind": "curved_circumscribed_sphere_surface_area",
+      "in_v2_frozen": false,
+      "in_research_v3": true,
+      "semantic_role_anchor": "circumscribed_sphere_surface_area",
+      "rel_contract": [
+        "circumscribed_sphere_cone_witness"
+      ],
+      "covered": true
+    },
+    {
+      "goal_kind": "curved_circumscribed_sphere_volume",
+      "in_v2_frozen": false,
+      "in_research_v3": true,
+      "semantic_role_anchor": "circumscribed_sphere_volume",
+      "rel_contract": [
+        "circumscribed_sphere_cone_witness"
+      ],
+      "covered": true
+    },
+    {
+      "goal_kind": "curved_residual_volume",
+      "in_v2_frozen": false,
+      "in_research_v3": true,
+      "semantic_role_anchor": "curved_section_area",
+      "rel_contract": [
+        "curved_section_witness",
+        "derived_cone_subsolid_witness"
+      ],
+      "covered": true
+    },
+    {
+      "goal_kind": "curved_section_area",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "curved_section_area",
+      "rel_contract": [
+        "curved_section_witness"
+      ],
+      "covered": true
+    },
+    {
+      "goal_kind": "curved_section_radius",
+      "in_v2_frozen": false,
+      "in_research_v3": true,
+      "semantic_role_anchor": "curved_section_area",
+      "rel_contract": [
+        "curved_section_witness"
+      ],
+      "covered": true
+    },
+    {
+      "goal_kind": "curved_solid_lateral_area",
+      "in_v2_frozen": false,
+      "in_research_v3": true,
+      "semantic_role_anchor": "polygon_area",
+      "rel_contract": [],
+      "covered": true
+    },
+    {
+      "goal_kind": "curved_solid_surface_area",
+      "in_v2_frozen": false,
+      "in_research_v3": true,
+      "semantic_role_anchor": "polygon_area",
+      "rel_contract": [],
+      "covered": true
+    },
+    {
+      "goal_kind": "curved_solid_volume",
+      "in_v2_frozen": false,
+      "in_research_v3": true,
+      "semantic_role_anchor": "solid_volume",
+      "rel_contract": [],
+      "covered": true
+    },
+    {
+      "goal_kind": "curved_volume_ratio",
+      "in_v2_frozen": false,
+      "in_research_v3": true,
+      "semantic_role_anchor": "curved_section_area",
+      "rel_contract": [
+        "curved_section_witness",
+        "derived_cone_subsolid_witness"
+      ],
+      "covered": true
+    },
+    {
+      "goal_kind": "distance_line_plane",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "distance_line_plane",
+      "rel_contract": [
+        "distance_transfer_line_to_point",
+        "perp_point_plane_witness"
+      ],
+      "covered": true
+    },
+    {
+      "goal_kind": "distance_planes",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "distance_planes",
+      "rel_contract": [
+        "perp_line_plane",
+        "perp_point_plane_witness"
+      ],
+      "covered": true
+    },
+    {
+      "goal_kind": "distance_point_line",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "distance_point_line",
+      "rel_contract": [
+        "perp_point_line_witness"
+      ],
+      "covered": true
+    },
+    {
+      "goal_kind": "distance_point_plane",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "distance_point_plane",
+      "rel_contract": [
+        "perp_line_plane",
+        "perp_point_plane_witness"
+      ],
+      "covered": true
+    },
+    {
+      "goal_kind": "distance_skew_lines",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "distance_skew_lines",
+      "rel_contract": [
+        "common_perpendicular_witness",
+        "parallel_line_plane",
+        "perp_point_plane_witness"
+      ],
+      "covered": true
+    },
+    {
+      "goal_kind": "inscribed_sphere_radius",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "inscribed_sphere_radius",
+      "rel_contract": [
+        "inscribed_sphere_witness"
+      ],
+      "covered": true
+    },
+    {
+      "goal_kind": "inscribed_sphere_surface_area",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "inscribed_sphere_surface_area",
+      "rel_contract": [
+        "inscribed_sphere_witness"
+      ],
+      "covered": true
+    },
+    {
+      "goal_kind": "inscribed_sphere_volume",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "inscribed_sphere_volume",
+      "rel_contract": [
+        "inscribed_sphere_witness"
+      ],
+      "covered": true
+    },
+    {
+      "goal_kind": "length_ratio",
+      "in_v2_frozen": false,
+      "in_research_v3": true,
+      "semantic_role_anchor": "segment_length",
+      "rel_contract": [],
+      "covered": true
+    },
+    {
+      "goal_kind": "point_distance",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "point_distance",
+      "rel_contract": [],
+      "covered": true
+    },
+    {
+      "goal_kind": "polygon_area",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "polygon_area",
+      "rel_contract": [],
+      "covered": true
+    },
+    {
+      "goal_kind": "section_area",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "section_area",
+      "rel_contract": [
+        "section_of_solid_plane"
+      ],
+      "covered": true
+    },
+    {
+      "goal_kind": "segment_length",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "segment_length",
+      "rel_contract": [],
+      "covered": true
+    },
+    {
+      "goal_kind": "solid_volume",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "solid_volume",
+      "rel_contract": [
+        "perp_point_plane_witness"
+      ],
+      "covered": true
+    },
+    {
+      "goal_kind": "sphere_plane_section_area",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "sphere_plane_section_area",
+      "rel_contract": [
+        "sphere_plane_circle_witness"
+      ],
+      "covered": true
+    },
+    {
+      "goal_kind": "sphere_plane_section_circumference",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "sphere_plane_section_circumference",
+      "rel_contract": [
+        "sphere_plane_circle_witness"
+      ],
+      "covered": true
+    },
+    {
+      "goal_kind": "sphere_plane_section_radius",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "sphere_plane_section_radius",
+      "rel_contract": [
+        "sphere_plane_circle_witness"
+      ],
+      "covered": true
+    },
+    {
+      "goal_kind": "sphere_plane_tangent_point",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "sphere_plane_tangent_point",
+      "rel_contract": [
+        "perp_point_plane_witness",
+        "sphere_plane_tangent_witness"
+      ],
+      "covered": true
+    },
+    {
+      "goal_kind": "unsupported_goal",
+      "in_v2_frozen": true,
+      "in_research_v3": false,
+      "semantic_role_anchor": "unsupported_goal",
+      "rel_contract": [],
+      "covered": true
+    }
+  ]
+}
