@@ -226,10 +226,14 @@ def test_c1_c5_internal_research_contracts_and_public_fail_closed() -> None:
     assert by_c[CONTRACT_C1_UNNAMED_CURVED_SOLIDS]["public_route_status"] == WAITING_SHARED_CONTRACT
     assert by_c[CONTRACT_C2_STANDALONE_FRUSTUMS]["ss2_readiness_status"] == SUPPORTED_UNDER_EXISTING_CONTRACT
 
-    # C1 internal anonymous curved solid readiness
+    # C1 internal anonymous curved solid readiness (cylinder + non-Pythagorean cone)
     c1_cyl = build_c1_unnamed_curved_solid(raw_kind="cylinder", radius_sq=Fraction(16), height_sq=Fraction(36))
     assert not c1_cyl.source_named and c1_cyl.readiness_status == INTERNAL_RESEARCH_CAPABILITY_READY
     assert c1_cyl.compute_measures()["volume"] == "96π"
+    c1_cone = build_c1_unnamed_curved_solid(raw_kind="cone", radius_sq=Fraction(81), height_sq=Fraction(25))
+    c1_cone_m = c1_cone.compute_measures()
+    assert c1_cone_m["volume"] == "135π" and c1_cone_m["curved_surface_area"] == "9π√106"
+    assert c1_cone_m["total_surface_area"] == "9π√106 + 81π"
     with pytest.raises(ResearchContractError):
         build_c1_unnamed_curved_solid(raw_kind="cylinder", radius_sq=Fraction(16), height_sq=None)
 

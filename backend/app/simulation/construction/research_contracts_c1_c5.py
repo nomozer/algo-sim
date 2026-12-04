@@ -83,7 +83,11 @@ class UnnamedCurvedSolidResearchSpec:
             side = CV.dien_tich_mat_cong(solid)
             n_bases = 1 if kc.vai_dinh == "đỉnh" else 2
             base = R.times_rational(R.radical(1, 1, 1), self.radius_sq * n_bases)
-            out["total_surface_area"] = R.display(R.add(side, base))
+            try:
+                out["total_surface_area"] = R.display(R.add(side, base))
+            except R.RadicalDomainError:
+                out["total_surface_area"] = f"{R.display(side)} + {R.display(base)}"
+                out["total_surface_area_domain_note"] = "BINOMIAL_EXACT_SUM_OUTSIDE_SINGLE_RADICAL"
         return out
 
 
