@@ -53,6 +53,9 @@ from app.ai.local_slm_runtime import (
     LOCAL_SLM_RUNTIME_V9_VERSION,
     LOCAL_SLM_RUNTIME_VERSION,
     P3_ADAPTIVE_CTX_LADDER,
+    P3_ADAPTIVE_N_PREDICT_LADDER,
+    SUPPORTED_LOCAL_SLM_RECOVERY_MODES,
+    V9_LOCAL_SLM_MODEL_KEY,
     LocalSlmInferenceResult,
     LocalSlmRuntime,
     LocalSlmRuntimeError,
@@ -62,6 +65,7 @@ from app.ai.local_slm_runtime import (
     resolve_adaptive_inference_budget,
     resolve_default_ctx_size,
     resolve_local_slm_model_spec,
+    resolve_local_slm_recovery_mode,
     resolve_local_slm_wire_format,
     resolve_p2_closure_enabled,
     resolve_p3_expansion_enabled,
@@ -110,7 +114,7 @@ _GRAMMAR_LRU_STATS: dict[str, int] = {"hits": 0, "misses": 0}
 def resolve_compact_slm_ctx_size() -> int:
     if str(os.getenv("LOCAL_SLM_CTX_SIZE") or "").strip():
         return resolve_default_ctx_size()
-    return 1536 if resolve_runtime_profile() in ("b2", "p2", "p3") else DEFAULT_COMPACT_SLM_CTX_SIZE
+    return 1536 if resolve_runtime_profile() in ("b2", "p2", "p3", "p4") else DEFAULT_COMPACT_SLM_CTX_SIZE
 
 
 def get_grammar_cache_stats() -> dict[str, int]:
@@ -2127,7 +2131,7 @@ def build_compact_grammar_for_context(
 ) -> str:
     """Build a per-problem, clause-scoped, arity-safe whitespace-free GBNF grammar over exact source literals."""
     eff_wf = "compact_tuple_v10" if str(wire_format).strip().lower() == "compact_tuple_v10" else "v9_dict"
-    if resolve_runtime_profile() not in ("b2", "p2", "p3"):
+    if resolve_runtime_profile() not in ("b2", "p2", "p3", "p4"):
         return _build_compact_grammar_for_context_uncached(
             ctx,
             clause_subset=clause_subset,
@@ -4791,6 +4795,45 @@ def validate_and_lower_compact_clause(
                     existing_seg_keys.add(frozenset(d_pts))
                     accepted_ops.append({"kind": "segment_length", "clause_id": cl_d.clause_id})
 
+        if not rejected_ops and not raw_slm_json.get("u"):
+            solid_pts = set(re.findall(r"[A-Z][0-9]*'*", str(solid_info.get("notation") or "")))
+            for cl_s in ctx.clauses:
+                if _CONDITIONAL_MARKER_RE.search(cl_s.text) or _NEGATED_SPAN_RE.search(cl_s.text):
+                    continue
+                if re.search(r"^\s*(?:tính|tìm|xác\s+định|hỏi)\b|\?\s*$", cl_s.text, re.IGNORECASE):
+                    continue
+                for m_se in re.finditer(
+                    r"(?<![\w'./])(?P<seg>[A-Z][0-9]*'?[A-Z][0-9]*'?)\s*=\s*(?P<val>[^\s,.;!?]+)(?=$|[\s,.;!?])",
+                    cl_s.text,
+                ):
+                    if re.search(r"/\s*$", cl_s.text[: m_se.start()]):
+                        continue
+                    s_pts = re.findall(r"[A-Z][0-9]*'*", m_se.group("seg"))
+                    if (
+                        len(s_pts) != 2
+                        or s_pts[0] == s_pts[1]
+                        or (solid_pts and not all(pt in solid_pts for pt in s_pts))
+                        or frozenset(s_pts) in existing_seg_keys
+                    ):
+                        continue
+                    if re.match(r"\s*[A-Z][0-9]*'?[A-Z][0-9]*'?", cl_s.text[m_se.end() :]):
+                        continue
+                    raw_sv = m_se.group("val").strip().rstrip(".,;:")
+                    if any(ch in raw_sv for ch in ("°", "+", "-", "(", ")")) or re.search(r"[A-Z]", raw_sv):
+                        continue
+                    ok_sv, gval_sv = is_value_grounded_in_clause(raw_sv, cl_s.text, allow_unit_default_a=True)
+                    if ok_sv:
+                        premises.append(
+                            {
+                                "kind": "segment_length",
+                                "args": {"segment": s_pts, "value": gval_sv},
+                                "quote": m_se.group(0).strip().rstrip(".,;:"),
+                                "solid_id": sid_g,
+                            }
+                        )
+                        existing_seg_keys.add(frozenset(s_pts))
+                        accepted_ops.append({"kind": "segment_length", "clause_id": cl_s.clause_id})
+
     # Reconcile verified Local Parser premises from normalized working text when full parse succeeded cleanly (`v7`)
     if allow_parser_reconcile and use_v7 and ctx.local_parser_status == LOCAL_PARSE_COMPLETE and ctx.local_parser_payload and not rejected_ops and not raw_slm_json.get("u"):
         lp_prems = [dict(p) for p in (ctx.local_parser_payload.get("premises") or ()) if isinstance(p, dict)]
@@ -5100,6 +5143,124 @@ SUPPORTED_GRAMMAR_MODES = ("gbnf", "retry_on_invalid")
 _V9_INFLIGHT_LOCK = threading.Lock()
 _V9_INFLIGHT_EVENTS: dict[str, threading.Event] = {}
 
+RECOVERY_MIN_REMAINING_DEADLINE_S = 2.0
+RETRYABLE_RECOVERY_FAILURE_TAXONOMIES: frozenset[str] = frozenset({
+    "GROUNDING_REJECTED",
+    "SCHEMA_VALIDATION_FAILED",
+    "SCHEMA_VALIDATION_ERROR",
+    "JSON_PARSE_FAILED",
+    "EMPTY_PAYLOAD",
+    "LOCAL_SLM_OUTPUT_TRUNCATED",
+    "STRUCTURED_FORMAT_FAILURE",
+    "SOURCE_GATE_REJECTED",
+    "MISSING_RELATION_EXTRACTION",
+})
+RETRYABLE_RECOVERY_SOURCE_GATE_CODES: frozenset[str] = frozenset({
+    "QUOTE_NOT_IN_SOURCE",
+    "SOURCE_PREMISE_UNREAD",
+    "SOURCE_OBJECT_MISMATCH",
+    "ROLE_NOT_IN_QUOTE",
+    "UNGROUNDED_VALUE",
+    "PREDICATE_NOT_IN_QUOTE",
+    "PLANE_NOT_IN_QUOTE",
+    "OBJECT_NOT_IN_QUOTE",
+})
+NON_RETRYABLE_RECOVERY_CODES: frozenset[str] = frozenset({
+    "OUT_OF_SCOPE",
+    "AMBIGUOUS_FACT",
+    "MISSING_DIMENSION",
+    "CONDITIONAL_CLAUSE",
+    "INCONSISTENT_FACTS",
+    "DEGENERATE_SOLID",
+    "NON_POSITIVE_LENGTH",
+    "COLLINEAR_POINTS",
+    "NON_COPLANAR_POINTS",
+    "PARALLEL_NO_INTERSECTION",
+    "PLANE_DOES_NOT_CUT",
+    "NO_CIRCUMSCRIBED_SPHERE",
+    "NO_INSCRIBED_SPHERE",
+    "NEGATED_CLAUSE",
+    "GOAL_CLAUSE_NOT_PREMISE",
+    "QUESTION_CLAUSE_NOT_PREMISE",
+    "PROMPT_INJECTION_REJECTED",
+    "TYPO_REQUIRES_CONFIRMATION",
+    "AMBIGUOUS_DISPLAY_METRIC",
+})
+NON_RETRYABLE_RUNTIME_CODES: frozenset[str] = frozenset({
+    "LOCAL_SLM_CIRCUIT_OPEN",
+    "LOCAL_SLM_TIMEOUT",
+    "LOCAL_SLM_QUEUE_FULL",
+    "MODEL_CHECKSUM_MISMATCH",
+    "INVALID_LOCAL_SLM_MODEL",
+})
+
+
+def _run_source_gate_precheck(canon_payload: dict[str, Any]) -> str | None:
+    """Read-only bridge + planner + Source Gate check returning refusal code or None."""
+    from app.simulation.geometry_functions import TuChoi
+    from app.simulation.geometry_functions.planner import lap_ke_hoach
+    from app.simulation.geometry_functions.typed_fact_next_bridge import bridge_v2
+
+    try:
+        wire = to_wire_typed_fact_next_v2(canon_payload)
+        b = bridge_v2(wire)
+        k = lap_ke_hoach(b["facts"], b["bridge"]["problem_text"])
+        calls = registry.doc_ke_hoach({"calls": k.calls})
+        doc = tuple(q for g in (*k.goals, *k.negated) if g.get("call") for q in g["call"]["source"]["quotes"])
+        registry.kiem_nguon(
+            calls,
+            b["bridge"]["problem_text"],
+            tuple(k.auxiliary),
+            doc,
+            output_policies=b["bridge"].get("output_policies"),
+        )
+        return None
+    except TuChoi as exc:
+        return str(exc.code or "")
+    except Exception:
+        return None
+
+
+def _classify_recovery_trigger(
+    *,
+    primary_exc: LocalSlmRuntimeError | None,
+    canon_payload: dict[str, Any] | None,
+    val_diag: dict[str, Any],
+    raw_merged: dict[str, Any] | None,
+    recovery_mode: str,
+) -> str | None:
+    """Strictly classify whether a primary extraction outcome is eligible for bounded recovery."""
+    if primary_exc is not None:
+        if primary_exc.reason_code in NON_RETRYABLE_RUNTIME_CODES:
+            return None
+        if primary_exc.output_truncated or primary_exc.finish_reason.lower() == "length":
+            return "LOCAL_SLM_OUTPUT_TRUNCATED"
+        if primary_exc.reason_code == "LOCAL_SLM_RESPONSE_INVALID":
+            return "STRUCTURED_FORMAT_FAILURE"
+        return None
+
+    if canon_payload is None:
+        if val_diag.get("grounding_status") == "REFUSED_UNRESOLVABLE":
+            return None
+        rc = str(val_diag.get("reason_code") or "").strip()
+        ft = str(val_diag.get("failure_taxonomy") or "").strip()
+        if rc in NON_RETRYABLE_RECOVERY_CODES or ft in NON_RETRYABLE_RECOVERY_CODES:
+            return None
+        if isinstance(raw_merged, dict) and raw_merged.get("u"):
+            return None
+        if ft in RETRYABLE_RECOVERY_FAILURE_TAXONOMIES:
+            return ft
+        return None
+
+    if recovery_mode != "off":
+        sg_code = _run_source_gate_precheck(canon_payload)
+        if sg_code is not None:
+            if sg_code in NON_RETRYABLE_RECOVERY_CODES:
+                return None
+            if sg_code in RETRYABLE_RECOVERY_SOURCE_GATE_CODES:
+                return f"SOURCE_GATE:{sg_code}"
+    return None
+
 
 def _compact_grounding_policy_version(
     use_verified_normalizer: bool,
@@ -5109,6 +5270,7 @@ def _compact_grounding_policy_version(
     grammar_mode: str = "gbnf",
     allow_parser_reconcile: bool = True,
     wire_format: str = "v9_dict",
+    recovery_mode: str = "off",
 ) -> str:
     if not use_verified_normalizer:
         norm_id = "none"
@@ -5130,6 +5292,8 @@ def _compact_grounding_policy_version(
         suffix += "|p3e=1"
     if wire_format == "compact_tuple_v10":
         suffix += "|wf=compact_tuple_v10"
+    if recovery_mode and recovery_mode != "off":
+        suffix += f"|rec={recovery_mode}"
     return f"{val_ver}|norm={norm_id}|closure={closure_mode}{suffix}"
 
 
@@ -5156,12 +5320,14 @@ def run_local_slm_extraction(
     precomputed_norm: VerifiedNormalizationResult | None = None,
     precomputed_local_res: LocalParseResult | None = None,
     wire_format: str | None = None,
+    recovery_mode: str | None = None,
 ) -> LocalSlmExtractionResult:
     """Run local SLM semantic extraction + deterministic source grounding."""
     norm_raw = normalize_problem_text(problem_text or "")
     eff_strategy = resolve_local_slm_strategy(strategy)
     spec = resolve_local_slm_model_spec(model_key)
     eff_wire_format = resolve_local_slm_wire_format(wire_format, model_key=spec.model_key)
+    eff_recovery_mode = resolve_local_slm_recovery_mode(recovery_mode)
     eff_closure = str(closure_mode or DEFAULT_CLOSURE_MODE).strip().lower()
     if eff_closure not in SUPPORTED_CLOSURE_MODES:
         eff_closure = DEFAULT_CLOSURE_MODE
@@ -5308,6 +5474,7 @@ def run_local_slm_extraction(
             grammar_mode=eff_grammar_mode,
             allow_parser_reconcile=allow_parser_reconcile,
             wire_format=eff_wire_format,
+            recovery_mode=eff_recovery_mode,
         ),
         parser_version=LOCAL_GEOMETRY_PARSER_VERSION,
         capability_identity=compute_local_slm_capability_identity(),
@@ -5443,7 +5610,8 @@ def run_local_slm_extraction(
             prep_ms = round((time.perf_counter() - t_prep0) * 1000.0, 3)
             eff_max_tok = max_tokens or (DEFAULT_V9_SLM_MAX_TOKENS if is_v9_mode else DEFAULT_COMPACT_SLM_MAX_TOKENS)
             eff_ctx_size = resolve_compact_slm_ctx_size()
-            if resolve_runtime_profile() == "p3":
+            eff_prof = resolve_runtime_profile()
+            if eff_prof in ("p3", "p4"):
                 goal_hint_count = sum(
                     1
                     for c in ctx.clauses
@@ -5456,37 +5624,84 @@ def run_local_slm_extraction(
                     relation_hint_count=len(ctx.quantities),
                     base_ctx_size=eff_ctx_size,
                     base_max_tokens=max_tokens,
-                    profile="p3",
+                    profile=eff_prof,
                 )
             elif resolve_p2_closure_enabled() and len(ctx.clauses) >= 7:
                 eff_ctx_size = max(eff_ctx_size, 2048)
                 eff_max_tok = max(int(eff_max_tok), 384)
 
-            def _infer_with_adaptive_ctx(**call_kw: Any) -> LocalSlmInferenceResult:
+            def _infer_with_adaptive_ctx(**call_kw: Any) -> tuple[LocalSlmInferenceResult, dict[str, Any]]:
                 cur_ctx = int(call_kw.pop("ctx_size"))
-                ladder = P3_ADAPTIVE_CTX_LADDER if (resolve_runtime_profile() == "p3" or resolve_p3_expansion_enabled()) else ()
+                cur_max_tok = int(call_kw.pop("max_tokens"))
+                ladders_active = resolve_runtime_profile() in ("p3", "p4") or resolve_p3_expansion_enabled()
+                ctx_ladder = P3_ADAPTIVE_CTX_LADDER if ladders_active else ()
+                tok_ladder = P3_ADAPTIVE_N_PREDICT_LADDER if ladders_active else ()
+                ctx_escalations = 0
+                tok_escalations = 0
                 while True:
                     try:
-                        return eff_runtime.chat_completion_json(ctx_size=cur_ctx, **call_kw)
+                        res_i = eff_runtime.chat_completion_json(ctx_size=cur_ctx, max_tokens=cur_max_tok, **call_kw)
                     except LocalSlmRuntimeError as exc:
-                        if exc.reason_code != "LOCAL_SLM_CONTEXT_OVERFLOW":
-                            raise
-                        next_steps = [step for step in ladder if int(step) > cur_ctx]
-                        if not next_steps:
-                            raise LocalSlmRuntimeError(
-                                "LOCAL_SLM_CONTEXT_OVERFLOW",
-                                f"Local SLM context ceiling exhausted (max_ctx={cur_ctx}): {exc}",
-                                status_code=422,
-                            ) from exc
-                        if deadline_monotonic is not None and (deadline_monotonic - time.perf_counter()) <= 0.5:
-                            raise
-                        cur_ctx = int(next_steps[0])
+                        if exc.reason_code == "LOCAL_SLM_CONTEXT_OVERFLOW":
+                            next_ctx = [step for step in ctx_ladder if int(step) > cur_ctx]
+                            if not next_ctx:
+                                raise LocalSlmRuntimeError(
+                                    "LOCAL_SLM_CONTEXT_OVERFLOW",
+                                    f"Local SLM context ceiling exhausted (max_ctx={cur_ctx}): {exc}",
+                                    status_code=422,
+                                ) from exc
+                            if deadline_monotonic is not None and (deadline_monotonic - time.perf_counter()) <= 0.5:
+                                raise
+                            cur_ctx = int(next_ctx[0])
+                            ctx_escalations += 1
+                            continue
+                        if getattr(exc, "output_truncated", False) or str(getattr(exc, "finish_reason", "")).lower() == "length":
+                            next_tok = [step for step in tok_ladder if int(step) > cur_max_tok]
+                            if next_tok and (deadline_monotonic is None or (deadline_monotonic - time.perf_counter()) > 0.5):
+                                cur_max_tok = int(next_tok[0])
+                                tok_escalations += 1
+                                continue
+                        raise
+                    if str(getattr(res_i, "finish_reason", "")).lower() == "length":
+                        next_tok = [step for step in tok_ladder if int(step) > cur_max_tok]
+                        if next_tok and (deadline_monotonic is None or (deadline_monotonic - time.perf_counter()) > 0.5):
+                            cur_max_tok = int(next_tok[0])
+                            tok_escalations += 1
+                            continue
+                    return res_i, {
+                        "adaptive_ctx_escalations": ctx_escalations,
+                        "adaptive_n_predict_escalations": tok_escalations,
+                        "final_ctx_size": cur_ctx,
+                        "final_max_tokens": cur_max_tok,
+                    }
+
+            def _unpack_raw_slm_json(parsed: Any, *, wire_fmt: str) -> Any:
+                raw_out = (
+                    expand_compact_tuple_v10_to_v9_dict(parsed)
+                    if (wire_fmt == "compact_tuple_v10" and isinstance(parsed, dict))
+                    else parsed
+                )
+                if carrier_cid is not None and isinstance(raw_out, dict):
+                    raw_out = {
+                        **raw_out,
+                        "g": [g for g in (raw_out.get("g") or ()) if isinstance(g, dict) and g.get("c") != carrier_cid],
+                    }
+                return raw_out
 
             t_pb0 = time.perf_counter()
             grammar_build_ms = 0.0
             grammar_retry_used = False
             grammar_retry_ms = 0.0
             carrier_cid: int | None = None
+            ctx_meta: dict[str, Any] = {
+                "adaptive_ctx_escalations": 0,
+                "adaptive_n_predict_escalations": 0,
+                "final_ctx_size": eff_ctx_size,
+                "final_max_tokens": eff_max_tok,
+            }
+            primary_exc: LocalSlmRuntimeError | None = None
+            inf_res: LocalSlmInferenceResult | None = None
+            raw_merged: Any = None
             if eff_strategy == "compact_clause":
                 solids_in_ctx = [e for e in ctx.entities if e.kind == "solid"]
                 use_carrier = bool(is_v9_mode and is_simulation_only_source(ctx) and len(solids_in_ctx) == 1)
@@ -5502,40 +5717,41 @@ def run_local_slm_extraction(
                     wire_format=eff_wire_format,
                 )
                 grammar_build_ms = round((time.perf_counter() - t_gb0) * 1000.0, 3)
-                if eff_grammar_mode == "retry_on_invalid":
-                    inf_res = _infer_with_adaptive_ctx(
-                        messages=messages,
-                        json_schema={"type": "object"},
-                        schema_name="compact_clause_loose",
-                        cache_prompt=cache_prompt,
-                        model_key=spec.model_key,
-                        ctx_size=eff_ctx_size,
-                        max_tokens=eff_max_tok,
-                        threads=threads,
-                        allow_download=allow_download,
-                        **_budget_kw,
-                    )
-                    raw_merged = inf_res.parsed_json
-                else:
-                    inf_res = _infer_with_adaptive_ctx(
-                        messages=messages,
-                        grammar=dyn_grammar,
-                        cache_prompt=cache_prompt,
-                        model_key=spec.model_key,
-                        ctx_size=eff_ctx_size,
-                        max_tokens=eff_max_tok,
-                        threads=threads,
-                        allow_download=allow_download,
-                        **_budget_kw,
-                    )
-                    raw_merged = inf_res.parsed_json
-                if eff_wire_format == "compact_tuple_v10" and isinstance(raw_merged, dict):
-                    raw_merged = expand_compact_tuple_v10_to_v9_dict(raw_merged)
-                if carrier_cid is not None and isinstance(raw_merged, dict):
-                    raw_merged = {
-                        **raw_merged,
-                        "g": [g for g in (raw_merged.get("g") or ()) if isinstance(g, dict) and g.get("c") != carrier_cid],
-                    }
+                try:
+                    if eff_grammar_mode == "retry_on_invalid":
+                        inf_res, ctx_meta = _infer_with_adaptive_ctx(
+                            messages=messages,
+                            json_schema={"type": "object"},
+                            schema_name="compact_clause_loose",
+                            cache_prompt=cache_prompt,
+                            model_key=spec.model_key,
+                            ctx_size=eff_ctx_size,
+                            max_tokens=eff_max_tok,
+                            threads=threads,
+                            allow_download=allow_download,
+                            **_budget_kw,
+                        )
+                    else:
+                        inf_res, ctx_meta = _infer_with_adaptive_ctx(
+                            messages=messages,
+                            grammar=dyn_grammar,
+                            cache_prompt=cache_prompt,
+                            model_key=spec.model_key,
+                            ctx_size=eff_ctx_size,
+                            max_tokens=eff_max_tok,
+                            threads=threads,
+                            allow_download=allow_download,
+                            **_budget_kw,
+                        )
+                    raw_merged = _unpack_raw_slm_json(inf_res.parsed_json, wire_fmt=eff_wire_format)
+                except LocalSlmRuntimeError as exc:
+                    if (
+                        eff_recovery_mode == "off"
+                        or exc.reason_code in NON_RETRYABLE_RUNTIME_CODES
+                        or (exc.reason_code != "LOCAL_SLM_RESPONSE_INVALID" and not getattr(exc, "output_truncated", False))
+                    ):
+                        raise
+                    primary_exc = exc
             else:
                 # Per-clause batching ablation: one call per clause, then merge s/r/g/u
                 merged: dict[str, Any] = {"s": None, "r": [], "g": [], "u": []}
@@ -5548,7 +5764,7 @@ def run_local_slm_extraction(
                     t_gb0 = time.perf_counter()
                     dyn_grammar = build_compact_grammar_for_context(ctx, clause_subset=[cl], closure_mode=eff_closure, wire_format=eff_wire_format)
                     grammar_build_ms += (time.perf_counter() - t_gb0) * 1000.0
-                    inf_i = _infer_with_adaptive_ctx(
+                    inf_i, ctx_meta_i = _infer_with_adaptive_ctx(
                         messages=messages,
                         grammar=dyn_grammar,
                         cache_prompt=cache_prompt,
@@ -5559,6 +5775,10 @@ def run_local_slm_extraction(
                         allow_download=allow_download,
                         **_budget_kw,
                     )
+                    ctx_meta["adaptive_ctx_escalations"] += ctx_meta_i["adaptive_ctx_escalations"]
+                    ctx_meta["adaptive_n_predict_escalations"] += ctx_meta_i["adaptive_n_predict_escalations"]
+                    ctx_meta["final_ctx_size"] = max(ctx_meta["final_ctx_size"], ctx_meta_i["final_ctx_size"])
+                    ctx_meta["final_max_tokens"] = max(ctx_meta["final_max_tokens"], ctx_meta_i["final_max_tokens"])
                     last_inf = inf_i
                     total_infer_ms += inf_i.inference_time_ms
                     total_prompt_tok += inf_i.prompt_tokens or 0
@@ -5601,24 +5821,36 @@ def run_local_slm_extraction(
                     model_size_bytes=last_inf.model_size_bytes,
                     server_pid=last_inf.server_pid,
                     server_log_path=last_inf.server_log_path,
+                    finish_reason=last_inf.finish_reason,
                 )
                 raw_merged = merged
 
             t_val0 = time.perf_counter()
-            canon_payload, val_diag = validate_and_lower_compact_clause(
-                ctx=ctx,
-                raw_slm_json=raw_merged,
-                closure_mode=eff_closure,
-                allow_parser_reconcile=allow_parser_reconcile,
-            )
+            if primary_exc is not None:
+                canon_payload = None
+                val_diag = {
+                    "grounding_status": "LOCAL_SLM_OUTPUT_TRUNCATED" if primary_exc.output_truncated else "STRUCTURED_FORMAT_FAILURE",
+                    "failure_taxonomy": "LOCAL_SLM_OUTPUT_TRUNCATED" if primary_exc.output_truncated else "JSON_PARSE_FAILED",
+                    "reason_code": primary_exc.reason_code,
+                    "accepted_ops": [],
+                    "rejected_ops": [primary_exc.detail],
+                }
+            else:
+                canon_payload, val_diag = validate_and_lower_compact_clause(
+                    ctx=ctx,
+                    raw_slm_json=raw_merged,
+                    closure_mode=eff_closure,
+                    allow_parser_reconcile=allow_parser_reconcile,
+                )
             if (
-                eff_grammar_mode == "retry_on_invalid"
+                primary_exc is None
+                and eff_grammar_mode == "retry_on_invalid"
                 and eff_strategy == "compact_clause"
                 and canon_payload is None
                 and val_diag.get("grounding_status") != "REFUSED_UNRESOLVABLE"
             ):
                 t_ret0 = time.perf_counter()
-                inf_retry = _infer_with_adaptive_ctx(
+                inf_retry, _retry_ctx_meta = _infer_with_adaptive_ctx(
                     messages=messages,
                     grammar=dyn_grammar,
                     cache_prompt=cache_prompt,
@@ -5629,16 +5861,7 @@ def run_local_slm_extraction(
                     allow_download=allow_download,
                     **_budget_kw,
                 )
-                retry_json = (
-                    expand_compact_tuple_v10_to_v9_dict(inf_retry.parsed_json)
-                    if eff_wire_format == "compact_tuple_v10" and isinstance(inf_retry.parsed_json, dict)
-                    else inf_retry.parsed_json
-                )
-                if carrier_cid is not None and isinstance(retry_json, dict):
-                    retry_json = {
-                        **retry_json,
-                        "g": [g for g in (retry_json.get("g") or ()) if isinstance(g, dict) and g.get("c") != carrier_cid],
-                    }
+                retry_json = _unpack_raw_slm_json(inf_retry.parsed_json, wire_fmt=eff_wire_format)
                 canon_payload, val_diag = validate_and_lower_compact_clause(
                     ctx=ctx,
                     raw_slm_json=retry_json,
@@ -5648,59 +5871,162 @@ def run_local_slm_extraction(
                 grammar_retry_used = True
                 grammar_retry_ms = round((time.perf_counter() - t_ret0) * 1000.0, 3)
                 inf_res = inf_retry
+                raw_merged = retry_json
             val_lower_ms = round((time.perf_counter() - t_val0) * 1000.0, 3)
+
+            mapped = comp_analysis.mapped
+            norm_mapped = mapped.normalized_text if mapped.diacritic_projected else norm_raw
+
+            def _orig_quote_slm(q_val: Any) -> Any:
+                if not isinstance(q_val, str) or not q_val or q_val in norm_raw:
+                    return q_val
+                cand = q_val
+                if norm_res is not None and getattr(norm_res, "steps", None) and cand not in norm_mapped:
+                    for st in reversed(norm_res.steps):
+                        if st.normalized_excerpt and st.normalized_excerpt in cand and st.original_excerpt:
+                            cand = cand.replace(st.normalized_excerpt, st.original_excerpt)
+                if cand in norm_raw:
+                    return cand
+                if norm_res is not None and hasattr(norm_res, "original_span_for_canonical"):
+                    pc = norm_res.canonical_text.find(q_val)
+                    if pc >= 0:
+                        m0, m1 = norm_res.original_span_for_canonical(pc, pc + len(q_val))
+                        if 0 <= m0 < m1 <= len(norm_mapped):
+                            mapped_sub = norm_mapped[m0:m1]
+                            if mapped_sub in norm_raw:
+                                return mapped_sub
+                            if mapped.diacritic_projected:
+                                oq2 = mapped.orig_quote(m0, m1)
+                                if oq2 and oq2 in norm_raw:
+                                    return oq2
+                if mapped.diacritic_projected:
+                    p0 = norm_mapped.find(cand)
+                    if p0 < 0 and len(cand) > 1:
+                        for alt in (cand[0].lower() + cand[1:], cand[0].upper() + cand[1:]):
+                            p0 = norm_mapped.find(alt)
+                            if p0 >= 0:
+                                break
+                    if p0 < 0:
+                        m_ci = re.search(re.escape(cand), norm_mapped, re.IGNORECASE | re.UNICODE)
+                        if m_ci:
+                            p0 = m_ci.start()
+                    if p0 >= 0:
+                        oq = mapped.orig_quote(p0, p0 + len(cand))
+                        if oq and oq in norm_raw:
+                            return oq
+                return cand if cand in norm_raw else q_val
+
+            def _apply_diacritic_projection(payload_obj: dict[str, Any] | None) -> dict[str, Any] | None:
+                if payload_obj is None:
+                    return None
+                if mapped.diacritic_projected:
+                    payload_obj["problem_text"] = norm_raw
+                    for key in ("solids", "premises", "derived_sections", "relations", "simulation_goals", "math_goals", "unresolved", "described_points"):
+                        for item in payload_obj.get(key) or ():
+                            if isinstance(item, dict) and "quote" in item:
+                                item["quote"] = _orig_quote_slm(item["quote"])
+                return payload_obj
+
+            canon_payload = _apply_diacritic_projection(canon_payload)
+
+            # Phase D bounded 1-attempt recovery (`off` | `same_model_bounded` | `v9_fallback_experimental`)
+            primary_infer_ms = float(inf_res.inference_time_ms) if inf_res is not None else 0.0
+            recovery_attempted = False
+            recovery_trigger: str | None = None
+            recovery_succeeded = False
+            recovery_latency_ms = 0.0
+            recovery_model_key: str | None = None
+            if eff_strategy == "compact_clause" and eff_recovery_mode != "off":
+                recovery_trigger = _classify_recovery_trigger(
+                    primary_exc=primary_exc,
+                    canon_payload=canon_payload,
+                    val_diag=val_diag,
+                    raw_merged=raw_merged if isinstance(raw_merged, dict) else None,
+                    recovery_mode=eff_recovery_mode,
+                )
+                rem_rec_s = (deadline_monotonic - time.perf_counter()) if deadline_monotonic is not None else 999.0
+                eligible_model = (
+                    (eff_recovery_mode == "same_model_bounded")
+                    or (eff_recovery_mode == "v9_fallback_experimental" and spec.model_key != V9_LOCAL_SLM_MODEL_KEY)
+                )
+                if recovery_trigger is not None and eligible_model and rem_rec_s >= RECOVERY_MIN_REMAINING_DEADLINE_S:
+                    recovery_attempted = True
+                    t_rec0 = time.perf_counter()
+                    try:
+                        if eff_recovery_mode == "v9_fallback_experimental":
+                            rec_model = V9_LOCAL_SLM_MODEL_KEY
+                            rec_wire_fmt = "v9_dict"
+                            rec_msgs = _build_compact_clause_messages(ctx, include_sim_carrier=use_carrier, wire_format="v9_dict")
+                            rec_grammar = build_compact_grammar_for_context(
+                                ctx,
+                                closure_mode=eff_closure,
+                                allow_sim_carrier=use_carrier,
+                                wire_format="v9_dict",
+                            )
+                            rec_ctx = max(int(ctx_meta["final_ctx_size"]), 2048)
+                            rec_tok = max(int(ctx_meta["final_max_tokens"]), 384)
+                        else:
+                            rec_model = spec.model_key
+                            rec_wire_fmt = eff_wire_format
+                            rec_msgs = messages
+                            rec_grammar = dyn_grammar
+                            next_rec_ctx = [c for c in P3_ADAPTIVE_CTX_LADDER if c > int(ctx_meta["final_ctx_size"])]
+                            next_rec_tok = [t for t in P3_ADAPTIVE_N_PREDICT_LADDER if t > int(ctx_meta["final_max_tokens"])]
+                            rec_ctx = int(next_rec_ctx[0]) if next_rec_ctx else max(int(ctx_meta["final_ctx_size"]), 2048)
+                            rec_tok = int(next_rec_tok[0]) if next_rec_tok else max(int(ctx_meta["final_max_tokens"]), 384)
+                        recovery_model_key = rec_model
+                        rec_budget_kw: dict[str, Any] = {}
+                        if deadline_monotonic is not None:
+                            rec_rem = max(0.25, deadline_monotonic - time.perf_counter())
+                            rec_budget_kw["timeout_s"] = rec_rem
+                            rec_budget_kw["deadline_monotonic"] = deadline_monotonic
+                        elif timeout_s is not None:
+                            rec_budget_kw["timeout_s"] = timeout_s
+                        inf_rec, rec_ctx_meta = _infer_with_adaptive_ctx(
+                            messages=rec_msgs,
+                            grammar=rec_grammar,
+                            cache_prompt=False,
+                            model_key=rec_model,
+                            ctx_size=rec_ctx,
+                            max_tokens=rec_tok,
+                            threads=threads,
+                            allow_download=allow_download,
+                            **rec_budget_kw,
+                        )
+                        ctx_meta["adaptive_ctx_escalations"] += rec_ctx_meta["adaptive_ctx_escalations"]
+                        ctx_meta["adaptive_n_predict_escalations"] += rec_ctx_meta["adaptive_n_predict_escalations"]
+                        ctx_meta["final_ctx_size"] = max(ctx_meta["final_ctx_size"], rec_ctx_meta["final_ctx_size"])
+                        ctx_meta["final_max_tokens"] = max(ctx_meta["final_max_tokens"], rec_ctx_meta["final_max_tokens"])
+                        rec_raw = _unpack_raw_slm_json(inf_rec.parsed_json, wire_fmt=rec_wire_fmt)
+                        rec_canon, rec_diag = validate_and_lower_compact_clause(
+                            ctx=ctx,
+                            raw_slm_json=rec_raw,
+                            closure_mode=eff_closure,
+                            allow_parser_reconcile=allow_parser_reconcile,
+                        )
+                        rec_canon = _apply_diacritic_projection(rec_canon)
+                        rec_ok = rec_canon is not None
+                        if rec_ok and str(recovery_trigger).startswith("SOURCE_GATE:"):
+                            if _run_source_gate_precheck(rec_canon) is not None:
+                                rec_ok = False
+                        if rec_ok:
+                            canon_payload = rec_canon
+                            val_diag = rec_diag
+                            inf_res = inf_rec
+                            raw_merged = rec_raw
+                            primary_exc = None
+                            recovery_succeeded = True
+                    except LocalSlmRuntimeError:
+                        pass
+                    recovery_latency_ms = round((time.perf_counter() - t_rec0) * 1000.0, 3)
+
+            if primary_exc is not None:
+                raise primary_exc
+            assert inf_res is not None
 
             wire_normalize_ms = 0.0
             if canon_payload is not None:
                 t_wn0 = time.perf_counter()
-                mapped = comp_analysis.mapped
-                norm_mapped = mapped.normalized_text if mapped.diacritic_projected else norm_raw
-
-                def _orig_quote_slm(q_val: Any) -> Any:
-                    if not isinstance(q_val, str) or not q_val or q_val in norm_raw:
-                        return q_val
-                    cand = q_val
-                    if norm_res is not None and getattr(norm_res, "steps", None) and cand not in norm_mapped:
-                        for st in reversed(norm_res.steps):
-                            if st.normalized_excerpt and st.normalized_excerpt in cand and st.original_excerpt:
-                                cand = cand.replace(st.normalized_excerpt, st.original_excerpt)
-                    if cand in norm_raw:
-                        return cand
-                    if norm_res is not None and hasattr(norm_res, "original_span_for_canonical"):
-                        pc = norm_res.canonical_text.find(q_val)
-                        if pc >= 0:
-                            m0, m1 = norm_res.original_span_for_canonical(pc, pc + len(q_val))
-                            if 0 <= m0 < m1 <= len(norm_mapped):
-                                mapped_sub = norm_mapped[m0:m1]
-                                if mapped_sub in norm_raw:
-                                    return mapped_sub
-                                if mapped.diacritic_projected:
-                                    oq2 = mapped.orig_quote(m0, m1)
-                                    if oq2 and oq2 in norm_raw:
-                                        return oq2
-                    if mapped.diacritic_projected:
-                        p0 = norm_mapped.find(cand)
-                        if p0 < 0 and len(cand) > 1:
-                            for alt in (cand[0].lower() + cand[1:], cand[0].upper() + cand[1:]):
-                                p0 = norm_mapped.find(alt)
-                                if p0 >= 0:
-                                    break
-                        if p0 < 0:
-                            m_ci = re.search(re.escape(cand), norm_mapped, re.IGNORECASE | re.UNICODE)
-                            if m_ci:
-                                p0 = m_ci.start()
-                        if p0 >= 0:
-                            oq = mapped.orig_quote(p0, p0 + len(cand))
-                            if oq and oq in norm_raw:
-                                return oq
-                    return cand if cand in norm_raw else q_val
-
-                if mapped.diacritic_projected:
-                    canon_payload["problem_text"] = norm_raw
-                    for key in ("solids", "premises", "derived_sections", "relations", "simulation_goals", "math_goals", "unresolved", "described_points"):
-                        for item in canon_payload.get(key) or ():
-                            if isinstance(item, dict) and "quote" in item:
-                                item["quote"] = _orig_quote_slm(item["quote"])
                 wire_payload = to_wire_typed_fact_next_v2(canon_payload)
                 norm_canon = _normalize_transport_payload(wire_payload)
                 wire_normalize_ms = round((time.perf_counter() - t_wn0) * 1000.0, 3)
@@ -5723,9 +6049,20 @@ def run_local_slm_extraction(
                 "grounding_and_lowering_ms": val_lower_ms,
                 "wire_normalize_ms": wire_normalize_ms,
                 "server_load_time_ms": inf_res.server_load_time_ms,
-                "slm_inference_ms": inf_res.inference_time_ms,
+                "slm_inference_ms": round(primary_infer_ms + recovery_latency_ms, 2) if recovery_attempted else inf_res.inference_time_ms,
+                "primary_slm_inference_ms": round(primary_infer_ms, 2),
                 "grammar_retry_ms": grammar_retry_ms,
                 "grammar_retry_used": grammar_retry_used,
+                "recovery_mode": eff_recovery_mode,
+                "recovery_attempted": recovery_attempted,
+                "recovery_trigger": recovery_trigger,
+                "recovery_succeeded": recovery_succeeded,
+                "recovery_latency_ms": recovery_latency_ms,
+                "recovery_model_key": recovery_model_key,
+                "adaptive_ctx_escalations": ctx_meta["adaptive_ctx_escalations"],
+                "adaptive_n_predict_escalations": ctx_meta["adaptive_n_predict_escalations"],
+                "final_ctx_size": ctx_meta["final_ctx_size"],
+                "final_max_tokens": ctx_meta["final_max_tokens"],
                 "prompt_tokens": inf_res.prompt_tokens,
                 "completion_tokens": inf_res.completion_tokens,
                 "cached_prompt_tokens": inf_res.cached_prompt_tokens,
@@ -5754,8 +6091,8 @@ def run_local_slm_extraction(
                 "temperature": 0.0,
                 "top_k": 1,
                 "seed": 42,
-                "max_tokens": eff_max_tok,
-                "ctx_size": eff_ctx_size,
+                "max_tokens": int(ctx_meta["final_max_tokens"]),
+                "ctx_size": int(ctx_meta["final_ctx_size"]),
                 "grammar_mode": eff_grammar_mode,
             }
             envelope = {
@@ -5767,6 +6104,14 @@ def run_local_slm_extraction(
                 "closure_mode": eff_closure,
                 "grammar_mode": eff_grammar_mode,
                 "grammar_retry_used": grammar_retry_used,
+                "recovery_mode": eff_recovery_mode,
+                "recovery_attempted": recovery_attempted,
+                "recovery_trigger": recovery_trigger,
+                "recovery_succeeded": recovery_succeeded,
+                "recovery_latency_ms": recovery_latency_ms,
+                "recovery_model_key": recovery_model_key,
+                "adaptive_ctx_escalations": ctx_meta["adaptive_ctx_escalations"],
+                "adaptive_n_predict_escalations": ctx_meta["adaptive_n_predict_escalations"],
                 "normalizer_version": eff_norm_ver if eff_use_norm else "none",
                 "model_key": inf_res.model_key,
                 "model_sha256": inf_res.model_sha256,
@@ -6048,6 +6393,7 @@ class LocalSlmExtractor:
         normalizer_version: str | None = None,
         grammar_mode: str | None = None,
         use_cache: bool = True,
+        recovery_mode: str | None = None,
     ) -> None:
         self.model_key = resolve_local_slm_model_spec(model_key).model_key
         self.strategy = resolve_local_slm_strategy(strategy)
@@ -6059,6 +6405,7 @@ class LocalSlmExtractor:
         self.normalizer_version = normalizer_version
         self.grammar_mode = grammar_mode
         self.use_cache = bool(use_cache)
+        self.recovery_mode = recovery_mode
         self.last_result: LocalSlmExtractionResult | None = None
 
     def extract(self, source_text: str) -> dict[str, Any] | None:
@@ -6074,6 +6421,7 @@ class LocalSlmExtractor:
             normalizer_version=self.normalizer_version,
             grammar_mode=self.grammar_mode,
             use_cache=self.use_cache,
+            recovery_mode=self.recovery_mode,
         )
         self.last_result = res
         return res.canonical_payload

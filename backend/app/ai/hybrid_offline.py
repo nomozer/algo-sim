@@ -517,12 +517,14 @@ def prepare_local_slm_v9_hybrid(
     from app.ai.local_slm_runtime import (
         LOCAL_SLM_CACHE_V9_NAMESPACE,
         LOCAL_SLM_RUNTIME_V9_VERSION,
+        _active_ss1_dev_preset,
         compute_model1_semantic_fingerprint,
         resolve_local_slm_model_spec,
     )
     from app.ai.slm_verified_normalizer import SLM_VERIFIED_NORMALIZER_V4_VERSION
 
-    req_model = model_key or os.getenv('LOCAL_SLM_MODEL') or 'v9-active'
+    dev_preset = _active_ss1_dev_preset()
+    req_model = model_key or os.getenv('LOCAL_SLM_MODEL') or dev_preset.get('model_key') or 'v9-active'
     spec = resolve_local_slm_model_spec(req_model)
     eff_strategy = resolve_local_slm_strategy(strategy)
     policy = hybrid_offline_policy({'HYBRID_ROUTE_D_PREVIEW': '1'})
@@ -557,7 +559,14 @@ LOCAL_ONLY_HYBRID_MODES = ('local-slm', 'offline-lab', 'local-only-scoped', 'loc
 def local_slm_ready_status(env: Mapping[str, str], mode: str) -> dict[str, Any]:
     """Non-throwing readiness summary for `/api/health` and runtime diagnostics."""
     local_only = mode in LOCAL_ONLY_HYBRID_MODES
-    pref = str(env.get('LOCAL_SLM_MODEL') or ('v9-active' if mode != 'local-slm' else 'finetuned')).strip() or 'v9-active'
+    dev_mkey = ''
+    try:
+        from app.ai.local_slm_runtime import _active_ss1_dev_preset
+
+        dev_mkey = str(_active_ss1_dev_preset().get('model_key') or '').strip()
+    except Exception:
+        dev_mkey = ''
+    pref = str(env.get('LOCAL_SLM_MODEL') or (dev_mkey if (mode != 'local-slm' and dev_mkey) else ('v9-active' if mode != 'local-slm' else 'finetuned'))).strip() or 'v9-active'
     model_key: str | None = None
     ready = False
     runtime_platform = 'unknown'

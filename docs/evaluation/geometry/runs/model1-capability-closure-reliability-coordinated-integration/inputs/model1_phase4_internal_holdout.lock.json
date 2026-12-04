@@ -1,0 +1,24 @@
+{
+  "schema": "axo-holdout-lock/1",
+  "dataset_path": "docs/evaluation/geometry/runs/model1-capability-closure-reliability-coordinated-integration/inputs/model1_phase4_internal_holdout.json",
+  "dataset_sha256": "86be4db4017011f9421f2863514d7844e10d79980ff4fdfed034bc9d8d6897fe",
+  "locked_at_utc": "2026-12-04T05:11:01Z",
+  "locked_prior_to_model1_eval": true,
+  "total_cases": 60,
+  "positive_cases": 36,
+  "negative_or_oos_cases": 24,
+  "stratum_counts": {
+    "supported_geometry": 6,
+    "newly_supported_capabilities": 6,
+    "structural_compositions": 6,
+    "unseen_natural_language": 6,
+    "multiple_solids": 6,
+    "long_premises": 6,
+    "hard_negatives": 6,
+    "missing_information": 6,
+    "contradictory_information": 6,
+    "unsupported_capabilities": 6
+  },
+  "zero_leakage_verified": true,
+  "independent_h1_validation": "NOT_MEASURED"
+}

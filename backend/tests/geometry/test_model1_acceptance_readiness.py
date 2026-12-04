@@ -662,8 +662,15 @@ def test_p0_stat_signature_not_hash_equivalent_under_preserved_mtime_and_size(tm
 
     assert fp_stat_cached == fp_initial  # Demonstrates why stat-only cache is NOT hash-equivalent!
     assert fp_recomputed != fp_initial
+    cfg_hash = rt_mod.model1_semantic_fingerprint_components(force_recompute=True)["__effective_semantic_config__"]
     expected_digest = hashlib.sha256(
-        json.dumps({"local_geometry_parser.py": hashlib.sha256(mut_bytes).hexdigest()}, sort_keys=True).encode("utf-8")
+        json.dumps(
+            {
+                "local_geometry_parser.py": hashlib.sha256(mut_bytes).hexdigest(),
+                "__effective_semantic_config__": cfg_hash,
+            },
+            sort_keys=True,
+        ).encode("utf-8")
     ).hexdigest()
     assert fp_recomputed == expected_digest
 

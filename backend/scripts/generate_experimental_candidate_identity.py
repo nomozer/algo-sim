@@ -2,7 +2,7 @@
 
 Verifies historical Candidate 166 integrity, asserts simulation & frozen artifacts
 remain untouched relative to Candidate 166 commit, and records the active
-development fingerprint for Phase 2 Model 1 work.
+experimental development fingerprint for Session 1 Model 1 work (Phase 4+).
 """
 
 from __future__ import annotations
@@ -23,8 +23,10 @@ if str(BACKEND) not in sys.path:
 
 from app.ai.local_slm_runtime import (  # noqa: E402
     ACTIVE_MODEL_STATE_FILENAME,
+    SS1_DEV_CONFIG_DEFAULT_PATH,
     compute_model1_semantic_fingerprint,
     effective_model1_semantic_config,
+    load_ss1_dev_runtime_config,
     read_active_local_slm_model_key,
     resolve_local_slm_cache_dir,
     resolve_local_slm_model_spec,
@@ -43,7 +45,7 @@ DEFAULT_OUT_PATH = (
     / "evaluation"
     / "geometry"
     / "runs"
-    / "model1-generalization-corrective-runtime-optimization"
+    / "model1-capability-closure-reliability-coordinated-integration"
     / "EXPERIMENTAL_CANDIDATE_IDENTITY.json"
 )
 
@@ -78,24 +80,29 @@ def build_experimental_identity() -> dict[str, Any]:
     frontend_diffs = _git_lines("diff", "--name-only", recorded_commit, "--", "frontend")
 
     v9_spec = resolve_local_slm_model_spec("qwen3-0.6b-axo-v9-q4_k_m")
+    v10r_spec = resolve_local_slm_model_spec("v10r")
     v7_spec = resolve_local_slm_model_spec("qwen3-0.6b-axo-v7-q4_k_m")
     state_path = resolve_local_slm_cache_dir() / ACTIVE_MODEL_STATE_FILENAME
     active_state_raw = None
+    active_state_sha256 = None
     if state_path.is_file():
         active_state_raw = read_active_local_slm_model_key()
+        active_state_sha256 = hashlib.sha256(state_path.read_bytes()).hexdigest()
+    dev_preset = load_ss1_dev_runtime_config()
 
     return {
-        "schema": "axo-experimental-candidate-identity/1",
+        "schema": "axo-experimental-candidate-identity/2",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "status": "DEVELOPMENT_PENDING_COORDINATED_FREEZE",
         "coordinated_freeze_note": (
             "Coordinated release freeze is intentionally deferred until Owner Review "
-            "after Phase 2 evaluation; frozen EVALUATION_CANDIDATE.json remains preserved."
+            "after Phase 4 evaluation and SS1/SS2 integration coordination; frozen EVALUATION_CANDIDATE.json (Candidate 166) remains preserved."
         ),
         "cache_version": live["cache_version"],
         "spec_version_ir": live["spec_version_ir"],
         "head_commit": live["commit"],
         "head_commit_short": live["commit_ngan"],
+        "phase3_baseline_commit": "eddee88bdc4b2c96c8a0561d2cdab9b37349c644",
         "historical_candidate_166": {
             "manifest_path": str(DEFAULT_CANDIDATE_PATH.relative_to(ROOT)).replace("\\", "/"),
             "verdict": hist.get("verdict"),
@@ -113,18 +120,37 @@ def build_experimental_identity() -> dict[str, Any]:
             "tree_hash": live["measured_system"]["tree_hash"],
             "changed_paths_vs_c166": sorted(set(changed_since_c166 + untracked_measured)),
         },
+        "configuration_layers": {
+            "repository_code_default": {"model_key": "qwen3-0.6b-q4_k_m", "runtime_profile": "b2"},
+            "shared_active_model_pointer": {
+                "active_model_key": active_state_raw,
+                "active_model_json_sha256": active_state_sha256,
+                "untouched": True,
+            },
+            "ss1_development_runtime_configuration": {
+                "config_file": str(SS1_DEV_CONFIG_DEFAULT_PATH.relative_to(ROOT)).replace("\\", "/"),
+                "preset": dev_preset.get("preset_name"),
+                "model_key": dev_preset.get("model_key"),
+                "runtime_profile": dev_preset.get("runtime_profile"),
+                "wire_format": dev_preset.get("wire_format"),
+            },
+            "selected_experimental_configuration": effective_model1_semantic_config(force_rehash=True),
+            "future_integrated_production_default": "PENDING_OWNER_REVIEW_AND_SS1_SS2_INTEGRATION",
+        },
         "boundary_preservation_checks": {
             "evaluation_candidate_untouched_vs_head": bool(hist.get("provenance_matches_head")),
             "backend_simulation_untouched_vs_c166": (len(sim_diffs) == 0 and len(sim_untracked) == 0),
             "frontend_untouched_vs_c166": (len(frontend_diffs) == 0),
             "active_model_key": active_state_raw,
+            "active_model_json_sha256": active_state_sha256,
+            "axov10r_sha256": v10r_spec.sha256,
             "axov9_sha256": v9_spec.sha256,
             "axov7_sha256": v7_spec.sha256,
         },
         "semantic_environment": {
             "semantic_environment_hash": semantic_environment_hash(),
             "model1_semantic_fingerprint": compute_model1_semantic_fingerprint(force_recompute=True),
-            "effective_model1_semantic_config": effective_model1_semantic_config(),
+            "effective_model1_semantic_config": effective_model1_semantic_config(force_rehash=True),
             "components": semantic_environment_fingerprint(),
         },
     }

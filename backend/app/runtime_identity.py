@@ -248,9 +248,11 @@ def semantic_environment_fingerprint() -> dict:
     from app.ai.local_slm_runtime import (
         compute_model1_semantic_fingerprint,
         resolve_local_slm_model_spec,
+        resolve_ss1_dev_baseline_enabled,
     )
 
-    m1_spec = resolve_local_slm_model_spec(os.getenv("LOCAL_SLM_MODEL") or "v9-active")
+    default_ptr = None if resolve_ss1_dev_baseline_enabled() else "v9-active"
+    m1_spec = resolve_local_slm_model_spec(os.getenv("LOCAL_SLM_MODEL") or default_ptr)
     m1_semantic_fp = compute_model1_semantic_fingerprint(force_recompute=True)
 
     dyn_surface: dict[str, str] = {"mode": "off", "advisor_mode": "off", "integration_version": "none"}

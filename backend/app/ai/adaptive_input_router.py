@@ -687,10 +687,16 @@ def route_text_input(
         )
 
     # Case 4: Fail-closed when ALLOW_LIVE_AI=0 or no fallback extractor is configured
+    local_ast = dict(getattr(local_res, "ast", None) or {})
+    has_waiting_contract = bool(local_ast.get("waiting_contract_id") or local_ast.get("ambiguous_section_clause"))
     fail_code = (
-        "LIVE_AI_DISABLED"
-        if not is_fallback_allowed
-        else (fallback_unavailable_code or local_res.reason_code or "LOCAL_PARSE_FALLBACK_REQUIRED")
+        (local_res.reason_code or "BRIDGE_UNSUPPORTED_CURVED")
+        if has_waiting_contract
+        else (
+            "LIVE_AI_DISABLED"
+            if not is_fallback_allowed
+            else (fallback_unavailable_code or local_res.reason_code or "LOCAL_PARSE_FALLBACK_REQUIRED")
+        )
     )
     is_infra_block = fail_code in ("LIVE_AI_DISABLED", "MISSING_API_KEY")
     total_ms = (time.perf_counter() - t_total0) * 1000.0 + previous_vision_ms
@@ -1690,6 +1696,8 @@ def is_local_parse_semantically_complete(local_res: LocalParseResult) -> bool:
 
 _NORMALIZER_RECOVERABLE_GATE_CODES: frozenset[str] = frozenset({
     "CONDITIONAL_CLAUSE",
+    "QUESTION_CLAUSE_NOT_PREMISE",
+    "PREDICATE_NOT_IN_QUOTE",
 })
 
 
@@ -1810,6 +1818,7 @@ def route_text_input_local_slm(
     threads: int | None = None,
     use_cache: bool = True,
     cache_prompt: bool = True,
+    recovery_mode: str | None = None,
     input_kind: InputKind = "text",
     previous_vision_calls: int = 0,
     previous_vision_ms: float = 0.0,
@@ -1954,6 +1963,9 @@ def route_text_input_local_slm(
     )
     cleaned_input = normalize_problem_text(strip_trailing_multiple_choice_options(problem_text))
     det_refusal_code = str((((det.response or {}).get("route_d") or {}).get("refusal") or {}).get("code") or "")
+    det_ast = dict(getattr(det.local_parse_result, "ast", None) or {})
+    if det_ast.get("waiting_contract_id") or det_ast.get("ambiguous_section_clause"):
+        return det
     need_slm = (
         det.telemetry.chosen_route == "FAIL_CLOSED_LIVE_AI_DISABLED"
         if eff_strategy in ("minimal_ops", "direct_wire")
@@ -2112,6 +2124,7 @@ def route_text_input_local_slm(
             grammar_mode=grammar_mode,
             use_cache=use_cache,
             cache_prompt=cache_prompt,
+            recovery_mode=recovery_mode,
             timeout_s=rem_for_slm,
             deadline_monotonic=deadline_at,
             precomputed_norm=v3_norm if is_v9_closure else None,
@@ -2178,7 +2191,10 @@ def route_text_input_local_slm(
             cache_key=None,
         )
 
-    slm_ms = float(slm_res.inference.inference_time_ms if slm_res.inference else 0.0)
+    slm_ms = float(
+        (slm_res.stage_timings_ms or {}).get("slm_inference_ms")
+        or (slm_res.inference.inference_time_ms if slm_res.inference else 0.0)
+    )
     is_v6_compact = eff_strategy in ("compact_clause", "compact_clause_per_clause")
     slm_id = {
         "route": ("HYBRID_V9_LOCAL_SLM" if is_v9_closure else LOCAL_SLM_CACHE_NAMESPACE) if is_v6_compact else "HYBRID_V5_LOCAL_SLM",

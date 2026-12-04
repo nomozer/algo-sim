@@ -116,6 +116,11 @@ _SINGLE_SOLID_BINDING_RULES: frozenset[str] = frozenset({
     "P2_RIGHT_PRISM_LAT_FACE_PERP",
     "P2_REG_PYR_DUPLICATE_PREP",
     "P2_ENTAILED_PRISM_LAT_RECT",
+    "P3_LEN_MAT_DAY_IMPLICIT",
+    "P4_DINH_CO_HINH_CHIEU",
+    "P4_PRISM_ENTAILED_PARALLEL_BASES",
+    "P4_RIGHT_PRISM_ENTAILED_LATERAL_PERP",
+    "P4_QUESTION_FIRST_BIET_SOL_LA",
 })
 _DERIVED_POINT_RULES: frozenset[str] = frozenset({
     "VN09_CENTROID_DISTANCE_TO_NAMED",
@@ -892,6 +897,33 @@ def _apply_v15_composition(
         if use_v4
         else r"thể\s+tích|diện\s+tích|độ\s+dài|khoảng\s+cách"
     )
+    if use_v4:
+        def _repl_biet_sol_la(m: re.Match[str]) -> str:
+            if _YES_NO_RE.search(m.group(0)) or re.search(r"\bthay\s+đổi\b|\bbất\s+kì\b|\bbất\s+kỳ\b", m.group(0)):
+                return m.group(0)
+            req = m["req"].strip()
+            obj = m["obj"].strip()
+            kind = re.sub(r"\s+", " ", m["kind"].strip())
+            if not re.match(r"^(?:hình|khối)\b", kind, re.IGNORECASE):
+                kind = f"hình {kind}"
+            solid = f"{kind} {m['not'].strip()}"
+            req_c = req[0].upper() + req[1:]
+            return f"Cho {solid} {m['conj']} {m['prem'].strip()}. {req_c} {obj}."
+
+        cur, pos_map = _apply_safe_sub(
+            cur, norm0=norm0, pos_map=pos_map, rule_id="P4_QUESTION_FIRST_BIET_SOL_LA",
+            pattern=re.compile(
+                r"(?:^|(?<=[.!?]\s))(?P<req>(?:(?:em\s+)?hãy\s+)?(?:tính|tìm|xác\s+định|cho\s+biết))\s+"
+                r"(?P<obj>(?:(?!\.\s)[^?!])+?)\s+\bbiết(?:\s+rằng)?\s+"
+                r"(?P<not>[A-Z][0-9]*'?(?:\.?[A-Z0-9']+){2,})\s+là\s+"
+                r"(?P<kind>(?:(?:hình|khối)\s+)?(?:chóp(?:\s+(?:tam\s+giác|tứ\s+giác|đều))*|tứ\s+diện(?:\s+(?:đều|vuông))?|lăng\s+trụ(?:\s+(?:đứng|đều|xiên|tam\s+giác|tứ\s+giác))*|hộp(?:\s+chữ\s+nhật)?|lập\s+phương))\s+"
+                r"(?P<conj>có|với)\s+(?P<prem>(?:(?!\.\s)[^?!])+?)\s*[.!]?\s*$",
+                re.IGNORECASE | re.UNICODE | re.MULTILINE,
+            ),
+            repl=_repl_biet_sol_la, steps=steps, skip_if_cond_or_neg=True, scope="CLAUSE_REORDER",
+            evidence="question_first_biet_solid_la_reordered_premises_first",
+        )
+
     cur, pos_map = _apply_safe_sub(
         cur, norm0=norm0, pos_map=pos_map, rule_id="VN17_QUESTION_FIRST_WITH_PREMISES",
         pattern=re.compile(
@@ -1784,19 +1816,27 @@ def _apply_phase1_b1_surface_closure(
 
     # 6. Strictly entailed redundant clause simplification (ONLY when unique solid is declared & no '=' inside removed span)
     if unique_solid:
-        cur, pos_map = _apply_safe_sub(
-            cur, norm0=norm0, pos_map=pos_map,
-            rule_id="VN14_ENTAILED_CUBE_FILLER",
-            pattern=re.compile(
-                r"(?<=\S)\s*(?:,\s*)?(?:các\s+mặt\s+đều\s+là\s+hình\s+vuông\s+và\s+các\s+cạnh\s+bên(?:\s+[A-Z0-9']{2,4}(?:\s*,\s*[A-Z0-9']{2,4})*)?\s+vuông\s+góc\s+với\s+(?:mặt\s+)?(?:đáy|\([A-Z0-9']+\))|các\s+cạnh\s+bên(?:\s+[A-Z0-9']{2,4}(?:\s*,\s*[A-Z0-9']{2,4})*)?\s+vuông\s+góc\s+với\s+(?:mặt\s+)?(?:đáy|\([A-Z0-9']+\)))(?=\s*[.,;?!])",
-                re.IGNORECASE | re.UNICODE,
-            ),
-            repl="",
-            steps=steps,
-            skip_if_cond_or_neg=True,
-            scope="ENTAILED_REDUNDANT",
-            evidence="drop_entailed_right_prism_cube_perpendicular_filler_without_values",
+        right_solid_m = re.search(
+            r"\b(?:hình|khối)\s+(?:lập\s+phương|hộp\s+chữ\s+nhật|lăng\s+trụ\s+(?:đứng|đều))\s+([A-Z][0-9]*'?(?:[A-Z][0-9]*'?){2,5})\.([A-Z][0-9]*'?(?:[A-Z][0-9]*'?){2,5})(?![A-Z0-9'])",
+            cur,
+            re.IGNORECASE | re.UNICODE,
         )
+        if right_solid_m is not None:
+            _b_face, _t_face = right_solid_m.group(1), right_solid_m.group(2)
+            _entailed_base_re = rf"(?:mặt\s+)?(?:đáy|\((?:{re.escape(_b_face)}|{re.escape(_t_face)})\))"
+            cur, pos_map = _apply_safe_sub(
+                cur, norm0=norm0, pos_map=pos_map,
+                rule_id="VN14_ENTAILED_CUBE_FILLER",
+                pattern=re.compile(
+                    rf"(?<=\S)\s*(?:,\s*)?(?:các\s+mặt\s+đều\s+là\s+hình\s+vuông\s+và\s+các\s+cạnh\s+bên(?:\s+[A-Z0-9']{{2,4}}(?:\s*,\s*[A-Z0-9']{{2,4}})*)?\s+vuông\s+góc\s+với\s+{_entailed_base_re}|các\s+cạnh\s+bên(?:\s+[A-Z0-9']{{2,4}}(?:\s*,\s*[A-Z0-9']{{2,4}})*)?\s+vuông\s+góc\s+với\s+{_entailed_base_re})(?=\s*[.,;?!])",
+                    re.IGNORECASE | re.UNICODE,
+                ),
+                repl="",
+                steps=steps,
+                skip_if_cond_or_neg=True,
+                scope="ENTAILED_REDUNDANT",
+                evidence="drop_entailed_right_prism_cube_perpendicular_filler_without_values",
+            )
         cur, pos_map = _apply_safe_sub(
             cur, norm0=norm0, pos_map=pos_map,
             rule_id="VN14_ENTAILED_REG_PYR_FILLER",
@@ -3101,6 +3141,21 @@ def _apply_phase3_p3_surface_closure(
     )
     cur, pos_map = _apply_safe_sub(
         cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P4_DINH_CO_HINH_CHIEU",
+        pattern=re.compile(
+            r"\b[Đđ]ỉnh\s+(?P<src>[A-Z][0-9]*'?)\s+có\s+hình\s+chiếu(?:\s+vuông\s+góc)?\s+"
+            r"(?P<prep>lên|trên|xuống)\s+(?P<pl>(?:mặt\s+phẳng\s+)?\([^)]+\)|(?:mặt\s+phẳng\s+|mặt\s+)?đáy)\s+"
+            r"(?P<verb>là|trùng\s+với)\s+(?:(?:tâm|điểm)\s+)?(?P<img>[A-Z][0-9]*'?)(?![\w'])",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=r"Hình chiếu vuông góc của \g<src> \g<prep> \g<pl> \g<verb> \g<img>",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="LOCAL_CLAUSE",
+        evidence="canonicalize_dinh_co_hinh_chieu_for_source_gate",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
         rule_id="P3_PROJECTION_XUONG_LEN",
         pattern=re.compile(
             r"(hình\s+chiếu(?:\s+vuông\s+góc)?\s+của\s+[A-Z][0-9]*'?)\s+xuống\s+(?=(?:mặt\s+phẳng\s+)?\(|mặt\s+đáy|đáy)",
@@ -3348,7 +3403,7 @@ def _apply_phase3_p3_surface_closure(
                 cur, norm0=norm0, pos_map=pos_map,
                 rule_id="P3_LEN_MAT_DAY_IMPLICIT",
                 pattern=re.compile(
-                    r"(hình\s+chiếu\s+vuông\s+góc\s+[^.?!]{1,60}?\blên\s+)(?:mặt\s+đáy|đáy)\b(?!\s*\(?[A-Z])",
+                    r"(hình\s+chiếu\s+vuông\s+góc\s+[^.?!]{1,60}?\blên\s+)(?:mặt\s+đáy|đáy)\b(?!(?-i:\s*\(?[A-Z]))",
                     re.IGNORECASE | re.UNICODE,
                 ),
                 repl=rf"\1mặt phẳng ({bname_all})",
@@ -3456,6 +3511,38 @@ def _apply_phase3_p3_surface_closure(
                 evidence="cube_implies_six_equal_square_faces_and_vertical_edges",
             )
         if re.search(r"\b(?:hình|khối)\s+(?:lăng\s+trụ\s+đứng|hộp\s+chữ\s+nhật)\b", low_cur):
+            base_top_m = re.search(
+                r"\b([A-Z][0-9]*'?(?:[A-Z][0-9]*'?){2,5})\.([A-Z][0-9]*'?(?:[A-Z][0-9]*'?){2,5})(?![A-Z0-9'])",
+                solid_desc[1],
+            )
+            if base_top_m is not None:
+                b_not, t_not = base_top_m.group(1), base_top_m.group(2)
+                cur, pos_map = _apply_safe_sub(
+                    cur, norm0=norm0, pos_map=pos_map,
+                    rule_id="P4_PRISM_ENTAILED_PARALLEL_BASES",
+                    pattern=re.compile(
+                        rf"\s*,\s*hai\s+đáy\s+\((?:{re.escape(b_not)}|{re.escape(t_not)})\)\s+và\s+\((?:{re.escape(t_not)}|{re.escape(b_not)})\)\s+song\s+song(?:\s+với\s+nhau)?(?=\s*,|\s+và\b|\.)",
+                        re.IGNORECASE | re.UNICODE,
+                    ),
+                    repl="",
+                    steps=steps,
+                    skip_if_cond_or_neg=True,
+                    scope="ENTAILED_REDUNDANT",
+                    evidence="right_prism_opposite_bases_are_parallel_by_definition",
+                )
+                cur, pos_map = _apply_safe_sub(
+                    cur, norm0=norm0, pos_map=pos_map,
+                    rule_id="P4_RIGHT_PRISM_ENTAILED_LATERAL_PERP",
+                    pattern=re.compile(
+                        rf"\s*,\s*(?:tất\s+cả\s+)?(?:các\s+)?cạnh\s+bên(?:\s+đều)?\s+vuông\s+góc\s+với\s+(?:(?:mặt\s+phẳng\s+)?\({re.escape(b_not)}\)|(?:mặt\s+phẳng\s+|mặt\s+)?đáy)(?=\s*(?:,|\s+và\s+|\.))",
+                        re.IGNORECASE | re.UNICODE,
+                    ),
+                    repl="",
+                    steps=steps,
+                    skip_if_cond_or_neg=True,
+                    scope="ENTAILED_REDUNDANT",
+                    evidence="right_prism_lateral_edges_are_perpendicular_to_base",
+                )
             cur, pos_map = _apply_safe_sub(
                 cur, norm0=norm0, pos_map=pos_map,
                 rule_id="P3_PRISM_TWO_BASES_EQUAL_TRI",
@@ -3540,7 +3627,7 @@ def _apply_phase3_p3_surface_closure(
             r"(Gọi\s+([A-Z][0-9]*'?)\s+là\s+giao\s+điểm[^.?!]+?)\s+và\s+chiều\s+cao\s+([A-Z][0-9]*'?[A-Z][0-9]*'?)\s*=\s*([^\s,.;!?]+)",
             re.IGNORECASE | re.UNICODE,
         ),
-        repl=r"\1. Đường cao \3 = \4",
+        repl=r"\1. \3 = \4",
         steps=steps,
         skip_if_cond_or_neg=True,
         scope="CLAUSE_SPLIT",
@@ -3563,9 +3650,35 @@ def _apply_phase3_p3_surface_closure(
     )
     cur, pos_map = _apply_safe_sub(
         cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P4_SPLIT_SEG_EQ_AND_SAME_SEG_PERP",
+        pattern=re.compile(
+            r"\b(?P<s1>[A-Z][0-9]*'?[A-Z][0-9]*'?)\s*=\s*(?P<v>[^\s,.;!?]+)\s+và\s+(?P<s2>[A-Z][0-9]*'?[A-Z][0-9]*'?)\s+(?=vuông\s+góc\b)",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=lambda m: f"{m.group('s1')} = {m.group('v')}. {m.group('s2')} " if m.group("s1") == m.group("s2") else m.group(0),
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="CLAUSE_SPLIT",
+        evidence="split_same_segment_length_and_perpendicularity_into_two_sentences",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P4_SPLIT_SOLID_CO_MULTI_SEG",
+        pattern=re.compile(
+            r"((?:^|(?<=[.!?]\s))(?:Cho|Xét)\s+(?:hình|khối)\s+(?:hộp\s+chữ\s+nhật|lăng\s+trụ(?:\s+(?:đứng|đều|tam\s+giác|tứ\s+giác))?|chóp(?:\s+(?:đều|tam\s+giác|tứ\s+giác))?)\s+[A-Z][0-9]*'?(?:\.?[A-Z0-9']+){2,})\s+có\s+(?=(?:[A-Z][0-9]*'?[A-Z][0-9]*'?\s*=\s*[^\s,.;!?]+\s*,\s*){2}[A-Z][0-9]*'?[A-Z][0-9]*'?\s*=)",
+            re.IGNORECASE | re.UNICODE | re.MULTILINE,
+        ),
+        repl=r"\1. Biết ",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="CLAUSE_SPLIT",
+        evidence="separate_solid_declaration_from_three_segment_equalities",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
         rule_id="P3_SPLIT_MULTI_GOAL_VA",
         pattern=re.compile(
-            r"((?:(?<=^)|(?<=[.!?]\s))(?:Hãy\s+)?(?:Tính|Tìm|Xác\s+định)\s+[^.?!]+?)\s+và\s+(?=(?:góc|khoảng\s+cách|độ\s+dài|thể\s+tích|diện\s+tích|bán\s+kính|côsin|cos|sin)\b)",
+            r"((?:(?<=^)|(?<=[.!?]\s))(?:Hãy\s+)?(?:Tính|Tìm|Xác\s+định)\s+(?!.*?\bbiết\b)[^.?!]+?)\s+và\s+(?=(?:góc|khoảng\s+cách|độ\s+dài|thể\s+tích|diện\s+tích|bán\s+kính|côsin|cos|sin)\b)",
             re.IGNORECASE | re.UNICODE,
         ),
         repl=r"\1. Tính ",
