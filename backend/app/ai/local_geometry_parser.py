@@ -4076,6 +4076,19 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
                  "target_section_id": builder._section_by_plane_name[named_pl],
                  "quote": _clean_quote(raw, ca + m_sec_named.start("full"), ca + m_sec_named.end("full"))})
             mapped_goal = True
+    elif (
+        m_sec_named and m_sec_named.group("pl") and m_sec_named.group("full") == ctext_norm
+        and named_pl not in builder._section_by_plane_name and len(builder.solids) == 1
+        and m_sec_named.group("sol") in (None, builder.solids[0]["notation"])
+    ):
+        builder.unresolved.append({
+            "unresolved_id": f"u{len(builder.unresolved) + 1}",
+            "kind": "missing_operand",
+            "quote": _clean_quote(raw, ca, cb),
+            "missing_roles": ["target_line_or_plane"],
+            "candidate_relations": [],
+        })
+        mapped_goal = True
 
     # 7c-0c. Unnamed inline derived plane inside a section goal ("Xác định thiết diện của hình chóp cắt bởi mặt phẳng đi qua trung điểm của SA và song song với mặt đáy")
     m_sec_anon = _RX_S144.search(ctext_norm)
@@ -5859,7 +5872,17 @@ _RX_S156 = re.compile(r"\b(?:tính|tìm|xác\s+định|hỏi|hãy\s+cho\s+biết
 _RX_S157 = re.compile(rf"^\s*(?:=|bằng|là)\s*{_VAL}", _RE_IU)
 _RX_S158 = re.compile(r"\b(?:và|cùng)\b|,.*tính", re.IGNORECASE)
 _RX_S159 = re.compile(r"(?P<full>Tính\s+diện\s+tích\s+(?P<kind>toàn\s+phần|xung\s+quanh)\s+của\s+hình\s+(?:trụ|nón))", _RE_IU)
-_RX_S160 = re.compile(rf"(?P<full>Tính\s+diện\s+tích\s+tam\s+giác\s+tạo\s+bởi\s+(?:(?P<d1>.+?)\s*,\s*(?P<p1>{_PT})\s+và\s+(?P<p2>{_PT})$|(?P<q1>{_PT})\s*,\s*(?P<q2>{_PT})\s+và\s+(?P<d2>.+)$))", _RE_IU)
+_TRIANGLE_VERTEX_JOIN = r"(?:\s*,\s*|\s+và\s+)"
+_TRIANGLE_PAIR_PREFIX = r"(?:hai\s+(?:điểm|đỉnh)\s+)?"
+_RX_S160 = re.compile(
+    rf"(?P<full>Tính\s+diện\s+tích\s+(?:của\s+)?tam\s+giác\s+"
+    rf"(?:tạo\s+bởi|có\s+(?:ba\s+)?đỉnh(?:\s+là)?|qua)\s+"
+    rf"(?:(?P<d1>.+?){_TRIANGLE_VERTEX_JOIN}{_TRIANGLE_PAIR_PREFIX}"
+    rf"(?P<p1>{_PT}){_TRIANGLE_VERTEX_JOIN}(?P<p2>{_PT})"
+    rf"|{_TRIANGLE_PAIR_PREFIX}(?P<q1>{_PT}){_TRIANGLE_VERTEX_JOIN}(?P<q2>{_PT})"
+    rf"{_TRIANGLE_VERTEX_JOIN}(?P<d2>.+)))$",
+    _RE_IU,
+)
 _RX_S161 = re.compile(rf"(?P<full>(?:tính\s+)?diện\s+tích(?:\s+của)?\s+(?:tam\s+giác|tứ\s+giác|hình\s+vuông|hình\s+chữ\s+nhật|hình\s+thoi|hình\s+bình\s+hành|hình\s+thang|đa\s+giác)\s+(?P<poly>{_PTS3_6}))(?![\w'])", _RE_IU)
 _RX_S162 = re.compile(r"(?:tỉ\s+số|tỷ\s+số|thương(?:\s+số)?)\s*(?:của\s+|giữa\s+)?$", re.IGNORECASE)
 _RX_S163 = re.compile(rf"(?P<full>Tính\s+độ\s+dài\s+đoạn\s+thẳng\s+nối\s+(?P<a>.+?)\s+với\s+(?P<b>.+?)){_NEXT_GOAL_LOOKAHEAD}", _RE_IU)

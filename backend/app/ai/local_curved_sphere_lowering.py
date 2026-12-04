@@ -596,9 +596,9 @@ def _try_lower_standalone_curved_p3(problem_text: str, t0: float) -> LocalParseR
             mid_sents = []
         else:
             stem_quote = s0_raw
-            mid_sents = sents[1:-1]
-            goal_sents = [sents[-1]]
-            # Consume trailing consecutive goal sentences cleanly.
+            mid_sents = sents[1:]
+            goal_sents = []
+            # A declared cut can be the construction target even without a measurement question.
             while mid_sents and _STANDALONE_GOAL_RE.match(mid_sents[-1]):
                 goal_sents.insert(0, mid_sents.pop())
 
@@ -839,7 +839,7 @@ def _try_lower_standalone_curved_p3(problem_text: str, t0: float) -> LocalParseR
                 )
         clause_records.append(_make_clause(len(clause_records), gs.rstrip(".,;: "), CLAUSE_MAPPED_GOAL, problem_text))
 
-    if not math_goals:
+    if not math_goals and not derived_sections:
         return None
 
     length_unit = "a" if any("a" in v for v in dim_tokens) else "1"

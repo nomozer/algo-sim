@@ -185,15 +185,22 @@ def _enrich_hybrid_refusal(
                     and (det_audit or {}).get("status") == "PROVED_UNDERDETERMINED"
                 )
             )
+            clarification = refusal_raw.get("clarification") or {}
+            explicit_missing_operand = (
+                ref_code == "AMBIGUOUS_FACT"
+                and local_parse_status == LOCAL_PARSE_AMBIGUOUS
+                and clarification.get("kind") == "missing_operand"
+                and clarification.get("nlu_class") == "MISSING_DATA"
+            )
             kind = classify_refusal(
                 ref_code,
                 route_d_raw.get("planner"),
                 problem_text=norm_text,
-                details={"determinacy_audit": det_audit} if det_audit is not None else None,
+                details={"determinacy_audit": det_audit} if det_audit is not None and not explicit_missing_operand else None,
                 local_complete=is_proven_local_complete,
             )
             if (
-                force_local_source_missing
+                (force_local_source_missing or explicit_missing_operand)
                 and ref_code in _MISSING_DATA_REFUSAL_CODES
                 and kind.failure_category == "insufficient_specification"
                 and kind.refusal_cause != "SOURCE"
@@ -735,6 +742,19 @@ def route_text_input(
         "reason_code": fail_code,
         "fallback_reason": local_res.fallback_reason,
     }
+    if contract_id := local_ast.get("waiting_contract_id"):
+        from app.ai.hybrid_preview import classify_refusal
+
+        contract_refusal = classify_refusal(fail_code, problem_text=norm_text)
+        non_infra_refusal["waiting_contract_id"] = contract_id
+        if contract_refusal.failure_category == "capability_gap":
+            non_infra_env.update(
+                status="unsupported",
+                reason=contract_refusal.message,
+                learner_reason=contract_refusal.message,
+                failure_category=contract_refusal.failure_category,
+                refusal_cause=contract_refusal.refusal_cause,
+            )
     if not is_infra_block and fail_code in _MISSING_DATA_REFUSAL_CODES and non_infra_clar is not None:
         from app.ai.hybrid_preview import classify_refusal
 
