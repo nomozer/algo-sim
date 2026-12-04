@@ -3210,6 +3210,26 @@ class DynamicConstructionPlanner:
                 or getattr(active_guide, "multistep_adaptive_gate", False)
                 or getattr(active_guide, "calibrated_adaptive_gate", False)
             )
+            v5_stage_ctx: dict[str, Any] | None = None
+            if guiding and cands and getattr(active_guide, "is_v5_schema", lambda: False)():
+                acc_ops: dict[str, int] = {}
+                acc_fams: frozenset[str] = frozenset()
+                if collected_solutions:
+                    from .presentation_adapter import _method_theorem_family
+
+                    for it_sol in collected_solutions:
+                        for raw_op in it_sol[5]:
+                            op_id_s = str(raw_op).split("(", 1)[0]
+                            acc_ops[op_id_s] = acc_ops.get(op_id_s, 0) + 1
+                    acc_fams = frozenset(_method_theorem_family(it_sol[1]) for it_sol in collected_solutions)
+                v5_stage_ctx = {
+                    "solutions_found": len(collected_solutions),
+                    "max_plans": int(cfg.max_plans),
+                    "expanded_states": expanded_states,
+                    "max_expanded_states": int(cfg.max_expanded_states),
+                    "accepted_op_counts": acc_ops,
+                    "accepted_method_families": acc_fams,
+                }
             if (guiding or experience is not None) and cands and not post_filter_mode:  # no feature work once guidance is off
                 if experience is not None:
                     from .policy import candidate_features_batch, candidate_features_v2_batch, candidate_features_v3_batch
@@ -3274,6 +3294,7 @@ class DynamicConstructionPlanner:
                             goal_op_cache=goal_op_cache,
                             state_sig=sig,
                             pts=pts,
+                            stage_ctx=v5_stage_ctx,
                         )
                     except TypeError:
                         offsets = active_guide.offsets_for_candidates(
@@ -3288,11 +3309,42 @@ class DynamicConstructionPlanner:
                     if cfg.enable_phase_profiling:
                         phase_timings_ms["policy_score_ms"] += (time.perf_counter() - t_ps) * 1000.0
                 else:
-                    from .policy import candidate_features_batch, candidate_features_v2_batch, candidate_features_v3_batch
+                    from .policy import (
+                        candidate_features_batch,
+                        candidate_features_v2_batch,
+                        candidate_features_v3_batch,
+                        candidate_features_v4_batch,
+                        candidate_features_v5_batch,
+                    )
 
                     t_pf = time.perf_counter() if cfg.enable_phase_profiling else 0.0
                     h_cur = _compute_heuristic(cur, goals)
-                    if getattr(active_guide, "is_v3_schema", lambda: False)():
+                    if getattr(active_guide, "is_v5_schema", lambda: False)():
+                        cols = getattr(active_guide.policy, "_v2_cols", None) or None
+                        feats = candidate_features_v5_batch(
+                            cur,
+                            frame.chart_metric,
+                            goals,
+                            unmet_goals,
+                            cands,
+                            state_heuristic=h_cur,
+                            goal_op_cache=goal_op_cache,
+                            active_cols=cols,
+                            stage_ctx=v5_stage_ctx,
+                        )
+                    elif getattr(active_guide, "is_v4_schema", lambda: False)():
+                        cols = getattr(active_guide.policy, "_v2_cols", None) or None
+                        feats = candidate_features_v4_batch(
+                            cur,
+                            frame.chart_metric,
+                            goals,
+                            unmet_goals,
+                            cands,
+                            state_heuristic=h_cur,
+                            goal_op_cache=goal_op_cache,
+                            active_cols=cols,
+                        )
+                    elif getattr(active_guide, "is_v3_schema", lambda: False)():
                         cols = getattr(active_guide.policy, "_v2_cols", None) or None
                         feats = candidate_features_v3_batch(
                             cur,
@@ -3485,6 +3537,7 @@ class DynamicConstructionPlanner:
                             n_siblings=len(post_children),
                             state_sig=sig,
                             pts=pts,
+                            stage_ctx=v5_stage_ctx,
                         )
                     except TypeError:
                         post_offsets = active_guide.offsets_for_candidates(

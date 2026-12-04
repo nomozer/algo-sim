@@ -13,11 +13,14 @@ from typing import Any, Callable
 import dcp_eval_core as DC
 from app.simulation.construction import policy as P
 from app.simulation.construction.planner import DynamicConstructionPlanner, SearchBudget
+from app.simulation.geometry import exact as E  # noqa: F401
+from app.simulation.construction.graph import validate_construction_graph
 from app.simulation.construction.presentation_adapter import (
     _method_theorem_family,
     classify_alternative_plan_pair,
     compile_multiplan_scene3d_bundle,
 )
+from app.simulation.construction.verifier import verify_full_proof_and_scene
 
 
 def _p95(vals: list[float]) -> float:
@@ -366,7 +369,7 @@ def evaluate_single_case(
         res = planner.plan(frame=frame, goal_specs=goal_specs, budget=budget)
     search_wall_ms = (time.perf_counter() - t0) * 1000.0
 
-    # Measure complete bundle compilation separately for Stage-C / T_bundle attribution
+    # Measure complete bundle compilation ONCE and reuse Scene3D dicts for uncached L0-L4 verifier audit
     bundle = None
     bundle_wall_ms: float | None = None
     if check_scene3d and res.status == "GOAL_VERIFIED" and res.plans:
@@ -376,14 +379,67 @@ def evaluate_single_case(
     elif res.status == "GOAL_VERIFIED":
         bundle_wall_ms = search_wall_ms
 
-    # Always run independent UNCHACED verifier replay in audit harness
-    rep = DC.verify_all_returned_plans(
-        frame,
-        goal_specs,
-        res,
-        oracle_answers=(oracle_answers if expected_positive else None),
-        check_scene3d=check_scene3d,
-    )
+    # Always run independent UNCACHED verifier replay across every returned plan (without re-compiling Scene3D)
+    if check_scene3d and bundle is not None:
+        plans_t = tuple(getattr(res, "plans", ()) or ())
+        bundle_plans = bundle.get("plans") or ()
+        plans_returned = len(plans_t)
+        plans_replayed = plans_valid = plans_failed = 0
+        fail_det: list[dict[str, Any]] = []
+        for idx_p, pl_obj in enumerate(plans_t):
+            pg = getattr(pl_obj, "proof_graph", None)
+            if pg is None:
+                plans_failed += 1
+                fail_det.append({"plan_index": idx_p, "stage": "missing_proof_graph"})
+                continue
+            plans_replayed += 1
+            if not validate_construction_graph(pg).valid:
+                plans_failed += 1
+                fail_det.append({"plan_index": idx_p, "stage": "graph_dag"})
+                continue
+            sc3d = bundle_plans[idx_p].get("scene3d") if (idx_p < len(bundle_plans) and isinstance(bundle_plans[idx_p], dict)) else None
+            if sc3d is None:
+                plans_failed += 1
+                fail_det.append({"plan_index": idx_p, "stage": "scene3d_missing"})
+                continue
+            v_rep = verify_full_proof_and_scene(pg, frame.chart_metric, scene3d=sc3d, strict_node_replay=True)
+            if not v_rep.passed:
+                plans_failed += 1
+                fail_det.append({"plan_index": idx_p, "stage": "l0_l4_replay", "failure_code": v_rep.failure_code})
+                continue
+            if expected_positive and oracle_answers:
+                p_ex_map = getattr(pl_obj, "answers_exact", None) or {}
+                p0_ex = getattr(pl_obj, "answer_exact", None)
+                ora_ok = True
+                for gi, gs in enumerate(goal_specs):
+                    ora = oracle_answers.get(str(gi)) or oracle_answers.get(gi)
+                    if not ora:
+                        continue
+                    p_ex = p_ex_map.get(f"q{gi + 1}") or p_ex_map.get(str(gi)) or (p0_ex if gi == 0 else None)
+                    if not DC.oracle_exact_match(gs.goal_kind, str(ora), p_ex, frame=frame, goal_spec=gs):
+                        ora_ok = False
+                        fail_det.append({"plan_index": idx_p, "stage": "oracle_mismatch", "goal_idx": gi})
+                        break
+                if not ora_ok:
+                    plans_failed += 1
+                    continue
+            plans_valid += 1
+        rep = {
+            "plans_returned": plans_returned,
+            "plans_replayed": plans_replayed,
+            "plans_valid": plans_valid,
+            "plans_failed": plans_failed,
+            "all_valid": plans_returned == plans_valid and plans_failed == 0,
+            "failure_details": fail_det,
+        }
+    else:
+        rep = DC.verify_all_returned_plans(
+            frame,
+            goal_specs,
+            res,
+            oracle_answers=(oracle_answers if expected_positive else None),
+            check_scene3d=False,
+        )
     tel = res.telemetry or {}
     fb_meta = tel.get("policy_fallback") or {}
     total_exp = int(tel.get("expanded_states") or 0) + int(fb_meta.get("guided_expanded_states") or 0)

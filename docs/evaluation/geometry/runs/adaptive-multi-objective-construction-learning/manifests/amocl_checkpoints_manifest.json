@@ -1,0 +1,66 @@
+{
+  "schema_version": "amocl-checkpoints-manifest/1",
+  "generated_at_utc": "2026-12-04T03:52:05.695410+00:00",
+  "training_splits": [
+    "agci_train",
+    "ms_dev"
+  ],
+  "agci_dev_or_eval_leaked": false,
+  "checkpoints": {
+    "StageA_V5_161d_linear": {
+      "model_id": "axo-amocl-stagea_v5_161d_linear@c2",
+      "feature_schema": "construction-policy-features/5",
+      "feature_dim": 161,
+      "hidden": 0,
+      "path": "D:\\tmp\\axo-session2-amocl\\checkpoints\\stagea_v5_161d_linear.json",
+      "file_sha256": "c8b3c50d0dcfa63f3f8f27e7c0eb432c7e2d74b4b3ac4997f50c57c84dc04957",
+      "weights_sha256": "490ebd9619043d76d7259f805726d4ccf42935d8deef6430c804757a54281f50",
+      "operator_contract": "be5d09cbf387319c",
+      "trained_groups_count": 147
+    },
+    "StageB_V5_161d_linear": {
+      "model_id": "axo-amocl-stageb_v5_161d_linear@c2",
+      "feature_schema": "construction-policy-features/5",
+      "feature_dim": 161,
+      "hidden": 0,
+      "path": "D:\\tmp\\axo-session2-amocl\\checkpoints\\stageb_v5_161d_linear.json",
+      "file_sha256": "ee241ac34af9d549c5a5ea69993d45f072b532b0edc2ba3b66693cc4a222d4f4",
+      "weights_sha256": "9964548a508b965da53904732cc6ab49573c56d2fa6300e7dcbe51028bff2584",
+      "operator_contract": "be5d09cbf387319c",
+      "trained_groups_count": 53
+    },
+    "Unified_V5_161d_linear": {
+      "model_id": "axo-amocl-unified_v5_161d_linear@c2",
+      "feature_schema": "construction-policy-features/5",
+      "feature_dim": 161,
+      "hidden": 0,
+      "path": "D:\\tmp\\axo-session2-amocl\\checkpoints\\unified_v5_161d_linear.json",
+      "file_sha256": "2df32a789a893cb70457cab559ec52682dbc0d43c2a4439d17074dd096d9da3e",
+      "weights_sha256": "ed6a755926c7804b10eeeb76f2c6c9657e77e5a3b87a5330325973cb285cea24",
+      "operator_contract": "be5d09cbf387319c",
+      "trained_groups_count": 306
+    },
+    "Unified_V5_rel98_linear": {
+      "model_id": "axo-amocl-unified_v5_rel98_linear@c2",
+      "feature_schema": "construction-policy-features/5",
+      "feature_dim": 98,
+      "hidden": 0,
+      "path": "D:\\tmp\\axo-session2-amocl\\checkpoints\\unified_v5_rel98_linear.json",
+      "file_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+      "weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+      "operator_contract": "be5d09cbf387319c",
+      "trained_groups_count": 306
+    },
+    "Unified_V5_161d_mlp16": {
+      "model_id": "axo-amocl-unified_v5_161d_mlp16@c2",
+      "feature_schema": "construction-policy-features/5",
+      "feature_dim": 161,
+      "hidden": 16,
+      "path": "D:\\tmp\\axo-session2-amocl\\checkpoints\\unified_v5_161d_mlp16.json",
+      "file_sha256": "e6ee596f94231901a24c3b5849f2aea5554011514892ede099c424f8df1b542b",
+      "weights_sha256": "76d0182aed9658b712f7881c07ffdf27d07b0f30ab9c33f5c6bab5f4a1ef7fce",
+      "operator_contract": "be5d09cbf387319c",
+      "trained_groups_count": 306
+    }
+  }
+}
