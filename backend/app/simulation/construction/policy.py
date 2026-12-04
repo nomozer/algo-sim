@@ -2363,6 +2363,59 @@ OPTIMIZED_SEARCH_FLAGS = SEARCH_ENGINES["optimized-o1"]  # trajectory-preserving
 OPTIMIZED_S2_SEARCH_FLAGS = SEARCH_ENGINES["optimized-s2"]  # Session 2 pruned search flags (fewer expansions, same verified plans)
 OPTIMIZED_PREREQ_SEARCH_FLAGS = SEARCH_ENGINES["optimized-prereq"]
 
+_OBJECTIVE_M0_COMPOSITIONAL_GOALS = frozenset({
+    "angle_line_plane",
+    "angle_plane_plane",
+    "distance_skew_lines",
+    "distance_planes",
+    "section_area",
+    "construct_section",
+    "circumscribed_sphere_radius",
+    "circumscribed_sphere_surface_area",
+    "circumscribed_sphere_volume",
+    "inscribed_sphere_radius",
+    "inscribed_sphere_surface_area",
+    "inscribed_sphere_volume",
+})
+
+_OBJECTIVE_M0_MULTIPLAN_ADVANCED_GOALS = _OBJECTIVE_M0_COMPOSITIONAL_GOALS | frozenset({
+    "distance_point_line",
+    "distance_point_plane",
+    "distance_line_plane",
+    "solid_volume",
+    "polygon_area",
+    "construct_point",
+    "sphere_plane_section_radius",
+    "sphere_plane_section_area",
+    "construct_sphere_plane_section",
+})
+
+
+def select_objective_aware_m0_engine(
+    frame: Any,
+    goal_specs: tuple[GoalSpec, ...] | list[GoalSpec],
+    *,
+    max_plans: int = 3,
+) -> str:
+    """Domain-invariant, zero-oracle M0 selector aware of irrelevant pending closure & search objective."""
+    from .prerequisites import compute_goal_relevant_pending_ids
+    from .state import make_initial_search_state
+
+    pending = tuple(getattr(frame, "pending_constructions", ()) or ())
+    goals = tuple(goal_specs)
+    if pending:
+        if len(pending) >= 4:
+            return "optimized-deep-prereq"
+        init_st = make_initial_search_state(frame)
+        rel_ids, irrel_ids = compute_goal_relevant_pending_ids(init_st, goals)
+        if irrel_ids or (max_plans >= 2 and len(rel_ids) >= 2 and len(goals) >= 2):
+            return "optimized-deep-prereq"
+        return "optimized-prereq"
+    adv_set = _OBJECTIVE_M0_MULTIPLAN_ADVANCED_GOALS if max_plans >= 2 else _OBJECTIVE_M0_COMPOSITIONAL_GOALS
+    if len(goals) >= 2 or any(g.goal_kind in adv_set for g in goals):
+        return "optimized-prereq"
+    return "optimized"
+
 
 def _apply_search_engine_env(plan_kwargs: dict[str, Any]) -> str:
     """Apply `AXO_CONSTRUCTION_SEARCH_ENGINE` (default `optimized`; an unknown value also gets the default) to this
@@ -2542,9 +2595,20 @@ class PolicyGuide:
     _trained_domain_cache: tuple[frozenset[str], frozenset[str]] | None = field(default=None, init=False, repr=False)
     _trained_pairs_cache: frozenset[tuple[str, str]] | None = field(default=None, init=False, repr=False)
     _invalid_domain_metadata: bool = field(default=False, init=False, repr=False)
+    # Stage-aware transition controls (opt-in; default None keeps baseline single-guide behavior unchanged)
+    stage_b_mode: str | None = None  # None | "stop_to_m0" | "goal_scoped_stop_to_m0" | "switch_policy" | "stage_conditioned"
+    stage_b_guide: Any | None = None
+    stage_b_rekey_frontier: bool = True
     # Runtime breakdown & isolated per-search caches (prevent cross-request singleton mutation)
     skipped_calls: int = 0
     skip_reasons: dict[str, int] = field(default_factory=dict)
+    stage_a_calls: int = 0
+    stage_b_calls: int = 0
+    stage_a_skipped_calls: int = 0
+    stage_b_skipped_calls: int = 0
+    stage_switch_event: str | None = None
+    stage_switch_rekey_ms: float = 0.0
+    stage_b_policy_id: str | None = None
     gate_ms_total: float = 0.0
     feature_ms_total: float = 0.0
     inference_ms_total: float = 0.0
@@ -2552,8 +2616,12 @@ class PolicyGuide:
     _state_topo_cache: dict[tuple[Any, ...], Any] = field(default_factory=dict, init=False, repr=False)
     _goal_target_cache: dict[tuple[Any, ...], Any] = field(default_factory=dict, init=False, repr=False)
 
-    def record_skip(self, reason: str, gate_ms: float = 0.0) -> None:
+    def record_skip(self, reason: str, gate_ms: float = 0.0, *, stage_b: bool = False) -> None:
         self.skipped_calls += 1
+        if stage_b:
+            self.stage_b_skipped_calls += 1
+        else:
+            self.stage_a_skipped_calls += 1
         self.skip_reasons[reason] = self.skip_reasons.get(reason, 0) + 1
         self.gate_ms_total += gate_ms
 
@@ -2591,7 +2659,11 @@ class PolicyGuide:
         goal_count: int | None = None,
         post_first_plan_calls: int = 0,
     ) -> str | None:
-        if (self.first_plan_only or (self.goal_scoped_first_plan_only and goal_count == 1)) and solutions >= 1:
+        if (
+            self.first_plan_only
+            or self.stage_b_mode == "stop_to_m0"
+            or ((self.goal_scoped_first_plan_only or self.stage_b_mode == "goal_scoped_stop_to_m0") and goal_count == 1)
+        ) and solutions >= 1:
             return "SWITCH_TO_M0_AFTER_FIRST_PLAN"
         if (
             self.post_first_plan_max_calls is not None
@@ -2983,7 +3055,15 @@ class PolicyGuide:
             "progress_min_expansions": self.progress_min_expansions,
             "aux_only_gate": self.aux_only_gate,
             "calls": self.calls,
+            "stage_a_calls": self.stage_a_calls,
+            "stage_b_calls": self.stage_b_calls,
             "skipped_calls": self.skipped_calls,
+            "stage_a_skipped_calls": self.stage_a_skipped_calls,
+            "stage_b_skipped_calls": self.stage_b_skipped_calls,
+            "stage_b_mode": self.stage_b_mode,
+            "stage_switch_event": self.stage_switch_event,
+            "stage_switch_rekey_ms": round(self.stage_switch_rekey_ms, 3),
+            "stage_b_policy_id": self.stage_b_policy_id,
             "skip_reasons": dict(self.skip_reasons),
             "failures": self.failures,
             "fallback_reason": self.disabled_reason,

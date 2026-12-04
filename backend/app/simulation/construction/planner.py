@@ -180,6 +180,28 @@ class RankedPlan:
 
 
 @dataclass(frozen=True)
+class ContinuationCheckpoint:
+    """Frozen post-Plan-1 search frontier snapshot for counterfactual Stage-B evaluation (Phase D6)."""
+
+    frame: InitialGeometryFrame
+    goals: tuple[GoalSpec, ...]
+    init_state: PlannerSearchState
+    deferred_pending: tuple[Any, ...]
+    frontier: tuple[tuple[float, int, int, str, PlannerSearchState], ...]
+    visited_sigs: dict[str, int]
+    seen_solution_sigs: frozenset[str]
+    root_projection_keys: frozenset[tuple[str, str, tuple[tuple[str, str], ...]]]
+    path_nll: dict[str, float]
+    goal_op_cache: dict[Any, bool]
+    op_cache: dict[Any, Any] | None
+    collected_solutions: tuple[Any, ...]
+    next_seq: int
+    base_expanded_states: int
+    base_candidate_operators_evaluated: int
+    base_wall_ms: float
+
+
+@dataclass(frozen=True)
 class DynamicPlannerResult:
     planner_version: str
     status: str  # GOAL_VERIFIED | NO_PLAN_FOUND_WITHIN_BUDGET | UNSUPPORTED_OPERATOR | MISSING_PRECONDITION | CONTRADICTORY_CONSTRAINTS | DEGENERATE_CONSTRUCTION | SEARCH_TIMEOUT | SEARCH_RESOURCE_LIMIT | VERIFICATION_FAILED
@@ -188,6 +210,7 @@ class DynamicPlannerResult:
     failure_code: str | None
     failure_detail: str | None
     telemetry: dict[str, Any]
+    continuation_checkpoint: ContinuationCheckpoint | None = None
 
     @property
     def best_plan(self) -> RankedPlan | None:
@@ -2472,6 +2495,9 @@ class DynamicConstructionPlanner:
         experience: Any | None = None,
         deadline: float | None = None,
         shared_op_cache: dict[Any, Any] | None = None,
+        stop_after_first_plan: bool = False,
+        resume_checkpoint: ContinuationCheckpoint | None = None,
+        rekey_on_resume: bool = True,
     ) -> DynamicPlannerResult:
         """Search and verify one or more construction plans. Takes NO oracle argument.
 
@@ -2495,6 +2521,9 @@ class DynamicConstructionPlanner:
             op_cache = shared_op_cache if shared_op_cache is not None else {}
         dup_verify_skipped = 0
         guidance_rekeyed = False
+        active_guide = policy_guide
+        stage_switched_to_b = False
+        captured_ckpt: ContinuationCheckpoint | None = None
         expanded_states = 0
         generated_states = 0
         pruned_states = 0
@@ -2652,49 +2681,77 @@ class DynamicConstructionPlanner:
                 telemetry=_base_telemetry(),
             )
 
-        init_state = make_initial_search_state(frame)
-        pre_err = _goal_invalid_precondition(init_state, frame, goals, mode=self.mode)
-        if pre_err is not None:
-            pre_status, pre_code, pre_detail, pre_meta = pre_err
-            tele = _base_telemetry()
-            tele["precondition_check"] = pre_meta
-            return DynamicPlannerResult(
-                planner_version=self.planner_version,
-                status=pre_status,
-                case_id=frame.case_id,
-                plans=(),
-                failure_code=pre_code,
-                failure_detail=pre_detail,
-                telemetry=tele,
-            )
-
-        if structural_guard:  # client facts build the initial state AND the Gram metric: bound both before any operator runs
-            bits0 = max([_max_fraction_bits(frame.chart_metric), *(_max_fraction_bits(o.exact_value) for o in init_state.objects.values())])
-            guard_stats["max_objects_seen"], guard_stats["max_coordinate_bits_seen"] = len(init_state.objects), bits0
-            if len(init_state.objects) > cfg.max_state_objects:
-                guard_stats["violation"] = f"initial state objects {len(init_state.objects)} > {cfg.max_state_objects}"
-            elif bits0 > cfg.max_coordinate_bits:
-                guard_stats["violation"] = f"initial exact input {bits0} bits > {cfg.max_coordinate_bits}"
-        deferred_pending: tuple[Any, ...] = ()
-        if cfg.enable_lazy_pending_closure and init_state.pending:
-            rel_pend_ids, _ = compute_goal_relevant_pending_ids(init_state, goals)
-            if rel_pend_ids and len(rel_pend_ids) < len(init_state.pending):
-                deferred_pending = tuple(p for p in init_state.pending if p.req_id not in rel_pend_ids)
-                init_state = replace(
-                    init_state,
-                    pending=tuple(p for p in init_state.pending if p.req_id in rel_pend_ids),
-                )
-        visited_sigs[init_state.canonical_state_signature()] = 0
-        seq_counter = itertools.count(1)
         _state_h = compute_dependency_aware_heuristic if cfg.enable_dependency_aware_heuristic else _compute_heuristic
-        frontier: list[tuple[float, int, int, str, PlannerSearchState]] = []
-        heapq.heappush(frontier, (_state_h(init_state, goals), 0, next(seq_counter), init_state.canonical_state_signature(), init_state))
+        if resume_checkpoint is not None:
+            init_state = resume_checkpoint.init_state
+            deferred_pending = resume_checkpoint.deferred_pending
+            visited_sigs.update(resume_checkpoint.visited_sigs)
+            seq_counter = itertools.count(resume_checkpoint.next_seq)
+            seen_solution_sigs = set(resume_checkpoint.seen_solution_sigs)
+            root_projection_keys = set(resume_checkpoint.root_projection_keys)
+            goal_op_cache = dict(resume_checkpoint.goal_op_cache)
+            collected_solutions = list(resume_checkpoint.collected_solutions)
+            if op_cache is not None and resume_checkpoint.op_cache:
+                op_cache.update(resume_checkpoint.op_cache)
+            first_plan_expanded_states = resume_checkpoint.base_expanded_states
+            first_plan_candidate_operators_evaluated = resume_checkpoint.base_candidate_operators_evaluated
+            first_plan_elapsed_ms = 0.0
+            first_plan_policy_calls = 0
+            first_plan_policy_skipped_calls = 0
+            if rekey_on_resume:
+                frontier = [
+                    (st.cost + _state_h(st, goals), d, s, sg, st)
+                    for _, d, s, sg, st in resume_checkpoint.frontier
+                ]
+                heapq.heapify(frontier)
+                path_nll = {}
+            else:
+                frontier = list(resume_checkpoint.frontier)
+                heapq.heapify(frontier)
+                path_nll = dict(resume_checkpoint.path_nll)
+        else:
+            init_state = make_initial_search_state(frame)
+            pre_err = _goal_invalid_precondition(init_state, frame, goals, mode=self.mode)
+            if pre_err is not None:
+                pre_status, pre_code, pre_detail, pre_meta = pre_err
+                tele = _base_telemetry()
+                tele["precondition_check"] = pre_meta
+                return DynamicPlannerResult(
+                    planner_version=self.planner_version,
+                    status=pre_status,
+                    case_id=frame.case_id,
+                    plans=(),
+                    failure_code=pre_code,
+                    failure_detail=pre_detail,
+                    telemetry=tele,
+                )
 
-        collected_solutions: list[tuple[tuple[Any, ...], ConstructionProofGraph, PresentationStepGraph, VerificationReport, tuple[dict[str, Any], ...], tuple[str, ...]]] = []
-        seen_solution_sigs: set[str] = set()
-        root_projection_keys: set[tuple[str, str, tuple[tuple[str, str], ...]]] = set()
-        path_nll: dict[str, float] = {init_state.canonical_state_signature(): 0.0}
-        goal_op_cache: dict[Any, bool] = {}
+            if structural_guard:  # client facts build the initial state AND the Gram metric: bound both before any operator runs
+                bits0 = max([_max_fraction_bits(frame.chart_metric), *(_max_fraction_bits(o.exact_value) for o in init_state.objects.values())])
+                guard_stats["max_objects_seen"], guard_stats["max_coordinate_bits_seen"] = len(init_state.objects), bits0
+                if len(init_state.objects) > cfg.max_state_objects:
+                    guard_stats["violation"] = f"initial state objects {len(init_state.objects)} > {cfg.max_state_objects}"
+                elif bits0 > cfg.max_coordinate_bits:
+                    guard_stats["violation"] = f"initial exact input {bits0} bits > {cfg.max_coordinate_bits}"
+            deferred_pending = ()
+            if cfg.enable_lazy_pending_closure and init_state.pending:
+                rel_pend_ids, _ = compute_goal_relevant_pending_ids(init_state, goals)
+                if rel_pend_ids and len(rel_pend_ids) < len(init_state.pending):
+                    deferred_pending = tuple(p for p in init_state.pending if p.req_id not in rel_pend_ids)
+                    init_state = replace(
+                        init_state,
+                        pending=tuple(p for p in init_state.pending if p.req_id in rel_pend_ids),
+                    )
+            visited_sigs[init_state.canonical_state_signature()] = 0
+            seq_counter = itertools.count(1)
+            frontier = []
+            heapq.heappush(frontier, (_state_h(init_state, goals), 0, next(seq_counter), init_state.canonical_state_signature(), init_state))
+
+            collected_solutions = []
+            seen_solution_sigs = set()
+            root_projection_keys = set()
+            path_nll = {init_state.canonical_state_signature(): 0.0}
+            goal_op_cache = {}
         last_reject_code: str | None = None
         last_reject_detail: str | None = None
 
@@ -2746,12 +2803,40 @@ class DynamicConstructionPlanner:
                     telemetry=_base_telemetry(),
                 )
 
-            if policy_guide is not None and not guidance_rekeyed:
-                switch = getattr(policy_guide, "switch_reason", None)
+            if policy_guide is not None and len(collected_solutions) >= 1 and not stage_switched_to_b and getattr(policy_guide, "stage_b_mode", None) == "switch_policy":
+                stage_switched_to_b = True
+                sb = getattr(policy_guide, "stage_b_guide", None)
+                if bool(getattr(policy_guide, "stage_b_rekey_frontier", True)):
+                    t_rk = time.perf_counter()
+                    frontier = [(st.cost + _state_h(st, goals), d, s, sg, st) for _, d, s, sg, st in frontier]
+                    heapq.heapify(frontier)
+                    path_nll.clear()
+                    if hasattr(policy_guide, "stage_switch_rekey_ms"):
+                        policy_guide.stage_switch_rekey_ms += (time.perf_counter() - t_rk) * 1000.0
+                if sb is not None:
+                    active_guide = sb
+                    guidance_rekeyed = False
+                    if hasattr(policy_guide, "stage_switch_event"):
+                        policy_guide.stage_switch_event = "SWITCH_STAGE_A_TO_STAGE_B_POLICY"
+                    if hasattr(policy_guide, "stage_b_policy_id"):
+                        policy_guide.stage_b_policy_id = getattr(getattr(sb, "policy", None), "model_id", None)
+                else:
+                    if policy_guide.disabled_reason is None:
+                        policy_guide.disabled_reason = "SWITCH_TO_M0_AFTER_FIRST_PLAN"
+                    guidance_rekeyed = True
+                    if hasattr(policy_guide, "stage_switch_event"):
+                        policy_guide.stage_switch_event = "SWITCH_STAGE_A_TO_M0_NO_STAGE_B_GUIDE"
+
+            if active_guide is not None and not guidance_rekeyed:
+                switch = getattr(active_guide, "switch_reason", None)
                 post_p1_calls = (
-                    max(0, policy_guide.calls - first_plan_policy_calls)
-                    if first_plan_policy_calls is not None
-                    else 0
+                    max(0, policy_guide.stage_b_calls)
+                    if (policy_guide is not None and len(collected_solutions) >= 1)
+                    else (
+                        max(0, active_guide.calls - first_plan_policy_calls)
+                        if first_plan_policy_calls is not None
+                        else 0
+                    )
                 )
                 if switch is not None:
                     try:
@@ -2765,14 +2850,16 @@ class DynamicConstructionPlanner:
                         why = switch(expanded_states, len(collected_solutions))
                 else:
                     why = None
-                if why is not None and policy_guide.disabled_reason is None:
-                    policy_guide.disabled_reason = why
-                if policy_guide.disabled_reason is not None:
-                    if bool(getattr(policy_guide, "rekey_frontier_on_stop", True)):
-                        # Guidance is off from here on: re-key the frontier to plain M0 priorities.
-                        frontier = [(st.cost + _compute_heuristic(st, goals), d, s, sg, st) for _, d, s, sg, st in frontier]
+                if why is not None and active_guide.disabled_reason is None:
+                    active_guide.disabled_reason = why
+                if active_guide.disabled_reason is not None:
+                    if bool(getattr(active_guide, "rekey_frontier_on_stop", True)):
+                        # Guidance is off from here on: re-key the frontier to plain M0 priorities (`_state_h`).
+                        frontier = [(st.cost + _state_h(st, goals), d, s, sg, st) for _, d, s, sg, st in frontier]
                         heapq.heapify(frontier)
                         path_nll.clear()
+                    if policy_guide is not None and len(collected_solutions) >= 1 and getattr(policy_guide, "stage_switch_event", None) is None:
+                        policy_guide.stage_switch_event = str(active_guide.disabled_reason)
                     guidance_rekeyed = True
 
             if cfg.enable_phase_profiling:
@@ -2926,6 +3013,26 @@ class DynamicConstructionPlanner:
                             substantive_sig,
                         )
                         collected_solutions.append((score_tuple, pg, pres, report, eval_tuple, cur.lineage))
+                        if stop_after_first_plan and len(collected_solutions) == 1:
+                            captured_ckpt = ContinuationCheckpoint(
+                                frame=frame,
+                                goals=goals,
+                                init_state=init_state,
+                                deferred_pending=deferred_pending,
+                                frontier=tuple(frontier),
+                                visited_sigs=dict(visited_sigs),
+                                seen_solution_sigs=frozenset(seen_solution_sigs),
+                                root_projection_keys=frozenset(root_projection_keys),
+                                path_nll=dict(path_nll),
+                                goal_op_cache=dict(goal_op_cache),
+                                op_cache=(dict(op_cache) if op_cache is not None else None),
+                                collected_solutions=tuple(collected_solutions),
+                                next_seq=next(seq_counter),
+                                base_expanded_states=expanded_states,
+                                base_candidate_operators_evaluated=candidate_ops_evaluated,
+                                base_wall_ms=verified_ms,
+                            )
+                            break
                         if len(collected_solutions) >= cfg.max_plans:
                             break
                     continue
@@ -3080,25 +3187,28 @@ class DynamicConstructionPlanner:
             feats: list[list[float]] = []
             offsets: list[float] | None = None
             h_cur: float | None = None
-            warmup_k = int(getattr(policy_guide, "warmup_m0_expansions", 0) or 0) if policy_guide is not None else 0
+            warmup_k = int(getattr(active_guide, "warmup_m0_expansions", 0) or 0) if active_guide is not None else 0
             parent_nll = path_nll.get(sig, 0.0)
             guiding = (
-                policy_guide is not None
-                and policy_guide.disabled_reason is None
+                active_guide is not None
+                and active_guide.disabled_reason is None
                 and expanded_states > warmup_k
             )
-            if guiding and cands and hasattr(policy_guide, "check_v1_domain_compatible") and not policy_guide.check_v1_domain_compatible(cands, goals):
+            ag_calls0 = active_guide.calls if active_guide is not None else 0
+            ag_skips0 = active_guide.skipped_calls if active_guide is not None else 0
+            ag_ms0 = active_guide.total_ms if active_guide is not None else 0.0
+            if guiding and cands and hasattr(active_guide, "check_v1_domain_compatible") and not active_guide.check_v1_domain_compatible(cands, goals):
                 guiding = False
                 parent_nll = 0.0
                 if not guidance_rekeyed:
-                    frontier = [(st.cost + _compute_heuristic(st, goals), d, s, sg, st) for _, d, s, sg, st in frontier]
+                    frontier = [(st.cost + _state_h(st, goals), d, s, sg, st) for _, d, s, sg, st in frontier]
                     heapq.heapify(frontier)
                     path_nll.clear()
                     guidance_rekeyed = True
             post_filter_mode = guiding and experience is None and bool(
-                getattr(policy_guide, "adaptive_post_filter", False)
-                or getattr(policy_guide, "multistep_adaptive_gate", False)
-                or getattr(policy_guide, "calibrated_adaptive_gate", False)
+                getattr(active_guide, "adaptive_post_filter", False)
+                or getattr(active_guide, "multistep_adaptive_gate", False)
+                or getattr(active_guide, "calibrated_adaptive_gate", False)
             )
             if (guiding or experience is not None) and cands and not post_filter_mode:  # no feature work once guidance is off
                 if experience is not None:
@@ -3142,19 +3252,19 @@ class DynamicConstructionPlanner:
                         phase_timings_ms["policy_feature_ms"] += (time.perf_counter() - t_pf) * 1000.0
                     if guiding:
                         t_ps = time.perf_counter() if cfg.enable_phase_profiling else 0.0
-                        offsets = policy_guide.offsets(feats)
+                        offsets = active_guide.offsets(feats)
                         if cfg.enable_phase_profiling:
                             phase_timings_ms["policy_score_ms"] += (time.perf_counter() - t_ps) * 1000.0
-                elif getattr(policy_guide, "skip_single_candidate", False) and len(cands) < 2:
+                elif getattr(active_guide, "skip_single_candidate", False) and len(cands) < 2:
                     t_pg = time.perf_counter() if cfg.enable_phase_profiling else 0.0
-                    policy_guide.record_skip("single_candidate", 0.0)
+                    active_guide.record_skip("single_candidate", 0.0)
                     if cfg.enable_phase_profiling:
                         phase_timings_ms["policy_gate_ms"] += (time.perf_counter() - t_pg) * 1000.0
-                elif getattr(policy_guide, "fast_linear_scoring", False):
+                elif getattr(active_guide, "fast_linear_scoring", False):
                     t_ps = time.perf_counter() if cfg.enable_phase_profiling else 0.0
                     h_cur = _compute_heuristic(cur, goals)
                     try:
-                        offsets = policy_guide.offsets_for_candidates(
+                        offsets = active_guide.offsets_for_candidates(
                             cur,
                             frame.chart_metric,
                             goals,
@@ -3166,7 +3276,7 @@ class DynamicConstructionPlanner:
                             pts=pts,
                         )
                     except TypeError:
-                        offsets = policy_guide.offsets_for_candidates(
+                        offsets = active_guide.offsets_for_candidates(
                             cur,
                             frame.chart_metric,
                             goals,
@@ -3182,8 +3292,8 @@ class DynamicConstructionPlanner:
 
                     t_pf = time.perf_counter() if cfg.enable_phase_profiling else 0.0
                     h_cur = _compute_heuristic(cur, goals)
-                    if getattr(policy_guide, "is_v3_schema", lambda: False)():
-                        cols = getattr(policy_guide.policy, "_v2_cols", None) or None
+                    if getattr(active_guide, "is_v3_schema", lambda: False)():
+                        cols = getattr(active_guide.policy, "_v2_cols", None) or None
                         feats = candidate_features_v3_batch(
                             cur,
                             frame.chart_metric,
@@ -3194,8 +3304,8 @@ class DynamicConstructionPlanner:
                             goal_op_cache=goal_op_cache,
                             active_cols=cols,
                         )
-                    elif getattr(policy_guide, "is_v2_schema", lambda: False)():
-                        cols = getattr(policy_guide.policy, "_v2_cols", None) or None
+                    elif getattr(active_guide, "is_v2_schema", lambda: False)():
+                        cols = getattr(active_guide.policy, "_v2_cols", None) or None
                         feats = candidate_features_v2_batch(
                             cur,
                             frame.chart_metric,
@@ -3211,7 +3321,7 @@ class DynamicConstructionPlanner:
                     t_ps = time.perf_counter() if cfg.enable_phase_profiling else 0.0
                     if cfg.enable_phase_profiling:
                         phase_timings_ms["policy_feature_ms"] += (t_ps - t_pf) * 1000.0
-                    offsets = policy_guide.offsets(feats)
+                    offsets = active_guide.offsets(feats)
                     if cfg.enable_phase_profiling:
                         phase_timings_ms["policy_score_ms"] += (time.perf_counter() - t_ps) * 1000.0
             outcomes: list[dict[str, Any]] = [{"outcome": "NOT_EVALUATED"} for _ in cands]
@@ -3298,27 +3408,27 @@ class DynamicConstructionPlanner:
                     post_children.append((cand, nxt, nxt_sig, prio))
                 else:
                     if offsets is not None:
-                        if bool(getattr(policy_guide, "local_offset_only", False)):
+                        if bool(getattr(active_guide, "local_offset_only", False)):
                             prio += offsets[cand_idx]
                         else:
                             path_nll[nxt_sig] = parent_nll + offsets[cand_idx]
                             prio += path_nll[nxt_sig]
-                    elif guiding and parent_nll and not bool(getattr(policy_guide, "local_offset_only", False)):
+                    elif guiding and parent_nll and not bool(getattr(active_guide, "local_offset_only", False)):
                         path_nll[nxt_sig] = parent_nll
                         prio += parent_nll
                     heapq.heappush(frontier, (prio, nxt.depth, next(seq_counter), nxt_sig, nxt))
 
             if post_filter_mode and post_children:
                 t_gate0 = time.perf_counter()
-                min_cands = max(2, int(getattr(policy_guide, "min_candidates", 1) or 1))
-                prog_min = int(getattr(policy_guide, "progress_min_expansions", 0) or 0)
-                aux_gate = bool(getattr(policy_guide, "aux_only_gate", False))
-                ms_gate = bool(getattr(policy_guide, "multistep_adaptive_gate", False))
-                cal_gate = bool(getattr(policy_guide, "calibrated_adaptive_gate", False))
-                margin = getattr(policy_guide, "m0_ambiguity_margin", None)
+                min_cands = max(2, int(getattr(active_guide, "min_candidates", 1) or 1))
+                prog_min = int(getattr(active_guide, "progress_min_expansions", 0) or 0)
+                aux_gate = bool(getattr(active_guide, "aux_only_gate", False))
+                ms_gate = bool(getattr(active_guide, "multistep_adaptive_gate", False))
+                cal_gate = bool(getattr(active_guide, "calibrated_adaptive_gate", False))
+                margin = getattr(active_guide, "m0_ambiguity_margin", None)
                 domain_ok = True
-                if bool(getattr(policy_guide, "enforce_trained_domain_guard", False)):
-                    domain_fn = getattr(policy_guide, "is_in_trained_domain", None)
+                if bool(getattr(active_guide, "enforce_trained_domain_guard", False)):
+                    domain_fn = getattr(active_guide, "is_in_trained_domain", None)
                     if domain_fn is not None:
                         domain_ok = bool(domain_fn([item[0] for item in post_children], goals))
                 skip_reason: str | None = None
@@ -3358,13 +3468,13 @@ class DynamicConstructionPlanner:
                 if cfg.enable_phase_profiling:
                     phase_timings_ms["policy_gate_ms"] += gate_ms
                 if skip_reason is not None:
-                    policy_guide.record_skip(skip_reason, gate_ms)
+                    active_guide.record_skip(skip_reason, gate_ms)
                 else:
-                    policy_guide.gate_ms_total += gate_ms
+                    active_guide.gate_ms_total += gate_ms
                     t_ps2 = time.perf_counter() if cfg.enable_phase_profiling else 0.0
                     eff_h_cur = h_cur if h_cur is not None else _compute_heuristic(cur, goals)
                     try:
-                        post_offsets = policy_guide.offsets_for_candidates(
+                        post_offsets = active_guide.offsets_for_candidates(
                             cur,
                             frame.chart_metric,
                             goals,
@@ -3377,7 +3487,7 @@ class DynamicConstructionPlanner:
                             pts=pts,
                         )
                     except TypeError:
-                        post_offsets = policy_guide.offsets_for_candidates(
+                        post_offsets = active_guide.offsets_for_candidates(
                             cur,
                             frame.chart_metric,
                             goals,
@@ -3389,7 +3499,7 @@ class DynamicConstructionPlanner:
                         )
                     if cfg.enable_phase_profiling:
                         phase_timings_ms["policy_score_ms"] += (time.perf_counter() - t_ps2) * 1000.0
-                use_local_only = bool(getattr(policy_guide, "local_offset_only", False))
+                use_local_only = bool(getattr(active_guide, "local_offset_only", False))
                 for p_i, (_, nxt_p, nsig_p, base_p) in enumerate(post_children):
                     prio_p = base_p
                     if post_offsets is not None:
@@ -3402,6 +3512,26 @@ class DynamicConstructionPlanner:
                         path_nll[nsig_p] = parent_nll
                         prio_p += parent_nll
                     heapq.heappush(frontier, (prio_p, nxt_p.depth, next(seq_counter), nsig_p, nxt_p))
+
+            if policy_guide is not None and active_guide is not None:
+                d_calls = max(0, int(active_guide.calls) - int(ag_calls0))
+                d_skips = max(0, int(active_guide.skipped_calls) - int(ag_skips0))
+                d_ms = max(0.0, float(active_guide.total_ms) - float(ag_ms0))
+                in_b = len(collected_solutions) >= 1
+                if in_b:
+                    if hasattr(policy_guide, "stage_b_calls"):
+                        policy_guide.stage_b_calls += d_calls
+                    if hasattr(policy_guide, "stage_b_skipped_calls"):
+                        policy_guide.stage_b_skipped_calls += d_skips
+                else:
+                    if hasattr(policy_guide, "stage_a_calls"):
+                        policy_guide.stage_a_calls += d_calls
+                    if hasattr(policy_guide, "stage_a_skipped_calls"):
+                        policy_guide.stage_a_skipped_calls += d_skips
+                if active_guide is not policy_guide:
+                    policy_guide.calls += d_calls
+                    policy_guide.skipped_calls += d_skips
+                    policy_guide.total_ms += d_ms
 
             if experience is not None and cands:
                 experience.record_expansion(sig, cur.depth, cands, feats, outcomes)
@@ -3470,6 +3600,7 @@ class DynamicConstructionPlanner:
                 failure_code=None,
                 failure_detail=None,
                 telemetry=_base_telemetry(),
+                continuation_checkpoint=captured_ckpt,
             )
 
         if goal_domain_exceeded_detail is not None:
@@ -3484,7 +3615,7 @@ class DynamicConstructionPlanner:
             term_status = "VERIFICATION_FAILED"
             fail_code = last_reject_code
             fail_detail = last_reject_detail
-        elif last_reject_code in ("NO_CIRCUMSCRIBED_SPHERE", "NO_INSCRIBED_SPHERE"):
+        elif last_reject_code in ("CONTRADICTORY_CONSTRAINTS", "NON_POSITIVE_DIMENSION", "NO_CIRCUMSCRIBED_SPHERE", "NO_INSCRIBED_SPHERE"):
             term_status = "CONTRADICTORY_CONSTRAINTS"
             fail_code = last_reject_code
             fail_detail = last_reject_detail
