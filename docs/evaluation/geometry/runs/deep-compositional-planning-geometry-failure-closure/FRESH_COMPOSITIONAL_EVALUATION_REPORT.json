@@ -1,0 +1,5548 @@
+{
+  "schema_version": "dcp-fresh-evaluation-report/1",
+  "generated_at_utc": "2026-12-04T02:28:59.005172+00:00",
+  "single_shot_execution": true,
+  "fresh_corpus_sha256": "c78cab54422b93e6472fab0c823463b338e936d82b482c4a966aea1e38c1f14f",
+  "total_cases": 140,
+  "positive_total": 116,
+  "negative_total": 24,
+  "max_plans_3_arms": {
+    "M0_optimized": {
+      "overall": {
+        "total_cases": 140,
+        "positive_total": 116,
+        "positive_solved": 116,
+        "positive_solve_rate": 1.0,
+        "negative_total": 24,
+        "negative_refused": 24,
+        "false_served": [],
+        "plans_returned_total": 168,
+        "plans_replayed_total": 168,
+        "plans_valid_total": 168,
+        "plans_failed_total": 0,
+        "all_attempt_mean_expanded": 26.922,
+        "all_attempt_median_expanded": 6.0,
+        "all_attempt_mean_candidate_ops": 77.845,
+        "all_attempt_mean_wall_ms": 86.82,
+        "all_attempt_wall_p95_ms": 652.635,
+        "censored_par2_wall_ms": 86.82,
+        "solved_only_mean_expanded_legacy_biased": 26.922,
+        "solved_first_plan_mean_expanded": 10.655,
+        "failure_code_counts": {},
+        "unsolved_positives": [],
+        "plans_lost_cases": [],
+        "plans_gained_cases": [],
+        "solved_gained_cases": [],
+        "solved_lost_cases": []
+      },
+      "by_stratum": {
+        "dcp_fresh_deep_prereq": {
+          "total_cases": 24,
+          "positive_total": 24,
+          "positive_solved": 24,
+          "positive_solve_rate": 1.0,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_returned_total": 36,
+          "plans_replayed_total": 36,
+          "plans_valid_total": 36,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 76.25,
+          "all_attempt_median_expanded": 76.5,
+          "all_attempt_mean_candidate_ops": 302.75,
+          "all_attempt_mean_wall_ms": 325.555,
+          "all_attempt_wall_p95_ms": 764.671,
+          "censored_par2_wall_ms": 325.555,
+          "solved_only_mean_expanded_legacy_biased": 76.25,
+          "solved_first_plan_mean_expanded": 12.25,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": []
+        },
+        "dcp_fresh_projection_chains": {
+          "total_cases": 24,
+          "positive_total": 24,
+          "positive_solved": 24,
+          "positive_solve_rate": 1.0,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_returned_total": 24,
+          "plans_replayed_total": 24,
+          "plans_valid_total": 24,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 3.25,
+          "all_attempt_median_expanded": 3.0,
+          "all_attempt_mean_candidate_ops": 2.25,
+          "all_attempt_mean_wall_ms": 6.799,
+          "all_attempt_wall_p95_ms": 11.899,
+          "censored_par2_wall_ms": 6.799,
+          "solved_only_mean_expanded_legacy_biased": 3.25,
+          "solved_first_plan_mean_expanded": 3.25,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": []
+        },
+        "dcp_fresh_exact_arithmetic_large": {
+          "total_cases": 20,
+          "positive_total": 16,
+          "positive_solved": 16,
+          "positive_solve_rate": 1.0,
+          "negative_total": 4,
+          "negative_refused": 4,
+          "false_served": [],
+          "plans_returned_total": 24,
+          "plans_replayed_total": 24,
+          "plans_valid_total": 24,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 13.5,
+          "all_attempt_median_expanded": 2.5,
+          "all_attempt_mean_candidate_ops": 13.75,
+          "all_attempt_mean_wall_ms": 14.565,
+          "all_attempt_wall_p95_ms": 46.935,
+          "censored_par2_wall_ms": 14.565,
+          "solved_only_mean_expanded_legacy_biased": 13.5,
+          "solved_first_plan_mean_expanded": 13.0,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": []
+        },
+        "dcp_fresh_multigoal_compositional": {
+          "total_cases": 28,
+          "positive_total": 28,
+          "positive_solved": 28,
+          "positive_solve_rate": 1.0,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_returned_total": 60,
+          "plans_replayed_total": 60,
+          "plans_valid_total": 60,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 21.107,
+          "all_attempt_median_expanded": 26.0,
+          "all_attempt_mean_candidate_ops": 38.071,
+          "all_attempt_mean_wall_ms": 56.338,
+          "all_attempt_wall_p95_ms": 117.18,
+          "censored_par2_wall_ms": 56.338,
+          "solved_only_mean_expanded_legacy_biased": 21.107,
+          "solved_first_plan_mean_expanded": 10.0,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": []
+        },
+        "dcp_fresh_curved_and_spheres": {
+          "total_cases": 24,
+          "positive_total": 24,
+          "positive_solved": 24,
+          "positive_solve_rate": 1.0,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_returned_total": 24,
+          "plans_replayed_total": 24,
+          "plans_valid_total": 24,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 17.0,
+          "all_attempt_median_expanded": 2.0,
+          "all_attempt_mean_candidate_ops": 17.667,
+          "all_attempt_mean_wall_ms": 11.84,
+          "all_attempt_wall_p95_ms": 32.653,
+          "censored_par2_wall_ms": 11.84,
+          "solved_only_mean_expanded_legacy_biased": 17.0,
+          "solved_first_plan_mean_expanded": 15.667,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": []
+        },
+        "dcp_fresh_negative_fail_closed": {
+          "total_cases": 20,
+          "positive_total": 0,
+          "positive_solved": 0,
+          "positive_solve_rate": 0.0,
+          "negative_total": 20,
+          "negative_refused": 20,
+          "false_served": [],
+          "plans_returned_total": 0,
+          "plans_replayed_total": 0,
+          "plans_valid_total": 0,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 0.0,
+          "all_attempt_median_expanded": 0.0,
+          "all_attempt_mean_candidate_ops": 0.0,
+          "all_attempt_mean_wall_ms": 0.0,
+          "all_attempt_wall_p95_ms": 0.0,
+          "censored_par2_wall_ms": 0.0,
+          "solved_only_mean_expanded_legacy_biased": 0.0,
+          "solved_first_plan_mean_expanded": 0.0,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": []
+        }
+      }
+    },
+    "M0_optimized_prereq": {
+      "overall": {
+        "total_cases": 140,
+        "positive_total": 116,
+        "positive_solved": 116,
+        "positive_solve_rate": 1.0,
+        "negative_total": 24,
+        "negative_refused": 24,
+        "false_served": [],
+        "plans_returned_total": 188,
+        "plans_replayed_total": 188,
+        "plans_valid_total": 188,
+        "plans_failed_total": 0,
+        "all_attempt_mean_expanded": 15.345,
+        "all_attempt_median_expanded": 7.0,
+        "all_attempt_mean_candidate_ops": 24.552,
+        "all_attempt_mean_wall_ms": 39.441,
+        "all_attempt_wall_p95_ms": 161.416,
+        "censored_par2_wall_ms": 39.441,
+        "solved_only_mean_expanded_legacy_biased": 15.345,
+        "solved_first_plan_mean_expanded": 10.802,
+        "failure_code_counts": {},
+        "unsolved_positives": [],
+        "plans_lost_cases": [],
+        "plans_gained_cases": [
+          {
+            "case_id": "DCP_FRESH_D9P_00",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_01",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_02",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_03",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_04",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_05",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_06",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_07",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_08",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_09",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_10",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_11",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_MGHEX_01",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_MGHEX_03",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_MGHEX_05",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_MGHEX_07",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          }
+        ],
+        "solved_gained_cases": [],
+        "solved_lost_cases": [],
+        "common_solved_count": 116,
+        "common_mean_expanded": 15.345,
+        "common_baseline_mean_expanded": 26.922,
+        "common_paired_ratio_expanded": 0.57,
+        "common_mean_candidate_ops": 24.552,
+        "common_baseline_mean_candidate_ops": 77.845,
+        "common_mean_wall_ms": 39.441,
+        "common_baseline_mean_wall_ms": 86.82,
+        "common_first_plan_mean_expanded": 10.802,
+        "common_baseline_first_plan_mean_expanded": 10.655
+      },
+      "by_stratum": {
+        "dcp_fresh_deep_prereq": {
+          "total_cases": 24,
+          "positive_total": 24,
+          "positive_solved": 24,
+          "positive_solve_rate": 1.0,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_returned_total": 48,
+          "plans_replayed_total": 48,
+          "plans_valid_total": 48,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 17.5,
+          "all_attempt_median_expanded": 18.0,
+          "all_attempt_mean_candidate_ops": 35.25,
+          "all_attempt_mean_wall_ms": 81.981,
+          "all_attempt_wall_p95_ms": 187.809,
+          "censored_par2_wall_ms": 81.981,
+          "solved_only_mean_expanded_legacy_biased": 17.5,
+          "solved_first_plan_mean_expanded": 10.75,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [
+            {
+              "case_id": "DCP_FRESH_D9P_00",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_01",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_02",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_03",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_04",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_05",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_06",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_07",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_08",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_09",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_10",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_11",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            }
+          ],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 24,
+          "common_mean_expanded": 17.5,
+          "common_baseline_mean_expanded": 76.25,
+          "common_paired_ratio_expanded": 0.2295,
+          "common_mean_candidate_ops": 35.25,
+          "common_baseline_mean_candidate_ops": 302.75,
+          "common_mean_wall_ms": 81.981,
+          "common_baseline_mean_wall_ms": 325.555,
+          "common_first_plan_mean_expanded": 10.75,
+          "common_baseline_first_plan_mean_expanded": 12.25
+        },
+        "dcp_fresh_projection_chains": {
+          "total_cases": 24,
+          "positive_total": 24,
+          "positive_solved": 24,
+          "positive_solve_rate": 1.0,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_returned_total": 24,
+          "plans_replayed_total": 24,
+          "plans_valid_total": 24,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 3.875,
+          "all_attempt_median_expanded": 3.0,
+          "all_attempt_mean_candidate_ops": 3.083,
+          "all_attempt_mean_wall_ms": 9.211,
+          "all_attempt_wall_p95_ms": 14.363,
+          "censored_par2_wall_ms": 9.211,
+          "solved_only_mean_expanded_legacy_biased": 3.875,
+          "solved_first_plan_mean_expanded": 3.25,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 24,
+          "common_mean_expanded": 3.875,
+          "common_baseline_mean_expanded": 3.25,
+          "common_paired_ratio_expanded": 1.1923,
+          "common_mean_candidate_ops": 3.083,
+          "common_baseline_mean_candidate_ops": 2.25,
+          "common_mean_wall_ms": 9.211,
+          "common_baseline_mean_wall_ms": 6.799,
+          "common_first_plan_mean_expanded": 3.25,
+          "common_baseline_first_plan_mean_expanded": 3.25
+        },
+        "dcp_fresh_exact_arithmetic_large": {
+          "total_cases": 20,
+          "positive_total": 16,
+          "positive_solved": 16,
+          "positive_solve_rate": 1.0,
+          "negative_total": 4,
+          "negative_refused": 4,
+          "false_served": [],
+          "plans_returned_total": 24,
+          "plans_replayed_total": 24,
+          "plans_valid_total": 24,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 12.0,
+          "all_attempt_median_expanded": 4.0,
+          "all_attempt_mean_candidate_ops": 14.75,
+          "all_attempt_mean_wall_ms": 14.309,
+          "all_attempt_wall_p95_ms": 42.255,
+          "censored_par2_wall_ms": 14.309,
+          "solved_only_mean_expanded_legacy_biased": 12.0,
+          "solved_first_plan_mean_expanded": 10.25,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 16,
+          "common_mean_expanded": 12.0,
+          "common_baseline_mean_expanded": 13.5,
+          "common_paired_ratio_expanded": 0.8889,
+          "common_mean_candidate_ops": 14.75,
+          "common_baseline_mean_candidate_ops": 13.75,
+          "common_mean_wall_ms": 14.309,
+          "common_baseline_mean_wall_ms": 14.565,
+          "common_first_plan_mean_expanded": 10.25,
+          "common_baseline_first_plan_mean_expanded": 13.0
+        },
+        "dcp_fresh_multigoal_compositional": {
+          "total_cases": 28,
+          "positive_total": 28,
+          "positive_solved": 28,
+          "positive_solve_rate": 1.0,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_returned_total": 68,
+          "plans_replayed_total": 68,
+          "plans_valid_total": 68,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 23.821,
+          "all_attempt_median_expanded": 20.0,
+          "all_attempt_mean_candidate_ops": 45.286,
+          "all_attempt_mean_wall_ms": 65.62,
+          "all_attempt_wall_p95_ms": 157.558,
+          "censored_par2_wall_ms": 65.62,
+          "solved_only_mean_expanded_legacy_biased": 23.821,
+          "solved_first_plan_mean_expanded": 17.75,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [
+            {
+              "case_id": "DCP_FRESH_MGHEX_01",
+              "baseline_plans": 1,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_MGHEX_03",
+              "baseline_plans": 1,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_MGHEX_05",
+              "baseline_plans": 1,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_MGHEX_07",
+              "baseline_plans": 1,
+              "candidate_plans": 3
+            }
+          ],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 28,
+          "common_mean_expanded": 23.821,
+          "common_baseline_mean_expanded": 21.107,
+          "common_paired_ratio_expanded": 1.1286,
+          "common_mean_candidate_ops": 45.286,
+          "common_baseline_mean_candidate_ops": 38.071,
+          "common_mean_wall_ms": 65.62,
+          "common_baseline_mean_wall_ms": 56.338,
+          "common_first_plan_mean_expanded": 17.75,
+          "common_baseline_first_plan_mean_expanded": 10.0
+        },
+        "dcp_fresh_curved_and_spheres": {
+          "total_cases": 24,
+          "positive_total": 24,
+          "positive_solved": 24,
+          "positive_solve_rate": 1.0,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_returned_total": 24,
+          "plans_replayed_total": 24,
+          "plans_valid_total": 24,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 17.0,
+          "all_attempt_median_expanded": 2.0,
+          "all_attempt_mean_candidate_ops": 17.667,
+          "all_attempt_mean_wall_ms": 13.343,
+          "all_attempt_wall_p95_ms": 37.442,
+          "censored_par2_wall_ms": 13.343,
+          "solved_only_mean_expanded_legacy_biased": 17.0,
+          "solved_first_plan_mean_expanded": 10.667,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 24,
+          "common_mean_expanded": 17.0,
+          "common_baseline_mean_expanded": 17.0,
+          "common_paired_ratio_expanded": 1.0,
+          "common_mean_candidate_ops": 17.667,
+          "common_baseline_mean_candidate_ops": 17.667,
+          "common_mean_wall_ms": 13.343,
+          "common_baseline_mean_wall_ms": 11.84,
+          "common_first_plan_mean_expanded": 10.667,
+          "common_baseline_first_plan_mean_expanded": 15.667
+        },
+        "dcp_fresh_negative_fail_closed": {
+          "total_cases": 20,
+          "positive_total": 0,
+          "positive_solved": 0,
+          "positive_solve_rate": 0.0,
+          "negative_total": 20,
+          "negative_refused": 20,
+          "false_served": [],
+          "plans_returned_total": 0,
+          "plans_replayed_total": 0,
+          "plans_valid_total": 0,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 0.0,
+          "all_attempt_median_expanded": 0.0,
+          "all_attempt_mean_candidate_ops": 0.0,
+          "all_attempt_mean_wall_ms": 0.0,
+          "all_attempt_wall_p95_ms": 0.0,
+          "censored_par2_wall_ms": 0.0,
+          "solved_only_mean_expanded_legacy_biased": 0.0,
+          "solved_first_plan_mean_expanded": 0.0,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 0,
+          "common_mean_expanded": 0.0,
+          "common_baseline_mean_expanded": 0.0,
+          "common_paired_ratio_expanded": 1.0
+        }
+      }
+    },
+    "M0_optimized_deep_prereq": {
+      "overall": {
+        "total_cases": 140,
+        "positive_total": 116,
+        "positive_solved": 116,
+        "positive_solve_rate": 1.0,
+        "negative_total": 24,
+        "negative_refused": 24,
+        "false_served": [],
+        "plans_returned_total": 200,
+        "plans_replayed_total": 200,
+        "plans_valid_total": 200,
+        "plans_failed_total": 0,
+        "all_attempt_mean_expanded": 15.448,
+        "all_attempt_median_expanded": 8.5,
+        "all_attempt_mean_candidate_ops": 24.81,
+        "all_attempt_mean_wall_ms": 42.117,
+        "all_attempt_wall_p95_ms": 139.546,
+        "censored_par2_wall_ms": 42.117,
+        "solved_only_mean_expanded_legacy_biased": 15.448,
+        "solved_first_plan_mean_expanded": 10.75,
+        "failure_code_counts": {},
+        "unsolved_positives": [],
+        "plans_lost_cases": [],
+        "plans_gained_cases": [
+          {
+            "case_id": "DCP_FRESH_D9P_00",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_01",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_02",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_03",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_04",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_05",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_06",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_07",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_08",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_09",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_10",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_11",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_DCOMP_01",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_DCOMP_03",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_DCOMP_05",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_DCOMP_07",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_DCOMP_09",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_DCOMP_11",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_MGHEX_01",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_MGHEX_03",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_MGHEX_05",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_MGHEX_07",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          }
+        ],
+        "solved_gained_cases": [],
+        "solved_lost_cases": [],
+        "common_solved_count": 116,
+        "common_mean_expanded": 15.448,
+        "common_baseline_mean_expanded": 26.922,
+        "common_paired_ratio_expanded": 0.5738,
+        "common_mean_candidate_ops": 24.81,
+        "common_baseline_mean_candidate_ops": 77.845,
+        "common_mean_wall_ms": 42.117,
+        "common_baseline_mean_wall_ms": 86.82,
+        "common_first_plan_mean_expanded": 10.75,
+        "common_baseline_first_plan_mean_expanded": 10.655
+      },
+      "by_stratum": {
+        "dcp_fresh_deep_prereq": {
+          "total_cases": 24,
+          "positive_total": 24,
+          "positive_solved": 24,
+          "positive_solve_rate": 1.0,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_returned_total": 60,
+          "plans_replayed_total": 60,
+          "plans_valid_total": 60,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 18.0,
+          "all_attempt_median_expanded": 18.5,
+          "all_attempt_mean_candidate_ops": 36.5,
+          "all_attempt_mean_wall_ms": 82.479,
+          "all_attempt_wall_p95_ms": 156.696,
+          "censored_par2_wall_ms": 82.479,
+          "solved_only_mean_expanded_legacy_biased": 18.0,
+          "solved_first_plan_mean_expanded": 10.5,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [
+            {
+              "case_id": "DCP_FRESH_D9P_00",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_01",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_02",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_03",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_04",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_05",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_06",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_07",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_08",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_09",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_10",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_11",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_DCOMP_01",
+              "baseline_plans": 1,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_DCOMP_03",
+              "baseline_plans": 1,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_DCOMP_05",
+              "baseline_plans": 1,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_DCOMP_07",
+              "baseline_plans": 1,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_DCOMP_09",
+              "baseline_plans": 1,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_DCOMP_11",
+              "baseline_plans": 1,
+              "candidate_plans": 3
+            }
+          ],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 24,
+          "common_mean_expanded": 18.0,
+          "common_baseline_mean_expanded": 76.25,
+          "common_paired_ratio_expanded": 0.2361,
+          "common_mean_candidate_ops": 36.5,
+          "common_baseline_mean_candidate_ops": 302.75,
+          "common_mean_wall_ms": 82.479,
+          "common_baseline_mean_wall_ms": 325.555,
+          "common_first_plan_mean_expanded": 10.5,
+          "common_baseline_first_plan_mean_expanded": 12.25
+        },
+        "dcp_fresh_projection_chains": {
+          "total_cases": 24,
+          "positive_total": 24,
+          "positive_solved": 24,
+          "positive_solve_rate": 1.0,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_returned_total": 24,
+          "plans_replayed_total": 24,
+          "plans_valid_total": 24,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 3.875,
+          "all_attempt_median_expanded": 3.0,
+          "all_attempt_mean_candidate_ops": 3.083,
+          "all_attempt_mean_wall_ms": 11.32,
+          "all_attempt_wall_p95_ms": 18.377,
+          "censored_par2_wall_ms": 11.32,
+          "solved_only_mean_expanded_legacy_biased": 3.875,
+          "solved_first_plan_mean_expanded": 3.25,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 24,
+          "common_mean_expanded": 3.875,
+          "common_baseline_mean_expanded": 3.25,
+          "common_paired_ratio_expanded": 1.1923,
+          "common_mean_candidate_ops": 3.083,
+          "common_baseline_mean_candidate_ops": 2.25,
+          "common_mean_wall_ms": 11.32,
+          "common_baseline_mean_wall_ms": 6.799,
+          "common_first_plan_mean_expanded": 3.25,
+          "common_baseline_first_plan_mean_expanded": 3.25
+        },
+        "dcp_fresh_exact_arithmetic_large": {
+          "total_cases": 20,
+          "positive_total": 16,
+          "positive_solved": 16,
+          "positive_solve_rate": 1.0,
+          "negative_total": 4,
+          "negative_refused": 4,
+          "false_served": [],
+          "plans_returned_total": 24,
+          "plans_replayed_total": 24,
+          "plans_valid_total": 24,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 12.0,
+          "all_attempt_median_expanded": 4.0,
+          "all_attempt_mean_candidate_ops": 14.75,
+          "all_attempt_mean_wall_ms": 20.538,
+          "all_attempt_wall_p95_ms": 112.711,
+          "censored_par2_wall_ms": 20.538,
+          "solved_only_mean_expanded_legacy_biased": 12.0,
+          "solved_first_plan_mean_expanded": 10.25,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 16,
+          "common_mean_expanded": 12.0,
+          "common_baseline_mean_expanded": 13.5,
+          "common_paired_ratio_expanded": 0.8889,
+          "common_mean_candidate_ops": 14.75,
+          "common_baseline_mean_candidate_ops": 13.75,
+          "common_mean_wall_ms": 20.538,
+          "common_baseline_mean_wall_ms": 14.565,
+          "common_first_plan_mean_expanded": 10.25,
+          "common_baseline_first_plan_mean_expanded": 13.0
+        },
+        "dcp_fresh_multigoal_compositional": {
+          "total_cases": 28,
+          "positive_total": 28,
+          "positive_solved": 28,
+          "positive_solve_rate": 1.0,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_returned_total": 68,
+          "plans_replayed_total": 68,
+          "plans_valid_total": 68,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 23.821,
+          "all_attempt_median_expanded": 20.0,
+          "all_attempt_mean_candidate_ops": 45.286,
+          "all_attempt_mean_wall_ms": 69.172,
+          "all_attempt_wall_p95_ms": 166.968,
+          "censored_par2_wall_ms": 69.172,
+          "solved_only_mean_expanded_legacy_biased": 23.821,
+          "solved_first_plan_mean_expanded": 17.75,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [
+            {
+              "case_id": "DCP_FRESH_MGHEX_01",
+              "baseline_plans": 1,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_MGHEX_03",
+              "baseline_plans": 1,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_MGHEX_05",
+              "baseline_plans": 1,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_MGHEX_07",
+              "baseline_plans": 1,
+              "candidate_plans": 3
+            }
+          ],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 28,
+          "common_mean_expanded": 23.821,
+          "common_baseline_mean_expanded": 21.107,
+          "common_paired_ratio_expanded": 1.1286,
+          "common_mean_candidate_ops": 45.286,
+          "common_baseline_mean_candidate_ops": 38.071,
+          "common_mean_wall_ms": 69.172,
+          "common_baseline_mean_wall_ms": 56.338,
+          "common_first_plan_mean_expanded": 17.75,
+          "common_baseline_first_plan_mean_expanded": 10.0
+        },
+        "dcp_fresh_curved_and_spheres": {
+          "total_cases": 24,
+          "positive_total": 24,
+          "positive_solved": 24,
+          "positive_solve_rate": 1.0,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_returned_total": 24,
+          "plans_replayed_total": 24,
+          "plans_valid_total": 24,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 17.0,
+          "all_attempt_median_expanded": 2.0,
+          "all_attempt_mean_candidate_ops": 17.667,
+          "all_attempt_mean_wall_ms": 15.375,
+          "all_attempt_wall_p95_ms": 45.737,
+          "censored_par2_wall_ms": 15.375,
+          "solved_only_mean_expanded_legacy_biased": 17.0,
+          "solved_first_plan_mean_expanded": 10.667,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 24,
+          "common_mean_expanded": 17.0,
+          "common_baseline_mean_expanded": 17.0,
+          "common_paired_ratio_expanded": 1.0,
+          "common_mean_candidate_ops": 17.667,
+          "common_baseline_mean_candidate_ops": 17.667,
+          "common_mean_wall_ms": 15.375,
+          "common_baseline_mean_wall_ms": 11.84,
+          "common_first_plan_mean_expanded": 10.667,
+          "common_baseline_first_plan_mean_expanded": 15.667
+        },
+        "dcp_fresh_negative_fail_closed": {
+          "total_cases": 20,
+          "positive_total": 0,
+          "positive_solved": 0,
+          "positive_solve_rate": 0.0,
+          "negative_total": 20,
+          "negative_refused": 20,
+          "false_served": [],
+          "plans_returned_total": 0,
+          "plans_replayed_total": 0,
+          "plans_valid_total": 0,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 0.0,
+          "all_attempt_median_expanded": 0.0,
+          "all_attempt_mean_candidate_ops": 0.0,
+          "all_attempt_mean_wall_ms": 0.0,
+          "all_attempt_wall_p95_ms": 0.0,
+          "censored_par2_wall_ms": 0.0,
+          "solved_only_mean_expanded_legacy_biased": 0.0,
+          "solved_first_plan_mean_expanded": 0.0,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 0,
+          "common_mean_expanded": 0.0,
+          "common_baseline_mean_expanded": 0.0,
+          "common_paired_ratio_expanded": 1.0
+        }
+      }
+    },
+    "M0_adaptive_symbolic_selector": {
+      "overall": {
+        "total_cases": 140,
+        "positive_total": 116,
+        "positive_solved": 116,
+        "positive_solve_rate": 1.0,
+        "negative_total": 24,
+        "negative_refused": 24,
+        "false_served": [],
+        "plans_returned_total": 188,
+        "plans_replayed_total": 188,
+        "plans_valid_total": 188,
+        "plans_failed_total": 0,
+        "all_attempt_mean_expanded": 15.009,
+        "all_attempt_median_expanded": 7.0,
+        "all_attempt_mean_candidate_ops": 24.138,
+        "all_attempt_mean_wall_ms": 37.605,
+        "all_attempt_wall_p95_ms": 140.292,
+        "censored_par2_wall_ms": 37.605,
+        "solved_only_mean_expanded_legacy_biased": 15.009,
+        "solved_first_plan_mean_expanded": 11.733,
+        "failure_code_counts": {},
+        "unsolved_positives": [],
+        "plans_lost_cases": [],
+        "plans_gained_cases": [
+          {
+            "case_id": "DCP_FRESH_D9P_00",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_01",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_02",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_03",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_04",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_05",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_06",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_07",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_08",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_09",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_10",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_11",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_MGHEX_01",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_MGHEX_03",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_MGHEX_05",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_MGHEX_07",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          }
+        ],
+        "solved_gained_cases": [],
+        "solved_lost_cases": [],
+        "common_solved_count": 116,
+        "common_mean_expanded": 15.009,
+        "common_baseline_mean_expanded": 26.922,
+        "common_paired_ratio_expanded": 0.5575,
+        "common_mean_candidate_ops": 24.138,
+        "common_baseline_mean_candidate_ops": 77.845,
+        "common_mean_wall_ms": 37.605,
+        "common_baseline_mean_wall_ms": 86.82,
+        "common_first_plan_mean_expanded": 11.733,
+        "common_baseline_first_plan_mean_expanded": 10.655
+      },
+      "by_stratum": {
+        "dcp_fresh_deep_prereq": {
+          "total_cases": 24,
+          "positive_total": 24,
+          "positive_solved": 24,
+          "positive_solve_rate": 1.0,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_returned_total": 48,
+          "plans_replayed_total": 48,
+          "plans_valid_total": 48,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 17.0,
+          "all_attempt_median_expanded": 17.5,
+          "all_attempt_mean_candidate_ops": 34.75,
+          "all_attempt_mean_wall_ms": 78.164,
+          "all_attempt_wall_p95_ms": 154.827,
+          "censored_par2_wall_ms": 78.164,
+          "solved_only_mean_expanded_legacy_biased": 17.0,
+          "solved_first_plan_mean_expanded": 10.25,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [
+            {
+              "case_id": "DCP_FRESH_D9P_00",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_01",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_02",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_03",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_04",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_05",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_06",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_07",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_08",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_09",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_10",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_11",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            }
+          ],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 24,
+          "common_mean_expanded": 17.0,
+          "common_baseline_mean_expanded": 76.25,
+          "common_paired_ratio_expanded": 0.223,
+          "common_mean_candidate_ops": 34.75,
+          "common_baseline_mean_candidate_ops": 302.75,
+          "common_mean_wall_ms": 78.164,
+          "common_baseline_mean_wall_ms": 325.555,
+          "common_first_plan_mean_expanded": 10.25,
+          "common_baseline_first_plan_mean_expanded": 12.25
+        },
+        "dcp_fresh_projection_chains": {
+          "total_cases": 24,
+          "positive_total": 24,
+          "positive_solved": 24,
+          "positive_solve_rate": 1.0,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_returned_total": 24,
+          "plans_replayed_total": 24,
+          "plans_valid_total": 24,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 3.25,
+          "all_attempt_median_expanded": 3.0,
+          "all_attempt_mean_candidate_ops": 2.25,
+          "all_attempt_mean_wall_ms": 7.971,
+          "all_attempt_wall_p95_ms": 14.529,
+          "censored_par2_wall_ms": 7.971,
+          "solved_only_mean_expanded_legacy_biased": 3.25,
+          "solved_first_plan_mean_expanded": 3.25,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 24,
+          "common_mean_expanded": 3.25,
+          "common_baseline_mean_expanded": 3.25,
+          "common_paired_ratio_expanded": 1.0,
+          "common_mean_candidate_ops": 2.25,
+          "common_baseline_mean_candidate_ops": 2.25,
+          "common_mean_wall_ms": 7.971,
+          "common_baseline_mean_wall_ms": 6.799,
+          "common_first_plan_mean_expanded": 3.25,
+          "common_baseline_first_plan_mean_expanded": 3.25
+        },
+        "dcp_fresh_exact_arithmetic_large": {
+          "total_cases": 20,
+          "positive_total": 16,
+          "positive_solved": 16,
+          "positive_solve_rate": 1.0,
+          "negative_total": 4,
+          "negative_refused": 4,
+          "false_served": [],
+          "plans_returned_total": 24,
+          "plans_replayed_total": 24,
+          "plans_valid_total": 24,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 11.25,
+          "all_attempt_median_expanded": 2.5,
+          "all_attempt_mean_candidate_ops": 13.75,
+          "all_attempt_mean_wall_ms": 15.489,
+          "all_attempt_wall_p95_ms": 53.759,
+          "censored_par2_wall_ms": 15.489,
+          "solved_only_mean_expanded_legacy_biased": 11.25,
+          "solved_first_plan_mean_expanded": 10.25,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 16,
+          "common_mean_expanded": 11.25,
+          "common_baseline_mean_expanded": 13.5,
+          "common_paired_ratio_expanded": 0.8333,
+          "common_mean_candidate_ops": 13.75,
+          "common_baseline_mean_candidate_ops": 13.75,
+          "common_mean_wall_ms": 15.489,
+          "common_baseline_mean_wall_ms": 14.565,
+          "common_first_plan_mean_expanded": 10.25,
+          "common_baseline_first_plan_mean_expanded": 13.0
+        },
+        "dcp_fresh_multigoal_compositional": {
+          "total_cases": 28,
+          "positive_total": 28,
+          "positive_solved": 28,
+          "positive_solve_rate": 1.0,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_returned_total": 68,
+          "plans_replayed_total": 68,
+          "plans_valid_total": 68,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 23.821,
+          "all_attempt_median_expanded": 20.0,
+          "all_attempt_mean_candidate_ops": 45.286,
+          "all_attempt_mean_wall_ms": 62.962,
+          "all_attempt_wall_p95_ms": 128.976,
+          "censored_par2_wall_ms": 62.962,
+          "solved_only_mean_expanded_legacy_biased": 23.821,
+          "solved_first_plan_mean_expanded": 17.75,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [
+            {
+              "case_id": "DCP_FRESH_MGHEX_01",
+              "baseline_plans": 1,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_MGHEX_03",
+              "baseline_plans": 1,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_MGHEX_05",
+              "baseline_plans": 1,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_MGHEX_07",
+              "baseline_plans": 1,
+              "candidate_plans": 3
+            }
+          ],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 28,
+          "common_mean_expanded": 23.821,
+          "common_baseline_mean_expanded": 21.107,
+          "common_paired_ratio_expanded": 1.1286,
+          "common_mean_candidate_ops": 45.286,
+          "common_baseline_mean_candidate_ops": 38.071,
+          "common_mean_wall_ms": 62.962,
+          "common_baseline_mean_wall_ms": 56.338,
+          "common_first_plan_mean_expanded": 17.75,
+          "common_baseline_first_plan_mean_expanded": 10.0
+        },
+        "dcp_fresh_curved_and_spheres": {
+          "total_cases": 24,
+          "positive_total": 24,
+          "positive_solved": 24,
+          "positive_solve_rate": 1.0,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_returned_total": 24,
+          "plans_replayed_total": 24,
+          "plans_valid_total": 24,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 17.0,
+          "all_attempt_median_expanded": 2.0,
+          "all_attempt_mean_candidate_ops": 17.667,
+          "all_attempt_mean_wall_ms": 11.841,
+          "all_attempt_wall_p95_ms": 36.098,
+          "censored_par2_wall_ms": 11.841,
+          "solved_only_mean_expanded_legacy_biased": 17.0,
+          "solved_first_plan_mean_expanded": 15.667,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 24,
+          "common_mean_expanded": 17.0,
+          "common_baseline_mean_expanded": 17.0,
+          "common_paired_ratio_expanded": 1.0,
+          "common_mean_candidate_ops": 17.667,
+          "common_baseline_mean_candidate_ops": 17.667,
+          "common_mean_wall_ms": 11.841,
+          "common_baseline_mean_wall_ms": 11.84,
+          "common_first_plan_mean_expanded": 15.667,
+          "common_baseline_first_plan_mean_expanded": 15.667
+        },
+        "dcp_fresh_negative_fail_closed": {
+          "total_cases": 20,
+          "positive_total": 0,
+          "positive_solved": 0,
+          "positive_solve_rate": 0.0,
+          "negative_total": 20,
+          "negative_refused": 20,
+          "false_served": [],
+          "plans_returned_total": 0,
+          "plans_replayed_total": 0,
+          "plans_valid_total": 0,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 0.0,
+          "all_attempt_median_expanded": 0.0,
+          "all_attempt_mean_candidate_ops": 0.0,
+          "all_attempt_mean_wall_ms": 0.0,
+          "all_attempt_wall_p95_ms": 0.0,
+          "censored_par2_wall_ms": 0.0,
+          "solved_only_mean_expanded_legacy_biased": 0.0,
+          "solved_first_plan_mean_expanded": 0.0,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 0,
+          "common_mean_expanded": 0.0,
+          "common_baseline_mean_expanded": 0.0,
+          "common_paired_ratio_expanded": 1.0
+        }
+      }
+    },
+    "Frozen_V5_optimized": {
+      "overall": {
+        "total_cases": 140,
+        "positive_total": 116,
+        "positive_solved": 116,
+        "positive_solve_rate": 1.0,
+        "negative_total": 24,
+        "negative_refused": 24,
+        "false_served": [],
+        "plans_returned_total": 156,
+        "plans_replayed_total": 156,
+        "plans_valid_total": 156,
+        "plans_failed_total": 0,
+        "all_attempt_mean_expanded": 26.767,
+        "all_attempt_median_expanded": 6.0,
+        "all_attempt_mean_candidate_ops": 80.716,
+        "all_attempt_mean_wall_ms": 64.961,
+        "all_attempt_wall_p95_ms": 384.803,
+        "censored_par2_wall_ms": 64.961,
+        "solved_only_mean_expanded_legacy_biased": 26.767,
+        "solved_first_plan_mean_expanded": 9.181,
+        "failure_code_counts": {},
+        "unsolved_positives": [],
+        "plans_lost_cases": [
+          {
+            "case_id": "DCP_FRESH_D9P_00",
+            "baseline_plans": 2,
+            "candidate_plans": 1
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_01",
+            "baseline_plans": 2,
+            "candidate_plans": 1
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_02",
+            "baseline_plans": 2,
+            "candidate_plans": 1
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_03",
+            "baseline_plans": 2,
+            "candidate_plans": 1
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_04",
+            "baseline_plans": 2,
+            "candidate_plans": 1
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_05",
+            "baseline_plans": 2,
+            "candidate_plans": 1
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_06",
+            "baseline_plans": 2,
+            "candidate_plans": 1
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_07",
+            "baseline_plans": 2,
+            "candidate_plans": 1
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_08",
+            "baseline_plans": 2,
+            "candidate_plans": 1
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_09",
+            "baseline_plans": 2,
+            "candidate_plans": 1
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_10",
+            "baseline_plans": 2,
+            "candidate_plans": 1
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_11",
+            "baseline_plans": 2,
+            "candidate_plans": 1
+          }
+        ],
+        "plans_gained_cases": [],
+        "solved_gained_cases": [],
+        "solved_lost_cases": [],
+        "common_solved_count": 116,
+        "common_mean_expanded": 26.767,
+        "common_baseline_mean_expanded": 26.922,
+        "common_paired_ratio_expanded": 0.9942,
+        "common_mean_candidate_ops": 80.716,
+        "common_baseline_mean_candidate_ops": 77.845,
+        "common_mean_wall_ms": 64.961,
+        "common_baseline_mean_wall_ms": 86.82,
+        "common_first_plan_mean_expanded": 9.181,
+        "common_baseline_first_plan_mean_expanded": 10.655
+      },
+      "by_stratum": {
+        "dcp_fresh_deep_prereq": {
+          "total_cases": 24,
+          "positive_total": 24,
+          "positive_solved": 24,
+          "positive_solve_rate": 1.0,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_returned_total": 24,
+          "plans_replayed_total": 24,
+          "plans_valid_total": 24,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 72.25,
+          "all_attempt_median_expanded": 72.5,
+          "all_attempt_mean_candidate_ops": 302.75,
+          "all_attempt_mean_wall_ms": 203.045,
+          "all_attempt_wall_p95_ms": 432.534,
+          "censored_par2_wall_ms": 203.045,
+          "solved_only_mean_expanded_legacy_biased": 72.25,
+          "solved_first_plan_mean_expanded": 10.25,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [
+            {
+              "case_id": "DCP_FRESH_D9P_00",
+              "baseline_plans": 2,
+              "candidate_plans": 1
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_01",
+              "baseline_plans": 2,
+              "candidate_plans": 1
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_02",
+              "baseline_plans": 2,
+              "candidate_plans": 1
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_03",
+              "baseline_plans": 2,
+              "candidate_plans": 1
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_04",
+              "baseline_plans": 2,
+              "candidate_plans": 1
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_05",
+              "baseline_plans": 2,
+              "candidate_plans": 1
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_06",
+              "baseline_plans": 2,
+              "candidate_plans": 1
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_07",
+              "baseline_plans": 2,
+              "candidate_plans": 1
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_08",
+              "baseline_plans": 2,
+              "candidate_plans": 1
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_09",
+              "baseline_plans": 2,
+              "candidate_plans": 1
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_10",
+              "baseline_plans": 2,
+              "candidate_plans": 1
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_11",
+              "baseline_plans": 2,
+              "candidate_plans": 1
+            }
+          ],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 24,
+          "common_mean_expanded": 72.25,
+          "common_baseline_mean_expanded": 76.25,
+          "common_paired_ratio_expanded": 0.9475,
+          "common_mean_candidate_ops": 302.75,
+          "common_baseline_mean_candidate_ops": 302.75,
+          "common_mean_wall_ms": 203.045,
+          "common_baseline_mean_wall_ms": 325.555,
+          "common_first_plan_mean_expanded": 10.25,
+          "common_baseline_first_plan_mean_expanded": 12.25
+        },
+        "dcp_fresh_projection_chains": {
+          "total_cases": 24,
+          "positive_total": 24,
+          "positive_solved": 24,
+          "positive_solve_rate": 1.0,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_returned_total": 24,
+          "plans_replayed_total": 24,
+          "plans_valid_total": 24,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 3.25,
+          "all_attempt_median_expanded": 3.0,
+          "all_attempt_mean_candidate_ops": 2.25,
+          "all_attempt_mean_wall_ms": 7.321,
+          "all_attempt_wall_p95_ms": 12.302,
+          "censored_par2_wall_ms": 7.321,
+          "solved_only_mean_expanded_legacy_biased": 3.25,
+          "solved_first_plan_mean_expanded": 3.25,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 24,
+          "common_mean_expanded": 3.25,
+          "common_baseline_mean_expanded": 3.25,
+          "common_paired_ratio_expanded": 1.0,
+          "common_mean_candidate_ops": 2.25,
+          "common_baseline_mean_candidate_ops": 2.25,
+          "common_mean_wall_ms": 7.321,
+          "common_baseline_mean_wall_ms": 6.799,
+          "common_first_plan_mean_expanded": 3.25,
+          "common_baseline_first_plan_mean_expanded": 3.25
+        },
+        "dcp_fresh_exact_arithmetic_large": {
+          "total_cases": 20,
+          "positive_total": 16,
+          "positive_solved": 16,
+          "positive_solve_rate": 1.0,
+          "negative_total": 4,
+          "negative_refused": 4,
+          "false_served": [],
+          "plans_returned_total": 24,
+          "plans_replayed_total": 24,
+          "plans_valid_total": 24,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 13.5,
+          "all_attempt_median_expanded": 2.5,
+          "all_attempt_mean_candidate_ops": 13.75,
+          "all_attempt_mean_wall_ms": 16.281,
+          "all_attempt_wall_p95_ms": 55.179,
+          "censored_par2_wall_ms": 16.281,
+          "solved_only_mean_expanded_legacy_biased": 13.5,
+          "solved_first_plan_mean_expanded": 6.75,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 16,
+          "common_mean_expanded": 13.5,
+          "common_baseline_mean_expanded": 13.5,
+          "common_paired_ratio_expanded": 1.0,
+          "common_mean_candidate_ops": 13.75,
+          "common_baseline_mean_candidate_ops": 13.75,
+          "common_mean_wall_ms": 16.281,
+          "common_baseline_mean_wall_ms": 14.565,
+          "common_first_plan_mean_expanded": 6.75,
+          "common_baseline_first_plan_mean_expanded": 13.0
+        },
+        "dcp_fresh_multigoal_compositional": {
+          "total_cases": 28,
+          "positive_total": 28,
+          "positive_solved": 28,
+          "positive_solve_rate": 1.0,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_returned_total": 60,
+          "plans_replayed_total": 60,
+          "plans_valid_total": 60,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 23.893,
+          "all_attempt_median_expanded": 33.5,
+          "all_attempt_mean_candidate_ops": 49.964,
+          "all_attempt_mean_wall_ms": 69.708,
+          "all_attempt_wall_p95_ms": 144.253,
+          "censored_par2_wall_ms": 69.708,
+          "solved_only_mean_expanded_legacy_biased": 23.893,
+          "solved_first_plan_mean_expanded": 9.179,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 28,
+          "common_mean_expanded": 23.893,
+          "common_baseline_mean_expanded": 21.107,
+          "common_paired_ratio_expanded": 1.132,
+          "common_mean_candidate_ops": 49.964,
+          "common_baseline_mean_candidate_ops": 38.071,
+          "common_mean_wall_ms": 69.708,
+          "common_baseline_mean_wall_ms": 56.338,
+          "common_first_plan_mean_expanded": 9.179,
+          "common_baseline_first_plan_mean_expanded": 10.0
+        },
+        "dcp_fresh_curved_and_spheres": {
+          "total_cases": 24,
+          "positive_total": 24,
+          "positive_solved": 24,
+          "positive_solve_rate": 1.0,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_returned_total": 24,
+          "plans_replayed_total": 24,
+          "plans_valid_total": 24,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 17.0,
+          "all_attempt_median_expanded": 2.0,
+          "all_attempt_mean_candidate_ops": 17.667,
+          "all_attempt_mean_wall_ms": 11.434,
+          "all_attempt_wall_p95_ms": 31.823,
+          "censored_par2_wall_ms": 11.434,
+          "solved_only_mean_expanded_legacy_biased": 17.0,
+          "solved_first_plan_mean_expanded": 15.667,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 24,
+          "common_mean_expanded": 17.0,
+          "common_baseline_mean_expanded": 17.0,
+          "common_paired_ratio_expanded": 1.0,
+          "common_mean_candidate_ops": 17.667,
+          "common_baseline_mean_candidate_ops": 17.667,
+          "common_mean_wall_ms": 11.434,
+          "common_baseline_mean_wall_ms": 11.84,
+          "common_first_plan_mean_expanded": 15.667,
+          "common_baseline_first_plan_mean_expanded": 15.667
+        },
+        "dcp_fresh_negative_fail_closed": {
+          "total_cases": 20,
+          "positive_total": 0,
+          "positive_solved": 0,
+          "positive_solve_rate": 0.0,
+          "negative_total": 20,
+          "negative_refused": 20,
+          "false_served": [],
+          "plans_returned_total": 0,
+          "plans_replayed_total": 0,
+          "plans_valid_total": 0,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 0.0,
+          "all_attempt_median_expanded": 0.0,
+          "all_attempt_mean_candidate_ops": 0.0,
+          "all_attempt_mean_wall_ms": 0.0,
+          "all_attempt_wall_p95_ms": 0.0,
+          "censored_par2_wall_ms": 0.0,
+          "solved_only_mean_expanded_legacy_biased": 0.0,
+          "solved_first_plan_mean_expanded": 0.0,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 0,
+          "common_mean_expanded": 0.0,
+          "common_baseline_mean_expanded": 0.0,
+          "common_paired_ratio_expanded": 1.0
+        }
+      }
+    },
+    "Frozen_MS_V1_deep_prereq": {
+      "overall": {
+        "total_cases": 140,
+        "positive_total": 116,
+        "positive_solved": 116,
+        "positive_solve_rate": 1.0,
+        "negative_total": 24,
+        "negative_refused": 24,
+        "false_served": [],
+        "plans_returned_total": 200,
+        "plans_replayed_total": 200,
+        "plans_valid_total": 200,
+        "plans_failed_total": 0,
+        "all_attempt_mean_expanded": 13.422,
+        "all_attempt_median_expanded": 8.5,
+        "all_attempt_mean_candidate_ops": 18.991,
+        "all_attempt_mean_wall_ms": 42.966,
+        "all_attempt_wall_p95_ms": 191.559,
+        "censored_par2_wall_ms": 42.966,
+        "solved_only_mean_expanded_legacy_biased": 13.422,
+        "solved_first_plan_mean_expanded": 7.543,
+        "failure_code_counts": {},
+        "unsolved_positives": [],
+        "plans_lost_cases": [],
+        "plans_gained_cases": [
+          {
+            "case_id": "DCP_FRESH_D9P_00",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_01",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_02",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_03",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_04",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_05",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_06",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_07",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_08",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_09",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_10",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_11",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_DCOMP_01",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_DCOMP_03",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_DCOMP_05",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_DCOMP_07",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_DCOMP_09",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_DCOMP_11",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_MGHEX_01",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_MGHEX_03",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_MGHEX_05",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_MGHEX_07",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          }
+        ],
+        "solved_gained_cases": [],
+        "solved_lost_cases": [],
+        "common_solved_count": 116,
+        "common_mean_expanded": 13.422,
+        "common_baseline_mean_expanded": 26.922,
+        "common_paired_ratio_expanded": 0.4986,
+        "common_mean_candidate_ops": 18.991,
+        "common_baseline_mean_candidate_ops": 77.845,
+        "common_mean_wall_ms": 42.966,
+        "common_baseline_mean_wall_ms": 86.82,
+        "common_first_plan_mean_expanded": 7.543,
+        "common_baseline_first_plan_mean_expanded": 10.655
+      },
+      "by_stratum": {
+        "dcp_fresh_deep_prereq": {
+          "total_cases": 24,
+          "positive_total": 24,
+          "positive_solved": 24,
+          "positive_solve_rate": 1.0,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_returned_total": 60,
+          "plans_replayed_total": 60,
+          "plans_valid_total": 60,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 20.5,
+          "all_attempt_median_expanded": 21.0,
+          "all_attempt_mean_candidate_ops": 36.5,
+          "all_attempt_mean_wall_ms": 104.847,
+          "all_attempt_wall_p95_ms": 201.079,
+          "censored_par2_wall_ms": 104.847,
+          "solved_only_mean_expanded_legacy_biased": 20.5,
+          "solved_first_plan_mean_expanded": 10.5,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [
+            {
+              "case_id": "DCP_FRESH_D9P_00",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_01",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_02",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_03",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_04",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_05",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_06",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_07",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_08",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_09",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_10",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_11",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_DCOMP_01",
+              "baseline_plans": 1,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_DCOMP_03",
+              "baseline_plans": 1,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_DCOMP_05",
+              "baseline_plans": 1,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_DCOMP_07",
+              "baseline_plans": 1,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_DCOMP_09",
+              "baseline_plans": 1,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_DCOMP_11",
+              "baseline_plans": 1,
+              "candidate_plans": 3
+            }
+          ],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 24,
+          "common_mean_expanded": 20.5,
+          "common_baseline_mean_expanded": 76.25,
+          "common_paired_ratio_expanded": 0.2689,
+          "common_mean_candidate_ops": 36.5,
+          "common_baseline_mean_candidate_ops": 302.75,
+          "common_mean_wall_ms": 104.847,
+          "common_baseline_mean_wall_ms": 325.555,
+          "common_first_plan_mean_expanded": 10.5,
+          "common_baseline_first_plan_mean_expanded": 12.25
+        },
+        "dcp_fresh_projection_chains": {
+          "total_cases": 24,
+          "positive_total": 24,
+          "positive_solved": 24,
+          "positive_solve_rate": 1.0,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_returned_total": 24,
+          "plans_replayed_total": 24,
+          "plans_valid_total": 24,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 3.875,
+          "all_attempt_median_expanded": 3.0,
+          "all_attempt_mean_candidate_ops": 3.083,
+          "all_attempt_mean_wall_ms": 8.202,
+          "all_attempt_wall_p95_ms": 12.868,
+          "censored_par2_wall_ms": 8.202,
+          "solved_only_mean_expanded_legacy_biased": 3.875,
+          "solved_first_plan_mean_expanded": 3.458,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 24,
+          "common_mean_expanded": 3.875,
+          "common_baseline_mean_expanded": 3.25,
+          "common_paired_ratio_expanded": 1.1923,
+          "common_mean_candidate_ops": 3.083,
+          "common_baseline_mean_candidate_ops": 2.25,
+          "common_mean_wall_ms": 8.202,
+          "common_baseline_mean_wall_ms": 6.799,
+          "common_first_plan_mean_expanded": 3.458,
+          "common_baseline_first_plan_mean_expanded": 3.25
+        },
+        "dcp_fresh_exact_arithmetic_large": {
+          "total_cases": 20,
+          "positive_total": 16,
+          "positive_solved": 16,
+          "positive_solve_rate": 1.0,
+          "negative_total": 4,
+          "negative_refused": 4,
+          "false_served": [],
+          "plans_returned_total": 24,
+          "plans_replayed_total": 24,
+          "plans_valid_total": 24,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 7.25,
+          "all_attempt_median_expanded": 4.0,
+          "all_attempt_mean_candidate_ops": 8.0,
+          "all_attempt_mean_wall_ms": 12.145,
+          "all_attempt_wall_p95_ms": 33.191,
+          "censored_par2_wall_ms": 12.145,
+          "solved_only_mean_expanded_legacy_biased": 7.25,
+          "solved_first_plan_mean_expanded": 5.75,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 16,
+          "common_mean_expanded": 7.25,
+          "common_baseline_mean_expanded": 13.5,
+          "common_paired_ratio_expanded": 0.537,
+          "common_mean_candidate_ops": 8.0,
+          "common_baseline_mean_candidate_ops": 13.75,
+          "common_mean_wall_ms": 12.145,
+          "common_baseline_mean_wall_ms": 14.565,
+          "common_first_plan_mean_expanded": 5.75,
+          "common_baseline_first_plan_mean_expanded": 13.0
+        },
+        "dcp_fresh_multigoal_compositional": {
+          "total_cases": 28,
+          "positive_total": 28,
+          "positive_solved": 28,
+          "positive_solve_rate": 1.0,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_returned_total": 68,
+          "plans_replayed_total": 68,
+          "plans_valid_total": 68,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 16.0,
+          "all_attempt_median_expanded": 11.0,
+          "all_attempt_mean_candidate_ops": 25.036,
+          "all_attempt_mean_wall_ms": 61.241,
+          "all_attempt_wall_p95_ms": 175.41,
+          "censored_par2_wall_ms": 61.241,
+          "solved_only_mean_expanded_legacy_biased": 16.0,
+          "solved_first_plan_mean_expanded": 10.0,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [
+            {
+              "case_id": "DCP_FRESH_MGHEX_01",
+              "baseline_plans": 1,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_MGHEX_03",
+              "baseline_plans": 1,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_MGHEX_05",
+              "baseline_plans": 1,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_MGHEX_07",
+              "baseline_plans": 1,
+              "candidate_plans": 3
+            }
+          ],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 28,
+          "common_mean_expanded": 16.0,
+          "common_baseline_mean_expanded": 21.107,
+          "common_paired_ratio_expanded": 0.758,
+          "common_mean_candidate_ops": 25.036,
+          "common_baseline_mean_candidate_ops": 38.071,
+          "common_mean_wall_ms": 61.241,
+          "common_baseline_mean_wall_ms": 56.338,
+          "common_first_plan_mean_expanded": 10.0,
+          "common_baseline_first_plan_mean_expanded": 10.0
+        },
+        "dcp_fresh_curved_and_spheres": {
+          "total_cases": 24,
+          "positive_total": 24,
+          "positive_solved": 24,
+          "positive_solve_rate": 1.0,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_returned_total": 24,
+          "plans_replayed_total": 24,
+          "plans_valid_total": 24,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 17.0,
+          "all_attempt_median_expanded": 2.0,
+          "all_attempt_mean_candidate_ops": 17.667,
+          "all_attempt_mean_wall_ms": 15.078,
+          "all_attempt_wall_p95_ms": 44.146,
+          "censored_par2_wall_ms": 15.078,
+          "solved_only_mean_expanded_legacy_biased": 17.0,
+          "solved_first_plan_mean_expanded": 7.0,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 24,
+          "common_mean_expanded": 17.0,
+          "common_baseline_mean_expanded": 17.0,
+          "common_paired_ratio_expanded": 1.0,
+          "common_mean_candidate_ops": 17.667,
+          "common_baseline_mean_candidate_ops": 17.667,
+          "common_mean_wall_ms": 15.078,
+          "common_baseline_mean_wall_ms": 11.84,
+          "common_first_plan_mean_expanded": 7.0,
+          "common_baseline_first_plan_mean_expanded": 15.667
+        },
+        "dcp_fresh_negative_fail_closed": {
+          "total_cases": 20,
+          "positive_total": 0,
+          "positive_solved": 0,
+          "positive_solve_rate": 0.0,
+          "negative_total": 20,
+          "negative_refused": 20,
+          "false_served": [],
+          "plans_returned_total": 0,
+          "plans_replayed_total": 0,
+          "plans_valid_total": 0,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 0.0,
+          "all_attempt_median_expanded": 0.0,
+          "all_attempt_mean_candidate_ops": 0.0,
+          "all_attempt_mean_wall_ms": 0.0,
+          "all_attempt_wall_p95_ms": 0.0,
+          "censored_par2_wall_ms": 0.0,
+          "solved_only_mean_expanded_legacy_biased": 0.0,
+          "solved_first_plan_mean_expanded": 0.0,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 0,
+          "common_mean_expanded": 0.0,
+          "common_baseline_mean_expanded": 0.0,
+          "common_paired_ratio_expanded": 1.0
+        }
+      }
+    },
+    "Frozen_DomainAware_93d_deep_prereq": {
+      "overall": {
+        "total_cases": 140,
+        "positive_total": 116,
+        "positive_solved": 116,
+        "positive_solve_rate": 1.0,
+        "negative_total": 24,
+        "negative_refused": 24,
+        "false_served": [],
+        "plans_returned_total": 200,
+        "plans_replayed_total": 200,
+        "plans_valid_total": 200,
+        "plans_failed_total": 0,
+        "all_attempt_mean_expanded": 13.078,
+        "all_attempt_median_expanded": 8.5,
+        "all_attempt_mean_candidate_ops": 16.595,
+        "all_attempt_mean_wall_ms": 28.676,
+        "all_attempt_wall_p95_ms": 86.073,
+        "censored_par2_wall_ms": 28.676,
+        "solved_only_mean_expanded_legacy_biased": 13.078,
+        "solved_first_plan_mean_expanded": 9.086,
+        "failure_code_counts": {},
+        "unsolved_positives": [],
+        "plans_lost_cases": [],
+        "plans_gained_cases": [
+          {
+            "case_id": "DCP_FRESH_D9P_00",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_01",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_02",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_03",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_04",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_05",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_06",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_07",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_08",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_09",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_10",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_D9P_11",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_DCOMP_01",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_DCOMP_03",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_DCOMP_05",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_DCOMP_07",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_DCOMP_09",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_DCOMP_11",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_MGHEX_01",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_MGHEX_03",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_MGHEX_05",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "DCP_FRESH_MGHEX_07",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          }
+        ],
+        "solved_gained_cases": [],
+        "solved_lost_cases": [],
+        "common_solved_count": 116,
+        "common_mean_expanded": 13.078,
+        "common_baseline_mean_expanded": 26.922,
+        "common_paired_ratio_expanded": 0.4858,
+        "common_mean_candidate_ops": 16.595,
+        "common_baseline_mean_candidate_ops": 77.845,
+        "common_mean_wall_ms": 28.676,
+        "common_baseline_mean_wall_ms": 86.82,
+        "common_first_plan_mean_expanded": 9.086,
+        "common_baseline_first_plan_mean_expanded": 10.655
+      },
+      "by_stratum": {
+        "dcp_fresh_deep_prereq": {
+          "total_cases": 24,
+          "positive_total": 24,
+          "positive_solved": 24,
+          "positive_solve_rate": 1.0,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_returned_total": 60,
+          "plans_replayed_total": 60,
+          "plans_valid_total": 60,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 13.0,
+          "all_attempt_median_expanded": 13.5,
+          "all_attempt_mean_candidate_ops": 17.0,
+          "all_attempt_mean_wall_ms": 44.218,
+          "all_attempt_wall_p95_ms": 74.523,
+          "censored_par2_wall_ms": 44.218,
+          "solved_only_mean_expanded_legacy_biased": 13.0,
+          "solved_first_plan_mean_expanded": 9.5,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [
+            {
+              "case_id": "DCP_FRESH_D9P_00",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_01",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_02",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_03",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_04",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_05",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_06",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_07",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_08",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_09",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_10",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_D9P_11",
+              "baseline_plans": 2,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_DCOMP_01",
+              "baseline_plans": 1,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_DCOMP_03",
+              "baseline_plans": 1,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_DCOMP_05",
+              "baseline_plans": 1,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_DCOMP_07",
+              "baseline_plans": 1,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_DCOMP_09",
+              "baseline_plans": 1,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_DCOMP_11",
+              "baseline_plans": 1,
+              "candidate_plans": 3
+            }
+          ],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 24,
+          "common_mean_expanded": 13.0,
+          "common_baseline_mean_expanded": 76.25,
+          "common_paired_ratio_expanded": 0.1705,
+          "common_mean_candidate_ops": 17.0,
+          "common_baseline_mean_candidate_ops": 302.75,
+          "common_mean_wall_ms": 44.218,
+          "common_baseline_mean_wall_ms": 325.555,
+          "common_first_plan_mean_expanded": 9.5,
+          "common_baseline_first_plan_mean_expanded": 12.25
+        },
+        "dcp_fresh_projection_chains": {
+          "total_cases": 24,
+          "positive_total": 24,
+          "positive_solved": 24,
+          "positive_solve_rate": 1.0,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_returned_total": 24,
+          "plans_replayed_total": 24,
+          "plans_valid_total": 24,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 3.875,
+          "all_attempt_median_expanded": 3.0,
+          "all_attempt_mean_candidate_ops": 3.083,
+          "all_attempt_mean_wall_ms": 7.985,
+          "all_attempt_wall_p95_ms": 12.558,
+          "censored_par2_wall_ms": 7.985,
+          "solved_only_mean_expanded_legacy_biased": 3.875,
+          "solved_first_plan_mean_expanded": 3.25,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 24,
+          "common_mean_expanded": 3.875,
+          "common_baseline_mean_expanded": 3.25,
+          "common_paired_ratio_expanded": 1.1923,
+          "common_mean_candidate_ops": 3.083,
+          "common_baseline_mean_candidate_ops": 2.25,
+          "common_mean_wall_ms": 7.985,
+          "common_baseline_mean_wall_ms": 6.799,
+          "common_first_plan_mean_expanded": 3.25,
+          "common_baseline_first_plan_mean_expanded": 3.25
+        },
+        "dcp_fresh_exact_arithmetic_large": {
+          "total_cases": 20,
+          "positive_total": 16,
+          "positive_solved": 16,
+          "positive_solve_rate": 1.0,
+          "negative_total": 4,
+          "negative_refused": 4,
+          "false_served": [],
+          "plans_returned_total": 24,
+          "plans_replayed_total": 24,
+          "plans_valid_total": 24,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 12.0,
+          "all_attempt_median_expanded": 4.0,
+          "all_attempt_mean_candidate_ops": 14.75,
+          "all_attempt_mean_wall_ms": 16.907,
+          "all_attempt_wall_p95_ms": 50.576,
+          "censored_par2_wall_ms": 16.907,
+          "solved_only_mean_expanded_legacy_biased": 12.0,
+          "solved_first_plan_mean_expanded": 10.25,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 16,
+          "common_mean_expanded": 12.0,
+          "common_baseline_mean_expanded": 13.5,
+          "common_paired_ratio_expanded": 0.8889,
+          "common_mean_candidate_ops": 14.75,
+          "common_baseline_mean_candidate_ops": 13.75,
+          "common_mean_wall_ms": 16.907,
+          "common_baseline_mean_wall_ms": 14.565,
+          "common_first_plan_mean_expanded": 10.25,
+          "common_baseline_first_plan_mean_expanded": 13.0
+        },
+        "dcp_fresh_multigoal_compositional": {
+          "total_cases": 28,
+          "positive_total": 28,
+          "positive_solved": 28,
+          "positive_solve_rate": 1.0,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_returned_total": 68,
+          "plans_replayed_total": 68,
+          "plans_valid_total": 68,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 18.286,
+          "all_attempt_median_expanded": 11.0,
+          "all_attempt_mean_candidate_ops": 27.964,
+          "all_attempt_mean_wall_ms": 50.635,
+          "all_attempt_wall_p95_ms": 115.482,
+          "censored_par2_wall_ms": 50.635,
+          "solved_only_mean_expanded_legacy_biased": 18.286,
+          "solved_first_plan_mean_expanded": 11.714,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [
+            {
+              "case_id": "DCP_FRESH_MGHEX_01",
+              "baseline_plans": 1,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_MGHEX_03",
+              "baseline_plans": 1,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_MGHEX_05",
+              "baseline_plans": 1,
+              "candidate_plans": 3
+            },
+            {
+              "case_id": "DCP_FRESH_MGHEX_07",
+              "baseline_plans": 1,
+              "candidate_plans": 3
+            }
+          ],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 28,
+          "common_mean_expanded": 18.286,
+          "common_baseline_mean_expanded": 21.107,
+          "common_paired_ratio_expanded": 0.8663,
+          "common_mean_candidate_ops": 27.964,
+          "common_baseline_mean_candidate_ops": 38.071,
+          "common_mean_wall_ms": 50.635,
+          "common_baseline_mean_wall_ms": 56.338,
+          "common_first_plan_mean_expanded": 11.714,
+          "common_baseline_first_plan_mean_expanded": 10.0
+        },
+        "dcp_fresh_curved_and_spheres": {
+          "total_cases": 24,
+          "positive_total": 24,
+          "positive_solved": 24,
+          "positive_solve_rate": 1.0,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_returned_total": 24,
+          "plans_replayed_total": 24,
+          "plans_valid_total": 24,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 17.0,
+          "all_attempt_median_expanded": 2.0,
+          "all_attempt_mean_candidate_ops": 17.667,
+          "all_attempt_mean_wall_ms": 16.054,
+          "all_attempt_wall_p95_ms": 36.978,
+          "censored_par2_wall_ms": 16.054,
+          "solved_only_mean_expanded_legacy_biased": 17.0,
+          "solved_first_plan_mean_expanded": 10.667,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 24,
+          "common_mean_expanded": 17.0,
+          "common_baseline_mean_expanded": 17.0,
+          "common_paired_ratio_expanded": 1.0,
+          "common_mean_candidate_ops": 17.667,
+          "common_baseline_mean_candidate_ops": 17.667,
+          "common_mean_wall_ms": 16.054,
+          "common_baseline_mean_wall_ms": 11.84,
+          "common_first_plan_mean_expanded": 10.667,
+          "common_baseline_first_plan_mean_expanded": 15.667
+        },
+        "dcp_fresh_negative_fail_closed": {
+          "total_cases": 20,
+          "positive_total": 0,
+          "positive_solved": 0,
+          "positive_solve_rate": 0.0,
+          "negative_total": 20,
+          "negative_refused": 20,
+          "false_served": [],
+          "plans_returned_total": 0,
+          "plans_replayed_total": 0,
+          "plans_valid_total": 0,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 0.0,
+          "all_attempt_median_expanded": 0.0,
+          "all_attempt_mean_candidate_ops": 0.0,
+          "all_attempt_mean_wall_ms": 0.0,
+          "all_attempt_wall_p95_ms": 0.0,
+          "censored_par2_wall_ms": 0.0,
+          "solved_only_mean_expanded_legacy_biased": 0.0,
+          "solved_first_plan_mean_expanded": 0.0,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 0,
+          "common_mean_expanded": 0.0,
+          "common_baseline_mean_expanded": 0.0,
+          "common_paired_ratio_expanded": 1.0
+        }
+      }
+    }
+  },
+  "max_plans_1_arms": {
+    "M0_optimized": {
+      "overall": {
+        "total_cases": 140,
+        "positive_total": 116,
+        "positive_solved": 116,
+        "positive_solve_rate": 1.0,
+        "negative_total": 24,
+        "negative_refused": 24,
+        "false_served": [],
+        "plans_returned_total": 116,
+        "plans_replayed_total": 116,
+        "plans_valid_total": 116,
+        "plans_failed_total": 0,
+        "all_attempt_mean_expanded": 10.655,
+        "all_attempt_median_expanded": 6.0,
+        "all_attempt_mean_candidate_ops": 14.483,
+        "all_attempt_mean_wall_ms": 18.332,
+        "all_attempt_wall_p95_ms": 43.742,
+        "censored_par2_wall_ms": 18.332,
+        "solved_only_mean_expanded_legacy_biased": 10.655,
+        "solved_first_plan_mean_expanded": 10.655,
+        "failure_code_counts": {},
+        "unsolved_positives": [],
+        "plans_lost_cases": [],
+        "plans_gained_cases": [],
+        "solved_gained_cases": [],
+        "solved_lost_cases": []
+      },
+      "by_stratum": {
+        "dcp_fresh_deep_prereq": {
+          "total_cases": 24,
+          "positive_total": 24,
+          "positive_solved": 24,
+          "positive_solve_rate": 1.0,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_returned_total": 24,
+          "plans_replayed_total": 24,
+          "plans_valid_total": 24,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 12.25,
+          "all_attempt_median_expanded": 12.5,
+          "all_attempt_mean_candidate_ops": 23.25,
+          "all_attempt_mean_wall_ms": 29.285,
+          "all_attempt_wall_p95_ms": 57.831,
+          "censored_par2_wall_ms": 29.285,
+          "solved_only_mean_expanded_legacy_biased": 12.25,
+          "solved_first_plan_mean_expanded": 12.25,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": []
+        },
+        "dcp_fresh_projection_chains": {
+          "total_cases": 24,
+          "positive_total": 24,
+          "positive_solved": 24,
+          "positive_solve_rate": 1.0,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_returned_total": 24,
+          "plans_replayed_total": 24,
+          "plans_valid_total": 24,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 3.25,
+          "all_attempt_median_expanded": 3.0,
+          "all_attempt_mean_candidate_ops": 2.25,
+          "all_attempt_mean_wall_ms": 7.377,
+          "all_attempt_wall_p95_ms": 12.035,
+          "censored_par2_wall_ms": 7.377,
+          "solved_only_mean_expanded_legacy_biased": 3.25,
+          "solved_first_plan_mean_expanded": 3.25,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": []
+        },
+        "dcp_fresh_exact_arithmetic_large": {
+          "total_cases": 20,
+          "positive_total": 16,
+          "positive_solved": 16,
+          "positive_solve_rate": 1.0,
+          "negative_total": 4,
+          "negative_refused": 4,
+          "false_served": [],
+          "plans_returned_total": 16,
+          "plans_replayed_total": 16,
+          "plans_valid_total": 16,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 13.0,
+          "all_attempt_median_expanded": 2.5,
+          "all_attempt_mean_candidate_ops": 13.75,
+          "all_attempt_mean_wall_ms": 12.395,
+          "all_attempt_wall_p95_ms": 36.67,
+          "censored_par2_wall_ms": 12.395,
+          "solved_only_mean_expanded_legacy_biased": 13.0,
+          "solved_first_plan_mean_expanded": 13.0,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": []
+        },
+        "dcp_fresh_multigoal_compositional": {
+          "total_cases": 28,
+          "positive_total": 28,
+          "positive_solved": 28,
+          "positive_solve_rate": 1.0,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_returned_total": 28,
+          "plans_replayed_total": 28,
+          "plans_valid_total": 28,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 10.0,
+          "all_attempt_median_expanded": 11.0,
+          "all_attempt_mean_candidate_ops": 15.143,
+          "all_attempt_mean_wall_ms": 26.012,
+          "all_attempt_wall_p95_ms": 44.548,
+          "censored_par2_wall_ms": 26.012,
+          "solved_only_mean_expanded_legacy_biased": 10.0,
+          "solved_first_plan_mean_expanded": 10.0,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": []
+        },
+        "dcp_fresh_curved_and_spheres": {
+          "total_cases": 24,
+          "positive_total": 24,
+          "positive_solved": 24,
+          "positive_solve_rate": 1.0,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_returned_total": 24,
+          "plans_replayed_total": 24,
+          "plans_valid_total": 24,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 15.667,
+          "all_attempt_median_expanded": 2.0,
+          "all_attempt_mean_candidate_ops": 17.667,
+          "all_attempt_mean_wall_ms": 13.329,
+          "all_attempt_wall_p95_ms": 38.025,
+          "censored_par2_wall_ms": 13.329,
+          "solved_only_mean_expanded_legacy_biased": 15.667,
+          "solved_first_plan_mean_expanded": 15.667,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": []
+        },
+        "dcp_fresh_negative_fail_closed": {
+          "total_cases": 20,
+          "positive_total": 0,
+          "positive_solved": 0,
+          "positive_solve_rate": 0.0,
+          "negative_total": 20,
+          "negative_refused": 20,
+          "false_served": [],
+          "plans_returned_total": 0,
+          "plans_replayed_total": 0,
+          "plans_valid_total": 0,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 0.0,
+          "all_attempt_median_expanded": 0.0,
+          "all_attempt_mean_candidate_ops": 0.0,
+          "all_attempt_mean_wall_ms": 0.0,
+          "all_attempt_wall_p95_ms": 0.0,
+          "censored_par2_wall_ms": 0.0,
+          "solved_only_mean_expanded_legacy_biased": 0.0,
+          "solved_first_plan_mean_expanded": 0.0,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": []
+        }
+      }
+    },
+    "M0_optimized_deep_prereq": {
+      "overall": {
+        "total_cases": 140,
+        "positive_total": 116,
+        "positive_solved": 116,
+        "positive_solve_rate": 1.0,
+        "negative_total": 24,
+        "negative_refused": 24,
+        "false_served": [],
+        "plans_returned_total": 116,
+        "plans_replayed_total": 116,
+        "plans_valid_total": 116,
+        "plans_failed_total": 0,
+        "all_attempt_mean_expanded": 10.75,
+        "all_attempt_median_expanded": 7.0,
+        "all_attempt_mean_candidate_ops": 16.759,
+        "all_attempt_mean_wall_ms": 19.469,
+        "all_attempt_wall_p95_ms": 65.403,
+        "censored_par2_wall_ms": 19.469,
+        "solved_only_mean_expanded_legacy_biased": 10.75,
+        "solved_first_plan_mean_expanded": 10.75,
+        "failure_code_counts": {},
+        "unsolved_positives": [],
+        "plans_lost_cases": [],
+        "plans_gained_cases": [],
+        "solved_gained_cases": [],
+        "solved_lost_cases": [],
+        "common_solved_count": 116,
+        "common_mean_expanded": 10.75,
+        "common_baseline_mean_expanded": 10.655,
+        "common_paired_ratio_expanded": 1.0089,
+        "common_mean_candidate_ops": 16.759,
+        "common_baseline_mean_candidate_ops": 14.483,
+        "common_mean_wall_ms": 19.469,
+        "common_baseline_mean_wall_ms": 18.332,
+        "common_first_plan_mean_expanded": 10.75,
+        "common_baseline_first_plan_mean_expanded": 10.655
+      },
+      "by_stratum": {
+        "dcp_fresh_deep_prereq": {
+          "total_cases": 24,
+          "positive_total": 24,
+          "positive_solved": 24,
+          "positive_solve_rate": 1.0,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_returned_total": 24,
+          "plans_replayed_total": 24,
+          "plans_valid_total": 24,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 10.5,
+          "all_attempt_median_expanded": 10.5,
+          "all_attempt_mean_candidate_ops": 14.5,
+          "all_attempt_mean_wall_ms": 26.111,
+          "all_attempt_wall_p95_ms": 40.004,
+          "censored_par2_wall_ms": 26.111,
+          "solved_only_mean_expanded_legacy_biased": 10.5,
+          "solved_first_plan_mean_expanded": 10.5,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 24,
+          "common_mean_expanded": 10.5,
+          "common_baseline_mean_expanded": 12.25,
+          "common_paired_ratio_expanded": 0.8571,
+          "common_mean_candidate_ops": 14.5,
+          "common_baseline_mean_candidate_ops": 23.25,
+          "common_mean_wall_ms": 26.111,
+          "common_baseline_mean_wall_ms": 29.285,
+          "common_first_plan_mean_expanded": 10.5,
+          "common_baseline_first_plan_mean_expanded": 12.25
+        },
+        "dcp_fresh_projection_chains": {
+          "total_cases": 24,
+          "positive_total": 24,
+          "positive_solved": 24,
+          "positive_solve_rate": 1.0,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_returned_total": 24,
+          "plans_replayed_total": 24,
+          "plans_valid_total": 24,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 3.25,
+          "all_attempt_median_expanded": 3.0,
+          "all_attempt_mean_candidate_ops": 2.667,
+          "all_attempt_mean_wall_ms": 7.585,
+          "all_attempt_wall_p95_ms": 12.872,
+          "censored_par2_wall_ms": 7.585,
+          "solved_only_mean_expanded_legacy_biased": 3.25,
+          "solved_first_plan_mean_expanded": 3.25,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 24,
+          "common_mean_expanded": 3.25,
+          "common_baseline_mean_expanded": 3.25,
+          "common_paired_ratio_expanded": 1.0,
+          "common_mean_candidate_ops": 2.667,
+          "common_baseline_mean_candidate_ops": 2.25,
+          "common_mean_wall_ms": 7.585,
+          "common_baseline_mean_wall_ms": 7.377,
+          "common_first_plan_mean_expanded": 3.25,
+          "common_baseline_first_plan_mean_expanded": 3.25
+        },
+        "dcp_fresh_exact_arithmetic_large": {
+          "total_cases": 20,
+          "positive_total": 16,
+          "positive_solved": 16,
+          "positive_solve_rate": 1.0,
+          "negative_total": 4,
+          "negative_refused": 4,
+          "false_served": [],
+          "plans_returned_total": 16,
+          "plans_replayed_total": 16,
+          "plans_valid_total": 16,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 10.25,
+          "all_attempt_median_expanded": 2.5,
+          "all_attempt_mean_candidate_ops": 13.75,
+          "all_attempt_mean_wall_ms": 11.66,
+          "all_attempt_wall_p95_ms": 32.974,
+          "censored_par2_wall_ms": 11.66,
+          "solved_only_mean_expanded_legacy_biased": 10.25,
+          "solved_first_plan_mean_expanded": 10.25,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 16,
+          "common_mean_expanded": 10.25,
+          "common_baseline_mean_expanded": 13.0,
+          "common_paired_ratio_expanded": 0.7885,
+          "common_mean_candidate_ops": 13.75,
+          "common_baseline_mean_candidate_ops": 13.75,
+          "common_mean_wall_ms": 11.66,
+          "common_baseline_mean_wall_ms": 12.395,
+          "common_first_plan_mean_expanded": 10.25,
+          "common_baseline_first_plan_mean_expanded": 13.0
+        },
+        "dcp_fresh_multigoal_compositional": {
+          "total_cases": 28,
+          "positive_total": 28,
+          "positive_solved": 28,
+          "positive_solve_rate": 1.0,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_returned_total": 28,
+          "plans_replayed_total": 28,
+          "plans_valid_total": 28,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 17.75,
+          "all_attempt_median_expanded": 10.0,
+          "all_attempt_mean_candidate_ops": 34.0,
+          "all_attempt_mean_wall_ms": 35.049,
+          "all_attempt_wall_p95_ms": 69.642,
+          "censored_par2_wall_ms": 35.049,
+          "solved_only_mean_expanded_legacy_biased": 17.75,
+          "solved_first_plan_mean_expanded": 17.75,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 28,
+          "common_mean_expanded": 17.75,
+          "common_baseline_mean_expanded": 10.0,
+          "common_paired_ratio_expanded": 1.775,
+          "common_mean_candidate_ops": 34.0,
+          "common_baseline_mean_candidate_ops": 15.143,
+          "common_mean_wall_ms": 35.049,
+          "common_baseline_mean_wall_ms": 26.012,
+          "common_first_plan_mean_expanded": 17.75,
+          "common_baseline_first_plan_mean_expanded": 10.0
+        },
+        "dcp_fresh_curved_and_spheres": {
+          "total_cases": 24,
+          "positive_total": 24,
+          "positive_solved": 24,
+          "positive_solve_rate": 1.0,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_returned_total": 24,
+          "plans_replayed_total": 24,
+          "plans_valid_total": 24,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 10.667,
+          "all_attempt_median_expanded": 2.0,
+          "all_attempt_mean_candidate_ops": 15.0,
+          "all_attempt_mean_wall_ms": 11.74,
+          "all_attempt_wall_p95_ms": 31.542,
+          "censored_par2_wall_ms": 11.74,
+          "solved_only_mean_expanded_legacy_biased": 10.667,
+          "solved_first_plan_mean_expanded": 10.667,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 24,
+          "common_mean_expanded": 10.667,
+          "common_baseline_mean_expanded": 15.667,
+          "common_paired_ratio_expanded": 0.6809,
+          "common_mean_candidate_ops": 15.0,
+          "common_baseline_mean_candidate_ops": 17.667,
+          "common_mean_wall_ms": 11.74,
+          "common_baseline_mean_wall_ms": 13.329,
+          "common_first_plan_mean_expanded": 10.667,
+          "common_baseline_first_plan_mean_expanded": 15.667
+        },
+        "dcp_fresh_negative_fail_closed": {
+          "total_cases": 20,
+          "positive_total": 0,
+          "positive_solved": 0,
+          "positive_solve_rate": 0.0,
+          "negative_total": 20,
+          "negative_refused": 20,
+          "false_served": [],
+          "plans_returned_total": 0,
+          "plans_replayed_total": 0,
+          "plans_valid_total": 0,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 0.0,
+          "all_attempt_median_expanded": 0.0,
+          "all_attempt_mean_candidate_ops": 0.0,
+          "all_attempt_mean_wall_ms": 0.0,
+          "all_attempt_wall_p95_ms": 0.0,
+          "censored_par2_wall_ms": 0.0,
+          "solved_only_mean_expanded_legacy_biased": 0.0,
+          "solved_first_plan_mean_expanded": 0.0,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 0,
+          "common_mean_expanded": 0.0,
+          "common_baseline_mean_expanded": 0.0,
+          "common_paired_ratio_expanded": 1.0
+        }
+      }
+    },
+    "Frozen_DomainAware_93d_deep_prereq": {
+      "overall": {
+        "total_cases": 140,
+        "positive_total": 116,
+        "positive_solved": 116,
+        "positive_solve_rate": 1.0,
+        "negative_total": 24,
+        "negative_refused": 24,
+        "false_served": [],
+        "plans_returned_total": 116,
+        "plans_replayed_total": 116,
+        "plans_valid_total": 116,
+        "plans_failed_total": 0,
+        "all_attempt_mean_expanded": 9.086,
+        "all_attempt_median_expanded": 5.0,
+        "all_attempt_mean_candidate_ops": 12.414,
+        "all_attempt_mean_wall_ms": 18.2,
+        "all_attempt_wall_p95_ms": 51.195,
+        "censored_par2_wall_ms": 18.2,
+        "solved_only_mean_expanded_legacy_biased": 9.086,
+        "solved_first_plan_mean_expanded": 9.086,
+        "failure_code_counts": {},
+        "unsolved_positives": [],
+        "plans_lost_cases": [],
+        "plans_gained_cases": [],
+        "solved_gained_cases": [],
+        "solved_lost_cases": [],
+        "common_solved_count": 116,
+        "common_mean_expanded": 9.086,
+        "common_baseline_mean_expanded": 10.655,
+        "common_paired_ratio_expanded": 0.8528,
+        "common_mean_candidate_ops": 12.414,
+        "common_baseline_mean_candidate_ops": 14.483,
+        "common_mean_wall_ms": 18.2,
+        "common_baseline_mean_wall_ms": 18.332,
+        "common_first_plan_mean_expanded": 9.086,
+        "common_baseline_first_plan_mean_expanded": 10.655
+      },
+      "by_stratum": {
+        "dcp_fresh_deep_prereq": {
+          "total_cases": 24,
+          "positive_total": 24,
+          "positive_solved": 24,
+          "positive_solve_rate": 1.0,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_returned_total": 24,
+          "plans_replayed_total": 24,
+          "plans_valid_total": 24,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 9.5,
+          "all_attempt_median_expanded": 9.5,
+          "all_attempt_mean_candidate_ops": 10.5,
+          "all_attempt_mean_wall_ms": 23.678,
+          "all_attempt_wall_p95_ms": 34.535,
+          "censored_par2_wall_ms": 23.678,
+          "solved_only_mean_expanded_legacy_biased": 9.5,
+          "solved_first_plan_mean_expanded": 9.5,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 24,
+          "common_mean_expanded": 9.5,
+          "common_baseline_mean_expanded": 12.25,
+          "common_paired_ratio_expanded": 0.7755,
+          "common_mean_candidate_ops": 10.5,
+          "common_baseline_mean_candidate_ops": 23.25,
+          "common_mean_wall_ms": 23.678,
+          "common_baseline_mean_wall_ms": 29.285,
+          "common_first_plan_mean_expanded": 9.5,
+          "common_baseline_first_plan_mean_expanded": 12.25
+        },
+        "dcp_fresh_projection_chains": {
+          "total_cases": 24,
+          "positive_total": 24,
+          "positive_solved": 24,
+          "positive_solve_rate": 1.0,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_returned_total": 24,
+          "plans_replayed_total": 24,
+          "plans_valid_total": 24,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 3.25,
+          "all_attempt_median_expanded": 3.0,
+          "all_attempt_mean_candidate_ops": 2.667,
+          "all_attempt_mean_wall_ms": 8.672,
+          "all_attempt_wall_p95_ms": 14.082,
+          "censored_par2_wall_ms": 8.672,
+          "solved_only_mean_expanded_legacy_biased": 3.25,
+          "solved_first_plan_mean_expanded": 3.25,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 24,
+          "common_mean_expanded": 3.25,
+          "common_baseline_mean_expanded": 3.25,
+          "common_paired_ratio_expanded": 1.0,
+          "common_mean_candidate_ops": 2.667,
+          "common_baseline_mean_candidate_ops": 2.25,
+          "common_mean_wall_ms": 8.672,
+          "common_baseline_mean_wall_ms": 7.377,
+          "common_first_plan_mean_expanded": 3.25,
+          "common_baseline_first_plan_mean_expanded": 3.25
+        },
+        "dcp_fresh_exact_arithmetic_large": {
+          "total_cases": 20,
+          "positive_total": 16,
+          "positive_solved": 16,
+          "positive_solve_rate": 1.0,
+          "negative_total": 4,
+          "negative_refused": 4,
+          "false_served": [],
+          "plans_returned_total": 16,
+          "plans_replayed_total": 16,
+          "plans_valid_total": 16,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 10.25,
+          "all_attempt_median_expanded": 2.5,
+          "all_attempt_mean_candidate_ops": 13.75,
+          "all_attempt_mean_wall_ms": 16.409,
+          "all_attempt_wall_p95_ms": 47.992,
+          "censored_par2_wall_ms": 16.409,
+          "solved_only_mean_expanded_legacy_biased": 10.25,
+          "solved_first_plan_mean_expanded": 10.25,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 16,
+          "common_mean_expanded": 10.25,
+          "common_baseline_mean_expanded": 13.0,
+          "common_paired_ratio_expanded": 0.7885,
+          "common_mean_candidate_ops": 13.75,
+          "common_baseline_mean_candidate_ops": 13.75,
+          "common_mean_wall_ms": 16.409,
+          "common_baseline_mean_wall_ms": 12.395,
+          "common_first_plan_mean_expanded": 10.25,
+          "common_baseline_first_plan_mean_expanded": 13.0
+        },
+        "dcp_fresh_multigoal_compositional": {
+          "total_cases": 28,
+          "positive_total": 28,
+          "positive_solved": 28,
+          "positive_solve_rate": 1.0,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_returned_total": 28,
+          "plans_replayed_total": 28,
+          "plans_valid_total": 28,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 11.714,
+          "all_attempt_median_expanded": 7.0,
+          "all_attempt_mean_candidate_ops": 19.429,
+          "all_attempt_mean_wall_ms": 28.197,
+          "all_attempt_wall_p95_ms": 58.384,
+          "censored_par2_wall_ms": 28.197,
+          "solved_only_mean_expanded_legacy_biased": 11.714,
+          "solved_first_plan_mean_expanded": 11.714,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 28,
+          "common_mean_expanded": 11.714,
+          "common_baseline_mean_expanded": 10.0,
+          "common_paired_ratio_expanded": 1.1714,
+          "common_mean_candidate_ops": 19.429,
+          "common_baseline_mean_candidate_ops": 15.143,
+          "common_mean_wall_ms": 28.197,
+          "common_baseline_mean_wall_ms": 26.012,
+          "common_first_plan_mean_expanded": 11.714,
+          "common_baseline_first_plan_mean_expanded": 10.0
+        },
+        "dcp_fresh_curved_and_spheres": {
+          "total_cases": 24,
+          "positive_total": 24,
+          "positive_solved": 24,
+          "positive_solve_rate": 1.0,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_returned_total": 24,
+          "plans_replayed_total": 24,
+          "plans_valid_total": 24,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 10.667,
+          "all_attempt_median_expanded": 2.0,
+          "all_attempt_mean_candidate_ops": 15.0,
+          "all_attempt_mean_wall_ms": 11.782,
+          "all_attempt_wall_p95_ms": 31.938,
+          "censored_par2_wall_ms": 11.782,
+          "solved_only_mean_expanded_legacy_biased": 10.667,
+          "solved_first_plan_mean_expanded": 10.667,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 24,
+          "common_mean_expanded": 10.667,
+          "common_baseline_mean_expanded": 15.667,
+          "common_paired_ratio_expanded": 0.6809,
+          "common_mean_candidate_ops": 15.0,
+          "common_baseline_mean_candidate_ops": 17.667,
+          "common_mean_wall_ms": 11.782,
+          "common_baseline_mean_wall_ms": 13.329,
+          "common_first_plan_mean_expanded": 10.667,
+          "common_baseline_first_plan_mean_expanded": 15.667
+        },
+        "dcp_fresh_negative_fail_closed": {
+          "total_cases": 20,
+          "positive_total": 0,
+          "positive_solved": 0,
+          "positive_solve_rate": 0.0,
+          "negative_total": 20,
+          "negative_refused": 20,
+          "false_served": [],
+          "plans_returned_total": 0,
+          "plans_replayed_total": 0,
+          "plans_valid_total": 0,
+          "plans_failed_total": 0,
+          "all_attempt_mean_expanded": 0.0,
+          "all_attempt_median_expanded": 0.0,
+          "all_attempt_mean_candidate_ops": 0.0,
+          "all_attempt_mean_wall_ms": 0.0,
+          "all_attempt_wall_p95_ms": 0.0,
+          "censored_par2_wall_ms": 0.0,
+          "solved_only_mean_expanded_legacy_biased": 0.0,
+          "solved_first_plan_mean_expanded": 0.0,
+          "failure_code_counts": {},
+          "unsolved_positives": [],
+          "plans_lost_cases": [],
+          "plans_gained_cases": [],
+          "solved_gained_cases": [],
+          "solved_lost_cases": [],
+          "common_solved_count": 0,
+          "common_mean_expanded": 0.0,
+          "common_baseline_mean_expanded": 0.0,
+          "common_paired_ratio_expanded": 1.0
+        }
+      }
+    }
+  },
+  "verified_traces_12": [
+    {
+      "trace_label": "fresh_deep_9plus",
+      "case_id": "DCP_FRESH_D9P_00",
+      "engine": "optimized-deep-prereq",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plans_count": 3,
+      "expanded_states": 27,
+      "answer": "314397a²/16",
+      "answers": {
+        "q1": "314397a²/16",
+        "q2": "211a/8",
+        "q3": "cos²=727028/1127717"
+      },
+      "operator_lineage": [
+        "op.midpoint_segment(a=K,b=E)",
+        "op.divide_segment_ratio(a=F,b=G)",
+        "op.midpoint_segment(a=M1,b=N1)",
+        "op.project_point_to_plane(plane=mat_KEF,point=L1)",
+        "op.midpoint_segment(a=H1,b=H)",
+        "op.plane_through_point_parallel_plane(plane=day_EFGH,point=L1)",
+        "op.polyhedron_plane_section(plane=pl_p9,solid=solid_main)",
+        "op.project_point_to_plane(plane=pl_p9,point=J1)",
+        "op.line_through_points(a=M1,b=J1)",
+        "op.intersect_line_plane(line=dt_target,plane=day_EFGH)",
+        "op.project_line_to_plane(line=dt_target,plane=day_EFGH)"
+      ],
+      "strict_l0_l4_passed": true,
+      "l0_l4_levels": {
+        "L0": {
+          "passed": true,
+          "detail": "Graph schema, node types, and DAG invariants valid."
+        },
+        "L1": {
+          "passed": true,
+          "detail": "SPD Gram metric verified (Sylvester criterion) and all node preconditions satisfied."
+        },
+        "L2": {
+          "passed": true,
+          "detail": "Algebraically re-executed and verified 11 construction/derived-relation nodes."
+        },
+        "L3": {
+          "passed": true,
+          "detail": "All GOAL nodes carry verified witness construction and exact rational/radical value."
+        },
+        "L4": {
+          "passed": true,
+          "detail": "Scene3D not attached in proof-only pass; skipped cleanly."
+        }
+      },
+      "simplification": {
+        "simplified": false,
+        "before_nodes": 22,
+        "after_nodes": 22,
+        "removed_node_ids": [],
+        "unused_detected": [],
+        "duplicate_groups": [],
+        "valid_after": true,
+        "fallback_reason": null
+      },
+      "explainability": {
+        "schema_version": "proof-explainability/1",
+        "graph_id": "pg_DCP_FRESH_D9P_00_plan_1",
+        "given_node_count": 8,
+        "source_fact_grounded_given_count": 8,
+        "construction_node_count": 11,
+        "goal_node_count": 3,
+        "essential_max_depth": 7,
+        "operator_sequence": [
+          "op.midpoint_segment",
+          "op.divide_segment_ratio",
+          "op.midpoint_segment",
+          "op.project_point_to_plane",
+          "op.midpoint_segment",
+          "op.plane_through_point_parallel_plane",
+          "op.polyhedron_plane_section",
+          "op.project_point_to_plane",
+          "op.line_through_points",
+          "op.intersect_line_plane",
+          "op.project_line_to_plane"
+        ],
+        "unused_node_ids": [],
+        "goal_answers": [
+          {
+            "goal_kind": "section_area",
+            "answer": "314397a²/16",
+            "supporting_deps": [
+              "n_step_6_0_plane_through_point_parallel_plane",
+              "n_step_7_1_polyhedron_plane_section"
+            ]
+          },
+          {
+            "goal_kind": "distance_point_plane",
+            "answer": "211a/8",
+            "supporting_deps": [
+              "n_step_5_0_midpoint_segment",
+              "n_step_6_0_plane_through_point_parallel_plane",
+              "n_step_8_0_project_point_to_plane",
+              "n_step_7_1_polyhedron_plane_section"
+            ]
+          },
+          {
+            "goal_kind": "angle_line_plane",
+            "answer": "cos²=727028/1127717",
+            "supporting_deps": [
+              "n_step_9_0_line_through_points",
+              "n_given_day_EFGH",
+              "n_step_10_0_intersect_line_plane",
+              "n_step_11_0_project_line_to_plane",
+              "n_step_1_0_midpoint_segment",
+              "n_step_5_0_midpoint_segment",
+              "n_given_pt_E",
+              "n_given_pt_F",
+              "n_given_pt_G"
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "node_id": "n_step_1_0_midpoint_segment",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.midpoint_segment",
+          "input_object_ids": [
+            "K",
+            "E"
+          ],
+          "output_objects": [
+            "M1"
+          ],
+          "dependency_ids": [
+            "n_given_pt_K",
+            "n_given_pt_E"
+          ]
+        },
+        {
+          "node_id": "n_step_2_0_divide_segment_ratio",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.divide_segment_ratio",
+          "input_object_ids": [
+            "F",
+            "G"
+          ],
+          "output_objects": [
+            "N1"
+          ],
+          "dependency_ids": [
+            "n_given_pt_F",
+            "n_given_pt_G"
+          ]
+        },
+        {
+          "node_id": "n_step_3_0_midpoint_segment",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.midpoint_segment",
+          "input_object_ids": [
+            "M1",
+            "N1"
+          ],
+          "output_objects": [
+            "L1"
+          ],
+          "dependency_ids": [
+            "n_step_1_0_midpoint_segment",
+            "n_step_2_0_divide_segment_ratio"
+          ]
+        },
+        {
+          "node_id": "n_step_4_0_project_point_to_plane",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.project_point_to_plane",
+          "input_object_ids": [
+            "L1",
+            "mat_KEF"
+          ],
+          "output_objects": [
+            "H1",
+            "aux_seg_1",
+            "aux_ln_1"
+          ],
+          "dependency_ids": [
+            "n_step_3_0_midpoint_segment",
+            "n_given_mat_KEF"
+          ]
+        },
+        {
+          "node_id": "n_step_5_0_midpoint_segment",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.midpoint_segment",
+          "input_object_ids": [
+            "H1",
+            "H"
+          ],
+          "output_objects": [
+            "J1"
+          ],
+          "dependency_ids": [
+            "n_step_4_0_project_point_to_plane",
+            "n_given_pt_H"
+          ]
+        },
+        {
+          "node_id": "n_step_6_0_plane_through_point_parallel_plane",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.plane_through_point_parallel_plane",
+          "input_object_ids": [
+            "L1",
+            "day_EFGH"
+          ],
+          "output_objects": [
+            "pl_p9"
+          ],
+          "dependency_ids": [
+            "n_step_3_0_midpoint_segment",
+            "n_given_day_EFGH"
+          ]
+        },
+        {
+          "node_id": "n_step_7_1_polyhedron_plane_section",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.polyhedron_plane_section",
+          "input_object_ids": [
+            "solid_main",
+            "pl_p9"
+          ],
+          "output_objects": [
+            "sec_goal"
+          ],
+          "dependency_ids": [
+            "n_given_solid",
+            "n_step_6_0_plane_through_point_parallel_plane"
+          ]
+        },
+        {
+          "node_id": "n_step_8_0_project_point_to_plane",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.project_point_to_plane",
+          "input_object_ids": [
+            "J1",
+            "pl_p9"
+          ],
+          "output_objects": [
+            "H_J1",
+            "seg_J1_H",
+            "ln_J1_H"
+          ],
+          "dependency_ids": [
+            "n_step_5_0_midpoint_segment",
+            "n_step_6_0_plane_through_point_parallel_plane"
+          ]
+        },
+        {
+          "node_id": "n_step_9_0_line_through_points",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.line_through_points",
+          "input_object_ids": [
+            "M1",
+            "J1"
+          ],
+          "output_objects": [
+            "dt_target"
+          ],
+          "dependency_ids": [
+            "n_step_1_0_midpoint_segment",
+            "n_step_5_0_midpoint_segment"
+          ]
+        },
+        {
+          "node_id": "n_step_10_0_intersect_line_plane",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.intersect_line_plane",
+          "input_object_ids": [
+            "dt_target",
+            "day_EFGH"
+          ],
+          "output_objects": [
+            "I_meet"
+          ],
+          "dependency_ids": [
+            "n_step_9_0_line_through_points",
+            "n_given_day_EFGH"
+          ]
+        },
+        {
+          "node_id": "n_step_11_0_project_line_to_plane",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.project_line_to_plane",
+          "input_object_ids": [
+            "dt_target",
+            "day_EFGH"
+          ],
+          "output_objects": [
+            "ln_proj_dt_target"
+          ],
+          "dependency_ids": [
+            "n_step_9_0_line_through_points",
+            "n_given_day_EFGH"
+          ]
+        },
+        {
+          "node_id": "n_goal_1_1",
+          "node_type": "GOAL",
+          "operator_id": "goal.section_area",
+          "input_object_ids": [
+            "pl_p9",
+            "sec_goal"
+          ],
+          "output_objects": [
+            "kq_goal_1"
+          ],
+          "dependency_ids": [
+            "n_step_6_0_plane_through_point_parallel_plane",
+            "n_step_7_1_polyhedron_plane_section"
+          ]
+        },
+        {
+          "node_id": "n_goal_1_2",
+          "node_type": "GOAL",
+          "operator_id": "goal.distance_point_plane",
+          "input_object_ids": [
+            "J1",
+            "pl_p9",
+            "H_J1",
+            "seg_J1_H"
+          ],
+          "output_objects": [
+            "kq_goal_2"
+          ],
+          "dependency_ids": [
+            "n_step_5_0_midpoint_segment",
+            "n_step_6_0_plane_through_point_parallel_plane",
+            "n_step_8_0_project_point_to_plane",
+            "n_step_7_1_polyhedron_plane_section"
+          ]
+        },
+        {
+          "node_id": "n_goal_1_3",
+          "node_type": "GOAL",
+          "operator_id": "goal.angle_line_plane",
+          "input_object_ids": [
+            "dt_target",
+            "day_EFGH",
+            "I_meet",
+            "ln_proj_dt_target",
+            "M1",
+            "J1",
+            "E",
+            "F",
+            "G"
+          ],
+          "output_objects": [
+            "kq_goal_3"
+          ],
+          "dependency_ids": [
+            "n_step_9_0_line_through_points",
+            "n_given_day_EFGH",
+            "n_step_10_0_intersect_line_plane",
+            "n_step_11_0_project_line_to_plane",
+            "n_step_1_0_midpoint_segment",
+            "n_step_5_0_midpoint_segment",
+            "n_given_pt_E",
+            "n_given_pt_F",
+            "n_given_pt_G"
+          ]
+        }
+      ],
+      "bundle_summary": {
+        "schema_version": null,
+        "plan_count": 3,
+        "selected_plan_rank": null
+      }
+    },
+    {
+      "trace_label": "fresh_deep_comp",
+      "case_id": "DCP_FRESH_DCOMP_00",
+      "engine": "optimized-deep-prereq",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plans_count": 1,
+      "expanded_states": 8,
+      "answer": "71189a²",
+      "answers": {
+        "q1": "71189a²",
+        "q2": "293a/4"
+      },
+      "operator_lineage": [
+        "op.midpoint_segment(a=P',b=Q)",
+        "op.divide_segment_ratio(a=R,b=S)",
+        "op.midpoint_segment(a=M,b=N)",
+        "op.plane_through_point_parallel_plane(plane=day_PQRS,point=M)",
+        "op.project_point_to_plane(plane=pl_par,point=J)",
+        "op.polyhedron_plane_section(plane=pl_par,solid=solid_main)"
+      ],
+      "strict_l0_l4_passed": true,
+      "l0_l4_levels": {
+        "L0": {
+          "passed": true,
+          "detail": "Graph schema, node types, and DAG invariants valid."
+        },
+        "L1": {
+          "passed": true,
+          "detail": "SPD Gram metric verified (Sylvester criterion) and all node preconditions satisfied."
+        },
+        "L2": {
+          "passed": true,
+          "detail": "Algebraically re-executed and verified 6 construction/derived-relation nodes."
+        },
+        "L3": {
+          "passed": true,
+          "detail": "All GOAL nodes carry verified witness construction and exact rational/radical value."
+        },
+        "L4": {
+          "passed": true,
+          "detail": "Scene3D not attached in proof-only pass; skipped cleanly."
+        }
+      },
+      "simplification": {
+        "simplified": false,
+        "before_nodes": 18,
+        "after_nodes": 18,
+        "removed_node_ids": [],
+        "unused_detected": [],
+        "duplicate_groups": [],
+        "valid_after": true,
+        "fallback_reason": null
+      },
+      "explainability": {
+        "schema_version": "proof-explainability/1",
+        "graph_id": "pg_DCP_FRESH_DCOMP_00_plan_1",
+        "given_node_count": 10,
+        "source_fact_grounded_given_count": 10,
+        "construction_node_count": 6,
+        "goal_node_count": 2,
+        "essential_max_depth": 5,
+        "operator_sequence": [
+          "op.midpoint_segment",
+          "op.divide_segment_ratio",
+          "op.midpoint_segment",
+          "op.plane_through_point_parallel_plane",
+          "op.project_point_to_plane",
+          "op.polyhedron_plane_section"
+        ],
+        "unused_node_ids": [],
+        "goal_answers": [
+          {
+            "goal_kind": "section_area",
+            "answer": "71189a²",
+            "supporting_deps": [
+              "n_step_4_0_plane_through_point_parallel_plane",
+              "n_step_6_0_polyhedron_plane_section"
+            ]
+          },
+          {
+            "goal_kind": "distance_point_plane",
+            "answer": "293a/4",
+            "supporting_deps": [
+              "n_step_3_0_midpoint_segment",
+              "n_step_4_0_plane_through_point_parallel_plane",
+              "n_step_5_0_project_point_to_plane",
+              "n_step_6_0_polyhedron_plane_section"
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "node_id": "n_step_1_0_midpoint_segment",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.midpoint_segment",
+          "input_object_ids": [
+            "P'",
+            "Q"
+          ],
+          "output_objects": [
+            "M"
+          ],
+          "dependency_ids": [
+            "n_given_pt_P'",
+            "n_given_pt_Q"
+          ]
+        },
+        {
+          "node_id": "n_step_2_0_divide_segment_ratio",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.divide_segment_ratio",
+          "input_object_ids": [
+            "R",
+            "S"
+          ],
+          "output_objects": [
+            "N"
+          ],
+          "dependency_ids": [
+            "n_given_pt_R",
+            "n_given_pt_S"
+          ]
+        },
+        {
+          "node_id": "n_step_3_0_midpoint_segment",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.midpoint_segment",
+          "input_object_ids": [
+            "M",
+            "N"
+          ],
+          "output_objects": [
+            "J"
+          ],
+          "dependency_ids": [
+            "n_step_1_0_midpoint_segment",
+            "n_step_2_0_divide_segment_ratio"
+          ]
+        },
+        {
+          "node_id": "n_step_4_0_plane_through_point_parallel_plane",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.plane_through_point_parallel_plane",
+          "input_object_ids": [
+            "M",
+            "day_PQRS"
+          ],
+          "output_objects": [
+            "pl_par"
+          ],
+          "dependency_ids": [
+            "n_step_1_0_midpoint_segment",
+            "n_given_day_PQRS"
+          ]
+        },
+        {
+          "node_id": "n_step_5_0_project_point_to_plane",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.project_point_to_plane",
+          "input_object_ids": [
+            "J",
+            "pl_par"
+          ],
+          "output_objects": [
+            "H_J",
+            "seg_J_H",
+            "ln_J_H"
+          ],
+          "dependency_ids": [
+            "n_step_3_0_midpoint_segment",
+            "n_step_4_0_plane_through_point_parallel_plane"
+          ]
+        },
+        {
+          "node_id": "n_step_6_0_polyhedron_plane_section",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.polyhedron_plane_section",
+          "input_object_ids": [
+            "solid_main",
+            "pl_par"
+          ],
+          "output_objects": [
+            "sec_goal"
+          ],
+          "dependency_ids": [
+            "n_given_solid",
+            "n_step_4_0_plane_through_point_parallel_plane"
+          ]
+        },
+        {
+          "node_id": "n_goal_1_1",
+          "node_type": "GOAL",
+          "operator_id": "goal.section_area",
+          "input_object_ids": [
+            "pl_par",
+            "sec_goal"
+          ],
+          "output_objects": [
+            "kq_goal_1"
+          ],
+          "dependency_ids": [
+            "n_step_4_0_plane_through_point_parallel_plane",
+            "n_step_6_0_polyhedron_plane_section"
+          ]
+        },
+        {
+          "node_id": "n_goal_1_2",
+          "node_type": "GOAL",
+          "operator_id": "goal.distance_point_plane",
+          "input_object_ids": [
+            "J",
+            "pl_par",
+            "H_J",
+            "seg_J_H"
+          ],
+          "output_objects": [
+            "kq_goal_2"
+          ],
+          "dependency_ids": [
+            "n_step_3_0_midpoint_segment",
+            "n_step_4_0_plane_through_point_parallel_plane",
+            "n_step_5_0_project_point_to_plane",
+            "n_step_6_0_polyhedron_plane_section"
+          ]
+        }
+      ],
+      "bundle_summary": {
+        "schema_version": null,
+        "plan_count": 1,
+        "selected_plan_rank": null
+      }
+    },
+    {
+      "trace_label": "fresh_proj_line_plane",
+      "case_id": "DCP_FRESH_PROJL_00",
+      "engine": "optimized-deep-prereq",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plans_count": 1,
+      "expanded_states": 3,
+      "answer": "cos²=74797/131918",
+      "answers": {
+        "q1": "cos²=74797/131918"
+      },
+      "operator_lineage": [
+        "op.project_line_to_plane(line=line_KG,plane=day_EFGH)",
+        "op.intersect_line_plane(line=line_KG,plane=day_EFGH)"
+      ],
+      "strict_l0_l4_passed": true,
+      "l0_l4_levels": {
+        "L0": {
+          "passed": true,
+          "detail": "Graph schema, node types, and DAG invariants valid."
+        },
+        "L1": {
+          "passed": true,
+          "detail": "SPD Gram metric verified (Sylvester criterion) and all node preconditions satisfied."
+        },
+        "L2": {
+          "passed": true,
+          "detail": "Algebraically re-executed and verified 2 construction/derived-relation nodes."
+        },
+        "L3": {
+          "passed": true,
+          "detail": "All GOAL nodes carry verified witness construction and exact rational/radical value."
+        },
+        "L4": {
+          "passed": true,
+          "detail": "Scene3D not attached in proof-only pass; skipped cleanly."
+        }
+      },
+      "simplification": {
+        "simplified": false,
+        "before_nodes": 11,
+        "after_nodes": 11,
+        "removed_node_ids": [],
+        "unused_detected": [],
+        "duplicate_groups": [],
+        "valid_after": true,
+        "fallback_reason": null
+      },
+      "explainability": {
+        "schema_version": "proof-explainability/1",
+        "graph_id": "pg_DCP_FRESH_PROJL_00_plan_1",
+        "given_node_count": 8,
+        "source_fact_grounded_given_count": 8,
+        "construction_node_count": 2,
+        "goal_node_count": 1,
+        "essential_max_depth": 4,
+        "operator_sequence": [
+          "op.project_line_to_plane",
+          "op.intersect_line_plane"
+        ],
+        "unused_node_ids": [],
+        "goal_answers": [
+          {
+            "goal_kind": "angle_line_plane",
+            "answer": "cos²=74797/131918",
+            "supporting_deps": [
+              "n_given_line_KG",
+              "n_given_day_EFGH",
+              "n_given_pt_G",
+              "n_step_1_0_project_line_to_plane",
+              "n_given_solid",
+              "n_step_2_0_intersect_line_plane",
+              "n_given_pt_K",
+              "n_given_pt_E",
+              "n_given_pt_F"
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "node_id": "n_step_1_0_project_line_to_plane",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.project_line_to_plane",
+          "input_object_ids": [
+            "line_KG",
+            "day_EFGH"
+          ],
+          "output_objects": [
+            "ln_kg_proj"
+          ],
+          "dependency_ids": [
+            "n_given_line_KG",
+            "n_given_day_EFGH"
+          ]
+        },
+        {
+          "node_id": "n_step_2_0_intersect_line_plane",
+          "node_type": "DERIVED_RELATION",
+          "operator_id": "op.intersect_line_plane",
+          "input_object_ids": [
+            "line_KG",
+            "day_EFGH"
+          ],
+          "output_objects": [],
+          "dependency_ids": [
+            "n_given_line_KG",
+            "n_given_day_EFGH",
+            "n_given_pt_G"
+          ]
+        },
+        {
+          "node_id": "n_goal_1",
+          "node_type": "GOAL",
+          "operator_id": "goal.angle_line_plane",
+          "input_object_ids": [
+            "line_KG",
+            "day_EFGH",
+            "G",
+            "ln_kg_proj",
+            "K",
+            "E",
+            "F"
+          ],
+          "output_objects": [
+            "kq_goal"
+          ],
+          "dependency_ids": [
+            "n_given_line_KG",
+            "n_given_day_EFGH",
+            "n_given_pt_G",
+            "n_step_1_0_project_line_to_plane",
+            "n_given_solid",
+            "n_step_2_0_intersect_line_plane",
+            "n_given_pt_K",
+            "n_given_pt_E",
+            "n_given_pt_F"
+          ]
+        }
+      ],
+      "bundle_summary": {
+        "schema_version": null,
+        "plan_count": 1,
+        "selected_plan_rank": null
+      }
+    },
+    {
+      "trace_label": "fresh_proj_gram_metric",
+      "case_id": "DCP_FRESH_PGRAM_00",
+      "engine": "optimized-deep-prereq",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plans_count": 1,
+      "expanded_states": 3,
+      "answer": "cos²=34065/89761",
+      "answers": {
+        "q1": "cos²=34065/89761"
+      },
+      "operator_lineage": [
+        "op.project_line_to_plane(line=line_TV,plane=day_UVW)",
+        "op.intersect_line_plane(line=line_TV,plane=day_UVW)"
+      ],
+      "strict_l0_l4_passed": true,
+      "l0_l4_levels": {
+        "L0": {
+          "passed": true,
+          "detail": "Graph schema, node types, and DAG invariants valid."
+        },
+        "L1": {
+          "passed": true,
+          "detail": "SPD Gram metric verified (Sylvester criterion) and all node preconditions satisfied."
+        },
+        "L2": {
+          "passed": true,
+          "detail": "Algebraically re-executed and verified 2 construction/derived-relation nodes."
+        },
+        "L3": {
+          "passed": true,
+          "detail": "All GOAL nodes carry verified witness construction and exact rational/radical value."
+        },
+        "L4": {
+          "passed": true,
+          "detail": "Scene3D not attached in proof-only pass; skipped cleanly."
+        }
+      },
+      "simplification": {
+        "simplified": false,
+        "before_nodes": 10,
+        "after_nodes": 10,
+        "removed_node_ids": [],
+        "unused_detected": [],
+        "duplicate_groups": [],
+        "valid_after": true,
+        "fallback_reason": null
+      },
+      "explainability": {
+        "schema_version": "proof-explainability/1",
+        "graph_id": "pg_DCP_FRESH_PGRAM_00_plan_1",
+        "given_node_count": 7,
+        "source_fact_grounded_given_count": 7,
+        "construction_node_count": 2,
+        "goal_node_count": 1,
+        "essential_max_depth": 4,
+        "operator_sequence": [
+          "op.project_line_to_plane",
+          "op.intersect_line_plane"
+        ],
+        "unused_node_ids": [],
+        "goal_answers": [
+          {
+            "goal_kind": "angle_line_plane",
+            "answer": "cos²=34065/89761",
+            "supporting_deps": [
+              "n_given_line_TV",
+              "n_given_day_UVW",
+              "n_given_pt_V",
+              "n_step_1_0_project_line_to_plane",
+              "n_given_solid",
+              "n_step_2_0_intersect_line_plane",
+              "n_given_pt_T",
+              "n_given_pt_U",
+              "n_given_pt_W"
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "node_id": "n_step_1_0_project_line_to_plane",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.project_line_to_plane",
+          "input_object_ids": [
+            "line_TV",
+            "day_UVW"
+          ],
+          "output_objects": [
+            "ln_tv_proj"
+          ],
+          "dependency_ids": [
+            "n_given_line_TV",
+            "n_given_day_UVW"
+          ]
+        },
+        {
+          "node_id": "n_step_2_0_intersect_line_plane",
+          "node_type": "DERIVED_RELATION",
+          "operator_id": "op.intersect_line_plane",
+          "input_object_ids": [
+            "line_TV",
+            "day_UVW"
+          ],
+          "output_objects": [],
+          "dependency_ids": [
+            "n_given_line_TV",
+            "n_given_day_UVW",
+            "n_given_pt_V"
+          ]
+        },
+        {
+          "node_id": "n_goal_1",
+          "node_type": "GOAL",
+          "operator_id": "goal.angle_line_plane",
+          "input_object_ids": [
+            "line_TV",
+            "day_UVW",
+            "V",
+            "ln_tv_proj",
+            "T",
+            "U",
+            "W"
+          ],
+          "output_objects": [
+            "kq_goal"
+          ],
+          "dependency_ids": [
+            "n_given_line_TV",
+            "n_given_day_UVW",
+            "n_given_pt_V",
+            "n_step_1_0_project_line_to_plane",
+            "n_given_solid",
+            "n_step_2_0_intersect_line_plane",
+            "n_given_pt_T",
+            "n_given_pt_U",
+            "n_given_pt_W"
+          ]
+        }
+      ],
+      "bundle_summary": {
+        "schema_version": null,
+        "plan_count": 1,
+        "selected_plan_rank": null
+      }
+    },
+    {
+      "trace_label": "fresh_large_h3_insphere",
+      "case_id": "DCP_FRESH_LRAD_00",
+      "engine": "optimized-deep-prereq",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plans_count": 1,
+      "expanded_states": 2,
+      "answer": "840a/17",
+      "answers": {
+        "q1": "840a/17"
+      },
+      "operator_lineage": [
+        "op.inscribed_sphere_polyhedron(solid=solid_main)"
+      ],
+      "strict_l0_l4_passed": true,
+      "l0_l4_levels": {
+        "L0": {
+          "passed": true,
+          "detail": "Graph schema, node types, and DAG invariants valid."
+        },
+        "L1": {
+          "passed": true,
+          "detail": "SPD Gram metric verified (Sylvester criterion) and all node preconditions satisfied."
+        },
+        "L2": {
+          "passed": true,
+          "detail": "Algebraically re-executed and verified 1 construction/derived-relation nodes."
+        },
+        "L3": {
+          "passed": true,
+          "detail": "All GOAL nodes carry verified witness construction and exact rational/radical value."
+        },
+        "L4": {
+          "passed": true,
+          "detail": "Scene3D not attached in proof-only pass; skipped cleanly."
+        }
+      },
+      "simplification": {
+        "simplified": false,
+        "before_nodes": 8,
+        "after_nodes": 8,
+        "removed_node_ids": [],
+        "unused_detected": [],
+        "duplicate_groups": [],
+        "valid_after": true,
+        "fallback_reason": null
+      },
+      "explainability": {
+        "schema_version": "proof-explainability/1",
+        "graph_id": "pg_DCP_FRESH_LRAD_00_plan_1",
+        "given_node_count": 6,
+        "source_fact_grounded_given_count": 6,
+        "construction_node_count": 1,
+        "goal_node_count": 1,
+        "essential_max_depth": 3,
+        "operator_sequence": [
+          "op.inscribed_sphere_polyhedron"
+        ],
+        "unused_node_ids": [],
+        "goal_answers": [
+          {
+            "goal_kind": "inscribed_sphere_radius",
+            "answer": "840a/17",
+            "supporting_deps": [
+              "n_step_1_0_inscribed_sphere_polyhedron",
+              "n_given_pt_A",
+              "n_given_pt_B",
+              "n_given_pt_C",
+              "n_given_pt_D"
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "node_id": "n_step_1_0_inscribed_sphere_polyhedron",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.inscribed_sphere_polyhedron",
+          "input_object_ids": [
+            "solid_main"
+          ],
+          "output_objects": [
+            "I_in",
+            "sph_in"
+          ],
+          "dependency_ids": [
+            "n_given_solid"
+          ]
+        },
+        {
+          "node_id": "n_goal_1",
+          "node_type": "GOAL",
+          "operator_id": "goal.inscribed_sphere_radius",
+          "input_object_ids": [
+            "I_in",
+            "sph_in",
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "output_objects": [
+            "kq_goal"
+          ],
+          "dependency_ids": [
+            "n_step_1_0_inscribed_sphere_polyhedron",
+            "n_given_pt_A",
+            "n_given_pt_B",
+            "n_given_pt_C",
+            "n_given_pt_D"
+          ]
+        }
+      ],
+      "bundle_summary": {
+        "schema_version": null,
+        "plan_count": 1,
+        "selected_plan_rank": null
+      }
+    },
+    {
+      "trace_label": "fresh_large_rational_pq",
+      "case_id": "DCP_FRESH_LRAT_00",
+      "engine": "optimized-deep-prereq",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plans_count": 1,
+      "expanded_states": 6,
+      "answer": "12000036a/4985",
+      "answers": {
+        "q1": "12000036a/4985"
+      },
+      "operator_lineage": [
+        "op.plane_through_three_points(a=K,b=F,c=G)",
+        "op.project_point_to_plane(plane=mp_target,point=E)"
+      ],
+      "strict_l0_l4_passed": true,
+      "l0_l4_levels": {
+        "L0": {
+          "passed": true,
+          "detail": "Graph schema, node types, and DAG invariants valid."
+        },
+        "L1": {
+          "passed": true,
+          "detail": "SPD Gram metric verified (Sylvester criterion) and all node preconditions satisfied."
+        },
+        "L2": {
+          "passed": true,
+          "detail": "Algebraically re-executed and verified 2 construction/derived-relation nodes."
+        },
+        "L3": {
+          "passed": true,
+          "detail": "All GOAL nodes carry verified witness construction and exact rational/radical value."
+        },
+        "L4": {
+          "passed": true,
+          "detail": "Scene3D not attached in proof-only pass; skipped cleanly."
+        }
+      },
+      "simplification": {
+        "simplified": false,
+        "before_nodes": 7,
+        "after_nodes": 7,
+        "removed_node_ids": [],
+        "unused_detected": [],
+        "duplicate_groups": [],
+        "valid_after": true,
+        "fallback_reason": null
+      },
+      "explainability": {
+        "schema_version": "proof-explainability/1",
+        "graph_id": "pg_DCP_FRESH_LRAT_00_plan_1",
+        "given_node_count": 4,
+        "source_fact_grounded_given_count": 4,
+        "construction_node_count": 2,
+        "goal_node_count": 1,
+        "essential_max_depth": 3,
+        "operator_sequence": [
+          "op.plane_through_three_points",
+          "op.project_point_to_plane"
+        ],
+        "unused_node_ids": [],
+        "goal_answers": [
+          {
+            "goal_kind": "distance_point_plane",
+            "answer": "12000036a/4985",
+            "supporting_deps": [
+              "n_given_pt_E",
+              "n_step_1_0_plane_through_three_points",
+              "n_step_2_0_project_point_to_plane",
+              "n_given_pt_K",
+              "n_given_pt_F",
+              "n_given_pt_G"
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "node_id": "n_step_1_0_plane_through_three_points",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.plane_through_three_points",
+          "input_object_ids": [
+            "K",
+            "F",
+            "G"
+          ],
+          "output_objects": [
+            "mp_target"
+          ],
+          "dependency_ids": [
+            "n_given_pt_K",
+            "n_given_pt_F",
+            "n_given_pt_G"
+          ]
+        },
+        {
+          "node_id": "n_step_2_0_project_point_to_plane",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.project_point_to_plane",
+          "input_object_ids": [
+            "E",
+            "mp_target"
+          ],
+          "output_objects": [
+            "H_E",
+            "seg_E_H",
+            "ln_E_H"
+          ],
+          "dependency_ids": [
+            "n_given_pt_E",
+            "n_step_1_0_plane_through_three_points"
+          ]
+        },
+        {
+          "node_id": "n_goal_1",
+          "node_type": "GOAL",
+          "operator_id": "goal.distance_point_plane",
+          "input_object_ids": [
+            "E",
+            "mp_target",
+            "H_E",
+            "seg_E_H",
+            "K",
+            "F",
+            "G"
+          ],
+          "output_objects": [
+            "kq_goal"
+          ],
+          "dependency_ids": [
+            "n_given_pt_E",
+            "n_step_1_0_plane_through_three_points",
+            "n_step_2_0_project_point_to_plane",
+            "n_given_pt_K",
+            "n_given_pt_F",
+            "n_given_pt_G"
+          ]
+        }
+      ],
+      "bundle_summary": {
+        "schema_version": null,
+        "plan_count": 1,
+        "selected_plan_rank": null
+      }
+    },
+    {
+      "trace_label": "fresh_mg_hex_prism",
+      "case_id": "DCP_FRESH_MGHEX_00",
+      "engine": "optimized-deep-prereq",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plans_count": 3,
+      "expanded_states": 30,
+      "answer": "181a",
+      "answers": {
+        "q1": "181a",
+        "q2": "cos²=3481/36242",
+        "q3": "7560732a³"
+      },
+      "operator_lineage": [
+        "op.plane_through_three_points(a=A,b=B,c=C)",
+        "op.project_point_to_plane(plane=mp_target_1,point=A')",
+        "op.plane_through_three_points(a=A',b=B,c=F)",
+        "op.intersect_planes(plane1=aux_pl_1,plane2=mp_target_1)",
+        "op.construct_dihedral_linear_angle(edge=delta_inter,plane1=aux_pl_1,plane2=mp_target_1)",
+        "op.plane_through_three_points(a=A',b=B',c=C')"
+      ],
+      "strict_l0_l4_passed": true,
+      "l0_l4_levels": {
+        "L0": {
+          "passed": true,
+          "detail": "Graph schema, node types, and DAG invariants valid."
+        },
+        "L1": {
+          "passed": true,
+          "detail": "SPD Gram metric verified (Sylvester criterion) and all node preconditions satisfied."
+        },
+        "L2": {
+          "passed": true,
+          "detail": "Algebraically re-executed and verified 6 construction/derived-relation nodes."
+        },
+        "L3": {
+          "passed": true,
+          "detail": "All GOAL nodes carry verified witness construction and exact rational/radical value."
+        },
+        "L4": {
+          "passed": true,
+          "detail": "Scene3D not attached in proof-only pass; skipped cleanly."
+        }
+      },
+      "simplification": {
+        "simplified": false,
+        "before_nodes": 21,
+        "after_nodes": 21,
+        "removed_node_ids": [],
+        "unused_detected": [],
+        "duplicate_groups": [],
+        "valid_after": true,
+        "fallback_reason": null
+      },
+      "explainability": {
+        "schema_version": "proof-explainability/1",
+        "graph_id": "pg_DCP_FRESH_MGHEX_00_plan_1",
+        "given_node_count": 12,
+        "source_fact_grounded_given_count": 12,
+        "construction_node_count": 6,
+        "goal_node_count": 3,
+        "essential_max_depth": 4,
+        "operator_sequence": [
+          "op.plane_through_three_points",
+          "op.project_point_to_plane",
+          "op.plane_through_three_points",
+          "op.intersect_planes",
+          "op.construct_dihedral_linear_angle",
+          "op.plane_through_three_points"
+        ],
+        "unused_node_ids": [],
+        "goal_answers": [
+          {
+            "goal_kind": "distance_planes",
+            "answer": "181a",
+            "supporting_deps": [
+              "n_step_1_0_plane_through_three_points",
+              "n_step_6_0_plane_through_three_points",
+              "n_given_pt_A'",
+              "n_given_pt_A",
+              "n_step_2_0_project_point_to_plane",
+              "n_given_pt_B",
+              "n_given_pt_C",
+              "n_given_pt_B'",
+              "n_given_pt_C'"
+            ]
+          },
+          {
+            "goal_kind": "angle_plane_plane",
+            "answer": "cos²=3481/36242",
+            "supporting_deps": [
+              "n_step_1_0_plane_through_three_points",
+              "n_step_3_0_plane_through_three_points",
+              "n_step_5_0_construct_dihedral_linear_angle",
+              "n_given_pt_A'",
+              "n_given_pt_B",
+              "n_given_pt_F",
+              "n_given_pt_A",
+              "n_given_pt_C"
+            ]
+          },
+          {
+            "goal_kind": "solid_volume",
+            "answer": "7560732a³",
+            "supporting_deps": [
+              "n_given_pt_A'",
+              "n_step_1_0_plane_through_three_points",
+              "n_given_pt_A",
+              "n_step_2_0_project_point_to_plane",
+              "n_given_pt_B",
+              "n_given_pt_C",
+              "n_given_pt_D",
+              "n_given_pt_E",
+              "n_given_pt_F",
+              "n_given_pt_B'",
+              "n_given_pt_C'",
+              "n_given_pt_D'",
+              "n_given_pt_E'",
+              "n_given_pt_F'"
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "node_id": "n_step_1_0_plane_through_three_points",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.plane_through_three_points",
+          "input_object_ids": [
+            "A",
+            "B",
+            "C"
+          ],
+          "output_objects": [
+            "mp_target_1"
+          ],
+          "dependency_ids": [
+            "n_given_pt_A",
+            "n_given_pt_B",
+            "n_given_pt_C"
+          ]
+        },
+        {
+          "node_id": "n_step_2_0_project_point_to_plane",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.project_point_to_plane",
+          "input_object_ids": [
+            "A'",
+            "mp_target_1"
+          ],
+          "output_objects": [
+            "seg_A'_A",
+            "ln_A'_A"
+          ],
+          "dependency_ids": [
+            "n_given_pt_A'",
+            "n_step_1_0_plane_through_three_points",
+            "n_given_pt_A"
+          ]
+        },
+        {
+          "node_id": "n_step_3_0_plane_through_three_points",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.plane_through_three_points",
+          "input_object_ids": [
+            "A'",
+            "B",
+            "F"
+          ],
+          "output_objects": [
+            "aux_pl_1"
+          ],
+          "dependency_ids": [
+            "n_given_pt_A'",
+            "n_given_pt_B",
+            "n_given_pt_F"
+          ]
+        },
+        {
+          "node_id": "n_step_4_0_intersect_planes",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.intersect_planes",
+          "input_object_ids": [
+            "aux_pl_1",
+            "mp_target_1"
+          ],
+          "output_objects": [
+            "delta_inter"
+          ],
+          "dependency_ids": [
+            "n_step_3_0_plane_through_three_points",
+            "n_step_1_0_plane_through_three_points"
+          ]
+        },
+        {
+          "node_id": "n_step_5_0_construct_dihedral_linear_angle",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.construct_dihedral_linear_angle",
+          "input_object_ids": [
+            "aux_pl_1",
+            "mp_target_1",
+            "delta_inter"
+          ],
+          "output_objects": [
+            "ray_p1",
+            "ray_p2",
+            "pl_dihedral"
+          ],
+          "dependency_ids": [
+            "n_step_3_0_plane_through_three_points",
+            "n_step_1_0_plane_through_three_points",
+            "n_step_4_0_intersect_planes"
+          ]
+        },
+        {
+          "node_id": "n_step_6_0_plane_through_three_points",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.plane_through_three_points",
+          "input_object_ids": [
+            "A'",
+            "B'",
+            "C'"
+          ],
+          "output_objects": [
+            "mp_target_2"
+          ],
+          "dependency_ids": [
+            "n_given_pt_A'",
+            "n_given_pt_B'",
+            "n_given_pt_C'"
+          ]
+        },
+        {
+          "node_id": "n_goal_1_1",
+          "node_type": "GOAL",
+          "operator_id": "goal.distance_planes",
+          "input_object_ids": [
+            "mp_target_1",
+            "mp_target_2",
+            "A'",
+            "A",
+            "B",
+            "C",
+            "B'",
+            "C'"
+          ],
+          "output_objects": [
+            "kq_goal_1"
+          ],
+          "dependency_ids": [
+            "n_step_1_0_plane_through_three_points",
+            "n_step_6_0_plane_through_three_points",
+            "n_given_pt_A'",
+            "n_given_pt_A",
+            "n_step_2_0_project_point_to_plane",
+            "n_given_pt_B",
+            "n_given_pt_C",
+            "n_given_pt_B'",
+            "n_given_pt_C'"
+          ]
+        },
+        {
+          "node_id": "n_goal_1_2",
+          "node_type": "GOAL",
+          "operator_id": "goal.angle_plane_plane",
+          "input_object_ids": [
+            "mp_target_1",
+            "aux_pl_1",
+            "ray_p1",
+            "ray_p2",
+            "A'",
+            "B",
+            "F",
+            "A",
+            "C"
+          ],
+          "output_objects": [
+            "kq_goal_2"
+          ],
+          "dependency_ids": [
+            "n_step_1_0_plane_through_three_points",
+            "n_step_3_0_plane_through_three_points",
+            "n_step_5_0_construct_dihedral_linear_angle",
+            "n_given_pt_A'",
+            "n_given_pt_B",
+            "n_given_pt_F",
+            "n_given_pt_A",
+            "n_given_pt_C"
+          ]
+        },
+        {
+          "node_id": "n_goal_1_3",
+          "node_type": "GOAL",
+          "operator_id": "goal.solid_volume",
+          "input_object_ids": [
+            "A'",
+            "mp_target_1",
+            "A",
+            "B",
+            "C",
+            "D",
+            "E",
+            "F",
+            "B'",
+            "C'",
+            "D'",
+            "E'",
+            "F'"
+          ],
+          "output_objects": [
+            "kq_goal_3"
+          ],
+          "dependency_ids": [
+            "n_given_pt_A'",
+            "n_step_1_0_plane_through_three_points",
+            "n_given_pt_A",
+            "n_step_2_0_project_point_to_plane",
+            "n_given_pt_B",
+            "n_given_pt_C",
+            "n_given_pt_D",
+            "n_given_pt_E",
+            "n_given_pt_F",
+            "n_given_pt_B'",
+            "n_given_pt_C'",
+            "n_given_pt_D'",
+            "n_given_pt_E'",
+            "n_given_pt_F'"
+          ]
+        }
+      ],
+      "bundle_summary": {
+        "schema_version": null,
+        "plan_count": 3,
+        "selected_plan_rank": null
+      }
+    },
+    {
+      "trace_label": "fresh_mg_orthocenter",
+      "case_id": "DCP_FRESH_MGORTH_00",
+      "engine": "optimized-deep-prereq",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plans_count": 1,
+      "expanded_states": 9,
+      "answer": "388685432a√951517/3936425829",
+      "answers": {
+        "q1": "388685432a√951517/3936425829",
+        "q2": "87a²√342854322/394"
+      },
+      "operator_lineage": [
+        "op.triangle_orthocenter(a=U,b=V,c=W)",
+        "op.project_point_to_plane(plane=mat_TVW,point=H_o)",
+        "op.connect_segment(a=U,b=H_o)",
+        "op.connect_segment(a=H_o,b=T)"
+      ],
+      "strict_l0_l4_passed": true,
+      "l0_l4_levels": {
+        "L0": {
+          "passed": true,
+          "detail": "Graph schema, node types, and DAG invariants valid."
+        },
+        "L1": {
+          "passed": true,
+          "detail": "SPD Gram metric verified (Sylvester criterion) and all node preconditions satisfied."
+        },
+        "L2": {
+          "passed": true,
+          "detail": "Algebraically re-executed and verified 4 construction/derived-relation nodes."
+        },
+        "L3": {
+          "passed": true,
+          "detail": "All GOAL nodes carry verified witness construction and exact rational/radical value."
+        },
+        "L4": {
+          "passed": true,
+          "detail": "Scene3D not attached in proof-only pass; skipped cleanly."
+        }
+      },
+      "simplification": {
+        "simplified": false,
+        "before_nodes": 13,
+        "after_nodes": 13,
+        "removed_node_ids": [],
+        "unused_detected": [],
+        "duplicate_groups": [],
+        "valid_after": true,
+        "fallback_reason": null
+      },
+      "explainability": {
+        "schema_version": "proof-explainability/1",
+        "graph_id": "pg_DCP_FRESH_MGORTH_00_plan_1",
+        "given_node_count": 7,
+        "source_fact_grounded_given_count": 7,
+        "construction_node_count": 4,
+        "goal_node_count": 2,
+        "essential_max_depth": 4,
+        "operator_sequence": [
+          "op.triangle_orthocenter",
+          "op.project_point_to_plane",
+          "op.connect_segment",
+          "op.connect_segment"
+        ],
+        "unused_node_ids": [],
+        "goal_answers": [
+          {
+            "goal_kind": "distance_point_plane",
+            "answer": "388685432a√951517/3936425829",
+            "supporting_deps": [
+              "n_step_1_0_triangle_orthocenter",
+              "n_given_mat_TVW",
+              "n_step_2_0_project_point_to_plane",
+              "n_given_pt_T",
+              "n_given_pt_V",
+              "n_given_pt_W"
+            ]
+          },
+          {
+            "goal_kind": "polygon_area",
+            "answer": "87a²√342854322/394",
+            "supporting_deps": [
+              "n_given_seg_TU",
+              "n_step_3_0_connect_segment",
+              "n_step_4_0_connect_segment",
+              "n_given_pt_T",
+              "n_given_pt_U",
+              "n_step_1_0_triangle_orthocenter"
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "node_id": "n_step_1_0_triangle_orthocenter",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.triangle_orthocenter",
+          "input_object_ids": [
+            "U",
+            "V",
+            "W"
+          ],
+          "output_objects": [
+            "H_o"
+          ],
+          "dependency_ids": [
+            "n_given_pt_U",
+            "n_given_pt_V",
+            "n_given_pt_W"
+          ]
+        },
+        {
+          "node_id": "n_step_2_0_project_point_to_plane",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.project_point_to_plane",
+          "input_object_ids": [
+            "H_o",
+            "mat_TVW"
+          ],
+          "output_objects": [
+            "H_H_o",
+            "seg_H_o_H",
+            "ln_H_o_H"
+          ],
+          "dependency_ids": [
+            "n_step_1_0_triangle_orthocenter",
+            "n_given_mat_TVW"
+          ]
+        },
+        {
+          "node_id": "n_step_3_0_connect_segment",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.connect_segment",
+          "input_object_ids": [
+            "U",
+            "H_o"
+          ],
+          "output_objects": [
+            "seg_U_H_o"
+          ],
+          "dependency_ids": [
+            "n_given_pt_U",
+            "n_step_1_0_triangle_orthocenter"
+          ]
+        },
+        {
+          "node_id": "n_step_4_0_connect_segment",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.connect_segment",
+          "input_object_ids": [
+            "H_o",
+            "T"
+          ],
+          "output_objects": [
+            "seg_H_o_T"
+          ],
+          "dependency_ids": [
+            "n_step_1_0_triangle_orthocenter",
+            "n_given_pt_T"
+          ]
+        },
+        {
+          "node_id": "n_goal_1_1",
+          "node_type": "GOAL",
+          "operator_id": "goal.distance_point_plane",
+          "input_object_ids": [
+            "H_o",
+            "mat_TVW",
+            "H_H_o",
+            "seg_H_o_H",
+            "T",
+            "V",
+            "W"
+          ],
+          "output_objects": [
+            "kq_goal_1"
+          ],
+          "dependency_ids": [
+            "n_step_1_0_triangle_orthocenter",
+            "n_given_mat_TVW",
+            "n_step_2_0_project_point_to_plane",
+            "n_given_pt_T",
+            "n_given_pt_V",
+            "n_given_pt_W"
+          ]
+        },
+        {
+          "node_id": "n_goal_1_2",
+          "node_type": "GOAL",
+          "operator_id": "goal.polygon_area",
+          "input_object_ids": [
+            "seg_TU",
+            "seg_U_H_o",
+            "seg_H_o_T",
+            "T",
+            "U",
+            "H_o"
+          ],
+          "output_objects": [
+            "kq_goal_2"
+          ],
+          "dependency_ids": [
+            "n_given_seg_TU",
+            "n_step_3_0_connect_segment",
+            "n_step_4_0_connect_segment",
+            "n_given_pt_T",
+            "n_given_pt_U",
+            "n_step_1_0_triangle_orthocenter"
+          ]
+        }
+      ],
+      "bundle_summary": {
+        "schema_version": null,
+        "plan_count": 1,
+        "selected_plan_rank": null
+      }
+    },
+    {
+      "trace_label": "fresh_h1_sphere_tangent",
+      "case_id": "DCP_FRESH_H1_00",
+      "engine": "optimized-deep-prereq",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plans_count": 1,
+      "expanded_states": 2,
+      "answer": "pl_cut_p0",
+      "answers": {
+        "q1": "pl_cut_p0"
+      },
+      "operator_lineage": [
+        "op.sphere_plane_tangency(plane=pl_cut,sphere=sph_0)"
+      ],
+      "strict_l0_l4_passed": true,
+      "l0_l4_levels": {
+        "L0": {
+          "passed": true,
+          "detail": "Graph schema, node types, and DAG invariants valid."
+        },
+        "L1": {
+          "passed": true,
+          "detail": "SPD Gram metric verified (Sylvester criterion) and all node preconditions satisfied."
+        },
+        "L2": {
+          "passed": true,
+          "detail": "Algebraically re-executed and verified 1 construction/derived-relation nodes."
+        },
+        "L3": {
+          "passed": true,
+          "detail": "All GOAL nodes carry verified witness construction and exact rational/radical value."
+        },
+        "L4": {
+          "passed": true,
+          "detail": "Scene3D not attached in proof-only pass; skipped cleanly."
+        }
+      },
+      "simplification": {
+        "simplified": false,
+        "before_nodes": 5,
+        "after_nodes": 5,
+        "removed_node_ids": [],
+        "unused_detected": [],
+        "duplicate_groups": [],
+        "valid_after": true,
+        "fallback_reason": null
+      },
+      "explainability": {
+        "schema_version": "proof-explainability/1",
+        "graph_id": "pg_DCP_FRESH_H1_00_plan_1",
+        "given_node_count": 3,
+        "source_fact_grounded_given_count": 3,
+        "construction_node_count": 1,
+        "goal_node_count": 1,
+        "essential_max_depth": 2,
+        "operator_sequence": [
+          "op.sphere_plane_tangency"
+        ],
+        "unused_node_ids": [],
+        "goal_answers": [
+          {
+            "goal_kind": "sphere_plane_tangent_point",
+            "answer": "pl_cut_p0",
+            "supporting_deps": [
+              "n_given_sph_0",
+              "n_given_pl_cut",
+              "n_given_pt_pl_cut_p0",
+              "n_step_1_0_sphere_plane_tangency"
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "node_id": "n_step_1_0_sphere_plane_tangency",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.sphere_plane_tangency",
+          "input_object_ids": [
+            "sph_0",
+            "pl_cut"
+          ],
+          "output_objects": [
+            "seg_sph_0_tan",
+            "ln_sph_0_tan"
+          ],
+          "dependency_ids": [
+            "n_given_sph_0",
+            "n_given_pl_cut",
+            "n_given_pt_pl_cut_p0"
+          ]
+        },
+        {
+          "node_id": "n_goal_1",
+          "node_type": "GOAL",
+          "operator_id": "goal.sphere_plane_tangent_point",
+          "input_object_ids": [
+            "sph_0",
+            "pl_cut",
+            "pl_cut_p0"
+          ],
+          "output_objects": [
+            "kq_goal"
+          ],
+          "dependency_ids": [
+            "n_given_sph_0",
+            "n_given_pl_cut",
+            "n_given_pt_pl_cut_p0",
+            "n_step_1_0_sphere_plane_tangency"
+          ]
+        }
+      ],
+      "bundle_summary": {
+        "schema_version": null,
+        "plan_count": 1,
+        "selected_plan_rank": null
+      }
+    },
+    {
+      "trace_label": "fresh_h2_cone_triangle",
+      "case_id": "DCP_FRESH_H2_01",
+      "engine": "optimized-deep-prereq",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plans_count": 1,
+      "expanded_states": 2,
+      "answer": "9271a²",
+      "answers": {
+        "q1": "9271a²"
+      },
+      "operator_lineage": [
+        "op.curved_solid_plane_section(curved_solid=cs_0,plane=pl_cut)"
+      ],
+      "strict_l0_l4_passed": true,
+      "l0_l4_levels": {
+        "L0": {
+          "passed": true,
+          "detail": "Graph schema, node types, and DAG invariants valid."
+        },
+        "L1": {
+          "passed": true,
+          "detail": "SPD Gram metric verified (Sylvester criterion) and all node preconditions satisfied."
+        },
+        "L2": {
+          "passed": true,
+          "detail": "Algebraically re-executed and verified 1 construction/derived-relation nodes."
+        },
+        "L3": {
+          "passed": true,
+          "detail": "All GOAL nodes carry verified witness construction and exact rational/radical value."
+        },
+        "L4": {
+          "passed": true,
+          "detail": "Scene3D not attached in proof-only pass; skipped cleanly."
+        }
+      },
+      "simplification": {
+        "simplified": false,
+        "before_nodes": 4,
+        "after_nodes": 4,
+        "removed_node_ids": [],
+        "unused_detected": [],
+        "duplicate_groups": [],
+        "valid_after": true,
+        "fallback_reason": null
+      },
+      "explainability": {
+        "schema_version": "proof-explainability/1",
+        "graph_id": "pg_DCP_FRESH_H2_01_plan_1",
+        "given_node_count": 2,
+        "source_fact_grounded_given_count": 2,
+        "construction_node_count": 1,
+        "goal_node_count": 1,
+        "essential_max_depth": 2,
+        "operator_sequence": [
+          "op.curved_solid_plane_section"
+        ],
+        "unused_node_ids": [],
+        "goal_answers": [
+          {
+            "goal_kind": "curved_section_area",
+            "answer": "9271a²",
+            "supporting_deps": [
+              "n_given_pl_cut",
+              "n_step_1_0_curved_solid_plane_section",
+              "n_given_cs_0"
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "node_id": "n_step_1_0_curved_solid_plane_section",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.curved_solid_plane_section",
+          "input_object_ids": [
+            "cs_0",
+            "pl_cut"
+          ],
+          "output_objects": [
+            "csec_1"
+          ],
+          "dependency_ids": [
+            "n_given_cs_0",
+            "n_given_pl_cut"
+          ]
+        },
+        {
+          "node_id": "n_goal_1",
+          "node_type": "GOAL",
+          "operator_id": "goal.curved_section_area",
+          "input_object_ids": [
+            "pl_cut",
+            "csec_1",
+            "cs_0"
+          ],
+          "output_objects": [
+            "kq_goal"
+          ],
+          "dependency_ids": [
+            "n_given_pl_cut",
+            "n_step_1_0_curved_solid_plane_section",
+            "n_given_cs_0"
+          ]
+        }
+      ],
+      "bundle_summary": {
+        "schema_version": null,
+        "plan_count": 1,
+        "selected_plan_rank": null
+      }
+    },
+    {
+      "trace_label": "fresh_neg_unused_pending",
+      "case_id": "DCP_FRESH_NEG_UNUSEDPEND_00",
+      "engine": "optimized-deep-prereq",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_COLLINEAR_POINTS",
+      "plans_count": 0,
+      "expanded_states": 93,
+      "failure_detail": "[L1] DEGENERATE_COLLINEAR_POINTS: Points A, B, C are collinear or coincide."
+    },
+    {
+      "trace_label": "fresh_neg_perp_projection",
+      "case_id": "DCP_FRESH_NEG_PERPPROJ_00",
+      "engine": "optimized-deep-prereq",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_PERPENDICULAR_LINE_PROJECTION",
+      "plans_count": 0,
+      "expanded_states": 1,
+      "failure_detail": "Line is perpendicular to plane; orthogonal projection collapses to a point."
+    }
+  ]
+}

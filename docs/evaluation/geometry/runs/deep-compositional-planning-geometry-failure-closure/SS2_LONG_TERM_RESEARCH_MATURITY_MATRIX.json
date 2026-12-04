@@ -1,0 +1,30 @@
+{
+  "schema_version": "ss2-maturity-matrix/1",
+  "generated_at_utc": "2026-12-04T02:33:45.116872+00:00",
+  "dimensions": {
+    "exact_arithmetic_domain": {
+      "level": "L5_PRODUCTION_QUALIFIED",
+      "evidence": "sqrt_rational square-part extraction before multiplication closed AGCI_RARE_H3_02 (6/6 H3) + 16/16 fresh large rational squares while keeping 10^12+ square-free fail-closed."
+    },
+    "projection_capability_and_l3_closure": {
+      "level": "L5_PRODUCTION_QUALIFIED",
+      "evidence": "angle_line_plane line_plane_projection_witness fixed + witness_object_ids + p1==p2 guard + curved.py delegation closing test_04c (62/62 curved foundation zero deselections) and 24/24 fresh projection/Gram cases."
+    },
+    "deep_compositional_m0_planning": {
+      "level": "L4_OPT_IN_QUALIFIED",
+      "evidence": "OID collision disambiguation + dep-sat propagation + lazy pending closure with fail-closed consistency verifier closed AGCI_DEEP_D9P_9 (9/9, exp 146->27) and fresh deep_prereq (24/24)."
+    },
+    "multigoal_prerequisite_planning": {
+      "level": "L4_OPT_IN_QUALIFIED",
+      "evidence": "parallel_line_plane/line_in_plane + non-parallel planes + candidate-hit is_shared closed AGCI_MG_PR3 (32/32, +8 plans vs optimized) and fresh multigoal (28/28)."
+    },
+    "model2_learned_policy": {
+      "level": "L3_RESEARCH_VALIDATED_FROZEN_PREFERRED",
+      "evidence": "F5 invariance & pre-execution leakage verified (0 leaks). Cycle 2 re-trained DCP V4 policies failed search_effort_reduction_met vs M0 (11.85-11.95 vs 12.25) and did not beat frozen DomainAware_93d (11.75); frozen V5 remains runtime default."
+    },
+    "verification_and_evaluation_rigor": {
+      "level": "L5_AUDIT_GRADE",
+      "evidence": "100% all-plan L0-L4 + Scene3D + oracle replay, unbiased all-attempt & common-paired accounting, 140 zero-overlap fresh cases, full geometry pytest + zero test_04c deselection."
+    }
+  }
+}
