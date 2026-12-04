@@ -2997,6 +2997,20 @@ SEARCH_ENGINES: dict[str, dict[str, Any]] = {
         "preserve_multigoal_focus_across_plans": True,
         "enable_lazy_pending_closure": True,
     },
+    "optimized-s2-deep-prereq-certified": {
+        "resource_guard": "structural",
+        "reuse_operator_results": True,
+        "skip_duplicate_plan_verification": True,
+        "prune_redundant_root_actions": True,
+        "enable_action_equivalence_pruning": True,
+        "enable_prerequisite_intelligence": True,
+        "enable_advanced_compositions": True,
+        "enable_dependency_aware_heuristic": True,
+        "enable_multigoal_prereq_sharing": True,
+        "preserve_multigoal_focus_across_plans": True,
+        "enable_lazy_pending_closure": True,
+        "enable_certified_early_rejection": True,
+    },
     "legacy-r1": {"resource_guard": "structural"},  # rollback without operator reuse, still concurrency-safe
     "legacy": {},  # R0 tracemalloc: process-global, BLIND under concurrent searches — single-request debugging only
 }
@@ -3109,6 +3123,8 @@ _ENGINE_RESET = {
     "enable_lazy_pending_closure": False,
     "enable_method_novelty_continuation": False,
     "enable_certified_early_rejection": False,
+    "enable_action_equivalence_pruning": False,
+    "enable_partial_order_reduction": False,
 }
 
 

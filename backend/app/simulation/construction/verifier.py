@@ -652,6 +652,7 @@ def verify_full_proof_and_scene(
                         tuple(
                             (
                                 slot,
+                                verified_objects[oid].object_kind,
                                 verified_objects[oid].canonical_geom_key,
                                 _canon_exact_fingerprint(verified_objects[oid].exact_value),
                                 verified_objects[oid].origin,

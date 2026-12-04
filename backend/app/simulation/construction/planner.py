@@ -102,6 +102,8 @@ class SearchBudget:
     enable_lazy_pending_closure: bool = False
     enable_method_novelty_continuation: bool = False
     enable_certified_early_rejection: bool = False
+    enable_action_equivalence_pruning: bool = False
+    enable_partial_order_reduction: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         out = {
@@ -132,6 +134,8 @@ class SearchBudget:
             "enable_lazy_pending_closure",
             "enable_method_novelty_continuation",
             "enable_certified_early_rejection",
+            "enable_action_equivalence_pruning",
+            "enable_partial_order_reduction",
         ):
             if getattr(self, k) != getattr(legacy, k):
                 out[k] = getattr(self, k)
@@ -922,6 +926,92 @@ def _partition_given_only_deferred_pending(
     given_only = tuple(dp for dp in deferred_pending if getattr(dp, "req_id", None) in given_ids)
     search_dep = tuple(dp for dp in deferred_pending if getattr(dp, "req_id", None) not in given_ids)
     return given_only, search_dep
+
+
+_COMMUTATIVE_SLOT_GROUPS: dict[str, tuple[tuple[str, ...], ...]] = {
+    "op.connect_segment": (("a", "b"),),
+    "op.line_through_points": (("a", "b"),),
+    "op.midpoint_segment": (("a", "b"),),
+    "op.intersect_coplanar_lines": (("line1", "line2"),),
+    "op.intersect_planes": (("plane1", "plane2"),),
+    "op.common_perpendicular_skew_lines": (("line1", "line2"),),
+    "op.plane_through_three_points": (("a", "b", "c"),),
+    "op.plane_through_point_parallel_two_lines": (("line1", "line2"),),
+    "op.deduce_line_perp_plane_two_lines": (("planar_line1", "planar_line2"),),
+    "op.triangle_centroid": (("a", "b", "c"),),
+    "op.triangle_circumcenter": (("a", "b", "c"),),
+    "op.triangle_orthocenter": (("a", "b", "c"),),
+}
+_POR_INDEPENDENT_OPS: frozenset[str] = frozenset({
+    "op.connect_segment",
+    "op.line_through_points",
+    "op.midpoint_segment",
+    "op.triangle_centroid",
+})
+
+
+def _action_equivalence_key(state: PlannerSearchState, cand: dict[str, Any]) -> tuple[Any, ...]:
+    """Sound canonical key collapsing strictly commutative/aliased sibling actions with identical provenance."""
+    op_id = str(cand["operator_id"])
+    raw_in = cand.get("inputs") or {}
+    resolved: dict[str, str] = {}
+    for k, v in raw_in.items():
+        if isinstance(v, str):
+            oid = state.resolve_alias(v)
+            obj = state.objects.get(oid)
+            resolved[str(k)] = obj.canonical_geom_key if obj is not None else oid
+        else:
+            resolved[str(k)] = repr(v)
+
+    grouped_slots: set[str] = set()
+    norm_items: list[tuple[Any, Any]] = []
+    for grp in _COMMUTATIVE_SLOT_GROUPS.get(op_id, ()):
+        if all(s in resolved for s in grp):
+            grouped_slots.update(grp)
+            norm_items.append((("GROUP", grp), tuple(sorted(resolved[s] for s in grp))))
+    for k, val in sorted(resolved.items()):
+        if k not in grouped_slots:
+            norm_items.append((k, val))
+    params = tuple(sorted((str(k), repr(v)) for k, v in (cand.get("params") or {}).items()))
+    return (op_id, cand.get("pending_id"), cand.get("origin"), tuple(norm_items), params)
+
+
+def _should_prune_by_partial_order(state: PlannerSearchState, cand: dict[str, Any]) -> bool:
+    """Enforce canonical lexicographical ordering on strictly disjoint commutative construction steps."""
+    if state.pending or cand.get("pending_id") is not None or not state.nodes:
+        return False
+    last_nd = state.nodes[-1]
+    if last_nd.node_type != "CONSTRUCTION" or last_nd.producing_operation_id not in _POR_INDEPENDENT_OPS:
+        return False
+    cand_op = str(cand.get("operator_id") or "")
+    if cand_op not in _POR_INDEPENDENT_OPS:
+        return False
+    last_in_cks = tuple(
+        sorted(
+            state.objects[state.resolve_alias(oid)].canonical_geom_key
+            for oid in last_nd.input_object_ids
+            if state.resolve_alias(oid) in state.objects
+        )
+    )
+    last_out_cks = {
+        state.objects[oid].canonical_geom_key
+        for oid in last_nd.output_objects
+        if oid in state.objects
+    }
+    cand_in_cks = tuple(
+        sorted(
+            state.objects[state.resolve_alias(v)].canonical_geom_key
+            if isinstance(v, str) and state.resolve_alias(v) in state.objects
+            else str(v)
+            for v in (cand.get("inputs") or {}).values()
+        )
+    )
+    if not last_in_cks or not cand_in_cks:
+        return False
+    cand_set = set(cand_in_cks)
+    if not cand_set.isdisjoint(set(last_in_cks) | last_out_cks):
+        return False
+    return (cand_op, cand_in_cks) < (str(last_nd.producing_operation_id), last_in_cks)
 
 
 def _certify_depth0_algebraic_impossibility(
@@ -2773,6 +2863,8 @@ class DynamicConstructionPlanner:
             op_cache = shared_op_cache if shared_op_cache is not None else {}
         ver_cache: VerificationReplayCache | None = VerificationReplayCache() if cfg.reuse_verified_proof_fragments else None
         dup_verify_skipped = 0
+        action_equiv_pruned_count = 0
+        partial_order_pruned_count = 0
         guidance_rekeyed = False
         active_guide = policy_guide
         stage_switched_to_b = False
@@ -2866,6 +2958,8 @@ class DynamicConstructionPlanner:
                 **({"operator_cache": {"hits": op_cache.get("__hits__", 0), "misses": op_cache.get("__misses__", 0)}} if op_cache is not None else {}),
                 **({"verification_cache": {"hits": ver_cache.hits, "misses": ver_cache.misses, "evictions": ver_cache.evictions, "entries": len(ver_cache.entries), "max_entries": ver_cache.max_entries}} if ver_cache is not None else {}),
                 **({"duplicate_plan_verifications_skipped": dup_verify_skipped} if cfg.skip_duplicate_plan_verification else {}),
+                **({"action_equivalence_pruned": action_equiv_pruned_count} if cfg.enable_action_equivalence_pruning else {}),
+                **({"partial_order_pruned": partial_order_pruned_count} if cfg.enable_partial_order_reduction else {}),
                 **({"certified_early_rejection": True} if certified_early_rejection else {}),
                 **(
                     {
@@ -3438,10 +3532,18 @@ class DynamicConstructionPlanner:
                         cand["shared_multi_goal"] = True
                     if focus_single_unmet and primary_goal_idx is not None and g_i != primary_goal_idx and not is_shared:
                         continue
-                    if ck not in seen_cand_keys:
-                        seen_cand_keys.add(ck)
+                    eff_ck = ck
+                    if cfg.enable_action_equivalence_pruning:
+                        eff_ck = _action_equivalence_key(cur, cand)
+                    if cfg.enable_partial_order_reduction and _should_prune_by_partial_order(cur, cand):
+                        partial_order_pruned_count += 1
+                        continue
+                    if eff_ck not in seen_cand_keys:
+                        seen_cand_keys.add(eff_ck)
                         cand["goal_kind"] = ag.goal_kind
                         cands.append(cand)
+                    elif cfg.enable_action_equivalence_pruning and eff_ck != ck:
+                        action_equiv_pruned_count += 1
             if cfg.enable_prerequisite_intelligence and policy_guide is None and len(cands) > 1:
                 pplan = build_prerequisite_plan_for_goals(cur, active_goals)
                 if pplan.is_acyclic:

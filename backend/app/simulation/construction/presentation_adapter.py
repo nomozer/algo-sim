@@ -766,6 +766,14 @@ def _method_theorem_family(proof_graph: ConstructionProofGraph) -> str:
         return "skew_parallel_plane_transfer"
     if "op.deduce_parallel_line_plane_transfer" in ops:
         return "parallel_line_plane_transfer"
+    if "op.circumscribed_sphere_cone" in ops:
+        return "circumscribed_sphere_cone_axis"
+    if "op.inscribed_sphere_polyhedron" in ops:
+        return "inscribed_sphere_incenter"
+    if "op.derive_cone_subsolid_from_section" in ops:
+        return "cone_homothetic_subsolid"
+    if "op.curved_solid_plane_section" in ops:
+        return "curved_solid_plane_section"
     if "op.plane_through_point_parallel_plane" in ops and "op.project_point_to_plane" in ops:
         return "parallel_plane_height_transfer"
     if "op.deduce_planar_perp_from_perp_plane" in ops:
@@ -1122,6 +1130,14 @@ def _infer_plan_method_label(
         ctx_in = (nd.geometry_context or {}).get("inputs") or {}
         pt = sym(ctx_in.get("point") or "")
         base_lbl = f"Chuyển khoảng cách qua đường song song tại {pt}" if pt else "Chuyển khoảng cách qua đường song song"
+    elif "op.circumscribed_sphere_cone" in ops:
+        base_lbl = "Trục hình nón & mặt cầu ngoại tiếp"
+    elif "op.inscribed_sphere_polyhedron" in ops:
+        base_lbl = "Tâm cách đều các mặt & mặt cầu nội tiếp"
+    elif "op.derive_cone_subsolid_from_section" in ops:
+        base_lbl = "Thiết diện song song đáy & khối nón đồng dạng"
+    elif "op.curved_solid_plane_section" in ops:
+        base_lbl = "Mặt phẳng cắt & thiết diện khối tròn xoay"
     elif "op.plane_through_point_parallel_plane" in ops:
         base_lbl = "Mặt phẳng song song phụ"
     elif "op.construct_dihedral_linear_angle" in ops:
