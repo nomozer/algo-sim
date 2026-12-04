@@ -1,0 +1,153 @@
+[
+  {
+    "case_id": "SYNC_H01",
+    "family": "tetrahedron_two_metrics",
+    "problem_text": "Cho tứ diện đều PQRT có cạnh bằng 9a. Tính thể tích khối tứ diện PQRT và diện tích tam giác PQR.",
+    "expected_outcome": "SERVED",
+    "expected_oracles": [
+      "243a³√2/4",
+      "81a²√3/4"
+    ],
+    "oracle_derivation": "Base area √3·9²/4 and height 9√(2/3), so V=243√2/4 in a³.",
+    "stratum": "p5_internal_holdout_regression"
+  },
+  {
+    "case_id": "SYNC_H02",
+    "family": "cylinder_axial_and_total_area",
+    "problem_text": "Cho hình trụ (X) có bán kính đáy bằng 7a và chiều cao bằng 3a. Tính diện tích toàn phần của hình trụ (X).",
+    "expected_outcome": "SERVED",
+    "expected_oracles": [
+      "140πa²"
+    ],
+    "oracle_derivation": "2π·7·(7+3) in a².",
+    "stratum": "p5_internal_holdout_regression"
+  },
+  {
+    "case_id": "SYNC_H03",
+    "family": "cuboid_line_plane_distance",
+    "problem_text": "Cho hình hộp chữ nhật EFGH.E'F'G'H' có EF = 11a, EH = 7a, EE' = 5a. Tính khoảng cách từ F' đến mặt phẳng (EHH').",
+    "expected_outcome": "SERVED",
+    "expected_oracles": [
+      "11a"
+    ],
+    "oracle_derivation": "F'E' is parallel and equal to FE, normal to the face EHH'E'.",
+    "stratum": "p5_internal_holdout_regression"
+  },
+  {
+    "case_id": "SYNC_H04",
+    "family": "cone_axial_section_area",
+    "problem_text": "Cho hình nón (Q) có bán kính đáy bằng 8a và chiều cao bằng 9a. Tính diện tích thiết diện qua trục của hình nón (Q).",
+    "expected_outcome": "SERVED",
+    "expected_oracles": [
+      "72a²"
+    ],
+    "oracle_derivation": "Triangle with base 16a and altitude 9a.",
+    "stratum": "p5_internal_holdout_regression"
+  },
+  {
+    "case_id": "SYNC_H05",
+    "family": "unnamed_sphere_contract",
+    "problem_text": "Cho một mặt cầu có bán kính bằng 11a. Tính diện tích của mặt cầu này.",
+    "expected_outcome": "REFUSED",
+    "expected_refusal_category": "capability_gap",
+    "stratum": "p5_internal_holdout_regression"
+  },
+  {
+    "case_id": "SYNC_H06",
+    "family": "standalone_frustum_contract",
+    "problem_text": "Một hình nón cụt có bán kính hai đáy lần lượt bằng 7a và 2a, chiều cao bằng 9a. Tính thể tích của hình nón cụt.",
+    "expected_outcome": "REFUSED",
+    "expected_refusal_category": "capability_gap",
+    "stratum": "p5_internal_holdout_regression"
+  },
+  {
+    "case_id": "SYNC_H07",
+    "family": "contradictory_edge",
+    "problem_text": "Cho hình lập phương EFGH.E'F'G'H' có cạnh bằng 7a. Biết EF = 8a. Tính thể tích hình lập phương.",
+    "expected_outcome": "REFUSED",
+    "expected_refusal_category": "geometry_generation_failed",
+    "stratum": "p5_internal_holdout_regression"
+  },
+  {
+    "case_id": "SYNC_H08",
+    "family": "undefined_section_plane",
+    "problem_text": "Cho hình lập phương KLMN.K'L'M'N' cạnh bằng 7a. Dựng thiết diện của hình lập phương cắt bởi mặt phẳng (U).",
+    "expected_outcome": "REFUSED",
+    "expected_refusal_category": "insufficient_specification",
+    "stratum": "p5_internal_holdout_regression"
+  },
+  {
+    "case_id": "P6_DESC_1",
+    "problem_text": "Cho hình chóp S.ABCD. Đáy ABCD là hình vuông cạnh 1. SA vuông góc với (ABCD). SA = 3. Gọi M là điểm thuộc cạnh SA sao cho SM = 2MA. Tính diện tích tam giác tạo bởi trung điểm của MC và hai điểm A, B.",
+    "expected_outcome": "SERVED",
+    "stratum": "p6_described_triangle",
+    "expected_oracles": [
+      "√2/4"
+    ]
+  },
+  {
+    "case_id": "P6_DESC_2",
+    "problem_text": "Cho hình chóp T.KLMN có đáy KLMN là hình vuông cạnh 4a, TK vuông góc với (KLMN) và TK = 6a. Tính diện tích của tam giác có ba đỉnh là hai điểm K và L và trung điểm của TM.",
+    "expected_outcome": "SERVED",
+    "stratum": "p6_described_triangle",
+    "expected_oracles": [
+      "2a²√13"
+    ]
+  },
+  {
+    "case_id": "P6_AXIAL_1",
+    "problem_text": "Cho hình nón (Q) có bán kính đáy bằng 8a và chiều cao bằng 9a. Mặt phẳng (P) qua trục của hình nón cắt hình nón theo một tam giác.",
+    "expected_outcome": "SERVED",
+    "stratum": "p6_axial_declaration",
+    "expected_oracles": []
+  },
+  {
+    "case_id": "P6_AXIAL_2",
+    "problem_text": "Cho hình trụ (X) có bán kính đáy bằng 3a và chiều cao bằng 7a. Mặt phẳng (R) đi qua trục của hình trụ cắt hình trụ theo một hình chữ nhật.",
+    "expected_outcome": "SERVED",
+    "stratum": "p6_axial_declaration",
+    "expected_oracles": []
+  },
+  {
+    "case_id": "P6_FORWARD_PLANE",
+    "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4a, SA vuông góc với (ABCD) và SA = 6a. Dựng thiết diện của hình chóp cắt bởi (P). Mặt phẳng (P) đi qua A, B và trung điểm của SC.",
+    "expected_outcome": "SERVED",
+    "stratum": "p6_forward_declared_plane",
+    "expected_oracles": []
+  },
+  {
+    "case_id": "P6_AXIAL_NEG_1",
+    "problem_text": "Cho hình nón (Q) có bán kính đáy bằng 8a và chiều cao bằng 9a. Mặt phẳng (P) qua trục của hình nón cắt hình nón theo một hình chữ nhật.",
+    "expected_outcome": "REFUSED",
+    "stratum": "p6_axial_negative",
+    "expected_oracles": null
+  },
+  {
+    "case_id": "P6_AXIAL_NEG_2",
+    "problem_text": "Cho hình nón (Q) có bán kính đáy bằng 8a và chiều cao bằng 9a. Nếu mặt phẳng (P) qua trục của hình nón cắt hình nón theo một tam giác thì dựng thiết diện.",
+    "expected_outcome": "REFUSED",
+    "stratum": "p6_axial_negative",
+    "expected_oracles": null
+  },
+  {
+    "case_id": "P6_AXIAL_NEG_3",
+    "problem_text": "Cho hình nón (Q) có bán kính đáy bằng 8a và chiều cao bằng 9a. Mặt phẳng (P) qua trục của hình nón cắt hình nón theo một tam giác. Tính diện tích thiết diện khác.",
+    "expected_outcome": "REFUSED",
+    "stratum": "p6_axial_negative",
+    "expected_oracles": null
+  },
+  {
+    "case_id": "P6_INLINE_SECTION",
+    "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4a, SA vuông góc với (ABCD) và SA = 6a. Dựng thiết diện của hình chóp qua A, B và trung điểm của SC.",
+    "expected_outcome": "SERVED",
+    "stratum": "p6_c5_inline_section",
+    "expected_oracles": null
+  },
+  {
+    "case_id": "P6_EXPLICIT_AXIAL",
+    "problem_text": "Cho hình trụ (X) có bán kính đáy bằng 3a và chiều cao bằng 7a. Mặt phẳng (R) đi qua trục của hình trụ cắt hình trụ theo một hình chữ nhật. Dựng thiết diện.",
+    "expected_outcome": "SERVED",
+    "stratum": "p6_c5_explicit_axial",
+    "expected_oracles": null
+  }
+]

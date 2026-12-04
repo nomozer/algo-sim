@@ -1,0 +1,29 @@
+{
+  "dataset_sha256": "d1bac319fa81cc526cf6bc2c527b759ea6b3b1e67d4ce0d6d8f36107a1852992",
+  "scorer_sha256": "f7848333bbbb74ff89919618fbac5c4e119f55c85874e41cdff34b0365141eb5",
+  "inherited_scorer_sha256": "d79eeed60e09bd81ea4f57e7a750dcd347f04cd2ca0dbc96a693a2cba8d27b9f",
+  "effective_settings": {
+    "config_layer": "repository_default_or_env",
+    "ss1_dev_baseline_active": false,
+    "ss1_dev_preset": "",
+    "b1_closure": true,
+    "p2_closure": true,
+    "p3_expansion": true,
+    "runtime_profile": "p4",
+    "recovery_mode": "same_model_bounded",
+    "ctx_size_override": "",
+    "effective_default_ctx_size": 1536,
+    "grammar_mode": "gbnf",
+    "wire_format": "compact_tuple_v10",
+    "compact_wire_format": "compact_tuple_v10",
+    "experimental_id": "",
+    "model_key": "qwen3-0.6b-axo-v10r-q4_k_m",
+    "model_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+    "model_override_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844"
+  },
+  "candidate": "205c607323bb030a0e85c2e286c8dfd9ebcdf9a8",
+  "candidate_fingerprint": "f4ea2a975258cad2f8de2884c6ed2384620f010538addb58e70f22f6d68c49be",
+  "baseline": "73707f435dad6bc04044c787e9389f2b51d9993d",
+  "baseline_fingerprint": "3185717f5235a05bf29c18b9373458c778d9cb752170383e453adbf806751068",
+  "protocol": "Paired scoring with fixed gold. Strict = status + verified grounding + requested scene witnesses + exact answer oracle where applicable, or expected refusal category. The initial scorer was corrected symmetrically for the cylinder plane basis and Route D scale metadata without changing the app subjects or gold labels."
+}

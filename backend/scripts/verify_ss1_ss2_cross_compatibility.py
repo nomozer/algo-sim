@@ -8,8 +8,7 @@ Runs in two strictly isolated stages:
    `Source Gate -> Registry -> Exact Kernel -> Model 2 / Dynamic Construction Planner -> Scene3D`
    under `optimized` (`v5_shipped`), `optimized-prereq`, and `optimized-deep-prereq`.
 
-Asserts zero mutations to the SS2 worktree before & after and separates SS1 vs SS2 vs integration
-boundaries honestly, without touching `backend/app/simulation/**` or SS2.
+Reads SS2 through Git and runs the extracted snapshot in a temporary directory.
 """
 from __future__ import annotations
 
@@ -152,8 +151,9 @@ def _build_cross_compat_cases() -> list[dict[str, Any]]:
 
 
 _SS2_WORKER_CODE = r'''
-import json, os, sys
+import hashlib, json, os, sys
 from pathlib import Path
+from unittest.mock import patch
 
 os.environ["ALGOSIM_DISABLE_DOTENV"] = "1"
 os.environ["ALLOW_LIVE_AI"] = "0"
@@ -167,11 +167,20 @@ if ss2_be not in sys.path:
     sys.path.insert(0, ss2_be)
 
 from app.ai import adapter4_route as A4
-from app.simulation.construction import policy as P, model2_advisor as M2A
+from app.simulation.construction import integration as construction, policy as P, model2_advisor as M2A
 from app.simulation.construction.bridge import bridge_verified_facts_to_construction_input
+from app.simulation.geometry_functions.construction_continuity import validate_construction_continuity
 
 req = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
 results = {}
+hook = construction.verified_construction_for_served_result
+hook_results = []
+
+def trace_hook(*args, **kwargs):
+    report = hook(*args, **kwargs)
+    hook_results.append(report)
+    return report
+
 for eng in req["engines"]:
     os.environ["AXO_CONSTRUCTION_SEARCH_ENGINE"] = eng
     eng_rows = []
@@ -189,9 +198,12 @@ for eng in req["engines"]:
             problem_text=payload.get("problem_text") or item["problem_text"],
             raw_facts_payload=payload,
         )
-        r = A4.run_typed_fact_next_v2_route(payload)
+        hook_results.clear()
+        with patch.object(construction, "verified_construction_for_served_result", trace_hook):
+            r = A4.run_typed_fact_next_v2_route(payload)
         rd = r.route_d or {}
         dc = (r.details or {}).get("dynamic_construction") or {}
+        hook_result = hook_results[0] if len(hook_results) == 1 else {}
         dc_inner = dc.get("dynamic_construction") or {}
         objects = (r.scene3d or {}).get("objects") or []
         ids = {obj.get("id") for obj in objects}
@@ -199,21 +211,30 @@ for eng in req["engines"]:
             obj.get("type") and set(obj.get("depends") or ()) <= ids for obj in objects
         ))
         cont_steps = len(((r.scene3d or {}).get("formation") or {}).get("steps") or ())
-        m2_tel = ((dc_inner.get("telemetry") or {}).get("model2_policy") if isinstance(dc_inner, dict) else None)
+        plans = dc.get("alternative_plans") or []
+        scene = r.scene3d or {}
         eng_rows.append({
             "case_id": item["case_id"],
             "bridge_accepted": bool(br.accepted),
+            "bridge_source_gate_status": br.source_gate_status,
+            "bridge_has_frame": br.frame is not None,
             "bridge_reason_code": getattr(br, "reason_code", None) or getattr(br, "source_gate_code", None),
             "bridge_unsupported_goals": [g.goal_kind for g in (br.goal_specs or ()) if g.goal_kind == "unsupported_goal"],
             "bridge_goal_kinds": [g.goal_kind for g in (br.goal_specs or ())],
+            "bridge_goal_specs": [g.to_dict() for g in (br.goal_specs or ())],
             "ss2_kernel_status": r.status,
             "ss2_kernel_code": (rd.get("refusal") or {}).get("code") or getattr(r, "code", None),
             "ss2_answers": rd.get("answers"),
             "dc_status": dc.get("status") or ("NOT_SERVED" if r.status != "SERVED" else "ABSENT"),
-            "dc_reason_code": dc.get("reason_code"),
-            "dc_plans_count": dc_inner.get("plans_count") or len(dc.get("alternative_plans") or []),
+            "dc_hook_status": hook_result.get("status"),
+            "dc_reason_code": dc.get("reason_code") or hook_result.get("reason_code"),
+            "dc_comparator_reason": hook_result.get("comparator_reason"),
+            "dc_plans_count": dc_inner.get("plans_count") or len(plans),
+            "dc_proof_graph_id": dc_inner.get("proof_graph_id"),
             "dc_answer_agreement": dc_inner.get("answer_agreement"),
             "scene3d_valid": scene_ok,
+            "scene_objects_sha256": hashlib.sha256(json.dumps(objects, ensure_ascii=False, sort_keys=True).encode()).hexdigest() if objects else None,
+            "formation_continuity_issue_codes": sorted({issue["code"] for issue in validate_construction_continuity(scene)}) if scene else None,
             "formation_steps_count": cont_steps,
             "search_engine": eng,
         })
@@ -225,6 +246,8 @@ meta = {
     "advisor_mode": M2A.resolve_model2_advisor_mode(None),
     "trained_policy_cache_identity": P.trained_policy_cache_identity(),
     "supported_goal_kinds_count": len(P.SUPPORTED_GOAL_KINDS) if hasattr(P, "SUPPORTED_GOAL_KINDS") else None,
+    "operator_contract_v2": P.operator_contract_hash_v2(),
+    "goal_kinds": sorted(getattr(P, "SUPPORTED_GOAL_KINDS", ())),
 }
 print(json.dumps({"meta": meta, "results": results}, ensure_ascii=False))
 '''
@@ -239,16 +262,16 @@ def _classify_unattached_root_cause(ss2_row: dict[str, Any]) -> str:
     if not ss2_row.get("bridge_accepted"):
         if "CURVED" in rc or "FRUSTUM" in rc or "RATIO" in rc or "MULTI" in rc or "SEGMENT" in rc or "PRISM" in rc:
             return "MISSING_REPRESENTATION"
-        return "MISSING_ATTACHMENT"
+        return "BRIDGE_REJECTED" if rc else "DOWNSTREAM_CAUSE_UNRESOLVED"
     if "unsupported_goal" in gk:
-        return "MISSING_OPERATOR"
+        return "UNSUPPORTED_BRIDGE_GOAL"
     if "INSUFFICIENT" in rc or "BUDGET" in rc or "DEAD_END" in rc or "NO_PLAN" in rc or "PREREQ" in rc:
         return "MISSING_PLANNER_RULE"
     if "SCENE" in rc or "CONTINUITY" in rc:
         return "SCENE3D_LIMITATION"
     if "UNSUPPORTED" in rc:
         return "UNSUPPORTED_CONSTRUCTION"
-    return "MISSING_OPERATOR" if any(k in ("inscribed_sphere_volume", "solid_volume", "length_ratio", "volume_ratio", "residual_volume") for k in gk) or not gk else "MISSING_ATTACHMENT"
+    return "DOWNSTREAM_CAUSE_UNRESOLVED"
 
 
 def main() -> int:
@@ -257,6 +280,7 @@ def main() -> int:
     parser.add_argument("--inputs", type=Path, help="JSON list of raw cases to evaluate instead of the default probes")
     parser.add_argument("--output", type=Path, default=OUT_JSON)
     parser.add_argument("--runtime-dir", type=Path)
+    parser.add_argument("--optimized-only", action="store_true", help="Evaluate only the shipped search engine")
     args = parser.parse_args()
     if args.output.exists():
         parser.error("Choose a new output path to preserve existing evidence.")
@@ -334,6 +358,7 @@ def main() -> int:
                 payload_origin = "separate_slm_extraction" if payload is not None else None
             # Always run SS1 Exact Kernel directly on the SS1 payload so answer agreement is strictly comparable
             ss1_k = A4.run_typed_fact_next_v2_route(payload) if payload else None
+            objects = ((ss1_k.scene3d or {}).get("objects") or []) if ss1_k else []
             stage1_items.append({
                 "case_id": c["case_id"],
                 "stratum": c.get("stratum"),
@@ -348,6 +373,8 @@ def main() -> int:
                 "ss1_kernel_status": ss1_k.status if ss1_k else "NO_PAYLOAD",
                 "ss1_kernel_answers": (ss1_k.route_d or {}).get("answers") if ss1_k else None,
                 "ss1_scene3d_emitted": bool(ss1_k and ss1_k.scene3d),
+                "ss1_scene_objects_sha256": hashlib.sha256(json.dumps(objects, ensure_ascii=False, sort_keys=True).encode()).hexdigest() if objects else None,
+                "ss1_payload_sha256": hashlib.sha256(json.dumps(payload, ensure_ascii=False, sort_keys=True).encode()).hexdigest() if payload else None,
                 "ss1_payload_origin": payload_origin,
                 "ss1_payload": payload,
             })
@@ -366,6 +393,8 @@ def main() -> int:
     ]
     if args.inputs:
         engines.append("optimized-deep-prereq-certified")
+    if args.optimized_only:
+        engines = ["optimized"]
     sub_env = dict(os.environ)
     sub_env["PYTHONDONTWRITEBYTECODE"] = "1"
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
@@ -391,8 +420,10 @@ def main() -> int:
             capture_output=True,
             encoding="utf-8",
             env=sub_env,
-            check=True,
         )
+        if sp.returncode:
+            lines = sp.stderr.strip().splitlines()
+            raise RuntimeError(f"SS2 verification worker failed: {_redact(lines[-1]) if lines else sp.returncode}")
     ss2_out = json.loads([ln for ln in sp.stdout.splitlines() if ln.strip().startswith("{")][-1])
 
     # Summarize cross-compatibility and classify all 14 unattached Phase 3 probes
@@ -419,19 +450,25 @@ def main() -> int:
             "dc_attached": dc_attached,
             "dc_answer_equivalent": dc_equiv,
             "scene3d_valid": scene_valid,
+            "identical_scene_objects": sum(
+                bool(r.get("scene_objects_sha256"))
+                and r["scene_objects_sha256"] == ss1_by_id[r["case_id"]]["ss1_scene_objects_sha256"]
+                for r in rows
+            ),
+            "formation_continuity_valid": sum(r.get("formation_continuity_issue_codes") == [] for r in rows),
         }
 
     # Detailed probe classification using `optimized-prereq` and `optimized`
     opt_by_id = {r["case_id"]: r for r in ss2_out["results"]["optimized"]}
-    prereq_by_id = {r["case_id"]: r for r in ss2_out["results"]["optimized-prereq"]}
-    deep_by_id = {r["case_id"]: r for r in ss2_out["results"]["optimized-deep-prereq"]}
+    prereq_by_id = {r["case_id"]: r for r in ss2_out["results"].get("optimized-prereq", [])}
+    deep_by_id = {r["case_id"]: r for r in ss2_out["results"].get("optimized-deep-prereq", [])}
 
     for cid in PHASE3_14_UNATTACHED_IDS:
         if cid not in opt_by_id:
             continue
         r_opt = opt_by_id[cid]
-        r_pre = prereq_by_id[cid]
-        r_deep = deep_by_id[cid]
+        r_pre = prereq_by_id.get(cid, {"dc_status": "NOT_EVALUATED"})
+        r_deep = deep_by_id.get(cid, {"dc_status": "NOT_EVALUATED"})
         phase3_14_classification.append({
             "cap_id": cid,
             "ss1_status": ss1_by_id[cid]["ss1_routed_status"],

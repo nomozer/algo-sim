@@ -1,0 +1,367 @@
+{
+  "schema_version": "ss1-internal-construction-evaluation/1",
+  "scope": "SS1-authored internal diagnostics, not H-1; math and scene witnesses fixed before comparison; construction eligibility requires an explicit witness",
+  "cases": [
+    {
+      "case_id": "CS01",
+      "family": "pyramid_face_intersection",
+      "goal_category": "construction",
+      "problem_text": "Cho hình chóp V.KLMN có đáy KLMN là hình chữ nhật, KL = 5a, KN = 7a, VK vuông góc với (KLMN) và VK = 8a. Dựng giao tuyến của hai mặt phẳng (VKL) và (VKN).",
+      "expected_outcome": "SERVED",
+      "expected_oracles": [],
+      "witnesses": [
+        {
+          "goal_kind": "construct_intersection_line",
+          "operands": {
+            "plane1": [
+              "V",
+              "K",
+              "L"
+            ],
+            "plane2": [
+              "V",
+              "K",
+              "N"
+            ]
+          }
+        }
+      ],
+      "oracle_derivation": "Hai mặt phẳng phân biệt cùng chứa V và K."
+    },
+    {
+      "case_id": "CS02",
+      "family": "symbolic_prism_oblique_cut",
+      "goal_category": "section",
+      "problem_text": "Cho lăng trụ đứng KLM.K'L'M' có đáy KLM là tam giác đều cạnh 8a và KK' = 10a. Dựng thiết diện của lăng trụ cắt bởi mặt phẳng (KLM').",
+      "expected_outcome": "SERVED",
+      "expected_oracles": [],
+      "witnesses": [
+        {
+          "goal_kind": "construct_section",
+          "operands": {
+            "plane": [
+              "K",
+              "L",
+              "M'"
+            ]
+          }
+        }
+      ],
+      "oracle_derivation": "Mặt phẳng qua hai đỉnh đáy dưới và đỉnh còn lại của đáy trên cắt lăng trụ thành tam giác."
+    },
+    {
+      "case_id": "CS03",
+      "family": "cone_axial_declaration",
+      "goal_category": "section",
+      "problem_text": "Cho hình nón (F) có bán kính đáy bằng 10a và chiều cao bằng 17a. Mặt phẳng (D) đi qua trục của hình nón cắt hình nón theo một tam giác.",
+      "expected_outcome": "SERVED",
+      "expected_oracles": [],
+      "witnesses": [
+        {
+          "goal_kind": "axial_polygon",
+          "operands": {
+            "kind": "cone",
+            "radius": 10,
+            "height": 17,
+            "plane": "(D)"
+          }
+        }
+      ],
+      "oracle_derivation": "Thiết diện chứa đỉnh nón và một đường kính đáy."
+    },
+    {
+      "case_id": "CS04",
+      "family": "cylinder_axial_declaration",
+      "goal_category": "section",
+      "problem_text": "Cho hình trụ (Y) có bán kính đáy bằng 6a và chiều cao bằng 10a. Mặt phẳng (L) đi qua trục của hình trụ cắt hình trụ theo một hình chữ nhật.",
+      "expected_outcome": "SERVED",
+      "expected_oracles": [],
+      "witnesses": [
+        {
+          "goal_kind": "axial_polygon",
+          "operands": {
+            "kind": "cylinder",
+            "radius": 6,
+            "height": 10,
+            "plane": "(L)"
+          }
+        }
+      ],
+      "oracle_derivation": "Hai đường kính ứng nhau và hai đường sinh tạo hình chữ nhật."
+    },
+    {
+      "case_id": "CS05",
+      "family": "nested_midpoint_plane_projection",
+      "goal_category": "mixed",
+      "problem_text": "Cho hình chóp V.KLMN có đáy KLMN là hình vuông cạnh 6a, VK vuông góc với (KLMN) và VK = 13a. Tính diện tích tam giác tạo bởi hình chiếu vuông góc của trung điểm của VM lên mặt phẳng (KLMN) và hai điểm K, L.",
+      "expected_outcome": "SERVED",
+      "expected_oracles": [
+        "9a²"
+      ],
+      "witnesses": [
+        {
+          "goal_kind": "described_triangle",
+          "operands": {
+            "segment": [
+              "V",
+              "M"
+            ],
+            "other_vertices": [
+              "K",
+              "L"
+            ],
+            "projection_plane": [
+              "K",
+              "L",
+              "M"
+            ]
+          }
+        }
+      ],
+      "oracle_derivation": "Hình chiếu của trung điểm lên đáy là tâm hình vuông, cách KL bằng 3a."
+    },
+    {
+      "case_id": "CS06",
+      "family": "ratio_then_unnamed_midpoint",
+      "goal_category": "mixed",
+      "problem_text": "Cho hình chóp T.KLMN. Đáy KLMN là hình vuông cạnh 6a. TK vuông góc với (KLMN). TK = 8a. Gọi E là điểm thuộc cạnh TK sao cho TE = 3EK. Tính diện tích tam giác có ba đỉnh là hai điểm K và L và trung điểm của EM.",
+      "expected_outcome": "SERVED",
+      "expected_oracles": [
+        "3a²√10"
+      ],
+      "witnesses": [
+        {
+          "goal_kind": "described_triangle",
+          "operands": {
+            "segment": [
+              "E",
+              "M"
+            ],
+            "other_vertices": [
+              "K",
+              "L"
+            ]
+          }
+        }
+      ],
+      "oracle_derivation": "EK=2a. Khoảng cách từ trung điểm EM đến KL bằng a√10."
+    },
+    {
+      "case_id": "CS07",
+      "family": "edge_auxiliary_target",
+      "goal_category": "auxiliary",
+      "problem_text": "Cho hình lập phương EFGH.E'F'G'H' cạnh bằng 12a. Gọi I là trung điểm của EF. Dựng điểm I.",
+      "expected_outcome": "SERVED",
+      "expected_oracles": [],
+      "witnesses": [
+        {
+          "goal_kind": "midpoint",
+          "operands": {
+            "point": "I",
+            "segment": [
+              "E",
+              "F"
+            ]
+          }
+        }
+      ],
+      "oracle_derivation": "Trung điểm I có vectơ vị trí bằng trung bình hai đầu mút."
+    },
+    {
+      "case_id": "CS08",
+      "family": "unnamed_base_projection",
+      "goal_category": "mixed",
+      "problem_text": "Cho hình chóp T.KLMN có đáy KLMN là hình chữ nhật, KL = 7a, KN = 4a, TK vuông góc với (KLMN) và TK = 12a. Tính độ dài đoạn thẳng nối hình chiếu vuông góc của L lên mặt phẳng (TKN) với M.",
+      "expected_outcome": "SERVED",
+      "expected_oracles": [
+        "a√65"
+      ],
+      "witnesses": [],
+      "oracle_derivation": "Hình chiếu của L là K. Độ dài KM bằng a√(49+16)."
+    },
+    {
+      "case_id": "CS09",
+      "family": "cuboid_similarity_plan",
+      "goal_category": "parametric",
+      "problem_text": "Cho hình lập phương IJKL.I'J'K'L'. Dựng giao tuyến của hai mặt phẳng (IJK) và (IJJ').",
+      "expected_outcome": "SERVED",
+      "expected_oracles": [],
+      "witnesses": [
+        {
+          "goal_kind": "construct_intersection_line",
+          "operands": {
+            "plane1": [
+              "I",
+              "J",
+              "K"
+            ],
+            "plane2": [
+              "I",
+              "J",
+              "J'"
+            ]
+          }
+        }
+      ],
+      "oracle_derivation": "Hai mặt phẳng phân biệt cắt nhau theo IJ ở mọi tỉ lệ."
+    },
+    {
+      "case_id": "CS10",
+      "family": "parallel_relation",
+      "goal_category": "relation",
+      "problem_text": "Cho hình lập phương PQRS.P'Q'R'S' có cạnh bằng 9a. Xác định vị trí tương đối của hai đường thẳng PQ và P'Q'.",
+      "expected_outcome": "SERVED",
+      "expected_oracles": [],
+      "witnesses": [
+        {
+          "goal_kind": "parallel_segments",
+          "operands": {
+            "segments": [
+              [
+                "P",
+                "Q"
+              ],
+              [
+                "P'",
+                "Q'"
+              ]
+            ]
+          }
+        }
+      ],
+      "oracle_derivation": "Hai cạnh thuộc các mặt đáy song song có vectơ cùng phương và giá rời nhau."
+    },
+    {
+      "case_id": "CS11",
+      "family": "named_sphere_two_measurements",
+      "goal_category": "measurement",
+      "problem_text": "Cho mặt cầu (M) có bán kính bằng 6a. Tính diện tích mặt cầu (M) và thể tích khối cầu (M).",
+      "expected_outcome": "SERVED",
+      "expected_oracles": [
+        "144πa²",
+        "288πa³"
+      ],
+      "witnesses": [],
+      "oracle_derivation": "S=4πr², V=4πr³/3."
+    },
+    {
+      "case_id": "CS12",
+      "family": "regular_tetrahedron_angle",
+      "goal_category": "measurement",
+      "problem_text": "Cho tứ diện đều KLMN có cạnh 14a. Tính góc giữa hai đường thẳng KL và MN.",
+      "expected_outcome": "SERVED",
+      "expected_oracles": [
+        "90°"
+      ],
+      "witnesses": [],
+      "oracle_derivation": "Hai cạnh đối của tứ diện đều trực giao."
+    },
+    {
+      "case_id": "CS13",
+      "family": "symbolic_box_external_sphere",
+      "goal_category": "measurement",
+      "problem_text": "Cho hình hộp chữ nhật PQRS.P'Q'R'S' có PQ = 4a, PS = 6a, PP' = 12a. Tính bán kính mặt cầu ngoại tiếp hình hộp chữ nhật.",
+      "expected_outcome": "SERVED",
+      "expected_oracles": [
+        "7a"
+      ],
+      "witnesses": [],
+      "oracle_derivation": "Đường chéo khối dài 14a."
+    },
+    {
+      "case_id": "CS14",
+      "family": "similarity_scale_undetermined_measurement",
+      "goal_category": "missing",
+      "problem_text": "Cho hình lập phương CDEF.C'D'E'F'. Tính thể tích khối lập phương CDEF.C'D'E'F'.",
+      "expected_outcome": "REFUSED",
+      "expected_refusal_category": "insufficient_specification",
+      "oracle_derivation": "Đồng dạng giữ topology và không cố định cạnh hay thể tích."
+    },
+    {
+      "case_id": "CS15",
+      "family": "multiple_unnamed_cylinders",
+      "goal_category": "unsupported",
+      "problem_text": "Cho hai hình trụ, một hình trụ bán kính 3a và chiều cao 7a, một hình trụ bán kính 4a và chiều cao 5a. Dựng thiết diện qua trục của hình trụ đó.",
+      "expected_outcome": "REFUSED",
+      "expected_refusal_category": "capability_gap",
+      "oracle_derivation": "Chưa có liên kết tham chiếu duy nhất, trước khi mở C1 còn có giới hạn hợp đồng."
+    },
+    {
+      "case_id": "CS16",
+      "family": "impossible_regular_pyramid",
+      "goal_category": "contradictory",
+      "problem_text": "Cho hình chóp tứ giác đều V.KLMN có cạnh đáy bằng 10a và cạnh bên bằng 3a. Tính thể tích khối chóp V.KLMN.",
+      "expected_outcome": "REFUSED",
+      "expected_refusal_category": "geometry_generation_failed",
+      "oracle_derivation": "Cạnh bên ngắn hơn nửa đường chéo đáy."
+    },
+    {
+      "case_id": "CS17",
+      "family": "independent_pyramid_frustum",
+      "goal_category": "unsupported",
+      "problem_text": "Cho hình chóp cụt đều có hai đáy là hai hình vuông cạnh 2a và 6a, chiều cao bằng 7a. Mô phỏng hình chóp cụt đều.",
+      "expected_outcome": "REFUSED",
+      "expected_refusal_category": "capability_gap",
+      "oracle_derivation": "Khối khả dựng nhưng hợp đồng public chưa có định danh và phép dựng chóp cụt độc lập."
+    },
+    {
+      "case_id": "CS18",
+      "family": "unresolved_plane_reference",
+      "goal_category": "ambiguity",
+      "problem_text": "Cho tứ diện đều PQRS cạnh 13a. Dựng thiết diện của tứ diện với mặt phẳng (Ω).",
+      "expected_outcome": "REFUSED",
+      "expected_refusal_category": "insufficient_specification",
+      "oracle_derivation": "Thiếu định nghĩa của mặt phẳng cắt."
+    },
+    {
+      "case_id": "CS19",
+      "family": "cone_vertex_angle_domain",
+      "goal_category": "unsupported",
+      "problem_text": "Cho hình nón (T) có bán kính đáy bằng 6a và góc ở đỉnh bằng 40°. Tính diện tích xung quanh của hình nón (T).",
+      "expected_outcome": "REFUSED",
+      "expected_refusal_category": "capability_gap",
+      "oracle_derivation": "Vai trò góc phải được giữ. Miền radical hiện hành chưa hỗ trợ góc này."
+    },
+    {
+      "case_id": "CS20",
+      "family": "mixed_cube_diagonal_section",
+      "goal_category": "mixed",
+      "problem_text": "Cho hình lập phương KLMN.K'L'M'N' cạnh bằng 8a. Dựng thiết diện của hình lập phương cắt bởi mặt phẳng (KMM'). Tính thể tích hình lập phương.",
+      "expected_outcome": "SERVED",
+      "expected_oracles": [
+        "512a³"
+      ],
+      "witnesses": [
+        {
+          "goal_kind": "construct_section",
+          "operands": {
+            "plane": [
+              "K",
+              "M",
+              "M'"
+            ]
+          }
+        }
+      ],
+      "oracle_derivation": "Mặt chéo KMM'K' là hình chữ nhật. Thể tích lập phương là (8a)^3."
+    },
+    {
+      "case_id": "CS21",
+      "family": "two_spheres_contact",
+      "goal_category": "unsupported",
+      "problem_text": "Cho hai mặt cầu (P) và (Q) bán kính lần lượt là 5a và 12a, tiếp xúc ngoài tại M. Dựng hai mặt cầu và điểm tiếp xúc.",
+      "expected_outcome": "REFUSED",
+      "expected_refusal_category": "capability_gap",
+      "oracle_derivation": "Khoảng cách hai tâm bằng 17a và M nằm trên đường nối tâm. C4 public chưa nhận quan hệ này."
+    },
+    {
+      "case_id": "CS22",
+      "family": "proof_only",
+      "goal_category": "unsupported",
+      "problem_text": "Chứng minh rằng tổng các góc của một tam giác phẳng bằng 180°.",
+      "expected_outcome": "REFUSED",
+      "expected_refusal_category": "out_of_scope",
+      "oracle_derivation": "Yêu cầu chứng minh hình học phẳng thuần túy."
+    }
+  ]
+}

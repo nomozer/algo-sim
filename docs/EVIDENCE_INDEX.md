@@ -1,3 +1,18 @@
+## WAVE_ID = AXO_SESSION1_MODEL1_CONSTRUCTION_SEMANTICS
+
+- `RUN_ID` = model1-construction-semantics
+- `REPORT` = docs/evaluation/geometry/runs/model1-construction-semantics/MODEL1_PHASE6_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/model1-construction-semantics
+- `START_BASE` = 73707f435dad6bc04044c787e9389f2b51d9993d
+- `CODE_COMMIT` = 205c607323bb030a0e85c2e286c8dfd9ebcdf9a8
+- `CLASSIFICATION` = SS1_DEVELOPMENT + SS2_IMMUTABLE_COMPATIBILITY_SNAPSHOT + CONSTRUCTION_WITNESS_INTERNAL_EVALUATION
+- `PRODUCT_CHANGE` = YES (described construction operands, declared axial sections, refusal metadata)
+- `MODEL_REQUEST_COUNT` = 0 external; AxoV10-R local
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = MODEL1_PHASE6_EXPERIMENT_RESULTS.json; MODEL1_PHASE6_COMPARISON.json; GEOMETRY_SEMANTIC_CAPABILITY_MATRIX.json; SS2_CAPABILITY_DELTA.json; SHARED_CONTRACT_IMPLEMENTATION_HANDOFF.md; run.json
+- `LIMITATIONS` = OWNER_REVIEW; shared contract and coordinated cache lock pending; independent H-1 and full L6 unmeasured
+
 ## WAVE_ID = AXO_SESSION1_MODEL1_CAPABILITY_SYNC
 
 - `RUN_ID` = model1-capability-sync
