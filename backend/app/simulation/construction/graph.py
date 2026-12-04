@@ -1003,33 +1003,28 @@ def _friendly_learner_text(
     op_id = node.producing_operation_id
 
     if node.node_type == "GOAL":
-        ans = ctx.get("answer")
-        if not ans and proof_graph is not None and out_objs:
-            qobj = proof_graph.objects.get(out_objs[0])
-            if qobj and isinstance(qobj.exact_value, dict):
-                ans = qobj.exact_value.get("text")
         goal_kind = str(ctx.get("goal_kind") or "")
-        safe_ans = (
-            ans
-            if isinstance(ans, str)
-            and ans.strip()
-            and not MACHINE_ID_RE.search(ans)
-            and not any(tok in ans for tok in ("ln(", "pt(", "pl(", "sec(", "sph(", "intersection_line:", "construct_section:"))
-            else None
-        )
+        # Product Mission & Output Policy (§3/§5/§6): student-facing step narration describes ONLY the geometric
+        # construction/measurement target to explore — NEVER embed final computed numerical answers in learner_text.
         if goal_kind == "construct_intersection_line":
             return "Xác nhận giao tuyến đã dựng nằm đồng thời trong cả hai mặt phẳng mục tiêu."
         if goal_kind == "construct_section":
             return "Xác nhận đa giác thiết diện khép kín đã dựng cắt đúng các mặt của khối đa diện."
         if goal_kind == "angle_plane_plane" and "plane1" in ctx.get("operands", {}):
-            return _normalize_vi_math_prose(f"Tính góc nhị diện cần tìm và kết luận giá trị: {safe_ans}" if safe_ans else "Tính và xác nhận giá trị góc nhị diện mục tiêu.")
+            return "Dựng cặp tia xác định góc nhị diện mục tiêu giữa hai mặt phẳng để học sinh tự quan sát và suy luận."
         if goal_kind == "angle_line_plane":
-            return _normalize_vi_math_prose(f"Tính góc giữa đường thẳng và mặt phẳng, kết luận giá trị: {safe_ans}" if safe_ans else "Tính và xác nhận giá trị góc đường-mặt.")
-        return _normalize_vi_math_prose(
-            f"Xác định giá trị đại lượng mục tiêu: {safe_ans}"
-            if safe_ans
-            else "Xác nhận hoàn thành mục tiêu hình học của đề bài."
-        )
+            return "Xác định hình chiếu và góc giữa đường thẳng với mặt phẳng mục tiêu trên mô hình."
+        if goal_kind in ("curved_solid_volume", "curved_solid_lateral_area", "curved_solid_surface_area"):
+            return "Xác nhận kích thước hình học của khối tròn xoay để tính đại lượng mục tiêu."
+        if goal_kind in ("curved_section_radius", "curved_section_area", "construct_curved_section"):
+            return "Hoàn thiện thiết diện mặt phẳng cắt khối tròn xoay để quan sát và suy luận đại lượng."
+        if goal_kind in ("curved_volume_ratio", "curved_residual_volume"):
+            return "Xác nhận khối nón nhỏ đồng dạng và phần hình học bị cắt để đối chiếu tỉ số và thể tích phần còn lại."
+        if goal_kind in ("curved_circumscribed_sphere_radius", "curved_circumscribed_sphere_surface_area", "curved_circumscribed_sphere_volume"):
+            return "Xác nhận tâm và bán kính mặt cầu ngoại tiếp hình nón trên trục đối xứng."
+        if goal_kind == "length_ratio":
+            return "Xác nhận hai đoạn thẳng trên mô hình để đối chiếu tỉ số độ dài."
+        return "Hoàn tất đối tượng và đại lượng hình học cần khảo sát theo mục tiêu của đề bài."
 
     def _safe_hint() -> str | None:
         raw_hint = node.scene3d_render_hints.get("learner_text")
@@ -1302,6 +1297,19 @@ def _friendly_learner_text(
         pl = inputs_dict.get("plane") or (in_ids[1] if len(in_ids) > 1 else "")
         return _normalize_vi_math_prose(f"Xác định thiết diện của mặt phẳng {sym(pl)} cắt khối tròn xoay hữu hạn.")
 
+    if op_id == "op.circumscribed_sphere_cone":
+        ctr = out_objs[0] if out_objs else ""
+        sph = out_objs[1] if len(out_objs) > 1 else ""
+        return _normalize_vi_math_prose(
+            f"Trên trục của hình nón, xác định tâm {sym(ctr)} và mặt cầu ngoại tiếp {sym(sph)} cách đều đỉnh và đường tròn đáy."
+        )
+
+    if op_id == "op.derive_cone_subsolid_from_section":
+        sub = out_objs[0] if out_objs else ""
+        return _normalize_vi_math_prose(
+            f"Từ đỉnh hình nón và đường tròn thiết diện song song đáy, xác định khối nón nhỏ đồng dạng {sym(sub)}."
+        )
+
     hinted = _safe_hint()
     if hinted:
         return hinted
@@ -1357,6 +1365,14 @@ def _downstream_purpose_clause(
                 return "để tính độ dài đoạn thẳng mục tiêu."
             if gk == "solid_volume":
                 return "để xác định chiều cao và tính thể tích khối đa diện."
+            if gk in ("curved_section_radius", "curved_section_area", "construct_curved_section"):
+                return "để xác định đường tròn hoặc đa giác thiết diện của khối tròn xoay."
+            if gk in ("curved_volume_ratio", "curved_residual_volume"):
+                return "để dẫn xuất khối nón nhỏ đồng dạng và so sánh thể tích."
+            if gk in ("curved_circumscribed_sphere_radius", "curved_circumscribed_sphere_surface_area", "curved_circumscribed_sphere_volume"):
+                return "để xác định mặt cầu ngoại tiếp hình nón."
+            if gk == "length_ratio":
+                return "để so sánh tỉ số hai đoạn thẳng mục tiêu."
         if cop == "op.plane_through_point_perp_line":
             return "để dựng mặt phẳng trung trực tìm tâm mặt cầu ngoại tiếp."
         if cop == "op.line_perp_plane_through_point":

@@ -202,11 +202,14 @@ def _scene_object_from_construction_obj(
         base["curved_kind"] = val.kind
         base["curved_part"] = val.kind
         base["anchor"] = vec3_to_rational_list(val.anchor)
-        base["apex_or_top"] = vec3_to_rational_list(val.apex_or_top)
+        base["apex_or_top"] = vec3_to_rational_list(val.apex_or_top) if val.apex_or_top is not None else None
         base["rim_point"] = None
         base["radius_sq"] = _fmt_frac(val.radius_sq)
-        with M.using(chart_metric):
-            base["height_sq"] = _fmt_frac(MS.distance_sq(val.anchor, val.apex_or_top))
+        if val.apex_or_top is not None:
+            with M.using(chart_metric):
+                base["height_sq"] = _fmt_frac(MS.distance_sq(val.anchor, val.apex_or_top))
+        else:
+            base["height_sq"] = _fmt_frac(val.height_sq or Fraction(0))
     elif obj.object_kind == "curved_section3" and isinstance(val, CurvedSectionWitness):
         base["solid_kind"] = val.solid_kind
         base["section_type"] = val.section_type
@@ -1303,3 +1306,124 @@ def compile_single_verified_plan_payload(
             "failure_code": rep.failure_code,
         },
     }
+
+
+def _extract_answer_leak_tokens(target_answers: dict[str, Any] | tuple[str, ...] | list[str]) -> tuple[str, ...]:
+    """Collect normalized non-trivial answer strings (skip single ASCII digits that commonly name vertices/planes)."""
+    vals: list[str] = []
+    if isinstance(target_answers, dict):
+        vals.extend(str(v) for v in target_answers.values() if v is not None)
+    else:
+        vals.extend(str(v) for v in target_answers if v is not None)
+    out: list[str] = []
+    for raw in vals:
+        s = raw.strip()
+        if not s:
+            continue
+        # Only skip bare single-digit integers (0..9) that collide with point/face numbering unless symbolic/radical/pi/fraction.
+        if len(s) == 1 and s.isdigit():
+            continue
+        out.append(s)
+    return tuple(dict.fromkeys(out))
+
+
+def validate_student_facing_no_answer_leakage(
+    proof_graph: ConstructionProofGraph,
+    pres_graph: PresentationStepGraph,
+    scene3d: dict[str, Any],
+    *,
+    target_answers: dict[str, Any] | tuple[str, ...] | list[str] = (),
+    method_label: str | None = None,
+    given_texts: tuple[str, ...] = (),
+) -> dict[str, Any]:
+    """Audit student-facing construction artifacts for final-answer or full-solution disclosure (§3/§5/§6).
+
+    Checks PresentationStep.learner_text, scene3d.events[*].{learner_text, explanation},
+    scene3d.formation.steps[*].learner_text, non-FINAL_RESULT object labels/roles/display_labels/tooltips,
+    and method_label. Any token that ALREADY appears verbatim in `given_texts` (a problem premise) is allowed.
+    """
+    issues: list[str] = []
+    given_blob = " ".join(given_texts or ())
+    ans_tokens = [
+        tok for tok in _extract_answer_leak_tokens(target_answers)
+        if not given_blob or tok not in given_blob
+    ]
+
+    # Disallowed solution/conclusion narration prefixes on GOAL/construction steps
+    solution_leak_re = re.compile(
+        r"(?:kết\s+luận\s+giá\s+trị\s*:|đáp\s+số\s*:|giá\s+trị\s+đại\s+lượng\s+mục\s+tiêu\s*:|vậy\s+giá\s+trị\s+cần\s+tìm\s+là|ta\s+tính\s+được\s+đáp\s+án)",
+        re.IGNORECASE | re.UNICODE,
+    )
+
+    def _scan_text(surface: str, text: Any) -> None:
+        if not isinstance(text, str) or not text:
+            return
+        if solution_leak_re.search(text):
+            issues.append(f"{surface} discloses solution phrasing: {text!r}")
+        for tok in ans_tokens:
+            if len(tok) <= 2 and tok.isalnum():
+                hit = bool(re.search(rf"(?<![0-9A-Za-zÀ-ỹ_]){re.escape(tok)}(?![0-9A-Za-zÀ-ỹ_/√²³π])", text))
+            else:
+                hit = tok in text
+            if hit:
+                issues.append(f"{surface} leaks target answer {tok!r}: {text!r}")
+
+    for st in pres_graph.steps:
+        _scan_text(f"presentation_step:{st.step_id}.learner_text", st.learner_text)
+
+    for ev in scene3d.get("events") or ():
+        sidx = ev.get("step_index")
+        _scan_text(f"scene3d.event[{sidx}].learner_text", ev.get("learner_text"))
+        _scan_text(f"scene3d.event[{sidx}].explanation", ev.get("explanation"))
+
+    for fst in (scene3d.get("formation") or {}).get("steps") or ():
+        _scan_text(f"scene3d.formation.step[{fst.get('step_index')}].learner_text", fst.get("learner_text"))
+
+    if method_label:
+        _scan_text("method_label", method_label)
+
+    # Identify FINAL_RESULT readout object IDs (allowed in `dapAnAn` wire compatibility until stripped by projection)
+    final_obj_ids = {
+        ev.get("object")
+        for ev in (scene3d.get("events") or ())
+        if ev.get("semantic_kind") == "FINAL_RESULT" and ev.get("object")
+    }
+    for obj in scene3d.get("objects") or ():
+        oid = str(obj.get("id") or "")
+        for field in ("label", "display_label", "role", "tooltip"):
+            _scan_text(f"scene3d.object[{oid}].{field}", obj.get(field))
+        if obj.get("type") == "quantity" and oid not in final_obj_ids and obj.get("origin") != "given":
+            _scan_text(f"scene3d.derived_quantity[{oid}].value", obj.get("value"))
+
+    return {
+        "schema_version": "student-facing-no-answer-audit/1",
+        "valid": len(issues) == 0,
+        "issue_count": len(issues),
+        "issues": issues,
+        "checked_answer_tokens": ans_tokens,
+    }
+
+
+def project_student_facing_construction_bundle(bundle: dict[str, Any]) -> dict[str, Any]:
+    """Return an opt-in student-safe copy of a multi-plan bundle with all computed target answers stripped from wire JSON."""
+    out = copy.deepcopy(bundle)
+    mv = out.get("multiplan_validation")
+    if isinstance(mv, dict):
+        if "unique_answer" in mv:
+            mv["answer_parity_verified"] = bool(mv.get("valid"))
+            mv.pop("unique_answer", None)
+    for pl in out.get("plans") or ():
+        pl.pop("answer", None)
+        pl.pop("answers", None)
+        sc = pl.get("scene3d")
+        if isinstance(sc, dict):
+            final_ids = {
+                ev.get("object")
+                for ev in (sc.get("events") or ())
+                if ev.get("semantic_kind") == "FINAL_RESULT" and ev.get("object")
+            }
+            for obj in sc.get("objects") or ():
+                if obj.get("id") in final_ids or (obj.get("type") == "quantity" and obj.get("origin") != "given"):
+                    obj.pop("value", None)
+                    obj.pop("exact", None)
+    return out

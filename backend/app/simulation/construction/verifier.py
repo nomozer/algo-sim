@@ -406,7 +406,7 @@ def _recompute_canonical_key(obj: ConstructionObject) -> str:
     if k == "circle3" and isinstance(val, Circle3Witness):
         return canonical_circle_key(val.center, val.radius_sq, val.normal)
     if k == "curved_solid3" and isinstance(val, CurvedSolidWitness):
-        return canonical_curved_solid_key(val.kind, val.anchor, val.apex_or_top, val.radius_sq)
+        return canonical_curved_solid_key(val.kind, val.anchor, val.apex_or_top, val.radius_sq, height_sq=val.height_sq)
     if k == "curved_section3" and isinstance(val, CurvedSectionWitness):
         return canonical_curved_section_key(val)
     return obj.canonical_geom_key
@@ -474,7 +474,10 @@ def _same_exact_value(a: Any, b: Any) -> bool:
     if isinstance(a, Circle3Witness) and isinstance(b, Circle3Witness):
         return canonical_circle_key(a.center, a.radius_sq, a.normal) == canonical_circle_key(b.center, b.radius_sq, b.normal)
     if isinstance(a, CurvedSolidWitness) and isinstance(b, CurvedSolidWitness):
-        return canonical_curved_solid_key(a.kind, a.anchor, a.apex_or_top, a.radius_sq) == canonical_curved_solid_key(b.kind, b.anchor, b.apex_or_top, b.radius_sq)
+        return (
+            canonical_curved_solid_key(a.kind, a.anchor, a.apex_or_top, a.radius_sq, height_sq=a.height_sq)
+            == canonical_curved_solid_key(b.kind, b.anchor, b.apex_or_top, b.radius_sq, height_sq=b.height_sq)
+        )
     if isinstance(a, CurvedSectionWitness) and isinstance(b, CurvedSectionWitness):
         return canonical_curved_section_key(a) == canonical_curved_section_key(b)
     return a == b
@@ -489,7 +492,7 @@ def verify_full_proof_and_scene(
     replay_cache: VerificationReplayCache | None = None,
 ) -> VerificationReport:
     """Execute independent L0–L4 audit over a complete `ConstructionProofGraph` (and optional `Scene3D`)."""
-    from .operators import OPERATOR_SPECS, GoalSpec, evaluate_goal_if_witnessed, execute_operator
+    from .operators import ALL_OPERATOR_SPECS, GoalSpec, evaluate_goal_if_witnessed, execute_operator
 
     ver_id = EXACT_VERIFIER_V2_VERSION if strict_node_replay else EXACT_VERIFIER_VERSION
     levels: dict[str, LevelResult] = {}
@@ -616,7 +619,7 @@ def verify_full_proof_and_scene(
 
             if node.node_type in ("CONSTRUCTION", "DERIVED_RELATION"):
                 op_id = node.producing_operation_id or ""
-                if op_id not in OPERATOR_SPECS:
+                if op_id not in ALL_OPERATOR_SPECS:
                     levels["L2"] = LevelResult("L2", False, f"Node {nid!r} uses unknown operator {op_id!r}.")
                     return VerificationReport(ver_id, False, levels, failure_code="UNSUPPORTED_OPERATOR", failure_detail=levels["L2"].detail)
                 input_map = node.geometry_context.get("inputs")

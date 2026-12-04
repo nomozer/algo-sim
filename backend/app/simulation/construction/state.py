@@ -9,9 +9,11 @@ from fractions import Fraction
 from types import MappingProxyType
 from typing import Any, Mapping
 
+from app.simulation.geometry import curved as CV
 from app.simulation.geometry import exact as E
 from app.simulation.geometry import measure as MS
 from app.simulation.geometry import metric as M
+from app.simulation.geometry import radical as R
 from app.simulation.geometry import section as S
 from app.simulation.geometry_functions import (
     certificates,
@@ -284,6 +286,187 @@ def _check_explicit_edge_contradictions(
     return None
 
 
+def _build_curved_initial_frame(
+    *,
+    case_id: str,
+    problem_text: str,
+    solid_spec: dict[str, Any],
+    pending: tuple[PendingConstruction, ...],
+    length_unit: str,
+) -> InitialGeometryFrame:
+    """Build certified exact Euclidean InitialGeometryFrame for a named cylinder, cone, or sphere."""
+    chart_m = _euclidean_metric()
+    metric_strs = tuple(tuple(_fmt_frac(x) for x in r) for r in chart_m.g)
+
+    def _fail(code: str, detail: str) -> InitialGeometryFrame:
+        return InitialGeometryFrame(
+            case_id=case_id,
+            problem_text=problem_text,
+            length_unit=length_unit,
+            chart_metric=chart_m,
+            chart_metric_strs=metric_strs,
+            points={},
+            lines={},
+            segments={},
+            planes={},
+            polyhedron=None,
+            given_relations=(),
+            source_fact_refs={},
+            pending_constructions=pending,
+            error_code=code,
+            error_detail=detail,
+        )
+
+    curved = dict(solid_spec.get("curved") or {})
+    raw_kind = str(curved.get("kind") or "")
+    internal_kind = CV.LOAI_TU_NGUON.get(raw_kind)
+    kc = CV.KHOI_CONG.get(internal_kind or "")
+    if kc is None:
+        return _fail("UNSUPPORTED_OPERATOR", f"Unsupported curved solid kind {raw_kind!r}.")
+
+    center_lbl = str(curved.get("center") or "O")
+    top_lbl = str(curved["top"]) if curved.get("top") else None
+    rim_lbl = str(curved["rim"]) if curved.get("rim") else None
+    if (top_lbl is not None and not kc.co_truc):
+        return _fail("CONTRADICTORY_CONSTRAINTS", f"Non-axial curved solid cannot declare top/apex {top_lbl!r}.")
+
+    roles: dict[frozenset[str], tuple[int, int]] = {}
+    if rim_lbl is not None:
+        roles[frozenset((center_lbl, rim_lbl))] = (1, 0)
+    if top_lbl is not None:
+        roles[frozenset((center_lbl, top_lbl))] = (0, 1)
+    if top_lbl is not None and rim_lbl is not None:
+        roles[frozenset((top_lbl, rim_lbl))] = (1, 1)
+
+    eqs: list[tuple[tuple[int, int], tuple[Fraction, Any], str]] = []
+    try:
+        if curved.get("radius"):
+            eqs.append(((1, 0), engine.doc_so(str(curved["radius"])), "radius"))
+        if curved.get("height"):
+            eqs.append(((0, 1), engine.doc_so(str(curved["height"])), "height"))
+        for lp in solid_spec.get("curved_length_premises") or ():
+            pts_lp = list(lp.get("points") or ())
+            if len(pts_lp) != 2:
+                continue
+            role = roles.get(frozenset((str(pts_lp[0]), str(pts_lp[1]))))
+            if role is None:
+                return _fail("UNSUPPORTED_OPERATOR", f"Unsupported length segment {pts_lp} on curved solid.")
+            eqs.append((role, engine.doc_so(str(lp.get("value") or "")), str(lp.get("id") or "len")))
+    except Exception as exc:
+        return _fail("MISSING_PRECONDITION", f"Invalid curved dimension: {exc}")
+
+    if len({has_a for _r, (_v, has_a), _i in eqs}) > 1:
+        return _fail("CONTRADICTORY_CONSTRAINTS", "Mixed symbolic unit 'a' and dimensionless lengths on curved solid.")
+    unit = eqs[0][1][1][0][0] if eqs and eqs[0][1][1] else None
+    eff_lu = str(unit) if unit else (length_unit or "1")
+    r2 = next((v for (x, y), (v, _a), _i in eqs if (x, y) == (1, 0)), None)
+    h2 = next((v for (x, y), (v, _a), _i in eqs if (x, y) == (0, 1)), None)
+    for (x, y), (v, _a), _i in eqs:
+        if (x, y) == (1, 1) and (r2 is None) != (h2 is None):
+            if r2 is None:
+                r2 = v - h2
+            else:
+                h2 = v - r2
+    if r2 is None or (kc.co_truc and h2 is None):
+        return _fail("MISSING_PRECONDITION", "Missing radius or height on curved solid.")
+    if r2 <= 0 or (kc.co_truc and h2 <= 0):
+        return _fail("NON_POSITIVE_DIMENSION", f"Non-positive curved solid dimension (r^2={r2}, h^2={h2}).")
+    for (x, y), (v, _a), _i in eqs:
+        if x * r2 + y * (h2 or Fraction(0)) != v:
+            return _fail("CONTRADICTORY_CONSTRAINTS", "Inconsistent curved solid lengths.")
+
+    O_pt = E.Vec3(Fraction(0), Fraction(0), Fraction(0))
+    points: dict[str, E.Point3] = {center_lbl: O_pt}
+    segments: dict[str, E.Segment3] = {}
+    lines: dict[str, E.Line3] = {}
+    pl_base = E.Plane3(O_pt, E.Vec3(Fraction(0), Fraction(0), Fraction(1)))
+    planes: dict[str, E.Plane3] = {"pl_base": pl_base}
+    rels: list[tuple[str, tuple[str, ...], bool]] = [
+        ("point_on_plane", (canonical_point_key(O_pt), canonical_plane_key(pl_base)), False)
+    ]
+    curved_solids: dict[str, CurvedSolidWitness] = {}
+    spheres: dict[str, SphereWitness] = {}
+
+    r_rad = R.sqrt_rational(r2)
+    h_rad = R.sqrt_rational(h2) if h2 is not None else None
+    if kc.co_truc:
+        eff_top_lbl: str | None = None
+        if isinstance(h_rad, Fraction):
+            eff_top_lbl = top_lbl or ("S_ax" if center_lbl != "S_ax" else "T_ax")
+            T_pt = E.Vec3(Fraction(0), Fraction(0), h_rad)
+            points[eff_top_lbl] = T_pt
+            seg_ax = E.Segment3.between(O_pt, T_pt)
+            ln_ax = E.Line3.through(O_pt, T_pt)
+            segments[f"seg_{center_lbl}_{eff_top_lbl}"] = seg_ax
+            lines[f"ln_{center_lbl}_{eff_top_lbl}"] = ln_ax
+            ax_k = canonical_line_key(ln_ax)
+            plb_k = canonical_plane_key(pl_base)
+            rels.append(("perp_line_plane", (ax_k, plb_k), False))
+            rels.append(("perp_point_plane_witness", (canonical_point_key(T_pt), plb_k, canonical_point_key(O_pt)), False))
+            rels.append(("point_on_line", (canonical_point_key(O_pt), ax_k), False))
+            rels.append(("point_on_line", (canonical_point_key(T_pt), ax_k), False))
+            curved_solids["csolid_main"] = CurvedSolidWitness(kind=internal_kind, anchor=O_pt, apex_or_top=T_pt, radius_sq=r2)
+        else:
+            curved_solids["csolid_main"] = CurvedSolidWitness(kind=internal_kind, anchor=O_pt, apex_or_top=None, radius_sq=r2, height_sq=h2)
+        if rim_lbl is not None and isinstance(r_rad, Fraction):
+            R_pt = E.Vec3(r_rad, Fraction(0), Fraction(0))
+            points[rim_lbl] = R_pt
+            segments[f"seg_{center_lbl}_{rim_lbl}"] = E.Segment3.between(O_pt, R_pt)
+            rels.append(("point_on_plane", (canonical_point_key(R_pt), canonical_plane_key(pl_base)), False))
+            if eff_top_lbl is not None and eff_top_lbl in points:
+                segments[f"seg_{eff_top_lbl}_{rim_lbl}"] = E.Segment3.between(points[eff_top_lbl], R_pt)
+    else:
+        rim_pt = E.Vec3(r_rad, Fraction(0), Fraction(0)) if isinstance(r_rad, Fraction) else E.Vec3(Fraction(1), Fraction(0), Fraction(0))
+        spheres["sph_main"] = SphereWitness(center=O_pt, radius_sq=r2, rim_point=rim_pt, vertex_count=0, sphere_kind="given")
+
+    for cp in solid_spec.get("curved_planes") or ():
+        cp_kind = str(cp.get("kind") or "")
+        pl_id = str(cp.get("plane_id") or "pl_P")
+        if cp_kind == "axial_section":
+            if not isinstance(h_rad, Fraction) or not isinstance(r_rad, Fraction):
+                return _fail("CURVED_SECTION_OUTSIDE_V1_CLOSURE", "Curved axial section requires rational radius and height.")
+            planes[pl_id] = E.Plane3(O_pt, E.Vec3(Fraction(0), Fraction(1), Fraction(0)))
+        elif cp_kind in ("at_distance_from_center", "through_center"):
+            if cp.get("distance") is None:
+                d_sq = Fraction(0)
+                z = Fraction(0)
+            else:
+                try:
+                    d_sq, d_has_a = engine.doc_so(str(cp["distance"]))
+                except Exception as exc:
+                    return _fail("MISSING_PRECONDITION", f"Invalid sphere section distance: {exc}")
+                d_unit = d_has_a[0][0] if d_has_a else None
+                if (unit is not None and d_unit != unit) or (unit is None and bool(d_has_a)):
+                    return _fail("CONTRADICTORY_CONSTRAINTS", "Sphere section distance unit differs from sphere radius unit.")
+                z_rad = R.sqrt_rational(d_sq)
+                if not isinstance(z_rad, Fraction):
+                    return _fail("CURVED_SECTION_OUTSIDE_V1_CLOSURE", "Sphere section distance must be rational.")
+                z = z_rad
+            if d_sq > r2:
+                return _fail("DEGENERATE_DISJOINT_NO_INTERSECTION", "Plane distance exceeds sphere radius (plane misses sphere).")
+            if d_sq == r2:
+                return _fail("DEGENERATE_TANGENCY_NOT_CIRCLE", "Plane distance equals sphere radius (tangent at one point).")
+            planes[pl_id] = E.Plane3(E.Vec3(Fraction(0), Fraction(0), z), E.Vec3(Fraction(0), Fraction(0), Fraction(1)))
+
+    return InitialGeometryFrame(
+        case_id=case_id,
+        problem_text=problem_text,
+        length_unit=eff_lu,
+        chart_metric=chart_m,
+        chart_metric_strs=metric_strs,
+        points=points,
+        lines=lines,
+        segments=segments,
+        planes=planes,
+        polyhedron=None,
+        given_relations=tuple(dict.fromkeys(rels)),
+        source_fact_refs={"solid": (str(solid_spec.get("fact_id", "s1")),)},
+        pending_constructions=pending,
+        spheres=spheres,
+        curved_solids=curved_solids,
+    )
+
+
 def _euclidean_metric() -> M.Metric:
     return M.Metric.euclidean() if hasattr(M.Metric, "euclidean") else M.Metric(
         g=(
@@ -307,6 +490,14 @@ def build_initial_frame(
 ) -> InitialGeometryFrame:
     """Build exact `InitialGeometryFrame` strictly from premise facts via `engine.dung_tu_loi_goi` (zero goal leakage)."""
     pending = tuple(pending_constructions or ())
+    if isinstance(solid_spec.get("curved"), dict):
+        return _build_curved_initial_frame(
+            case_id=case_id,
+            problem_text=problem_text,
+            solid_spec=solid_spec,
+            pending=pending,
+            length_unit=length_unit,
+        )
     pre_err = _check_explicit_edge_contradictions(chart_premises, {}, _euclidean_metric())
     if pre_err is not None:
         return InitialGeometryFrame(
@@ -853,7 +1044,7 @@ def make_initial_search_state(frame: InitialGeometryFrame) -> PlannerSearchState
         last_node_by_obj[sp_id] = nid
 
     for cs_id, csw in sorted((frame.curved_solids or {}).items()):
-        csk = canonical_curved_solid_key(csw.kind, csw.anchor, csw.apex_or_top, csw.radius_sq)
+        csk = canonical_curved_solid_key(csw.kind, csw.anchor, csw.apex_or_top, csw.radius_sq, height_sq=csw.height_sq)
         _reg_key(csk, cs_id)
         nid = f"n_given_{cs_id}"
         objects[cs_id] = ConstructionObject(
@@ -993,7 +1184,7 @@ def materialize_proof_graph_from_state(
         elif gs.goal_kind == "construct_intersection_line" or ans_txt.startswith("intersection_line:"):
             goal_learner_txt = "Hoàn thiện và xác nhận đường thẳng giao tuyến của hai mặt phẳng."
         else:
-            goal_learner_txt = f"Xác định giá trị đại lượng mục tiêu: {ans_txt}"
+            goal_learner_txt = "Hoàn thiện đối tượng và xác nhận mục tiêu đại lượng hình học cần khảo sát."
         goal_nodes.append(
             ConstructionNode(
                 node_id=goal_nid,

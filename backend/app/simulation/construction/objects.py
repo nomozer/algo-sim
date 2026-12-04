@@ -75,12 +75,13 @@ class Circle3Witness:
 
 @dataclass(frozen=True)
 class CurvedSolidWitness:
-    """Finite curved solid (`cone` or `cylinder`) defined by anchor, apex/top, and exact R^2."""
+    """Finite curved solid (`cone` or `cylinder`) defined by anchor, apex/top (or height^2), and exact R^2."""
 
     kind: Literal["cone", "cylinder"]
     anchor: Vec3
-    apex_or_top: Vec3
+    apex_or_top: Vec3 | None
     radius_sq: Fraction
+    height_sq: Fraction | None = None
 
 
 @dataclass(frozen=True)
@@ -187,8 +188,15 @@ def canonical_circle_key(center: Point3, radius_sq: Fraction, normal: Vec3) -> s
     return f"circ(c={canonical_point_key(center)}|n={','.join(_canonical_unit_dir_str(normal))}|r2={_fmt_frac(radius_sq)})"
 
 
-def canonical_curved_solid_key(kind: str, anchor: Point3, apex_or_top: Point3, radius_sq: Fraction) -> str:
-    return f"csolid({kind}|a={canonical_point_key(anchor)}|t={canonical_point_key(apex_or_top)}|r2={_fmt_frac(radius_sq)})"
+def canonical_curved_solid_key(
+    kind: str,
+    anchor: Point3,
+    apex_or_top: Point3 | None,
+    radius_sq: Fraction,
+    height_sq: Fraction | None = None,
+) -> str:
+    t_part = canonical_point_key(apex_or_top) if apex_or_top is not None else f"h2={_fmt_frac(height_sq or Fraction(0))}"
+    return f"csolid({kind}|a={canonical_point_key(anchor)}|t={t_part}|r2={_fmt_frac(radius_sq)})"
 
 
 def canonical_curved_section_key(ws: CurvedSectionWitness) -> str:
@@ -264,8 +272,9 @@ def serialize_exact_value(val: Any) -> dict[str, Any]:
             "kind": "curved_solid3",
             "solid_kind": val.kind,
             "anchor": vec3_to_rational_list(val.anchor),
-            "apex_or_top": vec3_to_rational_list(val.apex_or_top),
+            "apex_or_top": vec3_to_rational_list(val.apex_or_top) if val.apex_or_top is not None else None,
             "radius_sq": _fmt_frac(val.radius_sq),
+            "height_sq": _fmt_frac(val.height_sq) if val.height_sq is not None else None,
         }
     if isinstance(val, CurvedSectionWitness):
         return {

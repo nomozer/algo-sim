@@ -12,6 +12,7 @@ from __future__ import annotations
 import itertools
 from dataclasses import dataclass, field
 from fractions import Fraction
+from types import MappingProxyType
 from typing import Any, Callable
 
 from app.simulation.geometry import curved as CV
@@ -86,6 +87,22 @@ SUPPORTED_GOAL_KINDS = frozenset({
     "construct_point",
     "unsupported_goal",
 })
+
+#: Step 2 Research V3 goal kinds (separate from frozen V2 `SUPPORTED_GOAL_KINDS` 30-goal contract).
+RESEARCH_V3_GOAL_KINDS = frozenset({
+    "length_ratio",
+    "curved_solid_volume",
+    "curved_solid_lateral_area",
+    "curved_solid_surface_area",
+    "curved_section_radius",
+    "curved_volume_ratio",
+    "curved_residual_volume",
+    "curved_circumscribed_sphere_radius",
+    "curved_circumscribed_sphere_surface_area",
+    "curved_circumscribed_sphere_volume",
+})
+
+ALL_GOAL_KINDS = SUPPORTED_GOAL_KINDS | RESEARCH_V3_GOAL_KINDS
 
 
 @dataclass(frozen=True)
@@ -1396,7 +1413,7 @@ def _exec_curved_solid_plane_section(inputs: dict[str, Any], params: dict[str, A
     if not _is_euclidean_metric_or_none(m):
         raise VerificationError("EXACT_DOMAIN_EXCEEDED", "L2", "curved_solid_plane_section requires orthonormal Euclidean chart metric.")
     try:
-        solid = CV.CurvedSolid(kind=cs_w.kind, anchor=cs_w.anchor, apex_or_top=cs_w.apex_or_top, radius_sq_khai=cs_w.radius_sq)
+        solid = _make_cv_solid(cs_w)
         with M.using(m):
             sec_fields = CV.intersect_plane_curved_planar_section(solid, pl)
     except E.GeometryError as exc:
@@ -1415,7 +1432,7 @@ def _exec_curved_solid_plane_section(inputs: dict[str, Any], params: dict[str, A
 
     sec_w = CurvedSectionWitness(solid_kind=cs_w.kind, **sec_fields)
 
-    csk = canonical_curved_solid_key(cs_w.kind, cs_w.anchor, cs_w.apex_or_top, cs_w.radius_sq)
+    csk = canonical_curved_solid_key(cs_w.kind, cs_w.anchor, cs_w.apex_or_top, cs_w.radius_sq, height_sq=cs_w.height_sq)
     plk = canonical_plane_key(pl)
     seck = canonical_curved_section_key(sec_w)
     rels = [("curved_section_witness", (csk, plk, seck), False)]
@@ -1430,6 +1447,115 @@ def _exec_curved_solid_plane_section(inputs: dict[str, Any], params: dict[str, A
             "section_type": sec_w.section_type,
         },
         "exact_computation_ref": "geometry.curved finite cone/cylinder exact section",
+    }
+
+
+def _make_cv_solid(cs_w: CurvedSolidWitness) -> CV.CurvedSolid:
+    """Instantiate authoritative `geometry.curved.CurvedSolid` from exact witness."""
+    if cs_w.apex_or_top is not None:
+        return CV.CurvedSolid(kind=cs_w.kind, anchor=cs_w.anchor, apex_or_top=cs_w.apex_or_top, radius_sq_khai=cs_w.radius_sq)
+    return CV.CurvedSolid(kind=cs_w.kind, anchor=cs_w.anchor, apex_or_top=None, radius_sq_khai=cs_w.radius_sq, height_sq_khai=cs_w.height_sq)
+
+
+def _curved_solid_height_sq(cs_w: CurvedSolidWitness, m: M.Metric | None) -> Fraction:
+    if cs_w.apex_or_top is not None:
+        with M.using(m):
+            return M.norm_sq(cs_w.apex_or_top - cs_w.anchor)
+    if cs_w.height_sq is not None:
+        return cs_w.height_sq
+    raise VerificationError("MISSING_PRECONDITION", "L2", "Curved solid lacks axis endpoint and height^2.")
+
+
+def _exec_circumscribed_sphere_cone(inputs: dict[str, Any], params: dict[str, Any], m: M.Metric | None) -> dict[str, Any]:
+    cs_w = inputs.get("curved_solid")
+    if not isinstance(cs_w, CurvedSolidWitness) or cs_w.apex_or_top is None:
+        raise VerificationError("MISSING_PRECONDITION", "L2", "circumscribed_sphere_cone requires an axial curved_solid3 with apex.")
+    kc = CV.KHOI_CONG.get(cs_w.kind)
+    if kc is None or kc.vai_dinh != "đỉnh":
+        raise VerificationError("MISSING_PRECONDITION", "L2", "circumscribed_sphere_cone requires a right circular cone (apex-bearing curved solid).")
+    if not _is_euclidean_metric_or_none(m):
+        raise VerificationError("EXACT_DOMAIN_EXCEEDED", "L2", "circumscribed_sphere_cone requires orthonormal Euclidean metric.")
+    axis = cs_w.apex_or_top - cs_w.anchor
+    with M.using(m):
+        h_sq = M.norm_sq(axis)
+        r_sq = cs_w.radius_sq
+        if h_sq <= 0 or r_sq <= 0:
+            raise VerificationError("NON_POSITIVE_DIMENSION", "L2", "Cone radius^2 and height^2 must be positive.")
+        # Axial center solving ||center - apex||^2 = ||center - base_center||^2 + r^2.
+        t = (h_sq - r_sq) / (Fraction(2) * h_sq)
+        center = cs_w.anchor + axis.scale(t)
+        r_sph_sq = ((h_sq + r_sq) * (h_sq + r_sq)) / (Fraction(4) * h_sq)
+        d_apex = MS.distance_sq(center, cs_w.apex_or_top)
+        d_rim = MS.distance_sq(center, cs_w.anchor) + r_sq
+        if r_sph_sq <= 0 or d_apex != r_sph_sq or d_rim != r_sph_sq:
+            raise VerificationError("NO_CIRCUMSCRIBED_SPHERE", "L2", "Equidistance check failed on cone circumscribed sphere.")
+    regime = "inside_axis" if Fraction(0) < t < Fraction(1) else ("base_center" if t == 0 else "below_base_outside")
+    sph = SphereWitness(center=center, radius_sq=r_sph_sq, rim_point=cs_w.apex_or_top, vertex_count=0, sphere_kind="circumscribed")
+    csk = canonical_curved_solid_key(cs_w.kind, cs_w.anchor, cs_w.apex_or_top, cs_w.radius_sq, height_sq=cs_w.height_sq)
+    ck = canonical_point_key(center)
+    sk = canonical_sphere_key(center, r_sph_sq)
+    rels = [("circumscribed_sphere_cone_witness", (csk, ck, sk), False)]
+    return {
+        "outputs": {"center": center, "sphere": sph},
+        "canonical_keys": {"center": ck, "sphere": sk},
+        "relations": rels,
+        "derived_constraints": [f"circumscribed_sphere_cone_witness({csk},{ck},{sk})"],
+        "verification_evidence": {
+            "circumscribed_sphere_cone_verified": True,
+            "h_sq": _fmt_frac(h_sq),
+            "r_sq": _fmt_frac(r_sq),
+            "sphere_radius_sq": _fmt_frac(r_sph_sq),
+            "axis_param_t": _fmt_frac(t),
+            "center_regime": regime,
+        },
+        "exact_computation_ref": "axis perpendicular bisector of slant generator: R_sph^2 = (h^2 + r^2)^2 / (4h^2)",
+    }
+
+
+def _exec_derive_cone_subsolid_from_section(inputs: dict[str, Any], params: dict[str, Any], m: M.Metric | None) -> dict[str, Any]:
+    cs_w = inputs.get("curved_solid")
+    sec_w = inputs.get("section")
+    if not isinstance(cs_w, CurvedSolidWitness) or cs_w.apex_or_top is None or not isinstance(sec_w, CurvedSectionWitness):
+        raise VerificationError("MISSING_PRECONDITION", "L2", "derive_cone_subsolid_from_section requires an apex curved_solid3 and curved_section3.")
+    kc = CV.KHOI_CONG.get(cs_w.kind)
+    if kc is None or kc.vai_dinh != "đỉnh":
+        raise VerificationError("MISSING_PRECONDITION", "L2", "derive_cone_subsolid_from_section requires a cone solid.")
+    if not _is_euclidean_metric_or_none(m):
+        raise VerificationError("EXACT_DOMAIN_EXCEEDED", "L2", "derive_cone_subsolid_from_section requires orthonormal Euclidean metric.")
+    if sec_w.section_type != "CIRCLE_PERP_AXIS" or sec_w.center is None or sec_w.normal is None or sec_w.radius_sq is None or sec_w.radius_sq <= 0:
+        raise VerificationError("MISSING_PRECONDITION", "L2", "Section must be a positive circular parallel section.")
+    axis = cs_w.apex_or_top - cs_w.anchor
+    with M.using(m):
+        h_sq = M.norm_sq(axis)
+        if h_sq <= 0 or cs_w.radius_sq <= 0:
+            raise VerificationError("NON_POSITIVE_DIMENSION", "L2", "Parent cone must have positive dimensions.")
+        if not sec_w.normal.cross(axis).is_zero():
+            raise VerificationError("UNVERIFIED_CONSTRUCTION", "L2", "Section normal must be parallel to cone axis.")
+        offset = sec_w.center - cs_w.anchor
+        if not offset.cross(axis).is_zero():
+            raise VerificationError("UNVERIFIED_CONSTRUCTION", "L2", "Section center does not lie on cone axis.")
+        t_from_base = offset.dot(axis) / h_sq
+        k_from_apex = Fraction(1) - t_from_base
+        if not (Fraction(0) < k_from_apex < Fraction(1)):
+            raise VerificationError("DEGENERATE_DISJOINT_NO_INTERSECTION", "L2", f"Cut ratio from apex k={k_from_apex} must satisfy 0 < k < 1.")
+        if sec_w.radius_sq != k_from_apex * k_from_apex * cs_w.radius_sq:
+            raise VerificationError("CONTRADICTORY_CONSTRAINTS", "L2", "Section circle radius^2 fails cone similarity certificate r'^2 == k^2 * r^2.")
+    sub_w = CurvedSolidWitness(kind=cs_w.kind, anchor=sec_w.center, apex_or_top=cs_w.apex_or_top, radius_sq=sec_w.radius_sq)
+    csk_parent = canonical_curved_solid_key(cs_w.kind, cs_w.anchor, cs_w.apex_or_top, cs_w.radius_sq, height_sq=cs_w.height_sq)
+    seck = canonical_curved_section_key(sec_w)
+    csk_sub = canonical_curved_solid_key(sub_w.kind, sub_w.anchor, sub_w.apex_or_top, sub_w.radius_sq)
+    rels = [("derived_cone_subsolid_witness", (csk_parent, seck, csk_sub), False)]
+    return {
+        "outputs": {"sub_solid": sub_w},
+        "canonical_keys": {"sub_solid": csk_sub},
+        "relations": rels,
+        "derived_constraints": [f"derived_cone_subsolid_witness({csk_parent},{seck},{csk_sub})"],
+        "verification_evidence": {
+            "derived_cone_subsolid_verified": True,
+            "scale_ratio": _fmt_frac(k_from_apex),
+            "sub_radius_sq": _fmt_frac(sub_w.radius_sq),
+        },
+        "exact_computation_ref": "similar cones: k = h'/h in (0, 1), r'^2 = k^2 * r^2",
     }
 
 
@@ -2063,6 +2189,50 @@ OPERATOR_SPECS: dict[str, OperatorSpec] = {
     ),
 }
 
+#: Research V3 operators kept separate from frozen V2 `OPERATOR_SPECS` (33 operators).
+RESEARCH_V3_OPERATOR_SPECS: dict[str, OperatorSpec] = {
+    "op.circumscribed_sphere_cone": OperatorSpec(
+        operator_id="op.circumscribed_sphere_cone",
+        category="sphere",
+        input_types=("curved_solid3",),
+        preconditions=("orthonormal_chart", "apex_bearing_cone", "r_sq > 0", "h_sq > 0"),
+        applicable_object_types=("curved_solid3",),
+        output_types=("point3", "sphere3"),
+        derived_relationships=("circumscribed_sphere_cone_witness",),
+        exact_verifier="distance_sq(center, apex) == R_sph^2 == distance_sq(center, anchor) + r^2",
+        degeneracy_checks=("NON_POSITIVE_DIMENSION", "NO_CIRCUMSCRIBED_SPHERE"),
+        estimated_cost=0.8,
+        visualization_semantics={"action_hint": "CONSTRUCT_DERIVED", "render": "sphere"},
+        registry_backing="KERNEL_PRIMITIVE_MISSING_CONTRACT",
+        registry_function_id=None,
+        verification_authority_kind="DEDUCTIVE_THEOREM_CERTIFICATE",
+        unification_decision="DEFER_PROPOSE_REGISTRY_ADDITION",
+        exact_kernel_backing="axis perpendicular bisector: R_sph^2 = (h^2 + r^2)^2 / (4h^2)",
+        executor=_exec_circumscribed_sphere_cone,
+    ),
+    "op.derive_cone_subsolid_from_section": OperatorSpec(
+        operator_id="op.derive_cone_subsolid_from_section",
+        category="curved_solid",
+        input_types=("curved_solid3", "curved_section3"),
+        preconditions=("orthonormal_chart", "apex_bearing_cone", "parallel_circle_section", "0 < k < 1"),
+        applicable_object_types=("curved_solid3", "curved_section3"),
+        output_types=("curved_solid3",),
+        derived_relationships=("derived_cone_subsolid_witness",),
+        exact_verifier="0 < k < 1 along cone axis and r'^2 == k^2 * r^2",
+        degeneracy_checks=("DEGENERATE_DISJOINT_NO_INTERSECTION", "CONTRADICTORY_CONSTRAINTS"),
+        estimated_cost=0.7,
+        visualization_semantics={"action_hint": "CONSTRUCT_DERIVED", "render": "curved_solid"},
+        registry_backing="KERNEL_PRIMITIVE_MISSING_CONTRACT",
+        registry_function_id=None,
+        verification_authority_kind="DEDUCTIVE_THEOREM_CERTIFICATE",
+        unification_decision="DEFER_PROPOSE_REGISTRY_ADDITION",
+        exact_kernel_backing="similar cones (apex, section circle, ratio k)",
+        executor=_exec_derive_cone_subsolid_from_section,
+    ),
+}
+
+ALL_OPERATOR_SPECS: MappingProxyType[str, OperatorSpec] = MappingProxyType({**OPERATOR_SPECS, **RESEARCH_V3_OPERATOR_SPECS})
+
 
 def execute_operator(
     operator_id: str,
@@ -2070,7 +2240,7 @@ def execute_operator(
     params: dict[str, Any] | None,
     chart_metric: M.Metric | None,
 ) -> dict[str, Any]:
-    spec = OPERATOR_SPECS.get(operator_id)
+    spec = ALL_OPERATOR_SPECS.get(operator_id)
     if spec is None:
         raise VerificationError("UNSUPPORTED_OPERATOR", "L0", f"Unknown operator {operator_id!r}.")
     return spec.executor(inputs, params or {}, chart_metric)
@@ -2825,6 +2995,187 @@ def evaluate_goal_if_witnessed(
                     "answer": ans_txt,
                     "answer_exact": {"text": ans_txt, "kind": "curved_section3", "section_type": sw.section_type, "area": area_ans},
                 }
+            return None
+
+        if gk == "length_ratio":
+            s1 = ops.get("segment1") or ()
+            s2 = ops.get("segment2") or ()
+            if len(s1) != 2 or len(s2) != 2:
+                return None
+            p1a, p1b = _resolve_point(s1[0]), _resolve_point(s1[1])
+            p2a, p2b = _resolve_point(s2[0]), _resolve_point(s2[1])
+            if not (p1a and p1b and p2a and p2b):
+                return None
+            d1_sq = MS.distance_sq(p1a[1], p1b[1])
+            d2_sq = MS.distance_sq(p2a[1], p2b[1])
+            if d2_sq <= 0:
+                return None
+            try:
+                val_ex = MS.sqrt_rational(d1_sq / d2_sq)
+            except R.RadicalDomainError as exc:
+                raise VerificationError("EXACT_DOMAIN_EXCEEDED", "L3", str(exc)) from exc
+            ans = format_exact_unit_answer(val_ex, unit="", dim=0)
+            return {
+                "witness_verified": True,
+                "witness_keys": [canonical_point_key(p1a[1]), canonical_point_key(p1b[1]), canonical_point_key(p2a[1]), canonical_point_key(p2b[1])],
+                "answer": ans["text"],
+                "answer_exact": ans,
+            }
+
+        if gk in ("curved_solid_volume", "curved_solid_lateral_area", "curved_solid_surface_area"):
+            if not _is_euclidean_metric_or_none(chart_metric):
+                raise VerificationError("EXACT_DOMAIN_EXCEEDED", "L3", "Curved measurements require Euclidean metric.")
+            c_map = curved_solids_by_id or {}
+            sph_map = spheres_by_id or {}
+            cs_ref = _alias(ops.get("curved_solid")) if isinstance(ops.get("curved_solid"), str) else None
+            sph_ref = _alias(ops.get("sphere")) if isinstance(ops.get("sphere"), str) else None
+            cs_w = c_map.get(cs_ref) if cs_ref else (c_map.get("csolid_main") or next(iter(sorted(c_map.items())), (None, None))[1])
+            sph_w = sph_map.get(sph_ref) if sph_ref else (sph_map.get("sph_main") or next((w for _sid, w in sorted(sph_map.items()) if w.sphere_kind == "given"), None))
+            if cs_w is not None:
+                csk = canonical_curved_solid_key(cs_w.kind, cs_w.anchor, cs_w.apex_or_top, cs_w.radius_sq, height_sq=cs_w.height_sq)
+                try:
+                    cv_solid = _make_cv_solid(cs_w)
+                    kc = CV.KHOI_CONG[cs_w.kind]
+                    if gk == "curved_solid_volume":
+                        val_ex = CV.the_tich(cv_solid)
+                        dim = 3
+                    elif gk == "curved_solid_lateral_area":
+                        val_ex = CV.dien_tich_mat_cong(cv_solid)
+                        dim = 2
+                    else:
+                        side = CV.dien_tich_mat_cong(cv_solid)
+                        n_bases = 1 if kc.vai_dinh == "đỉnh" else 2
+                        val_ex = R.add(side, R.times_rational(R.radical(1, 1, 1), cs_w.radius_sq * n_bases))
+                        dim = 2
+                except (E.GeometryError, R.RadicalDomainError) as exc:
+                    raise VerificationError("EXACT_DOMAIN_EXCEEDED", "L3", str(exc)) from exc
+                ans = format_exact_unit_answer(val_ex, unit=unit, dim=dim)
+                return {"witness_verified": True, "witness_keys": [csk], "answer": ans["text"], "answer_exact": ans}
+            if sph_w is not None:
+                if gk == "curved_solid_lateral_area":
+                    return None
+                sk = canonical_sphere_key(sph_w.center, sph_w.radius_sq)
+                try:
+                    cv_sph = CV.CurvedSolid(kind=CV.LOAI_TU_NGUON["sphere"], anchor=sph_w.center, apex_or_top=None, radius_sq_khai=sph_w.radius_sq)
+                    if gk == "curved_solid_volume":
+                        val_ex = CV.the_tich(cv_sph)
+                        dim = 3
+                    else:
+                        val_ex = CV.dien_tich_mat_cong(cv_sph)
+                        dim = 2
+                except (E.GeometryError, R.RadicalDomainError) as exc:
+                    raise VerificationError("EXACT_DOMAIN_EXCEEDED", "L3", str(exc)) from exc
+                ans = format_exact_unit_answer(val_ex, unit=unit, dim=dim)
+                return {"witness_verified": True, "witness_keys": [sk], "answer": ans["text"], "answer_exact": ans}
+            return None
+
+        if gk == "curved_section_radius":
+            pl = _resolve_plane(ops.get("plane"))
+            csec_map = curved_sections_by_id or {}
+            if not pl:
+                return None
+            plk = canonical_plane_key(pl)
+            cs_ref = _alias(ops.get("curved_solid")) if isinstance(ops.get("curved_solid"), str) else None
+            cs_w = (curved_solids_by_id or {}).get(cs_ref) if cs_ref else None
+            target_csk = canonical_curved_solid_key(cs_w.kind, cs_w.anchor, cs_w.apex_or_top, cs_w.radius_sq, height_sq=cs_w.height_sq) if cs_w else None
+            for rel in relations:
+                if rel[0] != "curved_section_witness":
+                    continue
+                r_csk, r_plk, r_seck = rel[1]
+                if r_plk != plk or (target_csk is not None and r_csk != target_csk):
+                    continue
+                sec_id = next((sid for sid, sw in sorted(csec_map.items()) if canonical_curved_section_key(sw) == r_seck), None)
+                if sec_id is None:
+                    continue
+                sw = csec_map[sec_id]
+                if sw.section_type != "CIRCLE_PERP_AXIS" or sw.radius_sq is None or sw.radius_sq <= 0:
+                    continue
+                ans = format_exact_unit_answer(MS.sqrt_rational(sw.radius_sq), unit=unit, dim=1)
+                return {"witness_verified": True, "witness_keys": [r_plk, r_seck], "answer": ans["text"], "answer_exact": ans}
+            return None
+
+        if gk in ("curved_volume_ratio", "curved_residual_volume"):
+            if not _is_euclidean_metric_or_none(chart_metric):
+                raise VerificationError("EXACT_DOMAIN_EXCEEDED", "L3", "Curved derived volume requires Euclidean metric.")
+            c_map = curved_solids_by_id or {}
+            cs_ref = _alias(ops.get("curved_solid")) if isinstance(ops.get("curved_solid"), str) else None
+            target_cs = c_map.get(cs_ref) if cs_ref else None
+            target_csk = canonical_curved_solid_key(target_cs.kind, target_cs.anchor, target_cs.apex_or_top, target_cs.radius_sq, height_sq=target_cs.height_sq) if target_cs else None
+            pl = _resolve_plane(ops.get("plane")) if ops.get("plane") is not None else None
+            target_plk = canonical_plane_key(pl) if pl is not None else None
+            sec_rel_keys = {r[1][2] for r in relations if r[0] == "curved_section_witness" and (target_plk is None or r[1][1] == target_plk)}
+            for rel in relations:
+                if rel[0] != "derived_cone_subsolid_witness":
+                    continue
+                r_parent_k, r_sec_k, r_sub_k = rel[1]
+                if target_csk is not None and r_parent_k != target_csk:
+                    continue
+                if target_plk is not None and r_sec_k not in sec_rel_keys:
+                    continue
+                parent_cs = next((w for _sid, w in sorted(c_map.items()) if canonical_curved_solid_key(w.kind, w.anchor, w.apex_or_top, w.radius_sq, height_sq=w.height_sq) == r_parent_k), None)
+                sub_cs = next((w for _sid, w in sorted(c_map.items()) if canonical_curved_solid_key(w.kind, w.anchor, w.apex_or_top, w.radius_sq, height_sq=w.height_sq) == r_sub_k), None)
+                if parent_cs is None or sub_cs is None:
+                    continue
+                h_p_sq = _curved_solid_height_sq(parent_cs, chart_metric)
+                h_s_sq = _curved_solid_height_sq(sub_cs, chart_metric)
+                sub_over_parent_sq = (sub_cs.radius_sq * sub_cs.radius_sq * h_s_sq) / (parent_cs.radius_sq * parent_cs.radius_sq * h_p_sq)
+                try:
+                    sub_over_parent = MS.sqrt_rational(sub_over_parent_sq)
+                    if gk == "curved_volume_ratio":
+                        role = str(ops.get("numerator_role") or "sub")
+                        if role == "parent":
+                            ratio_ex = MS.sqrt_rational(Fraction(1) / sub_over_parent_sq)
+                        else:
+                            ratio_ex = sub_over_parent
+                        ans = format_exact_unit_answer(ratio_ex, unit="", dim=0)
+                        return {"witness_verified": True, "witness_keys": [r_parent_k, r_sec_k, r_sub_k], "answer": ans["text"], "answer_exact": ans}
+                    if not isinstance(sub_over_parent, Fraction) or sub_over_parent >= Fraction(1):
+                        v_p = CV.the_tich(_make_cv_solid(parent_cs))
+                        v_s = CV.the_tich(_make_cv_solid(sub_cs))
+                        v_res = R.add(v_p, R.times_rational(v_s, Fraction(-1)))
+                    else:
+                        v_p = CV.the_tich(_make_cv_solid(parent_cs))
+                        v_res = R.times_rational(v_p, Fraction(1) - sub_over_parent)
+                    # Reject non-positive residual volume
+                    he_check = v_res.he if isinstance(v_res, R.Radical) else v_res
+                    if Fraction(he_check) <= 0:
+                        raise VerificationError("NON_POSITIVE_DIMENSION", "L3", "Residual volume must be positive.")
+                    ans = format_exact_unit_answer(v_res, unit=unit, dim=3)
+                    return {"witness_verified": True, "witness_keys": [r_parent_k, r_sec_k, r_sub_k], "answer": ans["text"], "answer_exact": ans}
+                except (E.GeometryError, R.RadicalDomainError) as exc:
+                    raise VerificationError("EXACT_DOMAIN_EXCEEDED", "L3", str(exc)) from exc
+            return None
+
+        if gk in ("curved_circumscribed_sphere_radius", "curved_circumscribed_sphere_surface_area", "curved_circumscribed_sphere_volume"):
+            sph_map = spheres_by_id or {}
+            c_map = curved_solids_by_id or {}
+            cs_ref = _alias(ops.get("curved_solid")) if isinstance(ops.get("curved_solid"), str) else None
+            target_cs = c_map.get(cs_ref) if cs_ref else None
+            target_csk = canonical_curved_solid_key(target_cs.kind, target_cs.anchor, target_cs.apex_or_top, target_cs.radius_sq, height_sq=target_cs.height_sq) if target_cs else None
+            for rel in relations:
+                if rel[0] != "circumscribed_sphere_cone_witness":
+                    continue
+                r_csk, r_ck, r_sk = rel[1]
+                if target_csk is not None and r_csk != target_csk:
+                    continue
+                sw = next((w for _sid, w in sorted(sph_map.items()) if canonical_sphere_key(w.center, w.radius_sq) == r_sk), None)
+                if sw is None:
+                    continue
+                try:
+                    cv_sph = CV.CurvedSolid(kind=CV.LOAI_TU_NGUON["sphere"], anchor=sw.center, apex_or_top=None, radius_sq_khai=sw.radius_sq)
+                    if gk == "curved_circumscribed_sphere_radius":
+                        val_ex = CV.ban_kinh(cv_sph)
+                        dim = 1
+                    elif gk == "curved_circumscribed_sphere_surface_area":
+                        val_ex = CV.dien_tich_mat_cong(cv_sph)
+                        dim = 2
+                    else:
+                        val_ex = CV.the_tich(cv_sph)
+                        dim = 3
+                except (E.GeometryError, R.RadicalDomainError) as exc:
+                    raise VerificationError("EXACT_DOMAIN_EXCEEDED", "L3", str(exc)) from exc
+                ans = format_exact_unit_answer(val_ex, unit=unit, dim=dim)
+                return {"witness_verified": True, "witness_keys": [r_csk, r_ck, r_sk], "answer": ans["text"], "answer_exact": ans}
             return None
 
     return None

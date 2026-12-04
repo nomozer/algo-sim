@@ -14,7 +14,8 @@ import tempfile
 import zipfile
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-HISTORICAL_C166_COMMIT = "fa4a8f6dc149917108472c3a13026ebc69abe935"
+HISTORICAL_C166_COMMIT = "309657d2582f461ac9bc338ef44738702dd2bb8f"
+HISTORICAL_C166_RECORDED_TREE_COMMIT = "fa4a8f6dc149917108472c3a13026ebc69abe935"
 
 DEFAULT_HISTORICAL_C166_NODES = [
     "backend/tests/geometry/test_axo_construction_v2_integrity_and_integration.py::test_cat14_freeze_evaluation_candidate_verify",
@@ -49,20 +50,50 @@ def run_historical_freeze_suite(*, nodes_by_commit: dict[str, list[str]] | None 
         cwd=REPO_ROOT, env=env, capture_output=True, text=True, check=False,
     )
     hist_json = json.loads(hist_check.stdout) if hist_check.stdout.strip().startswith("{") else {"raw": hist_check.stdout, "stderr": hist_check.stderr}
+    if isinstance(hist_json, dict) and isinstance(hist_json.get("manifest_path"), str):
+        try:
+            mp = Path(hist_json["manifest_path"]).resolve()
+            hist_json["manifest_path"] = mp.relative_to(REPO_ROOT.resolve()).as_posix()
+        except Exception:
+            hist_json["manifest_path"] = "docs/evaluation/semantic-benchmark/EVALUATION_CANDIDATE.json"
 
     groups = nodes_by_commit or {HISTORICAL_C166_COMMIT: DEFAULT_HISTORICAL_C166_NODES}
     group_results: dict[str, object] = {}
 
     for commit, nodes in groups.items():
-        with tempfile.TemporaryDirectory(prefix=f"hist_freeze_{commit[:9]}_") as td:
+        with tempfile.TemporaryDirectory(prefix="hf_", ignore_cleanup_errors=True) as td:
             snap = Path(td)
-            # Clone bare+checkout --no-checkout? No: git clone -q --shared --no-checkout uses zero extra worktrees and preserves git log for product_commit checks
+            # Short temp path + core.longpaths=true prevents Windows MAX_PATH failures on historical nested runs.
             clone_proc = subprocess.run(
-                ["git", "clone", "--no-checkout", str(REPO_ROOT), str(snap)],
-                capture_output=True, text=True, check=True,
+                ["git", "-c", "core.longpaths=true", "clone", "-q", "--shared", "--no-checkout", str(REPO_ROOT), str(snap)],
+                capture_output=True, text=True, check=False,
             )
-            _ = clone_proc
-            subprocess.run(["git", "-C", str(snap), "-c", "advice.detachedHead=false", "checkout", "-f", commit], capture_output=True, check=True)
+            if clone_proc.returncode != 0:
+                group_results[commit] = {
+                    "commit": commit,
+                    "nodes_tested": [],
+                    "nodes_not_in_commit": list(nodes),
+                    "exit_code": clone_proc.returncode,
+                    "passed": False,
+                    "stdout_tail": (clone_proc.stdout or "").splitlines()[-15:],
+                    "stderr_tail": (clone_proc.stderr or "").splitlines()[-15:],
+                }
+                continue
+            chk_proc = subprocess.run(
+                ["git", "-C", str(snap), "-c", "core.longpaths=true", "-c", "advice.detachedHead=false", "checkout", "-f", commit],
+                capture_output=True, text=True, check=False,
+            )
+            if chk_proc.returncode != 0:
+                group_results[commit] = {
+                    "commit": commit,
+                    "nodes_tested": [],
+                    "nodes_not_in_commit": list(nodes),
+                    "exit_code": chk_proc.returncode,
+                    "passed": False,
+                    "stdout_tail": (chk_proc.stdout or "").splitlines()[-15:],
+                    "stderr_tail": (chk_proc.stderr or "").splitlines()[-15:],
+                }
+                continue
             existing_nodes = [n for n in nodes if (snap / n.split("::")[0]).is_file()]
             missing_nodes = [n for n in nodes if n not in existing_nodes]
             if existing_nodes:
@@ -90,6 +121,8 @@ def run_historical_freeze_suite(*, nodes_by_commit: dict[str, list[str]] | None 
     return {
         "schema_version": "gce-historical-freeze-verification/1",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "historical_freeze_commit": HISTORICAL_C166_COMMIT,
+        "recorded_product_tree_commit": HISTORICAL_C166_RECORDED_TREE_COMMIT,
         "freeze_verify_historical_exit_code": hist_check.returncode,
         "freeze_verify_historical_passed": hist_check.returncode == 0,
         "freeze_verify_historical": hist_json,

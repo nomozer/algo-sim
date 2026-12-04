@@ -752,7 +752,7 @@ def build_prerequisite_plan_for_goals(
                 _add_node(
                     kind="AND",
                     label=f"goal:{gk}",
-                    target_key=f"goal:{gi}:circumsphere:{_canon_pts_key(ops.get('base'))}",
+                    target_key=f"goal:{gi}:circum_sph:{_canon_pts_key(ops.get('base'))}",
                     hints=("op.circumscribed_sphere_polyhedron",),
                     deps=(n_ax,),
                     satisfied=has_circum_sph,
@@ -798,9 +798,25 @@ def build_prerequisite_plan_for_goals(
                     g_idx=gi,
                 )
             )
-        elif gk in ("curved_section_area", "construct_curved_section"):
-            n_pl = _add_node(kind="LEAF", label="curved_cut_plane", target_key=f"plane:{_canon_pts_key(ops.get('plane'))}", hints=("op.plane_through_three_points",), deps=pend_deps, satisfied=_has_plane_or_3pts_ready(state, ops.get("plane")) and has_plane, cost=1.0, g_idx=gi)
+        elif gk in ("curved_section_area", "construct_curved_section", "curved_section_radius"):
+            n_pl = _add_node(kind="LEAF", label="curved_cut_plane", target_key=f"plane:{_canon_pts_key(ops.get('plane'))}", hints=("op.plane_through_point_parallel_plane", "op.plane_through_three_points"), deps=pend_deps, satisfied=_has_plane_or_3pts_ready(state, ops.get("plane")) and has_plane, cost=1.0, g_idx=gi)
             root_ids.append(_add_node(kind="AND", label=f"goal:{gk}", target_key=f"goal:{gi}:{gk}", hints=("op.curved_solid_plane_section",), deps=(n_pl,), satisfied=has_csec, cost=1.0, g_idx=gi))
+        elif gk in ("curved_volume_ratio", "curved_residual_volume"):
+            n_pl = _add_node(kind="LEAF", label="curved_cut_plane", target_key=f"plane:{_canon_pts_key(ops.get('plane'))}", hints=("op.plane_through_point_parallel_plane",), deps=pend_deps, satisfied=_has_plane_or_3pts_ready(state, ops.get("plane")) and has_plane, cost=1.0, g_idx=gi)
+            n_sec = _add_node(kind="AND", label="curved_section_step", target_key=f"csec:{_canon_pts_key(ops.get('plane'))}", hints=("op.curved_solid_plane_section",), deps=(n_pl,), satisfied=has_csec, cost=0.6, g_idx=gi)
+            has_sub = any(rk == "derived_cone_subsolid_witness" for rk, _ in state.relations)
+            root_ids.append(_add_node(kind="AND", label=f"goal:{gk}", target_key=f"goal:{gi}:{gk}", hints=("op.derive_cone_subsolid_from_section",), deps=(n_sec,), satisfied=has_sub, cost=0.7, g_idx=gi))
+        elif gk in ("curved_circumscribed_sphere_radius", "curved_circumscribed_sphere_surface_area", "curved_circumscribed_sphere_volume"):
+            has_csph = any(rk == "circumscribed_sphere_cone_witness" for rk, _ in state.relations)
+            root_ids.append(_add_node(kind="LEAF", label=f"goal:{gk}", target_key=f"goal:{gi}:{gk}", hints=("op.circumscribed_sphere_cone",), deps=pend_deps, satisfied=has_csph, cost=0.8, g_idx=gi))
+        elif gk in ("curved_solid_volume", "curved_solid_lateral_area", "curved_solid_surface_area"):
+            has_cs_obj = any(o.object_kind in ("curved_solid3", "sphere3") for o in state.objects.values())
+            root_ids.append(_add_node(kind="LEAF", label=f"goal:{gk}", target_key=f"goal:{gi}:{gk}", hints=(), deps=pend_deps, satisfied=has_cs_obj, cost=0.0, g_idx=gi))
+        elif gk == "length_ratio":
+            s1 = list(ops.get("segment1") or ())
+            s2 = list(ops.get("segment2") or ())
+            ok_pts = len(s1) == 2 and len(s2) == 2 and all(_resolve_point_ref_exists(state, p) for p in (*s1, *s2))
+            root_ids.append(_add_node(kind="LEAF", label=f"goal:{gk}", target_key=f"goal:{gi}:{gk}", hints=(), deps=pend_deps, satisfied=ok_pts, cost=0.5, g_idx=gi))
         elif gk in ("segment_length", "point_distance"):
             a_ok = _resolve_point_ref_exists(state, ops.get("a"))
             b_ok = _resolve_point_ref_exists(state, ops.get("b"))

@@ -34,14 +34,25 @@ ASK_TO_FAMILY = {
     "ask_angle_lines": "angle_lines",
     "ask_angle_plane_plane": "angle_plane_plane",
     "ask_length": "length",
+    "ask_length_ratio": "length_ratio",
     "ask_area": "polygon_area",
     "ask_section_area": "section_area",
     "ask_volume": "solid_volume",
     "ask_radius": "circumscribed_sphere_radius",
     "ask_surface_area": "circumscribed_sphere_surface_area",
     "ask_curved_volume": "circumscribed_sphere_volume",
+    "ask_lateral_area": "curved_solid_lateral_area",
+    "ask_curved_section_area": "curved_section_area",
+    "ask_curved_section_radius": "curved_section_radius",
+    "ask_curved_volume_ratio": "curved_volume_ratio",
+    "ask_curved_residual_volume": "curved_residual_volume",
 }
-PLANNER_TO_FAMILY = {"segment_length": "length", "point_distance": "length"}
+PLANNER_TO_FAMILY = {
+    "segment_length": "length",
+    "point_distance": "length",
+    "sphere_plane_section_area": "curved_section_area",
+    "sphere_plane_section_radius": "curved_section_radius",
+}
 #: Goals whose angle is undirected and lies in [0°, 90°] by definition, so cos² is injective on their domain.
 ANGLE_0_90_FAMILIES = frozenset({"angle_lines", "angle_line_plane", "angle_plane_plane"})
 _SPECIAL_DEGREES = {0: Fraction(1), 30: Fraction(3, 4), 45: Fraction(1, 2), 60: Fraction(1, 4), 90: Fraction(0)}
@@ -100,13 +111,30 @@ def _build_hybrid_provenance_context(hybrid_calls: list[Any]) -> dict[str, Any]:
     pt_defs: dict[str, tuple[str, dict[str, Any]]] = {}
     translates: dict[str, tuple[str, list[str]]] = {}
     proj_lines: dict[str, tuple[str, list[str]]] = {}
+    curved_solids: dict[str, dict[str, Any]] = {}
+    curved_sections: dict[str, dict[str, Any]] = {}
+    curved_subsolids: dict[str, dict[str, Any]] = {}
 
     for c in hybrid_calls:
         if not isinstance(c, dict):
             continue
         fn = str(c.get("fn") or "")
         args = c.get("args") if isinstance(c.get("args"), dict) else {}
-        if fn == "pyramid":
+        if fn == "curved_solid":
+            s_tok = str(args.get("solid") or c.get("id") or "")
+            if s_tok:
+                curved_solids[s_tok] = dict(args)
+            if c.get("id"):
+                curved_solids[str(c["id"])] = dict(args)
+        elif fn == "curved_section":
+            sec_id = str(args.get("section") or c.get("id") or "")
+            if sec_id:
+                curved_sections[sec_id] = dict(args)
+        elif fn == "curved_subsolid":
+            der_id = str(args.get("derived") or "")
+            if der_id:
+                curved_subsolids[der_id] = dict(args)
+        elif fn == "pyramid":
             ap = _label(args.get("apex"))
             base = [_label(x) for x in (args.get("base") or ()) if _label(x)]
             if ap and len(base) >= 3:
@@ -180,6 +208,9 @@ def _build_hybrid_provenance_context(hybrid_calls: list[Any]) -> dict[str, Any]:
         "translates": translates,
         "proj_lines": proj_lines,
         "pt_prov": _pt_prov,
+        "curved_solids": curved_solids,
+        "curved_sections": curved_sections,
+        "curved_subsolids": curved_subsolids,
     }
 
 
@@ -327,6 +358,62 @@ def _identity(family: str, operands: Any, *, hyb_ctx: dict[str, Any] | None = No
         if len(ends) != 2 or len(set(ends)) != 2 or any(kind not in ("point", "line") for kind, _ in canon):
             return family, tuple(sorted(canon))
         return family, (("segment", tuple(sorted(ends))),)
+    if family == "length_ratio":
+        s1 = operands.get("numerator_segment") or operands.get("segment1")
+        s2 = operands.get("denominator_segment") or operands.get("segment2")
+        c1, c2 = _canon_operand(s1), _canon_operand(s2)
+        if c1[0] == "line" and c2[0] == "line":
+            return family, (("num", c1[1]), ("den", c2[1]))
+        return None
+    if family in (
+        "curved_solid_volume",
+        "curved_solid_lateral_area",
+        "curved_solid_surface_area",
+        "curved_circumscribed_sphere_radius",
+        "curved_circumscribed_sphere_surface_area",
+        "curved_circumscribed_sphere_volume",
+    ):
+        cs_map = (hyb_ctx or {}).get("curved_solids") or {}
+        s_tok = str(operands.get("solid_ref") or operands.get("solid") or operands.get("curved_solid") or operands.get("sphere") or "").strip()
+        if s_tok in cs_map and cs_map[s_tok].get("solid"):
+            s_tok = str(cs_map[s_tok]["solid"])
+        if not s_tok:
+            return None
+        return (family, (("solid", s_tok),))
+    if family in ("curved_section_area", "curved_section_radius"):
+        csec_map = (hyb_ctx or {}).get("curved_sections") or {}
+        sec_id = str(operands.get("section_id") or operands.get("section") or "").strip()
+        pl_raw = str(operands.get("plane") or "").strip()
+        if sec_id and not pl_raw and sec_id in csec_map:
+            pl_raw = f"pl_{csec_map[sec_id].get('plane') or 'P'}"
+        if sec_id and pl_raw:
+            return (family, (("plane", pl_raw), ("section", sec_id)))
+        if sec_id:
+            return (family, (("section", sec_id),))
+        if pl_raw:
+            return (family, (("plane", pl_raw),))
+        return None
+    if family in ("curved_volume_ratio", "curved_residual_volume"):
+        csub_map = (hyb_ctx or {}).get("curved_subsolids") or {}
+        if "first" in operands and "second" in operands:
+            first_id = str(operands["first"])
+            second_id = str(operands["second"])
+            der_id = first_id if first_id in csub_map else (second_id if second_id in csub_map else "")
+            if not der_id:
+                return None
+            sec_id = str(csub_map[der_id].get("section") or "")
+            if family == "curved_volume_ratio":
+                num_role = "sub" if first_id == der_id else "parent"
+                return (family, (("derived", der_id), ("numerator_role", num_role), ("section", sec_id)))
+            return (family, (("derived", der_id), ("section", sec_id)))
+        der_id = str(operands.get("derived_id") or "")
+        sec_id = str(operands.get("section_id") or "")
+        if not der_id or not sec_id:
+            return None
+        if family == "curved_volume_ratio":
+            num_role = str(operands.get("numerator_role") or "sub")
+            return (family, (("derived", der_id), ("numerator_role", num_role), ("section", sec_id)))
+        return (family, (("derived", der_id), ("section", sec_id)))
     return family, tuple(sorted(canon))
 
 
@@ -398,11 +485,15 @@ def _compare_values(family: str, hybrid: Any, planner: Any) -> tuple[str, str]:
     # so for two unitless values only the coefficient decides. With a symbolic unit, dimension and unit must agree.
     if hu != pu or (hu is not None and hybrid["dim"] != planner["dim"]):
         return UNKNOWN, "DIMENSION_OR_UNIT_MISMATCH"
-    if family in ("circumscribed_sphere_surface_area", "circumscribed_sphere_volume"):
-        hc_raw = str(hybrid.get("coef") or "").strip()
-        pc_raw = str(planner.get("coef") or "").strip()
-        if hc_raw.count("π") != 1 or pc_raw.count("π") != 1:
-            return UNKNOWN, "OUTSIDE_EXACT_MONOMIAL_DOMAIN"
+    hc_raw = str(hybrid.get("coef") or "").strip()
+    pc_raw = str(planner.get("coef") or "").strip()
+    h_pi = hc_raw.count("π")
+    p_pi = pc_raw.count("π")
+    if h_pi > 1 or p_pi > 1:
+        return UNKNOWN, "OUTSIDE_EXACT_MONOMIAL_DOMAIN"
+    if h_pi != p_pi:
+        return NOT_EQUIVALENT, "EXACT_PI_DEGREE_DIFFERENT"
+    if h_pi == 1:
         hc_no_pi = hc_raw.replace("π", "", 1).strip() or "1"
         pc_no_pi = pc_raw.replace("π", "", 1).strip() or "1"
         if hc_no_pi.startswith("/"):
@@ -451,9 +542,20 @@ def compare_answers(*, hybrid_calls: Any, hybrid_exact: Any, planner_goals: Any)
             if sol_tok is not None and str(sol_tok) in inscribed_hosts:
                 fam = fam.replace("circumscribed_sphere_", "inscribed_sphere_", 1)
                 c_args = {"solid": inscribed_hosts[str(sol_tok)]}
-            else:
-                host_tok = sphere_hosts.get(str(sol_tok)) if sol_tok is not None else None
-                c_args = {"solid": host_tok} if host_tok else c_args
+            elif sol_tok is not None and str(sol_tok) in sphere_hosts:
+                host_tok = sphere_hosts[str(sol_tok)]
+                if str(host_tok) in hyb_ctx.get("curved_solids", {}):
+                    fam = fam.replace("circumscribed_sphere_", "curved_circumscribed_sphere_", 1)
+                    c_args = {"curved_solid": host_tok, "solid_ref": host_tok}
+                else:
+                    c_args = {"solid": host_tok}
+            elif sol_tok is not None and str(sol_tok) in hyb_ctx.get("curved_solids", {}):
+                if c["fn"] == "ask_surface_area":
+                    fam = "curved_solid_surface_area"
+                    c_args = {"solid_ref": str(sol_tok)}
+                elif c["fn"] == "ask_curved_volume":
+                    fam = "curved_solid_volume"
+                    c_args = {"solid_ref": str(sol_tok)}
         ident = _identity(fam, c_args, hyb_ctx=hyb_ctx) if fam else None
         seg = (c.get("args") or {}).get("segment") if c["fn"] == "ask_length" and isinstance(c.get("args"), dict) else None
         if isinstance(seg, list) and len(seg) == 2:

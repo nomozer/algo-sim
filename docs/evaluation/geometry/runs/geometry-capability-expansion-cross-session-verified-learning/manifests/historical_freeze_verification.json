@@ -1,0 +1,66 @@
+{
+  "schema_version": "gce-historical-freeze-verification/1",
+  "generated_at_utc": "2026-12-04T13:27:04.004023+00:00",
+  "historical_freeze_commit": "309657d2582f461ac9bc338ef44738702dd2bb8f",
+  "recorded_product_tree_commit": "fa4a8f6dc149917108472c3a13026ebc69abe935",
+  "freeze_verify_historical_exit_code": 0,
+  "freeze_verify_historical_passed": true,
+  "freeze_verify_historical": {
+    "mode": "verify-historical",
+    "verdict": "PASS",
+    "exit_code": 0,
+    "scope_disclaimer": "Verifies historical freeze snapshot integrity at its recorded Git commit only; does NOT assert that current HEAD/working tree matches the frozen candidate or inherits its benchmark measurements.",
+    "provenance_limitation": "Git HEAD provenance verifies the candidate manifest in the working tree matches committed Git HEAD bytes (catching uncommitted simultaneous commit+hash rewrites). Defending against an actor authorized to rewrite committed Git history requires signed commits or external immutable attestation.",
+    "manifest_path": "docs/evaluation/semantic-benchmark/EVALUATION_CANDIDATE.json",
+    "manifest_sha256": "de84f4f9df7bbe12765b9708bda52a402da0745c8bc114049a40f49e17d522d6",
+    "recorded_commit": "fa4a8f6dc149917108472c3a13026ebc69abe935",
+    "recorded_product_commit_sha": "b7a7bfc227678b276673d9de746453327bf09967",
+    "product_commit_rule": "product-paths-excluding-test-only/1",
+    "expected_tree_hash": "fa81ee0b86a862116ab20b20b504431e2d14f71122106ce3cd704c2299c43b6a",
+    "actual_historical_tree_hash": "fa81ee0b86a862116ab20b20b504431e2d14f71122106ce3cd704c2299c43b6a",
+    "expected_so_file": 161,
+    "actual_historical_so_file": 161,
+    "provenance_checked": true,
+    "provenance_matches_head": true,
+    "checks": {
+      "metadata_valid": true,
+      "git_head_provenance": true,
+      "commit_exists": true,
+      "measured_tree_hash": true,
+      "measured_so_file": true,
+      "product_commit_sha": true,
+      "schema_hash": true,
+      "dev_fingerprint": true,
+      "dev_case_count": true
+    },
+    "mismatches": [],
+    "error": null
+  },
+  "isolated_commit_suites": {
+    "309657d2582f461ac9bc338ef44738702dd2bb8f": {
+      "commit": "309657d2582f461ac9bc338ef44738702dd2bb8f",
+      "nodes_tested": [
+        "backend/tests/geometry/test_axo_construction_v2_integrity_and_integration.py::test_cat14_freeze_evaluation_candidate_verify",
+        "backend/tests/geometry/test_independent_holdout_equivalence.py::test_h1_benchmark_closure_negative_and_historical_contract_guards",
+        "backend/tests/geometry/test_hybrid_backend_integration.py::test_version_constants_surface_fingerprints_and_historical_receipt_preservation",
+        "backend/tests/geometry/test_live_campaign_c26.py::test_delegated_terms_bind_the_campaign",
+        "backend/tests/geometry/test_live_campaign_c26.py::test_canary_then_full_suite_reuses_canary_rows_under_one_carried_ledger",
+        "backend/tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_delegated_authorization_accepts_in_scope_pilots_and_refuses_h1_or_forged_terms",
+        "backend/tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_suite_halts_before_first_request_when_paid_not_verified_and_redacts_aq_key",
+        "backend/tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_suite_executes_k1_s2_r1_automatically_and_enforces_global_caps_and_model_check",
+        "backend/tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_review_r1_interrupt_persists_ledger_and_receipt_and_100pct_failure_is_not_verified_live",
+        "backend/tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_registered_approval_templates_bind_current_runtime_identity_and_stale_runner_is_refused",
+        "backend/tests/geometry/test_s2_student_language_pilot_runner.py::test_sha256_file_and_approval_terms_are_invariant_under_windows_crlf_checkout"
+      ],
+      "nodes_not_in_commit": [],
+      "exit_code": 0,
+      "passed": true,
+      "stdout_tail": [
+        "...........                                                              [100%]",
+        "11 passed in 68.43s (0:01:08)"
+      ],
+      "stderr_tail": []
+    }
+  },
+  "all_passed": true
+}

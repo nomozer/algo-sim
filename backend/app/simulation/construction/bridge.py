@@ -7,7 +7,8 @@ import re
 from typing import Any
 import unicodedata
 
-from app.simulation.geometry_functions import planner, registry
+from app.simulation.geometry import curved as CV
+from app.simulation.geometry_functions import engine, planner, registry
 from app.simulation.geometry_functions.typed_fact_next_bridge import bridge_v2
 
 from . import VERIFIED_INPUT_BRIDGE_VERSION
@@ -64,7 +65,7 @@ _BRIDGE_BINDING_RE = re.compile(
 _BRIDGE_GOAL_CLAUSE_RE = re.compile(r"\b(?:tính|hãy\s+tính|tìm|hãy\s+tìm|xác\s+định|chứng\s+minh|cmr)\b", re.IGNORECASE | re.UNICODE)
 _BRIDGE_GOAL_FAMILIES: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("insphere", re.compile(r"\b(?:mặt\s+cầu\s+nội\s+tiếp|hình\s+cầu\s+nội\s+tiếp)\b", re.IGNORECASE | re.UNICODE)),
-    ("circumsphere", re.compile(r"\b(?:mặt\s+cầu\s+ngoại\s+tiếp|hình\s+cầu\s+ngoại\s+tiếp)\b", re.IGNORECASE | re.UNICODE)),
+    ("circum_sph", re.compile(r"\b(?:mặt\s+cầu\s+ngoại\s+tiếp|hình\s+cầu\s+ngoại\s+tiếp)\b", re.IGNORECASE | re.UNICODE)),
     ("sphere_plane_section", re.compile(r"\b(?:thiết\s+diện|cắt\s+mặt\s+cầu|cắt\s+hình\s+(?:nón|trụ)|mặt\s+phẳng\s+cắt)\b", re.IGNORECASE | re.UNICODE)),
     ("volume", re.compile(r"\bthể\s+tích\b", re.IGNORECASE | re.UNICODE)),
     ("surface_area", re.compile(r"\b(?:diện\s+tích\s+(?:xung\s+quanh|toàn\s+phần)|diện\s+tích)\b", re.IGNORECASE | re.UNICODE)),
@@ -138,7 +139,7 @@ def _goal_family_set(s: str) -> set[str]:
         if pat.search(s):
             fams.add(name)
     # Remove redundant sub-matches when specific sphere/section goal is present
-    if "insphere" in fams or "circumsphere" in fams or "sphere_plane_section" in fams:
+    if "insphere" in fams or "circum_sph" in fams or "sphere_plane_section" in fams:
         fams.discard("length")
         fams.discard("volume")
         fams.discard("surface_area")
@@ -249,7 +250,20 @@ def bridge_verified_facts_to_construction_input(
             eff_lu = "1" if str(explicit_lu) in ("", "1") else str(explicit_lu)
             frame_lu = goal_lu = eff_lu
         else:
-            has_a = any("a" in str(f.get("value") or "") for f in facts if isinstance(f, dict) and f.get("kind") == "length")
+            def _has_a_token(v: Any) -> bool:
+                return bool(v) and "a" in str(v)
+
+            has_a = any(
+                isinstance(f, dict)
+                and (
+                    (f.get("kind") == "length" and _has_a_token(f.get("value")))
+                    or (
+                        isinstance(f.get("curved"), dict)
+                        and (_has_a_token(f["curved"].get("radius")) or _has_a_token(f["curved"].get("height")))
+                    )
+                )
+                for f in facts
+            )
             frame_lu = goal_lu = "a" if has_a else "1"
 
     has_can = isinstance(verified_canonical_source, str) and bool(verified_canonical_source.strip())
@@ -294,50 +308,111 @@ def bridge_verified_facts_to_construction_input(
         code = str(getattr(exc, "code", None) or "SOURCE_GATE_ERROR")
         return VerifiedBridgeOutcome(VERIFIED_INPUT_BRIDGE_VERSION, False, "REFUSED", code, str(exc), None, None, (), tuple(kh.calls))
 
-    solid_fact = next((f for f in facts if f.get("kind") == "solid" and f.get("role", "premise") == "premise" and f.get("solid_type") != "sphere"), None)
+    premise_solids = [
+        f for f in facts
+        if isinstance(f, dict)
+        and f.get("kind") == "solid"
+        and f.get("role", "premise") == "premise"
+        and (not isinstance(f.get("curved_part"), dict) or f["curved_part"].get("role") != "derived")
+    ]
+    solid_fact = next(
+        (
+            f for f in premise_solids
+            if f.get("solid_type") != "sphere"
+            and not (isinstance(f.get("curved"), dict) and (f["curved"].get("circumscribes") or f["curved"].get("inscribed_in") or f["curved"].get("kind") == "sphere"))
+        ),
+        None,
+    )
+    if solid_fact is None:
+        solid_fact = next(
+            (
+                f for f in premise_solids
+                if not (isinstance(f.get("curved"), dict) and (f["curved"].get("circumscribes") or f["curved"].get("inscribed_in")))
+            ),
+            None,
+        )
+    if solid_fact is None:
+        solid_fact = premise_solids[0] if premise_solids else None
     if solid_fact is None:
         return VerifiedBridgeOutcome(VERIFIED_INPUT_BRIDGE_VERSION, False, "REFUSED", "UNSUPPORTED_GOAL", "No base solid premise.", None, None, (), tuple(kh.calls))
     has_circumscribed_sphere = any(
         isinstance(c, dict)
         and c.get("fn") == "curved_solid"
         and isinstance(c.get("args"), dict)
-        and c["args"].get("kind") == "sphere"
         and c["args"].get("circumscribes")
         for c in kh.calls
+    )
+    circum_center_label = next(
+        (
+            str(c["args"]["center"])
+            for c in kh.calls
+            if isinstance(c, dict)
+            and c.get("fn") == "curved_solid"
+            and isinstance(c.get("args"), dict)
+            and c["args"].get("circumscribes")
+            and c["args"].get("center")
+        ),
+        None,
     )
     has_inscribed_sphere = any(
         isinstance(c, dict)
         and c.get("fn") == "curved_solid"
         and isinstance(c.get("args"), dict)
-        and c["args"].get("kind") == "sphere"
         and c["args"].get("inscribed_in")
         for c in kh.calls
     )
 
-    stype = str(solid_fact.get("solid_type") or "pyramid")
-    raw_solid = str(solid_fact.get("solid") or "")
-    solid_spec: dict[str, Any] = {
-        "fact_id": str(solid_fact.get("id") or "s1"),
-        "solid_name": raw_solid,
-        "solid_type": "cube" if (stype in ("prism", "cube") and raw_solid == "ABCD.A'B'C'D'" and solid_fact.get("right")) else stype,
-        "regular": bool(solid_fact.get("regular", False)),
-        "quote": str((solid_fact.get("quotes") or [""])[0]),
-    }
-    if solid_fact.get("right") is not None:
-        solid_spec["right"] = bool(solid_fact.get("right"))
-    if "." in raw_solid:
-        top_part, bot_part = raw_solid.split(".", 1)
-        if stype == "pyramid":
-            solid_spec["apex"] = top_part
-            solid_spec["base_vertices"] = _split_vertex_str(bot_part)
-        else:
-            solid_spec["base_vertices"] = _split_vertex_str(top_part)
-            solid_spec["top_vertices"] = _split_vertex_str(bot_part)
-    elif stype in ("pyramid", "tetrahedron"):
-        vtoks = _split_vertex_str(raw_solid)
-        if len(vtoks) == 4:
-            solid_spec["apex"] = vtoks[0]
-            solid_spec["base_vertices"] = vtoks[1:]
+    def _build_poly_or_curved_solid_spec(sf: dict[str, Any]) -> dict[str, Any]:
+        st = str(sf.get("solid_type") or (sf.get("curved") or {}).get("kind") or "pyramid")
+        rs = str(sf.get("solid") or "")
+        spec_out: dict[str, Any] = {
+            "fact_id": str(sf.get("id") or "s1"),
+            "solid_name": rs,
+            "solid_type": "cube" if (st in ("prism", "cube") and rs == "ABCD.A'B'C'D'" and sf.get("right")) else st,
+            "regular": bool(sf.get("regular", False)),
+            "quote": str((sf.get("quotes") or [""])[0]),
+        }
+        if isinstance(sf.get("curved"), dict):
+            spec_out["curved"] = dict(sf["curved"])
+            return spec_out
+        if sf.get("right") is not None:
+            spec_out["right"] = bool(sf.get("right"))
+        if "." in rs:
+            top_part, bot_part = rs.split(".", 1)
+            if st == "pyramid":
+                spec_out["apex"] = top_part
+                spec_out["base_vertices"] = _split_vertex_str(bot_part)
+            else:
+                spec_out["base_vertices"] = _split_vertex_str(top_part)
+                spec_out["top_vertices"] = _split_vertex_str(bot_part)
+        elif st in ("pyramid", "tetrahedron"):
+            vtoks = _split_vertex_str(rs)
+            if len(vtoks) == 4:
+                spec_out["apex"] = vtoks[0]
+                spec_out["base_vertices"] = vtoks[1:]
+        return spec_out
+
+    solid_spec = _build_poly_or_curved_solid_spec(solid_fact)
+    all_solids_by_name: dict[str, dict[str, Any]] = {}
+    solid_verts: set[str] = set()
+    for pf in premise_solids:
+        pspec = _build_poly_or_curved_solid_spec(pf)
+        if pspec.get("solid_name"):
+            all_solids_by_name[str(pspec["solid_name"])] = pspec
+        if pspec.get("fact_id"):
+            all_solids_by_name[str(pspec["fact_id"])] = pspec
+        if pspec.get("apex"):
+            solid_verts.add(str(pspec["apex"]))
+        solid_verts.update(str(v) for v in (pspec.get("base_vertices") or ()))
+        solid_verts.update(str(v) for v in (pspec.get("top_vertices") or ()))
+
+    primary_curved = solid_spec.get("curved") if isinstance(solid_spec.get("curved"), dict) else None
+    primary_is_curved = isinstance(primary_curved, dict)
+    curved_kc = CV.KHOI_CONG.get(CV.LOAI_TU_NGUON.get(str((primary_curved or {}).get("kind") or ""), "")) if primary_is_curved else None
+    curved_length_premises: list[dict[str, Any]] = []
+    curved_planes: list[dict[str, Any]] = []
+    curved_section_info: dict[str, dict[str, Any]] = {}
+    derived_subsolids: dict[str, dict[str, Any]] = {}
 
     chart_premises: list[dict[str, Any]] = []
     layout_premises: list[dict[str, Any]] = []
@@ -347,11 +422,6 @@ def bridge_verified_facts_to_construction_input(
     ask_calls = [c for c in kh.calls if isinstance(c, dict) and str(c.get("fn", "")).startswith("ask_")]
     q_idx = 0
     last_section_plane_id: str | None = None
-    solid_verts = set()
-    if solid_spec.get("apex"):
-        solid_verts.add(str(solid_spec["apex"]))
-    solid_verts.update(str(v) for v in (solid_spec.get("base_vertices") or ()))
-    solid_verts.update(str(v) for v in (solid_spec.get("top_vertices") or ()))
 
     def _fresh_lbl(preferred: str | None = None) -> str:
         nonlocal seq
@@ -521,6 +591,71 @@ def bridge_verified_facts_to_construction_input(
         kind = f.get("kind")
         role = f.get("role", "premise")
         if kind == "solid":
+            cp_sub = f.get("curved_part") if isinstance(f.get("curved_part"), dict) else None
+            if cp_sub is not None and cp_sub.get("role") == "derived":
+                layout_premises.append(f)
+                derived_subsolids[str(cp_sub.get("derived") or "kn")] = {
+                    "section": str(cp_sub.get("section") or "td"),
+                    "apex": cp_sub.get("apex"),
+                }
+            continue
+        if primary_is_curved and kind == "section" and isinstance(f.get("curved_part"), dict) and f["curved_part"].get("role") == "section":
+            layout_premises.append(f)
+            cp = f["curved_part"]
+            sec_id = str(f.get("id") or "td")
+            ck = str(cp.get("kind") or "")
+            pl_raw = str(cp.get("plane") or "P")
+            sec_pl_id = f"pl_{pl_raw}"
+            q_str = str((f.get("quotes") or [""])[0])
+            if curved_kc is not None and curved_kc.co_truc:
+                center_lbl = str((primary_curved or {}).get("center") or "O")
+                apex_lbl = str((primary_curved or {}).get("top") or ("S_ax" if center_lbl != "S_ax" else "T_ax"))
+                if ck == "axial_section":
+                    curved_planes.append({"plane_id": sec_pl_id, "kind": "axial_section", "plane": pl_raw})
+                elif ck == "parallel_to_base_at_ratio":
+                    from fractions import Fraction
+
+                    if curved_kc.vai_dinh != "đỉnh":
+                        return VerifiedBridgeOutcome(VERIFIED_INPUT_BRIDGE_VERSION, False, "REFUSED", "SOURCE_OBJECT_MISMATCH", "Axis ratio section applies to apex cones.", None, None, (), tuple(kh.calls))
+                    ratio_s = str(cp.get("ratio") or "").strip()
+                    try:
+                        r_val = Fraction(ratio_s)
+                    except Exception:
+                        r_val = Fraction(-1)
+                    if not (Fraction(0) < r_val < Fraction(1)):
+                        return VerifiedBridgeOutcome(VERIFIED_INPUT_BRIDGE_VERSION, False, "REFUSED", "CURVED_SECTION_IS_A_BASE", f"Cut ratio {ratio_s!r} must be in (0, 1).", None, None, (), tuple(kh.calls))
+                    seq += 1
+                    pt_lbl = str(cp.get("point") or _fresh_lbl("M"))
+                    pending.append(PendingConstruction(f"pend_{seq}_pt", "op.divide_segment_ratio", pt_lbl, {"a": apex_lbl, "b": center_lbl}, params={"ratio": str(r_val)}, description=f"Xác định điểm {pt_lbl} chia trục {apex_lbl}{center_lbl} theo tỉ số {r_val}"))
+                    pending.append(PendingConstruction(f"pend_{seq}_pl", "op.plane_through_point_parallel_plane", sec_pl_id, {"point": pt_lbl, "plane": "pl_base"}, description=q_str))
+                elif ck == "parallel_to_base_at_distance":
+                    from fractions import Fraction
+                    from app.simulation.geometry import radical as R
+
+                    h_raw = (primary_curved or {}).get("height")
+                    d_raw = cp.get("distance")
+                    if not h_raw or d_raw is None:
+                        return VerifiedBridgeOutcome(VERIFIED_INPUT_BRIDGE_VERSION, False, "REFUSED", "MISSING_DIMENSION", "Missing cone height or section distance.", None, None, (), tuple(kh.calls))
+                    try:
+                        h2_val, h_u = engine.doc_so(str(h_raw))
+                        d2_val, d_u = engine.doc_so(str(d_raw))
+                    except Exception as exc:
+                        return VerifiedBridgeOutcome(VERIFIED_INPUT_BRIDGE_VERSION, False, "REFUSED", "MISSING_DIMENSION", str(exc), None, None, (), tuple(kh.calls))
+                    if h_u != d_u:
+                        return VerifiedBridgeOutcome(VERIFIED_INPUT_BRIDGE_VERSION, False, "REFUSED", "NON_HOMOGENEOUS_LENGTHS", "Height and section distance differ in symbolic unit.", None, None, (), tuple(kh.calls))
+                    h_ex, d_ex = R.sqrt_rational(h2_val), R.sqrt_rational(d2_val)
+                    if not isinstance(h_ex, Fraction) or not isinstance(d_ex, Fraction):
+                        return VerifiedBridgeOutcome(VERIFIED_INPUT_BRIDGE_VERSION, False, "REFUSED", "CURVED_SECTION_OUTSIDE_V1_CLOSURE", "Height and distance must be rational.", None, None, (), tuple(kh.calls))
+                    if d_ex <= 0 or d_ex >= h_ex:
+                        return VerifiedBridgeOutcome(VERIFIED_INPUT_BRIDGE_VERSION, False, "REFUSED", "CURVED_PLANE_DOES_NOT_CUT", f"Section distance {d_ex} outside (0, {h_ex}).", None, None, (), tuple(kh.calls))
+                    ratio_from_base = d_ex / h_ex
+                    seq += 1
+                    pt_lbl = str(cp.get("point") or _fresh_lbl("H"))
+                    pending.append(PendingConstruction(f"pend_{seq}_pt", "op.divide_segment_ratio", pt_lbl, {"a": center_lbl, "b": apex_lbl}, params={"ratio": str(ratio_from_base)}, description=f"Lấy điểm {pt_lbl} trên trục {center_lbl}{apex_lbl} cách đáy một khoảng bằng dữ kiện"))
+                    pending.append(PendingConstruction(f"pend_{seq}_pl", "op.plane_through_point_parallel_plane", sec_pl_id, {"point": pt_lbl, "plane": "pl_base"}, description=q_str))
+            else:
+                curved_planes.append({"plane_id": sec_pl_id, "kind": ck, "distance": cp.get("distance"), "plane": pl_raw})
+            curved_section_info[sec_id] = {"plane_id": sec_pl_id, "kind": ck, "is_axial_solid": bool(curved_kc and curved_kc.co_truc)}
             continue
         if role == "question" and kind == "question":
             matched_ask = ask_calls[q_idx] if q_idx < len(ask_calls) else None
@@ -604,14 +739,33 @@ def bridge_verified_facts_to_construction_input(
                 goal_specs.append(_fact_to_goal(f, solid_spec, point_distance_semantics=point_distance_semantics, length_unit=goal_lu))
             else:
                 ask_fn = matched_ask.get("fn") if isinstance(matched_ask, dict) else None
-                if has_circumscribed_sphere and ask_fn in ("ask_radius", "ask_surface_area", "ask_curved_volume") and len(solid_spec.get("base_vertices") or ()) >= 3:
-                    gk_sph_map = {
-                        "ask_radius": "circumscribed_sphere_radius",
-                        "ask_surface_area": "circumscribed_sphere_surface_area",
-                        "ask_curved_volume": "circumscribed_sphere_volume",
-                    }
-                    goal_specs.append(GoalSpec(gk_sph_map[ask_fn], {"solid": solid_spec["solid_name"], "base": list(solid_spec["base_vertices"])}, goal_lu))
-                    continue
+                if ask_fn == "ask_length_ratio":
+                    a_args = matched_ask.get("args") or {}
+                    seg1 = list(a_args.get("numerator_segment") or f.get("points_a") or ())
+                    seg2 = list(a_args.get("denominator_segment") or f.get("points_b") or ())
+                    if len(seg1) == 2 and len(seg2) == 2:
+                        goal_specs.append(GoalSpec("length_ratio", {"segment1": seg1, "segment2": seg2}, "1"))
+                        continue
+                if has_circumscribed_sphere and ask_fn in ("ask_radius", "ask_surface_area", "ask_curved_volume"):
+                    if len(solid_spec.get("base_vertices") or ()) >= 3:
+                        gk_sph_map = {
+                            "ask_radius": "circumscribed_sphere_radius",
+                            "ask_surface_area": "circumscribed_sphere_surface_area",
+                            "ask_curved_volume": "circumscribed_sphere_volume",
+                        }
+                        goal_specs.append(GoalSpec(gk_sph_map[ask_fn], {"solid": solid_spec["solid_name"], "base": list(solid_spec["base_vertices"])}, goal_lu))
+                        continue
+                    if primary_is_curved and curved_kc is not None and curved_kc.vai_dinh == "đỉnh":
+                        gk_cc_map = {
+                            "ask_radius": "curved_circumscribed_sphere_radius",
+                            "ask_surface_area": "curved_circumscribed_sphere_surface_area",
+                            "ask_curved_volume": "curved_circumscribed_sphere_volume",
+                        }
+                        ops_cc: dict[str, Any] = {"curved_solid": "csolid_main", "solid_ref": solid_spec["solid_name"]}
+                        if circum_center_label:
+                            ops_cc["center_label"] = circum_center_label
+                        goal_specs.append(GoalSpec(gk_cc_map[ask_fn], ops_cc, goal_lu))
+                        continue
                 if has_inscribed_sphere and ask_fn in ("ask_radius", "ask_surface_area", "ask_curved_volume") and len(solid_spec.get("base_vertices") or ()) >= 3:
                     gk_ins_map = {
                         "ask_radius": "inscribed_sphere_radius",
@@ -620,7 +774,40 @@ def bridge_verified_facts_to_construction_input(
                     }
                     goal_specs.append(GoalSpec(gk_ins_map[ask_fn], {"solid": solid_spec["solid_name"], "base": list(solid_spec["base_vertices"])}, goal_lu))
                     continue
-                gs = _fact_to_goal(f, solid_spec, point_distance_semantics=point_distance_semantics, length_unit=goal_lu)
+                if primary_is_curved and ask_fn in ("ask_curved_volume", "ask_lateral_area", "ask_surface_area"):
+                    gk_c_map = {
+                        "ask_curved_volume": "curved_solid_volume",
+                        "ask_lateral_area": "curved_solid_lateral_area",
+                        "ask_surface_area": "curved_solid_surface_area",
+                    }
+                    tgt_k, tgt_v = ("curved_solid", "csolid_main") if (curved_kc and curved_kc.co_truc) else ("sphere", "sph_main")
+                    goal_specs.append(GoalSpec(gk_c_map[ask_fn], {tgt_k: tgt_v, "solid_ref": solid_spec["solid_name"]}, goal_lu))
+                    continue
+                if primary_is_curved and ask_fn in ("ask_curved_section_area", "ask_curved_section_radius"):
+                    sec_ref = str(((matched_ask or {}).get("args") or {}).get("section") or (f.get("curved_part") or {}).get("section") or "td")
+                    sinfo = curved_section_info.get(sec_ref)
+                    if sinfo is not None:
+                        if sinfo["is_axial_solid"]:
+                            gk_sec = "curved_section_area" if ask_fn == "ask_curved_section_area" else "curved_section_radius"
+                            goal_specs.append(GoalSpec(gk_sec, {"curved_solid": "csolid_main", "plane": sinfo["plane_id"], "section_id": sec_ref, "section_kind": sinfo["kind"]}, goal_lu))
+                        else:
+                            gk_sec = "sphere_plane_section_area" if ask_fn == "ask_curved_section_area" else "sphere_plane_section_radius"
+                            goal_specs.append(GoalSpec(gk_sec, {"sphere": "sph_main", "plane": sinfo["plane_id"], "section_id": sec_ref, "section_kind": sinfo["kind"]}, goal_lu))
+                        continue
+                if primary_is_curved and ask_fn in ("ask_curved_volume_ratio", "ask_curved_residual_volume"):
+                    a_args = (matched_ask or {}).get("args") or {}
+                    first_id = str(a_args.get("first") or "")
+                    second_id = str(a_args.get("second") or "")
+                    der_id = next((cand_id for cand_id in (first_id, second_id) if cand_id in derived_subsolids), None)
+                    dinfo = derived_subsolids.get(der_id or "")
+                    sinfo = curved_section_info.get(dinfo["section"]) if dinfo else None
+                    if dinfo is not None and sinfo is not None:
+                        if ask_fn == "ask_curved_volume_ratio":
+                            goal_specs.append(GoalSpec("curved_volume_ratio", {"curved_solid": "csolid_main", "plane": sinfo["plane_id"], "section_id": dinfo["section"], "derived_id": der_id, "numerator_role": ("sub" if first_id == der_id else "parent")}, "1"))
+                        else:
+                            goal_specs.append(GoalSpec("curved_residual_volume", {"curved_solid": "csolid_main", "plane": sinfo["plane_id"], "section_id": dinfo["section"], "derived_id": der_id}, goal_lu))
+                        continue
+                gs = _fact_to_goal(f, solid_spec, all_solids_by_name=all_solids_by_name, point_distance_semantics=point_distance_semantics, length_unit=goal_lu)
                 if isinstance(matched_ask, dict):
                     ask_pl = (matched_ask.get("args") or {}).get("plane")
                     if gs.goal_kind == "distance_point_plane" and isinstance(ask_pl, list) and len(ask_pl) >= 3 and set(ask_pl) <= set(gs.operands.get("plane") or ()):
@@ -633,6 +820,8 @@ def bridge_verified_facts_to_construction_input(
         if kind in ("polygon_shape", "right_angle", "equal_lengths", "length", "perpendicular", "altitude", "vertex_angle", "line_plane_angle", "dihedral_angle", "face_perpendicular_base", "plane_plane_angle", "line_line_angle", "height", "polygon_area", "solid_volume", "perpendicular_lines", "parallel"):
             chart_premises.append(f)
             layout_premises.append(f)
+            if primary_is_curved and kind == "length":
+                curved_length_premises.append(f)
         elif kind == "projection" and not f.get("curved_part"):
             src = f.get("point")
             img = f.get("at")
@@ -683,9 +872,17 @@ def bridge_verified_facts_to_construction_input(
         elif kind == "segment_ratio":
             if role != "question":
                 layout_premises.append(f)
-            seq += 1
             pa, pb = list(f.get("points_a") or ()), list(f.get("points_b") or ())
-            pending.append(PendingConstruction(f"pend_{seq}", "op.divide_segment_ratio", pa[1], {"a": pb[0], "b": pb[1]}, params={"ratio": str(f.get("value") or "1/2")}, description=str((f.get("quotes") or [""])[0])))
+            if len(pa) == 2 and len(pb) == 2 and pa[0] == pb[0] and pa[1] not in solid_verts:
+                from fractions import Fraction
+
+                try:
+                    rv = Fraction(str(f.get("value") or ""))
+                except Exception:
+                    rv = Fraction(-1)
+                if Fraction(0) < rv < Fraction(1):
+                    seq += 1
+                    pending.append(PendingConstruction(f"pend_{seq}", "op.divide_segment_ratio", pa[1], {"a": pb[0], "b": pb[1]}, params={"ratio": str(rv)}, description=str((f.get("quotes") or [""])[0])))
         elif kind == "point_reflection":
             if role != "question":
                 layout_premises.append(f)
@@ -809,6 +1006,9 @@ def bridge_verified_facts_to_construction_input(
     premise_quotes = [solid_spec["quote"], *(q for lp in layout_premises for q in (lp.get("quotes") or ()) if q)]
     premise_only_text = _merge_premise_spans(source_text, premise_quotes)
 
+    if primary_is_curved:
+        solid_spec["curved_length_premises"] = curved_length_premises
+        solid_spec["curved_planes"] = curved_planes
     frame = build_initial_frame(
         case_id=case_id,
         problem_text=premise_only_text,
@@ -882,6 +1082,7 @@ def _fact_to_goal(
     f: dict[str, Any],
     solid_spec: dict[str, Any],
     *,
+    all_solids_by_name: dict[str, dict[str, Any]] | None = None,
     point_distance_semantics: bool = False,
     length_unit: str = "a",
 ) -> GoalSpec:
@@ -923,9 +1124,10 @@ def _fact_to_goal(
             base_pl = f"day_{''.join(solid_spec.get('base_vertices') or f['points_b'])}"
             return GoalSpec("section_area", {"plane": base_pl}, length_unit)
     if qty == "volume":
-        apex = solid_spec.get("apex")
-        base = solid_spec.get("base_vertices") or ()
-        top = solid_spec.get("top_vertices") or ()
+        target_spec = (all_solids_by_name or {}).get(str(f.get("solid") or "")) or solid_spec
+        apex = target_spec.get("apex")
+        base = target_spec.get("base_vertices") or ()
+        top = target_spec.get("top_vertices") or ()
         if apex and len(base) >= 3:
             return GoalSpec("solid_volume", {"apex": apex, "base": list(base)}, length_unit)
         if len(base) >= 3 and len(top) == len(base):

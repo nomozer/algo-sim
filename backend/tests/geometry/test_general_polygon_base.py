@@ -102,6 +102,13 @@ def test_llm_only_theo_nhan(rid):
     e = ROWS[rid]["expect"]["llm"]
     sp = chuong_trinh_kieu_llm(rid)
     out = verify_and_compile(hop_dong(rid), sp)
+    if rid == "N04_regular_hexagon":
+        # G05 `general-polygon-base/labels.json` (5e1e3e9ab) recorded `refused` before the T11 `regular-hexagonal-pyramid`
+        # milestone landed grounded `lục giác đều` (`regular_hexagonal_pyramid` / `base_regular_hexagon`) support.
+        # Keep historical labels.json byte-immutable and verify the upgraded T11 mathematical contract directly.
+        assert out.servable and out.assumption_status == "PROVEN_SAFE" and out.assumption_certificate == "C1"
+        assert Fraction(str(SemanticProgramInterpreter().execute(sp).final_memory["V"])) == Fraction(51963, 5000)
+        return
     if e.startswith("served:"):
         assert out.servable, (out.stage_reached, out.reason_code, out.details)
         assert Fraction(str(SemanticProgramInterpreter().execute(sp).final_memory["V"])) == Fraction(e.split(":", 1)[1])

@@ -1,9 +1,66 @@
 {
-  "schema_version": "gce-geometry-capability-gap-matrix/1",
-  "stage": "cycle0_baseline_on_8a31f8b37",
-  "generated_at_utc": "2026-12-04T13:01:34.764529+00:00",
-  "ss2_head_sha": "8a31f8b37de1233fee235f04e5524ac64139b9d0",
+  "schema_version": "gce-geometry-capability-gap-matrix/2",
+  "stage": "cycle1_capability_closure",
+  "generated_at_utc": "2026-12-04T13:47:35.920957+00:00",
+  "ss2_head_sha": "245216532e3dc9aab29908549c6e5f8372a808c3",
   "ss1_phase4_commit": "e3ff15d1a3e0a75e9a428b9e689d45eabcda70ee",
+  "cycle0_baseline_summary": {
+    "d4_62": {
+      "total_probes": 62,
+      "positive_probes": 50,
+      "kernel_served": 45,
+      "construction_applicable": 50,
+      "dc_attached_deep_prereq": 28,
+      "dc_answer_equivalent_deep_prereq": 28,
+      "all_plan_independently_verified_deep_prereq": 29,
+      "valid_scene3d": 45,
+      "contract_blocked_or_no_payload": 5,
+      "dc_absent_among_kernel_served": [
+        "ENT_CYLINDER_NAMED",
+        "ENT_CONE_NAMED",
+        "ENT_SPHERE_NAMED",
+        "ENT_MULTI_SOLID",
+        "QTY_SEGMENT_RATIO",
+        "SEC_CURVED_AXIAL",
+        "SEC_CONE_RATIO_SUBSOLID",
+        "SEC_SPHERE_AT_DIST",
+        "GOAL_LENGTH_RATIO",
+        "SEC_SPHERE_THROUGH_CENTER",
+        "GOAL_RESIDUAL_VOLUME",
+        "SEC_CURVED_PARALLEL_DIST",
+        "P4_C2_AXIS_POINT_SECTION",
+        "P4_C2_AXIS_RATIO_FRUSTUM",
+        "P4_C3_CONE_RIM_HEIGHT_RADIUS_SEG",
+        "P4_C3_CYLINDER_RIM_HEIGHT_RADIUS_SEG",
+        "P4_C4_CONE_CIRCUM_EXPLICIT_CENTER"
+      ]
+    },
+    "d4_27": {
+      "total_cases": 27,
+      "ss2_kernel_served": 27,
+      "ss1_ss2_answer_agreement": 27,
+      "dc_attached_deep_prereq": 11,
+      "valid_scene3d": 27,
+      "dc_absent_ids": [
+        "ENT_CYLINDER_NAMED",
+        "ENT_CONE_NAMED",
+        "ENT_SPHERE_NAMED",
+        "SEC_CURVED_AXIAL",
+        "SEC_CONE_RATIO_SUBSOLID",
+        "SEC_SPHERE_AT_DIST",
+        "SEC_SPHERE_THROUGH_CENTER",
+        "SEC_CURVED_PARALLEL_DIST",
+        "GOAL_RESIDUAL_VOLUME",
+        "GOAL_LENGTH_RATIO",
+        "ENT_MULTI_SOLID",
+        "QTY_SEGMENT_RATIO",
+        "P4_C2_AXIS_POINT_SECTION",
+        "P4_C2_AXIS_RATIO_FRUSTUM",
+        "P4_C3_CONE_RIM_HEIGHT_RADIUS_SEG",
+        "P4_C4_CONE_CIRCUM_EXPLICIT_CENTER"
+      ]
+    }
+  },
   "engines_tested": [
     "optimized",
     "optimized-prereq",
@@ -11,60 +68,107 @@
     "optimized-deep-prereq-certified",
     "optimized-s2-deep-prereq"
   ],
+  "phase_d4_by_engine_62": {
+    "optimized": {
+      "total_probes": 62,
+      "positive_probes": 50,
+      "kernel_served": 45,
+      "scalar_formula_only_among_served": 5,
+      "geometric_or_derived_constructions_among_served": 40,
+      "dc_attached": 45,
+      "dc_answer_equivalent": 45,
+      "all_plan_independently_verified": 45,
+      "valid_scene3d": 45,
+      "contract_blocked_positive_probes": 5,
+      "dc_absent_among_kernel_served": []
+    },
+    "optimized-prereq": {
+      "total_probes": 62,
+      "positive_probes": 50,
+      "kernel_served": 45,
+      "scalar_formula_only_among_served": 5,
+      "geometric_or_derived_constructions_among_served": 40,
+      "dc_attached": 45,
+      "dc_answer_equivalent": 45,
+      "all_plan_independently_verified": 45,
+      "valid_scene3d": 45,
+      "contract_blocked_positive_probes": 5,
+      "dc_absent_among_kernel_served": []
+    },
+    "optimized-deep-prereq": {
+      "total_probes": 62,
+      "positive_probes": 50,
+      "kernel_served": 45,
+      "scalar_formula_only_among_served": 5,
+      "geometric_or_derived_constructions_among_served": 40,
+      "dc_attached": 45,
+      "dc_answer_equivalent": 45,
+      "all_plan_independently_verified": 45,
+      "valid_scene3d": 45,
+      "contract_blocked_positive_probes": 5,
+      "dc_absent_among_kernel_served": [],
+      "dc_attached_deep_prereq": 45,
+      "zero_answer_leakage_verified": 45,
+      "stripped_bundle_verified": 45
+    },
+    "optimized-deep-prereq-certified": {
+      "total_probes": 62,
+      "positive_probes": 50,
+      "kernel_served": 45,
+      "scalar_formula_only_among_served": 5,
+      "geometric_or_derived_constructions_among_served": 40,
+      "dc_attached": 45,
+      "dc_answer_equivalent": 45,
+      "all_plan_independently_verified": 45,
+      "valid_scene3d": 45,
+      "contract_blocked_positive_probes": 5,
+      "dc_absent_among_kernel_served": []
+    },
+    "optimized-s2-deep-prereq": {
+      "total_probes": 62,
+      "positive_probes": 50,
+      "kernel_served": 45,
+      "scalar_formula_only_among_served": 5,
+      "geometric_or_derived_constructions_among_served": 40,
+      "dc_attached": 45,
+      "dc_answer_equivalent": 45,
+      "all_plan_independently_verified": 45,
+      "valid_scene3d": 45,
+      "contract_blocked_positive_probes": 5,
+      "dc_absent_among_kernel_served": []
+    }
+  },
   "phase_d4_summary_62_probes": {
     "total_probes": 62,
     "positive_probes": 50,
     "kernel_served": 45,
-    "construction_applicable": 50,
-    "dc_attached_deep_prereq": 28,
-    "dc_answer_equivalent_deep_prereq": 28,
-    "all_plan_independently_verified_deep_prereq": 29,
+    "scalar_formula_only_among_served": 5,
+    "geometric_or_derived_constructions_among_served": 40,
+    "dc_attached": 45,
+    "dc_answer_equivalent": 45,
+    "all_plan_independently_verified": 45,
     "valid_scene3d": 45,
-    "contract_blocked_or_no_payload": 5,
-    "dc_absent_among_kernel_served": [
-      "ENT_CYLINDER_NAMED",
-      "ENT_CONE_NAMED",
-      "ENT_SPHERE_NAMED",
-      "ENT_MULTI_SOLID",
-      "QTY_SEGMENT_RATIO",
-      "SEC_CURVED_AXIAL",
-      "SEC_CONE_RATIO_SUBSOLID",
-      "SEC_SPHERE_AT_DIST",
-      "GOAL_LENGTH_RATIO",
-      "SEC_SPHERE_THROUGH_CENTER",
-      "GOAL_RESIDUAL_VOLUME",
-      "SEC_CURVED_PARALLEL_DIST",
-      "P4_C2_AXIS_POINT_SECTION",
-      "P4_C2_AXIS_RATIO_FRUSTUM",
-      "P4_C3_CONE_RIM_HEIGHT_RADIUS_SEG",
-      "P4_C3_CYLINDER_RIM_HEIGHT_RADIUS_SEG",
-      "P4_C4_CONE_CIRCUM_EXPLICIT_CENTER"
-    ]
+    "contract_blocked_positive_probes": 5,
+    "dc_absent_among_kernel_served": [],
+    "dc_attached_deep_prereq": 45,
+    "zero_answer_leakage_verified": 45,
+    "stripped_bundle_verified": 45
   },
   "phase_d4_summary_27_compat": {
     "total_cases": 27,
     "ss2_kernel_served": 27,
     "ss1_ss2_answer_agreement": 27,
-    "dc_attached_deep_prereq": 11,
+    "dc_attached_by_engine": {
+      "optimized": 27,
+      "optimized-prereq": 27,
+      "optimized-deep-prereq": 27,
+      "optimized-deep-prereq-certified": 27,
+      "optimized-s2-deep-prereq": 27
+    },
+    "dc_attached_deep_prereq": 27,
+    "zero_answer_leakage_verified": 27,
     "valid_scene3d": 27,
-    "dc_absent_ids": [
-      "ENT_CYLINDER_NAMED",
-      "ENT_CONE_NAMED",
-      "ENT_SPHERE_NAMED",
-      "SEC_CURVED_AXIAL",
-      "SEC_CONE_RATIO_SUBSOLID",
-      "SEC_SPHERE_AT_DIST",
-      "SEC_SPHERE_THROUGH_CENTER",
-      "SEC_CURVED_PARALLEL_DIST",
-      "GOAL_RESIDUAL_VOLUME",
-      "GOAL_LENGTH_RATIO",
-      "ENT_MULTI_SOLID",
-      "QTY_SEGMENT_RATIO",
-      "P4_C2_AXIS_POINT_SECTION",
-      "P4_C2_AXIS_RATIO_FRUSTUM",
-      "P4_C3_CONE_RIM_HEIGHT_RADIUS_SEG",
-      "P4_C4_CONE_CIRCUM_EXPLICIT_CENTER"
-    ]
+    "dc_absent_ids": []
   },
   "probes_62": [
     {
@@ -148,6 +252,14 @@
         "9_plan_verification_and_equivalence": true,
         "10_scene3d_and_attachment": true,
         "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -231,6 +343,14 @@
         "9_plan_verification_and_equivalence": true,
         "10_scene3d_and_attachment": true,
         "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -314,6 +434,14 @@
         "9_plan_verification_and_equivalence": true,
         "10_scene3d_and_attachment": true,
         "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -397,6 +525,14 @@
         "9_plan_verification_and_equivalence": true,
         "10_scene3d_and_attachment": true,
         "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -480,6 +616,14 @@
         "9_plan_verification_and_equivalence": true,
         "10_scene3d_and_attachment": true,
         "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 2,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -563,6 +707,14 @@
         "9_plan_verification_and_equivalence": true,
         "10_scene3d_and_attachment": true,
         "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -646,6 +798,14 @@
         "9_plan_verification_and_equivalence": true,
         "10_scene3d_and_attachment": true,
         "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -673,38 +833,48 @@
       "bridge_accepted": true,
       "bridge_reason_code": null,
       "bridge_goal_kinds": [
-        "unsupported_goal"
+        "curved_solid_volume"
       ],
       "by_engine": {
         "optimized": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         },
         "optimized-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         },
         "optimized-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         },
         "optimized-deep-prereq-certified": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         },
         "optimized-s2-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         }
       },
       "attribution_10_layers": {
@@ -713,12 +883,20 @@
         "3_source_gate": true,
         "4_shared_registry": true,
         "5_exact_kernel": true,
-        "6_construction_bridge": false,
-        "7_candidate_generation": false,
-        "8_dynamic_search": false,
-        "9_plan_verification_and_equivalence": false,
-        "10_scene3d_and_attachment": false,
-        "primary_bottleneck": "layer_6_construction_bridge (['unsupported_goal'])"
+        "6_construction_bridge": true,
+        "7_candidate_generation": true,
+        "8_dynamic_search": true,
+        "9_plan_verification_and_equivalence": true,
+        "10_scene3d_and_attachment": true,
+        "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -784,6 +962,13 @@
         "9_plan_verification_and_equivalence": false,
         "10_scene3d_and_attachment": false,
         "primary_bottleneck": "layer_1_to_5_ss1_or_kernel (None)"
+      },
+      "quality_audit": {
+        "evaluated": false,
+        "zero_answer_leakage": null,
+        "aux_count": null,
+        "plans_count": 0,
+        "stripped_bundle_valid": null
       }
     },
     {
@@ -811,38 +996,48 @@
       "bridge_accepted": true,
       "bridge_reason_code": null,
       "bridge_goal_kinds": [
-        "unsupported_goal"
+        "curved_solid_lateral_area"
       ],
       "by_engine": {
         "optimized": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         },
         "optimized-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         },
         "optimized-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         },
         "optimized-deep-prereq-certified": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         },
         "optimized-s2-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         }
       },
       "attribution_10_layers": {
@@ -851,12 +1046,20 @@
         "3_source_gate": true,
         "4_shared_registry": true,
         "5_exact_kernel": true,
-        "6_construction_bridge": false,
-        "7_candidate_generation": false,
-        "8_dynamic_search": false,
-        "9_plan_verification_and_equivalence": false,
-        "10_scene3d_and_attachment": false,
-        "primary_bottleneck": "layer_6_construction_bridge (['unsupported_goal'])"
+        "6_construction_bridge": true,
+        "7_candidate_generation": true,
+        "8_dynamic_search": true,
+        "9_plan_verification_and_equivalence": true,
+        "10_scene3d_and_attachment": true,
+        "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -922,6 +1125,13 @@
         "9_plan_verification_and_equivalence": false,
         "10_scene3d_and_attachment": false,
         "primary_bottleneck": "layer_1_to_5_ss1_or_kernel (None)"
+      },
+      "quality_audit": {
+        "evaluated": false,
+        "zero_answer_leakage": null,
+        "aux_count": null,
+        "plans_count": 0,
+        "stripped_bundle_valid": null
       }
     },
     {
@@ -951,39 +1161,49 @@
       "bridge_accepted": true,
       "bridge_reason_code": null,
       "bridge_goal_kinds": [
-        "unsupported_goal",
-        "unsupported_goal"
+        "curved_solid_surface_area",
+        "curved_solid_volume"
       ],
       "by_engine": {
         "optimized": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         },
         "optimized-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         },
         "optimized-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         },
         "optimized-deep-prereq-certified": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         },
         "optimized-s2-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         }
       },
       "attribution_10_layers": {
@@ -992,12 +1212,20 @@
         "3_source_gate": true,
         "4_shared_registry": true,
         "5_exact_kernel": true,
-        "6_construction_bridge": false,
-        "7_candidate_generation": false,
-        "8_dynamic_search": false,
-        "9_plan_verification_and_equivalence": false,
-        "10_scene3d_and_attachment": false,
-        "primary_bottleneck": "layer_6_construction_bridge (['unsupported_goal', 'unsupported_goal'])"
+        "6_construction_bridge": true,
+        "7_candidate_generation": true,
+        "8_dynamic_search": true,
+        "9_plan_verification_and_equivalence": true,
+        "10_scene3d_and_attachment": true,
+        "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -1063,6 +1291,13 @@
         "9_plan_verification_and_equivalence": false,
         "10_scene3d_and_attachment": false,
         "primary_bottleneck": "layer_1_to_5_ss1_or_kernel (None)"
+      },
+      "quality_audit": {
+        "evaluated": false,
+        "zero_answer_leakage": null,
+        "aux_count": null,
+        "plans_count": 0,
+        "stripped_bundle_valid": null
       }
     },
     {
@@ -1128,6 +1363,13 @@
         "9_plan_verification_and_equivalence": false,
         "10_scene3d_and_attachment": false,
         "primary_bottleneck": "contract_or_math_boundary_refusal"
+      },
+      "quality_audit": {
+        "evaluated": false,
+        "zero_answer_leakage": null,
+        "aux_count": null,
+        "plans_count": 0,
+        "stripped_bundle_valid": null
       }
     },
     {
@@ -1193,6 +1435,13 @@
         "9_plan_verification_and_equivalence": false,
         "10_scene3d_and_attachment": false,
         "primary_bottleneck": "contract_or_math_boundary_refusal"
+      },
+      "quality_audit": {
+        "evaluated": false,
+        "zero_answer_leakage": null,
+        "aux_count": null,
+        "plans_count": 0,
+        "stripped_bundle_valid": null
       }
     },
     {
@@ -1276,6 +1525,14 @@
         "9_plan_verification_and_equivalence": true,
         "10_scene3d_and_attachment": true,
         "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 4,
+        "plans_count": 3,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -1359,6 +1616,14 @@
         "9_plan_verification_and_equivalence": true,
         "10_scene3d_and_attachment": true,
         "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -1390,42 +1655,42 @@
       ],
       "by_engine": {
         "optimized": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "REPLAY_True_EQ_UNKNOWN",
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
           "plans_count": 1,
-          "answer_equivalent": false,
+          "answer_equivalent": true,
           "all_plan_verified": true,
           "expanded_states": 1
         },
         "optimized-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "REPLAY_True_EQ_UNKNOWN",
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
           "plans_count": 1,
-          "answer_equivalent": false,
+          "answer_equivalent": true,
           "all_plan_verified": true,
           "expanded_states": 1
         },
         "optimized-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "REPLAY_True_EQ_UNKNOWN",
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
           "plans_count": 1,
-          "answer_equivalent": false,
+          "answer_equivalent": true,
           "all_plan_verified": true,
           "expanded_states": 1
         },
         "optimized-deep-prereq-certified": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "REPLAY_True_EQ_UNKNOWN",
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
           "plans_count": 1,
-          "answer_equivalent": false,
+          "answer_equivalent": true,
           "all_plan_verified": true,
           "expanded_states": 1
         },
         "optimized-s2-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "REPLAY_True_EQ_UNKNOWN",
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
           "plans_count": 1,
-          "answer_equivalent": false,
+          "answer_equivalent": true,
           "all_plan_verified": true,
           "expanded_states": 1
         }
@@ -1438,10 +1703,18 @@
         "5_exact_kernel": true,
         "6_construction_bridge": true,
         "7_candidate_generation": true,
-        "8_dynamic_search": false,
-        "9_plan_verification_and_equivalence": false,
-        "10_scene3d_and_attachment": false,
-        "primary_bottleneck": "layer_7_8_candidate_or_search (REPLAY_True_EQ_UNKNOWN)"
+        "8_dynamic_search": true,
+        "9_plan_verification_and_equivalence": true,
+        "10_scene3d_and_attachment": true,
+        "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -1525,6 +1798,14 @@
         "9_plan_verification_and_equivalence": true,
         "10_scene3d_and_attachment": true,
         "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -1608,6 +1889,14 @@
         "9_plan_verification_and_equivalence": true,
         "10_scene3d_and_attachment": true,
         "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 1,
+        "plans_count": 2,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -1691,6 +1980,14 @@
         "9_plan_verification_and_equivalence": true,
         "10_scene3d_and_attachment": true,
         "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -1774,6 +2071,14 @@
         "9_plan_verification_and_equivalence": true,
         "10_scene3d_and_attachment": true,
         "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -1857,6 +2162,14 @@
         "9_plan_verification_and_equivalence": true,
         "10_scene3d_and_attachment": true,
         "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -1940,6 +2253,14 @@
         "9_plan_verification_and_equivalence": true,
         "10_scene3d_and_attachment": true,
         "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -2023,6 +2344,14 @@
         "9_plan_verification_and_equivalence": true,
         "10_scene3d_and_attachment": true,
         "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -2106,6 +2435,14 @@
         "9_plan_verification_and_equivalence": true,
         "10_scene3d_and_attachment": true,
         "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -2137,34 +2474,44 @@
       ],
       "by_engine": {
         "optimized": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "NON_POSITIVE_DIMENSION",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         },
         "optimized-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "NON_POSITIVE_DIMENSION",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         },
         "optimized-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "NON_POSITIVE_DIMENSION",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         },
         "optimized-deep-prereq-certified": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "NON_POSITIVE_DIMENSION",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         },
         "optimized-s2-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "NON_POSITIVE_DIMENSION",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         }
       },
       "attribution_10_layers": {
@@ -2175,10 +2522,18 @@
         "5_exact_kernel": true,
         "6_construction_bridge": true,
         "7_candidate_generation": true,
-        "8_dynamic_search": false,
-        "9_plan_verification_and_equivalence": false,
-        "10_scene3d_and_attachment": false,
-        "primary_bottleneck": "layer_7_8_candidate_or_search (NON_POSITIVE_DIMENSION)"
+        "8_dynamic_search": true,
+        "9_plan_verification_and_equivalence": true,
+        "10_scene3d_and_attachment": true,
+        "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -2244,6 +2599,13 @@
         "9_plan_verification_and_equivalence": false,
         "10_scene3d_and_attachment": false,
         "primary_bottleneck": "layer_1_to_5_ss1_or_kernel (None)"
+      },
+      "quality_audit": {
+        "evaluated": false,
+        "zero_answer_leakage": null,
+        "aux_count": null,
+        "plans_count": 0,
+        "stripped_bundle_valid": null
       }
     },
     {
@@ -2327,6 +2689,14 @@
         "9_plan_verification_and_equivalence": true,
         "10_scene3d_and_attachment": true,
         "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 1,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -2410,6 +2780,14 @@
         "9_plan_verification_and_equivalence": true,
         "10_scene3d_and_attachment": true,
         "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -2493,6 +2871,14 @@
         "9_plan_verification_and_equivalence": true,
         "10_scene3d_and_attachment": true,
         "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 1,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -2558,6 +2944,13 @@
         "9_plan_verification_and_equivalence": false,
         "10_scene3d_and_attachment": false,
         "primary_bottleneck": "contract_or_math_boundary_refusal"
+      },
+      "quality_audit": {
+        "evaluated": false,
+        "zero_answer_leakage": null,
+        "aux_count": null,
+        "plans_count": 0,
+        "stripped_bundle_valid": null
       }
     },
     {
@@ -2623,6 +3016,13 @@
         "9_plan_verification_and_equivalence": false,
         "10_scene3d_and_attachment": false,
         "primary_bottleneck": "layer_1_to_5_ss1_or_kernel (BRIDGE_UNSUPPORTED_CURVED_COMPOSITE)"
+      },
+      "quality_audit": {
+        "evaluated": false,
+        "zero_answer_leakage": null,
+        "aux_count": null,
+        "plans_count": 0,
+        "stripped_bundle_valid": null
       }
     },
     {
@@ -2706,6 +3106,14 @@
         "9_plan_verification_and_equivalence": true,
         "10_scene3d_and_attachment": true,
         "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -2733,38 +3141,48 @@
       "bridge_accepted": true,
       "bridge_reason_code": null,
       "bridge_goal_kinds": [
-        "unsupported_goal"
+        "curved_section_area"
       ],
       "by_engine": {
         "optimized": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         },
         "optimized-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         },
         "optimized-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         },
         "optimized-deep-prereq-certified": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         },
         "optimized-s2-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         }
       },
       "attribution_10_layers": {
@@ -2773,12 +3191,20 @@
         "3_source_gate": true,
         "4_shared_registry": true,
         "5_exact_kernel": true,
-        "6_construction_bridge": false,
-        "7_candidate_generation": false,
-        "8_dynamic_search": false,
-        "9_plan_verification_and_equivalence": false,
-        "10_scene3d_and_attachment": false,
-        "primary_bottleneck": "layer_6_construction_bridge (['unsupported_goal'])"
+        "6_construction_bridge": true,
+        "7_candidate_generation": true,
+        "8_dynamic_search": true,
+        "9_plan_verification_and_equivalence": true,
+        "10_scene3d_and_attachment": true,
+        "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -2806,38 +3232,48 @@
       "bridge_accepted": true,
       "bridge_reason_code": null,
       "bridge_goal_kinds": [
-        "unsupported_goal"
+        "curved_volume_ratio"
       ],
       "by_engine": {
         "optimized": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 5
         },
         "optimized-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 5
         },
         "optimized-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 5
         },
         "optimized-deep-prereq-certified": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 5
         },
         "optimized-s2-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 5
         }
       },
       "attribution_10_layers": {
@@ -2846,12 +3282,20 @@
         "3_source_gate": true,
         "4_shared_registry": true,
         "5_exact_kernel": true,
-        "6_construction_bridge": false,
-        "7_candidate_generation": false,
-        "8_dynamic_search": false,
-        "9_plan_verification_and_equivalence": false,
-        "10_scene3d_and_attachment": false,
-        "primary_bottleneck": "layer_6_construction_bridge (['unsupported_goal'])"
+        "6_construction_bridge": true,
+        "7_candidate_generation": true,
+        "8_dynamic_search": true,
+        "9_plan_verification_and_equivalence": true,
+        "10_scene3d_and_attachment": true,
+        "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -2879,38 +3323,48 @@
       "bridge_accepted": true,
       "bridge_reason_code": null,
       "bridge_goal_kinds": [
-        "unsupported_goal"
+        "sphere_plane_section_area"
       ],
       "by_engine": {
         "optimized": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         },
         "optimized-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         },
         "optimized-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         },
         "optimized-deep-prereq-certified": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         },
         "optimized-s2-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         }
       },
       "attribution_10_layers": {
@@ -2919,12 +3373,20 @@
         "3_source_gate": true,
         "4_shared_registry": true,
         "5_exact_kernel": true,
-        "6_construction_bridge": false,
-        "7_candidate_generation": false,
-        "8_dynamic_search": false,
-        "9_plan_verification_and_equivalence": false,
-        "10_scene3d_and_attachment": false,
-        "primary_bottleneck": "layer_6_construction_bridge (['unsupported_goal'])"
+        "6_construction_bridge": true,
+        "7_candidate_generation": true,
+        "8_dynamic_search": true,
+        "9_plan_verification_and_equivalence": true,
+        "10_scene3d_and_attachment": true,
+        "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -3004,6 +3466,14 @@
         "9_plan_verification_and_equivalence": true,
         "10_scene3d_and_attachment": true,
         "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -3087,6 +3557,14 @@
         "9_plan_verification_and_equivalence": true,
         "10_scene3d_and_attachment": true,
         "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 1,
+        "plans_count": 2,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -3170,6 +3648,14 @@
         "9_plan_verification_and_equivalence": true,
         "10_scene3d_and_attachment": true,
         "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -3197,38 +3683,48 @@
       "bridge_accepted": true,
       "bridge_reason_code": null,
       "bridge_goal_kinds": [
-        "unsupported_goal"
+        "length_ratio"
       ],
       "by_engine": {
         "optimized": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         },
         "optimized-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         },
         "optimized-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         },
         "optimized-deep-prereq-certified": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         },
         "optimized-s2-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         }
       },
       "attribution_10_layers": {
@@ -3237,12 +3733,20 @@
         "3_source_gate": true,
         "4_shared_registry": true,
         "5_exact_kernel": true,
-        "6_construction_bridge": false,
-        "7_candidate_generation": false,
-        "8_dynamic_search": false,
-        "9_plan_verification_and_equivalence": false,
-        "10_scene3d_and_attachment": false,
-        "primary_bottleneck": "layer_6_construction_bridge (['unsupported_goal'])"
+        "6_construction_bridge": true,
+        "7_candidate_generation": true,
+        "8_dynamic_search": true,
+        "9_plan_verification_and_equivalence": true,
+        "10_scene3d_and_attachment": true,
+        "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -3332,6 +3836,14 @@
         "9_plan_verification_and_equivalence": true,
         "10_scene3d_and_attachment": true,
         "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 1,
+        "plans_count": 2,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -3415,6 +3927,14 @@
         "9_plan_verification_and_equivalence": true,
         "10_scene3d_and_attachment": true,
         "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 1,
+        "plans_count": 3,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -3442,38 +3962,48 @@
       "bridge_accepted": true,
       "bridge_reason_code": null,
       "bridge_goal_kinds": [
-        "unsupported_goal"
+        "sphere_plane_section_area"
       ],
       "by_engine": {
         "optimized": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         },
         "optimized-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         },
         "optimized-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         },
         "optimized-deep-prereq-certified": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         },
         "optimized-s2-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         }
       },
       "attribution_10_layers": {
@@ -3482,12 +4012,20 @@
         "3_source_gate": true,
         "4_shared_registry": true,
         "5_exact_kernel": true,
-        "6_construction_bridge": false,
-        "7_candidate_generation": false,
-        "8_dynamic_search": false,
-        "9_plan_verification_and_equivalence": false,
-        "10_scene3d_and_attachment": false,
-        "primary_bottleneck": "layer_6_construction_bridge (['unsupported_goal'])"
+        "6_construction_bridge": true,
+        "7_candidate_generation": true,
+        "8_dynamic_search": true,
+        "9_plan_verification_and_equivalence": true,
+        "10_scene3d_and_attachment": true,
+        "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -3571,6 +4109,14 @@
         "9_plan_verification_and_equivalence": true,
         "10_scene3d_and_attachment": true,
         "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -3598,38 +4144,48 @@
       "bridge_accepted": true,
       "bridge_reason_code": null,
       "bridge_goal_kinds": [
-        "unsupported_goal"
+        "curved_residual_volume"
       ],
       "by_engine": {
         "optimized": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 5
         },
         "optimized-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 5
         },
         "optimized-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 5
         },
         "optimized-deep-prereq-certified": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 5
         },
         "optimized-s2-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 5
         }
       },
       "attribution_10_layers": {
@@ -3638,12 +4194,20 @@
         "3_source_gate": true,
         "4_shared_registry": true,
         "5_exact_kernel": true,
-        "6_construction_bridge": false,
-        "7_candidate_generation": false,
-        "8_dynamic_search": false,
-        "9_plan_verification_and_equivalence": false,
-        "10_scene3d_and_attachment": false,
-        "primary_bottleneck": "layer_6_construction_bridge (['unsupported_goal'])"
+        "6_construction_bridge": true,
+        "7_candidate_generation": true,
+        "8_dynamic_search": true,
+        "9_plan_verification_and_equivalence": true,
+        "10_scene3d_and_attachment": true,
+        "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -3671,38 +4235,48 @@
       "bridge_accepted": true,
       "bridge_reason_code": null,
       "bridge_goal_kinds": [
-        "unsupported_goal"
+        "curved_section_area"
       ],
       "by_engine": {
         "optimized": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 4
         },
         "optimized-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 4
         },
         "optimized-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 4
         },
         "optimized-deep-prereq-certified": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 4
         },
         "optimized-s2-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 4
         }
       },
       "attribution_10_layers": {
@@ -3711,12 +4285,20 @@
         "3_source_gate": true,
         "4_shared_registry": true,
         "5_exact_kernel": true,
-        "6_construction_bridge": false,
-        "7_candidate_generation": false,
-        "8_dynamic_search": false,
-        "9_plan_verification_and_equivalence": false,
-        "10_scene3d_and_attachment": false,
-        "primary_bottleneck": "layer_6_construction_bridge (['unsupported_goal'])"
+        "6_construction_bridge": true,
+        "7_candidate_generation": true,
+        "8_dynamic_search": true,
+        "9_plan_verification_and_equivalence": true,
+        "10_scene3d_and_attachment": true,
+        "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -3782,6 +4364,13 @@
         "9_plan_verification_and_equivalence": false,
         "10_scene3d_and_attachment": false,
         "primary_bottleneck": "contract_or_math_boundary_refusal"
+      },
+      "quality_audit": {
+        "evaluated": false,
+        "zero_answer_leakage": null,
+        "aux_count": null,
+        "plans_count": 0,
+        "stripped_bundle_valid": null
       }
     },
     {
@@ -3847,6 +4436,13 @@
         "9_plan_verification_and_equivalence": false,
         "10_scene3d_and_attachment": false,
         "primary_bottleneck": "contract_or_math_boundary_refusal"
+      },
+      "quality_audit": {
+        "evaluated": false,
+        "zero_answer_leakage": null,
+        "aux_count": null,
+        "plans_count": 0,
+        "stripped_bundle_valid": null
       }
     },
     {
@@ -3912,6 +4508,13 @@
         "9_plan_verification_and_equivalence": false,
         "10_scene3d_and_attachment": false,
         "primary_bottleneck": "contract_or_math_boundary_refusal"
+      },
+      "quality_audit": {
+        "evaluated": false,
+        "zero_answer_leakage": null,
+        "aux_count": null,
+        "plans_count": 0,
+        "stripped_bundle_valid": null
       }
     },
     {
@@ -3977,6 +4580,13 @@
         "9_plan_verification_and_equivalence": false,
         "10_scene3d_and_attachment": false,
         "primary_bottleneck": "contract_or_math_boundary_refusal"
+      },
+      "quality_audit": {
+        "evaluated": false,
+        "zero_answer_leakage": null,
+        "aux_count": null,
+        "plans_count": 0,
+        "stripped_bundle_valid": null
       }
     },
     {
@@ -3984,7 +4594,7 @@
       "origin": "phase4_expansion_c1_c5",
       "group": "section",
       "expected_outcome": "SERVED",
-      "construction_applicability": "geometry_proof_measurement_problem",
+      "construction_applicability": "derived_object_construction_problem",
       "ss1_eval": {
         "grounding": "PASSED",
         "semantic": "VERIFIED",
@@ -4004,38 +4614,48 @@
       "bridge_accepted": true,
       "bridge_reason_code": null,
       "bridge_goal_kinds": [
-        "unsupported_goal"
+        "curved_section_area"
       ],
       "by_engine": {
         "optimized": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 4
         },
         "optimized-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 4
         },
         "optimized-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 4
         },
         "optimized-deep-prereq-certified": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 4
         },
         "optimized-s2-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 4
         }
       },
       "attribution_10_layers": {
@@ -4044,12 +4664,20 @@
         "3_source_gate": true,
         "4_shared_registry": true,
         "5_exact_kernel": true,
-        "6_construction_bridge": false,
-        "7_candidate_generation": false,
-        "8_dynamic_search": false,
-        "9_plan_verification_and_equivalence": false,
-        "10_scene3d_and_attachment": false,
-        "primary_bottleneck": "layer_6_construction_bridge (['unsupported_goal'])"
+        "6_construction_bridge": true,
+        "7_candidate_generation": true,
+        "8_dynamic_search": true,
+        "9_plan_verification_and_equivalence": true,
+        "10_scene3d_and_attachment": true,
+        "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -4077,38 +4705,48 @@
       "bridge_accepted": true,
       "bridge_reason_code": null,
       "bridge_goal_kinds": [
-        "unsupported_goal"
+        "curved_residual_volume"
       ],
       "by_engine": {
         "optimized": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 5
         },
         "optimized-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 5
         },
         "optimized-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 5
         },
         "optimized-deep-prereq-certified": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 5
         },
         "optimized-s2-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 5
         }
       },
       "attribution_10_layers": {
@@ -4117,12 +4755,20 @@
         "3_source_gate": true,
         "4_shared_registry": true,
         "5_exact_kernel": true,
-        "6_construction_bridge": false,
-        "7_candidate_generation": false,
-        "8_dynamic_search": false,
-        "9_plan_verification_and_equivalence": false,
-        "10_scene3d_and_attachment": false,
-        "primary_bottleneck": "layer_6_construction_bridge (['unsupported_goal'])"
+        "6_construction_bridge": true,
+        "7_candidate_generation": true,
+        "8_dynamic_search": true,
+        "9_plan_verification_and_equivalence": true,
+        "10_scene3d_and_attachment": true,
+        "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -4150,38 +4796,48 @@
       "bridge_accepted": true,
       "bridge_reason_code": null,
       "bridge_goal_kinds": [
-        "unsupported_goal"
+        "curved_solid_surface_area"
       ],
       "by_engine": {
         "optimized": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         },
         "optimized-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         },
         "optimized-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         },
         "optimized-deep-prereq-certified": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         },
         "optimized-s2-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         }
       },
       "attribution_10_layers": {
@@ -4190,12 +4846,20 @@
         "3_source_gate": true,
         "4_shared_registry": true,
         "5_exact_kernel": true,
-        "6_construction_bridge": false,
-        "7_candidate_generation": false,
-        "8_dynamic_search": false,
-        "9_plan_verification_and_equivalence": false,
-        "10_scene3d_and_attachment": false,
-        "primary_bottleneck": "layer_6_construction_bridge (['unsupported_goal'])"
+        "6_construction_bridge": true,
+        "7_candidate_generation": true,
+        "8_dynamic_search": true,
+        "9_plan_verification_and_equivalence": true,
+        "10_scene3d_and_attachment": true,
+        "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -4203,7 +4867,7 @@
       "origin": "phase4_expansion_c1_c5",
       "group": "quantity",
       "expected_outcome": "SERVED",
-      "construction_applicability": "geometry_proof_measurement_problem",
+      "construction_applicability": "scalar_formula_problem",
       "ss1_eval": {
         "grounding": "PASSED",
         "semantic": "VERIFIED",
@@ -4223,38 +4887,48 @@
       "bridge_accepted": true,
       "bridge_reason_code": null,
       "bridge_goal_kinds": [
-        "unsupported_goal"
+        "curved_solid_volume"
       ],
       "by_engine": {
         "optimized": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         },
         "optimized-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         },
         "optimized-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         },
         "optimized-deep-prereq-certified": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         },
         "optimized-s2-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         }
       },
       "attribution_10_layers": {
@@ -4263,12 +4937,20 @@
         "3_source_gate": true,
         "4_shared_registry": true,
         "5_exact_kernel": true,
-        "6_construction_bridge": false,
-        "7_candidate_generation": false,
-        "8_dynamic_search": false,
-        "9_plan_verification_and_equivalence": false,
-        "10_scene3d_and_attachment": false,
-        "primary_bottleneck": "layer_6_construction_bridge (['unsupported_goal'])"
+        "6_construction_bridge": true,
+        "7_candidate_generation": true,
+        "8_dynamic_search": true,
+        "9_plan_verification_and_equivalence": true,
+        "10_scene3d_and_attachment": true,
+        "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -4296,38 +4978,48 @@
       "bridge_accepted": true,
       "bridge_reason_code": null,
       "bridge_goal_kinds": [
-        "unsupported_goal"
+        "curved_circumscribed_sphere_radius"
       ],
       "by_engine": {
         "optimized": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         },
         "optimized-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         },
         "optimized-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         },
         "optimized-deep-prereq-certified": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         },
         "optimized-s2-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         }
       },
       "attribution_10_layers": {
@@ -4336,12 +5028,20 @@
         "3_source_gate": true,
         "4_shared_registry": true,
         "5_exact_kernel": true,
-        "6_construction_bridge": false,
-        "7_candidate_generation": false,
-        "8_dynamic_search": false,
-        "9_plan_verification_and_equivalence": false,
-        "10_scene3d_and_attachment": false,
-        "primary_bottleneck": "layer_6_construction_bridge (['unsupported_goal'])"
+        "6_construction_bridge": true,
+        "7_candidate_generation": true,
+        "8_dynamic_search": true,
+        "9_plan_verification_and_equivalence": true,
+        "10_scene3d_and_attachment": true,
+        "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -4425,6 +5125,14 @@
         "9_plan_verification_and_equivalence": true,
         "10_scene3d_and_attachment": true,
         "primary_bottleneck": "NONE_ATTACHED"
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 4,
+        "plans_count": 3,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -4490,6 +5198,13 @@
         "9_plan_verification_and_equivalence": false,
         "10_scene3d_and_attachment": false,
         "primary_bottleneck": "contract_or_math_boundary_refusal"
+      },
+      "quality_audit": {
+        "evaluated": false,
+        "zero_answer_leakage": null,
+        "aux_count": null,
+        "plans_count": 0,
+        "stripped_bundle_valid": null
       }
     },
     {
@@ -4555,6 +5270,13 @@
         "9_plan_verification_and_equivalence": false,
         "10_scene3d_and_attachment": false,
         "primary_bottleneck": "contract_or_math_boundary_refusal"
+      },
+      "quality_audit": {
+        "evaluated": false,
+        "zero_answer_leakage": null,
+        "aux_count": null,
+        "plans_count": 0,
+        "stripped_bundle_valid": null
       }
     },
     {
@@ -4620,6 +5342,13 @@
         "9_plan_verification_and_equivalence": false,
         "10_scene3d_and_attachment": false,
         "primary_bottleneck": "contract_or_math_boundary_refusal"
+      },
+      "quality_audit": {
+        "evaluated": false,
+        "zero_answer_leakage": null,
+        "aux_count": null,
+        "plans_count": 0,
+        "stripped_bundle_valid": null
       }
     },
     {
@@ -4685,6 +5414,13 @@
         "9_plan_verification_and_equivalence": false,
         "10_scene3d_and_attachment": false,
         "primary_bottleneck": "contract_or_math_boundary_refusal"
+      },
+      "quality_audit": {
+        "evaluated": false,
+        "zero_answer_leakage": null,
+        "aux_count": null,
+        "plans_count": 0,
+        "stripped_bundle_valid": null
       }
     },
     {
@@ -4750,6 +5486,13 @@
         "9_plan_verification_and_equivalence": false,
         "10_scene3d_and_attachment": false,
         "primary_bottleneck": "contract_or_math_boundary_refusal"
+      },
+      "quality_audit": {
+        "evaluated": false,
+        "zero_answer_leakage": null,
+        "aux_count": null,
+        "plans_count": 0,
+        "stripped_bundle_valid": null
       }
     }
   ],
@@ -4820,6 +5563,14 @@
           "all_plan_verified": true,
           "expanded_states": 1
         }
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -4888,6 +5639,14 @@
           "all_plan_verified": true,
           "expanded_states": 2
         }
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -4956,6 +5715,14 @@
           "all_plan_verified": true,
           "expanded_states": 106
         }
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -5024,6 +5791,14 @@
           "all_plan_verified": true,
           "expanded_states": 1
         }
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -5092,6 +5867,14 @@
           "all_plan_verified": true,
           "expanded_states": 4
         }
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -5160,6 +5943,14 @@
           "all_plan_verified": true,
           "expanded_states": 5
         }
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 1,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -5228,6 +6019,14 @@
           "all_plan_verified": true,
           "expanded_states": 6
         }
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 1,
+        "plans_count": 2,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -5302,6 +6101,14 @@
           "all_plan_verified": true,
           "expanded_states": 22
         }
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 1,
+        "plans_count": 2,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -5327,39 +6134,57 @@
       "bridge_accepted": true,
       "bridge_reason_code": null,
       "bridge_goal_kinds": [
-        "unsupported_goal"
+        "curved_solid_volume"
       ],
       "by_engine": {
         "optimized": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         },
         "optimized-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         },
         "optimized-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         },
         "optimized-deep-prereq-certified": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         },
         "optimized-s2-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         }
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -5385,39 +6210,57 @@
       "bridge_accepted": true,
       "bridge_reason_code": null,
       "bridge_goal_kinds": [
-        "unsupported_goal"
+        "curved_solid_lateral_area"
       ],
       "by_engine": {
         "optimized": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         },
         "optimized-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         },
         "optimized-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         },
         "optimized-deep-prereq-certified": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         },
         "optimized-s2-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         }
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -5445,40 +6288,58 @@
       "bridge_accepted": true,
       "bridge_reason_code": null,
       "bridge_goal_kinds": [
-        "unsupported_goal",
-        "unsupported_goal"
+        "curved_solid_surface_area",
+        "curved_solid_volume"
       ],
       "by_engine": {
         "optimized": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         },
         "optimized-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         },
         "optimized-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         },
         "optimized-deep-prereq-certified": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         },
         "optimized-s2-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         }
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -5504,39 +6365,57 @@
       "bridge_accepted": true,
       "bridge_reason_code": null,
       "bridge_goal_kinds": [
-        "unsupported_goal"
+        "curved_section_area"
       ],
       "by_engine": {
         "optimized": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         },
         "optimized-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         },
         "optimized-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         },
         "optimized-deep-prereq-certified": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         },
         "optimized-s2-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         }
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -5562,39 +6441,57 @@
       "bridge_accepted": true,
       "bridge_reason_code": null,
       "bridge_goal_kinds": [
-        "unsupported_goal"
+        "curved_volume_ratio"
       ],
       "by_engine": {
         "optimized": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 5
         },
         "optimized-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 5
         },
         "optimized-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 5
         },
         "optimized-deep-prereq-certified": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 5
         },
         "optimized-s2-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 5
         }
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -5620,39 +6517,57 @@
       "bridge_accepted": true,
       "bridge_reason_code": null,
       "bridge_goal_kinds": [
-        "unsupported_goal"
+        "sphere_plane_section_area"
       ],
       "by_engine": {
         "optimized": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         },
         "optimized-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         },
         "optimized-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         },
         "optimized-deep-prereq-certified": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         },
         "optimized-s2-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         }
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -5678,39 +6593,57 @@
       "bridge_accepted": true,
       "bridge_reason_code": null,
       "bridge_goal_kinds": [
-        "unsupported_goal"
+        "sphere_plane_section_area"
       ],
       "by_engine": {
         "optimized": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         },
         "optimized-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         },
         "optimized-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         },
         "optimized-deep-prereq-certified": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         },
         "optimized-s2-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         }
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -5736,39 +6669,57 @@
       "bridge_accepted": true,
       "bridge_reason_code": null,
       "bridge_goal_kinds": [
-        "unsupported_goal"
+        "curved_section_area"
       ],
       "by_engine": {
         "optimized": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 4
         },
         "optimized-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 4
         },
         "optimized-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 4
         },
         "optimized-deep-prereq-certified": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 4
         },
         "optimized-s2-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 4
         }
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -5794,39 +6745,57 @@
       "bridge_accepted": true,
       "bridge_reason_code": null,
       "bridge_goal_kinds": [
-        "unsupported_goal"
+        "curved_residual_volume"
       ],
       "by_engine": {
         "optimized": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 5
         },
         "optimized-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 5
         },
         "optimized-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 5
         },
         "optimized-deep-prereq-certified": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 5
         },
         "optimized-s2-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 5
         }
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -5852,39 +6821,57 @@
       "bridge_accepted": true,
       "bridge_reason_code": null,
       "bridge_goal_kinds": [
-        "unsupported_goal"
+        "length_ratio"
       ],
       "by_engine": {
         "optimized": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         },
         "optimized-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         },
         "optimized-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         },
         "optimized-deep-prereq-certified": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         },
         "optimized-s2-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         }
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -5953,6 +6940,14 @@
           "all_plan_verified": true,
           "expanded_states": 146
         }
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 2,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -6021,6 +7016,14 @@
           "all_plan_verified": true,
           "expanded_states": 2
         }
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -6050,45 +7053,53 @@
       ],
       "by_engine": {
         "optimized": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "REPLAY_True_EQ_UNKNOWN",
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
           "plans_count": 1,
-          "answer_equivalent": false,
+          "answer_equivalent": true,
           "all_plan_verified": true,
           "expanded_states": 1
         },
         "optimized-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "REPLAY_True_EQ_UNKNOWN",
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
           "plans_count": 1,
-          "answer_equivalent": false,
+          "answer_equivalent": true,
           "all_plan_verified": true,
           "expanded_states": 1
         },
         "optimized-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "REPLAY_True_EQ_UNKNOWN",
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
           "plans_count": 1,
-          "answer_equivalent": false,
+          "answer_equivalent": true,
           "all_plan_verified": true,
           "expanded_states": 1
         },
         "optimized-deep-prereq-certified": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "REPLAY_True_EQ_UNKNOWN",
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
           "plans_count": 1,
-          "answer_equivalent": false,
+          "answer_equivalent": true,
           "all_plan_verified": true,
           "expanded_states": 1
         },
         "optimized-s2-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "REPLAY_True_EQ_UNKNOWN",
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
           "plans_count": 1,
-          "answer_equivalent": false,
+          "answer_equivalent": true,
           "all_plan_verified": true,
           "expanded_states": 1
         }
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -6118,35 +7129,53 @@
       ],
       "by_engine": {
         "optimized": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "NON_POSITIVE_DIMENSION",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         },
         "optimized-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "NON_POSITIVE_DIMENSION",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         },
         "optimized-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "NON_POSITIVE_DIMENSION",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         },
         "optimized-deep-prereq-certified": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "NON_POSITIVE_DIMENSION",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         },
         "optimized-s2-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "NON_POSITIVE_DIMENSION",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         }
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -6172,39 +7201,57 @@
       "bridge_accepted": true,
       "bridge_reason_code": null,
       "bridge_goal_kinds": [
-        "unsupported_goal"
+        "curved_section_area"
       ],
       "by_engine": {
         "optimized": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 4
         },
         "optimized-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 4
         },
         "optimized-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 4
         },
         "optimized-deep-prereq-certified": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 4
         },
         "optimized-s2-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 4
         }
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -6230,39 +7277,57 @@
       "bridge_accepted": true,
       "bridge_reason_code": null,
       "bridge_goal_kinds": [
-        "unsupported_goal"
+        "curved_residual_volume"
       ],
       "by_engine": {
         "optimized": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 5
         },
         "optimized-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 5
         },
         "optimized-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 5
         },
         "optimized-deep-prereq-certified": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 5
         },
         "optimized-s2-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 5
         }
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -6288,39 +7353,57 @@
       "bridge_accepted": true,
       "bridge_reason_code": null,
       "bridge_goal_kinds": [
-        "unsupported_goal"
+        "curved_solid_surface_area"
       ],
       "by_engine": {
         "optimized": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         },
         "optimized-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         },
         "optimized-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         },
         "optimized-deep-prereq-certified": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         },
         "optimized-s2-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 1
         }
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -6346,39 +7429,57 @@
       "bridge_accepted": true,
       "bridge_reason_code": null,
       "bridge_goal_kinds": [
-        "unsupported_goal"
+        "curved_circumscribed_sphere_radius"
       ],
       "by_engine": {
         "optimized": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         },
         "optimized-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         },
         "optimized-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         },
         "optimized-deep-prereq-certified": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         },
         "optimized-s2-deep-prereq": {
-          "dc_status": "ABSENT",
-          "dc_reason_code": "UNSUPPORTED_GOAL",
-          "plans_count": 0,
-          "answer_equivalent": null
+          "dc_status": "ATTACHED",
+          "dc_reason_code": null,
+          "plans_count": 1,
+          "answer_equivalent": true,
+          "all_plan_verified": true,
+          "expanded_states": 2
         }
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
       }
     },
     {
@@ -6447,6 +7548,14 @@
           "all_plan_verified": true,
           "expanded_states": 14
         }
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 4,
+        "plans_count": 3,
+        "stripped_bundle_valid": true
       }
     }
   ]

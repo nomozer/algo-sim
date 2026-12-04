@@ -451,9 +451,14 @@ def action_id(cand: dict[str, Any]) -> str:
 # ---------------------------------------------------------------------------------------------
 
 POLICY_FEATURE_SCHEMA_V2 = "construction-policy-features/2"
-V2_OPERATOR_IDS: tuple[str, ...] = CYCLE3_OPERATOR_IDS
+# Frozen V2 contract pins (33 operators, 30 goal kinds); RESEARCH_V3_* MUST NOT mutate V2_*.
+V2_FROZEN_OPERATOR_COUNT = 33
+V2_FROZEN_GOAL_COUNT = 30
+V2_OPERATOR_IDS: tuple[str, ...] = tuple(sorted(OPERATOR_SPECS))
 V2_OP_CATEGORIES: tuple[str, ...] = tuple(sorted({s.category for s in OPERATOR_SPECS.values()}))
-V2_GOAL_KINDS: tuple[str, ...] = CYCLE3_GOAL_KINDS
+V2_GOAL_KINDS: tuple[str, ...] = tuple(sorted(SUPPORTED_GOAL_KINDS))
+assert len(V2_OPERATOR_IDS) == V2_FROZEN_OPERATOR_COUNT
+assert len(V2_GOAL_KINDS) == V2_FROZEN_GOAL_COUNT
 V2_WITNESS_RELATIONS: tuple[str, ...] = tuple(
     sorted(
         set(WITNESS_RELATIONS)

@@ -28,6 +28,8 @@ from .objects import (
     CurvedSectionWitness,
     CurvedSolidWitness,
     _json_safe,
+    canonical_curved_section_key,
+    canonical_curved_solid_key,
     canonical_line_key,
     canonical_plane_key,
     canonical_point_key,
@@ -35,6 +37,8 @@ from .objects import (
     canonical_sphere_key,
 )
 from .operators import (
+    ALL_GOAL_KINDS,
+    ALL_OPERATOR_SPECS,
     OPERATOR_SPECS,
     SUPPORTED_GOAL_KINDS,
     GoalSpec,
@@ -314,7 +318,7 @@ def _apply_candidate_step(
     `op_cache` (one dict per search) memoises `execute_operator`, a pure function of
     (operator id, exact inputs, params, chart metric); the metric is fixed for one search.
     Unhashable inputs are simply executed."""
-    spec = OPERATOR_SPECS[operator_id]
+    spec = ALL_OPERATOR_SPECS[operator_id]
     resolved_input_map = {k: state.resolve_alias(oid) for k, oid in input_id_map.items()}
     inputs_exact = {k: state.objects[oid].exact_value for k, oid in resolved_input_map.items()}
     key = None
@@ -387,6 +391,7 @@ def _apply_candidate_step(
         "section": "section",
         "sphere": "sphere3",
         "circle": "circle3",
+        "sub_solid": "curved_solid3",
         "curved_section": "curved_section3",
     }
 
@@ -815,7 +820,7 @@ def _generate_pending_candidates(
                     break
                 resolved_map[slot] = oid
         if ok:
-            cat = OPERATOR_SPECS[pend.operator_id].category
+            cat = ALL_OPERATOR_SPECS[pend.operator_id].category
             if pend.operator_id in ("op.project_point_to_line", "op.project_point_to_plane"):
                 out_slot = "foot"
             else:
@@ -2124,21 +2129,69 @@ def _generate_candidates(
                         }
                     )
 
-    if gk in ("curved_section_area", "construct_curved_section"):
+    if gk in ("curved_section_area", "construct_curved_section", "curved_section_radius", "curved_volume_ratio", "curved_residual_volume"):
         c_solids = {oid: o.exact_value for oid, o in state.objects.items() if o.object_kind == "curved_solid3"}
         cs_id = _al(ops.get("curved_solid")) if isinstance(ops.get("curved_solid"), str) else (next(iter(sorted(c_solids)), None))
         if cs_id in c_solids and target_pl_id is not None:
-            candidates.append(
-                {
-                    "operator_id": "op.curved_solid_plane_section",
-                    "inputs": {"curved_solid": cs_id, "plane": target_pl_id},
-                    "params": {},
-                    "overrides": {"section": "csec_1" if "csec_1" not in state.objects else None},
-                    "pending_id": None,
-                    "origin": "DERIVED_OBJECT",
-                    "hint": f"Cắt mặt {cs_id} bởi mặt phẳng {target_pl_id} trong miền hữu hạn chính xác",
-                }
-            )
+            cs_val = c_solids[cs_id]
+            csk = canonical_curved_solid_key(cs_val.kind, cs_val.anchor, cs_val.apex_or_top, cs_val.radius_sq, height_sq=cs_val.height_sq)
+            plk = state.objects[target_pl_id].canonical_geom_key
+            existing_sec = [r[1][2] for r in state.relations if r[0] == "curved_section_witness" and r[1][0] == csk and r[1][1] == plk]
+            if not existing_sec:
+                candidates.append(
+                    {
+                        "operator_id": "op.curved_solid_plane_section",
+                        "inputs": {"curved_solid": cs_id, "plane": target_pl_id},
+                        "params": {},
+                        "overrides": {"section": "csec_1" if "csec_1" not in state.objects else None},
+                        "pending_id": None,
+                        "origin": "DERIVED_OBJECT",
+                        "hint": f"Cắt mặt {cs_id} bởi mặt phẳng {target_pl_id} trong miền hữu hạn chính xác",
+                    }
+                )
+            elif gk in ("curved_volume_ratio", "curved_residual_volume") and not any(
+                r[0] == "derived_cone_subsolid_witness" and r[1][0] == csk and r[1][1] in existing_sec for r in state.relations
+            ):
+                sec_id = next(
+                    (
+                        oid for oid, o in sorted(state.objects.items())
+                        if o.object_kind == "curved_section3" and canonical_curved_section_key(o.exact_value) in existing_sec
+                    ),
+                    None,
+                )
+                if sec_id is not None:
+                    der_lbl = ops.get("derived_id") if isinstance(ops.get("derived_id"), str) and ops.get("derived_id") not in state.objects else ("csolid_sub" if "csolid_sub" not in state.objects else None)
+                    candidates.append(
+                        {
+                            "operator_id": "op.derive_cone_subsolid_from_section",
+                            "inputs": {"curved_solid": cs_id, "section": sec_id},
+                            "params": {},
+                            "overrides": {"sub_solid": der_lbl},
+                            "pending_id": None,
+                            "origin": "DERIVED_OBJECT",
+                            "hint": f"Từ đỉnh và đường tròn thiết diện {sec_id}, dẫn xuất khối nón nhỏ đồng dạng",
+                        }
+                    )
+
+    if gk in ("curved_circumscribed_sphere_radius", "curved_circumscribed_sphere_surface_area", "curved_circumscribed_sphere_volume"):
+        c_solids = {oid: o.exact_value for oid, o in state.objects.items() if o.object_kind == "curved_solid3"}
+        cs_id = _al(ops.get("curved_solid")) if isinstance(ops.get("curved_solid"), str) else (next(iter(sorted(c_solids)), None))
+        if cs_id in c_solids:
+            cs_val = c_solids[cs_id]
+            csk = canonical_curved_solid_key(cs_val.kind, cs_val.anchor, cs_val.apex_or_top, cs_val.radius_sq, height_sq=cs_val.height_sq)
+            if not any(r[0] == "circumscribed_sphere_cone_witness" and r[1][0] == csk for r in state.relations):
+                pref_ctr = ops.get("center_label") if isinstance(ops.get("center_label"), str) and ops.get("center_label") not in pts else ("I_sph" if "I_sph" not in pts else None)
+                candidates.append(
+                    {
+                        "operator_id": "op.circumscribed_sphere_cone",
+                        "inputs": {"curved_solid": cs_id},
+                        "params": {},
+                        "overrides": {"center": pref_ctr, "sphere": "sph_circum" if "sph_circum" not in state.objects else None},
+                        "pending_id": None,
+                        "origin": "DERIVED_OBJECT",
+                        "hint": "Xác định tâm trên trục và mặt cầu ngoại tiếp hình nón",
+                    }
+                )
 
     return candidates
 
@@ -2216,8 +2269,16 @@ def _compute_goal_heuristic(state: PlannerSearchState, goal_spec: GoalSpec) -> f
                 return 0.7
             return 1.5
         return 1.5 if not any(r[0] == "planes_intersection_line" for r in state.relations) else 0.7
-    if gk in ("curved_section_area", "construct_curved_section"):
+    if gk in ("curved_section_area", "construct_curved_section", "curved_section_radius"):
         return 0.0 if any(r[0] == "curved_section_witness" for r in state.relations) else 1.0
+    if gk in ("curved_volume_ratio", "curved_residual_volume"):
+        if any(r[0] == "derived_cone_subsolid_witness" for r in state.relations):
+            return 0.0
+        return 0.5 if any(r[0] == "curved_section_witness" for r in state.relations) else 1.5
+    if gk in ("curved_circumscribed_sphere_radius", "curved_circumscribed_sphere_surface_area", "curved_circumscribed_sphere_volume"):
+        return 0.0 if any(r[0] == "circumscribed_sphere_cone_witness" for r in state.relations) else 1.0
+    if gk in ("curved_solid_volume", "curved_solid_lateral_area", "curved_solid_surface_area", "length_ratio"):
+        return 0.0
     if gk in ("inscribed_sphere_radius", "inscribed_sphere_surface_area", "inscribed_sphere_volume"):
         return 0.0 if any(r[0] == "inscribed_sphere_witness" for r in state.relations) else 1.0
     if gk in ("sphere_plane_section_radius", "sphere_plane_section_area", "sphere_plane_section_circumference", "construct_sphere_plane_circle"):
@@ -2466,7 +2527,7 @@ def _goal_missing_operand_reason(frame: InitialGeometryFrame, goal_specs: tuple[
                         return f"Operand {x!r} in 'plane' is missing."
             elif isinstance(ref_pl, str) and ref_pl not in known_all:
                 return f"Operand 'plane'={ref_pl!r} is missing."
-        elif gk in ("curved_section_area", "construct_curved_section"):
+        elif gk in ("curved_section_area", "construct_curved_section", "curved_section_radius", "curved_volume_ratio", "curved_residual_volume"):
             ref_pl = ops.get("plane")
             if isinstance(ref_pl, list):
                 for x in ref_pl:
@@ -2474,6 +2535,15 @@ def _goal_missing_operand_reason(frame: InitialGeometryFrame, goal_specs: tuple[
                         return f"Operand {x!r} in 'plane' is missing."
             elif isinstance(ref_pl, str) and ref_pl not in known_all:
                 return f"Operand 'plane'={ref_pl!r} is missing."
+        elif gk == "length_ratio":
+            for sk in ("segment1", "segment2"):
+                seg_r = ops.get(sk) or ()
+                if len(seg_r) != 2:
+                    return f"length_ratio operand {sk!r} requires 2 points."
+                for x in seg_r:
+                    err = _check_pt(x, sk)
+                    if err:
+                        return err
     return None
 
 
@@ -2777,7 +2847,7 @@ class DynamicConstructionPlanner:
 
         # Pre-BFS validation for unsupported goal kinds
         for gs in goals:
-            if gs.goal_kind == "unsupported_goal" or gs.goal_kind not in SUPPORTED_GOAL_KINDS:
+            if gs.goal_kind == "unsupported_goal" or gs.goal_kind not in ALL_GOAL_KINDS:
                 reason = gs.operands.get("reason") or f"Goal kind {gs.goal_kind!r} requires primitive outside operator inventory."
                 return DynamicPlannerResult(
                     planner_version=self.planner_version,
