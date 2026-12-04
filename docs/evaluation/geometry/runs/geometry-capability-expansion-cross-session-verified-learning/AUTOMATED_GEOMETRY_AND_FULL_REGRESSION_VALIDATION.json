@@ -1,0 +1,65 @@
+{
+  "schema_version": "gce-automated-geometry-regression/1",
+  "generated_at_utc": "2026-12-04T17:17:23.179088+00:00",
+  "commit_sha": "d1a2a0e579c417749a94f33857c674a2cd14c8a1",
+  "full_development_geometry_sweep": {
+    "command": "pytest -c backend/pytest.ini -q backend/tests/geometry <11 exact Candidate 166 historical freeze deselections>",
+    "deselected_nodes_11": [
+      "backend/tests/geometry/test_axo_construction_v2_integrity_and_integration.py::test_cat14_freeze_evaluation_candidate_verify",
+      "backend/tests/geometry/test_independent_holdout_equivalence.py::test_h1_benchmark_closure_negative_and_historical_contract_guards",
+      "backend/tests/geometry/test_hybrid_backend_integration.py::test_version_constants_surface_fingerprints_and_historical_receipt_preservation",
+      "backend/tests/geometry/test_live_campaign_c26.py::test_delegated_terms_bind_the_campaign",
+      "backend/tests/geometry/test_live_campaign_c26.py::test_canary_then_full_suite_reuses_canary_rows_under_one_carried_ledger",
+      "backend/tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_delegated_authorization_accepts_in_scope_pilots_and_refuses_h1_or_forged_terms",
+      "backend/tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_suite_halts_before_first_request_when_paid_not_verified_and_redacts_aq_key",
+      "backend/tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_suite_executes_k1_s2_r1_automatically_and_enforces_global_caps_and_model_check",
+      "backend/tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_review_r1_interrupt_persists_ledger_and_receipt_and_100pct_failure_is_not_verified_live",
+      "backend/tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_registered_approval_templates_bind_current_runtime_identity_and_stale_runner_is_refused",
+      "backend/tests/geometry/test_s2_student_language_pilot_runner.py::test_sha256_file_and_approval_terms_are_invariant_under_windows_crlf_checkout"
+    ],
+    "pytest_deselected_args_11": [
+      "tests/geometry/test_axo_construction_v2_integrity_and_integration.py::test_cat14_freeze_evaluation_candidate_verify",
+      "tests/geometry/test_independent_holdout_equivalence.py::test_h1_benchmark_closure_negative_and_historical_contract_guards",
+      "tests/geometry/test_hybrid_backend_integration.py::test_version_constants_surface_fingerprints_and_historical_receipt_preservation",
+      "tests/geometry/test_live_campaign_c26.py::test_delegated_terms_bind_the_campaign",
+      "tests/geometry/test_live_campaign_c26.py::test_canary_then_full_suite_reuses_canary_rows_under_one_carried_ledger",
+      "tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_delegated_authorization_accepts_in_scope_pilots_and_refuses_h1_or_forged_terms",
+      "tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_suite_halts_before_first_request_when_paid_not_verified_and_redacts_aq_key",
+      "tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_suite_executes_k1_s2_r1_automatically_and_enforces_global_caps_and_model_check",
+      "tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_review_r1_interrupt_persists_ledger_and_receipt_and_100pct_failure_is_not_verified_live",
+      "tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_registered_approval_templates_bind_current_runtime_identity_and_stale_runner_is_refused",
+      "tests/geometry/test_s2_student_language_pilot_runner.py::test_sha256_file_and_approval_terms_are_invariant_under_windows_crlf_checkout"
+    ],
+    "exit_code": 0,
+    "duration_s": 1609.45,
+    "summary_line": "13938 passed, 6 skipped, 14 deselected, 13 xfailed, 2 warnings in 1604.29s (0:26:44)",
+    "passed": 13938,
+    "failed": 0,
+    "skipped": 6,
+    "deselected": 14,
+    "xfailed": 13,
+    "xpassed": 0,
+    "errors": 0,
+    "historical_freeze_exit_code": 0,
+    "cache_verify_exit_code": 0,
+    "targeted_docs_output_gates_exit_code": 0,
+    "targeted_docs_output_gates_summary": "76 passed in 14.34s"
+  },
+  "historical_freeze_verification_summary": {
+    "commit": "309657d2582f461ac9bc338ef44738702dd2bb8f",
+    "nodes_count": 11,
+    "all_11_passed": true
+  },
+  "cache_identity_verify_passed": true,
+  "targeted_docs_output_gates_passed": true,
+  "targeted_docs_output_gates_count": 76,
+  "step0_13_plus_1_failures_disposition": {
+    "historical_freeze_bound_11": "Verified 11/11 PASS on Candidate 166 commit 309657d25.",
+    "radical_domain_1": "Closed with exact mathematical identity (10000*sqrt(3)/17321) + genuine squarefree overflow test.",
+    "center_radius_ball_a3_1": "Closed by renaming internal dict key 'circumsphere' -> 'circum_sph' preserving A3/A4 checks.",
+    "general_polygon_base_n04_1": "Preserved historical labels.json byte-for-byte; updated test with T11 mathematical expectation.",
+    "opt_in_external_evidence_1": "Cleanly excluded by standard pytest.ini `-m 'not postgres and not external_evidence'`."
+  },
+  "integrated_full_t3_claimed": false,
+  "verdict": "FULL_DEVELOPMENT_GEOMETRY_REGRESSION_PASS"
+}

@@ -1,0 +1,84 @@
+{
+  "schema_version": "gce-research-maturity-matrix/1",
+  "generated_at_utc": "2026-12-04T17:17:23.181231+00:00",
+  "project_topic_vi": "Phương pháp tự động sinh chuỗi bước dựng hình không gian 3D dựa trên lập kế hoạch hướng mục tiêu và kiến trúc Neuro-Symbolic.",
+  "project_topic_en": "Automatic Generation of 3D Geometric Construction Sequences Using Goal-Directed Neuro-Symbolic Planning.",
+  "status_flags": {
+    "SS2_RESEARCH_CAPABILITY_READY": true,
+    "SS2_STANDALONE_RUNTIME_QUALIFIED": false,
+    "SS2_INTEGRATION_HANDOFF_READY": true,
+    "INTEGRATED_SYSTEM_QUALIFIED": false,
+    "BEST_FOUND_UNDER_DEFINED_BUDGET": true,
+    "INDEPENDENT_H1_VALIDATION": "NOT_MEASURED",
+    "EXTERNAL_PEDAGOGICAL_VALIDATION": "NOT_MEASURED",
+    "PRODUCTION_DEPLOYMENT_VERIFIED": false,
+    "TARGET_LINUX_PROFILE_STATUS": "TARGET_LINUX_PROFILE_NOT_MEASURED"
+  },
+  "dimensions_13": [
+    {
+      "axis": "1. Exact mathematical foundation",
+      "status": "VERIFIED",
+      "evidence": "Blind 159/159, Cycle3 251/251 uncached L0-L4 replay (1.0)."
+    },
+    {
+      "axis": "2. Polyhedral geometry",
+      "status": "VERIFIED",
+      "evidence": "Cohort A 24/24, P75 75/75, Holdout-150 120/120."
+    },
+    {
+      "axis": "3. Curved geometry",
+      "status": "EXPANDED_VERIFIED",
+      "evidence": "SS1 45/45 + 27/27 compat + Blind Cohort B 30/30 with D3 aux=0 for scalars & C1/C3 fail-closed publicly."
+    },
+    {
+      "axis": "4. Derived solids",
+      "status": "EXPANDED_VERIFIED",
+      "evidence": "op.derive_cone_subsolid_from_section + derived_cone_subsolid_witness exact k^3 & residual volume across k in (0,1); standalone frustum internally ready (C2)."
+    },
+    {
+      "axis": "5. Hosted/composite geometry",
+      "status": "EXPANDED_VERIFIED",
+      "evidence": "op.circumscribed_sphere_cone across all 3 center regimes + multi-solid polyhedral bridge; sphere tangency (C4) internally verified waiting public C4 schema."
+    },
+    {
+      "axis": "6. Deep prerequisite planning",
+      "status": "VERIFIED",
+      "evidence": "Cohort C deep midpoint/centroid/orthocenter/Gram composition 24/24 with 0 false refusals."
+    },
+    {
+      "axis": "7. Multi-goal planning",
+      "status": "VERIFIED",
+      "evidence": "Coupled 2-3 goal pyramids, prisms & spheres verified across Cohort A, C, and Holdout-150."
+    },
+    {
+      "axis": "8. Learned construction guidance",
+      "status": "VERIFIED_FROZEN",
+      "evidence": "Holdout-150 Certified+Rel98 reduces all-input exp 17.833->10.533 (p=0.027986); Blind-122 Arm7 vs Arm3 all-input p=0.0027 (ratio=0.8523; Cohort C tied M0 14.5 vs 14.5 across 24/24 invoked with 0 regressions)."
+    },
+    {
+      "axis": "9. Cross-domain learned transfer",
+      "status": "VERIFIED_FROZEN_SUFFICIENT",
+      "evidence": "35/35 ops & 40/40 goals mapped with 0 silent zeros; 72/72 SS1 expanded + 98/98 Blind transfer with 0 harmful failures; retraining deferred (H5-H7)."
+    },
+    {
+      "axis": "10. Method-aware search",
+      "status": "VERIFIED",
+      "evidence": "P75_70 closed (3 verified plans, 2 distinct theorem families); naive POR disabled safely after P75_63/P75_73 ablation."
+    },
+    {
+      "axis": "11. Construction quality & output policy",
+      "status": "VERIFIED_INTERNAL_WIRE_BLOCKED",
+      "evidence": "0 answer leakage in learner_text/Scene3D/method_label + project_student_facing_construction_bundle; wire stripping in /api/analyze documented for coordination."
+    },
+    {
+      "axis": "12. Standalone runtime",
+      "status": "INCONCLUSIVE_WIN32_MP3_LINUX_UNMEASURED",
+      "evidence": "Win32 mp1 ratio=0.9771 [0.9308, 1.0282] <=1.05; mp3 expanded mean=0.9511 CI [0.7280, 1.2144]; Linux Docker unmeasured."
+    },
+    {
+      "axis": "13. Integration readiness",
+      "status": "HANDOFF_READY_WAITING_C1_C5",
+      "evidence": "Cycle 0-4 artifacts, 0-leakage guard, C1-C5 research contracts & SS1 handoff complete; public cutover deferred by Owner."
+    }
+  ]
+}
