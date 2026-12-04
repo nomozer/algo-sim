@@ -1,0 +1,2539 @@
+{
+  "schema_version": "amocl-first-plan-continuation-diagnosis/1",
+  "generated_at_utc": "2026-12-04T03:11:06.226210+00:00",
+  "agci_dev_40": {
+    "M0_optimized": {
+      "total_cases": 40,
+      "positive_total": 40,
+      "positive_solved": 40,
+      "positive_solve_rate": 1.0,
+      "negative_total": 0,
+      "negative_refused": 0,
+      "false_served": [],
+      "plans_returned_total": 69,
+      "plans_replayed_total": 69,
+      "plans_valid_total": 69,
+      "plans_failed_total": 0,
+      "positive_attempt_mean_expanded": 10.525,
+      "positive_attempt_median_expanded": 6.0,
+      "positive_attempt_mean_candidate_ops": 11.075,
+      "positive_attempt_mean_wall_ms": 23.51,
+      "positive_attempt_wall_p95_ms": 50.855,
+      "censored_par2_wall_ms": 23.51,
+      "all_input_mean_expanded": 10.525,
+      "all_input_median_expanded": 6.0,
+      "all_input_mean_candidate_ops": 11.075,
+      "all_input_mean_wall_ms": 23.51,
+      "all_input_wall_p95_ms": 50.855,
+      "failed_positive_attempt_cost": {
+        "count": 0,
+        "sum_expanded": 0,
+        "mean_expanded": 0.0,
+        "mean_wall_ms": 0.0
+      },
+      "negative_refusal_cost": {
+        "count": 0,
+        "mean_expanded": 0.0,
+        "mean_wall_ms": 0.0,
+        "p95_wall_ms": 0.0
+      },
+      "solved_only_mean_expanded_legacy_biased": 10.525,
+      "c_first_mean_expanded": 8.825,
+      "c_first_all_pos_attempt_mean_expanded": 8.825,
+      "c_first_mean_ms": 14.521,
+      "c_first_p95_ms": 35.063,
+      "c_continue_multiplan_cases": 15,
+      "c_continue_mean_expanded": 3.467,
+      "c_continue_mean_wall_ms": 23.627,
+      "t_bundle_mean_ms": 46.482,
+      "t_bundle_p95_ms": 109.285,
+      "c_construction_plan1_mean_steps": 7.175,
+      "c_aux_plan1_mean": 2.65,
+      "c_construction_all_plans_mean_steps": 7.304,
+      "c_aux_all_plans_mean": 2.808,
+      "diversity": {
+        "multiplan_cases": 15,
+        "alternative_plans_total": 29,
+        "different_method_plans": 17,
+        "cases_with_multiple_distinct_methods": 9,
+        "mean_distinct_methods_per_solved_case": 1.375,
+        "alternative_classifications": {
+          "alternative_auxiliary_choice": 12,
+          "different_mathematical_method": 17,
+          "primary_verified_method": 40
+        }
+      },
+      "policy_telemetry_totals": {
+        "stage_a_calls": 0,
+        "stage_b_calls": 0,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "stage_switch_events": 0,
+        "policy_ms_total": 0.0,
+        "stage_switch_rekey_ms_total": 0.0,
+        "verification_cache_hits": 0,
+        "verification_cache_misses": 0
+      },
+      "failure_code_counts": {},
+      "plans_lost_cases": [
+        {
+          "case_id": "AGCI_DEV_RPYR_01",
+          "baseline_plans": 3,
+          "candidate_plans": 1
+        },
+        {
+          "case_id": "AGCI_DEV_RPYR_02",
+          "baseline_plans": 3,
+          "candidate_plans": 2
+        },
+        {
+          "case_id": "AGCI_DEV_RPYR_05",
+          "baseline_plans": 2,
+          "candidate_plans": 1
+        },
+        {
+          "case_id": "AGCI_DEV_RPYR_08",
+          "baseline_plans": 3,
+          "candidate_plans": 1
+        },
+        {
+          "case_id": "AGCI_DEV_SHF25_00",
+          "baseline_plans": 3,
+          "candidate_plans": 1
+        },
+        {
+          "case_id": "AGCI_DEV_SHF25_01",
+          "baseline_plans": 3,
+          "candidate_plans": 1
+        },
+        {
+          "case_id": "AGCI_DEV_SHF25_02",
+          "baseline_plans": 3,
+          "candidate_plans": 1
+        },
+        {
+          "case_id": "AGCI_DEV_SHF25_03",
+          "baseline_plans": 3,
+          "candidate_plans": 1
+        },
+        {
+          "case_id": "AGCI_DEV_SHF25_04",
+          "baseline_plans": 3,
+          "candidate_plans": 1
+        }
+      ],
+      "plans_gained_cases": [],
+      "solved_gained_cases": [],
+      "solved_lost_cases": [],
+      "common_solved_count": 40,
+      "common_solved_mean_expanded": 10.525,
+      "common_baseline_mean_expanded": 12.25,
+      "common_paired_ratio_expanded": 0.8592,
+      "common_solved_mean_wall_ms": 23.51,
+      "common_baseline_mean_wall_ms": 27.917,
+      "wins_ties_losses_total_expanded": {
+        "wins": 18,
+        "ties": 22,
+        "losses": 0
+      },
+      "clustered_ci95_total_ratio": {
+        "ratio": 0.8592,
+        "ci95_low": 0.8592,
+        "ci95_high": 0.8592,
+        "n_clusters": 1
+      },
+      "common_first_plan_mean_expanded": 8.825,
+      "common_baseline_first_plan_mean_expanded": 8.075,
+      "common_first_plan_paired_ratio": 1.0929,
+      "wins_ties_losses_first_plan_expanded": {
+        "wins": 8,
+        "ties": 28,
+        "losses": 4
+      },
+      "clustered_ci95_first_plan_ratio": {
+        "ratio": 1.0929,
+        "ci95_low": 1.0929,
+        "ci95_high": 1.0929,
+        "n_clusters": 1
+      }
+    },
+    "M0_deep": {
+      "total_cases": 40,
+      "positive_total": 40,
+      "positive_solved": 40,
+      "positive_solve_rate": 1.0,
+      "negative_total": 0,
+      "negative_refused": 0,
+      "false_served": [],
+      "plans_returned_total": 85,
+      "plans_replayed_total": 85,
+      "plans_valid_total": 85,
+      "plans_failed_total": 0,
+      "positive_attempt_mean_expanded": 12.25,
+      "positive_attempt_median_expanded": 8.0,
+      "positive_attempt_mean_candidate_ops": 14.225,
+      "positive_attempt_mean_wall_ms": 27.917,
+      "positive_attempt_wall_p95_ms": 56.638,
+      "censored_par2_wall_ms": 27.917,
+      "all_input_mean_expanded": 12.25,
+      "all_input_median_expanded": 8.0,
+      "all_input_mean_candidate_ops": 14.225,
+      "all_input_mean_wall_ms": 27.917,
+      "all_input_wall_p95_ms": 56.638,
+      "failed_positive_attempt_cost": {
+        "count": 0,
+        "sum_expanded": 0,
+        "mean_expanded": 0.0,
+        "mean_wall_ms": 0.0
+      },
+      "negative_refusal_cost": {
+        "count": 0,
+        "mean_expanded": 0.0,
+        "mean_wall_ms": 0.0,
+        "p95_wall_ms": 0.0
+      },
+      "solved_only_mean_expanded_legacy_biased": 12.25,
+      "c_first_mean_expanded": 8.075,
+      "c_first_all_pos_attempt_mean_expanded": 8.075,
+      "c_first_mean_ms": 16.08,
+      "c_first_p95_ms": 37.151,
+      "c_continue_multiplan_cases": 23,
+      "c_continue_mean_expanded": 3.696,
+      "c_continue_mean_wall_ms": 18.401,
+      "t_bundle_mean_ms": 50.356,
+      "t_bundle_p95_ms": 102.954,
+      "c_construction_plan1_mean_steps": 7.175,
+      "c_aux_plan1_mean": 2.5,
+      "c_construction_all_plans_mean_steps": 7.329,
+      "c_aux_all_plans_mean": 2.779,
+      "diversity": {
+        "multiplan_cases": 23,
+        "alternative_plans_total": 45,
+        "different_method_plans": 24,
+        "cases_with_multiple_distinct_methods": 17,
+        "mean_distinct_methods_per_solved_case": 1.475,
+        "alternative_classifications": {
+          "alternative_auxiliary_choice": 12,
+          "alternative_operator_chain": 9,
+          "different_mathematical_method": 24,
+          "primary_verified_method": 40
+        }
+      },
+      "policy_telemetry_totals": {
+        "stage_a_calls": 0,
+        "stage_b_calls": 0,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "stage_switch_events": 0,
+        "policy_ms_total": 0.0,
+        "stage_switch_rekey_ms_total": 0.0,
+        "verification_cache_hits": 0,
+        "verification_cache_misses": 0
+      },
+      "failure_code_counts": {},
+      "plans_lost_cases": [],
+      "plans_gained_cases": [],
+      "solved_gained_cases": [],
+      "solved_lost_cases": [],
+      "common_solved_count": 40,
+      "common_solved_mean_expanded": 12.25,
+      "common_baseline_mean_expanded": 12.25,
+      "common_paired_ratio_expanded": 1.0,
+      "common_solved_mean_wall_ms": 27.917,
+      "common_baseline_mean_wall_ms": 27.917,
+      "wins_ties_losses_total_expanded": {
+        "wins": 0,
+        "ties": 40,
+        "losses": 0
+      },
+      "clustered_ci95_total_ratio": {
+        "ratio": 1.0,
+        "ci95_low": 1.0,
+        "ci95_high": 1.0,
+        "n_clusters": 1
+      },
+      "common_first_plan_mean_expanded": 8.075,
+      "common_baseline_first_plan_mean_expanded": 8.075,
+      "common_first_plan_paired_ratio": 1.0,
+      "wins_ties_losses_first_plan_expanded": {
+        "wins": 0,
+        "ties": 40,
+        "losses": 0
+      },
+      "clustered_ci95_first_plan_ratio": {
+        "ratio": 1.0,
+        "ci95_low": 1.0,
+        "ci95_high": 1.0,
+        "n_clusters": 1
+      }
+    },
+    "M0_dcp_adaptive_selector": {
+      "total_cases": 40,
+      "positive_total": 40,
+      "positive_solved": 40,
+      "positive_solve_rate": 1.0,
+      "negative_total": 0,
+      "negative_refused": 0,
+      "false_served": [],
+      "plans_returned_total": 84,
+      "plans_replayed_total": 84,
+      "plans_valid_total": 84,
+      "plans_failed_total": 0,
+      "positive_attempt_mean_expanded": 12.025,
+      "positive_attempt_median_expanded": 8.0,
+      "positive_attempt_mean_candidate_ops": 13.95,
+      "positive_attempt_mean_wall_ms": 27.561,
+      "positive_attempt_wall_p95_ms": 58.14,
+      "censored_par2_wall_ms": 27.561,
+      "all_input_mean_expanded": 12.025,
+      "all_input_median_expanded": 8.0,
+      "all_input_mean_candidate_ops": 13.95,
+      "all_input_mean_wall_ms": 27.561,
+      "all_input_wall_p95_ms": 58.14,
+      "failed_positive_attempt_cost": {
+        "count": 0,
+        "sum_expanded": 0,
+        "mean_expanded": 0.0,
+        "mean_wall_ms": 0.0
+      },
+      "negative_refusal_cost": {
+        "count": 0,
+        "mean_expanded": 0.0,
+        "mean_wall_ms": 0.0,
+        "p95_wall_ms": 0.0
+      },
+      "solved_only_mean_expanded_legacy_biased": 12.025,
+      "c_first_mean_expanded": 9.575,
+      "c_first_all_pos_attempt_mean_expanded": 9.575,
+      "c_first_mean_ms": 15.862,
+      "c_first_p95_ms": 39.432,
+      "c_continue_multiplan_cases": 22,
+      "c_continue_mean_expanded": 3.727,
+      "c_continue_mean_wall_ms": 21.01,
+      "t_bundle_mean_ms": 47.314,
+      "t_bundle_p95_ms": 86.386,
+      "c_construction_plan1_mean_steps": 7.175,
+      "c_aux_plan1_mean": 2.5,
+      "c_construction_all_plans_mean_steps": 7.317,
+      "c_aux_all_plans_mean": 2.792,
+      "diversity": {
+        "multiplan_cases": 22,
+        "alternative_plans_total": 44,
+        "different_method_plans": 23,
+        "cases_with_multiple_distinct_methods": 16,
+        "mean_distinct_methods_per_solved_case": 1.45,
+        "alternative_classifications": {
+          "alternative_auxiliary_choice": 12,
+          "alternative_operator_chain": 9,
+          "different_mathematical_method": 23,
+          "primary_verified_method": 40
+        }
+      },
+      "policy_telemetry_totals": {
+        "stage_a_calls": 0,
+        "stage_b_calls": 0,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "stage_switch_events": 0,
+        "policy_ms_total": 0.0,
+        "stage_switch_rekey_ms_total": 0.0,
+        "verification_cache_hits": 0,
+        "verification_cache_misses": 0
+      },
+      "failure_code_counts": {},
+      "plans_lost_cases": [
+        {
+          "case_id": "AGCI_DEV_RPYR_05",
+          "baseline_plans": 2,
+          "candidate_plans": 1
+        }
+      ],
+      "plans_gained_cases": [],
+      "solved_gained_cases": [],
+      "solved_lost_cases": [],
+      "common_solved_count": 40,
+      "common_solved_mean_expanded": 12.025,
+      "common_baseline_mean_expanded": 12.25,
+      "common_paired_ratio_expanded": 0.9816,
+      "common_solved_mean_wall_ms": 27.561,
+      "common_baseline_mean_wall_ms": 27.917,
+      "wins_ties_losses_total_expanded": {
+        "wins": 3,
+        "ties": 37,
+        "losses": 0
+      },
+      "clustered_ci95_total_ratio": {
+        "ratio": 0.9816,
+        "ci95_low": 0.9816,
+        "ci95_high": 0.9816,
+        "n_clusters": 1
+      },
+      "common_first_plan_mean_expanded": 9.575,
+      "common_baseline_first_plan_mean_expanded": 8.075,
+      "common_first_plan_paired_ratio": 1.1858,
+      "wins_ties_losses_first_plan_expanded": {
+        "wins": 0,
+        "ties": 36,
+        "losses": 4
+      },
+      "clustered_ci95_first_plan_ratio": {
+        "ratio": 1.1858,
+        "ci95_low": 1.1858,
+        "ci95_high": 1.1858,
+        "n_clusters": 1
+      }
+    },
+    "Frozen_MS_V1_C1kw": {
+      "total_cases": 40,
+      "positive_total": 40,
+      "positive_solved": 40,
+      "positive_solve_rate": 1.0,
+      "negative_total": 0,
+      "negative_refused": 0,
+      "false_served": [],
+      "plans_returned_total": 85,
+      "plans_replayed_total": 85,
+      "plans_valid_total": 85,
+      "plans_failed_total": 0,
+      "positive_attempt_mean_expanded": 11.825,
+      "positive_attempt_median_expanded": 8.0,
+      "positive_attempt_mean_candidate_ops": 13.275,
+      "positive_attempt_mean_wall_ms": 29.814,
+      "positive_attempt_wall_p95_ms": 54.588,
+      "censored_par2_wall_ms": 29.814,
+      "all_input_mean_expanded": 11.825,
+      "all_input_median_expanded": 8.0,
+      "all_input_mean_candidate_ops": 13.275,
+      "all_input_mean_wall_ms": 29.814,
+      "all_input_wall_p95_ms": 54.588,
+      "failed_positive_attempt_cost": {
+        "count": 0,
+        "sum_expanded": 0,
+        "mean_expanded": 0.0,
+        "mean_wall_ms": 0.0
+      },
+      "negative_refusal_cost": {
+        "count": 0,
+        "mean_expanded": 0.0,
+        "mean_wall_ms": 0.0,
+        "p95_wall_ms": 0.0
+      },
+      "solved_only_mean_expanded_legacy_biased": 11.825,
+      "c_first_mean_expanded": 6.1,
+      "c_first_all_pos_attempt_mean_expanded": 6.1,
+      "c_first_mean_ms": 15.199,
+      "c_first_p95_ms": 28.787,
+      "c_continue_multiplan_cases": 23,
+      "c_continue_mean_expanded": 4.565,
+      "c_continue_mean_wall_ms": 20.195,
+      "t_bundle_mean_ms": 54.668,
+      "t_bundle_p95_ms": 119.074,
+      "c_construction_plan1_mean_steps": 7.175,
+      "c_aux_plan1_mean": 2.5,
+      "c_construction_all_plans_mean_steps": 7.329,
+      "c_aux_all_plans_mean": 2.779,
+      "diversity": {
+        "multiplan_cases": 23,
+        "alternative_plans_total": 45,
+        "different_method_plans": 24,
+        "cases_with_multiple_distinct_methods": 17,
+        "mean_distinct_methods_per_solved_case": 1.475,
+        "alternative_classifications": {
+          "alternative_auxiliary_choice": 12,
+          "alternative_operator_chain": 9,
+          "different_mathematical_method": 24,
+          "primary_verified_method": 40
+        }
+      },
+      "policy_telemetry_totals": {
+        "stage_a_calls": 51,
+        "stage_b_calls": 13,
+        "policy_calls_total": 64,
+        "policy_skipped_calls_total": 254,
+        "stage_switch_events": 0,
+        "policy_ms_total": 41.305,
+        "stage_switch_rekey_ms_total": 0.0,
+        "verification_cache_hits": 0,
+        "verification_cache_misses": 0
+      },
+      "failure_code_counts": {},
+      "plans_lost_cases": [],
+      "plans_gained_cases": [],
+      "solved_gained_cases": [],
+      "solved_lost_cases": [],
+      "common_solved_count": 40,
+      "common_solved_mean_expanded": 11.825,
+      "common_baseline_mean_expanded": 12.25,
+      "common_paired_ratio_expanded": 0.9653,
+      "common_solved_mean_wall_ms": 29.814,
+      "common_baseline_mean_wall_ms": 27.917,
+      "wins_ties_losses_total_expanded": {
+        "wins": 7,
+        "ties": 33,
+        "losses": 0
+      },
+      "clustered_ci95_total_ratio": {
+        "ratio": 0.9653,
+        "ci95_low": 0.9653,
+        "ci95_high": 0.9653,
+        "n_clusters": 1
+      },
+      "common_first_plan_mean_expanded": 6.1,
+      "common_baseline_first_plan_mean_expanded": 8.075,
+      "common_first_plan_paired_ratio": 0.7554,
+      "wins_ties_losses_first_plan_expanded": {
+        "wins": 20,
+        "ties": 17,
+        "losses": 3
+      },
+      "clustered_ci95_first_plan_ratio": {
+        "ratio": 0.7554,
+        "ci95_low": 0.7554,
+        "ci95_high": 0.7554,
+        "n_clusters": 1
+      }
+    },
+    "Frozen_MS_V1_prod_prof": {
+      "total_cases": 40,
+      "positive_total": 40,
+      "positive_solved": 40,
+      "positive_solve_rate": 1.0,
+      "negative_total": 0,
+      "negative_refused": 0,
+      "false_served": [],
+      "plans_returned_total": 85,
+      "plans_replayed_total": 85,
+      "plans_valid_total": 85,
+      "plans_failed_total": 0,
+      "positive_attempt_mean_expanded": 11.825,
+      "positive_attempt_median_expanded": 8.0,
+      "positive_attempt_mean_candidate_ops": 13.725,
+      "positive_attempt_mean_wall_ms": 30.87,
+      "positive_attempt_wall_p95_ms": 57.073,
+      "censored_par2_wall_ms": 30.87,
+      "all_input_mean_expanded": 11.825,
+      "all_input_median_expanded": 8.0,
+      "all_input_mean_candidate_ops": 13.725,
+      "all_input_mean_wall_ms": 30.87,
+      "all_input_wall_p95_ms": 57.073,
+      "failed_positive_attempt_cost": {
+        "count": 0,
+        "sum_expanded": 0,
+        "mean_expanded": 0.0,
+        "mean_wall_ms": 0.0
+      },
+      "negative_refusal_cost": {
+        "count": 0,
+        "mean_expanded": 0.0,
+        "mean_wall_ms": 0.0,
+        "p95_wall_ms": 0.0
+      },
+      "solved_only_mean_expanded_legacy_biased": 11.825,
+      "c_first_mean_expanded": 6.1,
+      "c_first_all_pos_attempt_mean_expanded": 6.1,
+      "c_first_mean_ms": 16.394,
+      "c_first_p95_ms": 29.357,
+      "c_continue_multiplan_cases": 23,
+      "c_continue_mean_expanded": 4.565,
+      "c_continue_mean_wall_ms": 20.761,
+      "t_bundle_mean_ms": 51.251,
+      "t_bundle_p95_ms": 97.928,
+      "c_construction_plan1_mean_steps": 7.175,
+      "c_aux_plan1_mean": 2.5,
+      "c_construction_all_plans_mean_steps": 7.329,
+      "c_aux_all_plans_mean": 2.779,
+      "diversity": {
+        "multiplan_cases": 23,
+        "alternative_plans_total": 45,
+        "different_method_plans": 24,
+        "cases_with_multiple_distinct_methods": 17,
+        "mean_distinct_methods_per_solved_case": 1.475,
+        "alternative_classifications": {
+          "alternative_auxiliary_choice": 12,
+          "alternative_operator_chain": 9,
+          "different_mathematical_method": 24,
+          "primary_verified_method": 40
+        }
+      },
+      "policy_telemetry_totals": {
+        "stage_a_calls": 51,
+        "stage_b_calls": 0,
+        "policy_calls_total": 51,
+        "policy_skipped_calls_total": 182,
+        "stage_switch_events": 0,
+        "policy_ms_total": 44.522,
+        "stage_switch_rekey_ms_total": 0.0,
+        "verification_cache_hits": 0,
+        "verification_cache_misses": 0
+      },
+      "failure_code_counts": {},
+      "plans_lost_cases": [],
+      "plans_gained_cases": [],
+      "solved_gained_cases": [],
+      "solved_lost_cases": [],
+      "common_solved_count": 40,
+      "common_solved_mean_expanded": 11.825,
+      "common_baseline_mean_expanded": 12.25,
+      "common_paired_ratio_expanded": 0.9653,
+      "common_solved_mean_wall_ms": 30.87,
+      "common_baseline_mean_wall_ms": 27.917,
+      "wins_ties_losses_total_expanded": {
+        "wins": 7,
+        "ties": 33,
+        "losses": 0
+      },
+      "clustered_ci95_total_ratio": {
+        "ratio": 0.9653,
+        "ci95_low": 0.9653,
+        "ci95_high": 0.9653,
+        "n_clusters": 1
+      },
+      "common_first_plan_mean_expanded": 6.1,
+      "common_baseline_first_plan_mean_expanded": 8.075,
+      "common_first_plan_paired_ratio": 0.7554,
+      "wins_ties_losses_first_plan_expanded": {
+        "wins": 20,
+        "ties": 17,
+        "losses": 3
+      },
+      "clustered_ci95_first_plan_ratio": {
+        "ratio": 0.7554,
+        "ci95_low": 0.7554,
+        "ci95_high": 0.7554,
+        "n_clusters": 1
+      }
+    },
+    "Frozen_93d_C1kw": {
+      "total_cases": 40,
+      "positive_total": 40,
+      "positive_solved": 40,
+      "positive_solve_rate": 1.0,
+      "negative_total": 0,
+      "negative_refused": 0,
+      "false_served": [],
+      "plans_returned_total": 85,
+      "plans_replayed_total": 85,
+      "plans_valid_total": 85,
+      "plans_failed_total": 0,
+      "positive_attempt_mean_expanded": 11.75,
+      "positive_attempt_median_expanded": 8.0,
+      "positive_attempt_mean_candidate_ops": 13.275,
+      "positive_attempt_mean_wall_ms": 30.439,
+      "positive_attempt_wall_p95_ms": 53.215,
+      "censored_par2_wall_ms": 30.439,
+      "all_input_mean_expanded": 11.75,
+      "all_input_median_expanded": 8.0,
+      "all_input_mean_candidate_ops": 13.275,
+      "all_input_mean_wall_ms": 30.439,
+      "all_input_wall_p95_ms": 53.215,
+      "failed_positive_attempt_cost": {
+        "count": 0,
+        "sum_expanded": 0,
+        "mean_expanded": 0.0,
+        "mean_wall_ms": 0.0
+      },
+      "negative_refusal_cost": {
+        "count": 0,
+        "mean_expanded": 0.0,
+        "mean_wall_ms": 0.0,
+        "p95_wall_ms": 0.0
+      },
+      "solved_only_mean_expanded_legacy_biased": 11.75,
+      "c_first_mean_expanded": 7.35,
+      "c_first_all_pos_attempt_mean_expanded": 7.35,
+      "c_first_mean_ms": 15.279,
+      "c_first_p95_ms": 34.5,
+      "c_continue_multiplan_cases": 23,
+      "c_continue_mean_expanded": 4.13,
+      "c_continue_mean_wall_ms": 23.959,
+      "t_bundle_mean_ms": 50.439,
+      "t_bundle_p95_ms": 99.731,
+      "c_construction_plan1_mean_steps": 7.175,
+      "c_aux_plan1_mean": 2.5,
+      "c_construction_all_plans_mean_steps": 7.329,
+      "c_aux_all_plans_mean": 2.779,
+      "diversity": {
+        "multiplan_cases": 23,
+        "alternative_plans_total": 45,
+        "different_method_plans": 24,
+        "cases_with_multiple_distinct_methods": 17,
+        "mean_distinct_methods_per_solved_case": 1.475,
+        "alternative_classifications": {
+          "alternative_auxiliary_choice": 12,
+          "alternative_operator_chain": 9,
+          "different_mathematical_method": 24,
+          "primary_verified_method": 40
+        }
+      },
+      "policy_telemetry_totals": {
+        "stage_a_calls": 36,
+        "stage_b_calls": 5,
+        "policy_calls_total": 41,
+        "policy_skipped_calls_total": 275,
+        "stage_switch_events": 0,
+        "policy_ms_total": 19.813,
+        "stage_switch_rekey_ms_total": 0.0,
+        "verification_cache_hits": 0,
+        "verification_cache_misses": 0
+      },
+      "failure_code_counts": {},
+      "plans_lost_cases": [],
+      "plans_gained_cases": [],
+      "solved_gained_cases": [],
+      "solved_lost_cases": [],
+      "common_solved_count": 40,
+      "common_solved_mean_expanded": 11.75,
+      "common_baseline_mean_expanded": 12.25,
+      "common_paired_ratio_expanded": 0.9592,
+      "common_solved_mean_wall_ms": 30.439,
+      "common_baseline_mean_wall_ms": 27.917,
+      "wins_ties_losses_total_expanded": {
+        "wins": 9,
+        "ties": 31,
+        "losses": 0
+      },
+      "clustered_ci95_total_ratio": {
+        "ratio": 0.9592,
+        "ci95_low": 0.9592,
+        "ci95_high": 0.9592,
+        "n_clusters": 1
+      },
+      "common_first_plan_mean_expanded": 7.35,
+      "common_baseline_first_plan_mean_expanded": 8.075,
+      "common_first_plan_paired_ratio": 0.9102,
+      "wins_ties_losses_first_plan_expanded": {
+        "wins": 14,
+        "ties": 25,
+        "losses": 1
+      },
+      "clustered_ci95_first_plan_ratio": {
+        "ratio": 0.9102,
+        "ci95_low": 0.9102,
+        "ci95_high": 0.9102,
+        "n_clusters": 1
+      }
+    },
+    "Frozen_93d_cap8_prof": {
+      "total_cases": 40,
+      "positive_total": 40,
+      "positive_solved": 40,
+      "positive_solve_rate": 1.0,
+      "negative_total": 0,
+      "negative_refused": 0,
+      "false_served": [],
+      "plans_returned_total": 85,
+      "plans_replayed_total": 85,
+      "plans_valid_total": 85,
+      "plans_failed_total": 0,
+      "positive_attempt_mean_expanded": 12.1,
+      "positive_attempt_median_expanded": 8.0,
+      "positive_attempt_mean_candidate_ops": 13.925,
+      "positive_attempt_mean_wall_ms": 26.837,
+      "positive_attempt_wall_p95_ms": 52.369,
+      "censored_par2_wall_ms": 26.837,
+      "all_input_mean_expanded": 12.1,
+      "all_input_median_expanded": 8.0,
+      "all_input_mean_candidate_ops": 13.925,
+      "all_input_mean_wall_ms": 26.837,
+      "all_input_wall_p95_ms": 52.369,
+      "failed_positive_attempt_cost": {
+        "count": 0,
+        "sum_expanded": 0,
+        "mean_expanded": 0.0,
+        "mean_wall_ms": 0.0
+      },
+      "negative_refusal_cost": {
+        "count": 0,
+        "mean_expanded": 0.0,
+        "mean_wall_ms": 0.0,
+        "p95_wall_ms": 0.0
+      },
+      "solved_only_mean_expanded_legacy_biased": 12.1,
+      "c_first_mean_expanded": 7.425,
+      "c_first_all_pos_attempt_mean_expanded": 7.425,
+      "c_first_mean_ms": 14.751,
+      "c_first_p95_ms": 32.712,
+      "c_continue_multiplan_cases": 23,
+      "c_continue_mean_expanded": 4.565,
+      "c_continue_mean_wall_ms": 18.82,
+      "t_bundle_mean_ms": 45.131,
+      "t_bundle_p95_ms": 89.127,
+      "c_construction_plan1_mean_steps": 7.175,
+      "c_aux_plan1_mean": 2.5,
+      "c_construction_all_plans_mean_steps": 7.329,
+      "c_aux_all_plans_mean": 2.779,
+      "diversity": {
+        "multiplan_cases": 23,
+        "alternative_plans_total": 45,
+        "different_method_plans": 24,
+        "cases_with_multiple_distinct_methods": 17,
+        "mean_distinct_methods_per_solved_case": 1.475,
+        "alternative_classifications": {
+          "alternative_auxiliary_choice": 12,
+          "alternative_operator_chain": 9,
+          "different_mathematical_method": 24,
+          "primary_verified_method": 40
+        }
+      },
+      "policy_telemetry_totals": {
+        "stage_a_calls": 28,
+        "stage_b_calls": 0,
+        "policy_calls_total": 28,
+        "policy_skipped_calls_total": 256,
+        "stage_switch_events": 0,
+        "policy_ms_total": 11.664,
+        "stage_switch_rekey_ms_total": 0.0,
+        "verification_cache_hits": 0,
+        "verification_cache_misses": 0
+      },
+      "failure_code_counts": {},
+      "plans_lost_cases": [],
+      "plans_gained_cases": [],
+      "solved_gained_cases": [],
+      "solved_lost_cases": [],
+      "common_solved_count": 40,
+      "common_solved_mean_expanded": 12.1,
+      "common_baseline_mean_expanded": 12.25,
+      "common_paired_ratio_expanded": 0.9878,
+      "common_solved_mean_wall_ms": 26.837,
+      "common_baseline_mean_wall_ms": 27.917,
+      "wins_ties_losses_total_expanded": {
+        "wins": 6,
+        "ties": 32,
+        "losses": 2
+      },
+      "clustered_ci95_total_ratio": {
+        "ratio": 0.9878,
+        "ci95_low": 0.9878,
+        "ci95_high": 0.9878,
+        "n_clusters": 1
+      },
+      "common_first_plan_mean_expanded": 7.425,
+      "common_baseline_first_plan_mean_expanded": 8.075,
+      "common_first_plan_paired_ratio": 0.9195,
+      "wins_ties_losses_first_plan_expanded": {
+        "wins": 14,
+        "ties": 26,
+        "losses": 0
+      },
+      "clustered_ci95_first_plan_ratio": {
+        "ratio": 0.9195,
+        "ci95_low": 0.9195,
+        "ci95_high": 0.9195,
+        "n_clusters": 1
+      }
+    },
+    "DCP_V4_full151_C1kw": {
+      "total_cases": 40,
+      "positive_total": 40,
+      "positive_solved": 40,
+      "positive_solve_rate": 1.0,
+      "negative_total": 0,
+      "negative_refused": 0,
+      "false_served": [],
+      "plans_returned_total": 85,
+      "plans_replayed_total": 85,
+      "plans_valid_total": 85,
+      "plans_failed_total": 0,
+      "positive_attempt_mean_expanded": 11.85,
+      "positive_attempt_median_expanded": 8.0,
+      "positive_attempt_mean_candidate_ops": 13.425,
+      "positive_attempt_mean_wall_ms": 27.945,
+      "positive_attempt_wall_p95_ms": 56.749,
+      "censored_par2_wall_ms": 27.945,
+      "all_input_mean_expanded": 11.85,
+      "all_input_median_expanded": 8.0,
+      "all_input_mean_candidate_ops": 13.425,
+      "all_input_mean_wall_ms": 27.945,
+      "all_input_wall_p95_ms": 56.749,
+      "failed_positive_attempt_cost": {
+        "count": 0,
+        "sum_expanded": 0,
+        "mean_expanded": 0.0,
+        "mean_wall_ms": 0.0
+      },
+      "negative_refusal_cost": {
+        "count": 0,
+        "mean_expanded": 0.0,
+        "mean_wall_ms": 0.0,
+        "p95_wall_ms": 0.0
+      },
+      "solved_only_mean_expanded_legacy_biased": 11.85,
+      "c_first_mean_expanded": 5.225,
+      "c_first_all_pos_attempt_mean_expanded": 5.225,
+      "c_first_mean_ms": 13.508,
+      "c_first_p95_ms": 27.76,
+      "c_continue_multiplan_cases": 23,
+      "c_continue_mean_expanded": 4.652,
+      "c_continue_mean_wall_ms": 18.723,
+      "t_bundle_mean_ms": 48.378,
+      "t_bundle_p95_ms": 101.255,
+      "c_construction_plan1_mean_steps": 7.175,
+      "c_aux_plan1_mean": 2.5,
+      "c_construction_all_plans_mean_steps": 7.329,
+      "c_aux_all_plans_mean": 2.779,
+      "diversity": {
+        "multiplan_cases": 23,
+        "alternative_plans_total": 45,
+        "different_method_plans": 24,
+        "cases_with_multiple_distinct_methods": 17,
+        "mean_distinct_methods_per_solved_case": 1.475,
+        "alternative_classifications": {
+          "alternative_auxiliary_choice": 12,
+          "alternative_operator_chain": 9,
+          "different_mathematical_method": 24,
+          "primary_verified_method": 40
+        }
+      },
+      "policy_telemetry_totals": {
+        "stage_a_calls": 44,
+        "stage_b_calls": 27,
+        "policy_calls_total": 71,
+        "policy_skipped_calls_total": 246,
+        "stage_switch_events": 0,
+        "policy_ms_total": 51.74,
+        "stage_switch_rekey_ms_total": 0.0,
+        "verification_cache_hits": 0,
+        "verification_cache_misses": 0
+      },
+      "failure_code_counts": {},
+      "plans_lost_cases": [],
+      "plans_gained_cases": [],
+      "solved_gained_cases": [],
+      "solved_lost_cases": [],
+      "common_solved_count": 40,
+      "common_solved_mean_expanded": 11.85,
+      "common_baseline_mean_expanded": 12.25,
+      "common_paired_ratio_expanded": 0.9673,
+      "common_solved_mean_wall_ms": 27.945,
+      "common_baseline_mean_wall_ms": 27.917,
+      "wins_ties_losses_total_expanded": {
+        "wins": 7,
+        "ties": 31,
+        "losses": 2
+      },
+      "clustered_ci95_total_ratio": {
+        "ratio": 0.9673,
+        "ci95_low": 0.9673,
+        "ci95_high": 0.9673,
+        "n_clusters": 1
+      },
+      "common_first_plan_mean_expanded": 5.225,
+      "common_baseline_first_plan_mean_expanded": 8.075,
+      "common_first_plan_paired_ratio": 0.6471,
+      "wins_ties_losses_first_plan_expanded": {
+        "wins": 20,
+        "ties": 20,
+        "losses": 0
+      },
+      "clustered_ci95_first_plan_ratio": {
+        "ratio": 0.6471,
+        "ci95_low": 0.6471,
+        "ci95_high": 0.6471,
+        "n_clusters": 1
+      }
+    },
+    "DCP_V4_full151_stage_a_only": {
+      "total_cases": 40,
+      "positive_total": 40,
+      "positive_solved": 40,
+      "positive_solve_rate": 1.0,
+      "negative_total": 0,
+      "negative_refused": 0,
+      "false_served": [],
+      "plans_returned_total": 85,
+      "plans_replayed_total": 85,
+      "plans_valid_total": 85,
+      "plans_failed_total": 0,
+      "positive_attempt_mean_expanded": 12.375,
+      "positive_attempt_median_expanded": 8.0,
+      "positive_attempt_mean_candidate_ops": 14.85,
+      "positive_attempt_mean_wall_ms": 26.398,
+      "positive_attempt_wall_p95_ms": 55.271,
+      "censored_par2_wall_ms": 26.398,
+      "all_input_mean_expanded": 12.375,
+      "all_input_median_expanded": 8.0,
+      "all_input_mean_candidate_ops": 14.85,
+      "all_input_mean_wall_ms": 26.398,
+      "all_input_wall_p95_ms": 55.271,
+      "failed_positive_attempt_cost": {
+        "count": 0,
+        "sum_expanded": 0,
+        "mean_expanded": 0.0,
+        "mean_wall_ms": 0.0
+      },
+      "negative_refusal_cost": {
+        "count": 0,
+        "mean_expanded": 0.0,
+        "mean_wall_ms": 0.0,
+        "p95_wall_ms": 0.0
+      },
+      "solved_only_mean_expanded_legacy_biased": 12.375,
+      "c_first_mean_expanded": 5.225,
+      "c_first_all_pos_attempt_mean_expanded": 5.225,
+      "c_first_mean_ms": 12.154,
+      "c_first_p95_ms": 20.952,
+      "c_continue_multiplan_cases": 23,
+      "c_continue_mean_expanded": 5.565,
+      "c_continue_mean_wall_ms": 19.611,
+      "t_bundle_mean_ms": 44.487,
+      "t_bundle_p95_ms": 88.381,
+      "c_construction_plan1_mean_steps": 7.175,
+      "c_aux_plan1_mean": 2.5,
+      "c_construction_all_plans_mean_steps": 7.329,
+      "c_aux_all_plans_mean": 2.779,
+      "diversity": {
+        "multiplan_cases": 23,
+        "alternative_plans_total": 45,
+        "different_method_plans": 24,
+        "cases_with_multiple_distinct_methods": 17,
+        "mean_distinct_methods_per_solved_case": 1.475,
+        "alternative_classifications": {
+          "alternative_auxiliary_choice": 12,
+          "alternative_operator_chain": 9,
+          "different_mathematical_method": 24,
+          "primary_verified_method": 40
+        }
+      },
+      "policy_telemetry_totals": {
+        "stage_a_calls": 44,
+        "stage_b_calls": 0,
+        "policy_calls_total": 44,
+        "policy_skipped_calls_total": 117,
+        "stage_switch_events": 0,
+        "policy_ms_total": 28.309,
+        "stage_switch_rekey_ms_total": 0.0,
+        "verification_cache_hits": 0,
+        "verification_cache_misses": 0
+      },
+      "failure_code_counts": {},
+      "plans_lost_cases": [],
+      "plans_gained_cases": [],
+      "solved_gained_cases": [],
+      "solved_lost_cases": [],
+      "common_solved_count": 40,
+      "common_solved_mean_expanded": 12.375,
+      "common_baseline_mean_expanded": 12.25,
+      "common_paired_ratio_expanded": 1.0102,
+      "common_solved_mean_wall_ms": 26.398,
+      "common_baseline_mean_wall_ms": 27.917,
+      "wins_ties_losses_total_expanded": {
+        "wins": 0,
+        "ties": 35,
+        "losses": 5
+      },
+      "clustered_ci95_total_ratio": {
+        "ratio": 1.0102,
+        "ci95_low": 1.0102,
+        "ci95_high": 1.0102,
+        "n_clusters": 1
+      },
+      "common_first_plan_mean_expanded": 5.225,
+      "common_baseline_first_plan_mean_expanded": 8.075,
+      "common_first_plan_paired_ratio": 0.6471,
+      "wins_ties_losses_first_plan_expanded": {
+        "wins": 20,
+        "ties": 20,
+        "losses": 0
+      },
+      "clustered_ci95_first_plan_ratio": {
+        "ratio": 0.6471,
+        "ci95_low": 0.6471,
+        "ci95_high": 0.6471,
+        "n_clusters": 1
+      }
+    },
+    "DCP_V4_rel88_C1kw": {
+      "total_cases": 40,
+      "positive_total": 40,
+      "positive_solved": 40,
+      "positive_solve_rate": 1.0,
+      "negative_total": 0,
+      "negative_refused": 0,
+      "false_served": [],
+      "plans_returned_total": 85,
+      "plans_replayed_total": 85,
+      "plans_valid_total": 85,
+      "plans_failed_total": 0,
+      "positive_attempt_mean_expanded": 11.85,
+      "positive_attempt_median_expanded": 8.0,
+      "positive_attempt_mean_candidate_ops": 13.425,
+      "positive_attempt_mean_wall_ms": 25.902,
+      "positive_attempt_wall_p95_ms": 49.106,
+      "censored_par2_wall_ms": 25.902,
+      "all_input_mean_expanded": 11.85,
+      "all_input_median_expanded": 8.0,
+      "all_input_mean_candidate_ops": 13.425,
+      "all_input_mean_wall_ms": 25.902,
+      "all_input_wall_p95_ms": 49.106,
+      "failed_positive_attempt_cost": {
+        "count": 0,
+        "sum_expanded": 0,
+        "mean_expanded": 0.0,
+        "mean_wall_ms": 0.0
+      },
+      "negative_refusal_cost": {
+        "count": 0,
+        "mean_expanded": 0.0,
+        "mean_wall_ms": 0.0,
+        "p95_wall_ms": 0.0
+      },
+      "solved_only_mean_expanded_legacy_biased": 11.85,
+      "c_first_mean_expanded": 5.55,
+      "c_first_all_pos_attempt_mean_expanded": 5.55,
+      "c_first_mean_ms": 12.52,
+      "c_first_p95_ms": 21.654,
+      "c_continue_multiplan_cases": 23,
+      "c_continue_mean_expanded": 4.087,
+      "c_continue_mean_wall_ms": 17.363,
+      "t_bundle_mean_ms": 43.86,
+      "t_bundle_p95_ms": 85.323,
+      "c_construction_plan1_mean_steps": 7.175,
+      "c_aux_plan1_mean": 2.5,
+      "c_construction_all_plans_mean_steps": 7.329,
+      "c_aux_all_plans_mean": 2.779,
+      "diversity": {
+        "multiplan_cases": 23,
+        "alternative_plans_total": 45,
+        "different_method_plans": 24,
+        "cases_with_multiple_distinct_methods": 17,
+        "mean_distinct_methods_per_solved_case": 1.425,
+        "alternative_classifications": {
+          "alternative_auxiliary_choice": 12,
+          "alternative_operator_chain": 9,
+          "different_mathematical_method": 24,
+          "primary_verified_method": 40
+        }
+      },
+      "policy_telemetry_totals": {
+        "stage_a_calls": 44,
+        "stage_b_calls": 27,
+        "policy_calls_total": 71,
+        "policy_skipped_calls_total": 246,
+        "stage_switch_events": 0,
+        "policy_ms_total": 47.316,
+        "stage_switch_rekey_ms_total": 0.0,
+        "verification_cache_hits": 0,
+        "verification_cache_misses": 0
+      },
+      "failure_code_counts": {},
+      "plans_lost_cases": [],
+      "plans_gained_cases": [],
+      "solved_gained_cases": [],
+      "solved_lost_cases": [],
+      "common_solved_count": 40,
+      "common_solved_mean_expanded": 11.85,
+      "common_baseline_mean_expanded": 12.25,
+      "common_paired_ratio_expanded": 0.9673,
+      "common_solved_mean_wall_ms": 25.902,
+      "common_baseline_mean_wall_ms": 27.917,
+      "wins_ties_losses_total_expanded": {
+        "wins": 7,
+        "ties": 31,
+        "losses": 2
+      },
+      "clustered_ci95_total_ratio": {
+        "ratio": 0.9673,
+        "ci95_low": 0.9673,
+        "ci95_high": 0.9673,
+        "n_clusters": 1
+      },
+      "common_first_plan_mean_expanded": 5.55,
+      "common_baseline_first_plan_mean_expanded": 8.075,
+      "common_first_plan_paired_ratio": 0.6873,
+      "wins_ties_losses_first_plan_expanded": {
+        "wins": 13,
+        "ties": 27,
+        "losses": 0
+      },
+      "clustered_ci95_first_plan_ratio": {
+        "ratio": 0.6873,
+        "ci95_low": 0.6873,
+        "ci95_high": 0.6873,
+        "n_clusters": 1
+      }
+    }
+  },
+  "dcp_fresh_140": {
+    "M0_optimized": {
+      "total_cases": 140,
+      "positive_total": 116,
+      "positive_solved": 116,
+      "positive_solve_rate": 1.0,
+      "negative_total": 24,
+      "negative_refused": 24,
+      "false_served": [],
+      "plans_returned_total": 168,
+      "plans_replayed_total": 168,
+      "plans_valid_total": 168,
+      "plans_failed_total": 0,
+      "positive_attempt_mean_expanded": 26.922,
+      "positive_attempt_median_expanded": 6.0,
+      "positive_attempt_mean_candidate_ops": 77.845,
+      "positive_attempt_mean_wall_ms": 92.614,
+      "positive_attempt_wall_p95_ms": 570.554,
+      "censored_par2_wall_ms": 92.614,
+      "all_input_mean_expanded": 22.614,
+      "all_input_median_expanded": 4.0,
+      "all_input_mean_candidate_ops": 64.779,
+      "all_input_mean_wall_ms": 77.14,
+      "all_input_wall_p95_ms": 526.958,
+      "failed_positive_attempt_cost": {
+        "count": 0,
+        "sum_expanded": 0,
+        "mean_expanded": 0.0,
+        "mean_wall_ms": 0.0
+      },
+      "negative_refusal_cost": {
+        "count": 24,
+        "mean_expanded": 1.792,
+        "mean_wall_ms": 2.349,
+        "p95_wall_ms": 2.59
+      },
+      "solved_only_mean_expanded_legacy_biased": 26.922,
+      "c_first_mean_expanded": 10.655,
+      "c_first_all_pos_attempt_mean_expanded": 10.655,
+      "c_first_mean_ms": 25.273,
+      "c_first_p95_ms": 66.023,
+      "c_continue_multiplan_cases": 32,
+      "c_continue_mean_expanded": 57.969,
+      "c_continue_mean_wall_ms": 243.43,
+      "t_bundle_mean_ms": 117.378,
+      "t_bundle_p95_ms": 627.141,
+      "c_construction_plan1_mean_steps": 8.319,
+      "c_aux_plan1_mean": 2.819,
+      "c_construction_all_plans_mean_steps": 8.42,
+      "c_aux_all_plans_mean": 2.876,
+      "diversity": {
+        "multiplan_cases": 32,
+        "alternative_plans_total": 52,
+        "different_method_plans": 16,
+        "cases_with_multiple_distinct_methods": 10,
+        "mean_distinct_methods_per_solved_case": 1.086,
+        "alternative_classifications": {
+          "alternative_auxiliary_choice": 16,
+          "alternative_operator_chain": 12,
+          "different_mathematical_method": 16,
+          "primary_verified_method": 116,
+          "symmetric_construction_variant": 8
+        }
+      },
+      "policy_telemetry_totals": {
+        "stage_a_calls": 0,
+        "stage_b_calls": 0,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "stage_switch_events": 0,
+        "policy_ms_total": 0.0,
+        "stage_switch_rekey_ms_total": 0.0,
+        "verification_cache_hits": 0,
+        "verification_cache_misses": 0
+      },
+      "failure_code_counts": {},
+      "plans_lost_cases": [
+        {
+          "case_id": "DCP_FRESH_D9P_00",
+          "baseline_plans": 3,
+          "candidate_plans": 2
+        },
+        {
+          "case_id": "DCP_FRESH_D9P_01",
+          "baseline_plans": 3,
+          "candidate_plans": 2
+        },
+        {
+          "case_id": "DCP_FRESH_D9P_02",
+          "baseline_plans": 3,
+          "candidate_plans": 2
+        },
+        {
+          "case_id": "DCP_FRESH_D9P_03",
+          "baseline_plans": 3,
+          "candidate_plans": 2
+        },
+        {
+          "case_id": "DCP_FRESH_D9P_04",
+          "baseline_plans": 3,
+          "candidate_plans": 2
+        },
+        {
+          "case_id": "DCP_FRESH_D9P_05",
+          "baseline_plans": 3,
+          "candidate_plans": 2
+        },
+        {
+          "case_id": "DCP_FRESH_D9P_06",
+          "baseline_plans": 3,
+          "candidate_plans": 2
+        },
+        {
+          "case_id": "DCP_FRESH_D9P_07",
+          "baseline_plans": 3,
+          "candidate_plans": 2
+        },
+        {
+          "case_id": "DCP_FRESH_D9P_08",
+          "baseline_plans": 3,
+          "candidate_plans": 2
+        },
+        {
+          "case_id": "DCP_FRESH_D9P_09",
+          "baseline_plans": 3,
+          "candidate_plans": 2
+        },
+        {
+          "case_id": "DCP_FRESH_D9P_10",
+          "baseline_plans": 3,
+          "candidate_plans": 2
+        },
+        {
+          "case_id": "DCP_FRESH_D9P_11",
+          "baseline_plans": 3,
+          "candidate_plans": 2
+        },
+        {
+          "case_id": "DCP_FRESH_DCOMP_01",
+          "baseline_plans": 3,
+          "candidate_plans": 1
+        },
+        {
+          "case_id": "DCP_FRESH_DCOMP_03",
+          "baseline_plans": 3,
+          "candidate_plans": 1
+        },
+        {
+          "case_id": "DCP_FRESH_DCOMP_05",
+          "baseline_plans": 3,
+          "candidate_plans": 1
+        },
+        {
+          "case_id": "DCP_FRESH_DCOMP_07",
+          "baseline_plans": 3,
+          "candidate_plans": 1
+        },
+        {
+          "case_id": "DCP_FRESH_DCOMP_09",
+          "baseline_plans": 3,
+          "candidate_plans": 1
+        },
+        {
+          "case_id": "DCP_FRESH_DCOMP_11",
+          "baseline_plans": 3,
+          "candidate_plans": 1
+        },
+        {
+          "case_id": "DCP_FRESH_MGHEX_01",
+          "baseline_plans": 3,
+          "candidate_plans": 1
+        },
+        {
+          "case_id": "DCP_FRESH_MGHEX_03",
+          "baseline_plans": 3,
+          "candidate_plans": 1
+        },
+        {
+          "case_id": "DCP_FRESH_MGHEX_05",
+          "baseline_plans": 3,
+          "candidate_plans": 1
+        },
+        {
+          "case_id": "DCP_FRESH_MGHEX_07",
+          "baseline_plans": 3,
+          "candidate_plans": 1
+        }
+      ],
+      "plans_gained_cases": [],
+      "solved_gained_cases": [],
+      "solved_lost_cases": [],
+      "common_solved_count": 116,
+      "common_solved_mean_expanded": 26.922,
+      "common_baseline_mean_expanded": 15.448,
+      "common_paired_ratio_expanded": 1.7427,
+      "common_solved_mean_wall_ms": 92.614,
+      "common_baseline_mean_wall_ms": 59.011,
+      "wins_ties_losses_total_expanded": {
+        "wins": 39,
+        "ties": 51,
+        "losses": 26
+      },
+      "clustered_ci95_total_ratio": {
+        "ratio": 1.7427,
+        "ci95_low": 0.9042,
+        "ci95_high": 3.525,
+        "n_clusters": 5
+      },
+      "common_first_plan_mean_expanded": 10.655,
+      "common_baseline_first_plan_mean_expanded": 10.75,
+      "common_first_plan_paired_ratio": 0.9912,
+      "wins_ties_losses_first_plan_expanded": {
+        "wins": 24,
+        "ties": 63,
+        "losses": 29
+      },
+      "clustered_ci95_first_plan_ratio": {
+        "ratio": 0.9912,
+        "ci95_low": 0.6656,
+        "ci95_high": 1.3896,
+        "n_clusters": 5
+      }
+    },
+    "M0_deep": {
+      "total_cases": 140,
+      "positive_total": 116,
+      "positive_solved": 116,
+      "positive_solve_rate": 1.0,
+      "negative_total": 24,
+      "negative_refused": 24,
+      "false_served": [],
+      "plans_returned_total": 200,
+      "plans_replayed_total": 200,
+      "plans_valid_total": 200,
+      "plans_failed_total": 0,
+      "positive_attempt_mean_expanded": 15.448,
+      "positive_attempt_median_expanded": 8.5,
+      "positive_attempt_mean_candidate_ops": 24.81,
+      "positive_attempt_mean_wall_ms": 59.011,
+      "positive_attempt_wall_p95_ms": 205.214,
+      "censored_par2_wall_ms": 59.011,
+      "all_input_mean_expanded": 15.836,
+      "all_input_median_expanded": 6.0,
+      "all_input_mean_candidate_ops": 24.993,
+      "all_input_mean_wall_ms": 54.484,
+      "all_input_wall_p95_ms": 188.946,
+      "failed_positive_attempt_cost": {
+        "count": 0,
+        "sum_expanded": 0,
+        "mean_expanded": 0.0,
+        "mean_wall_ms": 0.0
+      },
+      "negative_refusal_cost": {
+        "count": 24,
+        "mean_expanded": 17.708,
+        "mean_wall_ms": 32.602,
+        "p95_wall_ms": 184.902
+      },
+      "solved_only_mean_expanded_legacy_biased": 15.448,
+      "c_first_mean_expanded": 10.75,
+      "c_first_all_pos_attempt_mean_expanded": 10.75,
+      "c_first_mean_ms": 30.294,
+      "c_first_p95_ms": 108.822,
+      "c_continue_multiplan_cases": 42,
+      "c_continue_mean_expanded": 8.571,
+      "c_continue_mean_wall_ms": 73.903,
+      "t_bundle_mean_ms": 87.675,
+      "t_bundle_p95_ms": 305.232,
+      "c_construction_plan1_mean_steps": 8.319,
+      "c_aux_plan1_mean": 2.578,
+      "c_construction_all_plans_mean_steps": 8.428,
+      "c_aux_all_plans_mean": 2.911,
+      "diversity": {
+        "multiplan_cases": 42,
+        "alternative_plans_total": 84,
+        "different_method_plans": 25,
+        "cases_with_multiple_distinct_methods": 20,
+        "mean_distinct_methods_per_solved_case": 1.172,
+        "alternative_classifications": {
+          "alternative_auxiliary_choice": 16,
+          "alternative_operator_chain": 35,
+          "different_mathematical_method": 25,
+          "primary_verified_method": 116,
+          "symmetric_construction_variant": 8
+        }
+      },
+      "policy_telemetry_totals": {
+        "stage_a_calls": 0,
+        "stage_b_calls": 0,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "stage_switch_events": 0,
+        "policy_ms_total": 0.0,
+        "stage_switch_rekey_ms_total": 0.0,
+        "verification_cache_hits": 0,
+        "verification_cache_misses": 0
+      },
+      "failure_code_counts": {},
+      "plans_lost_cases": [],
+      "plans_gained_cases": [],
+      "solved_gained_cases": [],
+      "solved_lost_cases": [],
+      "common_solved_count": 116,
+      "common_solved_mean_expanded": 15.448,
+      "common_baseline_mean_expanded": 15.448,
+      "common_paired_ratio_expanded": 1.0,
+      "common_solved_mean_wall_ms": 59.011,
+      "common_baseline_mean_wall_ms": 59.011,
+      "wins_ties_losses_total_expanded": {
+        "wins": 0,
+        "ties": 116,
+        "losses": 0
+      },
+      "clustered_ci95_total_ratio": {
+        "ratio": 1.0,
+        "ci95_low": 1.0,
+        "ci95_high": 1.0,
+        "n_clusters": 5
+      },
+      "common_first_plan_mean_expanded": 10.75,
+      "common_baseline_first_plan_mean_expanded": 10.75,
+      "common_first_plan_paired_ratio": 1.0,
+      "wins_ties_losses_first_plan_expanded": {
+        "wins": 0,
+        "ties": 116,
+        "losses": 0
+      },
+      "clustered_ci95_first_plan_ratio": {
+        "ratio": 1.0,
+        "ci95_low": 1.0,
+        "ci95_high": 1.0,
+        "n_clusters": 5
+      }
+    },
+    "M0_dcp_adaptive_selector": {
+      "total_cases": 140,
+      "positive_total": 116,
+      "positive_solved": 116,
+      "positive_solve_rate": 1.0,
+      "negative_total": 24,
+      "negative_refused": 24,
+      "false_served": [],
+      "plans_returned_total": 188,
+      "plans_replayed_total": 188,
+      "plans_valid_total": 188,
+      "plans_failed_total": 0,
+      "positive_attempt_mean_expanded": 15.009,
+      "positive_attempt_median_expanded": 7.0,
+      "positive_attempt_mean_candidate_ops": 24.138,
+      "positive_attempt_mean_wall_ms": 54.217,
+      "positive_attempt_wall_p95_ms": 220.321,
+      "censored_par2_wall_ms": 54.217,
+      "all_input_mean_expanded": 12.743,
+      "all_input_median_expanded": 4.0,
+      "all_input_mean_candidate_ops": 20.279,
+      "all_input_mean_wall_ms": 45.246,
+      "all_input_wall_p95_ms": 196.801,
+      "failed_positive_attempt_cost": {
+        "count": 0,
+        "sum_expanded": 0,
+        "mean_expanded": 0.0,
+        "mean_wall_ms": 0.0
+      },
+      "negative_refusal_cost": {
+        "count": 24,
+        "mean_expanded": 1.792,
+        "mean_wall_ms": 1.89,
+        "p95_wall_ms": 2.654
+      },
+      "solved_only_mean_expanded_legacy_biased": 15.009,
+      "c_first_mean_expanded": 11.733,
+      "c_first_all_pos_attempt_mean_expanded": 11.733,
+      "c_first_mean_ms": 27.66,
+      "c_first_p95_ms": 76.125,
+      "c_continue_multiplan_cases": 36,
+      "c_continue_mean_expanded": 9.5,
+      "c_continue_mean_wall_ms": 84.683,
+      "t_bundle_mean_ms": 77.114,
+      "t_bundle_p95_ms": 311.741,
+      "c_construction_plan1_mean_steps": 8.319,
+      "c_aux_plan1_mean": 2.526,
+      "c_construction_all_plans_mean_steps": 8.411,
+      "c_aux_all_plans_mean": 2.756,
+      "diversity": {
+        "multiplan_cases": 36,
+        "alternative_plans_total": 72,
+        "different_method_plans": 19,
+        "cases_with_multiple_distinct_methods": 14,
+        "mean_distinct_methods_per_solved_case": 1.121,
+        "alternative_classifications": {
+          "alternative_auxiliary_choice": 16,
+          "alternative_operator_chain": 29,
+          "different_mathematical_method": 19,
+          "primary_verified_method": 116,
+          "symmetric_construction_variant": 8
+        }
+      },
+      "policy_telemetry_totals": {
+        "stage_a_calls": 0,
+        "stage_b_calls": 0,
+        "policy_calls_total": 0,
+        "policy_skipped_calls_total": 0,
+        "stage_switch_events": 0,
+        "policy_ms_total": 0.0,
+        "stage_switch_rekey_ms_total": 0.0,
+        "verification_cache_hits": 0,
+        "verification_cache_misses": 0
+      },
+      "failure_code_counts": {},
+      "plans_lost_cases": [
+        {
+          "case_id": "DCP_FRESH_DCOMP_01",
+          "baseline_plans": 3,
+          "candidate_plans": 1
+        },
+        {
+          "case_id": "DCP_FRESH_DCOMP_03",
+          "baseline_plans": 3,
+          "candidate_plans": 1
+        },
+        {
+          "case_id": "DCP_FRESH_DCOMP_05",
+          "baseline_plans": 3,
+          "candidate_plans": 1
+        },
+        {
+          "case_id": "DCP_FRESH_DCOMP_07",
+          "baseline_plans": 3,
+          "candidate_plans": 1
+        },
+        {
+          "case_id": "DCP_FRESH_DCOMP_09",
+          "baseline_plans": 3,
+          "candidate_plans": 1
+        },
+        {
+          "case_id": "DCP_FRESH_DCOMP_11",
+          "baseline_plans": 3,
+          "candidate_plans": 1
+        }
+      ],
+      "plans_gained_cases": [],
+      "solved_gained_cases": [],
+      "solved_lost_cases": [],
+      "common_solved_count": 116,
+      "common_solved_mean_expanded": 15.009,
+      "common_baseline_mean_expanded": 15.448,
+      "common_paired_ratio_expanded": 0.9715,
+      "common_solved_mean_wall_ms": 54.217,
+      "common_baseline_mean_wall_ms": 59.011,
+      "wins_ties_losses_total_expanded": {
+        "wins": 15,
+        "ties": 101,
+        "losses": 0
+      },
+      "clustered_ci95_total_ratio": {
+        "ratio": 0.9715,
+        "ci95_low": 0.9222,
+        "ci95_high": 0.9949,
+        "n_clusters": 5
+      },
+      "common_first_plan_mean_expanded": 11.733,
+      "common_baseline_first_plan_mean_expanded": 10.75,
+      "common_first_plan_paired_ratio": 1.0914,
+      "wins_ties_losses_first_plan_expanded": {
+        "wins": 6,
+        "ties": 102,
+        "losses": 8
+      },
+      "clustered_ci95_first_plan_ratio": {
+        "ratio": 1.0914,
+        "ci95_low": 0.9834,
+        "ci95_high": 1.3285,
+        "n_clusters": 5
+      }
+    },
+    "Frozen_MS_V1_C1kw": {
+      "total_cases": 140,
+      "positive_total": 116,
+      "positive_solved": 116,
+      "positive_solve_rate": 1.0,
+      "negative_total": 24,
+      "negative_refused": 24,
+      "false_served": [],
+      "plans_returned_total": 200,
+      "plans_replayed_total": 200,
+      "plans_valid_total": 200,
+      "plans_failed_total": 0,
+      "positive_attempt_mean_expanded": 13.422,
+      "positive_attempt_median_expanded": 8.5,
+      "positive_attempt_mean_candidate_ops": 18.991,
+      "positive_attempt_mean_wall_ms": 68.996,
+      "positive_attempt_wall_p95_ms": 294.032,
+      "censored_par2_wall_ms": 68.996,
+      "all_input_mean_expanded": 14.157,
+      "all_input_median_expanded": 6.0,
+      "all_input_mean_candidate_ops": 20.171,
+      "all_input_mean_wall_ms": 60.401,
+      "all_input_wall_p95_ms": 286.792,
+      "failed_positive_attempt_cost": {
+        "count": 0,
+        "sum_expanded": 0,
+        "mean_expanded": 0.0,
+        "mean_wall_ms": 0.0
+      },
+      "negative_refusal_cost": {
+        "count": 24,
+        "mean_expanded": 17.708,
+        "mean_wall_ms": 18.858,
+        "p95_wall_ms": 91.742
+      },
+      "solved_only_mean_expanded_legacy_biased": 13.422,
+      "c_first_mean_expanded": 7.543,
+      "c_first_all_pos_attempt_mean_expanded": 7.543,
+      "c_first_mean_ms": 28.905,
+      "c_first_p95_ms": 86.864,
+      "c_continue_multiplan_cases": 42,
+      "c_continue_mean_expanded": 9.19,
+      "c_continue_mean_wall_ms": 97.674,
+      "t_bundle_mean_ms": 101.092,
+      "t_bundle_p95_ms": 381.906,
+      "c_construction_plan1_mean_steps": 8.319,
+      "c_aux_plan1_mean": 2.784,
+      "c_construction_all_plans_mean_steps": 8.468,
+      "c_aux_all_plans_mean": 2.911,
+      "diversity": {
+        "multiplan_cases": 42,
+        "alternative_plans_total": 84,
+        "different_method_plans": 34,
+        "cases_with_multiple_distinct_methods": 19,
+        "mean_distinct_methods_per_solved_case": 1.164,
+        "alternative_classifications": {
+          "alternative_auxiliary_choice": 12,
+          "alternative_operator_chain": 30,
+          "different_mathematical_method": 34,
+          "primary_verified_method": 116,
+          "symmetric_construction_variant": 8
+        }
+      },
+      "policy_telemetry_totals": {
+        "stage_a_calls": 223,
+        "stage_b_calls": 139,
+        "policy_calls_total": 362,
+        "policy_skipped_calls_total": 817,
+        "stage_switch_events": 0,
+        "policy_ms_total": 425.433,
+        "stage_switch_rekey_ms_total": 0.0,
+        "verification_cache_hits": 0,
+        "verification_cache_misses": 0
+      },
+      "failure_code_counts": {},
+      "plans_lost_cases": [],
+      "plans_gained_cases": [],
+      "solved_gained_cases": [],
+      "solved_lost_cases": [],
+      "common_solved_count": 116,
+      "common_solved_mean_expanded": 13.422,
+      "common_baseline_mean_expanded": 15.448,
+      "common_paired_ratio_expanded": 0.8689,
+      "common_solved_mean_wall_ms": 68.996,
+      "common_baseline_mean_wall_ms": 59.011,
+      "wins_ties_losses_total_expanded": {
+        "wins": 19,
+        "ties": 84,
+        "losses": 13
+      },
+      "clustered_ci95_total_ratio": {
+        "ratio": 0.8689,
+        "ci95_low": 0.6742,
+        "ci95_high": 1.0823,
+        "n_clusters": 5
+      },
+      "common_first_plan_mean_expanded": 7.543,
+      "common_baseline_first_plan_mean_expanded": 10.75,
+      "common_first_plan_paired_ratio": 0.7017,
+      "wins_ties_losses_first_plan_expanded": {
+        "wins": 36,
+        "ties": 71,
+        "losses": 9
+      },
+      "clustered_ci95_first_plan_ratio": {
+        "ratio": 0.7017,
+        "ci95_low": 0.5779,
+        "ci95_high": 0.9329,
+        "n_clusters": 5
+      }
+    },
+    "Frozen_MS_V1_prod_prof": {
+      "total_cases": 140,
+      "positive_total": 116,
+      "positive_solved": 116,
+      "positive_solve_rate": 1.0,
+      "negative_total": 24,
+      "negative_refused": 24,
+      "false_served": [],
+      "plans_returned_total": 200,
+      "plans_replayed_total": 200,
+      "plans_valid_total": 200,
+      "plans_failed_total": 0,
+      "positive_attempt_mean_expanded": 13.871,
+      "positive_attempt_median_expanded": 8.5,
+      "positive_attempt_mean_candidate_ops": 19.716,
+      "positive_attempt_mean_wall_ms": 65.328,
+      "positive_attempt_wall_p95_ms": 262.901,
+      "censored_par2_wall_ms": 65.328,
+      "all_input_mean_expanded": 14.529,
+      "all_input_median_expanded": 6.0,
+      "all_input_mean_candidate_ops": 20.771,
+      "all_input_mean_wall_ms": 57.691,
+      "all_input_wall_p95_ms": 255.619,
+      "failed_positive_attempt_cost": {
+        "count": 0,
+        "sum_expanded": 0,
+        "mean_expanded": 0.0,
+        "mean_wall_ms": 0.0
+      },
+      "negative_refusal_cost": {
+        "count": 24,
+        "mean_expanded": 17.708,
+        "mean_wall_ms": 20.778,
+        "p95_wall_ms": 109.964
+      },
+      "solved_only_mean_expanded_legacy_biased": 13.871,
+      "c_first_mean_expanded": 7.543,
+      "c_first_all_pos_attempt_mean_expanded": 7.543,
+      "c_first_mean_ms": 24.93,
+      "c_first_p95_ms": 74.377,
+      "c_continue_multiplan_cases": 42,
+      "c_continue_mean_expanded": 10.429,
+      "c_continue_mean_wall_ms": 101.977,
+      "t_bundle_mean_ms": 92.148,
+      "t_bundle_p95_ms": 406.397,
+      "c_construction_plan1_mean_steps": 8.319,
+      "c_aux_plan1_mean": 2.784,
+      "c_construction_all_plans_mean_steps": 8.486,
+      "c_aux_all_plans_mean": 2.911,
+      "diversity": {
+        "multiplan_cases": 42,
+        "alternative_plans_total": 84,
+        "different_method_plans": 28,
+        "cases_with_multiple_distinct_methods": 19,
+        "mean_distinct_methods_per_solved_case": 1.164,
+        "alternative_classifications": {
+          "alternative_auxiliary_choice": 12,
+          "alternative_operator_chain": 36,
+          "different_mathematical_method": 28,
+          "primary_verified_method": 116,
+          "symmetric_construction_variant": 8
+        }
+      },
+      "policy_telemetry_totals": {
+        "stage_a_calls": 223,
+        "stage_b_calls": 117,
+        "policy_calls_total": 340,
+        "policy_skipped_calls_total": 664,
+        "stage_switch_events": 0,
+        "policy_ms_total": 375.903,
+        "stage_switch_rekey_ms_total": 0.0,
+        "verification_cache_hits": 0,
+        "verification_cache_misses": 0
+      },
+      "failure_code_counts": {},
+      "plans_lost_cases": [],
+      "plans_gained_cases": [],
+      "solved_gained_cases": [],
+      "solved_lost_cases": [],
+      "common_solved_count": 116,
+      "common_solved_mean_expanded": 13.871,
+      "common_baseline_mean_expanded": 15.448,
+      "common_paired_ratio_expanded": 0.8979,
+      "common_solved_mean_wall_ms": 65.328,
+      "common_baseline_mean_wall_ms": 59.011,
+      "wins_ties_losses_total_expanded": {
+        "wins": 19,
+        "ties": 84,
+        "losses": 13
+      },
+      "clustered_ci95_total_ratio": {
+        "ratio": 0.8979,
+        "ci95_low": 0.7301,
+        "ci95_high": 1.0987,
+        "n_clusters": 5
+      },
+      "common_first_plan_mean_expanded": 7.543,
+      "common_baseline_first_plan_mean_expanded": 10.75,
+      "common_first_plan_paired_ratio": 0.7017,
+      "wins_ties_losses_first_plan_expanded": {
+        "wins": 36,
+        "ties": 71,
+        "losses": 9
+      },
+      "clustered_ci95_first_plan_ratio": {
+        "ratio": 0.7017,
+        "ci95_low": 0.5779,
+        "ci95_high": 0.9329,
+        "n_clusters": 5
+      }
+    },
+    "Frozen_93d_C1kw": {
+      "total_cases": 140,
+      "positive_total": 116,
+      "positive_solved": 116,
+      "positive_solve_rate": 1.0,
+      "negative_total": 24,
+      "negative_refused": 24,
+      "false_served": [],
+      "plans_returned_total": 200,
+      "plans_replayed_total": 200,
+      "plans_valid_total": 200,
+      "plans_failed_total": 0,
+      "positive_attempt_mean_expanded": 13.19,
+      "positive_attempt_median_expanded": 8.5,
+      "positive_attempt_mean_candidate_ops": 16.733,
+      "positive_attempt_mean_wall_ms": 49.732,
+      "positive_attempt_wall_p95_ms": 159.968,
+      "censored_par2_wall_ms": 49.732,
+      "all_input_mean_expanded": 13.964,
+      "all_input_median_expanded": 6.0,
+      "all_input_mean_candidate_ops": 18.3,
+      "all_input_mean_wall_ms": 45.123,
+      "all_input_wall_p95_ms": 156.314,
+      "failed_positive_attempt_cost": {
+        "count": 0,
+        "sum_expanded": 0,
+        "mean_expanded": 0.0,
+        "mean_wall_ms": 0.0
+      },
+      "negative_refusal_cost": {
+        "count": 24,
+        "mean_expanded": 17.708,
+        "mean_wall_ms": 22.847,
+        "p95_wall_ms": 122.516
+      },
+      "solved_only_mean_expanded_legacy_biased": 13.19,
+      "c_first_mean_expanded": 9.086,
+      "c_first_all_pos_attempt_mean_expanded": 9.086,
+      "c_first_mean_ms": 29.249,
+      "c_first_p95_ms": 91.212,
+      "c_continue_multiplan_cases": 42,
+      "c_continue_mean_expanded": 6.167,
+      "c_continue_mean_wall_ms": 49.473,
+      "t_bundle_mean_ms": 78.103,
+      "t_bundle_p95_ms": 246.643,
+      "c_construction_plan1_mean_steps": 8.319,
+      "c_aux_plan1_mean": 2.578,
+      "c_construction_all_plans_mean_steps": 8.431,
+      "c_aux_all_plans_mean": 2.802,
+      "diversity": {
+        "multiplan_cases": 42,
+        "alternative_plans_total": 84,
+        "different_method_plans": 21,
+        "cases_with_multiple_distinct_methods": 16,
+        "mean_distinct_methods_per_solved_case": 1.138,
+        "alternative_classifications": {
+          "alternative_auxiliary_choice": 15,
+          "alternative_operator_chain": 40,
+          "different_mathematical_method": 21,
+          "primary_verified_method": 116,
+          "symmetric_construction_variant": 8
+        }
+      },
+      "policy_telemetry_totals": {
+        "stage_a_calls": 206,
+        "stage_b_calls": 52,
+        "policy_calls_total": 258,
+        "policy_skipped_calls_total": 953,
+        "stage_switch_events": 0,
+        "policy_ms_total": 372.384,
+        "stage_switch_rekey_ms_total": 0.0,
+        "verification_cache_hits": 0,
+        "verification_cache_misses": 0
+      },
+      "failure_code_counts": {},
+      "plans_lost_cases": [],
+      "plans_gained_cases": [],
+      "solved_gained_cases": [],
+      "solved_lost_cases": [],
+      "common_solved_count": 116,
+      "common_solved_mean_expanded": 13.19,
+      "common_baseline_mean_expanded": 15.448,
+      "common_paired_ratio_expanded": 0.8538,
+      "common_solved_mean_wall_ms": 49.732,
+      "common_baseline_mean_wall_ms": 59.011,
+      "wins_ties_losses_total_expanded": {
+        "wins": 25,
+        "ties": 88,
+        "losses": 3
+      },
+      "clustered_ci95_total_ratio": {
+        "ratio": 0.8538,
+        "ci95_low": 0.7723,
+        "ci95_high": 1.0,
+        "n_clusters": 5
+      },
+      "common_first_plan_mean_expanded": 9.086,
+      "common_baseline_first_plan_mean_expanded": 10.75,
+      "common_first_plan_paired_ratio": 0.8452,
+      "wins_ties_losses_first_plan_expanded": {
+        "wins": 36,
+        "ties": 80,
+        "losses": 0
+      },
+      "clustered_ci95_first_plan_ratio": {
+        "ratio": 0.8452,
+        "ci95_low": 0.7084,
+        "ci95_high": 1.0,
+        "n_clusters": 5
+      }
+    },
+    "Frozen_93d_cap8_prof": {
+      "total_cases": 140,
+      "positive_total": 116,
+      "positive_solved": 116,
+      "positive_solve_rate": 1.0,
+      "negative_total": 24,
+      "negative_refused": 24,
+      "false_served": [],
+      "plans_returned_total": 200,
+      "plans_replayed_total": 200,
+      "plans_valid_total": 200,
+      "plans_failed_total": 0,
+      "positive_attempt_mean_expanded": 16.767,
+      "positive_attempt_median_expanded": 8.5,
+      "positive_attempt_mean_candidate_ops": 25.767,
+      "positive_attempt_mean_wall_ms": 67.77,
+      "positive_attempt_wall_p95_ms": 256.134,
+      "censored_par2_wall_ms": 67.77,
+      "all_input_mean_expanded": 16.929,
+      "all_input_median_expanded": 6.0,
+      "all_input_mean_candidate_ops": 25.786,
+      "all_input_mean_wall_ms": 62.029,
+      "all_input_wall_p95_ms": 243.518,
+      "failed_positive_attempt_cost": {
+        "count": 0,
+        "sum_expanded": 0,
+        "mean_expanded": 0.0,
+        "mean_wall_ms": 0.0
+      },
+      "negative_refusal_cost": {
+        "count": 24,
+        "mean_expanded": 17.708,
+        "mean_wall_ms": 34.281,
+        "p95_wall_ms": 173.328
+      },
+      "solved_only_mean_expanded_legacy_biased": 16.767,
+      "c_first_mean_expanded": 11.681,
+      "c_first_all_pos_attempt_mean_expanded": 11.681,
+      "c_first_mean_ms": 34.632,
+      "c_first_p95_ms": 167.585,
+      "c_continue_multiplan_cases": 42,
+      "c_continue_mean_expanded": 8.881,
+      "c_continue_mean_wall_ms": 84.984,
+      "t_bundle_mean_ms": 101.048,
+      "t_bundle_p95_ms": 352.716,
+      "c_construction_plan1_mean_steps": 8.319,
+      "c_aux_plan1_mean": 2.578,
+      "c_construction_all_plans_mean_steps": 8.44,
+      "c_aux_all_plans_mean": 2.894,
+      "diversity": {
+        "multiplan_cases": 42,
+        "alternative_plans_total": 84,
+        "different_method_plans": 25,
+        "cases_with_multiple_distinct_methods": 20,
+        "mean_distinct_methods_per_solved_case": 1.172,
+        "alternative_classifications": {
+          "alternative_auxiliary_choice": 12,
+          "alternative_operator_chain": 39,
+          "different_mathematical_method": 25,
+          "primary_verified_method": 116,
+          "symmetric_construction_variant": 8
+        }
+      },
+      "policy_telemetry_totals": {
+        "stage_a_calls": 199,
+        "stage_b_calls": 4,
+        "policy_calls_total": 203,
+        "policy_skipped_calls_total": 1005,
+        "stage_switch_events": 0,
+        "policy_ms_total": 179.258,
+        "stage_switch_rekey_ms_total": 0.0,
+        "verification_cache_hits": 0,
+        "verification_cache_misses": 0
+      },
+      "failure_code_counts": {},
+      "plans_lost_cases": [],
+      "plans_gained_cases": [],
+      "solved_gained_cases": [],
+      "solved_lost_cases": [],
+      "common_solved_count": 116,
+      "common_solved_mean_expanded": 16.767,
+      "common_baseline_mean_expanded": 15.448,
+      "common_paired_ratio_expanded": 1.0854,
+      "common_solved_mean_wall_ms": 67.77,
+      "common_baseline_mean_wall_ms": 59.011,
+      "wins_ties_losses_total_expanded": {
+        "wins": 22,
+        "ties": 84,
+        "losses": 10
+      },
+      "clustered_ci95_total_ratio": {
+        "ratio": 1.0854,
+        "ci95_low": 0.9851,
+        "ci95_high": 1.1822,
+        "n_clusters": 5
+      },
+      "common_first_plan_mean_expanded": 11.681,
+      "common_baseline_first_plan_mean_expanded": 10.75,
+      "common_first_plan_paired_ratio": 1.0866,
+      "wins_ties_losses_first_plan_expanded": {
+        "wins": 30,
+        "ties": 80,
+        "losses": 6
+      },
+      "clustered_ci95_first_plan_ratio": {
+        "ratio": 1.0866,
+        "ci95_low": 0.9668,
+        "ci95_high": 1.1979,
+        "n_clusters": 5
+      }
+    },
+    "DCP_V4_full151_C1kw": {
+      "total_cases": 140,
+      "positive_total": 116,
+      "positive_solved": 116,
+      "positive_solve_rate": 1.0,
+      "negative_total": 24,
+      "negative_refused": 24,
+      "false_served": [],
+      "plans_returned_total": 200,
+      "plans_replayed_total": 200,
+      "plans_valid_total": 200,
+      "plans_failed_total": 0,
+      "positive_attempt_mean_expanded": 12.241,
+      "positive_attempt_median_expanded": 8.5,
+      "positive_attempt_mean_candidate_ops": 15.319,
+      "positive_attempt_mean_wall_ms": 47.481,
+      "positive_attempt_wall_p95_ms": 147.609,
+      "censored_par2_wall_ms": 47.481,
+      "all_input_mean_expanded": 13.179,
+      "all_input_median_expanded": 6.0,
+      "all_input_mean_candidate_ops": 17.129,
+      "all_input_mean_wall_ms": 43.757,
+      "all_input_wall_p95_ms": 149.326,
+      "failed_positive_attempt_cost": {
+        "count": 0,
+        "sum_expanded": 0,
+        "mean_expanded": 0.0,
+        "mean_wall_ms": 0.0
+      },
+      "negative_refusal_cost": {
+        "count": 24,
+        "mean_expanded": 17.708,
+        "mean_wall_ms": 25.762,
+        "p95_wall_ms": 157.641
+      },
+      "solved_only_mean_expanded_legacy_biased": 12.241,
+      "c_first_mean_expanded": 6.983,
+      "c_first_all_pos_attempt_mean_expanded": 6.983,
+      "c_first_mean_ms": 24.586,
+      "c_first_p95_ms": 78.139,
+      "c_continue_multiplan_cases": 42,
+      "c_continue_mean_expanded": 5.738,
+      "c_continue_mean_wall_ms": 51.133,
+      "t_bundle_mean_ms": 80.453,
+      "t_bundle_p95_ms": 236.752,
+      "c_construction_plan1_mean_steps": 8.319,
+      "c_aux_plan1_mean": 2.578,
+      "c_construction_all_plans_mean_steps": 8.448,
+      "c_aux_all_plans_mean": 2.871,
+      "diversity": {
+        "multiplan_cases": 42,
+        "alternative_plans_total": 84,
+        "different_method_plans": 20,
+        "cases_with_multiple_distinct_methods": 15,
+        "mean_distinct_methods_per_solved_case": 1.129,
+        "alternative_classifications": {
+          "alternative_auxiliary_choice": 16,
+          "alternative_operator_chain": 40,
+          "different_mathematical_method": 20,
+          "primary_verified_method": 116,
+          "symmetric_construction_variant": 8
+        }
+      },
+      "policy_telemetry_totals": {
+        "stage_a_calls": 202,
+        "stage_b_calls": 90,
+        "policy_calls_total": 292,
+        "policy_skipped_calls_total": 817,
+        "stage_switch_events": 0,
+        "policy_ms_total": 321.764,
+        "stage_switch_rekey_ms_total": 0.0,
+        "verification_cache_hits": 0,
+        "verification_cache_misses": 0
+      },
+      "failure_code_counts": {},
+      "plans_lost_cases": [],
+      "plans_gained_cases": [],
+      "solved_gained_cases": [],
+      "solved_lost_cases": [],
+      "common_solved_count": 116,
+      "common_solved_mean_expanded": 12.241,
+      "common_baseline_mean_expanded": 15.448,
+      "common_paired_ratio_expanded": 0.7924,
+      "common_solved_mean_wall_ms": 47.481,
+      "common_baseline_mean_wall_ms": 59.011,
+      "wins_ties_losses_total_expanded": {
+        "wins": 32,
+        "ties": 79,
+        "losses": 5
+      },
+      "clustered_ci95_total_ratio": {
+        "ratio": 0.7924,
+        "ci95_low": 0.6939,
+        "ci95_high": 0.9496,
+        "n_clusters": 5
+      },
+      "common_first_plan_mean_expanded": 6.983,
+      "common_baseline_first_plan_mean_expanded": 10.75,
+      "common_first_plan_paired_ratio": 0.6496,
+      "wins_ties_losses_first_plan_expanded": {
+        "wins": 52,
+        "ties": 64,
+        "losses": 0
+      },
+      "clustered_ci95_first_plan_ratio": {
+        "ratio": 0.6496,
+        "ci95_low": 0.5033,
+        "ci95_high": 0.8517,
+        "n_clusters": 5
+      }
+    },
+    "DCP_V4_full151_stage_a_only": {
+      "total_cases": 140,
+      "positive_total": 116,
+      "positive_solved": 116,
+      "positive_solve_rate": 1.0,
+      "negative_total": 24,
+      "negative_refused": 24,
+      "false_served": [],
+      "plans_returned_total": 200,
+      "plans_replayed_total": 200,
+      "plans_valid_total": 200,
+      "plans_failed_total": 0,
+      "positive_attempt_mean_expanded": 15.457,
+      "positive_attempt_median_expanded": 8.5,
+      "positive_attempt_mean_candidate_ops": 24.922,
+      "positive_attempt_mean_wall_ms": 64.868,
+      "positive_attempt_wall_p95_ms": 228.275,
+      "censored_par2_wall_ms": 64.868,
+      "all_input_mean_expanded": 15.843,
+      "all_input_median_expanded": 6.0,
+      "all_input_mean_candidate_ops": 25.086,
+      "all_input_mean_wall_ms": 58.61,
+      "all_input_wall_p95_ms": 220.468,
+      "failed_positive_attempt_cost": {
+        "count": 0,
+        "sum_expanded": 0,
+        "mean_expanded": 0.0,
+        "mean_wall_ms": 0.0
+      },
+      "negative_refusal_cost": {
+        "count": 24,
+        "mean_expanded": 17.708,
+        "mean_wall_ms": 28.361,
+        "p95_wall_ms": 153.983
+      },
+      "solved_only_mean_expanded_legacy_biased": 15.457,
+      "c_first_mean_expanded": 6.983,
+      "c_first_all_pos_attempt_mean_expanded": 6.983,
+      "c_first_mean_ms": 24.016,
+      "c_first_p95_ms": 73.071,
+      "c_continue_multiplan_cases": 42,
+      "c_continue_mean_expanded": 14.619,
+      "c_continue_mean_wall_ms": 100.597,
+      "t_bundle_mean_ms": 93.265,
+      "t_bundle_p95_ms": 318.031,
+      "c_construction_plan1_mean_steps": 8.319,
+      "c_aux_plan1_mean": 2.578,
+      "c_construction_all_plans_mean_steps": 8.428,
+      "c_aux_all_plans_mean": 2.911,
+      "diversity": {
+        "multiplan_cases": 42,
+        "alternative_plans_total": 84,
+        "different_method_plans": 25,
+        "cases_with_multiple_distinct_methods": 20,
+        "mean_distinct_methods_per_solved_case": 1.172,
+        "alternative_classifications": {
+          "alternative_auxiliary_choice": 16,
+          "alternative_operator_chain": 35,
+          "different_mathematical_method": 25,
+          "primary_verified_method": 116,
+          "symmetric_construction_variant": 8
+        }
+      },
+      "policy_telemetry_totals": {
+        "stage_a_calls": 202,
+        "stage_b_calls": 0,
+        "policy_calls_total": 202,
+        "policy_skipped_calls_total": 557,
+        "stage_switch_events": 0,
+        "policy_ms_total": 219.274,
+        "stage_switch_rekey_ms_total": 0.0,
+        "verification_cache_hits": 0,
+        "verification_cache_misses": 0
+      },
+      "failure_code_counts": {},
+      "plans_lost_cases": [],
+      "plans_gained_cases": [],
+      "solved_gained_cases": [],
+      "solved_lost_cases": [],
+      "common_solved_count": 116,
+      "common_solved_mean_expanded": 15.457,
+      "common_baseline_mean_expanded": 15.448,
+      "common_paired_ratio_expanded": 1.0006,
+      "common_solved_mean_wall_ms": 64.868,
+      "common_baseline_mean_wall_ms": 59.011,
+      "wins_ties_losses_total_expanded": {
+        "wins": 4,
+        "ties": 101,
+        "losses": 11
+      },
+      "clustered_ci95_total_ratio": {
+        "ratio": 1.0006,
+        "ci95_low": 0.9492,
+        "ci95_high": 1.0297,
+        "n_clusters": 5
+      },
+      "common_first_plan_mean_expanded": 6.983,
+      "common_baseline_first_plan_mean_expanded": 10.75,
+      "common_first_plan_paired_ratio": 0.6496,
+      "wins_ties_losses_first_plan_expanded": {
+        "wins": 52,
+        "ties": 64,
+        "losses": 0
+      },
+      "clustered_ci95_first_plan_ratio": {
+        "ratio": 0.6496,
+        "ci95_low": 0.5033,
+        "ci95_high": 0.8517,
+        "n_clusters": 5
+      }
+    },
+    "DCP_V4_rel88_C1kw": {
+      "total_cases": 140,
+      "positive_total": 116,
+      "positive_solved": 116,
+      "positive_solve_rate": 1.0,
+      "negative_total": 24,
+      "negative_refused": 24,
+      "false_served": [],
+      "plans_returned_total": 195,
+      "plans_replayed_total": 195,
+      "plans_valid_total": 195,
+      "plans_failed_total": 0,
+      "positive_attempt_mean_expanded": 20.974,
+      "positive_attempt_median_expanded": 8.5,
+      "positive_attempt_mean_candidate_ops": 33.44,
+      "positive_attempt_mean_wall_ms": 157.747,
+      "positive_attempt_wall_p95_ms": 1885.835,
+      "censored_par2_wall_ms": 157.747,
+      "all_input_mean_expanded": 20.414,
+      "all_input_median_expanded": 6.0,
+      "all_input_mean_candidate_ops": 32.143,
+      "all_input_mean_wall_ms": 136.843,
+      "all_input_wall_p95_ms": 282.86,
+      "failed_positive_attempt_cost": {
+        "count": 0,
+        "sum_expanded": 0,
+        "mean_expanded": 0.0,
+        "mean_wall_ms": 0.0
+      },
+      "negative_refusal_cost": {
+        "count": 24,
+        "mean_expanded": 17.708,
+        "mean_wall_ms": 35.807,
+        "p95_wall_ms": 240.795
+      },
+      "solved_only_mean_expanded_legacy_biased": 20.974,
+      "c_first_mean_expanded": 7.198,
+      "c_first_all_pos_attempt_mean_expanded": 7.198,
+      "c_first_mean_ms": 28.689,
+      "c_first_p95_ms": 88.457,
+      "c_continue_multiplan_cases": 42,
+      "c_continue_mean_expanded": 29.262,
+      "c_continue_mean_wall_ms": 340.718,
+      "t_bundle_mean_ms": 189.571,
+      "t_bundle_p95_ms": 1981.28,
+      "c_construction_plan1_mean_steps": 8.319,
+      "c_aux_plan1_mean": 2.578,
+      "c_construction_all_plans_mean_steps": 8.455,
+      "c_aux_all_plans_mean": 2.862,
+      "diversity": {
+        "multiplan_cases": 42,
+        "alternative_plans_total": 79,
+        "different_method_plans": 21,
+        "cases_with_multiple_distinct_methods": 16,
+        "mean_distinct_methods_per_solved_case": 1.138,
+        "alternative_classifications": {
+          "alternative_auxiliary_choice": 16,
+          "alternative_operator_chain": 34,
+          "different_mathematical_method": 21,
+          "primary_verified_method": 116,
+          "symmetric_construction_variant": 8
+        }
+      },
+      "policy_telemetry_totals": {
+        "stage_a_calls": 203,
+        "stage_b_calls": 469,
+        "policy_calls_total": 672,
+        "policy_skipped_calls_total": 816,
+        "stage_switch_events": 0,
+        "policy_ms_total": 1173.337,
+        "stage_switch_rekey_ms_total": 0.0,
+        "verification_cache_hits": 0,
+        "verification_cache_misses": 0
+      },
+      "failure_code_counts": {},
+      "plans_lost_cases": [
+        {
+          "case_id": "DCP_FRESH_D9P_01",
+          "baseline_plans": 3,
+          "candidate_plans": 2
+        },
+        {
+          "case_id": "DCP_FRESH_D9P_04",
+          "baseline_plans": 3,
+          "candidate_plans": 2
+        },
+        {
+          "case_id": "DCP_FRESH_D9P_05",
+          "baseline_plans": 3,
+          "candidate_plans": 2
+        },
+        {
+          "case_id": "DCP_FRESH_D9P_07",
+          "baseline_plans": 3,
+          "candidate_plans": 2
+        },
+        {
+          "case_id": "DCP_FRESH_D9P_11",
+          "baseline_plans": 3,
+          "candidate_plans": 2
+        }
+      ],
+      "plans_gained_cases": [],
+      "solved_gained_cases": [],
+      "solved_lost_cases": [],
+      "common_solved_count": 116,
+      "common_solved_mean_expanded": 20.974,
+      "common_baseline_mean_expanded": 15.448,
+      "common_paired_ratio_expanded": 1.3577,
+      "common_solved_mean_wall_ms": 157.747,
+      "common_baseline_mean_wall_ms": 59.011,
+      "wins_ties_losses_total_expanded": {
+        "wins": 26,
+        "ties": 79,
+        "losses": 11
+      },
+      "clustered_ci95_total_ratio": {
+        "ratio": 1.3577,
+        "ci95_low": 0.7305,
+        "ci95_high": 2.4899,
+        "n_clusters": 5
+      },
+      "common_first_plan_mean_expanded": 7.198,
+      "common_baseline_first_plan_mean_expanded": 10.75,
+      "common_first_plan_paired_ratio": 0.6696,
+      "wins_ties_losses_first_plan_expanded": {
+        "wins": 51,
+        "ties": 65,
+        "losses": 0
+      },
+      "clustered_ci95_first_plan_ratio": {
+        "ratio": 0.6696,
+        "ci95_low": 0.5033,
+        "ci95_high": 0.8878,
+        "n_clusters": 5
+      }
+    }
+  },
+  "key_findings": {
+    "dcp_adaptive_selector_plan_loss": {
+      "lost_plan_total": 12,
+      "cases": [
+        {
+          "case_id": "DCP_FRESH_DCOMP_01",
+          "stratum": "dcp_fresh_deep_prereq",
+          "m0_deep_plans": 3,
+          "selector_plans": 1,
+          "selector_engine": "optimized-prereq"
+        },
+        {
+          "case_id": "DCP_FRESH_DCOMP_03",
+          "stratum": "dcp_fresh_deep_prereq",
+          "m0_deep_plans": 3,
+          "selector_plans": 1,
+          "selector_engine": "optimized-prereq"
+        },
+        {
+          "case_id": "DCP_FRESH_DCOMP_05",
+          "stratum": "dcp_fresh_deep_prereq",
+          "m0_deep_plans": 3,
+          "selector_plans": 1,
+          "selector_engine": "optimized-prereq"
+        },
+        {
+          "case_id": "DCP_FRESH_DCOMP_07",
+          "stratum": "dcp_fresh_deep_prereq",
+          "m0_deep_plans": 3,
+          "selector_plans": 1,
+          "selector_engine": "optimized-prereq"
+        },
+        {
+          "case_id": "DCP_FRESH_DCOMP_09",
+          "stratum": "dcp_fresh_deep_prereq",
+          "m0_deep_plans": 3,
+          "selector_plans": 1,
+          "selector_engine": "optimized-prereq"
+        },
+        {
+          "case_id": "DCP_FRESH_DCOMP_11",
+          "stratum": "dcp_fresh_deep_prereq",
+          "m0_deep_plans": 3,
+          "selector_plans": 1,
+          "selector_engine": "optimized-prereq"
+        }
+      ]
+    },
+    "m0_beats_all_learned_first_plan_count_fresh_116": 0,
+    "m0_beats_all_learned_total_count_fresh_116": 0,
+    "m0_beats_all_first_plan_samples": [],
+    "controller_attribution_delta_fresh_140": {
+      "MS_V1_C1kw_vs_prod_prof": {
+        "C1kw": {
+          "fp": 7.543,
+          "pos_exp": 13.422,
+          "stage_a_calls": 223,
+          "stage_b_calls": 139
+        },
+        "prod_prof_ms_v1_scoped": {
+          "fp": 7.543,
+          "pos_exp": 13.871,
+          "stage_a_calls": 223,
+          "stage_b_calls": 117
+        }
+      },
+      "93d_C1kw_vs_cap8_prof": {
+        "C1kw": {
+          "fp": 9.086,
+          "pos_exp": 13.19,
+          "stage_a_calls": 206,
+          "stage_b_calls": 52
+        },
+        "cap8_prof": {
+          "fp": 11.681,
+          "pos_exp": 16.767,
+          "stage_a_calls": 199,
+          "stage_b_calls": 4
+        }
+      }
+    }
+  },
+  "historical_training_pool_audit": {
+    "agci_train_groups": 102,
+    "ms_dev_groups_total": 109,
+    "ms_dev_groups_with_pairs": 109,
+    "ms_dev_groups_used_by_dcp": 107,
+    "agci_train_outcome_distribution": {
+      "BUDGET_EXHAUSTED_CONTINUATION": 12,
+      "VERIFIED_PREFERRED_ACTION": 122,
+      "VERIFIED_VALID_SUBOPTIMAL": 133
+    },
+    "agci_train_depth_distribution": {
+      "0": 31,
+      "1": 30,
+      "2": 35,
+      "3": 3,
+      "4": 3
+    },
+    "stage_b_accepted_plan_contexts_present": 0,
+    "diagnosis": "100% of historical DCP/AGCI training groups (209 groups, 472 pairs) were mined exclusively in Stage A (0 accepted-plan Stage-B counterfactual states)."
+  }
+}

@@ -1,0 +1,170 @@
+{
+  "schema_version": "amocl-dcp-evidence-reconciliation/1",
+  "generated_at_utc": "2026-12-04T03:11:06.176223+00:00",
+  "preserved_dcp_verdict": "NO_REPRODUCIBLE_LEARNING_GAIN",
+  "reconciliations": {
+    "metric_denominator_bug_fixed": {
+      "finding": "dcp_eval_core.compute_unbiased_arm_metrics labeled pos_rows (n=116) mean expanded as `all_attempt_mean_expanded` while mixing all-140 totals in plan counters.",
+      "fresh_140_reconciliation": {
+        "M0_optimized": {
+          "dcp_reported_all_attempt_mean_expanded": 26.922,
+          "reproduced_positive_attempt_mean_expanded_denom_116": 26.922,
+          "reproduced_all_input_mean_expanded_denom_140": 22.614,
+          "negative_refusal_cost_denom_24": {
+            "count": 24,
+            "mean_expanded": 1.792,
+            "mean_wall_ms": 2.349,
+            "p95_wall_ms": 2.59
+          },
+          "c_first_mean_expanded_denom_116": 10.655,
+          "c_continue_mean_expanded_on_multiplan": 57.969
+        },
+        "M0_optimized_deep_prereq": {
+          "dcp_reported_all_attempt_mean_expanded": 15.448,
+          "reproduced_positive_attempt_mean_expanded_denom_116": 15.448,
+          "reproduced_all_input_mean_expanded_denom_140": 15.836,
+          "negative_refusal_cost_denom_24": {
+            "count": 24,
+            "mean_expanded": 17.708,
+            "mean_wall_ms": 32.602,
+            "p95_wall_ms": 184.902
+          },
+          "c_first_mean_expanded_denom_116": 10.75,
+          "c_continue_mean_expanded_on_multiplan": 8.571
+        },
+        "M0_adaptive_symbolic_selector": {
+          "dcp_reported_all_attempt_mean_expanded": 15.009,
+          "reproduced_positive_attempt_mean_expanded_denom_116": 15.009,
+          "reproduced_all_input_mean_expanded_denom_140": 12.743,
+          "negative_refusal_cost_denom_24": {
+            "count": 24,
+            "mean_expanded": 1.792,
+            "mean_wall_ms": 1.89,
+            "p95_wall_ms": 2.654
+          },
+          "c_first_mean_expanded_denom_116": 11.733,
+          "c_continue_mean_expanded_on_multiplan": 9.5
+        },
+        "Frozen_MS_V1_deep_prereq": {
+          "dcp_reported_all_attempt_mean_expanded": 13.422,
+          "reproduced_positive_attempt_mean_expanded_denom_116": 13.422,
+          "reproduced_all_input_mean_expanded_denom_140": 14.157,
+          "negative_refusal_cost_denom_24": {
+            "count": 24,
+            "mean_expanded": 17.708,
+            "mean_wall_ms": 18.858,
+            "p95_wall_ms": 91.742
+          },
+          "c_first_mean_expanded_denom_116": 7.543,
+          "c_continue_mean_expanded_on_multiplan": 9.19
+        },
+        "Frozen_DomainAware_93d_deep_prereq": {
+          "dcp_reported_all_attempt_mean_expanded": 13.078,
+          "reproduced_positive_attempt_mean_expanded_denom_116": 13.19,
+          "reproduced_all_input_mean_expanded_denom_140": 13.964,
+          "negative_refusal_cost_denom_24": {
+            "count": 24,
+            "mean_expanded": 17.708,
+            "mean_wall_ms": 22.847,
+            "p95_wall_ms": 122.516
+          },
+          "c_first_mean_expanded_denom_116": 9.086,
+          "c_continue_mean_expanded_on_multiplan": 6.167
+        }
+      }
+    },
+    "corpus_identity_clarification": {
+      "fresh_split_file": "D:\\tmp\\axo-session2-deep-compositional\\splits\\dcp_fresh_eval.json",
+      "fresh_split_sha256": "c78cab54422b93e6472fab0c823463b338e936d82b482c4a966aea1e38c1f14f",
+      "historical_declared_corpus_sha256": "c78cab54422b93e6472fab0c823463b338e936d82b482c4a966aea1e38c1f14f",
+      "matches_declared_corpus_sha": true,
+      "fresh_report_json_sha256": "18732c8013531fc17b0344318a43bc20eaad3da253d23826b120b1b5445dd350"
+    },
+    "method_diversity_4_counters_agci_240": {
+      "M0_optimized": {
+        "multiplan_cases": 86,
+        "alternative_plans_total": 151,
+        "different_method_plans": 94,
+        "cases_with_multiple_distinct_methods": 57,
+        "mean_distinct_methods_per_solved_case": 1.286,
+        "alternative_classifications": {
+          "alternative_auxiliary_choice": 39,
+          "alternative_operator_chain": 14,
+          "different_mathematical_method": 94,
+          "primary_verified_method": 206,
+          "symmetric_construction_variant": 4
+        }
+      },
+      "M0_deep": {
+        "multiplan_cases": 106,
+        "alternative_plans_total": 204,
+        "different_method_plans": 103,
+        "cases_with_multiple_distinct_methods": 73,
+        "mean_distinct_methods_per_solved_case": 1.447,
+        "alternative_classifications": {
+          "alternative_auxiliary_choice": 39,
+          "alternative_operator_chain": 58,
+          "different_mathematical_method": 103,
+          "primary_verified_method": 206,
+          "symmetric_construction_variant": 4
+        }
+      }
+    },
+    "profiling_boundaries_agci_240": {
+      "M0_optimized": {
+        "search_ms_total_ms": 11467.08,
+        "measured_partial_phase_sum_ms": 9439.79,
+        "uninstrumented_dispatch_and_presentation_ms": 2027.29,
+        "phase_breakdown_ms": {
+          "candidate_gen_ms": 2178.1,
+          "canonical_sig_ms": 438.09,
+          "duplicate_detect_ms": 6.84,
+          "exact_verify_ms": 2733.51,
+          "goal_match_ms": 2038.09,
+          "graph_compile_ms": 140.26,
+          "operator_exec_ms": 1904.9,
+          "policy_feature_ms": 0.0,
+          "policy_gate_ms": 0.0,
+          "policy_score_ms": 0.0
+        },
+        "evaluation_only_independent_replay_plus_scene3d_ms": 5896.65,
+        "accounting_note": "phase_profile timers inside planner.plan are disjoint across goal_match, candidate_gen, operator_exec, canonical_sig, duplicate_detect, graph_compile, exact_verify, policy_*; however _apply_candidate_step bookkeeping, presentation projection, and deferred consistency sit outside phase_sums, and evaluation-only audit replay adds separate cost outside planner.plan."
+      },
+      "M0_deep": {
+        "search_ms_total_ms": 8652.33,
+        "measured_partial_phase_sum_ms": 6789.37,
+        "uninstrumented_dispatch_and_presentation_ms": 1862.96,
+        "phase_breakdown_ms": {
+          "candidate_gen_ms": 1373.87,
+          "canonical_sig_ms": 157.08,
+          "duplicate_detect_ms": 2.79,
+          "exact_verify_ms": 2696.78,
+          "goal_match_ms": 1078.27,
+          "graph_compile_ms": 129.63,
+          "operator_exec_ms": 1350.95,
+          "policy_feature_ms": 0.0,
+          "policy_gate_ms": 0.0,
+          "policy_score_ms": 0.0
+        },
+        "evaluation_only_independent_replay_plus_scene3d_ms": 6382.02,
+        "accounting_note": "phase_profile timers inside planner.plan are disjoint across goal_match, candidate_gen, operator_exec, canonical_sig, duplicate_detect, graph_compile, exact_verify, policy_*; however _apply_candidate_step bookkeeping, presentation projection, and deferred consistency sit outside phase_sums, and evaluation-only audit replay adds separate cost outside planner.plan."
+      }
+    },
+    "maturity_terminology_mapping": {
+      "legacy_label_replaced": [
+        "L5_PRODUCTION_QUALIFIED",
+        "L5_AUDIT_GRADE"
+      ],
+      "replacement_taxonomy": {
+        "exact_arithmetic_domain": "STANDALONE_CAPABILITY_VALIDATED",
+        "projection_capability_and_l3_closure": "STANDALONE_CAPABILITY_VALIDATED",
+        "deep_compositional_m0_planning": "OPT_IN_DEVELOPMENT_READY",
+        "multigoal_prerequisite_planning": "OPT_IN_DEVELOPMENT_READY",
+        "model2_learned_policy": "RESEARCH_VALIDATED_FROZEN_PREFERRED",
+        "verification_and_evaluation_rigor": "STANDALONE_AUDIT_VALIDATED"
+      },
+      "note": "Integrated production qualification remains pending SS1-SS2 integration and idle-host/Linux measurement."
+    }
+  },
+  "verdict": "DCP_EVIDENCE_RECONCILED"
+}
