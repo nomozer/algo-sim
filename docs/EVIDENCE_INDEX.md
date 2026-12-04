@@ -1,3 +1,32 @@
+## WAVE_ID = AXO_SESSION1_MODEL1_CAPABILITY_SYNC
+
+- `RUN_ID` = model1-capability-sync
+- `REPORT` = docs/evaluation/geometry/runs/model1-capability-sync/MODEL1_PHASE5_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/model1-capability-sync
+- `START_BASE` = e3ff15d1a3e0a75e9a428b9e689d45eabcda70ee
+- `CODE_COMMIT` = 22373cca07a12adc8bbf810683e556de0d5ff37c
+- `CLASSIFICATION` = SS1_DEVELOPMENT + SS2_IMMUTABLE_COMPATIBILITY_SNAPSHOT + INTERNAL_HOLDOUT + HISTORICAL_SCORING_CORRECTION
+- `PRODUCT_CHANGE` = YES (grounded hosted-sphere target binding in SS1)
+- `MODEL_REQUEST_COUNT` = 0 external, AxoV10-R local
+- `CORRECTS` = AXO_SESSION1_MODEL1_CAPABILITY_CLOSURE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = MODEL1_PHASE5_EXPERIMENT_RESULTS.json; MODEL1_PHASE5_COMPARISON.json; GEOMETRY_SEMANTIC_CAPABILITY_MATRIX.json; SS2_CAPABILITY_DELTA.json; SS1_SS2_CAPABILITY_SYNC_HANDOFF.md; run.json
+- `LIMITATIONS` = OWNER_REVIEW; P4-C runtime preset retained; independent H-1 and coordinated freeze pending; C1–C5 boundaries remain
+
+## WAVE_ID = AXO_SESSION1_MODEL1_CAPABILITY_CLOSURE
+
+- `RUN_ID` = model1-capability-closure-reliability-coordinated-integration
+- `REPORT` = docs/evaluation/geometry/runs/model1-capability-closure-reliability-coordinated-integration/MODEL1_PHASE4_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/model1-capability-closure-reliability-coordinated-integration
+- `CODE_COMMIT` = e3ff15d1a3e0a75e9a428b9e689d45eabcda70ee
+- `CLASSIFICATION` = HISTORICAL_SS1_DEVELOPMENT_BASELINE
+- `PRODUCT_CHANGE` = YES (P4-C selected development profile)
+- `MODEL_REQUEST_COUNT` = 0 external
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = AXO_SESSION1_MODEL1_CAPABILITY_SYNC
+- `VERIFICATION` = MODEL1_PHASE4_EXPERIMENT_RESULTS.json; GEOMETRY_SEMANTIC_CAPABILITY_MATRIX.json; run.json
+- `LIMITATIONS` = Phase 5 records the correct positive-probe denominator and adjudicates the four historical construction-only EMPTY_ANSWERS flags.
+
 ## WAVE_ID = AXO_CANDIDATE_166_FREEZE_FINAL_RELEASE_GATE
 
 - `RUN_ID` = candidate-166-freeze-final-release-gate

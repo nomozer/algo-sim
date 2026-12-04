@@ -1,7 +1,9 @@
 """Source-bound measurements of a sphere hosted by a polyhedron."""
 from copy import deepcopy
 import json
+import os
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 
@@ -80,7 +82,8 @@ def test_compound_sphere_measurements_preserve_fail_closed_boundaries(monkeypatc
 def test_prospective_construction_goals_require_the_exact_witness(monkeypatch, case_id):
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / "scripts"))
     monkeypatch.setenv("LOCAL_SLM_P3_EXPANSION", "1")
-    from evaluate_model1_capability_sync import PROSP75_PATH, construction_goal_verified
+    with patch.dict(os.environ):
+        from evaluate_model1_capability_sync import PROSP75_PATH, construction_goal_verified
 
     cases = json.loads(PROSP75_PATH.read_text(encoding="utf-8"))["cases"]
     case = next(row for row in cases if row["case_id"] == case_id)
