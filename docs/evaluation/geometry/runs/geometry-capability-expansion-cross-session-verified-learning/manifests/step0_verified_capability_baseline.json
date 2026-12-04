@@ -1,0 +1,57 @@
+{
+  "d4_62": {
+    "total_probes": 62,
+    "positive_probes": 50,
+    "kernel_served": 45,
+    "construction_applicable": 50,
+    "dc_attached_deep_prereq": 28,
+    "dc_answer_equivalent_deep_prereq": 28,
+    "all_plan_independently_verified_deep_prereq": 29,
+    "valid_scene3d": 45,
+    "contract_blocked_or_no_payload": 5,
+    "dc_absent_among_kernel_served": [
+      "ENT_CYLINDER_NAMED",
+      "ENT_CONE_NAMED",
+      "ENT_SPHERE_NAMED",
+      "ENT_MULTI_SOLID",
+      "QTY_SEGMENT_RATIO",
+      "SEC_CURVED_AXIAL",
+      "SEC_CONE_RATIO_SUBSOLID",
+      "SEC_SPHERE_AT_DIST",
+      "GOAL_LENGTH_RATIO",
+      "SEC_SPHERE_THROUGH_CENTER",
+      "GOAL_RESIDUAL_VOLUME",
+      "SEC_CURVED_PARALLEL_DIST",
+      "P4_C2_AXIS_POINT_SECTION",
+      "P4_C2_AXIS_RATIO_FRUSTUM",
+      "P4_C3_CONE_RIM_HEIGHT_RADIUS_SEG",
+      "P4_C3_CYLINDER_RIM_HEIGHT_RADIUS_SEG",
+      "P4_C4_CONE_CIRCUM_EXPLICIT_CENTER"
+    ]
+  },
+  "d4_27": {
+    "total_cases": 27,
+    "ss2_kernel_served": 27,
+    "ss1_ss2_answer_agreement": 27,
+    "dc_attached_deep_prereq": 11,
+    "valid_scene3d": 27,
+    "dc_absent_ids": [
+      "ENT_CYLINDER_NAMED",
+      "ENT_CONE_NAMED",
+      "ENT_SPHERE_NAMED",
+      "SEC_CURVED_AXIAL",
+      "SEC_CONE_RATIO_SUBSOLID",
+      "SEC_SPHERE_AT_DIST",
+      "SEC_SPHERE_THROUGH_CENTER",
+      "SEC_CURVED_PARALLEL_DIST",
+      "GOAL_RESIDUAL_VOLUME",
+      "GOAL_LENGTH_RATIO",
+      "ENT_MULTI_SOLID",
+      "QTY_SEGMENT_RATIO",
+      "P4_C2_AXIS_POINT_SECTION",
+      "P4_C2_AXIS_RATIO_FRUSTUM",
+      "P4_C3_CONE_RIM_HEIGHT_RADIUS_SEG",
+      "P4_C4_CONE_CIRCUM_EXPLICIT_CENTER"
+    ]
+  }
+}
