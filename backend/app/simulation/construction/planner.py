@@ -50,6 +50,7 @@ from .state import (
 from .prerequisites import (
     build_prerequisite_plan_for_goals,
     compute_dependency_aware_heuristic,
+    compute_goal_relevant_pending_ids,
 )
 from .verifier import (
     VerificationError,
@@ -91,6 +92,7 @@ class SearchBudget:
     enable_prerequisite_intelligence: bool = False
     enable_advanced_compositions: bool = False
     enable_dependency_aware_heuristic: bool = False
+    enable_lazy_pending_closure: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         out = {
@@ -117,6 +119,7 @@ class SearchBudget:
             "enable_prerequisite_intelligence",
             "enable_advanced_compositions",
             "enable_dependency_aware_heuristic",
+            "enable_lazy_pending_closure",
         ):
             if getattr(self, k) != getattr(legacy, k):
                 out[k] = getattr(self, k)
@@ -386,6 +389,11 @@ def _apply_candidate_step(
                 idx_num += 1
             base_lbl = f"{prefix}_{idx_num}"
         oid = base_lbl
+        if oid in new_objects:
+            suffix = 2
+            while f"{base_lbl}_{suffix}" in new_objects:
+                suffix += 1
+            oid = f"{base_lbl}_{suffix}"
         obj_origin = "DERIVED_OBJECT" if origin == "DERIVED_OBJECT" else "AUXILIARY_CONSTRUCTION"
         if obj_origin == "AUXILIARY_CONSTRUCTION":
             new_aux_count += 1
@@ -708,24 +716,14 @@ def _append_circumscribed_sphere_candidates(
             )
 
 
-def _generate_candidates(
+def _generate_pending_candidates(
     state: PlannerSearchState,
-    frame: InitialGeometryFrame,
-    goal_spec: GoalSpec,
-    *,
-    mode: str = "v2",
-    typed_views: tuple[Any, ...] | None = None,
-    reject_notes: list[tuple[str, str]] | None = None,
-    enable_advanced_compositions: bool = False,
+    pts: dict[str, E.Point3],
 ) -> list[dict[str, Any]]:
-    """Structurally enumerate valid next atomic operators from `state` and `goal_spec` (NO oracle input)."""
-    pts, lns, pls, _, _, _ = typed_views if typed_views is not None else _collect_typed_views(state)
-    candidates: list[dict[str, Any]] = []
-
+    """Expand explicitly declared pending derived constructions whose inputs are now available."""
     def _al(ref: Any) -> Any:
         return state.resolve_alias(ref) if isinstance(ref, str) else ref
 
-    # 1. Expand explicitly declared pending derived constructions whose inputs are now available
     pending_prereqs: list[dict[str, Any]] = []
     seen_prereq_keys: set[str] = set()
     for pend in state.pending:
@@ -791,7 +789,7 @@ def _generate_candidates(
                 out_slot = "foot"
             else:
                 out_slot = {"section": "section", "plane": "plane", "line": "line", "segment": "segment", "sphere": "sphere"}.get(cat, "point")
-            candidates.append(
+            return [
                 {
                     "operator_id": pend.operator_id,
                     "inputs": resolved_map,
@@ -801,10 +799,81 @@ def _generate_candidates(
                     "origin": "DERIVED_OBJECT",
                     "hint": pend.description or f"Dựng {pend.output_label} từ giả thiết",
                 }
-            )
-            return candidates
-    if pending_prereqs:
-        candidates.extend(pending_prereqs)
+            ]
+    return pending_prereqs
+
+
+def _verify_deferred_pending_consistency(
+    state: PlannerSearchState,
+    frame: InitialGeometryFrame,
+    deferred_pending: tuple[Any, ...],
+    *,
+    op_cache: dict[Any, Any] | None = None,
+) -> tuple[bool, str | None, str | None]:
+    """Fail-closed scratch verification that deferred unused pending premises execute without contradiction."""
+    if not deferred_pending:
+        return True, None, None
+    scratch = replace(state, pending=tuple(deferred_pending))
+    last_code: str | None = None
+    last_detail: str | None = None
+    for step_idx in range(len(deferred_pending) * 4 + 4):
+        if not scratch.pending:
+            return True, None, None
+        pts, _, _, _, _, _ = _collect_typed_views(scratch)
+        p_cands = _generate_pending_candidates(scratch, pts)
+        if not p_cands:
+            return False, last_code or "MISSING_PRECONDITION", last_detail or "Deferred pending constructions could not be resolved."
+        progressed = False
+        for cand in p_cands:
+            try:
+                nxt = _apply_candidate_step(
+                    scratch,
+                    frame,
+                    operator_id=cand["operator_id"],
+                    input_id_map=cand["inputs"],
+                    output_label_overrides=cand.get("overrides"),
+                    params=cand.get("params"),
+                    pending_resolved_id=cand.get("pending_id"),
+                    origin=cand.get("origin", "DERIVED_OBJECT"),
+                    learner_hint=str(cand.get("hint") or ""),
+                    step_seq=9000 + step_idx,
+                    op_cache=op_cache,
+                )
+            except (VerificationError, E.GeometryError, R.RadicalDomainError) as exc:
+                last_code = getattr(exc, "code", None) or ("EXACT_DOMAIN_EXCEEDED" if isinstance(exc, R.RadicalDomainError) else "DEGENERATE_CONSTRUCTION")
+                last_detail = str(exc)
+                continue
+            if nxt is not None:
+                scratch = nxt
+                progressed = True
+                break
+        if not progressed:
+            return False, last_code or "DEGENERATE_CONSTRUCTION", last_detail or "Deferred pending construction failed verification."
+    if scratch.pending:
+        return False, last_code or "MISSING_PRECONDITION", last_detail or "Deferred pending constructions did not converge."
+    return True, None, None
+
+
+def _generate_candidates(
+    state: PlannerSearchState,
+    frame: InitialGeometryFrame,
+    goal_spec: GoalSpec,
+    *,
+    mode: str = "v2",
+    typed_views: tuple[Any, ...] | None = None,
+    reject_notes: list[tuple[str, str]] | None = None,
+    enable_advanced_compositions: bool = False,
+) -> list[dict[str, Any]]:
+    """Structurally enumerate valid next atomic operators from `state` and `goal_spec` (NO oracle input)."""
+    pts, lns, pls, _, _, _ = typed_views if typed_views is not None else _collect_typed_views(state)
+    candidates: list[dict[str, Any]] = []
+
+    def _al(ref: Any) -> Any:
+        return state.resolve_alias(ref) if isinstance(ref, str) else ref
+
+    pending_cands = _generate_pending_candidates(state, pts)
+    if pending_cands:
+        candidates.extend(pending_cands)
         return candidates
 
     # 2. Ensure target structural entities in GoalSpec exist in `state.objects` before geometric search
@@ -1001,7 +1070,7 @@ def _generate_candidates(
                         "hint": f"Vì hai mặt phẳng song song, chọn {pid} ∈ {target_pl2_id} rồi hạ đường vuông góc xuống {target_pl1_id} để quy khoảng cách giữa hai mặt về khoảng cách từ điểm",
                     }
                 )
-            if enable_advanced_compositions and p1_pts:
+            if enable_advanced_compositions and p1_pts and not pls[target_pl1_id].normal.cross(pls[target_pl2_id].normal).is_zero():
                 candidates.append(
                     {
                         "operator_id": "op.plane_through_point_parallel_plane",
@@ -1166,8 +1235,11 @@ def _generate_candidates(
                             }
                         )
                         break
+        def _has_line_rel_to_plane(lk: str, plk: str) -> bool:
+            return ("parallel_line_plane", (lk, plk)) in state.relations or ("line_in_plane", (lk, plk)) in state.relations
+
         if enable_advanced_compositions and not any(
-            sobj.object_kind == "plane3" and ("parallel_line_plane", (k1, sobj.canonical_geom_key)) in state.relations and ("parallel_line_plane", (k2, sobj.canonical_geom_key)) in state.relations
+            sobj.object_kind == "plane3" and _has_line_rel_to_plane(k1, sobj.canonical_geom_key) and _has_line_rel_to_plane(k2, sobj.canonical_geom_key)
             for sobj in state.objects.values()
         ):
             anchor_p = next(
@@ -2603,6 +2675,15 @@ class DynamicConstructionPlanner:
                 guard_stats["violation"] = f"initial state objects {len(init_state.objects)} > {cfg.max_state_objects}"
             elif bits0 > cfg.max_coordinate_bits:
                 guard_stats["violation"] = f"initial exact input {bits0} bits > {cfg.max_coordinate_bits}"
+        deferred_pending: tuple[Any, ...] = ()
+        if cfg.enable_lazy_pending_closure and init_state.pending:
+            rel_pend_ids, _ = compute_goal_relevant_pending_ids(init_state, goals)
+            if rel_pend_ids and len(rel_pend_ids) < len(init_state.pending):
+                deferred_pending = tuple(p for p in init_state.pending if p.req_id not in rel_pend_ids)
+                init_state = replace(
+                    init_state,
+                    pending=tuple(p for p in init_state.pending if p.req_id in rel_pend_ids),
+                )
         visited_sigs[init_state.canonical_state_signature()] = 0
         seq_counter = itertools.count(1)
         _state_h = compute_dependency_aware_heuristic if cfg.enable_dependency_aware_heuristic else _compute_heuristic
@@ -2761,6 +2842,14 @@ class DynamicConstructionPlanner:
                 phase_timings_ms["goal_match_ms"] += (time.perf_counter() - t_gm) * 1000.0
 
             if not cur.pending and all(ev is not None for ev in goal_evals):
+                if deferred_pending:
+                    def_ok, def_code, def_detail = _verify_deferred_pending_consistency(
+                        cur, frame, deferred_pending, op_cache=op_cache
+                    )
+                    if not def_ok:
+                        last_reject_code = def_code or "DEGENERATE_CONSTRUCTION"
+                        last_reject_detail = def_detail or "Deferred pending construction failed consistency check."
+                        continue
                 discovered_ms = round((time.perf_counter() - t_start) * 1000.0, 3)
                 eval_tuple = tuple(ev for ev in goal_evals if ev is not None)
                 p_idx = len(collected_solutions) + 1
@@ -2954,7 +3043,7 @@ class DynamicConstructionPlanner:
                 for cand in ag_list:
                     ck = cand.pop("_ck")
                     in_vals = {cur.resolve_alias(str(v)) for v in cand["inputs"].values()}
-                    is_shared = cand_goal_hits.get(ck, 0) >= 2 or any(operand_freq.get(v, 0) >= 2 for v in in_vals)
+                    is_shared = cand_goal_hits.get(ck, 0) >= 2
                     if not is_shared and cfg.enable_multigoal_prereq_sharing and focus_single_unmet and g_i != primary_goal_idx and mg_extra_kept < 3:
                         if cand["operator_id"] in _mg_reusable_ops and any(
                             in_vals & toks_o

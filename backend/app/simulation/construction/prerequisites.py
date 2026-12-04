@@ -46,6 +46,8 @@ class PrerequisitePlan:
     is_acyclic: bool
     active_prereq_ops: frozenset[str] = field(default_factory=frozenset)
     active_pending_ids: frozenset[str] = field(default_factory=frozenset)
+    relevant_pending_ids: frozenset[str] = field(default_factory=frozenset)
+    irrelevant_pending_ids: frozenset[str] = field(default_factory=frozenset)
 
 
 def detect_prerequisite_cycle(nodes_by_id: Mapping[str, PrerequisiteNode | Mapping[str, Any]]) -> list[str] | None:
@@ -108,6 +110,87 @@ def validate_dependency_acyclicity(target: Any) -> tuple[bool, list[str] | None]
         cyc = detect_prerequisite_cycle(pseudo)
         return (cyc is None), cyc
     return True, None
+
+
+_NON_OBJECT_OPERAND_KEYS = frozenset({"sphere_kind", "output_mode", "solid", "reason", "unit", "length_unit"})
+
+
+def _iter_str_tokens(val: Any) -> list[str]:
+    out: list[str] = []
+    if isinstance(val, str):
+        out.append(val)
+    elif isinstance(val, (list, tuple)):
+        for item in val:
+            out.extend(_iter_str_tokens(item))
+    elif isinstance(val, Mapping):
+        for v in val.values():
+            out.extend(_iter_str_tokens(v))
+    return out
+
+
+def compute_goal_relevant_pending_ids(
+    state: PlannerSearchState,
+    goal_specs: tuple[GoalSpec, ...] | list[GoalSpec],
+) -> tuple[frozenset[str], frozenset[str]]:
+    """Partition `state.pending` into `(relevant_ids, irrelevant_ids)` by backward operand reachability."""
+    pending_rem = tuple(getattr(state, "pending", ()) or ())
+    if not pending_rem:
+        return frozenset(), frozenset()
+
+    by_out: dict[str, list[PendingConstruction]] = {}
+    unlabeled: list[PendingConstruction] = []
+    for p in pending_rem:
+        lbl = str(getattr(p, "output_label", "") or "").strip()
+        if lbl:
+            by_out.setdefault(lbl, []).append(p)
+        else:
+            unlabeled.append(p)
+
+    queue: list[str] = []
+    uncovered = False
+    for gs in goal_specs:
+        for ok, ov in (gs.operands or {}).items():
+            if ok in _NON_OBJECT_OPERAND_KEYS:
+                continue
+            for tok in _iter_str_tokens(ov):
+                res_tok = state.resolve_alias(tok)
+                if res_tok not in state.objects and tok not in by_out and res_tok not in by_out:
+                    uncovered = True
+                queue.append(tok)
+                if res_tok != tok:
+                    queue.append(res_tok)
+
+    if uncovered:
+        return frozenset(p.req_id for p in pending_rem), frozenset()
+
+    relevant: set[str] = set()
+    for p in unlabeled:
+        relevant.add(p.req_id)
+        queue.extend(_iter_str_tokens(p.input_refs))
+
+    visited: set[str] = set()
+    while queue:
+        tok = queue.pop(0)
+        if not tok or tok in visited:
+            continue
+        visited.add(tok)
+        matched = list(by_out.get(tok, ()))
+        res_tok = state.resolve_alias(tok)
+        if res_tok != tok:
+            matched.extend(by_out.get(res_tok, ()))
+        for p in matched:
+            if p.req_id in relevant:
+                continue
+            relevant.add(p.req_id)
+            for src_tok in _iter_str_tokens(p.input_refs):
+                queue.append(src_tok)
+                res_src = state.resolve_alias(src_tok)
+                if res_src != src_tok:
+                    queue.append(res_src)
+
+    rel_ids = frozenset(relevant)
+    irrel_ids = frozenset(p.req_id for p in pending_rem if p.req_id not in rel_ids)
+    return rel_ids, irrel_ids
 
 
 def _canon_pts_key(ref: Any) -> str:
@@ -321,21 +404,26 @@ def build_prerequisite_plan_for_goals(
         existing_id = target_to_nid.get(target_key)
         if existing_id is not None:
             ex = nodes_by_id[existing_id]
+            all_deps = tuple(dict.fromkeys([*ex.dependencies, *deps]))
+            deps_sat = all(nodes_by_id[d].satisfied for d in all_deps if d in nodes_by_id)
+            eff_sat = bool(ex.satisfied and satisfied and deps_sat)
             nodes_by_id[existing_id] = PrerequisiteNode(
                 node_id=ex.node_id,
                 kind=ex.kind,
                 label=ex.label,
                 target_key=ex.target_key,
                 operator_hints=tuple(dict.fromkeys([*ex.operator_hints, *hints])),
-                dependencies=tuple(dict.fromkeys([*ex.dependencies, *deps])),
-                satisfied=ex.satisfied and satisfied,
-                cost_estimate=min(ex.cost_estimate, cost),
+                dependencies=all_deps,
+                satisfied=eff_sat,
+                cost_estimate=0.0 if eff_sat else min(ex.cost_estimate, cost),
                 shared_goal_indices=tuple(goal_share_map[target_key]),
                 downstream_pending_count=max(ex.downstream_pending_count, down_cnt),
             )
-            if not satisfied:
+            if not eff_sat:
                 active_ops.update(hints)
             return existing_id
+        deps_sat = all(nodes_by_id[d].satisfied for d in deps if d in nodes_by_id)
+        eff_sat = bool(satisfied and deps_sat)
         nid = f"pr_{len(nodes_by_id)}"
         target_to_nid[target_key] = nid
         nodes_by_id[nid] = PrerequisiteNode(
@@ -345,12 +433,12 @@ def build_prerequisite_plan_for_goals(
             target_key=target_key,
             operator_hints=hints,
             dependencies=deps,
-            satisfied=satisfied,
-            cost_estimate=0.0 if satisfied else cost,
+            satisfied=eff_sat,
+            cost_estimate=0.0 if eff_sat else cost,
             shared_goal_indices=tuple(goal_share_map[target_key]),
             downstream_pending_count=down_cnt,
         )
-        if not satisfied:
+        if not eff_sat:
             active_ops.update(hints)
         return nid
 
@@ -824,6 +912,7 @@ def build_prerequisite_plan_for_goals(
 
     shared_keys = tuple(sorted(k for k, idxs in goal_share_map.items() if len(idxs) >= 2))
     gkey = "|".join(sorted(gs.goal_kind for gs in goal_specs))
+    rel_pend_ids, irrel_pend_ids = compute_goal_relevant_pending_ids(state, goal_specs)
 
     return PrerequisitePlan(
         goal_key=gkey,
@@ -839,6 +928,8 @@ def build_prerequisite_plan_for_goals(
         is_acyclic=not has_cycle,
         active_prereq_ops=frozenset(active_ops),
         active_pending_ids=frozenset(active_pending),
+        relevant_pending_ids=rel_pend_ids,
+        irrelevant_pending_ids=irrel_pend_ids,
     )
 
 

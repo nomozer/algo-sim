@@ -687,6 +687,12 @@ def _exec_project_line_to_plane(
 ) -> dict[str, Any]:
     ln: E.Line3 = inputs["line"]
     pl: E.Plane3 = inputs["plane"]
+    if not isinstance(ln, E.Line3) or not isinstance(pl, E.Plane3):
+        raise VerificationError(
+            "MISSING_PRECONDITION",
+            "L1",
+            "Operator requires line3 and plane3.",
+        )
     with M.using(chart_metric):
         sin_sq_in = MS.sin_sq_line_plane(ln, pl)
         if sin_sq_in == 1:
@@ -708,6 +714,12 @@ def _exec_project_line_to_plane(
                 "UNVERIFIED_CONSTRUCTION",
                 "L2",
                 "Projection drop directions are not orthogonal to target plane in chart metric.",
+            )
+        if p1 == p2:
+            raise VerificationError(
+                "DEGENERATE_PERPENDICULAR_LINE_PROJECTION",
+                "L1",
+                "Line is perpendicular to plane; orthogonal projection collapses to a point.",
             )
         proj_ln = E.Line3.through(p1, p2)
         sin_sq_out = MS.sin_sq_line_plane(proj_ln, pl)
@@ -922,6 +934,12 @@ def _exec_intersect_line_plane(
 ) -> dict[str, Any]:
     ln: E.Line3 = inputs["line"]
     pl: E.Plane3 = inputs["plane"]
+    if not isinstance(ln, E.Line3) or not isinstance(pl, E.Plane3):
+        raise VerificationError(
+            "MISSING_PRECONDITION",
+            "L1",
+            "Operator requires line3 and plane3.",
+        )
     with M.using(chart_metric):
         pt = _call_kernel_checked(K.intersect_line_plane, ln, pl)
         ev1 = verify_point_on_line(pt, ln, chart_metric)
@@ -1075,6 +1093,12 @@ def _exec_deduce_parallel_line_plane_transfer(
 ) -> dict[str, Any]:
     ln: E.Line3 = inputs["line"]
     pl: E.Plane3 = inputs["plane"]
+    if not isinstance(ln, E.Line3) or not isinstance(pl, E.Plane3):
+        raise VerificationError(
+            "MISSING_PRECONDITION",
+            "L1",
+            "Operator requires line3 and plane3.",
+        )
     pt: E.Point3 = inputs["sample_point"]
     verify_point_on_line(pt, ln, chart_metric)
     with M.using(chart_metric):
@@ -1373,119 +1397,23 @@ def _exec_curved_solid_plane_section(inputs: dict[str, Any], params: dict[str, A
         raise VerificationError("EXACT_DOMAIN_EXCEEDED", "L2", "curved_solid_plane_section requires orthonormal Euclidean chart metric.")
     try:
         solid = CV.CurvedSolid(kind=cs_w.kind, anchor=cs_w.anchor, apex_or_top=cs_w.apex_or_top, radius_sq_khai=cs_w.radius_sq)
-    except E.GeometryError as exc:
-        raise VerificationError("DEGENERATE_SOLID", "L2", str(exc)) from exc
-
-    u = solid.huong_truc
-    n = pl.normal
-    uu = u.dot(u)
-    nu = n.dot(u)
-    r2 = solid.radius_sq
-
-    if cs_w.kind == "cylinder" and nu == 0:
-        d_sq = MS.distance_sq_point_plane(solid.anchor, pl)
-        if d_sq > r2:
-            raise VerificationError("DEGENERATE_DISJOINT_NO_INTERSECTION", "L2", "Plane misses finite cylinder.")
-        if d_sq == r2:
-            raise VerificationError("DEGENERATE_TANGENT_GENERATRIX", "L2", "Plane is tangent to cylinder along a single generatrix line.")
-        area_sq = Fraction(4) * solid.height_sq * (r2 - d_sq)
         with M.using(m):
-            foot0 = K.project_point_onto_plane(solid.anchor, pl)
-            foot1 = K.project_point_onto_plane(solid.apex_or_top, pl)
-        w = u.cross(n)
-        ww = w.dot(w)
-        h_sq = Fraction(r2 - d_sq, ww) if ww > 0 else None
-        lam = _exact_rational_sqrt(h_sq) if h_sq is not None else None
-        poly_verts = (foot0 - w.scale(lam), foot0 + w.scale(lam), foot1 + w.scale(lam), foot1 - w.scale(lam)) if lam is not None else None
-        sec_w = CurvedSectionWitness(
-            solid_kind="cylinder",
-            section_type="RECTANGLE_PARALLEL_TO_AXIS",
-            center=(foot0 + foot1).scale(Fraction(1, 2)),
-            normal=pl.normal,
-            area_sq=area_sq,
-            is_pi_multiple=False,
-            polygon_vertices=poly_verts,
-            chord_midpoint=foot0,
-            apex_or_top_foot=foot1,
-            chord_dir=w if ww > 0 else None,
-            half_chord_sq=h_sq,
-        )
-    elif cs_w.kind == "cone" and pl.signed_eval(cs_w.apex_or_top) == 0:
-        if u.cross(n).is_zero():
-            raise VerificationError("DEGENERATE_POINT_SECTION", "L2", "Plane only meets finite cone at its apex point.")
-        nn = n.dot(n)
-        denom = uu * nn - nu * nu
-        d_chord_sq = Fraction(nu * nu * uu, denom)
-        if d_chord_sq > r2:
-            raise VerificationError("DEGENERATE_DISJOINT_NO_INTERSECTION", "L2", "Plane through apex misses cone base disk.")
-        if d_chord_sq == r2:
-            raise VerificationError("DEGENERATE_TANGENT_GENERATRIX", "L2", "Plane through apex is tangent along one generatrix.")
-        area_sq = (r2 - d_chord_sq) * (solid.height_sq + d_chord_sq)
-        w = u.cross(n)
-        ww = w.dot(w)
-        v_rad = u.cross(w)
-        nv = n.dot(v_rad)
-        poly_verts = None
-        m_chord = None
-        h_sq = None
-        if nv != 0 and ww > 0:
-            t_mid = Fraction(-pl.signed_eval(solid.anchor), nv)
-            m_chord = solid.anchor + v_rad.scale(t_mid)
-            h_sq = Fraction(r2 - d_chord_sq, ww)
-            lam = _exact_rational_sqrt(h_sq)
-            if lam is not None:
-                poly_verts = (solid.apex_or_top, m_chord - w.scale(lam), m_chord + w.scale(lam))
-        sec_w = CurvedSectionWitness(
-            solid_kind="cone",
-            section_type="ISOSCELES_TRIANGLE_THROUGH_APEX",
-            normal=pl.normal,
-            area_sq=area_sq,
-            is_pi_multiple=False,
-            polygon_vertices=poly_verts,
-            chord_midpoint=m_chord,
-            apex_or_top_foot=solid.apex_or_top,
-            chord_dir=w if ww > 0 else None,
-            half_chord_sq=h_sq,
-        )
-    elif u.cross(n).is_zero():
-        try:
-            circ = CV.intersect_plane_curved(solid, pl)
-        except E.GeometryError as exc:
-            code = getattr(exc, "code", "")
-            if code == CV.ERR_TIEP_XUC:
-                raise VerificationError("DEGENERATE_POINT_SECTION", "L2", str(exc)) from exc
+            sec_fields = CV.intersect_plane_curved_planar_section(solid, pl)
+    except E.GeometryError as exc:
+        code = getattr(exc, "code", "")
+        if code == CV.ERR_KHOI_CONG_HONG:
+            raise VerificationError("DEGENERATE_SOLID", "L2", str(exc)) from exc
+        if code == CV.ERR_TIEP_XUC:
+            raise VerificationError("DEGENERATE_POINT_SECTION", "L2", str(exc)) from exc
+        if code == CV.ERR_TIEP_XUC_DUONG_SINH:
+            raise VerificationError("DEGENERATE_TANGENT_GENERATRIX", "L2", str(exc)) from exc
+        if code == CV.ERR_KHONG_CAT:
             raise VerificationError("DEGENERATE_DISJOINT_NO_INTERSECTION", "L2", str(exc)) from exc
-        sec_w = CurvedSectionWitness(
-            solid_kind=cs_w.kind,
-            section_type="CIRCLE_PERP_AXIS",
-            center=circ.center,
-            normal=circ.normal,
-            radius_sq=circ.radius_sq,
-            area_sq=circ.radius_sq * circ.radius_sq,
-            is_pi_multiple=True,
-        )
-    else:
-        try:
-            el = CV.intersect_plane_curved_ellipse(solid, pl)
-        except E.GeometryError as exc:
-            code = getattr(exc, "code", "")
-            if code in (CV.ERR_ELIP_CAT_DAY, CV.ERR_CONIC_PARABOL, CV.ERR_CONIC_HYPERBOL, CV.ERR_ELIP_NGOAI_BAO_DONG):
-                raise VerificationError("UNSUPPORTED_CLIPPED_OR_OPEN_CONIC", "L2", str(exc)) from exc
-            if code == CV.ERR_KHONG_CAT:
-                raise VerificationError("DEGENERATE_DISJOINT_NO_INTERSECTION", "L2", str(exc)) from exc
-            raise VerificationError("UNSUPPORTED_OPERATOR", "L2", str(exc)) from exc
-        sec_w = CurvedSectionWitness(
-            solid_kind=cs_w.kind,
-            section_type="ELLIPSE_OBLIQUE_INTERIOR",
-            center=el.center,
-            normal=el.normal,
-            semi_major_sq=el.semi_major_sq,
-            semi_minor_sq=el.semi_minor_sq,
-            area_sq=el.semi_major_sq * el.semi_minor_sq,
-            is_pi_multiple=True,
-            major_dir=el.major_dir,
-            minor_dir=el.minor_dir,
-        )
+        if code in (CV.ERR_ELIP_CAT_DAY, CV.ERR_CONIC_PARABOL, CV.ERR_CONIC_HYPERBOL, CV.ERR_ELIP_NGOAI_BAO_DONG):
+            raise VerificationError("UNSUPPORTED_CLIPPED_OR_OPEN_CONIC", "L2", str(exc)) from exc
+        raise VerificationError("UNSUPPORTED_OPERATOR", "L2", str(exc)) from exc
+
+    sec_w = CurvedSectionWitness(solid_kind=cs_w.kind, **sec_fields)
 
     csk = canonical_curved_solid_key(cs_w.kind, cs_w.anchor, cs_w.apex_or_top, cs_w.radius_sq)
     plk = canonical_plane_key(pl)
@@ -2509,39 +2437,42 @@ def evaluate_goal_if_witnessed(
                     and MS.distance_sq_point_line(mpt, ln) == 0
                 ]
             feet = [rel[1] for rel in relations if rel[0] == "perp_point_plane_witness" and rel[1][1] == plk]
-            if not meets or not feet:
+            if not meets:
                 return None
             meet_id = (key_to_ids.get(meets[0]) or [None])[0]
-            for src_pk, _, fk in feet:
-                src_id = (key_to_ids.get(src_pk) or [None])[0]
-                foot_id = (key_to_ids.get(fk) or [None])[0]
-                if src_id and foot_id and meet_id and src_pk != meets[0]:
-                    if MS.distance_sq_point_line(points_by_id[src_id], ln) == 0:
-                        proj_seg_k = canonical_segment_key(E.Segment3.between(points_by_id[meet_id], points_by_id[foot_id]))
-                        proj_ln_k = canonical_line_key(E.Line3.through(points_by_id[meet_id], points_by_id[foot_id]))
-                        matched_seg = any(canonical_segment_key(s) == proj_seg_k for s in segments_by_id.values())
-                        matched_ln = any(canonical_line_key(l) == proj_ln_k for l in lines_by_id.values())
-                        if matched_seg or matched_ln:
-                            cos_sq = MS.cos_sq_line_plane(ln, pl)
-                            ans = _format_angle_answer(cos_sq, mode=ops.get("output_mode", "cos_or_deg"))
-                            wkeys = [lnk, plk, meets[0], src_pk, fk]
-                            if matched_seg:
-                                wkeys.append(proj_seg_k)
-                            if matched_ln:
-                                wkeys.append(proj_ln_k)
-                            w_oids = [oid for oid in (meet_id, src_id, foot_id) if oid]
-                            return {"witness_verified": True, "witness_keys": wkeys, "witness_object_ids": w_oids, "answer": ans, "answer_exact": {"text": ans, "cos_sq": _fmt_frac(cos_sq), "dim": 0, "unit": ""}}
+            if meet_id:
+                for src_pk, _, fk in feet:
+                    src_id = (key_to_ids.get(src_pk) or [None])[0]
+                    foot_id = (key_to_ids.get(fk) or [None])[0]
+                    if src_id and foot_id and src_pk != meets[0]:
+                        if MS.distance_sq_point_line(points_by_id[src_id], ln) == 0:
+                            proj_seg_k = canonical_segment_key(E.Segment3.between(points_by_id[meet_id], points_by_id[foot_id]))
+                            proj_ln_k = canonical_line_key(E.Line3.through(points_by_id[meet_id], points_by_id[foot_id]))
+                            matched_seg = any(canonical_segment_key(s) == proj_seg_k for s in segments_by_id.values())
+                            matched_ln = any(canonical_line_key(l) == proj_ln_k for l in lines_by_id.values())
+                            if matched_seg or matched_ln:
+                                cos_sq = MS.cos_sq_line_plane(ln, pl)
+                                ans = _format_angle_answer(cos_sq, mode=ops.get("output_mode", "cos_or_deg"))
+                                wkeys = [lnk, plk, meets[0], src_pk, fk]
+                                if matched_seg:
+                                    wkeys.append(proj_seg_k)
+                                if matched_ln:
+                                    wkeys.append(proj_ln_k)
+                                w_oids = [oid for oid in (meet_id, src_id, foot_id) if oid]
+                                return {"witness_verified": True, "witness_keys": wkeys, "witness_object_ids": w_oids, "answer": ans, "answer_exact": {"text": ans, "cos_sq": _fmt_frac(cos_sq), "dim": 0, "unit": ""}}
             proj_lns = [
                 rel[1][2]
                 for rel in relations
                 if rel[0] == "line_plane_projection_witness" and rel[1][0] == lnk and rel[1][1] == plk
             ]
-            if meets and proj_lns:
+            if proj_lns:
+                proj_ln_id = (key_to_ids.get(proj_lns[0]) or [None])[0]
                 cos_sq = MS.cos_sq_line_plane(ln, pl)
                 ans = _format_angle_answer(cos_sq, mode=ops.get("output_mode", "cos_or_deg"))
                 return {
                     "witness_verified": True,
                     "witness_keys": [lnk, plk, meets[0], proj_lns[0]],
+                    "witness_object_ids": [oid for oid in (meet_id, proj_ln_id) if oid],
                     "answer": ans,
                     "answer_exact": {"text": ans, "cos_sq": _fmt_frac(cos_sq), "dim": 0, "unit": ""},
                 }
