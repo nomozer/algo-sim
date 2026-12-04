@@ -1,0 +1,68 @@
+{
+  "schema_version": "cicesq-preregistered-runtime-protocol/1",
+  "generated_at_utc": "2026-12-04T18:27:45.166545+00:00",
+  "host_qualification": {
+    "continuous_sampling_interval_s": 0.5,
+    "max_background_cpu_pct": 15.0,
+    "bounded_retry_windows": 2,
+    "retry_wait_s": 20,
+    "external_processes_never_disturbed": true
+  },
+  "statistical_method": {
+    "bootstrap_seed": 20261205,
+    "n_boot": 4000,
+    "unit_of_resampling": "distinct_case_cluster",
+    "separate_estimands": [
+      "p95_ratio_with_paired_cluster_ci95",
+      "mean_ratio_with_paired_cluster_ci95",
+      "paired_per_case_ratio_mean_ci95"
+    ],
+    "note": "Repeated rounds of the same case are aggregated within case cluster BEFORE bootstrap resampling; mean_ratio CI is NEVER substituted for p95_ratio CI."
+  },
+  "benchmarks": {
+    "1_historical_m4_exact": {
+      "workload": "ad_fresh_representative + Prospective_75 (from run_model2_runtime_qualification.py)",
+      "comparator": "v5_shipped (optimized)",
+      "margins": {
+        "representative_p95_ci95_upper_max": 1.05,
+        "critical_p95_ci95_upper_max": 1.1
+      },
+      "combined_candidate_reported_separately": true
+    },
+    "2_win32_final_5_round_interleaved": {
+      "rounds": 5,
+      "max_plans_modes": [
+        1,
+        3
+      ],
+      "workload": "Balanced existing polyhedral, deep prereq, multi-goal, multi-strategy, curved, negative/unsupported, product TypedFactNext route + student projection",
+      "arms": [
+        "v5_shipped_optimized",
+        "Arm6_Certified_Rel98",
+        "Arm7_S2Cert_Rel98_ReplayCache",
+        "Selected_Candidate_if_distinct"
+      ],
+      "milestones_12_measured": true
+    },
+    "3_linux_4c4g_docker_isolated": {
+      "image": "axo-backend-c166:base",
+      "flags": [
+        "--rm",
+        "--cpus=4",
+        "--memory=4g",
+        "--network=none",
+        "-e ALLOW_LIVE_AI=0"
+      ],
+      "checks": [
+        "cold_start",
+        "model_load",
+        "warm_mp1_mp3",
+        "cgroup_peak_ram",
+        "worker_concurrency_1_2_4",
+        "throughput",
+        "cancellation_recovery",
+        "complete_verified_student_bundles"
+      ]
+    }
+  }
+}

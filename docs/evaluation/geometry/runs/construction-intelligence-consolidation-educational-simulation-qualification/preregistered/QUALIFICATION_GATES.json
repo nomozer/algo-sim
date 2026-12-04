@@ -1,0 +1,94 @@
+{
+  "schema_version": "cicesq-preregistered-qualification-gates/1",
+  "generated_at_utc": "2026-12-04T18:27:45.166545+00:00",
+  "definition_of_done_standalone_ss2_v1": {
+    "product_mission": "Interactive 3D spatial geometry educational simulation supporting student observation, reasoning, and independent problem solving — NOT an automatic problem solver disclosing final answers or full worked solutions.",
+    "supported_scope": "Existing V2 polyhedral solids, projections, distances, angles, sections, hosted polyhedral spheres, named curved solids (cylinder/cone/sphere), axial/parallel curved sections, cone-hosted circumspheres, derived cone subsolids, scalar D3 solids (aux_count=0), and SS1 Phase 6 described-point / construct-only axial targets; public C1-C5 out-of-scope inputs remain fail-closed.",
+    "tiers": {
+      "I1_mathematical_correctness": [
+        "wrong_served_count == 0",
+        "invalid_witness_count == 0",
+        "unsupported_false_acceptance_count == 0",
+        "unexplained_false_refusal_count == 0",
+        "all_plan_uncached_l0_l4_replay_rate == 1.0",
+        "no_source_gate_weakening == True",
+        "no_exact_kernel_bypass == True"
+      ],
+      "I2_construction_intelligence": [
+        "existing_and_v3_capabilities_preserved == True",
+        "ss1_phase6_compat_62_of_62_attached == True",
+        "p75_70_multi_method_preserved == True",
+        "por_enabled == False",
+        "certified_early_rejection_sound == True",
+        "model2_9_fault_fallbacks_verified == True"
+      ],
+      "I3_learned_guidance": [
+        "matched_deterministic_m0_comparison_reported == True",
+        "frozen_rel98_sha_verified == True",
+        "feature_v3_35op_40goal_zero_silent_mapping == True",
+        "no_unacceptable_efficiency_forgetting == True"
+      ],
+      "I4_educational_simulation_and_student_output": [
+        "auxiliary_164_8_class_audit_complete == True",
+        "irrelevant_or_duplicate_auxiliaries_reduced == True",
+        "required_dependencies_and_visual_context_preserved == True",
+        "step_continuity_violations == 0",
+        "scalar_only_fake_aux_count == 0",
+        "meaningful_construction_strategies_preserved == True",
+        "student_facing_answer_leak_count == 0",
+        "ss2_student_projection_verified == True"
+      ],
+      "I5_runtime_separate_qualification": [
+        "win32_m4_historical_evaluated_with_p95_ci == True",
+        "win32_final_5_round_mp1_p95_ci_upper_le_1_05 == True",
+        "win32_final_5_round_mp3_p95_ci_upper_le_1_05 == True",
+        "linux_4c4g_docker_measured_and_passed == True",
+        "cancellation_and_worker_recovery_verified == True"
+      ],
+      "I6_regression_and_handoff": [
+        "full_dev_geometry_sweep_zero_unexpected_failures == True",
+        "historical_candidate166_11_of_11_verified == True",
+        "cache_version_166_verified == True",
+        "negative_fault_gates_10_of_10_passed == True",
+        "clean_room_archive_13_checks_passed == True"
+      ],
+      "I7_external_and_integrated_blockers_always_truthful": {
+        "INDEPENDENT_H1_VALIDATION": "NOT_MEASURED",
+        "EXTERNAL_PEDAGOGICAL_VALIDATION": "NOT_MEASURED",
+        "PRODUCTION_DEPLOYMENT_VERIFIED": "NO",
+        "INTEGRATED_STUDENT_HTTP_OUTPUT_VERIFIED": false,
+        "INTEGRATED_SYSTEM_QUALIFIED": false,
+        "open_blockers": [
+          "HTTP_STUDENT_ANSWER_DISCLOSURE_RELEASE_BLOCKER",
+          "SHARED_CONTRACT_C1_C5_COORDINATION_REQUIRED"
+        ]
+      }
+    },
+    "candidate_selection_rule": "Compare factorized M0 and Model 2 arms (Shipped V5, M0 Certified, M0 S2 Certified, Arm 6 Certified+Rel98, S2Cert+Rel98 NoCache, Arm 7 S2Cert+Rel98+ReplayCache, TrueAdaptiveSelector+Rel98+ReplayCache, MS-V1 comparator) on development data. Select the SIMPLEST configuration whose EVERY kept component has positive measured benefit without losing mathematical correctness, construction quality, or meaningful strategies (Phase A5)."
+  },
+  "allowed_verdicts_section_18": [
+    "GCE_EVIDENCE_RECONCILED",
+    "M0_CONSOLIDATION_VERIFIED",
+    "MODEL2_STABLE_RESEARCH_CANDIDATE_SELECTED",
+    "FROZEN_REL98_PREFERRED",
+    "NO_ADDITIONAL_TRAINING_REQUIRED",
+    "EDUCATIONAL_CONSTRUCTION_QUALITY_IMPROVED",
+    "IRRELEVANT_AUXILIARY_REDUCTION_VERIFIED",
+    "PRESENTATION_DEPENDENCY_PRESERVED",
+    "MEANINGFUL_CONSTRUCTION_STRATEGIES_PRESERVED",
+    "SS2_STUDENT_PROJECTION_VERIFIED",
+    "FULL_PLAN_REPLAY_VERIFIED",
+    "FULL_DEVELOPMENT_GEOMETRY_REGRESSION_PASS",
+    "HISTORICAL_FREEZE_SUBJECTS_VERIFIED",
+    "WINDOWS_RUNTIME_NON_INFERIORITY_VERIFIED",
+    "RUNTIME_NON_INFERIORITY_INCONCLUSIVE",
+    "LINUX_4C4G_QUALIFIED",
+    "TARGET_LINUX_PROFILE_NOT_MEASURED",
+    "HTTP_STUDENT_ANSWER_DISCLOSURE_RELEASE_BLOCKER",
+    "SHARED_CONTRACT_C1_C5_COORDINATION_REQUIRED",
+    "CURRENT_ADAPTIVE_V5_REMAINS_PRODUCT_DEFAULT",
+    "SS2_STABLE_DEVELOPMENT_BASELINE_READY",
+    "SS2_STANDALONE_RUNTIME_QUALIFIED",
+    "SS2_INTEGRATION_HANDOFF_READY"
+  ]
+}
