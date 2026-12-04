@@ -1,0 +1,476 @@
+{
+  "schema_version": "dcp-agci-methodology-reconciliation/1",
+  "generated_at_utc": "2026-12-04T01:36:21.968756+00:00",
+  "verdict": "AGCI_METHODOLOGY_CORRECTED",
+  "corpus_reclassification": {
+    "agci_train": "HISTORICAL_TRAINING",
+    "agci_dev": "HISTORICAL_DEVELOPMENT",
+    "agci_eval_all_7_strata": "HISTORICAL_DIAGNOSTIC_AND_REGRESSION (NOT_UNTOUCHED_FINAL_EVALUATION)"
+  },
+  "discrepancies_identified_and_corrected": {
+    "B1_solved_only_metric_bias": {
+      "explanation": "AGCI Cycle 3 computed mean_expanded only over each arm's solved cases (190 vs 184), omitting 6 failing AGCI_MG_PR3 cases (~169 exp each) from M0_optimized_prereq's mean (13.68) vs M0_optimized (18.51).",
+      "M0_optimized_unbiased": {
+        "total_cases": 240,
+        "positive_total": 206,
+        "positive_solved": 190,
+        "positive_solve_rate": 0.9223,
+        "negative_total": 34,
+        "negative_refused": 34,
+        "false_served": [],
+        "plans_returned_total": 330,
+        "plans_replayed_total": 330,
+        "plans_valid_total": 330,
+        "plans_failed_total": 0,
+        "all_attempt_mean_expanded": 24.549,
+        "all_attempt_median_expanded": 8.0,
+        "all_attempt_mean_candidate_ops": 59.267,
+        "all_attempt_mean_wall_ms": 48.8,
+        "all_attempt_wall_p95_ms": 302.014,
+        "censored_par2_wall_ms": 343.792,
+        "solved_only_mean_expanded_legacy_biased": 18.505,
+        "solved_first_plan_mean_expanded": 11.147,
+        "failure_code_counts": {
+          "EXACT_DOMAIN_EXCEEDED": 1,
+          "NO_PLAN_FOUND_WITHIN_BUDGET": 6,
+          "SEARCH_RESOURCE_LIMIT": 9
+        },
+        "unsolved_positives": [
+          {
+            "case_id": "AGCI_DEEP_D9P_00",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT"
+          },
+          {
+            "case_id": "AGCI_DEEP_D9P_01",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT"
+          },
+          {
+            "case_id": "AGCI_DEEP_D9P_02",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT"
+          },
+          {
+            "case_id": "AGCI_DEEP_D9P_03",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT"
+          },
+          {
+            "case_id": "AGCI_DEEP_D9P_04",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT"
+          },
+          {
+            "case_id": "AGCI_DEEP_D9P_05",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT"
+          },
+          {
+            "case_id": "AGCI_DEEP_D9P_06",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT"
+          },
+          {
+            "case_id": "AGCI_DEEP_D9P_07",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT"
+          },
+          {
+            "case_id": "AGCI_DEEP_D9P_08",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT"
+          },
+          {
+            "case_id": "AGCI_COMP_PROJL_00",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET"
+          },
+          {
+            "case_id": "AGCI_COMP_PROJL_01",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET"
+          },
+          {
+            "case_id": "AGCI_COMP_PROJL_02",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET"
+          },
+          {
+            "case_id": "AGCI_COMP_PROJL_03",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET"
+          },
+          {
+            "case_id": "AGCI_COMP_PROJL_04",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET"
+          },
+          {
+            "case_id": "AGCI_COMP_PROJL_05",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET"
+          },
+          {
+            "case_id": "AGCI_RARE_H3_02",
+            "status": "UNSUPPORTED_OPERATOR",
+            "code": "EXACT_DOMAIN_EXCEEDED"
+          }
+        ],
+        "plans_lost_cases": [],
+        "plans_gained_cases": [],
+        "solved_gained_cases": [],
+        "solved_lost_cases": []
+      },
+      "M0_optimized_prereq_unbiased_paired_vs_M0": {
+        "total_cases": 240,
+        "positive_total": 206,
+        "positive_solved": 184,
+        "positive_solve_rate": 0.8932,
+        "negative_total": 34,
+        "negative_refused": 34,
+        "false_served": [],
+        "plans_returned_total": 346,
+        "plans_replayed_total": 346,
+        "plans_valid_total": 346,
+        "plans_failed_total": 0,
+        "all_attempt_mean_expanded": 23.617,
+        "all_attempt_median_expanded": 9.0,
+        "all_attempt_mean_candidate_ops": 45.811,
+        "all_attempt_mean_wall_ms": 41.453,
+        "all_attempt_wall_p95_ms": 227.198,
+        "censored_par2_wall_ms": 451.359,
+        "solved_only_mean_expanded_legacy_biased": 13.679,
+        "solved_first_plan_mean_expanded": 7.717,
+        "failure_code_counts": {
+          "DUPLICATE_GEOMETRIC_CONSTRUCTION": 9,
+          "EXACT_DOMAIN_EXCEEDED": 1,
+          "NO_PLAN_FOUND_WITHIN_BUDGET": 6,
+          "SEARCH_RESOURCE_LIMIT": 6
+        },
+        "unsolved_positives": [
+          {
+            "case_id": "AGCI_DEEP_D9P_00",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION"
+          },
+          {
+            "case_id": "AGCI_DEEP_D9P_01",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION"
+          },
+          {
+            "case_id": "AGCI_DEEP_D9P_02",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION"
+          },
+          {
+            "case_id": "AGCI_DEEP_D9P_03",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION"
+          },
+          {
+            "case_id": "AGCI_DEEP_D9P_04",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION"
+          },
+          {
+            "case_id": "AGCI_DEEP_D9P_05",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION"
+          },
+          {
+            "case_id": "AGCI_DEEP_D9P_06",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION"
+          },
+          {
+            "case_id": "AGCI_DEEP_D9P_07",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION"
+          },
+          {
+            "case_id": "AGCI_DEEP_D9P_08",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION"
+          },
+          {
+            "case_id": "AGCI_COMP_PROJL_00",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET"
+          },
+          {
+            "case_id": "AGCI_COMP_PROJL_01",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET"
+          },
+          {
+            "case_id": "AGCI_COMP_PROJL_02",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET"
+          },
+          {
+            "case_id": "AGCI_COMP_PROJL_03",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET"
+          },
+          {
+            "case_id": "AGCI_COMP_PROJL_04",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET"
+          },
+          {
+            "case_id": "AGCI_COMP_PROJL_05",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET"
+          },
+          {
+            "case_id": "AGCI_MG_PR3_00",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT"
+          },
+          {
+            "case_id": "AGCI_MG_PR3_02",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT"
+          },
+          {
+            "case_id": "AGCI_MG_PR3_04",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT"
+          },
+          {
+            "case_id": "AGCI_MG_PR3_06",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT"
+          },
+          {
+            "case_id": "AGCI_MG_PR3_08",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT"
+          },
+          {
+            "case_id": "AGCI_MG_PR3_10",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT"
+          },
+          {
+            "case_id": "AGCI_RARE_H3_02",
+            "status": "UNSUPPORTED_OPERATOR",
+            "code": "EXACT_DOMAIN_EXCEEDED"
+          }
+        ],
+        "plans_lost_cases": [
+          {
+            "case_id": "AGCI_MG_PR3_00",
+            "baseline_plans": 3,
+            "candidate_plans": 0
+          },
+          {
+            "case_id": "AGCI_MG_PR3_02",
+            "baseline_plans": 3,
+            "candidate_plans": 0
+          },
+          {
+            "case_id": "AGCI_MG_PR3_04",
+            "baseline_plans": 3,
+            "candidate_plans": 0
+          },
+          {
+            "case_id": "AGCI_MG_PR3_06",
+            "baseline_plans": 3,
+            "candidate_plans": 0
+          },
+          {
+            "case_id": "AGCI_MG_PR3_08",
+            "baseline_plans": 3,
+            "candidate_plans": 0
+          },
+          {
+            "case_id": "AGCI_MG_PR3_10",
+            "baseline_plans": 3,
+            "candidate_plans": 0
+          }
+        ],
+        "plans_gained_cases": [
+          {
+            "case_id": "AGCI_EVREP_CURR_SQ_00",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "AGCI_EVREP_CURR_SQ_01",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "AGCI_EVREP_CURR_SQ_02",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "AGCI_EVREP_CURR_SQ_03",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "AGCI_EVREP_CURR_SQ_04",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "AGCI_EVREP_CURR_SQ_05",
+            "baseline_plans": 2,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "AGCI_EVREP_GEN_PYR_01",
+            "baseline_plans": 1,
+            "candidate_plans": 2
+          },
+          {
+            "case_id": "AGCI_EVREP_GEN_PYR_04",
+            "baseline_plans": 1,
+            "candidate_plans": 2
+          },
+          {
+            "case_id": "AGCI_EVREP_GEN_PYR_07",
+            "baseline_plans": 1,
+            "candidate_plans": 2
+          },
+          {
+            "case_id": "AGCI_EVREP_GEN_PYR_10",
+            "baseline_plans": 1,
+            "candidate_plans": 2
+          },
+          {
+            "case_id": "AGCI_EVREP_GEN_PYR_13",
+            "baseline_plans": 1,
+            "candidate_plans": 2
+          },
+          {
+            "case_id": "AGCI_EVREP_GEN_PR_01",
+            "baseline_plans": 1,
+            "candidate_plans": 2
+          },
+          {
+            "case_id": "AGCI_EVREP_GEN_PR_05",
+            "baseline_plans": 1,
+            "candidate_plans": 2
+          },
+          {
+            "case_id": "AGCI_EVREP_GEN_PR_09",
+            "baseline_plans": 1,
+            "candidate_plans": 2
+          },
+          {
+            "case_id": "AGCI_EVREP_GEN_PR_13",
+            "baseline_plans": 1,
+            "candidate_plans": 2
+          },
+          {
+            "case_id": "AGCI_COMP_FOOTV_00",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "AGCI_COMP_FOOTV_01",
+            "baseline_plans": 1,
+            "candidate_plans": 2
+          },
+          {
+            "case_id": "AGCI_COMP_FOOTV_02",
+            "baseline_plans": 1,
+            "candidate_plans": 2
+          },
+          {
+            "case_id": "AGCI_COMP_FOOTV_03",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "AGCI_MG_HEX_01",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "AGCI_MG_HEX_03",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "AGCI_MG_HEX_05",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "AGCI_MG_HEX_07",
+            "baseline_plans": 1,
+            "candidate_plans": 2
+          },
+          {
+            "case_id": "AGCI_RARE_GRAM_01",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "AGCI_RARE_GRAM_03",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          },
+          {
+            "case_id": "AGCI_RARE_GRAM_05",
+            "baseline_plans": 1,
+            "candidate_plans": 3
+          }
+        ],
+        "solved_gained_cases": [],
+        "solved_lost_cases": [
+          "AGCI_MG_PR3_00",
+          "AGCI_MG_PR3_02",
+          "AGCI_MG_PR3_04",
+          "AGCI_MG_PR3_06",
+          "AGCI_MG_PR3_08",
+          "AGCI_MG_PR3_10"
+        ],
+        "common_solved_count": 184,
+        "common_mean_expanded": 13.679,
+        "common_baseline_mean_expanded": 14.924,
+        "common_paired_ratio_expanded": 0.9166,
+        "common_mean_candidate_ops": 23.457,
+        "common_baseline_mean_candidate_ops": 25.217,
+        "common_mean_wall_ms": 27.065,
+        "common_baseline_mean_wall_ms": 32.299,
+        "common_first_plan_mean_expanded": 7.717,
+        "common_baseline_first_plan_mean_expanded": 8.609
+      }
+    },
+    "B2_first_plan_only_vs_all_plan_replay": {
+      "historical_agci_checked_plan_1_only": "190/190 on M0_optimized (of 330 plans returned)",
+      "corrected_all_plan_replay_M0_optimized": "330/330 valid (0 failed)",
+      "corrected_all_plan_replay_M0_prereq": "346/346 valid (0 failed)"
+    },
+    "B3_manifest_vs_implementation_promotion_gate": {
+      "historical_manifest_rules": [
+        "beat Improved M0",
+        "beat Frozen MS-V1",
+        "0 wrong served",
+        "0 plan regression",
+        "F5 invariance",
+        "0 leakage"
+      ],
+      "historical_script_additional_rules": [
+        "5% expansion reduction vs M0",
+        "strictly beat Frozen DomainAware 93d",
+        "latency p95 ratio <= 1.15",
+        "forgetting across 4 controls",
+        "unlinked common_paired check"
+      ],
+      "correction": "Unified executable gate in dcp_eval_core.evaluate_promotion_gate enforcing all 10 checks with per-case plan loss check and unit tests proving every failure blocks promotion."
+    },
+    "B4_checkpoint_self_hashing": {
+      "historical_bug": "run_agci_cycle3_4_eval_and_package.py hashed the file immediately before passing expected_sha256 to load_policy_artifact.",
+      "correction": "All historical checkpoints now pinned in manifests/historical_checkpoints_manifest.json and loaded exclusively via dcp_eval_core.load_locked_policy."
+    }
+  }
+}

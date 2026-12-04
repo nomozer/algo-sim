@@ -1,0 +1,40 @@
+{
+  "schema_version": "dcp-baseline-ownership-receipt/1",
+  "generated_at_utc": "2026-12-04T01:36:01.019280+00:00",
+  "run_id": "deep-compositional-planning-geometry-failure-closure",
+  "stop_condition": "SESSION2_DEEP_COMPOSITIONAL_PLANNING_AND_GEOMETRY_FAILURE_CLOSURE_REVIEW",
+  "ss2_worktree": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-development",
+  "ss2_branch": "feat/geometry-model2-development",
+  "ss2_head": "461e1fd4c6d28f81fd63754694b5b602621a4450",
+  "ss2_working_tree_clean": false,
+  "ancestry_verified": {
+    "2864d1fb_cand166": true,
+    "548b851cc_qual_handoff": true,
+    "461e1fd4c_agci_handoff": true
+  },
+  "git_worktrees": [
+    "D:/Documents/projects/algo-sim                                                            753745ebf [main]",
+    "D:/Documents/projects/algo-sim/.superpowers/worktrees/geometry-model2-development         461e1fd4c [feat/geometry-model2-development]",
+    "D:/Documents/projects/algo-sim/.superpowers/worktrees/local-first-geometry-understanding  38c6efbdb [feat/local-first-geometry-understanding]",
+    "D:/Documents/projects/algo-sim/.superpowers/worktrees/model1-development-optimization     eddee88bd [feat/model1-development-optimization]",
+    "D:/Documents/projects/algo-sim/.superpowers/worktrees/model1-text-capability-performance  c05c1c886 [feat/model1-text-capability-performance]"
+  ],
+  "read_only_neighbors": {
+    "main_head": "753745ebfba4bd09d0d09c0a9ae6b91e45329b0c",
+    "main_has_uncommitted_user_work": true,
+    "ss1_worktrees_untouched": true
+  },
+  "runtime_invariants": {
+    "DEFAULT_SEARCH_ENGINE": "optimized",
+    "DEFAULT_MODEL2_POLICY_PROFILE": "v5_shipped",
+    "operator_contract_hash_v2": "be5d09cbf387319c",
+    "v2_operator_count": 33,
+    "v2_goal_kind_count": 30
+  },
+  "agci_archive_identities": {
+    "agci_splits_sha256": "efe3e543939d3c422c0dce121dd3e9efb88dcc36da6ba962be2c0ffca783537e",
+    "agci_zip_sha256": "e45a8a4ced1a01fc5643f9468d4a717f4373c5e4ea365ea47c1b1ae13c11450a",
+    "agci_bundle_sha256": "10a0a098a1c0566715a5cd0376cd0e5f7a3f9b3d36be040bfccf27201d570180"
+  },
+  "platform": "Windows-11-10.0.26100-SP0"
+}
