@@ -1411,6 +1411,273 @@ def build_v5_feature_manifest() -> list[dict[str, Any]]:
 
 
 # ---------------------------------------------------------------------------------------------
+# V6 Structural Graph & Objective-Interaction Feature Schema (`construction-policy-features/6`)
+# Full = 175d (V5 161 + G8 graph 8 + G9 interactions 6); Compact Rel = 107d (ID-free & zero-const)
+# ---------------------------------------------------------------------------------------------
+
+POLICY_FEATURE_SCHEMA_V6 = "construction-policy-features/6"
+_V5_STATE_CONSTANT_G7_NAMES: frozenset[str] = frozenset({
+    "v5_is_stage_b",
+    "v5_plans_found_ratio",
+    "v5_remaining_plans_norm",
+    "v5_budget_exp_remaining_frac",
+    "v5_multi_plan_requested",
+})
+V6_G8_GRAPH_NAMES: tuple[str, ...] = (
+    "g8_unmet_prereq_depth_norm",
+    "g8_shared_dep_node_count_norm",
+    "g8_goal_reachability_hops_inv",
+    "g8_alt_prereq_branch_count_norm",
+    "g8_local_verified_rel_density",
+    "g8_cand_to_existing_method_overlap",
+    "g8_cand_distinct_aux_family_signal",
+    "g8_frontier_novelty_ratio",
+)
+V6_G9_STAGE_INTERACTION_NAMES: tuple[str, ...] = (
+    "g9_stage_b_x_prereq_completion",
+    "g9_stage_b_x_unmet_goal_prereq",
+    "g9_stage_b_x_inputs_aux",
+    "g9_stage_b_x_all_goal_ops",
+    "g9_stage_b_x_cost_norm",
+    "g9_stage_b_x_method_overlap",
+)
+V6_FEATURE_NAMES: tuple[str, ...] = (*V5_FEATURE_NAMES, *V6_G8_GRAPH_NAMES, *V6_G9_STAGE_INTERACTION_NAMES)
+V6_FEATURE_DIM = len(V6_FEATURE_NAMES)
+V6_FEATURE_INDEX: dict[str, int] = {name: i for i, name in enumerate(V6_FEATURE_NAMES)}
+_V6_G8_BASE = V5_FEATURE_DIM
+_V6_G9_BASE = V5_FEATURE_DIM + len(V6_G8_GRAPH_NAMES)
+V6_COMPACT_REL_NAMES: tuple[str, ...] = tuple(
+    name for name in V6_FEATURE_NAMES
+    if not name.startswith("op=") and not name.startswith("goal=") and name not in _V5_STATE_CONSTANT_G7_NAMES
+)
+V6_COMPACT_REL_INDEX: dict[str, int] = {name: i for i, name in enumerate(V6_COMPACT_REL_NAMES)}
+
+
+def _prepare_v6_graph_state(prereq_plan: Any) -> dict[str, Any]:
+    """Compute pre-execution topological depth & goal-hop map over `PrerequisitePlan`."""
+    nodes = prereq_plan.nodes_by_id
+    depth_memo: dict[str, int] = {}
+
+    def _unmet_depth(nid: str, seen: frozenset[str] = frozenset()) -> int:
+        if nid in depth_memo:
+            return depth_memo[nid]
+        nd = nodes.get(nid)
+        if nd is None or nd.satisfied or nid in seen:
+            return 0
+        nxt_seen = seen | {nid}
+        best_child = 0
+        for d in nd.dependencies:
+            best_child = max(best_child, _unmet_depth(d, nxt_seen))
+        val = 1 + best_child
+        depth_memo[nid] = val
+        return val
+
+    unmet_nodes = [nd for nd in nodes.values() if not nd.satisfied]
+    max_unmet_depth = max((_unmet_depth(nd.node_id) for nd in unmet_nodes), default=0)
+    shared_nodes = [nd for nd in unmet_nodes if len(nd.shared_goal_indices) >= 2]
+    root_set = set(prereq_plan.root_node_ids)
+    # Minimal hop count downward from an unmet root goal node (1 = direct root/unmet goal resolver, 2 = 1 step below root, etc.)
+    min_hops_from_root: dict[str, int] = {}
+    q: list[tuple[str, int]] = [(rid, 1) for rid in prereq_plan.root_node_ids if rid in nodes and not nodes[rid].satisfied]
+    for rid, hp in q:
+        min_hops_from_root[rid] = hp
+    head = 0
+    while head < len(q):
+        nid, hp = q[head]
+        head += 1
+        nd = nodes.get(nid)
+        if nd is None:
+            continue
+        for dep in nd.dependencies:
+            if dep in nodes and not nodes[dep].satisfied:
+                nhp = hp + 1
+                if nhp < min_hops_from_root.get(dep, 99):
+                    min_hops_from_root[dep] = nhp
+                    q.append((dep, nhp))
+    return {
+        "max_unmet_depth": max_unmet_depth,
+        "unmet_nodes": unmet_nodes,
+        "shared_nodes": shared_nodes,
+        "min_hops_from_root": min_hops_from_root,
+        "root_set": root_set,
+        "alt_branches": tuple(prereq_plan.alternative_branches or ()),
+    }
+
+
+def _compute_v6_g8_vals(
+    g8_ctx: Mapping[str, Any],
+    cand: Mapping[str, Any],
+    in_cks: list[str],
+    rel_kinds_by_ck: Mapping[str, set[str]],
+    rel_pairs_by_ck: Mapping[str, set[str]],
+    op_counts: Mapping[str, int],
+    stage_ctx: Mapping[str, Any] | None,
+) -> tuple[float, ...]:
+    op = str(cand.get("operator_id") or "")
+    gk = cand.get("goal_kind")
+    unmet_nodes = g8_ctx["unmet_nodes"]
+    shared_nodes = g8_ctx["shared_nodes"]
+    min_hops = g8_ctx["min_hops_from_root"]
+    matched = [nd for nd in unmet_nodes if op in nd.operator_hints]
+
+    d_norm = min(6.0, float(g8_ctx["max_unmet_depth"])) / 6.0
+    if shared_nodes:
+        s_hits = sum(1 for nd in shared_nodes if op in nd.operator_hints)
+        shared_norm = min(1.0, float(s_hits) / float(len(shared_nodes)))
+    elif matched:
+        shared_norm = min(1.0, float(len(matched)) / float(max(1, len(unmet_nodes))))
+    else:
+        shared_norm = 0.0
+
+    best_hp = min((min_hops.get(nd.node_id, 4) for nd in matched), default=(3 if (cand.get("pending_id") or cand.get("origin") == "AUXILIARY_CONSTRUCTION") else 0))
+    hops_inv = (1.0 / float(best_hp)) if best_hp > 0 else 0.0
+
+    alt_branches = g8_ctx["alt_branches"]
+    alt_hits = sum(1 for br in alt_branches if op in br)
+    alt_norm = min(4.0, float(alt_hits)) / 4.0
+
+    n_cks = max(1, len(in_cks))
+    rel_dens_raw = sum(len(rel_kinds_by_ck.get(ck, ())) for ck in in_cks) / float(n_cks)
+    rel_dens = min(12.0, rel_dens_raw) / 12.0
+
+    ctx = stage_ctx or {}
+    sols_found = int(ctx.get("solutions_found") or 0)
+    acc_ops: Mapping[str, int] = ctx.get("accepted_op_counts") or {}
+    acc_aux_cks = ctx.get("accepted_aux_keys") or frozenset()
+    acc_fams = ctx.get("accepted_method_families") or frozenset()
+
+    if sols_found >= 1:
+        op_seen = 1.0 if acc_ops.get(op, 0) > 0 else 0.0
+        aux_ov = (sum(1 for ck in in_cks if ck in acc_aux_cks) / float(n_cks)) if in_cks else 0.0
+        method_overlap = 0.5 * op_seen + 0.5 * aux_ov
+        fam_proxy = _candidate_method_family_proxy(op, gk)
+        distinct_sig = 1.0 if (fam_proxy not in acc_fams and not any(ck in acc_aux_cks for ck in in_cks)) else 0.0
+    else:
+        method_overlap = 0.0
+        distinct_sig = 0.5 if cand.get("origin") == "AUXILIARY_CONSTRUCTION" else 0.0
+
+    no_rel_link = (
+        len(in_cks) >= 2
+        and not any(
+            in_cks[j] in rel_pairs_by_ck.get(in_cks[i], ())
+            for i in range(len(in_cks))
+            for j in range(i + 1, len(in_cks))
+        )
+    )
+    nov_ratio = (1.0 / (1.0 + float(op_counts.get(op, 0)))) * (1.0 if no_rel_link else 0.5)
+    return (d_norm, shared_norm, hops_inv, alt_norm, rel_dens, method_overlap, distinct_sig, nov_ratio)
+
+
+def _compute_v6_g9_vals(
+    is_stage_b: float,
+    g6_completion: float,
+    v3_enables_prereq: float,
+    inputs_from_aux: float,
+    all_goal_ops: float,
+    cost_norm: float,
+    method_overlap: float,
+) -> tuple[float, ...]:
+    if not is_stage_b:
+        return (0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+    return (
+        is_stage_b * g6_completion,
+        is_stage_b * v3_enables_prereq,
+        is_stage_b * inputs_from_aux,
+        is_stage_b * all_goal_ops,
+        is_stage_b * cost_norm,
+        is_stage_b * method_overlap,
+    )
+
+
+def candidate_features_v6_batch(
+    state: Any,
+    chart_metric: M.Metric,
+    goals: tuple[GoalSpec, ...],
+    unmet_goals: list[GoalSpec],
+    cands: list[dict[str, Any]],
+    *,
+    state_heuristic: float,
+    goal_op_cache: dict[Any, bool] | None = None,
+    n_siblings: int | None = None,
+    active_cols: tuple[int, ...] | None = None,
+    stage_ctx: Mapping[str, Any] | None = None,
+) -> list[list[float]]:
+    """Compute strictly pre-execution, label-invariant `construction-policy-features/6` vectors (175 full or subset)."""
+    if not cands:
+        return []
+    v5_vecs = candidate_features_v5_batch(
+        state,
+        chart_metric,
+        goals,
+        unmet_goals,
+        cands,
+        state_heuristic=state_heuristic,
+        goal_op_cache=goal_op_cache,
+        n_siblings=n_siblings,
+        active_cols=None,
+        stage_ctx=stage_ctx,
+    )
+    active_g = tuple(unmet_goals) if unmet_goals else goals
+    prereq_plan = build_prerequisite_plan_for_goals(state, active_g)
+    g8_ctx = _prepare_v6_graph_state(prereq_plan)
+    topo = _compute_v2_state_topology(state, need_nodes=False)
+    objs = state.objects
+    resolve = state.resolve_alias
+    op_counts = _count_op_uses(state.lineage)
+
+    idx_g6_comp = V5_FEATURE_INDEX["g6_prereq_and_frontier_completion"]
+    idx_v3_pr = V5_FEATURE_INDEX["v3_cand_enables_unmet_goal_prereq"]
+    idx_aux = V5_FEATURE_INDEX["inputs_from_aux"]
+    idx_goal_all = V5_FEATURE_INDEX["g1_all_inputs_goal_operand"]
+    idx_cost = V5_FEATURE_INDEX["g4_op_estimated_cost_norm"]
+    idx_stage_b = V5_FEATURE_INDEX["v5_is_stage_b"]
+
+    out: list[list[float]] = []
+    for cand, v5 in zip(cands, v5_vecs):
+        in_oids = [resolve(v) for _, v in sorted(cand["inputs"].items()) if isinstance(v, str)]
+        in_cks = [objs[oid].canonical_geom_key for oid in in_oids if oid in objs]
+        g8 = _compute_v6_g8_vals(
+            g8_ctx, cand, in_cks, topo["rel_kinds_by_ck"], topo["rel_pairs_by_ck"], op_counts, stage_ctx
+        )
+        g9 = _compute_v6_g9_vals(
+            v5[idx_stage_b], v5[idx_g6_comp], v5[idx_v3_pr], v5[idx_aux], v5[idx_goal_all], v5[idx_cost], g8[5]
+        )
+        full = v5 + list(g8) + list(g9)
+        out.append([full[i] for i in active_cols] if active_cols is not None else full)
+    return out
+
+
+def build_v6_feature_manifest() -> list[dict[str, Any]]:
+    """Return metadata catalog for all 175 `construction-policy-features/6` dimensions."""
+    entries = build_v5_feature_manifest()
+    for offset, name in enumerate(V6_G8_GRAPH_NAMES):
+        entries.append({
+            "index": _V6_G8_BASE + offset,
+            "name": name,
+            "group": "G8_structural_graph_descriptors",
+            "level": "candidate",
+            "available_pre_execution": True,
+            "metric_dependent": False,
+            "vertex_label_invariant": True,
+            "in_compact_rel107": name in V6_COMPACT_REL_INDEX,
+        })
+    for offset, name in enumerate(V6_G9_STAGE_INTERACTION_NAMES):
+        entries.append({
+            "index": _V6_G9_BASE + offset,
+            "name": name,
+            "group": "G9_objective_conditioned_interactions",
+            "level": "stage_candidate_interaction",
+            "available_pre_execution": True,
+            "metric_dependent": False,
+            "vertex_label_invariant": True,
+            "in_compact_rel107": name in V6_COMPACT_REL_INDEX,
+        })
+    for ent in entries[:V5_FEATURE_DIM]:
+        ent["in_compact_rel107"] = ent["name"] in V6_COMPACT_REL_INDEX
+    return entries
+
+
+# ---------------------------------------------------------------------------------------------
 # Artifact runtime
 # ---------------------------------------------------------------------------------------------
 
@@ -1452,6 +1719,7 @@ class ConstructionPolicy:
     _is_v3: bool = field(init=False, repr=False, default=False)
     _is_v4: bool = field(init=False, repr=False, default=False)
     _is_v5: bool = field(init=False, repr=False, default=False)
+    _is_v6: bool = field(init=False, repr=False, default=False)
     _is_v2_or_v3: bool = field(init=False, repr=False, default=False)
     _expected_dim: int = field(init=False, repr=False, default=FEATURE_DIM)
     _full_schema_dim: int = field(init=False, repr=False, default=FEATURE_DIM)
@@ -1471,6 +1739,10 @@ class ConstructionPolicy:
     _v4_g6_flags: tuple[bool, ...] = field(init=False, repr=False, default=(False,) * 10)
     _v5_need_g7: bool = field(init=False, repr=False, default=False)
     _v5_g7_flags: tuple[bool, ...] = field(init=False, repr=False, default=(False,) * 10)
+    _v6_need_g8: bool = field(init=False, repr=False, default=False)
+    _v6_g8_flags: tuple[bool, ...] = field(init=False, repr=False, default=(False,) * 8)
+    _v6_need_g9: bool = field(init=False, repr=False, default=False)
+    _v6_g9_flags: tuple[bool, ...] = field(init=False, repr=False, default=(False,) * 6)
     _goal_target_cache: dict[tuple[Any, ...], Any] = field(init=False, repr=False, default_factory=dict)
     _state_topo_cache: dict[tuple[Any, ...], Any] = field(init=False, repr=False, default_factory=dict)
     _W1_s: list[list[float]] = field(init=False, repr=False, default_factory=list)
@@ -1490,8 +1762,14 @@ class ConstructionPolicy:
         self._is_v3 = fschema == POLICY_FEATURE_SCHEMA_V3
         self._is_v4 = fschema == POLICY_FEATURE_SCHEMA_V4
         self._is_v5 = fschema == POLICY_FEATURE_SCHEMA_V5
-        self._is_v2_or_v3 = self._is_v2 or self._is_v3 or self._is_v4 or self._is_v5
-        if self._is_v5:
+        self._is_v6 = fschema == POLICY_FEATURE_SCHEMA_V6
+        self._is_v2_or_v3 = self._is_v2 or self._is_v3 or self._is_v4 or self._is_v5 or self._is_v6
+        if self._is_v6:
+            fnames = list(self.artifact["feature_names"])
+            self._v2_cols = tuple(V6_FEATURE_INDEX[n] for n in fnames)
+            self._expected_dim = len(self._v2_cols)
+            self._full_schema_dim = V6_FEATURE_DIM
+        elif self._is_v5:
             fnames = list(self.artifact["feature_names"])
             self._v2_cols = tuple(V5_FEATURE_INDEX[n] for n in fnames)
             self._expected_dim = len(self._v2_cols)
@@ -1526,20 +1804,36 @@ class ConstructionPolicy:
                 self._v2_full_lin_w = full_w
                 nz = frozenset(i for i, v in enumerate(full_w) if v != 0.0)
                 self._v2_nz_cols = nz
-                self._v3_g5_flags = tuple((_V3_G5_BASE + i) in nz for i in range(8)) if (self._is_v3 or self._is_v4 or self._is_v5) else (False,) * 8
+                has_v3 = self._is_v3 or self._is_v4 or self._is_v5 or self._is_v6
+                has_v4 = self._is_v4 or self._is_v5 or self._is_v6
+                has_v5 = self._is_v5 or self._is_v6
+                self._v6_g9_flags = tuple((_V6_G9_BASE + i) in nz for i in range(6)) if self._is_v6 else (False,) * 6
+                self._v6_need_g9 = any(self._v6_g9_flags)
+                raw_g8 = [((_V6_G8_BASE + i) in nz) for i in range(8)] if self._is_v6 else [False] * 8
+                if self._v6_g9_flags[5]:
+                    raw_g8[5] = True
+                self._v6_g8_flags = tuple(raw_g8)
+                self._v6_need_g8 = any(self._v6_g8_flags)
+                raw_v3 = [((_V3_G5_BASE + i) in nz) for i in range(8)] if has_v3 else [False] * 8
+                if self._v6_g9_flags[1]:
+                    raw_v3[0] = True
+                self._v3_g5_flags = tuple(raw_v3)
                 self._v3_need_g5 = any(self._v3_g5_flags)
-                self._v4_g6_flags = tuple((_V4_G6_BASE + i) in nz for i in range(10)) if (self._is_v4 or self._is_v5) else (False,) * 10
+                raw_v4 = [((_V4_G6_BASE + i) in nz) for i in range(10)] if has_v4 else [False] * 10
+                if self._v6_g9_flags[0]:
+                    raw_v4[4] = True
+                self._v4_g6_flags = tuple(raw_v4)
                 self._v4_need_g6 = any(self._v4_g6_flags)
-                self._v5_g7_flags = tuple((_V5_G7_BASE + i) in nz for i in range(10)) if self._is_v5 else (False,) * 10
+                self._v5_g7_flags = tuple((_V5_G7_BASE + i) in nz for i in range(10)) if has_v5 else (False,) * 10
                 self._v5_need_g7 = any(self._v5_g7_flags)
-                self._v2_need_g1_targets = bool(nz & {_V2_G1_BASE + 1, _V2_G1_BASE + 2, _V2_G1_BASE + 3, _V2_G1_BASE + 4, _V3_G5_BASE, _V3_G5_BASE + 6})
-                self._v2_need_g2_topo = bool(nz & (set(range(_V2_G2_BASE, _V2_G3_BASE)) | {_V3_G5_BASE + 4, _V3_G5_BASE + 5}))
+                self._v2_need_g1_targets = bool(nz & {_V2_G1_BASE + 1, _V2_G1_BASE + 2, _V2_G1_BASE + 3, _V2_G1_BASE + 4, _V3_G5_BASE, _V3_G5_BASE + 6}) or self._v3_g5_flags[0] or self._v3_g5_flags[7]
+                self._v2_need_g2_topo = bool(nz & (set(range(_V2_G2_BASE, _V2_G3_BASE)) | {_V3_G5_BASE + 4, _V3_G5_BASE + 5})) or self._v6_need_g8
                 self._v2_need_g3_nodes = bool(
                     nz & {_V2_G2_BASE + 3, _V2_G3_BASE, _V2_G3_BASE + 1, _V2_G3_BASE + 3, _V2_G3_BASE + 5}
                 )
                 self._v2_need_goal_match = bool(
                     nz & {_V2_BASE_PREFIX_LEN + 3, _V2_BASE_PREFIX_LEN + 4, _V2_G1_BASE, _V2_G1_BASE + 5}
-                )
+                ) or self._v6_g9_flags[3]
                 self._v2_need_multigoal_hits = (_V2_G4_BASE + 4) in nz
         else:
             self._W1_s = [[wi * inv_s for wi, inv_s in zip(row, inv_std)] for row in w["W1"]]
@@ -1645,7 +1939,20 @@ class ConstructionPolicy:
         stage_ctx: Mapping[str, Any] | None = None,
     ) -> list[float]:
         if self._fast_hidden != 0:
-            if self._is_v5:
+            if self._is_v6:
+                feats = candidate_features_v6_batch(
+                    state,
+                    chart_metric,
+                    goals,
+                    unmet_goals,
+                    cands,
+                    state_heuristic=state_heuristic,
+                    goal_op_cache=goal_op_cache,
+                    n_siblings=n_siblings,
+                    active_cols=self._v2_cols,
+                    stage_ctx=stage_ctx,
+                )
+            elif self._is_v5:
                 feats = candidate_features_v5_batch(
                     state,
                     chart_metric,
@@ -1698,7 +2005,7 @@ class ConstructionPolicy:
 
         eff_topo_cache = topo_cache if topo_cache is not None else self._state_topo_cache
         eff_tgt_cache = goal_target_cache if goal_target_cache is not None else self._goal_target_cache
-        need_full_topo = self._v2_need_g1_targets or self._v2_need_g2_topo or bool(fw[_V2_G3_BASE + 3])
+        need_full_topo = self._v2_need_g1_targets or self._v2_need_g2_topo or self._v2_need_g3_nodes or bool(fw[_V2_G3_BASE + 3]) or self._v6_need_g8
         if need_full_topo:
             sig_cur = state_sig if state_sig is not None else state.canonical_state_signature()
             s_key = (sig_cur, len(state.relations), len(state.nodes), len(state.objects), self._v2_need_g3_nodes)
@@ -1809,12 +2116,14 @@ class ConstructionPolicy:
         w_aux_orig, w_pend, w_nin, w_ngoal, w_gfrac, w_naux, w_nder, w_nlast, w_opuse = fw[c_idx:c_idx + 9]
         g1b, g2b, g3b = _V2_G1_BASE, _V2_G2_BASE, _V2_G3_BASE
         need_in_cks_calc = need_in_cks or bool(fw[g3b + 3])
+        prereq_goals_v4 = tuple(unmet_goals) if unmet_goals else goals
         prereq_plan_v4 = (
-            build_prerequisite_plan_for_goals(state, tuple(unmet_goals) if unmet_goals else goals)
-            if self._v4_need_g6
+            build_prerequisite_plan_for_goals(state, prereq_goals_v4)
+            if (self._v4_need_g6 or self._v6_need_g8 or self._v6_need_g9)
             else None
         )
-        prereq_goals_v4 = tuple(unmet_goals) if unmet_goals else goals
+        g8_ctx_v6 = _prepare_v6_graph_state(prereq_plan_v4) if (self._v6_need_g8 and prereq_plan_v4 is not None) else None
+        is_stage_b_v6 = 1.0 if int((stage_ctx or {}).get("solutions_found") or 0) >= 1 else 0.0
         unmet_preps_v5: list[Any] = []
         if self._v5_need_g7 and self._v5_g7_flags[8]:
             ug_v5 = unmet_goals or list(goals)
@@ -1998,11 +2307,14 @@ class ConstructionPolicy:
                 for off_i, v_i in enumerate(v3_vals):
                     if v_i and off_i != 6:  # gap_norm (off_i=6) already added to state_base
                         s += fw[_V3_G5_BASE + off_i] * v_i
-            if prereq_plan_v4 is not None:
+            if prereq_plan_v4 is not None and (self._v4_need_g6 or self._v6_need_g9):
                 v4_vals = extract_prereq_compositional_features(state, cand, prereq_goals_v4, prereq_plan_v4)
-                for off_i, v_i in enumerate(v4_vals):
-                    if v_i:
-                        s += fw[_V4_G6_BASE + off_i] * v_i
+                if self._v4_need_g6:
+                    for off_i, v_i in enumerate(v4_vals):
+                        if v_i:
+                            s += fw[_V4_G6_BASE + off_i] * v_i
+            else:
+                v4_vals = []
             if self._v5_need_g7:
                 v5_vals = _compute_v5_g7_vals(
                     cand,
@@ -2017,6 +2329,25 @@ class ConstructionPolicy:
                 for off_i, v_i in enumerate(v5_vals):
                     if v_i:
                         s += fw[_V5_G7_BASE + off_i] * v_i
+            g8_vals_v6: tuple[float, ...] = ()
+            if g8_ctx_v6 is not None:
+                g8_vals_v6 = _compute_v6_g8_vals(
+                    g8_ctx_v6, cand, in_cks, rel_kinds_by_ck, rel_pairs_by_ck, op_counts, stage_ctx
+                )
+                for off_i, v_i in enumerate(g8_vals_v6):
+                    if v_i and self._v6_g8_flags[off_i]:
+                        s += fw[_V6_G8_BASE + off_i] * v_i
+            if self._v6_need_g9 and is_stage_b_v6:
+                g6_comp = v4_vals[4] if len(v4_vals) > 4 else 0.0
+                v3_pr = v3_vals[0] if g5_ctx is not None and len(v3_vals) > 0 else 0.0
+                in_aux_f = n_aux / 4.0 if n_base else 0.0
+                all_g_op = 1.0 if (in_oids and n_goal == len(in_oids)) else 0.0
+                c_norm = (min(3.0, spec.estimated_cost if spec else 1.0) / 3.0)
+                m_ov = g8_vals_v6[5] if len(g8_vals_v6) > 5 else 0.0
+                g9_vals_v6 = _compute_v6_g9_vals(is_stage_b_v6, g6_comp, v3_pr, in_aux_f, all_g_op, c_norm, m_ov)
+                for off_i, v_i in enumerate(g9_vals_v6):
+                    if v_i and self._v6_g9_flags[off_i]:
+                        s += fw[_V6_G9_BASE + off_i] * v_i
             out.append(s)
         return out
 
@@ -2220,6 +2551,12 @@ def validate_policy_artifact(art: dict[str, Any]) -> None:
     elif fschema == POLICY_FEATURE_SCHEMA_V5:
         if not fnames or len(set(fnames)) != len(fnames) or any(n not in V5_FEATURE_INDEX for n in fnames):
             raise PolicyLoadError("INCOMPATIBLE_FEATURE_SCHEMA", f"invalid V5 feature_names in {fschema}")
+        if art.get("operator_contract") != operator_contract_hash_v2():
+            raise PolicyLoadError("INCOMPATIBLE_OPERATOR_CONTRACT", f"{art.get('operator_contract')} != {operator_contract_hash_v2()}")
+        d = len(fnames)
+    elif fschema == POLICY_FEATURE_SCHEMA_V6:
+        if not fnames or len(set(fnames)) != len(fnames) or any(n not in V6_FEATURE_INDEX for n in fnames):
+            raise PolicyLoadError("INCOMPATIBLE_FEATURE_SCHEMA", f"invalid V6 feature_names in {fschema}")
         if art.get("operator_contract") != operator_contract_hash_v2():
             raise PolicyLoadError("INCOMPATIBLE_OPERATOR_CONTRACT", f"{art.get('operator_contract')} != {operator_contract_hash_v2()}")
         d = len(fnames)
@@ -2787,6 +3124,44 @@ def trained_policy_cache_identity() -> str:
 # ---------------------------------------------------------------------------------------------
 
 
+@dataclass(frozen=True)
+class ConfidenceSupportProfile:
+    """Offline-calibrated empirical support & Platt confidence parameters (zero future outcome leakage)."""
+
+    op_goal_counts: dict[str, int] = field(default_factory=dict)  # key "op|goal"
+    op_counts: dict[str, int] = field(default_factory=dict)
+    goal_counts: dict[str, int] = field(default_factory=dict)
+    stage_counts: dict[str, int] = field(default_factory=dict)
+    total_decisions: int = 0
+    support_min_pair_count: int = 1
+    platt_weights: tuple[float, float, float, float, float] = (0.0, 0.0, 0.0, 0.0, 0.0)
+    # Weights order: (bias, margin_norm, neg_entropy, top1_pair_ok, pair_ok_frac)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "op_goal_counts": dict(self.op_goal_counts),
+            "op_counts": dict(self.op_counts),
+            "goal_counts": dict(self.goal_counts),
+            "stage_counts": dict(self.stage_counts),
+            "total_decisions": int(self.total_decisions),
+            "support_min_pair_count": int(self.support_min_pair_count),
+            "platt_weights": list(self.platt_weights),
+        }
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> ConfidenceSupportProfile:
+        pw = tuple(float(x) for x in (data.get("platt_weights") or (0.0, 0.0, 0.0, 0.0, 0.0)))
+        return cls(
+            op_goal_counts={str(k): int(v) for k, v in (data.get("op_goal_counts") or {}).items()},
+            op_counts={str(k): int(v) for k, v in (data.get("op_counts") or {}).items()},
+            goal_counts={str(k): int(v) for k, v in (data.get("goal_counts") or {}).items()},
+            stage_counts={str(k): int(v) for k, v in (data.get("stage_counts") or {}).items()},
+            total_decisions=int(data.get("total_decisions") or 0),
+            support_min_pair_count=int(data.get("support_min_pair_count") or 1),
+            platt_weights=(pw + (0.0,) * 5)[:5],  # type: ignore[arg-type]
+        )
+
+
 @dataclass
 class PolicyGuide:
     """Turns policy scores into child-priority offsets: beta * (−log softmax). Fail-closed to M0."""
@@ -2843,6 +3218,20 @@ class PolicyGuide:
     feature_ms_total: float = 0.0
     inference_ms_total: float = 0.0
     fused_extract_and_score_ms_total: float = 0.0
+    # Opt-in confidence-aware selective guidance (default None preserves baseline behavior 100%)
+    confidence_mode: str | None = None  # None | "deterministic_rules" | "calibrated_benefit"
+    confidence_profile: ConfidenceSupportProfile | None = None
+    confidence_threshold: float = 0.55
+    confidence_min_margin: float = 0.04
+    confidence_min_pair_support: float = 0.25
+    confidence_abstain_stage_b: bool = False
+    confidence_abstain_on_m0_disagree_low_support: bool = True
+    confidence_decisions: int = 0
+    confidence_accepted: int = 0
+    confidence_abstained: int = 0
+    confidence_abstain_reasons: dict[str, int] = field(default_factory=dict)
+    confidence_ms_total: float = 0.0
+    confidence_score_type: str = "none"
     _state_topo_cache: dict[tuple[Any, ...], Any] = field(default_factory=dict, init=False, repr=False)
     _goal_target_cache: dict[tuple[Any, ...], Any] = field(default_factory=dict, init=False, repr=False)
 
@@ -2870,6 +3259,97 @@ class PolicyGuide:
     def is_v5_schema(self) -> bool:
         art = getattr(self.policy, "artifact", None)
         return isinstance(art, dict) and art.get("feature_schema") == POLICY_FEATURE_SCHEMA_V5
+
+    def is_v6_schema(self) -> bool:
+        art = getattr(self.policy, "artifact", None)
+        return isinstance(art, dict) and art.get("feature_schema") == POLICY_FEATURE_SCHEMA_V6
+
+    def evaluate_confidence(
+        self,
+        scores: list[float],
+        cands: list[dict[str, Any]],
+        goals: tuple[GoalSpec, ...],
+        *,
+        stage_ctx: Mapping[str, Any] | None = None,
+    ) -> tuple[bool, float, str, dict[str, Any]]:
+        """Pre-decision confidence evaluation separating score strength from domain support & risk."""
+        if not scores or not cands:
+            return False, 0.0, "empty_candidates", {}
+        if len(scores) < 2:
+            return False, 0.0, "single_candidate", {}
+        temp = max(1e-6, float(self.score_temperature))
+        sorted_idx = sorted(range(len(scores)), key=lambda i: float(scores[i]), reverse=True)
+        top1_i = sorted_idx[0]
+        top2_i = sorted_idx[1]
+        mx = float(scores[top1_i])
+        margin_raw = mx - float(scores[top2_i])
+        margin_norm = min(1.0, max(0.0, margin_raw / temp))
+
+        exps = [math.exp(max(-40.0, min(0.0, float(s) - mx))) for s in scores]
+        z_sum = max(1e-12, sum(exps))
+        probs = [e / z_sum for e in exps]
+        entropy = -sum(p * math.log(max(1e-12, p)) for p in probs) / max(1e-12, math.log(float(len(scores))))
+        entropy = min(1.0, max(0.0, entropy))
+        m0_disagree = 1.0 if top1_i != 0 else 0.0
+        is_stage_b = bool(stage_ctx and int(stage_ctx.get("solutions_found") or 0) >= 1)
+
+        prof = self.confidence_profile
+        min_cnt = int(prof.support_min_pair_count) if prof is not None else 1
+        top1_pair_ok = 1.0
+        pair_ok_frac = 1.0
+        all_goals_supported = 1.0
+        if prof is not None:
+            def _has_pair(cd: Mapping[str, Any]) -> bool:
+                op = str(cd.get("operator_id") or "")
+                gk = cd.get("goal_kind")
+                if isinstance(gk, str) and gk:
+                    return prof.op_goal_counts.get(f"{op}|{gk}", 0) >= min_cnt
+                return any(prof.op_goal_counts.get(f"{op}|{g.goal_kind}", 0) >= min_cnt for g in goals)
+
+            top1_pair_ok = 1.0 if _has_pair(cands[top1_i]) else 0.0
+            pair_ok_frac = sum(1 for c in cands if _has_pair(c)) / float(len(cands))
+            if prof.goal_counts and goals:
+                all_goals_supported = 1.0 if all(prof.goal_counts.get(g.goal_kind, 0) >= min_cnt for g in goals) else 0.0
+
+        signals = {
+            "score_margin_norm": round(margin_norm, 4),
+            "normalized_entropy": round(entropy, 4),
+            "top1_pair_supported": bool(top1_pair_ok >= 1.0),
+            "pair_support_frac": round(pair_ok_frac, 4),
+            "all_goals_supported": bool(all_goals_supported >= 1.0),
+            "m0_top1_disagreement": bool(m0_disagree >= 1.0),
+            "is_stage_b": is_stage_b,
+        }
+        if self.confidence_abstain_stage_b and is_stage_b:
+            return False, 0.0, "stage_b_abstain", signals
+
+        if str(self.confidence_mode) == "calibrated_benefit" and prof is not None and any(x != 0.0 for x in prof.platt_weights):
+            self.confidence_score_type = "calibrated_probability"
+            b0, w_m, w_e, w_t1, w_pf = prof.platt_weights
+            logit = b0 + w_m * margin_norm + w_e * (1.0 - entropy) + w_t1 * top1_pair_ok + w_pf * pair_ok_frac
+            logit = max(-30.0, min(30.0, logit))
+            conf_score = 1.0 / (1.0 + math.exp(-logit))
+            if margin_norm < self.confidence_min_margin:
+                return False, conf_score, "low_margin", signals
+            if self.confidence_abstain_on_m0_disagree_low_support and m0_disagree >= 1.0 and top1_pair_ok < 1.0:
+                return False, conf_score, "unsupported_top1_disagreement", signals
+            if pair_ok_frac < self.confidence_min_pair_support:
+                return False, conf_score, "low_pair_support", signals
+            if conf_score < self.confidence_threshold:
+                return False, conf_score, "below_calibrated_threshold", signals
+            return True, conf_score, "accepted", signals
+
+        self.confidence_score_type = "heuristic_confidence_score"
+        heur = 0.35 * top1_pair_ok + 0.25 * pair_ok_frac + 0.20 * all_goals_supported + 0.15 * min(1.0, margin_norm / 0.25) + 0.05 * (1.0 - entropy)
+        if margin_norm < self.confidence_min_margin:
+            return False, heur, "low_margin", signals
+        if self.confidence_abstain_on_m0_disagree_low_support and m0_disagree >= 1.0 and top1_pair_ok < 1.0:
+            return False, heur, "unsupported_top1_disagreement", signals
+        if pair_ok_frac < self.confidence_min_pair_support:
+            return False, heur, "low_pair_support", signals
+        if heur < self.confidence_threshold:
+            return False, heur, "below_heuristic_threshold", signals
+        return True, heur, "accepted", signals
 
     def check_v1_domain_compatible(self, cands: list[dict[str, Any]], goals: tuple[GoalSpec, ...]) -> bool:
         art = getattr(self.policy, "artifact", None)
@@ -2968,12 +3448,16 @@ class PolicyGuide:
             self._invalid_domain_metadata = True
             return None
         full_dim = (
-            V5_FEATURE_DIM
-            if schema == POLICY_FEATURE_SCHEMA_V5
+            V6_FEATURE_DIM
+            if schema == POLICY_FEATURE_SCHEMA_V6
             else (
-                V4_FEATURE_DIM
-                if schema == POLICY_FEATURE_SCHEMA_V4
-                else (V3_FEATURE_DIM if schema == POLICY_FEATURE_SCHEMA_V3 else V2_FEATURE_DIM)
+                V5_FEATURE_DIM
+                if schema == POLICY_FEATURE_SCHEMA_V5
+                else (
+                    V4_FEATURE_DIM
+                    if schema == POLICY_FEATURE_SCHEMA_V4
+                    else (V3_FEATURE_DIM if schema == POLICY_FEATURE_SCHEMA_V3 else V2_FEATURE_DIM)
+                )
             )
         )
         active_indices: set[int] | None = None
@@ -3188,7 +3672,21 @@ class PolicyGuide:
                 self.inference_ms_total += dt_fast
             else:
                 tf = time.perf_counter()
-                if self.is_v5_schema():
+                if self.is_v6_schema():
+                    cols = getattr(self.policy, "_v2_cols", None) or None
+                    feats = candidate_features_v6_batch(
+                        state,
+                        chart_metric,
+                        goals,
+                        unmet_goals,
+                        score_cands,
+                        state_heuristic=state_heuristic,
+                        goal_op_cache=goal_op_cache,
+                        n_siblings=n_siblings,
+                        active_cols=cols,
+                        stage_ctx=stage_ctx,
+                    )
+                elif self.is_v5_schema():
                     cols = getattr(self.policy, "_v2_cols", None) or None
                     feats = candidate_features_v5_batch(
                         state,
@@ -3256,6 +3754,21 @@ class PolicyGuide:
                 ti = time.perf_counter()
                 scores = self.policy.score(feats)
                 self.inference_ms_total += (time.perf_counter() - ti) * 1000.0
+            abstained = False
+            if self.confidence_mode is not None and in_domain_indices is None:
+                tc0 = time.perf_counter()
+                allow, _c_score, c_reason, _csig = self.evaluate_confidence(scores, cands, goals, stage_ctx=stage_ctx)
+                dt_conf = (time.perf_counter() - tc0) * 1000.0
+                self.confidence_ms_total += dt_conf
+                self.confidence_decisions += 1
+                if not allow:
+                    abstained = True
+                    self.confidence_abstained += 1
+                    self.confidence_abstain_reasons[c_reason] = self.confidence_abstain_reasons.get(c_reason, 0) + 1
+                    is_sb = bool(stage_ctx and int(stage_ctx.get("solutions_found") or 0) >= 1)
+                    self.record_skip(f"conf_abstain:{c_reason}", dt_conf, stage_b=is_sb)
+                    return None
+                self.confidence_accepted += 1
             if in_domain_indices is not None:
                 if not isinstance(scores, list) or len(scores) != len(in_domain_indices):
                     raise PolicyLoadError("UNKNOWN_ACTION_IDS", "score vector does not align with in-domain candidate subset")
@@ -3277,7 +3790,8 @@ class PolicyGuide:
         finally:
             ms = (time.perf_counter() - t0) * 1000.0
             self.total_ms += ms
-            self.calls += 1
+            if not locals().get("abstained", False):
+                self.calls += 1
         if ms > self.max_call_ms:
             self.disabled_reason = "POLICY_TIMEOUT"
             return None
@@ -3326,6 +3840,15 @@ class PolicyGuide:
             "feature_ms_total": round(self.feature_ms_total, 3),
             "inference_ms_total": round(self.inference_ms_total, 3),
             "fused_extract_and_score_ms_total": round(self.fused_extract_and_score_ms_total, 3),
+            **({
+                "confidence_mode": self.confidence_mode,
+                "confidence_score_type": self.confidence_score_type,
+                "confidence_decisions": self.confidence_decisions,
+                "confidence_accepted": self.confidence_accepted,
+                "confidence_abstained": self.confidence_abstained,
+                "confidence_abstain_reasons": dict(self.confidence_abstain_reasons),
+                "confidence_ms_total": round(self.confidence_ms_total, 3),
+            } if self.confidence_mode is not None else {}),
         }
 
 

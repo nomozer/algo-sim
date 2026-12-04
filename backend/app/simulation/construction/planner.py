@@ -3222,9 +3222,10 @@ class DynamicConstructionPlanner:
                 or getattr(active_guide, "calibrated_adaptive_gate", False)
             )
             v5_stage_ctx: dict[str, Any] | None = None
-            if guiding and cands and getattr(active_guide, "is_v5_schema", lambda: False)():
+            if guiding and cands and (getattr(active_guide, "is_v5_schema", lambda: False)() or getattr(active_guide, "is_v6_schema", lambda: False)() or getattr(active_guide, "confidence_mode", None) is not None):
                 acc_ops: dict[str, int] = {}
                 acc_fams: frozenset[str] = frozenset()
+                acc_aux_cks: frozenset[str] = frozenset()
                 if collected_solutions:
                     from .presentation_adapter import _method_theorem_family
 
@@ -3233,6 +3234,12 @@ class DynamicConstructionPlanner:
                             op_id_s = str(raw_op).split("(", 1)[0]
                             acc_ops[op_id_s] = acc_ops.get(op_id_s, 0) + 1
                     acc_fams = frozenset(_method_theorem_family(it_sol[1]) for it_sol in collected_solutions)
+                    acc_aux_cks = frozenset(
+                        o.canonical_geom_key
+                        for it_sol in collected_solutions
+                        for o in it_sol[1].objects.values()
+                        if o.origin == "AUXILIARY_CONSTRUCTION"
+                    )
                 v5_stage_ctx = {
                     "solutions_found": len(collected_solutions),
                     "max_plans": int(cfg.max_plans),
@@ -3240,6 +3247,7 @@ class DynamicConstructionPlanner:
                     "max_expanded_states": int(cfg.max_expanded_states),
                     "accepted_op_counts": acc_ops,
                     "accepted_method_families": acc_fams,
+                    "accepted_aux_keys": acc_aux_cks,
                 }
             if (guiding or experience is not None) and cands and not post_filter_mode:  # no feature work once guidance is off
                 if experience is not None:
@@ -3326,11 +3334,25 @@ class DynamicConstructionPlanner:
                         candidate_features_v3_batch,
                         candidate_features_v4_batch,
                         candidate_features_v5_batch,
+                        candidate_features_v6_batch,
                     )
 
                     t_pf = time.perf_counter() if cfg.enable_phase_profiling else 0.0
                     h_cur = _compute_heuristic(cur, goals)
-                    if getattr(active_guide, "is_v5_schema", lambda: False)():
+                    if getattr(active_guide, "is_v6_schema", lambda: False)():
+                        cols = getattr(active_guide.policy, "_v2_cols", None) or None
+                        feats = candidate_features_v6_batch(
+                            cur,
+                            frame.chart_metric,
+                            goals,
+                            unmet_goals,
+                            cands,
+                            state_heuristic=h_cur,
+                            goal_op_cache=goal_op_cache,
+                            active_cols=cols,
+                            stage_ctx=v5_stage_ctx,
+                        )
+                    elif getattr(active_guide, "is_v5_schema", lambda: False)():
                         cols = getattr(active_guide.policy, "_v2_cols", None) or None
                         feats = candidate_features_v5_batch(
                             cur,

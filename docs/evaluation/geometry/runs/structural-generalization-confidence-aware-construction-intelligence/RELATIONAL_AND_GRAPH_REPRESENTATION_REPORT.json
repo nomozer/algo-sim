@@ -1,0 +1,35 @@
+{
+  "schema_version": "sgcci-representation-and-invariance/1",
+  "generated_at_utc": "2026-12-04T06:12:48.517423+00:00",
+  "rel98_weight_audit": {
+    "total_features": 98,
+    "nonzero_weights": 55,
+    "zero_weights": 43,
+    "state_only_constant_features_count": 6,
+    "nonzero_state_only_constant_features": [],
+    "mathematical_note": "State-only constants cancel identically inside delta s(a,b) = w^T(phi(s,a)-phi(s,b)) within any single state and softmax offsets."
+  },
+  "stage_interaction_intervention": {
+    "states_with_2plus_cands_tested": 73,
+    "g9_probe_top1_rank_flips_stage_a_to_b": 7,
+    "verdict": "OBJECTIVE_CONDITIONING_GAIN_VERIFIED"
+  },
+  "v6_schema_dimensions": {
+    "full": 175,
+    "compact_relational": 107,
+    "g8_graph": 8,
+    "g9_stage_interactions": 6
+  },
+  "invariance_and_leakage_audit": {
+    "states_audited": 130,
+    "pre_execution_leak_count": 0,
+    "max_fast_linear_parity_abs_diff": 8.881784197001252e-16,
+    "max_permutation_abs_diff": 0.0,
+    "max_object_id_perturbation_abs_diff": 0.0,
+    "max_rigid_translation_abs_diff": 0.0,
+    "max_rigid_rotate_z90_abs_diff": 0.0,
+    "max_scale_k3_abs_diff": 0.0,
+    "max_vertex_rename_abs_diff": 0.0,
+    "f5_all_invariances_passed": true
+  }
+}
