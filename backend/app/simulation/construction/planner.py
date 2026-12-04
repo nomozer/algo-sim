@@ -97,6 +97,7 @@ class SearchBudget:
     enable_dependency_aware_heuristic: bool = False
     enable_lazy_pending_closure: bool = False
     enable_method_novelty_continuation: bool = False
+    enable_certified_early_rejection: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         out = {
@@ -126,6 +127,7 @@ class SearchBudget:
             "enable_dependency_aware_heuristic",
             "enable_lazy_pending_closure",
             "enable_method_novelty_continuation",
+            "enable_certified_early_rejection",
         ):
             if getattr(self, k) != getattr(legacy, k):
                 out[k] = getattr(self, k)
@@ -880,6 +882,114 @@ def _verify_deferred_pending_consistency(
             return False, last_code or "DEGENERATE_CONSTRUCTION", last_detail or "Deferred pending construction failed verification."
     if scratch.pending:
         return False, last_code or "MISSING_PRECONDITION", last_detail or "Deferred pending constructions did not converge."
+    return True, None, None
+
+
+def _partition_given_only_deferred_pending(
+    init_state: PlannerSearchState,
+    deferred_pending: tuple[Any, ...],
+) -> tuple[tuple[Any, ...], tuple[Any, ...]]:
+    """Partition deferred pending constructions into `(given_only, search_dependent)` by transitive reachability."""
+    if not deferred_pending:
+        return (), ()
+    available: set[str] = set(init_state.objects.keys()) | set(getattr(init_state, "label_aliases", {}).keys())
+    given_ids: set[str] = set()
+    changed = True
+    while changed:
+        changed = False
+        for dp in deferred_pending:
+            rid = getattr(dp, "req_id", None)
+            if rid in given_ids:
+                continue
+            in_refs = getattr(dp, "input_refs", {}) or {}
+            tokens: list[str] = []
+            for rv in in_refs.values():
+                if isinstance(rv, str):
+                    tokens.append(rv)
+                elif isinstance(rv, (list, tuple)):
+                    tokens.extend(x for x in rv if isinstance(x, str))
+            if all((tok in available or init_state.resolve_alias(tok) in available) for tok in tokens):
+                given_ids.add(rid)
+                out_lbl = str(getattr(dp, "output_label", "") or "").strip()
+                if out_lbl:
+                    available.add(out_lbl)
+                changed = True
+    given_only = tuple(dp for dp in deferred_pending if getattr(dp, "req_id", None) in given_ids)
+    search_dep = tuple(dp for dp in deferred_pending if getattr(dp, "req_id", None) not in given_ids)
+    return given_only, search_dep
+
+
+def _certify_depth0_algebraic_impossibility(
+    init_state: PlannerSearchState,
+    frame: InitialGeometryFrame,
+    goals: tuple[GoalSpec, ...],
+    deferred_pending: tuple[Any, ...],
+    *,
+    op_cache: dict[Any, Any] | None = None,
+) -> tuple[bool, str | None, str | None]:
+    """Fail-closed depth-0 algebraic impossibility check with strictly zero heuristic guessing."""
+    given_only_def, _ = _partition_given_only_deferred_pending(init_state, deferred_pending)
+    if given_only_def:
+        def_ok, def_code, def_detail = _verify_deferred_pending_consistency(
+            init_state,
+            frame,
+            given_only_def,
+            op_cache=op_cache,
+        )
+        if not def_ok and def_code and def_code != "MISSING_PRECONDITION":
+            return False, def_code, def_detail or "Given-only deferred pending premise is algebraically contradictory."
+
+    if (
+        frame.polyhedron is not None
+        and not frame.pending_constructions
+        and not frame.spheres
+        and "solid_main" in init_state.objects
+    ):
+        need_circum = any(
+            str(g.goal_kind) in ("circumscribed_sphere_radius", "circumscribed_sphere_surface_area", "circumscribed_sphere_volume")
+            or (
+                str(g.goal_kind) in ("sphere_plane_section_radius", "sphere_plane_section_area", "sphere_plane_section_circumference", "construct_sphere_plane_circle", "sphere_plane_tangent_point")
+                and str((g.operands or {}).get("sphere_kind") or "") == "circumscribed"
+            )
+            for g in goals
+        )
+        if need_circum and len(frame.polyhedron.vertices) >= 4:
+            from app.simulation.geometry import curved as CG
+
+            try:
+                with M.using(frame.chart_metric):
+                    CG.circumscribed_sphere(frame.polyhedron.vertices)
+            except (E.GeometryError, VerificationError) as exc:
+                ecode = getattr(exc, "code", None)
+                if ecode in ("NO_CIRCUMSCRIBED_SPHERE", "DEGENERATE_SOLID", "NON_POSITIVE_DIMENSION"):
+                    return False, str(ecode), str(exc)
+            except Exception:
+                pass
+
+        need_inscribed = any(
+            str(g.goal_kind) in ("inscribed_sphere_radius", "inscribed_sphere_surface_area", "inscribed_sphere_volume")
+            or (
+                str(g.goal_kind) in ("sphere_plane_section_radius", "sphere_plane_section_area", "sphere_plane_section_circumference", "construct_sphere_plane_circle", "sphere_plane_tangent_point")
+                and str((g.operands or {}).get("sphere_kind") or "") == "inscribed"
+            )
+            for g in goals
+        )
+        if need_inscribed:
+            try:
+                with M.using(frame.chart_metric):
+                    execute_operator(
+                        "op.inscribed_sphere_polyhedron",
+                        {"solid": init_state.objects["solid_main"].exact_value},
+                        {},
+                        frame.chart_metric,
+                    )
+            except (VerificationError, E.GeometryError) as exc:
+                ecode = getattr(exc, "code", None)
+                if ecode in ("NO_INSCRIBED_SPHERE", "DEGENERATE_SOLID", "NON_POSITIVE_DIMENSION"):
+                    return False, str(ecode), str(exc)
+            except Exception:
+                pass
+
     return True, None, None
 
 
@@ -2562,6 +2672,7 @@ class DynamicConstructionPlanner:
         rejection_reasons: list[str] = []
         goal_domain_exceeded_detail: str | None = None
         step_domain_exceeded_detail: str | None = None
+        certified_early_rejection = False
         visited_sigs: dict[str, int] = {}
         advisory_telemetry: dict[str, Any] = {"advisor_used": False, "fallback_used": False}
 
@@ -2617,8 +2728,9 @@ class DynamicConstructionPlanner:
                 **({"policy_guidance": policy_guide.telemetry()} if policy_guide is not None else {}),
                 **({"resource_guard": "structural", "structural_counters": dict(guard_stats)} if structural_guard else {}),
                 **({"operator_cache": {"hits": op_cache.get("__hits__", 0), "misses": op_cache.get("__misses__", 0)}} if op_cache is not None else {}),
-                **({"verification_cache": {"hits": ver_cache.hits, "misses": ver_cache.misses}} if ver_cache is not None else {}),
+                **({"verification_cache": {"hits": ver_cache.hits, "misses": ver_cache.misses, "evictions": ver_cache.evictions, "entries": len(ver_cache.entries), "max_entries": ver_cache.max_entries}} if ver_cache is not None else {}),
                 **({"duplicate_plan_verifications_skipped": dup_verify_skipped} if cfg.skip_duplicate_plan_verification else {}),
+                **({"certified_early_rejection": True} if certified_early_rejection else {}),
                 **(
                     {
                         "phase_profile": {
@@ -2762,6 +2874,20 @@ class DynamicConstructionPlanner:
             goal_op_cache = {}
         last_reject_code: str | None = None
         last_reject_detail: str | None = None
+
+        if cfg.enable_certified_early_rejection and resume_checkpoint is None:
+            cert_ok, cert_code, cert_detail = _certify_depth0_algebraic_impossibility(
+                init_state,
+                frame,
+                goals,
+                deferred_pending,
+                op_cache=op_cache,
+            )
+            if not cert_ok and cert_code is not None:
+                certified_early_rejection = True
+                last_reject_code = cert_code
+                last_reject_detail = cert_detail
+                frontier.clear()
 
         while frontier:
             now = time.perf_counter()

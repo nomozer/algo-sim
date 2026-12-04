@@ -2910,6 +2910,17 @@ SEARCH_ENGINES: dict[str, dict[str, Any]] = {
         "preserve_multigoal_focus_across_plans": True,
         "enable_lazy_pending_closure": True,
     },
+    "optimized-deep-prereq-certified": {
+        "resource_guard": "structural",
+        "reuse_operator_results": True,
+        "enable_prerequisite_intelligence": True,
+        "enable_advanced_compositions": True,
+        "enable_dependency_aware_heuristic": True,
+        "enable_multigoal_prereq_sharing": True,
+        "preserve_multigoal_focus_across_plans": True,
+        "enable_lazy_pending_closure": True,
+        "enable_certified_early_rejection": True,
+    },
     "optimized-s2-deep-prereq": {
         "resource_guard": "structural",
         "reuse_operator_results": True,
@@ -2984,6 +2995,28 @@ def select_objective_aware_m0_engine(
     return "optimized"
 
 
+def select_adaptive_m0_engine_v2(
+    frame: Any,
+    goal_specs: tuple[GoalSpec, ...] | list[GoalSpec],
+    *,
+    max_plans: int = 3,
+) -> str:
+    """Adaptive M0 selector v2: activates certified depth-0 early rejection on pending/sphere/deep workloads."""
+    base = select_objective_aware_m0_engine(frame, goal_specs, max_plans=max_plans)
+    if base == "optimized-deep-prereq":
+        return "optimized-deep-prereq-certified"
+    goals = tuple(goal_specs)
+    pending = tuple(getattr(frame, "pending_constructions", ()) or ())
+    if pending:
+        return "optimized-deep-prereq-certified"
+    for g in goals:
+        gk = str(getattr(g, "goal_kind", "") or "")
+        sk = str((getattr(g, "operands", None) or {}).get("sphere_kind") or "")
+        if gk.startswith(("circumscribed_sphere_", "inscribed_sphere_")) or sk in ("circumscribed", "inscribed"):
+            return "optimized-deep-prereq-certified"
+    return base
+
+
 def _apply_search_engine_env(plan_kwargs: dict[str, Any]) -> str:
     """Apply `AXO_CONSTRUCTION_SEARCH_ENGINE` (default `optimized`; an unknown value also gets the default) to this
     request's budget. Only the engine flags change; depth/expansion/wall-clock bounds are the caller's."""
@@ -3010,6 +3043,8 @@ _ENGINE_RESET = {
     "enable_advanced_compositions": False,
     "enable_dependency_aware_heuristic": False,
     "enable_lazy_pending_closure": False,
+    "enable_method_novelty_continuation": False,
+    "enable_certified_early_rejection": False,
 }
 
 

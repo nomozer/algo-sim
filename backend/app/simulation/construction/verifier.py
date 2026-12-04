@@ -7,6 +7,7 @@ floating-point proof shortcuts, zero `eval`, and strict degeneracy/causality che
 """
 from __future__ import annotations
 
+import copy
 from dataclasses import dataclass, field
 from fractions import Fraction
 import hashlib
@@ -125,26 +126,38 @@ def proof_frame_fingerprint(proof_graph: ConstructionProofGraph, chart_metric: M
 
 @dataclass
 class VerificationReplayCache:
-    """Ephemeral per-search cache for verified L2 node algebraic operator replay ONLY.
+    """Bounded ephemeral per-search cache for verified L2 node algebraic operator replay ONLY.
 
     Never shared across requests or frames. Never caches failed nodes, L0/L1 DAG structural checks,
-    L3 goal evaluations, or L4 Scene3D verification.
+    L3 goal evaluations, or L4 Scene3D verification. Enforces FIFO eviction at `max_entries` and
+    deep-copy snapshot isolation on put/get.
     """
 
+    max_entries: int = 2048
     entries: dict[tuple[Any, ...], dict[str, Any]] = field(default_factory=dict)
     hits: int = 0
     misses: int = 0
+    evictions: int = 0
+
+    def clear(self) -> None:
+        self.entries.clear()
 
     def get(self, key: tuple[Any, ...]) -> dict[str, Any] | None:
         hit = self.entries.get(key)
         if hit is not None:
             self.hits += 1
-            return hit
+            return copy.deepcopy(hit)
         self.misses += 1
         return None
 
     def put(self, key: tuple[Any, ...], re_res: dict[str, Any]) -> None:
-        self.entries[key] = re_res
+        if self.max_entries <= 0:
+            return
+        if key not in self.entries and len(self.entries) >= self.max_entries:
+            oldest_key = next(iter(self.entries))
+            del self.entries[oldest_key]
+            self.evictions += 1
+        self.entries[key] = copy.deepcopy(re_res)
 
 
 @dataclass(frozen=True)
@@ -629,6 +642,8 @@ def verify_full_proof_and_scene(
                 from_cache = False
                 if replay_cache is not None:
                     node_cache_key = (
+                        ver_id,
+                        R.MAX_RADICAND,
                         frame_fp,
                         op_id,
                         tuple(
@@ -636,6 +651,8 @@ def verify_full_proof_and_scene(
                                 slot,
                                 verified_objects[oid].canonical_geom_key,
                                 _canon_exact_fingerprint(verified_objects[oid].exact_value),
+                                verified_objects[oid].origin,
+                                verified_objects[oid].supporting_node_id is not None,
                             )
                             for slot, oid in sorted(input_map.items())
                         ),
