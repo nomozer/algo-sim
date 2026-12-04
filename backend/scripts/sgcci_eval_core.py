@@ -268,9 +268,8 @@ def evaluate_case_sgcci(
     check_scene3d: bool = True,
     measure_diversity: bool = True,
     share_deadline: bool = True,
-    replay_cache: VerificationReplayCache | None = None,
+    reuse_verified_proof_fragments: bool | None = None,
     measure_serialization: bool = True,
-    record_m0_top1_disagreement: bool = False,
 ) -> dict[str, Any]:
     """Execute one problem cleanly with disaggregated 9-boundary timers and uncached independent replay."""
     eng = engine_selector(frame, goal_specs) if callable(engine_selector) else str(engine_selector)
@@ -284,6 +283,8 @@ def evaluate_case_sgcci(
         **P.SEARCH_ENGINES[eng],
         **(budget_overrides or {}),
     }
+    if reuse_verified_proof_fragments is not None:
+        b_kw["reuse_verified_proof_fragments"] = bool(reuse_verified_proof_fragments)
     budget = SearchBudget(**b_kw)
     guide = policy_guide_factory(frame, goal_specs, max_plans) if policy_guide_factory is not None else None
 
@@ -296,10 +297,9 @@ def evaluate_case_sgcci(
             frame=frame,
             goal_specs=goal_specs,
             budget=budget,
-            replay_cache=replay_cache,
         )
     else:
-        res = planner.plan(frame=frame, goal_specs=goal_specs, budget=budget, replay_cache=replay_cache)
+        res = planner.plan(frame=frame, goal_specs=goal_specs, budget=budget)
     search_wall_ms = (time.perf_counter() - t0) * 1000.0
 
     # Complete construction bundle = presentation + Scene3D + JSON serialization (distinct from search_wall_ms & replay!)
