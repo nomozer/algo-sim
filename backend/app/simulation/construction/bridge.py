@@ -21,6 +21,12 @@ from .state import (
 
 
 
+def _prov_sort_key(item: Any) -> Any:
+    if isinstance(item, str):
+        return (0, item)
+    return (1, tuple(_prov_sort_key(x) for x in item))
+
+
 _BRIDGE_BENIGN_TAIL_RE = re.compile(
     r"\b(?:không|chưa|đừng|chớ)\s+cần\s+(?:tính(?:\s+toán)?|tìm|giải|chứng\s+minh)\b",
     re.IGNORECASE | re.UNICODE,
@@ -493,18 +499,24 @@ def bridge_verified_facts_to_construction_input(
         p = next((pc for pc in reversed(pending) if pc.output_label == lbl), None)
         if p is None:
             return ["label", lbl]
+        def _ep_prov(x: str) -> Any:
+            if x in solid_verts or x in nxt_seen:
+                return x
+            if next((pc for pc in reversed(pending) if pc.output_label == x), None) is None:
+                return x
+            return _point_provenance(x, nxt_seen)
         op = p.operator_id
         ir = p.input_refs
         if op == "op.midpoint_segment":
-            return ["midpoint", sorted([str(ir["a"]), str(ir["b"])])]
+            return ["midpoint", sorted([_ep_prov(str(ir["a"])), _ep_prov(str(ir["b"]))], key=_prov_sort_key)]
         if op == "op.divide_segment_ratio":
-            return ["divide_segment", str(ir["a"]), str(ir["b"]), str(p.params.get("ratio", "1/2"))]
+            return ["divide_segment", _ep_prov(str(ir["a"])), _ep_prov(str(ir["b"])), str(p.params.get("ratio", "1/2"))]
         if op == "op.triangle_centroid":
-            return ["centroid", sorted([str(ir["a"]), str(ir["b"]), str(ir["c"])])]
+            return ["centroid", sorted([_ep_prov(str(ir["a"])), _ep_prov(str(ir["b"])), _ep_prov(str(ir["c"]))], key=_prov_sort_key)]
         if op == "op.triangle_orthocenter":
-            return ["orthocenter", sorted([str(ir["a"]), str(ir["b"]), str(ir["c"])])]
+            return ["orthocenter", sorted([_ep_prov(str(ir["a"])), _ep_prov(str(ir["b"])), _ep_prov(str(ir["c"]))], key=_prov_sort_key)]
         if op == "op.triangle_circumcenter":
-            return ["circumcenter", sorted([str(ir["a"]), str(ir["b"]), str(ir["c"])])]
+            return ["circumcenter", sorted([_ep_prov(str(ir["a"])), _ep_prov(str(ir["b"])), _ep_prov(str(ir["c"]))], key=_prov_sort_key)]
         if op == "op.point_reflection":
             return ["reflection", _point_provenance(str(ir["point"]), nxt_seen), _point_provenance(str(ir["center"]), nxt_seen)]
         if op == "op.project_point_to_line":
@@ -702,7 +714,11 @@ def bridge_verified_facts_to_construction_input(
                     elif qty == "length" and len(pb) == 1:
                         goal_specs.append(GoalSpec("segment_length", {"a": desc_lbl, "b": pb[0]}, goal_lu))
                     elif qty == "area" and len(pb) >= 2:
-                        goal_specs.append(GoalSpec("polygon_area", {"points": [desc_lbl, *pb]}, goal_lu))
+                        pts = [desc_lbl, *pb]
+                        poly_ops: dict[str, Any] = {"points": pts}
+                        if any(p not in solid_verts for p in pts):
+                            poly_ops["point_provenances"] = [_point_provenance(p) for p in pts]
+                        goal_specs.append(GoalSpec("polygon_area", poly_ops, goal_lu))
                     else:
                         goal_specs.append(_fact_to_goal(f, solid_spec, point_distance_semantics=point_distance_semantics, length_unit=goal_lu))
                 else:
@@ -734,7 +750,10 @@ def bridge_verified_facts_to_construction_input(
                 elif mode == "area" and len(gt.get("polygon") or ()) >= 3:
                     poly = [_emit_described_term(x) for x in gt["polygon"]]
                     if all(poly):
-                        goal_specs.append(GoalSpec("polygon_area", {"points": poly}, goal_lu))
+                        poly_ops: dict[str, Any] = {"points": poly}
+                        if any(p not in solid_verts for p in poly):
+                            poly_ops["point_provenances"] = [_point_provenance(p) for p in poly]
+                        goal_specs.append(GoalSpec("polygon_area", poly_ops, goal_lu))
                         continue
                 goal_specs.append(_fact_to_goal(f, solid_spec, point_distance_semantics=point_distance_semantics, length_unit=goal_lu))
             else:
@@ -812,6 +831,10 @@ def bridge_verified_facts_to_construction_input(
                     ask_pl = (matched_ask.get("args") or {}).get("plane")
                     if gs.goal_kind == "distance_point_plane" and isinstance(ask_pl, list) and len(ask_pl) >= 3 and set(ask_pl) <= set(gs.operands.get("plane") or ()):
                         gs = GoalSpec("distance_point_plane", {"point": gs.operands["point"], "plane": list(ask_pl)}, gs.length_unit)
+                if gs.goal_kind == "polygon_area":
+                    poly = list(gs.operands.get("points") or ())
+                    if poly and any(p not in solid_verts for p in poly) and "point_provenances" not in gs.operands:
+                        gs = GoalSpec("polygon_area", {**gs.operands, "point_provenances": [_point_provenance(p) for p in poly]}, gs.length_unit)
                 goal_specs.append(gs)
             continue
         if kind == "unsupported" and role == "question":
@@ -975,6 +998,35 @@ def bridge_verified_facts_to_construction_input(
             pa, pb = list(f.get("points_a") or ()), list(f.get("points_b") or ())
             if len(pa) >= 3 and len(pb) >= 3:
                 goal_specs.append(GoalSpec("construct_intersection_line", {"plane1": pa, "plane2": pb}, goal_lu))
+
+    if not goal_specs and primary_is_curved and curved_section_info and not ask_calls:
+        for sec_id, sinfo in curved_section_info.items():
+            if sinfo.get("is_axial_solid"):
+                goal_specs.append(
+                    GoalSpec(
+                        "construct_curved_section",
+                        {
+                            "curved_solid": "csolid_main",
+                            "plane": sinfo["plane_id"],
+                            "section_id": sec_id,
+                            "section_kind": sinfo["kind"],
+                        },
+                        goal_lu,
+                    )
+                )
+            else:
+                goal_specs.append(
+                    GoalSpec(
+                        "construct_sphere_plane_circle",
+                        {
+                            "sphere": "sph_main",
+                            "plane": sinfo["plane_id"],
+                            "section_id": sec_id,
+                            "section_kind": sinfo["kind"],
+                        },
+                        goal_lu,
+                    )
+                )
 
     if not goal_specs:
         return VerifiedBridgeOutcome(VERIFIED_INPUT_BRIDGE_VERSION, False, "REFUSED", "MISSING_GOAL", "No supported question fact found.", None, None, (), tuple(kh.calls))

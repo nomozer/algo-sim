@@ -1,0 +1,5753 @@
+{
+  "schema_version": "cicesq-ss1-phase6-62-served/1",
+  "source_ss1_phase6_commit": "cfd1b19bd41dce3f21cef7b534b0f5889118a2c4",
+  "count": 62,
+  "records": [
+    {
+      "case_id": "ENT_PYRAMID",
+      "family": "phase3_baseline_51",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "b22a40374051fbccb4c1c70fb0d6b3d06d34278d99cec43970d66aff9e13c9e3",
+      "problem_text": "Cho hình chóp S.ABC có đáy ABC là tam giác đều cạnh a, SA vuông góc với (ABC) và SA = 2a. Tính thể tích khối chóp S.ABC.",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình chóp S.ABC có đáy ABC là tam giác đều cạnh a, SA vuông góc với (ABC) và SA = 2a. Tính thể tích khối chóp S.ABC.",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "S.ABC",
+            "quote": "Cho hình chóp S.ABC"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "regular_polygon",
+            "args": {
+              "vertices": [
+                "A",
+                "B",
+                "C"
+              ],
+              "side": "a"
+            },
+            "quote": "đáy ABC là tam giác đều cạnh a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "S",
+                "A"
+              ],
+              "plane": [
+                "A",
+                "B",
+                "C"
+              ]
+            },
+            "quote": "SA vuông góc với (ABC)",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "S",
+                "A"
+              ],
+              "value": "2a"
+            },
+            "quote": "SA = 2a",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình chóp S.ABC"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "volume",
+            "target": {
+              "solid_id": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Tính thể tích khối chóp S.ABC"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "ENT_REGULAR_PYRAMID",
+      "family": "phase3_baseline_51",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "aa93afda3f29fbc37fc7b2ede0bb91e61e01547e4d548438f0267d717aada8cd",
+      "problem_text": "Cho hình chóp tứ giác đều S.ABCD có cạnh đáy bằng 2a và cạnh bên bằng 3a. Tính thể tích khối chóp S.ABCD.",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình chóp tứ giác đều S.ABCD có cạnh đáy bằng 2a và cạnh bên bằng 3a. Tính thể tích khối chóp S.ABCD.",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "S.ABCD",
+            "quote": "Cho hình chóp tứ giác đều S.ABCD"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "regular_pyramid",
+            "args": {
+              "apex": "S",
+              "base": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ]
+            },
+            "quote": "Cho hình chóp tứ giác đều S.ABCD",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "regular_polygon",
+            "args": {
+              "vertices": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "side": "2a"
+            },
+            "quote": "Cho hình chóp tứ giác đều S.ABCD có cạnh đáy bằng 2a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "S",
+                "A"
+              ],
+              "value": "3a"
+            },
+            "quote": "cạnh bên bằng 3a",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình chóp tứ giác đều S.ABCD"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "volume",
+            "target": {
+              "solid_id": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Tính thể tích khối chóp S.ABCD"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "ENT_TETRAHEDRON",
+      "family": "phase3_baseline_51",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "086e784708aa7a62bb748fbfbd3b983d011facdd47662965ac9093fd6f8ce3ca",
+      "problem_text": "Cho tứ diện đều ABCD cạnh 6. Tính thể tích khối tứ diện ABCD.",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho tứ diện đều ABCD cạnh 6. Tính thể tích khối tứ diện ABCD.",
+        "length_unit": "1",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "A.BCD",
+            "quote": "Cho tứ diện đều ABCD"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "regular_pyramid",
+            "args": {
+              "apex": "A",
+              "base": [
+                "B",
+                "C",
+                "D"
+              ]
+            },
+            "quote": "Cho tứ diện đều ABCD cạnh 6",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "regular_polygon",
+            "args": {
+              "vertices": [
+                "B",
+                "C",
+                "D"
+              ],
+              "side": "6"
+            },
+            "quote": "Cho tứ diện đều ABCD cạnh 6",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "A",
+                "B"
+              ],
+              "value": "6"
+            },
+            "quote": "Cho tứ diện đều ABCD cạnh 6",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho tứ diện đều ABCD"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "volume",
+            "target": {
+              "solid_id": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Tính thể tích khối tứ diện ABCD"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "ENT_RIGHT_PRISM",
+      "family": "phase3_baseline_51",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "a4f75c49ea05a08baa722e434374f669e949b6b84c0e2d5d9468dff1ebc76d6d",
+      "problem_text": "Cho hình lăng trụ đứng ABC.A'B'C' có đáy ABC là tam giác vuông tại A, AB = a, AC = 2a, AA' = 3a. Tính thể tích khối lăng trụ ABC.A'B'C'.",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình lăng trụ đứng ABC.A'B'C' có đáy ABC là tam giác vuông tại A, AB = a, AC = 2a, AA' = 3a. Tính thể tích khối lăng trụ ABC.A'B'C'.",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "prism",
+            "notation": "ABC.A'B'C'",
+            "quote": "Cho hình lăng trụ đứng ABC.A'B'C'"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "right_prism",
+            "args": {
+              "base": [
+                "A",
+                "B",
+                "C"
+              ],
+              "top": [
+                "A'",
+                "B'",
+                "C'"
+              ]
+            },
+            "quote": "Cho hình lăng trụ đứng ABC.A'B'C'",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "right_angle",
+            "args": {
+              "vertex": "A",
+              "rays": [
+                "B",
+                "C"
+              ]
+            },
+            "quote": "ABC.A'B'C' có đáy ABC là tam giác vuông tại A",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "A",
+                "B"
+              ],
+              "value": "a"
+            },
+            "quote": "AB = a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "A",
+                "C"
+              ],
+              "value": "2a"
+            },
+            "quote": "AC = 2a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "A",
+                "A'"
+              ],
+              "value": "3a"
+            },
+            "quote": "AA' = 3a",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình lăng trụ đứng ABC.A'B'C'"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "volume",
+            "target": {
+              "solid_id": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Tính thể tích khối lăng trụ ABC.A'B'C'"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "ENT_OBLIQUE_PRISM",
+      "family": "phase3_baseline_51",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "c2747fcbf46e371f96890ee3c8d8bd04efc20e51d64fad7f521b5843403e1fdd",
+      "problem_text": "Cho hình lăng trụ ABC.A'B'C' có đáy ABC là tam giác đều cạnh 2a. Hình chiếu vuông góc của A' lên mặt phẳng (ABC) là trung điểm H của AB, biết AA' = 2a. Tính thể tích khối lăng trụ ABC.A'B'C'.",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình lăng trụ ABC.A'B'C' có đáy ABC là tam giác đều cạnh 2a. Hình chiếu vuông góc của A' lên mặt phẳng (ABC) là trung điểm H của AB, biết AA' = 2a. Tính thể tích khối lăng trụ ABC.A'B'C'.",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "prism",
+            "notation": "ABC.A'B'C'",
+            "quote": "Cho hình lăng trụ ABC.A'B'C'"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "regular_polygon",
+            "args": {
+              "vertices": [
+                "A",
+                "B",
+                "C"
+              ],
+              "side": "2a"
+            },
+            "quote": "đáy ABC là tam giác đều cạnh 2a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "A",
+                "A'"
+              ],
+              "value": "2a"
+            },
+            "quote": "AA' = 2a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "midpoint",
+            "args": {
+              "point": "H",
+              "segment": [
+                "A",
+                "B"
+              ]
+            },
+            "quote": "trung điểm H của AB",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "orthogonal_projection",
+            "args": {
+              "point": "A'",
+              "image": "H",
+              "plane": [
+                "A",
+                "B",
+                "C"
+              ]
+            },
+            "quote": "Hình chiếu vuông góc của A' lên mặt phẳng (ABC) là trung điểm H của AB",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình lăng trụ ABC.A'B'C'"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "volume",
+            "target": {
+              "solid_id": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Tính thể tích khối lăng trụ ABC.A'B'C'"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "ENT_CUBE",
+      "family": "phase3_baseline_51",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "12ac48ca92c92159ddd3f58a8be9b9cbcf98d1bd7e9f0be49c6d56bf5554f32e",
+      "problem_text": "Cho hình lập phương ABCD.A'B'C'D' cạnh 2a. Tính thể tích khối lập phương ABCD.A'B'C'D'.",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình lập phương ABCD.A'B'C'D' cạnh 2a. Tính thể tích khối lập phương ABCD.A'B'C'D'.",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "prism",
+            "notation": "ABCD.A'B'C'D'",
+            "quote": "Cho hình lập phương ABCD.A'B'C'D' cạnh 2a"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "right_prism",
+            "args": {
+              "base": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "top": [
+                "A'",
+                "B'",
+                "C'",
+                "D'"
+              ]
+            },
+            "quote": "Cho hình lập phương ABCD.A'B'C'D' cạnh 2a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "regular_polygon",
+            "args": {
+              "vertices": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "side": "2a"
+            },
+            "quote": "Cho hình lập phương ABCD.A'B'C'D' cạnh 2a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "A",
+                "A'"
+              ],
+              "value": "2a"
+            },
+            "quote": "Cho hình lập phương ABCD.A'B'C'D' cạnh 2a",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình lập phương ABCD.A'B'C'D' cạnh 2a"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "volume",
+            "target": {
+              "solid_id": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Tính thể tích khối lập phương ABCD.A'B'C'D'"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "ENT_RECT_BOX",
+      "family": "phase3_baseline_51",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "714b60ca368f2bda3d4d4a8ae7cd29f1d6f33f7abb60958a9ce52e0975f6aebb",
+      "problem_text": "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 2a, AD = 3a và AA' = 4a. Tính thể tích khối hộp chữ nhật ABCD.A'B'C'D'.",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 2a, AD = 3a và AA' = 4a. Tính thể tích khối hộp chữ nhật ABCD.A'B'C'D'.",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "prism",
+            "notation": "ABCD.A'B'C'D'",
+            "quote": "Cho hình hộp chữ nhật ABCD.A'B'C'D'"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "right_prism",
+            "args": {
+              "base": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "top": [
+                "A'",
+                "B'",
+                "C'",
+                "D'"
+              ]
+            },
+            "quote": "Cho hình hộp chữ nhật ABCD.A'B'C'D'",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "rectangle",
+            "args": {
+              "vertices": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ]
+            },
+            "quote": "Cho hình hộp chữ nhật ABCD.A'B'C'D'",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "A",
+                "B"
+              ],
+              "value": "2a"
+            },
+            "quote": "AB = 2a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "A",
+                "D"
+              ],
+              "value": "3a"
+            },
+            "quote": "AD = 3a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "A",
+                "A'"
+              ],
+              "value": "4a"
+            },
+            "quote": "AA' = 4a",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình hộp chữ nhật ABCD.A'B'C'D'"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "volume",
+            "target": {
+              "solid_id": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Tính thể tích khối hộp chữ nhật ABCD.A'B'C'D'"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "ENT_CYLINDER_NAMED",
+      "family": "phase3_baseline_51",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "710e5d35ed65cf5efd30a554637804c87e167d2d987f3e28631248913c3f70f6",
+      "problem_text": "Cho hình trụ (T) có tâm của hai đáy là O và O', bán kính đáy bằng 3a và chiều cao bằng 4a. Tính thể tích khối trụ (T).",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình trụ (T) có tâm của hai đáy là O và O', bán kính đáy bằng 3a và chiều cao bằng 4a. Tính thể tích khối trụ (T).",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "cylinder",
+            "notation": "(T)",
+            "quote": "Cho hình trụ (T) có tâm của hai đáy là O và O', bán kính đáy bằng 3a và chiều cao bằng 4a.",
+            "center": "O",
+            "apex_or_top": "O'",
+            "radius": "3a",
+            "height": "4a"
+          }
+        ],
+        "premises": [],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình trụ (T) có tâm của hai đáy là O và O', bán kính đáy bằng 3a và chiều cao bằng 4a."
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "volume",
+            "target": {
+              "solid": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Tính thể tích khối trụ (T)"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "ENT_CONE_NAMED",
+      "family": "phase3_baseline_51",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "5fdbeedf2c7716fa18203747bc4ef96b86b07bdf865400e0d0c5b3be48dc9c25",
+      "problem_text": "Cho hình nón (N) đỉnh S tâm đáy O, bán kính đáy bằng 3 và chiều cao SO = 4. Tính diện tích xung quanh hình nón (N).",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình nón (N) đỉnh S tâm đáy O, bán kính đáy bằng 3 và chiều cao SO = 4. Tính diện tích xung quanh hình nón (N).",
+        "length_unit": "1",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "cone",
+            "notation": "(N)",
+            "quote": "Cho hình nón (N) đỉnh S tâm đáy O, bán kính đáy bằng 3 và chiều cao SO = 4.",
+            "center": "O",
+            "apex_or_top": "S",
+            "radius": "3",
+            "height": "4"
+          }
+        ],
+        "premises": [],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình nón (N) đỉnh S tâm đáy O, bán kính đáy bằng 3 và chiều cao SO = 4."
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "lateral_area",
+            "target": {
+              "solid": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Tính diện tích xung quanh hình nón (N)"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "ENT_SPHERE_NAMED",
+      "family": "phase3_baseline_51",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "4665794e22bd403fbb5938bc78a5c6a93d93d6ae8ac8fc662defb6baeccfc245",
+      "problem_text": "Cho mặt cầu (S) tâm O bán kính R = 3a. Tính diện tích mặt cầu (S) và thể tích khối cầu (S).",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho mặt cầu (S) tâm O bán kính R = 3a. Tính diện tích mặt cầu (S) và thể tích khối cầu (S).",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "sphere",
+            "notation": "(S)",
+            "quote": "Cho mặt cầu (S) tâm O bán kính R = 3a.",
+            "center": "O",
+            "radius": "3a"
+          }
+        ],
+        "premises": [],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho mặt cầu (S) tâm O bán kính R = 3a."
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "area",
+            "target": {
+              "solid": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Tính diện tích mặt cầu (S)"
+          },
+          {
+            "goal_id": "q2",
+            "kind": "measurement",
+            "goal_type": "volume",
+            "target": {
+              "solid": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "thể tích khối cầu (S)."
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "ENT_HOSTED_CIRCUM_SPHERE",
+      "family": "phase3_baseline_51",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "f0bcb9795db1c3551be1692c0b9e10a2bcfd0887aff4be7c69088ebdf5bb5cee",
+      "problem_text": "Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B, AB = a, BC = a√3, SA vuông góc với đáy (ABC) và SA = 2a. Tính bán kính mặt cầu ngoại tiếp hình chóp S.ABC.",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B, AB = a, BC = a√3, SA vuông góc với đáy (ABC) và SA = 2a. Tính bán kính mặt cầu ngoại tiếp hình chóp S.ABC.",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "S.ABC",
+            "quote": "Cho hình chóp S.ABC"
+          },
+          {
+            "solid_id": "sph_1",
+            "solid_type": "sphere",
+            "notation": "()",
+            "circumscribes": "s1",
+            "quote": "Tính bán kính mặt cầu ngoại tiếp hình chóp S.ABC"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "right_angle",
+            "args": {
+              "vertex": "B",
+              "rays": [
+                "A",
+                "C"
+              ]
+            },
+            "quote": "S.ABC có đáy ABC là tam giác vuông tại B",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "S",
+                "A"
+              ],
+              "plane": [
+                "A",
+                "B",
+                "C"
+              ]
+            },
+            "quote": "SA vuông góc với đáy",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "A",
+                "B"
+              ],
+              "value": "a"
+            },
+            "quote": "AB = a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "B",
+                "C"
+              ],
+              "value": "a√3"
+            },
+            "quote": "BC = a√3",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "S",
+                "A"
+              ],
+              "value": "2a"
+            },
+            "quote": "SA = 2a",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình chóp S.ABC"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "radius",
+            "target": {
+              "solid": "()"
+            },
+            "solid_id": "sph_1",
+            "quote": "Tính bán kính mặt cầu ngoại tiếp hình chóp S.ABC"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "ENT_HOSTED_INSCRIBED_SPHERE",
+      "family": "phase3_baseline_51",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "c53111c88da924b43eec5a976a73b3c0d8ea66457322127c736e924e16315f34",
+      "problem_text": "Cho hình lập phương ABCD.A'B'C'D' cạnh 2a. Tính bán kính mặt cầu nội tiếp hình lập phương ABCD.A'B'C'D'.",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình lập phương ABCD.A'B'C'D' cạnh 2a. Tính bán kính mặt cầu nội tiếp hình lập phương ABCD.A'B'C'D'.",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "prism",
+            "notation": "ABCD.A'B'C'D'",
+            "quote": "Cho hình lập phương ABCD.A'B'C'D' cạnh 2a"
+          },
+          {
+            "solid_id": "sph_1",
+            "solid_type": "sphere",
+            "notation": "()",
+            "inscribed_in": "s1",
+            "quote": "Tính bán kính mặt cầu nội tiếp hình lập phương ABCD.A'B'C'D'"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "right_prism",
+            "args": {
+              "base": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "top": [
+                "A'",
+                "B'",
+                "C'",
+                "D'"
+              ]
+            },
+            "quote": "Cho hình lập phương ABCD.A'B'C'D' cạnh 2a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "regular_polygon",
+            "args": {
+              "vertices": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "side": "2a"
+            },
+            "quote": "Cho hình lập phương ABCD.A'B'C'D' cạnh 2a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "A",
+                "A'"
+              ],
+              "value": "2a"
+            },
+            "quote": "Cho hình lập phương ABCD.A'B'C'D' cạnh 2a",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình lập phương ABCD.A'B'C'D' cạnh 2a"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "radius",
+            "target": {
+              "solid": "()"
+            },
+            "solid_id": "sph_1",
+            "quote": "Tính bán kính mặt cầu nội tiếp hình lập phương ABCD.A'B'C'D'"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "ENT_MULTI_SOLID",
+      "family": "phase3_baseline_51",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "92fdae249b89aa2beeee18cd277e3d5334a5c897ae10147331d5706a375e9691",
+      "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc với (ABCD) và SA = 2a. Tính thể tích khối chóp S.ABC.",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc với (ABCD) và SA = 2a. Tính thể tích khối chóp S.ABC.",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "S.ABCD",
+            "quote": "Cho hình chóp S.ABCD"
+          },
+          {
+            "solid_id": "s2",
+            "solid_type": "pyramid",
+            "notation": "S.ABC",
+            "quote": "Tính thể tích khối chóp S.ABC"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "regular_polygon",
+            "args": {
+              "vertices": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "side": "2a"
+            },
+            "quote": "đáy ABCD là hình vuông cạnh 2a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "S",
+                "A"
+              ],
+              "plane": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ]
+            },
+            "quote": "SA vuông góc với (ABCD)",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "S",
+                "A"
+              ],
+              "value": "2a"
+            },
+            "quote": "SA = 2a",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình chóp S.ABCD"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "volume",
+            "target": {
+              "solid_id": "s2"
+            },
+            "solid_id": "s2",
+            "quote": "Tính thể tích khối chóp S.ABC"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "BASE_RIGHT_TRAPEZOID",
+      "family": "phase3_baseline_51",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "e587085c20b7c26a520b1327b716c4a828d11eb2c5de88246a4925338154fc04",
+      "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình thang vuông tại A và D với đáy lớn AB = 2a, đáy nhỏ DC = a, AD = a. Cạnh SA vuông góc với đáy và SA = a√2. Tính thể tích khối chóp S.ABCD.",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình thang vuông tại A và D với đáy lớn AB = 2a, đáy nhỏ DC = a, AD = a. Cạnh SA vuông góc với đáy và SA = a√2. Tính thể tích khối chóp S.ABCD.",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "S.ABCD",
+            "quote": "Cho hình chóp S.ABCD"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "right_angle",
+            "args": {
+              "vertex": "A",
+              "rays": [
+                "D",
+                "B"
+              ]
+            },
+            "quote": "đáy ABCD là hình thang vuông tại A và D",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "right_angle",
+            "args": {
+              "vertex": "D",
+              "rays": [
+                "C",
+                "A"
+              ]
+            },
+            "quote": "đáy ABCD là hình thang vuông tại A và D",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "trapezoid",
+            "args": {
+              "vertices": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "base_a": [
+                "A",
+                "B"
+              ],
+              "base_b": [
+                "D",
+                "C"
+              ]
+            },
+            "quote": "đáy ABCD là hình thang vuông tại A và D với đáy lớn AB = 2a, đáy nhỏ DC = a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "A",
+                "B"
+              ],
+              "value": "2a"
+            },
+            "quote": "AB = 2a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "D",
+                "C"
+              ],
+              "value": "a"
+            },
+            "quote": "DC = a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "A",
+                "D"
+              ],
+              "value": "a"
+            },
+            "quote": "AD = a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "S",
+                "A"
+              ],
+              "plane": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ]
+            },
+            "quote": "Cạnh SA vuông góc với đáy",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "S",
+                "A"
+              ],
+              "value": "a√2"
+            },
+            "quote": "SA = a√2",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình chóp S.ABCD"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "volume",
+            "target": {
+              "solid_id": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Tính thể tích khối chóp S.ABCD"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "BASE_RHOMBUS",
+      "family": "phase3_baseline_51",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "e1102a7a748b33368f90ef266a7c0ba3c5583326f14d6cc1e4d029c77b25d1f5",
+      "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình thoi cạnh 2a, ∠BAD = 60°, SA vuông góc với (ABCD) và SA = 2a√3. Tính góc giữa đường thẳng SC và mặt phẳng (ABCD).",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình thoi cạnh 2a, ∠BAD = 60°, SA vuông góc với (ABCD) và SA = 2a√3. Tính góc giữa đường thẳng SC và mặt phẳng (ABCD).",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "S.ABCD",
+            "quote": "Cho hình chóp S.ABCD"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "rhombus",
+            "args": {
+              "vertices": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "side": "2a"
+            },
+            "quote": "đáy ABCD là hình thoi cạnh 2a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "S",
+                "A"
+              ],
+              "plane": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ]
+            },
+            "quote": "SA vuông góc với (ABCD)",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "vertex_angle",
+            "args": {
+              "vertex": "A",
+              "rays": [
+                "B",
+                "D"
+              ],
+              "value": "60",
+              "unit": "deg"
+            },
+            "quote": "∠BAD = 60°",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "S",
+                "A"
+              ],
+              "value": "2a√3"
+            },
+            "quote": "SA = 2a√3",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình chóp S.ABCD"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "angle",
+            "target": {
+              "line": [
+                "S",
+                "C"
+              ],
+              "plane": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ]
+            },
+            "solid_id": "s1",
+            "quote": "Tính góc giữa đường thẳng SC và mặt phẳng (ABCD)"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "BASE_PARALLELOGRAM",
+      "family": "phase3_baseline_51",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "9067bb239532eb70f6f475a1b3cc4ec456f509ebb995e6d85448e9291097a917",
+      "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình bình hành với AB = 2a, AD = a, ∠BAD = 60°, SA vuông góc với (ABCD) và SA = 2a. Tính thể tích khối chóp S.ABCD.",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình bình hành với AB = 2a, AD = a, ∠BAD = 60°, SA vuông góc với (ABCD) và SA = 2a. Tính thể tích khối chóp S.ABCD.",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "S.ABCD",
+            "quote": "Cho hình chóp S.ABCD"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "parallelogram",
+            "args": {
+              "vertices": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ]
+            },
+            "quote": "đáy ABCD là hình bình hành",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "S",
+                "A"
+              ],
+              "plane": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ]
+            },
+            "quote": "SA vuông góc với (ABCD)",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "vertex_angle",
+            "args": {
+              "vertex": "A",
+              "rays": [
+                "B",
+                "D"
+              ],
+              "value": "60",
+              "unit": "deg"
+            },
+            "quote": "∠BAD = 60°",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "A",
+                "B"
+              ],
+              "value": "2a"
+            },
+            "quote": "AB = 2a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "A",
+                "D"
+              ],
+              "value": "a"
+            },
+            "quote": "AD = a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "S",
+                "A"
+              ],
+              "value": "2a"
+            },
+            "quote": "SA = 2a",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình chóp S.ABCD"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "volume",
+            "target": {
+              "solid_id": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Tính thể tích khối chóp S.ABCD"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "BASE_ISOSCELES_TRAPEZOID",
+      "family": "phase3_baseline_51",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "c5d2c2d74e51be7c01c14f19af9353e5f2d21109677c1e403d235058278065f9",
+      "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình thang cân có hai đáy AB và CD, AB = 2a, CD = a, AD = a, SA vuông góc với (ABCD) và SA = 2a. Tính thể tích khối chóp S.ABCD.",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình thang cân có hai đáy AB và CD, AB = 2a, CD = a, AD = a, SA vuông góc với (ABCD) và SA = 2a. Tính thể tích khối chóp S.ABCD.",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "S.ABCD",
+            "quote": "Cho hình chóp S.ABCD"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "isosceles_trapezoid",
+            "args": {
+              "vertices": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "base_a": [
+                "A",
+                "B"
+              ],
+              "base_b": [
+                "C",
+                "D"
+              ]
+            },
+            "quote": "đáy ABCD là hình thang cân có hai đáy AB và CD",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "S",
+                "A"
+              ],
+              "plane": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ]
+            },
+            "quote": "SA vuông góc với (ABCD)",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "A",
+                "B"
+              ],
+              "value": "2a"
+            },
+            "quote": "AB = 2a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "C",
+                "D"
+              ],
+              "value": "a"
+            },
+            "quote": "CD = a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "A",
+                "D"
+              ],
+              "value": "a"
+            },
+            "quote": "AD = a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "S",
+                "A"
+              ],
+              "value": "2a"
+            },
+            "quote": "SA = 2a",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình chóp S.ABCD"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "volume",
+            "target": {
+              "solid_id": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Tính thể tích khối chóp S.ABCD"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "QTY_DIHEDRAL",
+      "family": "phase3_baseline_51",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "95d25539f5870b19ca5860ef9962a0460bed28bd83f0518dadf58d48a4e21d77",
+      "problem_text": "Cho hình chóp S.ABC có đáy ABC là tam giác đều cạnh 2a, SA vuông góc với (ABC), góc nhị diện [S, BC, A] bằng 60°. Tính thể tích khối chóp S.ABC.",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình chóp S.ABC có đáy ABC là tam giác đều cạnh 2a, SA vuông góc với (ABC), góc nhị diện [S, BC, A] bằng 60°. Tính thể tích khối chóp S.ABC.",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "S.ABC",
+            "quote": "Cho hình chóp S.ABC"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "regular_polygon",
+            "args": {
+              "vertices": [
+                "A",
+                "B",
+                "C"
+              ],
+              "side": "2a"
+            },
+            "quote": "đáy ABC là tam giác đều cạnh 2a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "S",
+                "A"
+              ],
+              "plane": [
+                "A",
+                "B",
+                "C"
+              ]
+            },
+            "quote": "SA vuông góc với (ABC)",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "dihedral_angle",
+            "args": {
+              "point_a": "S",
+              "edge": [
+                "B",
+                "C"
+              ],
+              "point_b": "A",
+              "value": "60",
+              "unit": "deg"
+            },
+            "quote": "góc nhị diện [S, BC, A] bằng 60°",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình chóp S.ABC"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "volume",
+            "target": {
+              "solid_id": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Tính thể tích khối chóp S.ABC"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "QTY_FACE_AREA",
+      "family": "phase3_baseline_51",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "343b596e03cfce375f5b639ada0bbcd638df2c07ee5777f6f38dc024571eccf8",
+      "problem_text": "Cho hình lăng trụ đứng ABCD.A'B'C'D' có đáy ABCD là hình vuông với diện tích đáy bằng 9a², chiều cao AA' = 4a. Tính thể tích khối lăng trụ ABCD.A'B'C'D'.",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình lăng trụ đứng ABCD.A'B'C'D' có đáy ABCD là hình vuông với diện tích đáy bằng 9a², chiều cao AA' = 4a. Tính thể tích khối lăng trụ ABCD.A'B'C'D'.",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "prism",
+            "notation": "ABCD.A'B'C'D'",
+            "quote": "Cho hình lăng trụ đứng ABCD.A'B'C'D'"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "right_prism",
+            "args": {
+              "base": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "top": [
+                "A'",
+                "B'",
+                "C'",
+                "D'"
+              ]
+            },
+            "quote": "Cho hình lăng trụ đứng ABCD.A'B'C'D'",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "regular_polygon",
+            "args": {
+              "vertices": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ]
+            },
+            "quote": "đáy ABCD là hình vuông",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "face_area",
+            "args": {
+              "polygon": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "value": "9a²",
+              "shape": "polygon"
+            },
+            "quote": "diện tích đáy bằng 9a²",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "A",
+                "A'"
+              ],
+              "value": "4a"
+            },
+            "quote": "AA' = 4a",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình lăng trụ đứng ABCD.A'B'C'D'"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "volume",
+            "target": {
+              "solid_id": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Tính thể tích khối lăng trụ ABCD.A'B'C'D'"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "QTY_SOLID_VOLUME",
+      "family": "phase3_baseline_51",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "2e2d334659f5a61d00bbe4e8abcda4b87c0671ccd8922c7c98c98dd00df6e022",
+      "problem_text": "Cho hình chóp S.ABC có đáy ABC là tam giác đều cạnh 2a, SA vuông góc với (ABC), thể tích khối chóp S.ABC bằng 2a³. Tính độ dài đoạn SA.",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình chóp S.ABC có đáy ABC là tam giác đều cạnh 2a, SA vuông góc với (ABC), thể tích khối chóp S.ABC bằng 2a³. Tính độ dài đoạn SA.",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "S.ABC",
+            "quote": "Cho hình chóp S.ABC"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "regular_polygon",
+            "args": {
+              "vertices": [
+                "A",
+                "B",
+                "C"
+              ],
+              "side": "2a"
+            },
+            "quote": "đáy ABC là tam giác đều cạnh 2a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "solid_volume",
+            "args": {
+              "solid": "s1",
+              "value": "2a³"
+            },
+            "quote": "thể tích khối chóp S.ABC bằng 2a³",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "S",
+                "A"
+              ],
+              "plane": [
+                "A",
+                "B",
+                "C"
+              ]
+            },
+            "quote": "SA vuông góc với (ABC)",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình chóp S.ABC"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "distance",
+            "target": {
+              "segment": [
+                "S",
+                "A"
+              ]
+            },
+            "quote": "Tính độ dài đoạn SA",
+            "solid_id": "s1"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "QTY_HEIGHT_STANDALONE",
+      "family": "phase3_baseline_51",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "3acb47344cc2b014f699078750828c8bca11ea7c07409df35569523b16221afe",
+      "problem_text": "Cho hình chóp tứ giác đều S.ABCD có cạnh đáy bằng 2a và chiều cao bằng 3a. Tính thể tích khối chóp S.ABCD.",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình chóp tứ giác đều S.ABCD có cạnh đáy bằng 2a và chiều cao bằng 3a. Tính thể tích khối chóp S.ABCD.",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "S.ABCD",
+            "quote": "Cho hình chóp tứ giác đều S.ABCD"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "regular_pyramid",
+            "args": {
+              "apex": "S",
+              "base": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ]
+            },
+            "quote": "Cho hình chóp tứ giác đều S.ABCD",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "regular_polygon",
+            "args": {
+              "vertices": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "side": "2a"
+            },
+            "quote": "Cho hình chóp tứ giác đều S.ABCD có cạnh đáy bằng 2a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "height",
+            "args": {
+              "solid": "s1",
+              "value": "3a"
+            },
+            "quote": "Cho hình chóp tứ giác đều S.ABCD có cạnh đáy bằng 2a và chiều cao bằng 3a",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình chóp tứ giác đều S.ABCD"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "volume",
+            "target": {
+              "solid_id": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Tính thể tích khối chóp S.ABCD"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "QTY_SEGMENT_RATIO",
+      "family": "phase3_baseline_51",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "1cb1808da32131e3cf7dfa27bed505d4d503eaa44750e030f587f1a1b3a64541",
+      "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc với (ABCD), SA / AB = 3/2. Tính thể tích khối chóp S.ABCD.",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc với (ABCD), SA / AB = 3/2. Tính thể tích khối chóp S.ABCD.",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "S.ABCD",
+            "quote": "Cho hình chóp S.ABCD"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "regular_polygon",
+            "args": {
+              "vertices": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "side": "2a"
+            },
+            "quote": "đáy ABCD là hình vuông cạnh 2a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "S",
+                "A"
+              ],
+              "plane": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ]
+            },
+            "quote": "SA vuông góc với (ABCD)",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_ratio",
+            "args": {
+              "segment_a": [
+                "S",
+                "A"
+              ],
+              "segment_b": [
+                "A",
+                "B"
+              ],
+              "ratio": "3/2"
+            },
+            "quote": "SA / AB = 3/2",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình chóp S.ABCD"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "volume",
+            "target": {
+              "solid_id": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Tính thể tích khối chóp S.ABCD"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "REL_POINT_REFLECTION",
+      "family": "phase3_baseline_51",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "521601a3703975db05a548b68180bebd4a0414343e5c23836374b94cc13ac95c",
+      "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc với (ABCD) và SA = 2a. Gọi E là điểm đối xứng của A qua B. Tính khoảng cách từ E đến mặt phẳng (SCD).",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc với (ABCD) và SA = 2a. Gọi E là điểm đối xứng của A qua B. Tính khoảng cách từ E đến mặt phẳng (SCD).",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "S.ABCD",
+            "quote": "Cho hình chóp S.ABCD"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "regular_polygon",
+            "args": {
+              "vertices": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "side": "2a"
+            },
+            "quote": "đáy ABCD là hình vuông cạnh 2a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "S",
+                "A"
+              ],
+              "plane": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ]
+            },
+            "quote": "SA vuông góc với (ABCD)",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "S",
+                "A"
+              ],
+              "value": "2a"
+            },
+            "quote": "SA = 2a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "point_reflection",
+            "args": {
+              "point": "A",
+              "center": "B",
+              "image": "E"
+            },
+            "quote": "Gọi E là điểm đối xứng của A qua B",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình chóp S.ABCD"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "distance",
+            "target": {
+              "point": "E",
+              "plane": [
+                "S",
+                "C",
+                "D"
+              ]
+            },
+            "solid_id": "s1",
+            "quote": "Tính khoảng cách từ E đến mặt phẳng (SCD)"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "REL_ORTHO_PROJ_LINE",
+      "family": "phase3_baseline_51",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "3f77b7c1c744e55e707bea90905e464175f1ae67349ccfd1f17852ebd24e3090",
+      "problem_text": "Cho hình chóp S.ABC có đáy ABC là tam giác đều cạnh 2a, SA vuông góc với (ABC) và SA = 2a. Gọi H là hình chiếu vuông góc của A lên đường thẳng SB. Tính độ dài đoạn AH.",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình chóp S.ABC có đáy ABC là tam giác đều cạnh 2a, SA vuông góc với (ABC) và SA = 2a. Gọi H là hình chiếu vuông góc của A lên đường thẳng SB. Tính độ dài đoạn AH.",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "S.ABC",
+            "quote": "Cho hình chóp S.ABC"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "regular_polygon",
+            "args": {
+              "vertices": [
+                "A",
+                "B",
+                "C"
+              ],
+              "side": "2a"
+            },
+            "quote": "đáy ABC là tam giác đều cạnh 2a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "S",
+                "A"
+              ],
+              "plane": [
+                "A",
+                "B",
+                "C"
+              ]
+            },
+            "quote": "SA vuông góc với (ABC)",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "S",
+                "A"
+              ],
+              "value": "2a"
+            },
+            "quote": "SA = 2a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "orthogonal_projection_line",
+            "args": {
+              "point": "A",
+              "image": "H",
+              "line": [
+                "S",
+                "B"
+              ]
+            },
+            "quote": "Gọi H là hình chiếu vuông góc của A lên đường thẳng SB",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình chóp S.ABC"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "distance",
+            "target": {
+              "segment": [
+                "A",
+                "H"
+              ]
+            },
+            "quote": "Tính độ dài đoạn AH",
+            "solid_id": "s1"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "REL_ORTHOCENTER_DESC",
+      "family": "phase3_baseline_51",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "4dc673e6e090fee4ad71532d4b63c7c9dad23dc7f623c861acb6572299ff3dc3",
+      "problem_text": "Cho tứ diện ABCD có đáy BCD là tam giác đều cạnh 4 và AB vuông góc với (BCD), AB = 2. Tính khoảng cách từ trực tâm tam giác BCD đến mặt phẳng (ACD).",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho tứ diện ABCD có đáy BCD là tam giác đều cạnh 4 và AB vuông góc với (BCD), AB = 2. Tính khoảng cách từ trực tâm tam giác BCD đến mặt phẳng (ACD).",
+        "length_unit": "1",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "A.BCD",
+            "quote": "Cho tứ diện ABCD"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "regular_polygon",
+            "args": {
+              "vertices": [
+                "B",
+                "C",
+                "D"
+              ],
+              "side": "4"
+            },
+            "quote": "đáy BCD là tam giác đều cạnh 4",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "A",
+                "B"
+              ],
+              "plane": [
+                "B",
+                "C",
+                "D"
+              ]
+            },
+            "quote": "AB vuông góc với (BCD)",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "A",
+                "B"
+              ],
+              "value": "2"
+            },
+            "quote": "AB = 2",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho tứ diện ABCD"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "distance",
+            "target": {
+              "point": "@h1",
+              "plane": [
+                "A",
+                "C",
+                "D"
+              ]
+            },
+            "solid_id": "s1",
+            "quote": "Tính khoảng cách từ trực tâm tam giác BCD đến mặt phẳng (ACD)"
+          }
+        ],
+        "described_points": [
+          {
+            "described_id": "h1",
+            "kind": "orthocenter",
+            "polygon": [
+              "B",
+              "C",
+              "D"
+            ],
+            "quote": "trực tâm tam giác BCD"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SEC_POLY_PAR_PLANE",
+      "family": "phase3_baseline_51",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "6043a796f38d769fe63186b6cdd20670ff35fc047fb12000e5e1244aed941669",
+      "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc với (ABCD) và SA = 2a. Gọi M là trung điểm của SA. Mặt phẳng (α) qua M và song song với (ABCD). Tính diện tích thiết diện của hình chóp S.ABCD cắt bởi (α).",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc với (ABCD) và SA = 2a. Gọi M là trung điểm của SA. Mặt phẳng (α) qua M và song song với (ABCD). Tính diện tích thiết diện của hình chóp S.ABCD cắt bởi (α).",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "S.ABCD",
+            "quote": "Cho hình chóp S.ABCD"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "regular_polygon",
+            "args": {
+              "vertices": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "side": "2a"
+            },
+            "quote": "đáy ABCD là hình vuông cạnh 2a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "S",
+                "A"
+              ],
+              "plane": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ]
+            },
+            "quote": "SA vuông góc với (ABCD)",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "S",
+                "A"
+              ],
+              "value": "2a"
+            },
+            "quote": "SA = 2a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "midpoint",
+            "args": {
+              "point": "M",
+              "segment": [
+                "S",
+                "A"
+              ]
+            },
+            "quote": "Gọi M là trung điểm của SA",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [
+          {
+            "section_id": "sec",
+            "plane_name": "α",
+            "target_solid_id": "s1",
+            "plane_kind": "through_point_parallel_plane",
+            "through_point": "M",
+            "parallel_plane": [
+              "A",
+              "B",
+              "C"
+            ],
+            "stated_intersections": [],
+            "quote": "Mặt phẳng (α) qua M và song song với (ABCD)"
+          }
+        ],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình chóp S.ABCD"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "area",
+            "target": {
+              "section_id": "sec"
+            },
+            "quote": "Tính diện tích thiết diện của hình chóp S.ABCD cắt bởi (α)",
+            "solid_id": "s1"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SEC_CURVED_AXIAL",
+      "family": "phase3_baseline_51",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "0975c1ebd62711dfc4c7867102c100ea2d90a6368d8f9f7d1f5de914e501716d",
+      "problem_text": "Cho hình trụ (T) có tâm của hai đáy là O và O', bán kính đáy bằng 3 và chiều cao bằng 4. Mặt phẳng (P) qua trục cắt hình trụ theo một hình chữ nhật. Tính diện tích thiết diện đó.",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình trụ (T) có tâm của hai đáy là O và O', bán kính đáy bằng 3 và chiều cao bằng 4. Mặt phẳng (P) qua trục cắt hình trụ theo một hình chữ nhật. Tính diện tích thiết diện đó.",
+        "length_unit": "1",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "cylinder",
+            "notation": "(T)",
+            "quote": "Cho hình trụ (T) có tâm của hai đáy là O và O', bán kính đáy bằng 3 và chiều cao bằng 4.",
+            "center": "O",
+            "apex_or_top": "O'",
+            "radius": "3",
+            "height": "4"
+          }
+        ],
+        "premises": [],
+        "relations": [],
+        "derived_sections": [
+          {
+            "section_id": "td",
+            "plane_name": "P",
+            "target_solid_id": "s1",
+            "plane_kind": "axial_section",
+            "section_shape": "polygon",
+            "quote": "Mặt phẳng (P) qua trục cắt hình trụ theo một hình chữ nhật."
+          }
+        ],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình trụ (T) có tâm của hai đáy là O và O', bán kính đáy bằng 3 và chiều cao bằng 4."
+          },
+          {
+            "goal_id": "sg2",
+            "kind": "construct_plane_section",
+            "target_section_id": "td",
+            "quote": "Mặt phẳng (P) qua trục cắt hình trụ theo một hình chữ nhật."
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "area",
+            "target": {
+              "section_id": "td"
+            },
+            "solid_id": "s1",
+            "quote": "Tính diện tích thiết diện đó"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SEC_CONE_RATIO_SUBSOLID",
+      "family": "phase3_baseline_51",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "8a50996459d62ce8dd2b595e750f9ccada166185633dcedd9796c8b15fd30b85",
+      "problem_text": "Cho hình nón (N) đỉnh S, tâm đáy O, bán kính đáy bằng 6 và chiều cao SO = 4. Mặt phẳng (P) đi qua trung điểm của đường cao SO và song song với đáy cắt hình nón theo một đường tròn. Mặt phẳng (P) chia hình nón thành một khối nón nhỏ đỉnh S và một khối nón cụt. Tính tỉ số thể tích của khối nón nhỏ và khối nón ban đầu.",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình nón (N) đỉnh S, tâm đáy O, bán kính đáy bằng 6 và chiều cao SO = 4. Mặt phẳng (P) đi qua trung điểm của đường cao SO và song song với đáy cắt hình nón theo một đường tròn. Mặt phẳng (P) chia hình nón thành một khối nón nhỏ đỉnh S và một khối nón cụt. Tính tỉ số thể tích của khối nón nhỏ và khối nón ban đầu.",
+        "length_unit": "1",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "cone",
+            "notation": "(N)",
+            "quote": "Cho hình nón (N) đỉnh S, tâm đáy O, bán kính đáy bằng 6 và chiều cao SO = 4.",
+            "center": "O",
+            "apex_or_top": "S",
+            "radius": "6",
+            "height": "4"
+          }
+        ],
+        "premises": [],
+        "relations": [],
+        "derived_sections": [
+          {
+            "section_id": "td",
+            "plane_name": "P",
+            "target_solid_id": "s1",
+            "plane_kind": "parallel_to_base_at_ratio",
+            "ratio_from_apex": "1/2",
+            "section_shape": "circle",
+            "quote": "Mặt phẳng (P) đi qua trung điểm của đường cao SO và song song với đáy cắt hình nón theo một đường tròn."
+          }
+        ],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình nón (N) đỉnh S, tâm đáy O, bán kính đáy bằng 6 và chiều cao SO = 4."
+          },
+          {
+            "goal_id": "sg2",
+            "kind": "construct_plane_section",
+            "target_section_id": "td",
+            "quote": "Mặt phẳng (P) đi qua trung điểm của đường cao SO và song song với đáy cắt hình nón theo một đường tròn."
+          },
+          {
+            "goal_id": "sg3",
+            "kind": "construct_derived_solid",
+            "derived_solid_id": "kn",
+            "parent_solid_id": "s1",
+            "target_section_id": "td",
+            "apex_ref": "S",
+            "quote": "Mặt phẳng (P) chia hình nón thành một khối nón nhỏ đỉnh S và một khối nón cụt."
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "volume_ratio",
+            "numerator_solid_id": "kn",
+            "denominator_solid_id": "s1",
+            "quote": "Tính tỉ số thể tích của khối nón nhỏ và khối nón ban đầu"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SEC_SPHERE_AT_DIST",
+      "family": "phase3_baseline_51",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "85ef0b21f89909b00d2209055a39db90f091d01729394ee55ea159c762e534e5",
+      "problem_text": "Cho mặt cầu (S) tâm O bán kính R = 5. Mặt phẳng (P) cách tâm O một khoảng bằng 3 cắt mặt cầu theo một đường tròn. Tính diện tích thiết diện đó.",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho mặt cầu (S) tâm O bán kính R = 5. Mặt phẳng (P) cách tâm O một khoảng bằng 3 cắt mặt cầu theo một đường tròn. Tính diện tích thiết diện đó.",
+        "length_unit": "1",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "sphere",
+            "notation": "(S)",
+            "quote": "Cho mặt cầu (S) tâm O bán kính R = 5.",
+            "center": "O",
+            "radius": "5"
+          }
+        ],
+        "premises": [],
+        "relations": [],
+        "derived_sections": [
+          {
+            "section_id": "td",
+            "plane_name": "P",
+            "target_solid_id": "s1",
+            "plane_kind": "at_distance_from_center",
+            "distance_from_center": "3",
+            "section_shape": "circle",
+            "quote": "Mặt phẳng (P) cách tâm O một khoảng bằng 3 cắt mặt cầu theo một đường tròn."
+          }
+        ],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho mặt cầu (S) tâm O bán kính R = 5."
+          },
+          {
+            "goal_id": "sg2",
+            "kind": "construct_plane_section",
+            "target_section_id": "td",
+            "quote": "Mặt phẳng (P) cách tâm O một khoảng bằng 3 cắt mặt cầu theo một đường tròn."
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "area",
+            "target": {
+              "section_id": "td"
+            },
+            "solid_id": "s1",
+            "quote": "Tính diện tích thiết diện đó"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SEC_INTERSECTION_LINE",
+      "family": "phase3_baseline_51",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "8079c8e75d07e0032254b7f849f161de7363bf6b56cbb3cc8de6177275461970",
+      "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình thang vuông tại A và D với đáy lớn AB = 2a, đáy nhỏ DC = a, AD = a, SA vuông góc với (ABCD) và SA = 2a. Tìm giao tuyến của hai mặt phẳng (SAB) và (SCD).",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình thang vuông tại A và D với đáy lớn AB = 2a, đáy nhỏ DC = a, AD = a, SA vuông góc với (ABCD) và SA = 2a. Tìm giao tuyến của hai mặt phẳng (SAB) và (SCD).",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "S.ABCD",
+            "quote": "Cho hình chóp S.ABCD"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "right_angle",
+            "args": {
+              "vertex": "A",
+              "rays": [
+                "D",
+                "B"
+              ]
+            },
+            "quote": "đáy ABCD là hình thang vuông tại A và D",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "right_angle",
+            "args": {
+              "vertex": "D",
+              "rays": [
+                "C",
+                "A"
+              ]
+            },
+            "quote": "đáy ABCD là hình thang vuông tại A và D",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "trapezoid",
+            "args": {
+              "vertices": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "base_a": [
+                "A",
+                "B"
+              ],
+              "base_b": [
+                "D",
+                "C"
+              ]
+            },
+            "quote": "đáy ABCD là hình thang vuông tại A và D với đáy lớn AB = 2a, đáy nhỏ DC = a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "S",
+                "A"
+              ],
+              "plane": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ]
+            },
+            "quote": "SA vuông góc với (ABCD)",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "A",
+                "B"
+              ],
+              "value": "2a"
+            },
+            "quote": "AB = 2a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "D",
+                "C"
+              ],
+              "value": "a"
+            },
+            "quote": "DC = a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "A",
+                "D"
+              ],
+              "value": "a"
+            },
+            "quote": "AD = a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "S",
+                "A"
+              ],
+              "value": "2a"
+            },
+            "quote": "SA = 2a",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình chóp S.ABCD"
+          },
+          {
+            "goal_id": "g_il2",
+            "kind": "construct_intersection_line",
+            "target_planes": [
+              [
+                "S",
+                "A",
+                "B"
+              ],
+              [
+                "S",
+                "C",
+                "D"
+              ]
+            ],
+            "target_solid_id": "s1",
+            "quote": "Tìm giao tuyến của hai mặt phẳng (SAB) và (SCD)"
+          }
+        ],
+        "math_goals": []
+      }
+    },
+    {
+      "case_id": "GOAL_DIST_LINE_PLANE",
+      "family": "phase3_baseline_51",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "859a1ec6d253bac80a1eac6fdc6c5ae32146b4ab02cda27f95fa43f90024030e",
+      "problem_text": "Cho hình lăng trụ đứng ABC.A'B'C' có đáy ABC là tam giác đều cạnh 2a, AA' = 3a. Tính khoảng cách giữa đường thẳng B'C' và mặt phẳng (A'BC).",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình lăng trụ đứng ABC.A'B'C' có đáy ABC là tam giác đều cạnh 2a, AA' = 3a. Tính khoảng cách giữa đường thẳng B'C' và mặt phẳng (A'BC).",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "prism",
+            "notation": "ABC.A'B'C'",
+            "quote": "Cho hình lăng trụ đứng ABC.A'B'C'"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "right_prism",
+            "args": {
+              "base": [
+                "A",
+                "B",
+                "C"
+              ],
+              "top": [
+                "A'",
+                "B'",
+                "C'"
+              ]
+            },
+            "quote": "Cho hình lăng trụ đứng ABC.A'B'C'",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "regular_polygon",
+            "args": {
+              "vertices": [
+                "A",
+                "B",
+                "C"
+              ],
+              "side": "2a"
+            },
+            "quote": "đáy ABC là tam giác đều cạnh 2a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "A",
+                "A'"
+              ],
+              "value": "3a"
+            },
+            "quote": "AA' = 3a",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình lăng trụ đứng ABC.A'B'C'"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "distance",
+            "target": {
+              "line": [
+                "B'",
+                "C'"
+              ],
+              "plane": [
+                "A'",
+                "B",
+                "C"
+              ]
+            },
+            "solid_id": "s1",
+            "quote": "Tính khoảng cách giữa đường thẳng B'C' và mặt phẳng (A'BC)"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "GOAL_DIST_PLANES",
+      "family": "phase3_baseline_51",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "3f212f3087a6eda8dceaa23ae1894fd59a0a78166be8bfb945a2399e4bd1fbd0",
+      "problem_text": "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 2a, AD = 3a và AA' = 4a. Tính khoảng cách giữa hai mặt phẳng (ABCD) và (A'B'C'D').",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 2a, AD = 3a và AA' = 4a. Tính khoảng cách giữa hai mặt phẳng (ABCD) và (A'B'C'D').",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "prism",
+            "notation": "ABCD.A'B'C'D'",
+            "quote": "Cho hình hộp chữ nhật ABCD.A'B'C'D'"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "right_prism",
+            "args": {
+              "base": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "top": [
+                "A'",
+                "B'",
+                "C'",
+                "D'"
+              ]
+            },
+            "quote": "Cho hình hộp chữ nhật ABCD.A'B'C'D'",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "rectangle",
+            "args": {
+              "vertices": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ]
+            },
+            "quote": "Cho hình hộp chữ nhật ABCD.A'B'C'D'",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "A",
+                "B"
+              ],
+              "value": "2a"
+            },
+            "quote": "AB = 2a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "A",
+                "D"
+              ],
+              "value": "3a"
+            },
+            "quote": "AD = 3a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "A",
+                "A'"
+              ],
+              "value": "4a"
+            },
+            "quote": "AA' = 4a",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình hộp chữ nhật ABCD.A'B'C'D'"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "distance",
+            "target": {
+              "plane1": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "plane2": [
+                "A'",
+                "B'",
+                "C'",
+                "D'"
+              ]
+            },
+            "solid_id": "s1",
+            "quote": "Tính khoảng cách giữa hai mặt phẳng (ABCD) và (A'B'C'D')"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "GOAL_LENGTH_RATIO",
+      "family": "phase3_baseline_51",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "31d9a4dfd10ce090fd24e180b71aa567fef473fb019dd8f231db2f4b7b2ee991",
+      "problem_text": "Cho hình chóp S.ABC có đáy ABC là tam giác đều cạnh 2a, SA vuông góc với (ABC), SA = 2a. Gọi M là trung điểm SB. Tính tỉ số SM / SB.",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình chóp S.ABC có đáy ABC là tam giác đều cạnh 2a, SA vuông góc với (ABC), SA = 2a. Gọi M là trung điểm SB. Tính tỉ số SM / SB.",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "S.ABC",
+            "quote": "Cho hình chóp S.ABC"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "regular_polygon",
+            "args": {
+              "vertices": [
+                "A",
+                "B",
+                "C"
+              ],
+              "side": "2a"
+            },
+            "quote": "đáy ABC là tam giác đều cạnh 2a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "S",
+                "A"
+              ],
+              "plane": [
+                "A",
+                "B",
+                "C"
+              ]
+            },
+            "quote": "SA vuông góc với (ABC)",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "S",
+                "A"
+              ],
+              "value": "2a"
+            },
+            "quote": "SA = 2a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "midpoint",
+            "args": {
+              "point": "M",
+              "segment": [
+                "S",
+                "B"
+              ]
+            },
+            "quote": "Gọi M là trung điểm SB",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình chóp S.ABC"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "length_ratio",
+            "numerator_segment": [
+              "S",
+              "M"
+            ],
+            "denominator_segment": [
+              "S",
+              "B"
+            ],
+            "solid_id": "s1",
+            "quote": "Tính tỉ số SM / SB"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "GOAL_MULTI_3",
+      "family": "phase3_baseline_51",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "feefeab3dd0de29624778533103ab2eca73685dc9fe346b95311b13f99a2b30e",
+      "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc với (ABCD) và SA = 2a√3. Gọi M là trung điểm của BC. Tính độ dài đoạn thẳng SM, khoảng cách từ A đến mặt phẳng (SBC), và thể tích khối chóp S.ABCD.",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc với (ABCD) và SA = 2a√3. Gọi M là trung điểm của BC. Tính độ dài đoạn thẳng SM, khoảng cách từ A đến mặt phẳng (SBC), và thể tích khối chóp S.ABCD.",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "S.ABCD",
+            "quote": "Cho hình chóp S.ABCD"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "regular_polygon",
+            "args": {
+              "vertices": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "side": "2a"
+            },
+            "quote": "đáy ABCD là hình vuông cạnh 2a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "S",
+                "A"
+              ],
+              "plane": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ]
+            },
+            "quote": "SA vuông góc với (ABCD)",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "S",
+                "A"
+              ],
+              "value": "2a√3"
+            },
+            "quote": "SA = 2a√3",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "midpoint",
+            "args": {
+              "point": "M",
+              "segment": [
+                "B",
+                "C"
+              ]
+            },
+            "quote": "Gọi M là trung điểm của BC",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình chóp S.ABCD"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "volume",
+            "target": {
+              "solid_id": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Tính độ dài đoạn thẳng SM, khoảng cách từ A đến mặt phẳng (SBC), và thể tích khối chóp S.ABCD"
+          },
+          {
+            "goal_id": "q2",
+            "kind": "measurement",
+            "goal_type": "distance",
+            "target": {
+              "segment": [
+                "S",
+                "M"
+              ]
+            },
+            "quote": "Tính độ dài đoạn thẳng SM, khoảng cách từ A đến mặt phẳng (SBC), và thể tích khối chóp S.ABCD",
+            "solid_id": "s1"
+          },
+          {
+            "goal_id": "q3",
+            "kind": "measurement",
+            "goal_type": "distance",
+            "target": {
+              "point": "A",
+              "plane": [
+                "S",
+                "B",
+                "C"
+              ]
+            },
+            "solid_id": "s1",
+            "quote": "Tính độ dài đoạn thẳng SM, khoảng cách từ A đến mặt phẳng (SBC), và thể tích khối chóp S.ABCD"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "GOAL_ANGLE_TRIG_COS",
+      "family": "phase3_baseline_51",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "635fd3bce8aed4d04710ee58c03bec92e08da3bcc80a027c1f8a921149cfaa24",
+      "problem_text": "Cho hình chóp S.ABC có đáy ABC là tam giác đều cạnh 2a, SA vuông góc với (ABC) và SA = 2a. Tìm côsin của góc giữa hai mặt phẳng (SBC) và (ABC).",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình chóp S.ABC có đáy ABC là tam giác đều cạnh 2a, SA vuông góc với (ABC) và SA = 2a. Tìm côsin của góc giữa hai mặt phẳng (SBC) và (ABC).",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "S.ABC",
+            "quote": "Cho hình chóp S.ABC"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "regular_polygon",
+            "args": {
+              "vertices": [
+                "A",
+                "B",
+                "C"
+              ],
+              "side": "2a"
+            },
+            "quote": "đáy ABC là tam giác đều cạnh 2a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "S",
+                "A"
+              ],
+              "plane": [
+                "A",
+                "B",
+                "C"
+              ]
+            },
+            "quote": "SA vuông góc với (ABC)",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "S",
+                "A"
+              ],
+              "value": "2a"
+            },
+            "quote": "SA = 2a",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình chóp S.ABC"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "angle",
+            "target": {
+              "plane1": [
+                "S",
+                "B",
+                "C"
+              ],
+              "plane2": [
+                "A",
+                "B",
+                "C"
+              ]
+            },
+            "solid_id": "s1",
+            "quote": "Tìm côsin của góc giữa hai mặt phẳng (SBC) và (ABC)"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SEC_SPHERE_THROUGH_CENTER",
+      "family": "phase3_baseline_51",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "8ac7e8398584d60c96b60702577a329b2943caf338b4a66e698a0f948608da11",
+      "problem_text": "Cho mặt cầu (S) tâm O bán kính R = 4. Mặt phẳng (P) qua tâm O cắt mặt cầu theo một đường tròn. Tính diện tích thiết diện đó.",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho mặt cầu (S) tâm O bán kính R = 4. Mặt phẳng (P) qua tâm O cắt mặt cầu theo một đường tròn. Tính diện tích thiết diện đó.",
+        "length_unit": "1",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "sphere",
+            "notation": "(S)",
+            "quote": "Cho mặt cầu (S) tâm O bán kính R = 4.",
+            "center": "O",
+            "radius": "4"
+          }
+        ],
+        "premises": [],
+        "relations": [],
+        "derived_sections": [
+          {
+            "section_id": "td",
+            "plane_name": "P",
+            "target_solid_id": "s1",
+            "plane_kind": "through_center",
+            "section_shape": "circle",
+            "quote": "Mặt phẳng (P) qua tâm O cắt mặt cầu theo một đường tròn."
+          }
+        ],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho mặt cầu (S) tâm O bán kính R = 4."
+          },
+          {
+            "goal_id": "sg2",
+            "kind": "construct_plane_section",
+            "target_section_id": "td",
+            "quote": "Mặt phẳng (P) qua tâm O cắt mặt cầu theo một đường tròn."
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "area",
+            "target": {
+              "section_id": "td"
+            },
+            "solid_id": "s1",
+            "quote": "Tính diện tích thiết diện đó"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SEC_POLY_PERP_LINE",
+      "family": "phase3_baseline_51",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "b3024b1c3fcb4b554849c790db23c316eff618429549a21a3249977fa9e689f1",
+      "problem_text": "Cho hình chóp S.ABC có đáy ABC là tam giác đều cạnh 2a, SA vuông góc với (ABC) và SA = 2a. Gọi M là trung điểm của SA. Mặt phẳng (P) qua M và vuông góc với SA. Tính diện tích thiết diện của hình chóp S.ABC cắt bởi (P).",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình chóp S.ABC có đáy ABC là tam giác đều cạnh 2a, SA vuông góc với (ABC) và SA = 2a. Gọi M là trung điểm của SA. Mặt phẳng (P) qua M và vuông góc với SA. Tính diện tích thiết diện của hình chóp S.ABC cắt bởi (P).",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "S.ABC",
+            "quote": "Cho hình chóp S.ABC"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "regular_polygon",
+            "args": {
+              "vertices": [
+                "A",
+                "B",
+                "C"
+              ],
+              "side": "2a"
+            },
+            "quote": "đáy ABC là tam giác đều cạnh 2a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "S",
+                "A"
+              ],
+              "plane": [
+                "A",
+                "B",
+                "C"
+              ]
+            },
+            "quote": "SA vuông góc với (ABC)",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "S",
+                "A"
+              ],
+              "value": "2a"
+            },
+            "quote": "SA = 2a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "midpoint",
+            "args": {
+              "point": "M",
+              "segment": [
+                "S",
+                "A"
+              ]
+            },
+            "quote": "Gọi M là trung điểm của SA",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [
+          {
+            "section_id": "sec",
+            "plane_name": "P",
+            "target_solid_id": "s1",
+            "plane_kind": "through_point_perpendicular_line",
+            "through_point": "M",
+            "perpendicular_line": [
+              "S",
+              "A"
+            ],
+            "stated_intersections": [],
+            "quote": "Mặt phẳng (P) qua M và vuông góc với SA"
+          }
+        ],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình chóp S.ABC"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "area",
+            "target": {
+              "section_id": "sec"
+            },
+            "quote": "Tính diện tích thiết diện của hình chóp S.ABC cắt bởi (P)",
+            "solid_id": "s1"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "GOAL_RESIDUAL_VOLUME",
+      "family": "phase3_baseline_51",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "85bf05b0a3a62ed3bdec40b6428a3564845ad4c3f53b7cee6770b533d5bd9fec",
+      "problem_text": "Cho hình nón (N) đỉnh S, tâm đáy O, bán kính đáy bằng 6 và chiều cao SO = 4. Mặt phẳng (P) đi qua trung điểm của đường cao SO và song song với đáy cắt hình nón theo một đường tròn. Mặt phẳng (P) chia hình nón thành một khối nón nhỏ đỉnh S và một khối nón cụt. Tính thể tích phần còn lại.",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình nón (N) đỉnh S, tâm đáy O, bán kính đáy bằng 6 và chiều cao SO = 4. Mặt phẳng (P) đi qua trung điểm của đường cao SO và song song với đáy cắt hình nón theo một đường tròn. Mặt phẳng (P) chia hình nón thành một khối nón nhỏ đỉnh S và một khối nón cụt. Tính thể tích phần còn lại.",
+        "length_unit": "1",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "cone",
+            "notation": "(N)",
+            "quote": "Cho hình nón (N) đỉnh S, tâm đáy O, bán kính đáy bằng 6 và chiều cao SO = 4.",
+            "center": "O",
+            "apex_or_top": "S",
+            "radius": "6",
+            "height": "4"
+          }
+        ],
+        "premises": [],
+        "relations": [],
+        "derived_sections": [
+          {
+            "section_id": "td",
+            "plane_name": "P",
+            "target_solid_id": "s1",
+            "plane_kind": "parallel_to_base_at_ratio",
+            "ratio_from_apex": "1/2",
+            "section_shape": "circle",
+            "quote": "Mặt phẳng (P) đi qua trung điểm của đường cao SO và song song với đáy cắt hình nón theo một đường tròn."
+          }
+        ],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình nón (N) đỉnh S, tâm đáy O, bán kính đáy bằng 6 và chiều cao SO = 4."
+          },
+          {
+            "goal_id": "sg2",
+            "kind": "construct_plane_section",
+            "target_section_id": "td",
+            "quote": "Mặt phẳng (P) đi qua trung điểm của đường cao SO và song song với đáy cắt hình nón theo một đường tròn."
+          },
+          {
+            "goal_id": "sg3",
+            "kind": "construct_derived_solid",
+            "derived_solid_id": "kn",
+            "parent_solid_id": "s1",
+            "target_section_id": "td",
+            "apex_ref": "S",
+            "quote": "Mặt phẳng (P) chia hình nón thành một khối nón nhỏ đỉnh S và một khối nón cụt."
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "residual_volume",
+            "parent_solid_id": "s1",
+            "cut_solid_id": "kn",
+            "quote": "Tính thể tích phần còn lại"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SEC_CURVED_PARALLEL_DIST",
+      "family": "phase3_baseline_51",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "da9aa0182562593bc303443d0fea8fee7a44bb20d6594b62ad9f444e24900f69",
+      "problem_text": "Cho hình nón (N) đỉnh S, tâm đáy O, bán kính đáy bằng 6 và chiều cao SO = 4. Mặt phẳng (P) song song với đáy và cách đáy một khoảng bằng 2 cắt hình nón theo một đường tròn. Tính diện tích thiết diện đó.",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình nón (N) đỉnh S, tâm đáy O, bán kính đáy bằng 6 và chiều cao SO = 4. Mặt phẳng (P) song song với đáy và cách đáy một khoảng bằng 2 cắt hình nón theo một đường tròn. Tính diện tích thiết diện đó.",
+        "length_unit": "1",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "cone",
+            "notation": "(N)",
+            "quote": "Cho hình nón (N) đỉnh S, tâm đáy O, bán kính đáy bằng 6 và chiều cao SO = 4.",
+            "center": "O",
+            "apex_or_top": "S",
+            "radius": "6",
+            "height": "4"
+          }
+        ],
+        "premises": [],
+        "relations": [],
+        "derived_sections": [
+          {
+            "section_id": "td",
+            "plane_name": "P",
+            "target_solid_id": "s1",
+            "plane_kind": "parallel_to_base_at_distance",
+            "distance_from_base": "2",
+            "section_shape": "circle",
+            "quote": "Mặt phẳng (P) song song với đáy và cách đáy một khoảng bằng 2 cắt hình nón theo một đường tròn."
+          }
+        ],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình nón (N) đỉnh S, tâm đáy O, bán kính đáy bằng 6 và chiều cao SO = 4."
+          },
+          {
+            "goal_id": "sg2",
+            "kind": "construct_plane_section",
+            "target_section_id": "td",
+            "quote": "Mặt phẳng (P) song song với đáy và cách đáy một khoảng bằng 2 cắt hình nón theo một đường tròn."
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "area",
+            "target": {
+              "section_id": "td"
+            },
+            "solid_id": "s1",
+            "quote": "Tính diện tích thiết diện đó"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "CONT_SA_DAY_PARENS_SOURCE_GATE",
+      "family": "phase3_baseline_51",
+      "expected": "REFUSED",
+      "ss1_payload_sha256": "0c1e97f0691133fab46ad687ddff718bd6c4bba19c494380d8f724c5bf28afdf",
+      "problem_text": "Cho hình chóp S.ABC có đáy ABC là tam giác đều cạnh a, SA vuông góc với mặt phẳng (ABC) và SA = 2a. Tính thể tích khối chóp S.ABC.",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình chóp S.ABC có đáy ABC là tam giác đều cạnh a, SA vuông góc với mặt phẳng (ABC) và SA = 2a. Tính thể tích khối chóp S.ABC.",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "S.ABC",
+            "quote": "Cho hình chóp S.ABC"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "regular_polygon",
+            "args": {
+              "vertices": [
+                "A",
+                "B",
+                "C"
+              ],
+              "side": "a"
+            },
+            "quote": "đáy ABC là tam giác đều cạnh a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "S",
+                "A"
+              ],
+              "plane": [
+                "A",
+                "B",
+                "C"
+              ]
+            },
+            "quote": "SA vuông góc với mặt phẳng (ABC)",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "S",
+                "A"
+              ],
+              "value": "2a"
+            },
+            "quote": "SA = 2a",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình chóp S.ABC"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "volume",
+            "target": {
+              "solid_id": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Tính thể tích khối chóp S.ABC"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "P4_C2_AXIS_POINT_SECTION",
+      "family": "phase4_expansion_c1_c5",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "650451b08ef203e98425e31fe6025f27c5e8dfa337e66a51e9827bda76a58399",
+      "problem_text": "Cho hình nón đỉnh S, đáy là đường tròn tâm O, bán kính đáy R = 6 và chiều cao h = 9. Mặt phẳng (P) song song với đáy và cắt trục SO tại M sao cho SM/SO = 1/3 cắt hình nón theo một đường tròn. Tính diện tích thiết diện.",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình nón đỉnh S, đáy là đường tròn tâm O, bán kính đáy R = 6 và chiều cao h = 9. Mặt phẳng (P) song song với đáy và cắt trục SO tại M sao cho SM/SO = 1/3 cắt hình nón theo một đường tròn. Tính diện tích thiết diện.",
+        "length_unit": "1",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "cone",
+            "notation": "S.O",
+            "quote": "Cho hình nón đỉnh S, đáy là đường tròn tâm O, bán kính đáy R = 6 và chiều cao h = 9.",
+            "center": "O",
+            "apex_or_top": "S",
+            "radius": "6",
+            "height": "9"
+          }
+        ],
+        "premises": [],
+        "relations": [],
+        "derived_sections": [
+          {
+            "section_id": "td",
+            "plane_name": "P",
+            "target_solid_id": "s1",
+            "plane_kind": "parallel_to_base_at_ratio",
+            "ratio_from_apex": "1/3",
+            "section_shape": "circle",
+            "quote": "Mặt phẳng (P) song song với đáy và cắt trục SO tại M sao cho SM/SO = 1/3 cắt hình nón theo một đường tròn.",
+            "through_point": "M"
+          }
+        ],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình nón đỉnh S, đáy là đường tròn tâm O, bán kính đáy R = 6 và chiều cao h = 9."
+          },
+          {
+            "goal_id": "sg2",
+            "kind": "construct_plane_section",
+            "target_section_id": "td",
+            "quote": "Mặt phẳng (P) song song với đáy và cắt trục SO tại M sao cho SM/SO = 1/3 cắt hình nón theo một đường tròn."
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "area",
+            "target": {
+              "section_id": "td"
+            },
+            "solid_id": "s1",
+            "quote": "Tính diện tích thiết diện"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "P4_C2_AXIS_RATIO_FRUSTUM",
+      "family": "phase4_expansion_c1_c5",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "432b2613f51b34c37a759b40e2ddc49bacb5887e56b6136605b600ac7b91323a",
+      "problem_text": "Cho hình nón đỉnh S, đáy là đường tròn tâm O, bán kính đáy R = 6 và chiều cao h = 9. Mặt phẳng (P) song song với đáy và cắt trục SO theo tỉ lệ 2/3 tính từ đỉnh S cắt hình nón theo một đường tròn. Mặt phẳng (P) chia hình nón thành một khối nón nhỏ đỉnh S và một khối nón cụt. Tính thể tích khối nón cụt.",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình nón đỉnh S, đáy là đường tròn tâm O, bán kính đáy R = 6 và chiều cao h = 9. Mặt phẳng (P) song song với đáy và cắt trục SO theo tỉ lệ 2/3 tính từ đỉnh S cắt hình nón theo một đường tròn. Mặt phẳng (P) chia hình nón thành một khối nón nhỏ đỉnh S và một khối nón cụt. Tính thể tích khối nón cụt.",
+        "length_unit": "1",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "cone",
+            "notation": "S.O",
+            "quote": "Cho hình nón đỉnh S, đáy là đường tròn tâm O, bán kính đáy R = 6 và chiều cao h = 9.",
+            "center": "O",
+            "apex_or_top": "S",
+            "radius": "6",
+            "height": "9"
+          }
+        ],
+        "premises": [],
+        "relations": [],
+        "derived_sections": [
+          {
+            "section_id": "td",
+            "plane_name": "P",
+            "target_solid_id": "s1",
+            "plane_kind": "parallel_to_base_at_ratio",
+            "ratio_from_apex": "2/3",
+            "section_shape": "circle",
+            "quote": "Mặt phẳng (P) song song với đáy và cắt trục SO theo tỉ lệ 2/3 tính từ đỉnh S cắt hình nón theo một đường tròn."
+          }
+        ],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình nón đỉnh S, đáy là đường tròn tâm O, bán kính đáy R = 6 và chiều cao h = 9."
+          },
+          {
+            "goal_id": "sg2",
+            "kind": "construct_plane_section",
+            "target_section_id": "td",
+            "quote": "Mặt phẳng (P) song song với đáy và cắt trục SO theo tỉ lệ 2/3 tính từ đỉnh S cắt hình nón theo một đường tròn."
+          },
+          {
+            "goal_id": "sg3",
+            "kind": "construct_derived_solid",
+            "derived_solid_id": "kn",
+            "parent_solid_id": "s1",
+            "target_section_id": "td",
+            "apex_ref": "S",
+            "quote": "Mặt phẳng (P) chia hình nón thành một khối nón nhỏ đỉnh S và một khối nón cụt."
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "residual_volume",
+            "parent_solid_id": "s1",
+            "cut_solid_id": "kn",
+            "quote": "Tính thể tích khối nón cụt"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "P4_C3_CONE_RIM_HEIGHT_RADIUS_SEG",
+      "family": "phase4_expansion_c1_c5",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "5c0f8ab89d0c56d78ec1e013dad11be54b20a14ff164642673ec84f90a9bf782",
+      "problem_text": "Cho hình nón đỉnh S, đáy là đường tròn tâm O, điểm B thuộc đường tròn đáy, chiều cao SO = 12, bán kính đáy OB = 5. Tính diện tích toàn phần của hình nón.",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình nón đỉnh S, đáy là đường tròn tâm O, điểm B thuộc đường tròn đáy, chiều cao SO = 12, bán kính đáy OB = 5. Tính diện tích toàn phần của hình nón.",
+        "length_unit": "1",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "cone",
+            "notation": "S.O",
+            "quote": "Cho hình nón đỉnh S, đáy là đường tròn tâm O, điểm B thuộc đường tròn đáy, chiều cao SO = 12, bán kính đáy OB = 5.",
+            "center": "O",
+            "apex_or_top": "S",
+            "rim_point": "B",
+            "radius": "5",
+            "height": "12"
+          }
+        ],
+        "premises": [],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình nón đỉnh S, đáy là đường tròn tâm O, điểm B thuộc đường tròn đáy, chiều cao SO = 12, bán kính đáy OB = 5."
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "area",
+            "target": {
+              "solid": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Tính diện tích toàn phần của hình nón"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "P4_C3_CYLINDER_RIM_HEIGHT_RADIUS_SEG",
+      "family": "phase4_expansion_c1_c5",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "e468d4bbdb1978a5702986d5fb1d4ef08bf929cfd22531917119a6e0f174dced",
+      "problem_text": "Cho hình trụ (T) có tâm của hai đáy là E và F, điểm Q thuộc đường tròn đáy tâm E, chiều cao EF = 14 và bán kính đáy EQ = 5. Tính thể tích khối trụ (T).",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình trụ (T) có tâm của hai đáy là E và F, điểm Q thuộc đường tròn đáy tâm E, chiều cao EF = 14 và bán kính đáy EQ = 5. Tính thể tích khối trụ (T).",
+        "length_unit": "1",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "cylinder",
+            "notation": "(T)",
+            "quote": "Cho hình trụ (T) có tâm của hai đáy là E và F, điểm Q thuộc đường tròn đáy tâm E, chiều cao EF = 14 và bán kính đáy EQ = 5.",
+            "center": "E",
+            "apex_or_top": "F",
+            "rim_point": "Q",
+            "radius": "5",
+            "height": "14"
+          }
+        ],
+        "premises": [],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình trụ (T) có tâm của hai đáy là E và F, điểm Q thuộc đường tròn đáy tâm E, chiều cao EF = 14 và bán kính đáy EQ = 5."
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "volume",
+            "target": {
+              "solid": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Tính thể tích khối trụ (T)"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "P4_C4_CONE_CIRCUM_EXPLICIT_CENTER",
+      "family": "phase4_expansion_c1_c5",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "ed2bbc98de19da11a5da977e7ecf4e9b05fe5356fc29a9a456814b408ea51bcd",
+      "problem_text": "Cho hình nón đỉnh S, đáy là đường tròn tâm O, bán kính đáy R = 3 và chiều cao h = 4. Gọi (I) là mặt cầu có tâm I ngoại tiếp hình nón S.O. Tính bán kính mặt cầu (I).",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình nón đỉnh S, đáy là đường tròn tâm O, bán kính đáy R = 3 và chiều cao h = 4. Gọi (I) là mặt cầu có tâm I ngoại tiếp hình nón S.O. Tính bán kính mặt cầu (I).",
+        "length_unit": "1",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "cone",
+            "notation": "S.O",
+            "quote": "Cho hình nón đỉnh S, đáy là đường tròn tâm O, bán kính đáy R = 3 và chiều cao h = 4",
+            "center": "O",
+            "apex_or_top": "S",
+            "radius": "3",
+            "height": "4"
+          },
+          {
+            "solid_id": "sph",
+            "solid_type": "sphere",
+            "notation": "(I)",
+            "circumscribes": "s1",
+            "quote": "Gọi (I) là mặt cầu có tâm I ngoại tiếp hình nón S.O",
+            "center": "I"
+          }
+        ],
+        "premises": [],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình nón đỉnh S, đáy là đường tròn tâm O, bán kính đáy R = 3 và chiều cao h = 4"
+          },
+          {
+            "goal_id": "sg2",
+            "kind": "construct_object",
+            "target_solid_id": "sph",
+            "quote": "Gọi (I) là mặt cầu có tâm I ngoại tiếp hình nón S.O"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "radius",
+            "solid_id": "sph",
+            "target": {
+              "solid": "sph"
+            },
+            "quote": "Tính bán kính mặt cầu (I)"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "P4_C4_HOSTED_POLY_EXPLICIT_CENTER",
+      "family": "phase4_expansion_c1_c5",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "4b4e178fb0a9b1883e79343b827c226de98038b027e6f45413d46ab9abbf32ef",
+      "problem_text": "Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B với AB = 3, BC = 4, SA vuông góc với (ABC) và SA = 5. Gọi (I) là mặt cầu có tâm I ngoại tiếp hình chóp S.ABC. Tính bán kính mặt cầu (I).",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B với AB = 3, BC = 4, SA vuông góc với (ABC) và SA = 5. Gọi (I) là mặt cầu có tâm I ngoại tiếp hình chóp S.ABC. Tính bán kính mặt cầu (I).",
+        "length_unit": "1",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "S.ABC",
+            "quote": "Cho hình chóp S.ABC"
+          },
+          {
+            "solid_id": "sph_1",
+            "solid_type": "sphere",
+            "notation": "(I)",
+            "circumscribes": "s1",
+            "quote": "Gọi (I) là mặt cầu có tâm I ngoại tiếp hình chóp S.ABC",
+            "center": "I"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "right_angle",
+            "args": {
+              "vertex": "B",
+              "rays": [
+                "A",
+                "C"
+              ]
+            },
+            "quote": "S.ABC có đáy ABC là tam giác vuông tại B",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "S",
+                "A"
+              ],
+              "plane": [
+                "A",
+                "B",
+                "C"
+              ]
+            },
+            "quote": "SA vuông góc với (ABC)",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "A",
+                "B"
+              ],
+              "value": "3"
+            },
+            "quote": "AB = 3",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "B",
+                "C"
+              ],
+              "value": "4"
+            },
+            "quote": "BC = 4",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "S",
+                "A"
+              ],
+              "value": "5"
+            },
+            "quote": "SA = 5",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình chóp S.ABC"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "radius",
+            "target": {
+              "solid": "(I)"
+            },
+            "solid_id": "sph_1",
+            "quote": "Tính bán kính mặt cầu (I)"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "P75_21_int_sq_pyr",
+      "family": "shared_construction_regression",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "9b2c90c1477d10b7026b07c078ec5753fa80e867b2ca8f076af0b5e256ed8a21",
+      "problem_text": "Cho hình chóp K.EFGH có đáy EFGH là hình vuông cạnh 4a, KE vuông góc với (EFGH) và KE = 5a. Tìm giao tuyến của (KEG) và (KFH).",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình chóp K.EFGH có đáy EFGH là hình vuông cạnh 4a, KE vuông góc với (EFGH) và KE = 5a. Tìm giao tuyến của (KEG) và (KFH).",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "K.EFGH",
+            "quote": "Cho hình chóp K.EFGH"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "regular_polygon",
+            "args": {
+              "vertices": [
+                "E",
+                "F",
+                "G",
+                "H"
+              ],
+              "side": "4a"
+            },
+            "quote": "đáy EFGH là hình vuông cạnh 4a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "K",
+                "E"
+              ],
+              "plane": [
+                "E",
+                "F",
+                "G",
+                "H"
+              ]
+            },
+            "quote": "KE vuông góc với (EFGH)",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "K",
+                "E"
+              ],
+              "value": "5a"
+            },
+            "quote": "KE = 5a",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình chóp K.EFGH"
+          },
+          {
+            "goal_id": "g_il2",
+            "kind": "construct_intersection_line",
+            "target_planes": [
+              [
+                "K",
+                "E",
+                "G"
+              ],
+              [
+                "K",
+                "F",
+                "H"
+              ]
+            ],
+            "target_solid_id": "s1",
+            "quote": "Tìm giao tuyến của (KEG) và (KFH)"
+          }
+        ],
+        "math_goals": []
+      }
+    },
+    {
+      "case_id": "P75_24_int_regtri",
+      "family": "shared_construction_regression",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "3f677492d39e83ef601602e05cde6ab26ddcf5e3baef2801c94244b4b11c7816",
+      "problem_text": "Cho lăng trụ tam giác đều MNP.M'N'P' có MN = 3a, MM' = 5a. Tìm giao tuyến của (M'NP) và (MNN').",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho lăng trụ tam giác đều MNP.M'N'P' có MN = 3a, MM' = 5a. Tìm giao tuyến của (M'NP) và (MNN').",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "prism",
+            "notation": "MNP.M'N'P'",
+            "quote": "Cho lăng trụ tam giác đều MNP.M'N'P'"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "right_prism",
+            "args": {
+              "base": [
+                "M",
+                "N",
+                "P"
+              ],
+              "top": [
+                "M'",
+                "N'",
+                "P'"
+              ]
+            },
+            "quote": "Cho lăng trụ tam giác đều MNP.M'N'P'",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "regular_polygon",
+            "args": {
+              "vertices": [
+                "M",
+                "N",
+                "P"
+              ]
+            },
+            "quote": "Cho lăng trụ tam giác đều MNP.M'N'P'",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "M",
+                "N"
+              ],
+              "value": "3a"
+            },
+            "quote": "MN = 3a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "M",
+                "M'"
+              ],
+              "value": "5a"
+            },
+            "quote": "MM' = 5a",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho lăng trụ tam giác đều MNP.M'N'P'"
+          },
+          {
+            "goal_id": "g_il2",
+            "kind": "construct_intersection_line",
+            "target_planes": [
+              [
+                "M'",
+                "N",
+                "P"
+              ],
+              [
+                "M",
+                "N",
+                "N'"
+              ]
+            ],
+            "target_solid_id": "s1",
+            "quote": "Tìm giao tuyến của (M'NP) và (MNN')"
+          }
+        ],
+        "math_goals": []
+      }
+    },
+    {
+      "case_id": "P75_25_int_rect_pyr",
+      "family": "shared_construction_regression",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "cade0758f8b76677880f111a92cfd5dca099ef37dce013ae31c78e6cf6ae8233",
+      "problem_text": "Cho hình chóp K.MNPQ có đáy MNPQ là hình chữ nhật với MN = 4a, MQ = 5a, KM vuông góc (MNPQ) và KM = 6a. Tìm giao tuyến của (KMP) và (KNQ).",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình chóp K.MNPQ có đáy MNPQ là hình chữ nhật với MN = 4a, MQ = 5a, KM vuông góc (MNPQ) và KM = 6a. Tìm giao tuyến của (KMP) và (KNQ).",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "K.MNPQ",
+            "quote": "Cho hình chóp K.MNPQ"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "rectangle",
+            "args": {
+              "vertices": [
+                "M",
+                "N",
+                "P",
+                "Q"
+              ]
+            },
+            "quote": "đáy MNPQ là hình chữ nhật",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "K",
+                "M"
+              ],
+              "plane": [
+                "M",
+                "N",
+                "P",
+                "Q"
+              ]
+            },
+            "quote": "KM vuông góc (MNPQ)",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "M",
+                "N"
+              ],
+              "value": "4a"
+            },
+            "quote": "MN = 4a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "M",
+                "Q"
+              ],
+              "value": "5a"
+            },
+            "quote": "MQ = 5a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "K",
+                "M"
+              ],
+              "value": "6a"
+            },
+            "quote": "KM = 6a",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình chóp K.MNPQ"
+          },
+          {
+            "goal_id": "g_il2",
+            "kind": "construct_intersection_line",
+            "target_planes": [
+              [
+                "K",
+                "M",
+                "P"
+              ],
+              [
+                "K",
+                "N",
+                "Q"
+              ]
+            ],
+            "target_solid_id": "s1",
+            "quote": "Tìm giao tuyến của (KMP) và (KNQ)"
+          }
+        ],
+        "math_goals": []
+      }
+    },
+    {
+      "case_id": "P75_29_sec_cube_construct",
+      "family": "shared_construction_regression",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "02c953650ddc5ce252880dc748335a0a13f83c3ba72b781dc801fee18736809d",
+      "problem_text": "Cho hình lập phương MNPQ.M'N'P'Q' có cạnh bằng 4a. Dựng thiết diện của hình lập phương cắt bởi (M'NQ).",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình lập phương MNPQ.M'N'P'Q' có cạnh bằng 4a. Dựng thiết diện của hình lập phương cắt bởi (M'NQ).",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "prism",
+            "notation": "MNPQ.M'N'P'Q'",
+            "quote": "Cho hình lập phương MNPQ.M'N'P'Q' có cạnh bằng 4a"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "right_prism",
+            "args": {
+              "base": [
+                "M",
+                "N",
+                "P",
+                "Q"
+              ],
+              "top": [
+                "M'",
+                "N'",
+                "P'",
+                "Q'"
+              ]
+            },
+            "quote": "Cho hình lập phương MNPQ.M'N'P'Q' có cạnh bằng 4a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "regular_polygon",
+            "args": {
+              "vertices": [
+                "M",
+                "N",
+                "P",
+                "Q"
+              ],
+              "side": "4a"
+            },
+            "quote": "Cho hình lập phương MNPQ.M'N'P'Q' có cạnh bằng 4a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "M",
+                "M'"
+              ],
+              "value": "4a"
+            },
+            "quote": "Cho hình lập phương MNPQ.M'N'P'Q' có cạnh bằng 4a",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [
+          {
+            "section_id": "sec",
+            "target_solid_id": "s1",
+            "plane_kind": "constrained",
+            "constraints": [
+              {
+                "kind": "contains_points",
+                "operands": [
+                  "M'",
+                  "N",
+                  "Q"
+                ]
+              }
+            ],
+            "stated_intersections": [],
+            "quote": "Dựng thiết diện của hình lập phương cắt bởi (M'NQ)"
+          }
+        ],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình lập phương MNPQ.M'N'P'Q' có cạnh bằng 4a"
+          },
+          {
+            "goal_id": "g_sec",
+            "kind": "construct_plane_section",
+            "target_section_id": "sec",
+            "quote": "Dựng thiết diện của hình lập phương cắt bởi (M'NQ)"
+          }
+        ],
+        "math_goals": []
+      }
+    },
+    {
+      "case_id": "dev-ratio-midpoint-area",
+      "family": "ss2_verified_dev",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "c7fee28ee1eb8b4d58cae9dc97a6629fa582d6f369bf2a8284152f573e723f38",
+      "problem_text": "Cho hình chóp S.ABCD. Đáy ABCD là hình vuông cạnh 1. SA vuông góc với (ABCD). SA = 3. Gọi M là điểm thuộc cạnh SA sao cho SM = 2MA. Tính diện tích tam giác tạo bởi trung điểm của MC và hai điểm A, B.",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình chóp S.ABCD. Đáy ABCD là hình vuông cạnh 1. SA vuông góc với (ABCD). SA = 3. Gọi M là điểm thuộc cạnh SA sao cho SM = 2MA. Tính diện tích tam giác tạo bởi trung điểm của MC và hai điểm A, B.",
+        "length_unit": "1",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "S.ABCD",
+            "quote": "Cho hình chóp S.ABCD"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "regular_polygon",
+            "args": {
+              "vertices": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "side": "1"
+            },
+            "quote": "Đáy ABCD là hình vuông cạnh 1",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "S",
+                "A"
+              ],
+              "plane": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ]
+            },
+            "quote": "SA vuông góc với (ABCD)",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "S",
+                "A"
+              ],
+              "value": "3"
+            },
+            "quote": "SA = 3",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "point_divides_segment",
+            "args": {
+              "point": "M",
+              "segment": [
+                "S",
+                "A"
+              ],
+              "ratio": "2/3"
+            },
+            "quote": "Gọi M là điểm thuộc cạnh SA sao cho SM = 2MA",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình chóp S.ABCD"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "area",
+            "target": {
+              "polygon": [
+                "@m1",
+                "A",
+                "B"
+              ]
+            },
+            "solid_id": "s1",
+            "quote": "Tính diện tích tam giác tạo bởi trung điểm của MC và hai điểm A, B"
+          }
+        ],
+        "described_points": [
+          {
+            "described_id": "m1",
+            "kind": "midpoint",
+            "segment": [
+              "M",
+              "C"
+            ],
+            "quote": "trung điểm của MC"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "dev-trapezoid-AD",
+      "family": "ss2_verified_dev",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "fb8a80e3efcc01bc2ad6c2433139e4a4fe96bbaf34ba0cc550b3239ef29d4f74",
+      "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình thang vuông tại A và D. AB = 1. AD = 2. CD = 3. SA vuông góc với (ABCD). SA = 2. Tính khoảng cách từ S đến đường thẳng BC.",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình thang vuông tại A và D. AB = 1. AD = 2. CD = 3. SA vuông góc với (ABCD). SA = 2. Tính khoảng cách từ S đến đường thẳng BC.",
+        "length_unit": "1",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "S.ABCD",
+            "quote": "Cho hình chóp S.ABCD"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "right_angle",
+            "args": {
+              "vertex": "A",
+              "rays": [
+                "D",
+                "B"
+              ]
+            },
+            "quote": "đáy ABCD là hình thang vuông tại A và D",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "right_angle",
+            "args": {
+              "vertex": "D",
+              "rays": [
+                "C",
+                "A"
+              ]
+            },
+            "quote": "đáy ABCD là hình thang vuông tại A và D",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "A",
+                "B"
+              ],
+              "value": "1"
+            },
+            "quote": "AB = 1",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "A",
+                "D"
+              ],
+              "value": "2"
+            },
+            "quote": "AD = 2",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "C",
+                "D"
+              ],
+              "value": "3"
+            },
+            "quote": "CD = 3",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "S",
+                "A"
+              ],
+              "plane": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ]
+            },
+            "quote": "SA vuông góc với (ABCD)",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "S",
+                "A"
+              ],
+              "value": "2"
+            },
+            "quote": "SA = 2",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình chóp S.ABCD"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "distance",
+            "target": {
+              "point": "S",
+              "line": [
+                "B",
+                "C"
+              ]
+            },
+            "solid_id": "s1",
+            "quote": "Tính khoảng cách từ S đến đường thẳng BC"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "W2-EXP-06B",
+      "family": "ss2_verified_dev",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "eaf33e609c0c7ff517aa75d8a849415780119a6f349840ed85377e1ec6091e42",
+      "problem_text": "Cho lăng trụ ABC.A'B'C' có đáy là tam giác đều ABC cạnh 1. Gọi H là trung điểm của BC. Hình chiếu vuông góc của A' lên (ABC) là H. AA' = 1. Tính thể tích khối lăng trụ ABC.A'B'C'.",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho lăng trụ ABC.A'B'C' có đáy là tam giác đều ABC cạnh 1. Gọi H là trung điểm của BC. Hình chiếu vuông góc của A' lên (ABC) là H. AA' = 1. Tính thể tích khối lăng trụ ABC.A'B'C'.",
+        "length_unit": "1",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "prism",
+            "notation": "ABC.A'B'C'",
+            "quote": "Cho lăng trụ ABC.A'B'C'"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "regular_polygon",
+            "args": {
+              "vertices": [
+                "A",
+                "B",
+                "C"
+              ],
+              "side": "1"
+            },
+            "quote": "đáy là tam giác đều ABC cạnh 1",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "midpoint",
+            "args": {
+              "point": "H",
+              "segment": [
+                "B",
+                "C"
+              ]
+            },
+            "quote": "Gọi H là trung điểm của BC",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "orthogonal_projection",
+            "args": {
+              "point": "A'",
+              "image": "H",
+              "plane": [
+                "A",
+                "B",
+                "C"
+              ]
+            },
+            "quote": "Hình chiếu vuông góc của A' lên (ABC) là H",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "A",
+                "A'"
+              ],
+              "value": "1"
+            },
+            "quote": "AA' = 1",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho lăng trụ ABC.A'B'C'"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "volume",
+            "target": {
+              "solid_id": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Tính thể tích khối lăng trụ ABC.A'B'C'"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "PH4_27",
+      "family": "compound_hosted_sphere",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "60be2f3d1ebda70eaeedbcced45b3c8bd1226e575c516a9b94bf52a5cecb8843",
+      "problem_text": "Cho hình chóp tứ giác đều H.EFGK có cạnh đáy bằng 4a. Gọi O là giao điểm của EG và FK, chiều cao HO = 2a√2. Tính bán kính mặt cầu ngoại tiếp hình chóp H.EFGK và diện tích mặt cầu đó.",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình chóp tứ giác đều H.EFGK có cạnh đáy bằng 4a. Gọi O là giao điểm của EG và FK, chiều cao HO = 2a√2. Tính bán kính mặt cầu ngoại tiếp hình chóp H.EFGK và diện tích mặt cầu đó.",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "H.EFGK",
+            "quote": "Cho hình chóp tứ giác đều H.EFGK"
+          },
+          {
+            "solid_id": "sph",
+            "solid_type": "sphere",
+            "notation": "()",
+            "circumscribes": "s1",
+            "quote": "Tính bán kính mặt cầu ngoại tiếp hình chóp H.EFGK"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "regular_pyramid",
+            "args": {
+              "apex": "H",
+              "base": [
+                "E",
+                "F",
+                "G",
+                "K"
+              ]
+            },
+            "quote": "Cho hình chóp tứ giác đều H.EFGK",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "regular_polygon",
+            "args": {
+              "vertices": [
+                "E",
+                "F",
+                "G",
+                "K"
+              ],
+              "side": "4a"
+            },
+            "quote": "Cho hình chóp tứ giác đều H.EFGK có cạnh đáy bằng 4a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "H",
+                "O"
+              ],
+              "value": "2a√2"
+            },
+            "quote": "chiều cao HO = 2a√2",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "intersect_line_line",
+            "args": {
+              "point": "O",
+              "line1": [
+                "E",
+                "G"
+              ],
+              "line2": [
+                "F",
+                "K"
+              ]
+            },
+            "quote": "Gọi O là giao điểm của EG và FK",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình chóp tứ giác đều H.EFGK"
+          },
+          {
+            "goal_id": "sg2",
+            "kind": "construct_object",
+            "target_solid_id": "sph",
+            "quote": "Tính bán kính mặt cầu ngoại tiếp hình chóp H.EFGK"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "radius",
+            "solid_id": "sph",
+            "target": {
+              "solid": "sph"
+            },
+            "quote": "Tính bán kính mặt cầu ngoại tiếp hình chóp H.EFGK"
+          },
+          {
+            "goal_id": "q2",
+            "kind": "measurement",
+            "goal_type": "area",
+            "solid_id": "sph",
+            "target": {
+              "solid": "sph"
+            },
+            "quote": "diện tích mặt cầu đó"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SYNC_H01",
+      "family": "p5_internal_holdout_regression",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "de0684e8043a7652366719ca9b513dcc6ab73a3d44dbb0b377f12450fd6a9108",
+      "problem_text": "Cho tứ diện đều PQRT có cạnh bằng 9a. Tính thể tích khối tứ diện PQRT và diện tích tam giác PQR.",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho tứ diện đều PQRT có cạnh bằng 9a. Tính thể tích khối tứ diện PQRT và diện tích tam giác PQR.",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "P.QRT",
+            "quote": "Cho tứ diện đều PQRT"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "regular_pyramid",
+            "args": {
+              "apex": "P",
+              "base": [
+                "Q",
+                "R",
+                "T"
+              ]
+            },
+            "quote": "Cho tứ diện đều PQRT có cạnh bằng 9a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "regular_polygon",
+            "args": {
+              "vertices": [
+                "Q",
+                "R",
+                "T"
+              ],
+              "side": "9a"
+            },
+            "quote": "Cho tứ diện đều PQRT có cạnh bằng 9a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "P",
+                "Q"
+              ],
+              "value": "9a"
+            },
+            "quote": "Cho tứ diện đều PQRT có cạnh bằng 9a",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho tứ diện đều PQRT"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "volume",
+            "target": {
+              "solid_id": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Tính thể tích khối tứ diện PQRT và diện tích tam giác PQR"
+          },
+          {
+            "goal_id": "q2",
+            "kind": "measurement",
+            "goal_type": "area",
+            "target": {
+              "polygon": [
+                "P",
+                "Q",
+                "R"
+              ]
+            },
+            "solid_id": "s1",
+            "quote": "Tính thể tích khối tứ diện PQRT và diện tích tam giác PQR"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SYNC_H02",
+      "family": "p5_internal_holdout_regression",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "5a2063ce53886e8f08ac1123d98fe5a8087ddc8d15e39f0112c6f570d9c9ae12",
+      "problem_text": "Cho hình trụ (X) có bán kính đáy bằng 7a và chiều cao bằng 3a. Tính diện tích toàn phần của hình trụ (X).",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình trụ (X) có bán kính đáy bằng 7a và chiều cao bằng 3a. Tính diện tích toàn phần của hình trụ (X).",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "cylinder",
+            "notation": "(X)",
+            "quote": "Cho hình trụ (X) có bán kính đáy bằng 7a và chiều cao bằng 3a.",
+            "radius": "7a",
+            "height": "3a"
+          }
+        ],
+        "premises": [],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình trụ (X) có bán kính đáy bằng 7a và chiều cao bằng 3a."
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "area",
+            "target": {
+              "solid": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Tính diện tích toàn phần của hình trụ (X)"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SYNC_H03",
+      "family": "p5_internal_holdout_regression",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "6f45e8e966be1d31cc4786008fbd8655ae53e357e2ba68ba387ab708a5e62cc0",
+      "problem_text": "Cho hình hộp chữ nhật EFGH.E'F'G'H' có EF = 11a, EH = 7a, EE' = 5a. Tính khoảng cách từ F' đến mặt phẳng (EHH').",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình hộp chữ nhật EFGH.E'F'G'H' có EF = 11a, EH = 7a, EE' = 5a. Tính khoảng cách từ F' đến mặt phẳng (EHH').",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "prism",
+            "notation": "EFGH.E'F'G'H'",
+            "quote": "Cho hình hộp chữ nhật EFGH.E'F'G'H'"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "right_prism",
+            "args": {
+              "base": [
+                "E",
+                "F",
+                "G",
+                "H"
+              ],
+              "top": [
+                "E'",
+                "F'",
+                "G'",
+                "H'"
+              ]
+            },
+            "quote": "Cho hình hộp chữ nhật EFGH.E'F'G'H'",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "rectangle",
+            "args": {
+              "vertices": [
+                "E",
+                "F",
+                "G",
+                "H"
+              ]
+            },
+            "quote": "Cho hình hộp chữ nhật EFGH.E'F'G'H'",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "E",
+                "F"
+              ],
+              "value": "11a"
+            },
+            "quote": "EF = 11a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "E",
+                "H"
+              ],
+              "value": "7a"
+            },
+            "quote": "EH = 7a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "E",
+                "E'"
+              ],
+              "value": "5a"
+            },
+            "quote": "EE' = 5a",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình hộp chữ nhật EFGH.E'F'G'H'"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "distance",
+            "target": {
+              "point": "F'",
+              "plane": [
+                "E",
+                "H",
+                "H'"
+              ]
+            },
+            "solid_id": "s1",
+            "quote": "Tính khoảng cách từ F' đến mặt phẳng (EHH')"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "P6_DESC_1",
+      "family": "p6_described_triangle",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "c7fee28ee1eb8b4d58cae9dc97a6629fa582d6f369bf2a8284152f573e723f38",
+      "problem_text": "Cho hình chóp S.ABCD. Đáy ABCD là hình vuông cạnh 1. SA vuông góc với (ABCD). SA = 3. Gọi M là điểm thuộc cạnh SA sao cho SM = 2MA. Tính diện tích tam giác tạo bởi trung điểm của MC và hai điểm A, B.",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình chóp S.ABCD. Đáy ABCD là hình vuông cạnh 1. SA vuông góc với (ABCD). SA = 3. Gọi M là điểm thuộc cạnh SA sao cho SM = 2MA. Tính diện tích tam giác tạo bởi trung điểm của MC và hai điểm A, B.",
+        "length_unit": "1",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "S.ABCD",
+            "quote": "Cho hình chóp S.ABCD"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "regular_polygon",
+            "args": {
+              "vertices": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "side": "1"
+            },
+            "quote": "Đáy ABCD là hình vuông cạnh 1",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "S",
+                "A"
+              ],
+              "plane": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ]
+            },
+            "quote": "SA vuông góc với (ABCD)",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "S",
+                "A"
+              ],
+              "value": "3"
+            },
+            "quote": "SA = 3",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "point_divides_segment",
+            "args": {
+              "point": "M",
+              "segment": [
+                "S",
+                "A"
+              ],
+              "ratio": "2/3"
+            },
+            "quote": "Gọi M là điểm thuộc cạnh SA sao cho SM = 2MA",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình chóp S.ABCD"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "area",
+            "target": {
+              "polygon": [
+                "@m1",
+                "A",
+                "B"
+              ]
+            },
+            "solid_id": "s1",
+            "quote": "Tính diện tích tam giác tạo bởi trung điểm của MC và hai điểm A, B"
+          }
+        ],
+        "described_points": [
+          {
+            "described_id": "m1",
+            "kind": "midpoint",
+            "segment": [
+              "M",
+              "C"
+            ],
+            "quote": "trung điểm của MC"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "P6_DESC_2",
+      "family": "p6_described_triangle",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "7dc9f02367f7fe7b3a85fb0a8b610aec56e50b6cf778a273dcba4cf4640cbf16",
+      "problem_text": "Cho hình chóp T.KLMN có đáy KLMN là hình vuông cạnh 4a, TK vuông góc với (KLMN) và TK = 6a. Tính diện tích của tam giác có ba đỉnh là hai điểm K và L và trung điểm của TM.",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình chóp T.KLMN có đáy KLMN là hình vuông cạnh 4a, TK vuông góc với (KLMN) và TK = 6a. Tính diện tích của tam giác có ba đỉnh là hai điểm K và L và trung điểm của TM.",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "T.KLMN",
+            "quote": "Cho hình chóp T.KLMN"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "regular_polygon",
+            "args": {
+              "vertices": [
+                "K",
+                "L",
+                "M",
+                "N"
+              ],
+              "side": "4a"
+            },
+            "quote": "đáy KLMN là hình vuông cạnh 4a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "T",
+                "K"
+              ],
+              "plane": [
+                "K",
+                "L",
+                "M",
+                "N"
+              ]
+            },
+            "quote": "TK vuông góc với (KLMN)",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "T",
+                "K"
+              ],
+              "value": "6a"
+            },
+            "quote": "TK = 6a",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình chóp T.KLMN"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "area",
+            "target": {
+              "polygon": [
+                "K",
+                "L",
+                "@m1"
+              ]
+            },
+            "solid_id": "s1",
+            "quote": "Tính diện tích của tam giác có ba đỉnh là hai điểm K và L và trung điểm của TM"
+          }
+        ],
+        "described_points": [
+          {
+            "described_id": "m1",
+            "kind": "midpoint",
+            "segment": [
+              "T",
+              "M"
+            ],
+            "quote": "trung điểm của TM"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "P6_AXIAL_1",
+      "family": "p6_axial_declaration",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "c6527e4c6471d5cbf484d6701d9a8b0adf5cbf415be9dce8a17798bfb905b9b9",
+      "problem_text": "Cho hình nón (Q) có bán kính đáy bằng 8a và chiều cao bằng 9a. Mặt phẳng (P) qua trục của hình nón cắt hình nón theo một tam giác.",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình nón (Q) có bán kính đáy bằng 8a và chiều cao bằng 9a. Mặt phẳng (P) qua trục của hình nón cắt hình nón theo một tam giác.",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "cone",
+            "notation": "(Q)",
+            "quote": "Cho hình nón (Q) có bán kính đáy bằng 8a và chiều cao bằng 9a.",
+            "radius": "8a",
+            "height": "9a"
+          }
+        ],
+        "premises": [],
+        "relations": [],
+        "derived_sections": [
+          {
+            "section_id": "td",
+            "plane_name": "P",
+            "target_solid_id": "s1",
+            "plane_kind": "axial_section",
+            "section_shape": "polygon",
+            "quote": "Mặt phẳng (P) qua trục của hình nón cắt hình nón theo một tam giác."
+          }
+        ],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình nón (Q) có bán kính đáy bằng 8a và chiều cao bằng 9a."
+          },
+          {
+            "goal_id": "sg2",
+            "kind": "construct_plane_section",
+            "target_section_id": "td",
+            "quote": "Mặt phẳng (P) qua trục của hình nón cắt hình nón theo một tam giác."
+          }
+        ],
+        "math_goals": []
+      }
+    },
+    {
+      "case_id": "P6_AXIAL_2",
+      "family": "p6_axial_declaration",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "498407f0422694d626ee432a7ed85986115bb8ba50e6e4b5cfbb8fde3ed5c36f",
+      "problem_text": "Cho hình trụ (X) có bán kính đáy bằng 3a và chiều cao bằng 7a. Mặt phẳng (R) đi qua trục của hình trụ cắt hình trụ theo một hình chữ nhật.",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình trụ (X) có bán kính đáy bằng 3a và chiều cao bằng 7a. Mặt phẳng (R) đi qua trục của hình trụ cắt hình trụ theo một hình chữ nhật.",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "cylinder",
+            "notation": "(X)",
+            "quote": "Cho hình trụ (X) có bán kính đáy bằng 3a và chiều cao bằng 7a.",
+            "radius": "3a",
+            "height": "7a"
+          }
+        ],
+        "premises": [],
+        "relations": [],
+        "derived_sections": [
+          {
+            "section_id": "td",
+            "plane_name": "R",
+            "target_solid_id": "s1",
+            "plane_kind": "axial_section",
+            "section_shape": "polygon",
+            "quote": "Mặt phẳng (R) đi qua trục của hình trụ cắt hình trụ theo một hình chữ nhật."
+          }
+        ],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình trụ (X) có bán kính đáy bằng 3a và chiều cao bằng 7a."
+          },
+          {
+            "goal_id": "sg2",
+            "kind": "construct_plane_section",
+            "target_section_id": "td",
+            "quote": "Mặt phẳng (R) đi qua trục của hình trụ cắt hình trụ theo một hình chữ nhật."
+          }
+        ],
+        "math_goals": []
+      }
+    },
+    {
+      "case_id": "P6_FORWARD_PLANE",
+      "family": "p6_forward_declared_plane",
+      "expected": "SERVED",
+      "ss1_payload_sha256": "a994808af0620d5dd8e6b551f4239948185a6c5cd63bc76319937c57e2b7df97",
+      "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4a, SA vuông góc với (ABCD) và SA = 6a. Dựng thiết diện của hình chóp cắt bởi (P). Mặt phẳng (P) đi qua A, B và trung điểm của SC.",
+      "typed_fact_next": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4a, SA vuông góc với (ABCD) và SA = 6a. Dựng thiết diện của hình chóp cắt bởi (P). Mặt phẳng (P) đi qua A, B và trung điểm của SC.",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "S.ABCD",
+            "quote": "Cho hình chóp S.ABCD"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "regular_polygon",
+            "args": {
+              "vertices": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "side": "4a"
+            },
+            "quote": "đáy ABCD là hình vuông cạnh 4a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "S",
+                "A"
+              ],
+              "plane": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ]
+            },
+            "quote": "SA vuông góc với (ABCD)",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "S",
+                "A"
+              ],
+              "value": "6a"
+            },
+            "quote": "SA = 6a",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [
+          {
+            "section_id": "sec",
+            "plane_name": "P",
+            "target_solid_id": "s1",
+            "plane_kind": "constrained",
+            "constraints": [
+              {
+                "kind": "contains_points",
+                "operands": [
+                  "A",
+                  "B",
+                  "@m1"
+                ]
+              }
+            ],
+            "stated_intersections": [],
+            "quote": "Mặt phẳng (P) đi qua A, B và trung điểm của SC"
+          }
+        ],
+        "simulation_goals": [
+          {
+            "goal_id": "g_sec",
+            "kind": "construct_plane_section",
+            "target_section_id": "sec",
+            "quote": "Dựng thiết diện của hình chóp cắt bởi (P)"
+          }
+        ],
+        "math_goals": [],
+        "described_points": [
+          {
+            "described_id": "m1",
+            "kind": "midpoint",
+            "segment": [
+              "S",
+              "C"
+            ],
+            "quote": "trung điểm của SC"
+          }
+        ]
+      }
+    }
+  ]
+}

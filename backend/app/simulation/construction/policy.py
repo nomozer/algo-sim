@@ -2696,6 +2696,8 @@ DEFAULT_MODEL2_POLICY_SHARE_OPERATOR_RESULTS = True
 MS_V1_MODEL2_POLICY_PATH = "app/simulation/construction/policy_artifacts/axo-construction-policy-ms-v1-candidate.json"
 MS_V1_MODEL2_POLICY_SHA256 = "e0c2a816fc2bcbbb6a20d38ddd2d30634bcf53dc6c15bdd665b608426d4db294"
 DOMAIN_AWARE_93D_MODEL2_POLICY_SHA256 = "1c11896dff4ec722280f39a39b80080742073810a4d364d67d1cb60751ff1f9f"
+UNIFIED_REL98_MODEL2_POLICY_PATH = "app/simulation/construction/policy_artifacts/axo-construction-policy-unified-rel98-candidate.json"
+UNIFIED_REL98_MODEL2_POLICY_SHA256 = "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580"
 DEFAULT_MODEL2_POLICY_PROFILE = "v5_shipped"
 
 MODEL2_POLICY_PROFILES: dict[str, dict[str, Any]] = {
@@ -2766,6 +2768,29 @@ MODEL2_POLICY_PROFILES: dict[str, dict[str, Any]] = {
         "m0_ambiguity_margin": 1.5,
         "enforce_trained_domain_guard": True,
         "mixed_domain_mode": "safe_fallback",
+        "preserve_multigoal_focus_across_plans": True,
+    },
+    "unified_rel98_consolidated": {
+        "default_path": UNIFIED_REL98_MODEL2_POLICY_PATH,
+        "default_sha256": UNIFIED_REL98_MODEL2_POLICY_SHA256,
+        "requires_explicit_artifact_env": False,
+        "beta": 0.75,
+        "first_plan_only": False,
+        "goal_scoped_first_plan_only": True,
+        "rekey_frontier_on_stop": True,
+        "post_first_plan_max_calls": None,
+        "stall_expansions": 36,
+        "warmup_m0_expansions": 0,
+        "share_operator_results": True,
+        "restart_on_exhaustion": True,
+        "fast_linear_scoring": True,
+        "skip_single_candidate": True,
+        "local_offset_only": True,
+        "calibrated_adaptive_gate": True,
+        "min_candidates": 2,
+        "m0_ambiguity_margin": 1.5,
+        "enforce_trained_domain_guard": False,
+        "mixed_domain_mode": "selective_normalized",
         "preserve_multigoal_focus_across_plans": True,
     },
 }
@@ -3113,6 +3138,7 @@ def _apply_search_engine_env(plan_kwargs: dict[str, Any]) -> str:
 _ENGINE_RESET = {
     "resource_guard": "tracemalloc",
     "reuse_operator_results": False,
+    "reuse_verified_proof_fragments": False,
     "skip_duplicate_plan_verification": False,
     "prune_redundant_root_actions": False,
     "enable_multigoal_prereq_sharing": False,
