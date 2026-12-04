@@ -359,17 +359,30 @@ def compile_proof_graph_to_scene3d(
             scene_objs.append(_scene_object_from_construction_obj(frame_solid_obj, proof_graph, points_rat_map, frame.chart_metric, _node_map=node_map, _coord_to_pid=coord_to_pid))
             included_ids.add("solid_main")
 
+    suppressed_raw = set(getattr(presentation_graph, "suppressed_redundant_auxiliary_ids", ()) or ())
+    required_input_ids = {
+        did for nd in proof_graph.nodes if nd.node_type != "GIVEN" for did in nd.input_object_ids
+    }
+    step_referenced_ids = {
+        oid
+        for st in presentation_graph.steps
+        for oid in (*st.object_ids, *st.visual_emphasis)
+    }
+    suppressed_ids = {
+        oid for oid in suppressed_raw if oid not in required_input_ids and oid not in step_referenced_ids
+    }
+
     for oid, obj in sorted(proof_graph.objects.items()):
-        if oid not in included_ids and obj.origin == "GIVEN_OBJECT" and obj.object_kind in ("point3", "solid", "segment3", "curved_solid3", "sphere3"):
+        if oid not in included_ids and oid not in suppressed_ids and obj.origin == "GIVEN_OBJECT" and obj.object_kind in ("point3", "solid", "segment3", "curved_solid3", "sphere3"):
             scene_objs.append(_scene_object_from_construction_obj(obj, proof_graph, points_rat_map, frame.chart_metric, _node_map=node_map, _coord_to_pid=coord_to_pid))
             included_ids.add(oid)
     for node in proof_graph.nodes:
         for oid in node.output_objects:
-            if oid in proof_graph.objects and oid not in included_ids and proof_graph.objects[oid].object_kind != "relation":
+            if oid in proof_graph.objects and oid not in included_ids and oid not in suppressed_ids and proof_graph.objects[oid].object_kind != "relation":
                 scene_objs.append(_scene_object_from_construction_obj(proof_graph.objects[oid], proof_graph, points_rat_map, frame.chart_metric, _node_map=node_map, _coord_to_pid=coord_to_pid))
                 included_ids.add(oid)
     for oid, obj in sorted(proof_graph.objects.items()):
-        if oid not in included_ids and obj.object_kind != "relation":
+        if oid not in included_ids and oid not in suppressed_ids and obj.object_kind != "relation":
             scene_objs.append(_scene_object_from_construction_obj(obj, proof_graph, points_rat_map, frame.chart_metric, _node_map=node_map, _coord_to_pid=coord_to_pid))
             included_ids.add(oid)
 
@@ -593,6 +606,17 @@ def compile_proof_graph_to_scene3d(
             }
         )
 
+    render_dep_summary = {
+        "render_object_count": len(scene_objs),
+        "render_auxiliary_count": sum(1 for o in scene_objs if "auxiliary" in (o.get("display_group") or [])),
+        "suppressed_redundant_auxiliary_count": len(suppressed_ids),
+        "render_event_count": len(events),
+        "formation_step_count": len(formation_steps),
+        "render_dependency_edge_count": sum(len(o.get("depends") or ()) for o in scene_objs),
+    }
+    pres_layers = dict(getattr(presentation_graph, "dependency_layers", None) or {})
+    pres_layers["render_dependency_graph"] = render_dep_summary
+
     scene3d: dict[str, Any] = {
         "bridge_version": SCENE3D_BRIDGE_VERSION,
         "objects": scene_objs,
@@ -604,6 +628,8 @@ def compile_proof_graph_to_scene3d(
             "source_proof_graph_id": proof_graph.graph_id,
             "source_presentation_graph_id": presentation_graph.graph_id,
             "dynamic_planner_used": True,
+            "suppressed_redundant_auxiliary_ids": sorted(suppressed_ids),
+            "dependency_layers": pres_layers,
         },
         "chart_metric": [list(r) for r in frame.chart_metric_strs],
         "length_unit": frame.length_unit,
@@ -748,12 +774,19 @@ def validate_multiplan_switching(
     if len(pg_ids) != len(set(pg_ids)):
         issues.append("Duplicate source_proof_graph_id across alternative plan bundles")
 
+    parity_verified = bool(
+        len(answers) == 1
+        and bundles
+        and all(b.get("l0_l4_passed") and b.get("presentation_valid") for b in bundles)
+        and len(issues) == 0
+    )
     return {
         "valid": len(issues) == 0,
         "issue_count": len(issues),
         "issues": issues,
         "plans_count": len(bundles),
         "unique_answer": next(iter(answers)) if len(answers) == 1 else None,
+        "answer_parity_verified": parity_verified,
         "plan_bundles": bundles,
     }
 
@@ -1324,23 +1357,80 @@ def compile_single_verified_plan_payload(
     }
 
 
+_PROHIBITED_STUDENT_ANSWER_KEYS = frozenset({
+    "answer",
+    "answers",
+    "answer_exact",
+    "unique_answer",
+    "exact_answer",
+    "final_answer",
+    "goal_answers",
+})
+
+
 def _extract_answer_leak_tokens(target_answers: dict[str, Any] | tuple[str, ...] | list[str]) -> tuple[str, ...]:
-    """Collect normalized non-trivial answer strings (skip single ASCII digits that commonly name vertices/planes)."""
+    """Collect raw non-empty answer strings; equivalent & contextual forms are derived separately."""
     vals: list[str] = []
     if isinstance(target_answers, dict):
         vals.extend(str(v) for v in target_answers.values() if v is not None)
     else:
         vals.extend(str(v) for v in target_answers if v is not None)
-    out: list[str] = []
-    for raw in vals:
-        s = raw.strip()
-        if not s:
-            continue
-        # Only skip bare single-digit integers (0..9) that collide with point/face numbering unless symbolic/radical/pi/fraction.
-        if len(s) == 1 and s.isdigit():
-            continue
-        out.append(s)
-    return tuple(dict.fromkeys(out))
+    return tuple(dict.fromkeys(v.strip() for v in vals if isinstance(v, str) and v.strip()))
+
+
+def _expand_equivalent_answer_forms(raw_tok: str) -> tuple[str, ...]:
+    """Generate target-aware equivalent exact representations (fractions, decimals, radicals, pi, degrees)."""
+    from fractions import Fraction
+
+    s = raw_tok.strip()
+    if not s:
+        return ()
+    forms: list[str] = [s]
+    # Pi variants
+    if "π" in s:
+        forms.append(s.replace("π", "*pi"))
+        forms.append(s.replace("π", " pi"))
+        forms.append(s.replace("π", "pi"))
+    # Degree variants
+    if s.endswith("°"):
+        core = s[:-1].strip()
+        if core:
+            forms.append(f"{core} độ")
+    # Radical notation variants: sqrt(k) <-> √k, a/√b <-> a√b/b
+    m_rad_frac = re.fullmatch(r"([0-9]*)/√([0-9]+)", s)
+    if m_rad_frac:
+        num = m_rad_frac.group(1) or "1"
+        rad = m_rad_frac.group(2)
+        forms.append(f"{'' if num == '1' else num}√{rad}/{rad}")
+        forms.append(f"sqrt({rad})" if num == "1" else f"{num}/sqrt({rad})")
+    m_rat = re.fullmatch(r"(-?[0-9]+)/([0-9]+)", s)
+    if m_rat:
+        try:
+            fr = Fraction(int(m_rat.group(1)), int(m_rat.group(2)))
+            forms.append(str(fr))
+            # Exact terminating decimal only when denominator has only 2/5 factors
+            d = fr.denominator
+            tmp = d
+            while tmp % 2 == 0:
+                tmp //= 2
+            while tmp % 5 == 0:
+                tmp //= 5
+            if tmp == 1 and fr.denominator != 1:
+                dec = f"{float(fr):g}"
+                forms.append(dec)
+        except Exception:
+            pass
+    elif "√" in s:
+        forms.append(re.sub(r"√([0-9]+)", r"sqrt(\1)", s))
+    return tuple(dict.fromkeys(f for f in forms if f))
+
+
+def _is_short_or_given_colliding(tok: str, given_blob: str) -> bool:
+    if len(tok) <= 1 and tok.isdigit():
+        return True
+    if bool(given_blob) and tok in given_blob:
+        return True
+    return False
 
 
 def validate_student_facing_no_answer_leakage(
@@ -1352,37 +1442,59 @@ def validate_student_facing_no_answer_leakage(
     method_label: str | None = None,
     given_texts: tuple[str, ...] = (),
 ) -> dict[str, Any]:
-    """Audit student-facing construction artifacts for final-answer or full-solution disclosure (§3/§5/§6).
+    """Audit student-facing construction artifacts for final-answer or full-solution disclosure (Phase D3-D5).
 
-    Checks PresentationStep.learner_text, scene3d.events[*].{learner_text, explanation},
-    scene3d.formation.steps[*].learner_text, non-FINAL_RESULT object labels/roles/display_labels/tooltips,
-    and method_label. Any token that ALREADY appears verbatim in `given_texts` (a problem premise) is allowed.
+    Target-aware defense:
+    - Expands equivalent exact representations (radicals, decimals, pi, degrees).
+    - Catches single-digit integers and premise-colliding tokens in answer-disclosure contexts (`= 6`,
+      `bằng 6`, `đáp số 6`, etc.) WITHOUT stripping or false-positiving on given-premise restatements.
+    - Audits PresentationStep.learner_text, scene3d.events, scene3d.formation.steps (including step_summary),
+      scene3d.objects metadata, and method_label.
     """
     issues: list[str] = []
     given_blob = " ".join(given_texts or ())
-    ans_tokens = [
-        tok for tok in _extract_answer_leak_tokens(target_answers)
-        if not given_blob or tok not in given_blob
-    ]
+    raw_answers = _extract_answer_leak_tokens(target_answers)
+    all_variants: list[tuple[str, bool]] = []
+    seen_v: set[str] = set()
+    for raw in raw_answers:
+        for var in _expand_equivalent_answer_forms(raw):
+            if var not in seen_v:
+                seen_v.add(var)
+                all_variants.append((var, _is_short_or_given_colliding(var, given_blob)))
 
     # Disallowed solution/conclusion narration prefixes on GOAL/construction steps
     solution_leak_re = re.compile(
-        r"(?:kết\s+luận\s+giá\s+trị\s*:|đáp\s+số\s*:|giá\s+trị\s+đại\s+lượng\s+mục\s+tiêu\s*:|vậy\s+giá\s+trị\s+cần\s+tìm\s+là|ta\s+tính\s+được\s+đáp\s+án)",
+        r"(?:kết\s+luận\s+giá\s+trị\s*:|đáp\s+(?:số|án)\s*(?::|=|là)|giá\s+trị\s+đại\s+lượng\s+mục\s+tiêu\s*:|vậy\s+giá\s+trị\s+cần\s+tìm\s+là|ta\s+tính\s+được\s+đáp\s+án|kết\s+quả\s*(?::|=|là))",
         re.IGNORECASE | re.UNICODE,
     )
+    ans_context_prefix = r"(?:=|bằng|là|đáp\s*số\s*[:=]?\s*|kết\s*quả\s*[:=]?\s*|giá\s*trị\s*[:=]?\s*)"
 
-    def _scan_text(surface: str, text: Any) -> None:
+    def _scan_text(surface: str, text: Any, *, strict_value_surface: bool = False) -> None:
         if not isinstance(text, str) or not text:
             return
         if solution_leak_re.search(text):
             issues.append(f"{surface} discloses solution phrasing: {text!r}")
-        for tok in ans_tokens:
-            if len(tok) <= 2 and tok.isalnum():
+        for tok, ctx_only in all_variants:
+            tok_boundary = rf"(?<![0-9A-Za-zÀ-ỹ_./]){re.escape(tok)}(?![0-9A-Za-zÀ-ỹ_/√²³π°])"
+            if strict_value_surface:
+                hit = bool(re.search(tok_boundary, text) if len(tok) <= 2 or tok.isdigit() else tok in text)
+            elif ctx_only:
+                # Single-digit or given-colliding values only trigger when explicitly disclosed as a result/equality
+                hit = bool(re.search(rf"{ans_context_prefix}\s*{re.escape(tok)}(?![0-9A-Za-zÀ-ỹ_/√²³π°])", text, re.IGNORECASE | re.UNICODE))
+            elif len(tok) <= 2 and tok.isalnum():
                 hit = bool(re.search(rf"(?<![0-9A-Za-zÀ-ỹ_]){re.escape(tok)}(?![0-9A-Za-zÀ-ỹ_/√²³π])", text))
+            elif len(tok) <= 4 and any(ch.isdigit() for ch in tok) and not any(ch in tok for ch in ("/", "√", "π", "°")):
+                hit = bool(re.search(tok_boundary, text))
             else:
                 hit = tok in text
             if hit:
                 issues.append(f"{surface} leaks target answer {tok!r}: {text!r}")
+
+    final_obj_ids = {
+        ev.get("object")
+        for ev in (scene3d.get("events") or ())
+        if ev.get("semantic_kind") == "FINAL_RESULT" and ev.get("object")
+    }
 
     for st in pres_graph.steps:
         _scan_text(f"presentation_step:{st.step_id}.learner_text", st.learner_text)
@@ -1393,53 +1505,229 @@ def validate_student_facing_no_answer_leakage(
         _scan_text(f"scene3d.event[{sidx}].explanation", ev.get("explanation"))
 
     for fst in (scene3d.get("formation") or {}).get("steps") or ():
-        _scan_text(f"scene3d.formation.step[{fst.get('step_index')}].learner_text", fst.get("learner_text"))
+        sidx = fst.get("step_index")
+        _scan_text(f"scene3d.formation.step[{sidx}].learner_text", fst.get("learner_text"))
+        ssum = fst.get("step_summary")
+        if isinstance(ssum, dict):
+            is_final_step = fst.get("semantic_kind") == "FINAL_RESULT" or any(
+                cid in final_obj_ids for cid in (fst.get("created_ids") or ())
+            )
+            has_unstripped_final = is_final_step and any(
+                str(obj.get("id") or "") in final_obj_ids and "value" in obj
+                for obj in (scene3d.get("objects") or ())
+            )
+            for sk_k, sk_v in ssum.items():
+                if sk_k == "result" and has_unstripped_final:
+                    continue  # continuity-generated readout mirrors wire-compatibility `kq_goal.value` before student projection
+                if isinstance(sk_v, str):
+                    _scan_text(f"scene3d.formation.step[{sidx}].step_summary.{sk_k}", sk_v)
+                elif isinstance(sk_v, list):
+                    for li, lv in enumerate(sk_v):
+                        if isinstance(lv, str):
+                            _scan_text(f"scene3d.formation.step[{sidx}].step_summary.{sk_k}[{li}]", lv)
 
     if method_label:
         _scan_text("method_label", method_label)
 
-    # Identify FINAL_RESULT readout object IDs (allowed in `dapAnAn` wire compatibility until stripped by projection)
-    final_obj_ids = {
-        ev.get("object")
-        for ev in (scene3d.get("events") or ())
-        if ev.get("semantic_kind") == "FINAL_RESULT" and ev.get("object")
-    }
+    # Identify FINAL_RESULT readout object IDs (allowed in legacy wire mode before projection, disallowed as non-FINAL leaks)
     for obj in scene3d.get("objects") or ():
         oid = str(obj.get("id") or "")
-        for field in ("label", "display_label", "role", "tooltip"):
-            _scan_text(f"scene3d.object[{oid}].{field}", obj.get(field))
+        for field_name in ("label", "display_label", "role", "tooltip", "annotation", "explanation"):
+            _scan_text(f"scene3d.object[{oid}].{field_name}", obj.get(field_name))
         if obj.get("type") == "quantity" and oid not in final_obj_ids and obj.get("origin") != "given":
-            _scan_text(f"scene3d.derived_quantity[{oid}].value", obj.get("value"))
+            _scan_text(f"scene3d.derived_quantity[{oid}].value", obj.get("value"), strict_value_surface=True)
 
     return {
-        "schema_version": "student-facing-no-answer-audit/1",
+        "schema_version": "student-facing-no-answer-audit/2",
         "valid": len(issues) == 0,
         "issue_count": len(issues),
         "issues": issues,
-        "checked_answer_tokens": ans_tokens,
+        "checked_answer_tokens": [v for v, _ in all_variants],
     }
 
 
+def _strip_prohibited_student_fields_recursive(node: Any) -> Any:
+    """Recursively strip prohibited answer keys and non-given quantity readouts without mutating geometry coords."""
+    if isinstance(node, list):
+        return [_strip_prohibited_student_fields_recursive(x) for x in node]
+    if isinstance(node, dict):
+        # Preserve `given` quantity objects intact (problem premises are allowed in student UI)
+        is_given_qty = node.get("type") == "quantity" and node.get("origin") == "given"
+        cleaned: dict[str, Any] = {}
+        for k, v in node.items():
+            if k in _PROHIBITED_STUDENT_ANSWER_KEYS:
+                continue
+            if node.get("type") == "quantity" and not is_given_qty and k in ("value", "exact", "display_value"):
+                continue
+            cleaned[k] = _strip_prohibited_student_fields_recursive(v)
+        return cleaned
+    return node
+
+
 def project_student_facing_construction_bundle(bundle: dict[str, Any]) -> dict[str, Any]:
-    """Return an opt-in student-safe copy of a multi-plan bundle with all computed target answers stripped from wire JSON."""
+    """Return a strictly projected student-safe bundle (`student-construction-bundle/1`).
+
+    Server-side answer parity is verified BEFORE projection and stored honestly in
+    `multiplan_validation['answer_parity_verified']`; all prohibited answer keys and goal readouts
+    are stripped recursively across every plan, Scene3D object/event, and nested structure.
+    """
     out = copy.deepcopy(bundle)
     mv = out.get("multiplan_validation")
     if isinstance(mv, dict):
-        if "unique_answer" in mv:
-            mv["answer_parity_verified"] = bool(mv.get("valid"))
-            mv.pop("unique_answer", None)
+        bundles = mv.get("plan_bundles") or ()
+        if "answer_parity_verified" in mv:
+            parity_verified = bool(mv["answer_parity_verified"])
+        else:
+            parity_verified = bool(
+                mv.get("valid")
+                and not mv.get("issues")
+                and mv.get("unique_answer") is not None
+                and bundles
+                and all(bool(b.get("l0_l4_passed", True)) for b in bundles)
+            )
+        mv["answer_parity_verified"] = parity_verified
+        mv.pop("unique_answer", None)
+
+    out = _strip_prohibited_student_fields_recursive(out)
+    # Also sanitize `formation.steps[*].step_summary.result` on FINAL_RESULT / quantity-readout steps, where
+    # `enrich_construction_continuity` copies `"Kết quả = <value>"` during internal L4 Scene3D compilation.
     for pl in out.get("plans") or ():
-        pl.pop("answer", None)
-        pl.pop("answers", None)
         sc = pl.get("scene3d")
-        if isinstance(sc, dict):
-            final_ids = {
-                ev.get("object")
-                for ev in (sc.get("events") or ())
-                if ev.get("semantic_kind") == "FINAL_RESULT" and ev.get("object")
-            }
-            for obj in sc.get("objects") or ():
-                if obj.get("id") in final_ids or (obj.get("type") == "quantity" and obj.get("origin") != "given"):
-                    obj.pop("value", None)
-                    obj.pop("exact", None)
+        if not isinstance(sc, dict):
+            continue
+        non_given_qty_ids = {
+            str(o.get("id") or "")
+            for o in (sc.get("objects") or ())
+            if o.get("type") == "quantity" and o.get("origin") != "given"
+        }
+        final_ev_objs = {
+            str(ev.get("object") or "")
+            for ev in (sc.get("events") or ())
+            if ev.get("semantic_kind") == "FINAL_RESULT" and ev.get("object")
+        }
+        redacted_qids = non_given_qty_ids | final_ev_objs
+        for fst in (sc.get("formation") or {}).get("steps") or ():
+            is_final_or_qty = (
+                fst.get("semantic_kind") == "FINAL_RESULT"
+                or any(str(x) in redacted_qids for x in (fst.get("readout_ids") or ()))
+                or any(str(x) in redacted_qids for x in (fst.get("created_ids") or ()))
+            )
+            ssum = fst.get("step_summary")
+            if is_final_or_qty and isinstance(ssum, dict):
+                safe_summary = str(fst.get("learner_text") or "").strip()
+                ssum["result"] = safe_summary or "Hoàn tất các bước dựng hình để học sinh tự quan sát và suy luận đại lượng mục tiêu."
+    out["student_projection_version"] = "student-construction-bundle/1"
+    out["audience"] = "student"
+    out["answer_disclosure_policy"] = "no_final_answer_or_worked_solution"
     return out
+
+
+def validate_projected_student_bundle(
+    projected_bundle: dict[str, Any],
+    *,
+    target_answers: dict[str, Any] | tuple[str, ...] | list[str] = (),
+    given_texts: tuple[str, ...] = (),
+) -> dict[str, Any]:
+    """Validate an already-projected `student-construction-bundle/1` against contract & zero-leakage rules."""
+    structural_issues: list[str] = []
+    prohibited_keys_found: list[str] = []
+    leakage_violations: list[str] = []
+
+    if projected_bundle.get("student_projection_version") != "student-construction-bundle/1":
+        structural_issues.append("missing or invalid student_projection_version")
+    if projected_bundle.get("audience") != "student":
+        structural_issues.append("invalid audience (must be 'student')")
+
+    mv = projected_bundle.get("multiplan_validation")
+    if not isinstance(mv, dict):
+        structural_issues.append("missing multiplan_validation")
+    else:
+        if mv.get("answer_parity_verified") is not True:
+            structural_issues.append("answer_parity_verified is not True")
+
+    def _walk(node: Any, path: str) -> None:
+        if isinstance(node, list):
+            for idx, item in enumerate(node):
+                _walk(item, f"{path}[{idx}]")
+        elif isinstance(node, dict):
+            if node.get("type") == "quantity" and node.get("origin") != "given":
+                for qk in ("value", "exact", "display_value"):
+                    if qk in node:
+                        prohibited_keys_found.append(f"{path}.{qk}")
+            for k, v in node.items():
+                if k in _PROHIBITED_STUDENT_ANSWER_KEYS:
+                    prohibited_keys_found.append(f"{path}.{k}")
+                else:
+                    _walk(v, f"{path}.{k}")
+
+    _walk(projected_bundle, "bundle")
+
+    # Textual leakage audit across every projected plan
+    given_blob = " ".join(given_texts or ())
+    raw_answers = _extract_answer_leak_tokens(target_answers)
+    variants: list[tuple[str, bool]] = []
+    seen_v: set[str] = set()
+    for raw in raw_answers:
+        for var in _expand_equivalent_answer_forms(raw):
+            if var not in seen_v:
+                seen_v.add(var)
+                variants.append((var, _is_short_or_given_colliding(var, given_blob)))
+
+    solution_leak_re = re.compile(
+        r"(?:kết\s+luận\s+giá\s+trị\s*:|đáp\s+(?:số|án)\s*(?::|=|là)|giá\s+trị\s+đại\s+lượng\s+mục\s+tiêu\s*:|vậy\s+giá\s+trị\s+cần\s+tìm\s+là|ta\s+tính\s+được\s+đáp\s+án|kết\s+quả\s*(?::|=|là))",
+        re.IGNORECASE | re.UNICODE,
+    )
+    ans_context_prefix = r"(?:=|bằng|là|đáp\s*số\s*[:=]?\s*|kết\s*quả\s*[:=]?\s*|giá\s*trị\s*[:=]?\s*)"
+
+    def _scan(surface: str, text: Any) -> None:
+        if not isinstance(text, str) or not text:
+            return
+        if solution_leak_re.search(text):
+            leakage_violations.append(f"{surface} discloses solution phrasing: {text!r}")
+        for tok, ctx_only in variants:
+            tok_boundary = rf"(?<![0-9A-Za-zÀ-ỹ_./]){re.escape(tok)}(?![0-9A-Za-zÀ-ỹ_/√²³π°])"
+            if ctx_only:
+                hit = bool(re.search(rf"{ans_context_prefix}\s*{re.escape(tok)}(?![0-9A-Za-zÀ-ỹ_/√²³π°])", text, re.IGNORECASE | re.UNICODE))
+            elif len(tok) <= 4:
+                hit = bool(re.search(tok_boundary, text))
+            else:
+                hit = tok in text
+            if hit:
+                leakage_violations.append(f"{surface} leaks {tok!r}: {text!r}")
+
+    for idx, pl in enumerate(projected_bundle.get("plans") or ()):
+        _scan(f"plan[{idx}].method_label", pl.get("method_label"))
+        _scan(f"plan[{idx}].method_description", pl.get("method_description"))
+        psg = pl.get("presentation_step_graph") or {}
+        for st in psg.get("steps") or ():
+            _scan(f"plan[{idx}].psg.{st.get('step_id')}.learner_text", st.get("learner_text"))
+        sc = pl.get("scene3d") or {}
+        if not sc.get("objects") or not sc.get("events"):
+            structural_issues.append(f"plan[{idx}] missing Scene3D objects/events")
+        for ev in sc.get("events") or ():
+            _scan(f"plan[{idx}].event[{ev.get('step_index')}].learner_text", ev.get("learner_text"))
+            _scan(f"plan[{idx}].event[{ev.get('step_index')}].explanation", ev.get("explanation"))
+        for fst in (sc.get("formation") or {}).get("steps") or ():
+            sidx = fst.get("step_index")
+            _scan(f"plan[{idx}].formation[{sidx}].learner_text", fst.get("learner_text"))
+            ssum = fst.get("step_summary")
+            if isinstance(ssum, dict):
+                for sk_k, sk_v in ssum.items():
+                    if isinstance(sk_v, str):
+                        _scan(f"plan[{idx}].formation[{sidx}].step_summary.{sk_k}", sk_v)
+                    elif isinstance(sk_v, list):
+                        for li, lv in enumerate(sk_v):
+                            if isinstance(lv, str):
+                                _scan(f"plan[{idx}].formation[{sidx}].step_summary.{sk_k}[{li}]", lv)
+        for obj in sc.get("objects") or ():
+            for fname in ("label", "display_label", "role", "tooltip", "annotation", "explanation"):
+                _scan(f"plan[{idx}].obj[{obj.get('id')}].{fname}", obj.get(fname))
+
+    valid = not (structural_issues or prohibited_keys_found or leakage_violations)
+    return {
+        "schema_version": "projected-student-bundle-audit/1",
+        "valid": valid,
+        "structural_issues": structural_issues,
+        "prohibited_keys_found": prohibited_keys_found,
+        "leakage_violations": leakage_violations,
+    }

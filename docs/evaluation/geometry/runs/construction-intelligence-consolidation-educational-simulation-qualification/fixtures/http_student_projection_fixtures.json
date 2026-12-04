@@ -1,0 +1,149 @@
+{
+  "schema_version": "cicesq-http-student-projection-fixtures/1",
+  "generated_at_utc": "2026-12-04T18:38:38.552218+00:00",
+  "student_projection_contract_version": "student-construction-bundle/1",
+  "status": "SPECIFICATION_AND_FIXTURES_READY_FOR_COORDINATED_INTEGRATION",
+  "open_blocker": "HTTP_STUDENT_ANSWER_DISCLOSURE_RELEASE_BLOCKER",
+  "integrated_student_http_output_verified": false,
+  "important_remediation_discovery": "Cycle 1 target-aware audit discovered that enrich_construction_continuity() writes computed result strings like 'Kết quả = a³√3/6' into scene3d.formation.steps[*].step_summary.result during internal L4 Scene3D compilation. project_student_facing_construction_bundle() now sanitizes step_summary.result alongside recursive stripping of answer/answers/answer_exact/unique_answer and non-given quantity value/exact fields.",
+  "shared_paths_requiring_coordinated_patch": [
+    "backend/app/ai/adapter4_route.py (apply student projection at response serialization boundary; strip route_d.answers / answer_exact / dynamic_construction.{answer,answers} / alternative_plans[*].{answer,answers} for student-facing audiences)",
+    "backend/app/main.py (enforce projection on POST /api/analyze, cached responses, history restore, and shared simulation routes; preserve worker=inline parity)",
+    "frontend/src/simulations/domains/geometry/construction-plan-bundle.ts (replace client-side `p.answer !== ans0` with server-verified `multiplan_validation.answer_parity_verified === true`)"
+  ],
+  "fixture_sample_projected_bundle": {
+    "student_projection_version": "student-construction-bundle/1",
+    "audience": "student",
+    "answer_disclosure_policy": "no_final_answer_or_worked_solution",
+    "plans_count": 3,
+    "multiplan_validation": {
+      "valid": true,
+      "issue_count": 0,
+      "issues": [],
+      "plans_count": 3,
+      "answer_parity_verified": true,
+      "plan_bundles": [
+        {
+          "plan_rank": 1,
+          "source_proof_graph_id": "pg_HTTP_FIX_1_plan_1",
+          "scene_object_ids": [
+            "A",
+            "B",
+            "C",
+            "S",
+            "day_ABC",
+            "kq_goal",
+            "ln_B_C",
+            "mat_SBC",
+            "pl_dihedral",
+            "ray_p1",
+            "ray_p2",
+            "solid_main"
+          ],
+          "step_count": 3,
+          "auxiliary_object_ids": [
+            "pl_dihedral",
+            "ray_p1",
+            "ray_p2"
+          ],
+          "l0_l4_passed": true,
+          "presentation_valid": true
+        },
+        {
+          "plan_rank": 2,
+          "source_proof_graph_id": "pg_HTTP_FIX_1_plan_2",
+          "scene_object_ids": [
+            "A",
+            "B",
+            "C",
+            "M_S_edge",
+            "S",
+            "day_ABC",
+            "kq_goal",
+            "ln_B_C",
+            "ln_S_M_edge",
+            "mat_SBC",
+            "pl_dihedral",
+            "ray_p2",
+            "seg_S_M_edge",
+            "solid_main"
+          ],
+          "step_count": 4,
+          "auxiliary_object_ids": [
+            "M_S_edge",
+            "ln_S_M_edge",
+            "pl_dihedral",
+            "ray_p2",
+            "seg_S_M_edge"
+          ],
+          "l0_l4_passed": true,
+          "presentation_valid": true
+        },
+        {
+          "plan_rank": 3,
+          "source_proof_graph_id": "pg_HTTP_FIX_1_plan_3",
+          "scene_object_ids": [
+            "A",
+            "B",
+            "C",
+            "M_S_edge",
+            "S",
+            "day_ABC",
+            "kq_goal",
+            "ln_B_C",
+            "ln_S_M_edge",
+            "mat_SBC",
+            "pl_orth_ASM_S_edge",
+            "ray_p2",
+            "seg_S_M_edge",
+            "solid_main"
+          ],
+          "step_count": 5,
+          "auxiliary_object_ids": [
+            "M_S_edge",
+            "ln_S_M_edge",
+            "pl_orth_ASM_S_edge",
+            "ray_p2",
+            "seg_S_M_edge"
+          ],
+          "l0_l4_passed": true,
+          "presentation_valid": true
+        }
+      ]
+    },
+    "plan_1_redacted_summary": {
+      "keys_present": [
+        "alternative_method_classification",
+        "auxiliary_count",
+        "label",
+        "method_label",
+        "presentation_step_graph",
+        "proof_graph_id",
+        "rank",
+        "scene3d",
+        "step_count"
+      ],
+      "has_answer_key": false,
+      "has_answers_key": false,
+      "final_step_summary_result": "Quan sát hai mặt phẳng và cặp tia vuông góc giao tuyến để tự xác định góc nhị diện mục tiêu.",
+      "validation_result": {
+        "schema_version": "projected-student-bundle-audit/1",
+        "valid": true,
+        "structural_issues": [],
+        "prohibited_keys_found": [],
+        "leakage_violations": []
+      }
+    }
+  },
+  "required_post_integration_test_matrix_phase_d9": [
+    "guest_student_post_analyze_http_body_zero_answers",
+    "authenticated_student_post_analyze_http_body_zero_answers",
+    "multi_plan_bundle_uses_server_answer_parity_verified_no_client_answer_diff",
+    "cached_analyze_hit_returns_projected_student_payload",
+    "history_restore_route_redacts_legacy_or_new_student_payloads",
+    "shared_simulation_public_view_never_discloses_answers",
+    "worker_pool_and_inline_execution_identical_student_projection",
+    "refusal_and_error_responses_never_leak_internal_answers",
+    "legacy_saved_payload_backward_compatible_deserialization"
+  ]
+}

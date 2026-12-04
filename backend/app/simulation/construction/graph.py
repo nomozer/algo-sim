@@ -187,14 +187,21 @@ class PresentationStepGraph:
     source_proof_graph_id: str
     steps: tuple[PresentationStep, ...]
     schema_version: str = PRESENTATION_STEP_GRAPH_SCHEMA
+    suppressed_redundant_auxiliary_ids: tuple[str, ...] = ()
+    dependency_layers: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        out: dict[str, Any] = {
             "schema_version": self.schema_version,
             "graph_id": self.graph_id,
             "source_proof_graph_id": self.source_proof_graph_id,
             "steps": [s.to_dict() for s in self.steps],
         }
+        if self.suppressed_redundant_auxiliary_ids:
+            out["suppressed_redundant_auxiliary_ids"] = list(self.suppressed_redundant_auxiliary_ids)
+        if self.dependency_layers:
+            out["dependency_layers"] = _json_safe(self.dependency_layers)
+        return out
 
 
 def topological_order(graph: ConstructionProofGraph) -> tuple[str, ...]:
@@ -1004,27 +1011,68 @@ def _friendly_learner_text(
 
     if node.node_type == "GOAL":
         goal_kind = str(ctx.get("goal_kind") or "")
-        # Product Mission & Output Policy (§3/§5/§6): student-facing step narration describes ONLY the geometric
-        # construction/measurement target to explore — NEVER embed final computed numerical answers in learner_text.
+        ops_g = ctx.get("operands") if isinstance(ctx.get("operands"), dict) else {}
+
+        def _g_sym(raw: Any) -> str:
+            if isinstance(raw, str) and raw in n_map:
+                s = n_map[raw]
+                return s if s and not MACHINE_ID_RE.search(s) else ""
+            if isinstance(raw, str) and _TEXTBOOK_POINT.match(raw):
+                return raw
+            return ""
+
+        # Product Mission & Output Policy (§3/§5/§6 / Phase B6-B7): student-facing step narration describes ONLY the
+        # geometric configuration and observation focus — NEVER disclose computed answers or full worked solutions.
         if goal_kind == "construct_intersection_line":
             return "Xác nhận giao tuyến đã dựng nằm đồng thời trong cả hai mặt phẳng mục tiêu."
         if goal_kind == "construct_section":
             return "Xác nhận đa giác thiết diện khép kín đã dựng cắt đúng các mặt của khối đa diện."
-        if goal_kind == "angle_plane_plane" and "plane1" in ctx.get("operands", {}):
-            return "Dựng cặp tia xác định góc nhị diện mục tiêu giữa hai mặt phẳng để học sinh tự quan sát và suy luận."
+        if goal_kind == "section_area":
+            pl_s = _g_sym(ops_g.get("plane"))
+            if pl_s:
+                return _normalize_vi_math_prose(f"Quan sát đa giác thiết diện khép kín tạo bởi mặt phẳng {pl_s} cắt khối để tự xác định diện tích.")
+            return "Quan sát đa giác thiết diện đã khép kín để tự phân tích hình dạng và diện tích."
+        if goal_kind == "polygon_area":
+            pts_g = [_g_sym(p) for p in (ops_g.get("points") or ())]
+            if len(pts_g) >= 3 and all(pts_g):
+                return _normalize_vi_math_prose(f"Quan sát đa giác {''.join(pts_g)} đã dựng cùng các cạnh và đường cao liên quan.")
+            return "Quan sát đa giác đã dựng và các yếu tố cạnh, đường cao liên quan để tự suy luận diện tích."
+        if goal_kind in ("distance_point_plane", "distance_line_plane", "distance_planes"):
+            pt_s = _g_sym(ops_g.get("point"))
+            pl_s = _g_sym(ops_g.get("plane") or ops_g.get("plane2"))
+            if pt_s and pl_s:
+                return _normalize_vi_math_prose(f"Quan sát đoạn vuông góc hạ từ {pt_s} xuống {pl_s} để xác định khoảng cách mục tiêu.")
+            return "Quan sát đường vuông góc và mặt phẳng quy chiếu để tự xác định khoảng cách mục tiêu."
+        if goal_kind == "distance_point_line":
+            pt_s = _g_sym(ops_g.get("point"))
+            if pt_s:
+                return _normalize_vi_math_prose(f"Quan sát chân đường vuông góc hạ từ {pt_s} xuống đường thẳng để tự suy luận khoảng cách.")
+            return "Quan sát hình chiếu và đoạn vuông góc hạ tới đường thẳng mục tiêu để tự suy luận khoảng cách."
+        if goal_kind == "distance_skew_lines":
+            return "Quan sát hai đường thẳng chéo nhau và yếu tố vuông góc đại diện khoảng cách giữa chúng trên mô hình."
+        if goal_kind == "angle_plane_plane":
+            return "Quan sát hai mặt phẳng và cặp tia vuông góc giao tuyến để tự xác định góc nhị diện mục tiêu."
         if goal_kind == "angle_line_plane":
-            return "Xác định hình chiếu và góc giữa đường thẳng với mặt phẳng mục tiêu trên mô hình."
+            return "Quan sát đường thẳng, hình chiếu vuông góc trên mặt phẳng và góc tạo bởi chúng trên mô hình."
+        if goal_kind == "angle_lines":
+            return "Quan sát cặp đường thẳng và yếu tố đồng quy/song song tạo nên góc cần khảo sát trên mô hình."
+        if goal_kind == "solid_volume":
+            return "Quan sát phần đáy và đường cao tương ứng của khối đa diện đã dựng để tự suy luận thể tích."
+        if goal_kind in ("segment_length", "point_distance"):
+            return "Quan sát đoạn thẳng mục tiêu trong các tam giác liên hệ đã dựng để tự tính độ dài."
+        if goal_kind.startswith(("circumscribed_sphere_", "inscribed_sphere_", "sphere_plane_")):
+            return "Quan sát tâm, bán kính và các tiếp điểm hoặc thiết diện mặt cầu đã dựng để tự suy luận đại lượng."
         if goal_kind in ("curved_solid_volume", "curved_solid_lateral_area", "curved_solid_surface_area"):
-            return "Xác nhận kích thước hình học của khối tròn xoay để tính đại lượng mục tiêu."
+            return "Quan sát kích thước hình học của khối tròn xoay trên mô hình để tự suy luận đại lượng mục tiêu."
         if goal_kind in ("curved_section_radius", "curved_section_area", "construct_curved_section"):
             return "Hoàn thiện thiết diện mặt phẳng cắt khối tròn xoay để quan sát và suy luận đại lượng."
         if goal_kind in ("curved_volume_ratio", "curved_residual_volume"):
-            return "Xác nhận khối nón nhỏ đồng dạng và phần hình học bị cắt để đối chiếu tỉ số và thể tích phần còn lại."
+            return "Xác nhận khối nón nhỏ đồng dạng và phần hình học bị cắt để đối chiếu tỉ số và phần còn lại."
         if goal_kind in ("curved_circumscribed_sphere_radius", "curved_circumscribed_sphere_surface_area", "curved_circumscribed_sphere_volume"):
-            return "Xác nhận tâm và bán kính mặt cầu ngoại tiếp hình nón trên trục đối xứng."
+            return "Xác nhận tâm và bán kính mặt cầu ngoại tiếp hình nón trên trục đối xứng để tự suy luận."
         if goal_kind == "length_ratio":
             return "Xác nhận hai đoạn thẳng trên mô hình để đối chiếu tỉ số độ dài."
-        return "Hoàn tất đối tượng và đại lượng hình học cần khảo sát theo mục tiêu của đề bài."
+        return "Hoàn tất các đối tượng hình học cần khảo sát để học sinh tự quan sát và suy luận."
 
     def _safe_hint() -> str | None:
         raw_hint = node.scene3d_render_hints.get("learner_text")
@@ -1416,6 +1464,111 @@ def _attach_purpose_clause(text: str, clause: str) -> str:
     return _normalize_vi_math_prose(f"{stripped}{sep}{clause}")
 
 
+def classify_auxiliary_objects(proof_graph: ConstructionProofGraph) -> dict[str, dict[str, Any]]:
+    """Classify every `AUXILIARY_CONSTRUCTION` object into the 8 educational-simulation categories (Phase B2).
+
+    Distinguishes true mathematical/construction/visual dependencies from equivalent collinear `line3` duplicates
+    co-emitted alongside finite perpendicular `segment3` drops and genuine zero-consumer irrelevant auxiliaries.
+    """
+    nd_map = proof_graph.node_map()
+    used_inputs = {
+        oid for nd in proof_graph.nodes if nd.node_type != "GIVEN" for oid in nd.input_object_ids
+    }
+    goal_witness_ids: set[str] = set()
+    for nd in proof_graph.nodes:
+        if nd.node_type == "GOAL":
+            goal_witness_ids.update((nd.geometry_context or {}).get("witness_object_ids") or ())
+
+    adj: dict[str, list[str]] = {}
+    for nd in proof_graph.nodes:
+        for dep in nd.dependency_ids:
+            adj.setdefault(dep, []).append(nd.node_id)
+
+    result: dict[str, dict[str, Any]] = {}
+    for oid, obj in sorted(proof_graph.objects.items()):
+        if obj.origin != "AUXILIARY_CONSTRUCTION":
+            continue
+        src = nd_map.get(obj.supporting_node_id or "")
+        op = str(src.producing_operation_id or "") if src else ""
+        out_objs = list(src.output_objects) if src else []
+        sib_used = any(s != oid and s in used_inputs for s in out_objs)
+        sib_seg = [s for s in out_objs if s != oid and s in proof_graph.objects and proof_graph.objects[s].object_kind == "segment3"]
+        ref_consumers = [
+            nd.node_id
+            for nd in proof_graph.nodes
+            if nd.node_type != "GIVEN"
+            and nd.node_id != obj.supporting_node_id
+            and oid not in nd.input_object_ids
+            and oid in nd.object_refs
+        ]
+        dep_consumers = [
+            nd.node_id
+            for nd in proof_graph.nodes
+            if nd.node_type != "GIVEN" and oid in nd.input_object_ids
+        ]
+
+        if oid in used_inputs:
+            cls_name = (
+                "1_ESSENTIAL_MATH_PREREQUISITE"
+                if src and any(nd_map[c].node_type in ("CONSTRUCTION", "GOAL") for c in adj.get(src.node_id, ()))
+                else "2_REQUIRED_CONSTRUCTION_DEPENDENCY"
+            )
+            suppress = False
+        elif oid in goal_witness_ids:
+            cls_name = "1_ESSENTIAL_MATH_PREREQUISITE"
+            suppress = False
+        elif (
+            op in ("op.project_point_to_plane", "op.project_point_to_line", "op.common_perpendicular_skew_lines")
+            and obj.object_kind == "line3"
+            and sib_seg
+            and not dep_consumers
+            and not ref_consumers
+        ):
+            cls_name = "5_EQUIVALENT_DUPLICATE"
+            suppress = True
+        elif obj.object_kind in ("line3", "plane3") and ref_consumers:
+            cls_name = "2_REQUIRED_CONSTRUCTION_DEPENDENCY"
+            suppress = False
+        elif obj.object_kind in ("segment3", "point3") and (sib_used or ref_consumers):
+            cls_name = "3_REQUIRED_VISUAL_CONTEXT"
+            suppress = False
+        elif op == "op.construct_dihedral_linear_angle" and obj.object_kind == "plane3" and sib_used:
+            cls_name = "4_PEDAGOGICALLY_USEFUL_AUXILIARY"
+            suppress = False
+        elif not dep_consumers and not ref_consumers and not sib_used:
+            cls_name = "6_IRRELEVANT_AUXILIARY"
+            suppress = True
+        else:
+            cls_name = "8_UNCERTAIN_PEDAGOGICAL_VALUE"
+            suppress = False
+
+        result[oid] = {
+            "object_id": oid,
+            "object_kind": obj.object_kind,
+            "producing_operation_id": op,
+            "sibling_segments": sib_seg,
+            "sibling_used": sib_used,
+            "ref_consumers": ref_consumers,
+            "classification": cls_name,
+            "suppress_in_presentation": suppress,
+        }
+    return result
+
+
+def compute_suppressed_redundant_presentation_ids(proof_graph: ConstructionProofGraph) -> tuple[str, ...]:
+    """Return auxiliary IDs safe to suppress from student presentation/render layers without mutating `ProofGraph`.
+
+    Only suppresses co-emitted infinite `line3` duplicates that have ZERO proof/witness/ref consumers AND possess a
+    visible sibling `segment3` carrier on the exact same node (never drops visible foot `point3` or perpendicular `segment3`).
+    """
+    classified = classify_auxiliary_objects(proof_graph)
+    return tuple(
+        oid
+        for oid, info in sorted(classified.items())
+        if info["suppress_in_presentation"] and info["classification"] == "5_EQUIVALENT_DUPLICATE"
+    )
+
+
 def project_to_presentation_graph(
     proof_graph: ConstructionProofGraph,
     *,
@@ -1423,10 +1576,11 @@ def project_to_presentation_graph(
 ) -> PresentationStepGraph:
     """Deterministically project a validated `ConstructionProofGraph` into `PresentationStepGraph`.
 
-    Filters out internal `VERIFICATION` nodes from student-visible steps while attaching their
-    exact verification evidence directly onto each owning step. Decomposes composite section,
-    circumscribed-sphere, skew common-perpendicular, and line-to-plane projection operators
-    into sequential pedagogical steps with causal symbol names and graph-derived purpose clauses.
+    Strictly separates internal mathematical verification (`ProofGraph`) from student-facing presentation steps:
+    - Filters out internal `VERIFICATION` nodes while attaching verification provenance onto owning steps.
+    - Suppresses verified collinear `line3` equivalent-duplicate clutter from visual step outputs while keeping
+      `ConstructionProofGraph` unpruned for strict L0-L3 mathematical replay.
+    - Decomposes composite operators into ordered pedagogical steps with causal symbol names.
     """
     from app.simulation.geometry import exact as E
 
@@ -1437,6 +1591,8 @@ def project_to_presentation_graph(
             f"Cannot project unverified ConstructionProofGraph: {report.issues[0]['detail']}",
         )
 
+    aux_classification = classify_auxiliary_objects(proof_graph)
+    suppressed_ids = set(compute_suppressed_redundant_presentation_ids(proof_graph))
     display_names = learner_display_names(proof_graph, reserved_points=reserved_points)
     constituents = derive_section_constituents(proof_graph, display_names)
     full_names = {**display_names, **constituents["extra_names"]}
@@ -1510,7 +1666,10 @@ def project_to_presentation_graph(
             continue
 
         prereq_steps = tuple(dict.fromkeys(node_to_step[d] for d in node.dependency_ids if d in node_to_step))
-        out_objs = node.output_objects or node.object_refs
+        raw_out_objs = node.output_objects or node.object_refs
+        filtered_out = tuple(oid for oid in raw_out_objs if oid not in suppressed_ids)
+        # Safety invariant: only keep suppression if at least one non-suppressed object remains (or node produces none)
+        out_objs = filtered_out if (filtered_out or not raw_out_objs) else raw_out_objs
         any_aux = any(
             (oid in proof_graph.objects and proof_graph.objects[oid].origin == "AUXILIARY_CONSTRUCTION")
             for oid in out_objs
@@ -1927,10 +2086,34 @@ def project_to_presentation_graph(
             )
         )
 
+    aux_summary: dict[str, int] = {}
+    for info in aux_classification.values():
+        k = info["classification"]
+        aux_summary[k] = aux_summary.get(k, 0) + 1
+    dep_layers = {
+        "mathematical_proof_graph": {
+            "node_count": len(proof_graph.nodes),
+            "construction_or_relation_nodes": sum(1 for n in proof_graph.nodes if n.node_type in ("CONSTRUCTION", "DERIVED_RELATION")),
+            "verification_nodes": sum(1 for n in proof_graph.nodes if n.node_type == "VERIFICATION"),
+            "object_count": len(proof_graph.objects),
+        },
+        "construction_dependency_graph": {
+            "auxiliary_object_count": len(aux_classification),
+            "auxiliary_classification_counts": aux_summary,
+        },
+        "presentation_dependency_graph": {
+            "step_count": len(steps),
+            "suppressed_redundant_auxiliary_count": len(suppressed_ids),
+            "materialized_step_object_count": sum(len(s.object_ids) for s in steps if s.action_type != "INIT_GIVEN"),
+        },
+    }
+
     return PresentationStepGraph(
         graph_id=f"pres_{proof_graph.graph_id}",
         source_proof_graph_id=proof_graph.graph_id,
         steps=tuple(steps),
+        suppressed_redundant_auxiliary_ids=tuple(sorted(suppressed_ids)),
+        dependency_layers=dep_layers,
     )
 
 

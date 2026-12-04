@@ -1,0 +1,3583 @@
+{
+  "cases_evaluated": 147,
+  "plans_total": 251,
+  "plans_replayed_uncached_l0_l4_ok": 251,
+  "student_leak_clean_plans": 251,
+  "student_proj_clean_plans": 251,
+  "scalar_cases_checked": 3,
+  "scalar_only_fake_aux_count": 0,
+  "proof_auxiliaries_total": 514,
+  "gce_criterion_unused_aux_total": 164,
+  "suppressed_redundant_aux_total": 0,
+  "scene_objects_total": 3169,
+  "scene_auxiliary_objects_total": 514,
+  "presentation_steps_total": 1255,
+  "render_events_total": 1255,
+  "continuity_issues_total": 0,
+  "all_aux_8_class_counts": {
+    "1_ESSENTIAL_MATH_PREREQUISITE": 337,
+    "2_REQUIRED_CONSTRUCTION_DEPENDENCY": 19,
+    "3_REQUIRED_VISUAL_CONTEXT": 81,
+    "4_PEDAGOGICALLY_USEFUL_AUXILIARY": 10,
+    "5_EQUIVALENT_DUPLICATE": 67
+  },
+  "unused_164_8_class_counts": {
+    "2_REQUIRED_CONSTRUCTION_DEPENDENCY": 6,
+    "3_REQUIRED_VISUAL_CONTEXT": 81,
+    "4_PEDAGOGICALLY_USEFUL_AUXILIARY": 10,
+    "5_EQUIVALENT_DUPLICATE": 67
+  },
+  "unused_by_op_kind": {
+    "op.project_point_to_plane|line3|sib=True": 53,
+    "op.project_point_to_plane|segment3|sib=True": 38,
+    "op.project_point_to_line|segment3|sib=True": 25,
+    "op.common_perpendicular_skew_lines|point3|sib=True": 15,
+    "op.construct_dihedral_linear_angle|plane3|sib=True": 10,
+    "op.common_perpendicular_skew_lines|line3|sib=True": 9,
+    "op.plane_through_three_points|plane3|sib=False": 5,
+    "op.project_point_to_line|line3|sib=True": 3,
+    "op.project_point_to_line|line3|sib=False": 2,
+    "op.project_point_to_line|segment3|sib=False": 2,
+    "op.line_through_points|line3|sib=False": 1,
+    "op.project_point_to_plane|point3|sib=True": 1
+  },
+  "unused_records": [
+    {
+      "case_id": "ENT_TETRAHEDRON",
+      "stratum": "ss1_probe",
+      "plan_rank": 2,
+      "object_id": "seg_A_K",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_line",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "ENT_TETRAHEDRON",
+      "stratum": "ss1_probe",
+      "plan_rank": 2,
+      "object_id": "seg_A_M",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_line",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "M_A"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "ENT_TETRAHEDRON",
+      "stratum": "ss1_probe",
+      "plan_rank": 3,
+      "object_id": "seg_A_K",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_line",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "ENT_TETRAHEDRON",
+      "stratum": "ss1_probe",
+      "plan_rank": 3,
+      "object_id": "seg_A_M",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_line",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "M_A"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "ENT_OBLIQUE_PRISM",
+      "stratum": "ss1_probe",
+      "plan_rank": 2,
+      "object_id": "ln_A'_M",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_line",
+      "used_as_input_object_id": false,
+      "sibling_used": false,
+      "sibling_segment_ids": [
+        "seg_A'_M"
+      ],
+      "sibling_point_ids": [],
+      "ref_consumer_nodes": [
+        "n_step_3_0_project_point_to_plane"
+      ],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_line alongside already-rendered finite segment3 seg_A'_M with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "ENT_OBLIQUE_PRISM",
+      "stratum": "ss1_probe",
+      "plan_rank": 2,
+      "object_id": "seg_A'_M",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_line",
+      "used_as_input_object_id": false,
+      "sibling_used": false,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [],
+      "ref_consumer_nodes": [
+        "n_step_3_0_project_point_to_plane"
+      ],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "REL_POINT_REFLECTION",
+      "stratum": "ss1_probe",
+      "plan_rank": 1,
+      "object_id": "ln_E_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_E_H"
+      ],
+      "sibling_point_ids": [
+        "H_E"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_E_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "REL_ORTHOCENTER_DESC",
+      "stratum": "ss1_probe",
+      "plan_rank": 1,
+      "object_id": "ln_I_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_I_H"
+      ],
+      "sibling_point_ids": [
+        "H_I"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_I_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "GOAL_DIST_LINE_PLANE",
+      "stratum": "ss1_probe",
+      "plan_rank": 1,
+      "object_id": "ln_B'_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_B'_H"
+      ],
+      "sibling_point_ids": [
+        "H_B'"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_B'_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "GOAL_DIST_LINE_PLANE",
+      "stratum": "ss1_probe",
+      "plan_rank": 1,
+      "object_id": "seg_B'_H",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "H_B'"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "GOAL_DIST_LINE_PLANE",
+      "stratum": "ss1_probe",
+      "plan_rank": 2,
+      "object_id": "ln_C'_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_C'_H"
+      ],
+      "sibling_point_ids": [
+        "H_C'"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_C'_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "GOAL_DIST_LINE_PLANE",
+      "stratum": "ss1_probe",
+      "plan_rank": 2,
+      "object_id": "seg_C'_H",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "H_C'"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "GOAL_MULTI_3",
+      "stratum": "ss1_probe",
+      "plan_rank": 1,
+      "object_id": "ln_A_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_A_H"
+      ],
+      "sibling_point_ids": [
+        "H_A"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_A_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "GOAL_ANGLE_TRIG_COS",
+      "stratum": "ss1_probe",
+      "plan_rank": 1,
+      "object_id": "pl_dihedral",
+      "object_kind": "plane3",
+      "producing_operation_id": "op.construct_dihedral_linear_angle",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "4_PEDAGOGICALLY_USEFUL_AUXILIARY",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Dihedral cutting plane clarifying why the two linear-angle rays lie perpendicular to the dihedral edge."
+    },
+    {
+      "case_id": "GOAL_ANGLE_TRIG_COS",
+      "stratum": "ss1_probe",
+      "plan_rank": 2,
+      "object_id": "pl_dihedral",
+      "object_kind": "plane3",
+      "producing_operation_id": "op.construct_dihedral_linear_angle",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "4_PEDAGOGICALLY_USEFUL_AUXILIARY",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Dihedral cutting plane clarifying why the two linear-angle rays lie perpendicular to the dihedral edge."
+    },
+    {
+      "case_id": "GOAL_ANGLE_TRIG_COS",
+      "stratum": "ss1_probe",
+      "plan_rank": 2,
+      "object_id": "seg_S_M_edge",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_line",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "M_S_edge"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "GOAL_ANGLE_TRIG_COS",
+      "stratum": "ss1_probe",
+      "plan_rank": 3,
+      "object_id": "pl_orth_ASM_S_edge",
+      "object_kind": "plane3",
+      "producing_operation_id": "op.plane_through_three_points",
+      "used_as_input_object_id": false,
+      "sibling_used": false,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [],
+      "ref_consumer_nodes": [
+        "n_step_4_0_construct_dihedral_linear_angle"
+      ],
+      "in_goal_witness": false,
+      "classification_8": "2_REQUIRED_CONSTRUCTION_DEPENDENCY",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Auxiliary orthogonal plane referenced by downstream dihedral construction node(s) ['n_step_4_0_construct_dihedral_linear_angle'] via dependency_ids/object_refs; missed by naive input_object_ids check."
+    },
+    {
+      "case_id": "GOAL_ANGLE_TRIG_COS",
+      "stratum": "ss1_probe",
+      "plan_rank": 3,
+      "object_id": "seg_S_M_edge",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_line",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "M_S_edge"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "REL_POINT_REFLECTION",
+      "stratum": "ss1_compat",
+      "plan_rank": 1,
+      "object_id": "ln_E_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_E_H"
+      ],
+      "sibling_point_ids": [
+        "H_E"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_E_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "GOAL_DIST_LINE_PLANE",
+      "stratum": "ss1_compat",
+      "plan_rank": 1,
+      "object_id": "ln_B'_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_B'_H"
+      ],
+      "sibling_point_ids": [
+        "H_B'"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_B'_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "GOAL_DIST_LINE_PLANE",
+      "stratum": "ss1_compat",
+      "plan_rank": 1,
+      "object_id": "seg_B'_H",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "H_B'"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "GOAL_DIST_LINE_PLANE",
+      "stratum": "ss1_compat",
+      "plan_rank": 2,
+      "object_id": "ln_C'_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_C'_H"
+      ],
+      "sibling_point_ids": [
+        "H_C'"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_C'_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "GOAL_DIST_LINE_PLANE",
+      "stratum": "ss1_compat",
+      "plan_rank": 2,
+      "object_id": "seg_C'_H",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "H_C'"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "GOAL_MULTI_3",
+      "stratum": "ss1_compat",
+      "plan_rank": 1,
+      "object_id": "ln_A_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_A_H"
+      ],
+      "sibling_point_ids": [
+        "H_A"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_A_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "ENT_OBLIQUE_PRISM",
+      "stratum": "ss1_compat",
+      "plan_rank": 2,
+      "object_id": "ln_A'_M",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_line",
+      "used_as_input_object_id": false,
+      "sibling_used": false,
+      "sibling_segment_ids": [
+        "seg_A'_M"
+      ],
+      "sibling_point_ids": [],
+      "ref_consumer_nodes": [
+        "n_step_3_0_project_point_to_plane"
+      ],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_line alongside already-rendered finite segment3 seg_A'_M with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "ENT_OBLIQUE_PRISM",
+      "stratum": "ss1_compat",
+      "plan_rank": 2,
+      "object_id": "seg_A'_M",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_line",
+      "used_as_input_object_id": false,
+      "sibling_used": false,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [],
+      "ref_consumer_nodes": [
+        "n_step_3_0_project_point_to_plane"
+      ],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_01_dpp_rect_pyr",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "ln_E_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_E_H"
+      ],
+      "sibling_point_ids": [
+        "H_E"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_E_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_02_dpp_rtri_pyr",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "ln_M_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_M_H"
+      ],
+      "sibling_point_ids": [
+        "H_M"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_M_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_03_dpp_cuboid",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "ln_E_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_E_H"
+      ],
+      "sibling_point_ids": [
+        "H_E"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_E_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_05_dpp_rhomb",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "ln_E_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_E_H"
+      ],
+      "sibling_point_ids": [
+        "H_E"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_E_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_05_dpp_rhomb",
+      "stratum": "prospective_75",
+      "plan_rank": 2,
+      "object_id": "seg_E_M",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_line",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "M_E"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_06_skew_cuboid",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "P1_perp",
+      "object_kind": "point3",
+      "producing_operation_id": "op.common_perpendicular_skew_lines",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_common_perp"
+      ],
+      "sibling_point_ids": [
+        "P2_perp"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible projection/common-perp foot point essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_06_skew_cuboid",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "P2_perp",
+      "object_kind": "point3",
+      "producing_operation_id": "op.common_perpendicular_skew_lines",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_common_perp"
+      ],
+      "sibling_point_ids": [
+        "P1_perp"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible projection/common-perp foot point essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_06_skew_cuboid",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "ln_common_perp",
+      "object_kind": "line3",
+      "producing_operation_id": "op.common_perpendicular_skew_lines",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_common_perp"
+      ],
+      "sibling_point_ids": [
+        "P1_perp",
+        "P2_perp"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.common_perpendicular_skew_lines alongside already-rendered finite segment3 seg_common_perp with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_06_skew_cuboid",
+      "stratum": "prospective_75",
+      "plan_rank": 2,
+      "object_id": "ln_M'_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_M'_H"
+      ],
+      "sibling_point_ids": [
+        "H_M'"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_M'_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_06_skew_cuboid",
+      "stratum": "prospective_75",
+      "plan_rank": 2,
+      "object_id": "seg_M'_H",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "H_M'"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_06_skew_cuboid",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "object_id": "ln_M'_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_M'_H"
+      ],
+      "sibling_point_ids": [
+        "H_M'"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_M'_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_06_skew_cuboid",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "object_id": "seg_M'_H",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "H_M'"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_07_skew_sq_pyr",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "P1_perp",
+      "object_kind": "point3",
+      "producing_operation_id": "op.common_perpendicular_skew_lines",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_common_perp"
+      ],
+      "sibling_point_ids": [
+        "P2_perp"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible projection/common-perp foot point essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_07_skew_sq_pyr",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "P2_perp",
+      "object_kind": "point3",
+      "producing_operation_id": "op.common_perpendicular_skew_lines",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_common_perp"
+      ],
+      "sibling_point_ids": [
+        "P1_perp"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible projection/common-perp foot point essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_07_skew_sq_pyr",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "ln_common_perp",
+      "object_kind": "line3",
+      "producing_operation_id": "op.common_perpendicular_skew_lines",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_common_perp"
+      ],
+      "sibling_point_ids": [
+        "P1_perp",
+        "P2_perp"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.common_perpendicular_skew_lines alongside already-rendered finite segment3 seg_common_perp with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_07_skew_sq_pyr",
+      "stratum": "prospective_75",
+      "plan_rank": 2,
+      "object_id": "ln_F_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_F_H"
+      ],
+      "sibling_point_ids": [
+        "H_F"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_F_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_07_skew_sq_pyr",
+      "stratum": "prospective_75",
+      "plan_rank": 2,
+      "object_id": "seg_F_H",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "H_F"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_07_skew_sq_pyr",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "object_id": "ln_F_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_F_H"
+      ],
+      "sibling_point_ids": [
+        "H_F"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_F_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_07_skew_sq_pyr",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "object_id": "seg_F_H",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "H_F"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_09_skew_regtri_prism",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "P2_perp",
+      "object_kind": "point3",
+      "producing_operation_id": "op.common_perpendicular_skew_lines",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_common_perp"
+      ],
+      "sibling_point_ids": [],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible projection/common-perp foot point essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_09_skew_regtri_prism",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "ln_common_perp",
+      "object_kind": "line3",
+      "producing_operation_id": "op.common_perpendicular_skew_lines",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_common_perp"
+      ],
+      "sibling_point_ids": [
+        "P2_perp"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.common_perpendicular_skew_lines alongside already-rendered finite segment3 seg_common_perp with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_09_skew_regtri_prism",
+      "stratum": "prospective_75",
+      "plan_rank": 2,
+      "object_id": "ln_P_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_P_H"
+      ],
+      "sibling_point_ids": [
+        "H_P"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_P_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_09_skew_regtri_prism",
+      "stratum": "prospective_75",
+      "plan_rank": 2,
+      "object_id": "seg_P_H",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "H_P"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_09_skew_regtri_prism",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "object_id": "ln_P_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_P_H"
+      ],
+      "sibling_point_ids": [
+        "H_P"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_P_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_09_skew_regtri_prism",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "object_id": "seg_P_H",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "H_P"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_18_dih_regtri_prism",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "pl_dihedral",
+      "object_kind": "plane3",
+      "producing_operation_id": "op.construct_dihedral_linear_angle",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "4_PEDAGOGICALLY_USEFUL_AUXILIARY",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Dihedral cutting plane clarifying why the two linear-angle rays lie perpendicular to the dihedral edge."
+    },
+    {
+      "case_id": "P75_18_dih_regtri_prism",
+      "stratum": "prospective_75",
+      "plan_rank": 2,
+      "object_id": "pl_dihedral",
+      "object_kind": "plane3",
+      "producing_operation_id": "op.construct_dihedral_linear_angle",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "4_PEDAGOGICALLY_USEFUL_AUXILIARY",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Dihedral cutting plane clarifying why the two linear-angle rays lie perpendicular to the dihedral edge."
+    },
+    {
+      "case_id": "P75_18_dih_regtri_prism",
+      "stratum": "prospective_75",
+      "plan_rank": 2,
+      "object_id": "seg_M'_M_edge",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_line",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "M_M'_edge"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_18_dih_regtri_prism",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "object_id": "pl_orth_MM'M_M'_edge",
+      "object_kind": "plane3",
+      "producing_operation_id": "op.plane_through_three_points",
+      "used_as_input_object_id": false,
+      "sibling_used": false,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [],
+      "ref_consumer_nodes": [
+        "n_step_5_0_construct_dihedral_linear_angle"
+      ],
+      "in_goal_witness": false,
+      "classification_8": "2_REQUIRED_CONSTRUCTION_DEPENDENCY",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Auxiliary orthogonal plane referenced by downstream dihedral construction node(s) ['n_step_5_0_construct_dihedral_linear_angle'] via dependency_ids/object_refs; missed by naive input_object_ids check."
+    },
+    {
+      "case_id": "P75_18_dih_regtri_prism",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "object_id": "seg_M'_M_edge",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_line",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "M_M'_edge"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_20_dih_cuboid",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "pl_dihedral",
+      "object_kind": "plane3",
+      "producing_operation_id": "op.construct_dihedral_linear_angle",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "4_PEDAGOGICALLY_USEFUL_AUXILIARY",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Dihedral cutting plane clarifying why the two linear-angle rays lie perpendicular to the dihedral edge."
+    },
+    {
+      "case_id": "P75_20_dih_cuboid",
+      "stratum": "prospective_75",
+      "plan_rank": 2,
+      "object_id": "pl_dihedral",
+      "object_kind": "plane3",
+      "producing_operation_id": "op.construct_dihedral_linear_angle",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "4_PEDAGOGICALLY_USEFUL_AUXILIARY",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Dihedral cutting plane clarifying why the two linear-angle rays lie perpendicular to the dihedral edge."
+    },
+    {
+      "case_id": "P75_20_dih_cuboid",
+      "stratum": "prospective_75",
+      "plan_rank": 2,
+      "object_id": "seg_M'_M_edge",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_line",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "M_M'_edge"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_20_dih_cuboid",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "object_id": "pl_orth_MM'M_M'_edge",
+      "object_kind": "plane3",
+      "producing_operation_id": "op.plane_through_three_points",
+      "used_as_input_object_id": false,
+      "sibling_used": false,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [],
+      "ref_consumer_nodes": [
+        "n_step_5_0_construct_dihedral_linear_angle"
+      ],
+      "in_goal_witness": false,
+      "classification_8": "2_REQUIRED_CONSTRUCTION_DEPENDENCY",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Auxiliary orthogonal plane referenced by downstream dihedral construction node(s) ['n_step_5_0_construct_dihedral_linear_angle'] via dependency_ids/object_refs; missed by naive input_object_ids check."
+    },
+    {
+      "case_id": "P75_20_dih_cuboid",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "object_id": "seg_M'_M_edge",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_line",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "M_M'_edge"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_33_proj_rtri_foot",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "object_id": "O_J_day_EFG",
+      "object_kind": "point3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_J_O"
+      ],
+      "sibling_point_ids": [],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible projection/common-perp foot point essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_33_proj_rtri_foot",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "object_id": "seg_J_O",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "O_J_day_EFG"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_36_aux_lp_cuboid",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "ln_E_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_E_H"
+      ],
+      "sibling_point_ids": [
+        "H_E"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_E_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_36_aux_lp_cuboid",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "seg_E_H",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "H_E"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_36_aux_lp_cuboid",
+      "stratum": "prospective_75",
+      "plan_rank": 2,
+      "object_id": "ln_F_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_F_H"
+      ],
+      "sibling_point_ids": [
+        "H_F"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_F_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_36_aux_lp_cuboid",
+      "stratum": "prospective_75",
+      "plan_rank": 2,
+      "object_id": "seg_F_H",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "H_F"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_36_aux_lp_cuboid",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "object_id": "seg_E_K",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_line",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "K_alt_E"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_37_aux_lp_sq",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "ln_P_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_P_H"
+      ],
+      "sibling_point_ids": [
+        "H_P"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_P_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_37_aux_lp_sq",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "seg_P_H",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "H_P"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_37_aux_lp_sq",
+      "stratum": "prospective_75",
+      "plan_rank": 2,
+      "object_id": "ln_Q_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_Q_H"
+      ],
+      "sibling_point_ids": [
+        "H_Q"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_Q_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_37_aux_lp_sq",
+      "stratum": "prospective_75",
+      "plan_rank": 2,
+      "object_id": "seg_Q_H",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "H_Q"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_37_aux_lp_sq",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "object_id": "seg_P_K",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_line",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "K_alt_P"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_38_aux_planes_cube",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "ln_F_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_F_H"
+      ],
+      "sibling_point_ids": [
+        "H_F"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_F_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_38_aux_planes_cube",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "seg_F_H",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "H_F"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_38_aux_planes_cube",
+      "stratum": "prospective_75",
+      "plan_rank": 2,
+      "object_id": "ln_E'_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_E'_H"
+      ],
+      "sibling_point_ids": [
+        "H_E'"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_E'_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_38_aux_planes_cube",
+      "stratum": "prospective_75",
+      "plan_rank": 2,
+      "object_id": "seg_E'_H",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "H_E'"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_38_aux_planes_cube",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "object_id": "ln_H_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_H_H"
+      ],
+      "sibling_point_ids": [
+        "H_H"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_H_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_38_aux_planes_cube",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "object_id": "seg_H_H",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "H_H"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_39_aux_planes_rect",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "ln_Q_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_Q_H"
+      ],
+      "sibling_point_ids": [
+        "H_Q"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_Q_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_39_aux_planes_rect",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "seg_Q_H",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "H_Q"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_39_aux_planes_rect",
+      "stratum": "prospective_75",
+      "plan_rank": 2,
+      "object_id": "ln_P'_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_P'_H"
+      ],
+      "sibling_point_ids": [
+        "H_P'"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_P'_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_39_aux_planes_rect",
+      "stratum": "prospective_75",
+      "plan_rank": 2,
+      "object_id": "seg_P'_H",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "H_P'"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_39_aux_planes_rect",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "object_id": "ln_U_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_U_H"
+      ],
+      "sibling_point_ids": [
+        "H_U"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_U_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_39_aux_planes_rect",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "object_id": "seg_U_H",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "H_U"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_46_mg_cuboid",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "ln_M_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_M_H"
+      ],
+      "sibling_point_ids": [
+        "H_M"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_M_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_47_mg_rtri",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "ln_E_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_E_H"
+      ],
+      "sibling_point_ids": [
+        "H_E"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_E_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_48_mg_sq",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "P2_perp",
+      "object_kind": "point3",
+      "producing_operation_id": "op.common_perpendicular_skew_lines",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_common_perp"
+      ],
+      "sibling_point_ids": [],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible projection/common-perp foot point essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_48_mg_sq",
+      "stratum": "prospective_75",
+      "plan_rank": 2,
+      "object_id": "seg_P_H",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "H_P"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_48_mg_sq",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "object_id": "seg_P_H",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "H_P"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_49_mg_regtri_prism",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "pl_dihedral",
+      "object_kind": "plane3",
+      "producing_operation_id": "op.construct_dihedral_linear_angle",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "4_PEDAGOGICALLY_USEFUL_AUXILIARY",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Dihedral cutting plane clarifying why the two linear-angle rays lie perpendicular to the dihedral edge."
+    },
+    {
+      "case_id": "P75_49_mg_regtri_prism",
+      "stratum": "prospective_75",
+      "plan_rank": 2,
+      "object_id": "pl_dihedral",
+      "object_kind": "plane3",
+      "producing_operation_id": "op.construct_dihedral_linear_angle",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "4_PEDAGOGICALLY_USEFUL_AUXILIARY",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Dihedral cutting plane clarifying why the two linear-angle rays lie perpendicular to the dihedral edge."
+    },
+    {
+      "case_id": "P75_49_mg_regtri_prism",
+      "stratum": "prospective_75",
+      "plan_rank": 2,
+      "object_id": "seg_E'_M_edge",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_line",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "M_E'_edge"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_49_mg_regtri_prism",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "object_id": "pl_orth_EE'M_E'_edge",
+      "object_kind": "plane3",
+      "producing_operation_id": "op.plane_through_three_points",
+      "used_as_input_object_id": false,
+      "sibling_used": false,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [],
+      "ref_consumer_nodes": [
+        "n_step_6_0_construct_dihedral_linear_angle"
+      ],
+      "in_goal_witness": false,
+      "classification_8": "2_REQUIRED_CONSTRUCTION_DEPENDENCY",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Auxiliary orthogonal plane referenced by downstream dihedral construction node(s) ['n_step_6_0_construct_dihedral_linear_angle'] via dependency_ids/object_refs; missed by naive input_object_ids check."
+    },
+    {
+      "case_id": "P75_49_mg_regtri_prism",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "object_id": "seg_E'_M_edge",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_line",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "M_E'_edge"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_50_mg_rect_pyr",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "ln_M_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_M_H"
+      ],
+      "sibling_point_ids": [
+        "H_M"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_M_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_50_mg_rect_pyr",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "seg_M_H",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "H_M"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_50_mg_rect_pyr",
+      "stratum": "prospective_75",
+      "plan_rank": 2,
+      "object_id": "ln_N_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_N_H"
+      ],
+      "sibling_point_ids": [
+        "H_N"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_N_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_50_mg_rect_pyr",
+      "stratum": "prospective_75",
+      "plan_rank": 2,
+      "object_id": "seg_N_H",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "H_N"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_50_mg_rect_pyr",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "object_id": "seg_M_K",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_line",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "K_alt_M"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_51_mp_cuboid_skew",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "P1_perp",
+      "object_kind": "point3",
+      "producing_operation_id": "op.common_perpendicular_skew_lines",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_common_perp"
+      ],
+      "sibling_point_ids": [
+        "P2_perp"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible projection/common-perp foot point essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_51_mp_cuboid_skew",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "P2_perp",
+      "object_kind": "point3",
+      "producing_operation_id": "op.common_perpendicular_skew_lines",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_common_perp"
+      ],
+      "sibling_point_ids": [
+        "P1_perp"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible projection/common-perp foot point essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_51_mp_cuboid_skew",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "ln_common_perp",
+      "object_kind": "line3",
+      "producing_operation_id": "op.common_perpendicular_skew_lines",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_common_perp"
+      ],
+      "sibling_point_ids": [
+        "P1_perp",
+        "P2_perp"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.common_perpendicular_skew_lines alongside already-rendered finite segment3 seg_common_perp with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_51_mp_cuboid_skew",
+      "stratum": "prospective_75",
+      "plan_rank": 2,
+      "object_id": "ln_E'_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_E'_H"
+      ],
+      "sibling_point_ids": [
+        "H_E'"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_E'_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_51_mp_cuboid_skew",
+      "stratum": "prospective_75",
+      "plan_rank": 2,
+      "object_id": "seg_E'_H",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "H_E'"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_51_mp_cuboid_skew",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "object_id": "ln_E'_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_E'_H"
+      ],
+      "sibling_point_ids": [
+        "H_E'"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_E'_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_51_mp_cuboid_skew",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "object_id": "seg_E'_H",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "H_E'"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_52_mp_sq_skew",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "P2_perp",
+      "object_kind": "point3",
+      "producing_operation_id": "op.common_perpendicular_skew_lines",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_common_perp"
+      ],
+      "sibling_point_ids": [],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible projection/common-perp foot point essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_52_mp_sq_skew",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "ln_common_perp",
+      "object_kind": "line3",
+      "producing_operation_id": "op.common_perpendicular_skew_lines",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_common_perp"
+      ],
+      "sibling_point_ids": [
+        "P2_perp"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.common_perpendicular_skew_lines alongside already-rendered finite segment3 seg_common_perp with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_52_mp_sq_skew",
+      "stratum": "prospective_75",
+      "plan_rank": 2,
+      "object_id": "ln_P_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_P_H"
+      ],
+      "sibling_point_ids": [
+        "H_P"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_P_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_52_mp_sq_skew",
+      "stratum": "prospective_75",
+      "plan_rank": 2,
+      "object_id": "seg_P_H",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "H_P"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_52_mp_sq_skew",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "object_id": "ln_P_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_P_H"
+      ],
+      "sibling_point_ids": [
+        "H_P"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_P_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_52_mp_sq_skew",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "object_id": "seg_P_H",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "H_P"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_53_mp_rtri_dpp",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "ln_M_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_M_H"
+      ],
+      "sibling_point_ids": [
+        "H_M"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_M_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_54_mp_regtri_skew",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "P1_perp",
+      "object_kind": "point3",
+      "producing_operation_id": "op.common_perpendicular_skew_lines",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_common_perp"
+      ],
+      "sibling_point_ids": [
+        "P2_perp"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible projection/common-perp foot point essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_54_mp_regtri_skew",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "P2_perp",
+      "object_kind": "point3",
+      "producing_operation_id": "op.common_perpendicular_skew_lines",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_common_perp"
+      ],
+      "sibling_point_ids": [
+        "P1_perp"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible projection/common-perp foot point essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_54_mp_regtri_skew",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "ln_common_perp",
+      "object_kind": "line3",
+      "producing_operation_id": "op.common_perpendicular_skew_lines",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_common_perp"
+      ],
+      "sibling_point_ids": [
+        "P1_perp",
+        "P2_perp"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.common_perpendicular_skew_lines alongside already-rendered finite segment3 seg_common_perp with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_54_mp_regtri_skew",
+      "stratum": "prospective_75",
+      "plan_rank": 2,
+      "object_id": "ln_E_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_E_H"
+      ],
+      "sibling_point_ids": [
+        "H_E"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_E_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_54_mp_regtri_skew",
+      "stratum": "prospective_75",
+      "plan_rank": 2,
+      "object_id": "seg_E_H",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "H_E"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_54_mp_regtri_skew",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "object_id": "ln_E_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_E_H"
+      ],
+      "sibling_point_ids": [
+        "H_E"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_E_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_54_mp_regtri_skew",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "object_id": "seg_E_H",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "H_E"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_55_mp_regtri_prism_skew",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "P2_perp",
+      "object_kind": "point3",
+      "producing_operation_id": "op.common_perpendicular_skew_lines",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_common_perp"
+      ],
+      "sibling_point_ids": [],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible projection/common-perp foot point essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_55_mp_regtri_prism_skew",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "ln_common_perp",
+      "object_kind": "line3",
+      "producing_operation_id": "op.common_perpendicular_skew_lines",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_common_perp"
+      ],
+      "sibling_point_ids": [
+        "P2_perp"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.common_perpendicular_skew_lines alongside already-rendered finite segment3 seg_common_perp with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_55_mp_regtri_prism_skew",
+      "stratum": "prospective_75",
+      "plan_rank": 2,
+      "object_id": "ln_M_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_M_H"
+      ],
+      "sibling_point_ids": [
+        "H_M"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_M_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_55_mp_regtri_prism_skew",
+      "stratum": "prospective_75",
+      "plan_rank": 2,
+      "object_id": "seg_M_H",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "H_M"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_55_mp_regtri_prism_skew",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "object_id": "ln_M_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_M_H"
+      ],
+      "sibling_point_ids": [
+        "H_M"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_M_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_55_mp_regtri_prism_skew",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "object_id": "seg_M_H",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "H_M"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_56_deep_centroid_dpp",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "ln_J_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_J_H"
+      ],
+      "sibling_point_ids": [
+        "H_J"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_J_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_57_deep_ratio_dpl",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "object_id": "ln_I_Q",
+      "object_kind": "line3",
+      "producing_operation_id": "op.line_through_points",
+      "used_as_input_object_id": false,
+      "sibling_used": false,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [],
+      "ref_consumer_nodes": [
+        "n_step_5_0_project_point_to_line"
+      ],
+      "in_goal_witness": false,
+      "classification_8": "2_REQUIRED_CONSTRUCTION_DEPENDENCY",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Auxiliary line dependency referenced by downstream node(s) ['n_step_5_0_project_point_to_line'] via dependency_ids/object_refs; missed by naive input_object_ids check."
+    },
+    {
+      "case_id": "P75_58_deep_reflect_skew",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "ln_L_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_L_H"
+      ],
+      "sibling_point_ids": [
+        "H_L"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_L_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_59_deep_two_mids_dpp",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "ln_I_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_I_H"
+      ],
+      "sibling_point_ids": [
+        "H_I"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_I_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_61_nb_rtrap_dih",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "pl_dihedral",
+      "object_kind": "plane3",
+      "producing_operation_id": "op.construct_dihedral_linear_angle",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "4_PEDAGOGICALLY_USEFUL_AUXILIARY",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Dihedral cutting plane clarifying why the two linear-angle rays lie perpendicular to the dihedral edge."
+    },
+    {
+      "case_id": "P75_61_nb_rtrap_dih",
+      "stratum": "prospective_75",
+      "plan_rank": 2,
+      "object_id": "pl_dihedral",
+      "object_kind": "plane3",
+      "producing_operation_id": "op.construct_dihedral_linear_angle",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "4_PEDAGOGICALLY_USEFUL_AUXILIARY",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Dihedral cutting plane clarifying why the two linear-angle rays lie perpendicular to the dihedral edge."
+    },
+    {
+      "case_id": "P75_61_nb_rtrap_dih",
+      "stratum": "prospective_75",
+      "plan_rank": 2,
+      "object_id": "seg_T_M_edge",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_line",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "M_T_edge"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_61_nb_rtrap_dih",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "object_id": "pl_orth_PTM_T_edge",
+      "object_kind": "plane3",
+      "producing_operation_id": "op.plane_through_three_points",
+      "used_as_input_object_id": false,
+      "sibling_used": false,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [],
+      "ref_consumer_nodes": [
+        "n_step_6_0_construct_dihedral_linear_angle"
+      ],
+      "in_goal_witness": false,
+      "classification_8": "2_REQUIRED_CONSTRUCTION_DEPENDENCY",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Auxiliary orthogonal plane referenced by downstream dihedral construction node(s) ['n_step_6_0_construct_dihedral_linear_angle'] via dependency_ids/object_refs; missed by naive input_object_ids check."
+    },
+    {
+      "case_id": "P75_61_nb_rtrap_dih",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "object_id": "seg_T_M_edge",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_line",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "M_T_edge"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_62_nb_rhomb_skew",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "P2_perp",
+      "object_kind": "point3",
+      "producing_operation_id": "op.common_perpendicular_skew_lines",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_common_perp"
+      ],
+      "sibling_point_ids": [],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible projection/common-perp foot point essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_62_nb_rhomb_skew",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "ln_common_perp",
+      "object_kind": "line3",
+      "producing_operation_id": "op.common_perpendicular_skew_lines",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_common_perp"
+      ],
+      "sibling_point_ids": [
+        "P2_perp"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.common_perpendicular_skew_lines alongside already-rendered finite segment3 seg_common_perp with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_62_nb_rhomb_skew",
+      "stratum": "prospective_75",
+      "plan_rank": 2,
+      "object_id": "ln_K_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_K_H"
+      ],
+      "sibling_point_ids": [
+        "H_K"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_K_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_62_nb_rhomb_skew",
+      "stratum": "prospective_75",
+      "plan_rank": 2,
+      "object_id": "seg_K_H",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "H_K"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_62_nb_rhomb_skew",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "object_id": "ln_K_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_K_H"
+      ],
+      "sibling_point_ids": [
+        "H_K"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_K_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_62_nb_rhomb_skew",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "object_id": "seg_K_H",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "H_K"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_63_nb_cuboid_two_mids_skew",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "P1_perp",
+      "object_kind": "point3",
+      "producing_operation_id": "op.common_perpendicular_skew_lines",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_common_perp"
+      ],
+      "sibling_point_ids": [
+        "P2_perp"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible projection/common-perp foot point essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_63_nb_cuboid_two_mids_skew",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "P2_perp",
+      "object_kind": "point3",
+      "producing_operation_id": "op.common_perpendicular_skew_lines",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_common_perp"
+      ],
+      "sibling_point_ids": [
+        "P1_perp"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible projection/common-perp foot point essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_63_nb_cuboid_two_mids_skew",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "ln_common_perp",
+      "object_kind": "line3",
+      "producing_operation_id": "op.common_perpendicular_skew_lines",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_common_perp"
+      ],
+      "sibling_point_ids": [
+        "P1_perp",
+        "P2_perp"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.common_perpendicular_skew_lines alongside already-rendered finite segment3 seg_common_perp with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_63_nb_cuboid_two_mids_skew",
+      "stratum": "prospective_75",
+      "plan_rank": 2,
+      "object_id": "ln_G_H_2",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_G_H_2"
+      ],
+      "sibling_point_ids": [
+        "H_G"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_G_H_2 with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_63_nb_cuboid_two_mids_skew",
+      "stratum": "prospective_75",
+      "plan_rank": 2,
+      "object_id": "seg_G_H_2",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "H_G"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_63_nb_cuboid_two_mids_skew",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "object_id": "ln_G_H_2",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_G_H_2"
+      ],
+      "sibling_point_ids": [
+        "H_G"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_G_H_2 with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_63_nb_cuboid_two_mids_skew",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "object_id": "seg_G_H_2",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "H_G"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_64_nb_rtrap_dpp",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "ln_M_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_M_H"
+      ],
+      "sibling_point_ids": [
+        "H_M"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_M_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_64_nb_rtrap_dpp",
+      "stratum": "prospective_75",
+      "plan_rank": 2,
+      "object_id": "seg_M_M",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_line",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_65_nb_rhomb_dpp_mid",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "ln_I_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_I_H"
+      ],
+      "sibling_point_ids": [
+        "H_I"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_I_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_65_nb_rhomb_dpp_mid",
+      "stratum": "prospective_75",
+      "plan_rank": 2,
+      "object_id": "seg_I_M",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_line",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "M_I"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_70_m0_regtri_vol",
+      "stratum": "prospective_75",
+      "plan_rank": 2,
+      "object_id": "seg_W_K",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_line",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_70_m0_regtri_vol",
+      "stratum": "prospective_75",
+      "plan_rank": 2,
+      "object_id": "seg_W_M",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_line",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "M_W"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_70_m0_regtri_vol",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "object_id": "seg_W_K",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_line",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_70_m0_regtri_vol",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "object_id": "seg_W_M",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_line",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "M_W"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_71_po_foot_b1_sq",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "ln_F_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_F_H"
+      ],
+      "sibling_point_ids": [
+        "H_F"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_F_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_73_po_cuboid_dpl_mid",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "ln_I_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_line",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_I_H"
+      ],
+      "sibling_point_ids": [
+        "H_I"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_line alongside already-rendered finite segment3 seg_I_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_75_po_regsq_dpl_cent",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "object_id": "ln_I_H",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_line",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_I_H"
+      ],
+      "sibling_point_ids": [
+        "H_I"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_line alongside already-rendered finite segment3 seg_I_H with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_75_po_regsq_dpl_cent",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "object_id": "ln_I_O",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_I_O"
+      ],
+      "sibling_point_ids": [
+        "O_I_mat_TNP"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_plane alongside already-rendered finite segment3 seg_I_O with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_75_po_regsq_dpl_cent",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "object_id": "ln_O_I_mat_TNP_K",
+      "object_kind": "line3",
+      "producing_operation_id": "op.project_point_to_line",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [
+        "seg_O_I_mat_TNP_K"
+      ],
+      "sibling_point_ids": [
+        "K_I_ln"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "5_EQUIVALENT_DUPLICATE",
+      "safe_to_suppress_in_presentation": true,
+      "rationale": "Infinite helper line3 co-emitted by op.project_point_to_line alongside already-rendered finite segment3 seg_O_I_mat_TNP_K with zero downstream input_object_ids or goal-witness consumers; collinear duplicate clutter in Scene3D."
+    },
+    {
+      "case_id": "P75_75_po_regsq_dpl_cent",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "object_id": "seg_I_O",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_plane",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "O_I_mat_TNP"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    },
+    {
+      "case_id": "P75_75_po_regsq_dpl_cent",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "object_id": "seg_O_I_mat_TNP_K",
+      "object_kind": "segment3",
+      "producing_operation_id": "op.project_point_to_line",
+      "used_as_input_object_id": false,
+      "sibling_used": true,
+      "sibling_segment_ids": [],
+      "sibling_point_ids": [
+        "K_I_ln"
+      ],
+      "ref_consumer_nodes": [],
+      "in_goal_witness": false,
+      "classification_8": "3_REQUIRED_VISUAL_CONTEXT",
+      "safe_to_suppress_in_presentation": false,
+      "rationale": "Visible perpendicular drop segment essential for student spatial perception of the construction."
+    }
+  ],
+  "samples": {
+    "ENT_OBLIQUE_PRISM__plan2": {
+      "case_id": "ENT_OBLIQUE_PRISM",
+      "stratum": "ss1_compat",
+      "plan_rank": 2,
+      "method_label": "Hình chiếu qua mặt phẳng phụ & chứng nhận vuông góc",
+      "proof_aux_ids": [
+        "ln_A'_M",
+        "seg_A'_M"
+      ],
+      "suppressed_redundant_auxiliary_ids": [],
+      "scene_object_ids": [
+        "A",
+        "A'",
+        "B",
+        "B'",
+        "C",
+        "C'",
+        "solid_main",
+        "ln_A_B",
+        "day_ABC",
+        "H",
+        "seg_A'_M",
+        "ln_A'_M",
+        "kq_goal"
+      ],
+      "scene_aux_object_ids": [
+        "seg_A'_M",
+        "ln_A'_M"
+      ],
+      "presentation_steps_count": 5,
+      "render_events_count": 5,
+      "learner_texts": [
+        "Khởi tạo các đối tượng hình học ban đầu từ giả thiết đã kiểm chứng của đề bài.",
+        "Lấy H là trung điểm của đoạn AB, làm yếu tố tựa để hạ hình chiếu vuông góc ở bước tiếp theo.",
+        "Từ A' hạ đường vuông góc tới đường thẳng AB, xác định hình chiếu H và đoạn vuông góc A'H, làm yếu tố tựa để hạ hình chiếu vuông góc ở bước tiếp theo.",
+        "Chứng nhận điểm H đã có chính là hình chiếu vuông góc của A' lên đáy (ABC), cho đoạn vuông góc A'H để xác định chiều cao và tính thể tích khối đa diện.",
+        "Hoàn tất đối tượng và đại lượng hình học cần khảo sát theo mục tiêu của đề bài."
+      ],
+      "goal_answers_count_internal": 1,
+      "student_leak_count": 0
+    },
+    "ENT_CYLINDER_NAMED__plan1": {
+      "case_id": "ENT_CYLINDER_NAMED",
+      "stratum": "ss1_compat",
+      "plan_rank": 1,
+      "method_label": "Suy luận trực tiếp từ giả thiết",
+      "proof_aux_ids": [],
+      "suppressed_redundant_auxiliary_ids": [],
+      "scene_object_ids": [
+        "O",
+        "O'",
+        "csolid_main",
+        "kq_goal"
+      ],
+      "scene_aux_object_ids": [],
+      "presentation_steps_count": 2,
+      "render_events_count": 2,
+      "learner_texts": [
+        "Khởi tạo các đối tượng hình học ban đầu từ giả thiết đã kiểm chứng của đề bài.",
+        "Xác nhận kích thước hình học của khối tròn xoay để tính đại lượng mục tiêu."
+      ],
+      "goal_answers_count_internal": 1,
+      "student_leak_count": 0
+    },
+    "GOAL_ANGLE_TRIG_COS__plan1": {
+      "case_id": "GOAL_ANGLE_TRIG_COS",
+      "stratum": "ss1_probe",
+      "plan_rank": 1,
+      "method_label": "Góc phẳng nhị diện tại giao tuyến",
+      "proof_aux_ids": [
+        "pl_dihedral",
+        "ray_p1",
+        "ray_p2"
+      ],
+      "suppressed_redundant_auxiliary_ids": [],
+      "scene_object_ids": [
+        "A",
+        "B",
+        "C",
+        "S",
+        "solid_main",
+        "ln_B_C",
+        "day_ABC",
+        "mat_SBC",
+        "ray_p1",
+        "ray_p2",
+        "pl_dihedral",
+        "kq_goal"
+      ],
+      "scene_aux_object_ids": [
+        "ray_p1",
+        "ray_p2",
+        "pl_dihedral"
+      ],
+      "presentation_steps_count": 3,
+      "render_events_count": 3,
+      "learner_texts": [
+        "Khởi tạo các đối tượng hình học ban đầu từ giả thiết đã kiểm chứng của đề bài.",
+        "Dựng tia d và mặt phẳng góc nhị diện d′ từ hai tia trong (SBC) và (ABC) cùng vuông góc với giao tuyến BC để xác định góc phẳng nhị diện.",
+        "Dựng cặp tia xác định góc nhị diện mục tiêu giữa hai mặt phẳng để học sinh tự quan sát và suy luận."
+      ],
+      "goal_answers_count_internal": 1,
+      "student_leak_count": 0
+    },
+    "P75_06_skew_cuboid__plan1": {
+      "case_id": "P75_06_skew_cuboid",
+      "stratum": "prospective_75",
+      "plan_rank": 1,
+      "method_label": "Đoạn vuông góc chung trực tiếp",
+      "proof_aux_ids": [
+        "P1_perp",
+        "P2_perp",
+        "ln_common_perp",
+        "seg_common_perp"
+      ],
+      "suppressed_redundant_auxiliary_ids": [],
+      "scene_object_ids": [
+        "M",
+        "M'",
+        "N",
+        "N'",
+        "P",
+        "P'",
+        "Q",
+        "Q'",
+        "solid_main",
+        "dt_target_1",
+        "dt_target_2",
+        "P1_perp",
+        "P2_perp",
+        "seg_common_perp",
+        "ln_common_perp",
+        "kq_goal"
+      ],
+      "scene_aux_object_ids": [
+        "P1_perp",
+        "P2_perp",
+        "seg_common_perp",
+        "ln_common_perp"
+      ],
+      "presentation_steps_count": 7,
+      "render_events_count": 7,
+      "learner_texts": [
+        "Khởi tạo các đối tượng hình học ban đầu từ giả thiết đã kiểm chứng của đề bài.",
+        "Dựng đường thẳng M'N đi qua hai điểm phân biệt M' và N để xác định khoảng cách giữa hai đường thẳng chéo nhau.",
+        "Dựng đường thẳng N'P đi qua hai điểm phân biệt N' và P để xác định khoảng cách giữa hai đường thẳng chéo nhau.",
+        "Xác định hai đường thẳng chéo nhau M'N và N'P (không đồng phẳng), do đó tồn tại duy nhất đoạn vuông góc chung.",
+        "Dựng hai chân đường vuông góc chung P1 ∈ M'N và P2 ∈ N'P thỏa điều kiện trực giao.",
+        "Nối đoạn vuông góc chung P1P2 và chứng minh P1P2 ⟂ M'N, P1P2 ⟂ N'P để xác định khoảng cách chéo nhau.",
+        "Hoàn tất đối tượng và đại lượng hình học cần khảo sát theo mục tiêu của đề bài."
+      ],
+      "goal_answers_count_internal": 1,
+      "student_leak_count": 0
+    },
+    "P75_18_dih_regtri_prism__plan3": {
+      "case_id": "P75_18_dih_regtri_prism",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "method_label": "Hạ đường cao tới giao tuyến & dựng góc nhị diện qua MH",
+      "proof_aux_ids": [
+        "M_M'_edge",
+        "ln_M'_M_edge",
+        "pl_orth_MM'M_M'_edge",
+        "ray_p2",
+        "seg_M'_M_edge"
+      ],
+      "suppressed_redundant_auxiliary_ids": [],
+      "scene_object_ids": [
+        "M",
+        "M'",
+        "N",
+        "N'",
+        "P",
+        "P'",
+        "solid_main",
+        "ln_N_P",
+        "day_MNP",
+        "mp_target_1",
+        "M_M'_edge",
+        "seg_M'_M_edge",
+        "ln_M'_M_edge",
+        "pl_orth_MM'M_M'_edge",
+        "ray_p2",
+        "kq_goal"
+      ],
+      "scene_aux_object_ids": [
+        "M_M'_edge",
+        "seg_M'_M_edge",
+        "ln_M'_M_edge",
+        "pl_orth_MM'M_M'_edge",
+        "ray_p2"
+      ],
+      "presentation_steps_count": 6,
+      "render_events_count": 6,
+      "learner_texts": [
+        "Khởi tạo các đối tượng hình học ban đầu từ giả thiết đã kiểm chứng của đề bài.",
+        "Xác định mặt phẳng (M'NP) đi qua ba điểm không thẳng hàng M', N, P, làm cơ sở dựng góc phẳng nhị diện tại giao tuyến.",
+        "Từ M' hạ đường vuông góc tới đường thẳng NP, xác định hình chiếu H và đoạn vuông góc M'H để xác định mặt phẳng phụ phục vụ phép dựng tiếp theo.",
+        "Xác định mặt phẳng (MM'H) đi qua ba điểm không thẳng hàng M, M', H, làm cơ sở dựng góc phẳng nhị diện tại giao tuyến.",
+        "Tại điểm H thuộc giao tuyến NP, dựng MH (hai tia cùng vuông góc với NP trong (M'NP) và (MNP)) để xác định góc phẳng nhị diện.",
+        "Dựng cặp tia xác định góc nhị diện mục tiêu giữa hai mặt phẳng để học sinh tự quan sát và suy luận."
+      ],
+      "goal_answers_count_internal": 1,
+      "student_leak_count": 0
+    },
+    "P75_33_proj_rtri_foot__plan3": {
+      "case_id": "P75_33_proj_rtri_foot",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "method_label": "Chứng minh FG ⟂ (WEF) qua JO, EF",
+      "proof_aux_ids": [
+        "O_J_day_EFG",
+        "ln_J_O",
+        "seg_J_O"
+      ],
+      "suppressed_redundant_auxiliary_ids": [],
+      "scene_object_ids": [
+        "E",
+        "F",
+        "G",
+        "W",
+        "solid_main",
+        "ln_E_F",
+        "ln_F_G",
+        "day_EFG",
+        "mat_WEF",
+        "mat_WFG",
+        "J",
+        "aux_seg_1",
+        "aux_ln_1",
+        "O_J_day_EFG",
+        "seg_J_O",
+        "ln_J_O",
+        "kq_goal"
+      ],
+      "scene_aux_object_ids": [
+        "O_J_day_EFG",
+        "seg_J_O",
+        "ln_J_O"
+      ],
+      "presentation_steps_count": 6,
+      "render_events_count": 6,
+      "learner_texts": [
+        "Khởi tạo các đối tượng hình học ban đầu từ giả thiết đã kiểm chứng của đề bài.",
+        "Từ E hạ đường vuông góc lên mặt phẳng (WFG), xác định hình chiếu J và đoạn vuông góc EJ, làm yếu tố tựa để hạ hình chiếu vuông góc ở bước tiếp theo.",
+        "Từ J hạ đường vuông góc lên đáy (EFG), xác định hình chiếu O và đoạn vuông góc JO để chứng minh quan hệ đường thẳng vuông góc mặt phẳng.",
+        "Chứng minh FG ⟂ (WEF) vì FG vuông góc với hai đường cắt nhau JO và EF cùng nằm trong (WEF).",
+        "Dựng mặt phẳng (WEF) đi qua J và vuông góc với đường thẳng FG để xác định khoảng cách vuông góc tới đường thẳng mục tiêu.",
+        "Hoàn tất đối tượng và đại lượng hình học cần khảo sát theo mục tiêu của đề bài."
+      ],
+      "goal_answers_count_internal": 1,
+      "student_leak_count": 0
+    },
+    "P75_57_deep_ratio_dpl__plan3": {
+      "case_id": "P75_57_deep_ratio_dpl",
+      "stratum": "prospective_75",
+      "plan_rank": 3,
+      "method_label": "Hạ đường vuông góc trực tiếp xuống đường qua IQ",
+      "proof_aux_ids": [
+        "ln_I_Q"
+      ],
+      "suppressed_redundant_auxiliary_ids": [],
+      "scene_object_ids": [
+        "M",
+        "N",
+        "P",
+        "Q",
+        "T",
+        "solid_main",
+        "ln_P_Q",
+        "I",
+        "ln_I_Q",
+        "seg_I_H",
+        "kq_goal"
+      ],
+      "scene_aux_object_ids": [
+        "ln_I_Q"
+      ],
+      "presentation_steps_count": 5,
+      "render_events_count": 5,
+      "learner_texts": [
+        "Khởi tạo các đối tượng hình học ban đầu từ giả thiết đã kiểm chứng của đề bài.",
+        "Xác định điểm I chia đoạn TM theo đúng tỉ số của giả thiết, làm yếu tố tựa để hạ hình chiếu vuông góc ở bước tiếp theo.",
+        "Dựng đường thẳng IQ đi qua hai điểm phân biệt I và Q, làm yếu tố tựa để hạ hình chiếu vuông góc ở bước tiếp theo.",
+        "Từ I hạ đường vuông góc tới đường thẳng PQ, xác định hình chiếu Q và đoạn vuông góc IQ để xác định khoảng cách vuông góc tới đường thẳng mục tiêu.",
+        "Hoàn tất đối tượng và đại lượng hình học cần khảo sát theo mục tiêu của đề bài."
+      ],
+      "goal_answers_count_internal": 1,
+      "student_leak_count": 0
+    }
+  }
+}
