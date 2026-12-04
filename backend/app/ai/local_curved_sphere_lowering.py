@@ -186,14 +186,17 @@ _TANGENT_SPHERE_NAMED_RE = re.compile(
     re.IGNORECASE,
 )
 
+_SPHERE_MEASUREMENT = r"bán\s+kính|diện\s+tích(?:\s+xung\s+quanh|\s+toàn\s+phần)?|thể\s+tích"
+
 _HOSTED_SPHERE_INLINE_RE = re.compile(
     r"(?P<goal>(?:(?:Các\s+em|Em|Bạn)\s+hãy\s+|Hãy\s+)?(?:Tính|Tìm|Xác\s+định)\s+"
-    r"(?P<qword>bán\s+kính|diện\s+tích(?:\s+xung\s+quanh|\s+toàn\s+phần)?|thể\s+tích)\s+"
+    rf"(?P<qword>{_SPHERE_MEASUREMENT})\s+"
     r"(?:của\s+)?(?P<snoun>mặt\s+cầu|khối\s+cầu)\s+(?P<rel>ngoại\s+tiếp|nội\s+tiếp)\s+"
     r"(?:(?:hình|khối)\s+)?(?:chóp(?:\s+tứ\s+giác\s+đều|\s+tam\s+giác\s+đều|\s+lục\s+giác\s+đều)?|"
     r"tứ\s+diện(?:\s+đều)?|lăng\s+trụ(?:\s+đứng|\s+tam\s+giác\s+đều|\s+lục\s+giác\s+đều|\s+đều)?|"
     r"hộp(?:\s+chữ\s+nhật)?|lập\s+phương)\s+"
-    r"(?P<host>[A-Z][A-Za-z0-9'.]+))\s*[.?!]?\s*$",
+    r"(?P<host>[A-Z][A-Za-z0-9'.]+?))"
+    rf"(?:\s+và\s+(?P<goal2>(?P<qword2>{_SPHERE_MEASUREMENT})\s+(?:của\s+)?(?P=snoun)\s+(?:đó|này)))?\s*[.?!]?\s*$",
     re.IGNORECASE,
 )
 
@@ -202,8 +205,9 @@ _HOSTED_SPHERE_NAMED_RE = re.compile(
     r"(?:\s+(?:có\s+)?tâm\s+(?:là\s+)?(?P<center>[A-Z][0-9]*'*))?\s+"
     r"(?P<rel>ngoại\s+tiếp|nội\s+tiếp)\s+[^.?!]*?(?P<host>[A-Z][A-Za-z0-9'.]+))\s*[.?!]\s+"
     r"(?P<goal>(?:(?:Các\s+em|Em|Bạn)\s+hãy\s+|Hãy\s+)?(?:Tính|Tìm|Xác\s+định)\s+"
-    r"(?P<qword>bán\s+kính|diện\s+tích(?:\s+xung\s+quanh|\s+toàn\s+phần)?|thể\s+tích)\s+"
-    r"(?:của\s+)?(?:mặt\s+cầu|khối\s+cầu)\s+(?P=snot))\s*[.?!]?\s*$",
+    rf"(?P<qword>{_SPHERE_MEASUREMENT})\s+"
+    r"(?:của\s+)?(?:mặt\s+cầu|khối\s+cầu)\s+(?P=snot))"
+    rf"(?:\s+và\s+(?P<goal2>(?P<qword2>{_SPHERE_MEASUREMENT})\s+(?:của\s+)?(?:mặt\s+cầu|khối\s+cầu)\s+(?P=snot)))?\s*[.?!]?\s*$",
     re.IGNORECASE,
 )
 
@@ -1163,6 +1167,12 @@ def _try_lower_hosted_polyhedral_sphere(problem_text: str, t0: float) -> LocalPa
     gtype = _goal_kind_from_phrase(m.group("qword"), "sphere")
     if gtype is None:
         return None
+    measurements = [(gtype, goal_quote)]
+    if second_quote := m.group("goal2"):
+        second_kind = _goal_kind_from_phrase(m.group("qword2"), "sphere")
+        if not resolve_p3_expansion_enabled() or second_kind is None or second_kind == gtype:
+            return None
+        measurements.append((second_kind, second_quote))
 
     # Ensure every original premise quote remains a verbatim substring of `problem_text`.
     for item in base_payload.get("premises") or ():
@@ -1203,13 +1213,14 @@ def _try_lower_hosted_polyhedral_sphere(problem_text: str, t0: float) -> LocalPa
         "simulation_goals": sim_goals,
         "math_goals": [
             {
-                "goal_id": "q1",
+                "goal_id": f"q{index}",
                 "kind": "measurement",
-                "goal_type": gtype,
+                "goal_type": kind,
                 "solid_id": "sph",
                 "target": {"solid": "sph"},
-                "quote": goal_quote,
+                "quote": quote,
             }
+            for index, (kind, quote) in enumerate(measurements, 1)
         ],
     }
     try:
@@ -1222,7 +1233,8 @@ def _try_lower_hosted_polyhedral_sphere(problem_text: str, t0: float) -> LocalPa
         for c in probe_res.source_coverage.clauses
         if c.get("classification") != CLAUSE_MAPPED_GOAL
     ]
-    clauses.append(_make_clause(len(clauses), goal_quote, CLAUSE_MAPPED_GOAL, problem_text))
+    for _, quote in measurements:
+        clauses.append(_make_clause(len(clauses), quote, CLAUSE_MAPPED_GOAL, problem_text))
     return LocalParseResult(
         parser_version=LOCAL_GEOMETRY_PARSER_VERSION,
         status=LOCAL_PARSE_COMPLETE,
@@ -1234,7 +1246,9 @@ def _try_lower_hosted_polyhedral_sphere(problem_text: str, t0: float) -> LocalPa
             "sphere_relation": rel_key,
             "host_solid": host_not,
         },
-        source_coverage=_coverage_report(probe_res.source_coverage.mapped_fact_clauses + 1, 1, clauses),
+        source_coverage=_coverage_report(
+            probe_res.source_coverage.mapped_fact_clauses + 1, len(measurements), clauses
+        ),
         reason_code=None,
         fallback_reason=None,
         parse_latency_ms=(time.perf_counter() - t0) * 1000.0,

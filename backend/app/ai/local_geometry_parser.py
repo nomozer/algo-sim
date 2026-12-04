@@ -1203,6 +1203,50 @@ def _emit_proved_polygon_center(
     return False
 
 
+def _resolve_regular_square_pyramid_altitude(builder: _AstBuilder) -> None:
+    """A stated intersection of opposite base diagonals fixes the regular pyramid's foot."""
+    if len(builder.solids) != 1:
+        return
+    solid_id = builder.solids[0]["solid_id"]
+    regular = next(
+        (p["args"] for p in builder.premises
+         if p["kind"] == "regular_pyramid" and p.get("solid_id") == solid_id),
+        None,
+    )
+    if regular is None or len(regular["base"]) != 4:
+        return
+    a, b, c, d = regular["base"]
+    diagonals = {frozenset((a, c)), frozenset((b, d))}
+    for altitude in tuple(builder.premises):
+        if altitude["kind"] != "altitude" or altitude.get("solid_id") != solid_id:
+            continue
+        role = re.search(r"\b(chiều\s+cao\s+)(\S+)$", altitude["quote"], re.IGNORECASE)
+        apex, foot = altitude["args"]["apex"], altitude["args"]["foot"]
+        if role is None or apex != regular["apex"] or foot in regular["base"]:
+            continue
+        intersections = [
+            p["args"] for p in builder.premises
+            if p["kind"] == "intersect_line_line" and p.get("solid_id") == solid_id
+            and p["args"]["point"] == foot
+        ]
+        if len(intersections) != 1:
+            continue
+        crossing = intersections[0]
+        if {frozenset(crossing["line1"]), frozenset(crossing["line2"])} != diagonals:
+            continue
+        for length in builder.premises:
+            if length["kind"] != "segment_length" or length.get("solid_id") != solid_id:
+                continue
+            if length["args"]["segment"] != [apex, foot]:
+                continue
+            quote = role[1] + length["quote"]
+            if quote in builder.raw_text and length["quote"].startswith(role[2]):
+                # The Source Gate checks the diagonal intersection and length; keep the original height claim.
+                length["quote"] = quote
+                builder.premises.remove(altitude)
+                break
+
+
 _RE_IU = re.IGNORECASE | re.UNICODE
 
 _SOLID_LEAD = (
@@ -5203,6 +5247,9 @@ def _parse_geometry_problem_locally_uncached(problem_text: str, t0: float) -> Lo
             _parse_clause_into_ast(builder, cl_orig)
     _resolve_tetrahedron_apex_from_perpendicular(builder)
     _resolve_late_regular_polygon_dimension(builder)
+    from app.ai.local_slm_runtime import resolve_p3_expansion_enabled
+    if resolve_p3_expansion_enabled():
+        _resolve_regular_square_pyramid_altitude(builder)
 
     if comp.mapped.diacritic_projected:
         mapped_src = comp.mapped.normalized_text

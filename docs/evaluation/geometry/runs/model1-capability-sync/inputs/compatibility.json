@@ -1,0 +1,440 @@
+[
+  {
+    "case_id": "ENT_PYRAMID",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho hình chóp S.ABC có đáy ABC là tam giác đều cạnh a, SA vuông góc với (ABC) và SA = 2a. Tính thể tích khối chóp S.ABC.",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "ENT_REGULAR_PYRAMID",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho hình chóp tứ giác đều S.ABCD có cạnh đáy bằng 2a và cạnh bên bằng 3a. Tính thể tích khối chóp S.ABCD.",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "ENT_TETRAHEDRON",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho tứ diện đều ABCD cạnh 6. Tính thể tích khối tứ diện ABCD.",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "ENT_RIGHT_PRISM",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho hình lăng trụ đứng ABC.A'B'C' có đáy ABC là tam giác vuông tại A, AB = a, AC = 2a, AA' = 3a. Tính thể tích khối lăng trụ ABC.A'B'C'.",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "ENT_OBLIQUE_PRISM",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho hình lăng trụ ABC.A'B'C' có đáy ABC là tam giác đều cạnh 2a. Hình chiếu vuông góc của A' lên mặt phẳng (ABC) là trung điểm H của AB, biết AA' = 2a. Tính thể tích khối lăng trụ ABC.A'B'C'.",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "ENT_CUBE",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho hình lập phương ABCD.A'B'C'D' cạnh 2a. Tính thể tích khối lập phương ABCD.A'B'C'D'.",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "ENT_RECT_BOX",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 2a, AD = 3a và AA' = 4a. Tính thể tích khối hộp chữ nhật ABCD.A'B'C'D'.",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "ENT_CYLINDER_NAMED",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho hình trụ (T) có tâm của hai đáy là O và O', bán kính đáy bằng 3a và chiều cao bằng 4a. Tính thể tích khối trụ (T).",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "ENT_CYLINDER_UNNAMED",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho hình trụ có bán kính đáy R = 3 và chiều cao h = 4. Tính thể tích khối trụ.",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "ENT_CONE_NAMED",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho hình nón (N) đỉnh S tâm đáy O, bán kính đáy bằng 3 và chiều cao SO = 4. Tính diện tích xung quanh hình nón (N).",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "ENT_CONE_UNNAMED",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho hình nón có bán kính đáy r = 3 và chiều cao h = 4. Tính thể tích khối nón.",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "ENT_SPHERE_NAMED",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho mặt cầu (S) tâm O bán kính R = 3a. Tính diện tích mặt cầu (S) và thể tích khối cầu (S).",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "ENT_SPHERE_UNNAMED",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho mặt cầu có bán kính R = 5. Tính thể tích khối cầu đó.",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "ENT_CONE_FRUSTUM",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho hình nón cụt có bán kính hai đáy lần lượt bằng 2 và 5, chiều cao bằng 4. Tính thể tích khối nón cụt.",
+    "expected_outcome": "REFUSED"
+  },
+  {
+    "case_id": "ENT_PYRAMID_FRUSTUM",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho hình chóp cụt tứ giác đều ABCD.A'B'C'D' có cạnh đáy lớn bằng 4a, cạnh đáy nhỏ bằng 2a và chiều cao bằng 3a. Tính thể tích khối chóp cụt.",
+    "expected_outcome": "REFUSED"
+  },
+  {
+    "case_id": "ENT_HOSTED_CIRCUM_SPHERE",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B, AB = a, BC = a√3, SA vuông góc với đáy (ABC) và SA = 2a. Tính bán kính mặt cầu ngoại tiếp hình chóp S.ABC.",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "ENT_HOSTED_INSCRIBED_SPHERE",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho hình lập phương ABCD.A'B'C'D' cạnh 2a. Tính bán kính mặt cầu nội tiếp hình lập phương ABCD.A'B'C'D'.",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "ENT_MULTI_SOLID",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc với (ABCD) và SA = 2a. Tính thể tích khối chóp S.ABC.",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "BASE_RIGHT_TRAPEZOID",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình thang vuông tại A và D với đáy lớn AB = 2a, đáy nhỏ DC = a, AD = a. Cạnh SA vuông góc với đáy và SA = a√2. Tính thể tích khối chóp S.ABCD.",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "BASE_RHOMBUS",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình thoi cạnh 2a, ∠BAD = 60°, SA vuông góc với (ABCD) và SA = 2a√3. Tính góc giữa đường thẳng SC và mặt phẳng (ABCD).",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "BASE_PARALLELOGRAM",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình bình hành với AB = 2a, AD = a, ∠BAD = 60°, SA vuông góc với (ABCD) và SA = 2a. Tính thể tích khối chóp S.ABCD.",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "BASE_ISOSCELES_TRAPEZOID",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình thang cân có hai đáy AB và CD, AB = 2a, CD = a, AD = a, SA vuông góc với (ABCD) và SA = 2a. Tính thể tích khối chóp S.ABCD.",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "QTY_DIHEDRAL",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho hình chóp S.ABC có đáy ABC là tam giác đều cạnh 2a, SA vuông góc với (ABC), góc nhị diện [S, BC, A] bằng 60°. Tính thể tích khối chóp S.ABC.",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "QTY_FACE_AREA",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho hình lăng trụ đứng ABCD.A'B'C'D' có đáy ABCD là hình vuông với diện tích đáy bằng 9a², chiều cao AA' = 4a. Tính thể tích khối lăng trụ ABCD.A'B'C'D'.",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "QTY_SOLID_VOLUME",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho hình chóp S.ABC có đáy ABC là tam giác đều cạnh 2a, SA vuông góc với (ABC), thể tích khối chóp S.ABC bằng 2a³. Tính độ dài đoạn SA.",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "QTY_HEIGHT_STANDALONE",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho hình chóp tứ giác đều S.ABCD có cạnh đáy bằng 2a và chiều cao bằng 3a. Tính thể tích khối chóp S.ABCD.",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "QTY_SEGMENT_RATIO",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc với (ABCD), SA / AB = 3/2. Tính thể tích khối chóp S.ABCD.",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "QTY_CURVED_SLANT_AND_APEX_ANGLE",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho hình nón (N) đỉnh S tâm O có bán kính đáy bằng 3 và đường sinh bằng 5. Tính thể tích khối nón (N).",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "REL_POINT_REFLECTION",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc với (ABCD) và SA = 2a. Gọi E là điểm đối xứng của A qua B. Tính khoảng cách từ E đến mặt phẳng (SCD).",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "REL_ORTHO_PROJ_LINE",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho hình chóp S.ABC có đáy ABC là tam giác đều cạnh 2a, SA vuông góc với (ABC) và SA = 2a. Gọi H là hình chiếu vuông góc của A lên đường thẳng SB. Tính độ dài đoạn AH.",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "REL_ORTHOCENTER_DESC",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho tứ diện ABCD có đáy BCD là tam giác đều cạnh 4 và AB vuông góc với (BCD), AB = 2. Tính khoảng cách từ trực tâm tam giác BCD đến mặt phẳng (ACD).",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "REL_TANGENT_STANDALONE",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B, AB = a, BC = a√3, SA vuông góc với đáy (ABC) và SA = 2a. Gọi (I) là mặt cầu tâm O tiếp xúc với mặt phẳng (ABC). Tính bán kính mặt cầu (I).",
+    "expected_outcome": "REFUSED"
+  },
+  {
+    "case_id": "REL_TANGENT_AT_POINT",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B, AB = a, BC = a√3, SA vuông góc với (ABC), SA = 2a. Gọi (I) là mặt cầu tâm S tiếp xúc với mặt phẳng (ABC) tại điểm A. Tính bán kính mặt cầu (I).",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "SEC_POLY_PAR_PLANE",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc với (ABCD) và SA = 2a. Gọi M là trung điểm của SA. Mặt phẳng (α) qua M và song song với (ABCD). Tính diện tích thiết diện của hình chóp S.ABCD cắt bởi (α).",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "SEC_CURVED_AXIAL",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho hình trụ (T) có tâm của hai đáy là O và O', bán kính đáy bằng 3 và chiều cao bằng 4. Mặt phẳng (P) qua trục cắt hình trụ theo một hình chữ nhật. Tính diện tích thiết diện đó.",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "SEC_CONE_RATIO_SUBSOLID",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho hình nón (N) đỉnh S, tâm đáy O, bán kính đáy bằng 6 và chiều cao SO = 4. Mặt phẳng (P) đi qua trung điểm của đường cao SO và song song với đáy cắt hình nón theo một đường tròn. Mặt phẳng (P) chia hình nón thành một khối nón nhỏ đỉnh S và một khối nón cụt. Tính tỉ số thể tích của khối nón nhỏ và khối nón ban đầu.",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "SEC_SPHERE_AT_DIST",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho mặt cầu (S) tâm O bán kính R = 5. Mặt phẳng (P) cách tâm O một khoảng bằng 3 cắt mặt cầu theo một đường tròn. Tính diện tích thiết diện đó.",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "SEC_INTERSECTION_LINE",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình thang vuông tại A và D với đáy lớn AB = 2a, đáy nhỏ DC = a, AD = a, SA vuông góc với (ABCD) và SA = 2a. Tìm giao tuyến của hai mặt phẳng (SAB) và (SCD).",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "GOAL_DIST_LINE_PLANE",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho hình lăng trụ đứng ABC.A'B'C' có đáy ABC là tam giác đều cạnh 2a, AA' = 3a. Tính khoảng cách giữa đường thẳng B'C' và mặt phẳng (A'BC).",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "GOAL_DIST_PLANES",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 2a, AD = 3a và AA' = 4a. Tính khoảng cách giữa hai mặt phẳng (ABCD) và (A'B'C'D').",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "GOAL_LENGTH_RATIO",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho hình chóp S.ABC có đáy ABC là tam giác đều cạnh 2a, SA vuông góc với (ABC), SA = 2a. Gọi M là trung điểm SB. Tính tỉ số SM / SB.",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "GOAL_MULTI_3",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc với (ABCD) và SA = 2a√3. Gọi M là trung điểm của BC. Tính độ dài đoạn thẳng SM, khoảng cách từ A đến mặt phẳng (SBC), và thể tích khối chóp S.ABCD.",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "GOAL_ANGLE_TRIG_COS",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho hình chóp S.ABC có đáy ABC là tam giác đều cạnh 2a, SA vuông góc với (ABC) và SA = 2a. Tìm côsin của góc giữa hai mặt phẳng (SBC) và (ABC).",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "SEC_SPHERE_THROUGH_CENTER",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho mặt cầu (S) tâm O bán kính R = 4. Mặt phẳng (P) qua tâm O cắt mặt cầu theo một đường tròn. Tính diện tích thiết diện đó.",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "SEC_POLY_PERP_LINE",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho hình chóp S.ABC có đáy ABC là tam giác đều cạnh 2a, SA vuông góc với (ABC) và SA = 2a. Gọi M là trung điểm của SA. Mặt phẳng (P) qua M và vuông góc với SA. Tính diện tích thiết diện của hình chóp S.ABC cắt bởi (P).",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "GOAL_RESIDUAL_VOLUME",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho hình nón (N) đỉnh S, tâm đáy O, bán kính đáy bằng 6 và chiều cao SO = 4. Mặt phẳng (P) đi qua trung điểm của đường cao SO và song song với đáy cắt hình nón theo một đường tròn. Mặt phẳng (P) chia hình nón thành một khối nón nhỏ đỉnh S và một khối nón cụt. Tính thể tích phần còn lại.",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "SEC_CURVED_PARALLEL_DIST",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho hình nón (N) đỉnh S, tâm đáy O, bán kính đáy bằng 6 và chiều cao SO = 4. Mặt phẳng (P) song song với đáy và cách đáy một khoảng bằng 2 cắt hình nón theo một đường tròn. Tính diện tích thiết diện đó.",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "CONT_SA_DAY_PARENS_SOURCE_GATE",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho hình chóp S.ABC có đáy ABC là tam giác đều cạnh a, SA vuông góc với đáy (ABC) và SA = 2a. Tính thể tích khối chóp S.ABC.",
+    "expected_outcome": "REFUSED"
+  },
+  {
+    "case_id": "SEC_OBLIQUE_ELLIPSE_REFUSAL",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho hình trụ (T) có hai tâm đáy O, O', bán kính đáy bằng 3 và chiều cao bằng 4. Mặt phẳng (P) cắt hình trụ theo thiết diện là một elip. Tính diện tích thiết diện đó.",
+    "expected_outcome": "REFUSED"
+  },
+  {
+    "case_id": "GOAL_PROOF_REFUSAL",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B, SA vuông góc với mặt phẳng (ABC). Chứng minh rằng BC vuông góc với SB.",
+    "expected_outcome": "REFUSED"
+  },
+  {
+    "case_id": "CONT_KHI_BIET_SOURCE_GATE",
+    "stratum": "phase3_baseline_51",
+    "problem_text": "Tính thể tích của khối hộp chữ nhật KLMN.K'L'M'N' khi biết đáy KLMN là hình vuông có cạnh bằng 2 và chiều cao KK' bằng 4.",
+    "expected_outcome": "REFUSED"
+  },
+  {
+    "case_id": "P4_C2_AXIS_POINT_SECTION",
+    "stratum": "phase4_expansion_c1_c5",
+    "problem_text": "Cho hình nón đỉnh S, đáy là đường tròn tâm O, bán kính đáy R = 6 và chiều cao h = 9. Mặt phẳng (P) song song với đáy và cắt trục SO tại M sao cho SM/SO = 1/3 cắt hình nón theo một đường tròn. Tính diện tích thiết diện.",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "P4_C2_AXIS_RATIO_FRUSTUM",
+    "stratum": "phase4_expansion_c1_c5",
+    "problem_text": "Cho hình nón đỉnh S, đáy là đường tròn tâm O, bán kính đáy R = 6 và chiều cao h = 9. Mặt phẳng (P) song song với đáy và cắt trục SO theo tỉ lệ 2/3 tính từ đỉnh S cắt hình nón theo một đường tròn. Mặt phẳng (P) chia hình nón thành một khối nón nhỏ đỉnh S và một khối nón cụt. Tính thể tích khối nón cụt.",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "P4_C3_CONE_RIM_HEIGHT_RADIUS_SEG",
+    "stratum": "phase4_expansion_c1_c5",
+    "problem_text": "Cho hình nón đỉnh S, đáy là đường tròn tâm O, điểm B thuộc đường tròn đáy, chiều cao SO = 12, bán kính đáy OB = 5. Tính diện tích toàn phần của hình nón.",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "P4_C3_CYLINDER_RIM_HEIGHT_RADIUS_SEG",
+    "stratum": "phase4_expansion_c1_c5",
+    "problem_text": "Cho hình trụ (T) có tâm của hai đáy là E và F, điểm Q thuộc đường tròn đáy tâm E, chiều cao EF = 14 và bán kính đáy EQ = 5. Tính thể tích khối trụ (T).",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "P4_C4_CONE_CIRCUM_EXPLICIT_CENTER",
+    "stratum": "phase4_expansion_c1_c5",
+    "problem_text": "Cho hình nón đỉnh S, đáy là đường tròn tâm O, bán kính đáy R = 3 và chiều cao h = 4. Gọi (I) là mặt cầu có tâm I ngoại tiếp hình nón S.O. Tính bán kính mặt cầu (I).",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "P4_C4_HOSTED_POLY_EXPLICIT_CENTER",
+    "stratum": "phase4_expansion_c1_c5",
+    "problem_text": "Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B với AB = 3, BC = 4, SA vuông góc với (ABC) và SA = 5. Gọi (I) là mặt cầu có tâm I ngoại tiếp hình chóp S.ABC. Tính bán kính mặt cầu (I).",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "P4_C1_UNNAMED_CYLINDER_WAIT",
+    "stratum": "phase4_expansion_c1_c5",
+    "problem_text": "Cho hình trụ có bán kính đáy R = 4 và chiều cao h = 6. Tính thể tích khối trụ.",
+    "expected_outcome": "REFUSED"
+  },
+  {
+    "case_id": "P4_C2_STANDALONE_FRUSTUM_WAIT",
+    "stratum": "phase4_expansion_c1_c5",
+    "problem_text": "Cho khối nón cụt có bán kính hai đáy lần lượt bằng 2 và 5, chiều cao bằng 4. Tính thể tích khối nón cụt.",
+    "expected_outcome": "REFUSED"
+  },
+  {
+    "case_id": "P4_C3_APEX_ANGLE_WAIT",
+    "stratum": "phase4_expansion_c1_c5",
+    "problem_text": "Cho hình nón (N) đỉnh S tâm đáy O có bán kính đáy bằng 3 và góc ở đỉnh bằng 60°. Tính diện tích xung quanh hình nón (N).",
+    "expected_outcome": "REFUSED"
+  },
+  {
+    "case_id": "P4_C4_TANGENT_SPHERE_WAIT",
+    "stratum": "phase4_expansion_c1_c5",
+    "problem_text": "Cho hình nón (N) có mặt cầu nội tiếp tiếp xúc với mặt đáy và tất cả các đường sinh của hình nón, biết bán kính mặt cầu nội tiếp bằng 2 và chiều cao nón bằng 6. Tính thể tích khối nón.",
+    "expected_outcome": "REFUSED"
+  },
+  {
+    "case_id": "P4_C5_CONDITIONAL_CLAUSE_WAIT",
+    "stratum": "phase4_expansion_c1_c5",
+    "problem_text": "Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B, SA vuông góc (ABC), AB = 3, BC = 4, SA = 5 khi biết thể tích khối chóp S.ABC lớn hơn 10. Tính khoảng cách từ A đến (SBC).",
+    "expected_outcome": "REFUSED"
+  },
+  {
+    "case_id": "P75_21_int_sq_pyr",
+    "stratum": "shared_construction_regression",
+    "problem_text": "Cho hình chóp K.EFGH có đáy EFGH là hình vuông cạnh 4a, KE vuông góc với (EFGH) và KE = 5a. Tìm giao tuyến của (KEG) và (KFH).",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "P75_24_int_regtri",
+    "stratum": "shared_construction_regression",
+    "problem_text": "Cho lăng trụ tam giác đều MNP.M'N'P' có MN = 3a, MM' = 5a. Tìm giao tuyến của (M'NP) và (MNN').",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "P75_25_int_rect_pyr",
+    "stratum": "shared_construction_regression",
+    "problem_text": "Cho hình chóp K.MNPQ có đáy MNPQ là hình chữ nhật với MN = 4a, MQ = 5a, KM vuông góc (MNPQ) và KM = 6a. Tìm giao tuyến của (KMP) và (KNQ).",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "P75_29_sec_cube_construct",
+    "stratum": "shared_construction_regression",
+    "problem_text": "Cho hình lập phương MNPQ.M'N'P'Q' có cạnh bằng 4a. Dựng thiết diện của hình lập phương cắt bởi (M'NQ).",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "P75_70_m0_regtri_vol",
+    "stratum": "shared_construction_regression",
+    "problem_text": "Cho hình chóp tam giác đều W.EFG có cạnh đáy 6a, cạnh bên 6a. Tính V(W.EFG).",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "dev-ratio-midpoint-area",
+    "stratum": "ss2_verified_dev",
+    "problem_text": "Cho hình chóp S.ABCD. Đáy ABCD là hình vuông cạnh 1. SA vuông góc với (ABCD). SA = 3. Gọi M là điểm thuộc cạnh SA sao cho SM = 2MA. Tính diện tích tam giác tạo bởi trung điểm của MC và hai điểm A, B.",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "dev-trapezoid-AD",
+    "stratum": "ss2_verified_dev",
+    "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình thang vuông tại A và D. AB = 1. AD = 2. CD = 3. SA vuông góc với (ABCD). SA = 2. Tính khoảng cách từ S đến đường thẳng BC.",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "W2-EXP-06B",
+    "stratum": "ss2_verified_dev",
+    "problem_text": "Cho lăng trụ ABC.A'B'C' có đáy là tam giác đều ABC cạnh 1. Gọi H là trung điểm của BC. Hình chiếu vuông góc của A' lên (ABC) là H. AA' = 1. Tính thể tích khối lăng trụ ABC.A'B'C'.",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "PH4_27",
+    "stratum": "compound_hosted_sphere",
+    "problem_text": "Cho hình chóp tứ giác đều H.EFGK có cạnh đáy bằng 4a. Gọi O là giao điểm của EG và FK, chiều cao HO = 2a√2. Tính bán kính mặt cầu ngoại tiếp hình chóp H.EFGK và diện tích mặt cầu đó.",
+    "expected_outcome": "SERVED"
+  },
+  {
+    "case_id": "SYNC_NEG_WRONG_HOST",
+    "stratum": "multi_solid_boundary",
+    "problem_text": "Cho hình chóp tứ giác đều T.ABCD có cạnh đáy bằng 6a, chiều cao bằng 4a. Tính bán kính mặt cầu ngoại tiếp hình chóp T.ABCD và diện tích mặt cầu (Q).",
+    "expected_outcome": "REFUSED"
+  },
+  {
+    "case_id": "SYNC_NEG_CONDITIONAL",
+    "stratum": "C5_boundary",
+    "problem_text": "Cho hình nón (G) bán kính đáy bằng 6a. Nếu chiều cao gấp đôi bán kính thì tính thể tích hình nón (G).",
+    "expected_outcome": "REFUSED"
+  }
+]

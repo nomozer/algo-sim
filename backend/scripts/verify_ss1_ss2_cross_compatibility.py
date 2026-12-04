@@ -13,6 +13,8 @@ boundaries honestly, without touching `backend/app/simulation/**` or SS2.
 """
 from __future__ import annotations
 
+import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -20,6 +22,7 @@ import re
 import subprocess
 import sys
 from typing import Any
+from unittest.mock import patch
 
 
 os.environ["ALGOSIM_DISABLE_DOTENV"] = "1"
@@ -35,6 +38,7 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 from app.ai import adapter4_route as A4  # noqa: E402
+from app.ai import adaptive_input_router as AIR  # noqa: E402
 from app.ai import hybrid_offline as HO  # noqa: E402
 from app.ai import local_slm_runtime as LSR  # noqa: E402
 from app.ai.adaptive_input_router import route_text_input, route_text_input_local_slm  # noqa: E402
@@ -174,7 +178,11 @@ for eng in req["engines"]:
     for item in req["items"]:
         payload = item["ss1_payload"]
         if not payload:
-            eng_rows.append({"case_id": item["case_id"], "status": "NO_SS1_PAYLOAD"})
+            eng_rows.append({
+                "case_id": item["case_id"], "ss2_kernel_status": "NO_SS1_PAYLOAD",
+                "bridge_accepted": False, "bridge_reason_code": None, "bridge_goal_kinds": [],
+                "dc_status": "NOT_EVALUATED", "dc_reason_code": None, "scene3d_valid": None,
+            })
             continue
         br = bridge_verified_facts_to_construction_input(
             case_id=item["case_id"],
@@ -185,7 +193,11 @@ for eng in req["engines"]:
         rd = r.route_d or {}
         dc = (r.details or {}).get("dynamic_construction") or {}
         dc_inner = dc.get("dynamic_construction") or {}
-        scene_ok = bool(r.scene3d and (r.scene3d.get("objects") or ()))
+        objects = (r.scene3d or {}).get("objects") or []
+        ids = {obj.get("id") for obj in objects}
+        scene_ok = bool(objects and None not in ids and len(ids) == len(objects) and all(
+            obj.get("type") and set(obj.get("depends") or ()) <= ids for obj in objects
+        ))
         cont_steps = len(((r.scene3d or {}).get("formation") or {}).get("steps") or ())
         m2_tel = ((dc_inner.get("telemetry") or {}).get("model2_policy") if isinstance(dc_inner, dict) else None)
         eng_rows.append({
@@ -240,6 +252,14 @@ def _classify_unattached_root_cause(ss2_row: dict[str, Any]) -> str:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--ss2-commit", default="HEAD")
+    parser.add_argument("--inputs", type=Path, help="JSON list of raw cases to evaluate instead of the default probes")
+    parser.add_argument("--output", type=Path, default=OUT_JSON)
+    parser.add_argument("--runtime-dir", type=Path)
+    args = parser.parse_args()
+    if args.output.exists():
+        parser.error("Choose a new output path to preserve existing evidence.")
     ss2_root = DEFAULT_SS2_WORKTREE
     if not (ss2_root / "backend/app/simulation/construction").is_dir():
         raise FileNotFoundError(f"Missing read-only SS2 worktree at expected path")
@@ -247,12 +267,19 @@ def main() -> int:
     import io
     import tarfile
 
-    ss2_branch = subprocess.run(["git", "-C", str(ss2_root), "branch", "--show-current"], capture_output=True, text=True, check=True).stdout.strip()
-    ss2_head = subprocess.run(["git", "-C", str(ss2_root), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
-    ss2_status_snapshot = subprocess.run(["git", "-C", str(ss2_root), "status", "--short"], capture_output=True, text=True, check=True).stdout.strip()
+    git_ss2 = ["git", "-c", f"safe.directory={ss2_root.as_posix()}", "-C", str(ss2_root)]
+    ss2_branch = subprocess.run([*git_ss2, "branch", "--show-current"], capture_output=True, text=True, check=True).stdout.strip()
+    ss2_head = subprocess.run(
+        [*git_ss2, "rev-parse", "--verify", "--end-of-options", f"{args.ss2_commit}^{{commit}}"],
+        capture_output=True, text=True, check=True,
+    ).stdout.strip()
+    ss2_status_snapshot = subprocess.run([*git_ss2, "status", "--short"], capture_output=True, text=True, check=True).stdout.strip()
 
-    cases = _build_cross_compat_cases()
+    cases = json.loads(args.inputs.read_text(encoding="utf-8")) if args.inputs else _build_cross_compat_cases()
+    if len({case["case_id"] for case in cases}) != len(cases):
+        parser.error("Case IDs must be unique.")
 
+    os.environ["LOCAL_SLM_B1_CLOSURE"] = "1"
     os.environ["LOCAL_SLM_RUNTIME_PROFILE"] = "p4"
     os.environ["LOCAL_SLM_P2_CLOSURE"] = "1"
     os.environ["LOCAL_SLM_P3_EXPANSION"] = "1"
@@ -261,26 +288,37 @@ def main() -> int:
     os.environ["AXO_DYNAMIC_CONSTRUCTION_MODE"] = "off"
     pol = HO.hybrid_offline_policy({"HYBRID_ROUTE_D_PREVIEW": "1"})
 
-    rt = LSR.LocalSlmRuntime()
+    rt = LSR.LocalSlmRuntime(cache_dir=args.runtime_dir)
     stage1_items: list[dict[str, Any]] = []
+    replay_extractor = AIR.ReplayExtractor
+    captured: list[dict[str, Any]] = []
+
+    def trace_replay(outputs):
+        captured.extend(outputs.values())
+        return replay_extractor(outputs)
+
     try:
         for c in cases:
             clear_local_geometry_parser_cache()
-            out = route_text_input_local_slm(
-                c["problem_text"],
-                model_key=LSR.V10R_EXPERIMENTAL_MODEL_KEY,
-                closure_mode=V9_CLOSURE_MODE,
-                normalizer_version="v4",
-                policy=pol,
-                use_cache=False,
-                runtime=rt,
-                recovery_mode="same_model_bounded",
-            )
+            captured.clear()
+            with patch.object(AIR, "ReplayExtractor", trace_replay):
+                out = route_text_input_local_slm(
+                    c["problem_text"],
+                    model_key=LSR.V10R_EXPERIMENTAL_MODEL_KEY,
+                    closure_mode=V9_CLOSURE_MODE,
+                    normalizer_version="v4",
+                    policy=pol,
+                    use_cache=False,
+                    runtime=rt,
+                    recovery_mode="same_model_bounded",
+                )
             rd = (out.response or {}).get("route_d") or {}
-            payload = out.local_parse_result.payload if out.local_parse_result else None
-            if payload is None and c.get("fallback_payload") is not None:
+            payload = captured[-1] if captured else None
+            payload_origin = "routed_typed_facts" if payload is not None else None
+            if payload is None and args.inputs is None and c.get("fallback_payload") is not None:
                 payload = c["fallback_payload"]
-            if payload is None and out.status == "SERVED":
+                payload_origin = "legacy_oracle_payload"
+            if payload is None and out.status == "SERVED" and args.inputs is None:
                 ext_s = run_local_slm_extraction(
                     c["problem_text"],
                     model_key=LSR.V10R_EXPERIMENTAL_MODEL_KEY,
@@ -293,18 +331,24 @@ def main() -> int:
                     recovery_mode="same_model_bounded",
                 )
                 payload = ext_s.canonical_payload
+                payload_origin = "separate_slm_extraction" if payload is not None else None
             # Always run SS1 Exact Kernel directly on the SS1 payload so answer agreement is strictly comparable
             ss1_k = A4.run_typed_fact_next_v2_route(payload) if payload else None
             stage1_items.append({
                 "case_id": c["case_id"],
-                "stratum": c["stratum"],
-                "is_phase3_unattached_14": c["is_phase3_unattached_14"],
+                "stratum": c.get("stratum"),
+                "expected_outcome": c.get("expected_outcome"),
+                "is_phase3_unattached_14": c.get("is_phase3_unattached_14", False),
                 "problem_text": c["problem_text"],
                 "ss1_routed_status": out.status,
                 "ss1_chosen_route": getattr(out.telemetry, "chosen_route", None),
                 "ss1_routed_answers": rd.get("answers"),
+                "ss1_routed_reason": (rd.get("refusal") or {}).get("code"),
+                "ss1_source_gate": out.receipt.get("source_gate"),
                 "ss1_kernel_status": ss1_k.status if ss1_k else "NO_PAYLOAD",
                 "ss1_kernel_answers": (ss1_k.route_d or {}).get("answers") if ss1_k else None,
+                "ss1_scene3d_emitted": bool(ss1_k and ss1_k.scene3d),
+                "ss1_payload_origin": payload_origin,
                 "ss1_payload": payload,
             })
     finally:
@@ -320,18 +364,21 @@ def main() -> int:
         "optimized-deep-prereq",
         "optimized-s2-deep-prereq",
     ]
+    if args.inputs:
+        engines.append("optimized-deep-prereq-certified")
     sub_env = dict(os.environ)
     sub_env["PYTHONDONTWRITEBYTECODE"] = "1"
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
         snap_dir = Path(td) / "ss2_snap"
         snap_dir.mkdir(parents=True, exist_ok=True)
         arch = subprocess.run(
-            ["git", "-C", str(ss2_root), "archive", "--format=tar", ss2_head, "backend/app", "backend/cache_identity.lock.json"],
+            [*git_ss2, "archive", "--format=tar", ss2_head, "backend/app", "backend/cache_identity.lock.json"],
             capture_output=True,
             check=True,
         )
+        snapshot_sha256 = hashlib.sha256(arch.stdout).hexdigest()
         with tarfile.open(fileobj=io.BytesIO(arch.stdout), mode="r:") as tf:
-            tf.extractall(path=snap_dir)
+            tf.extractall(path=snap_dir, filter="data")
         ss2_snap_be = str(snap_dir / "backend")
         sub_env["PYTHONPATH"] = ss2_snap_be
         req_file = Path(td) / "ss1_to_ss2_req.json"
@@ -342,7 +389,7 @@ def main() -> int:
         sp = subprocess.run(
             [sys.executable, "-c", _SS2_WORKER_CODE, ss2_snap_be, str(req_file)],
             capture_output=True,
-            text=True,
+            encoding="utf-8",
             env=sub_env,
             check=True,
         )
@@ -380,6 +427,8 @@ def main() -> int:
     deep_by_id = {r["case_id"]: r for r in ss2_out["results"]["optimized-deep-prereq"]}
 
     for cid in PHASE3_14_UNATTACHED_IDS:
+        if cid not in opt_by_id:
+            continue
         r_opt = opt_by_id[cid]
         r_pre = prereq_by_id[cid]
         r_deep = deep_by_id[cid]
@@ -402,6 +451,7 @@ def main() -> int:
         "ss2_readonly_snapshot": {
             "branch": ss2_branch,
             "head_sha": ss2_head,
+            "backend_archive_sha256": snapshot_sha256,
             "read_only_snapshot_method": "git_archive_tempdir_no_worktree_writes",
             "concurrent_ss2_worktree_dirty": bool(ss2_status_snapshot),
             **ss2_out["meta"],
@@ -414,8 +464,8 @@ def main() -> int:
     raw = _redact(json.dumps(doc, ensure_ascii=False, indent=2) + "\n")
     if any(x in raw for x in ("D:" + "\\Documents", "C:" + "\\Users", "D:" + "/Documents", "C:" + "/Users")):
         raise AssertionError("Local path leaked into cross-compatibility JSON!")
-    OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
-    OUT_JSON.write_text(raw, encoding="utf-8")
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(raw, encoding="utf-8")
     print("[STEP7] SS1<->SS2 Cross-Compatibility Summary:")
     print(json.dumps({"ss2_head": ss2_head, "summary_by_engine": summary_by_engine}, indent=2, ensure_ascii=False))
     print("Phase 3 14-probe classification:")

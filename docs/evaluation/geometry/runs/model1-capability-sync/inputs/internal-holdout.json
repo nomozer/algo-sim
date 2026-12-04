@@ -1,0 +1,66 @@
+{
+  "schema_version": "ss1-internal-geometry-text/1",
+  "scope": "agent-authored internal evaluation",
+  "cases": [
+    {
+      "case_id": "SYNC_H01",
+      "family": "tetrahedron_two_metrics",
+      "problem_text": "Cho tứ diện đều PQRT có cạnh bằng 9a. Tính thể tích khối tứ diện PQRT và diện tích tam giác PQR.",
+      "expected_outcome": "SERVED",
+      "expected_oracles": ["243a³√2/4", "81a²√3/4"],
+      "oracle_derivation": "Base area √3·9²/4 and height 9√(2/3), so V=243√2/4 in a³."
+    },
+    {
+      "case_id": "SYNC_H02",
+      "family": "cylinder_axial_and_total_area",
+      "problem_text": "Cho hình trụ (X) có bán kính đáy bằng 7a và chiều cao bằng 3a. Tính diện tích toàn phần của hình trụ (X).",
+      "expected_outcome": "SERVED",
+      "expected_oracles": ["140πa²"],
+      "oracle_derivation": "2π·7·(7+3) in a²."
+    },
+    {
+      "case_id": "SYNC_H03",
+      "family": "cuboid_line_plane_distance",
+      "problem_text": "Cho hình hộp chữ nhật EFGH.E'F'G'H' có EF = 11a, EH = 7a, EE' = 5a. Tính khoảng cách từ F' đến mặt phẳng (EHH').",
+      "expected_outcome": "SERVED",
+      "expected_oracles": ["11a"],
+      "oracle_derivation": "F'E' is parallel and equal to FE, normal to the face EHH'E'."
+    },
+    {
+      "case_id": "SYNC_H04",
+      "family": "cone_axial_section_area",
+      "problem_text": "Cho hình nón (Q) có bán kính đáy bằng 8a và chiều cao bằng 9a. Tính diện tích thiết diện qua trục của hình nón (Q).",
+      "expected_outcome": "SERVED",
+      "expected_oracles": ["72a²"],
+      "oracle_derivation": "Triangle with base 16a and altitude 9a."
+    },
+    {
+      "case_id": "SYNC_H05",
+      "family": "unnamed_sphere_contract",
+      "problem_text": "Cho một mặt cầu có bán kính bằng 11a. Tính diện tích của mặt cầu này.",
+      "expected_outcome": "REFUSED",
+      "expected_refusal_category": "capability_gap"
+    },
+    {
+      "case_id": "SYNC_H06",
+      "family": "standalone_frustum_contract",
+      "problem_text": "Một hình nón cụt có bán kính hai đáy lần lượt bằng 7a và 2a, chiều cao bằng 9a. Tính thể tích của hình nón cụt.",
+      "expected_outcome": "REFUSED",
+      "expected_refusal_category": "capability_gap"
+    },
+    {
+      "case_id": "SYNC_H07",
+      "family": "contradictory_edge",
+      "problem_text": "Cho hình lập phương EFGH.E'F'G'H' có cạnh bằng 7a. Biết EF = 8a. Tính thể tích hình lập phương.",
+      "expected_outcome": "REFUSED",
+      "expected_refusal_category": "geometry_generation_failed"
+    },
+    {
+      "case_id": "SYNC_H08",
+      "family": "undefined_section_plane",
+      "problem_text": "Cho hình lập phương KLMN.K'L'M'N' cạnh bằng 7a. Dựng thiết diện của hình lập phương cắt bởi mặt phẳng (U).",
+      "expected_outcome": "REFUSED",
+      "expected_refusal_category": "insufficient_specification"
+    }
+  ]
+}
