@@ -3482,7 +3482,12 @@ class PolicyGuide:
         for c in cands:
             op_id = c.get("operator_id")
             if not isinstance(op_id, str) or op_id not in ALL_OPERATOR_SPECS:
+                # An operator outside the full 35-op contract is a contract fault, not a domain gap:
+                # fail closed to M0 for the rest of this search (pre-V3 behaviour preserved).
                 self.record_skip("out_of_semantic_feature_domain", 0.0)
+                self.failures += 1
+                if self.failures >= self.max_failures and self.disabled_reason is None:
+                    self.disabled_reason = "UNKNOWN_OPERATOR_CONTRACT_FAULT"
                 return False
             spec = ALL_OPERATOR_SPECS[op_id]
             if op_id not in OPERATOR_SPECS and op_id not in _V3_SEMANTIC_ROLE_OP_MAP and spec.category not in _V2_CAT_IDX:
