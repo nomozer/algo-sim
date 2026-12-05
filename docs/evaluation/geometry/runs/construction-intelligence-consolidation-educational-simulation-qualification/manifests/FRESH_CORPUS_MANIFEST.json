@@ -1,0 +1,70 @@
+{
+  "schema_version": "cicesq-fresh-corpus-manifest/1",
+  "generated_at_utc": "2026-12-05T01:16:09.442858+00:00",
+  "corpus_rel_path": "inputs/fresh_educational_simulation_corpus.json",
+  "corpus_sha256": "10b08d58828bcefc0f7087d255184041cad1c0b4662c9b2c942b2b860ae83416",
+  "total_cases": 64,
+  "positive_cases": 52,
+  "negative_cases": 12,
+  "strata_g2_counts": {
+    "angle": 4,
+    "cone": 3,
+    "cylinder": 3,
+    "deep_dependencies": 3,
+    "derived_solids": 3,
+    "distance": 4,
+    "invalid_unsupported": 12,
+    "multi_goal": 3,
+    "parallelepiped_box_cube": 3,
+    "parallelism": 3,
+    "perpendicularity": 3,
+    "prism": 3,
+    "projection_foot": 3,
+    "pyramid": 4,
+    "scalar_only_geometry": 2,
+    "section": 4,
+    "sphere": 4
+  },
+  "g3_fields_verified": [
+    "verified_typed_facts",
+    "mathematical_reference",
+    "expected_geometric_objects",
+    "required_relations",
+    "construction_applicability",
+    "expected_visual_elements",
+    "necessary_construction_dependencies",
+    "allowed_student_facing_information",
+    "prohibited_target_disclosures",
+    "supported_status"
+  ],
+  "zero_overlap_audit": {
+    "checked_sources": [
+      "historical_13_including_p75_s2_48",
+      "agci_splits",
+      "ad_splits",
+      "dcp_fresh_eval",
+      "ms_splits",
+      "amocl_fresh_eval",
+      "rel98_confirmatory_120",
+      "sgcci_structural_150",
+      "gce_blind_122",
+      "ss1_phase4_probes_95",
+      "ss1_phase6_probes_62",
+      "ss1_p6_full_capability_matrix"
+    ],
+    "historical_ids_checked": 2959,
+    "historical_exact_sigs_checked": 2500,
+    "historical_norm_sigs_checked": 1802,
+    "historical_texts_checked": 442,
+    "overlap_counts": {
+      "case_id": 0,
+      "original_text": 0,
+      "normalized_text": 0,
+      "exact_geom_sig": 0,
+      "norm_geom_sig": 0,
+      "typed_fact_sig": 0,
+      "intra_corpus_duplicate": 0
+    },
+    "all_zero_overlap": true
+  }
+}
