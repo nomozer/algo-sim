@@ -74,6 +74,6 @@
     "preregistered_gates_sha256": "b74aa20e9ce53b6b9eda6449d0912a3cc22295bae1d90090a9e3e5905db2f908",
     "preregistered_runtime_protocol_sha256": "0ecfb22cbaa0ae570f55989c7054117972e2a11b87109e50e166331eafa41350",
     "acceptance_gates_script_rel_path": "tools/cicesq_acceptance_gates.py",
-    "acceptance_gates_script_sha256": "f12e033a4c2bb957fe726798bc68173db1c0e0ebf21ec3b43111c2d325bebb98"
+    "acceptance_gates_script_sha256": "244d82b4359b05e118acbf678a12c31434c8550fb1024251312d33f965a30856"
   }
 }

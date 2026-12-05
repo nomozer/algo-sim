@@ -425,7 +425,7 @@ def evaluate_from_run_dir(run_dir: Path, *, provenance_override: dict[str, Any] 
     }
 
     ss1_p6 = cap_doc.get("ss1_phase6_closure") or {}
-    p75_70 = (cap_doc.get("p75_70_and_por") or {}).get("p75_70_by_engine") or {}
+    p75_70 = (cap_doc.get("p75_70_and_por_audit") or cap_doc.get("p75_70_and_por") or {}).get("p75_70_by_engine") or {}
     cert_rej = cap_doc.get("certified_depth0_7_refusal_classes") or {}
 
     # Compute matched harmful failures dynamically across all 335 cases in M0_MODEL2_FINAL_CONFIGURATION_COMPARISON.json
