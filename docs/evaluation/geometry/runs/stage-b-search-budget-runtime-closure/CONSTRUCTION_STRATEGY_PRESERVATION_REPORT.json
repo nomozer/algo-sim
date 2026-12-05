@@ -1,0 +1,119 @@
+{
+  "schema_version": "sbrc-construction-strategy-preservation/1",
+  "generated_at_utc": "2026-12-05T06:21:10.158169+00:00",
+  "comparison": "locked candidate vs frozen CICESQ RC (deterministic guide timing in the historical pass; product timing in the fresh pass)",
+  "pools": {
+    "development_185": {
+      "cases": 185,
+      "candidate_goal_verified": 171,
+      "candidate_plans": 309,
+      "rc_plans": 309,
+      "candidate_plans_replayed": 309,
+      "candidate_plans_replay_valid": 309,
+      "candidate_continuity_issues": 0,
+      "candidate_student_bundles_checked": 171,
+      "candidate_student_bundles_invalid": 0,
+      "stage_a_mismatches": [],
+      "plan_losses": [],
+      "method_losses": [],
+      "answer_mismatches_same_footprint": 0,
+      "candidate_new_footprints_not_in_rc": 0,
+      "status_changes": [],
+      "candidate_stop_reasons": {
+        "FRONTIER_EXHAUSTED": 105,
+        "CONTINUATION_PROGRESS_LIMIT": 12,
+        "MAX_PLANS_REACHED": 57,
+        "None": 10,
+        "GLOBAL_OPERATOR_BUDGET_EXHAUSTED": 1
+      }
+    },
+    "Holdout150": {
+      "cases": 150,
+      "candidate_goal_verified": 120,
+      "candidate_plans": 236,
+      "rc_plans": 236,
+      "candidate_plans_replayed": 236,
+      "candidate_plans_replay_valid": 236,
+      "candidate_continuity_issues": 0,
+      "candidate_student_bundles_checked": 120,
+      "candidate_student_bundles_invalid": 0,
+      "stage_a_mismatches": [],
+      "plan_losses": [],
+      "method_losses": [],
+      "answer_mismatches_same_footprint": 0,
+      "candidate_new_footprints_not_in_rc": 0,
+      "status_changes": [],
+      "candidate_stop_reasons": {
+        "MAX_PLANS_REACHED": 48,
+        "FRONTIER_EXHAUSTED": 87,
+        "CERTIFIED_EARLY_REJECTION": 9,
+        "None": 6
+      }
+    },
+    "Fresh64": {
+      "cases": 58,
+      "candidate_goal_verified": 52,
+      "candidate_plans": 86,
+      "rc_plans": 86,
+      "candidate_plans_replayed": 86,
+      "candidate_plans_replay_valid": 86,
+      "candidate_continuity_issues": 0,
+      "candidate_student_bundles_checked": 52,
+      "candidate_student_bundles_invalid": 0,
+      "stage_a_mismatches": [],
+      "plan_losses": [],
+      "method_losses": [],
+      "answer_mismatches_same_footprint": 0,
+      "candidate_new_footprints_not_in_rc": 0,
+      "status_changes": [],
+      "candidate_stop_reasons": {
+        "FRONTIER_EXHAUSTED": 38,
+        "MAX_PLANS_REACHED": 14,
+        "CERTIFIED_EARLY_REJECTION": 6
+      }
+    }
+  },
+  "fresh": {
+    "stage_a_first_plan_expanded_mismatches": 0,
+    "stage_a_first_plan_proof_mismatches": 0,
+    "plans_lost_cases": [],
+    "plans_gained_cases": [],
+    "method_lost_cases": [],
+    "duplicate_footprint_plans_candidate": 0
+  },
+  "cases_compared_total": 430,
+  "stage_a_mismatches_total": 0,
+  "unadjudicated_plan_losses_total": 0,
+  "unadjudicated_method_losses_total": 0,
+  "wrong_served_total_candidate": 0,
+  "replay": {
+    "development_185": {
+      "replayed": 309,
+      "valid": 309
+    },
+    "Holdout150": {
+      "replayed": 236,
+      "valid": 236
+    },
+    "Fresh64": {
+      "replayed": 86,
+      "valid": 86
+    }
+  },
+  "p75_70_plans_candidate": 3,
+  "p75_70_theorem_families_candidate": 2,
+  "p75_70": {
+    "uid": "Prospective_75::069::P75_70_m0_regtri_vol",
+    "rc_plans": 3,
+    "candidate_plans": 3,
+    "candidate_families": [
+      "direct_projection_or_formula",
+      "two_intersecting_lines_perp_plane"
+    ],
+    "rc_families": [
+      "direct_projection_or_formula",
+      "two_intersecting_lines_perp_plane"
+    ]
+  },
+  "adjudications": []
+}

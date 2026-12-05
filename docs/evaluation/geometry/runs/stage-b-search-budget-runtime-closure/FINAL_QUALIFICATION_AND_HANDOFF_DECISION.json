@@ -1,0 +1,244 @@
+{
+  "schema_version": "sbrc-final-qualification-and-handoff-decision/1",
+  "generated_at_utc": "2026-12-05T06:21:10.158169+00:00",
+  "stop_state": "SESSION2_STAGE_B_SEARCH_BUDGET_AND_RUNTIME_CLOSURE_REVIEW",
+  "evaluator": "tools/sbrc_acceptance_gates.py (no hard-coded PASS; 22 negative tests)",
+  "evaluator_sha256": "ff63cd1c1b2c2d1acb24623048fbcbad54f6394dee97785382420d3ae21cd6ed",
+  "gate_inputs": {
+    "provenance": {
+      "locked_commit_reachable": true,
+      "locked_files_sha_match": true,
+      "corpus_manifest_sha256": "cd93e7fbb10d49ae3c9d20dd2e4e8b5266d7c2bc8609557aace72070c915c596",
+      "exact_kernel_bypassed": false,
+      "source_gate_weakened": false,
+      "exact_kernel_and_source_gate_evidence": "git diff of backend/app since locked source commit is empty; Stage-B controller only stops search earlier (no state or verification path added); every served plan independently replayed L0-L4 uncached",
+      "raw_evidence_present": true,
+      "reproduction_scripts_present": true,
+      "archive_clean_room_verified": false,
+      "product_defaults": {
+        "DEFAULT_SEARCH_ENGINE": "optimized",
+        "DEFAULT_MODEL2_POLICY_PROFILE": "v5_shipped",
+        "operator_contract_hash_v2": "be5d09cbf387319c",
+        "CACHE_VERSION": "166"
+      },
+      "main_and_ss1_untouched": true,
+      "main_head_observed": "8ce1866a18532869c4fb8717c0bb339b7fe0a601",
+      "ss1_head_at_campaign_start": "7b5e1d3131ebea9d508459bf8a1d7f8f9fb8c53c",
+      "ss1_head_observed": "a4bacf65fdb796bd93fd3f159d543453e464d0e0",
+      "ss1_parallel_session_note": "SS1 worktree advanced independently via its own Phase 7 commit a4bacf65fdb796bd93fd3f159d543453e464d0e0; SS2 made zero edits to MAIN, SS1, or forbidden shared paths.",
+      "candidate_167_created": false
+    },
+    "stage_b": {
+      "hard_cohort_post_p1_expanded_rc": 2842,
+      "hard_cohort_post_p1_expanded_candidate": 1763,
+      "dev185_hard_cohort_stage_b_expanded_single_pass": {
+        "rc": 2842,
+        "candidate": 1763
+      },
+      "reduction_reproduced_in_every_runtime_round": true,
+      "case_id_references_in_controller": 0,
+      "case_id_reference_scope": "added lines of backend/app between CICESQ handoff 75c119da8 and the locked source commit",
+      "budget_accounting_tests_passed": true,
+      "continuation_stop_reported_as_refusal": 0,
+      "max_plans_unchanged": true
+    },
+    "model2": {
+      "observed_rel98_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+      "feature_schema": "construction-policy-features/5",
+      "feature_dims": 98,
+      "feature_contract_compatible": true,
+      "silent_zero_padding": false,
+      "fault_fallback_tests_passed": true,
+      "fault_fallback_source": "tests/geometry/test_cicesq_consolidation_and_capability.py::test_nine_model2_fallback_fault_scenarios_and_opt_in_profile (in SBRC targeted run)",
+      "checkpoint_replaced": false,
+      "new_training_performed": false,
+      "matched_m0_controller_arm_reported": true,
+      "candidate_vs_rc_first_plan_expanded_delta_total": 0
+    },
+    "integration": {
+      "INTEGRATED_SYSTEM_QUALIFIED": false,
+      "INTEGRATED_STUDENT_HTTP_OUTPUT_VERIFIED": false,
+      "HTTP_STUDENT_ANSWER_DISCLOSURE_RELEASE_BLOCKER": true,
+      "SHARED_CONTRACT_C1_C5_COORDINATION_REQUIRED": true
+    },
+    "regression": {
+      "full_sweep": {
+        "passed": 13995,
+        "failed": 0,
+        "errors": 0,
+        "deselections_exactly_candidate166": true
+      },
+      "historical_freeze_passed": 11,
+      "historical_freeze_total": 11,
+      "cache_identity_lock_verified": true,
+      "targeted_suites_passed": true
+    }
+  },
+  "gates": {
+    "gate_1_mathematical_correctness": {
+      "checks": {
+        "zero_wrong_served": true,
+        "zero_invalid_witness": true,
+        "zero_unsupported_false_acceptance": true,
+        "zero_new_unexplained_false_refusal": true,
+        "all_plan_independent_replay": true,
+        "development_and_historical_zero_wrong_served": true,
+        "no_exact_kernel_bypass": true,
+        "no_source_gate_weakening": true
+      },
+      "status": "PASS"
+    },
+    "gate_2_stage_a_preservation": {
+      "checks": {
+        "fresh_first_plan_expanded_identical": true,
+        "fresh_first_plan_proof_identical": true,
+        "development_historical_stage_a_identical": true,
+        "existing_coverage_preserved": true,
+        "learned_first_plan_benefit_not_degraded": true
+      },
+      "status": "PASS"
+    },
+    "gate_3_stage_b_improvement": {
+      "checks": {
+        "measurable_post_p1_reduction_hard_cohort": true,
+        "reproducible_across_runtime_rounds": true,
+        "no_case_specific_hacks": true,
+        "budget_accounting_correct": true,
+        "no_false_impossibility": true,
+        "no_hidden_max_plans_reduction": true
+      },
+      "status": "PASS"
+    },
+    "gate_4_construction_strategy_preservation": {
+      "checks": {
+        "zero_unadjudicated_plan_loss": true,
+        "zero_unadjudicated_method_loss": true,
+        "no_equivalent_duplicates": true,
+        "required_objects_preserved": true,
+        "p75_70_meaningful_coverage": true
+      },
+      "status": "PASS"
+    },
+    "gate_5_educational_output_safety": {
+      "checks": {
+        "zero_final_answer_disclosure": true,
+        "zero_complete_solution_disclosure": true,
+        "student_projection_checked_and_valid": true,
+        "zero_fake_auxiliaries": true,
+        "zero_continuity_violations": true,
+        "valid_scene3d": true,
+        "learner_text_checked": true
+      },
+      "status": "PASS"
+    },
+    "gate_6_model2_integrity": {
+      "checks": {
+        "frozen_rel98_checksum": true,
+        "feature_contract_compatible": true,
+        "safe_policy_fallback": true,
+        "no_silent_zero_padding": true,
+        "no_checkpoint_replacement": true,
+        "learned_vs_deterministic_separated": true
+      },
+      "status": "PASS"
+    },
+    "gate_7_windows_runtime": {
+      "checks": {
+        "measured": true,
+        "idle_host": true,
+        "mp1_ci_upper": true,
+        "mp3_ci_upper": true
+      },
+      "status": "PASS"
+    },
+    "gate_8_linux_runtime": {
+      "checks": {
+        "measured_in_linux_container": true,
+        "mp1_ci_upper": false,
+        "mp3_ci_upper": true,
+        "hard_cohort_ci_upper": true,
+        "remaining_regressions_reported": true
+      },
+      "status": "FAIL"
+    },
+    "gate_9_resource_safety": {
+      "checks": {
+        "valid_cpu_measurements": true,
+        "valid_memory_measurements": true,
+        "bounded_search_resources": true,
+        "cancellation_recovery": true,
+        "worker_cleanup": true,
+        "no_cross_request_contamination": true
+      },
+      "status": "PASS"
+    },
+    "gate_10_regression_reproducibility": {
+      "checks": {
+        "full_development_regression": true,
+        "historical_freeze": true,
+        "cache_identity_lock_verified": true,
+        "targeted_suites": true,
+        "locked_candidate_identity": true,
+        "raw_evidence_present": true,
+        "reproduction_scripts_present": true,
+        "archive_clean_room": false
+      },
+      "status": "FAIL",
+      "status_excluding_archive": "PASS"
+    },
+    "gate_11_product_integration_boundaries": {
+      "checks": {
+        "integrated_system_not_claimed": true,
+        "integrated_http_not_claimed": true,
+        "http_blocker_kept_open": true,
+        "c1_c5_coordination_kept_open": true,
+        "product_defaults_unchanged": true,
+        "main_and_ss1_untouched": true,
+        "no_candidate_167": true
+      },
+      "status": "PASS"
+    }
+  },
+  "verdicts": [
+    "CICESQ_EVIDENCE_RECONCILED",
+    "STAGE_B_ROOT_CAUSE_VERIFIED",
+    "ADAPTIVE_CONTINUATION_SEARCH_GAIN_VERIFIED",
+    "STAGE_B_SEARCH_EFFICIENCY_IMPROVED",
+    "FIRST_PLAN_CAPABILITY_PRESERVED",
+    "FROZEN_REL98_PRESERVED",
+    "NO_ADDITIONAL_TRAINING_REQUIRED",
+    "MEANINGFUL_CONSTRUCTION_STRATEGIES_PRESERVED",
+    "SS2_STUDENT_PROJECTION_VERIFIED",
+    "FULL_PLAN_REPLAY_VERIFIED",
+    "FULL_DEVELOPMENT_GEOMETRY_REGRESSION_PASS",
+    "HISTORICAL_FREEZE_SUBJECTS_VERIFIED",
+    "WINDOWS_RUNTIME_NON_INFERIORITY_VERIFIED",
+    "RUNTIME_NON_INFERIORITY_INCONCLUSIVE",
+    "RUNTIME_LATENCY_REGRESSION_REMAINS",
+    "HTTP_STUDENT_ANSWER_DISCLOSURE_RELEASE_BLOCKER",
+    "SHARED_CONTRACT_C1_C5_COORDINATION_REQUIRED"
+  ],
+  "flags": {
+    "stage_b_candidate_adopted_as_stable_baseline": false,
+    "stable_baseline_if_not_adopted": "CICESQ RC (optimized-s2-deep-prereq-certified + unified_rel98_consolidated)",
+    "SS2_STABLE_DEVELOPMENT_BASELINE_READY": false,
+    "SS2_STANDALONE_RUNTIME_QUALIFIED": false,
+    "INTEGRATED_SYSTEM_QUALIFIED": false,
+    "INTEGRATED_STUDENT_HTTP_OUTPUT_VERIFIED": false,
+    "PRODUCTION_DEPLOYMENT_VERIFIED": "NO",
+    "INDEPENDENT_H1_VALIDATION": "NOT_MEASURED",
+    "EXTERNAL_PEDAGOGICAL_VALIDATION": "NOT_MEASURED"
+  },
+  "selected_for_handoff": {
+    "search_engine": "optimized-s2-deep-prereq-certified",
+    "policy_profile": "unified_rel98_consolidated",
+    "note": "CICESQ RC retained"
+  },
+  "open_exposures": [
+    {
+      "id": "EXPOSURE-SBRC-1",
+      "summary": "EXPOSURE-SBRC-1: pre-existing M0 robustness defect - an ill-posed distance_skew_lines goal (parallel operands) makes planner.plan raise instead of failing closed with a certified refusal; present in the product default engine (optimized + v5_shipped), the frozen CICESQ RC and the candidate; not introduced by SBRC; NOT silently patched (product code stays byte-identical to the locked source commit); handed off as an open SS2 defect",
+      "status": "OPEN (not patched in SBRC)"
+    }
+  ]
+}
