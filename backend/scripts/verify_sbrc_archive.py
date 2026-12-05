@@ -21,6 +21,7 @@ import shutil
 import stat
 import subprocess
 import sys
+import tempfile
 import zipfile
 from typing import Any
 
@@ -36,7 +37,7 @@ RUN_ID = "stage-b-search-budget-runtime-closure"
 RUN_REL = f"docs/evaluation/geometry/runs/{RUN_ID}"
 RUN_DIR = REPO_ROOT / RUN_REL
 ARCHIVE_DIR = MAIN_REPO / ".superpowers/archives" / f"session2-{RUN_ID}"
-UNPACK_DIR = Path(f"{REPO_ROOT.drive}/{'t' + 'mp'}") / "axo-session2-sbrc-verify"
+UNPACK_DIR = Path(tempfile.gettempdir()) / "axo-session2-sbrc-verify"
 FORBIDDEN = tuple(f"{d}{s}{n}" for d in ("D:", "C:") for s in ("\\", "/") for n in ("Documents", "Users", "tmp"))
 CKPTS = {
     "axo-construction-policy-unified-rel98-candidate.json": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
@@ -196,45 +197,48 @@ print(json.dumps({"checks": out, "details": det}, default=str))
 def verify(head: str, branch: str, *, archive_dir: Path, is_staging: bool) -> dict[str, Any]:
     _rm(UNPACK_DIR)
     UNPACK_DIR.mkdir(parents=True)
-    urun = UNPACK_DIR / "run_dir"
-    with zipfile.ZipFile(archive_dir / "run_artifacts.zip") as zf:
-        zf.extractall(urun)
-    meta = json.loads((urun / "run.json").read_text(encoding="utf-8"))
-    missing = [d for d in meta["deliverables"] if not (urun / d).is_file()]
-    a_ok, a_n, a_bad = _sums_ok(archive_dir / "SHA256SUMS.txt", archive_dir, ("ARCHIVE_VERIFICATION_REPORT.json",))
-    r_ok, r_n, r_bad = _sums_ok(urun / "SHA256SUMS.txt", urun)
-    leaks = [f"{p.relative_to(urun).as_posix()}:{t}" for p in sorted(urun.rglob("*")) if p.is_file() and p.suffix in (".json", ".md", ".txt", ".py", ".log")
-             for t in FORBIDDEN if t in p.read_text(encoding="utf-8", errors="replace")]
-    print("[archive 4/5] clone bundle", flush=True)
-    shutil.copy2(archive_dir / "repo.bundle", UNPACK_DIR / "repo.bundle")
-    cloned = UNPACK_DIR / "cloned_repo"
-    subprocess.run(["git", "-c", "core.autocrlf=false", "clone", "-c", "core.longpaths=true", "-c", "core.autocrlf=false", str(UNPACK_DIR / "repo.bundle"), str(cloned)], check=True, capture_output=True, text=True)
-    bv = subprocess.run(["git", "-C", str(cloned), "bundle", "verify", str(UNPACK_DIR / "repo.bundle")], capture_output=True, text=True)
-    c_head = _git("rev-parse", "HEAD", repo=cloned)
-    crun = cloned / RUN_REL
-    parity = all(
-        (crun / p.relative_to(urun)).is_file()
-        and (crun / p.relative_to(urun)).read_bytes().replace(b"\r\n", b"\n") == p.read_bytes().replace(b"\r\n", b"\n")
-        for p in urun.rglob("*")
-        if p.is_file()
-    )
-    print("[archive 5/5] clean-room child", flush=True)
-    env = {k: v for k, v in os.environ.items() if k not in ("AXO_DYNAMIC_CONSTRUCTION_MODE",)}
-    pc = subprocess.run([sys.executable, "-c", CHILD, str(cloned), str(archive_dir), RUN_REL, json.dumps(CKPTS)], cwd=str(UNPACK_DIR), capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
-    if pc.returncode != 0:
-        raise RuntimeError(f"clean-room child failed:\n{pc.stdout[-4000:]}\n{pc.stderr[-6000:]}")
-    child = json.loads(pc.stdout.strip().splitlines()[-1])
-    checks = {"1_archive_extraction": not missing, "2_checksums_and_zero_path_leaks": a_ok and r_ok and not leaks,
-              "3_git_bundle_recovery": bv.returncode == 0 and c_head == head and parity, **{k: bool(v) for k, v in child["checks"].items()}}
-    arch_rel = "scratch_staging_archive" if is_staging else f".superpowers/archives/session2-{RUN_ID}"
-    rep = {"schema_version": "sbrc-archive-verification-report/1", "generated_at_utc": datetime.now(timezone.utc).isoformat(), "run_id": RUN_ID,
-           "branch": branch, "head_sha": head, "archive_rel": arch_rel,
-           "checksum_counts": {"archive_entries": a_n, "run_dir_entries": r_n},
-           "mismatches": {"deliverables_missing": missing, "archive": a_bad, "run_dir": r_bad, "path_leaks": leaks},
-           "clean_room_checks": checks, "all_checks_passed": all(checks.values()), "child_details": child["details"],
-           "archive_sha256sums_sha256": _sha(archive_dir / "SHA256SUMS.txt")}
-    (archive_dir / "ARCHIVE_VERIFICATION_REPORT.json").write_text(json.dumps(rep, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    return rep
+    try:
+        urun = UNPACK_DIR / "run_dir"
+        with zipfile.ZipFile(archive_dir / "run_artifacts.zip") as zf:
+            zf.extractall(urun)
+        meta = json.loads((urun / "run.json").read_text(encoding="utf-8"))
+        missing = [d for d in meta["deliverables"] if not (urun / d).is_file()]
+        a_ok, a_n, a_bad = _sums_ok(archive_dir / "SHA256SUMS.txt", archive_dir, ("ARCHIVE_VERIFICATION_REPORT.json",))
+        r_ok, r_n, r_bad = _sums_ok(urun / "SHA256SUMS.txt", urun)
+        leaks = [f"{p.relative_to(urun).as_posix()}:{t}" for p in sorted(urun.rglob("*")) if p.is_file() and p.suffix in (".json", ".md", ".txt", ".py", ".log")
+                 for t in FORBIDDEN if t in p.read_text(encoding="utf-8", errors="replace")]
+        print("[archive 4/5] clone bundle", flush=True)
+        shutil.copy2(archive_dir / "repo.bundle", UNPACK_DIR / "repo.bundle")
+        cloned = UNPACK_DIR / "cloned_repo"
+        subprocess.run(["git", "-c", "core.autocrlf=false", "clone", "-c", "core.longpaths=true", "-c", "core.autocrlf=false", str(UNPACK_DIR / "repo.bundle"), str(cloned)], check=True, capture_output=True, text=True)
+        bv = subprocess.run(["git", "-C", str(cloned), "bundle", "verify", str(UNPACK_DIR / "repo.bundle")], capture_output=True, text=True)
+        c_head = _git("rev-parse", "HEAD", repo=cloned)
+        crun = cloned / RUN_REL
+        parity = all(
+            (crun / p.relative_to(urun)).is_file()
+            and (crun / p.relative_to(urun)).read_bytes().replace(b"\r\n", b"\n") == p.read_bytes().replace(b"\r\n", b"\n")
+            for p in urun.rglob("*")
+            if p.is_file()
+        )
+        print("[archive 5/5] clean-room child", flush=True)
+        env = {k: v for k, v in os.environ.items() if k not in ("AXO_DYNAMIC_CONSTRUCTION_MODE",)}
+        pc = subprocess.run([sys.executable, "-c", CHILD, str(cloned), str(archive_dir), RUN_REL, json.dumps(CKPTS)], cwd=str(UNPACK_DIR), capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
+        if pc.returncode != 0:
+            raise RuntimeError(f"clean-room child failed:\n{pc.stdout[-4000:]}\n{pc.stderr[-6000:]}")
+        child = json.loads(pc.stdout.strip().splitlines()[-1])
+        checks = {"1_archive_extraction": not missing, "2_checksums_and_zero_path_leaks": a_ok and r_ok and not leaks,
+                  "3_git_bundle_recovery": bv.returncode == 0 and c_head == head and parity, **{k: bool(v) for k, v in child["checks"].items()}}
+        arch_rel = "scratch_staging_archive" if is_staging else f".superpowers/archives/session2-{RUN_ID}"
+        rep = {"schema_version": "sbrc-archive-verification-report/1", "generated_at_utc": datetime.now(timezone.utc).isoformat(), "run_id": RUN_ID,
+               "branch": branch, "head_sha": head, "archive_rel": arch_rel,
+               "checksum_counts": {"archive_entries": a_n, "run_dir_entries": r_n},
+               "mismatches": {"deliverables_missing": missing, "archive": a_bad, "run_dir": r_bad, "path_leaks": leaks},
+               "clean_room_checks": checks, "all_checks_passed": all(checks.values()), "child_details": child["details"],
+               "archive_sha256sums_sha256": _sha(archive_dir / "SHA256SUMS.txt")}
+        (archive_dir / "ARCHIVE_VERIFICATION_REPORT.json").write_text(json.dumps(rep, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        return rep
+    finally:
+        _rm(UNPACK_DIR)
 
 
 def main() -> int:
