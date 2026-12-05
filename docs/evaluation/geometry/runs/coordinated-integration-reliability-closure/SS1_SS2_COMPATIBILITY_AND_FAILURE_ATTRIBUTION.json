@@ -1,0 +1,545 @@
+{
+  "schema": "circ-ss1-ss2-compatibility-and-failure-attribution/1",
+  "generated_at_utc": "2026-12-05T11:23:47.151363+00:00",
+  "ss1_identities": {
+    "development_baseline": "cfd1b19bd41dce3f21cef7b534b0f5889118a2c4",
+    "semantic_candidate_pending_owner_review": "7b5e1d3131ebea9d508459bf8a1d7f8f9fb8c53c",
+    "record_commit": "a4bacf65fdb796bd93fd3f159d543453e464d0e0",
+    "owner_accepted_candidate": false
+  },
+  "ss2_owned_fixes_applied": {
+    "bridge.py": [
+      "preserve per-call request id `sid` in `_emit_described_term` before nested recursion so outer `orthogonal_projection` and inner `midpoint` do not share `req_id` (`P7_D02`)",
+      "resolve nested `point_tree.arg_items` inside `_emit_described_term` for `midpoint` / `centroid` / `orthocenter` / `circumcenter` (`P7_D03`), plus `orthogonal_projection_line` with described line endpoints and `intersect_line_line`/`intersect_line_plane`"
+    ],
+    "answer_equivalence.py": [
+      "accept 3-vertex `d_args['polygon']` alongside `triangle`/`points` in `_build_hybrid_provenance_context` for `centroid` / `orthocenter` / `circumcenter` (`P7_D04`)"
+    ]
+  },
+  "hooks_reproduction_and_closure": {
+    "P7_D01": {
+      "provenance": {
+        "ss1_record_commit": "a4bacf65fdb796bd93fd3f159d543453e464d0e0",
+        "ss1_parser_commit": "7b5e1d3131ebea9d508459bf8a1d7f8f9fb8c53c",
+        "raw_text_sha256": "bd421d51576d601f955b13e1d434762f952659e631b2781be45a1cc1e7e4981e",
+        "matrix_raw_text_sha256": "bd421d51576d601f955b13e1d434762f952659e631b2781be45a1cc1e7e4981e",
+        "raw_text_matches_matrix": true,
+        "payload_sha256": "096418eb59f2bf67e2623f4c042cd9f9b80330de414d5f3cbffde5eb9fc1f072",
+        "matrix_payload_sha256": "096418eb59f2bf67e2623f4c042cd9f9b80330de414d5f3cbffde5eb9fc1f072",
+        "payload_matches_matrix": true
+      },
+      "expected_ss1_matrix_hook_reason": null,
+      "before_circ": {
+        "kernel_status": "SERVED",
+        "bridge_goal_kinds": [
+          "polygon_area"
+        ],
+        "pending_req_ids": [
+          "pend_1",
+          "pend_2"
+        ],
+        "planner_product_m0": {
+          "status": "GOAL_VERIFIED",
+          "failure_code": null,
+          "plans": 1,
+          "answers": [
+            "{\"q1\": \"a²√13\"}"
+          ]
+        },
+        "hook": {
+          "status": "ATTACHED",
+          "comparator": {}
+        },
+        "reproduced_matrix_failure": true
+      },
+      "after_circ": {
+        "kernel_status": "SERVED",
+        "kernel_answers": {
+          "q1": "a²√13"
+        },
+        "bridge_goal_kinds": [
+          "polygon_area"
+        ],
+        "pending_req_ids": [
+          "pend_1",
+          "pend_2"
+        ],
+        "planner_product_m0": {
+          "status": "GOAL_VERIFIED",
+          "failure_code": null,
+          "plans": 1,
+          "answers": [
+            "{\"q1\": \"a²√13\"}"
+          ]
+        },
+        "planner_product_v5": {
+          "status": "GOAL_VERIFIED",
+          "failure_code": null,
+          "plans": 1,
+          "answers": [
+            "{\"q1\": \"a²√13\"}"
+          ]
+        },
+        "planner_selected_rel98": {
+          "status": "GOAL_VERIFIED",
+          "failure_code": null,
+          "plans": 1,
+          "answers": [
+            "{\"q1\": \"a²√13\"}"
+          ]
+        },
+        "hook": {
+          "status": "ATTACHED",
+          "comparator": {}
+        },
+        "attached": true
+      }
+    },
+    "P7_D02": {
+      "provenance": {
+        "ss1_record_commit": "a4bacf65fdb796bd93fd3f159d543453e464d0e0",
+        "ss1_parser_commit": "7b5e1d3131ebea9d508459bf8a1d7f8f9fb8c53c",
+        "raw_text_sha256": "219c8f3bcfdc3699380e8d5f2070ce00c62053fcdd73b7dcb527832cdc6ea10a",
+        "matrix_raw_text_sha256": "219c8f3bcfdc3699380e8d5f2070ce00c62053fcdd73b7dcb527832cdc6ea10a",
+        "raw_text_matches_matrix": true,
+        "payload_sha256": "10d4c086415055458762f94d36b4c2b75fb996e513e1e724c7a56c0c98116c42",
+        "matrix_payload_sha256": "10d4c086415055458762f94d36b4c2b75fb996e513e1e724c7a56c0c98116c42",
+        "payload_matches_matrix": true
+      },
+      "expected_ss1_matrix_hook_reason": "NO_PLAN_FOUND_WITHIN_BUDGET",
+      "before_circ": {
+        "kernel_status": "SERVED",
+        "bridge_goal_kinds": [
+          "polygon_area"
+        ],
+        "pending_req_ids": [
+          "pend_2",
+          "pend_2_pl",
+          "pend_2",
+          "pend_3"
+        ],
+        "planner_product_m0": {
+          "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "failure_code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "plans": 0,
+          "answers": []
+        },
+        "hook": {
+          "status": "SKIPPED",
+          "reason_code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "comparator": {}
+        },
+        "reproduced_matrix_failure": true
+      },
+      "after_circ": {
+        "kernel_status": "SERVED",
+        "kernel_answers": {
+          "q1": "a²√22"
+        },
+        "bridge_goal_kinds": [
+          "polygon_area"
+        ],
+        "pending_req_ids": [
+          "pend_2",
+          "pend_1_pl",
+          "pend_1",
+          "pend_3"
+        ],
+        "planner_product_m0": {
+          "status": "GOAL_VERIFIED",
+          "failure_code": null,
+          "plans": 1,
+          "answers": [
+            "{\"q1\": \"a²√22\"}"
+          ]
+        },
+        "planner_product_v5": {
+          "status": "GOAL_VERIFIED",
+          "failure_code": null,
+          "plans": 1,
+          "answers": [
+            "{\"q1\": \"a²√22\"}"
+          ]
+        },
+        "planner_selected_rel98": {
+          "status": "GOAL_VERIFIED",
+          "failure_code": null,
+          "plans": 1,
+          "answers": [
+            "{\"q1\": \"a²√22\"}"
+          ]
+        },
+        "hook": {
+          "status": "ATTACHED",
+          "comparator": {}
+        },
+        "attached": true
+      }
+    },
+    "P7_D03": {
+      "provenance": {
+        "ss1_record_commit": "a4bacf65fdb796bd93fd3f159d543453e464d0e0",
+        "ss1_parser_commit": "7b5e1d3131ebea9d508459bf8a1d7f8f9fb8c53c",
+        "raw_text_sha256": "d28e3d3e2d4da79060434d2987e7f776ab50079aee0dc3aab4055367af057a15",
+        "matrix_raw_text_sha256": "d28e3d3e2d4da79060434d2987e7f776ab50079aee0dc3aab4055367af057a15",
+        "raw_text_matches_matrix": true,
+        "payload_sha256": "2897f46796aef3a058cc059a6c8bce03b68ba361206aa50d4154179a7301072b",
+        "matrix_payload_sha256": "2897f46796aef3a058cc059a6c8bce03b68ba361206aa50d4154179a7301072b",
+        "payload_matches_matrix": true
+      },
+      "expected_ss1_matrix_hook_reason": "UNSUPPORTED_OPERATOR",
+      "before_circ": {
+        "kernel_status": "SERVED",
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "pending_req_ids": [],
+        "planner_product_m0": {
+          "status": "UNSUPPORTED_OPERATOR",
+          "failure_code": "UNSUPPORTED_OPERATOR",
+          "plans": 0,
+          "answers": []
+        },
+        "hook": {
+          "status": "SKIPPED",
+          "reason_code": "UNSUPPORTED_OPERATOR",
+          "comparator": {}
+        },
+        "reproduced_matrix_failure": true
+      },
+      "after_circ": {
+        "kernel_status": "SERVED",
+        "kernel_answers": {
+          "q1": "2a²√13"
+        },
+        "bridge_goal_kinds": [
+          "polygon_area"
+        ],
+        "pending_req_ids": [
+          "pend_2",
+          "pend_3",
+          "pend_1"
+        ],
+        "planner_product_m0": {
+          "status": "GOAL_VERIFIED",
+          "failure_code": null,
+          "plans": 1,
+          "answers": [
+            "{\"q1\": \"2a²√13\"}"
+          ]
+        },
+        "planner_product_v5": {
+          "status": "GOAL_VERIFIED",
+          "failure_code": null,
+          "plans": 1,
+          "answers": [
+            "{\"q1\": \"2a²√13\"}"
+          ]
+        },
+        "planner_selected_rel98": {
+          "status": "GOAL_VERIFIED",
+          "failure_code": null,
+          "plans": 1,
+          "answers": [
+            "{\"q1\": \"2a²√13\"}"
+          ]
+        },
+        "hook": {
+          "status": "ATTACHED",
+          "comparator": {}
+        },
+        "attached": true
+      }
+    },
+    "P7_D04": {
+      "provenance": {
+        "ss1_record_commit": "a4bacf65fdb796bd93fd3f159d543453e464d0e0",
+        "ss1_parser_commit": "7b5e1d3131ebea9d508459bf8a1d7f8f9fb8c53c",
+        "raw_text_sha256": "2dab8d884cd5e6e70d33df67ebc57ec841bc19cbb871905f2ec7c3a5c289ad02",
+        "matrix_raw_text_sha256": "2dab8d884cd5e6e70d33df67ebc57ec841bc19cbb871905f2ec7c3a5c289ad02",
+        "raw_text_matches_matrix": true,
+        "payload_sha256": "3a9d4703dae431b6067c4913b93f73629c18f713e0256545bf83ba74bd7b5a38",
+        "matrix_payload_sha256": "3a9d4703dae431b6067c4913b93f73629c18f713e0256545bf83ba74bd7b5a38",
+        "payload_matches_matrix": true
+      },
+      "expected_ss1_matrix_hook_reason": "ANSWER_UNKNOWN",
+      "before_circ": {
+        "kernel_status": "SERVED",
+        "bridge_goal_kinds": [
+          "polygon_area"
+        ],
+        "pending_req_ids": [
+          "pend_1",
+          "pend_2"
+        ],
+        "planner_product_m0": {
+          "status": "GOAL_VERIFIED",
+          "failure_code": null,
+          "plans": 1,
+          "answers": [
+            "{\"q1\": \"20a²/3\"}"
+          ]
+        },
+        "hook": {
+          "status": "SKIPPED",
+          "reason_code": "ANSWER_UNKNOWN",
+          "comparator_reason": "PLANNER_GOAL_NOT_MATCHED",
+          "comparator": {}
+        },
+        "reproduced_matrix_failure": true
+      },
+      "after_circ": {
+        "kernel_status": "SERVED",
+        "kernel_answers": {
+          "q1": "20a²/3"
+        },
+        "bridge_goal_kinds": [
+          "polygon_area"
+        ],
+        "pending_req_ids": [
+          "pend_1",
+          "pend_2"
+        ],
+        "planner_product_m0": {
+          "status": "GOAL_VERIFIED",
+          "failure_code": null,
+          "plans": 1,
+          "answers": [
+            "{\"q1\": \"20a²/3\"}"
+          ]
+        },
+        "planner_product_v5": {
+          "status": "GOAL_VERIFIED",
+          "failure_code": null,
+          "plans": 1,
+          "answers": [
+            "{\"q1\": \"20a²/3\"}"
+          ]
+        },
+        "planner_selected_rel98": {
+          "status": "GOAL_VERIFIED",
+          "failure_code": null,
+          "plans": 1,
+          "answers": [
+            "{\"q1\": \"20a²/3\"}"
+          ]
+        },
+        "hook": {
+          "status": "ATTACHED",
+          "comparator": {}
+        },
+        "attached": true
+      }
+    }
+  },
+  "other_phase7_dev_cases": {
+    "P7_D05": {
+      "expected_outcome": "SERVED",
+      "ss1_deterministic_parser": "LOCAL_PARSE_PARTIAL",
+      "ss1_matrix_record": {
+        "ss1_routed_status": "REFUSED",
+        "ss1_chosen_route": "LOCAL_SLM_FALLBACK",
+        "ss1_kernel_answers": {},
+        "ss2_at_b289d6b10": {
+          "dc_status": "NOT_SERVED",
+          "dc_hook_status": null,
+          "dc_reason_code": null,
+          "dc_comparator_reason": null,
+          "bridge_goal_kinds": [],
+          "bridge_unsupported_goals": []
+        }
+      },
+      "ss2_chain_summary": null,
+      "first_failing_layer": "SS1_PARSER_OR_ROUTER (no deterministic payload)"
+    },
+    "P7_D06": {
+      "expected_outcome": "REFUSED",
+      "ss1_deterministic_parser": "LOCAL_PARSE_PARTIAL",
+      "ss1_matrix_record": {
+        "ss1_routed_status": "REFUSED",
+        "ss1_chosen_route": "LOCAL_SLM_FALLBACK",
+        "ss1_kernel_answers": {},
+        "ss2_at_b289d6b10": {
+          "dc_status": "NOT_SERVED",
+          "dc_hook_status": null,
+          "dc_reason_code": null,
+          "dc_comparator_reason": null,
+          "bridge_goal_kinds": [],
+          "bridge_unsupported_goals": []
+        }
+      },
+      "ss2_chain_summary": null,
+      "first_failing_layer": "SS1_PARSER_OR_ROUTER (no deterministic payload)"
+    },
+    "P7_D07": {
+      "expected_outcome": "REFUSED",
+      "ss1_deterministic_parser": "LOCAL_PARSE_COMPLETE",
+      "ss1_matrix_record": {
+        "ss1_routed_status": "REFUSED",
+        "ss1_chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "ss1_kernel_answers": {},
+        "ss2_at_b289d6b10": {
+          "dc_status": "NOT_SERVED",
+          "dc_hook_status": null,
+          "dc_reason_code": null,
+          "dc_comparator_reason": null,
+          "bridge_goal_kinds": [
+            "polygon_area"
+          ],
+          "bridge_unsupported_goals": []
+        }
+      },
+      "ss2_chain_summary": {
+        "kernel": {
+          "status": "REFUSED",
+          "code": "UNDERDETERMINED_POINT",
+          "answers": {}
+        },
+        "bridge_accepted": true,
+        "planner_product_m0": {
+          "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "failure_code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "plans": 0,
+          "answers": []
+        }
+      },
+      "first_failing_layer": "SHARED_SOURCE_GATE_OR_KERNEL (UNDERDETERMINED_POINT)"
+    },
+    "P7_D08": {
+      "expected_outcome": "REFUSED",
+      "ss1_deterministic_parser": "LOCAL_PARSE_PARTIAL",
+      "ss1_matrix_record": {
+        "ss1_routed_status": "REFUSED",
+        "ss1_chosen_route": "LOCAL_SLM_FALLBACK",
+        "ss1_kernel_answers": {},
+        "ss2_at_b289d6b10": {
+          "dc_status": "NOT_SERVED",
+          "dc_hook_status": null,
+          "dc_reason_code": null,
+          "dc_comparator_reason": null,
+          "bridge_goal_kinds": [],
+          "bridge_unsupported_goals": []
+        }
+      },
+      "ss2_chain_summary": null,
+      "first_failing_layer": "SS1_PARSER_OR_ROUTER (no deterministic payload)"
+    }
+  },
+  "raw_text_refusals": {
+    "P75_70_m0_regtri_vol": {
+      "raw_text": "Cho hình chóp tam giác đều W.EFG có cạnh đáy 6a, cạnh bên 6a. Tính V(W.EFG).",
+      "raw_text_sha256": "1cc12837175602a7a2b9e1b06a83039cd4fd17169c07b1a26cbc1b93d05c5dbb",
+      "ss1_matrix_record": {
+        "route": "LOCAL_SLM_FALLBACK",
+        "status": "REFUSED",
+        "reason": "SOURCE_OBJECT_MISMATCH",
+        "payload_sha256": "e5b1760244b4b88ded90b4755fd06d5d79c7ec05345b1ae7663aeb4c2b92ba94"
+      },
+      "circ_reproduction": {
+        "deterministic_parser_prefix": {
+          "case_id": "P75_70_m0_regtri_vol",
+          "problem_text": "Cho hình chóp tam giác đều W.EFG có cạnh đáy 6a, cạnh bên 6a. Tính V(W.EFG).",
+          "allow_live_ai": false,
+          "status": "REFUSED",
+          "reason_code": "LIVE_AI_DISABLED",
+          "fallback_reason": "UNPARSED_GOAL_CANDIDATE",
+          "chosen_route": null
+        },
+        "canonical_source_gate_probe_with_quote_Tinh_V_W_EFG": {
+          "kernel_status": "REFUSED",
+          "kernel_code": "SOURCE_OBJECT_MISMATCH",
+          "kernel_reason": "q1: 'Tính V(W.EFG)' không gọi tên đúng đối tượng của ask_volume {'solid': 'W.EFG'} — không trả lời câu hỏi về đối tượng khác",
+          "reproduced": true
+        },
+        "slm_fallback_stage": "NOT_REPRODUCED_NO_SLM_IN_CIRC"
+      },
+      "layer_attribution": "SS1 parser (`UNPARSED_GOAL_CANDIDATE` on `V(...)` shorthand -> SLM fallback) + SHARED_SOURCE_GATE (`registry.py::ask_volume` explicitly rejects `V(` followed by `(` -> `SOURCE_OBJECT_MISMATCH`). Not an SS2 planner defect.",
+      "ownership": "SS1 + Shared Core (registry / C5 shorthand)."
+    },
+    "FH_56": {
+      "raw_text": "Tính khoảng cách từ K đến (K'LN), độ dài đường chéo KM' và thể tích của khối hộp chữ nhật KLMN.K'L'M'N' khi biết đáy KLMN là hình vuông có cạnh bằng 2 và chiều cao KK' bằng 4.",
+      "raw_text_sha256": "e1d25f71fc9da447c04dd7c50857b0659fa87fba9540ae7c6ccfce129ecabc02",
+      "ss1_experiment_record": {
+        "status": "REFUSED",
+        "refusal_code": "CONDITIONAL_CLAUSE"
+      },
+      "circ_reproduction": {
+        "deterministic_parser_status": "LOCAL_PARSE_COMPLETE",
+        "shared_kernel_status": "REFUSED",
+        "shared_kernel_code": "CONDITIONAL_CLAUSE",
+        "shared_kernel_reason": "p2: \"khối hộp chữ nhật KLMN.K'L'M'N'\" nằm trong mệnh đề điều kiện — không phải dữ kiện",
+        "reproduced_deterministically": true
+      },
+      "layer_attribution": "SHARED_SOURCE_GATE (`registry.py::_vai_tro_tai` sees `khi` in `_DIEU_KIEN_SAU` after the solid phrase `'khối hộp chữ nhật KLMN.K\\'L\\'M\\'N\\''` -> rejects premise `p2` as `CONDITIONAL_CLAUSE`). Not an SS2 planner defect.",
+      "ownership": "Shared Core (`registry.py` Source Gate) + C5 conditional phrasing fixtures."
+    },
+    "P6_INLINE_SECTION": {
+      "raw_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4a, SA vuông góc với (ABCD) và SA = 6a. Dựng thiết diện của hình chóp qua A, B và trung điểm của SC.",
+      "raw_text_sha256": "b8f85af1efe31fee712e63a53af164a1f70b4cc4258b72e08f500bdde6b88525",
+      "ss1_matrix_record": {
+        "route": "LOCAL_SLM_FALLBACK",
+        "status": "REFUSED",
+        "reason": "UNGROUNDED_VALUE",
+        "payload_sha256": null
+      },
+      "circ_reproduction": {
+        "deterministic_parser_prefix": {
+          "case_id": "P6_INLINE_SECTION",
+          "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4a, SA vuông góc với (ABCD) và SA = 6a. Dựng thiết diện của hình chóp qua A, B và trung điểm của SC.",
+          "allow_live_ai": false,
+          "status": "REFUSED",
+          "reason_code": "LIVE_AI_DISABLED",
+          "fallback_reason": "UNPARSED_GOAL_CANDIDATE",
+          "chosen_route": null
+        },
+        "slm_fallback_stage": "NOT_REPRODUCED_NO_SLM_IN_CIRC (0 SLM calls permitted in CIRC; SLM extractor rejects inline value/point grounding before kernel)."
+      },
+      "layer_attribution": "SS1 extraction (`local_geometry_parser` returns `LOCAL_PARSE_PARTIAL` on inline section goal `'Dựng thiết diện ... qua A, B và trung điểm của SC'`, escalating to `local_slm_extractor` which refuses `UNGROUNDED_VALUE` before kernel or SS2 ever receive a payload). Owned by SS1 + Shared C5 fixture spec.",
+      "ownership": "SS1 + Shared C5."
+    },
+    "SYNC_H04": {
+      "raw_text": "Cho hình nón (Q) có bán kính đáy bằng 8a và chiều cao bằng 9a. Tính diện tích thiết diện qua trục của hình nón (Q).",
+      "raw_text_sha256": "076cdfde7925c4cbbcb62939655ddf641bdd5f829a3804f73672cfedf6eb62bd",
+      "ss1_matrix_record": {
+        "route": "LOCAL_DETERMINISTIC_HYBRID",
+        "status": "REFUSED",
+        "reason": "SOURCE_OBJECT_MISMATCH",
+        "payload_sha256": "73921620bedef2864ae93d9e89db9186942869444a742f3d1c4e52b521a92838"
+      },
+      "circ_reproduction": {
+        "local_parser_status": "LOCAL_PARSE_UNSUPPORTED",
+        "curved_lowering_status": "LOCAL_PARSE_COMPLETE",
+        "emitted_math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "area",
+            "target": {
+              "solid": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Tính diện tích thiết diện qua trục của hình nón (Q)"
+          }
+        ],
+        "emitted_derived_sections": [],
+        "shared_kernel_status": "REFUSED",
+        "shared_kernel_code": "SOURCE_OBJECT_MISMATCH",
+        "shared_kernel_reason": "q1: 'Tính diện tích thiết diện qua trục của hình nón (Q)' không gọi tên đúng đối tượng của ask_surface_area {'solid': '(Q)'} — không trả lời câu hỏi về đối tượng khác",
+        "reproduced_deterministically": true
+      },
+      "layer_attribution": "SS1 (`local_curved_sphere_lowering.py` emits `goal_type='area', target={'solid':'s1'}` with empty `derived_sections` instead of an axial `derived_section`) + SHARED_SOURCE_GATE (`bridge_v2` maps `area` to `ask_surface_area` -> `registry.kiem_nguon` refuses `SOURCE_OBJECT_MISMATCH`). SS2 already handles C3 axial curved sections cleanly (`P6_AXIAL_1`, `P6_AXIAL_2`).",
+      "ownership": "SS1 (`local_curved_sphere_lowering.py`) + Shared C3 spec (SS2 already verified on canonical payload)."
+    }
+  },
+  "tests": {
+    "file": "backend/tests/geometry/test_circ_ss1_compatibility_hooks.py",
+    "returncode": 0,
+    "summary": [
+      "6 passed in 8.61s"
+    ]
+  },
+  "verdicts": [
+    "SS1_SS2_COMPATIBILITY_RECONCILED",
+    "SS2_OWNED_CONSTRUCTION_HOOKS_CLOSED"
+  ]
+}

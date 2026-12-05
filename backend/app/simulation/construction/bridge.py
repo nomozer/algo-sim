@@ -450,43 +450,72 @@ def bridge_verified_facts_to_construction_input(
         pts = list(term.get("points") or ())
         pt_tree = term.get("point_tree")
         seq += 1
+        sid = seq  # this term's own request id; nested terms below advance `seq` and must not collide with it
         lbl = _fresh_lbl(preferred_lbl)
+        arg_items = pt_tree.get("arg_items") if isinstance(pt_tree, dict) and isinstance(pt_tree.get("arg_items"), list) else None
+        if arg_items is not None and pk in ("midpoint", "centroid", "orthocenter", "circumcenter"):
+            need = 2 if pk == "midpoint" else 3
+            if len(pts) < need and len(arg_items) == need:
+                nested = [_emit_described_term(x) for x in arg_items]
+                if not all(nested):
+                    return None
+                pts = [str(x) for x in nested]
         if pk == "orthocenter" and len(pts) >= 3:
-            pending.append(PendingConstruction(f"pend_{seq}", "op.triangle_orthocenter", lbl, {"a": pts[0], "b": pts[1], "c": pts[2]}, description=f"Dựng trực tâm {lbl} của tam giác {''.join(pts[:3])}"))
+            pending.append(PendingConstruction(f"pend_{sid}", "op.triangle_orthocenter", lbl, {"a": pts[0], "b": pts[1], "c": pts[2]}, description=f"Dựng trực tâm {lbl} của tam giác {''.join(pts[:3])}"))
             return lbl
         if pk == "circumcenter" and len(pts) >= 3:
-            pending.append(PendingConstruction(f"pend_{seq}", "op.triangle_circumcenter", lbl, {"a": pts[0], "b": pts[1], "c": pts[2]}, description=f"Dựng tâm đường tròn ngoại tiếp {lbl} của tam giác {''.join(pts[:3])}"))
+            pending.append(PendingConstruction(f"pend_{sid}", "op.triangle_circumcenter", lbl, {"a": pts[0], "b": pts[1], "c": pts[2]}, description=f"Dựng tâm đường tròn ngoại tiếp {lbl} của tam giác {''.join(pts[:3])}"))
             return lbl
         if pk == "midpoint" and len(pts) >= 2:
-            pending.append(PendingConstruction(f"pend_{seq}", "op.midpoint_segment", lbl, {"a": pts[0], "b": pts[1]}, description=f"Dựng trung điểm {lbl} của {pts[0]}{pts[1]}"))
+            pending.append(PendingConstruction(f"pend_{sid}", "op.midpoint_segment", lbl, {"a": pts[0], "b": pts[1]}, description=f"Dựng trung điểm {lbl} của {pts[0]}{pts[1]}"))
             return lbl
         if pk == "centroid" and len(pts) >= 3:
-            pending.append(PendingConstruction(f"pend_{seq}", "op.triangle_centroid", lbl, {"a": pts[0], "b": pts[1], "c": pts[2]}, description=f"Dựng trọng tâm {lbl} của tam giác {''.join(pts[:3])}"))
+            pending.append(PendingConstruction(f"pend_{sid}", "op.triangle_centroid", lbl, {"a": pts[0], "b": pts[1], "c": pts[2]}, description=f"Dựng trọng tâm {lbl} của tam giác {''.join(pts[:3])}"))
             return lbl
         if pk in ("orthogonal_projection", "orthogonal_projection_line"):
             src_ref = term.get("point")
-            if src_ref is None and isinstance(pt_tree, dict) and pt_tree.get("point_kind"):
+            if src_ref is None and arg_items is not None:
+                need_min = 3 if pk == "orthogonal_projection_line" else 4
+                if len(arg_items) < need_min:
+                    return None
+                resolved = [_emit_described_term(x) for x in arg_items]
+                if not all(resolved):
+                    return None
+                src_ref = str(resolved[0])
+                pts = [str(x) for x in resolved[1:]]
+            elif src_ref is None and isinstance(pt_tree, dict) and pt_tree.get("point_kind"):
                 src_ref = _emit_described_term(pt_tree)
             if not src_ref:
                 return None
             if pk == "orthogonal_projection_line" and len(pts) >= 2:
-                ln_id = f"ln_{pts[0]}_{pts[1]}_d{seq}"
-                pending.append(PendingConstruction(f"pend_{seq}_ln", "op.line_through_points", ln_id, {"a": pts[0], "b": pts[1]}))
-                pending.append(PendingConstruction(f"pend_{seq}", "op.project_point_to_line", lbl, {"point": src_ref, "line": ln_id}, description=f"Dựng hình chiếu {lbl} của {src_ref} lên {pts[0]}{pts[1]}"))
+                ln_id = f"ln_{pts[0]}_{pts[1]}_d{sid}"
+                pending.append(PendingConstruction(f"pend_{sid}_ln", "op.line_through_points", ln_id, {"a": pts[0], "b": pts[1]}))
+                pending.append(PendingConstruction(f"pend_{sid}", "op.project_point_to_line", lbl, {"point": src_ref, "line": ln_id}, description=f"Dựng hình chiếu {lbl} của {src_ref} lên {pts[0]}{pts[1]}"))
                 return lbl
             if pk == "orthogonal_projection" and len(pts) >= 3:
-                pl_id = f"pl_{''.join(pts[:3])}_d{seq}"
-                pending.append(PendingConstruction(f"pend_{seq}_pl", "op.plane_through_three_points", pl_id, {"a": pts[0], "b": pts[1], "c": pts[2]}))
-                pending.append(PendingConstruction(f"pend_{seq}", "op.project_point_to_plane", lbl, {"point": src_ref, "plane": pl_id}, description=f"Dựng hình chiếu {lbl} của {src_ref} lên ({''.join(pts[:3])})"))
+                pl_id = f"pl_{''.join(pts[:3])}_d{sid}"
+                pending.append(PendingConstruction(f"pend_{sid}_pl", "op.plane_through_three_points", pl_id, {"a": pts[0], "b": pts[1], "c": pts[2]}))
+                pending.append(PendingConstruction(f"pend_{sid}", "op.project_point_to_plane", lbl, {"point": src_ref, "plane": pl_id}, description=f"Dựng hình chiếu {lbl} của {src_ref} lên ({''.join(pts[:3])})"))
                 return lbl
-        if pk == "intersect_line_line" and isinstance(pt_tree, dict) and isinstance(pt_tree.get("arg_items"), list) and len(pt_tree["arg_items"]) == 4:
-            resolved_pts = [_emit_described_term(x) for x in pt_tree["arg_items"]]
-            if all(resolved_pts):
-                la_id = f"ln_{resolved_pts[0]}_{resolved_pts[1]}_d{seq}"
-                lb_id = f"ln_{resolved_pts[2]}_{resolved_pts[3]}_d{seq}"
-                pending.append(PendingConstruction(f"pend_{seq}_la", "op.line_through_points", la_id, {"a": resolved_pts[0], "b": resolved_pts[1]}))
-                pending.append(PendingConstruction(f"pend_{seq}_lb", "op.line_through_points", lb_id, {"a": resolved_pts[2], "b": resolved_pts[3]}))
-                pending.append(PendingConstruction(f"pend_{seq}", "op.intersect_coplanar_lines", lbl, {"line1": la_id, "line2": lb_id}, description=f"Dựng giao điểm {lbl}"))
+        if pk == "intersect_line_line":
+            resolved_ll = [_emit_described_term(x) for x in arg_items] if arg_items is not None else pts
+            if len(resolved_ll) == 4 and all(resolved_ll):
+                rp = [str(x) for x in resolved_ll]
+                la_id = f"ln_{rp[0]}_{rp[1]}_d{sid}"
+                lb_id = f"ln_{rp[2]}_{rp[3]}_d{sid}"
+                pending.append(PendingConstruction(f"pend_{sid}_la", "op.line_through_points", la_id, {"a": rp[0], "b": rp[1]}))
+                pending.append(PendingConstruction(f"pend_{sid}_lb", "op.line_through_points", lb_id, {"a": rp[2], "b": rp[3]}))
+                pending.append(PendingConstruction(f"pend_{sid}", "op.intersect_coplanar_lines", lbl, {"line1": la_id, "line2": lb_id}, description=f"Dựng giao điểm {lbl}"))
+                return lbl
+        if pk == "intersect_line_plane":
+            resolved_lp = [_emit_described_term(x) for x in arg_items] if arg_items is not None else pts
+            if len(resolved_lp) >= 5 and all(resolved_lp):
+                rp = [str(x) for x in resolved_lp]
+                la_id = f"ln_{rp[0]}_{rp[1]}_d{sid}"
+                pl_id = f"pl_{''.join(rp[2:5])}_d{sid}"
+                pending.append(PendingConstruction(f"pend_{sid}_la", "op.line_through_points", la_id, {"a": rp[0], "b": rp[1]}))
+                pending.append(PendingConstruction(f"pend_{sid}_pl", "op.plane_through_three_points", pl_id, {"a": rp[2], "b": rp[3], "c": rp[4]}))
+                pending.append(PendingConstruction(f"pend_{sid}", "op.intersect_line_plane", lbl, {"line": la_id, "plane": pl_id}, description=f"Dựng giao điểm {lbl}"))
                 return lbl
         return None
 

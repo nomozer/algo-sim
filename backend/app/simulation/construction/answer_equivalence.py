@@ -202,6 +202,9 @@ def _build_hybrid_provenance_context(hybrid_calls: list[Any]) -> dict[str, Any]:
         if fn_name in ("centroid", "orthocenter", "circumcenter") and isinstance(d_args.get("triangle") or d_args.get("points"), (list, tuple)):
             pts_tri = d_args.get("triangle") or d_args.get("points")
             return (fn_name, tuple(sorted((_ep_prov(str(x)) for x in pts_tri[:3]), key=_prov_sort_key)))
+        if fn_name in ("centroid", "orthocenter", "circumcenter") and isinstance(d_args.get("polygon"), (list, tuple)) and len(d_args["polygon"]) == 3:
+            # Hybrid emits `centroid(point, polygon=[3 vertices])`; only a triangle is a planner triangle-centre witness.
+            return (fn_name, tuple(sorted((_ep_prov(str(x)) for x in d_args["polygon"]), key=_prov_sort_key)))
         if fn_name == "divide_segment" and isinstance(d_args.get("segment"), (list, tuple)) and len(d_args["segment"]) == 2:
             return ("divide_segment", _ep_prov(str(d_args["segment"][0])), _ep_prov(str(d_args["segment"][1])), str(d_args.get("ratio", "1/2")))
         if fn_name == "point_reflection" and _label(d_args.get("point")) and _label(d_args.get("center")):
