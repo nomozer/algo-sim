@@ -27,6 +27,7 @@ from collections import OrderedDict
 import copy
 from dataclasses import dataclass, field
 from fractions import Fraction
+from itertools import combinations, islice
 import time
 from typing import Any
 import unicodedata
@@ -506,6 +507,11 @@ _FACT_INDICATOR_RE = re.compile(
     re.IGNORECASE | re.UNICODE,
 )
 
+_DESCRIBED_POINT_MAX_DEPTH = 3
+# Three operands and two list joins. A binary described-point tree can contribute
+# at most one join per node, including intersection leaves at the depth limit.
+_TRIANGLE_MAX_JOINS = 3 * (2 ** (_DESCRIBED_POINT_MAX_DEPTH + 1) - 1) + 2
+
 # Inline described-point patterns (supports depth-1 and depth-2 nesting)
 _DESC_LEAF_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
@@ -694,7 +700,7 @@ class _AstBuilder:
 
     def parse_line_or_described(self, phrase: str, phrase_start_in_raw: int, depth: int = 0) -> list[str] | None:
         """Resolve either a named segment (`AB`, `đường thẳng SC`) or an endpoint-described line (`nối @a với @b`)."""
-        if depth > 3:
+        if depth > _DESCRIBED_POINT_MAX_DEPTH:
             return None
         lpad = len(phrase) - len(phrase.lstrip())
         s = phrase.strip()
@@ -718,7 +724,7 @@ class _AstBuilder:
 
     def parse_point_or_described(self, phrase: str, phrase_start_in_raw: int, depth: int = 0) -> str | None:
         """Resolve either a single vertex label (e.g. `A` or `điểm A`) or a composable described point (`@m1`, depth <= 3)."""
-        if depth > 3:
+        if depth > _DESCRIBED_POINT_MAX_DEPTH:
             return None
         lpad = len(phrase) - len(phrase.lstrip())
         s = phrase.strip()
@@ -852,18 +858,24 @@ class _AstBuilder:
 
     def parse_described_triangle(self, phrase: str, start: int) -> list[str]:
         """Bind a three-point list, leaving nested connectors inside point descriptions."""
+        joins = list(islice(_TRIANGLE_VERTEX_JOIN.finditer(phrase), _TRIANGLE_MAX_JOINS + 1))
+        if len(joins) > _TRIANGLE_MAX_JOINS:
+            return []
+
         selected: tuple[tuple[str, int], ...] | None = None
-        for first, _, tail, tail_offset in _iter_top_splits(phrase, _TRIANGLE_VERTEX_JOIN):
-            for second, _, third, third_offset in _iter_top_splits(tail, _TRIANGLE_VERTEX_JOIN):
-                operands = ((first, start), (second, start + tail_offset),
-                            (third, start + tail_offset + third_offset))
-                snap = self._snapshot()
-                refs = self._bind_triangle_operands(operands)
-                self._restore(snap)
-                if refs:
-                    if selected is not None:
-                        return []
-                    selected = operands
+        for left, right in combinations(joins, 2):
+            operands = (
+                (phrase[:left.start()], start),
+                (phrase[left.end():right.start()], start + left.end()),
+                (phrase[right.end():], start + right.end()),
+            )
+            snap = self._snapshot()
+            refs = self._bind_triangle_operands(operands)
+            self._restore(snap)
+            if refs:
+                if selected is not None:
+                    return []
+                selected = operands
         return self._bind_triangle_operands(selected) if selected else []
 
     def _bind_triangle_operands(self, operands: tuple[tuple[str, int], ...]) -> list[str]:
@@ -876,7 +888,7 @@ class _AstBuilder:
             if ref is None or ref in refs:
                 return []
             refs.append(ref)
-        return refs if any(ref.startswith("@") for ref in refs) else []
+        return refs
 
 
 #: A comma joins two sub-clauses unless it separates two bare labels of one list ("M, N lần lượt", "SA, SB") or sits
@@ -5897,8 +5909,8 @@ _RX_S156 = re.compile(r"\b(?:tính|tìm|xác\s+định|hỏi|hãy\s+cho\s+biết
 _RX_S157 = re.compile(rf"^\s*(?:=|bằng|là)\s*{_VAL}", _RE_IU)
 _RX_S158 = re.compile(r"\b(?:và|cùng)\b|,.*tính", re.IGNORECASE)
 _RX_S159 = re.compile(r"(?P<full>Tính\s+diện\s+tích\s+(?P<kind>toàn\s+phần|xung\s+quanh)\s+của\s+hình\s+(?:trụ|nón))", _RE_IU)
-_TRIANGLE_VERTEX_JOIN = r"(?:\s*,\s*|\s+(?:và|với|cùng(?:\s+với)?)\s+)"
-_TRIANGLE_PAIR_PREFIX = re.compile(r"hai\s+(?:điểm|đỉnh)\s+", _RE_IU)
+_TRIANGLE_VERTEX_JOIN = re.compile(r",|(?<!\S)(?:và|với|cùng(?:\s+với)?)(?!\S)", _RE_IU)
+_TRIANGLE_PAIR_PREFIX = re.compile(r"\s*hai\s+(?:điểm|đỉnh)\s+", _RE_IU)
 _RX_S160 = re.compile(
     rf"(?P<full>Tính\s+diện\s+tích\s+(?:của\s+)?tam\s+giác\s+"
     rf"(?:tạo\s+bởi|có\s+(?:ba\s+)?đỉnh(?:\s+là)?|qua)\s+"

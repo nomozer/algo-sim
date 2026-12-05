@@ -1,6 +1,7 @@
 import pytest
 
 from app.ai.adaptive_input_router import route_text_input
+from app.ai.local_geometry_parser import _AstBuilder, parse_geometry_problem_locally
 
 
 @pytest.fixture(autouse=True)
@@ -108,13 +109,13 @@ def test_curved_section_rejects_unread_or_contradictory_targets(suffix):
     assert route_text_input(text).status == "REFUSED"
 
 
-@pytest.mark.parametrize("operands, segments, answer", [
-    ("trung điểm của SC, trung điểm của SD và A", [["S", "C"], ["S", "D"]], "a²√13"),
-    ("trung điểm của SC, A và trung điểm của SD", [["S", "C"], ["S", "D"]], "a²√13"),
+@pytest.mark.parametrize("operands, segments, polygon, answer", [
+    ("trung điểm của SC, trung điểm của SD và A", [["S", "C"], ["S", "D"]], ["@m1", "@m2", "A"], "a²√13"),
+    ("trung điểm của SC, A và trung điểm của SD", [["S", "C"], ["S", "D"]], ["@m1", "A", "@m2"], "a²√13"),
     ("A, hình chiếu vuông góc của trung điểm của SC lên mặt phẳng (ABCD) và trung điểm của SD",
-     [["S", "C"], ["S", "D"]], "a²√22"),
+     [["S", "C"], ["S", "D"]], ["A", "@h1", "@m2"], "a²√22"),
 ])
-def test_compositional_triangle_target_keeps_all_operand_roles(operands, segments, answer):
+def test_compositional_triangle_target_keeps_all_operand_roles(operands, segments, polygon, answer):
     problem = (
         "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4a, "
         "SA vuông góc với (ABCD) và SA = 6a. "
@@ -125,9 +126,33 @@ def test_compositional_triangle_target_keeps_all_operand_roles(operands, segment
     assert outcome.receipt["source_gate"]["status"] == "VERIFIED"
     assert outcome.response["route_d"]["answers"] == {"q1": answer}
     payload = outcome.local_parse_result.payload
+    assert payload["math_goals"][0]["target"]["polygon"] == polygon
     assert [point["segment"] for point in payload["described_points"] if point["kind"] == "midpoint"] == segments
     for point in payload["described_points"]:
         assert point["quote"] in operands
+    if "@h1" in polygon:
+        [projection] = [point for point in payload["described_points"] if point["kind"] == "orthogonal_projection"]
+        assert projection["point"] == "@m1"
+        assert projection["quote"] == "hình chiếu vuông góc của trung điểm của SC lên mặt phẳng (ABCD)"
+
+
+def test_named_triangle_operand_list_still_builds_a_goal():
+    result = parse_geometry_problem_locally(
+        "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4a, SA vuông góc với (ABCD) và SA = 6a. "
+        "Tính diện tích tam giác tạo bởi A, B và C.",
+        use_cache=False,
+    )
+    assert result.ast["math_goals_count"] == 1
+    assert _AstBuilder("A, B và C").parse_described_triangle("A, B và C", 0) == ["A", "B", "C"]
+
+
+def test_excess_triangle_joins_are_rejected_before_resolving_points(monkeypatch):
+    def unexpected_resolution(*args):
+        pytest.fail("A list beyond the grammar's maximum nesting entered operand resolution")
+
+    monkeypatch.setattr(_AstBuilder, "parse_point_or_described", unexpected_resolution)
+    operands = ", ".join(["A"] * 60)
+    assert _AstBuilder(operands).parse_described_triangle(operands, 0) == []
 
 
 def test_compositional_triangle_rejects_four_vertices():
